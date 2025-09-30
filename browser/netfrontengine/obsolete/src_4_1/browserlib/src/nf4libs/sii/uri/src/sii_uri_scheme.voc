@@ -1,0 +1,288 @@
+%signature SCHEME_INFO
+%character-type wchar
+%entry-type FSchemeInfo
+%header-path sii
+
+# user code for .h
+%<
+#ifndef SII_URI_H
+#include <sii/uri.h>
+#endif
+
+struct FSchemeInfo_ {
+    FVocabEntry fBase;
+    FURIStringSchemeInfo_SCHEME_ID fType;
+};
+typedef struct FSchemeInfo_ FSchemeInfo;
+%>
+
+%{
+#include <sii/uri.h>
+%}
+
+# entry
+
+########### defact standard ########### 
+JAVASCRIPT(javascript) FURIStringSchemeInfo_SCHEME_ID_JAVASCRIPT
+## javascript:
+
+#ABOUT(about) FURIStringSchemeInfo_SCHEME_ID_ABOUT
+## about:
+
+# FEED(feed)
+## feed  [draft] http://www.brindys.com/winrss/feedformat.html
+
+#CHROME(chrome) FURIStringSchemeInfo_SCHEME_ID_CHROME
+## chrome [no-spec] to specify local files from browser core. (can't ref from Auther)
+
+
+########### outside of IANA schemes ########### 
+# wtai        
+## WTAI URI Scheme
+
+# pict        
+## ?
+
+
+########### IANA registerd schemes ########### 
+# http://www.iana.org/assignments/uri-schemes.html
+
+########### Permanent URI Schemes
+
+# aaa          
+## [RFC3588] Diameter Protocol    
+
+# aaas
+## [RFC3588] Diameter Protocol with Secure Transport    
+
+# acap         
+## [RFC2244] application configuration access protocol    
+
+# cap          
+## [RFC4324] Calendar Access Protocol    
+
+# cid          
+## [RFC2392] content identifier    
+
+# crid
+## [RFC4078] TV-Anytime Content Reference Identifier    
+
+DATA(data) FURIStringSchemeInfo_SCHEME_ID_DATA
+## [RFC2397] data    
+
+# dav
+## [RFC4918] dav    
+
+# dict
+## [RFC2229] dictionary service protocol    
+
+# dns
+## [RFC4501] Domain Name System    
+
+# fax
+## [RFC2806] fax (historical, see [RFC3966])    
+
+FILE(file) FURIStringSchemeInfo_SCHEME_ID_FILE
+## [RFC1738] Host-specific file names    
+
+# ftp
+## [RFC1738] File Transfer Protocol    
+
+# go
+## [RFC3368] go    
+
+# gopher
+## [RFC4266] The Gopher Protocol    
+
+# h323
+## [RFC3508] H.323    
+
+HTTP(http) FURIStringSchemeInfo_SCHEME_ID_HTTP
+## [RFC2616] Hypertext Transfer Protocol    
+
+HTTPS(https) FURIStringSchemeInfo_SCHEME_ID_HTTPS
+## [RFC2818] Hypertext Transfer Protocol Secure    
+
+# iax
+## [RFC-guy-iax-05.txt] Inter-Asterisk eXchange Version 2    
+
+# icap
+## [RFC3507] Internet Content Adaptation Protocol    
+
+# im
+## [RFC3860] Instant Messaging    
+
+# imap
+## [RFC5092] internet message access protocol    
+
+# info
+## [RFC4452] Information Assets with Identifiers in Public Namespaces    
+
+# ipp
+## [RFC3510] Internet Printing Protocol    
+
+# iris
+## [RFC3981] Internet Registry Information Service    
+
+# iris.beep
+## [RFC3983] iris.beep    
+
+# iris.xpc
+## [RFC4992] iris.xpc   
+
+# iris.xpcs
+## [RFC4992] iris.xpcs   
+
+# iris.lwz
+## [RFC4993] iris.lwz    
+
+# ldap
+## [RFC4516] Lightweight Directory Access Protocol    
+
+#MAILTO(mailto) FURIStringSchemeInfo_SCHEME_ID_MAILTO
+# [RFC2368] Electronic mail address    
+
+# mid
+## [RFC2392] message identifier    
+
+# modem
+## [RFC2806] modem (historical, see [RFC3966])    
+
+# msrp
+## [RFC4975] Message Session Relay Protocol    
+
+# msrps
+## [RFC4975] Message Session Relay Protocol Secure    
+
+# mtqp
+## [RFC3887] Message Tracking Query Protocol    
+
+# mupdate
+## [RFC3656] Mailbox Update (MUPDATE) Protocol    
+
+# news
+## [RFC-ellermann-news-nntp-uri-11.txt] USENET news    
+
+# nfs
+## [RFC2224] network file system protocol    
+
+# nntp
+## [RFC-ellermann-news-nntp-uri-11.txt] USENET news using NNTP access    
+
+# opaquelocktoken
+## [RFC4918] opaquelocktokent    
+
+# pop
+## [RFC2384] Post Office Protocol v3    
+
+# pres
+## [RFC3859] Presence    
+
+# rtsp
+## [RFC2326] real time streaming protocol    
+
+# service
+## [RFC2609] service location    
+
+# shttp
+## [RFC2660] Secure Hypertext Transfer Protocol    
+
+# sieve
+## [RFC-ietf-sieve-managesieve-09.txt] ManageSieve Protocol    
+
+# sip
+## [RFC3261] session initiation protocol    
+
+# sips
+## [RFC3261] secure session initiation protocol    
+
+# snmp
+## [RFC4088] Simple Network Management Protocol    
+
+# soap.beep
+## [RFC4227] soap.beep    
+
+# soap.beeps
+## [RFC4227] soap.beeps 
+
+# tag
+## [RFC4151] tag    
+
+# tel
+## [RFC3966] telephone    
+
+# telnet
+## [RFC4248] Reference to interactive sessions    
+
+# tftp
+## [RFC3617] Trivial File Transfer Protocol    
+
+# thismessage
+## [RFC2557] multipart/related relative reference resolution    
+
+# tip
+## [RFC2371] Transaction Internet Protocol    
+
+# tv
+## [RFC2838] TV Broadcasts    
+
+# urn
+## [RFC2141] Uniform Resource Names (click for registry)    
+
+# vemmi
+## [RFC2122] versatile multimedia interface    
+
+# xmlrpc.beep
+## [RFC3529] xmlrpc.beep    
+
+# xmlrpc.beeps
+## [RFC3529] xmlrpc.beeps    
+
+# xmpp
+## [RFC5122] Extensible Messaging and Presence Protocol    
+
+# z39.50r
+## [RFC2056] Z39.50 Retrieval    
+
+# z39.50s
+## [RFC2056] Z39.50 Session    
+
+
+########### Provisional URI Schemes
+
+# afs
+## [RFC1738] Andrew File System global file names    
+
+# dtn
+## [draft-irtf-dtnrg-arch] DTNRG research and development    
+## [RFC3987]
+## [http://www.dtnrg.org/wiki/Code]
+## [draft-irtf-dtnrg-bundle-security]
+## [draft-irtf-dtnrg-sec-overview]
+## [RFC5050]
+
+# mailserver
+## [RFC1738] Access to data available from mail servers    
+
+# pack
+## [draft-shur-pack-uri-scheme] pack    
+
+# tn3270
+## [RFC1738] Interactive 3270 emulation sessions    
+
+########### Historical URI Schemes
+
+# prospero
+## [RFC4157] Prospero Directory Service    
+
+# snews
+## [RFC-ellermann-news-nntp-uri-11.txt] NNTP over SSL/TLS    
+
+# videotex
+## [draft-mavrakis-videotex-url-spec] videotex    
+## [RFC2122] [RFC3986]
+
+# wais
+## [RFC4156] Wide Area Information Servers    
+
+

@@ -1,0 +1,28 @@
+<u:StartTransformTask xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:2">
+<TransformResourceDesc>
+&lt;TransformResourceDescription xmlns=&quot;urn:schemas-upnp-org:av:strd&quot; xmlns:xsd=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;urn:schemas-upnp-org:av:strd http://www.upnp.org/schemas/av/strd.xsd&quot;&gt;
+&lt;objectIDList&gt;
+&lt;objectID resID=&quot;RES_ID:0012&quot;&gt;REC:1.2.3&lt;/objectID&gt;
+&lt;objectID resID=&quot;RES_ID:0024&quot;&gt;REC:1.2.4&lt;/objectID&gt;
+&lt;/objectIDList&gt;
+&lt;/TransformResourceDescription&gt;
+</TransformResourceDesc>
+<TransformSettings>
+&lt;TransformSettings xmlns=&quot;urn:schemas-upnp-org:av:strs&quot; xmlns:xsd=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;urn:schemas-upnp-org:av:strs http://www.upnp.org/schemas/av/strs.xsd&quot;&gt;
+&lt;transformName&gt;Transcode&lt;/transformName&gt;
+&lt;parameterValueList&gt;
+&lt;parameter name=&quot;HorizontalSize&quot;&gt;
+&lt;value&gt;416&lt;/value&gt;
+&lt;/parameter&gt;
+&lt;parameter name=&quot;VerticalSize&quot;&gt;
+&lt;value&gt;224&lt;/value&gt;
+&lt;/parameter&gt;
+&lt;parameter name=&quot;OutputAudioMimeExtendedType&quot;&gt;
+&lt;value&gt;audio/mp3:*&lt;/value&gt;
+&lt;/parameter&gt;
+&lt;/parameterValueList&gt;
+&lt;/TransformSettings&gt;
+</TransformSettings>
+<TransformOverwrite>0</TransformOverwrite>
+<TransformRollback>0</TransformRollback>
+</u:StartTransformTask>

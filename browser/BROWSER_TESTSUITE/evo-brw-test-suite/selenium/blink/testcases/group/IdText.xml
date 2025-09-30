@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type='text/xsl' href='git_repoTestResultFormat.xslt'?>
+<testcase>
+
+<!--<test>
+ <title>Test1</title>
+  <url>http://acid3.acidtests.org/</url>
+  <group>IdText</group>
+  <id>score</id>
+  <value>100</value>
+</test>
+<test>
+  <title>Test2</title>
+  <url>http://html5test.com/</url>
+  <group>IdText</group>
+    <id>score</id>
+  <value>YOUR BROWSER SCORES 476 OUT OF 555 POINTS</value>
+</test>-->
+<test>
+  <title>Test3</title>
+  <url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/location/hash.htm</url>
+  <id>result</id>
+  <value>#part2</value>
+</test>
+<test>
+  <title>Test4</title>
+  <url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/availheight.htm</url>
+   <id>result</id>
+  <value>720</value>
+</test>
+<test>
+<title>Test5</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/location/host.htm</url>
+ <id>result</id>
+  <value>10.197.35.239</value>
+</test>
+<test>
+<title>Test6</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/availheight.htm</url>
+ <id>result</id>
+  <value>720</value>
+</test>
+<test>
+<title>Test7</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/availwidth.htm</url>
+ <id>result</id>
+  <value>1280</value>
+</test>
+<test>
+<title>Test8</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/colordepth.htm</url>
+ <id>result</id>
+  <value>24</value>
+</test>
+<test>
+<title>Test9</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/height.htm</url>
+ <id>result</id>
+  <value>720</value>
+</test>
+<test>
+<title>Test10</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/pixeldepth.htm</url>
+ <id>result</id>
+  <value>24</value>
+</test>
+<test>
+<title>Test11</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/width.htm</url>
+ <id>result</id>
+ <value>1280</value>
+</test>
+<test>
+  <title>CSS3 Test</title>
+  <type>TIME</type>
+  <url>http://10.197.35.239/webscape/netfront/ndsalderney/css3/css3test.com/index.html</url>
+  <pre-condition>
+    <wait id="timeTaken" contains="ms"/>
+  </pre-condition>
+  <id>score</id>
+  <value>64%</value>
+</test>
+<test>
+<title>WebStorage Basic Test</title>
+<url>http://10.197.35.239/webscape/webkit/ndsserver/HTML5features/webstorage/webstorage.html</url>
+ <id>result_val</id>
+ <value>Pass</value>
+</test>
+<!--<test>
+<title>Test19</title>
+<url>https://youtube.com/tv#/browse</url>
+ <id>leanback</id>
+ <value></value>
+</test>-->
+</testcase>

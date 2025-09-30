@@ -1,0 +1,25 @@
+{
+    "id": "usbDeviceWifiProperties.json",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Base Schema for an instance of usbDeviceWifiProperties",
+	"type": "object",
+	"properties": {
+
+		"connectedAP" : {
+			"type" : "string",
+			"description" : "Connected access point of the USB WIFI dongle"
+		},
+
+		"signalStrength": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "Signal strength of the connected USB WIFI dongle"
+		},
+
+		"encryptionType" : {
+			"type" : "string",
+			"description" : "Encryption type of the connected USB WIFI dongle"
+		}
+	},
+		  "required": ["connectedAP","signalStrength","encryptionType"]
+}

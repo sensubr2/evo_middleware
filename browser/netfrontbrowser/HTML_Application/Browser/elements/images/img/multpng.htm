@@ -1,0 +1,33 @@
+<HTML>
+<HEAD>
+<SCRIPT TYPE="text/javascript">
+var count = 0;
+
+function inc_count()
+{
+   count++;
+   if(count == 3)
+   {
+      window.top.frames["uptop"].document.status.src = "loaded.png";
+   }
+}
+
+
+</SCRIPT>
+</HEAD>
+<FRAMESET ROWS="90,*" BGCOLOR="#282828" border="0">
+
+   <FRAME NAME="uptop" SRC="frame1.htm" scrolling="no">
+   
+   <FRAMESET COLS="33%,*,33%" border="0">
+
+      <FRAME NAME="left" SRC="frame2.htm">
+      <FRAME NAME="middle" SRC="frame3.htm">
+      <FRAME NAME="right" SRC="frame4.htm">
+
+   </FRAMESET>
+
+</FRAMESET>
+
+
+</HTML>

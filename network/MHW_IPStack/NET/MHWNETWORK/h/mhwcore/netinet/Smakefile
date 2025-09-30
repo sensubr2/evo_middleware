@@ -1,0 +1,40 @@
+/**/#
+/**/#ident      "@(#)MHWNETWORK/h/netinet/h/mhwcore/netinet/Smakefile	$Revision: 1.2 $	$Date: 2006/07/03 13:25:40 $	Canal+Technologies"
+/**/#
+
+SFI=				\
+	if_atm.h 		\
+	if_ether.h 		\
+	if_fddi.h 		\
+	in.h 			\
+	in_systm.h 		\
+	in_var.h 		\
+	ip_dummynet.h 	\
+	ip_fw.h 		\
+	ip.h 			\
+	ip_mroute.h 	\
+	tcp.h			\
+	icmp_var.h		\
+	igmp.h			\
+	igmp_var.h		\
+	ip_icmp.h
+
+SFL=	\
+	in_hostcache.h	\
+	in_pcb.h	\
+	ip_encap.h	\
+	ip_flow.h	\
+	ipprotosw.h	\
+	ip_var.h	\
+	tcp_debug.h	\
+	tcp_fsm.h	\
+	tcpip.h		\
+	tcp_seq.h	\
+	tcp_timer.h	\
+	tcp_var.h	\
+	udp.h		\
+	udp_var.h
+
+Install($(SFI),$(INST_INCFLAGS),$(INCLUDEDIR)/mhwcore/netinet)
+
+Source(h,$(SFI) $(SFL))

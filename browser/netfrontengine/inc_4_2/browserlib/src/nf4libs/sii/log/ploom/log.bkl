@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+
+<!--
+###
+### log.bkl
+###   log module library
+###
+### Copyright(c) 2009 ACCESS CO., LTD.
+### All rights are reserved by ACCESS CO., LTD., whether the whole or
+### part of the source code including any modifications.
+-->
+
+<makefile>
+  <!-- LIBRARY_DEPEND_MODULES is modules list which this module depends -->
+  <!-- with.  Module names are written in build_essentials/modules.txt. -->
+  <set var="LIBRARY_DEPEND_MODULES">clib global_vars</set>
+  <lib id="liblog" template="template_base,template_log_include">
+    <libname>$(id)</libname>
+    <!-- Lists include other modules pathes. -->
+    <!-- Each tag has one path               -->
+    <if cond="FORMAT in ['msvc', 'msvc6prj', 'msvs2005prj', 'msvs2008prj']">
+      <include>$(PEER_PATH)/tickpeer-gtk/include</include>
+    </if>
+    <if cond="FORMAT in ['gnu']">
+      <include>$(PEER_PATH)/tickpeer-gtk/include</include>
+    </if>
+    <sources>$(fileList(SII_PATH + '/log/src/*.c'))</sources>
+    <headers>$(fileList(SII_PATH + '/log/src/sii/*.h'))</headers>
+    <headers>$(fileList(SII_PATH + '/log/include/sii/*.h'))</headers>
+  </lib>
+  <if cond="MODULENAME in ['log', 'allunittest']">
+    <exe id="application_logtest" template="template_log_include,template_log_depends,template_app">
+      <exename>ploomtest_log</exename>
+      <include>$(SII_PATH)/log/include</include>
+      <include>$(THIRDPARTY_PATH)/glib-dev-2.16.4/include/glib-2.0</include>
+      <include>$(THIRDPARTY_PATH)/glib-dev-2.16.4/lib/glib-2.0/include</include>
+      <sources>$(fileList([SII_PATH + '/log/test/*.c']))</sources>
+      <sources>$(fileList([SII_PATH + '/log/test/_autocreate/*.c']))</sources>
+      <headers>$(fileList([SII_PATH + '/log/test/*.h']))</headers>
+    </exe>
+    <if cond="FORMAT in ['msvc', 'gnu']">
+      <action id="logtest" template="template_unittest" />
+    </if>
+  </if>
+</makefile>

@@ -1,0 +1,289 @@
+{  
+   "type":"object",
+   "$schema":"http://json-schema.org/draft-04/schema",
+   "id":"http://api.reference/playout.schema",
+   "description":"Schema for the playout object",
+   "properties":{  
+      "id":{  
+         "type":"string",
+         "description":"identifier"
+      },
+      "playoutInstance":{  
+         "type":"object",
+         "description":"Provides the metadata of the item being played back",
+         "properties":{  
+            "OneOf":{  
+               "channel":{  
+                  "description":"metadata about the channel",
+                  "$ref":"channel.json"
+               },
+               "contentInstance":{  
+                  "description":"metadata about the event",
+                  "$ref":"instance.json"
+               }
+            }
+         }
+      },
+      "_links":{  
+         "type":"object",
+         "description":"Provides links to the content item being played back",
+         "properties":{  
+            "OneOf":{  
+               "channel":{  
+                  "description":"Link allowing the client to retrieve more metadata about the channel",
+                  "$ref":"link.json"
+               },
+               "contentInstance":{  
+                  "description":"Link allowing the client to retrieve more metadata about the event",
+                  "$ref":"link.json"
+               }
+            }
+         }
+      },
+      "volumeState":{  
+         "type":"object",
+         "description":"Volume state object",
+         "properties":{  
+            "mute":{  
+               "type":"boolean",
+               "description":"Mute status, true= muted, false = not muted"
+            },
+            "volumeLevel":{  
+               "type":"number",
+               "description":"Volume level",
+               "minimum":0,
+               "maximum":100
+            }
+         },
+         "required":[  
+            "mute",
+            "volumeLevel"
+         ]
+      },
+      "playerState":{  
+         "type":"object",
+         "description":"Player state object",
+         "properties":{  
+            "position":{  
+               "type":"integer",
+               "description":"The playback position of the content from the beginning"
+            },
+            "playbackSpeed":{  
+               "type":"string",
+               "description":"Current playback speed",
+               "enum":[  
+                  "1",
+                  "2",
+                  "4",
+                  "8",
+                  "16",
+                  "32",
+                  "-1",
+                  "-2",
+                  "-4",
+                  "-8",
+                  "-16",
+                  "-32",
+                  "1/2",
+                  "1/4",
+                  "1/8",
+                  "-1/2",
+                  "-1/4",
+                  "-1/8"
+               ]
+            },
+            "itemType":{
+                "type":"string",
+               "enum":[  
+                  "LINEARTV",
+                  "RECORDING",
+                  "DOWNLOADEDVOD",
+                  "LINEAROTT",
+                  "VODOTT",
+                  "REVIEWBUFFER",
+                  "CATCHUP",
+                  "RESTART",
+                  "TIMESHIFT"
+               ],
+               "description":"The type of content being played on STB LINEARTV  -> Broadcast content, RECORDING -> Recorded content, DOWNLOADEDVOD -> Downloaded content, LINEAROTT -> Linear OTT from head end, VODOTT -> VOD from head end, REVIEWBUFFER -> Review buffer is being played, CATCHUP -> Catchup content, RESTART -> Restart TV, TIMESHIFT -> Time shift TV"
+            },
+            "playbackState":{  
+               "type":"string",
+               "description":"Playback state",
+               "enum":[  
+                  "STOPPED",
+                  "TRANSITIONING",
+                  "PLAYING",
+                  "PAUSED",
+                  "ERROR"
+               ]
+            },
+            "videoTrack":{  
+               "type":"object",
+               "description":"Video track information of the item being played back",
+               "$ref":"videoTrack.json"
+            },
+            "audioTracks":{  
+               "type":"array",
+               "description":"The list of Audio tracks of the item being played back",
+               "items":{  
+                  "type":"object",
+                  "description":"Audio track information",
+                  "properties":{  
+                     "id":{  
+                        "type":"string",
+                        "description":"Mime type of the audio being played - contains string of type mimetype-pid. pid is the transport stream PID if a transport stream is being played "
+                     },
+                     "kind":{  
+                        "enum":[  
+                           "main",
+                           "alternative"
+                        ],
+                        "description":"Is it Main audio or alternate audio (commentary) i.e main or alternative"
+                     },
+                     "label":{  
+                        "type":"string",
+                        "description":"Language  example 'English' 'French' etc This is not implemented currently"
+                     },
+                     "language":{  
+                        "type":"string",
+                        "description":"BCP 47 language tag of the track"
+                     },
+                     "enabled":{  
+                        "type":"boolean",
+                        "description":"True if the track is currently selected"
+                     },
+                     "audioType":{  
+                        "type":"string",
+                        "enum":[  
+                           "dolby",
+                           "dolby-plus",
+                           "mpeg",
+                           "aac",
+                           "he-aac"
+                        ],
+                        "description":"Audio stream type ex: dolby, mpeg, ac3 etc"
+                     }
+                  },
+                  "required":[  
+                     "id",
+                     "kind",
+                     "language",
+                     "enabled",
+                     "audioType"
+                  ]
+               }
+            },
+            "textTracks":{  
+               "type":"array",
+               "description":"The list of Subtitle tracks of the item being played back",
+               "items":{  
+                  "type":"object",
+                  "description":"Subtitle track information",
+                  "properties":{  
+                     "id":{  
+                        "type":"string",
+                        "description":"Mime type of the subtitle stream format mimetype-pid. pid refers to the Packet ID of the subtitle stream in the transport stream"
+                     },
+                     "kind":{  
+                        "type":"string",
+                        "enum":[  
+                           "subtitles",
+                           "captions",
+                           "descriptions",
+                           "chapters",
+                           "metadata"
+                        ],
+                        "description":"Kind of subtitles - ex: subtitles, captions, descriptions, chapters, metadata"
+                     },
+                     "label":{  
+                        "type":"string",
+                        "description":"Label indicating language like 'English' or 'French'"
+                     },
+                     "language":{  
+                        "type":"string",
+                        "description":"BCP 47 language of the subtitle"
+                     },
+                     "inbandMetadataTrackDispatchType":{  
+                        "type":"string",
+                        "description":"Place holder for future"
+                     },
+                     "readinessState":{  
+                        "enum":[  
+                           "NOT LOADED",
+                           "LOADING",
+                           "LOADED",
+                           "FAILED TO LOAD"
+                        ],
+                        "description":"If the subtitles are completely loaded or not"
+                     },
+                     "mode":{  
+                        "enum":[  
+                           "DISABLED",
+                           "HIDDEN",
+                           "SHOWING"
+                        ],
+                        "description":"Subtitles are currently enabled or not"
+                     }
+                  },
+                  "required":[  
+                     "id",
+                     "kind",
+                     "language",
+                     "readinessState",
+                     "mode"
+                  ]
+               }
+            },
+            "Buffered":{  
+               "type":"array",
+               "description":"List of the time boundaries of the review buffer if the item being played back is REVIEW BUFFER",
+               "items":{  
+                  "type":"string",
+                  "format":"date-time"
+               }
+            },
+            "endOfFileReached":{  
+               "type":"boolean",
+               "description":"Indicates whether End of file has been reached during playback"
+            },
+            "beginOfFileReached":{  
+               "type":"boolean",
+               "description":"Indicates whether Begin of file has been reached during rewind"
+            },
+            "error":{  
+               "type":"object",
+               "description":"Error object in case the playbackstate is ERROR",
+               "properties":{  
+                  "code":{  
+                     "type":"string",
+                     "description":"Type of error i.e CA or DRM or No Signal or Decoding error"
+                  },
+                  "message":{  
+                     "type":"string",
+                     "description":"More detailed error message for the type of error"
+                  }
+               },
+               "required":[  
+                  "code",
+                  "message"
+               ]
+            }
+         },
+         "required":[  
+            "position",
+            "playbackSpeed",
+            "itemType",
+            "playbackState",
+            "audioTracks"
+         ]
+      }
+   },
+   "required":[  
+      "id",
+      "playoutInstance",
+      "_links",
+      "volumeState",
+      "playerState"
+   ]
+}

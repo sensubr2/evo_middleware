@@ -1,0 +1,73 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>COL and COLGROUP Tag and Attribute Tests</title>
+<link type="text/css" rel="stylesheet" href="./tsection.css">
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+.NDS{color:green}
+.NDS2{color:black}
+.NDS1{color:red}
+</STYLE>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.10.6. Tables Sections</h1>
+
+<h3>THEAD, TBODY and TFOOT tags</h3>
+
+<p>Apply colour styles, direction and class to table sections using above tags</p>
+
+<table border=1 cellspacing=3 cellpadding=3 style="width:500;">
+<thead id="theadId" class="NDS" title="thead" dir="rtl" style="width:500;">
+<tr>
+	<td>this table header</td>
+	<td>should be</td>
+	<td>dark red</td>
+</tr>
+<tr>
+	<td>this table header</td>
+	<td>should be</td>
+	<td>dark red</td>
+</tr>
+</thead>
+<tbody id="bodyId" class="NDS2" title="tbody" dir="rtl" style="width:500;">
+<tr>
+	<td>this table body</td>
+	<td>should be</td>
+	<td>orange</td>
+</tr>
+<tr>
+	<td>this table body</td>
+	<td>should be</td>
+	<td>orange</td>
+</tr>
+</tbody>
+<tfoot id="footId" class="NDS1" title="tfoot" dir="rtl" style="width:500;">
+<tr>
+	<td>this table footer</td>
+	<td>should be</td>
+	<td>light blue</td>
+</tr>
+<tr>
+	<td>this table footer</td>
+	<td>should be</td>
+	<td>light blue</td>
+</tr>
+</tfoot>
+</table>
+
+<p>Return to the <a id="prevId" HREF="index.htm">previous index</a>. </p>
+
+</body>
+</html>

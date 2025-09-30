@@ -1,0 +1,6 @@
+<ConflictEvent xmlns="urn:schemas-nds-com:av:srs-conflict-ev">
+    <ImminentDiskConflictUpdated conflictSessionId="570" recordTaskId="RT:00001289">
+        <warningList>RT:00000011,RT:00000022,RT:00000033,RT:00000044</warningList>
+        <suggestionList>RT:00000055,RT:00000066,RT:00000077</suggestionList>
+    </ImminentDiskConflictUpdated>
+</ConflictEvent>

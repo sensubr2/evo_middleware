@@ -1,0 +1,25 @@
+<html>
+<head>
+<script type="text/javascript">
+function show_prompt()
+{
+var name=prompt("Name:","Harry Potter");
+var address=prompt("Address:","20, Indian Street, London City, UK");
+if (name!=null && name!="")
+  {
+  document.write("<p>Hello " + name + "! </p>");
+  }
+  if (address!=null && address!="")
+  {
+  document.write("<p> Wow, have a wonderful stay at " + "<br>" +address +"!</p>");
+  }
+  alert("Name:"+'\t'+name+'\n'+"Address:"+'\t'+address);
+}
+</script>
+</head>
+<body>
+
+<input type="button" onclick="show_prompt()" value="Show prompt box" />
+
+</body>
+</html>

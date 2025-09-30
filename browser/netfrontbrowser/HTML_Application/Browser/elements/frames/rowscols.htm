@@ -1,0 +1,31 @@
+<html>
+
+<head>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</head>
+
+<frameset rows="75%,25%" BGCOLOR="#282828" border="0">
+   <frameset cols="75%,25%" border="0">
+      <frame src="rwscols1.htm">
+      <frame src="rwscols2.htm">
+   </frameset>
+   <frame src="rwscols3.htm">
+   <noframes>
+      <body onload="applyFocus()" >
+      <H3>No Frames Support</H3>
+      <p>Return to the <a id="prevId" href="index.htm">previous index</a>.</p>
+      </body>
+   </noframes>
+</frameset>
+
+</html>

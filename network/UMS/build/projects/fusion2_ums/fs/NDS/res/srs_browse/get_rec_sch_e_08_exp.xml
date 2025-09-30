@@ -1,0 +1,22 @@
+<u:GetRecordScheduleResponse xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<Result>&lt;?xml version=&quot;1.0&quot;?&gt;
+&lt;srs xmlns=&quot;urn:schemas-upnp-org:av:srs&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;urn:schemas-upnp-org:av:srs http://www.upnp.org/schemas/av/srs.xsd&quot;&gt;
+&lt;item id=&quot;RSE:00000001&quot;&gt;
+&lt;title&gt;BBC Lunchtime News&lt;/title&gt;
+&lt;class&gt;OBJECT.RECORDSCHEDULE.DIRECT.CDSEPG&lt;/class&gt;
+&lt;priority&gt;L1&lt;/priority&gt;
+&lt;desiredPriority type=&quot;PREDEF&quot;&gt;DEFAULT&lt;/desiredPriority&gt;
+&lt;recordDestination preference=&quot;1&quot; mediaType=&quot;HDD&quot;&gt;Hard Disk&lt;/recordDestination&gt;
+&lt;desiredRecordQuality type=&quot;DEFAULT&quot;&gt;AUTO&lt;/desiredRecordQuality&gt;
+&lt;durationLimit effect=&quot;FIRST&quot;&gt;INFINITY&lt;/durationLimit&gt;
+&lt;scheduleState currentErrors=&quot;&quot;&gt;COMPLETED&lt;/scheduleState&gt;
+&lt;abnormalTasksExist&gt;0&lt;/abnormalTasksExist&gt;
+&lt;currentRecordTaskCount&gt;1&lt;/currentRecordTaskCount&gt;
+&lt;additionalStatusInfo&gt;0&lt;/additionalStatusInfo&gt;
+&lt;scheduledCDSObjectID&gt;PROG:locator:1:5:1:0:1:1:2&lt;/scheduledCDSObjectID&gt;
+&lt;/item&gt;
+&lt;/srs&gt;
+</Result>
+<UpdateID>0</UpdateID>
+</u:GetRecordScheduleResponse>
+

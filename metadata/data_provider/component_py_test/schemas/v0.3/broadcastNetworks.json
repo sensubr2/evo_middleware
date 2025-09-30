@@ -1,0 +1,46 @@
+{  
+   "id":"http://api.reference/broadcastNetworks.schema",
+   "$schema":"http://json-schema.org/draft-04/schema#",
+   "description":"Schema for a list of Broadcast Networks Availale",
+   "type":"object",
+   "allOf":[  
+      {  
+         "type":"object",
+         "properties":{  
+            "count":{  
+               "type":"integer",
+               "description":"The number of items returned in this response.  Will be the same as the length of the array, but provided explicitly to aid progressive parsing.  Will always appear before the array of items."
+            },
+            "total":{  
+               "type":"integer",
+               "description":"The total number of items available for the client to page through.  Allows the client to display the total and to calculate additional requests to page through the list."
+            }
+         }
+      },
+      {  
+         "properties":{  
+            "broadcastNetworks":{  
+               "description":"A list of Broadcast Networks Available",
+               "type":"array",
+               "items":{  
+                  "type":"object",
+                  "properties":{  
+                     "id":{  
+                        "type":"integer",
+                        "description":"The id assigned to the network (Network Id)"
+                     },
+                     "name":{  
+                        "type":"string",
+                        "description":"Name of the Network"
+                     }
+                  },
+                  "required":[  
+                     "id",
+                     "name"
+                  ]
+               }
+            }
+         }
+      }
+   ]
+}

@@ -1,0 +1,19 @@
+<?signature MIMENC>
+<?base-dir ../../..>
+<?header-dir slim/private/package/mime>
+<?tkid-header-dir slim/package/mime>
+<?generate-token-macro 0>
+<?generate-dict 1>
+<?token-item-type TMIMEEncoding>
+<?dict-hash-size 4>
+
+%struct TMIMEEncoding_ {
+%    TToken fBase;   /* must be the first field */
+%};
+%typedef struct TMIMEEncoding_ TMIMEEncoding;
+
+7bit
+8bit
+binary
+quoted-printable
+base64

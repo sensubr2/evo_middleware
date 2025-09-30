@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<node name="/cisco/evo/jvm">
+        <interface name="cisco.evo.jvm">
+                <method name="load">
+                        <arg type="s" name="url" direction="in" />
+                        <arg type="b" name="loadStatus" direction="out" />
+                </method>
+
+                <method name="show">
+                        <arg type="b" name="showStatus" direction="out" />
+                </method>
+
+                <method name="getExitCode">
+                        <arg type="s" name="exitCode" direction="out" />
+                </method>
+
+                <method name="hide">
+                </method>
+
+                <method name="destroy">
+                </method>
+
+                <signal name="unhandledBackKey">
+                        <arg name="keycode" type="s"/>
+                </signal>
+
+                <signal name="actionStatus">
+                        <arg name="status" type="s"/>
+                        <arg name="action" type="s"/>
+                </signal>
+
+        </interface>
+</node>

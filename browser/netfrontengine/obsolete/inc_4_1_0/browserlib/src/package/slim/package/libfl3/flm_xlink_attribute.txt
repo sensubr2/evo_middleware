@@ -1,0 +1,15 @@
+<?signature FLMXLINKAT>
+<?base-dir ../../>
+<?header-dir slim/package/fl3>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TFLMXLINKAttributeInfo>
+<?dict-hash-size 1>
+
+%struct TFLMXLINKAttributeInfo_ {
+%	TToken fBase;
+%};
+%typedef struct TFLMXLINKAttributeInfo_ TFLMXLINKAttributeInfo;
+
+href

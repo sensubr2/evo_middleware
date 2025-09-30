@@ -1,0 +1,4 @@
+[DAI_DEVICE_CONFIG]
+#SWESP & SWTSP Specific device config
+CLOCK_USER_JITTER_IN_MS = 50
+

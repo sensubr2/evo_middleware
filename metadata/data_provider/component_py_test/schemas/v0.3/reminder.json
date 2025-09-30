@@ -1,0 +1,73 @@
+{
+  "id": "reminder.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for a reminder",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "bookingtype.json"
+    },
+    {
+      "$ref": "reminderstate.json"
+    },
+    {
+      "description" : "The properties of reminder.schema",
+      "type" : "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The display name for the reminder"
+        },
+        "contentInstanceId": {
+          "type": "string",
+          "description": "The event id representing the contentItem that is booked for reminder"
+        },
+        "id": {
+          "type": "string",
+          "description": "The id of the reminder."
+        },
+        "targetDevices" : {
+           "type": "array",
+              "items": {
+                "type" : "string",
+                "description" : "The device which the reminder resides on, i.e. deviceId or cloud indication"
+              }
+        },
+        "created": {
+          "type": "string",
+          "format": "date-time",
+          "description": "time stamp reflecting the creation of the reminder"
+       },
+        "lastModified": {
+          "type": "string",
+          "format": "date-time",
+          "description": "time stamp reflecting the last modification of the booking"
+        },
+        "_links": {
+          "type": "object",
+          "properties": {
+            "self": {
+              "type": "object",
+              "description": "This link is a reference to self",
+              "$ref": "link.json"
+            },
+            "reminderEvent": {
+              "type": "object",
+              "description": "This link is a reference to the contentInstance for which the reminder is booked",
+              "$ref": "link.json"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "required": [
+    "bookingType",
+    "id",
+    "contentInstanceId",
+    "targetDevices",
+    "created",
+    "lastModified",
+    "_links"
+  ]
+}

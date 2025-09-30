@@ -1,0 +1,601 @@
+/*****************************************************************************
+*  Copyright (c) 2021  : SYNAMEDIA
+*
+*  P R O P R I E T A R Y        C O N F I D E N T I A L
+*
+*  The copyright of this document is vested in SYNAMEDIA Limited without
+*  whose prior written permission its contents must not be published, adapted
+*  or reproduced in any form or disclosed or issued to any third party.
+******************************************************************************
+*
+*  Task/Module Name    :  Conviva
+*  File Name           :  ConvivaPlatformIntegration.cpp
+*  Author              :  Ruchi Gupta, Rajath Pai
+*  Originated          :
+*
+*  Description         :  This class is responsible for interfacing with the
+*                         Conviva C SDK and uploading the logs to Conviva.
+*
+******************************************************************************/
+
+#include <QFile>
+#include <QJsonObject>
+#include <QMutex>
+#include <QtNetwork/QNetworkAccessManager>
+#include <QtNetwork/QNetworkReply>
+#include <QTimerEvent>
+#include <QReadWriteLock>
+#include <QSslCertificate>
+#include <QSslConfiguration>
+
+#include "ConvivaPlatformIntegration.h"
+#include "ConvivaLoggingProxy.h"
+#include "ConvivaNetworkReplyHandler.h"
+
+extern "C"
+{
+/* SafeC includes */
+#include "safe_lib.h"
+#include "safe_types.h"
+#include "safe_lib_errno.h"
+#include "safec_str_lib.h"
+#include "safec_mem_lib.h"
+}
+
+ConvivaPlatform* ConvivaPlatform::GetInstance()
+{
+   static ConvivaPlatform* m_pInstance;
+
+   if (!m_pInstance)
+       m_pInstance= new ConvivaPlatform();
+
+   return m_pInstance;
+}
+
+ConvivaPlatform::ConvivaPlatform(void)
+{
+    qDebug() << Q_FUNC_INFO;
+
+    m_isCCLInitialised = false;
+    m_heartBeatTimer = NULL;
+    m_convivaHeartBeatSession = NULL;
+    m_heartBeatFuncPtr = NULL;
+    m_interval = 0;
+    m_networkManager = NULL;
+
+    m_heartBeatTimer = new QTimer(this);
+
+#ifdef TEST_ENABLED
+    m_numBytesUploaded = 0;
+    m_sessionDurationInMins = 0;
+    m_byteUploadTimer = NULL;
+    m_byteUploadTimer = new QTimer(this);
+
+    m_byteUploadTimer->setSingleShot(false);
+    connect(m_byteUploadTimer, SIGNAL(timeout()),
+            this, SLOT(byteUploadTimerExpired()));
+#endif
+}
+
+ConvivaPlatform::~ConvivaPlatform()
+{
+    qDebug() << Q_FUNC_INFO;
+    if (m_networkManager)
+    {
+        m_networkManager = NULL;
+    }
+
+    if (m_heartBeatTimer)
+    {
+        delete m_heartBeatTimer;
+        m_heartBeatTimer = NULL;
+    }
+
+#ifdef TEST_ENABLED
+    if (m_byteUploadTimer)
+    {
+        m_byteUploadTimer->stop();
+        disconnect(m_byteUploadTimer, SIGNAL(timeout()),
+                   this, SLOT(byteUploadTimerExpired()));
+        delete m_byteUploadTimer;
+        m_byteUploadTimer = NULL;
+    }
+#endif
+
+    m_isCCLInitialised = false;
+    ccl_cleanup();
+}
+
+/**
+ * Initializes the ccl library.
+ */
+bool ConvivaPlatform::initialiseCCL(void)
+{
+    qDebug() << Q_FUNC_INFO;
+    bool status = false;
+    QMap<QString, QString> configMap;
+
+    QFile pFile(LoggingServiceEnums::CONVIVA_CONFIG_FILE_PATH);
+    if (pFile.open(QIODevice::ReadOnly))
+    {
+        QTextStream stream(&pFile);
+        while(!stream.atEnd())
+        {
+            QString line = stream.readLine();
+            qDebug() << Q_FUNC_INFO << "line::" << line;
+            if (line.contains("///"))
+                continue;
+            QStringList parts = line.split("=");
+            if (!parts[0].isEmpty() && !parts[1].isEmpty()) {
+                qDebug() << Q_FUNC_INFO << "keyname:" << parts[0] << ","
+                                        << "fieldname:" << parts[1];
+                configMap.insert(parts[0], parts[1]);
+            }
+        }
+    }
+    else
+    {
+         qCritical() << Q_FUNC_INFO << "Error reading conviva.cfg file ";
+    }
+    pFile.flush();
+    pFile.close();
+
+    m_configStoragePath = configMap.value("CONVIVA_CONFIG_STORAGE_PATH");
+    qDebug() << Q_FUNC_INFO << "m_configStoragePath:" << m_configStoragePath;
+
+    ccl_settings_t *settings = (ccl_settings_t *) malloc(sizeof(ccl_settings_t));
+
+    if (NULL == settings)
+    {
+        qDebug() << Q_FUNC_INFO << "ccl_settings_create failed: returned NULL pointer";
+        return false;
+    }
+
+    ccl_settings_create(settings);
+
+    //TODO make it configurable at run time.
+    settings->log_level =
+                (ccl_log_level_t)configMap.value("CONVIVA_DEBUG_MODE").toInt();
+    snprintf(settings->gateway_url, sizeof(settings->gateway_url),"%s://%s.%s",
+               configMap.value("CONVIVA_URL_SCHEMA").toUtf8().data(),
+               configMap.value("CONVIVA_CUSTOMER_KEY").toUtf8().data(),
+               configMap.value("CONVIVA_CUSTOMER_GATEWAY_URL").toUtf8().data());
+    qDebug() << Q_FUNC_INFO << "settings->gateway_url" << settings->gateway_url;
+    settings->enable_player_state_inference = false;
+
+    if (CCL_ERROR == ccl_init(configMap.value("CONVIVA_CUSTOMER_KEY").toUtf8().data(),
+                                               initialisePlatform(), settings))
+    {
+        qDebug() << Q_FUNC_INFO << "ccl_init failed";
+        status = false;
+    }
+    else
+    {
+        m_isCCLInitialised = true;
+        status = true;
+    }
+
+    ccl_settings_destroy(settings);
+    free(settings);
+    configMap.clear(); // removes all items from the map
+    return status;
+}
+
+#ifdef TEST_ENABLED
+void ConvivaPlatform::startByteUploadMonitor(void)
+{
+    qDebug() << Q_FUNC_INFO << "Start monitoring byte uploads to Conviva...";
+    m_numBytesUploaded = 0;
+    m_sessionDurationInMins = 0;
+    m_byteUploadTimer->start(ONE_MINUTE_IN_MS);
+}
+
+void ConvivaPlatform::stopByteUploadMonitor(void)
+{
+    qDebug() << Q_FUNC_INFO << "Stop monitoring byte uploads to Conviva.";
+    qDebug() << Q_FUNC_INFO << "Bytes uploaded till now: ["
+       << m_numBytesUploaded << "]"
+       << "Minutes elapsed in this playback session : [" << m_sessionDurationInMins << "]"
+       << "Average number of bytes uploaded this session per sec: ["
+       << m_numBytesUploaded/(((m_sessionDurationInMins == 0) ? 1 : m_sessionDurationInMins)*SIXTY_SECONDS) << "]";
+    m_numBytesUploaded = 0;
+    m_sessionDurationInMins = 0;
+    m_byteUploadTimer->stop();
+}
+#endif
+
+/**
+ * Initializes the platform.
+ */
+const ccl_platform_t * ConvivaPlatform::initialisePlatform(void)
+{
+    qDebug() << Q_FUNC_INFO;
+    static ccl_platform_t pif;
+
+    pif.save_data = ConvivaPlatform::saveData;
+    pif.load_data = ConvivaPlatform::loadData;
+    pif.http_post_request =ConvivaPlatform::httpPostRequest;
+    pif.console_log = ConvivaPlatform::consoleLog;
+    pif.epoch_time_ms = ConvivaPlatform::epochTimeMs;
+    pif.get_platform_metadata = ConvivaPlatform::getPlatformMetadata;
+    pif.create_timer = ConvivaPlatform::createTimer;
+    pif.destroy_timer = ConvivaPlatform::destroyTimer;
+    pif.rand = ConvivaPlatform::generateRand;
+    pif.mutex_init = ConvivaPlatform::mutexInit;
+    pif.mutex_lock = ConvivaPlatform::mutexLock;
+    pif.mutex_unlock = ConvivaPlatform::mutexUnlock;
+    pif.mutex_destroy = ConvivaPlatform::mutexDestroy;
+    pif.rwlock_init = ConvivaPlatform::rwLockInit;
+    pif.rwlock_rdlock = ConvivaPlatform::rwLockRDLock;
+    pif.rwlock_wrlock = ConvivaPlatform::rwLockWRLock;
+    pif.rwlock_unlock = ConvivaPlatform::rwLockUnlock;
+    pif.rwlock_destroy = ConvivaPlatform::rwLockDestroy;
+    pif.mem_alloc = ConvivaPlatform::memAlloc;
+    pif.mem_free = ConvivaPlatform::memFree;
+    return &pif;
+}
+
+/**
+  * Returns the current epoch time in millisecond.
+  */
+uint64_t ConvivaPlatform::epochTimeMs(void)
+{
+    uint64_t timeInMsec = QDateTime::currentDateTimeUtc().toMSecsSinceEpoch();
+    return timeInMsec;
+}
+
+/**
+ * Prints a log message.
+ */
+void ConvivaPlatform::consoleLog(const char *message)
+{
+    if (message) {
+       qDebug() << "[Conviva]" << message;
+    }
+}
+
+/**
+ * Sets the platform data.
+ */
+void ConvivaPlatform::getPlatformMetadata(ccl_platform_metadata_t *metadata)
+{
+    qDebug() << Q_FUNC_INFO;
+
+    ConvivaPlatform *platformInstance = ConvivaPlatform::GetInstance();
+    QJsonObject deviceInfoObj = platformInstance->m_deviceInfo;
+    char metadataStr[CCL_MAX_PLATFORM_METADATA_LENGTH];
+    errno_t safec_status = EOK;
+
+    if (NULL == metadata)
+    {
+        qDebug() << Q_FUNC_INFO << "getPlatformMetadata::metadata is NULL";
+        return;
+    }
+
+    foreach(const QString& key, deviceInfoObj.keys())
+    {
+        QString val = deviceInfoObj.value(key).toString();
+        qDebug() << Q_FUNC_INFO << "Key = " << key << ", Value = " << val;
+
+        memset(metadataStr, 0x0, CCL_MAX_PLATFORM_METADATA_LENGTH);
+        memcpy(metadataStr, val.toStdString().c_str(), val.size());
+
+        if (key.contains("manufacturer")){
+            safec_status = strncpy_s(metadata->device_manufacturer,CCL_MAX_PLATFORM_METADATA_LENGTH, metadataStr, strnlen_s(metadataStr, CCL_MAX_PLATFORM_METADATA_LENGTH-1));
+            if(safec_status != EOK){
+                qCritical()<<Q_FUNC_INFO<<"The copying of metadata->device_manufacturer  was unsuccessful ,error :"<<safec_status;
+            }
+        }
+        else if (key.contains("model")){
+            safec_status = strncpy_s(metadata->device_model,CCL_MAX_PLATFORM_METADATA_LENGTH, metadataStr, strnlen_s(metadataStr, CCL_MAX_PLATFORM_METADATA_LENGTH-1));
+            if(safec_status != EOK){
+                qCritical()<<Q_FUNC_INFO<<"The copying of metadata->device_model  was unsuccessful ,error :"<<safec_status;
+            }
+        }
+        else if (key.contains("operatingSystemName")){
+            safec_status = strncpy_s(metadata->operating_system_name,CCL_MAX_PLATFORM_METADATA_LENGTH, metadataStr, strnlen_s(metadataStr, CCL_MAX_PLATFORM_METADATA_LENGTH-1));
+            if(safec_status != EOK){
+                qCritical()<<Q_FUNC_INFO<<"The copying of metadata->operating_system_name  was unsuccessful ,error :"<<safec_status;
+            }
+        }
+        else if (key.contains("operatingSystemVersion")){
+            safec_status = strncpy_s(metadata->operating_system_version,CCL_MAX_PLATFORM_METADATA_LENGTH, metadataStr, strnlen_s(metadataStr, CCL_MAX_PLATFORM_METADATA_LENGTH-1));
+            if(safec_status != EOK){
+                qCritical()<<Q_FUNC_INFO<<"The copying of metadata->operating_system_version  was unsuccessful ,error :"<<safec_status;
+            }
+        }
+        else if (key.contains("applicationVersion"))
+            platformInstance->m_ivpAppVersion = val;
+    }
+
+    metadata->device_type = CCL_DEVICE_TYPE_SETTOP;
+    // TODO: make device brand as configurable.
+    safec_status = strncpy_s(metadata->device_brand,CCL_MAX_PLATFORM_METADATA_LENGTH, platformInstance->getDeviceBrand().toStdString().c_str(),
+                    strnlen_s(platformInstance->getDeviceBrand().toStdString().c_str(), CCL_MAX_PLATFORM_METADATA_LENGTH-1));
+    if(safec_status != EOK){
+        qCritical()<<Q_FUNC_INFO<<"The copying of metadata->device_brand  was unsuccessful ,error :"<<safec_status;
+    }
+    safec_status = strncpy_s(metadata->device_version, CCL_MAX_PLATFORM_METADATA_LENGTH, platformInstance->getAppVersion().toStdString().c_str(),
+     strnlen_s(platformInstance->getAppVersion().toStdString().c_str(), CCL_MAX_PLATFORM_METADATA_LENGTH-1));
+    if(safec_status != EOK){
+        qCritical()<<Q_FUNC_INFO<<"The copying of metadata->device_version  was unsuccessful ,error :"<<safec_status;
+    }
+    safec_status = strncpy_s(metadata->framework_name, CCL_MAX_PLATFORM_METADATA_LENGTH, FRAMEWORK_NAME, strnlen_s( FRAMEWORK_NAME, CCL_MAX_PLATFORM_METADATA_LENGTH-1));
+    if(safec_status != EOK){
+        qCritical()<<Q_FUNC_INFO<<"The copying of metadata->framework_name  was unsuccessful ,error :"<<safec_status;
+    }
+    safec_status = strncpy_s(metadata->framework_version, CCL_MAX_PLATFORM_METADATA_LENGTH, FRAMEWORK_VERSION, strnlen_s( FRAMEWORK_VERSION, CCL_MAX_PLATFORM_METADATA_LENGTH-1));
+    if(safec_status != EOK){
+        qCritical()<<Q_FUNC_INFO<<"The copying of metadata->framework_version  was unsuccessful ,error :"<<safec_status;
+    }
+}
+
+/**
+ * Creates a new thread to load data from the local storage.
+ */
+void ConvivaPlatform::loadData(ccl_load_callback func)
+{
+    qDebug() << Q_FUNC_INFO << ConvivaPlatform::GetInstance()->m_configStoragePath;
+
+    if(func == NULL)
+        return;
+
+    QFile configFile(ConvivaPlatform::GetInstance()->m_configStoragePath);
+    if (!configFile.open(QIODevice::ReadOnly)) {
+        QString err = "Error: can't read " +
+                        ConvivaPlatform::GetInstance()->m_configStoragePath;
+        func(CCL_ERROR, err.toUtf8().data(), err.length());
+    }
+    else
+    {
+        QString clientId = configFile.readAll();
+        if(!clientId.isEmpty())
+            func(CCL_SUCCESS, clientId.toUtf8().data(), clientId.length());
+        else {
+            QString err = "Local data not available";
+            func(CCL_ERROR, err.toUtf8().data(), err.length());
+        }
+        configFile.close();
+    }
+}
+
+/**
+ * Save data to the local storage.
+ */
+void ConvivaPlatform::saveData(const char *data, unsigned int length, ccl_save_callback func)
+{
+    qDebug() << Q_FUNC_INFO;
+    QString error;
+
+    if(func == NULL)
+        return;
+
+    if (length > CONVIVA_BUFSIZE) {
+        error = "saveData: data length is too large to save";
+        func(CCL_ERROR, error.toUtf8().data(), error.length());
+        return;
+    }
+
+    if (!data || !length) {
+        error = "saveData: null data or zero data length";
+        func(CCL_ERROR, error.toUtf8().data(), error.length());
+        return;
+    }
+
+    // Create a new file
+    QFile file(ConvivaPlatform::GetInstance()->m_configStoragePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
+    {
+        error = "file not writable";
+        func(CCL_ERROR, error.toUtf8().data(), error.length());
+    }
+    else
+    {
+        QString str = QString::fromUtf8(data);
+        QTextStream out(&file);
+        if(!str.isEmpty())
+        {
+           out << str;
+        }
+        file.close();
+        func(CCL_SUCCESS, NULL, 0);
+    }
+}
+
+/**
+ * Creates a new thread to send a http request.
+ */
+void ConvivaPlatform::httpPostRequest(const char *url, const char *contentType,
+                              const char *request, unsigned int requestLength,
+                              unsigned int timeout,
+                              ccl_http_callback func, void *httpData)
+{
+    qDebug() << Q_FUNC_INFO << "url:" << url;
+    qDebug() << Q_FUNC_INFO <<" content_type:" << contentType;
+    qDebug() << Q_FUNC_INFO << "request_length:" << requestLength;
+    qDebug() << Q_FUNC_INFO << "timeout:"<< timeout;
+
+    ConvivaPlatform *instance = ConvivaPlatform::GetInstance();
+    QNetworkReply *reply;
+
+    if (!url || !contentType || !request || !requestLength) {
+        const char *error = "httpPostRequest: invalid argument";
+        func(CCL_ERROR, httpData, error, (unsigned int) strlen(error));
+        return;
+    }
+
+    QNetworkRequest postRequest(QUrl(QString::fromUtf8(url)));
+    postRequest.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+
+    qDebug() << Q_FUNC_INFO << QDateTime::currentDateTime();
+
+    reply = instance->m_networkManager->put(postRequest,
+                                        QByteArray(request, requestLength));
+    if (reply && !instance->m_ignoreSslErrors.isEmpty()) {
+        reply->ignoreSslErrors(instance->m_ignoreSslErrors);
+    }
+    reply->setProperty("data", QVariant::fromValue(httpData));
+    /* Handle reply timeout and response:
+     * If we dont get the response in the given time, cancel the request.
+     */
+    ConvivaNetworkReplyHandler::set(reply, timeout, func);
+#ifdef TEST_ENABLED
+    instance->m_numBytesUploaded += requestLength;
+#endif
+    return;
+}
+
+/**
+ * Creates a new timer, starts it after the initial time from the
+ * current time, and periodically runs it every specified interval.
+ */
+void * ConvivaPlatform::createTimer(ccl_timer_callback func, void *arg,
+                           unsigned int init, unsigned int interval)
+{
+    qDebug() << Q_FUNC_INFO << " initial time to wait for the actual timer to start:"<<init;
+    qDebug() << Q_FUNC_INFO << ": actual interval:"<<interval;
+
+    ConvivaPlatform *instance = ConvivaPlatform::GetInstance();
+
+    instance->m_convivaHeartBeatSession = (ccl_session_t *) arg;
+    instance->m_heartBeatFuncPtr = func;
+    instance->m_interval = interval;
+
+    instance->m_heartBeatTimer->setSingleShot(true);
+    connect(instance->m_heartBeatTimer, SIGNAL(timeout()), instance, SLOT(initTimeOutSlot()));
+    instance->m_heartBeatTimer->start(init);
+
+    return (void *)instance->m_heartBeatTimer;
+}
+
+/**
+ * Destroys the timer.
+ */
+void ConvivaPlatform::destroyTimer(void *ptimer)
+{
+    qDebug() <<Q_FUNC_INFO <<QDateTime::currentDateTime();
+    ConvivaPlatform::GetInstance()->m_interval = 0;
+
+    ((QTimer*)ptimer)->stop();
+    disconnect(ConvivaPlatform::GetInstance()->m_heartBeatTimer, SIGNAL(timeout()),
+                            ConvivaPlatform::GetInstance(), SLOT(heartBeatTimeOutSlot()));
+}
+
+/**
+ * Generates a random integer.  The random seed must be initialized.
+ */
+int ConvivaPlatform::generateRand(void)
+{
+    qDebug() << Q_FUNC_INFO;
+    QDateTime cd = QDateTime::currentDateTime();
+    qsrand(cd.toTime_t());
+    return qrand();
+}
+
+void * ConvivaPlatform::mutexInit(void)
+{
+    QMutex *mutex = new QMutex();
+    return (void *) mutex;
+}
+
+void ConvivaPlatform::mutexLock(void * lock)
+{
+    if (lock)
+        ((QMutex*)lock)->lock();
+}
+
+void ConvivaPlatform::mutexUnlock(void *lock)
+{
+    if (lock)
+        ((QMutex*)lock)->unlock();
+}
+
+void ConvivaPlatform::mutexDestroy(void *lock)
+{
+    if(lock)
+    {
+        delete (QMutex*)lock;
+        lock = NULL;
+    }
+}
+
+void * ConvivaPlatform::rwLockInit(void)
+{
+    qDebug() << Q_FUNC_INFO;
+    QReadWriteLock *rwlock = new QReadWriteLock();
+    return (void*)rwlock;
+}
+
+void ConvivaPlatform::rwLockRDLock(void *rwlock)
+{
+    if (rwlock)
+        ((QReadWriteLock*)rwlock)->lockForRead();
+}
+
+void ConvivaPlatform::rwLockWRLock(void *rwlock)
+{
+    if (rwlock)
+        ((QReadWriteLock*)rwlock)->lockForWrite();
+}
+
+void ConvivaPlatform::rwLockUnlock(void *rwlock)
+{
+    if (rwlock)
+        ((QReadWriteLock*)rwlock)->unlock();
+}
+
+void ConvivaPlatform::rwLockDestroy(void *rwlock)
+{
+    if (rwlock)
+    {
+        delete (QReadWriteLock*)rwlock;
+        rwlock = NULL;
+    }
+}
+
+void * ConvivaPlatform::memAlloc(size_t size)
+{
+    if(size > 0)
+        return malloc(size);
+
+    return NULL;
+}
+
+void ConvivaPlatform::memFree(void *memory)
+{
+    if(NULL != memory)
+        free(memory);
+}
+
+void ConvivaPlatform::heartBeatTimeOutSlot(void)
+{
+    qDebug() << Q_FUNC_INFO <<QDateTime::currentDateTime() ;
+    m_heartBeatFuncPtr(m_convivaHeartBeatSession);
+}
+
+void ConvivaPlatform::initTimeOutSlot(void)
+{
+    qDebug() << Q_FUNC_INFO << QDateTime::currentDateTime();
+    ConvivaPlatform *instance = ConvivaPlatform::GetInstance();
+
+    if(instance->m_heartBeatTimer->isSingleShot())
+         instance->m_heartBeatTimer->setSingleShot(false);
+
+    disconnect(instance->m_heartBeatTimer, SIGNAL(timeout()),
+                    instance, SLOT(initTimeOutSlot()));
+    connect(instance->m_heartBeatTimer, SIGNAL(timeout()),
+                    instance, SLOT(heartBeatTimeOutSlot()));
+    qDebug() << Q_FUNC_INFO << "Platform::GetInstance()->mInterval"
+             << instance->m_interval;
+    instance->m_heartBeatTimer->start(instance->m_interval);
+}
+
+#ifdef TEST_ENABLED
+void ConvivaPlatform::byteUploadTimerExpired(void)
+{
+    qDebug() << Q_FUNC_INFO << "Bytes uploaded till now: ["
+             << ConvivaPlatform::GetInstance()->m_numBytesUploaded << "]";
+    ConvivaPlatform::GetInstance()->m_sessionDurationInMins += 1;
+}
+#endif
+

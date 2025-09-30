@@ -1,0 +1,48 @@
+<?signature DOM2M>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TDOM2MethodInfo>
+<?dict-hash-size 7>
+    
+%#include <slim/www/dom.h>
+%
+%void TDOMModuleEntry_SetDOM2IFNameTable(TDOMModuleEntry *self);
+%void TDOMModuleEntry_SetDOM2MethodProcTable(TDOMModuleEntry *self);
+%
+@#include <slim/private/www/dombind.h>
+@#include <slim/private/token/domc.h>
+%struct TDOM2IFInfo_ {
+%    slim_int fNodeType;
+%    slim_int fBaseIFType;
+%    slim_int fChildren[1];
+%};
+%typedef struct TDOM2IFInfo_ TDOM2IFInfo;
+%extern SLIM_ROM TDOM2IFInfo gSlim_DOM2IFInfo[];
+
+@SLIM_ROM TDOM2IFInfo gSlim_DOM2IFInfo[] = {
+@    {-1, -1, {0x00000003}},	/* CSS2Properties */
+@    {-1, SLIM_DOM2_IF_CSS2Properties, {0x00000002}},	/* CurrentStyle */
+@    {-1, -1, {0x00000004}},	/* StyleSheetList */
+@    {-1, -1, {0x00000008}},	/* StyleSheet */
+@    {-1, -1, {0x00000010}},	/* MediaList */
+@    {-1, -1, {0x00000020}},	/* CSSStyleDeclaration */
+@};
+%struct TDOM2MethodInfo_ {
+%    TToken fBase;	/* must be the first field */
+%    slim_int fArgs;
+%    slim_int fFlags[1];
+%};
+%typedef struct TDOM2MethodInfo_ TDOM2MethodInfo;
+
+%slim_bool TDOM2MethodAttrInfo_CheckIF(slim_int* in_flags, slim_int in_iftype);
+
+@slim_bool TDOM2MethodAttrInfo_CheckIF(slim_int* in_flags, slim_int in_iftype)
+@{
+@   return (in_flags[in_iftype>>5] & (1 << (in_iftype & 0x1f)));
+@}
+append	1, {0x00000010} /* MediaList */
+delete	1, {0x00000010} /* MediaList */
+item	1, {0x00000014} /* StyleSheetList, MediaList */
+toString	0, {0x0000003f} /* CSS2Properties, CurrentStyle, StyleSheetList, StyleSheet, MediaList, CSSStyleDeclaration */
+valueOf	0, {0x0000003f} /* CSS2Properties, CurrentStyle, StyleSheetList, StyleSheet, MediaList, CSSStyleDeclaration */

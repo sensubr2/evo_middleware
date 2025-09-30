@@ -1,0 +1,22 @@
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?signature XMLAITTEL>
+<?hash-case sensitive>
+<?token-item-type TAITXMLElementInfo>
+<?dict-hash-size 8>
+
+%struct TAITXMLElementInfo_ {
+%	TToken fBase;	/* must be the first field */
+%};
+%typedef struct TAITXMLElementInfo_ TAITXMLElementInfo;
+
+appName
+application
+applicationBoundary
+applicationDescriptor
+applicationIdentifier
+applicationList
+applicationLocation
+applicationSpecificDescriptor
+applicationTransport
+applicationUsageDescriptor

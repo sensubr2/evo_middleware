@@ -1,0 +1,48 @@
+<html>
+<head>
+<title>venus</title>
+<SCRIPT TYPE="text/javascript">
+
+function applyFocus() {
+	document.all["menuId"].focus();
+}
+
+function handleError(message, url, line, type)
+{
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+
+</head>
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+<H2>1.9.3.9.7 Browser DOM HTMLImageElement Id </H2>
+<img id="compman" src="compman.gif" alt="Computerman" />
+<br />
+
+<script type="text/javascript">
+x=document.getElementsByTagName('img')[0];
+document.write("Image id: " + x.id);
+document.write("<br />");
+document.write("An alternate way: ");
+document.write(document.getElementById('compman').id);
+</script>
+<P>Return to <A id="menuId" HREF="index.htm">Previous Index</A></P>
+</body>
+</html> 

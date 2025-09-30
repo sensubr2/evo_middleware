@@ -1,0 +1,8 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/port/ne2000/Smakefile	$Revision: 1.1 $	$Date: 2005/07/01 17:28:50 $	NDS Technologies France"
+NOP
+
+SUBDIRS=	\
+	rtm8019as
+
+SubDirs($(SUBDIRS))

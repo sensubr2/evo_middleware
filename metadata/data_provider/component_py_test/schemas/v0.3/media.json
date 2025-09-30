@@ -1,0 +1,33 @@
+{
+  "id": "media.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for media",
+  "type": "object",
+  "properties": {
+    "type": {
+      "description": "An enumeration describing the type of this media, for example 'poster', 'logo', 'logo-focused' etc.  The specific enumerations available will depend upon the platform and the UI(s) supported by the platform"
+    },
+    "mimeType": {
+      "type": "string",
+      "description": "Mime type of the media. Can only have a predefined set of values"
+    },
+    "url": {
+      "type": "string",
+      "description": "Fully qualified URL for fetching the media"
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Height of the image in pixels"
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Width of the image in pixels"
+    }
+  },
+  "required": [
+    "mimeType",
+    "url"
+  ]
+}

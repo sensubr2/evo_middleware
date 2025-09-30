@@ -1,0 +1,7 @@
+all:
+	cd src && $(MAKE) /f make.win $*
+	IF exist test (cd test && $(MAKE) /f make.win $*)
+
+clean:
+	cd src && $(MAKE) /f make.win $*
+	IF exist test (cd test && $(MAKE) /f make.win $*)

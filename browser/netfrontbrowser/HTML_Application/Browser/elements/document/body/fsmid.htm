@@ -1,0 +1,34 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 30/12/2004
+	FILE: fsmid.htm
+	PURPOSE: Testing BODY ONUNLOAD attribute in a frameset context
+-->
+<TITLE>BODY ONUNLOAD Attribute  (Frameset)</TITLE>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+
+	document.all["prevId"].focus();
+}
+
+</SCRIPT>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<P>This page tests the use of the BODY ONUNLOAD attribute when used in a frameset context. The "click me" link below 
+is in a different frame to this text. When you select that link, the script assigned to the ONUNLOAD attribute will 
+launch, resulting in an alert box being displayed before a different page loading in the space below.</P>
+
+<P>Return to <A HREF="index.htm" id="prevId" TARGET="_top">Previous Index</A></P>
+
+</BODY>
+
+</HTML>

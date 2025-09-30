@@ -1,0 +1,71 @@
+<config>
+    <global_properties>
+        <property qname="dc:title" qattr="" multivalued="false" sortable="false" searchable="true" />
+		<property qname="upnp:class" qattr="" multivalued="false" sortable="false" searchable="true" />
+        <property qname="upnp:channelID" qattr="" multivalued="false" sortable="true" searchable="true" />
+		<property qname="dc:description" qattr="" multivalued="false" sortable="true" searchable="true" />
+		<property qname="upnp:channelGroupName" qattr="" multivalued="false" sortable="false" searchable="false" />
+		<property qname="upnp:channelGroupName" qattr="id" multivalued="false" sortable="false" searchable="false" />
+        <property qname="upnp:payPerView" qattr="" multivalued="false" sortable="false" searchable="true" />
+	</global_properties>
+    <containers>
+	 <container name="TUNER" class="object.container.channelGroup" prefix="CHAN" restricted="true" searchable="true">
+     <properties>
+        <property qname="dc:title" qattr="" required="true" />
+        <property qname="upnp:class" qattr="" required="true" />
+        <property qname="upnp:channelID" qattr="" required="false" />		
+      </properties>
+     </container>
+	 <container name="EPG" class="object.container.epgContainer" prefix="EPG" restricted="true" searchable="true">
+     <properties>
+        <property qname="dc:title" qattr="" required="true" />
+        <property qname="upnp:class" qattr="" required="true" />
+        <property qname="upnp:channelGroupName" qattr="" required="false" />
+		<property qname="upnp:channelGroupName" qattr="id" required="false" />
+		<property qname="upnp:payPerView" qattr="" required="true" />
+      </properties>
+     </container>
+    </containers>
+    
+	<error_text_list>
+		<error_text_item>
+			<error_code>800</error_code>
+			<error_text>Service Unavailable</error_text>
+		</error_text_item>
+		<error_text_item>
+			<error_code>801</error_code>
+			<error_text>Invalid Channelgroup</error_text>
+		</error_text_item>
+    </error_text_list>
+
+	<state_variable_list>
+		<state_variable_entry>
+			<name>ST_VAR_1</name>
+		</state_variable_entry>
+		<state_variable_entry>
+			<name>ST_VAR_2</name>
+		</state_variable_entry>
+	</state_variable_list>
+	
+	<vendor_action_list>
+		<action>
+		<name>X_GetSortedList</name>
+		</action>
+		<action>
+		<name>X_GetChannelGenreList</name>
+		</action>
+	</vendor_action_list>
+		
+	<feature_list>
+		<feature>
+		    <name>TUNER</name>
+			<object_id>"1"</object_id>
+	        <version>1</version>
+		</feature>
+		<feature>
+		    <name>EPG</name>
+			<object_id>"2"</object_id>				
+    		<version>1</version>
+		</feature>
+    </feature_list>
+</config>

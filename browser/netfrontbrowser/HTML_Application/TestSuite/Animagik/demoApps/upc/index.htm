@@ -1,0 +1,904 @@
+<html>
+<body>
+
+<script type="text/javascript" src="file:/NDS_EXT/import.js"> </script>
+
+<script>
+    var KEY_LEFT  = 37,
+        KEY_RIGHT = 39,
+        KEY_OK    = 13,
+        WINDOW_START = 0,
+        WINDOW_WIDTH = 1280,
+        WINDOW_HEIGHT = 720,
+        IMAGE_WINDOW_HEIGHT = 530,
+		FIRST_EFFECT_DURATION = 800,        
+        EFFECT_DURATION = 400; 
+
+    var _POSTER_MODE_FIRST = 0,
+        _POSTER_MODE_NEXT  = 1,
+        _POSTER_MODE_PREV  = 2;
+
+    var _canvasIns,
+        _animagikIns;
+
+    var _canvasObjList,
+        _animationObjList,
+        _parallelAnimationObj,
+        _SequentialAnimationObj,   
+        _delayedAnimationObj,     
+        _animatorObj;
+
+    var _inputRect,
+        _outputRectList,
+        _zoomImageoutputRect,
+        _zoomtextoutputRect,
+        _outputRectListMidIndex,
+        _effectConfigList,
+        _effectList,
+        _windowEffect,
+        _hideFadeEffect,
+        _showFadeEffect;
+
+    var _imageUrlList,
+        _selPosterRect;
+        
+    var _numOfReadyPosters,
+        _posterMode,
+        _previousvalue = 0;        
+
+    var TEXT_WIDTH  = 400,
+        TEXT_HEIGHT = 100,
+        TEXT_Y = 545,
+    	LEFT_OUTPUT_RECT = 0,
+        _setAnimationrequired = 0,    	
+        RIGHT_OUTPUT_RECT = 1,        
+        _textouterrectList,
+        _textInitialrectList,
+        _ImageInitialrect,
+        _textoutputrectList,
+        _textcanvasObjList,
+        _focusedtextcanvasObj,
+        _focusedcanvasIndex,
+        _focusedtextanimationObj,
+        _textanimationObjList,
+    	_textinputRect,
+    	_textColor,
+    	_focustextColor,
+    	_textPostion,			
+    	_textPostionList,
+    	_imageTitleList,
+    	_textcanvasIndexList,
+    	_imagecanvasIndexList,
+    	_X_OFFSET_VISIBLE = 30,
+ 	   _okkeyselectionMode = 0;
+     
+    ndsImport("nds.graphics.*", graphicsPkgHandler);
+
+    function graphicsPkgHandler(packageName, state)
+    {
+	    myalert("posterNavigation.htm> graphicsPkgHandler():" );     	
+    
+        _imageUrlList    = new Array();
+        _imageUrlList[0] = "images/upc/1.png";
+        _imageUrlList[1] = "images/upc/2.png";
+        _imageUrlList[2] = "images/upc/3.png";
+        _imageUrlList[3] = "images/upc/4.png";
+        _imageUrlList[4] = "images/upc/5.png";
+        _imageUrlList[5] = "images/upc/6.png";
+        _imageUrlList[6] = "images/upc/7.png";
+        _imageUrlList[7] = "images/upc/8.png";
+        _imageUrlList[8] = "images/upc/9.png";
+
+	    _imageTitleList    = new Array();
+        _imageTitleList[0] = "TV GUIDE";
+        _imageTitleList[1] = "CHANNELS";
+        _imageTitleList[2] = "TOOL BOX";
+        _imageTitleList[3] = "INSTALLATION";
+        _imageTitleList[4] = "ON DEMAND NEW";
+        _imageTitleList[5] = "MY LIBRARY";
+        _imageTitleList[6] = "SEARCH";
+        _imageTitleList[7] = "SUGGESTED";
+        _imageTitleList[8] = "GAMES";
+		
+        _selPosterRect   = new nds.graphics.Rect(546, 340, 192, 192);
+		_textColor  	 = new nds.graphics.Color(255, 255, 255, 255);       
+		_focustextColor	 = new nds.graphics.Color(255, 255, 192, 00);       	
+		_textPostion	 = new nds.graphics.Position(5, 0);
+
+		_textPostionList = new Array(9);
+		
+		_textPostionList[0] = new nds.graphics.Position(110, 0);
+		_textPostionList[1] = new nds.graphics.Position(100, 0);
+		_textPostionList[2] = new nds.graphics.Position(104, 0);
+		_textPostionList[3] = new nds.graphics.Position(75, 0);
+		_textPostionList[4] = new nds.graphics.Position(45, 0);
+		_textPostionList[5] = new nds.graphics.Position(92, 0);
+		_textPostionList[6] = new nds.graphics.Position(116, 0);
+		_textPostionList[7] = new nds.graphics.Position(90, 0);
+		_textPostionList[8] = new nds.graphics.Position(126, 0);
+		
+        initPosterNavigation( );
+
+        document.onkeydown = keyHandler;
+    }
+
+
+    function myalert(str)
+    {
+	  /*  alert(str); */
+    }
+
+    function keyHandler(event)
+    {
+        var keyStatus = false;
+
+		if( ( 1 == _okkeyselectionMode ) && ( ( KEY_LEFT == event.keyCode ) || ( KEY_RIGHT == event.keyCode ) ) )
+		{
+			return keyStatus;
+		}
+
+        switch(event.keyCode)
+        {
+            case KEY_LEFT:
+            {
+                showPrevPoster();
+            }            
+            break;
+
+            case KEY_RIGHT:
+            {
+                showNextPoster();
+            }
+            break;
+
+            case KEY_OK:
+            {
+            	showSelectedPoster();
+            }
+            break;
+            
+            default:
+            {
+                keyStatus = true;
+            }
+            break;
+        }
+
+        return keyStatus;
+    }
+
+
+    /***************************************************************************
+                            Poster framework logic
+    ***************************************************************************/
+
+    function initPosterNavigation( )
+    {
+        var xOffset           = 40,
+            yOffset           = 50,
+            _imageCount,
+            _loopCount;
+
+        _canvasIns   = nds.graphics.Canvas;
+        _animagikIns = nds.graphics.Animagik;
+
+        _canvasIns.registerStateChangeHandler(_canvasStateListener);
+        _animagikIns.registerStateChangeHandler(_animationStateListener);
+
+		_showFadeEffect  =	new nds.graphics.Animagik.FadeEffect(0, 255);
+		_hideFadeEffect  =	new nds.graphics.Animagik.FadeEffect(255, 0);
+
+        _inputRect              = new nds.graphics.Rect(0, 0, _selPosterRect.width, _selPosterRect.height);
+        _outputRectList         = new Array(3);        
+        _outputRectListMidIndex = (_outputRectList.length / 2) - 0.5;
+
+        _outputRectList[0] = new nds.graphics.Rect( WINDOW_START, _selPosterRect.y,  _selPosterRect.width,  _selPosterRect.height );
+        _outputRectList[1] = new nds.graphics.Rect(
+				           	 _selPosterRect.x, _selPosterRect.y, _selPosterRect.width, _selPosterRect.height);
+        _outputRectList[2] = new nds.graphics.Rect(
+									(WINDOW_WIDTH-_selPosterRect.width-1),  _selPosterRect.y, _selPosterRect.width, _selPosterRect.height );
+
+		_ImageInitialrect = new nds.graphics.Rect(
+				           	 _selPosterRect.x+(_selPosterRect.width/2), _selPosterRect.y+(_selPosterRect.height/2), 0, 0);
+		_zoomImageoutputRect = new nds.graphics.Rect(0, 0, WINDOW_WIDTH, IMAGE_WINDOW_HEIGHT);
+	
+        myalert("posterNavigation.htm> initPosterNavigation(): 0" ); 
+       
+        _canvasObjList        = new Array(_imageUrlList.length);  
+        _animationObjList     = new Array( );
+		_imagecanvasIndexList = new Array( 2 );       
+        _parallelAnimationObj = new nds.graphics.Animagik.ParallelAnimation();
+		_SequentialAnimationObj = new nds.graphics.Animagik.SequentialAnimation();       
+        _delayedAnimationObj  = new nds.graphics.Animagik.DelayedAnimation();        
+
+        for (_imageCount = 0; 2 > _imageCount; ++_imageCount)
+        {
+            _animationObjList[_imageCount] = new nds.graphics.Animagik.BasicAnimation();
+        } 
+
+        _numOfReadyPosters = 0;
+        _posterMode        = _POSTER_MODE_FIRST;       		
+
+        for (_imageCount = 0; _canvasObjList.length > _imageCount; ++_imageCount)
+        {
+            _canvasObjList[_imageCount] = _canvasIns.createCanvas(_imageUrlList[_imageCount], 0, 0);
+        }
+        
+		ImageCanvasIndexChange();           
+
+        myalert("posterNavigation.htm> initPosterNavigation(): 1" ); 		
+
+		/* Text related objects */
+		_textinputRect     = new nds.graphics.Rect(0, 0, TEXT_WIDTH, TEXT_HEIGHT );				
+
+		_textoutputrectList = new Array(3); 
+
+        _textoutputrectList[0] = new nds.graphics.Rect( WINDOW_START-10, TEXT_Y,  _textinputRect.width,  _textinputRect.height );
+        _textoutputrectList[1] = new nds.graphics.Rect(
+				           	 (_selPosterRect.x-100), TEXT_Y, _textinputRect.width,  _textinputRect.height );
+        _textoutputrectList[2] = new nds.graphics.Rect(
+									((WINDOW_WIDTH-_X_OFFSET_VISIBLE)-_textinputRect.width-1)+10,  TEXT_Y, _textinputRect.width,  _textinputRect.height  );				
+ 		
+		_textouterrectList = new Array(2);	
+
+        _textouterrectList[LEFT_OUTPUT_RECT] = new nds.graphics.Rect( 
+        		WINDOW_START-_textinputRect.width+1, TEXT_Y,  _textinputRect.width,  _textinputRect.height  );
+		_textouterrectList[RIGHT_OUTPUT_RECT] = new nds.graphics.Rect(
+									(WINDOW_WIDTH+_textinputRect.width-1), TEXT_Y, _textinputRect.width,  _textinputRect.height  );           		
+
+		_textInitialrectList = new Array(3);
+		_textInitialrectList[0] = new nds.graphics.Rect( ((_selPosterRect.x-100)+(_textinputRect.width/2))-_X_OFFSET_VISIBLE, TEXT_Y,  0,  0 );
+		_textInitialrectList[1] = new nds.graphics.Rect(
+				           	 ((_selPosterRect.x-100)+(_textinputRect.width/2)), TEXT_Y, 0,  0 );	
+		_textInitialrectList[2] = new nds.graphics.Rect(
+						((_selPosterRect.x-100)+(_textinputRect.width/2))+_X_OFFSET_VISIBLE,  TEXT_Y, 0,  0  );
+		
+		_zoomtextoutputRect  = new nds.graphics.Rect(0, WINDOW_HEIGHT, (WINDOW_WIDTH+300), (WINDOW_HEIGHT-TEXT_Y) );
+		
+		_textcanvasObjList    = new Array(_imageUrlList.length);    		
+		_textanimationObjList = new Array(4);       
+        _textcanvasIndexList  = new Array(4);
+
+        myalert("posterNavigation.htm> initPosterNavigation(): 2" ); 		        
+        
+        for (_imageCount = 0; _textanimationObjList.length > _imageCount; ++_imageCount)
+        {
+            _textanimationObjList[_imageCount] = new nds.graphics.Animagik.BasicAnimation();
+        } 		
+
+        for (_imageCount = 0; _textcanvasObjList.length  > _imageCount; ++_imageCount)
+        {
+            _textcanvasObjList[_imageCount] = _canvasIns.createCanvas( null, _textinputRect.width, _textinputRect.height);
+        }                
+
+		_focusedtextcanvasObj    = new Array(2);
+		_focusedtextanimationObj = new nds.graphics.Animagik.BasicAnimation();
+		
+		_focusedcanvasIndex	= 0;	
+
+        for (_imageCount = 0; _focusedtextcanvasObj.length  > _imageCount; ++_imageCount)
+        {
+            _focusedtextcanvasObj[_imageCount] = _canvasIns.createCanvas( null, _textinputRect.width, _textinputRect.height); 
+        }    
+	
+        myalert("posterNavigation.htm> initPosterNavigation(): 3" ); 		        
+		TextCanvasIndexChange();	        
+        myalert("posterNavigation.htm> initPosterNavigation(): 4" ); 		        		
+    }
+
+    function TextCanvasIndexChange( )
+    {
+    	var loop,
+    		endcanvasindex;
+
+		endcanvasindex = _textcanvasObjList.length-1; 		
+    	
+		switch( _posterMode ) 
+		{
+	    	case _POSTER_MODE_FIRST:
+	    	{
+   				_textcanvasIndexList [ 0 ] = endcanvasindex;
+				_textcanvasIndexList [ 1 ] = 0;
+				_textcanvasIndexList [ 2 ] = 1;
+				_textcanvasIndexList [ 3 ] = 2;
+	    	}
+	    	break;
+	    	
+	    	case _POSTER_MODE_NEXT:
+	    	{	    	
+	    		for( loop = 0; loop < _textcanvasIndexList.length; ++loop )
+	    		{
+	    			if( loop == (_textcanvasIndexList.length - 1 ) )
+	    			{
+			    		_textcanvasIndexList[ loop ] = ( (_textcanvasIndexList[ loop - 1 ] + 1) > endcanvasindex ) ? 0 : (_textcanvasIndexList[ loop - 1 ] + 1);	    				
+	    			}
+	    			else
+	    			{
+			    		_textcanvasIndexList[ loop ] = _textcanvasIndexList[ loop + 1 ];
+			    	}
+	    		}
+	    	}
+	    	break;
+	    	
+			case _POSTER_MODE_PREV:
+			{			
+				for( loop = (_textcanvasIndexList.length-1); loop >= 0 ; --loop )
+	    		{
+	    			if( loop == 0 )
+	    			{
+		    			_textcanvasIndexList[ loop ] = (_textcanvasIndexList[ loop ] == 0 ) ? endcanvasindex : (_textcanvasIndexList[ loop ] - 1);
+	    			}
+	    			else
+	    			{
+		    			_textcanvasIndexList[ loop ] = _textcanvasIndexList[ loop - 1 ];
+					}			    			
+	    		}
+			}
+			break;
+		}	    	
+    }
+
+    function ImageCanvasIndexChange( )
+    {
+    	var loop,
+    		endcanvasindex;
+
+		endcanvasindex = _canvasObjList.length-1; 		
+    	
+		switch( _posterMode ) 
+		{
+	    	case _POSTER_MODE_FIRST:
+	    	{
+   				_imagecanvasIndexList [ 0 ] = endcanvasindex;
+				_imagecanvasIndexList [ 1 ] = 0;
+	    	}
+	    	break;
+	    	
+	    	case _POSTER_MODE_NEXT:
+	    	{	    	
+	    		for( loop = 0; loop < _imagecanvasIndexList.length; ++loop )
+	    		{
+	    			if( loop == (_imagecanvasIndexList.length - 1 ) )
+	    			{
+			    		_imagecanvasIndexList[ loop ] = ( (_imagecanvasIndexList[ loop - 1 ] + 1) > endcanvasindex ) ? 0 : (_imagecanvasIndexList[ loop - 1 ] + 1);	    				
+	    			}
+	    			else
+	    			{
+						_imagecanvasIndexList[loop]	 = _imagecanvasIndexList[loop+1];   		
+					}						
+	    		}
+	    	}
+	    	break;
+	    	
+			case _POSTER_MODE_PREV:
+			{			
+				for( loop = (_imagecanvasIndexList.length-1); loop >= 0 ; --loop )
+	    		{
+	    			if( loop == 0 )
+	    			{
+		    			_imagecanvasIndexList[ loop ] = (_imagecanvasIndexList[ loop ] == 0 ) ? endcanvasindex : (_imagecanvasIndexList[ loop ] - 1);
+	    			}
+	    			else
+	    			{
+		    			_imagecanvasIndexList[ loop ] = _imagecanvasIndexList[ loop - 1 ];
+					}			    			
+	    		}
+			}
+			break;
+		}	    	
+    }
+
+    function TextCanvasContentChange( )
+	{
+        var    _imageCount;
+
+		for (_imageCount = 0; _textcanvasObjList.length > _imageCount; ++_imageCount)
+		{
+			_textcanvasObjList[_imageCount].clearRect(_textinputRect );        			
+			_textcanvasObjList[_imageCount].setColor(_textColor);				
+			_textcanvasObjList[_imageCount].setFont(new nds.graphics.Font("Arial", 48));
+			_textcanvasObjList[_imageCount].drawText(_imageTitleList[_imageCount], _textPostionList[_imageCount]);
+
+	        myalert("posterNavigation.htm> _loadPosters() Strings[" + _imageTitleList[_imageCount] + "] Imagecount[" + _imageCount + "]" );						
+		}
+	}				    
+    
+    function showPrevPoster()
+    {           
+	    _posterMode = _POSTER_MODE_PREV;	            	    
+		TextCanvasIndexChange();	
+		_loadPosters();
+	    ImageCanvasIndexChange( ); 			
+    }
+
+    function showNextPoster()
+    {      
+	    _posterMode = _POSTER_MODE_NEXT;	        
+	    ImageCanvasIndexChange( );
+		_loadPosters();	
+		TextCanvasIndexChange();			
+    }
+
+    function showSelectedPoster()
+    {
+        var _imageCount = 0,
+    		_textcanvasIndex = 0,        
+            _canvasIndex;      
+
+		if( 4 == _imagecanvasIndexList[1]  )
+		{            
+		    _okkeyselectionMode = !_okkeyselectionMode;
+		    
+	        _effectConfigList = new Array();
+
+			/* Image related objects */
+	        for (_imageCount = 0; 2  > _imageCount; ++_imageCount)
+		    {
+	        	if( 1== _imageCount )
+	        	{
+			        _windowEffect = new nds.graphics.Animagik.WindowEffect(_inputRect, _inputRect,
+			            _outputRectList[ _outputRectListMidIndex ], _zoomImageoutputRect);        	
+				}
+				else if( 0 == _imageCount )
+				{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_inputRect, _inputRect,
+						  _textouterrectList[LEFT_OUTPUT_RECT], _textouterrectList[LEFT_OUTPUT_RECT] );        					
+				}		    
+
+				_canvasIndex = _imagecanvasIndexList[1];
+
+			    myalert("posterNavigation.htm> showSelectedPoster(): image canvas index [" + _canvasIndex +"]" ); 
+
+		        _effectConfigList[_imageCount]                    = new nds.graphics.Animagik.EffectConfig();
+		        _effectConfigList[_imageCount].source             = new nds.graphics.Animagik.Source();
+		        _effectConfigList[_imageCount].source.canvasObj = _canvasObjList[_canvasIndex];
+		        _effectConfigList[_imageCount].source.inputRect   = _inputRect;
+		        _effectConfigList[_imageCount].outputRect         = _windowEffect.destEndRect;
+		        _effectConfigList[_imageCount].duration           = EFFECT_DURATION;        
+		        _effectConfigList[_imageCount].loopPlayMode       = _animagikIns.LOOP_PLAY_MODE_NONE;
+		        _effectConfigList[_imageCount].progressionType    = _animagikIns.PROGRESSION_TYPE_LINEAR;
+		        _effectConfigList[_imageCount].loopCount          = 0;
+		        _effectConfigList[_imageCount].retainFrame    	  = true;		
+
+		        _effectList    = new Array();
+		        _effectList[0] = _windowEffect;
+		        _effectList[1] = _hideFadeEffect;
+
+		        _effectConfigList[_imageCount].setEffectList(_effectList);
+
+		        _animationObjList[_imageCount].reconfigure(_effectConfigList[_imageCount], false);
+			}
+
+	        for (_imageCount = 0; 4  > _imageCount; ++_imageCount)
+			{	        
+		     	if( 1 == _imageCount )
+	        	{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_textinputRect, _textinputRect,
+						   _textoutputrectList[_imageCount],_zoomtextoutputRect );	        					   
+	        	}
+	        	else
+	        	{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_textinputRect, _textinputRect,
+						  _textouterrectList[LEFT_OUTPUT_RECT], _textouterrectList[LEFT_OUTPUT_RECT] );        	
+				}           
+
+				_canvasIndex = _textcanvasIndexList[_imageCount];
+
+			    myalert("posterNavigation.htm> _loadPosters(): text canvas index [" + _canvasIndex +"]" ); 
+    
+		        _effectConfigList[_imageCount]                    = new nds.graphics.Animagik.EffectConfig();
+		        _effectConfigList[_imageCount].source             = new nds.graphics.Animagik.Source();
+		        _effectConfigList[_imageCount].source.canvasObj = _textcanvasObjList[_canvasIndex];
+		        _effectConfigList[_imageCount].source.inputRect   = _textinputRect;
+		        _effectConfigList[_imageCount].outputRect         = _windowEffect.destEndRect;
+		        _effectConfigList[_imageCount].duration           = EFFECT_DURATION;
+		        _effectConfigList[_imageCount].loopPlayMode       = _animagikIns.LOOP_PLAY_MODE_NONE;
+		        _effectConfigList[_imageCount].progressionType    = _animagikIns.PROGRESSION_TYPE_LINEAR;
+		        _effectConfigList[_imageCount].loopCount          = 0;
+		        _effectConfigList[_imageCount].retainFrame    	  = true;		
+
+		        _effectList    = new Array();
+		        _effectList[0] = _windowEffect;
+		        _effectList[1] = _hideFadeEffect;
+
+                _effectConfigList[_imageCount].setEffectList(_effectList);
+
+	            _textanimationObjList[_imageCount].reconfigure(_effectConfigList[_imageCount], false);
+ 		   }
+
+			/* FOUCS TEXT related objects */
+	        _windowEffect = new nds.graphics.Animagik.WindowEffect(_textinputRect, _textinputRect,
+				  _textouterrectList[LEFT_OUTPUT_RECT], _textouterrectList[LEFT_OUTPUT_RECT] );   
+
+			_textcanvasIndex = ((_focusedcanvasIndex==0)?1:0);
+
+	        _effectConfigList[_imageCount]                    = new nds.graphics.Animagik.EffectConfig();
+	        _effectConfigList[_imageCount].source             = new nds.graphics.Animagik.Source();
+	        _effectConfigList[_imageCount].source.canvasObj = _focusedtextcanvasObj[_textcanvasIndex];
+	        _effectConfigList[_imageCount].source.inputRect   = _textinputRect;
+	        _effectConfigList[_imageCount].outputRect         = _windowEffect.destEndRect;
+	        _effectConfigList[_imageCount].duration           = EFFECT_DURATION;
+	        _effectConfigList[_imageCount].loopPlayMode       = _animagikIns.LOOP_PLAY_MODE_NONE;
+	        _effectConfigList[_imageCount].progressionType    = _animagikIns.PROGRESSION_TYPE_LINEAR;
+	        _effectConfigList[_imageCount].loopCount          = 0;
+	        _effectConfigList[_imageCount].retainFrame    	  = true;		
+
+	        _effectList    = new Array();
+	        _effectList[0] = _windowEffect;
+
+            _effectConfigList[_imageCount].setEffectList(_effectList);
+
+            _focusedtextanimationObj.reconfigure(_effectConfigList[_imageCount], false);
+          
+			_animatorObj.restart();
+			
+			jsleep(1);
+
+			window.location.assign("posterNavigation.htm");
+		}			
+    }
+
+	function jsleep(s)
+	{
+		s=s*400;
+		var a=true;
+		var n=new Date();
+		var w;
+		var wMS, sMS=n.getTime();
+		
+		while(a)
+		{
+			w=new Date();
+			wMS=w.getTime();
+			if(wMS-sMS>s) a=false;
+		}
+	}
+	
+    function Changefoucstextcontent( )
+    {
+    	var _canvasIndex = 0,
+    		_textcanvasIndex = 0;
+
+		switch( _posterMode ) 
+		{
+	    	case _POSTER_MODE_PREV:	
+	    	case _POSTER_MODE_FIRST:
+	    	{
+				_canvasIndex = _textcanvasIndexList[1];
+	    	}
+	    	break;
+
+	    	case _POSTER_MODE_NEXT:
+	    	{
+				_canvasIndex = _textcanvasIndexList[2];
+	    	}
+	    	break;
+		}	
+
+		_textcanvasIndex = ((_focusedcanvasIndex==0)?1:0);
+		
+		_focusedtextcanvasObj[_textcanvasIndex].clearRect(_textinputRect );        				
+		_focusedtextcanvasObj[_textcanvasIndex].setColor(_focustextColor);		
+		_focusedtextcanvasObj[_textcanvasIndex].setFont(new nds.graphics.Font("Arial", 48));
+		_focusedtextcanvasObj[_textcanvasIndex].drawText(_imageTitleList[_canvasIndex], _textPostionList[_canvasIndex]);
+
+	    myalert("posterNavigation.htm> Changefoucstextcontent() Strings[" + _imageTitleList[_canvasIndex] + "] Canvas["+ _textcanvasIndex +"]" );						
+    }
+
+    function _loadPosters()
+    {
+        var _imageCount = 0,
+            _canvasIndex,
+            _textcanvasIndex;
+     
+        _effectConfigList = new Array();
+
+        myalert("posterNavigation.htm> _loadPosters(): _posterMode [" + _posterMode +"]" ); 
+        
+        if (_POSTER_MODE_FIRST == _posterMode)
+        {
+			TextCanvasContentChange();		
+		}
+		
+        myalert("posterNavigation.htm> _loadPosters(): 0" ); 
+        Changefoucstextcontent();			
+        myalert("posterNavigation.htm> _loadPosters(): 1" );         
+
+		/* Image related objects */
+        for (_imageCount = 0; 2  > _imageCount; ++_imageCount)
+	    {
+	        if (_POSTER_MODE_FIRST == _posterMode)
+	        {
+	        	if( 1== _imageCount )
+	        	{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_inputRect, _inputRect,
+						  _ImageInitialrect, _outputRectList[_outputRectListMidIndex] );        	
+				}
+				else if( 0 == _imageCount )
+				{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_inputRect, _inputRect,
+						  _textouterrectList[LEFT_OUTPUT_RECT], _textouterrectList[LEFT_OUTPUT_RECT] );        					
+				}				
+			}					  
+			else if (_POSTER_MODE_NEXT == _posterMode)
+            {           
+                _windowEffect = new nds.graphics.Animagik.WindowEffect(_inputRect, _inputRect,
+                    _outputRectList[_outputRectListMidIndex+_imageCount ], _outputRectList[_outputRectListMidIndex+_imageCount-1]);                  
+            }
+            else if( _POSTER_MODE_PREV == _posterMode)
+            {           
+                _windowEffect = new nds.graphics.Animagik.WindowEffect(_inputRect, _inputRect,
+                    _outputRectList[ _outputRectListMidIndex-_imageCount ], _outputRectList[ _outputRectListMidIndex+1-_imageCount ]);
+            }
+
+			_canvasIndex = _imagecanvasIndexList[_imageCount];
+
+			if( _POSTER_MODE_PREV == _posterMode )
+			{
+				_canvasIndex = _imagecanvasIndexList[((_imageCount==0)?1:0)];				
+			}
+
+		    myalert("posterNavigation.htm> _loadPosters(): image canvas index [" + _canvasIndex +"]" ); 
+
+	        _effectConfigList[_imageCount]                    = new nds.graphics.Animagik.EffectConfig();
+	        _effectConfigList[_imageCount].source             = new nds.graphics.Animagik.Source();
+	        _effectConfigList[_imageCount].source.canvasObj = _canvasObjList[_canvasIndex];
+	        _effectConfigList[_imageCount].source.inputRect   = _inputRect;
+	        _effectConfigList[_imageCount].outputRect         = _windowEffect.destEndRect;
+	        _effectConfigList[_imageCount].duration           = (( _POSTER_MODE_FIRST == _posterMode )? FIRST_EFFECT_DURATION : EFFECT_DURATION);        
+	        _effectConfigList[_imageCount].loopPlayMode       = _animagikIns.LOOP_PLAY_MODE_NONE;
+	        _effectConfigList[_imageCount].progressionType    = _animagikIns.PROGRESSION_TYPE_LINEAR;
+	        _effectConfigList[_imageCount].loopCount          = 0;
+	        _effectConfigList[_imageCount].retainFrame    	  = true;		
+
+	        _effectList    = new Array();
+	        _effectList[0] = _windowEffect;
+
+	        if( _POSTER_MODE_FIRST == _posterMode )
+	        {       	            	        
+    	        _effectConfigList[_imageCount].setEffectList(_effectList);
+
+	            _animationObjList[_imageCount].configure(_effectConfigList[_imageCount]);	        
+	            _parallelAnimationObj.add(_animationObjList[_imageCount]);
+	        }
+	        else
+	        {
+				if( 0 == _imageCount )
+				{
+			        _effectList[1]  = _hideFadeEffect;
+			    }
+			    else
+			    {
+			        _effectList[1]  = _showFadeEffect;
+			    }	
+
+			    _effectConfigList[_imageCount].setEffectList(_effectList);
+
+	            _animationObjList[_imageCount].reconfigure(_effectConfigList[_imageCount], false);
+	        }	    	
+	    }
+
+        for (_imageCount = 0; 4  > _imageCount; ++_imageCount)
+		{	        
+	        if (_POSTER_MODE_FIRST == _posterMode)
+	        {
+	        	if( _textoutputrectList.length <= _imageCount )
+	        	{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_textinputRect, _textinputRect,
+						  _textouterrectList[RIGHT_OUTPUT_RECT], _textouterrectList[RIGHT_OUTPUT_RECT] );	        	
+	        	}
+	        	else
+	        	{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_textinputRect, _textinputRect,
+						  _textInitialrectList[_imageCount], _textoutputrectList[_imageCount] );        	
+				}
+			}					  
+			else if (_POSTER_MODE_NEXT == _posterMode)
+            {           
+            	if( 0 == _imageCount )
+	        	{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_textinputRect, _textinputRect,
+						  _textoutputrectList[_imageCount], _textouterrectList[LEFT_OUTPUT_RECT] );	        	
+	        	}
+	        	else if( _textoutputrectList.length <= _imageCount )
+	        	{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_textinputRect, _textinputRect,
+						  _textouterrectList[RIGHT_OUTPUT_RECT], _textoutputrectList[_imageCount-1] );        	        							  
+	        	}
+	        	else
+	        	{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_textinputRect, _textinputRect,
+						  _textoutputrectList[_imageCount], _textoutputrectList[_imageCount-1] );        	
+				}
+            }
+            else if( _POSTER_MODE_PREV == _posterMode)
+            {           
+             	if( 0 == _imageCount )
+	        	{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_textinputRect, _textinputRect,
+						   _textouterrectList[LEFT_OUTPUT_RECT], _textoutputrectList[_imageCount] );	        					   
+	        	}
+	        	else if( _textoutputrectList.length <= _imageCount )
+	        	{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_textinputRect, _textinputRect,
+						  _textoutputrectList[_imageCount -1 ],  _textouterrectList[RIGHT_OUTPUT_RECT] );        	        		
+			    }
+	        	else
+	        	{
+		            _windowEffect = new nds.graphics.Animagik.WindowEffect(_textinputRect, _textinputRect,
+						  _textoutputrectList[_imageCount-1], _textoutputrectList[_imageCount] );        	
+				}           
+            } 
+
+			_canvasIndex = _textcanvasIndexList[_imageCount];
+
+		    myalert("posterNavigation.htm> _loadPosters(): text canvas index [" + _canvasIndex +"]" ); 
+
+	        _effectConfigList[_imageCount]                    = new nds.graphics.Animagik.EffectConfig();
+	        _effectConfigList[_imageCount].source             = new nds.graphics.Animagik.Source();
+	        _effectConfigList[_imageCount].source.canvasObj = _textcanvasObjList[_canvasIndex];
+	        _effectConfigList[_imageCount].source.inputRect   = _textinputRect;
+	        _effectConfigList[_imageCount].outputRect         = _windowEffect.destEndRect;
+	        _effectConfigList[_imageCount].duration           = (( _POSTER_MODE_FIRST == _posterMode )? FIRST_EFFECT_DURATION : EFFECT_DURATION);
+	        _effectConfigList[_imageCount].loopPlayMode       = _animagikIns.LOOP_PLAY_MODE_NONE;
+	        _effectConfigList[_imageCount].progressionType    = _animagikIns.PROGRESSION_TYPE_LINEAR;
+	        _effectConfigList[_imageCount].loopCount          = 0;
+	        _effectConfigList[_imageCount].retainFrame    	  = true;		
+
+	        _effectList    = new Array();
+	        _effectList[0] = _windowEffect;
+
+            _effectConfigList[_imageCount].setEffectList(_effectList);
+
+	        if( _POSTER_MODE_FIRST == _posterMode )
+	        {       	            	        
+	            _textanimationObjList[_imageCount].configure(_effectConfigList[_imageCount]);	        
+	            _parallelAnimationObj.add(_textanimationObjList[_imageCount]);
+	        }
+	        else
+	        {
+	            _textanimationObjList[_imageCount].reconfigure(_effectConfigList[_imageCount], false);
+	        }	    	
+	    }	    
+
+        if( _POSTER_MODE_FIRST == _posterMode )
+        {
+			_SequentialAnimationObj.add(_parallelAnimationObj);
+		}	
+   
+		/* FOUCS TEXT related objects */
+        _windowEffect = new nds.graphics.Animagik.WindowEffect(_textinputRect, _textinputRect,
+			  _textoutputrectList[1], _textoutputrectList[1] );   
+
+		_textcanvasIndex = ((_focusedcanvasIndex==0)?1:0);
+
+		if( _previousvalue == 0 )
+		{
+			_previousvalue = _focusedtextcanvasObj[_textcanvasIndex];
+		}
+		else if( _previousvalue == _focusedtextcanvasObj[_textcanvasIndex] )
+		{
+			myalert("posterNavigation.htm> *******************SAME*******************" ); 
+		}
+		else
+		{
+			myalert("posterNavigation.htm> NOT MATCHED" ); 			
+		}
+
+        _effectConfigList[_imageCount]                    = new nds.graphics.Animagik.EffectConfig();
+        _effectConfigList[_imageCount].source             = new nds.graphics.Animagik.Source();
+        _effectConfigList[_imageCount].source.canvasObj = _focusedtextcanvasObj[_textcanvasIndex];
+        _effectConfigList[_imageCount].source.inputRect   = _textinputRect;
+        _effectConfigList[_imageCount].outputRect         = _windowEffect.destEndRect;
+        _effectConfigList[_imageCount].duration           = (( _POSTER_MODE_FIRST == _posterMode )? FIRST_EFFECT_DURATION : EFFECT_DURATION);
+        _effectConfigList[_imageCount].loopPlayMode       = _animagikIns.LOOP_PLAY_MODE_NONE;
+        _effectConfigList[_imageCount].progressionType    = _animagikIns.PROGRESSION_TYPE_LINEAR;
+        _effectConfigList[_imageCount].loopCount          = 0;
+        _effectConfigList[_imageCount].retainFrame    	  = true;		
+
+        _effectList    = new Array();
+        _effectList[0] = _windowEffect;
+
+        _effectConfigList[_imageCount].setEffectList(_effectList);
+
+	    myalert("posterNavigation.htm> focus text canvas index[" + _textcanvasIndex + "]" ); 
+	    
+        if( _POSTER_MODE_FIRST == _posterMode )
+        {       	       
+	        _focusedtextanimationObj.setZindex(1);
+            _focusedtextanimationObj.configure(_effectConfigList[_imageCount]);	 
+			_SequentialAnimationObj.add(_focusedtextanimationObj);	            
+        }
+        else
+        {
+            _focusedtextanimationObj.reconfigure(_effectConfigList[_imageCount], false );
+        }	    	
+
+        if( _POSTER_MODE_FIRST == _posterMode)
+        {
+			_delayedAnimationObj.configure(_SequentialAnimationObj, 900);
+
+            if ((undefined == _animatorObj) || (null == _animatorObj))
+            {
+                _animatorObj = new nds.graphics.Animagik.Animator(_delayedAnimationObj);
+            }
+		}
+		else if( 0 == _setAnimationrequired )
+		{
+	        _delayedAnimationObj.reconfigure(0);
+			_setAnimationrequired = 1;	        
+		}
+
+        if( _POSTER_MODE_FIRST == _posterMode)
+        {
+	        _animatorObj.start();	   
+	    }
+	    else 
+	    {
+			_animatorObj.restart();
+	    } 	    
+		
+	    myalert("posterNavigation.htm> _loadPosters(): Exit" ); 	    
+
+		_focusedcanvasIndex	 = ((_focusedcanvasIndex==0)?1:0);  
+
+		myalert("posterNavigation.htm> last _focusedcanvasIndex[" + _focusedcanvasIndex + "]" ); 		
+    }
+
+    function _canvasStateListener(IN_canvasJsObj)
+    {
+        var canvasState = IN_canvasJsObj.getCanvasState();
+        
+        ++_numOfReadyPosters;
+
+        myalert("posterNavigation.htm> _canvasStateListener: canvasState[" + canvasState + "]");
+        
+        myalert("posterNavigation.htm> _canvasStateListener(): Ready posters [" + _numOfReadyPosters +"]" );        
+        
+        if (_numOfReadyPosters == (_canvasObjList.length + _textcanvasObjList.length + _focusedtextcanvasObj.length) )
+        {      
+            _loadPosters();
+        }
+    }
+
+    function _animationStateListener(IN_animationJsObj)
+    {
+	/*        
+        myalert("posterNavigation.htm> _animationStateListener: JS object [" + IN_animationJsObj + "]");        
+
+		if( null === IN_animationJsObj )
+		{
+			myalert("NULL received####################");
+			return;			
+		}
+	
+		if( undefined === IN_animationJsObj ) 
+		{
+			myalert( "##############undefined received" );
+			return;
+		}
+    
+        var animationState = IN_animationJsObj.getAnimationState();           
+
+        myalert("posterNavigation.htm> _animationStateListener: animationState[" + animationState + "]");        
+
+		if( _animagikIns.ANIMATION_STATE_STARTED == animationState ) 
+		{
+	        myalert("posterNavigation.htm> Animation Started");						
+		}	
+		else if( _animagikIns.ANIMATION_STATE_STOPPED == animationState )
+ 		{
+	        myalert("posterNavigation.htm> Animation Stoped");			
+		} */
+    }
+</script>
+
+<img src="images/background.png" width="1280" height="720">
+<img src="images/line.png" width="1280" height="4" style="position:absolute;top:536px;">
+
+<div id="DateHeading" style="color:#000000;font:italic bold 200% Georgia,serif;position:absolute;left:965px;top:75px;">FRI, 19 Oct 2012
+</div>
+
+</body>
+</html>
+

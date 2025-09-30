@@ -1,0 +1,34 @@
+<?signature CEADOM>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TCEADOMInfo>
+<?dict-hash-size 23>
+<?base-dir ../../sdk/libcehtml>
+
+%struct TCEADOMInfo_ {
+%	TToken fBase; /* must be first */
+%	slim_int fType;
+%};
+%typedef struct TCEADOMInfo_ TCEADOMInfo;
+%
+%enum {
+%	CEA_DOM_TYPE_METHOD,
+%	CEA_DOM_TYPE_PROP,
+%	CEA_DOM_TYPES
+%};
+
+openURL CEA_DOM_TYPE_METHOD
+reload CEA_DOM_TYPE_METHOD
+replace CEA_DOM_TYPE_METHOD
+requestFocus CEA_DOM_TYPE_METHOD
+setTimer CEA_DOM_TYPE_METHOD
+clearTimer CEA_DOM_TYPE_METHOD
+subscribeToNotifications CEA_DOM_TYPE_METHOD
+version CEA_DOM_TYPE_PROP
+subversionNr CEA_DOM_TYPE_PROP
+maxHeight CEA_DOM_TYPE_PROP
+maxWidth CEA_DOM_TYPE_PROP
+topmost CEA_DOM_TYPE_PROP
+height CEA_DOM_TYPE_PROP
+width CEA_DOM_TYPE_PROP

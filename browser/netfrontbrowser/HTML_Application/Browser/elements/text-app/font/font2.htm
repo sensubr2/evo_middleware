@@ -1,0 +1,39 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>FONT Attribute Tests</title>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.4.10.2. SIZE Attribute  2</h1>
+
+<h3>Relative Sizing</h3>
+
+<p>This is the normal (default) font size.<br>
+<font SIZE="-2">This is font size -2</font><br>
+<font SIZE="-1">This is font size -1</font><br>
+<font SIZE="-0">This is font size -0</font><br>
+<font SIZE="+0">This is font size +0</font><br>
+<font SIZE="+1">This is font size +1</font><br>
+<font SIZE="+2">This is font size +2</font><br>
+<font SIZE="+3">This is font size +3</font><br>
+<font SIZE="+4" id="fntid" dir="rtl" title="font" style="color:green">This is font size +4</font><br>
+</p>
+
+<p>Return to the <a id="prevId" HREF="index.htm">previous index</a>. </p>
+
+</body>
+</html>

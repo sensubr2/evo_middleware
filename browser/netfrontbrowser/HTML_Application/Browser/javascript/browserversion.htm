@@ -1,0 +1,34 @@
+<html>
+
+<head>
+
+<style>
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+body{font-family:arial;}
+</style>
+<script type="text/javascript">
+
+   function applyFocus() {
+	document.all["prevId"].focus();
+}
+</script>
+</head>
+<body bgcolor="#282828" text="orange" onload="applyFocus()">
+ <H1>1.6.1 Browser Info </H1>
+
+<script type="text/javascript">
+var browser=navigator.appName;
+var b_version=navigator.appVersion;
+var version=parseFloat(b_version);
+document.write("Browser name: "+ browser);
+document.write("<br />");
+document.write("Browser version: "+ version);
+</script>
+<br>
+<br>
+
+
+Return to <a id="prevId" HREF="index.htm">Previous Index</a>
+</body>
+</html>

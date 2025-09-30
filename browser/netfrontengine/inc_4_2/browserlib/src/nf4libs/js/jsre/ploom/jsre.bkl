@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+
+<!--
+###
+### jsre.bkl
+###   jsre module library
+###
+### Copyright(c) 2009 ACCESS CO., LTD.
+### All rights are reserved by ACCESS CO., LTD., whether the whole or
+### part of the source code including any modifications.
+-->
+
+<makefile>
+
+	<!-- LIBRARY_DEPEND_MODULES is modules list which this module depends -->
+	<!-- with.  Module names are written in build_essentials/modules.txt. -->
+	<set var="LIBRARY_DEPEND_MODULES">coll clib</set>
+
+	<lib id="libjsre" template="template_base,template_jsre_include">
+		<libname>$(id)</libname>
+
+		<!-- Lists include other modules pathes. -->
+		<!-- Each tag has one path               -->
+		<include>$(JS_PATH)/jsre/src</include>
+
+		<sources>$(fileList(JS_PATH + '/jsre/src/*.c'))</sources>
+
+		<headers>$(fileList(JS_PATH + '/jsre/src/sii/*.h'))</headers>
+		<headers>$(fileList(JS_PATH + '/jsre/include/sii/*.h'))</headers>
+	</lib>
+
+	<if cond="MODULENAME in ['jsre', 'allunittest']">
+		<exe id="application_jsretest" template="template_jsre_include,template_jsre_depends,template_app">
+			<exename>ploomtest_jsre</exename>
+			<sources>$(fileList([JS_PATH + '/jsre/test/*.c']))</sources>
+			<sources>$(fileList([JS_PATH + '/jsre/test/_autocreate/*.c']))</sources>
+			<include>$(JS_PATH)/jsre/src</include>
+			<include>$(JS_PATH)/jsre/include</include>
+
+			<headers>$(fileList([JS_PATH + '/jsre/test/*.h']))</headers>
+		</exe>
+
+		<if cond="FORMAT in ['msvc', 'gnu']">
+			<action id="jsretest" template="template_unittest">
+			</action>
+		</if>
+	</if>
+
+</makefile>

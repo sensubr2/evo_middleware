@@ -1,0 +1,61 @@
+# ISO-2022
+!iso2022_gl	dummy	0x20 - 0x7E
+!iso2022_gr94	dummy	0xA1 - 0xFE
+!iso2022_gr96	dummy	0xA0 - 0xFF
+!iso2022_cr	dummy	0x80 - 0x9F
+
+# US-ASCII
+!en_ascii_ctrl	dummy	0x00 - 0x1F, 0x7F
+%iso646	dummy		iso2022_gl
+%en_us_ascii	dummy	iso646, en_ascii_ctrl
+
+# ISO-8859
+%iso8859_x_cr	dummy		iso2022_cr
+%iso8859_x_gr	dummy		iso2022_gr96
+%iso8859		dummy	en_us_ascii, iso8859_x_cr, iso8859_x_gr
+
+# SHIFT_JIS
+!ja_sjis_kana	dummy	0xA1 - 0xDF
+!ja_sjis_kanji_1st	dummy	0x81 - 0x9F, 0xE0 - 0xFC
+!ja_sjis_kanji_2nd		dummy	0x40 - 0x7E, 0x80 - 0xFC
+
+# EUC-JP
+%ja_euc_kanji_1st		dummy	iso2022_gr94
+%ja_euc_kanji_2nd		dummy	iso2022_gr94
+!ja_euc_kana_1st	dummy	0x8E
+!ja_euc_kana_2nd	dummy	0xA1 - 0xDF
+!ja_euc_x0212_1st	dummy	0x8F
+%ja_euc_x0212_2nd	dummy		iso2022_gr94
+%ja_euc_x0212_3rd	dummy		iso2022_gr94
+
+# GB2312
+%zh_gb2312_1st		dummy		iso2022_gr94
+%zh_gb2312_2nd		dummy		iso2022_gr94
+
+# GBK
+!zh_gbk_1st			dummy		0x81 - 0xFE
+!zh_gbk_2nd			dummy		0x40 - 0x7E, 0x80 - 0xFE
+
+# BIG5
+%zh_big5_1st		dummy		iso2022_gr94
+!zh_big5_2nd		dummy		0x40 - 0x7E, 0xA1 - 0xFE
+
+# EUC-KR
+%ko_euc_kr_1st		dummy		iso2022_gr94
+%ko_euc_kr_2nd		dummy		iso2022_gr94
+
+# UTF-8
+!ucs_utf8_2_1st	dummy	0xC0 - 0xDF
+!ucs_utf8_2nd	dummy	0x80 - 0xBF
+!ucs_utf8_3_1st	dummy	0xE0 - 0xEF
+%ucs_utf8_3rd	dummy	ucs_utf8_2nd
+!ucs_utf8_4_1st	dummy	0xF0 - 0xF7
+%ucs_utf8_4th	dummy	ucs_utf8_2nd
+!ucs_utf8_5_1st	dummy	0xF8 - 0xFB
+%ucs_utf8_5th	dummy	ucs_utf8_2nd
+!ucs_utf8_6_1st	dummy	0xFC - 0xFD
+%ucs_utf8_6th	dummy	ucs_utf8_2nd
+
+# UTF-16
+!ucs_utf16_1st	dummy	0x00 - 0xD7, 0xE0 - 0xFF
+!ucs_utf16_2nd	dummy	0x00 - 0xFF

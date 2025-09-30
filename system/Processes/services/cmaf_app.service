@@ -1,0 +1,22 @@
+#
+# Systemd service for starting cmaf process
+#
+
+[Unit]
+Description=Cisco IB CMAF service
+After=middleware.service mnt-flash-cmaf-hdd.mount
+
+[Service]
+Type=notify
+EnvironmentFile=/NDS/config/system.env
+# dbus.env is a system generated file. Refer "dbus.service"
+EnvironmentFile=/NDS/config/dbus.env
+WorkingDirectory=/NDS/cmaf
+ExecStart=/NDS/cmaf/cmaf_app
+ExecStop=/bin/echo "Stopping CMAF Process"
+KillMode=process
+LimitCORE=infinity
+StandardOutput=journal+console
+
+[Install]
+WantedBy=startup.target

@@ -1,0 +1,91 @@
+/* -*- mode: C; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * vim: set sw=4 et :
+ *
+ * Copyright(c) 2009 ACCESS CO., LTD. All rights reserved.
+ *
+ */
+
+/**
+@defgroup memory Memory
+
+@section diff malloc()、free()およびrealloc()との違いと禁止事項
+
+ANSI-C によれば、
+
+-# malloc(0)は、NULLまたは有効なポインタを返す。何れにしてもfree()に対して安全な値でなければならない。
+-# free(NULL) は、何の動作も行われない正当な処理である。
+-# realloc(p, 0)は、free(p)と等価である。
+-# realloc(NULL, size)は、malloc(size)と等価である。
+ 
+とされているが、実際の実行環境で上記が満足されない可能性があるため、自己防衛的観点から以下のような禁止事項を設ける。
+
+- ::sii_memory_alloc()に0や負の値を確保サイズとして指定しないこと。malloc(0)に対してNULLを返す実装系において確保失敗と区別がつかない恐れがあるという点からも禁止事項とする。
+- ::sii_memory_free()にsii_nilを解放するメモリ領域へのポインタとして指定しないこと。
+- ::sii_memory_realloc()に0や負の値を確保サイズとして指定しないこと。意図的にrealloc(p, 0)をfree(p)の代わりに使わなければならないという状況が考えにくいという点からも妥当であると考える。
+*/
+
+/*@{*/
+
+/**
+@def sii_memory_alloc(s)
+
+@brief メモリ領域の確保。
+
+@param s
+確保するメモリサイズ（バイト）。
+
+@retval !=sii_nil
+確保したメモリ領域へのポインタ。
+@retval ==sii_nil
+確保できない。
+
+@details
+本関数は、::sii_peer_memory_alloc()を使用し、ヒープメモリ領域の確保サイズsのメモリ領域を確保し、その先頭アドレスを返す。
+@n@n
+sに0や負の値を指定しないこと。
+@n@n
+確保したメモリ領域は、使用後に::sii_memory_free()により解放すること。
+*/
+
+/**
+@def sii_memory_free(p)
+
+@brief メモリ領域の解放。
+
+@param p
+::sii_memory_alloc()または::sii_memory_realloc()で割り当てたメモリ領域へのポインタ。
+
+@return なし。
+
+@details
+本関数は、::sii_peer_memory_free()を使用し、pで指定されたメモリ領域を解放する。
+@n@n
+pにsii_nilを指定しないこと。
+*/
+
+/**
+@def sii_memory_realloc(p, s)
+
+@brief メモリ領域の再確保。
+
+@param p
+::sii_memory_alloc()または本関数で割り当てたメモリ領域へのポインタ。
+@param s
+変更後のメモリ領域のサイズ（バイト）。
+
+@retval !=sii_nil
+確保したメモリ領域へのポインタ。
+@retval ==sii_nil
+確保できない。
+
+@details
+本関数は、::sii_peer_memory_realloc()を使用し、メモリ領域の再確保メモリ領域pをサイズin_sizeで再確保し、必要に応じて内容をコピーする。サイズ変更ができない場合は、pが指すメモリ領域の解放、および内容の変更を行わない。
+@n@n
+pにsii_nilを指定した場合は、本関数は::sii_memory_alloc()と同一の挙動をとる。
+@n@n
+sに0や負の値を指定しないこと。
+@n@n
+再確保されたメモリ領域は、使用後に::sii_memory_free()により解放すること。
+*/
+
+/*@}*/

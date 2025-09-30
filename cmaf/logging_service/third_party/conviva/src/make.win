@@ -1,0 +1,5 @@
+all:
+	cd lib && $(MAKE) /f make.win $*
+
+clean:
+	cd lib && $(MAKE) /f make.win $*

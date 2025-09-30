@@ -1,0 +1,38 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 30/12/2004
+	FILE: nfshead.htm
+	PURPOSE: Testing BODY ONUNLOAD attribute in a nested frameset context
+-->
+<TITLE>BODY ONUNLOAD Attribute  (Nested Frameset)</TITLE>
+<STYLE>
+body { font-family:Arial; }
+a{text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+
+	document.all["clickId"].focus();
+}
+
+</SCRIPT>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.1.6.9. BODY UNLOAD Attribute  (Nested Frameset)</H1>
+
+<P>This page tests the use of the BODY ONUNLOAD attribute within a nested frameset. The frame below contains a 
+frameset with 2 frames (displayed as "Frame 1" and "Frame 2"). Selecting the "Click Me!" link will load a single 
+page to overlay the entire frameset. 3 Alert boxes should be displayed successively.</P>
+
+<P><A HREF="nfs3.htm" id="clickId" TARGET="foot">Click Me!</A></P>
+
+<P>Return to <A HREF="index.htm" TARGET="_top">Previous Index</A></P>
+
+</BODY>
+
+</HTML>

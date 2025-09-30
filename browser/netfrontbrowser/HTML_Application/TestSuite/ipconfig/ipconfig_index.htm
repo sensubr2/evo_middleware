@@ -1,0 +1,174 @@
+<html>
+<style>
+body { font-family:Arial; }
+	a{color:orange;text-decoration:none;font:bold}
+	a:focus{color:cyan}
+</style>
+<body  vlink="#ffcc00" alink="#ffcc00" 
+bgcolor="#282828" link="#ffcc00" text="orange">
+
+<script src="file:/NDS_EXT/IpConfig.js"></script>
+<script>
+function handleSubmitButton(choice)
+{
+   if(choice == 1)
+   {
+        var server_ip = document.getElementById('server_detail').value;
+        var server_type = document.getElementById('select_id').value;
+        var ret = IpConfig.setServerAddress(server_type,server_ip);
+        if(ret == 0)
+            document.getElementById('srm_r_id').innerHTML = "Result: successful"; //alert("setServerAddress : successful");
+        else
+            document.getElementById('srm_r_id').innerHTML = "Result: unsuccessful";
+   }
+   else if(choice == 2)
+   {
+		var server_ip = document.getElementById('ping_detail').value;
+		var time_out  = document.getElementById('ping_detail').value ;
+	    var max_retry = document.getElementById('retry_detail').value ;
+		IpConfig.ping(server_ip, time_out, max_retry);
+	    /*IpConfig.ping("10.201.78.123", "3", "10");
+        IpConfig.ping("10.201.233.53", "10", "5");
+        IpConfig.ping("10.201.233.56", "10", "5");*/
+	}   
+   else if(choice == 3)
+   {
+        document.getElementById('dhcp_status').value = IpConfig.getIPStatus();
+        document.getElementById('network_status').value = IpConfig.getNetworkStatus();
+   }
+}
+function handleResetButton(choice)
+{
+	if(choice == 1)
+	{
+		document.getElementById('server_detail').value = "";
+		document.getElementById('select_id').value = "";
+		document.getElementById('srm_r_id').innerHTML = "NA";
+	}
+	else if(choice == 2)
+	{
+	  document.getElementById('time_detail').value = "";
+	  document.getElementById('ping_detail').value = "";
+	  document.getElementById('retry_detail').value = "";
+	  document.getElementById('ping_r_id').innerHTML = "NA";
+	}
+    else if(choice == 3)
+	{
+        document.getElementById('dhcp_status').value = "";
+        document.getElementById('network_status').value = "";
+	}
+}
+
+function onPingStatusHandler(pingId , pingStatus)
+{
+   //alert("onPingStatusHandler: PingID: " + pingId + "PingStatus: " + pingStatus);
+   document.getElementById('ping_r_id').innerHTML = "Ping ID: " + pingId +" Status: " + pingStatus;
+   return true;
+}
+
+function onNetworkStatusHandler(networkStatus)
+{
+   document.getElementById('network_status').value = networkStatus;
+   return true;
+}
+
+
+IpConfig.registerPingStatusHandler(onPingStatusHandler);
+
+
+IpConfig.registerNetworkStatusHandler(onNetworkStatusHandler);
+
+</script>
+<h2> 1.6.2. IP Config </h2>
+
+ <br>
+ 
+ <table border=2>
+ <tr>
+ <td>
+  <h3> SERVER SETTINGS</h3>
+	 <table border=2>
+				<tr>
+					 <td> Server Detail:
+						<input id='server_detail' type='text' value='10.201.77.56' />
+					  </td>
+				 </tr>
+				 <tr>
+					<td> Server Type :
+						 <select id='select_id'>
+							<OPTION id='opt_id0' value='0'>SERVER_TYPE_NONE
+							<OPTION id='opt_id1' value='17'>SERVER_TYPE_SRM
+						 </select>
+					</td>
+				</tr>
+				 <tr>
+					<td> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+						<input id='submit_button' type='button' value='Submit ' onclick='handleSubmitButton(1)'/>
+						&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+						<input id='reset_button' type='button' value='  Reset  ' onclick='handleResetButton(1)' />
+					</td>
+				</tr>
+			</td>
+			<tr>
+				<td id="srm_r_id">Result: N/A</td>
+			</tr>
+	 </table>  
+ </td>
+ <td> </td>
+  <td>
+  <h3> PING SETTINGS </h3>
+  	 <table border=2>
+  		 <tr>
+  		     <td> Host Detail :
+  		     	<input id='ping_detail' type='text'bgcolor='gray' value='10.201.77.56'/>
+  		     	<tr>
+  		     	    <td> TimeOut:&nbsp;&nbsp;&nbsp;&nbsp; <input id='time_detail' value='3' type='text'size=4/>
+  		     	        &nbsp;&nbsp;&nbsp;&nbsp; Retry: <input id='retry_detail' value='3' type='text'size=4/>
+  		     	    </td>
+  		     	</tr>
+  		     	<tr>
+  				 	<td> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  				 	    <input id='submit_button' type='button' value='Submit ' onclick='handleSubmitButton(2)'/>
+  				 	    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  				 	    <input id='reset_button' type='button' value='  Reset  ' onclick='handleResetButton(2)'/>
+  				 	</td>
+  		        </tr>
+  		     </td>
+  		 </tr>
+		<tr>
+			<td id="ping_r_id">Ping ID: N/A  Status: N/A</td>
+		</tr>
+	 </table>
+ </td>
+ </tr>
+ </table>
+      
+    <h3> DHCP/IP & NETWORK STATUS </h3>
+  	 <table border=2>
+  		 <tr>
+  		     <td> IP Detail:
+		     	<input id='ip_detail' type='text' value='10.201.77.56'/>
+                <tr>
+                <td> DHCP/IP STATUS:&nbsp;&nbsp;&nbsp;&nbsp; <input id='dhcp_status' type='text'size=4/>
+  		     	    </td>
+                </tr>
+                <tr>
+                <td> N/W STATUS:&nbsp;&nbsp;&nbsp;&nbsp; <input id='network_status' type='text'size=4/>
+  		     	    </td>
+                </tr>
+
+  		     	</tr>
+  		     	<tr>
+  				 	<td> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  				 	    <input id='submit_button' type='button' value='Submit ' onclick='handleSubmitButton(3)'/>
+  				 	    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  				 	    <input id='reset_button' type='button' value='  Reset  ' onclick='handleResetButton(3)'/>
+  				 	</td>
+  		        </tr>
+  		     </td>
+  		 </tr>
+
+	 </table>
+	 <p> <a  href="../index.htm">Return to Previous Index</a></p>
+</body>
+</html>

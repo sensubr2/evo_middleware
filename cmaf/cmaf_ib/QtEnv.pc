@@ -1,0 +1,23 @@
+#!/bin/bash
+QT_BASE=/auto/spvss-evo-infra/mds-odci/ws/Qt5p4/install
+export QT_SYSROOT=$QT_BASE
+
+#####QT related
+export PATH=$QT_BASE/bin:$PATH
+
+# get lib path from pkg-config
+function get_lib_path() {
+    lib_path=`pkg-config --libs-only-L $1`
+    echo ${lib_path#*L}
+}
+
+function get_lib_inc_path() {
+    inc_path=`pkg-config --cflags-only-I $1`
+    echo ${inc_path#*I}
+}
+
+export ZLIB_PATH=$(get_lib_path "zlib")
+export ZLIB_INC_PATH=$(get_lib_inc_path "zlib")
+
+$*
+

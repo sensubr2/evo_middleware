@@ -1,0 +1,47 @@
+{
+	"id": "usbDevice.json",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Base Schema for an instance of usbDevice",
+	"type": "object",
+	"properties": {
+
+		"id": {
+			"type": "string",
+			"description": "Unique identifier for this USB device"
+		},
+
+		"usbDeviceType" : {
+			"enum" : ["storage","wifi","bluetooth","zigbee","ethernet","zwave"],
+			"description" : "The different types of USB devices"
+		},
+
+		"_links": {
+
+			"type": "object",
+
+			"properties": {
+
+				"self" : {
+					"description" : "A direct link to this USB instance. Always supplied.",
+					"$ref": "link.json"
+				},
+
+				"OneOf": [
+
+		    		{
+        				"partitions": {
+							"description" : "If this USB device is a storage device, then this is a link to get the list of partitions on the USB storage device",
+							"$ref": "link.json"
+						}
+		        	}
+				]
+
+			},
+
+			"required" : ["self"]
+		}
+
+	},
+
+	"required" : ["id", "_links"]
+}

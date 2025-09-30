@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+
+<!--
+###
+### eventloop.bkl
+###   eventloop module library
+###
+### Copyright(c) 2009 ACCESS CO., LTD.
+### All rights are reserved by ACCESS CO., LTD., whether the whole or
+### part of the source code including any modifications.
+-->
+
+<makefile>
+
+	<!-- LIBRARY_DEPEND_MODULES is modules list which this module depends -->
+	<!-- with.  Module names are written in build_essentials/modules.txt. -->
+	<set var="LIBRARY_DEPEND_MODULES">clib coll job jsbinding memory</set>
+
+	<lib id="libeventloop" template="template_base,template_eventloop_include">
+		<libname>$(id)</libname>
+
+		<!-- Lists include other modules pathes. -->
+		<!-- Each tag has one path               -->
+		<include>$(NIV_PATH)/eventloop/src</include>
+
+		<sources>$(fileList(NIV_PATH + '/eventloop/src/*.c'))</sources>
+
+		<headers>$(fileList(NIV_PATH + '/eventloop/include/niv/*.h'))</headers>
+	</lib>
+
+	<if cond="MODULENAME in ['eventloop', 'allunittest']">
+		<exe id="application_eventlooptest" template="template_eventloop_include,template_eventloop_depends,template_app">
+			<exename>ploomtest_eventloop</exename>
+			<sources>$(fileList([NIV_PATH + '/eventloop/test/*.c']))</sources>
+			<sources>$(fileList([NIV_PATH + '/eventloop/test/_autocreate/*.c']))</sources>
+			<include>$(NIV_PATH)/eventloop/src</include>
+			<include>$(NIV_PATH)/eventloop/include</include>
+
+			<headers>$(fileList([NIV_PATH + '/eventloop/test/*.h']))</headers>
+
+			<include>$(THIRDPARTY_PATH)/glib-dev-2.16.4/include/glib-2.0</include>
+			<include>$(THIRDPARTY_PATH)/glib-dev-2.16.4/lib/glib-2.0/include</include>
+		</exe>
+
+		<if cond="FORMAT in ['msvc', 'gnu']">
+			<action id="eventlooptest" template="template_unittest">
+			</action>
+		</if>
+	</if>
+
+</makefile>

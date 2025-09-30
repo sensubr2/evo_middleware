@@ -1,0 +1,29 @@
+<?signature FLMDCEL>
+<?base-dir ../../>
+<?header-dir slim/package/fl3>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TFLMDCElementInfo>
+<?dict-hash-size 15>
+
+%struct TFLMDCElementInfo_ {
+%	TToken fBase;
+%};
+%typedef struct TFLMDCElementInfo_ TFLMDCElementInfo;
+
+contributor
+coverage
+creator
+date
+description
+format
+identifier
+language
+publisher
+relation
+rights
+source
+subject
+title
+type

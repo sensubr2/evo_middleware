@@ -1,0 +1,33 @@
+
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+		<title>geo tagging</title>
+		<style>
+			div#debug {
+				position:absolute;
+				top:100px;
+				left:100px;
+				background: black;
+				color: white;
+			}
+		</style>
+		<script type="text/javascript">
+			function init() {
+				if (navigator.geolocation) {
+				  navigator.geolocation.getCurrentPosition(function(position) {
+				  document.getElementById("debug").innerHTML = "Your current latitude is " + position.coords.latitude + "<br>" + "Your current longitude is " + position.coords.longitude;
+				});
+				} else {
+				  document.getElementById("debug").innerHTML = "I'm sorry, but geolocation services are not supported by your browser.";
+				}
+			}
+		</script>
+	</head>
+	<body>
+		<div id="debug"></div>
+		<script type="text/javascript">
+			window.onload=init;
+		</script>
+	</body>
+</html>

@@ -1,0 +1,21 @@
+# Doxyfile 1.4.3
+
+# This file describes the settings to be used by the documentation system
+# doxygen (www.doxygen.org) for a component 
+
+@INCLUDE_PATH = ../../../../tools/cots/doxygen_win32/config/
+#@INCLUDE = doxyfile_config_sky
+@INCLUDE = $(DOXY_CONF)
+ENABLED_SECTIONS = STANDALONE_ICD PUBLIC_API
+
+HTML_OUTPUT = ssm_api_html
+
+# you'll need a copy of this file per interface held within the component/inc directory.
+# Ensure you explicitly include any common header files!
+INPUT = ../inc/ssm_api.h
+INPUT += ../inc/ssm.h
+INPUT += ../inc/ssm_common.h
+INPUT += ../inc/ssm_api_componentrecord.h
+INPUT += ../inc/ssm_api_search.h
+INPUT += ../inc/ssm_api_searchcriteria.h
+

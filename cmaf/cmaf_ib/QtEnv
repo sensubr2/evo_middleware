@@ -1,0 +1,17 @@
+#!/bin/bash
+QT_BASE=/auto/spvss-evo-infra/mds-odci/ws/qt_artifactory/jenkins-qt_platfrom-13-enphub3/NDS
+export QT_SYSROOT=$QT_BASE
+
+BASE_PATH="/auto/spvss-evo-infra/hnavilar/test"
+
+#####QT related
+export PATH=$QT_BASE/bin:$PATH
+export QMAKE_DIR=$QT_BASE/bin
+export QMAKESPEC=$QT_BASE/mkspecs/cisco/evolution/linux-mips-REF_BCM7346_LNUX_02-g++
+export QTDIR=$QT_BASE
+
+export ZLIB_PATH=/auto/spvss-evo-infra/mds-odci/ws/qt_artifactory/jenkins-qt_platfrom-13-enphub3/NDS/lib
+export ZLIB_INC_PATH=/auto/spvss-evo-infra/mds-odci/ws/qt_artifactory/jenkins-qt_platfrom-13-enphub3/NDS/include
+
+$*
+

@@ -1,0 +1,1 @@
+./configure  --host=arm-linux-android --prefix=$PWD/OUTPUT --enable-static=yes  --without-zlib  CC=$TOOLSET_ROOT/bin/arm-linux-androideabi-gcc AR=$TOOLSET_ROOT/bin/arm-linux-androideabi-ar CFLAGS="--sysroot /snapviews/ebentura/cox/vobs/FUSIONOS_7/BLD_NDS_GOOGLE_ARM5_AND_01/platform_cfg/linux/android_ndk_arm_linux_01/platforms/android-9/arch-arm/ -DANDROID"

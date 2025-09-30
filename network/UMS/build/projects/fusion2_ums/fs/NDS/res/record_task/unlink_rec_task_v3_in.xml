@@ -1,0 +1,4 @@
+<!-- Unlink Record Task booking -->
+<u:X_NDS_UnlinkRecordTask xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:3">
+  <RecordTaskID>RT:00000001</RecordTaskID>
+</u:X_NDS_UnlinkRecordTask>

@@ -1,0 +1,52 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 17/10/2002
+	FILE: index.htm
+	PURPOSE: HTML iADK  Suite
+	ADDITIONAL INFO: -
+	CHANGES: 20/11/2002 - made all links upper-case initials to match test document.
+-->
+<SCRIPT TYPE="text/javascript">
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+function applyFocus() {
+	document.all["menuId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+a:hover{color:gray}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00"  onload="applyFocus()">
+
+<H1>Main Menu</H1>
+
+<P > <A style="position:absolute;left:40;" id="menuId" HREF="applications/index.htm">	Sample Applications</A><BR>
+<A style="position:absolute;left:40;" HREF="browser.htm">	Browser Tests</A><BR> <BR>
+
+
+</BODY>
+</HTML>

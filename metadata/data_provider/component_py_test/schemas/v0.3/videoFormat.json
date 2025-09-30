@@ -1,0 +1,25 @@
+{
+  "id": "videoFormat.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Video format definitions",
+  "type": "object",
+  "properties": {
+    "videoFormat": {
+      "type": "string",
+      "enum": [
+        "sd",
+        "SD",
+        "hd",
+        "HD",
+        "3d",
+        "3D",
+        "4k",
+        "4K"
+      ],
+      "description": "The type of video format"
+    }
+  },
+  "required": [
+    "videoFormat"
+  ]
+}

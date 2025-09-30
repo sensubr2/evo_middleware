@@ -1,0 +1,42 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 10/04/2003
+	FILE: pointsize.htm
+	PURPOSE: Testing the <FONT POINTSIZE=""> attribute
+	ADDITIONAL INFO: -
+-->
+
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.4.10.5. POINTSIZE Attribute </H1>
+
+<P>This page tests the use of the &lt;FONT POINTSIZE=""&gt; attribute. Currently, 3 point sizes are supported 
+(20pt, 22pt and 24pt). The size of the text below should correspond to the respective font size.</P>
+
+<P>
+<FONT POINTSIZE="20" COLOR="#FFFF00">This sentence should be 20pt.</FONT><BR>
+<FONT POINTSIZE="22">This sentence should be 22pt.</FONT><BR>
+<FONT POINTSIZE="24" COLOR="#FFFF00">This sentence should be 24pt.</FONT><BR>
+<FONT POINTSIZE="8">This sentence attempts to be 8pt, but should be displayed as 20pt</FONT><FONT POINTSIZE="20" COLOR="#FFFF00">&nbsp;(like this)</FONT><BR>
+<FONT POINTSIZE="30">This sentence attempts to be 30pt, but should be displayed as 24pt</FONT><FONT POINTSIZE="24" COLOR="#FFFF00">&nbsp;(like this)</FONT>
+</P>
+
+<P>Return to <A id="prevId" HREF="index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

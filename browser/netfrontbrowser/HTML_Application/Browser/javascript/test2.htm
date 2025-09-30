@@ -1,0 +1,108 @@
+<html>
+<head>
+<script> 
+var player;
+var pos=0;
+var speed=200;
+var ListImage = new Array();
+function Player()
+{
+  this.DivValue = null;
+  this.image = document.images["Player"];
+ }
+ 
+function gameSceneEnter()
+{	player = new Player();
+	//player.DivValue = document.all.Player.style;
+	player.DivValue =document.getElementById("Player");
+	ListImage[0] = new Image();
+	ListImage[0].src = "hero_right00.png";
+	ListImage[1] = new Image();
+	ListImage[1].src = "hero_right01.png";
+	ListImage[2] = new Image();
+	ListImage[2].src = "hero_right02.png";
+	ListImage[3] = new Image();
+	ListImage[3].src = "hero_right03.png";
+	ListImage[4] = new Image();
+	ListImage[4].src = "hero_right04.png";
+	ListImage[5] = new Image();
+	ListImage[5].src = "hero_right05.png";
+	ListImage[6] = new Image();
+	ListImage[6].src = "hero_right06.png";
+	ListImage[7] = new Image();
+	ListImage[7].src = "hero_right06.png";
+}
+ 
+function ChangeImage(imageId) {
+    document.images["Player"].src = ListImage[imageId].src;
+}
+ 
+function Actor_Draw(){ 
+ if(pos==0)
+ {
+ //alert("--" +player.DivValue );
+	player.DivValue.left = 100;
+ }
+ if(pos==1)
+ { 
+	player.DivValue.left = 110;
+	ChangeImage(1);
+}
+if(pos==2)
+ {
+	player.DivValue.left = 120;
+	ChangeImage(2);
+}
+if(pos==3)
+ {
+	player.DivValue.left = 130;
+	ChangeImage(3);
+}
+if(pos==4)
+ {
+	player.DivValue.left = 140;
+	ChangeImage(4);
+}
+if(pos==5)
+ {
+	player.DivValue.left = 150;
+	ChangeImage(5);
+}
+if(pos==6)
+ {
+	player.DivValue.left = 160;
+	ChangeImage(6);
+}
+if(pos==7)
+{
+	player.DivValue.left = 170;
+	ChangeImage(7);
+        pos=0;
+}
+else
+	pos=pos+1;
+ 
+window.setTimeout("Actor_Draw()", speed);
+ 
+}
+ 
+function Set_speed(timer){ 
+speed=timer;
+}
+ 
+</script> 
+</head>
+<body onload="gameSceneEnter();" background="gamebg00.png"> 
+<div ID="Player" style="position: absolute; top: 100; left: 100;  visibility: visible;z-index : 3;"> 
+<img NAME="Player" src="hero_right00.png"> 
+</div> 
+<br><br><br> 
+<a href="javascript:Actor_Draw()">start moving player</a> 
+<a href="javascript:Set_speed(1000)">speed=1s</a> 
+<a href="javascript:Set_speed(200)">speed=200ms</a> 
+<a href="javascript:Set_speed(100)">speed=100ms</a> 
+<a href="javascript:Set_speed(50)">speed=50ms</a> 
+<a href="javascript:Set_speed(20)">speed=20ms</a> 
+
+</body>
+</html>

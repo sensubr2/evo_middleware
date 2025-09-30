@@ -1,0 +1,185 @@
+<html>
+<style>
+body { font-family:Arial; }
+	a{color:orange;text-decoration:none;font:bold}
+	a:focus{color:cyan}
+</style>
+<body  vlink="#ffcc00" alink="#ffcc00" 
+bgcolor="#282828" link="#ffcc00" text="orange">
+
+<script src="file:/NDS_EXT/pincontrol.js">
+
+</script>
+
+<script>
+
+
+function handleSubmitButton()
+{
+        var ret = 0;
+        var retries = 0;
+        var timeblocked = 0;
+        var checkPin = 0;
+        var pin = document.getElementById('pin_id').value;
+   		var pin_type = document.getElementById('pin_type_id').value;
+        var password_status = document.getElementById('purchase_id').value;
+        PinControl.setShouldCheckPin(password_status);
+        checkPin = PinControl.getShouldCheckPin();
+        ret = PinControl.enterPin(pin, pin_type);
+        alert("ret: "+ret);
+        if(ret == 1)
+        {
+            handleResetButton();
+            document.getElementById('result_id').innerHTML = "Result: Successful";
+        }
+        else if(ret == 0)
+        {
+            if(pin_type == '1')
+            {
+                retries = PinControl.getRetriesLeft(pin_type);
+            }
+            else
+            {
+                adultretries = PinControl.getRetriesLeft(pin_type);
+            }
+            document.getElementById('result_id').innerHTML = "Result: Try Again";
+            document.getElementById('retries_id').value = retries;
+            document.getElementById('adult_retries_id').value = adultretries;
+            document.getElementById('check_purchase_id').value = checkPin;
+        }
+        else if(ret == -1)
+        {
+            if(pin_type == '1')
+            {
+                retries = PinControl.getRetriesLeft(pin_type);
+                timeblocked = PinControl.getTimeLeft(pin_type);
+                document.getElementById('time_left_id').value = timeblocked;
+                document.getElementById('retries_id').value = retries;
+            }
+            else
+            {
+                adultretries = PinControl.getRetriesLeft(pin_type);
+                adulttimeblocked = PinControl.getTimeLeft(pin_type);
+                document.getElementById('adult_retries_id').value = adultretries;
+                document.getElementById('adult_time_left_id').value = adulttimeblocked;
+            }
+            document.getElementById('result_id').innerHTML = "Result: Pin Entry Locked";
+            document.getElementById('check_purchase_id').value = checkPin;
+            registerPINTimerExpiryListeners();
+        }
+        else
+        {
+            document.getElementById('result_id').innerHTML = "System Error: Try Again";
+            document.getElementById('retries_id').value = retries;
+            document.getElementById('adult_retries_id').value = adultretriesretries;
+            document.getElementById('time_left_id').value = timeblocked;
+            document.getElementById('adult_time_left_id').value = adulttimeblocked;
+            document.getElementById('check_purchase_id').value = checkPin;
+        }
+}
+function handleResetButton()
+{
+		document.getElementById('pin_id').value = "";
+		document.getElementById('pin_type_id').value = "";
+        document.getElementById('time_left_id').value = "";
+        document.getElementById('adult_time_left_id').value = "";
+        document.getElementById('retries_id').value = "";
+        document.getElementById('adult_retries_id').value = "";
+        document.getElementById('purchase_id').value = "";
+        document.getElementById('check_purchase_id').value = "";
+
+}
+function onCardPINTimerExpiredHandler(remainingtime)
+{
+    document.getElementById('time_left_id').value = remainingtime;
+    if(remainingtime == 0)
+    {
+        document.getElementById('result_id').innerHTML = "Result: Card Pin Entry Unlocked";
+        retries = PinControl.getRetriesLeft('1');
+        document.getElementById('retries_id').value = retries;
+    }
+    return true;
+}
+
+function onAdultPINTimerExpiredHandler(remainingtime)
+{
+    document.getElementById('adult_time_left_id').value = remainingtime;
+    if(remainingtime == 0)
+    {
+        document.getElementById('result_id').innerHTML = "Result: Adult Pin Entry Unlocked";
+        adultretries = PinControl.getRetriesLeft('2');
+        document.getElementById('adult_retries_id').value = adultretries;
+    }
+    return true;
+}
+
+function registerPINTimerExpiryListeners()
+{
+    PinControl.onCardPINTimerExpired = onCardPINTimerExpiredHandler;
+    PinControl.onAdultPINTimerExpired = onAdultPINTimerExpiredHandler; 
+}
+</script>
+<h2> 1.6.2. Pin Control </h2>
+
+ <br>
+ 
+ <table border=2>
+ <tr>
+ <td>
+  <h3> PIN ENTRY</h3>
+	 <table border=2>
+				<tr>
+					 <td> Enter Pin:
+						<input id='pin_id' type='password' />
+					  </td>
+				 </tr>
+				 <tr>
+					<td> Pin Type :
+						 <select id='pin_type_id'>
+							<OPTION id='opt_id0' value='1'>PIN_TYPE_CARD
+							<OPTION id='opt_id1' value='2'>PIN_TYPE_ADULT
+						 </select>
+					</td>
+				</tr>
+                <tr>
+					<td> Purchase Pin :
+						 <select id='purchase_id'>
+							<OPTION id='opt_id0' value='true'>TRUE
+							<OPTION id='opt_id1' value='false'>FALSE
+						 </select>
+					</td>
+				</tr>
+                <tr>
+  		     	    <td> Check Purchase Pin:&nbsp;&nbsp;&nbsp;&nbsp; <input id='check_purchase_id' type='text'size=4/>
+  		     	    </td>
+  		     	</tr>
+                <tr>
+  		     	    <td> Card TimeOut:&nbsp;&nbsp;&nbsp;&nbsp; <input id='time_left_id' type='text'size=4/>
+  		     	        &nbsp;&nbsp;&nbsp;&nbsp; Card Retries: <input id='retries_id' type='text'size=4/>
+  		     	    </td>
+                </tr>
+                <tr>        
+                    <td> Adult TimeOut:&nbsp;&nbsp;&nbsp;&nbsp; <input id='adult_time_left_id' type='text'size=4/>
+  		     	        &nbsp;&nbsp;&nbsp;&nbsp; Adult Retries: <input id='adult_retries_id' type='text'size=4/>
+  		     	    </td>
+  		     	</tr>
+                <tr>
+					<td> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+						<input id='submit_button' type='button' value='Submit ' onclick='handleSubmitButton()'/>
+						&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+						<input id='reset_button' type='button' value='  Reset  ' onclick='handleResetButton()' />
+					</td>
+				</tr>
+			</td>
+			<tr>
+				<td id="result_id">Result: N/A</td>
+			</tr>
+	 </table>  
+ </td>
+
+ </tr>
+ </table>
+
+	 <p> <a  href="../index.htm">Return to Previous Index</a></p>
+</body>
+</html>

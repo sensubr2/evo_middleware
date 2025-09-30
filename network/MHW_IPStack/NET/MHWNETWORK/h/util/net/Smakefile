@@ -1,0 +1,12 @@
+/**/#
+/**/#ident      "@(#)MHWNETWORK/h/utilnet/h/util/net/Smakefile	$Revision: 1.1 $	$Date: 2004/01/30 19:09:48 $	Canal+Technologies"
+/**/#
+
+SFI=	\
+	MhwInet.h
+
+SFL=
+
+Install($(SFI),$(INST_INCFLAGS),$(INCLUDEDIR)/util/net)
+
+Source(h,$(SFI) $(SFL))

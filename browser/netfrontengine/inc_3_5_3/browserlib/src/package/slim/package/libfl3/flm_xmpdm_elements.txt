@@ -1,0 +1,15 @@
+<?signature FLMXMPDMEL>
+<?base-dir ../../>
+<?header-dir slim/package/fl3>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TFLMXMPDMElementInfo>
+<?dict-hash-size 1>
+
+%struct TFLMXMPDMElementInfo_ {
+%	TToken fBase;
+%};
+%typedef struct TFLMXMPDMElementInfo_ TFLMXMPDMElementInfo;
+
+copyright

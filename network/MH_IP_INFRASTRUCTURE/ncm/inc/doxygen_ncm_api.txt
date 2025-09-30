@@ -1,0 +1,31 @@
+# This file describes the settings to be used by the 
+# documentation system doxygen (www.doxygen.org) for a component
+
+@INCLUDE_PATH = ../build/tools/cots/doxygen_win32/config
+@INCLUDE = $(DOXY_CONF)
+ENABLED_SECTIONS = STANDALONE_ICD 
+
+GENERATE_HTMLHELP = YES 
+CHM_FILE = ICD.chm
+HHC_LOCATION = "C:\Program Files\HTML Help Workshop\hhc.exe"
+
+IMAGE_PATH = .
+
+HTML_OUTPUT = ncm_api_html
+
+# Ensure you explicitly include any common header files!
+INPUT = ncm.h
+INPUT += ncm_types.h
+INPUT += ncm_session.h
+INPUT += ncm_interface.h
+INPUT += ncm_dhcp_protocol.h
+INPUT += ncm_ppp_protocol.h
+INPUT += ncm_cablelink.h
+INPUT += ncm_ip.h
+INPUT += ncm_wanip.h
+INPUT += ncm_portmapping.h
+INPUT += ncm_dhcp_alg.h
+INPUT += ncm_dhcp_server.h
+INPUT += ncm_wifi.h
+INPUT += ncm_time.h
+

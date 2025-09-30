@@ -1,0 +1,1 @@
+make NDS_BUILD_PROJECT:=fusion2_httpserver NDS_HOST:=linux NDS_PLATFORM:=SAM_BCM_MIPS4K_LNUX_DARWIN_03 NDS_BUILD_ROOT:=$HOME/build/fusion2_httpserver/ NDS_BUILD_TYPE:=debug

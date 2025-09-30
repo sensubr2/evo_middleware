@@ -1,0 +1,59 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "(gdb) IRIS-WRAPPER RunSelectedText",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/output_ct_LINUX_PC_X86_64BIT/ASTRO_DMT4/iris-wrapper-evo/iris-impl-evo-test",
+            "args": [ "--test-name", "${selectedText}" ],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/output_ct_LINUX_PC_X86_64BIT/ASTRO_DMT4/iris-wrapper-evo/",
+            "environment": [],
+            "externalConsole": false,
+            "preLaunchTask": "BuildCompTest - IRIS-WRAPPER x86-64 PC",
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ]
+        },
+        {
+            "name": "(gdb) IRIS-WRAPPER PickedTarget",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/output_ct_${input:targetName}/iris-wrapper-evo/iris-wrapper-evo-test",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}/output_ct_${input:targetName}/iris-wrapper-evo/",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ]
+        }
+    ],
+    "inputs": [
+        {
+            "type": "pickString",
+            "id": "targetName",
+            "description": "Which target do you want to run?",
+            "options": [
+              "LINUX_PC_X86_64BIT",
+              "LINUX_PC_32BIT"
+            ],
+            "default": "LINUX_PC_X86_64BIT"
+        }
+    ]
+}

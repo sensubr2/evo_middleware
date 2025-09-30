@@ -1,0 +1,48 @@
+{
+    "type": "object",
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "id": "package.json",
+    "description": "Schema for a package object",
+    "properties": {
+        "providerId": {
+            "type": "string",
+            "description": "Unique Provider Id of the package. This is defined by broadcaster."
+        },
+        "providerName": {
+            "type": "string",
+            "description": "Provider name of the package"
+        },
+        "packageName": {
+            "type": "string",
+            "description": "name of the package"
+        },
+        "packageId": {
+            "type": "string",
+            "description": "Unique identification of the package"
+        },
+        "packageVersion": {
+            "type": "string",
+            "description": "issuing version of the package"
+        },
+        "manifestVersion": {
+            "type": "string",
+            "description": "version of the manifest"
+        },
+        "_links": {
+            "type": "object",
+            "properties": {
+                "userInterfaces": {
+                    "type": "object",
+                    "description": "This link is a reference to retrieve user interfaces IF they are part of the application package. Could be empty if no UI interfaces are present",
+                    "$ref": "link.json"
+                },
+                "self": {
+                    "type": "object",
+                    "description": "This link is a self reference to the package",
+                    "$ref": "link.json"
+                }
+            }
+        }		
+    },
+    "required" : [ "packageName","packageId","packageVersion","manifestVersion" ]
+}

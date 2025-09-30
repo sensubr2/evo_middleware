@@ -1,0 +1,17 @@
+{
+  "ref_paths": {
+    "dir": "..",
+    "test_schema_dir": "/schemas/",
+    "dbPath": "/db/evodb/",
+    "plannerDbPath": "/db/planner/"
+  },
+  "stb": {
+    "ip": "10.197.36.235",
+    "port": "4730",
+    "box_name": "02253"
+  },
+  "cmdc":{
+    "ip": "10.225.89.178",
+    "port": "5600"
+  }
+}

@@ -1,0 +1,67 @@
+# -*- tab-width: 4; indent-tabs-mode: t -*-
+# vim: set ts=4 noet :
+# ctype.txt
+
+# definition of single flag
+#   !SINGLE_FLAG_NAME   FUNC_NAME   condition list of quoted char or HEX value ('a', 'b', 0x00 - 0x1f, '\'', ...)
+#
+# definition of multiple flag
+#   %MULTIPLE_FLAG_NAME FUNC_NAME   condition list of SINGLE_FLAG_NAME
+#
+# if FUNC_NAME is -, don't generate macro function or real function.
+
+# below are POSIX like
+
+!UPPER          upper       0x41-0x5A, 0xC0-0xD6, 0xD8-0xDE
+    # \p{Uppercase}
+
+!LOWER          lower       0x61-0x7A, 0xAA, 0xB5, 0xBA, 0xDF-0xF6, 0xF8-0xFF
+    # \p{Lowercase}
+
+!DIGIT          digit       0x30-0x39
+    # \p{gc=Decimal_Number}
+
+!XDIGIT         xdigit      0x30-0x39, 0x41-0x46, 0x61-0x66
+    # \p{gc=Decimal_Number} \p{Hex_Digit}
+
+!SPACE          space       0x09-0x0D, 0x20, 0x85, 0xA0
+    # \p{Whitesapce}
+
+!CNTRL          cntrl       0x00-0x1F, 0x7F-0x9F, 0xAD
+    # \p{gc=Control}
+
+!GRAPH          graph       0x21-0x7E, 0xA1-0xAC, 0xAE-0xFF
+    # [^ \p{space} \p{gc=Control} \p{gc=Surrogate} \p{gc=Unassigned}]
+
+# below are NOT POSIX like
+
+!PUNCT          punct       0x21-0x23, 0x25-0x2A, 0x2C-0x2F, 0x3A, 0x3B, 0x3F, 0x40, 0x5B-0x5D, 0x5F, 0x7B, 0x7D, 0xA1, 0xAB, 0xB7, 0xBB, 0xBF
+    # \p{gc=Punctuation}
+
+!SYMBOL         -           0x24, 0x2B, 0x3C-0x3E, 0x5E, 0x60, 0x7C, 0x7E, 0xA2-0xA9, 0xAC, 0xAE, 0xAF, 0xB0, 0xB1, 0xB4, 0xB6, 0xB8, 0xD7, 0xF7
+    # \p{gc=Symbol}
+
+!ASCII_TAB      -           0x09
+!ASCII_SPACE    -           0x20
+!NO_BREAK_SPACE -           0xA0
+
+# below are POSIX like
+
+%ALPHA          alpha       UPPER, LOWER
+    # \p{Alphabetic}
+
+%ALNUM          alnum       ALPHA, DIGIT
+    #   \p{alpha} \p{digit}
+
+%POSIX_PUNCT    -           PUNCT, SYMBOL
+    # \p{gc=Punctuation} \p{gc=Symbol} - \p{alpha}
+
+%BLANK          blank       ASCII_TAB, ASCII_SPACE, NO_BREAK_SPACE
+    # \p{Whitespace} - [\N{LF} \N{VT} \N{FF} \N{CR} \N{NEL} \p{gc=Line_Separator} \p{gc=Paragraph_Separator}]
+
+%PRINT          print       GRAPH, ASCII_SPACE, NO_BREAK_SPACE
+    # \p{graph} \p{blank} - \p{cntrl}
+
+# below are NOT POSIX like
+
+%WHITE          white       CNTRL, ASCII_SPACE, NO_BREAK_SPACE

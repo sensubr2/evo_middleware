@@ -1,0 +1,70 @@
+{
+  "id": "transcodeseries.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for the description of series transcoding booking",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Series Transcode Content identifier, globally unique"
+    },
+    "bookingType":{
+      "type":"string",
+      "properties": {
+        "$ref": "bookingtype.json"
+      }
+    },
+    "title": {
+      "type": "string",
+      "description": "The main display title for this content.  For 'episodes' and 'seasons' this will be the 'show' title."
+    },
+    "recurrence": {
+      "type": "string",
+      "description": "Series booking state for managing the bookings/transcodings belonging to this series transcoding booking"
+    },
+    "transcodeProfile": {
+      "type": "string",
+      "description": "Transcoding profile of the item"
+    },
+    "audioLanguage": {
+      "type": "string",
+      "description": "The audio language in the transcoding"
+    },
+    "subtitleLanguage": {
+      "type": "string",
+      "description": "The subtitle language in the transcoding"
+    },
+    "error": {
+      "type": "string",
+      "description": "Error description in case the transcoding failed or had been suspended"
+    },
+    "_links": {
+      "type": "object",
+      "properties": {
+        "self": {
+          "description": "A direct link to this Content.  Always will be supplied.",
+          "$ref": "link.json"
+        },
+        "parent": {
+          "description": "A direct link to the original series recording. Always will be supplied",
+          "$ref": "link.json"
+        },
+        "seasonTranscodeBooking": {
+          "description": "A link to the season or show instances of this transoding booking, If the Content is of type 'episode', 'season' or 'show' this link will return the episodes of the show, optionally filtered by season",
+          "$ref": "link.json"
+        }
+      },
+      "required": [
+        "self",
+        "parent",
+        "seasonTranscodeBooking"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "_links",
+    "bookingType"
+  ]
+}

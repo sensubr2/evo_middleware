@@ -1,0 +1,54 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 16/10/2002
+	FILE: index.htm
+	PURPOSE: HTML iADK  Suite
+	ADDITIONAL INFO: -
+	CHANGES: 14/01/2003 - removed reference table
+	
+	Modified by Nagesh ML
+	DATE: 28/05/2009
+	PURPOSE: Browser  Suite
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["basicID"].focus();
+}
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.3.1. BR (Line Break) Tag  Index</H1>
+
+<P>1.1.3.1.1. <A id="basicID" HREF="br-bas.htm">Basic Tag </A></P>
+
+<P>Return to <A HREF="../index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

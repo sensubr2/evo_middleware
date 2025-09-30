@@ -1,0 +1,6 @@
+<u:BrowseRecordSchedules xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<Filter></Filter>
+<StartingIndex>10</StartingIndex>
+<RequestedCount>100</RequestedCount>
+<SortCriteria></SortCriteria>
+</u:BrowseRecordSchedules>

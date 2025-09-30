@@ -1,0 +1,25 @@
+{
+  "id": "http://api.reference/signalStatus.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema definition of signal level and signal strength",
+  "type": "object",
+  "properties": {
+    "bitErrorRate": {
+      "type": "integer",
+      "description": "The number of errors in 10,000,000 bits."
+    },
+    "signalStrength": {
+      "type": "integer",
+      "description": "Indication of the current frontend input signal strength\n( 0 indicates no signal strength and 255 indicates maximum signal strength)."
+    },
+    "signalQuality": {
+      "type": "integer",
+      "description": "This represents the margin above the minimum signal to noise\nratio (SNR) defined by DVB for a QPSK satellite STB to provide\nquassi error free (QEF) reception. Value ranges from 0 to 63."
+    }
+  },
+  "required": [
+    "bitErrorRate",
+    "signalStrength",
+    "signalQuality"
+  ]
+}

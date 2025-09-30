@@ -1,0 +1,10 @@
+/**/#
+/**/#ident      "@(#)MHWNETWORK/h/port/h/port/mhw/Smakefile	$Revision: 1.1 $	$Date: 2004/05/18 13:08:07 $	Canal+Technologies"
+/**/#
+
+SFI=
+SFL=
+
+Install($(SFI),$(INST_INCFLAGS),$(INCLUDEDIR)/port/mhw)
+
+Source(h,$(SFI) $(SFL))

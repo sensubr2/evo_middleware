@@ -1,0 +1,179 @@
+/* -*- indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * vim: set sw=4 et :
+ *
+ * Copyright(c) 2009-2010 ACCESS CO., LTD. All rights reserved.
+ *
+ */
+
+#include "idl_unittest.h"
+
+/* jsbFUnitTest */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTest.initialize._constructor--> */
+sii_bool
+jsbFUnitTest__initialize__(jsbFUnitTest *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTest.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTest__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTest.finalize._constructor--> */
+#if 0
+
+        jsbFHostContext *fHostContext;
+        sii_int fAssertCount;
+    
+#endif
+void
+jsbFUnitTest__finalize__(jsbFUnitTest *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTest.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTest__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTest.enumRef2._embed--> */
+sii_int
+(jsbFUnitTest__enumRef2)(jsbFUnitTest *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTest.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTest__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTest.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFUnitTest__peekHostContext)(jsbFUnitTest *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTest.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTest__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTest.debugPrint._embed--> */
+void
+(jsbFUnitTest__debugPrint)(jsbFUnitTest *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTest.debugPrint._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTest__debugPrint is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTest.assert.method--> */
+sii_int
+(jsbFUnitTest__method__assert)(jsbFUnitTest *self, nivFTask *in_task, sii_bool in_condition, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTest.assert.method--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTest__method__assert is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTest.assert_msg.method--> */
+sii_int
+(jsbFUnitTest__method__assert_msg)(jsbFUnitTest *self, nivFTask *in_task, sii_bool in_condition, jsbFBindString *in_message, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTest.assert_msg.method--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTest__method__assert_msg is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTest.print.method--> */
+sii_int
+(jsbFUnitTest__method__print)(jsbFUnitTest *self, nivFTask *in_task, jsbFBindString *in_message, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTest.print.method--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTest__method__print is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTest.quit.method--> */
+sii_int
+(jsbFUnitTest__method__quit)(jsbFUnitTest *self, nivFTask *in_task, sii_opaque in_userdata, jsbFIUnitTest_Method_Quit_ReturnProc in_return_proc)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTest.quit.method--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTest__method__quit is not yet implemented.");
+    (*in_return_proc)(in_userdata, SII_E_EXCEPTION, jsbFInternalException_E_NOT_IMPLEMENTED);
+    return SII_IDL_POLL_DONE;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTest.sleep.method--> */
+sii_int
+(jsbFUnitTest__method__sleep)(jsbFUnitTest *self, nivFTask *in_task, sii_opaque in_userdata, jsbFIUnitTest_Method_Sleep_ReturnProc in_return_proc)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTest.sleep.method--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTest__method__sleep is not yet implemented.");
+    (*in_return_proc)(in_userdata, SII_E_EXCEPTION, jsbFInternalException_E_NOT_IMPLEMENTED);
+    return SII_IDL_POLL_DONE;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTest.getAssertCount._native--> */
+sii_int
+(jsbFUnitTest__getAssertCount)(jsbFUnitTest *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTest.getAssertCount._native--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTest__getAssertCount is not yet implemented.");
+    return 0;
+}
+
+/* jsbFUnitTestConstructor */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTestConstructor.initialize._constructor--> */
+sii_bool
+jsbFUnitTestConstructor__initialize__(jsbFUnitTestConstructor *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTestConstructor.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTestConstructor__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTestConstructor.finalize._constructor--> */
+#if 0
+
+        jsbFUnitTest *fUnitTest;/* jsbFCollectable */
+    
+#endif
+void
+jsbFUnitTestConstructor__finalize__(jsbFUnitTestConstructor *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTestConstructor.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTestConstructor__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTestConstructor.enumRef2._embed--> */
+sii_int
+(jsbFUnitTestConstructor__enumRef2)(jsbFUnitTestConstructor *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTestConstructor.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTestConstructor__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTestConstructor.debugPrint._embed--> */
+void
+(jsbFUnitTestConstructor__debugPrint)(jsbFUnitTestConstructor *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTestConstructor.debugPrint._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTestConstructor__debugPrint is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTestConstructor._ut.get--> */
+sii_int
+(jsbFUnitTestConstructor__get___ut)(jsbFUnitTestConstructor *self, nivFTask *in_task, jsbFIUnitTest **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTestConstructor._ut.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTestConstructor__get___ut is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFUnitTestConstructor.getAssertCount._native--> */
+sii_int
+(jsbFUnitTestConstructor__getAssertCount)(jsbFUnitTestConstructor *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFUnitTestConstructor.getAssertCount._native--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFUnitTestConstructor__getAssertCount is not yet implemented.");
+    return 0;
+}
+

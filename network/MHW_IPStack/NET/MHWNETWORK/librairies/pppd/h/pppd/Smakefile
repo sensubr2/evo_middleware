@@ -1,0 +1,26 @@
+/**/#
+/**/#ident      "@(#)MHWNETWORK/librairies/pppd/h/pppd/Smakefile	$Revision: 1.1 $	$Date: 2004/01/30 19:09:55 $	Canal+Technologies"
+/**/#
+
+SFL=	\
+	cbcp.h		\
+	ccp.h		\
+	chap.h		\
+	chap_ms.h	\
+	debug.h		\
+	fsm.h		\
+	ipcp.h		\
+	ipxcp.h		\
+	lcp.h		\
+	local.h		\
+	magic.h		\
+	patchlevel.h	\
+	pathnames.h	\
+	pppd.h		\
+	upap.h
+
+SFI=
+
+Install($(SFI),$(INST_INCFLAGS),$(INCLUDEDIR)/pppd)
+
+Source(h,$(SFI) $(SFL))

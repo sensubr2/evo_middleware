@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+
+<!--
+###
+### ccconfig.bkl
+###   ccconfig module library
+###
+### Copyright(c) 2009 ACCESS CO., LTD.
+### All rights are reserved by ACCESS CO., LTD., whether the whole or
+### part of the source code including any modifications.
+-->
+
+<makefile>
+
+	<!-- LIBRARY_DEPEND_MODULES is modules list which this module depends -->
+	<!-- with.  Module names are written in build_essentials/modules.txt. -->
+	<set var="LIBRARY_DEPEND_MODULES"></set>
+
+	<if cond="MODULENAME in ['ccconfig_predefined', 'allunittest']">
+		<exe id="application_ccconfig_predefinedtest" template="template_app">
+			<exename>ploomtest_ccconfig_predefined</exename>
+			<sources>$(fileList([SII_PATH + '/ccconfig_predefined/test/*.c']))</sources>
+			<sources>$(fileList([SII_PATH + '/ccconfig_predefined/test/_autocreate/*.c']))</sources>
+			<include>$(SII_PATH)/ccconfig_predefined/src</include>
+			<include>$(SII_PATH)/ccconfig_predefined/include</include>
+		</exe>
+
+		<if cond="FORMAT in ['msvc', 'gnu']">
+			<action id="ccconfig_predefinedtest" template="template_unittest">
+			</action>
+		</if>
+	</if>
+
+</makefile>

@@ -1,0 +1,56 @@
+<HTML>
+<HEAD>
+<!--
+
+	AUTHOR:Nagesh ML
+	DATE: 28/05/2009
+	PURPOSE: Browser  Suite
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.getElementById('menuId').focus();
+}
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.9.3.5 Browser DOM HTMLFormelement  Index</H1>
+
+<P>1.9.3.5.1 <A id="menuId" HREF="elements.htm">elements </A><BR>
+1.9.3.5.2 <A HREF="encoding.htm">enctype </A><BR>
+1.9.3.5.3 <A HREF="length.htm">length </A><BR>
+1.9.3.5.4 <A HREF="method.htm">method </A><BR>
+1.9.3.5.5 <A HREF="name.htm">name </A><BR>
+1.9.3.5.6 <A HREF="reset.htm">Reset relationship</A><BR>
+<!--1.9.3.5.6 <A HREF="target.htm">Target </A><BR>
+
+1.9.3.5.8 <A HREF="submit.htm">submit </A><BR-->
+
+<P>Return to <A HREF="../index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

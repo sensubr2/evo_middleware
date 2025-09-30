@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<tc1>
+
+<url> tc1_basic.htm </url>
+
+<text>
+<position left="95" top="19" width="396" height="28"> </position>
+<string value='Basic Heading Tags'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="18"> </length>
+</text>
+
+
+<text>
+<position left="95" top="66" width="462" height="28"> </position>
+<string value='This is an H1 heading'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="21"> </length>
+</text>
+
+
+<text>
+<position left="95" top="113" width="462" height="24"> </position>
+<string value='This is an H2 heading'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="21"> </length>
+</text>
+
+
+<text>
+<position left="95" top="156" width="462" height="24"> </position>
+<string value='This is an H3 heading'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="21"> </length>
+</text>
+
+
+<text>
+<position left="95" top="199" width="462" height="24"> </position>
+<string value='This is an H4 heading'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="21"> </length>
+</text>
+
+
+<text>
+<position left="95" top="242" width="462" height="24"> </position>
+<string value='This is an H5 heading'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="21"> </length>
+</text>
+
+
+<text>
+<position left="95" top="285" width="462" height="24"> </position>
+<string value='This is an H6 heading'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="21"> </length>
+</text>
+
+</tc1>

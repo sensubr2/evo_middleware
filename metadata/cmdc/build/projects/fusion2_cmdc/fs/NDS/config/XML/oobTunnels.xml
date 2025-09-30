@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xsi:noNamespaceSchemaLocation="oobTunnels.xsd" generated="2012-02-27T18:10:44">
+<oobTunnels>
+<id>1</id>
+<usage>mhsi</usage>
+<mode>ip</mode>
+<srcAddress>
+<addressType>ipv4</addressType>
+<address>10.201.77.250</address> 
+<port>1</port>
+</srcAddress>
+<dstaddress>
+<addressType>ipv6</addressType>
+<address>2001:cdba:0000:0000:0000:0000:3257:9652</address> 
+<port>2</port>
+</dstaddress>
+<tables>
+<id>27</id>
+<pid>127</pid>
+</tables>
+</oobTunnels>
+<onDemandServer>
+<type>1</type>
+<uri>http://server1</uri>
+<timeout>2</timeout>
+<retries>3</retries>
+</onDemandServer>
+</dataroot>

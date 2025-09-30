@@ -1,0 +1,70 @@
+include exports_openssl.mk
+
+COMPONENT_O_FILES := $(patsubst %.c,%.o,$(wildcard *.c))
+COMPONENT_O_FILES += $(patsubst %.c,%.o,$(wildcard */*.c))
+
+CFLAGS = -Wall -fPIC -g -D$(ENDIAN) $(ADDITIONAL_FLAGS)
+INCS= -I inc -I ../inc 
+
+ifneq (, $(WIFI_DONGLE))
+    $(warning "WIFI_DONGLE=$(WIFI_DONGLE)")
+    ifeq (CELENO, $(findstring CELENO, $(WIFI_DONGLE)))
+        $(warning "WIFI_DONGLE_CELENO -> Enabled")    
+        CFLAGS += -DWIFI_DONGLE_CELENO
+        COMPONENT_O_FILES += $(patsubst %.c,%.o,$(wildcard */wext_celeno/*.c))
+    endif
+
+    ifeq (BROADCOM, $(findstring BROADCOM, $(WIFI_DONGLE)))
+        $(warning "WIFI_DONGLE_BROADCOM -> Enabled")
+        CFLAGS += -DWIFI_DONGLE_BROADCOM
+        CFLAGS += -DWIFI_WPS_SUPPORT
+        COMPONENT_O_FILES += $(patsubst %.c,%.o,$(wildcard */wext_brcm/*.c))
+        INCS+= -I ./config/wext_brcm/include
+    endif
+else
+    $(warning WIFI_DONGLE not defined -> Both WIFI_DONGLE_CELENO,WIFI_DONGLE_BROADCOM enabled!!)
+    CFLAGS += -DWIFI_DONGLE_CELENO
+    CFLAGS += -DWIFI_DONGLE_BROADCOM
+    CFLAGS += -DWIFI_WPS_SUPPORT
+    COMPONENT_O_FILES += $(patsubst %.c,%.o,$(wildcard */*/*.c))
+    INCS+= -I ./config/wext_brcm/include
+endif
+
+ifeq (OPENSSL_SUPPORT, $(findstring OPENSSL_SUPPORT, $(CFLAGS)))
+    $(warning "OPENSSL_SUPPORT is enabled")
+    CFLAGS += -DWIFI_OPENSSL_SUPPORT
+    INCS += -I thirdparty/openssl/
+    INCS += -I thirdparty/openssl/include
+    INCS += -I ~/workspace/projects/openssl/install/include
+else
+    $(warning "OPENSSL_SUPPORT is disabled")
+    CFLAGS += -DWIFI_ENC_FN_STUBS
+endif
+
+OBJECT_FILES := $(addprefix objs/, $(COMPONENT_O_FILES))
+
+$(warning "--------------------------------------------------------------------------------------------------")
+$(warning "COMPONENT_O_FILES =$(COMPONENT_O_FILES)")
+$(warning "--------------------------------------------------------------------------------------------------")
+
+CFLAGS += -DWIFI_COUNTRY_REGION_CODE="\"$(WIFI_COUNTRY_REGION_CODE)\""
+
+.PHONY:all clean
+
+all: libwifi_helper.$(TARGET_LIBRARY_TYPE)
+	@echo "Done"
+
+libwifi_helper.a: $(OBJECT_FILES)
+	$(AR) -rcs $@ $(OBJECT_FILES)
+	
+libwifi_helper.so: $(OBJECT_FILES)
+	$(CC) -shared -o $@ $(OBJECT_FILES)
+
+objs/%.o:%.c
+	mkdir -p $(dir $@)
+	@echo Building $@
+	$(CC)  $(MAKE_ARGS) $(CFLAGS) $(INCS) -c $^ -o $@ 
+
+clean:
+	$(RM) -rf objs/*
+	$(RM) -f libwifi_helper.$(TARGET_LIBRARY_TYPE)

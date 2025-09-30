@@ -1,0 +1,4 @@
+<u:GetRecordSchedule xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<RecordScheduleID>RSE:00000001</RecordScheduleID>
+<Filter>srs:desiredRecordQuality,upnp:channelNr,srs:desiredPriority@type</Filter>
+</u:GetRecordSchedule>

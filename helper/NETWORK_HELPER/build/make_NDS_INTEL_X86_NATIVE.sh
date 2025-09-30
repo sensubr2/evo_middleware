@@ -1,0 +1,3 @@
+#!/bin/sh
+
+sh make.sh NDS_INTEL_X86_NATIVE NDS_CUNIT=WITHOUT_CUNIT $*

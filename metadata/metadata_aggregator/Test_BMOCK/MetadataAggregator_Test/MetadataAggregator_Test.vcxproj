@@ -1,0 +1,109 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{7EDE9226-BC72-41D5-9446-77A6B8118BB4}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>MetadataAggregator_Test</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <IncludePath>$(ProjectDir)..\..\metadata_util\inc;$(ProjectDir)..\..\metadata_agent\src\inc;$(ProjectDir)..\..\metadata_agent\inc;$(ProjectDir)..\..\metadata_db_manager\inc;$(ProjectDir)..\..\metadata_db_manager\src\inc;$(ProjectDir)..\others-inc\navigator;$(ProjectDir)..\others-inc\cmcf;$(ProjectDir)..\others-inc\cmcf\sysinc\stdbool;$(ProjectDir)..\others-inc\parambag;$(ProjectDir)..\others-inc\common;$(ProjectDir)..\others-inc\xtv;$(ProjectDir)\pcdb_aggregate\metadata_agent\inc;$(OutDir);$(BOOST);$(IncludePath)</IncludePath>
+    <LibraryPath>$(BOOSTLib);$(SolutionDir)\output\;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;XTVSER_CONFIG_XTV_ROADMAP_7;FEATURE_GLOBAL_SEARCH;GSA_STUB;XDEBUG_LEVEL_API_ENABLED;XTVSER_CONFIG_PROJECT_NAME="CUNIT";XTVSER_CONFIG_PLATFORM_NAME="CUNIT";XDEBUG_FLD_COMPILE_LEVEL;SQLITE;CUNIT;XTVSER_CONFIG_MW_NDS_CORE;FEATURE_IP_ABR_STREAMING;_CRT_SECURE_NO_WARNINGS;DEBUG;DEVICEMAN_CONFIG_DEBUG_ON;ENABLE_XTV_BUILD_ROOT_VERSION;ENABLE_XTV_TOOLS_UTILS_VERSION;EXTERNAL_DISK_MERGE_PHASE;EXTERNAL_DISK_TEST;GMS_IN_COMPONENT_MODE;IPC_ENABLE_SOCKETS;IS_LITTLE_ENDIAN;LRT_USE_PRINTF;MLC_IN_NATIVE;NO_INADDR_ANY;NO_MDI_POWER_RECOVERY_SUPPORT;NO_STRNCAT;PANEL_CONFIG_DEBUG_ON;PDM_CONFIG_DEBUG_ON;PSC_DEBUG_ON;PSC_MSG_DEBUG_ON;RCM_CUNIT_TESTS;RCM_INTERNAL;RCM_PATCHES;RCM_TESTS;SERIES_CONFIG_SERIES_QC_TEST;SERIES_CONFIG_XVOD_DEBUG_ON;TEST_UTILS_MANUAL_SIZED_XQUOTA_ON;TEST_UTILS_SQLITE_XCATALOG_ON;TEST_UTILS_TEST_RESOURCE_ON;TEST_UTILS_WINDOWS_XTVFS_ON;TYPE_TO_STRING_ON;XDEBUG_CONFIG_ABORT_ENABLED;XDEBUG_CONFIG_CHECK_PRINTF_FORMAT;XDEBUG_CONFIG_DISABLE_ABORT;XDEBUG_CONFIG_FS_XTVFS;XDEBUG_CONFIG_NO_COMPONENT_SERIAL_OUT;XDEBUG_CONFIG_PM_STATUS;XDEBUG_CONFIG_POST_MORTEM_AREA_SIZE=(130u*1024u);XDEBUG_CONFIG_PRINTF=PCDB_printf;XDEBUG_CONFIG_PRINTF_RECEIVES_ARGUMENTS;XDEBUG_CONFIG_PRINT_TASK_ID;XDEBUG_CONFIG_READ_D2D;XDEBUG_CONFIG_REGISTER_STUBS_FOR_STANDALONE;XDEBUG_CONFIG_SEMAPHORE;XDEBUG_CONFIG_STUBS_FOR_STANDALONE;XDEBUG_CONFIG_SUPPORT_SERIAL_PRINT;XDEBUG_CONFIG_UART_BAUDRATE=1717000;XDEBUG_CONFIG_UART_READY_ON_BOOT;XDEBUG_STANDALONE;XOSGLUE_FOR_ORCHID;XQUOTA_USE_XTVFS_HIDDEN;XTVFS_FAST_TESTS;XTVFS_UNIT;XTVSER_CFG_DST_TEST_RESOLUTION_TIME=108000;XTVSER_CONFIG_ACTIVATE_TDATE_TIME_ARRIVED;XTVSER_CONFIG_BGTASK_ON;XTVSER_CONFIG_CPU_INTEL;XTVSER_CONFIG_CPU_LITTLE_ENDIAN;XTVSER_CONFIG_CRIDRES_ON;XTVSER_CONFIG_CRIDRES_PUSH_API;XTVSER_CONFIG_MLC_OTVCRSL_SUPPORTED;XTVSER_CONFIG_MW_NONE;XTVSER_CONFIG_PDM_ON;XTVSER_CONFIG_PLATFORM_PC;XTVSER_CONFIG_PROJECT_MOR;XTVSER_CONFIG_RCM_MOR_FLAVOR;XTVSER_CONFIG_REMBOOK_ON;XTVSER_CONFIG_SERIES_ON;XTVSER_CONFIG_SYSTEM_TYPE_PVOD_RCM;XTVSER_CONFIG_TREE_NAME="NWNP";XTVSER_CONFIG_XDB_ROLLBACK_SUPP_ENG_2;XTVSER_CONFIG_XDB_ROLLBACK_SUPP_ENG_3;XTVSER_CONFIG_XINIT_INIT_TIMEOUT=120000;XTVSER_CONFIG_XPUSH_ON;XTVSER_CONFIG_XPUSH_SKY_FLAVOR;XTVSER_CONFIG_XTV_ROADMAP_6;XTVSER_DEFAULT_DISK_POWER_SAVE_MODE=1;XTVSER_FEATURESETS_CUSTOMER_BSKYB;XTVSER_FEATURE_COLLAPSE;XTVSER_FEATURE_DISK_SHORT_TEST;XTVSER_FEATURE_DTUNE;XTVSER_FEATURE_DYNAMICAL_SUBSCRIPTION_UPDATE;XTVSER_FEATURE_EXTERNAL_EXPANSION_DISK;XTVSER_FEATURE_IPPV_SUPPORT;XTVSER_FEATURE_PVOD_CONTROL;XTVSER_FEATURE_XDB_BACKUP_ENABLED;XTVSER_FEATURE_XTVFS_TEST_SUPPORT;XTVSER_PR6_CGMS_A;ENABLE_XTV6_SUPPORT;DVB_PLATFORM;__LITTLE_ENDIAN;XDEBUG_CONFIG_DIRECT_PRINTF;snprintf=_snprintf;CDI;SYSTEMSTRING_UTF8_SUPPORT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>MetadataAggregator_Agent.lib;MetadataAggregator_Mocks.lib;MetadataAggregator_DBMgr.lib;MetadataAggregator_Stubs.lib;UcosWrapper_Library.lib;pthreadVCE2.lib;libbmock-vc100.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <None Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="targetver.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="MetadataAggregator_Test.cpp" />
+    <ClCompile Include="stdafx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Tester_Code\aggregator_memory_helper_tester.cpp" />
+    <ClCompile Include="Tester_Code\browse_session_tester.cpp" />
+    <ClCompile Include="Tester_Code\device_browseList_tester.cpp" />
+    <ClCompile Include="Tester_Code\device_list_tester.cpp" />
+    <ClCompile Include="Tester_Code\mag_init_tester.cpp" />
+    <ClCompile Include="Tester_Code\pcdb_data_util_tester.cpp" />
+    <ClCompile Include="Tester_Code\pcdb_device_tester.cpp" />
+    <ClCompile Include="Tester_Code\property_mapper_tester.cpp" />
+    <ClCompile Include="Tester_Code\SQL_STREAM_TESTER.cpp" />
+    <ClCompile Include="Tester_Code\upnp_data_util_tester.cpp" />
+    <ClCompile Include="Tester_Code\upnp_device_tester.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

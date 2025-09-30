@@ -1,0 +1,23 @@
+<u:GetRecordScheduleResponse xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<Result>&lt;?xml version=&quot;1.0&quot;?&gt;
+&lt;srs xmlns=&quot;urn:schemas-upnp-org:av:srs&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;urn:schemas-upnp-org:av:srs http://www.upnp.org/schemas/av/srs.xsd&quot;&gt;
+&lt;item id=&quot;RSE:00000001&quot;&gt;
+&lt;title&gt;BBC Lunchtime News&lt;/title&gt;
+&lt;class&gt;OBJECT.RECORDSCHEDULE.DIRECT.CDSEPG&lt;/class&gt;
+&lt;priority&gt;L1&lt;/priority&gt;
+&lt;desiredPriority type=&quot;PREDEF&quot;&gt;DEFAULT&lt;/desiredPriority&gt;
+&lt;recordDestination preference=&quot;1&quot; mediaType=&quot;HDD&quot;&gt;Hard Disk&lt;/recordDestination&gt;
+&lt;desiredRecordQuality type=&quot;DEFAULT&quot;&gt;AUTO&lt;/desiredRecordQuality&gt;
+&lt;durationLimit effect=&quot;FIRST&quot;&gt;INFINITY&lt;/durationLimit&gt;
+&lt;scheduleState currentErrors=&quot;&quot;&gt;COMPLETED&lt;/scheduleState&gt;
+&lt;abnormalTasksExist&gt;0&lt;/abnormalTasksExist&gt;
+&lt;currentRecordTaskCount&gt;1&lt;/currentRecordTaskCount&gt;
+&lt;additionalStatusInfo&gt;0&lt;/additionalStatusInfo&gt;
+&lt;scheduledCDSObjectID link=&quot;schObj001&quot;&gt;PROG:locator:1:5:1:0:1:1:2&lt;/scheduledCDSObjectID&gt;
+&lt;cdsReference link=&quot;schObj001&quot;&gt;&amp;lt;DIDL-Lite xmlns=&amp;quot;urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/&amp;quot; xmlns:upnp=&amp;quot;urn:schemas-upnp-org:metadata-1-0/upnp/&amp;quot; xmlns:vx=&amp;quot;urn:schemas-nds-com:metadata-1-0&amp;quot; xmlns:dc=&amp;quot;http://purl.org/dc/elements/1.1/&amp;quot;&amp;gt;&amp;lt;item id=&amp;quot;PROG:locator:1:5:1:0:1:1:2&amp;quot; restricted=&amp;quot;1&amp;quot; parentID=&amp;quot;3&amp;quot;&amp;gt;&amp;lt;dc:title&amp;gt;BBC Lunchtime News&amp;lt;/dc:title&amp;gt;&amp;lt;upnp:class&amp;gt;object.item.epgItem.videoProgram&amp;lt;/upnp:class&amp;gt;&amp;lt;upnp:programID&amp;gt;101&amp;lt;/upnp:programID&amp;gt;&amp;lt;upnp:channelNr&amp;gt;1&amp;lt;/upnp:channelNr&amp;gt;&amp;lt;/item&amp;gt;&amp;lt;/DIDL-Lite&amp;gt;&lt;/cdsReference&gt;
+&lt;/item&gt;
+&lt;/srs&gt;
+</Result>
+<UpdateID>0</UpdateID>
+</u:GetRecordScheduleResponse>
+

@@ -1,0 +1,1 @@
+./configure --prefix=$PWD/OUTPUT  --without-zlib --host=arm-apple-darwin10 --enable-static=yes CC=/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/llvm-gcc-4.2 AR=/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/ar CFLAGS="-arch armv7 -isysroot /Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS4.2.sdk" 

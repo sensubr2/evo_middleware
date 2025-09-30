@@ -1,0 +1,4 @@
+<u:GetRecordTask xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:1">
+<RecordTaskID>RT:00000001</RecordTaskID>
+<Filter></Filter>
+</u:GetRecordTask>

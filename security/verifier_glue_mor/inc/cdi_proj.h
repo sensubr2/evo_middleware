@@ -1,0 +1,22 @@
+#ifndef CDI_PROJ
+#define CDI_PROJ
+
+#define OVERRIDE_HD_MAX
+#define HD_MAX_STREAMS			20
+#define HD_MAX_EMM_STREAMS		1
+#define HD_MAX_EMM_BUFFERS		10
+#define HD_MAX_ECM_LENGTH		180
+
+#define MAX_DESC_CONNECTIONS	1
+#define MAX_ECM_CORRUPTORS		10
+#define MAX_DEMUX_ICAM_NUMBER	16
+
+#define MAX_DEVICE_NAME_LENGTH		128
+
+#define	CDI_MAX_DEMUX_NUM			3
+#define	CDI_MAX_TSCHANNEL_NUM		32
+#define	CDI_MAX_ICAM_NUM			32
+
+#define CDI_NVRAM_FILENAME		"/VG"
+
+#endif

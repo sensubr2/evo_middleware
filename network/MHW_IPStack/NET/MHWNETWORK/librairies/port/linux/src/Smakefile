@@ -1,0 +1,72 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/port/linux/src/Smakefile	$Revision: 1.5 $	$Date: 2006/07/10 10:54:54 $	Canal+Technologies"
+NOP
+
+/*
+ * Il faut écraser les MYCPPFLAGS pour Linux
+ */
+MYCPPFLAGS=
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwNetPortLinux\"
+
+NOP# LINUX_PORT  => le cas linux i386 (voir port/in_cksum.h)
+NOP# _BSD_SOURCE => pour la definitions de constantes dans termios.h et de usleep
+NOP# _POSIX_SOURCE => pour les signaux
+
+MYCCFLAGS=
+
+MYCPPFLAGS+=	\
+	-D_BSD_SOURCE	\
+	-D_POSIX_SOURCE	\
+	$(COMMON_DEFS)
+
+MYINCFLAGS=	\
+	$(INC_MHWMEMORY) \
+	$(INC_ROOT)	\
+	$(INC_LEVEL0)
+
+SFE_MDM=				\
+	linux_device_mdm.c	\
+	linux_mem.c			\
+	linux_time.c		\
+	linux_util.c		\
+	rt_api.c
+
+SFE_NO_MDM=					\
+	linux_device_no_mdm.c	\
+	linux_mem.c				\
+	linux_time.c			\
+	linux_util.c			\
+	rt_api.c
+
+SFI=
+
+SF_MDM=		$(SFE_MDM) $(SFI)
+SF_NO_MDM=	$(SFE_NO_MDM) $(SFI)
+
+SFSTATIC=
+
+SFUNUSED=
+
+OF_MDM=		$(SF_MDM:.c=.o)
+OF_NO_MDM=	$(SF_NO_MDM:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF_MDM))
+ProtoStatic($(SFSTATIC))
+ProtoExport($(PROTOMHWPORTLINUX),$(SFE_MDM))
+#endif
+
+Archive(mhwnetportlinux,$(OF_MDM),NULL,$(SF_MDM))
+Archive(mhwnetportlinux_nomdm,$(OF_NO_MDM),NULL,$(SF_NO_MDM))
+
+InstallLib(mhwnetportlinux)
+InstallLib(mhwnetportlinux_nomdm)
+
+#if GEN_NET_PROT
+Install($(PROTOMHWPORTLINUX),$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+ALL_SF= $(SFE_MDM) $(SFE_NO_MDM)
+Depend($(ALL_SF))
+
+Source(src,$(ALL_SF) $(SFUNUSED))

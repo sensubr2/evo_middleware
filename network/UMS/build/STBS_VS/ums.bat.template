@@ -1,0 +1,3 @@
+taskkill /f /IM kernel.exe
+@OUTDIR@/STBS/STBS/Copper/kernel.exe -stbsparam @OUTDIR@/STBS/STBS/Copper/ums.xml -config UMS
+

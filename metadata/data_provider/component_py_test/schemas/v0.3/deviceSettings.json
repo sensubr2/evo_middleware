@@ -1,0 +1,217 @@
+{  
+   "id":"http://api.reference/deviceSettings.schema",
+   "$schema":"http://json-schema.org/draft-04/schema#",
+   "description":"Schema for the settings for a device",
+   "type":"object",
+   "allOf":[  
+      {  
+         "description":"The properties of the device settings",
+         "type":"object",
+         "properties":{  
+            "lastChannel":{  
+               "description":"The identifier of the last channel that was tuned to by this device",
+               "type":"string"
+            },
+            "displayName":{  
+               "description":"The user defined display name for this deivce",
+               "type":"string"
+            },
+            "manufacturer":{  
+               "description":"The manufacturer name of the device",
+               "type":"string"
+            },
+            "model":{  
+               "description":"The hardware model name of the device",
+               "type":"string"
+            },
+            "operatingSystemName":{  
+               "description":"The device operating system name, e.g. IOS/Android/Linux",
+               "type":"string"
+            },
+            "operatingSystemVersion":{  
+               "description":"The operating system version installed in the device",
+               "type":"string"
+            },
+            "applicationVersion":{  
+               "description":"The application version for the main SP app on this device",
+               "type":"string"
+            },
+            "IPAddresses":{  
+               "description":"The IP address of the device",
+               "type":"array",
+               "items":{  
+                  "type":"object",
+                  "properties":{  
+                     "type":{  
+                        "type":"string",
+                        "description":"The type of the IP address"
+                     },
+                     "address":{  
+                        "type":"string",
+                        "description":"The address"
+                     }
+                  }
+               }
+            },
+            "ftiSetupDone":{  
+               "description":"Indicates if the First Time Installation has been done for the device",
+               "type":"boolean"
+            },
+            "LNBs":{  
+               "description":"The list of LNB's attached to the device.",
+               "type":"array",
+               "items":{  
+                  "type":"object",
+                  "properties":{  
+                     "lnbType":{  
+                        "type":"string",
+                        "enum":[  
+                           "universal",
+                           "north",
+                           "south",
+                           "vh",
+                           "cband"
+                        ],
+                        "description":"The LNB type"
+                     },
+                     "polarisationMode":{  
+                        "type":"string",
+                        "enum":[  
+                           "none",
+                           "voltage",
+                           "pulse",
+                           "current"
+                        ],
+                        "description":"Polarisation mode of the LNB"
+                     },
+                     "loFrequency":{  
+                        "type":"integer",
+                        "description":"Low frequency"
+                     },
+                     "hiFrequency":{  
+                        "type":"integer",
+                        "description":"High frequency"
+                     },
+                     "switchPoint":{  
+                        "type":"integer",
+                        "description":"Switch point "
+                     },
+                     "invertModulation":{  
+                        "type":"boolean",
+                        "description":"Modulation to be inverted for this LNB"
+                     },
+                     "orbitalPosition":{  
+                        "type":"integer",
+                        "description":"Orbital position of the LNB"
+                     },
+                     "westEastFlag":{  
+                        "type":"string",
+                        "description":"Flag indicating if the LNB is positioned in west or east direction"
+                     },
+                     "diSEqCPort":{  
+                        "type":"string",
+                        "description":"DiSEqC Port"
+                     },
+                     "satCRNumber":{  
+                        "type":"integer",
+                        "description":"SATCR number"
+                     }
+                  },
+                  "required":[  
+                     "lnbType",
+                     "polarisationMode",
+                     "loFrequency",
+                     "hiFrequency",
+                     "diSEqCPort",
+                     "satCRNumber"
+                  ]
+               }
+            },
+            "tuners":{  
+               "description":"The list of tuners in the the device.",
+               "type":"array",
+               "items":{  
+                  "type":"object",
+                  "properties":{  
+                     "id":{  
+                        "type":"string",
+                        "description":"The id assigned to the tuner"
+                     },
+                     "tunerType":{  
+                        "type":"string",
+                        "enum":[  
+                           "none",
+                           "satellite",
+                           "cable",
+                           "terrestrial"
+                        ],
+                        "description":"Type of the tuner"
+                     },
+                     "tunerMode":{  
+                        "type":"string",
+                        "enum":[  
+                           "none",
+                           "satellite_dvb_s",
+                           "satellite_dvb_s2",
+                           "cable_annex_a",
+                           "cable_annex_b",
+                           "cable_annex_c",
+                           "cable_annex_d",
+                           "cable_analog",
+                           "cable_dvb_c2",
+                           "terrestrial_dvb_t",
+                           "terrestrial_analog",
+                           "terrestrial_dvb_t2",
+                           "terrestrial_isdb_t",
+                           "terrestrial_atsc"
+                        ],
+                        "description":"Tuner mode"
+                     },
+                     "lockStatus":{  
+                        "type":"string",
+                        "enum":[  
+                           "locked",
+                           "not locked",
+                           "not configured"
+                        ],
+                        "description":"Tuner lock status"
+                     },
+                     "signalStatus":{  
+                        "type":"object",
+                        "description":"Status of signal if Tuner is locked.",
+                        "properties":{  
+                           "bitErrorRate":{  
+                              "type":"integer",
+                              "description":"The number of errors in 10,000,000 bits."
+                           },
+                           "signalStrength":{  
+                              "type":"integer",
+                              "description":"Indication of the current frontend input signal strength\n( 0 indicates no signal strength and 255 indicates maximum signal strength)."
+                           },
+                           "signalQuality":{  
+                              "type":"integer",
+                              "description":"This represents the margin above the minimum signal to noise\nratio (SNR) defined by DVB for a QPSK satellite STB to provide\nquassi error free (QEF) reception. Value ranges from 0 to 63."
+                           }
+                        },
+                        "required":[  
+                           "bitErrorRate",
+                           "signalStrength",
+                           "signalQuality"
+                        ]
+                     },
+                     "isPluggable":{  
+                        "type":"boolean",
+                        "description":"Is this tuner plugged in through the USB port"
+                     }
+                  },
+                  "required":[  
+                     "id",
+                     "lockStatus",
+                     "tunerType"
+                  ]
+               }
+            }
+         }
+      }
+   ]
+}

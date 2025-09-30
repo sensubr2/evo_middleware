@@ -1,0 +1,265 @@
+/* Fichier de definition des librairies de MHWNETWORK : mhwnetwork-local.def */
+/* --------------------------------------------------------------------------*/
+/* BUT	 :								                                     */
+/*	Generation automatique des Makefiles 				                     */
+/*									                                         */
+/*---------------------------------------------------------------------------*/
+
+NOP
+NOP#ident	"@(#)MHWNETWORK/config/mhwnetwork-local.def	$Revision: 1.16 $	$Date: 2006/08/22 16:43:24 $	NDS France"
+NOP
+
+VERSIONLIBMHWNETWORK=		$(VERSION_MHWNETWORK)
+
+ROOT_MHWNETWORK=	$(ROOT)
+
+	/*
+	 * **********************
+	 * Les variables globales
+	 * **********************
+	 */
+DIRMHWNETWORK=	$(ROOT_MHWNETWORK)
+
+        /*
+         * ****************
+         * La librairie net
+         * ****************
+         */
+DIRLIBMHWNET=           $(DIRMHWNETWORK)/librairies/mhwcore/net/$(CURDIR)
+LIBMHWNET=              $(STATIC) -L$(DIRLIBMHWNET) -lmhwnet
+LIBMHWNET.LN=           $(DIRLIBMHWNET)/llib-lmhwnet.ln
+PROTOMHWNET=            $(DIRMHWNETWORK)/$(CURDIR)/protofmhwnet.h
+DATAMHWNET=             $(DIRMHWNETWORK)/$(CURDIR)/datamhwnet.h
+SO.mhwnet=              $(VERSIONLIBMHWNETWORK)
+
+        /*
+         * ********************
+         * La librairie netinet
+         * ********************
+         */
+DIRLIBMHWNETINET=       $(DIRMHWNETWORK)/librairies/mhwcore/netinet/$(CURDIR)
+LIBMHWNETINET=          $(STATIC) -L$(DIRLIBMHWNETINET) -lmhwnetinet
+LIBMHWNETINET.LN=       $(DIRLIBMHWNET)/llib-lmhwnet.ln
+PROTOMHWNETINET=        $(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetinet.h
+DATAMHWNETINET=         $(DIRMHWNETWORK)/$(CURDIR)/datamhwnetinet.h
+SO.mhwnetinet=          $(VERSIONLIBMHWNETWORK)
+
+        /*
+         * ********************
+         * La librairie mhwcore
+         * ********************
+         */
+DIRLIBMHWNETMHWCORE=		$(DIRMHWNETWORK)/librairies/mhwcore/$(CURDIR)
+LIBMHWNETMHWCORE=			$(STATIC) -L$(DIRLIBMHWNETMHWCORE) -lmhwnetmhwcore
+LIBMHWNETMHWCORE.LN=		$(DIRLIBMHWNETMHWCORE)/llib-lmhwnetmhwcore.ln
+PROTOMHWNETMHWCORE=			$(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetmhwcore.h
+DATAMHWNETMHWCORE=			$(DIRMHWNETWORK)/$(CURDIR)/datamhwnetmhwcore.h
+SO.mhwnetmhwcore=			$(VERSIONLIBMHWNETWORK)
+
+        /*
+         * ********************
+         * La librairie netinit
+         * ********************
+         */
+DIRLIBMHWNETINIT=       $(DIRMHWNETWORK)/librairies/netinit/$(CURDIR)
+LIBMHWNETINIT=          $(STATIC) -L$(DIRLIBMHWNETINIT) -lmhwnetinit
+LIBMHWNETINIT.LN=       $(DIRLIBMHWNETINIT)/llib-lmhwnetinit.ln
+PROTOMHWNETINIT=        $(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetinit.h
+DATAMHWNETINIT=         $(DIRMHWNETWORK)/$(CURDIR)/datamhwnetinit.h
+SO.mhwnetutilnet=       $(VERSIONLIBMHWNETWORK)
+
+        /*
+         * *****************
+         * La librairie port
+         * *****************
+         */
+DIRLIBMHWNETPORT=          $(DIRMHWNETWORK)/librairies/port/$(CURDIR)
+LIBMHWNETPORT=             $(STATIC) -L$(DIRLIBMHWNETPORT) -lmhwnetport
+LIBMHWNETPORT.LN=          $(DIRLIBMHWNETPORT)/llib-lmhwnetport.ln
+PROTOMHWPORT=           $(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetport.h
+DATAMHWPORT=            $(DIRMHWNETWORK)/$(CURDIR)/datamhwnetport.h
+SO.mhwnetport=          $(VERSIONLIBMHWNETWORK)
+
+/* common directory */
+DIRLIBMHWNETPORTMHW=			$(DIRMHWNETWORK)/librairies/port/mhw/$(CURDIR)
+        /*
+         * *********************************
+         * La librairie port/mhw common part
+         * *********************************
+         */
+LIBMHWNETPORTMHW_COMMON=		$(STATIC) -L$(DIRLIBMHWNETPORTMHW) -lmhwnetportmhw_common
+LIBMHWNETPORTMHW_COMMON.LN=		$(DIRLIBMHWNETPORTMHW)/llib-lmhwnetportmhw_common.ln
+PROTOMHWPORTMHW_COMMON=			$(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetportmhw_common.h
+DATAMHWPORTMHW_COMMON=			$(DIRMHWNETWORK)/$(CURDIR)/datamhwnetportmhw_common.h
+SO.mhwnetportmhw_common=		$(VERSIONLIBMHWNETWORK)
+
+        /*
+         * **********************************
+         * La librairie port/mhw (with modem)
+         * **********************************
+         */
+LIBMHWNETPORTMHW_MDM=			$(STATIC) -L$(DIRLIBMHWNETPORTMHW) -lmhwnetportmhw_mdm
+LIBMHWNETPORTMHW_MDM.LN=		$(DIRLIBMHWNETPORTMHW)/llib-lmhwnetportmhw_mdm.ln
+PROTOMHWPORTMHW_MDM=			$(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetportmhw_mdm.h
+DATAMHWPORTMHW_MDM=				$(DIRMHWNETWORK)/$(CURDIR)/datamhwnetportmhw_mdm.h
+SO.mhwnetportmhw_mdm=			$(VERSIONLIBMHWNETWORK)
+
+        /*
+         * ***************************************************
+         * La librairie port/mhw (without modem : direct link)
+         * ***************************************************
+         */
+LIBMHWNETPORTMHW_NOMDM=			$(STATIC) -L$(DIRLIBMHWNETPORTMHW) -lmhwnetportmhw_nomdm
+LIBMHWNETPORTMHW_NOMDM.LN=		$(DIRLIBMHWNETPORTMHW)/llib-lmhwnetportmhw_nomdm.ln
+PROTOMHWPORTMHW_NOMDM=			$(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetportmhw_nomdm.h
+DATAMHWPORTMHW_NOMDM=			$(DIRMHWNETWORK)/$(CURDIR)/datamhwnetportmhw_nomdm.h
+SO.mhwnetportmhw_nomdm=			$(VERSIONLIBMHWNETWORK)
+
+/* common directory */
+DIRLIBMHWNETPORTLINUX=     $(DIRMHWNETWORK)/librairies/port/linux/$(CURDIR)
+        /*
+         * ************************************
+         * La librairie port/linux (with modem)
+         * ************************************
+         */
+LIBMHWNETPORTLINUX=        $(STATIC) -L$(DIRLIBMHWNETPORTLINUX) -lmhwnetportlinux
+LIBMHWNETPORTLINUX.LN=     $(DIRLIBMHWNETPORTLINUX)/llib-lmhwnetportlinux.ln
+PROTOMHWPORTLINUX=      $(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetportlinux.h
+DATAMHWPORTLINUX=       $(DIRMHWNETWORK)/$(CURDIR)/datamhwnetportlinux.h
+SO.mhwnetportlinux=     $(VERSIONLIBMHWNETWORK)
+
+        /*
+         * *****************************************************
+         * La librairie port/linux (without modem : direct link)
+         * *****************************************************
+         */
+LIBMHWNETPORTLINUX_NOMDM=			$(STATIC) -L$(DIRLIBMHWNETPORTLINUX) -lmhwnetportlinux_nomdm
+LIBMHWNETPORTLINUX_NOMDM.LN=		$(DIRLIBMHWNETPORTLINUX)/llib-lmhwnetportlinux_nomdm.ln
+PROTOMHWPORTLINUX=				$(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetportlinux.h
+DATAMHWPORTLINUX=				$(DIRMHWNETWORK)/$(CURDIR)/datamhwnetportlinux.h
+SO.mhwnetportlinux_nomdm=		$(VERSIONLIBMHWNETWORK)
+
+        /*
+         * *****************
+         * La librairie util
+         * *****************
+         */
+DIRLIBMHWNETUTIL=          $(DIRMHWNETWORK)/librairies/util/$(CURDIR)
+LIBMHWNETUTIL=             $(STATIC) -L$(DIRLIBMHWNETUTIL) -lmhwnetutil
+LIBMHWNETUTIL.LN=          $(DIRLIBMHWNETUTIL)/llib-lmhwnetutil.ln
+PROTOMHWUTIL=           $(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetutil.h
+DATAMHWUTIL=            $(DIRMHWNETWORK)/$(CURDIR)/datamhwnetutil.h
+SO.mhwnetutil=          $(VERSIONLIBMHWNETWORK)
+
+        /*
+         * ********************
+         * La librairie utilnet
+         * ********************
+         */
+DIRLIBMHWNETUTILNET=       $(DIRMHWNETWORK)/librairies/util/net/$(CURDIR)
+LIBMHWNETUTILNET=          $(STATIC) -L$(DIRLIBMHWNETUTILNET) -lmhwnetutilnet
+LIBMHWNETUTILNET.LN=       $(DIRLIBMHWNETUTILNET)/llib-lmhwnetutilnet.ln
+PROTOMHWUTILNET=        $(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetutilnet.h
+DATAMHWUTILNET=         $(DIRMHWNETWORK)/$(CURDIR)/datamhwnetutilnet.h
+SO.mhwnetutilnet=       $(VERSIONLIBMHWNETWORK)
+
+        /*
+         * *********************
+         * La librairie utilhash
+         * *********************
+         */
+DIRLIBMHWNETUTILHASH=    $(DIRMHWNETWORK)/librairies/util/hash/$(CURDIR)
+LIBMHWNETUTILHASH=       $(STATIC) -L$(DIRLIBMHWNETUTILHASH) -lmhwnetutilhash
+LIBMHWNETUTILHASH.LN=    $(DIRLIBMHWNETUTILHASH)/llib-lmhwnetutilhash.ln
+PROTOMHWUTILHASH=        $(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetutilhash.h
+DATAMHWUTILHASH=         $(DIRMHWNETWORK)/$(CURDIR)/datamhwnetutilhash.h
+SO.mhwnetutilhash=       $(VERSIONLIBMHWNETWORK)
+
+	/*
+	 * *****************
+	 * La librairie pppd
+	 * *****************
+	 */
+DIRLIBMHWNETPPPD=		$(DIRMHWNETWORK)/librairies/pppd/$(CURDIR)
+LIBMHWNETPPPD=		$(STATIC) -L$(DIRLIBMHWNETPPPD) -lmhwnetpppd
+LIBMHWNETPPPD.LN=		$(DIRLIBMHWNETPPPD)/llib-lmhwnetpppd.ln
+PROTOMHWPPPD=		$(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetpppd.h
+DATAMHWPPPD=		$(DIRMHWNETWORK)/$(CURDIR)/datamhwnetpppd.h
+SO.mhwnetpppd=		$(VERSIONLIBMHWNETWORK)
+
+	/*
+	 * *********************
+	 * La librairie ethernet
+	 * *********************
+	 */
+DIRLIBMHWNETETHERNET=		$(DIRMHWNETWORK)/librairies/port/mhw/$(CURDIR)
+LIBMHWNETETHERNET=			$(STATIC) -L$(DIRLIBMHWNETETHERNET) -lmhwnetportmhw_ethernet
+LIBMHWNETETHERNET.LN=		$(DIRLIBMHWNETETHERNET)/llib-lmhwnetportmhw_ethernet.ln
+PROTOMHWETHERNET=			$(DIRMHWNETWORK)/$(CURDIR)/protofmhwnetportmhw_ethernet.h
+DATAMHWETHERNET=			$(DIRMHWNETWORK)/$(CURDIR)/datamhwnetportmhw_ethernet.h
+SO.mhwnetportmhw_ethernet=	$(VERSIONLIBMHWNETWORK)
+
+#define SMSC91093
+#undef  RTL8019AS
+#if     (defined(SMSC91093) && !defined(RTL8019AS))
+	/*
+	 * ***************************************
+	 * La librairie driver ethernet SMSC 91093
+	 * ***************************************
+	 */
+DIRLIBMHWDRVETHERNET=		$(DIRMHWNETWORK)/librairies/port/eth_smc91093/$(CURDIR)
+LIBMHWDRVETHERNET=		$(STATIC) -L$(DIRLIBMHWDRVETHERNET) -ldrv_eth_smc91093
+LIBMHWDRVETHERNET.LN=		$(DIRLIBMHWDRVETHERNET)/llib-ldrv_eth_smc91093.ln
+PROTOMHWDRVETHERNET=		$(DIRMHWNETWORK)/$(CURDIR)/protofdrv_eth_smc91093.h
+DATAMHWDRVETHERNET=			$(DIRMHWNETWORK)/$(CURDIR)/datadrv_eth_smc91093.h
+SO.drv_eth_smc91093=		$(VERSIONLIBMHWNETWORK)
+#endif
+
+#if     (!defined(SMSC91093) && defined(RTL8019AS))
+	/*
+	 * **************************************
+	 * La librairie driver ethernet RTL8019AS
+	 * **************************************
+	 */
+DIRLIBMHWDRVETHERNET=		$(DIRMHWNETWORK)/librairies/port/ne2000/rtm8019as/$(CURDIR)
+LIBMHWDRVETHERNET=			$(STATIC) -L$(DIRLIBMHWDRVETHERNET) -ldrv_eth_rtm8019as
+LIBMHWDRVETHERNET.LN=		$(DIRLIBMHWDRVETHERNET)/llib-ldrv_eth_rtm8019as.ln
+PROTOMHWDRVETHERNET=		$(DIRMHWNETWORK)/$(CURDIR)/protofdrv_eth_rtm8019as.h
+DATAMHWDRVETHERNET=			$(DIRMHWNETWORK)/$(CURDIR)/datadrv_eth_rtm8019as.h
+SO.drv_eth_rtm8019as=		$(VERSIONLIBMHWNETWORK)
+#endif
+
+        /*
+         * ********************
+         * La librairie zapper
+         * ********************
+         */
+DIRLIBMHWZAPPER=       $(DIRMHWNETWORK)/librairies/zappeur/$(CURDIR)
+LIBMHWZAPPER=          $(STATIC) -L$(DIRLIBMHWZAPPER) -lmhw_zapper
+LIBMHWZAPPER.LN=       $(DIRLIBMHWNET)/llib-lmhw_zapper.ln
+PROTOMHWZAPPER=        $(DIRMHWNETWORK)/$(CURDIR)/protofmhw_zapper.h
+DATAMHWZAPPER=         $(DIRMHWNETWORK)/$(CURDIR)/datamhw_zapper.h
+SO.mhw_zapper=          $(VERSIONLIBMHWNETWORK)
+
+	/*
+	 * *************************
+	 * L'ensemble des librairies
+	 * *************************
+	 */
+LIBMHWNETWORK=					\
+	$(LIBMHWNETINIT)			\
+	$(LIBMHWNETINET)			\
+	$(LIBMHWNET)				\
+	$(LIBMHWNETPORT)			\
+	$(LIBMHWNETPORTMHW_COMMON)	\
+	$(LIBMHWNETMHWCORE)			\
+	$(LIBMHWNETUTILNET)			\
+	$(LIBMHWNETUTIL)			\
+	$(LIBMHWNETUTILHASH)
+
+
+/**
+ * #define GEN_NET_PROT	1  
+ */
+
+/* #define DMX_LOCAL_INJECTION 1 */

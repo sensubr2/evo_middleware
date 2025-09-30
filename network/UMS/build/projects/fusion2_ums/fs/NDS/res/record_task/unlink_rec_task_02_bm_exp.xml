@@ -1,0 +1,6 @@
+<BookingRequest>
+    <RequestType>UnlinkBooking</RequestType>
+    <BookingId>99999999</BookingId>
+</BookingRequest>
+
+

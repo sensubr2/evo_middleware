@@ -1,0 +1,81 @@
+/*.darkBackground {
+   background: rgb(30,144,255);
+}
+
+.clearBackground {
+   background: white
+}*/
+
+/*
+black
+white
+blue: rgb(30,144,255);
+grey: rgb(192,192,192);
+*/
+
+QWidget {
+    background: transparent;
+}
+
+QWidget#centralWidget {
+    border-image: url(:/myresources/background.jpg) 0 0 0 0 stretch stretch;
+}
+
+QLabel {
+    background: rgb(192,192,192);
+    font: 75 italic 16pt "Ubuntu";
+    color: black;
+    border-width: 2px;
+    border-radius: 10px;
+    border-color: black;
+}
+
+QLabel#titleLabel {
+    background: white;
+    font: 75 bold italic 28pt "Ubuntu";
+    color: rgb(30,144,255);
+}
+
+QListView {
+    background: rgb(192,192,192);
+    alternate-background-color: yellow;
+    font: 75 italic 16pt "Ubuntu";
+    color: black;
+}
+
+QLineEdit { 
+    background: rgb(192,192,192);
+    font: 75 16pt "Ubuntu";
+    color: black;
+}
+
+QComboBox {
+    background: white;
+    font: 75 16pt "Ubuntu";
+    color: black;
+}
+
+QTextBrowser {
+    background: white;
+    font: 75 16pt "Ubuntu";
+    color: black;
+}
+
+QPushButton {
+    background-color: rgb(30,144,255);
+    font: 75 italic 28pt "Ubuntu";
+    color: rgb(192,192,192);
+    border-width: 3px;
+    border-radius: 10px;
+    border-style: outset;
+}
+
+QPushButton:focus {
+    background-color: rgb(65,105,225);
+}
+
+QPushButton:pressed {
+    background-color: rgb(192,192,192);
+    color: rgb(30,144,255);
+    border-style: inset;
+}

@@ -1,0 +1,142 @@
+{
+	"id": "transcodebooking.json",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Schema for the description of an item in the transcode planner",
+    "type" : "object",
+    "properties": {
+
+
+		"id": {
+			"type": "string",
+			"description": "Transcode Content identifier, globally unique"
+		},
+
+		"title" : {
+			"type" : "string",
+			"description" : "The main display title for this content.  For 'episodes' and 'seasons' this will be the 'show' title."
+		},
+
+		"bookingType":{
+			"type":"string",
+			"properties": {
+					"$ref": "bookingtype.json"
+			}
+		},
+
+		"transcodequeueposition":{
+			"type":"integer",
+			"properties": {
+					"$ref": "transcodequeueposition.json"
+				}
+		},
+
+		"transcodeState": {
+			"type": "string",
+        "enum": [
+          "booked",
+          "transcoding",
+          "suspended",
+          "completed",
+          "failed"
+        ],
+          "description": "Transcoding state of the item"
+		},
+
+		"transcodeProfile": {
+			"type": "string",
+			"description": "Transcoding profile of the item"
+		},
+
+		"transcodingContentState": {
+        "type": "string",
+        "enum": [
+          "empty",
+          "partial",
+          "complete"
+        ],
+			"description": "Indicates if the complete recording was transcoded completely or was partial. Applicable only for event transcodings."
+		},
+
+		"size": {
+			"type": "integer",
+			"description": "The size in KBytes that this item occupies on the storage. This can be used by clients to assess if there is enough storage on the device to store this content"
+		},
+		"duration": {
+			"type": "integer",
+			"description": "The duration of the transcoding. This duration may be lesser than the original recorded duration"
+		},
+		"transcodePercentage": {
+			"type": "integer",
+			"description": "Percentage of transcoding completed"
+		},
+    "audioLanguages" : {
+       "type": "array",
+          "items": {
+            "type" : "string",
+            "description" : "The array of audioLanguages needed for the booking"
+          }
+    },
+    "subtitleLanguages" : {
+       "type": "array",
+          "items": {
+            "type" : "string",
+            "description" : "The array of subtitleLanguages needed for the booking"
+          }
+    },
+		"lastModified": {
+          "type": "string",
+          "format": "date-time",
+          "description": "time stamp reflecting the last modification of the transcoding"
+    	},
+		"error": {
+			"type": "string",
+			"description": "Error description in case the transcoding failed or had been suspended"
+		},
+
+		"_links": {
+
+			"type": "object",
+
+			"properties": {
+				"self" : {
+					"description" : "A direct link to this Content.  Always will be supplied.",
+					"$ref": "link.json"
+				},
+				"parent": {
+					"description": "A direct link to the original recording. Always will be supplied",
+					"$ref": "link.json"
+				},
+				"playSession": {
+					"description" : "If this transcoded item is streamable, this link will create a playSession for the client to play the transcoded event",
+					"$ref": "link.json"
+				},
+        "download": {
+					"description" : "If this transcoded item is sideloadable, this link will create a download session for the client to sideload the item",
+					"$ref": "link.json"
+				},
+				"transcodedEvent": {
+					"description" : "A link to the transcoded content.",
+					"$ref": "link.json"
+				},
+        "episodeTranscodeBookings": {
+					"description" : "A link to the season or show instances of this transoding booking, If the Content is of type 'episode', 'season' or 'show' this link will return the episodes of the show, optionally filtered by season",
+					"$ref": "link.json"
+				}
+			},
+			"required" : ["self","parent"]
+		}
+	},
+
+"required" : ["id",
+"title",
+"_links",
+"bookingType",
+"transcodeState",
+"transcodeProfile",
+"transcodingContentState",
+"size",
+"transcodePercentage",
+"audioLanguages"
+
+]
+}

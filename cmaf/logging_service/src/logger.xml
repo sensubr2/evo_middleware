@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    logger interacts with logging_client(adaptor) to notify the logging
+    event like disk spin/playback etc generated from middleware.
+-->
+<node name="/cisco/ib/logger">
+        <interface name="cisco.ib.logger">
+                <method name="isServiceStarted">
+                        <arg type="b" name="serviceStatus" direction="in" />
+                </method>
+                <method name="getPlayheadTime">
+                        <arg type="i" name="position" direction="out" />
+                </method>
+                <method name="getBufferLength">
+                        <arg type="i" name="bufferLength" direction="out" />
+                </method>
+                <method name="getRenderedFramerate">
+                        <arg type="d" name="framerate" direction="out" />
+                </method>
+                <method name="getPlayStatusInfo">
+                        <arg type="s" name="playStatusInfo" direction="out" />
+                </method>
+                <method name="stop">
+                </method>
+                <method name="getServiceKeyUsingServiceId">
+                        <arg type="t" name="serviceId" direction="in" />
+                        <arg type="s" name="serviceKey" direction="out" />
+                </method>
+                <method name="sendCachedEvents">
+                </method>
+                <method name="getClientToken">
+                        <arg type="s" name="clientToken" direction="out" />
+                </method>
+                <signal name="NotifyLoggingEvent">
+                        <arg name="category" type="s"/>
+                        <arg name="event" type="s"/>
+                        <arg name="level" type="i"/>
+                        <arg name="msg" type="s"/>
+                </signal>
+                <signal name="NotifyDAILoggingEvent">
+                        <arg name="category" type="s"/>
+                        <arg name="event" type="s"/>
+                        <arg name="level" type="i"/>
+                        <arg name="msg" type="s"/>
+                </signal>
+        </interface>
+</node>

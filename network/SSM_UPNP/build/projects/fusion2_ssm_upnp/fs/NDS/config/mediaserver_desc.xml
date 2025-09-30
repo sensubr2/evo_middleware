@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+  <specVersion>
+    <major>1</major>
+    <minor>0</minor>
+  </specVersion>
+  <device>
+    <deviceType>urn:schemas-upnp-org:device:MediaServer:2</deviceType>
+    <friendlyName>Living room</friendlyName>
+    <manufacturer>NDS Limited</manufacturer>
+    <manufacturerURL>http://www.nds.com</manufacturerURL>
+    <modelDescription>FUSION HD STB</modelDescription>
+    <modelName>FUSION HD</modelName>
+    <modelNumber>1.0</modelNumber>
+    <modelURL>http://www.nds.com/sampledevice/</modelURL>
+    <serialNumber>123456789001</serialNumber>
+    <UDN>uuid:444D5376-3242-534B-5942-123456789002</UDN>
+    <UPC>123456789</UPC>
+    <dlna:X_DLNADOC xmlns:dlna="urn:schemas-dlna-org:device-1-0">DMS-1.50</dlna:X_DLNADOC>
+    <serviceList>
+      <service>
+        <serviceType>urn:schemas-upnp-org:service:sampleservice1:1</serviceType>
+        <serviceId>urn:upnp-org:serviceId:sampleservice11</serviceId>
+        <controlURL>/sampleservice11</controlURL>
+        <eventSubURL>/sampleservice11</eventSubURL>
+        <SCPDURL>/NDS/etc/scm_cds_ms.xml</SCPDURL>
+      </service>
+      <service>
+        <serviceType>urn:schemas-upnp-org:service:sampleservice2:1</serviceType>
+        <serviceId>urn:upnp-org:serviceId:sampleservice21</serviceId>
+        <controlURL>/sampleservice21</controlURL>
+        <eventSubURL>/sampleservice21</eventSubURL>
+        <SCPDURL>/NDS/etc/sampleservice21_ms.xml</SCPDURL>
+      </service>
+      <service>
+        <serviceType>urn:schemas-upnp-org:service:sampleservice1:2</serviceType>
+        <serviceId>urn:upnp-org:serviceId:sampleservice12</serviceId>
+        <controlURL>/sampleservice12</controlURL>
+        <eventSubURL>/sampleservice12</eventSubURL>
+        <SCPDURL>/NDS/etc/sampleservice12_ms.xml</SCPDURL>
+      </service>
+    </serviceList>
+   <presentationURL></presentationURL>
+</device>
+</root>

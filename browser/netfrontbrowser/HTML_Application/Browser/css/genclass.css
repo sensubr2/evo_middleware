@@ -1,0 +1,7 @@
+/* Generic class style */
+
+.important {font: bolder 30pt/12pt Swiss;} /* Big bold font */
+.important {color: #C71585}                /* Hexadecimal triplet colour */
+
+.smallprint {font: italic 18pt Swiss} /* Small font */
+.smallprint {color: #D3D3D3}          /* Hexadecimal triplet colour */

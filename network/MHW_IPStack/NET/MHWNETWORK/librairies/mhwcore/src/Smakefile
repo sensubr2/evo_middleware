@@ -1,0 +1,51 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/mhwcore/src/Smakefile	$Revision: 1.2 $	$Date: 2004/02/03 20:12:20 $	Canal+Technologies"
+NOP
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwNetMhwCore\"
+
+MYINCFLAGS=	\
+	$(INC_ROOT)	\
+	$(INC_LEVEL0)
+
+SFE=	\
+	badfileops.c \
+	kern_clock.c \
+	kern_timeout.c \
+	md5c.c \
+	sys_socket.c \
+	tty_subr.c \
+	mhw_domain.c \
+	mhw_mbuf2.c \
+	mhw_mbuf.c \
+	mhw_socket2.c \
+	mhw_socket.c \
+	mhw_syscalls.c
+
+
+SFI=
+
+SF=	$(SFE) $(SFI)
+
+SFSTATIC=
+
+SFUNUSED=
+
+OF=	$(SF:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SFSTATIC))
+ProtoExport($(PROTOMHWMHWCORE),$(SFE))
+#endif
+
+Archive(mhwnetmhwcore,$(OF),NULL,$(SF))
+
+InstallLib(mhwnetmhwcore)
+#if GEN_NET_PROT
+Install($(PROTOMHWMHWCORE),$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+
+Depend($(SF))
+
+Source(src,$(SF) $(SFUNUSED))

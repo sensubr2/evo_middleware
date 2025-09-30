@@ -1,0 +1,484 @@
+/* -*- indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * vim: set sw=4 et :
+ *
+ * Copyright(c) 2009-2010 ACCESS CO., LTD. All rights reserved.
+ *
+ */
+
+#include "idl_mockdom_location.h"
+
+/* jsbFMyLocation */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation.initialize._constructor--> */
+sii_bool
+jsbFMyLocation__initialize__(jsbFMyLocation *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation.finalize._constructor--> */
+#if 0
+
+        jsbFHostContext *fHostContext;
+        jsbFBindString *fHref;
+    
+#endif
+void
+jsbFMyLocation__finalize__(jsbFMyLocation *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation.enumRef2._embed--> */
+sii_int
+(jsbFMyLocation__enumRef2)(jsbFMyLocation *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyLocation__peekHostContext)(jsbFMyLocation *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation.debugPrint._embed--> */
+void
+(jsbFMyLocation__debugPrint)(jsbFMyLocation *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation.debugPrint._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation__debugPrint is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation.href.get--> */
+sii_int
+(jsbFMyLocation__get__href)(jsbFMyLocation *self, nivFTask *in_task, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation.href.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation__get__href is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation.href.set--> */
+sii_int
+(jsbFMyLocation__set__href)(jsbFMyLocation *self, nivFTask *in_task, jsbFBindString *in_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation.href.set--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation__set__href is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation.progressive_href.get--> */
+sii_int
+(jsbFMyLocation__get__progressive_href)(jsbFMyLocation *self, nivFTask *in_task, sii_opaque in_userdata, jsbFIMyLocation_Get_Progressive_href_ReturnProc in_return_proc)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation.progressive_href.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation__get__progressive_href is not yet implemented.");
+    (*in_return_proc)(in_userdata, SII_E_EXCEPTION, 0, jsbFInternalException_E_NOT_IMPLEMENTED);
+    return SII_IDL_POLL_DONE;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation.progressive_href.set--> */
+sii_int
+(jsbFMyLocation__set__progressive_href)(jsbFMyLocation *self, nivFTask *in_task, jsbFBindString *in_value, sii_opaque in_userdata, jsbFIMyLocation_Set_Progressive_href_ReturnProc in_return_proc)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation.progressive_href.set--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation__set__progressive_href is not yet implemented.");
+    (*in_return_proc)(in_userdata, SII_E_EXCEPTION, jsbFInternalException_E_NOT_IMPLEMENTED);
+    return SII_IDL_POLL_DONE;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation.assign.method--> */
+sii_int
+(jsbFMyLocation__method__assign)(jsbFMyLocation *self, nivFTask *in_task, jsbFBindString *in_url, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation.assign.method--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation__method__assign is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation.replace.method--> */
+sii_int
+(jsbFMyLocation__method__replace)(jsbFMyLocation *self, nivFTask *in_task, jsbFBindString *in_url, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation.replace.method--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation__method__replace is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMySecureArray */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySecureArray.initialize._constructor--> */
+sii_bool
+jsbFMySecureArray__initialize__(jsbFMySecureArray *self, jsbFHostContext*in_hostcontext, sii_word in_length)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySecureArray.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySecureArray__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySecureArray.finalize._constructor--> */
+#if 0
+
+        jsbFHostContext *fHostContext;
+        sii_word fLength;
+    
+#endif
+void
+jsbFMySecureArray__finalize__(jsbFMySecureArray *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySecureArray.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySecureArray__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySecureArray.enumRef2._embed--> */
+sii_int
+(jsbFMySecureArray__enumRef2)(jsbFMySecureArray *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySecureArray.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySecureArray__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySecureArray.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMySecureArray__peekHostContext)(jsbFMySecureArray *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySecureArray.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySecureArray__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySecureArray.debugPrint._embed--> */
+void
+(jsbFMySecureArray__debugPrint)(jsbFMySecureArray *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySecureArray.debugPrint._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySecureArray__debugPrint is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySecureArray.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMySecureArray__specialoperation__nameGetter)(jsbFMySecureArray *self, nivFTask *in_task, jsbFBindString *in_name, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySecureArray.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySecureArray__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySecureArray.specialoperation__indexGetter._embed--> */
+sii_int
+(jsbFMySecureArray__specialoperation__indexGetter)(jsbFMySecureArray *self, nivFTask *in_task, sii_word in_index, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySecureArray.specialoperation__indexGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySecureArray__specialoperation__indexGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySecureArray.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMySecureArray__specialoperation__hasName)(jsbFMySecureArray *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySecureArray.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySecureArray__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySecureArray.specialoperation__hasIndex._embed--> */
+sii_int
+(jsbFMySecureArray__specialoperation__hasIndex)(jsbFMySecureArray *self, nivFTask *in_task, sii_word in_index, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySecureArray.specialoperation__hasIndex._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySecureArray__specialoperation__hasIndex is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySecureArray.length.get--> */
+sii_int
+(jsbFMySecureArray__get__length)(jsbFMySecureArray *self, nivFTask *in_task, sii_word *out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySecureArray.length.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySecureArray__get__length is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySecureArray.length.set--> */
+sii_int
+(jsbFMySecureArray__set__length)(jsbFMySecureArray *self, nivFTask *in_task, sii_word in_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySecureArray.length.set--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySecureArray__set__length is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyUnsecureArray */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.initialize._constructor--> */
+sii_bool
+jsbFMyUnsecureArray__initialize__(jsbFMyUnsecureArray *self, jsbFHostContext*in_hostcontext, sii_word in_length)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureArray__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.finalize._constructor--> */
+#if 0
+
+        jsbFHostContext *fHostContext;
+        sii_word fLength;
+    
+#endif
+void
+jsbFMyUnsecureArray__finalize__(jsbFMyUnsecureArray *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureArray__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.enumRef2._embed--> */
+sii_int
+(jsbFMyUnsecureArray__enumRef2)(jsbFMyUnsecureArray *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureArray__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyUnsecureArray__peekHostContext)(jsbFMyUnsecureArray *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureArray__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.debugPrint._embed--> */
+void
+(jsbFMyUnsecureArray__debugPrint)(jsbFMyUnsecureArray *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.debugPrint._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureArray__debugPrint is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMyUnsecureArray__specialoperation__nameGetter)(jsbFMyUnsecureArray *self, nivFTask *in_task, jsbFBindString *in_name, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureArray__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.specialoperation__indexGetter._embed--> */
+sii_int
+(jsbFMyUnsecureArray__specialoperation__indexGetter)(jsbFMyUnsecureArray *self, nivFTask *in_task, sii_word in_index, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.specialoperation__indexGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureArray__specialoperation__indexGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMyUnsecureArray__specialoperation__hasName)(jsbFMyUnsecureArray *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureArray__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.specialoperation__hasIndex._embed--> */
+sii_int
+(jsbFMyUnsecureArray__specialoperation__hasIndex)(jsbFMyUnsecureArray *self, nivFTask *in_task, sii_word in_index, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.specialoperation__hasIndex._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureArray__specialoperation__hasIndex is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.length.get--> */
+sii_int
+(jsbFMyUnsecureArray__get__length)(jsbFMyUnsecureArray *self, nivFTask *in_task, sii_word *out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.length.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureArray__get__length is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.length.set--> */
+sii_int
+(jsbFMyUnsecureArray__set__length)(jsbFMyUnsecureArray *self, nivFTask *in_task, sii_word in_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureArray.length.set--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureArray__set__length is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyLocation2 */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation2.initialize._constructor--> */
+sii_bool
+jsbFMyLocation2__initialize__(jsbFMyLocation2 *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation2.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation2__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation2.finalize._constructor--> */
+#if 0
+
+        jsbFHostContext *fHostContext;
+        jsbFBindString *fHref;
+    
+#endif
+void
+jsbFMyLocation2__finalize__(jsbFMyLocation2 *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation2.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation2__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation2.enumRef2._embed--> */
+sii_int
+(jsbFMyLocation2__enumRef2)(jsbFMyLocation2 *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation2.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation2__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation2.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyLocation2__peekHostContext)(jsbFMyLocation2 *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation2.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation2__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation2.debugPrint._embed--> */
+void
+(jsbFMyLocation2__debugPrint)(jsbFMyLocation2 *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation2.debugPrint._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation2__debugPrint is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation2.href.get--> */
+sii_int
+(jsbFMyLocation2__get__href)(jsbFMyLocation2 *self, nivFTask *in_task, sii_opaque in_userdata, jsbFIMyLocation2_Get_Href_ReturnProc in_return_proc)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation2.href.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation2__get__href is not yet implemented.");
+    (*in_return_proc)(in_userdata, SII_E_EXCEPTION, 0, jsbFInternalException_E_NOT_IMPLEMENTED);
+    return SII_IDL_POLL_DONE;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyLocation2.href.set--> */
+sii_int
+(jsbFMyLocation2__set__href)(jsbFMyLocation2 *self, nivFTask *in_task, jsbFBindString *in_value, sii_opaque in_userdata, jsbFIMyLocation2_Set_Href_ReturnProc in_return_proc)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyLocation2.href.set--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyLocation2__set__href is not yet implemented.");
+    (*in_return_proc)(in_userdata, SII_E_EXCEPTION, jsbFInternalException_E_NOT_IMPLEMENTED);
+    return SII_IDL_POLL_DONE;
+}
+
+/* jsbFMyUnsecureLocation */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.initialize._constructor--> */
+sii_bool
+jsbFMyUnsecureLocation__initialize__(jsbFMyUnsecureLocation *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureLocation__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.finalize._constructor--> */
+#if 0
+
+        jsbFHostContext *fHostContext;
+        jsbFBindString *fHref;
+    
+#endif
+void
+jsbFMyUnsecureLocation__finalize__(jsbFMyUnsecureLocation *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureLocation__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.enumRef2._embed--> */
+sii_int
+(jsbFMyUnsecureLocation__enumRef2)(jsbFMyUnsecureLocation *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureLocation__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyUnsecureLocation__peekHostContext)(jsbFMyUnsecureLocation *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureLocation__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.debugPrint._embed--> */
+void
+(jsbFMyUnsecureLocation__debugPrint)(jsbFMyUnsecureLocation *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.debugPrint._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureLocation__debugPrint is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.href.get--> */
+sii_int
+(jsbFMyUnsecureLocation__get__href)(jsbFMyUnsecureLocation *self, nivFTask *in_task, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.href.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureLocation__get__href is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.href.set--> */
+sii_int
+(jsbFMyUnsecureLocation__set__href)(jsbFMyUnsecureLocation *self, nivFTask *in_task, jsbFBindString *in_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyUnsecureLocation.href.set--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyUnsecureLocation__set__href is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+

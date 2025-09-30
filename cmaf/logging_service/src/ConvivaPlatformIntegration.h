@@ -1,0 +1,237 @@
+/*****************************************************************************
+*  Copyright (c) 2021  : SYNAMEDIA
+*
+*  P R O P R I E T A R Y        C O N F I D E N T I A L
+*
+*  The copyright of this document is vested in SYNAMEDIA Limited without
+*  whose prior written permission its contents must not be published, adapted
+*  or reproduced in any form or disclosed or issued to any third party.
+******************************************************************************
+*
+*  Task/Module Name    :  Conviva
+*  File Name           :  ConvivaPlatformIntegration.h
+*  Author              :  Ruchi Gupta, Rajath Pai
+*  Originated          :
+*
+*  Description         :  This class is responsible for interfacing with the
+*                         Conviva C SDK and uploading the logs to Conviva.
+*
+******************************************************************************/
+
+#ifndef CONVIVAPLATFORMINTEGRATION_H_
+#define CONVIVAPLATFORMINTEGRATION_H_
+
+#include <QJsonObject>
+#include <QObject>
+#include <QNetworkReply>
+#include <QTimer>
+
+#include "LoggingServiceDefines.h"
+
+extern "C" {
+#include "ccl.h"
+}
+
+#define SIXTY_SECONDS 60
+#define ONE_MINUTE_IN_MS SIXTY_SECONDS*1000
+
+// Conviva Metadata.
+// TODO: 'CloudFront' should not be hardcoded.
+#define CDN_NAME "CloudFront"
+#define FRAMEWORK_NAME "UMP"
+#define FRAMEWORK_VERSION "1.0"
+#define PLAYER_NAME "Synamedia Player"
+#define PLAYER_VENDOR_NAME "Synamedia"
+#define PLAYER_VERSION "1.0"
+// TODO: 'Astro-HybridSTB' should not be hardcoded. This must be parsed from brandId eventually.
+#define PRODUCT_ID "Astro-HybridSTB"
+#define RESOURCE_NAME "OTHER"
+#define STREAM_PROTOCOL "DASH"
+// category, carrier, community, pubDate, subGenre & rating values are set to 'N/A'
+#define NOT_AVAILABLE "N/A"
+
+class ConvivaPlatform : public QObject{
+
+    Q_OBJECT
+
+public:
+    static ConvivaPlatform* GetInstance();
+
+    void setNetworkAccessManager(QNetworkAccessManager* nwManagerInstance)
+    {
+        m_networkManager = nwManagerInstance;
+    }
+
+    void setIgnoredSslErrorList(QList<QSslError> ignoreSslErrors)
+    {
+        m_ignoreSslErrors = ignoreSslErrors;
+    }
+
+    QString getAppVersion(void)
+    {
+        return m_ivpAppVersion;
+    }
+
+    // TODO: Device brand must be read from a config file.
+    void setDeviceBrand(QString deviceBrand)
+    {
+        m_deviceBrand = deviceBrand;
+    }
+
+    QString getDeviceBrand(void)
+    {
+        return m_deviceBrand;
+    }
+
+    bool initialiseCCL(void);
+
+    void updateDeviceInfo(QJsonObject deviceModelJsonObj)
+    {
+        m_deviceInfo = deviceModelJsonObj;
+        // Now that metadata is available, initialise CCL;
+        qDebug() << "Initialising CCL...";
+        initialiseCCL();
+    }
+
+    bool isCCLInitialised(void)
+    {
+        return m_isCCLInitialised;
+    }
+
+#ifdef TEST_ENABLED
+    void startByteUploadMonitor(void);
+    void stopByteUploadMonitor(void);
+#endif
+
+public slots:
+    /**
+    *This signal is emitted when the heart beat timer expires and will be used
+    *to send a heartbeat to the server.
+    */
+    void heartBeatTimeOutSlot(void);
+    /**
+    *This signal is emitted when the inital timer expires.and will be used
+    *to start the actual heart beat timer.
+    */
+    void initTimeOutSlot(void);
+
+#ifdef TEST_ENABLED
+    /**
+    * This slot is triggered when the timer which monitors byte upload expires.
+    */
+    void byteUploadTimerExpired(void);
+#endif
+
+private:
+     ConvivaPlatform();
+     ~ConvivaPlatform();
+    const ccl_platform_t * initialisePlatform(void);
+    /**
+      * Returns the current epoch time in millisecond.
+      */
+    static uint64_t epochTimeMs(void);
+    /**
+     * Prints a log message.
+     */
+    static void consoleLog(const char *message);
+    /**
+     * Sets the platform data.
+     */
+    static void getPlatformMetadata(ccl_platform_metadata_t *metadata);
+    /**
+     * Retrieve data from persistent storage.
+     */
+    static void loadData(ccl_load_callback func);
+    /**
+     * Save data on persistent storage.
+     */
+    static void saveData(const char *data, unsigned int length,
+                             ccl_save_callback func);
+    /**
+     * Send a request over the HTTP post method.
+     */
+    static void httpPostRequest(const char *url, const char *contentType,
+                               const char *request, unsigned int requestLength,
+                               unsigned int timeout,
+                               ccl_http_callback func, void *httpData);
+    /**
+     * Creates a new timer, starts it after the initial time from the
+     * current time, and periodically runs it every specified interval.
+     */
+    static void * createTimer(ccl_timer_callback func, void *arg,
+                               unsigned int init, unsigned int interval);
+    /**
+     * Destroys the timer.
+     */
+    static void destroyTimer(void *ptimer);
+    /**
+     * Generates a random integer.  The random seed must be initialized.
+     */
+    static int generateRand(void);
+    /**
+     * Initialize a mutex.
+     */
+    static void* mutexInit(void);
+    /**
+     * Lock a mutex.
+     */
+    static void mutexLock(void * lock);
+    /**
+     * Unlock a mutex.
+     */
+    static void mutexUnlock(void *lock);
+    /**
+     * Destroy the mutex.
+     */
+    static void mutexDestroy(void *lock);
+    /**
+     * Initialize a read-write lock object.
+     */
+    static void* rwLockInit();
+    /**
+     * Lock a read-write lock object for reading.
+     */
+    static void rwLockRDLock(void *rwlock);
+    /**
+     * Lock a read-write lock object for writing.
+     */
+    static void rwLockWRLock(void *rwlock);
+    /**
+     * Unlock a read-write lock object.
+     */
+    static void rwLockUnlock(void *rwlock);
+    /**
+     * Destroy a read-write lock object.
+     */
+    static void rwLockDestroy(void *rwlock);
+    /**
+     * Memory alloacation object.
+     */
+    static void* memAlloc(size_t size);
+    /**
+     * Memory free object.
+     */
+    static void memFree(void *memory);
+
+    // data members
+    bool m_isCCLInitialised;
+    QNetworkAccessManager *m_networkManager;
+    QList<QSslError> m_ignoreSslErrors;
+    QTimer *m_heartBeatTimer;
+    ccl_session_t *m_convivaHeartBeatSession;
+    ccl_timer_callback m_heartBeatFuncPtr;
+    unsigned int m_interval;
+    QJsonObject m_deviceInfo;
+    QString m_deviceBrand;
+    QString m_ivpAppVersion;
+    QString m_configStoragePath;
+#ifdef TEST_ENABLED
+    quint64 m_numBytesUploaded; // to monitor the number of bytes uploaded by Conviva.
+    quint64 m_sessionDurationInMins; // minutes lapsed in the current playback session.
+    QTimer *m_byteUploadTimer; // a timer of 1 min to print num. of bytes uploaded.
+#endif
+};
+
+Q_DECLARE_METATYPE(ccl_http_callback);
+#endif /* CONVIVAPLATFORMINTEGRATION_H_ */
+

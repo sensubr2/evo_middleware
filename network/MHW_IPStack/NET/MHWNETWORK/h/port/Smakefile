@@ -1,0 +1,34 @@
+/**/#
+/**/#ident      "@(#)MHWNETWORK/h/port/h/port/Smakefile	$Revision: 1.4 $	$Date: 2006/05/03 12:27:54 $	Canal+Technologies"
+/**/#
+
+SUBDIRS=		\
+	linux		\
+	mhw
+
+SFI=	\
+	in_cksum.h   	\
+	MhwEndian.h  	\
+	MhwNetError.h   \
+	netfile.h     	\
+	rt_api.h 	\
+	internal.h   	\
+	MhwMath.h    	\
+	MhwNetMemory.h  \
+	NetSession.h  	\
+	stdarg.h 	\
+	MhwDevice.h  	\
+	MhwNetApi.h  	\
+	MhwNetTime.h    \
+	os_dep.h      	\
+	types.h         \
+	chunk_interface.h \
+	cpu_use_calculation.h
+
+SFL=
+
+Install($(SFI),$(INST_INCFLAGS),$(INCLUDEDIR)/port)
+
+Source(h,$(SFI) $(SFL))
+
+SubDirs($(SUBDIRS))

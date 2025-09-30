@@ -1,0 +1,299 @@
+# Mozilla Javascript library
+#.RejectInitFile
+
+#Project = -CJ:\pvcsproj\iEngine.prj\iEngine.cfg
+
+#Set this to the compile options you want
+#PrivateCompile=
+#Set to NO to not automatically create the compiler file
+AutoCompilerFile=YES
+
+#
+# Private Options for the ST20 compiler only !!
+STPrivateOptions =
+
+#.Debug
+.MemSwap
+#.Rebuild $(Label)
+
+.Include W:\pvcsinc\boxspec.inc
+.Include W:\pvcsinc\use_pvcs.inc
+.Include W:\pvcsinc\comp_lnk.inc
+
+iEngineArchiveRoot = P:\Core_iADK\archives\iADK_Source
+%If "$(API)" == "31"
+# API 3.1 uses many API 3.0 archives so if not found in 3.1, try 3.0
+Api30ArchiveRoot = P:\api_3_0\inc
+%Else
+Api30ArchiveRoot =
+%Endif
+
+# Change config file to prevent this script from interfering 
+# with the script that calls it
+VerManConfigFile=w:\pvcsinc\ver_man2.cfg
+
+.Path.c_v = "$(iEngineArchiveRoot)\javascript\code"
+.Path.h_v = $(ApiArchiveRoot);$(HdiArchiveRoot);"$(iEngineArchiveRoot)\JavaScript\include";$(Api30ArchiveRoot);$(ApiSharedArchiveRoot)\Inc
+.Path.tbv = "$(iEngineArchiveRoot)\javascript\include"
+.Path.msv = "$(iEngineArchiveRoot)\javascript\include"
+
+.Source.c : $(iEngineRoot)\jscript\code
+.Source.h : $(ApiInc) $(HdiInc) $(iEngineRoot)\JScript\include
+.Source.tbl : $(iEngineRoot)\jscript\include
+.Source.msg : $(iEngineRoot)\jscript\include
+.Source.o : $(iEngineRoot)\jscript\$(uP)
+.Source.lib : $(iEngineRoot)\jscript\$(uP)
+
+#Abstract the javascript malloc/free/realloc calls to use the API calls
+ScriptExtraCompilerOptions+= $(IncludePathSwitch)$(iEngineRoot)\jscript\include
+ScriptExtraCompilerOptions+= -Dmalloc=STB_malloc -Drealloc=STB_realloc -Dfree=STB_free -DJAVASCRIPT
+
+%If "$(uP)" == "TP2" || "$(uP)" == "TP3" 
+# SteveT: ST20 compiler FS option sets right-shift operation to keep sign of integer
+ScriptExtraCompilerOptions+= -FS
+%ElseIf "$(uP)" == "TP3_DCU" || "$(uP)" == "5514-16"
+ScriptExtraCompilerOptions+= -fshift
+ScriptExtraCompilerOptions+= -fsigned-char
+%EndIf
+
+.Prolog:
+!If ! %Dir($(iEngineRoot)\JScript\code)
+	md $(iEngineRoot)\JScript\code
+!Endif
+!If ! %Dir($(iEngineRoot)\JScript\include)
+	md $(iEngineRoot)\JScript\include
+!Endif
+!If ! %Dir($(iEngineRoot)\JScript\$(uP))
+	md $(iEngineRoot)\JScript\$(uP)
+!Endif
+!If ! %Dir($(iEngineRoot)\Browser\include)
+	md $(iEngineRoot)\Browser\include
+!Endif
+!If ! %Dir($(iEngineRoot)\Browser\$(uP))
+	md $(iEngineRoot)\Browser\$(uP)
+!Endif
+	cd $(iEngineRoot)\JScript
+
+   	echo $(Project) $(Group) > $(VerManConfigFile)
+!If "$(Label)" != ""
+	echo -v$(Label) >> $(VerManConfigFile)
+!EndIf
+
+# DEVELOPMENT ENGINEERS BEGIN EDITTING BELOW THIS LINE
+
+.Source $(iEngineRoot)\jscript\include js.msg jsapi.h jsarena.h jsarray.h jsatom.h jsbit.h jsbool.h jsclist.h 
+.Source $(iEngineRoot)\jscript\include jscntxt.h jscompat.h jsconfig.h jscpucfg.h jsdate.h 
+.Source $(iEngineRoot)\jscript\include jsdbgapi.h jsdtoa.h jsemit.h jsexn.h jsfun.h
+.Source $(iEngineRoot)\jscript\include jsgc.h jshash.h jsinterp.h jslock.h jslong.h jsnum.h jsobj.h
+.Source $(iEngineRoot)\jscript\include jsopcode.h jsopcode.tbl jsosdep.h jsotypes.h jsparse.h jsprf.h 
+.Source $(iEngineRoot)\jscript\include jsprvtd.h jspubtd.h jsregexp.h
+.Source $(iEngineRoot)\jscript\include jsscan.h jsscope.h jsscript.h jsstddef.h jsstr.h jstypes.h jsutil.h 
+.Source $(iEngineRoot)\jscript\include jsxdrapi.h prmjtime.h jsdhash.h
+.Source $(ApiInc) apitype.h
+.Source $(HdiInc) type.h
+
+OBJS=	jsapi.o jsarena.o jsarray.o jsatom.o jsbool.o jscntxt.o jsdate.o jsdbgapi.o jsdhash.o jsdtoa.o \
+	jsemit.o jsexn.o jsfun.o jsgc.o jshash.o jsinterp.o jslog2.o jslong.o jsnum.o jsobj.o jsopcode.o\
+	jsparse.o jsprf.o jsregexp.o jsscan.o jsscope.o jsscript.o jsstr.o jsutil.o \
+	prmjtime.o smalloc.o
+
+# ============== Now build JavaScript as a Library ===============
+jscript.lib : $(OBJS)
+%If %Exists($(uP)\jscript.lib)
+	del $(uP)\jscript.lib
+%EndIf
+
+	%ForEach obj_file in $(OBJS)
+		echo $(LinkPrefix) .\$(uP)\$(obj_file) >> lib.cd
+	%EndFor
+
+%If "$(uP)" == "TP3_DCU"
+	%SetEnv ST20ROOT=K:\dcu_tp3\current
+%EndIf
+
+%If "$(uP)" == "x86"
+	$(Librarian) $(RelocLinkOption1)lib.cd $(LibOutputSwitch)$(uP)\jscript.lib
+%ElseIf "$(uP)" == "7115"
+	$(Librarian) $(LibOptions) $(uP)\jscript.$(LibExtension) @lib.cd
+	copy $(uP)\jscript.$(LibExtension) $(iEngineRoot)\browser\$(uP)
+%Else
+	$(Librarian) $(RelocLinkOption1) lib.cd -o$(uP)\jscript.lib
+%EndIf
+
+%If %Exists($(iEngineRoot)\browser\$(uP)\jscript.lib)
+    attrib -r $(iEngineRoot)\browser\$(uP)\jscript.lib
+    del $(iEngineRoot)\browser\$(uP)\jscript.lib
+%EndIf
+
+	copy $(uP)\jscript.lib $(iEngineRoot)\browser\$(uP)
+	del lib.cd 
+
+# For Philips M5 builds compile jsinterp.c with the -fstack option set
+# accordingly to prevent floating point stack overflow.
+#
+# NOTE: This option aplpies to 64118 chips only.  The -fstack option will
+#       need to be explicitly set for other chip sets that use the MIPS
+#       CPU and tasking compiler.
+jsinterp.o : jsinterp.c
+!If "$(uP)" == "64118"
+	echo Building special components
+	(NoShell) $(CompPath) $(ReadOptionsFromFile)$(CompileOptionsFile) -fstack=2048 $(_Source) -o$(_Target)
+!EndIf
+# ============== End of Library build ====================
+
+
+#DEVELOPMENT ENGINEER STOP EDITTING !!!
+
+#UPDATE#
+jsaddr.o:	jsapi.h jspubtd.h jstypes.h jsstddef.h jscpucfg.h jsosdep.h \
+		jsotypes.h jscompat.h jslong.h jsinterp.h jsprvtd.h
+jsapi.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsarena.h jscompat.h jslong.h jsutil.h jsclist.h jsdhash.h \
+		jsprf.h jsapi.h jspubtd.h jsarray.h jsprvtd.h jsatom.h \
+		jshash.h jsbool.h jscntxt.h jsconfig.h jsgc.h jsinterp.h \
+		jsobj.h jsregexp.h jsstr.h js.msg jsdate.h jsemit.h \
+		jsopcode.h jsopcode.tbl jsexn.h jsfun.h jslock.h jsnum.h \
+		jsparse.h jsscan.h jsscope.h jsscript.h
+jsarena.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsbit.h jsarena.h jscompat.h jslong.h jsutil.h jslock.h
+jsarray.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsutil.h jsapi.h jspubtd.h jscompat.h jslong.h jsarray.h \
+		jsprvtd.h jsatom.h jshash.h jscntxt.h jsarena.h jsclist.h \
+		jsconfig.h jsdhash.h jsgc.h jsinterp.h jsobj.h jsregexp.h \
+		jsstr.h js.msg jsfun.h jslock.h jsnum.h
+jsatom.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsutil.h jshash.h jscompat.h jslong.h jsprf.h jsapi.h \
+		jspubtd.h jsatom.h jsprvtd.h jscntxt.h jsarena.h jsclist.h \
+		jsconfig.h jsdhash.h jsgc.h jsinterp.h jsobj.h jsregexp.h \
+		jsstr.h js.msg jslock.h jsnum.h jsopcode.h jsopcode.tbl
+jsbool.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsutil.h jsapi.h jspubtd.h jscompat.h jslong.h jsatom.h \
+		jshash.h jsprvtd.h jsbool.h jscntxt.h jsarena.h jsclist.h \
+		jsconfig.h jsdhash.h jsgc.h jsinterp.h jsobj.h jsregexp.h \
+		jsstr.h js.msg jslock.h jsnum.h jsprf.h
+jscntxt.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsarena.h jscompat.h jslong.h jsutil.h jsclist.h jsprf.h \
+		jsatom.h jshash.h jsapi.h jspubtd.h jsprvtd.h jscntxt.h \
+		jsconfig.h jsdhash.h jsgc.h jsinterp.h jsobj.h jsregexp.h \
+		jsstr.h js.msg jsdbgapi.h jsopcode.h jsopcode.tbl jsexn.h \
+		jslock.h jsnum.h jsscan.h jsscript.h
+jsdate.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h jsprf.h \
+		prmjtime.h jslong.h jsutil.h jsapi.h jspubtd.h jscompat.h \
+		jsconfig.h jscntxt.h jsarena.h jsclist.h jsatom.h jshash.h \
+		jsprvtd.h jsdhash.h jsgc.h jsinterp.h jsobj.h jsregexp.h \
+		jsstr.h js.msg jsdate.h jsnum.h jsdtoa.h
+jsdbgapi.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsutil.h jsclist.h jsapi.h jspubtd.h jscompat.h jslong.h \
+		jscntxt.h jsarena.h jsatom.h jshash.h jsprvtd.h jsconfig.h \
+		jsdhash.h jsgc.h jsinterp.h jsobj.h jsregexp.h jsstr.h js.msg \
+		jsdbgapi.h jsopcode.h jsopcode.tbl jsfun.h jslock.h jsscope.h \
+		jsscript.h jsemit.h
+jsdhash.o:	jsbit.h jstypes.h jsstddef.h jscpucfg.h jsosdep.h \
+		jsotypes.h jsdhash.h jsutil.h
+jsdtoa.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsdtoa.h jscompat.h jslong.h jsprf.h jsutil.h
+jsemit.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsarena.h jscompat.h jslong.h jsutil.h jsbit.h jsprf.h \
+		jsapi.h jspubtd.h jsatom.h jshash.h jsprvtd.h jscntxt.h \
+		jsclist.h jsconfig.h jsdhash.h jsgc.h jsinterp.h jsobj.h \
+		jsregexp.h jsstr.h js.msg jsemit.h jsopcode.h jsopcode.tbl \
+		jsfun.h jsnum.h jsparse.h jsscan.h jsscope.h jsscript.h
+jsexn.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h jsutil.h \
+		jsprf.h jsapi.h jspubtd.h jscompat.h jslong.h jscntxt.h \
+		jsarena.h jsclist.h jsatom.h jshash.h jsprvtd.h jsconfig.h \
+		jsdhash.h jsgc.h jsinterp.h jsobj.h jsregexp.h jsstr.h js.msg \
+		jsexn.h jsfun.h jsnum.h
+jsfun.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h jsbit.h \
+		jsutil.h jsapi.h jspubtd.h jscompat.h jslong.h jsarray.h \
+		jsprvtd.h jsatom.h jshash.h jscntxt.h jsarena.h jsclist.h \
+		jsconfig.h jsdhash.h jsgc.h jsinterp.h jsobj.h jsregexp.h \
+		jsstr.h js.msg jsfun.h jslock.h jsnum.h jsopcode.h \
+		jsopcode.tbl jsparse.h jsscan.h jsscope.h jsscript.h jsexn.h
+jsgc.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h jsarena.h \
+		jscompat.h jslong.h jsutil.h jshash.h jsapi.h jspubtd.h \
+		jsatom.h jsprvtd.h jscntxt.h jsclist.h jsconfig.h jsdhash.h \
+		jsgc.h jsinterp.h jsobj.h jsregexp.h jsstr.h js.msg jslock.h \
+		jsnum.h jsscope.h jsscript.h
+jshash.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h jsbit.h \
+		jsutil.h jshash.h jscompat.h jslong.h
+
+# This target must be specified with a ".c" extension to prevent problems
+# checking out files for Philips M5 builds
+jsinterp.c:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsarena.h jscompat.h jslong.h jsutil.h jsprf.h jsapi.h \
+		jspubtd.h jsarray.h jsprvtd.h jsatom.h jshash.h jsbool.h \
+		jscntxt.h jsclist.h jsconfig.h jsdhash.h jsgc.h jsinterp.h \
+		jsobj.h jsregexp.h jsstr.h js.msg jsdbgapi.h jsopcode.h \
+		jsopcode.tbl jsfun.h jslock.h jsnum.h jsscope.h jsscript.h
+
+jslog2.o:	jsstddef.h jsbit.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h
+jslong.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jslong.h
+jsnum.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h jsutil.h \
+		jsapi.h jspubtd.h jscompat.h jslong.h jsatom.h jshash.h \
+		jsprvtd.h jscntxt.h jsarena.h jsclist.h jsconfig.h jsdhash.h \
+		jsgc.h jsinterp.h jsobj.h jsregexp.h jsstr.h js.msg jsdtoa.h \
+		jsnum.h jsopcode.h jsopcode.tbl jsprf.h
+jsobj.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsarena.h jscompat.h jslong.h jsutil.h jshash.h jsdhash.h \
+		jsprf.h jsapi.h jspubtd.h jsatom.h jsprvtd.h jsbool.h \
+		jscntxt.h jsclist.h jsconfig.h jsgc.h jsinterp.h jsobj.h \
+		jsregexp.h jsstr.h js.msg jsfun.h jslock.h jsnum.h jsscope.h \
+		jsscript.h jsopcode.h jsopcode.tbl
+jsopcode.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsarena.h jscompat.h jslong.h jsutil.h jsdtoa.h jsprf.h \
+		jsapi.h jspubtd.h jsarray.h jsprvtd.h jsatom.h jshash.h \
+		jscntxt.h jsclist.h jsconfig.h jsdhash.h jsgc.h jsinterp.h \
+		jsobj.h jsregexp.h jsstr.h js.msg jsdbgapi.h jsopcode.h \
+		jsopcode.tbl jsemit.h jsfun.h jslock.h jsscope.h jsscript.h
+jsparse.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsarena.h jscompat.h jslong.h jsutil.h jsapi.h jspubtd.h \
+		jsatom.h jshash.h jsprvtd.h jscntxt.h jsclist.h jsconfig.h \
+		jsdhash.h jsgc.h jsinterp.h jsobj.h jsregexp.h jsstr.h js.msg \
+		jsemit.h jsopcode.h jsopcode.tbl jsfun.h jslock.h jsnum.h \
+		jsparse.h jsscan.h jsscope.h jsscript.h
+jsprf.o:	jsstddef.h jsprf.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jslong.h jsutil.h
+jsregexp.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsarena.h jscompat.h jslong.h jsutil.h jsapi.h jspubtd.h \
+		jsarray.h jsprvtd.h jsatom.h jshash.h jscntxt.h jsclist.h \
+		jsconfig.h jsdhash.h jsgc.h jsinterp.h jsobj.h jsregexp.h \
+		jsstr.h js.msg jsfun.h jslock.h jsnum.h jsopcode.h \
+		jsopcode.tbl jsscan.h
+jsscan.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsarena.h jscompat.h jslong.h jsutil.h jsdtoa.h jsprf.h \
+		jsapi.h jspubtd.h jsatom.h jshash.h jsprvtd.h jscntxt.h \
+		jsclist.h jsconfig.h jsdhash.h jsgc.h jsinterp.h jsobj.h \
+		jsregexp.h jsstr.h js.msg jsemit.h jsopcode.h jsopcode.tbl \
+		jsexn.h jsnum.h jsscan.h
+jsscope.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsutil.h jsapi.h jspubtd.h jscompat.h jslong.h jsatom.h \
+		jshash.h jsprvtd.h jscntxt.h jsarena.h jsclist.h jsconfig.h \
+		jsdhash.h jsgc.h jsinterp.h jsobj.h jsregexp.h jsstr.h js.msg \
+		jslock.h jsnum.h jsscope.h
+jsscript.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsutil.h jsprf.h jsapi.h jspubtd.h jscompat.h jslong.h \
+		jsatom.h jshash.h jsprvtd.h jscntxt.h jsarena.h jsclist.h \
+		jsconfig.h jsdhash.h jsgc.h jsinterp.h jsobj.h jsregexp.h \
+		jsstr.h js.msg jsdbgapi.h jsopcode.h jsopcode.tbl jsemit.h \
+		jsfun.h jsnum.h jsscript.h
+jsstr.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h jsutil.h \
+		jshash.h jscompat.h jslong.h jsprf.h jsapi.h jspubtd.h \
+		jsarray.h jsprvtd.h jsatom.h jsbool.h jscntxt.h jsarena.h \
+		jsclist.h jsconfig.h jsdhash.h jsgc.h jsinterp.h jsobj.h \
+		jsregexp.h jsstr.h js.msg jslock.h jsnum.h jsopcode.h \
+		jsopcode.tbl
+jsutil.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsutil.h
+jsxdrapi.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsutil.h jsdhash.h jsprf.h jsapi.h jspubtd.h jscompat.h \
+		jslong.h jscntxt.h jsarena.h jsclist.h jsatom.h jshash.h \
+		jsprvtd.h jsconfig.h jsgc.h jsinterp.h jsobj.h jsregexp.h \
+		jsstr.h js.msg jsscript.h jsxdrapi.h
+prmjtime.o:	jsstddef.h jstypes.h jscpucfg.h jsosdep.h jsotypes.h \
+		jsutil.h jsprf.h prmjtime.h jslong.h type.h apitype.h \
+		apirtc.h
+smalloc.o:	jsstddef.h type.h apitype.h
+#ENDUPDATE#
+.Epilog:
+	del $(VerManConfigFile)

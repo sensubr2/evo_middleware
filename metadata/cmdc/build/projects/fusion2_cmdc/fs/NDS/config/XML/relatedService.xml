@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xsi:noNamespaceSchemaLocation="extendeddescription.xsd" generated="2012-04-04T10:57:38">
+<relatedServices>
+<ID>1</ID>
+<serviceId>serviceId1</serviceId>
+<classification>classificationKey1</classification>
+<payload>payLoad1</payload>
+</relatedServices>
+<relatedServices>
+<serviceId>serviceId2</serviceId>
+<classification>classificationKey2</classification>
+<payload>payLoad2</payload>
+</relatedServices>
+</dataroot>

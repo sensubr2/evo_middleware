@@ -1,0 +1,59 @@
+
+%signature JSERRMSGID
+
+%hash-case insensitive
+%character-type wchar
+%optimize-matching-only no
+%omit-name-terminator no
+%generate-offlen-table yes
+%generate-vocab-dict no
+%hash-table-size-mag 2.0
+
+%entry-type jsFErrorMessage
+
+# SyntaxError
+
+SyntaxError_UnexpectedIdentifier(Unexpected\x{20}identifier)
+SyntaxError_UnexpectedEndOfInput(Unexpected\x{20}end\x{20}of\x{20}input)
+SyntaxError_UnexpectedToken(Unexpected\x{20}token)
+SyntaxError_IlligalReturnStatement(Illegal\x{20}return\x{20}statement)
+SyntaxError_DuplicateLabel(Duplicate\x{20}label\x{20}'%s')
+SyntaxError_UndefinedLabel(Undefined\x{20}label\x{20}'%s')
+SyntaxError_InvalidBreak(Invalid\x{20}break)
+SyntaxError_InvalidContinue(Invalid\x{20}continue)
+SyntaxError_InvalidRegExp(Invalid\x{20}regular\x{20}expression)
+SyntaxError_UnterminatedRegExpLiteral(Unterminated\x{20}regular\x{20}expression\x{20}literal)
+SyntaxError_InvalidLHSExpression(Invalid\x{20}left-hand\x{20}side\x{20}in\x{20}assignment)
+SyntaxError_IlligalCharacter(Illegal\x{20}character)
+SyntaxError_MalformedFormalParameter(Malformed\x{20}formal\x{20}parameter)
+
+# ReferenceError
+
+ReferenceError_UndefinedVariable(%s\x{20}is\x{20}not\x{20}defined)
+
+# TypeError
+
+TypeError_NotAFunction(Not\x{20}a\x{20}function)
+TypeError_NotAConstructor(Not\x{20}a\x{20}constructor)
+TypeError_InvalidInOperand(Invalid\x{20}'in'\x{20}operand)
+TypeError_InvalidInstanceofOperand(Invalid\x{20}'instanceof'\x{20}operand)
+TypeError_instanceof_FunctionHasNonObjectPrototype(Function\x{20}has\x{20}non-object\x{20}prototype\x{20}in\x{20}instanceof\x{20}check)
+TypeError_InvalidThisObject(this\x{20}is\x{20}not\x{20}a\x{20}%s\x{20}object)
+TypeError_CannotConvertToObject(Cannot\x{20}convert\x{20}%s\x{20}to\x{20}Object)
+TypeError_NoSetter(Setting\x{20}a\x{20}property\x{20}that\x{20}has\x{20}only\x{20}a\x{20}getter)
+TypeError_CannotConvertObjectToPrimitiveValue(Cannot\x{20}convert\x{20}object\x{20}to\x{20}primitive\x{20}value)
+TypeError_defineGetter_ExpectingFunction(Object.prototype.__defineGetter__:\x{20}Expecting\x{20}function)
+TypeError_defineSetter_ExpectingFunction(Object.prototype.__defineSetter__:\x{20}Expecting\x{20}function)
+TypeError_apply_ArgumentsListHasWrongType(Function.prototype.apply:\x{20}Arguments\x{20}list\x{20}has\x{20}wrong\x{20}type)
+
+# RangeError
+
+RangeError_InvalidArrayLength(Invalid\x{20}array\x{20}length)
+RangeError_toFixed_InvalidDigits(toFixed()\x{20}digits\x{20}argument\x{20}must\x{20}be\x{20}between\x{20}0\x{20}and\x{20}20)
+RangeError_toExponential_InvalidArgument(toExponential()\x{20}argument\x{20}must\x{20}be\x{20}between\x{20}0\x{20}and\x{20}20)
+RangeError_toPrecision_InvalidArgument(toPrecision()\x{20}argument\x{20}must\x{20}be\x{20}between\x{20}1\x{20}and\x{20}21)
+RangeError_toString_InvalidRadix(toString()\x{20}radix\x{20}argument\x{20}must\x{20}be\x{20}between\x{20}2\x{20}and\x{20}36)
+
+# URIError
+URIError_URIMalformed(URI\x{20}malformed)
+

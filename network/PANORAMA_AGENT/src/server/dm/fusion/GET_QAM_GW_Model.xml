@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dm:document xmlns:dm="urn:broadband-forum-org:cwmp:datamodel-1-0"
+             xmlns:dmr="urn:broadband-forum-org:cwmp:datamodel-report-0-1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:msxsl="urn:schemas-microsoft-com:xslt"
+             xsi:schemaLocation="urn:broadband-forum-org:cwmp:datamodel-1-0 cwmp-datamodel-1-0.xsd    urn:broadband-forum-org:cwmp:datamodel-report-0-1 cwmp-datamodel-report.xsd"
+             spec="http://www.nds.com/schemas/cwmp/GET_QAM_GW_P1"><!--
+	Import named types defined in TR-106
+	--><import file="tr-106-1-0-types.xml" spec="urn:broadband-forum-org:tr-106-1-0">
+      <dataType name="IPAddress"/>
+      <dataType name="MACAddress"/>
+   </import>
+   <!--
+  
+  Import standard components and base data model
+  
+  --><import file="tr-106-1-0.xml" spec="urn:broadband-forum-org:tr-106-1-0">
+      <component name="_DeviceInfo" ref="DeviceInfo"/>
+      <model name="Device:1.0"/>
+   </import>
+   <!--
+	
+	Model definition - generated for GET_QAM_GW_P1 v.196--><model name="X_NDS_COMDevice:1.0">
+      <object name="Device." access="readOnly" minEntries="1" maxEntries="1">
+         <description>Top-level object of data model</description>
+         <component ref="Device"/>
+      </object>
+      <object name="Device.DeviceInfo."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>For TR-181i1 Device:1 Baseline:1 profile compliance</description>
+         <component ref="DeviceInfo"/>
+      </object>
+      <object name="Device.ManagementServer."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>For TR-181i1 Device:1 Baseline:1 profile compliance</description>
+         <component ref="ManagementServer"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>Root for extensions</description>
+         <parameter access="readOnly" name="RFTunerNumberOfEntries">
+            <description>NumberOfEntries value for RFTuner table.</description>
+            <syntax>
+               <unsignedInt/>
+            </syntax>
+         </parameter>
+         <parameter access="readOnly" name="HardDiskNumberOfEntries">
+            <description>NumberOfEntries value for HardDisk table.</description>
+            <syntax>
+               <unsignedInt/>
+            </syntax>
+         </parameter>
+         <parameter access="readOnly" name="LANNumberOfEntries">
+            <description>NumberOfEntries value for LAN table.</description>
+            <syntax>
+               <unsignedInt/>
+            </syntax>
+         </parameter>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.HardDisk.{i}."
+              access="readOnly"
+              minEntries="0"
+              maxEntries="unbounded"
+              numEntriesParameter="HardDiskNumberOfEntries">
+         <description>Hard Disk parameters</description>
+         <component ref="HardDisk"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.LAN.{i}."
+              access="readOnly"
+              minEntries="0"
+              maxEntries="unbounded"
+              numEntriesParameter="LANNumberOfEntries">
+         <description>LAN parameters</description>
+         <component ref="LAN"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.LAN.{i}.Stats."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>LAN statistics</description>
+         <component ref="LANStats"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.RFTuner.{i}."
+              access="readOnly"
+              minEntries="0"
+              maxEntries="unbounded"
+              numEntriesParameter="RFTunerNumberOfEntries">
+         <description>Current RF tuner parameters</description>
+         <component ref="RFTuner"/>
+      </object>
+   </model>
+   <!--
+	
+	Component definitions
+	
+	--><component name="Device">
+      <parameter name="DeviceSummary" access="readOnly" forcedInform="true">
+         <description>As defined in TR-106a4 3.7</description>
+         <syntax>
+            <string>
+               <enumeration value="Device:1.0[](Baseline:1, X_NDS_COM_Device:1)"/>
+            </string>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="DeviceInfo">
+      <parameter name="Description" access="readOnly">
+         <description>A full description of the CPE device (human readable string).</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="256"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="DeviceStatus" access="readOnly">
+         <description>Current operational status of the device</description>
+         <syntax>
+            <string>
+               <enumeration value="Up"/>
+               <enumeration value="Initializing"/>
+               <enumeration value="Error"/>
+               <enumeration value="Disabled"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="HardwareVersion" access="readOnly" forcedInform="true">
+         <description>A string identifying the particular CPE model and version</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="64"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="Manufacturer" access="readOnly">
+         <description>The manufacturer of the CPE (human readable string).</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="64"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ManufacturerOUI" access="readOnly">
+         <description>Organizationally Unique Identifier of the device manufacturer</description>
+         <syntax>
+            <string>
+               <size minLength="6" maxLength="6"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ModelName" access="readOnly">
+         <description>Model name of the CPE (human readable string).</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="64"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ProductClass" access="readOnly">
+         <description>Used as an identifier of the CPE type
+
+TR-181i1 description:
+Identifier of the class of product for which the serial number applies. That is, for a given manufacturer, this parameter is used to identify the product or class of product over which the SerialNumber parameter is unique.
+This value MUST remain fixed over the lifetime of the device, including across firmware updates.
+Any change would indicate that it's a new device and would therefore require a BOOTSTRAP Inform.</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="64"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="SerialNumber" access="readOnly">
+         <description>Serial number of the CPE (the id used by the ACS to identify the STB.</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="64"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="SoftwareVersion" access="readOnly" forcedInform="true">
+         <description>Middleware version</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="UpTime" access="readOnly">
+         <description>Time in seconds since the CPE was last restarted.</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="HardDisk">
+      <parameter name="FreeUserQuota" access="readOnly">
+         <description>Amount of free space in User Quota in Megabytes</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="Manufacturer" access="readOnly">
+         <description>Manufacturer of the hard disk
+For ATA disks, this is encoded as the World wide name field, words 108-111 of ATA IDENTIFY DEVICE command response</description>
+         <syntax>
+            <hexBinary/>
+         </syntax>
+      </parameter>
+      <parameter name="ModelNumber" access="readOnly">
+         <description>Model number of the hard disk (as defined by ATA).</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="SerialNumber" access="readOnly">
+         <description>HDD Serial Number</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="Temperature" access="readOnly">
+         <description>Temperature of HDD (disk dependent) in Celsius -274 indicates missing value</description>
+         <syntax>
+            <int/>
+         </syntax>
+      </parameter>
+      <parameter name="UserQuotaSize" access="readOnly">
+         <description>Total size of User Quota in Megabytes</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="LAN">
+      <parameter name="DNSServers" access="readOnly">
+         <description>IP addresses of the DNS servers</description>
+         <syntax>
+            <list/>
+            <dataType ref="IPAddress"/>
+         </syntax>
+      </parameter>
+      <parameter name="DefaultGateway" access="readOnly">
+         <description>IP Address of default gateway</description>
+         <syntax>
+            <dataType ref="IPAddress"/>
+         </syntax>
+      </parameter>
+      <parameter name="IPAddress" access="readOnly">
+         <description>IP Address of LAN connection</description>
+         <syntax>
+            <dataType ref="IPAddress"/>
+         </syntax>
+      </parameter>
+      <parameter name="MACAddress" access="readOnly">
+         <description>MAC Address</description>
+         <syntax>
+            <dataType ref="MACAddress"/>
+         </syntax>
+      </parameter>
+      <parameter name="SubnetMask" access="readOnly">
+         <description>LAN Subnet Mask</description>
+         <syntax>
+            <dataType ref="IPAddress"/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="LANStats">
+      <parameter name="ConnectionUpTime" access="readOnly">
+         <description>Time in seconds since the L2 and L3 configuration completed successfully
+Specifically, the time since the L2 interface link has been established, and the IP address, default gateway and DNS servers have been assigned</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="TotalBytesReceived" access="readOnly">
+         <description>Total IP payload bytes received on this interface since CPE was rebooted</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="TotalBytesSent" access="readOnly">
+         <description>Total IP payload bytes sent on this interface since CPE was rebooted</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="TotalPacketsReceived" access="readOnly">
+         <description>Total number of IP packets received on this interface since CPE was rebooted</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="TotalPacketsSent" access="readOnly">
+         <description>Total number of IP packets sent on this interface since CPE was rebooted</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="ManagementServer">
+      <parameter name="ConnectionRequestPassword" access="readWrite">
+         <description>Password used to authenticate an ACS making a Connection Request to the CPE.
+When read, this parameter returns an empty string, regardless of the actual value.</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="256"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ConnectionRequestURL" access="readOnly" forcedInform="true">
+         <description>HTTP URL, as defined in [RFC3986], for an ACS to make a Connection Request notification to the CPE.
+Host portion of URL MUST be in the form WAN_ip_address:WAN_port, where:
+WAN_ip_address is a routable IP address on the WAN side
+WAN_port is a port number open on the WAN side</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="256"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ConnectionRequestUsername" access="readWrite">
+         <description>Username used to authenticate an ACS making a Connection Request to the CPE.</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="256"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ParameterKey" access="readOnly" forcedInform="true">
+         <description>ParameterKey provides the ACS a reliable and extensible means to track changes made by the ACS. See full definition in TR-181i1</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="32"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="PeriodicInformEnable" access="readWrite">
+         <description>Whether or not the CPE MUST periodically send CPE information to the ACS using the Inform method call.</description>
+         <syntax>
+            <boolean/>
+         </syntax>
+      </parameter>
+      <parameter name="PeriodicInformInterval" access="readWrite">
+         <description>The duration in seconds of the interval for which the CPE MUST attempt to connect with the ACS and call the Inform method if PeriodicInformEnable is true.</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="PeriodicInformTime" access="readWrite">
+         <description>An absolute time reference in UTC to determine when the CPE will initiate the periodic Inform method calls. Each Inform call MUST occur at this reference time plus or minus an integer multiple of the PeriodicInformInterval.</description>
+         <syntax>
+            <dateTime/>
+         </syntax>
+      </parameter>
+      <parameter name="URL" access="readWrite">
+         <description>URL, as defined in [RFC3986], for the CPE to connect to the ACS using the CPE WAN Management Protocol. 
+This parameter MUST be in the form of a valid HTTP or HTTPS URL.
+
+The host portion of this URL is used by the CPE for validating the ACS certificate when using SSL or TLS.</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="256"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="UpgradesManaged" access="readWrite">
+         <description>Indicates whether or not the ACS will manage upgrades for the CPE. If true, the CPE SHOULD NOT use other means other than the ACS to seek out available upgrades. If false, the CPE MAY use other means for this purpose.
+For this project, this is always false</description>
+         <syntax>
+            <boolean/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="RFTuner">
+      <parameter name="Frequency" access="readOnly">
+         <description>RF Frequency being tuned to, in kHz</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="Modulation" access="readOnly">
+         <description>Modulation scheme</description>
+         <syntax>
+            <string>
+               <enumeration value="4QAM"/>
+               <enumeration value="16QAM"/>
+               <enumeration value="32QAM"/>
+               <enumeration value="64QAM"/>
+               <enumeration value="128QAM"/>
+               <enumeration value="256QAM"/>
+               <enumeration value="1024QAM"/>
+               <enumeration value="QPSK"/>
+               <enumeration value="8PSK"/>
+               <enumeration value="OQPSK"/>
+               <enumeration value="16APSK"/>
+               <enumeration value="32APSK"/>
+               <enumeration value="NTSC-M"/>
+               <enumeration value="8VSB"/>
+               <enumeration value="16VSB"/>
+               <enumeration value="2VSB"/>
+               <enumeration value="4VSB"/>
+               <enumeration value="E8VSB"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="NetworkID" access="readOnly">
+         <description>Network ID</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="SignalQuality" access="readOnly">
+         <description>Bit error rate of the tuned signal, in errors per 10^-9 bits. 
+Valid only if Status is Locked</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="SignalStrength" access="readOnly">
+         <description>Signal strength of the tuned signal in dBm
+Valid only if Status is Locked</description>
+         <syntax>
+            <int/>
+         </syntax>
+      </parameter>
+      <parameter name="Status" access="readOnly">
+         <description>Whether the tuner is locked, has failed to achieve lock, is reporting an error, or is not being used by any job
+When the status is Not In Use, the other parameters in the RFTuner component have no meaning</description>
+         <syntax>
+            <string>
+               <enumeration value="Locked"/>
+               <enumeration value="Not Locked"/>
+               <enumeration value="Error"/>
+               <enumeration value="Not In Use"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="TSID" access="readOnly">
+         <description>Transport Stream ID</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+   </component>
+</dm:document>

@@ -1,0 +1,8 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/zappeur/Smakefile	$Revision: 1.1 $	$Date: 2006/05/03 16:07:52 $	Canal+Technologies"
+NOP
+
+SUBDIRS=	\
+	src
+
+SubDirs($(SUBDIRS))

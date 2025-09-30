@@ -1,0 +1,6 @@
+<BookingRequest>
+    <RequestType>BookBySched</RequestType>
+    <ConflictRes>true</ConflictRes>
+    <ProgLocator>locator:1:5:1:0:1:1:1</ProgLocator>
+    <BookingType>RECORD</BookingType>
+</BookingRequest>

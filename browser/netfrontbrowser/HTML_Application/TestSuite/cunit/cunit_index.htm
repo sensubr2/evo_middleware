@@ -1,0 +1,35 @@
+<html>
+<head>
+<style>
+body { font-family:Arial; }
+
+	a{color:orange;text-decoration:none;font:bold}
+	a:focus{color:cyan}
+</style>
+</head>
+
+<body onload="executeCUnit()" vlink="#ffcc00" alink="#ffcc00" bgcolor="#282828" link="#ffcc00" text="orange">
+<script src="file:/NDS_EXT/Ime.js">
+</script>
+<h2> CUnit Testing </h2>
+
+<script>
+function executeCUnit()
+{
+	try
+	{
+		document.getElementById('cunit').invokeCUnitTestCases();
+	}
+	catch(e)
+	{
+		alert("Error: " + e.message);
+	}
+}
+</script>
+
+<object id="cunit" type="application/x-nds-NFUnitTest">
+</object>
+
+<p> <a  href="../index.htm">Return to Previous Index</a></p>
+ </body>
+ </html>

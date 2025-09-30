@@ -1,0 +1,15 @@
+{
+  "package-id":"bundledapps",
+  "package-version":"01.00.02",
+  "package-name":"bundledapps",
+  "driver-version":"00.12.09",
+  "description":"AmazonPrime,Youtube",
+  "category":"OTT-APPS",
+  "squash_mount_root":"/CSP",
+  "package_custom_commands": {"post_install_cleanup": ["/data/csp_app/application/cobalt/cobalt"]},
+  "squash":"CSP",
+  "manifest-version":"2.0",
+  "package-type":"CORE",
+  "storage-mode":"flash",
+  "monitor":"true"
+}

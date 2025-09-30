@@ -1,0 +1,32 @@
+include exports.mk
+
+COMPONENT_O_FILES := $(patsubst %.c,%.o,$(wildcard *.c))
+COMPONENT_O_FILES += $(patsubst %.c,%.o,$(wildcard */*.c))
+COMPONENT_O_FILES += $(patsubst %.c,%.o,$(wildcard */wext_celeno/*.c))
+
+OBJECT_FILES := $(addprefix objs/, $(COMPONENT_O_FILES))
+
+CFLAGS = -Wall -fPIC -g -D$(ENDIAN) $(ADDITIONAL_FLAGS)
+INCS= -I inc -I ../inc
+
+CFLAGS += -DWIFI_DONGLE_CELENO
+
+.PHONY:all clean
+
+all: libwifi_helper.$(TARGET_LIBRARY_TYPE)
+	@echo "Done"
+
+libwifi_helper.a: $(OBJECT_FILES)
+	$(AR) -rcs $@ $(OBJECT_FILES)
+	
+libwifi_helper.so: $(OBJECT_FILES)
+	$(CC) -shared -o $@ $(OBJECT_FILES)
+
+objs/%.o:%.c
+	mkdir -p $(dir $@)
+	@echo Building $@
+	$(CC)  $(MAKE_ARGS) $(CFLAGS) $(INCS) -c $^ -o $@ 
+
+clean:
+	$(RM) -rf objs/*
+	$(RM) -f libwifi_helper.$(TARGET_LIBRARY_TYPE)

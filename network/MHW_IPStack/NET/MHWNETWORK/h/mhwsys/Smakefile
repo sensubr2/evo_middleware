@@ -1,0 +1,27 @@
+/**/#
+/**/#ident      "@(#)MHWNETWORK/h/mhwsys/Smakefile	$Revision: 1.1 $	$Date: 2004/01/30 19:09:47 $	Canal+Technologies"
+/**/#
+
+SFI=	\
+	callout.h	\
+	clist.h		\
+	domain.h	\
+	filio.h		\
+	fnv_hash.h	\
+	ioccom.h	\
+	mbuf.h		\
+	md5.h		\
+	protosw.h	\
+	queue.h		\
+	select.h	\
+	socket.h	\
+	socketvar.h	\
+	sockio.h	\
+	sysctl.h	\
+	uio.h
+
+SFL=
+
+Install($(SFI),$(INST_INCFLAGS),$(INCLUDEDIR)/mhwsys)
+
+Source(h,$(SFI) $(SFL))

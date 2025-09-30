@@ -1,0 +1,18 @@
+<?base-dir ../..>
+<?header-dir slim/private/widget/bondisecuritymgr>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?signature BONDI_POLICY_MODIFIER>
+<?hash-case sensitive>
+<?token-item-type TBONDIPolicyXMLModifierInfo>
+
+%struct TBONDIPolicyXMLModifierInfo_ {
+%	TToken fBase;	/* must be the first field */
+%};
+%typedef struct TBONDIPolicyXMLModifierInfo_ TBONDIPolicyXMLModifierInfo;
+
+scheme
+authority
+scheme-authority
+host
+path

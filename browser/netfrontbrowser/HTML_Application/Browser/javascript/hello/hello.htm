@@ -1,0 +1,57 @@
+<html>
+   <head><title>hello</title>
+      <script language="javascript">
+
+     
+      function change(index)
+      {
+         if(index == 1) document.getElementById("img2").src="access_logo.gif"; 
+         if(index == 2) document.getElementById("img2").src="logo_nds.gif";
+         if(index == 3){
+		 document.getElementById("imga").src="montagne.gif";
+		 }
+         if(index == 4) document.getElementById("imga").src="soleil.gif";
+      }
+      
+        
+      </script>
+	  <style>
+	  a {color:orange}
+	  </style>
+         
+   </head>
+<body bgcolor="#282828" text="orange">
+
+<table width="230">
+   <tr>
+      <td align="left">
+        <img id="img2" src="access_logo.gif">
+      </td>   
+   </tr>
+   <tr>
+   <td align="left">
+      <table width="100%">
+      <tr>
+         <td><a href="javascript:change(1);">access</a></td><td><a href="javascript:change(3);">climbing</a></td>
+      </tr>
+      <tr>
+         <br><br>
+         <td><a href="javascript:change(2);">NDS</a></td><td><a href="javascript:change(4);">sunset</a></td>
+      </tr>
+   </table>
+  </td>
+  </tr>      
+  <tr>      
+   <td valign="bottom">
+     <img id="imga" src="montagne.gif">
+   </td>
+     
+   </tr>
+
+</table>
+         
+
+
+</body>
+</html>
+

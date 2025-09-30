@@ -1,0 +1,33 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/Smakefile	$Revision: 1.5 $	$Date: 2006/10/18 17:18:52 $	Canal+Technologies"
+NOP
+
+if_CROSSNT
+SUBDIRS=		\
+	port		\
+	util
+
+else_CROSSNT
+
+if_LINUX
+SUBDIRS=	\
+	mhwcore		\
+	pppd		\
+	port		\
+	util		\
+	netinit
+else_LINUX
+
+SUBDIRS=	\
+	mhwcore		\
+	pppd		\
+	port		\
+	util		\
+	netinit		\
+	zappeur
+
+endif_LINUX
+endif_CROSSNT
+
+SubDirs($(SUBDIRS))
+

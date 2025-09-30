@@ -1,0 +1,10 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node>
+        <interface name="com.ivp.mw.vws">
+        <method name="closeConnection">
+                <arg name="reqID" type="u" direction="in"/>
+                <arg name="nwmDisconnect" type="b" direction="in"/>
+        </method>
+    </interface>
+</node>

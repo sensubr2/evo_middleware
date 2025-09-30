@@ -1,0 +1,139 @@
+/** @page Baseline Historycqlist List of CQs
+ * This page provides information about all the Baselines. Baseline
+ * information contains -
+ * Baseline Name, 
+ * CQs fixed in this baseline,
+ * Date on  which Baseline is created,
+ * Description of the Baseline.
+ *
+ *
+@verbatim
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_F77.0.1.MED
+ * CQ 2246085
+ * Date 27-Jan-15
+ * Description : MSCQ2246085 : To support wifi country region code in celeno wifi helper extension.
+ *				 - Updated EMEA countries regulatory domain as per CR130 document.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_F77.0.0.MED
+ * CQ 2246085
+ * Date 09-Jan-15
+ * Description : MSCQ2246085 : To support wifi country region code in celeno wifi helper extension.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_F69.0.3.REL
+ * CQ 1941018
+ * Date 04-Mar-14
+ * Description : MSCQ1941018 : Supporting WPA/WPA2-PSK non-ASCII key(64bytes hexa-digits) in celeno WIFI_HELPER
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_F69.0.2.REL
+ * CQ 1929916
+ * Date 27-Feb-14
+ * Description :  MSCQ1929916: WPS Pin method is not working
+ *                  - Fixed SIOCGIWAP ioctl failure by tuning re-try iteration count & delay. 
+ *                  - Corrected WPA-PSK debug prints.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_F69.0.0.MED
+ * CQ 1929916
+ * Date 31-Jan-14
+ * Description :  MSCQ1929916: WPS Pin method is not working
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_F67.0.0.REL
+ * CQ 1912077
+ * Date 24-Dec-13
+ * Description :  MSCQ1912077:[ASTRO_6A] WiFi icon is not displaying after reboot
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_F66.0.0.REL
+ * CQ 1907379
+ * Date 29-Oct-13
+ * Description :  MSCQ1907379: WPS PBC connection fails when sync button is pressed when 20 seconds.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_F65.0.0.MED
+ * CQ 1744003
+ * Date 30-Aug-13
+ * Description :  MSCQ1744003 : MSCQ1744003 : Adding support to build WIFI_HELPER library based on dongle type (CELENO/BROADCOM/BOTH)
+ * 					- Changed WIFI_HELPER shared library compliation procedure, for more details please refer "Readme.txt"
+ ******************************************************************************
+ */ 
+ 
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_F64.0.1.MED
+ * CQ 1738210
+ * Date 12-Aug-13
+ * Description :  MSCQ1738210 : Modifiying WIFI_HELPER component for making stub functions.
+ * 					- Added stub function for xwifi_get_connection_info()
+ ******************************************************************************
+ */ 
+
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_F64.0.0.MED
+ * CQ 1738210
+ * Date 06-Aug-13
+ * Description :  MSCQ1738210 : Modifiying WIFI_HELPER component for making stub functions.
+ ******************************************************************************
+ */ 
+
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_M_1.2
+ * CQ 1505590
+ * Date 26-Mar-13
+ * Description :  MSCQ1505590 : WiFi power control OFF failure after connecting to any AP with using celeno dongle
+ ******************************************************************************
+*/ 
+
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_M_1.1
+ * CQs 1492200 1482969 1500015
+ * Date 6-Mar-13
+ * Description :  1. MSCQ1492200 : Signal strength is showing very poor, when STB is connecting with WEP mode. 
+ *	    			  Some APs are sending the MAC address of the Wifi interface instead of the MAC address 
+ *                    of the AP in the EncryptionSettings of the WPS M8 message. In such cases, modified the 
+ *                    code to update the proper BSSID in the Credentials structure
+ *                2. MSCQ1482969 : WiFi Signal strength not displayed on rebooting STB after connecting to AP 
+ *                   with WPA2 security type.
+ *                3. MSCQ1500015 : Seg fault in WIFI manager thread when the compiler optimization enabled.
+ ******************************************************************************
+*/ 
+
+/**
+ ******************************************************************************
+ * Baseline WIFI_HELPER_M_1.0
+ * CQ 1482969
+ * Date 14-Feb-13
+ * Description :  MSCQ1489433 : Enhancing WiFi Helper to support both Celeno and Broadcom dongle for Newco.
+ *                  - Created inital version of WIFI_HELPER after merging Celeno and Broadcom dongle specific WIFI_HELPER MNTs.
+ ******************************************************************************
+*/
+

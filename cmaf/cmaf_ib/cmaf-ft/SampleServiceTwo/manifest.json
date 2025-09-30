@@ -1,0 +1,20 @@
+{
+    "package-id":"SampleService",
+    "package-version": "2.0",
+    "package-name": "SampleService",
+    "version": "1",
+    "description": "Sample Service with 2.0 versionwill be installed on old 1.0 version",
+    "manifest-version": "2.0",
+    "package-type": "CORE",
+    "program":"SampleService",
+    "monitor":"true",
+    "services":[
+        {"id":"SampleService",
+          "mime-type":"application/vnd.cisco.vss.qt",
+          "autostart":"true",
+          "onstop-timeout": "15"
+        }
+    ]
+}
+
+

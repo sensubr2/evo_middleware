@@ -1,0 +1,46 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/util/net/src/Smakefile	$Revision: 1.2 $	$Date: 2004/02/03 20:12:21 $	Canal+Technologies"
+NOP
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwNetUtilNet\"
+
+MYINCFLAGS=	\
+	$(INC_ROOT)	\
+	$(INC_LEVEL0)
+
+SFE=	\
+	inet_addr.c	\
+	inet_lnaof.c	\
+	inet_makeaddr.c	\
+	inet_netof.c	\
+	inet_network.c	\
+	inet_ntoa.c	\
+	linkaddr.c
+
+SFI=
+
+SF=	$(SFE) $(SFI)
+
+SFSTATIC=
+
+SFUNUSED=
+
+OF=	$(SF:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SFSTATIC))
+ProtoExport($(PROTOMHWUTILNET),$(SFE))
+#endif
+
+Archive(mhwnetutilnet,$(OF),NULL,$(SF))
+
+InstallLib(mhwnetutilnet)
+
+#if GEN_NET_PROT
+Install($(PROTOMHWUTILNET),$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+
+Depend($(SF))
+
+Source(src,$(SF) $(SFUNUSED))

@@ -1,0 +1,53 @@
+////////////////////////////////////////////////////////////////////////////////////////////
+//							Team.lnt file for the STORAGE_HELPER component		//
+//							Author: Santhanalakshmi Veerappan					//
+//							Group Leader: Kiran Jagannath 						//
+////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////////////////////////////////////
+//							Approved exclusions - say why, who approved, and when		//
+////////////////////////////////////////////////////////////////////////////////////////////
+
+//exit can be excluded in case of FUSION-OS component
+// Steve Taylor approval for exclusion Wed 04-Feb-2009 3:28 AM
+-esym(586,exit)
+
+////////////////////////////////////////////////////////////////////////////////////////////
+//							PC-Lint Problems - excluded pending resolution		//
+////////////////////////////////////////////////////////////////////////////////////////////
+
++rw(__builtin_va_list)
+
+-D__mips 
++libh(*.h)   
+-libdir(*\storage_helper\inc\*)   
+-libdir(*\storage_helper\src\*)   
+-libdir(*\STORAGE_HELPER\inc\*)  
+-libdir(*\STORAGE_HELPER\src\*) 
+
+
+////////////////////////////////////////////////////////////////////////////////////////////
+//							Exclusions for problems from other components		//
+////////////////////////////////////////////////////////////////////////////////////////////
+
+-emacro( {*}, WIFEXITED )
+-emacro( {*}, BLKGETSIZE64 )
+-emacro( {*}, BLKSSZGET)
+-emacro( {*}, WEXITSTATUS)
+-emacro( {*}, WIFSIGNALED)
+-emacro( {*}, WIFSTOPPED)
+-emacro( {*}, WTERMSIG )
+-emacro( {*}, WSTOPSIG )
+-emacro( {*}, HDIO_GETGEO)
+-emacro( {*}, BLKRRPART)
+-emacro( {*}, HDIO_DRIVE_RESET)
+-emacro( {*}, HDIO_DRIVE_CMD)
+-emacro( {*}, HDIO_DRIVE_TASK)
+-emacro( {*}, HDIO_DRIVE_TASKFILE)
+-emacro( {*}, DCACHE)
+-emacro( {*}, va_arg)
+-emacro( {*}, va_start)
+-emacro( {*}, va_end)
+
+-emacro( (*), KERNEL_VERSION)

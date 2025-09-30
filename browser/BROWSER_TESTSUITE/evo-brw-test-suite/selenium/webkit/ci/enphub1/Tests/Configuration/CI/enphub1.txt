@@ -1,0 +1,44 @@
+
+
+cp /NDS/libs/*.* /lib
+
+cd /NDS/drivers/LittleEndian/release/Modules
+insmod callisto_97346.ko
+insmod callisto_tuner.ko
+insmod callisto_periph.ko
+cd /NDS/drivers/LittleEndian/Scripts
+./jhmknods.sh
+./bumper bumper.cfg
+
+#export http_proxy=http://10.201.0.160:8080
+#export https_proxy=https://10.201.0.160:8080
+
+export LD_LIBRARY_PATH=/NDS/lib/:/NDS/drivers/LittleEndian/release/lib:$LD_LIBRARY_PATH 
+cd /NDS/bin
+export WKDBG=1
+export URL="http://10.197.35.239/"
+export QT_MEMORY_PROFILE_JSAPI=1
+ulimit -c unlimited
+
+
+
+
+           
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

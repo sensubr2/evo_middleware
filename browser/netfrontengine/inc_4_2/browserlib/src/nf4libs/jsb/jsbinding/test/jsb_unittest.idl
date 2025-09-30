@@ -1,0 +1,33 @@
+/* NOTE: This file is shared by several tests. So if you modified this file, execute not only idl2c.py but also idlcopy.py. */
+
+interface UnitTest {
+    void assert(in boolean condition);
+    void assert_msg(in boolean condition, in DOMString message);
+    void print(in DOMString message);
+    [Progressive]
+    void quit();    /* quit eventloop */
+    [Progressive]
+    void sleep();    /* sleep task */
+};
+
+class jsbFUnitTest : UnitTest {
+    _constructor jsbFUnitTest *(jsbFHostContext *in_hostcontext);
+    sii_inline {
+        jsbFHostContext *fHostContext;
+        sii_int fAssertCount;
+    };
+    _native sii_int getAssertCount();
+};
+
+interface UnitTestConstructor {
+    readonly attribute UnitTest _ut;
+};
+
+class jsbFUnitTestConstructor : UnitTestConstructor {
+    _constructor void();
+    sii_inline {
+        jsbFUnitTest *fUnitTest;
+    };
+    _native sii_int getAssertCount();
+    _require peekHostContext;
+};

@@ -1,0 +1,6 @@
+<TestConflictRes>
+    <SessionHandle>3</SessionHandle>
+    <BookingId>3</BookingId>
+    <BookingId>12</BookingId>
+    <BookingId>100</BookingId>
+</TestConflictRes>

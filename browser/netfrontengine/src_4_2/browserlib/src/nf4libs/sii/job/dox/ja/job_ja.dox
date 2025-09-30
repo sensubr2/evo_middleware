@@ -1,0 +1,740 @@
+/* -*- mode: c; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * vim: set sw=4 et :
+ *
+ * Copyright(c) 2009 ACCESS CO., LTD. All rights reserved.
+ *
+ */
+
+/**
+@defgroup job Job
+
+ここでは、Jobモジュールについて記述する。
+
+@par 目次:
+<dl>
+  <dt>@ref job_overview</dt>
+  <dd>ジョブの概念と並列処理について</dd>
+  <dt>@ref job_coding</dt>
+  <dd>ジョブを使用したコーディングの方法について</dd>
+  <dt>@ref job_diff</dt>
+  <dd>NetFront v3.5との違いについて</dd>
+</dl>
+
+@author Masayuki Nagamachi <Masayuki.Nagamachi@access-company.com>
+@date 2009-11-23
+
+@section job_overview 概要
+
+Jobモジュールは、以下の２つの機能を提供する。
+
+- ジョブの抽象表現
+- 協調的マルチタスク処理のフレームワーク
+
+@subsection job_overview_job ジョブとは？
+
+NetFront v4において、ジョブは、ブラウザエンジン内で並列に処理される計算の論理的な単位である。ジョブは、スレッドを使用するようなプリエンプティブマルチタスクシステム上ではなく、ファイバを使用するような協調的マルチタスクシステム上で実行される。
+
+ジョブは、以下の３つの状態を持つ。
+
+- 実行中
+- 実行待ち
+- スリープ
+
+上記の状態は、一般的なプロセスの状態、および状態遷移に類似しているため、ここでは説明を割愛する。プロセスの状態については、@ref job_referencesの"Process states"を参照すること。
+
+一般的なプロセスの状態との違いは、実行中の扱いである。ジョブは、一般的なプロセスとは異なり、実行中のレジスタおよびスタックの状態を保存しない（メモリ空間の状態は除外する）。これら実行中の状態（Continuation）は、ジョブを使用する開発者がヒープ上に保存しなければならない。これは、一般的なプロセスのコンテキストスイッチにおけるコンテキストの退避を、開発者が実装することとほぼ等価である。このように、開発者がジョブの実行状態を管理する方法（この方法が唯一の方法ではない）を採用することで、Jobモジュールは、シングルスレッド環境においても並列処理を可能としている。
+
+ジョブは、処理を遅延実行するためのものではない。確かに、ジョブを使用することで処理を遅延実行することが可能であるが、そのためにジョブを使用するのは誤りである。遅延実行を行う場合は、開発者は、ジョブを使用せず、別の機構を使用すること。
+
+@subsection job_overview_multitask 協調的マルチタスク
+
+開発者は、ジョブを使用することで並列処理が可能となる。ジョブを使用した並列処理は、一般的に協調的マルチタスクと呼ばれているものに類似している。
+
+プリエンプティブマルチタスクとは異なり、協調的マルチタスクにおいては、実行中のタスクが明示的にCPUリソースを他のタスクに明け渡すことを宣言（yield）しなければならない。@ref job_referencesのファイバを参照すること。これと同様に、ジョブを使用する開発者は、他のジョブにCPUリソースを明け渡すコードをプログレス関数に記述しなければならない。ジョブを用いたコーディングの方法については、@ref job_codingを参照すること。
+
+ジョブの切り替えはプログレス単位で行われる。そのため、Jobモジュールは、単位時間のジョブの並列度を保証しない。並列度は各ジョブのプログレス関数の実装内容に依存する。
+
+@section job_coding ジョブを用いたコーディング
+
+ここでは、ジョブを用いたコーディングの方法について記述する。
+
+@subsection job_coding_sched ジョブスケジューラ
+
+ジョブを使用する前に、ジョブスケジューラを初期化しなければならない。ジョブスケジューラの初期化は、::FJobScheduler_Initialize()で行う。
+
+@code
+FVarBag *vbag;
+FJobScheduler *sched;
+
+ok = FJobScheduler_Initialize(sched, vbag);
+if (!ok) {
+    // fatal error
+    return;
+}
+
+FJobScheduler_SetUserData(sched, sii_reint_cast(sii_opaque, user));
+FJobScheduler_SetWakeupProc(sched, wakeup);
+FJobScheduler_SetCheckYieldingProc(sched, check_yielding);
+@endcode
+
+ジョブスケジューラは、メモリ確保に使用する::FVarBagオブジェクトを必要とする。初期化済みの::FVarBagオブジェクトを渡すこと。
+
+開発者は、ジョブスケジューラにウェイクアップコールバック関数を設定しなければならない。ウェイクアップコールバック関数の設定は、::FJobScheduler_SetWakeupProc()で行う。ウェイクアップコールバック関数が呼び出された場合、::FJobScheduler_Progress()の呼び出しが開始される。
+
+@code
+void
+wakeup(sii_opaque in_userdata)
+{
+    // FJobScheduler_Progress()の呼び出しを開始
+}
+@endcode
+
+ジョブの実行。
+
+@code
+do {
+    state = FJobScheduler_Progress(sched);
+} while (state & SII_BUSY);
+@endcode
+
+ジョブスケジューラの終了。全てのジョブを削除した後で::FJobScheduler_Finalize()を呼び出すこと。
+
+@code
+FJobScheduler_Finalize(&sched);
+@endcode
+
+@subsection job_coding_userdata ユーザデータ
+
+ジョブを使用するクラスの実装者は、通常、ジョブにユーザデータとして設定する構造体を定義する。このユーザデータは、以下のような情報を保持する。
+
+@code
+struct {
+    FJob *fJob;
+
+    // arguments
+    ...
+
+    // return value
+    ...
+
+    // continuation
+    ...
+};
+@endcode
+まず、ジョブを使用するクラスは、必ずジョブのインスタンスを保持するメンバ変数を持たなければならない。上記の例では、メンバ変数fJobがこれに該当する。このメンバ変数は、ジョブの開始、ジョブの中断確認、ジョブの破棄を行うために必要である。
+
+次に、ジョブを使用するクラスは、プログレス関数の引数、および戻り値を格納するためのメンバ変数を持つ場合がある。プログレス関数::FJob_ProgressProcは、ジョブのインスタンスのみを引数としているため、処理に必要な引数はユーザデータにあらかじめ設定しておかなければならない。戻り値についても同様である。
+
+最後に、ジョブを使用するクラスは、プログレスの状態を保持するためのメンバ変数（Continuation）を持つ場合がある。ジョブが完了する前にプログレス関数から抜ける場合があり、ジョブを再開するために必要な情報をどこかに保持しておく必要がある。プログレスの状態変数は、ジョブの内容によって異なるため、FJobクラスはプログレスの状態変数を保持しない。そのため、プログレスの状態変数は、ジョブを使用するクラスで保持する。
+
+ジョブおよびプログレスの状態を保持するためのメンバ変数は、クラスの非公開メンバ変数とすること。さらに、外部からこれらのメンバ変数を参照および設定する関数を極力作成しないこと。これらのメンバ変数は、抽象的な計算機械のレジスタやスタックなどに相当する。外部からこれらのメンバ変数を参照し、分岐を行うようなコードを書いたり、外部からこれらのメンバ変数を設定することは、並列プログラミングの観点からふさわしくない。
+
+ジョブを使用するクラスの実装者は、上記のメンバ変数を明確に分けてコーディングすること。これは、ソースコードの可読性と保守性の向上のためである。
+
+これ以降の説明は、N番目のフィボナッチ数を返すクラスを用いて説明を行う。
+
+@code
+// N番目のフィボナッチ数を計算するクラス
+struct FFibonacci_ {
+    FJob *fJob;
+
+    // arguments
+    sii_int fN; // 計算するフィボナッチ数の番号
+
+    // continuation
+    sii_int fI;
+    sii_int fFibonacci[2];
+};
+
+FFibonacci *fib;
+FJob *job;
+@endcode
+
+ジョブは、プロセスなどに該当する実行状態を表現するための構造である。そのため、通常、ジョブとジョブスケジューラがシーケンス図に現れることはない。しかし、説明の都合上、以降のシーケンス図にはジョブとジョブスケジューラのライフラインを記述してある。通常のシーケンス図では、ジョブを使用するクラス（以降のシーケンス図におけるUserがこれに該当する）のライフラインを使用し、並列処理が行われていることが理解できるように記述すること。
+
+@subsection job_coding_new ジョブの生成
+
+ジョブを使用する場合は、まずジョブを生成しなければならない。ジョブの生成は、ジョブを使用するクラスのインスタンスを生成するタイミングでもよいし、ジョブを使用する直前でも構わない。
+
+@image html job_sequence_new.png
+
+ジョブの生成関数::FFJobScheduler_NewJob()は、以下の２つを引数とする。
+
+- ジョブスケジューラ
+- プログレス関数
+
+@code
+job = FJobScheduler_NewJob(sched, FFibonacci_Progress);
+if (job == sii_nil) {
+    sii_memory_free(fib);
+    return sii_false;
+}
+@endcode
+
+ジョブを使用するクラスの実装者は、何らかの方法でジョブスケジューラを取得しなければならない。ジョブの生成後はジョブスケジューラを必要としないため（ジョブがジョブスケジューラへの参照を保持しているため）、ジョブを使用するクラスは、ジョブスケジューラを保持し続ける必要はない。
+
+プログレス関数を指定せずジョブを生成することはできない。そのため、ジョブを使用するクラスの実装者は、必ずプログレス関数を実装しなければならない。プログレス関数の名前は、デバッグ情報として使用される。プログレス関数の名前を取得する方法としてプリプロセッサを使用しているため、ジョブの生成関数に対してプログレス関数を直接指定すること。以下のように間接的に指定しないこと。
+
+@code
+FJob_ProgressProc proc = FFibonacci_Progress;
+
+// このように間接的にプログレス関数を指定してはいけない
+job = FJobScheduler_NewJob(sched, proc);
+...
+@endcode
+
+ジョブを使用するクラスの実装者は、必要に応じて以下の設定を行う。
+
+- ユーザデータの設定
+- 優先度の設定
+
+大抵の場合は、ジョブを使用するクラスの実装者は、ユーザデータを設定する必要がある。ユーザデータは、sii_opaque型に明示的にキャストして設定すること。
+
+@code
+FJob_SetUserData(job, sii_reint_cast(sii_opaque, fib));
+@endcode
+
+ジョブの優先度の設定は、デッドロックに陥る危険性があるため、使用しないこと。ジョブの優先度の設定は、実行時の統計情報が取れた後、きちんと検討したうえで設定を行うものとする。
+
+新しく生成されたジョブは、休止状態としてジョブスケジューラに登録される。そのため、ジョブを開始するまでプログレス関数が呼び出されることはない。
+
+@subsection job_coding_start ジョブの開始
+
+ジョブの生成と設定が完了したら、ジョブを開始する。
+
+@image html job_sequence_start.png
+
+開始するジョブを引数とし、ジョブの開始関数::FJob_Start()を呼び出す。
+
+@code
+fib->fJob =  job;
+FJob_Start(job);
+@endcode
+
+現在のJobモジュールは、ジョブを検索する機能を実装していない。そのため、ジョブを開始する前に、ユーザデータにジョブを設定することを推奨する。これは、何らかの原因によりジョブを停止しなければならなくなったときにジョブが必要となるからである。
+
+開始されたジョブは、優先度に応じて実行待ちリストに登録される。登録後に、::FJobScheduler_WakeupProc()コールバック関数が呼び出され、ジョブスケジューラが休止状態の場合は::FJobScheduler_Progress()の呼び出しが開始される。
+
+@subsection job_coding_progress ジョブの実行
+
+ジョブが実行されると、指定したプログレス関数が呼び出される。
+
+@image html job_sequence_progress.png
+
+開発者は、プログレス関数の最初に実行状態の復元を行わなければならない。一般的なプロセスと異なり、プログレスモデルではプログラムスタックは保存されない。そのため、前回の実行状態を大域変数、またはヒープ上に保存し、次回の実行時に復元しなければならない。通常、実行状態の保存先としてユーザデータを使用する。非常に単純なジョブであれば、プログレス関数の最初に::FJob_UserData()によりユーザデータを取得するだけで、実行状態を復元することが可能である。
+
+@code
+...
+fib = FJob_UserData(job);
+...
+@endcode
+
+複雑なジョブの場合は、ユーザデータを取得するだけでは実行状態を復元できず、ユーザデータに保存した状態変数を参照し、数回の関数呼び出しを行わなければならない場合もある。実行状態の復元のためにどのような処理が必要かについては実装依存であるためこれ以上は記述しないが、とにかく、開発者は何らかの手順に従い、実行状態を復元すること。
+
+実行状態の復元が完了したら、前回の続きの処理を行う。
+
+@code
+...
+@endcode
+
+@subsection job_coding_control ジョブの実行制御
+
+プログレス関数の実行中に発生するユーザ操作に対する応答性確保などのために、プログレス関数は、ある程度実行するたびにリターンしなければならない。プログレス関数からリターンするかどうかを判断するために、開発者は::FJob_CheckControl()を使用すべきである。::FJob_CheckControl()は、実行待ちの他のジョブの状態や、アプリケーションの状態をもとに、ジョブの実行制御情報を返す。
+
+@image html job_sequence_control.png
+
+ジョブの実行期間の長さは、モジュールごとに決定すること。その際に、開発者は、::FJob_CheckControl()の結果をヒント情報として使用すべきである。
+
+@code
+// ジョブの実行制御は処理内容に依存するため、これは一例にすきない。
+control = FJob_CheckControl(job);
+if (control != FJob_CONTROL_CONTINUE) {
+    FFibonacci_SaveContinuation(fib, i);
+    if (yield & (FJob_CONTROL_YIELD | FJob_CONTROL_SHOULDYIELD)) {
+        return FJob_POLL_YIELD;
+    }
+    return FJob_POLL_CONTINUE;
+}
+
+// continue the job
+@endcode
+
+開発者は、::FJob_CheckControl()の戻り値以外の情報を使用して、ジョブの実行制御を行ってもよい。例えば、プログレス関数の最大滞在時間を確認する機能を実装してもよい。
+
+@subsection job_coding_done ジョブの完了
+
+ジョブが完了したら、プログレス関数から::FJob_POLL_DONEを返す。プログレス関数から::FJob_POLL_DONEが返されると、ジョブスケジューラはジョブを削除する。そのため、開発者は、プログレス関数から::FJob_POLL_DONEを返す前に、ユーザデータを削除するか、ユーザデータに格納した状態変数をクリアすること。
+
+@image html job_sequence_done.png
+
+@code
+if (fib->fI == fib->fN) {
+    return FJob_POLL_DONE;
+}
+@endcode
+
+エラーが発生し、ジョブを継続できなくなった場合も完了としてあつかうこと。Jobモジュールはジョブのエラー処理のためのフレームワークを提供しない。そのため、ジョブの実行時に発生したエラーは、ジョブを使用するクラスにおいて実装すること。
+
+@subsection job_coding_continue ジョブの継続
+
+ジョブを継続する場合は、プログレス関数から::FJob_POLL_CONTINUEを返す。プログレス関数から::FJob_POLL_CONTINUEが返された場合は、ジョブスケジューラはジョブの再スケジュールを行わない。優先度の高い他のジョブが存在しない場合は、再びこのジョブが実行される。アプリケーションに制御を戻す必要があるため::FJobScheduler_Progress()からリターンしないといけないが、現在のジョブを継続して実行したい場合に使用する。
+
+@image html job_sequence_continue.png
+
+@subsection job_coding_yield ジョブの中断
+
+ジョブを中断する場合は、プログレス関数から::FJob_POLL_YIELDを返す。プログレス関数から::FJob_POLL_YIELDが返されると、ジョブスケジューラはジョブを中断する。中断されたジョブは、優先度付き実行待ちリストの同じ優先度のジョブの最後に移され、他のジョブにCPUリソースを割り当て可能となる。
+
+@image html job_sequence_yield.png
+
+@subsection job_coding_sleep ジョブの休止
+
+外部リソースの取得待ちや他の処理の完了待ちとなった場合は、プログレス関数から::FJob_POLL_SLEEPを返し、ジョブを休止する。
+
+@image html job_sequence_sleep.png
+
+Jobモジュールは、休止中のジョブを再開するためのフレームワークを提供しない。ジョブの再開は、ジョブを使用するクラスにおいて実装し、::FJob_Start()を呼び出すこと。
+
+@subsection job_coding_delete ジョブの削除
+
+何らかの理由により、ジョブが完了する前に、ジョブを削除しなければならない場合がある。このような場合は、::FJob_Delete()を呼び出す。
+
+@image html job_sequence_delete.png
+
+@section job_diff NetFront Browser v3.5との違い
+
+NetFront Browser v3.5のTBrowser_AllProgress()には、２つの問題があった。
+
+第１の問題は、ブロッキング時間が長いことである。NetFront Browser v3.5では、すべての処理はTBrowser_AllProgress()という１つの巨大なプログレス関数によって実行されていた。TBrowser_AllProgress()はすべての処理を行うため、自然とブロッキング時間が長くなり、その結果、アプリケーションにおける応答性に大きな影響を与えていた。
+
+第２の問題は、ポーリング実行モデルに関係する。NetFront Browser v3.5の実行モデルは、TBrowser_AllProgress()によるポーリングを基本としていた。このポーリング実行モデルのため、アプリケーションは、定期的にTBrowser_AllProgress()を呼び出さなければならなかった。その結果、システムは、プラットフォーム上で実行している他のタスクにCPUリソースを効果的に割り当てることが容易ではなかった。加えて、TBrowser_AllProgress()を呼び出すたびに、無駄な処理が実行される場合があった。
+
+@image html job_changes_nfb3.png "NetFront Browser v3.5"
+
+NetFront Browser v4は、この２つの問題を改善する。
+
+第１の問題に対して、NetFront Browser v4は、１回の::FJobScheduler_Progress()の呼び出し時に実行するジョブの数を調整することで改善する。TBrowser_AllProgress()で実行されるジョブに該当するものの個数は固定数であったが、::FJobScheduler_Progress()で実行されるジョブの個数は可変数である。また、NetFront Browser v4は、::FJobScheduler_CheckYieldingProc()を使用し、アイドル時にはブロッキング時間を長くして多くのジョブを実行し、ユーザ操作時には応答性を確保するため実行するジョブ数を減らすことができる。
+
+第２の問題に対して、NetFront Browser v4は、実行モデルをポーリングモデルからイベント駆動モデルに変更することで改善する。NetFront Browser v4では、アプリケーションは、外部リソースの状態変化を確認するためのポーリングを行う必要はない。NetFront Browser v4では、外部リソースの状態変化は、ピア層に渡されるコールバック関数を通して、イベントとして通知される。そして、この外部リソースの状態変化に関係するジョブのみの休止状態が解除され、実行されるようになる。その結果、システムは、プラットフォーム上で実行している他のタスクに効果的にCPUリソースを割り当てることが容易となり、ブラウザアプリケーションを含むシステム全体のパフォーマンスが向上する。
+
+@image html job_changes_nfb4.png "NetFront Browser v4.0"
+
+以下は、Jobモジュールが提供する機能に関する、NetFront Browser v3.5とNetFront Browser v4の比較表である。
+
+<table class="acsTable">
+  <tr>
+    <th></th>
+    <th>NetFront Browser v3.5</th>
+    <th>NetFront Browser v4</th>
+  </tr>
+  <tr>
+    <th>スレッドセーフか？</th>
+    <td>No</td>
+    <td>No</td>
+  </tr>
+  <tr>
+    <th>リエントラントか？</th>
+    <td>No</td>
+    <td>No</td>
+  </tr>
+  <tr>
+    <th>協調的マルチタスクの実現方法</th>
+    <td>TBrowser_AllProgress()による、呼び出し順番が固定されたプログレスモデル</td>
+    <td>ジョブによる、呼び出し順番が固定されていないプログレスモデル</td>
+  </tr>
+  <tr>
+    <th>イベント通知時の動作</th>
+    <td>TBrowser_AllProgress()にて、通知されたイベントと無関係の処理も実行される</td>
+    <td>通知されたイベントに関係する処理のみを実行可能</td>
+  </tr>
+</table>
+
+<!--e583cfdc--></div>
+
+@section job_references 参考文献
+
+<dl>
+  <dt><b>Task</b></dt>
+  <dd>http://en.wikipedia.org/wiki/Task_(computers)</dd>
+  <dt><b>Fiber</b></dt>
+  <dd>http://en.wikipedia.org/wiki/Fiber_(computer_science)</dd>
+  <dt><b>Thread</b></dt>
+  <dd>http://en.wikipedia.org/wiki/Thread_(computing)</dd>
+  <dt><b>Process states</b></dt>
+  <dd>http://en.wikipedia.org/wiki/Process_states</dd>
+  <dt><b>Cooperative Multitasking</b></dt>
+  <dd>http://en.wikipedia.org/wiki/Computer_multitasking#Cooperative_multitasking.2Ftime-sharing</dd>
+  <dt><b>Continuation</b></dt>
+  <dd>http://en.wikipedia.org/wiki/Continuation</dd>
+</dl>
+*/
+
+/*@{*/
+
+/**
+@enum FJob_POLL_
+
+ジョブの継続状態。
+*/
+
+/**
+@var FJob_POLL FJob_POLL_DONE
+
+ジョブの完了。
+*/
+
+/**
+@var FJob_POLL FJob_POLL_CONTINUE
+
+ジョブの継続。
+*/
+
+/**
+@var FJob_POLL FJob_POLL_YIELD
+
+ジョブの中断。
+*/
+
+/**
+@var FJob_POLL FJob_POLL_SLEEP
+
+ジョブの休止。
+*/
+
+/**
+@struct FJob_
+
+ブラウザエンジン内のジョブを表現するクラス。
+
+FJobクラスは、ブラウザエンジン内のジョブを表現する。
+
+@image html job_class.png "クラス図"
+*/
+
+/**
+@typedef sii_int (*FJob_ProgressProc)(FJob *self)
+
+@brief プログレス関数。
+
+@param self
+ジョブインスタンス。
+
+@retval ::FJob_POLL_DONE
+ジョブの完了。
+@retval ::FJob_POLL_CONTINUE
+ジョブの継続。
+@retval ::FJob_POLL_YIELD
+ジョブの中断。
+@retval ::FJob_POLL_SLEEP
+ジョブの休止。
+
+@details
+プログレス関数。@n
+@n
+開発者は、::FJob_Delete()をプログレス関数内で呼び出さないこと。この行為は、インスタンスのメソッド内でインスタンスを削除することに等しいためである。ジョブを削除したい場合には、FJob_POLL_DONEを返すこと。
+*/
+
+/**
+@fn void FJob_Delete(FJob *self)
+
+@brief ジョブの削除。
+
+@param self
+ジョブインスタンス。
+
+@return なし。
+
+@details
+ジョブを削除する。@n
+@n
+開発者は、本関数をプログレス関数内で呼び出さないこと。この行為は、インスタンスのメソッド内でインスタンスを削除することに等しいためである。
+*/
+
+/**
+@fn void FJob_SetPriority(FJob *self, sii_int in_priority)
+
+@brief 優先度の設定。
+
+@param self
+ジョブインスタンス。
+@param in_priority
+優先度。
+
+@return なし。
+
+@details
+優先度を設定する。
+*/
+
+/**
+@def FJob_SetUserData(self, in_userdata)
+
+@brief ユーザデータの設定。
+
+@param self
+ジョブインスタンス。
+@param in_userdata
+ユーザデータ。
+
+@return なし。
+
+@details
+ユーザデータを設定する。
+*/
+
+/**
+@def FJob_UserData(self)
+
+@brief ユーザデータの取得。
+
+@param self
+ジョブインスタンス。
+
+@return ユーザデータ。
+
+@details
+ユーザデータを取得する。
+*/
+
+/**
+@fn void FJob_Start(FJob *self)
+
+@brief ジョブの開始。
+
+@param self
+ジョブインスタンス。
+
+@return なし。
+
+@details
+ジョブを開始する。
+*/
+
+/**
+@fn sii_int FJob_CheckControl(FJob *self)
+
+@brief ジョブの中断の確認。
+
+@param self
+ジョブインスタンス。
+
+@return FJob_CONTROL_XXXの論理和。
+
+@details
+ジョブの中断を確認する。@n
+@n
+本関数は、プログレス関数の中でのみ呼び出しが可能である。それ以外の場所から本関数を呼び出した場合の動作は、一切保証しない。@n
+@n
+本関数の戻り値は以下の論理和である。@n
+@n
+<dl>
+  <dt><b>FJob_CONTROL_BREAK</b></dt>
+  <dd>アプリケーションに制御を戻す</dd>
+  <dt><b>FJob_CONTROL_YIELD</b></dt>
+  <dd>ジョブの中断の要求</dd>
+  <dt><b>FJob_CONTROL_SHOULDYIELD</b></dt>
+  <dd>ジョブの中断の推奨</dd>
+</dl>
+@n
+本関数の戻り値は推奨動作を意味し、実際の動作は本関数の呼び出し元のプログレス関数の実装に依存する。ただし、本関数から::FJob_CONTROL_BREAKおよび::FJob_CONTROL_YIELDが返された場合は、ユーザ応答性に影響するため、極力推奨動作に従うこと。
+*/
+
+/**
+@struct FJobScheduler_
+
+ジョブスケジューラクラス。
+
+FJobSchedulerクラスは、ブラウザエンジン内のジョブを管理し、その実行を制御する。
+*/
+
+/**
+@typedef void (*FJobScheduler_WakeupProc)(sii_opaque in_userdata)
+
+@brief ジョブスケジューラのウェイクアップコールバック関数。
+
+@param in_userdata
+ユーザデータ。
+
+@return なし。
+
+@details:
+ジョブスケジューラのウェイクアップコールバック関数。
+*/
+
+/**
+@typedef sii_bool (*FJobScheduler_CheckYieldingProc)(sii_opaque in_userdata)
+
+@brief ジョブスケジューラの中断確認コールバック関数。
+
+@param in_userdata
+ユーザデータ。
+
+@retval sii_true
+中断。
+@retval sii_false
+継続。
+
+@details
+ジョブスケジューラの中断確認コールバック関数。
+*/
+
+/**
+@fn sii_bool FJobScheduler_Initialize(FJobScheduler *self, FVarBag *in_vbag)
+
+@brief ジョブスケジューラの初期化。
+
+@param self
+ジョブスケジューラインスタンス。
+@param in_vbag
+アロケータインスタンス。
+
+@retval sii_true
+正常終了。
+@retval sii_false
+異常終了。
+
+@details
+ジョブスケジューラを初期化する。
+*/
+
+/**
+@fn void FJobScheduler_Finalize(FJobScheduler *self)
+
+@brief ジョブスケジューラの終了。
+
+@param self
+ジョブスケジューラインスタンス。
+
+@return なし。
+
+@details
+ジョブスケジューラを終了する。
+*/
+
+/**
+@def FJobScheduler_SetUserData(self, in_userdata)
+
+@brief ユーザデータの設定。
+
+@param self
+ジョブスケジューラインスタンス。
+@param in_userdata
+ユーザデータ。
+
+@return なし。
+
+@details
+ユーザデータを設定する。
+*/
+
+/**
+@def FJobScheduler_GetUserData(self)
+
+@brief ユーザデータの取得。
+
+@param self
+ジョブスケジューラインスタンス。
+
+@return ユーザデータ。
+
+@details
+ユーザデータを取得する。
+*/
+
+/**
+@def FJobScheduler_SetWakeupProc(self, in_proc)
+
+@brief ウェイクアップコールバック関数の登録。
+
+@param self
+ジョブスケジューラインスタンス。
+@param in_proc
+ウェイクアップコールバック関数。
+
+@return なし。
+
+@details
+ウェイクアップコールバック関数を登録する。@n
+@n
+ジョブスケジューラの使用者は、本関数を呼び出し、必ずウェイクアップコールバック関数を登録すること。
+*/
+
+/**
+@def FJobScheduler_SetCheckYieldingProc(self, in_proc)
+
+@brief 中断確認コールバック関数の登録。
+
+@param self
+ジョブスケジューラインスタンス。
+@param in_proc
+中断確認コールバック関数。
+
+@return なし。
+
+@details
+中断確認コールバック関数を登録する。
+*/
+
+/**
+@def FJobScheduler_NewJob(self, in_proc)
+
+@brief ジョブの生成。
+
+@param self
+ジョブスケジューラインスタンス。
+@param in_proc
+プログレス関数。
+
+@return ジョブインスタンス。
+
+@details
+ジョブを生成する。
+*/
+
+/**
+@fn sii_int FJobScheduler_Progress(FJobScheduler *self)
+
+@brief ジョブのブログレス処理の実行。
+
+@param self
+ジョブスケジューラインスタンス。
+
+@return 実行状態。
+
+@details
+ジョブのプログレス処理を実行する。
+*/
+
+/*@}*/
+
+/* member variables of FJob */
+
+/**
+@var FJob::fSched
+
+ジョブを管理しているジョブスケジューラ。
+*/
+
+/**
+@var FJob::fPriority
+
+ジョブの優先度。
+*/
+
+/**
+@var FJob::fUserData
+
+ユーザデータ。
+*/
+
+/**
+@var FJob::fProgressProc
+
+プログレス関数。
+*/
+
+/**
+@var FJob::fFinalizeProc
+
+ジョブの終了コールバック関数。
+*/

@@ -1,0 +1,22 @@
+/* Supported style properties */
+
+/* Centered 40pt heading */
+H3 {text-align: center; font-size: 40pt; font-family: Swiss}
+
+/* Light green paragraph text */
+P {color: lightgreen}
+
+/* Swiss font paragraph text */
+P {font-family: Swiss}
+
+/* Italic list items */
+LI {font-style: italic}
+
+/* Bold anchors */
+A {font-weight: bold}
+
+/* Background colour */
+P {background-color: purple}
+
+
+

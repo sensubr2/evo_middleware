@@ -1,0 +1,64 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/pppd/src/Smakefile	$Revision: 1.4 $	$Date: 2004/05/18 12:58:54 $	Canal+Technologies"
+NOP
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwNetPppd\"
+
+MYCPPFLAGS+=	\
+	-DNO_DRAND48	\
+	-DDEBUGCHAP	\
+	-DDEBUGMAIN	\
+	-DDEBUGIPCP
+
+NOP#-DDEBUGFSM -DDEBUGSYS -DDEBUGLCP -DDEBUGCHAP# -DNO_AUTHENTICATION
+
+MYINCFLAGS=	\
+	$(INC_ROOT)	\
+	$(INC_LEVEL0)
+
+SFE=	\
+	auth.c		\
+	cbcp.c		\
+	ccp.c		\
+	chap.c		\
+	fsm.c		\
+	ipcp.c		\
+	ipxcp.c		\
+	lcp.c		\
+	magic.c		\
+	upap.c		\
+	sys_bsd.c	\
+	options.c	\
+	cb_scheduler.c	\
+	debug.c		\
+	main.c
+
+SFI=
+
+SF=	$(SFE) $(SFI)
+
+SFSTATIC=
+
+SFUNUSED=	\
+	demand.c	\
+	chap_ms.c
+
+OF=	$(SF:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SFSTATIC))
+ProtoExport($(PROTOMHWNETPPPD),$(SFE))
+#endif
+
+Archive(mhwnetpppd,$(OF),NULL,$(SF))
+
+InstallLib(mhwnetpppd)
+
+#if GEN_NET_PROT
+Install($(PROTOMHWNETPPPD),$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+
+Depend($(SF))
+
+Source(src,$(SF) $(SFUNUSED))

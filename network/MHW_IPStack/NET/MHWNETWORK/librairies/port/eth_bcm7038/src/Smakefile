@@ -1,0 +1,54 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/port/mhw/src/Smakefile	$Revision: 1.2 $	$Date: 2005/11/04 16:00:51 $	Canal+Technologies"
+NOP
+
+/*
+ * Il faut écraser les MYCPPFLAGS pour Mhw
+ */
+MYCPPFLAGS=
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwNetPortMhw\"
+
+MYCCFLAGS=
+
+MYCPPFLAGS+=			\
+	$(COMMON_DEFS)
+
+MYINCFLAGS+=		\
+	$(INC_ROOT)		\
+	$(INC_LEVEL0)	\
+	$(INC_MHOK)		\
+	$(INC_MHEDLI)	\
+	$(INC_MHWMEMORY)\
+	$(INC_DLI)
+
+SFE= \
+	eth_bcm7038.c \
+	rt_api_condvar.c
+
+SFI=
+
+SF=		$(SFE)	$(SFI)
+
+SFSTATIC=
+
+SFUNUSED=
+
+OF=		$(SF:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SFSTATIC))
+ProtoExport($(PROTOMHWPORTMHW),$(SFE))
+#endif
+
+Archive(eth_bcm7038,$(OF),NULL,$(SF))
+
+InstallLib(eth_bcm7038)
+
+#if GEN_NET_PROT
+Install($(PROTOMHWPORTMHW),$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+Depend($(SF))
+
+Source(src,$(SF) $(SFUNUSED))

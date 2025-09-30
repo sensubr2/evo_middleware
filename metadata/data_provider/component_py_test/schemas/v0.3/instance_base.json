@@ -1,0 +1,65 @@
+{
+  "id": "instance_base.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Base Schema for an instance of content - without channel property",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this instance"
+    },
+    "resource": {
+      "enum": [
+        "contentInstance"
+      ]
+    },
+    "source": {
+      "enum": [
+        "ltv",
+        "vod",
+        "pvr"
+      ],
+      "description": "The different sourcess of an contentInstance."
+    },
+    "startDateTime": {
+      "description": "For schedule instances, the date-time this instance is broadcast on the assocated channel.  ISO 8601",
+      "type": "string",
+      "format": "date-time"
+    },
+    "isEntitled": {
+      "type": "boolean",
+      "description": "Determines if this household is entitled to play this content"
+    },
+    "content": {
+      "description": "The content that this instance is an instance of",
+      "$ref": "content.json"
+    },
+    "booking": {
+      "description": "The bookings associated with this content. If an instance is part of season booking, then the season booking is also provided",
+      "type": "object",
+      "properties": {
+        "$ref": "booking.json"
+      }
+    },
+    "_links": {
+      "type": "object",
+      "properties": {
+        "self": {
+          "description": "A direct link to this instance of content.  Always be supplied.",
+          "$ref": "link.json"
+        }
+      },
+      "required": [
+        "self"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "resource",
+    "source",
+    "_links"
+  ],
+  "additionalProperties": true
+  
+}

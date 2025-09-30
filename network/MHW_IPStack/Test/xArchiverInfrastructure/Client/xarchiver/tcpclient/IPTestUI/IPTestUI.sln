@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IPTestUI", "IPTestUI\IPTestUI.csproj", "{CAB4CB41-4CE4-4D7C-A137-1FE6452C71DD}"
+EndProject
+Global
+	GlobalSection(SourceCodeControl) = preSolution
+		SccNumberOfProjects = 2
+		SccProjectName0 = IPTestUI
+		SccLocalPath0 = .
+		SccProvider0 = MSSCCI:ClearCase
+		CanCheckoutShared = true
+		SccProjectUniqueName1 = IPTestUI\\IPTestUI.csproj
+		SccLocalPath1 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection1 = IPTestUI\\
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CAB4CB41-4CE4-4D7C-A137-1FE6452C71DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CAB4CB41-4CE4-4D7C-A137-1FE6452C71DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CAB4CB41-4CE4-4D7C-A137-1FE6452C71DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CAB4CB41-4CE4-4D7C-A137-1FE6452C71DD}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

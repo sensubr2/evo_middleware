@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xsi:noNamespaceSchemaLocation="deliveries.xsd" generated="2011-12-19T16:43:36">
+<deliveries>
+<ID>2</ID>
+<instanceId>instanceId20</instanceId>
+<uri>http://www.example.com</uri>
+<deliveryType>dvb</deliveryType>
+<physicalContentId>contentId1</physicalContentId>
+<keyfileUrl>http://www.example.com/keyfile1</keyfileUrl>
+<fileSize>3262123456</fileSize>
+<drmToken>thisisadrmtoken</drmToken>
+<drmFree>true</drmFree>
+</deliveries>
+<deliveries>
+<ID>3</ID>
+<instanceId>instanceId22</instanceId>
+<uri>http://www.nds.com</uri>
+<deliveryType>pdl</deliveryType>
+<physicalContentId>contentId2</physicalContentId>
+<keyfileUrl>http://www.example.com/keyfile2</keyfileUrl>
+<fileSize>6524246912</fileSize>
+<drmToken>thisisadrmtoken2</drmToken>
+<drmFree>false</drmFree>
+</deliveries>
+<deliveries>
+<uri>http://www.udpspts.com</uri>
+<deliveryType>udpspts</deliveryType>
+</deliveries>
+<deliveries>
+<uri>http://www.rtpspts.com</uri>
+<deliveryType>rtpspts</deliveryType>
+</deliveries>
+<deliveries>
+<uri>http://www.pvr.com</uri>
+<deliveryType>pvr</deliveryType>
+</deliveries>
+</dataroot>

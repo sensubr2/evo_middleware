@@ -1,0 +1,90 @@
+<html>
+<head>
+<script type="text/javascript">
+var timer;
+function scrolltop()
+{
+document.getElementById('scrollmenu').style.top=document.body.scrollTop;
+timer=setTimeout("scrolltop()",1);
+}
+function stoptimer()
+{
+clearTimeout(timer);
+}
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+
+</script>
+<style>
+a{color:orange;text-decoration:none;font:bold}
+body{font-family:arial;}
+a:focus{color:cyan}
+a:hover{color:cyan}
+td.menu{background:#282828}
+
+table.nav
+{
+background:gray;
+position:relative;
+font: bold 80% arial;
+top:0px;
+left:-135px;
+margin-left:3px;
+}
+H1 {
+color:Orange;}
+
+</style>
+</head>
+
+<body BGCOLOR="#282828" TEXT="#FFFFFF" onload="applyFocus();scrolltop();" onunload="stoptimer()">
+
+<H1 style="position:absolute;left:200"> 1.5.5 Scrolling Menu </H1>
+<br> </br>
+<br> </br>
+<span id="scrollmenu" style="position:absolute;">
+<b style="color:gray">Menu</b><br />
+<br />
+<a href="http://www.nds.com">NDS</a><br />
+<a href="http://www.google.com">Google</a><br />
+<a href="http://www.altavista.com">Altavista</a><br />
+<a href="http://www.yahoo.com">Yahoo</a><br />
+</span>
+
+<table border="0" width="100%">
+<tr>
+<td width="100"> </td>
+<td>Scroll this page to see the "always-on-top" menu
+<br /><br /><br /><br /><br />
+Scroll this page to see the "always-on-top" menu
+<br /><br /><br /><br /><br />
+Scroll this page to see the "always-on-top" menu
+<br /><br /><br /><br /><br />
+Scroll this page to see the "always-on-top" menu
+<br /><br /><br /><br /><br />
+Scroll this page to see the "always-on-top" menu
+<br /><br /><br /><br /><br />
+Scroll this page to see the "always-on-top" menu
+<br /><br /><br /><br /><br />
+Scroll this page to see the "always-on-top" menu
+<br /><br /><br /><br /><br />
+Scroll this page to see the "always-on-top" menu
+<br /><br /><br /><br /><br />
+Scroll this page to see the "always-on-top" menu
+<br /><br /><br /><br /><br />
+Scroll this page to see the "always-on-top" menu
+<br /><br /><br /><br /><br />
+Scroll this page to see the "always-on-top" menu
+<br /><br /><br /><br /><br />
+Scroll this page to see the "always-on-top" menu
+<br /><br /><br /><br /><br />
+</td>
+</tr>
+</table>
+<br> </br>
+
+	Return to <a id="prevId" HREF="index.htm">Previous Index</a>
+</body>
+</html>
+

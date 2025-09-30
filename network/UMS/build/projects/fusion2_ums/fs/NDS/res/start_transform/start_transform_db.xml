@@ -1,0 +1,148 @@
+<database>
+<testcases>
+</testcases>
+   <container_list>
+      <container>
+        <name>ROOT</name>
+	    <container_properties>
+          <dc:title>ROOT</dc:title>
+          <upnp:class>object.container</upnp:class>
+	    </container_properties>
+      </container>
+      <container>
+        <name>PVR</name>
+	    <container_properties>
+          <dc:title>PVR</dc:title>
+          <upnp:class>object.container</upnp:class>
+	    </container_properties>
+        <testcases>
+		<getlocatedobject testcase_id="6" status="failed" />
+        </testcases>
+          <item_list>
+          <item restricted="1" locator="1.2.3">
+              <testcases>
+              </testcases>
+              <properties>
+                  <dc:title>SKY1</dc:title>
+                  <upnp:class>object.item.videoItem</upnp:class>
+                  <upnp:programID>101</upnp:programID>
+                  <dc:description>SKY DIGITAL PLUS</dc:description>
+                  <vx:X_serviceType>Manual</vx:X_serviceType>
+                  <vx:X_flags hd="0" widescreen="1" isLinked="0" dolbyDigital="1">1</vx:X_flags>
+                  <res size="152436" protocolInfo="http-get:*:video/mp2:*">http://10.0.0.1/sky1.mp2</res>
+              </properties>
+          </item>
+		  <item restricted="1" locator="1.2.4">
+              <testcases>
+              </testcases>
+              <properties>
+                  <dc:title>SKY2</dc:title>
+                  <upnp:class>object.item.videoItem</upnp:class>
+                  <upnp:programID>102</upnp:programID>
+                  <dc:description>SKY DIGITAL PLUS EXTRA</dc:description>
+                  <vx:X_serviceType>Manual</vx:X_serviceType>
+                  <vx:X_flags hd="0" widescreen="1" isLinked="0" dolbyDigital="1">1</vx:X_flags>
+                  <res size="152436" protocolInfo="http-get:*:video/mp2:*">http://10.0.0.1/sky2.mp2</res>
+              </properties>
+          </item>
+          </item_list>
+		</container>
+		<container>
+      <name>ALBUM</name>
+	  <container_properties>
+        <dc:title>Albums</dc:title>
+        <upnp:class>object.container</upnp:class>
+		<upnp:artist>Various</upnp:artist>
+		<upnp:genre>None</upnp:genre>
+	  </container_properties>
+      <ext_container_list>
+        <ext_container type="ALBUM_CONT" id="\Home Network\Albums\Madonna" parent_id="\Home Network\Albums" child_count="10" restricted="false" searchable="false">
+          <testcases>
+            <getextcontainerinfo testcase_id="1" status="failed" />
+            <numiteminstance testcase_id="2" status="failed" />
+          </testcases>
+		  <container_properties>
+			<dc:title>Madonna Albums</dc:title>
+			<upnp:class>object.container</upnp:class>
+		  </container_properties>
+		</ext_container>
+        <ext_container type="ALBUM_CONT" id="\Home Network\Albums\Tiesto" parent_id="\Home Network\Albums" child_count="3" restricted="false" searchable="false">
+		  <container_properties>
+			<dc:title>Tiesto Albums</dc:title>
+			<upnp:class>object.container</upnp:class>
+		  </container_properties>
+		</ext_container>
+	  </ext_container_list>
+      <item_list>
+        <item restricted="0" locator="45:54:67" type="AUDIO_OBJ">
+          <properties>
+            <dc:title>Hyperballad</dc:title>
+            <upnp:class>object.item.audioItem</upnp:class>
+            <res bitrate="123456" protocolInfo="http-get:*:audio/mp3:*">http://126.63.34.65/hyper.mp3</res>
+          </properties>
+        </item>
+        <item restricted="0" locator="23:33:76" type="AUDIO_OBJ">
+          <properties>
+            <dc:title>Isobel</dc:title>
+            <upnp:class>object.item.audioItem</upnp:class>
+            <res bitrate="123456" protocolInfo="http-get:*:audio/mp3:*">http://126.33.34.646/isobel.mp3</res>
+          </properties>
+        </item>
+      </item_list>
+    </container>
+ </container_list>
+   <external_containers>
+    <ext_container type="ALBUM_CONT" id="\Home Network\Albums\Bjork" parent_id="\Home Network\Albums" child_count="5" restricted="true" searchable="true" update_id="5">
+      <testcases>
+        <getextcontainerinfo testcase_id="1" status="failed" />
+        <numiteminstance testcase_id="2" status="failed" />
+      </testcases>
+      <container_properties>
+        <dc:title>Bjork Albums</dc:title>
+        <upnp:class>object.container</upnp:class>
+        <upnp:artist>Bjork</upnp:artist>
+        <upnp:genre>Pop</upnp:genre>
+      </container_properties>
+	  <child_ext_container_list>
+        <child_ext_container type="ALBUM_CONT" id="\Home Network\Albums\Bjork\Post" parent_id="\Home Network\Albums\Bjork" child_count="7" restricted="true" searchable="true">
+          <child_ext_container_properties>
+            <dc:title>Post</dc:title>
+            <upnp:class>object.container</upnp:class>
+            <upnp:artist>Bjork</upnp:artist>
+            <upnp:genre>Pop</upnp:genre>
+          </child_ext_container_properties>
+		</child_ext_container>
+        <child_ext_container type="ALBUM_CONT" id="\Home Network\Albums\Bjork\Homogenic" parent_id="\Home Network\Albums\Bjork" child_count="12" restricted="true" searchable="true">
+          <child_ext_container_properties>
+            <dc:title>Homogenic</dc:title>
+            <upnp:class>object.container</upnp:class>
+            <upnp:artist>Bjork</upnp:artist>
+            <upnp:genre>Pop</upnp:genre>
+          </child_ext_container_properties>
+		</child_ext_container>
+	  </child_ext_container_list>
+      <item_list>
+        <item restricted="0" locator="45:54:67" type="AUDIO_OBJ">
+          <properties>
+            <dc:title>Hyperballad</dc:title>
+            <upnp:class>object.item.audioItem</upnp:class>
+			<upnp:artist>Bjork</upnp:artist>
+			<upnp:album>Post</upnp:album>
+			<dc:description>song</dc:description>
+            <res bitrate="123456" protocolInfo="http-get:*:audio/mp3:*">http://126.63.34.65/hyper.mp3</res>
+          </properties>
+        </item>
+        <item restricted="0" locator="23:33:76" type="AUDIO_OBJ">
+          <properties>
+            <dc:title>Isobel</dc:title>
+            <upnp:class>object.item.audioItem</upnp:class>
+			<upnp:artist>Bjork</upnp:artist>
+			<upnp:album>Post</upnp:album>
+			<dc:description>song</dc:description>
+            <res bitrate="123456" protocolInfo="http-get:*:audio/mp3:*">http://126.33.34.646/isobel.mp3</res>
+          </properties>
+        </item>
+      </item_list>
+    </ext_container>
+  </external_containers>
+</database>

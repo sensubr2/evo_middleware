@@ -1,0 +1,74 @@
+<?signature IMT>
+<?tkid-header-dir slim/token>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TInputModeInfo>
+<?dict-hash-size 60>
+
+%struct TInputModeInfo_ {
+%	TToken fBase;	/* must be the first field */
+%};
+%typedef struct TInputModeInfo_ TInputModeInfo;
+
+
+lowerCase
+upperCase
+titleCase
+startUpper
+digits
+symbols
+predictOn
+predictOff
+halfWidth
+arabic
+armenian
+bengali
+bopomofo
+braille
+buhid
+canadianAboriginal
+cherokee
+cyrillic
+deseret
+devanagari
+ethiopic
+georgian
+greek
+gothic
+gujarati
+gurmukhi
+han
+hangul
+hanja
+hanunoo
+hebrew
+hiragana
+ipa
+kanji
+kannada
+katakana
+khmer
+lao
+latin
+malayalam
+math
+mongolian
+myanmar
+ogham
+oldItalic
+oriya
+runic
+simplifiedHanzi
+sinhala
+syriac
+tagalog
+tagbanwa
+tamil
+telugu
+thaana
+thai
+tibetan
+traditionalHanzi
+user
+yi

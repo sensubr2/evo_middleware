@@ -1,0 +1,19 @@
+{"test suite":
+    {
+    "qt test":
+        {
+        "tests":
+            [
+                {"@name":"cmaf_tests","@path":"/usr/share/cmaf/"}
+                
+            ]
+        },
+    "js test":
+        {
+        "tests" :
+            [
+                
+            ]
+        }
+    }
+}

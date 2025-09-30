@@ -1,0 +1,2 @@
+
+sh make.sh UPCH_SAMVGW_INTELGRV_LNUX_01 NDS_PLATFORM_ENDIAN=LittleEndian $*

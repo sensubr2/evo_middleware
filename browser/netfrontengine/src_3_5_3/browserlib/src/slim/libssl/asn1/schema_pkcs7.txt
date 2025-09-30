@@ -1,0 +1,430 @@
+[prefix=PKCS7]
+[symbol=SLIM_CONFIG_USE_PKCS7]
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* CertificateRevocationLists ::= SET OF CertificateRevocationList */
+typedef TASN1Object TP7CRLs;
+///////////////////////////////////////////////////////////////////////////////////////
+
+CRLs, ARRAY, "CertificateRevocationLists", SLIM_ASN1TAG_SET
+*, ARRAY_ELEMENT, SLIM_X509_CRL
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* ContentEncryptionAlgorithmIdentifier ::= AlgorithmIdentifier */
+typedef TA1AlgoID TP7ContentEncryptionAlgoID;
+///////////////////////////////////////////////////////////////////////////////////////
+
+ContentEncryptionAlgoID, ALIAS, "ContentEncryptionAlgorithmIdentifier", SLIM_ASN1_AlgorithmIdentifier
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* DigestAlgorithmIdentifier ::= AlgorithmIdentifier */
+typedef TA1AlgoID TP7DigestAlgoID;
+///////////////////////////////////////////////////////////////////////////////////////
+
+DigestAlgoID, ALIAS, "DigestAlgorithmIdentifier", SLIM_ASN1_AlgorithmIdentifier
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* DigestAlgorithmIdentifiers ::= SET OF DigestAlgorithmIdentifier */
+typedef TASN1Object TP7DigestAlgoIDs;
+///////////////////////////////////////////////////////////////////////////////////////
+
+DigestAlgoIDs, ARRAY, "DigestAlgorithmIdentifiers", SLIM_ASN1TAG_SET
+*, ARRAY_ELEMENT, SLIM_PKCS7_DigestAlgoID
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* DigestEncryptionAlgorithmIdentifier ::= AlgorithmIdentifier */
+typedef TA1AlgoID TP7DigestEncryptionAlgoID;
+///////////////////////////////////////////////////////////////////////////////////////
+
+DigestEncryptionAlgoID, ALIAS, "DigestEncryptionAlgorithmIdentifier", SLIM_ASN1_AlgorithmIdentifier
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	ExtendedCertificateOrCertificate ::= CHOICE {
+	  certificate  Certificate, -- X.509
+	  extendedCertificate  [0] IMPLICIT ExtendedCertificate
+	}
+*/
+union TP7ExtCertOrCert_ {
+	TASN1Object uCHOICE;
+	TX509Certificate uCertificate;
+	TP6ExtCert uExtendedCertificate;
+};
+typedef union TP7ExtCertOrCert_ TP7ExtCertOrCert;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_PKCS6_ExtendedCertificate
+
+ExtCertOrCert, CHOICE, "ExtendedCertificateOrCertificate", sizeof(TP7ExtCertOrCert), 2
+*, CHOICE_ELEMENT, "certificate", SLIM_X509_Certificate, SLIM_OFFSETOF(TP7ExtCertOrCert, uCertificate)
+*, CHOICE_ELEMENT, "extendedCertificate", $IMPLICIT0, SLIM_OFFSETOF(TP7ExtCertOrCert, uExtendedCertificate)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* ExtendedCertificatesOrCertificates ::= SET OF ExtendedCertificateOfCertificate */
+typedef TASN1Object TP7ExtCertsOrCerts;
+///////////////////////////////////////////////////////////////////////////////////////
+
+ExtCertsOrCerts, ARRAY, "ExtendedCertificatesOrCertificates", SLIM_ASN1TAG_SET
+*, ARRAY_ELEMENT, SLIM_PKCS7_ExtCertOrCert
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	IssuerAndSerialNumber ::= SEQUENCE {
+	  issuer  Name,
+	  serialNumber  CertificateSerialNumber
+	}
+*/
+struct TP7IssuerAndSerialNumber_ {
+	TASN1Object fSEQUENCE;
+	TX509Name fIssuer;
+	TASN1Object fSerialNumber;
+};
+typedef struct TP7IssuerAndSerialNumber_ TP7IssuerAndSerialNumber;
+///////////////////////////////////////////////////////////////////////////////////////
+
+IssuerAndSerialNumber, STRUCTURE, "IssuerAndSerialNumber", SLIM_ASN1TAG_SEQUENCE, sizeof(TP7IssuerAndSerialNumber), 2
+*, STRUCTURE_ELEMENT, "issuer", SLIM_X509_Name, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7IssuerAndSerialNumber, fIssuer)
+*, STRUCTURE_ELEMENT, "serialNumber", SLIM_X509_CertificateSerialNumber, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7IssuerAndSerialNumber, fSerialNumber)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* KeyEncryptionAlgorithmIdentifier ::= AlgorithmIdentifier */
+typedef TA1AlgoID TP7KeyEncryptionAlgoID;
+///////////////////////////////////////////////////////////////////////////////////////
+
+KeyEncryptionAlgoID, ALIAS, "KeyEncryptionAlgorithmIdentifier", SLIM_ASN1_AlgorithmIdentifier
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* Version ::= INTEGER */
+typedef TASN1Object TP7Version;
+///////////////////////////////////////////////////////////////////////////////////////
+
+Version, ALIAS, "Version", SLIM_ASN1_INTEGER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* ContentType ::= OBJECT IDENTIFIER */
+typedef TASN1Object TP7ContentType;
+///////////////////////////////////////////////////////////////////////////////////////
+
+ContentType, ALIAS, "ContentType", SLIM_ASN1_OBJECT_IDENTIFIER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	ContentInfo ::= SEQUENCE {
+	  contentType  ContentType,
+	  content  [0] EXPLICIT ANY DEFINED BY contentType OPTIONAL
+	}
+*/
+struct TP7ContentInfo_ {
+	TASN1Object fSEQUENCE;
+	TP7ContentType fContentType;
+	TASN1Object fContent;
+};
+typedef struct TP7ContentInfo_ TP7ContentInfo;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$ANY, ANY, $contentType
+$EXPLICIT0, EXPLICIT, 0, $ANY
+
+ContentInfo, STRUCTURE, "ContentInfo", SLIM_ASN1TAG_SEQUENCE, sizeof(TP7ContentInfo), 2
+$contentType, STRUCTURE_ELEMENT, "contentType", SLIM_PKCS7_ContentType, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7ContentInfo, fContentType)
+*, STRUCTURE_ELEMENT, "content", $EXPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TP7ContentInfo, fContent)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* Data ::= OCTET STRING */
+typedef TASN1Object TP7Data;
+///////////////////////////////////////////////////////////////////////////////////////
+
+Data, ALIAS, "Data", SLIM_ASN1_OCTET_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* EncryptedDigest ::= OCTET STRING */
+typedef TASN1Object TP7EncryptedDigest;
+///////////////////////////////////////////////////////////////////////////////////////
+
+EncryptedDigest, ALIAS, "EncryptedDigest", SLIM_ASN1_OCTET_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	SignerInfo ::= SEQUENCE {
+	  version  Version,
+	  issuerAndSerialNumber  IssuerAndSerialNumber,
+	  digestAlgorithm  DigestAlgorithmIdentifier,
+	  authenticatedAttributes  [0] IMPLICIT Attributes OPTIONAL,
+	  digestEncryptionAlgorithm  DigestEncryptionAlgorithmIdentifier,
+	  encryptedDigest  EncryptedDigest,
+	  unauthenticatedAttributes  [1] IMPLICIT Attributes OPTIONAL
+	}
+*/
+struct TP7SignerInfo_ {
+	TASN1Object fSEQUENCE;
+	TP7Version fVersion;
+	TP7IssuerAndSerialNumber fIssuerAndSerialNumber;
+	TP7DigestAlgoID fDigestAlgorithm;
+	TX501Attributes fAuthenticatedAttributes;
+	TP7DigestEncryptionAlgoID fDigestEncryptionAlgorithm;
+	TP7EncryptedDigest fEncryptedDigest;
+	TX501Attributes fUnauthenticatedAttributes;
+};
+typedef struct TP7SignerInfo_ TP7SignerInfo;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_X501_Attributes
+$IMPLICIT1, IMPLICIT, 1, SLIM_X501_Attributes
+
+SignerInfo, STRUCTURE, "SignerInfo", SLIM_ASN1TAG_SEQUENCE, sizeof(TP7SignerInfo), 7
+*, STRUCTURE_ELEMENT, "version", SLIM_PKCS7_Version, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignerInfo, fVersion)
+*, STRUCTURE_ELEMENT, "issuerAndSerialNumber", SLIM_PKCS7_IssuerAndSerialNumber, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignerInfo, fIssuerAndSerialNumber)
+*, STRUCTURE_ELEMENT, "digestAlgorithm", SLIM_PKCS7_DigestAlgoID, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignerInfo, fDigestAlgorithm)
+*, STRUCTURE_ELEMENT, "authenticatedAttributes", $IMPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TP7SignerInfo, fAuthenticatedAttributes)
+*, STRUCTURE_ELEMENT, "digestEncryptionAlgorithm", SLIM_PKCS7_DigestEncryptionAlgoID, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignerInfo, fDigestEncryptionAlgorithm)
+*, STRUCTURE_ELEMENT, "encryptedDigest", SLIM_PKCS7_EncryptedDigest, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignerInfo, fEncryptedDigest)
+*, STRUCTURE_ELEMENT, "unauthenticatedAttributes", $IMPLICIT1, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TP7SignerInfo, fUnauthenticatedAttributes)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* SignerInfos ::= SET OF SignerInfo */
+typedef TASN1Object TP7SignerInfos;
+///////////////////////////////////////////////////////////////////////////////////////
+
+SignerInfos, ARRAY, "SignerInfos", SLIM_ASN1TAG_SET
+*, ARRAY_ELEMENT, SLIM_PKCS7_SignerInfo
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	SignedData ::= SEQUENCE {
+	  version  Version,
+	  digestAlgorithms  DigestAlgorithmIdentifiers,
+	  contentInfo  ContentInfo,
+	  certificates  [0] IMPLICIT ExtendedCertificatesOrCertificates OPTIONAL,
+	  crls  [1] IMPLICIT CertificateRevocationLists OPTIONAL,
+	  signerInfos  SignerInfos
+	}
+*/
+struct TP7SignedData_ {
+	TASN1Object fSEQUENCE;
+	TP7Version fVersion;
+	TP7DigestAlgoIDs fDigestAlgorithms;
+	TP7ContentInfo fContentInfo;
+	TP7ExtCertsOrCerts fCertificates;
+	TP7CRLs fCRLs;
+	TP7SignerInfos fSignerInfos;
+};
+typedef struct TP7SignedData_ TP7SignedData;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_PKCS7_ExtCertsOrCerts
+$IMPLICIT1, IMPLICIT, 1, SLIM_PKCS7_CRLs
+
+SignedData, STRUCTURE, "SignedData", SLIM_ASN1TAG_SEQUENCE, sizeof(TP7SignedData), 6
+*, STRUCTURE_ELEMENT, "version", SLIM_PKCS7_Version, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignedData, fVersion)
+*, STRUCTURE_ELEMENT, "digestAlgorithms", SLIM_PKCS7_DigestAlgoIDs, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignedData, fDigestAlgorithms)
+*, STRUCTURE_ELEMENT, "contentInfo", SLIM_PKCS7_ContentInfo, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignedData, fContentInfo)
+*, STRUCTURE_ELEMENT, "certificates", $IMPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TP7SignedData, fCertificates)
+*, STRUCTURE_ELEMENT, "crls", $IMPLICIT1, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TP7SignedData, fCRLs)
+*, STRUCTURE_ELEMENT, "signerInfos", SLIM_PKCS7_SignerInfos, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignedData, fSignerInfos)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* EncryptedKey ::= OCTET STRING */
+typedef TASN1Object TP7EncryptedKey;
+///////////////////////////////////////////////////////////////////////////////////////
+
+EncryptedKey, ALIAS, "EncryptedKey", SLIM_ASN1_OCTET_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	RecipientInfo ::= SEQUENCE {
+	  version  Version,
+	  issuerAndSerialNumber  IssuerAndSerialNumber,
+	  keyEncryptionAlgorithm  KeyEncryptionAlgorithmIdentifier,
+	  encryptedKey  EncryptedKey
+	}
+*/
+struct TP7RecipientInfo_ {
+	TASN1Object fSEQUENCE;
+	TP7Version fVersion;
+	TP7IssuerAndSerialNumber fIssuerAndSerialNumber;
+	TP7KeyEncryptionAlgoID fKeyEncryptionAlgorithm;
+	TP7EncryptedKey fEncryptedKey;
+};
+typedef struct TP7RecipientInfo_ TP7RecipientInfo;
+///////////////////////////////////////////////////////////////////////////////////////
+
+RecipientInfo, STRUCTURE, "RecipientInfo", SLIM_ASN1TAG_SEQUENCE, sizeof(TP7RecipientInfo), 4
+*, STRUCTURE_ELEMENT, "version", SLIM_PKCS7_Version, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7RecipientInfo, fVersion)
+*, STRUCTURE_ELEMENT, "issuerAndSerialNumber", SLIM_PKCS7_IssuerAndSerialNumber, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7RecipientInfo, fIssuerAndSerialNumber)
+*, STRUCTURE_ELEMENT, "keyEncryptionAlgorithm", SLIM_PKCS7_KeyEncryptionAlgoID, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7RecipientInfo, fKeyEncryptionAlgorithm)
+*, STRUCTURE_ELEMENT, "encryptedKey", SLIM_PKCS7_EncryptedKey, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7RecipientInfo, fEncryptedKey)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* RecipientInfos ::= SET OF RecipientInfo */
+typedef TASN1Object TP7RecipientInfos;
+///////////////////////////////////////////////////////////////////////////////////////
+
+RecipientInfos, ARRAY, "RecipientInfos", SLIM_ASN1TAG_SET
+*, ARRAY_ELEMENT, SLIM_PKCS7_RecipientInfo
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* EncryptedContent ::= OCTET STRING */
+typedef TASN1Object TP7EncryptedContent;
+///////////////////////////////////////////////////////////////////////////////////////
+
+EncryptedContent, ALIAS, "EncryptedContent", SLIM_ASN1_OCTET_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	EncryptedContentInfo ::= SEQUENCE {
+	  contentType  ContentType,
+	  contentEncryptionAlgorithm  ContentEncryptionAlgorithmIdentifier,
+	  encryptedContent  [0] IMPLICIT EncryptedContent OPTIONAL
+	}
+*/
+struct TP7EncryptedContentInfo_ {
+	TASN1Object fSEQUENCE;
+	TP7ContentType fContentType;
+	TP7ContentEncryptionAlgoID fContentEncryptionAlgorithm;
+	TP7EncryptedContent fEncryptedContent;
+};
+typedef struct TP7EncryptedContentInfo_ TP7EncryptedContentInfo;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_PKCS7_EncryptedContent
+
+EncryptedContentInfo, STRUCTURE, "EncryptedContentInfo", SLIM_ASN1TAG_SEQUENCE, sizeof(TP7EncryptedContentInfo), 3
+*, STRUCTURE_ELEMENT, "contentType", SLIM_PKCS7_ContentType, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7EncryptedContentInfo, fContentType)
+*, STRUCTURE_ELEMENT, "contentEncryptionAlgorithm", SLIM_PKCS7_ContentEncryptionAlgoID, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7EncryptedContentInfo, fContentEncryptionAlgorithm)
+*, STRUCTURE_ELEMENT, "encryptedContent", $IMPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TP7EncryptedContentInfo, fEncryptedContent)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	EnvelopedData ::= SEQUENCE {
+	  version  Version,
+	  recipientInfos  RecipientInfos,
+	  encryptedContentInfo  EncryptedContentInfo
+	}
+*/
+struct TP7EnvelopedData_ {
+	TASN1Object fSEQUENCE;
+	TP7Version fVersion;
+	TP7RecipientInfos fRecipientInfos;
+	TP7EncryptedContentInfo fEncryptedContentInfo;
+};
+typedef struct TP7EnvelopedData_ TP7EnvelopedData;
+///////////////////////////////////////////////////////////////////////////////////////
+
+EnvelopedData, STRUCTURE, "EnvelopedData", SLIM_ASN1TAG_SEQUENCE, sizeof(TP7EnvelopedData), 3
+*, STRUCTURE_ELEMENT, "version", SLIM_PKCS7_Version, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7EnvelopedData, fVersion)
+*, STRUCTURE_ELEMENT, "recipientInfos", SLIM_PKCS7_RecipientInfos, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7EnvelopedData, fRecipientInfos)
+*, STRUCTURE_ELEMENT, "encryptedContentInfo", SLIM_PKCS7_EncryptedContentInfo, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7EnvelopedData, fEncryptedContentInfo)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	SignedAndEnvelopedData ::= SEQUENCE {
+	  version  Version,
+	  recipientInfos  RecipientInfos,
+	  digestAlgorithms  DigestAlgorithmIdentifiers,
+	  encryptedContentInfo  EncryptedContentInfo,
+	  certificates  [0] IMPLICIT ExtendedCertificatesOrCertificates OPTIONAL,
+	  crls  [1] IMPLICIT CertificateRevocationLists OPTIONAL,
+	  signerInfos  SignerInfos
+	}
+*/
+struct TP7SignedAndEnvelopedData_ {
+	TASN1Object fSEQUENCE;
+	TP7Version fVersion;
+	TP7RecipientInfos fRecipientInfos;
+	TP7DigestAlgoIDs fDigestAlgorithms;
+	TP7EncryptedContentInfo fEncryptedContentInfo;
+	TP7ExtCertsOrCerts fCertificates;
+	TP7CRLs fCRLs;
+	TP7SignerInfos fSignerInfos;
+};
+typedef struct TP7SignedAndEnvelopedData_ TP7SignedAndEnvelopedData;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_PKCS7_ExtCertsOrCerts
+$IMPLICIT1, IMPLICIT, 1, SLIM_PKCS7_CRLs
+
+SignedAndEnvelopedData, STRUCTURE, "SignedAndEnvelopedData", SLIM_ASN1TAG_SEQUENCE, sizeof(TP7SignedAndEnvelopedData), 7
+*, STRUCTURE_ELEMENT, "version", SLIM_PKCS7_Version, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignedAndEnvelopedData, fVersion)
+*, STRUCTURE_ELEMENT, "recipientInfos", SLIM_PKCS7_RecipientInfos, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignedAndEnvelopedData, fRecipientInfos)
+*, STRUCTURE_ELEMENT, "digestAlgorithms", SLIM_PKCS7_DigestAlgoIDs, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignedAndEnvelopedData, fDigestAlgorithms)
+*, STRUCTURE_ELEMENT, "encryptedContentInfo", SLIM_PKCS7_EncryptedContentInfo, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7SignedAndEnvelopedData, fEncryptedContentInfo)
+*, STRUCTURE_ELEMENT, "certificates", $IMPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TP7SignedAndEnvelopedData, fCertificates)
+*, STRUCTURE_ELEMENT, "crls", $IMPLICIT1, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TP7SignedAndEnvelopedData, fCRLs)
+*, STRUCTURE_ELEMENT, "signerInfos", SLIM_PKCS7_SignerInfos, SLIM_ASN1TAG_SEQUENCE, SLIM_OFFSETOF(TP7SignedAndEnvelopedData, fSignerInfos)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* Digest ::= OCTET STRING */
+typedef TASN1Object TP7Digest;
+///////////////////////////////////////////////////////////////////////////////////////
+
+Digest, ALIAS, "Digest", SLIM_ASN1_OCTET_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	DigestedData ::= SEQUENCE {
+	  version  Version,
+	  digestAlgorithm  DigestAlgorithmIdentifier,
+	  contentInfo  ContentInfo,
+	  digest  Digest
+	}
+*/
+struct TP7DigestedData_ {
+	TASN1Object fSEQUENCE;
+	TP7Version fVersion;
+	TP7DigestAlgoID fDigestAlgorithm;
+	TP7ContentInfo fContentInfo;
+	TP7Digest fDigest;
+};
+typedef struct TP7DigestedData_ TP7DigestedData;
+///////////////////////////////////////////////////////////////////////////////////////
+
+DigestedData, STRUCTURE, "DigestedData", SLIM_ASN1TAG_SEQUENCE, sizeof(TP7DigestedData), 4
+*, STRUCTURE_ELEMENT, "version", SLIM_PKCS7_Version, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7DigestedData, fVersion)
+*, STRUCTURE_ELEMENT, "digestAlgorithm", SLIM_PKCS7_DigestAlgoID, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7DigestedData, fDigestAlgorithm)
+*, STRUCTURE_ELEMENT, "contentInfo", SLIM_PKCS7_ContentInfo, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7DigestedData, fContentInfo)
+*, STRUCTURE_ELEMENT, "digest", SLIM_PKCS7_Digest, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7DigestedData, fDigest)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	EncryptedData ::= SEQUENCE {
+	  version  Version,
+	  encryptedContentInfo  EncryptedContentInfo
+	}
+*/
+struct TP7EncryptedData_ {
+	TASN1Object fSEQUENCE;
+	TP7Version fVersion;
+	TP7EncryptedContentInfo fEncryptedContentInfo;
+};
+typedef struct TP7EncryptedData_ TP7EncryptedData;
+///////////////////////////////////////////////////////////////////////////////////////
+
+EncryptedData, STRUCTURE, "EncryptedData", SLIM_ASN1TAG_SEQUENCE, sizeof(TP7EncryptedData), 2
+*, STRUCTURE_ELEMENT, "version", SLIM_PKCS7_Version, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7EncryptedData, fVersion)
+*, STRUCTURE_ELEMENT, "encryptedContentInfo", SLIM_PKCS7_EncryptedContentInfo, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP7EncryptedData, fEncryptedContentInfo)

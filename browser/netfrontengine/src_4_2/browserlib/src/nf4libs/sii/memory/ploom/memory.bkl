@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+
+<!--
+###
+### memory.bkl
+###   memory module library
+###
+### Copyright(c) 2009-2010 ACCESS CO., LTD.
+### All rights are reserved by ACCESS CO., LTD., whether the whole or
+### part of the source code including any modifications.
+-->
+
+<makefile>
+  <!-- LIBRARY_DEPEND_MODULES is modules list which this module depends -->
+  <!-- with.  Module names are written in build_essentials/modules.txt. -->
+  <set var="LIBRARY_DEPEND_MODULES">clib global_vars</set>
+  <lib id="libmemory" template="template_base,template_memory_include">
+	<libname>$(id)</libname>
+	<!-- Lists include other modules pathes. -->
+	<!-- Each tag has one path               -->
+	<sources>$(fileList(SII_PATH + '/memory/src/*.c'))</sources>
+	<headers>$(fileList(SII_PATH + '/memory/src/sii/*.h'))</headers>
+	<headers>$(fileList(SII_PATH + '/memory/include/sii/*.h'))</headers>
+  </lib>
+  <if cond="MODULENAME in ['memory', 'allunittest']">
+	<exe id="application_memorytest" template="template_memory_include,template_memory_depends,template_app">
+	  <exename>ploomtest_memory</exename>
+	  <sources>$(fileList([SII_PATH + '/memory/test/*.c']))</sources>
+	  <sources>$(fileList([SII_PATH + '/memory/test/_autocreate/*.c']))</sources>
+	  <headers>$(fileList([SII_PATH + '/memory/test/*.h']))</headers>
+	</exe>
+	<if cond="FORMAT in ['msvc', 'gnu']">
+	  <action id="memorytest" template="template_unittest" />
+	</if>
+  </if>
+</makefile>

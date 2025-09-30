@@ -1,0 +1,49 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>TABLE Attribute Tests</title>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.10.2.3. TABLE ALIGN Tests</h1>
+
+<h3>ALIGN=&quot;left&quot;</h3>
+
+<table ALIGN="left" BORDER="1" STYLE="color: yellow">
+  <caption>This is the caption</caption>
+  <tr>
+    <td>Row 1, Cell 1</td>
+    <td>Row 1, Cell 2</td>
+    <td>Row 1, Cell 3</td>
+    <td>Row 1, Cell 4</td>
+  </tr>
+  <tr>
+    <td>Row 2, Cell 1</td>
+    <td>Row 2, Cell 2</td>
+    <td>Row 2, Cell 3</td>
+    <td>Row 2, Cell 4</td>
+  </tr>
+</table>
+
+<p>(this table should be left-aligned, and the text should flow around it) </p>
+
+<p>Text text text text, text text. Text text text text, text text. Text text text text,
+text text. Text text text text, text text. Text text text text, text text. </p>
+
+<p>Return to the <a id="prevId" href="index.htm">previous index</a>. </p>
+
+</body>
+</html>

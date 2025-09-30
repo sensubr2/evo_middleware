@@ -1,0 +1,30 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/port/Smakefile	$Revision: 1.9 $	$Date: 2006/05/03 11:04:29 $	Canal+Technologies"
+NOP
+
+if_LINUX
+
+SUBDIRS=	\
+	linux	\
+	src		\
+	test
+
+else_LINUX
+
+if_ST20TP4
+SUBDIRS=			\
+	eth_smc91093 	\
+	mhw				\
+	src				\
+	test
+else_ST20TP4
+SUBDIRS=			\
+    eth_bcm7038     \
+	mhw				\
+	src				\
+	test
+endif_ST20TP4
+
+endif_LINUX
+
+SubDirs($(SUBDIRS))

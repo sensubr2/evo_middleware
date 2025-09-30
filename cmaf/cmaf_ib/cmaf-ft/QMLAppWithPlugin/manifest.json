@@ -1,0 +1,16 @@
+{
+    "package-id":"BT_Test_App_1",
+    "package-version": "1.0",
+    "package-name": "BT_Test_App_1",
+    "version": "1",
+    "description": "Sample app with 1.0 version for install app with plugin scenario",
+    "manifest-version": "2.0",
+    "package-type": "EXTERNAL",
+    "plugin":"SSApp",
+    "monitor":"true",
+    "user-interfaces": [{
+        "id": "BT_Test_App_1",
+        "mime-type": "application/vss-qml",
+        "launch-uri": "file:///mnt/flash/cmaf/flash/externalapps/BT_Test_App_1/main.qml"
+    }]
+}

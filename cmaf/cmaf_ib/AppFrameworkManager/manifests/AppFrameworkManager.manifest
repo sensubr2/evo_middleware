@@ -1,0 +1,34 @@
+{
+    "package-id":"AppFrameworkManager",
+    "package-version": "1.0",
+    "package-name": "AppFrameworkManager",
+    "package-type": "CORE",
+    "version": "1",
+    "description": "Container to manage Pre-Integrated OTT Applications",
+    "manifest-version": "2.0",
+    "program": "libAppFrameworkManager",
+    "non-gui-app": true,
+    "monitor":"false",
+    "user-interfaces":[
+        {"id": "AppFrameworkManager", "mime-type":"application/vss-pre-integrated-ott",
+         "launch-uri" : "",
+         "intents":[{"action":"http://www.cisco.com/launchafm",
+                 "title":"Application Framework Manager",
+                 "href":"http://localhost/appframeworkmanager/",
+                     "type":"text/uri-list"},
+                    {"action":"http://www.cisco.com/launchnetflixapp",
+                     "title":"Netflix Pre-Integrated OTT Application",
+                     "href":"",
+                     "type":"text/uri-list"},
+                    {"action":"http://www.cisco.com/launchyoutubeapp",
+                     "title":"Youtube Pre-Integrated OTT Application",
+                     "href":"",
+                     "type":"text/uri-list"},
+                    {"action":"http://www.cisco.com/launchprimevideoapp",
+                     "title":"Amazon Prime Pre-Integrated OTT Application",
+                     "href":"",
+                 "type":"text/uri-list"}
+                ]
+        }
+    ]
+}

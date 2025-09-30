@@ -1,0 +1,37 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 31/10/2002
+	FILE: basic.htm
+	PURPOSE: Testing SPACER Tag
+	ADDITIONAL INFO: -
+-->
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevID"].focus();
+}
+</SCRIPT>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.3.6.1. Basic Tag </H1>
+
+<P>This page tests the ability to place an invisible SPACER object onto the page to separate elements. Height 
+and width attributes can be specified to increase the vertical and horizontal space difference between elements. 
+The text string "Here is some text with a large space in it" below should have a space 75 pixels wide between 
+"large" and "space" for the test to pass.</P>
+
+<P STYLE="color: yellow;">Here is some text with a large <SPACER type="block" WIDTH="75"></SPACER>space in it.</P>
+
+<P>Return to <A id="prevID" HREF="index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

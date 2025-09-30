@@ -1,0 +1,182 @@
+<html>
+<style>
+body { font-family:Arial; }
+	a{color:orange;text-decoration:none;font:bold}
+	a:focus{color:cyan}
+</style>
+<body  vlink="#ffcc00" alink="#ffcc00" 
+bgcolor="#282828" link="#ffcc00" text="orange">
+
+<script src="file:/NDS_EXT/ServiceEnquiry.js">
+
+</script>
+
+<script>
+
+
+function handleServiceSubmitButton()
+{
+    var ServiceEnquiryObj = ServiceEnquiry.getCurrentServiceInformation();
+    if(ServiceEnquiryObj != undefined)
+    {
+        document.getElementById('service_name_id').value = ServiceEnquiryObj.serviceName;
+        document.getElementById('service_provider_id').value = ServiceEnquiryObj.provider;
+        document.getElementById('service_type_id').value = ServiceEnquiryObj.type;
+        document.getElementById('eitpf_id').value = ServiceEnquiryObj.eitPfFlag;
+        document.getElementById('eitsch_id').value = ServiceEnquiryObj.eitSchFlag;
+        document.getElementById('ca_mode_id').value = ServiceEnquiryObj.freeCAMode;
+        document.getElementById('dvb_url_id').value = ServiceEnquiryObj.url;
+        document.getElementById('pseudo_channel_id').value = ServiceEnquiryObj.pseudoChannel;
+    }
+    else
+    {
+        alert("ServiceEnquiryObj is Null");
+    }
+}
+
+function handleEventSubmitButton()
+{
+    var ServiceEnquiryObj = ServiceEnquiry.getCurrentServiceInformation();
+    if(ServiceEnquiryObj != undefined)
+    {
+        var EventInfoObj = ServiceEnquiryObj.getEventInformation(document.getElementById('select_id').value);
+        if(EventInfoObj != undefined)
+        {
+            document.getElementById('event_name').value = EventInfoObj.name;
+            document.getElementById('date_id').value = EventInfoObj.date;
+            document.getElementById('event_id').value = EventInfoObj.id;
+            document.getElementById('duration_id').value = EventInfoObj.duration;
+            document.getElementById('content_id').value = EventInfoObj.content;
+            document.getElementById('genre_id').value = EventInfoObj.genre;
+            document.getElementById('content_id').value = EventInfoObj.content;
+            document.getElementById('rating_id').value = EventInfoObj.rating;
+        }
+        else
+        {
+            alert("EventInfoObj is Null");
+        }
+    }
+}
+function handleServiceResetButton()
+{
+    document.getElementById('service_name_id').value = "";
+    document.getElementById('service_provider_id').value = "";
+    document.getElementById('service_type_id').value = "";
+    document.getElementById('eitpf_id').value = "";
+    document.getElementById('eitsch_id').value = "";
+    document.getElementById('ca_mode_id').value = "";
+    document.getElementById('dvb_url_id').value = "";
+    document.getElementById('pseudo_channel_id').value = "";
+}
+
+function handleEventResetButton()
+{
+    document.getElementById('event_name').value = "";
+    document.getElementById('date_id').value = "";
+    document.getElementById('duration_id').value = "";
+    document.getElementById('content_id').value = "";
+    document.getElementById('genre_id').value = "";
+    document.getElementById('content_id').value = "";
+    document.getElementById('rating_id').value = "";
+}
+
+</script>
+<h2> 1.6.7. Service Enquiry </h2>
+
+ <br>
+ 
+ <table border=2>
+ <tr>
+ <td>
+  <h3> Service Information</h3>
+        <table border=2>
+				<tr>
+					 <td> Service Name:
+						<input id='service_name_id' type='text'size=40/>
+					  </td>
+				 </tr>
+				 <tr>
+					<td> Service Provider:
+						 <input id='service_provider_id' type='text'size=40/>
+					</td>
+				</tr>
+                <tr>
+					<td> Service Type:
+						 <input id='service_type_id' type='text'size=4/>
+					</td>
+				</tr>
+                <tr>
+  		     	    <td> EITPF:&nbsp;&nbsp;&nbsp; <input id='eitpf_id' type='text'size=4/>
+                    &nbsp;&nbsp;&nbsp; EITSCH:&nbsp;&nbsp;&nbsp; <input id='eitsch_id' type='text' size=4/>
+  		     	    </td>
+  		     	</tr>
+                <tr>
+  		     	    <td> CA Mode:&nbsp;&nbsp;&nbsp;&nbsp; <input id='ca_mode_id' type='text'size=4/>
+  		     	    </td>
+                </tr>
+                <tr>        
+                    <td> DVB URL:&nbsp;&nbsp;&nbsp;&nbsp; <input id='dvb_url_id' type='text'size=40/>
+  		     	    </td>
+                    <tr>
+                        <td> PCN:&nbsp;&nbsp;&nbsp;&nbsp; <input id='pseudo_channel_id' type='text'size=4/>
+                        </td>
+                    </tr>
+  		     	</tr>
+                <tr>
+					<td> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+						<input id='submit_button' type='button' value='Submit ' onclick='handleServiceSubmitButton()'/>
+						&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+						<input id='reset_button' type='button' value='  Reset  ' onclick='handleServiceResetButton()' />
+					</td>
+				</tr>
+        </table>
+      </td>
+     <td> </td>
+      <td>
+    <h3> Event Information</h3>
+	 <table border=2>
+                	<td> Next Event :
+						 <select id='select_id'>
+							<OPTION id='opt_id0' value='true'>TRUE
+							<OPTION id='opt_id1' value='false'>FALSE
+						 </select>
+					</td>
+				<tr>
+					 <td> Event Name:
+						<input id='event_name' type='text'size=40/>
+					  </td>
+				 </tr>
+				 <tr>
+					<td> Date:
+						 <input id='date_id' type='text'size=24/>
+                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Duration:<input id='duration_id' type='text'size=8/>
+					</td>
+				</tr>
+                <tr>
+  		     	    <td> Event Id:
+						 <input id='event_id' 'text'size=4/>
+                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Genre:<input id='genre_id' type='text'size=4/>
+					</td>
+  		     	</tr>
+                <tr>
+  		     	    <td> Content:
+						 <input id='content_id' 'text'size=4/>
+                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Rating:<input id='rating_id' type='text'size=4/>
+					</td>
+                </tr>
+                <tr>
+					<td> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+						<input id='submit_button' type='button' value='Submit ' onclick='handleEventSubmitButton()'/>
+						&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+						<input id='reset_button' type='button' value='  Reset  ' onclick='handleEventResetButton()' />
+					</td>
+				</tr>
+			</td>
+	 </table>
+ </td>
+ </tr>
+ </table>
+
+	 <p> <a  href="../index.htm">Return to Previous Index</a></p>
+</body>
+</html>

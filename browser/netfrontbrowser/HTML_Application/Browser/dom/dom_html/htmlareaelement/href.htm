@@ -1,0 +1,64 @@
+<html>
+<HEAD>
+<!--
+
+	AUTHOR:Nagesh ML
+	DATE: 28/08/2009
+	PURPOSE: Browser  Suite
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.getElementById('menuId').focus();
+}
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H2>1.9.3.15.6 Browser DOM HTMLAreaElement Href </H2>
+<script type="text/javascript">
+function changeLink()
+  {
+  document.getElementById('venus').href="http://www.w3schools.com"
+  }
+</script>
+
+
+<img src="planets.gif"
+width="145" height="126"
+usemap="#planetmap" />
+
+<map name="planetmap">
+<area id="venus" shape="circle"
+coords="124,58,8"
+alt="Venus"
+href="venus.htm" />
+</map>
+
+<input type="button" onclick="changeLink()" value="Change link" />
+<P>Return to <A id="menuId" HREF="index.htm">Previous Index</A></P>
+</body>
+</html> 

@@ -1,0 +1,229 @@
+import "jsb_jsbinding_pagescriptowner.idl";
+import "jsb_jsbinding_windowproxy.idl";
+import "jsb_unittest.idl";
+import "jsb_mockdom_specialoperation.idl";
+import "jsb_mockdom_location.idl";
+import "jsb_mockdom_event.idl";
+
+interface MyAny {
+};
+
+interface MyDocument : MyNode {
+    MyElement createElement();
+    MyElement createCustomElement();
+    MyAttr createAttribute();
+    MyEvent createEvent();
+    /* variadic */
+    DOMString concat(in DOMString... text);
+    [Progressive]
+    DOMString concatProgressive(in DOMString... text);
+    long add2(in long a, in long b);
+    long add(in long... n);
+    DOMString getNthString(in long nth, in DOMString... args);
+    unsigned short getNthUnsignedShort(in long nth, in unsigned short... args);
+    long getNthLong(in long nth, in long... args);
+    unsigned long getNthUnsignedLong(in long nth, in unsigned long... args);
+    double getNthDouble(in long nth, in double... args);
+    boolean getNthBoolean(in long nth, in boolean... args);
+    Function getNthFunction(in long nth, in Function... args);
+    /* const */
+    const unsigned short CONST_1 = 1;
+    const unsigned short CONST_2 = 2;
+    const unsigned short CONST_3 = 3;
+};
+
+[PrototypeRoot]
+interface MyNode {
+};
+
+interface MyElement : MyNode {
+    MyElement setPeerElement(in MyElement e);
+    MyElement getPeerElement();
+    attribute MyElement peerElement;
+    attribute DOMString id;
+};
+
+interface MyCustomElement : MyElement {
+};
+
+interface MyAttr : MyNode {
+};
+
+class jsbFMyAny : MyAny {
+    _constructor jsbFMyAny *();
+    _require peekHostContext;   /* jsbFMyAny is an abstract class. */
+};
+
+class jsbFMyDocument : MyDocument < jsbFMyAny {
+    _constructor jsbFMyDocument *(jsbFHostContext *in_hostcontext);
+    sii_inline {
+        jsbFHostContext *fHostContext;
+    };
+};
+
+class jsbFMyElement : MyElement < jsbFMyAny {
+    _constructor jsbFMyElement *(jsbFMyDocument *in_owner_document);
+    sii_inline {
+        jsbFMyDocument *fOwnerDocument;
+        jsbFIMyElement *fPeerElement;
+        jsbFBindString *fID;
+    };
+};
+
+class jsbFMyCustomElement : MyCustomElement < jsbFMyElement {
+    _using jsbFMyElement;
+};
+
+class jsbFMyAttr : MyAttr {
+    _constructor jsbFMyAttr *(jsbFMyDocument *in_owner_document);
+    sii_inline {
+        jsbFMyDocument *fOwnerDocument;
+    };
+};
+
+/*
+    test case combination:
+    static
+        *   Progressive or blocking
+        *   method/get/set
+        *   Type
+    dynamic
+        *   return
+        *   throw
+        *   nomem
+*/
+
+interface MyGlobalObject {
+    [SecurityPolicyForGet=allAccess]
+    readonly attribute WindowProxy self;
+    [SecurityPolicyForGet=allAccess]
+    readonly attribute WindowProxy opener;
+    [SecurityPolicyForGet=allAccess]
+    readonly attribute WindowProxy child;
+    [SecurityPolicyForGet=allAccess]
+    readonly attribute MyDocument document;
+    MyElement createElement();
+    [Progressive]
+    DOMString myEval(in DOMString text);
+    /* putforwards, stringifier */
+    [PutForwards=href, SecurityPolicyForGet=allAccess]
+    readonly attribute MyLocation location;
+    [PutForwards=progressive_href]
+    readonly attribute MyLocation progressive_location;
+    /* stringifier (for progressive) */
+    [SecurityPolicyForGet=allAccess]
+    readonly attribute MyLocation2 location2;
+    /* stringifier (for [SecurityPolicyForGet=href]) */
+    [SecurityPolicyForGet=allAccess]
+    readonly attribute MyUnsecureLocation unsecure_location;
+    /* blocking get set */
+    attribute long      rw_attribute_long;
+    attribute DOMString rw_attribute_DOMString;
+    readonly attribute long      ro_attribute_long;
+    readonly attribute DOMString ro_attribute_DOMString;
+    /* progressive get set */
+    [Progressive] attribute boolean         progressive_rw_attribute_boolean;
+    [Progressive] attribute unsigned short  progressive_rw_attribute_unsigned_short;
+    [Progressive] attribute long            progressive_rw_attribute_long;
+    [Progressive] attribute unsigned long   progressive_rw_attribute_unsigned_long;
+    [Progressive] attribute double          progressive_rw_attribute_double;
+    [Progressive] attribute DOMString       progressive_rw_attribute_DOMString;
+    [Progressive] readonly attribute boolean        progressive_ro_attribute_boolean;
+    [Progressive] readonly attribute unsigned short progressive_ro_attribute_unsigned_short;
+    [Progressive] readonly attribute long           progressive_ro_attribute_long;
+    [Progressive] readonly attribute unsigned long  progressive_ro_attribute_unsigned_long;
+    [Progressive] readonly attribute double         progressive_ro_attribute_double;
+    [Progressive] readonly attribute DOMString      progressive_ro_attribute_DOMString;
+    /* exception */
+    void method_throw_exception();
+    void method_throw_nomem();
+    MyAny method_MyAny_throw_exception();
+    MyAny method_MyAny_throw_nomem();
+    attribute long attribute_throw_exception;
+    attribute long attribute_throw_nomem;
+    attribute MyAny attribute_MyAny_throw_exception;
+    attribute MyAny attribute_MyAny_throw_nomem;
+    [Progressive] void progressive_method_throw_exception();
+    [Progressive] void progressive_method_throw_nomem();
+    [Progressive] MyAny progressive_method_MyAny_throw_exception();
+    [Progressive] MyAny progressive_method_MyAny_throw_nomem();
+    [Progressive] attribute long progressive_attribute_throw_exception;
+    [Progressive] attribute long progressive_attribute_throw_nomem;
+    [Progressive] attribute MyAny progressive_attribute_MyAny_throw_exception;
+    [Progressive] attribute MyAny progressive_attribute_MyAny_throw_nomem;
+    [Progressive] void progressive_method_throw_exception_2();
+    [Progressive] void progressive_method_throw_nomem_2();
+    [Progressive] MyAny progressive_method_MyAny_throw_exception_2();
+    [Progressive] MyAny progressive_method_MyAny_throw_nomem_2();
+    [Progressive] attribute long progressive_attribute_throw_exception_2;
+    [Progressive] attribute long progressive_attribute_throw_nomem_2;
+    [Progressive] attribute MyAny progressive_attribute_MyAny_throw_exception_2;
+    [Progressive] attribute MyAny progressive_attribute_MyAny_throw_nomem_2;
+    /* origin */
+    [SecurityPolicy=sameOrigin]
+    void sameOrigin();
+    [SecurityPolicy=allAccess]
+    void allAccess();
+    [SecurityPolicy=allAccess]
+    MySecureArray createSecureArray(in unsigned long length);
+    [SecurityPolicy=allAccess]
+    MyUnsecureArray createUnsecureArray(in unsigned long length);
+    /* Function */
+    [Progressive]
+    attribute Function onclick;
+    void addClickListener(in Function listener);
+    [Progressive]
+    void click();
+    /* Constructor */
+    [HasConstruct]
+    MyElement Image();
+    [HasConstruct]
+    MyElement constructor_with_argument(in DOMString text, in long index);
+    [HasConstruct]
+    MyElement constructor_with_overload(in DOMString text);
+    [HasConstruct, PolymorphicName=constructor_with_overload2]
+    MyElement constructor_with_overload(in DOMString text, in long index);
+	/* Special Operations */
+	readonly attribute MySpecialOperations special_operations;
+};
+
+[InterfaceObject=MyDocument|MyElement|MyLocation]
+class jsbFMyGlobalObject : MyGlobalObject < jsbFPageScriptOwner, jsbFUnitTestConstructor {
+    _constructor jsbFMyGlobalObject *(jsbFHostContext *in_hostcontext, jsbFIWindowProxy *in_self_proxy, jsbFIWindowProxy *in_opener);
+    sii_inline {
+        jsbFHostContext *fHostContext;
+        jsbFIWindowProxy *fSelfProxy;
+        jsbFIWindowProxy *fOpener;
+        jsbFIWindowProxy *fChild;
+        jsbFMyDocument *fDocument;
+        jsbFMyLocation *fLocation;
+        jsbFMyLocation2 *fLocation2;
+        jsbFMyUnsecureLocation *fUnsecureLocation;
+        sii_int fGlobalCount;
+        /* setter getter */
+        sii_int fAttributeLong;
+        jsbFBindString *fAttributeDOMString;
+        /* progressive */
+        sii_bool fProgressiveAttributeBoolean;
+        sii_half fProgressiveAttributeUnsignedShort;
+        sii_int fProgressiveAttributeLong;
+        sii_int fProgressiveAttributeUnsignedLong;
+        sii_double fProgressiveAttributeDouble;
+        jsbFBindString *fProgressiveAttributeDOMString;
+        /* Function */
+        jsbFPageScript *fPageScript;
+        /* Special Operations */
+        jsbFMySpecialOperations *fSpecialOperations;
+    };
+    _native void setChild(jsbFIWindowProxy *in_child);
+};
+
+[WindowProxy]
+class jsbFMyWindowProxy : WindowProxy {
+    _constructor jsbFMyWindowProxy *();
+    sii_inline {
+        jsbFIUnknown *fRealUnknown;
+    };
+    _native void setRealUnknown(jsbFIUnknown *in_unknown);
+};
+

@@ -1,0 +1,1 @@
+../../../../SYSTEM_BIN_3/MHA_BUILD_API/generic_makemhacomponent.sh

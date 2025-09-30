@@ -1,0 +1,573 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<tc10>
+
+<url> tc10_html-table.html </url>
+
+<rect>
+<rect_position rect_left="0" rect_top="0" rect_width="695" rect_height="565"> </rect_position>
+<rect_color value="FF282828"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="0" rect_top="197" rect_width="500" rect_height="214"> </rect_position>
+<rect_color value="FFFF0000"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="0" rect_top="197" rect_width="500" rect_height="1"> </rect_position>
+<rect_color value="FFDFDFDF"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="499" rect_top="198" rect_width="1" rect_height="213"> </rect_position>
+<rect_color value="FF606060"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="1" rect_top="410" rect_width="499" rect_height="1"> </rect_position>
+<rect_color value="FF606060"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="0" rect_top="197" rect_width="1" rect_height="214"> </rect_position>
+<rect_color value="FFDFDFDF"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="17" rect_top="214" rect_width="104" rect_height="1"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="120" rect_top="215" rect_width="1" rect_height="81"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="18" rect_top="295" rect_width="103" rect_height="1"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="17" rect_top="214" rect_width="1" rect_height="82"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="137" rect_top="214" rect_width="104" rect_height="1"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="240" rect_top="215" rect_width="1" rect_height="81"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="138" rect_top="295" rect_width="103" rect_height="1"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="137" rect_top="214" rect_width="1" rect_height="82"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="257" rect_top="214" rect_width="104" rect_height="1"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="360" rect_top="215" rect_width="1" rect_height="81"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="258" rect_top="295" rect_width="103" rect_height="1"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="257" rect_top="214" rect_width="1" rect_height="82"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="377" rect_top="214" rect_width="106" rect_height="1"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="482" rect_top="215" rect_width="1" rect_height="81"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="378" rect_top="295" rect_width="105" rect_height="1"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="377" rect_top="214" rect_width="1" rect_height="82"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="17" rect_top="312" rect_width="104" rect_height="1"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="120" rect_top="313" rect_width="1" rect_height="81"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="18" rect_top="393" rect_width="103" rect_height="1"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="17" rect_top="312" rect_width="1" rect_height="82"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="137" rect_top="312" rect_width="104" rect_height="1"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="240" rect_top="313" rect_width="1" rect_height="81"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="138" rect_top="393" rect_width="103" rect_height="1"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="137" rect_top="312" rect_width="1" rect_height="82"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="257" rect_top="312" rect_width="104" rect_height="1"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="360" rect_top="313" rect_width="1" rect_height="81"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="258" rect_top="393" rect_width="103" rect_height="1"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="257" rect_top="312" rect_width="1" rect_height="82"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="377" rect_top="312" rect_width="106" rect_height="1"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="482" rect_top="313" rect_width="1" rect_height="81"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="378" rect_top="393" rect_width="105" rect_height="1"> </rect_position>
+<rect_color value="FFFFE9C0"> </rect_color>
+</rect>
+
+
+<rect>
+<rect_position rect_left="377" rect_top="312" rect_width="1" rect_height="82"> </rect_position>
+<rect_color value="FF7F5200"> </rect_color>
+</rect>
+
+
+<text>
+<position left="170" top="173" width="418" height="24"> </position>
+<string value='This is the caption'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FF008000"> </color>
+<length value="19"> </length>
+</text>
+
+
+<text>
+<position left="34" top="231" width="132" height="24"> </position>
+<string value='Row 1,'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="34" top="255" width="132" height="24"> </position>
+<string value='Cell 1'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="154" top="231" width="132" height="24"> </position>
+<string value='Row 1,'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="154" top="255" width="132" height="24"> </position>
+<string value='Cell 2'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="274" top="231" width="132" height="24"> </position>
+<string value='Row 1,'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="274" top="255" width="132" height="24"> </position>
+<string value='Cell 3'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="394" top="231" width="132" height="24"> </position>
+<string value='Row 1,'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="394" top="255" width="132" height="24"> </position>
+<string value='Cell 4'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="34" top="329" width="132" height="24"> </position>
+<string value='Row 2,'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="34" top="353" width="132" height="24"> </position>
+<string value='Cell 1'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="154" top="329" width="132" height="24"> </position>
+<string value='Row 2,'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="154" top="353" width="132" height="24"> </position>
+<string value='Cell 2'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="274" top="329" width="132" height="24"> </position>
+<string value='Row 2,'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="274" top="353" width="132" height="24"> </position>
+<string value='Cell 3'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="394" top="329" width="132" height="24"> </position>
+<string value='Row 2,'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="394" top="353" width="132" height="24"> </position>
+<string value='Cell 4'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="0" top="19" width="660" height="28"> </position>
+<string value='1.1.10.2.1. TABLE BORDER Tests'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="30"> </length>
+</text>
+
+
+<text>
+<position left="0" top="66" width="484" height="24"> </position>
+<string value='BORDER (default width)'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="22"> </length>
+</text>
+
+
+<text>
+<position left="0" top="109" width="695" height="24"> </position>
+<string value='This table should have visible borders with red background, border is 1,'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="72"> </length>
+</text>
+
+
+<text>
+<position left="0" top="133" width="695" height="24"> </position>
+<string value='width is 500, alignment is left, cellspacing is 16, cellpadding is 16'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="69"> </length>
+</text>
+
+
+<text>
+<position left="500" top="173" width="195" height="24"> </position>
+<string value='Table is left'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="13"> </length>
+</text>
+
+
+<text>
+<position left="500" top="197" width="154" height="24"> </position>
+<string value='aligned'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="7"> </length>
+</text>
+
+
+<text>
+<position left="562" top="197" width="133" height="24"> </position>
+<string value='Text text'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="9"> </length>
+</text>
+
+
+<text>
+<position left="500" top="221" width="195" height="24"> </position>
+<string value='text text, text text.'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="21"> </length>
+</text>
+
+
+<text>
+<position left="500" top="245" width="195" height="24"> </position>
+<string value='Text text text text,'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="20"> </length>
+</text>
+
+
+<text>
+<position left="500" top="269" width="195" height="24"> </position>
+<string value='text text. Text text'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="20"> </length>
+</text>
+
+
+<text>
+<position left="500" top="293" width="195" height="24"> </position>
+<string value='text text, text text.'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="21"> </length>
+</text>
+
+
+<text>
+<position left="500" top="317" width="195" height="24"> </position>
+<string value='Text text text text,'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="20"> </length>
+</text>
+
+
+<text>
+<position left="500" top="341" width="195" height="24"> </position>
+<string value='text text. Text text'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="20"> </length>
+</text>
+
+
+<text>
+<position left="500" top="365" width="195" height="24"> </position>
+<string value='text text, text text.'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="21"> </length>
+</text>
+
+
+<text>
+<position left="0" top="496" width="198" height="24"> </position>
+<string value='BORDER=16'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="9"> </length>
+</text>
+
+
+<text>
+<position left="0" top="539" width="695" height="24"> </position>
+<string value='This table should have visible borders, border is 16, with border color as'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="74"> </length>
+</text>
+
+
+<text>
+<position left="0" top="563" width="695" height="2"> </position>
+<string value='orange, width is 300, alignment is right, cellspacing is 8, cellpadding is 8'> </string>
+<font-family value='Verdana'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="76"> </length>
+</text>
+
+</tc10>

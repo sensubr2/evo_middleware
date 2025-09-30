@@ -1,0 +1,22 @@
+<transform_database>
+  <transforms_list>
+  </transforms_list>
+  <transform_status_list>
+  </transform_status_list>
+  <transform_task_result>
+   <transformTaskID>TRANSFORM_TASK_ID_1</transformTaskID>
+   <transformTaskState>IN_PROGRESS</transformTaskState>
+   <transformTaskPercentage>50</transformTaskPercentage>
+   <transformTaskProgressMessage>Active</transformTaskProgressMessage>
+   <transformObjectList>
+    <transformObject objectID="REC:10:20:34" resID="RES_ID_1" status="Active" resultObjectID="REC:10:20:34:1" resultResID="RES_ID_10" resultLength="12201" resultPercentage="30">
+    </transformObject>
+    <transformObject objectID="REC:23:45:121" resID="RES_ID_5" status="Pending">
+    </transformObject>
+    <transformObject objectID="REC:23:45:134" resID="RES_ID_15" status="Completed" resultObjectID="REC:23:45:134:1" resultResID="RES_ID_122" resultLength="17179869184" resultPercentage="100">
+    </transformObject>
+    <transformObject objectID="REC:23:45:124" resID="RES_ID_234" status="Error" errorReason="NOT_SUPPORTED">
+    </transformObject>
+   </transformObjectList>
+  </transform_task_result>
+</transform_database>

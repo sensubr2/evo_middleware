@@ -1,0 +1,27 @@
+Below is the sample rc.user snip for loading the Celeno drivers.
+IT IS JUST AN EXAMPLE ON HOW TO LOAD CELENO DRIVERS. 
+THE BELOW SCRIPT IS USED IN THE EVOLUTION PRODUCT.
+PLEASE CONSULT YOUR PLATFORM OWNERS AND MANUFACTURER FOR THE PROPER WAY TO LOAD THE CELENO DRIVERS.
+
+
+if [ -e /NDS/celeno/ce_host.sh ]; then
+    cp -rf /NDS/celeno /
+    echo "Installing celeno drivers"
+    export clr_cfg_dir=/celeno
+    export clr_install_dir=/celeno
+    /celeno/ce_host.sh start all
+    ifconfig ce00 up
+    klogd -c 1
+    rm -rf /NDS/celeno
+else
+    echo "Some problem in celeno path. plz check"
+fi
+
+
+
+The above script is a sample script. Please modify the above script according to the project requirements. 
+The above scrip assumes that the celeno drivers are placed inside the "/NDS/celeno" folder.
+the script copied these drivers from "/NDS/celeno" to "/celeno" and then loads the drivers. 
+Please note that the root file system could be read-only in which case the celeno drivers cannot be copied from
+"/NDS/celeno" to "/celeno". Please talk to the manufacturer on this.
+

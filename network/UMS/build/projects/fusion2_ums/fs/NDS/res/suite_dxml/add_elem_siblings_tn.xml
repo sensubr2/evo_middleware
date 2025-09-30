@@ -1,0 +1,5 @@
+<!-- This file was manually generated -->
+<Parent>
+    <element1>My &quot;text node&quot; that needs escaping.</element1>
+    <element2/>
+</Parent>

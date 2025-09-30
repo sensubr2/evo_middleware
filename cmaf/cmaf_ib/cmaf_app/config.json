@@ -1,0 +1,19 @@
+{
+    "systemd_useSystemd" : "true",
+    "package_install_path" : "/apps/:/externalapps/",
+    "package_download_path": "/webapppackageinstaller/download",
+    "package_unzip_path": "/webapppackageinstaller/unzip",
+    "package_extension" : "",
+    "manifest_file_name" : "manifest.json",
+    "default_application_name" : "epgapp/EpgAppProxy",
+    "default_application_package_url" : "http://ciscoconnects-lnx.cisco.com/appstore/webapps/app-bsa/app/3/Bootstrap_application.crx",
+    "local_apps_url" : "http://localhost/cmaf/",
+    "storage_mode" : "mixed",
+    "monitor": {
+                "interval":"30",
+                "memory_threshold":"98",
+                "package_list":"console_proxy"
+                }
+}
+
+

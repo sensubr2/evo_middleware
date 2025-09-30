@@ -1,0 +1,789 @@
+﻿/*
+*
+* Copyright(c) 2009 ACCESS CO., LTD. All rights reserved.
+*
+*/
+/*
+* Description of the corresponding header file
+*/
+/**
+@file uri.h
+@brief File to be used by URI module
+*/
+
+/*
+* Description of members of the structure
+*/
+
+/**
+@var FVarBag FURIStringGlobal::fVarBag
+@brief Object used to create FURIStringGlobal::fSchemeInfoList and FURIStringGlobal::fURIStringBag.
+*/
+
+/**
+@var FList FURIStringGlobal::fSchemeInfoList
+@brief Object that retains scheme information.
+*/
+
+/**
+@var FBag FURIStringGlobal::fURIStringBag
+@brief Object that retains FURIString object.
+*/
+
+/**
+@var sii_wchar *FURIStringSchemeInfo::fScheme
+@brief Substring that represents scheme name.
+*/
+
+/**
+@var sii_int FURIStringSchemeInfo::fSchemeLength
+@brief Length of substring that represents scheme name.
+*/
+
+/**
+@var sii_wchar *FURIStringSchemeInfo::fDefaultHost
+@brief Substring that represents default scheme host.
+*/
+
+/**
+@var sii_int FURIStringSchemeInfo::fDefaultHostLength
+@brief Length of substring that represents default scheme host.
+*/
+
+/**
+@var sii_int FURIStringSchemeInfo::fDefaultPort
+@brief Default scheme port.
+*/
+
+/**
+@var sii_int FURIStringSchemeInfo::fDefaultFlag
+@brief Default scheme flag.
+*/
+
+/**
+@var FURIStringSchemeInfo_MakeNormalizedProc FURIStringSchemeInfo::fMakeNormalizedProc
+@brief Pointer of function that normalizes URI strings.
+*/
+
+/**
+@var FURIStringSchemeInfo_MakeReadableProc FURIStringSchemeInfo::fMakeReadableProc
+@brief Pointer of function that creates URI presentation string.
+*/
+
+/**
+@var FURIStringGlobal *FURIString::fGlobal
+@brief FURIStringGlobal class that retains FURIString object.
+*/
+
+/**
+@var FURIStringSchemeInfo *FURIString::fSchemeInfo
+@brief FURIStringSchemeInfo class that retains scheme information of FURIString object.
+*/
+
+/**
+@var sii_int FURIString::fLength
+@brief Length of URI string retained by FURIString object.
+*/
+
+/**
+@var sii_offlen FURIString::fComponentOffLen[FURIString_COMPONENT_TYPE_Enums]
+@brief Array of offsets and lengths that represent elements of URI string retained by FURIString object.
+*/
+
+/**
+@var sii_int FURIString::fCharset
+@brief Charset specified for argument when FURIString object is generated (uses Encode module macro such as FCodec_CHARSET_SJIS).
+*/
+
+/**
+@var sii_int FURIString::fRefCount
+@brief Reference count of FURIString.
+*/
+
+/**
+@var sii_wchar FURIString::fBuffer[1]
+@brief Variable length array that stores URI string.
+*/
+
+/*
+* Group definition
+*/
+/**
+@defgroup uri URI module
+@brief URI object.
+@details
+The URI module provides functions for generating and operating on URI strings specified using RFC3986 (Uniform Resource Identifier (URI): Generic Syntax).@n
+@n
+The API processes described in this API specification are shown below.@n
+@n
+@b Parsing: @n
+Process that splits a string into the components of scheme, authority, user information, host, port, path, query, and fragment.@n
+@n
+Segmentation into scheme, authority, path, query, and fragment components is executed on the basis of RFC3986 "Appendix B. Parsing a URI Reference with a Regular Expression". User information, host, and port components constitute the authority component string except the first 2 characters (//), the part before the first "@@" is segmented as user information, the part after the last ":" is the port, and the remainder is the host.@n
+@n
+When parsing the string "foo://user@example.com:8042/over/there?name=ferret@#nose" for example, it is split as follows.@n
+@n
+<table class="acsTable">
+<tr>
+<th>Scheme</th>
+<th>Authority</th>
+<th>User information</th>
+<th>Host</th>
+<th>Port</th>
+<th>Path</th>
+<th>Query</th>
+<th>Fragment</th>
+</tr>
+<tr>
+<td>foo:</td>
+<td>//user@@example.com:8042</td>
+<td>user@@</td>
+<td>example.com</td>
+<td>:8042</td>
+<td>/over/there</td>
+<td>?ferret</td>
+<td>@#nose</td>
+</tr>
+</table>
+@n
+@b Resolution: @n
+Process that generates an absolute URI from a base URI and relative URI.@n
+@n
+The following are executed on the basis of RFC3986 "5. Reference Resolution".
+- Transforms references.
+- Merges paths.@n
+Example: foo://example.com/a/b/c.txt + ../d.txt -@>foo://example.com/a/d.txt
+- Removes dot segments.@n
+Example: foo://example.com/a/b/./../c.txt -@> foo://example.com/a/c.txt
+.
+@n
+@b Percent-encoding: @n
+If the user information, host, path, query, and fragment components of a URI include the following characters, percent-encoding is executed on the basis of RFC3986 "2.1 Percent-Encoding".
+@n
+<table class="acsTable">
+<tr>
+<th>Common to elements</th>
+<td>0x00-0x1F 0x20(' ') 0x22('"') 0x23('@#') 0x3C('@<') 0x3E('@>') 0x5C('@\') 0x5E('^') 0x60('`') 0x7B('{') 0x7C('|') 0x7D('}') 0x7F non-ASCII character</td>
+</tr>
+<tr>
+<th>User information</th>
+<td>0x2F('/') 0x3F('?') 0x40('@@') 0x5B('[') 0x5D(']')</td>
+</tr>
+<tr>
+<th>Host</th>
+<td>0x2F('/') 0x3F('?') 0x40('@@') 0x5B('[') 0x5D(']')</td>
+</tr>
+<tr>
+<th>Path</th>
+<td>0x3F('?') 0x5B('[') 0x5D(']')</td>
+</tr>
+</table>
+@n
+@b Normalization: @n
+Process of normalization for URI comparison.@n
+@n
+The following are executed on the basis of RFC3986 "6.2.2. Syntax-Based Normalization".
+- Normalizes uppercase/lowercase characters.@n
+Example: foo://Example.com/@%7b -@> foo://example.com/@%7B
+- Normalizes percent-encoding.@n
+Example: foo://example.com/@%61.txt -@> foo://example.com/a.txt
+- Removes dot segments.
+- Removes the default host if the user information and port components do not exist.@n
+Example: file://localhost/a/b.txt -@> file:///a/b.txt
+- Removes the default port.@n
+Example: foo://example.com:80/a/b.txt -@> foo://example.com/a/b.txt
+- Replaces a null path with "/" (only for schemes where FURIStringSchemeInfo_COMPLETE_EMPTY_PATH is specified for fDefaultFlag in the FURIStringSchemeInfo structure)@n
+Example: http://example.com?foo -@> http://example.com/?foo
+.
+@n
+@b Charset conversion: @n
+Process that converts characters from UTF-16 format to the Charset passed by the argument (normally document's Charset) when a FURIString object is generated.@n
+@n
+For example, if the first URI string below is embedded in the meta tag of an html document with UTF-8 specified as the Charset, then the URI string represented by the FURIString object generated using the first string and FCodec_CHARSET_UTF8 as arguments will be the second string.@n
+ -# foo://www.access.co.jp/path?aeo
+ -# foo://www.access.co.jp/path?@%C3@%A4@%C3@%AB@%C3@%B6
+ .
+@n
+@b IDN conversion and IDN reverse conversion @n
+Process that is defined by RFC3490 (Internationalizing Domain Names in Applications (IDNA)).@n
+@n
+It includes the [NAMEPREP] and [PUNYCODE] processes described in this specification. The process of converting a UTF-16 encoded string into an ASCII string is called IDN conversion, the reverse process is called IDN reverse conversion. As of June 17, 2009, not yet supported.
+*/
+
+/*@{*/
+
+/*
+* Description of enum
+*/
+
+/**
+@enum FURIString_COMPONENT_TYPE
+@brief enum value that represents URI element.
+*/
+/**
+@typedef enum FURIString_COMPONENT_TYPE_ FURIString_COMPONENT_TYPE
+@brief Type definition for FURIString_COMPONENT_TYPE_.
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_SCHEME
+@brief Scheme component.
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_AUTHORITY
+@brief Authority component.
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_USERINFO
+@brief User information component.
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_HOST
+@brief Host component.
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_PORT
+@brief Port component.
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_PATH
+@brief Path component.
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_QUERY
+@brief Query component.
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_FRAGMENT
+@brief Fragment component.
+*/
+
+/*
+* Description of structure and type definition
+*/
+/**
+@typedef struct FURIString_Global_ FURIStringGlobal
+@brief Type definition for FURIStringGlobal.
+*/
+/**
+@struct FURIStringGlobal_
+@brief Object that retains scheme information and URI string.
+*/
+/**
+@typedef sii_int (*FURIStringSchemeInfo_MakeNormalizedProc)(FURIStringSchemeInfo *self, sii_wchar *in_s, sii_offlen *in_offlen, sii_int in_charset, sii_wchar *out_t, sii_offlen *out_offlen, sii_int *out_len)
+@brief Type definition for pointer of function that executes Charset conversion and normalization of input string.
+*/
+/**
+@typedef FString *(*FURIStringSchemeInfo_MakeReadableProc)(FURIString *in_uri, sii_int *out_err)
+@brief Type definition for pointer of function that creates URI presentation string.
+*/
+
+/**
+@typedef struct FURIStringSchemeInfo_ FURIStringSchemeInfo
+@brief Type definition for FURIStringSchemeInfo.
+*/
+/**
+@struct FURIStringSchemeInfo_
+@brief Scheme information structure.
+*/
+/**
+@typedef struct FURIString_ FURIString
+@brief Type definition for FURIString.
+*/
+/**
+@struct FURIString_
+@brief Object that retains URI string and scheme information.
+*/
+/*
+* Description of define
+*/
+/**
+@def SII_SII_CONFIG_FURISTRING_USE_IDN
+@brief Uses Internationalizing Domain Name (IDN) for host element of URI. As of June 17, 2009, not yet supported.
+*/
+
+/**
+@def SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET
+@brief Encodes path component with Charset specified for argument when FURIString object is generated.@n
+@n
+If no Charset is specified, the path component is encoded with UTF-8. No Charset is specified by default.
+*/
+
+/**
+@def SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET
+@brief Encodes query component with Charset specified for argument when FURIString object is generated.@n
+@n
+If no Charset is specified, the query component is encoded with UTF-8. Charset is specified by default.
+*/
+
+/**
+@def FURIStringSchemeInfo_COMPLETE_EMPTY_PATH
+@brief Replaces path component with "/" (slash character) if length of URI path element is 0.
+*/
+
+/**
+@def FURIString_NewSS(in_s, in_len, in_charset, out_err)
+@brief Generates FURIString object from string encoded with UTF-16.
+@param[in] in_s Pointer to sii_wchar type substring encoded with UTF-16 that represents the base URI.
+@param[in] in_len Length of in_s.
+@param[in] in_charset Conversion target Charset of path/query component.@n
+Uses the constant defined in the Encode module header (FCodec_CHARSET_SJIS etc.)@n
+If SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET (SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET) is not defined, in_charset is disabled and the path (query) component is encoded with UTF-8.
+@param[out] out_err Error value.
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>Succeeded</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>Insufficient memory</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>Invalid URI (no scheme element exists, etc.)</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>Other error</td>
+</tr>
+</table>
+@retval !=sii_nil Generated FURIString object.
+@retval ==sii_nil Failed.
+@details
+Generates FURIString object from a base URI encoded with UTF-16 (sii_wchar type substring).@n
+@n
+Executes processes in the following order.
+-# in_s parsing.
+-# If SII_SII_CONFIG_FURISTRING_USE_IDN is defined, executes Punycode encoding of the host component.@n
+If SII_SII_CONFIG_FURISTRING_USE_IDN is not defined, executes Charset conversion of the host component.
+-# Charset conversion of path and query components.
+-# Percent-encoding (percent-encoding of host component is performed if SII_SII_CONFIG_FURISTRING_USE_IDN is not defined).@n
+As of June 17, 2009, percent-encoding of the javascript scheme is not scheduled. There is a possibility that percent-encoding of the file scheme also will not be executed in the future.
+-# Normalization.
+-# Parsing.
+.
+@n
+If in_s is sii_nil or if in_len is less than or equal to 0, stores SII_E_GENERIC in out_err and then returns sii_nil.
+*/
+
+/**
+@def FURIString_MakeAbsCS(in_uri_base, in_s_rel, in_charset, out_err)
+@brief Generates FURIString object from string encoded with UTF-16.
+@param[in] in_uri_base FURIString object that represents a base URI.
+@param[in] in_s_rel Pointer to the sii_wchar type C string encoded with UTF-16 that represents a relative URI.
+@param[in] in_charset Conversion target Charset of path/query component.@n
+Uses the constant defined in the Encode module header (FCodec_CHARSET_SJIS etc.)@n
+If SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET (SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET) is not defined, in_charset is disabled and the path (query) component is encoded with UTF-8.
+@param[out] out_err Error value.
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>Succeeded</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>Insufficient memory</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>Invalid URI (no scheme element exists, etc.)</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>Other error</td>
+</tr>
+</table>
+@retval !=sii_nil Generated FURIString object.
+@retval ==sii_nil Failed.
+@details
+Generates FURIString object from a base URI (FURIString) and a relative URI encoded with UTF-16 (sii_wchar type C string).@n
+@n
+Executes processes in the following order.
+-# in_s_rel parsing.
+-# Resolution to the absolute URI.
+-# If SII_SII_CONFIG_FURISTRING_USE_IDN is defined, executes IDN conversion of the host component.@n
+If SII_SII_CONFIG_FURISTRING_USE_IDN is not defined, executes Charset conversion of the host component.
+-# Charset conversion of path and query components.
+-# Percent-encoding (percent-encoding of host component is performed if SII_SII_CONFIG_FURISTRING_USE_IDN is not defined).@n
+As of June 17, 2009, percent-encoding of the javascript scheme is not scheduled. There is a possibility that percent-encoding of the file scheme also will not be executed in the future.
+-# Normalization.
+-# Parsing.
+.
+@n
+If in_uri_base is sii_nil or if in_s_rel is an absolute URI, in_uri_base is not used. If in_s_rel is sii_nil or if in_len_rel is less than or equal to 0, stores SII_E_GENERIC in out_err and then returns sii_nil.
+*/
+
+/**
+@def FURIString_NewCS(in_s, in_charset, out_err)
+@brief Generates FURIString object from string encoded with UTF-16.
+@param[in] in_s Pointer to sii_wchar type C string encoded with UTF-16 that represents a base URI.
+@param[in] in_charset Conversion target Charset of path/query component.@n
+Uses the constant defined in the Encode module header (FCodec_CHARSET_SJIS etc.)@n
+If SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET (SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET) is not defined, in_charset is disabled and the path (query) component is encoded with UTF-8.
+@param[out] out_err Error value.
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>Succeeded</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>Insufficient memory</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>Invalid URI (no scheme element exists, etc.)</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>Other error</td>
+</tr>
+</table>
+@retval !=sii_nil Generated FURIString object.
+@retval ==sii_nil Failed.
+@details
+Generates FURIString object from a base URI encoded with UTF-16 (sii_wchar type C string).@n
+@n
+Executes processes in the following order.
+-# in_s parsing.
+-# If SII_SII_CONFIG_FURISTRING_USE_IDN is defined, executes IDN conversion of the host component.@n
+If SII_SII_CONFIG_FURISTRING_USE_IDN is not defined, executes Charset conversion of the host component.
+-# Charset conversion of path and query components.
+-# Percent-encoding (percent-encoding of host component is operated when SII_SII_CONFIG_FURISTRING_USE_IDN is not defined).@n
+As of June 17, 2009, percent-encoding of the javascript scheme is not scheduled. There is a possibility that percent-encoding of the file scheme also will not be executed in the future.
+-# Normalization.
+-# Parsing.
+.
+@n
+If in_s is sii_nil, stores SII_E_GENERIC in out_err and then returns sii_nil.
+*/
+
+/**
+@def FURIString_NewSSA(in_s, in_len, in_charset, out_err)
+@brief Generates FURIString object from ASCII string.
+@param[in] in_s Pointer to sii_char type substring that represents a base URI.
+@param[in] in_len Length of in_s.
+@param[in] in_charset Conversion target Charset of path/query component.@n
+Uses the constant defined in the Encode module header (FCodec_CHARSET_SJIS etc.)@n
+If SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET (SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET) is not defined, in_charset is disabled and the path (query) component is encoded with UTF-8.
+@param[out] out_err Error value.
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>Succeeded</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>Insufficient memory</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>Invalid URI (no scheme element exists, etc.)</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>Other error</td>
+</tr>
+</table>
+@retval !=sii_nil Generated FURIString object.
+@retval ==sii_nil Failed.
+@details
+Generates FURIString object from a base URI (sii_char type substring).@n
+@n
+Executes processes in the following order.
+-# in_s parsing.
+-# If SII_SII_CONFIG_FURISTRING_USE_IDN is defined, executes IDN conversion of the host component.@n
+If SII_SII_CONFIG_FURISTRING_USE_IDN is not defined, executes Charset conversion of the host component.
+-# Charset conversion of path and query components.
+-# Percent-encoding (percent-encoding of host component is performed if SII_SII_CONFIG_FURISTRING_USE_IDN is not defined).@n
+As of June 17, 2009, percent-encoding of the javascript scheme is not scheduled. There is a possibility that percent-encoding of the file scheme also will not be executed in the future.
+-# Normalization.
+-# Parsing.
+.
+@n
+If in_s is sii_nil or if in_len is less than or equal to 0, stores SII_E_GENERIC in out_err and then returns sii_nil.
+*/
+
+/**
+@def FURIString_MakeAbsCSA(in_uri_base, in_s_rel, in_charset, out_err)
+@brief Generates FURIString object from ASCII string.
+@param[in] in_uri_base FURIString object that represents a base URI.
+@param[in] in_s_rel Pointer to sii_char type C string that represents a relative URI.
+@param[in] in_charset Conversion target Charset of path/query component.@n
+Uses the constant defined in the Encode module header (FCodec_CHARSET_SJIS etc.)@n
+If SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET (SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET) is not defined, in_charset is disabled and the path (query) component is encoded with UTF-8.
+@param[out] out_err Error value.
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>Succeeded</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>Insufficient memory</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>Invalid URI (no scheme element exists, etc.)</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>Other error</td>
+</tr>
+</table>
+@retval !=sii_nil Generated FURIString object.
+@retval ==sii_nil Failed.
+@details
+Generates FURIString object from a base URI (FURIString) and a relative URI in ASCII code (sii_char type C string).@n
+@n
+Executes processes in the following order.
+-# in_s_rel parsing.
+-# Resolution to the absolute URI.
+-# If SII_SII_CONFIG_FURISTRING_USE_IDN is defined, executes IDN conversion of the host component.@n
+If SII_SII_CONFIG_FURISTRING_USE_IDN is not defined, executes Charset conversion of the host component.
+-# Charset conversion of path and query components.
+-# Percent-encoding (percent-encoding of host component is operated when SII_SII_CONFIG_FURISTRING_USE_IDN is not defined).@n
+As of June 17, 2009, percent-encoding of the javascript scheme is not scheduled. There is a possibility that percent-encoding of the file scheme also will not be executed in the future.
+-# Normalization.
+-# Parsing.
+.
+If in_uri_base is sii_nil or if in_s_rel is an absolute URI, in_uri_base is not used. If in_s_rel is sii_nil or if in_len_rel is less than or equal to 0, stores SII_E_GENERIC in out_err and then returns sii_nil.
+*/
+
+/**
+@def FURIString_NewCSA(in_s, in_charset, out_err)
+@brief Generates FURIString object from ASCII string.
+@param[in] in_s Pointer to sii_char type C string that represents a base URI.
+@param[in] in_charset Conversion target Charset of path/query component.@n
+Uses the constant defined in the Encode module header (FCodec_CHARSET_SJIS etc.)@n
+If SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET (SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET) is not defined, in_charset is disabled and the path (query) component is encoded with UTF-8.
+@param[out] out_err Error value.
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>Succeeded</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>Insufficient memory</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>Invalid URI (no scheme element exists, etc.)</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>Other error</td>
+</tr>
+</table>
+@retval !=sii_nil Generated FURIString object.
+@retval ==sii_nil Failed.
+@details
+Generates FURIString object from a base URI in ASCII code (sii_char type C string).@n
+@n
+Executes processes in the following order.
+-# in_s parsing.
+-# If SII_SII_CONFIG_FURISTRING_USE_IDN is defined, executes IDN conversion of the host component.@n
+If SII_SII_CONFIG_FURISTRING_USE_IDN is not defined, executes Charset conversion of the host component.
+-# Charset conversion of path and query components.
+-# Percent-encoding (percent-encoding of host component is performed when SII_SII_CONFIG_FURISTRING_USE_IDN is not defined).@n
+As of June 17, 2009, percent-encoding of the javascript scheme is not scheduled. There is a possibility that percent-encoding of the file scheme also will not be executed in the future.
+-# Normalization.
+-# Parsing.
+.
+@n
+If in_s is sii_nil, stores SII_E_GENERIC in out_err and then returns sii_nil.
+*/
+
+/**
+@def FURIString_MakeReadable(in_uri, out_err)
+@brief Generates URI presentation string.
+@param[in] in_uri FURIString object.
+@param[out] out_err Error value.
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>Succeeded</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>Insufficient memory</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>Other error</td>
+</tr>
+</table>
+@retval !=sii_nil FString object that represents a generated URI presentation string.
+@retval ==sii_nil Failed.
+@details
+Creates an URI presentation string.@n
+@n
+Executes processes for the URI string indicated by in_uri in the following order.
+-# If SII_SII_CONFIG_FURISTRING_USE_IDN is defined, executes IDN reverse conversion of the host component and percent-decoding of other elements. As of June 17, 2009, not yet supported.@n
+If SII_SII_CONFIG_FURISTRING_USE_IDN is not defined, executes percent-decoding of elements.
+-# Decodes the URI elements in the Charset from the in_uri creation into those in UTF-16.
+*/
+
+/*
+* Description of function
+*/
+
+/**
+@fn FURIString_MakeAbsSS(FURIString *in_uri_base, sii_wchar *in_s_rel, sii_int in_len_rel, sii_int in_charset, sii_int *out_err)
+@brief Generates FURIString object from string encoded with UTF-16.
+@param[in] in_uri_base FURIString object that represents a base URI.
+@param[in] in_s_rel Pointer to sii_wchar type substring encoded with UTF-16 that represents a relative URI.
+@param[in] in_len_rel Length of in_s_rel.
+@param[in] in_charset Conversion target Charset of path/query component.@n
+Uses the constant defined in the Encode module header (FCodec_CHARSET_SJIS etc.)@n
+If SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET (SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET) is not defined, in_charset is disabled and the path (query) component is encoded with UTF-8.
+@param[out] out_err Error value.
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>Succeeded</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>Insufficient memory</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>Invalid URI (no scheme element exists, etc.)</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>Other error</td>
+</tr>
+</table>
+@retval !=sii_nil Generated FURIString object.
+@retval ==sii_nil Failed.
+@details
+Generates FURIString object from a base URI (FURIString) and a relative URI encoded with UTF-16 (sii_wchar type substring).@n
+@n
+Executes processes in the following order.
+-# in_s_rel parsing.
+-# Resolution to the absolute URI.
+-# If SII_SII_CONFIG_FURISTRING_USE_IDN is defined, executes IDN conversion of the host component.@n
+If SII_SII_CONFIG_FURISTRING_USE_IDN is not defined, executes Charset conversion of the host component.
+-# Charset conversion of path and query components.
+-# Percent-encoding (percent-encoding of host component is performed if SII_SII_CONFIG_FURISTRING_USE_IDN is not defined).@n
+As of June 17, 2009, percent-encoding of the javascript scheme is not scheduled. There is a possibility that percent-encoding of the file scheme also will not be executed in the future.
+-# Normalization.
+-# Parsing.
+.
+@n
+If in_uri_base is sii_nil or if in_s_rel is an absolute URI, in_uri_base is not used. If in_s_rel is sii_nil or if in_len_rel is less than or equal to 0, stores SII_E_GENERIC in out_err and then returns sii_nil.
+*/
+
+/**
+@fn FURIString *FURIString_MakeAbsSSA(FURIString *in_uri_base, sii_char *in_s_rel, sii_int in_len_rel, sii_int in_charset, sii_int *out_err)
+@brief Generates FURIString object from ASCII string.
+@param[in] in_uri_base FURIString object that represents a base URI.
+@param[in] in_s_rel Pointer to a sii_char type substring that represents a relative URI.
+@param[in] in_len_rel Length of in_s_rel.
+@param[in] in_charset Conversion target Charset of path/query component.@n
+Uses the constant defined in the Encode module header (FCodec_CHARSET_SJIS etc.)@n
+If SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET (SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET) is not defined, in_charset is disabled and the path (query) component is encoded with UTF-8.
+@param[out] out_err Error value.
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>Succeeded</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>Insufficient memory</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>Invalid URI (no scheme element exists, etc.)</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>Other error</td>
+</tr>
+</table>
+@retval !=sii_nil Generated FURIString object.
+@retval ==sii_nil Failed.
+@details
+Generates FURIString object from a base URI (FURIString) and a relative URI in ASCII code (sii_char type substring).@n
+@n
+Executes processes in the following order.
+-# in_s_rel parsing.
+-# Resolution to the absolute URI.
+-# If SII_SII_CONFIG_FURISTRING_USE_IDN is defined, executes IDN conversion of the host component.@n
+If SII_SII_CONFIG_FURISTRING_USE_IDN is not defined, executes Charset conversion of the host component.
+-# Charset conversion of path and query components.
+-# Percent-encoding (percent-encoding of host component is performed if SII_SII_CONFIG_FURISTRING_USE_IDN is not defined).@n
+As of June 17, 2009, percent-encoding of the javascript scheme is not scheduled. There is a possibility that percent-encoding of the file scheme also will not be executed in the future.
+-# Normalization.
+-# Parsing.
+.
+@n
+If in_uri_base is sii_nil or if in_s_rel is an absolute URI, in_uri_base is not used. If in_s_rel is sii_nil or if in_len_rel is less than or equal to 0, stores SII_E_GENERIC in out_err and then returns sii_nil.
+*/
+
+/**
+@fn FURIString *FURIString_MakeFUS(FURIString *self)
+@brief Generates FURIString object.
+@param self FURIString object to be based.
+@return Created FURIString object. If it fails in creating the object, returns sii_nil.
+@details
+Creates an FURIString object from the FURIString object specified for self.@n
+@n
+If it fails to create the object due to insufficient memory, it returns sii_nil.
+*/
+
+/**
+@fn void FURIString_Delete(FURIString *self)
+@brief Removes FURIString object.
+@param self FURIString object to remove.
+@return None.
+@details
+Removes FURIString object to release the memory area occupied by the object.
+*/
+
+/**
+@fn sii_bool FURIString_Equal(FURIString *self, FURIString *in_other)
+@brief Compares URI strings.
+@param self FURIString object to compare.
+@param[in] in_other FURIString object to compare.
+@retval !=sii_false URI strings represented by two FURIString objects passed by arguments are equal.
+@retval ==sii_false URI strings represented by two FURIString objects passed by arguments are different.
+@details
+Determines whether URI strings represented by two FURIString objects passed by arguments are equal.@n
+@n
+"Two URI strings A and B are equal" means that both A and B indicate a reference to the same resources. If the FURIString::fBuffer data is identical in both FURIString objects and if FURIString::fCharset is different, FURIString_Equal returns sii_false.
+*/
+
+/**
+@fn sii_char *FURIString_MakeCSA(FURIString *self)
+@brief Creates URI string of sii_char type C string from URI string represented by FURIString object.
+@param self FURIString object.
+@retval !=sii_nil Pointer to sii_char type C string created from the URI string represented by the FURIString object.
+@retval ==sii_nil self is sii_nil.
+*/
+
+/**
+@fn sii_wchar *FURIString_PeekBuffer(FURIString *self)
+@brief Retrieves pointer to URI string retained by FURIString object.
+@param self FURIString object.
+@return Pointer to URI string that was retrieved.
+@details
+Retrieves a pointer to the URI string retained by the FURIString object.@n
+@n
+Strings in which the retrieved pointer is used cannot be rewritten.
+*/
+
+/**
+@fn sii_int FURIString_Length(FURIString *self)
+@brief Retrieves length of URI string retained by FURIString object.
+@param self FURIstring object.
+@return Length of URI string
+@details
+Retrieves the length of the URI string retained by an FURIString object.
+*/
+
+/*@}*/

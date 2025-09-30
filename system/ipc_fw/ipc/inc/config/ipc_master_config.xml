@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name=""/>
+ <baseset name="BASESET">
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_IPC_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_IPC_SERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_IPC_WRAPPER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_IPC_TL" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+  <file name="ipc.cfg">
+   <section name="SYSTEMUTIL_MEMORY_SCD_Process">
+    <key name="IPC_WRAPPER_POOL_SIZE" type="INTEGER" value="97280">
+    </key>
+    <key name="IPC_WRAPPER_POOL_NAME" type="STRING" value="ipc_wrapper">
+    </key>
+    <key name="IPC_WRAPPER_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_MEMORY_MW_Process">
+    <key name="IPC_WRAPPER_POOL_SIZE" type="INTEGER" value="133120">
+    </key>
+    <key name="IPC_WRAPPER_POOL_NAME" type="STRING" value="ipc_wrapper">
+    </key>
+    <key name="IPC_WRAPPER_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_MEMORY_APP_Process">
+    <key name="IPC_WRAPPER_POOL_SIZE" type="INTEGER" value="122880">
+    </key>
+    <key name="IPC_WRAPPER_POOL_NAME" type="STRING" value="ipc_wrapper">
+    </key>
+    <key name="IPC_WRAPPER_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_MEMORY_CA_Process">
+    <key name="IPC_WRAPPER_POOL_SIZE" type="INTEGER" value="97280">
+    </key>
+    <key name="IPC_WRAPPER_POOL_NAME" type="STRING" value="ipc_wrapper">
+    </key>
+    <key name="IPC_WRAPPER_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="IPC_WRAPPER_POOL_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="IPC_WRAPPER_POOL_THREAD_STACKSIZE" type="INTEGER" value="2048">
+    </key>
+    <key name="IPC_WRAPPER_SVR_CTRL_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="IPC_WRAPPER_SVR_CTRL_THREAD_STACKSIZE" type="INTEGER" value="2048">
+    </key>
+    <key name="IPC_WRAPPER_CLI_CTRL_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="IPC_WRAPPER_CLI_CTRL_THREAD_STACKSIZE" type="INTEGER" value="1024">
+    </key>
+   </section>
+   <section name="IPC_TL">
+     <key name="IPC_TL_SERVER_BUF_SIZE" type="INTEGER" value="8192">
+     </key>
+   </section>
+   <section name="IPC_WRAPPER_CONFIG">
+     <key name="POOL_THREAD_COUNT" type="INTEGER" value="2">
+     </key>
+     <key name="MAX_SERVER_COUNT_PER_PROCESS" type="INTEGER" value="255">
+     </key>
+     <key name="MAX_INTERFACE_COUNT_PER_SERVER" type="INTEGER" value="255">
+     </key>
+     <key name="SYSINIT_COMP_LOCATION" type="STRING" value="SCD_Process">
+     </key>
+     <key name="SSM_COMP_LOCATION" type="STRING" value="MW_Process">
+     </key>
+   </section>
+  </file>
+  <file name="ipc_tl.cfg">
+   <section name="SYSTEMUTIL_MEMORY_SCD_Process">
+    <key name="IPC_TL_POOL_SIZE" type="INTEGER" value="10240">
+    </key>
+    <key name="IPC_TL_POOL_NAME" type="STRING" value="ipc_tl">
+    </key>
+    <key name="IPC_TL_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_MEMORY_MW_Process">
+    <key name="IPC_TL_POOL_SIZE" type="INTEGER" value="10240">
+    </key>
+    <key name="IPC_TL_POOL_NAME" type="STRING" value="ipc_tl">
+    </key>
+    <key name="IPC_TL_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_MEMORY_APP_Process">
+    <key name="IPC_TL_POOL_SIZE" type="INTEGER" value="10240">
+    </key>
+    <key name="IPC_TL_POOL_NAME" type="STRING" value="ipc_tl">
+    </key>
+    <key name="IPC_TL_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_MEMORY_CA_Process">
+    <key name="IPC_TL_POOL_SIZE" type="INTEGER" value="10240">
+    </key>
+    <key name="IPC_TL_POOL_NAME" type="STRING" value="ipc_tl">
+    </key>
+    <key name="IPC_TL_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+  </file>
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_IPC_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_IPC_SERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_IPC_TL" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_IPC_WRAPPER" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="BSKYB_HD_PVR">
+  </profile>
+  <profile name="SKIT_HD_PVR">
+  </profile>
+  <profile name="SKYD_HD_PVR">
+  </profile>
+  <profile name="SKYD_HD_PVR_X">
+  </profile>
+  <profile name="UPC_GATEWAY">
+  </profile>
+  <profile name="COGECO_GATEWAY">
+  </profile>
+  <profile name="UPC_IPCLIENT">
+  </profile>
+  <profile name="COGECO_IPCLIENT">
+  </profile>
+  <profile name="SUNRISE">
+  </profile>
+  <profile name="BSKYB_ADSMART">
+  </profile>
+ </profiles>
+ <builds>
+ </builds>
+</fusion_config_database>

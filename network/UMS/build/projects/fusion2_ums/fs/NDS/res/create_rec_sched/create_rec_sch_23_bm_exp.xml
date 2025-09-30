@@ -1,0 +1,16 @@
+<BookingRequest>
+    <RequestType>BookByTime</RequestType>
+    <ConflictRes>false</ConflictRes>
+    <ChanLocator>locator:1:3:1:0:1:1</ChanLocator>
+    <Time>T13:00:00Z</Time>
+    <Day>0</Day>
+    <Freq>1</Freq>
+    <Duration>3600</Duration>
+    <MaxNumRecordings>3</MaxNumRecordings>
+    <ActivePeriodStart>2012-03-09T09:20:30Z</ActivePeriodStart>
+    <ActivePeriodEnd>INFINITY</ActivePeriodEnd>
+    <Title>Booking3</Title>
+    <BookingType>RECORD</BookingType>
+</BookingRequest>
+
+

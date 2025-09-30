@@ -1,0 +1,34 @@
+<html>
+  <head>
+    <script type="text/javascript">
+      function draw(){
+        var canvas = document.getElementById('canvas');
+        if (canvas.getContext){
+          var ctx = canvas.getContext('2d');
+          var grad = ctx.createLinearGradient(50,20,100,120);
+          grad.addColorStop(0, '#ff0000');
+          grad.addColorStop(0.7, '#0000ff');
+          grad.addColorStop(1, '#00ff00');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0,0,150,150);
+
+          ctx.arc(50,20,4,0,Math.PI*2,false);
+          ctx.arc(85,90,4,0,Math.PI*2,false);
+          ctx.arc(100,120,4,0,Math.PI*2,false);
+          ctx.fillStyle = "black";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(50,20);
+          ctx.lineTo(100,120);
+          ctx.lineTo(100,110);
+          ctx.moveTo(100,120);
+          ctx.lineTo(92,115);
+          ctx.stroke();
+        }
+      }
+    </script>
+  </head>
+  <body onload="draw();">
+    <canvas id="canvas"></canvas>
+  </body>
+</html>

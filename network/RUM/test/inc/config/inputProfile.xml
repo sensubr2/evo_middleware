@@ -1,0 +1,10 @@
+<deviceprofile xmlns="urn:schemas-upnp-org:remoteui:devprofile-1-0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:schemas-upnp-org:remoteui:devprofile-1-0 DeviceProfile.xsd">
+<maxHoldUI>5</maxHoldUI>
+<protocol shortName="LRDP">
+<protocolInfo>LRDP:image 1500 UDP beep:sendonly</protocolInfo>
+</protocol>
+<protocol shortName="VNC">
+<protocolInfo> (opaque) </protocolInfo>
+</protocol>
+<protocol shortName="RDP"/>
+</deviceprofile>

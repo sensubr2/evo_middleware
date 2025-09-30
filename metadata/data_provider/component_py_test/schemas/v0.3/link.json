@@ -1,0 +1,22 @@
+{
+    "id": "link.json",
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "description": "Schema for a link",
+    "type": "object",
+    "properties": {
+        "href": {
+            "type": "string",
+            "description": "Link address. Its value is either a URI [RFC3986] or a URI Template [RFC6570]."
+        },
+        "templated": {
+            "type": "boolean",
+            "description": "Its value is boolean and SHOULD be true when the Link Object's 'href' property is a URI Template. Its value SHOULD be considered false if it is undefined or any other value than true."
+        },
+        "method" : {
+            "type":"string",
+            "enum":["GET", "POST", "PUT", "PATCH", "DELETE"],
+            "description" : "The method to use when envoking the link supplied in the 'href' property.  If not supplied the client should default to GET"
+        }
+    },
+    "required": ["href"]
+}

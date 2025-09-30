@@ -1,0 +1,62 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Nagesh ML
+ 	DATE: 08/06/2009
+	PURPOSE: Browser  Suite			 
+-->
+<SCRIPT TYPE="text/javascript">
+
+function applyFocus() {
+
+	document.all["menuId"].focus();
+}
+
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.13 Document Tags  Index</H1>
+
+<P> 1.1.13.1 <A id="menuId" HREF="acronym.htm">ACRONYM Tag</A><BR>
+1.1.13.2. <A HREF="address.htm">ADDRESS Tag</A><BR>
+1.1.13.3. <A HREF="area.htm">AREA Tag</A><BR>
+1.1.13.4. <A HREF="bdo.htm">BDO Tag</A><BR>
+1.1.13.5. <A HREF="caption.htm">CAPTION Tag</A><BR>
+1.1.13.6. <A HREF="dt.htm">DT Tag</A><BR>
+1.1.13.7. <A HREF="fieldset.htm">FIELDSET Tag</A><BR>
+1.1.13.8. <A HREF="legend.htm">LEGEND Tag</a><BR>
+1.1.13.9. <A HREF="noscript.htm">NOSCRIPT Tag</A><BR>
+1.1.13.10. <A HREF="optionalgroup.htm">OPTIONALGROUP Tag</A><BR>
+1.1.13.11. <A HREF="param.htm">PARAM Tag</a><BR>
+
+</P>
+
+<P>Return to <A HREF="../index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

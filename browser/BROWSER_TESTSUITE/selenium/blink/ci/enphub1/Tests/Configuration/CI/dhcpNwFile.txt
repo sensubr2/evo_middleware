@@ -1,0 +1,13 @@
+
+mkdir -p /NDS
+mkdir /fifo
+#mkdir -p /dev/shm
+ln -s /tmp /dev/shm
+sh -c "echo '0'" > /sys/devices/system/cpu/cpu1/online
+ln -sf /dev/sda1 /dev/hda
+klogd -c 7
+dmesg -n 1
+
+ifconfig
+
+

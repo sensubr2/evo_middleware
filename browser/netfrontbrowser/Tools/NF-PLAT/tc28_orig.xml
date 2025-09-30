@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<tc28>
+
+<url> tc28_xhtmlsample.htm </url>
+
+<text>
+<position left="0" top="19" width="352" height="28"> </position>
+<string value='1.4.4 xhtml test'> </string>
+<font-family value='S'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="16"> </length>
+</text>
+
+
+<text>
+<position left="0" top="66" width="715" height="24"> </position>
+<string value='This is a transitional XHTML example'> </string>
+<font-family value='S'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="36"> </length>
+</text>
+
+</tc28>

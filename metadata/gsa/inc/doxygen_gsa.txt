@@ -1,0 +1,17 @@
+# doxygen (www.doxygen.org) for a component
+
+@INCLUDE = ../build/tools/cots/doxygen_win32/config/doxyfile_config
+
+HTML_OUTPUT = gsa_api_html
+RTF_OUTPUT = gsa_api_rtf
+RTF_FILENAME = gsa_api.rtf
+
+# you'll need a copy of this file per interface held within the component/inc directory. 
+
+# Ensure you explicitly include any common header files!
+INPUT = gsa_api.h
+INPUT += gsa.h
+INPUT += gsa_plugin.h
+INPUT += gsa_types.h
+
+GENERATE_XML           = NO

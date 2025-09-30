@@ -1,0 +1,19 @@
+{
+  "id": "reminderstate.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Reminder state definitions",
+  "type": "object",
+  "properties": {
+    "reminderState": {
+      "type": "string",
+      "enum": [
+            "booked",
+            "reminded"
+      ],
+      "description": "state of the reminder booking"
+    }
+  },
+  "required": [
+    "reminderState"
+  ]
+}

@@ -1,0 +1,192 @@
+<html>
+<head>
+<meta http-equiv="content-type" content="text/html; charset=ISO-8859-1">
+<style>
+body { font-family:Arial; }
+	a{color:orange;text-decoration:none;font:bold}
+
+</style>
+</head>
+
+	<body bgcolor="#282828" onLoad="init();">
+		<script src="file:/NDS_EXT/MediaFactory.js"></script>
+		<script language="JavaScript">
+
+			var audioObj = new Array();
+			var srcArr = new Array();
+			var curAudioObj = null;
+		    function fileCallback(obj)
+			{
+				alert("fileCallback" +obj.state);
+                alert("\nState :" + MediaFactory.MEDIA_STATE_DATA_ACQUIRED);         
+			}	
+            var audioObjCreated = 0;
+            
+			function initalizeAudioSrc() {
+                srcArr[0]="file:/STB_FFS/audio/heli-running2.mp2";
+                srcArr[1]="file:/STB_FFS/audio/catfight.mp1";
+                srcArr[2]="file:/STB_FFS/audio/evillaff.mp1";
+                srcArr[3]="file:/STB_FFS/audio/fanfare.mp1";
+                srcArr[4]="file:/STB_FFS/audio/kniggits.mp1";
+                srcArr[5]="file:/STB_FFS/audio/heli-running2.mp2";
+                srcArr[6]="file:/STB_FFS/audio/runaway.mp1";
+                srcArr[7]="file:/STB_FFS/audio/thunder2.mp1";
+                srcArr[8]="file:/STB_FFS/audio/357mag.mp1";
+                srcArr[9]="file:/STB_FFS/audio/wolfhowl.mp1";	                  
+            }
+
+			MediaFactory.registerMediaStateHandler(fileCallback);
+			function createAudioObject()
+			{
+				for(var i = 0; i< 10; i++)
+				{
+					audioObj[i] = MediaFactory.getAudioClip(srcArr[i],false,false);
+				}
+			}
+			
+			function play()
+			{
+				if(curAudioObj != null)
+				{
+					curAudioObj.play();
+                    document.getElementById('stop').disabled = false;
+                    document.getElementById('play').disabled = true;
+                    document.all["stop"].focus();                    
+				}
+			}
+			function stop()
+			{
+				if(curAudioObj != null)
+				{
+					curAudioObj.stop();
+                    document.getElementById('stop').disabled = true;
+                    document.getElementById('play').disabled = false;   
+                    document.all["play"].focus();                      
+				}
+			}
+			function delteAudioObject()
+			{
+				if(curAudioObj != null)
+				{
+					for(i =0; i< 10; i++)
+					{
+						if(curAudioObj == audioObj[i])
+						{
+                            curAudioObj.stop();
+							audioObj[i] = null;
+                            document.getElementById('recreate').disabled = false; 
+							break;
+						}
+					}
+					curAudioObj.close();
+					curAudioObj = null;
+				}
+			}
+			function reCreateAudioObject(){
+                var getsel = document.test.menu.value;
+                if(curAudioObj == null){
+                    audioObj[getsel-1] = MediaFactory.getAudioClip(srcArr[getsel-1],false,false);
+                    curAudioObj = audioObj[getsel -1];
+                   document.getElementById('play').disabled = false;  
+                }
+                //document.all["audio_sel"].focus();
+            }
+			
+			function selectAudioObject() {
+				var getsel = document.test.menu.value;
+				if(getsel != 0)
+				{
+					if(audioObj[getsel -1] != null){                        
+                        var audioObjsel = audioObj[getsel -1]; //MediaFactory.getAudioClip(srcArr[getsel -1],false,false);
+                        if (audioObjsel.state == 2 || audioObjsel.state == 0) {
+                            document.getElementById('play').disabled = false;
+                        }else {
+                            document.getElementById('play').disabled = true;
+                        }
+                        getAudioFileStatus(audioObjsel.state);
+						curAudioObj = audioObj[getsel -1];
+                    }
+				}
+                    document.getElementById('stop').disabled = true;
+			}
+            
+        
+           function getAudioFileStatus(index){
+            
+                switch (index) {
+					case -3 :
+						document.getElementById('dataStatus').innerHTML = "MEDIA_STATE_NONE.";
+                    break;
+                    case -2 :
+						document.getElementById('dataStatus').innerHTML = "MEDIA_STATE_UNKNOWN_ERROR.";
+                    break;
+                    case -1 :
+                        document.getElementById('dataStatus').innerHTML = "MEDIA_STATE_ERROR.";
+                    break;
+                    case 0 :
+                        document.getElementById('dataStatus').innerHTML = "MEDIA_STATE_OK.";
+                    break;
+                    case 1 :
+                        document.getElementById('dataStatus').innerHTML = "MEDIA_STATE_WRONG_OBJ_REF.";
+                    break;
+                    case 2 :
+                    document.getElementById('dataStatus').innerHTML = "MEDIA_STATE_DATA_ACQUIRED.";
+                    break;
+                    case 3 :
+                    document.getElementById('dataStatus').innerHTML = "MEDIA_STATE_DATA_NOT_ACQUIRED.";
+                    break;
+                    case 4 :
+                    document.getElementById('dataStatus').innerHTML = "MEDIA_STATE_DATA_READING.";
+                    break;                    
+                    case 5 :
+                    document.getElementById('dataStatus').innerHTML = "MEDIA_STATE_DATA_UNAVAILABLE_TO_PLAY.";
+                    break;                    
+				}
+            }     
+
+
+            function init() {
+                initalizeAudioSrc();
+                createAudioObject();
+                document.all["audio_sel"].focus();
+            }
+		</script>
+		<TABLE BORDER="1" CELLPADDING="3" CELLSPACING="3" style="color:orange;text-decoration:none;font:bold">
+			<TR>
+				<TD>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Audio list&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</TD>	<TD> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Audio File status&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</TD> <TD> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Action &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</TD>
+			</TR>
+			<TR>
+				<TD>
+					<form name="test">
+					<select id="audio_sel" name="menu" onChange="selectAudioObject()">
+						<option value="0">Select Audio</option>
+						<option value="1">drums.mp2</option>
+						<option value="2">catfight.mp1</option>
+						<option value="3">evillaff.mp1</option>
+						<option value="4">fanfare.mp1</option>
+						<option value="5">kniggits.mp1</option>
+						<option value="6">ricochet.mp1</option>
+						<option value="7">runaway.mp1</option>
+						<option value="8">thunder2.mp1</option>
+						<option value="9">357mag.mp1</option>
+						<option value="10">wolfhowl.mp1</option>
+					</select>
+					</form>
+
+				</TD><TD id="dataStatus" > N/A </TD> 
+				<TD>
+				   <table BORDER="1" CELLPADDING="3" CELLSPACING="3">
+					<TR> <TD><input style="color:orange;text-decoration:none;font:bold" type='button'id="play" disabled=true value='PRESS TO PLAY' onclick='play()'/></TD> </TR>
+					<TR> <TD><input style="color:orange;text-decoration:none;font:bold" type='button' id="stop" disabled=true value='PRESS TO STOP' onclick='stop()'/></TD> </TR>
+					<TR> <TD><input style="color:orange;text-decoration:none;font:bold" type='button' value='DeleteAudioObj' onclick='delteAudioObject()'/></TD> </TR>
+					<TR> <TD><input style="color:orange;text-decoration:none;font:bold" type='button' id="recreate" disabled=true value='CreateAudioObj' onclick='reCreateAudioObject()'/></TD> </TR>                    
+                    
+					</table>
+				</TD>
+			</TR>
+			
+		</TABLE>
+		
+		
+	</body>
+</html>

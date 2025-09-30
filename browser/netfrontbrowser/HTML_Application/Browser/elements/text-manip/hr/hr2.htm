@@ -1,0 +1,47 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>HR Tag Tests</title>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevID"].focus();
+}
+</SCRIPT>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.3.5.2. HR Tag Tests (2)</h1>
+
+<p>This line should be followed by a &quot;plain&quot; hard rule. If so, the
+NOSHADE attribute is supported. </p>
+
+<hr NOSHADE>
+
+<p>This line should be followed by a half-width hard rule with right alignment.
+If so, ALIGN=RIGHT works. </p>
+
+<hr WIDTH="50%" ALIGN="RIGHT">
+
+<p>This line should be followed by a half-width hard rule with left alignment. If
+so, ALIGN=LEFT works. </p>
+
+<hr WIDTH="50%" ALIGN="LEFT">
+
+<p>This line should be followed by a half-width hard rule with right alignment.
+If so, ALIGN=RIGHT works. </p>
+
+<hr id="hrid" title="hr" WIDTH="50%" dir="rtl">
+
+<p>We cannot test ALIGN=CENTER because that's the default anyway. </p>
+
+<p>Return to the <a id="prevID" HREF="index.htm">previous index</a>. </p>
+
+</body>
+</html>

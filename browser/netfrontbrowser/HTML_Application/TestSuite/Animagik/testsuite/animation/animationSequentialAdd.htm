@@ -1,0 +1,160 @@
+<html>
+<body bgcolor="black" TEXT="orange">
+
+<div style="position:absolute;left:40px;top:10px">
+<H1> ./Animagik/Animation/Basic Animation/Fade Effect </H1>
+</div>
+
+<script type="text/javascript" src="file:/NDS_EXT/import.js"> </script>
+<script>
+
+    var canvasIns,
+        animagikIns;
+
+    var srcRect,
+        destRect;
+
+    var canvasObj,canvasObj1;
+
+    var effectConfig,effectConfig1,
+		fadeEffect,
+        moveEffect;
+
+    var basicAnimationObj,basicAnimationObj1,sequentialAnimationObj,
+        animatorObj;
+
+    var canvasCount = 0;
+
+    var KEY_OK = 13;
+
+    ndsImport("nds.graphics.*", ImportPackageListener);
+
+    function ImportPackageListener(packageName, state)
+    {
+        if (("nds.graphics.*" === packageName) && (0 == state))
+        {
+            InitTest();
+        }
+    }
+
+    function InitTest()
+    {
+		try{
+	   canvasIns   = nds.graphics.Canvas;
+        animagikIns = nds.graphics.Animagik;
+alert("********************** Init Test");
+        canvasIns.registerStateChangeHandler(CanvasStateListener);
+        animagikIns.registerStateChangeHandler(AnimationStateListener);
+
+        srcRect  = new nds.graphics.Rect(0, 0, 640, 496);
+        destRect = new nds.graphics.Rect(40, 70, srcRect.width, srcRect.height);
+alert("********************** Init Test 111");
+        canvasObj = canvasIns.createCanvas("images/yamaha_fz16_black.jpg", srcRect.width, srcRect.height);
+		canvasObj1 = canvasIns.createCanvas("images/yamaha_fz16_red.jpg", srcRect.width, srcRect.height);
+alert("********************** Init Test 222");
+        basicAnimationObj = new nds.graphics.Animagik.BasicAnimation();
+		basicAnimationObj1 = new nds.graphics.Animagik.BasicAnimation();
+		
+		sequentialAnimationObj = new nds.graphics.Animagik.SequentialAnimation();  
+alert("********************** Init Test 333");		
+       
+alert("********************** Init Test 444");	
+
+        effectConfig = new nds.graphics.Animagik.EffectConfig(
+            new nds.graphics.Animagik.Source(canvasObj, srcRect),
+            destRect,
+            5000,
+            animagikIns.LOOP_PLAY_MODE_NONE,
+            animagikIns.PROGRESSION_TYPE_LINEAR,
+            -1,
+            true);
+alert("********************** Init Test 5555");
+
+//case for the alpha value 0 to 255  -------------255 to 0
+        moveEffect = new nds.graphics.Animagik.MoveEffect(
+            new nds.graphics.Position(srcRect.width, destRect.y),
+            new nds.graphics.Position(destRect.x, destRect.y));
+		
+		fadeEffect            = new nds.graphics.Animagik.FadeEffect();
+		fadeEffect.startAlpha = 255;
+		fadeEffect.endAlpha   = 0;		
+		//effectConfig.setEffectList([fadeEffect,moveEffect]);		
+        effectConfig.setEffectList([fadeEffect,moveEffect]);
+		
+        effectConfig1 = new nds.graphics.Animagik.EffectConfig(
+            new nds.graphics.Animagik.Source(canvasObj1, srcRect),
+            destRect,
+            5000,
+            animagikIns.LOOP_PLAY_MODE_FORWARD,
+            animagikIns.PROGRESSION_TYPE_LINEAR,
+            -1,
+            true);
+        moveEffect = new nds.graphics.Animagik.MoveEffect(
+            new nds.graphics.Position(srcRect.x+20, destRect.y+60),
+            new nds.graphics.Position(destRect.x, (destRect.y+150)));		
+		
+		
+		
+	//Both MOve and Fade
+	
+	effectConfig1.setEffectList([fadeEffect,moveEffect]);		
+	alert("********************** Init Test 6666");	
+		}catch(e){
+		alert("Error " + e);
+		}
+    }
+
+    function CanvasStateListener(IN_canvasJsObj)
+    {
+	try{
+        if (1 <= ++canvasCount)
+        {
+			alert("********************** Init Test 6666777");	
+            basicAnimationObj.configure(effectConfig);
+			sequentialAnimationObj.add(basicAnimationObj);
+				alert("********************** Init Test 666688888");	
+			basicAnimationObj1.configure(effectConfig1);
+			sequentialAnimationObj.add(basicAnimationObj1);
+				alert("********************** Init Test 666699999");	
+			if ((undefined == animatorObj) || (null == animatorObj))
+            {
+				animatorObj       = new nds.graphics.Animagik.Animator(sequentialAnimationObj);
+			}
+            animatorObj.start();
+            document.onkeydown = keyHandler;
+        }
+		}catch(e){
+			alert("Error :" +e);
+		}
+    }
+
+    function AnimationStateListener(IN_animationJsObj)
+    {
+    }
+
+    function keyHandler(event)
+    {
+        var defaultActionReq = false;
+
+        switch (event.keyCode)
+        {
+            case KEY_OK:
+            break;
+
+            default:
+                defaultActionReq = true;
+            break;
+        }
+
+        return defaultActionReq;
+    }
+
+</script>
+
+<div style="position:absolute;left:40px;top:550px">
+<H2>  </H2>
+</div>
+
+</body>
+</html>
+

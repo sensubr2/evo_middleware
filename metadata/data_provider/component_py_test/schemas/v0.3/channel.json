@@ -1,0 +1,111 @@
+{
+  "id": "channel.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for a channel object",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "videoFormat.json"
+    },
+    {
+      "description": "The properties of channel.schema",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "unique identifier for the channel"
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name for the channel"
+        },
+        "logicalChannelNumber": {
+          "type": "string",
+          "description": "The channel number the user sees for the channel.  Expressed as a string as some platforms include characters to segment the line up"
+        },
+        "isFavorite": {
+          "type": "boolean",
+          "description": "Flag indicating whether the channel is part of the favorite list"
+        },
+        "isEntitled": {
+          "type": "boolean",
+          "description": "Flag indicating whether the channel is entitled to be played"
+        },
+        "isLocked": {
+          "type": "boolean",
+          "description": "Flag indicating whether the channel is locked"
+        },
+        "isPlayable": {
+          "type": "boolean",
+          "description": "Flag indicating whether the channel is playable now.  Note a channel may be entitled but not playable due to other service provider restrictions."
+        },
+        "media": {
+          "description": "Media to use to present this Channel.  The API will supply appropriately rated media for the current parental rating settings.",
+          "type": "array",
+          "items": {
+            "$ref": "media.json"
+          }
+        },
+        "schedule": {
+          "type": "array",
+          "description": "The shedule of content instances on this channel.  Supplied when Channels are returned as part of a Grid query",
+          "items": {
+            "$ref": "instance_base.json"
+          }
+        },
+        "genres": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The display name for this genre"
+              }
+            }
+          },
+          "description": "A list of the genres associated with this channel"
+        },
+        "channelType": {
+          "type": "string",
+          "description": "type of the channel"
+        },
+        "_links": {
+          "type": "object",
+          "properties": {
+            "playSession": {
+              "description": "If this Channel is playable this link will create a PlaySession for the client to consume the Channel.",
+              "$ref": "link.json"
+            },
+            "favorites_add": {
+              "description": "Link allowing the client to add the channel to the favorite list. Present only if the channel is not already part of the favorite list",
+              "$ref": "link.json"
+            },
+            "favorites_remove": {
+              "description": "Link allowing the client to remove the channel from the favorite list. Present only if the channel is already part of the favorite list",
+              "$ref": "link.json"
+            },
+            "lock": {
+              "description": "Link allowing the client to lock the channel. Present only if the channel is unlocked",
+              "$ref": "link.json"
+            },
+            "unlock": {
+              "description": "Link allowing the client to unlock the channel. Present only if the channel is locked",
+              "$ref": "link.json"
+            },
+            "self": {
+              "description": "Direct link to the channel",
+              "$ref": "link.json"
+            }
+          }
+        }
+      },
+      "required":[
+               "id",
+               "name",
+               "logicalChannelNumber",
+               "_links"
+            ]
+    }
+  ]
+}

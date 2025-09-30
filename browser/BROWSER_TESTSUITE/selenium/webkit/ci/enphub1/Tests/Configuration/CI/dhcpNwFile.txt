@@ -1,0 +1,16 @@
+
+
+echo 90 > /proc/sys/vm/overcommit_ratio
+echo 2 > /proc/sys/vm/overcommit_memory
+mkdir /NDS
+mkdir /fifo
+ln -s /tmp /dev/shm
+
+sh -c "echo '0'" > /sys/devices/system/cpu/cpu1/online
+#ln -sf /dev/sda1 /dev/hda 
+
+klogd -c 1
+dmesg -n 1
+
+ifconfig
+

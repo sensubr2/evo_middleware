@@ -1,0 +1,29 @@
+<u:BrowseRecordSchedulesResponse xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<Result>&lt;?xml version=&quot;1.0&quot;?&gt;
+&lt;srs xmlns=&quot;urn:schemas-upnp-org:av:srs&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;urn:schemas-upnp-org:av:srs http://www.upnp.org/schemas/av/srs.xsd&quot;&gt;
+&lt;item id=&quot;RSS:0000002D&quot;&gt;
+&lt;title&gt;Top Gear&lt;/title&gt;
+&lt;class&gt;OBJECT.RECORDSCHEDULE.DIRECT.PROGRAMCODE&lt;/class&gt;
+&lt;priority&gt;L1&lt;/priority&gt;
+&lt;recordDestination mediaType=&quot;HDD&quot; preference=&quot;1&quot;&gt;Hard Disk&lt;/recordDestination&gt;
+&lt;scheduledProgramCode type=&quot;nds.com_URI&quot;&gt;xyz:1:4:5:6&lt;/scheduledProgramCode&gt;
+&lt;scheduleState currentErrors=&quot;100&quot;&gt;ERROR&lt;/scheduleState&gt;
+&lt;abnormalTasksExist&gt;1&lt;/abnormalTasksExist&gt;
+&lt;currentRecordTaskCount&gt;8&lt;/currentRecordTaskCount&gt;
+&lt;/item&gt;
+&lt;item id=&quot;RSS:00000040&quot;&gt;
+&lt;title&gt;X Factor&lt;/title&gt;
+&lt;class&gt;OBJECT.RECORDSCHEDULE.QUERY.CONTENTID&lt;/class&gt;
+&lt;priority&gt;L1&lt;/priority&gt;
+&lt;recordDestination mediaType=&quot;HDD&quot; preference=&quot;1&quot;&gt;Hard Disk&lt;/recordDestination&gt;
+&lt;matchingID type=&quot;nds.com_PUSH_ID&quot;&gt;3333&lt;/matchingID&gt;
+&lt;scheduleState currentErrors=&quot;105&quot;&gt;ERROR&lt;/scheduleState&gt;
+&lt;abnormalTasksExist&gt;1&lt;/abnormalTasksExist&gt;
+&lt;currentRecordTaskCount&gt;1&lt;/currentRecordTaskCount&gt;
+&lt;/item&gt;
+&lt;/srs&gt;
+</Result>
+<NumberReturned>2</NumberReturned>
+<TotalMatches>10</TotalMatches>
+<UpdateID>0</UpdateID>
+</u:BrowseRecordSchedulesResponse>

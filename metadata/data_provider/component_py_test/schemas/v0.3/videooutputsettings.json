@@ -1,0 +1,31 @@
+{
+  "id": "http://api.reference/videooutputsettings.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for the Video output settings",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "videoresolution.json"
+    },
+    {
+      "$ref": "videooutput.json"
+    },
+    {
+      "$ref": "videoaspectratio.json"
+    },
+    {
+      "$ref": "videotvformat.json"
+    },
+    {
+      "description" : "The properties of videooutputsettings.schema",
+      "type" : "object"
+    }
+  ],
+  "required": [
+    "videoResolution",
+    "videoOutput",
+    "videoAspectRatio",
+    "videoTvFormat"
+
+  ]
+}

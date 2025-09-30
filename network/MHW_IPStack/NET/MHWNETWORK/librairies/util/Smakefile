@@ -1,0 +1,11 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/util/Smakefile	$Revision: 1.2 $	$Date: 2004/10/27 12:09:23 $	Canal+Technologies"
+NOP
+
+SUBDIRS=	\
+	net	\
+	hash \
+	src	\
+	test
+
+SubDirs($(SUBDIRS))

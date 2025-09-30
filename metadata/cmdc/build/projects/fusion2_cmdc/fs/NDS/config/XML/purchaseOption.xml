@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xsi:noNamespaceSchemaLocation="purchaseOption.xsd" generated="2011-12-16T18:22:14">
+<purchaseOption>
+<ODAID>1</ODAID>
+<uid>121</uid>
+<messageRef>4209211</messageRef>
+<currency>R</currency>
+</purchaseOption>
+</dataroot>
+

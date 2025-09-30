@@ -1,0 +1,19 @@
+<u:GetRecordTaskResponse xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:1">
+<Result>&lt;?xml version=&quot;1.0&quot;?&gt;
+&lt;srs xmlns=&quot;urn:schemas-upnp-org:av:srs&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;urn:schemas-upnp-org:av:srs http://www.upnp.org/schemas/av/srs.xsd&quot;&gt;
+&lt;item id=&quot;RT:00000001&quot;&gt;
+&lt;title&gt;BBC Lunchtime News&lt;/title&gt;
+&lt;class&gt;OBJECT.RECORDTASK&lt;/class&gt;
+&lt;priority&gt;L1&lt;/priority&gt;
+&lt;recordDestination preference=&quot;1&quot; mediaType=&quot;HDD&quot;&gt;Hard Disk&lt;/recordDestination&gt;
+&lt;recordScheduleID&gt;RSE:00000001&lt;/recordScheduleID&gt;
+&lt;taskChannelID type=&quot;nds.com_internal&quot;&gt;locator:1:3:1:0:1:1&lt;/taskChannelID&gt;
+&lt;taskStartDateTime&gt;2010-10-20T12:30:00Z&lt;/taskStartDateTime&gt;
+&lt;taskDuration&gt;P0D00:30:00&lt;/taskDuration&gt;
+&lt;recordQuality type=&quot;DEFAULT&quot;&gt;SD&lt;/recordQuality&gt;
+&lt;taskState phase=&quot;DONE&quot; recording=&quot;0&quot; someBitsRecorded=&quot;0&quot; someBitsMissing=&quot;0&quot; fatalError=&quot;0&quot; currentErrors=&quot;&quot; errorHistory=&quot;&quot; pendingErrors=&quot;&quot; infoList=&quot;&quot;&gt;DONE.FULL&lt;/taskState&gt;
+&lt;/item&gt;
+&lt;/srs&gt;
+</Result>
+<UpdateID>0</UpdateID>
+</u:GetRecordTaskResponse>

@@ -1,0 +1,12 @@
+export PAN_MK_CFG_RPA_069 := yes
+export PAN_MK_CFG_CNR_LIB:=httpserver
+export PAN_USE_SSL:=YES
+export PAN_MK_DBE_SAMPLER:= YES
+PAN_PROJ_CC:=PAN_CC_SAFE_ALLOC
+export PAN_MK_CFG_SUPPORT_ADD_REMOVE_OBJECT_RPC := YES
+export PAN_DYNAMIC_DM := YES
+export PAN_MWDS := YES
+export PAN_AMS_DS := YES
+export PAN_DB_DS := YES
+export PAN_MK_CFG_LEGACY_RPC := yes
+

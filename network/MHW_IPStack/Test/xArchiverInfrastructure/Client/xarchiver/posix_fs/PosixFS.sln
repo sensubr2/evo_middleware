@@ -1,0 +1,124 @@
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PosixFS", "PosixFS\PosixFS.vcproj", "{997CE49F-712B-47A1-AC78-1700AEF91C10}"
+	ProjectSection(ProjectDependencies) = postProject
+		{123DA170-1428-45DD-B389-3D89C0D13553} = {123DA170-1428-45DD-B389-3D89C0D13553}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PosixFSTest", "PosixFSTest\PosixFSTest.vcproj", "{6C819D60-DDEB-41A3-A374-FB536EAF4B72}"
+	ProjectSection(ProjectDependencies) = postProject
+		{7CC3114A-34E4-492F-A8A2-9BFDB4F3FE49} = {7CC3114A-34E4-492F-A8A2-9BFDB4F3FE49}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FileSegment", "FileSegment\FileSegment.vcproj", "{123DA170-1428-45DD-B389-3D89C0D13553}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XTVFSFile", "XTVFSFile\XTVFSFile.vcproj", "{CD58C436-C7A8-427F-9629-EFD358A62C94}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TFTP-BSD", "..\tftp_bsd\TFTP-BSD\TFTP-BSD.vcproj", "{9C5B09D6-503A-4418-8672-FEDEE00EA793}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TftpConsole", "..\tftp_bsd\TftpConsole\TftpConsole.vcproj", "{A013955D-E094-4533-902C-38791F70DDF6}"
+	ProjectSection(ProjectDependencies) = postProject
+		{9C5B09D6-503A-4418-8672-FEDEE00EA793} = {9C5B09D6-503A-4418-8672-FEDEE00EA793}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PosixFSMock", "PosixFSMock\PosixFSMock.vcproj", "{8668DB98-9CD9-4395-8F13-0F15A2A50B99}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PosixFileMock", "PosixFileMock\PosixFileMock.vcproj", "{7CC3114A-34E4-492F-A8A2-9BFDB4F3FE49}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FileSegmentTest", "FileSegmentTest\FileSegmentTest.vcproj", "{8A7575DF-77B0-435D-877D-ABB42771B439}"
+	ProjectSection(ProjectDependencies) = postProject
+		{8668DB98-9CD9-4395-8F13-0F15A2A50B99} = {8668DB98-9CD9-4395-8F13-0F15A2A50B99}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SourceCodeControl) = preSolution
+		SccNumberOfProjects = 10
+		SccProjectName0 = PosixFS
+		SccLocalPath0 = .
+		SccProvider0 = MSSCCI:ClearCase
+		CanCheckoutShared = true
+		SccProjectUniqueName1 = PosixFS\\PosixFS.vcproj
+		SccLocalPath1 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection1 = PosixFS\\
+		SccProjectUniqueName2 = PosixFSTest\\PosixFSTest.vcproj
+		SccLocalPath2 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection2 = PosixFSTest\\
+		SccProjectUniqueName3 = FileSegment\\FileSegment.vcproj
+		SccLocalPath3 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection3 = FileSegment\\
+		SccProjectUniqueName4 = ..\\tftp_bsd\\TFTP-BSD\\TFTP-BSD.vcproj
+		SccProjectName4 = tftp_bsd
+		SccLocalPath4 = ..\\tftp_bsd
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection4 = TFTP-BSD\\
+		SccProjectUniqueName5 = ..\\tftp_bsd\\TftpConsole\\TftpConsole.vcproj
+		SccProjectName5 = tftp_bsd
+		SccLocalPath5 = ..\\tftp_bsd
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection5 = TftpConsole\\
+		SccProjectUniqueName6 = PosixFSMock\\PosixFSMock.vcproj
+		SccLocalPath6 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection6 = PosixFSMock\\
+		SccProjectUniqueName7 = XTVFSFile\\XTVFSFile.vcproj
+		SccLocalPath7 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection7 = XTVFSFile\\
+		SccProjectUniqueName8 = PosixFileMock\\PosixFileMock.vcproj
+		SccLocalPath8 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection8 = PosixFileMock\\
+		SccProjectUniqueName9 = FileSegmentTest\\FileSegmentTest.vcproj
+		SccLocalPath9 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection9 = FileSegmentTest\\
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{997CE49F-712B-47A1-AC78-1700AEF91C10}.Debug|Win32.ActiveCfg = Debug|Win32
+		{997CE49F-712B-47A1-AC78-1700AEF91C10}.Debug|Win32.Build.0 = Debug|Win32
+		{997CE49F-712B-47A1-AC78-1700AEF91C10}.Release|Win32.ActiveCfg = Release|Win32
+		{997CE49F-712B-47A1-AC78-1700AEF91C10}.Release|Win32.Build.0 = Release|Win32
+		{6C819D60-DDEB-41A3-A374-FB536EAF4B72}.Debug|Win32.ActiveCfg = Debug|Win32
+		{6C819D60-DDEB-41A3-A374-FB536EAF4B72}.Debug|Win32.Build.0 = Debug|Win32
+		{6C819D60-DDEB-41A3-A374-FB536EAF4B72}.Release|Win32.ActiveCfg = Release|Win32
+		{6C819D60-DDEB-41A3-A374-FB536EAF4B72}.Release|Win32.Build.0 = Release|Win32
+		{123DA170-1428-45DD-B389-3D89C0D13553}.Debug|Win32.ActiveCfg = Debug|Win32
+		{123DA170-1428-45DD-B389-3D89C0D13553}.Debug|Win32.Build.0 = Debug|Win32
+		{123DA170-1428-45DD-B389-3D89C0D13553}.Release|Win32.ActiveCfg = Release|Win32
+		{123DA170-1428-45DD-B389-3D89C0D13553}.Release|Win32.Build.0 = Release|Win32
+		{CD58C436-C7A8-427F-9629-EFD358A62C94}.Debug|Win32.ActiveCfg = Debug|Win32
+		{CD58C436-C7A8-427F-9629-EFD358A62C94}.Debug|Win32.Build.0 = Debug|Win32
+		{CD58C436-C7A8-427F-9629-EFD358A62C94}.Release|Win32.ActiveCfg = Release|Win32
+		{CD58C436-C7A8-427F-9629-EFD358A62C94}.Release|Win32.Build.0 = Release|Win32
+		{9C5B09D6-503A-4418-8672-FEDEE00EA793}.Debug|Win32.ActiveCfg = Debug|Win32
+		{9C5B09D6-503A-4418-8672-FEDEE00EA793}.Debug|Win32.Build.0 = Debug|Win32
+		{9C5B09D6-503A-4418-8672-FEDEE00EA793}.Release|Win32.ActiveCfg = Release|Win32
+		{9C5B09D6-503A-4418-8672-FEDEE00EA793}.Release|Win32.Build.0 = Release|Win32
+		{A013955D-E094-4533-902C-38791F70DDF6}.Debug|Win32.ActiveCfg = Debug|Win32
+		{A013955D-E094-4533-902C-38791F70DDF6}.Debug|Win32.Build.0 = Debug|Win32
+		{A013955D-E094-4533-902C-38791F70DDF6}.Release|Win32.ActiveCfg = Release|Win32
+		{A013955D-E094-4533-902C-38791F70DDF6}.Release|Win32.Build.0 = Release|Win32
+		{8668DB98-9CD9-4395-8F13-0F15A2A50B99}.Debug|Win32.ActiveCfg = Debug|Win32
+		{8668DB98-9CD9-4395-8F13-0F15A2A50B99}.Debug|Win32.Build.0 = Debug|Win32
+		{8668DB98-9CD9-4395-8F13-0F15A2A50B99}.Release|Win32.ActiveCfg = Release|Win32
+		{8668DB98-9CD9-4395-8F13-0F15A2A50B99}.Release|Win32.Build.0 = Release|Win32
+		{7CC3114A-34E4-492F-A8A2-9BFDB4F3FE49}.Debug|Win32.ActiveCfg = Debug|Win32
+		{7CC3114A-34E4-492F-A8A2-9BFDB4F3FE49}.Debug|Win32.Build.0 = Debug|Win32
+		{7CC3114A-34E4-492F-A8A2-9BFDB4F3FE49}.Release|Win32.ActiveCfg = Release|Win32
+		{7CC3114A-34E4-492F-A8A2-9BFDB4F3FE49}.Release|Win32.Build.0 = Release|Win32
+		{8A7575DF-77B0-435D-877D-ABB42771B439}.Debug|Win32.ActiveCfg = Debug|Win32
+		{8A7575DF-77B0-435D-877D-ABB42771B439}.Debug|Win32.Build.0 = Debug|Win32
+		{8A7575DF-77B0-435D-877D-ABB42771B439}.Release|Win32.ActiveCfg = Release|Win32
+		{8A7575DF-77B0-435D-877D-ABB42771B439}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

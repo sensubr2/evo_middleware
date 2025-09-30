@@ -1,0 +1,8 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/util/hash/Smakefile	$Revision: 1.1 $	$Date: 2004/10/27 15:57:22 $ NDS France"
+NOP
+
+SUBDIRS=	\
+	src
+
+SubDirs($(SUBDIRS))

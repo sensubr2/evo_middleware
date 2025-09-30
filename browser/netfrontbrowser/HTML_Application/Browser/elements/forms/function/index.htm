@@ -1,0 +1,44 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 14/10/2002
+	FILE: index.htm
+	PURPOSE: HTML iADK  Suite
+	ADDITIONAL INFO: -
+	CHANGES: 27/02/2003 - re-numbered links following removal of SELECT tag tests
+-->
+<SCRIPT TYPE="text/javascript">
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+</SCRIPT>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00">
+
+<H1>1.1.9.13. HTML Forms - Functional Tests</H1>
+
+<P>1.1.9.13.1. <A HREF="keyboard.htm">Alphanumeric-Graphical Keyboard </A><BR>
+1.1.9.13.2. <A HREF="send.htm">Sending Data  Using GET Method</A><BR>
+1.1.9.13.3. <A HREF="cgi.htm">CGI Script Access</A></P>
+
+<P>Return to <A HREF="../index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

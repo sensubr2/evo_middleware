@@ -1,0 +1,5 @@
+<BookingRequest>
+    <RequestType>BookReviewBuffer</RequestType>
+    <ConflictRes>false</ConflictRes>
+    <ReviewBuffLocator>162345</ReviewBuffLocator>
+</BookingRequest>

@@ -1,0 +1,81 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/port/src/Smakefile	$Revision: 1.9 $	$Date: 2006/12/15 08:25:49 $	Canal+Technologies"
+NOP
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwNetPort\"
+
+if_CROSSNT
+MYINCFLAGS=	\
+	-I$(NODEDIR)	\
+	$(INC_ROOT)	\
+	$(INC_MHOK) \
+	$(INC_LEVEL0)
+else_CROSSNT
+if_WINNT_MSVC
+MYINCFLAGS=	\
+	-I$(NODEDIR)	\
+	$(INC_ROOT)	\
+	$(INC_MHOK) \
+	$(INC_LEVEL0)
+else_WINNT_MSVC
+MYINCFLAGS=	\
+	-I$(NODEDIR)	\
+	$(INC_ROOT)	\
+	$(INC_LEVEL0)
+endif_WINNT_MSVC
+endif_CROSSNT
+
+SFE=	\
+	ByteOrder.c	\
+	in_cksum.c	\
+	MhwDevice.c	\
+	MhwNetSync.c	\
+	MhwSpl.c	\
+	MhwUtil.c	\
+	netfile.c	\
+	NetMAlloc.c	\
+	os_dep.c	\
+	select.c	\
+	MhwStrError.c	\
+	sys_generic.c 	\
+	rx_queue.c		\
+	dmx_injector.c	\
+	time.c			\
+	tu_loop.c 		\
+	eth_stubs.c		\
+	udp_ip.c		\
+	get_data_from_socket.c \
+	priority_range.c
+
+SFI=
+
+LOCAL_STREAM=
+#if DMX_LOCAL_INJECTION
+LOCAL_STREAM= ts.c
+#endif
+
+SF=	$(SFE) $(SFI) $(LOCAL_STREAM)
+
+SFSTATIC=
+
+SFUNUSED=
+
+OF=	$(SF:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SFSTATIC))
+ProtoExport($(PROTOMHWPORT),$(SFE))
+#endif
+
+Archive(mhwnetport,$(OF),NULL,$(SF))
+
+InstallLib(mhwnetport)
+
+#if GEN_NET_PROT
+Install($(PROTOMHWPORT),$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+
+Depend($(SF) ts.c)
+
+Source(src,$(SF) $(SFUNUSED))

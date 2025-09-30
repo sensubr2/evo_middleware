@@ -1,0 +1,64 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 21/10/2002
+	FILE: hourglass.htm
+	PURPOSE: Testing hourglass META functionality
+	ADDITIONAL INFO:  Suite 2.0.6. onwards
+	CHANGES: 15/01/2003 - changed image on request of QC to enforce hourglass to show
+			 16/01/2003 - added navigator.resetHourGlass method to a BODY ONUNLOAD function to reset the 
+						  hourglass
+			 10/02/2003 - changed image to a number of MPEG images to enforce hourglass to show.
+-->
+<META NAME="HOURGLASS" CONTENT="src=eggtimer.png; x=400; y=100; timeout=1">
+<SCRIPT TYPE="text/javascript">
+function resetHourglass()
+{
+	navigator.resetHourGlass();
+}
+
+function applyFocus() {
+	document.all["returnId"].focus();
+}
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" onload="applyFocus()" ONUNLOAD="resetHourglass();">
+
+<H1>1.1.1.5. Custom Hourglass </H1>
+
+<P>This page tests the ability to set a custom hourglass which appears when a page takes a while to load. The 
+timeout period can also be set, so that the system waits for a certain period before displaying the hourglass. 
+In this example, the hourglass should be displayed after 1 second. To enforce this, a number of MPEG images 
+have been placed on the page.</P>
+
+<P><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+<IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64"><IMG SRC="tweet.jpg" HEIGHT="32" WIDTH="64">
+</P>
+
+<P>Return to <A id="returnId" HREF="../index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

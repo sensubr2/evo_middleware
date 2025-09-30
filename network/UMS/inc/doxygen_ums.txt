@@ -1,0 +1,17 @@
+@INCLUDE_PATH = ../build/tools/cots/doxygen_win32/config
+@INCLUDE = $(DOXY_CONF)
+
+HTML_OUTPUT = $(DOXY_OUT)ums_public_html
+RTF_OUTPUT = $(DOXY_OUT)ums_public_rtf
+XML_OUTPUT = $(DOXY_OUT)ums_public_xml
+
+ENABLED_SECTIONS = STANDALONE_ICD \
+                   PUBLIC_API
+
+HAVE_DOT=$(DOXY_DOT)
+CALL_GRAPH=YES
+CALLER_GRAPH=YES
+INCLUDE_GRAPH=YES
+DOT_MULTI_TARGETS=YES
+
+INPUT = .

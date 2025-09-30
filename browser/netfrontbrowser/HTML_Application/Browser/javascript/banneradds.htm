@@ -1,0 +1,47 @@
+<html>
+<head>
+<style>
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</style>
+<script type="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</script>
+<script type=text/javascript src="div_construct.js"></script>
+<script type=text/javascript>
+var _m1 = "";
+_m1 += "<a href='#'>";
+_m1 += "<img border=0 alt='image 1' src='hello/access_logo.gif'>"
+_m1 += "</a>";
+var _m2 = "";
+_m2 += "<a href='#'>";
+_m2 += "<img border=0 alt='image 2' src='hello/logo_nds.gif'>"
+_m2 += "</a>";
+var div1 = new NewDiv(window, "banner", _m1,0,0,50,50,-1,"ABSOLUTE");
+
+var count=1;
+function doIt() {
+if (count != 1) {count=1;} else {count=2;}
+div1.setBody(eval("_m"+count));
+}
+setInterval('doIt()',5000);
+</script>
+</head>
+<body bgcolor="#282828" text="orange" onload="applyFocus()">
+
+<H1>1.6.15 Banner Rotation  </H1>
+
+<script type=text/javascript>
+div1.output();
+</script>
+<br>
+<br>
+<br>
+<br>
+<p> The images rotate at an interval of 5 seconds </p>
+
+Return to <a id="prevId" HREF="index.htm">Previous Index</a>
+</body>
+</html>

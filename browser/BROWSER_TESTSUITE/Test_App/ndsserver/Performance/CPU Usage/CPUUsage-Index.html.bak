@@ -1,0 +1,41 @@
+<html>
+<head>
+<META HTTP-EQUIV="CACHE-CONTROL" CONTENT="NO-CACHE">
+<META HTTP-EQUIV="EXPIRES" CONTENT="0">
+ <style>
+body{font-family:verdana;}
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+a:hover{color:gray}
+td.menu{background:#313f31}
+
+table.nav
+{
+background:#313f31;
+position:relative;
+font: bold 100% verdana;
+top:0px;
+left:-100px;
+margin-left:3px;
+}
+H1 {
+color:orange;}
+
+</style>
+ 
+
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" >
+
+<H3>CPU Usage</H3>
+<p>Here you are going to test how the CPU time is utilised while loading different pages</p>
+<table width="500" border="1" >
+  <tr><td class="menu"><a href="SingleApp_Page.html">1. Single App/Page </a></td></tr>
+  <tr><td class="menu"><a href="http://172.21.253.41/htmlengine/Demo/Lot_1/data/navigator/mozaic/raaga.html">2. Raaga (Animation - 1) </a></td></tr>
+  <tr><td class="menu"><a href="http://www.kevs3d.co.uk/dev/asteroidsbench/">3. Asteriods Bench (Animation - 2) </a></td></tr>
+  <tr><td class="menu"><a href="http://ie.microsoft.com/testdrive/performance/mazesolver/">4. Maze Solver (Animation - 3) </a></td></tr>
+  <tr><td class="menu"><a href="http://pmav.eu/stuff/javascript-webworkers/">5. WebWorkers </a></td></tr>
+</table>
+</body>
+</html>

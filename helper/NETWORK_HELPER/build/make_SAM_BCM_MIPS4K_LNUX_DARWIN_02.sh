@@ -1,0 +1,3 @@
+#!/bin/sh
+
+sh make.sh SAM_BCM_MIPS4K_LNUX_DARWIN_02 NDS_CUNIT=WITHOUT_CUNIT $*

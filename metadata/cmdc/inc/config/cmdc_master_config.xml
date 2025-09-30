@@ -1,0 +1,591 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="" />
+ <baseset name="BASESET">
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_CMDC" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+  <file name="cmdc.cfg">
+   <section name="MEMORY_CONFIGURATION">
+    <key name="POOL_NAME" type="STRING" value="CMDC Pool">
+    </key>
+    <key name="POOL_SIZE" type="INTEGER" value="1048576">
+    </key>
+    <key name="POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="CMDC_HTTP_RESPONSE_THREAD_NAME" type="STRING" value="CMDC_HTTP_RESPONSE_THREAD">
+    </key>
+    <key name="CMDC_HTTP_RESPONSE_THREAD_STACKSIZE" type="INTEGER" value="8000">
+    </key>
+    <key name="CMDC_HTTP_RESPONSE_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="CMDC_DELAYED_REQUEST_THREAD_NAME" type="STRING" value="CMDC_HTTP_RESPONSE_THREAD">
+    </key>
+    <key name="CMDC_DELAYED_REQUEST_THREAD_STACKSIZE" type="INTEGER" value="8000">
+    </key>
+    <key name="CMDC_DELAYED_REQUEST_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+   </section>
+   <section name="CMDC_RESPONSE">
+    <key name="CMDC_HTTP_RESPONSE_TIMEOUT" type="INTEGER" value="90">
+    </key>
+   </section>
+   <section name="CMDC_REQUEST">
+    <key name="CMDC_HTTP_REQUEST_CONNECT_TIMEOUT" type="INTEGER" value="10">
+    </key>
+    <key name="REQUEST_CATALOUGE_ONBOOT" type="BOOLEAN" value="TRUE">
+    </key>
+   </section>
+   <section name="SET_SYSTEMLOCATOR_PROTOCOL">
+    <key name="DEFAULT_SYSTEMLOCATOR_PROTOCOL" type="INTEGER" value="1">
+    </key>
+   </section>
+   <section name="CMDC_AVAILABILITY_STATUS">
+    <key name="CMDC_IS_AVAILABLE" type="INTEGER" value="1">
+    </key>
+   </section>
+   <section name="CMDC_ENCODING">
+    <key name="CMDC_IS_CMDC_ENCODING_NEEDED" type="BOOLEAN" value="FALSE">
+    </key>
+   </section>
+   <section name="DRM_SECURITY_MODE">
+     <key name="DRM_TYPE" type="INTEGER" value="0">
+     </key>
+    </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="BSKYB_HD_PVR">
+  <file name="cmdc.cfg">
+    <section name="DRM_SECURITY_MODE">
+     <key name="DRM_TYPE" type="INTEGER" value="2">
+     </key>
+    </section>
+    <section name="CMDC_REQUEST">
+    <key name="REQUEST_CATALOUGE_ONBOOT" type="BOOLEAN" value="FALSE">
+    </key>
+   </section>
+  </file>  
+  </profile>
+  <profile name="SKIT_HD_PVR">
+   <file name="cmdc.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="300000">
+     </key>
+    </section>
+    <section name="SKIT_VOD_PDL_CONVERSION">
+     <key name="CMDC_IS_VOD_PDL_CONVERSION_NEEDED" type="BOOLEAN" value="true">
+     </key>
+    </section>
+    <section name="CATALOGUE_ID_API">
+     <key name="URL_FORMAT" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="SET_SYSTEMLOCATOR_PROTOCOL">
+     <key name="DEFAULT_SYSTEMLOCATOR_PROTOCOL" type="INTEGER" value="2">
+     </key>
+    </section>
+    <section name="CMDC_REQUEST">
+    <key name="REQUEST_CATALOUGE_ONBOOT" type="BOOLEAN" value="FALSE">
+    </key>
+   </section>
+   </file>
+  </profile>
+  <profile name="SKYD_HD_PVR">
+  </profile>
+  <profile name="UPC_GATEWAY">
+   <file name="cmdc.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="500000">
+     </key>
+    </section>
+    <section name="CMDC_REQUEST">
+     <key name="CMDC_HTTP_REQUEST_CONNECT_TIMEOUT" type="INTEGER" value="3">
+     </key>
+    </section>
+    <section name="DRM_SECURITY_MODE">
+     <key name="DRM_TYPE" type="INTEGER" value="1">
+     </key>
+	</section>
+   </file>
+  </profile>
+  <profile name="COGECO_GATEWAY">
+   <file name="cmdc.cfg">
+    <section name="CATALOGUE_ID_API">
+     <key name="URL_FORMAT" type="INTEGER" value="2">
+     </key>
+    </section>
+    <section name="SET_CATALOGUE_ID">
+     <key name="DEFAULT_CATALOGUE_ID" type="STRING" value="1">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_IPCLIENT">
+   <file name="cmdc.cfg">
+    <section name="CATALOGUE_ID_API">
+     <key name="URL_FORMAT" type="INTEGER" value="2">
+     </key>
+    </section>
+    <section name="SET_CATALOGUE_ID">
+     <key name="DEFAULT_CATALOGUE_ID" type="STRING" value="1">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="STAR">
+  </profile>
+  <profile name="OTT_IP_CLIENT">
+   <file name="cmdc.cfg">
+   </file>
+  </profile>
+  <profile name="CANAL_D_GATEWAY">
+   <file name="cmdc.cfg">
+    <section name="SKIT_VOD_PDL_CONVERSION">
+     <key name="CMDC_IS_VOD_PDL_CONVERSION_NEEDED" type="BOOLEAN" value="true">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_POSTER">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_TRAILER">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_BOX_COVER">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_THUMBNAIL">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="175">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_BARKER_CHANNEL">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_HELP_VIDEO">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_THEATRE">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_PROVIDER_LOGO">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_LOGO">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_LOGO_HEIGHLIGHTED">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="40">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CATALOGUE_ID_API">
+     <key name="URL_FORMAT" type="INTEGER" value="3">
+     </key>
+    </section>
+    <section name="CMDC_RESPONSE">
+    <key name="CMDC_HTTP_RESPONSE_TIMEOUT" type="INTEGER" value="5">
+    </key>
+   </section>
+    <section name="SET_SYSTEMLOCATOR_PROTOCOL">
+     <key name="DEFAULT_SYSTEMLOCATOR_PROTOCOL" type="INTEGER" value="5">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="GET_GATEWAY">
+   <file name="cmdc.cfg">
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_POSTER">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_TRAILER">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_BOX_COVER">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_THUMBNAIL">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="175">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_BARKER_CHANNEL">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_HELP_VIDEO">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_THEATRE">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_PROVIDER_LOGO">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_LOGO">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_LOGO_HEIGHLIGHTED">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="40">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_RESPONSE">
+    <key name="CMDC_HTTP_RESPONSE_TIMEOUT" type="INTEGER" value="5">
+    </key>
+   </section>
+   </file>
+  </profile>
+  <profile name="CANAL_D_ZAPPER">
+   <file name="cmdc.cfg">
+   <section name="SKIT_VOD_PDL_CONVERSION">
+    <key name="CMDC_IS_VOD_PDL_CONVERSION_NEEDED" type="BOOLEAN" value="true">
+    </key>
+   </section>
+   <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_POSTER">
+    <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+    </key>
+    <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_TRAILER">
+    <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+    </key>
+    <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_BOX_COVER">
+    <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+    </key>
+    <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_THUMBNAIL">
+    <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="175">
+    </key>
+    <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_BARKER_CHANNEL">
+    <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+    </key>
+    <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_HELP_VIDEO">
+    <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+    </key>
+    <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_THEATRE">
+    <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+    </key>
+    <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_PROVIDER_LOGO">
+    <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+    </key>
+    <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_LOGO">
+    <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+    </key>
+    <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_LOGO_HEIGHLIGHTED">
+    <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="40">
+    </key>
+    <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="CATALOGUE_ID_API">
+    <key name="URL_FORMAT" type="INTEGER" value="3">
+    </key>
+   </section>
+   <section name="CMDC_RESPONSE">
+    <key name="CMDC_HTTP_RESPONSE_TIMEOUT" type="INTEGER" value="5">
+    </key>
+   </section>
+   </file>
+  </profile>
+  <profile name="CANAL_D_IPCLIENT">
+   <file name="cmdc.cfg">
+    <section name="SET_CATALOGUE_ID">
+     <key name="DEFAULT_CATALOGUE_ID" type="STRING" value="1">
+     </key>
+    </section>
+    <section name="SKIT_VOD_PDL_CONVERSION">
+     <key name="CMDC_IS_VOD_PDL_CONVERSION_NEEDED" type="BOOLEAN" value="true">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_POSTER">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_TRAILER">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_BOX_COVER">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_THUMBNAIL">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="175">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_BARKER_CHANNEL">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_HELP_VIDEO">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_THEATRE">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_PROVIDER_LOGO">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_LOGO">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_LOGO_HEIGHLIGHTED">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="40">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CATALOGUE_ID_API">
+     <key name="URL_FORMAT" type="INTEGER" value="3">
+     </key>
+    </section>
+    <section name="CMDC_RESPONSE">
+    <key name="CMDC_HTTP_RESPONSE_TIMEOUT" type="INTEGER" value="5">
+    </key>
+   </section>
+    <section name="SET_SYSTEMLOCATOR_PROTOCOL">
+     <key name="DEFAULT_SYSTEMLOCATOR_PROTOCOL" type="INTEGER" value="5">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="GET_IPCLIENT">
+   <file name="cmdc.cfg">
+    <section name="CATALOGUE_ID_API">
+     <key name="URL_FORMAT" type="INTEGER" value="2">
+     </key>
+    </section>
+    <section name="SET_CATALOGUE_ID">
+     <key name="DEFAULT_CATALOGUE_ID" type="STRING" value="1">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_POSTER">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_TRAILER">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_BOX_COVER">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_THUMBNAIL">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="175">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_BARKER_CHANNEL">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_HELP_VIDEO">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_THEATRE">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_PROVIDER_LOGO">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_LOGO">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="28">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_MEDIA_DEFAULT_RESOLUTION_LOGO_HEIGHLIGHTED">
+     <key name="CMDC_MEDIA_DEFAULT_HEIGHT" type="INTEGER" value="40">
+     </key>
+     <key name="CMDC_MEDIA_DEFAULT_WIDTH" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="CMDC_RESPONSE">
+    <key name="CMDC_HTTP_RESPONSE_TIMEOUT" type="INTEGER" value="5">
+    </key>
+   </section>
+   </file>
+  </profile>
+  <profile name="SKYNZ_HD_PVR">
+   <file name="cmdc.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="300000">
+     </key>
+    </section>
+    <section name="SKIT_VOD_PDL_CONVERSION">
+     <key name="CMDC_IS_VOD_PDL_CONVERSION_NEEDED" type="BOOLEAN" value="true">
+     </key>
+    </section>
+    <section name="CATALOGUE_ID_API">
+     <key name="URL_FORMAT" type="INTEGER" value="0">
+     </key>
+    </section>
+    <section name="SET_SYSTEMLOCATOR_PROTOCOL">
+     <key name="DEFAULT_SYSTEMLOCATOR_PROTOCOL" type="INTEGER" value="2">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="VOO_HD_PVR">
+   <file name="cmdc.cfg">
+    <section name="CMDC_ENCODING">
+     <key name="CMDC_IS_CMDC_ENCODING_NEEDED" type="BOOLEAN" value="TRUE">
+     </key>
+    </section>
+    <section name="CATALOGUE_ID_API">
+     <key name="URL_FORMAT" type="INTEGER" value="1">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_GATEWAY">
+  <file name="cmdc.cfg">
+    <section name="DRM_SECURITY_MODE">
+     <key name="DRM_TYPE" type="INTEGER" value="2">
+     </key>
+    </section>
+    <section name="CMDC_REQUEST">
+    <key name="REQUEST_CATALOUGE_ONBOOT" type="BOOLEAN" value="FALSE">
+    </key>
+   </section>
+  </file>  
+  </profile>
+   <profile name="BSKYB_IPCLIENT">
+  <file name="cmdc.cfg">
+    <section name="DRM_SECURITY_MODE">
+     <key name="DRM_TYPE" type="INTEGER" value="2">
+     </key>
+    </section>
+    <section name="CMDC_REQUEST">
+    <key name="REQUEST_CATALOUGE_ONBOOT" type="BOOLEAN" value="FALSE">
+    </key>
+   </section>
+  </file>  
+  </profile>
+ </profiles>
+ <builds>
+ </builds>
+</fusion_config_database>

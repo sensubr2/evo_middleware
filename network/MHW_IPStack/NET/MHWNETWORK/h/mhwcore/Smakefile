@@ -1,0 +1,18 @@
+/**/#
+/**/#ident      "@(#)MHWNETWORK/h/port/h/mhwcore/Smakefile	$Revision: 1.1 $	$Date: 2004/01/30 19:09:44 $	Canal+Technologies"
+/**/#
+
+SUBDIRS=		\
+	net		\
+	netinet		\
+	netinet6
+
+SFI=
+
+SFL=
+
+Install($(SFI),$(INST_INCFLAGS),$(INCLUDEDIR)/mhwcore)
+
+Source(h,$(SFI) $(SFL))
+
+SubDirs($(SUBDIRS))

@@ -1,0 +1,149 @@
+<html>
+<head>
+
+
+<body onload="applyFocus()" vlink="#ffcc00" alink="#ffcc00" 
+bgcolor="#282828" link="#ffcc00" leftmargin="200px">
+<script src="file:/NDS_EXT/IVG.js" >
+</script>
+<style>
+body { font-family:Arial; }
+
+	a{color:orange;text-decoration:none;font:bold}
+	a:focus{color:cyan}	
+</style>
+</head>
+<h2>  IVG Info </h2>
+<table border=2>
+<tr>
+<td bgcolor=#8EEBEC> Starting Bit:</td>
+<td><input id='start_bit' type='text' value=172 color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> Number of bits:</td>
+<td><input id='no_of_bits' type='text' value=4 color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> Personal Bits:</td>
+<td> <input id="PRBits" type='text' color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> PIN Number:</td>
+<td><input id='check_pin' type='text' value=0000 color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> Check PIN Result:</td>
+<td><input id="pin_result" type='text'color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> Subscriber Name:</td>
+<td><input id="subscriber_name" type='text'color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> Card ID:</td>
+<td><input id="card_id" type='text' color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> Subscriber ID:</td>
+<td><input id="subscriber_id" type='text' color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> Card Check Digit:</td>
+<td><input id="card_check_digit" type='text' color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> ZIP Code:</td>
+<td><input id="zip_code" type='text' color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> Country Code:</td>
+<td><input id="country_code" type='text' color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> Rating Level:</td>
+<td><input id="rating_level" type='text' color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> Spending Limit:</td>
+<td><input id="spending_limit" type='text' color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> STB ID:</td>
+<td><input id="stb_id" type='text' color='black' /></td>
+</tr>
+
+<tr>
+<td bgcolor=#8EEBEC> LOCK STATUS:</td>
+<td><input id="is_locked" type='text' color='black' /></td>
+</tr>
+
+<tr>
+<td><input id='submit_button' type='button' value='Submit ' onclick='displayUserProfileInfo()'/></td>
+<td><input id='reset_button' type='button' value='Reset ' onclick='handleResetButton()' /> </td>
+</tr>
+</table>
+<script>
+
+function displayUserProfileInfo()
+{
+	try
+	{
+		var start_bit = parseInt(document.getElementById('start_bit').value);
+		var no_of_bits =parseInt(document.getElementById('no_of_bits').value);
+		var pin_no = document.getElementById('check_pin').value;
+		var UserProfileObj = IVG.getUserProfile();
+		document.getElementById('PRBits').value = UserProfileObj.getPRBits(start_bit,no_of_bits);
+		document.getElementById('pin_result').value = UserProfileObj.checkPIN(pin_no);
+		document.getElementById('subscriber_name').value = UserProfileObj.getSubscriberName();
+		document.getElementById('card_id').value = UserProfileObj.cardId;
+		document.getElementById('subscriber_id').value = UserProfileObj.subscriberId;
+		document.getElementById('card_check_digit').value = UserProfileObj.cardIDCheckDigit;
+		document.getElementById('zip_code').value = UserProfileObj.zipCode;
+		document.getElementById('country_code').value = UserProfileObj.countryCode;
+		document.getElementById('rating_level').value = UserProfileObj.ratingLevel;
+		document.getElementById('spending_limit').value = UserProfileObj.spendingLimit;
+		document.getElementById('stb_id').value = UserProfileObj.stbId;
+		document.getElementById('is_locked').value = UserProfileObj.isLocked;
+	}
+	catch(e)
+	{
+		alert("Error: " + e.message);
+	}
+
+}
+function handleResetButton()
+{
+	document.getElementById('start_bit').value = "";
+	document.getElementById('no_of_bits').value = "";
+	document.getElementById('PRBits').value = "";
+	document.getElementById('check_pin').value = "";
+	document.getElementById('pin_result').value = "";
+	document.getElementById('subscriber_name').value = "";
+	document.getElementById('card_id').value = "";
+	document.getElementById('subscriber_id').value = "";
+	document.getElementById('card_check_digit').value = "";
+	document.getElementById('zip_code').value = "";
+	document.getElementById('country_code').value = "";
+	document.getElementById('rating_level').value = "";
+	document.getElementById('spending_limit').value = "";
+	document.getElementById('stb_id').value = "";
+	document.getElementById('is_locked').value = "";
+	
+}
+
+</script>
+ </body>
+ </html>

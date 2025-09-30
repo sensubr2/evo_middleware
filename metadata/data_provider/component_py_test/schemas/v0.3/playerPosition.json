@@ -1,0 +1,13 @@
+{
+"id": "http://api.reference/playerPosition.schema",
+"$schema": "http://json-schema.org/draft-04/schema#",
+"description" : "Player position information",
+"type" : "object",
+"properties" : {
+"position" : {
+"type": "integer",
+"description": "The playback position of the content from the beginning"
+}
+},
+"required":["position"]
+}

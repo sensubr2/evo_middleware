@@ -1,0 +1,2125 @@
+/**
+@file clib.h
+@brief このソースファイルは2008年10月24日時点のものです。
+*/
+
+/**
+@file ctype.h
+@brief このソースファイルは2008年10月24日時点のものです。
+*/
+
+/**
+@defgroup clib Clib
+*/
+
+/**
+@defgroup sii_clib_ctype sii_clib_ctype
+@ingroup clib
+*/
+
+/**
+@typedef sii_bool (*sii_ac_ctype_proc) (silm_int c);
+*/
+
+/**
+@def SII_AC_ISCTYPE_DIGIT
+10進数字を表すマクロ
+@def SII_AC_ISCTYPE_UPPER
+大文字を表すマクロ
+@def SII_AC_ISCTYPE_LOWER
+小文字を表すマクロ
+@def SII_AC_ISCTYPE_PUNCT
+区切り文字を表すマクロ
+@def SII_AC_ISCTYPE_XDIGIT
+16進数字を表すマクロ
+@def SII_AC_ISCTYPE_SPACE
+空白文字を表すマクロ
+@def SII_AC_ISCTYPE_CNTRL_LOW
+制御文字を表すマクロ
+@def SII_AC_ISCTYPE_ASCII_SP
+スペースを表すマクロ
+@def SII_AC_ISCTYPE_TAB
+水平タブを表すマクロ
+@def SII_AC_ISCTYPE_NONASCII
+ASCIIコードではないコード(0x80-0xff)を表すマクロ
+@def SII_AC_ISCTYPE_ALPHA
+英文字を表すマクロ
+@def SII_AC_ISCTYPE_ALNUM
+英数字を表すマクロ
+@def SII_AC_ISCTYPE_GRAPH
+空白以外の印字可能文字を表すマクロ
+@def SII_AC_ISCTYPE_PRINT
+印字可能文字を表すマクロ
+@def SII_AC_ISCTYPE_BLANK
+空白文字を表すマクロ
+@def SII_AC_ISCTYPE_CNTRL
+制御文字を表すマクロ
+@def SII_AC_ISCTYPE_WHITE
+空白を含む印字不可能文字を表すマクロ
+@def sii_ac_isctype
+文字cがtype(10進数字、英文字等)であるか判定するマクロ(typeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)。マクロはand,or演算して引数に与えることができる。
+@def sii_ac_isdigit
+文字cが10進数字かどうかを判定するマクロ
+@def sii_ac_isupper
+文字cが大文字かどうかを判定するマクロ
+@def sii_ac_islower
+文字cが小文字かどうかを判定するマクロ
+@def sii_ac_ispunct
+文字cが区切り文字かどうかを判定するマクロ
+@def sii_ac_isxdigit
+文字cが16進数字かどうかを判定するマクロ
+@def sii_ac_isspace
+文字cが空白文字かどうかを判定するマクロ
+@def sii_ac_isalpha
+文字cが英文字かどうかを判定するマクロ
+@def sii_ac_isalnum
+文字cが英数字かどうかを判定するマクロ
+@def sii_ac_isgraph
+文字cが空白以外の印字可能文字かどうかを判定するマクロ
+@def sii_ac_isprint
+文字cが印字可能文字かどうかを判定するマクロ
+@def sii_ac_isblank
+文字cが空白文字かどうかを判定するマクロ
+@def sii_ac_iscntrl
+文字cが制御文字かどうかを判定するマクロ
+@def sii_ac_iswhite
+文字cが空白を含む印字不可能文字かどうかを判定するマクロ
+@def sii_ac_toupper
+小文字cを大文字に変換するマクロ
+@def sii_ac_tolower
+大文字cを小文字に変換するマクロ
+*/
+
+/**
+@fn sii_bool sii_ac_isdigit (sii_int in_c);
+@brief 10進数字の判定
+
+文字in_cが10進数字(0-9)かどうかを調べる。
+@param
+in_c 調べる文字
+@return
+!= sii_false 文字in_cが10進数字の時。@n
+== sii_false 文字in_cが10進数字でない時。
+*/
+
+/**
+@fn sii_bool sii_ac_isupper (sii_int in_c);
+@brief 大文字の判定
+
+文字in_cが大文字(A-Z)かどうかを調べる。
+@param
+in_c 調べる文字
+@return
+!= sii_false 文字in_cが大文字の時。
+== sii_false 文字in_cが大文字でない時。
+*/
+
+/**
+@fn sii_bool sii_ac_islower (sii_int in_c);
+@brief 小文字の判定
+
+文字in_cが小文字(a-z)かどうかを調べる。
+@param
+in_c 調べる文字
+@return 
+!= sii_false 文字in_cが小文字の時。@n
+== sii_false 文字in_cが小文字でない時。
+*/
+
+/**
+@fn sii_bool sii_ac_ispunct (sii_int in_c);
+@brief 区切り文字の判定
+
+文字in_cが区切り文字(0x21-0x2f,0x3a-0x40,0x5b-0x60,0x7b-0x7e)かどうかを調べる。
+@param
+in_c 調べる文字
+@return
+!= sii_false 文字in_cが区切り文字の時。@n
+== sii_false 文字in_cが区切り文字でない時。
+*/
+
+/**
+@fn sii_bool sii_ac_isxdigit (sii_int in_c);
+@brief 16進数字の判定
+
+文字in_cが16進数字(A-F,a-f,0-9)かどうかを調べる。
+@param
+in_c 調べる文字
+@return
+!= sii_false 文字in_cが16進数字の時。@n
+== sii_false 文字in_cが16進数字でない時。
+*/
+
+/**
+@fn sii_bool sii_ac_isspace (sii_int in_c);
+@brief 空白文字の判定
+
+文字in_cが空白文字(0x09-0x0d,スペース)かどうかを調べる。
+@param
+in_c 調べる文字
+@return
+!= sii_false 文字in_cが空白文字の時。@n
+== sii_false 文字in_cが空白文字の時。
+*/
+
+/**
+@fn sii_bool sii_ac_isalpha (sii_int in_c);
+@brief 英文字の判定
+
+文字in_cが英文字(A-Z,a-z)かどうかを調べる。
+@param
+in_c 調べる文字
+@return
+!= sii_false 文字in_cが英文字の時。@n
+== sii_false 文字in_cが英文字でない時。
+*/
+
+/**
+@fn sii_bool sii_ac_isalnum (sii_int in_c);
+@brief 英数字文字の判定
+
+文字in_cが英数字文字(A-Z,a-z,0-9)かどうかを調べる。
+@param
+in_c 調べる文字
+@return
+!= sii_false 文字in_cが英数字文字の時。@n
+== sii_false 文字in_cが英数字文字の時。
+*/
+
+/**
+@fn sii_bool sii_ac_isgraph (sii_int in_c);
+@brief 空白以外の印字可能文字の判定
+
+文字in_cが空白以外の印字可能文字(英数字または区切り文字:A-Z,a-z,0-9,0x21-0x2f,0x3a-0x40,0x5b-0x60,0x7b-0x7e)かどうかを調べる。@n
+@param
+in_c 調べる文字
+@return
+!= sii_false 文字in_cが空白以外の印字可能文字の時。@n
+== sii_false 文字in_cが空白以外の印字可能文字でない時。
+*/
+
+/**
+@fn sii_bool sii_ac_isprint (sii_int in_c);
+@brief 印字可能文字の判定
+
+文字in_cが印字可能文字(英数字または区切り文字またはスペース:A-Z,a-z,0-9,0x21-0x2f,0x3a-0x40,0x5b-0x60,0x7b-0x7e,0x20)かどうかを調べる。
+@param
+in_c 調べる文字
+@return
+!= sii_false 文字in_cが印字可能文字の時。@n
+== sii_false 文字in_cが印字可能文字でない時。
+*/
+
+/**
+@fn sii_bool sii_ac_isblank (sii_int in_c);
+@brief 空白文字の判定
+
+文字in_cが空白文字(0x09,スペース)かどうかを調べる。
+@param
+in_c 調べる文字
+@return
+!= sii_false 文字in_cが空白文字の時。@n
+== sii_false 文字in_cが空白文字でない時。
+*/
+
+/**
+@fn sii_bool sii_ac_iscntrl (sii_int in_c);
+@brief 制御文字の判定
+
+文字in_cが制御文字(0x00-0x1f,0x7f,0x80-0xff)かどうかを調べる。
+@param
+in_c 調べる文字
+@return
+!= sii_false 文字in_cが制御文字の時。@n
+== sii_false 文字in_cが制御文字でない時。
+*/
+
+/**
+@fn sii_bool sii_ac_iswhite (sii_int in_c);
+@brief 空白を含む印字不可能文字の判定
+
+文字in_cが空白を含む印字不可能文字(0x00-0x20,0x7f)かどうかを調べる。
+@param
+in_c 調べる文字
+@return
+!= sii_false 文字in_cが印字不可能文字の時。@n
+== sii_false 文字in_cが印字不可能文字でない時。
+*/
+
+/*@}*/
+
+/**
+@defgroup sii_clib_memxxx sii_clib_memxxx
+@ingroup clib
+*/
+
+/*@{*/
+
+/**
+@fn void *sii_memchr(void *in_buf, sii_int in_c, sii_int in_count);
+@brief バッファ内の文字の検索
+
+in_bufの先頭からin_countバイト数を検索して、in_cの最初の出現箇所を探し出す。@n
+in_buf内で文字in_cが見つかるか、先頭のin_countバイトを調べ終わると停止する。@n
+in_countが0以下の時はsii_nilを返す。
+@param
+in_buf バッファへのポインタ
+@param
+in_c 探す文字
+@param
+in_count 調べる文字数
+@return
+指定メモリ領域で文字in_cが見つかれば、in_cへのポインタを返す。@n
+指定メモリ領域で文字in_cが見つからない、またはin_countが0以下の時はsii_nilを返す。
+*/
+
+/**
+@fn sii_int sii_memcmp(void *in_buf1, void *in_buf2, sii_int in_count);
+@brief 2つのバッファ内の文字の比較
+
+buf1とbuf2の最初のin_countバイトを比較し、両者の関係を示す値を返す@n
+in_countが0以下の時は0を返す。
+@param
+in_buf1 第1バッファ
+@param
+in_buf2 第2バッファ
+@param
+in_count 比較するバイト数
+@return
+負数 buf1はbuf2より小さい。@n
+0 buf1とbuf2は等しい、またはin_countが0以下。@n
+正数 buf1はbuf2より大きい。@
+*/
+
+/**
+@fn void *sii_memcpy(void *in_dest, void *in_src, sii_int in_count);
+@brief バイトブロックのコピー
+
+in_srcからin_destにin_countバイトをコピーする。@n
+途中にヌル文字が含まれていてもコピーを続ける。@n
+このとき、自動的にヌル終端を行わない。
+in_srcとin_destの領域が重なっている場合の動作は未定義。@n
+in_countが0以下の時は何も行わず、in_destをそのまま返す。
+@param
+in_dest コピー先のメモリブロック
+@param
+in_src コピー元のメモリブロック
+@param
+in_count コピーするバイト数
+@return
+in_destの値
+*/
+
+/**
+@fn void *sii_memmove(void *in_dest, void *in_src, sii_int in_count);
+@brief バイトブロックの移動
+
+in_srcからin_destにin_countバイトをコピーする。@n
+途中にヌル文字が含まれていてもコピーを続ける。@n
+このとき、自動的にヌル終端を行わない。@n
+in_srcとin_destの領域が重なっている場合も、正しくコピーされる。@n
+in_countが0以下の時は何も行わず、in_destをそのまま返す。
+@param
+in_dest コピー先のメモリブロック
+@param
+in_src コピー元のメモリブロック
+@param
+in_count コピーするバイト数
+@return
+in_destの値
+*/
+
+/**
+@fn void *sii_memset(void *in_dest, sii_int in_c, sii_int in_count);
+@brief in_countバイトメモリブロックの初期化
+
+in_destの先頭からin_countバイト分、文字in_cをセットする。@n
+in_destはin_count数の文字を格納するのに十分な大きさでなければならない。@n
+in_countが0以下の時は何も行わず、in_destをそのまま返す。
+@param
+in_dest セット先のメモリブロック
+@param
+in_c セットする文字
+@param
+in_count セットするバイト数
+@return
+in_destの値
+*/
+
+/*@}*/
+
+/**
+@defgroup sii_clib_strxxx sii_clib_strxxx
+@ingroup clib
+*/
+
+/*@{*/
+
+/**
+@fn sii_int sii_ac_strlen(sii_char *in_s);
+@brief
+文字列の長さの取得
+
+文字列in_sの長さを取得する。@n
+文字列の長さにはヌル文字は含まない。
+@param
+in_s 文字列へのポインタ
+
+@return
+in_sの中の文字数。
+*/
+
+/**
+@fn sii_char *sii_ac_strcpy(sii_char *in_s1, sii_char *in_s2);
+@brief
+文字列のコピー
+
+文字列配列*s1に文字列*s2をヌル文字までコピーする。s1はヌル文字の分も考えて宣言する必要がある。
+in_s2
+@param
+in_s1 コピー先の文字列へのポインタ
+@param
+in_s2 コピー元の文字列へのポインタ
+@return
+コピー先の文字列へのポインタ
+*/
+
+/**
+@fn sii_char *sii_ac_strncpy(sii_char *in_s1, sii_char *in_s2, sii_int in_chars);
+@brief
+文字列のコピー
+
+in_s2で指定された文字列を、in_charsで指定した文字数分だけ文字列配列in_s1にコピーする。@n
+in_charsがin_s2の長さ以下の場合は、コピーした文字列に自動的にNULL文字を付けない。@n
+in_charsがin_s2の長さより大きい場合は、in_s1にはin_s2の長さの所にNULL文字を1つ付ける。
+
+@param
+in_s1 コピー先の文字列
+@param
+in_s2 コピー元の文字列
+@param
+in_chars コピーする文字数
+@return
+コピー先の文字列へのポインタ
+*/
+
+/**
+@fn sii_char *sii_ac_strcat(sii_char *in_s1, sii_char *in_s2);
+@brief
+2つの文字列の連結
+
+in_s1文字列の後ろにin_s2文字列を付け加える。@n
+in_s2の最初の文字は、in_s1の終端のヌル文字を上書きする。@n
+生成された文字列の終端は常にヌル終端される。@n
+文字列in_s1は、連結後の結果を格納するのに十分な大きさでなければならない。
+@param
+in_s1 追加先のヌル終端文字列
+@param
+in_s2 追加するヌル終端文字列
+@return
+連結後の文字列in_s1へのポインタ
+*/
+
+/**
+@fn sii_char *sii_ac_strncat(sii_char *in_s1, sii_char *in_s2, sii_int in_chars);
+@brief
+2つの文字列の連結
+
+in_s2文字列の最初の最大in_chars文字数をin_s1文字列の後ろに付け加える。@n
+in_s2の最初の文字は、in_s1の終端のヌル文字を上書きする。@n
+in_chars文字数を追加し終わる前にin_s2文字列にヌル文字があると、ヌル文字までの文字しか追加されない。
+生成された文字列の終端は常にヌル終端される。@n
+文字列in_s1は、連結後の結果を格納するのに十分な大きさでなければならない。
+@param
+in_s1 追加先のヌル終端文字列
+@param
+in_s2 追加するヌル終端文字列
+@param
+in_chars 追加する文字数
+@return
+連結後の文字列in_s1へのポインタ
+*/
+
+/**
+@fn sii_int sii_ac_strcmp(sii_char *in_s, sii_char *in_t);
+@brief
+文字列同士の比較
+
+文字列in_sと文字列in_tを辞書式の順序で比較し、両者の関係を示す値を返す。@n
+文字の大小はASCIIコードに準拠するため、大文字より小文字の方が大きいと判定される。
+@param
+in_s 比較するヌル終端文字列
+@param
+in_t 比較するヌル終端文字列
+@return
+負数 in_s文字列がin_t文字列より小さい@n
+0 in_s文字列とin_t文字列は等しい@n
+正数 in_s文字列がin_t文字列より大きい
+*/
+
+/**
+@fn sii_int sii_ac_strcmp_nocase(sii_char *in_s, sii_char *in_t);
+@brief
+大文字小文字の違いを無視した文字列同士の比較
+
+文字列in_sと文字列in_tを辞書式の順序で比較し、両者の関係を示す値を返す。@n
+@param
+in_s 比較するヌル終端文字列
+@param
+in_t 比較するヌル終端文字列
+@return
+負数 in_s文字列がin_t文字列より小さい@n
+0 in_s文字列とin_t文字列は等しい@n
+正数 in_s文字列がin_t文字列より大きい
+*/
+
+/**
+@fn sii_int sii_ac_strncmp(sii_char *in_s, sii_char *in_t, sii_int in_chars);
+@brief
+文字列同士の比較
+
+文字列in_sと文字列in_tの最大in_chars文字数を辞書式の順序で比較し、部分文字列同士の関係を示す値を返す。@n
+文字の大小はASCIIコードに準拠するため、大文字より小文字の方が大きいと判定される。
+@param
+in_s 比較する文字列
+@param
+in_t 比較する文字列
+@param
+in_chars 比較する文字数
+@return
+負数 in_sの部分文字列がin_tの部分文字列より小さい@n
+0 in_sの部分文字列とin_tの部分文字列は等しい@n
+正数 in_sの部分文字列がin_tの部分文字列より大きい
+*/
+
+/**
+@fn sii_int sii_ac_strncmp_nocase(sii_char *in_s, sii_char *in_t, sii_int in_chars);
+@brief
+大文字小文字の違いを無視した文字列同士の比較
+
+文字列in_sと文字列in_tの最大in_chars文字数を辞書式の順序で比較し、部分文字列同士の関係を示す値を返す。@n
+@param
+in_s 比較する文字列
+@param
+in_t 比較する文字列
+@param
+in_chars 比較する文字数
+@return
+負数 in_sの部分文字列がin_tの部分文字列より小さい@n
+0 in_sの部分文字列とin_tの部分文字列は等しい@n
+正数 in_sの部分文字列がin_tの部分文字列より大きい
+*/
+
+/*@}*/
+
+/**
+@defgroup sii_clib_ss sii_clib_ss
+@ingroup clib
+*/
+
+/*@{*/
+
+/**
+@def SII_AC_SS_FORWARD(s,chars,n)
+部分文字列の先頭アドレスsをnだけ進め、部分文字列の長さcharsの値をnだけ減らす。
+
+@def SII_AC_SS_INC(s,chars)
+部分文字列の先頭アドレスsを1だけインクリメントし、部分文字列の長さcharsの値を1だけデクリメントする。
+
+@def SII_AC_SS_DEC(s,chars)
+部分文字列の先頭アドレスsを1だけデクリメントし、部分文字列の長さcharsの値を1だけインクリメントする。
+*/
+
+/**
+@fn sii_ac_ss_skipctype(sii_char **inout_s, sii_int *inout_chars, sii_int in_ctype);
+@brief 部分文字列中のin_ctype文字のスキップ
+
+入力された部分文字列*inout_sを先頭から*inout_charsバイトの範囲で調べ、先頭にあるin_ctype文字をスキップし、ポインタ*sを先頭からスキップしたin_ctype文字の直後の文字にセットしなおす。@n
+in_ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる。@n
+*inout_charsには入力した*inout_sからスキップした文字数を引いた値を出力する。@n
+in_ctype文字が連続している時はすべてスキップし、先頭以外にあるin_ctype文字列は無視する。@n
+*inout_charsが0以下の場合や先頭文字がin_ctype文字でない場合は何も行わない。
+@param
+inout_s スキップするsii_char型文字列へのポインタのポインタ
+@param 
+inout_chars 部分文字列*inout_sの長さへのポインタ
+@param
+in_ctype スキップ文字を指定する文字集合
+@return
+なし
+*/
+
+/**
+@def sii_ac_ss_skipwhite
+@brief 部分文字列中の空白文字のスキップ
+
+入力された部分文字列*sを先頭から*charsバイトの範囲で調べ、先頭にある空白文字をスキップし、ポインタ*sを先頭からスキップした空白文字の直後の文字にセットしなおす。@n
+*charsには入力した*sからスキップした文字数を引いた値を出力する。@n
+空白文字が連続している時はすべてスキップし、先頭以外にある空白文字列は無視する。@n
+*charsが0以下の場合や先頭文字が空白文字でない場合は何も行わない。
+@param
+s スキップするsii_char型文字列へのポインタのポインタ
+@param
+chars 部分文字列*sの長さへのポインタ
+@return
+なし
+*/
+
+/**
+@fn sii_ac_ss_zapctype(sii_char **inout_s, sii_int *inout_chars, sii_int in_ctype);
+@brief 部分文字列中のin_ctype文字のスキップ
+
+入力された部分文字列*inout_sを先頭から*inout_charsバイトの範囲で調べ、先頭および末尾(先頭から*inout_charsバイトの位置)にあるin_ctype文字をスキップし、ポインタ*inout_sを先頭からスキップしたin_ctype文字の直後の文字にセットしなおす。@n
+in_ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる。@n
+文字のスキップは先頭、末尾の順に行われる。@n
+*inout_charsには入力した*inout_sからスキップした文字数を引いた値を出力する。@n
+in_ctype文字が連続している時はすべてスキップし、先頭および末尾以外にあるin_ctype文字列は無視する。@n
+*inout_charsが0以下の場合や先頭、末尾の文字がin_ctype文字でない場合は何も行わない。@n
+sii_ac_ss_skipwhite()を前後から行ったもの。@n
+@param
+inout_s スキップするsii_char型文字列へのポインタのポインタ
+@param
+inout_chars 部分文字列*inout_sの長さへのポインタ
+@param
+in_ctype スキップ文字を指定する文字集合
+@return
+なし
+*/
+/**
+@def sii_ac_ss_zapwhite
+@brief 部分文字列中の空白文字のスキップ
+
+入力された部分文字列*sを先頭から*charsバイトの範囲で調べ、先頭および末尾(先頭から*charsバイトの位置)にある空白文字をスキップし、ポインタ*sを先頭からスキップした空白文字の直後の文字にセットしなおす。@n
+文字のスキップは先頭、末尾の順に行われる。@n
+*charsには入力した*sからスキップした文字数を引いた値を出力する。@n
+空白文字が連続している時はすべてスキップし、先頭および末尾以外にある空白文字列は無視する。@n
+*charsが0以下の場合や先頭、末尾の文字が空白文字でない場合は何も行わない。@n
+sii_ac_ss_skipwhite()を前後から行ったもの。@n
+@param
+s スキップするsii_char型文字列へのポインタのポインタ
+@param
+chars 部分文字列*sの長さへのポインタ
+@return
+なし
+*/
+
+/**
+@fn sii_ac_ss_skipchar(sii_char **inout_s, sii_int *inout_chars, sii_int in_char);
+@brief 部分文字列中のin_char文字のスキップ
+
+入力された部分文字列*inout_sを先頭から*inout_charsバイトの範囲で調べ、先頭にあるin_char文字をスキップし、ポインタ*inout_sを先頭からスキップしたの直後の文字にセットしなおす。@n
+*inout_charsには入力した*inout_sからスキップした文字数を引いた値を出力する。@n
+in_char文字が連続している時はすべてスキップし、先頭以外にあるin_ctype文字列は無視する。@n
+*inout_charsが0以下の場合や先頭文字**sがin_char文字でない場合は何も行わない。
+@param
+inout_s スキップするsii_char型文字列へのポインタのポインタ
+@param
+inout_chars 部分文字列*inout_sの長さへのポインタ
+@param
+in_char スキップ文字
+@return
+なし
+*/
+
+/**
+@def sii_ac_ss_skipsquote
+@brief 部分文字列中のシングルクォートのスキップ
+
+入力された部分文字列*sを先頭から*charsバイトの範囲で調べ、先頭にあるシングルクォートをスキップし、ポインタ*sを先頭からスキップしたシングルクォートの直後の文字にセットしなおす。@n
+*charsには入力した*sからスキップした文字数を引いた値を出力する。@n
+シングルクォートが連続している時はすべてスキップし、先頭以外にあるシングルクォート列は無視する。@n
+*charsが0以下の場合や先頭文字**sがシングルクォートでない場合は何も行わない。
+@param
+s スキップするsii_char型文字列へのポインタのポインタ
+@param
+chars 部分文字列*sの長さへのポインタ
+@return
+なし
+*/
+
+/**
+@def sii_ac_ss_skipdquote
+@brief 部分文字列中のダブルクォートのスキップ
+
+入力された部分文字列*sを先頭から*charsバイトの範囲で調べ、先頭にあるダブルクォートをスキップし、ポインタ*sを先頭からスキップしたダブルクォートの直後の文字にセットしなおす。@n
+*charsには入力した*sからスキップした文字数を引いた値を出力する。@n
+ダブルクォートが連続している時はすべてスキップし、先頭以外にあるダブルクォート列は無視する。@n
+*charsが0以下の場合や先頭文字**sがダブルクォートでない場合は何も行わない。
+@param
+s スキップするsii_char型文字列へのポインタのポインタ
+@param
+chars 部分文字列*sの長さへのポインタ
+@return
+なし
+*/
+
+/**
+@fn sii_ac_ss_zapchar(sii_char **inout_s, sii_int *inout_chars, sii_int in_char);
+@brief 部分文字列中のin_char文字のスキップ
+
+入力された部分文字列*inout_sを先頭から*inout_charsバイトの範囲で調べ、先頭および末尾(先頭から*inout_charsバイトの位置)にあるin_char文字をスキップし、ポインタ*inout_sを先頭からスキップしたin_char文字の直後の文字にセットしなおす。@n
+文字のスキップは先頭、末尾の順に行われる。@n
+*inout_charsには入力した*inout_sからスキップした文字数を引いた値を出力する。@n
+in_char文字が連続している時はすべてスキップし、先頭および末尾以外にあるin_char文字列は無視する。@n
+*inout_charsが0以下の場合や先頭、末尾の文字がin_char文字でない場合は何も行わない。@n
+@param
+inout_s スキップするsii_char型文字列へのポインタのポインタ
+@param
+inout_chars 部分文字列*inout_sの長さ
+@param
+in_char スキップ文字
+@return
+なし
+*/
+
+/**
+@def sii_ac_ss_zapsquote
+@brief 部分文字列中のシングルクォートのスキップ
+
+入力された部分文字列*sを先頭から*charsバイトの範囲で調べ、先頭および末尾(先頭から*charsバイトの位置)にあるシングルクォートをスキップし、ポインタ*sを先頭からスキップしたシングルクォートの直後の文字にセットしなおす。@n
+文字のスキップは先頭、末尾の順に行われる。@n
+*charsには入力した*sからスキップした文字数を引いた値を出力する。@n
+シングルクォートが連続している時はすべてスキップし、先頭および末尾以外にあるシングルクォート列は無視する。@n
+*charsが0以下の場合や先頭、末尾の文字がシングルクォートでない場合は何も行わない。@n
+sii_ac_ss_skipsquote()を前後から行ったもの。@n
+
+@param
+s スキップするsii_char型文字列へのポインタのポインタ
+@param
+chars 部分文字列*sの長さ(sii_int型)
+@return
+なし
+**/
+
+/**
+@def sii_ac_ss_zapdquote
+@brief 部分文字列中のダブルクォートのスキップ
+
+入力された部分文字列*sを先頭から*charsバイトの範囲で調べ、先頭および末尾(先頭から*charsバイトの位置)にあるダブルクォートをスキップし、ポインタ*sを先頭からスキップしたダブルクォートの直後の文字にセットしなおす。@n
+文字のスキップは先頭、末尾の順に行われる。@n
+*charsには入力した*sからスキップした文字数を引いた値を出力する。@n
+ダブルクォートが連続している時はすべてスキップし、先頭および末尾以外にあるダブルクォート列は無視する。@n
+*charsが0以下の場合や先頭、末尾の文字がダブルクォートでない場合は何も行わない。@n
+sii_ac_ss_skipdquote()を前後から行ったもの。@n
+
+@param
+s スキップするsii_char型文字列へのポインタのポインタ
+@param
+chars 部分文字列*sの長さ(sii_int型)
+@return
+なし
+*/
+
+/**
+@fn sii_bool sii_ac_ss_streq_ss(sii_char *in_s, sii_int in_schars, sii_char *in_t, sii_int in_tchars);
+@brief 部分文字列同士の比較
+
+部分文字列in_sとin_tを比較する。@n
+2つの部分文字列が同じ場合は!sii_falseを返す。@n
+2つの部分文字列が異なる場合、またはin_scharsの値が負数の場合はsii_falseを返す。
+@param
+in_s 比較される部分文字列へのポインタ
+@param
+in_schars 比較される部分文字列の長さ
+@param
+in_t 比較する部分文字列へのポインタ
+@param
+in_tchars 比較する部分文字列の長さ
+@return
+!=sii_false 2つの部分文字列が同じ。@n
+sii_false 2つの部分文字列が異なる。またはin_scharsの値が負数。
+*/
+
+/**
+@fn sii_bool sii_ac_ss_streq_cs(sii_char *in_s, sii_int in_schars, sii_char *in_t);
+@brief 部分文字列とC文字列の比較
+
+部分文字列in_sとC文字列in_tを比較する。@n
+2つの文字列が同じ場合は!sii_falseを返す。@n
+2つの文字列が異なる場合、または2つの文字列の長さが異なる場合はsii_falseを返す。
+@param
+in_s 比較される部分文字列へのポインタ
+@param
+in_schars 比較される部分文字列の長さ
+@param
+in_t 比較するC文字列へのポインタ
+@return
+!=sii_false 2つの文字列が同じ。@n
+sii_false 2つの文字列が異なる。または2つの文字列の長さが異なる。
+*/
+
+/**
+@fn sii_bool sii_ac_ss_istreq_ss(sii_char *in_s, sii_int in_schars, sii_char *in_t, sii_int in_tchars);
+@brief 大文字小文字の違いを無視した部分文字列同士の比較
+
+部分文字列in_sとin_tを比較する。@n
+アルファベットの大文字と小文字の区別は行わない。@n
+2つの部分文字列が同じ場合は!sii_falseを返す。@n
+2つの部分文字列が異なる場合、またはin_scharsの値が負数の場合はsii_falseを返す。
+@param
+in_s 比較される部分文字列へのポインタ
+@param
+in_schars 比較される部分文字列の長さ
+@param
+in_t 比較する部分文字列へのポインタ
+@param
+in_tchars 比較する部分文字列の長さ
+@return
+!=sii_false 2つの部分文字列が同じ。@n
+sii_false 2つの部分文字列が異なる。またはin_scharsの値が負数。
+*/
+
+/**
+@fn sii_bool sii_ac_ss_istreq_cs(sii_char *in_s, sii_int in_schars, sii_char *in_t);
+@brief 大文字小文字の違いを無視した部分文字列とC文字列の比較
+
+部分文字列in_sとC文字列in_tを比較する。@n
+アルファベットの大文字と小文字の区別は行わない。@n
+2つの文字列が同じ場合は!=sii_falseを返す。@n
+2つの文字列が異なる場合、または2つの文字列の長さが異なる場合はsii_falseを返す。
+@param
+in_s 比較される部分文字列へのポインタ
+@param
+in_schars 比較される部分文字列の長さ
+@param
+in_t 比較するC文字列へのポインタ
+@return
+!=sii_false 2つの文字列が同じ。@n
+sii_false 2つの文字列が異なる。または2つの文字列の長さが異なる。
+*/
+
+/**
+@fn sii_bool sii_ac_ss_prefix_ss(sii_char *in_s, sii_int in_schars, sii_char *in_t, sii_int in_tchars);
+@brief 接頭辞を用いた部分文字列の比較
+
+部分文字列in_sと部分文字列in_tを比較する。@n
+in_sが接頭辞としてin_tを含む場合(in_sとin_tが同じ文字列の場合も含む)は!sii_falseを返す。@n
+in_tcharsが0の場合、in_scharsが0以上であれば!sii_falseを返す。@n
+in_sが接頭辞としてin_tを含まない場合、またはin_scharsの値が負数の場合はsii_falseを返す。
+@param
+in_s 比較される部分文字列へのポインタ
+@param
+in_schars 比較される部分文字列の長さ
+@param
+in_t 比較する部分文字列へのポインタ
+@param
+in_tchars 比較する部分文字列の長さ
+@return
+!=sii_false in_sが接頭辞としてin_tを含む@n
+silm_false in_sが接頭辞としてin_tを含まない。またはin_scharsの値が負数。
+*/
+
+/**
+@fn sii_bool sii_ac_ss_prefix_cs(sii_char *in_s, sii_int in_schars, sii_char *in_t);
+@brief 接頭辞を用いた部分文字列とC文字列の比較
+
+部分文字列in_sとC文字列in_tを比較する。@n
+in_sが接頭辞としてin_tを含む場合(in_sとin_tが同じ文字列の場合も含む)は!sii_falseを返す。@n
+in_tがヌル文字を指す場合、in_scharsが0以上であれば!sii_falseを返す。@n
+in_sが接頭辞としてin_tを含まない場合、またはin_scharsの値が負数の場合はsii_falseを返す。@n
+@param
+in_s 比較される部分文字列へのポインタ
+@param
+in_schars 比較される部分文字列の長さ
+@param
+in_t 比較するC文字列へのポインタ
+@return
+!=sii_false in_sが接頭辞としてin_tを含む@n
+silm_false in_sが接頭辞としてin_tを含まない。またはin_scharsの値が負数。
+*/
+
+/**
+@fn sii_bool sii_ac_ss_iprefix_ss(sii_char *in_s, sii_int in_schars, sii_char *in_t, sii_int in_tchars);
+@brief 大文字小文字の違いを無視した、接頭辞を用いた部分文字列の比較
+
+部分文字列in_sと部分文字列in_tを比較する。@n
+アルファベットの大文字と小文字の区別は行わない。@n
+in_sが接頭辞としてin_tを含む場合(in_sとin_tが同じ文字列の場合も含む)は!sii_falseを返す。@n
+in_tcharsが0の場合、in_scharsが0以上であれば!sii_falseを返す。@n
+in_sが接頭辞としてin_tを含まない場合、またはin_scharsの値が負数の場合はsii_falseを返す。
+@param
+in_s 比較される部分文字列へのポインタ
+@param
+in_schars 比較される部分文字列の長さ
+@param
+in_t 比較する部分文字列へのポインタ
+@param
+in_tchars 比較する部分文字列の長さ
+@return
+!=sii_false in_sが接頭辞としてin_tを含む@n
+sii_false in_sが接頭辞としてin_tを含まない。またはin_scharsの値が負数。
+*/
+
+/**
+@fn sii_bool sii_ac_ss_iprefix_cs(sii_char *in_s, sii_int in_schars, sii_char *in_t);
+@brief 大文字小文字の違いを無視した、接頭辞を用いた部分文字列とC文字列の比較
+
+部分文字列in_sとC文字列in_tを比較する。@n
+アルファベットの大文字と小文字の区別は行わない。@n
+in_sが接頭辞としてin_tを含む場合(in_sとin_tが同じ文字列の場合も含む)は!sii_falseを返す。@n
+in_tがヌル文字を指す場合、in_scharsが0以上であれば!sii_falseを返す。@n
+in_sが接頭辞としてin_tを含まない場合、またはin_scharsの値が負数の場合はsii_falseを返す。@n
+@param
+in_s 比較される部分文字列へのポインタ
+@param
+in_schars 比較される部分文字列の長さ
+@param
+in_t 比較するC文字列へのポインタ
+@return
+!=sii_false in_sが接頭辞としてin_tを含む@n
+silm_false in_sが接頭辞としてin_tを含まない。またはin_scharsの値が負数。
+*/
+
+/**
+@fn sii_int sii_ac_ss_hash(sii_char *in_s, sii_int in_chars);
+@brief 部分文字列のハッシュ関数
+
+部分文字列in_sのハッシュ値を返す。ハッシュ値の範囲は0～516595002。@n
+in_charsの値が0の場合は0を返す。
+@param
+in_s 入力する部分文字列へのポインタ
+@param
+in_chars 部分文字列の長さ
+@return
+部分文字列in_sのハッシュ値
+*/
+
+/**
+@fn sii_int sii_ac_cs_hash(sii_char *in_s);
+@brief C文字列のハッシュ関数
+
+C文字列in_sのハッシュ値を返す。ハッシュ値の範囲は0～516595002。@n
+in_sがヌル文字を指す場合は0を返す。
+@param
+in_s 入力する部分文字列へのポインタ
+@return
+部分文字列in_sのハッシュ値
+*/
+
+/**
+@fn sii_int sii_ac_ss_ihash(sii_char *in_s, sii_int in_chars);
+@brief 部分文字列のハッシュ関数
+
+部分文字列in_sのハッシュ値を返す。ハッシュ値の範囲は0～516595002。@n
+アルファベットの大文字は小文字に変換して処理する。@n
+in_charsの値が0の場合は0を返す。
+@param
+in_s 入力する部分文字列へのポインタ
+@param
+in_chars 部分文字列の長さ
+@return
+部分文字列in_sのハッシュ値
+*/
+
+/**
+@fn sii_int sii_ac_cs_ihash(sii_char *in_s);
+@brief C文字列のハッシュ関数
+
+C文字列in_sのハッシュ値を返す。ハッシュ値の範囲は0～516595002。@n
+アルファベットの大文字は小文字に変換して処理する。@n
+in_sがヌル文字を指す場合は0を返す。
+@param
+in_s 入力する部分文字列へのポインタ
+@return
+部分文字列in_sのハッシュ値
+*/
+
+/*@}*/
+
+/**
+@defgroup sii_clib_split sii_clib_split
+@ingroup clib
+@details
+sii_ac_splitは対象となる部分文字列を、指定された文字や部分文字列、文字集合を区切り文字(delimiter)として、2つに分割する関数を集めたものである。入出力は sii_ac_split_ss 型配列を用いて行う。@n
+sii_ac_split_ss[0] から入力された部分文字列を分割し、切り出した部分文字列をsii_ac_split_ss[1]へ、残りの部分文字列をsii_ac_split_ss[0]へ出力する。これは、部分文字列を続けて処理する時のために常にsii_ac_split_ss[0]に次の対象が設定されていたほうがよいからである。@n
+API名に含まれるキーワードと、APIの機能には以下の様な関係がある。@n
+@n
+split 部分文字列の先頭からdelimiterを探し、先頭を含む部分文字列を切り出す.@n
+rsplit 部分文字列の末尾からdelimiterを探し、末尾を含む部分文字列を切り出す.@n
+@n
+both 	 delimiter の前後で分割する。delimiter は ss[0]、ss[1] に含めずに分割。@n
+before 	 delimiter の前で分割する。delimiter を ss[0] に含めて分割。@n
+after 	 delimiter の後ろで分割する。delimiter を ss[1] に含めて分割。@n
+token 	 delimiter で始まる部分文字列を扱う場合、最初に出てくる delimiter をとばし(連続して出てくる場合はすべてとばす)、初めて delimiter 以外の文字が出てくるところから操作をはじめ、2回目に delimiter が出てくるところで分割する。分割位置は before と同じ@n
+@n
+delim	引数で指定された文字、部分文字列、文字集合を区切り文字(列)とする@n
+span	引数で指定された文字、部分文字列、文字集合以外を区切り文字(列)とする@n
+@n
+ctype	文字集合を指定する@n
+str	部分文字列を指定する@n
+istr	部分文字列(大文字と小文字を区別しない)を指定する@n
+char	文字を指定する@n
+ichar	文字(大文字と小文字を区別しない)を指定する@n
+eol	改行文字(0xd, 0xa, 0xd0xa)を指定する@n
+@n
+"abc--def"という文字列を、"-"という文字をdelimiterとして分割する場合@n
+<table class="acsTable">
+  <tr>
+    <th><br></th>
+    <th>splboth</th>
+    <th>splafter</th>
+    <th>splbefore</th>
+    <th>rsplboth</th>
+    <th>rsplafter</th>
+    <th>rsplbefore</th>
+  </tr>
+  <tr>
+    <td>ss[0]</td>
+    <td>"-def"</td>
+    <td>"-def"</td>
+    <td>"--def"</td>
+    <td>"abc-"</td>
+    <td>"abc-"</td>
+    <td>"abc--"</td>
+  </tr>
+  <tr>
+    <td>ss[1]</td>
+    <td>"abc"</td>
+    <td>"abc-"</td>
+    <td>"abc"</td>
+    <td>"def"</td>
+    <td>"-def"</td>
+    <td>"def"</td>
+  </tr>
+</table>
+また、"--abc--def"という文字列を、"-"という文字をdelimiterとしてspltokenで分割する場合@n
+<table class="acsTable">
+  <tr>
+    <th><br></th>
+    <th>spltoken</th>
+  </tr>
+  <tr>
+    <td>ss[0]</td>
+    <td>"--def"</td>
+  </tr>
+  <tr>
+    <td>ss[1]</td>
+    <td>"abc"</td>
+  </tr>
+</table>
+となる。@n
+*/
+
+/*@{*/
+
+/**
+@brief sii_char型部分文字列を表す構造体
+*/
+struct sii_ac_split_ss_ {
+    /**
+    部分文字列へのポインタ
+    */
+    sii_char *s;
+    /**
+    部分文字列の長さ(バイト)
+    */
+    sii_int chars;
+};
+
+/**
+@typedef struct sii_ac_split_ss_ sii_ac_split_ss
+@brief sii_ac_split_ssの型定義
+*/
+
+/**
+@def SII_AC_SPLIT_SS_SET(ss,s_,chars_)
+sii_char型部分文字列の先頭アドレスs_と、部分文字列の長さchars_を、部分文字列を表すsii_ac_split_ss型構造体にセットする。
+*/
+
+/**
+@def sii_ac_splboth_delim_ctype
+@brief 部分文字列の分割@n
+
+文字集合ctypeを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切り文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splboth_span_ctype
+@brief 部分文字列の分割@n
+
+文字集合ctype以外の文字を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切らない文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splboth_delim_ctype_or_delims
+@brief 部分文字列の分割@n
+
+文字集合ctypeまたは区切り文字の配列delimsを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+delims[0]がヌル文字の時は、sii_uc_splboth_delim_ctype(ss,ctype)と等価である。
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切り文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)@n
+@param delims
+区切り文字を指定するsii_char型文字配列@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splboth_span_ctype_or_delims
+@brief 部分文字列の分割@n
+
+文字集合ctypeまたは区切り文字の配列delims以外の文字を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+delims[0]がヌル文字の時は、sii_ac_splboth_span_ctype(ss,ctype)と等価である。
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切らない文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)@n
+@param delims
+区切らない文字を指定するsii_char型文字配列@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@typedef sii_bool (*sii_ac_ctype_proc) (sii_int c);
+@brief sii_int型文字を引数としてsii_boolを返す文字判定関数のポインタの型定義
+*/
+
+/**
+@def sii_ac_splboth_delim_ctype_proc
+@brief 部分文字列の分割@n
+
+procが指す関数が!sii_falseを返すような引数を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param proc
+区切り文字を引数とした時に!sii_falseを返す関数へのポインタ。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!=sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splboth_span_ctype_proc
+@brief 部分文字列の分割@n
+
+procが指す関数が!sii_falseを返すような引数以外を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param proc
+区切り文字以外を引数とした時に!sii_falseを返す関数へのポインタ。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!=sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splboth_delim
+@brief 部分文字列の分割@n
+
+区切り文字の配列delimsを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合やdelims[0]がヌル文字の場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param delims
+区切り文字を指定するsii_char型文字配列@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。またはdelims[0]がヌル文字。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splboth_span
+@brief 部分文字列の分割@n
+
+区切り文字の配列delims以外の文字を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+delims[0]がヌル文字の時は、ss[0]の先頭で分割処理される。すなわちss[0]は元の部分文字列から先頭文字を除いた部分文字列、ss[1]は長さ0の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param delims
+区切らない文字を指定するsii_char型文字配列@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。またはdelims[0]がヌル文字。
+*/
+
+/**
+@def sii_ac_splboth_ss
+@brief 部分文字列の分割@n
+
+sii_char型部分文字列strを区切り文字列として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初にstrと一致した位置で区切る。文字列は大文字と小文字を区別する。@n
+分割後は、strより前の(strを除いた)部分文字列がss[1]、strより後の(strを除いた)部分文字列がss[0]となる。@n
+strが部分文字列ss[0]内に見つからなかった場合やstrの長さが0の場合は、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param str
+sii_char型の区切り部分文字列へのポインタ@n
+@param chars
+strの長さ
+@return
+sii_false 部分文字列ss[0]にstrが含まれていない。またはstrの長さが0。@n
+!= sii_false 部分文字列ss[0]にstrが含まれている。
+*/
+
+/**
+@def sii_ac_splboth_iss
+@brief 部分文字列の分割@n
+
+sii_char型部分文字列strを区切り文字列として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初にstrと一致した位置で区切る。文字列は大文字と小文字を区別しない。@n
+分割後は、strより前の(strを除いた)部分文字列がss[1]、strより後の(strを除いた)部分文字列がss[0]となる。@n
+strが部分文字列ss[0]内に見つからなかった場合やstrの長さが0の場合は、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param str
+sii_char型の区切り部分文字列へのポインタ@n
+@param chars
+strの長さ
+@return
+sii_false 部分文字列ss[0]にstrが含まれていない。またはstrの長さが0。@n
+!= sii_false 部分文字列ss[0]にstrが含まれている。
+*/
+
+/**
+@def sii_ac_splboth_char
+@brief 部分文字列の分割@n
+
+文字cを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。文字は大文字と小文字を区別する。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+文字cが部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param c
+区切り文字を指定するsii_int型文字@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splboth_ichar
+@brief 部分文字列の分割@n
+
+文字cを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。文字は大文字と小文字を区別しない。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+文字cが部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param c
+区切り文字を指定するsii_int型文字@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splboth_eol
+@brief 部分文字列の改行文字による分割@n
+
+改行文字(0x0d,0x0a,0x0d+0x0a)を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。@n
+改行文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**************************************************************************************************/
+
+/**
+@def sii_ac_splafter_delim_ctype(ss,ctype)
+@brief 部分文字列の分割
+
+文字集合ctypeを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、先頭から区切る文字までの(区切る文字を含んだ)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切り文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splafter_span_ctype(ss,ctype)
+@brief 部分文字列の分割@n
+
+文字集合ctype以外の文字を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、先頭から区切る文字までの(区切る文字を含んだ)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切らない文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def  sii_ac_splafter_delim_ctype_or_delims(ss,ctype,delims)
+@brief 部分文字列の分割@n
+
+文字集合ctypeまたは区切り文字の配列delimsを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、先頭から区切る文字までの(区切る文字を含んだ)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+delims[0]がヌル文字の時は、sii_ac_splboth_delim_ctype(ss,ctype)と等価である。
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切り文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)@n
+@param delims
+区切り文字を指定するsii_char型文字配列@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splafter_span_ctype_or_delims(ss,ctype,delims)
+@brief 部分文字列の分割@n
+
+文字集合ctypeまたは区切り文字の配列delims以外の文字を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、先頭から区切る文字までの(区切る文字を含んだ)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+delims[0]がヌル文字の時は、sii_ac_splboth_span_ctype(ss,ctype)と等価である。
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切らない文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)@n
+@param delims
+区切らない文字を指定するsii_char型文字配列@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splafter_delim_ctype_proc(ss,proc)
+@brief 部分文字列の分割@n
+
+procが指す関数が!sii_falseを返すような引数を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、先頭から区切る文字までの(区切る文字を含んだ)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param proc
+区切り文字を引数とした時に!sii_falseを返す関数へのポインタ。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!=sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splafter_span_ctype_proc(ss,proc)
+@brief 部分文字列の分割@n
+
+procが指す関数が!sii_falseを返すような引数以外を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、先頭から区切る文字までの(区切る文字を含んだ)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param proc
+区切り文字以外を引数とした時に!sii_falseを返す関数へのポインタ。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!=sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splafter_delim(ss,delims)
+@brief 部分文字列の分割@n
+
+区切り文字の配列delimsを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、先頭から区切る文字までの(区切る文字を含んだ)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合やdelims[0]がヌル文字の場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param delims
+区切り文字を指定するsii_char型文字配列@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。またはdelims[0]がヌル文字。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splafter_span(ss,delims)
+@brief 部分文字列の分割@n
+
+区切り文字の配列delims以外の文字を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、先頭から区切る文字までの(区切る文字を含んだ)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+delims[0]がヌル文字の時は、ss[0]の先頭で分割処理される。すなわちss[0]は元の部分文字列から先頭文字を除いた部分文字列、ss[1]は長さ0の部分文字列となる。@n
+
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param delims
+区切らない文字を指定するsii_char型文字配列@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。またはdelims[0]がヌル文字
+*/
+
+/**
+@def sii_ac_splafter_ss
+@brief 部分文字列の分割@n
+
+sii_char型文字列strを区切り文字列として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初にstrと一致した位置で区切る。文字列は大文字と小文字を区別する。@n
+分割後は、ss[0]の先頭からstrまでの(strを含んだ)部分文字列がss[1]、strより後の(strを除いた)部分文字列がss[0]となる。@n
+strが部分文字列ss[0]内に見つからなかった場合やstrの長さが0の場合は、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param str
+sii_char型の区切り部分文字列へのポインタ@n
+@param chars
+strの長さ
+@return
+sii_false 部分文字列ss[0]にstrが含まれていない。またはstrの長さが0。@n
+!= sii_false 部分文字列ss[0]にstrが含まれている。
+*/
+
+/**
+@def sii_ac_splafter_iss
+@brief 部分文字列の分割@n
+
+sii_char型部分文字列strを区切り文字列として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初にstrと一致した位置で区切る。文字列は大文字と小文字を区別しない。@n
+分割後は、ss[0]の先頭からstrまでの(strを含んだ)部分文字列がss[1]、strより後の(strを除いた)部分文字列がss[0]となる。@n
+strが部分文字列ss[0]内に見つからなかった場合やstrの長さが0の場合は、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param str
+sii_char型の区切り部分文字列へのポインタ@n
+@param chars
+strの長さ
+@return
+sii_false 部分文字列ss[0]にstrが含まれていない。またはstrの長さが0。@n
+!= sii_false 部分文字列ss[0]にstrが含まれている。
+*/
+
+/**
+@def sii_ac_splafter_char(ss,c)
+@brief 部分文字列の分割@n
+
+文字cを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。文字は大文字と小文字を区別する。@n
+分割後は、先頭から区切る文字までの(区切る文字を含んだ)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+文字cが部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param c
+区切り文字を指定するsii_int型文字@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splafter_ichar(ss,c)
+@brief 部分文字列の分割@n
+
+文字cを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。文字は大文字と小文字を区別しない。@n
+分割後は、先頭から区切る文字までの(区切る文字を含んだ)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+文字cが部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param c
+区切り文字を指定するsii_int型文字@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**
+@def sii_ac_splafter_eol(ss)
+@brief 部分文字列の改行文字による分割@n
+
+改行文字(0x0d,0x0a,0x0d+0x0a)を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、先頭から区切る文字までの(区切る文字を含んだ)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。@n
+改行文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**************************************************************************************************/
+
+/**
+@def sii_ac_splbefore_delim_ctype(ss,ctype)
+@brief 部分文字列の分割
+
+文字集合ctypeを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を含んだ)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切り文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_splbefore_span_ctype(ss,ctype)
+@brief 部分文字列の分割@n
+
+文字集合ctype以外の文字を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を含んだ)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切らない文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_splbefore_delim_ctype_or_delims(ss,ctype,delims)
+@brief 部分文字列の分割@n
+
+文字集合ctypeまたは区切り文字の配列delimsを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を含んだ)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+delims[0]がヌル文字の時は、sii_ac_splboth_delim_ctype(ss,ctype)と等価である。
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切り文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)@n
+@param delims
+区切り文字を指定するsii_char型文字配列@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_splbefore_span_ctype_or_delims(ss,ctype,delims)
+@brief 部分文字列の分割@n
+
+文字集合ctypeまたは区切り文字の配列delims以外の文字を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を含んだ)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+delims[0]がヌル文字の時は、sii_ac_splboth_span_ctype(ss,ctype)と等価である。
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切らない文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)@n
+@param delims
+区切らない文字を指定するsii_char型文字配列@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_splbefore_delim_ctype_proc(ss,proc)
+@brief 部分文字列の分割@n
+
+procが指す関数が!sii_falseを返すような引数を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を含んだ)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param proc
+区切り文字を引数とした時に!sii_falseを返す関数へのポインタ。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!=sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_splbefore_span_ctype_proc(ss,proc)
+@brief 部分文字列の分割@n
+
+procが指す関数が!sii_falseを返すような引数以外を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を含んだ)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param proc
+区切り文字以外を引数とした時に!sii_falseを返す関数へのポインタ。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!=sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_splbefore_delim(ss,delims)
+@brief 部分文字列の分割@n
+
+区切り文字の配列delimsを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を含んだ)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合やdelims[0]がヌル文字の場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param delims
+区切り文字を指定するsii_char型文字配列@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。またはdelims[0]がヌル文字。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_splbefore_span(ss,delims)
+@brief 部分文字列の分割@n
+
+区切り文字の配列delims以外の文字を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を含んだ)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+delims[0]がヌル文字の時は、ss[0]の先頭で分割処理される。すなわちss[0]は元の部分文字列から先頭文字を除いた部分文字列、ss[1]は長さ0の部分文字列となる。@n
+
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param delims
+区切らない文字を指定するsii_char型文字配列@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。またはdelims[0]がヌル文字
+*/
+/**
+@def sii_ac_splbefore_ss
+@brief 部分文字列の分割@n
+
+sii_char型部分文字列strを区切り文字列として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初にstrと一致した位置で区切る。文字列は大文字と小文字を区別する。@n
+分割後は、strより前の(strを除いた)部分文字列がss[1]、strより後の(strを含んだ)部分文字列がss[0]となる。@n
+strが部分文字列ss[0]内に見つからなかった場合やstrの長さが0の場合は、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param str
+sii_char型の区切り部分文字列へのポインタ@n
+@param chars
+strの長さ
+@return
+sii_false 部分文字列ss[0]にstrが含まれていない。またはstrの長さが0。@n
+!= sii_false 部分文字列ss[0]にstrが含まれている。
+*/
+
+/**
+@def sii_ac_splbefore_iss
+@brief 部分文字列の分割@n
+
+sii_char型部分文字列strを区切り文字列として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初にstrと一致した位置で区切る。文字列は大文字と小文字を区別しない。@n
+分割後は、strより前の(strを除いた)部分文字列がss[1]、strより後の(strを含んだ)部分文字列がss[0]となる。@n
+strが部分文字列ss[0]内に見つからなかった場合やstrの長さが0の場合は、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param str
+sii_char型の区切り部分文字列へのポインタ@n
+@param chars
+strの長さ
+@return
+sii_false 部分文字列ss[0]にstrが含まれていない。またはstrの長さが0。@n
+!= sii_false 部分文字列ss[0]にstrが含まれている。
+*/
+
+/**
+@def sii_ac_splbefore_char(ss,c)
+@brief 部分文字列の分割@n
+
+文字cを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。文字は大文字と小文字を区別する。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を含んだ)部分文字列がss[0]となる。
+文字cが部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param c
+区切り文字を指定するsii_int型文字@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_splbefore_ichar(ss,c)
+@brief 部分文字列の分割@n
+
+文字cを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。文字は大文字と小文字を区別しない。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を含んだ)部分文字列がss[0]となる。
+文字cが部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param c
+区切り文字を指定するsii_int型文字@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_splbefore_eol(ss)
+@brief 部分文字列の改行文字による分割@n
+
+改行文字(0x0d,0x0a,0x0d+0x0a)を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を先頭から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を含んだ)部分文字列がss[0]となる。@n
+改行文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の末尾で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**************************************************************************************************/
+/**
+@def sii_ac_rsplboth_char
+@brief 部分文字列の分割@n
+
+文字cを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を末尾から検索し、最初の区切り文字の位置で区切る。文字は大文字と小文字を区別する。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+文字cが部分文字列ss[0]内に見つからなかった場合、ss[0]の先頭で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param c
+区切り文字を指定するsii_int型文字@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_rsplboth_ichar
+@brief 部分文字列の分割@n
+
+文字cを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を末尾から検索し、最初の区切り文字の位置で区切る。文字は大文字と小文字を区別しない。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+文字cが部分文字列ss[0]内に見つからなかった場合、ss[0]の先頭で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param c
+区切り文字を指定するsii_int型文字@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_rsplboth_delim_ctype
+@brief 部分文字列の分割@n
+
+文字集合ctypeを区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を末尾から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の先頭で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切り文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_rsplboth_delim_ctype_proc
+@brief 部分文字列の分割@n
+
+procが指す関数が!sii_falseを返すような引数を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を末尾から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の先頭で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param proc
+区切り文字を引数とした時に!sii_falseを返す関数へのポインタ。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!=sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_rsplboth_span_ctype
+@brief 部分文字列の分割@n
+
+文字集合ctype以外の文字を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を末尾から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の先頭で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param ctype
+区切らない文字を指定する文字集合(ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!= sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+/**
+@def sii_ac_rsplboth_span_ctype_proc
+@brief 部分文字列の分割@n
+
+procが指す関数が!sii_falseを返すような引数以外を区切り文字として、部分文字列ss[0]を分割する。@n
+ss[0]が表す部分文字列を末尾から検索し、最初の区切り文字の位置で区切る。@n
+分割後は、切り出した(区切る文字を除いた)部分文字列がss[1]、残りの(区切る文字を除いた)部分文字列がss[0]となる。@n
+区切り文字が部分文字列ss[0]内に見つからなかった場合、ss[0]の先頭で分割処理される。すなわちss[0]は長さ0の部分文字列、ss[1]は元の部分文字列となる。@n
+@param ss
+sii_ac_split_ss型構造体へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。@n
+@param proc
+区切り文字以外を引数とした時に!sii_falseを返す関数へのポインタ。@n
+@return
+sii_false 部分文字列ss[0]に区切り文字が含まれていない。@n
+!=sii_false 部分文字列ss[0]に区切り文字が含まれている。
+*/
+
+/**************************************************************************************************/
+
+/**
+@fn sii_bool sii_ac_spltoken_delim_ctype (sii_ac_split_ss *inout_ss, sii_int in_ctype);
+@brief 字句の切り出し@n
+
+in_ctypeに含まれる文字を区切り文字として部分文字列inout_ss[0]の先頭から字句を切り出す。@n
+成功すると!=sii_falseを返し、inout_ss[1]に切り出した(区切り文字を含まない)部分文字列、inout_ss[0]に残りの部分文字列を出力する。@n
+入力された部分文字列ss[0]が区切り文字のみで構成されている場合inout_ss[1]には何もせず、inout_ss[0]に長さ0の部分文字列を出力し、sii_falseを返す。
+@param
+inout_ss sii_ac_split_ss型配列へのポインタ。なお、inout_ss[0]とinout_ss[1]の領域は確保されていなければならない。
+@param
+in_ctype 区切り文字集合(in_ctypeにはSII_AC_ISCTYPE_xxxの形のマクロを使用することができる)。
+@return
+sii_false 部分文字列inout_ss[0]が区切り文字のみで構成されている。@n
+!= sii_false 部分文字列inout_ss[0]が区切り文字以外を含む。
+*/
+
+/**
+@fn sii_bool sii_ac_spltoken_delim_ctype_proc(sii_ac_split_ss *inout_ss, sii_ac_ctype_proc in_ctype_proc);
+@brief 字句の切り出し@n
+
+in_ctype_procによって!=sii_falseと判別される文字を区切り文字として部分文字列inout_ss[0]の先頭から字句を切り出す。@n
+成功すると!=sii_falseを返し、inout_ss[1]に切り出した(区切り文字を含まない)部分文字列、inout_ss[0]に残りの部分文字列を出力する。@n
+入力された部分文字列ss[0]が区切り文字のみで構成されている場合にはinout_ss[1]には何もせず、inout_ss[0]に長さ0の部分文字列を出力し、sii_falseを返す。
+@param
+inout_ss sii_ac_split_ss型配列へのポインタ。なお、inout_ss[0]とinout_ss[1]の領域は確保されていなければならない。
+@param
+in_ctype_proc 区切り文字集合を指定するためのsii_ac_ctype_proc型の関数へのポインタ
+@return
+sii_false 部分文字列inout_ss[0]が区切り文字のみで構成されている。@n
+!= sii_false 部分文字列inout_ss[0]が区切り文字以外を含む。
+*/
+
+/**
+@fn sii_bool sii_ac_spltoken_span_ctype(sii_ac_split_ss *inout_ss, sii_int in_ctype);
+@brief 字句の切り出し@n
+
+in_ctypeに含まれない文字を区切り文字として部分文字列inout_ss[0]の先頭から字句を切り出す。@n
+成功すると!=sii_falseを返し、inout_ss[1]に切り出した(区切り文字を含まない)部分文字列、inout_ss[0]に残りの部分文字列を出力する。
+@n
+入力された部分文字列inout_ss[0]が区切り文字のみで構成されている場合にはinout_ss[1]には何もせず、inout_ss[0]に長さ0の部分文字列を出力し、sii_falseを返す。
+@param
+inout_ss sii_ac_split_ss型配列へのポインタ。なお、inout_ss[0]とinout_ss[1]の領域は確保されていなければならない。
+@param
+in_ctype 区切り文字以外の文字集合
+@return
+sii_false 部分文字列inout_ss[0]が区切り文字のみで構成されている。@n
+!= sii_false 部分文字列inout_ss[0]が区切り文字以外を含む。
+*/
+
+/**
+@fn sii_bool sii_ac_spltoken_span_ctype_proc(sii_ac_split_ss *inout_ss, sii_ac_ctype_proc in_ctype_proc);
+@brief 字句の切り出し@n
+
+in_ctype_procによって!=sii_falseと判別される文字以外を区切り文字として部分文字列inout_ss[0]の先頭から字句を切り出す。@n
+成功すると!=sii_falseを返し、inout_ss[1]に切り出した(区切り文字を含まない)部分文字列、inout_ss[0]に残りの部分文字列を出力する。@n
+入力された部分文字列ss[0]が区切り文字のみで構成されている場合にはinout_ss[1]には何もせず、inout_ss[0]に長さ0の部分文字列を出力し、sii_falseを返す。
+@param
+inout_ss sii_ac_split_ss型配列へのポインタ。なお、inout_ss[0]とinout_ss[1]の領域は確保されていなければならない。
+@param
+in_ctype_proc 区切り文字以外の文字集合を指定するためのsii_ac_ctype_proc型関数へのポインタ
+@return
+sii_false 部分文字列inout_ss[0]が区切り文字のみで構成されている。@n
+!= sii_false 部分文字列inout_ss[0]が区切り文字以外を含む。
+*/
+
+/**
+@fn sii_bool sii_ac_spltoken_delim(sii_ac_split_ss *inout_ss, sii_char *in_delims);
+@brief 字句の切り出し@n
+
+in_delimsに含まれる文字を区切り文字として部分文字列inout_ss[0]の先頭から字句を切り出す。@n
+成功すると!=sii_falseを返し、inout_ss[1]に切り出した(区切り文字を含まない)部分文字列、inout_ss[0]に残りの部分文字列を出力する。@n
+in_delims配列の要素がヌル文字の場合、inout_ss[0]の内容をinout_ss[1]にコピー後、inout_ss[0]に長さ0の部分文字列を出力し、!=sii_falseを返す。@n
+入力された部分文字列ss[0]が区切り文字のみで構成されている場合にはinout_ss[1]には何もせず、inout_ss[0]に長さ0の部分文字列を出力し、sii_falseを返す。
+@param
+inout_ss sii_ac_split_ss型配列へのポインタ。なお、inout_ss[0]とinout_ss[1]の領域は確保されていなければならない。
+@param
+in_delims 区切り文字集合を指定するsii_char型配列
+@return
+sii_false 部分文字列inout_ss[0]が区切り文字のみで構成されている。@n
+!= sii_false 部分文字列inout_ss[0]が区切り文字以外を含む。
+*/
+
+/**
+@fn sii_bool sii_ac_spltoken_span(sii_ac_split_ss *inout_ss, sii_char *in_delims);
+@brief 字句の切り出し@n
+
+in_delimsに含まれない文字を区切り文字として部分文字列inout_ss[0]の先頭から字句を切り出す。@n
+成功すると!=sii_falseを返し、inout_ss[1]に切り出した(区切り文字を含まない)部分文字列、inout_ss[0]に残りの部分文字列を出力する。@n
+in_delims配列の要素がヌル文字の場合、inout_ss[1]には何もせず、inout_ss[0]に長さ0の部分文字列を出力し、sii_falseを返す。
+入力された部分文字列ss[0]が区切り文字のみで構成されている場合またはin_delims配列の要素がヌル文字のみの場合、inout_ss[1]には何もせず、inout_ss[0]に長さ0の部分文字列を出力し、sii_falseを返す。
+
+@param
+inout_ss sii_ac_split_ss型配列へのポインタ。なお、ss[0]とss[1]の領域は確保されていなければならない。
+@param
+in_delims 区切り文字以外の文字集合を指定するsii_char型配列
+@return
+sii_false 部分文字列ss[0]が区切り文字のみで構成されている。または、in_delims配列の要素がすべてヌル文字で構成されている。@n
+!= sii_false 部分文字列inout_ss[0]が区切り文字以外を含む。
+*/
+
+/*@}*/
+
+/**
+@defgroup sii_clib_format sii_clib_format
+@ingroup clib
+*/
+
+/*@{*/
+
+/**
+@fn sii_int sii_ac_ctoi(sii_int in_c);
+@brief ASCII領域の文字in_cの整数への変換
+
+in_cが'0'-'9'の時は、それぞれ0-9に変換する。@n
+in_cがアルファベット順でn番目のアルファベットの時、nに9を加えた整数に変換する('b'->11,'E'->14)。@n
+in_cがASCII領域の文字で('0'-'9','a'-'z','A'-'Z')以外の文字の場合は0x7Fを返す。
+@param
+in_c 整数へ変換する文字
+@return
+文字in_cが('0'-'9','a'-'z','A'-'Z')の時は対応する整数。それ以外の時は0x7F。
+*/
+/**
+@def sii_ac_ctoi(in_c)
+@brief ASCII領域の文字in_cの整数への変換
+
+in_cが'0'-'9'の時は、それぞれ0-9に変換する。@n
+in_cがアルファベット順でn番目のアルファベットの時、nに9を加えた整数に変換する('b'->11,'E'->14)。@n
+in_cがASCII領域の文字で('0'-'9','a'-'z','A'-'Z')以外の文字の場合は0x7Fを返す。
+@param
+in_c 整数へ変換する文字
+@return
+文字in_cが('0'-'9','a'-'z','A'-'Z')の時は対応する整数。それ以外の時は0x7F。
+*/
+/**
+@fn sii_char sii_ac_itoc_lower(sii_int in_n);
+@brief 整数in_nの小文字アルファベットへの変換
+
+整数in_n(0-35)を小文字アルファベットに変換する。@n
+in_nが0-9の時は、それぞれ'0'-'9'に変換する。@n
+in_nがn(10-35)の時は、それぞれ'a'-'z'に変換する(11->'b',14->'e')。@n
+@param
+in_n 小文字アルファベットへ変換する整数
+@return
+変換された小文字アルファベット
+*/
+/**
+@def sii_ac_itoc_lower(in_n)
+@brief 整数in_nの小文字アルファベットへの変換
+
+整数in_n(0-35)を小文字アルファベットに変換する。@n
+in_nが0-9の時は、それぞれ'0'-'9'に変換する。@n
+in_nがn(10-35)の時は、それぞれ'a'-'z'に変換する(11->'b',14->'e')。@n
+*/
+/**
+@fn sii_char sii_ac_itoc_upper(sii_int in_n);
+@brief 整数in_nの大文字アルファベットへの変換
+
+整数in_n(0-35)を大文字アルファベットに変換する。@n
+in_nが0-9の時は、それぞれ'0'-'9'に変換する。@n
+in_nがn(10-35)の時は、それぞれ'a'-'z'に変換する(11->'B',14->'E')。@n
+@param
+in_n 大文字アルファベットへ変換する整数
+@return
+変換された大文字アルファベット
+*/
+/**
+@def sii_ac_itoc_upper(in_n)
+@brief 整数in_nの大文字アルファベットへの変換
+
+整数in_n(0-35)を大文字アルファベットに変換する。@n
+in_nが0-9の時は、それぞれ'0'-'9'に変換する。@n
+in_nがn(10-35)の時は、それぞれ'a'-'z'に変換する(11->'B',14->'E')。@n
+*/
+
+/**
+@fn sii_int sii_ac_format_int(sii_char *out_s,sii_int in_n, sii_int in_radix, sii_bool in_upper);
+@brief
+sii_int型整数をin_radix進表記文字列に変換する関数
+
+sii_int型の整数in_nをsii_char型のin_radix進表記文字列に変換する。
+out_sがsii_nilでなければ変換した文字列をsii_char型配列out_sに格納する。@n
+out_sはヌル終端されない。@n
+変換後のsii_char型文字列の長さを返す。
+@param
+out_s in_radix進表記文字列を格納するためのsii_char型配列
+@param
+in_n in_radix進表記文字列に変換するsii_int型整数
+@param
+in_radix 整数in_nを変換する時の基底。2から36の範囲で指定する
+@param
+in_upper 変換後の文字列の格。sii_falseの時は小文字、sii_trueの時は大文字となる
+@return
+変換後のsii_char型文字列の長さ(バイト)
+*/
+/**
+@fn sii_int sii_ac_format_word(sii_char *out_s, sii_word in_n, sii_int in_radix, sii_bool in_upper);
+@brief
+sii_word型整数をin_radix進表記文字列に変換する関数
+
+sii_word型の整数in_nをsii_char型のin_radix進表記文字列に変換する。
+out_sがsii_nilでなければ変換した文字列をsii_char型配列out_sに格納する。@n
+out_sはヌル終端されない。@n
+変換後のsii_char型文字列の長さを返す。
+@param
+out_s in_radix進表記文字列を格納するためのsii_char型配列
+@param
+in_n in_radix進表記文字列に変換するsii_word型整数
+@param
+in_radix 整数in_nを変換する時の基底。2から36の範囲で指定する
+@param
+in_upper 変換後の文字列の格。sii_falseの時は小文字、sii_trueの時は大文字となる
+@return
+変換後のsii_char型文字列の長さ(バイト)
+*/
+*/
+/**
+@def sii_ac_format_int_radix10(s,n) sii_ac_format_int((s),(n),10,sii_false)
+@brief
+sii_int型整数を10進表記文字列に変換するマクロ
+
+sii_int型の整数nをsii_char型の10進表記文字列に変換する。
+sがsii_nilでなければ変換した文字列をsii_char型配列sに格納する。@n
+sはヌル終端されない。@n
+変換後のsii_char型文字列の長さを返す。
+@param
+s 10進表記文字列を格納するためのsii_char型配列
+@param
+n 10進表記文字列に変換するsii_int型整数
+@return
+変換後のsii_char型文字列の長さ(バイト)
+
+@def sii_ac_format_int_radix16_lower(s,n) sii_ac_format_int((s),(n),16,sii_false)
+@brief
+sii_int型整数を16進表記文字列に変換するマクロ
+
+sii_int型の整数nをsii_char型の16進表記文字列(アルファベットは小文字)に変換する。
+sがsii_nilでなければ変換した文字列をsii_char型配列sに格納する。@n
+sはヌル終端されない。@n
+変換後のsii_char型文字列の長さを返す。
+@param
+s 16進表記文字列を格納するためのsii_char型配列
+@param
+n 16進表記文字列に変換するsii_int型整数
+@return
+変換後のsii_char型文字列の長さ(バイト)
+
+@def sii_ac_format_int_radix16_upper(s,n) sii_ac_format_int((s),(n),16,sii_true)
+@brief
+sii_int型整数を16進表記文字列に変換するマクロ
+
+sii_int型の整数nをsii_char型の16進表記文字列(アルファベットは大文字)に変換する。sがsii_nilでなければ変換した文字列をsii_char型配列sに格納する。@n
+sはヌル終端されない。@n
+変換後のsii_char型文字列の長さを返す。
+@param
+s 16進表記文字列を格納するためのsii_char型配列
+@param
+n 16進表記文字列に変換するsii_int型整数
+@return
+変換後のsii_char型文字列の長さ(バイト)
+
+@def sii_ac_format_word_radix10(s,n) sii_ac_format_word((s),(n),10,sii_false)
+@brief
+sii_word型整数を10進表記文字列に変換するマクロ
+
+sii_word型の整数nをsii_char型の10進表記文字列に変換する。
+sがsii_nilでなければ変換した文字列をsii_char型配列sに格納する。@n
+sはヌル終端されない。@n
+変換後のsii_char型文字列の長さを返す。
+@param
+s 10進表記文字列を格納するためのsii_char型配列
+@param
+n 10進表記文字列に変換するsii_word型整数
+@return
+変換後のsii_char型文字列の長さ(バイト)
+
+@def sii_ac_format_word_radix16_lower(s,n) sii_ac_format_word((s),(n),16,sii_false)
+@brief
+sii_word型整数を16進表記文字列に変換するマクロ
+
+sii_word型の整数nをsii_char型の16進表記文字列(アルファベットは小文字)に変換する。
+sがsii_nilでなければ変換した文字列をsii_char型配列sに格納する。@n
+sはヌル終端されない。@n
+変換後のsii_char型文字列の長さを返す。
+@param
+s 16進表記文字列を格納するためのsii_char型配列
+@param
+n 16進表記文字列に変換するsii_word型整数
+@return
+変換後のsii_char型文字列の長さ(バイト)
+
+@def sii_ac_format_word_radix16_upper(s,n) sii_ac_format_word((s),(n),16,sii_true)
+@brief
+sii_word型整数を16進表記文字列に変換するマクロ
+
+sii_word型の整数nをsii_char型の16進表記文字列(アルファベットは大文字)に変換する。
+sがsii_nilでなければ変換した文字列をsii_char型配列sに格納する。@n
+sはヌル終端されない。@n
+変換後のsii_char型文字列の長さを返す。
+@param
+s 16進表記文字列を格納するためのsii_char型配列
+@param
+n 16進表記文字列に変換するsii_word型整数
+@return
+変換後のsii_char型文字列の長さ(バイト)
+*/
+
+/*@}*/

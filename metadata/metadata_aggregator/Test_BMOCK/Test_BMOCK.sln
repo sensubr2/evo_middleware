@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MetadataAggregator_DBMgr", "MetadataAggregator_DBMgr\MetadataAggregator_DBMgr.vcxproj", "{2034944B-E944-46F6-92E5-5CB8FE5A49EA}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MetadataAggregator_Agent", "MetadataAggregator_Agent\MetadataAggregator_Agent.vcxproj", "{EDD75F97-7F32-4C41-A6CC-0DC78685D440}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MetadataAggregator_Mocks", "MetadataAggregator_Mocks\MetadataAggregator_Mocks.vcxproj", "{B654E416-BA39-4F8F-85DC-285083D5F3ED}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MetadataAggregator_Stubs", "MetadataAggregator_Stubs\MetadataAggregator_Stubs.vcxproj", "{77D3169F-2655-4E5A-8C03-7FF42F537C56}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UcosWrapper_Library", "UcosWrapper_Library\UcosWrapper_Library.vcxproj", "{00469AC2-C328-4A88-8E95-F428584BF2E8}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MetadataAggregator_Test", "MetadataAggregator_Test\MetadataAggregator_Test.vcxproj", "{7EDE9226-BC72-41D5-9446-77A6B8118BB4}"
+	ProjectSection(ProjectDependencies) = postProject
+		{B654E416-BA39-4F8F-85DC-285083D5F3ED} = {B654E416-BA39-4F8F-85DC-285083D5F3ED}
+		{2034944B-E944-46F6-92E5-5CB8FE5A49EA} = {2034944B-E944-46F6-92E5-5CB8FE5A49EA}
+		{EDD75F97-7F32-4C41-A6CC-0DC78685D440} = {EDD75F97-7F32-4C41-A6CC-0DC78685D440}
+		{77D3169F-2655-4E5A-8C03-7FF42F537C56} = {77D3169F-2655-4E5A-8C03-7FF42F537C56}
+		{00469AC2-C328-4A88-8E95-F428584BF2E8} = {00469AC2-C328-4A88-8E95-F428584BF2E8}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2034944B-E944-46F6-92E5-5CB8FE5A49EA}.Debug|Win32.ActiveCfg = Debug|Win32
+		{2034944B-E944-46F6-92E5-5CB8FE5A49EA}.Debug|Win32.Build.0 = Debug|Win32
+		{2034944B-E944-46F6-92E5-5CB8FE5A49EA}.Release|Win32.ActiveCfg = Release|Win32
+		{2034944B-E944-46F6-92E5-5CB8FE5A49EA}.Release|Win32.Build.0 = Release|Win32
+		{EDD75F97-7F32-4C41-A6CC-0DC78685D440}.Debug|Win32.ActiveCfg = Debug|Win32
+		{EDD75F97-7F32-4C41-A6CC-0DC78685D440}.Debug|Win32.Build.0 = Debug|Win32
+		{EDD75F97-7F32-4C41-A6CC-0DC78685D440}.Release|Win32.ActiveCfg = Release|Win32
+		{EDD75F97-7F32-4C41-A6CC-0DC78685D440}.Release|Win32.Build.0 = Release|Win32
+		{B654E416-BA39-4F8F-85DC-285083D5F3ED}.Debug|Win32.ActiveCfg = Debug|Win32
+		{B654E416-BA39-4F8F-85DC-285083D5F3ED}.Debug|Win32.Build.0 = Debug|Win32
+		{B654E416-BA39-4F8F-85DC-285083D5F3ED}.Release|Win32.ActiveCfg = Release|Win32
+		{B654E416-BA39-4F8F-85DC-285083D5F3ED}.Release|Win32.Build.0 = Release|Win32
+		{77D3169F-2655-4E5A-8C03-7FF42F537C56}.Debug|Win32.ActiveCfg = Debug|Win32
+		{77D3169F-2655-4E5A-8C03-7FF42F537C56}.Debug|Win32.Build.0 = Debug|Win32
+		{77D3169F-2655-4E5A-8C03-7FF42F537C56}.Release|Win32.ActiveCfg = Release|Win32
+		{77D3169F-2655-4E5A-8C03-7FF42F537C56}.Release|Win32.Build.0 = Release|Win32
+		{00469AC2-C328-4A88-8E95-F428584BF2E8}.Debug|Win32.ActiveCfg = Debug|Win32
+		{00469AC2-C328-4A88-8E95-F428584BF2E8}.Debug|Win32.Build.0 = Debug|Win32
+		{00469AC2-C328-4A88-8E95-F428584BF2E8}.Release|Win32.ActiveCfg = Release|Win32
+		{00469AC2-C328-4A88-8E95-F428584BF2E8}.Release|Win32.Build.0 = Release|Win32
+		{7EDE9226-BC72-41D5-9446-77A6B8118BB4}.Debug|Win32.ActiveCfg = Debug|Win32
+		{7EDE9226-BC72-41D5-9446-77A6B8118BB4}.Debug|Win32.Build.0 = Debug|Win32
+		{7EDE9226-BC72-41D5-9446-77A6B8118BB4}.Release|Win32.ActiveCfg = Release|Win32
+		{7EDE9226-BC72-41D5-9446-77A6B8118BB4}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

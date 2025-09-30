@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="" />
+ <include name="components/darwin_system_platform_components/panorama_agent/inc/config/pan_master_config.xml" />
+ <include name="components/system_libraries/diag/inc/config/diag_master_config.xml" />
+ <include name="components/system_libraries/systemalarm/inc/config/systemalarm_master_config.xml" />
+ <profile name="PAN_UNITTEST">
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_aem" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_AMS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_ATG_API" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_BEM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_BEM_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_BEM_MON" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_CAMM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_CAPPRES" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_CAPPRESCONFIG" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_CAPPRESMAGAZINE" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_CAPPRESREADER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_CAPPROC_CLI" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_CAPPROC_SVR" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_CARNG" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_CTM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_CTM_SVR" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_DBENGINE_CLNT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_DBENGINE_SRV" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_DBENGINE_XDB" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_DHCP" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_DLM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_DLM_SVR" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_DSMCC_SVR" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_FDM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_FDM_SVR" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_FDM_CMN" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_FDM_CMN_CLT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_CLII" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_FDM_FS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_FDM_UFDMFS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_FDM_DSMCCFS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_FDM_MOCK" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_FEM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_FEMM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_G_Sess" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_G_SessD" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_G_SessV" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXBLITTER" type="STRING" value="AFEM">
+    </key>
+    <key name="TRACE_LEVEL_GFXCLUTMATCHER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXCONFIG" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXFONT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXIFRAME" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXIMAGE" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXINIT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXINPUT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXMIXER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXPAINTER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXREGION" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXSHAPE" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXSPANSINK" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXSURFACE" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_HTTP" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_IPC_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_IPC_SERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_IXML" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MCM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MDM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MEMMAN" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_mockengine" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MPM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MPM_IPC_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MQPCLI" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MSM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MSM_MS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MSM_MDI" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MSM_MFS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MSMIPCCL" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MultipleClients" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_NCM_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_NCM_SERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_OFS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_OIGC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_P_Api" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_P_ApiD" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_P_Planner" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PDM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PCATC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PCATP" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PCATPlugIn" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PCATS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_DBENGINE_MIRROR" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PDMC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PPPD_SERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PPPD_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MM_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MM_SERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PREA" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PREFS_PTHREAD" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PREFS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PREFS_NVRAM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PREFS_C2S" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PRES" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PRWG" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PSCHED" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PSRM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_REMBOOK" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_RMF_CU" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_RMP_MC_IMM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_RMP_BIC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_RMF" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_RMF_sim" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_RTSP" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SFM_API" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SFM_SERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SIMM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SMCM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SOBJ" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SDM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SYSITC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_MODEM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_NVRAM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_VGC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_FEM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_MCM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_RMF" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_SIM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_SYSINFO" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_SERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_STATEMACHINE" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_COMMON" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SRM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SSM_COMMON" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SSM_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SSM_SERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SU00" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SYSINIT_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SYSINIT_IP" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SYSINIT_SERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SYSL" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SYSTEMALARM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_systemitc" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_VER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_VRMC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_VRMS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SYSTEMSTRING" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_VGC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_VODC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_WINCONFIG" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_WINMGR" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_WINSYS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_UAM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_UAMC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_UAMS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_USM_FILLDISK" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_VGV" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SBMS_PVOD" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_SUM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_NETWORK" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_WLM_SERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_UPNP" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SSM_SERVER_UPNP" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_DMS_T" type="STRING" value="AFEWIM">
+    </key>
+    <key name="TRACE_LEVEL_DMS_LAE" type="STRING" value="AFEWIM">
+    </key>
+    <key name="TRACE_LEVEL_WLM_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SCM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GENESIS" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_FRONTEND" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_G_SessM" type="STRING" value="FEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_JOB" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MHSI" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_MHCP" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_RNC_SRV" type="STRING" value="AFEWM">
+    </key>         
+    <key name="TRACE_LEVEL_RNC_CLNT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_RNC_MT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_ATM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_ASM" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXSCENE" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GFXEGL" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SPM_FRONTEND_HEALTHCHECK" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_HTTPSERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_NGC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_NCK" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_NCK_COMMON" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_UPNP_COMMON" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_AVCU" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GRE" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SEARCH" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_CMDC" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_GSA" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SBMS_COMMON" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_SBMC_COMMON" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+ </profile>
+</fusion_config_database>

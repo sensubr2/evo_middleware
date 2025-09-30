@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <baseset name="BASESET">
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_UPNP" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+  <file name="libupnp.cfg">
+   <section name="MEMORY_CONFIGURATION">
+    <key name="POOL_NAME" type="STRING" value="libupnpheap">
+    </key>
+    <key name="POOL_SIZE" type="INTEGER" value="1703936">
+     <comment date="2011/08/03 10:02:00" text="Alexandre Dumaine: engineering baseline to test 30 joinable threads (no reducing for now) with a stack of 16k for each. Pool_size = 1572864 + 30 * 16384" />
+     <comment date="2011/08/17 11:11:45" text="Alexandre Dumaine: CQ947254: engineering baseline that contains 8 joinable threads configurable via this config file Pool_size = 1572864 + 8 * 16384" />
+    </key>
+    <key name="POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="UPNP_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="UPNP_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="UPNP_SENDPOOL_THREAD_NAME" type="STRING" value="UPNP_SENDPOOL_THREAD">
+    </key>
+    <key name="UPNP_SENDPOOL_JOBS_PER_THREAD" type="INTEGER" value="1">
+    </key>
+    <key name="UPNP_SENDPOOL_THREAD_NUMBER" type="INTEGER" value="5">
+    </key>
+    <key name="UPNP_RECVPOOL_THREAD_NAME" type="STRING" value="UPNP_RECVPOOL_THREAD">
+    </key>
+    <key name="UPNP_RECVPOOL_JOBS_PER_THREAD" type="INTEGER" value="1">
+    </key>
+    <key name="UPNP_RECVPOOL_THREAD_NUMBER" type="INTEGER" value="5">
+    </key>
+    <key name="UPNP_MINISERVERPOOL_THREAD_NAME" type="STRING" value="UPNP_MINISERVER_THREAD">
+    </key>
+    <key name="UPNP_MINISERVERPOOL_JOBS_PER_THREAD" type="INTEGER" value="10">
+    </key>
+    <key name="UPNP_MINISERVERPOOL_THREAD_NUMBER" type="INTEGER" value="2">
+    </key>
+    <key name="UPNP_DEFAULT_MAX_JOBS_TOTAL" type="INTEGER" value="100">
+    </key>
+   </section>
+   <section name="PRODUCTNAME_FILTERING">
+    <comment date="2011/07/27 11:03:32" text="Alexandre Dumaine: Filtering is based on the product name given in the UserAgent.  It will be used (if activated) when third party clients will try to download the xml file of a NDS STB." />
+    <key name="FILTERING_ENABLED" type="BOOLEAN" value="FALSE">
+     <comment date="2011/07/27 11:01:13" text="Alexandre Dumaine: by default, filter is OFF but it will be ON for the BskyB project (CQ944700)" />
+    </key>
+    <key name="PRODUCTNAME_FILTER" type="STRING" value="NDS_MHF">
+     <comment date="2011/07/27 11:16:41" text="Alexandre Dumaine: name of the product (default name in UPNP)" />
+    </key>
+    <key name="PRODUCTNAME" type="STRING" value="NDS_MHF">
+     <comment date="2011/07/28 16:36:29" text="Alexandre Dumaine: default product name" />
+    </key>
+   </section>
+   <section name="PORT_CONFIGURATION">
+    <key name="UPNP_PORT_NO" type="INTEGER" value="49153">
+    </key>
+    <key name="UPNP_DISC_PORT_NO" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="TIMEOUTS">
+    <comment date="2013/05/28 10:13:00" text="Richard Mckee: Timeout options in seconds." />
+    <key name="HTTP_DOWNLOAD_TIMEOUT" type="INTEGER" value="10">
+    </key>
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="BSKYB_HD_PVR">
+   <file name="libupnp.cfg">
+    <section name="PRODUCTNAME_FILTERING">
+     <key name="FILTERING_ENABLED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/07/27 11:01:13" text="Alexandre Dumaine: by default, filter is ON for BskyB project (CQs 944700 and 578234)" />
+     </key>
+     <key name="PRODUCTNAME" type="STRING" value="SKY">
+      <comment date="2011/07/28 16:39:42" text="Alexandre Dumaine: product name for the BskyB project" />
+     </key>
+     <key name="PRODUCTNAME_FILTER" type="STRING" value="SKY">
+      <comment date="2011/07/27 11:16:41" text="Alexandre Dumaine: name of the product (default name in UPNP as requested per bskyb project)" />
+     </key>
+    </section>
+    <section name="PORT_CONFIGURATION">
+     <key name="UPNP_DISC_PORT_NO" type="INTEGER" value="49154">
+     </key>
+    </section>
+    <section name="SYSTEMUTIL_THREAD">
+     <key name="UPNP_RECVPOOL_THREAD_NUMBER" type="INTEGER" value="2">
+     </key>
+     <key name="UPNP_MINISERVERPOOL_JOBS_PER_THREAD" type="INTEGER" value="1">
+     </key>
+     <key name="UPNP_MINISERVERPOOL_THREAD_NUMBER" type="INTEGER" value="5">
+     </key>
+    </section>
+    <section name="TIMEOUTS">
+     <key name="HTTP_DOWNLOAD_TIMEOUT" type="INTEGER" value="30">
+      <comment date="2013/05/28 10:13:00" text="Richard Mckee: Timeout increase CQ1181356." />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="STAR">
+   <file name="libupnp.cfg">
+    <section name="PRODUCTNAME_FILTERING">
+     <key name="FILTERING_ENABLED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/07/27 11:01:13" text="Alexandre Dumaine: by default, filter is ON for BskyB project (CQs 944700 and 578234)" />
+     </key>
+     <key name="PRODUCTNAME" type="STRING" value="SKY">
+      <comment date="2011/07/28 16:39:42" text="Alexandre Dumaine: product name for the BskyB project" />
+     </key>
+     <key name="PRODUCTNAME_FILTER" type="STRING" value="SKY">
+      <comment date="2011/07/27 11:16:41" text="Alexandre Dumaine: name of the product (default name in UPNP as requested per bskyb project)" />
+     </key>
+    </section>
+    <section name="PORT_CONFIGURATION">
+     <key name="UPNP_DISC_PORT_NO" type="INTEGER" value="49154">
+     </key>
+    </section>
+    <section name="TIMEOUTS">
+     <key name="HTTP_DOWNLOAD_TIMEOUT" type="INTEGER" value="30">
+      <comment date="2013/05/28 10:13:00" text="Richard Mckee: Timeout increase CQ1181356." />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="UPC_GATEWAY">
+   <file name="libupnp.cfg">
+    <section name="PORT_CONFIGURATION">
+     <key name="UPNP_DISC_PORT_NO" type="INTEGER" value="49154">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="UPC_INTERACTIVE_X">
+   <file name="libupnp.cfg">
+    <section name="PORT_CONFIGURATION">
+     <key name="UPNP_DISC_PORT_NO" type="INTEGER" value="49154">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="UPC_IPCLIENT">
+   <file name="libupnp.cfg">
+    <section name="PORT_CONFIGURATION">
+     <key name="UPNP_DISC_PORT_NO" type="INTEGER" value="49154">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="VOO_HD_PVR">
+   <file name="libupnp.cfg">
+    <section name="PORT_CONFIGURATION">
+     <key name="UPNP_DISC_PORT_NO" type="INTEGER" value="49154">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="TNC_HD_PVR">
+   <file name="libupnp.cfg">
+    <section name="PORT_CONFIGURATION">
+     <key name="UPNP_DISC_PORT_NO" type="INTEGER" value="49154">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="SKYD_HD_PVR">
+   <file name="libupnp.cfg">
+    <section name="PRODUCTNAME_FILTERING">
+     <key name="FILTERING_ENABLED" type="BOOLEAN" value="TRUE">
+     </key>
+     <key name="PRODUCTNAME" type="STRING" value="SKY">
+     </key>
+     <key name="PRODUCTNAME_FILTER" type="STRING" value="SKY">
+     </key>
+    </section>
+    <section name="PORT_CONFIGURATION">
+     <key name="UPNP_DISC_PORT_NO" type="INTEGER" value="49154">
+     </key>
+    </section>
+    <section name="SYSTEMUTIL_THREAD">
+     <key name="UPNP_RECVPOOL_THREAD_NUMBER" type="INTEGER" value="2">
+     </key>
+     <key name="UPNP_MINISERVERPOOL_JOBS_PER_THREAD" type="INTEGER" value="1">
+     </key>
+     <key name="UPNP_MINISERVERPOOL_THREAD_NUMBER" type="INTEGER" value="5">
+     </key>
+    </section>
+    <section name="TIMEOUTS">
+     <key name="HTTP_DOWNLOAD_TIMEOUT" type="INTEGER" value="30">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="SKYD_HD_PVR_X">
+   <file name="libupnp.cfg">
+    <section name="PRODUCTNAME_FILTERING">
+     <key name="FILTERING_ENABLED" type="BOOLEAN" value="TRUE">
+     </key>
+     <key name="PRODUCTNAME" type="STRING" value="SKY">
+     </key>
+     <key name="PRODUCTNAME_FILTER" type="STRING" value="SKY">
+     </key>
+    </section>
+    <section name="PORT_CONFIGURATION">
+     <key name="UPNP_DISC_PORT_NO" type="INTEGER" value="49154">
+     </key>
+    </section>
+    <section name="SYSTEMUTIL_THREAD">
+     <key name="UPNP_RECVPOOL_THREAD_NUMBER" type="INTEGER" value="2">
+     </key>
+     <key name="UPNP_MINISERVERPOOL_JOBS_PER_THREAD" type="INTEGER" value="1">
+     </key>
+     <key name="UPNP_MINISERVERPOOL_THREAD_NUMBER" type="INTEGER" value="5">
+     </key>
+    </section>
+    <section name="TIMEOUTS">
+     <key name="HTTP_DOWNLOAD_TIMEOUT" type="INTEGER" value="30">
+     </key>
+    </section>
+   </file>
+  </profile>
+ </profiles>
+</fusion_config_database>

@@ -1,0 +1,35 @@
+<html>
+
+<head>
+<title>Multiple Class Styles</title>
+<link rel="stylesheet" type="text/css" href="multclss.css">
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+</STYLE>
+</head>
+
+<body bgcolor="#282828" text="orange" link="#FFCC00" alink="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<h1>1.2.8 Multiple Class Styles</h1>
+
+<p>This page uses multiple class styles specified for the paragraph below.</p>
+
+<p class="orangetext largefont     yellowgreentext smallfont yellowtext purpletext
+centeredalignment      rightjustifiedalignment   greentext swissfont">
+This paragraph should use an xx-large Swiss font coloured yellowgreen.  All text
+should be centered.
+</p>
+
+<p>
+<br>
+<a id="prevId" href="index.htm">Return to index</a><br>
+<br>
+</p>
+</body>
+</html>

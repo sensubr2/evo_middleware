@@ -1,0 +1,233 @@
+<html>
+<body bgcolor="black" TEXT="orange">
+
+<div style="position:absolute;left:40px;top:10px">
+<H1> ./Animagik/Animation/Basic Animation/Canvas Fill Rect </H1>
+<div style="font:Arial;font-size:42;">success</div>
+</div>
+
+<script type="text/javascript" src="file:/NDS_EXT/import.js"> </script>
+<script>
+
+    var canvasIns,
+        animagikIns;
+
+    var srcRectlist;
+
+    var canvasObjList;
+
+    var effectConfigList,
+		effectList,
+	    windowEffect;
+
+    var basicAnimationObjList,
+	    parallelAnimationObj,
+        animatorObj;
+
+    var canvasCount = 0;
+
+    var KEY_OK = 13;
+	var VK_0        = 48;
+	var VK_1        = 49;	
+	
+    ndsImport("nds.graphics.*", ImportPackageListener);
+
+    function ImportPackageListener(packageName, state)
+    {
+        if (("nds.graphics.*" === packageName) && (0 == state))
+        {
+            InitTest();
+        }
+    }
+
+    function InitTest()
+    {
+    	var  ii;
+
+        canvasIns   = nds.graphics.Canvas;
+        animagikIns = nds.graphics.Animagik;
+
+        myalert("canvasBlit.htm> InitTest(): 0" );
+
+        canvasIns.registerStateChangeHandler(CanvasStateListener);
+        animagikIns.registerStateChangeHandler(AnimationStateListener);
+
+		srcRectlist = new Array(3);
+
+		srcRectlist[0] = new nds.graphics.Rect(50,  150, 286, 400);
+		srcRectlist[1] = new nds.graphics.Rect(600, 150, 286, 400);
+		srcRectlist[2] = new nds.graphics.Rect(200, 50, 286, 400);
+        myalert("canvasBlit.htm> InitTest(): 1" );
+
+		canvasObjList = new Array(3);
+
+        canvasObjList[0] = canvasIns.createCanvas("images/frame.jpg", srcRectlist[0].width, srcRectlist[0].height);
+		canvasObjList[1] = canvasIns.createCanvas("images/baby.jpg", srcRectlist[1].width, srcRectlist[1].height);
+		canvasObjList[2] = canvasIns.createCanvas(null,  srcRectlist[1].width, srcRectlist[1].height);
+		//canvasObjList[2] = canvasIns.createCanvas("images/baby.jpg", srcRectlist[1].width, srcRectlist[1].height);
+        myalert("canvasBlit.htm> InitTest(): 2" );
+
+		basicAnimationObjList = new Array(3);
+
+        for (ii = 0; basicAnimationObjList.length > ii; ++ii)
+        {
+	        basicAnimationObjList[ii]  = new nds.graphics.Animagik.BasicAnimation();
+	    }
+
+        parallelAnimationObj   = new nds.graphics.Animagik.ParallelAnimation();
+
+        myalert("canvasBlit.htm> InitTest(): 3" );
+
+    }
+
+    function initOperation( )
+	{
+	   var  imageCount;
+
+       effectConfigList = new Array(2);
+
+       myalert("canvasBlit.htm> InitTest(): 5" );
+
+       for (imageCount = 0; basicAnimationObjList.length > imageCount; ++imageCount)
+       {
+	        myalert("canvasBlit.htm> Imagecount[" + imageCount +"]" );
+
+            windowEffect = new nds.graphics.Animagik.WindowEffect(
+            							new nds.graphics.Rect(0, 0, srcRectlist[imageCount].width, srcRectlist[imageCount].height),
+            							new nds.graphics.Rect(0, 0, srcRectlist[imageCount].width, srcRectlist[imageCount].height),
+						                srcRectlist[imageCount],
+						                srcRectlist[imageCount]);
+
+            effectConfigList[imageCount]                    = new nds.graphics.Animagik.EffectConfig();
+            effectConfigList[imageCount].source             = new nds.graphics.Animagik.Source();
+            effectConfigList[imageCount].source.canvasObj   = canvasObjList[imageCount];
+            effectConfigList[imageCount].source.inputRect   = new nds.graphics.Rect(0, 0, srcRectlist[imageCount].width, srcRectlist[imageCount].height);
+            effectConfigList[imageCount].outputRect         = windowEffect.destEndRect;
+            effectConfigList[imageCount].duration           = 400;
+            effectConfigList[imageCount].loopPlayMode       = animagikIns.LOOP_PLAY_MODE_NONE;
+            effectConfigList[imageCount].progressionType    = animagikIns.PROGRESSION_TYPE_LINEAR;
+            effectConfigList[imageCount].loopCount          = 0;
+            effectConfigList[imageCount].retainFrame        = true;
+
+            effectList    = new Array();
+            effectList[0] = windowEffect;
+
+            effectConfigList[imageCount].setEffectList(effectList);
+
+            basicAnimationObjList[imageCount].configure(effectConfigList[imageCount]);
+            parallelAnimationObj.add(basicAnimationObjList[imageCount]);
+       }
+
+       if ((undefined == animatorObj) || (null == animatorObj))
+       {
+          myalert("canvasBlit.htm> InitTest(): setting" );
+          animatorObj   = new nds.graphics.Animagik.Animator(parallelAnimationObj);
+	   }
+
+       myalert("canvasBlit.htm> InitTest(): 6" );
+       animatorObj.start();
+
+       myalert("canvasBlit.htm> InitTest(): 7" );
+	}
+
+    function CanvasStateListener(IN_canvasJsObj)
+    {
+        if (canvasObjList.length <= ++canvasCount)
+        {
+	        myalert("canvasBlit.htm> InitTest(): 4" );
+
+			initOperation();
+
+            document.onkeydown = keyHandler;
+        }
+    }
+
+    function myalert(str)
+	{
+	    alert(str); 
+	}
+
+	function CanvasBlitOperation()
+    {
+        try{
+		var InputRect,
+             OutputRect;
+
+	     myalert("canvasBlit.htm> CanvasBlitOperation(): 10" );
+
+	     InputRect  = new nds.graphics.Rect(0, 0, srcRectlist[1].width, srcRectlist[1].height);
+		 OutputRect	= new nds.graphics.Rect(18, 33, 250, 334);
+
+		// canvasObjList[0].blit(canvasObjList[1], InputRect, OutputRect, 255);
+
+	     myalert("canvasBlit.htm> CanvasBlitOperation(): 11" );
+		 canvasObjList[0].setFontBgColor(new nds.graphics.Color(0, 255,200, 10));
+		canvasObjList[0].setColor(new nds.graphics.Color(255, 255, 0, 0));
+		canvasObjList[0].setFont(new nds.graphics.Font("Arial", 42));
+		canvasObjList[0].drawText("success", new nds.graphics.Position(10, 20));
+
+		
+		var canvasState = canvasObjList[2].getCanvasState();
+		alert("CAAAAAAAAANvas --------------------------------State :" +canvasState );
+		
+		canvasObjList[2].setColor(new nds.graphics.Color(255, 0, 100, 100));
+		canvasObjList[2].fillRect(new nds.graphics.Rect(0, 50, 286, 400));		
+		
+		canvasObjList[2].setFontBgColor(new nds.graphics.Color(100, 25,20, 10));
+		canvasObjList[2].setColor(new nds.graphics.Color(255, 255, 0, 0));
+		canvasObjList[2].setFont(new nds.graphics.Font("Arial", 42));
+		canvasObjList[2].drawText("New", new nds.graphics.Position(100, 20));	
+		alert("CAAAAAAAAANvas --------------------------------Done..........: " );
+		
+		}catch(e){
+		alert("error:"+e);
+		}
+    }
+	
+	function clearRect(){
+	alert("Clearing the rect.......................................");
+		//canvasObjList[2].clearRect(srcRectlist[2]);
+		canvasObjList[2].clearRect(new nds.graphics.Rect(0, 0, 286, 400));
+		
+	}
+
+    function AnimationStateListener(IN_animationJsObj)
+    {
+    }
+
+    function keyHandler(event)
+    {
+        var defaultActionReq = false;
+
+        switch (event.keyCode)
+        {
+            case KEY_OK:
+			CanvasBlitOperation();
+            break;
+            case VK_0:
+				clearRect();
+            break;
+            case VK_1:
+				
+            break;				
+
+            default:
+                defaultActionReq = true;
+            break;
+        }
+
+        return defaultActionReq;
+    }
+
+</script>
+
+<STYLE>
+button:focus{border: thick solid #F04000}
+</STYLE>
+
+<button style="position:absolute;left:420px;top:630px" type="button" onclick="CanvasBlitOperation()">Press OK</button>
+
+</body>
+</html>
+
+

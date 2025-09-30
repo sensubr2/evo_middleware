@@ -1,0 +1,632 @@
+/* -*- indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * vim: set sw=4 sts=4 sta et fdm=marker :
+ *
+ * Copyright(c) 2007-2009 ACCESS CO., LTD.
+ * All rights are reserved by ACCESS CO., LTD., whether the whole or
+ * part of the source code including any modifications.
+ *
+ */
+
+/*
+ *  Automatically generated code from jasm.txt:
+ *  also see cgen.awk or hgen.awk
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <stddef.h>
+#include <sii/jasm.h>
+#include <sii/jasm-i386.h>
+
+/* basic loaders */
+#define load_byte(self, b) (((self)->fNc_buff)[(self)->fPc] = (b), (self)->fPc += 1)
+
+static void
+load_int(@obj *self, int immd)
+{
+    int i;
+    byte *buf;
+
+    buf = &self->fNc_buff[self->fPc];
+    self->fPc += JASM_INT_SIZE;
+
+    /* suppose the Little Endian */
+    for (i = 0; i < JASM_INT_SIZE; i++) {
+        *buf++ = immd & 0xff;
+        immd >>= 8;
+    }
+}
+
+static void
+patch_jumps(@obj *self)
+{
+    int i, j;
+    int jmp, label, pc_keep;
+
+    pc_keep = self->fPc;
+    for (i = 0; i < self->fNjumps; i++) {
+        label = (self->fJump)[i].fTo;
+        for (j = 0; j < self->fNlabels; j++) {
+            if ((self->fLabel[j].fLabelNum) == label) {
+                self->fPc = (self->fJump)[i].fFrom - JASM_INT_SIZE;
+                load_int(self, self->fLabel[j].fPc - (self->fJump)[i].fFrom);
+            }
+        }
+    }
+    self->fPc = pc_keep;
+}
+
+/* for debug {{{ */
+#define load_dummybyte(self) (((self)->fNc_buff)[(self)->fPc] = 0x77, (self)->fPc += 1)
+@c:debug fuctions
+
+@cf:dump jit object for debug
+@f:void:Debugdump
+    int i;
+
+    printf("*** Debug dump of jit object.\n");
+    printf("pc = %d, num of local vars = %d\n", self->fPc, self->fNvars);
+    printf("Native code buffer dump:");
+    for (i = 0; i < (self->fPc); i++) {
+        if (i % 8 == 0 ) {
+            printf("\n\t0x%04x:", i);
+        }
+        printf(" %02x", self->fNc_buff[i]);
+    }
+    printf("\n");
+
+    printf("Labels dump:\n");
+    for (i = 0; i < (self->fNlabels); i++) {
+        printf("\tlabel '%d':", (self->fLabel)[i].fLabelNum);
+        printf("\t%04d(0x%04x)\n", (self->fLabel)[i].fPc, self->fLabel[i].fPc);
+    }
+
+    printf("Jumps dump:\n");
+    for (i = 0; i < (self->fNjumps); i++) {
+        printf("\tFrom:0x%04x;", (self->fJump)[i].fFrom);
+        printf("\tTo:label '%d'\n", self->fJump[i].fTo);
+    }
+
+    /* printf("Symbol table is not implemented.\n\n"); */
+@e
+
+@cf:load n dummy bytes to native code buffer
+@f:void:LoadDummybyte:int n
+    int i;
+    for (i = 0; i < n; i++)
+        load_dummybyte(self);
+@e
+
+/* }}} */
+
+@c:jit control functions
+@cf:new jit object
+@f:@obj *:New:* int nvars
+    @obj *newjit;
+    newjit = malloc(sizeof(@obj));
+    newjit->fPc = 0;
+    newjit->fNvars = nvars;
+    newjit->fNc_buff = malloc(sizeof(char) * JASM_BUFF_INITSIZE);
+    newjit->fNlabels = 0;
+    newjit->fLabel = malloc(sizeof(jasmFLabel) * JASM_LABEL_INITSIZE);
+    newjit->fNjumps = 0;
+    newjit->fJump =  malloc(sizeof(jasmFLabel) * JASM_LABEL_INITSIZE);
+    newjit->fSymbols = NULL;
+
+    return newjit;
+@e
+
+@cf:delete jit object
+@f:void:Delete
+    free(self->fNc_buff);
+    free(self->fLabel);
+    free(self);
+@e
+
+@cf:activate jit object
+@f:jit_i_ptr:Activate
+    patch_jumps(self);
+    return (jit_i_ptr)self->fNc_buff;
+@e
+
+@cf:return address of jit object
+@f:byte *:Address
+    return self->fNc_buff;
+@e
+
+
+@c:macro loaders
+
+@cf:macro for prologue
+@f:void:MpPrologue
+@ct:push %ebp
+@lb:NIM_PUSH_R | REG_EBP
+@ct:mov %ebp %esp
+@lb:NIM_MOV_RR
+@lb:MF_MOD3 | RF_EBP | RM_ESP
+@ct:sub %esp $(nvars * 4) if local vars are used.
+    if (self->fNvars != 0) {
+@lbt:NIM_SUB_RB
+@lbt:MF_MOD3 | IDX_101 | RM_ESP
+@lbt:(self->fNvars) * 4
+    }
+@e
+
+@cf:macro for epilogue
+@f:void:MpEpilogue
+@lb:NIM_LEAVE
+@lb:NIM_RET
+@e
+
+@cf:macro for get nth arg to acc
+@f:void:MpGetArg2Acc:int arg
+    int depth;
+    depth = (arg + 1) * 4;
+@lb:NIM_MOV_RR
+@lb:MF_MOD1 | RF_EAX | RM_EBP
+@lb:depth
+@e
+
+@cf:macro for get nth arg to nth reg
+@f:void:MpGetArg2Reg:int arg, int reg
+    int depth;
+    depth = (arg + 1) * 4;
+@lb:NIM_MOV_RR
+@lb:MF_MOD1 | (reg << 3) | RM_EBP
+@lb:depth
+@e
+
+@cf:macro for labeling
+@f:void:MpLabel:int label
+    (self->fLabel)[self->fNlabels].fLabelNum = label;
+    (self->fLabel)[self->fNlabels].fPc = self->fPc;
+    self->fNlabels++;
+@e
+
+@cf:macro for stack cleaning after Call
+@f:void:MpShrinkStack:int size
+    int bytesize;
+    bytesize = size * 4;
+@lb:NIM_ADD_RI
+@lb:MF_MOD3 | IDX_000 | RM_ESP
+@li:bytesize
+@e
+
+@c:instruction loaders
+
+@c:arithmetic operators 
+
+@cf:ADD acc $immd
+@f:void:OpAdd_ai:int immd
+    if ((0 <= immd) && (immd < 256)) {
+@lbt:NIM_ADD_AB
+@lbt:immd
+    } else {
+@lbt:NIM_ADD_AI
+@lit:immd
+    }
+@e
+
+@cf:ADD reg $immd
+@f:void:OpAdd_ri:int reg, int immd 
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_ADD_RB
+@lbt:MF_MOD3 | IDX_000 | reg
+@lbt:immd
+    } else {
+@lbt:NIM_ADD_RI
+@lbt:MF_MOD3 | IDX_000 | reg
+@lit:immd
+    }
+@e
+
+@cf:ADD reg0 reg1
+@f:void:OpAdd_rr:int reg0, int reg1
+@lb:NIM_ADD_RR
+@lb:MF_MOD3 | (reg1 << 3) | reg0
+@e
+
+@cf:ADD locvar reg
+@f:void:OpAdd_lr:int nth_lvar, int reg
+    int disp;
+    disp =  4 * (nth_lvar - (self->fNvars) - 1);
+@lb:NIM_ADD_RR
+@lb:MF_MOD1 | (reg << 3) | RM_EBP
+@lb:disp
+@e
+
+@cf:ADD locvar immd
+@f:void:OpAdd_li:int nth_lvar, int immd
+    int disp;
+    disp =  4 * (nth_lvar - (self->fNvars) - 1);
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_ADD_RS
+@lbt:MF_MOD1 | IDX_000 | RM_EBP
+@lbt:disp
+@lbt:immd
+    } else {
+@lbt:NIM_ADD_RI
+@lbt:MF_MOD3 | IDX_000 | RM_EBP
+@lbt:disp
+@lit:immd
+    }
+@e
+
+@cf:ADD reg arg
+@f:void:OpAdd_rg:int reg, int nth_arg
+    int disp;
+    disp = 4 * (nth_arg + 1);
+@lb:NIM_ADD_RRI
+@lb:MF_MOD1 | RF_EAX | RM_EBP
+@lb:disp
+@e
+
+@cf:SUB acc $immd
+@f:void:OpSub_ai:int immd
+    if ((0 <= immd) && (immd < 256)) {
+@lbt:NIM_SUB_AB
+@lbt:immd
+    } else {
+@lbt:NIM_SUB_AI
+@lit:immd
+    }
+@e
+
+@cf:SUB reg $immd
+@f:void:OpSub_ri:int reg, int immd
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_SUB_RB
+@lbt:MF_MOD3 | IDX_101 | reg
+@lbt:immd
+    } else {
+@lbt:NIM_SUB_RI
+@lbt:MF_MOD3 | IDX_000 | reg
+@lit:immd
+    }
+@e
+
+@cf:SUB reg0 reg1
+@f:void:OpSub_rr:int reg0, int reg1
+@lb:NIM_SUB_RR
+@lb:MF_MOD3 | (reg1 << 3) | reg0
+@e
+
+@cf:MUL reg (to acc)
+@f:void:OpMul_ar:int reg
+@lb:NIM_MUL_AR
+@lb:MF_MOD3 | IDX_100 | reg
+@e
+
+@cf:IMUL reg (to acc)
+@f:void:OpImul_ar:int reg
+@lb:NIM_IMUL_AR
+@lb:MF_MOD3 | IDX_101 | reg
+@e
+
+@cf:IMUL reg $immd
+@f:void:OpImul_ri:int reg, int immd
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_IMUL_RB
+@lbt:MF_MOD3 | (reg << 3) | reg
+@lbt:immd
+    } else {
+@lbt:NIM_IMUL_RI
+@lbt:MF_MOD3 | (reg << 3) | reg
+@lit:immd
+    }
+@e
+
+@cf:IMUL reg0 reg1
+@f:void:OpImul_rr:int reg0, int reg1
+@lb:NIM_IMUL_RR
+@lb:NIM_IMUL_RRPS
+@lb:MF_MOD3 | (reg0 << 3) | reg1
+@e
+
+@cf:IMUL reg arg
+@f:void:OpImul_rg:int reg, int nth_arg
+    int disp;
+    disp = 4 * (nth_arg + 1);
+@lb:NIM_IMUL_RR
+@lb:NIM_IMUL_RRPS
+@lb:MF_MOD1 | RF_EAX | RM_EBP
+@lb:disp
+@e
+
+@cf:DIV reg (to acc)
+@f:void:OpDiv_ar:int reg
+@lb:NIM_CDQ
+@lb:NIM_DIV_AR
+@lb:MF_MOD3 | IDX_110 | reg
+@e
+
+@cf:IDIV reg (to acc)
+@f:void:OpIdiv_ar:int reg
+@lb:NIM_CDQ
+@lb:NIM_IDIV_AR
+@lb:MF_MOD3 | IDX_111 | reg
+@e
+
+@cf:MOD reg (to acc)
+@f:void:OpMod_ar:int reg
+@lb:NIM_CDQ
+@lb:NIM_DIV_AR
+@lb:MF_MOD3 | IDX_110 | reg
+@lb:NIM_MOV_RR
+@lb:MF_MOD3 | RF_EAX | RM_EDX
+@e
+
+@cf:IMOD reg (to acc)
+@f:void:OpImod_ar:int reg
+@lb:NIM_CDQ
+@lb:NIM_IDIV_AR
+@lb:MF_MOD3 | IDX_111 | reg
+@lb:NIM_MOV_RR
+@lb:MF_MOD3 | RF_EAX | RM_EDX
+@e
+
+@c:logic operators
+
+@cf:AND reg0 reg1
+@f:void:OpAnd_rr:int reg0, int reg1
+@lb:NIM_AND_RR
+@lb:MF_MOD3 | (reg0 << 3) | reg1
+@e
+
+@cf:AND reg immd
+@f:void:OpAnd_ri:int reg, int immd
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_AND_RB
+@lbt:MF_MOD3 | IDX_100 | reg
+@lbt:immd
+    } else {
+@lbt:NIM_AND_RI
+@lbt:MF_MOD3 | IDX_100 | reg
+@lit:immd
+    }
+@e
+
+@cf:AND acc immd
+@f:void:OpAnd_ai:int immd
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_AND_AB
+@lbt:immd
+    } else {
+@lbt:NIM_AND_AI
+@lit:immd
+    }
+@e
+
+@cf:OR reg0 reg1
+@f:void:OpOr_rr:int reg0, int reg1
+@lb:NIM_OR_RR
+@lb:MF_MOD3 | (reg0 << 3) | reg1
+@e
+
+@cf:OR reg immd
+@f:void:OpOr_ri:int reg, int immd
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_OR_RB
+@lbt:MF_MOD3 | IDX_001 | reg
+@lbt:immd
+    } else {
+@lbt:NIM_OR_RI
+@lbt:MF_MOD3 | IDX_001 | reg
+@lit:immd
+    }
+@e
+
+@cf:OR acc immd
+@f:void:OpOr_ai:int immd
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_OR_AB
+@lbt:immd
+    } else {
+@lbt:NIM_OR_AI
+@lit:immd
+    }
+@e
+
+@cf:NOT reg
+@f:void:OpNot_r:int reg
+@lb:NIM_NOT_R
+@lb:MF_MOD3 | IDX_010 | reg
+@e
+
+@cf:XOR reg0 reg1
+@f:void:OpXor_rr:int reg0, int reg1
+@lb:NIM_XOR_RR
+@lb:MF_MOD3 | (reg0 << 3) | reg1
+@e
+
+@cf:XOR reg immd
+@f:void:OpXor_ri:int reg, int immd
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_XOR_RB
+@lbt:MF_MOD3 | IDX_110 | reg
+@lbt:immd
+    } else {
+@lbt:NIM_XOR_RI
+@lbt:MF_MOD3 | IDX_110 | reg
+@lit:immd
+    }
+@e
+
+@cf:XOR acc immd
+@f:void:OpXor_ai:int immd
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_XOR_AB
+@lbt:immd
+    } else {
+@lbt:NIM_XOR_AI
+@lit:immd
+    }
+@e
+
+@c:compare
+
+@cf:CMP reg0 reg1
+@f:void:OpCmp_rr:int reg0, int reg1
+@lb:NIM_CMP_RR
+@lb:MF_MOD3 | (reg0 << 3) | reg1
+@e
+
+@cf:CMP reg immd
+@f:void:OpCmp_ri:int reg, int immd
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_CMP_RB
+@lbt:MF_MOD3 | IDX_111 | reg
+@lbt:immd
+    } else {
+@lbt:NIM_CMP_RI
+@lbt:MF_MOD3 | IDX_111 | reg
+@lit:immd
+    }
+@e
+
+@cf:CMP acc immd
+@f:void:OpCmp_ai:int immd
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_CMP_AB
+@lbt:immd
+    } else {
+@lbt:NIM_CMP_AI
+@lit:immd
+    }
+@e
+
+@cf:CMP arg immd
+@f:void:OpCmp_gi:int nth_arg, int immd
+    int disp;
+    disp = 4 * (nth_arg + 1);
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_CMP_RS
+@lbt:MF_MOD1 | IDX_111 | RM_EBP
+@lbt:disp
+@lbt:immd
+    } else {
+@lbt:NIM_CMP_RI
+@lbt:MF_MOD1 | IDX_111 | RM_EBP
+@lbt:disp
+@lit:immd
+    }
+@e
+
+@cf:CMP reg arg
+@f:void:OpCmp_rg:int reg, int nth_arg
+    int disp;
+    disp =  4 * (nth_arg + 1);
+@lb:NIM_CMP_RR
+@lb:MF_MOD1 | (reg << 3) | RM_EBP
+@lb:disp
+@e
+
+@c:regsiter transfars, load, store
+
+@cf:MOV reg0 reg1
+@f:void:OpMov_rr:int reg0, int reg1
+@lb:NIM_MOV_RR
+@lb:MF_MOD3 | (reg0 << 3) | reg1
+@e
+
+@cf:Mov reg immd
+@f:void:OpMov_ri:int reg, int immd
+@lb:NIM_MOV_RI | reg
+@li:immd
+@e
+
+@cf:Mov localvar immd
+@f:void:OpMov_li:int nth_lvar, int immd
+    int disp;
+    disp =  4 * (nth_lvar - (self->fNvars) - 1);
+@lb:NIM_MOV2_RI
+@lb:MF_MOD1 | IDX_000 | RM_EBP
+@lb:disp
+@li:immd
+@e
+
+@cf:Mov reg localvar
+@f:void:OpMov_rl:int reg, int nth_lvar
+    int disp;
+    disp =  4 * (nth_lvar - (self->fNvars) - 1);
+@lb:NIM_MOV_RR
+@lb:MF_MOD1 | (reg << 3) | RM_EBP
+@lb:disp
+@e
+
+@cf:Mov reg arg
+@f:void:OpMov_rg:int reg, int nth_arg
+    int disp;
+    disp =  4 * (nth_arg + 1);
+@lb:NIM_MOV_RR
+@lb:MF_MOD1 | (reg << 3) | RM_EBP
+@lb:disp
+@e
+
+@c:Jumps
+
+@cf:JMP label
+@f:void:OpJmp_l:int label
+@lb:NIM_JMP_ND
+@li:JASM_DUMMY_DISP
+    (self->fJump)[self->fNjumps].fFrom = self->fPc;
+    (self->fJump)[self->fNjumps].fTo = label;
+    self->fNjumps++;
+@e
+
+@cf:Jcond condtion
+@f:void:OpJcond_l:int label, byte condi
+@lb:NIM_JCOND_N
+@lb:0x80 | condi
+@li:JASM_DUMMY_DISP
+    (self->fJump)[self->fNjumps].fFrom = self->fPc;
+    (self->fJump)[self->fNjumps].fTo = label;
+    self->fNjumps++;
+@e
+
+@c:Push and Pop
+
+@cf:Push reg
+@f:void:OpPush_r:int reg
+@lb:NIM_PUSH_R | reg
+@e
+
+@cf:Push immd
+@f:void:OpPush_i:int immd
+    if ((-128 < immd) && (immd < 128)) {
+@lbt:NIM_PUSH_B
+@lbt:immd
+    } else {
+@lbt:NIM_PUSH_I
+@lit:immd
+    }
+@e
+
+@cf:Pop reg
+@f:void:OpPop_r:int reg
+@lb:NIM_POP_R | reg
+@e
+
+@c:Call, Return, etc.
+
+@cf:Leave
+@f:void:OpLeave
+@lb:NIM_LEAVE
+@e
+
+@cf:Return
+@f:void:OpRet
+@lb:NIM_RET
+@e
+
+@cf:Call disp (near)
+@f:void:OpCall_i:int disp
+@lb:NIM_CALL_ND
+@li:disp
+@e
+
+@cf:Call reg (near)
+@f:void:OpCall_r:int reg
+@lb: NIM_CALL_NI
+@lb: MF_MOD3 | IDX_010 | reg
+@e

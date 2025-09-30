@@ -1,0 +1,1344 @@
+[prefix=X509]
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	X520Name ::= CHOICE {
+	      teletexString     TeletexString   (SIZE (1..ub-name)),
+	      printableString   PrintableString (SIZE (1..ub-name)),
+	      universalString   UniversalString (SIZE (1..ub-name)),
+	      utf8String        UTF8String      (SIZE (1..ub-name)),
+	      bmpString         BMPString       (SIZE (1..ub-name)) }
+*/
+union TX520Name_ {
+	TASN1Object uCHOICE;
+	TASN1Object uTeletexString;
+	TASN1Object uPrintableString;
+	TASN1Object uUniversalString;
+	TASN1Object uUTF8String;
+	TASN1Object uBMPString;
+};
+typedef union TX520Name_ TX520Name;
+///////////////////////////////////////////////////////////////////////////////////////
+
+X520Name, CHOICE, "X520Name", sizeof(TX520Name), 5
+*, CHOICE_ELEMENT, "teletexString", SLIM_ASN1_T61_STRING, SLIM_OFFSETOF(TX520Name, uTeletexString)
+*, CHOICE_ELEMENT, "printableString", SLIM_ASN1_PRINTABLE_STRING, SLIM_OFFSETOF(TX520Name, uPrintableString)
+*, CHOICE_ELEMENT, "universalString", SLIM_ASN1_UNIVERSAL_STRING, SLIM_OFFSETOF(TX520Name, uUniversalString)
+*, CHOICE_ELEMENT, "utf8String", SLIM_ASN1_UTF8_STRING, SLIM_OFFSETOF(TX520Name, uUTF8String)
+*, CHOICE_ELEMENT, "bmpString", SLIM_ASN1_BMP_STRING, SLIM_OFFSETOF(TX520Name, uBMPString)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	X520CommonName ::= CHOICE {
+	       teletexString     TeletexString   (SIZE (1..ub-common-name)),
+	       printableString   PrintableString (SIZE (1..ub-common-name)),
+	       universalString   UniversalString (SIZE (1..ub-common-name)),
+	       utf8String        UTF8String      (SIZE (1..ub-common-name)),
+	       bmpString         BMPString       (SIZE (1..ub-common-name)) }
+*/
+union TX520CommonName_ {
+	TASN1Object uCHOICE;
+	TASN1Object uTeletexString;
+	TASN1Object uPrintableString;
+	TASN1Object uUniversalString;
+	TASN1Object uUTF8String;
+	TASN1Object uBMPString;
+};
+typedef union TX520CommonName_ TX520CommonName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+X520CommonName, CHOICE, "X520CommonName", sizeof(TX520CommonName), 5
+*, CHOICE_ELEMENT, "teletexString", SLIM_ASN1_T61_STRING, SLIM_OFFSETOF(TX520CommonName, uTeletexString)
+*, CHOICE_ELEMENT, "printableString", SLIM_ASN1_PRINTABLE_STRING, SLIM_OFFSETOF(TX520CommonName, uPrintableString)
+*, CHOICE_ELEMENT, "universalString", SLIM_ASN1_UNIVERSAL_STRING, SLIM_OFFSETOF(TX520CommonName, uUniversalString)
+*, CHOICE_ELEMENT, "utf8String", SLIM_ASN1_UTF8_STRING, SLIM_OFFSETOF(TX520CommonName, uUTF8String)
+*, CHOICE_ELEMENT, "bmpString", SLIM_ASN1_BMP_STRING, SLIM_OFFSETOF(TX520CommonName, uBMPString)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	X520LocalityName ::= CHOICE {
+	       teletexString     TeletexString   (SIZE (1..ub-locality-name)),
+	       printableString   PrintableString (SIZE (1..ub-locality-name)),
+	       universalString   UniversalString (SIZE (1..ub-locality-name)),
+	       utf8String        UTF8String      (SIZE (1..ub-locality-name)),
+	       bmpString         BMPString       (SIZE (1..ub-locality-name)) }
+*/
+union TX520LocalityName_ {
+	TASN1Object uCHOICE;
+	TASN1Object uTeletexString;
+	TASN1Object uPrintableString;
+	TASN1Object uUniversalString;
+	TASN1Object uUTF8String;
+	TASN1Object uBMPString;
+};
+typedef union TX520LocalityName_ TX520LocalityName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+X520LocalityName, CHOICE, "X520LocalityName", sizeof(TX520LocalityName), 5
+*, CHOICE_ELEMENT, "teletexString", SLIM_ASN1_T61_STRING, SLIM_OFFSETOF(TX520LocalityName, uTeletexString)
+*, CHOICE_ELEMENT, "printableString", SLIM_ASN1_PRINTABLE_STRING, SLIM_OFFSETOF(TX520LocalityName, uPrintableString)
+*, CHOICE_ELEMENT, "universalString", SLIM_ASN1_UNIVERSAL_STRING, SLIM_OFFSETOF(TX520LocalityName, uUniversalString)
+*, CHOICE_ELEMENT, "utf8String", SLIM_ASN1_UTF8_STRING, SLIM_OFFSETOF(TX520LocalityName, uUTF8String)
+*, CHOICE_ELEMENT, "bmpString", SLIM_ASN1_BMP_STRING, SLIM_OFFSETOF(TX520LocalityName, uBMPString)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	X520StateOrProvinceName ::= CHOICE {
+	       teletexString     TeletexString   (SIZE (1..ub-state-name)),
+	       printableString   PrintableString (SIZE (1..ub-state-name)),
+	       universalString   UniversalString (SIZE (1..ub-state-name)),
+	       utf8String        UTF8String      (SIZE (1..ub-state-name)),
+	       bmpString         BMPString       (SIZE(1..ub-state-name)) }
+*/
+union TX520StateOrProvinceName_ {
+	TASN1Object uCHOICE;
+	TASN1Object uTeletexString;
+	TASN1Object uPrintableString;
+	TASN1Object uUniversalString;
+	TASN1Object uUTF8String;
+	TASN1Object uBMPString;
+};
+typedef union TX520StateOrProvinceName_ TX520StateOrProvinceName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+X520StateOrProvinceName, CHOICE, "X520StateOrProvinceName", sizeof(TX520StateOrProvinceName), 5
+*, CHOICE_ELEMENT, "teletexString", SLIM_ASN1_T61_STRING, SLIM_OFFSETOF(TX520StateOrProvinceName, uTeletexString)
+*, CHOICE_ELEMENT, "printableString", SLIM_ASN1_PRINTABLE_STRING, SLIM_OFFSETOF(TX520StateOrProvinceName, uPrintableString)
+*, CHOICE_ELEMENT, "universalString", SLIM_ASN1_UNIVERSAL_STRING, SLIM_OFFSETOF(TX520StateOrProvinceName, uUniversalString)
+*, CHOICE_ELEMENT, "utf8String", SLIM_ASN1_UTF8_STRING, SLIM_OFFSETOF(TX520StateOrProvinceName, uUTF8String)
+*, CHOICE_ELEMENT, "bmpString", SLIM_ASN1_BMP_STRING, SLIM_OFFSETOF(TX520StateOrProvinceName, uBMPString)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	X520OrganizationName ::= CHOICE {
+	       teletexString     TeletexString
+	                           (SIZE (1..ub-organization-name)),
+	       printableString   PrintableString
+	                           (SIZE (1..ub-organization-name)),
+	       universalString   UniversalString
+	                           (SIZE (1..ub-organization-name)),
+	       utf8String        UTF8String
+	                           (SIZE (1..ub-organization-name)),
+	       bmpString         BMPString
+	                           (SIZE (1..ub-organization-name))  }
+*/
+union TX520OrganizationName_ {
+	TASN1Object uCHOICE;
+	TASN1Object uTeletexString;
+	TASN1Object uPrintableString;
+	TASN1Object uUniversalString;
+	TASN1Object uUTF8String;
+	TASN1Object uBMPString;
+};
+typedef union TX520OrganizationName_ TX520OrganizationName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+X520OrganizationName, CHOICE, "X520OrganizationName", sizeof(TX520OrganizationName), 5
+*, CHOICE_ELEMENT, "teletexString", SLIM_ASN1_T61_STRING, SLIM_OFFSETOF(TX520OrganizationName, uTeletexString)
+*, CHOICE_ELEMENT, "printableString", SLIM_ASN1_PRINTABLE_STRING, SLIM_OFFSETOF(TX520OrganizationName, uPrintableString)
+*, CHOICE_ELEMENT, "universalString", SLIM_ASN1_UNIVERSAL_STRING, SLIM_OFFSETOF(TX520OrganizationName, uUniversalString)
+*, CHOICE_ELEMENT, "utf8String", SLIM_ASN1_UTF8_STRING, SLIM_OFFSETOF(TX520OrganizationName, uUTF8String)
+*, CHOICE_ELEMENT, "bmpString", SLIM_ASN1_BMP_STRING, SLIM_OFFSETOF(TX520OrganizationName, uBMPString)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	X520OrganizationalUnitName ::= CHOICE {
+	       teletexString     TeletexString
+	                           (SIZE (1..ub-organizational-unit-name)),
+	       printableString   PrintableString
+	                           (SIZE (1..ub-organizational-unit-name)),
+	       universalString   UniversalString
+	                           (SIZE (1..ub-organizational-unit-name)),
+	       utf8String        UTF8String
+	                           (SIZE (1..ub-organizational-unit-name)),
+	       bmpString         BMPString
+	                           (SIZE (1..ub-organizational-unit-name)) }
+*/
+union TX520OrganizationalUnitName_ {
+	TASN1Object uCHOICE;
+	TASN1Object uTeletexString;
+	TASN1Object uPrintableString;
+	TASN1Object uUniversalString;
+	TASN1Object uUTF8String;
+	TASN1Object uBMPString;
+};
+typedef union TX520OrganizationalUnitName_ TX520OrganizationalUnitName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+X520OrganizationalUnitName, CHOICE, "X520OrganizationalUnitName", sizeof(TX520OrganizationalUnitName), 5
+*, CHOICE_ELEMENT, "teletexString", SLIM_ASN1_T61_STRING, SLIM_OFFSETOF(TX520OrganizationalUnitName, uTeletexString)
+*, CHOICE_ELEMENT, "printableString", SLIM_ASN1_PRINTABLE_STRING, SLIM_OFFSETOF(TX520OrganizationalUnitName, uPrintableString)
+*, CHOICE_ELEMENT, "universalString", SLIM_ASN1_UNIVERSAL_STRING, SLIM_OFFSETOF(TX520OrganizationalUnitName, uUniversalString)
+*, CHOICE_ELEMENT, "utf8String", SLIM_ASN1_UTF8_STRING, SLIM_OFFSETOF(TX520OrganizationalUnitName, uUTF8String)
+*, CHOICE_ELEMENT, "bmpString", SLIM_ASN1_BMP_STRING, SLIM_OFFSETOF(TX520OrganizationalUnitName, uBMPString)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	X520Title ::= CHOICE {
+	       teletexString     TeletexString   (SIZE (1..ub-title)),
+	       printableString   PrintableString (SIZE (1..ub-title)),
+	       universalString   UniversalString (SIZE (1..ub-title)),
+	       utf8String        UTF8String      (SIZE (1..ub-title)),
+	       bmpString         BMPString       (SIZE (1..ub-title)) }
+*/
+union TX520Title_ {
+	TASN1Object uCHOICE;
+	TASN1Object uTeletexString;
+	TASN1Object uPrintableString;
+	TASN1Object uUniversalString;
+	TASN1Object uUTF8String;
+	TASN1Object uBMPString;
+};
+typedef union TX520Title_ TX520Title;
+///////////////////////////////////////////////////////////////////////////////////////
+
+X520Title, CHOICE, "X520Title", sizeof(TX520Title), 5
+*, CHOICE_ELEMENT, "teletexString", SLIM_ASN1_T61_STRING, SLIM_OFFSETOF(TX520Title, uTeletexString)
+*, CHOICE_ELEMENT, "printableString", SLIM_ASN1_PRINTABLE_STRING, SLIM_OFFSETOF(TX520Title, uPrintableString)
+*, CHOICE_ELEMENT, "universalString", SLIM_ASN1_UNIVERSAL_STRING, SLIM_OFFSETOF(TX520Title, uUniversalString)
+*, CHOICE_ELEMENT, "utf8String", SLIM_ASN1_UTF8_STRING, SLIM_OFFSETOF(TX520Title, uUTF8String)
+*, CHOICE_ELEMENT, "bmpString", SLIM_ASN1_BMP_STRING, SLIM_OFFSETOF(TX520Title, uBMPString)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* X520dnQualifier ::=     PrintableString */
+typedef TASN1Object TX520dnQualifier;
+///////////////////////////////////////////////////////////////////////////////////////
+
+X520dnQualifier, ALIAS, "X520dnQualifier", SLIM_ASN1_PRINTABLE_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* X520countryName ::=     PrintableString (SIZE (2)) */
+typedef TASN1Object TX520CountryName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+X520CountryName, ALIAS, "X520CountryName", SLIM_ASN1_PRINTABLE_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* X520SerialNumber ::=    PrintableString (SIZE (1..ub-serial-number)) */
+typedef TASN1Object TX520SerialNumber;
+///////////////////////////////////////////////////////////////////////////////////////
+
+X520SerialNumber, ALIAS, "X520SerialNumber", SLIM_ASN1_PRINTABLE_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	X520Pseudonym ::= CHOICE {
+	    teletexString     TeletexString   (SIZE (1..ub-pseudonym)),
+	    printableString   PrintableString (SIZE (1..ub-pseudonym)),
+	    universalString   UniversalString (SIZE (1..ub-pseudonym)),
+	    utf8String        UTF8String      (SIZE (1..ub-pseudonym)),
+	    bmpString         BMPString       (SIZE (1..ub-pseudonym)) }
+*/
+union TX520Pseudonym_ {
+	TASN1Object uCHOICE;
+	TASN1Object uTeletexString;
+	TASN1Object uPrintableString;
+	TASN1Object uUniversalString;
+	TASN1Object uUTF8String;
+	TASN1Object uBMPString;
+};
+typedef union TX520Pseudonym_ TX520Pseudonym;
+///////////////////////////////////////////////////////////////////////////////////////
+
+X520Pseudonym, CHOICE, "X520Pseudonym", sizeof(TX520Pseudonym), 5
+*, CHOICE_ELEMENT, "teletexString", SLIM_ASN1_T61_STRING, SLIM_OFFSETOF(TX520Pseudonym, uTeletexString)
+*, CHOICE_ELEMENT, "printableString", SLIM_ASN1_PRINTABLE_STRING, SLIM_OFFSETOF(TX520Pseudonym, uPrintableString)
+*, CHOICE_ELEMENT, "universalString", SLIM_ASN1_UNIVERSAL_STRING, SLIM_OFFSETOF(TX520Pseudonym, uUniversalString)
+*, CHOICE_ELEMENT, "utf8String", SLIM_ASN1_UTF8_STRING, SLIM_OFFSETOF(TX520Pseudonym, uUTF8String)
+*, CHOICE_ELEMENT, "bmpString", SLIM_ASN1_BMP_STRING, SLIM_OFFSETOF(TX520Pseudonym, uBMPString)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* DomainComponent ::=     IA5String */
+typedef TASN1Object TX509DomainComponent;
+///////////////////////////////////////////////////////////////////////////////////////
+
+DomainComponent, ALIAS, "DomainComponent", SLIM_ASN1_IA5_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	Name ::= CHOICE {
+	  rdnSequence  RDNSequence
+	  -- only one possibility for now
+	}
+*/
+union TX509Name_ {
+	TASN1Object uCHOICE;
+	TX501RDNSequence uRdnSequence;
+};
+typedef union TX509Name_ TX509Name;
+///////////////////////////////////////////////////////////////////////////////////////
+
+Name, CHOICE, "Name", sizeof(TX509Name), 1
+*, CHOICE_ELEMENT, "rdnSequence", SLIM_X501_RDNSequence, SLIM_OFFSETOF(TX509Name, uRdnSequence)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	DirectoryString ::= CHOICE { 
+	  teletexString    TeletexString (SIZE (1..MAX)), 
+	  printableString  PrintableString (SIZE (1..MAX)), 
+	  universalString  UniversalString (SIZE (1..MAX)), 
+	  utf8String       UTF8String (SIZE (1.. MAX)), 
+	  bmpString        BMPString (SIZE (1..MAX))
+	} 
+*/
+union TX509DirectoryString_ {
+	TASN1Object uCHOICE;
+	TASN1Object uTeletexString;
+	TASN1Object uPrintableString;
+	TASN1Object uUniversalString;
+	TASN1Object uUTF8String;
+	TASN1Object uBMPString;
+};
+typedef union TX509DirectoryString_ TX509DirectoryString;
+///////////////////////////////////////////////////////////////////////////////////////
+
+DirectoryString, CHOICE, "DirectoryString", sizeof(TX509DirectoryString), 5
+*, CHOICE_ELEMENT, "teletexString", SLIM_ASN1_T61_STRING, SLIM_OFFSETOF(TX509DirectoryString, uTeletexString)
+*, CHOICE_ELEMENT, "printableString", SLIM_ASN1_PRINTABLE_STRING, SLIM_OFFSETOF(TX509DirectoryString, uPrintableString)
+*, CHOICE_ELEMENT, "universalString", SLIM_ASN1_UNIVERSAL_STRING, SLIM_OFFSETOF(TX509DirectoryString, uUniversalString)
+*, CHOICE_ELEMENT, "utf8String", SLIM_ASN1_UTF8_STRING, SLIM_OFFSETOF(TX509DirectoryString, uUTF8String)
+*, CHOICE_ELEMENT, "bmpString", SLIM_ASN1_BMP_STRING, SLIM_OFFSETOF(TX509DirectoryString, uBMPString)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	OtherName ::= SEQUENCE { 
+	  type-id  OBJECT IDENTIFIER, 
+	  value    [0] EXPLICIT ANY DEFINED BY type-id
+	} 
+*/
+struct TX509OtherName_ {
+	TASN1Object fSEQUENCE;
+	TASN1Object fTypeId;
+	TASN1Object fValue;
+};
+typedef struct TX509OtherName_ TX509OtherName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$ANY, ANY, $typeId
+$EXPLICIT0, EXPLICIT, 0, $ANY
+
+OtherName, STRUCTURE, "OtherName", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509OtherName), 2
+$typeId, STRUCTURE_ELEMENT, "type-id", SLIM_ASN1_OBJECT_IDENTIFIER, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509OtherName, fTypeId)
+*, STRUCTURE_ELEMENT, "value", $EXPLICIT0, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509OtherName, fValue)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	EDIPartyName ::= SEQUENCE { 
+	  nameAssigner  [0] DirectoryString OPTIONAL, 
+	  partyName     [1] DirectoryString 
+	} 
+*/
+struct TX509EDIPartyName_ {
+	TASN1Object fSEQUENCE;
+	TX509DirectoryString fNameAssigner;
+	TX509DirectoryString fPartyName;
+};
+typedef struct TX509EDIPartyName_ TX509EDIPartyName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_X509_DirectoryString
+$IMPLICIT1, IMPLICIT, 1, SLIM_X509_DirectoryString
+
+EDIPartyName, STRUCTURE, "EDIPartyName", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509EDIPartyName), 2
+*, STRUCTURE_ELEMENT, "nameAssigner", $IMPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509EDIPartyName, fNameAssigner)
+*, STRUCTURE_ELEMENT, "partyName", $IMPLICIT1, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509EDIPartyName, fPartyName)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	GeneralName ::= CHOICE { 
+	  otherName                  [0] OtherName, 
+	  rfc822Name                 [1] IA5String, 
+	  dNSName                    [2] IA5String, 
+	  x400Address                [3] ORAddress, 
+	  directoryName              [4] Name, 
+	  ediPartyName               [5] EDIPartyName, 
+	  uniformResourceIdentifier  [6] IA5String, 
+	  iPAddress                  [7] OCTET STRING, 
+	  registeredID               [8] OBJECT IDENTIFIER
+	} 
+*/
+union TX509GeneralName_ {
+	TASN1Object uCHOICE;
+	TX509OtherName uOtherName;
+	TASN1Object uRfc822Name;
+	TASN1Object uDNSName;
+	TASN1Object uX400Address;
+	TX509Name uDirectoryName;
+	TX509EDIPartyName uEdiPartyName;
+	TASN1Object uUniformResourceIdentifier;
+	TASN1Object uIPAddress;
+	TASN1Object uRegisteredID;
+};
+typedef union TX509GeneralName_ TX509GeneralName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_X509_OtherName
+$IMPLICIT1, IMPLICIT, 1, SLIM_ASN1_IA5_STRING
+$IMPLICIT2, IMPLICIT, 2, SLIM_ASN1_IA5_STRING
+$IMPLICIT3, IMPLICIT, 3, SLIM_ASN1_OCTET_STRING
+$IMPLICIT4, IMPLICIT, 4, SLIM_X509_Name
+$IMPLICIT5, IMPLICIT, 5, SLIM_X509_EDIPartyName
+$IMPLICIT6, IMPLICIT, 6, SLIM_ASN1_IA5_STRING
+$IMPLICIT7, IMPLICIT, 7, SLIM_ASN1_OCTET_STRING
+$IMPLICIT8, IMPLICIT, 8, SLIM_ASN1_OBJECT_IDENTIFIER
+
+GeneralName, CHOICE, "GeneralName", sizeof(TX509GeneralName), 9
+*, CHOICE_ELEMENT, "otherName", $IMPLICIT0, SLIM_OFFSETOF(TX509GeneralName, uOtherName)
+*, CHOICE_ELEMENT, "rfc822Name", $IMPLICIT1, SLIM_OFFSETOF(TX509GeneralName, uRfc822Name)
+*, CHOICE_ELEMENT, "dNSName", $IMPLICIT2, SLIM_OFFSETOF(TX509GeneralName, uDNSName)
+*, CHOICE_ELEMENT, "x400Address", $IMPLICIT3, SLIM_OFFSETOF(TX509GeneralName, uX400Address)
+*, CHOICE_ELEMENT, "directoryName", $IMPLICIT4, SLIM_OFFSETOF(TX509GeneralName, uDirectoryName)
+*, CHOICE_ELEMENT, "ediPartyName", $IMPLICIT5, SLIM_OFFSETOF(TX509GeneralName, uEdiPartyName)
+*, CHOICE_ELEMENT, "uniformResourceIdentifier", $IMPLICIT6, SLIM_OFFSETOF(TX509GeneralName, uUniformResourceIdentifier)
+*, CHOICE_ELEMENT, "iPAddress", $IMPLICIT7, SLIM_OFFSETOF(TX509GeneralName, uIPAddress)
+*, CHOICE_ELEMENT, "registeredID", $IMPLICIT8, SLIM_OFFSETOF(TX509GeneralName, uRegisteredID)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* GeneralNames ::= SEQUENCE SIZE (1..MAX) OF GeneralName  */
+typedef TASN1Object TX509GeneralNames;
+///////////////////////////////////////////////////////////////////////////////////////
+
+GeneralNames, ARRAY, "GeneralNames", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_X509_GeneralName
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* Version ::= INTEGER { v1(0), v2(1), v3(2) } */
+typedef TASN1Object TX509Version;
+///////////////////////////////////////////////////////////////////////////////////////
+
+Version, ALIAS, "Version", SLIM_ASN1_INTEGER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* CertificateSerialNumber ::= INTEGER */
+typedef TASN1Object TX509CertSerialNumber;
+///////////////////////////////////////////////////////////////////////////////////////
+
+CertificateSerialNumber, ALIAS, "CertificateSerialNumber", SLIM_ASN1_INTEGER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	Validity ::= SEQUENCE {
+	  notBefore  Time,
+	  notAfter   Time
+	}
+*/
+struct TX509Validity_ {
+	TASN1Object fSEQUENCE;
+	TASN1Time fNotBefore;
+	TASN1Time fNotAfter;
+};
+typedef struct TX509Validity_ TX509Validity;
+///////////////////////////////////////////////////////////////////////////////////////
+
+Validity, STRUCTURE, "Validity", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509Validity), 2
+*, STRUCTURE_ELEMENT, "notBefore", SLIM_ASN1_Time, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509Validity, fNotBefore)
+*, STRUCTURE_ELEMENT, "notAfter", SLIM_ASN1_Time, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509Validity, fNotAfter)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	SubjectPublicKeyInfo ::= SEQUENCE {
+	  algorithm         AlgorithmIdentifier,
+	  subjectPublicKey  BIT STRING
+	}
+*/
+struct TX509SubjectPublicKeyInfo_ {
+	TASN1Object fSEQUENCE;
+	TA1AlgoID fAlgorithm;
+	TASN1Object fSubjectPublicKey;
+};
+typedef struct TX509SubjectPublicKeyInfo_ TX509SubjectPublicKeyInfo;
+///////////////////////////////////////////////////////////////////////////////////////
+
+SubjectPublicKeyInfo, STRUCTURE, "SubjectPublicKeyInfo", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509SubjectPublicKeyInfo), 2
+*, STRUCTURE_ELEMENT, "algorithm", SLIM_ASN1_AlgorithmIdentifier, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509SubjectPublicKeyInfo, fAlgorithm)
+*, STRUCTURE_ELEMENT, "subjectPublicKey", SLIM_ASN1_BIT_STRING, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509SubjectPublicKeyInfo, fSubjectPublicKey)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* UniqueIdentifier ::= BIT STRING */
+typedef TASN1Object TX509UniqueID;
+///////////////////////////////////////////////////////////////////////////////////////
+
+UniqueIdentifier, ALIAS, "UniqueIdentifier", SLIM_ASN1_BIT_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	Extension ::= SEQUENCE {
+	  extnID     OBJECT IDENTIFIER,
+	  critical   BOOLEAN DEFAULT FALSE,
+	  extnValue  OCTET STRING
+	}
+*/
+struct TX509Extension_ {
+	TASN1Object fSEQUENCE;
+	TASN1Object fExtnID;
+	TASN1Object fCritical;
+	TASN1Object fExtnValue;
+};
+typedef struct TX509Extension_ TX509Extension;
+///////////////////////////////////////////////////////////////////////////////////////
+
+Extension, STRUCTURE, "Extension", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509Extension), 3
+*, STRUCTURE_ELEMENT, "extnID", SLIM_ASN1_OBJECT_IDENTIFIER, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509Extension, fExtnID)
+*, STRUCTURE_ELEMENT, "critical", SLIM_ASN1_BOOLEAN, SLIM_ASN1_FLAG_DEFAULT, SLIM_OFFSETOF(TX509Extension, fCritical)
+*, STRUCTURE_ELEMENT, "extnValue", SLIM_ASN1_OCTET_STRING, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509Extension, fExtnValue)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* Extensions ::= SEQUENCE SIZE (1..MAX) OF Extension */
+typedef TASN1Object TX509Extensions;
+///////////////////////////////////////////////////////////////////////////////////////
+
+Extensions, ARRAY, "Extensions", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_X509_Extension
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	TBSCertificate  ::=  SEQUENCE  {
+	  version               [0] Version DEFAULT v1,
+	  serialNumber          CertificateSerialNumber,
+	  signature             AlgorithmIdentifier,
+	  issuer                Name,
+	  validity              Validity,
+	  subject               Name,
+	  subjectPublicKeyInfo  SubjectPublicKeyInfo,
+	  issuerUniqueID        [1] IMPLICIT UniqueIdentifier OPTIONAL, -- If present, version shall be v2 or v3
+	  subjectUniqueID       [2] IMPLICIT UniqueIdentifier OPTIONAL, -- If present, version shall be v2 or v3
+	  extensions            [3] Extensions OPTIONAL                 -- If present, version shall be v3
+	}
+*/
+struct TX509TBSCertificate_ {
+	TASN1Object fSEQUENCE;
+	TX509Version fVersion;
+	TX509CertSerialNumber fSerialNumber;
+	TA1AlgoID fSignature;
+	TX509Name fIssuer;
+	TX509Validity fValidity;
+	TX509Name fSubject;
+	TX509SubjectPublicKeyInfo fSubjectPublicKeyInfo;
+	TX509UniqueID fIssuerUniqueID;
+	TX509UniqueID fSubjectUniqueID;
+	TX509Extensions fExtensions;
+};
+typedef struct TX509TBSCertificate_ TX509TBSCertificate;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$EXPLICIT0, EXPLICIT, 0, SLIM_X509_Version
+$IMPLICIT1, IMPLICIT, 1, SLIM_X509_UniqueIdentifier
+$IMPLICIT2, IMPLICIT, 2, SLIM_X509_UniqueIdentifier
+$EXPLICIT3, EXPLICIT, 3, SLIM_X509_Extensions
+
+TBSCertificate, STRUCTURE, "TBSCertificate", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509TBSCertificate), 10
+*, STRUCTURE_ELEMENT, "version", $EXPLICIT0, SLIM_ASN1_FLAG_DEFAULT, SLIM_OFFSETOF(TX509TBSCertificate, fVersion)
+*, STRUCTURE_ELEMENT, "serialNumber", SLIM_X509_CertificateSerialNumber, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509TBSCertificate, fSerialNumber)
+*, STRUCTURE_ELEMENT, "signature", SLIM_ASN1_AlgorithmIdentifier, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509TBSCertificate, fSignature)
+*, STRUCTURE_ELEMENT, "issuer", SLIM_X509_Name, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509TBSCertificate, fIssuer)
+*, STRUCTURE_ELEMENT, "validity", SLIM_X509_Validity, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509TBSCertificate, fValidity)
+*, STRUCTURE_ELEMENT, "subject", SLIM_X509_Name, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509TBSCertificate, fSubject)
+*, STRUCTURE_ELEMENT, "subjectPublicKeyInfo", SLIM_X509_SubjectPublicKeyInfo, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509TBSCertificate, fSubjectPublicKeyInfo)
+*, STRUCTURE_ELEMENT, "issuerUniqueID", $IMPLICIT1, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509TBSCertificate, fIssuerUniqueID)
+*, STRUCTURE_ELEMENT, "subjectUniqueID", $IMPLICIT2, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509TBSCertificate, fSubjectUniqueID)
+*, STRUCTURE_ELEMENT, "extensions", $EXPLICIT3, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509TBSCertificate, fExtensions)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	Certificate ::= SEQUENCE {
+	  tbsCertificate      TBSCertificate,
+	  signatureAlgorithm	AlgorithmIdentifier,
+	  signature           BIT STRING
+	}
+*/
+struct TX509Certificate_ {
+	TASN1Object fSEQUENCE;
+	TX509TBSCertificate fTBSCertificate;
+	TA1AlgoID fSignatureAlgorithm;
+	TASN1Object fSignature;
+};
+typedef struct TX509Certificate_ TX509Certificate;
+///////////////////////////////////////////////////////////////////////////////////////
+
+Certificate, STRUCTURE, "Certificate", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509Certificate), 3
+*, STRUCTURE_ELEMENT, "tbsCertificate", SLIM_X509_TBSCertificate, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509Certificate, fTBSCertificate)
+*, STRUCTURE_ELEMENT, "signatureAlgorithm", SLIM_ASN1_AlgorithmIdentifier, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509Certificate, fSignatureAlgorithm)
+*, STRUCTURE_ELEMENT, "signature", SLIM_ASN1_BIT_STRING, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509Certificate, fSignature)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	TBSCertList ::= SEQUENCE {
+	  version              Version OPTIONAL, -- if present, shall be v2
+	  signature            AlgorithmIdentifier, 
+	  issuer               Name, 
+	  thisUpdate           Time, 
+	  nextUpdate           Time OPTIONAL, 
+	  revokedCertificates  SEQUENCE OF SEQUENCE { 
+	    userCertificate     CertificateSerialNumber, 
+	    revocationDate      Time, 
+	    crlEntryExtensions  Extensions OPTIONAL -- if present, shall be v2
+	  } OPTIONAL, 
+	  crlExtensions        [0] EXPLICIT Extensions OPTIONAL -- if present, shall be v2
+	}
+*/
+struct TX509RevokedCert_ {
+	TASN1Object fSEQUENCE;
+	TX509CertSerialNumber fUserCertificate;
+	TASN1Time fRevocationDate;
+	TX509Extensions fCRLEntryExtensions;
+};
+typedef struct TX509RevokedCert_ TX509RevokedCert;
+
+typedef TASN1Object TX509RevokedCerts;
+
+struct TX509TBSCertList_ {
+	TASN1Object fSEQUENCE;
+	TASN1Object fVersion;
+	TA1AlgoID fSignature;
+	TX509Name fIssuer;
+	TASN1Time fThisUpdate;
+	TASN1Time fNextUpdate;
+	TX509RevokedCerts fRevokedCertificates;
+	TX509Extensions fCRLExtensions;
+};
+typedef struct TX509TBSCertList_ TX509TBSCertList;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$EXPLICIT0, EXPLICIT, 0, SLIM_X509_Extensions
+
+RevokedCertificate, STRUCTURE, "RevokedCertificate", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509RevokedCert), 3
+*, STRUCTURE_ELEMENT, "userCertificate", SLIM_X509_CertificateSerialNumber, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509RevokedCert, fUserCertificate)
+*, STRUCTURE_ELEMENT, "revocationDate", SLIM_ASN1_Time, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509RevokedCert, fRevocationDate)
+*, STRUCTURE_ELEMENT, "crlEntryExtensions", SLIM_X509_Extensions, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509RevokedCert, fCRLEntryExtensions)
+
+RevokedCertificates, ARRAY, "RevokedCertificates", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_X509_RevokedCertificate
+
+TBSCertList, STRUCTURE, "TBSCertList", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509TBSCertList), 7
+*, STRUCTURE_ELEMENT, "version", SLIM_X509_Version, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509TBSCertList, fVersion)
+*, STRUCTURE_ELEMENT, "signature", SLIM_ASN1_AlgorithmIdentifier, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509TBSCertList, fSignature)
+*, STRUCTURE_ELEMENT, "issuer", SLIM_X509_Name, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509TBSCertList, fIssuer)
+*, STRUCTURE_ELEMENT, "thisUpdate", SLIM_ASN1_Time, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509TBSCertList, fThisUpdate)
+*, STRUCTURE_ELEMENT, "nextUpdate", SLIM_ASN1_Time, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509TBSCertList, fNextUpdate)
+*, STRUCTURE_ELEMENT, "revokedCertificates", SLIM_X509_RevokedCertificates, SLIM_ASN1_FLAG_OPTIONAL | SLIM_ASN1_FLAG_BREAK, SLIM_OFFSETOF(TX509TBSCertList, fRevokedCertificates)
+*, STRUCTURE_ELEMENT, "crlExtensions", $EXPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509TBSCertList, fCRLExtensions)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	CertificateList ::= SEQUENCE { 
+	  tbsCertList         TBSCertList, 
+	  signatureAlgorithm  AlgorithmIdentifier, 
+	  signatureValue      BIT STRING
+	} 
+*/
+struct TX509CRL_ {
+	TASN1Object fSEQUENCE;
+	TX509TBSCertList fTBSCertList;
+	TA1AlgoID fSignatureAlgorithm;
+	TASN1Object fSignatureValue;
+};
+typedef struct TX509CRL_ TX509CRL;
+///////////////////////////////////////////////////////////////////////////////////////
+
+CRL, STRUCTURE, "CertificateList", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509CRL), 3
+*, STRUCTURE_ELEMENT, "tbsCertList", SLIM_X509_TBSCertList, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509CRL, fTBSCertList)
+*, STRUCTURE_ELEMENT, "signatureAlgorithm", SLIM_ASN1_AlgorithmIdentifier, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509CRL, fSignatureAlgorithm)
+*, STRUCTURE_ELEMENT, "signatureValue", SLIM_ASN1_BIT_STRING, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509CRL, fSignatureValue)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* KeyIdentifier ::= OCTET STRING */
+typedef TASN1Object TX509KeyID;
+///////////////////////////////////////////////////////////////////////////////////////
+
+KeyIdentifier, ALIAS, "KeyIdentifier", SLIM_ASN1_OCTET_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	AuthorityKeyIdentifier ::= SEQUENCE {
+	  keyIdentifier              [0] KeyIdentifier OPTIONAL, 
+	  authorityCertIssuer        [1] GeneralNames OPTIONAL, 
+	  authorityCertSerialNumber  [2] CertificateSerialNumber OPTIONAL
+	}
+*/
+struct TX509AuthorityKeyID_ {
+	TASN1Object fSEQUENCE;
+	TX509KeyID fKeyIdentifier;
+	TX509GeneralNames fAuthorityCertIssuer;
+	TX509CertSerialNumber fAuthorityCertSerialNumber;
+};
+typedef struct TX509AuthorityKeyID_ TX509AuthorityKeyID;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_X509_KeyIdentifier
+$IMPLICIT1, IMPLICIT, 1, SLIM_X509_GeneralNames
+$IMPLICIT2, IMPLICIT, 2, SLIM_X509_CertificateSerialNumber
+
+AuthorityKeyIdentifier, STRUCTURE, "AuthorityKeyIdentifier", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509AuthorityKeyID), 3
+*, STRUCTURE_ELEMENT, "keyIdentifier", $IMPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509AuthorityKeyID, fKeyIdentifier)
+*, STRUCTURE_ELEMENT, "authorityCertIssuer", $IMPLICIT1, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509AuthorityKeyID, fAuthorityCertIssuer)
+*, STRUCTURE_ELEMENT, "authorityCertSerialNumber", $IMPLICIT2, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509AuthorityKeyID, fAuthorityCertSerialNumber)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* SubjectKeyIdentifier ::= KeyIdentifier */
+typedef TX509KeyID TX509SubjectKeyID;
+///////////////////////////////////////////////////////////////////////////////////////
+
+SubjectKeyIdentifier, ALIAS, "SubjectKeyIdentifier", SLIM_X509_KeyIdentifier
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* KeyUsage ::= BIT STRING */
+typedef TASN1Object TX509KeyUsage;
+///////////////////////////////////////////////////////////////////////////////////////
+
+KeyUsage, ALIAS, "KeyUsage", SLIM_ASN1_BIT_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	PrivateKeyUsagePeriod ::= SEQUENCE {
+	  notBefore  [0] GeneralizedTime OPTIONAL,
+	  notAfter   [1] GeneralizedTime OPTIONAL
+	}
+*/
+struct TX509PrKeyUsagePeriod_ {
+	TASN1Object fSEQUENCE;
+	TASN1Object fNotBefore;
+	TASN1Object fNotAfter;
+};
+typedef struct TX509PrKeyUsagePeriod_ TX509PrKeyUsagePeriod;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_ASN1_GENERAL_TIME
+$IMPLICIT1, IMPLICIT, 1, SLIM_ASN1_GENERAL_TIME
+
+PrivateKeyUsagePeriod, STRUCTURE, "PrivateKeyUsagePeriod", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509PrKeyUsagePeriod), 2
+*, STRUCTURE_ELEMENT, "notBefore", $IMPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509PrKeyUsagePeriod, fNotBefore)
+*, STRUCTURE_ELEMENT, "notAfter", $IMPLICIT1, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509PrKeyUsagePeriod, fNotAfter)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	id-qt OBJECT IDENTIFIER ::= { id-pkix 2 }
+	id-qt-cps OBJECT IDENTIFIER ::= { id-qt 1 }
+	id-qt-unotice OBJECT IDENTIFIER ::= { id-qt 2 } 
+
+	PolicyQualifierId ::= OBJECT IDENTIFIER ( id-qt-cps | id-qt-unotice ) 
+*/
+typedef TASN1Object TX509PolicyQualifierID;
+///////////////////////////////////////////////////////////////////////////////////////
+
+PolicyQualifierId, ALIAS, "PolicyQualifierId", SLIM_ASN1_OBJECT_IDENTIFIER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* CPSuri ::= IA5String  */
+typedef TASN1Object TX509CPSuri;
+///////////////////////////////////////////////////////////////////////////////////////
+
+CPSuri, ALIAS, "CPSuri", SLIM_ASN1_IA5_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	DisplayText ::= CHOICE { 
+	  visibleString  VisibleString (SIZE (1..200)), 
+	  bmpString      BMPString (SIZE (1..200)), 
+	  utf8String     UTF8String (SIZE (1..200))
+	}
+*/
+union TX509DisplayText_ {
+	TASN1Object uCHOICE;
+	TASN1Object uVisibleString;
+	TASN1Object uBmpString;
+	TASN1Object uUtf8String;
+};
+typedef union TX509DisplayText_ TX509DisplayText;
+///////////////////////////////////////////////////////////////////////////////////////
+
+DisplayText, CHOICE, "DisplayText", sizeof(TX509DisplayText), 3
+*, CHOICE_ELEMENT, "visibleString", SLIM_ASN1_VISIBLE_STRING, SLIM_OFFSETOF(TX509DisplayText, uVisibleString)
+*, CHOICE_ELEMENT, "bmpString", SLIM_ASN1_BMP_STRING, SLIM_OFFSETOF(TX509DisplayText, uBmpString)
+*, CHOICE_ELEMENT, "utf8String", SLIM_ASN1_UTF8_STRING, SLIM_OFFSETOF(TX509DisplayText, uUtf8String)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	NoticeReference ::= SEQUENCE { 
+	  organization   DisplayText, 
+	  noticeNumbers  SEQUENCE OF INTEGER
+	} 
+*/
+typedef TASN1Object TX509NoticeNumbers;
+
+struct TX509NoticeReference_ {
+	TASN1Object fSEQUENCE;
+	TX509DisplayText fOrganization;
+	TX509NoticeNumbers fNoticeNumbers;
+};
+typedef struct TX509NoticeReference_ TX509NoticeReference;
+///////////////////////////////////////////////////////////////////////////////////////
+
+NoticeNumbers, ARRAY, "NoticeNumbers", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_ASN1_INTEGER
+
+NoticeReference, STRUCTURE, "NoticeReference", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509NoticeReference), 2
+*, STRUCTURE_ELEMENT, "organization", SLIM_X509_DisplayText, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509NoticeReference, fOrganization)
+*, STRUCTURE_ELEMENT, "noticeNumbers", SLIM_X509_NoticeNumbers, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509NoticeReference, fNoticeNumbers)
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	UserNotice ::= SEQUENCE {
+	  noticeRef     NoticeReference OPTIONAL, 
+	  explicitText  DisplayText OPTIONAL
+	}
+*/
+struct TX509UserNotice_ {
+	TASN1Object fSEQUENCE;
+	TX509NoticeReference fNoticeRef;
+	TX509DisplayText fExplicitText;
+};
+typedef struct TX509UserNotice_ TX509UserNotice;
+///////////////////////////////////////////////////////////////////////////////////////
+
+UserNotice, STRUCTURE, "UserNotice", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509UserNotice), 2
+*, STRUCTURE_ELEMENT, "noticeRef", SLIM_X509_NoticeReference, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509UserNotice, fNoticeRef)
+*, STRUCTURE_ELEMENT, "explicitText", SLIM_X509_DisplayText, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509UserNotice, fExplicitText)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	Qualifier ::= CHOICE { 
+	  cPSuri      CPSuri,
+	  userNotice  UserNotice
+	} 
+*/
+union TX509Qualifier_ {
+	TASN1Object uCHOICE;
+	TX509CPSuri uCPSuri;
+	TX509UserNotice uUserNotice;
+};
+typedef union TX509Qualifier_ TX509Qualifier;
+///////////////////////////////////////////////////////////////////////////////////////
+
+Qualifier, CHOICE, "Qualifier", sizeof(TX509Qualifier), 2
+*, CHOICE_ELEMENT, "cPSuri", SLIM_X509_CPSuri, SLIM_OFFSETOF(TX509Qualifier, uCPSuri)
+*, CHOICE_ELEMENT, "userNotice", SLIM_X509_UserNotice, SLIM_OFFSETOF(TX509Qualifier, uUserNotice)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	PolicyQualifierInfo ::= SEQUENCE { 
+	  policyQualifierId  PolicyQualifierId, 
+	  qualifier          ANY DEFINED BY policyQualifierId
+	} 
+*/
+struct TX509PolicyQualifierInfo_ {
+	TASN1Object fSEQUENCE;
+	TX509PolicyQualifierID fPolicyQualifierId;
+	TX509PolicyQualifierID fQualifier;
+};
+typedef struct TX509PolicyQualifierInfo_ TX509PolicyQualifierInfo;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$ANY, ANY, $policyQualifierId
+
+PolicyQualifierInfo, STRUCTURE, "PolicyQualifierInfo", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509PolicyQualifierInfo), 2
+$policyQualifierId, STRUCTURE_ELEMENT, "policyQualifierId", SLIM_X509_PolicyQualifierId, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509PolicyQualifierInfo, fPolicyQualifierId)
+*, STRUCTURE_ELEMENT, "qualifier", $ANY, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509PolicyQualifierInfo, fQualifier)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* PolicyQualifiers ::= SEQUENCE SIZE (1..MAX) OF PolicyQualifierInfo */
+typedef TASN1Object TX509PolicyQualifiers;
+///////////////////////////////////////////////////////////////////////////////////////
+
+PolicyQualifiers, ARRAY, "PolicyQualifiers", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_X509_PolicyQualifierInfo
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* CertPolicyId ::= OBJECT IDENTIFIER */
+typedef TASN1Object TX509CertPolicyID;
+///////////////////////////////////////////////////////////////////////////////////////
+
+CertPolicyId, ALIAS, "CertPolicyId", SLIM_ASN1_OBJECT_IDENTIFIER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	PolicyInformation ::= SEQUENCE { 
+	  policyIdentifier  CertPolicyId, 
+	  policyQualifiers  PolicyQualifiers OPTIONAL
+	} 
+*/
+struct TX509PolicyInfo_ {
+	TASN1Object fSEQUENCE;
+	TX509CertPolicyID fPolicyIdentifier;
+	TX509PolicyQualifiers fPolicyQualifiers;
+};
+typedef struct TX509PolicyInfo_ TX509PolicyInfo;
+///////////////////////////////////////////////////////////////////////////////////////
+
+PolicyInformation, STRUCTURE, "PolicyInformation", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509PolicyInfo), 2
+*, STRUCTURE_ELEMENT, "policyIdentifier", SLIM_X509_CertPolicyId, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509PolicyInfo, fPolicyIdentifier)
+*, STRUCTURE_ELEMENT, "policyQualifiers", SLIM_X509_PolicyQualifiers, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509PolicyInfo, fPolicyQualifiers)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* CertificatePolicies ::= SEQUENCE SIZE (1..MAX) OF PolicyInformation */
+typedef TASN1Object TX509CertPolicies;
+///////////////////////////////////////////////////////////////////////////////////////
+
+CertificatePolicies, ARRAY, "CertificatePolicies", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_X509_PolicyInformation
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	PolicyMappings ::= SEQUENCE SIZE (1..MAX) OF SEQUENCE { 
+	  issuerDomainPolicy   CertPolicyId, 
+	  subjectDomainPolicy  CertPolicyId
+	} 
+*/
+struct TX509PolicyMapping_ {
+	TASN1Object fSEQUENCE;
+	TX509CertPolicyID fIssuerDomainPolicy;
+	TX509CertPolicyID fSubjectDomainPolicy;
+};
+typedef struct TX509PolicyMapping_ TX509PolicyMapping;
+
+typedef TASN1Object TX509PolicyMappings;
+///////////////////////////////////////////////////////////////////////////////////////
+
+PolicyMapping, STRUCTURE, "", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509PolicyMapping), 2
+*, STRUCTURE_ELEMENT, "issuerDomainPolicy", SLIM_X509_CertPolicyId, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509PolicyMapping, fIssuerDomainPolicy)
+*, STRUCTURE_ELEMENT, "subjectDomainPolicy", SLIM_X509_CertPolicyId, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509PolicyMapping, fSubjectDomainPolicy)
+
+
+PolicyMappings, ARRAY, "PolicyMappings", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_X509_PolicyMapping
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* SubjectAltName ::= GeneralNames */
+typedef TX509GeneralNames TX509SubjectAltName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+SubjectAltName, ALIAS, "SubjectAltName", SLIM_X509_GeneralNames
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* IssuerAltName ::= GeneralNames */
+typedef TX509GeneralNames TX509IssuerAltName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+IssuerAltName, ALIAS, "IssuerAltName", SLIM_X509_GeneralNames
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* SubjectDirectoryAttributes ::= SEQUENCE SIZE (1..MAX) OF Attribute */
+typedef TASN1Object TX509SubjectDirectoryAttributs;
+///////////////////////////////////////////////////////////////////////////////////////
+
+SubjectDirectoryAttributes, ARRAY, "SubjectDirectoryAttributes", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_X501_Attribute
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	BasicConstraints ::= SEQUENCE { 
+	  cA                 BOOLEAN DEFAULT FALSE, 
+	  pathLenConstraint  INTEGER (0..MAX) OPTIONAL
+	} 
+*/
+struct TX509BasicConstraints_ {
+	TASN1Object fSEQUENCE;
+	TASN1Object fCA;
+	TASN1Object fPathLenConstraint;
+};
+typedef struct TX509BasicConstraints_ TX509BasicConstraints;
+///////////////////////////////////////////////////////////////////////////////////////
+
+BasicConstraints, STRUCTURE, "BasicConstraints", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509BasicConstraints), 2
+*, STRUCTURE_ELEMENT, "cA", SLIM_ASN1_BOOLEAN, SLIM_ASN1_FLAG_DEFAULT, SLIM_OFFSETOF(TX509BasicConstraints, fCA)
+*, STRUCTURE_ELEMENT, "pathLenConstraint", SLIM_ASN1_INTEGER, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509BasicConstraints, fPathLenConstraint)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* BaseDistance ::= INTEGER (0..MAX) */
+typedef TASN1Object TX509BaseDistance;
+///////////////////////////////////////////////////////////////////////////////////////
+
+BaseDistance, ALIAS, "BaseDistance", SLIM_ASN1_INTEGER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	GeneralSubtree ::= SEQUENCE { 
+	  base     GeneralName, 
+	  minimum  [0] BaseDistance DEFAULT 0, 
+	  maximum  [1] BaseDistance OPTIONAL
+	} 
+*/
+struct TX509GeneralSubtree_ {
+	TASN1Object fSEQUENCE;
+	TX509GeneralName fBase;
+	TX509BaseDistance fMinimum;
+	TX509BaseDistance fMaximum;
+};
+typedef struct TX509GeneralSubtree_ TX509GeneralSubtree;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_X509_BaseDistance
+$IMPLICIT1, IMPLICIT, 1, SLIM_X509_BaseDistance
+
+GeneralSubtree, STRUCTURE, "GeneralSubtree", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509GeneralSubtree), 3
+*, STRUCTURE_ELEMENT, "base", SLIM_X509_GeneralName, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509GeneralSubtree, fBase)
+*, STRUCTURE_ELEMENT, "minimum", $IMPLICIT0, SLIM_ASN1_FLAG_DEFAULT, SLIM_OFFSETOF(TX509GeneralSubtree, fMinimum)
+*, STRUCTURE_ELEMENT, "maximum", $IMPLICIT1, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509GeneralSubtree, fMaximum)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* GeneralSubtrees ::= SEQUENCE SIZE (1..MAX) OF GeneralSubtree  */
+typedef TASN1Object TX509GeneralSubtrees;
+///////////////////////////////////////////////////////////////////////////////////////
+
+GeneralSubtrees, ARRAY, "GeneralSubtrees", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_X509_GeneralSubtree
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	NameConstraints ::= SEQUENCE { 
+	  permittedSubtrees  [0] GeneralSubtrees OPTIONAL, 
+	  excludedSubtrees   [1] GeneralSubtrees OPTIONAL
+	} 
+*/
+struct TX509NameConstraints_ {
+	TASN1Object fSEQUENCE;
+	TX509GeneralSubtrees fPermittedSubtrees;
+	TX509GeneralSubtrees fExcludedSubtrees;
+};
+typedef struct TX509NameConstraints_ TX509NameConstraints;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_X509_GeneralSubtrees
+$IMPLICIT1, IMPLICIT, 1, SLIM_X509_GeneralSubtrees
+
+NameConstraints, STRUCTURE, "NameConstraints", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509NameConstraints), 2
+*, STRUCTURE_ELEMENT, "permittedSubtrees", $IMPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509NameConstraints, fPermittedSubtrees)
+*, STRUCTURE_ELEMENT, "excludedSubtrees", $IMPLICIT1, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509NameConstraints, fExcludedSubtrees)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* SkipCerts ::= INTEGER (0..MAX) */
+typedef TASN1Object TX509SkipCerts;
+///////////////////////////////////////////////////////////////////////////////////////
+
+SkipCerts, ALIAS, "SkipCerts", SLIM_ASN1_INTEGER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	PolicyConstraints ::= SEQUENCE { 
+	  requireExplicitPolicy [0] SkipCerts OPTIONAL, 
+	  inhibitPolicyMapping [1] SkipCerts OPTIONAL
+	} 
+*/
+struct TX509PolicyConstraints_ {
+	TASN1Object fSEQUENCE;
+	TX509SkipCerts fRequireExplicitPolicy;
+	TX509SkipCerts fInhibitPolicyMapping;
+};
+typedef struct TX509PolicyConstraints_ TX509PolicyConstraints;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_X509_SkipCerts
+$IMPLICIT1, IMPLICIT, 1, SLIM_X509_SkipCerts
+
+PolicyConstraints, STRUCTURE, "PolicyConstraints", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509PolicyConstraints), 2
+*, STRUCTURE_ELEMENT, "requireExplicitPolicy", $IMPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509PolicyConstraints, fRequireExplicitPolicy)
+*, STRUCTURE_ELEMENT, "inhibitPolicyMapping", $IMPLICIT1, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509PolicyConstraints, fInhibitPolicyMapping)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* KeyPurposeId ::= OBJECT IDENTIFIER */
+typedef TASN1Object TX509KeyPurposeId;
+///////////////////////////////////////////////////////////////////////////////////////
+
+KeyPurposeId, ALIAS, "KeyPurposeId", SLIM_ASN1_OBJECT_IDENTIFIER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* ExtKeyUsageSyntax ::= SEQUENCE SIZE (1..MAX) OF KeyPurposeId */
+typedef TASN1Object TX509ExtKeyUsageSyntax;
+///////////////////////////////////////////////////////////////////////////////////////
+
+ExtKeyUsageSyntax, ARRAY, "ExtKeyUsageSyntax", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_X509_KeyPurposeId
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	DistributionPointName ::= CHOICE { 
+	  fullName                 [0] GeneralNames, 
+	  nameRelativeToCRLIssuer  [1] RelativeDistinguishedName
+	}
+*/
+union TX509DistPointName_ {
+	TASN1Object uCHOICE;
+	TX509GeneralNames uFullName;
+	TX501RelativeDistinguishedName uNameRelativeToCRLIssuer;
+};
+typedef union TX509DistPointName_ TX509DistPointName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_X509_GeneralNames
+$IMPLICIT1, IMPLICIT, 1, SLIM_X501_RelativeDistinguishedName
+
+DistributionPointName, CHOICE, "DistributionPointName", sizeof(TX509DistPointName), 2
+*, CHOICE_ELEMENT, "fullName", $IMPLICIT0, SLIM_OFFSETOF(TX509DistPointName, uFullName)
+*, CHOICE_ELEMENT, "nameRelativeToCRLIssuer", $IMPLICIT1, SLIM_OFFSETOF(TX509DistPointName, uNameRelativeToCRLIssuer)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	ReasonFlags ::= BIT STRING { 
+	  unused (0), 
+	  keyCompromise (1), 
+	  cACompromise (2), 
+	  affiliationChanged (3), 
+	  superseded (4), 
+	  cessationOfOperation (5), 
+	  certificateHold (6)
+	}
+*/
+typedef TASN1Object TX509ReasonFlags;
+///////////////////////////////////////////////////////////////////////////////////////
+
+ReasonFlags, ALIAS, "ReasonFlags", SLIM_ASN1_BIT_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	DistributionPoint ::= SEQUENCE { 
+	  distributionPoint  [0] DistributionPointName OPTIONAL, 
+	  reasons            [1] ReasonFlags OPTIONAL, 
+	  cRLIssuer          [2] GeneralNames OPTIONAL
+	} 
+*/
+struct TX509DistPoint_ {
+	TASN1Object fSEQUENCE;
+	TX509DistPointName fDistributionPoint;
+	TX509ReasonFlags fReasons;
+	TX509GeneralNames fCRLIssuer;
+};
+typedef struct TX509DistPoint_ TX509DistPoint;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_X509_DistributionPointName
+$IMPLICIT1, IMPLICIT, 1, SLIM_X509_ReasonFlags
+$IMPLICIT2, IMPLICIT, 2, SLIM_X509_GeneralNames
+
+DistributionPoint, STRUCTURE, "DistributionPoint", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509DistPoint), 3
+*, STRUCTURE_ELEMENT, "distributionPoint", $IMPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509DistPoint, fDistributionPoint)
+*, STRUCTURE_ELEMENT, "reasons", $IMPLICIT1, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509DistPoint, fReasons)
+*, STRUCTURE_ELEMENT, "cRLIssuer", $IMPLICIT2, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509DistPoint, fCRLIssuer)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* CRLDistributionPoints ::= SEQUENCE SIZE (1..MAX) OF DistributionPoint */
+typedef TASN1Object TX509CRLDistPoints;
+///////////////////////////////////////////////////////////////////////////////////////
+
+CRLDistributionPoints, ARRAY, "CRLDistributionPoints", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_X509_DistributionPoint
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* FreshestCRL ::= CRLDistributionPoints */
+typedef TX509CRLDistPoints TX509FreshestCRL;
+///////////////////////////////////////////////////////////////////////////////////////
+
+FreshestCRL, ALIAS, "FreshestCRL", SLIM_X509_CRLDistributionPoints
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	AccessDescription ::= SEQUENCE { 
+	  accessMethod    OBJECT IDENTIFIER, 
+	  accessLocation  GeneralName
+	}
+*/
+struct TX509AccessDescription_ {
+	TASN1Object fSEQUENCE;
+	TASN1Object fAccessMethod;
+	TX509GeneralName fAccessLocation;
+};
+typedef struct TX509AccessDescription_ TX509AccessDescription;
+///////////////////////////////////////////////////////////////////////////////////////
+
+AccessDescription, STRUCTURE, "AccessDescription", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509AccessDescription), 2
+*, STRUCTURE_ELEMENT, "accessMethod", SLIM_ASN1_OBJECT_IDENTIFIER, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509AccessDescription, fAccessMethod)
+*, STRUCTURE_ELEMENT, "accessLocation", SLIM_X509_GeneralName, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TX509AccessDescription, fAccessLocation)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	AuthorityInfoAccess EXTENSION ::= {
+	  SYNTAX  AuthorityInfoAccessSyntax
+	    IDENTIFIED BY id-pe-authorityInfoAccess
+	}
+
+	AuthorityInfoAccessSyntax ::= SEQUENCE SIZE (1..MAX) OF AccessDescription
+*/
+typedef TASN1Object TX509AuthorityInfoAccess;
+///////////////////////////////////////////////////////////////////////////////////////
+
+AuthorityInfoAccess, ARRAY, "AuthorityInfoAccess", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_X509_AccessDescription
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	SubjectInfoAccess EXTENSION ::= {
+	  SYNTAX  SubjectInfoAccessSyntax
+	    IDENTIFIED BY id-pe-subjectInfoAccess
+	}
+
+	SubjectInfoAccessSyntax ::= SEQUENCE SIZE (1..MAX) OF AccessDescription
+*/
+typedef TASN1Object TX509SubjectInfoAccess;
+///////////////////////////////////////////////////////////////////////////////////////
+
+SubjectInfoAccess, ARRAY, "SubjectInfoAccess", SLIM_ASN1TAG_SEQUENCE
+*, ARRAY_ELEMENT, SLIM_X509_AccessDescription
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* CRLNumber ::= INTEGER (0..MAX) */
+typedef TASN1Object TX509CRLNumber;
+///////////////////////////////////////////////////////////////////////////////////////
+
+CRLNumber, ALIAS, "CRLNumber", SLIM_ASN1_INTEGER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* BaseCRLNumber ::= CRLNumber */
+typedef TX509CRLNumber TX509BaseCRLNumber;
+///////////////////////////////////////////////////////////////////////////////////////
+
+BaseCRLNumber, ALIAS, "BaseCRLNumber", SLIM_X509_CRLNumber
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* DeltaCRLIndicator ::= BaseCRLNumber */
+typedef TX509BaseCRLNumber TX509DeltaCRLIndicator;
+///////////////////////////////////////////////////////////////////////////////////////
+
+DeltaCRLIndicator, ALIAS, "DeltaCRLIndicator", SLIM_X509_BaseCRLNumber
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	IssuingDistributionPoint ::= SEQUENCE { 
+	  distributionPoint      [0] DistributionPointName OPTIONAL, 
+	  onlyContainsUserCerts  [1] BOOLEAN DEFAULT FALSE, 
+	  onlyContainsCACerts    [2] BOOLEAN DEFAULT FALSE, 
+	  onlySomeReasons        [3] ReasonFlags OPTIONAL, 
+	  indirectCRL            [4] BOOLEAN DEFAULT FALSE
+	} 
+*/
+struct TX509IssuingDistPoint_ {
+	TASN1Object fSEQUENCE;
+	TX509DistPointName fDistributionPoint;
+	TASN1Object fOnlyContainsUserCerts;
+	TASN1Object fOnlyContainsCACerts;
+	TX509ReasonFlags fOnlySomeReasons;
+	TASN1Object fIndirectCRL;
+};
+typedef struct TX509IssuingDistPoint_ TX509IssuingDistPoint;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_X509_DistributionPointName
+$IMPLICIT1, IMPLICIT, 1, SLIM_ASN1_BOOLEAN
+$IMPLICIT2, IMPLICIT, 2, SLIM_ASN1_BOOLEAN
+$IMPLICIT3, IMPLICIT, 3, SLIM_X509_ReasonFlags
+$IMPLICIT4, IMPLICIT, 4, SLIM_ASN1_BOOLEAN
+
+IssuingDistributionPoint, STRUCTURE, "IssuingDistributionPoint", SLIM_ASN1TAG_SEQUENCE, sizeof(TX509IssuingDistPoint), 5
+*, STRUCTURE_ELEMENT, "distributionPoint", $IMPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509IssuingDistPoint, fDistributionPoint)
+*, STRUCTURE_ELEMENT, "onlyContainsUserCerts", $IMPLICIT1, SLIM_ASN1_FLAG_DEFAULT, SLIM_OFFSETOF(TX509IssuingDistPoint, fOnlyContainsUserCerts)
+*, STRUCTURE_ELEMENT, "onlyContainsCACerts", $IMPLICIT2, SLIM_ASN1_FLAG_DEFAULT, SLIM_OFFSETOF(TX509IssuingDistPoint, fOnlyContainsCACerts)
+*, STRUCTURE_ELEMENT, "onlySomeReasons", $IMPLICIT3, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TX509IssuingDistPoint, fOnlySomeReasons)
+*, STRUCTURE_ELEMENT, "indirectCRL", $IMPLICIT4, SLIM_ASN1_FLAG_DEFAULT, SLIM_OFFSETOF(TX509IssuingDistPoint, fIndirectCRL)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	CRLReason ::= ENUMERATED { 
+	  unspecified (0), 
+	  keyCompromise (1), 
+	  cACompromise (2), 
+	  affiliationChanged (3), 
+	  superseded (4), 
+	  cessationOfOperation (5), 
+	  certificateHold (6), 
+	  removeFromCRL (8)
+	} 
+*/
+typedef TASN1Object TX509CRLReason;
+///////////////////////////////////////////////////////////////////////////////////////
+
+CRLReason, ALIAS, "CRLReason", SLIM_ASN1_ENUM
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* HoldInstructionCode ::= OBJECT IDENTIFIER */
+typedef TASN1Object TX509HoldInstructionCode;
+///////////////////////////////////////////////////////////////////////////////////////
+
+HoldInstructionCode, ALIAS, "HoldInstructionCode", SLIM_ASN1_OBJECT_IDENTIFIER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* InvalidityDate ::= GeneralizedTime */
+typedef TASN1Object TX509InvalidityDate;
+///////////////////////////////////////////////////////////////////////////////////////
+
+InvalidityDate, ALIAS, "InvalidityDate", SLIM_ASN1_GENERAL_TIME
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* CertificateIssuer ::= GeneralNames */
+typedef TX509GeneralNames TX509CertIssuer;
+///////////////////////////////////////////////////////////////////////////////////////
+
+CertificateIssuer, ALIAS, "CertificateIssuer", SLIM_X509_GeneralNames

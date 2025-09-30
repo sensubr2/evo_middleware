@@ -1,0 +1,36 @@
+<HTML>
+
+<HEAD>
+<LINK REL="stylesheet" TYPE="text/css" HREF="styles.css">
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+.NDS {color:green;}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.4.1.1. ABBR tag (Abbreviation)</h1>
+
+<ABBR>
+This abbreviation should be coloured silver and use a large Swiss font face.
+</ABBR>
+
+<br>
+<ABBR id="ttId" class="NDS" title="tt" dir="rtl" style="width:600; position:absolute">
+This abbreviation should be coloured green and use a large Swiss font face.
+</ABBR>
+<br>
+<br>
+<br>
+<p>
+<a id="prevId" href="index.htm">Return to index</a>
+</p>
+
+</BODY>
+</HTML>

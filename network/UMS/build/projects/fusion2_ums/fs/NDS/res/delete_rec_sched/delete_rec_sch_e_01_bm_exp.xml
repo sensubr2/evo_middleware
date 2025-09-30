@@ -1,0 +1,5 @@
+<BookingRequest>
+    <RequestType>RemoveBooking</RequestType>
+    <BookingId>1</BookingId>
+</BookingRequest>
+

@@ -1,0 +1,3 @@
+#!/bin/sh
+
+sh make.sh AMS_NXP_ARM9_LNUX_DARWIN_01 NDS_CUNIT=WITHOUT_CUNIT $*

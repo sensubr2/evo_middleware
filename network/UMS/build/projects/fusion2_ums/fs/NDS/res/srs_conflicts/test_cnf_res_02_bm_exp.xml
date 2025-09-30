@@ -1,0 +1,5 @@
+<TestConflictRes>
+    <SessionHandle>5</SessionHandle>
+    <BookingId>aaa</BookingId>
+    <BookingId>bbbb</BookingId>
+</TestConflictRes>

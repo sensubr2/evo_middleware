@@ -1,0 +1,3 @@
+#! /bin/sh
+
+sh make.sh PHI_STM_ST20_OS20_GNS_01 NDS_CUNIT=WITHOUT_CUNIT NDS_BOOT_PROCESS=tests $*

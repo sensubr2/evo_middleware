@@ -1,0 +1,6 @@
+<u:BrowseResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:2">
+<Result>&lt;DIDL-Lite xmlns=&quot;urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/&quot; xmlns:upnp=&quot;urn:schemas-upnp-org:metadata-1-0/upnp/&quot; xmlns:vx=&quot;urn:schemas-nds-com:metadata-1-0&quot; xmlns:dc=&quot;http://purl.org/dc/elements/1.1/&quot;&gt;&lt;container id=&quot;\Home Network\Albums\Madonna&quot; parentID=&quot;\Home Network\Albums&quot; childCount=&quot;10&quot; restricted=&quot;0&quot; searchable=&quot;0&quot;&gt;&lt;dc:title&gt;Madonna Albums&lt;/dc:title&gt;&lt;upnp:class&gt;object.container&lt;/upnp:class&gt;&lt;upnp:artist&gt;Madonna&lt;/upnp:artist&gt;&lt;upnp:genre&gt;Pop&lt;/upnp:genre&gt;&lt;/container&gt;&lt;container id=&quot;\Home Network\Albums\Tiesto&quot; parentID=&quot;\Home Network\Albums&quot; childCount=&quot;3&quot; restricted=&quot;0&quot; searchable=&quot;0&quot;&gt;&lt;dc:title&gt;Tiesto Albums&lt;/dc:title&gt;&lt;upnp:class&gt;object.container&lt;/upnp:class&gt;&lt;upnp:artist&gt;Tiesto&lt;/upnp:artist&gt;&lt;upnp:genre&gt;Trance&lt;/upnp:genre&gt;&lt;/container&gt;&lt;/DIDL-Lite&gt;</Result>
+<NumberReturned>2</NumberReturned>
+<TotalMatches>4</TotalMatches>
+<UpdateID>0</UpdateID>
+</u:BrowseResponse>

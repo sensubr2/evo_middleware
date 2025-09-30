@@ -1,0 +1,40 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/util/hash/src/Smakefile	$Revision: 1.1 $	$Date: 2004/10/27 15:57:31 $	Canal+Technologies"
+NOP
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwNetUtilHash\"
+
+MYINCFLAGS=	\
+	$(INC_ROOT)	\
+	$(INC_LEVEL0)
+
+SFE=	\
+	hash.c
+
+SFI=
+
+SF=	$(SFE) $(SFI)
+
+SFSTATIC=
+
+SFUNUSED=
+
+OF=	$(SF:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SFSTATIC))
+ProtoExport($(PROTOMHWUTILHASH),$(SFE))
+#endif
+
+Archive(mhwnetutilhash,$(OF),NULL,$(SF))
+
+InstallLib(mhwnetutilhash)
+
+#if GEN_NET_PROT
+Install($(PROTOMHWUTILHASH),$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+
+Depend($(SF))
+
+Source(src,$(SF) $(SFUNUSED))

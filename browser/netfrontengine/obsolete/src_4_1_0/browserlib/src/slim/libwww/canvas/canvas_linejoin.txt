@@ -1,0 +1,19 @@
+<?signature CNVSLJ>
+<?generate-name-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TCanvasLineJoinInfo>
+<?dict-hash-size 4>
+
+%#include <slim/libeagle.h>
+% 
+%typedef struct TCanvasLineJoinInfo_ TCanvasLineJoinInfo;
+%struct TCanvasLineJoinInfo_{
+%				TToken   fBase;
+%				slim_int fLineJoin;
+%};
+%
+
+miter	SLIM_EAGLE_STROKE_JOIN_MITER
+bevel	SLIM_EAGLE_STROKE_JOIN_BEVEL
+round	SLIM_EAGLE_STROKE_JOIN_ROUND

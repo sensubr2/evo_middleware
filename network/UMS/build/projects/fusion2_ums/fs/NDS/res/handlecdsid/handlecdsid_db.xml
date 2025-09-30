@@ -1,0 +1,39 @@
+<database>
+  <container_list>
+    <container>
+      <name>PVR</name>
+        <item_list>
+          <item restricted="1" locator="1.2.3">
+            <properties>
+              <dc:title>Eastenders</dc:title>
+              <upnp:class>object.item.videoItem</upnp:class>
+              <res size="83456" protocolInfo="http-get:*:video/mp2:*">http://10.20.30.40/enders.mp2</res>
+              <upnp:payPerView>0</upnp:payPerView>
+            </properties>
+          </item>
+          <item restricted="0" locator="1.2.5">
+            <properties>
+              <dc:title>Friends</dc:title>
+              <upnp:class>object.item.videoItem</upnp:class>
+              <upnp:programID>13579</upnp:programID>
+              <res size="152436" protocolInfo="http-get:*:video/mp2:*">http://10.0.0.1/friends.mp2</res>
+              <res size="945634" protocolInfo="http-get:*:video/mp4:*">http://10.0.0.1/friends.mp4</res>
+            </properties>
+          </item>
+        </item_list>
+      </container>
+	  	<container> 
+		<name>TUNER</name>
+		  <item_list>
+		  <item restricted="0" locator="1.2.3">
+		      <properties>
+				  <dc:title>SKY</dc:title>
+				  <upnp:class>object.item.videoItem.videoBroadcast</upnp:class>
+				  <upnp:channelId>101</upnp:channelId>				
+			  </properties>
+		  </item>
+		  </item_list>
+		 </container>
+  </container_list>
+</database>
+

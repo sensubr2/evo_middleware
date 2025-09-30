@@ -1,0 +1,54 @@
+
+<?signature WMLEL>
+<?base-dir ../../..>
+<?header-dir slim/private/www/ml/wml>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case ignore>
+<?generate-case-find 1>
+<?token-item-type TWMLElementInfo>
+<?dict-hash-size 32>
+
+%#include <slim/www/ml/wml/wmldecl.h>
+%
+
+a	     
+access	     
+anchor	     
+b	     
+big	     
+br	     
+card	     
+do	     
+em	     
+fieldset     
+go	     
+head	    
+i	     
+img	     
+input	     
+meta	     
+noop	     
+onevent	     
+optgroup     
+option	     
+p	     
+postfield    
+pre	     
+prev	     
+refresh	     
+select	     
+setvar	     
+small	     
+strong	     
+table	     
+td	     
+template     
+timer	     
+tr	     
+u	     
+wml	     
+
+#for WML Loose extension
+hr
+font

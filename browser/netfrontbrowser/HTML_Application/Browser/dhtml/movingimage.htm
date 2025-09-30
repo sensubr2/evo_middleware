@@ -1,0 +1,57 @@
+<html>
+<head>
+<script type="text/javascript">
+var i=1
+function starttimer()
+{
+document.getElementById('myimage').style.position="relative";
+document.getElementById('myimage').style.left=+i;
+
+document.getElementById('myimage1').style.position="absolute";
+document.getElementById('myimage1').style.left=+i;
+
+i++;
+timer=setTimeout("starttimer()",10);
+}
+function stoptimer()
+{
+clearTimeout(timer);
+}
+
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</script>
+<style>
+body{font-family:arial;}
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+a:hover{color:cyan}
+td.menu{background:#282828}
+
+table.nav
+{
+background:gray;
+position:relative;
+font: bold 80% arial;
+top:0px;
+left:-135px;
+margin-left:3px;
+}
+H1 {
+color:Orange;}
+</style>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" onload="starttimer();applyFocus();" onunload="stoptimer()">
+<H1>1.5.3 Moving Image </H1>
+<img style="left:20;top:50;" id="myimage" src="smiley.gif" width="32" height="32" />
+<img style="left:40;top:90;" id="myimage1" src="smiley.gif" width="32" height="32" />
+<br> </br>
+<br> </br>
+<br> </br>
+<br> </br>
+	Return to <a id="prevId" HREF="index.htm">Previous Index</a>
+</body>
+</html>
+

@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+
+<!--
+###
+### unicode.bkl
+###   unicode module library
+###
+### Copyright(c) 2009 ACCESS CO., LTD.
+### All rights are reserved by ACCESS CO., LTD., whether the whole or
+### part of the source code including any modifications.
+-->
+
+<makefile>
+
+	<!-- LIBRARY_DEPEND_MODULES is modules list which this module depends -->
+	<!-- with.  Module names are written in build_essentials/modules.txt. -->
+	<set var="LIBRARY_DEPEND_MODULES">clib</set>
+
+	<lib id="libunicode" template="template_base,template_unicode_include">
+		<libname>$(id)</libname>
+
+		<!-- Lists include other modules pathes. -->
+		<!-- Each tag has one path               -->
+		<include>$(SII_PATH)/unicode/src</include>
+
+		<sources>$(fileList(SII_PATH + '/unicode/src/*.c'))</sources>
+
+		<headers>$(fileList(SII_PATH + '/unicode/src/sii/*.h'))</headers>
+		<headers>$(fileList(SII_PATH + '/unicode/include/sii/*.h'))</headers>
+	</lib>
+
+	<if cond="MODULENAME in ['unicode', 'allunittest']">
+		<exe id="application_unicodetest" template="template_unicode_include,template_unicode_depends,template_app">
+			<exename>ploomtest_unicode</exename>
+			<sources>$(fileList([SII_PATH + '/unicode/test/*.c']))</sources>
+			<sources>$(fileList([SII_PATH + '/unicode/test/_autocreate/*.c']))</sources>
+			<include>$(SII_PATH)/unicode/src</include>
+			<include>$(SII_PATH)/unicode/include</include>
+
+			<headers>$(fileList([SII_PATH + '/unicode/test/*.h']))</headers>
+		</exe>
+
+		<if cond="FORMAT in ['msvc', 'gnu']">
+			<action id="unicodetest" template="template_unittest">
+			</action>
+		</if>
+	</if>
+
+</makefile>

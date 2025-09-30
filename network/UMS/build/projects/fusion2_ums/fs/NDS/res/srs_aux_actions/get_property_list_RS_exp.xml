@@ -1,0 +1,7 @@
+<!-- This file was manually generated -->
+
+<u:GetPropertyListResponse xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<PropertyList>srs:@id,srs:title,srs:class,srs:priority,srs:desiredPriority,srs:desiredPriority@type,srs:recordDestination,srs:recordDestination@mediaType,srs:recordDestination@preference,srs:desiredRecordQuality,srs:desiredRecordQuality@type,srs:cdsReference@link,srs:scheduledCDSObjectID,srs:scheduleState,srs:scheduleState@currentErrors,srs:abnormalTasksExist,srs:currentRecordTaskCount,srs:scheduledProgramCode,srs:scheduledProgramCode@type,srs:matchingID,srs:matchingID@type,srs:durationLimit,srs:durationLimit@effect,srs:scheduledStartDateTime,srs:scheduledDuration,srs:totalDesiredRecordTasks,srs:activePeriod,srs:additionalStatusInfo,dc:title,upnp:class,upnp:channelID,upnp:channelNr,dc:description,upnp:programID,upnp:genre</PropertyList>
+</u:GetPropertyListResponse>
+
+

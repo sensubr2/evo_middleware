@@ -1,0 +1,53 @@
+<HTML>
+<HEAD>
+<SCRIPT TYPE="text/javascript">
+function getUrlParam(name)
+{
+	var search = name + "=";
+	if (document.location.search.length > 0) // if there are any path entries
+	{
+		var offset = document.location.search.indexOf(search);
+		if (offset != -1) // if entry exists
+		{
+			//set index of beginning of value
+			offset += search.length;
+
+			//set index of end of entry value
+			var end = document.location.search.indexOf("&", offset);
+			if (end == -1) end = document.location.search.length;
+			return unescape(document.location.search.substring(offset, end));
+		}
+	}
+	return "";
+}
+</SCRIPT>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00">
+<H1>Received Data from Page</H1>
+
+<P>The data you entered in the previous page should now be displayed below.</P>
+
+<TABLE BORDER=1>
+<TR>
+	<TD>Name: </TD>
+	<TD STYLE="background-color: yellow; color: red">
+		<SCRIPT TYPE="text/javascript">
+			var value = getUrlParam("Input");
+			document.writeln(value.length ? value :  "-");
+		</SCRIPT>
+	</TD>
+</TR>
+<TR>
+	<TD>Number: </TD>
+	<TD STYLE="background-color: yellow; color: red">
+		<SCRIPT TYPE="text/javascript">
+			var value = getUrlParam("Number");
+			document.writeln(value.length ? value : "-");
+		</SCRIPT>
+	</TD>
+</TR>
+</TABLE>
+<P><A HREF="index.htm">Return to Previous Index</A></P>
+</BODY>
+</HTML>

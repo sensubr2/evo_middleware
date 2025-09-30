@@ -1,0 +1,114 @@
+<html>
+<body bgcolor="black" TEXT="orange">
+
+<div style="position:absolute;left:40px;top:10px">
+<H1> ./Animagik/Animation/Basic Animation/Clip Effect </H1>
+</div>
+
+<script type="text/javascript" src="file:/NDS_EXT/import.js"> </script>
+<script>
+
+    var canvasIns,
+        animagikIns;
+
+    var srcRect,
+        destRect;
+
+    var canvasObj;
+
+    var effectConfig,
+        clipEffect;
+
+    var basicAnimationObj,
+        animatorObj;
+
+    var canvasCount = 0;
+
+    var KEY_OK = 13;
+
+    ndsImport("nds.graphics.*", ImportPackageListener);
+
+    function ImportPackageListener(packageName, state)
+    {
+        if (("nds.graphics.*" === packageName) && (0 == state))
+        {
+            InitTest();
+        }
+    }
+
+    function InitTest()
+    {
+        canvasIns   = nds.graphics.Canvas;
+        animagikIns = nds.graphics.Animagik;
+
+        canvasIns.registerStateChangeHandler(CanvasStateListener);
+        animagikIns.registerStateChangeHandler(AnimationStateListener);
+
+        srcRect  = new nds.graphics.Rect(0, 0, 640, 496);
+        destRect = new nds.graphics.Rect(40, 70, srcRect.width, srcRect.height);
+
+        canvasObj = canvasIns.createCanvas("file:/STB_FFS/yamaha_fz16_black.jpg", srcRect.width, srcRect.height);
+
+        basicAnimationObj = new nds.graphics.Animagik.BasicAnimation();
+        animatorObj       = new nds.graphics.Animagik.Animator(basicAnimationObj);
+
+        effectConfig = new nds.graphics.Animagik.EffectConfig(
+            new nds.graphics.Animagik.Source(canvasObj, srcRect),
+            destRect,
+            5000,
+            animagikIns.LOOP_PLAY_MODE_FORWARD,
+            animagikIns.PROGRESSION_TYPE_LINEAR,
+            -1,
+            true);
+
+        clipEffect = new nds.graphics.Animagik.ClipEffect(
+            new nds.graphics.Rect((destRect.x + srcRect.width) / 2,
+                (destRect.y + srcRect.height) / 2, destRect.x, destRect.y),
+            destRect);
+
+        effectConfig.setEffectList([clipEffect]);
+    }
+
+    function CanvasStateListener(IN_canvasJsObj)
+    {
+        if (1 <= ++canvasCount)
+        {
+            basicAnimationObj.configure(effectConfig);
+
+          //  animatorObj.setAnimationObj(basicAnimationObj);
+            animatorObj.start();
+
+            document.onkeydown = keyHandler;
+        }
+    }
+
+    function AnimationStateListener(IN_animationJsObj)
+    {
+    }
+
+    function keyHandler(event)
+    {
+        var defaultActionReq = false;
+
+        switch (event.keyCode)
+        {
+            case KEY_OK:
+            break;
+
+            default:
+                defaultActionReq = true;
+            break;
+        }
+
+        return defaultActionReq;
+    }
+
+</script>
+
+<div style="position:absolute;left:40px;top:550px">
+<H2>  </H2>
+</div>
+
+</body>
+</html>
+

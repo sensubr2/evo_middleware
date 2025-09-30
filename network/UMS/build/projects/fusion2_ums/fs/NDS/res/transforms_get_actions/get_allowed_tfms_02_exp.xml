@@ -1,0 +1,3 @@
+<u:GetAllowedTransformsResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:2">
+<AllowedTransforms>&lt;TransformList xmlns=&quot;urn:schemas-upnp-org:av:sat&quot; xmlns:xsd=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;urn:schemas-upnp-org:av:sat http://www.upnp.org/schemas/av/sat.xsd&quot;/&gt;</AllowedTransforms>
+</u:GetAllowedTransformsResponse>

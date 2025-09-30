@@ -1,0 +1,4 @@
+<!-- Disable Record Task recording -->
+<u:DisableRecordTask xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+  <RecordTaskID>RT:9999</RecordTaskID>
+</u:DisableRecordTask>

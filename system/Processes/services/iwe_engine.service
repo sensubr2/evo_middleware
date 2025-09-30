@@ -1,0 +1,35 @@
+#
+# Systemd service for starting browser process
+#
+
+[Unit]
+Description=Cisco IB BROWSER service
+After=middleware.service
+
+#Blink is packaged separately as a CMAF service (in .sqsh format) & this needs to be mounted before starting the browser.service 
+#Consequently, this file needs to be unmounted once the browser service has been stopped. So, we are using the BindsTo command to link 
+#browser and the mount file.
+BindsTo=mnt-squash-iwe.mount
+
+# To stop browser, after browser.service is stopped
+StopWhenUnneeded=true
+
+[Service]
+Type=notify
+# Restart is required as MW takes some time to intialise everything
+# This should be removed when MW comes as a seperate service
+Restart=on-failure
+RestartSec=10
+EnvironmentFile=/NDS/config/system.env
+# dbus.env is a system generated file. Refer "dbus.service"
+EnvironmentFile=/NDS/config/dbus.env
+# mnt-squash-iwe.mount will be run time generated & always points to '/mnt/squash/iwe'
+WorkingDirectory=/mnt/squash/iwe/bin
+ExecStart=/mnt/squash/iwe/bin/mor_WK_EVOLUTION "BROWSER"
+ExecStop=/bin/echo "Stopping BROWSER Process"
+KillMode=process
+LimitCORE=infinity
+StandardOutput=journal+console
+
+[Install]
+WantedBy=startup.target

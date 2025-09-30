@@ -1,0 +1,33 @@
+{
+	  "id": "lockedChannel.json",
+	  "$schema": "http://json-schema.org/draft-04/schema#",
+	  "description": "Schema for a locked channel",
+	  "type": "object",
+	  "properties": {
+		"channelId": {
+		  "type": "string",
+		  "description": "Channel ID"
+		},
+		"startTime": {
+		  "type": "string",
+		  "format": "date-time",
+		  "description": "The startTime for activating the lock. Applicable if isTimeLocked is set to true"
+		},
+		"duration": {
+		  "type": "string",
+		  "description": "Duration of active lock period"
+		},
+		"isTimeLocked": {
+		  "type": "boolean",
+		  "description": "Duration is applicable only if the locked channel is time locked"
+		},
+		"logicalChannelNumber": {
+		  "type": "string",
+		  "description": "Logical channel number of the channel"
+		    }
+	  },
+	  "required": [
+		  "channelId",
+		  "isTimeLocked"
+	  ]
+}

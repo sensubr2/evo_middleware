@@ -1,0 +1,6 @@
+<u:BrowseResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:2">
+<Result>&lt;DIDL-Lite xmlns=&quot;urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/&quot; xmlns:upnp=&quot;urn:schemas-upnp-org:metadata-1-0/upnp/&quot; xmlns:vx=&quot;urn:schemas-nds-com:metadata-1-0&quot; xmlns:dc=&quot;http://purl.org/dc/elements/1.1/&quot;&gt;&lt;item id=&quot;3@VIDEO:45:213:356&quot; restricted=&quot;1&quot; parentID=&quot;3&quot;&gt;&lt;dc:title&gt;X Factor&lt;/dc:title&gt;&lt;upnp:class&gt;object.item.videoItem&lt;/upnp:class&gt;&lt;res size=&quot;546765&quot; protocolInfo=&quot;http-get:*:video/mp4:*&quot;&gt;http://89.47.214.213/xfactor.mp4&lt;/res&gt;&lt;upnp:artist&gt;Various&lt;/upnp:artist&gt;&lt;upnp:genre&gt;Entertainment&lt;/upnp:genre&gt;&lt;dc:creator&gt;ITV&lt;/dc:creator&gt;&lt;/item&gt;&lt;/DIDL-Lite&gt;</Result>
+<NumberReturned>1</NumberReturned>
+<TotalMatches>1</TotalMatches>
+<UpdateID>4</UpdateID>
+</u:BrowseResponse>

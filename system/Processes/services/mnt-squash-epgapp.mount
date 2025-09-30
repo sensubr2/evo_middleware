@@ -1,0 +1,22 @@
+#
+# Systemd mount file for mounting epgapp applications
+#
+
+[Unit]
+Description=Mount downloaded applications
+
+After=middleware.service
+
+# To perfrom unmount, after epgapp.service is stopped
+StopWhenUnneeded=true
+
+[Mount]
+What=/mnt/flash/cmaf/squash/epgapp.sqsh
+Where=/mnt/squash/epgapp
+Type=squashfs
+Options=defaults
+DirectoryMode=0755
+
+[Install]
+WantedBy=startup.target
+

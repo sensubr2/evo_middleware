@@ -1,0 +1,4 @@
+<u:GetVolumeDB xmlns:u="urn:schemas-upnp-org:service:RenderingControl:2">
+<InstanceID>0</InstanceID>
+<Channel>25</Channel>
+</u:GetVolumeDB>

@@ -1,0 +1,88 @@
+<html>
+<head>
+<style>
+
+
+
+body{font-family:arial;}
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+a:hover{color:gray}
+td.menu{background:#282828}
+
+table.nav
+{
+background:gray;
+position:relative;
+font: bold 100% arial;
+top:0px;
+left:-205px;
+margin-left:3px;
+}
+H1 {
+color:Orange;}
+
+</style>
+<script type="text/javascript">
+var i=-135;
+var c=0;
+var intHide;
+var speed=20;
+function show_hide_menu()
+{
+if (c==0)
+	{
+	c=1;
+	clearInterval(intHide);
+	intShow=setInterval("show()",10);
+	}
+else
+	{
+	c=0;
+	clearInterval(intShow);
+	intHide=setInterval("hide()",10);
+	}
+}
+function show()
+{
+if (i<-12)
+	{
+	i=i+speed;
+	document.getElementById('myMenu').style.left=i;
+	}
+}
+function hide()
+{
+if (i>-135)
+	{
+	i=i-speed;
+	document.getElementById('myMenu').style.left=i;
+	}
+}
+
+function applyFocus() {
+	document.all["menuId"].focus();
+}
+</script>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" onload="applyFocus();show_hide_menu();">
+<h1>1.5 DHTML Menu </h1>
+<table id="myMenu" class="nav" width="330" >
+<tr><td class="menu">1.5.1 <a id="menuId" href="horizantalslidingmenu.htm">Horizantal Sliding Menu </a></td>
+<td rowspan="5" align="center" bgcolor="gray">M<br />E<br />N<br />U</td></tr>
+<!--tr><td class="menu">1.5.2 <a href="imagedhtml.htm">Image Slide Show </a></td></tr-->
+<tr><td class="menu">1.5.2 <a href="modifyingforms.htm">Modifying Forms </a></td></tr>
+<tr><td class="menu">1.5.3 <a href="movingimage.htm">Moving Image </a></td></tr>
+<tr><td class="menu">1.5.4 <a href="movingtext.htm">Moving Text </a></td></tr>
+<tr><td class="menu">1.5.5 <a href="scrollingmenu.htm">Scrolling Menu </a></td></tr>
+<tr><td class="menu">1.5.6 <a href="watermark.htm">Water Mark </a></td></tr>
+<tr><td class="menu">1.5.7 <a href="menudhtmltest.htm">Sliding Menu </a></td></tr>
+
+
+</table>
+<br> </br>
+
+Return to <a HREF="../browser.htm">Previous Index</a>
+</body>
+</html>

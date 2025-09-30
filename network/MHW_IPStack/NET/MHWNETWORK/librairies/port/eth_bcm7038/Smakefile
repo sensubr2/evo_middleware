@@ -1,0 +1,8 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/port/eth_smc91093/Smakefile	$Revision: 1.1 $	$Date: 2005/10/31 16:34:25 $	NDS Technologies France"
+NOP
+
+SUBDIRS=	\
+	src
+
+SubDirs($(SUBDIRS))

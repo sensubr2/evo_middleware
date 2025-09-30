@@ -1,0 +1,40 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>Field Tag Tests</title>
+<script type="text/javascript" src="smstextentry.js"></script>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["textId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.9.2.2. READONLY INPUT Tag </h1>
+
+<hr>
+
+<form NAME="myform" ACTION="testform" METHOD="post">
+  <h3>INPUT field test</h3>
+  <p><input id="textId" TYPE="text" NAME="text1" VALUE="default" SIZE="8" MAXLENGTH="16" READONLY> <br>
+  Here you should not see a cursor or be able to modify the contents.</p>
+  <h3>TEXTAREA field test</h3>
+  <p><textarea NAME="textarea1" COLS="40" ROWS="2" readonly>Default field contents here</textarea><br>
+  Same as before but a 40x2 text area instead.</p>
+</form>
+
+<hr>
+
+<p>Return to the <a HREF="index.htm">previous index</a>. </p>
+
+</body>
+</html>

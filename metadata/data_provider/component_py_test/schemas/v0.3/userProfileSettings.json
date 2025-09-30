@@ -1,0 +1,38 @@
+{
+    "id": "http://api.reference/userProfileSettings.schema",
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "description": "Schema for user profile settings",
+
+    "type": "object",
+
+    "properties": {
+    "uiLanguage" : {
+      "description" : "Language to use within the UI for display.  ISO 639-2 format.",
+      "type" : "string"
+    },
+    "subtitleLanguage" : {
+      "description" : "Prefered language to use when displaying subtitles.  ISO 639-2 format.",
+      "type" : "string"
+    },
+    "presentSubtitles" : {
+      "description" : "Flag to indicate if subtitles should be displayed by default when playing content.",
+      "type" : "boolean"
+    },
+    "subtitles" : {
+      "description" : "Boolean indicating if the hard of hearing subtitles is enabled for the profile",
+      "type" : "boolean"
+    },
+    "parentalRatingThreshold" : {
+      "description" : "The parental rating threshold set for this user.",
+      "type" : "integer"
+    },
+     "displayName": {
+      "description": "The display name for the user profile",
+      "type": "string"
+    }    
+
+    },
+    "required":[  
+      "parentalRatingThreshold"
+   ]
+}

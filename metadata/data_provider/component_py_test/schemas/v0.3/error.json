@@ -1,0 +1,31 @@
+{
+  "id": "http://api.reference/error.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for a Error response from the API",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "An identifier for this error.  May be used by the client to determine exactly what the error was and the client may be able to take appropriate action.  Consult the specific APIs for the list of possible error codes."
+    },
+    "errors": {
+      "type": "array",
+      "description": "A list of one or more developer orientated error messages explaining detail about the error",
+      "items": {
+        "type": "string"
+      }
+    },
+    "displayMessage": {
+      "description": "A message to display to the user about the error.  The message will be localised to the correct language for the user.  Only supplied for some error scenarios, see specific API endpoint documentation for details.",
+      "type": "string"
+    },
+    "data": {
+      "description": "Some API endpoint provide additional data to the client to understand or respond to the error.  The details of the data provided is specific to each API endpoint.",
+      "type": "object"
+    }
+  },
+  "required": [
+    "id",
+    "errors"
+  ]
+}

@@ -1,0 +1,1371 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="" />
+ <baseset name="BASESET">
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_NCM_CLIENT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_NCM_SERVER" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+  <file name="ncm.cfg">
+   <comment date="2011/05/30 15:37:26" text="" />
+   <section name="BEHAVIOUR">
+    <key name="ETHERNET_CABLE_PERIOD" type="INTEGER" value="1000">
+    </key>
+    <key name="ETHERNET_CABLE_PERIOD_MIN" type="INTEGER" value="100">
+    </key>
+    <key name="PPPD_WAIT_TIME" type="INTEGER" value="4294967295">
+     <comment date="2010/09/28 12:18:37" text="As there is a timeout in PPPD level, this time is no more needed." />
+    </key>
+    <key name="DHCP_WAIT_TIME" type="INTEGER" value="2000">
+     <comment date="2009/07/02 09:15:57" text="Wait time for DHCP in milliseconds during an apply action" />
+     <comment date="2010/09/28 12:18:37" text="Should be less than 30s if RETRY_APPLY_TILL_DHCP_SUCCEEDS is set to TRUE." />
+    </key>
+    <key name="DEFAULT_LAN_INTERFACE" type="STRING" value="eth0">
+    </key>
+    <key name="IS_UPNP_IGD_CLIENT_ENABLED" type="BOOLEAN" value="FALSE">
+     <comment date="2012/02/22 14:46:20" text="Used to indicate if IGD client is enabled or not" />
+    </key>
+    <key name="NB_OF_INTERFACES" type="INTEGER" value="2">
+    </key>
+   </section>
+   <section name="MEMORY_CONFIGURATION">
+    <key name="SERVER_NETWORK_CONF_MAX_NB" type="INTEGER" value="4">
+    </key>
+    <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="10">
+     <comment date="2011/02/11 15:18:37" text="Sylvain MARTIENNE: It is the max number of copies for internal interface structures in NCM: so it is the number of physical interfaces * 5 (max number of copies in the worst case) plus the NGI interfaces (which are never copied). For instance, on linux, we have 2 interfaces eth0 and lo. With 6 NGI interfaces, the number is 2*5+6=16." />
+    </key>
+    <key name="SERVER_ADDRESS_MAX_NB" type="INTEGER" value="12">
+    </key>
+    <key name="SERVER_POOL_NAME" type="STRING" value="NCM_SERVER_POOL">
+    </key>
+    <key name="SERVER_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+    <key name="SYSTEMUTIL_POOL_NAME" type="STRING" value="NCM_S_UTIL_POOL">
+    </key>
+    <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="4000">
+     <comment date="2011/10/12 17:39:09" text="This pool contains the allocated SYSTEMUTIL DList and DList Nodes." />
+    </key>
+    <key name="SYSTEMUTIL_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+    <key name="THREAD_POOL_NAME" type="STRING" value="NCM_S_THR_POOL">
+    </key>
+    <key name="THREAD_POOL_SIZE" type="INTEGER" value="33000">
+    </key>
+    <key name="THREAD_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+    <key name="CLIENT_POOL_NAME" type="STRING" value="NCM_CLIENT_POOL">
+    </key>
+    <key name="CLIENT_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+    <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="9">
+     <comment date="2011/02/11 16:38:09" text="Sylvain MARTIENNE: 2 routes * 4 max number of internal copies." />
+     <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+    </key>
+    <key name="SERVER_POOL_SIZE" type="INTEGER" value="31500">
+     <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+    </key>
+    <key name="SERVER_EVENT_MAX_NB" type="INTEGER" value="40">
+     <comment date="2013/05/23 18:31:39" text="Paul Vandenburie: increase to 40 events as this is the minimum for all projects." />
+    </key>
+    <key name="CLIENT_POOL_SIZE" type="INTEGER" value="10908">
+     <comment date="2011/07/22 18:58:54" text="Sylvain MARTIENNE: 60bytes + 4864bytes per session in one process. + 280*number of events to subcribe at the same time. In the baseset, we assume that there are only one session par process and 6 events at the same time." />
+     <comment date="2012/02/10 15:42:08" text="Vikas: In the baseset, we assume that there are two sessions per process and 4 events at the same time. So, 10908 = 60+2*(4248 +588 +28 )+4*280." />
+    </key>
+    <key name="SERVER_PORT_MAPPING_MAX_NB" type="INTEGER" value="0">
+     <comment date="2011/06/09 17:51:38" text="Number of possible Port Mapping in configuration and session copies. Set to 0 if Port Mapping functionnality is not used. A Port Mapping entry is around 405 bytes." />
+    </key>
+   </section>
+   <section name="TRACE_LEVEL">
+    <key name="TRACE_LEVEL_SERVER" type="INTEGER" value="0x0000019F">
+    </key>
+    <key name="TRACE_LEVEL_CLIENT" type="INTEGER" value="0x0000019F">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="NCM_SERVER_MAIN_THREAD_NAME" type="STRING" value="NCM_SERVER_MAIN">
+    </key>
+    <key name="NCM_SERVER_MAIN_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="NCM_SERVER_MAIN_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="NCM_SERVER_APPLY_THREAD_NAME" type="STRING" value="NCM_SERVER_APPLY">
+    </key>
+    <key name="NCM_SERVER_APPLY_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="NCM_SERVER_APPLY_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="NCM_SERVER_XNET_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="NCM_SERVER_XWIFI_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="NCM_SERVER_NGI_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+   </section>
+   <section name="DHCP">
+    <key name="DHCP_IS_CLIENT_ID_SENT" type="BOOLEAN" value="FALSE">
+     <comment date="2010/12/09 19:07:46" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 61 - Client identifier. If the key DHCP_CLIENT_ID_VALUE is present in the same section DHCP, NCM takes the string as the value of the Client identifier option. Else, NCM automatically computes the value from the MAC address as descrives in the RFC2132." />
+    </key>
+    <key name="DHCP_IS_VENDOR_ID_SENT" type="BOOLEAN" value="FALSE">
+     <comment date="2010/12/09 19:16:50" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 60 - Vendor class identifier. The key DHCP_VENDOR_ID_VALUE (which is a string) in the same section DHCP is taken by NCM as the value of the Vendor Class identifier option." />
+    </key>
+    <key name="DHCP_IS_VENDOR_ID_REQUIRED" type="BOOLEAN" value="FALSE">
+     <comment date="2010/12/09 19:51:50" text="If TRUE, NCM configures DHCP to request to the DHCP server the Vendor encapsulate option which could contain the Vendor class identifier of the DHCPSERVER. DHCP client requests it to accept the OFFER from the DHCP server." />
+    </key>
+    <key name="DHCP_FILTER_OPT_NB_ENTRIES" type="INTEGER" value="0">
+     <comment date="2011/05/30 15:32:29" text="Number of DHCP_FILTER_OPT_x section entries NCM will read in this config file. Default value is: none." />
+    </key>
+    <key name="RETRY_APPLY_TILL_DHCP_SUCCEEDS" type="BOOLEAN" value="TRUE">
+     <comment date="2012/04/19 17:02:50" text="If TRUE, the DHCP will automatically retry to get a lease from the DHCPSERVER. It has been moved from the BEHAVIOUR section to the DHCP one." />
+    </key>
+   </section>
+   <section name="INTERFACE_1">
+    <key name="NAME" type="STRING" value="eth0">
+    </key>
+    <key name="IS_IGNORED" type="BOOLEAN" value="FALSE">
+     <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+    </key>
+    <key name="IS_HIDDEN" type="BOOLEAN" value="FALSE">
+     <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+    </key>
+    <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="TRUE">
+     <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+    </key>
+    <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="TRUE">
+     <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+    </key>
+   </section>
+   <section name="INTERFACE_2">
+    <key name="NAME" type="STRING" value="lo">
+    </key>
+    <key name="IS_IGNORED" type="BOOLEAN" value="FALSE">
+     <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+    </key>
+    <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+     <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+    </key>
+    <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+     <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+    </key>
+    <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+     <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+    </key>
+   </section>
+  </file>
+  <file name="ncm_default_factory.cfg">
+   <section name="CONFIGURATION">
+    <key name="NB_INTERFACE" type="INTEGER" value="2">
+    </key>
+    <key name="KEEP_ALL_BOOT_ROUTE" type="BOOLEAN" value="FALSE">
+     <comment date="2011/02/09 12:41:51" text="Sylvain MARTIENNE: At DMS level, the flags should be overridden by true in order to keep all host routes added by the dms_startup.sh" />
+    </key>
+    <key name="KEEP_BOOT_IPV4_DEFAULT_ROUTE" type="BOOLEAN" value="FALSE">
+     <comment date="2011/02/09 12:42:51" text="Sylvain MARTIENNE: No override is expected." />
+    </key>
+    <key name="KEEP_BOOT_IPV6_DEFAULT_ROUTE" type="BOOLEAN" value="FALSE">
+     <comment date="2011/02/09 12:43:16" text="Sylvain MARTIENNE: No override is expected." />
+    </key>
+    <key name="KEEP_BOOT_DNS" type="BOOLEAN" value="FALSE">
+     <comment date="2011/02/09 12:43:39" text="Sylvain MARTIENNE: No override is expected." />
+    </key>
+    <key name="NB_MOCA_INTERFACES" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="INTERFACE1">
+    <key name="NAME" type="STRING" value="eth0">
+    </key>
+    <key name="FLAGS" type="INTEGER" value="0x8042">
+    </key>
+    <key name="MTU" type="INTEGER" value="1500">
+    </key>
+    <key name="IS_STATELESS_ENABLE" type="BOOLEAN" value="FALSE">
+     <comment date="2011/10/26 10:26:58" text="Flag to enable /disable stateless autoconf on the interface" />
+    </key>
+    <key name="STATELESS_OPTIONS" type="INTEGER" value="0">
+    </key>
+    <key name="KEEP_IPV4_ADDRESS" type="BOOLEAN" value="FALSE">
+     <comment date="2011/02/09 12:48:16" text="Sylvain MARTIENNE: Should be overridden by true at DMS level in order to keep the addresses configured at boot time." />
+    </key>
+    <key name="KEEP_IPV6_ADDRESS" type="BOOLEAN" value="FALSE">
+     <comment date="2011/02/09 12:49:12" text="Sylvain MARTIENNE: No override is expected." />
+    </key>
+    <key name="NB_ADD_ADDRESS" type="INTEGER" value="0">
+    </key>
+    <key name="NB_DEL_ADDRESS" type="INTEGER" value="0">
+    </key>
+    <key name="IS_ENABLED" type="BOOLEAN" value="TRUE">
+    </key>
+   </section>
+   <section name="INTERFACE2">
+    <key name="NAME" type="STRING" value="lo">
+    </key>
+    <key name="FLAGS" type="INTEGER" value="0x0049">
+    </key>
+    <key name="KEEP_IPV4_ADDRESS" type="BOOLEAN" value="FALSE">
+    </key>
+    <key name="KEEP_IPV6_ADDRESS" type="BOOLEAN" value="FALSE">
+    </key>
+    <key name="ADD_ADDRESS_1" type="STRING" value="127.0.0.1/8">
+    </key>
+    <key name="NB_ADD_ADDRESS" type="INTEGER" value="1">
+    </key>
+    <key name="NB_DEL_ADDRESS" type="INTEGER" value="0">
+    </key>
+    <key name="IS_ENABLED" type="BOOLEAN" value="TRUE">
+    </key>
+   </section>
+   <section name="TIME_CONFIGURATION">
+    <key name="IS_SERVER_ENABLED" type="BOOLEAN" value="FALSE">
+     <comment date="2011/11/22 19:49:36" text="Set to true to activate the time server. Currently only NTP server is available." />
+    </key>
+    <key name="PERIOD" type="INTEGER" value="3600">
+     <comment date="2011/12/02 14:55:56" text="Synchronization period in seconds." />
+    </key>
+    <key name="REQUEST_TIMEOUT" type="INTEGER" value="3">
+     <comment date="2011/12/02 14:58:35" text="Timeout for a synchronization request in seconds." />
+    </key>
+    <key name="RETRY_DELAY" type="INTEGER" value="3">
+     <comment date="2011/12/02 14:59:17" text="Delay in seconds before retrying synchronization in case of failure." />
+    </key>
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="BSKYB_HD_PVR">
+   <file name="ncm.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="31">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="5500">
+      <comment date="2011/02/25 16:00:18" text="Sylvain MARTIENNE: 4000 from BASESET + (22 route nodes * 20bytes)=4440bytes" />
+      <comment date="2013/02/05 14:47:02" text="pevanden: increased to 5000 bytes to hande the new &quot;wlan0&quot; interface." />
+      <comment date="2013/02/27 17:49:35" text="Paul Vandenburie: Added 500 bytes to handle the WiFi events monitored by EPG." />
+     </key>
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="44300">
+      <comment date="2011/10/21 12:14:08" text="Paul VANDENBURIE: DMS must override it to 41580 bytes, in order to add 14580 bytes for additional routes." />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+      <comment date="2013/02/27 17:51:35" text="Paul Vandenburie: Added 2800 bytes to handle the WiFi events monitored by EPG." />
+     </key>
+     <key name="SERVER_ADDRESS_MAX_NB" type="INTEGER" value="14">
+      <comment date="2012/05/09 15:05:31" text="PVA: Added 2 addresses for BSKYB PPP interface." />
+     </key>
+     <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="20">
+      <comment date="2011/02/11 15:18:37" text="Sylvain MARTIENNE: It is the max number of copies for internal interface structures in NCM: so it is the number of physical interfaces * 5 (max number of copies in the worst case) plus the NGI interfaces (which are never copied). For instance, on linux, we have 2 interfaces eth0 and lo. With 6 NGI interfaces, the number is 2*5+6=16." />
+      <comment date="2012/09/28 12:12:41" text="Paul Vandenburie: Adding the wifi USB interface. We have 4 local interfaces, and no NGI: eth0, l0, tun0, wl0: 4*5=20." />
+     </key>
+     <key name="SERVER_EVENT_MAX_NB" type="INTEGER" value="40">
+      <comment date="2012/10/16 16:41:59" text="Paul Vandenburie: Added 10 events to handle WIFI events subscriptions." />
+      <comment date="2013/02/27 17:48:07" text="Paul Vandenburie: Added 10 more events for WiFi interface, as EPG is also listening to WiFi events." />
+     </key>
+    </section>
+    <section name="BEHAVIOUR">
+     <key name="RETRY_APPLY_TILL_DHCP_SUCCEEDS" type="BOOLEAN" value="TRUE">
+     </key>
+     <key name="NB_OF_INTERFACES" type="INTEGER" value="3">
+     </key>
+    </section>
+    <section name="INTERFACE_3">
+     <key name="NAME" type="STRING" value="tun0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+   </file>
+   <file name="ncm_default_factory.cfg">
+    <section name="INTERFACE3">
+     <key name="NAME" type="STRING" value="wlan0">
+     </key>
+     <key name="FLAGS" type="INTEGER" value="0x8043">
+     </key>
+     <key name="MTU" type="INTEGER" value="1500">
+     </key>
+     <key name="IS_STATELESS_ENABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/26 10:26:58" text="Flag to enable /disable stateless autoconf on the interface" />
+     </key>
+     <key name="STATELESS_OPTIONS" type="INTEGER" value="0">
+     </key>
+     <key name="KEEP_IPV4_ADDRESS" type="BOOLEAN" value="FALSE">
+      <comment date="2011/02/09 12:48:16" text="Sylvain MARTIENNE: Should be overridden by true at DMS level in order to keep the addresses configured at boot time." />
+     </key>
+     <key name="KEEP_IPV6_ADDRESS" type="BOOLEAN" value="FALSE">
+      <comment date="2011/02/09 12:49:12" text="Sylvain MARTIENNE: No override is expected." />
+     </key>
+     <key name="NB_ADD_ADDRESS" type="INTEGER" value="0">
+     </key>
+     <key name="NB_DEL_ADDRESS" type="INTEGER" value="0">
+     </key>
+     <key name="IS_ENABLED" type="BOOLEAN" value="FALSE">
+     </key>
+    </section>
+    <section name="CONFIGURATION">
+     <key name="NB_INTERFACE" type="INTEGER" value="3">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_HD_PVR_FOB">
+   <file name="ncm.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="31">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="5000">
+      <comment date="2011/02/25 16:00:18" text="Sylvain MARTIENNE: 4000 from BASESET + (22 route nodes * 20bytes)=4440bytes" />
+      <comment date="2013/02/05 14:47:02" text="pevanden: increased to 5000 bytes to hande the new &quot;wlan0&quot; interface." />
+     </key>
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="41000">
+      <comment date="2011/10/21 12:14:08" text="Paul VANDENBURIE: DMS must override it to 41580 bytes, in order to add 14580 bytes for additional routes." />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+      <comment date="2013/02/20 17:41:37" text="Paul Vandenburie: removed the WiFi interface. This free 5 allocators of 100 bytes = 500 bytes to be removed." />
+     </key>
+     <key name="SERVER_ADDRESS_MAX_NB" type="INTEGER" value="14">
+      <comment date="2012/05/09 15:05:31" text="PVA: Added 2 addresses for BSKYB PPP interface." />
+     </key>
+     <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="15">
+      <comment date="2011/02/11 15:18:37" text="Sylvain MARTIENNE: It is the max number of copies for internal interface structures in NCM: so it is the number of physical interfaces * 5 (max number of copies in the worst case) plus the NGI interfaces (which are never copied). For instance, on linux, we have 2 interfaces eth0 and lo. With 6 NGI interfaces, the number is 2*5+6=16." />
+      <comment date="2013/02/20 17:09:52" text="Paul Vandenburie: No WiFi interface for this profile, and no NGI: eth0, l0, tun0: 3*5=15." />
+     </key>
+     <key name="SERVER_EVENT_MAX_NB" type="INTEGER" value="40">
+      <comment date="2012/10/16 16:41:59" text="Paul Vandenburie: Added 10 events to handle WIFI events subscriptions." />
+      <comment date="2013/05/23 18:33:10" text="Paul Vandenburie: increase to 40 events to match the baseprofile minimum." />
+     </key>
+    </section>
+    <section name="BEHAVIOUR">
+     <key name="RETRY_APPLY_TILL_DHCP_SUCCEEDS" type="BOOLEAN" value="TRUE">
+     </key>
+     <key name="NB_OF_INTERFACES" type="INTEGER" value="3">
+     </key>
+    </section>
+    <section name="INTERFACE_3">
+     <key name="NAME" type="STRING" value="tun0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_PROACTIVE">
+   <file name="ncm.cfg">
+    <section name="BEHAVIOUR">
+     <key name="RETRY_APPLY_TILL_DHCP_SUCCEEDS" type="BOOLEAN" value="TRUE">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="CANAL_D_GATEWAY">
+   <file name="ncm.cfg">
+    <section name="DHCP">
+     <key name="DHCP_IS_CLIENT_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:07:46" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 61 - Client identifier. If the key DHCP_CLIENT_ID_VALUE is present in the same section DHCP, NCM takes the string as the value of the Client identifier option. Else, NCM automatically computes the value from the MAC address as descrives in the RFC2132." />
+     </key>
+    </section>
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="38500">
+      <comment date="2011/03/03 15:06:19" text="Paul VANDENBURIE: 26000 BASESET + (200*21 interfaces) + 500*4 routes." />
+      <comment date="2011/07/22 19:59:17" text="Sylvain MARTIENNE: BASESET changes from 26000 to 31000 (+5000)" />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+     <key name="CLIENT_POOL_SIZE" type="INTEGER" value="19516">
+      <comment date="2011/07/22 19:42:52" text="Sylvain MARTIENNE: A session is 1000bytes + 2880bytes. We have 3 sessions." />
+     </key>
+     <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="16">
+      <comment date="2011/02/11 15:41:45" text="We have 2 local interfaces plus 6 NGI ones: So 2*5 + 6 = 16." />
+     </key>
+     <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="13">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="6000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_GATEWAY">
+   <file name="ncm.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="46500">
+      <comment date="2011/03/03 15:06:19" text="Paul VANDENBURIE: 26000 BASESET + (200*21 interfaces) + 500*4 routes." />
+      <comment date="2011/09/02 10:39:31" text="Sylvain MARTIENNE: Add 5 interfaces for caching of DHCP ALG and WIFI. These interfaces are great as 200bytes. So, add 2000bytes." />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+     <key name="CLIENT_POOL_SIZE" type="INTEGER" value="30000">
+      <comment date="2011/10/14 17:10:33" text="Sylvain MARTIENNE: 60bytes + 4864bytes per session. We have 3 sessions" />
+      <comment date="2012/02/09 19:34:45" text="19516+4248+580+28+280+280 = 24932. We have 4 sessions." />
+      <comment date="2012/02/23 15:27:53" text="(5*4864)+4248+580+28+280+280 = 29796. We have 5 sessions: SPM, PAN, RNC, VRM, SDV." />
+     </key>
+     <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="36">
+      <comment date="2012/04/24 18:33:57" text="PVA - Interfaces: &quot;eth0&quot;, &quot;eth1&quot; (MoCA), &quot;br0&quot;, &quot;lo&quot;. Plus ignored interfaces: &quot;dummy&quot;, &quot;sit0&quot;." />
+      <comment date="2012/05/03 17:36:12" text="PVA - For the moment, NGI mocks are used. Keep enough interfaces for it." />
+     </key>
+     <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="13">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="7500">
+      <comment date="2012/07/09 15:11:00" text="PVA: Increase SU pool based on integration estimate. This pool includes XML needs for UPnP IGD." />
+     </key>
+     <key name="SERVER_PORT_MAPPING_MAX_NB" type="INTEGER" value="6">
+      <comment date="2011/06/09 17:53:22" text="6 Port Mapping entries: 3 in conf + 3 in session copy." />
+     </key>
+     <key name="SERVER_EVENT_MAX_NB" type="INTEGER" value="40">
+     </key>
+     <key name="SERVER_ADDRESS_MAX_NB" type="INTEGER" value="40">
+      <comment date="2012/05/02 15:41:35" text="PVA - The interface &quot;sit0&quot; is not correctly ignored, so its addresses are kept in memory." />
+     </key>
+    </section>
+    <section name="DHCP">
+     <key name="DHCP_IS_CLIENT_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:07:46" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 61 - Client identifier. If the key DHCP_CLIENT_ID_VALUE is present in the same section DHCP, NCM takes the string as the value of the Client identifier option. Else, NCM automatically computes the value from the MAC address as descrives in the RFC2132." />
+     </key>
+     <key name="DHCP_IS_VENDOR_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:16:50" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 60 - Vendor class identifier. The key DHCP_VENDOR_ID_VALUE (which is a string) in the same section DHCP is taken by NCM as the value of the Vendor Class identifier option." />
+     </key>
+     <key name="DHCP_IS_VENDOR_ID_REQUIRED" type="BOOLEAN" value="FALSE">
+      <comment date="2010/12/09 19:51:50" text="If TRUE, NCM configures DHCP to request to the DHCP server the Vendor encapsulate option which could contain the Vendor class identifier of the DHCPSERVER. DHCP client requests it to accept the OFFER from the DHCP server." />
+     </key>
+     <key name="DHCP_VENDOR_ID_VALUE" type="STRING" value="NDS-STB-GW">
+      <comment date="2012/05/31 13:09:18" text="This is the string value of the standard DHCP Vendor Class identifier option." />
+     </key>
+    </section>
+    <section name="BEHAVIOUR">
+     <key name="IS_UPNP_IGD_CLIENT_ENABLED" type="BOOLEAN" value="TRUE">
+      <comment date="2012/02/22 14:46:20" text="Used to indicate if IGD client is enabled or not" />
+     </key>
+     <key name="NB_OF_INTERFACES" type="INTEGER" value="5">
+     </key>
+     <key name="DEFAULT_LAN_INTERFACE" type="STRING" value="br0">
+     </key>
+    </section>
+    <section name="INTERFACE_1">
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+    </section>
+    <section name="INTERFACE_3">
+     <key name="NAME" type="STRING" value="eth1">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+    <section name="INTERFACE_4">
+     <key name="NAME" type="STRING" value="sit0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+    <section name="INTERFACE_5">
+     <key name="NAME" type="STRING" value="br0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier is present?" />
+     </key>
+    </section>
+   </file>
+   <file name="ncm_default_factory.cfg">
+    <section name="TIME_CONFIGURATION">
+     <key name="IS_SERVER_ENABLED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/11/22 19:49:36" text="Set to true to activate the time server. Currently only NTP server is available." />
+     </key>
+    </section>
+    <section name="MOCA_1">
+     <key name="NAME" type="STRING" value="eth1">
+     </key>
+     <key name="OPERATING_BAND" type="INTEGER" value="16">
+     </key>
+     <key name="ENABLE_SINGLE_CHANNEL_MODE" type="BOOLEAN" value="FALSE">
+     </key>
+     <key name="BEACON_CHANNEL" type="INTEGER" value="0">
+     </key>
+     <key name="CHANNEL_FREQUENCY" type="INTEGER" value="0">
+      <comment date="2012/10/08 11:43:49" text="When signgle channel mode is not enable, there is no default value for LOF. Set it to NULL (UNDEF) so MoCA helper will apply the default factory value." />
+     </key>
+     <key name="TABOO_START" type="INTEGER" value="54">
+      <comment date="2012/08/31 17:01:34" text="Lowest taboo freq is 1350Mhz. So START = 1350/25 = 54" />
+     </key>
+     <key name="IS_BRIDGING_ENABLED" type="BOOLEAN" value="FALSE">
+     </key>
+     <key name="IS_PREFERRED_NC" type="BOOLEAN" value="TRUE">
+     </key>
+     <key name="PASSWORD" type="STRING" value="58267419038249135">
+     </key>
+     <key name="IS_OSP_DEVICE" type="BOOLEAN" value="TRUE">
+     </key>
+     <key name="TABOO_MASK" type="INTEGER" value="0xAA000000">
+      <comment date="2012/08/31 17:02:05" text="Taboo freqs are 1350, 1400, 1450, 1500. So the mask is: 10101000000000000000000000000000" />
+     </key>
+    </section>
+    <section name="CONFIGURATION">
+     <key name="NB_MOCA_INTERFACES" type="INTEGER" value="1">
+     </key>
+     <key name="NB_INTERFACE" type="INTEGER" value="3">
+     </key>
+    </section>
+    <section name="INTERFACE1">
+     <key name="NAME" type="STRING" value="br0">
+     </key>
+    </section>
+    <section name="INTERFACE3">
+     <key name="NAME" type="STRING" value="eth1">
+     </key>
+     <key name="IS_ENABLED" type="BOOLEAN" value="FALSE">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_IPCLIENT">
+   <file name="ncm.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="46500">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+     <key name="CLIENT_POOL_SIZE" type="INTEGER" value="30000">
+     </key>
+     <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="36">
+      <comment date="2012/04/24 18:33:57" text="PVA - Interfaces: &quot;eth0&quot;, &quot;eth1&quot; (MoCA), &quot;br0&quot;, &quot;lo&quot;. Plus ignored interfaces: &quot;dummy&quot;, &quot;sit0&quot;." />
+      <comment date="2012/05/03 17:36:50" text="PVA - For the moment, NGI mocks are used. Keep enough interfaces for it." />
+     </key>
+     <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="13">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="7500">
+      <comment date="2012/07/09 15:12:40" text="PVA: Increase SU pool based on integration estimate. This pool includes XML needs for UPnP IGD." />
+     </key>
+     <key name="SERVER_PORT_MAPPING_MAX_NB" type="INTEGER" value="6">
+     </key>
+     <key name="SERVER_EVENT_MAX_NB" type="INTEGER" value="40">
+     </key>
+     <key name="SERVER_ADDRESS_MAX_NB" type="INTEGER" value="40">
+      <comment date="2012/05/02 15:41:35" text="PVA - The interface &quot;sit0&quot; is not correctly ignored, so its addresses are kept in memory." />
+     </key>
+    </section>
+    <section name="DHCP">
+     <key name="DHCP_IS_CLIENT_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:07:46" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 61 - Client identifier. If the key DHCP_CLIENT_ID_VALUE is present in the same section DHCP, NCM takes the string as the value of the Client identifier option. Else, NCM automatically computes the value from the MAC address as descrives in the RFC2132." />
+     </key>
+     <key name="DHCP_IS_VENDOR_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:16:50" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 60 - Vendor class identifier. The key DHCP_VENDOR_ID_VALUE (which is a string) in the same section DHCP is taken by NCM as the value of the Vendor Class identifier option." />
+     </key>
+     <key name="DHCP_IS_VENDOR_ID_REQUIRED" type="BOOLEAN" value="FALSE">
+      <comment date="2010/12/09 19:51:50" text="If TRUE, NCM configures DHCP to request to the DHCP server the Vendor encapsulate option which could contain the Vendor class identifier of the DHCPSERVER. DHCP client requests it to accept the OFFER from the DHCP server." />
+     </key>
+     <key name="DHCP_VENDOR_ID_VALUE" type="STRING" value="NDS-STB-IPC">
+     </key>
+    </section>
+    <section name="BEHAVIOUR">
+     <key name="IS_UPNP_IGD_CLIENT_ENABLED" type="BOOLEAN" value="TRUE">
+      <comment date="2012/02/22 14:46:20" text="Used to indicate if IGD client is enabled or not" />
+      <comment date="2012/02/22 14:46:20" text="Used to indicate if IGD client is enabled or not" />
+     </key>
+     <key name="NB_OF_INTERFACES" type="INTEGER" value="4">
+     </key>
+     <key name="DEFAULT_LAN_INTERFACE" type="STRING" value="eth1">
+     </key>
+    </section>
+    <section name="INTERFACE_1">
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+    </section>
+    <section name="INTERFACE_3">
+     <key name="NAME" type="STRING" value="eth1">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+    <section name="INTERFACE_4">
+     <key name="NAME" type="STRING" value="sit0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+   </file>
+   <file name="ncm_default_factory.cfg">
+    <section name="MOCA_1">
+     <key name="NAME" type="STRING" value="eth1">
+     </key>
+     <key name="OPERATING_BAND" type="INTEGER" value="16">
+     </key>
+     <key name="ENABLE_SINGLE_CHANNEL_MODE" type="BOOLEAN" value="FALSE">
+     </key>
+     <key name="BEACON_CHANNEL" type="INTEGER" value="0">
+     </key>
+     <key name="CHANNEL_FREQUENCY" type="INTEGER" value="0">
+      <comment date="2012/10/08 11:41:35" text="When signgle channel mode is not enable, there is no default value for LOF. Set it to NULL (UNDEF) so MoCA helper will apply the default factory value." />
+     </key>
+     <key name="TABOO_START" type="INTEGER" value="54">
+      <comment date="2012/08/31 16:59:49" text="Lowest taboo freq is 1350Mhz. So START = 1350/25 = 54" />
+     </key>
+     <key name="IS_BRIDGING_ENABLED" type="BOOLEAN" value="FALSE">
+     </key>
+     <key name="IS_PREFERRED_NC" type="BOOLEAN" value="FALSE">
+     </key>
+     <key name="PASSWORD" type="STRING" value="58267419038249135">
+     </key>
+     <key name="IS_OSP_DEVICE" type="BOOLEAN" value="TRUE">
+     </key>
+     <key name="TABOO_MASK" type="INTEGER" value="0xAA000000">
+      <comment date="2012/08/31 17:02:43" text="Taboo freqs are 1350, 1400, 1450, 1500. So the mask is: 10101000000000000000000000000000" />
+     </key>
+    </section>
+    <section name="CONFIGURATION">
+     <key name="NB_MOCA_INTERFACES" type="INTEGER" value="1">
+     </key>
+     <key name="NB_INTERFACE" type="INTEGER" value="3">
+     </key>
+    </section>
+    <section name="INTERFACE3">
+     <key name="NAME" type="STRING" value="eth1">
+      <comment date="2012/06/11 11:58:48" text="This interface is for MoCA.Name should be same as the name under MoCA section" />
+     </key>
+     <key name="IS_ENABLED" type="BOOLEAN" value="FALSE">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="IPV6_SUNRISE">
+   <file name="ncm.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="15">
+      <comment date="2011/02/11 15:18:37" text="Sylvain MARTIENNE: It is the max number of copies for internal interface structures in NCM: so it is the number of physical interfaces * 5 (max number of copies in the worst case) plus the NGI interfaces (which are never copied). For instance, on BSKYB_HD_PVR + IPv6, we have 3 interfaces eth0, dummy and lo with no NGI interface. So, the number is 3*5+0=15." />
+     </key>
+     <key name="SERVER_ADDRESS_MAX_NB" type="INTEGER" value="26">
+      <comment date="2011/06/22 18:04:43" text="Sylvain MARTIENNE: We have at least 3 addresses per interface (One IPv4, one link-local IPv6 address and one IPv6 global one). At the worst case, we can have 4 copies of each addresses. So, for BSKYB_HD_PVR with IPv6, we can have 3 addresses * 3 interfaces * 4 copies = 36. Indeed, the dummy won&apos;t be used, so no address (-3*4). = 24" />
+     </key>
+     <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="57">
+      <comment date="2011/06/22 18:14:04" text="Sylvain MARTIENNE: we start from the BSKYB_HD_PVR (don&apos;t take care about the sufix name of the profile SUNRISE).Then, IPv6 add further more  (one per address plus one default.) It becomes 54." />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+     </key>
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="61500">
+      <comment date="2011/06/23 19:52:05" text="+20bytes / address. +0bytes / interface +132o / route " />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="5500">
+     </key>
+    </section>
+    <section name="BEHAVIOUR">
+     <key name="NB_OF_INTERFACES" type="INTEGER" value="3">
+     </key>
+    </section>
+    <section name="INTERFACE_3">
+     <key name="NAME" type="STRING" value="sit0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+   </file>
+   <file name="ncm_default_factory.cfg">
+    <section name="INTERFACE2">
+     <key name="ADD_ADDRESS_2" type="STRING" value="::1/128">
+     </key>
+     <key name="NB_ADD_ADDRESS" type="INTEGER" value="2">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="PRODUCT_DVB_MH_HD_PVR">
+   <file name="ncm.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="16">
+      <comment date="2011/02/11 15:18:37" text="Sylvain MARTIENNE: On linux, we have 2 interfaces eth0 and lo. With 6 NGI interfaces, the number is 2*5+6=16." />
+     </key>
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="31500">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+     <key name="CLIENT_POOL_SIZE" type="INTEGER" value="19516">
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="4120">
+      <comment date="2011/02/25 16:01:47" text="Sylvain MARTIENNE: 4000 BASESET + (6 interface nodes * 20bytes)=4120bytes" />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="PRODUCT_XSI_HD_PVR">
+  </profile>
+  <profile name="ROGERS_GATEWAY">
+   <comment date="2012/04/24 17:28:04" text="PVA - Configuration herits from COGECO_GATEWAY." />
+   <file name="ncm.cfg">
+    <section name="DHCP">
+     <key name="DHCP_IS_CLIENT_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2012/05/31 13:04:26" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 61 - Client identifier. If the key DHCP_CLIENT_ID_VALUE is present in the same section DHCP, NCM takes the string as the value of the Client identifier option. Else, NCM automatically computes the value from the MAC address as descrives in the RFC2132." />
+     </key>
+     <key name="DHCP_IS_VENDOR_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2012/05/31 13:08:11" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 60 - Vendor class identifier. The key DHCP_VENDOR_ID_VALUE (which is a string) in the same section DHCP is taken by NCM as the value of the Vendor Class identifier option." />
+     </key>
+     <key name="DHCP_VENDOR_ID_VALUE" type="STRING" value="NDS-STB-GW">
+      <comment date="2012/05/31 13:09:01" text="This is the string value of the standard DHCP Vendor Class identifier option." />
+     </key>
+     <key name="DHCP_IS_VENDOR_ID_REQUIRED" type="BOOLEAN" value="FALSE">
+      <comment date="2012/05/31 13:18:31" text="If TRUE, NCM configures DHCP to request to the DHCP server the Vendor encapsulate option which could contain the Vendor class identifier of the DHCPSERVER. DHCP client requests it to accept the OFFER from the DHCP server." />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="ROGERS_IPCLIENT">
+   <comment date="2012/04/24 17:28:45" text="PVA - Configuration herits from COGECO_IPCLIENT." />
+   <file name="ncm.cfg">
+    <section name="BEHAVIOUR">
+     <key name="DEFAULT_LAN_INTERFACE" type="STRING" value="eth2">
+     </key>
+     <key name="NB_OF_INTERFACES" type="INTEGER" value="6">
+     </key>
+    </section>
+    <section name="INTERFACE_1">
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+    </section>
+    <section name="INTERFACE_3">
+     <key name="NAME" type="STRING" value="eth1">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+    <section name="INTERFACE_4">
+     <key name="NAME" type="STRING" value="eth2">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+    <section name="INTERFACE_5">
+     <key name="NAME" type="STRING" value="sit0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+    <section name="INTERFACE_6">
+     <key name="NAME" type="STRING" value="dummy0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+    <section name="DHCP">
+     <key name="DHCP_VENDOR_ID_VALUE" type="STRING" value="NDS-STB-IPC">
+     </key>
+     <key name="DHCP_IS_CLIENT_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:07:46" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 61 - Client identifier. If the key DHCP_CLIENT_ID_VALUE is present in the same section DHCP, NCM takes the string as the value of the Client identifier option. Else, NCM automatically computes the value from the MAC address as descrives in the RFC2132." />
+     </key>
+     <key name="DHCP_IS_VENDOR_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:16:50" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 60 - Vendor class identifier. The key DHCP_VENDOR_ID_VALUE (which is a string) in the same section DHCP is taken by NCM as the value of the Vendor Class identifier option." />
+     </key>
+     <key name="DHCP_IS_VENDOR_ID_REQUIRED" type="BOOLEAN" value="FALSE">
+      <comment date="2010/12/09 19:51:50" text="If TRUE, NCM configures DHCP to request to the DHCP server the Vendor encapsulate option which could contain the Vendor class identifier of the DHCPSERVER. DHCP client requests it to accept the OFFER from the DHCP server." />
+     </key>
+    </section>
+   </file>
+   <file name="ncm_default_factory.cfg">
+    <section name="INTERFACE1">
+     <key name="NAME" type="STRING" value="eth2">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="SKIT_HD_PVR">
+   <file name="ncm.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <comment date="2012/02/10 15:49:11" text="Vikas: Deleted Key CLIENT_POOL_SIZE, as value was comparable to (less than) baseset value." />
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="4440">
+      <comment date="2011/02/25 16:02:58" text="Sylvain MARTIENNE: 4000 BASESET+(22 route nodes*20bytes)=4440bytes" />
+     </key>
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="34500">
+      <comment date="2011/07/22 19:54:47" text="Sylvain MARTIENNE: 22 more routes needed 3000bytes more." />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+    </section>
+    <section name="BEHAVIOUR">
+     <key name="RETRY_APPLY_TILL_DHCP_SUCCEEDS" type="BOOLEAN" value="TRUE">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="SKYD_HD_PVR">
+   <file name="ncm.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="27500">
+      <comment date="2011/07/22 19:56:32" text="Sylvain MARTIENNE: 10 events less is 2000bytes less. Less the PPP management at 2000bytes. 31000-4000=27000bytes" />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+     <key name="SERVER_ADDRESS_MAX_NB" type="INTEGER" value="15">
+      <comment date="2013/02/06 10:40:01" text="pevanden: Increased from 12 to 15 to include the DMS address." />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="SKYNZ_HD_PVR">
+   <file name="ncm.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <comment date="2012/02/10 15:49:11" text="Vikas: Deleted Key CLIENT_POOL_SIZE, as value was comparable to (less than) baseset value." />
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="4440">
+      <comment date="2011/02/25 16:02:58" text="Sylvain MARTIENNE: 4000 BASESET+(22 route nodes*20bytes)=4440bytes" />
+     </key>
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="34500">
+      <comment date="2011/07/22 19:54:47" text="Sylvain MARTIENNE: 22 more routes needed 3000bytes more." />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+    </section>
+    <section name="BEHAVIOUR">
+     <key name="RETRY_APPLY_TILL_DHCP_SUCCEEDS" type="BOOLEAN" value="TRUE">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="STAR">
+   <file name="ncm.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="31">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="4440">
+      <comment date="2011/02/25 16:00:18" text="Sylvain MARTIENNE: 4000 from BASESET + (22 route nodes * 20bytes)=4440bytes" />
+     </key>
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="41500">
+      <comment date="2011/10/21 12:14:08" text="Paul VANDENBURIE: DMS must override it to 41580 bytes, in order to add 14580 bytes for additional routes." />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+    </section>
+    <section name="BEHAVIOUR">
+     <key name="RETRY_APPLY_TILL_DHCP_SUCCEEDS" type="BOOLEAN" value="TRUE">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="SUNRISE">
+   <file name="ncm.cfg">
+    <section name="DHCP">
+     <key name="DHCP_IS_CLIENT_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:07:46" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 61 - Client identifier. If the key DHCP_CLIENT_ID_VALUE is present in the same section DHCP, NCM takes the string as the value of the Client identifier option. Else, NCM automatically computes the value from the MAC address as descrives in the RFC2132." />
+     </key>
+    </section>
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="38500">
+      <comment date="2011/03/03 15:06:19" text="Paul VANDENBURIE: 26000 BASESET + (200*21 interfaces) + 500*4 routes." />
+      <comment date="2011/07/22 19:59:17" text="Sylvain MARTIENNE: BASESET changes from 26000 to 31000 (+5000)" />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+     <key name="CLIENT_POOL_SIZE" type="INTEGER" value="19516">
+      <comment date="2011/07/22 19:42:52" text="Sylvain MARTIENNE: A session is 1000bytes + 2880bytes. We have 3 sessions." />
+     </key>
+     <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="16">
+      <comment date="2011/02/11 15:41:45" text="We have 2 local interfaces plus 6 NGI ones: So 2*5 + 6 = 16." />
+     </key>
+     <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="13">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="6000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="UPC_GATEWAY">
+   <file name="ncm.cfg">
+    <section name="BEHAVIOUR">
+     <key name="NB_OF_INTERFACES" type="INTEGER" value="4">
+     </key>
+     <key name="DEFAULT_LAN_INTERFACE" type="STRING" value="br0">
+     </key>
+    </section>
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="63500">
+      <comment date="2011/03/03 15:06:19" text="Paul VANDENBURIE: 26000 BASESET + (200*21 interfaces) + 500*4 routes." />
+      <comment date="2011/07/22 20:00:22" text="Sylvain MARTIENNE: BASESET changes from 26000 to 31000 (+5000)" />
+      <comment date="2011/09/02 10:39:31" text="Sylvain MARTIENNE: Add 5 interfaces for caching of DHCP ALG and WIFI. These interfaces are great as 200bytes. So, add 2000bytes." />
+      <comment date="2012/07/12 10:29:12" text="Sylvain MARTIENNE: Add 10 events + 24 addresses + associated SYSTEMUTIL nodes for IPv6." />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+     <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="36">
+      <comment date="2011/02/11 15:41:45" text="We have 5 local interfaces plus 6 NGI ones: So 5*5 + 3 + 4*2 = 36. Now, NGI DHCL_ALG and WIFI are cached. So 4 NGI interfaces will be described in the session config." />
+     </key>
+     <key name="CLIENT_POOL_SIZE" type="INTEGER" value="20076">
+      <comment date="2012/01/18 17:36:19" text="PVA - Due to CQ1134500, increase the client mem size from 19516 to 20056 bytes (+540). This is to allocate the two PM events before monitoring." />
+      <comment date="2012/02/09 19:34:08" text="20076 = 19516+2*280" />
+     </key>
+     <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="13">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="6500">
+      <comment date="2012/07/12 10:29:12" text="Sylvain MARTIENNE: Add 500bytes for the nodes of 24 more addresses and 10 events requested by IPv6." />
+     </key>
+     <key name="SERVER_PORT_MAPPING_MAX_NB" type="INTEGER" value="6">
+      <comment date="2011/06/09 17:53:22" text="6 Port Mapping entries: 3 in conf + 3 in session copy." />
+     </key>
+     <key name="SERVER_EVENT_MAX_NB" type="INTEGER" value="60">
+      <comment date="2012/07/12 10:29:12" text="Sylvain MARTIENNE: Add 10 events (5 clients on GNS and GNU v6)." />
+      <comment date="2012/12/20 10:07:55" text="pevanden: add more 10 events as SPM listen to WIFI events." />
+     </key>
+     <key name="SERVER_ADDRESS_MAX_NB" type="INTEGER" value="36">
+      <comment date="2012/07/12 10:29:12" text="Sylvain MARTIENNE: Add 24 addresses for the IPv6 support : (3 (Link-Local, Unique Local, Unique Global) addresses on br0 + 1 on loopback) * 6 copies in worst case (1 in new conf, 1 in running conf, 1 in session conf, 1 in temporarily fallback conf, 1 in status cache and 1 in temporarily deletion action)." />
+     </key>
+    </section>
+    <section name="DHCP">
+     <key name="DHCP_IS_CLIENT_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:07:46" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 61 - Client identifier. If the key DHCP_CLIENT_ID_VALUE is present in the same section DHCP, NCM takes the string as the value of the Client identifier option. Else, NCM automatically computes the value from the MAC address as descrives in the RFC2132." />
+     </key>
+     <key name="DHCP_IS_VENDOR_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:16:50" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 60 - Vendor class identifier. The key DHCP_VENDOR_ID_VALUE (which is a string) in the same section DHCP is taken by NCM as the value of the Vendor Class identifier option." />
+     </key>
+     <key name="DHCP_VENDOR_ID_VALUE" type="STRING" value="STB-UPC-Int">
+      <comment date="2010/12/09 19:50:13" text="This is the string value of the standard DHCP Vendor Class identifier option." />
+     </key>
+     <key name="DHCP_IS_VENDOR_ID_REQUIRED" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:51:50" text="If TRUE, NCM configures DHCP to request to the DHCP server the Vendor encapsulate option which could contain the Vendor class identifier of the DHCPSERVER. DHCP client requests it to accept the OFFER from the DHCP server." />
+     </key>
+     <key name="DHCP_FILTER_OPT_NB_ENTRIES" type="INTEGER" value="1">
+      <comment date="2011/05/26 15:17:22" text="Number of DHCP_FILTER_OPT_CODE_x and DHCP_FILTER_OPT_VALUE_x entries NCM will read in this config file." />
+     </key>
+    </section>
+    <section name="DHCP_FILTER_OPT_1">
+     <comment date="2011/05/30 15:36:56" text="Filtered option 1" />
+     <key name="DHCP_FILTER_OPT_CODE" type="INTEGER" value="43">
+      <comment date="2011/05/30 15:35:50" text="Vendor-specific information" />
+     </key>
+     <key name="DHCP_FILTER_OPT_VALUE" type="STRING" value="3C:0D:53:54:42:2D:55:50:43:2D:64:68:63:70:73">
+      <comment date="2011/05/30 15:36:31" text="&quot;&lt;60&gt;&lt;13&gt;STB-UPC-dhcps&quot; This is the &quot;Vendor specific information&quot; value waited from the Puma DHCP server." />
+     </key>
+    </section>
+    <section name="INTERFACE_1">
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+    </section>
+    <section name="INTERFACE_3">
+     <key name="NAME" type="STRING" value="dummy0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+    <section name="INTERFACE_4">
+     <key name="NAME" type="STRING" value="br0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier is present?" />
+     </key>
+    </section>
+   </file>
+   <file name="ncm_default_factory.cfg">
+    <section name="INTERFACE1">
+     <key name="NAME" type="STRING" value="br0">
+     </key>
+    </section>
+    <section name="TIME_CONFIGURATION">
+     <key name="IS_SERVER_ENABLED" type="BOOLEAN" value="TRUE">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="UPC_INTERACTIVE_X">
+   <file name="ncm.cfg">
+    <section name="BEHAVIOUR">
+     <key name="DEFAULT_LAN_INTERFACE" type="STRING" value="br0">
+     </key>
+     <key name="NB_OF_INTERFACES" type="INTEGER" value="5">
+     </key>
+    </section>
+    <section name="INTERFACE_5">
+     <key name="NAME" type="STRING" value="sit0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="UPC_IPCLIENT">
+   <comment date="2012/01/12 13:57:25" text="PVA: UPC IP Client inherits from UPC_GATEWAY. So this profile override it." />
+   <file name="ncm.cfg">
+    <section name="DHCP">
+     <key name="DHCP_VENDOR_ID_VALUE" type="STRING" value="STB-UPC-Ext">
+     </key>
+     <key name="DHCP_IS_VENDOR_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:16:50" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 60 - Vendor class identifier. The key DHCP_VENDOR_ID_VALUE (which is a string) in the same section DHCP is taken by NCM as the value of the Vendor Class identifier option." />
+     </key>
+     <key name="DHCP_IS_VENDOR_ID_REQUIRED" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:51:50" text="If TRUE, NCM configures DHCP to request to the DHCP server the Vendor encapsulate option which could contain the Vendor class identifier of the DHCPSERVER. DHCP client requests it to accept the OFFER from the DHCP server." />
+     </key>
+     <key name="DHCP_IS_CLIENT_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2012/05/31 13:04:26" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 61 - Client identifier. If the key DHCP_CLIENT_ID_VALUE is present in the same section DHCP, NCM takes the string as the value of the Client identifier option. Else, NCM automatically computes the value from the MAC address as descrives in the RFC2132." />
+     </key>
+     <key name="DHCP_FILTER_OPT_NB_ENTRIES" type="INTEGER" value="1">
+      <comment date="2011/05/26 15:17:22" text="Number of DHCP_FILTER_OPT_CODE_x and DHCP_FILTER_OPT_VALUE_x entries NCM will read in this config file." />
+     </key>
+    </section>
+    <section name="DHCP_FILTER_OPT_1">
+     <key name="DHCP_FILTER_OPT_CODE" type="INTEGER" value="43">
+      <comment date="2011/05/30 15:35:50" text="Vendor-specific information" />
+     </key>
+     <key name="DHCP_FILTER_OPT_VALUE" type="STRING" value="3C:0D:53:54:42:2D:55:50:43:2D:64:68:63:70:73">
+      <comment date="2011/05/30 15:36:31" text="&quot;&lt;60&gt;&lt;13&gt;STB-UPC-dhcps&quot; This is the &quot;Vendor specific information&quot; value waited from the Puma DHCP server." />
+     </key>
+    </section>
+    <section name="INTERFACE_1">
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="TRUE">
+      <comment date="2013/03/20 17:29:17" text="Paul Vandenburie: Consider eth0 as the default interface. Override is needed as UPC IPC inherits from UPC GW." />
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="FALSE">
+      <comment date="2013/03/20 17:36:36" text="Paul Vandenburie: &quot;eth0&quot; is used. Override is needed as UPC IPC inherits from UPC GW." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="FALSE">
+      <comment date="2013/03/20 17:37:10" text="Paul Vandenburie: &quot;eth0&quot; is used. Override is needed as UPC IPC inherits from UPC GW." />
+     </key>
+    </section>
+    <section name="BEHAVIOUR">
+     <key name="NB_OF_INTERFACES" type="INTEGER" value="2">
+     </key>
+     <key name="DEFAULT_LAN_INTERFACE" type="STRING" value="eth0">
+      <comment date="2013/03/20 17:32:02" text="Paul Vandenburie: Consider eth0 as the default interface. Override is needed as UPC IPC inherits from UPC GW." />
+     </key>
+    </section>
+   </file>
+   <file name="ncm_default_factory.cfg">
+    <section name="INTERFACE1">
+     <key name="NAME" type="STRING" value="eth0">
+      <comment date="2013/03/20 17:39:57" text="Paul Vandenburie: Consider eth0 as the default interface. Override is needed as UPC IPC inherits from UPC GW." />
+     </key>
+    </section>
+    <section name="TIME_CONFIGURATION">
+     <key name="IS_SERVER_ENABLED" type="BOOLEAN" value="FALSE">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="GET_GATEWAY">
+   <file name="ncm.cfg">
+    <section name="DHCP">
+     <key name="DHCP_IS_CLIENT_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:07:46" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 61 - Client identifier. If the key DHCP_CLIENT_ID_VALUE is present in the same section DHCP, NCM takes the string as the value of the Client identifier option. Else, NCM automatically computes the value from the MAC address as descrives in the RFC2132." />
+     </key>
+    </section>
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="38500">
+      <comment date="2011/03/03 15:06:19" text="Paul VANDENBURIE: 26000 BASESET + (200*21 interfaces) + 500*4 routes." />
+      <comment date="2011/07/22 19:59:17" text="Sylvain MARTIENNE: BASESET changes from 26000 to 31000 (+5000)" />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+     <key name="CLIENT_POOL_SIZE" type="INTEGER" value="19516">
+      <comment date="2011/07/22 19:42:52" text="Sylvain MARTIENNE: A session is 1000bytes + 2880bytes. We have 3 sessions." />
+     </key>
+     <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="16">
+      <comment date="2011/02/11 15:41:45" text="We have 2 local interfaces plus 6 NGI ones: So 2*5 + 6 = 16." />
+     </key>
+     <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="13">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="6000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="VOO_HD_PVR">
+   <file name="ncm.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="63500">
+      <comment date="2011/03/03 15:06:19" text="Paul VANDENBURIE: 26000 BASESET + (200*21 interfaces) + 500*4 routes." />
+      <comment date="2011/07/22 20:00:22" text="Sylvain MARTIENNE: BASESET changes from 26000 to 31000 (+5000)" />
+      <comment date="2011/09/02 10:39:31" text="Sylvain MARTIENNE: Add 5 interfaces for caching of DHCP ALG and WIFI. These interfaces are great as 200bytes. So, add 2000bytes." />
+      <comment date="2012/07/12 10:29:12" text="Sylvain MARTIENNE: Add 10 events + 24 addresses + associated SYSTEMUTIL nodes for IPv6." />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+     <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="36">
+      <comment date="2011/02/11 15:41:45" text="We have 5 local interfaces plus 6 NGI ones: So 5*5 + 3 + 4*2 = 36. Now, NGI DHCL_ALG and WIFI are cached. So 4 NGI interfaces will be described in the session config." />
+     </key>
+     <key name="CLIENT_POOL_SIZE" type="INTEGER" value="20076">
+      <comment date="2012/01/18 17:36:19" text="PVA - Due to CQ1134500, increase the client mem size from 19516 to 20056 bytes (+540). This is to allocate the two PM events before monitoring." />
+      <comment date="2012/02/09 19:34:08" text="20076 = 19516+2*280" />
+     </key>
+     <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="13">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="6500">
+      <comment date="2012/07/12 10:29:12" text="Sylvain MARTIENNE: Add 500bytes for the nodes of 24 more addresses and 10 events requested by IPv6." />
+     </key>
+     <key name="SERVER_PORT_MAPPING_MAX_NB" type="INTEGER" value="6">
+      <comment date="2011/06/09 17:53:22" text="6 Port Mapping entries: 3 in conf + 3 in session copy." />
+     </key>
+     <key name="SERVER_EVENT_MAX_NB" type="INTEGER" value="60">
+      <comment date="2012/07/12 10:29:12" text="Sylvain MARTIENNE: Add 10 events (5 clients on GNS and GNU v6)." />
+      <comment date="2012/12/20 10:07:55" text="pevanden: add more 10 events as SPM listen to WIFI events." />
+     </key>
+     <key name="SERVER_ADDRESS_MAX_NB" type="INTEGER" value="36">
+      <comment date="2012/07/12 10:29:12" text="Sylvain MARTIENNE: Add 24 addresses for the IPv6 support : (3 (Link-Local, Unique Local, Unique Global) addresses on br0 + 1 on loopback) * 6 copies in worst case (1 in new conf, 1 in running conf, 1 in session conf, 1 in temporarily fallback conf, 1 in status cache and 1 in temporarily deletion action)." />
+     </key>
+    </section>
+    <section name="DHCP">
+     <key name="DHCP_IS_CLIENT_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:07:46" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 61 - Client identifier. If the key DHCP_CLIENT_ID_VALUE is present in the same section DHCP, NCM takes the string as the value of the Client identifier option. Else, NCM automatically computes the value from the MAC address as descrives in the RFC2132." />
+     </key>
+    </section>
+   </file>
+   <file name="ncm_default_factory.cfg">
+    <section name="TIME_CONFIGURATION">
+     <key name="IS_SERVER_ENABLED" type="BOOLEAN" value="TRUE">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="TNC_HD_PVR">
+   <file name="ncm.cfg">
+    <section name="BEHAVIOUR">
+     <key name="NB_OF_INTERFACES" type="INTEGER" value="4">
+     </key>
+     <key name="DEFAULT_LAN_INTERFACE" type="STRING" value="br0">
+     </key>
+    </section>
+    <section name="MEMORY_CONFIGURATION">
+     <key name="SERVER_POOL_SIZE" type="INTEGER" value="63500">
+      <comment date="2011/03/03 15:06:19" text="Paul VANDENBURIE: 26000 BASESET + (200*21 interfaces) + 500*4 routes." />
+      <comment date="2011/07/22 20:00:22" text="Sylvain MARTIENNE: BASESET changes from 26000 to 31000 (+5000)" />
+      <comment date="2011/09/02 10:39:31" text="Sylvain MARTIENNE: Add 5 interfaces for caching of DHCP ALG and WIFI. These interfaces are great as 200bytes. So, add 2000bytes." />
+      <comment date="2012/07/12 10:29:12" text="Sylvain MARTIENNE: Add 10 events + 24 addresses + associated SYSTEMUTIL nodes for IPv6." />
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add 500bytes for the route to IPv4 multicast." />
+     </key>
+     <key name="SERVER_INTERFACE_MAX_NB" type="INTEGER" value="36">
+      <comment date="2011/02/11 15:41:45" text="We have 5 local interfaces plus 6 NGI ones: So 5*5 + 3 + 4*2 = 36. Now, NGI DHCL_ALG and WIFI are cached. So 4 NGI interfaces will be described in the session config." />
+     </key>
+     <key name="CLIENT_POOL_SIZE" type="INTEGER" value="20076">
+      <comment date="2012/01/18 17:36:19" text="PVA - Due to CQ1134500, increase the client mem size from 19516 to 20056 bytes (+540). This is to allocate the two PM events before monitoring." />
+      <comment date="2012/02/09 19:34:08" text="20076 = 19516+2*280" />
+     </key>
+     <key name="SERVER_ROUTE_MAX_NB" type="INTEGER" value="13">
+      <comment date="2012/12/26 11:38:00" text="Sylvain MARTIENNE: Add one more route for IPv4 multicast which is managed in status list." />
+     </key>
+     <key name="SYSTEMUTIL_POOL_SIZE" type="INTEGER" value="6500">
+      <comment date="2012/07/12 10:29:12" text="Sylvain MARTIENNE: Add 500bytes for the nodes of 24 more addresses and 10 events requested by IPv6." />
+     </key>
+     <key name="SERVER_PORT_MAPPING_MAX_NB" type="INTEGER" value="6">
+      <comment date="2011/06/09 17:53:22" text="6 Port Mapping entries: 3 in conf + 3 in session copy." />
+     </key>
+     <key name="SERVER_EVENT_MAX_NB" type="INTEGER" value="60">
+      <comment date="2012/07/12 10:29:12" text="Sylvain MARTIENNE: Add 10 events (5 clients on GNS and GNU v6)." />
+      <comment date="2012/12/20 10:07:55" text="pevanden: add more 10 events as SPM listen to WIFI events." />
+     </key>
+     <key name="SERVER_ADDRESS_MAX_NB" type="INTEGER" value="36">
+      <comment date="2012/07/12 10:29:12" text="Sylvain MARTIENNE: Add 24 addresses for the IPv6 support : (3 (Link-Local, Unique Local, Unique Global) addresses on br0 + 1 on loopback) * 6 copies in worst case (1 in new conf, 1 in running conf, 1 in session conf, 1 in temporarily fallback conf, 1 in status cache and 1 in temporarily deletion action)." />
+     </key>
+    </section>
+    <section name="DHCP">
+     <key name="DHCP_IS_CLIENT_ID_SENT" type="BOOLEAN" value="TRUE">
+      <comment date="2010/12/09 19:07:46" text="If TRUE, NCM configures DHCP to send in all requests with the standard DHCP option 61 - Client identifier. If the key DHCP_CLIENT_ID_VALUE is present in the same section DHCP, NCM takes the string as the value of the Client identifier option. Else, NCM automatically computes the value from the MAC address as descrives in the RFC2132." />
+     </key>
+    </section>
+    <section name="INTERFACE_1">
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+    </section>
+    <section name="INTERFACE_3">
+     <key name="NAME" type="STRING" value="dummy0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier i present?" />
+     </key>
+    </section>
+    <section name="INTERFACE_4">
+     <key name="NAME" type="STRING" value="br0">
+     </key>
+     <key name="IS_IGNORED" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:22:39" text="Sylvain MARTIENNE: Should NCM ignore the interface." />
+     </key>
+     <key name="IS_HIDDEN" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:23:14" text="Sylvain MARTIENNE: Should NCM hide the interface from its client." />
+     </key>
+     <key name="IS_DEFAULT_LAN_INTERFACE" type="BOOLEAN" value="TRUE">
+      <comment date="2011/10/07 10:26:29" text="Sylvain MARTIENNE: Is this interface the default one." />
+     </key>
+     <key name="IS_CARRIER_DETECTABLE" type="BOOLEAN" value="FALSE">
+      <comment date="2011/10/07 10:26:58" text="Sylvain MARTIENNE: Can NCM call NETWORK_HELPER to know if the Ethernet carrier is present?" />
+     </key>
+    </section>
+   </file>
+   <file name="ncm_default_factory.cfg">
+    <section name="INTERFACE1">
+     <key name="NAME" type="STRING" value="br0">
+     </key>
+    </section>
+    <section name="TIME_CONFIGURATION">
+     <key name="IS_SERVER_ENABLED" type="BOOLEAN" value="TRUE">
+     </key>
+    </section>
+   </file>
+  </profile>
+ </profiles>
+ <builds>
+ </builds>
+</fusion_config_database>

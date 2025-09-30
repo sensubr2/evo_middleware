@@ -1,0 +1,23 @@
+{
+    "id": "peripherals.json",
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "description": "Schema for a list of peripherals",
+    "type": "object",
+
+    "allOf" : [
+        { "$ref" : "list.json" },
+        {
+          "properties": {
+            "peripherals" : {
+              "description" : "The list of peripherals",
+              "type" : "array",
+              "items" : {
+                "oneOf" : [
+                  {"$ref": "peripheral_base.json"}
+                 ]
+              }
+            }
+          }
+        }
+    ]
+}

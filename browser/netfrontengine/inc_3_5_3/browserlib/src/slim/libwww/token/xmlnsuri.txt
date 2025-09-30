@@ -1,0 +1,46 @@
+<?signature NSURI>
+<?generate-token-macro 0>
+<?generate-dict 1>
+<?use-alias-name 1>
+<?hash-case sensitive>
+<?token-item-type TNSURIInfo>
+<?dict-hash-size 16>
+
+%
+%#include <slim/private/www/xxmlscma.h>
+%
+%struct TNSURIInfo_ {
+%	TToken fBase;	/* must be the first field */
+%	slim_int fxxMLSchemaID;
+%};
+%typedef struct TNSURIInfo_ TNSURIInfo;
+%
+%#define TNSURIInfo_xxMLSchemaID(self) ((self)->fxxMLSchemaID)
+%
+%#define SLIM_TOKEN_NSURI_UNKNOWN	((TNSURIInfo *)&cSlim_Token_NSURI_UNKNOWN)
+%extern SLIM_ROM TNSURIInfo cSlim_Token_NSURI_UNKNOWN;
+
+@SLIM_ROM TNSURIInfo cSlim_Token_NSURI_UNKNOWN = {
+@	{ 0, 0, SLIM_TOKEN_NONEXT, -1, 0 },
+@	SLIM_xxMLSCHEMA_UNKNOWN
+@};
+
+xhtml=http://www.w3.org/1999/xhtml						SLIM_xxMLSCHEMA_XHTML
+rdf=http://www.w3.org/1999/02/22-rdf-syntax-ns#			SLIM_xxMLSCHEMA_RDF
+rss100=http://purl.org/rss/1.0/							SLIM_xxMLSCHEMA_RSS_RDF
+rss090=http://my.netscape.com/rdf/simple/0.9/			SLIM_xxMLSCHEMA_RSS_RDF
+rss091=http://purl.org/rss/1.0/modules/rss091#			SLIM_xxMLSCHEMA_RSS_NONRDF
+dc=http://purl.org/dc/elements/1.1/						SLIM_xxMLSCHEMA_DUBLIN_CORE
+syn=http://purl.org/rss/1.0/modules/syndication/		SLIM_xxMLSCHEMA_SYNDICATION
+content=http://purl.org/rss/1.0/modules/content/		SLIM_xxMLSCHEMA_CONTENT
+atom03=http://purl.org/atom/ns#							SLIM_xxMLSCHEMA_ATOM
+atom10=http://www.w3.org/2005/Atom						SLIM_xxMLSCHEMA_ATOM
+svg=http://www.w3.org/2000/svg							SLIM_xxMLSCHEMA_SVG
+smil10=http://www.w3.org/TR/REC-smil					SLIM_xxMLSCHEMA_SMIL
+smil20=http://www.w3.org/2001/SMIL20/Language			SLIM_xxMLSCHEMA_SMIL
+smil21=http://www.w3.org/2005/SMIL21/Language			SLIM_xxMLSCHEMA_SMIL
+vxml=http://www.w3.org/2001/vxml						SLIM_xxMLSCHEMA_VXML
+xml_events=http://www.w3.org/2001/xml-events			SLIM_xxMLSCHEMA_XML_EVENTS
+xv=http://www.voicexml.org/2002/xhtml+voice				SLIM_xxMLSCHEMA_XHTML_VOICE
+xml=http://www.w3.org/XML/1998/namespace				SLIM_xxMLSCHEMA_XML_SPECIAL_ATTRS
+xmlns=http://www.w3.org/2000/xmlns/						SLIM_xxMLSCHEMA_XMLNS

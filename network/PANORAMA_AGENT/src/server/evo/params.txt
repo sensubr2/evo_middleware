@@ -1,0 +1,181 @@
+#define CREATE_PAN_PARAMS \
+MAKE_PARAM(PAN_PARAM_S_DUMMY_PARAM_FOR_ZERO_INDEX)\
+\
+MAKE_PARAM(PAN_PARAM_S_STB_BOOT_LOADER_VERSION,"DeviceInfo.X_NDS_COM_BootLoaderVersion,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_CA_STB_ID,"DeviceInfo.X_NDS_COM_CASTBID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_COUNTRY,"DeviceInfo.X_NDS_COM_Country,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_EPG_VERSION,"DeviceInfo.X_NDS_COM_EPGVersion,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_MANUFACTURER_ID,"DeviceInfo.X_NDS_COM_ManufacturerId,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STANDBY,"DeviceInfo.X_NDS_COM_Standby,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_SW_IMAGE_ID,"DeviceInfo.X_NDS_COM_SWImageId,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_S_STB_ID,"DeviceInfo.SerialNumber,stdParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_SW_VERSION,"DeviceInfo.SoftwareVersion,stdParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_MANUFACTURER,"DeviceInfo.Manufacturer,stdParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_MODEL_NAME,"DeviceInfo.ModelName,stdParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_DEVICE_STATUS,"DeviceInfo.DeviceStatus,stdParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_HW_VERSION,"DeviceInfo.HardwareVersion,stdParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_INFO_MANUFACTURER_OUI,"DeviceInfo.ManufacturerOUI,stdParam,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_FREQUENCY,"RFTuner.%u.Frequency,param,NotificationNotSupported","RFTunerNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_FREQ_BAND,"RFTuner.%u.Band,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_NETWORK_ID,"RFTuner.%u.NetworkID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_POLARIZATION,"RFTuner.%u.Polarization,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_SERVICE_ID,"RFTuner.%u.ServiceId,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_TUNER_i_SIGNAL_QUALITY,"RFTuner.%u.SignalQuality,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_TUNER_i_SIGNAL_QUALITY_CENT,"RFTuner.%u.SignalQualityPercent,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_I_TUNER_i_SIGNAL_STRENGTH,"RFTuner.%u.SignalStrength,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_TUNER_i_SIGNAL_STRENGTH_CENT,"RFTuner.%u.SignalStrengthPercent,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_STATUS,"RFTuner.%u.Status,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_TRANSPORT_ID,"RFTuner.%u.TSID,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_S_AV_AUDIO_OUTPUT,"AVSettings.AudioOutput,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_HD_ASPECT_RATIO,"AVSettings.HDAspectRatio,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_AV_HDMI_AUDIO_DELAY,"AVSettings.HDMIAudioDelay,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_HDMI_DIGITAL_AUDIO_FORMAT,"AVSettings.HDMIDigitalAudioFormat,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_HDMI_RESOLUTION,"AVSettings.HDMIResolution,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_HD_CONVERSION_MODE,"AVSettings.HDPictureConversionMode,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_PRI_AUDIO_LANGUAGE,"AVSettings.PrimaryAudioLanguage,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SCART_AUX_STATUS,"AVSettings.SCARTAUXStatus,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SCART_AUX_VIDEO_FORMAT,"AVSettings.SCARTAUXVideoFormat,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SCART_AV_CONTROL,"AVSettings.SCARTAvControl,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SCART_TV_FORMAT,"AVSettings.SCARTTVVideoFormat,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SD_ASPECT_RATIO,"AVSettings.SDAspectRatio,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SD_CONVERSION_MODE,"AVSettings.SDPictureConversionMode,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SEC_AUDIO_LANGUAGE,"AVSettings.SecondaryAudioLanguage,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_AV_SPDIF_AUDIO_DELAY,"AVSettings.SPDIFAudioDelay,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SPDIF_FORMAT,"AVSettings.SPDIFAudioFormat,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SPDIF_OUTPUT,"AVSettings.SPDIFDigitalAudioOutput,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_U_EPG_CHANNELBAR_TIMEOUT,"EPGSettings.ChannelBarTimeout,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_EPG_LANGUAGE,"EPGSettings.Language,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_EPG_REMINDER_AUTO_TUNE,"EPGSettings.ReminderAutoTune,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_EPG_REMINDER_NOTIFICATION_TIME,"EPGSettings.ReminderNotificationTime,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_EPG_URGENT_MESSAGE_ICON,"EPGSettings.UrgentMessageIcon,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_S_PVR_SETTINGS_DISK_MANAGEMENT,"PVRSettings.DiskManagement,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PVR_SETTINGS_RECORD_EGT,"PVRSettings.EndGuardTime,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PVR_SETTINGS_RB_DEPTH,"PVRSettings.ReviewBufferDepth,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PVR_SETTINGS_RECORD_SGT,"PVRSettings.StartGuardTime,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_S_USER_AUDO_STBY_MODE,"UserSettings.AutoStandbyMode,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_USER_PARENTAL_CONTROL_LEVEL,"UserSettings.ParentalControlLevel,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USER_PDL_PLAY_START_MODE,"UserSettings.PDLPlayStartMode,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_SETTINGS_PRI_SUBTITLE_LANGUAGE,"UserSettings.PrimarySubtitleLanguage,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USER_RCU_PROTOCOL,"UserSettings.RCUProtocol,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_SETTINGS_SEC_SUBTITLE_LANGUAGE,"UserSettings.SecondarySubtitleLanguage,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_SUBTITLES_ACTIVE,"UserSettings.SubtitlesActive,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_S_PANEL_LED_i_NAME,"LED.%u.Name,param,NotificationNotSupported","LEDNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_PANEL_LED_i_STATE,"LED.%u.State,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_DATA_PARTITION_SIZE,"HardDisk.%u.DataPartitionSize,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_AVAILABLE_DATA_PARTITION,"HardDisk.%u.FreeDataPartition,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_AVAILABLE_NETWORK_QUOTA,"HardDisk.%u.FreeNetworkQuota,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_AVAILABLE_USER_QUOTA,"HardDisk.%u.FreeUserQuota,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_H_HDD_i_MANUFACTURER,"HardDisk.%u.Manufacturer,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDD_i_MODEL_NUM,"HardDisk.%u.ModelNumber,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_NETWORK_QUOTA_SIZE,"HardDisk.%u.NetworkQuotaSize,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_READ_ERROR_COUNT,"HardDisk.%u.ReadErrorCount,param,NotificationNotSupported","HardDiskNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_REALLOCATED_SECTOR_COUNT,"HardDisk.%u.ReallocatedSectorCount,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDD_i_SERIAL_NUM,"HardDisk.%u.SerialNumber,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDD_i_STATUS,"HardDisk.%u.Status,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_I_HDD_i_TEMPERATURE,"HardDisk.%u.Temperature,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_USER_QUOTA_SIZE,"HardDisk.%u.UserQuotaSize,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_U_PVR_NUM_USER_RECORDING,"PVR.NumUserRecordings,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_D_RECORDED_i_ACTUAL_START_TIME,"PVR.RecordedEvent.%u.ActualStartTime,param,NotificationNotSupported","PVR.RecordedEventNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_RECORDED_i_CHANNEL_NAME,"PVR.RecordedEvent.%u.ChannelName,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_RECORDED_i_CHANNEL_NUMBER,"PVR.RecordedEvent.%u.ChannelNumber,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_RECORDED_i_DURATION,"PVR.RecordedEvent.%u.Duration,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_RECORDED_i_EVENT_NAME,"PVR.RecordedEvent.%u.EventName,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_RECORDED_i_EVENT_TYPE,"PVR.RecordedEvent.%u.EventType,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_RECORDED_i_FILE_SIZE,"PVR.RecordedEvent.%u.FileSize,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_RECORDED_i_QUOTA,"PVR.RecordedEvent.%u.Quota,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_RECORDED_i_REASON,"PVR.RecordedEvent.%u.Reason,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_D_RECORDED_i_SCHEDULED_START_TIME,"PVR.RecordedEvent.%u.ScheduledStartTime,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_S_HDCP_STATUS,"HDCP.Status,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDMI_AUDIO_SETTING,"HDMI.AudioStatus,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDMI_CURRENT_RESOLUTION,"HDMI.CurrentResolution,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_HDMI_IS_SUPPORTED,"HDMI.HDMISupported,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDMI_STATUS,"HDMI.Status,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDMI_SUPPORTED_AUDIO_MODES,"HDMI.SupportedAudioModes,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDMI_SUPPORTED_RESOLUTIONS,"HDMI.SupportedResolutions,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDMI_TV_MODEL,"HDMI.TVModel,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDMI_TV_VENDOR_ID,"HDMI.VendorID,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_S_CASC_ACTIVATION_STATE,"CA.SmartCard.ActivationState,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_CASC_CARD_ID,"CA.SmartCard.CardID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_CASC_CAS_ID,"CA.SmartCard.CASID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_CASC_PAIRING_STATUS,"CA.SmartCard.PairingStatus,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_CASC_REGION_ID,"CA.SmartCard.RegionID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_CASC_ZIPCODE,"CA.SmartCard.Zipcode,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_CONNECTION_DUPLEX,"LAN.%u.ConnectionDuplex,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_CONNECTION_SPEED,"LAN.%u.ConnectionSpeed,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_CONNECTION_STATUS,"LAN.%u.ConnectionStatus,param,NotificationNotSupported","LANNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_DEFAULT_GATEWAY_IP,"LAN.%u.DefaultGateway,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_DNS_IP,"LAN.%u.DNSServers,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_IP_ADRESS,"LAN.%u.IPAddress,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_MACADDRESS,"LAN.%u.MACAddress,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_OIG_IP_ADRESS,"LAN.%u.OIGIPAddress,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_STB_NETMASK,"LAN.%u.SubnetMask,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_LAN_i_CONNECTION_UPTIME,"LAN.%u.Stats.ConnectionUpTime,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_LAN_i_TOTAL_BYTES_RECEIVED,"LAN.%u.Stats.TotalBytesReceived,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_LAN_i_TOTAL_BYTES_SENT,"LAN.%u.Stats.TotalBytesSent,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_LAN_i_TOTAL_PACKETS_RECEIVED,"LAN.%u.Stats.TotalPacketsReceived,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_LAN_i_TOTAL_PACKETS_SENT,"LAN.%u.Stats.TotalPacketsSent,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_U_USB_HOST_i_DEV_i_CAPACITY,"USBHost.%u.Device.%u.Capacity,param,NotificationNotSupported","USBHost.%u.DeviceNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_H_USB_HOST_i_DEV_i_DEV_CLASS,"USBHost.%u.Device.%u.DeviceClass,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_H_USB_HOST_i_DEV_i_DEV_PROTOCOL,"USBHost.%u.Device.%u.DeviceProtocol,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_H_USB_HOST_i_DEV_i_DEV_SUBCLASS,"USBHost.%u.Device.%u.DeviceSubClass,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USB_HOST_i_DEV_i_MANUFACTURER,"USBHost.%u.Device.%u.Manufacturer,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USB_HOST_i_DEV_i_PRODUCT_ID,"USBHost.%u.Device.%u.ProductID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USB_HOST_i_DEV_i_SERIAL_NUMBER,"USBHost.%u.Device.%u.SerialNumber,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USB_HOST_i_DEV_i_VENDOR_ID,"USBHost.%u.Device.%u.VendorID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USB_HOST_i_STATUS,"USBHost.%u.Status,param,NotificationNotSupported","USBHostNumberOfEntries,numParam,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_D_TIME_LOCAL_CURRENT,"Time.CurrentLocalTime,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TIME_LOCAL_ZONE,"Time.LocalTimeZone,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_S_PDLD_i_ASSET_ID,"PDLDownload.%u.AssetID,param,NotificationNotSupported","PDLDownloadNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_PDLD_i_ASSET_NAME,"PDLDownload.%u.AssetName,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PDLD_i_DOWNLOAD_TIME,"PDLDownload.%u.DownloadDuration,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_D_PDLD_i_DOWNLOAD_START_TIME,"PDLDownload.%u.DownloadStartTime,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PDLD_i_EXPECTED_FILE_SIZE,"PDLDownload.%u.ExpectedFileSize,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PDLD_i_ASSET_SIZE,"PDLDownload.%u.FileSize,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_PDLD_i_STATUS,"PDLDownload.%u.Status,param,NotificationNotSupported")\
+\
+MAKE_PARAM(PAN_PARAM_S_RECORDED_EVENT_DATA)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_S_HDD_i_DATA)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_I_HDD_i_MAX_TEMP)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_D_HDD_i_MAX_TEMP_TIME)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_U_TUNER_ID)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_S_TUNER_DATA)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_S_VOD_ASSET_ID)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_S_VOD_ASSET_TITLE)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_S_VOD_SRM_ADDRESS)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_S_VOD_NODE_ID)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_B_VOD_PLAY_STARTED)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_S_VOD_SECURITY)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_S_VOD_PUMP_ADDRESS)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_S_VOD_URI)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_U_VOD_CA_FAIL_COUNT)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_U_VOD_DESCR_FAIL_COUNT)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_U_VOD_PUMP_FAIL_COUNT)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_U_VOD_SETUP_FAIL_COUNT)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_U_VOD_TUNING_FAIL_COUNT)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_D_VOD_START_TIME)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_D_VOD_END_TIME)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_S_VOD_SRM_SESSION_ID)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_D_LAST_SRM_FAILURE)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_D_LAST_PUMP_FAILURE)  /* TODO */ \
+MAKE_PARAM(PAN_PARAM_S_EPG_OSD_ID)  /* TODO */ \
+\
+\
+MAKE_PARAM(PAN_PARAM_COMMON_LAST)
+
+

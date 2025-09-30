@@ -1,0 +1,33 @@
+
+
+mount -t nfs -o nolock 10.126.62.74:/evo_tftpboot/tftpboot/IB/REF/SanityBuild/NDS /NDS
+
+cd /NDS/bin
+
+klogd -c 1
+
+ulimit -c unlimited
+
+PATH=$PATH:/NDS/bin
+
+export LD_LIBRARY_PATH=/NDS/libs:$LD_LIBRARY_PATH
+
+export LUA_CPATH=/NDS/libs/?.so 
+
+mount -o remount,size=16M /dev/shm
+
+mkdir -p /tmp/ram
+
+mount -t tmpfs -o size=10m tmpfs /tmp/ram
+
+mkdir -p /mnt/flash/XMPPData/
+
+mount -w /NDS/xmppserver/data/ /mnt/flash/XMPPData/
+
+export  PROSODY_CFGDIR=/mnt/flash/XMPPData
+
+export  PROSODY_DATADIR=/mnt/flash/XMPPData
+
+./mor_ST_EVOLUTION </dev/null &>/dev/null & 
+
+

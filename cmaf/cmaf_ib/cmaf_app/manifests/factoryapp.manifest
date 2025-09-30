@@ -1,0 +1,19 @@
+{
+    "package-id":"factoryApp",
+    "package-version": "1.0",
+    "package-name": "Factory App",
+    "description": "Standalone Factory Application",
+    "manifest-version": "2.0",
+    "package-type": "CORE",
+    "monitor": "true",
+    "systemd":
+        {
+        "Wants":"rmfstreamer.service",
+        "After":"rmfstreamer.service"
+        },
+    "user-interfaces":[
+        {"id": "factoryAppProxy", "mime-type":"application/vss-webapp",
+         "launch-uri" : "http://10.197.35.239/webscape/anbu/IB/apps/Factory.html"
+        }
+    ]
+}

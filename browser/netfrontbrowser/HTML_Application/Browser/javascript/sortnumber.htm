@@ -1,0 +1,51 @@
+<html>
+<head>
+
+<style>
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+body{font-family:arial;}
+</style>
+<script type="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</script>
+</head>
+
+<body bgcolor="#282828" text="orange" onload="applyFocus()">
+
+<H1>1.6.6 Sorting Numbers </H1>
+
+<script type="text/javascript">
+
+function sortNumber(a, b)
+{
+return a - b;
+}
+
+var arr = new Array(10);
+arr[0] = "10";
+arr[1] = "5";
+arr[2] = "40";
+arr[3] = "25";
+arr[4] = "1000";
+arr[5] = "54";
+arr[6] = "97";
+arr[7] = "17";
+arr[8] = "157";
+arr[9] = "555";
+
+
+
+document.write(arr + "<br />");
+document.write(arr.sort(sortNumber));
+
+</script>
+<p> This page will sort the numbers in ascending order </p>
+
+<br>
+Return to <a id="prevId" HREF="index.htm">Previous Index</a>
+</body>
+</html>
+

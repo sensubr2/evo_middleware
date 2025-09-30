@@ -1,0 +1,51 @@
+{
+	"id": "list.json",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Schema for all lists returned from the API.  For the detail of the specific items returned in the list please see the documentation for a specific endpoint.",
+	
+	"type": "object",
+
+	"properties": {
+    "count": {
+      "type" : "integer",
+      "description" : "The number of items returned in this response.  Will be the same as the length of the array, but provided explicitly to aid progressive parsing.  Will always appear before the array of items."
+    },
+
+    "total": {
+      "type" : "integer",
+      "description" : "The total number of items available for the client to page through.  Allows the client to display the total and to calculate additional requests to page through the list."
+    },
+    
+    "locators" : {
+      "type" : "object",
+      "description" : "Locators for this results set to allow the client to request pages 'located' to either the start or end of this list.  Locators are used to provide stable paging through data sets that may change between pages, for example when new content is added or removed from the platform.",
+      "properties" : {
+        "start" : {
+          "type" : "string",
+          "description" : "A Locator that locates a query to the first element in the list.  E.g. supplying this locator will mean that the first element in the list will be the same as the first element in this results set (if it still exists)"
+        },
+        "end" : {
+          "type" : "string",
+          "description" : "A Locator that locates a query to the last element in the list.  E.g. supplying this locator will mean that the first element in the list will be the same as the last element in this results set (if it still exists), use 'offset=1' to get the next logical item in the list."
+        }
+      }
+    },
+    
+    "_links" : {
+      "type" : "object",
+      "description" : "Links to help the client page through the list of items",
+      "properties" : {
+        "self" : {
+          "description" : "A link to the results returned, this will be the same as the link used by the client for this results set.  May be used by the client for 'refresh' operations and allows the client to not have to store the state needed to build the original query alongside the results.  Will not be templated.",
+          "$ref" : "link.json"
+        },
+        
+        "page" : {
+          "description" : "A link to allow the client to page through the results set.  Will be templated to allow the client to specify 'locator', 'offset' and 'count' to get the required next page.",
+          "$ref" : "link.json"
+        }
+      },
+      "required": ["self"]
+    }
+  }
+}

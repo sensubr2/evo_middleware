@@ -1,0 +1,22 @@
+#
+# Systemd unit file for starting nsclient process
+#
+
+[Unit]
+Description=Cisco NSCLIENT Process
+After=middleware.service
+
+
+[Service]
+WorkingDirectory=/NDS/bin
+EnvironmentFile=/NDS/config/system.env
+#dbus.env is a system generated file. Refer "dbus.service"
+EnvironmentFile=/NDS/config/dbus.env
+ExecStart=/NDS/bin/mor_NSCLIENT_EVOLUTION "NSCLIENT"
+ExecStop=/bin/echo "Stopping NSCLIENT Process"
+KillMode=process
+LimitCORE=infinity
+StandardOutput=journal+console
+
+[Install]
+WantedBy=startup.target

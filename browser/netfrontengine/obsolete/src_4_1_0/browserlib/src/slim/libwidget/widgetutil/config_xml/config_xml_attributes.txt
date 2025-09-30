@@ -1,0 +1,45 @@
+<?base-dir ../../..>
+<?header-dir slim/private/widget/widgetutil/config_xml>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?signature WCFGAT>
+<?hash-case sensitive>
+<?token-item-type TWidgetConfigXMLAttributeInfo>
+
+%struct TWidgetConfigXMLAttributeInfo_ {
+%	TToken fBase;	/* must be the first field */
+%};
+%typedef struct TWidgetConfigXMLAttributeInfo_ TWidgetConfigXMLAttributeInfo;
+
+#chrome
+email
+height
+href
+id
+network
+plugins
+src
+start
+uri
+url
+version
+width
+short
+name
+required
+subdomains
+value
+readonly
+type
+charset
+encoding
+viewmodes
+
+# NFB Widgets Extensions
+
+distributeurl
+host
+maximizedheight
+maximizedwidth
+port
+profile

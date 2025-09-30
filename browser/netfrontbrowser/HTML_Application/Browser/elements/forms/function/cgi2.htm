@@ -1,0 +1,119 @@
+<HTML>
+
+<HEAD>
+
+<SCRIPT TYPE="text/javascript">
+
+function write_form_tag()
+{
+    var action_key = "action=";
+    var method_key = "method=";
+    var search_string = document.location.search;
+
+    var start_of_action = search_string.indexOf(action_key) + action_key.length;
+    var end_of_action   = search_string.indexOf('&', start_of_action);
+
+    var action = unescape(search_string.substring(start_of_action, end_of_action));
+
+    var start_of_method = search_string.indexOf(method_key) + method_key.length;
+    var end_of_method   = search_string.length;
+
+    var method = search_string.substring(start_of_method, end_of_method);
+
+    document.writeln('<TABLE CELLSPACING="0" CELLPADDING="0">');
+    document.writeln('<TR><TD>Form action:</TD><TD STYLE="color: yellow">' + action + "</TD></TR>");
+    document.writeln('<TR><TD>Form method:</TD><TD STYLE="color: yellow">' + method + "</TD></TR>");
+    document.writeln("</TABLE>");
+    document.writeln('<FORM NAME="myForm" ACTION="' + action + '" METHOD="' + method + '">');
+}
+
+
+function init()
+{
+}
+
+</SCRIPT>
+
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" ONLOAD="init()">
+
+<H1>1.1.9.13.3. CGI Script Access</H1>
+
+<SCRIPT TYPE="text/javascript">
+write_form_tag();
+</SCRIPT>
+
+<TABLE BORDER="1" CELLPADDING="0" CELLSPACING="0">
+<COLGROUP>
+    <COL WIDTH="100">
+    <COL WIDTH="*">
+</COLGROUP>
+<TR>
+<TD STYLE="background-color: #000066; color: white">Sex</TD>
+<TD>
+&nbsp;<INPUT TYPE="radio" NAME="Sex" VALUE="Male">Male
+&nbsp;<INPUT TYPE="radio" NAME="Sex" VALUE="Female">Female
+&nbsp;<INPUT TYPE="radio" NAME="Sex" VALUE="Not Sure" CHECKED>Not Sure
+</TD>
+</TR>
+<TR>
+<TD STYLE="background-color: #000066; color: white">Height</TD>
+<TD>
+&nbsp;<INPUT TYPE="radio" NAME="Height" VALUE="Short">Short
+&nbsp;<INPUT TYPE="radio" NAME="Height" VALUE="Average" CHECKED>Average
+&nbsp;<INPUT TYPE="radio" NAME="Height" VALUE="Tall">Tall
+</TD>
+</TR>
+<TR>
+<TD STYLE="background-color: #000066; color: white">Food</TD>
+<TD>
+&nbsp;<INPUT TYPE="checkbox" NAME="Food" VALUE="Fruit Cake">Fruit Cake
+&nbsp;<INPUT TYPE="checkbox" NAME="Food" VALUE="Banana">Banana
+&nbsp;<INPUT TYPE="checkbox" NAME="Food" VALUE="Mr Kiplings apple tarts" CHECKED>Mr Kiplings apple tarts
+</TD>
+</TR>
+<TR>
+<TD STYLE="background-color: #000066; color: white">Animals</TD>
+<TD>
+&nbsp;<INPUT TYPE="checkbox" NAME="Animals" VALUE="Badger" CHECKED>Badger
+&nbsp;<INPUT TYPE="checkbox" NAME="Animals" VALUE="Fox" CHECKED>Fox
+&nbsp;<INPUT TYPE="checkbox" NAME="Animals" VALUE="Water Rat">Water Rat
+&nbsp;<INPUT TYPE="checkbox" NAME="Animals" VALUE="Armadillo">Armadillo
+</TD>
+</TR>
+<TR>
+<TD STYLE="background-color: #000066; color: white">String1</TD>
+<TD>
+&nbsp;<INPUT TYPE="text" NAME="String1" SIZE="45" VALUE="the slow fat fox jumped over the badger">
+</TD>
+</TR>
+<TR>
+<TD STYLE="background-color: #000066; color: white">String2</TD>
+<TD>
+&nbsp;<INPUT TYPE="text" NAME="String2" SIZE="45" VALUE="one three two six four five seven">
+</TD>
+</TR>
+<TR>
+<TD STYLE="background-color: #000066; color: white">String3</TD>
+<TD>
+&nbsp;<INPUT TYPE="text" NAME="String3" SIZE="45" VALUE="Jack the juggler jingled his jar">
+</TD>
+</TR>
+<TR>
+<TD STYLE="background-color: #000066; color: white">String4</TD>
+<TD>
+&nbsp;<INPUT TYPE="text" NAME="String4" SIZE="45" VALUE="the black badger bashed a bottle">
+</TD>
+</TR>
+</TABLE>
+
+<P STYLE="background-color: green; color: yellow">
+<INPUT TYPE="submit" VALUE="SUBMIT FORM DATA TO CGI SCRIPT" ONCLICK="check_connection()">
+</P>
+
+</FORM>
+
+</BODY>
+
+</HTML>

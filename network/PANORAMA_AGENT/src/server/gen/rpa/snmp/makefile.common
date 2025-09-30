@@ -1,0 +1,31 @@
+ECHO    =echo
+MAKE    =make
+
+DEBUG   =@
+CFLAGS  +=-Wall -Ihdr -O3 -ggdb
+
+SRC_DIR =src
+HDR_DIR =hdr
+SRC		=$(wildcard $(SRC_DIR)/*.c)
+HDR		=$(wildcard $(HDR_DIR)/*.h)
+
+OBJ     =$(SRC:.c=.o) # replaces the .c from SRC with .o
+%.o: %.c $(HDR)        
+# combined w/ next line will compile recently changed .c files
+		$(ECHO) Compiling $(notdir $<) ...
+		$(DEBUG) $(CC) $(CFLAGS) -o $@ -c $<
+		
+
+.PHONY : all     # .PHONY ignores files named all
+	all: $(BIN) # all is dependent on $(BIN) to be complete
+
+$(BIN): $(OBJ)   # $(BIN) is dependent on all of the files in $(OBJ) to exist
+		$(ECHO) Linking $(BIN) ...
+		$(DEBUG) $(CC) $(OBJ) $(LDFLAGS) $(LIBS) -o $@
+		$(ECHO) Done
+		
+
+.PHONY : clean   # .PHONY ignores files named clean
+clean:
+		$(ECHO) Deleting *.o $(BIN)...
+		$(DEBUG)-$(RM) $(OBJ) $(BIN)

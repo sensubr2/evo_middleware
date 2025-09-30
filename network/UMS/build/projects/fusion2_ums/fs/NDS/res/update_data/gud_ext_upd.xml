@@ -1,0 +1,6 @@
+<vx:updateData xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:vx="urn:schemas-nds-com:metadata-1-0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<vx:objUpdate objID="\Home\Albums@AUDIO:Supernature" updateID="7" objParentID="\Home\Albums">
+<upnp:artist>Bjork</upnp:artist>
+<upnp:album>Vespertine</upnp:album>
+</vx:objUpdate>
+</vx:updateData>

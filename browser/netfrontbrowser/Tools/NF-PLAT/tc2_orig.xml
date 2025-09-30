@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<tc2>
+
+<url> tc2_text-manipulation.htm </url>
+
+<text>
+<position left="95" top="19" width="264" height="28"> </position>
+<string value='BR Tag Basic'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="12"> </length>
+</text>
+
+
+<text>
+<position left="95" top="66" width="418" height="24"> </position>
+<string value='There should be two'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="19"> </length>
+</text>
+
+
+<text>
+<position left="95" top="90" width="418" height="24"> </position>
+<string value='line breaks in this'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="19"> </length>
+</text>
+
+
+<text>
+<position left="95" top="114" width="620" height="24"> </position>
+<string value='sentence after "two" and "this".'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="32"> </length>
+</text>
+
+</tc2>

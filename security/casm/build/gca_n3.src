@@ -1,0 +1,30 @@
+# Generic CA-Core interface files
+GCACORESRCS = \
+    mpeg_dvb.c  data.c      fprnt.c     init.c      mem.c    \
+    misc.c      utils.c     ver_i_nl.c  pmtclass.c  font.c   \
+    casmtask.c	n3t007.c	ca_diags.c  ndsibip.c 
+
+GCACOREINCS = \
+    gca_int.h   pmtclass.h  ca_fprnt.h  mpeg_dvb.h  fprnt.h	\
+    rpio.h      ca_stubs.h  
+
+# Generic CA-Application interface files
+GCAAPPSRCS = \
+    caapi.c     cachain.c   caconfig.c  caemail.c   caerr.c\
+    camsg.c     caoshndl.c  cappvevh.c  cappvevd.c  cappvopt.c\
+    cappvacc.c  causer.c    cautil.c	cappvapi.c  caprice.c\
+    catable.c
+
+    
+GCAAPPINCS = \
+    cachain.h   caconfig.h  caemail.h   caerr.h     camsg.h\
+    caoshndl.h  cappv.h     cappvevh.h  cappvevd.h  cappvopt.h\
+    cappvacc.h  causer.h    cautil.h	caprice.h   catable.h\
+    caprvtab.h  
+    
+
+# Common include header files
+COMMONINCS = \
+    n3t008.h    n3t009.h    _n3t008.h   can3app.h    casm_ev.h\
+    n3t044.h    ca_diags.h	cft122.h    ndsibip.h 
+

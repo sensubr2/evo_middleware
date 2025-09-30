@@ -1,0 +1,86 @@
+{  
+   "id":"http://api.reference/addAssets.schema",
+   "$schema":"http://json-schema.org/draft-04/schema#",
+   "description":"Schema for Base Schema for an EPG Ad assetk",
+   "type":"object",
+   "properties":{  
+      "count":{  
+         "type":"integer",
+         "description":"The number of items returned in this response.  Will be the same as the length of the array, but provided explicitly to aid progressive parsing.  Will always appear before the array of items."
+      },
+      "total":{  
+         "type":"integer",
+         "description":"The total number of items available for the client to page through.  Allows the client to display the total and to calculate additional requests to page through the list."
+      },
+      "adAssets":{  
+         "description":"The list of Ad assets",
+         "type":"array",
+         "items":{  
+            "type":"object",
+            "properties":{  
+               "id":{  
+                  "type":"string",
+                  "description":"Unique identifier for this Ad asset"
+               },
+               "campaignId":{  
+                  "type":"string",
+                  "description":"The campaign to which this asset belongs"
+               },
+               "duration":{  
+                  "type":"integer",
+                  "description":"The duration for which this asset should be displayed in seconds"
+               },
+               "assetType":{  
+                  "type":"string",
+                  "enum":[  
+                     "video",
+                     "image",
+                     "text"
+                  ],
+                  "description":"The different types of ad assets possible"
+               },
+               "media":{  
+                  "description":"Media to use to present this ad Asset.  The API will supply appropriately rated media for the current parental rating settings.",
+                  "type":"array",
+                  "items":{  
+                     "type":"object",
+                     "properties":{  
+                        "mimeType":{  
+                           "type":"string",
+                           "description":"Mime type of the media. Can only have a predefined set of values"
+                        },
+                        "url":{  
+                           "type":"string",
+                           "description":"Fully qualified URL for fetching the media"
+                        }
+                     }
+                  }
+               },
+               "_links":{  
+                  "type":"object",
+                  "properties":{  
+                     "self":{  
+                        "description":"A direct link to this instance of the adZone. Always supplied.",
+                        "properties":{  
+                           "href":{  
+                              "type":"string",
+                              "description":"Link address. Its value is either a URI [RFC3986] or a URI Template [RFC6570]."
+                           }
+                        }
+                     },
+                     "zone":{  
+                        "description":"Reference to the adZone to which this asset belongs",
+                        "properties":{  
+                           "href":{  
+                              "type":"string",
+                              "description":"Link address. Its value is either a URI [RFC3986] or a URI Template [RFC6570]."
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      }
+   }
+}

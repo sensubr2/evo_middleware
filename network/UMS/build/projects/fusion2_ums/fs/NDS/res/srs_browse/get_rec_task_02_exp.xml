@@ -1,0 +1,25 @@
+<u:GetRecordTaskResponse xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<Result>&lt;?xml version=&quot;1.0&quot;?&gt;
+&lt;srs xmlns=&quot;urn:schemas-upnp-org:av:srs&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;urn:schemas-upnp-org:av:srs http://www.upnp.org/schemas/av/srs.xsd&quot;&gt;
+&lt;item id=&quot;RT:00000014&quot;&gt;
+&lt;title&gt;Top Gear&lt;/title&gt;
+&lt;class&gt;OBJECT.RECORDTASK&lt;/class&gt;
+&lt;priority&gt;L1&lt;/priority&gt;
+&lt;desiredPriority type=&quot;PREDEF&quot;&gt;DEFAULT&lt;/desiredPriority&gt;
+&lt;recordDestination preference=&quot;1&quot; mediaType=&quot;HDD&quot;&gt;Hard Disk&lt;/recordDestination&gt;
+&lt;desiredRecordQuality type=&quot;DEFAULT&quot;&gt;AUTO&lt;/desiredRecordQuality&gt;
+&lt;recordScheduleID&gt;RSE:00000014&lt;/recordScheduleID&gt;
+&lt;taskChannelID type=&quot;nds.com_internal&quot;&gt;locator:1:3:2:5:7:2&lt;/taskChannelID&gt;
+&lt;taskStartDateTime&gt;2011-11-25T12:30:00Z&lt;/taskStartDateTime&gt;
+&lt;taskDuration&gt;P0D01:00:00&lt;/taskDuration&gt;
+&lt;taskProgramCode type=&quot;nds.com_URI&quot;&gt;abc:3:4:5&lt;/taskProgramCode&gt;
+&lt;recordQuality type=&quot;DEFAULT&quot;&gt;SD&lt;/recordQuality&gt;
+&lt;taskDurationLimit effect=&quot;FIRST&quot;&gt;INFINITY&lt;/taskDurationLimit&gt;
+&lt;taskState phase=&quot;DONE&quot; startDateTimeMet=&quot;1&quot; endDateTimeMet=&quot;0&quot; recording=&quot;0&quot; someBitsRecorded=&quot;1&quot; someBitsMissing=&quot;1&quot; firstBitsRecorded=&quot;0&quot; lastBitsRecorded=&quot;0&quot; fatalError=&quot;1&quot; currentErrors=&quot;&quot; errorHistory=&quot;&quot; pendingErrors=&quot;&quot; infoList=&quot;&quot;&gt;DONE.PARTIAL&lt;/taskState&gt;
+&lt;recordedCDSObjectID link=&quot;recObj001&quot;&gt;BOOK:20&lt;/recordedCDSObjectID&gt;
+&lt;cdsReference link=&quot;recObj001&quot;&gt;&amp;lt;DIDL-Lite xmlns=&amp;quot;urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/&amp;quot; xmlns:upnp=&amp;quot;urn:schemas-upnp-org:metadata-1-0/upnp/&amp;quot; xmlns:vx=&amp;quot;urn:schemas-nds-com:metadata-1-0&amp;quot; xmlns:dc=&amp;quot;http://purl.org/dc/elements/1.1/&amp;quot;&amp;gt;&amp;lt;item id=&amp;quot;BOOK:20&amp;quot; restricted=&amp;quot;1&amp;quot; parentID=&amp;quot;2&amp;quot;&amp;gt;&amp;lt;dc:title&amp;gt;Top Gear&amp;lt;/dc:title&amp;gt;&amp;lt;upnp:class&amp;gt;object.item.epgItem.videoProgram&amp;lt;/upnp:class&amp;gt;&amp;lt;upnp:programID&amp;gt;456&amp;lt;/upnp:programID&amp;gt;&amp;lt;/item&amp;gt;&amp;lt;/DIDL-Lite&amp;gt;&lt;/cdsReference&gt;
+&lt;/item&gt;
+&lt;/srs&gt;
+</Result>
+<UpdateID>0</UpdateID>
+</u:GetRecordTaskResponse>

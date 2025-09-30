@@ -1,0 +1,8 @@
+<StateEvent xmlns="urn:schemas-upnp-org:av:srs-event" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:schemas-upnp-org:av:srs-event http://www.upnp.org/schemas/av/srs-event.xsd">
+<RecordScheduleModified updateID="1" objectID="RSE:00000001"></RecordScheduleModified>
+<RecordTaskCreated updateID="1" objectID="RT:00000001"></RecordTaskCreated>
+<RecordScheduleModified updateID="1" objectID="RSS:00000032"></RecordScheduleModified>
+<RecordTaskCreated updateID="1" objectID="RT:0000003A"></RecordTaskCreated>
+<RecordScheduleModified updateID="1" objectID="RSE:0000042B"></RecordScheduleModified>
+<RecordTaskCreated updateID="1" objectID="RT:0000042B"></RecordTaskCreated>
+</StateEvent>

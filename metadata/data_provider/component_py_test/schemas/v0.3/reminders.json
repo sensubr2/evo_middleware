@@ -1,0 +1,19 @@
+{
+	"id": "reminders.json",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Schema for list of reminders",
+	"type": "object",
+	"allOf" : [
+		{ "$ref" : "list.json" },
+		{
+         "properties": {
+            "bookings": {
+                "type" : "array",
+                "items" : {
+                  "$ref": "reminder.json"
+                }
+              }
+			}
+	 	}
+    ]
+}

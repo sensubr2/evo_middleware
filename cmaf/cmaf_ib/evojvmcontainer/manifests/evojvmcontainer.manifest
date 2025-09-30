@@ -1,0 +1,20 @@
+{
+    "package-id":"evojvmcontainer",
+    "package-version": "1.0",
+    "package-name": "evojvmcontainer",
+    "package-type": "CORE",
+    "version": "1",
+    "description": "Container to launch Evolution Java applications",
+    "manifest-version": "2.0",
+    "program":"libevojvmcontainer",
+    "user-interfaces":[
+        {"id": "evojvmcontainer", "mime-type":"application/vss-ibjava",
+         "launch-uri" : "",
+         "intents":[{"action":"http://www.cisco.com/launchevojavaapp",
+                 "title":"Evolution Java Container",
+                 "href":"TestApp.fdr",
+                 "type":"text/uri-list"}
+                ]
+        }
+    ]
+}

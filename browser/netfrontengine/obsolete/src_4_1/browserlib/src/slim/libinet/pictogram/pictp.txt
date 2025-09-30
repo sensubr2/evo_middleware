@@ -1,0 +1,85 @@
+<?signature PICTP>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TPictpInfo>
+<?dict-hash-size 64>
+
+%typedef struct TPictpInfo_ TPictpInfo;
+%struct TPictpInfo_ {
+%	TToken fBase;	/* must be the first field */
+%	slim_int fMIMEType;
+%	slim_int fOffset;
+%	slim_int fSize;
+%};
+%
+%extern SLIM_ROM slim_byte cSlim_PictpDataTable[];
+
+@#include <slim/libinet.h>
+@#ifndef INCLUDED_FROM_TOKEN_PICTP0_C
+@#define INCLUDED_FROM_TOKEN_PICTP0_C
+@#include "pictprom.c"
+@#endif
+
+core/action/back	SLIM_MIME_IMAGE_PNG, 0, 144
+core/action/clear	SLIM_MIME_IMAGE_PNG, 144, 193
+core/action/find	SLIM_MIME_IMAGE_PNG, 337, 219
+core/action/makePhoneCall	SLIM_MIME_IMAGE_PNG, 556, 192
+core/action/next	SLIM_MIME_IMAGE_PNG, 748, 146
+core/action/nextItem	SLIM_MIME_IMAGE_PNG, 894, 267
+core/action/password	SLIM_MIME_IMAGE_PNG, 1161, 188
+core/action/stop	SLIM_MIME_IMAGE_PNG, 1349, 163
+core/action/top	SLIM_MIME_IMAGE_PNG, 1512, 145
+core/action/userAuthentication	SLIM_MIME_IMAGE_PNG, 1657, 197
+core/arrow/down	SLIM_MIME_IMAGE_PNG, 1854, 141
+core/arrow/fingerDown	SLIM_MIME_IMAGE_PNG, 1995, 192
+core/arrow/fingerLeft	SLIM_MIME_IMAGE_PNG, 2187, 197
+core/arrow/fingerRight	SLIM_MIME_IMAGE_PNG, 2384, 187
+core/arrow/fingerUp	SLIM_MIME_IMAGE_PNG, 2571, 172
+core/arrow/left	SLIM_MIME_IMAGE_PNG, 2743, 151
+core/arrow/lowerLeft	SLIM_MIME_IMAGE_PNG, 2894, 154
+core/arrow/lowerRight	SLIM_MIME_IMAGE_PNG, 3048, 151
+core/arrow/right	SLIM_MIME_IMAGE_PNG, 3199, 147
+core/arrow/up	SLIM_MIME_IMAGE_PNG, 3346, 147
+core/arrow/upperLeft	SLIM_MIME_IMAGE_PNG, 3493, 159
+core/arrow/upperRight	SLIM_MIME_IMAGE_PNG, 3652, 169
+core/button/0	SLIM_MIME_IMAGE_PNG, 3821, 197
+core/button/1	SLIM_MIME_IMAGE_PNG, 4018, 196
+core/button/2	SLIM_MIME_IMAGE_PNG, 4214, 212
+core/button/3	SLIM_MIME_IMAGE_PNG, 4426, 221
+core/button/4	SLIM_MIME_IMAGE_PNG, 4647, 215
+core/button/5	SLIM_MIME_IMAGE_PNG, 4862, 227
+core/button/6	SLIM_MIME_IMAGE_PNG, 5089, 214
+core/button/7	SLIM_MIME_IMAGE_PNG, 5303, 204
+core/button/8	SLIM_MIME_IMAGE_PNG, 5507, 209
+core/button/9	SLIM_MIME_IMAGE_PNG, 5716, 216
+core/info/charged	SLIM_MIME_IMAGE_PNG, 5932, 223
+core/info/freeofcharge	SLIM_MIME_IMAGE_PNG, 6155, 133
+core/info/new	SLIM_MIME_IMAGE_PNG, 6288, 135
+core/info/notice	SLIM_MIME_IMAGE_PNG, 6423, 182
+core/info/position	SLIM_MIME_IMAGE_PNG, 6605, 141
+core/info/reserved	SLIM_MIME_IMAGE_PNG, 6746, 151
+core/info/sharpdial	SLIM_MIME_IMAGE_PNG, 6897, 215
+core/info/speechinfo	SLIM_MIME_IMAGE_PNG, 7112, 199
+core/info/tollfree	SLIM_MIME_IMAGE_PNG, 7311, 140
+core/media/book	SLIM_MIME_IMAGE_PNG, 7451, 203
+core/media/cd	SLIM_MIME_IMAGE_PNG, 7654, 198
+core/media/dvd	SLIM_MIME_IMAGE_PNG, 7852, 204
+core/media/game	SLIM_MIME_IMAGE_PNG, 8056, 136
+core/media/radio	SLIM_MIME_IMAGE_PNG, 8192, 162
+core/media/tv	SLIM_MIME_IMAGE_PNG, 8354, 170
+core/media/video	SLIM_MIME_IMAGE_PNG, 8524, 135
+core/message/attachment	SLIM_MIME_IMAGE_PNG, 8659, 176
+core/message/document	SLIM_MIME_IMAGE_PNG, 8835, 218
+core/message/folder	SLIM_MIME_IMAGE_PNG, 9053, 164
+core/message/inbox	SLIM_MIME_IMAGE_PNG, 9217, 185
+core/message/message	SLIM_MIME_IMAGE_PNG, 9402, 197
+core/message/outbox	SLIM_MIME_IMAGE_PNG, 9599, 187
+core/message/receive	SLIM_MIME_IMAGE_PNG, 9786, 208
+core/message/send	SLIM_MIME_IMAGE_PNG, 9994, 214
+core/state/beginner	SLIM_MIME_IMAGE_PNG, 10208, 152
+core/state/copyright	SLIM_MIME_IMAGE_PNG, 10360, 159
+core/state/insecure	SLIM_MIME_IMAGE_PNG, 10519, 196
+core/state/secure	SLIM_MIME_IMAGE_PNG, 10715, 188
+core/state/trademark	SLIM_MIME_IMAGE_PNG, 10903, 122
+core/state/underConstruction	SLIM_MIME_IMAGE_PNG, 11025, 159

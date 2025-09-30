@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<tc21>
+
+<url> tc21_script-basic.htm </url>
+
+<text>
+<position left="0" top="19" width="418" height="28"> </position>
+<string value='1.1.11.1. Basic Tag'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="19"> </length>
+</text>
+
+
+<text>
+<position left="0" top="66" width="715" height="24"> </position>
+<string value='This page tests whether the SCRIPT tag is supported. If it is, the text string'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="78"> </length>
+</text>
+
+
+<text>
+<position left="0" top="90" width="715" height="24"> </position>
+<string value='"JavaScript is Supported" should be shown below.'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="48"> </length>
+</text>
+
+
+<text>
+<position left="0" top="130" width="506" height="24"> </position>
+<string value='JavaScript is Supported'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="23"> </length>
+</text>
+
+</tc21>

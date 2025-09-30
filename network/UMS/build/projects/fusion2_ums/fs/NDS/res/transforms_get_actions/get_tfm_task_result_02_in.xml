@@ -1,0 +1,4 @@
+<u:GetTransformTaskResult xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:2">
+<TransformTaskID>TRANSFORM_TASK_ID_1</TransformTaskID>
+<TransformTaskResultFilter>*</TransformTaskResultFilter>
+</u:GetTransformTaskResult>

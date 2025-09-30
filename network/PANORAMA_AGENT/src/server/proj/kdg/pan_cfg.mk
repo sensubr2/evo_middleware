@@ -1,0 +1,8 @@
+export PAN_MK_CFG_RPA_069 := yes
+export PAN_MK_CFG_CNR_LIB:=mongoose
+export PAN_USE_SSL:=YES
+PAN_PROJ_CC:=PAN_CC_SAFE_ALLOC
+export PAN_DYNAMIC_DM := NO
+export PAN_MK_CFG_LEGACY_RPC := yes
+export PAN_MWDS :=YES
+export PAN_MK_CFG_SUPPORT_FILE_TRANSFER_RPC := YES

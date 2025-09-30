@@ -1,0 +1,254 @@
+<!-- Catalogue database used for create record schedule component tests --> 
+<catalogue>
+  <bookings>
+    <booking id="1">
+      <srs_class>CDSEPG</srs_class>
+      <title>BBC Lunchtime News</title>
+      <channel>locator:1:3:1:0:1:1</channel>
+      <event>locator:1:5:1:0:1:1:2</event>
+      <time>2010-10-20T12:30:00Z</time>
+      <duration>1800</duration>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>0</signup_id>
+      <series_id>0</series_id>
+      <is_hd>0</is_hd>
+      <booking_state>DONE_FULL</booking_state>
+      <low_level_state>
+      </low_level_state>
+    </booking>  
+    <booking id="2">
+      <srs_class>CDSNONEPG</srs_class>
+      <title>BBC Lunchtime News</title>
+      <channel>locator:1:3:4:0:4:1</channel>
+      <event>locator:1:5:1:0:1:1:2</event>
+      <time>2010-10-20T12:30:00Z</time>
+      <duration>1800</duration>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>0</signup_id>
+      <series_id>0</series_id>
+      <is_hd>0</is_hd>
+      <booking_state>DONE_FULL</booking_state>
+      <low_level_state>
+      </low_level_state>
+    </booking>  
+    <booking id="3">
+      <srs_class>CDSNONEPG</srs_class>
+      <title>Dr Who</title>
+      <channel>locator:1:3:4:0:4:1</channel>
+      <event>locator:1:5:1:0:1:1:2</event>
+      <time>2010-10-20T12:30:00Z</time>
+      <duration>1800</duration>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>2</signup_id>
+      <series_id>98765</series_id>
+      <is_hd>0</is_hd>
+      <booking_state>DONE_FULL</booking_state>
+      <low_level_state>
+      </low_level_state>
+    </booking>      
+    <booking id="4">
+      <srs_class>CDSNONEPG</srs_class>
+      <title>Dr Who</title>
+      <channel>locator:1:3:4:0:4:1</channel>
+      <event>locator:1:5:1:0:1:1:3</event>
+      <time>2010-10-27T12:30:00Z</time>
+      <duration>1800</duration>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>2</signup_id>
+      <series_id>98765</series_id>
+      <is_hd>0</is_hd>
+      <booking_state>DONE_FULL</booking_state>
+      <low_level_state>
+      </low_level_state>
+    </booking>      
+    <booking id="5">
+      <srs_class>CDSNONEPG</srs_class>
+      <title>Dr Who</title>
+      <channel>locator:1:3:4:0:4:1</channel>
+      <event>locator:1:5:1:0:1:1:4</event>
+      <time>2010-11-05T12:30:00Z</time>
+      <duration>1800</duration>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>2</signup_id>
+      <series_id>98765</series_id>
+      <is_hd>0</is_hd>
+      <booking_state>DONE_FULL</booking_state>
+      <low_level_state>
+      </low_level_state>
+    </booking>      
+    <booking id="20">
+      <srs_class>PROGRAMCODE</srs_class>
+      <title>Top Gear</title>
+      <channel>locator:1:3:2:5:7:2</channel>
+      <time>2011-11-25T12:30:00Z</time>
+      <duration>3600</duration>
+      <program_code>abc:3:4:5</program_code>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>0</signup_id>
+      <is_hd>0</is_hd>
+      <booking_state>DONE_PARTIAL</booking_state>
+      <low_level_state>
+          <some_bits_rec>on</some_bits_rec>
+          <some_bits_missing>on</some_bits_missing>
+          <start_date_time_met>on</start_date_time_met>    
+          <fatal_error>on</fatal_error>          
+      </low_level_state>
+    </booking>   
+    <booking id="21">
+      <srs_class>CONTENTID</srs_class>
+      <title>Eastenders</title>
+      <channel>locator:1:3:2:2:2:2</channel>
+      <event>locator:1:5:1:4:4:4:4</event>
+      <time>2012-02-02T19:30:00Z</time>
+      <duration>1800</duration>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>1</signup_id>
+      <series_id>12345</series_id>
+      <is_hd>0</is_hd>
+      <booking_state>DONE_FULL</booking_state>
+      <low_level_state>
+      </low_level_state>
+    </booking>      
+    <booking id="32">
+      <srs_class>CDSNONEPG</srs_class>
+      <title>The Apprentice</title>
+      <channel>locator:1:3:7:7:7:7</channel>
+      <event>locator:1:5:1:0:3:3:3</event>
+      <time>2012-03-11T21:00:00Z</time>
+      <duration>36000</duration>
+      <rbuff_loc>12121</rbuff_loc>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>0</signup_id>
+      <series_id>0</series_id>
+      <is_hd>0</is_hd>
+      <booking_state>DONE_FULL</booking_state>
+      <low_level_state>
+      </low_level_state>
+    </booking>    
+    <booking id="45">
+      <srs_class>CONTENTID</srs_class>
+      <title>X Factor</title>
+      <channel>locator:1:3:2:4:4:2</channel>
+      <event>locator:1:5:1:4:7:7:1</event>
+      <time>2012-03-02T19:30:00Z</time>
+      <duration>3600</duration>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>64</signup_id>
+      <push_id>3333</push_id>
+      <is_hd>1</is_hd>
+      <booking_state>DONE_FULL</booking_state>
+      <low_level_state>
+      </low_level_state>
+    </booking>      
+    <booking id="50">
+      <srs_class>CDSEPG</srs_class>
+      <title>Star Wars</title>
+      <channel>locator:1:3:1:0:1:1</channel>
+      <event>locator:1:5:1:0:1:1:2</event>
+      <time>2013-02-20T14:30:00Z</time>
+      <duration>7200</duration>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>0</signup_id>
+      <series_id>0</series_id>
+      <is_hd>0</is_hd>
+      <booking_state>IDLE_ATRISK</booking_state>
+      <low_level_state>
+      </low_level_state>
+      <task_error>PPV</task_error>	  	  
+    </booking>  
+    <booking id="55">
+      <srs_class>CDSEPG</srs_class>
+      <title>Star Trek</title>
+      <channel>locator:1:3:1:2:2:2</channel>
+      <event>locator:1:5:1:0:3:3:3</event>
+      <time>2013-03-27T20:00:00Z</time>
+      <duration>7200</duration>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>0</signup_id>
+      <series_id>0</series_id>
+      <is_hd>0</is_hd>
+      <booking_state>IDLE_ATRISK</booking_state>
+      <low_level_state>
+      </low_level_state>
+      <task_error>CONFLICT_TUNER</task_error>	  	  
+    </booking>  
+  </bookings>
+  <signups>
+    <signup id="1">
+      <srs_class>CONTENTID</srs_class>
+      <title>Eastenders</title>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <schedule_state>OPERATIONAL</schedule_state>
+      <abnormal_tasks_exist>0</abnormal_tasks_exist>
+      <series_id>12345</series_id>
+      <num_bookings>2</num_bookings>
+      <max_num_rec>17</max_num_rec>
+      <active_period_start>2012-03-09T13:14:15Z</active_period_start>
+      <active_period_end>2012-04-17T19:23:00Z</active_period_end>    
+    </signup>    
+    <signup id="2">
+      <srs_class>CDSNONEPG</srs_class>
+      <title>Dr Who</title>
+      <channel>locator:1:3:4:0:4:1</channel>
+      <time>2012-01-20T18:30:00Z</time>
+      <duration>3600</duration>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <schedule_state>COMPLETED</schedule_state>
+      <abnormal_tasks_exist>0</abnormal_tasks_exist>
+      <signup_freq>WEEKLY</signup_freq>
+      <signup_days>MON,SAT</signup_days>
+      <series_id>98765</series_id>
+      <num_bookings>5</num_bookings>
+      <max_num_rec>0</max_num_rec>
+      <active_period_start>NOW</active_period_start>
+      <active_period_end>INFINITY</active_period_end>
+    </signup>    
+    <signup id="45">
+      <srs_class>PROGRAMCODE</srs_class>
+      <title>Top Gear</title>
+      <program_code>xyz:1:4:5:6</program_code>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <schedule_state>ERROR</schedule_state>
+      <abnormal_tasks_exist>1</abnormal_tasks_exist>
+      <num_bookings>8</num_bookings>
+    </signup>            
+    <signup id="64">
+      <srs_class>CONTENTID</srs_class>
+      <title>X Factor</title>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <schedule_state>ERROR</schedule_state>
+      <abnormal_tasks_exist>1</abnormal_tasks_exist>
+      <task_error>CONFLICT_TUNER</task_error>	  	  
+      <push_id>3333</push_id>
+      <num_bookings>1</num_bookings>
+      <max_num_rec>0</max_num_rec>
+      <active_period_start>NOW</active_period_start>
+      <active_period_end>INFINITY</active_period_end>  
+    </signup>                
+  </signups>
+</catalogue>

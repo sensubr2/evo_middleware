@@ -1,0 +1,51 @@
+<transform_database>
+  <transforms_list>
+   <transform name="Rotation">
+    <friendlyName>Rotate an image</friendlyName>
+    <allowed_range_parameterList>
+     <parameter name="Angle" required="0">
+       <allowedValueRange unit="deg" scale="LINEAR">
+        <minimum>0</minimum>
+        <maximum>270</maximum>
+        <step>90</step>
+       </allowedValueRange>
+      <default_value>90</default_value>
+     </parameter>
+    </allowed_range_parameterList>
+   </transform>
+   <transform name="Transcode">
+    <friendlyName>Transcode this item</friendlyName>
+    <allowed_value_parameterList>
+     <parameter name="AspectRatio" required="1">
+      <allowedValueList unit="Px" scale="LINEAR">
+        <allowedValue>3x4</allowedValue>
+        <allowedValue>16x9</allowedValue>
+        <allowedValue>21x9</allowedValue>
+      </allowedValueList>
+     </parameter>
+    </allowed_value_parameterList>
+   </transform>
+   <transform name="Resolution">
+    <friendlyName>Changes the image resolution</friendlyName>
+    <allowed_range_parameterList>
+     <parameter name="Horizontal" required="1">
+      <allowedValueRange>
+       <minimum>100</minimum>
+       <maximum>9000</maximum>
+       <step>1</step>
+      </allowedValueRange>
+     </parameter>
+     <parameter name="Vertical" required="0">
+      <allowedValueRange>
+       <minimum>100</minimum>
+       <maximum>9000</maximum>
+       <step>1</step>
+      </allowedValueRange>
+      <default_value>450</default_value>
+     </parameter>
+    </allowed_range_parameterList>
+   </transform>
+  </transforms_list>
+  <transform_status_list>
+  </transform_status_list>
+</transform_database>

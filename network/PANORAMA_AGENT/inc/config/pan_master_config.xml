@@ -1,0 +1,582 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="" />
+ <baseset name="BASESET">
+  <file name="pan.cfg">
+   <section name="generic">
+      <key name="manufacturer_oui" type="STRING" value="">
+      </key>
+      <key name="use_tms" type="BOOLEAN" value="false">
+      </key>
+      <key name="device_summary" type="STRING" value="Device:1.0[](Baseline:1, X_NDS_COM_Device:1)">
+      </key>
+      <key name="max_envelope_size" type="INTEGER" value="150000">
+      </key>
+   </section>
+   <section name="pan_client_mem_pool">
+    <key name="name" type="STRING" value="PAN_CLIENT">
+    </key>
+    <key name="size" type="INTEGER" value="18432">
+    </key>
+    <key name="flag" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="pan_server_mem_pool">
+    <key name="name" type="STRING" value="PANORAMA_MWF_POOL">
+    </key>
+    <key name="size" type="INTEGER" value="545584">
+    </key>
+    <key name="flag" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="main_thread">
+    <key name="priority" type="INTEGER" value="5">
+    </key>
+    <key name="stacksize" type="INTEGER" value="32768">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="PAN_CLIENT_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="PAN_CLIENT_STACKSIZE" type="INTEGER" value="8192">
+    </key>
+   </section>
+   <section name="files">
+    <key name="persistent_configuration_file_partition" type="STRING" value="PANORAMA_CFG">
+    </key>
+    <key name="persistent_configuration_file_relative_path" type="STRING" value="/">
+    </key>
+    <key name="sampler_db_file_partition" type="STRING" value="PANORAMA_DB">
+    </key>
+    <key name="sampler_db_file_relative_path" type="STRING" value="/">
+    </key>
+    <key name="bootlog_file_partition_file" type="STRING" value="/tmp/diag">
+    </key>
+    <key name="bootlog_file_name" type="STRING" value="bootlog.trigger">
+    </key>
+   </section>
+   <section name="cwmp">
+      <key name="conn_req_realm" type="STRING" value="Panorama">
+      </key>
+      <key name="conn_req_port" type="INTEGER" value="7547">
+      </key>
+      <key name="periodic_inform_enabled" type="INTEGER" value="0">
+      </key>
+      <key name="suppress_9002" type="BOOLEAN" value="true">
+      </key>
+   </section>
+    <section name="sampler_capacities">
+      <key name="hd_sampler" type="INTEGER" value="50">
+      </key>
+      <key name="tuner_sampler" type="INTEGER" value="100">
+      </key>
+      <key name="osd_sampler" type="INTEGER" value="50">
+      </key>
+      <key name="vod_failures_sampler" type="INTEGER" value="15">
+      </key>
+      <key name="vod_successes_sampler" type="INTEGER" value="15">
+      </key>
+      <key name="failed_recordings_sampler" type="INTEGER" value="30">
+      </key>
+      <key name="partial_recordings_sampler" type="INTEGER" value="30">
+      </key>
+      <key name="recorded_events_sampler" type="INTEGER" value="10">
+      </key>
+      <key name="counters" type="INTEGER" value="1000">
+      </key>
+    </section>   
+    <section name = "qoe_sampler">
+      <key name="logging_interval" type="INTEGER" value="3600">
+      </key>
+      <key name="logging_interval_min_val" type="INTEGER" value="1">
+      </key>
+      <key name="logging_interval_max_val" type="INTEGER" value="3600">
+      </key>
+      <key name="fallback_duration_min_val" type="INTEGER" value="0">
+      </key>
+      <key name="fallback_duration_max_val" type="INTEGER" value="864000">
+      </key>
+    </section>   
+  </file>
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">   
+    <key name="TRACE_LEVEL_PAN" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PAN_TEST" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PAN_TRACKER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PAN_SAMP" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PAN_MT" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PANORAMA_MWF" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_PAN_CLIENT" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+   <profile name="FUSION_ALL">
+     <file name="pan.cfg">
+       <section name="generic">
+         <key name="cpe_profile" type="STRING" value="GW">
+         </key>
+         <key name="cpe_description" type="STRING" value="Horizon Gateway CPE">
+         </key>
+         <key name="product_class" type="STRING" value="HZN_GW">
+         </key>
+         <key name="hard_disk_connected" type="INTEGER" value="1">
+         </key>
+         <key name="dm_file_name" type="STRING" value="/NDS/config/Fusion_DM.csv">
+         </key>
+       </section>
+     </file>
+     <file name="Fusion_DM.csv" link="Fusion_DM.csv"/>
+   </profile>
+   
+  <profile name="UPC_IPCLIENT">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="IPC">
+      </key>
+      <key name="cpe_description" type="STRING" value="Horizon IPClient CPE">
+      </key>
+	    <key name="product_class" type="STRING" value="HZN_IPC">
+	    </key>
+      <key name="hard_disk_connected" type="INTEGER" value="0">
+ 	    </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/UPC_IPC_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="UPC_IPC_DM.csv" link="UPC_IPC_DM.csv"/>
+   </profile>
+   
+   <profile name="UPC_GATEWAY">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="GW">
+      </key>
+	    <key name="cpe_description" type="STRING" value="Horizon Gateway CPE">
+      </key>
+	    <key name="product_class" type="STRING" value="HZN_GW">
+	    </key>
+      <key name="hard_disk_connected" type="INTEGER" value="1">
+	    </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/UPC_GW_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="UPC_GW_DM.csv" link="UPC_GW_DM.csv"/>
+   </profile>
+   
+   <profile name = "UPC_INTERACTIVE_X">
+    <file name = "pan.cfg">
+     <section name = "generic">
+      <key name = "cpe_profile" type = "STRING" value = "iSTB">
+      </key>
+      <key name="cpe_description" type="STRING" value="Horizon Interactive CPE">
+      </key>
+	    <key name="product_class" type="STRING" value="HZN_INT">
+	    </key>
+      <key name="hard_disk_connected" type="INTEGER" value="0">
+	    </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/UPC_INT_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="UPC_INT_DM.csv" link="UPC_INT_DM.csv"/>
+   </profile>
+     
+   <profile name="VGW_IPCLIENT">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="IPC">
+      </key>
+	    <key name="cpe_description" type="STRING" value="Genesis IPClient CPE">
+      </key>
+	    <key name="product_class" type="STRING" value="COG_IPC">
+	    </key>
+      <key name="hard_disk_connected" type="INTEGER" value="0">
+ 	    </key>
+      <key name="manufacturer_oui" type="STRING" value="E83EFC">
+      </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/Cogeco_IPC_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="Cogeco_IPC_DM.csv" link="Cogeco_IPC_DM.csv"/>
+   </profile>
+   
+   <profile name="COGECO_IPCLIENT">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="IPC">
+      </key>
+	    <key name="cpe_description" type="STRING" value="Genesis IPClient CPE">
+      </key>
+	    <key name="product_class" type="STRING" value="COG_IPC">
+	    </key>
+      <key name="hard_disk_connected" type="INTEGER" value="0">
+ 	    </key>
+      <key name="manufacturer_oui" type="STRING" value="E83EFC">
+      </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/Cogeco_IPC_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="Cogeco_IPC_DM.csv" link="Cogeco_IPC_DM.csv"/>
+   </profile>
+   
+   <profile name="CANAL_D_IPCLIENT">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="IPC">
+      </key>
+	    <key name="cpe_description" type="STRING" value="CanalD IPClient CPE">
+      </key>
+	    <key name="product_class" type="STRING" value="CANALD_IPC">
+	    </key>
+      <key name="hard_disk_connected" type="INTEGER" value="0">
+ 	    </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/CanalDigital_Zapper_P1_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="CanalDigital_Zapper_P1_DM.csv" link="CanalDigital_Zapper_P1_DM.csv"/>
+   </profile>
+   
+   <profile name="CANAL_D_GATEWAY">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="GW">
+      </key>
+      <key name="cpe_description" type="STRING" value="CanalD Gateway CPE">
+      </key>
+      <key name="product_class" type="STRING" value="CANALD_GW">
+      </key>
+      <key name="hard_disk_connected" type="INTEGER" value="1">
+      </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/CanalDigital_GW_P1_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="CanalDigital_GW_P1_DM.csv" link="CanalDigital_GW_P1_DM.csv"/>
+   </profile>
+
+   <profile name="CANAL_D_HEADED_GW_IPCLIENT">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="IPC">
+      </key>
+      <key name="cpe_description" type="STRING" value="CanalD IPClient CPE">
+      </key>
+      <key name="product_class" type="STRING" value="CANALD_IPC">
+      </key>
+      <key name="hard_disk_connected" type="INTEGER" value="0">
+      </key>
+      <key name="manufacturer_oui" type="STRING" value="E83EFC">
+      </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/CanalDigital_P1_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="Cogeco_IPC_DM.csv" link="CanalDigital_P1_DM.csv"/>
+   </profile>
+   
+   <profile name="CANAL_D_HEADED_GW_GATEWAY">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="GW">
+      </key>
+      <key name="cpe_description" type="STRING" value="CanalD Gateway CPE">
+      </key>
+      <key name="product_class" type="STRING" value="CANALD_GW">
+      </key>
+      <key name="hard_disk_connected" type="INTEGER" value="1">
+      </key>
+      <key name="manufacturer_oui" type="STRING" value="E83EFC">
+      </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/CanalDigital_P1_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="Cogeco_GW_DM.csv" link="CanalDigital_P1_DM.csv"/>
+   </profile>
+   
+   <profile name="GET_IPCLIENT">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="IPC">
+      </key>
+	    <key name="cpe_description" type="STRING" value="Genesis IPClient CPE">
+      </key>
+	    <key name="product_class" type="STRING" value="COG_IPC">
+	    </key>
+      <key name="hard_disk_connected" type="INTEGER" value="0">
+ 	    </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/Cogeco_IPC_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="Cogeco_IPC_DM.csv" link="Cogeco_IPC_DM.csv"/>
+   </profile>
+   
+   <profile name="COGECO_GATEWAY">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="GW">
+      </key>
+	    <key name="cpe_description" type="STRING" value="Genesis Gateway CPE">
+      </key>
+	    <key name="product_class" type="STRING" value="COG_GW">
+	    </key>
+      <key name="hard_disk_connected" type="INTEGER" value="1">
+ 	    </key>
+      <key name="manufacturer_oui" type="STRING" value="E83EFC">
+      </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/Cogeco_GW_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="Cogeco_GW_DM.csv" link="Cogeco_GW_DM.csv"/>
+   </profile>
+
+   <profile name="GEO_MHSI_PVR">
+     <file name="pan.cfg">
+       <section name="generic">
+         <key name="cpe_profile" type="STRING" value="GW">
+         </key>
+         <key name="cpe_description" type="STRING" value="GEO Gateway CPE">
+         </key>
+         <key name="product_class" type="STRING" value="GEO_GW">
+         </key>
+         <key name="hard_disk_connected" type="INTEGER" value="1">
+         </key>
+         <key name="dm_file_name" type="STRING" value="/NDS/config/CanalDigital_GW_P1_DM.csv">
+         </key>
+       </section>
+     </file>
+     <file name="CanalDigital_GW_P1_DM.csv" link="CanalDigital_GW_P1_DM.csv"/>
+   </profile>
+   
+   <profile name="PAN_UNITTEST">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="dm_file_name" type="STRING" value="/NDS/config/Cogeco_GW_DM.csv">
+      </key>
+     </section>
+     <section name="cwmp">
+      <key name="conn_req_port" type="INTEGER" value="0">
+      </key>
+     </section>
+    </file>  
+    <file name="diag.cfg">
+     <section name="OVERRIDDEN_VALUES">
+      <key name="TRACE_LEVEL_HTTP_SCHEDULER" type="STRING" value="AFEW">
+      </key>
+      <key name="TRACE_LEVEL_LIBCURL" type="STRING" value="AFEW">
+      </key>
+      <key name="TRACE_LEVEL_PAN" type="STRING" value="AFEWMIPR">
+      </key>
+      <key name="TRACE_LEVEL_PAN_TEST" type="STRING" value="AFEWMIPR">
+      </key>
+	    <key name="TRACE_LEVEL_PAN_TRACKER" type="STRING" value="AFEWMIPR">
+	    </key>
+      <key name="TRACE_LEVEL_PAN_SAMP" type="STRING" value="AFEWMIPR">
+      </key>
+      <key name="TRACE_LEVEL_PAN_MT" type="STRING" value="AFEWMIPR">
+      </key>
+      <key name="TRACE_LEVEL_PANORAMA_MWF" type="STRING" value="AFEWMIPR">
+      </key>
+      <key name="TRACE_LEVEL_PAN_CLIENT" type="STRING" value="AFEWMIPR">
+      </key>
+      <key name="DM_FILE_NAME" type="STRING" value="UPC_GW_DM.csv">
+      </key>
+     </section>
+   </file>
+  </profile>
+   
+   <profile name="TNC_HD_PVR">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="GW">
+      </key>
+	    <key name="cpe_description" type="STRING" value="Horizon Gateway CPE">
+      </key>
+	    <key name="product_class" type="STRING" value="HZN_GW">
+	    </key>
+      <key name="hard_disk_connected" type="INTEGER" value="1">
+	    </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/UPC_GW_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="UPC_GW_DM.csv" link="UPC_GW_DM.csv"/>
+   </profile>
+   
+   <profile name="VOO_HD_PVR">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="GW">
+      </key>
+	    <key name="cpe_description" type="STRING" value="VOO_PVR">
+      </key>
+	    <key name="product_class" type="STRING" value="VOO_PVR">
+	    </key>
+      <key name="hard_disk_connected" type="INTEGER" value="1">
+	    </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/Voo_DM.csv">
+      </key>
+      <key name="use_tms" type="BOOLEAN" value="true">
+      </key>
+     </section>
+    </file>
+    <file name="Voo_DM.csv" link="Voo_DM.csv"/>
+   </profile>
+   
+   <profile name="ZIGGO_GATEWAY">
+    <file name="pan.cfg">
+     <section name="generic">
+      <key name="cpe_profile" type="STRING" value="GW">
+      </key>
+	    <key name="cpe_description" type="STRING" value="Horizon Gateway CPE">
+      </key>
+	    <key name="product_class" type="STRING" value="HZN_GW">
+	    </key>
+      <key name="hard_disk_connected" type="INTEGER" value="1">
+	    </key>
+      <key name="dm_file_name" type="STRING" value="/NDS/config/UPC_GW_DM.csv">
+      </key>
+     </section>
+    </file>
+    <file name="UPC_GW_DM.csv" link="UPC_GW_DM.csv"/>
+   </profile>
+   
+   <profile name="VGW_GATEWAY">
+	  <file name="pan.cfg">
+		 <section name="generic">
+		  <key name="cpe_profile" type="STRING" value="GW">
+	    </key>
+			<key name="cpe_description" type="STRING" value="Genesis Gateway CPE">
+			</key>
+			<key name="product_class" type="STRING" value="COG_GW">
+			</key>
+			<key name="hard_disk_connected" type="INTEGER" value="1">
+			</key>
+			<key name="dm_file_name" type="STRING" value="/NDS/config/Cogeco_GW_DM.csv">
+			</key>
+		 </section>
+		 <section name="pan_server_mem_pool">
+		  <key name="size" type="INTEGER" value="562000">
+		  </key>
+		 </section>
+		 <section name="sampler_capacities">
+			<key name="osd_sampler" type="INTEGER" value="5">
+			</key>
+		 </section>
+	  </file>
+	  <file name="Cogeco_GW_DM.csv" link="Cogeco_GW_DM.csv"/>
+   </profile>
+
+   <profile name="GET_GATEWAY">
+	   <file name="pan.cfg">
+		   <section name="generic">
+			   <key name="cpe_profile" type="STRING" value="GW">
+			   </key>
+			   <key name="cpe_description" type="STRING" value="Genesis Gateway CPE">
+			   </key>
+			   <key name="product_class" type="STRING" value="GET_GW">
+			   </key>
+			   <key name="hard_disk_connected" type="INTEGER" value="1">
+			   </key>
+			   <key name="dm_file_name" type="STRING" value="/NDS/config/GET_QAM_GW_DM.csv">
+			   </key>
+		   </section>
+		   <section name="pan_server_mem_pool">
+			   <key name="size" type="INTEGER" value="562000">
+			   </key>
+		   </section>
+		   <section name="sampler_capacities">
+			   <key name="osd_sampler" type="INTEGER" value="5">
+			   </key>
+		   </section>
+	   </file>
+	   <file name="GET_QAM_GW_DM.csv" link="GET_QAM_GW_DM.csv"/>
+   </profile>
+
+   <profile name="GET_IP_GW_DM">
+	   <file name="pan.cfg">
+		   <section name="generic">
+			   <key name="cpe_profile" type="STRING" value="GW">
+			   </key>
+			   <key name="cpe_description" type="STRING" value="Genesis Gateway CPE">
+			   </key>
+			   <key name="product_class" type="STRING" value="GET_GW">
+			   </key>
+			   <key name="hard_disk_connected" type="INTEGER" value="1">
+			   </key>
+			   <key name="dm_file_name" type="STRING" value="/NDS/config/GET_IP_GW_DM.csv">
+			   </key>
+		   </section>
+		   <section name="pan_server_mem_pool">
+			   <key name="size" type="INTEGER" value="562000">
+			   </key>
+		   </section>
+		   <section name="sampler_capacities">
+			   <key name="osd_sampler" type="INTEGER" value="5">
+			   </key>
+		   </section>
+	   </file>
+	   <file name="GET_IP_GW_DM.csv" link="GET_IP_GW_DM.csv"/>
+   </profile>
+
+   <profile name="PAN_UNITTEST_fusion">
+    <file name="Fusion_DM.csv" link="Fusion_DM.csv"/>
+    <file name="UPC_GW_DM.csv" link="UPC_GW_DM.csv"/>
+    <file name="UPC_INT_DM.csv" link="UPC_INT_DM.csv"/>
+    <file name="UPC_IPC_DM.csv" link="UPC_IPC_DM.csv"/>
+    <file name="Cogeco_GW_DM.csv" link="Cogeco_GW_DM.csv"/>
+    <file name="Cogeco_IPC_DM.csv" link="Cogeco_IPC_DM.csv"/>
+    <file name="GET_IP_GW_DM.csv" link="GET_IP_GW_DM.csv"/>
+    <file name="GET_QAM_GW_DM.csv" link="GET_QAM_GW_DM.csv"/>
+    <file name="Voo_DM.csv" link="Voo_DM.csv"/>
+    <file name="CanalDigital_GW_P1_DM.csv" link="CanalDigital_GW_P1_DM.csv"/>
+    <file name="CanalDigital_Zapper_P1_DM.csv" link="CanalDigital_Zapper_P1_DM.csv"/>
+  </profile>
+   
+  <profile name="PAN_UNITTEST_evo">
+   <file name="EVOLUTION_DM.csv" link="EVOLUTION_DM.csv"/>
+  </profile>
+   
+  <profile name="PAN_UNITTEST_native">
+    <file name="pan.cfg">
+      <section name="generic">
+	<key name="product_class" type="STRING" value="ZON">
+	</key>
+      </section>
+    </file>
+    <file name="dynamic_dm.csv" link="dynamic_dm.csv"/>
+  </profile>
+  <profile name="PAN_UNITTEST_mha">
+    <file name="pan.cfg">
+      <section name="generic">
+        <key name="specify_http_priority" type="BOOLEAN" value="true">
+        </key>
+      </section>
+      <section name="cwmp">
+        <key name="suppress_9002" type="BOOLEAN" value="false">
+        </key>
+        <key name="product_class" type="STRING" value="ZON">
+        </key>
+      </section>
+    </file>
+    <file name="dynamic_dm.csv" link="dynamic_dm.csv"/>
+  </profile>
+ </profiles>
+ <builds>
+ </builds>
+ </fusion_config_database>

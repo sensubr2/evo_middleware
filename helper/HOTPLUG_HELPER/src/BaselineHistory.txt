@@ -1,0 +1,682 @@
+/** @page Baseline Historycqlist List of CQs
+ * This page provides information about all the Baselines. Baseline
+ * information contains -
+ * Baseline Name, 
+ * CQs fixed in this baseline,
+ * Date on  which Baseline is created,
+ * Description of the Baseline.
+ *
+ *
+ /
+@verbatim
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F84.0.0.REL
+ * CQ CSCva33396
+ * Date 04-07-16
+ * Description :  CSCva33396 : Enable support for  bluetooth dongle
+ *
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F83.0.0.REL
+ * CQ CSCva06277
+ * Date 14-06-16
+ * Description :  CSCva06277 : Remove white listing of USB Modems from Helper.
+ *
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F82.0.0.REL
+ * CQ 02397386
+ * Date 03-08-15
+ * Description :  MSCQ2397386 : Change in product id of the vodafone dongle(removed
+ *                the prefixed zeros, which was added by mistake).
+ *
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F81.0.0.REL
+ * CQ 02396340
+ * Date 16-07-15
+ * Description :  MSCQ2396340 INT-TEST: Hotplug Helper changes for handling HID mouse subsystem interface name              
+ *
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F80.0.0.REL
+ * CQ 2741992
+ * Date 11-06-15
+ * Description :  MSCQ2741992 : [SKY#NGDEV-30172] INT-TEST: PDM_FS takes 30s 
+ *                polling for bluetooth hotplug event which never happens
+ *
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F79.0.1.REL
+ * CQ 2369385
+ * Date 30-04-15
+ * Description :  MSCQ2384087: Wifi USB dongle device hot plugged event not notified 
+ *                if NETLINK_MESSAGE_3G_USB_MODEM_FIX feature macro is enabled
+ *
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+* Baseline HOTPLUG_HELPPER_F78.0.0.REL
+ * CQ 2383499
+ * Date 14-Mar-2015
+ * Description :  MSCQ2383499: Changes for Vodafone ZTE Dongle Support 
+ *
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F75.0.0.REL
+ * CQ 2369385
+ * Date 05-Nov-14
+ * Description :  MSCQ2369385: BSKYB Ethan Kernel crash when unbinding the usb wifi device
+ *
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F74.0.0.REL
+ * CQ 02348502
+ * Date 12-sep-2014
+ * Description :  MSCQ02348502:There is Defect in USB Subsystem For HID device . We are not verifying String is NULL or Not for Device Path.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F73.0.2.REL
+ * CQ 2337709
+ * Date 28-Aug-14
+ * Description :  MSCQ2337709:[GET][WP2216.1]: WiFi RCU First Key NOT Posted
+ * To Fix this We are Skipping USB PLUGGED and UNPLUGGED Event.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F73.0.1.REL
+ * CQ 2319538
+ * Date 22-Aug-14
+ * Description :  MSCQ2319538 : Hotplug helper not sending relevant events after 
+ * modeswitching for 3.3 kernels
+ * Changing the macro name
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F73.0.0.REL
+ * CQ 2319538
+ * Date 22-Aug-14
+ * Description :  MSCQ2319538 : Hotplug helper not sending relevant events after 
+ * modeswitching for 3.3 kernels
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F72.0.2.REL
+ * CQ 2245079
+ * Date 08-July-14
+ * Description :  MSCQ2245079: Fixing kw Warning
+ *
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F72.0.1.REL
+ * CQ 2238936
+ * Date 03-July-14
+ * Description :  MSCQ2238936 : Mic disconnected icon display is taking time.
+ *
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F71.0.3.REL
+ * CQ 1947107 
+ * Date 19-May-14
+ * Description :  MSCQ1947107 : Hot plugging of 2TB HDD is not working.
+ * Ignoring all the hid devices for AJS projects.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F71.0.2.REL
+ * CQ 1947107 
+ * Date 16-May-14
+ * Description :  MSCQ1947107 : Hot plugging of 2TB HDD is not working.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F71.0.1.REL
+ * CQ 02091392
+ * Date 15-MAY-14
+ * Description :  MSCQ02091392:suppress the interface for USB mic
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F71.0.0.REL
+ * CQ 02091392
+ * Date 06-MAY-14
+ * Description :  MSCQ02091392:suppress the interface for USB mic
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F70.0.1.REL
+ * CQ 01839662 
+ * Date 02-MAY-14
+ * Description :  MSCQ01839662: Support building with separate platforms tree
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F70.0.0.REL
+ * CQ 01839662 
+ * Date 16-April-14
+ * Description :  MSCQ01839662: Support building with separate platforms tree
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F66.0.1.REL
+ * CQ 1753611 
+ * Date 15-Nov-13
+ * Description :  MSCQ1753611: CANALD WP2216 - the MW is getting stuck if we run
+ * the wifid bind drivers command before the MW process is up
+ * (1)Enhancing the helper to provide hid support for 2.6.18 kernels
+ * (2)Removing kw warnings
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F66.0.0.REL
+ * CQ 1753611 
+ * Date 18-Oct-13
+ * Description :  MSCQ1753611: CANALD WP2216 - the MW is getting stuck if we run
+ * the wifid bind drivers command before the MW process is up
+ ******************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F65.0.2.REL
+ * CQ   1748084
+ * Date 19-Sep-13
+ * Description : MSCQ1748084 : Supporting Reliance 3G dongle and Tataphoton ZTE dongle in hotplug Helper
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F65.0.1.REL
+ * CQ   1748084
+ * Date 17-Sep-13
+ * Description : MSCQ1748084 : Supporting Reliance 3G dongle and Tataphoton ZTE dongle in hotplug Helper
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F65.0.REL
+ * CQ   1742038
+ * Date 23-Aug-13
+ * Description : Profile out the kernel specific code of Hotplug Helper depending on the kernel version defined 
+ * in the "helpers_config.mk". 
+ * Also contains klocwork fixes. 
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F64.0.REL
+ * CQ   1809403
+ * Date 14-Aug-13
+ * Description : MSCQ1809403: SkyD - External HDD support is not being compiled in.
+ * In Hotplug Helper Makefile "HOTPLUG_PACE_HID_CUSTOMIZATION" is defined for SkyD projects but the code uses the macro 
+ * "PACE_Y_CABLE_HDD_SUPPORT". In this baseline added the "PACE_Y_CABLE_HDD_SUPPORT" to COMPONENT_CC_DEFINES for
+ * SkyD projects.
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F64.0.0.MED
+ * CQ   1728361
+ * Date 17-July-13
+ * Description : MSCQ1728361 : Fixing hotplug helper compiler warnings
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F63.0.5.2.MED
+ * CQ   1479850
+ * Date 03-July-13
+ * Description : MSCQ1479850 - Removing hotplug helper critical warnings
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F63.0.5.1.MED
+ * CQ   1479850
+ * Date 03-July-13
+ * Description : MSCQ1479850 - Removing hotplug helper critical warnings
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F63.0.5.REL
+ * CQ   1729043
+ * Date 03-July-13
+ * Description : MSCQ1729043: Removal of printf seen in release build from hotplug_version.c
+ * Correcting the typo from the previous baseline
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F63.0.4.REL
+ * CQ   1729043
+ * Date 02-July-13
+ * Description : MSCQ1729043: Removal of printf seen in release build from hotplug_version.c
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F63.0.3.REL
+ * CQ   1728361
+ * Date 27-June-13
+ * Description : MSCQ1728361 : Fixing hotplug helper compiler warnings
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F63.0.2.REL
+ * CQ   1724721
+ * Date 12-June-13
+ * Description : MSCQ1724721: Enhance the Hotplug Helper makefile to add the CDI_INC  include path for Evo projects
+ *******************************************************************************************************************
+*/
+
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F63.0.1.REL
+ * CQ   1722736
+ * Date 10-June-13
+ * Description : MSCQ1722736: Removing the FUSION_PROFILE_DEFINES dependency in the Hotplug Helper Makefile for supporting FOSH
+ *******************************************************************************************************************
+*/
+
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F63.0.0.REL
+ * CQ   1720605
+ * Date 28-May-13
+ * Description : MSCQ1720605 : xhotplug_terminate() not returning due to recv() blocking call
+ *******************************************************************************************************************
+*/
+
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F62.0.0.REL
+ * CQ   01254034
+ * Date 17-May-13
+ * Description :  MSCQ01254034: Adding the HELPER_CUSTOMIZATION_DEFINES support in the Hotplug Helper Makefile 
+ * Porting the helper config change from mnt to main
+ *******************************************************************************************************************
+*/
+
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F61.0.1.MNT
+ * CQ   01254034
+ * Date 25-Apr-13
+ * Description :  MSCQ01254034: Adding the HELPER_CUSTOMIZATION_DEFINES support in the Hotplug Helper Makefile 
+ *******************************************************************************************************************
+*/
+
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F61_0_REL
+ * CQ   01680988
+ * Date 02-Apr-13
+ * Description :  MSCQ01680988: support 3.3 kernel.
+ *				  This baseline only supports eSATA devices for 3+ kernels.
+ *				  USB devices on 3+ kernels is not supported yet in Hotplug 
+ *				  Helper.
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.33
+ * CQ   1471038
+ * Date 16-Nov-12
+ * Description :  MSCQ1471038 - Enabling Hotplug Helper function stubs for FLIP platform configuration
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.32
+ * CQ   1465190
+ * Date 19-Oct-12
+ * Description :  MSCQ1465190:hotplug_helper.c file is unable to find "sys/resource.h" header file
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.31
+ * CQ   1462172
+ * Date 08-Oct-12
+ * Description :  MSCQ1462172:Hotplug helper is giving incorrect USB device name for devices connected through hub
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.30
+ * CQ   1295474
+ * Date 07-Sep-12
+ * Description :  MSCQ1295474:Hotplug helper has to create/remove nodes for hotplug/unplug of devices in 2.6.37 kernels
+ * MSCQ1300997:Use locking for synchronization between helper main and child threads during initialsing
+ * MSCQ1300999:Hotplug helper has to use DEVNAME tag to update the device name in later kernels(2.6.37)
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.29
+ * CQ   1295474
+ * Date 17-Aug-12
+ * Description :  MSCQ1295474:Hotplug helper has to create/remove nodes for hotplug/unplug of devices in 2.6.37 kernels
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.28
+ * CQ   1293189
+ * Date 13-Aug-12
+ * Description : MSCQ1293189 - No helper debug prints seen for evolution projects
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.27
+ * CQ   1293238
+ * Date 13-Aug-12
+ * Description : MSCQ1293238 - [Viasat USB-DTT] Hotplug Helper is crashing after 30 seconds when the USB DTT dongle
+ * is removed on Viasat STB
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.26
+ * CQ   1279270
+ * Date 18-July-12
+ * Description : In the previous baseline we are only returning usb device name for storage devices. NOw this is 
+ * enhanced to support serial and net devices.
+ * There is a bug in previous baseline, so please use this baseline
+ * Also fixed one more bug which was there in the legacy code. xhotplug_get_event() was not returning proper device length.
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.25 (note: Bug in this baseline, please dont recommend it.)
+ * CQ   1279270
+ * Date 18-July-12
+ * Description : MSCQ1279270:To get the usb name of a device, usb helper has to use hotplug helper internal API
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.24
+ * CQ   1283976
+ * Date 16-July-12
+ * Description : MSCQ1283976:Dogan Humax 7358 - 2.6.37 USB mass storage device is not having proper devpath
+ * We are maintaining coldpug storage device list .
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.23 
+ * CQ 1274829  
+ * Date 28-Jun-12
+ * Description : MSCQ1274829:Dogan Humax 7358 - DVRLite Hotplug is not working on 2.6.37-2.7 kernel
+ * While copying storage device name we are using strncpy instead of strncat.
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.22 
+ * CQ 1274829  
+ * Date 01-Jun-12
+ * Description : MSCQ1274829:Dogan Humax 7358 - DVRLite Hotplug is not working on 2.6.37-2.7 kernel
+ * While copying storage device name we are using strncpy instead of strncat.
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.21 
+ * CQ 1147955  
+ * Date 17-Feb-12
+ * Description : hotplug helper is firing the second sound unbind event after the USB device removal event is fired
+ *
+ *******************************************************************************************************************
+*/
+
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.20 
+ * CQ 1145200  
+ * Date 17-Feb-12
+ * Description :  Hotplug Helper is not firing a USB HOTPLUG event for CDMA dongle after mode switch in the release build.
+ *
+ *******************************************************************************************************************
+*/
+
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.19 
+ * CQ 1144290 
+ * Date 15-Feb-12
+ * Description :  MSCQ1144290:Porting changes from HOTPLUG_HELPER_MAIN_MODEM_SUP_MNT to integration stream
+ * While porting, HOTPLUG_HELPPER_F26.1.18.3 was the latest baseline on HOTPLUG_HELPER_MAIN_MODEM_SUP_MNT.
+ * All the changes were ported. These are the summary of changes:
+ *  1)Adding 3G/CDMA Modem Support in Hotplug Helper
+ *  2)Support for sound device
+ *  3)Support for latest kernels
+  *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.18.3 
+ * CQ 1137523 
+ * Date 15-Feb-12
+ * Description :  MSCQ1137523:Adding Support for Audio devices in hotplug helper
+ * Stream : HOTPLUG_HELPER_MAIN_MODEM_SUP_MNT
+ * Note: I forgot to add these detials while releasing F26.1.18.3. So adding now.
+  *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.18.2 
+ * CQ 972940
+ * Date 19-Aug-11
+ * Description :  MSCQ972940:Support for latest kernels in hotplug helper
+ * Stream : HOTPLUG_HELPER_MAIN_MODEM_SUP_MNT
+  *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.18.1 
+ * CQ 902515
+ * Date 11-July-11
+ * Description :  Adding 3G/CDMA Modem Support in Hotplug Helper. Released on a development stream
+ * Stream : HOTPLUG_HELPER_MAIN_MODEM_SUP_MNT
+  *******************************************************************************************************************
+*/
+
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.18
+ * CQ 901806
+ * Date 06-July-11
+ * Description : MSCQ901806:USB2.0 not working on SD PVR(pthread_attr_setschedparam failing on 2.6.12 kernel).
+ * One of the Bharathi projects is using 2.6.12 kernel in which linux threads are used instead of nptl threads.
+ * In Linux threads, pthread_attr_setschedparam is failing because SCHED_POLICY is set to SCHED_OTHER 
+ * during pthread_attr_init.
+ * Added support for printing Error number for pthread api failure.
+  *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.17
+ * CQ 877118/885722
+ * Date 16-May-11
+ * Description : MSCQ885499: Hotplug Helper is not firing cold Plugged E-Sata device removal event when the e-Sata device is plugged out.
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.16
+ * CQ 877118 
+ * Date 04-May-11
+ * Description : MSCQ877118:Adding new states(HOTPLUG_STATE_CLIENT_BINDED and HOTPLUG_STATE_CLIENT_UNBINDED) to hotplug helper.
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.15
+ * CQ 870798 
+ * Date 07-Apr-11
+ * Description : MSCQ870798: Hotplug Helper is not handling multiple SUBSYSTEM=usb-dtt netlink messages properly 
+ * for USB tuner device
+ *******************************************************************************************************************
+*/
+/**
+ *****************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.14
+ * CQ 861695 
+ * Date 15-Mar-11
+ * Description : Support of Y-Cable HDD from PACE on integration stream. Earlier projects were using the 
+ * 				 development stream HOTPLUG_HELPER_BLD_F26.1.3.4_HOTPLUG_HELPER_Dev_Branch_MNT@\FUSIONOS_2_PROJECTS
+ *******************************************************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.13
+ * CQ 861317 
+ * Date 11-Mar-11
+ * Description : Adding FOS_INC/xhotplug.h symbolic link  in Hotplug Helper inc/nds
+ ******************************************************************************
+*/
+
+/**
+ *******************************************************************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.12
+ * CQ 789677 
+ * Date 20-Jan-11
+ * Description : pthread_attr_setinheritsched function is not being called in Hotplug Helper while creating the thread using pthread_create. 
+ *	         Because of this, the priority provided by the client for the hotplug helper thread might not take affect.  
+ *		 In this release, pthread_attr_setinheritsched function is called before creating the thread.
+ ********************************************************************************************************************************************
+*/
+
+/**
+ *******************************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.11
+ * CQ 776529 
+ * Date 7-Dec-10
+ * Description : cold plugged USB network device not reporting unplug status when unplugged 
+ *				 after STB comes up 
+ ******************************************************************************************
+*/
+
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.10
+ * CQ 767675
+ * Date 10-Nov-10
+ * Description : Hotplug support for USB DTT devices 
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.9
+ * Date 10-Nov-10
+ * CQ 767683
+ * Description : Hotplug helper does not fire STORAGE event for a cold plugged eSata device
+ *
+ * CQ 767689
+ * Description : In the debug build, Hotplug helper is asserting when a USB Hub is plugged in
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.8
+ * CQ 759680
+ * Date 18-Oct-10
+ * Description : Adding Serial Device support in Hotplug Helper
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.7
+ * CQ 759230
+ * Date 15-Oct-10
+ * Description : Addition of SERIAL, TUNER events to Hotplug helper public header file 
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.6
+ * CQ 224505
+ * Date 17-Aug-10
+ * Description : After USB disconnection, HOTPLUG_HELPER dispatch 
+ * an empty string for the device name in the message sent to client (PDM)
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.5
+ * CQ 681414
+ * Date 11-Aug-10
+ * Description : To add comments in the doxygen format to the hotplug helper
+ ******************************************************************************
+*/
+
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.4
+ * CQ 677572
+ * Date 05-Aug-10
+ * Description : Enhance hotplug helper to separate the os specific code from the 
+ * the core code
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline HOTPLUG_HELPPER_F26.1.3
+ * CQ 650609
+ * Date 17-May-10
+ * Description : changes required to send device plugged-in event to client for 
+ * USB network devices, ignoring plugged-in events for hub
+ ******************************************************************************
+*/
+
+@endverbatim
+*/
+

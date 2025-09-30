@@ -1,0 +1,47 @@
+<HTML>
+<HEAD>
+<style>
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+body{font-family:arial;}
+</style>
+<SCRIPT> 
+    function Fibonacci (inNum) { 
+       if (inNum == 0) 
+          var FibonacciNum = 0; 
+       else { 
+           if (inNum == 1) 
+              FibonacciNum = 1; 
+           else  { 
+                // recursive function call 
+                FibonacciNum = Fibonacci(inNum - 2) + Fibonacci(inNum - 1); 
+             } 
+           } 
+        return FibonacciNum; 
+    } 
+
+    function writeFibonaccis(topFibonacci) { 
+       for (var i=0;  i <= topFibonacci ; i++) { 
+          document.write ("Fibonacci(" + i + ") = " + Fibonacci(i) + " <br>"); 
+       } 
+   }
+   
+document.write(" <H1>1.6.9 Fibonacci  </H1>")
+      begin = new Date();
+	  
+      writeFibonaccis(20); 
+      end = new Date();
+      document.write("<br>Duration:" + (end-begin) + " ms");    
+	  
+   function applyFocus() {
+	document.all["prevId"].focus();
+}
+   
+</SCRIPT>
+</HEAD>
+
+<body bgcolor="#282828" text="orange" onload="applyFocus()">
+<br>
+Return to <a id="prevId" HREF="index.htm">Previous Index</a>
+</body>
+</HTML>

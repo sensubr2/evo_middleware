@@ -1,0 +1,6 @@
+<BookingRequest>
+    <RequestType>BookByProgCode</RequestType>
+    <ProgCodeLocator>xsi://1234.4567?2011-03-3&amp;13:00:00&amp;0&amp;1</ProgCodeLocator>
+    <ConflictRes>false</ConflictRes>
+    <DesiredRecordQuality>Profile_AVC_BP_L4_AAC_416x224_30fps_16x9_1Mbps</DesiredRecordQuality>
+</BookingRequest>

@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/myresources">
+        <file>stylesheet.qss</file>
+        <file>background.jpg</file>
+    </qresource>
+</RCC>

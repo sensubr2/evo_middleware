@@ -1,0 +1,22 @@
+{
+  "id": "http://api.reference/videotvformat.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Video TV format schema",
+  "type": "object",
+  "properties": {
+    "videoTvFormat": {
+      "type": "string",
+      "enum": [
+        "pan_scan",
+        "letter_box",
+        "pillar_box",
+        "zoom",
+        "full_screen"
+      ],
+      "description": "The TV format of the output video"
+    }
+  },
+  "required": [
+    "videoTvFormat"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "contentflags.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Content flag definitions",
+  "type": "object",
+  "properties": {
+    "contentFlag": {
+      "type": "string",
+      "enum": [
+        "catchUpAvailable",
+        "restartAvailable",
+        "cdvrRecordable",
+        "recordableWithInteractive",
+        "recordableWithoutInteractive",
+        "sideloadable",
+        "streamable",
+        "oppv",
+        "ippv",
+        "subscription"
+      ],
+      "description": "The type of the content flag"
+    },
+    "value": {
+      "type": "boolean",
+      "description": "1 or 0"
+    }
+  },
+  "required": [
+    "contentFlag",
+    "value"
+  ]
+}

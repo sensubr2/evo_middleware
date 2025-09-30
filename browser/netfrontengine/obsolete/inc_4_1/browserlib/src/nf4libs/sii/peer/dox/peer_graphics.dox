@@ -1,0 +1,3887 @@
+﻿/* -*- mode: C; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * vim: set sw=4 et :
+ *
+ * Copyright(c) 2009 ACCESS CO., LTD. All rights reserved.
+ *
+ */
+
+/**
+@defgroup graphics_peer Graphics Peer API
+@ingroup peer
+*/
+
+/**
+@defgroup font_metrics_context フォント操作
+@ingroup graphics_peer
+*/
+
+/*@{*/
+
+/**
+@typedef typedef sii_opaque FPeerFontMetricsContext
+@brief ピアフォントメトリックスコンテキスト。
+@details
+ピアフォントメトリックスコンテキストを指すポインタや何らかの識別番号。@n
+@n
+ブラウザエンジンが内部にアクセスすることはないため、Peer の実装に依存した情報を格納することができる。
+@sa FPeerWindow_NewFontMetricsContext()、 FPeerWindow_DeleteFontMetricsContext()
+*/
+
+/**
+@typedef typedef sii_opaque FPeerFont
+@brief ピアフォント。
+@details
+ピアフォントを指すポインタや何らかの識別番号。@n
+@n
+ブラウザエンジンが内部にアクセスすることはないため、Peer の実装に依存した情報を格納することができる。
+@sa FPeerFontMetricsContext_NewFont()、 FPeerFontMetricsContext_DeleteFont()
+*/
+
+/**
+@fn sii_int FPeerFontMetricsContext_NewFont(FPeerFontMetricsContext self, sii_wchar *in_family_name, sii_int in_family_name_len, FFontRequestInfo *in_request_info, FPeerFont *out_font)
+@brief ピアフォントの生成。
+@param self ピアフォントメトリックスコンテキスト。
+@param[in] in_family_name フォントファミリ名の文字列（部分文字列）。
+@param[in] in_family_name_len フォントファミリ名の文字列の長さ（文字数）。
+@param[in] in_request_info フォントの属性情報。
+@param[out] out_font ピアフォント識別子。
+@retval SII_E_OK 成功。
+@retval SII_E_NOTFOUND 指定されたフォントファミリ名を持つピアフォントが見つからない。
+@retval SII_E_NOMEM メモリ不足。
+@retval SII_E_GENERIC その他エラー。
+@details
+ピアフォントを生成する。@n
+@n
+指定されたフォントファミリ名を持つピアフォントが見つからない場合には、ピアフォントを生成せずに、::SII_E_NOTFOUNDを返す。見つかった場合には、指定されたフォントファミリ名を持つピアフォントのうち、指定されたフォントの属性情報にできる限り一致するピアフォントを生成する。
+@sa FPeerFontMetricsContext_DeleteFont()
+*/
+
+/**
+@fn void FPeerFontMetricsContext_DeleteFont(FPeerFont in_font)
+@brief ピアフォントの破棄。
+@param[in] in_font ピアフォント識別子。
+@return なし。
+@details
+ピアフォントを破棄する。@n
+@n
+ピアフォントメトリックスコンテキストを引数として受け取らないことに注意。このピアフォントを生成した際に使われたピアフォントメリックスコンテキストが属していたピアウィンドウが既に破棄されている可能性がある。
+@sa FPeerFontMetricsContext_NewFont()、 FPeerFontMetricsContext_SetFont()
+*/
+
+/**
+@fn void FPeerFontMetricsContext_SetFont(FPeerFontMetricsContext self, FPeerFont in_font)
+@brief ピアフォントの設定。
+@param self ピアフォントメトリックスコンテキスト。
+@param[in] in_font ピアフォント識別子。
+@return なし。
+@details
+ピアフォントメトリックスコンテキストにピアフォントを設定する。@n
+@n
+in_fontにsii_nilが渡された場合は、ピアフォントが設定されていない状態になる。ピアフォントメトリックスコンテキスト設定されているピアフォントが破棄されることはない。ピアフォントメトリックスコンテキストの初期化時は、ピアフォントは設定されていない。ピアフォントが設定されていない状態で FPeerFontMetricsContext_GetFontMetricsInfo()や FPeerFontMetricsContext_GetTextAdvance() 、 FPeerFontMetricsContext_GetTextExtent() 、 FPeerFontMetricsContext_GetActualWeight() が呼ばれることはない。
+@sa FPeerFontMetricsContext_GetFontMetricsInfo()、 FPeerFontMetricsContext_GetTextAdvance()、 FPeerFontMetricsContext_GetTextExtent()、 FPeerFontMetricsContext_GetActualWeight()
+*/
+
+/**
+@fn void FPeerFontMetricsContext_GetFontMetricsInfo(FPeerFontMetricsContext self, FFontMetricsInfo *out_metrics)
+@brief フォントメトリックスの取得。
+@param self ピアフォントメトリックスコンテキスト。
+@param[out] out_metrics フォントメトリックス。
+@return なし。
+@details
+FPeerFontMetricsContext_SetFont() で設定されたピアフォントのフォントメトリックスを取得する。
+@sa ::FFontMetricsInfo
+*/
+
+/**
+@fn void FPeerFontMetricsContext_GetTextAdvance(FPeerFontMetricsContext self, sii_wchar *in_text, sii_int in_len, sii_int in_flag, sii_int *out_advance)
+@brief 進行幅の計算。
+@param self ピアフォントメトリックスコンテキスト。
+@param[in] in_text 文字列（部分文字列）。
+@param[in] in_len 文字列の長さ（文字数）。
+@param[in] in_flag 文字列の描画方法（以下のフラグのビットOR）。@n
+::FPeerDrawContext_TEXT_JOINRIGHT 右にアラビア語のjoin-causing文字が続くように描画する（Unicode 5.1 仕様書§8.2 参照）。@n
+::FPeerDrawContext_TEXT_JOINLEFT 左にアラビア語のjoin-causing文字が続くように描画する（Unicode 5.1 仕様書§8.2 参照）。@n
+::FPeerDrawContext_TEXT_RIGHTTOLEFT 文字を右から左に描画する（指定されない場合は左から右に描画する）。
+@param[out] out_advance 文字列の進行幅（@>=0）。
+@return なし。
+@details
+FPeerFontMetricsContext_SetFont() で設定されたピアフォントで、in_textで指定された文字列を描いた場合の進行幅を計算する。進行幅はペンポジションから隣接して右側に描画される次の文字列のペンポジションまでの距離で、負の値になることはない（ FPeerDrawContext_DrawText() 参照）。
+@sa FPeerFontMetricsContext_SetFont()、 FPeerFontMetricsContext_GetTextExtent()、 FPeerDrawContext_DrawText()
+*/
+
+/**
+@fn void FPeerFontMetricsContext_GetTextExtent(FPeerFontMetricsContext self, sii_wchar *in_text, sii_int in_len, sii_int in_flag, sii_int *out_underhang, sii_int *out_overhang)
+@brief 左右の描画範囲の計算。
+@param self ピアフォントメトリックスコンテキスト。
+@param[in] in_text 文字列（部分文字列）。
+@param[in] in_len 文字列の長さ（文字数）。
+@param[in] in_flag 文字列の描画方法（以下のフラグのビットOR）。@n
+::FPeerDrawContext_TEXT_JOINRIGHT 右にアラビア語のjoin-causing文字が続くように描画する（Unicode 5.1 仕様書§8.2 参照）。@n
+::FPeerDrawContext_TEXT_JOINLEFT 左にアラビア語のjoin-causing文字が続くように描画する（Unicode 5.1 仕様書§8.2 参照）。@n
+::FPeerDrawContext_TEXT_RIGHTTOLEFT 文字を右から左に描画する（指定されない場合は左から右に描画する）。@n
+::FPeerDrawContext_TEXT_STROKE 詳細参照。
+@param[out] out_underhang アンダーハング幅（@>=0）。
+@param[out] out_overhang オーバーハング幅（@>=0）。
+@return なし。
+@details
+FPeerFontMetricsContext_SetFont() で設定されたピアフォントで、in_textで指定された文字列を描いた場合の左右の描画範囲を計算する。アンダーハング幅はペンポジションから描画範囲の左端までの距離、ただし、描画範囲の左端がペンポジションより右となる場合は0となる。オーバーハング幅は進行幅から描画範囲の右端までの距離、ただし、描画範囲の右端が進行幅より左となる場合は0となる（ FPeerDrawContext_DrawText() 参照）。@n
+@n
+::FPeerDrawContext_TEXT_STROKEが指定された場合は FPeerDrawContext_DrawText() に::FPeerDrawContext_TEXT_STROKEと::FPeerDrawContext_TEXT_FILLが指定された場合の描画範囲を計算する。::FPeerDrawContext_TEXT_STROKEが指定されない場合は、 FPeerDrawContext_DrawText() に::FPeerDrawContext_TEXT_STROKEが指定されない場合の描画範囲を計算する。
+@sa FPeerFontMetricsContext_SetFont()、 FPeerFontMetricsContext_GetTextAdvance()、 FPeerDrawContext_DrawText()
+*/
+
+/**
+@fn void FPeerFontMetricsContext_GetActualWeight(FPeerFontMetricsContext self, sii_wchar *in_family_name, sii_int in_family_name_len, FFontRequestInfo *in_request_info, FFontRequestInfo_WEIGHT *out_weight)
+@brief 実際に使われるフォントウェイト値の取得。
+@param self ピアフォントメトリックスコンテキスト。
+@param[in] in_family_name フォントファミリ名の文字列（部分文字列）。
+@param[in] in_family_name_len フォントファミリ名の文字列の長さ（文字数）。
+@param[in] in_request_info フォントの属性情報。
+@param[out] out_weight 実際に使われるフォントウェイト値。
+@return なし。
+@details
+in_request_infoとin_family_name、in_family_name_lenは FPeerFontMetricsContext_SetFont() で設定されたピアフォントを生成した時の引数に等しい。本関数の実装は、in_request_infoとin_family_name、in_family_name_lenを使って戻り値を計算しても、設定されたピアフォントを使って戻り値を計算してもよい。
+@sa FPeerFontMetricsContext_SetFont()
+*/
+
+/*@}*/
+
+/**
+@defgroup surface サーフェス操作
+@ingroup graphics_peer
+*/
+
+/*@{*/
+
+/**
+@typedef typedef sii_opaque FPeerSurface
+@brief ピアサーフェス。
+@details
+描画内容を保持する平面を指すポインタや何らかの識別番号。@n
+@n
+ブラウザエンジンが生成する場合は、自立した描画内容を持つ要素のオフスクリーンとして、あるいは半透明を表現するための一時的な描画先のオフスクリーンとして利用され、描画内容は最終的にピアウィンドウに描画される。ピクセルごとの不透明度を表すマスクとしても利用される。ブラウザエンジンが内部にアクセスすることはないため、ピアの実装に依存した情報を格納することができる。@n
+@n
+値0は失敗した場合の値として予約されている。
+*/
+
+/**
+@def FPeerSurface_PROPERTYFLAG_DEVICEINDEPENDENT
+@brief デバイス独立のピアサーフェス。
+@details
+デバイスから独立したピアサーフェスを指す。@n
+@n
+デバイス独立のピアサーフェスは別のデバイスのピアサーフェスに貼り付け描画できる。@n
+@n
+このフラグのオン・オフによってピアサーフェスのピクセルフォーマットが変わる場合でも、デバイス独立のピアサーフェスとデバイス独立でないピアサーフェスは相互に貼り付け描画できる必要がある。
+*/
+/**
+@def FPeerSurface_PROPERTYFLAG_ALPHA
+@brief アルファ付きのピアサーフェス（またはピクセル配列）。
+@details
+アルファ付きのピアサーフェスまたはピクセル配列を指す。@n
+@n
+アルファの有無やフルカラーかどうかにかかわらず、ピアサーフェスは相互に貼り付け描画できる必要がある。
+*/
+/**
+@def FPeerSurface_PROPERTYFLAG_FULLCOLOR
+@brief フルカラーのピアサーフェス。
+@details
+RGBがそれぞれ8ビット以上の精度で表現できるピアサーフェスを指す。@n
+@n
+アルファの有無やフルカラーかどうかにかかわらず、ピアサーフェスは相互に貼り付け描画できる必要がある。
+*/
+
+/**
+@fn sii_int FPeerSurface_New(FPeerWindow in_window, sii_int in_width, sii_int in_height, sii_int in_properties, FPeerSurface *out_surface)
+@brief ピアサーフェスの生成。
+@param[in] in_window ピアサーフェスを生成する基になるピアウィンドウ。
+@param[in] in_width 生成するピアサーフェスの幅（@>0）（ピクセル）。
+@param[in] in_height 生成するピアサーフェスの高さ（@>0）（ピクセル）。
+@param[in] in_properties ピアサーフェスの特性。
+@param[out] out_surface 生成したピアサーフェス。
+@retval SII_E_OK 成功。
+@retval SII_E_NOMEM メモリ不足。
+@retval SII_E_NOTSUPPORTED 指定された特性のピアサーフェスをサポートしない。
+@retval SII_E_GENERIC その他エラー。
+@details
+in_windowを基にピアサーフェスを生成する。@n
+@n
+生成するピアサーフェスの各ピクセルの値は不定でよい。 FPeerDrawContext_LockPixelArray() をサポートする場合、ピクセル配列の先頭は1ピクセルがnビットのピクセルフォーマットではn/8バイト境界にアラインされている必要がある。@n
+@n
+in_properties には以下の組み合わせによるピアサーフェスの特性が指定される。
+<table class="acsTable">
+ <tr><td>::FPeerSurface_PROPERTYFLAG_DEVICEINDEPENDENT</td><td>デバイス独立のピアサーフェス</td></tr>
+ <tr><td>::FPeerSurface_PROPERTYFLAG_ALPHA</td><td>アルファ付きのピアサーフェス（またはピクセル配列）</td></tr>
+ <tr><td>::FPeerSurface_PROPERTYFLAG_FULLCOLOR</td><td>フルカラーのピアサーフェス</td></tr>
+</table>
+out_surfaceにsii_nilが指定された場合はピアサーフェスの生成は行わずに、in_propertiesに指定された特性のピアサーフェスをサポートするかどうかをSII_E_OK（サポートする）またはSII_E_NOTSUPPORTED（サポートしない）で戻り値に返す。@n
+@n
+本関数で生成したピアサーフェスは FPeerSurface_Delete() で破棄される。デバイス独立でないピアサーフェスの破棄は、基となったピアウィンドウが破棄される前に行われる。
+@sa FPeerSurface_NewCompatible()、 FPeerSurface_Delete()、 FPeerDrawContext_LockPixelArray()
+*/
+
+/**
+@fn sii_int FPeerSurface_NewCompatible(FPeerDrawContext in_dc, sii_int in_width, sii_int in_height, sii_int in_properties, FPeerSurface *out_surface)
+@brief 互換性のあるピアサーフェスの生成。
+@param[in] in_dc 互換性を確保する対象のピアドローコンテキスト。
+@param[in] in_width 生成するピアサーフェスの幅（@>0）（ピクセル）。
+@param[in] in_height 生成するピアサーフェスの高さ（@>0）（ピクセル）。
+@param[in] in_properties ピアサーフェスの特性。
+@param[out] out_surface 生成したピアサーフェス。
+@retval SII_E_OK 成功。
+@retval SII_E_NOMEM メモリ不足。
+@retval SII_E_NOTSUPPORTED 指定された特性のピアサーフェスをサポートしない。
+@retval SII_E_GENERIC その他エラー。
+@details
+in_dcと互換性のあるピアサーフェスを生成する。@n
+@n
+本関数で生成するピアサーフェスはin_dcに対して貼り付け描画できる必要がある。生成するピアサーフェスの各ピクセルの値は不定でよい。 FPeerDrawContext_LockPixelArray() をサポートする場合、ピクセル配列の先頭は1ピクセルがnビットのピクセルフォーマットではn/8バイト境界にアラインされている必要がある。@n
+@n
+in_propertiesには以下の組み合わせによるピアサーフェスの特性が指定される。
+<table class="acsTable">
+ <tr><td>::FPeerSurface_PROPERTYFLAG_DEVICEINDEPENDENT</td><td>デバイス独立のピアサーフェス</td></tr>
+ <tr><td>::FPeerSurface_PROPERTYFLAG_ALPHA</td><td>アルファ付きのピアサーフェス（またはピクセル配列）</td></tr>
+ <tr><td>::FPeerSurface_PROPERTYFLAG_FULLCOLOR</td><td>フルカラーのピアサーフェス</td></tr>
+</table>
+out_surfaceにsii_nilが指定された場合はピアサーフェスの生成は行わずに、in_propertiesに指定された特性のピアサーフェスをサポートするかどうかをSII_E_OK（サポートする）またはSII_E_NOTSUPPORTED（サポートしない）で戻り値に返す。@n
+@n
+本関数で生成したピアサーフェスは FPeerSurface_Delete() で破棄される。
+デバイス独立でないピアサーフェスの破棄は、in_dcを生成したピアサーフェスの基となったピアウィンドウが破棄される前に行われる。
+@sa FPeerSurface_New()、 FPeerSurface_Delete()、 FPeerDrawContext_LockPixelArray()
+*/
+
+/**
+@fn sii_int FPeerSurface_NewCompatibleMask(FPeerDrawContext in_dc, sii_int in_width, sii_int in_height, sii_int in_rgb_mask, FPeerSurface *out_surface)
+@brief 互換性のあるマスク用ピアサーフェスの生成。
+@param[in] in_dc 互換性を確保する対象のピアドローコンテキスト。
+@param[in] in_width 生成するピアサーフェスの幅（@>0）（ピクセル）。
+@param[in] in_height 生成するピアサーフェスの高さ（@>0）（ピクセル。）
+@param[in] in_rgb_mask RGB別のマスク用ピアサーフェス（sii_true）。/アルファ値のみのマスク用ピアサーフェス（sii_false）。
+@param[out] out_surface 生成したピアサーフェス。
+@retval SII_E_OK 成功。
+@retval SII_E_NOMEM メモリ不足。
+@retval SII_E_NOTSUPPORTED 指定された特性のピアサーフェスをサポートしない。
+@retval SII_E_GENERIC その他エラー。
+@details
+in_dcと互換性のあるマスク用のピアサーフェスを生成する。@n
+@n
+本関数で生成するピアサーフェスはin_dcに対してマスクとして設定できる必要がある。生成するピアサーフェスの各ピクセルの値は不定でよい。 FPeerDrawContext_LockPixelArray() をサポートする場合、ピクセル配列の先頭は1ピクセルがnビットのカラータイプではn/8バイト境界にアラインされている必要がある。@n
+@n
+本関数で生成したピアサーフェスは FPeerSurface_Delete() で破棄される。@n
+@n
+マスク用ピアサーフェスには、 FPeerDrawContext_DrawSurface() 、 FPeerDrawContext_DrawTiledSurface() 、 FPeerDrawContext_DrawPixelArray() 、 FPeerDrawContext_DrawTiledPixelArray() において、描画先にも描画元にも指定されることはない。@n
+@n
+マスク用ピアサーフェスには、 FPeerDrawContext_Mask() によってマスク画像が設定されることはない（マスク画像として他のサーフェスに設定されることはある）。
+@attention
+現状ではin_rgb_maskにsii_trueが設定されることはない。
+@sa FPeerSurface_New()、 FPeerSurface_Delete()、 FPeerDrawContext_LockPixelArray()、 FPeerDrawContext_Mask()
+*/
+
+/**
+@fn void FPeerSurface_Delete(FPeerSurface self)
+@brief ピアサーフェスの破棄。
+@param self ピアサーフェス。
+@return なし。
+@details
+FPeerSurface_New() や FPeerSurface_NewCompatible() で生成したピアサーフェスを破棄する。
+@sa FPeerSurface_New()、 FPeerSurface_NewCompatible()、 FPeerSurface_NewCompatibleMask()
+*/
+
+/**
+@fn sii_int FPeerSurface_GetWidth(FPeerSurface self)
+@brief ピアサーフェスの幅の取得。
+@param self ピアサーフェス。
+@return ピアサーフェスの幅（ピクセル）。
+@details
+ピアサーフェスの幅（ピアサーフェスの生成時に指定された幅）を返す。
+@sa FPeerSurface_GetHeight()
+*/
+
+/**
+@fn sii_int FPeerSurface_GetHeight(FPeerSurface self)
+@brief ピアサーフェスの高さの取得。
+@param self ピアサーフェス。
+@return ピアサーフェスの高さ（ピクセル）。
+@details
+ピアサーフェスの高さ（ピアサーフェスの生成時に指定された高さ）を返す。
+@sa FPeerSurface_GetWidth()
+*/
+
+/**
+@fn FPixelFormat_TYPE FPeerSurface_GetPixelFormat(FPeerSurface self)
+@brief ピアサーフェスのピクセルフォーマットの取得。
+@param self ピアサーフェス。
+@return ピアサーフェスの @ref FPixelFormat_TYPE_ "ピクセルフォーマット"。
+@details
+ピアサーフェスのピクセルフォーマットを返す。
+*/
+
+/**
+@fn void FPeerSurface_CopyToPixelArray(FPeerSurface self, sii_int in_src_x, sii_int in_src_y, sii_int in_width, sii_int in_height, sii_int in_dest_x, sii_int in_dest_y, FPixelFormat_TYPE in_pixel_format, void *out_pixels, sii_int in_row_bytes, void *out_mask, sii_int in_mask_row_bytes)
+@brief ピアサーフェスのピクセル配列へのコピー。
+@param self ピアサーフェス。
+@param[in] in_src_x ピアサーフェスを切り取る左上のx座標（@>=0）。
+@param[in] in_src_y ピアサーフェスを切り取る左上のy座標（@>=0）。
+@param[in] in_width コピーする幅（@>=0）。
+@param[in] in_height コピーする高さ（@>=0）。
+@param[in] in_dest_x コピー先の左上のx座標（@>=0）。
+@param[in] in_dest_y コピー先の左上のy座標（@>=0）。 
+@param[in] in_pixel_format コピー先のピクセル配列の @ref FPixelFormat_TYPE_ "ピクセルフォーマット"。
+@param[out] out_pixels コピー先のピクセル配列。
+@param[in] in_row_bytes コピー先のピクセル配列1ライン分のバイト数。
+@param[out] out_mask コピー先のマスク（マスクがある場合）。
+@param[in] in_mask_row_bytes コピー先のマスク1ライン分のバイト数（マスクがある場合）。
+@return なし。
+@details
+ピアサーフェスをピクセル配列にコピーする。@n
+@n
+out_pixelsにはselfのピクセル配列自身が指定されることはない。@n
+@n
+マスク用とRGB別マスク用以外のピアサーフェスでは、マスク用とRGB別マスク用以外のピアサーフェスとして生成をサポートするピクセルフォーマット（::FPixelFormat_TYPE_SPECIALを除く）、::FPixelFormat_TYPE_XRGB8888および::FPixelFormat_TYPE_ARGB8888のピクセル配列に対してコピーできる必要がある。マスク用とRGB別マスク用のピアサーフェスに対して呼び出されることはない。
+@sa FPeerDrawContext_GetPixel()、 FPeerSurface_NewDrawContext()、 nfbFBrowserWindow_Paint()
+*/
+
+/**
+@fn FPeerDrawContext FPeerSurface_NewDrawContext(FPeerSurface self)
+@brief ピアドローコンテキストの生成。
+@param self ピアサーフェス。
+@retval !=sii_nil 生成したピアドローコンテキスト。
+@retval ==sii_nil 失敗。
+@details
+selfに描画するためのピアドローコンテキストを生成する。ピアドローコンテキストに対する各種設定の初期状態については下の表を参照すること。メモリ不足以外の理由で正常にピアドローコンテキストが生成できない場合は、操作を行っても無害なオブジェクトを返す。@n
+@n
+本関数で生成したピアドローコンテキストは FPeerSurface_DeleteDrawContext() で破棄される。生成と破棄は同一のピアサーフェスのインスタンスに対して、そのライフタイム内で行われる。@n
+@n
+同一のピアサーフェスから複数のピアドローコンテキストが同時に生成されることはない。本関数の呼び出しごとにピアドローコンテキストを初期化する。ピアドローコンテキストの生成にピアウィンドウが必要な環境では、 FPeerSurface_New() や FPeerSurface_NewCompatible() で生成するピアサーフェスからピアウィンドウをたどれるようにする。
+<table class="acsTable">
+ <tr>
+  <th>設定項目</th>
+  <th>初期状態</th>
+ </tr>
+ <tr>
+  <td>クリップ領域</td>
+  <td>クリア状態</td>
+ </tr>
+ <tr>
+  <td>塗りつぶしの描画の種類</td>
+  <td>::FPeerDrawContext_PAINTTYPE_SOLIDCOLOR</td>
+ </tr>
+ <tr>
+  <td>塗りつぶしの色</td>
+  <td>ピアの実装に依存</td>
+ </tr>
+ <tr>
+  <td>塗りつぶしのグラデーション</td>
+  <td>設定なし状態</td>
+ </tr>
+ <tr>
+  <td>塗りつぶしのパターン</td>
+  <td>設定なし状態</td>
+ </tr>
+ <tr>
+  <td>線の描画の種類</td>
+  <td>::FPeerDrawContext_PAINTTYPE_SOLIDCOLOR</td>
+ </tr>
+ <tr>
+  <td>線の色</td>
+  <td>ピアの実装に依存</td>
+ </tr>
+ <tr>
+  <td>線のグラデーション</td>
+  <td>設定なし状態</td>
+ </tr>
+ <tr>
+  <td>線のパターン</td>
+  <td>設定なし状態</td>
+ </tr>
+ <tr>
+  <td>線の太さ</td>
+  <td>1</td>
+ </tr>
+ <tr>
+  <td>線の先端</td>
+  <td>::FPeerDrawContext_LINECAP_BUTT</td>
+ </tr>
+ <tr>
+  <td>線の結合方法</td>
+  <td>::FPeerDrawContext_LINEJOIN_MITER</td>
+ </tr>
+ <tr>
+  <td>線のマイターリミット</td>
+  <td>ピアの実装に依存</td>
+ </tr>
+ <tr>
+  <td>線の破線パターン</td>
+  <td>設定なし状態</td>
+ </tr>
+ <tr>
+  <td>変換行列</td>
+  <td>設定なし状態（恒等変換を表す行列）</td>
+ </tr>
+ <tr>
+  <td>交差したパスの塗りつぶし</td>
+  <td>::FPeerDrawContext_FILLRULE_NONZERO</td>
+ </tr>
+ <tr>
+  <td>描画の不透明度</td>
+  <td>完全不透明（255）</td>
+ </tr>
+ <tr>
+  <td>描画の合成</td>
+  <td>::FPeerDrawContext_OPERATION_SRC_OVER</td>
+ </tr>
+ <tr>
+  <td>マスク</td>
+  <td>設定なし状態</td>
+ </tr>
+ <tr>
+  <td>アンチエイリアス処理</td>
+  <td>::FPeerDrawContext_ANTIALIAS_DEFAULT</td>
+ </tr>
+ <tr>
+  <td>画像の補間処理</td>
+  <td>::FPeerDrawContext_INTERPOLATIONMODE_DEFAULT</td>
+ </tr>
+ <tr>
+  <td>ピアフォント</td>
+  <td>設定なし状態</td>
+ </tr>
+ <tr>
+  <td>テキスト描画の変換行列</td>
+  <td>設定なし状態（恒等変換を表す行列）</td>
+ </tr>
+</table>
+@sa FPeerSurface_New()、 FPeerSurface_NewCompatible()、 FPeerSurface_DeleteDrawContext()
+*/
+
+/**
+@fn void FPeerSurface_DeleteDrawContext(FPeerSurface self, FPeerDrawContext in_dc)
+@brief ピアドローコンテキストの破棄。
+@param self ピアサーフェス。
+@param[in] in_dc 破棄するピアドローコンテキスト。
+@return なし。
+@details
+FPeerSurface_NewDrawContext() で生成したピアサーフェスのピアドローコンテキストを破棄する。
+@sa FPeerSurface_NewDrawContext()
+*/
+
+/*@}*/
+
+/**
+@defgroup draw_context ドローコンテキスト操作
+@ingroup graphics_peer
+
+@section implement_matrix 実装するべき関数について
+
+@subsection implement_matrix_must 実装必須項目
+@details
+下記の関数は実装必須である。
+<table class="acsTable">
+ <tr>
+  <th>関数名</th>
+  <th>説明</th>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetDeviceCaps()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetClipRect() / FPeerDrawContext_SetClipRect()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_IntersectClipRect()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetFillColor() / FPeerDrawContext_SetFillColor()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_Clear()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_FillRect()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawSurface()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawTiledSurface()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawPixelArray()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawTiledPixelArray()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetPixel() / FPeerDrawContext_SetPixel() </td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawPixel()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_SetFont()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawText()</td>
+  <td>引数in_flagは::FPeerDrawContext_TEXT_FILLのみ対応すればよい。</td>
+ </tr>
+</table>
+
+
+@subsection implement_matrix_outline CSS の outline 対応
+@details
+outlineのinvertに対応する場合には、下記の関数が実装されている必要がある。
+<table class="acsTable">
+ <tr>
+  <th>関数名</th>
+  <th>説明</th>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_InvertRect()</td>
+  <td></td>
+ </tr>
+</table>
+
+
+@subsection implement_matrix_css_masks CSS の mask 対応
+@details
+maskに対応する場合には、下記の関数が実装されている必要がある。
+<table class="acsTable">
+ <tr>
+  <th>関数名</th>
+  <th>説明</th>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_Mask()</td>
+  <td>@n</td>
+ </tr>
+</table>
+
+
+@subsection implement_matrix_text_shadow CSS の text-shadow 、 box-shadow 対応
+@details
+text-shadow、box-shadowに対応する場合には、下記の関数が実装されている必要がある。
+<table class="acsTable">
+ <tr>
+  <th>関数名</th>
+  <th>説明</th>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_Filter()</td>
+  <td>@n</td>
+ </tr>
+</table>
+
+
+@subsection implement_matrix_opacity CSS の opacity 対応
+@details
+opacityに対応する場合には、下記の関数が実装されている必要がある。
+<table class="acsTable">
+ <tr>
+  <th>関数名</th>
+  <th>説明</th>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_SetAlpha() / FPeerDrawContext_GetAlpha()</td>
+  <td>@n</td>
+ </tr>
+</table>
+
+
+@subsection implement_matrix_bidi アラビア語、RTL指定対応
+@details
+アラビア語や、direction="rtl"指定に対応するには、下記の関数が実装されている必要がある。
+<table class="acsTable">
+ <tr>
+  <th>関数名</th>
+  <th>説明</th>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawText()</td>
+  <td>引数in_flagの::FPeerDrawContext_TEXT_JOINLEFT、::FPeerDrawContext_TEXT_JOINRIGHT、::FPeerDrawContext_TEXT_RIGHTTOLEFTに対応する必要がある。</td>
+ </tr>
+</table>
+
+
+
+@subsection implement_matrix_performance_quality パフォーマンス、品質
+@details
+パフォーマンス、品質に関連する実装任意項目。
+<table class="acsTable">
+ <tr>
+  <th>関数名</th>
+  <th>説明</th>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_LockPixelArray() / FPeerDrawContext_UnlockPixelArray()</td>
+  <td>パフォーマンスに影響する。</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetInterpolationMode() / FPeerDrawContext_SetInterpolationMode()</td>
+  <td>画像の拡大縮小の速度と品質に影響する。</td>
+ </tr>
+</table>
+
+
+
+@subsection implement_matrix_vector_graphics Canvas要素、SVG、 CSS の border-radius、 CSS の transform 対応
+@details
+Canvas要素 、SVG 、border-radius 、 transform に対応するには、下記の関数が実装されている必要がある。
+<table class="acsTable">
+ <tr>
+  <th>関数名</th>
+  <th>説明</th>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetAlpha() / FPeerDrawContext_SetAlpha()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_Mask()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_Filter()</td>
+  <td>shadowBlurプロパティをサポートしない場合は実装しなくてもよい。</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_Save() / FPeerDrawContext_Restore()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetFillPaintType()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetFillGradient() / FPeerDrawContext_SetFillGradient()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetFillPattern() / FPeerDrawContext_SetFillPattern()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetStrokePaintType()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetStrokeColor() / FPeerDrawContext_SetStrokeColor()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetStrokeGradient() / FPeerDrawContext_SetStrokeGradient()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetStrokePattern() / FPeerDrawContext_SetStrokePattern()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetLineWidth() / FPeerDrawContext_SetLineWidth()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetLineCap() / FPeerDrawContext_SetLineCap()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetLineJoin() / FPeerDrawContext_SetLineJoin()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetMiterLimit() / FPeerDrawContext_SetMiterLimit()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetLineDash() / FPeerDrawContext_SetLineDash()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetTransform() / FPeerDrawContext_SetTransform()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_SetIdentityTransform()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_Transform()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_Translate()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_Scale()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_Rotate()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_SkewX()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_SkewY()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetFillRule() / FPeerDrawContext_SetFillRule()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetCompositeOperation() / FPeerDrawContext_SetCompositeOperation()</td>
+  <td>SVGやCanvas要素の合成機能をサポートしない場合は実装しなくてもよい。</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetAntialias() / FPeerDrawContext_SetAntialias()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_StrokeRect()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_ClearRect()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddMoveTo()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddLineTo()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddHLineTo()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddVLineTo()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddQuadraticCurveTo()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddCubicCurveTo()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddSmoothQuadraticCurveTo()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddSmoothCubicCurveTo()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddEllipticalArcTo()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddArc()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddRect()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_ClosePath()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_BeginPath()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AppendPath()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawPath()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetCurrentPoint()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetPathBounds()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_IntersectClipPath()</td>
+  <td>複雑なクリップ形状をサポートしない場合は実装しなくてもよい。</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_IsPointInPath()</td>
+  <td>Canvas要素の点の内包判定をサポートしない場合は実装しなくてもよい。</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetPathLength()</td>
+  <td>SVGのパスに沿ったテキスト描画をサポートしない場合は実装しなくてもよい。</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetPointAlongPath()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_MakeCopyPath()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerPath_Delete()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerGradient_NewLinear()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerGradient_NewRadial()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerGradient_Delete()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerGradient_AddColorStop()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerGradient_SetSpreadMode()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerGradient_SetTransform()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerPattern_New()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerPattern_NewByPixelArray()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerPattern_Delete()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerPattern_SetTransform()</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawText()</td>
+  <td>::FPeerDrawContext_TEXT_FILLと、::FPeerDrawContext_TEXT_STROKEの両方に対応すること。</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetTextTransform() / FPeerDrawContext_SetTextTransform()</td>
+  <td>テキスト描画の変換行列をサポートしない場合は実装しなくてもよい。 @n 詳細は::FPeerDrawContext_TEXTCAPS_TEXTTRANSFORMを参照すること。</td>
+ </tr>
+</table>
+
+
+
+
+@section property_matrix 設定項目の影響範囲
+@details
+ドローコンテキストに設定された項目が、描画機能に影響するかどうかを下記に示す。
+<table class="acsTable">
+ <tr>
+  <th></th>
+  <th>クリップ領域</th>
+  <th>塗りつぶし（ベタ塗りの色、グラデーション、パターン）</th>
+  <th>線（ベタ塗りの色、グラデーション、パターン）</th>
+  <th>線種（太さ、先端、結合方法、マイターリミット、破線パターン）</th>
+  <th>変換行列</th>
+  <th>交差したパスの塗りつぶし</th>
+  <th>描画の不透明度</th>
+  <th>描画の合成</th>
+  <th>マスク</th>
+  <th>アンチエイリアス処理</th>
+  <th>画像の補間処理</th>
+  <th>ピアフォント</th>
+  <th>テキスト描画の変換行列</th>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_Clear()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_FillRect()</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_InvertRect()</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawSurface()</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawTiledSurface()</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawPixelArray()</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawTiledPixelArray()</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_Filter()</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetPixel()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_SetPixel()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawPixel()</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_LockPixelArray() / FPeerDrawContext_UnlockPixelArray()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_StrokeRect()</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_ClearRect()</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddMoveTo()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddLineTo()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddHLineTo()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddVLineTo()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddQuadraticCurveTo()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddCubicCurveTo()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddSmoothQuadraticCurveTo()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddSmoothCubicCurveTo()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddEllipticalArcTo()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddArc()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AddRect()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_AppendPath()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawPath()</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetCurrentPoint()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetPathBounds()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_IntersectClipPath()</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_IsPointInPath()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetPathLength()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_GetPointAlongPath()</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+  <td>@n</td>
+ </tr>
+ <tr>
+  <td>FPeerDrawContext_DrawText()</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+  <td>@n</td>
+  <td>o</td>
+  <td>o</td>
+  <td>o</td>
+ </tr>
+</table>
+*/
+/*@{*/
+
+/**
+@def FPeerDrawContext_DRAWCAPS_MASK
+@brief マスクのサポート。
+@details
+ピアの実装がマスクをサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_DRAWCAPSが指定された際に、このフラグをオンにして戻り値を返す。
+@sa FPeerDrawContext_Mask()
+*/
+/**
+@def FPeerDrawContext_DRAWCAPS_INVERTRECT
+@brief 矩形領域の反転のサポート。
+@details
+ピアの実装が矩形領域の反転をサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_DRAWCAPSが指定された際に、このフラグをオンにして戻り値を返す。
+@sa FPeerDrawContext_InvertRect()
+*/
+/**
+@def FPeerDrawContext_DRAWCAPS_FILTER
+@brief フィルタ適用のサポート。
+@details
+ピアの実装がフィルタ適用をサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_DRAWCAPSが指定された際に、このフラグをオンにして戻り値を返す。
+@sa FPeerDrawContext_Filter()
+*/
+/**
+@def FPeerDrawContext_DRAWCAPS_LOCKPIXELARRAY
+@brief ピクセル配列のロック/アンロックのサポート。
+@details
+ピアの実装がピクセル配列のロック/アンロックをサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_DRAWCAPSが指定された際に、このフラグをオンにして戻り値を返す。@n
+@n
+ピアでピクセル配列のロック/アンロックをサポートしない場合、ブラウザエンジンがピアの描画機能を使用せずに直接描画を行う場合の処理の効率が低下する可能性がある。@n
+@n
+ピアサーフェスのピクセルフォーマットがピアの実装に依存したタイプ（::FPixelFormat_TYPE_SPECIAL）である場合は、ピクセル配列のロック/アンロックはサポートしない。
+@sa FPeerDrawContext_LockPixelArray()、 FPeerDrawContext_UnlockPixelArray()
+*/
+
+/**
+@def FPeerDrawContext_VECTORCAPS_PATHDRAW
+@brief パス描画のサポート。
+@details
+ピアの実装がパス描画をサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_VECTORCAPSが指定された際に、このフラグをオンにして戻り値を返す。@n
+@n
+パスによる描画だけでなく、状態の保存・復帰、グラデーション、パターン、線種設定、変換行列、線による矩形の描画、矩形領域のクリア等を含む。@n
+@n
+@sa FPeerDrawContext_Save()、 FPeerDrawContext_Restore()、 FPeerDrawContext_GetFillPaintType()、 FPeerDrawContext_GetFillGradient()、 FPeerDrawContext_SetFillGradient()、 FPeerDrawContext_GetFillPattern()、 FPeerDrawContext_SetFillPattern()、 FPeerDrawContext_GetStrokePaintType()、 FPeerDrawContext_GetStrokeColor()、 FPeerDrawContext_SetStrokeColor()、 FPeerDrawContext_GetStrokeGradient()、 FPeerDrawContext_SetStrokeGradient()、 FPeerDrawContext_GetStrokePattern()、 FPeerDrawContext_SetStrokePattern()、 FPeerDrawContext_GetLineWidth()、 FPeerDrawContext_SetLineWidth()、 FPeerDrawContext_GetLineCap()、 FPeerDrawContext_SetLineCap()、 FPeerDrawContext_GetLineJoin()、 FPeerDrawContext_SetLineJoin()、 FPeerDrawContext_GetMiterLimit()、 FPeerDrawContext_SetMiterLimit()、 FPeerDrawContext_GetLineDash()、 FPeerDrawContext_SetLineDash()、 FPeerDrawContext_GetTransform()、 FPeerDrawContext_SetTransform()、 FPeerDrawContext_Transform()、 FPeerDrawContext_Translate()、 FPeerDrawContext_Scale()、 FPeerDrawContext_Rotate()、 FPeerDrawContext_SkewX()、 FPeerDrawContext_SkewY()、 FPeerDrawContext_GetFillRule()、 FPeerDrawContext_SetFillRule()、 FPeerDrawContext_GetAntialias()、 FPeerDrawContext_SetAntialias()、 FPeerDrawContext_StrokeRect()、 FPeerDrawContext_ClearRect()、 FPeerDrawContext_AddMoveTo()、 FPeerDrawContext_AddLineTo()、 FPeerDrawContext_AddHLineTo()、 FPeerDrawContext_AddVLineTo()、 FPeerDrawContext_AddQuadraticCurveTo()、 FPeerDrawContext_AddCubicCurveTo()、 FPeerDrawContext_AddSmoothQuadraticCurveTo()、 FPeerDrawContext_AddSmoothCubicCurveTo()、 FPeerDrawContext_AddArc()、 FPeerDrawContext_AddRect()、 FPeerDrawContext_ClosePath()、 FPeerDrawContext_BeginPath()、 FPeerDrawContext_AppendPath()、 FPeerDrawContext_DrawPath()、 FPeerDrawContext_GetCurrentPoint()、 FPeerDrawContext_GetPathBounds()、 FPeerDrawContext_MakeCopyPath()、 FPeerPath_Delete()、 FPeerGradient_NewLinear()、 FPeerGradient_NewRadial()、 FPeerGradient_Delete()、 FPeerGradient_AddColorStop()、 FPeerGradient_SetSpreadMode()、 FPeerGradient_SetTransform()、 FPeerPattern_New()、 FPeerPattern_NewByPixelArray()、 FPeerPattern_Delete()、 FPeerPattern_SetSpreadMode()、 FPeerPattern_SetTransform()
+*/
+/**
+@def FPeerDrawContext_VECTORCAPS_COMPOSITEOPERATION
+@brief 描画の合成のサポート。
+@details
+ピアの実装が描画の合成をサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_VECTORCAPSが指定された際に、このフラグをオンにして戻り値を返す。@n
+@n
+@ref FPeerDrawContext_OPERATION_ "ピアサーフェスの合成方法"のうち::FPeerDrawContext_OPERATION_SRC_OVER以外のものを1つでもサポートする場合はフラグをオンにする。
+@sa FPeerDrawContext_GetCompositeOperation()、 FPeerDrawContext_SetCompositeOperation()
+*/
+/**
+@def FPeerDrawContext_VECTORCAPS_ELLIPTICALARC
+@brief 楕円弧のパスのサポート。
+@details
+ピアの実装が楕円弧のパスをサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_VECTORCAPSが指定された際に、このフラグをオンにして戻り値を返す。@n
+@n
+ピアで楕円弧のパスをサポートしない場合はブラウザエンジンによって機能が補われる。
+@sa FPeerDrawContext_AddEllipticalArcTo()
+*/
+/**
+@def FPeerDrawContext_VECTORCAPS_CLIPPATH
+@brief パスによるクリップ領域の設定のサポート。
+@details
+ピアの実装がパスによるクリップ領域の設定をサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_VECTORCAPSが指定された際に、このフラグをオンにして戻り値を返す。@n
+@n
+ピアでパスによるクリップ領域の設定をサポートしない場合、ブラウザエンジンはSVGやCanvas要素のクリップをサポートしない。
+@sa FPeerDrawContext_IntersectClipPath()
+*/
+/**
+@def FPeerDrawContext_VECTORCAPS_ISPOINTINPATH
+@brief 点の内包判定のサポート。
+@details
+ピアの実装が点の内包判定をサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_VECTORCAPSが指定された際に、このフラグをオンにして戻り値を返す。
+@sa FPeerDrawContext_IsPointInPath()
+*/
+/**
+@def FPeerDrawContext_VECTORCAPS_PATHLENGTH
+@brief パスの長さのサポート。
+@details
+ピアの実装がパスの長さをサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_VECTORCAPSが指定された際に、このフラグをオンにして戻り値を返す。
+@sa FPeerDrawContext_GetPathLength()、 FPeerDrawContext_GetPointAlongPath()
+*/
+
+/**
+@def FPeerDrawContext_TEXTCAPS_STROKE
+@brief テキスト描画の線のサポート。
+@details
+ピアの実装がテキスト描画の線をサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_TEXTCAPSが指定された際に、このフラグをオンにして戻り値を返す。@n
+@n
+ピアでテキスト描画の線をサポートしない場合、ブラウザエンジンはテキスト描画の線をサポートしない。
+@sa FPeerDrawContext_DrawText()
+*/
+/**
+@def FPeerDrawContext_TEXTCAPS_LINEWIDTH
+@brief テキスト描画の線の太さの設定のサポート。
+@details
+ピアの実装がテキスト描画の線の太さの設定をサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_TEXTCAPSが指定された際に、このフラグをオンにして戻り値を返す。
+@sa FPeerDrawContext_GetLineWidth()、 FPeerDrawContext_SetLineWidth()
+*/
+/**
+@def FPeerDrawContext_TEXTCAPS_LINEJOIN
+@brief テキスト描画の線の結合方法の設定のサポート。
+@details
+ピアの実装がテキスト描画の線の結合方法の設定をサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_TEXTCAPSが指定された際に、このフラグをオンにして戻り値を返す。
+@sa FPeerDrawContext_GetLineJoin()、 FPeerDrawContext_SetLineJoin()
+*/
+/**
+@def FPeerDrawContext_TEXTCAPS_MITERLIMIT
+@brief テキスト描画の線のマイターリミットの設定のサポート。
+@details
+ピアの実装がテキスト描画の線のマイターリミットの設定をサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_TEXTCAPSが指定された際に、このフラグをオンにして戻り値を返す。
+@sa FPeerDrawContext_GetMiterLimit()、 FPeerDrawContext_SetMiterLimit()
+*/
+/**
+@def FPeerDrawContext_TEXTCAPS_LINEDASH
+@brief テキスト描画の線の破線パターンの設定のサポート。
+@details
+ピアの実装がテキスト描画の線の破線パターンの設定をサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_TEXTCAPSが指定された際に、このフラグをオンにして戻り値を返す。
+@sa FPeerDrawContext_GetLineDash()、 FPeerDrawContext_SetLineDash()
+*/
+/**
+@def FPeerDrawContext_TEXTCAPS_TEXTTRANSFORM
+@brief テキスト描画の変換行列のサポート。
+@details
+ピアの実装がテキスト描画の変換行列をサポートする場合、 FPeerDrawContext_GetDeviceCaps() は引数に::FPeerDrawContext_DEVICECAPSTYPE_TEXTCAPSが指定された際に、このフラグをオンにして戻り値を返す。@n
+@n
+ピアでテキスト描画の変換行列をサポートしない場合で、画像描画の変換行列がサポートされる場合はブラウザエンジンによって機能が補われる。
+テキスト描画の変換行列も画像描画の変換行列もサポートされない場合、ブラウザエンジンはテキスト描画の変換行列をサポートしない。
+@sa FPeerDrawContext_GetTextTransform()、 FPeerDrawContext_SetTextTransform()
+*/
+
+/**
+@typedef typedef sii_opaque FPeerDrawContext
+@brief ピアドローコンテキスト。
+@details
+ピアサーフェスに描画するためのコンテキストを指すポインタや何らかの識別番号。@n
+@n
+ピアサーフェスごとに生成され、ブラウザエンジンはピアドローコンテキストを通してピアサーフェスに対して描画を行う。アプリケーションからブラウザエンジンへの描画先の指定にも使用される。ブラウザエンジンが内部にアクセスすることはないため、ピアの実装に依存した情報を格納することができる。@n
+@n
+値0は失敗した場合の値として予約されている。
+*/
+
+/**
+@typedef typedef sii_opaque FPeerPath
+@brief ピアパス。
+@details
+パスを指すポインタや何らかの識別番号。@n
+@n
+直線や曲線で構成された図形の形状を表す。ブラウザエンジンが内部にアクセスすることはないため、ピアの実装に依存した情報を格納することができる。@n
+@n
+値0は失敗した場合の値として予約されている。
+*/
+
+/**
+@typedef typedef sii_opaque FPeerGradient
+@brief ピアグラデーション。
+@details
+グラデーションを指すポインタや何らかの識別番号。@n
+@n
+ブラウザエンジンが内部にアクセスすることはないため、ピアの実装に依存した情報を格納することができる。@n
+@n
+値0は失敗した場合の値として予約されている。
+*/
+
+/**
+@typedef typedef sii_opaque FPeerPattern
+@brief ピアパターン。
+@details
+パターンを指すポインタや何らかの識別番号。@n
+@n
+ブラウザエンジンが内部にアクセスすることはないため、ピアの実装に依存した情報を格納することができる。@n
+@n
+値0は失敗した場合の値として予約されている。
+*/
+
+/**
+@enum FPeerDrawContext_DEVICECAPSTYPE_
+@brief ピアドローコンテキストのデバイス情報の種類。
+*/
+/**
+@typedef enum FPeerDrawContext_DEVICECAPSTYPE_ FPeerDrawContext_DEVICECAPSTYPE
+@brief FPeerDrawContext_DEVICECAPSTYPEの型定義。
+*/
+/**
+@var FPeerDrawContext_DEVICECAPSTYPE FPeerDrawContext_DEVICECAPSTYPE_PIXELFORMAT
+@brief 描画対象のピクセルフォーマット。
+*/
+/**
+@var FPeerDrawContext_DEVICECAPSTYPE FPeerDrawContext_DEVICECAPSTYPE_DRAWCAPS
+@brief 描画機能のサポート状況。
+*/
+/**
+@var FPeerDrawContext_DEVICECAPSTYPE FPeerDrawContext_DEVICECAPSTYPE_VECTORCAPS
+@brief ベクター描画機能のサポート状況。
+*/
+/**
+@var FPeerDrawContext_DEVICECAPSTYPE FPeerDrawContext_DEVICECAPSTYPE_TEXTCAPS
+@brief テキスト描画機能のサポート状況。
+*/
+
+/**
+@enum FPeerDrawContext_INTERPOLATIONMODE_
+@brief ピアドローコンテキストの画像の補間処理。
+*/
+/**
+@typedef enum FPeerDrawContext_INTERPOLATIONMODE_ FPeerDrawContext_INTERPOLATIONMODE
+@brief FPeerDrawContext_INTERPOLATIONMODEの型定義。
+*/
+/**
+@var FPeerDrawContext_INTERPOLATIONMODE FPeerDrawContext_INTERPOLATIONMODE_DEFAULT
+@brief ピアの実装に依存した方法で補間処理を行う。
+*/
+/**
+@var FPeerDrawContext_INTERPOLATIONMODE FPeerDrawContext_INTERPOLATIONMODE_BILINEAR
+@brief バイリニア法で補間処理を行う。
+*/
+/**
+@var FPeerDrawContext_INTERPOLATIONMODE FPeerDrawContext_INTERPOLATIONMODE_NEARESTNEIGHBOR
+@brief ニアレストネイバー法で補間処理を行う。
+*/
+/**
+@var FPeerDrawContext_INTERPOLATIONMODE FPeerDrawContext_INTERPOLATIONMODE_QUALITY
+@brief 少なくともバイリニア法に相当する品質で補間処理を行う。
+*/
+/**
+@var FPeerDrawContext_INTERPOLATIONMODE FPeerDrawContext_INTERPOLATIONMODE_SPEED
+@brief 少なくともニアレストネイバー法に相当する品質以上でできるだけ高速な補間処理を行う。
+*/
+
+/**
+@enum FPeerDrawContext_PAINTTYPE_
+@brief ピアドローコンテキストの描画の種類。
+*/
+/**
+@typedef enum FPeerDrawContext_PAINTTYPE_ FPeerDrawContext_PAINTTYPE
+@brief FPeerDrawContext_PAINTTYPEの型定義。
+*/
+/**
+@var FPeerDrawContext_PAINTTYPE FPeerDrawContext_PAINTTYPE_SOLIDCOLOR
+@brief ベタ塗り。
+*/
+/**
+@var FPeerDrawContext_PAINTTYPE FPeerDrawContext_PAINTTYPE_GRADIENT
+@brief グラデーション。
+*/
+/**
+@var FPeerDrawContext_PAINTTYPE FPeerDrawContext_PAINTTYPE_PATTERN
+@brief パターン。
+*/
+
+/**
+@enum FPeerDrawContext_LINECAP_
+@brief 線の先端。
+@image html ./img/FPeerDrawContext_LINECAP.png
+*/
+/**
+@typedef enum FPeerDrawContext_LINECAP_ FPeerDrawContext_LINECAP
+@brief FPeerDrawContext_LINECAPの型定義。
+*/
+/**
+@var FPeerDrawContext_LINECAP FPeerDrawContext_LINECAP_BUTT
+@brief 切り取る。
+*/
+/**
+@var FPeerDrawContext_LINECAP FPeerDrawContext_LINECAP_ROUND
+@brief 円く延長する。
+*/
+/**
+@var FPeerDrawContext_LINECAP FPeerDrawContext_LINECAP_SQUARE
+@brief 四角く延長する。
+*/
+
+/**
+@enum FPeerDrawContext_LINEJOIN_
+@brief 線の結合方法。
+@image html ./img/FPeerDrawContext_LINEJOIN.png
+*/
+/**
+@typedef enum FPeerDrawContext_LINEJOIN_ FPeerDrawContext_LINEJOIN
+@brief FPeerDrawContext_LINEJOINの型定義。
+*/
+/**
+@var FPeerDrawContext_LINEJOIN FPeerDrawContext_LINEJOIN_MITER
+@brief 角を鋭角にする。
+*/
+/**
+@var FPeerDrawContext_LINEJOIN FPeerDrawContext_LINEJOIN_ROUND
+@brief 角を丸める。
+*/
+/**
+@var FPeerDrawContext_LINEJOIN FPeerDrawContext_LINEJOIN_BEVEL
+@brief 角を切り取る。
+*/
+
+/**
+@enum FPeerDrawContext_FILLRULE_
+@brief 交差したパスの塗りつぶし。
+@details
+パスに方向を付け、パスが各走査行で進行方向に対して右に交差した場合を+1、左に交差した場合を-1とすると、::FPeerDrawContext_FILLRULE_NONZEROでは合計が0以外になる領域を全て塗りつぶし、::FPeerDrawContext_FILLRULE_EVENODDでは合計が奇数になる領域のみを塗りつぶす。
+@image html ./img/FPeerDrawContext_FILLRULE.png
+*/
+/**
+@typedef enum FPeerDrawContext_FILLRULE_ FPeerDrawContext_FILLRULE
+@brief FPeerDrawContext_FILLRULEの型定義。
+*/
+/**
+@var FPeerDrawContext_FILLRULE FPeerDrawContext_FILLRULE_NONZERO
+@brief 交差が0以外の領域を塗りつぶす。
+*/
+/**
+@var FPeerDrawContext_FILLRULE FPeerDrawContext_FILLRULE_EVENODD
+@brief 交差が奇数の領域を塗りつぶす。
+*/
+
+/**
+@enum FPeerDrawContext_OPERATION_
+@brief 合成方法。
+@image html ./img/FPeerDrawContext_OPERATION.png
+*/
+/**
+@typedef enum FPeerDrawContext_OPERATION_ FPeerDrawContext_OPERATION
+@brief FPeerDrawContext_OPERATIONの型定義。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_SRC_OVER
+@brief 新たな内容を上から描画。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_SRC_IN
+@brief 重なった部分だけ新たな内容を描画。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_SRC_OUT
+@brief 重ならない部分だけ新たな内容を描画。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_SRC_ATOP
+@brief 古い内容を残しつつ重なった部分だけ新たな内容を描画。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_DEST_OVER
+@brief 古い内容を上に描画。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_DEST_IN
+@brief 重なった部分だけ古い内容を描画。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_DEST_OUT
+@brief 重ならない部分だけ古い内容を描画。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_DEST_ATOP
+@brief 新しい内容を残しつつ重なった部分だけ古い内容を描画。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_XOR
+@brief 重ならない部分だけ描画。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_COPY
+@brief 古い内容を消去して新しい内容を描画。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_MULTIPLY
+@brief 色の値を減算。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_SCREEN
+@brief 色の値を加算。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_DARKEN
+@brief 暗い方の色で描画。
+*/
+/**
+@var FPeerDrawContext_OPERATION FPeerDrawContext_OPERATION_LIGHTEN
+@brief 明るい方の色で描画。
+*/
+
+/**
+@enum FPeerDrawContext_ANTIALIAS_
+@brief ピアドローコンテキストのアンチエイリアス処理。
+*/
+/**
+@typedef enum FPeerDrawContext_ANTIALIAS_ FPeerDrawContext_ANTIALIAS
+@brief FPeerDrawContext_ANTIALIASの型定義。
+*/
+/**
+@var FPeerDrawContext_ANTIALIAS FPeerDrawContext_ANTIALIAS_NONE
+@brief アンチエイリアス処理をしない。
+*/
+/**
+@var FPeerDrawContext_ANTIALIAS FPeerDrawContext_ANTIALIAS_DEFAULT
+@brief ピアの実装に依存した方法でアンチエイリアス処理を行う。
+*/
+/**
+@var FPeerDrawContext_ANTIALIAS FPeerDrawContext_ANTIALIAS_SUBPIXEL
+@brief LCDのサブピクセルを使用してアンチエイリアス処理を行う。
+*/
+/**
+@var FPeerDrawContext_ANTIALIAS FPeerDrawContext_ANTIALIAS_QUALITY
+@brief 品質優先でアンチエイリアス処理を行う。
+*/
+/**
+@var FPeerDrawContext_ANTIALIAS FPeerDrawContext_ANTIALIAS_SPEED
+@brief 速度優先でアンチエイリアス処理を行う。
+*/
+/**
+@var FPeerDrawContext_ANTIALIAS FPeerDrawContext_ANTIALIAS_CRISP
+@brief 輪郭の鮮明さを優先させるために境界の位置を調整するなどしてアンチエイリアス処理を行う。
+*/
+
+/**
+@enum FPeerGradient_SPREADMODE_
+@brief グラデーションの展開方法。
+@image html ./img/FPeerDrawContext_SPREADMODE.png
+*/
+/**
+@typedef enum FPeerGradient_SPREADMODE_ FPeerGradient_SPREADMODE
+@brief FPeerGradient_SPREADMODEの型定義。
+*/
+/**
+@var FPeerGradient_SPREADMODE FPeerGradient_SPREADMODE_PAD
+@brief 境界の色を延長する。
+*/
+/**
+@var FPeerGradient_SPREADMODE FPeerGradient_SPREADMODE_REPEAT
+@brief 同じパターンを繰り返す。
+*/
+/**
+@var FPeerGradient_SPREADMODE FPeerGradient_SPREADMODE_REFLECT
+@brief パターンを反転させて繰り返す。
+*/
+
+/**
+@enum FPeerPattern_SPREADMODE_
+@brief パターンの展開方法。
+*/
+/**
+@typedef enum FPeerPattern_SPREADMODE_ FPeerPattern_SPREADMODE
+@brief FPeerPattern_SPREADMODEの型定義。
+*/
+/**
+@var FPeerPattern_SPREADMODE FPeerPattern_SPREADMODE_NONE
+@brief パターンを繰り返さない。
+*/
+/**
+@var FPeerPattern_SPREADMODE FPeerPattern_SPREADMODE_REPEAT
+@brief パターンを繰り返す。
+*/
+/**
+@var FPeerPattern_SPREADMODE FPeerPattern_SPREADMODE_REPEAT_X
+@brief x方向にのみ同じパターンを繰り返す。
+*/
+/**
+@var FPeerPattern_SPREADMODE FPeerPattern_SPREADMODE_REPEAT_Y
+@brief y方向にのみ同じパターンを繰り返す。
+*/
+
+/**
+@fn sii_int FPeerDrawContext_GetDeviceCaps(FPeerDrawContext self, FPeerDrawContext_DEVICECAPSTYPE in_device_caps_type)
+@brief ピアドローコンテキストのデバイス情報の取得。
+@param self ピアドローコンテキスト。
+@param[in] in_device_caps_type 取得する@ref FPeerDrawContext_DEVICECAPSTYPE_ "デバイス情報の種類"。
+@return 指定されたデバイス情報の値。
+@details
+ピアドローコンテキストのデバイス情報を返す。@n
+@n
+戻り値には、in_device_caps_typeに対応した値を返す。
+<table class="acsTable">
+ <tr>
+  <th>デバイス情報の種類</th>
+  <th>戻り値</th>
+ </tr>
+ <tr>
+  <td>::FPeerDrawContext_DEVICECAPSTYPE_PIXELFORMAT</td>
+  <td>描画対象の @ref FPixelFormat_TYPE_ "ピクセルフォーマット"</td>
+ </tr>
+ <tr>
+  <td>::FPeerDrawContext_DEVICECAPSTYPE_DRAWCAPS</td>
+  <td>
+   以下の組み合わせによる描画機能のサポート状況（サポートする場合にオン）@n
+   ::FPeerDrawContext_DRAWCAPS_MASK @n
+   ::FPeerDrawContext_DRAWCAPS_INVERTRECT @n
+   ::FPeerDrawContext_DRAWCAPS_FILTER @n
+   ::FPeerDrawContext_DRAWCAPS_LOCKPIXELARRAY
+  </td>
+ </tr>
+ <tr>
+  <td>::FPeerDrawContext_DEVICECAPSTYPE_VECTORCAPS</td>
+  <td>
+   以下の組み合わせによるベクター描画機能のサポート状況（サポートする場合にオン）@n
+   ::FPeerDrawContext_VECTORCAPS_PATHDRAW @n
+   ::FPeerDrawContext_VECTORCAPS_COMPOSITEOPERATION @n
+   ::FPeerDrawContext_VECTORCAPS_CLIPPATH @n
+   ::FPeerDrawContext_VECTORCAPS_ISPOINTINPATH @n
+   ::FPeerDrawContext_VECTORCAPS_PATHLENGTH
+  </td>
+ </tr>
+ <tr>
+  <td>::FPeerDrawContext_DEVICECAPSTYPE_TEXTCAPS</td>
+  <td>
+   以下の組み合わせによるテキスト描画機能のサポート状況（サポートする場合にオン）@n
+   ::FPeerDrawContext_TEXTCAPS_STROKE @n
+   ::FPeerDrawContext_TEXTCAPS_LINEWIDTH @n
+   ::FPeerDrawContext_TEXTCAPS_LINEJOIN @n
+   ::FPeerDrawContext_TEXTCAPS_MITERLIMIT @n
+   ::FPeerDrawContext_TEXTCAPS_LINEDASH @n
+   ::FPeerDrawContext_TEXTCAPS_TEXTTRANSFORM
+  </td>
+ </tr>
+</table>
+*/
+
+/**
+@fn void FPeerDrawContext_GetClipRect(FPeerDrawContext self, FRect *out_r)
+@brief クリップ領域の取得。
+@param self ピアドローコンテキスト。
+@param[out] out_r クリップ領域。
+@return なし。
+@details
+ピアドローコンテキストに設定されたクリップ領域を返す。@n
+@n
+FPeerDrawContext_IntersectClipPath() でパス形状のクリップ領域が設定されている場合は、クリップ領域の全体を囲む最小の矩形を返す。何も設定されていない場合はピアサーフェス全体の領域（原点を左上としてピアサーフェスの生成時に指定されたサイズを持った領域）を返す。
+@sa FPeerDrawContext_SetClipRect()、 FPeerDrawContext_IntersectClipRect()、 FPeerDrawContext_IntersectClipPath()
+*/
+
+/**
+@fn void FPeerDrawContext_SetClipRect(FPeerDrawContext self, FRect *in_r)
+@brief クリップ領域の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_r クリップ領域。
+@return なし。
+@details
+ピアドローコンテキストにクリップ領域を設定する。@n
+@n
+現在のクリップ領域はin_rで置き換える。in_rがsii_nilの場合はクリップ領域をクリアする。
+@sa FPeerDrawContext_GetClipRect()、 FPeerDrawContext_IntersectClipRect()、 FPeerDrawContext_IntersectClipPath()
+*/
+
+/**
+@fn sii_bool FPeerDrawContext_IntersectClipRect(FPeerDrawContext self, FRect *in_r)
+@brief 重なり合うクリップ領域の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_r クリップ領域。
+@retval !=sii_false 結果のクリップ領域が空でない。
+@retval ==sii_false 結果のクリップ領域が空である。
+@details
+現在のクリップ領域とin_rに指定されたクリップ領域の重なる部分を新たなクリップ領域として設定する。@n
+@n
+結果のクリップ領域が空の場合は戻り値にsii_falseを返し、空でない場合はsii_false以外を返す。
+@sa FPeerDrawContext_GetClipRect()、 FPeerDrawContext_SetClipRect()、 FPeerDrawContext_IntersectClipPath()
+*/
+
+/**
+@fn FColor FPeerDrawContext_GetFillColor(FPeerDrawContext self)
+@brief 塗りつぶしの色の取得。
+@param self ピアドローコンテキスト。
+@return 塗りつぶしの色。
+@details
+ピアドローコンテキストに設定された塗りつぶしの色を返す。@n
+@n
+現在の塗りつぶしの設定がベタ塗りの色以外の場合は不定値を返す。
+@sa FPeerDrawContext_GetFillPaintType()、 FPeerDrawContext_SetFillColor()、 FPeerDrawContext_GetStrokeColor()
+*/
+
+/**
+@fn void FPeerDrawContext_SetFillColor(FPeerDrawContext self, FColor in_color)
+@brief 塗りつぶしの色の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_color 塗りつぶしの色。
+@return なし。
+@details
+ピアドローコンテキストに塗りつぶしの色を設定する。@n
+@n
+本関数の呼び出しの後、 FPeerDrawContext_GetFillPaintType() が返す描画の種類は::FPeerDrawContext_PAINTTYPE_SOLIDCOLORになる。
+@sa FPeerDrawContext_GetFillPaintType()、 FPeerDrawContext_GetFillColor()、 FPeerDrawContext_SetStrokeColor()
+*/
+
+/**
+@fn sii_int FPeerDrawContext_GetAlpha(FPeerDrawContext self)
+@brief 描画の不透明度の取得。
+@param self ピアドローコンテキスト。
+@return 描画の不透明度（0-255）。
+@details
+ピアドローコンテキストに設定された描画の不透明度を返す。
+@sa FPeerDrawContext_SetAlpha()
+*/
+
+/**
+@fn void FPeerDrawContext_SetAlpha(FPeerDrawContext self, sii_int in_alpha)
+@brief 描画の不透明度の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_alpha 描画の不透明度（0-255）。
+@return なし。
+@details
+ピアドローコンテキストに描画の不透明度を設定する。
+@sa FPeerDrawContext_GetAlpha()
+*/
+
+/**
+@fn FPeerDrawContext_INTERPOLATIONMODE FPeerDrawContext_GetInterpolationMode(FPeerDrawContext self)
+@brief 画像の補間処理の設定の取得。
+@param self ピアドローコンテキスト。
+@return @ref FPeerDrawContext_INTERPOLATIONMODE_ "画像の補間処理"。
+@details
+ピアドローコンテキストに設定された画像の補間処理の設定（ FPeerDrawContext_GetInterpolationMode() で設定された値）を返す。
+@sa FPeerDrawContext_SetInterpolationMode()
+*/
+
+/**
+@fn void FPeerDrawContext_SetInterpolationMode(FPeerDrawContext self, FPeerDrawContext_INTERPOLATIONMODE in_interpolation_mode)
+@brief 画像の補間処理の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_interpolation_mode @ref FPeerDrawContext_INTERPOLATIONMODE_ "画像の補間処理"。
+@return なし。
+@details
+ピアドローコンテキストに画像の補間処理を設定する。@n
+@n
+伸縮や変形した画像を描画する際の補間処理のアルゴリズムを決定するためのヒントを与える。
+@sa FPeerDrawContext_GetInterpolationMode()
+*/
+
+/**
+@fn void FPeerDrawContext_Mask(FPeerDrawContext self, FPeerSurface in_mask, sii_int in_x, sii_int in_y)
+@brief マスクの設定。
+@param self ピアドローコンテキスト。
+@param[in] in_mask マスク。
+@param[in] in_x マスクを配置する左上のx座標。
+@param[in] in_y マスクを配置する左上のy座標。
+@return なし。
+@details
+ピアドローコンテキストにマスクを設定する。@n
+@n
+ピアドローコンテキストの現在のマスクの内容はin_maskの内容で上書きする。にsii_nilが指定された場合は設定を解除する。マスクの配置はピアドローコンテキストに設定された変換行列の影響を受けない。in_maskはピアドローコンテキストを生成中ではない。@n
+@n
+in_maskには FPeerSurface_NewCompatibleMask() で生成されたピアサーフェスが指定される。マスクは描画する内容に掛け合わせる不透明度を定義する。マスクの外側の領域は完全透明として扱う。@n
+@n
+マスクをサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_DRAWCAPS_MASK
+*/
+
+/**
+@fn void FPeerDrawContext_Clear(FPeerDrawContext self,)
+@brief 描画内容のクリア。
+@param self ピアドローコンテキスト。
+@return なし。
+@details
+現在の描画内容を::FColor_TRANSPARENTでクリアする。
+@n
+アルファ値を持たないピアサーフェスの場合は::FColor_WHITEで塗りつぶす。
+@sa FPeerDrawContext_ClearRect()
+*/
+
+/**
+@fn void FPeerDrawContext_FillRect(FPeerDrawContext self, sii_fixed_point in_x, sii_fixed_point in_y, sii_fixed_point in_width, sii_fixed_point in_height)
+@brief 塗りつぶされた矩形の描画。
+@param self ピアドローコンテキスト。
+@param[in] in_x 矩形の左上のx座標。
+@param[in] in_y 矩形の左上のy座標。
+@param[in] in_width 矩形の幅（@>=0）。
+@param[in] in_height 矩形の高さ（@>=0）。
+@return なし。
+@details
+塗りつぶされた矩形を描画する。@n
+@n
+半透明のアルファ値による描画は描画先のピクセルの色とアルファ合成する。
+@attention
+ピアの実装でパス描画をサポートしない場合、sii_fixed_pointの引数には常に整数に丸められた値が指定される。将来的に小数の値が指定される可能性がある。
+@sa FPeerDrawContext_InvertRect()、 FPeerDrawContext_StrokeRect()、 FPeerDrawContext_ClearRect()、 FPeerDrawContext_DrawPath()
+*/
+
+/**
+@fn void FPeerDrawContext_InvertRect(FPeerDrawContext self, sii_fixed_point in_x, sii_fixed_point in_y, sii_fixed_point in_width, sii_fixed_point in_height)
+@brief 矩形領域の反転。
+@param self ピアドローコンテキスト。
+@param[in] in_x 矩形の左上のx座標。
+@param[in] in_y 矩形の左上のy座標。
+@param[in] in_width 矩形の幅（@>=0）。
+@param[in] in_height 矩形の高さ（@>=0）。
+@return なし。
+@details
+矩形領域の色を反転させる。@n
+@n
+アルファ値は変化させない。半透明のアルファ値による描画はピアの実装に依存する。@n
+@n
+矩形領域の反転をサポートしない場合、本関数は空実装にする。
+@attention
+sii_fixed_pointの引数には常に整数に丸められた値が指定される。将来的に小数の値が指定される可能性がある。
+@sa ::FPeerDrawContext_DRAWCAPS_INVERTRECT
+@sa FPeerDrawContext_FillRect()、 FPeerDrawContext_ClearRect()
+*/
+
+/**
+@fn void FPeerDrawContext_DrawSurface(FPeerDrawContext self, FPeerSurface in_surface, sii_fixed_point in_src_x, sii_fixed_point in_src_y, sii_fixed_point in_src_width, sii_fixed_point in_src_height, sii_fixed_point in_dest_x, sii_fixed_point in_dest_y, sii_fixed_point in_dest_width, sii_fixed_point in_dest_height)
+@brief ピアサーフェスの描画。
+@param self ピアドローコンテキスト。
+@param[in] in_surface 描画元のピアサーフェス。
+@param[in] in_src_x 描画元を切り取る左上のx座標（@>=0）。
+@param[in] in_src_y 描画元を切り取る左上のy座標（@>=0）。
+@param[in] in_src_width 描画元を切り取る幅（@>=0）。
+@param[in] in_src_height 描画元を切り取る高さ（@>=0）。
+@param[in] in_dest_x 描画先の左上のx座標。
+@param[in] in_dest_y 描画先の左上のy座標。
+@param[in] in_dest_width 描画先の幅（@>=0）。
+@param[in] in_dest_height 描画先の高さ（@>=0）。
+@return なし。
+@details
+ピアサーフェスを描画する。@n
+@n
+in_surfaceの各ピクセルのアルファ値によって描画先のピクセルの色とアルファ合成する。描画元を切り取るサイズと描画先のサイズが違う場合は伸縮させて描画する。in_surfaceにはselfの描画対象であるピアサーフェス自身が指定されることはない。@n
+@n
+in_surfaceはピアドローコンテキストを生成中ではない。@n
+@n
+マスク用とRGB別マスク用以外の描画では、マスク用とRGB別マスク用以外のピアサーフェスとして生成をサポートするピクセルフォーマットのピアサーフェスを描画できる必要がある。マスク用とRGB別マスク用の描画で呼び出されることはない。
+@attention
+ピアの実装でパス描画をサポートしない場合、sii_fixed_pointの引数には常に整数に丸められた値が指定される。将来的に小数の値が指定される可能性がある。
+@sa FPeerDrawContext_SetInterpolationMode()、 FPeerDrawContext_DrawTiledSurface()、 FPeerDrawContext_DrawPixelArray()
+*/
+
+/**
+@fn void FPeerDrawContext_DrawTiledSurface(FPeerDrawContext self, FPeerSurface in_surface, sii_fixed_point in_src_x, sii_fixed_point in_src_y, sii_fixed_point in_src_width, sii_fixed_point in_src_height, sii_fixed_point in_dest_x, sii_fixed_point in_dest_y, sii_fixed_point in_dest_width, sii_fixed_point in_dest_height, sii_fixed_point in_pos_x, sii_fixed_point in_pos_y, sii_fixed_point in_tile_width, sii_fixed_point in_tile_height, sii_bool in_repeat_x, sii_bool in_repeat_y)
+@brief ピアサーフェスのタイリング描画。
+@param self ピアドローコンテキスト。
+@param[in] in_surface 描画元のピアサーフェス。
+@param[in] in_src_x 描画元を切り取る左上のx座標（@>=0）。
+@param[in] in_src_y 描画元を切り取る左上のy座標（@>=0）。
+@param[in] in_src_width 描画元を切り取る幅（@>=0）。
+@param[in] in_src_height 描画元を切り取る高さ（@>=0）。
+@param[in] in_dest_x 描画先の左上のx座標。
+@param[in] in_dest_y 描画先の左上のy座標。
+@param[in] in_dest_width 描画先の幅（@>=0）。
+@param[in] in_dest_height 描画先の高さ（@>=0）。
+@param[in] in_pos_x パターンの開始点のx座標 （描画先の座標系）。
+@param[in] in_pos_y パターンの開始点のy座標 （描画先の座標系）。
+@param[in] in_tile_width パターン1つ分の幅（@>=0）。
+@param[in] in_tile_height パターン1つ分の高さ（@>=0）。
+@param[in] in_repeat_x x軸方向に繰り返す（sii_true）。/x軸方向に繰り返さない（sii_false）。
+@param[in] in_repeat_y y軸方向に繰り返す（sii_true）。/y軸方向に繰り返さない（sii_false）。
+@return なし。
+@details
+ピアサーフェスをタイリング描画する。@n
+@n
+in_surfaceの各ピクセルのアルファ値によって描画先のピクセルの色とアルファ合成する。描画元を切り取るサイズとパターン1つ分のサイズが違う場合は伸縮させて描画する。in_surfaceにはselfの描画対象であるピアサーフェス自身が指定されることはない。@n
+@n
+in_surfaceはピアドローコンテキストを生成中ではない。@n
+@n
+マスク用とRGB別マスク用以外の描画では、マスク用とRGB別マスク用以外のピアサーフェスとして生成をサポートするピクセルフォーマットのピアサーフェスを描画できる必要がある。マスク用とRGB別マスク用の描画で呼び出されることはない。
+@attention
+sii_fixed_pointの引数には常に整数に丸められた値が指定される。将来的に小数の値が指定される可能性がある。
+@sa FPeerDrawContext_SetInterpolationMode()、 FPeerDrawContext_DrawSurface()、 FPeerDrawContext_DrawTiledPixelArray()、 FPeerDrawContext_SetFillPattern()、 FPeerDrawContext_SetStrokePattern()
+*/
+
+/**
+@fn void FPeerDrawContext_DrawPixelArray(FPeerDrawContext self, FPixelFormat_TYPE in_pixel_format, void *in_pixels, sii_int in_row_bytes, void *in_mask, sii_int in_mask_row_bytes, sii_fixed_point in_src_x, sii_fixed_point in_src_y, sii_fixed_point in_src_width, sii_fixed_point in_src_height, sii_fixed_point in_dest_x, sii_fixed_point in_dest_y, sii_fixed_point in_dest_width, sii_fixed_point in_dest_height)
+@brief ピクセル配列の描画。
+@param self ピアドローコンテキスト。
+@param[in] in_pixel_format 描画元のピクセル配列の @ref FPixelFormat_TYPE_ "ピクセルフォーマット"。
+@param[in] in_pixels 描画元のピクセル配列。
+@param[in] in_row_bytes 描画元のピクセル配列1ライン分のバイト数。
+@param[in] in_mask 描画元のマスク（マスクがある場合）。
+@param[in] in_mask_row_bytes 描画元のマスク1ライン分のバイト数（マスクがある場合）。
+@param[in] in_src_x 描画元を切り取る左上のx座標（@>=0）。
+@param[in] in_src_y 描画元を切り取る左上のy座標（@>=0）。
+@param[in] in_src_width 描画元を切り取る幅（@>=0）。
+@param[in] in_src_height 描画元を切り取る高さ（@>=0）。
+@param[in] in_dest_x 描画先の左上のx座標。
+@param[in] in_dest_y 描画先の左上のy座標。
+@param[in] in_dest_width 描画先の幅（@>=0）。
+@param[in] in_dest_height 描画先の高さ（@>=0）。
+@return なし。
+@details
+ピクセル配列を描画する。@n
+@n
+in_pixelsまたはin_maskの各アルファ値によって描画先のピクセルの色とアルファ合成する。描画元を切り取るサイズと描画先のサイズが違う場合は伸縮させて描画する。in_pixelsにはselfからロックしたピクセル配列自身が指定されることはない。@n
+@n
+マスク用とRGB別マスク用以外の描画では、マスク用とRGB別マスク用以外のピアサーフェスとして生成をサポートするピクセルフォーマット（::FPixelFormat_TYPE_SPECIALを除く）、::FPixelFormat_TYPE_XRGB8888および::FPixelFormat_TYPE_ARGB8888のピクセル配列を描画できる必要がある。マスク用とRGB別マスク用の描画で呼び出されることはない。
+@attention
+ピアの実装でパス描画をサポートしない場合、sii_fixed_pointの引数には常に整数に丸められた値が指定される。将来的に小数の値が指定される可能性がある。
+@sa FPeerDrawContext_SetInterpolationMode()、 FPeerDrawContext_DrawSurface()、 FPeerDrawContext_DrawTiledPixelArray()
+*/
+
+/**
+@fn void FPeerDrawContext_DrawTiledPixelArray(FPeerDrawContext self, FPixelFormat_TYPE in_pixel_format, void *in_pixels, sii_int in_row_bytes, void *in_mask, sii_int in_mask_row_bytes, sii_fixed_point in_src_x, sii_fixed_point in_src_y, sii_fixed_point in_src_width, sii_fixed_point in_src_height, sii_fixed_point in_dest_x, sii_fixed_point in_dest_y, sii_fixed_point in_dest_width, sii_fixed_point in_dest_height, sii_fixed_point in_pos_x, sii_fixed_point in_pos_y, sii_fixed_point in_tile_width, sii_fixed_point in_tile_height, sii_bool in_repeat_x, sii_bool in_repeat_y)
+@brief ピアサーフェスのタイリング描画。
+@param self ピアドローコンテキスト。
+@param[in] in_pixel_format 描画元のピクセル配列の @ref FPixelFormat_TYPE_ "ピクセルフォーマット"。
+@param[in] in_pixels 描画元のピクセル配列。
+@param[in] in_row_bytes 描画元のピクセル配列1ライン分のバイト数。
+@param[in] in_mask 描画元のマスク（マスクがある場合）。
+@param[in] in_mask_row_bytes 描画元のマスク1ライン分のバイト数（マスクがある場合）。
+@param[in] in_src_x 描画元を切り取る左上のx座標（@>=0）。
+@param[in] in_src_y 描画元を切り取る左上のy座標（@>=0）。
+@param[in] in_src_width 描画元を切り取る幅（@>=0）。
+@param[in] in_src_height 描画元を切り取る高さ（@>=0）。
+@param[in] in_dest_x 描画先の左上のx座標。
+@param[in] in_dest_y 描画先の左上のy座標。
+@param[in] in_dest_width 描画先の幅（@>=0）。
+@param[in] in_dest_height 描画先の高さ（@>=0）。
+@param[in] in_pos_x パターンの開始点のx座標 （描画先の座標系）。
+@param[in] in_pos_y パターンの開始点のy座標 （描画先の座標系）。
+@param[in] in_tile_width パターン1つ分の幅（@>=0）。
+@param[in] in_tile_height パターン1つ分の高さ（@>=0）。
+@param[in] in_repeat_x x軸方向に繰り返す（sii_true）。/x軸方向に繰り返さない（sii_false）。
+@param[in] in_repeat_y y軸方向に繰り返す（sii_true）。/y軸方向に繰り返さない（sii_false）。
+@return なし。
+@details
+ピアサーフェスをタイリング描画する。@n
+@n
+in_pixelsまたはin_maskの各アルファ値によって描画先のピクセルの色とアルファ合成する。描画元を切り取るサイズとパターン1つ分のサイズが違う場合は伸縮させて描画する。in_pixelsにはselfからロックしたピクセル配列自身が指定されることはない。@n
+@n
+マスク用とRGB別マスク用以外の描画では、マスク用とRGB別マスク用以外のピアサーフェスとして生成をサポートするピクセルフォーマット（::FPixelFormat_TYPE_SPECIALを除く）、::FPixelFormat_TYPE_XRGB8888および::FPixelFormat_TYPE_ARGB8888のピクセル配列を描画できる必要がある。マスク用とRGB別マスク用の描画で呼び出されることはない。
+@attention
+sii_fixed_pointの引数には常に整数に丸められた値が指定される。将来的に小数の値が指定される可能性がある。
+@sa FPeerDrawContext_SetInterpolationMode()、 FPeerDrawContext_DrawTiledSurface()、 FPeerDrawContext_DrawPixelArray()、 FPeerDrawContext_SetFillPattern()、 FPeerDrawContext_SetStrokePattern()
+*/
+
+/**
+@fn void FPeerDrawContext_Filter(FPeerDrawContext self, FSurfaceFilter *in_filter)
+@brief ピアサーフェスのフィルタ適用。
+@param self ピアドローコンテキスト。
+@param[in] in_filter フィルタの定義。
+@return なし。
+@details
+ピアサーフェスにin_filterで指定されたフィルタ効果を掛ける。@n
+@n
+in_filterがサポート外のフィルタの場合やフィルタのパラメータが不正の場合は何もしない。@n
+@n
+ピアサーフェスのフィルタ適用をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_DRAWCAPS_FILTER
+*/
+
+/**
+@fn FColor FPeerDrawContext_GetPixel(FPeerDrawContext self, sii_int in_x, sii_int in_y)
+@brief ピクセルの色の取得。
+@param self ピアドローコンテキスト。
+@param[in] in_x ピクセルのx座標。
+@param[in] in_y ピクセルのy座標。
+@return ピクセルの色。
+@details
+in_x, in_yで指定されたピクセルの色を返す。@n
+@n
+ピアの実装でピクセルの色の取得がクリップ領域の影響を受ける場合は、クリップ領域を越えた範囲では::FColor_TRANSPARENTを返す。
+@sa FPeerDrawContext_SetPixel()、 FPeerDrawContext_DrawPixel()
+*/
+
+/**
+@fn void FPeerDrawContext_SetPixel(FPeerDrawContext self, sii_int in_x, sii_int in_y, FColor in_color)
+@brief ピクセルの色の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_x ピクセルのx座標。
+@param[in] in_y ピクセルのy座標。
+@param[in] in_color 設定する色。
+@return なし。
+@details
+in_x, in_yで指定されたピクセルに色を設定する。@n
+@n
+FPeerDrawContext_DrawPixel() と違い、in_colorが半透明のアルファ値を持っていた場合でも描画先のピクセルの色をアルファ値も含めてin_colorで置き換える。
+@sa FPeerDrawContext_GetPixel()、 FPeerDrawContext_DrawPixel()
+*/
+
+/**
+@fn void FPeerDrawContext_DrawPixel(FPeerDrawContext self, sii_int in_x, sii_int in_y, FColor in_color)
+@brief ピクセルの描画。
+@param self ピアドローコンテキスト。
+@param[in] in_x ピクセルのx座標。
+@param[in] in_y ピクセルのy座標。
+@param[in] in_color 描画する色。
+@return なし。
+@details
+in_x, in_yで指定されたピクセルを描画する。@n
+@n
+FPeerDrawContext_SetPixel() と違い、in_colorが半透明のアルファ値を持っていた場合は描画先のピクセルの色の上からin_colorをアルファ合成する。
+@sa FPeerDrawContext_GetPixel()、 FPeerDrawContext_SetPixel()
+*/
+
+/**
+@fn void *FPeerDrawContext_LockPixelArray(FPeerDrawContext self, sii_int *out_row_bytes, void **out_mask, sii_int *out_mask_row_bytes)
+@brief ピクセル配列のロック。
+@param self ピアドローコンテキスト。
+@param[out] out_row_bytes ピクセル配列1ライン分のバイト数。
+@param[out] out_mask マスクへのポインタ（マスクがある場合）。
+@param[out] out_mask_row_bytes マスク1ライン分のバイト数（マスクがある場合）。
+@return ピクセル配列へのポインタ。
+@details
+ピアサーフェスのピクセル配列をロックし、ピクセル配列へのポインタを返す。@n
+@n
+out_row_bytes にピクセル配列1ライン分のバイト数を返す。マスクがある場合はout_maskにマスクへのポインタ、out_mask_row_bytesにマスク1ライン分のバイト数を返す。ピクセル配列の先頭は1ピクセルがnビットのピクセルフォーマットではn/8バイト境界にアラインされている必要がある。@n
+@n
+ロック中にもう一度ロックされたり別のオペレーションが行われたりすることはない。@n
+@n
+ピアサーフェスのピクセルフォーマットがピアの実装に依存したタイプ（::FPixelFormat_TYPE_SPECIAL）である場合は、ピクセル配列のロック/アンロックはサポートしない。@n
+@n
+ピクセル配列のロックをサポートしない場合、本関数は何もせずに常にsii_nilを返す。
+@sa ::FPeerDrawContext_DRAWCAPS_LOCKPIXELARRAY
+@sa FPeerDrawContext_UnlockPixelArray()、 FPeerSurface_New()、 FPeerSurface_NewCompatible()
+*/
+
+/**
+@fn void FPeerDrawContext_UnlockPixelArray(FPeerDrawContext self)
+@brief ピクセル配列のアンロック。
+@param self ピアドローコンテキスト。
+@return なし。
+@details
+ピアサーフェスのピクセル配列をアンロックする。@n
+@n
+ピクセル配列のロックをサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_DRAWCAPS_LOCKPIXELARRAY
+@sa FPeerDrawContext_LockPixelArray()
+*/
+
+/**
+@fn void FPeerDrawContext_Save(FPeerDrawContext self)
+@brief 状態の保存。
+@param self ピアドローコンテキスト。
+@return なし。
+@details
+ピアドローコンテキストの状態をスタックに保存する。@n
+@n
+保存した状態は対になる FPeerDrawContext_Restore() の呼び出しで復帰する。複数の FPeerDrawContext_Save() と FPeerDrawContext_Restore() の組を入れ子にすることができる。@n
+@n
+保存する項目は以下のとおり。パスや描画した内容は保存しない。
+- クリップ領域
+- 塗りつぶし（ベタ塗りの色、グラデーション、パターン）
+- 線（ベタ塗りの色、グラデーション、パターン）
+- 線種（太さ、先端、結合方法、マイターリミット、破線パターン）
+- 変換行列
+- 交差したパスの塗りつぶし
+- 描画の不透明度
+- 描画の合成
+- マスク
+- アンチエイリアス処理
+- 画像の補間処理
+- ピアフォント
+- テキスト描画の変換行列
+.
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_Restore()
+*/
+
+/**
+@fn void FPeerDrawContext_Restore(FPeerDrawContext self)
+@brief 状態の復帰。
+@param self ピアドローコンテキスト。
+@return なし。
+@details
+対になる FPeerDrawContext_Save() の呼び出しで保存した状態をスタックから取り出して、ピアドローコンテキストの状態を復帰する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_Save()
+*/
+
+/**
+@fn FPeerDrawContext_PAINTTYPE FPeerDrawContext_GetFillPaintType(FPeerDrawContext self)
+@brief 塗りつぶしの描画の種類の取得。
+@param self ピアドローコンテキスト。
+@return @ref FPeerDrawContext_PAINTTYPE_ "描画の種類"。
+@details
+ピアドローコンテキストに設定された塗りつぶしの描画の種類を返す。@n
+@n
+FPeerDrawContext_SetFillColor() でベタ塗りの色が設定されている場合は::FPeerDrawContext_PAINTTYPE_SOLIDCOLORを返す。 FPeerDrawContext_SetFillGradient() でグラデーションが設定されている場合は::FPeerDrawContext_PAINTTYPE_GRADIENTを返す。 FPeerDrawContext_SetFillPattern() でパターンが設定されている場合は::FPeerDrawContext_PAINTTYPE_PATTERNを返す。@n
+@n
+パス描画をサポートしない場合、本関数は常に::FPeerDrawContext_PAINTTYPE_SOLIDCOLORを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetFillColor()、 FPeerDrawContext_SetFillColor()、 FPeerDrawContext_GetFillGradient()、 FPeerDrawContext_SetFillGradient()、 FPeerDrawContext_GetFillPattern()、 FPeerDrawContext_SetFillPattern()、 FPeerDrawContext_GetStrokePaintType()
+*/
+
+/**
+@fn FPeerGradient FPeerDrawContext_GetFillGradient(FPeerDrawContext self)
+@brief 塗りつぶしのグラデーションの取得。
+@param self ピアドローコンテキスト。
+@return 塗りつぶしのグラデーション。
+@details
+ピアドローコンテキストに設定された塗りつぶしのグラデーションを返す。@n
+@n
+現在の塗りつぶしの設定がグラデーション以外の場合は不定値を返す。@n
+@n
+パス描画をサポートしない場合、本関数は常にsii_nilを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetFillPaintType()、 FPeerDrawContext_SetFillGradient()、 FPeerDrawContext_GetStrokeGradient()
+*/
+
+/**
+@fn void FPeerDrawContext_SetFillGradient(FPeerDrawContext self, FPeerGradient in_gradient)
+@brief 塗りつぶしのグラデーションの設定。
+@param self ピアドローコンテキスト。
+@param[in] in_gradient 塗りつぶしのグラデーション。
+@return なし。
+@details
+ピアドローコンテキストに塗りつぶしのグラデーションを設定する。@n
+@n
+本関数の呼び出しの後、 FPeerDrawContext_GetFillPaintType() が返す描画の種類は::FPeerDrawContext_PAINTTYPE_GRADIENTになる。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetFillPaintType()、 FPeerDrawContext_GetFillGradient()、 FPeerDrawContext_SetStrokeGradient()
+*/
+
+/**
+@fn FPeerPattern FPeerDrawContext_GetFillPattern(FPeerDrawContext self)
+@brief 塗りつぶしのパターンの取得。
+@param self ピアドローコンテキスト。
+@return 塗りつぶしのパターン。
+@details
+ピアドローコンテキストに設定された塗りつぶしのパターンを返す。@n
+@n
+現在の塗りつぶしの設定がパターン以外の場合は不定値を返す。@n
+@n
+パス描画をサポートしない場合、本関数は常にsii_nilを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetFillPaintType()、 FPeerDrawContext_SetFillPattern()、 FPeerDrawContext_GetStrokePattern()
+*/
+
+/**
+@fn void FPeerDrawContext_SetFillPattern(FPeerDrawContext self, FPeerPattern in_pattern)
+@brief 塗りつぶしのパターンの設定。
+@param self ピアドローコンテキスト。
+@param[in] in_pattern 塗りつぶしのパターン。
+@return なし。
+@details
+ピアドローコンテキストに塗りつぶしのパターンを設定する。@n
+@n
+本関数の呼び出しの後、 FPeerDrawContext_GetFillPaintType() が返す描画の種類は::FPeerDrawContext_PAINTTYPE_PATTERNになる。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetFillPaintType()、 FPeerDrawContext_GetFillPattern()、 FPeerDrawContext_SetStrokePattern()
+*/
+
+/**
+@fn FPeerDrawContext_PAINTTYPE FPeerDrawContext_GetStrokePaintType(FPeerDrawContext self)
+@brief 線の描画の種類の取得。
+@param self ピアドローコンテキスト。
+@return @ref FPeerDrawContext_PAINTTYPE_ "描画の種類"。
+@details
+ピアドローコンテキストに設定された線の描画の種類を返す。@n
+@n
+FPeerDrawContext_SetStrokeColor() でベタ塗りの色が設定されている場合は::FPeerDrawContext_PAINTTYPE_SOLIDCOLORを返す。 FPeerDrawContext_SetStrokeGradient() でグラデーションが設定されている場合は::FPeerDrawContext_PAINTTYPE_GRADIENTを返す。 FPeerDrawContext_SetStrokePattern() でパターンが設定されている場合は::FPeerDrawContext_PAINTTYPE_PATTERNを返す。@n
+@n
+パス描画もテキスト描画の線もサポートしない場合、本関数は常に::FPeerDrawContext_PAINTTYPE_SOLIDCOLORを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_STROKE
+@sa FPeerDrawContext_GetFillPaintType()、 FPeerDrawContext_GetStrokeColor()、 FPeerDrawContext_SetStrokeColor()、 FPeerDrawContext_GetStrokeGradient()、 FPeerDrawContext_SetStrokeGradient()、 FPeerDrawContext_GetStrokePattern()、 FPeerDrawContext_SetStrokePattern()
+*/
+
+/**
+@fn FColor FPeerDrawContext_GetStrokeColor(FPeerDrawContext self)
+@brief 線の色の取得。
+@param self ピアドローコンテキスト。
+@return 線の色。
+@details
+ピアドローコンテキストに設定された線の色を返す。@n
+@n
+現在の線の設定がベタ塗りの色以外の場合は不定値を返す。@n
+@n
+パス描画もテキスト描画の線もサポートしない場合、本関数は常に::FColor_TRANSPARENTを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_STROKE
+@sa FPeerDrawContext_GetFillColor()、 FPeerDrawContext_GetStrokePaintType()、 FPeerDrawContext_SetStrokeColor()
+*/
+
+/**
+@fn void FPeerDrawContext_SetStrokeColor(FPeerDrawContext self, FColor in_color)
+@brief 線の色の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_color 線の色。
+@return なし。
+@details
+ピアドローコンテキストに線の色を設定する。@n
+@n
+本関数の呼び出しの後、 FPeerDrawContext_GetStrokePaintType() が返す描画の種類は::FPeerDrawContext_PAINTTYPE_SOLIDCOLORになる。@n
+@n
+パス描画もテキスト描画の線もサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_STROKE
+@sa FPeerDrawContext_SetFillColor()、 FPeerDrawContext_GetStrokePaintType()、 FPeerDrawContext_GetStrokeColor()
+*/
+
+/**
+@fn FPeerGradient FPeerDrawContext_GetStrokeGradient(FPeerDrawContext self)
+@brief 線のグラデーションの取得。
+@param self ピアドローコンテキスト。
+@return 線のグラデーション。
+@details
+ピアドローコンテキストに設定された線のグラデーションを返す。@n
+@n
+現在の線の設定がグラデーション以外の場合は不定値を返す。@n
+@n
+パス描画もテキスト描画の線もサポートしない場合、本関数は常にsii_nilを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_STROKE
+@sa FPeerDrawContext_GetFillGradient()、 FPeerDrawContext_GetStrokePaintType()、 FPeerDrawContext_SetStrokeGradient()
+*/
+
+/**
+@fn void FPeerDrawContext_SetStrokeGradient(FPeerDrawContext self, FPeerGradient in_gradient)
+@brief 線のグラデーションの設定。
+@param self ピアドローコンテキスト。
+@param[in] in_gradient 線のグラデーション。
+@return なし。
+@details
+ピアドローコンテキストに線のグラデーションを設定する。@n
+@n
+本関数の呼び出しの後、 FPeerDrawContext_GetStrokePaintType() が返す描画の種類は::FPeerDrawContext_PAINTTYPE_GRADIENTになる。@n
+@n
+パス描画もテキスト描画の線もサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_STROKE
+@sa FPeerDrawContext_SetFillGradient()、 FPeerDrawContext_GetStrokePaintType()、 FPeerDrawContext_GetStrokeGradient()
+*/
+
+/**
+@fn FPeerPattern FPeerDrawContext_GetStrokePattern(FPeerDrawContext self)
+@brief 線のパターンの取得。
+@param self ピアドローコンテキスト。
+@return 線のパターン。
+@details
+ピアドローコンテキストに設定された線のパターンを返す。@n
+@n
+現在の線の設定がパターン以外の場合は不定値を返す。@n
+@n
+パス描画もテキスト描画の線もサポートしない場合、本関数は常にsii_nilを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_STROKE
+@sa FPeerDrawContext_GetFillPattern()、 FPeerDrawContext_GetStrokePaintType()、 FPeerDrawContext_SetStrokePattern()
+*/
+
+/**
+@fn void FPeerDrawContext_SetStrokePattern(FPeerDrawContext self, FPeerPattern in_pattern)
+@brief 線のパターンの設定。
+@param self ピアドローコンテキスト。
+@param[in] in_pattern 線のパターン。
+@return なし。
+@details
+ピアドローコンテキストに線のパターンを設定する。@n
+@n
+本関数の呼び出しの後、 FPeerDrawContext_GetStrokePaintType() が返す描画の種類は::FPeerDrawContext_PAINTTYPE_PATTERNになる。@n
+@n
+パス描画もテキスト描画の線もサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_STROKE
+@sa FPeerDrawContext_SetFillPattern()、 FPeerDrawContext_GetStrokePaintType()、 FPeerDrawContext_GetStrokePattern()
+*/
+
+/**
+@fn sii_fixed_point FPeerDrawContext_GetLineWidth(FPeerDrawContext self)
+@brief 線の太さの取得。
+@param self ピアドローコンテキスト。
+@return 線の太さ。
+@details
+ピアドローコンテキストに設定された線の太さを返す。@n
+@n
+パス描画もテキスト描画の線の太さの設定もサポートしない場合、本関数は常に0を返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_LINEWIDTH
+@sa FPeerDrawContext_SetLineWidth()
+*/
+
+/**
+@fn void FPeerDrawContext_SetLineWidth(FPeerDrawContext self, sii_fixed_point in_width)
+@brief 線の太さの設定。
+@param self ピアドローコンテキスト。
+@param[in] in_width 線の太さ。
+@return なし。
+@details
+ピアドローコンテキストに線の太さを設定する。@n
+@n
+in_widthが0以下の場合は線は描画されない。@n
+@n
+パス描画もテキスト描画の線の太さの設定もサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_LINEWIDTH
+@sa FPeerDrawContext_GetLineWidth()
+*/
+
+/**
+@fn FPeerDrawContext_LINECAP FPeerDrawContext_GetLineCap(FPeerDrawContext self)
+@brief 線の先端の設定の取得。
+@param self ピアドローコンテキスト。
+@return @ref FPeerDrawContext_LINECAP "線の先端"の設定。
+@details
+ピアドローコンテキストに設定された線の先端の設定を返す。@n
+@n
+パス描画をサポートしない場合、本関数は常に::FPeerDrawContext_LINECAP_BUTTを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_SetLineCap()
+*/
+
+/**
+@fn void FPeerDrawContext_SetLineCap(FPeerDrawContext self, FPeerDrawContext_LINECAP in_line_cap)
+@brief 線の先端の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_line_cap @ref FPeerDrawContext_LINECAP "線の先端"の設定。
+@return なし。
+@details
+ピアドローコンテキストに線の先端を設定する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetLineCap()
+*/
+
+/**
+@fn FPeerDrawContext_LINEJOIN FPeerDrawContext_GetLineJoin(FPeerDrawContext self)
+@brief 線の結合方法の取得。
+@param self ピアドローコンテキスト。
+@return @ref FPeerDrawContext_LINEJOIN_ "線の結合方法"。
+@details
+ピアドローコンテキストに設定された線の結合方法を返す。@n
+@n
+パス描画もテキスト描画の線の結合方法の設定もサポートしない場合、本関数は常に::FPeerDrawContext_LINEJOIN_MITERを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_LINEJOIN
+@sa FPeerDrawContext_SetLineJoin()
+*/
+
+/**
+@fn void FPeerDrawContext_SetLineJoin(FPeerDrawContext self, FPeerDrawContext_LINEJOIN in_line_join)
+@brief 線の結合方法の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_line_join @ref FPeerDrawContext_LINEJOIN_ "線の結合方法"。
+@return なし。
+@details
+ピアドローコンテキストに線の結合方法を設定する。@n
+@n
+パス描画もテキスト描画の線の結合方法の設定もサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_LINEJOIN
+@sa FPeerDrawContext_GetLineJoin()
+*/
+
+/**
+@fn sii_fixed_point FPeerDrawContext_GetMiterLimit(FPeerDrawContext self)
+@brief 線のマイターリミットの取得。
+@param self ピアドローコンテキスト。
+@return マイターリミット。
+@details
+ピアドローコンテキストに設定された線のマイターリミットを返す。@n
+@n
+パス描画もテキスト描画の線のマイターリミットの設定もサポートしない場合、本関数は常に0を返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_MITERLIMIT
+@sa FPeerDrawContext_SetMiterLimit()
+*/
+
+/**
+@fn void FPeerDrawContext_SetMiterLimit(FPeerDrawContext self, sii_fixed_point in_miter_limit)
+@brief 線のマイターリミットの設定。
+@param self ピアドローコンテキスト。
+@param[in] in_miter_limit マイターリミット。
+@return なし。
+@details
+ピアドローコンテキストに線のマイターリミットを設定する。@n
+@n
+線の結合方法が::FPeerDrawContext_LINEJOIN_MITERに設定されている場合に、線の結合の角をどこまで延長するかの限界を、線の太さとの割合で設定する。角の延長がマイターリミットを超えると、線の結合は::FPeerDrawContext_LINEJOIN_BEVELとして描画される。in_miter_limitが1.0以下の場合はすべての線の結合が::FPeerDrawContext_LINEJOIN_BEVELになる。@n
+@n
+線の結合の角度がθの場合にマイターリミットと角度θは以下の関係になる。@n
+@n
+miter limit = miter length / line width = 1 / sin(θ / 2)
+@image html ./img/FPeerDrawContext_SetMiterLimit.png
+パス描画もテキスト描画の線のマイターリミットの設定もサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_MITERLIMIT
+@sa FPeerDrawContext_GetMiterLimit()
+*/
+
+/**
+@fn void FPeerDrawContext_GetLineDash(FPeerDrawContext self, sii_fixed_point *out_array, sii_int *out_num, sii_fixed_point *out_offset)
+@brief 線の破線パターンの取得。
+@param self ピアドローコンテキスト。
+@param[out] out_array 破線パターンを定義した配列。
+@param[out] out_num 配列のサイズ。
+@param[out] out_offset 破線パターンのオフセット。
+@return なし。
+@details
+ピアドローコンテキストに設定された線の破線パターンを返す。@n
+@n
+何も設定されていない場合はout_numとout_offsetに0を返す。各out引数にはsii_nilが指定される場合がある。@n
+@n
+パス描画もテキスト描画の線の破線パターンの設定もサポートしない場合、本関数はout_numに0を返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_LINEDASH
+@sa FPeerDrawContext_SetLineDash()
+*/
+
+/**
+@fn void FPeerDrawContext_SetLineDash(FPeerDrawContext self, sii_fixed_point *in_array, sii_int in_num, sii_fixed_point in_offset)
+@brief 線の破線パターンの設定。
+@param self ピアドローコンテキスト。
+@param[in] in_array 破線パターンを定義した配列。
+@param[in] in_num 配列のサイズ。
+@param[in] in_offset 破線パターンのオフセット。
+@return なし。
+@details
+ピアドローコンテキストに線の破線パターンを設定する。@n
+@n
+in_arrayはオンとオフの長さが交互に格納される。in_numが奇数の場合は描画時にin_arrayの内容を2回繰り返して解釈する。in_arrayに負の値が含まれていた場合は無視して現在の値を保持する。@n
+@n
+パス描画もテキスト描画の線の破線パターンの設定もサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW、 ::FPeerDrawContext_TEXTCAPS_LINEDASH
+@sa FPeerDrawContext_GetLineDash()
+*/
+
+/**
+@fn void FPeerDrawContext_GetTransform(FPeerDrawContext self, sii_fixed_point_h *out_m0, sii_fixed_point_h *out_m1, sii_fixed_point_h *out_m2, sii_fixed_point_h *out_m3, sii_fixed_point_h *out_m4, sii_fixed_point_h *out_m5)
+@brief 変換行列の取得。
+@param self ピアドローコンテキスト。
+@param[out] out_m0 行列成分0。
+@param[out] out_m1 行列成分1。
+@param[out] out_m2 行列成分2。
+@param[out] out_m3 行列成分3。
+@param[out] out_m4 行列成分4。
+@param[out] out_m5 行列成分5。
+@return なし。
+@details
+ピアドローコンテキストに設定された変換行列を返す。@n
+@n
+何も設定されていない場合は恒等変換を表す行列を返す。@n
+@n
+パス描画をサポートしない場合、本関数は恒等変換を表す行列を返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_SetTransform()、 FPeerDrawContext_GetTextTransform()
+*/
+
+/**
+@fn void FPeerDrawContext_SetTransform(FPeerDrawContext self, sii_fixed_point_h in_m0, sii_fixed_point_h in_m1, sii_fixed_point_h in_m2, sii_fixed_point_h in_m3, sii_fixed_point_h in_m4, sii_fixed_point_h in_m5)
+@brief 変換行列の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_m0 行列成分0。
+@param[in] in_m1 行列成分1。
+@param[in] in_m2 行列成分2。
+@param[in] in_m3 行列成分3。
+@param[in] in_m4 行列成分4。
+@param[in] in_m5 行列成分5。
+@return なし。
+@details
+ピアドローコンテキストに変換行列を設定する。@n
+@n
+変換行列は以下のように適用する。
+@image html ./img/FPeerDrawContext_SetTransform.png
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetTransform()、 FPeerDrawContext_SetIdentityTransform()、 FPeerDrawContext_SetTextTransform()
+*/
+
+/**
+@fn void FPeerDrawContext_SetIdentityTransform(FPeerDrawContext self)
+@brief 恒等変換行列の設定。
+@param self ピアドローコンテキスト。
+@return なし。
+@details
+ピアドローコンテキストに恒等変換行列を設定する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetTransform()、 FPeerDrawContext_SetTransform()
+*/
+
+/**
+@fn void FPeerDrawContext_Transform(FPeerDrawContext self, sii_fixed_point_h in_m0, sii_fixed_point_h in_m1, sii_fixed_point_h in_m2, sii_fixed_point_h in_m3, sii_fixed_point_h in_m4, sii_fixed_point_h in_m5)
+@brief 変換行列の掛け合わせ。
+@param self ピアドローコンテキスト。
+@param[in] in_m0 行列成分0。
+@param[in] in_m1 行列成分1。
+@param[in] in_m2 行列成分2。
+@param[in] in_m3 行列成分3。
+@param[in] in_m4 行列成分4。
+@param[in] in_m5 行列成分5。
+@return なし。
+@details
+ピアドローコンテキストに設定された変換行列に対して新たな変換行列を右から掛け合わせる。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetTransform() 、 FPeerDrawContext_SetTransform()
+*/
+
+/**
+@fn void FPeerDrawContext_Translate(FPeerDrawContext self, sii_fixed_point_h in_x, sii_fixed_point_h in_y)
+@brief 並進変換。
+@param self ピアドローコンテキスト。
+@param[in] in_x x方向の移動量。
+@param[in] in_y y方向の移動量。
+@return なし。
+@details
+ピアドローコンテキストに設定された変換行列に並進変換を加える。@n
+@n
+FPeerDrawContext_Transform() で[1 0 0 1 in_x in_y]の変換行列を掛け合わせるのと等しい。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetTransform()、 FPeerDrawContext_Transform()
+*/
+
+/**
+@fn void FPeerDrawContext_Scale(FPeerDrawContext self, sii_fixed_point_h in_x, sii_fixed_point_h in_y)
+@brief 伸縮変換。
+@param self ピアドローコンテキスト。
+@param[in] in_x x方向の伸縮率。
+@param[in] in_y y方向の伸縮率。
+@return なし。
+@details
+ピアドローコンテキストに設定された変換行列に伸縮変換を加える。@n
+@n
+FPeerDrawContext_Transform() で[in_x 0 0 in_y 0 0]の変換行列を掛け合わせるのと等しい。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetTransform()、 FPeerDrawContext_Transform()
+*/
+
+/**
+@fn void FPeerDrawContext_Rotate(FPeerDrawContext self, sii_fixed_point_h in_angle)
+@brief 回転変換。
+@param self ピアドローコンテキスト。
+@param[in] in_angle 回転角（ラジアン）。
+@return なし。
+@details
+ピアドローコンテキストに設定された変換行列に回転変換を加える。@n
+@n
+FPeerDrawContext_Transform() で[cos(in_angle) sin(in_angle) -sin(in_angle) cos(in_angle) 0 0]の変換行列を掛け合わせるのと等しい。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetTransform()、 FPeerDrawContext_Transform()
+*/
+
+/**
+@fn void FPeerDrawContext_SkewX(FPeerDrawContext self, sii_fixed_point_h in_angle)
+@brief x方向の斜傾変換。
+@param self ピアドローコンテキスト。
+@param[in] in_angle 斜傾の角度（ラジアン）。
+@return なし。
+@details
+ピアドローコンテキストに設定された変換行列にx方向の斜傾変換を加える。@n
+@n
+FPeerDrawContext_Transform() で[1 0 tan(in_angle) 1 0 0]の変換行列を掛け合わせるのと等しい。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetTransform()、 FPeerDrawContext_Transform()、 FPeerDrawContext_SkewY()
+*/
+
+/**
+@fn void FPeerDrawContext_SkewY(FPeerDrawContext self, sii_fixed_point_h in_angle)
+@brief y方向の斜傾変換。
+@param self ピアドローコンテキスト。
+@param[in] in_angle 斜傾の角度（ラジアン）。
+@return なし。
+@details
+ピアドローコンテキストに設定された変換行列にy方向の斜傾変換を加える。@n
+@n
+FPeerDrawContext_Transform() で[1 tan(in_angle) 0 1 0 0]の変換行列を掛け合わせるのと等しい。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetTransform()、 FPeerDrawContext_Transform()、 FPeerDrawContext_SkewX()
+*/
+
+/**
+@fn FPeerDrawContext_FILLRULE FPeerDrawContext_GetFillRule(FPeerDrawContext self)
+@brief 交差したパスの塗りつぶしの設定の取得。
+@param self ピアドローコンテキスト。
+@return @ref FPeerDrawContext_FILLRULE_ "交差したパスの塗りつぶし"。
+@details
+ピアドローコンテキストに設定された交差したパスの塗りつぶしの設定を返す。@n
+@n
+パス描画をサポートしない場合、本関数は常に::FPeerDrawContext_FILLRULE_NONZEROを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_SetFillRule()
+*/
+
+/**
+@fn void FPeerDrawContext_SetFillRule(FPeerDrawContext self, FPeerDrawContext_FILLRULE in_fill_rule)
+@brief 交差したパスの塗りつぶしの設定。
+@param self ピアドローコンテキスト。
+@param[in] in_fill_rule @ref FPeerDrawContext_FILLRULE_ "交差したパスの塗りつぶし"。
+@return なし。
+@details
+ピアドローコンテキストに交差したパスの塗りつぶしを設定する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetFillRule()
+*/
+
+/**
+@fn FPeerDrawContext_OPERATION FPeerDrawContext_GetCompositeOperation(FPeerDrawContext self)
+@brief 描画の合成の取得。
+@param self ピアドローコンテキスト。
+@return @ref FPeerDrawContext_OPERATION_ "合成方法"。
+@details
+ピアドローコンテキストに設定された描画の合成を返す。@n
+@n
+描画の合成をサポートしない場合、本関数は常に::FPeerDrawContext_OPERATION_SRC_OVERを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_COMPOSITEOPERATION
+@sa FPeerDrawContext_SetCompositeOperation()
+*/
+
+/**
+@fn void FPeerDrawContext_SetCompositeOperation(FPeerDrawContext self, FPeerDrawContext_OPERATION in_op)
+@brief 描画の合成の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_op @ref FPeerDrawContext_OPERATION_ "合成方法"。
+@return なし。
+@details
+ピアドローコンテキストに描画の合成を設定する。@n
+@n
+描画の合成をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_COMPOSITEOPERATION
+@sa FPeerDrawContext_GetCompositeOperation()
+*/
+
+/**
+@fn FPeerDrawContext_ANTIALIAS FPeerDrawContext_GetAntialias(FPeerDrawContext self)
+@brief アンチエイリアス処理の設定の取得。
+@param self ピアドローコンテキスト。
+@return @ref FPeerDrawContext_ANTIALIAS_ "アンチエイリアス処理"。
+@details
+ピアドローコンテキストに設定されたアンチエイリアス処理の設定（ FPeerDrawContext_SetAntialias() で設定された値）を返す。@n
+@n
+パス描画をサポートしない場合、本関数は常に::FPeerDrawContext_ANTIALIAS_NONEを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_SetAntialias()
+*/
+
+/**
+@fn void FPeerDrawContext_SetAntialias(FPeerDrawContext self, FPeerDrawContext_ANTIALIAS in_antialias)
+@brief アンチエイリアス処理の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_antialias @ref FPeerDrawContext_ANTIALIAS_ "アンチエイリアス処理"。
+@return なし。
+@details
+ピアドローコンテキストにアンチエイリアス処理を設定する。@n
+@n
+固定少数で座標を指定する描画関数における小数点以下を含んだ座標のアンチエイリアス処理を決定するためのヒントを与える。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_GetAntialias()
+*/
+
+/**
+@fn void FPeerDrawContext_StrokeRect(FPeerDrawContext self, sii_fixed_point in_x, sii_fixed_point in_y, sii_fixed_point in_width, sii_fixed_point in_height)
+@brief 線による矩形の描画。
+@param self ピアドローコンテキスト。
+@param[in] in_x 矩形の左上のx座標。
+@param[in] in_y 矩形の左上のy座標。
+@param[in] in_width 矩形の幅（@>=0）。
+@param[in] in_height 矩形の高さ（@>=0）。
+@return なし。
+@details
+矩形を線で描画する。@n
+@n
+半透明のアルファ値による描画は描画先のピクセルの色とアルファ合成する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_FillRect()、 FPeerDrawContext_DrawPath()
+*/
+
+/**
+@fn void FPeerDrawContext_ClearRect(FPeerDrawContext self, sii_fixed_point in_x, sii_fixed_point in_y, sii_fixed_point in_width, sii_fixed_point in_height)
+@brief 矩形領域のクリア。
+@param self ピアドローコンテキスト。
+@param[in] in_x 矩形の左上のx座標。
+@param[in] in_y 矩形の左上のy座標。
+@param[in] in_width 矩形の幅（@>=0）。
+@param[in] in_height 矩形の高さ（@>=0）。
+@return なし。
+@details
+矩形領域を::FColor_TRANSPARENTでクリアする。
+アルファ値を持たないピアサーフェスの場合は::FColor_WHITEで塗りつぶす。
+in_widthまたはin_heightが0の場合は何もしない。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_FillRect()、 FPeerDrawContext_InvertRect()
+*/
+
+/**
+@fn void FPeerDrawContext_AddMoveTo(FPeerDrawContext self, sii_fixed_point in_x, sii_fixed_point in_y, sii_bool in_relative)
+@brief パスの点の移動。
+@param self ピアドローコンテキスト。
+@param[in] in_x 移動先のx座標。
+@param[in] in_y 移動先のy座標。
+@param[in] in_relative 相対座標（sii_true）。/絶対座標（sii_false）。
+@return なし。
+@details
+パスの現在の点を移動する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+*/
+
+/**
+@fn void FPeerDrawContext_AddLineTo(FPeerDrawContext self, sii_fixed_point in_x, sii_fixed_point in_y, sii_bool in_relative)
+@brief 直線のパスの追加。
+@param self ピアドローコンテキスト。
+@param[in] in_x 終点のx座標。
+@param[in] in_y 終点のy座標。
+@param[in] in_relative 相対座標（sii_true）。/絶対座標（sii_false）。
+@return なし。
+@details
+パスに現在の点から指定された点までの直線を追加する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_AddHLineTo()、 FPeerDrawContext_AddVLineTo()
+*/
+
+/**
+@fn void FPeerDrawContext_AddHLineTo(FPeerDrawContext self, sii_fixed_point in_x, sii_bool in_relative)
+@brief 水平線のパスの追加。
+@param self ピアドローコンテキスト。
+@param[in] in_x 終点のx座標。
+@param[in] in_relative 相対座標（sii_true）。/絶対座標（sii_false）。
+@return なし。
+@details
+パスに現在の点から指定されたx座標までの水平線を追加する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_AddLineTo()、 FPeerDrawContext_AddVLineTo()
+*/
+
+/**
+@fn void FPeerDrawContext_AddVLineTo(FPeerDrawContext self, sii_fixed_point in_y, sii_bool in_relative)
+@brief 垂直線のパスの追加。
+@param self ピアドローコンテキスト。
+@param[in] in_y 終点のy座標。
+@param[in] in_relative 相対座標（sii_true）。/絶対座標（sii_false）。
+@return なし。
+@details
+パスに現在の点から指定されたy座標までの垂直線を追加する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_AddLineTo()、 FPeerDrawContext_AddHLineTo()
+*/
+
+/**
+@fn void FPeerDrawContext_AddQuadraticCurveTo(FPeerDrawContext self, sii_fixed_point in_cx, sii_fixed_point in_cy, sii_fixed_point in_x, sii_fixed_point in_y, sii_bool in_relative)
+@brief 二次ベジェ曲線のパスの追加。
+@param self ピアドローコンテキスト。
+@param[in] in_cx 制御点のx座標。
+@param[in] in_cy 制御点のy座標。
+@param[in] in_x 終点のx座標。
+@param[in] in_y 終点のy座標。
+@param[in] in_relative 相対座標（sii_true）。/絶対座標（sii_false）。
+@return なし。
+@details
+パスに現在の点から指定された点までの二次ベジェ曲線を追加する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_AddCubicCurveTo()、 FPeerDrawContext_AddSmoothQuadraticCurveTo()
+*/
+
+/**
+@fn void FPeerDrawContext_AddCubicCurveTo(FPeerDrawContext self, sii_fixed_point in_cx1, sii_fixed_point in_cy1, sii_fixed_point in_cx2, sii_fixed_point in_cy2, sii_fixed_point in_x, sii_fixed_point in_y, sii_bool in_relative)
+@brief 三次ベジェ曲線のパスの追加。
+@param self ピアドローコンテキスト。
+@param[in] in_cx1 第一制御点のx座標。
+@param[in] in_cy1 第一制御点のy座標。
+@param[in] in_cx2 第二制御点のx座標。
+@param[in] in_cy2 第二制御点のy座標。
+@param[in] in_x 終点のx座標。
+@param[in] in_y 終点のy座標。
+@param[in] in_relative 相対座標（sii_true）。/絶対座標（sii_false）。
+@return なし。
+@details
+パスに現在の点から指定された点までの三次ベジェ曲線を追加する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_AddQuadraticCurveTo()、 FPeerDrawContext_AddSmoothCubicCurveTo()
+*/
+
+/**
+@fn void FPeerDrawContext_AddSmoothQuadraticCurveTo(FPeerDrawContext self, sii_fixed_point in_x, sii_fixed_point in_y, sii_bool in_relative)
+@brief 滑二次ベジェ曲線のパスの追加。
+@param self ピアドローコンテキスト。
+@param[in] in_x 終点のx座標。
+@param[in] in_y 終点のy座標。
+@param[in] in_relative 相対座標（sii_true）。/絶対座標（sii_false）。
+@return なし。
+@details
+パスに現在の点から指定された点までの滑二次ベジェ曲線を追加する。@n
+@n
+制御点は、前回の（滑）二次ベジェ曲線の制御点の、現在の点に対する対象な点とする。前回のパスが（滑）二次ベジェ曲線でない場合は現在の点を制御点とする。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_AddQuadraticCurveTo()、 FPeerDrawContext_AddSmoothCubicCurveTo()
+*/
+
+/**
+@fn void FPeerDrawContext_AddSmoothCubicCurveTo(FPeerDrawContext self, sii_fixed_point in_cx, sii_fixed_point in_cy, sii_fixed_point in_x, sii_fixed_point in_y, sii_bool in_relative)
+@brief 滑三次ベジェ曲線のパスの追加。
+@param self ピアドローコンテキスト。
+@param[in] in_cx 制御点のx座標。
+@param[in] in_cy 制御点のy座標。
+@param[in] in_x 終点のx座標。
+@param[in] in_y 終点のy座標。
+@param[in] in_relative 相対座標（sii_true）。/絶対座標（sii_false）。
+@return なし。
+@details
+パスに現在の点から指定された点までの滑三次ベジェ曲線を追加する。@n
+@n
+第一制御点は、前回の（滑）三次ベジェ曲線の第二制御点の、現在の点に対する対象な点とする。前回のパスが（滑）三次ベジェ曲線でない場合は現在の点を第一制御点とする。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_AddCubicCurveTo()、 FPeerDrawContext_AddSmoothQuadraticCurveTo()
+*/
+
+/**
+@fn void FPeerDrawContext_AddEllipticalArcTo(FPeerDrawContext self, sii_fixed_point in_rx, sii_fixed_point in_ry, sii_fixed_point_h in_rotation, sii_bool in_large_arc, sii_bool in_sweep, sii_fixed_point in_x, sii_fixed_point in_y, sii_bool in_relative)
+@brief 楕円弧のパスの追加。
+@param self ピアドローコンテキスト。
+@param[in] in_rx x方向の半径。
+@param[in] in_ry y方向の半径。
+@param[in] in_rotation 回転角。
+@param[in] in_large_arc 長弧（sii_true）。/短弧（sii_false）。
+@param[in] in_sweep 角度が正の向きの弧（sii_true）。/角度が負の向きの弧（sii_false）。
+@param[in] in_x 終点のx座標。
+@param[in] in_y 終点のy座標。
+@param[in] in_relative 相対座標（sii_true）/絶対座標（sii_false）。
+@return なし。
+@details
+パスに現在の点から指定された点までの楕円弧を追加する。@n
+@n
+in_rxまたはin_ryが0の場合は終点への直線のパスを追加する。半径の指定が負の場合は絶対値を利用する。半径の指定が小さすぎて終点に到達しない場合は到達するまで楕円を拡大する。@n
+@n
+楕円弧のパスをサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_ELLIPTICALARC
+@sa FPeerDrawContext_AddLineTo()、 FPeerDrawContext_AddArc()
+*/
+
+/**
+@fn void FPeerDrawContext_AddArc(FPeerDrawContext self, sii_fixed_point in_cx, sii_fixed_point in_cy, sii_fixed_point in_radius, sii_fixed_point_h in_start_angle, sii_fixed_point_h in_end_angle, sii_bool in_anticlockwize)
+@brief 円弧のパスの追加。
+@param self ピアドローコンテキスト。
+@param[in] in_cx 中心のx座標。
+@param[in] in_cy 中心のy座標。
+@param[in] in_radius 半径。
+@param[in] in_start_angle 開始角（ラジアン）。
+@param[in] in_end_angle 終了角（ラジアン）。
+@param[in] in_anticlockwize 反時計回り（sii_true）。/時計回り（sii_false）。
+@return なし。
+@details
+パスにin_cx, in_cyで指定された点を中心とした半径in_radiusのin_start_angleからin_end_angleまでの円弧を追加する。パスが閉じていない状態で本関数が呼び出された場合、パスの終点から円弧の始点まで直線を追加する。半径の指定が負の場合は絶対値を利用する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_AddEllipticalArcTo()
+*/
+
+/**
+@fn void FPeerDrawContext_AddRect(FPeerDrawContext self, sii_fixed_point in_x, sii_fixed_point in_y, sii_fixed_point in_width, sii_fixed_point in_height)
+@brief 矩形のパスの追加。
+@param self ピアドローコンテキスト。
+@param[in] in_x 矩形の左上のx座標。
+@param[in] in_y 矩形の左上のy座標。
+@param[in] in_width 矩形の幅。
+@param[in] in_height 矩形の高さ。
+@return なし。
+@details
+パスに矩形を追加する。@n
+@n
+(in_x, in_y)の点に移動し、右回りに直線で矩形のパスを追加してパスを閉じる。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+*/
+
+/**
+@fn void FPeerDrawContext_ClosePath(FPeerDrawContext self)
+@brief 部分パスの終了。
+@param self ピアドローコンテキスト。
+@return なし。
+@details
+現在の点から部分パスの始点までの直線を追加してパスを閉じる。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+*/
+
+/**
+@fn void FPeerDrawContext_BeginPath(FPeerDrawContext self)
+@brief パスの開始。
+@param self ピアドローコンテキスト。
+@return なし。
+@details
+現在のパスをクリアして、新たなパスを開始する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+*/
+
+/**
+@fn void FPeerDrawContext_AppendPath(FPeerDrawContext self, FPeerPath in_path)
+@brief パスの追加。
+@param self ピアドローコンテキスト。
+@param[in] in_path 追加するパス。
+@return なし。
+@details
+現在のパスの後ろに新たなパスを追加する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+*/
+
+/**
+@fn void FPeerDrawContext_DrawPath(FPeerDrawContext self, sii_int in_draw)
+@brief パスの描画。
+@param self ピアドローコンテキスト。
+@param[in] in_draw 描画の種類。
+@return なし。
+@details
+パスを描画する。@n
+@n
+半透明のアルファ値による描画は描画先のピクセルの色とアルファ合成する。@n
+@n
+in_drawには以下の組み合わせによる描画の種類が指定される。::FPeerDrawContext_DRAW_FILLが指定された場合、閉じていない部分パスは閉じる。
+<table class="acsTable">
+ <tr><td>::FPeerDrawContext_DRAW_FILL</td><td>塗りつぶし</td></tr>
+ <tr><td>::FPeerDrawContext_DRAW_STROKE</td><td>線</td></tr>
+</table>
+パスに対する変換行列の適用はパスの設定時に行われるので、本関数ではグラデーションやパターンによる塗り、またはパスから作成する線の形状に変換行列を適用する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+*/
+
+/**
+@fn sii_bool FPeerDrawContext_GetCurrentPoint(FPeerDrawContext self, sii_fixed_point *out_x, sii_fixed_point *out_y)
+@brief パスの現在の点の取得。
+@param self ピアドローコンテキスト。
+@param[out] out_x 現在の点のx座標。
+@param[out] out_y 現在の点のy座標。
+@retval !=sii_false 現在の点が存在する。
+@retval ==sii_false 現在の点が存在しない。
+@details
+パスの現在の点を返す。@n
+@n
+現在の点が存在しない場合は戻り値にsii_falseを返す。現在の点が存在する場合は戻り値にsii_false以外を返し、out_x、out_yに点の座標を返す。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+*/
+
+/**
+@fn void FPeerDrawContext_GetPathBounds(FPeerDrawContext self, sii_int in_draw, FRect *out_bounds)
+@brief パスの範囲の取得。
+@param self ピアドローコンテキスト。
+@param[in] in_draw 描画の種類。
+@param[out] out_bounds パスの範囲。
+@return なし。
+@details
+パスを囲む最小の矩形を返す。@n
+@n
+in_drawには以下の組み合わせによる描画の種類が指定される。::FPeerDrawContext_DRAW_FILLが指定された場合、閉じていない部分パスは閉じる。
+<table class="acsTable">
+ <tr><td>::FPeerDrawContext_DRAW_FILL</td><td>塗りつぶし</td></tr>
+ <tr><td>::FPeerDrawContext_DRAW_STROKE</td><td>線</td></tr>
+</table>
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+*/
+
+/**
+@fn void FPeerDrawContext_IntersectClipPath(FPeerDrawContext self)
+@brief パスによるクリップ領域の設定。
+@param self ピアドローコンテキスト。
+@return なし。
+@details
+現在のパスの形状でクリップ領域を設定する。@n
+@n
+現在のクリップ領域と重なる部分を新たなクリップ領域として適用する。閉じていない部分パスは閉じる。@n
+@n
+パスによるクリップ領域の設定をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_CLIPPATH
+@sa FPeerDrawContext_GetClipRect()、 FPeerDrawContext_SetClipRect()、 FPeerDrawContext_IntersectClipRect()
+*/
+
+/**
+@fn sii_bool FPeerDrawContext_IsPointInPath(FPeerDrawContext self, sii_fixed_point in_x, sii_fixed_point in_y)
+@brief 点の内包判定。
+@param self ピアドローコンテキスト。
+@param[in] in_x 点のx座標。
+@param[in] in_y 点のy座標。
+@retval !=sii_false 点がパスの内部に含まれる。
+@retval ==sii_false 点がパスの内部に含まれない。
+@details
+指定された点がパスの内部に含まれるかどうかを返す。@n
+@n
+閉じていない部分パスは閉じる。@n
+@n
+点の内包判定をサポートしない場合、本関数は常にsii_falseを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_ISPOINTINPATH
+*/
+
+/**
+@fn sii_fixed_point FPeerDrawContext_GetPathLength(FPeerDrawContext self)
+@brief パスに沿った長さの取得。
+@param self ピアドローコンテキスト。
+@return パスに沿った長さ。
+@details
+パスに沿った長さを返す。@n
+@n
+パスが設定されていない場合は0を返す。@n
+@n
+パスに沿った長さをサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHLENGTH
+*/
+
+/**
+@fn void FPeerDrawContext_GetPointAlongPath(FPeerDrawContext self, sii_fixed_point in_length, sii_fixed_point *out_x, sii_fixed_point *out_y, sii_fixed_point *out_tx, sii_fixed_point *out_ty)
+@brief パスの特定の距離にある点の取得。
+@param self ピアドローコンテキスト。
+@param[in] in_length パスに沿った距離。
+@param[out] out_x 点のx座標。
+@param[out] out_y 点のy座標。
+@param[out] out_tx 接線ベクトルのx成分。
+@param[out] out_ty 接線ベクトルのy成分。
+@return なし。
+@details
+パスに沿って始点からin_lengthの距離にある点の座標と接線ベクトルを返す。@n
+@n
+パスが設定されていない場合はout_x、out_y、out_txおよびout_tyに0を返す。in_lengthがパスの終点を超える場合は、パスの終点の座標と接線ベクトルを返す。@n
+@n
+パスに沿った長さをサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHLENGTH
+*/
+
+/**
+@fn FPeerPath FPeerDrawContext_MakeCopyPath(FPeerDrawContext self)
+@brief パスのコピーの作成。
+@param self ピアドローコンテキスト。
+@retval !=sii_nil コピーされたパス。
+@retval ==sii_nil 失敗。
+@details
+ピアドローコンテキストの現在のパスのコピーを作成する。現在のパスが存在しない場合は、空のパスを生成して返す。@n
+@n
+パス描画をサポートしない場合、本関数は常にsii_nilを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerPath_Delete()
+*/
+
+/**
+@fn void FPeerPath_Delete(FPeerPath self)
+@brief ピアパスの破棄。
+@param self ピアパス。
+@return なし。
+@details
+ピアパスを破棄する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_MakeCopyPath()
+*/
+
+/**
+@fn FPeerGradient FPeerGradient_NewLinear(FPeerDrawContext in_dc, sii_fixed_point in_x0, sii_fixed_point in_y0, sii_fixed_point in_x1, sii_fixed_point in_y1)
+@brief 線形グラデーションの生成。
+@param[in] in_dc ピアドローコンテキスト。
+@param[in] in_x0 始点のx座標。
+@param[in] in_y0 始点のy座標。
+@param[in] in_x1 終点のx座標。
+@param[in] in_y1 終点のy座標。
+@retval !=sii_nil 生成したピアグラデーション。
+@retval ==sii_nil 失敗。
+@details
+線形グラデーションを生成する。@n
+@n
+グラデーションを定義する点はピアサーフェスの左上を原点とした絶対座標で表される。@n
+@n
+パス描画をサポートしない場合、本関数は常にsii_nilを返す。@n
+@n
+点(50,20)から点(100,120)まで、カラーストップが0の位置に赤、0.7の位置に青、1の位置に緑を設定した線形グラデーションの例を以下に示す。
+@image html FPeerGradient_NewLinear.png
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerGradient_NewRadial()、 FPeerGradient_Delete()
+*/
+
+/**
+@fn FPeerGradient FPeerGradient_NewRadial(FPeerDrawContext in_dc, sii_fixed_point in_x0, sii_fixed_point in_y0, sii_fixed_point in_r0, sii_fixed_point in_x1, sii_fixed_point in_y1, sii_fixed_point in_r1)
+@brief 円形グラデーションの生成。
+@param[in] in_dc ピアドローコンテキスト。
+@param[in] in_x0 開始の円の中心のx座標。
+@param[in] in_y0 開始の円の中心のy座標。
+@param[in] in_r0 開始の円の半径。
+@param[in] in_x1 終了の円の中心のx座標。
+@param[in] in_y1 終了の円の中心のy座標。
+@param[in] in_r1 終了の円の半径。
+@retval !=sii_nil 生成したピアグラデーション。
+@retval ==sii_nil 失敗。
+@details
+円形グラデーションを生成する。@n
+@n
+グラデーションを定義する点はピアサーフェスの左上を原点とした絶対座標で表される。半径の指定が負の場合は絶対値を利用する。@n
+@n
+パス描画をサポートしない場合、本関数は常にsii_nilを返す。@n
+@n
+中心(50,50)で半径20の円から中心(70,70)で半径70の円まで、カラーストップが0の位置に赤、0.5の位置に青、1の位置に緑を設定した円形グラデーションの例を以下に示す。
+@image html FPeerGradient_NewRadial.png
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerGradient_NewLinear()、 FPeerGradient_Delete()
+*/
+
+/**
+@fn void FPeerGradient_Delete(FPeerGradient self)
+@brief ピアグラデーションの破棄。
+@param self ピアグラデーション。
+@return なし。
+@details
+ピアグラデーションを破棄する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerGradient_NewLinear()、 FPeerGradient_NewRadial()
+*/
+
+/**
+@fn void FPeerGradient_AddColorStop(FPeerGradient self, sii_fixed_point_h in_offset, FColor in_color)
+@brief カラーストップの追加。
+@param self ピアグラデーション。
+@param[in] in_offset オフセット。
+@param[in] in_color 色。
+@return なし。
+@details
+グラデーションにカラーストップを追加する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+*/
+
+/**
+@fn void FPeerGradient_SetSpreadMode(FPeerGradient self, FPeerGradient_SPREADMODE in_spread_mode)
+@brief グラデーションの展開方法の設定。
+@param self ピアグラデーション。
+@param[in] in_spread_mode @ref FPeerGradient_SPREADMODE_ "グラデーションの展開方法"。
+@return なし。
+@details
+グラデーションの展開方法を設定する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+*/
+
+/**
+@fn void FPeerGradient_SetTransform(FPeerGradient self, sii_fixed_point_h in_m0, sii_fixed_point_h in_m1, sii_fixed_point_h in_m2, sii_fixed_point_h in_m3, sii_fixed_point_h in_m4, sii_fixed_point_h in_m5)
+@brief グラデーションの変換行列の設定。
+@param self ピアグラデーション。
+@param[in] in_m0 行列成分0。
+@param[in] in_m1 行列成分1。
+@param[in] in_m2 行列成分2。
+@param[in] in_m3 行列成分3。
+@param[in] in_m4 行列成分4。
+@param[in] in_m5 行列成分5。
+@return なし。
+@details
+グラデーションの変換行列を設定する。@n
+@n
+指定された行列は描画時点での変換行列に対して後置積をとり、グラデーションに対する変換を定義する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_SetTransform()
+*/
+
+/**
+@fn FPeerPattern FPeerPattern_New(FPeerDrawContext in_dc, FPeerSurface in_surface)
+@brief ピアパターンの生成。
+@param[in] in_dc ピアドローコンテキスト。
+@param[in] in_surface パターンの基となるサーフェス。
+@retval !=sii_nil 生成したピアパターン。
+@retval ==sii_nil 失敗。
+@details
+ピアパターンを生成する。@n
+@n
+in_surfaceは本関数の呼び出しの後で変更や削除される可能性があるため、内容を保存する必要がある。@n
+@n
+パス描画をサポートしない場合、本関数は常にsii_nilを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerPattern_NewByPixelArray()、 FPeerPattern_Delete()
+*/
+
+/**
+@fn FPeerPattern FPeerPattern_NewByPixelArray(FPeerDrawContext in_dc, FPixelFormat_TYPE in_pixel_format, void *in_pixels, sii_int in_row_bytes, void *in_mask, sii_int in_mask_row_bytes)
+@brief ピクセル配列によるピアパターンの生成。
+@param[in] in_dc ピアドローコンテキスト。
+@param[in] in_pixel_format パターンの基となるピクセル配列の @ref FPixelFormat_TYPE_ "ピクセルフォーマット"。
+@param[in] in_pixels パターンの基となるピクセル配列。
+@param[in] in_row_bytes パターンの基となるピクセル配列1ライン分のバイト数。
+@param[in] in_mask パターンの基となるマスク（マスクがある場合）。
+@param[in] in_mask_row_bytes パターンの基となるマスク1ライン分のバイト数（マスクがある場合）。
+@retval !=sii_nil 生成したピアパターン。
+@retval ==sii_nil 失敗。
+@details
+ピクセル配列からピアパターンを生成する。@n
+@n
+in_pixelやin_mask（マスクがある場合）は本関数の呼び出しの後で変更や削除される可能性があるため、内容を保存する必要がある。@n
+@n
+パス描画をサポートしない場合、本関数は常にsii_nilを返す。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerPattern_New()、 FPeerPattern_Delete()
+*/
+
+/**
+@fn void FPeerPattern_Delete(FPeerPattern self)
+@brief ピアパターンの破棄。
+@param self ピアパターン。
+@return なし。
+@details
+ピアパターンを破棄する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerPattern_New()、 FPeerPattern_NewByPixelArray()
+*/
+
+/**
+@fn void FPeerPattern_SetSpreadMode(FPeerPattern self, FPeerPattern_SPREADMODE in_spread_mode)
+@brief パターンの展開方法の設定。
+@param self ピアパターン。
+@param[in] in_spread_mode @ref FPeerPattern_SPREADMODE_ "パターンの展開方法"。
+@return なし。
+@details
+パターンの展開方法を設定する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+*/
+
+/**
+@fn void FPeerPattern_SetTransform(FPeerPattern self, sii_fixed_point_h in_m0, sii_fixed_point_h in_m1, sii_fixed_point_h in_m2, sii_fixed_point_h in_m3, sii_fixed_point_h in_m4, sii_fixed_point_h in_m5)
+@brief パターンの変換行列の設定。
+@param self ピアパターン。
+@param[in] in_m0 行列成分0。
+@param[in] in_m1 行列成分1。
+@param[in] in_m2 行列成分2。
+@param[in] in_m3 行列成分3。
+@param[in] in_m4 行列成分4。
+@param[in] in_m5 行列成分5。
+@return なし。
+@details
+パターンの変換行列を設定する。@n
+@n
+指定された行列は描画時点での変換行列に対して後置積をとり、パターンに対する変換を定義する。@n
+@n
+パス描画をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_VECTORCAPS_PATHDRAW
+@sa FPeerDrawContext_SetTransform()
+*/
+
+/**
+@fn void FPeerDrawContext_SetFont(FPeerDrawContext self, FPeerFont in_font)
+@brief ピアフォントの設定。
+@param self ピアドローコンテキスト。
+@param[in] in_font ピアフォント。
+@return なし。
+@details
+ピアドローコンテキストにピアフォントを設定する。
+@sa FPeerDrawContext_DrawText()
+*/
+
+/**
+@fn void FPeerDrawContext_DrawText(FPeerDrawContext self, sii_wchar *in_text, sii_int in_len, sii_int in_x, sii_int in_y, sii_int in_flag, sii_int in_mag)
+@brief テキストの描画。
+@param self ピアドローコンテキスト。
+@param[in] in_text 描画する文字列（部分文字列）。
+@param[in] in_len 描画する文字列の長さ（文字数）。
+@param[in] in_x ペンポジションのx座標。
+@param[in] in_y ペンポジションのy座標。
+@param[in] in_flag 文字列の描画方法。
+@param[in] in_mag フォントの拡大縮小率（@%）。
+@return なし。
+@details
+in_textで指定された文字列を描画する。@n
+@n
+in_xとin_yでペンポジションの座標が指定される。::FPeerDrawContext_TEXT_RIGHTTOLEFTの指定にかかわらず、最も左の文字の原点をペンポジションとする。原点は文字のベースライン上にある。半透明のアルファ値による描画は描画先のピクセルの色とアルファ合成する。@n
+@n
+in_flagには以下組み合わせによる文字列の描画方法が指定される。::FPeerDrawContext_TEXT_STROKEと::FPeerDrawContext_TEXT_FILLのどちらかは必ず指定される（両方が指定されることがある）。
+<table class="acsTable">
+ <tr><td>::FPeerDrawContext_TEXT_JOINRIGHT</td><td>右にアラビア語のjoin-causing文字が続くように描画する（Unicode 5.1 仕様書§8.2 参照）</td></tr>
+ <tr><td>::FPeerDrawContext_TEXT_JOINLEFT</td><td>左にアラビア語のjoin-causing文字が続くように描画する（Unicode 5.1 仕様書§8.2 参照）</td></tr>
+ <tr><td>::FPeerDrawContext_TEXT_RIGHTTOLEFT</td><td>文字を右から左に描画する（指定されない場合は左から右に描画する）</td></tr>
+ <tr><td>::FPeerDrawContext_TEXT_FILL</td><td>文字を塗って描画する</td></tr>
+ <tr><td>::FPeerDrawContext_TEXT_STROKE</td><td>文字の輪郭を線で描画する</td></tr>
+</table>
+@n
+in_magに100以外の値が指定された場合は、 FPeerDrawContext_SetFont() で指定されたフォントのサイズにin_magで指定された拡大縮小率を掛け合わせたサイズで文字列を描画する。フォントの拡大縮小はin_xとin_yで指定されたペンポジションを基準として行う。複数の文字を描画する場合の2文字目以降の文字は、拡大縮小前の該当する各文字の描画開始のペンポジション（in_x、in_yからの位置）にin_magで指定された拡大縮小率を掛け合わせて小数点以下を切り捨てた位置から描画を行う。@n
+@n
+FPeerDrawContext_SetFont() でピアフォントが設定される前に本関数が呼び出されることはない。@n
+@n
+テキスト描画の線の描画をサポートしない場合、本関数は線の描画を行わない。
+@image html ./img/FPeerDrawContext_DrawText.png
+@sa ::FPeerDrawContext_TEXTCAPS_STROKE
+@sa FPeerDrawContext_SetFont()
+*/
+
+/**
+@fn void FPeerDrawContext_GetTextTransform(FPeerDrawContext self, sii_fixed_point_h *out_m0, sii_fixed_point_h *out_m1, sii_fixed_point_h *out_m2, sii_fixed_point_h *out_m3, sii_fixed_point_h *out_m4, sii_fixed_point_h *out_m5)
+@brief テキスト描画の変換行列の取得。
+@param self ピアドローコンテキスト。
+@param[out] out_m0 行列成分0。
+@param[out] out_m1 行列成分1。
+@param[out] out_m2 行列成分2。
+@param[out] out_m3 行列成分3。
+@param[out] out_m4 行列成分4。
+@param[out] out_m5 行列成分5。
+@return なし。
+@details
+ピアドローコンテキストに設定されたテキスト描画の変換行列を返す。@n
+@n
+何も設定されていない場合は恒等変換を表す行列を返す。@n
+@n
+テキスト描画の変換行列をサポートしない場合、本関数は恒等変換を表す行列を返す。
+@sa ::FPeerDrawContext_TEXTCAPS_TEXTTRANSFORM
+@sa FPeerDrawContext_SetTextTransform()
+*/
+
+/**
+@fn void FPeerDrawContext_SetTextTransform(FPeerDrawContext self, sii_fixed_point_h in_m0, sii_fixed_point_h in_m1, sii_fixed_point_h in_m2, sii_fixed_point_h in_m3, sii_fixed_point_h in_m4, sii_fixed_point_h in_m5)
+@brief テキスト描画の変換行列の設定。
+@param self ピアドローコンテキスト。
+@param[in] in_m0 行列成分0。
+@param[in] in_m1 行列成分1。
+@param[in] in_m2 行列成分2。
+@param[in] in_m3 行列成分3。
+@param[in] in_m4 行列成分4。
+@param[in] in_m5 行列成分5。
+@return なし。
+@details
+ピアドローコンテキストにテキスト描画の変換行列を設定する。@n
+@n
+指定された行列は描画時点での変換行列に対して後置積をとり、テキスト描画に対する変換を定義する。@n
+@n
+テキスト描画の変換行列をサポートしない場合、本関数は空実装にする。
+@sa ::FPeerDrawContext_TEXTCAPS_TEXTTRANSFORM
+@sa FPeerDrawContext_SetTransform()、 FPeerDrawContext_GetTextTransform()
+*/
+
+/*@}*/
+
+
+
+/* peer functions */
+
+/**
+@defgroup window ウィンドウ操作
+@ingroup graphics_peer
+*/
+
+/*@{*/
+
+/**
+@typedef typedef sii_opaque FPeerWindow
+@brief ウィンドウ。
+@details
+ウィンドウを指すポインタや何らかの識別番号。@n
+@n
+ブラウザエンジンが内部にアクセスすることはないため、ピアの実装に依存した情報を格納することができる。@n
+値0は失敗した場合の値として予約されている。
+*/
+
+
+/**
+@enum FPeerWindow_SystemFontType_
+@brief システムフォントの種類。
+@details
+システムフォントの種類を表す。
+*/
+/**
+@typedef enum FPeerWindow_SystemFontType_ FPeerWindow_SystemFontType
+@brief FPeerWindow_SystemFontTypeの型定義。
+*/
+/**
+@var FPeerWindow_SystemFontType FPeerWindow_SYSTEMFONTTYPE_CAPTION
+@brief フォームで使われるフォント。
+*/
+/**
+@var FPeerWindow_SystemFontType FPeerWindow_SYSTEMFONTTYPE_ICON
+@brief アイコンのラベルに使われるフォント。
+*/
+/**
+@var FPeerWindow_SystemFontType FPeerWindow_SYSTEMFONTTYPE_MENU
+@brief メニューに使われるフォント。
+*/
+/**
+@var FPeerWindow_SystemFontType FPeerWindow_SYSTEMFONTTYPE_MESSAGEBOX
+@brief メッセージボックスに使われるフォント。
+*/
+/**
+@var FPeerWindow_SystemFontType FPeerWindow_SYSTEMFONTTYPE_SMALLCAPTION
+@brief 小型のフォームに使われるフォント。
+*/
+/**
+@var FPeerWindow_SystemFontType FPeerWindow_SYSTEMFONTTYPE_STATUSBAR
+@brief ステータスバーに使われるフォント。
+*/
+
+
+/* peer functions */
+
+/**
+@fn sii_bool FPeerWindow_GetSystemFontNameInfo(FPeerWindow self, sii_int in_system_font_type, sii_int *out_name_length, sii_int *out_charset)
+@brief [オプション] ウィンドウに関連したシステムフォント文字列の情報を取得。
+@param self ピアウィンドウ。
+@param[in] in_system_font_type システムフォントの種類。@n
+::FPeerWindow_SYSTEMFONTTYPE_CAPTION @n
+::FPeerWindow_SYSTEMFONTTYPE_ICON @n
+::FPeerWindow_SYSTEMFONTTYPE_MENU @n
+::FPeerWindow_SYSTEMFONTTYPE_MESSAGEBOX @n
+::FPeerWindow_SYSTEMFONTTYPE_SMALLCAPTION @n
+::FPeerWindow_SYSTEMFONTTYPE_STATUSBAR
+@param[out] out_name_length システムフォント文字列の長さ(終端文字列を含むバイト数)。
+@param[out] out_charset システムフォント文字列のキャラクターセット。
+@retval !=sii_false 成功。
+@retval ==sii_false 失敗、又はシステムフォントが存在しない。
+@details
+本関数で返されたシステムフォント文字列の長さは、 FPeerWindow_GetSystemFontName() に渡されるバッファとして、ブラウザエンジン側でメモリ確保に使用される。@n
+@n
+実装しない場合はsii_falseを返す。
+@sa FPeerWindow_GetSystemFontName()
+*/
+
+/**
+@fn sii_bool FPeerWindow_GetSystemFontName(FPeerWindow self, sii_int in_system_font_type, sii_wchar *out_name_str)
+@brief [オプション] ウィンドウに関連したシステムフォント文字列の取得。
+@param self ピアウィンドウ。
+@param[in] in_system_font_type システムフォントの種類。@n
+::FPeerWindow_SYSTEMFONTTYPE_CAPTION @n
+::FPeerWindow_SYSTEMFONTTYPE_ICON @n
+::FPeerWindow_SYSTEMFONTTYPE_MENU @n
+::FPeerWindow_SYSTEMFONTTYPE_MESSAGEBOX @n
+::FPeerWindow_SYSTEMFONTTYPE_SMALLCAPTION @n
+::FPeerWindow_SYSTEMFONTTYPE_STATUSBAR
+@param[out] out_name_str システムフォント文字列の格納先。
+@retval !=sii_false 成功。
+@retval ==sii_false 失敗、又はシステムフォントが存在しない。
+@details
+文字列の格納先であるout_name_strは、 FPeerWindow_GetSystemFontNameInfo() によって得られた情報から、そのシステムフォント文字列の格納に十分な大きさが渡される。@n
+@n
+実装しない場合はsii_falseを返す。
+@sa FPeerWindow_GetSystemFontNameInfo()
+*/
+
+/**
+@fn FPeerFontMetricsContext FPeerWindow_NewFontMetricsContext(FPeerWindow self)
+@brief ウィンドウに関連したピアフォントメトリックスコンテキストの生成。
+@param self ピアウィンドウ。
+@retval !=sii_nil FontMetricsContext。
+@retval ==sii_nil 失敗。
+@details
+ウィンドウからピアフォントメトリックスコンテキストを生成する。
+@sa font_metrics_context
+@sa FPeerWindow_DeleteFontMetricsContext()
+*/
+
+/**
+@fn void FPeerWindow_DeleteFontMetricsContext(FPeerWindow self, FPeerFontMetricsContext in_ctx)
+@brief ウィンドウに関連したFontMetricsContextの破棄。
+@param self ピアウィンドウ。
+@param[in] in_ctx FontMetricsContext。
+@return なし
+@details
+FontMetricsContextを破棄する。
+@sa font_metrics_context
+@sa FPeerWindow_NewFontMetricsContext()
+*/
+
+/**
+@fn void FPeerWindow_Scroll(FPeerWindow self, sii_int in_x, sii_int in_y)
+@brief [オプション] ウィンドウへスクロール要求を通知。
+@param self ピアウィンドウ。
+@param[in] in_x スクロール位置のx座標（ドキュメント座標系）。
+@param[in] in_y スクロール位置のy座標（ドキュメント座標系）。
+@return なし。
+@details
+スクロール処理は通知のみ行い、実際にスクロール処理を行うのはアプリケーションである。@n
+@n
+通知を受けたアプリケーションではスクロール処理を行い、 nfbFBrowserWindow_SetScrollPos() を呼ばなければならない。@n
+@n
+実装しない場合は何もしなくてよい。
+@attention
+現状では詳細は未決定。
+@sa nfbFBrowserWindow_SetScrollPos()
+*/
+
+/**
+@fn void FPeerWindow_InvalRect(FPeerWindow self, FRect *in_rect)
+@brief [オプション] ウィンドウへ無効領域を通知。
+@param self ピアウィンドウ。
+@param[in] in_rect 無効領域の矩形。
+@return なし。
+@details
+通知された領域はある程度の長さを持つ配列に格納されることが望ましい。@n
+@n
+実装しない場合は何もしなくてよい。
+@sa FPeerWindow_Update()
+*/
+
+/**
+@fn void FPeerWindow_Update(FPeerWindow self)
+@brief [オプション] ウィンドウへ無効領域の再描画要求。
+@param self ピアウィンドウ。
+@return なし。
+@details
+ピアの実装側では、 FPeerWindow_InvalRect() で通知された無効領域に対し、 nfbFBrowserWindow_Paint() で描画する必要がある。 @n
+@n
+nfbFBrowserWindow_Paint() はピアの層からは見えないので、本関数ではアプリケーションから設定されたコールバック関数を経由して nfbFBrowserWindow_Paint() を呼ばなければならない。 @n
+@n
+実装しない場合は何もしなくてよい。
+@sa FPeerWindow_InvalRect()、 nfbFBrowserWindow_Paint()
+*/
+
+/*@}*/

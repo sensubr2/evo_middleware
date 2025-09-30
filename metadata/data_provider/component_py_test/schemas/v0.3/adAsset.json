@@ -1,0 +1,61 @@
+{
+	"id": "http://api.reference/adAsset.schema",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Base Schema for an EPG Ad asset",
+
+	"type": "object",
+
+	"properties": {
+
+		"id": {
+			"type": "string",
+			"description": "Unique identifier for this Ad asset"
+		},
+		"campaignId": {
+			"type": "string",
+			"description": "The campaign to which this asset belongs"
+		},
+		"duration": {
+			"type": "string",
+			"description": "The duration for which this asset should be displayed in seconds"
+		},
+
+		"assetType" : {
+			"type" : "string",
+			"enum" : ["video","image","text"],
+			"description" : "The different types of ad assets possible"
+		},
+		"media": {
+			"description" : "Media to use to present this ad Asset.  The API will supply appropriately rated media for the current parental rating settings.",
+			"type" : "array",
+			"items" : {
+				"$ref": "media.json"
+			}
+		},
+		"_links": {
+
+			"type": "object",
+
+			"properties": {
+
+				"self" : {
+					"description" : "A direct link to this instance of the adZone. Always supplied.",
+					"$ref": "link.json"
+				},
+				"zone": {
+					"description" : "Reference to the adZone to which this asset belongs",
+					"$ref": "link.json"
+				},
+				"actionLink": {
+					"description" : "clickable link to follow. Could possibly launch an application etc..",
+					"$ref": "link.json"
+				}
+			},
+
+			"required" : ["self","zone"]
+		}
+
+	}
+
+	
+}

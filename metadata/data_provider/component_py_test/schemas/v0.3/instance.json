@@ -1,0 +1,18 @@
+{
+  "id": "instance.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for an instance of content",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "instance_base.json"
+    },
+    {
+      "properties": {
+        "channel": {
+          "$ref": "channel.json"
+        }
+      }
+    }
+  ]
+}

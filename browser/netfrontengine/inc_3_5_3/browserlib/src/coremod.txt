@@ -1,0 +1,38 @@
+NF34 Core Modification History (from SP14.1):
+
+[rev.20418]
+	add TContentRequest::fRequestedMIMEType.
+	Branch https://hqwkdev03.access.co.jp:8001/svn/pdpjcom/browserlib/branches/dev/3.0/branches/pieris/0011214-2 (rev.20222)
+	src> slim_content.c content.h
+
+[fix 2007-0927-211500] [SVG] <todo:1771>
+	fixed problem that systemLanguage attribute is not properly set
+	src> slim/libwww/ml/svg/slim_svg_common.c
+	src> slim/libwww/ml/svg/slim_svg_depot.c
+	src> slim/libwww/ml/svg/slim_svg_document.c
+	src> slim/slim/private/www/ml/svg/svgdepot.h
+	src> slim/slim/private/www/ml/svg/svgdoc.h
+	src> slim/slim/www/ml/svg/svg.h
+[fix 2007-0927-211500] [SVG]
+	fixed problem that some accessKeys cannot be activated
+	src> slim/libwww/ml/svg/slim_svg_player.c
+
+[imp 2007-1219-185000 Takumi.Kobayashi] <todo:2220>
+	Consume された時に設定されるフラグを SLIM_CORESPEC_FLAG_CONSUMED として
+	iTContentCoreSpec::fFlag に追加。
+	src> slim/libinet/content/slim_content.c, slim/slim/private/inet/content.h
+
+[imp 2008-0201-160700 Takumi.Kobayashi] <pieris:0019449>
+	VPがStartしていないDepotを参照して落ちるため、参照前にフラグをチェックするようにした。
+	src> slim/libnf/browser/nf_browser_pointer.c
+
+[fix 2008-0201-161600] <pieris:0014833>
+	Virtual Canvasを設定するとFramesetのページでスクロールが発生してしまう問題を回避するため
+	スクロール位置の計算時にFramesetのページかどうかを判定し、Framesetならスクロールを行わないようにした。
+	src> slim/libwww/layout/slim_layout.c
+
+[imp 2008-0201-162500 Takumi.Kobayashi] <pieris:0016360>
+	Plate の Pane が持つ DropDownList は Owner として Choice Compo を持つ必要があった。
+	この前提が WebDataModule では成り立たないため、条件判定を変更。
+	src> slim/libplate/plcontext.c
+

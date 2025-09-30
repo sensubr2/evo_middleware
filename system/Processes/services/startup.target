@@ -1,0 +1,10 @@
+#
+# Systemd target file for starting Infinite Broadcast target
+#
+
+[Unit]
+Description=Cisco IB startup systemd target
+Wants=dbus.service middleware.service nsclient.service mnt-flash-cmaf-hdd.mount cmaf_app.service startup.service verifier.service dctap.service
+
+[Install]
+WantedBy=basic.target

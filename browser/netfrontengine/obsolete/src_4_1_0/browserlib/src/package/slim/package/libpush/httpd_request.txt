@@ -1,0 +1,22 @@
+<?signature HPDRQST>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case insensitive>
+<?token-item-type THTTPDRequestInfo>
+<?dict-hash-size 4>
+<?base-dir ../../>
+<?header-dir slim/private/package/push>
+<?tkid-header-dir slim/package/push>
+
+%%tkid-header%struct THTTPDRequestInfo_ {
+%%tkid-header%	TToken fBase;	/* must be the first field */
+%%tkid-header%	slim_bool fHaveEntity;
+%%tkid-header%};
+%%tkid-header%typedef struct THTTPDRequestInfo_ THTTPDRequestInfo;
+
+
+GET	slim_false
+HEAD	slim_false
+POST	slim_true
+OPTIONS	slim_false
+

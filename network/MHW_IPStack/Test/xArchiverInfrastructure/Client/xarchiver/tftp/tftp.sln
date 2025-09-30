@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "tftp", "tftp.vcproj", "{7076B766-36D6-4388-96DA-2B4385ABA46D}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TftpUnitTest", "TftpUnitTest\TftpUnitTest.vcproj", "{1E6C936E-A267-434A-A344-73F66A0187FD}"
+	ProjectSection(ProjectDependencies) = postProject
+		{FC24E82A-68BE-440B-B02B-2E0CAA21588B} = {FC24E82A-68BE-440B-B02B-2E0CAA21588B}
+		{7076B766-36D6-4388-96DA-2B4385ABA46D} = {7076B766-36D6-4388-96DA-2B4385ABA46D}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XTVFSMock", "..\applogic\XTVFSMock\XTVFSMock.vcproj", "{FC24E82A-68BE-440B-B02B-2E0CAA21588B}"
+EndProject
+Global
+	GlobalSection(SourceCodeControl) = preSolution
+		SccNumberOfProjects = 4
+		SccProjectName0 = tftp
+		SccLocalPath0 = .
+		SccProvider0 = MSSCCI:ClearCase
+		CanCheckoutShared = false
+		SccProjectUniqueName1 = tftp.vcproj
+		SccLocalPath1 = .
+		CanCheckoutShared = false
+		SccProjectUniqueName2 = ..\\applogic\\XTVFSMock\\XTVFSMock.vcproj
+		SccProjectName2 = applogic
+		SccLocalPath2 = ..\\applogic
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection2 = XTVFSMock\\
+		SccProjectUniqueName3 = TftpUnitTest\\TftpUnitTest.vcproj
+		SccLocalPath3 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection3 = TftpUnitTest\\
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7076B766-36D6-4388-96DA-2B4385ABA46D}.Debug|Win32.ActiveCfg = Debug|Win32
+		{7076B766-36D6-4388-96DA-2B4385ABA46D}.Debug|Win32.Build.0 = Debug|Win32
+		{7076B766-36D6-4388-96DA-2B4385ABA46D}.Release|Win32.ActiveCfg = Release|Win32
+		{7076B766-36D6-4388-96DA-2B4385ABA46D}.Release|Win32.Build.0 = Release|Win32
+		{1E6C936E-A267-434A-A344-73F66A0187FD}.Debug|Win32.ActiveCfg = Debug|Win32
+		{1E6C936E-A267-434A-A344-73F66A0187FD}.Debug|Win32.Build.0 = Debug|Win32
+		{1E6C936E-A267-434A-A344-73F66A0187FD}.Release|Win32.ActiveCfg = Release|Win32
+		{1E6C936E-A267-434A-A344-73F66A0187FD}.Release|Win32.Build.0 = Release|Win32
+		{FC24E82A-68BE-440B-B02B-2E0CAA21588B}.Debug|Win32.ActiveCfg = Debug|Win32
+		{FC24E82A-68BE-440B-B02B-2E0CAA21588B}.Debug|Win32.Build.0 = Debug|Win32
+		{FC24E82A-68BE-440B-B02B-2E0CAA21588B}.Release|Win32.ActiveCfg = Release|Win32
+		{FC24E82A-68BE-440B-B02B-2E0CAA21588B}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

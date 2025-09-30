@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="" />
+ <baseset name="BASESET">
+  <file name="rum.cfg">
+   <section name="SYSTEMUTIL_THREAD">
+    <key_name="SYSTEMUTIL_THREAD_NAME" type="STRING" value="RUM">
+    </key>
+    <key name="RUM_PRIO" type="INTEGER" value="230">
+    </key>
+    <key name="RUM_STACKSIZE" type="INTEGER" value="8192">
+    </key>
+   </section>
+   <section name="RUM_UTIL_MEMPOOL">
+    <key name="RUM_MEM_POOL_NAME" type="STRING" value="RUM_MEM_POOL">
+    </key>
+    <key name="RUM_MEM_POOL_SIZE" type="INTEGER" value="20480">
+    </key>
+   </section>
+   <section name="RUM_CONFIG">
+    <key name="RUM_CONFIG_PORT" type="INTEGER" value="5900">
+    </key>
+    <key name="UI_ID" type="STRING" value="UIID">
+    </key>
+    <key name="NAME" type="STRING" value="UINAME">
+    </key>
+    <key name="DESCRIPTION" type="STRING" value="DESC">
+    </key>
+    <key name="APP_ID" type="STRING" value="APP_ID">
+    </key>
+    <key name="RUM_PROTO_TYPE" type="STRING" value="VNC">
+    </key>
+    <key name="RUM_KEY_INP_SUP" type="INTEGER" value="1">
+    </key>
+    <key name="RUM_KEY_INP_FB_SUP" type="INTEGER" value="0">
+    </key>
+    <key name="RUM_PROTO_AUTH" type="INTEGER" value="0">
+    </key>
+    <key name="RUM_PROTO_MAX_CON" type="INTEGER" value="2">
+    </key>
+    <key name="RUM_PROTO_CON_TIMEOUT" type="INTEGER" value="80000">
+    </key>    
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="EVOLUTION">
+  <file name="rum.cfg">
+   <section name="SYSTEMUTIL_THREAD">
+    <key_name="SYSTEMUTIL_THREAD_NAME" type="STRING" value="RUM">
+    </key>
+    <key name="RUM_PRIO" type="INTEGER" value="230">
+    </key>
+    <key name="RUM_STACKSIZE" type="INTEGER" value="8192">
+    </key>
+   </section>
+   <section name="RUM_UTIL_MEMPOOL">
+    <key name="RUM_MEM_POOL_NAME" type="STRING" value="RUM_MEM_POOL">
+    </key>
+    <key name="RUM_MEM_POOL_SIZE" type="INTEGER" value="20480">
+    </key>
+   </section>
+   <section name="RUM_CONFIG">
+    <key name="RUM_CONFIG_PORT" type="INTEGER" value="5900">
+    </key>
+    <key name="UI_ID" type="STRING" value="UIID">
+    </key>
+    <key name="NAME" type="STRING" value="UINAME">
+    </key>
+    <key name="DESCRIPTION" type="STRING" value="DESC">
+    </key>
+    <key name="APP_ID" type="STRING" value="APP_ID">
+    </key>
+    <key name="RUM_PROTO_TYPE" type="STRING" value="VNC">
+    </key>
+    <key name="RUM_KEY_INP_SUP" type="INTEGER" value="1">
+    </key>
+    <key name="RUM_KEY_INP_FB_SUP" type="INTEGER" value="0">
+    </key>
+    <key name="RUM_PROTO_AUTH" type="INTEGER" value="0">
+    </key>
+    <key name="RUM_PROTO_MAX_CON" type="INTEGER" value="2">
+    </key>
+    <key name="RUM_PROTO_CON_TIMEOUT" type="INTEGER" value="80000">
+    </key>    
+   </section>
+  </file>
+  </profile>
+ </profiles>
+ <builds>
+ </builds>
+</fusion_config_database>

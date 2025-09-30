@@ -1,0 +1,53 @@
+<HTML>
+<HEAD>
+<!--
+
+	AUTHOR:Nagesh ML
+	DATE: 28/05/2009
+	PURPOSE: Browser  Suite
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.getElementById('menuId').focus();
+}
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.9.5 Browser DOM Event  Index</H1>
+
+<P>1.9.5.1 <A id="menuId" HREF="currentTarget.htm">currentTarget </A><BR>
+1.9.5.2 <A HREF="event.htm">cancelable </A><BR>
+1.9.5.3 <A HREF="target.htm">target </A><BR>
+1.9.5.4 <A HREF="timeStamp.htm">timeStamp </A><BR>
+1.9.5.5 <A HREF="type.htm">type </A><BR>
+</P>
+
+<P>Return to <A HREF="../index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

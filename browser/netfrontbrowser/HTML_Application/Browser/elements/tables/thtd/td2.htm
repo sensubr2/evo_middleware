@@ -1,0 +1,66 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>TD/TH Attribute Tests</title>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.10.3.2. TD/TH Attribute Tests</h1>
+
+<h2>ALIGN=</h2>
+
+<table BORDER="1">
+  <tr>
+    <td>&nbsp;</td>
+    <td>-------</td>
+    <td>-------</td>
+    <td>-------</td>
+  </tr>
+  <tr>
+    <td>ALIGN=&quot;left&quot;</td>
+    <td ALIGN="left">X</td>
+    <td ALIGN="left">X</td>
+    <td ALIGN="left">X</td>
+  </tr>
+  <tr>
+    <td>ALIGN=&quot;center&quot;</td>
+    <td ALIGN="center">X</td>
+    <td ALIGN="center">X</td>
+    <td ALIGN="center">X</td>
+  </tr>
+  <tr>
+    <td>ALIGN=&quot;right&quot;</td>
+    <td ALIGN="right">X</td>
+    <td ALIGN="right">X</td>
+    <td ALIGN="right">X</td>
+  </tr>
+</table>
+
+<P>The following table contains a single row of heading cells.
+The alignment of the cells from left to right should be left, 
+centered and right respectively.</P>
+<TABLE BORDER="2">
+    <TR>
+        <TH ALIGN="left" WIDTH="150" bgcolor="red" bordercolor="green" BORDER="5">Left bgcolor:red</TH>
+        <TH ALIGN="center" WIDTH="150">Centered</TH>
+        <TH ALIGN="right" WIDTH="150">Right</TH>
+    </TR>
+</TABLE>
+
+<p>Return to the <a id="prevId" href="index.htm">previous index</a>. </p>
+
+</body>
+</html>

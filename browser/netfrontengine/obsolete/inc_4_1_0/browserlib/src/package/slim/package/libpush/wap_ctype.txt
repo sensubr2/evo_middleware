@@ -1,0 +1,33 @@
+<?signature WAPCTYP>
+<?generate-token-macro 0>
+<?generate-dict 1>
+<?hash-case insensitive>
+<?token-item-type TWAPContentTypeInfo>
+<?dict-hash-size 16>
+<?base-dir ../../>
+<?header-dir slim/private/package/push>
+
+%struct TWAPContentTypeInfo_ {
+%	TToken fBase;	/* must be the first field */
+%	slim_int fId;
+%};
+%typedef struct TWAPContentTypeInfo_ TWAPContentTypeInfo;
+
+@#include <slim/package/push/libpush.h>
+@#include <slim/private/package/push/libpush.h>
+
+text/vnd.wap.si	     SLIM_E_WAP_CONTENT_TYPE_SI
+text/vnd.wap.sl	     SLIM_E_WAP_CONTENT_TYPE_SL
+application/vnd.wap.sic	     SLIM_E_WAP_CONTENT_TYPE_SIC
+application/vnd.wap.slc	     SLIM_E_WAP_CONTENT_TYPE_SLC
+#text/vnd.wap.wml     SLIM_E_WAP_CONTENT_TYPE_CUSTOM
+text/html	     SLIM_E_WAP_CONTENT_TYPE_CUSTOM
+text/plain	     SLIM_E_WAP_CONTENT_TYPE_CUSTOM
+text/css	     SLIM_E_WAP_CONTENT_TYPE_CUSTOM
+image/gif	     SLIM_E_WAP_CONTENT_TYPE_CUSTOM
+image/jpeg	     SLIM_E_WAP_CONTENT_TYPE_CUSTOM
+image/png	     SLIM_E_WAP_CONTENT_TYPE_CUSTOM
+image/vnd.wap.wbmp   SLIM_E_WAP_CONTENT_TYPE_CUSTOM
+image/bmp	     SLIM_E_WAP_CONTENT_TYPE_CUSTOM
+multipart/related    SLIM_E_WAP_CONTENT_TYPE_CUSTOM
+#multipart/mixed	     SLIM_E_WAP_CONTENT_TYPE_CUSTOM

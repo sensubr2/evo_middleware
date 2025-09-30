@@ -1,0 +1,52 @@
+<html>
+<HEAD>
+
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+p {orphans: 3}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+<BODY bgcolor="#282828" text="orange" link="#FFCC00" alink="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<h1> 1.3.14. CSS Page_break and orphans Styles</h1>
+
+</BR>
+<div style="page-break-after:'always'; 
+            background-color:#c10508; 
+            width:400; 
+            height:70">
+     When printing, there will be a page-break after this object.
+</div>
+
+</BR>
+<div style="page-break-before:'always'; 
+            background-color:#c10508; 
+            width:400; 
+            height:70">
+     When printing, there will be a page-break before this object.
+</div>
+
+</BR>
+<div style="page-break-inside:'avoid'; 
+            background-color:#c10508; 
+            width:400; 
+            height:70">
+			page-break-inside.
+</div>
+</BR>
+<p> In printing, an "orphan" is the first line of a paragraph that appears on its own at the bottom of the page, such as that seen in the red box in the illustration below. The orphans property avoids orphans by specifying the minimum number of lines of a paragraph that must appear at the bottom of a page when a Web page is printed
+</p>
+
+<br>
+<a id="prevId" href="index.htm">Return to index</a><br>
+<br>
+</body>
+</html>
+

@@ -1,0 +1,17 @@
+Ce sont des tests à exécuter directement sur la machine locale. ils servent de client ou de server, suivant le cas, pour le test de la stack MHW (voir test/src/*.c).
+
+compilation : make all ou make <nom du prg> (rien à voir avec les Smakefile)
+
+
+description des différents programmes :
+=======================================
+
+net_client_tcp.c : c'est un client tcp, il envoit des data de longueur variable et attend de recevoir des data.ligne de commande : net_client_tcp <server addr> <port>
+
+net_server_tcp.c : c'est un serveur tcp, attend une connection et puis si une demande arrive, il se met en attente du message du client. à l'arriver d'un message du client, il construit une réponse puis il l'envoit jusqu'a ce que le client interrompre la communication. Quand la communication est interrompu par le client, il se met en attente d'une connection (dans le cas ou le client ne fait pas de close, il y a un timeout de 60 sec avant de se mettre en attente d'une nouvelle connection).
+ligne de commande : net_server_tcp <server addr> <port>
+
+net_client_udp.c : c'est un client udp. c'est une boucle infinie : il commence par envoyer un message  et attend une réponse du server. ligne de commande : net_client_udp <server addr> <port>
+
+net_server_udp.c : c'est un server udp. c'est une boucle infinie : il se met en attente d'un message et à la reception de celui-ci il envoit une réponse à l'émétteur  (si le client est interrompu, ce server se met en attente d'un nouveau client). 
+ ligne de commande : net_server_udp <server addr> <port>

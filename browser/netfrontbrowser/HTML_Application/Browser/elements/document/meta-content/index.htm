@@ -1,0 +1,58 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 16/10/2002
+	FILE: index.htm
+	PURPOSE: HTML iADK  Suite
+	ADDITIONAL INFO: -
+	
+	Modified by Nagesh ML
+	DATE: 29/05/2009
+	PURPOSE: Browser  Suite	
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["ansiId"].focus();
+}
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.1.4. META HTTP-EQUIV="Content-Type"  Index</H1>
+
+<P>1.1.1.4.1. <A id="ansiId" HREF="ansi.htm">ANSI Characters  (ISO-8859-1)</A><BR>
+1.1.1.4.2. <A HREF="hebrew.htm">Hebrew Characters  (ISO-8859-8 - visual order)</A><BR>
+1.1.1.4.3. <A HREF="spanish.htm">Spanish Characters  (ISO-8859-9)</A><BR>
+1.1.1.4.4. <A HREF="logicalhebrew.htm">Hebrew Characters  (ISO-8859-8 - logical order)</A><BR>
+1.1.1.4.5. <A HREF="arabic.htm">Arabic Characters  (ISO-8859-6 - logical order)</A><BR>
+1.1.1.4.6. <A HREF="russian.htm">Russian Characters  (ISO-8859-5)</A></P>
+
+<P>Return to <A HREF="../index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

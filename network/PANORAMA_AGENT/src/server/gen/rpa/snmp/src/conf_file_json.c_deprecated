@@ -1,0 +1,113 @@
+/******************************************************************************
+	Copyright 	: NDS 2010. All rights reserved.
+	Author 		: Ovidiu BELDIE
+	Purpose 	: SNMP agent config file utilities
+	Created		: 22/01/2010
+******************************************************************************/
+#ifdef _JSON_
+
+#include <stdio.h>
+#include "util_file.h"
+#include "snmp_main.h"
+#include "cJSON.h"
+#include "oid.h"
+#include "utils.h"
+#include "snmp_time.h"
+
+#define SNMP_CONF_FILE_NAME 				"config.json"
+#define SNMP_CONF_AGENT_ENABLED_STR			"agentEnabled"
+#define SNMP_CONF_TRAPS_INTERVAL_STR		"trapsInterval"
+#define SNMP_CONF_PARAM_LIST_STR			"paramList"
+#define SNMP_CONF_PARAM_ID_STR				"oid"
+#define SNMP_CONF_PARAM_ENABLED_STR			"enabled"
+#define SNMP_CONF_PARAM_TRIGG_ENABLED_STR	"triggerEnabled"
+#define SNMP_CONF_PARAM_TRIGG_VAL_STR		"triggerValue"
+
+void 	parse_param		(cJSON *param);
+
+/**
+ *
+ */
+int parse_conf_file(){
+	cJSON 	*root, *param_list, *ag_enabled, *traps_interval, *param;
+	char* 	file_buf;
+	int 	file_buf_size = 0;
+
+	//must free file_buf
+	if (file_read(SNMP_CONF_FILE_NAME, &file_buf, &file_buf_size) != FILE_NO_ERR){
+		printf("File IO error! Using defaults\n");
+
+	}
+	//must free root
+	root = cJSON_Parse(file_buf);
+	if (!root){
+		printf("JSON parsing error! Using defaults\n");
+		return SNMP_IO_ERR;
+	}
+
+	//check if agent enabled is present, else consider the agent enabled by default
+	ag_enabled = cJSON_GetObjectItem(root,SNMP_CONF_AGENT_ENABLED_STR);
+	//if agent enabled not present, consider enabled by default
+	if(ag_enabled && ag_enabled->type != cJSON_True){
+		printf("Agent is disabled! Quitting...\n");
+		//cleanup
+		cJSON_Delete(root);
+		free(file_buf);
+		//exit app
+		exit(0);
+	}
+
+	//check if traps interval is present, else use defaults
+	traps_interval = cJSON_GetObjectItem(root,SNMP_CONF_TRAPS_INTERVAL_STR);
+	if(traps_interval && traps_interval->type == cJSON_Number){
+		set_traps_interval(traps_interval->valueint);
+	}
+
+	//check if param list is present, else use defaults
+	param_list = cJSON_GetObjectItem(root,SNMP_CONF_PARAM_LIST_STR);
+	if (param_list){
+		param = param_list->child;
+		while (param){
+			parse_param(param);
+			param = param->next;
+		}
+	}
+	//cleanup
+	cJSON_Delete(root);
+	free(file_buf);
+	return SNMP_NO_ERR;
+}
+
+/**
+ *
+ */
+void parse_param(cJSON *param){
+	cJSON 	*index, *enabled, *tigg_enabled, *trigg_val;
+	int		id;
+
+	//index
+	index = cJSON_GetObjectItem(param, SNMP_CONF_PARAM_ID_STR);
+	//if param unidentifiable, return
+	if (!index || index->type != cJSON_Number) return;
+	//id starts from 0
+	id = index->valueint - 1;
+
+	//enabled
+	enabled = cJSON_GetObjectItem(param, SNMP_CONF_PARAM_ENABLED_STR);
+	//if enabled not present or not true, return
+	if (!enabled || enabled->type != cJSON_True) return;
+	set_oid_enabled(id);
+
+	//trigger value
+	trigg_val = cJSON_GetObjectItem(param, SNMP_CONF_PARAM_TRIGG_VAL_STR);
+	//if trigger value not present or not string, return
+	if (!trigg_val || trigg_val->type != cJSON_String) return;
+	set_param_trigg(id, trigg_val->valuestring);
+
+	//trigger enabled
+	tigg_enabled = 	cJSON_GetObjectItem(param, SNMP_CONF_PARAM_TRIGG_ENABLED_STR);
+	if (!tigg_enabled || tigg_enabled->type != cJSON_True) return;
+	set_oid_trigg_enabled(id);
+}
+
+#endif //_JSON_

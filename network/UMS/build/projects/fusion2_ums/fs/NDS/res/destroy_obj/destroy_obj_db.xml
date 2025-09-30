@@ -1,0 +1,90 @@
+<database>
+  <container_list>
+    <container>
+	<testcases>
+        <destroy_object testcase_id="1" status="failed" />        
+	  <getlocatedobject testcase_id="2" status="failed" />         
+      </testcases>
+      <name>PVR</name>
+        <item_list>
+          <item restricted="1" locator="1:2:3">
+            <properties>
+              <dc:title>Eastenders</dc:title>
+              <upnp:class>object.item.videoItem</upnp:class>
+              <res size="83456" protocolInfo="http-get:*:video/mp2:*">http://10.20.30.40/enders.mp2</res>
+              <upnp:payPerView>0</upnp:payPerView>
+            </properties>
+          </item>
+          <item restricted="0" locator="1:2:5">
+	      <testcases>          
+              <getitemrestricted testcase_id="3" status="failed" />  
+            </testcases>
+            <properties>
+              <dc:title>Friends</dc:title>
+              <upnp:class>object.item.videoItem</upnp:class>
+              <upnp:programID>13579</upnp:programID>
+              <res size="152436" protocolInfo="http-get:*:video/mp2:*">http://10.0.0.1/friends.mp2</res>
+              <res size="945634" protocolInfo="http-get:*:video/mp4:*">http://10.0.0.1/friends.mp4</res>
+            </properties>
+          </item>
+          <item restricted="1" locator="1:3:7">
+            <properties>
+              <dc:title>News</dc:title>
+              <upnp:class>object.item.videoItem</upnp:class>
+              <upnp:programID>8456</upnp:programID>
+              <upnp:description>News from around the world.</upnp:description>
+              <res size="67388" protocolInfo="http-get:*:video/mp4:*">http://10.0.0.1/news.mp4</res>
+            </properties>
+          </item>
+          <item restricted="0" locator="1:8:1">
+            <properties>
+              <dc:title>Weather</dc:title>
+              <upnp:class>object.item.videoItem</upnp:class>
+              <upnp:programID>44797</upnp:programID>
+              <res size="7627" protocolInfo="http-get:*:video/mp2:*">http://10.0.0.1/weather.mp2</res>
+            </properties>
+          </item>
+        </item_list>
+      </container>
+    <container> 
+      <name>TUNER</name>
+      <item_list>
+        <item restricted="1" locator="1:2:3">
+          <properties>
+            <dc:title>SKY</dc:title>
+            <upnp:class>object.item.videoItem.videoBroadcast</upnp:class>
+            <upnp:channelId>101</upnp:channelId>
+            <vx:X_serviceFlags pinProtected="true" />
+          </properties>
+        </item>
+      </item_list>
+    </container>
+  </container_list>
+  <external_containers>
+    <ext_container type="ALBUM_CONT" id="\Home Network\Albums\Bjork" parent_id="\Home Network\Albums" child_count="5" restricted="true" searchable="true" update_id="5">
+      <testcases>
+        <getextcontainerinfo testcase_id="1" status="failed" />
+        <numiteminstance testcase_id="2" status="failed" />
+      </testcases>
+      <container_properties>
+        <dc:title>Bjork Albums</dc:title>
+        <upnp:class>object.container</upnp:class>	  
+        <upnp:artist>Bjork</upnp:artist>
+        <upnp:genre>Pop</upnp:genre>
+      </container_properties>
+      <item_list>
+        <item restricted="0" locator="23:33:76" type="AUDIO_OBJ">
+          <properties>
+            <dc:title>Isobel</dc:title>
+            <upnp:class>object.item.audioItem</upnp:class>
+			<upnp:artist>Bjork</upnp:artist>
+			<upnp:album>Post</upnp:album>
+			<dc:description>song</dc:description>
+            <res bitrate="123456" protocolInfo="http-get:*:audio/mp3:*">http://126.33.34.646/isobel.mp3</res>
+          </properties>
+        </item>
+      </item_list>	  
+    </ext_container>  
+  </external_containers>
+</database>
+

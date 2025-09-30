@@ -1,0 +1,16 @@
+{
+    "package-id":"DownloadProgressApp",
+    "package-version": "1.0.0",
+    "package-name": "DownloadProgressApp",
+    "version": "1",
+    "description": "app to show critical service download progress",
+    "manifest-version": "2.0",
+    "monitor": "false",
+    "application-type": "CORE",
+    "program": "DownloadProgressApp",
+    "user-interfaces":[
+        {"id":"DownloadProgressApp",
+          "mime-type":"application/vnd.cisco.vss.qt"
+        }
+    ]
+}

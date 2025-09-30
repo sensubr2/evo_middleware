@@ -1,0 +1,35 @@
+{
+	"id": "applicationPost.json",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Schema for installing/launching an application",
+
+	"type": "object",
+
+	"properties": {
+      "appId" : {
+        "description" : "Id of the application",
+        "type" : "string"
+      },
+      "packageId" : {
+        "description" : "Id of the package that carries the application",
+        "type" : "string"
+      },
+      "packageURL" : {
+        "description" : "URL of the package that carries the application",
+        "type" : "string"
+      },
+      "action" : {
+        "description" : "The action that was intiated",
+        "type" : "string",
+        "enum": ["install","launch"]
+	    },
+      "targetDevices" : {
+        "type": "array",
+           "items": {
+             "type" : "string",
+             "description" : "The device which the application has to be installed, i.e. deviceId. Applicable only if the action is install"
+           }
+	    }
+  },
+  "required" : ["appId","packageURL","action"]
+}

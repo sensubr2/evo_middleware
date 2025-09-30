@@ -1,0 +1,53 @@
+{
+	"id": "peripheral_base.json",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Base Schema for an instance of a peripheral",
+	"type": "object",
+	"properties": {
+
+		"isConnected" : {
+			"type": "boolean",
+          	"description": "flag to indicate if peripheral has any device connected."
+		},
+		"id": {
+			"type": "string",
+			"description": "Unique identifier for this peripheral"
+		},
+		"peripheralType" : {
+			"enum" : ["usb","smartcard"],
+			"description" : "The different types of peripherals"
+        },
+		"_links": {
+
+			"type": "object",
+
+			"properties": {
+
+				"self" : {
+					"description" : "A direct link to this instance of the peripheral. Always supplied.",
+					"$ref": "link.json"
+				},
+
+				"OneOf": [
+		    		{
+        				"usbDevices": {
+							"description" : "If this peripheral is a USB, then this is a link to get the list of USB devices connected.",
+							"$ref": "link.json"
+						}
+		        	},
+		        	{
+		        		"smartCard": {
+							"description" : "If this peripheral is a smart card, then this is a link to get the smart card device information",
+							"$ref": "link.json"
+						}
+		        	}
+				]
+
+			},
+
+			"required" : ["self"]
+		}
+	},
+
+	"required" : ["isConnected","id","peripheralType","_links"]
+}

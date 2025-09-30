@@ -1,0 +1,27 @@
+<?signature SVGDA> 
+<?base-dir ../../../>
+<?header-dir slim/private/www/ml/svg>
+<?generate-token-macro 1> 
+<?generate-dict 1> 
+<?token-item-type TSVGDOMAttributeInfo>
+<?dict-hash-size 16> 
+<?hash-case sensitive>
+ 
+%typedef struct TSVGDOMAttributeInfo_ TSVGDOMAttributeInfo; 
+%struct TSVGDOMAttributeInfo_ {
+%	TToken fBase;
+%};
+%
+
+id 
+firstElementChild
+lastElementChild
+nextElementSibling
+previousElementSibling
+viewport
+currentScale
+currentTranslate
+currentRotate
+localName
+parentNode
+namespaceURI

@@ -1,0 +1,13 @@
+jsonschema==2.3.0
+pytest==2.6.0
+requests==2.4.2
+colorama==0.3.3
+pytest-cache
+jdcal
+pytz==2015.7
+pytest-html==1.13.0
+pytest-json
+json2html
+autopep8==1.2.4
+sleekxmpp
+lxml==3.6.4

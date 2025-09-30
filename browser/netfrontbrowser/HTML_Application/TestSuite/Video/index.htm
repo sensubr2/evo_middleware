@@ -1,0 +1,57 @@
+<html><head>
+<meta http-equiv="content-type" content="text/html; charset=ISO-8859-1">
+
+<!--
+	AUTHOR: Steve Grant
+	DATE: 17/10/2002
+	FILE: index.htm
+	PURPOSE: HTML iADK  Suite
+	ADDITIONAL INFO: -
+	CHANGES: 20/11/2002 - made all links upper-case initials to match test document.
+-->
+<script type="text/javascript">
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+function applyFocus() {
+	document.all["menuId"].focus();
+}
+</script>
+
+<style>
+body { font-family:Arial; }
+	a{color:orange;text-decoration:none;font:bold}
+	a:focus{color:cyan}
+</style>
+</head><body onload="applyFocus()" vlink="#ffcc00" alink="#ffcc00" 
+bgcolor="#282828" link="#ffcc00" text="orange">
+
+<h1>1.6. Video and ServiceTune Index</h1>
+
+<table width="100%" border="0" cellpadding="0" cellspacing="0">
+<col width="*"><col width="*">
+<tbody><tr>
+<td>1.6.1.<a id="menuId" href="absoluteVideo.htm">Video Creation</a><br>
+1.6.2. <a href="videochangeHW.htm">Video Width & Height</a><br>
+1.6.3. <a href="changePostionAb.htm">Video Absolute position</a><br>
+1.6.4. <a href="service_index.htm">Service tuning</a><br>
+</td>
+</tr>
+</tbody></table>
+<p>Return to <a href="../Index.htm">Previous Index</a></p>
+</body></html>

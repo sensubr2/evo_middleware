@@ -1,0 +1,4 @@
+<!-- Delete signup booking -->
+<u:DeleteRecordSchedule xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+  <RecordScheduleID>RSS:00000001</RecordScheduleID>
+</u:DeleteRecordSchedule>

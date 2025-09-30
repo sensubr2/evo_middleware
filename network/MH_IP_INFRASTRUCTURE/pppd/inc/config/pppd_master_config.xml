@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <baseset name="BASESET">
+  <file name="pppd.cfg">
+   <section name="MEMORY_CONFIGURATION">
+    <key name="SERVER_POOL_NAME" type="STRING" value="PPPD_SERVER_POOL">
+    </key>
+    <key name="SERVER_POOL_SIZE" type="INTEGER" value="393216">
+    </key>
+    <key name="SERVER_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+    <key name="CLIENT_POOL_NAME" type="STRING" value="PPPD_CLIENT_POOL">
+    </key>
+    <key name="CLIENT_POOL_SIZE" type="INTEGER" value="32768">
+    </key>
+    <key name="CLIENT_POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="PPPD_SERVER_THREAD_NAME" type="STRING" value="PPPD_SERVER">
+    </key>
+    <key name="PPPD_SERVER_THREAD_STACK_SIZE" type="INTEGER" value="32768">
+    </key>
+    <key name="PPPD_SERVER_THREAD_STACKSIZE" type="INTEGER" value="32768">
+    </key>
+    <key name="PPPD_SERVER_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+   </section>
+   <section name="DEBUG_PPPD">
+    <key name="IsDebugEnabled" type="BOOL" value="false">
+    </key>
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="BSKYB_HD_DIGIBOX">
+  </profile>
+  <profile name="BSKYB_HD_PVR">
+  </profile>
+  <profile name="BSKYB_PROACTIVE">
+  </profile>
+  <profile name="SKIT_HD_PVR">
+  </profile>
+  <profile name="SKYD_HD_PVR">
+  </profile>
+  <profile name="SKYD_HD_PVR_X">
+  </profile>
+  <profile name="SKYD_HD_PVR_X_MV">
+  </profile>
+  <profile name="SUNRISE">
+  </profile>
+  <profile name="UPC_GATEWAY">
+  </profile>
+ </profiles>
+</fusion_config_database>

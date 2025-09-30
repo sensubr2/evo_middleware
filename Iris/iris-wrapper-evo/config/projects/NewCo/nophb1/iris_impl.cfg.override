@@ -1,0 +1,38 @@
+[IRIS_MPL_LIVE]
+LIVE_OPERATION_MODE = "HYBRID"
+
+[SWTSP]
+CLOCK_DRIFT_RECOVERY_NEEDED=TRUE    # Recovery action for clock drift is needed or not based on platform behavior
+ENABLE_LIVE_READER_RECOVERY=TRUE    # Recovery action for live data read when no/less data from driver after AV decoders start
+LIVE_PTS_RESTAMP_ENABLED=TRUE       # Restamping live PTS
+AD_INJECTION_PACING_ENABLED=TRUE    # Is PACING using selected audio stream PTS enabled
+AD_INJECTION_PACING_BUFFER_AHEAD_MS=350 # Amount of data in milli seconds to inject ahead while PACING.
+AVOID_AD_INJECTION_PACING_BOF_MS = 2000 # Injection pacing is not needed from beginning of file for configured milli seconds.
+AVOID_AD_INJECTION_PACING_EOF_MS = 2000 # Injection pacing is not needed from end of file for configured milli seconds.
+MIN_THRESHOLD_LIMIT_IN_BUFFER=524144    # Minimum buffer threashold in buffer in Ad source to keep free to collect SCD
+
+[DAI_DEVICE_CONFIG]
+#SWTSP Specific device config
+#SWESP & SWTSP Specific device config
+CLOCK_USER_JITTER_IN_MS = 0
+
+[IP]
+USE_DEFAULT_TENANTID=FALSE
+USERAGENTID="OSNIRIS/2.0 (NEWCO; HUMAXHDR1002S; BCM7356)"
+
+[DEV_TENANT]
+DEV_TENANTID="kxddtl5a"
+DEV_ENDPOINT_URL="https://client-discovery-eu3.infinite-insights-net.com/<tenantId>/discovery.json"
+
+[INTEGRATION_TENANT]
+INT_TENANTID="ora90src"
+INT_ENDPOINT_URL="https://client-discovery-eu3.infinite-insights-net.com/<tenantId>/discovery.json"
+
+[PRODUCTION_TENANT]
+PROD_TENANTID="osmwqc5f"
+PROD_ENDPOINT_URL="https://client-discovery-apb.iris.synamedia.com/<tenantId>/discovery.json"
+
+[SIMULATION_TENANT]
+SIM_TENANTID="simulator"
+SIM_ENDPOINT_URL="https://iris-client-01.synamedia.com/vast_ad_simulator_new/json/discovery.json"
+

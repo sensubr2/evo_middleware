@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xsi:noNamespaceSchemaLocation="WebKey.xsd" generated="2011-11-23T14:18:22">
+<WebKey>
+<id>1</id>
+<Key>key1</Key>
+<sname>Samplename</sname>
+<slogo>somELogo</slogo>
+<shomepage>http://homepage.com</shomepage>
+<Uri>http://uri/123</Uri>
+</WebKey>
+<WebKey>
+<id>2</id>
+<Key>key2</Key>
+<sname>samplename2</sname>
+<slogo>samplelogo</slogo>
+<shomepage>http://hpage</shomepage>
+<Uri>http://</Uri>
+</WebKey>
+</dataroot>

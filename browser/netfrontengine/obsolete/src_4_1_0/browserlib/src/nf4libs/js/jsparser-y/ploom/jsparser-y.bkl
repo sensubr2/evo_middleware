@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+
+<!--
+###
+### jsparser-y.bkl
+###   jsparser-y module library
+###
+### Copyright(c) 2009 ACCESS CO., LTD.
+### All rights are reserved by ACCESS CO., LTD., whether the whole or
+### part of the source code including any modifications.
+-->
+
+<makefile>
+
+	<!-- LIBRARY_DEPEND_MODULES is modules list which this module depends -->
+	<!-- with.  Module names are written in build_essentials/modules.txt. -->
+	<set var="LIBRARY_DEPEND_MODULES">js jsutil memory source_string string</set>
+
+	<lib id="libjsparser-y" template="template_base,template_jsparser-y_include">
+		<libname>$(id)</libname>
+
+		<!-- Lists include other modules pathes. -->
+		<!-- Each tag has one path               -->
+		<include>$(JS_PATH)/jsparser-y/src</include>
+
+		<sources>$(fileList(JS_PATH + '/jsparser-y/src/*.c'))</sources>
+
+		<headers>$(fileList(JS_PATH + '/jsparser-y/src/sii/*.h'))</headers>
+		<headers>$(fileList(JS_PATH + '/jsparser-y/include/sii/*.h'))</headers>
+
+		<if cond="FORMAT in ['msvc', 'msvc6prj', 'msvs2005prj', 'msvs2008prj']">
+			<include>$(PEER_PATH)/rawtimer-gtk/include</include>
+		</if>
+		<if cond="FORMAT in ['gnu']">
+			<include>$(PEER_PATH)/rawtimer-gtk/include</include>
+		</if>
+	</lib>
+
+	<if cond="MODULENAME in ['jsparser-y', 'allunittest']">
+		<exe id="application_jsparser-ytest" template=",template_jsparser-y_include,template_jsparser-y_depends,template_app">
+			<exename>ploomtest_jsparser-y</exename>
+			<sources>$(fileList([JS_PATH + '/jsparser-y/test/*.c']))</sources>
+			<sources>$(fileList([JS_PATH + '/jsparser-y/test/_autocreate/*.c']))</sources>
+			<include>$(JS_PATH)/jsparser-y/src</include>
+			<include>$(JS_PATH)/jsparser-y/include</include>
+
+			<headers>$(fileList([JS_PATH + '/jsparser-y/test/*.h']))</headers>
+
+			<include>$(THIRDPARTY_PATH)/glib-dev-2.16.4/include/glib-2.0</include>
+			<include>$(THIRDPARTY_PATH)/glib-dev-2.16.4/lib/glib-2.0/include</include>
+		</exe>
+
+		<if cond="FORMAT in ['msvc', 'gnu']">
+			<action id="jsparser-ytest" template="template_unittest">
+			</action>
+		</if>
+	</if>
+
+</makefile>

@@ -1,0 +1,20 @@
+<!-- Create booking by schedule -->
+<u:CreateRecordSchedule xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+  <Elements>
+&lt;srs
+xmlns=&quot;urn:schemas-upnp-org:av:srs&quot;
+xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+xsi:schemaLocation=&quot;
+urn:schemas-upnp-org:av:srs
+http://www.upnp.org/schemas/av/srs.xsd&quot;&gt;
+&lt;item id=&quot;&quot;&gt;
+&lt;title&gt;Booking2&lt;/title&gt;
+&lt;class&gt;OBJECT.RECORDSCHEDULE.DIRECT.CDSEPG&lt;/class&gt;
+&lt;desiredPriority type=&quot;PREDEF&quot;&gt;L1&lt;/desiredPriority&gt;
+&lt;recordDestination mediaType=&quot;HDD&quot; preference=&quot;1&quot;&gt;HDD&lt;/recordDestination&gt;
+&lt;desiredRecordQuality type=&quot;invalid_DES_REC_QUALITY&quot;&gt;Profile_AVC_BP_L4_AAC_416x224_30fps_16x9_1Mbps&lt;/desiredRecordQuality&gt;
+&lt;scheduledCDSObjectID&gt;PROG:locator:1:5:1:0:1:1:1&lt;/scheduledCDSObjectID&gt;
+&lt;/item&gt;
+&lt;/srs&gt;
+ </Elements>
+</u:CreateRecordSchedule>

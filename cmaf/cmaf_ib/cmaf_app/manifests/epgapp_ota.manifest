@@ -1,0 +1,18 @@
+{
+	"package-id": "epgapp",
+	"package-version": "1.0",
+	"package-name": "EPG App",
+	"description": "Standalone EPG Application",
+	"manifest-version": "2.0",
+	"package-type": "CORE",
+	"monitor": "true",
+	"systemd": {
+		"After": "dctap.service"
+	},
+
+	"user-interfaces": [{
+		"id": "EpgAppProxy",
+		"mime-type": "application/vss-qml",
+		"launch-uri": "file:///NDS/cmaf/packages/epgapp/ih_qml_ui/K/IBK/IBApp.qml"
+	}]
+}

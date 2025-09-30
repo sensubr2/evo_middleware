@@ -1,0 +1,6 @@
+<u:BrowseResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:2">
+<Result>&lt;DIDL-Lite xmlns=&quot;urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/&quot; xmlns:upnp=&quot;urn:schemas-upnp-org:metadata-1-0/upnp/&quot; xmlns:vx=&quot;urn:schemas-nds-com:metadata-1-0&quot; xmlns:dc=&quot;http://purl.org/dc/elements/1.1/&quot;&gt;&lt;container id=&quot;\Home Network\Albums\Bjork&quot; parentID=&quot;\Home Network\Albums&quot; childCount=&quot;5&quot; restricted=&quot;1&quot; searchable=&quot;1&quot;&gt;&lt;dc:title&gt;Bjork Albums&lt;/dc:title&gt;&lt;upnp:class&gt;object.container&lt;/upnp:class&gt;&lt;upnp:artist&gt;Bjork&lt;/upnp:artist&gt;&lt;upnp:genre&gt;Pop&lt;/upnp:genre&gt;&lt;/container&gt;&lt;/DIDL-Lite&gt;</Result>
+<NumberReturned>1</NumberReturned>
+<TotalMatches>1</TotalMatches>
+<UpdateID>5</UpdateID>
+</u:BrowseResponse>

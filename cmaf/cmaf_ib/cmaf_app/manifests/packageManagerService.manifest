@@ -1,0 +1,17 @@
+{
+    "package-id":"com.cisco.vss.packageManager",
+    "package-version": "1.0",
+    "package-name": "App", 
+    "version": "2", 
+    "description": "Package Manager Service", 
+    "manifest-version": "2.0", 
+    "package-type": "CORE",
+    "services":[
+        {
+            "id":"PackageManager",
+            "autostart" : "true",
+            "mime-type":"application/vnd.cisco.vss.qt"
+        }
+    ]
+                          
+}

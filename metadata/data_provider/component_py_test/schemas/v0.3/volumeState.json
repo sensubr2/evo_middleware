@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema",
+  "id": "http://api.reference/volumeState.schema",
+  "description": "Object representing volume information",
+  "type": "object",
+  "properties": {    
+    "mute": {
+      "type": "boolean",
+      "description": "Mute status, true= muted, false = not muted"
+    },    
+    "volumeLevel": {
+      "type": "number",
+      "description": "Volume level",
+      "minimum": 0,
+      "exclusiveMinimum": true,
+      "maximum": 100,
+      "exclusiveMaximum": true
+    }    
+  },
+  "required" : ["mute", "volumeLevel"]
+}

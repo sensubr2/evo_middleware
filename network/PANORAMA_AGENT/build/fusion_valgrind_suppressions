@@ -1,0 +1,127 @@
+{
+   sqlite_random_uninit
+   Memcheck:Value4
+   fun:randomByte
+   fun:sqlite3_randomness
+}
+{
+   httpserver_itc_uninit
+   Memcheck:Param
+   write(buf)
+   obj:/lib/libpthread-*.so
+   fun:SYSTEMITC_API_PostEvent
+   fun:HTTPSERVER_API_Register_Uri_CB
+}
+{
+   httpserver_itc_uninit_2
+   Memcheck:Param
+   write(buf)
+   obj:/lib/libpthread-*.so
+   fun:SYSTEMITC_API_PostEvent
+   fun:HTTPSERVER_API_Unregister_Uri_CB
+}
+{
+   http_itc_cleanup
+   Memcheck:Param
+   write(buf)
+   obj:/lib/libpthread-*.so
+   fun:SYSTEMITC_API_PostEvent
+   fun:http_scheduler_intern_itc_send
+   fun:http_scheduler_stop
+}
+{
+   httpserver_itc
+   Memcheck:Param
+   write(buf)
+   obj:/lib/libpthread-*.so
+   fun:SYSTEMITC_API_PostEvent
+   fun:HTTPSERVER_API_Add_Custom_Header
+}
+{
+   httpserver_itc_send
+   Memcheck:Param
+   write(buf)
+   obj:/lib/libpthread-*.so
+   fun:SYSTEMITC_API_PostEvent
+   fun:HTTPSERVER_API_SendBody
+}
+{
+   diag_destroyes_thread_before_join
+   Memcheck:Addr4
+   fun:__deallocate_stack
+   fun:__free_tcb
+   fun:pthread_join
+   fun:SYSTEMUTIL_THR_Join
+   fun:__DIAG_LOG_Term
+}
+{
+   systemtime_doesnt_join_thread
+   Memcheck:Leak
+   fun:calloc
+   fun:_dl_allocate_tls
+   fun:pthread_create@@GLIBC_2.1
+   fun:SYSTEMUTIL_THR_Create
+   fun:SYSTEMTIME_CreateNotificationThread
+   fun:SYSTEMTIME_InitNotifications
+   fun:SYSTEMTIME_RegisterTimeListener
+}
+{
+   stubs_thread_isnt_joined
+   Memcheck:Leak
+   fun:calloc
+   fun:_dl_allocate_tls
+   fun:pthread_create@@GLIBC_2.1
+   fun:MW_STUBS_Init
+}
+{
+   other_systemtime_error
+   Memcheck:Leak
+   fun:malloc
+   fun:MEMMAN_API_AllocStaticPDebug
+   fun:SYSTEMTIME_SystemUtil_ThreadMalloc
+   fun:SYSTEMUTIL_THR_Create
+   fun:SYSTEMTIME_CreateNotificationThread
+   fun:SYSTEMTIME_InitNotifications
+   fun:SYSTEMTIME_RegisterTimeListener
+}
+{
+   http_error
+   Memcheck:Addr4
+   fun:HTTP_ASYNC_TransferPostProcessing
+   fun:HTTP_ASYNC_WorkerThreadMain
+   fun:SYSTEMUTIL_THR_P_ThreadPrologue
+   fun:start_thread
+   fun:clone
+}
+{
+   http_server_error
+   Memcheck:Leak
+   fun:malloc
+   fun:MEMMAN_API_AllocStaticPDebug
+   fun:lighttpd_malloc
+   fun:buffer_init
+   fun:server_init
+   fun:main_thread_routine
+   fun:SYSTEMUTIL_THR_P_ThreadPrologue
+   fun:start_thread
+   fun:clone
+}
+{
+   ipc_cleanup
+   Memcheck:Addr4
+   fun:SYSTEMUTIL_THR_Join
+   fun:IPC_CLIENT_Close
+}
+{
+   systemalarm_daypart_msg
+   Memcheck:Param
+   write(buf)
+   obj:/lib/libpthread-2.5.so
+   fun:SYSTEMITC_API_PostEvent
+   fun:DAYPART_SendMessage
+   fun:SYSTEMALARM_DAYPART_LIST_Term
+   fun:SYSTEMALARM_Term
+   fun:MW_STUBS_Term
+   fun:PAN_XMLRPC_COMMON_StartAbyssServer
+   fun:main
+}

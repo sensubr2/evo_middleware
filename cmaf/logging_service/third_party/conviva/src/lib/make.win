@@ -1,0 +1,41 @@
+CC	= cl
+LD	= link
+AR	= lib
+RM	= -del
+
+STATICLIB = ccl.lib
+SHAREDLIB = ccl.dll
+
+HEADERS = queue.h list.h util.h ccl.h monitor.h protocol.h session.h settings.h
+SOURCES = queue.c dictionary.c list.c util.c ccl.c session.c monitor.c protocol.c settings.c json.c
+OBJECTS = $(SOURCES:.c=.obj)
+
+INC_CFLAGS = /I"..\include"
+# 4820: disable "aligment"
+# 4710: disable "function not inlined"
+COM_CFLAGS = /wd"4820" /wd"4710" /Wall
+REL_CFLAGS = /02
+DBG_CFLAGS = /ZI /Od
+
+REL_LDFLAGS = /NOLOGO /DLL /OPT:REF
+DBG_LDFLAGS = /NOLOGO /DLL /DEBUG
+
+CFLAGS	= $(INC_CFLAGS) $(COM_CFLAGS) $(DBG_CFLAGS)
+LDFLAGS = $(DBG_LDFLAGS)
+ARFLAGS = /NOLOGO /WX
+
+all: $(STATICLIB) $(SHAREDLIB)
+
+$(STATICLIB): $(OBJECTS)
+	$(AR) $(ARFLAGS) -out:$@ $?
+
+$(SHAREDLIB): $(OBJECTS)
+	$(LD) $(LDFLAGS) -dll -out:$@ $?
+
+.c.obj:
+	$(CC) $(CFLAGS) -c -Fo$@ $<
+
+clean:
+	$(RM) *.pdb *.idb *.ilk
+	$(RM) $(OBJECTS)
+	$(RM) $(STATICLIB) $(SHAREDLIB)

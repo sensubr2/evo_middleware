@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<node name="/cisco/RF4CE/Quickset">
+	<interface name="cisco.RF4CE.Quickset">
+		<method name="createSession">
+			<arg type="ay" name="targetDeviceID" direction="in"/>
+			<arg type="u" name="deviceType" direction="in"/>
+			<arg type="ay" name="edid" direction="in"/>
+			<arg type="u" name="sessionHandle" direction="out"/>
+			<arg type="(uu)" name="statusInfo" direction="out"/>
+		</method>
+		<method name="destroySession">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="(uu)" name="statusInfo" direction="out"/>
+		</method>
+		<!-- Any failure below will send the API status as INTERNAL if  uei/qs, and send the notifyStatus with session_status as failure and a valid errorID -->
+		<signal name="notifySelectDevice">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="u" name="deviceType" direction="in"/>
+			<arg type="u" name="availableCount" direction="in"/>
+		</signal>
+		<method name="getDeviceInfo">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="u" name="startOffset" direction="in"/>
+			<arg type="u" name="requestCount" direction="in"/>
+			<arg type="a(uus)" name="deviceInfo" direction="out"/>
+			<arg type="u" name="status" direction="out"/>
+		</method>
+		<method name="addDevice">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="(uus)" name="deviceInfo" direction="in"/>
+			<arg type="u" name="status" direction="out"/>
+		</method>
+		<signal name="notifySelectBrand">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="u" name="deviceType" direction="in"/>
+			<arg type="au" name="availbleBrandTypes" direction="in"/>
+		</signal>
+		<method name="prepareBrandList">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="u" name="brandType" direction="in"/>
+			<arg type="s" name="filterStr" direction="in"/>
+			<arg type="u" name="totalBrandCount" direction="out"/>
+			<arg type="u" name="status" direction="out"/>
+		</method>
+		<method name="getBrandInfo">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="u" name="brandType" direction="in"/>
+			<arg type="u" name="startOffset" direction="in"/>
+			<arg type="u" name="requestCount" direction="in"/>
+			<arg type="a(us)" name="brandInfo" direction="out"/>
+			<arg type="u" name="status" direction="out"/>
+		</method>
+		<method name="selectBrand">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="u" name="brandType" direction="in"/>
+			<arg type="(us)" name="brandInfo" direction="in"/>
+			<arg type="u" name="status" direction="out"/>
+		</method>
+		<signal name="notifyWakeupDevice">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="u" name="wakeupReason" direction="in"/> <!--Operation, string_value (WAKE_UP_CODESET, "T2051") (WAKE_UP_RESTORE, "")-->
+			<arg type="s" name="param" direction="in"/>
+			<arg type="a(us)" name="wakeupKey" direction="in"/>
+		</signal>
+		<method name="confirmWakeup">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="u" name="status" direction="out"/>
+		</method>
+		<signal name="notifyValidateKey">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="s" name="codeset" direction="in"/><!-- T2051 -->
+			<arg type="u" name="totalCodeSet" direction="in"/><!-- 100 -->
+			<arg type="u" name="currentCodeset" direction="in"/><!-- 50 -->
+			<arg type="(us)" name="keyInfo" direction="in"/>
+		</signal>
+		<method name="keyValidationResult">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="b" name="valStatus" direction="in"/>
+			<arg type="u" name="status" direction="out"/>
+		</method>
+		<signal name="notifyStatus">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="u" name="session_status" direction="in"/> <!-- SUCCESS/FAILURE -->
+			<arg type="u" name="errorID" direction="in"/> <!--errorID - Mask of RF4CEAPP, UEI, QS in last byte and remaining 3 byte will hold the value -->
+			<arg type="u" name="restoreStatus" direction="in"/><!-- SUCCESS/FAILURE/UNDEF. UNDEF will be sent before dorestore-->
+		</signal>
+		<method name="doRestore">
+			<arg type="u" name="sessionHandle" direction="in"/>
+			<arg type="b" name="restoreRequired" direction="out"/> <!--TRUE(REQUIRED)/FALSE(NOT_REQUIRED) -->
+			<arg type="u" name="status" direction="out"/>
+		</method>
+		<method name="getVendorInfo">
+			<arg type="s" name="infoStr" direction="out"/>
+			<arg type="(uu)" name="statusInfo" direction="out"/>
+		</method>
+		<method name="triggerDiagInfo">
+			<arg type="ay" name="targetDeviceID" direction="in"/>
+			<arg type="(uu)" name="statusInfo" direction="out"/>
+		</method>
+		<method name="getDiagInfo">
+			<arg type="ay" name="targetDeviceID" direction="in"/>
+			<arg type="(sss)" name="diagInfo" direction="out"/> <!-- TV codeset, AMP codeset, volume lock info -->
+			<arg type="(uu)" name="statusInfo" direction="out"/>
+		</method>
+		<method name="reset">
+			<arg type="(uu)" name="statusInfo" direction="out"/>
+		</method>
+	</interface>
+</node>

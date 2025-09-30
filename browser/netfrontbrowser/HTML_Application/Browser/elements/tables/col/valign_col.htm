@@ -1,0 +1,39 @@
+<html>
+<head>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+<style>
+
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+
+</style>
+</head>
+
+
+<body bgcolor="#282828" text="orange" onload="applyFocus()">
+
+<h1>1.1.10.4.2. COL Tag and Attribute Tests</h1>
+
+<h2>COL Tag and VALIGN Attributes</h2>
+
+<table border="1" style="height:200px">
+  <col valign="top" />
+  <col valign="bottom" />
+  <tr>
+    <th>Month</th>
+    <th>Savings</th>
+  </tr>
+  <tr>
+    <td>January</td>
+    <td>$100</td>
+  </tr>
+</table>
+
+<p>Return to the <a id="prevId" HREF="index.htm">previous index</a>. </p>
+</body>
+</html>

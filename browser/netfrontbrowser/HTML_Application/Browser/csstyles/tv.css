@@ -1,0 +1,17 @@
+@media tv {
+	body{	
+		font-size:18;
+		color:white;
+		font-family:Arial; 
+		background-color:green; /*sky blue */
+	}
+}
+
+@media screen {
+	body {
+			font-size:20;
+			color:yellow;
+			font-family:Arial; 
+			background-color:blue;
+	}
+}

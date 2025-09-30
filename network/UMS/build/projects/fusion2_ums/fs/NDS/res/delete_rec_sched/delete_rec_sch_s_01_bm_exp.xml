@@ -1,0 +1,6 @@
+<BookingRequest>
+    <RequestType>UnsubscribeSeries</RequestType>
+    <SignupId>1</SignupId>
+</BookingRequest>
+
+

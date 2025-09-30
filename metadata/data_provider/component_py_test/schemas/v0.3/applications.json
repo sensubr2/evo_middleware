@@ -1,0 +1,19 @@
+{
+	"id": "applications.json",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Schema for list of applications",
+	"type": "object",
+	"allOf" : [
+		{ "$ref" : "list.json" },
+		{
+         "properties": {
+            "apps": {
+                "type" : "array",
+                "items" : {
+                  "$ref": "application.json"
+                }
+              }
+			}
+	 	}
+    ]
+}

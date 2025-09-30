@@ -1,0 +1,125 @@
+<?signature TIMEF>
+<?generate-token-macro 0>
+<?generate-dict 0>
+<?generate-offlen-table 1>
+<?token-item-type TTimeEffectInfo>
+
+# weekday
+
+SUNDAY
+MONDAY
+TUESDAY
+WEDNESDAY
+THURSDAY
+FRIDAY
+SATURDAY
+
+# month
+# If it is not this order, compatibility with IE and Mozilla is miss
+# when it is used from JavaScript.
+
+DECEMBER
+NOVEMBER
+OCTOBER
+SEPTEMBER
+AUGUST
+JULY
+JUNE
+MAY
+APRIL
+MARCH
+FEBRUARY
+JANUARY
+
+# timezone area
+
+# Greenwich Mean Time
+GMT
+# Universal Time
+UT
+# Universal Coordinate Time
+UTC
+# US Eastern Standard Time
+EST
+# US Eastern Daylight Saving Time
+EDT
+# US Central Standard Time
+CST
+# US Central Daylight Saving Time
+CDT
+# US Mountain Standard Time
+MST
+# US Mountain Daylight Saving Time
+MDT
+# US Pacific Standard Time
+PST
+# US Pacific Daylight Saving Time
+PDT
+# Japan Standard Time
+JST
+#	Caution :
+#	The abbreviation of Standard and Daylight Saving Time of Eastern Australia are
+#	conflicted with it of US Eastern. 
+#	The heads two characters of the abbreviation of Standard and Daylight Saving Time
+#	of Western Europe are the same as Wednesday. But, it won't be a fatal problem,
+#	because a week-day is ignored and the time-zone offset of WET is 0.
+# Alaska Standard Time
+#AKST
+# Alaska Standard Time
+#YST
+# Alaska Daylight Saving Time
+#AKDT
+# Alaska Daylight Saving Time
+#YDT
+# Atlantic Standard Time
+#AST
+# Atlantic Daylight Saving Time
+#ADT
+# Newfoundland Standard Time
+#NST
+# Newfoundland Daylight Saving Time
+#NDT
+# Western Europe Standard Time
+#WET
+# Western Europe Daylight Saving Time
+#WETDST
+# Western Europe Daylight Saving Time
+#BST
+# Middle/Central Europe Standard Time
+#MET
+# Middle/Central Europe Standard Time
+#CET
+# Middle/Central Europe Standard Time
+#MEZ
+# Middle Europe Daylight Saving Time
+#METDST
+# Middle Europe Daylight Saving Time
+#MESZ
+# Eastern Europe Standard Time
+#EET
+# Eastern Europe Daylight Saving Time
+#EETDST
+# Western Australia Standard Time
+#WST
+# Eastern Australia Standard Time
+#EST
+# Eastern Australia Daylight Saving Time
+#EDT
+# New Zealand Standard Time
+#NZST
+# New Zealand Daylight Saving Time
+#NZDT
+
+# AM/PM
+
+AM
+A.M.
+PM
+P.M.
+
+# BC/AD
+
+BC
+B.C.
+AD
+A.D.

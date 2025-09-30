@@ -1,0 +1,21 @@
+#
+# Systemd service for starting dctap process
+# This Unit file will be used if dCTAP is not part of OTA image.
+#
+
+[Unit]
+Description=Starting DCTAP
+After=dbus.service
+
+[Service]
+Restart=on-failure
+EnvironmentFile=/NDS/config/system.env
+EnvironmentFile=/NDS/config/dbus.env
+WorkingDirectory=/mnt/squash/epgapp/phx-app-srv/cue
+ExecStart=/NDS/bin/node "server.js"
+KillMode=process
+LimitCORE=infinity
+StandardOutput=journal+console
+
+[Install]
+WantedBy=startup.target

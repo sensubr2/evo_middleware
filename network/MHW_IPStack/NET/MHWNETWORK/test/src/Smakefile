@@ -1,0 +1,186 @@
+NOP
+NOP#ident       "@(#)MHWNETWORK/test/src/Smakefile	$Revision: 1.22 $	$Date: 2006/10/19 08:22:49 $	Canal+Technologies"
+NOP
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"TestMhwNetwork\"
+
+COMMON_SF=					\
+	net_client.c			\
+	net_server.c			\
+	net_server_rx_bench.c	\
+	auth_file.c				\
+	net_client_dgm.c		\
+	net_server_dgm.c		\
+	net_client_rate.c		\
+	tools_tst.c 			\
+	ird_id.c
+
+UNUSED= 			\
+	ird_id.c
+
+SF_MHW=				$(COMMON_SF) mytest_mhw.c net_client_http.c
+SF_LINUX=			$(COMMON_SF) mytest.c
+SF_MHW_ETHERNET=	$(COMMON_SF) mytest_ethernet.c
+
+OF_MHW=	$(SF_MHW:.c=.o)
+OF_LINUX=	$(SF_LINUX:.c=.o)
+OF_MHW_ETHERNET=	$(SF_MHW_ETHERNET:.c=.o)
+
+
+MYINCFLAGS+=		\
+	$(INC_LEVEL0)	\
+	$(INC_ROOT)		\
+	$(INC_MHOK)		\
+	$(INC_MHEDLI)	\
+	$(INC_MHWMEMORY)\
+	$(INC_DLI)		\
+	$(INC_DBUG)		\
+	$(INC_MHWDHCP)
+
+MYLIBFLAGS_LINUX_MDM=		\
+	$(LIBMHWNETPPPD)		\
+	$(LIBMHWNETWORK)		\
+	$(LIBMHWNETPORTLINUX)	\
+	$(LIBMHWNETPPPD)		\
+	$(LIBMHWNETWORK)		\
+	$(LIBMHWNETPORTLINUX)	\
+	$(LIBMHWMEMORY)		\
+	$(LIBMHWMEMTRACESPROC) \
+	$(LIBMHOK)				\
+	$(LIBDBUG)				\
+	$(LIBDBUGSTB)			\
+	$(LIBM)
+
+MYLIBFLAGS_LINUX_NO_MDM=		\
+	$(LIBMHWNETPPPD)		\
+	$(LIBMHWNETWORK)		\
+	$(LIBMHWNETPORTLINUX_NOMDM)	\
+	$(LIBMHWNETPPPD)		\
+	$(LIBMHWNETWORK)			\
+	$(LIBMHWNETPORTLINUX_NOMDM)	\
+	$(LIBMHWMEMORY)		\
+	$(LIBMHWMEMTRACESPROC) \
+	$(LIBMHOK)					\
+	$(LIBDBUG)					\
+	$(LIBDBUGSTB)				\
+	$(LIBM)
+
+MYLIBFLAGS_MHW_MDM=		\
+	$(LIBMHWNETPORTMHW_MDM)	\
+	$(LIBMHWNETPPPD)		\
+	$(LIBMHWNETWORK)	\
+	$(LIBMHWNETPORTMHW_MDM)	\
+	$(LIBMHWNETPPPD)		\
+	$(LIBMHWNETWORK)	\
+	$(LIBMHWEDLIALL)	\
+	$(LIBMHOK)			\
+	$(LIBDLI)			\
+	$(LIBMHWEDLIALL)	\
+	$(LIBMHOK)			\
+	$(LIBDBUG)			\
+	$(LIBDBUGSTB)		\
+	$(LIBMHWMEMORY)		\
+	$(LIBMHWMEMTRACESPROC) \
+	$(LIBDLI)					\
+	$(LIBM)
+
+MYLIBFLAGS_MHW_NO_MDM=			\
+	$(LIBMHWNETPPPD)		\
+	$(LIBMHWNETWORK)			\
+	$(LIBMHWNETPORTMHW_NOMDM)		\
+	$(LIBMHWNETPPPD)		\
+	$(LIBMHWNETWORK)	\
+	$(LIBMHWNETPORTMHW_NOMDM)		\
+	$(LIBMHWEDLIALL)			\
+	$(LIBMHOK)					\
+	$(LIBDLI)					\
+	$(LIBMHWEDLIALL)			\
+	$(LIBMHOK)					\
+	$(LIBDBUG)					\
+	$(LIBDBUGSTB)				\
+	$(LIBMHWMEMORY)		\
+	$(LIBMHWMEMTRACESPROC) \
+	$(LIBDLI)					\
+	$(LIBM)
+
+if_ST40_CC5_1_0
+MYLIBFLAGS_MHW_ETHERNET=		\
+	$(LIBMHW_DHCP_CLIENT)		\
+	$(LIBMHWNETWORK)			\
+	$(LIBMHWNETETHERNET)		\
+	$(LIBMHWZAPPER)				\
+	$(LIBMHOK)			\
+	$(LIBDLI)			\
+	$(LIBMHW_DHCP_CLIENT)		\
+	$(LIBMHWNETWORK)			\
+	$(LIBMHWNETETHERNET)		\
+	$(LIBMHWZAPPER)				\
+	$(LIBMHOK)			\
+	$(LIBDLI)			\
+	$(LIBDBUG)			\
+	$(LIBDBUGSTB)		\
+	$(LIBMHWMEMORY)		\
+	$(LIBMHWMEMTRACESPROC)	\
+	$(LIBDLI)				\
+	$(LIBM)
+else_ST40_CC5_1_0
+if_ST20TP4_CC2_0_0
+MYLIBFLAGS_MHW_ETHERNET=		\
+	$(LIBMHW_DHCP_CLIENT)		\
+	$(LIBMHWNETWORK)			\
+	$(LIBMHWNETETHERNET)		\
+	$(LIBMHWNETWORK)			\
+	$(LIBMHWNETETHERNET)		\
+	$(LIBMHWZAPPER)				\
+	$(LIBMHOK)			\
+	$(LIBDLI)			\
+	$(LIBMHOK)			\
+	$(LIBDBUG)			\
+	$(LIBDBUGSTB)		\
+	$(LIBMHWMEMORY)		\
+	$(LIBMHWMEMTRACESPROC)	\
+	$(LIBDLI)				\
+	$(LIBM)
+else_ST20TP4_CC2_0_0
+MYLIBFLAGS_MHW_ETHERNET=		\
+	$(LIBMHWNETWORK)			\
+	$(LIBMHWNETETHERNET)		\
+	$(LIBMHWDRVETHERNET)		\
+	$(LIBMHWNETWORK)			\
+	$(LIBMHWNETETHERNET)		\
+	$(LIBMHWDRVETHERNET)		\
+	$(LIBMHOK)			\
+	$(LIBDLI)			\
+	$(LIBMHOK)			\
+	$(LIBDBUG)			\
+	$(LIBDBUGSTB)		\
+	$(LIBMHWMEMORY)		\
+	$(LIBMHWMEMTRACESPROC)	\
+	$(LIBDLI)				\
+	$(LIBM)
+endif_ST20TP4_CC2_0_0
+endif_ST40_CC5_1_0
+
+#if GEN_NET_PROT
+ProtoLocal($(SF_LINUX))
+ProtoStatic($(SF_LINUX))
+#endif
+
+#if XXXX
+ExecSTBS(MhwNetworkTest_Mhw_Mdm,$(OF_MHW),$(MYLIBFLAGS_MHW_MDM),NULL,$(SF_MHW))
+ExecROM(MhwNetworkTest_Mhw_Mdm,$(OF_MHW),$(MYLIBFLAGS_MHW_MDM),NULL,$(SF_MHW))
+ExecSTBS(MhwNetworkTest_Mhw_NoMdm,$(OF_MHW),$(MYLIBFLAGS_MHW_NO_MDM),NULL,$(SF_MHW))
+ExecROM(MhwNetworkTest_Mhw_NoMdm,$(OF_MHW),$(MYLIBFLAGS_MHW_NO_MDM),NULL,$(SF_MHW))
+#endif /* XXXX */
+
+ExecSTBS(MhwNetworkTest_Mhw_Ethernet,$(OF_MHW_ETHERNET),$(MYLIBFLAGS_MHW_ETHERNET),NULL,$(SF_MHW_ETHERNET))
+ExecROM(MhwNetworkTest_Mhw_Ethernet,$(OF_MHW_ETHERNET),$(MYLIBFLAGS_MHW_ETHERNET),NULL,$(SF_MHW_ETHERNET))
+
+if_LINUX
+ExecSTBS(MhwNetworkTest_Linux_Mdm,$(OF_LINUX),$(MYLIBFLAGS_LINUX_MDM),NULL,$(SF_LINUX))
+ExecROM(MhwNetworkTest_Linux_Mdm,$(OF_LINUX),$(MYLIBFLAGS_LINUX_MDM),NULL,$(SF_LINUX))
+ExecSTBS(MhwNetworkTest_Linux_NoMdm,$(OF_LINUX),$(MYLIBFLAGS_LINUX_NO_MDM),NULL,$(SF_LINUX))
+ExecROM(MhwNetworkTest_Linux_NoMdm,$(OF_LINUX),$(MYLIBFLAGS_LINUX_NO_MDM),NULL,$(SF_LINUX))
+endif_LINUX
+
+Depend($(COMMON_SF) mytest_ethernet.c mytest_mhw.c mytest.c)

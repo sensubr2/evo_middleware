@@ -1,0 +1,18 @@
+#
+# Systemd service for launching dbus daemon 
+#
+
+[Unit]
+Description=Launching DBus Daemon
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/NDS/config/system.env
+ExecStart=/bin/bash -c '/NDS/bin/dbus-launch --auto-syntax > /NDS/config/dbus.env'
+ExecStop=/bin/echo "Stopping DBus"
+KillMode=process
+LimitCORE=infinity
+
+[Install]
+WantedBy=startup.target

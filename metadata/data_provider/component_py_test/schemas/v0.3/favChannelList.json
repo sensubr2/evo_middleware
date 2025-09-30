@@ -1,0 +1,22 @@
+{
+  "id": "http://api.reference/favouriteChannels.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for retrieving the favourite channel list from settings.  A list of channel IDs and logical channel numbers",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "An ID for a channel",
+        "type": "string"
+      },
+      "logicalChannelNumber": {
+        "description": "The logical channel number, or number the user sees the channel as.",
+        "type": "string"
+      }
+    }
+  },
+	"additionalProperties": false,
+	"required": [ "id","logicalChannelNumber"]
+}
+

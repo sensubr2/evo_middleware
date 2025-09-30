@@ -1,0 +1,11 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/pppd/Smakefile	$Revision: 1.2 $	$Date: 2004/06/17 13:58:14 $	Canal+Technologies"
+NOP
+
+SUBDIRS=	\
+	h	\
+	src	\
+	test
+
+SubDirs($(SUBDIRS))
+

@@ -1,0 +1,54 @@
+<html>
+<body onload="applyFocus()" vlink="#ffcc00" alink="#ffcc00" 
+bgcolor="#282828" link="#ffcc00" text="orange">
+
+<script src="file:/NDS_EXT/CableVod.js">
+</script>
+
+<style>
+body { font-family:Arial; }
+	a{color:orange;text-decoration:none;font:bold}
+	a:focus{color:cyan}
+</style>
+</head>
+<body  >
+<h2> 1.6.4. SGD </h2>
+
+<br>
+<br>
+<a id="menuId" onclick="displayGroupID()" href="#" >Click Me </a>
+<table>
+ <tr>
+ <td> Cable VOD:
+ </td>
+ <td id="groupID">
+ </td>
+ </tr>
+<script>
+function applyFocus() {
+	document.all["menuId"].focus();
+}
+function displayGroupID()
+{
+	try
+	{   
+        CableVOD.acquireListener = acquireListenerImpl;
+		document.getElementById('groupID').innerHTML = CableVOD.getServiceGroupID("0", false);
+
+	}
+	catch(e)
+	{
+		alert("Error: " + e.message);
+	}
+
+}
+
+function acquireListenerImpl(groupID)
+{   
+    document.getElementById('groupID').innerHTML = groupID;
+}
+</script>
+
+<p> <a style="position:absolute; left:60;top:300;" href="../index.htm">Return to Previous Index</a></p>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<html>
+<head>
+<script type="text/javascript" src="loadxmldoc.js"> 
+</script>
+</head>
+<body>
+
+<script type="text/javascript">
+
+xmlDoc=loadXMLDoc("books.xml");
+
+x=xmlDoc.getElementsByTagName("title")[0].childNodes[0];
+y=x.splitText(9);
+
+document.write(x.nodeValue);
+document.write("<br />");
+document.write(y.nodeValue);
+
+</script>
+</body>
+</html>

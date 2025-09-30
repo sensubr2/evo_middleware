@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xsi:noNamespaceSchemaLocation="starRatings.xsd" generated="2014-02-18T14:00:49">
+<starRatings>
+<key>imdb</key>
+<value>1</value>
+</starRatings>
+<starRatings>
+<key>metacafe</key>
+<value>2</value>
+</starRatings>
+</dataroot>

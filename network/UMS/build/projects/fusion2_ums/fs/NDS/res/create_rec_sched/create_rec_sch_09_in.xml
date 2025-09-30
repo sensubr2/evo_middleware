@@ -1,0 +1,22 @@
+<!-- Create booking by review buffer -->
+<u:CreateRecordSchedule xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+ <Elements>
+&lt;srs
+xmlns=&quot;urn:schemas-upnp-org:av:srs&quot;
+xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+xsi:schemaLocation=&quot;
+urn:schemas-upnp-org:av:srs
+http://www.upnp.org/schemas/av/srs.xsd&quot;&gt;
+&lt;item id=&quot;&quot;&gt;
+&lt;title&gt;Booking3&lt;/title&gt;
+&lt;class&gt;OBJECT.RECORDSCHEDULE.DIRECT.CDSNONEPG&lt;/class&gt;
+&lt;desiredPriority type=&quot;PREDEF&quot;&gt;L1&lt;/desiredPriority&gt;
+&lt;recordDestination mediaType=&quot;REMINDER&quot; preference=&quot;1&quot;&gt;REMINDER&lt;/recordDestination&gt;
+&lt;desiredRecordQuality type=&quot;DEFAULT&quot;&gt;AUTO&lt;/desiredRecordQuality&gt;
+&lt;scheduledCDSObjectID&gt;RWBF:162345&lt;/scheduledCDSObjectID&gt;
+&lt;scheduledStartDateTime&gt;2010-09-20T13:00:00Z&lt;/scheduledStartDateTime&gt;
+&lt;scheduledDuration&gt;INFINITY&lt;/scheduledDuration&gt;
+&lt;/item&gt;
+&lt;/srs&gt;
+ </Elements>
+</u:CreateRecordSchedule>

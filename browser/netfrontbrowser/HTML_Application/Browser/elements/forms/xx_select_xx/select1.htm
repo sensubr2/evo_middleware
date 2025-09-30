@@ -1,0 +1,47 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>Field Tag Tests</title>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00">
+
+<h1>1.1.9.12.1. SELECT Tag  1</h1>
+
+<hr>
+
+<form ACTION="testform" METHOD="post">
+  <h2>SELECT fields (not supported so should be ignored)</h2>
+  <p><select NAME="select1" SIZE="1" id="selId" class="NDS" title="option" dir="rtl" style="color:green">
+    <option VALUE="value1">Option 1</option>
+    <option VALUE="value2">Option 2</option>
+    <option VALUE="value3">Option 3</option>
+    <option VALUE="value4">Option 4</option>
+    <option VALUE="value5">Option 5</option>
+  </select><br>
+  Above field contains 5 drop-down options, none initially selected, only possible to select one
+  at a time.</p>
+  <p><select NAME="select2" SIZE="3">
+    <option VALUE="value1">Option 1</option>
+    <option VALUE="value2">Option 2</option>
+    <option VALUE="value3">Option 3</option>
+    <option VALUE="value4">Option 4</option>
+    <option VALUE="value5">Option 5</option>
+  </select><br>
+  Above field same as before except scrolling list 3 rows high.</p>
+  
+<br>  
+  <p><select NAME="select1" SIZE="1">
+      <option id="optId" class="NDS" title="option" dir="rtl" style="color:blue" VALUE="value1">Option </option>
+  </select><br>
+
+  
+</form>
+
+<hr>
+
+<p>Return to the <a HREF="index.htm">previous index</a>. </p>
+
+</body>
+</html>

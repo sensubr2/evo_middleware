@@ -1,0 +1,12 @@
+/* Styles to demonstrate support for structured text tags */
+DFN        {font-family: Swiss; font-size: large; color: yellow}
+CODE       {color: lawngreen}
+SAMP       {color: red; font-family: Swiss; font-size: small}
+KBD        {color: purple}
+VAR        {color: yellow; background-color: lightblue}
+CITE       {text-align: center; color: orange}
+ABBR       {font-family: swiss; font-size: large; color: silver}
+BLOCKQUOTE {color: magenta}
+Q          {font-family: Swiss; font-size: x-small; color: lime}
+SUB        {font-family: Swiss; font-size: small; color: darkorange}
+SUP        {font-family: Swiss; font-size: xx-large; color: violet}

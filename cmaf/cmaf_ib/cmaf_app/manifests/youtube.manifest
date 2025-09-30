@@ -1,0 +1,16 @@
+{
+    "package-id":"YouTube",
+    "package-version": "2.0",
+    "package-name": "YouTube",
+    "package-icon": "/NDS/cmaf/packages/YouTube/YouTube.jpg",
+    "package-type": "EXTERNAL",
+    "auto-stop": "true",
+    "version": "2",
+    "description": "standalone web application",
+    "manifest-version": "2.0",
+    "user-interfaces":[
+        {"id": "YouTube", "mime-type":"application/vss-webapp",
+         "launch-uri" : "https://www.youtube.com/tv#/browse-sets?c=default&resume"
+        }
+    ]
+}

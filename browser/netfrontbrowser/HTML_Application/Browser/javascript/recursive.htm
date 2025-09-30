@@ -1,0 +1,42 @@
+<html>
+<head>
+<style>
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</style>
+<script>
+ 
+ function OnYva()
+{
+nb=170
+document.write("<br>"+ nb+" ! = "+ fac(nb))
+}
+
+function fac(n)
+{
+if (n<=1) {return 1} else
+{
+f=1; for(i=1;i<=n;i++) {f=f*i}
+return f
+}
+}
+
+   function applyFocus() {
+	document.all["prevId"].focus();
+}
+
+document.write(" <H1>1.6.18 Recursive  </H1>")
+begin = new Date();
+OnYva();
+end = new Date();
+document.write("<br>Duration:" + (end-begin) + " ms")
+</script>
+</head>
+<body bgcolor="#282828" text="orange" onload="applyFocus()">
+
+<br></br>
+<br></br>
+Return to <a id="prevId" HREF="index.htm">Previous Index</a>
+
+</body>
+</html>

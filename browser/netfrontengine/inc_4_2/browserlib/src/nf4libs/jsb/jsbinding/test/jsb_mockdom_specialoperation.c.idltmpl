@@ -1,0 +1,1585 @@
+/* -*- indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * vim: set sw=4 et :
+ *
+ * Copyright(c) 2009-2010 ACCESS CO., LTD. All rights reserved.
+ *
+ */
+
+#include "idl_mockdom_specialoperation.h"
+
+/* jsbFMyInteger */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyInteger.initialize._constructor--> */
+sii_bool
+jsbFMyInteger__initialize__(jsbFMyInteger *self, jsbFHostContext*in_hostcontext, sii_word in_value)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyInteger.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyInteger__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyInteger.finalize._constructor--> */
+#if 0
+
+        jsbFHostContext *fHostContext;
+		sii_word fValue;
+	
+#endif
+void
+jsbFMyInteger__finalize__(jsbFMyInteger *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyInteger.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyInteger__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyInteger.enumRef2._embed--> */
+sii_int
+(jsbFMyInteger__enumRef2)(jsbFMyInteger *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyInteger.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyInteger__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyInteger.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyInteger__peekHostContext)(jsbFMyInteger *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyInteger.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyInteger__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyInteger.debugPrint._embed--> */
+void
+(jsbFMyInteger__debugPrint)(jsbFMyInteger *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyInteger.debugPrint._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyInteger__debugPrint is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyInteger.value.get--> */
+sii_int
+(jsbFMyInteger__get__value)(jsbFMyInteger *self, nivFTask *in_task, sii_word *out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyInteger.value.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyInteger__get__value is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyString */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyString.initialize._constructor--> */
+sii_bool
+jsbFMyString__initialize__(jsbFMyString *self, jsbFHostContext*in_hostcontext, jsbFBindString*in_value)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyString.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyString__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyString.finalize._constructor--> */
+#if 0
+
+        jsbFHostContext *fHostContext;
+		jsbFBindString *fValue;
+	
+#endif
+void
+jsbFMyString__finalize__(jsbFMyString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyString.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyString__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyString.enumRef2._embed--> */
+sii_int
+(jsbFMyString__enumRef2)(jsbFMyString *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyString.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyString__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyString.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyString__peekHostContext)(jsbFMyString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyString.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyString__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyString.debugPrint._embed--> */
+void
+(jsbFMyString__debugPrint)(jsbFMyString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyString.debugPrint._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyString__debugPrint is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyString.value.get--> */
+sii_int
+(jsbFMyString__get__value)(jsbFMyString *self, nivFTask *in_task, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyString.value.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyString__get__value is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMySpecialOperationBase */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.initialize._constructor--> */
+sii_bool
+jsbFMySpecialOperationBase__initialize__(jsbFMySpecialOperationBase *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperationBase__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.finalize._constructor--> */
+#if 0
+
+        jsbFHostContext *fHostContext;
+	
+#endif
+void
+jsbFMySpecialOperationBase__finalize__(jsbFMySpecialOperationBase *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperationBase__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.enumRef2._embed--> */
+sii_int
+(jsbFMySpecialOperationBase__enumRef2)(jsbFMySpecialOperationBase *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperationBase__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.debugPrint._embed--> */
+void
+(jsbFMySpecialOperationBase__debugPrint)(jsbFMySpecialOperationBase *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.debugPrint._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperationBase__debugPrint is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.method0.method--> */
+sii_int
+(jsbFMySpecialOperationBase__method__method0)(jsbFMySpecialOperationBase *self, nivFTask *in_task, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.method0.method--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperationBase__method__method0 is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.method1.method--> */
+sii_int
+(jsbFMySpecialOperationBase__method__method1)(jsbFMySpecialOperationBase *self, nivFTask *in_task, sii_opaque in_userdata, jsbFIMySpecialOperationBase_Method_Method1_ReturnProc in_return_proc)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.method1.method--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperationBase__method__method1 is not yet implemented.");
+    (*in_return_proc)(in_userdata, SII_E_EXCEPTION, 0, jsbFInternalException_E_NOT_IMPLEMENTED);
+    return SII_IDL_POLL_DONE;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.attr0.get--> */
+sii_int
+(jsbFMySpecialOperationBase__get__attr0)(jsbFMySpecialOperationBase *self, nivFTask *in_task, sii_int *out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.attr0.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperationBase__get__attr0 is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.attr1.get--> */
+sii_int
+(jsbFMySpecialOperationBase__get__attr1)(jsbFMySpecialOperationBase *self, nivFTask *in_task, sii_opaque in_userdata, jsbFIMySpecialOperationBase_Get_Attr1_ReturnProc in_return_proc)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperationBase.attr1.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperationBase__get__attr1 is not yet implemented.");
+    (*in_return_proc)(in_userdata, SII_E_EXCEPTION, 0, jsbFInternalException_E_NOT_IMPLEMENTED);
+    return SII_IDL_POLL_DONE;
+}
+
+/* jsbFMyNameGetter */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetter.initialize._constructor--> */
+sii_bool
+jsbFMyNameGetter__initialize__(jsbFMyNameGetter *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetter.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetter__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetter.finalize._constructor--> */
+void
+jsbFMyNameGetter__finalize__(jsbFMyNameGetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetter.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetter__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetter.enumRef2._embed--> */
+sii_int
+(jsbFMyNameGetter__enumRef2)(jsbFMyNameGetter *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetter.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetter__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetter.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyNameGetter__peekHostContext)(jsbFMyNameGetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetter.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetter__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetter.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMyNameGetter__specialoperation__nameGetter)(jsbFMyNameGetter *self, nivFTask *in_task, jsbFBindString *in_name, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetter.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetter__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetter.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMyNameGetter__specialoperation__hasName)(jsbFMyNameGetter *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetter.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetter__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyIndexGetter */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetter.initialize._constructor--> */
+sii_bool
+jsbFMyIndexGetter__initialize__(jsbFMyIndexGetter *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetter.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetter__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetter.finalize._constructor--> */
+void
+jsbFMyIndexGetter__finalize__(jsbFMyIndexGetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetter.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetter__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetter.enumRef2._embed--> */
+sii_int
+(jsbFMyIndexGetter__enumRef2)(jsbFMyIndexGetter *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetter.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetter__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetter.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyIndexGetter__peekHostContext)(jsbFMyIndexGetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetter.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetter__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetter.specialoperation__indexGetter._embed--> */
+sii_int
+(jsbFMyIndexGetter__specialoperation__indexGetter)(jsbFMyIndexGetter *self, nivFTask *in_task, sii_word in_index, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetter.specialoperation__indexGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetter__specialoperation__indexGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetter.specialoperation__hasIndex._embed--> */
+sii_int
+(jsbFMyIndexGetter__specialoperation__hasIndex)(jsbFMyIndexGetter *self, nivFTask *in_task, sii_word in_index, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetter.specialoperation__hasIndex._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetter__specialoperation__hasIndex is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyNameAndIndexGetter */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.initialize._constructor--> */
+sii_bool
+jsbFMyNameAndIndexGetter__initialize__(jsbFMyNameAndIndexGetter *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetter__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.finalize._constructor--> */
+void
+jsbFMyNameAndIndexGetter__finalize__(jsbFMyNameAndIndexGetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetter__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.enumRef2._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetter__enumRef2)(jsbFMyNameAndIndexGetter *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetter__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyNameAndIndexGetter__peekHostContext)(jsbFMyNameAndIndexGetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetter__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetter__specialoperation__nameGetter)(jsbFMyNameAndIndexGetter *self, nivFTask *in_task, jsbFBindString *in_name, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetter__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.specialoperation__indexGetter._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetter__specialoperation__indexGetter)(jsbFMyNameAndIndexGetter *self, nivFTask *in_task, sii_word in_index, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.specialoperation__indexGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetter__specialoperation__indexGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetter__specialoperation__hasName)(jsbFMyNameAndIndexGetter *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetter__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.specialoperation__hasIndex._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetter__specialoperation__hasIndex)(jsbFMyNameAndIndexGetter *self, nivFTask *in_task, sii_word in_index, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetter.specialoperation__hasIndex._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetter__specialoperation__hasIndex is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyNameGetterString */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterString.initialize._constructor--> */
+sii_bool
+jsbFMyNameGetterString__initialize__(jsbFMyNameGetterString *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterString.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterString__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterString.finalize._constructor--> */
+void
+jsbFMyNameGetterString__finalize__(jsbFMyNameGetterString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterString.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterString__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterString.enumRef2._embed--> */
+sii_int
+(jsbFMyNameGetterString__enumRef2)(jsbFMyNameGetterString *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterString.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterString__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterString.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyNameGetterString__peekHostContext)(jsbFMyNameGetterString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterString.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterString__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterString.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMyNameGetterString__specialoperation__nameGetter)(jsbFMyNameGetterString *self, nivFTask *in_task, jsbFBindString *in_name, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterString.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterString__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterString.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMyNameGetterString__specialoperation__hasName)(jsbFMyNameGetterString *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterString.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterString__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyIndexGetterString */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterString.initialize._constructor--> */
+sii_bool
+jsbFMyIndexGetterString__initialize__(jsbFMyIndexGetterString *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterString.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterString__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterString.finalize._constructor--> */
+void
+jsbFMyIndexGetterString__finalize__(jsbFMyIndexGetterString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterString.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterString__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterString.enumRef2._embed--> */
+sii_int
+(jsbFMyIndexGetterString__enumRef2)(jsbFMyIndexGetterString *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterString.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterString__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterString.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyIndexGetterString__peekHostContext)(jsbFMyIndexGetterString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterString.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterString__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterString.specialoperation__indexGetter._embed--> */
+sii_int
+(jsbFMyIndexGetterString__specialoperation__indexGetter)(jsbFMyIndexGetterString *self, nivFTask *in_task, sii_word in_index, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterString.specialoperation__indexGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterString__specialoperation__indexGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterString.specialoperation__hasIndex._embed--> */
+sii_int
+(jsbFMyIndexGetterString__specialoperation__hasIndex)(jsbFMyIndexGetterString *self, nivFTask *in_task, sii_word in_index, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterString.specialoperation__hasIndex._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterString__specialoperation__hasIndex is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyNameAndIndexGetterString */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.initialize._constructor--> */
+sii_bool
+jsbFMyNameAndIndexGetterString__initialize__(jsbFMyNameAndIndexGetterString *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterString__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.finalize._constructor--> */
+void
+jsbFMyNameAndIndexGetterString__finalize__(jsbFMyNameAndIndexGetterString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterString__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.enumRef2._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetterString__enumRef2)(jsbFMyNameAndIndexGetterString *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterString__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyNameAndIndexGetterString__peekHostContext)(jsbFMyNameAndIndexGetterString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterString__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetterString__specialoperation__nameGetter)(jsbFMyNameAndIndexGetterString *self, nivFTask *in_task, jsbFBindString *in_name, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterString__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.specialoperation__indexGetter._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetterString__specialoperation__indexGetter)(jsbFMyNameAndIndexGetterString *self, nivFTask *in_task, sii_word in_index, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.specialoperation__indexGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterString__specialoperation__indexGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetterString__specialoperation__hasName)(jsbFMyNameAndIndexGetterString *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterString__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.specialoperation__hasIndex._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetterString__specialoperation__hasIndex)(jsbFMyNameAndIndexGetterString *self, nivFTask *in_task, sii_word in_index, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterString.specialoperation__hasIndex._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterString__specialoperation__hasIndex is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyCallableNameGetter */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameGetter.initialize._constructor--> */
+sii_bool
+jsbFMyCallableNameGetter__initialize__(jsbFMyCallableNameGetter *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameGetter.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameGetter__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameGetter.finalize._constructor--> */
+void
+jsbFMyCallableNameGetter__finalize__(jsbFMyCallableNameGetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameGetter.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameGetter__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameGetter.enumRef2._embed--> */
+sii_int
+(jsbFMyCallableNameGetter__enumRef2)(jsbFMyCallableNameGetter *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameGetter.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameGetter__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameGetter.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyCallableNameGetter__peekHostContext)(jsbFMyCallableNameGetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameGetter.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameGetter__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameGetter.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMyCallableNameGetter__specialoperation__nameGetter)(jsbFMyCallableNameGetter *self, nivFTask *in_task, jsbFBindString *in_name, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameGetter.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameGetter__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameGetter.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMyCallableNameGetter__specialoperation__hasName)(jsbFMyCallableNameGetter *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameGetter.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameGetter__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyCallableIndexGetter */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableIndexGetter.initialize._constructor--> */
+sii_bool
+jsbFMyCallableIndexGetter__initialize__(jsbFMyCallableIndexGetter *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableIndexGetter.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableIndexGetter__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableIndexGetter.finalize._constructor--> */
+void
+jsbFMyCallableIndexGetter__finalize__(jsbFMyCallableIndexGetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableIndexGetter.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableIndexGetter__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableIndexGetter.enumRef2._embed--> */
+sii_int
+(jsbFMyCallableIndexGetter__enumRef2)(jsbFMyCallableIndexGetter *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableIndexGetter.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableIndexGetter__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableIndexGetter.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyCallableIndexGetter__peekHostContext)(jsbFMyCallableIndexGetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableIndexGetter.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableIndexGetter__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableIndexGetter.specialoperation__indexGetter._embed--> */
+sii_int
+(jsbFMyCallableIndexGetter__specialoperation__indexGetter)(jsbFMyCallableIndexGetter *self, nivFTask *in_task, sii_word in_index, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableIndexGetter.specialoperation__indexGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableIndexGetter__specialoperation__indexGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableIndexGetter.specialoperation__hasIndex._embed--> */
+sii_int
+(jsbFMyCallableIndexGetter__specialoperation__hasIndex)(jsbFMyCallableIndexGetter *self, nivFTask *in_task, sii_word in_index, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableIndexGetter.specialoperation__hasIndex._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableIndexGetter__specialoperation__hasIndex is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyCallableNameAndIndexGetter */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.initialize._constructor--> */
+sii_bool
+jsbFMyCallableNameAndIndexGetter__initialize__(jsbFMyCallableNameAndIndexGetter *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameAndIndexGetter__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.finalize._constructor--> */
+void
+jsbFMyCallableNameAndIndexGetter__finalize__(jsbFMyCallableNameAndIndexGetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameAndIndexGetter__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.enumRef2._embed--> */
+sii_int
+(jsbFMyCallableNameAndIndexGetter__enumRef2)(jsbFMyCallableNameAndIndexGetter *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameAndIndexGetter__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyCallableNameAndIndexGetter__peekHostContext)(jsbFMyCallableNameAndIndexGetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameAndIndexGetter__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMyCallableNameAndIndexGetter__specialoperation__nameGetter)(jsbFMyCallableNameAndIndexGetter *self, nivFTask *in_task, jsbFBindString *in_name, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameAndIndexGetter__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.specialoperation__indexGetter._embed--> */
+sii_int
+(jsbFMyCallableNameAndIndexGetter__specialoperation__indexGetter)(jsbFMyCallableNameAndIndexGetter *self, nivFTask *in_task, sii_word in_index, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.specialoperation__indexGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameAndIndexGetter__specialoperation__indexGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMyCallableNameAndIndexGetter__specialoperation__hasName)(jsbFMyCallableNameAndIndexGetter *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameAndIndexGetter__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.specialoperation__hasIndex._embed--> */
+sii_int
+(jsbFMyCallableNameAndIndexGetter__specialoperation__hasIndex)(jsbFMyCallableNameAndIndexGetter *self, nivFTask *in_task, sii_word in_index, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyCallableNameAndIndexGetter.specialoperation__hasIndex._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyCallableNameAndIndexGetter__specialoperation__hasIndex is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyNameGetterOB */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterOB.initialize._constructor--> */
+sii_bool
+jsbFMyNameGetterOB__initialize__(jsbFMyNameGetterOB *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterOB.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterOB__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterOB.finalize._constructor--> */
+void
+jsbFMyNameGetterOB__finalize__(jsbFMyNameGetterOB *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterOB.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterOB__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterOB.enumRef2._embed--> */
+sii_int
+(jsbFMyNameGetterOB__enumRef2)(jsbFMyNameGetterOB *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterOB.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterOB__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterOB.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyNameGetterOB__peekHostContext)(jsbFMyNameGetterOB *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterOB.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterOB__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterOB.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMyNameGetterOB__specialoperation__nameGetter)(jsbFMyNameGetterOB *self, nivFTask *in_task, jsbFBindString *in_name, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterOB.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterOB__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterOB.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMyNameGetterOB__specialoperation__hasName)(jsbFMyNameGetterOB *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterOB.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterOB__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyNameAndIndexGetterOB */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.initialize._constructor--> */
+sii_bool
+jsbFMyNameAndIndexGetterOB__initialize__(jsbFMyNameAndIndexGetterOB *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterOB__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.finalize._constructor--> */
+void
+jsbFMyNameAndIndexGetterOB__finalize__(jsbFMyNameAndIndexGetterOB *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterOB__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.enumRef2._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetterOB__enumRef2)(jsbFMyNameAndIndexGetterOB *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterOB__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyNameAndIndexGetterOB__peekHostContext)(jsbFMyNameAndIndexGetterOB *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterOB__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetterOB__specialoperation__nameGetter)(jsbFMyNameAndIndexGetterOB *self, nivFTask *in_task, jsbFBindString *in_name, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterOB__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.specialoperation__indexGetter._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetterOB__specialoperation__indexGetter)(jsbFMyNameAndIndexGetterOB *self, nivFTask *in_task, sii_word in_index, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.specialoperation__indexGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterOB__specialoperation__indexGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetterOB__specialoperation__hasName)(jsbFMyNameAndIndexGetterOB *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterOB__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.specialoperation__hasIndex._embed--> */
+sii_int
+(jsbFMyNameAndIndexGetterOB__specialoperation__hasIndex)(jsbFMyNameAndIndexGetterOB *self, nivFTask *in_task, sii_word in_index, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameAndIndexGetterOB.specialoperation__hasIndex._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameAndIndexGetterOB__specialoperation__hasIndex is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyNameGetterStringOB */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterStringOB.initialize._constructor--> */
+sii_bool
+jsbFMyNameGetterStringOB__initialize__(jsbFMyNameGetterStringOB *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterStringOB.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterStringOB__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterStringOB.finalize._constructor--> */
+void
+jsbFMyNameGetterStringOB__finalize__(jsbFMyNameGetterStringOB *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterStringOB.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterStringOB__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterStringOB.enumRef2._embed--> */
+sii_int
+(jsbFMyNameGetterStringOB__enumRef2)(jsbFMyNameGetterStringOB *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterStringOB.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterStringOB__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterStringOB.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyNameGetterStringOB__peekHostContext)(jsbFMyNameGetterStringOB *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterStringOB.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterStringOB__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterStringOB.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMyNameGetterStringOB__specialoperation__nameGetter)(jsbFMyNameGetterStringOB *self, nivFTask *in_task, jsbFBindString *in_name, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterStringOB.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterStringOB__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterStringOB.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMyNameGetterStringOB__specialoperation__hasName)(jsbFMyNameGetterStringOB *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterStringOB.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterStringOB__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyNameGetterSetter */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.initialize._constructor--> */
+sii_bool
+jsbFMyNameGetterSetter__initialize__(jsbFMyNameGetterSetter *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetter__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.finalize._constructor--> */
+#if 0
+
+		jsbFBindString *fLastValue;
+		sii_bool fLastFound;
+	
+#endif
+void
+jsbFMyNameGetterSetter__finalize__(jsbFMyNameGetterSetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetter__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.enumRef2._embed--> */
+sii_int
+(jsbFMyNameGetterSetter__enumRef2)(jsbFMyNameGetterSetter *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetter__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyNameGetterSetter__peekHostContext)(jsbFMyNameGetterSetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetter__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMyNameGetterSetter__specialoperation__nameGetter)(jsbFMyNameGetterSetter *self, nivFTask *in_task, jsbFBindString *in_name, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetter__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.specialoperation__nameSetter._embed--> */
+sii_int
+(jsbFMyNameGetterSetter__specialoperation__nameSetter)(jsbFMyNameGetterSetter *self, nivFTask *in_task, jsbFBindString *in_name, jsbFIUnknown *in_value, sii_bool in_found, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.specialoperation__nameSetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetter__specialoperation__nameSetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMyNameGetterSetter__specialoperation__hasName)(jsbFMyNameGetterSetter *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetter__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.last_value.get--> */
+sii_int
+(jsbFMyNameGetterSetter__get__last_value)(jsbFMyNameGetterSetter *self, nivFTask *in_task, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.last_value.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetter__get__last_value is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.last_found.get--> */
+sii_int
+(jsbFMyNameGetterSetter__get__last_found)(jsbFMyNameGetterSetter *self, nivFTask *in_task, sii_bool *out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetter.last_found.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetter__get__last_found is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyIndexGetterSetter */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.initialize._constructor--> */
+sii_bool
+jsbFMyIndexGetterSetter__initialize__(jsbFMyIndexGetterSetter *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetter__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.finalize._constructor--> */
+#if 0
+
+		jsbFBindString *fLastValue;
+		sii_bool fLastFound;
+	
+#endif
+void
+jsbFMyIndexGetterSetter__finalize__(jsbFMyIndexGetterSetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetter__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.enumRef2._embed--> */
+sii_int
+(jsbFMyIndexGetterSetter__enumRef2)(jsbFMyIndexGetterSetter *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetter__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyIndexGetterSetter__peekHostContext)(jsbFMyIndexGetterSetter *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetter__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.specialoperation__indexGetter._embed--> */
+sii_int
+(jsbFMyIndexGetterSetter__specialoperation__indexGetter)(jsbFMyIndexGetterSetter *self, nivFTask *in_task, sii_word in_index, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.specialoperation__indexGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetter__specialoperation__indexGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.specialoperation__indexSetter._embed--> */
+sii_int
+(jsbFMyIndexGetterSetter__specialoperation__indexSetter)(jsbFMyIndexGetterSetter *self, nivFTask *in_task, sii_word in_index, jsbFIUnknown *in_value, sii_bool in_found, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.specialoperation__indexSetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetter__specialoperation__indexSetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.specialoperation__hasIndex._embed--> */
+sii_int
+(jsbFMyIndexGetterSetter__specialoperation__hasIndex)(jsbFMyIndexGetterSetter *self, nivFTask *in_task, sii_word in_index, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.specialoperation__hasIndex._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetter__specialoperation__hasIndex is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.last_value.get--> */
+sii_int
+(jsbFMyIndexGetterSetter__get__last_value)(jsbFMyIndexGetterSetter *self, nivFTask *in_task, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.last_value.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetter__get__last_value is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.last_found.get--> */
+sii_int
+(jsbFMyIndexGetterSetter__get__last_found)(jsbFMyIndexGetterSetter *self, nivFTask *in_task, sii_bool *out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetter.last_found.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetter__get__last_found is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyNameGetterSetterString */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.initialize._constructor--> */
+sii_bool
+jsbFMyNameGetterSetterString__initialize__(jsbFMyNameGetterSetterString *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetterString__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.finalize._constructor--> */
+#if 0
+
+		jsbFBindString *fLastValue;
+		sii_bool fLastFound;
+	
+#endif
+void
+jsbFMyNameGetterSetterString__finalize__(jsbFMyNameGetterSetterString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetterString__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.enumRef2._embed--> */
+sii_int
+(jsbFMyNameGetterSetterString__enumRef2)(jsbFMyNameGetterSetterString *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetterString__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyNameGetterSetterString__peekHostContext)(jsbFMyNameGetterSetterString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetterString__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.specialoperation__nameGetter._embed--> */
+sii_int
+(jsbFMyNameGetterSetterString__specialoperation__nameGetter)(jsbFMyNameGetterSetterString *self, nivFTask *in_task, jsbFBindString *in_name, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.specialoperation__nameGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetterString__specialoperation__nameGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.specialoperation__nameSetter._embed--> */
+sii_int
+(jsbFMyNameGetterSetterString__specialoperation__nameSetter)(jsbFMyNameGetterSetterString *self, nivFTask *in_task, jsbFBindString *in_name, jsbFBindString *in_value, sii_bool in_found, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.specialoperation__nameSetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetterString__specialoperation__nameSetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.specialoperation__hasName._embed--> */
+sii_int
+(jsbFMyNameGetterSetterString__specialoperation__hasName)(jsbFMyNameGetterSetterString *self, nivFTask *in_task, jsbFBindString *in_name, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.specialoperation__hasName._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetterString__specialoperation__hasName is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.last_value.get--> */
+sii_int
+(jsbFMyNameGetterSetterString__get__last_value)(jsbFMyNameGetterSetterString *self, nivFTask *in_task, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.last_value.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetterString__get__last_value is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.last_found.get--> */
+sii_int
+(jsbFMyNameGetterSetterString__get__last_found)(jsbFMyNameGetterSetterString *self, nivFTask *in_task, sii_bool *out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyNameGetterSetterString.last_found.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyNameGetterSetterString__get__last_found is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMyIndexGetterSetterString */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.initialize._constructor--> */
+sii_bool
+jsbFMyIndexGetterSetterString__initialize__(jsbFMyIndexGetterSetterString *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetterString__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.finalize._constructor--> */
+#if 0
+
+		jsbFBindString *fLastValue;
+		sii_bool fLastFound;
+	
+#endif
+void
+jsbFMyIndexGetterSetterString__finalize__(jsbFMyIndexGetterSetterString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetterString__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.enumRef2._embed--> */
+sii_int
+(jsbFMyIndexGetterSetterString__enumRef2)(jsbFMyIndexGetterSetterString *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetterString__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMyIndexGetterSetterString__peekHostContext)(jsbFMyIndexGetterSetterString *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetterString__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.specialoperation__indexGetter._embed--> */
+sii_int
+(jsbFMyIndexGetterSetterString__specialoperation__indexGetter)(jsbFMyIndexGetterSetterString *self, nivFTask *in_task, sii_word in_index, jsbFIUnknown **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.specialoperation__indexGetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetterString__specialoperation__indexGetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.specialoperation__indexSetter._embed--> */
+sii_int
+(jsbFMyIndexGetterSetterString__specialoperation__indexSetter)(jsbFMyIndexGetterSetterString *self, nivFTask *in_task, sii_word in_index, jsbFBindString *in_value, sii_bool in_found, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.specialoperation__indexSetter._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetterString__specialoperation__indexSetter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.specialoperation__hasIndex._embed--> */
+sii_int
+(jsbFMyIndexGetterSetterString__specialoperation__hasIndex)(jsbFMyIndexGetterSetterString *self, nivFTask *in_task, sii_word in_index, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.specialoperation__hasIndex._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetterString__specialoperation__hasIndex is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.last_value.get--> */
+sii_int
+(jsbFMyIndexGetterSetterString__get__last_value)(jsbFMyIndexGetterSetterString *self, nivFTask *in_task, jsbFBindString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.last_value.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetterString__get__last_value is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.last_found.get--> */
+sii_int
+(jsbFMyIndexGetterSetterString__get__last_found)(jsbFMyIndexGetterSetterString *self, nivFTask *in_task, sii_bool *out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMyIndexGetterSetterString.last_found.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMyIndexGetterSetterString__get__last_found is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* jsbFMySpecialOperations */
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.initialize._constructor--> */
+sii_bool
+jsbFMySpecialOperations__initialize__(jsbFMySpecialOperations *self, jsbFHostContext*in_hostcontext)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.initialize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__initialize__ is not yet implemented.");
+    return sii_true;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.finalize._constructor--> */
+#if 0
+
+        jsbFHostContext *fHostContext;
+        /* Special Operations */
+        jsbFMySpecialOperationBase *fNameGetter;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fIndexGetter;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fNameAndIndexGetter;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fNameGetterString;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fIndexGetterString;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fNameAndIndexGetterString;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fCallableNameGetter;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fCallableIndexGetter;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fCallableNameAndIndexGetter;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fNameGetterOB;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fNameAndIndexGetterOB;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fNameGetterStringOB;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fNameGetterSetter;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fIndexGetterSetter;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fNameGetterSetterString;/* jsbFCollectable */
+        jsbFMySpecialOperationBase *fIndexGetterSetterString;/* jsbFCollectable */
+    
+#endif
+void
+jsbFMySpecialOperations__finalize__(jsbFMySpecialOperations *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.finalize._constructor--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__finalize__ is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.enumRef2._embed--> */
+sii_int
+(jsbFMySpecialOperations__enumRef2)(jsbFMySpecialOperations *self, jsbFEnumRefCookie *inout_cookie, jsbFEnumRefBuffer *in_buf, sii_int in_len)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.enumRef2._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__enumRef2 is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.peekHostContext._embed--> */
+jsbFHostContext *
+(jsbFMySpecialOperations__peekHostContext)(jsbFMySpecialOperations *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.peekHostContext._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__peekHostContext is not yet implemented.");
+    return 0;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.debugPrint._embed--> */
+void
+(jsbFMySpecialOperations__debugPrint)(jsbFMySpecialOperations *self)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.debugPrint._embed--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__debugPrint is not yet implemented.");
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_getter.get--> */
+sii_int
+(jsbFMySpecialOperations__get__name_getter)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_getter.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__name_getter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.index_getter.get--> */
+sii_int
+(jsbFMySpecialOperations__get__index_getter)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.index_getter.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__index_getter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_and_index_getter.get--> */
+sii_int
+(jsbFMySpecialOperations__get__name_and_index_getter)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_and_index_getter.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__name_and_index_getter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_getter_string.get--> */
+sii_int
+(jsbFMySpecialOperations__get__name_getter_string)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_getter_string.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__name_getter_string is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.index_getter_string.get--> */
+sii_int
+(jsbFMySpecialOperations__get__index_getter_string)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.index_getter_string.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__index_getter_string is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_and_index_getter_string.get--> */
+sii_int
+(jsbFMySpecialOperations__get__name_and_index_getter_string)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_and_index_getter_string.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__name_and_index_getter_string is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.callable_name_getter.get--> */
+sii_int
+(jsbFMySpecialOperations__get__callable_name_getter)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.callable_name_getter.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__callable_name_getter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.callable_index_getter.get--> */
+sii_int
+(jsbFMySpecialOperations__get__callable_index_getter)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.callable_index_getter.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__callable_index_getter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.callable_name_and_index_getter.get--> */
+sii_int
+(jsbFMySpecialOperations__get__callable_name_and_index_getter)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.callable_name_and_index_getter.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__callable_name_and_index_getter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_getter_ob.get--> */
+sii_int
+(jsbFMySpecialOperations__get__name_getter_ob)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_getter_ob.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__name_getter_ob is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_and_index_getter_ob.get--> */
+sii_int
+(jsbFMySpecialOperations__get__name_and_index_getter_ob)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_and_index_getter_ob.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__name_and_index_getter_ob is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_getter_string_ob.get--> */
+sii_int
+(jsbFMySpecialOperations__get__name_getter_string_ob)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_getter_string_ob.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__name_getter_string_ob is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_getter_setter.get--> */
+sii_int
+(jsbFMySpecialOperations__get__name_getter_setter)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_getter_setter.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__name_getter_setter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.index_getter_setter.get--> */
+sii_int
+(jsbFMySpecialOperations__get__index_getter_setter)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.index_getter_setter.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__index_getter_setter is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_getter_setter_string.get--> */
+sii_int
+(jsbFMySpecialOperations__get__name_getter_setter_string)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.name_getter_setter_string.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__name_getter_setter_string is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.index_getter_setter_string.get--> */
+sii_int
+(jsbFMySpecialOperations__get__index_getter_setter_string)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFIMySpecialOperationBase **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.index_getter_setter_string.get--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__get__index_getter_setter_string is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+
+/* <jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.newMyString.method--> */
+sii_int
+(jsbFMySpecialOperations__method__newMyString)(jsbFMySpecialOperations *self, nivFTask *in_task, jsbFBindString *in_value, jsbFIMyString **out_value, jsbFException **out_exception)
+/* </jsb:DO_NOT_EDIT><!--jsbFMySpecialOperations.newMyString.method--> */
+{
+    SII_ASSERT_MSG(sii_false, "jsbFMySpecialOperations__method__newMyString is not yet implemented.");
+    *out_exception = jsbFInternalException_E_NOT_IMPLEMENTED;
+    return SII_E_EXCEPTION;
+}
+

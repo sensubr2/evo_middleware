@@ -1,0 +1,5 @@
+<!-- This file was manually generated -->
+
+<u:GetPropertyList xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2" >
+	<DataTypeID>A_ARG_TYPE_RecordScheduleParts</DataTypeID>
+</u:GetPropertyList>

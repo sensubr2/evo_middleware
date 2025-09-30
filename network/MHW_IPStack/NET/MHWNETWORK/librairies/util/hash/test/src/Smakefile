@@ -1,0 +1,34 @@
+NOP
+NOP#ident       "@(#)MHWNETWORK/librairies/util/test/src/Smakefile	$Revision: 1.2 $	$Date: 2006/05/03 12:33:37 $	NDS France"
+NOP
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwHashTest\"
+
+MYINCFLAGS+=		\
+	$(INC_LEVEL0)	\
+	$(INC_ROOT)		\
+	$(INC_MHOK)		\
+	$(INC_MHWMEMORY)\
+	$(INC_DLI)		\
+	$(INC_DBUG)
+
+MYLIBFLAGS=				\
+	$(LIBMHWNETUTILHASH)\
+	$(LIBMHOK)			\
+	$(LIBDBUG)			\
+	$(LIBDBUGSTB)		\
+	$(LIBM)
+
+SF=		main.c
+
+OF=		$(SF:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SF))
+#endif
+
+ExecSTBS(MhwHashTest,$(OF),$(MYLIBFLAGS),NULL,$(SF))
+ExecROM(MhwHashTest,$(OF),$(MYLIBFLAGS),NULL,$(SF))
+
+Depend(main.c)

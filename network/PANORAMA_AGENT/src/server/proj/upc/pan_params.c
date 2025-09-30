@@ -1,0 +1,46 @@
+#include <string.h>
+#include "pan_common.h"
+#include "panmw.h"
+#include "pan_params.h"
+
+#define MAKE_PARAM(name, args...) {(name), #name},
+#define MAKE_PARAM_OF_DS(name, args...) {(name), #name},
+#define MAKE_PAN_PARAM(name, args...) {(name), #name},
+#define LAST_PAN_PARAM {(PAN_PARAM_S_DUMMY_PARAM_FOR_LAST_INDEX), "PAN_PARAM_S_DUMMY_PARAM_FOR_LAST_INDEX"}, 
+#define FIRST_PAN_PARAM {(PAN_PARAM_S_DUMMY_PARAM_FOR_ZERO_INDEX), "PAN_PARAM_S_DUMMY_PARAM_FOR_ZERO_INDEX"},
+
+static PAN_PARAM_METADATA gen_params[] = {
+ 
+    CREATE_PAN_PARAMS
+	CREATE_PARAM_OF_DS
+};
+
+
+struct PAN_PARAM_METADATA_TABLE g_panParamMetadataTable = {
+    .rows = gen_params,
+    .numRows = sizeof(gen_params)/sizeof(gen_params[0])
+};
+
+PAN_GROUP_NAME_t panGroupNameTable[PAN_GROUP_LAST] = {
+{ PAN_GROUP_MW                   , "MW" },
+{ PAN_GROUP_PAN                  , "PAN" },
+{ PAN_GROUP_SAMPLER_VOD_FAILURES , "SAMPLER_VOD_FAILURES" },
+{ PAN_GROUP_SAMPLER_FAILED_RECORDINGS , "SAMPLER_FAILED_RECORDINGS" },
+{ PAN_GROUP_SAMPLER_PARTIAL_RECORDINGS , "SAMPLER_PARTIAL_RECORDINGS" },
+{ PAN_GROUP_SAMPLER_RECORDED_EVENTS , "SAMPLER_RECORDED_EVENTS" },
+{ PAN_GROUP_SAMPLER_OSD          , "SAMPLER_OSD" },
+{ PAN_GROUP_SAMPLER_VOD_SUCCESSES , "SAMPLER_VOD_SUCCESSES" },
+{ PAN_GROUP_SAMPLER_TUNER        , "SAMPLER_TUNER" },
+{ PAN_GROUP_SAMPLER_HDD          , "SAMPLER_HDD" },
+{ PAN_GROUP_PROJ                  , "PROJ" },
+{ PAN_GROUP_SAMPLER_DESCR_FAILURE          , "SAMPLER_DESCR_FAILURE" },
+{ PAN_GROUP_SAMPLER_SESS_SETUP_FAILURE          , "SAMPLER_SESS_SETUP_FAILURE" },
+{ PAN_GROUP_SAMPLER_TUNING_FAILURE          , "SAMPLER_TUNING_FAILURE" },
+{ PAN_GROUP_SAMPLER_PUMP_FAILURE          , "SAMPLER_PUMP_FAILURE" },
+{ PAN_GROUP_SAMPLER_VOD_SESS          , "SAMPLER_VOD_SESS" },
+{ PAN_GROUP_SAMPLER_PDL          , "SAMPLER_PDL" },
+};
+
+#undef MAKE_PARAM
+#undef MAKE_PARAM_OF_DS
+

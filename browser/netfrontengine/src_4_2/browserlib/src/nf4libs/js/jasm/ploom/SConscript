@@ -1,0 +1,25 @@
+# -*- mode: python; indent-tabs-mode: nil -*-
+# vim: set ft=python sw=4 et :
+
+import sys, os
+
+Import('*')
+
+env = ploom.simple_lib_env()
+env.set_sources('*.c')
+env.set_headers('*.h')
+env.set_test_sources('*.c')
+r = env.setup()
+
+r.config += [ env.scons_env.Alias(env.package_name + '_config', env.scons_env.Install(ploom.g.BUILDBINDIR, [ 'jasmcgen.py', 'jasmhgen.py' ])) ]
+
+env.codegen_env = ploom.g.PROTOENV.Clone()
+env.codegen_env.Append(BUILDERS = { 'JASMCGen': Builder(action = sys.executable + " %s/jasmcgen.py $SOURCES" % ploom.g.BUILDBINDIR) } )
+codegen_c = [ env.codegen_env.JASMCGen(None, os.path.join(ploom.g.SRCDIR, "jasm.txt")) ]
+r.codegen += [ env.codegen_env.Alias(env.package_name + '_codegen', codegen_c) ]
+
+env.codegen_env.Append(BUILDERS = { 'JASMHGen': Builder(action = sys.executable + " %s/jasmhgen.py $SOURCES" % ploom.g.BUILDBINDIR) } )
+codegen_h = [ env.codegen_env.JASMHGen(None, os.path.join(ploom.g.SRCDIR, "jasm_h.tpl")) ]
+r.codegen += [ env.codegen_env.Alias(env.package_name + '_codegen', codegen_h) ]
+
+Return('r')

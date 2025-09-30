@@ -1,0 +1,20 @@
+{
+    "id": "usbDeviceStorageProperties.json",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Base Schema for an instance of usbDeviceStorageProperties",
+	"type": "object",
+	"properties": {
+
+		"deviceCapacity": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "Storage capacity of the USB storage device"
+		},
+
+		"partitionType" : {
+			"type" : "string",
+			"description" : "Partition type of the USB storage device"
+		},
+	}
+		  "required": ["deviceCapacity","partitionType"]
+}

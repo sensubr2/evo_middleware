@@ -1,0 +1,15 @@
+{
+    "package-id":"TestIntentService",
+    "package-version": "1.0",
+    "package-name": "TestIntentService",
+    "version": "1",
+    "description": "This is a test UI component to recive request to launch intent; which will be passed on to CMAF",
+    "manifest-version": "2.0",
+    "package-type": "CORE",
+    "program":"TestIntentService",
+    "user-interfaces":[
+        {"id":"TestIntentService",
+          "mime-type":"application/vnd.cisco.vss.qt"
+        }
+    ]
+}

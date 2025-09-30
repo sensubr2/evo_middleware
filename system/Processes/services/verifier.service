@@ -1,0 +1,24 @@
+#
+# Systemd service for starting verifier as separate process
+#
+
+[Unit]
+Description=Cisco Verifier as Separate Process
+After=dbus.service
+ConditionFileNotEmpty=/NDS/bin/mor_VR_EVOLUTION
+
+[Service]
+Type=notify
+WorkingDirectory=/NDS/bin
+EnvironmentFile=/NDS/config/system.env
+#dbus.env is a system generated file. Refer "dbus.service"
+EnvironmentFile=/NDS/config/dbus.env
+ExecStart=/NDS/bin/mor_VR_EVOLUTION "VERIFIER"
+ExecStop=/bin/echo "Stopping VERIFIER Process"
+KillMode=process
+LimitCORE=infinity
+StandardOutput=journal+console
+LimitCORE=infinity
+
+[Install]
+WantedBy=startup.target

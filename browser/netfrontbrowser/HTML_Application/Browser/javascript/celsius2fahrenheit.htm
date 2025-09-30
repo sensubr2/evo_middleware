@@ -1,0 +1,44 @@
+<html>
+<head>
+<script type="text/javascript">
+   function applyFocus() {
+	document.all["prevId"].focus();
+}
+function convert(degree)
+{
+if (degree=="C")
+ {
+ F=document.getElementById("c").value * 9 / 5 + 32;
+ document.getElementById("f").value=Math.round(F);
+ }
+else	
+ {
+ C=(document.getElementById("f").value -32) * 5 / 9;
+ document.getElementById("c").value=Math.round(C);
+ }
+}
+
+
+</script>
+<style>
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</style>
+</head>
+
+<body bgcolor="#282828" text="orange" onload="applyFocus()">
+ <H1>1.6.21 Celsius2Fahrenheit  </H1>
+<p></p><b>Insert a number into one of the input fields below:</b></p>
+<form>
+<input id="c" name="c" onkeyup="convert('C')"> degrees Celsius<br />
+equals<br /> 
+<input id="f" name="f" onkeyup="convert('F')"> degrees Fahrenheit 
+</form>
+<p>Note that the <b>Math.round()</b> method is used, so that the result will be returned as an integer.</p>
+
+
+Return to <a id="prevId" HREF="index.htm">Previous Index</a>
+
+</body>
+
+</html>

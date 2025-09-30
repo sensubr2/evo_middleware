@@ -1,0 +1,44 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>Basic List and List Item Tests</title>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.12.1.2. Nested List </h1>
+
+<ul>
+  <li>List 1 <ul>
+      <li>Item 1</li>
+      <li>Item 2</li>
+      <li>Item 3</li>
+    </ul>
+  </li>
+  <li>List 2 <ul>
+      <li>Item 1</li>
+      <li>Item 2</li>
+    </ul>
+  </li>
+  <li>List 3 <ul>
+      <li>Item 1</li>
+    </ul>
+  </li>
+</ul>
+
+<p>Return to the <a id="prevId" HREF="index.htm">previous index</a>. </p>
+
+</body>
+</html>

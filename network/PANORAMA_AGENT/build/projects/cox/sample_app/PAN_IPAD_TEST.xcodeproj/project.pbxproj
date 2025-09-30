@@ -1,0 +1,291 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		17D4560114839FC4001F53D0 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 17D4560014839FC4001F53D0 /* UIKit.framework */; };
+		17D4560314839FC4001F53D0 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 17D4560214839FC4001F53D0 /* Foundation.framework */; };
+		17D4560514839FC4001F53D0 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 17D4560414839FC4001F53D0 /* CoreGraphics.framework */; };
+		17D4560B14839FC4001F53D0 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 17D4560914839FC4001F53D0 /* InfoPlist.strings */; };
+		17D4560D14839FC4001F53D0 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 17D4560C14839FC4001F53D0 /* main.m */; };
+		17D4561114839FC4001F53D0 /* PAN_IPAD_TESTAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 17D4561014839FC4001F53D0 /* PAN_IPAD_TESTAppDelegate.m */; };
+		17D4561414839FC4001F53D0 /* MainStoryboard.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 17D4561214839FC4001F53D0 /* MainStoryboard.storyboard */; };
+		17D4561614839FC4001F53D0 /* PAN_IPAD_TESTViewController.h in Resources */ = {isa = PBXBuildFile; fileRef = 17D4561514839FC4001F53D0 /* PAN_IPAD_TESTViewController.h */; };
+		17D4561814839FC4001F53D0 /* PAN_IPAD_TESTViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 17D4561714839FC4001F53D0 /* PAN_IPAD_TESTViewController.m */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		17D455FC14839FC4001F53D0 /* PAN_IPAD_TEST.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PAN_IPAD_TEST.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		17D4560014839FC4001F53D0 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		17D4560214839FC4001F53D0 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		17D4560414839FC4001F53D0 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		17D4560814839FC4001F53D0 /* PAN_IPAD_TEST-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "PAN_IPAD_TEST-Info.plist"; sourceTree = "<group>"; };
+		17D4560A14839FC4001F53D0 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		17D4560C14839FC4001F53D0 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		17D4560E14839FC4001F53D0 /* PAN_IPAD_TEST-Prefix.pch */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "PAN_IPAD_TEST-Prefix.pch"; sourceTree = "<group>"; };
+		17D4560F14839FC4001F53D0 /* PAN_IPAD_TESTAppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PAN_IPAD_TESTAppDelegate.h; sourceTree = "<group>"; };
+		17D4561014839FC4001F53D0 /* PAN_IPAD_TESTAppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PAN_IPAD_TESTAppDelegate.m; sourceTree = "<group>"; };
+		17D4561314839FC4001F53D0 /* en */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = en; path = en.lproj/MainStoryboard.storyboard; sourceTree = "<group>"; };
+		17D4561514839FC4001F53D0 /* PAN_IPAD_TESTViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PAN_IPAD_TESTViewController.h; sourceTree = "<group>"; };
+		17D4561714839FC4001F53D0 /* PAN_IPAD_TESTViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PAN_IPAD_TESTViewController.m; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		17D455F914839FC4001F53D0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				17D4560114839FC4001F53D0 /* UIKit.framework in Frameworks */,
+				17D4560314839FC4001F53D0 /* Foundation.framework in Frameworks */,
+				17D4560514839FC4001F53D0 /* CoreGraphics.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		17D455F114839FC3001F53D0 = {
+			isa = PBXGroup;
+			children = (
+				17D4560614839FC4001F53D0 /* PAN_IPAD_TEST */,
+				17D455FF14839FC4001F53D0 /* Frameworks */,
+				17D455FD14839FC4001F53D0 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		17D455FD14839FC4001F53D0 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				17D455FC14839FC4001F53D0 /* PAN_IPAD_TEST.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		17D455FF14839FC4001F53D0 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				17D4560014839FC4001F53D0 /* UIKit.framework */,
+				17D4560214839FC4001F53D0 /* Foundation.framework */,
+				17D4560414839FC4001F53D0 /* CoreGraphics.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		17D4560614839FC4001F53D0 /* PAN_IPAD_TEST */ = {
+			isa = PBXGroup;
+			children = (
+				17D4560F14839FC4001F53D0 /* PAN_IPAD_TESTAppDelegate.h */,
+				17D4561014839FC4001F53D0 /* PAN_IPAD_TESTAppDelegate.m */,
+				17D4561214839FC4001F53D0 /* MainStoryboard.storyboard */,
+				17D4561514839FC4001F53D0 /* PAN_IPAD_TESTViewController.h */,
+				17D4561714839FC4001F53D0 /* PAN_IPAD_TESTViewController.m */,
+				17D4560714839FC4001F53D0 /* Supporting Files */,
+			);
+			path = PAN_IPAD_TEST;
+			sourceTree = "<group>";
+		};
+		17D4560714839FC4001F53D0 /* Supporting Files */ = {
+			isa = PBXGroup;
+			children = (
+				17D4560814839FC4001F53D0 /* PAN_IPAD_TEST-Info.plist */,
+				17D4560914839FC4001F53D0 /* InfoPlist.strings */,
+				17D4560C14839FC4001F53D0 /* main.m */,
+				17D4560E14839FC4001F53D0 /* PAN_IPAD_TEST-Prefix.pch */,
+			);
+			name = "Supporting Files";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		17D455FB14839FC4001F53D0 /* PAN_IPAD_TEST */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 17D4561B14839FC4001F53D0 /* Build configuration list for PBXNativeTarget "PAN_IPAD_TEST" */;
+			buildPhases = (
+				17D455F814839FC4001F53D0 /* Sources */,
+				17D455F914839FC4001F53D0 /* Frameworks */,
+				17D455FA14839FC4001F53D0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PAN_IPAD_TEST;
+			productName = PAN_IPAD_TEST;
+			productReference = 17D455FC14839FC4001F53D0 /* PAN_IPAD_TEST.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		17D455F314839FC3001F53D0 /* Project object */ = {
+			isa = PBXProject;
+			buildConfigurationList = 17D455F614839FC3001F53D0 /* Build configuration list for PBXProject "PAN_IPAD_TEST" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = English;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+			);
+			mainGroup = 17D455F114839FC3001F53D0;
+			productRefGroup = 17D455FD14839FC4001F53D0 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				17D455FB14839FC4001F53D0 /* PAN_IPAD_TEST */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		17D455FA14839FC4001F53D0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				17D4560B14839FC4001F53D0 /* InfoPlist.strings in Resources */,
+				17D4561414839FC4001F53D0 /* MainStoryboard.storyboard in Resources */,
+				17D4561614839FC4001F53D0 /* PAN_IPAD_TESTViewController.h in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		17D455F814839FC4001F53D0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				17D4560D14839FC4001F53D0 /* main.m in Sources */,
+				17D4561114839FC4001F53D0 /* PAN_IPAD_TESTAppDelegate.m in Sources */,
+				17D4561814839FC4001F53D0 /* PAN_IPAD_TESTViewController.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		17D4560914839FC4001F53D0 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				17D4560A14839FC4001F53D0 /* en */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		17D4561214839FC4001F53D0 /* MainStoryboard.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				17D4561314839FC4001F53D0 /* en */,
+			);
+			name = MainStoryboard.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		17D4561914839FC4001F53D0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = YES;
+				ARCHS = "$(ARCHS_STANDARD_32_BIT)";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+				GCC_VERSION = com.apple.compilers.llvm.clang.1_0;
+				GCC_WARN_ABOUT_MISSING_PROTOTYPES = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 5.0;
+				"LIBRARY_SEARCH_PATHS[arch=armv7]" = PAN_IPAD_TEST/lib/ios;
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*][arch=*]" = PAN_IPAD_TEST/lib/sim;
+				"OTHER_LDFLAGS[arch=*]" = (
+					"-lpanorama_agent_server",
+					"-lz",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		17D4561A14839FC4001F53D0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = YES;
+				ARCHS = "$(ARCHS_STANDARD_32_BIT)";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_VERSION = com.apple.compilers.llvm.clang.1_0;
+				GCC_WARN_ABOUT_MISSING_PROTOTYPES = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 5.0;
+				OTHER_CFLAGS = "-DNS_BLOCK_ASSERTIONS=1";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		17D4561C14839FC4001F53D0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PREFIX_HEADER = "PAN_IPAD_TEST/PAN_IPAD_TEST-Prefix.pch";
+				INFOPLIST_FILE = "PAN_IPAD_TEST/PAN_IPAD_TEST-Info.plist";
+				"OTHER_CFLAGS[arch=*]" = "";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				"SDKROOT[arch=armv7]" = iphoneos;
+				WRAPPER_EXTENSION = app;
+			};
+			name = Debug;
+		};
+		17D4561D14839FC4001F53D0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PREFIX_HEADER = "PAN_IPAD_TEST/PAN_IPAD_TEST-Prefix.pch";
+				INFOPLIST_FILE = "PAN_IPAD_TEST/PAN_IPAD_TEST-Info.plist";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				WRAPPER_EXTENSION = app;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		17D455F614839FC3001F53D0 /* Build configuration list for PBXProject "PAN_IPAD_TEST" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				17D4561914839FC4001F53D0 /* Debug */,
+				17D4561A14839FC4001F53D0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		17D4561B14839FC4001F53D0 /* Build configuration list for PBXNativeTarget "PAN_IPAD_TEST" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				17D4561C14839FC4001F53D0 /* Debug */,
+				17D4561D14839FC4001F53D0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 17D455F314839FC3001F53D0 /* Project object */;
+}

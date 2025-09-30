@@ -1,0 +1,510 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="" />
+ <baseset name="BASESET">
+   <file name="atm.cfg">
+   <section name="ATM_MEMORY_SECTION">
+    <key name="POOL_NAME" type="STRING" value="ATM_MEMORY_POOL">
+    </key>
+    <key name="POOL_SIZE" type="INTEGER" value="32768">
+    </key>
+    <key name="POOL_CHUNK_SIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="ATM_MAIN_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="ATM_MAIN_THREAD_STACKSIZE" type="INTEGER" value="10240">
+    </key>
+   </section>
+  </file>
+  <file name="atmlib.cfg">
+   <section name="ATMLIB_MEMORY_SECTION">
+    <key name="POOL_NAME" type="STRING" value="ATMLIB_MEMORY_POOL">
+    </key>
+    <key name="POOL_SIZE" type="INTEGER" value="81920">
+    </key>
+    <key name="POOL_CHUNK_SIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="DPE_MEMORY_SECTION">
+    <key name="POOL_NAME" type="STRING" value="DPE_MEMORY_POOL">
+    </key>
+    <key name="POOL_SIZE" type="INTEGER" value="163840">
+    </key>
+    <key name="POOL_CHUNK_SIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="CAMPMAN_MEMORY_SECTION">
+    <key name="POOL_NAME" type="STRING" value="CAMPMAN_MEMORY_POOL">
+    </key>
+    <key name="POOL_SIZE" type="INTEGER" value="32768">
+    </key>
+    <key name="POOL_CHUNK_SIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="CARMAN_MEMORY_SECTION">
+    <key name="POOL_NAME" type="STRING" value="CARMAN_MEMORY_POOL">
+    </key>
+    <key name="POOL_SIZE" type="INTEGER" value="294912">
+    </key>
+    <key name="POOL_CHUNK_SIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+     <key name="MAX_MODULE_SIZE" type="INTEGER" value="262144">
+     </key>
+   </section>
+    <section name="SYSTEMUTIL_THREAD">
+    <key name="ATMLIB_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="ATMLIB_THREAD_STACKSIZE" type="INTEGER" value="10240">
+    </key>
+    <key name="DPE_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="DPE_THREAD_STACKSIZE" type="INTEGER" value="10240">
+    </key>
+    <key name="CAMPMAN_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="CAMPMAN_THREAD_STACKSIZE" type="INTEGER" value="10240">
+    </key>
+    <key name="CARMAN_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="CARMAN_THREAD_STACKSIZE" type="INTEGER" value="10240">
+    </key>
+   </section>
+    <section name="ATM_MPL_PROFILE_MESSAGE_CONFIGURATION">
+    <key name="MAX_PAM_SIZE" type="INTEGER" value="256">
+    </key>
+   </section>
+   <section name="ATM_MPL_CAT_DB_FILE_CONFIGURATION">
+    <key name="PARTITION_NAME" type="STRING" value="DATA">
+    </key>
+    <key name="DB_FILE_NAME" type="STRING" value="CDB.DB">
+    </key>
+    <key name="MAX_NUM_CACHE_PAGES" type="INTEGER" value="34">
+    </key>
+    <key name="CACHE_PAGE_SIZE" type="INTEGER" value="1024">
+    </key>
+    <key name="MAX_DELAY_TIME_EVALUATION_PROCESS" type="INTEGER" value="200">
+    </key>
+    <key name="MAX_DELAY_TIME_MANIFEST_PROCESS" type="INTEGER" value="2000">
+    </key>	
+   </section>
+   <section name="ATM_MPL_CONTENT_CONFIGURATION">
+    <key name="GCRID" type="INTEGER" value="65539">
+    </key>
+    <key name="BOOKING_POLLING_INTERVAL" type="INTEGER" value="900">
+    </key>
+    <key name="BOOKING_POLLING_LOOKAHEAD" type="INTEGER" value="3600">
+    </key>
+    <key name="MAX_NUM_ASSET_ACQUISITION_PER_SESSION" type="INTEGER" value="1500">
+    </key>
+   </section>
+    <section name="ATM_MPL_BLACKLIST_CONFIGURATION">
+     <key name="MAX_BLACKLIST_ENTRIES" type="INTEGER" value="39">
+     </key>
+    <key name="ENABLE_BLACKLIST_PROCESSING" type="BOOLEAN" value="true">
+     </key>
+    </section>
+    <section name="DPE_CONFIGURATION">
+    <key name="MHC_LOADER_ADT_APP_NAME" type="STRING" value="dynamic">
+    </key>
+    <key name="MAX_NUM_OF_CA_ATTRIBUTES" type="INTEGER" value="50">
+    </key>
+    <key name="MAX_NUM_OF_HE_ATTRIBUTES" type="INTEGER" value="200">
+    </key>
+    <key name="MAX_HE_ATTRIBUTE_LENGTH" type="INTEGER" value="4">
+    </key>
+    <key name="MAX_PROFILE_EXPRESSION_LENGTH" type="INTEGER" value="240">
+    </key>
+    <key name="ENABLE_PAM_PROCESSING" type="BOOLEAN" value="true">
+    </key>
+    <key name="ENABLE_CA_PROCESSING" type="BOOLEAN" value="true">
+    </key>
+    <key name="ENABLE_PROFILE_BIT_OFFSET_PROCESSING" type="BOOLEAN" value="false">
+    </key>
+    <key name="MAX_TPT_DESCRIPTORS" type="INTEGER" value="10">
+    </key>
+    <key name="MAX_QUOTA_TABLE_ENTRIES" type="INTEGER" value="255">
+    </key>
+    <key name="TPM_PARSER_INTERVAL_DELAY_MS" type="INTEGER" value="500">
+    </key>
+    </section>
+   <section name="ATMLIB_CONFIGURATION">
+    <key name="DYNAMIC_ENABLE_BITS_START_LOCATION" type="INTEGER" value="303">
+    </key>
+    <key name="MAX_PROCESS_RULES_DATA" type="INTEGER" value="30">
+    </key>
+    <key name="CAMPAIGN_PROCESSING_ENABLED" type="BOOLEAN" value="true">
+    </key>
+   </section>
+   <section name="DPG_CONFIGURATION">
+    <key name="MAX_ADS_PER_SPOT" type="INTEGER" value="5">
+    </key>
+    <key name="MAX_CAMPAIGNS_PER_AD" type="INTEGER" value="10">
+    </key>
+    <key name="MAX_AD_INSTANCES_IN_CAMPAIGN" type="INTEGER" value="3">
+    </key>
+    <key name="MAX_AD_COPY_ROTATION_INSTANCES_IN_CAMPAIGN" type="INTEGER" value="3">
+    </key>
+    <key name="DURATION_DEVIATION_MS" type="INTEGER" value="20">
+    </key>
+    <key name="MAX_CLASH_GROUPS_IN_BREAK" type="INTEGER" value="100">
+    </key>
+    <key name="MAX_CAMPAIGNS_IN_CAMP_LIST" type="INTEGER" value="200">
+    </key>
+    <key name="MAX_CONTEXTS_OBJECTS" type="INTEGER" value="5">
+    </key>
+    <key name="MAX_CLASH_GROUPS_OBJECTS" type="INTEGER" value="4">
+    </key>
+    <key name="INACTIVITY_CAPPING_ENABLED_SC_BIT" type="INTEGER" value="471">
+    </key>
+    <key name="INACTIVITY_CAPPING_RULE_SC_BIT" type="INTEGER" value="470">
+    </key>
+    <key name="INACTIVITY_CAPPING_FEATURE_ENABLED" type="BOOLEAN" value="true">
+    </key>
+   </section>
+   <section name="CAMPMAN_CONFIGURATION">
+    <key name="MIN_IMPRESSION_TIME" type="INTEGER" value="1">
+    </key>
+    <key name="NORMAL_SPEED" type="INTEGER" value="1000">
+    </key>
+    <key name="DAILY_CAP_RESET_HOUR" type="INTEGER" value="0">
+    </key>
+    <key name="ENABLE_LIVE_CAMPAIGN_PROCESSING" type="BOOLEAN" value="true">
+    </key>
+    <key name="CAMPAIGN_RECOVERY_FEATURE_ENABLED" type="BOOLEAN" value="true">
+    </key>    
+    <key name="CAMPAIGN_RECOVERABLE_PERIOD" type="INTEGER" value="30">
+    </key>
+    <key name="MAX_RECOVERY_CAMPAIGNS" type="INTEGER" value="256">
+    </key>
+    <key name="MAX_PROMO_IDS" type="INTEGER" value="0">
+    </key>        
+    <key name="COPYROTATION_CHILDCAMP_FEATURE_ENABLED" type="BOOLEAN" value="false">
+    </key> 
+    <key name="ENABLE_MULTIPLE_MODULE_CAMPAIGN_PROCESSING" type="BOOLEAN" value="false">
+    </key>
+    <key name="ADSMART_PARTITION_NAME" type="STRING" value="DATA">
+    </key>
+   </section>
+   <section name="CARMAN_CONFIGURATION">
+    <key name="APP_NAME" type="STRING" value="dynamic">
+    </key>
+    <key name="CMP_MODULE_NAME" type="STRING" value="CMP">
+    </key>
+    <key name="ADT_MODULE_NAME" type="STRING" value="ADT">
+    </key>
+    <key name="PROMO_MODULE_NAME" type="STRING" value="PRM">
+    </key>
+     <key name="MAX_SESSIONS" type="INTEGER" value="3">
+    </key>
+    <key name="MAX_NUM_CLIENTS" type="INTEGER" value="3">
+    </key>
+    <key name="MAX_NUM_COLLECTION_SETS" type="INTEGER" value="1">
+    </key>
+    <key name="MAX_PROMO_TOTAL_BYTES" type="INTEGER" value="8192">
+    </key> 
+	<key name="MAX_NUM_OF_CAMPAIGN_MODULES_SUPPORTED" type="INTEGER" value="1">
+	</key>
+   </section>
+  </file>
+  <file name="diag.cfg">
+	<section name="OVERRIDDEN_VALUES">
+		<key name="TRACE_LEVEL_ATM" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+ <profile name="EE_GW">
+   <file name="atmlib.cfg">
+    <section name="ATM_MPL_BLACKLIST_CONFIGURATION">
+     <key name="ENABLE_BLACKLIST_PROCESSING" type="BOOLEAN" value="false">
+     </key>
+    </section>
+    <section name="ATMLIB_CONFIGURATION">
+     <key name="METADATA_CHECK" type="BOOLEAN" value="TRUE">
+     </key>
+    </section>
+    <section name="DPE_CONFIGURATION">
+     <key name="MAX_NUM_OF_HE_ATTRIBUTES" type="INTEGER" value="400">
+         <comment date="2016/06/24 15:47:00" text="modification done as part of porting darwin adsmart volumetric changes to ethan adsmart." />
+     </key>
+    </section>
+    <section name="CARMAN_MEMORY_SECTION">
+        <comment date="2016/06/24 15:47:00" text="modification done as part of porting darwin adsmart volumetric changes to ethan adsmart." />
+     <key name="POOL_SIZE" type="INTEGER" value="533996">
+     </key>
+     <key name="MAX_MODULE_SIZE" type="INTEGER" value="501228">
+     </key>
+    </section>
+    <section name="ATM_MPL_PROFILE_MESSAGE_CONFIGURATION">
+     <key name="MAX_PAM_SIZE" type="INTEGER" value="512">
+         <comment date="2016/06/24 15:47:00" text="modification done as part of porting darwin adsmart volumetric changes to ethan adsmart." />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="EE_GW_DE">
+   <file name="atmlib.cfg">
+    <section name="ATMLIB_CONFIGURATION">
+     <key name="CAMPAIGN_PROCESSING_ENABLED" type="BOOLEAN" value="FALSE">
+     </key>
+    </section>
+    <section name="ATMLIB_MEMORY_SECTION">
+     <key name="POOL_SIZE" type="INTEGER" value="168792">
+         <comment date="2016/05/05 15:47:00" text="Increasing the ATMLib memory pool to accomodate the increase in max context objects." />
+     </key>
+    </section>
+    <section name="DPG_CONFIGURATION">
+     <key name="MAX_CLASH_GROUPS_OBJECTS" type="INTEGER" value="11">
+     </key>
+     <key name="MAX_CONTEXTS_OBJECTS" type="INTEGER" value="10">
+         <comment date="2016/10/06 15:47:00" text="increasing the max context objects accomodate the increase in number of supported shared ASM sessions." />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="EE_GW_IT">
+   <file name="atmlib.cfg">
+    <section name="DPG_CONFIGURATION">
+     <key name="INACTIVITY_CAPPING_ENABLED_SC_BIT" type="INTEGER" value="301">
+      <comment date="2015/12/17 12:46:00" text="SKIT smartcard B45: AdSmart Inactivity-Capping Enabler"/>
+     </key>
+     <key name="INACTIVITY_CAPPING_RULE_SC_BIT" type="INTEGER" value="302">
+      <comment date="2015/12/17 12:46:00" text="SKIT smartcard B47: AdSmart Inactivity-Capping Box Type"/>
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="EE_GW_IT_FALCON">
+   <file name="atmlib.cfg">
+    <section name="DPG_CONFIGURATION">
+     <key name="MAX_CONTEXTS_OBJECTS" type="INTEGER" value="12">
+         <comment date="2016/10/06 15:47:00" text="increasing the max context objects accomodate the increase in number of supported shared ASM sessions." />
+     </key>
+     <key name="MAX_CLASH_GROUPS_OBJECTS" type="INTEGER" value="13">
+	 <comment date="2016/10/06 15:47:00" text="increasing the max clash group objects accomodate the increase in number of supported shared ASM sessions (no of shared ASM sessions+1)." />
+     </key>
+    </section>
+    <section name="ATMLIB_MEMORY_SECTION">
+     <key name="POOL_SIZE" type="INTEGER" value="202332">
+         <comment date="2016/05/05 15:47:00" text="Increasing the ATMLib memory pool to accomodate the increase in max context objects and clash group objects." />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="EE_GW_IT_TITAN">
+   <file name="atmlib.cfg">
+    <section name="DPG_CONFIGURATION">
+     <key name="MAX_CONTEXTS_OBJECTS" type="INTEGER" value="12">
+         <comment date="2016/10/06 15:47:00" text="increasing the max context objects accomodate the increase in number of supported shared ASM sessions." />
+     </key>
+     <key name="MAX_CLASH_GROUPS_OBJECTS" type="INTEGER" value="13">
+         <comment date="2016/10/06 15:47:00" text="increasing the max clash group objects accomodate the increase in number of supported shared ASM sessions (no of shared ASM sessions+1)." />
+     </key>
+    </section>
+    <section name="ATMLIB_MEMORY_SECTION">
+     <key name="POOL_SIZE" type="INTEGER" value="202332">
+         <comment date="2016/05/05 15:47:00" text="Increasing the ATMLib memory pool to accomodate the increase in max context objects and clash group objects." />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="EE_GW_IT_AMI">
+   <file name="atmlib.cfg">
+    <section name="DPG_CONFIGURATION">
+     <key name="MAX_CONTEXTS_OBJECTS" type="INTEGER" value="6">
+         <comment date="2016/10/06 15:47:00" text="increasing the max context objects accomodate the increase in number of supported shared ASM sessions." />
+     </key>
+     <key name="MAX_CLASH_GROUPS_OBJECTS" type="INTEGER" value="7">
+	 <comment date="2016/10/06 15:47:00" text="increasing the max clash group objects accomodate the increase in number of supported shared ASM sessions (no of shared ASM sessions+1)." />
+     </key>
+    </section>
+    <section name="ATMLIB_MEMORY_SECTION">
+     <key name="POOL_SIZE" type="INTEGER" value="100212">
+         <comment date="2016/05/05 15:47:00" text="Increasing the ATMLib memory pool to accomodate the increase in max context objects and clash group objects." />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="EE_GW_UK">
+   <file name="atmlib.cfg">
+    <section name="CARMAN_MEMORY_SECTION">
+     <key name="POOL_SIZE" type="INTEGER" value="819200">
+     </key>
+     <key name="MAX_MODULE_SIZE" type="INTEGER" value="786432">
+     </key>
+    </section>
+    <section name="CAMPMAN_CONFIGURATION">
+     <key name="COPYROTATION_CHILDCAMP_FEATURE_ENABLED" type="BOOLEAN" value="true">
+     </key> 
+     <key name="ENABLE_MULTIPLE_MODULE_CAMPAIGN_PROCESSING" type="BOOLEAN" value="true">
+     </key>
+    </section>
+   <section name="DPG_CONFIGURATION">
+     <key name="MAX_AD_COPY_ROTATION_INSTANCES_IN_CAMPAIGN" type="INTEGER" value="10">
+    </key>
+    </section>
+    <section name="CARMAN_CONFIGURATION">
+     <key name="MAX_NUM_OF_CAMPAIGN_MODULES_SUPPORTED" type="INTEGER" value="8">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="STAR">
+   <file name="atmlib.cfg">
+     <section name="ATM_MPL_CONTENT_CONFIGURATION">
+       <key name="GCRID" type="INTEGER" value="65552">
+       </key>
+     </section>
+     <section name="ATMLIB_CONFIGURATION">
+       <key name="DYNAMIC_ENABLE_BITS_START_LOCATION" type="INTEGER" value="151">
+       </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_ADSMART">
+  </profile>
+  <profile name="BSKYB_HD_PVR">
+   <file name="atmlib.cfg">
+   <section name="CARMAN_MEMORY_SECTION">
+    <key name="POOL_SIZE" type="INTEGER" value="819200">
+    </key>
+    <key name="MAX_MODULE_SIZE" type="INTEGER" value="786432">
+    </key>
+   </section>
+   <section name="ATM_MPL_PROFILE_MESSAGE_CONFIGURATION">
+    <key name="MAX_PAM_SIZE" type="INTEGER" value="512">
+    </key>
+   </section>
+   <section name="ATMLIB_CONFIGURATION">
+	 <key name="METADATA_CHECK" type="BOOLEAN" value="true">
+	 </key>
+   </section>
+    <section name="ATM_MPL_BLACKLIST_CONFIGURATION">
+     <key name="ENABLE_BLACKLIST_PROCESSING" type="BOOLEAN" value="false">
+     </key>
+    </section>
+    <section name="DPE_CONFIGURATION">
+     <key name="MAX_NUM_OF_HE_ATTRIBUTES" type="INTEGER" value="400">
+     </key>
+     <key name="ENABLE_PAM_PROCESSING" type="BOOLEAN" value="true">
+     </key>
+    </section>
+    <section name="CAMPMAN_CONFIGURATION">
+     <key name="ENABLE_LIVE_CAMPAIGN_PROCESSING" type="BOOLEAN" value="true">
+     </key>
+     <key name="COPYROTATION_CHILDCAMP_FEATURE_ENABLED" type="BOOLEAN" value="true">
+     </key> 
+    <key name="ENABLE_MULTIPLE_MODULE_CAMPAIGN_PROCESSING" type="BOOLEAN" value="true">
+     </key>
+    </section>
+    <section name="ATM_MPL_CONTENT_CONFIGURATION">
+     <key name="BOOKING_POLLING_INTERVAL" type="INTEGER" value="900">
+     </key>
+     <key name="BOOKING_POLLING_LOOKAHEAD" type="INTEGER" value="3600">
+     </key>
+     <key name="MAX_NUM_ASSET_ACQUISITION_PER_SESSION" type="INTEGER" value="1500">
+     </key>
+    </section>
+    <section name="DPG_CONFIGURATION">
+    <key name="MAX_AD_COPY_ROTATION_INSTANCES_IN_CAMPAIGN" type="INTEGER" value="10">
+    </key>
+    </section>
+    <section name="CARMAN_CONFIGURATION">
+     <key name="MAX_NUM_CLIENTS" type="INTEGER" value="4">
+     </key>
+     <key name="MAX_NUM_OF_CAMPAIGN_MODULES_SUPPORTED" type="INTEGER" value="8">
+	 </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="EE_GW_UK_FALCON">
+   <file name="atmlib.cfg">
+    <section name="DPG_CONFIGURATION">
+     <key name="MAX_CONTEXTS_OBJECTS" type="INTEGER" value="12">
+      <comment date="2016/12/21 12:34:00" text="increasing the max context objects to accomodate the increase in number of supported shared ASM sessions." />
+     </key>
+     <key name="MAX_CLASH_GROUPS_OBJECTS" type="INTEGER" value="13">
+     </key>
+    </section>
+    <section name="ATMLIB_MEMORY_SECTION">
+     <key name="POOL_SIZE" type="INTEGER" value="202332">
+      <comment date="2016/12/21 12:34:00" text="Increasing the ATMLib memory pool to accomodate the increase in max context objects." />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="EE_GW_UK_TITAN">
+   <file name="atmlib.cfg">
+    <section name="DPG_CONFIGURATION">
+     <key name="MAX_CONTEXTS_OBJECTS" type="INTEGER" value="12">
+      <comment date="2016/12/21 12:34:00" text="increasing the max context objects to accomodate the increase in number of supported shared ASM sessions." />
+     </key>
+     <key name="MAX_CLASH_GROUPS_OBJECTS" type="INTEGER" value="11">
+     </key>
+    </section>
+    <section name="ATMLIB_MEMORY_SECTION">
+     <key name="POOL_SIZE" type="INTEGER" value="201560">
+      <comment date="2016/12/21 12:34:00" text="Increasing the ATMLib memory pool to accomodate the increase in max context objects." />
+     </key>
+    </section>
+    <section name="CAMPMAN_CONFIGURATION">
+     <key name="ADSMART_PARTITION_NAME" type="STRING" value="ADSMART">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="EE_GW_UK_XWING">
+   <file name="atmlib.cfg">
+    <section name="DPG_CONFIGURATION">
+     <key name="MAX_CONTEXTS_OBJECTS" type="INTEGER" value="7">
+         <comment date="2016/10/06 15:47:00" text="increasing the max context objects accomodate the increase in number of supported shared ASM sessions." />
+     </key>
+     <key name="MAX_CLASH_GROUPS_OBJECTS" type="INTEGER" value="8">
+	 <comment date="2016/10/06 15:47:00" text="increasing the max clash group objects accomodate the increase in number of supported shared ASM sessions." />
+     </key>
+    </section>
+    <section name="ATMLIB_MEMORY_SECTION">
+     <key name="POOL_SIZE" type="INTEGER" value="117232">
+         <comment date="2016/05/05 15:47:00" text="Increasing the ATMLib memory pool to accomodate the increase in max context objects." />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="EE_64BIT_GATEWAY">
+    <file name="atm.cfg">
+     <section name="SYSTEMUTIL_THREAD">
+      <key name="ATM_MAIN_THREAD_STACKSIZE" type="INTEGER" value="20480">
+      </key>
+     </section>
+    </file>
+    <file name="atmlib.cfg">
+     <section name="SYSTEMUTIL_THREAD">
+      <key name="ATMLIB_THREAD_STACKSIZE" type="INTEGER" value="20480">
+      </key>
+      <key name="DPE_THREAD_STACKSIZE" type="INTEGER" value="20480">
+      </key>
+      <key name="CAMPMAN_THREAD_STACKSIZE" type="INTEGER" value="20480">
+      </key>
+      <key name="CARMAN_THREAD_STACKSIZE" type="INTEGER" value="20480">
+      </key>
+     </section>
+    </file>
+   </profile>
+ </profiles>
+ <builds>
+ </builds>
+</fusion_config_database>

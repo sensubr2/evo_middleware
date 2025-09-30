@@ -1,0 +1,103 @@
+BEK_TARGET=BLD_TCH_HMG_BCM7278_ARM_LNUX_SKYMX_01
+TOOLCHAIN_PATH=../BLD_TCH_HMG_BCM7278_ARM_LNUX_SKYMX_01/platform_cfg/linux/compiler/stbgcc-6.3-1.2/bin/
+CC_PREFIX=aarch64-unknown-linux-gnueabi-
+QT_DIR=../qtqml_libs/TCH_HMG_BCM7278_ARM_LNUX_SKYMX_01/release-qt/NDS/
+PLATFORM_PATH=../BLD_TECHNICOLOR_HMG_BCM7278_MIPS4K_LNUX_SKYMX_01/platform_cfg/linux
+
+TOOL_CHAIN:=$(TOOLCHAIN_PATH)
+CC:=$(TOOL_CHAIN)$(CC_PREFIX)g++
+CXX:=$(CC)
+RM:=rm
+OUTPUT_DIR:= ./build/$(BEK_TARGET)
+
+COMPONENT_O_BT_HELPER_FILES += $(patsubst %.cpp,%.o,$(wildcard ./src/bluez5/src/*.cpp))
+COMPONENT_O_BT_HELPER_FILES += $(patsubst %.cpp,%.o,$(wildcard ./src/helper/*.cpp))
+COMPONENT_O_BT_HELPER_FILES += $(patsubst %.cpp,%.o,$(wildcard ./test/*.cpp))
+COMPONENT_O_BT_HELPER_FILES += $(patsubst %.c,%.o,$(wildcard ./src/bluez5/src/*.c))
+COMPONENT_O_BT_HELPER_FILES += $(patsubst %.c,%.o,$(wildcard ./src/helper/*.c))
+COMPONENT_O_BT_HELPER_FILES += $(patsubst %.c,%.o,$(wildcard ./test/*.c))
+OBJECT_BT_HELPER_FILES := $(addprefix $(OUTPUT_DIR)/, $(COMPONENT_O_BT_HELPER_FILES))
+
+PROXY_AND_ADAPTER_FILES=./src/bluez5/inc/DBusObjectManagerProxy.hpp
+PROXY_AND_ADAPTER_FILES+=./src/bluez5/inc/Device1_v5_50_Proxy.hpp
+PROXY_AND_ADAPTER_FILES+=./src/bluez5/inc/Adapter1_v5_50_Proxy.hpp
+PROXY_AND_ADAPTER_FILES+=./src/bluez5/inc/AgentManager1_v5_50_Proxy.hpp
+PROXY_AND_ADAPTER_FILES+=./src/bluez5/inc/Agent1_v5_50_Adaptor.hpp
+PROXY_AND_ADAPTER_FILES+=./src/bluez5/inc/Battery1_v5_50_Proxy.hpp
+
+#CFLAGS += -DXBT_ENABLE_SPP -DXBT_DEBUG -fPIC
+CFLAGS += -DXBT_DEBUG -DXBT_ENABLE_BATTERY_SERVICE -fPIC  -fpermissive
+CXXFLAGS += -std=c++11
+
+INCS = -I./inc -I./src/include -I./src/bluez5/inc -I./inc/dbus-1.0 -I$(QT_DIR)/include/dbus-1.0 -I$(QT_DIR)/include/dbus-c++-1 \
+-I$(QT_DIR)/lib/dbus-1.0/include -I$(PLATFORM_PATH)/inc/CDI_INC/include
+
+LDFLAGS = -L$(QT_DIR)/lib
+
+$(warning "--------------------------------------------------------------------------------------------------")
+$(warning "COMPONENT_O_BT_HELPER_FILES =$(COMPONENT_O_BT_HELPER_FILES)")
+$(warning "--------------------------------------------------------------------------------------------------")
+
+.PHONY:all clean
+
+all: env convert_xml_to_cpp $(OUTPUT_DIR)/libxbt.so bek
+	@echo "Done"
+	
+	 
+bek:
+	$(CC) $(OUTPUT_DIR)/libxbt.so -o $(OUTPUT_DIR)/bek $(LDFLAGS) -lpthread -ldbus-1 -ldbus-c++-1 -lexpat 
+
+
+libxbt.a: $(OUTPUT_DIR)/libxbt.so
+
+
+$(OUTPUT_DIR)/libxbt.so: $(OBJECT_BT_HELPER_FILES)
+	mkdir -p $(dir $@)
+	cp $(QT_DIR)/lib/libdbus-c++-1.* $(OUTPUT_DIR)
+	$(CC) -shared -fPIC -ldl -o $@ $(OBJECT_BT_HELPER_FILES)
+
+$(OUTPUT_DIR)/%.o:%.c
+	mkdir -p $(dir $@)
+	echo Building $@
+	$(CC) $(MAKE_ARGS) $(CFLAGS) $(INCS) -c -MD $^ -o $@
+
+$(OUTPUT_DIR)/%.o:%.cpp
+	mkdir -p $(dir $@)
+	@echo Building $@	
+	$(CXX) $(MAKE_ARGS) $(CFLAGS) $(CXXFLAGS) $(INCS) -c -MD $^ -o $@
+
+convert_xml_to_cpp:  $(PROXY_AND_ADAPTER_FILES)
+
+./src/bluez5/inc/DBusObjectManagerProxy.hpp: ./src/bluez5/inc/DBusObjectManager.xml
+	@echo "Generating header file from bthelper DBusObjectManager.xml xml for libdbusc++ $< ..."
+	$(QT_DIR)/bin/dbusxx-xml2cpp $^ --proxy=$@
+
+./src/bluez5/inc/Device1_v5_50_Proxy.hpp: ./src/bluez5/inc/org_bluez_Device1.xml
+	@echo "Generating header file from bthelper org_bluez_Device1.xml xml for libdbusc++ $< ..."
+	$(QT_DIR)/bin/dbusxx-xml2cpp $^ --proxy=$@
+
+./src/bluez5/inc/Adapter1_v5_50_Proxy.hpp: ./src/bluez5/inc/org_bluez_Adapter1.xml
+	@echo "Generating header file from bthelper org_bluez_Adapter1.xml xml for libdbusc++ $< ..."
+	$(QT_DIR)/bin/dbusxx-xml2cpp $^ --proxy=$@
+
+./src/bluez5/inc/AgentManager1_v5_50_Proxy.hpp: ./src/bluez5/inc/org_bluez_AgentManager1.xml
+	@echo "Generating header file from bthelper org_bluez_AgentManager1.xml for libdbusc++ $< ..."
+	$(QT_DIR)/bin/dbusxx-xml2cpp $^ --proxy=$@
+
+./src/bluez5/inc/Agent1_v5_50_Adaptor.hpp: ./src/bluez5/inc/org_bluez_Agent1.xml
+	@echo "Generating header file from bthelper org_bluez_Agent1.xml xml for libdbusc++ $< ..."
+	$(QT_DIR)/bin/dbusxx-xml2cpp $^ --adaptor=$@
+	
+./src/bluez5/inc/Battery1_v5_50_Proxy.hpp: ./src/bluez5/inc/org_bluez_Battery1.xml
+	@echo "Generating header file from bthelper org_bluez_Battery1.xml for libdbusc++ $< ..."
+	$(QT_DIR)/bin/dbusxx-xml2cpp $^ --proxy=$@
+	
+env: executeScript
+	
+executeScript:
+	@echo "Setting env variables through bek.sh ..."
+	. ./bek.sh
+	
+clean:
+	$(RM) -rf ./build
+

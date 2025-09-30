@@ -1,0 +1,227 @@
+<?signature DOM712M>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TDOM712MethodInfo>
+<?dict-hash-size 79>
+    
+%#ifdef SLIM_CONFIG_LOOM
+%#include <slim/www/loom_dom.h>
+%#else /* start !SLIM_CONFIG_LOOM */
+%#include <slim/www/dom.h>
+%#endif /* end !SLIM_CONFIG_LOOM */
+%
+%void TDOMModuleEntry_SetDOM712IFNameTable(TDOMModuleEntry *self);
+%void TDOMModuleEntry_SetDOM712MethodProcTable(TDOMModuleEntry *self);
+%
+@#include <slim/private/www/dombind.h>
+@#include <slim/private/token/domc.h>
+
+@#ifdef SLIM_CONFIG_DOM
+
+%struct TDOM712IFInfo_ {
+%    slim_int fNodeType;
+%    slim_int fBaseIFType;
+%    slim_int fChildren[1];
+%};
+%typedef struct TDOM712IFInfo_ TDOM712IFInfo;
+%extern SLIM_ROM TDOM712IFInfo gSlim_DOM712IFInfo[];
+
+@SLIM_ROM TDOM712IFInfo gSlim_DOM712IFInfo[] = {
+@    {-1, -1, {0x00000001}},	/* ArrayBuffer */
+@    {-1, -1, {0x00000ffe}},	/* ArrayBufferView */
+@    {-1, SLIM_DOM712_IF_ArrayBufferView, {0x00000004}},	/* Int8Array */
+@    {-1, SLIM_DOM712_IF_ArrayBufferView, {0x00000008}},	/* Uint8Array */
+@    {-1, SLIM_DOM712_IF_ArrayBufferView, {0x00000010}},	/* Int16Array */
+@    {-1, SLIM_DOM712_IF_ArrayBufferView, {0x00000020}},	/* Uint16Array */
+@    {-1, SLIM_DOM712_IF_ArrayBufferView, {0x00000040}},	/* Int32Array */
+@    {-1, SLIM_DOM712_IF_ArrayBufferView, {0x00000080}},	/* Uint32Array */
+@    {-1, SLIM_DOM712_IF_ArrayBufferView, {0x00000100}},	/* WebGLFloatArray */
+@    {-1, SLIM_DOM712_IF_ArrayBufferView, {0x00000200}},	/* Float32Array */
+@    {-1, SLIM_DOM712_IF_ArrayBufferView, {0x00000400}},	/* Float64Array */
+@    {-1, SLIM_DOM712_IF_ArrayBufferView, {0x00000800}},	/* DataView */
+@    {-1, -1, {0x00001000}},	/* WebGLContextAttributes */
+@    {-1, -1, {0x000fe000}},	/* WebGLObject */
+@    {-1, SLIM_DOM712_IF_WebGLObject, {0x00004000}},	/* WebGLBuffer */
+@    {-1, SLIM_DOM712_IF_WebGLObject, {0x00008000}},	/* WebGLFramebuffer */
+@    {-1, SLIM_DOM712_IF_WebGLObject, {0x00010000}},	/* WebGLProgram */
+@    {-1, SLIM_DOM712_IF_WebGLObject, {0x00020000}},	/* WebGLRenderbuffer */
+@    {-1, SLIM_DOM712_IF_WebGLObject, {0x00040000}},	/* WebGLShader */
+@    {-1, SLIM_DOM712_IF_WebGLObject, {0x00080000}},	/* WebGLTexture */
+@    {-1, -1, {0x00100000}},	/* WebGLUniformLocation */
+@    {-1, -1, {0x00200000}},	/* WebGLActiveInfo */
+@    {-1, -1, {0x00400000}},	/* WebGLRenderingContext */
+@    {-1, SLIM_DOM0_IF_Event, {0x00800000}},	/* WebGLContextEvent */
+@};
+%struct TDOM712MethodInfo_ {
+%    TToken fBase;	/* must be the first field */
+%    slim_int fArgs;
+%    slim_int fFlags[1];
+%};
+%typedef struct TDOM712MethodInfo_ TDOM712MethodInfo;
+
+%slim_bool TDOM712MethodAttrInfo_CheckIF(slim_int* in_flags, slim_int in_iftype);
+
+@slim_bool TDOM712MethodAttrInfo_CheckIF(slim_int* in_flags, slim_int in_iftype)
+@{
+@   return (in_flags[in_iftype>>5] & (1 << (in_iftype & 0x1f)));
+@}
+
+@#endif /* SLIM_CONFIG_DOM */
+
+activeTexture	1, {0x00400000} /* WebGLRenderingContext */
+attachShader	2, {0x00400000} /* WebGLRenderingContext */
+bindAttribLocation	3, {0x00400000} /* WebGLRenderingContext */
+bindBuffer	2, {0x00400000} /* WebGLRenderingContext */
+bindFramebuffer	2, {0x00400000} /* WebGLRenderingContext */
+bindRenderbuffer	2, {0x00400000} /* WebGLRenderingContext */
+bindTexture	2, {0x00400000} /* WebGLRenderingContext */
+blendColor	4, {0x00400000} /* WebGLRenderingContext */
+blendEquation	1, {0x00400000} /* WebGLRenderingContext */
+blendEquationSeparate	2, {0x00400000} /* WebGLRenderingContext */
+blendFunc	2, {0x00400000} /* WebGLRenderingContext */
+blendFuncSeparate	4, {0x00400000} /* WebGLRenderingContext */
+bufferData	3, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext, WebGLRenderingContext */
+bufferSubData	3, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+checkFramebufferStatus	1, {0x00400000} /* WebGLRenderingContext */
+clear	1, {0x00400000} /* WebGLRenderingContext */
+clearColor	4, {0x00400000} /* WebGLRenderingContext */
+clearDepth	1, {0x00400000} /* WebGLRenderingContext */
+clearStencil	1, {0x00400000} /* WebGLRenderingContext */
+colorMask	4, {0x00400000} /* WebGLRenderingContext */
+compileShader	1, {0x00400000} /* WebGLRenderingContext */
+compressedTexImage2D	7, {0x00400000} /* WebGLRenderingContext */
+compressedTexSubImage2D	8, {0x00400000} /* WebGLRenderingContext */
+copyTexImage2D	8, {0x00400000} /* WebGLRenderingContext */
+copyTexSubImage2D	8, {0x00400000} /* WebGLRenderingContext */
+createBuffer	0, {0x00400000} /* WebGLRenderingContext */
+createFramebuffer	0, {0x00400000} /* WebGLRenderingContext */
+createProgram	0, {0x00400000} /* WebGLRenderingContext */
+createRenderbuffer	0, {0x00400000} /* WebGLRenderingContext */
+createShader	1, {0x00400000} /* WebGLRenderingContext */
+createTexture	0, {0x00400000} /* WebGLRenderingContext */
+cullFace	1, {0x00400000} /* WebGLRenderingContext */
+deleteBuffer	1, {0x00400000} /* WebGLRenderingContext */
+deleteFramebuffer	1, {0x00400000} /* WebGLRenderingContext */
+deleteProgram	1, {0x00400000} /* WebGLRenderingContext */
+deleteRenderbuffer	1, {0x00400000} /* WebGLRenderingContext */
+deleteShader	1, {0x00400000} /* WebGLRenderingContext */
+deleteTexture	1, {0x00400000} /* WebGLRenderingContext */
+depthFunc	1, {0x00400000} /* WebGLRenderingContext */
+depthMask	1, {0x00400000} /* WebGLRenderingContext */
+depthRange	2, {0x00400000} /* WebGLRenderingContext */
+detachShader	2, {0x00400000} /* WebGLRenderingContext */
+disable	1, {0x00400000} /* WebGLRenderingContext */
+disableVertexAttribArray	1, {0x00400000} /* WebGLRenderingContext */
+drawArrays	3, {0x00400000} /* WebGLRenderingContext */
+drawElements	4, {0x00400000} /* WebGLRenderingContext */
+enable	1, {0x00400000} /* WebGLRenderingContext */
+enableVertexAttribArray	1, {0x00400000} /* WebGLRenderingContext */
+finish	0, {0x00400000} /* WebGLRenderingContext */
+flush	0, {0x00400000} /* WebGLRenderingContext */
+framebufferRenderbuffer	4, {0x00400000} /* WebGLRenderingContext */
+framebufferTexture2D	5, {0x00400000} /* WebGLRenderingContext */
+frontFace	1, {0x00400000} /* WebGLRenderingContext */
+generateMipmap	1, {0x00400000} /* WebGLRenderingContext */
+getActiveAttrib	2, {0x00400000} /* WebGLRenderingContext */
+getActiveUniform	2, {0x00400000} /* WebGLRenderingContext */
+getAttachedShaders	1, {0x00400000} /* WebGLRenderingContext */
+getAttribLocation	2, {0x00400000} /* WebGLRenderingContext */
+getBufferParameter	2, {0x00400000} /* WebGLRenderingContext */
+getContextAttributes	0, {0x00400000} /* WebGLRenderingContext */
+getError	0, {0x00400000} /* WebGLRenderingContext */
+getExtension	1, {0x00400000} /* WebGLRenderingContext */
+getFloat32	2, {0x00000800} /* DataView */
+getFloat64	2, {0x00000800} /* DataView */
+getFramebufferAttachmentParameter	3, {0x00400000} /* WebGLRenderingContext */
+getInt16	2, {0x00000800} /* DataView */
+getInt32	2, {0x00000800} /* DataView */
+getInt8	1, {0x00000800} /* DataView */
+getParameter	1, {0x00400000} /* WebGLRenderingContext */
+getProgramInfoLog	1, {0x00400000} /* WebGLRenderingContext */
+getProgramParameter	2, {0x00400000} /* WebGLRenderingContext */
+getRenderbufferParameter	2, {0x00400000} /* WebGLRenderingContext */
+getShaderInfoLog	1, {0x00400000} /* WebGLRenderingContext */
+getShaderParameter	2, {0x00400000} /* WebGLRenderingContext */
+getShaderSource	1, {0x00400000} /* WebGLRenderingContext */
+getSupportedExtensions	0, {0x00400000} /* WebGLRenderingContext */
+getTexParameter	2, {0x00400000} /* WebGLRenderingContext */
+getUint16	2, {0x00000800} /* DataView */
+getUint32	2, {0x00000800} /* DataView */
+getUint8	1, {0x00000800} /* DataView */
+getUniform	2, {0x00400000} /* WebGLRenderingContext */
+getUniformLocation	2, {0x00400000} /* WebGLRenderingContext */
+getVertexAttrib	2, {0x00400000} /* WebGLRenderingContext */
+getVertexAttribOffset	2, {0x00400000} /* WebGLRenderingContext */
+hint	2, {0x00400000} /* WebGLRenderingContext */
+initWebGLContextEvent	4, {0x00800000} /* WebGLContextEvent */
+isBuffer	1, {0x00400000} /* WebGLRenderingContext */
+isContextLost	0, {0x00400000} /* WebGLRenderingContext */
+isEnabled	1, {0x00400000} /* WebGLRenderingContext */
+isFramebuffer	1, {0x00400000} /* WebGLRenderingContext */
+isProgram	1, {0x00400000} /* WebGLRenderingContext */
+isRenderbuffer	1, {0x00400000} /* WebGLRenderingContext */
+isShader	1, {0x00400000} /* WebGLRenderingContext */
+isTexture	1, {0x00400000} /* WebGLRenderingContext */
+lineWidth	1, {0x00400000} /* WebGLRenderingContext */
+linkProgram	1, {0x00400000} /* WebGLRenderingContext */
+pixelStorei	2, {0x00400000} /* WebGLRenderingContext */
+polygonOffset	2, {0x00400000} /* WebGLRenderingContext */
+readPixels	7, {0x00400000} /* WebGLRenderingContext */
+renderbufferStorage	4, {0x00400000} /* WebGLRenderingContext */
+sampleCoverage	2, {0x00400000} /* WebGLRenderingContext */
+scissor	4, {0x00400000} /* WebGLRenderingContext */
+set	1, {0x000007fc} /* Int8Array, Int8Array, Int8Array, Uint8Array, Uint8Array, Uint8Array, Int16Array, Int16Array, Int16Array, Uint16Array, Uint16Array, Uint16Array, Int32Array, Int32Array, Int32Array, Uint32Array, Uint32Array, Uint32Array, WebGLFloatArray, WebGLFloatArray, WebGLFloatArray, Float32Array, Float32Array, Float32Array, Float64Array, Float64Array, Float64Array */
+setFloat32	3, {0x00000800} /* DataView */
+setFloat64	3, {0x00000800} /* DataView */
+setInt16	3, {0x00000800} /* DataView */
+setInt32	3, {0x00000800} /* DataView */
+setInt8	2, {0x00000800} /* DataView */
+setUint16	3, {0x00000800} /* DataView */
+setUint32	3, {0x00000800} /* DataView */
+setUint8	2, {0x00000800} /* DataView */
+shaderSource	2, {0x00400000} /* WebGLRenderingContext */
+stencilFunc	3, {0x00400000} /* WebGLRenderingContext */
+stencilFuncSeparate	4, {0x00400000} /* WebGLRenderingContext */
+stencilMask	1, {0x00400000} /* WebGLRenderingContext */
+stencilMaskSeparate	2, {0x00400000} /* WebGLRenderingContext */
+stencilOp	3, {0x00400000} /* WebGLRenderingContext */
+stencilOpSeparate	4, {0x00400000} /* WebGLRenderingContext */
+subarray	2, {0x000007fc} /* Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array, WebGLFloatArray, Float32Array, Float64Array */
+texImage2D	6, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext, WebGLRenderingContext, WebGLRenderingContext, WebGLRenderingContext */
+texParameterf	3, {0x00400000} /* WebGLRenderingContext */
+texParameteri	3, {0x00400000} /* WebGLRenderingContext */
+texSubImage2D	7, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext, WebGLRenderingContext, WebGLRenderingContext, WebGLRenderingContext */
+toString	0, {0x00ffffff} /* ArrayBuffer, ArrayBufferView, Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array, WebGLFloatArray, Float32Array, Float64Array, DataView, WebGLContextAttributes, WebGLObject, WebGLBuffer, WebGLFramebuffer, WebGLProgram, WebGLRenderbuffer, WebGLShader, WebGLTexture, WebGLUniformLocation, WebGLActiveInfo, WebGLRenderingContext, WebGLContextEvent */
+uniform1f	2, {0x00400000} /* WebGLRenderingContext */
+uniform1fv	2, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+uniform1i	2, {0x00400000} /* WebGLRenderingContext */
+uniform1iv	2, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+uniform2f	3, {0x00400000} /* WebGLRenderingContext */
+uniform2fv	2, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+uniform2i	3, {0x00400000} /* WebGLRenderingContext */
+uniform2iv	2, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+uniform3f	4, {0x00400000} /* WebGLRenderingContext */
+uniform3fv	2, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+uniform3i	4, {0x00400000} /* WebGLRenderingContext */
+uniform3iv	2, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+uniform4f	5, {0x00400000} /* WebGLRenderingContext */
+uniform4fv	2, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+uniform4i	5, {0x00400000} /* WebGLRenderingContext */
+uniform4iv	2, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+uniformMatrix2fv	3, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+uniformMatrix3fv	3, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+uniformMatrix4fv	3, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+useProgram	1, {0x00400000} /* WebGLRenderingContext */
+validateProgram	1, {0x00400000} /* WebGLRenderingContext */
+valueOf	0, {0x00ffffff} /* ArrayBuffer, ArrayBufferView, Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array, WebGLFloatArray, Float32Array, Float64Array, DataView, WebGLContextAttributes, WebGLObject, WebGLBuffer, WebGLFramebuffer, WebGLProgram, WebGLRenderbuffer, WebGLShader, WebGLTexture, WebGLUniformLocation, WebGLActiveInfo, WebGLRenderingContext, WebGLContextEvent */
+vertexAttrib1f	2, {0x00400000} /* WebGLRenderingContext */
+vertexAttrib1fv	2, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+vertexAttrib2f	3, {0x00400000} /* WebGLRenderingContext */
+vertexAttrib2fv	2, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+vertexAttrib3f	4, {0x00400000} /* WebGLRenderingContext */
+vertexAttrib3fv	2, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+vertexAttrib4f	5, {0x00400000} /* WebGLRenderingContext */
+vertexAttrib4fv	2, {0x00400000} /* WebGLRenderingContext, WebGLRenderingContext */
+vertexAttribPointer	6, {0x00400000} /* WebGLRenderingContext */
+viewport	4, {0x00400000} /* WebGLRenderingContext */

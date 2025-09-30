@@ -1,0 +1,39 @@
+/**/#
+/**/#ident      "@(#)MHWNETWORK/h/net/h/mhwcore/net/Smakefile	$Revision: 1.1 $	$Date: 2004/01/30 19:09:44 $	Canal+Technologies"
+/**/#
+
+SFI= \
+	ethernet.h	\
+	hostcache.h	\
+	if_arc.h 	\
+	if_arp.h 	\
+	if_dl.h 	\
+	if.h 		\
+	if_llc.h 	\
+	if_types.h 	\
+	if_var.h 	\
+	intrq.h 	\
+	iso88025.h 	\
+	net_osdep.h 	\
+	radix.h 	\
+	route.h
+
+SFL=	\
+	bpfdesc.h	\
+	bpf.h		\
+	bridge.h	\
+	if_media.h	\
+	if_ppp.h	\
+	if_pppvar.h	\
+	if_slvar.h	\
+	ppp_comp.h	\
+	ppp_defs.h	\
+	raw_cb.h	\
+	slcompress.h	\
+	slip.h		\
+	zlib.h
+
+
+Install($(SFI),$(INST_INCFLAGS),$(INCLUDEDIR)/mhwcore/net)
+
+Source(h,$(SFI) $(SFL))

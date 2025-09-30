@@ -1,0 +1,66 @@
+<html>
+<head>
+<title>Caption</title>
+<SCRIPT TYPE="text/javascript">
+
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+
+function handleError(message, url, line, type)
+{
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+
+</head>
+
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+<H1>1.1.13.5 Caption Tag </H1>
+
+<p>
+
+The "caption" 'Monthly savings' tag is inserted immediately after the "table" tag. You can specify only one caption per table. Usually the caption will be centered above the table.
+
+</p>
+
+<table border="1">
+  <caption>Monthly savings</caption>
+  <tr>
+    <th>Month</th>
+    <th>Savings</th>
+  </tr>
+  <tr>
+    <td>January</td>
+    <td>$100</td>
+  </tr>
+  <tr>
+    <td>February</td>
+    <td>$50</td>
+  </tr>
+</table>
+<P>Return to <A id="prevId" HREF="index.htm">Previous Index</A></P>
+</body>
+
+</html>
+
+
+

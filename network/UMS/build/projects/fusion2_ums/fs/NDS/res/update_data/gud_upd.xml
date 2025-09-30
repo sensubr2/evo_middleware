@@ -1,0 +1,8 @@
+<vx:updateData xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:vx="urn:schemas-nds-com:metadata-1-0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<vx:objUpdate objID="BOOK:2:4:5" updateID="1" objParentID="2">
+<dc:title>Weather</dc:title>
+<dc:description>Today&apos;s weather</dc:description>
+</vx:objUpdate>
+</vx:updateData>
+
+

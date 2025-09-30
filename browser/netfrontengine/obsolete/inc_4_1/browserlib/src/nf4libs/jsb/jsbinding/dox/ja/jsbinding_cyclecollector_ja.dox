@@ -1,0 +1,81 @@
+﻿/* -*- mode: c; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * vim: set sw=4 et :
+ *
+ * Copyright(c) 2009-2010 ACCESS CO., LTD. All rights reserved.
+ *
+ */
+
+/**
+@defgroup jsbinding_cyclecollector サイクルコレクタ
+@ingroup jsbinding
+
+@section jsbinding_cyclecollector サイクルコレクタ
+@subsection jsbinding_cyclecollector_introduction サイクルコレクタとは？
+参照カウンタ方式のガーベジコレクションにおいて、参照されなくなった循環参照を検出して不要になったオブジェクトを開放する手法の１つ
+
+@subsection jsbinding_cyclecollector_introduction_sample 循環参照が発生する例
+
+<table class="acsTable">
+<tr><td>
+@verbatim
+nivFNode *parent, *child;
+
+parent = nivFNode_New();
+child = nivFNode_New();
+nivFNode_AppendChild(parent, child);
+// AppendChild により parent/child 間の相互参照が発生する(Figure 1)
+nivFNode_DelRef(child);
+nivFNode_DelRef(parent);
+// parent, child が使用されなくなっても parent/child の参照カウントが 0 にならないため開放されない(Figure 2)
+// サイクルコレクタはこのようなオブジェクトを検出して解放する
+@endverbatim
+</td>
+<td>
+@image html jsbinding-cyclecollector-introduction.png
+</td></tr>
+</table>
+
+@section jsbinding_cyclecollector_implementation サイクルコレクタの実装
+各クラスが実装しなければならないメソッドについて説明する
+
+http://hqweb1.access.co.jp/hq/nfbinfo/xoops/modules/nf4devwiki/?ReviewWiki%2FNF4Task%2F0151967#g9e16dd6
+
+@section jsbinding_cyclecollector_debug サイクルコレクタのデバッグ
+サイクルコレクタのデバッグ方法について説明する
+
+http://hqweb1.access.co.jp/hq/nfbinfo/xoops/modules/nf4devwiki/?ReviewWiki%2FNF4Task%2F0151967#w83b4d22
+
+@section jsbinding_cyclecollector_example 例
+
+@subsection jsbinding_cyclecollector_badexample1 よくない例１
+
+関数名と関数のふるまいに食い違いがあるケース
+- New 関数であるにも関わらず New 関数内部で DelRef を呼んでしまっているので使用者が DelRef を呼ぶと参照カウンタがアンダーフローする。
+
+- [基本的な修正方針] (*) を削除して呼び出し側が DelRef を行うようにする
+- [その他の修正方針] 関数名を変更し、呼び出し側が DelRef を行わなくてよいことが分かるようにする
+
+@verbatim
+nivFXXX *
+nivFXXX_New(FXXX *in_parent)
+{
+    nivFXXX *object;
+    
+    object = FXXX_New();
+    FXXX_Append(in_parent, object); // in_parent <-> object 間に相互参照が作られる
+    FXXX_DelRef(object); // (*)
+    return object;
+}
+@endverbatim
+
+@par 参考
+- ttp://www.research.ibm.com/people/d/dfb/papers/Bacon01Concurrent.pdf
+- 言語の GC 機能と参照カウント
+ - ttp://d.hatena.ne.jp/moriyoshi/20080528/1211955227
+ - ttp://d.hatena.ne.jp/moriyoshi/20080531/1212258968
+ - ttp://d.hatena.ne.jp/moriyoshi/20090728/1248775873
+- http://hqweb1.access.co.jp/hq/nfbinfo/xoops/modules/nf4devwiki/?Personal%2FMasakazu.Hayatsu%2FStudy%2FGC
+- http://pieris1.access.co.jp/tracker/main/view.php?id=142661
+- http://pieris1.access.co.jp/tracker/main/view.php?id=151967
+
+ */

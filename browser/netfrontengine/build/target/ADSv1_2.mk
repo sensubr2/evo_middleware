@@ -1,0 +1,47 @@
+
+AR = ar
+
+LIB_DIR=.
+OBJ_DIR=.
+SRC_DIR=.
+
+Build: ${LIB_DIR}/libnetfrontengine.lib
+
+CC = k:/ADSv1_2/Bin/tcc.exe
+CXX= k:/ADSv1_2/Bin/tcpp.exe
+LD = k:/ADSv1_2/Bin/armlink.exe
+AR = k:/ADSv1_2/Bin/armar.exe -create
+
+#CC = /vobs/MHC_TOOLCHAINS_ARM/ADSv1_2/Bin/tcc.exe
+#CXX= /vobs/MHC_TOOLCHAINS_ARM/ADSv1_2/Bin/tcpp.exe
+#LD = /vobs/MHC_TOOLCHAINS_ARM/ADSv1_2/Bin/armlink.exe
+#AR = /vobs/MHC_TOOLCHAINS_ARM/ADSv1_2/Bin/armar.exe -create
+
+PLATFORM_FLAGS := -zas1 -Wd -cpu ARM926EJ-S -zo -zc -fy -c -apcs /noswst/inter -fpu softfpa -li -D_ARM9 -Ospace -O1 -Ono_data_reorder -Ec -Ep -DMIPS
+ 
+ 
+DEFS := ${NF_DEF}
+
+INCS := ${INCS} ${NF_INCLUDE_H_FILES}
+
+CFLAGS   := ${CFLAGS} ${PLATFORM_FLAGS} ${DEFS} ${INCS}
+CXXFLAGS := ${CXXFLAGS} ${DEFS} ${PLATFORM_FLAGS}
+NFENGINE_SRCS := ${NF_SOURCE_C_FILES}
+
+NFENGINE_OBJS := $(addprefix ${OBJ_DIR}, $(addsuffix .o, $(basename ${NFENGINE_SRCS})))
+NFENGINE_DEPS := $(addprefix ${OBJ_DIR}, $(addsuffix .deps, $(basename ${NFENGINE_SRCS})))
+
+-include ${NFENGINE_DEPS}
+
+${OBJ_DIR}/%.o : %.c 
+	/bin/sh create_dir.sh $@ $<
+	#gcc -MM -g -static  -DPAT_PMT_NOTIFICATION -DENABLE_XTV6_SUPPORT -DPURCHASE_DATA_WITH_BUNDLE -DWENZHOU -DAPI=40 -DHDI=40 -DCPU_LITTLE_ENDIAN -DAPI=40 -DMIPS -DEXCLUDE_DEPRECATED_API -DTEMP_TIME_STUFF -DNO_INADDR_ANY -DNO_STRNCAT -DIPC_ENABLE_SOCKETS -DRETURN_PATH_SUPPORTED -DRETURN_PATH_SUPPORTED -DIVG_CA4ITV_STUBS -DIVG_SSF_STUBS -DPHASE5 -DCAQUERY -DCHECK_PIN -DIVG_BMAIL_STUBS -DGETURIDATA -DIVG_GETUSERPROFILE_SUPPORT -DSCTVZapper -D_ARM9 ${INCS} -MT $@ $< -o $(addsuffix .deps, $(basename $@))
+	$(CC) -zas1 -Wd -cpu ARM926EJ-S -zo -zc -fy -c -apcs /noswst/inter -fpu softfpa -li -D_ARM9 -Ospace -O1 -Ono_data_reorder -Ec -Ep  -DPAT_PMT_NOTIFICATION -DENABLE_XTV6_SUPPORT -DPURCHASE_DATA_WITH_BUNDLE -DWENZHOU -DAPI=40 -DHDI=40 -DCPU_LITTLE_ENDIAN -DAPI=40 -DMIPS -DEXCLUDE_DEPRECATED_API -DSLIM_WWWPIXMAP_SCANLINEALIGN=2 -DTEMP_TIME_STUFF -DNO_INADDR_ANY -DNO_STRNCAT -DIPC_ENABLE_SOCKETS -DRETURN_PATH_SUPPORTED -DRETURN_PATH_SUPPORTED -DIVG_CA4ITV_STUBS -DIVG_SSF_STUBS -DPHASE5 -DCAQUERY -DCHECK_PIN -DIVG_BMAIL_STUBS -DGETURIDATA -DIVG_GETUSERPROFILE_SUPPORT -DSCTVZapper -D_ARM9 ${INCS} $< -o $@
+
+
+${LIB_DIR}/libnetfrontengine.lib : ${NFENGINE_OBJS} 
+	@echo
+	@echo Linking $@...
+	/bin/sh gen_arm_lib.sh ${LIB_DIR}/libnetfrontengine ${AR} ${NFENGINE_OBJS} 
+
+

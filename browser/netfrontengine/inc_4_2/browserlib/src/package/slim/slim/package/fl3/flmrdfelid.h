@@ -1,0 +1,53 @@
+/*
+	flmrdfelid.h
+	Copyright(c) 2007 ACCESS CO., LTD.
+	All rights are reserved by ACCESS CO., LTD., whether the whole or
+	part of the source code including any modifications.
+*/
+
+/* $Header: $ */
+
+/* DO NOT EDIT! This file is generated automagically. */
+
+#ifndef SLIM_TOKEN_FLMRDFELID_H
+#define SLIM_TOKEN_FLMRDFELID_H
+
+
+SLIM_BEGIN_C_LINKAGE
+
+enum {
+	SLIM_TKID_FLMRDFEL_Alt = 0,
+	SLIM_TKID_FLMRDFEL_Bag,
+	SLIM_TKID_FLMRDFEL_Description,
+	SLIM_TKID_FLMRDFEL_ID,
+	SLIM_TKID_FLMRDFEL_List,
+	SLIM_TKID_FLMRDFEL_Property,
+	SLIM_TKID_FLMRDFEL_RDF,
+	SLIM_TKID_FLMRDFEL_Seq,
+	SLIM_TKID_FLMRDFEL_Statement,
+	SLIM_TKID_FLMRDFEL_XMLLiteral,
+	SLIM_TKID_FLMRDFEL_about,
+	SLIM_TKID_FLMRDFEL_aboutEach,
+	SLIM_TKID_FLMRDFEL_aboutEachPrefix,
+	SLIM_TKID_FLMRDFEL_bagID,
+	SLIM_TKID_FLMRDFEL_dataType,
+	SLIM_TKID_FLMRDFEL_first,
+	SLIM_TKID_FLMRDFEL_li,
+	SLIM_TKID_FLMRDFEL_nil,
+	SLIM_TKID_FLMRDFEL_nodeID,
+	SLIM_TKID_FLMRDFEL_object,
+	SLIM_TKID_FLMRDFEL_parseType,
+	SLIM_TKID_FLMRDFEL_predicate,
+	SLIM_TKID_FLMRDFEL_resource,
+	SLIM_TKID_FLMRDFEL_rest,
+	SLIM_TKID_FLMRDFEL_subject,
+	SLIM_TKID_FLMRDFEL_value,
+	SLIM_TKID_FLMRDFEL_ENUMS
+};
+
+#define SLIM_TOKEN_FLMRDFEL_TOKENS SLIM_TKID_FLMRDFEL_ENUMS
+#define SLIM_TOKEN_FLMRDFEL_ENUMS SLIM_TKID_FLMRDFEL_ENUMS
+
+
+SLIM_END_C_LINKAGE
+#endif

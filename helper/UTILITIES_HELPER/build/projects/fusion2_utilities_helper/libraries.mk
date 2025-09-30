@@ -1,0 +1,2 @@
+LIBRARIES_MAKEDIR_utilities_helper_osi_api := helper_libraries/utilities_helper/src/
+LIBRARIES_OUTDIR_utilities_helper_osi_api  := helper_libraries/utilities_helper/lib

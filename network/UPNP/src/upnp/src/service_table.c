@@ -1,0 +1,1139 @@
+///////////////////////////////////////////////////////////////////////////
+//
+// Copyright (c) 2000-2003 Intel Corporation 
+// All rights reserved. 
+//
+// Redistribution and use in source and binary forms, with or without 
+// modification, are permitted provided that the following conditions are met: 
+//
+// * Redistributions of source code must retain the above copyright notice, 
+// this list of conditions and the following disclaimer. 
+// * Redistributions in binary form must reproduce the above copyright notice, 
+// this list of conditions and the following disclaimer in the documentation 
+// and/or other materials provided with the distribution. 
+// * Neither name of Intel Corporation nor the names of its contributors 
+// may be used to endorse or promote products derived from this software 
+// without specific prior written permission.
+// 
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS 
+// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT 
+// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR 
+// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL INTEL OR 
+// CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, 
+// EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, 
+// PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR 
+// PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY 
+// OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+// NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS 
+// SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+///////////////////////////////////////////////////////////////////////////
+
+/************************************************************************
+* Purpose: This file defines the functions for services. It defines 
+* functions for adding and removing services to and from the service table, 
+* adding and accessing subscription and other attributes pertaining to the 
+* service 
+************************************************************************/
+
+#include "config.h"
+#include "upnpapi.h"
+#include "service_table.h"
+
+#ifdef INCLUDE_DEVICE_APIS
+
+/************************************************************************
+*	Function :	copy_subscription
+*
+*	Parameters :
+*		subscription *in ;	Source subscription
+*		subscription *out ;	Destination subscription
+*
+*	Description :	Makes a copy of the subscription
+*
+*	Return : int ;
+*		HTTP_SUCCESS - On Sucess
+*
+*	Note :
+************************************************************************/
+int
+copy_subscription( subscription * in,
+                   subscription * out )
+{
+    int return_code = HTTP_SUCCESS;
+
+    memcpy( out->sid, in->sid, SID_SIZE );
+    out->sid[SID_SIZE] = 0;
+    out->eventKey = in->eventKey;
+    out->ToSendEventKey = in->ToSendEventKey;
+    out->expireTime = in->expireTime;
+    out->active = in->active;
+    if( ( return_code =
+          copy_URL_list( &in->DeliveryURLs, &out->DeliveryURLs ) )
+        != HTTP_SUCCESS )
+        return return_code;
+    out->next = NULL;
+    return HTTP_SUCCESS;
+}
+
+/************************************************************************
+*	Function :	RemoveSubscriptionSID
+*
+*	Parameters :
+*		Upnp_SID sid ;	subscription ID
+*		service_info * service ;	service object providing the list of
+*						subscriptions
+*
+*	Description :	Remove the subscription represented by the
+*		const Upnp_SID sid parameter from the service table and update 
+*		the service table.
+*
+*	Return : void ;
+*
+*	Note :
+************************************************************************/
+void
+RemoveSubscriptionSID( Upnp_SID sid,
+                       service_info * service )
+{
+    subscription *finger = service->subscriptionList;
+    subscription *previous = NULL;
+
+    while( finger ) {
+        if( !( strcmp( sid, finger->sid ) ) ) {
+            if( previous )
+                previous->next = finger->next;
+            else
+                service->subscriptionList = finger->next;
+            finger->next = NULL;
+            freeSubscriptionList( finger );
+            finger = NULL;
+            service->TotalSubscriptions--;
+        } else {
+            previous = finger;
+            finger = finger->next;
+        }
+    }
+
+}
+
+/************************************************************************
+*	Function :	GetSubscriptionSID
+*
+*	Parameters :
+*		Upnp_SID sid ;	subscription ID
+*		service_info * service ;	service object providing the list of
+*						subscriptions
+*
+*	Description :	Return the subscription from the service table 
+*		that matches const Upnp_SID sid value. 
+*
+*	Return : subscription * - Pointer to the matching subscription 
+*		node;
+*
+*	Note :
+************************************************************************/
+subscription *
+GetSubscriptionSID( const Upnp_SID sid, service_info * service )
+{
+    subscription *next = service->subscriptionList;
+    subscription *previous = NULL;
+    subscription *found = NULL;
+    struct timeval tv;
+
+    time_t current_time;
+
+    while( ( next ) && ( found == NULL ) ) {
+        if( !strcmp( next->sid, sid ) )
+            found = next;
+        else {
+            previous = next;
+            next = next->next;
+        }
+    }
+    if( found ) {
+        /*get the current_time */
+        gettimeofday(&tv, NULL);
+        current_time = tv.tv_sec;
+        if( ( found->expireTime != 0 )
+            && ( found->expireTime < current_time ) ) {
+            if( previous )
+                previous->next = found->next;
+            else
+                service->subscriptionList = found->next;
+            found->next = NULL;
+            freeSubscriptionList( found );
+            found = NULL;
+            service->TotalSubscriptions--;
+        }
+    }
+    return found;
+
+}
+
+/************************************************************************
+*	Function :	GetNextSubscription
+*
+*	Parameters :
+*		service_info * service ; service object providing the list of
+*						subscriptions
+*		subscription *current ;	current subscription object
+*
+*	Description :	Get current and valid subscription from the service 
+*		table.
+*
+*	Return : subscription * - Pointer to the next subscription node;
+*
+*	Note :
+************************************************************************/
+subscription * GetNextSubscription( service_info * service, subscription * current )
+{
+    time_t current_time;
+    subscription *next = NULL;
+    subscription *previous = NULL;
+    int notDone = 1;
+    struct timeval tv;
+
+    /* get the current_time */
+    gettimeofday(&tv, NULL);
+    current_time = tv.tv_sec;
+    while( ( notDone ) && ( current ) ) {
+        previous = current;
+        current = current->next;
+
+        if( current == NULL ) {
+            notDone = 0;
+            next = current;
+        } else
+            if( ( current->expireTime != 0 )
+                && ( current->expireTime < current_time ) ) {
+            previous->next = current->next;
+            current->next = NULL;
+            freeSubscriptionList( current );
+            current = previous;
+            service->TotalSubscriptions--;
+        } else if( current->active ) {
+            notDone = 0;
+            next = current;
+        }
+    }
+    return next;
+}
+
+/************************************************************************
+*	Function :	GetFirstSubscription
+*
+*	Parameters :
+*		service_info *service ;	service object providing the list of
+*						subscriptions
+*
+*	Description :	Gets pointer to the first subscription node in the 
+*		service table.
+*
+*	Return : subscription * - pointer to the first subscription node ;
+*
+*	Note :
+************************************************************************/
+subscription *GetFirstSubscription( service_info * service )
+{
+    subscription temp;
+    subscription *next = NULL;
+
+    temp.next = service->subscriptionList;
+    next = GetNextSubscription( service, &temp );
+    service->subscriptionList = temp.next;
+    //  service->subscriptionList=next;
+    return next;
+}
+
+/************************************************************************
+*	Function :	freeSubscription
+*
+*	Parameters :
+*		subscription * sub ;	subscription to be freed
+*
+*	Description :	Free's the memory allocated for storing the URL of 
+*		the subscription.
+*
+*	Return : void ;
+*
+*	Note :
+************************************************************************/
+void freeSubscription( subscription * sub )
+{
+    if( sub ) {
+        free_URL_list( &sub->DeliveryURLs );
+    }
+}
+
+/************************************************************************
+*	Function :	freeSubscriptionList
+*
+*	Parameters :
+*		subscription * head ;	head of the subscription list
+*
+*	Description :	Free's memory allocated for all the subscriptions 
+*		in the service table. 
+*
+*	Return : void ;
+*
+*	Note :
+************************************************************************/
+void
+freeSubscriptionList( subscription * head )
+{
+    subscription *next = NULL;
+
+    while( head ) {
+        next = head->next;
+        freeSubscription( head );
+        free( head );
+        head = next;
+    }
+}
+
+/************************************************************************
+*	Function :	FindServiceId
+*
+*	Parameters :
+*		service_table *table ;	service table
+*		const char * serviceId ;string representing the service id 
+*								to be found among those in the table	
+*		const char * UDN ;		string representing the UDN 
+*								to be found among those in the table	
+*
+*	Description :	Traverses through the service table and returns a 
+*		pointer to the service node that matches a known service  id 
+*		and a known UDN
+*
+*	Return : service_info * - pointer to the matching service_info node;
+*
+*	Note :
+************************************************************************/
+service_info *
+FindServiceId( service_table * table,
+               const char *serviceId,
+               const char *UDN )
+{
+    service_info *finger = NULL;
+
+    if( table ) {
+        finger = table->serviceList;
+        while( finger ) {
+            if( ( !strcmp( serviceId, finger->serviceId ) ) &&
+                ( !strcmp( UDN, finger->UDN ) ) ) {
+                return finger;
+            }
+            finger = finger->next;
+        }
+    }
+
+    return NULL;
+}
+
+/************************************************************************
+*	Function :	FindServiceEventURLPath
+*
+*	Parameters :
+*		service_table *table ;	service table
+*		char * eventURLPath ;	event URL path used to find a service 
+*								from the table  
+*
+*	Description :	Traverses the service table and finds the node whose
+*		event URL Path matches a know value 
+*
+*	Return : service_info * - pointer to the service list node from the 
+*		service table whose event URL matches a known event URL;
+*
+*	Note :
+************************************************************************/
+service_info *
+FindServiceEventURLPath( service_table * table,
+                         char *eventURLPath )
+{
+    service_info *finger = NULL;
+    uri_type parsed_url;
+    uri_type parsed_url_in;
+
+    if( ( table )
+        &&
+        ( parse_uri
+          ( eventURLPath, strlen( eventURLPath ), &parsed_url_in ) ) ) {
+
+        finger = table->serviceList;
+        while( finger ) {
+            if( finger->eventURL )
+            {
+                UpnpPrintf(UPNP_ALL, API, __FILE__, __LINE__,
+                    "found eventURL: %s\n",finger->eventURL);
+                if( ( parse_uri
+                      ( finger->eventURL, strlen( finger->eventURL ),
+                        &parsed_url ) ) ) {
+
+                    if( !token_cmp
+                        ( &parsed_url.pathquery,
+                          &parsed_url_in.pathquery ) )
+                        return finger;
+
+                }
+            finger = finger->next;
+          }
+        }
+    }
+
+    return NULL;
+}
+
+/************************************************************************
+*	Function :	FindServiceControlURLPath
+*
+*	Parameters :
+*		service_table * table ;	service table
+*		char * controlURLPath ;	control URL path used to find a service 
+*								from the table  
+*
+*	Description :	Traverses the service table and finds the node whose
+*		control URL Path matches a know value 
+*
+*	Return : service_info * - pointer to the service list node from the 
+*		service table whose control URL Path matches a known value;
+*
+*	Note :
+************************************************************************/
+service_info *
+FindServiceControlURLPath( service_table * table,
+                           const char *controlURLPath )
+{
+    service_info *finger = NULL;
+    uri_type parsed_url;
+    uri_type parsed_url_in;
+
+    if( ( table )
+        &&
+        ( parse_uri
+          ( controlURLPath, strlen( controlURLPath ),
+            &parsed_url_in ) ) ) {
+        finger = table->serviceList;
+        while( finger ) {
+            if( finger->controlURL )
+                if( ( parse_uri
+                      ( finger->controlURL, strlen( finger->controlURL ),
+                        &parsed_url ) ) ) {
+                    if( !token_cmp
+                        ( &parsed_url.pathquery,
+                          &parsed_url_in.pathquery ) )
+                        return finger;
+                }
+            finger = finger->next;
+        }
+    }
+
+    return NULL;
+
+}
+
+/************************************************************************
+*	Function :	printService
+*
+*	Parameters :
+*		service_info *service ;Service whose information is to be printed
+*		Upnp_LogLevel level ; Debug level specified to the print function
+*		Dbg_Module module ;	Debug module specified to the print function
+*
+*	Description :	For debugging purposes prints information from the 
+*		service passed into the function.
+*
+*	Return : void ;
+*
+*	Note :
+************************************************************************/
+#ifdef DEBUG
+void printService(
+    service_info *service,
+    Upnp_LogLevel level,
+    Dbg_Module module )
+{
+         if( service ) {
+         if( service->serviceType ){
+         UpnpPrintf( level, module, __FILE__, __LINE__,
+                     "serviceType: %s\n", service->serviceType );}
+         if( service->serviceId ){
+         UpnpPrintf( level, module, __FILE__, __LINE__, "serviceId: %s\n",
+                     service->serviceId );}
+         if( service->SCPDURL ){
+         UpnpPrintf( level, module, __FILE__, __LINE__, "SCPDURL: %s\n",
+                     service->SCPDURL ); }
+         if( service->controlURL ){
+         UpnpPrintf( level, module, __FILE__, __LINE__, "controlURL: %s\n",
+                     service->controlURL );}
+         if( service->eventURL ){
+         UpnpPrintf( level, module, __FILE__, __LINE__, "eventURL: %s\n",
+                     service->eventURL );}
+         if( service->UDN ){
+         UpnpPrintf( level, module, __FILE__, __LINE__, "UDN: %s\n\n",
+                     service->UDN );}
+         if( service->active ){
+         UpnpPrintf( level, module, __FILE__, __LINE__,
+                     "Service is active\n" );}
+         else{
+         UpnpPrintf( level, module, __FILE__, __LINE__,
+                     "Service is inactive\n" );
+         }
+     }
+}
+#endif
+
+/************************************************************************
+*	Function :	printServiceList
+*
+*	Parameters :
+*		service_info *service ;	Service whose information is to be printed
+*		Upnp_LogLevel level ;	Debug level specified to the print function
+*		Dbg_Module module ;	Debug module specified to the print function
+*
+*	Description :	For debugging purposes prints information of each 
+*		service from the service table passed into the function.
+*
+*	Return : void ;
+*
+*	Note :
+************************************************************************/
+#ifdef DEBUG
+void printServiceList(
+    service_info * service,
+    Upnp_LogLevel level,
+    Dbg_Module module )
+{
+    while( service ) {
+        if( service->serviceType ) {
+            UpnpPrintf( level, module, __FILE__, __LINE__,
+                "serviceType: %s\n", service->serviceType );
+        }
+        if( service->serviceId ) {
+            UpnpPrintf( level, module, __FILE__, __LINE__,
+                "serviceId: %s\n", service->serviceId );
+        }
+        if( service->SCPDURL ) {
+            UpnpPrintf( level, module, __FILE__, __LINE__,
+                "SCPDURL: %s\n", service->SCPDURL );
+        }
+        if( service->controlURL ) {
+            UpnpPrintf( level, module, __FILE__, __LINE__,
+                "controlURL: %s\n", service->controlURL );
+        }
+        if( service->eventURL ) {
+            UpnpPrintf( level, module, __FILE__, __LINE__,
+                "eventURL: %s\n", service->eventURL );
+        }
+        if( service->UDN ) {
+            UpnpPrintf( level, module, __FILE__, __LINE__,
+                "UDN: %s\n\n", service->UDN );
+        }
+        if( service->active ) {
+            UpnpPrintf( level, module, __FILE__, __LINE__,
+                "Service is active\n" );
+        } else {
+            UpnpPrintf( level, module, __FILE__, __LINE__,
+                "Service is inactive\n" );
+        }
+        service = service->next;
+    }
+}
+#endif
+
+/************************************************************************
+*	Function :	printServiceTable
+*
+*	Parameters :
+*		service_table * table ;	Service table to be printed
+*		Upnp_LogLevel level ;	Debug level specified to the print function
+*		Dbg_Module module ;	Debug module specified to the print function
+*
+*	Description :	For debugging purposes prints the URL base of the table
+*		and information of each service from the service table passed into 
+*		the function.
+*
+*	Return : void ;
+*
+*	Note :
+************************************************************************/
+#ifdef DEBUG
+void printServiceTable(
+    service_table * table,
+    Upnp_LogLevel level,
+    Dbg_Module module )
+{
+    UpnpPrintf( level, module, __FILE__, __LINE__,
+        "URL_BASE: %s\n", table->URLBase );
+    UpnpPrintf( level, module, __FILE__, __LINE__,
+        "Services: \n" );
+    printServiceList( table->serviceList, level, module );}
+#endif
+
+/************************************************************************
+*	Function :	freeService
+*
+*	Parameters :
+*		service_info *in ;	service information that is to be freed
+*
+*	Description :	Free's memory allocated for the various components 
+*		of the service entry in the service table.
+*
+*	Return : void ;
+*
+*	Note :
+************************************************************************/
+#ifdef UNUSED_UPNP_CODE
+void freeService( service_info * in )
+{
+    if( in ) {
+        if( in->serviceType )
+            SYSTEMUTIL_XML_FreeDOMString( in->serviceType, g_UPNP_context );
+
+        if( in->serviceId )
+            SYSTEMUTIL_XML_FreeDOMString( in->serviceId, g_UPNP_context );
+
+        if( in->SCPDURL )
+            free( in->SCPDURL );
+
+        if( in->controlURL )
+            free( in->controlURL );
+
+        if( in->eventURL )
+            free( in->eventURL );
+
+        if( in->UDN )
+            SYSTEMUTIL_XML_FreeDOMString( in->UDN, g_UPNP_context );
+
+        if( in->subscriptionList )
+            freeSubscriptionList( in->subscriptionList );
+
+        in->TotalSubscriptions = 0;
+        free( in );
+    }
+}
+#endif
+/************************************************************************
+*	Function :	freeServiceList
+*
+*	Parameters :
+*		service_info * head ;	Head of the service list to be freed
+*
+*	Description :	Free's memory allocated for the various components 
+*		of each service entry in the service table.
+*
+*	Return : void ;
+*
+*	Note :
+************************************************************************/
+void
+freeServiceList( service_info * head )
+{
+    service_info *next = NULL;
+
+    while( head ) {
+        if( head->serviceType )
+            SYSTEMUTIL_XML_FreeDOMString( head->serviceType, g_UPNP_context );
+        if( head->serviceId )
+            SYSTEMUTIL_XML_FreeDOMString( head->serviceId, g_UPNP_context );
+        if( head->SCPDURL )
+            free( head->SCPDURL );
+        if( head->controlURL )
+            free( head->controlURL );
+        if( head->eventURL )
+            free( head->eventURL );
+        if( head->UDN )
+            SYSTEMUTIL_XML_FreeDOMString( head->UDN, g_UPNP_context );
+        if( head->subscriptionList )
+            freeSubscriptionList( head->subscriptionList );
+
+        head->TotalSubscriptions = 0;
+        next = head->next;
+        free( head );
+        head = next;
+    }
+}
+
+/************************************************************************
+*	Function :	freeServiceTable
+*
+*	Parameters :
+*		service_table * table ;	Service table whose memory needs to be 
+*								freed
+*
+*	Description : Free's dynamic memory in table.
+*		(does not free table, only memory within the structure)
+*
+*	Return : void ;
+*
+*	Note :
+************************************************************************/
+void
+freeServiceTable( service_table * table )
+{
+    SYSTEMUTIL_XML_FreeDOMString( table->URLBase, g_UPNP_context );
+    freeServiceList( table->serviceList );
+    table->serviceList = NULL;
+    table->endServiceList = NULL;
+}
+
+/************************************************************************
+*	Function :	getElementValue
+*
+*	Parameters :
+*		SYSTEMUTIL_XML_Node_t node ;	Input node which provides the list of child
+*							nodes
+*
+*	Description :	Returns the clone of the element value
+*
+*	Return : DOMString ;
+*
+*	Note : value must be freed with DOMString_free
+************************************************************************/
+DOMString
+getElementValue( SYSTEMUTIL_XML_Node_t node )
+{
+    SYSTEMUTIL_XML_Node_t child = ( SYSTEMUTIL_XML_Node_t  ) SYSTEMUTIL_XML_Node_getFirstChild( node );
+    const DOMString temp = NULL;
+
+    if( ( child != 0 ) && ( SYSTEMUTIL_XML_Node_getNodeType( child ) == eTEXT_NODE ) ) {
+        temp = SYSTEMUTIL_XML_Node_getNodeValue( child );
+        return SYSTEMUTIL_XML_CloneDOMString( temp, g_UPNP_context );
+    } else {
+        return NULL;
+    }
+}
+
+/************************************************************************
+*	Function :	getSubElement
+*
+*	Parameters :
+*		const char *element_name ;	sub element name to be searched for
+*		SYSTEMUTIL_XML_Node_t node ;	Input node which provides the list of child
+*							nodes
+*		SYSTEMUTIL_XML_Node_t *out ;	Ouput node to which the matched child node is
+*							returned.
+*
+*	Description :	Traverses through a list of XML nodes to find the 
+*		node with the known element name.
+*
+*	Return : int ;
+*		1 - On Success
+*		0 - On Failure
+*
+*	Note :
+************************************************************************/
+int
+getSubElement( const char *element_name,
+               SYSTEMUTIL_XML_Node_t node,
+               SYSTEMUTIL_XML_Node_t * out )
+{
+
+    const DOMString NodeName = NULL;
+    int found = 0;
+
+    SYSTEMUTIL_XML_Node_t child = ( SYSTEMUTIL_XML_Node_t ) SYSTEMUTIL_XML_Node_getFirstChild( node );
+
+    ( *out ) = NULL;
+
+    while( ( child != NULL ) && ( !found ) ) {
+
+        switch ( SYSTEMUTIL_XML_Node_getNodeType( child ) ) {
+            case eELEMENT_NODE:
+
+                NodeName = SYSTEMUTIL_XML_Node_getNodeName( child );
+                if( !strcmp( (char *) NodeName, element_name ) ) {
+                    ( *out ) = child;
+                    found = 1;
+                    return found;
+                }
+                break;
+
+            default:
+                break;
+        }
+
+        child = ( SYSTEMUTIL_XML_Node_t ) SYSTEMUTIL_XML_Node_getNextSibling( child );
+    }
+
+    return found;
+}
+
+/************************************************************************
+*	Function :	getServiceList
+*
+*	Parameters :
+*		SYSTEMUTIL_XML_Node_t node ;	XML node information
+*		service_info **end ; service added is returned to the output
+*							parameter
+*		char * URLBase ;	provides Base URL to resolve relative URL 
+*
+*	Description :	Returns pointer to service info after getting the 
+*		sub-elements of the service info. 
+*
+*	Return : service_info * - pointer to the service info node ;
+*
+*	Note :
+************************************************************************/
+service_info *
+getServiceList( SYSTEMUTIL_XML_Node_t node,
+                service_info ** end,
+                char *URLBase )
+{
+    SYSTEMUTIL_XML_Node_t serviceList = NULL;
+    SYSTEMUTIL_XML_Node_t current_service = NULL;
+    SYSTEMUTIL_XML_Node_t UDN = NULL;
+
+    SYSTEMUTIL_XML_Node_t serviceType = NULL;
+    SYSTEMUTIL_XML_Node_t serviceId = NULL;
+    SYSTEMUTIL_XML_Node_t SCPDURL = NULL;
+    SYSTEMUTIL_XML_Node_t controlURL = NULL;
+    SYSTEMUTIL_XML_Node_t eventURL = NULL;
+    DOMString tempDOMString = NULL;
+    service_info *head = NULL;
+    service_info *current = NULL;
+    service_info *previous = NULL;
+    SYSTEMUTIL_XML_NodeList_t serviceNodeList = NULL;
+    uint32_t NumOfServices = 0U;
+    int i = 0;
+    int fail = 0;
+
+	DIAG_DECLARE_FUNCTION("getServiceList");
+
+    if( getSubElement( "UDN", node, &UDN ) &&
+        getSubElement( "serviceList", node, &serviceList ) ) {
+
+        serviceNodeList = SYSTEMUTIL_XML_Element_getElementsByTagName( ( SYSTEMUTIL_XML_Element_t )
+                                                            serviceList,
+                                                            (uint8_t *) "service" );
+
+        if( serviceNodeList != NULL ) {
+            NumOfServices = SYSTEMUTIL_XML_NodeList_length( serviceNodeList );
+            for( i = 0; i < NumOfServices; i++ ) {
+                current_service = SYSTEMUTIL_XML_NodeList_item( serviceNodeList, i );
+                fail = 0;
+
+                if( current ) {
+                    current->next = malloc( sizeof( service_info ) );
+
+                    previous = current;
+                    current = current->next;
+                } else {
+                    head = malloc( sizeof( service_info ) );
+                    current = head;
+                }
+
+                if( !current ) {
+                    freeServiceList( head );
+                    return NULL;
+                }
+
+                current->next = NULL;
+                current->controlURL = NULL;
+                current->eventURL = NULL;
+                current->serviceType = NULL;
+                current->serviceId = NULL;
+                current->SCPDURL = NULL;
+                current->active = 1;
+                current->subscriptionList = NULL;
+                current->TotalSubscriptions = 0;
+
+                if( !( current->UDN = getElementValue( UDN ) ) )
+                    fail = 1;
+
+                if( ( !getSubElement( "serviceType", current_service,&serviceType ) ) ||
+                    ( !( current->serviceType =  getElementValue( serviceType ) ) ) )
+                    fail = 1;
+
+                if( ( !getSubElement( "serviceId", current_service, &serviceId ) ) ||
+                    ( !( current->serviceId = getElementValue( serviceId ) ) ) )
+                    fail = 1;
+
+                if( ( !( getSubElement( "SCPDURL", current_service, &SCPDURL ) ) )
+                    || ( !( tempDOMString = getElementValue( SCPDURL ) ) ) ||
+                    ( !( current->SCPDURL = resolve_rel_url( URLBase, (char *) tempDOMString ) ) ) )
+                    fail = 1;
+
+                SYSTEMUTIL_XML_FreeDOMString( tempDOMString, g_UPNP_context );
+                tempDOMString = NULL;
+
+                if( ( !( getSubElement( "controlURL", current_service, &controlURL ) ) )
+                    ||( !( tempDOMString = getElementValue( controlURL ) ) ) ||
+                    ( !( current->controlURL = resolve_rel_url( URLBase, (char *) tempDOMString ) ) ) ) {
+                    UPNP_LOG_ERROR(("BAD OR MISSING CONTROL URL"));
+                    UPNP_LOG_ERROR(("CONTROL URL SET TO NULL IN SERVICE INFO"));
+                    current->controlURL = NULL;
+                    fail = 0;
+                }
+
+                SYSTEMUTIL_XML_FreeDOMString( tempDOMString, g_UPNP_context );
+                tempDOMString = NULL;
+
+                if( ( !( getSubElement( "eventSubURL", current_service, &eventURL ) ) )
+                    || ( !( tempDOMString = getElementValue( eventURL ) ) )||
+                    ( !( current->eventURL = resolve_rel_url( URLBase, (char *) tempDOMString ) ) ) ) {
+                    UPNP_LOG_ERROR(("BAD OR MISSING CONTROL URL"));
+                    UPNP_LOG_ERROR(("CONTROL URL SET TO NULL IN SERVICE INFO"));
+                    current->eventURL = NULL;
+                    fail = 0;
+                }
+
+                SYSTEMUTIL_XML_FreeDOMString( tempDOMString, g_UPNP_context );
+                tempDOMString = NULL;
+
+                if( fail ) {
+                    freeServiceList( current );
+
+                    if( previous )
+                        previous->next = NULL;
+                    else
+                        head = NULL;
+
+                    current = previous;
+                }
+
+            }
+
+            SYSTEMUTIL_XML_NodeList_free( serviceNodeList );
+        }
+
+        ( *end ) = current;
+
+        return head;
+    } else
+        return NULL;
+
+}
+
+/************************************************************************
+*	Function :	getAllServiceList
+*
+*	Parameters :
+*		SYSTEMUTIL_XML_Node_t node ;	XML node information
+*		char * URLBase ;	provides Base URL to resolve relative URL 
+*		service_info **out_end ; service added is returned to the output
+*							parameter
+*
+*	Description :	Returns pointer to service info after getting the 
+*		sub-elements of the service info. 
+*
+*	Return : service_info * ;
+*
+*	Note :
+************************************************************************/
+service_info *
+getAllServiceList( SYSTEMUTIL_XML_Node_t node,
+                   char *URLBase,
+                   service_info ** out_end )
+{
+    service_info *head = NULL;
+    service_info *end = NULL;
+    service_info *next_end = NULL;
+    SYSTEMUTIL_XML_NodeList_t deviceList = NULL;
+    SYSTEMUTIL_XML_Node_t currentDevice = NULL;
+
+    uint32_t NumOfDevices = 0U;
+    int i = 0;
+
+    ( *out_end ) = NULL;
+
+    deviceList =
+        SYSTEMUTIL_XML_Element_getElementsByTagName( ( SYSTEMUTIL_XML_Element_t ) node,
+                                          (uint8_t *) "device" );
+    if( deviceList != NULL ) {
+        NumOfDevices = SYSTEMUTIL_XML_NodeList_length( deviceList );
+        for( i = 0; i < NumOfDevices; i++ ) {
+            currentDevice = SYSTEMUTIL_XML_NodeList_item( deviceList, i );
+            if( head ) {
+                end->next =
+                    getServiceList( currentDevice, &next_end, URLBase );
+		 if (next_end)
+			end = next_end;
+            } else
+                head = getServiceList( currentDevice, &end, URLBase );
+
+        }
+
+        SYSTEMUTIL_XML_NodeList_free( deviceList );
+    }
+
+    ( *out_end ) = end;
+    return head;
+}
+
+/************************************************************************
+*	Function :	removeServiceTable
+*
+*	Parameters :
+*		SYSTEMUTIL_XML_Node_t node ;	XML node information
+*		service_table *in ;	service table from which services will be 
+*							removed
+*
+*	Description :	This function assumes that services for a particular 
+*		root device are placed linearly in the service table, and in the 
+*		order in which they are found in the description document
+*		all services for this root device are removed from the list
+*
+*	Return : int ;
+*
+*	Note :
+************************************************************************/
+#ifdef UNUSED_UPNP_CODE
+int
+removeServiceTable( SYSTEMUTIL_XML_Node_t node,
+                    service_table * in )
+{
+    SYSTEMUTIL_XML_Node_t root = NULL;
+    SYSTEMUTIL_XML_Node_t currentUDN = NULL;
+    DOMString UDN = NULL;
+    SYSTEMUTIL_XML_NodeList_t deviceList = NULL;
+    SYSTEMUTIL_XML_Node_t currentDevice = NULL;
+    service_info *current_service = NULL;
+    service_info *start_search = NULL;
+    service_info *prev_service = NULL;
+    uint32_t NumOfDevices = 0U;
+    int i = 0;
+
+    if( getSubElement( "root", node, &root ) ) {
+        current_service = in->serviceList;
+        start_search = in->serviceList;
+        deviceList =
+            SYSTEMUTIL_XML_Element_getElementsByTagName( ( SYSTEMUTIL_XML_Element_t ) root,
+                                              (uint8_t *) "device" );
+        if( deviceList != NULL ) {
+            NumOfDevices = SYSTEMUTIL_XML_NodeList_length( deviceList );
+            for( i = 0; i < NumOfDevices; i++ ) {
+                currentDevice = SYSTEMUTIL_XML_NodeList_item( deviceList, i );
+                if( ( start_search )
+                    && ( ( getSubElement( "UDN", node, &currentUDN ) )
+                         && ( UDN = getElementValue( currentUDN ) ) ) ) {
+                    current_service = start_search;
+                    //Services are put in the service table in the order in which they appear in the 
+                    //description document, therefore we go through the list only once to remove a particular
+                    //root device
+                    while( ( current_service )
+                           && ( strcmp( (char *) current_service->UDN, (char *) UDN ) ) ) {
+                        current_service = current_service->next;
+                        prev_service = current_service->next;
+                    }
+                    while( ( current_service )
+                           && ( !strcmp( (char *) current_service->UDN, (char *) UDN ) ) ) {
+                        if( prev_service ) {
+                            prev_service->next = current_service->next;
+                        } else {
+                            in->serviceList = current_service->next;
+                        }
+                        if( current_service == in->endServiceList )
+                            in->endServiceList = prev_service;
+                        start_search = current_service->next;
+                        freeService( current_service );
+                        current_service = start_search;
+                    }
+                }
+            }
+
+            SYSTEMUTIL_XML_NodeList_free( deviceList );
+        }
+    }
+    return 1;
+}
+
+/************************************************************************
+*	Function :	addServiceTable
+*
+*	Parameters :
+*		SYSTEMUTIL_XML_Node_t node ;	XML node information
+*		service_table *in ;	service table that will be initialized with 
+*							services
+*		const char *DefaultURLBase ; Default base URL on which the URL 
+*							will be returned to the service list.
+*
+*	Description :	Add Service to the table.
+*
+*	Return : int ;
+*
+*	Note :
+************************************************************************/
+int
+addServiceTable( SYSTEMUTIL_XML_Node_t node,
+                 service_table * in,
+                 const char *DefaultURLBase )
+{
+    SYSTEMUTIL_XML_Node_t root = NULL;
+    SYSTEMUTIL_XML_Node_t URLBase = NULL;
+
+    service_info *tempEnd = NULL;
+
+    if( in->URLBase ) {
+        free( in->URLBase );
+        in->URLBase = NULL;
+    }
+
+    if( getSubElement( "root", node, &root ) ) {
+        if( getSubElement( "URLBase", root, &URLBase ) ) {
+            in->URLBase = getElementValue( URLBase );
+        } else {
+            if( DefaultURLBase ) {
+                in->URLBase = SYSTEMUTIL_XML_CloneDOMString( (uint8_t *) DefaultURLBase, g_UPNP_context );
+            } else {
+                in->URLBase = SYSTEMUTIL_XML_CloneDOMString( (uint8_t *) "", g_UPNP_context );
+            }
+        }
+
+        if( ( in->endServiceList->next =
+              getAllServiceList( root, (char *) in->URLBase, &tempEnd ) ) ) {
+            in->endServiceList = tempEnd;
+            return 1;
+        }
+
+    }
+
+    return 0;
+}
+#endif
+/************************************************************************
+*	Function :	getServiceTable
+*
+*	Parameters :
+*		SYSTEMUTIL_XML_Node_t node ;	XML node information
+*		service_table *out ;	output parameter which will contain the 
+*							service list and URL 
+*		const char *DefaultURLBase ; Default base URL on which the URL 
+*							will be returned.
+*
+*	Description :	Retrieve service from the table
+*
+*	Return : int ;
+*
+*	Note :
+************************************************************************/
+int
+getServiceTable( SYSTEMUTIL_XML_Node_t node,
+                 service_table * out,
+                 const char *DefaultURLBase )
+{
+    SYSTEMUTIL_XML_Node_t root = NULL;
+    SYSTEMUTIL_XML_Node_t URLBase = NULL;
+
+    if( getSubElement( "root", node, &root ) ) {
+        if( getSubElement( "URLBase", root, &URLBase ) ) {
+            out->URLBase = getElementValue( URLBase );
+        } else {
+            if( DefaultURLBase ) {
+                out->URLBase = SYSTEMUTIL_XML_CloneDOMString( (uint8_t *) DefaultURLBase, g_UPNP_context );
+            } else {
+                out->URLBase = SYSTEMUTIL_XML_CloneDOMString( (uint8_t *) "", g_UPNP_context );
+            }
+        }
+
+        if( ( out->serviceList = getAllServiceList( root, (char *) out->URLBase,
+                                                    &out->endServiceList ) ) ) {
+            return 1;
+        }
+
+    }
+
+    return 0;
+}
+
+#endif // INCLUDE_DEVICE_APIS

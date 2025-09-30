@@ -1,0 +1,4 @@
+<u:X_NDS_GetRecordTaskConflictsResponse xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<RecordTaskConflictIDList>RT:00003333,RT:00004444</RecordTaskConflictIDList>
+<UpdateID>0</UpdateID>
+</u:X_NDS_GetRecordTaskConflictsResponse>

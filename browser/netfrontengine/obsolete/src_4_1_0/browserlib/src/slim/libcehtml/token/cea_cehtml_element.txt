@@ -1,0 +1,20 @@
+<?signature CEHTEL>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TCEHTMLElementInfo>
+<?dict-hash-size 1>
+<?alt-tkid-signature CEHTEL_ID>
+<?alt-tkid-offset SLIM_CEHTML_TKID_OFFSET>
+<?base-dir ../../>
+
+%#include <slim/www/htmltk.h>
+%#include <slim/private/token/htel.h>
+%typedef THTMLElementInfo TCEHTMLElementInfo;
+
+%%tkid-header%#define SLIM_CEHTML_TKID_OFFSET 0x1000
+
+@#include <slim/private/www/dom1ifid.h>
+
+op			SLIM_HTELEM_PARSER_A, 0, SLIM_DOM1_IF_HTMLAnchorElement
+

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<node name="/cisco/iwe/WebView">
+    <interface name="cisco.iwe.WebView">
+        <method name="create">
+            <arg type="s" name="canonicalId" direction="in" />
+        </method>
+
+        <method name="start">
+            <arg type="s" name="canonicalId" direction="in" />
+            <arg type="s" name="url" direction="in" />
+        </method>
+
+        <method name="stop">
+            <arg type="s" name="canonicalId" direction="in" />
+        </method>
+
+        <method name="destroy">
+            <arg type="s" name="canonicalId" direction="in" />
+        </method>
+
+        <signal name="unhandledBackKey">
+        </signal>
+
+    </interface>
+
+    <interface name="cisco.iwe.Admin">
+        <method name="getViews">
+            <arg type="s" name="views" direction="out" />
+        </method>
+
+        <method name="isViewVisible">
+            <arg type="s" name="canonicalId" direction="in" />
+            <arg type="b" name="visible" direction="out" />
+        </method>
+    </interface>
+</node>
+

@@ -1,0 +1,389 @@
+/*
+ * Copyright (c) 1982, 1986, 1993
+ *	The Regents of the University of California.  All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ * 3. All advertising materials mentioning features or use of this software
+ *    must display the following acknowledgement:
+ *	This product includes software developed by the University of
+ *	California, Berkeley and its contributors.
+ * 4. Neither the name of the University nor the names of its contributors
+ *    may be used to endorse or promote products derived from this software
+ *    without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+ * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+ * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+ * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ *	@(#)if_loop.c	8.1 (Berkeley) 6/10/93
+ * $FreeBSD: src/sys/net/if_loop.c,v 1.47.2.8 2003/06/01 01:46:11 silby Exp $
+ */
+
+#include <port/types.h>
+#include <port/MhwNetError.h>
+#include <port/MhwNetTime.h>
+#include <port/internal.h>
+#include <util/util.h>
+#include <port/MhwMath.h>
+#include <mhwcore/net/ppp_defs.h>
+#include <port/MhwDevice.h>
+#include <port/rt_api.h>
+
+/*
+ * Loopback interface driver for protocol testing and timing.
+ */
+
+#include <mhwsys/mbuf.h>
+#include <mhwsys/socket.h>
+#include <mhwsys/sockio.h>
+
+#include <mhwcore/net/if.h>
+#include <mhwcore/net/if_types.h>
+/*  #include <mhwcore/net/netisr.h> */
+#include <mhwcore/net/route.h>
+#ifdef LOOP_FILTER
+#include <mhwcore/net/bpf.h>
+#endif
+#include <mhwcore/net/bpfdesc.h>
+
+#ifdef	INET
+#include <mhwcore/netinet/in.h>
+#include <mhwcore/netinet/in_var.h>
+#endif
+
+#ifdef IPX
+#include <mhwcore/netipx/ipx.h>
+#include <mhwcore/netipx/ipx_if.h>
+#endif
+
+#ifdef INET6
+#ifndef INET
+#include <mhwcore/netinet/in.h>
+#endif
+#include <mhwcore/netinet6/in6_var.h>
+#include <mhwcore/netinet/ip6.h>
+#endif
+
+#ifdef NS
+#include <mhwcore/netns/ns.h>
+#include <mhwcore/netns/ns_if.h>
+#endif
+
+#ifdef NETATALK
+#include <mhwcore/netatalk/at.h>
+#include <mhwcore/netatalk/at_var.h>
+#endif
+
+int loioctl (struct ifnet *, unsigned long, char *);
+static void lortrequest (int, struct rtentry *, struct rt_addrinfo *);
+
+/*  static  */void loopattach (void *);
+/*  PSEUDO_SET(loopattach, if_loop); */
+
+int looutput (struct ifnet *ifp,
+		struct mbuf *m, struct sockaddr *dst, struct rtentry *rt);
+
+#ifdef TINY_LOMTU
+#define	LOMTU	(1024+512)
+#elif defined(LARGE_LOMTU)
+#define LOMTU	131072
+#else
+#define LOMTU	16384
+#endif
+
+struct	ifnet loif[NLOOP];
+
+/*  static */ void loopattach(void *dummy) {
+	register struct ifnet *ifp;
+	register int i = 0;
+
+	for (ifp = loif; i < NLOOP; ifp++) {
+	    ifp->if_name = "lo";
+	    ifp->if_unit = i++;
+	    ifp->if_mtu = LOMTU;
+	    ifp->if_flags = (short)(IFF_LOOPBACK | IFF_MULTICAST);
+	    ifp->if_ioctl = loioctl;
+	    ifp->if_output = looutput;
+	    ifp->if_type = IFT_LOOP;
+	    ifp->if_snd.ifq_maxlen = ifqmaxlen;
+	    if_attach(ifp);
+#ifdef LOOP_FILTER
+	    bpfattach(ifp, DLT_NULL, sizeof(unsigned int));
+#endif
+	}
+}
+
+int looutput(ifp, m, dst, rt)
+	struct ifnet *ifp;
+	register struct mbuf *m;
+	struct sockaddr *dst;
+	register struct rtentry *rt;
+{
+	struct mbuf *n;
+
+	if ((m->m_flags & M_PKTHDR) == 0)
+		net_panic("looutput no HDR");
+
+	if (rt && rt->rt_flags & (RTF_REJECT|RTF_BLACKHOLE)) {
+		m_freem(m);
+		return (rt->rt_flags & RTF_BLACKHOLE ? 0 :
+		        rt->rt_flags & RTF_HOST ? NET_EHOSTUNREACH : NET_ENETUNREACH);
+	}
+	/*
+	 * KAME requires that the packet to be contiguous on the
+	 * mbuf.  We need to make that sure.
+	 * this kind of code should be avoided.
+	 *
+	 * XXX: KAME may no longer need contiguous packets.  Once
+	 * that has been verified, the following code _should_ be
+	 * removed.
+	 */
+	if (m && m->m_next != NET_NULL) {
+
+		n = m_defrag(m, M_DONTWAIT);
+
+		if (n == NET_NULL) {
+			m_freem(m);
+			return (NET_ENOBUFS);
+		} else {
+			m = n;
+		}
+	}
+
+	ifp->if_opackets++;
+	ifp->if_obytes += m->m_pkthdr.len;
+#if 1	/* XXX */
+	switch (dst->sa_family) {
+	case AF_INET:
+	case AF_INET6:
+	case AF_IPX:
+	case AF_NS:
+	case AF_APPLETALK:
+		break;
+	default:
+		MhwTraces(1, "looutput: af=%d unexpected\n", dst->sa_family);
+		m_freem(m);
+		return (NET_EAFNOSUPPORT);
+	}
+#endif
+	return(if_simloop(ifp, m, dst->sa_family, 0));
+}
+
+extern unsigned int sem_ip_soft_it;
+/*
+ * if_simloop()
+ *
+ * This function is to support software emulation of hardware loopback,
+ * i.e., for interfaces with the IFF_SIMPLEX attribute. Since they can't
+ * hear their own broadcasts, we create a copy of the packet that we
+ * would normally receive via a hardware loopback.
+ *
+ * This function expects the packet to include the media header of length hlen.
+ */
+
+int if_simloop(
+	struct ifnet *ifp,
+	struct mbuf *m,
+	int af,
+	int hlen
+) {
+	int s/*  , isr */;
+	register struct ifqueue *ifq = 0;
+
+	NET_ASSERT((m->m_flags & M_PKTHDR) != 0, ("if_simloop: no HDR"));
+	m->m_pkthdr.rcvif = ifp;
+
+	/* BPF write needs to be handled specially */
+	if (af == AF_UNSPEC) {
+		NET_ASSERT(m->m_len >= sizeof(int), ("if_simloop: m_len"));
+		af = *(mtod(m, int *));
+		m->m_len -= sizeof(int);
+		m->m_pkthdr.len -= sizeof(int);
+		m->m_data += sizeof(int);
+	}
+
+#ifdef LOOP_FILTER
+	/* Let BPF see incoming packet */
+	if (ifp->if_bpf) {
+		struct mbuf m0, *n = m;
+
+		if (ifp->if_bpf->bif_dlt == DLT_NULL) {
+			/*
+			 * We need to prepend the address family as
+			 * a four byte field.  Cons up a dummy header
+			 * to pacify bpf.  This is safe because bpf
+			 * will only read from the mbuf (i.e., it won't
+			 * try to free it or keep a pointer a to it).
+			 */
+			m0.m_next = m;
+			m0.m_len = 4;
+			m0.m_data = (char *)&af;
+			n = &m0;
+		}
+		bpf_mtap(ifp, n);
+	}
+#endif
+
+	/* Strip away media header */
+	if (hlen > 0) {
+		m_adj(m, hlen);
+#ifdef __alpha__
+		/* The alpha doesn't like unaligned data.
+		 * We move data down in the first mbuf */
+		if (mtod(m, unsigned int) & 3) {
+			NET_ASSERT(hlen >= 3, ("if_simloop: hlen too small"));
+			ByteCopy(m->m_data, 
+			    (char *)(mtod(m, unsigned int) 
+				- (mtod(m, unsigned int) & 3)),
+			    m->m_len);
+			mtod(m,unsigned int) -= (mtod(m, unsigned int) & 3);
+		}
+#endif
+	}
+
+	/* Deliver to upper layer protocol */
+	switch (af) {
+#ifdef INET
+	case AF_INET:
+		ifq = &ipintrq;
+/*  		isr = NETISR_IP; */
+		break;
+#endif
+#ifdef INET6
+	case AF_INET6:
+		m->m_flags |= M_LOOP;
+		ifq = &ip6intrq;
+/*  		isr = NETISR_IPV6; */
+		break;
+#endif
+#ifdef IPX
+	case AF_IPX:
+		ifq = &ipxintrq;
+/*  		isr = NETISR_IPX; */
+		break;
+#endif
+#ifdef NS
+	case AF_NS:
+		ifq = &nsintrq;
+/*  		isr = NETISR_NS; */
+		break;
+#endif
+#ifdef NETATALK
+	case AF_APPLETALK:
+	        ifq = &atintrq2;
+		isr = NETISR_ATALK;
+		break;
+#endif
+	default:
+		MhwTraces(1, "if_simloop: can't handle af=%d\n", af);
+		m_freem(m);
+		return (NET_EAFNOSUPPORT);
+	}
+	s = splimp();
+	if (IF_QFULL(ifq)) {
+		IF_DROP(ifq);
+		m_freem(m);
+		splx(s);
+		return (NET_ENOBUFS);
+	}
+	IF_ENQUEUE(ifq, m);
+/*  	schednetisr(isr); */
+	ifp->if_ipackets++;
+	ifp->if_ibytes += m->m_pkthdr.len;
+
+#ifdef IP_DUMP
+	MhwTraces (NET_SPECIAL_LOG_INFO, "\nif_simloop >> mbuf for ip\n");
+#endif
+	net_sem_post (sem_ip_soft_it);
+
+	splx(s);
+	return (0);
+}
+
+static void lortrequest(int cmd, struct rtentry *rt, struct rt_addrinfo *info) {
+	if (rt) {
+		rt->rt_rmx.rmx_mtu = rt->rt_ifp->if_mtu; /* for ISO */
+		/*
+		 * For optimal performance, the send and receive buffers
+		 * should be at least twice the MTU plus a little more for
+		 * overhead.
+		 */
+		rt->rt_rmx.rmx_recvpipe =
+			rt->rt_rmx.rmx_sendpipe = 3 * LOMTU;
+	}
+}
+
+/*
+ * Process an ioctl request.
+ */
+int
+loioctl(ifp, cmd, data)
+	register struct ifnet *ifp;
+	unsigned long cmd;
+	char * data;
+{
+	register struct ifaddr *ifa;
+	register struct ifreq *ifr = (struct ifreq *)data;
+	register int error = 0;
+
+	switch (cmd) {
+
+	case SIOCSIFADDR:
+		ifp->if_flags |= IFF_UP | IFF_RUNNING;
+		ifa = (struct ifaddr *)data;
+		ifa->ifa_rtrequest = lortrequest;
+		/*
+		 * Everything else is done at a higher level.
+		 */
+		break;
+
+	case SIOCADDMULTI:
+	case SIOCDELMULTI:
+		if (ifr == 0) {
+			error = NET_EAFNOSUPPORT;		/* XXX */
+			break;
+		}
+		switch (ifr->ifr_addr.sa_family) {
+
+#ifdef INET
+		case AF_INET:
+			break;
+#endif
+#ifdef INET6
+		case AF_INET6:
+			break;
+#endif
+
+		default:
+			error = NET_EAFNOSUPPORT;
+			break;
+		}
+		break;
+
+	case SIOCSIFMTU:
+		ifp->if_mtu = ifr->ifr_mtu;
+		break;
+
+	case SIOCSIFFLAGS:
+		break;
+
+	default:
+		error = NET_EINVAL;
+	}
+	return (error);
+}

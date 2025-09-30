@@ -1,0 +1,77 @@
+/*T Fichier de definition des versions utilisees par MHWNETWORK		*/
+/****************************************** CANAL+TECHNOLOGIES-CREATION */
+/* DESIGNATION	      : mhwnetwork-versions.def				*/
+/*									*/
+/* TITRE : Fichier de definition des Versions				*/
+/*----------------------------------------------------------------------*/
+/* BUT	 :								*/
+/*	Generation automatique des Makefiles 				*/
+/*									*/
+/*----------------------------------------------------------------------*/
+/* DATE DE CREATION   : 14/01/04 | PGMR : T. DANIS     			*/
+/*----------------------------------------------------------------------*/
+/* MODE 			 | MODE DE				*/
+/* D'APPEL : CPP (via Smakefile) | FONCTIONNEMENT : Utilisateur 	*/
+/*									*/
+/* ARGUMENTS D'APPEL  : 						*/
+/*									*/
+/* ARGUMENT DE RETOUR : 						*/
+/*									*/
+/*----------------------------------------------------------------------*/
+/* ANALYSE	      : 						*/
+/*									*/
+/*									*/
+/************************************************************ CARTOUCHE */
+
+NOP
+NOP#ident	"@(#)MHWNETWORK/config/mhwnetwork-versions.def	$Revision: 1.54 $	$Date: 2006/12/15 10:55:39 $	Canal+Technologies"
+NOP
+
+VERSION_MHWNETWORK=	3.6.0
+
+VERSIONmhok=		2.1.4 
+VERSIONmhedli=		2.0.7
+VERSIONmhwmemory=	1.0.13
+VERSIONdbug=		1.29
+
+/**
+ * bug dans MHEDLIMiscRemoveThreadEntry (specific key not initialized )!! 
+ */
+MODEmhedli      = release
+MODEmhok        = release
+MODEmhwmemory   = debug
+MODEmhwdhcp   = debug
+
+CUSTOMmhwmemory=directv
+CUSTOMmhedli   =directv
+CUSTOMmhok     =generic
+CUSTOMdbug     =generic
+
+if_OS21
+CUSTOMmhedli=generic
+CUSTOMmhwmemory=generic
+endif_OS21
+
+#if 1
+_STBSLISTEEXPORTS=	$(_STBSLISTEEXPORTS_DTV)
+VERSIONstbs=	4.0.0
+#endif
+
+/*
+ * Pour ST20TP4/OS21
+ */
+VERSION_LIVRAISON_TMM=TMM146
+VERSION_LIVRAISON_DLI_PHILIPS=MHPTF3-V5.4
+VERSION_LIVRAISON_DLI_THOMSON=
+VERSION_LIVRAISON_DLI_HUMAX=
+VERSION_LIVRAISON_DLI_Orbit=
+VERSION_LIVRAISON_DLI_BGCTV=
+VERSION_LIVRAISON_DLI_THOMSON-SOGE=THOMSON-SOGE-V5.51
+
+if_ST20TP4_CC2_0_0
+VERSION_LIVRAISON_DLI_MANGO=mango_Topaz712
+endif_ST20TP4_CC2_0_0
+
+if_ST20TP4
+VERSION_LIVRAISON_DLI_MANGO=mango-thomson-PARISv6.5-NTSC
+endif_ST20TP4

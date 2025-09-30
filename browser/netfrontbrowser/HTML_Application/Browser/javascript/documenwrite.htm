@@ -1,0 +1,33 @@
+<html>
+<head>
+<style>
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+body{font-family:arial;}
+</style>
+<script>
+
+document.write(" <H1>1.6.8 Document write  </H1>")
+begin = new Date();
+
+for (i = 0; i <= 10000; i++)
+{
+
+  document.write('i = ' + i + '\n'); 
+  if (i%1000==0) {
+   document.write('<br>');
+  }
+}
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+
+end = new Date();
+document.write(" <br>Duration:" + (end-begin) + " ms")
+</script>
+</head>
+<body bgcolor="#282828" text="orange" onload="applyFocus()">
+<br> </br>
+Return to <a id="prevId" HREF="index.htm">Previous Index</a>
+</body>
+</html>

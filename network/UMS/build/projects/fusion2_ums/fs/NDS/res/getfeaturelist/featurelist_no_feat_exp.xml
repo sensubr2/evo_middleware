@@ -1,0 +1,4 @@
+<u:GetFeatureListResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:2">
+<FeatureList>&lt;Features xmlns=&quot;urn:schemas-upnp-org:av:avs&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;urn:schemas-upnp-org:av:avs http://www.upnp.org/schemas/av/avs-v1-20060531.xsd&quot;&gt;&lt;/Features&gt;
+</FeatureList>
+</u:GetFeatureListResponse>

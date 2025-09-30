@@ -1,0 +1,175 @@
+{  
+   "id":"http://api.reference/broadcastEntryPoints.schema",
+   "$schema":"http://json-schema.org/draft-04/schema#",
+   "description":"Schema for a list of Available entry Points of a Network",
+   "type":"object",
+   "allOf":[  
+      {  
+         "type":"object",
+         "properties":{  
+            "count":{  
+               "type":"integer",
+               "description":"The number of items returned in this response.  Will be the same as the length of the array, but provided explicitly to aid progressive parsing.  Will always appear before the array of items."
+            },
+            "total":{  
+               "type":"integer",
+               "description":"The total number of items available for the client to page through.  Allows the client to display the total and to calculate additional requests to page through the list."
+            }
+         }
+      },
+      {  
+         "properties":{  
+            "broadcastEntryPoints":{  
+               "description":"A list of Available Entry Points of a Network",
+               "type":"array",
+               "items":{  
+                  "type":"object",
+                  "properties":{  
+                     "transportStreamType":{  
+                        "type":"string",
+                        "enum":[  
+                           "none",
+                           "satellite_dvb_s",
+                           "satellite_dvb_s2",
+                           "cable_annex_a",
+                           "cable_annex_b",
+                           "cable_annex_c",
+                           "cable_annex_d",
+                           "cable_analog",
+                           "cable_dvb_c2",
+                           "terrestrial_dvb_t",
+                           "terrestrial_analog",
+                           "terrestrial_dvb_t2",
+                           "terrestrial_isdb_t",
+                           "terrestrial_atsc"
+                        ],
+                        "description":"Type of the Entry Point"
+                     },
+                     "broadcastEntryPointName":{  
+                        "type":"string",
+                        "description":"Name of transponder who's entry point is mentioned."
+                     },
+                     "broadcastEntryPointFlags":{  
+                        "description":"Flags to specify properties of entry point object",
+                        "type":"array",
+                        "items":{  
+                           "type":"object",
+                           "properties":{  
+                              "broadcastEntryPointFlag":{  
+                                 "type":"string",
+                                 "enum":[  
+                                    "readOnlyEntryPoint",
+                                    "defaultEntryPoint"
+                                 ],
+                                 "description":"The type of the content flag:\n* __isReadonly_- Whether this entry point can be edited by User\n* __isDefault_- Whether this entry point will be used to tune automatically on next boot up."
+                              },
+                              "value":{  
+                                 "type":"boolean",
+                                 "description":"true or false"
+                              }
+                           },
+                           "required":[  
+                              "broadcastEntryPointFlag",
+                              "value"
+                           ]
+                        }
+                     },
+                     "transportStream":{  
+                        "description":"Delivery parameters of a transport stream.",
+                        "type":"object",
+                        "properties":{  
+                           "modulationType":{  
+                              "type":"string",
+                              "enum":[  
+                                 "auto",
+                                 "qpsk",
+                                 "8psk",
+                                 "16qam"
+                              ],
+                              "description":"The modulation type"
+                           },
+                           "modulationSystem":{  
+                              "type":"string",
+                              "enum":[  
+                                 "dvb_s",
+                                 "dvb_s2"
+                              ],
+                              "description":"Modulation systemi used for Satellite"
+                           },
+                           "frequency":{  
+                              "type":"integer",
+                              "description":"Transport Stream frequency"
+                           },
+                           "symbolRate":{  
+                              "type":"integer",
+                              "description":"Symbol Rate of Transport Stream"
+                           },
+                           "polarisation":{  
+                              "type":"string",
+                              "enum":[  
+                                 "horizontal",
+                                 "vertical"
+                              ],
+                              "description":"Polarisation"
+                           },
+                           "westEastFlag":{  
+                              "type":"string",
+                              "enum":[  
+                                 "west",
+                                 "east"
+                              ],
+                              "description":"Direction of satellite"
+                           },
+                           "orbitalPosition":{  
+                              "type":"integer",
+                              "description":"Orbital position of the satellite"
+                           },
+                           "rollOfFactor":{  
+                              "type":"string",
+                              "enum":[  
+                                 "roll_of_0_20",
+                                 "roll_of_0_25",
+                                 "roll_of_0_35"
+                              ],
+                              "description":"Roll of factor to lock"
+                           },
+                           "fecInnerRate":{  
+                              "type":"string",
+                              "enum":[  
+                                 "fec_inner_1_2",
+                                 "fec_inner_2_3",
+                                 "fec_inner_3_4",
+                                 "fec_inner_5_6",
+                                 "fec_inner_7_8",
+                                 "fec_inner_1_3",
+                                 "fec_inner_1_4",
+                                 "fec_inner_2_4",
+                                 "fec_inner_2_5",
+                                 "fec_inner_3_5",
+                                 "fec_inner_4_5",
+                                 "fec_inner_8_9",
+                                 "fec_inner_9_10"
+                              ],
+                              "description":"Forward error correction inner rate"
+                           }
+                        },
+                        "required":[  
+                           "modulationType",
+                           "modulationSystem",
+                           "frequency",
+                           "symbolRate",
+                           "polarisation",
+                           "westEastFlag",
+                           "orbitalPosition",
+                           "fecInnerRate",
+                           "rollOfFactor"
+                           
+                        ]
+                     }
+                  }
+               }
+            }
+         }
+      }
+   ]
+}

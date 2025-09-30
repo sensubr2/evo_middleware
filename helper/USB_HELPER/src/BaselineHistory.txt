@@ -1,0 +1,566 @@
+/** @page Baseline Historycqlist List of CQs
+ * This page provides information about all the Baselines. Baseline
+ * information contains -
+ * Baseline Name, 
+ * CQs fixed in this baseline,
+ * Date on  which Baseline is created,
+ * Description of the Baseline..
+ *
+ *
+@verbatim
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F79.0.REL
+ * CQ CSCva06277
+ * Date 14-June-16
+ * Description :CSCva06277:Remove white listing of USB Modems from Helper
+   ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F78.0.REL
+ * CQ 2383475
+ * Date 12-March-15
+ * Description :MSCQ2383475:Changes for Vodafone ZTE Dongle support 
+   ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F77.0.REL
+ * CQ 2378399
+ * Date 05-February-15
+ * Description :MSCQ2378399:Skipping Auto Unbind for USB to Ethernet Device 
+ * under the FD SKIP_HELPER_USB_DEVICE_UNBIND_OPERATION
+  ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F76.0.1.REL
+ * CQ 2372877
+ * Date 08-Dec-14
+ * Description :  MSCQ2372877 - Crash seen in USB helper xusb_get_num_devices() 
+ * when initialisation is not successful
+ * Added CQ details of the change
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F76.0.0.REL
+ * CQ 2372877
+ * Date 03-Dec-14
+ * Description :  MSCQ2372877 - Crash seen in USB helper xusb_get_num_devices() 
+ * when initialisation is not successful
+ *
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F75.0.0.REL
+ * CQ 2369385
+ * Date 05-Nov-14
+ * Description :  MSCQ2369385: BSKYB Ethan Kernel crash when unbinding the usb wifi device
+ *
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F74.0.2.REL
+ * CQ 2259817 
+ * Date 10-Oct-14
+ * Description :MSCQ2259817 : [BSKYB_XWING] dev_flag of Bluetooth device set to 0
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F74.0.1.REL
+ * CQ 2326898 
+ * Date 05-Sep-14
+ * Description :MSCQ2326898: Profiling kernel specific code of USB Helper based on kernel 
+ * version statically obtained by macros defined in linux/version.h
+ * Fixing the compilation issue
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F74.0.0.REL
+ * CQ 2326898 
+ * Date 05-Sep-14
+ * Description :MSCQ2326898: Profiling kernel specific code of USB Helper based on kernel 
+ * version statically obtained by macros defined in linux/version.h
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F73.0.0.REL
+ * CQ 2249376 
+ * Date 07-August-14
+ * Description :MSCQ2322355:Skipping enumeration for multiple devices specified by vendor and product id
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F72.0.0.REL
+ * CQ 2249376 
+ * Date 10-July-14
+ * Description :MSCQ2249376: Enhancing USB helper to remove usbfs dependency for kernels > 2.6.32
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F70.0.2.REL
+ * CQ 1839669 
+ * Date 02-May-14
+ * Description : MSCQ1839669 : Support building with separate platforms tree
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F70.0.1.REL
+ * CQ 1839669 
+ * Date 15-April-14
+ * Description : MSCQ1839669 : Support building with separate platforms tree
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F70.0.0.REL
+ * CQ 1956898 
+ * Date 28-March-14
+ * Description : WP3127-SKYD : Removing the workaround to control the external disk driver LED.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F67.0.0.REL
+ * CQ 1753611 
+ * Date 09-Dec-13
+ * Description :  MSCQ1753611: CANALD WP2216 - the MW is getting stuck if we run
+ * the wifid bind drivers command before the MW process is up
+ * Reading the information for skipped vendor/product id from helpers_config.mk
+ * instead of helper header file
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F66.0.3.REL
+ * CQ 1753611 
+ * Date 25-Oct-13
+ * Description :  MSCQ1753611: CANALD WP2216 - the MW is getting stuck if we run
+ * the wifid bind drivers command before the MW process is up
+ * Enumerating WIFIDIRECT RCU device
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F66.0.2.REL
+ * CQ 1753611 
+ * Date 18-Oct-13
+ * Description :  MSCQ1753611: CANALD WP2216 - the MW is getting stuck if we run
+ * the wifid bind drivers command before the MW process is up
+ * library_options.mk change
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F66.0.1.REL
+ * CQ 1753611 
+ * Date 18-Oct-13
+ * Description :  MSCQ1753611: CANALD WP2216 - the MW is getting stuck if we run
+ * the wifid bind drivers command before the MW process is up
+ * Removing the compiler warning
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F66.0.0.REL
+ * CQ 1753611 
+ * Date 17-Oct-13
+ * Description :  MSCQ1753611: CANALD WP2216 - the MW is getting stuck if we run
+ * the wifid bind drivers command before the MW process is up
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F65.0.2.REL
+ * CQ 1748083 
+ * Date 17-Sep-13
+ * Description :  Supporting Reliance 3G dongle and Tataphoton ZTE dongle in USB Helper
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F65.0.1.REL
+ * CQ 1748083 
+ * Date 17-Sep-13
+ * Description :  Supporting Reliance 3G dongle and Tataphoton ZTE dongle in USB Helper
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F65.0.0.REL
+ * CQ 1745588 
+ * Date 05-Sep-13
+ * Description :  Providing support for usb devices with different protocol and subclass
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F63.0.2.REL
+ * CQ 01253805 
+ * Date 12-June-13
+ * Description : Enhance the USB Helper makefile to add the CDI_INC  include path for Evo projects
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F63.0.1.REL
+ * CQ 01253805 
+ * Date 10-June-13
+ * Description : MSCQ01253805: Adding the HELPER_CUSTOMIZATION_DEFINES support in the USB Helper Makefile
+ * Porting the helper config change from mnt to main.  
+ * Fixed the makefile error in this baseline
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F63.0.MED
+ * CQ 01253805 
+ * Date 04-June-13
+ * Description : MSCQ01253805: Adding the HELPER_CUSTOMIZATION_DEFINES support in the USB Helper Makefile
+ * Porting the helper config change from mnt to main
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F62.0.3.REL
+ * CQ 1722573 
+ * Date 17-May-13
+ * Description :MSCQ1722573: Support libusb compilation for FOSH and remove dependency on 
+ *                           FUSION_PROFILE_DEFINES if it is empty 
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F62.0.2.REL
+ * CQ 1480468 
+ * Date 30-April-13
+ * Description : MSCQ1480468 : Fixing compiler and klocwork misra warnings and
+ * Excluding libusb files from GCOV branch coverage
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F62.0.1.REL
+ * CQ 1486636 
+ * Date 25-Apr-13
+ * Description : Added the library_options.mk file under USB_HELPER/src for linking libusb
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F62.0.REL
+ * CQ 1486636 
+ * Date 22-Apr-13
+ * Description : MSCQ01486636: Makefile changes for the way libusb is linked. In this baseline, just the Makefile is modified to 
+ *               to invoke "libusb" makefile when the USB Helper makefile is called for Fusion MW builds.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.23
+ * CQ 1492420 
+ * Date 19-Feb-13
+ * Description : MSCQ1492420 - NSS "Prova a sintonizzare nuovamente il canale digitale terrestre" 
+ * OSD is displayed when zapping to DTT channel after reboot.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.22
+ * CQ 1480468 
+ * Date 21-Jan-12
+ * Description : MSCQ1480468 - Removing klocwork critical warnings in USB helper
+ * and adding xusb_bind_driver_setleds() api
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.21
+ * CQ 1470953 
+ * Date 15-Nov-12
+ * Description : MSCQ1470953: Enabling USB Helper function stubs for FLIP platform configuration
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.20
+ * CQ 1279270 
+ * Date 18-July-12
+ * Description : MSCQ1279270:To get the usb name of a device, usb helper has 
+ * to use hotplug helper internal API
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.19
+ * CQ 1256478 
+ * Date 27-Mar-12
+ * Description : Adding Makefile in libusb to compile as a shared library
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.18
+ * CQ 1137529
+ * Date 27-Jan-12
+ * Description : Unibind all audio interfaces in xusb_initialise
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.17
+ * CQ 1132981
+ * Date 16-Jan-12
+ * Description : Providing auto unbind support in evolution
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.16
+ * CQ 746627
+ * Date 27-Sep-11
+ * Description : child of Performance: Boot to standby takes long time, 
+ * usb_helper calls sleep
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.15.3
+ * CQ 955138 - Same CQ used
+ * Date 09-Aug-11
+ * Description :  Added Auto Unbind support to unbind the driver for all non MSD devices
+ *				  and unbind the driver for MSD devices only if AUTO_UNBIND_SUPPORT macro is defined
+ * Stream : USB_HELPER_MODEM_SUP_MNT@/vobs/FUSIONOS_2_PROJECTS
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.15.2
+ * CQ 955138 - Same CQ used
+ * Date 09-Aug-11
+ * Description :  Adding HUAWEI EC156 MODEM  in the usbModeSwitchList
+ * Stream : USB_HELPER_MODEM_SUP_MNT@/vobs/FUSIONOS_2_PROJECTS
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.15.1
+ * CQ 955138 
+ * Date 25-July-11
+ * Description :  Adding GSM/CDMA Modem Support in USB Helper
+ * Stream : USB_HELPER_MODEM_SUP_MNT@/vobs/FUSIONOS_2_PROJECTS
+ ******************************************************************************
+*/
+
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.15
+ * CQ 861331 
+ * Date 11-Mar-11
+ * Description : Adding FOS_INC/nds symbolic link  in USB Helper inc folder
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.14
+ * CQ 162782
+ * Date 22-Feb-2011
+ * Description : xusb_query_device returning invalid entry on XH1 SKY Mex - Phase-2.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.13
+ * CQ 559618
+ * Date 14-Dec-10
+ * Description : Stub implementation fails to compile on STBS.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.12
+ * CQ 772867
+ * Date 25-Nov-10
+ * Description : Adding BaselineHistory file.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.11
+ * CQ 772324
+ * Date 24-Nov-10
+ * Description : Enhanced the USB Helper to unbind the drivers for all the cold plugged usb devices during xusb_intitialise 
+ * when the AUTO_UNBIND_SUPPORT macro is defined.
+ ******************************************************************************
+*/
+
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.10
+ * CQ 757128
+ * Date 11-Oct-10
+ * Description : Running Dynamically Linked Application mounted from USB pendrive 
+ * throws I/O error on loading the libusb.so.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.9
+ * CQ 225583
+ * Date 09-Sep-10
+ * Description : Enhanced  the USB Helper with new APIs to get the extra usb device information 
+ * and device language ids supported by the usb device.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.8
+ * CQ 681110
+ * Date 06-Aug-10
+ * Description : Adding Doxygen comments in the code.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.7
+ * CQ 656646
+ * Date 05-Aug-10
+ * Description : Seperate USB_Helper and libusb into two seperate components to 
+ * address licensing issues.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.6
+ * CQ 650594
+ * Date 17-May-10
+ * Description : porting changes done on evolution branch to integration stream. 
+ * Changes required for dogan project are also added.
+ * porting changes done on evolution branch to integration stream. 
+ * In integration stream, USB busSpeed is always set to XUSB_DEVICE_BUS_SPEED_HIGH. 
+ * Now this is updated by reading the file /sys/bus/usb/devices/usb(n)/speed.
+ *
+ * Changes required for dogan project are also added.
+ * Earlier XUSB_DEVICE_FLAG_DRIVER_AVAILABLE flag is set  for only 
+ * USB-Mass storage devices. Now this is also set for USB-network devices . 
+ * This flag is need to call xusb_bind_driver.
+ * makefile changes - Some projects use build_options.mk for project defines and 
+ * some use defines.mk. In make file, we look for the file avialability and 
+ * pick up the correct file.
+ * ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.5
+ * CQ 645138
+ * Date 04-May-10
+ * Description : USB Helper to support auto-unbind for HID Devices, 
+ * to handle Coldplug cases.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.4
+ * CQ 630735
+ * Date 22-Mar-10
+ * Description : new API implementation to Get USB Device Details by 
+ * storage device name.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.3
+ * CQ 625004
+ * Date 03-Mar-10
+ * Description : usb_helper build fails for NDS_INTEL_X86_WIN_STBS_02 
+ * platform on windows.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.2
+ * CQ 619713
+ * Date 15-Feb-10
+ * Description : USB helper to handle the I/O errors properly and return 
+ * appropriate errors to clients.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.1
+ * CQ 619091
+ * Date 11-Feb-10
+ * Description : Fix in USB Helper to compile for STBS platform.
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.2.0
+ * CQ 613896
+ * Date 25-Jan-10
+ * Description : Support for Auto-UnBinding of USB Mass Storage Devices 
+ * in USB helper
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.1.9
+ * CQ 605432
+ * Date 17-Dec-09
+ * Description : make_platform.sh file has to include 
+ * FUSION_PROFILE_DEFINES=HOTPLUG_SUPPORT
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.1.8
+ * CQ 604985
+ * Date 16-Dec-09
+ * Description  :USB Helper to use FUSION_PROFILE_DEFINES for 
+ * enabling/disabling the support
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline USB_HELPER_F26.1.7
+ * CQ 
+ * Date 09-Dec-09
+ * Description  Fix for compilation error when trying to compile the 
+ * test application from build folder.
+ ******************************************************************************
+*/
+
+@endverbatim
+*/

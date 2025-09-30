@@ -1,0 +1,18 @@
+#!build
+default:
+	library
+	:dependency=nodepend
+	:object_dir=.\obj
+	:sourcedirs=.\src
+	:sourcedirs=.\inc
+	:sourcedirs=..\inc
+	:sourcedirs=..\..\..\include
+	:sourcedirs=..\..\inc
+	:sourcedirs=..\..\PSCSer\inc
+	:sourcedirs=..\..\CorePorting\OpenTv\inc
+	:sourcedirs=..\..\newbDOM\inc
+	:defines=OPENTV
+	:defines=NATIVE
+XMWInit.c
+	C
+

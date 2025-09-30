@@ -1,0 +1,45 @@
+<transform_database>
+  <transforms_list>
+  </transforms_list>
+  <transform_status_list>
+    <transform>
+	 <id>TRANSFORM_ID_1</id>
+	 <state>NOT_STARTED</state>
+	 <progressMessage>No Resources Available</progressMessage>
+	 <result_obj_id_list></result_obj_id_list>
+    </transform>
+	<transform>
+	 <id>TRANSFORM_ID_2</id>
+	 <state>IN_PROGRESS</state>
+	 <result_obj_id_list></result_obj_id_list>
+    </transform>
+	<transform>
+	 <id>TRANSFORM_ID_3</id>
+	 <state>STOPPED</state>
+	 <result_obj_id_list>
+	 <obj_id>REC:10.20.430</obj_id>
+	 </result_obj_id_list>
+    </transform>
+	<transform>
+	 <id>TRANSFORM_ID_4</id>
+	 <state>PAUSED</state>
+	 <result_obj_id_list>
+	 <obj_id>REC:10.20.431</obj_id>
+	 </result_obj_id_list>
+    </transform>
+	<transform>
+	 <id>TRANSFORM_ID_5</id>
+	 <state>ERROR</state>
+	 <result_obj_id_list></result_obj_id_list>
+    </transform>
+	<transform>
+	 <id>TRANSFORM_ID_6</id>
+	 <state>COMPLETED</state>
+	 <result_obj_id_list>
+	  <obj_id>REC:10.20.433</obj_id>
+	  <obj_id>REC:10.20.440</obj_id>
+	  <obj_id>REC:10.20.450</obj_id>
+	 </result_obj_id_list>
+    </transform>
+  </transform_status_list>
+</transform_database>

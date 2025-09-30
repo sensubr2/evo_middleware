@@ -1,0 +1,1 @@
+make NDS_PROJECT=fusion2_hotplug_helper FUSION_PROFILE_DEFINES=HOTPLUG_SUPPORT $*

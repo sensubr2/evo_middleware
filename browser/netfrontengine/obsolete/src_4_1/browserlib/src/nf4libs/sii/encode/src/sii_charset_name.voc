@@ -1,0 +1,89 @@
+
+%signature CHNM
+%hash-case insensitive
+
+%%
+
+%entry-type FCharsetNameInfo
+
+%<
+#ifndef SII_ENCODE_H
+#include <sii/encode.h>
+#endif
+
+struct FCharsetNameInfo_ {
+    FVocabEntry fBase;
+    FCodec_CHARSET fStrict;
+    FCodec_CHARSET fNormal;
+    FCodec_CHARSET fLenient;
+};
+typedef struct FCharsetNameInfo_ FCharsetNameInfo;
+%>
+
+US_ASCII(US-ASCII)      FCodec_CHARSET_ASCII,       FCodec_CHARSET_ISO8859_1,   FCodec_CHARSET_CP1252
+ASCII                   FCodec_CHARSET_ASCII,       FCodec_CHARSET_ISO8859_1,   FCodec_CHARSET_CP1252
+
+ISO_8859_1(ISO-8859-1)      FCodec_CHARSET_ISO8859_1,   FCodec_CHARSET_CP1252,      FCodec_CHARSET_CP1252
+ISO_8859_2(ISO-8859-2)      FCodec_CHARSET_ISO8859_2,   FCodec_CHARSET_ISO8859_2,   FCodec_CHARSET_ISO8859_2
+ISO_8859_3(ISO-8859-3)      FCodec_CHARSET_ISO8859_3,   FCodec_CHARSET_ISO8859_3,   FCodec_CHARSET_ISO8859_3
+ISO_8859_4(ISO-8859-4)      FCodec_CHARSET_ISO8859_4,   FCodec_CHARSET_ISO8859_4,   FCodec_CHARSET_ISO8859_4
+ISO_8859_5(ISO-8859-5)      FCodec_CHARSET_ISO8859_5,   FCodec_CHARSET_ISO8859_5,   FCodec_CHARSET_ISO8859_5
+ISO_8859_6(ISO-8859-6)      FCodec_CHARSET_ISO8859_6,   FCodec_CHARSET_ISO8859_6,   FCodec_CHARSET_ISO8859_6
+ISO_8859_7(ISO-8859-7)      FCodec_CHARSET_ISO8859_7,   FCodec_CHARSET_ISO8859_7,   FCodec_CHARSET_ISO8859_7
+ISO_8859_8(ISO-8859-8)      FCodec_CHARSET_ISO8859_8,   FCodec_CHARSET_ISO8859_8,   FCodec_CHARSET_ISO8859_8
+visual                      FCodec_CHARSET_ISO8859_8,   FCodec_CHARSET_ISO8859_8,   FCodec_CHARSET_ISO8859_8
+ISO_8859_8_I(ISO-8859-8-I)  FCodec_CHARSET_ISO8859_8_I, FCodec_CHARSET_ISO8859_8_I, FCodec_CHARSET_ISO8859_8_I
+ISO_8859_9(ISO-8859-9)      FCodec_CHARSET_ISO8859_9,   FCodec_CHARSET_CP1254,      FCodec_CHARSET_CP1254
+ISO_8859_10(ISO-8859-10)    FCodec_CHARSET_ISO8859_10,  FCodec_CHARSET_ISO8859_10,  FCodec_CHARSET_ISO8859_10
+ISO_8859_11(ISO-8859-11)    FCodec_CHARSET_ISO8859_11,  FCodec_CHARSET_CP874,       FCodec_CHARSET_CP874
+ISO_8859_13(ISO-8859-13)    FCodec_CHARSET_ISO8859_13,  FCodec_CHARSET_ISO8859_13,  FCodec_CHARSET_ISO8859_13
+ISO_8859_14(ISO-8859-14)    FCodec_CHARSET_ISO8859_14,  FCodec_CHARSET_ISO8859_14,  FCodec_CHARSET_ISO8859_14
+ISO_8859_15(ISO-8859-15)    FCodec_CHARSET_ISO8859_15,  FCodec_CHARSET_ISO8859_15,  FCodec_CHARSET_ISO8859_15
+ISO_8859_16(ISO-8859-16)    FCodec_CHARSET_ISO8859_16,  FCodec_CHARSET_ISO8859_16,  FCodec_CHARSET_ISO8859_16
+
+windows_874(windows-874)    FCodec_CHARSET_CP874,       FCodec_CHARSET_CP874,       FCodec_CHARSET_CP874
+windows_1250(windows-1250)  FCodec_CHARSET_CP1250,      FCodec_CHARSET_CP1250,      FCodec_CHARSET_CP1250
+windows_1251(windows-1251)  FCodec_CHARSET_CP1251,      FCodec_CHARSET_CP1251,      FCodec_CHARSET_CP1251
+windows_1252(windows-1252)  FCodec_CHARSET_CP1252,      FCodec_CHARSET_CP1252,      FCodec_CHARSET_CP1252
+windows_1253(windows-1253)  FCodec_CHARSET_CP1253,      FCodec_CHARSET_CP1253,      FCodec_CHARSET_CP1253
+windows_1254(windows-1254)  FCodec_CHARSET_CP1254,      FCodec_CHARSET_CP1254,      FCodec_CHARSET_CP1254
+windows_1255(windows-1255)  FCodec_CHARSET_CP1255,      FCodec_CHARSET_CP1255,      FCodec_CHARSET_CP1255
+windows_1256(windows-1256)  FCodec_CHARSET_CP1256,      FCodec_CHARSET_CP1256,      FCodec_CHARSET_CP1256
+windows_1257(windows-1257)  FCodec_CHARSET_CP1257,      FCodec_CHARSET_CP1257,      FCodec_CHARSET_CP1257
+windows_1258(windows-1258)  FCodec_CHARSET_CP1258,      FCodec_CHARSET_CP1258,      FCodec_CHARSET_CP1258
+
+koi8_r(koi8-r)              FCodec_CHARSET_KOI8_R,      FCodec_CHARSET_KOI8_R,      FCodec_CHARSET_KOI8_R
+koi8_u(koi8-u)              FCodec_CHARSET_KOI8_U,      FCodec_CHARSET_KOI8_U,      FCodec_CHARSET_KOI8_U
+viscii                      FCodec_CHARSET_VISCII,      FCodec_CHARSET_VISCII,      FCodec_CHARSET_VISCII
+TIS_620(TIS-620)            FCodec_CHARSET_ISO8859_11,  FCodec_CHARSET_CP874,       FCodec_CHARSET_CP874
+
+Shift_JIS                   FCodec_CHARSET_SJIS,        FCodec_CHARSET_SJIS,        FCodec_CHARSET_SJIS
+x_sjis                      FCodec_CHARSET_SJIS,        FCodec_CHARSET_SJIS,        FCodec_CHARSET_SJIS
+Windows_31J(Windows-31J)    FCodec_CHARSET_SJIS,        FCodec_CHARSET_SJIS,        FCodec_CHARSET_SJIS
+SJIS                        FCodec_CHARSET_SJIS,        FCodec_CHARSET_SJIS,        FCodec_CHARSET_SJIS
+shift_jis(shift-jis)        FCodec_CHARSET_SJIS,        FCodec_CHARSET_SJIS,        FCodec_CHARSET_SJIS
+EUC_JP(EUC-JP)              FCodec_CHARSET_EUCJP,       FCodec_CHARSET_EUCJP,       FCodec_CHARSET_EUCJP
+x_euc_jp(x-euc-jp)          FCodec_CHARSET_EUCJP,       FCodec_CHARSET_EUCJP,       FCodec_CHARSET_EUCJP
+ISO_2022_JP(ISO-2022-JP)    FCodec_CHARSET_ISO2022JP,   FCodec_CHARSET_ISO2022JP,   FCodec_CHARSET_ISO2022JP
+
+EUC_KR(EUC-KR)                  FCodec_CHARSET_EUCKR,       FCodec_CHARSET_UHC,         FCodec_CHARSET_UHC
+x_euc_kr(x-euc-kr)              FCodec_CHARSET_EUCKR,       FCodec_CHARSET_UHC,         FCodec_CHARSET_UHC
+KS_C_5601_1987(KS_C_5601-1987)  FCodec_CHARSET_EUCKR,       FCodec_CHARSET_UHC,         FCodec_CHARSET_UHC
+KS_C_5601                       FCodec_CHARSET_EUCKR,       FCodec_CHARSET_UHC,         FCodec_CHARSET_UHC
+
+GB2312                      FCodec_CHARSET_EUCCN,       FCodec_CHARSET_GBK,         FCodec_CHARSET_GB18030
+x_euc_cn(x-euc-cn)          FCodec_CHARSET_EUCCN,       FCodec_CHARSET_GBK,         FCodec_CHARSET_GB18030
+GBK                         FCodec_CHARSET_GBK,         FCodec_CHARSET_GBK,         FCodec_CHARSET_GB18030
+GB18030                     FCodec_CHARSET_GB18030,     FCodec_CHARSET_GB18030,     FCodec_CHARSET_GB18030
+HZ_GB_2312(HZ-GB-2312)      FCodec_CHARSET_HZ,          FCodec_CHARSET_HZ,          FCodec_CHARSET_HZ
+
+Big5                        FCodec_CHARSET_BIG5,        FCodec_CHARSET_BIG5,        FCodec_CHARSET_BIG5HKSCS
+Big5_HKSCS(Big5-HKSCS)      FCodec_CHARSET_BIG5HKSCS,   FCodec_CHARSET_BIG5HKSCS,   FCodec_CHARSET_BIG5HKSCS
+
+UTF_8(UTF-8)                FCodec_CHARSET_UTF8,        FCodec_CHARSET_UTF8,        FCodec_CHARSET_UTF8
+CESU_8(CESU-8)              FCodec_CHARSET_CESU8,       FCodec_CHARSET_CESU8,       FCodec_CHARSET_CESU8
+UTF_16BE(UTF-16BE)          FCodec_CHARSET_UTF16BE,     FCodec_CHARSET_UTF16BE,     FCodec_CHARSET_UTF16BE
+UTF_16LE(UTF-16LE)          FCodec_CHARSET_UTF16LE,     FCodec_CHARSET_UTF16LE,     FCodec_CHARSET_UTF16LE
+UTF_32BE(UTF-32BE)          FCodec_CHARSET_UTF32BE,     FCodec_CHARSET_UTF32BE,     FCodec_CHARSET_UTF32BE
+UTF_32LE(UTF-32LE)          FCodec_CHARSET_UTF32LE,     FCodec_CHARSET_UTF32LE,     FCodec_CHARSET_UTF32LE
+

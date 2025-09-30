@@ -1,0 +1,408 @@
+#define CREATE_PAN_PARAMS \
+FIRST_PAN_PARAM \
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_FREQUENCY,"RFTuner.%u.Frequency,param,NotificationNotSupported","RFTunerNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_I_TUNER_i_SIGNAL_STRENGTH,"RFTuner.%u.SignalStrength,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_TUNER_i_SIGNAL_STRENGTH_CENT,"RFTuner.%u.SignalStrengthPercent,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_TUNER_i_SIGNAL_QUALITY,"RFTuner.%u.SignalQuality,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_TUNER_i_SIGNAL_QUALITY_CENT,"RFTuner.%u.SignalQualityPercent,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_STATUS,"RFTuner.%u.Status,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_NETWORK_ID,"RFTuner.%u.NetworkID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_TRANSPORT_ID,"RFTuner.%u.TSID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_MODULATION,"RFTuner.%u.Modulation,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_BAND,"RFTuner.%u.Band,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_TUNER_i_SIGNAL_POLARIZATION,"RFTuner.%u.Polarization,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_D_SERVICE_CACHE_FILLED_TIME,"ServiceList.LastAcquistionTime,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_SERVICE_SERVICES_COUNT,"ServiceList.InListServices,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_SERVICE_HIDDEN_SERVICES_COUNT,"ServiceList.OutOfListServices,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_H_SERVICE_PROVIDER_NETWORK_ID,"ServiceList.MainNetworkID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_SERVICE_LOCALE_CITY,"Locale.City,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_SERVICE_LOCALE_COUNTRY,"Locale.Country,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_SERVICE_LOCALE_REGION,"Locale.Region,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STANDBY,"X_NDS_COM_Standby,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_SEC_SUBTITLE_LANG,"UserSettings.SecondarySubtitleLanguage,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_TM_FLAG,"UserSettings.TargetedMessageFlag,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_AMS_ENABLED,"UserSettings.AMSEnabled,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_ARR_ENABLED,"UserSettings.ARREnabled,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_PAN_ENABLED,"UserSettings.PanoramaEnabled,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_SUBTITLE_LANGUAGE,"UserSettings.SubtitleLanguage,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_SUBTITLES_ACTIVE,"UserSettings.SubtitlesActive,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_SUBTITLES_TYPE,"UserSettings.SubtitlesType,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDMI_STATUS,"HDMI.Status,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_E_HDMI_CURRENT_RESOLUTION,"HDMI.CurrentResolution,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDMI_SUPPORTED_RESOLUTIONS,"HDMI.SupportedResolutions,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDMI_SUPPORTED_AUDIO_MODES,"HDMI.SupportedAudioModes,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_HDMI_AUDIO_ACTIVE)\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_WRITE_ERROR_COUNT)\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_MAX_TEMPERATURE)\
+MAKE_PARAM(PAN_PARAM_B_HDMI_IS_SUPPORTED,"HDMI.HDMISupported,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDMI_TV_VENDOR_ID,"HDMI.VendorID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDMI_TV_MODEL,"HDMI.TVModel,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDCP_STATUS,"HDCP.Status,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_READ_ERROR_COUNT,"HardDisk.%u.ReadErrorCount,param,NotificationNotSupported","Obj.HardDiskNumberOfEntries,numParam,NotificationNotSupported","History.HardDiskNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_AVAILABLE_USER_QUOTA,"HardDisk.%u.FreeUserQuota,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_USER_QUOTA_SIZE,"HardDisk.%u.UserQuotaSize,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_AVAILABLE_NETWORK_QUOTA,"HardDisk.%u.FreeNetworkQuota,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_NETWORK_QUOTA_SIZE,"HardDisk.%u.NetworkQuotaSize,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_I_HDD_i_TEMPERATURE,"HardDisk.%u.Temperature,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDD_i_SERIAL_NUM,"HardDisk.%u.SerialNumber,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_H_HDD_i_MANUFACTURER,"HardDisk.%u.Manufacturer,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDD_i_MODEL_NUM,"HardDisk.%u.ModelNumber,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HDD_i_REALLOCATED_SECTOR_COUNT,"HardDisk.%u.ReallocatedSectorCount,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HDD_i_STATUS,"HardDisk.%u.Status,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_I_HDD_i_MAX_TEMP,"History.HardDisk.%u.MaxRecordedTemperature,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_D_HDD_i_MAX_TEMP_TIME,"History.HardDisk.%u.MaxRecordedTemperatureTimeStamp,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PVR_SETTINGS_ARR_LWM,"PVRSettings.ARRLowWatermark,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PVR_SETTINGS_RECORD_SGT,"PVRSettings.StartGuardTime,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PVR_SETTINGS_RECORD_EGT,"PVRSettings.EndGuardTime,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_PVR_SETTINGS_RECORD_AUTO_SGT,"PVRSettings.AutoStartGuardTimeOn,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_PVR_SETTINGS_RECORD_AUTO_EGT,"PVRSettings.AutoEndGuardTimeOn,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_PVR_SETTINGS_SERIES_BOOKING,"PVRSettings.SeriesBooking,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PVR_SETTINGS_MAX_APRS,"PVRSettings.MaxARRs,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_E_PVR_SETTINGS_DISK_MANAGEMENT,"PVRSettings.DiskManagement,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PVR_SETTINGS_MAX,"PVRSettings.MaxRecordDelaySec,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PVR_NUM_USER_RECORDING,"PVR.NumUserRecordings,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_PVR_STATUS,"PVR.Status,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_RECORDED_i_EVENT_NAME)\
+MAKE_PARAM(PAN_PARAM_S_RECORDED_i_CHANNEL_NAME)\
+MAKE_PARAM(PAN_PARAM_S_RECORDED_i_CHANNEL_NUMBER)\
+MAKE_PARAM(PAN_PARAM_U_RECORDED_i_FILE_SIZE)\
+MAKE_PARAM(PAN_PARAM_U_RECORDED_i_DURATION)\
+MAKE_PARAM(PAN_PARAM_T_RECORDED_i_START_TIME)\
+MAKE_PARAM(PAN_PARAM_S_RECORDED_i_REASON)\
+MAKE_PARAM(PAN_PARAM_S_FAILED_RECORDING_i_CHANNEL_NAME)\
+MAKE_PARAM(PAN_PARAM_S_FAILED_RECORDING_i_EVENT_NAME)\
+MAKE_PARAM(PAN_PARAM_T_FAILED_RECORDING_i_SCHED_RECORDING_TIME)\
+MAKE_PARAM(PAN_PARAM_S_FAILED_RECORDING_i_REASON)\
+MAKE_PARAM(PAN_PARAM_B_CINCH_ANALOG_AUDIO_OUTPUT)\
+MAKE_PARAM(PAN_PARAM_B_SPDIF_DIGITAL_AUDIO_OUTPUT)\
+MAKE_PARAM(PAN_PARAM_B_SCART_TV_STATUS)\
+MAKE_PARAM(PAN_PARAM_S_SCART_TV_FORMAT)\
+MAKE_PARAM(PAN_PARAM_S_DEFAULT_VIDEO_OUTPUT)\
+MAKE_PARAM(PAN_PARAM_S_AV_SCART_TV_FORMAT,"AVSettings.SCARTTVVideoFormat,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_PICTURE_TRANSFORM_TO_4_3,"AVSettings.PictureTransformTo4_3,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_PICTURE_TRANSFORM_TO_16_9,"AVSettings.PictureTransformTo16_9,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SD_ASPECT_RATIO,"AVSettings.SDAspectRatio,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_ANALOG_AUDIO_OUTPUT,"AVSettings.AnalogAudioOutput,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_MAIN_VIDEO_OUTPUT,"AVSettings.MainVideoOutput,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_HDMI_AUDIO_OUTPUT,"AVSettings.HDMIDigitalAudioOutput,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_HDMI_AUDIO_DOLBY,"AVSettings.HDMIDigitalAudioDolby,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_HDMI_AUDIO_FORMAT,"AVSettings.HDMIDigitalAudioFormat,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_HDMI_RESOLUTION,"AVSettings.HDMIResolution,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SCART_AV_CONTROL,"AVSettings.SCARTAvControl,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SPDIF_OUTPUT,"AVSettings.SPDIFDigitalAudioOutput,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_SPDIF_DOLBY,"AVSettings.SPDIFDigitalAudioDolby,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_DIGITAL_AUDIO_DOLBY,"AVSettings.DigitalAudioDolby,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_3D_MODE,"AVSettings.Video3DMode,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USER_AUDO_STBY_MODE,"UserSettings.AutoStandbyMode,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USER_DEFAULT_STBY_MODE,"UserSettings.DefaultStandbyMode,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_STBY_CM_ENABLED,"UserSettings.CMEnabledInStandby,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_STBY_SATA_ENABLED,"UserSettings.SATAEnabledInStandby,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_STBY_USB_ENABLED,"UserSettings.USBEnabledInStandby,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_USER_INACTIVE_BEFORE_STBY,"UserSettings.InactiveBeforeStdby,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_AV_SPDIF_DELAY,"AVSettings.SPDIFAudioDelay,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_AV_HDMI_DELAY,"AVSettings.HDMIAudioDelay,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_AV_AUDIO_DESCTIPTION,"AVSettings.AudioDescriptionFlag,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_AUDIO_LANGUAGE,"AVSettings.AudioLanguage,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_HDMI_COLOR_MODE,"AVSettings.HDMIColorMode,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_EPG_CHANNELBAR_TIMEOUT,"EPGSettings.ChannelBarTimeout,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_EPG_LANGUAGE,"EPGSettings.Language,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_EPG_TRANSPARENCY,"EPGSettings.Transparency,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_EPG_TV_GUIDE_BACKGROUND,"EPGSettings.TVGuideBackground,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_E_EPG_ASSETS_VIEW_LIBRARY,"EPGSettings.AssetsViewLibrary,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_E_EPG_ASSETS_VIEW_STORE,"EPGSettings.AssetsViewStore,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_HOH_SUBTITLES,"UserSettings.HOHSubtitlesActive,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_MASTER_PERSONALIZATION,"UserSettings.MasterPersonalizationFlag,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_USER_PARENTAL_CONTROL_LEVEL,"UserSettings.ParentalControlLevel,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USER_PROFILE_NAME,"UserSettings.ProfileName,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_REMINDER,"UserSettings.ReminderFlag,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USER_SKIP_BACKWARD_MODE,"UserSettings.SkipBackwardMode,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_USER_SKIP_BACKWARD_TIME,"UserSettings.SkipBackwardTime,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USER_SKIP_FORWARD_MODE,"UserSettings.SkipForwardMode,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_USER_SKIP_FORWARD_TIME,"UserSettings.SkipForwardTime,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_STARTUP_PROTECT,"UserSettings.StartupProtect,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_USE_MPIN_FOR_SUBSCRIPTION_PURCHASE,"UserSettings.ProtectSubscriptionPurchaseWithPIN,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_USER_VFD_LIMINOSITY,"UserSettings.VFDLuminosity,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_APP_MESSAGES,"UserSettings.AppMessagesFlag,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USER_STBY_WINDOW,"UserSettings.StandbyNightWindow,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_IP_ADRESS,"LAN.%u.IPAddress,param,NotificationNotSupported","LANNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_STB_NETMASK,"LAN.%u.SubnetMask,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_DEFAULT_GATEWAY_IP,"LAN.%u.DefaultGateway,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_DNS_IP,"LAN.%u.DNSServers,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_MACADDRESS,"LAN.%u.MACAddress,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_LAN_i_CONNECTION_UPTIME,"LAN.%u.Stats.ConnectionUpTime,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_LAN_i_TOTAL_BYTES_SENT,"LAN.%u.Stats.TotalBytesSent,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_LAN_i_TOTAL_BYTES_RECEIVED,"LAN.%u.Stats.TotalBytesReceived,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_LAN_i_TOTAL_PACKETS_SENT,"LAN.%u.Stats.TotalPacketsSent,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_LAN_i_TOTAL_PACKETS_RECEIVED,"LAN.%u.Stats.TotalPacketsReceived,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_MOCA_STATE)\
+MAKE_PARAM(PAN_PARAM_S_LED_i_NAME)\
+MAKE_PARAM(PAN_PARAM_S_STB_ID,"DeviceInfo.SerialNumber,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_SW_VERSION,"DeviceInfo.SoftwareVersion,param,NotificationNotSupported,forcedInform")\
+MAKE_PARAM(PAN_PARAM_S_STB_MANUFACTURER,"DeviceInfo.Manufacturer,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_MODEL_NAME,"DeviceInfo.ModelName,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_BOOT_LOADER_VERSION,"DeviceInfo.X_NDS_COM_BootLoaderVersion,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_EPG_VERSION,"DeviceInfo.X_NDS_COM_EPGVersion,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_HW_VERSION,"DeviceInfo.HardwareVersion,param,NotificationNotSupported,forcedInform")\
+MAKE_PARAM(PAN_PARAM_S_STB_USAGE_ID,"DeviceInfo.X_NDS_COM_UsageId,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_OPERATIONAL_MODE,"X_NDS_COM_OperationalMode,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_MANUFACTURER_ID)\
+MAKE_PARAM(PAN_PARAM_S_STB_OPERATOR_SN,"DeviceInfo.X_NDS_COM_OperatorSerialNumber,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_LAST_DOWNLOAD_STATUS,"DeviceInfo.X_NDS_COM_LastSWDLStatus,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_D_STB_LAST_DOWNLOAD_TIME,"DeviceInfo.X_NDS_COM_LastSWDLTime,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_FOS_PROFILE,"DeviceInfo.X_NDS_COM_FOSProfile,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_SW_IMAGE_ID,"DeviceInfo.X_NDS_COM_SWImageId,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_STB_COUNTRY,"DeviceInfo.X_NDS_COM_Country,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USB_HOST_i_DEV_i_PRODUCT_CLASS,"USBHosts.Host.%u.Device.%u.ProductClass,param,NotificationNotSupported,'', 1","USBHosts.Host.%u.DeviceNumberOfEntries,numParam,NotificationNotSupported,'', 1")\
+MAKE_PARAM(PAN_PARAM_H_USB_HOST_i_DEV_i_DEV_CLASS,"USBHosts.Host.%u.Device.%u.DeviceClass,param,NotificationNotSupported, '',1")\
+MAKE_PARAM(PAN_PARAM_H_USB_HOST_i_DEV_i_DEV_PROTOCOL,"USBHosts.Host.%u.Device.%u.DeviceProtocol,param,NotificationNotSupported, '',1")\
+MAKE_PARAM(PAN_PARAM_H_USB_HOST_i_DEV_i_DEV_SUBCLASS,"USBHosts.Host.%u.Device.%u.DeviceSubClass,param,NotificationNotSupported, '',1")\
+MAKE_PARAM(PAN_PARAM_S_USB_HOST_i_DEV_i_MANUFACTURER,"USBHosts.Host.%u.Device.%u.Manufacturer,param,NotificationNotSupported, '',1")\
+MAKE_PARAM(PAN_PARAM_S_USB_HOST_i_DEV_i_PRODUCT_ID,"USBHosts.Host.%u.Device.%u.ProductID,param,NotificationNotSupported, '',1")\
+MAKE_PARAM(PAN_PARAM_S_USB_HOST_i_DEV_i_SERIAL_NUMBER,"USBHosts.Host.%u.Device.%u.SerialNumber,param,NotificationNotSupported, '',1")\
+MAKE_PARAM(PAN_PARAM_S_USB_HOST_i_DEV_i_VENDOR_ID,"USBHosts.Host.%u.Device.%u.VendorID,param,NotificationNotSupported,1")\
+MAKE_PARAM(PAN_PARAM_E_USB_HOST_i_STATUS,"USBHosts.Host.%u.Status,param,NotificationNotSupported","USBHosts.HostNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_INFO_MANUFACTURER_OUI,"DeviceInfo.ManufacturerOUI,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_PANEL_NUM_LEDS)\
+MAKE_PARAM(PAN_PARAM_S_PANEL_LED_i_NAME,"LED.%u.Name,param,NotificationNotSupported","LEDNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_PANEL_LED_i_STATE,"LED.%u.State,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HN_GATEWAY_MAC_ADDRESS,"HNSettings.GatewayMACAddress,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HN_MODE,"HNSettings.HNMode,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HN_WIFI_AP_CHANNEL,"HNSettings.WiFiAPChannel,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_HN_WIFI_AP_ENABLED,"HNSettings.WiFiAPEnabled,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HN_WIFI_AP_ENCRYPTION,"HNSettings.WiFiAPEncryption,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HN_WIFI_AP_SSID,"HNSettings.WiFiAPSSID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_HN_WIFI_ST_ENABLED,"HNSettings.WiFiSTAEnabled,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HN_WIFI_ST_ENCRYPTION,"HNSettings.WiFiSTAEncryption,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_HN_WIFI_ST_SSID,"HNSettings.WiFiSTASSID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_D_LAST_AMS_PROXY_FAILURE,"HeadendServices.LastAMSProxyFailure,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_D_LAST_APP_STORE_FAILURE,"HeadendServices.LastAppStoreFailure,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_D_LAST_AUTH_FAILURE,"HeadendServices.LastAuthFailure,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_D_LAST_CMDC_FAILURE,"HeadendServices.LastCMDCFailure,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_D_LAST_IMAGE_SERVER_FAILURE,"HeadendServices.LastImageServerFailure,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_D_LAST_PS_FAILURE,"HeadendServices.LastPSFailure,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_D_LAST_TMS_FAILURE,"HeadendServices.LastTMSFailure,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_D_MW_HeadendServices_LastVODPumpFailure,"HeadendServices.LastVODPumpFailure,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_D_MW_HeadendServices_LastVODSRMFailure,"HeadendServices.LastVODSRMFailure,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_D_LAST_HEP_FAILURE,"HeadendServices.LastHEPFailure,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_D_LAST_SDMS_FAILURE,"HeadendServices.LastSDMSFailure,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_D_LAST_SDV_MCP_ACQUISITION,"HeadendServices.LastSDVMCPAcquisition,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_D_LAST_SDV_SERVER_REG,"HeadendServices.LastSDVServerRegistration,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_SDV_SERVER_IP,"HeadendServices.SDVServerIP,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_D_RFRCU_LAST_KEY_TIMESTAMP,"RfRcu.LastKeyTimestamp,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_S_RFRCU_LAST_KEY_CODE,"RfRcu.LastKeyCode,param,NotificationSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_HIDE_ADULT_TITLES,"UserSettings.HideAdultTitles,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_USER_PARENTAL_PIN,"UserSettings.ParentalPin,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_USER_PURCHASE_PIN,"UserSettings.PurchasePin,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_USER_MAXIMUM_LATE_RECORDING_START,"UserSettings.MaximumLateRecordingStart,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_USER_MAXIMUM_RECORDING_SEARCH,"UserSettings.MaximumRecordingSearch,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_USER_CHANNEL_LINEUP_FILTER,"UserSettings.ChannelLineupFilter,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_PROTECT_VOD_PURCHASE_WITH_PIN,"UserSettings.ProtectVODPurchaseWithPIN,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_PVR_SETTINGS_SERIES_BOOKING_BOOK_FIRST_RUN,"PVRSettings.SeriesBookingBookFirstRun,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_FRIENDLY_NAME,"DeviceInfo.FriendlyName,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_CONNECTION_DUPLEX,"LAN.%u.ConnectionDuplex,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_CONNECTION_SPEED,"LAN.%u.ConnectionSpeed,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_LAN_i_L1TYPE,"LAN.%u.L1Type,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_AV_COMPONENT_RESOLUTION,"AVSettings.ComponentResolution,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_CALLER_ID_NOTIFICATION_FLAG,"UserSettings.CallerIdNotificationFlag,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_USER_EXTEND_LIVE_RECORDING_ACTIVE,"UserSettings.ExtendLiveRecordingActive,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_SERVICE_LOCALE_PROVINCE,"Locale.Province,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_D_INFO_LAST_MAINTENANCE,"Device.DeviceInfo.X_NDS_COM_LastMaintenance,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HN_WIFI_ST_PRIMARY_CHANNEL,"Device.X_NDS_COM_Obj.HNSettings.WiFiSTAPrimaryChannel,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_HN_WIFI_ST_RX_SIGNAL_LEVEL,"Device.X_NDS_COM_Obj.HNSettings.WiFiSTARxSignalLevel,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_MOCA_i_CURRENT_OPERATIONAL_FREQ,"MoCA.Interface.%u.CurrentOperFreq,param,NotificationNotSupported","MoCA.InterfaceNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_MOCA_i_CURRENT_VERSION,"MoCA.Interface.%u.CurrentVersion,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_MOCA_i_ENABLE,"MoCA.Interface.%u.Enable,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_MOCA_i_FIRMWARE_VERSION,"MoCA.Interface.%u.FirmwareVersion,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_H_MOCA_i_FREQ_SUPPORTED_MASK,"MoCA.Interface.%u.FreqCapabilityMask,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_MOCA_i_HIGHEST_VERSION_SUPPORTED,"MoCA.Interface.%u.HighestVersion,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_MOCA_i_PASSWORD,"MoCA.Interface.%u.KeyPassphrase,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_MOCA_i_LAST_CHANGE,"MoCA.Interface.%u.LastChange,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_MOCA_i_MAC_ADDRESS,"MoCA.Interface.%u.MACAddress,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_MOCA_i_NAME,"MoCA.Interface.%u.Name,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_MOCA_i_NC_NODE_ID,"MoCA.Interface.%u.NetworkCoordinator,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_MOCA_i_NODE_ID,"MoCA.Interface.%u.NodeID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_MOCA_i_PREFERRED_NC,"MoCA.Interface.%u.PreferredNC,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_MOCA_i_PRIVACY_ENABLED,"MoCA.Interface.%u.PrivacyEnabled,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_MOCA_i_PRIVACY_ENABLED_SETTING,"MoCA.Interface.%u.PrivacyEnabledSetting,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_E_MOCA_i_STATUS,"MoCA.Interface.%u.Status,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_B_MOCA_i_UPSTREAM,"MoCA.Interface.%u.Upstream,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_MOCA_i_BYTES_RECEIVED,"MoCA.Interface.%u.Stats.BytesReceived,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_MOCA_i_BYTES_SENT,"MoCA.Interface.%u.Stats.BytesSent,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_MOCA_i_PACKETS_RECEIVED,"MoCA.Interface.%u.Stats.PacketsReceived,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_MOCA_i_PACKETS_SENT,"MoCA.Interface.%u.Stats.PacketsSent,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_MOCA_FMR_i_RX_NODE_ID,"FMR.%u.RxNodeID,param,NotificationNotSupported","FMRNumberOfEntries,numParam,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_MOCA_FMR_i_RX_NODE_MAC,"FMR.%u.RxNodeMAC,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_MOCA_FMR_i_TX_NODE_ID,"FMR.%u.TxNodeID,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_S_MOCA_FMR_i_TX_NODE_MAC,"FMR.%u.TxNodeMAC,param,NotificationNotSupported")\
+MAKE_PARAM(PAN_PARAM_U_MOCA_FMR_i_TX_RATE,"FMR.%u.TxRate,param,NotificationNotSupported")\
+MAKE_PAN_PARAM(PAN_PARAM_E_PAN_DeviceStatus,"Device.DeviceInfo.DeviceStatus,param,NotificationNotSupported") \
+MAKE_PAN_PARAM(PAN_PARAM_S_PAN_ProductClass,"Device.DeviceInfo.ProductClass,param,NotificationNotSupported") \
+MAKE_PAN_PARAM(PAN_PARAM_U_PAN_UpTime,"Device.DeviceInfo.UpTime,param,NotificationNotSupported") \
+MAKE_PAN_PARAM(PAN_PARAM_S_PAN_ConnectionRequestPassword,"Device.ManagementServer.ConnectionRequestPassword,param,NotificationNotSupported") \
+MAKE_PAN_PARAM(PAN_PARAM_S_PAN_ConnectionRequestURL,"Device.ManagementServer.ConnectionRequestURL,param,NotificationSupported,forcedInform") \
+MAKE_PAN_PARAM(PAN_PARAM_S_PAN_ConnectionRequestUsername,"Device.ManagementServer.ConnectionRequestUsername,param,NotificationNotSupported") \
+MAKE_PAN_PARAM(PAN_PARAM_S_PAN_ParameterKey,"Device.ManagementServer.ParameterKey,param,NotificationNotSupported,forcedInform") \
+MAKE_PAN_PARAM(PAN_PARAM_B_PAN_PeriodicInformEnable,"Device.ManagementServer.PeriodicInformEnable,param,NotificationNotSupported") \
+MAKE_PAN_PARAM(PAN_PARAM_U_PAN_PeriodicInformInterval,"Device.ManagementServer.PeriodicInformInterval,param,NotificationNotSupported") \
+MAKE_PAN_PARAM(PAN_PARAM_D_PAN_PeriodicInformTime,"Device.ManagementServer.PeriodicInformTime,param,NotificationNotSupported") \
+MAKE_PAN_PARAM(PAN_PARAM_S_PAN_URL,"Device.ManagementServer.URL,param,NotificationNotSupported") \
+MAKE_PAN_PARAM(PAN_PARAM_B_PAN_UpgradesManaged,"Device.ManagementServer.UpgradesManaged,param,NotificationNotSupported") \
+MAKE_PAN_PARAM(PAN_PARAM_S_PAN_Description,"Device.DeviceInfo.Description,param,NotificationNotSupported") \
+MAKE_PAN_PARAM(PAN_PARAM_S_PAN_DeviceSummary,"Device.DeviceSummary,param,NotificationNotSupported") \
+MAKE_PAN_PARAM(PAN_PARAM_U_VOD_TOTAL_FAILURES,"VODStats.TotalFailures,param,NotificationNotSupported") \
+
+
+
+#define CREATE_PARAM_OF_DS \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_HDD_i_DATA,PAN_GROUP_SAMPLER_HDD,0x00000000U,"History.HardDisk.%u.Log.%u.Data,param,NotificationNotSupported,'',1") \
+MAKE_PARAM_OF_DS(PAN_PARAM_D_HDD_i_TimeStamp,PAN_GROUP_SAMPLER_HDD,PAN_PARAM_PANDB_ATTRIB_TimeStamp,"History.HardDisk.%u.Log.%u.TimeStamp,param,NotificationNotSupported, '',1") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_HDD_i_LastIndex,PAN_GROUP_SAMPLER_HDD,PAN_PARAM_PANDB_ATTRIB_LastIndex,"History.HardDisk.%u.LogLastIndex,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_HDD_i_LastRead,PAN_GROUP_SAMPLER_HDD,PAN_PARAM_PANDB_ATTRIB_LastRead,"History.HardDisk.%u.LogLastRead,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_HDD_i_NumItems,PAN_GROUP_SAMPLER_HDD,PAN_PARAM_PANDB_ATTRIB_NumItems,"History.HardDisk.%u.LogNumberOfEntries,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_HDD_Interval,PAN_GROUP_SAMPLER_HDD,PAN_PARAM_PANDB_ATTRIB_Interval,"History.HardDiskPollingInterval,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_HDD_TimeDepth,PAN_GROUP_SAMPLER_HDD,PAN_PARAM_PANDB_ATTRIB_TimeDepth,"History.HardDiskTimeDepth,param,NotificationNotSupported") \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_PDL_DOWNLOAD_DATA,PAN_GROUP_SAMPLER_PDL,0x00000000U,"History.PDLDownload.%u.Data,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_D_PDL_DOWNLOAD_TimeStamp,PAN_GROUP_SAMPLER_PDL,PAN_PARAM_PANDB_ATTRIB_TimeStamp,"History.PDLDownload.%u.TimeStamp,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_PDL_DOWNLOAD_LastIndex,PAN_GROUP_SAMPLER_PDL,PAN_PARAM_PANDB_ATTRIB_LastIndex,"History.PDLDownloadLastIndex,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_PDL_DOWNLOAD_NumItems,PAN_GROUP_SAMPLER_PDL,PAN_PARAM_PANDB_ATTRIB_NumItems,"History.PDLDownloadNumberOfEntries,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_PDL_DOWNLOAD_TimeDepth,PAN_GROUP_SAMPLER_PDL,PAN_PARAM_PANDB_ATTRIB_TimeDepth,"History.PDLDownloadTimeDepth,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_PDL_DOWNLOAD_LastRead,PAN_GROUP_SAMPLER_PDL,PAN_PARAM_PANDB_ATTRIB_LastRead,"History.PDLDownloadLastRead,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_PDL_DOWNLOAD_AVDLDATA,PAN_GROUP_SAMPLER_PDL,0x00000001U,"History.PDLDownload.%u.AvDlData,param,NotificationNotSupported") \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_TUNER_DATA,PAN_GROUP_SAMPLER_TUNER,0x00000000U,"History.RFTunerLog.%u.Data,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_TUNER_ID,PAN_GROUP_SAMPLER_TUNER,0x00000001U,"History.RFTunerLog.%u.TunerId,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_D_TUNER_TimeStamp,PAN_GROUP_SAMPLER_TUNER,PAN_PARAM_PANDB_ATTRIB_TimeStamp,"History.RFTunerLog.%u.TimeStamp,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_TUNER_LastIndex,PAN_GROUP_SAMPLER_TUNER,PAN_PARAM_PANDB_ATTRIB_LastIndex,"History.RFTunerLogLastIndex,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_TUNER_NumItems,PAN_GROUP_SAMPLER_TUNER,PAN_PARAM_PANDB_ATTRIB_NumItems,"History.RFTunerLogNumberOfEntries,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_TUNER_Interval,PAN_GROUP_SAMPLER_TUNER,PAN_PARAM_PANDB_ATTRIB_Interval,"History.RFTunerLogPollingInterval,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_TUNER_TimeDepth,PAN_GROUP_SAMPLER_TUNER,PAN_PARAM_PANDB_ATTRIB_TimeDepth,"History.RFTunerLogTimeDepth,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_TUNER_LastRead,PAN_GROUP_SAMPLER_TUNER,PAN_PARAM_PANDB_ATTRIB_LastRead,"History.RFTunerLogLastRead,param,NotificationNotSupported") \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_EPG_OSD_ID,PAN_GROUP_SAMPLER_OSD,0x00000000U,"History.OSD.%u.ID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_D_EPG_OSD_TimeStamp,PAN_GROUP_SAMPLER_OSD,PAN_PARAM_PANDB_ATTRIB_TimeStamp,"History.OSD.%u.TimeStamp,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_EPG_OSD_LastIndex,PAN_GROUP_SAMPLER_OSD,PAN_PARAM_PANDB_ATTRIB_LastIndex,"History.OSDLastIndex,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_EPG_OSD_NumItems,PAN_GROUP_SAMPLER_OSD,PAN_PARAM_PANDB_ATTRIB_NumItems,"History.OSDNumberOfEntries,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_EPG_OSD_TimeDepth,PAN_GROUP_SAMPLER_OSD,PAN_PARAM_PANDB_ATTRIB_TimeDepth,"History.OSDTimeDepth,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_EPG_OSD_LastRead,PAN_GROUP_SAMPLER_OSD,PAN_PARAM_PANDB_ATTRIB_LastRead,"History.OSDLastRead,param,NotificationNotSupported") \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_ASSET_ID,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000000U,"History.VODFailure.%u.AssetID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_ASSET_ID,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000000U,"History.VODSuccess.%u.AssetID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_ASSET_TITLE,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000001U,"History.VODFailure.%u.AssetTitle,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_ASSET_TITLE,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000001U,"History.VODSuccess.%u.AssetTitle,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_D_VOD_FAILURE_END_TIME,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000002U,"History.VODFailure.%u.EndTime,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_D_VOD_SUCCESS_END_TIME,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000002U,"History.VODSuccess.%u.EndTime,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_D_VOD_FAILURE_START_TIME,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000003U,"History.VODFailure.%u.StartTime,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_D_VOD_SUCCESS_START_TIME,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000003U,"History.VODSuccess.%u.StartTime,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_SRM_ADDRESS,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000004U,"History.VODFailure.%u.SRMHostAddress,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_SRM_ADDRESS,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000004U,"History.VODSuccess.%u.SRMHostAddress,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_SRM_SESSION_ID,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000005U,"History.VODFailure.%u.SRMSessionID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_SRM_SESSION_ID,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000005U,"History.VODSuccess.%u.SRMSessionID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_NODE_ID,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000006U,"History.VODFailure.%u.NodeID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_NODE_ID,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000006U,"History.VODSuccess.%u.NodeID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_B_VOD_FAILURE_PLAY_STARTED,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000007U,"History.VODFailure.%u.PlayStarted,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_B_VOD_SUCCESS_PLAY_STARTED,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000007U,"History.VODSuccess.%u.PlayStarted,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_SECURITY,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000008U,"History.VODFailure.%u.Security,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_SECURITY,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000008U,"History.VODSuccess.%u.Security,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_PUMP_ADDRESS,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000009U,"History.VODFailure.%u.VODPumpHostAddress,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_PUMP_ADDRESS,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000009U,"History.VODSuccess.%u.VODPumpHostAddress,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_URI,PAN_GROUP_SAMPLER_VOD_FAILURES,0x0000000aU,"History.VODFailure.%u.VODServiceURI,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_URI,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x0000000aU,"History.VODSuccess.%u.VODServiceURI,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_AVL_DATA,PAN_GROUP_SAMPLER_VOD_FAILURES,0x0000000bU,"X_NDS_COM_Obj.History.VODFailure.%u.AvDlData,param,NotificationNotSupported")\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_AVL_DATA,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x0000000bU,"X_NDS_COM_Obj.History.VODSuccess.%u.AvDlData,param,NotificationNotSupported")\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_ACTUAL_BITRATE_BREAKDOWN,PAN_GROUP_SAMPLER_VOD_FAILURES,0x0000000cU,"X_NDS_COM_Obj.History.VODFailure.%u.ActualBitrateBreakdown,param,NotificationNotSupported")\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_ACTUAL_BITRATE_BREAKDOWN,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x0000000cU,"X_NDS_COM_Obj.History.VODSuccess.%u.ActualBitrateBreakdown,param,NotificationNotSupported")\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_AVAILABLE_BITRATES,PAN_GROUP_SAMPLER_VOD_FAILURES,0x0000000dU,"X_NDS_COM_Obj.History.VODFailure.%u.AvailableBitrates,param,NotificationNotSupported")\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_AVAILABLE_BITRATES,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x0000000dU,"X_NDS_COM_Obj.History.VODSuccess.%u.AvailableBitrates,param,NotificationNotSupported")\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_MANIFEST_URI,PAN_GROUP_SAMPLER_VOD_FAILURES,0x0000000eU,"X_NDS_COM_Obj.History.VODFailure.%u.ManifestURI,param,NotificationNotSupported")\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_MANIFEST_URI,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x0000000eU,"X_NDS_COM_Obj.History.VODSuccess.%u.ManifestURI,param,NotificationNotSupported")\
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_CARRIER_NETWORK_ID,PAN_GROUP_SAMPLER_VOD_FAILURES,0x0000000bU,"History.VODFailure.%u.CarrierNetworkID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SUCCESS_CARRIER_NETWORK_ID,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x0000000bU,"History.VODSuccess.%u.CarrierNetworkID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_FEC_TRANSMISSION_FLAG,PAN_GROUP_SAMPLER_VOD_FAILURES,0x0000000cU,"History.VODFailure.%u.FECTransmissionSystemFlag,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_FEC_TRANSMISSION_FLAG,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x0000000cU,"History.VODSuccess.%u.FECTransmissionSystemFlag,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_FREQ,PAN_GROUP_SAMPLER_VOD_FAILURES,0x0000000dU,"History.VODFailure.%u.Frequency,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SUCCESS_FREQ,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x0000000dU,"History.VODSuccess.%u.Frequency,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_INNER_FEC,PAN_GROUP_SAMPLER_VOD_FAILURES,0x0000000eU,"History.VODFailure.%u.InnerFEC,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_INNER_FEC,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x0000000eU,"History.VODSuccess.%u.InnerFEC,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_ORIGINAL_NETWORK_ID,PAN_GROUP_SAMPLER_VOD_FAILURES,0x0000000fU,"History.VODFailure.%u.OriginalNetworkID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SUCCESS_ORIGINAL_NETWORK_ID,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x0000000fU,"History.VODSuccess.%u.OriginalNetworkID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_OUTER_FEC,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000010U,"History.VODFailure.%u.OuterFEC,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_OUTER_FEC,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000010U,"History.VODSuccess.%u.OuterFEC,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_QAM_MODULATION,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000011U,"History.VODFailure.%u.QAMModulation,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SUCCESS_QAM_MODULATION,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000011U,"History.VODSuccess.%u.QAMModulation,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_SERVICE_ID,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000012U,"History.VODFailure.%u.ServiceID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SUCCESS_SERVICE_ID,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000012U,"History.VODSuccess.%u.ServiceID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_SYMBOL_RATE,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000013U,"History.VODFailure.%u.SymbolRate,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SUCCESS_SYMBOL_RATE,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000013U,"History.VODSuccess.%u.SymbolRate,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_FAILURE_SYSTEM_TYPE,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000014U,"History.VODFailure.%u.SystemType,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_VOD_SUCCESS_SYSTEM_TYPE,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000014U,"History.VODSuccess.%u.SystemType,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_TSID,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000015U,"History.VODFailure.%u.TSID,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SUCCESS_TSID,PAN_GROUP_SAMPLER_VOD_SUCCESSES,0x00000015U,"History.VODSuccess.%u.TSID,param,NotificationNotSupported") \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_CA_FAIL_COUNT,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000016U,"History.VODFailure.%u.CAFailureCount,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_DESCR_FAIL_COUNT,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000017U,"History.VODFailure.%u.DescramblingFailureCount,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_PUMP_FAIL_COUNT,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000018U,"History.VODFailure.%u.PumpFailureCount,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_SETUP_FAIL_COUNT,PAN_GROUP_SAMPLER_VOD_FAILURES,0x00000019U,"History.VODFailure.%u.SessionSetupFailureCount,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_TUNING_FAIL_COUNT,PAN_GROUP_SAMPLER_VOD_FAILURES,0x0000001aU,"History.VODFailure.%u.TuningFailureCount,param,NotificationNotSupported") \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_D_VOD_FAILURE_TimeStamp,PAN_GROUP_SAMPLER_VOD_FAILURES,PAN_PARAM_PANDB_ATTRIB_TimeStamp,"History.VODFailure.%u.TimeStamp,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_LastIndex,PAN_GROUP_SAMPLER_VOD_FAILURES,PAN_PARAM_PANDB_ATTRIB_LastIndex,"History.VODFailureLastIndex,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_NumItems,PAN_GROUP_SAMPLER_VOD_FAILURES,PAN_PARAM_PANDB_ATTRIB_NumItems,"History.VODFailureNumberOfEntries,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_TimeDepth,PAN_GROUP_SAMPLER_VOD_FAILURES,PAN_PARAM_PANDB_ATTRIB_TimeDepth,"History.VODFailureTimeDepth,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_FAILURE_LastRead,PAN_GROUP_SAMPLER_VOD_FAILURES,PAN_PARAM_PANDB_ATTRIB_LastRead,"History.VODFailureLastRead,param,NotificationNotSupported") \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_D_VOD_SUCCESS_TimeStamp,PAN_GROUP_SAMPLER_VOD_SUCCESSES,PAN_PARAM_PANDB_ATTRIB_TimeStamp,"History.VODSuccess.%u.TimeStamp,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SUCCESS_LastIndex,PAN_GROUP_SAMPLER_VOD_SUCCESSES,PAN_PARAM_PANDB_ATTRIB_LastIndex,"History.VODSuccessLastIndex,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SUCCESS_NumItems,PAN_GROUP_SAMPLER_VOD_SUCCESSES,PAN_PARAM_PANDB_ATTRIB_NumItems,"History.VODSuccessNumberOfEntries,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SUCCESS_TimeDepth,PAN_GROUP_SAMPLER_VOD_SUCCESSES,PAN_PARAM_PANDB_ATTRIB_TimeDepth,"History.VODSuccessTimeDepth,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SUCCESS_LastRead,PAN_GROUP_SAMPLER_VOD_SUCCESSES,PAN_PARAM_PANDB_ATTRIB_LastRead,"History.VODSuccessLastRead,param,NotificationNotSupported") \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_FAILED_RECORDING_DATA,PAN_GROUP_SAMPLER_FAILED_RECORDINGS,0x00000000U,"History.FailedRecording.%u.Data,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_D_FAILED_RECORDING_TimeStamp,PAN_GROUP_SAMPLER_FAILED_RECORDINGS,PAN_PARAM_PANDB_ATTRIB_TimeStamp,"History.FailedRecording.%u.TimeStamp,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_FAILED_RECORDING_LastIndex,PAN_GROUP_SAMPLER_FAILED_RECORDINGS,PAN_PARAM_PANDB_ATTRIB_LastIndex,"History.FailedRecordingLastIndex,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_FAILED_RECORDING_NumItems,PAN_GROUP_SAMPLER_FAILED_RECORDINGS,PAN_PARAM_PANDB_ATTRIB_NumItems,"History.FailedRecordingNumberOfEntries,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_FAILED_RECORDING_TimeDepth,PAN_GROUP_SAMPLER_FAILED_RECORDINGS,PAN_PARAM_PANDB_ATTRIB_TimeDepth,"History.FailedRecordingTimeDepth,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_FAILED_RECORDING_LastRead,PAN_GROUP_SAMPLER_FAILED_RECORDINGS,PAN_PARAM_PANDB_ATTRIB_LastRead,"History.FailedRecordingLastRead,param,NotificationNotSupported") \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_PARTIAL_RECORDING_DATA,PAN_GROUP_SAMPLER_PARTIAL_RECORDINGS,0x00000000U,"History.PartialRecording.%u.Data,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_D_PARTIAL_RECORDING_TimeStamp,PAN_GROUP_SAMPLER_PARTIAL_RECORDINGS,PAN_PARAM_PANDB_ATTRIB_TimeStamp,"History.PartialRecording.%u.TimeStamp,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_PARTIAL_RECORDING_LastIndex,PAN_GROUP_SAMPLER_PARTIAL_RECORDINGS,PAN_PARAM_PANDB_ATTRIB_LastIndex,"History.PartialRecordingLastIndex,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_PARTIAL_RECORDING_NumItems,PAN_GROUP_SAMPLER_PARTIAL_RECORDINGS,PAN_PARAM_PANDB_ATTRIB_NumItems,"History.PartialRecordingNumberOfEntries,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_PARTIAL_RECORDING_TimeDepth,PAN_GROUP_SAMPLER_PARTIAL_RECORDINGS,PAN_PARAM_PANDB_ATTRIB_TimeDepth,"History.PartialRecordingTimeDepth,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_PARTIAL_RECORDING_LastRead,PAN_GROUP_SAMPLER_PARTIAL_RECORDINGS,PAN_PARAM_PANDB_ATTRIB_LastRead,"History.PartialRecordingLastRead,param,NotificationNotSupported") \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_S_RECORDED_EVENT_DATA,PAN_GROUP_SAMPLER_RECORDED_EVENTS,0x00000000U,"History.RecordedEvent.%u.Data,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_D_RECORDED_EVENT_TimeStamp,PAN_GROUP_SAMPLER_RECORDED_EVENTS,PAN_PARAM_PANDB_ATTRIB_TimeStamp,"History.RecordedEvent.%u.TimeStamp,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_RECORDED_EVENT_LastIndex,PAN_GROUP_SAMPLER_RECORDED_EVENTS,PAN_PARAM_PANDB_ATTRIB_LastIndex,"History.RecordedEventLastIndex,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_RECORDED_EVENT_NumItems,PAN_GROUP_SAMPLER_RECORDED_EVENTS,PAN_PARAM_PANDB_ATTRIB_NumItems,"History.RecordedEventNumberOfEntries,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_RECORDED_EVENT_TimeDepth,PAN_GROUP_SAMPLER_RECORDED_EVENTS,PAN_PARAM_PANDB_ATTRIB_TimeDepth,"History.RecordedEventTimeDepth,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_RECORDED_EVENT_LastRead,PAN_GROUP_SAMPLER_RECORDED_EVENTS,PAN_PARAM_PANDB_ATTRIB_LastRead,"History.RecordedEventLastRead,param,NotificationNotSupported") \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_DESCR_FAILURE,PAN_GROUP_SAMPLER_DESCR_FAILURE,PAN_PARAM_PANDB_ATTRIB_NumItems,"VODStats.DescramblingFailures,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SESS_SETUP_FAILURE,PAN_GROUP_SAMPLER_SESS_SETUP_FAILURE,PAN_PARAM_PANDB_ATTRIB_NumItems,"VODStats.SessionSetupFailures,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_TUNING_FAILURE,PAN_GROUP_SAMPLER_TUNING_FAILURE,PAN_PARAM_PANDB_ATTRIB_NumItems,"VODStats.TuningFailures,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_PUMP_FAILURE,PAN_GROUP_SAMPLER_PUMP_FAILURE,PAN_PARAM_PANDB_ATTRIB_NumItems,"VODStats.VODPumpFailures,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_SESS,PAN_GROUP_SAMPLER_VOD_SESS,PAN_PARAM_PANDB_ATTRIB_NumItems,"VODStats.NumberOfSamples,param,NotificationNotSupported") \
+
+#define CREATE_PAN_DS_PARAMS \
+\
+MAKE_PARAM_OF_DS(PAN_PARAM_E_PAN_DeviceStatus,PAN_GROUP_PAN,0x01U,"Device.DeviceInfo.DeviceStatus,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_PAN_ProductClass,PAN_GROUP_PAN,0x02U,"Device.DeviceInfo.ProductClass,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_PAN_UpTime,PAN_GROUP_PAN,0x03U,"Device.DeviceInfo.UpTime,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_PAN_ConnectionRequestPassword,PAN_GROUP_PAN,0x04U,"Device.ManagementServer.ConnectionRequestPassword,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_PAN_ConnectionRequestURL,PAN_GROUP_PAN,0x05U,"Device.ManagementServer.ConnectionRequestURL,param,NotificationSupported,forcedInform") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_PAN_ConnectionRequestUsername,PAN_GROUP_PAN,0x06U,"Device.ManagementServer.ConnectionRequestUsername,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_PAN_ParameterKey,PAN_GROUP_PAN,0x07U,"Device.ManagementServer.ParameterKey,param,NotificationNotSupported,forcedInform") \
+MAKE_PARAM_OF_DS(PAN_PARAM_B_PAN_PeriodicInformEnable,PAN_GROUP_PAN,0x08U,"Device.ManagementServer.PeriodicInformEnable,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_PAN_PeriodicInformInterval,PAN_GROUP_PAN,0x09U,"Device.ManagementServer.PeriodicInformInterval,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_D_PAN_PeriodicInformTime,PAN_GROUP_PAN,0x0aU,"Device.ManagementServer.PeriodicInformTime,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_PAN_URL,PAN_GROUP_PAN,0x0bU,"Device.ManagementServer.URL,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_B_PAN_UpgradesManaged,PAN_GROUP_PAN,0x0cU,"Device.ManagementServer.UpgradesManaged,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_PAN_Description,PAN_GROUP_PAN,0x0dU,"Device.DeviceInfo.Description,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_S_PAN_DeviceSummary,PAN_GROUP_PAN,0x0eU,"Device.DeviceSummary,param,NotificationNotSupported") \
+MAKE_PARAM_OF_DS(PAN_PARAM_U_VOD_TOTAL_FAILURES,PAN_GROUP_PROJ,0x02U,"VODStats.TotalFailures,param,NotificationNotSupported") \
+
+
+

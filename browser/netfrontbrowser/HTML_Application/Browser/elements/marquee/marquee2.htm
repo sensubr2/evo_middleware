@@ -1,0 +1,31 @@
+<html>
+
+<head>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.8.2. Multiple Marquee Scrollers</h1>
+
+<p align="center"><marquee width="40%" border="0" scrolldelay="80" scrollamount="20">
+This is a nice long test marquee to see whether the new timer code works OK
+</marquee></p>
+
+<p><marquee width="25%" border="0" scrolldelay="40" scrollamount="20">
+The quick brown fox jumps over the lazy dog...
+</marquee></p>
+
+<p><a id="prevId" href="index.htm">Return to index</a></p>
+</body>
+</html>

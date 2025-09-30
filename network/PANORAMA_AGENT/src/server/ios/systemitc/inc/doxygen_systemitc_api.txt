@@ -1,0 +1,18 @@
+# Doxyfile 1.4.3
+
+# This file describes the settings to be used by the documentation system
+# doxygen (www.doxygen.org) for a component
+
+@INCLUDE_PATH =  ../../../../tools/cots/doxygen_win32/config
+@INCLUDE = $(DOXY_CONF)
+ENABLED_SECTIONS = STANDALONE_ICD
+ENABLED_SECTIONS += PUBLIC_API
+
+HTML_OUTPUT = systemitc_html
+
+# you'll need a copy of this file per interface held within the component/inc directory.
+# Ensure you explicitly include any common header files!
+INPUT = systemitc_api.h
+INPUT += systemitc_common.h
+
+

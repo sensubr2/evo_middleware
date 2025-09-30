@@ -1,0 +1,60 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>TD/TH Attribute Tests</title>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+.NDS{color:green}
+.NDS1{color:yellow}
+</STYLE>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.10.3.1. TD/TH Attribute Tests</h1>
+
+<h2>COLSPAN and ROWSPAN</h2>
+
+Table 1:
+<table BORDER="1" >
+  <TR>
+    <TH COLSPAN="3" id="thId"  class="NDS1" title="th" dir="rtl" style="width:600;">This heading should span three columns(TH) + right direction and yellow color</TH>
+  </TR>
+  <tr>
+    <td>Cell</td>
+    <td COLSPAN="2" id="thId"  class="NDS" title="td" dir="rtl" style="width:300;">This cell should span two columns (TD)+ green color</td>
+  </tr>
+  <tr>
+    <td>Cell</td>
+    <td ROWSPAN="2">This cell should span two rows</td>
+    <td>Cell</td>
+  </tr>
+  <tr>
+    <td>Cell</td>
+    <td>Cell</td>
+  </tr>
+</table>
+
+Table 2: testing TR color green
+<TABLE BORDER="1" width="600">
+    <TR id="trId"   class="NDS" title="tr" dir="rtl" style="width:600;">
+        <TH>Heading Cell</TH><TH ROWSPAN=2>This heading cell should span two rows</TH>
+    </TR>
+    <TR>
+        <TD>Cell</TD>
+    </TR>
+</TABLE>
+
+<P>Return to the <a id="prevId" href="index.htm">previous index</a>.</P>
+
+</body>
+</html>

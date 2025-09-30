@@ -1,0 +1,45 @@
+<html>
+<head>
+<style>
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+body{font-family:arial;}
+</style>
+<script type="text/javascript">
+var c=0;
+var t;
+function timedCount()
+{
+document.getElementById('txt').value=c;
+c=c+1;
+t=setTimeout("timedCount()",1000);
+}
+
+function stopCount()
+{
+clearTimeout(t);
+}
+
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</script>
+</head>
+
+<body bgcolor="#282828" text="orange" onload="applyFocus()">
+
+<H1>1.6.5 Timer test </H1>
+<form>
+<input type="button" value="Start count!" onClick="timedCount()">
+<input type="text" id="txt">
+<input type="button" value="Stop count!" onClick="stopCount()">
+</form>
+<p>
+Click on the "Start count!" button above to start the timer. The input field will count forever, starting at 0. Click on the "Stop count!" button to stop the counting.
+</p>
+
+<br>
+Return to <a id="prevId" HREF="index.htm">Previous Index</a>
+</body>
+
+</html>

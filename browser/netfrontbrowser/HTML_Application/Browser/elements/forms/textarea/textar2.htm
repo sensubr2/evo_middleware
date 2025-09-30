@@ -1,0 +1,40 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>Field Tag Tests</title>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.9.9.2. TEXTAREA  2</h1>
+
+<hr>
+<font style="font-family:swiss">
+
+<form NAME="myform" ACTION="testform" METHOD="post">
+  <h2>TEXTAREA fields</h2>
+  <h3>Basic test</h3>
+  <p><textarea NAME="textarea1" COLS="40" ROWS="4">Default field contents here. And lets have some text with descenders in too (such as p & q) that wraps to fill the contents of the textarea</textarea><br>
+  (the field above should be a 40x4 text area, and it should start out containing
+  &quot;Default field contents here. And lets......&quot;.) </p>
+</form>
+</font>
+
+<hr>
+
+<p>Return to the <a id="prevId" HREF="index.htm">previous index</a>. </p>
+
+</body>
+</html>

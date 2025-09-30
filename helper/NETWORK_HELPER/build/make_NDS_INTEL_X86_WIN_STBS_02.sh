@@ -1,0 +1,3 @@
+#!/bin/sh
+
+sh make.sh NDS_INTEL_X86_WIN_STBS_02 NDS_CUNIT=WITHOUT_CUNIT $*

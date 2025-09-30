@@ -1,0 +1,25 @@
+<?base-dir ../../..>
+<?source-dir libwidget/widgetutil/signature_xml>
+<?header-dir slim/private/widget/widgetutil/signature_xml>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?signature WSGTEL>
+<?hash-case sensitive>
+<?token-item-type TWidgetSignatureXMLElementInfo>
+
+%struct TWidgetSignatureXMLElementInfo_ {
+%	TToken fBase;	/* must be the first field */
+%};
+%typedef struct TWidgetSignatureXMLElementInfo_ TWidgetSignatureXMLElementInfo;
+
+Signature
+SignedInfo
+CanonicalizationMethod
+SignatureMethod
+Reference
+DigestMethod
+DigestValue
+SignatureValue
+KeyInfo
+X509Data
+X509Certificate

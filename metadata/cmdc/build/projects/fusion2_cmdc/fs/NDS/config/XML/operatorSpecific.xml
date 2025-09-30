@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="operatorSpecific.xsd" generated="2012-02-13T16:59:27">
+<operatorSpecific>
+<id>1</id>
+<namespace>oshons</namespace>
+<data>oshodata</data>
+</operatorSpecific>
+<operatorSpecific>
+<id>2</id>
+<namespace>osns</namespace>
+<data>osdata</data>
+</operatorSpecific>
+</dataroot>

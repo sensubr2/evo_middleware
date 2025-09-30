@@ -1,0 +1,82 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Strn", "Strn\Strn.vcproj", "{B63C1548-1F4E-43C4-A910-523D39A1FF8F}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libncftp", "libncftp\libncftp.vcproj", "{0C1BF6D1-7CE4-426B-A44E-C1A5121D037F}"
+	ProjectSection(ProjectDependencies) = postProject
+		{B63C1548-1F4E-43C4-A910-523D39A1FF8F} = {B63C1548-1F4E-43C4-A910-523D39A1FF8F}
+		{3D6399F3-E092-45ED-BFD3-FCD96A6C3781} = {3D6399F3-E092-45ED-BFD3-FCD96A6C3781}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "sio", "sio\sio.vcproj", "{3D6399F3-E092-45ED-BFD3-FCD96A6C3781}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FtpClient", "FtpClient\FtpClient.vcproj", "{72F649E9-4DB1-4DA1-9720-046B74CD53E4}"
+	ProjectSection(ProjectDependencies) = postProject
+		{0C1BF6D1-7CE4-426B-A44E-C1A5121D037F} = {0C1BF6D1-7CE4-426B-A44E-C1A5121D037F}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FileTransferTest", "FileTransferTest\FileTransferTest.vcproj", "{E9670D3F-8AF1-42CA-B164-3A1464D524E7}"
+	ProjectSection(ProjectDependencies) = postProject
+		{72F649E9-4DB1-4DA1-9720-046B74CD53E4} = {72F649E9-4DB1-4DA1-9720-046B74CD53E4}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SourceCodeControl) = preSolution
+		SccNumberOfProjects = 6
+		SccProjectName0 = ftpClient
+		SccLocalPath0 = ..
+		SccProvider0 = MSSCCI:ClearCase
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection0 = ftpclient\\
+		SccProjectUniqueName1 = FileTransferTest\\FileTransferTest.vcproj
+		SccLocalPath1 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection1 = ftpclient\\FileTransferTest\\
+		SccProjectUniqueName2 = FtpClient\\FtpClient.vcproj
+		SccLocalPath2 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection2 = ftpclient\\FtpClient\\
+		SccProjectUniqueName3 = libncftp\\libncftp.vcproj
+		SccLocalPath3 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection3 = ftpclient\\libncftp\\
+		SccProjectUniqueName4 = sio\\sio.vcproj
+		SccLocalPath4 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection4 = ftpclient\\sio\\
+		SccProjectUniqueName5 = Strn\\Strn.vcproj
+		SccLocalPath5 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection5 = ftpclient\\Strn\\
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B63C1548-1F4E-43C4-A910-523D39A1FF8F}.Debug|Win32.ActiveCfg = Debug|Win32
+		{B63C1548-1F4E-43C4-A910-523D39A1FF8F}.Debug|Win32.Build.0 = Debug|Win32
+		{B63C1548-1F4E-43C4-A910-523D39A1FF8F}.Release|Win32.ActiveCfg = Release|Win32
+		{B63C1548-1F4E-43C4-A910-523D39A1FF8F}.Release|Win32.Build.0 = Release|Win32
+		{0C1BF6D1-7CE4-426B-A44E-C1A5121D037F}.Debug|Win32.ActiveCfg = Debug|Win32
+		{0C1BF6D1-7CE4-426B-A44E-C1A5121D037F}.Debug|Win32.Build.0 = Debug|Win32
+		{0C1BF6D1-7CE4-426B-A44E-C1A5121D037F}.Release|Win32.ActiveCfg = Release|Win32
+		{0C1BF6D1-7CE4-426B-A44E-C1A5121D037F}.Release|Win32.Build.0 = Release|Win32
+		{3D6399F3-E092-45ED-BFD3-FCD96A6C3781}.Debug|Win32.ActiveCfg = Debug|Win32
+		{3D6399F3-E092-45ED-BFD3-FCD96A6C3781}.Debug|Win32.Build.0 = Debug|Win32
+		{3D6399F3-E092-45ED-BFD3-FCD96A6C3781}.Release|Win32.ActiveCfg = Release|Win32
+		{3D6399F3-E092-45ED-BFD3-FCD96A6C3781}.Release|Win32.Build.0 = Release|Win32
+		{72F649E9-4DB1-4DA1-9720-046B74CD53E4}.Debug|Win32.ActiveCfg = Debug|Win32
+		{72F649E9-4DB1-4DA1-9720-046B74CD53E4}.Debug|Win32.Build.0 = Debug|Win32
+		{72F649E9-4DB1-4DA1-9720-046B74CD53E4}.Release|Win32.ActiveCfg = Release|Win32
+		{72F649E9-4DB1-4DA1-9720-046B74CD53E4}.Release|Win32.Build.0 = Release|Win32
+		{E9670D3F-8AF1-42CA-B164-3A1464D524E7}.Debug|Win32.ActiveCfg = Debug|Win32
+		{E9670D3F-8AF1-42CA-B164-3A1464D524E7}.Debug|Win32.Build.0 = Debug|Win32
+		{E9670D3F-8AF1-42CA-B164-3A1464D524E7}.Release|Win32.ActiveCfg = Release|Win32
+		{E9670D3F-8AF1-42CA-B164-3A1464D524E7}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

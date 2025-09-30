@@ -1,0 +1,30 @@
+<?signature ATOMAT>
+<?base-dir ../../..>
+<?header-dir slim/private/www/ml/feed>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TAtomAttrInfo>
+<?dict-hash-size 8>
+
+%#include <slim/libwww.h>
+%#include <slim/www/ml/feed/atom.h>
+%
+
+%%source%#ifdef SLIM_CONFIG_USE_ATOM
+&&source&#endif
+
+href				SLIM_ATOM_ELAT_FLAG_03|SLIM_ATOM_ELAT_FLAG_10
+hreflang			SLIM_ATOM_ELAT_FLAG_03|SLIM_ATOM_ELAT_FLAG_10
+label				SLIM_ATOM_ELAT_FLAG_03|SLIM_ATOM_ELAT_FLAG_10
+length				SLIM_ATOM_ELAT_FLAG_03|SLIM_ATOM_ELAT_FLAG_10
+mode				SLIM_ATOM_ELAT_FLAG_03
+rel					SLIM_ATOM_ELAT_FLAG_03|SLIM_ATOM_ELAT_FLAG_10
+scheme				SLIM_ATOM_ELAT_FLAG_03|SLIM_ATOM_ELAT_FLAG_10
+src					SLIM_ATOM_ELAT_FLAG_03|SLIM_ATOM_ELAT_FLAG_10
+term				SLIM_ATOM_ELAT_FLAG_03|SLIM_ATOM_ELAT_FLAG_10
+title				SLIM_ATOM_ELAT_FLAG_03|SLIM_ATOM_ELAT_FLAG_10
+type				SLIM_ATOM_ELAT_FLAG_03|SLIM_ATOM_ELAT_FLAG_10
+uri					SLIM_ATOM_ELAT_FLAG_10
+url					SLIM_ATOM_ELAT_FLAG_03
+version				SLIM_ATOM_ELAT_FLAG_03|SLIM_ATOM_ELAT_FLAG_10

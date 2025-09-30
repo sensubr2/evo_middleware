@@ -1,0 +1,191 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TcpClient", "TcpClient\TcpClient.vcproj", "{F8ACCA03-3608-47F5-99AC-76A3F0D14C0F}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TcpClientConsole", "TcpClientConsole\TcpClientConsole.vcproj", "{355AA017-71C3-4231-A5FB-A4E23F3BFFA3}"
+	ProjectSection(ProjectDependencies) = postProject
+		{F8ACCA03-3608-47F5-99AC-76A3F0D14C0F} = {F8ACCA03-3608-47F5-99AC-76A3F0D14C0F}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TcpServer", "TcpServer\TcpServer.vcproj", "{9F3D6E9D-9C4C-496B-BBA3-F8ECE66F6802}"
+	ProjectSection(ProjectDependencies) = postProject
+		{F8ACCA03-3608-47F5-99AC-76A3F0D14C0F} = {F8ACCA03-3608-47F5-99AC-76A3F0D14C0F}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TcpServerConsole", "TcpServerConsole\TcpServerConsole.vcproj", "{6B46E381-1254-4C3F-84CF-A60AD676E3E9}"
+	ProjectSection(ProjectDependencies) = postProject
+		{9F3D6E9D-9C4C-496B-BBA3-F8ECE66F6802} = {9F3D6E9D-9C4C-496B-BBA3-F8ECE66F6802}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UDPClient", "UDPClient\UDPClient.vcproj", "{7290F7B5-5000-4E9A-97F5-822349491BF1}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UDPClientConsole", "UDPClientConsole\UDPClientConsole.vcproj", "{589FBB3C-5BA0-4FF7-8FF8-2B1F3D23CA33}"
+	ProjectSection(ProjectDependencies) = postProject
+		{7290F7B5-5000-4E9A-97F5-822349491BF1} = {7290F7B5-5000-4E9A-97F5-822349491BF1}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UDPServer", "UDPServer\UDPServer.vcproj", "{1F9B1F46-F1B0-42B1-9892-23B89D0B4820}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UDPServerConsole", "UDPServerConsole\UDPServerConsole.vcproj", "{EBD5DE80-8FDB-47E3-A303-2E8AF29C91B0}"
+	ProjectSection(ProjectDependencies) = postProject
+		{1F9B1F46-F1B0-42B1-9892-23B89D0B4820} = {1F9B1F46-F1B0-42B1-9892-23B89D0B4820}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UIServer", "UIServer\UIServer.vcproj", "{4CCC6D80-7810-4A32-95F0-36314B37B135}"
+	ProjectSection(ProjectDependencies) = postProject
+		{F8ACCA03-3608-47F5-99AC-76A3F0D14C0F} = {F8ACCA03-3608-47F5-99AC-76A3F0D14C0F}
+		{AE5B693E-A77A-4FA3-8402-6211C06CA1CD} = {AE5B693E-A77A-4FA3-8402-6211C06CA1CD}
+		{7290F7B5-5000-4E9A-97F5-822349491BF1} = {7290F7B5-5000-4E9A-97F5-822349491BF1}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UIServerConsole", "UIServerConsole\UIServerConsole.vcproj", "{1BB9018B-77DA-4631-81E4-81566ADE7DE2}"
+	ProjectSection(ProjectDependencies) = postProject
+		{4CCC6D80-7810-4A32-95F0-36314B37B135} = {4CCC6D80-7810-4A32-95F0-36314B37B135}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SimpleTcpServer", "SimpleTcpServer\SimpleTcpServer.vcproj", "{BC22CAEF-9BB6-4635-A605-645C00246109}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SimpleTcpServerConsole", "SimpleTcpServerConsole\SimpleTcpServerConsole.vcproj", "{8682B844-17DE-4566-9A7E-10CFC1EAD8A3}"
+	ProjectSection(ProjectDependencies) = postProject
+		{BC22CAEF-9BB6-4635-A605-645C00246109} = {BC22CAEF-9BB6-4635-A605-645C00246109}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SimpleTcpClient", "SimpleTcpClient\SimpleTcpClient.vcproj", "{AE5B693E-A77A-4FA3-8402-6211C06CA1CD}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SimpleTcpClientConsole", "SimpleTcpClientConsole\SimpleTcpClientConsole.vcproj", "{19BE3054-3E62-46D5-BA8B-1D01F0957390}"
+	ProjectSection(ProjectDependencies) = postProject
+		{AE5B693E-A77A-4FA3-8402-6211C06CA1CD} = {AE5B693E-A77A-4FA3-8402-6211C06CA1CD}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SourceCodeControl) = preSolution
+		SccNumberOfProjects = 15
+		SccProjectName0 = TcpClient
+		SccLocalPath0 = ..
+		SccProvider0 = MSSCCI:ClearCase
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection0 = tcpclient\\
+		SccProjectUniqueName1 = TcpClient\\TcpClient.vcproj
+		SccLocalPath1 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection1 = tcpclient\\TcpClient\\
+		SccProjectUniqueName2 = TcpClientConsole\\TcpClientConsole.vcproj
+		SccLocalPath2 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection2 = tcpclient\\TcpClientConsole\\
+		SccProjectUniqueName3 = TcpServerConsole\\TcpServerConsole.vcproj
+		SccLocalPath3 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection3 = tcpclient\\TcpServerConsole\\
+		SccProjectUniqueName4 = UDPClientConsole\\UDPClientConsole.vcproj
+		SccLocalPath4 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection4 = tcpclient\\UDPClientConsole\\
+		SccProjectUniqueName5 = UDPServerConsole\\UDPServerConsole.vcproj
+		SccLocalPath5 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection5 = tcpclient\\UDPServerConsole\\
+		SccProjectUniqueName6 = UIServerConsole\\UIServerConsole.vcproj
+		SccLocalPath6 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection6 = tcpclient\\UIServerConsole\\
+		SccProjectUniqueName7 = TcpServer\\TcpServer.vcproj
+		SccLocalPath7 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection7 = tcpclient\\TcpServer\\
+		SccProjectUniqueName8 = UDPClient\\UDPClient.vcproj
+		SccLocalPath8 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection8 = tcpclient\\UDPClient\\
+		SccProjectUniqueName9 = UDPServer\\UDPServer.vcproj
+		SccLocalPath9 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection9 = tcpclient\\UDPServer\\
+		SccProjectUniqueName10 = UIServer\\UIServer.vcproj
+		SccLocalPath10 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection10 = tcpclient\\UIServer\\
+		SccProjectUniqueName11 = SimpleTcpClient\\SimpleTcpClient.vcproj
+		SccLocalPath11 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection11 = tcpclient\\SimpleTcpClient\\
+		SccProjectUniqueName12 = SimpleTcpServerConsole\\SimpleTcpServerConsole.vcproj
+		SccLocalPath12 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection12 = tcpclient\\SimpleTcpServerConsole\\
+		SccProjectUniqueName13 = SimpleTcpServer\\SimpleTcpServer.vcproj
+		SccLocalPath13 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection13 = tcpclient\\SimpleTcpServer\\
+		SccProjectUniqueName14 = SimpleTcpClientConsole\\SimpleTcpClientConsole.vcproj
+		SccLocalPath14 = ..
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection14 = tcpclient\\SimpleTcpClientConsole\\
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F8ACCA03-3608-47F5-99AC-76A3F0D14C0F}.Debug|Win32.ActiveCfg = Debug|Win32
+		{F8ACCA03-3608-47F5-99AC-76A3F0D14C0F}.Debug|Win32.Build.0 = Debug|Win32
+		{F8ACCA03-3608-47F5-99AC-76A3F0D14C0F}.Release|Win32.ActiveCfg = Release|Win32
+		{F8ACCA03-3608-47F5-99AC-76A3F0D14C0F}.Release|Win32.Build.0 = Release|Win32
+		{355AA017-71C3-4231-A5FB-A4E23F3BFFA3}.Debug|Win32.ActiveCfg = Debug|Win32
+		{355AA017-71C3-4231-A5FB-A4E23F3BFFA3}.Debug|Win32.Build.0 = Debug|Win32
+		{355AA017-71C3-4231-A5FB-A4E23F3BFFA3}.Release|Win32.ActiveCfg = Release|Win32
+		{355AA017-71C3-4231-A5FB-A4E23F3BFFA3}.Release|Win32.Build.0 = Release|Win32
+		{9F3D6E9D-9C4C-496B-BBA3-F8ECE66F6802}.Debug|Win32.ActiveCfg = Debug|Win32
+		{9F3D6E9D-9C4C-496B-BBA3-F8ECE66F6802}.Debug|Win32.Build.0 = Debug|Win32
+		{9F3D6E9D-9C4C-496B-BBA3-F8ECE66F6802}.Release|Win32.ActiveCfg = Release|Win32
+		{9F3D6E9D-9C4C-496B-BBA3-F8ECE66F6802}.Release|Win32.Build.0 = Release|Win32
+		{6B46E381-1254-4C3F-84CF-A60AD676E3E9}.Debug|Win32.ActiveCfg = Debug|Win32
+		{6B46E381-1254-4C3F-84CF-A60AD676E3E9}.Debug|Win32.Build.0 = Debug|Win32
+		{6B46E381-1254-4C3F-84CF-A60AD676E3E9}.Release|Win32.ActiveCfg = Release|Win32
+		{6B46E381-1254-4C3F-84CF-A60AD676E3E9}.Release|Win32.Build.0 = Release|Win32
+		{7290F7B5-5000-4E9A-97F5-822349491BF1}.Debug|Win32.ActiveCfg = Debug|Win32
+		{7290F7B5-5000-4E9A-97F5-822349491BF1}.Debug|Win32.Build.0 = Debug|Win32
+		{7290F7B5-5000-4E9A-97F5-822349491BF1}.Release|Win32.ActiveCfg = Release|Win32
+		{7290F7B5-5000-4E9A-97F5-822349491BF1}.Release|Win32.Build.0 = Release|Win32
+		{589FBB3C-5BA0-4FF7-8FF8-2B1F3D23CA33}.Debug|Win32.ActiveCfg = Debug|Win32
+		{589FBB3C-5BA0-4FF7-8FF8-2B1F3D23CA33}.Debug|Win32.Build.0 = Debug|Win32
+		{589FBB3C-5BA0-4FF7-8FF8-2B1F3D23CA33}.Release|Win32.ActiveCfg = Release|Win32
+		{589FBB3C-5BA0-4FF7-8FF8-2B1F3D23CA33}.Release|Win32.Build.0 = Release|Win32
+		{1F9B1F46-F1B0-42B1-9892-23B89D0B4820}.Debug|Win32.ActiveCfg = Debug|Win32
+		{1F9B1F46-F1B0-42B1-9892-23B89D0B4820}.Debug|Win32.Build.0 = Debug|Win32
+		{1F9B1F46-F1B0-42B1-9892-23B89D0B4820}.Release|Win32.ActiveCfg = Release|Win32
+		{1F9B1F46-F1B0-42B1-9892-23B89D0B4820}.Release|Win32.Build.0 = Release|Win32
+		{EBD5DE80-8FDB-47E3-A303-2E8AF29C91B0}.Debug|Win32.ActiveCfg = Debug|Win32
+		{EBD5DE80-8FDB-47E3-A303-2E8AF29C91B0}.Debug|Win32.Build.0 = Debug|Win32
+		{EBD5DE80-8FDB-47E3-A303-2E8AF29C91B0}.Release|Win32.ActiveCfg = Release|Win32
+		{EBD5DE80-8FDB-47E3-A303-2E8AF29C91B0}.Release|Win32.Build.0 = Release|Win32
+		{4CCC6D80-7810-4A32-95F0-36314B37B135}.Debug|Win32.ActiveCfg = Debug|Win32
+		{4CCC6D80-7810-4A32-95F0-36314B37B135}.Debug|Win32.Build.0 = Debug|Win32
+		{4CCC6D80-7810-4A32-95F0-36314B37B135}.Release|Win32.ActiveCfg = Release|Win32
+		{4CCC6D80-7810-4A32-95F0-36314B37B135}.Release|Win32.Build.0 = Release|Win32
+		{1BB9018B-77DA-4631-81E4-81566ADE7DE2}.Debug|Win32.ActiveCfg = Debug|Win32
+		{1BB9018B-77DA-4631-81E4-81566ADE7DE2}.Debug|Win32.Build.0 = Debug|Win32
+		{1BB9018B-77DA-4631-81E4-81566ADE7DE2}.Release|Win32.ActiveCfg = Release|Win32
+		{1BB9018B-77DA-4631-81E4-81566ADE7DE2}.Release|Win32.Build.0 = Release|Win32
+		{BC22CAEF-9BB6-4635-A605-645C00246109}.Debug|Win32.ActiveCfg = Debug|Win32
+		{BC22CAEF-9BB6-4635-A605-645C00246109}.Debug|Win32.Build.0 = Debug|Win32
+		{BC22CAEF-9BB6-4635-A605-645C00246109}.Release|Win32.ActiveCfg = Release|Win32
+		{BC22CAEF-9BB6-4635-A605-645C00246109}.Release|Win32.Build.0 = Release|Win32
+		{8682B844-17DE-4566-9A7E-10CFC1EAD8A3}.Debug|Win32.ActiveCfg = Debug|Win32
+		{8682B844-17DE-4566-9A7E-10CFC1EAD8A3}.Debug|Win32.Build.0 = Debug|Win32
+		{8682B844-17DE-4566-9A7E-10CFC1EAD8A3}.Release|Win32.ActiveCfg = Release|Win32
+		{8682B844-17DE-4566-9A7E-10CFC1EAD8A3}.Release|Win32.Build.0 = Release|Win32
+		{AE5B693E-A77A-4FA3-8402-6211C06CA1CD}.Debug|Win32.ActiveCfg = Debug|Win32
+		{AE5B693E-A77A-4FA3-8402-6211C06CA1CD}.Debug|Win32.Build.0 = Debug|Win32
+		{AE5B693E-A77A-4FA3-8402-6211C06CA1CD}.Release|Win32.ActiveCfg = Release|Win32
+		{AE5B693E-A77A-4FA3-8402-6211C06CA1CD}.Release|Win32.Build.0 = Release|Win32
+		{19BE3054-3E62-46D5-BA8B-1D01F0957390}.Debug|Win32.ActiveCfg = Debug|Win32
+		{19BE3054-3E62-46D5-BA8B-1D01F0957390}.Debug|Win32.Build.0 = Debug|Win32
+		{19BE3054-3E62-46D5-BA8B-1D01F0957390}.Release|Win32.ActiveCfg = Release|Win32
+		{19BE3054-3E62-46D5-BA8B-1D01F0957390}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

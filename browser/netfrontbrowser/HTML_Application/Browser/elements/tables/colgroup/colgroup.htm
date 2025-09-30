@@ -1,0 +1,101 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>COL and COLGROUP Tag and Attribute Tests</title>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+.NDS{color:green}
+.NDS1{color:red}
+</STYLE>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.10.5.1. COLGROUP Tag and Attribute Tests</h1>
+
+<h2>COLGROUP Tag and Attributes</h2>
+
+<p>This table should have the first column centered at the top, and the second and third
+columns right-aligned and at the bottom. If so, the COLGROUP tag works along with the
+ALIGN, VALIGN, and SPAN attributes. </p>
+<table BORDER="1">
+<colgroup ALIGN="center" VALIGN="top">
+<colgroup SPAN="2" ALIGN="right" VALIGN="bottom">
+<colgroup ALIGN="right" VALIGN="top">
+  <tr>
+    <td>-------</td>
+    <td>-------</td>
+    <td>-------</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>X</td>
+    <td>X</td>
+    <td>X</td>
+    <td>-
+    -</td>
+  </tr>
+  <tr>
+    <td>X</td>
+    <td>X</td>
+    <td>X</td>
+    <td>-
+    -</td>
+  </tr>
+  <tr>
+    <td>X</td>
+    <td>X</td>
+    <td>X</td>
+    <td>-
+    -</td>
+  </tr>
+</table>
+
+<br>
+<p> This table shall have the right direction and the color for the first row to be green </p>
+<table BORDER="1" class="NDS1">
+<colgroup id="colgrpId"  class="NDS" title="colgrp" dir="rtl" style="width:400;">
+<colgroup SPAN="2"  width="200">
+<colgroup  width="200">
+  <tr>
+    <td>-------</td>
+    <td>-------</td>
+    <td>-------</td>
+    <td>&nbsp;</td>
+  </tr>
+  <tr>
+    <td>X</td>
+    <td>X</td>
+    <td>X</td>
+    <td>-
+    -</td>
+  </tr>
+  <tr>
+    <td>X</td>
+    <td>X</td>
+    <td>X</td>
+    <td>-
+    -</td>
+  </tr>
+  <tr>
+    <td>X</td>
+    <td>X</td>
+    <td>X</td>
+    <td>-
+    -</td>
+  </tr>
+</table>
+
+<p>Return to the <a id="prevId" HREF="index.htm">previous index</a>. </p>
+
+</body>
+</html>

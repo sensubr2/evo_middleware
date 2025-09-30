@@ -1,0 +1,157 @@
+{
+  "id": "content.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for the description Content",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Content identifier, globally unique"
+    },
+    "resource": {
+      "enum": [
+        "content"
+      ]
+    },
+    "contentType": {
+      "enum": [
+        "standalone",
+        "episode",
+        "season",
+        "show",
+        "group"
+      ],
+      "description": "The type of this content.  Determines if the content has any parent or child relationships to other Content"
+    },
+    "title": {
+      "type": "string",
+      "description": "The main display title for this content.  For 'episodes' and 'seasons' this will be the 'show' title."
+    },
+    "episodeTitle": {
+      "type": "string",
+      "description": "If this is of type 'episode' this will be the title of the episode, if known"
+    },
+    "seasonNumber": {
+      "type": "string",
+      "description": "The number of the season.  Only supplied for Content of type 'episode' and 'season'"
+    },
+    "episodeNumber": {
+      "type": "string",
+      "description": "The number of the episode.  Only supplied for Content of type 'episode'"
+    },
+    "seasonId": {
+      "type": "string",
+      "description": "The identifier of the Content for the Season.  Only supplied for Content of type 'episode'"
+    },
+    "audioLanguages": {
+      "description": "The display strings for the available audio languages for this content.  Note the API will provide the language names in the language of the user profile accessing the API.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "audioFormat": {
+      "description": "The display string for the audio format this content is available in.  For example 'Dolby Prologic'.  Note instances of this content may have several audio formats available, this is the primary display name for the best audio.",
+      "type": "string"
+    },
+    "videoFormat": {
+      "description": "The display string for the video format this content is available in.  For example '1080i HD'.  Note instances of this content may be available in other video formats, this is the primary display name for the best video format.",
+      "type": "string"
+    },
+    "contentFlags": {
+      "description": "The content flags applicable for this content. This is personalized for the client",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "$ref": "contentflags.json"
+      }
+    },
+    "media": {
+      "description": "Media to use to present this Content.  The API will supply appropriately rated media for the current parental rating settings.",
+      "type": "array",
+      "items": {
+        "$ref": "media.json"
+      }
+    },
+    "genres": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The display name for this genre"
+          }
+        }
+      },
+      "description": "A list of the genres associated with this content"
+    },
+    "duration": {
+      "description": "The published duration of this Content in seconds.  Note this may be different from the duration of an instance of this Content, for example a Movie may have a running time of 2 hours, but be scheduled to run for 2 hours 30 mins on a channel with advertising.",
+      "type": "integer"
+    },
+    "synopsis": {
+      "type": "object",
+      "properties": {
+        "short": {
+          "type": "string",
+          "description": "A short form of synopsis to display when Content is displayed in a list, summary or grid view.  Always supplied when synopsis is available.  Note: some Content may have no synopsis"
+        },
+        "long": {
+          "type": "string",
+          "description": "A long form of synopsis to display when Content is displayed in detail.  Only supplied when the Content resource is fetched directly.  Note: some Content may have no synopsis or no long synopsis"
+        }
+      }
+    },
+    "isEntitled": {
+      "type": "boolean",
+      "description": "Determines if this household is entitled to play this content"
+    },
+    "expirationDateTime" : {
+			"description" : "The date-time at which this Content is no longer available.  ISO 8601",
+			"type" : "string",
+			"format" : "date-time"
+    },
+    "parentalRating": {
+      "description": "The parental rating assigned to this content.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The display string to use to indicate this parental rating.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The value to use for enforcing parental control policies",
+          "type": "integer"
+        }
+      }
+    },
+    "_links": {
+      "type": "object",
+      "properties": {
+        "self": {
+          "description": "A direct link to this Content.  Always be supplied.",
+          "$ref": "link.json"
+        },
+        "eventBooking": {
+          "description": "If the Content is of type 'episode' or 'standalone' this link will return the event booking.",
+          "$ref": "link.json"
+        },
+        "episodes": {
+					"description" : "If the Content is of type 'episode', 'season' or 'show' this link will return the episodes of the show, optionally filtered by season",
+					"$ref": "link.json"
+        },
+        "seasonBooking": {
+					"description" : "If the Content is of type 'series' or 'show' this link will return the season booking.",
+					"$ref": "link.json"
+        }  
+      }
+    }
+  },
+  "required": [
+  	"id",
+  	"resource",
+    "contentType",
+    "title" 
+  ]
+}

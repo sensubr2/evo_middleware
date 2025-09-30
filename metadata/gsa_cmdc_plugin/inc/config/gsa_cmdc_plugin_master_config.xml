@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+    <include_path name=""/>
+    <baseset name="BASESET">
+        <file name="gsa_cmdc_plugin.cfg">
+            <section name="MEMORY_CONFIGURATION">
+                <key name="POOL_NAME" type="STRING" value="GSA CMDC Plugin Pool">
+                </key>
+                <key name="POOL_SIZE" type="INTEGER" value="51200">
+                </key>
+                <key name="POOL_FLAGS" type="INTEGER" value="0">
+                </key>
+            </section>
+            <section name="SYSTEMUTIL_THREAD">
+                <key name="GCPL_TASK_PRIO" type="INTEGER" value="5">
+                </key>
+                <key name="GCPL_TASK_STACKSIZE" type="INTEGER" value="16384">
+                </key>
+            </section>
+            <section name="GCPL_CONFIG">
+                <key name="GCPL_THUMBNAIL_URL_TYPE" type="INTEGER" value="4">
+                </key>
+                <key name="SOURCES_SUPPORTED" type="INTEGER" value="261">
+                </key>
+                <key name="GCPL_SEARCH_PREFIX_MATCH_TYPE" type="INTEGER" value="1">
+                </key>
+                <key name="GCPL_GROUP_EXPANSION_QUERY_TYPE" type="INTEGER" value="0">
+                </key>
+                <!-- Classification id usage type SORT(1) or FILTER(2)-->
+                <key name="GCPL_CLASSIFICATION_ID_USAGE" type="INTEGER" value="1">
+                </key>
+                <!-- sort type for result name ALPHA(1) or TITLE(11)-->
+                <key name="GCPL_SORT_TYPE_FOR_SORT_FIELD_RESULT_NAME" type="INTEGER" value="1">
+                </key>
+            </section>
+        </file>
+        <file name="diag.cfg">
+            <section name="OVERRIDDEN_VALUES">
+                <key name="TRACE_LEVEL_GCPL" type="STRING" value="AFEWM">
+                </key>
+            </section>
+        </file>
+    </baseset>
+    <profiles>
+        <profile name="BSKYB_HD_PVR">
+        </profile>
+        <profile name="SKIT_HD_PVR">
+        </profile>
+        <profile name="SKYD_HD_PVR">
+        </profile>
+        <profile name="UPC_GATEWAY">
+            <file name="gsa_cmdc_plugin.cfg">
+                <section name="GCPL_CONFIG">
+                    <key name="GCPL_THUMBNAIL_URL_TYPE" type="INTEGER" value="1">
+                    </key>
+                    <key name="SOURCES_SUPPORTED" type="INTEGER" value="263">
+                    </key>
+                    <key name="GCPL_SEARCH_PREFIX_MATCH_TYPE" type="INTEGER" value="3">
+                    </key>
+                </section>
+            </file>
+        </profile>
+        <profile name="COGECO_GATEWAY">
+          <file name="gsa_cmdc_plugin.cfg">
+            <section name="GCPL_CONFIG">
+                <key name="GCPL_THUMBNAIL_URL_TYPE" type="INTEGER" value="1">
+                </key>
+                <key name="SOURCES_SUPPORTED" type="INTEGER" value="263">
+                </key>
+                <key name="GCPL_SEARCH_PREFIX_MATCH_TYPE" type="INTEGER" value="3">
+                </key>
+            </section>
+          </file>
+        </profile>
+        <profile name="COGECO_IPCLIENT">
+          <file name="gsa_cmdc_plugin.cfg">
+            <section name="GCPL_CONFIG">
+                <key name="GCPL_THUMBNAIL_URL_TYPE" type="INTEGER" value="1">
+                </key>
+                <key name="SOURCES_SUPPORTED" type="INTEGER" value="263">
+                </key>
+                <key name="GCPL_SEARCH_PREFIX_MATCH_TYPE" type="INTEGER" value="3">
+                </key>
+                </section>
+          </file>
+        </profile>
+        <profile name="CANAL_D_GATEWAY">
+          <file name="gsa_cmdc_plugin.cfg">
+            <section name="GCPL_CONFIG">
+                <key name="GCPL_THUMBNAIL_URL_TYPE" type="INTEGER" value="1">
+                </key>
+                <key name="SOURCES_SUPPORTED" type="INTEGER" value="5">
+                </key>
+                <key name="GCPL_SEARCH_PREFIX_MATCH_TYPE" type="INTEGER" value="3">
+                </key>
+                <!-- Classification id usage type FILTER(2) Default is SORT(1)-->
+                <key name="GCPL_CLASSIFICATION_ID_USAGE" type="INTEGER" value="2">
+                </key>
+            </section>
+          </file>
+        </profile>
+        <profile name="GET_GATEWAY">
+          <file name="gsa_cmdc_plugin.cfg">
+            <section name="GCPL_CONFIG">
+                <key name="GCPL_THUMBNAIL_URL_TYPE" type="INTEGER" value="1">
+                </key>
+                <key name="SOURCES_SUPPORTED" type="INTEGER" value="5">
+                </key>
+                <key name="GCPL_SEARCH_PREFIX_MATCH_TYPE" type="INTEGER" value="3">
+                </key>
+                <!-- Classification id usage type FILTER(2) Default is SORT(1)-->
+                <key name="GCPL_CLASSIFICATION_ID_USAGE" type="INTEGER" value="2">
+                </key>
+            </section>
+          </file>
+        </profile>
+        <profile name="CANAL_D_ZAPPER">
+          <file name="gsa_cmdc_plugin.cfg">
+            <section name="GCPL_CONFIG">
+                <key name="GCPL_THUMBNAIL_URL_TYPE" type="INTEGER" value="1">
+                </key>
+                <key name="SOURCES_SUPPORTED" type="INTEGER" value="5">
+                </key>
+                <key name="GCPL_SEARCH_PREFIX_MATCH_TYPE" type="INTEGER" value="3">
+                </key>
+                <!-- Classification id usage type FILTER(2) Default is SORT(1)-->
+                <key name="GCPL_CLASSIFICATION_ID_USAGE" type="INTEGER" value="2">
+                </key>
+            </section>
+          </file>
+        </profile>
+        <profile name="CANAL_D_IPCLIENT">
+          <file name="gsa_cmdc_plugin.cfg">
+            <section name="GCPL_CONFIG">
+                <key name="GCPL_THUMBNAIL_URL_TYPE" type="INTEGER" value="1">
+                </key>
+                <key name="SOURCES_SUPPORTED" type="INTEGER" value="5">
+                </key>
+                <key name="GCPL_SEARCH_PREFIX_MATCH_TYPE" type="INTEGER" value="3">
+                </key>
+                <!-- Classification id usage type FILTER(2) Default is SORT(1)-->
+                <key name="GCPL_CLASSIFICATION_ID_USAGE" type="INTEGER" value="2">
+                </key>
+            </section>
+          </file>
+        </profile>
+        <profile name="GET_IPCLIENT">
+          <file name="gsa_cmdc_plugin.cfg">
+            <section name="GCPL_CONFIG">
+                <key name="GCPL_THUMBNAIL_URL_TYPE" type="INTEGER" value="1">
+                </key>
+                <key name="SOURCES_SUPPORTED" type="INTEGER" value="5">
+                </key>
+                <key name="GCPL_SEARCH_PREFIX_MATCH_TYPE" type="INTEGER" value="3">
+                </key>
+                <!-- Classification id usage type FILTER(2) Default is SORT(1)-->
+                <key name="GCPL_CLASSIFICATION_ID_USAGE" type="INTEGER" value="2">
+                </key>
+            </section>
+          </file>
+        </profile>
+    </profiles>
+    <builds>
+    </builds>
+</fusion_config_database>

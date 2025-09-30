@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xsi:noNamespaceSchemaLocation="Mediam.xsd" generated="2011-11-18T15:44:18">
+<Providergroup>
+<id>providergroup1</id>
+<parentProviderGroupId>providergroup0</parentProviderGroupId>
+<name>BBC</name>
+<description>This is BBC provider group</description>
+<media>26</media>
+<locator>locator1</locator>
+</Providergroup>
+<Providergroup>
+<id>providergroup2</id>
+<parentProviderGroupId>providergroup0</parentProviderGroupId>
+<name>BBC123</name>
+<description>This is BBC123 provider group</description>
+<media>27</media>
+<locator>locator2</locator>
+</Providergroup>
+</dataroot>

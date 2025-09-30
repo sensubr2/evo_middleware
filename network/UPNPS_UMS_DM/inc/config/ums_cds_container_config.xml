@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root xmlns:vx="urn:schemas-nds-com:metadata-1-0" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/">
+<!-- Guidelines to use the XML
+     1) No New property can be added without the changes in the code to support that new property
+     2) If some project doesn't want to support any property then they can set the "enabled" attribute of that property to 0
+     3) The properties dc:title and upnp:class should never be disabled as these are mandatory.
+     4) Duplicate entries of the same property within a container should be avoided.
+     5) A dependent property should always be followed immediately afetr the Independent property
+     6) The property names and attributes are case-sensitive so has to be same as used in source code
+     7) The searchable/sortable attribute of a property should be set 1/0 based on the underlying database support
+-->
+    <container name="/">
+    <properties>
+        <dc:title attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:class attr="" searchable="0" sortable="0" enabled="1"/>
+    </properties>
+    </container>
+    <container name="PVR">
+    <properties>
+        <dc:title attr="" searchable="1" sortable="1" enabled="1"/>
+        <upnp:class attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:channelID attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:channelID attr="type" searchable="0" sortable="0" enabled="1"/>
+        <upnp:programID attr="" searchable="1" sortable="0" enabled="1"/>
+        <upnp:programID attr="type" searchable="0" sortable="0" enabled="1"/>
+        <upnp:seriesID attr="" searchable="1" sortable="0" enabled="1"/>
+        <upnp:seriesID attr="type" searchable="0" sortable="0" enabled="1"/>
+        <upnp:rating attr="" searchable="1" sortable="0" enabled="1"/>
+        <upnp:rating attr="type" searchable="0" sortable="0" enabled="1"/>
+        <upnp:recordedStartDateTime attr="" searchable="0" sortable="0" enabled="1"/>
+        <res attr="" searchable="0" sortable="0" enabled="1"/>
+        <res attr="id" searchable="0" sortable="0" enabled="1"/>
+        <res attr="size" searchable="0" sortable="0" enabled="1"/>
+        <res attr="duration" searchable="0" sortable="0" enabled="1"/>
+        <res attr="protocolInfo" searchable="0" sortable="0" enabled="1"/>
+        <res attr="bitrate" searchable="0" sortable="0" enabled="1"/>
+        <res attr="resolution" searchable="0" sortable="0" enabled="1"/>
+        <res attr="sampleFrequency" searchable="0" sortable="0" enabled="1"/>
+        <res attr="usageInfo" searchable="0" sortable="0" enabled="1"/>
+        <upnp:longDescription attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:channelNr attr="" searchable="1" sortable="1" enabled="1"/>
+        <upnp:channelName attr="" searchable="0" sortable="0" enabled="1"/>
+        <dc:description attr="" searchable="1" sortable="0" enabled="1"/>
+        <upnp:scheduledStartTime attr="" searchable="1" sortable="1" enabled="1"/>
+        <upnp:scheduledEndTime attr="" searchable="1" sortable="0" enabled="1"/>
+        <upnp:scheduledDuration attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:payPerView attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:price attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:price attr="currency" searchable="0" sortable="0" enabled="1"/>
+        <upnp:recordedDuration attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:srsRecordScheduleID attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:srsRecordTaskID attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_genre attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_genre attr="extended" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_lastPlaybackPosition attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_serviceType attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_parentServiceLocator attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_flags attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_flags attr="hd" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_flags attr="uhd" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_flags attr="uhdHdr10" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_flags attr="uhdHdr10Plus" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_flags attr="uhdHlg" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_flags attr="isLinked" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_flags attr="ippv" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_flags attr="oppv" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_flags attr="hep_purchased" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_flags attr="subscription" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_flags attr="clear" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_flags attr="isStreamable" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_flags attr="isSideloadable" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_baseType attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_bookingTime attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_bookingType attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_bookingDiskQuotaName attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_bookingActive attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_bookingKeep attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_bookingLock attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_extensionStartDur attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_recStatus attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_recStatus attr="contentStatus" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_recStatus attr="failed" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_recStatus attr="exception" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_recStatus attr="recState" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_reminderStatus attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_bookingSource attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_canonicalName attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_isSeriesLinked attr="" searchable="1" sortable="1" enabled="1"/>
+        <vx:X_isViewed attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_pdlDownloadStatus attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_pdlPlaybackAvailable attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_pushLocator attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_systemShareable attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_ContentFlags attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_FinalExpiryDate attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_FECMID attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_PurchasePacket attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_PurchasePacket attr="Valid" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_bookingTimeOffset attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_isPlaying attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_isCollapsed attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_SignupID attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_isFullyViewed attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_EpgInfoBits attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_ContentSourceURL attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_UCRID attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_assetID attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_groupID attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_PDLContentType attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_DiskEstimatedSize attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:seriesTitle attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_MED attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_IPVODExpiryTime attr="" searchable="0" sortable="1" enabled="1"/>
+        <vx:X_OPPVCode attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_SignupBookingSave attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_pdlDownloadCompletionTime attr="" searchable="1" sortable="1" enabled="1"/>
+        <vx:X_pdlDownloadedSize attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_pdlListPosition attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_pdlResumeOrder attr="" searchable="0" sortable="1" enabled="1"/>
+        <vx:X_pdlSessionState attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_pdlSuspendReason attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_pdlPlaybackAvailable attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_expirationTime attr="" searchable="0" sortable="1" enabled="1"/>
+        <vx:X_groupType attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_pdlCatalogueID attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_offerId attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_reportedViewed attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:resExt attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:resExt attr="id" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_transcodingProfiles attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_transformInfo attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_transformInfo attr="transformPercentage" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_transformInfo attr="listPosition" searchable="0" sortable="1" enabled="1"/>
+        <vx:X_transformInfo attr="contentStatus" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_transformInfo attr="transformTaskID" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_transformInfo attr="transformTaskState" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_transformInfo attr="progressMessage" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_transformInfo attr="bookingStatus" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_XtvPhyAssetId attr="" searchable="0" sortable="0" enabled="1"/>
+    </properties>
+    </container>
+    <container name="EPG">
+    <properties>
+        <dc:title attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:class attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:channelID attr="" searchable="1" sortable="0" enabled="1"/>
+        <upnp:channelID attr="type" searchable="0" sortable="0" enabled="1"/>
+        <upnp:programID attr="" searchable="1" sortable="0" enabled="1"/>
+        <upnp:programID attr="type" searchable="0" sortable="0" enabled="1"/>
+        <upnp:seriesID attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:seriesID attr="type" searchable="0" sortable="0" enabled="1"/>
+        <upnp:rating attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:rating attr="type" searchable="0" sortable="0" enabled="1"/>
+        <res attr="" searchable="0" sortable="0" enabled="1"/>
+        <res attr="duration" searchable="0" sortable="0" enabled="1"/>
+        <res attr="protocolInfo" searchable="0" sortable="0" enabled="1"/>
+        <upnp:longDescription attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:channelNr attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:channelName attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:serviceProvider attr="" searchable="0" sortable="0" enabled="0"/>
+        <upnp:recordable attr="" searchable="0" sortable="0" enabled="0"/>
+        <dc:description attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:scheduledStartTime attr="" searchable="1" sortable="1" enabled="1"/>
+        <upnp:scheduledEndTime attr="" searchable="1" sortable="0" enabled="1"/>
+        <upnp:payPerView attr="" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_genre attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_favChannelNr attr="" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_serviceType attr="" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_serviceFlags attr="" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_serviceFlags attr="manuallyAdded" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_serviceFlags attr="inBouquet" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_serviceFlags attr="hiddenFromGuide" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_parentServiceLocator attr="" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_flags attr="" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_flags attr="hd" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_flags attr="isLinked" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_flags attr="ippv" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_flags attr="oppv" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_canonicalName attr="" searchable="0" sortable="0" enabled="0"/>
+        <vx:X_ContentFlags attr="" searchable="0" sortable="0" enabled="0"/>
+    </properties>
+    </container>
+    <container name="TUNER">
+    <properties>
+        <dc:title attr="" searchable="0" sortable="0" enabled="1"/>
+        <upnp:class attr="" searchable="1" sortable="0" enabled="1"/>
+        <res attr="" searchable="0" sortable="0" enabled="1"/>
+        <res attr="protocolInfo" searchable="0" sortable="0" enabled="1"/>
+        <upnp:channelID attr="" searchable="1" sortable="0" enabled="1"/>
+        <upnp:channelID attr="type" searchable="0" sortable="0" enabled="1"/>
+        <upnp:channelNr attr="" searchable="1" sortable="0" enabled="1"/>
+        <upnp:channelName attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_genre attr="" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_genre attr="extended" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_flags attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_flags attr="hd" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_serviceFlags attr="" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_serviceFlags attr="manuallyAdded" searchable="0" sortable="0" enabled="1"/>
+        <vx:X_serviceFlags attr="inBouquet" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_serviceFlags attr="hasCA" searchable="1" sortable="0" enabled="1"/>
+        <vx:X_serviceFlags attr="hiddenFromGuide" searchable="0" sortable="0" enabled="1"/>
+    </properties>
+    </container>
+</root>

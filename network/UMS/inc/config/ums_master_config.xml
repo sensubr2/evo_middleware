@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name=""/>
+ <baseset name="BASESET">
+  <file name="ums.cfg">
+   <section name="MEMORY_CONFIGURATION">
+    <key name="POOL_NAME" type="STRING" value="UMS_POOL"/>
+    <key name="POOL_SIZE" type="INTEGER" value="65536"/>
+    <key name="POOL_SIZE_UMS_TEST" type="INTEGER" value="2000000"/> <!-- This is to handle 200KB browse responses -->
+    <key name="SYS_POOL_NAME" type="STRING" value="UMS_SYS_POOL"/>
+    <key name="SYS_POOL_SIZE" type="INTEGER" value="655360"/>
+    <key name="CDS_UD_POOL_NAME" type="STRING" value="UMS_CDS_UD_POOL"/>
+    <key name="CDS_UD_POOL_SIZE" type="INTEGER" value="204800"/>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="UMS_CDS_SERVER_PRIO" type="INTEGER" value="5"/>
+    <key name="UMS_CDS_SERVER_STACKSIZE" type="INTEGER" value="8192"/>
+    <key name="UMS_SRS_SERVER_PRIO" type="INTEGER" value="5"/>
+    <key name="UMS_SRS_SERVER_STACKSIZE" type="INTEGER" value="8192"/>
+   </section>
+   <section name="UMS_COMMON">
+    <key name="PROPRIETARY_UPNP_NS" type="STRING" value="urn:schemas-nds-com:metadata-1-0"/>
+    <key name="PROPRIETARY_ICANN_DOMAIN" type="STRING" value="nds.com"/>
+    <key name="RESPONSE_XML_PARSE_BUFF_SIZE" type="INTEGER" value="204800"/>
+    <key name="USE_LOCATOR_TYPE_URI" type="BOOL" value="false"/>
+   </section>
+   <section name="CDS_SERVER">
+    <key name="SERVICE_NAME" type="STRING" value="ContentDirectory"/>
+    <key name="SERVICE_URI_DOMAIN" type="STRING" value="upnp-org"/>
+    <key name="ST_VAR_PERIOD_MS" type="INTEGER" value="200"/>
+    <key name="MAX_CONC_ASYNC_ACTION_REQ" type="INTEGER" value="20"/>
+    <key name="MAX_RETURNED_ITEMS" type="INTEGER" value="10"/>
+    <key name="MAX_OBJ_UPDATES_PER_REQ" type="INTEGER" value="10"/>
+    <key name="MAX_ACTION_ATTEMPTS" type="INTEGER" value="3"/>
+    <key name="UPDATE_DATA_MAX_UPDATES" type="INTEGER" value="50"/>
+    <key name="UPDATE_DATA_MAX_UPDATE_SIZE" type="INTEGER" value="20480"/>
+    <key name="ADD_SEARCHABLE_PROP" type="BOOL" value="true"/>
+    <key name="ADD_CHILD_COUNT_PROP" type="BOOL" value="true"/>
+</section>
+   <section name="SRS_SERVER">
+    <key name="SERVICE_NAME" type="STRING" value="ScheduledRecording"/>
+    <key name="SERVICE_URI_DOMAIN" type="STRING" value="upnp-org"/>
+    <key name="MAX_RETURNED_ITEMS" type="INTEGER" value="10"/>
+    <key name="MAX_CONC_ASYNC_ACTION_REQ" type="INTEGER" value="20"/>
+    <key name="MAX_ACTION_ATTEMPTS" type="INTEGER" value="3"/>
+    <key name="ACTION_RETRY_INTERVAL" type="INTEGER" value="100"/>
+    <key name="ST_VAR_PERIOD_MS" type="INTEGER" value="200"/>
+    <key name="ENABLE_SRS_CONFLICTS" type="BOOL" value="true"/>
+   </section>
+   </file>
+ </baseset>
+  <profiles>
+  </profiles>
+</fusion_config_database>

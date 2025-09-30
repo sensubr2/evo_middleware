@@ -1,0 +1,374 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stddef.h>
+
+#include "type.h"
+#include "device.h"
+#if API >= 40
+#include "xtvtypes.h"
+#endif
+#include "hditype.h"
+#include "apitype.h"
+#include "apigui.h"
+#include "api_cmm.h"
+#include "device.h"
+#include "apisvm.h"
+#include "apisienq.h"
+#include "apiofs.h"
+#include "apiinit.h"
+#include "apicagen.h"
+#include "apicaprv.h"
+#include "apievent.h"
+
+
+#include "appmgr.h"
+#include "api_dvci.h"
+#include "api_ieng.h"
+
+#include "appevent.h"
+
+#include <slim/nf/browser/brwfocus.h>
+#include <ezfront.h>
+#include "netfrontbrow.h"
+#include "netappdef.h"
+#include "netfunctdec.h"
+#include "netfrontplugin.h"
+
+#include "netfrontdebug.h"
+
+#if 1 /* Temprovarily all the logs are enabled*//*(defined _DEBUG  || defined WIN32)*/
+    #define NF_DBG(params)          printf params;printf("\n");
+    #define NF_DBG_ENTRY(params)    printf("ENTRY: ");printf params;printf("\n");
+    #define NF_DBG_EXIT(params)     printf("EXIT : ");printf params;printf("\n");
+#else
+    #define NF_DBG(params)
+#endif
+
+
+static void   NetFrontBrowser_Initialise(void);
+
+static APP_TAG			f_NetfrontBrowserAppTag     = INVALID_APP_TAG;
+static BROWSER_STATUS	f_NetfrontBrowserStatus		= NETFRONT_BROWSER_INACTIVE;
+static USHORT 			f_NetfrontBrowserErrorState = ERROR_NONE;
+
+#ifdef FEATURE_OVERLAY_APP
+static BOOLEAN          f_is_overlay_app            = FALSE;
+
+BOOLEAN Netfront_IsOverlayApp(void)
+{
+    return f_is_overlay_app;
+}
+#endif /* FEATURE_OVERLAY_APP */
+
+
+STATUS NetfrontStandbyHandler(ULONG event, void *payload)
+{
+#ifdef FEATURE_OVERLAY_APP
+    if (Netfront_IsOverlayApp() == TRUE)
+    {
+        APPMGROverlayApplicationFinished();
+    }
+    else
+#endif /* FEATURE_OVERLAY_APP */
+    {
+        APPMGRApplicationFinished(TRUE);
+    }
+    return STATUS_DEFER_DEFAULT;
+}
+
+STATUS NetfrontDummyHandler(ULONG event, void *payload)
+{
+    return OK;
+}
+
+STATUS NetfrontMarkerHandler(ULONG event, void *payload)
+{
+    STATUS status = STATUS_DEFER_DEFAULT;
+    PL_MARKER *pl = (PL_MARKER *)payload;
+
+    switch (pl->marker)
+    {
+        case MARKER_NETFRONT_NO_MEMORY:
+        {
+            NF_DBG_FATAL(("!!!!!!!!!!!!!!!!!!!!!! No Memory for statring browser !!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n"));
+            APPMGRApplicationFinished(TRUE);
+            status = OK;
+            break;
+        }
+
+        default:
+            break;
+    }
+
+    return status;
+}
+
+static const EVENTHDL netfront_browser_event_handler_list[] =
+{
+	{EV_IR_KEY_STANDBY,                         EVENT_MASK_NONE,    NetfrontStandbyHandler},
+	{EV_FP_KEY_STANDBY,                         EVENT_MASK_NONE,    NetfrontStandbyHandler},
+	{EV_ALARM_CALL,                             EVENT_MASK_NONE,    Netfront_Sms_key_AlarmCall},
+	{EV_ALARM_CALL,                             EVENT_MASK_NONE,    Netfront_BrowserEvent_AlarmCall},
+	{EV_KEY,									EV_KEY_MASK,	    NetFrontKeyEventHandler},
+    {EV_MARKER,                                 EVENT_MASK_NONE,    NetfrontMarkerHandler},
+    {EV_NEW_OCT_ACQ_NOTIFY ,                    EVENT_MASK_NONE,    NetfrontDummyHandler},
+    {EV_OIG_SERVER_REQUEST_STATUS,              EVENT_MASK_NONE,    NetfrontDummyHandler},
+    {EV_CA_IVG_STATUS,                          EVENT_MASK_NONE,    NetfrontDummyHandler},
+	{EV_NONE,                                   EVENT_MASK_NONE,    NULL}
+};
+
+
+STATUS APPMGR_Netfront_Browser_Init(void)
+{
+    STATUS status = ERROR;
+
+    NetFrontBrowser_Initialise();
+	status = APPMGRRegister (APPMGR_CONTENT_TYPE_HTML, &f_NetfrontBrowserAppTag);
+	if (status == OK)
+	{
+		status = APPMGRSetCallbacks (f_NetfrontBrowserAppTag,
+									 Netfront_Browser_AppMgr_Version,
+									 Netfront_Browser_AppMgr_State,
+									 Netfront_Browser_AppMgr_Start,
+									 Netfront_Browser_AppMgr_Hide,
+									 NetFront_Browser_AppMgr_ReDraw,
+									 NetFront_Browser_AppMgr_HandleTrigger,
+									 Netfront_Browser_AppMgr_ErrorCode);
+	}
+    return status;
+}
+
+
+
+
+
+
+STATUS Netfront_Browser_Show(UBYTE *szHomePageURL,
+                         	 TAG area_tag,
+                         	 TAG offscreen_area_tag,
+                         	 STATUS (*ExitCallbackFunction)(void),
+                         	 BOOLEAN protect_still_plane,
+                         	 BOOLEAN video_shown)
+{
+
+	STATUS status = ERROR;
+	status  = InitNetFrontBrowserEventHandlers();
+
+    Netfront_LogMemoryStats(TRUE, FALSE);
+
+#ifdef FEATURE_OVERLAY_APP
+    if (Netfront_IsOverlayApp() == FALSE)
+#endif
+    {
+        status = APIEnableVideoPlane(FALSE);
+        APIEnableStillPlane(FALSE);
+    }
+
+    status = NetfrontEngInit(szHomePageURL,
+						  area_tag,
+                          offscreen_area_tag,
+                          ExitCallbackFunction,
+                          protect_still_plane,
+                          video_shown);
+
+    if (status == OK)
+    {
+        f_NetfrontBrowserStatus = NETFRONT_BROWSER_WORKING;
+        NetfrontPlugin_Initialise();
+    }
+   	return status;
+}
+
+
+/*
+ *
+ *
+ */
+STATUS Netfront_Browser_AppMgr_Start(APPMGR_START_DATA *start)
+{
+    STATUS status = ERROR;
+
+    if (start != NULL)
+    {
+        NetfrontMemory_Initialize();
+
+#ifdef FEATURE_OVERLAY_APP
+        f_is_overlay_app = start->is_overlay_app;
+#endif /* FEATURE_OVERLAY_APP */
+
+        status = Netfront_Browser_Show(start->szStartURL,
+                              			 start->area_tag,
+                              			 start->offscreen_area_tag,
+                               			 NULL,
+                              			 start->protect_still_plane,
+                              			 start->video_shown);
+    }
+    return status;
+}
+
+/*
+ *
+ *
+ */
+STATUS Netfront_Browser_AppMgr_ErrorCode(USHORT *errorCode)
+{
+    USHORT appMgrErrorCode = APPMGR_ERROR_NONE;
+	return appMgrErrorCode;
+}
+/*
+ *
+ *
+ */
+STATUS Netfront_Browser_AppMgr_Hide(void)
+{
+    STATUS status = OK;
+
+    f_NetfrontBrowserStatus = NETFRONT_BROWSER_ABORTING;
+
+    status = NetFrontBrowser_Hide();
+
+#ifdef FEATURE_OVERLAY_APP
+        APPMGRPopRunHandlerList();
+#endif
+
+    /* Has to be called before APPMGRHideComplete */
+    NetFrontNavigation_Finalize();
+    NetfrontMemory_Finalize();
+    NetfrontWavePeer_Finalize();
+
+    f_NetfrontBrowserStatus = NETFRONT_BROWSER_INACTIVE;
+
+#ifdef FEATURE_OVERLAY_APP
+    if (Netfront_IsOverlayApp() == FALSE)
+#endif /* FEATURE_OVERLAY_APP */
+    {
+        APPMGRHideComplete();
+    }
+    return status;
+}
+
+/*
+ *
+ *
+ */
+STATUS NetFront_Browser_AppMgr_HandleTrigger(ULONG event, void *payload)
+{
+	UBYTE *szURL = NULL;
+    PL_OFS_START_URL_TRIGGER *pl_trigger = (PL_OFS_START_URL_TRIGGER *)payload;
+
+    if ((pl_trigger!=NULL) && (pl_trigger->payload_len!=0))
+    {
+        szURL = NetfrontMemory_Malloc(pl_trigger->payload_len);
+        if(szURL != NULL)
+        {
+			APIOfsReadStartUrlTriggerPayload(pl_trigger->tag, szURL, pl_trigger->payload_len);
+            APPMGRClearApplicationStack();
+			APPMGRShowApplication (szURL);
+            NetfrontMemory_Free(szURL);
+		}
+	}
+    return OK;
+}
+
+/*
+ *
+ *
+ */
+
+STATUS NetFront_Browser_AppMgr_ReDraw(TAG areaTag, TAG offscreenAreaTag)
+{
+    return ERROR;
+}
+
+/*
+ *
+ *
+*/
+
+static void NetFrontBrowser_Initialise(void)
+{
+    f_NetfrontBrowserErrorState = ERROR_NONE;
+}
+
+
+
+/*
+ *  Stub function
+ *
+ */
+
+
+#define VERSION_STR		"0.0.0"
+
+char* Netfront_Browser_GetVersion(void)
+{
+	return(VERSION_STR __DATE__);
+}
+
+
+
+/*
+ *
+ *
+ */
+STATUS Netfront_Browser_AppMgr_Version(UBYTE **version)
+{
+    if (version != NULL)
+    {
+        *version = (UBYTE *)Netfront_Browser_GetVersion();
+    }
+    return OK;
+}
+
+
+/*
+ *
+ *
+ */
+
+
+STATUS Netfront_Browser_AppMgr_State(APPMGR_APPLICATION_STATE *state)
+{
+    if (state != NULL)
+    {
+        switch (f_NetfrontBrowserStatus)
+        {
+            case NETFRONT_BROWSER_INACTIVE:
+            case NETFRONT_BROWSER_IDLE:
+                *state = APPMGR_APPLICATION_STATE_IDLE;
+                break;
+            case NETFRONT_BROWSER_ERROR:
+            case NETFRONT_BROWSER_WORKING:
+            case NETFRONT_BROWSER_ABORTING:
+                *state = APPMGR_APPLICATION_STATE_BUSY;
+                break;
+            default:
+                *state = APPMGR_APPLICATION_STATE_IDLE;
+                break;
+        }
+    }
+    return OK;
+}
+
+
+
+STATUS InitNetFrontBrowserEventHandlers(void)
+{
+    STATUS status = ERROR;
+    /* Set up the event handlers */
+#ifdef FEATURE_OVERLAY_APP
+        status = APPMGRPushRunHandlerList(netfront_browser_event_handler_list);
+#else
+        status = APISetHandlerList((EVENTHDL *)(netfront_browser_event_handler_list));
+#endif /* FEATURE_OVERLAY_APP */
+
+    return status;
+}
+
+
+BROWSER_STATUS Netfront_GetStatus(void)
+{
+    return (f_NetfrontBrowserStatus);
+}
+

@@ -1,0 +1,16 @@
+{
+  "id": "transcodequeueposition.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for representing the position of the item in the transcode queue",
+  "type": "object",
+  "properties": {
+    "queuePosition": {
+      "type": "integer",
+      "description": "Position of the item in the queue"
+    }
+
+  },
+  "required": [
+    "queuePosition"
+  ]
+}

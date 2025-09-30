@@ -1,0 +1,5 @@
+#!/bin/bash
+export QT_DIR=/auto/spvss-evo-infra/mds-odci/ws/Qt5p4/install
+export CMAF_STANDALONE=1
+export PTEST_BUILD=1
+export NDS_ROOT=`readlink -m $PWD/../build_system`

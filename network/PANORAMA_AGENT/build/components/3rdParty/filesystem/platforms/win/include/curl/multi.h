@@ -1,0 +1,71 @@
+#ifndef __________CURL
+#define __________CURL
+
+#define CURLM_OK 1
+#define CURLE_OPERATION_TIMEOUTED 1
+#define CURLE_COULDNT_RESOLVE_PROXY 2
+#define CURLE_COULDNT_RESOLVE_HOST 3
+#define CURLE_COULDNT_CONNECT 4
+#define CURLE_HTTP_POST_ERROR 5
+#define CURLE_FILESIZE_EXCEEDED 6
+#define CURLE_OK 7
+#define CURLMSG_DONE 1
+#define CURLINFO_PRIVATE 1
+#define CURLM_CALL_MULTI_PERFORM 1
+
+
+#define CURLINFO_TEXT 1
+#define CURLINFO_HEADER_IN 2
+#define CURLINFO_HEADER_OUT 3
+#define CURLINFO_DATA_IN 4
+#define CURLINFO_DATA_OUT 5
+
+#define CURLOPT_PRIVATE 1
+#define CURLOPT_VERBOSE 1
+
+#define CURLOPT_HEADERFUNCTION 1
+#define CURLOPT_WRITEDATA 1
+#define CURLOPT_WRITEHEADER 1
+#define CURLOPT_WRITEFUNCTION 1
+#define CURLOPT_COOKIEFILE 1
+#define CURLOPT_SSL_VERIFYHOST 1
+#define CURLOPT_SSL_VERIFYPEER 1
+#define CURLOPT_FOLLOWLOCATION 1
+#define CURLOPT_MAXREDIRS 1
+#define CURLOPT_HTTPAUTH 1
+#define CURLAUTH_DIGEST 1
+#define CURLAUTH_BASIC 1
+#define CURLOPT_TIMEOUT 1
+#define CURLOPT_CONNECTTIMEOUT 1
+#define CURLOPT_FAILONERROR 1
+#define CURLOPT_MAXFILESIZE 1
+#define CURLOPT_CAINFO 1
+#define CURLOPT_URL 1
+#define CURLOPT_HTTPHEADER 1
+#define CURLOPT_POSTFIELDS 1
+#define CURLOPT_POSTFIELDSIZE 1
+#define CURLOPT_USERPWD 1
+
+
+
+
+
+#define CURLOPT_DEBUGFUNCTION 1
+#define CURL_LAST 1
+
+
+typedef int CURLoption ;
+typedef int curl_infotype;
+typedef int CURL;
+typedef int CURLM;
+typedef int CURLcode;
+typedef int CURLMcode;
+CURLMcode curl_multi_perform(CURLM, CURL);
+typedef struct {
+int msg;	
+struct {
+int result;
+} data;
+CURL easy_handle;
+}CURLMsg;
+#endif

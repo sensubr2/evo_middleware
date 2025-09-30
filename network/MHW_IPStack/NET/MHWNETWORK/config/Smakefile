@@ -1,0 +1,26 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/config/Smakefile	$Revision: 1.1 $	$Date: 2004/01/30 19:09:43 $	Canal+Technologies"
+NOP
+
+/* ensemble des sources non installes */
+
+SFL=	\
+	mhwnetwork-local.def	\
+	projet.def
+
+/* ensemble des sources installes */
+
+SFI=	\
+	mhwnetwork-versions.def
+
+/* ensemble des sources */
+
+SF=     $(SFL) $(SFI)
+
+/* targets */
+
+Source(config,$(SF))
+
+/* installation */
+
+Install($(SFI),$(INST_LIBFLAGS),$(ETCDIR))

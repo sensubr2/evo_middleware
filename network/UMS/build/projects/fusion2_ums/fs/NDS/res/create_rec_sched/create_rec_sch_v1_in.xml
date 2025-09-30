@@ -1,0 +1,17 @@
+<!-- Create booking by programme code. Version 1 request -->
+<u:CreateRecordSchedule xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:1">
+  <Elements>
+&lt;srs
+xmlns=&quot;urn:schemas-upnp-org:av:srs&quot;
+xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+xsi:schemaLocation=&quot;
+urn:schemas-upnp-org:av:srs
+http://www.upnp.org/schemas/av/srs.xsd&quot;&gt;
+&lt;item id=&quot;&quot;&gt;
+&lt;title&gt;Booking1&lt;/title&gt;
+&lt;class&gt;OBJECT.RECORDSCHEDULE.DIRECT.PROGRAMCODE&lt;/class&gt;
+&lt;scheduledProgramCode type=&quot;nds.com_URI&quot;&gt;xsi://1234.4567?2011-03-3&amp;amp;13:00:00&amp;amp;0&amp;amp;1&lt;/scheduledProgramCode&gt;
+&lt;/item&gt;
+&lt;/srs&gt;
+ </Elements>
+</u:CreateRecordSchedule>

@@ -1,0 +1,6 @@
+<u:X_NDS_CommitConflictResolution xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<SessionHandle>1</SessionHandle>
+<RTActionList>RT:00000003</RTActionList>
+<AutoResolve>XXX</AutoResolve>
+<MustResolve>1</MustResolve>
+</u:X_NDS_CommitConflictResolution>

@@ -1,0 +1,392 @@
+	CMCF_OBJECTS =
+CMCF_OBJECTS_TO_LINK =
+
+CMCF_OBJECTS = cmcf_systemlang.o cmcf_systemstring_systemlang.o cmcf_systemstring_utf16.o cmcf_systemstring_utf8.o cmcf_systemstring.o  cmcf_systemstring_base64.o cmcf_dbengine_api.o cmcf_systemconfig.o cmcf_systemstring_conv.o cmcf_systemstring_iso.o cmcf_systemstring_private.o cmcf_systemconfig_private.o  cmcf_diag.o cmcf_memman.o cmcf_storage_longlong.o cmcf_systemalarm.o   cmcf_systemconfig_version.o cmcf_systemitc.o cmcf_systemtime.o cmcf_systemutil_ctx.o cmcf_systemutil_mutex.o cmcf_systemutil_thread.o cmcf_systemlocator.o cmcf_systemlocator_init.o cmcf_systemlocator_internal.o cmcf_systemlocator_mapping.o cmcf_systemlocator_translation.o cmcf_systemlocator_uri.o cmcf_systemutil_handle.o cmcf_systemutil_cond.o
+
+CMCF_OBJECTS_TO_LINK = ./objects/cmcf_systemlang.o ./objects/cmcf_systemstring_systemlang.o ./objects/cmcf_systemstring_utf16.o ./objects/cmcf_systemstring_utf8.o ./objects/cmcf_systemstring.o ./objects/cmcf_systemstring_base64.o ./objects/cmcf_systemstring_conv.o ./objects/cmcf_systemstring_iso.o ./objects/cmcf_systemstring_private.o ./objects/cmcf_dbengine_api.o ./objects/cmcf_systemconfig.o ./objects/cmcf_systemconfig_private.o ./objects/cmcf_diag.o ./objects/cmcf_memman.o ./objects/cmcf_storage_longlong.o ./objects/cmcf_systemalarm.o ./objects/cmcf_systemconfig_version.o ./objects/cmcf_systemitc.o ./objects/cmcf_systemtime.o ./objects/cmcf_systemutil_ctx.o ./objects/cmcf_systemutil_mutex.o ./objects/cmcf_systemutil_thread.o ./objects/cmcf_systemlocator.o ./objects/cmcf_systemlocator_init.o ./objects/cmcf_systemlocator_internal.o ./objects/cmcf_systemlocator_mapping.o ./objects/cmcf_systemlocator_translation.o ./objects/cmcf_systemlocator_uri.o ./objects/cmcf_systemutil_handle.o ./objects/cmcf_systemutil_cond.o
+
+ifeq (hdi,$(DRIVERS_API))
+CMCF_OBJECTS += cmcf_sem.o cmcf_unistd.o
+CMCF_OBJECTS_TO_LINK += ./objects/cmcf_sem.o ./objects/cmcf_unistd.o
+endif
+
+CMCF_CC = gcc -g
+CMCF_CFLAGS = -DDIAG_DEBUG_LEVEL=3 -DCMCF_CONFIG_DESTINATION_PATH="\"./../$(MDM_FOLDER)/\""
+CMCF_INCPATH = -I./../cmcf/inc -I./other-incs/
+
+ifeq (hdi, $(DRIVERS_API))
+CMCF_INCPATH += -I./../cmcf/inc/hdi/
+endif
+
+ifeq ($(CMCF_SYSINC), used)
+CMCF_INCPATH += -I./../cmcf/inc/sysinc/
+endif
+
+
+STORAGE_HELPER_CC = gcc
+STORAGE_HELPER_CFLAGS = -Werror -Wall -D_HAVE_LONG_LONG -DIS_BIG_ENDIAN
+
+ifeq (hdi, $(DRIVERS_API))
+CMCF_CFLAGS += -DHDI
+ifeq (used, $(FEATURE_POSIX_ON_HDI_SUPPORT))
+CMCF_CFLAGS += -DSUPPORT_POSIX
+endif
+else
+CMCF_CFLAGS += -DCDI
+endif
+
+CMCF_CFLAGS+=$(LIBRARIES_INCDIR_FOS_INC)
+
+MDM_FOLDER = mdm
+
+MDM_OBJECTS =
+MDM_OBJECTS_TO_LINK =
+
+MDM_OBJECTS += mdm_mda_cache.o mdm_tnl_cm_client.o mdm_chl_cm_client.o mdm_cache_mgr.o mdm_dbe_chl.o mdm_dbe_tnl.o mdm_api_common.o mdm_api_imagemanager.o mdm_controller.o mdm_version.o mdm_mdxcim_interface.o mdm_mda_http.o mdm_storage.o mdm_mda_interface.o mdm_utils.o mdm_mda_cmdc.o mdm_mda_mrdvr.o mdm_rmd_client_interface.o mdm_rmd_client_internal.o mdm_client_common.o mdm_mda_pcdb_internal.o mdm_mda_pcdb_interface.o mdm_api_ondemand.o mdm_dbe_sqlite.o mdm_storage_hdd.o mdm_mrdvr_ext.o
+
+MDM_OBJECTS_TO_LINK += ./objects/mdm_mda_cache.o ./objects/mdm_tnl_cm_client.o ./objects/mdm_api_common.o ./objects/mdm_controller.o ./objects/mdm_dbe_sqlite.o ./objects/mdm_storage.o ./objects/mdm_mda_http.o ./objects/mdm_api_imagemanager.o  ./objects/mdm_mdxcim_interface.o ./objects/mdm_mda_interface.o ./objects/mdm_utils.o ./objects/mdm_storage_hdd.o ./objects/mdm_mda_cmdc.o objects/mdm_cache_mgr.o ./objects/mdm_dbe_chl.o ./objects/mdm_dbe_tnl.o ./objects/mdm_chl_cm_client.o ./objects/mdm_mda_mrdvr.o ./objects/mdm_rmd_client_interface.o ./objects/mdm_rmd_client_internal.o ./objects/mdm_client_common.o ./objects/mdm_mda_pcdb_internal.o ./objects/mdm_mda_pcdb_interface.o ./objects/mdm_api_ondemand.o ./objects/mdm_mrdvr_ext.o
+
+MDM_OBJECTS += mdm_mock_main.o mdm_mock_cmdc.o mdm_mock_cmcf.o mdm_mock_mhcore.o mdm_mock_dbe.o mdm_mock_download.o mdm_mock_ofs.o mdm_mock_parambag.o mdm_mock_navtool.o mdm_mock_navigator.o mdm_mock_content_util.o mdm_mock_storage_mgr.o mdm_mock_pcdb.o mdm_mock_cache.o
+
+MDM_OBJECTS_TO_LINK += ./objects/mdm_mock_main.o ./objects/mdm_mock_cmdc.o ./objects/mdm_mock_cmcf.o ./objects/mdm_mock_mhcore.o ./objects/mdm_mock_dbe.o ./objects/mdm_mock_download.o ./objects/mdm_mock_ofs.o ./objects/mdm_mock_parambag.o ./objects/mdm_mock_navtool.o ./objects/mdm_mock_navigator.o ./objects/mdm_mock_content_util.o ./objects/mdm_mock_storage_mgr.o ./objects/mdm_mock_pcdb.o ./objects/mdm_mock_cache.o
+
+MDM_OBJECTS += mdm_test_suite.o mdm_test_interface.o mdm_test_suite_def.o mdm_test_suite_init.o mdm_test_common_interface.o mdm_test_scenario.o mdm_test_pcdb.o mdm_test_cmdc.o mdm_test_cache.o
+
+MDM_OBJECTS_TO_LINK += ./objects/mdm_test_suite.o ./objects/mdm_test_interface.o ./objects/mdm_test_suite_def.o ./objects/mdm_test_suite_init.o ./objects/mdm_test_common_interface.o ./objects/mdm_test_scenario.o ./objects/mdm_test_pcdb.o ./objects/mdm_test_cmdc.o ./objects/mdm_test_cache.o
+
+#MDM_OBJECTS += Basic.o CUError.o MyMem.o TestDB.o Util.o Automated.o TestRun.o
+#MDM_OBJECTS_TO_LINK += ./objects/Basic.o ./objects/CUError.o ./objects/MyMem.o ./objects/TestDB.o ./objects/Util.o ./objects/Automated.o ./objects/TestRun.o
+#====================================================================================
+# To Create CUNIT Object file
+# Go to object folder after compiling all CUNIT Object
+# ar rcs libcunit.a Basic.o CUError.o MyMem.o TestDB.o Util.o Automated.o TestRun.o
+#====================================================================================
+
+MDM_CC = gcc -g
+MDM_CFLAGS = -DDIAG_DEBUG_LEVEL=9 -DMDM_MOCK_ENABLED -DMDM_MRDVR_ENALED -DXTVSER_CONFIG_PROJECT_NAME -DXTVSER_CONFIG_MW_NAME -DXTVSER_CONFIG_PLATFORM_NAME -DXTVSER_CONFIG_CPU_NAME -DXTVSER_CONFIG_CPU_BIG_ENDIAN -DXTVSER_CONFIG_CPU_LITTLE_ENDIAN -DXTVSER_CONFIG_XTV_ROADMAP_3 -DMW_SERVICES_CONTENT_IDENTIFIER_MAX_LEN=32
+
+MDM_INCPATH = -I./other-incs/ -I./../mdm/inc/ -I./../mdm/src/agents/inc/ -I./MOCK_Code/test/cunit/inc/ -I./MOCK_Code/mock/ -I./MOCK_Code/test/ -I./../mdm/src/cache_mgr/inc/ -I./../mdm/src/chl/inc/ -I./../mdm/src/common/inc/ -I./../mdm/src/richui/inc/ -I./../mdm/src/tnl/inc/
+
+#MDM_OBJECTS += $(CMCF_OBJECTS)
+#MDM_OBJECTS_TO_LINK += $(CMCF_OBJECTS_TO_LINK)
+#====================================================================================
+# To Create CMCF Object file
+# Go to object folder after compiling all CMCF Object
+# ar rcs libcmcf.a cmcf_*
+#====================================================================================
+
+
+mdm.exe : $(MDM_OBJECTS)
+	$(MDM_CC) $(MDM_OBJECTS_TO_LINK) /lib/libsqlite3.a /lib/libcurl.dll.a ./MOCK_Code/cmcf/libcmcf.a ./MOCK_Code/test/cunit/libcunit.a -o mdm.exe
+
+
+####################
+#MDM Objects rules
+####################
+
+mdm_mda_interface.o : ./../mdm/src/agents/src/mdm_mda_interface.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/agents/src/mdm_mda_interface.c -o ./objects/mdm_mda_interface.o
+
+mdm_mda_cmdc.o : ./../mdm/src/agents/src/mdm_mda_cmdc.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/agents/src/mdm_mda_cmdc.c -o ./objects/mdm_mda_cmdc.o
+
+mdm_mda_http.o : ./../mdm/src/agents/src/mdm_mda_http.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/agents/src/mdm_mda_http.c -o ./objects/mdm_mda_http.o
+
+mdm_mda_cache.o : ./../mdm/src/agents/src/mdm_mda_cache.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/agents/src/mdm_mda_cache.c -o ./objects/mdm_mda_cache.o
+
+mdm_tnl_cm_client.o : ./../mdm/src/tnl/src/mdm_tnl_cm_client.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/tnl/src/mdm_tnl_cm_client.c -o ./objects/mdm_tnl_cm_client.o
+
+mdm_api_ondemand.o : ./../mdm/src/richui/src/mdm_api_ondemand.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/richui/src/mdm_api_ondemand.c -o ./objects/mdm_api_ondemand.o
+
+mdm_dbe_tnl.o : ./../mdm/src/tnl/src/mdm_dbe_tnl.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/tnl/src/mdm_dbe_tnl.c -o ./objects/mdm_dbe_tnl.o
+
+mdm_cache_mgr.o : ./../mdm/src/cache_mgr/src/mdm_cache_mgr.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/cache_mgr/src/mdm_cache_mgr.c -o ./objects/mdm_cache_mgr.o
+
+mdm_dbe_chl.o : ./../mdm/src/chl/src/mdm_dbe_chl.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/chl/src/mdm_dbe_chl.c -o ./objects/mdm_dbe_chl.o
+
+mdm_mda_mrdvr.o : ./../mdm/src/agents/src/mdm_mda_mrdvr.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/agents/src/mdm_mda_mrdvr.c -o ./objects/mdm_mda_mrdvr.o
+
+mdm_rmd_client_interface.o : ./../mdm/src/richui/src/mdm_rmd_client_interface.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/richui/src/mdm_rmd_client_interface.c -o ./objects/mdm_rmd_client_interface.o
+
+mdm_rmd_client_internal.o : ./../mdm/src/richui/src/mdm_rmd_client_internal.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/richui/src/mdm_rmd_client_internal.c -o ./objects/mdm_rmd_client_internal.o
+
+mdm_client_common.o : ./../mdm/src/common/src/mdm_client_common.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/common/src/mdm_client_common.c -o ./objects/mdm_client_common.o
+
+mdm_mda_pcdb_internal.o : ./../mdm/src/agents/src/mdm_mda_pcdb_internal.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/agents/src/mdm_mda_pcdb_internal.c -o ./objects/mdm_mda_pcdb_internal.o
+
+mdm_mda_pcdb_interface.o : ./../mdm/src/agents/src/mdm_mda_pcdb_interface.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/agents/src/mdm_mda_pcdb_interface.c -o ./objects/mdm_mda_pcdb_interface.o
+
+mdm_chl_cm_client.o : ./../mdm/src/chl/src/mdm_chl_cm_client.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/chl/src/mdm_chl_cm_client.c -o ./objects/mdm_chl_cm_client.o
+
+mdm_api_common.o : ./../mdm/src/common/src/mdm_api_common.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/common/src/mdm_api_common.c -o ./objects/mdm_api_common.o
+
+mdm_mdxcim_interface.o : ./../mdm/src/common/src/mdm_mdxcim_interface.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/common/src/mdm_mdxcim_interface.c -o ./objects/mdm_mdxcim_interface.o
+
+mdm_controller.o : ./../mdm/src/common/src/mdm_controller.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/common/src/mdm_controller.c -o ./objects/mdm_controller.o
+
+mdm_api_imagemanager.o : ./../mdm/src/common/src/mdm_api_imagemanager.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/common/src/mdm_api_imagemanager.c -o ./objects/mdm_api_imagemanager.o
+
+mdm_dbe_sqlite.o : ./../mdm/src/common/src/mdm_dbe_sqlite.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/common/src/mdm_dbe_sqlite.c -o ./objects/mdm_dbe_sqlite.o
+
+mdm_version.o : ./../mdm/mdm_version.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/mdm_version.c -o ./objects/mdm_version.o
+
+mdm_utils.o : ./../mdm/src/common/src/mdm_utils.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/common/src/mdm_utils.c -o ./objects/mdm_utils.o
+
+mdm_storage.o : ./../mdm/src/common/src/mdm_storage.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/common/src/mdm_storage.c -o ./objects/mdm_storage.o
+
+mdm_storage_hdd.o : ./../mdm/src/common/src/mdm_storage_hdd.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/common/src/mdm_storage_hdd.c -o ./objects/mdm_storage_hdd.o
+
+mdm_config.o : ./../mdm/src/richui/src/mdm_config.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/richui/src/mdm_config.c -o ./objects/mdm_config.o
+
+mdm_ondemand_stubs.o : ./../mdm/src/stubs/mdm_ondemand_stubs.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/stubs/mdm_ondemand_stubs.c -o ./objects/mdm_ondemand_stubs.o
+
+mdm_mda_cmdc_stubs.o : ./../mdm/src/stubs/mdm_mda_cmdc_stubs.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/stubs/mdm_mda_cmdc_stubs.c -o ./objects/mdm_mda_cmdc_stubs.o
+
+mdm_mda_mrdvr_stubs.o : ./../mdm/src/stubs/mdm_mda_mrdvr_stubs.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/stubs/mdm_mda_mrdvr_stubs.c -o ./objects/mdm_mda_mrdvr_stubs.o
+
+mdm_mda_http_stubs.o : ./../mdm/src/stubs/mdm_mda_http_stubs.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/stubs/mdm_mda_http_stubs.c -o ./objects/mdm_mda_http_stubs.o
+
+mdm_common_stubs.o : ./../mdm/src/stubs/mdm_common_stubs.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/stubs/mdm_common_stubs.c -o ./objects/mdm_common_stubs.o
+
+mdm_thumbnail_stubs.o : ./../mdm/src/stubs/mdm_thumbnail_stubs.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/stubs/mdm_thumbnail_stubs.c -o ./objects/mdm_thumbnail_stubs.o
+
+mdm_mrdvr_ext.o : ./../mdm/src/common/src/mdm_mrdvr_ext.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./../mdm/src/common/src/mdm_mrdvr_ext.c -o ./objects/mdm_mrdvr_ext.o
+
+####################
+#MDM Test Objects rules
+####################
+mdm_test_suite.o : ./MOCK_Code/test/mdm_test_suite.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/mdm_test_suite.c -o ./objects/mdm_test_suite.o
+
+mdm_test_interface.o:./MOCK_Code/test/mdm_test_interface.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/mdm_test_interface.c -o ./objects/mdm_test_interface.o
+
+mdm_test_pcdb.o:./MOCK_Code/test/mdm_test_pcdb.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/mdm_test_pcdb.c -o ./objects/mdm_test_pcdb.o
+
+mdm_test_cmdc.o:./MOCK_Code/test/mdm_test_cmdc.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/mdm_test_cmdc.c -o ./objects/mdm_test_cmdc.o
+
+mdm_test_cache.o:./MOCK_Code/test/mdm_test_cache.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/mdm_test_cache.c -o ./objects/mdm_test_cache.o
+
+mdm_test_common_interface.o:./MOCK_Code/test/mdm_test_common_interface.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/mdm_test_common_interface.c -o ./objects/mdm_test_common_interface.o
+
+mdm_test_suite_def.o : ./MOCK_Code/test/mdm_test_suite_def.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/mdm_test_suite_def.c -o ./objects/mdm_test_suite_def.o
+
+mdm_test_suite_init.o:./MOCK_Code/test/mdm_test_suite_init.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/mdm_test_suite_init.c -o ./objects/mdm_test_suite_init.o
+
+mdm_test_scenario.o:./MOCK_Code/test/mdm_test_scenario.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/mdm_test_scenario.c -o ./objects/mdm_test_scenario.o
+
+####################
+#MOCK Objects rules
+####################
+mdm_mock_main.o : ./MOCK_Code/mock/mdm_mock_main.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_main.c -o ./objects/mdm_mock_main.o
+
+mdm_mock_cmcf.o : ./MOCK_Code/mock/mdm_mock_cmcf.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_cmcf.c -o ./objects/mdm_mock_cmcf.o
+
+mdm_mock_mhcore.o : ./MOCK_Code/mock/mdm_mock_mhcore.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_mhcore.c -o ./objects/mdm_mock_mhcore.o
+
+mdm_mock_dbe.o : ./MOCK_Code/mock/mdm_mock_dbe.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_dbe.c -o ./objects/mdm_mock_dbe.o
+
+mdm_mock_download.o : ./MOCK_Code/mock/mdm_mock_download.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_download.c -o ./objects/mdm_mock_download.o
+
+mdm_mock_ofs.o : ./MOCK_Code/mock/mdm_mock_ofs.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_ofs.c -o ./objects/mdm_mock_ofs.o
+
+mdm_mock_parambag.o : ./MOCK_Code/mock/mdm_mock_parambag.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_parambag.c -o ./objects/mdm_mock_parambag.o
+
+mdm_mock_navtool.o : ./MOCK_Code/mock/mdm_mock_navtool.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_navtool.c -o ./objects/mdm_mock_navtool.o
+
+mdm_mock_navigator.o : ./MOCK_Code/mock/mdm_mock_navigator.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_navigator.c -o ./objects/mdm_mock_navigator.o
+
+mdm_mock_content_util.o : ./MOCK_Code/mock/mdm_mock_content_util.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_content_util.c -o ./objects/mdm_mock_content_util.o
+
+mdm_mock_pcdb.o : ./MOCK_Code/mock/mdm_mock_pcdb.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_pcdb.c -o ./objects/mdm_mock_pcdb.o
+
+mdm_mock_cache.o : ./MOCK_Code/mock/mdm_mock_cache.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_cache.c -o ./objects/mdm_mock_cache.o
+	
+mdm_mock_cmdc.o : ./MOCK_Code/mock/mdm_mock_cmdc.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_cmdc.c -o ./objects/mdm_mock_cmdc.o
+
+mdm_mock_storage_mgr.o : ./MOCK_Code/mock/mdm_mock_storage_mgr.c
+	$(STORAGE_HELPER_CC) $(STORAGE_HELPER_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/mock/mdm_mock_storage_mgr.c -o ./objects/mdm_mock_storage_mgr.o
+
+####################
+#CUNIT Objects rules
+####################
+Basic.o : ./MOCK_Code/test/cunit/code/Basic.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/cunit/code/Basic.c -o ./objects/Basic.o
+
+CUError.o : ./MOCK_Code/test/cunit/code/CUError.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/cunit/code/CUError.c -o ./objects/CUError.o
+
+MyMem.o : ./MOCK_Code/test/cunit/code/MyMem.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/cunit/code/MyMem.c -o ./objects/MyMem.o
+
+TestDB.o : ./MOCK_Code/test/cunit/code/TestDB.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/cunit/code/TestDB.c -o ./objects/TestDB.o
+
+Util.o : ./MOCK_Code/test/cunit/code/Util.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/cunit/code/Util.c -o ./objects/Util.o
+
+Automated.o : ./MOCK_Code/test/cunit/code/Automated.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/cunit/code/Automated.c -o ./objects/Automated.o
+
+TestRun.o : ./MOCK_Code/test/cunit/code/TestRun.c
+	$(MDM_CC) $(MDM_CFLAGS) $(MDM_INCPATH) -c ./MOCK_Code/test/cunit/code/TestRun.c -o ./objects/TestRun.o
+
+####################
+#CMC F Objects rules
+####################
+
+cmcf_systemstring_systemlang.o : ./../cmcf/src/cmcf_systemstring_systemlang.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemstring_systemlang.c -o ./objects/cmcf_systemstring_systemlang.o
+
+cmcf_systemlang.o : ./../cmcf/src/cmcf_systemlang.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemlang.c -o ./objects/cmcf_systemlang.o
+
+cmcf_systemstring_utf16.o : ./../cmcf/src/cmcf_systemstring_utf16.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemstring_utf16.c -o ./objects/cmcf_systemstring_utf16.o
+
+cmcf_systemstring_utf8.o : ./../cmcf/src/cmcf_systemstring_utf8.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemstring_utf8.c -o ./objects/cmcf_systemstring_utf8.o
+
+
+cmcf_systemstring.o : ./../cmcf/src/cmcf_systemstring.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemstring.c -o ./objects/cmcf_systemstring.o
+
+
+cmcf_systemstring_base64.o : ./../cmcf/src/cmcf_systemstring_base64.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemstring_base64.c -o ./objects/cmcf_systemstring_base64.o
+
+
+cmcf_dbengine_api.o : ./../cmcf/src/cmcf_dbengine_api.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_dbengine_api.c -o ./objects/cmcf_dbengine_api.o
+
+cmcf_systemstring_conv.o : ./../cmcf/src/cmcf_systemstring_conv.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemstring_conv.c -o ./objects/cmcf_systemstring_conv.o
+
+cmcf_systemstring_iso.o : ./../cmcf/src/cmcf_systemstring_iso.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemstring_iso.c -o ./objects/cmcf_systemstring_iso.o
+
+
+cmcf_systemstring_private.o : ./../cmcf/src/cmcf_systemstring_private.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemstring_private.c -o ./objects/cmcf_systemstring_private.o
+
+cmcf_systemconfig.o : ./../cmcf/src/cmcf_systemconfig.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemconfig.c -o ./objects/cmcf_systemconfig.o
+
+cmcf_systemconfig_private.o : ./../cmcf/src/cmcf_systemconfig_private.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemconfig_private.c -o ./objects/cmcf_systemconfig_private.o
+
+cmcf_diag.o : ./../cmcf/src/cmcf_diag.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_diag.c -o ./objects/cmcf_diag.o
+
+cmcf_memman.o : ./../cmcf/src/cmcf_memman.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_memman.c -o ./objects/cmcf_memman.o
+
+cmcf_sem.o : ./../cmcf/src/cmcf_sem.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_sem.c -o ./objects/cmcf_sem.o
+
+cmcf_storage_longlong.o : ./../cmcf/src/cmcf_storage_longlong.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_storage_longlong.c -o ./objects/cmcf_storage_longlong.o
+
+cmcf_systemalarm.o : ./../cmcf/src/cmcf_systemalarm.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemalarm.c -o ./objects/cmcf_systemalarm.o
+
+cmcf_systemconfig_version.o : ./../cmcf/src/cmcf_systemconfig_version.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemconfig_version.c -o ./objects/cmcf_systemconfig_version.o
+
+cmcf_systemitc.o : ./../cmcf/src/cmcf_systemitc.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemitc.c -o ./objects/cmcf_systemitc.o
+
+cmcf_systemtime.o : ./../cmcf/src/cmcf_systemtime.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemtime.c -o ./objects/cmcf_systemtime.o
+
+cmcf_systemutil_ctx.o : ./../cmcf/src/cmcf_systemutil_ctx.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemutil_ctx.c -o ./objects/cmcf_systemutil_ctx.o
+
+cmcf_systemutil_mutex.o : ./../cmcf/src/cmcf_systemutil_mutex.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemutil_mutex.c -o ./objects/cmcf_systemutil_mutex.o
+
+cmcf_systemutil_thread.o : ./../cmcf/src/cmcf_systemutil_thread.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemutil_thread.c -o ./objects/cmcf_systemutil_thread.o
+
+cmcf_unistd.o : ./../cmcf/src/cmcf_unistd.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_unistd.c -o ./objects/cmcf_unistd.o
+
+cmcf_systemlocator.o : ./../cmcf/src/cmcf_systemlocator.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemlocator.c -o ./objects/cmcf_systemlocator.o
+
+cmcf_systemlocator_init.o : ./../cmcf/src/cmcf_systemlocator_init.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemlocator_init.c -o ./objects/cmcf_systemlocator_init.o
+
+cmcf_systemlocator_internal.o : ./../cmcf/src/cmcf_systemlocator_internal.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemlocator_internal.c -o ./objects/cmcf_systemlocator_internal.o
+
+cmcf_systemlocator_mapping.o : ./../cmcf/src/cmcf_systemlocator_mapping.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemlocator_mapping.c -o ./objects/cmcf_systemlocator_mapping.o
+
+cmcf_systemlocator_translation.o : ./../cmcf/src/cmcf_systemlocator_translation.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemlocator_translation.c -o ./objects/cmcf_systemlocator_translation.o
+
+cmcf_systemlocator_uri.o : ./../cmcf/src/cmcf_systemlocator_uri.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemlocator_uri.c -o ./objects/cmcf_systemlocator_uri.o
+
+cmcf_systemutil_handle.o : ./../cmcf/src/cmcf_systemutil_handle.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemutil_handle.c -o ./objects/cmcf_systemutil_handle.o
+
+cmcf_systemutil_cond.o : ./../cmcf/src/cmcf_systemutil_cond.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_systemutil_cond.c -o ./objects/cmcf_systemutil_cond.o
+
+cmcf_mutex_init.o : ./../cmcf/src/cmcf_mutex_init.c
+	$(CMCF_CC) $(CMCF_CFLAGS) $(CMCF_INCPATH) -c ./../cmcf/src/cmcf_mutex_init.c -o ./objects/cmcf_mutex_init.o
+
+

@@ -1,0 +1,20 @@
+{
+  "id": "downloadedcontentstate.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Downloaded VOD content state definitions",
+  "type": "object",
+  "properties": {
+    "downloadedContentState": {
+      "type": "string",
+      "enum": [
+            "empty",
+            "partial",
+            "complete"
+      ],
+      "description": "state of the VOD download (downloaded content)"
+    }
+  },
+  "required": [
+    "downloadedContentState"
+  ]
+}

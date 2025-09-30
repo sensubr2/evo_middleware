@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xsi:noNamespaceSchemaLocation="extendeddescription.xsd" generated="2012-04-04T10:57:38">
+<extendedDescriptions>
+<ID>1</ID>
+<stringValue>description1</stringValue>
+<key>tag1</key>
+</extendedDescriptions>
+<extendedDescriptions>
+<ID>2</ID>
+<stringValue>description2</stringValue>
+<key>tag2</key>
+</extendedDescriptions>
+<extendedDescriptions>
+<ID>3</ID>
+<stringValue>description3</stringValue>
+<key>tag3</key>
+</extendedDescriptions>
+<extendedDescriptions>
+<ID>4</ID>
+<stringValue>description4</stringValue>
+<key>tag4</key>
+</extendedDescriptions>
+<extendedDescriptions>
+<ID>5</ID>
+<stringValue>description5</stringValue>
+<key>tag5</key>
+</extendedDescriptions>
+</dataroot>

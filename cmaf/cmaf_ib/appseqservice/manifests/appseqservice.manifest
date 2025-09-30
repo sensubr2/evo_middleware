@@ -1,0 +1,29 @@
+{
+    "package-id":"AppSeqService",
+    "package-version": "1.0",
+    "package-name": "AppSeqService",
+    "version": "1",
+    "description": "Native CMAF Service",
+    "manifest-version": "2.0",
+    "package-type": "CORE",
+    "program":"appseqservice",
+    "services":[
+        {   "id":"AppSeqService",
+            "mime-type":"application/vnd.cisco.vss.qt",
+            "autostart": "true",
+            "onstop-timeout": "3"
+        }
+    ],
+    "systemd":{
+        "User":"cmaf",
+        "Group":"cmaf",
+        "PrivateTmp":"false",
+        "InaccessibleDirectories":"/boot /home",
+        "ReadOnlyDirectories":"/bin /dev /lib /opt /run /proc /sbin /sys /www",
+        "RootDirectory":"/",
+        "CapabilityBoundingSet":"CAP_IPC_LOCK",
+        "DeviceAllow":"/dev/null rw",
+        "LimitNPROC":5000,
+        "LimitFSIZE":10485760
+    }
+}

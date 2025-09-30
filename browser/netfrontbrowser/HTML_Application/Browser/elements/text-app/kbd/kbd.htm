@@ -1,0 +1,35 @@
+<HTML>
+
+<HEAD>
+<LINK REL="stylesheet" TYPE="text/css" HREF="styles.css">
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.4.13.1. Imported CSS </h1>
+
+<KBD>
+This keyboard text should be coloured purple...
+</KBD>
+<br>
+<KBD id="kbdId" class="NDS" title="kbd" dir="rtl" style="color:yellow">
+This keyboard text should be coloured yellow and right direction...
+</KBD>
+
+<p>
+<a id="prevId" href="index.htm">Return to index</a>
+</p>
+
+</BODY>
+</HTML>

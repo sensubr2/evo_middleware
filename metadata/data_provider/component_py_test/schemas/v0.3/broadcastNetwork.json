@@ -1,0 +1,20 @@
+{
+  "id": "http://api.reference/broadcastNetwork.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema definition of a Broadcast Network object ",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "description": "The id assigned to the network (Network Id)"
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the Network"
+    }
+  },
+  "required": [
+    "id",
+    "name"
+  ]
+}

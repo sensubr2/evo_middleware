@@ -1,0 +1,23 @@
+<ivy-module xmlns:m="http://ant.apache.org/ivy/maven" xmlns:nds="http://nds.com/repository/build">
+        <info organisation="nds.extlib" module="PANORAMA_AGENT_BLD@STB_CONNECTIVITY_PROJECTS" />
+
+        <publications>
+                <artifact name="PANORAMA_AGENT" m:classifier="BCM_LNX_1_0_2-kdg-release"	nds:target="BCM_LNX_1_0_2"	nds:mode="release"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="BCM_LNX_1_0_2-kdg-debug"	nds:target="BCM_LNX_1_0_2"	nds:mode="debug"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="FLIP-kdg-release"		nds:target="FLIP"		nds:mode="release"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="FLIP-kdg-debug"		nds:target="FLIP"		nds:mode="debug"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="ST40_CC14_0_1-kdg-release"	nds:target="ST40_CC14_0_1"      nds:mode="release"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="ST40_CC14_0_1-kdg-debug"	nds:target="ST40_CC14_0_1"      nds:mode="debug"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="ST40_CC15_0_0-kdg-release"	nds:target="ST40_CC15_0_0"      nds:mode="release"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="ST40_CC15_0_0-kdg-debug"	nds:target="ST40_CC15_0_0"      nds:mode="debug"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="BCM_LNX_1_0_2-zon-release"	nds:target="BCM_LNX_1_0_2"	nds:mode="release"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="BCM_LNX_1_0_2-zon-debug"	nds:target="BCM_LNX_1_0_2"	nds:mode="debug"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="FLIP-zon-release"		nds:target="FLIP"		nds:mode="release"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="FLIP-zon-debug"		nds:target="FLIP"		nds:mode="debug"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="ST40_CC14_0_1-zon-release"	nds:target="ST40_CC14_0_1"      nds:mode="release"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="ST40_CC14_0_1-zon-debug"	nds:target="ST40_CC14_0_1"      nds:mode="debug"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="ST40_CC15_0_0-zon-release"	nds:target="ST40_CC15_0_0"      nds:mode="release"	ext="archive" />
+                <artifact name="PANORAMA_AGENT" m:classifier="ST40_CC15_0_0-zon-debug"	nds:target="ST40_CC15_0_0"      nds:mode="debug"	ext="archive" />
+        </publications>
+
+</ivy-module>

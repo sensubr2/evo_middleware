@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+  <specVersion>
+    <major>1</major>
+    <minor>0</minor>
+  </specVersion>
+  <device>
+    <deviceType>urn:schemas-upnp-org:device:MediaServer:2</deviceType>
+    <nds:X_NDS_Device_Type xmlns:nds="urn:schemas-nds-com:device-1-0">FusionGateway</nds:X_NDS_Device_Type>
+    <modelDescription>Model Description</modelDescription>
+    <modelName>property 02 3456789012345678901</modelName>
+    <modelNumber>property 03 3456789012345678901</modelNumber>
+    <friendlyName>property 04 3456789012345678901234567890 call id 17</friendlyName>
+    <manufacturer>property 05 3456789012345678901234567890 call id 17</manufacturer>
+    <nds:X_NDS_HW_Version xmlns:nds="urn:schemas-nds-com:device-1-0">property 06 3456789</nds:X_NDS_HW_Version>
+    <nds:X_NDS_Serial_Number xmlns:nds="urn:schemas-nds-com:device-1-0">property 07 3456789</nds:X_NDS_Serial_Number>
+    <nds:X_NDS_ChipID xmlns:nds="urn:schemas-nds-com:device-1-0">property 08 3456789012345678901</nds:X_NDS_ChipID>
+    <nds:X_NDS_SW_Version xmlns:nds="urn:schemas-nds-com:device-1-0">property 09 3456789</nds:X_NDS_SW_Version>
+    <nds:X_NDS_stbCapabilityList xmlns:nds="urn:schemas-nds-com:device-1-0">
+      <nds:X_NDS_stbCapability xmlns:nds="urn:schemas-nds-com:device-1-0">SHARED_PLANNER_SERVER_1</nds:X_NDS_stbCapability>
+      <nds:X_NDS_stbCapability xmlns:nds="urn:schemas-nds-com:device-1-0">SHARED_PLANNER_SERVER</nds:X_NDS_stbCapability>
+    </nds:X_NDS_stbCapabilityList>
+    <UDN>uuid:444D5376-3242-534B-5942-123456789002</UDN>
+    <serviceList>
+      <service>
+        <serviceType>urn:schemas-upnp-org:service:sampleservice1:1</serviceType>
+        <serviceId>urn:upnp-org:serviceId:sampleservice11</serviceId>
+        <controlURL>/sampleservice11</controlURL>
+        <eventSubURL>/sampleservice11</eventSubURL>
+        <SCPDURL>/NDS/config/wp790/scm_cds.xml</SCPDURL>
+      </service>
+      <service>
+        <serviceType>urn:schemas-upnp-org:service:sampleservice2:2</serviceType>
+        <serviceId>urn:upnp-org:serviceId:sampleservice22</serviceId>
+        <controlURL>/sampleservice21</controlURL>
+        <eventSubURL>/sampleservice21</eventSubURL>
+        <SCPDURL>/NDS/config/wp790/scm_srs.xml</SCPDURL>
+      </service>
+    </serviceList>
+   <presentationURL></presentationURL>
+</device>
+</root>

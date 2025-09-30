@@ -1,0 +1,10 @@
+// Proxy
+
+interface EventTargetProxy {
+};
+
+/* WindowProxy inherits from EventTargetProxy because some EventTargetProxy attributes may return WindowProxy */
+interface WindowProxy : EventTargetProxy {
+    /** @todo [TBD] (Youichi.Fujimoto) need _require or virtual for interface. */
+    _native jsbFIUnknown *peekRealWindow();
+};

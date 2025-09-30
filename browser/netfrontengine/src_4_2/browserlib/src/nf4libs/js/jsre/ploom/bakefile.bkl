@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+
+<!--
+###
+### bakefile.bkl
+###
+### Copyright(c) 2010 ACCESS CO., LTD.
+### All rights are reserved by ACCESS CO., LTD., whether the whole or
+### part of the source code including any modifications.
+-->
+
+<makefile>
+
+	<!-- sii top directory path from this directory. -->
+	<set var="PLOOM_TOP">../../../..</set>
+
+	<!-- If do not use testrunner module, set NO_TESTRUNNER -->
+	<!-- <set var="NO_TESTRUNNER" /> -->
+
+	<!-- DO NOT MODIFY -->
+	<include file="./_svn_revision.bkl"/>
+	<include file="./_unittest_depend.bkl"/>
+	<include file="$(PLOOM_TOP)/nflibs/build_essentials/common.bkl"/>
+	<include file="./_unittest_configs.bkl"/>
+
+	<if cond="FORMAT=='msvc'">
+		<include file="$(PLOOM_TOP)/nflibs/build_essentials/nmake.bkl"/>
+	</if>
+	<if cond="FORMAT=='gnu'">
+		<include file="$(PLOOM_TOP)/nflibs/build_essentials/gmake.bkl"/>
+	</if>
+
+</makefile>

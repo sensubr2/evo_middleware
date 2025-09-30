@@ -1,0 +1,16 @@
+{
+    "package-id":"demoapp",
+    "package-version": "2.0",
+    "package-name": "demoapp",
+    "package-icon": "/NDS/cmaf/packages/demoapp/demoapp.png",
+    "package-type": "EXTERNAL",
+    "auto-stop": "true",
+    "version": "2",
+    "description": "standalone web application",
+    "manifest-version": "2.0",
+    "user-interfaces":[
+        {"id": "demoapp", "mime-type":"application/vss-webapp",
+         "launch-uri" : "http://www.google.com/"
+        }
+    ]
+}

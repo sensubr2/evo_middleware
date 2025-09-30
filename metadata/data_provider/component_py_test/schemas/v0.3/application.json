@@ -1,0 +1,107 @@
+{
+  "type": "object",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "id": "application.json",
+  "description": "Schema for an application object",
+  "properties": {
+    "appId" : {
+      "description" : "Id of the application",
+      "type" : "string"
+    },
+    "source": {
+	  "type": "string",
+  	  "description": "Source of the application."
+	  },
+    "title": {
+        "type": "string",
+        "description": "Title of the application"
+    },
+    "assetId": {
+        "type": "string",
+        "description": "AssetID of the application in the application ecosystem"
+    },
+    "assetType": {
+        "type": "string",
+        "description": "Unique identification of the package"
+    },
+    "genres" : {
+			"type" : "array",
+			"items" :  {
+				"type": "object",
+				"properties" : {
+					"name" : {
+						"type" : "string",
+						"description" : "The display name for this genre"
+					}
+				}
+			},
+			"description" : "A list of the genres associated with this application"
+		},
+    "synopsis": {
+        "type": "string",
+        "description": "Description of the application"
+    },
+    "media": {
+      "description" : "Media to use to present this Application.  The API will supply appropriately rated media for the current parental rating settings.",
+      "type" : "array",
+      "items" : {
+        "$ref": "media.json"
+      }
+    },
+    "licenseId": {
+        "type": "string",
+        "description": "License associated with the application"
+    },
+    "price": {
+        "type": "integer",
+        "description": "Price of the application"
+    },
+    "currencySymbol": {
+      "type": "string",
+      "description": "Currency symbol to use for displaying the price"
+
+    },
+    "version": {
+      "type": "string",
+      "description": "Version of the application"
+
+    },
+    "targetDevices" : {
+       "type": "array",
+          "items": {
+            "type" : "string",
+            "description" : "The device which the application is installed. i.e. deviceId"
+          }
+    },
+    "installationState": {
+      "type": "string",
+          "description": "Installation state of the application",
+          "enum": [
+            "notInstalled",
+            "inProgress",
+            "installed"
+          ]
+    },
+    "_links": {
+      "type": "object",
+      "properties": {
+        "package": {
+          "type": "object",
+          "description": "This link is a reference to the package associated with the installed application. Provided only for installed applications",
+          "$ref": "link.json"
+        },
+        "offers": {
+          "type": "object",
+          "description": "This link fetches the offers associated with the application",
+          "$ref": "link.json"
+        },
+        "packageURL": {
+          "type": "object",
+          "description": "This is the link to be used to install the application package on the device. It is not visible after an application is installed.",
+          "$ref": "link.json"
+        }
+      }
+    }
+  },
+  "required" : [ "source","title","appId","installationState","version","_links" ]
+}

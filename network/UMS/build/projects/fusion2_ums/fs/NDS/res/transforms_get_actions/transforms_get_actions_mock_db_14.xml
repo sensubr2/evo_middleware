@@ -1,0 +1,15 @@
+<transform_database>
+  <transforms_list>
+  </transforms_list>
+  <transform_status_list>
+  </transform_status_list>
+  <transform_task_result>
+   <transformTaskID>TRANSFORM_TASK_ID_1</transformTaskID>
+   <transformTaskState>IN_PROGRESS</transformTaskState>
+   <transformTaskPercentage>50</transformTaskPercentage>
+   <transformObjectList>
+    <transformObject objectID="REC:23:45:124" resID="RES_ID_234" status="Invalid" errorReason="NOT_SUPPORTED">
+    </transformObject>
+   </transformObjectList>
+  </transform_task_result>
+</transform_database>

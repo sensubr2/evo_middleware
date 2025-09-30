@@ -1,0 +1,69 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/util/src/Smakefile	$Revision: 1.4 $	$Date: 2006/07/03 14:43:32 $	Canal+Technologies"
+NOP
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwNetUtil\"
+
+MYINCFLAGS=	\
+	$(INC_ROOT)	\
+	$(INC_LEVEL0)
+
+SFE=	\
+	io_proc.c	\
+	atoi.c		\
+	bcmp.c		\
+	bcopy.c		\
+	crypt.c		\
+	index.c		\
+	is_xxx.c	\
+	memcmp.c	\
+	memset.c	\
+	mhw_exit.c	\
+	random.c	\
+	strcasecmp.c\
+	strcat.c	\
+	strcmp.c	\
+	strcpy.c	\
+	strdup.c	\
+	strlen.c	\
+	strncat.c	\
+	strncmp.c	\
+	strncpy.c	\
+	strpbrk.c	\
+	strsep.c	\
+	strtol.c	\
+	strtoul.c	\
+	stubs.c		\
+	uio.c		\
+	strrchr.c	\
+	rindex.c	\
+	memchr.c	\
+	strftime.c
+
+SFI=
+
+SF=	$(SFE) $(SFI)
+
+SFSTATIC=
+
+SFUNUSED=	\
+	ctime.c
+
+OF=	$(SF:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SFSTATIC))
+ProtoExport($(PROTOMHWUTIL),$(SFE))
+#endif
+Archive(mhwnetutil,$(OF),NULL,$(SF))
+
+InstallLib(mhwnetutil)
+
+#if GEN_NET_PROT
+Install($(PROTOMHWUTIL),$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+
+Depend($(SF))
+
+Source(src,$(SF) $(SFUNUSED))

@@ -1,0 +1,72 @@
+<html>
+<head>
+<script type="text/javascript">
+
+
+window.defaultStatus="This is the default text in the status bar!!"
+
+document.write("<p>History length: ")
+document.write(history.length + "</p>")
+
+
+var myWindow;
+function openWin()
+  {
+  myWindow=window.open('','MyName','width=200,height=100');
+  myWindow.document.write("This is 'myWindow'");
+  }
+
+function checkWin()
+  {
+  document.write(myWindow.name);
+  }
+  
+
+function ifClosed()
+  {
+  document.write("'myWindow' has been closed!")
+  }
+
+function ifNotClosed()
+  {
+  document.write("'myWindow' has not been closed!")
+  }
+
+function checkWinclosed()
+  {
+  if (myWindow.closed)
+    ifClosed()
+  else
+    ifNotClosed()
+  }
+
+  function outerWindow()
+{
+
+myWindow=window.open('','');alert(myWindow.innerHeight);
+myWindow.outerHeight="100";
+myWindow.outerWidth="100";
+myWindow.document.write("This is 'myWindow'");
+myWindow.focus();
+}
+
+  
+</script>
+</head>
+<body>
+<H2>1.9.3.2 Browser Window Window</H2>
+<input type="button" value="Open 'myWindow'" onclick="openWin()" />
+<br /><br />
+<input type="button" value="What's the name of 'myWindow'?"
+onclick="checkWin()">
+
+
+<input type="button" value="Has 'myWindow' been closed?"
+onclick="checkWinclosed()">
+
+<input type="button" value="Open 'outerHeightWindow'" onclick="outerWindow()" />
+
+<P>Return to <A id="menuId" HREF="index.htm">Previous Index</A></P>
+
+</body>
+</html> 

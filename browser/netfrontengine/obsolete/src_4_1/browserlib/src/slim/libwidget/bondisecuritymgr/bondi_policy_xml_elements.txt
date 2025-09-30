@@ -1,0 +1,27 @@
+<?base-dir ../..>
+<?header-dir slim/private/widget/bondisecuritymgr>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?signature BONDI_POLICYEL>
+<?hash-case sensitive>
+<?token-item-type TBONDIPolicyXMLElementInfo>
+
+%struct TBONDIPolicyXMLElementInfo_ {
+%	TToken fBase;	/* must be the first field */
+%};
+%typedef struct TBONDIPolicyXMLElementInfo_ TBONDIPolicyXMLElementInfo;
+
+signed-policy
+Signature
+policy-set
+policy
+rule
+condition
+target
+subject
+subject-match
+resource-match
+environment-match
+subject-attr
+resource-attr
+environment-attr

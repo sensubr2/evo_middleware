@@ -1,0 +1,42 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/netinit/src/Smakefile	$Revision: 1.4 $	$Date: 2006/04/26 12:19:11 $	Canal+Technologies"
+NOP
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwNetInit\"
+
+MYINCFLAGS=	\
+	$(INC_ROOT)	\
+	$(INC_LEVEL0)
+
+SFE=	\
+	netstartup.c \
+	ethernet_startup.c \
+	loop_startup.c
+
+SFI=
+
+SF=	$(SFE) $(SFI)
+
+SFSTATIC=
+
+SFUNUSED=
+
+OF=	$(SF:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SFSTATIC))
+ProtoExport($(PROTOMHWNETINIT),$(SFE))
+#endif
+
+Archive(mhwnetinit,$(OF),NULL,$(SF))
+
+InstallLib(mhwnetinit)
+
+#if GEN_NET_PROT
+Install($(PROTOMHWNETINIT),$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+
+Depend($(SF))
+
+Source(src,$(SF) $(SFUNUSED))

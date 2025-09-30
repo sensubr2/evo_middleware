@@ -1,0 +1,64 @@
+<HTML>
+<HEAD>
+<!--
+
+	AUTHOR:Nagesh ML
+	DATE: 28/05/2009
+	PURPOSE: Browser  Suite
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.getElementById('menuId').focus();
+}
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.9.3.6 Browser DOM HTMLSelectElement  Index</H1>
+
+<P>1.9.3.6.1 <A id="menuId" HREF="disabled.htm">Disabled </A><BR>
+1.9.3.6.2 <A HREF="form.htm">Form </A><BR>
+1.9.3.6.3 <A HREF="length.htm">Length </A><BR>
+1.9.3.6.4 <A HREF="multiple.htm">multiple </A><BR>
+1.9.3.6.5 <A HREF="name.htm">Name </A><BR>
+1.9.3.6.6 <A HREF="selectedindex.htm">selectedIndex </A><BR>
+1.9.3.6.7 <A HREF="options.htm">options </A><BR>
+1.9.3.6.8 <A HREF="size.htm">size </A><BR>
+<!--1.9.3.6.9 <A HREF="tabIndex.htm">tabIndex </A><BR-->
+1.9.3.6.9 <A HREF="remove.htm">Remove </A><BR>
+1.9.3.6.10 <A HREF="type.htm">type </A><BR>
+1.9.3.6.11 <A HREF="add.htm">Add </A><BR>
+<!--1.9.3.6.12 <A HREF="blur.htm">blur </A><BR>
+1.9.3.6.13 <A HREF="focus.htm">focus </A><BR-->
+
+
+
+
+<P>Return to <A HREF="../index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

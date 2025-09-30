@@ -1,0 +1,8 @@
+<u:BrowseRecordTasksResponse xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<Result>&lt;?xml version=&quot;1.0&quot;?&gt;
+&lt;srs xmlns=&quot;urn:schemas-upnp-org:av:srs&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;urn:schemas-upnp-org:av:srs http://www.upnp.org/schemas/av/srs.xsd&quot;&gt;&lt;/srs&gt;
+</Result>
+<NumberReturned>0</NumberReturned>
+<TotalMatches>0</TotalMatches>
+<UpdateID>0</UpdateID>
+</u:BrowseRecordTasksResponse>

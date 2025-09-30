@@ -1,0 +1,115 @@
+<?xml version="1.0"?>
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+  <specVersion>
+    <major>1</major>
+    <minor>0</minor>
+  </specVersion>
+  <URLBase>http://172.20.101.178:49153/NDS/etc/</URLBase>
+  <device>
+    <deviceType>urn:schemas-upnp-org:device:MediaServer:2</deviceType>
+    <friendlyName>Media Server Device</friendlyName>
+    <manufacturer>NDS Limited</manufacturer>
+    <manufacturerURL>http://www.nds.com</manufacturerURL>
+    <modelDescription>NDS sample device</modelDescription>
+    <modelName>NDSDevice</modelName>
+    <modelNumber>1.0</modelNumber>
+    <modelURL>http://www.nds.com/sampledevice/</modelURL>
+    <serialNumber>123456789001</serialNumber>
+    <UDN>uuid:444D5376-324D-6564-6961-123456789002</UDN>
+    <UPC>123456789</UPC>
+    <dlna:X_DLNADOC xmlns:dlna="urn:schemas-dlna-org:device-1-0">DMS-1.50</dlna:X_DLNADOC>
+    <dlna:X_DLNADOC xmlns:dlna="urn:schemas-dlna-org:device-1-0">M-DMS-1.50</dlna:X_DLNADOC>
+    <serviceList>
+      <service>
+        <serviceType>urn:schemas-upnp-org:service:sampleservice1:1</serviceType>
+        <serviceId>urn:upnp-org:serviceId:sampleservice11</serviceId>
+        <controlURL>/sampleservice11</controlURL>
+        <eventSubURL>/sampleservice11</eventSubURL>
+        <SCPDURL>/NDS/etc/scm_cds_11.xml</SCPDURL>
+      </service>
+      <service>
+        <serviceType>urn:schemas-upnp-org:service:sampleservice2:1</serviceType>
+        <serviceId>urn:upnp-org:serviceId:sampleservice21</serviceId>
+        <controlURL>/sampleservice21</controlURL>
+        <eventSubURL>/sampleservice21</eventSubURL>
+        <SCPDURL>/NDS/etc/sampleservice21.xml</SCPDURL>
+      </service>
+    </serviceList>
+    <deviceList>
+		<device>
+			<deviceType>urn:schemas-upnp-org:device:WANDevice:1</deviceType>
+			<friendlyName>WAN Device</friendlyName>
+			<manufacturer>Linux UPnP IGD Project</manufacturer>
+			<manufacturerURL>http://linux-igd.sourceforge.net</manufacturerURL>
+			<modelDescription>WAN Device on Linux IGD</modelDescription>
+			<modelName>Linux IGD</modelName>
+			<modelNumber>1.00</modelNumber>
+			<modelURL>http://linux-igd.sourceforge.net</modelURL>
+			<serialNumber>1.00</serialNumber>
+			<UDN>uuid:444D5376-324D-6564-6961-123456789003</UDN>
+			<UPC>Linux IGD</UPC>
+			<dlna:X_DLNADOC xmlns:dlna="urn:schemas-dlna-org:device-1-0">DMS-1.60</dlna:X_DLNADOC>
+			<serviceList>
+				<service>
+					<serviceType>urn:schemas-upnp-org:service:sampleservice1:2</serviceType>
+					<serviceId>urn:upnp-org:serviceId:sampleservice12</serviceId>
+					<controlURL>/sampleservice12</controlURL>
+					<eventSubURL>/sampleservice12</eventSubURL>
+					<SCPDURL>/NDS/etc/sampleservice12_emb.xml</SCPDURL>
+				</service>
+			</serviceList>
+			<deviceList>
+				<device>
+					<deviceType>urn:nds.com:device:WANConnectionDevice:1</deviceType>
+					<friendlyName>WANConnectionDevice</friendlyName>
+					<manufacturer>Linux UPnP IGD Project</manufacturer>
+					<manufacturerURL>http://linux-igd.sourceforge.net</manufacturerURL>
+					<modelDescription>WanConnectionDevice on Linux IGD</modelDescription>
+					<modelName>Linux IGD</modelName>
+					<modelNumber>0.95</modelNumber>
+					<modelURL>http://linux-igd.sourceforge.net</modelURL>
+					<serialNumber>0.95</serialNumber>
+					<UDN>uuid:444D5376-324D-6564-6961-123456789004</UDN>
+					<UPC>Linux IGD</UPC>
+					<dlna:X_DLNADOC xmlns:dlna="urn:schemas-dlna-org:device-1-0">DMS-1.70</dlna:X_DLNADOC>
+					<serviceList>
+						<service>
+							<serviceType>urn:nds.com:service:WANIPConnection:1</serviceType>
+							<serviceId>urn:upnp-org:serviceId:WANIPConn1</serviceId>
+							<controlURL>/upnp/control/WANIPConn1</controlURL>
+							<eventSubURL>/upnp/control/WANIPConn1</eventSubURL>
+							<SCPDURL>/NDS/etc/wanipconnection_servicedesc.xml</SCPDURL>
+						</service>
+					</serviceList>
+					<deviceList>
+						<device>
+							<deviceType>urn:schemas-upnp-org:device:MediaServer:2</deviceType>
+							<friendlyName>Embedded MediaServer</friendlyName>
+							<manufacturer>Linux UPnP IGD Project</manufacturer>
+							<manufacturerURL>http://linux-igd.sourceforge.net</manufacturerURL>
+							<modelDescription>Embedded MediaServer on Linux IGD</modelDescription>
+							<modelName>Linux IGD</modelName>
+							<modelNumber>0.95</modelNumber>
+							<modelURL>http://linux-igd.sourceforge.net</modelURL>
+							<serialNumber>0.95</serialNumber>
+							<UDN>uuid:444D5376-324D-6564-6961-123456789005</UDN>
+							<UPC>Linux IGD</UPC>
+							<dlna:X_DLNADOC xmlns:dlna="urn:schemas-dlna-org:device-1-0">DMS-1.80</dlna:X_DLNADOC>
+							<serviceList>
+								<service>
+							        <serviceType>urn:schemas-upnp-org:service:sampleservice1:1</serviceType>
+							        <serviceId>urn:upnp-org:serviceId:sampleservice11</serviceId>
+							        <controlURL>/sampleservice11</controlURL>
+							        <eventSubURL>/sampleservice11</eventSubURL>
+							        <SCPDURL>http://172.20.101.178:49153/NDS/config/scm_cds_emb.xml</SCPDURL>
+							    </service>
+							</serviceList>
+						</device>
+					</deviceList>
+				</device>
+			</deviceList>
+		</device>
+	</deviceList>
+   <presentationURL></presentationURL>
+</device>
+</root>

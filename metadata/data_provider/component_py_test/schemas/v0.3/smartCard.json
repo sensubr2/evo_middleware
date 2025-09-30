@@ -1,0 +1,72 @@
+{
+  "id": "smartCard.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Base Schema for an instance of a smart card",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this smart card device"
+    },
+    "cardStatus": {
+      "type": "string",
+      "description": "Current status of the card",
+      "enum": [
+        "Removed",
+        "Ready",
+        "Failure",
+        "Invalid",
+        "Closed",
+        "InTransition",
+        "Inserted"
+      ]
+    },
+    "cardId": {
+      "type": "string",
+      "description": "Smart card Id"
+    },
+    "cardType": {
+      "type": "string",
+      "description": "Type of smart card",
+      "enum": [
+        "Viewing",
+        "Interactive",
+        "Auxillary",
+        "OldViewing"
+      ]
+    },
+    "subscriberId": {
+      "type": "string",
+      "description": "Subscriber Id attached to this card"
+    },
+    "cardCheckDigit": {
+      "type": "string",
+      "description": "Smart card check digit"
+    },
+    "isPaired": {
+      "type": "boolean",
+      "description": "flag to indicate if the smart card is paired to the STB in which it is inserted"
+    },
+    "isAuthorized": {
+      "type": "boolean",
+      "description": "flag to indicate if the smart card is authorized"
+    },
+    "_links": {
+      "type": "object",
+      "properties": {
+        "self": {
+          "description": "A direct link to this smart card instance. Always supplied.",
+          "$ref": "link.json"
+        }
+      },
+      "required": [
+        "self"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "cardStatus",
+    "_links"
+  ]
+}

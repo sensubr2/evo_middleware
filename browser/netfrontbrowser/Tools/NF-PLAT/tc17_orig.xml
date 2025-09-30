@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<tc17>
+
+<url> tc17_forms.htm </url>
+
+<text>
+<position left="0" top="19" width="374" height="28"> </position>
+<string value='1.1.9.1. FORM Tag'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="17"> </length>
+</text>
+
+
+<text>
+<position left="0" top="66" width="704" height="24"> </position>
+<string value='FORM Tag Tests will appear here.'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="32"> </length>
+</text>
+
+
+<text>
+<position left="0" top="109" width="638" height="28"> </position>
+<string value='1.1.9.7.1. Button Tag - Basic'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="29"> </length>
+</text>
+
+
+<text>
+<position left="0" top="156" width="715" height="24"> </position>
+<string value='Below is a basic button. The only attributes it possesses are the type (i.e.'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="76"> </length>
+</text>
+
+
+<text>
+<position left="0" top="180" width="715" height="24"> </position>
+<string value='"button") and value (the text displayed on it).'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="47"> </length>
+</text>
+
+
+<text>
+<position left="59" top="224" width="237" height="24"> </position>
+<string value='This is a plain button'> </string>
+<font-family value='S'> </font-family>
+<charset value="35"> </charset>
+<color value="FF0000FF"> </color>
+<length value="22"> </length>
+</text>
+
+</tc17>

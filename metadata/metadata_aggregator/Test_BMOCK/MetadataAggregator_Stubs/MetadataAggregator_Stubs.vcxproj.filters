@@ -1,0 +1,108 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="CMCF Stubs">
+      <UniqueIdentifier>{3fec694d-1d93-4a23-bb0c-fab470adce95}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Other Stubs">
+      <UniqueIdentifier>{82ee6213-372f-4460-83a0-7105ad517801}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="stdafx.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="targetver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CMCF_Code\sqlite3.h">
+      <Filter>CMCF Stubs</Filter>
+    </ClInclude>
+    <ClInclude Include="CMCF_Code\systemstring_base64.h">
+      <Filter>CMCF Stubs</Filter>
+    </ClInclude>
+    <ClInclude Include="CMCF_Code\systemstring_conv.h">
+      <Filter>CMCF Stubs</Filter>
+    </ClInclude>
+    <ClInclude Include="CMCF_Code\systemstring_private.h">
+      <Filter>CMCF Stubs</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="stdafx.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_dbengine_api.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_heap.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_mutex_init.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_systemitc.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_systemlang.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_systemstring.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_systemstring_base64.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_systemstring_conv.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_systemstring_iso.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_systemstring_private.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_systemstring_utf8.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_systemstring_utf16.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_systemutil_ctx.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\cmcf_systemutil_thread.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="CMCF_Code\sqlite3.c">
+      <Filter>CMCF Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="Stubs_Code\diaglogs.c">
+      <Filter>Other Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="Stubs_Code\osmock.c">
+      <Filter>Other Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="Stubs_Code\param_bag_stubs.c">
+      <Filter>Other Stubs</Filter>
+    </ClCompile>
+    <ClCompile Include="Stubs_Code\xinit_stubs.c">
+      <Filter>Other Stubs</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

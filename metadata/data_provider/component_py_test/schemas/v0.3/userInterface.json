@@ -1,0 +1,36 @@
+{
+    "type": "object",
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "id": "userInterface.json",
+    "description": "Schema for a ui component object",
+    "properties": {
+        "userInterfaceType": {
+            "description": "Type of user interface",
+            "enum": ["OVERLAY","EXCLUSIVE"]
+        },
+        "name": {
+            "type": "string",
+            "description": "end user friendly name for the user interface within a package"
+        },
+        "id": {
+            "type": "string",
+            "description": "Unique identification of a user interface within a package"
+        },
+        "_links": {
+            "type": "object",
+            "properties": {
+                "self": {
+                    "type": "object",
+                    "description": "This link is a self reference to the user interface.",
+                    "$ref": "link.json"
+                },
+                "package": {
+                    "type": "object",
+                    "description": "This link is a reference to the parent package to which this user interface belongs",
+                    "$ref": "link.json"
+                }
+            }
+        }
+    },
+    "required" : [ "id","_links"]
+}

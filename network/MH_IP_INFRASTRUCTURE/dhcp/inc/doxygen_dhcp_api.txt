@@ -1,0 +1,16 @@
+# This file describes the settings to be used by the 
+# documentation system doxygen (www.doxygen.org) for a component
+
+@INCLUDE_PATH = ../build/tools/cots/doxygen_win32/config
+@INCLUDE = $(DOXY_CONF)
+ENABLED_SECTIONS = STANDALONE_ICD 
+
+HTML_OUTPUT = dhcp_api_html
+
+IMAGE_PATH = .
+
+# Ensure you explicitly include any common header files!
+INPUT =  dhcp.h
+INPUT += dhcp_api.h
+
+

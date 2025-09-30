@@ -1,0 +1,48 @@
+#############################################################################
+#  Copyright (c) 2015  : CISCO
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in CISCO. without
+#  whose prior written permission its contents must not be published,adapted
+#  or reproduced in any form or disclosed or issued to any third party.
+##############################################################################
+#
+#  File Name    :  src.mk
+#  Version      :
+#  Type of file :  makefile
+#  Project      :
+#  Description  :  Script to define C source files for compiling vwsd
+#
+##############################################################################
+#
+#  Modification History
+#  --------------------
+#
+# Preliminary version
+#
+##############################################################################
+#
+#  Symbols appearing in this script
+#  --------------------------------
+#  Name                 Description
+#  ----                 -----------
+#  COMPONENT_C_FILES    Exported list of ".c" files to be compiled.
+#
+#  Symbols imported into this script
+#  ---------------------------------
+#  Name                                 Description
+#  ----                                 -----------
+#  SOURCE_OFFSET                        Offset from the source location
+#
+##############################################################################
+
+LOCAL_MSG:= "************In  vwsd_files *************"
+    $(call WARNING, LOCAL_MSG)
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)/vwsd_init.c
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)/vwsd_task.c
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)/vwsd_service.c
+
+###################
+# End of Makefile #
+###################

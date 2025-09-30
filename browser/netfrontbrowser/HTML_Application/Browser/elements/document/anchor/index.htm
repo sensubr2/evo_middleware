@@ -1,0 +1,59 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 14/10/2002
+	FILE: index.htm
+	PURPOSE: HTML iADK  Suite
+	ADDITIONAL INFO: -
+	CHANGES: 14/01/2003 - removed reference table
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["attrId"].focus();
+}
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+.NDS {color:green;}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.1.7. A (Anchor) Tag  Index</H1>
+
+<P>1.1.1.7.1. <A id="attrId" HREF="href.htm">HREF Attribute </A><BR>
+<!--1.1.1.7.2. <A HREF="selected.htm">SELECTED Attribute </A><BR-->
+1.1.1.7.2. <A HREF="target.htm">TARGET Attribute </A><BR>
+<!--1.1.1.7.4. <A HREF="default.htm">Default Highlight </A><BR-->
+<!--1.1.1.7.4. <A HREF="selected1.htm">SELECTED Attribute in a Frameset </A-->
+</P>
+
+ 
+<br>
+<br>
+<P>Return to <A HREF="../index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

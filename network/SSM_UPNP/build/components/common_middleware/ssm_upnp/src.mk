@@ -1,0 +1,1 @@
+../../../../../../COMMON_MIDDLEWARE/SSM_UPNP/src.mk

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<tc4>
+
+<url> tc4_basic-SUB.htm </url>
+
+<text>
+<position left="95" top="19" width="418" height="28"> </position>
+<string value='subscript Basic Tag'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="19"> </length>
+</text>
+
+
+<text>
+<position left="95" top="66" width="620" height="24"> </position>
+<string value='This page tests whether the SUB tag is supported'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFFA5"> </color>
+<length value="48"> </length>
+</text>
+
+
+<text>
+<position left="95" top="106" width="572" height="24"> </position>
+<string value='This is some normal text, '> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFF00"> </color>
+<length value="26"> </length>
+</text>
+
+
+<text>
+<position left="325" top="120" width="390" height="24"> </position>
+<string value='and some text in SUB containers'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFF00"> </color>
+<length value="31"> </length>
+</text>
+
+
+<text>
+<position left="612" top="106" width="22" height="24"> </position>
+<string value='.'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFFF00"> </color>
+<length value="1"> </length>
+</text>
+
+
+<text>
+<position left="95" top="200" width="528" height="24"> </position>
+<string value='normal text color green '> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF008000"> </color>
+<length value="24"> </length>
+</text>
+
+
+<text>
+<position left="311" top="214" width="404" height="24"> </position>
+<string value='and some text in SUB'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF008000"> </color>
+<length value="20"> </length>
+</text>
+
+
+<text>
+<position left="95" top="252" width="220" height="24"> </position>
+<string value='containers'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF008000"> </color>
+<length value="10"> </length>
+</text>
+
+
+<text>
+<position left="187" top="238" width="22" height="24"> </position>
+<string value='.'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF008000"> </color>
+<length value="1"> </length>
+</text>
+
+</tc4>

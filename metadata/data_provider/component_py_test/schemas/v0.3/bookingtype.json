@@ -1,0 +1,22 @@
+{
+  "id": "bookingtype.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "booking type definitions",
+  "type": "object",
+  "properties": {
+    "bookingType": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "event",
+        "season",
+        "show",
+        "vod"
+      ],
+      "description": "The type of booking: show contains seasons, season contains events. vod items are purchased and downloaded"
+    }
+  },
+  "required": [
+    "bookingType"
+  ]
+}

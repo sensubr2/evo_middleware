@@ -1,0 +1,129 @@
+[prefix=PKCS9]
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	emailAddress ATTRIBUTE ::= {
+	  WITH SYNTAX IA5String (SIZE(1..pkcs-9-ub-emailAddress))
+	  EQUALITY MATCHING RULE pkcs9CaseIgnoreMatch
+	  ID pkcs-9-at-emailAdress
+	}
+*/
+typedef TASN1Object TP9EmailAddress;
+///////////////////////////////////////////////////////////////////////////////////////
+
+EmailAddress, ALIAS, "EmailAddress", SLIM_ASN1_IA5_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	contentType ATTRIBUTE ::= {
+	  WITH SYNTAX ContentType
+	  EQUALITY MATCHING RULE objectIdentifierMatch
+	  SINGLE VALUE TRUE
+	  ID pkcs-9-at-contentType
+	}
+
+	ContentType ::= OBJECT IDENTIFIER
+*/
+typedef TASN1Object TP9ContentType;
+///////////////////////////////////////////////////////////////////////////////////////
+
+ContentType, ALIAS, "ContentType", SLIM_ASN1_OBJECT_IDENTIFIER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	messageDigest ATTRIBUTE ::= {
+	  WITH SYNTAX MessageDigest
+	  EQUALITY MATCHING RULE octetStringMatch
+	  SINGLE VALUE TRUE
+	  ID pkcs-9-at-messageDigest
+	}
+
+	MessageDigest ::= OCTET STRING
+*/
+typedef TASN1Object TP9MessageDigest;
+///////////////////////////////////////////////////////////////////////////////////////
+
+MessageDigest, ALIAS, "MessageDigest", SLIM_ASN1_OCTET_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* 
+	signingTime ATTRIBUTE ::= {
+	  WITH SYNTAX SigningTime
+	  EQUALITY MATCHING RULE signingTimeMatch
+	  SINGLE VALUE TRUE
+	  ID pkcs-9-at-signingTime
+	}
+
+	SigningTime ::= Time -- imported from ISO/IEC 9594-8
+*/
+typedef TASN1Time TP9SigningTime;
+///////////////////////////////////////////////////////////////////////////////////////
+
+SigningTime, ALIAS, "SigningTime", SLIM_ASN1_Time
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	randomNonce ATTRIBUTE ::= {
+	  WITH SYNTAX RandomNonce
+	  EQUALITY MATCHING RULE octetStringMatch
+	  SINGLE VALUE TRUE
+	  ID pkcs-9-at-randomNonce
+	}
+
+	RandomNonce ::= OCTET STRING (SIZE(4..MAX)) -- At least four bytes long
+*/
+typedef TASN1Object TP9RandomNonce;
+///////////////////////////////////////////////////////////////////////////////////////
+
+RandomNonce, ALIAS, "RandomNonce", SLIM_ASN1_OCTET_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	sequenceNumber ATTRIBUTE ::= {
+	  WITH SYNTAX SequenceNumber
+	  EQUALITY MATCHING RULE integerMatch
+	  SINGLE VALUE TRUE
+	  ID pkcs-9-at-sequenceNumber
+	}
+
+	SequenceNumber ::= INTEGER (1..MAX)
+*/
+typedef TASN1Object TP9SequenceNumber;
+///////////////////////////////////////////////////////////////////////////////////////
+
+SequenceNumber, ALIAS, "SequenceNumber", SLIM_ASN1_INTEGER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	friendlyName ATTRIBUTE ::= {
+	  WITH SYNTAX BMPString (SIZE(1..pkcs-9-ub-friendlyName))
+	  EQUALITY MATCHING RULE caseIgnoreMatch
+	  SINGLE VALUE TRUE
+	  ID pkcs-9-at-friendlyName
+	}
+*/
+typedef TASN1Object TP9FriendlyName;
+///////////////////////////////////////////////////////////////////////////////////////
+
+FriendlyName, ALIAS, "FriendlyName", SLIM_ASN1_BMP_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	localKeyId ATTRIBUTE ::= {
+	  WITH SYNTAX OCTET STRING
+	  EQUALITY MATCHING RULE octetStringMatch
+	  SINGLE VALUE TRUE
+	  ID pkcs-9-at-localKeyId
+	}
+*/
+typedef TASN1Object TP9LocalKeyId;
+///////////////////////////////////////////////////////////////////////////////////////
+
+LocalKeyId, ALIAS, "LocalKeyId", SLIM_ASN1_OCTET_STRING

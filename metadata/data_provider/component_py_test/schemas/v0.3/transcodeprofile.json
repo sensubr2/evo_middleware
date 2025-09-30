@@ -1,0 +1,64 @@
+{
+  "id": "http://api.reference/transcodeprofile.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for the transcoding profile for a device",
+  
+                        "type":"array",
+                        "items":{  
+                           "description":"Schema for the transcoding profile for a device",
+                           "type":"object",
+                           "properties":{  
+                              "id":{  
+                                 "description":"The identifier of the transcoding profile supported by the device",
+                                 "type":"string",
+                                 "enum":["Profile_AVC_BP_L4_AAC_ADTS_HE_400x224_25FPS_16X9_1024Kbps","Profile_AVC_BP_L4_AAC_ADTS_HE_720x576_25FPS_16X9_2048Kbps","Profile_AVC_BP_L4_AAC_ADTS_HE_1280x720_25FPS_16X9_2048Kbps","Profile_AVC_BP_L4_AAC_ADTS_HE_1280x720_25FPS_16X9_4096Kbps","Profile_AVC_BP_L4_AAC_ADTS_HE_1280x720_25FPS_16X9_3072Kbps","Profile_AVC_BP_L4_AAC_ADTS_HE_720x576_25FPS_16X9_1536Kbps", "Profile_AVC_BP_L4_AAC_ADTS_HE_720x576_25FPS_16X9_1024Kbps", "Profile_AVC_BP_L4_AAC_ADTS_HE_800x450_25FPS_16X9_2048Kbps", "Profile_AVC_BP_L4_AAC_ADTS_HE_768x432_25FPS_16X9_1536Kbps", "Profile_AVC_BP_L4_AAC_ADTS_HE_768x432_25FPS_16X9_1024Kbps"]
+                              },
+                              "videoFormat":{  
+                                 "description":"The video codec of the transcoding profile.",
+                                 "type":"string",
+                                 "enum":["AVC"]
+                              },
+                              "frameRate":{  
+                                 "description":"Frame rate of the profile",
+                                 "type":"string",
+                                 "enum":["25FPS"]
+                              },
+                              "videoEncodingProfile":{  
+                                 "description":"The video encoding profile. i.e Main Profile, Baseline Profile et al",
+                                 "type":"string",
+                                 "enum":["BP"]  
+                              },
+                              "videoEncodingProfileLevel":{  
+                                 "description":"The video encoding profileLevel. i.e L4",
+                                 "type":"string",
+                                 "enum":["L4"]  
+                              },
+                             "audioFormat":{  
+                                 "description":"The audio format of the profile",
+                                 "type":"string",
+                                 "enum":["AAC_ADTS"]
+                              },
+                              "audioEncodingProfile":{  
+                                 "description":"The audio codec of the profile",
+                                 "type":"string",
+                                  "enum":"HE"
+                              },
+                              "bitRate":{  
+                                 "description":"The output bitrate",
+                                 "type":"string",
+                                 "enum":["2048Kbps","1024Kbps", "1536Kbps", "4096Kbps", "3072Kbps"]
+                                  
+                              },
+                              "videoAspectRatio":{  
+                                 "description":"The video aspect ratio",
+                                 "type":"string",
+                                 "enum":["16X9"]
+                              }
+                           },
+                            "required":["id","videoFormat","frameRate","videoEncodingProfile","audioFormat","audioEncodingProfile", "bitRate","videoAspectRatio" ]
+                        }
+                     }
+                  
+                          
+                    
+                                      

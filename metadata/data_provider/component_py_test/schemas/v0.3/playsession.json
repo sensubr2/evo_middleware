@@ -1,0 +1,136 @@
+ {
+	"id": "playsession.json",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+    "description":"Schema for a play session",
+
+	"type":"object",
+
+	"properties":{
+
+		"id":{
+			"type":"string",
+			"description":"Identifier for the session"
+		},
+
+		"creationDateTime":{
+			"type":"string",
+			"format": "date-time",
+			"description":"creation date"
+		},
+
+		"keepAliveRate":{
+			"type":"integer",
+			"description":"The rate, in seconds, the client should invoke the `keepAlive` link to keep this session active."
+		},
+
+    "trickModes" : {
+      "type" : "object",
+      "description" : "Details of what trick modes (pause, rewind, fast forward, jump) are supported when playing back this content",
+      "properties" : {
+        "restricted" : {
+          "description" : "Flag to determine if any trick modes are restricted for this Content.  If false then all trick modes are available.  If true see `disabledTrickModes` for the list of trick modes that should be disabled for this Content.",
+          "type" : "boolean"
+        },
+        "disabledTrickModes" : {
+          "description": "A list of trick modes that should be disabled by the client when playing this Content.",
+          "type" : "array",
+          "items" : {
+            "enum" : ["pause", "rewind", "fast-forward", "jump"]
+          }
+        }
+      },
+      "required": [
+        "restricted",
+        "disabledTrickModes"
+      ]
+    },
+
+    "startPlayPosition" : {
+      "type" : "integer",
+      "description" : "If present the position that the player should start from, in seconds, when playing the content."
+    },
+
+		"drmType":{
+      "description" : "The type of DRM applied to the content or channel.",
+			"enum": ["VGDRM", "None"]
+		},
+
+    "subtitleLanguages" : {
+			"description" : "The display strings for the available subtitle languages for this content.  Note the API will provide the language names in the language of the user profile accessing the API.",
+			"type" : "array",
+			"items" : {
+				"type" : "string"
+			}
+		},
+
+    "audioLanguages" : {
+			"description" : "The display strings for the available audio languages for this content.  Note the API will provide the language names in the language of the user profile accessing the API.",
+			"type" : "array",
+			"items" : {
+				"type" : "string"
+			}
+		},
+
+		"drmProperties":{
+			"description" : "An object supplying the DRM properties to use to play back this content or channel",
+			"type":"object",
+			"properties":{
+				"blob":{
+    			"description" : "An opaque blob to be passed by the application to the player component.  The player component will know how to unpack this blob into the required data.",
+					"type":"string"
+				}
+			}
+		},
+
+		"_links":{
+      "description" : "A set of links to allow the client to retrieve related information and manipulate the session.",
+			"type":"object",
+
+			"properties":{
+
+				"playUrl":{
+          "description" : "The URL the client should use to aquire and play the content.  The URL will be in a format appropriate for the device.  The Application should be able to pass the URL to thePlayer component in the client which should be able to understand how to play the content.",
+					"$ref":"link.json"
+				},
+
+        "subtitleUrl": {
+          "description" : "The URL the client should use to acquire the subtitles to be displayed for the session. The Application should be able to receive the subtitles and overlay them on top of the video presented.",
+					"$ref":"link.json"
+				},
+
+				"keepAlive":{
+					"description": "The link the client should call to inform the server that the session is still active and should be kept alive.  The client should call this URL every `keepAliveRate` seconds. This link must be invoked with a POST verb.",
+					"$ref":"link.json"
+				},
+
+				"tearDown":{
+					"description" : "The link the client should call to tear down the session and allow the server to close it.  This link must be invoked with a DELETE verb.  This link *may* templated with a 'playPosition' parameter that *must* be used to allow the server to keep an accurate last position for this content.  If the link is not templated (e.g. for linear content) the `playPosition` is not required.",
+					"$ref":"link.json"
+				},
+
+        "channel":{
+          "description":"Link allowing the client to retrieve more information about the channel associated with this session.  Only present if the session is consuming a linear channel.",
+          "$ref":"link.json"
+        },
+
+        "contentInstance":{
+          "description":"Link allowing the client to retrieve more information about the contentInstance associated with this session.  Only present if the session is an on demand (VOD, Planner, Catchup) session and not a linear channel session.",
+          "$ref":"link.json"
+        }
+
+			},
+          "required": [
+          "playUrl",
+          "subtitleUrl",
+          "tearDown"
+        ]
+		}
+	},
+    "required": [
+    "id",
+    "keepAliveRate",
+    "trickModes",
+    "startPlayPosition",
+    "_links"
+  ]
+}

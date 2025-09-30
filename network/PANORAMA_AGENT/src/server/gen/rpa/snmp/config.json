@@ -1,0 +1,36 @@
+{
+	"agentEnabled" : true,
+	"trapsInterval" : 4,
+	"paramList" : {
+		"Param1" : {
+			"oid" : 1,
+			"enabled" : true,
+			"triggerValue" : "33",
+			"triggerEnabled" : true
+		},
+		"Param2" : {
+			"oid" : 2,
+			"enabled" : false,
+			"triggerValue" : "30",
+			"triggerEnabled" : true
+		},
+		"Param3" : {
+			"oid" : 3,
+			"enabled" : true,
+			"triggerValue" : "overheat",
+			"triggerEnabled" : true
+		},
+		"Param4" : {
+			"oid" : 4,
+			"enabled" : false,
+			"triggerValue" : "0",
+			"triggerEnabled" : false
+		},
+		"Param5" : {
+			"oid" : 5,
+			"enabled" : true,
+			"triggerValue" : "0",
+			"triggerEnabled" : false
+		}
+	}
+}

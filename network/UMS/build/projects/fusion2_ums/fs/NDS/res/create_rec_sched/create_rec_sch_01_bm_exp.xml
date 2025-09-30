@@ -1,0 +1,5 @@
+<BookingRequest>
+    <RequestType>BookByProgCode</RequestType>
+    <ConflictRes>false</ConflictRes>
+    <ProgCodeLocator>xsi://1234.4567?2011-03-3&amp;13:00:00&amp;0&amp;1</ProgCodeLocator>
+</BookingRequest>

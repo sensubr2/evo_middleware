@@ -1,0 +1,964 @@
+/*****************************************************************************
+*  Copyright(c) 2016  : Cisco Video Technologies India Pvt Ltd.
+*
+*  P R O P R I E T A R Y        C O N F I D E N T I A L
+*
+*  The copyright of this document is vested in NDS Ltd. without
+*  whose prior written permission its contents must not be published,adapted
+*  or reproduced in any form or disclosed or issued to any third party.
+******************************************************************************
+*
+*  Project Name        : DataProvider
+*  Task/Module Name    :
+*  File Name           : dpa_json_ref_lib.h
+*  Author              : IB-REFugees
+*
+*  Description         :
+*
+******************************************************************************/
+
+
+#ifndef DPA_JSON_REF_LIB_H_
+#define DPA_JSON_REF_LIB_H_
+
+#define DEFAULT_LIMIT_FOR_REF_QUERIES        100
+#define REF_LIB_MAX_NUM_OF_SERIES_IDS        4
+#define REF_LIB_FIELD_LENGTH                 32
+#define REF_MAX_SORT_TYPE                    2
+
+#define REF_LIB_PLANNER                      "planner"
+#define REF_LIB_PLANNER_LEN                  7
+
+#define REF_LIB_REQ_TITLE                    "title"
+#define REF_LIB_REQ_TITLE_LEN                5
+#define REF_LIB_REQ_SORT_PLUS_TITLE          "+title"
+#define REF_LIB_REQ_SORT_MINUS_TITLE         "-title"
+#define REF_LIB_REQ_SORT_TITLE_LEN           6
+
+#define REF_LIB_REQ_DATE                     "date"
+#define REF_LIB_REQ_DATE_LEN                 4
+#define REF_LIB_REQ_SORT_PLUS_DATE           "+date"
+#define REF_LIB_REQ_SORT_MINUS_DATE          "-date"
+#define REF_LIB_REQ_SORT_DATE_LEN            5
+
+#define REF_LIB_REQ_TYPE                     "type"
+#define REF_LIB_REQ_TYPE_LEN                 4
+#define REF_LIB_REQ_SORT_PLUS_TYPE           "+type"
+#define REF_LIB_REQ_SORT_MINUS_TYPE          "-type"
+#define REF_LIB_REQ_SORT_TYPE_LEN            5
+
+#define REF_LIB_FILTER_VIEWED_STATUS                    "viewedStatus"
+#define REF_LIB_FILTER_STR_NOT_VIEWED                   "notViewed"
+#define REF_LIB_FILTER_STR_PARTIALLY_VIEWED             "partiallyViewed"
+#define REF_LIB_FILTER_STR_TRUE                         "true"
+#define REF_LIB_FILTER_STR_FALSE                        "false"
+
+#define REF_LIB_FILTER_COLLAPSE                     "collapse"
+
+#define CONTENT_BODY_IDENTIFIER                     "content"
+#define JSON_FIELD_REF_LIB_ID                       "id"
+#define JSON_FIELD_REF_LIB_PLANNER_RESOURCE         "resource"
+#define JSON_FIELD_REF_LIB_PLANNER_SOURCE           "source"
+#define JSON_FIELD_REF_LIB_PLANNER_START_DATE_TIME  "startDateTime"
+#define JSON_FIELD_REF_LIB_PLANNER_END_DATE_TIME    "endDateTime"
+#define JSON_FIELD_REF_LIB_PLANNER_CHANNEL_ID       "channelId"
+#define JSON_FIELD_REF_LIB_PLANNER_MANUAL_RECORDING_INFO  "manualrecordingInfo"
+#define JSON_FIELD_REF_LIB_PLANNER_EXP_DATE_TIME    "expirationDateTime"
+#define JSON_FIELD_REF_LIB_PLANNER_LAST_PLAY_POS    "lastPlayPosition"
+#define JSON_FIELD_REF_LIB_PLANNER_DURATION         "duration"
+#define JSON_FIELD_REF_LIB_PLANNER_CONTENT          "content"
+#define JSON_FIELD_REF_LIB_PLANNER_CONTENT_TYPE     "contentType"
+#define JSON_FIELD_REF_LIB_PLANNER_TITLE            "title"
+#define JSON_FIELD_REF_LIB_PLANNER_EPISODE_TITLE    "episodeTitle"
+#define JSON_FIELD_REF_LIB_PLANNER_SEASON_NUM       "seasonNumber"
+#define JSON_FIELD_REF_LIB_PLANNER_EPISODE_NUM      "episodeNumber"
+#define JSON_FIELD_REF_LIB_PLANNER_SHOW_ID          "showId"
+#define JSON_FIELD_REF_LIB_PLANNER_SEASON_ID        "seasonId"
+#define JSON_FIELD_REF_LIB_PLANNER_PRODUCTION_YEAR  "productionYear"
+#define JSON_FIELD_REF_LIB_PLANNER_STAR_RATING      "starRating"
+#define JSON_FIELD_REF_LIB_PLANNER_AUD_LANG         "audioLanguages"
+#define JSON_FIELD_REF_LIB_PLANNER_AUD_FORMAT       "audioFormat"
+#define JSON_FIELD_REF_LIB_PLANNER_VIDEO_FORMAT     "videoFormat"
+#define JSON_FIELD_REF_LIB_PLANNER_SUBTITLE_LANG    "subtitleLanguages"
+#define JSON_FIELD_REF_LIB_PLANNER_CONTENT_FLAGS    "contentFlags"
+#define JSON_FIELD_REF_LIB_PLANNER_CREDITS          "credits"
+#define JSON_FIELD_REF_LIB_PLANNER_GENRES           "genres"
+#define JSON_FIELD_REF_LIB_PLANNER_SYNOPSIS         "synopsis"
+#define JSON_FIELD_REF_LIB_PLANNER_SYNOPSIS_SHORT   "short"
+#define JSON_FIELD_REF_LIB_PLANNER_SYNOPSIS_LONG    "long"
+#define JSON_FIELD_REF_LIB_PLANNER_IS_ENTITLED      "isEntitled"
+#define JSON_FIELD_REF_LIB_PLANNER_IS_ADULT         "isAdult"
+#define JSON_FIELD_REF_LIB_PLANNER_IS_EROTIC        "isErotic"
+#define JSON_FIELD_REF_LIB_PLANNER_PARENTAL_RATING  "parentalRating"
+#define JSON_FIELD_REF_LIB_PLANNER_TRAILER          "trailer"
+#define JSON_FIELD_REF_LIB_PLANNER_PURCHASES        "purchases"
+#define JSON_FIELD_REF_LIB_PLANNER_LINKS            "_links"
+#define JSON_FIELD_REF_LIB_PLANNER_LINKS_PAGE       "page"
+#define JSON_FIELD_REF_LIB_PLANNER_MEDIA_TYPE       "type"
+#define JSON_FIELD_REF_LIB_PLANNER_MIME_TYPE        "mimeType"
+#define JSON_FIELD_REF_LIB_PLANNER_MEDIA_URL        "url"
+#define JSON_FIELD_REF_LIB_PLANNER_GENRE_NAME       "name"
+#define JSON_FIELD_REF_LIB_PLANNER_BOOKING_TYPE     "bookingType"
+#define JSON_FIELD_REF_LIB_PLANNER_CREATED          "created"
+#define JSON_FIELD_REF_LIB_PLANNER_LAST_MODIFIED    "lastModified"
+#define JSON_FIELD_REF_LIB_PLANNER_CNT_INST_ID      "contentInstanceId"
+#define JSON_FIELD_REF_LIB_PLANNER_TARGET_DEVICES   "targetDevices"
+#define JSON_FIELD_REF_LIB_PLANNER_REC_STATE        "recordingState"
+#define JSON_FIELD_REF_LIB_PLANNER_DOWNLOAD_STATE   "downloadState"
+#define JSON_FIELD_REF_LIB_PLANNER_REC_CNT_STATE         "recordingContentState"
+#define JSON_FIELD_REF_LIB_PLANNER_DOWNLOAD_CNT_STATE    "downloadedContentState"
+#define JSON_FIELD_REF_LIB_PLANNER_REC_STOP_REASON       "recordStopReason"
+#define JSON_FIELD_REF_LIB_PLANNER_CHANNEL          "channel"
+#define JSON_FIELD_REF_LIB_PLANNER_CHANNEL_NAME     "name"
+#define JSON_FIELD_REF_LIB_PLANNER_CHANNEL_NUMBER   "logicalChannelNumber"
+#define JSON_FIELD_REF_LIB_PLANNER_CHANNEL_TYPE     "channelType"
+#define JSON_FIELD_REF_LIB_PLANNER_REM_STATE        "reminderState"
+#define JSON_FIELD_REF_LIB_PLANNER_BLOCKED          "isLocked"
+#define JSON_FIELD_REF_LIB_PLANNER_FAVORITE         "isFavorite"
+#define JSON_FIELD_REF_LIB_PLANNER_KEEP             "keep"
+#define JSON_FIELD_REF_LIB_PLANNER_COLLAPSED_ITEM_COUNT "collapsedItemsCount"
+#define JSON_FIELD_REF_LIB_PLANNER_ACTORS    "actors"
+#define JSON_FIELD_REF_LIB_PLANNER_DIRECTORS    "directors"
+
+
+#define DPA_REF_LIB_BOOKING_TYPE_MANUAL_VALUE               "manual"
+#define DPA_REF_LIB_BOOKING_TYPE_EVENT_VALUE                "event"
+#define DPA_REF_LIB_BOOKING_TYPE_SEASON_VALUE               "season"
+#define DPA_REF_LIB_BOOKING_TYPE_VOD_VALUE                  "vod"
+#define DPA_REF_LIB_BOOKING_TYPE_REMOTE_VALUE               "remote"
+#define DPA_REF_LIB_BOOKING_TYPE_REMOTE_OPERATOR_VALUE      "remoteOperator"
+
+#define DPA_REF_LIB_STATE_NOT_STARTED_VALUE             "notStarted"
+#define DPA_REF_LIB_STATE_IN_PROGRESS_VALUE             "inProgress"
+#define DPA_REF_LIB_STATE_ENDED_VALUE                   "ended"
+#define DPA_REF_LIB_STATE_SUSPENDED_VALUE               "suspended"
+#define DPA_REF_LIB_STATE_FAILED_VALUE                  "failed"
+#define DPA_REF_LIB_CONTENT_STATE_EMPTY_VALUE           "empty"
+#define DPA_REF_LIB_CONTENT_STATE_PARTIAL_VALUE         "partial"
+#define DPA_REF_LIB_CONTENT_STATE_COMPLETE_VALUE        "complete"
+#define DPA_REF_LIB_REMINDER_STATE_VALUE                "reminderState"
+#define DPA_REF_LIB_REMINDER_STATE_BOOKED_VALUE         "booked"
+#define DPA_REF_LIB_REMINDER_STATE_REMINDED_VALUE       "reminded"
+#define DPA_REF_LIB_REMINDER_STATE_FAILED_VALUE         "failed"
+#define DPA_REF_LIB_PLANNER_EVENT_FLAG_ISVIEWED         "isViewed"
+#define DPA_REF_LIB_PLANNER_EVENT_FLAG_ISLOCKED         "isLocked"
+#define DPA_REF_LIB_REMINDER_STATE_ACCEPTED_VALUE       "accepted"
+
+/* Content flags */
+#define DPA_REF_PLANNER_CONTENT_ADVISORIES              "contentAdvisories"
+#define DPA_REF_PLANNER_CONTENT_ADVISORY_FLAG           "advisoryFlag"
+#define DPA_REF_PLANNER_CONTENT_ADVISORY_DISPLAY        "advisoryDisplay"
+
+/* Embed Links */
+#define JSON_REF_LIB_EMBED_LINK_BOOKING                  "booking"
+#define JSON_REF_LIB_EMBED_LINK_EVENT_BOOKING            "eventBooking"
+#define JSON_REF_LIB_EMBED_LINK_SEASON_BOOKING           "seasonBooking"
+#define JSON_REF_LIB_EMBED_LINK_SHOW_BOOKING             "showBooking"
+#define JSON_REF_LIB_EMBED_LINK_TRANSCODE_BOOKING        "transcodeBooking"
+#define JSON_REF_LIB_EMBED_LINK_TRANSCODE_SEASON_BOOKING "transcodeSeasonBooking"
+#define JSON_REF_LIB_EMBED_LINK_REMINDER_BOOKING         "reminderBooking"
+#define JSON_REF_LIB_EMBED_LINK_REMINDER                 "reminder"
+#define JSON_REF_LIB_EMBED_LINK_EPISODES                 "episodes"
+
+/* Content Flags */
+#define JSON_REF_PLANNER_CONTENT_FLAG_CATCHUP                    "catchUpAvailable"
+#define JSON_REF_PLANNER_CONTENT_FLAG_RESTART                    "restartAvailable"
+#define JSON_REF_PLANNER_CONTENT_FLAG_CDVR_RECORD                "cdvrRecordable"
+#define JSON_REF_PLANNER_CONTENT_FLAG_RECORD_WITH_INTERACTIVE    "recordableWithInteractive"
+#define JSON_REF_PLANNER_CONTENT_FLAG_RECORD_WITHOUT_INTERACTIVE "recordableWithoutInteractive"
+#define JSON_REF_PLANNER_CONTENT_FLAG_SIDELOAD                   "sideloadable"
+#define JSON_REF_PLANNER_CONTENT_FLAG_STREAM                     "streamable"
+#define JSON_REF_PLANNER_CONTENT_FLAG_OPPV                       "oppv"
+#define JSON_REF_PLANNER_CONTENT_FLAG_IPPV                       "ippv"
+#define JSON_REF_PLANNER_CONTENT_FLAG_SUBSCRIPTION               "subscription"
+
+/*Transcode json fields */
+#define JSON_REF_TRANSCODE_SIZE_ON_DISK                             "size"
+#define JSON_REF_TRANSCODE_TRANSCODE_ID                             "id"
+#define JSON_REF_TRANSCODE_TRANSCODE_STATE                          "transcodeState"
+#define JSON_REF_TRANSCODE_TRANSCODE_PROFILE                        "transcodeProfile"
+#define JSON_REF_TRANSCODE_CONTENT_STATE                            "transcodingContentState"
+#define JSON_REF_TRANSCODE_QUEUE_POSITION                           "queuePosition"
+#define JSON_REF_TRANSCODE_TRANSFORM_PERCENTAGE                     "transcodePercentage"
+#define JSON_REF_TRANSCODE_DOWNLOAD_URI                             "downloadUri"
+#define JSON_REF_TRANSCODE_ERROR                                    "error"
+#define JSON_REF_TRANSCODE_DURATION                                 "duration"
+#define JSON_REF_TRANSCODE_PARTIAL_CONTENT                          "partial"
+#define JSON_REF_TRANSCODE_AUDIO_LANGUAGES                          "audioLanguages"
+#define JSON_REF_TRANSCODE_SUBTITLE_LANGUAGES                       "subtitleLanguages"
+#define JSON_REF_TRANSCODE_BOOKINGS                                 "transcodeBookings"
+
+#define DPA_REF_LIB_TRANSCODE_BOOKING_STATUS_BOOKED                 "booked"
+#define DPA_REF_LIB_TRANSCODE_BOOKING_STATUS_TRANSCODING            "transcoding"
+#define DPA_REF_LIB_TRANSCODE_BOOKING_STATUS_COMPLETED              "completed"
+#define DPA_REF_LIB_TRANSCODE_BOOKING_STATUS_SUSPENDED              "suspended"
+#define DPA_REF_LIB_TRANSCODE_BOOKING_STATUS_FAILED                 "failed"
+#define DPA_REF_LIB_TRANSCODE_CONTENT_STATE_EMPTY                   "empty"
+#define DPA_REF_LIB_TRANSCODE_CONTENT_STATE_PARTIAL                 "partial"
+#define DPA_REF_LIB_TRANSCODE_CONTENT_STATE_COMPLETE                "complete"
+#define TRANSCODE_ERR_REASON_SOURCE_FAILED                          "TRANSCODE_ERR_SOURCE_FAILED"
+#define TRANSCODE_ERR_REASON_SOURCE_NOT_FOUND                       "TRANSCODE_ERR_SOURCE_NOT_FOUND"
+#define TRANSCODE_ERR_REASON_CONTENT_NOT_AUTHORISED                 "TRANSCODE_ERR_CONTENT_NOT_AUTHORISED"
+#define TRANSCODE_ERR_REASON_NO_PROGRAM_INFO                        "TRANSCODE_ERR_NO_PROGRAM_INFO"
+#define TRANSCODE_ERR_REASON_DRM_LICENSE_LOCALIZATION_ERROR         "TRANSCODE_ERR_DRM_LICENSE_LOCALIZATION_ERROR"
+#define TRANSCODE_ERR_REASON_DRM_LICENSE_CONTENT_NOT_ENTITLED       "TRANSCODE_ERR_DRM_LICENSE_CONTENT_NOT_ENTITLED"
+#define TRANSCODE_ERR_REASON_DRM_LICENSE_CONTENT_EXPIRED            "TRANSCODE_ERR_DRM_LICENSE_CONTENT_EXPIRED"
+#define TRANSCODE_ERR_REASON_DRM_LICENSE_PLAYBACK_NOT_ALLOWED       "TRANSCODE_ERR_DRM_LICENSE_PLAYBACK_NOT_ALLOWED"
+#define TRANSCODE_ERR_REASON_DRM_LICENSE_TEMPLATE_MISSING           "TRANSCODE_ERR_REASON_DRM_LICENSE_TEMPLATE_MISSING"
+#define TRANSCODE_ERR_REASON_DISK_READ_FAILED                       "TRANSCODE_ERR_REASON_DISK_READ_FAILED"
+#define TRANSCODE_ERR_REASON_DISK_WRITE_FAILED                      "TRANSCODE_ERR_REASON_DISK_WRITE_FAILED"
+#define TRANSCODE_ERR_REASON_DEVICE_FAILED                          "TRANSCODE_ERR_REASON_DEVICE_FAILED"
+#define TRANSCODE_ERR_REASON_MW_SHUTDOWN                            "TRANSCODE_ERR_REASON_MW_SHUTDOWN"
+#define TRANSCODE_ERR_REASON_UNKNOWN                                "TRANSCODE_ERR_REASON_UNKNOWN"
+
+/* SERIES FILTER QUERY PARAMS */
+#define REF_LIB_REQ_QRY_STR_SRS_FILTER                              "seriesFilter"
+#define REF_LIB_REQ_QRY_STR_SRS_FILTER_ONLYSERIES                   "onlySeries"
+#define REF_LIB_REQ_QRY_STR_SRS_FILTER_NOSERIES                     "noSeries"
+#define REF_LIB_REQ_QRY_STR_SRS_FILTER_ALL                          "all"
+
+#define SET_BIT_FOR_REF_DPA(var,pos)        ((var) |= (1 << (pos - 1)))
+#define REF_DPA_CHECK_BIT(var,pos)          ((var) & (1 << (pos - 1)))
+#define REF_GET_VALUE_FROM_BIT_POS(pos)     (1 << (pos - 1))
+#define RESET_BIT(var,pos)                  (var &= ~(1 << (pos - 1)))
+
+/*PVR Json fields Index */
+typedef enum _JSON_REF_PLANNER_FIELD_INDEX_
+{
+    JSON_REF_PLANNER_FIELD_INDEX_PRGID = 0,
+    JSON_REF_PLANNER_FIELD_INDEX_TITLE,
+    JSON_REF_PLANNER_FIELD_INDEX_CONTENT_ID,
+    JSON_REF_PLANNER_FIELD_INDEX_STRATEGY_REMIND,
+    JSON_REF_PLANNER_FIELD_INDEX_STRATEGY_DOWNLOAD,
+    JSON_REF_PLANNER_FIELD_INDEX_STRATEGY_RECORD,
+    JSON_REF_PLANNER_FIELD_INDEX_START_TIME,
+    JSON_REF_PLANNER_FIELD_INDEX_LAST_PLAY_POS,
+    JSON_REF_PLANNER_FIELD_INDEX_DURATION,
+    JSON_REF_PLANNER_FIELD_INDEX_SIGNUP_HDL_ID,
+    JSON_REF_PLANNER_FIELD_INDEX_LINKED,
+    JSON_REF_PLANNER_FIELD_INDEX_EXP_DATE_TIME,
+    JSON_REF_PLANNER_FIELD_INDEX_YEAR_OF_RELEASE,
+    JSON_REF_PLANNER_FIELD_INDEX_STAR_RATING,
+    JSON_REF_PLANNER_FIELD_INDEX_AUDIO_LANG,
+    JSON_REF_PLANNER_FIELD_INDEX_AUDIO_TYPE,
+    JSON_REF_PLANNER_FIELD_INDEX_EVENT_RES_TYPE,
+    JSON_REF_PLANNER_FIELD_INDEX_SUB_LANG,
+    JSON_REF_PLANNER_FIELD_INDEX_CREDIT,
+    JSON_REF_PLANNER_FIELD_INDEX_SYNOPSIS,
+    JSON_REF_PLANNER_FIELD_INDEX_EXT_INFO,
+    JSON_REF_PLANNER_FIELD_INDEX_PARENTAL_RATING,
+    JSON_REF_PLANNER_FIELD_INDEX_SEASON_NUM,
+    JSON_REF_PLANNER_FIELD_INDEX_EPISODE_NUM,
+    JSON_REF_PLANNER_FIELD_INDEX_SUB_GENRE,
+    JSON_REF_PLANNER_FIELD_INDEX_GENRE,
+    JSON_REF_PLANNER_FIELD_INDEX_CATCHUP,
+    JSON_REF_PLANNER_FIELD_INDEX_OPPV,
+    JSON_REF_PLANNER_FIELD_INDEX_IPPV,
+    JSON_REF_PLANNER_FIELD_INDEX_STREAMABLE,
+    JSON_REF_PLANNER_FIELD_INDEX_SIDELOADABLE,
+    JSON_REF_PLANNER_FIELD_INDEX_CONTENT_FLAG,
+    JSON_REF_PLANNER_FIELD_INDEX_MANUAL_RECORD,
+    JSON_REF_PLANNER_FIELD_INDEX_BOOKING_TYPE,
+    JSON_REF_PLANNER_FIELD_INDEX_EVENT_REF,
+    JSON_REF_PLANNER_FIELD_INDEX_INSTANCE_ID,
+    /* For channel information */
+    JSON_REF_PLANNER_FIELD_INDEX_CHANNEL_NAME,
+    JSON_REF_PLANNER_FIELD_INDEX_CHANNEL_NUMBER,
+    JSON_REF_PLANNER_FIELD_INDEX_SERVICE_TYPE,
+    /* Is planner event viewed from the disk */
+    JSON_REF_PLANNER_FIELD_INDEX_ISVIEWED,
+    /* Is planner event locked (isLocked) - IsKeep */
+    JSON_REF_PLANNER_FIELD_INDEX_ISLOCKED,
+    /* For Season information */
+    JSON_REF_PLANNER_FIELD_INDEX_SERIES_ID,
+    JSON_REF_PLANNER_FIELD_INDEX_RECORD_BOOKING_STATUS,
+    JSON_REF_PLANNER_FIELD_INDEX_DOWNLOAD_BOOKING_STATUS,
+    JSON_REF_PLANNER_FIELD_INDEX_CONTENT_STATUS,
+    JSON_REF_PLANNER_FIELD_INDEX_FAILED,
+    JSON_REF_PLANNER_FIELD_INDEX_RECORD_REASON,
+    JSON_REF_PLANNER_FIELD_INDEX_BOOKING_START_TIME,
+    JSON_REF_PLANNER_FIELD_INDEX_REMINDER_SHOWN,
+
+    /* Add new json index above this line */
+    JSON_REF_PLANNER_FIELD_INDEX_LAST
+}JSON_REF_PLANNER_FIELD_INDEX;
+
+/* SignUp JSON field index */
+typedef enum _JSON_REF_SIGNUP_FIELD_INDEX_
+{
+    JSON_REF_SIGNUP_FIELD_INDEX_AUTO_ID = JSON_REF_PLANNER_FIELD_INDEX_LAST,
+    JSON_REF_SIGNUP_FIELD_INDEX_CRID,
+    JSON_REF_SIGNUP_FIELD_INDEX_TYPE,
+    JSON_REF_SIGNUP_FIELD_INDEX_TITLE,
+    JSON_REF_SIGNUP_FIELD_INDEX_BOOK_TIME,
+    JSON_REF_SIGNUP_FIELD_INDEX_EXP_TIME,
+    JSON_REF_SIGNUP_FIELD_INDEX_LAST
+} JSON_REF_SIGNUP_FIELD_INDEX;
+
+/* Transcode JSON field index */
+typedef enum _JSON_REF_TRANSCODE_FIELD_INDEX_
+{
+    JSON_REF_TRANSCODE_FIELD_INDEX_TRANSCODE_ID,
+    JSON_REF_TRANSCODE_FIELD_INDEX_TRANS_ERR,
+    JSON_REF_TRANSCODE_FIELD_INDEX_TRANSCODE_STATE,
+    JSON_REF_TRANSCODE_FIELD_INDEX_TRANSCODE_PROFILE,
+    JSON_REF_TRANSCODE_FIELD_INDEX_PARTIAL_CONTENT,
+    JSON_REF_TRANSCODE_FIELD_INDEX_QUEUE_POSITION,
+    JSON_REF_TRANSCODE_FIELD_INDEX_SIZE_ON_DISK,
+    JSON_REF_TRANSCODE_FIELD_INDEX_TRANSFORM_PERCENTAGE,
+    JSON_REF_TRANSCODE_FIELD_INDEX_DOWNLOAD_URI,
+    JSON_REF_TRANSCODE_FIELD_INDEX_DURATION,
+    JSON_REF_TRANSCODE_FIELD_INDEX_AUDIO_LANGUAGE,
+    JSON_REF_TRANSCODE_FIELD_INDEX_SUBTITLE_LANGUAGE,
+    JSON_REF_TRANSCODE_FIELD_INDEX_SIGNUP_ID,
+    JSON_REF_TRANSCODE_FIELD_INDEX_SERIES_ID,
+    JSON_REF_TRANSCODE_FIELD_INDEX_IS_SERIES_LINKED,
+    JSON_REF_TRANSCODE_FIELD_INDEX_PROGRAM_ID,
+    JSON_REF_TRANSCODE_FIELD_INDEX_BOOKING_TYPE,
+    JSON_REF_TRANSCODE_FIELD_INDEX_TITLE,
+    JSON_REF_TRANSCODE_FIELD_INDEX_LAST
+} JSON_REF_TRANSCODE_FIELD_INDEX;
+
+#ifdef FEATURE_SERIES_TRANSCODE_SUPPORT
+/* Series Transcode JSON field index */
+typedef enum _JSON_REF_TRANS_SIGNUP_FIELD_INDEX_
+{
+    JSON_REF_TRANS_SIGNUP_FIELD_INDEX_TRANSCODE_ID,
+    JSON_REF_TRANS_SIGNUP_FIELD_INDEX_SRC_ID,
+    JSON_REF_TRANS_SIGNUP_FIELD_INDEX_SERIES_ID,
+    JSON_REF_TRANS_SIGNUP_FIELD_INDEX_TITLE,
+    JSON_REF_TRANS_SIGNUP_FIELD_INDEX_TRANSCODE_PROFILES,
+    JSON_REF_TRANS_SIGNUP_FIELD_INDEX_AUDIO_LANGUAGE,
+    JSON_REF_TRANS_SIGNUP_FIELD_INDEX_SUBTITLE_LANGUAGE,
+    JSON_REF_TRANS_SIGNUP_FIELD_INDEX_LAST
+} JSON_REF_TRANS_SIGNUP_FIELD_INDEX;
+#endif /* FEATURE_SERIES_TRANSCODE_SUPPORT */
+
+/*PLANNER SIGN-UP Prepare Query fields Index */
+/* NOTE : These query index should be in sync with SQL query
+     ref_pvr_signup_prep_sql_queries for planner count and data */
+typedef enum _DPA_REF_PLANNER_SIGNUP_QUERY_INDEX_
+{
+    DPA_REF_PLANNER_QUERY_INDEX_MANUAL=1,           /* Bind 1 to Get Booking Type MANUAL */
+    DPA_REF_PLANNER_QUERY_INDEX_MAN_FAILED=2,       /* Bind 1 to Get Failed Recording State for MANUAL*/
+    DPA_REF_PLANNER_QUERY_INDEX_MAN_RS_NOT_FAILED,  /* Bind 0 to Get Other then Failed Recording State for MANUAL */
+    DPA_REF_PLANNER_QUERY_INDEX_MAN_RS_1,           /* Bind Recording State Value for MANUAL*/
+    DPA_REF_PLANNER_QUERY_INDEX_MAN_RS_2,
+    DPA_REF_PLANNER_QUERY_INDEX_MAN_RS_3,
+    DPA_REF_PLANNER_QUERY_INDEX_MAN_RS_4,
+    DPA_REF_PLANNER_QUERY_INDEX_MAN_RS_5,
+    DPA_REF_PLANNER_QUERY_INDEX_MAN_RS_6,
+    DPA_REF_PLANNER_QUERY_INDEX_MAN_CS_1,           /* Bind Recording Content State Value for MANUAL*/
+    DPA_REF_PLANNER_QUERY_INDEX_MAN_CS_2,
+    DPA_REF_PLANNER_QUERY_INDEX_MAN_CS_3,
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT,              /* Bind 1 to Get Booking Type EVENT */
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_FAILED,       /* Bind 1 to Get Failed Recording State for EVENT */
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_RS_NOT_FAILED,/* Bind 0 to Get Other then Failed Recording State for EVENT */
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_RS_1,         /* Bind Recording State Value for EVENT */
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_RS_2,
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_RS_3,
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_RS_4,
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_RS_5,
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_RS_6,
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_CS_1,         /* Bind Recording Content State Value for EVENT */
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_CS_2,
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_CS_3,
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_BT_1,         /* Bind Booking Type Value for EVENT */
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_BT_2,
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_BT_3,
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_SID_1,        /* Bind Season Id Value for EVENT */
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_SID_2,
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_SID_3,
+    DPA_REF_PLANNER_QUERY_INDEX_EVENT_SID_4,
+    DPA_REF_PLANNER_QUERY_INDEX_COLLAPSE,           /* Bind 1 if collapsing required */
+    DPA_REF_PLANNER_QUERY_INDEX_VOD,                /* Bind 1 to Get Booking Type VOD */
+    DPA_REF_PLANNER_QUERY_INDEX_VOD_FAILED,         /* Bind 1 to Get Failed Downloading State for VOD */
+    DPA_REF_PLANNER_QUERY_INDEX_VOD_DS_NOT_FAILED,  /* Bind 0 to Get Other then Failed Downloading State for VOD */
+    DPA_REF_PLANNER_QUERY_INDEX_VOD_DS_1,           /* Bind Downloading State Value for VOD */
+    DPA_REF_PLANNER_QUERY_INDEX_VOD_DS_2,
+    DPA_REF_PLANNER_QUERY_INDEX_VOD_DS_3,
+    DPA_REF_PLANNER_QUERY_INDEX_VOD_DS_4,
+    DPA_REF_PLANNER_QUERY_INDEX_VOD_DS_5,
+    DPA_REF_PLANNER_QUERY_INDEX_VOD_DS_6,
+    DPA_REF_PLANNER_QUERY_INDEX_VOD_CS_1,           /* Bind Downloading Content State Value for VOD */
+    DPA_REF_PLANNER_QUERY_INDEX_VOD_CS_2,
+    DPA_REF_PLANNER_QUERY_INDEX_VOD_CS_3,
+#ifdef ENABLE_SYNC_AND_GO
+    DPA_REF_PLANNER_QUERY_INDEX_IS_TRANSCODE,       /* Bind 1 if Transcode related query */
+    DPA_REF_PLANNER_QUERY_INDEX_TRANS_FAILED,       /* Bind 1 to Get Failed Transcode Planner items */
+    DPA_REF_PLANNER_QUERY_INDEX_TRANS_TS_NOT_FAILED,/* Bind 0 to Get Other then Failed Transcode */
+    DPA_REF_PLANNER_QUERY_INDEX_TRANS_TS_1,         /* Bind Transcode State Values */
+    DPA_REF_PLANNER_QUERY_INDEX_TRANS_TS_2,
+    DPA_REF_PLANNER_QUERY_INDEX_TRANS_TS_3,
+    DPA_REF_PLANNER_QUERY_INDEX_TRANS_TS_4,
+    DPA_REF_PLANNER_QUERY_INDEX_TRANS_TS_5,
+    DPA_REF_PLANNER_QUERY_INDEX_TRANS_TS_6,
+    DPA_REF_PLANNER_QUERY_INDEX_TRANS_CS_1,         /* Bind Transcode Content State Values */
+    DPA_REF_PLANNER_QUERY_INDEX_TRANS_CS_2,
+    DPA_REF_PLANNER_QUERY_INDEX_TRANS_CS_3,
+#endif /* ENABLE_SYNC_AND_GO */
+    DPA_REF_PLANNER_QUERY_INDEX_REMIND,             /* Bind 1 to REMINDERS */
+    DPA_REF_PLANNER_QUERY_INDEX_REMIND_STATE,       /* Bind Reminder State */
+    DPA_REF_PLANNER_QUERY_INDEX_VIEWED,             /* Bind Viewed State */
+    DPA_REF_PLANNER_QUERY_INDEX_TITLE,              /* Bind Title value for Planner data */
+    DPA_REF_PLANNER_QUERY_INDEX_PRGID,              /* Bind 0 to Nullify Planner Query */
+    DPA_REF_PLANNER_QUERY_INDEX_KEEP,
+#ifdef ENABLE_REMOTE_OPERATOR_BOOKING
+    DPA_REF_PLANNER_QUERY_INDEX_REMOTE_OPERATOR,    /* Bind 1 to get remote bookings by operator*/
+#endif /* ENABLE_REMOTE_OPERATOR_BOOKING */
+    DPA_REF_SIGNUP_QUERY_INDEX_AUTOID,              /* Bind 0 to Nullify SignUp Query */
+    DPA_REF_SIGNUP_QUERY_INDEX_TITLE,               /* Bind Title value for SignUp data */
+    DPA_REF_SIGNUP_QUERY_INDEX_TYPE_1,              /* Bind Booking Type Value for SEASON */
+    DPA_REF_SIGNUP_QUERY_INDEX_TYPE_2,
+    DPA_REF_SIGNUP_QUERY_INDEX_TYPE_3,
+    DPA_REF_SIGNUP_QUERY_INDEX_CRID_1,              /* Bind Season Id Value for SEASON */
+    DPA_REF_SIGNUP_QUERY_INDEX_CRID_2,
+    DPA_REF_SIGNUP_QUERY_INDEX_CRID_3,
+    DPA_REF_SIGNUP_QUERY_INDEX_CRID_4,
+
+    DPA_REF_PLANNER_SIGNUP_QUERY_INDEX_SORT_ASC,    /* Bind sort item for ASCENDING sort */
+    DPA_REF_PLANNER_SIGNUP_QUERY_INDEX_SORT_DESC,   /* Bind sort item for DESCENDING sort */
+    DPA_REF_PLANNER_SIGNUP_QUERY_INDEX_SORT_ASC_1,  /* Bind one more sort item for ASCENDING sort */
+    DPA_REF_PLANNER_SIGNUP_QUERY_INDEX_SORT_DESC_1, /* Bind one more sort item for DESCENDING sort */
+    DPA_REF_PLANNER_SIGNUP_QUERY_INDEX_OFFSET,      /* Bind offset for start index */
+    DPA_REF_PLANNER_SIGNUP_QUERY_INDEX_LIMIT        /* Bind limit for no of items in result */
+}DPA_REF_PLANNER_SIGNUP_QUERY_INDEX;
+
+/* PLANNER Prepare Query fields Index */
+/* NOTE : These select fields should be in sync with the
+function DPA_JSON_REF_GetPVRPreparedQuerySelectFields() */
+typedef enum _DPA_REF_PLANNER_SELECT_FIELD_INDEX_
+{
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_OBJECT_TYPE = 0,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_PRGID = 1,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_TITLE,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_START_TIME,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_BOOKING_TYPE,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_CONTENT_ID,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_STRATEGY_REMIND,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_STRATEGY_DOWNLOAD,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_STRATEGY_RECORD,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_LAST_PLAY_POS,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_DURATION,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_REC_DURATION,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_SIGNUP_HDL_ID,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_LINKED,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_EXP_DATE_TIME,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_YEAR_OF_RELEASE,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_STAR_RATING,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_AUDIO_LANG,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_AUDIO_TYPE,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_EVENT_RES_TYPE,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_SUB_LANG,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_CREDIT,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_SYNOPSIS,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_EXT_INFO,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_PARENTAL_RATING,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_SEASON_NUM,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_EPISODE_NUM,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_SUB_GENRE,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_GENRE,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_CATCHUP,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_OPPV,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_IPPV,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_STREAMABLE,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_SIDELOADABLE,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_CONTENT_FLAG,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_MANUAL_RECORD,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_EVENT_REF,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_INSTANCE_ID,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_EVENT_MEDIA,
+    /* For channel information */
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_CHANNEL_NAME,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_CHANNEL_NUMBER,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_SERVICE_TYPE,
+    /* Is planner event viewed from the disk */
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_ISVIEWED,
+    /* Is planner event locked (isLocked) - IsKeep */
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_ISLOCKED,
+    /* For Season information */
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_SERIES_ID,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_RECORD_BOOKING_STATUS,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_DOWNLOAD_BOOKING_STATUS,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_CONTENT_STATUS,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_FAILED,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_RECORD_REASON,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_BOOKING_START_TIME,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_REMINDER_SHOWN,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_LINEAR_EPISODE_NUMBER,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_LONG_SYNOPSIS,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_ACTORS,
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_DIRECTORS,
+
+    /* Add new select index above this line */
+    DPA_REF_PLANNER_SELECT_FIELD_INDEX_LAST
+}DPA_REF_PLANNER_SELECT_FIELD_INDEX;
+
+/* SIGN-UP Prepare Query fields Index */
+/* NOTE : These select fields should be in sync with the
+function DPA_JSON_REF_GetPVRPreparedQuerySelectFields() */
+typedef enum _DPA_REF_SIGNUP_SELECT_FIELD_INDEX_
+{
+    DPA_REF_SIGNUP_SELECT_FIELD_INDEX_OBJECT_TYPE = 0,
+    DPA_REF_SIGNUP_SELECT_FIELD_INDEX_AUTOID = 1,
+    DPA_REF_SIGNUP_SELECT_FIELD_INDEX_TITLE,
+    DPA_REF_SIGNUP_SELECT_FIELD_INDEX_EPISODE_START_TIME,
+    DPA_REF_SIGNUP_SELECT_FIELD_INDEX_TYPE,
+    DPA_REF_SIGNUP_SELECT_FIELD_INDEX_CRID,
+    DPA_REF_SIGNUP_SELECT_FIELD_INDEX_BOOKING_TIME,
+    DPA_REF_SIGNUP_SELECT_FIELD_INDEX_EXPIRE_TIME,
+    DPA_REF_SIGNUP_SELECT_FIELD_INDEX_MEDIA,
+
+    /* Add new select index above this line */
+    DPA_REF_SIGNUP_SELECT_FIELD_INDEX_NULL,
+
+    DPA_REF_SIGNUP_SELECT_FIELD_INDEX_LAST = DPA_REF_PLANNER_SELECT_FIELD_INDEX_LAST
+}DPA_REF_SIGNUP_SELECT_FIELD_INDEX;
+
+#ifdef ENABLE_SYNC_AND_GO
+/*Transcode Prepare Query fields Index */
+/* NOTE : These query index should be in sync with SQL query
+     ref_pvr_signup_prep_sql_queries for transcode data */
+typedef enum _DPA_REF_TRANSCODE_QUERY_INDEX_
+{
+    DPA_REF_TRANSCODE_QUERY_INDEX_TS_FAILED=1,      /* Bind 1 to Get Failed Transcode Items  */
+    DPA_REF_TRANSCODE_QUERY_INDEX_TS_NOT_FAILED=2,  /* Bind 0 to Get Other then Failed Transcode Items*/
+    DPA_REF_TRANSCODE_QUERY_INDEX_TS_1,             /* Bind Transcoding State Value */
+    DPA_REF_TRANSCODE_QUERY_INDEX_TS_2,
+    DPA_REF_TRANSCODE_QUERY_INDEX_TS_3,
+    DPA_REF_TRANSCODE_QUERY_INDEX_TS_4,
+    DPA_REF_TRANSCODE_QUERY_INDEX_TS_5,
+    DPA_REF_TRANSCODE_QUERY_INDEX_TS_6,
+    DPA_REF_TRANSCODE_QUERY_INDEX_CS_1,             /* Bind Transcoding Content State Value */
+    DPA_REF_TRANSCODE_QUERY_INDEX_CS_2,
+    DPA_REF_TRANSCODE_QUERY_INDEX_CS_3,
+    DPA_REF_TRANSCODE_QUERY_INDEX_SRC_PRGID,        /* Bind Source Program Id Value */
+
+    /* Add new fields above this line */
+    DPA_REF_TRANSCODE_QUERY_INDEX_LAST
+}DPA_REF_TRANSCODE_QUERY_INDEX;
+#ifdef FEATURE_SERIES_TRANSCODE_SUPPORT
+typedef enum _DPA_REF_TRANS_SIGNUP_QUERY_INDEX_
+{
+    DPA_REF_TRANS_SIGNUP_QUERY_INDEX_SIGNUP_ID=1, /*Bind signup id for 1*/
+    DPA_REF_TRANS_SIGNUP_QUERY_INDEX_DELETE_FLAG=2, /*Bind delete flags for valid items (DBP_SERIES_TRANSCODE_FLAGS_TEMP_DEL | DBP_SERIES_TRANSCODE_FLAGS_PRO_DELETE)*/
+
+    /* Add new fields above this line */
+    DPA_REF_TRANS_SIGNUP_QUERY_INDEX_LAST
+}DPA_REF_TRANS_SIGNUP_QUERY_INDEX;
+#endif
+
+#endif /* ENABLE_SYNC_AND_GO */
+
+typedef enum _DPA_REF_LIB_OBJECT_TYPE_
+{
+    JSON_REF_INSTANCE_OBJ_FROM_PLANNER = 1,
+    JSON_REF_CONTENT_OBJ_FROM_SIGNUP,
+    JSON_REF_CONTENT_OBJ_FROM_PLANNER
+} DPA_REF_LIB_OBJECT_TYPE;
+
+typedef enum _DPA_REF_LIB_BOOKING_TYPE_
+{
+    DPA_REF_LIB_BOOKING_TYPE_UNDEF = 0,
+    DPA_REF_LIB_BOOKING_TYPE_MANUAL,
+    DPA_REF_LIB_BOOKING_TYPE_EVENT,
+    DPA_REF_LIB_BOOKING_TYPE_VOD,
+    DPA_REF_LIB_BOOKING_TYPE_SEASON,
+    DPA_REF_LIB_BOOKING_TYPE_REMINDER,
+    DPA_REF_LIB_BOOKING_TYPE_REMOTE,
+#ifdef ENABLE_REMOTE_OPERATOR_BOOKING
+    DPA_REF_LIB_BOOKING_TYPE_REMOTE_OPERATOR,
+#endif /* ENABLE_REMOTE_OPERATOR_BOOKING */
+
+    DPA_REF_LIB_BOOKING_TYPE_LASTVALUE
+} DPA_REF_LIB_BOOKING_TYPE;
+
+typedef enum _DPA_REF_LIB_SRS_FILTER_
+{
+    DPA_REF_LIB_SRS_FILTER_TYPE_INVALID = 0,
+    DPA_REF_LIB_SRS_FILTER_TYPE_ONLYSERIES,
+    DPA_REF_LIB_SRS_FILTER_TYPE_NOSERIES,
+    DPA_REF_LIB_SRS_FILTER_TYPE_ALL,
+
+    DPA_REF_LIB_SRS_FILTER_TYPE_LASTVALUE
+} DPA_REF_LIB_SRS_FILTER;
+
+/* This enum should be in sync with booking_state */
+typedef enum _DPA_REF_LIB_STATE_
+{
+    DPA_REF_LIB_STATE_UNDEF = 0,
+    DPA_REF_LIB_STATE_NOT_STARTED,
+    DPA_REF_LIB_STATE_IN_PROGRESS,
+    DPA_REF_LIB_STATE_ENDED,
+    DPA_REF_LIB_STATE_SUSPENDED,
+    DPA_REF_LIB_STATE_FAILED,
+    DPA_REF_LIB_STATE_LASTVALUE
+} DPA_REF_LIB_STATE;
+
+typedef enum _DPA_REF_LIB_CONTENT_STATE_
+{
+    DPA_REF_LIB_CONTENT_STATE_UNDEF = 0,
+    DPA_REF_LIB_CONTENT_STATE_EMPTY,
+    DPA_REF_LIB_CONTENT_STATE_PARTIAL,
+    DPA_REF_LIB_CONTENT_STATE_COMPLETE,
+    DPA_REF_LIB_CONTENT_STATE_LASTVALUE
+} DPA_REF_LIB_CONTENT_STATE;
+
+/* This enum is for embed filter options */
+typedef enum _DPA_REF_LIB_EMBED_
+{
+    DPA_REF_LIB_EMBED_UNDEF = 0,
+    DPA_REF_LIB_EMBED_EVENT_BOOKING,
+    DPA_REF_LIB_EMBED_SEASON_BOOKING,
+    DPA_REF_LIB_EMBED_SHOW_BOOKING,
+    DPA_REF_LIB_EMBED_TRANSCODE_BOOKING,
+    DPA_REF_LIB_EMBED_REMINDER_BOOKING,
+    DPA_REF_LIB_EMBED_TRANSCODE_SEASON_BOOKING,
+    DPA_REF_LIB_EMBED_LASTVALUE
+} DPA_REF_LIB_EMBED;
+
+/** Sort directions.
+ *
+ */
+typedef enum _REF_LIB_SORT_DIRECTION_
+{
+    REF_LIB_SORT_DIR_UNDEF, /**< No sort direction is defined */
+
+    REF_LIB_SORT_DIR_ASC,   /**< Sort in ascending order (A, B, C) */
+    REF_LIB_SORT_DIR_DESC,   /**< Sort in descending order (C, B, A) */
+
+    REF_LIB_SORT_DIR_LASTVALUE
+}REF_LIB_SORT_DIRECTION;
+
+/* NOTE: Please check Prepared SQL query ref_pvr_signup_prep_sql_queries */
+/** Sort items index in prepared sql query.**/
+typedef enum _REF_LIB_SORT_BY_
+{
+    REF_LIB_SORT_BY_UNDEF = 0,
+
+    REF_LIB_SORT_BY_TITLE,
+    REF_LIB_SORT_BY_DATE,
+    REF_LIB_SORT_BY_TYPE,
+
+    REF_LIB_SORT_BY_LAST
+}REF_LIB_SORT_BY;
+
+typedef struct _REF_LIB_SORT_ORDER_
+{
+    REF_LIB_SORT_DIRECTION sort_dir;
+    REF_LIB_SORT_BY sort_item;
+} REF_LIB_SORT_ORDER;
+
+/* Schedule Instance Format Type */
+typedef enum _REF_LIB_SCHEDULE_INSTANCE_FORMAT_
+{
+    REF_LIB_SCHEDULE_INSTANCE_FORMAT_INVALID,
+
+    REF_LIB_SCHEDULE_INSTANCE_FORMAT_CONTENT_INSTANCE,
+    REF_LIB_SCHEDULE_INSTANCE_FORMAT_DVB,
+
+    REF_LIB_SCHEDULE_INSTANCE_FORMAT_LAST
+} REF_LIB_SCHEDULE_INSTANCE_FORMAT;
+
+/* Schedule Instance Format Type and Value */
+typedef struct _REF_LIB_SCHEDULE_INSTANCE_VALUE_
+{
+    REF_LIB_SCHEDULE_INSTANCE_FORMAT sch_format;
+    union
+    {
+        struct
+        {
+            UBYTE *content_id;
+            UBYTE *instance_id;
+        } content_instance_value;
+        unsigned long long event_row_id;
+    } sch_inst_val ;
+} REF_LIB_SCHEDULE_INSTANCE_VALUE;
+
+/* Filters associated with Booking Types[VOD,EVENT,MANUAL] like
+Record/Download State and Record/Download Content State are combined */
+typedef struct _DPA_REF_LIB_BOOKING_FILTERS_
+{
+    DPA_REF_LIB_STATE book_state;
+    DPA_REF_LIB_CONTENT_STATE content_state;
+} DPA_REF_LIB_BOOKING_FILTERS;
+
+typedef enum _DPA_REF_LIB_RECURRANCE_TYPES_
+{
+    REF_LIB_RECURRANCE_TYPE_UNDEF = 0,
+
+    REF_LIB_RECURRANCE_EVENT_SERIES,
+    REF_LIB_RECURRANCE_EVENT_XPUSH,
+    REF_LIB_RECURRANCE_TIME_DAILY,
+    REF_LIB_RECURRANCE_TIME_WEEKLY,
+    REF_LIB_RECURRANCE_TIME_WEEKEND,
+    REF_LIB_RECURRANCE_TIME_WEEKDAY,
+
+    REF_LIB_RECURRANCE_LAST_VALUE
+}DPA_REF_LIB_RECURRANCE_TYPES;
+
+typedef enum _REF_LIB_EVENT_PLAY_TYPE_
+{
+    REF_LIB_EVENT_PLAY_UNDEF=0,
+
+    REF_LIB_EVENT_PLAYED,
+    REF_LIB_EVENT_NOT_PLAYED,
+
+    REF_LIB_EVENT_PLAYED_LASTVALUE
+}REF_LIB_EVENT_PLAY_TYPE;
+
+typedef enum _DPA_LINK_TYPE_
+{
+    DPA_LINK_TYPE_INVALID                 = 0U, /*!< Undefined value. */
+    DPA_LINK_TYPE_PLAY_SESSION            = 1U, /*!< Service list */
+    DPA_LINK_TYPE_DOWNLOAD                = 2U, /*!< Catalog list */
+    DPA_LINK_TYPE_LAST_VALUE             = 3U  /*!< Last value, undefined value. */
+} DPA_LINK_TYPE;
+
+typedef enum _REF_LIB_FILTER_VIEWED_
+{
+    REF_LIB_FILTER_NOT_VIEWED = 0,
+    REF_LIB_FILTER_PARTIALLY_VIEWED,
+    REF_LIB_FILTER_ALL
+} REF_LIB_FILTER_VIEWED;
+
+typedef enum _REF_LIB_FILTER_KEEP_
+{
+    REF_LIB_FILTER_KEEP_FALSE = 0,
+    REF_LIB_FILTER_KEEP_TRUE,
+    REF_LIB_FILTER_KEEP_ALL
+} REF_LIB_FILTER_KEEP;
+
+
+typedef enum _REF_LIB_FILTER_REMINDER_
+{
+    DPA_REF_LIB_REMINDER_STATE_UNDEF = 0,
+    DPA_REF_LIB_REMINDER_STATE_BOOKED,
+    DPA_REF_LIB_REMINDER_STATE_REMINDED,
+    DPA_REF_LIB_REMINDER_STATE_ACCEPTED,
+    DPA_REF_LIB_REMINDER_STATE_ALL
+}
+DPA_REF_LIB_REMINDER_STATE;
+/* Identifier in order to get data from different db's */
+typedef enum _REF_LIB_XTV_BOOK_TYPE_
+{
+    REF_LIB_XTV_BOOK_TYPE_UNDEF = 0,
+
+    REF_LIB_XTV_BOOK_TYPE_EPISODES, /* To get data from planner db */
+    REF_LIB_XTV_BOOK_TYPE_SERIES, /* To get data from signup db */
+
+    REF_LIB_XTV_BOOK_TYPE_LAST
+} REF_LIB_XTV_BOOK_TYPE;
+
+/* Prepared query info which is helpful while binding */
+typedef struct _DPA_REF_PLANNER_PREPARE_QUERY_INFO_
+{
+    REF_LIB_XTV_BOOK_TYPE xtv_book_type;
+    BOOLEAN is_signup_query; /* Inorder to get data from only signup db */
+    BOOLEAN is_planner_query; /* Inorder to get data from only planner db */
+} DPA_REF_PLANNER_PREPARE_QUERY_INFO;
+
+typedef enum _DPA_REF_PLANNER_QUERY_TYPE_
+{
+    DPA_REF_PLANNER_QUERY_TYPE_UNDEF = 0,
+
+    DPA_REF_PLANNER_QUERY_TYPE_COUNT = 1,   /* To get count from planner db */
+    DPA_REF_PLANNER_QUERY_TYPE_DATA = 2     /* To get data from planner db */
+} DPA_REF_PLANNER_QUERY_TYPE;
+
+typedef enum _DPA_REF_PLANNER_ENHANCED_SEARCH_COUNT_QUERY_INDEX_
+{
+    DPA_REF_PLANNER_ENHANCED_COUNT_QUERY_INDEX_STRING = 1
+
+} DPA_REF_PLANNER_ENHANCED_SEARCH_COUNT_QUERY_INDEX;
+
+typedef enum _DPA_REF_PLANNER_ENHANCED_SEARCH_DATA_QUERY_INDEX_
+{
+    DPA_REF_PLANNER_ENHANCED_DATA_QUERY_INDEX_STRING = 1,
+    DPA_REF_PLANNER_ENHANCED_DATA_QUERY_INDEX_SORT_ASC,
+    DPA_REF_PLANNER_ENHANCED_DATA_QUERY_INDEX_SORT_DESC,
+
+    DPA_REF_PLANNER_ENHANCED_DATA_QUERY_INDEX_OFFSET,      /* Bind offset for start index */
+    DPA_REF_PLANNER_ENHANCED_DATA_QUERY_INDEX_LIMIT        /* Bind limit for no of items in result */
+} DPA_REF_PLANNER_ENHANCED_SEARCH_DATA_QUERY_INDEX;
+
+/*REF Lib Request structure which hold info of query and path params */
+/* NOTE: Please keep structure-padding in mind,
+    while adding new members to the below structure */
+typedef struct _REF_LIB_REQUEST_PARAMS_
+{
+    DPA_REF_LIB_BOOKING_FILTERS             record_filters;
+    DPA_REF_LIB_BOOKING_FILTERS             download_filters;
+    DPA_REF_LIB_BOOKING_FILTERS             transcode_filters;
+    REF_LIB_SORT_ORDER                      sort_order[REF_MAX_SORT_TYPE];
+    REF_LIB_SCHEDULE_INSTANCE_VALUE         schedule_instance;
+    DPA_REF_PLANNER_PREPARE_QUERY_INFO      prepare_pvr_signup_info;
+    REF_QUERY_LOCATOR_INFO                  query_locator_info;
+    UBYTE                                   qsearch_str[DPA_TEMP_STRING_LENGTH_256B];
+    USHORT                                  series_ids[REF_LIB_MAX_NUM_OF_SERIES_IDS];
+    unsigned long long                      event_locator;
+    /* This is added for passing path & query params */
+    DPA_JSON_REQUEST_PARAMS*                url_query_params;
+    DPA_REF_REQUEST_TYPE                    ref_lib_type;
+    DPA_LINK_TYPE                           ref_link_type;
+    DPA_REF_LIB_BOOKING_TYPE                ref_lib_booking_type;
+    DPA_REF_LIB_EMBED                       embed_links;
+    DPA_REF_LIB_RECURRANCE_TYPES            recurrance;
+    REF_LIB_EVENT_PLAY_TYPE                 is_played;
+    REF_LIB_FILTER_VIEWED                   viewed_status;
+    DPA_REF_LIB_REMINDER_STATE              reminder_state;
+    DPA_REF_LIB_SRS_FILTER                  series_filter;
+    USHORT                                  genre_count;
+    USHORT                                  series_id_count;
+    USHORT                                  lcn_value;
+    REF_PVR_SIGNUP_PREP_STMT_HANDLES        *ref_prep_stmt_handle;
+    SHORT                                   ref_db_handle_index;
+    BOOLEAN                                 is_conflicts_present;
+    BOOLEAN                                 collapse;
+    REF_LIB_FILTER_KEEP                     keep;
+#ifdef FEATURE_ENHANCED_PLANNER_SEARCH
+    DPA_REF_PLANNER_QUERY_TYPE              query_type;
+    BOOLEAN                                 enhanced_search;
+#endif
+}REF_LIB_REQUEST_PARAMS;
+/*! @} */
+
+/** VWS JSON callback Parameters */
+typedef struct _REF_LIB_JSON_RESPONSE_CB_
+{
+    VWS_JSON_Context_t* json_response;
+    REF_LIB_REQUEST_PARAMS *ref_lib_req_params;
+    PVRDB_SQL_HANDLE* sql_handle;
+    ULONG prgId;
+    ULONG tran_signup_id;
+    ULONG tran_series_id;
+    USHORT count;
+    UBYTE evt_title[DPA_TEMP_STRING_LENGTH_64B];
+    USHORT booking_type;
+    BOOLEAN transcode_booking_available;
+    BOOLEAN is_series_transcode;
+} REF_LIB_JSON_RESPONSE_CB;
+
+/*****************************************************************************
+* Function Name : DPA_JSON_GetRefPlannerList()
+* Description   :  Gets the aggregated library list as a JSON response
+* Returns       : success/failure
+*****************************************************************************/
+SYSTEM_STATUS DPA_JSON_GetRefPlannerList(DPA_JSON_REQUEST_PARAMS *request_params);
+
+#ifdef ENABLE_SYNC_AND_GO
+/*****************************************************************************
+* Function Name : DPA_JSON_ExecuteRefLibTranscodeBookingDataSQLQuery()
+* Description   :  Executes transcode booking data sql query
+* Returns       : success/failure
+*****************************************************************************/
+SYSTEM_STATUS DPA_JSON_ExecuteRefLibTranscodeBookingDataSQLQuery(
+                                        REF_LIB_JSON_RESPONSE_CB *resp_cbk,
+                                        EMD_TRANSCODE_PROP query_key_id);
+
+#ifdef FEATURE_SERIES_TRANSCODE_SUPPORT
+
+/*****************************************************************************
+* Function Name : DPA_JSON_ExecuteRefLibSeriesTranscodeDataQuery()
+* Description   :  Executes transcode booking data sql query
+* Returns       : success/failure
+*****************************************************************************/
+SYSTEM_STATUS DPA_JSON_ExecuteRefLibSeriesTranscodeDataQuery(
+                                        REF_LIB_JSON_RESPONSE_CB *resp_cbk,
+                                        EMD_TRANS_SIGNUP_PROP query_key_id);
+
+#endif /* FEATURE_SERIES_TRANSCODE_SUPPORT */
+
+/*****************************************************************************
+* Function Name : DPA_JSON_AddFilterTranscodeStateToQuery()
+* Description   : Add transcode filters to sql query
+* Returns       : Length of the query.
+*****************************************************************************/
+USHORT DPA_JSON_AddFilterTranscodeStateToQuery(
+                                        DPA_REF_LIB_BOOKING_FILTERS *transcode_filters,
+                                        UBYTE *sql_stmt);
+
+/*****************************************************************************
+* Function Name : DPA_JSON_REF_ProcessTranscodeReqWithPreparedQuery()
+* Description   : Process Transcode request with prepared SQL query
+* Returns       : DP_API_STATUS_NOT_OK/DP_API_STATUS_OK
+*****************************************************************************/
+SYSTEM_STATUS DPA_JSON_REF_ProcessTranscodeReqWithPreparedQuery(
+                                        REF_LIB_JSON_RESPONSE_CB *resp_cbk);
+
+/*****************************************************************************
+* Function Name : DPA_JSON_REF_GetTranscodePreparedQuerySelectFields()
+* Description   : Creates Select fields for Transcode prepared query
+* Returns       : DP_API_STATUS_NOT_OK/DP_API_STATUS_OK
+*****************************************************************************/
+SYSTEM_STATUS DPA_JSON_REF_GetTranscodePreparedQuerySelectFields
+                        (UBYTE **transcode_select_buff);
+
+/*****************************************************************************
+* Function Name : DPA_JSON_REF_ExecuteTranscodePreparedQuery()
+* Description   : Executes REF API Transcode request with prepared SQL query
+* Returns       : DP_API_STATUS_NOT_OK/DP_API_STATUS_OK
+*****************************************************************************/
+SYSTEM_STATUS DPA_JSON_REF_ExecuteTranscodePreparedQuery(
+                                        REF_LIB_JSON_RESPONSE_CB *resp_cbk,
+                                        sqlite3_stmt *prepared_stmt);
+
+#ifdef FEATURE_SERIES_TRANSCODE_SUPPORT
+/*****************************************************************************
+* Function Name : DPA_JSON_REF_GetTranscodeSignupPreparedQuerySelectFields()
+* Description   : Creates Select fields for Transcode Signup prepared query
+* Returns       : DP_API_STATUS_NOT_OK/DP_API_STATUS_OK
+*****************************************************************************/
+SYSTEM_STATUS DPA_JSON_REF_GetTranscodeSignupPreparedQuerySelectFields
+                        (UBYTE **transcode_signup_select_buff);
+#endif
+
+#endif
+/*****************************************************************************
+* Function Name : DPA_JSON_REF_Get_PlannerPreparedQuerySelectFields()
+* Description   : Creates Select fields for Plannerprepared query
+* Returns       : DP_API_STATUS_NOT_OK/DP_API_STATUS_OK
+*****************************************************************************/
+SYSTEM_STATUS DPA_JSON_REF_Get_PlannerPreparedQuerySelectFields(UBYTE *planner_select_fields);
+
+/*****************************************************************************
+* Function Name : DPA_JSON_REF_GetPVRPreparedQuerySelectFields()
+* Description   : Creates Select fields for Planner and Signup prepared query
+* Returns       : DP_API_STATUS_NOT_OK/DP_API_STATUS_OK
+*****************************************************************************/
+SYSTEM_STATUS DPA_JSON_REF_GetPVRPreparedQuerySelectFields
+                                (_out_ UBYTE *planner_select_fields,
+                                _out_ UBYTE *signup_select_fields);
+
+/*****************************************************************************
+* Function Name : DPA_JSON_REF_ExecutePlannerSignUpPreparedQuery()
+* Description   : Executes REF API Planner request for prepared SQL query
+* Returns       : DP_API_STATUS_NOT_OK/DP_API_STATUS_OK
+*****************************************************************************/
+SYSTEM_STATUS DPA_JSON_REF_ExecutePlannerSignUpPreparedQuery(
+                                        REF_LIB_REQUEST_PARAMS *ref_lib_req_params,
+                                        sqlite3_stmt *prepared_stmt,
+                                        VWS_JSON_Context_t *json_resp);
+
+/*****************************************************************************
+* Function Name : DPA_JSON_REF_HandleSearchStringSpecialCharacters()
+* Description   : Handles the special characters in qsearch string
+* Returns       : DP_API_STATUS_NOT_OK/DP_API_STATUS_OK
+*****************************************************************************/
+SYSTEM_STATUS DPA_JSON_REF_HandleSearchStringSpecialCharacters(UBYTE* input_string,
+                                        UBYTE* output_string, USHORT output_string_max_len);
+
+#ifdef FEATURE_ENHANCED_PLANNER_SEARCH
+/*****************************************************************************
+* Function Name : DPA_JSON_REF_HandlePreparedQueryForEnhancedSearchForPlanner()
+* Description   : Handles the search in planner for title,cast and synopsis
+* Returns       : DP_API_STATUS_NOT_OK/DP_API_STATUS_OK
+*****************************************************************************/
+
+SYSTEM_STATUS DPA_JSON_REF_HandlePreparedQueryForEnhancedSearchForPlanner(
+                                    VWS_JSON_Context_t *json_resp,
+                                    REF_LIB_REQUEST_PARAMS *ref_lib_req_params);
+#endif
+
+#endif /* !DPA_JSON_REF_LIB_H_ */
+

@@ -1,0 +1,67 @@
+{
+  "id": "http://api.reference/tuner.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema definition of a Tuner object ",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "The id assigned to the tuner"
+    },
+    "tunerType": {
+      "type": "string",
+      "enum": [
+        "none",
+        "satellite",
+        "cable",
+        "terrestrial"
+      ],
+      "description": "Type of the tuner"
+    },
+    "tunerMode": {
+      "type": "string",
+      "enum": [
+        "none",
+        "satellite_dvb_s",
+        "satellite_dvb_s2",
+        "cable_annex_a",
+        "cable_annex_b",
+        "cable_annex_c",
+        "cable_annex_d",
+        "cable_analog",
+        "cable_dvb_c2",
+        "terrestrial_dvb_t",
+        "terrestrial_analog",
+        "terrestrial_dvb_t2",
+        "terrestrial_isdb_t",
+        "terrestrial_atsc"
+      ],
+      "description": "Tuner mode"
+    },
+    "lockStatus": {
+      "type": "string",
+      "enum": [
+        "locked",
+        "not locked",
+        "not configured"
+      ],
+      "description": "Tuner lock status"
+    },
+    "signalStatus": {
+      "type": "object",
+      "$ref": "signalStatus.json",
+      "description": "Status of signal if Tuner is locked."
+    },
+    "isPluggable": {
+      "type": "boolean",
+      "description": "Is this tuner plugged in through the USB port"
+    }
+  },
+  "required": [
+    "id",
+    "lockStatus",
+    "tunerMode",
+    "tunerType",
+    "isPluggable"
+  ]
+}

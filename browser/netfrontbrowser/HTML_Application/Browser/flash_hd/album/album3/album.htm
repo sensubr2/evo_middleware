@@ -1,0 +1,116 @@
+<html>
+	<head>
+		<script>
+                var KEY_RIGHT = 39;
+                var KEY_LEFT = 37;
+                var KEY_UP = 38;
+                var KEY_DOWN = 40;
+                var KEY_SELECT = 13;
+                var KEY_BACK = 27;
+
+                var curImage = 0;
+                var maxImage = 6;
+                var prevImage = 0;
+                var timeOutID = 0;
+
+                var isArrowPressed = 0;
+                var isOneNextOver = 0;
+
+                var imgObj = null;
+
+				var img = new Array(maxImage);
+
+                img[0] = new Image();
+                img[1] = new Image();
+                img[2] = new Image();
+                img[3] = new Image();
+                img[4] = new Image();
+                img[5] = new Image();
+                img[6] = new Image();
+
+                img[0].src = "1.jpg";
+                img[1].src = "2.jpg";
+                img[2].src = "3.jpg";
+                img[3].src = "4.jpg";
+                img[4].src = "5.jpg";
+                img[5].src = "6.jpg";
+                img[6].src = "7.jpg";
+
+                function KeyEventHandler(e) {
+                    switch (e.keyCode)
+                    {
+                        case KEY_LEFT:
+                        {
+                        	prevImage = curImage;
+							curImage--;
+							if (curImage < 0)
+								curImage = maxImage - 1;
+							imgObj.src = img[curImage].src;
+							clearTimeout(timeOutID);
+							isArrowPressed = 1;
+							isOneNextOver = 0;
+							timeOutID = setTimeout("nextAfterArrow()", 3000);
+                            break;
+                        }
+
+                        case KEY_RIGHT:
+                        {
+                        	prevImage = curImage;
+                            curImage++;
+                            if (curImage == maxImage)
+                            	curImage = 0;
+							imgObj.src = img[curImage].src;
+							clearTimeout(timeOutID);
+							isArrowPressed = 1;
+							isOneNextOver = 0;
+							timeOutID = setTimeout("nextAfterArrow()", 3000);
+                            break;
+                        }
+
+
+                        default:
+                            break;
+                    }
+                }
+
+                function next() {
+                	if (isArrowPressed == 0)
+                	{
+						prevImage = curImage;
+						curImage++;
+						if (curImage == maxImage) curImage = 0;
+						imgObj.src = img[curImage].src;
+						timeOutID = setTimeout("next()", 3000);
+					}
+                }
+
+                function nextAfterArrow() {
+                	isArrowPressed = 0;
+					prevImage = curImage;
+					curImage++;
+					if (curImage == maxImage) curImage = 0;
+					imgObj.src = img[curImage].src;
+					timeOutID = setTimeout("next()", 3000);
+                }
+
+
+                function Init() {
+                	isArrowPressed = 0;
+                	isOneNextOver = 0;
+					imgObj = document.getElementById('imgAlbum');
+					timeOutID = setTimeout("next()", 5000);
+                }
+
+		</script>
+
+
+	</head>
+
+	<body BGCOLOR="#282828" onload="Init()" onkeydown="KeyEventHandler(window.event)" topmargin=0 leftmargin=0 bottommargin=0 rightmargin=0 marginwidth=0 marginheight=0 scroll="no">
+		<div id="divAlbum1"  style="left:0;top:0;height:700;width:1280;" align="center">
+			<br><br><br><br><br>
+			<img id="imgAlbum" src="1.jpg" >
+		</div>
+	</body>
+
+</html>

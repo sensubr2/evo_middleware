@@ -1,0 +1,74 @@
+{
+  "type": "object",
+  "$schema": "http://json-schema.org/draft-04/schema",
+  "id": "http://api.reference/playerState.schema",
+  "description": "Object representing the player state",
+  "allOf": [
+    {
+      "$ref": "playerSpeed.schema"
+    },
+    {
+      "$ref": "playerPosition.schema"
+    },
+    {
+      "$ref": "itemtype.schema"
+    },
+    {
+      "description" : "The properties of playerState.schema",
+      "type" : "object",
+      "properties": {
+
+    "playbackState": {
+      "type": "string",
+      "description": "Playback state"
+    },
+    "videoTrack": {
+      "type": "object",
+      "description": "Video track information of the item being played back",
+      "$ref": "videoTrack.schema"
+    },
+    "audioTracks": {
+      "type": "array",
+      "description": "The list of Audio tracks of the item being played back",
+      "items": {
+        "type": "object",
+        "description": "Audio track information",
+        "$ref": "audioTrack.schema"
+      }
+    },
+    "textTracks": {
+      "type": "array",
+      "description": "The list of Subtitle tracks of the item being played back",
+      "items": {
+        "type": "object",
+        "description": "Subtitle track information",
+        "$ref": "textTrack.schema"
+      }
+    },
+    "Buffered":{
+      "type": "array",
+      "description": "List of the time boundaries of the review buffer if the item being played back is REVIEW BUFFER",
+      "items": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "endOfFileReached": {
+      "type": "boolean",
+      "description": "Indicates whether End of file has been reached during playback"
+    },
+    "beginOfFileReached": {
+      "type": "boolean",
+      "description": "Indicates whether Begin of file has been reached during rewind"
+    },
+    "error": {
+      "type": "object",
+      "description": "Error object in case the playbackstate is ERROR",
+      "$ref": "playouterror.schema"
+    }
+  }
+  }
+  ],
+
+  "required": ["itemType","position","playbackSpeed","playbackState", "videoTrack", "audioTracks", "textTracks"]
+}

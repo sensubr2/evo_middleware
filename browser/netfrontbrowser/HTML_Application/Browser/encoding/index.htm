@@ -1,0 +1,83 @@
+<html>
+<head>
+<style>
+
+body{font-family:arial;}
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+a:hover{color:gray}
+td.menu{background:#282828}
+
+table.nav
+{
+background:gray;
+position:relative;
+font: bold 100% arial;
+top:0px;
+left:-405px;
+margin-left:3px;
+}
+H1 {
+color:Orange;}
+
+</style>
+
+<script type="text/javascript">
+var i=-135;
+var c=0;
+var intHide;
+var speed=20;
+function show_hide_menu()
+{
+if (c==0)
+	{
+	c=1;
+	clearInterval(intHide);
+	intShow=setInterval("show()",10);
+	}
+else
+	{
+	c=0;
+	clearInterval(intShow);
+	intHide=setInterval("hide()",10);
+	}
+}
+function show()
+{
+if (i<-12)
+	{
+	i=i+speed;
+	document.getElementById('myMenu').style.left=i;
+	}
+}
+function hide()
+{
+if (i>-135)
+	{
+	i=i-speed;
+	document.getElementById('myMenu').style.left=i;
+	}
+}
+
+function applyFocus() {
+	document.all["menuId"].focus();
+}
+</script>
+
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" onload="applyFocus();show_hide_menu();">
+<H1>1.7. Encoding Menu </H1>
+<table id="myMenu" class="nav" width="300" >
+<tr><td class="menu">1.7.1. <a id="menuId" href="helloin40.htm">Hello (40 languages)</a></td>
+<td rowspan="3" align="center" bgcolor="gray">M<br />E<br />N<br />U</td></tr>
+<tr><td class="menu">1.7.2. <a href="japanesechar.htm">Japanese characters </a></td></tr>
+<tr><td class="menu">1.7.3. <a href="chinesechar.htm">Chinese characters </a></td></tr>
+</table>
+<br> </br>
+Return to <a HREF="../browser.htm">Previous Index</a>
+<!--a href="#" onclick="return false;"> Menu </a> <p>Click on the MENU to show/hide the menu</p-->
+
+<!--p>Try changing the "speed" variable in the script, to change the menus's sliding speed</p-->
+</body>
+</html>

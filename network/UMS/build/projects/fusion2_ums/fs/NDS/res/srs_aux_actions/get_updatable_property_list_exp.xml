@@ -1,0 +1,6 @@
+<!-- This file was manually generated -->
+
+<u:X_NDS_GetUpdatablePropertyListResponse xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<PropertyList>srs:desiredRecordQuality,vx:X_recurrance,vx:X_bookingSaveOption,srs:recordDestination@preference</PropertyList>
+</u:X_NDS_GetUpdatablePropertyListResponse>
+

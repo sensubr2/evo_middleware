@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<StbsRunParameters xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="1">
+  <Parameters xsi:type="FusionParametersTypeV1" MiddlewareFamily="4097">
+    <InitProcessPath>@OUTDIR@/fs/NDS/bin/ums_test.dll
+    </InitProcessPath>
+    <NdsFileSystemPath>@OUTDIR@/fs/NDS
+    </NdsFileSystemPath>
+  </Parameters>
+</StbsRunParameters>
+

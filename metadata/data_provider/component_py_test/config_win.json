@@ -1,0 +1,13 @@
+{
+  "ref_paths": {
+    "dir": "..",
+    "test_schema_dir": ".\\schemas\\",
+    "dbPath": ".\\db\\evodb\\",
+    "plannerDbPath": ".\\db\\planner\\"
+  },
+  "stb": {
+    "ip": "10.197.36.223",
+    "port": "4730",
+	"box_name": "MGW"
+  }
+}

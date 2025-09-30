@@ -1,0 +1,96 @@
+/*
+	bondi_policyvl.h
+	Copyright(c) 1996-2010 ACCESS CO., LTD.
+	All rights are reserved by ACCESS CO., LTD., whether the whole or
+	part of the source code including any modifications.
+*/
+
+/* DO NOT EDIT! This file is generated automagically. */
+
+#ifndef SLIM_TOKEN_BONDI_POLICYVL_H
+#define SLIM_TOKEN_BONDI_POLICYVL_H
+
+#include <slim/basis/base.h>
+#include <slim/basis/token.h>
+#include <slim/private/widget/bondisecuritymgr/bondi_policyvlid.h>
+
+SLIM_BEGIN_C_LINKAGE
+
+struct TBONDIPolicyXMLValueInfo_ {
+	TToken fBase;	/* must be the first field */
+};
+typedef struct TBONDIPolicyXMLValueInfo_ TBONDIPolicyXMLValueInfo;
+
+#define SLIM_TKOFF_BASE_BONDI_POLICYVL0	(0)
+#define SLIM_TKNAM_BASE_BONDI_POLICYVL0	((slim_char *)cSlim_TokenName_BONDI_POLICYVL)
+#define SLIM_TKOFF_BONDI_POLICYVL_deny_overrides	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 0)
+#define SLIM_TKNAM_BONDI_POLICYVL_deny_overrides	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 0)
+#define SLIM_TKLEN_BONDI_POLICYVL_deny_overrides	(14)
+#define SLIM_TOKEN_BONDI_POLICYVL_deny_overrides	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_deny_overrides))
+#define SLIM_TKOFF_BONDI_POLICYVL_permit_overrides	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 15)
+#define SLIM_TKNAM_BONDI_POLICYVL_permit_overrides	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 15)
+#define SLIM_TKLEN_BONDI_POLICYVL_permit_overrides	(16)
+#define SLIM_TOKEN_BONDI_POLICYVL_permit_overrides	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_permit_overrides))
+#define SLIM_TKOFF_BONDI_POLICYVL_first_matching_target	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 32)
+#define SLIM_TKNAM_BONDI_POLICYVL_first_matching_target	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 32)
+#define SLIM_TKLEN_BONDI_POLICYVL_first_matching_target	(21)
+#define SLIM_TOKEN_BONDI_POLICYVL_first_matching_target	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_first_matching_target))
+#define SLIM_TKOFF_BONDI_POLICYVL_first_applicable	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 54)
+#define SLIM_TKNAM_BONDI_POLICYVL_first_applicable	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 54)
+#define SLIM_TKLEN_BONDI_POLICYVL_first_applicable	(16)
+#define SLIM_TOKEN_BONDI_POLICYVL_first_applicable	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_first_applicable))
+#define SLIM_TKOFF_BONDI_POLICYVL_permit	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 71)
+#define SLIM_TKNAM_BONDI_POLICYVL_permit	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 71)
+#define SLIM_TKLEN_BONDI_POLICYVL_permit	(6)
+#define SLIM_TOKEN_BONDI_POLICYVL_permit	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_permit))
+#define SLIM_TKOFF_BONDI_POLICYVL_prompt_blanket	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 78)
+#define SLIM_TKNAM_BONDI_POLICYVL_prompt_blanket	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 78)
+#define SLIM_TKLEN_BONDI_POLICYVL_prompt_blanket	(14)
+#define SLIM_TOKEN_BONDI_POLICYVL_prompt_blanket	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_prompt_blanket))
+#define SLIM_TKOFF_BONDI_POLICYVL_prompt_session	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 93)
+#define SLIM_TKNAM_BONDI_POLICYVL_prompt_session	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 93)
+#define SLIM_TKLEN_BONDI_POLICYVL_prompt_session	(14)
+#define SLIM_TOKEN_BONDI_POLICYVL_prompt_session	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_prompt_session))
+#define SLIM_TKOFF_BONDI_POLICYVL_prompt_oneshot	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 108)
+#define SLIM_TKNAM_BONDI_POLICYVL_prompt_oneshot	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 108)
+#define SLIM_TKLEN_BONDI_POLICYVL_prompt_oneshot	(14)
+#define SLIM_TOKEN_BONDI_POLICYVL_prompt_oneshot	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_prompt_oneshot))
+#define SLIM_TKOFF_BONDI_POLICYVL_deny	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 123)
+#define SLIM_TKNAM_BONDI_POLICYVL_deny	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 123)
+#define SLIM_TKLEN_BONDI_POLICYVL_deny	(4)
+#define SLIM_TOKEN_BONDI_POLICYVL_deny	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_deny))
+#define SLIM_TKOFF_BONDI_POLICYVL_and	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 128)
+#define SLIM_TKNAM_BONDI_POLICYVL_and	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 128)
+#define SLIM_TKLEN_BONDI_POLICYVL_and	(3)
+#define SLIM_TOKEN_BONDI_POLICYVL_and	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_and))
+#define SLIM_TKOFF_BONDI_POLICYVL_or	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 132)
+#define SLIM_TKNAM_BONDI_POLICYVL_or	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 132)
+#define SLIM_TKLEN_BONDI_POLICYVL_or	(2)
+#define SLIM_TOKEN_BONDI_POLICYVL_or	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_or))
+#define SLIM_TKOFF_BONDI_POLICYVL_equal	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 135)
+#define SLIM_TKNAM_BONDI_POLICYVL_equal	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 135)
+#define SLIM_TKLEN_BONDI_POLICYVL_equal	(5)
+#define SLIM_TOKEN_BONDI_POLICYVL_equal	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_equal))
+#define SLIM_TKOFF_BONDI_POLICYVL_glob	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 141)
+#define SLIM_TKNAM_BONDI_POLICYVL_glob	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 141)
+#define SLIM_TKLEN_BONDI_POLICYVL_glob	(4)
+#define SLIM_TOKEN_BONDI_POLICYVL_glob	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_glob))
+#define SLIM_TKOFF_BONDI_POLICYVL_regexp	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 146)
+#define SLIM_TKNAM_BONDI_POLICYVL_regexp	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + 146)
+#define SLIM_TKLEN_BONDI_POLICYVL_regexp	(6)
+#define SLIM_TOKEN_BONDI_POLICYVL_regexp	(BONDIPolicyXMLValueInfo_GetItem(SLIM_TKID_BONDI_POLICYVL_regexp))
+#define SLIM_TKOFF_BASE_BONDI_POLICYVL1	(SLIM_TKOFF_BASE_BONDI_POLICYVL0 + 153)
+#define SLIM_TKNAM_BASE_BONDI_POLICYVL1	(SLIM_TKNAM_BASE_BONDI_POLICYVL0 + SLIM_TKOFF_BASE_BONDI_POLICYVL1)
+#define SLIM_TKLEN_TOTAL_BONDI_POLICYVL	SLIM_TKOFF_BASE_BONDI_POLICYVL1
+
+extern SLIM_ROM slim_char cSlim_TokenName_BONDI_POLICYVL[SLIM_TKLEN_TOTAL_BONDI_POLICYVL];
+
+extern SLIM_ROM TBONDIPolicyXMLValueInfo cSlim_Token_BONDI_POLICYVL[SLIM_TOKEN_BONDI_POLICYVL_TOKENS];
+#define BONDIPolicyXMLValueInfo_GetItem(id)		((TBONDIPolicyXMLValueInfo *)&cSlim_Token_BONDI_POLICYVL[(id)])
+#define BONDIPolicyXMLValueInfo_GetItemName(id)	((slim_char *)cSlim_TokenName_BONDI_POLICYVL + ((TToken *)&cSlim_Token_BONDI_POLICYVL[(id)])->fOffset)
+#define BONDIPolicyXMLValueInfo_GetItemNameLen(id)	(((TToken *)&cSlim_Token_BONDI_POLICYVL[(id)])->fLength)
+
+TBONDIPolicyXMLValueInfo *BONDIPolicyXMLValueInfo_CaseFindSS(slim_char *in_s, slim_int in_slen);
+
+SLIM_END_C_LINKAGE
+#endif

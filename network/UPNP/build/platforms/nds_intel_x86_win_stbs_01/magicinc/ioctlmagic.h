@@ -1,0 +1,1 @@
+../../../../../../FUSIONOS/LIBC_API_WIN32/inc/nds/ioctlmagic.h

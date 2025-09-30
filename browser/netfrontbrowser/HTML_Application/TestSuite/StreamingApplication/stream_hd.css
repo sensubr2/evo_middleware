@@ -1,0 +1,259 @@
+	body {
+		 background-image: url('images_hd/Background.png');
+		 background-repeat: no-repeat;
+		 left:0px;
+		 top:0px;
+		 width:1280px;
+		 height:720;
+		 overflow: hidden;
+	}
+	
+
+	#video_bg{
+		position:absolute;
+		left:465px;
+		top:96px;
+		visibility:visible;	
+		background-color: #26F5F5F5;
+		width:692px;
+		height:429px;
+		background-image: url('images_hd/Video_Background.png');
+		
+	}
+
+	#video_bg_small_arrow {
+		position:absolute;
+		left:100px;
+		top:488px;
+		width:319px;
+		height:31px;
+		background-image: url('images_hd/UpDown2.png');
+	}
+	#smalleventid0{top:134px;}
+	#smalleventid1{top:204px;}
+	#smalleventid2{top:274px;}
+	#smalleventid3{top:344px;}
+	#smalleventid4{top:414px;}	
+	
+	.smalleventlistimage {
+		position:absolute;
+        top:7px;
+        left:10px;
+        height:46px;
+        }	
+
+	.eventlistsmall {	
+		position:absolute;
+        background-image: url('images_hd/EventList_Small_NH.png');
+        left:100px;
+        width:319px;
+        height :59px;
+        }	
+	.eventlistsmall:focus {
+		position:absolute;
+        background-image: url('images_hd/EventList_Small_H.png');
+        left:100px;
+        width:319px;
+        height :59px;
+        }
+	.smalleventlistdescription {
+		position:absolute;
+        top:15px;
+        left:72px;
+        height:40px;
+        width:250px;
+        font-size:16pt;
+        font-family: DaxlineLF-Bold;
+        color : white;
+        }
+	.smalleventlistdescription :focus {
+		position:absolute;
+        top:15px;
+        left:72px;
+        height:40px;
+        width:250px;
+        font-size:16pt;
+        font-family: DaxlineLF-Bold;
+        color : yellow;
+        }	
+
+
+	#back_img_id{
+		position:absolute;
+		left:690px; 
+		top:622px;
+		width:51px;
+		height:51px;
+		background-image: url('images_hd/Back.png');
+	}
+	
+	#play_img_id{
+		position:absolute;
+		left:750px; 
+		top:622px;
+		width:51px;
+		height:51px;
+		background-image: url('images_hd/Play.png');
+	}
+	#stop_img_id{
+		position:absolute;
+		left:810px; 
+		top:622px;
+		width:51px;
+		height:51px;
+		background-image: url('images_hd/Stop.png');		
+	}	
+	#mute_img_id{
+		position:absolute;
+		left:870px;
+		top:622px;
+		width:51px;
+		height:51px;
+		background-image: url('images_hd/Mute.png');		
+	}	
+	#blue_img_id{
+		position:absolute; 
+		left:930px;
+		top:632px;
+		width:26px;
+		height:27px;
+		background-image: url('images_hd/blue.png');		
+		
+	}
+	
+	#pause_img_id{
+		position:absolute;
+		left:750px; 
+		top:622px;
+		width:51px;
+		height:51px;
+		background-image: url('images_hd/Pause.png');		
+	}	
+
+	#popup {
+	left:96px;
+    top:490px;
+    background-color:#282828;
+    color:white;
+    font-size: 16pt ;
+    font-family: DaxlineLF-Bold;
+    width:320px;
+    height:90px;
+    MARGIN-TOP: 3px;
+    PADDING-LEFT: 15px;
+    PADDING-TOP: 10px;
+    BORDER: #fff 3px solid;
+    }	
+	#timeover {
+    /*position :absolute;*/
+	left:646px;
+    top:552px;
+    background-color:#282828;
+    color:white;
+    font-size: 16pt ;
+    font-family: DaxlineLF-Bold;
+    width:200px;
+    height:30px;
+    MARGIN-TOP: 3px;
+    PADDING-LEFT: 15px;
+    PADDING-TOP: 10px;
+    BORDER: #fff 3px solid;
+	}
+	
+
+
+	
+	#display_popup{
+		left:96px;
+		top:100px;
+		background-color:#282828;
+		color:white;
+		font-size: 16pt ;
+		font-family: DaxlineLF-Bold;
+		width:800px;
+		height:400px;
+		MARGIN-TOP: 3px;
+		PADDING-LEFT: 15px;
+		PADDING-TOP: 10px;
+		BORDER: #fff 3px solid;}
+	
+
+	#duration {
+	left:200px;
+	top:552px;
+	background-color:#282828;
+	color:white;
+	font-size: 16pt ;
+	font-family: DaxlineLF-Bold;
+	width:200px;
+	height:30px;
+	MARGIN-TOP: 3px;
+	PADDING-LEFT: 15px;
+	PADDING-TOP: 10px;
+	BORDER: #fff 3px solid;
+	}		
+	
+	#loading_icon {
+	
+		position:absolute; 
+		left:750px;
+		top:225px;
+		visibility:hidden;
+	}
+	
+	#exit_id {
+		position:absolute;
+		left:590px;
+		top:632px;
+		color:white;
+		padding: 0px 30px;
+		font-size: 16pt ;
+		font-family: DaxlineLF-Bold;
+	}
+	
+	#fsv_id{
+		position:absolute;
+		left:10px;
+		top:0px;
+		color:white;
+		padding: 0px 30px;
+		font-size: 16pt ;
+		font-family: DaxlineLF-Bold;
+	}
+
+	#back_text_id{
+		position:absolute;
+		left:10px;
+		top:0px;
+		color:white;
+		padding: 0px 30px;
+		font-size: 16pt ;
+		font-family: DaxlineLF-Bold;
+	}	
+	
+	#bluebutton {
+	position:absolute;
+	left:40px;
+	top:40px;
+	width:300px;
+	visibility:hidden;
+	
+	}
+	
+		#bluebb_img_id{
+		position:absolute;
+		width:26px;
+		height:27px;
+		background-image: url('images_hd/blue.png');
+	}
+	
+	#back_text_id{
+	position:absolute;
+	left:10px;
+	top:0px;
+	color:white;
+	padding: 0px 30px;
+	font-size: 16pt ;
+	font-family: DaxlineLF-Bold;
+	}
+	

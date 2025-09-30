@@ -1,0 +1,223 @@
+{
+	"id": "http://api.reference/playoutnotification.schema",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "the properties of playout notification",
+	"type": "object",
+	"properties": {
+		"playerState": {
+			"type": "object",
+			"description": "Player state of the item playing",
+			"properties": {
+				"playbackState": {
+					"type": "string",
+					"description": "Playback state",
+					"enum": [
+						"STOPPED",
+						"TRANSITIONING",
+						"PLAYING",
+						"PAUSED",
+						"ERROR"
+					]
+				}
+			},
+			"position": {
+				"type": "integer",
+				"description": "The playback position of the content from the beginning"
+			},
+			"playbackSpeed": {
+				"type": "string",
+				"description": "Current playback speed",
+				"enum": [
+					"1",
+					"2",
+					"4",
+					"8",
+					"16",
+					"32",
+					"-1",
+					"-2",
+					"-4",
+					"-8",
+					"-16",
+					"-32",
+					"1/2",
+					"1/4",
+					"1/8",
+					"-1/2",
+					"-1/4",
+					"-1/8"
+				]
+			},
+			"itemType": {
+				"type": "string",
+				"enum": [
+					"LINEARTV",
+					"RECORDING",
+					"DOWNLOADEDVOD",
+					"LINEAROTT",
+					"VODOTT",
+					"REVIEWBUFFER",
+					"CATCHUP",
+					"RESTART",
+					"TIMESHIFT"
+				],
+				"description": "The type of content being played on STB LINEARTV  -> Broadcast content, RECORDING -> Recorded content, DOWNLOADEDVOD -> Downloaded content, LINEAROTT -> Linear OTT from head end, VODOTT -> VOD from head end, REVIEWBUFFER -> Review buffer is being played, CATCHUP -> Catchup content, RESTART -> Restart TV, TIMESHIFT -> Time shift TV"
+			},
+			"endOfFileReached": {
+				"type": "boolean",
+				"description": "Indicates whether End of file has been reached during playback"
+			},
+			"beginOfFileReached": {
+				"type": "boolean",
+				"description": "Indicates whether Begin of file has been reached during rewind"
+			}
+		},
+		"instance": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Unique identifier for this instance"
+				},
+				"resource": {
+					"enum": [
+						"contentInstance"
+					]
+				},
+                "source": {
+                    "enum": [
+                        "ltv",
+                        "vod",
+                        "pvr"
+                        ],
+      "description": "The different sourcess of an contentInstance."
+     },
+    "lastPlayPosition" : {
+      "description" : "The last position, in seconds from the start, that the user got to when viewing this content instance.",
+      "type" : "integer"
+    },                
+    "content": {
+      "description": "The content that this instance is an instance of",
+      "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Content identifier, globally unique"
+    },
+      "resource": {
+      "enum": [
+        "content"
+      ]
+    },
+    "contentType": {
+      "enum": [
+        "standalone",
+        "episode",
+        "season",
+        "show",
+        "group"
+      ],
+      "description": "The type of this content.  Determines if the content has any parent or child relationships to other Content"
+    },
+    "audioLanguages": {
+      "description": "The display strings for the available audio languages for this content.  Note the API will provide the language names in the language of the user profile accessing the API.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "parentalRating": {
+      "description": "The parental rating assigned to this content.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The display string to use to indicate this parental rating.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The value to use for enforcing parental control policies",
+          "type": "integer"
+        }
+      }
+    },  
+    "title": {
+      "type": "string",
+      "description": "The main display title for this content.  For 'episodes' and 'seasons' this will be the 'show' title."
+    },
+    "genres": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The display name for this genre"
+          }
+        }
+      },
+      "description": "A list of the genres associated with this content"
+    },
+    "duration": {
+      "description": "The published duration of this Content in seconds.  Note this may be different from the duration of an instance of this Content, for example a Movie may have a running time of 2 hours, but be scheduled to run for 2 hours 30 mins on a channel with advertising.",
+      "type": "integer"
+    },
+    "synopsis": {
+      "type": "object",
+      "properties": {
+        "short": {
+          "type": "string",
+          "description": "A short form of synopsis to display when Content is displayed in a list, summary or grid view.  Always supplied when synopsis is available.  Note: some Content may have no synopsis"
+        },
+        "long": {
+          "type": "string",
+          "description": "A long form of synopsis to display when Content is displayed in detail.  Only supplied when the Content resource is fetched directly.  Note: some Content may have no synopsis or no long synopsis"
+        }
+      }
+    },
+    "episodeTitle": {
+      "type": "string",
+      "description": "If this is of type 'episode' this will be the title of the episode, if known"
+    },
+    "_links": {
+      "type": "object",
+      "properties": {
+        "self": {
+          "description": "A direct link to this Content.  Always be supplied.",
+          "$ref": "link.json"
+        },
+        "eventBooking": {
+          "description": "If the Content is of type 'episode' or 'standalone' this link will return the event booking.",
+          "$ref": "link.json"
+        },
+        "episodes": {
+					"description" : "If the Content is of type 'episode', 'season' or 'show' this link will return the episodes of the show, optionally filtered by season",
+					"$ref": "link.json"
+        },
+        "seasonBooking": {
+					"description" : "If the Content is of type 'series' or 'show' this link will return the season booking.",
+					"$ref": "link.json"
+        }  
+      }
+    }
+    
+  }
+    }
+			}
+		},
+
+
+
+		"eventType": {
+			"type": "string",
+			"enum": [
+				"ContentPlayoutChanged",
+				"PlayerStateChanged",
+				"VolumeChanged",
+				"AudioTracksAvailable",
+				"TextTracksAvailable",
+				"DialogueDisplayed"
+			]
+		}
+	},
+	"required": ["playerState", "eventType", "instance"]
+}

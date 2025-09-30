@@ -1,0 +1,23 @@
+{
+  "id": "http://api.reference/videoresolution.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Video resolution schema",
+  "type": "object",
+  "properties": {
+    "videoResolution": {
+      "type": "string",
+      "enum": [
+        "1080p",
+        "1080i",
+        "720p",
+        "576p",
+        "auto",
+        "tv_preferred"
+      ],
+      "description": "The resolution of the video"
+    }
+  },
+  "required": [
+    "videoResolution"
+  ]
+}

@@ -1,0 +1,19 @@
+<?base-dir ../../..>
+<?header-dir slim/private/widget/widgetutil/config_xml>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?signature WVMVAL>
+<?hash-case sensitive>
+<?token-item-type TWidgetConfigXMLViewmodesValueInfo>
+
+%struct TWidgetConfigXMLViewmodesValueInfo_ {
+%	TToken fBase;	/* must be the first field */
+%};
+%typedef struct TWidgetConfigXMLViewmodesValueInfo_ TWidgetConfigXMLViewmodesValueInfo;
+
+floating
+all
+application
+fullscreen
+mini
+docked

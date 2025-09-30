@@ -1,0 +1,1 @@
+../../../netfrontadaptationlayer/ui/resources/nds/core/videoguard/CaInfo.js

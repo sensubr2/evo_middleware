@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dm:document xmlns:dm="urn:broadband-forum-org:cwmp:datamodel-1-0" xmlns:dmr="urn:broadband-forum-org:cwmp:datamodel-report-0-1" xmlns:msxsl="urn:schemas-microsoft-com:xslt" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:broadband-forum-org:cwmp:datamodel-1-0 cwmp-datamodel-1-0.xsd urn:broadband-forum-org:cwmp:datamodel-report-0-1 cwmp-datamodel-report.xsd" xmlns:tmns="urn:nds-com:thulium" spec="http://www.nds.com/schemas/cwmp/Cogeco_GW_Model">
+	<!--
+	Import named types defined in TR-106
+	-->
+	<import file="tr-106-1-0-types.xml" spec="urn:broadband-forum-org:tr-106-1-0">
+		<dataType name="IPAddress"/>
+		<dataType name="MACAddress"/>
+	</import>
+	<!--
+  Import standard components and base data model
+  -->
+	<import file="tr-106-1-0.xml" spec="urn:broadband-forum-org:tr-106-1-0">
+		<component name="_DeviceInfo" ref="DeviceInfo"/>
+		<model name="Device:1.0"/>
+	</import>
+	<!--
+	
+	Model definition - generated for Cogeco_GW_Model v.152-->
+	<model name="X_NDS_COMDevice:1.0">
+		<object name="Device." access="readOnly" minEntries="1" maxEntries="1">
+			<description>Top-level object of data model</description>
+            <parameter name="MultiObj1NumberOfEntries" access="readOnly">
+                <description>test param</description>
+                <syntax>
+                    <unsignedInt/>
+                </syntax>
+            </parameter>
+		</object>
+		<object name="Device.DeviceInfo." access="readOnly" minEntries="1" maxEntries="1">
+			<description>For TR-181i1 Device:1 Baseline:1 profile compliance</description>
+			<component ref="DeviceInfo"/>
+            <tmns:tmTag nickname="DEV_INFO" group="DEV_INFO"/>
+		</object>
+		<object name="Device.TestObj1." access="readOnly" minEntries="1" maxEntries="1">
+			<description>test</description>
+			<component ref="TestComp"/>
+            <tmns:tmTag nickname="TEST_OBJ_1" group="TEST_GRP_1"/>
+            <parameter name="Obj1Param1" access="readOnly">
+                <description>test param</description>
+                <syntax>
+                    <unsignedInt/>
+                </syntax>
+                <tmns:tmTag nickname="OBJ1_PARAM1"/>
+            </parameter>
+            <parameter name="Obj1Param2" access="readWrite">
+                <description>test param</description>
+                <syntax>
+                    <unsignedInt/>
+                </syntax>
+                <tmns:tmTag nickname="OBJ1_PARAM2" group="TEST_GRP_1_1"/>
+            </parameter>
+		</object>
+        <object name="Device.TestObj2." access="readOnly" minEntries="1" maxEntries="1">
+			<description>test</description>
+			<component ref="TestComp"/>
+            <tmns:tmTag nickname="TEST_OBJ_2" group="TEST_GRP_2"/>
+            <parameter name="Obj2Param1" access="readOnly">
+                <description>test param</description>
+                <syntax>
+                    <unsignedInt/>
+                </syntax>
+                <tmns:tmTag nickname="OBJ2_PARAM1"/>
+            </parameter>
+		</object>
+        <object name="Device.MultiObj1.{i}." access="readOnly" minEntries="0" maxEntries="unbounded" numEntriesParameter="MultiObj1NumberOfEntries">
+            <tmns:tmTag nickname="MULT_OBJ1" group="MULT_GRP1"/>
+			<description>multi obj test</description>
+            <parameter name="MultiObj1-1NumberOfEntries" access="readOnly">
+                <description>test param</description>
+                <syntax>
+                    <unsignedInt/>
+                </syntax>
+            </parameter>
+		</object>
+        <object name="Device.MultiObj1.{i}.MultiObj1-1.{i}." access="readOnly" minEntries="0" maxEntries="unbounded" numEntriesParameter="MultiObj1-1NumberOfEntries">
+            <tmns:tmTag nickname="MULT_OBJ1_1" group="MULT_GRP1"/>
+			<description>multi obj test</description>
+			<component ref="TestComp"/>
+		</object>
+</model>
+	<!--
+	
+	Component definitions - generated for Cogeco_GW_Components v.152-->
+	<component name="TestComp">
+		<parameter name="TestParam" access="readOnly">
+			<description>test param referred by two objects</description>
+			<syntax>
+				<string>
+					<size minLength="0" maxLength="256"/>
+				</string>
+			</syntax>
+            <tmns:tmTag nickname="COMP_PARAM"/>
+		</parameter>
+    </component>
+	<component name="DeviceInfo">
+		<parameter name="Description" access="readOnly">
+			<description>A full description of the CPE device (human readable string).</description>
+			<syntax>
+				<string>
+					<size minLength="0" maxLength="256"/>
+					<enumeration value="Horizon Gateway CPE"/>
+					<enumeration value="Horizon Interactive CPE"/>
+					<enumeration value="Horizon IP Client CPE"/>
+				</string>
+			</syntax>
+			<tmns:tmTag nickname="DESCRIPTION" />
+		</parameter>
+		<parameter name="DeviceStatus" access="readOnly">
+			<description>Current operational status of the device</description>
+			<syntax>
+				<string>
+					<enumeration value="Up"/>
+					<enumeration value="Initializing"/>
+					<enumeration value="Error"/>
+					<enumeration value="Disabled"/>
+				</string>
+			</syntax>
+		</parameter>
+		<parameter name="HardwareVersion" access="readOnly" forcedInform="true">
+			<description>A string identifying the particular CPE model and version. Format is model_number:model_version</description>
+			<syntax>
+				<string>
+					<size minLength="0" maxLength="64"/>
+				</string>
+			</syntax>
+			<tmns:tmTag nickname="HARDWAREVERSION" />
+		</parameter>
+		<parameter name="ManufacturerOUI" access="readOnly">
+			<description>Organizationally Unique Identifier of the device manufacturer</description>
+			<syntax>
+				<string>
+					<size minLength="6" maxLength="6"/>
+				</string>
+			</syntax>
+			<tmns:tmTag nickname="MANUFACTURER_OUI" />
+		</parameter>
+		<parameter name="Manufacturer" access="readOnly">
+			<description>The manufacturer of the CPE (human readable string).</description>
+			<syntax>
+				<string>
+					<size minLength="0" maxLength="64"/>
+				</string>
+			</syntax>
+			<tmns:tmTag nickname="MANUFACTURER" />
+		</parameter>
+		<parameter name="ModelName" access="readOnly">
+			<description>Model name of the CPE (human readable string).</description>
+			<syntax>
+				<string>
+					<size minLength="0" maxLength="64"/>
+				</string>
+			</syntax>
+			<tmns:tmTag nickname="MODEL" />
+		</parameter>
+		<parameter name="ProductClass" access="readOnly">
+			<description>Used as an identifier of the CPE type
+
+TR-181i1 description:
+Identifier of the class of product for which the serial number applies. That is, for a given manufacturer, this parameter is used to identify the product or class of product over which the SerialNumber parameter is unique.
+This value MUST remain fixed over the lifetime of the device, including across firmware updates.
+Any change would indicate that it's a new device and would therefore require a BOOTSTRAP Inform.</description>
+			<syntax>
+				<string>
+					<size minLength="0" maxLength="64"/>
+					<enumeration value="HZN_GW"/>
+					<enumeration value="HZN_Int"/>
+					<enumeration value="HZN_IPC"/>
+				</string>
+			</syntax>
+			<tmns:tmTag nickname="PRODUCT_CLASS" />
+		</parameter>
+		<parameter name="SerialNumber" access="readOnly">
+			<description>Serial number of the CPE (the id used by the ACS to identify the STB.</description>
+			<syntax>
+				<string>
+					<size minLength="0" maxLength="64"/>
+				</string>
+			</syntax>
+			<tmns:tmTag nickname="SERIAL_NUMBER" />
+		</parameter>
+		<parameter name="SoftwareVersion" access="readOnly" forcedInform="true">
+			<description>Middleware version - Format: STB Software Version:FOS Software Version</description>
+			<syntax>
+				<string/>
+			</syntax>
+			<tmns:tmTag nickname="SOFTWARE_VERSION" />
+		</parameter>
+		<parameter name="UpTime" access="readOnly">
+			<description>Time in seconds since the CPE was last restarted.</description>
+			<syntax>
+				<unsignedInt/>
+			</syntax>
+			<tmns:tmTag nickname="UPTIME" />
+		</parameter>
+	</component>
+</dm:document>

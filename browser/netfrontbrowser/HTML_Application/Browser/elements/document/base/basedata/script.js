@@ -1,0 +1,1 @@
+alert("JavaScript source file loaded OK...", 0);

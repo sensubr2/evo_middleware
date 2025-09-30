@@ -1,0 +1,15 @@
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?signature XMLAITTAT>
+<?hash-case sensitive>
+<?token-item-type TAITXMLAttributeInfo>
+<?dict-hash-size 4>
+
+%struct TAITXMLAttributeInfo_ {
+%	TToken fBase;	/* must be the first field */
+%};
+%typedef struct TAITXMLAttributeInfo_ TAITXMLAttributeInfo;
+
+#xmlns
+Algorithm
+URI

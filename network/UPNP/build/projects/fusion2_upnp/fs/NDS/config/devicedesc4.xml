@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<root xmlns="urn:schemas-upnp-org:device-2-0">
+  <specVersion>
+    <major>2</major>
+    <minor>0</minor>
+  </specVersion>
+  <device>
+    <deviceType>urn:schemas-upnp-org:device:servicedevice:2</deviceType>
+    <friendlyName>UPnP test service device</friendlyName>
+    <manufacturer>NDS corp</manufacturer>
+    <manufacturerURL>http://www.nds.com</manufacturerURL>
+    <modelDescription>UPnP test service device 2.0</modelDescription>
+    <modelName>ServiceDevice</modelName>
+    <modelNumber>1.0</modelNumber>
+    <modelURL>http://www.nds.com/test</modelURL>
+    <serialNumber>123456789001</serialNumber>
+    <UDN>uuid:Upnp-ServiceDevice-1_0-1234567890001</UDN>
+    <UPC>123456789</UPC>
+    <serviceList>
+      <service>
+        <serviceType>urn:schemas-upnp-org:service:servicecontrol:2</serviceType>
+        <serviceId>urn:upnp-org:serviceId:servicecontrol1</serviceId>
+        <controlURL>/upnp/control/servicecontrol1</controlURL>
+        <eventSubURL>/upnp/event/servicecontrol1</eventSubURL>
+        <SCPDURL>/servicecontrolSCPD.xml</SCPDURL>
+      </service>
+      <service>
+        <serviceType>urn:schemas-upnp-org:service:servicepicture:2</serviceType>
+        <serviceId>urn:upnp-org:serviceId:servicepicture1</serviceId>
+        <controlURL>/upnp/picture/servicepicture1</controlURL>
+        <eventSubURL>/upnp/event/servicepicture1</eventSubURL>
+        <SCPDURL>/servicepictureSCPD.xml</SCPDURL>
+      </service>
+    </serviceList>
+   <presentationURL>/tvdevicepres.html</presentationURL>
+</device>
+</root>

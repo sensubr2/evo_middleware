@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type='text/xsl' href='git_repoTestResultFormat.xslt'?><testcase>
+<product>
+    <name>NewCo STB AUTOMATION</name>
+</product>
+<tracelog>Trace_Webkit.txt</tracelog>
+<!--  Following Test are run for perticuler ID tests -->
+<!--<test>
+ <title>Test1</title>
+  <url>http://acid3.acidtests.org/</url>
+  <group>IdText</group>
+  <id>score</id>
+  <value>100</value>
+</test>
+<test>
+  <title>Test2</title>
+  <url>http://html5test.com/</url>
+  <group>IdText</group>
+    <id>score</id>
+  <value>YOUR BROWSER SCORES 476 OUT OF 555 POINTS</value>
+</test>-->
+<test>
+  <title>Test3</title>
+  <url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/location/hash.htm</url>
+  <group>IdText</group>
+  <id>result</id>
+  <value>#part2</value>
+</test>
+<test>
+  <title>Test4</title>
+  <url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/availheight.htm</url>
+   <group>IdText</group>
+   <id>result</id>
+  <value>720</value>
+</test>
+<test>
+<title>Test5</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/location/host.htm</url>
+ <group>IdText</group>
+ <id>result</id>
+  <value>10.197.35.239</value>
+</test>
+<test>
+<title>Test6</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/availheight.htm</url>
+ <group>IdText</group>
+ <id>result</id>
+  <value>720</value>
+</test>
+<test>
+<title>Test7</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/availwidth.htm</url>
+ <group>IdText</group>
+ <id>result</id>
+  <value>1280</value>
+</test>
+<test>
+<title>Test8</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/colordepth.htm</url>
+ <group>IdText</group>
+ <id>result</id>
+  <value>24</value>
+</test>
+<test>
+<title>Test9</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/height.htm</url>
+ <group>IdText</group>
+ <id>result</id>
+  <value>720</value>
+</test>
+<test>
+<title>Test10</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/pixeldepth.htm</url>
+ <group>IdText</group>
+ <id>result</id>
+  <value>24</value>
+</test>
+<test>
+<title>Test11</title>
+<url>http://10.197.35.239/webscape/netfront/HTML_Application/Browser/dom/dom_objects/screen/width.htm</url>
+ <group>IdText</group>
+ <id>result</id>
+ <value>1280</value>
+</test>
+<test>
+<title>Test12</title>
+<url>http://10.197.35.239/webscape/Suraj/CSS.html</url>
+ <group>CSSElementPropTest</group>
+ <case id="div1" property="font-size" value1="50px" value2="rgba(255, 0, 0, 1)" value3="center" value4="normal" />
+</test>
+<test>
+<title>Test13</title>
+<url>http://10.197.35.239/webscape/Suraj/CSS.html</url>
+ <group>CSSClassPropTest</group>
+ <case class="margin" margin-top="100px" margin-bottom="100px" margin-right="50px" margin-left="50px" font-weight="900" width="95px" height="84px" border-style="solid" border-width="10px" border-left-color="rgba(0, 255, 0, 1)" border-right-color="rgba(0, 0, 255, 1)" border-bottom-color="rgba(255, 0, 255, 1)" border-top-color="rgba(192, 192, 192, 1)" line-height="16px" border-width1="10px" vertical-align="text-top" white-space="nowrap" text-decoration="underline solid rgb(0, 0, 0)" border-radius="25px"/>
+</test>
+<test>
+ <title>Test14</title>
+  <url>http://10.197.35.239/webscape/webkit/ndsserver/memory/windowclose.html</url>
+  <group>IMAGEtest</group>
+  <id>bgImage</id>
+  <value>true</value>
+</test>
+<test>
+<title>Test15</title>
+<url>http://10.197.35.239/webscape/webkit/ndsserver/css3/transition/delay/004.html</url>
+ <group>IdText</group>
+ <id>result</id>
+ <value>PASS if the transition was seen</value>
+</test>
+<test>
+<title>Test16</title>
+<url>http://10.197.35.239/webscape/webkit/ndsserver/css3/transition/delay/005.html</url>
+ <group>IdText</group>
+ <id>result</id>
+ <value>PASS if the transition was seen</value>
+</test>
+<test>
+<title>Test17</title>
+<url>http://10.197.35.239/webscape/webkit/ndsserver/css3/transition/delay/005.html</url>
+ <group>IdText</group>
+ <id>result</id>
+ <value>PASS if the transition was seen</value>
+</test>
+<test>
+ <title>Test18</title>
+  <url>http://10.197.35.239/webscape/netfront/ndsalderney/css3/css3test.com/index.html</url>
+  <group>IdText</group>
+  <id>score</id>
+  <value>63%</value>
+</test>
+<test>
+ <title>Test19</title>
+  <url>http://10.197.35.239/webscape/Suraj/flexbox.html</url>
+  <group>flexscreenshot</group>
+  <id>flex-main-container</id>
+ <value>true</value>
+</test>
+<test>
+<title>Test20</title>
+<url>http://10.197.35.239/webscape/Suraj/SetTransparent.html</url>
+<group>SetTransparent</group>
+<id>flex-main-container</id>
+<value>true</value>
+</test>
+<test>
+<title>Test21</title>
+<url>http://10.197.35.239/webscape/Suraj/font-test</url>
+<group>FontTest</group>
+<id>root-element</id>
+<value>true</value>
+</test>
+</testcase>

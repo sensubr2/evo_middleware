@@ -1,0 +1,54 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 15/10/2002
+	FILE: index.htm
+	PURPOSE: HTML iADK  Suite
+	ADDITIONAL INFO: -
+-->
+<SCRIPT TYPE="text/javascript">
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+function applyFocus() {
+	document.all["menuId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.12. Lists & List Items</H1>
+
+<P>1.1.12.1. <A id="menuId" HREF="ul/index.htm">Unordered Lists (UL and LI Tags)</A><BR>
+1.1.12.2. <A HREF="dl/index.htm">Definition Lists (DL, DT and DD Tags)</A><BR>
+1.1.12.3. <A HREF="dir/index.htm">Directory Lists (DIR and LI Tags)</A><BR>
+1.1.12.4. <A HREF="menu/index.htm">Menu Lists (MENU and LI Tags)</A><BR>
+1.1.12.5. <A HREF="ol/index.htm">Ordered Lists (OL and LI Tags)</A></P>
+
+<P>Return to <A HREF="../index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

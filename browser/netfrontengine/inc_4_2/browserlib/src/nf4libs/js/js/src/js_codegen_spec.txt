@@ -1,0 +1,3694 @@
+/* -*- mode: c; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * vim: set ft=c sw=4 sts=4 sta et :
+ *
+ * Copyright(c) 2007-2008 ACCESS CO., LTD. All rights reserved.
+ *
+ */
+
+/** code
+ */
+{
+
+    sii_enum (jsFCodeGen_ERefType) {
+        jsFCodeGen_REFTYPE_NONE,
+        jsFCodeGen_REFTYPE_LOCAL,
+        jsFCodeGen_REFTYPE_IDENT,
+        jsFCodeGen_REFTYPE_DOT,
+        jsFCodeGen_REFTYPE_BRACKET,
+        jsFCodeGen_REFTYPE_NOTREF,
+        jsFCodeGen_NREFTYPES
+    };
+
+    static jsFCellLambda *
+    jsFCodeGen_CloseFrame(jsFCodeGen *self, jsFSyntaxNode *in_node)
+    {
+        jsFCodeGenFrame *frame;
+        jsFCellLambda *lambda;
+#ifdef SII_CONFIG_JS_USE_TRACE
+        jsFCellString *cs;
+#endif
+
+        /* SII_D(jsFLocalVarSpecTable_DebugDump(&self->fCurrentLambda->fLocalVarSpecTable)); */
+        frame = self->fCurrentCodeGenFrame;
+        SII_ASSERT(frame->fLambda == self->fCurrentLambda);
+        @vmcode_to frame->fLambda $ Return $ in_node->fNodeType != jsFSyntaxNode_TYPE_PROGRAM $ jsFExecContext_PSEUDO_VARSLOT_FOR_VOID_FUNCTION;
+#ifdef SII_CONFIG_JS_USE_JIT
+        frame->fLambda->fIRBuffer = jsFState_AllocGlobalItem(self->fState, sii_sizeof(*frame->fLambda->fIRBuffer) * jsFCodeBuffer_CurrentLength(&frame->fLambda->fCodeBuffer));
+        if (!frame->fLambda->fIRBuffer)
+            return sii_nil;
+        frame->fLambda->fIRBufferLength = jsFCodeBuffer_CurrentLength(&frame->fLambda->fCodeBuffer);
+        sii_memcpy(frame->fLambda->fIRBuffer, frame->fLambda->fCodeBuffer.fBuffer, sii_sizeof(*frame->fLambda->fIRBuffer) * frame->fLambda->fIRBufferLength);
+#endif
+        jsFCodeBuffer_OptimizeOpCode(&frame->fLambda->fCodeBuffer);
+        if (!jsFCellLambda_AllocPropertyInlineCache(frame->fLambda, self->fState, frame->fPropertyInlineCacheCount))
+            return sii_nil;
+        frame->fLambda->fNVarSlots = frame->fNVarSlots;
+#ifdef SII_CONFIG_JS_USE_JIT
+        jsFCellLambda_AOTCompile(frame->fLambda);
+          /* Ugh!: should be progressive */ /* Ugh!: should see return value */
+#endif
+#ifdef SII_CONFIG_JS_USE_TRACE
+        if (in_node->fNodeValue && in_node->fNodeValue->fTokenType == jsFSyntaxToken_TYPE_IDENT) {
+            cs = jsFSyntaxNode_IdentifierValue(in_node);
+        } else {
+            cs = jsFState_StockIdent(self->fState, SII_VCID_JSID_empty_string); /* Ugh!: should set source file name and line nunber (?) */
+        }
+        if (!cs)
+            return sii_nil;
+        SII_ASSERT(!frame->fLambda->fTraceName);
+        frame->fLambda->fTraceName = cs;
+#endif
+#ifdef SII_CONFIG_DEBUG
+        SII_ASSERT(!frame->fLambda->fDebugName);
+        if (in_node->fNodeValue && in_node->fNodeValue->fTokenType == jsFSyntaxToken_TYPE_IDENT)
+            frame->fLambda->fDebugName = jsFSyntaxNode_IdentifierValue(in_node);
+#endif
+        lambda = frame->fLambda;
+        jsFCodeGen_ExitFrame(self);
+        if (!jsFCellLambda_Truncate(lambda, self->fState)) {
+            return sii_nil;
+        }
+        return lambda;
+    }
+
+    static sii_bool
+    jsFCodeGen_CloseLabels(jsFCodeGen *self, jsFSyntaxNode *in_node, jsFLabelInfo *in_target)
+    {
+        sii_int i, pc;
+        jsFLabelInfo *labelinfo;
+
+        for (i = self->fCurrentCodeGenFrame->fLabelStack.fCurrentLength - 1; i >= 0; --i) {
+            labelinfo = &self->fCurrentCodeGenFrame->fLabelStack.fBuffer[i];
+            if (labelinfo == in_target)
+                break;
+            if (labelinfo->fLabelInfoFlag & jsFLabelInfo_FLAG_HAS_FINALLY) {
+                SII_ASSERT(labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_TRY_CATCH);
+                @get_vm_pc => pc;
+                @vmcode CallFinally $ labelinfo->u.TryCatch.fCallFinallyList $ labelinfo->u.TryCatch.fFinallyReturnAddressVarSlot;
+                labelinfo->u.TryCatch.fCallFinallyList = pc;
+            }
+            if (labelinfo->fLabelInfoFlag & jsFLabelInfo_FLAG_HAS_SCOPE) {
+                if (labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_CATCH) {
+                    @vmcode ExitCatch;
+                } else {
+                    SII_ASSERT(labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_WITH);
+                    @vmcode ExitWith;
+                }
+            }
+        }
+        return sii_true;
+    }
+
+    static sii_bool
+    jsFCodeGen_WriteGlobalPutOrMov(jsFCodeGen *self, jsFSyntaxNode *in_node, sii_int in_dest_index, sii_int in_c, sii_int in_k)
+    {
+        if (self->fCurrentCodeBuffer->fGlobalRefBuffer) {
+       
+            @vmcode GlobalPut $ in_dest_index $ in_c $ in_k;
+
+        } else {
+
+            @vmcode Mov $ in_dest_index $ in_c;
+
+        }
+        return sii_true;
+    }
+}
+
+/** handler
+ *  PROGRAM
+ */
+{
+    {
+        if (!jsFCodeGen_EnterFrame(self, self->fProgram->fEvalAs, sii_true))
+            return sii_false;
+        if (!jsFCodeGen_MakeLocalVarTable(self, in_tree, in_node))
+            return sii_false;
+        if (self->fProgram->fEvalAs == jsFExecContext_TYPE_EVAL) {
+            /* to avoid local variable optimization in top level program of eval() */
+            self->fCurrentCodeGenFrame->fAdditionalScopeCount = 1;
+        }
+    }
+    @for (in_node/[*]) {
+        @call_handler;
+    }
+    {
+        jsFCellLambda *lambda;
+
+        lambda = jsFCodeGen_CloseFrame(self, in_node);
+        if (!lambda)
+            return sii_false;
+        self->fGeneratedLambda = lambda;
+#ifndef SII_CONFIG_JS_DISABLE_SOURCE_TEXT
+        jsFProgram_DeleteFunctionSourceCode(jsFCodeGen_Program(self));
+#endif
+    }
+}
+
+/** handler
+ *  SOURCE_ELEMENT_LIST
+ */
+{
+    @for (in_node/[*]) {
+        @call_handler => <sii_int>s;
+        {
+            if (in_h->fIterator->fNodeType == jsFSyntaxNode_TYPE_EXPRESSION) {
+                if (jsFCodeGen_CurrentFrame(self)->fIsProgram) {
+                    @vmcode SetStatementValue $ s;
+                }
+                @free_varslot s;
+            }
+        }
+    }
+}
+
+/** handler
+ *  SOURCE_ELEMENT
+ */
+{
+    {
+        SII_ASSERT_MSG(sii_false, "This SOURCE_ELEMENT node is not used.");
+    }
+}
+
+/** handler
+ *  EXPRESSION
+ *      assert_num_children +
+ */
+{
+    @for (in_node/[+]) {
+        @call_handler => <sii_int> s;
+        {
+            if (jsFSyntaxTree_Next(in_tree, in_h->fIterator)) {
+                @free_varslot s;
+            } else {
+                @return s;
+            }
+        }
+    }
+}
+
+/** handler
+ *  EMPTY_EXPRESSION
+ *      assert_num_children 0
+ */
+{
+    {
+    }
+}
+
+/** handler
+ *  MEMBER_EXPRESSION
+ *      assert_num_children 0
+ */
+{
+    {
+        sii_int k, index, dest;
+        sii_double x, frac, integra;
+
+        SII_ASSERT(in_node->fNodeValue);
+        @alloc_varslot => dest;
+        switch (in_node->fNodeValue->fTokenType) {
+        case jsFSyntaxToken_TYPE_IDENT:
+            @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+            if (self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0) {
+                @find_local_var jsFSyntaxNode_IdentifierValue(in_node) => index;
+                if (index != -1) {
+                    if (self->fCurrentCodeBuffer->fGlobalRefBuffer) {
+                        @vmcode GlobalGet $ dest $ index $ k;
+                    } else {
+                        @free_varslot dest;
+                        @return jsFState_SetLocalVariableVarSlotFlag(index);
+                    }
+                } else {
+                    if (self->fCurrentCodeGenFrame->fUseInlineCache) {
+                        @vmcode Get $ dest $ k $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++;
+                    } else {
+                        @vmcode Get $ dest $ k $ jsFPropertyCache_INVALID_ENTRY;
+                    }
+                }
+            } else {
+                @vmcode Get $ dest $ k $ jsFPropertyCache_INVALID_ENTRY;
+            }
+            break;
+        case jsFSyntaxToken_TYPE_LIT_STRING:
+            @new_const_string jsFSyntaxNode_StringValue(in_node) => k;
+            @vmcode LoadK $ dest $ k;
+            break;
+        case jsFSyntaxToken_TYPE_LIT_NUMBER:
+            x = jsFSyntaxNode_NumberValue(in_node);
+            frac = jsFMath_modf(x, &integra);
+            if (frac == 0.0 && SII_JS_INT_MIN <= x && x <= SII_JS_INT_MAX) {
+                @vmcode LoadInt $ dest $ sii_numeric_cast(sii_int, integra);
+            } else {
+                @new_const_number jsFSyntaxNode_NumberValue(in_node) => k;
+                @vmcode LoadK $ dest $ k;
+            }
+            break;
+        }
+        @return dest;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  MEMBER_EXPRESSION_AsThis
+ *      assert_num_children 0
+ */
+{
+    {
+        sii_int k, index, dest_func, dest_this;
+
+        @alloc_varslot => dest_func;
+        @alloc_varslot => dest_this;
+        @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+        if (self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0) {
+            @find_local_var jsFSyntaxNode_IdentifierValue(in_node) => index;
+            if (index != -1) {
+                if (self->fCurrentCodeBuffer->fGlobalRefBuffer) {
+                    @vmcode GlobalGetAsThis $ dest_func $ dest_this $ index $ k;
+                } else {
+                    @vmcode MovAsThis $ dest_func $ dest_this $ index;
+                }
+            } else {
+                if (self->fCurrentCodeGenFrame->fUseInlineCache) {
+                    @vmcode GetAsThis $ dest_func $ dest_this $ k $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++;
+                } else {
+                    @vmcode GetAsThis $ dest_func $ dest_this $ k $ jsFPropertyCache_INVALID_ENTRY;
+                }
+            }
+        } else {
+            @vmcode GetAsThis $ dest_func $ dest_this $ k $ jsFPropertyCache_INVALID_ENTRY;
+        }
+        @return dest_func $ dest_this;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  NEW_EXPRESSION
+ *      assert_num_children 1 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <sii_int> dest;
+    @var <sii_int> dest_candidate;
+    @var <sii_int> ctor;
+    {
+        sii_int n;
+
+        n = jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        if (n == 1)
+            VAR->child_node[1] = sii_nil;
+    }
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->ctor;
+        {
+            @load_to_temporary_varslot VAR->ctor;  /* Ugh!: Load VAR->ctor to temporary varslot since this value will be used to set self->fCurrentCodeGenFrame->fNextFreeVarSlot */
+            if (!VAR->child_node[1]) {
+                @goto construct;
+            }
+        }
+    }
+    @for (@next) {
+        @call_handler;
+    }
+ construct:
+    {
+        jsFSyntaxNode *arg_list;
+        sii_int nargs;
+
+        arg_list = jsFSyntaxTree_Next(in_tree, jsFSyntaxTree_FirstChild(in_tree, in_node));
+        nargs = arg_list ? jsFSyntaxTree_CountChildren(in_tree, arg_list) : 0;
+#ifdef SII_CONFIG_JS_USE_TRACE
+        if (self->fState->fTraceProc) {
+            @vmcode TraceEnterFunction $ VAR->ctor;
+        }
+#endif
+        @vmcode New $ VAR->ctor $ nargs;
+        self->fCurrentCodeGenFrame->fNextFreeVarSlot = VAR->ctor + 1;  /* Ugh!: */
+#ifdef SII_CONFIG_JS_USE_TRACE
+        if (self->fState->fTraceProc) {
+            @vmcode TraceExitFunction;
+        }
+#endif
+        @vmcode NewAdjust $ VAR->dest $ VAR->ctor;
+        @free_varslot VAR->ctor;
+        @return VAR->dest;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  BLOCK
+ *      assert_num_children 0 1
+ */
+{
+    @for (in_node/[*]) {
+        @call_handler;
+    }
+}
+
+/** handler
+ *  STATEMENT
+ *      assert_num_children 1
+ */
+{
+    @for (in_node/[0]) {
+        @call_handler => <sii_int> s;
+        {
+            if (in_h->fIterator->fNodeType == jsFSyntaxNode_TYPE_EXPRESSION) {
+                if (jsFCodeGen_CurrentFrame(self)->fIsProgram) {
+                    @vmcode SetStatementValue $ s;
+                }
+                @free_varslot s;
+            }
+        }
+    }
+}
+
+/** handler
+ *  STATEMENT_LIST
+ */
+{
+    @for (in_node/[*]) {
+        @call_handler => <sii_int> s;
+        {
+            if (in_h->fIterator->fNodeType == jsFSyntaxNode_TYPE_EXPRESSION) {
+                if (jsFCodeGen_CurrentFrame(self)->fIsProgram) {
+                    @vmcode SetStatementValue $ s;
+                }
+                @free_varslot s;
+            }
+        }
+    }
+}
+
+/** handler
+ *  EMPTY_STATEMENT
+ *      assert_num_children 0
+ */
+{
+    {
+    }
+}
+
+/** handler
+ *  FPARAM_LIST
+ */
+{
+    @for (in_node/[*]) {
+        @call_handler;
+    }
+}
+
+/** handler
+ *  FPARAM
+ *      assert_num_children 0
+ */
+{
+    {
+        if (!jsFCodeGen_AddFormalParam(self, jsFSyntaxNode_IdentifierValue(in_node)))
+            return sii_false;
+    }
+}
+
+/** handler
+ *  SOURCECODE
+ *      assert_num_children 0
+ */
+{
+    {
+    }
+}
+
+
+/** handler
+ *  FUNC_DEF
+ *      assert_num_children 1 2 3
+ */
+{
+    {
+        if (!jsFCodeGen_EnterFrame(self, jsFExecContext_TYPE_FUNCTION, self->fCurrentCodeGenFrame->fUseInlineCache && self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0))
+            return sii_false;
+        if (!jsFCodeGen_MakeLocalVarTable(self, in_tree, in_node))
+            return sii_false;
+        if (!jsFCodeGen_GenFunctionSourceCode(self, in_tree, in_node))
+            return sii_false;
+        jsFCodeGen_AllocVarSlotsForLocalVars(self);
+    }
+    @for (in_node/[*]) {
+        @call_handler;
+    }
+    {
+        jsFCellLambda *lambda;
+        sii_int k_lambda, k, s, index;
+
+        jsFCodeGen_FreeVarSlotsForLocalVars(self);
+        lambda = jsFCodeGen_CloseFrame(self, in_node);
+        if (!lambda)
+            return sii_false;
+        if (!self->fCurrentCodeGenFrame || self->fCurrentCodeGenFrame->fAdditionalScopeCount - (self->fProgram->fEvalAs == jsFExecContext_TYPE_EVAL ? 1 : 0) == 0) {
+            if (!jsFCodeGen_AppendLambdaToTable(self, jsFSyntaxNode_IdentifierValue(in_node), lambda))
+                return sii_false;
+        } else {
+            if (!jsFCodeGen_AppendLambdaToTable(self, sii_nil, lambda))
+                return sii_false;
+
+            @new_const_lambda lambda => k_lambda;
+            @alloc_varslot => s;
+            @vmcode NewFuncLambda $ s $ k_lambda;
+                /* Ugh!: Named? */
+            @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+            @find_local_var jsFSyntaxNode_IdentifierValue(in_node) => index;
+            SII_ASSERT_MSG(index != -1, "var name must be local variable.");
+            if (!jsFCodeGen_WriteGlobalPutOrMov(self, in_node, index, s, k))
+                return sii_false;
+            @free_varslot s;
+        }
+    }
+}
+
+/** handler
+ *  FUNC_EXPRESSION
+ *      assert_num_children 1 2 3
+ */
+{
+    @var <sii_int> is_named;
+    {
+        VAR->is_named = (in_node->fNodeValue != sii_nil);
+        if (!jsFCodeGen_EnterFrame(self, jsFExecContext_TYPE_FUNCTION, self->fCurrentCodeGenFrame->fUseInlineCache && !VAR->is_named))
+            return sii_false;
+        if (!jsFCodeGen_MakeLocalVarTable(self, in_tree, in_node))
+            return sii_false;
+        if (!jsFCodeGen_GenFunctionSourceCode(self, in_tree, in_node))
+            return sii_false;
+        jsFCodeGen_AllocVarSlotsForLocalVars(self);
+    }
+    @for (in_node/[*]) {
+        @call_handler;
+    }
+    {
+        jsFCellLambda *lambda;
+        sii_int k_lambda, k_name, dest;
+
+        jsFCodeGen_FreeVarSlotsForLocalVars(self);
+        lambda = jsFCodeGen_CloseFrame(self, in_node);
+        if (!lambda)
+            return sii_false;
+        if (!jsFCodeGen_AppendLambdaToTable(self, sii_nil, lambda))
+            return sii_false;
+
+        @new_const_lambda lambda => k_lambda;
+        @alloc_varslot => dest;
+        if (VAR->is_named) {
+            SII_ASSERT(in_node->fNodeValue && in_node->fNodeValue->fTokenType == jsFSyntaxToken_TYPE_IDENT);
+            @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k_name;
+            @vmcode NewNamedFuncLambda $ dest $ k_lambda $ k_name;
+        } else {
+            @vmcode NewFuncLambda $ dest $ k_lambda;
+        }
+        @return dest;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ARGUMENT_LIST
+ */
+{
+    @var <sii_int> s;
+    @for (in_node/[*]) {
+        @call_handler => VAR->s;
+        {
+            @load_to_temporary_varslot VAR->s;  /* Write omitted RLocalGet here, because CALL_EXPRESSION which is the parent of this node expects that this node to be evaluated as in stack mode. */
+        }
+    }
+}
+
+/** handler
+ *  ELISION
+ *      assert_num_children 0
+ */
+{
+    {
+        SII_ASSERT_MSG(sii_false, "Never visited");
+    }
+}
+
+/** handler
+ *  ELISION_LIST
+ */
+{
+    {
+        @return jsFSyntaxTree_CountChildren(in_tree, in_node);
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ARRAY_LITERAL
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_word> index;
+    @var <sii_word> child_count;
+    {
+        VAR->child_count = 0;
+    }
+    @for (in_node/[*]) {
+        @call_alternative ChildOfARRAY_LITERAL => <sii_word> k;
+        {
+            VAR->child_count += k;
+        }
+    }
+    {
+        @alloc_varslot => VAR->dest;
+        @vmcode NewArrayObj $ VAR->dest $ VAR->child_count;
+        VAR->index = 0;
+    }
+    @for (in_node/[*]) {
+        @call_handler => <sii_int> c_or_elision_num;
+        {
+            if (in_h->fIterator->fNodeType == jsFSyntaxNode_TYPE_ELISION_LIST) {
+                VAR->index += c_or_elision_num;
+            } else {
+                @vmcode PutArray $ VAR->dest $ VAR->index++ $ c_or_elision_num;
+                @free_varslot c_or_elision_num;
+            }
+        }
+    }
+    {
+        @return VAR->dest;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ChildOfARRAY_LITERAL
+ *      alternative
+ */
+{
+    {
+        if (in_node->fNodeType == jsFSyntaxNode_TYPE_ELISION_LIST) {
+            @return jsFSyntaxTree_CountChildren(in_tree, in_node);
+        } else {
+            @return 1;
+        }
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  IF_STATEMENT
+ *      assert_num_children 2 3
+ */
+{
+    @var <jsFSyntaxNode *> child_node[3];
+    @var <sii_int> pc_of_jump_at_if;
+    @var <sii_int> pc_of_jump_at_else;
+    {
+        sii_int n;
+
+        n = jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        if (n == 3) {
+            @goto if_then_else;
+        }
+    }
+    @for (VAR->child_node[0]) {
+        @call_handler => <sii_int> s;
+        {
+            @vmcode JumpFalse $ -1 $ s;
+            @get_last_pc => VAR->pc_of_jump_at_if;
+            @free_varslot s;
+        }
+    }
+    @for (VAR->child_node[1]) {
+        @call_handler;
+        {
+            sii_int pc;
+
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_jump_at_if $ pc;
+            @return;
+            @suppress_return_insertion;
+        }
+    }
+ if_then_else:
+    @for (VAR->child_node[0]) {
+        @call_handler => <sii_int> s;
+        {
+            @vmcode JumpFalse $ -1 $ s;
+            @get_last_pc => VAR->pc_of_jump_at_if;
+            @free_varslot s;
+        }
+    }
+    @for (VAR->child_node[1]) {
+        @call_handler;
+        {
+            sii_int pc;
+
+            @vmcode Jump $ -1;
+            @get_last_pc => VAR->pc_of_jump_at_else;
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_jump_at_if $ pc;
+        }
+    }
+    @for (VAR->child_node[2]) {
+        @call_handler;
+        {
+            sii_int pc;
+
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_jump_at_else $ pc;
+        }
+    }
+}
+
+/** handler
+ *  DO_STATEMENT
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> pc_of_loop_start;
+    @for (in_node/[0]) {
+        {
+            @push_label_for_loop in_node;
+            @get_vm_pc => VAR->pc_of_loop_start;
+        }
+        @call_handler;
+        {
+            @continues_join_here;
+        }
+    }
+    @for (@next) {
+        @call_handler => <sii_int> s;
+        {
+            @vmcode JumpTrue $ VAR->pc_of_loop_start $ s;
+            @free_varslot s;
+            @pop_label;
+        }
+    }
+}
+
+/** handler
+ *  WHILE_STATEMENT
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> pc_of_loop_start;
+    @var <sii_int> pc_of_loop_break;
+    @for (in_node/[0]) {
+        {
+            @push_label_for_loop in_node;
+            @get_vm_pc => VAR->pc_of_loop_start;
+        }
+        @call_handler => <sii_int> s;
+        {
+            @vmcode JumpFalse $ -1 $ s;
+            @get_last_pc => VAR->pc_of_loop_break;
+            @free_varslot s;
+        }
+    }
+    @for (@next) {
+        @call_handler;
+        {
+            sii_int pc;
+
+            @continues_join_here;
+            @vmcode Jump $ VAR->pc_of_loop_start;
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_loop_break $ pc;
+            @pop_label;
+        }
+    }
+}
+
+/** handler
+ *  FOR_STATEMENT
+ *      assert_num_children 3 4
+ */
+{
+    @var <jsFSyntaxNode *> child_node[4];
+    @var <sii_int> pc_of_loop_start;
+    @var <sii_int> pc_of_loop_break;
+    {
+        sii_int n;
+        jsFSyntaxNode *child[4];
+
+        @push_label_for_loop in_node;
+        n = jsFSyntaxTree_Children(in_tree, in_node, child, SII_ARRAYSIZE(VAR->child_node));
+        if (n == 3) {
+            VAR->child_node[0] = sii_nil;
+            VAR->child_node[1] = child[0];
+            VAR->child_node[2] = child[1];
+            VAR->child_node[3] = child[2];
+            @get_vm_pc => VAR->pc_of_loop_start;
+            @goto cond;
+        } else {
+            VAR->child_node[0] = child[0];
+            VAR->child_node[1] = child[1];
+            VAR->child_node[2] = child[2];
+            VAR->child_node[3] = child[3];
+        }
+    }
+    @for (VAR->child_node[0]) {
+        @call_handler => <sii_int> s;
+        {
+            if (in_h->fIterator->fNodeType == jsFSyntaxNode_TYPE_EXPRESSION) {
+                @free_varslot s;
+            }
+            @get_vm_pc => VAR->pc_of_loop_start;
+        }
+    }
+ cond:
+    @for (VAR->child_node[1]) {
+        @call_handler => <sii_int> s;
+        {
+            if (in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_EMPTY_EXPRESSION) {
+                @vmcode JumpFalse $ -1 $ s;
+                @get_last_pc => VAR->pc_of_loop_break;
+                @free_varslot s;
+            } else {
+                VAR->pc_of_loop_break = jsFCodeGen_JUMPADDR_INVALID;
+            }
+        }
+    }
+    @for (VAR->child_node[3]) {
+        @call_handler;
+        {
+            @continues_join_here;
+        }
+    }
+    @for (VAR->child_node[2]) {
+        @call_handler => <sii_int> s;
+        {
+            sii_int pc;
+
+            if (in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_EMPTY_EXPRESSION) {
+                @free_varslot s;
+            }
+            @vmcode Jump $ VAR->pc_of_loop_start;
+            if (VAR->pc_of_loop_break != jsFCodeGen_JUMPADDR_INVALID) {
+                @get_vm_pc => pc;
+                @set_jump_dest_at VAR->pc_of_loop_break $ pc;
+            }
+            @pop_label;
+        }
+    }
+}
+
+/** handler
+ *  FOR_IN_STATEMENT
+ *      assert_num_children 3
+ */
+{
+    @var <jsFSyntaxNode *> child_node[3];
+    @var <sii_int> pc_of_loop_start;
+    @var <sii_int> pc_of_loop_break;
+    @var <sii_int> pix;
+    @var <sii_int> prop;
+    {
+        @push_label_for_loop in_node;
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        @alloc_varslot => VAR->pix;
+    }
+    @for (VAR->child_node[1]) {
+        @call_handler => <sii_int> s;
+        {
+            @vmcode EnumPropHead $ VAR->pix $ s;
+            @get_vm_pc => VAR->pc_of_loop_start;
+            @realloc_varslot => s;     /* Allocate varslot if s is not allocated one, in other words it is encoded */
+            @vmcode EnumPropValid $ s $ VAR->pix;
+            @vmcode JumpFalse $ -1 $ s;
+            @get_last_pc => VAR->pc_of_loop_break;
+            @free_varslot s;
+            @alloc_varslot => VAR->prop;
+        }
+    }
+    @for (VAR->child_node[0]) {
+        @call_alternative LeftHandSideExpression => <jsFCodeGen_ERefType> reftype, <sii_int> k, <sii_int> s1, <sii_int> s2;
+        {
+            @vmcode EnumPropPeek $ VAR->prop $ VAR->pix;
+            switch (reftype) {
+            case jsFCodeGen_REFTYPE_LOCAL:
+                if (!jsFCodeGen_WriteGlobalPutOrMov(self, in_node, k, VAR->prop, s1))
+                    return sii_false;
+                break;
+            case jsFCodeGen_REFTYPE_IDENT:
+                if (self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0) {
+                    if (self->fCurrentCodeGenFrame->fUseInlineCache) {
+                        @vmcode Put $ k $ VAR->prop $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++;
+                    } else {
+                        @vmcode Put $ k $ VAR->prop $ jsFPropertyCache_INVALID_ENTRY;
+                    }
+                } else {
+                    @vmcode Put $ k $ VAR->prop $ jsFPropertyCache_INVALID_ENTRY;
+                }
+                break;
+            case jsFCodeGen_REFTYPE_DOT:
+                @vmcode PutPropK $ s1 $ k $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++ $ VAR->prop $ VAR->prop;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_BRACKET:
+                @vmcode PutProp $ s1 $ s2 $ VAR->prop $ VAR->prop;
+                @free_varslot s2;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_NOTREF:
+                @alloc_varslot => s1;
+                @vmcode LoadNull $ s1;
+                @vmcode Throw $ s1;
+                @free_varslot s1;
+                break;
+            }
+            @free_varslot VAR->prop;
+        }
+    }
+    @for (VAR->child_node[2]) {
+        @call_handler;
+        {
+            sii_int pc;
+
+            @continues_join_here;
+            @vmcode EnumPropNext $ VAR->pix;
+            @vmcode Jump $ VAR->pc_of_loop_start;
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_loop_break $ pc;
+            @pop_label;
+            @free_varslot VAR->pix;
+        }
+    }
+}
+
+/** handler
+ *  LeftHandSideExpression
+ *      alternative
+ */
+{
+    {
+        sii_int k, n, index;
+        sii_bool islocal;
+
+        switch (in_node->fNodeType) {
+        case jsFSyntaxNode_TYPE_BRACKET_PROPERTY:
+            @jump BRACKET_PROPERTY_AsRef;
+            break;
+        case jsFSyntaxNode_TYPE_DOT_PROPERTY:
+            @jump DOT_PROPERTY_AsRef;
+            break;
+        case jsFSyntaxNode_TYPE_MEMBER_EXPRESSION:
+            if (in_node->fNodeValue->fTokenType == jsFSyntaxToken_TYPE_IDENT) {
+                index = 0;                    /* dummy */
+                if (self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0) {
+                    @find_local_var jsFSyntaxNode_IdentifierValue(in_node) => index;
+                    if (index != -1) {
+                        islocal = sii_true;
+                    } else {
+                        islocal = sii_false;
+                    }
+                } else {
+                    islocal = sii_false;
+                }
+                @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+                if (islocal) {
+                    @return jsFCodeGen_REFTYPE_LOCAL $ index $ k;
+                } else {
+                    @return jsFCodeGen_REFTYPE_IDENT $ k;
+                }
+            } else {
+                @return_compile_error SYNTAX $ SyntaxError_InvalidLHSExpression;
+            }
+            break;
+        case jsFSyntaxNode_TYPE_EXPRESSION:
+            n = jsFSyntaxTree_CountChildren(in_tree, in_node);
+            if (n == 1) {
+                @goto assignment_chain;
+            } else {
+                @return_compile_error SYNTAX $ SyntaxError_InvalidLHSExpression;
+            }
+            break;
+        case jsFSyntaxNode_TYPE_CALL_EXPRESSION:
+            @goto function_call;
+            break;
+        default:
+            @return_compile_error SYNTAX $ SyntaxError_InvalidLHSExpression;
+            break;
+        }
+        @suppress_return_insertion;
+    }
+ assignment_chain:
+    @for (in_node/[0]) {
+        @call_alternative LeftHandSideExpression => <sii_opaque> reftype, <sii_opaque> k, <sii_opaque> s1, <sii_opaque> s2;
+        {
+            @return reftype $ k $ s1 $ s2;
+            @suppress_return_insertion;
+        }
+    }
+ function_call:
+    /* According to the specification a function possibly return a reference, but this never occurs */
+    @for (in_node) {
+        @call_handler => <sii_int> s;
+        {
+            @free_varslot s;
+            @return jsFCodeGen_REFTYPE_NOTREF;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BRACKET_PROPERTY_AsRef
+ *      alternative
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> obj;
+    @var <sii_int> propname;
+    @for (in_node/[0]) {
+        @call_handler => VAR->obj;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->obj;
+            }
+        }
+        @call_handler => VAR->propname;
+        {
+            @return jsFCodeGen_REFTYPE_BRACKET $ 0 $ VAR->obj $ VAR->propname;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  DOT_PROPERTY_AsRef
+ *      alternative
+ *      assert_num_children 1
+ */
+{
+    @for (in_node/[0]) {
+        @call_handler => <sii_int> obj;
+        {
+            sii_int k;
+
+            @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+            @return jsFCodeGen_REFTYPE_DOT $ k $ obj;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  FOR_VAR_IN_STATEMENT
+ *      assert_num_children 3
+ */
+{
+    @var <jsFSyntaxNode *> child_node[3];
+    @var <sii_int> pc_of_loop_start;
+    @var <sii_int> pc_of_loop_break;
+    @var <sii_int> pix;
+    @var <sii_int> prop;
+    {
+        @push_label_for_loop in_node;
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        @alloc_varslot => VAR->pix;
+    }
+    @for (VAR->child_node[0]) {
+        @call_handler;
+    }
+    @for (VAR->child_node[1]) {
+        @call_handler => <sii_int> s;
+        {
+            sii_int index, k;
+
+            @vmcode EnumPropHead $ VAR->pix $ s;
+            @get_vm_pc => VAR->pc_of_loop_start;
+            @realloc_varslot => s;     /* Allocate varslot if s is not allocated one, in other words it is encoded */
+            @vmcode EnumPropValid $ s $ VAR->pix;
+            @vmcode JumpFalse $ -1 $ s;
+            @get_last_pc => VAR->pc_of_loop_break;
+            @vmcode EnumPropPeek $ s $ VAR->pix;
+            @new_const_identifier jsFSyntaxNode_IdentifierValue(VAR->child_node[0]) => k;
+            if (self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0) {
+                @find_local_var jsFSyntaxNode_IdentifierValue(VAR->child_node[0]) => index;
+                SII_ASSERT_MSG(index != -1, "var name must be local variable.");
+                if (!jsFCodeGen_WriteGlobalPutOrMov(self, in_node, index, s, k))
+                    return sii_false;
+            } else {
+                @vmcode PutDecl $ k $ s;
+            }
+            @free_varslot s;
+        }
+    }
+    @for (VAR->child_node[2]) {
+        @call_handler;
+        {
+            sii_int pc;
+
+            @continues_join_here;
+            @vmcode EnumPropNext $ VAR->pix;
+            @vmcode Jump $ VAR->pc_of_loop_start;
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_loop_break $ pc;
+            @pop_label;
+            @free_varslot VAR->pix;
+        }
+    }
+}
+
+/** table
+ *  SwitchStatementSecondPass
+ */
+{
+    EXPRESSION -> EXPRESSION_SwitchStatementSecondPath,
+    CASE_CLAUSE_LIST -> CASE_CLAUSE_LIST_SecondPath,
+    DEFAULT_CLAUSE -> DEFAULT_CLAUSE_SecondPath,
+}
+
+
+/** handler
+ *  SWITCH_STATEMENT
+ *      assert_num_children 1 2 3 4
+ */
+{
+    @var <sii_int> rswitch;
+    {
+        @push_label_for_switch;
+    }
+    @for (in_node/[0]) {
+        @call_handler => VAR->rswitch;
+        {
+            @load_to_temporary_varslot VAR->rswitch;
+        }
+    }
+    @for (@rest) {
+        @call_handler <= VAR->rswitch;
+    }
+    {
+        jsFLabelInfo *labelinfo;
+        sii_int pc;
+
+        if (jsFSyntaxTree_CountChildren(in_tree, in_node) == 1)
+            @goto end;
+        @top_op_label_stack => labelinfo;
+        SII_ASSERT(labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_SWITCH);
+        if (labelinfo->u.Switch.fDefault == jsFCodeGen_JUMPADDR_SWITCH_WITH_DEFAULT) {
+            @vmcode Jump $ -1;
+            @get_last_pc => pc;
+            labelinfo->u.Switch.fDefault = pc;
+        } else {
+            @vmcode Jump $ labelinfo->fBreakList;
+            @get_last_pc => pc;
+            labelinfo->fBreakList = pc;
+        }
+    }
+    @for (in_node/[*]) {
+        @call_handler SwitchStatementSecondPass;
+    }
+ end:
+    {
+        SII_ASSERT(jsFLabelStack_Top(&self->fCurrentCodeGenFrame->fLabelStack)->fLabelInfoType == jsFLabelInfo_TYPE_SWITCH);
+        SII_ASSERT(jsFLabelStack_Top(&self->fCurrentCodeGenFrame->fLabelStack)->u.Switch.fCaseListFirst <= 0);
+
+        @free_varslot VAR->rswitch;
+        @pop_label;
+    }
+}
+
+/** handler
+ *  CASE_CLAUSE_LIST
+ *      assert_num_children +
+ */
+{
+    @for (in_node/[+]) {
+        @call_handler <= in_h->fIntParam;
+    }
+}
+
+/** handler
+ *  CASE_CLAUSE
+ *      assert_num_children 1 2
+ */
+{
+    @for (in_node/[0]) {
+        @call_handler => <sii_int> rcase;
+        {
+            jsFLabelInfo *labelinfo;
+            sii_int pc;
+
+            @load_to_temporary_varslot rcase;  /* Ugh!: Load rcase to a temporary varslot since this will be broken by RCaseEqual */
+            @vmcode StrictEqual $ rcase $ in_h->fIntParam $ rcase;
+
+            @top_op_label_stack => labelinfo;
+            SII_ASSERT(labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_SWITCH);
+            @get_vm_pc => pc;
+            @vmcode JumpTrue $ -1 $ rcase;
+            @free_varslot rcase;
+            if (labelinfo->u.Switch.fCaseListFirst == jsFCodeGen_JUMPADDR_INVALID) {
+                labelinfo->u.Switch.fCaseListFirst = pc;
+            } else {
+                @set_jump_dest_at labelinfo->u.Switch.fCaseListLast $ pc;
+            }
+            labelinfo->u.Switch.fCaseListLast = pc;
+        }
+    }
+}
+
+/** handler
+ *  DEFAULT_CLAUSE
+ *      assert_num_children 0 1
+ */
+{
+    {
+        jsFLabelInfo *labelinfo;
+
+        @top_op_label_stack => labelinfo;
+        SII_ASSERT(labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_SWITCH);
+        labelinfo->u.Switch.fDefault = jsFCodeGen_JUMPADDR_SWITCH_WITH_DEFAULT;
+    }
+}
+
+/** handler
+ *  EXPRESSION_SwitchStatementSecondPath
+ *      alternative
+ */
+{
+    {
+    }
+}
+
+/** handler
+ *  CASE_CLAUSE_LIST_SecondPath
+ *      alternative
+ *      assert_num_children +
+ */
+{
+    @for (in_node/[+]) {
+        @call_alternative CASE_CLAUSE_SecondPath;
+    }
+}
+
+/** handler
+ *  CASE_CLAUSE_SecondPath
+ *      alternative
+ *      assert_num_children 1 2
+ */
+{
+    {
+        /* Second pass */
+        jsFLabelInfo *labelinfo;
+        sii_int current_address, address, next_address;
+
+        @get_vm_pc => current_address;
+        @top_op_label_stack => labelinfo;
+        SII_ASSERT(labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_SWITCH);
+        address = labelinfo->u.Switch.fCaseListFirst;
+
+        SII_ASSERT(address != jsFCodeGen_JUMPADDR_INVALID);
+        @jump_dest_at address => next_address;
+        @set_jump_dest_at address $ current_address;
+        labelinfo->u.Switch.fCaseListFirst = next_address;
+
+        if (jsFSyntaxTree_CountChildren(in_tree, in_node) == 1)
+            @return;
+    }
+    @for (in_node/[1]) {
+        @call_handler;
+    }
+}
+
+/** handler
+ *  DEFAULT_CLAUSE_SecondPath
+ *      alternative
+ *      assert_num_children 0 1
+ */
+{
+    {
+        /* Second pass */
+        jsFLabelInfo *labelinfo;
+        sii_int current_address, address;
+
+        @get_vm_pc => current_address;
+        @top_op_label_stack => labelinfo;
+        SII_ASSERT(labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_SWITCH);
+        address = labelinfo->u.Switch.fDefault;
+        if (address != jsFCodeGen_JUMPADDR_INVALID) {
+            @set_jump_dest_at address $ current_address;
+        }
+
+        if (jsFSyntaxTree_CountChildren(in_tree, in_node) == 0)
+            @return;
+    }
+    @for (in_node/[0]) {
+        @call_handler;
+    }
+}
+
+/** handler
+ *  VAR_STATEMENT
+ *      assert_num_children 1
+ */
+{
+    @for (in_node/[*]) {
+        @call_handler;
+    }
+}
+
+/** handler
+ *  VAR_DECL_LIST
+ */
+{
+    @for (in_node/[*]) {
+        @call_handler;
+    }
+}
+
+/** handler
+ *  VAR_DECL
+ *      assert_num_children 0 1
+ */
+{
+    {
+        if (jsFSyntaxTree_CountChildren(in_tree, in_node) == 0)
+            @return;
+    }
+    @for (in_node/[0]) {
+        @call_handler => <sii_int> s;
+        {
+            sii_int k, index;
+
+            @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+            if (self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0) {
+                @find_local_var jsFSyntaxNode_IdentifierValue(in_node) => index;
+                SII_ASSERT_MSG(index != -1, "var name must be local variable.");
+                if (!jsFCodeGen_WriteGlobalPutOrMov(self, in_node, index, s, k))
+                    return sii_false;
+            } else {
+                @vmcode PutDecl $ k $ s;
+            }
+            @free_varslot s;
+        }
+    }
+}
+
+/** handler
+ *  DOT_PROPERTY
+ *      assert_num_children 1
+ */
+{
+    @var <sii_int> dest;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => <sii_int> s;
+        {
+            sii_int k;
+
+            @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+            @vmcode GetPropK $ VAR->dest $ s $ k $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++;
+            @free_varslot s;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  DOT_PROPERTY_AsThis
+ *      alternative
+ *      assert_num_children 1
+ */
+{
+    @var <sii_int> dest_func;
+    @var <sii_int> dest_this;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest_func;
+            @alloc_varslot => VAR->dest_this;
+        }
+        @call_handler => <sii_int> s;
+        {
+            sii_int k;
+
+            @load_to_temporary_varslot s;
+            @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+            @vmcode GetPropKAsThis $ VAR->dest_func $ VAR->dest_this $ s $ k $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++;
+            @free_varslot s;
+            @return VAR->dest_func $ VAR->dest_this;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BRACKET_PROPERTY
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> dest_obj;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->dest_obj;
+    }
+    @for (in_node/[1]) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->dest_obj;
+            }
+        }
+        @call_handler => <sii_int>dest_propname;
+        {
+            @vmcode GetProp $ VAR->dest $ VAR->dest_obj $ dest_propname;
+            @free_varslot dest_propname;
+            @free_varslot VAR->dest_obj;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BRACKET_PROPERTY_AsThis
+ *      alternative
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest_func;
+    @var <sii_int> dest_this;
+    @var <sii_int> dest_obj;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest_func;
+            @alloc_varslot => VAR->dest_this;
+        }
+        @call_handler => VAR->dest_obj;
+        {
+            @load_to_temporary_varslot VAR->dest_obj;
+        }
+    }
+    @for (in_node/[1]) {
+        @call_handler => <sii_int> s;
+        {
+            @load_to_temporary_varslot s;
+            @vmcode GetPropAsThis $ VAR->dest_func $ VAR->dest_this $ VAR->dest_obj $ s;
+            @free_varslot s;
+            @free_varslot VAR->dest_obj;
+            @return VAR->dest_func $ VAR->dest_this;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  THIS_KEYWORD
+ *      assert_num_children 0
+ */
+{
+    {
+        sii_int dest;
+
+        @alloc_varslot => dest;
+        @vmcode LoadThis $ dest;
+        @return dest;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  CONTINUE_STATEMENT
+ *      assert_num_children 0
+ */
+{
+    {
+        jsFCellString *label;
+        jsFLabelInfo *labelinfo;
+        sii_int pc;
+
+        label = in_node->fNodeValue ? jsFSyntaxNode_IdentifierValue(in_node) : sii_nil;
+        @find_label label $ for_continue => labelinfo;
+        if (labelinfo) {
+            SII_ASSERT(labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_LOOP);
+            if (!jsFCodeGen_CloseLabels(self, in_node, labelinfo))
+                return sii_false;
+            @get_vm_pc => pc;
+            @vmcode Jump $ labelinfo->u.Loop.fContinueList;
+            labelinfo->u.Loop.fContinueList = pc;
+        } else {
+            if (label) {
+                @return_compile_error SYNTAX $ SyntaxError_UndefinedLabel $ label;
+            } else {
+                @return_compile_error SYNTAX $ SyntaxError_InvalidContinue;
+            }
+        }
+    }
+}
+
+/** handler
+ *  BREAK_STATEMENT
+ *      assert_num_children 0
+ */
+{
+    {
+        jsFCellString *label;
+        jsFLabelInfo *labelinfo;
+        sii_int pc;
+
+        label = in_node->fNodeValue ? jsFSyntaxNode_IdentifierValue(in_node) : sii_nil;
+        @find_label label $ for_break => labelinfo;
+        if (labelinfo) {
+            if (!jsFCodeGen_CloseLabels(self, in_node, labelinfo))
+                return sii_false;
+            @get_vm_pc => pc;
+            @vmcode Jump $ labelinfo->fBreakList;
+            labelinfo->fBreakList = pc;
+        } else {
+            if (label) {
+                @return_compile_error SYNTAX $ SyntaxError_UndefinedLabel $ label;
+            } else {
+                @return_compile_error SYNTAX $ SyntaxError_InvalidBreak;
+            }
+        }
+    }
+}
+
+/** handler
+ *  RETURN_STATEMENT
+ *      assert_num_children 1
+ */
+{
+    {
+        /* 12.9 The return Statement
+           An ECMAScript program is considered syntactically incorrect
+           if it contains a return statement that is not within a FunctionBody. */
+        if (jsFCodeGen_CurrentFrame(self)->fIsProgram) {
+            @return_compile_error SYNTAX $ SyntaxError_IlligalReturnStatement;
+        }
+    }
+    @for (in_node/[0]) {
+        @call_handler => <sii_int> s;
+        {
+            jsFLabelInfo *outermost, *labelinfo;
+            sii_int i, pc;
+
+            @load_to_temporary_varslot s;
+            if (in_h->fIterator->fNodeType == jsFSyntaxNode_TYPE_EMPTY_EXPRESSION)
+                s = jsFExecContext_PSEUDO_VARSLOT_FOR_VOID_FUNCTION;
+            outermost = jsFLabelStack_FindOutermostFinally(&self->fCurrentCodeGenFrame->fLabelStack);
+            if (outermost) {
+                if (s != jsFExecContext_PSEUDO_VARSLOT_FOR_VOID_FUNCTION)
+                    @vmcode Mov $ outermost->u.TryCatch.fExceptionVarSlot $ s;
+                for (i = self->fCurrentCodeGenFrame->fLabelStack.fCurrentLength - 1; i >= 0; --i) {
+                    labelinfo = &self->fCurrentCodeGenFrame->fLabelStack.fBuffer[i];
+                    if (labelinfo->fLabelInfoFlag & jsFLabelInfo_FLAG_HAS_FINALLY) {
+                        SII_ASSERT(labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_TRY_CATCH);
+                        @get_vm_pc => pc;
+                        @vmcode CallFinally $ labelinfo->u.TryCatch.fCallFinallyList $ labelinfo->u.TryCatch.fFinallyReturnAddressVarSlot;
+                        labelinfo->u.TryCatch.fCallFinallyList = pc;
+                    }
+                }
+                if (s != jsFExecContext_PSEUDO_VARSLOT_FOR_VOID_FUNCTION) {
+                    @vmcode Return $ sii_true $ outermost->u.TryCatch.fExceptionVarSlot;
+                } else {
+                    @vmcode Return $ sii_true $ jsFExecContext_PSEUDO_VARSLOT_FOR_VOID_FUNCTION;
+                }
+            } else {
+                @vmcode Return $ sii_true $ s;
+            }
+            if (s != jsFExecContext_PSEUDO_VARSLOT_FOR_VOID_FUNCTION)
+                @free_varslot s;
+        }
+    }
+}
+
+/** handler
+ *  WITH_STATEMENT
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+    }
+    @for (VAR->child_node[0]) {
+        @call_handler => <sii_int> s;
+        {
+            @vmcode EnterWith $ s;
+            @free_varslot s;
+            ++self->fCurrentCodeGenFrame->fAdditionalScopeCount;
+            @push_label_for_with;
+        }
+    }
+    @for (VAR->child_node[1]) {
+        @call_handler;
+        {
+            @pop_label;
+            --self->fCurrentCodeGenFrame->fAdditionalScopeCount;
+            @vmcode ExitWith;
+        }
+    }
+}
+
+/** handler
+ *  LABELLED_STATEMENT
+ *      assert_num_children 1
+ */
+{
+    {
+        jsFCellString *label;
+        sii_bool exception;
+
+        label = in_node->fNodeValue ? jsFSyntaxNode_IdentifierValue(in_node) : sii_nil;
+        @push_label_for_labeled label => exception;
+        if (exception) {
+            @return_compile_error SYNTAX $ SyntaxError_DuplicateLabel $ label;
+        }
+    }
+    @for (in_node/[*]) {
+        @call_handler;
+    }
+    {
+        @pop_label;
+    }
+}
+
+/** handler
+ *  THROW_STATEMENT
+ *      assert_num_children 1
+ */
+{
+    @for (in_node/[0]) {
+        @call_handler => <sii_int> s;
+        {
+            @vmcode Throw $ s;
+            @free_varslot s;
+        }
+    }
+}
+
+/** handler
+ *  TRY_CATCH_STATEMENT
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> scope_count;
+    @var <sii_int> exception;
+    @var <sii_int> pc_of_try_start;
+    @var <sii_int> pc_of_try_break;
+    @var <sii_int> pc_of_catch_start;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->scope_count;
+            @alloc_varslot => VAR->exception;
+            @push_label_for_try_catch VAR->exception $ -1 $ sii_false;
+            @get_vm_pc => VAR->pc_of_try_start;
+            @vmcode EnterTry $ VAR->scope_count;
+        }
+        @call_handler;
+        {
+            sii_int k;
+
+            @vmcode Jump $ -1;
+            @get_last_pc => VAR->pc_of_try_break;
+            @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+            @get_vm_pc => VAR->pc_of_catch_start;
+            @vmcode EnterCatch $ k $ VAR->exception $ VAR->scope_count;
+            @free_varslot VAR->exception;
+            ++self->fCurrentCodeGenFrame->fAdditionalScopeCount;
+            @push_label_for_catch;
+        }
+    }
+    @for (@next) {
+        @call_handler;
+        {
+            sii_int pc;
+
+            @pop_label;
+            --self->fCurrentCodeGenFrame->fAdditionalScopeCount;
+            @vmcode ExitCatch;
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_try_break $ pc;
+            if (!jsFExceptionHandlerTable_Append(&self->fCurrentLambda->fExceptionHandlerTable, self->fState, VAR->pc_of_try_start, VAR->pc_of_try_break, VAR->pc_of_catch_start, VAR->exception))
+                return sii_false;
+            @free_varslot VAR->scope_count;
+            @pop_label;
+        }
+    }
+}
+
+/** handler
+ *  TRY_FINALLY_STATEMENT
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> scope_count;
+    @var <sii_int> exception;
+    @var <sii_int> finally_return_address;
+    @var <sii_int> pc_of_try_start;
+    @var <sii_int> pc_of_finally_skip;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->scope_count;
+            @alloc_varslot => VAR->exception;
+            @alloc_varslot => VAR->finally_return_address;
+            @push_label_for_try_catch VAR->exception $ VAR->finally_return_address $ sii_true;
+            @get_vm_pc => VAR->pc_of_try_start;
+            @vmcode EnterTry $ VAR->scope_count;
+        }
+        @call_handler;
+        {
+            jsFLabelInfo *labelinfo;
+            sii_int pc_of_catch_start, pc;
+
+            @top_op_label_stack => labelinfo;
+            SII_ASSERT(labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_TRY_CATCH);
+
+            @get_vm_pc => pc;
+            @vmcode CallFinally $ labelinfo->u.TryCatch.fCallFinallyList $ VAR->finally_return_address;
+            labelinfo->u.TryCatch.fCallFinallyList = pc;
+            @vmcode Jump $ -1;
+            @get_last_pc => VAR->pc_of_finally_skip;
+
+            @get_vm_pc => pc_of_catch_start;
+            @vmcode CallFinally $ labelinfo->u.TryCatch.fCallFinallyList $ VAR->finally_return_address;
+            labelinfo->u.TryCatch.fCallFinallyList = pc_of_catch_start;
+            @vmcode Throw $ VAR->exception;
+
+            if (!jsFExceptionHandlerTable_Append(&self->fCurrentLambda->fExceptionHandlerTable, self->fState, VAR->pc_of_try_start, pc_of_catch_start, pc_of_catch_start, VAR->exception))
+                return sii_false;
+
+            @finally_calls_join_here;
+            @pop_label;
+            @vmcode EnterFinally $ VAR->scope_count;
+        }
+    }
+    @for (@next) {
+        @call_handler;
+        {
+            sii_int pc;
+
+            @vmcode ExitFinally $ VAR->finally_return_address;
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_finally_skip $ pc;
+            @free_varslot VAR->finally_return_address;
+            @free_varslot VAR->exception;
+            @free_varslot VAR->scope_count;
+        }
+    }
+}
+
+/** handler
+ *  TRY_CATCH_FINALLY_STATEMENT
+ *      assert_num_children 3
+ */
+{
+    @var <sii_int> scope_count;
+    @var <sii_int> exception;
+    @var <sii_int> finally_return_address;
+    @var <sii_int> pc_of_try_start;
+    @var <sii_int> pc_of_try_break;
+    @var <sii_int> pc_of_catch_start;
+    @var <sii_int> pc_of_finally_skip;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->scope_count;
+            @alloc_varslot => VAR->exception;
+            @alloc_varslot => VAR->finally_return_address;
+            @push_label_for_try_catch VAR->exception $ VAR->finally_return_address $ sii_true;
+            @get_vm_pc => VAR->pc_of_try_start;
+            @vmcode EnterTry $ VAR->scope_count;
+        }
+        @call_handler;
+        {
+            jsFLabelInfo *labelinfo;
+            sii_int pc, k;
+
+            @top_op_label_stack => labelinfo;
+            SII_ASSERT(labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_TRY_CATCH);
+
+            @get_vm_pc => pc;
+            @vmcode CallFinally $ labelinfo->u.TryCatch.fCallFinallyList $ VAR->finally_return_address;
+            labelinfo->u.TryCatch.fCallFinallyList = pc;
+
+            @vmcode Jump $ -1;
+            @get_last_pc => VAR->pc_of_try_break;
+
+            @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+            @get_vm_pc => VAR->pc_of_catch_start;
+            @vmcode EnterCatch $ k $ VAR->exception $ VAR->scope_count;
+            ++self->fCurrentCodeGenFrame->fAdditionalScopeCount;
+            @push_label_for_catch;
+        }
+    }
+    @for (@next) {
+        @call_handler;
+        {
+            jsFLabelInfo *labelinfo;
+            sii_int pc, pc_of_catch_end;
+
+            @pop_label;
+            --self->fCurrentCodeGenFrame->fAdditionalScopeCount;
+            @top_op_label_stack => labelinfo;
+            SII_ASSERT(labelinfo->fLabelInfoType == jsFLabelInfo_TYPE_TRY_CATCH);
+
+            @vmcode ExitCatch;
+
+            @get_vm_pc => pc;
+            @vmcode CallFinally $ labelinfo->u.TryCatch.fCallFinallyList $ VAR->finally_return_address;
+            labelinfo->u.TryCatch.fCallFinallyList = pc;
+
+            @vmcode Jump $ -1;
+            @get_last_pc => pc;
+            VAR->pc_of_finally_skip = pc;
+
+            @get_vm_pc => pc;
+            pc_of_catch_end = pc;
+            @vmcode CallFinally $ labelinfo->u.TryCatch.fCallFinallyList $ VAR->finally_return_address;
+            labelinfo->u.TryCatch.fCallFinallyList = pc;
+            @vmcode Throw $ VAR->exception;
+
+            if (!jsFExceptionHandlerTable_Append(&self->fCurrentLambda->fExceptionHandlerTable, self->fState, VAR->pc_of_try_start, VAR->pc_of_catch_start, VAR->pc_of_catch_start, VAR->exception))
+                return sii_false;
+
+            @finally_calls_join_here;
+            @pop_label;
+            @get_vm_pc => pc;
+            @vmcode EnterFinally $ VAR->scope_count;
+
+            if (!jsFExceptionHandlerTable_Append(&self->fCurrentLambda->fExceptionHandlerTable, self->fState, VAR->pc_of_catch_start, pc_of_catch_end, pc_of_catch_end, VAR->exception))
+                return sii_false;
+
+        }
+    }
+    @for (@next) {
+        @call_handler;
+        {
+            sii_int pc;
+
+            @vmcode ExitFinally $ VAR->finally_return_address;
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_try_break $ pc;
+            @set_jump_dest_at VAR->pc_of_finally_skip $ pc;
+            @free_varslot VAR->finally_return_address;
+            @free_varslot VAR->exception;
+            @free_varslot VAR->scope_count;
+        }
+    }
+}
+
+/** handler
+ *  ASSIGN_EQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    @var <sii_int> s;
+    @var <sii_int> s1;
+    @var <sii_int> s2;
+    @var <sii_int> c_result;
+    @var <sii_int> ret;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->c_result;
+        }
+        @call_alternative LeftHandSideExpression => VAR->reftype, VAR->k, VAR->s1, VAR->s2;
+    }
+    @for (@next) {
+        {
+            if (VAR->reftype == jsFCodeGen_REFTYPE_LOCAL || VAR->reftype == jsFCodeGen_REFTYPE_IDENT || VAR->reftype == jsFCodeGen_REFTYPE_NOTREF) {
+                @free_varslot VAR->c_result;
+            }
+        }
+        @call_handler => VAR->s;
+        {
+            switch (VAR->reftype) {
+            case jsFCodeGen_REFTYPE_LOCAL:
+                if (!jsFCodeGen_WriteGlobalPutOrMov(self, in_node, VAR->k, VAR->s, VAR->s1))
+                    return sii_false;
+                VAR->ret = VAR->s;
+                break;
+            case jsFCodeGen_REFTYPE_IDENT:
+                if (self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0) {
+                    if (self->fCurrentCodeGenFrame->fUseInlineCache) {
+                        @vmcode Put $ VAR->k $ VAR->s $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++;
+                    } else {
+                        @vmcode Put $ VAR->k $ VAR->s $ jsFPropertyCache_INVALID_ENTRY;
+                    }
+                } else {
+                    @vmcode Put $ VAR->k $ VAR->s $ jsFPropertyCache_INVALID_ENTRY;
+                }
+                VAR->ret = VAR->s;
+                break;
+            case jsFCodeGen_REFTYPE_DOT:
+                @vmcode PutPropK $ VAR->s1 $ VAR->k $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++ $ VAR->s $ VAR->c_result;
+                @free_varslot VAR->s;
+                @free_varslot VAR->s1;
+                VAR->ret = VAR->c_result;
+                break;
+            case jsFCodeGen_REFTYPE_BRACKET:
+                @vmcode PutProp $ VAR->s1 $ VAR->s2 $ VAR->s $ VAR->c_result;
+                @free_varslot VAR->s;
+                @free_varslot VAR->s2;
+                @free_varslot VAR->s1;
+                VAR->ret = VAR->c_result;
+                break;
+            case jsFCodeGen_REFTYPE_NOTREF:
+                @alloc_varslot => VAR->s1;
+                @vmcode LoadNull $ VAR->s1;
+                @vmcode Throw $ VAR->s1;
+                @free_varslot VAR->s1;
+                VAR->ret = VAR->s;
+                break;
+            }
+            @return VAR->ret;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  ASSIGN_XXXEQ_EXPRESSION
+ *      alternative
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <jsFInstruction_EOpCode> op;
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    @var <sii_int> s1;
+    @var <sii_int> s2;
+    @var <sii_int> s3;
+    @var <sii_int> s4;
+    @for (VAR->child_node[0]) {
+        {
+            @alloc_varslot => VAR->s3;
+            @alloc_varslot => VAR->s4;
+        }
+        @call_alternative LeftHandSideExpression => VAR->reftype, VAR->k, VAR->s1, VAR->s2;
+    }
+    @for (VAR->child_node[1]) {
+        {
+            switch (VAR->reftype) {
+            case jsFCodeGen_REFTYPE_LOCAL:
+                if (self->fCurrentCodeBuffer->fGlobalRefBuffer) {
+                    @vmcode GlobalGet $ VAR->s4 $ VAR->k $ VAR->s1;
+                } else {
+                    @vmcode Mov $ VAR->s4 $ VAR->k;
+                }
+                break;
+            case jsFCodeGen_REFTYPE_IDENT:
+                if (self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0) {
+                    if (self->fCurrentCodeGenFrame->fUseInlineCache) {
+                        @vmcode Get $ VAR->s4 $ VAR->k $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++;
+                    } else {
+                        @vmcode Get $ VAR->s4 $ VAR->k $ jsFPropertyCache_INVALID_ENTRY;
+                    }
+                } else {
+                    @vmcode Get $ VAR->s4 $ VAR->k $ jsFPropertyCache_INVALID_ENTRY;
+                }
+                break;
+            case jsFCodeGen_REFTYPE_DOT:
+                @vmcode GetPropK $ VAR->s4 $ VAR->s1 $ VAR->k $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++;
+                break;
+            case jsFCodeGen_REFTYPE_BRACKET:
+                @vmcode GetProp $ VAR->s4 $ VAR->s1 $ VAR->s2;
+                break;
+            case jsFCodeGen_REFTYPE_NOTREF:
+                @alloc_varslot => VAR->s1;
+                @vmcode LoadNull $ VAR->s1;
+                @vmcode Throw $ VAR->s1;
+                @free_varslot VAR->s1;
+                break;
+            }
+        }
+        @call_handler => <sii_int> s;
+        {
+#ifdef SII_CONFIG_JS_DEBUG
+			if (!jsFCodeBuffer_WriteCodeVVV(self->fCurrentCodeBuffer, self->fState, in_node, VAR->op, VAR->s3, VAR->s4, s))
+#else /*SII_CONFIG_JS_DEBUG*/			
+            if (!jsFCodeBuffer_WriteCodeVVV(self->fCurrentCodeBuffer, self->fState, VAR->op, VAR->s3, VAR->s4, s))
+#endif /*SII_CONFIG_JS_DEBUG*/
+                return sii_false;
+            @free_varslot s;
+            switch (VAR->reftype) {
+            case jsFCodeGen_REFTYPE_LOCAL:
+                if (!jsFCodeGen_WriteGlobalPutOrMov(self, in_node, VAR->k, VAR->s3, VAR->s1))
+                    return sii_false;
+                break;
+            case jsFCodeGen_REFTYPE_IDENT:
+                if (self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0) {
+                    if (self->fCurrentCodeGenFrame->fUseInlineCache) {
+                        @vmcode Put $ VAR->k $ VAR->s3 $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++;
+                    } else {
+                        @vmcode Put $ VAR->k $ VAR->s3 $ jsFPropertyCache_INVALID_ENTRY;
+                    }
+                } else {
+                    @vmcode Put $ VAR->k $ VAR->s3 $ jsFPropertyCache_INVALID_ENTRY;
+                }
+                break;
+            case jsFCodeGen_REFTYPE_DOT:
+                @vmcode PutPropK $ VAR->s1 $ VAR->k $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++ $ VAR->s3 $ VAR->s3;
+                @free_varslot VAR->s1;
+                break;
+            case jsFCodeGen_REFTYPE_BRACKET:
+                @vmcode PutProp $ VAR->s1 $ VAR->s2 $ VAR->s3 $ VAR->s3;
+                @free_varslot VAR->s2;
+                @free_varslot VAR->s1;
+                break;
+            case jsFCodeGen_REFTYPE_NOTREF:
+                break;
+            }
+            @free_varslot VAR->s4;
+            @return VAR->s3;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  ASSIGN_STAREQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <jsFInstruction_EOpCode> op;
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        VAR->op = jsFInstruction_OP_MUL;
+        @jump ASSIGN_XXXEQ_EXPRESSION;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ASSIGN_SLASHEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <jsFInstruction_EOpCode> op;
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        VAR->op = jsFInstruction_OP_DIV;
+        @jump ASSIGN_XXXEQ_EXPRESSION;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ASSIGN_PERCENTEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <jsFInstruction_EOpCode> op;
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        VAR->op = jsFInstruction_OP_MOD;
+        @jump ASSIGN_XXXEQ_EXPRESSION;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ASSIGN_PLUSEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <jsFInstruction_EOpCode> op;
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        VAR->op = jsFInstruction_OP_ADD;
+        @jump ASSIGN_XXXEQ_EXPRESSION;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ASSIGN_MINUSEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <jsFInstruction_EOpCode> op;
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        VAR->op = jsFInstruction_OP_SUB;
+        @jump ASSIGN_XXXEQ_EXPRESSION;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ASSIGN_LTLTEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <jsFInstruction_EOpCode> op;
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        VAR->op = jsFInstruction_OP_L_SHIFT;
+        @jump ASSIGN_XXXEQ_EXPRESSION;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ASSIGN_GTGTEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <jsFInstruction_EOpCode> op;
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        VAR->op = jsFInstruction_OP_R_SHIFT;
+        @jump ASSIGN_XXXEQ_EXPRESSION;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ASSIGN_GTGTGTEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <jsFInstruction_EOpCode> op;
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        VAR->op = jsFInstruction_OP_U_R_SHIFT;
+        @jump ASSIGN_XXXEQ_EXPRESSION;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ASSIGN_AMPEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <jsFInstruction_EOpCode> op;
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        VAR->op = jsFInstruction_OP_BIT_AND;
+        @jump ASSIGN_XXXEQ_EXPRESSION;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ASSIGN_HATEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <jsFInstruction_EOpCode> op;
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        VAR->op = jsFInstruction_OP_BIT_XOR;
+        @jump ASSIGN_XXXEQ_EXPRESSION;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ASSIGN_BAREQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <jsFSyntaxNode *> child_node[2];
+    @var <jsFInstruction_EOpCode> op;
+    @var <sii_int> k;
+    @var <jsFCodeGen_ERefType> reftype;
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        VAR->op = jsFInstruction_OP_BIT_OR;
+        @jump ASSIGN_XXXEQ_EXPRESSION;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  ASSIGN_COND_EXPRESSION
+ *      assert_num_children 3
+ */
+{
+    @var <jsFSyntaxNode *> child_node[3];
+    @var <sii_int> pc_of_skip_former;
+    @var <sii_int> pc_of_skip_latter;
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+    }
+    @for (VAR->child_node[0]) {
+        @call_handler => <sii_int> s;
+        {
+            @load_to_temporary_varslot s;
+            @vmcode JumpFalse $ -1 $ s;
+            @get_last_pc => VAR->pc_of_skip_former;
+            @free_varslot s;
+        }
+    }
+    @for (VAR->child_node[1]) {
+        @call_handler => <sii_int> s;
+        {
+            sii_int pc;
+
+            @load_to_temporary_varslot s;
+            @free_varslot s;
+            @vmcode Jump $ -1;
+            @get_last_pc => VAR->pc_of_skip_latter;
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_skip_former $ pc;
+        }
+    }
+    @for (VAR->child_node[2]) {
+        @call_handler => <sii_int> s;
+        {
+            sii_int pc;
+
+            @load_to_temporary_varslot s;
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_skip_latter $ pc;
+            @return s;
+            @suppress_return_insertion;
+            /* this code is very tricky ... */
+        }
+    }
+}
+
+/** handler
+ *  POSTEXP_PLUSPLUS_EXPRESSION
+ *      assert_num_children 1
+ */
+{
+    @var <sii_int> dest;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_alternative LeftHandSideExpression => <jsFCodeGen_ERefType> reftype, <sii_int> k, <sii_int> s1, <sii_int> s2;
+        {
+            switch (reftype) {
+            case jsFCodeGen_REFTYPE_LOCAL:
+                if (self->fCurrentCodeBuffer->fGlobalRefBuffer) {
+                    @vmcode PostIncGlobal $ VAR->dest $ k $ s1;
+                } else {
+                    @vmcode PostIncVarSlot $ VAR->dest $ k;
+                }
+                break;
+            case jsFCodeGen_REFTYPE_IDENT:
+                @vmcode PostInc $ VAR->dest $ k $ 0;
+                break;
+            case jsFCodeGen_REFTYPE_DOT:
+                @vmcode PostIncPropK $ VAR->dest $ s1 $ k;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_BRACKET:
+                @vmcode PostIncProp $ VAR->dest $ s1 $ s2;
+                @free_varslot s2;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_NOTREF:
+                @alloc_varslot => s1;
+                @vmcode LoadNull $ s1;
+                @vmcode Throw $ s1;
+                @free_varslot s1;
+                break;
+            }
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  POSTEXP_MINUSMINUS_EXPRESSION
+ *      assert_num_children 1
+ */
+{
+    @var <sii_int> dest;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_alternative LeftHandSideExpression => <jsFCodeGen_ERefType> reftype, <sii_int> k, <sii_int> s1, <sii_int> s2;
+        {
+            switch (reftype) {
+            case jsFCodeGen_REFTYPE_LOCAL:
+                if (self->fCurrentCodeBuffer->fGlobalRefBuffer) {
+                    @vmcode PostDecGlobal $ VAR->dest $ k $ s1;
+                } else {
+                    @vmcode PostDecVarSlot $ VAR->dest $ k;
+                }
+                break;
+            case jsFCodeGen_REFTYPE_IDENT:
+                @vmcode PostDec $ VAR->dest $ k $ 0;
+                break;
+            case jsFCodeGen_REFTYPE_DOT:
+                @vmcode PostDecPropK $ VAR->dest $ s1 $ k;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_BRACKET:
+                @vmcode PostDecProp $ VAR->dest $ s1 $ s2;
+                @free_varslot s2;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_NOTREF:
+                @alloc_varslot => s1;
+                @vmcode LoadNull $ s1;
+                @vmcode Throw $ s1;
+                @free_varslot s1;
+                break;
+            }
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  UNEXP_DELETE_EXPRESSION
+ *      assert_num_children 1
+ */
+{
+    @var <sii_int> dest;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_alternative ChildOfDELETE => <jsFCodeGen_ERefType> reftype, <sii_int> k, <sii_int> s1, <sii_int> s2;
+        {
+            switch (reftype) {
+            case jsFCodeGen_REFTYPE_LOCAL:
+                @vmcode DelLocal $ VAR->dest $ k;
+                break;
+            case jsFCodeGen_REFTYPE_IDENT:
+                @vmcode Del $ VAR->dest $ k;
+                break;
+            case jsFCodeGen_REFTYPE_DOT:
+                @vmcode DelPropK $ VAR->dest $ s1 $ k;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_BRACKET:
+                @vmcode DelProp $ VAR->dest $ s1 $ s2;
+                @free_varslot s2;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_NOTREF:
+                @vmcode LoadTrue $ VAR->dest;
+                break;
+            }
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  ChildOfDELETE
+ *      alternative
+ */
+{
+    {
+        sii_int k, n, index;
+        sii_bool islocal;
+
+        switch (in_node->fNodeType) {
+        case jsFSyntaxNode_TYPE_BRACKET_PROPERTY:
+            @jump BRACKET_PROPERTY_AsRef;
+            break;
+        case jsFSyntaxNode_TYPE_DOT_PROPERTY:
+            @jump DOT_PROPERTY_AsRef;
+            break;
+        case jsFSyntaxNode_TYPE_MEMBER_EXPRESSION:
+            if (in_node->fNodeValue->fTokenType == jsFSyntaxToken_TYPE_IDENT) {
+                index = 0;                    /* dummy */
+                if (self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0) {
+                    @find_local_var jsFSyntaxNode_IdentifierValue(in_node) => index;
+                    if (index != -1) {
+                        islocal = sii_true;
+                    } else {
+                        islocal = sii_false;
+                    }
+                } else {
+                    islocal = sii_false;
+                }
+                @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+                if (islocal) {
+                    @return jsFCodeGen_REFTYPE_LOCAL $ index $ k;
+                } else {
+                    @return jsFCodeGen_REFTYPE_IDENT $ k;
+                }
+            } else {
+                /* literal */
+                @return jsFCodeGen_REFTYPE_NOTREF;
+            }
+            break;
+        case jsFSyntaxNode_TYPE_EXPRESSION:
+            n = jsFSyntaxTree_CountChildren(in_tree, in_node);
+            if (n == 1) {
+                /* (AssignmentExpression) */
+                @goto assignment_chain;
+            } else {
+                /* (AssignmentExpression, AssignmentExpression, ...) */
+                @goto right_hand_side_expression;
+            }
+            break;
+        default:
+            @goto right_hand_side_expression;
+            break;
+        }
+        @suppress_return_insertion;
+    }
+ assignment_chain:
+    @for (in_node/[0]) {
+        @call_alternative ChildOfDELETE => <sii_opaque> reftype, <sii_opaque> k, <sii_opaque> s1, <sii_opaque> s2;
+        {
+            @return reftype $ k $ s1 $ s2;
+            @suppress_return_insertion;
+        }
+    }
+ right_hand_side_expression:
+    @for (in_node) {
+        @call_handler => <sii_int> s;
+        {
+            @free_varslot s;
+            @return jsFCodeGen_REFTYPE_NOTREF;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  UNEXP_VOID_EXPRESSION
+ *      assert_num_children 1
+ */
+{
+    @for (in_node/[0]) {
+        @call_handler => <sii_int> s;
+        {
+            @vmcode LoadUndefined $ s;
+            @return s;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  UNEXP_TYPEOF_EXPRESSION
+ *      assert_num_children 1
+ */
+{
+    @var <sii_int> dest;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_alternative ChildOfTYPEOF => <jsFCodeGen_ERefType> reftype, <sii_int> k, <sii_int> s1, <sii_int> s2;
+        {
+            switch (reftype) {
+            case jsFCodeGen_REFTYPE_NONE:
+                @vmcode Typeof $ VAR->dest $ s1;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_IDENT:
+                @vmcode TypeofIdent $ VAR->dest $ k;
+                break;
+            case jsFCodeGen_REFTYPE_DOT:
+                @vmcode TypeofPropK $ VAR->dest $ s1 $ k $ self->fCurrentCodeGenFrame->fPropertyInlineCacheCount++;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_BRACKET:
+                @vmcode TypeofProp $ VAR->dest $ s1 $ s2;
+                @free_varslot s2;
+                @free_varslot s1;
+                break;
+            }
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  ChildOfTYPEOF
+ *      alternative
+ */
+{
+    {
+        sii_int k, n;
+        jsFSyntaxNode *child[2];
+
+        switch (in_node->fNodeType) {
+        case jsFSyntaxNode_TYPE_BRACKET_PROPERTY:
+            @jump BRACKET_PROPERTY_AsRef;
+            break;
+        case jsFSyntaxNode_TYPE_DOT_PROPERTY:
+            @jump DOT_PROPERTY_AsRef;
+            break;
+        case jsFSyntaxNode_TYPE_MEMBER_EXPRESSION:
+            if (in_node->fNodeValue->fTokenType == jsFSyntaxToken_TYPE_IDENT) {
+                @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+                @return jsFCodeGen_REFTYPE_IDENT $ k;
+            }
+            break;
+        case jsFSyntaxNode_TYPE_EXPRESSION:
+            n = jsFSyntaxTree_Children(in_tree, in_node, child, SII_ARRAYSIZE(child));
+            if (n == 1) {
+                @goto handle_paren;
+            }
+            break;
+        default:
+            break;
+        }
+    }
+    @for (in_node) {
+        @call_handler => <sii_int> s;
+        {
+            @return jsFCodeGen_REFTYPE_NONE $ 0 $ s;
+            @suppress_return_insertion;
+        }
+    }
+ handle_paren:
+    @for (in_node/[0]) {
+        @call_alternative ChildOfTYPEOF => <sii_opaque> s1, <sii_opaque> s2, <sii_opaque> s3, <sii_opaque> s4;
+        {
+            @return s1 $ s2 $ s3 $ s4;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  UNEXP_PLUSPLUS_EXPRESSION
+ *      assert_num_children 1
+ */
+{
+    @var <sii_int> dest;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_alternative LeftHandSideExpression => <jsFCodeGen_ERefType> reftype, <sii_int> k, <sii_int> s1, <sii_int> s2;
+        {
+            switch (reftype) {
+            case jsFCodeGen_REFTYPE_LOCAL:
+                if (self->fCurrentCodeBuffer->fGlobalRefBuffer) {
+                    @vmcode PreIncGlobal $ VAR->dest $ k $ s1;
+                } else {
+                    @vmcode PreIncVarSlot $ VAR->dest $ k;
+                }
+                break;
+            case jsFCodeGen_REFTYPE_IDENT:
+                @vmcode PreInc $ VAR->dest $ k $ 0;
+                break;
+            case jsFCodeGen_REFTYPE_DOT:
+                @vmcode PreIncPropK $ VAR->dest $ s1 $ k;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_BRACKET:
+                @vmcode PreIncProp $ VAR->dest $ s1 $ s2;
+                @free_varslot s2;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_NOTREF:
+                @alloc_varslot => s1;
+                @vmcode LoadNull $ s1;
+                @vmcode Throw $ s1;
+                @free_varslot s1;
+                break;
+            }
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  UNEXP_MINUSMINUS_EXPRESSION
+ *      assert_num_children 1
+ */
+{
+    @var <sii_int> dest;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_alternative LeftHandSideExpression => <jsFCodeGen_ERefType> reftype, <sii_int> k, <sii_int> s1, <sii_int> s2;
+        {
+            switch (reftype) {
+            case jsFCodeGen_REFTYPE_LOCAL:
+                if (self->fCurrentCodeBuffer->fGlobalRefBuffer) {
+                    @vmcode PreDecGlobal $ VAR->dest $ k $ s1;
+                } else {
+                    @vmcode PreDecVarSlot $ VAR->dest $ k;
+                }
+                break;
+            case jsFCodeGen_REFTYPE_IDENT:
+                @vmcode PreDec $ VAR->dest $ k $ 0;
+                break;
+            case jsFCodeGen_REFTYPE_DOT:
+                @vmcode PreDecPropK $ VAR->dest $ s1 $ k;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_BRACKET:
+                @vmcode PreDecProp $ VAR->dest $ s1 $ s2;
+                @free_varslot s2;
+                @free_varslot s1;
+                break;
+            case jsFCodeGen_REFTYPE_NOTREF:
+                @alloc_varslot => s1;
+                @vmcode LoadNull $ s1;
+                @vmcode Throw $ s1;
+                @free_varslot s1;
+                break;
+            }
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  UNEXP_PLUS_EXPRESSION
+ *      assert_num_children 1
+ */
+{
+    @var <sii_int> dest;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => <sii_int> s;
+        {
+            @vmcode ToNumber $ VAR->dest $ s;
+            @free_varslot s;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  UNEXP_MINUS_EXPRESSION
+ *      assert_num_children 1
+ */
+{
+    @var <sii_int> dest;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => <sii_int> s;
+        {
+            @vmcode ChangeSign $ VAR->dest $ s;
+            @free_varslot s;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  UNEXP_TILDE_EXPRESSION
+ *      assert_num_children 1
+ */
+{
+    @var <sii_int> dest;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => <sii_int> s;
+        {
+            @vmcode BitNot $ VAR->dest $ s;
+            @free_varslot s;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  UNEXP_BANG_EXPRESSION
+ *      assert_num_children 1
+ */
+{
+    @var <sii_int> dest;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => <sii_int> s;
+        {
+            @vmcode LogicalNot $ VAR->dest $ s;
+            @free_varslot s;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_STAR_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode Mul $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_SLASH_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode Div $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_PERCENT_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode Mod $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_PLUS_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode Add $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_MINUS_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode Sub $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_LTLT_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode LShift $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_GTGT_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode RShift $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_GTGTGT_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode URShift $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_LT_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode Less $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_GT_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode Greater $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_LTEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode LessEq $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_GTEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode GreaterEq $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_INSTANCEOF_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode Instanceof $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_IN_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode In $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_EQEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode Equal $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_BANGEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode NotEqual $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_EQEQEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode StrictEqual $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_BANGEQEQ_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode StrictNotEqual $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_AMP_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode BitAnd $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_HAT_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode BitXor $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_BAR_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> dest;
+    @var <sii_int> left;
+    @for (in_node/[0]) {
+        {
+            @alloc_varslot => VAR->dest;
+        }
+        @call_handler => VAR->left;
+    }
+    @for (@next) {
+        {
+            if (jsFCodeGen_CurrentFrame(self)->fIsProgram || in_h->fIterator->fNodeType != jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                @load_to_temporary_varslot VAR->left;
+            }
+        }
+        @call_handler => <sii_int>s;
+        {
+            @vmcode BitOr $ VAR->dest $ VAR->left $ s;
+            @free_varslot s;
+            @free_varslot VAR->left;
+            @return VAR->dest;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_BARBAR_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> pc_of_skip_latter;
+    @for (in_node/[0]) {
+        @call_handler => <sii_int> s;
+        {
+            @load_to_temporary_varslot s;
+            @vmcode JumpTrue $ -1 $ s;
+            @get_last_pc => VAR->pc_of_skip_latter;
+            @free_varslot s;
+        }
+    }
+    @for (@next) {
+        @call_handler => <sii_int> s;
+        {
+            sii_int pc;
+
+            @load_to_temporary_varslot s;
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_skip_latter $ pc;
+            @return s;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  BINEXP_AMPAMP_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> pc_of_skip_latter;
+    @for (in_node/[0]) {
+        @call_handler => <sii_int> s;
+        {
+            @load_to_temporary_varslot s;
+            @vmcode JumpFalse $ -1 $ s;
+            @get_last_pc => VAR->pc_of_skip_latter;
+            @free_varslot s;
+        }
+    }
+    @for (@next) {
+        @call_handler => <sii_int> s;
+        {
+            sii_int pc;
+
+            @load_to_temporary_varslot s;
+            @get_vm_pc => pc;
+            @set_jump_dest_at VAR->pc_of_skip_latter $ pc;
+            @return s;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  CALL_EXPRESSION
+ *      assert_num_children 2
+ */
+{
+    @var <sii_int> func;
+    @var <jsFSyntaxNode *> child_node[2];
+    {
+        jsFSyntaxTree_Children(in_tree, in_node, VAR->child_node, SII_ARRAYSIZE(VAR->child_node));
+        SII_ASSERT(VAR->child_node[1]->fNodeType == jsFSyntaxNode_TYPE_ARGUMENT_LIST);
+     again:
+        if (VAR->child_node[0]->fNodeType == jsFSyntaxNode_TYPE_DOT_PROPERTY) {
+            @goto handle_dot_property;
+        } else if (VAR->child_node[0]->fNodeType == jsFSyntaxNode_TYPE_BRACKET_PROPERTY) {
+            @goto handle_bracket_property;
+        } else if (VAR->child_node[0]->fNodeType == jsFSyntaxNode_TYPE_MEMBER_EXPRESSION
+                && VAR->child_node[0]->fNodeValue->fTokenType == jsFSyntaxToken_TYPE_IDENT) {
+            @goto handle_member_exp_ident;
+        } else if (VAR->child_node[0]->fNodeType == jsFSyntaxNode_TYPE_EXPRESSION
+                && jsFSyntaxTree_CountChildren(in_tree, VAR->child_node[0]) == 1) {
+            VAR->child_node[0] = jsFSyntaxTree_FirstChild(in_tree, VAR->child_node[0]);
+            goto again; /* Ugh!: dirty... */
+        }
+    }
+    @for (VAR->child_node[0]) {
+        @call_handler => VAR->func;
+        {
+            {
+                sii_int s;
+
+                @load_to_temporary_varslot VAR->func;  /* Ugh!: Load VAR->func to a temporary varslot since this value will be used to set self->fCurrentCodeGenFrame->fNextFreeVarSlot */
+
+                if (VAR->child_node[0]->fNodeType == jsFSyntaxNode_TYPE_MEMBER_EXPRESSION) {
+                    if (VAR->child_node[0]->fNodeValue->fTokenType == jsFSyntaxToken_TYPE_IDENT) {
+                        @alloc_varslot => s;
+                        @vmcode LoadNull $ s;
+                    }
+                } else if (VAR->child_node[0]->fNodeType == jsFSyntaxNode_TYPE_DOT_PROPERTY) {
+                    SII_ASSERT(sii_false);
+                } else if (VAR->child_node[0]->fNodeType == jsFSyntaxNode_TYPE_BRACKET_PROPERTY) {
+                    SII_ASSERT(sii_false);
+                } else {
+                    @alloc_varslot => s;
+                    @vmcode LoadNull $ s;
+                }
+                /* Ugh!: should handle the case '(((f)))()' */
+            }
+        }
+    }
+ do_call:
+    @for (VAR->child_node[1]) {
+        @call_handler;
+        {
+            jsFSyntaxNode *arg_list;
+            sii_int nargs;
+
+            arg_list = jsFSyntaxTree_LastChild(in_tree, in_node);
+            nargs = jsFSyntaxTree_CountChildren(in_tree, arg_list);
+#ifdef SII_CONFIG_JS_USE_TRACE
+            if (self->fState->fTraceProc) {
+                @vmcode TraceEnterFunction $ VAR->func;
+            }
+#endif
+            @vmcode Call $ VAR->func $ nargs;
+            self->fCurrentCodeGenFrame->fNextFreeVarSlot = VAR->func + 1;  /* Ugh!: */
+#ifdef SII_CONFIG_JS_USE_TRACE
+            if (self->fState->fTraceProc) {
+                @vmcode TraceExitFunction;
+            }
+#endif
+            @return VAR->func;
+            @suppress_return_insertion;
+        }
+    }
+ handle_dot_property:
+    @for (VAR->child_node[0]) {
+        @call_alternative DOT_PROPERTY_AsThis => VAR->func;
+        {
+            @goto do_call;
+            @suppress_return_insertion;
+        }
+    }
+ handle_bracket_property:
+    @for (VAR->child_node[0]) {
+        @call_alternative BRACKET_PROPERTY_AsThis => VAR->func;
+        {
+            @goto do_call;
+            @suppress_return_insertion;
+        }
+    }
+ handle_member_exp_ident:
+    @for (VAR->child_node[0]) {
+        @call_alternative MEMBER_EXPRESSION_AsThis => VAR->func;
+        {
+            @goto do_call;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  NULL_LITERAL
+ *      assert_num_children 0
+ */
+{
+    {
+        sii_int dest;
+
+        @alloc_varslot => dest;
+        @vmcode LoadNull $ dest;
+        @return dest;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  TRUE_LITERAL
+ *      assert_num_children 0
+ */
+{
+    {
+        sii_int dest;
+
+        @alloc_varslot => dest;
+        @vmcode LoadTrue $ dest;
+        @return dest;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  FALSE_LITERAL
+ *      assert_num_children 0
+ */
+{
+    {
+        sii_int dest;
+
+        @alloc_varslot => dest;
+        @vmcode LoadFalse $ dest;
+        @return dest;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  REGEXP_LITERAL
+ *      assert_num_children 0
+ */
+{
+    {
+        sii_int k, dest;
+
+        @new_const_reg_exp jsFSyntaxNode_RegExpValue(in_node) => k;
+        @alloc_varslot => dest;
+        @vmcode LoadK $ dest $ k;
+        @return dest;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  OBJECT_LITERAL
+ */
+{
+    @var <sii_int> dest;
+    {
+        @alloc_varslot => VAR->dest;
+        @vmcode NewObjObj $ VAR->dest;
+    }
+    @for (in_node/[*]) {
+        @call_handler => <sii_int> k_name, <sii_int> k_lambda, <sii_int> s;
+        {
+            switch (in_h->fIterator->fNodeType) {
+            case jsFSyntaxNode_TYPE_OBJECT_LITERAL_PROP:
+                @vmcode PutPropKNoPop $ VAR->dest $ k_name $ s;
+                @free_varslot s;
+                break;
+            case jsFSyntaxNode_TYPE_OBJECT_LITERAL_GETFUNC:
+                @vmcode DefineGetterPropK $ VAR->dest $ k_name $ k_lambda;
+                break;
+            case jsFSyntaxNode_TYPE_OBJECT_LITERAL_SETFUNC:
+                @vmcode DefineSetterPropK $ VAR->dest $ k_name $ k_lambda;
+                break;
+            default:
+                @return_compile_error SYNTAX $ SyntaxError_UnexpectedIdentifier;
+                break;
+            }
+        }
+    }
+    {
+        @return VAR->dest;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  OBJECT_LITERAL_PROP
+ *      assert_num_children 1
+ */
+{
+    @for (in_node/[0]) {
+        @call_handler => <sii_int> s;
+        {
+            sii_int k;
+
+            switch (in_node->fNodeValue->fTokenType) {
+            case jsFSyntaxToken_TYPE_IDENT:
+                @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k;
+                break;
+            case jsFSyntaxToken_TYPE_LIT_STRING:
+                /* this string is used as identifier */
+                @new_const_identifier jsFSyntaxNode_StringValue(in_node) => k;
+                break;
+            case jsFSyntaxToken_TYPE_LIT_NUMBER:
+                @new_const_number jsFSyntaxNode_NumberValue(in_node) => k;
+                break;
+            default:
+                @return_compile_error SYNTAX $ SyntaxError_UnexpectedIdentifier;
+                break;
+            }
+            @return k $ 0 $ s;
+            @suppress_return_insertion;
+        }
+    }
+}
+
+/** handler
+ *  OBJECT_LITERAL_GETFUNC
+ *      assert_num_children 0 1 2
+ */
+{
+    {
+        if (!jsFCodeGen_EnterFrame(self, jsFExecContext_TYPE_FUNCTION, self->fCurrentCodeGenFrame->fUseInlineCache && self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0))
+            return sii_false;
+        if (!jsFCodeGen_MakeLocalVarTable(self, in_tree, in_node))
+            return sii_false;
+        jsFCodeGen_AllocVarSlotsForLocalVars(self);
+    }
+    @for (in_node/[*]) {
+        @call_handler;
+    }
+    {
+        jsFCellLambda *lambda;
+        sii_int k_lambda, k_name;
+
+        jsFCodeGen_FreeVarSlotsForLocalVars(self);
+        lambda = jsFCodeGen_CloseFrame(self, in_node);
+        if (!lambda)
+            return sii_false;
+        if (!jsFCodeGen_AppendLambdaToTable(self, sii_nil, lambda))
+            return sii_false;
+
+        @new_const_lambda lambda => k_lambda;
+        switch (in_node->fNodeValue->fTokenType) {
+        case jsFSyntaxToken_TYPE_IDENT:
+            @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k_name;
+            break;
+        case jsFSyntaxToken_TYPE_LIT_STRING:
+            /* this string is used as identifier */
+            @new_const_identifier jsFSyntaxNode_StringValue(in_node) => k_name;
+            break;
+        case jsFSyntaxToken_TYPE_LIT_NUMBER:
+            @new_const_number jsFSyntaxNode_NumberValue(in_node) => k_name;
+            break;
+        default:
+            @return_compile_error SYNTAX $ SyntaxError_UnexpectedIdentifier;
+            break;
+        }
+        @return k_name $ k_lambda $ 0;
+        @suppress_return_insertion;
+    }
+}
+
+/** handler
+ *  OBJECT_LITERAL_SETFUNC
+ *      assert_num_children 0 1 2
+ */
+{
+    {
+        if (!jsFCodeGen_EnterFrame(self, jsFExecContext_TYPE_FUNCTION, self->fCurrentCodeGenFrame->fUseInlineCache && self->fCurrentCodeGenFrame->fAdditionalScopeCount == 0))
+            return sii_false;
+        if (!jsFCodeGen_MakeLocalVarTable(self, in_tree, in_node))
+            return sii_false;
+        jsFCodeGen_AllocVarSlotsForLocalVars(self);
+    }
+    @for (in_node/[*]) {
+        @call_handler;
+    }
+    {
+        jsFCellLambda *lambda;
+        sii_int k_lambda, k_name;
+
+        jsFCodeGen_FreeVarSlotsForLocalVars(self);
+        lambda = jsFCodeGen_CloseFrame(self, in_node);
+        if (!lambda)
+            return sii_false;
+        if (!jsFCodeGen_AppendLambdaToTable(self, sii_nil, lambda))
+            return sii_false;
+
+        @new_const_lambda lambda => k_lambda;
+        switch (in_node->fNodeValue->fTokenType) {
+        case jsFSyntaxToken_TYPE_IDENT:
+            @new_const_identifier jsFSyntaxNode_IdentifierValue(in_node) => k_name;
+            break;
+        case jsFSyntaxToken_TYPE_LIT_STRING:
+            /* this string is used as identifier */
+            @new_const_identifier jsFSyntaxNode_StringValue(in_node) => k_name;
+            break;
+        case jsFSyntaxToken_TYPE_LIT_NUMBER:
+            @new_const_number jsFSyntaxNode_NumberValue(in_node) => k_name;
+            break;
+        default:
+            @return_compile_error SYNTAX $ SyntaxError_UnexpectedIdentifier;
+            break;
+        }
+        @return k_name $ k_lambda $ 0;
+        @suppress_return_insertion;
+    }
+}
+

@@ -1,0 +1,7 @@
+<u:BrowseRecordTasks xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<RecordScheduleID>RSS:0000002D</RecordScheduleID>
+<Filter>srs:*,upnp:programID</Filter>
+<StartingIndex>0</StartingIndex>
+<RequestedCount>10</RequestedCount>
+<SortCriteria></SortCriteria>
+</u:BrowseRecordTasks>

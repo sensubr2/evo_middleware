@@ -1,0 +1,18 @@
+{
+    "id": "userInterfaces.json",
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "description": "Schema for list of UI's in an application package",
+    "type": "object",
+    "allOf" : [
+        { "$ref" : "list.json" },
+	    { "properties": {
+                "userInterfaces": {
+                    "type" : "array",
+                    "items" : {
+                        "$ref": "userInterface.json"
+                    }
+                }
+	    }
+        }
+    ]
+}

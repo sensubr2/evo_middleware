@@ -1,0 +1,38 @@
+{
+	"id": "http://api.reference/adZone.schema",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Base Schema for an EPG Adzone",
+
+	"type": "object",
+
+	"properties": {
+
+		"id": {
+			"type": "string",
+			"description": "Unique identifier for this Ad zone"
+		},				
+		"_links": {
+
+			"type": "object",
+
+			"properties": {				
+
+				"self" : {
+					"description" : "A direct link to this instance of the adZone. Always supplied.",
+					"$ref": "link.json"
+				},
+
+				"assetList": {
+							"description" : "Asset List for this adZone.",
+							"$ref": "link.json"
+				}	        		        			
+
+			},
+
+			"required" : ["self"]
+		}
+
+	},
+
+	"required" : ["id", "zoneType", "_links"]
+}

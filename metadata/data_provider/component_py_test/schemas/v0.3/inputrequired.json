@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "$schema": "http://json-schema.org/draft-04/schema",
+  "id": "http://api.reference/inputrequired.schema",
+  "properties": {
+    "message": {
+      "type": "string",
+      "description": "Message displayed to the viewer on STB"
+    },
+    "type": {
+      "type": "string",
+      "enum":["ACTION","NUMBERENTRY","EMAILENTRY","TEXT"],
+      "description": "The type of action required. ACTION or NUMBERENTRY or EMAILENTRY or TEXT"
+    },
+    "options": {
+      "type": "array",
+      "items" : {
+        "type" : "object",
+        "$ref" : "options.schema"
+      },
+      "description": "Options available for the action"     
+    }
+  },
+  "required" : [ "message","type" ,"options" ]
+} 

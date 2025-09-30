@@ -1,0 +1,20 @@
+
+#*******************************************************************************
+# Sample engineering release version : F68.0.1
+# Sample formal release version : F68.0.REL-cisco-5-cmc-0.10.REL
+#
+# We should recommend only formal release to projects
+#*******************************************************************************
+
+WEBKITQT5_RELEASE_VERSION:=F68.0.1
+
+WEBKITQT5_PROFILE:=hawaii
+
+ifeq ($(NDS_BUILD_TYPE), release)
+    WEBKITQT5_BUILD_TYPE:=release
+else
+    WEBKITQT5_BUILD_TYPE:=release_dbg
+endif
+
+WEBKITQT5_URL="http://repository.fr.nds.com/artifactory/release-local/nds.extlib/WEBKITQT5_BLD@COMMON_MIDDLEWARE_PROJECTS/$(WEBKITQT5_RELEASE_VERSION)_WEBKITQT5_MAIN_Int/WEBKITQT5-$(WEBKITQT5_RELEASE_VERSION)_WEBKITQT5_MAIN_Int-$(TARGET)-$(WEBKITQT5_BUILD_TYPE)-$(WEBKITQT5_PROFILE).archive"
+

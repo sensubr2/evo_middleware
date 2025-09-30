@@ -1,0 +1,95 @@
+/*
+Copyright (c) NDS Limited 2006-2011
+
+P R O P R I E T A R Y & C O N F I D E N T I A L
+
+The copyright of this code and related documentation together with
+any other associated intellectual property rights are vested in
+NDS Limited and may not be used except in accordance with the terms
+of the licence that you have entered into with NDS Limited.
+Use of this material without an express licence from NDS Limited
+shall be an infringement of copyright and any other intellectual
+property rights that may be incorporated with this material.
+*/
+
+#include <sys/time.h>
+#include <semaphore.h>
+#include <assert.h>
+#include <stdarg.h>
+#include <string.h>
+#include <pthread.h>
+
+#include "panos.h"
+#include "pan_common.h"
+
+#include "pan_utils.h"
+
+											/*=======SEMAPHORE==========*/
+
+int PANOS_SEM_Create(PANOS_SEM_t *semObject, const char *sem_name, unsigned int count)
+{
+
+	assert(semObject);
+
+	return sem_init(&(semObject->sem), 0, count);
+
+
+}
+
+int PANOS_SEM_Destroy(PANOS_SEM_t *semObject)
+{
+
+	return sem_destroy(&(semObject->sem));
+
+}
+
+int PANOS_SEM_Wait(PANOS_SEM_t *semObject)
+{
+	return sem_wait(&(semObject->sem));
+}
+
+int PANOS_SEM_TimedWait(PANOS_SEM_t *semObject, uint32_t ms)
+{
+	struct timespec timeout;
+
+	if (0 == ms) {
+		return sem_wait(&(semObject->sem));
+	}
+
+	PANOS_TIME_GetRTC(&timeout);
+	
+	PAN_UTILS_AddMsecs(&timeout,ms);
+
+	return sem_timedwait(&(semObject->sem), &timeout);
+}
+
+int PANOS_SEM_Post(PANOS_SEM_t  *semObject)
+{
+	return sem_post(&(semObject->sem));
+}
+
+int PANOS_SEM_Getvalue(PANOS_SEM_t *semObject, int *pCount)
+{
+	return sem_getvalue(&(semObject->sem), pCount);
+}
+
+											/*==========TIME==========*/
+
+void PANOS_TIME_GetMonotonic(struct timespec *pTimeObject)
+{
+	(void) clock_gettime(CLOCK_MONOTONIC, pTimeObject);
+}
+
+void PANOS_TIME_GetRTC(struct timespec *pTimeObject)
+{
+	(void) clock_gettime(CLOCK_REALTIME,  pTimeObject);
+}
+
+time_t PANOS_TIME_GetTime(void)
+{
+	time_t rv;
+	MhwClockGmtime(&rv, NULL);
+	return rv;
+}
+
+											/*==========LOG==========*/

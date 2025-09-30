@@ -1,0 +1,61 @@
+<database>
+ <container_list>
+	<container>
+		<name>PVR</name>
+		<testcases>
+		  <sort_criteria_to_order testcase_id="1" status="failed" />
+		  <getdefaultobjfilter testcase_id="2" status="failed" />
+		  <createobjfilter testcase_id="3" status="invalid_search" />
+		  <sort_criteria_to_order testcase_id="4" status="invalid_sort" />
+		</testcases>
+		<item_list>
+		  <item restricted="1" locator="1.2.3">
+		      <properties>
+				  <dc:title>SKY1</dc:title>
+				  <upnp:class>object.item.videoItem</upnp:class>
+				  <upnp:programID>101</upnp:programID>
+				  <dc:description>SKY DIGITAL PLUS</dc:description>
+				  <vx:X_serviceType>Manual</vx:X_serviceType>
+				  <vx:X_flags hd="0" widescreen="1" isLinked="0" dolbyDigital="1">1</vx:X_flags>
+				  <res size="152436" protocolInfo="http-get:*:video/mp2:*">http://10.0.0.1/sky1.mp2</res>
+			  </properties>
+		  </item>
+		  <item restricted="0" locator="1.2.4">
+			  <properties>
+				  <dc:title>SKY2</dc:title>
+				  <upnp:class>object.item.audioItem</upnp:class>
+				  <upnp:programID>102</upnp:programID>
+				  <dc:description>SKY DIGITAL PLUS</dc:description>
+				  <vx:X_serviceType>Manual</vx:X_serviceType>
+				  <vx:X_flags hd="1" widescreen="1" isLinked="0" dolbyDigital="1">1</vx:X_flags>
+				  <res size="152436" protocolInfo="http-get:*:video/mp2:*">http://10.0.0.1/sky2.mp2</res>
+				  <res size="945634" protocolInfo="http-get:*:video/mp4:*">http://10.0.0.1/sky2.mp4</res>
+		      </properties>
+		  </item>
+ 		  </item_list>
+	</container>
+		<container>
+		<name>EPG</name>
+	      <item_list>
+		  <item restricted="1" locator="1.2.3">
+		      <properties>
+				  <dc:title>HBO</dc:title>
+				  <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+				  <upnp:programID>101</upnp:programID>
+				  <vx:X_flags hd="0" widescreen="1" isLinked="0" dolbyDigital="1">2</vx:X_flags>
+				  <upnp:rating>4</upnp:rating>
+			  </properties>
+		  </item>
+		  <item restricted="1" locator="1.2.4">
+			  <properties>
+				  <dc:title>ESPN</dc:title>
+				  <upnp:class>object.item.epgItem.audioProgram</upnp:class>
+				  <upnp:programID>102</upnp:programID>
+				  <vx:X_flags hd="0" widescreen="1" isLinked="0" dolbyDigital="1">2</vx:X_flags>
+				  <upnp:rating>5</upnp:rating>
+		      </properties>
+		  </item>
+ 		  </item_list>
+	</container>
+ </container_list>		
+</database>

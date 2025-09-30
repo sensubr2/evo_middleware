@@ -1,0 +1,38 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+ <head>
+  <title> Page show 2 JPEG Images </title>
+ </head>
+<script>
+ var i=0;
+ var timer;
+ var begin;
+ 
+function time(){
+var monDiv = document.getElementById("2JPG");
+   end = new Date();
+   alert("Duration:" + (end-begin) + " ms");   
+  clearInterval(timer);
+ 
+}
+
+
+
+ 
+
+  var worker = new SharedWorker('WebWorker.js');
+  var log = document.getElementById('log');
+  worker.port.onmessage = function(e) {
+   log.textContent += '\n' + e.data;
+  }
+</script>
+
+
+<div id="2JPG">
+	<p> Opens a Page with 2 JPEG image</p>  
+	<img src="NDSDance.JPG" alt="Dance from NDS India" height="100 px" width="100 px" />
+</div><br/><br/>
+<!<iframe src="2JPEGImage.html"></iframe>
+
+ </body>
+</html>

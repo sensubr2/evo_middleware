@@ -1,0 +1,879 @@
+﻿/** @todo calibrate @file sample/dox/ja/uri_ja.dox */
+/*
+*
+* Copyright(c) 2009 ACCESS CO., LTD. All rights reserved.
+*
+*/
+/*
+* 対応するヘッダファイルについての記述
+*/
+/**
+@file uri.h
+@brief URIモジュールで使用するファイルです。
+*/
+
+/*
+* 構造体メンバについての記述
+*/
+
+/**
+@var FVarBag FURIStringGlobal::fVarBag
+@brief FURIStringGlobal::fSchemeInfoListおよびFURIStringGlobal::fURIStringBagを生成するためのオブジェクト。
+*/
+
+/**
+@var FList FURIStringGlobal::fSchemeInfoList
+@brief スキーム情報を保持するためのオブジェクト。
+*/
+
+/**
+@var FBag FURIStringGlobal::fURIStringBag
+@brief FURIStringオブジェクトを保持するためのオブジェクト。
+*/
+
+/**
+@var sii_wchar *FURIStringSchemeInfo::fScheme
+@brief スキーム名を表す部分文字列。
+*/
+
+/**
+@var sii_int FURIStringSchemeInfo::fSchemeLength
+@brief スキーム名を表す部分文字列の長さ。
+*/
+
+/**
+@var sii_wchar *FURIStringSchemeInfo::fDefaultHost
+@brief スキームの既定ホストを表す部分文字列。
+*/
+
+/**
+@var sii_int FURIStringSchemeInfo::fDefaultHostLength
+@brief スキームの既定ホストを表す部分文字列の長さ。
+*/
+
+/**
+@var sii_int FURIStringSchemeInfo::fDefaultPort
+@brief スキームの既定ポート。
+*/
+
+/**
+@var sii_int FURIStringSchemeInfo::fDefaultFlag
+@brief スキームの既定フラグ。
+*/
+
+/**
+@var FURIStringSchemeInfo_MakeNormalizedProc FURIStringSchemeInfo::fMakeNormalizedProc
+@brief URI文字列の正規化を行う関数のポインタ。
+*/
+
+/**
+@var FURIStringSchemeInfo_MakeReadableProc FURIStringSchemeInfo::fMakeReadableProc
+@brief URIの表示用文字列を作成する関数のポインタ。
+*/
+
+/**
+@var FURIStringGlobal *FURIString::fGlobal
+@brief FURIStringオブジェクトを保持するためのFURIStringGlobalクラス。
+*/
+
+/**
+@var FURIStringSchemeInfo *FURIString::fSchemeInfo
+@brief FURIStringオブジェクトのスキーム情報を保持するためのFURIStringSchemeInfoクラス。
+*/
+
+/**
+@var sii_int FURIString::fLength
+@brief FURIStringオブジェクトが保持するURI文字列の長さ。
+*/
+
+/**
+@var sii_offlen FURIString::fComponentOffLen[FURIString_COMPONENT_TYPE_Enums]
+@brief FURIStringオブジェクトが保持するURI文字列の各構成要素を表すオフセットと長さの配列。
+*/
+
+/**
+@var sii_int FURIString::fCharset
+@brief FURIStringオブジェクトが生成されるときに引数で指定されたCharset（FCodec_CHARSET_SJISなどのEncodeモジュールのマクロを使用する）。
+*/
+
+/**
+@var sii_int FURIString::fRefCount
+@brief FURIStringの参照カウント。
+*/
+
+/**
+@var sii_wchar FURIString::fBuffer[1]
+@brief URI文字列を格納する可変長配列。
+*/
+
+/*
+* グループ定義
+*/
+/**
+@defgroup uri URIモジュール
+@brief URIオブジェクト。
+@details
+URIモジュールは、RFC3986（Uniform Resource Identifier (URI): Generic Syntax）で定められるURI文字列の生成およびその操作を行う機能を提供する。@n
+@n
+本モジュールがサポートするURIのスキームはdataスキーム、fileスキーム、httpスキーム及びhttpsスキームである。その他のスキームを持つURIでも、構文上RFC3986に準拠していればFURIStringオブジェクトになることができる。@n
+@n
+このAPI仕様書で説明しているAPIの処理について、以下に示す。@n
+@n
+@b パーズ処理: @n
+文字列をスキーム、オーソリティ、ユーザ情報、ホスト、ポート、パス、クエリ、フラグメント部に分割する処理。@n
+@n
+スキーム、オーソリティ、パス、クエリ、フラグメント部への分割は、RFC3986の「Appendix B. Parsing a URI Reference with a Regular Expression」に基づいて行う。ユーザ情報、ホスト、ポート部への分割は、オーソリティ部の最初の2文字（//）を除いた文字列のうち、最初に現れた「@@」以前をユーザ情報部、最後に現れた「:」以降をポート部、残りの部分をホスト部として行う。@n
+@n
+「foo://user@example.com:8042/over/there?name=ferret@#nose」という文字列の場合、下記のようにパーズされる。@n
+@n
+<table class="acsTable">
+<tr>
+<th>スキーム</th>
+<th>オーソリティ</th>
+<th>ユーザ情報</th>
+<th>ホスト</th>
+<th>ポート</th>
+<th>パス</th>
+<th>クエリ</th>
+<th>フラグメント</th>
+</tr>
+<tr>
+<td>foo:</td>
+<td>//user@@example.com:8042</td>
+<td>user@@</td>
+<td>example.com</td>
+<td>:8042</td>
+<td>/over/there</td>
+<td>?ferret</td>
+<td>@#nose</td>
+</tr>
+</table>
+@n
+@b 解決処理: @n
+基底URIと相対URIから絶対URIを生成する処理。@n
+@n
+RFC3986の「5. Reference Resolution」に基づいて下記の処理を行う。
+- 参照の変形。
+- パスの併合。@n
+例: foo://example.com/a/b/c.txt + ../d.txt -@>foo://example.com/a/d.txt
+- ドットセグメントの削除。@n
+例: foo://example.com/a/b/./../c.txt -@> foo://example.com/a/c.txt
+.
+@n
+@b パーセントエンコード: @n
+URIのユーザ情報、ホスト、パス、クエリ、フラグメント部に下記の文字が含まれる場合、RFC3986の「2.1. Percent-Encoding」に基づいてパーセントエンコードを行う。@n
+@n
+<table class="acsTable">
+<tr>
+<th>各構成要素共通</th>
+<td>0x00-0x1F 0x20(' ') 0x22('"') 0x23('@#') 0x3C('@<') 0x3E('@>') 0x5C('@\') 0x5E('^') 0x60('`') 0x7B('{') 0x7C('|') 0x7D('}') 0x7F 非ASCII文字</td>
+</tr>
+<tr>
+<th>ユーザ情報</th>
+<td>0x2F('/') 0x3F('?') 0x40('@@') 0x5B('[') 0x5D(']')</td>
+</tr>
+<tr>
+<th>ホスト</th>
+<td>0x2F('/') 0x3F('?') 0x40('@@') 0x5B('[') 0x5D(']')</td>
+</tr>
+<tr>
+<th>パス</th>
+<td>0x3F('?') 0x5B('[') 0x5D(']')</td>
+</tr>
+</table>
+@n
+@b 正規化処理: @n
+URIの比較のための正規化処理。@n
+@n
+RFC3986の「6.2.2. Syntax-Based Normalization」に基づいて下記の処理を行う。
+- 大文字・小文字の正規化。@n
+例: foo://Example.com/@%7b -@> foo://example.com/@%7B
+- パーセントエンコーディングの正規化。@n
+例: foo://example.com/@%61.txt -@> foo://example.com/a.txt
+- ドットセグメントの削除。
+- ユーザ情報部とポート部がない場合の既定ホストの削除。@n
+例: file://localhost/a/b.txt -@> file:///a/b.txt
+- 既定ポートの削除。@n
+例: foo://example.com:80/a/b.txt -@> foo://example.com/a/b.txt
+- 空パスの「/」への置き換え（FURIStringSchemeInfo構造体のfDefaultFlagにFURIStringSchemeInfo_COMPLETE_EMPTY_PATHが指定されたスキームのみ）。@n
+例: http://example.com?foo -@> http://example.com/?foo
+.
+@n
+@b Charset変換: @n
+FURIStringオブジェクトが生成されるとき、UTF-16の文字列から引数で渡されたCharset（通常はドキュメントのCharset）に変換する。@n
+@n
+たとえば、htmlのmetaタグなどで、CharsetにUTF-8が指定されているドキュメント内に以下の1のようなURI文字列が埋め込まれている場合、この文字列とFCodec_CHARSET_UTF8を引数として生成されたFURIStringオブジェクトが表すURI文字列は2となる。@n
+ -# foo://www.access.co.jp/path?äëö
+ -# foo://www.access.co.jp/path?@%C3@%A4@%C3@%AB@%C3@%B6
+ .
+@n
+@b IDN変換と逆IDN変換: @n
+RFC3490（Internationalizing Domain Names in Applications（IDNA））で定められている処理。@n
+@n
+同仕様で記述されている[NAMEPREP]、[PUNYCODE]の処理を含む。仕様に基づいてUTF-16でエンコードされた文字列からASCII文字へ変換する処理をIDN変換、その逆の処理を逆IDN変換と呼ぶことにする。2009/6/17の時点では未サポート。
+*/
+
+/*@{*/
+
+/*
+* enumについての記述
+*/
+
+/**
+@enum FURIStringSchemeInfo_SCHEME_ID
+@brief URIのスキームを判別するためのenum値。
+*/
+/**
+@typedef enum FURIStringSchemeInfo_SCHEME_ID_ FURIStringSchemeInfo_SCHEME_ID
+@brief FURIStringSchemeInfo_SCHEME_ID_の型定義。
+*/
+/**
+@var FURIStringSchemeInfo_SCHEME_ID_DATA
+@brief dataスキームのID。
+*/
+/**
+@var FURIStringSchemeInfo_SCHEME_ID_FILE
+@brief fileスキームのID。
+*/
+/**
+@var FURIStringSchemeInfo_SCHEME_ID_HTTP
+@brief httpスキームのID。
+*/
+/**
+@var FURIStringSchemeInfo_SCHEME_ID_HTTPS
+@brief httpsスキームのID。
+*/
+/**
+@var FURIStringSchemeInfo_SCHEME_ID_UNKNOWN
+@brief 本モジュールでサポートしていないスキームのID。
+*/
+
+/**
+@enum FURIString_COMPONENT_TYPE
+@brief URIの各構成要素を示すenum値。
+*/
+/**
+@typedef enum FURIString_COMPONENT_TYPE_ FURIString_COMPONENT_TYPE
+@brief FURIString_COMPONENT_TYPE_の型定義。
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_SCHEME
+@brief スキーム部。
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_AUTHORITY
+@brief オーソリティ部。
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_USERINFO
+@brief ユーザ情報部。
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_HOST
+@brief ホスト部。
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_PORT
+@brief ポート部。
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_PATH
+@brief パス部。
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_QUERY
+@brief クエリ部。
+*/
+/**
+@var FURIString_COMPONENT_TYPE FURIString_COMPONENT_TYPE_FRAGMENT
+@brief フラグメント部。
+*/
+
+/*
+* 構造体、型定義についての記述
+*/
+/**
+@typedef struct FURIString_Global_ FURIStringGlobal
+@brief FURIStringGlobalの型定義。
+*/
+/**
+@struct FURIStringGlobal_
+@brief スキーム情報とURI文字列を保持するためのオブジェクト。
+*/
+/**
+@typedef sii_int (*FURIStringSchemeInfo_MakeNormalizedProc)(FURIStringSchemeInfo *self, sii_wchar *in_s, sii_offlen *in_offlen, sii_int in_charset, sii_wchar *out_t, sii_offlen *out_offlen, sii_int *out_len)
+@brief 入力文字列のCharset変換および正規化を行う関数のポインタの型定義。
+*/
+/**
+@typedef FString *(*FURIStringSchemeInfo_MakeReadableProc)(FURIString *in_uri, sii_int *out_err)
+@brief URIの表示用文字列を作成する関数のポインタの型定義。
+*/
+
+/**
+@typedef struct FURIStringSchemeInfo_ FURIStringSchemeInfo
+@brief FURIStringSchemeInfoの型定義。
+*/
+/**
+@struct FURIStringSchemeInfo_
+@brief スキーム情報構造体。
+*/
+/**
+@typedef struct FURIString_ FURIString
+@brief FURIStringの型定義。
+*/
+/**
+@struct FURIString_
+@brief URI文字列とそのスキーム情報を保持するオブジェクト。
+*/
+/*
+* defineについての記述
+*/
+/**
+@def SII_SII_CONFIG_FURISTRING_USE_IDN
+@brief URIのホスト構成要素に国際化ドメイン名（IDN）を使用する。2009/6/17時点では未サポート。
+*/
+
+/**
+@def SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET
+@brief FURIStringオブジェクトの生成時、引数に指定されたCharsetでパス部をエンコードする。@n
+@n
+未定義の場合、パス部はUTF-8でエンコードされる。デフォルトは未定義。
+*/
+
+/**
+@def SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET
+@brief FURIStringオブジェクトの生成時、引数に指定されたCharsetでクエリ部をエンコードする。@n
+@n
+未定義の場合、クエリ部はUTF-8でエンコードされる。デフォルトは定義済み。
+*/
+
+/**
+@def FURIStringSchemeInfo_COMPLETE_EMPTY_PATH
+@brief URIのパス構成要素の長さが0のとき、パス部分を「/」（スラッシュ1文字）に置換する。
+*/
+
+/**
+@def FURIString_NewSS(in_s, in_len, in_charset, out_err)
+@brief UTF-16でエンコードされた文字列からのFURIStringオブジェクトの生成。
+@param[in] in_s 基底URIを表すUTF-16エンコードされたsii_wchar型部分文字列へのポインタ。
+@param[in] in_len in_sの長さ。
+@param[in] in_charset パス、クエリ部の変換先Charset。@n
+Encodeモジュールのヘッダで定義されている定数を使用する（FCodec_CHARSET_SJISなど）。@n
+SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET（SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET）が定義されていない場合、in_charsetは無効になり、パス部（クエリ部）はUTF-8にエンコードされる。
+@param[out] out_err エラー値。
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>成功</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>メモリ不足</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>不正なURI（スキーム構成要素がない場合、ポート構成要素の数値が0から65535の範囲にない場合）</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>その他のエラー</td>
+</tr>
+</table>
+@retval !=sii_nil 生成したFURIStringオブジェクト。
+@retval ==sii_nil 失敗。
+@details
+UTF-16でエンコードされた基底URI（sii_wchar型部分文字列）から、FURIStringオブジェクトを生成する。@n
+@n
+下記の順で処理を行う。
+-# in_sのパーズ処理。
+-# SII_SII_CONFIG_FURISTRING_USE_IDNが定義されている場合は、ホスト部のpunycode処理。@n
+SII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合は、ホスト部のCharset変換。
+-# パス、クエリ部のCharset変換。
+-# パーセントエンコード（ホスト部はSII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合に、パーセントエンコードを行う）。@n
+2009/6/17時点で、javascriptスキームのパーセントエンコードは行わない予定。また、将来的にfileスキームのパーセントエンコードも行わなくなる可能性がある。
+-# 正規化処理。
+-# パーズ処理。
+.
+@n
+in_sがsii_nil、またはin_lenが0以下のときは、out_errにSII_E_GENERICを格納してsii_nilを返す。
+*/
+
+/**
+@def FURIString_MakeAbsCS(in_uri_base, in_s_rel, in_charset, out_err)
+@brief UTF-16でエンコードされた文字列からのFURIStringオブジェクトの生成。
+@param[in] in_uri_base 基底URIを表すFURIStringオブジェクト。
+@param[in] in_s_rel 相対URIを表すUTF-16エンコードされたsii_wchar型C文字列へのポインタ。
+@param[in] in_charset パス、クエリ部の変換先Charset。@n
+Encodeモジュールのヘッダで定義されている定数を使用する（FCodec_CHARSET_SJISなど）。@n
+SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET（SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET）が定義されていない場合、in_charsetは無効になり、パス部（クエリ部）はUTF-8にエンコードされる。
+@param[out] out_err エラー値。
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>成功</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>メモリ不足</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>不正なURI（スキーム構成要素がない場合、ポート構成要素の数値が0から65535の範囲にない場合）</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>その他のエラー</td>
+</tr>
+</table>
+@retval !=sii_nil 生成したFURIStringオブジェクト。
+@retval ==sii_nil 失敗。
+@details
+基底URI（FURIString）と、UTF-16でエンコードされた相対URI（sii_wchar型C文字列）から、FURIStringオブジェクトを生成する。@n
+@n
+下記の順で処理を行う。
+-# in_s_relのパーズ処理。
+-# 絶対URIへの解決処理。
+-# SII_SII_CONFIG_FURISTRING_USE_IDNが定義されている場合は、ホスト部のIDN変換。@n
+SII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合は、ホスト部のCharset変換。
+-# パス、クエリ部のCharset変換。
+-# パーセントエンコード（ホスト部はSII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合に、パーセントエンコードを行う）。@n
+2009/6/17時点で、javascriptスキームのパーセントエンコードは行わない予定。また、将来的にfileスキームのパーセントエンコードも行わなくなる可能性がある。
+-# 正規化処理。
+-# パーズ処理。
+.
+@n
+in_uri_baseがsii_nil、またはin_s_relが絶対URIのときは、in_uri_baseは使用しない。in_s_relがsii_nil、またはin_len_relが0以下のときは、out_errにSII_E_GENERICを格納してsii_nilを返す。
+*/
+
+/**
+@def FURIString_NewCS(in_s, in_charset, out_err)
+@brief UTF-16でエンコードされた文字列からのFURIStringオブジェクトの生成。
+@param[in] in_s 基底URIを表すUTF-16でエンコードされたsii_wchar型C文字列へのポインタ。
+@param[in] in_charset パス、クエリ部の変換先Charset。@n
+Encodeモジュールのヘッダで定義されている定数を使用する（FCodec_CHARSET_SJISなど）。@n
+SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET（SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET）が定義されていない場合、in_charsetは無効になり、パス部（クエリ部）はUTF-8にエンコードされる。
+@param[out] out_err エラー値。
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>成功</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>メモリ不足</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>不正なURI（スキーム構成要素がない場合、ポート構成要素の数値が0から65535の範囲にない場合）</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>その他のエラー</td>
+</tr>
+</table>
+@retval !=sii_nil 生成したFURIStringオブジェクト。
+@retval ==sii_nil 失敗。
+@details
+UTF-16でエンコードされた基底URI（sii_wchar型C文字列）から、FURIStringオブジェクトを生成する。@n
+@n
+下記の順で処理を行う。
+-# in_sのパーズ処理。
+-# SII_SII_CONFIG_FURISTRING_USE_IDNが定義されている場合は、ホスト部のIDN変換。@n
+SII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合は、ホスト部のCharset変換。
+-# パス、クエリ部のCharset変換。
+-# パーセントエンコード（ホスト部はSII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合に、パーセントエンコードを行う）。@n
+2009/6/17時点で、javascriptスキームのパーセントエンコードは行わない予定。また、将来的にfileスキームのパーセントエンコードも行わなくなる可能性がある。
+-# 正規化処理。
+-# パーズ処理。
+.
+@n
+in_sがsii_nilのときは、out_errにSII_E_GENERICを格納してsii_nilを返す。
+*/
+
+/**
+@def FURIString_NewSSA(in_s, in_len, in_charset, out_err)
+@brief ASCII文字列からのFURIStringオブジェクトの生成。
+@param[in] in_s 基底URIを表すsii_char型部分文字列へのポインタ。
+@param[in] in_len in_sの長さ。
+@param[in] in_charset パス、クエリ部の変換先Charset。@n
+Encodeモジュールのヘッダで定義されている定数を使用する（FCodec_CHARSET_SJISなど）。@n
+SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET（SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET）が定義されていない場合、in_charsetは無効になり、パス部（クエリ部）はUTF-8にエンコードされる。
+@param[out] out_err エラー値。
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>成功</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>メモリ不足</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>不正なURI（スキーム構成要素がない場合、ポート構成要素の数値が0から65535の範囲にない場合）</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>その他のエラー</td>
+</tr>
+</table>
+@retval !=sii_nil 生成したFURIStringオブジェクト。
+@retval ==sii_nil 失敗。
+@details
+基底URI（sii_char型部分文字列）からFURIStringオブジェクトを生成する。@n
+@n
+下記の順で処理を行う。
+-# in_sのパーズ処理。
+-# SII_SII_CONFIG_FURISTRING_USE_IDNが定義されている場合は、ホスト部のIDN変換。@n
+SII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合は、ホスト部のCharset変換。
+-# パス、クエリ部のCharset変換。
+-# パーセントエンコード（ホスト部はSII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合に、パーセントエンコードを行う）。@n
+2009/6/17時点で、javascriptスキームのパーセントエンコードは行わない予定。また、将来的にfileスキームのパーセントエンコードも行わなくなる可能性がある。
+-# 正規化処理。
+-# パーズ処理。
+.
+@n
+in_sがsii_nil、またはin_lenが0以下のときは、out_errにSII_E_GENERICを格納してsii_nilを返す。
+*/
+
+/**
+@def FURIString_MakeAbsCSA(in_uri_base, in_s_rel, in_charset, out_err)
+@brief ASCII文字列からのFURIStringオブジェクトの生成。
+@param[in] in_uri_base 基底URIを表すFURIStringオブジェクト。
+@param[in] in_s_rel 相対URIを表すsii_char型C文字列へのポインタ。
+@param[in] in_charset パス、クエリ部の変換先Charset。@n
+Encodeモジュールのヘッダで定義されている定数を使用する（FCodec_CHARSET_SJISなど）。@n
+SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET（SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET）が定義されていない場合、in_charsetは無効になり、パス部（クエリ部）はUTF-8にエンコードされる。
+@param[out] out_err エラー値。
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>成功</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>メモリ不足</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>不正なURI（スキーム構成要素がない場合、ポート構成要素の数値が0から65535の範囲にない場合）</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>その他のエラー</td>
+</tr>
+</table>
+@retval !=sii_nil 生成したFURIStringオブジェクト。
+@retval ==sii_nil 失敗。
+@details
+基底URI（FURIString）とASCIIコードの相対URI（sii_char型C文字列）から、FURIStringオブジェクトを生成する。@n
+@n
+下記の順で処理を行う。
+-# in_s_relのパーズ処理。
+-# 絶対URIへの解決処理。
+-# SII_SII_CONFIG_FURISTRING_USE_IDNが定義されている場合は、ホスト部のIDN変換。@n
+SII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合は、ホスト部のCharset変換。
+-# パス、クエリ部のCharset変換。
+-# パーセントエンコード（ホスト部はSII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合に、パーセントエンコードを行う）。@n
+2009/6/17時点で、javascriptスキームのパーセントエンコードは行わない予定。また、将来的にfileスキームのパーセントエンコードも行わなくなる可能性がある。
+-# 正規化処理。
+-# パーズ処理。
+.
+in_uri_baseがsii_nil、またはin_s_relが絶対URIのときは、in_uri_baseは使用しない。in_s_relがsii_nil、またはin_len_relが0以下のときは、out_errにSII_E_GENERICを格納してsii_nilを返す
+*/
+
+/**
+@def FURIString_NewCSA(in_s, in_charset, out_err)
+@brief ASCII文字列からのFURIStringオブジェクトの生成。
+@param[in] in_s 基底URIを表すsii_char型C文字列へのポインタ。
+@param[in] in_charset パス、クエリ部の変換先Charset。@n
+Encodeモジュールのヘッダで定義されている定数を使用する（FCodec_CHARSET_SJISなど）。@n
+SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET（SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET）が定義されていない場合、in_charsetは無効になり、パス部（クエリ部）はUTF-8にエンコードされる。
+@param[out] out_err エラー値。
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>成功</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>メモリ不足</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>不正なURI（スキーム構成要素がない場合、ポート構成要素の数値が0から65535の範囲にない場合）</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>その他のエラー</td>
+</tr>
+</table>
+@retval !=sii_nil 生成したFURIStringオブジェクト。
+@retval ==sii_nil 失敗。
+@details
+ASCIIコードの基底URI（sii_char型C文字列）からFURIStringオブジェクトを生成する。@n
+@n
+下記の順で処理を行う。
+-# in_sのパーズ処理。
+-# SII_SII_CONFIG_FURISTRING_USE_IDNが定義されている場合は、ホスト部のIDN変換。@n
+SII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合は、ホスト部のCharset変換。
+-# パス、クエリ部のCharset変換。
+-# パーセントエンコード（ホスト部はSII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合に、パーセントエンコードを行う）。@n
+2009/6/17時点で、javascriptスキームのパーセントエンコードは行わない予定。また、将来的にfileスキームのパーセントエンコードも行わなくなる可能性がある。
+-# 正規化処理。
+-# パーズ処理。
+.
+@n
+in_sがsii_nilのときは、out_errにSII_E_GENERICを格納してsii_nilを返す。
+*/
+
+/**
+@def FURIString_MakeReadable(in_uri, out_err)
+@brief URIの表示用文字列の生成。
+@param[in] in_uri FURIStringオブジェクト。
+@param[out] out_err エラー値。
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>成功</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>メモリ不足</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>その他のエラー</td>
+</tr>
+</table>
+@retval !=sii_nil 生成したURIの表示用文字列を表すFStringオブジェクト。
+@retval ==sii_nil 失敗。
+@details
+URIの表示用文字列を作成する。@n
+@n
+in_uriが表すURI文字列を、ロケーションバーやダイアログボックスへの表示など、ユーザに提示するのに適した形式の文字列へ変換し、その結果をout_errに返す。
+in_uriが表すURI文字列に対して、下記の処理を行う。
+-# ユーザ情報部を削除する。
+*/
+
+/**
+@def FURIString_GetSchemeId(self)
+@brief スキームIDの取得。
+@param[in] self FURIStringオブジェクト。
+@return selfのスキームに対応したID値。selfのスキームが、本モジュールでサポートしないスキームの場合は::FURIStringSchemeInfo_SCHEME_ID_UNKNOWN。
+@details
+selfが表すURIのスキームIDを返す。selfのスキームが、本モジュールでサポートしないスキームの場合は::FURIStringSchemeInfo_SCHEME_ID_UNKNOWNを返す。
+*/
+
+/**
+@def FURIString_IsDataScheme(self)
+@brief dataスキームであるかの判定。
+@param[in] self FURIStringオブジェクト。
+@retval != sii_false selfが表すURIのスキームがdataスキーム
+@retval == sii_false selfが表すURIのスキームがdataスキームでない
+@details
+selfが表すURIのスキームがdataスキームであるか判定する。
+*/
+
+/**
+@def FURIString_IsFileScheme(self)
+@brief fileスキームであるかの判定。
+@param[in] self FURIStringオブジェクト。
+@retval != sii_false selfが表すURIのスキームがfileスキーム
+@retval == sii_false selfが表すURIのスキームがfileスキームでない
+@details
+selfが表すURIのスキームがfileスキームであるか判定する。
+*/
+
+/**
+@def FURIString_IsHttpScheme(self)
+@brief httpスキームであるかの判定。
+@param[in] self FURIStringオブジェクト。
+@retval != sii_false selfが表すURIのスキームがhttpスキーム
+@retval == sii_false selfが表すURIのスキームがhttpスキームでない
+@details
+selfが表すURIのスキームがhttpスキームであるか判定する。
+*/
+
+/**
+@def FURIString_IsHttpsScheme(self)
+@brief httpsスキームであるかの判定。
+@param[in] self FURIStringオブジェクト。
+@retval != sii_false selfが表すURIのスキームがhttpsスキーム
+@retval == sii_false selfが表すURIのスキームがhttpsスキームでない
+@details
+selfが表すURIのスキームがhttpsスキームであるか判定する。
+*/
+
+/*
+* 関数についての記述
+*/
+
+/**
+@fn FURIString_MakeAbsSS(FURIString *in_uri_base, sii_wchar *in_s_rel, sii_int in_len_rel, sii_int in_charset, sii_int *out_err)
+@brief UTF-16でエンコードされた文字列からのFURIStringオブジェクトの生成。
+@param[in] in_uri_base 基底URIを表すFURIStringオブジェクト。
+@param[in] in_s_rel 相対URIを表すUTF-16エンコードされたsii_wchar型部分文字列へのポインタ。
+@param[in] in_len_rel in_s_relの長さ。
+@param[in] in_charset パス、クエリ部の変換先Charset。@n
+Encodeモジュールのヘッダで定義されている定数を使用する（FCodec_CHARSET_SJISなど）。@n
+SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET（SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET）が定義されていない場合、in_charsetは無効になり、パス部（クエリ部）はUTF-8にエンコードされる。
+@param[out] out_err エラー値。
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>成功</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>メモリ不足</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>不正なURI（スキーム構成要素がない場合、ポート構成要素の数値が0から65535の範囲にない場合）</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>その他のエラー</td>
+</tr>
+</table>
+@retval !=sii_nil 生成したFURIStringオブジェクト。
+@retval ==sii_nil 失敗。
+@details
+基底URI（FURIString）と、UTF-16エンコードされた相対URI（sii_wchar型部分文字列）から、FURIStringオブジェクトを生成する。@n
+@n
+下記の順で処理を行う。
+-# in_s_relのパーズ処理。
+-# 絶対URIへの解決処理。
+-# SII_SII_CONFIG_FURISTRING_USE_IDNが定義されている場合は、ホスト部のIDN変換。@n
+SII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合は、ホスト部のCharset変換。
+-# パス、クエリ部のCharset変換。
+-# パーセントエンコード（ホスト部はSII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合に、パーセントエンコードを行う）。@n
+2009/6/17時点で、javascriptスキームのパーセントエンコードは行わない予定。また、将来的にfileスキームのパーセントエンコードも行わなくなる可能性がある。
+-# 正規化処理。
+-# パーズ処理。
+.
+@n
+in_uri_baseがsii_nil、またはin_s_relが絶対URIのときは、in_uri_baseは使用しない。in_s_relがsii_nilまたはin_len_relが0以下のときは、out_errにSII_E_GENERICを格納してsii_nilを返す。
+*/
+
+/**
+@fn FURIString *FURIString_MakeAbsSSA(FURIString *in_uri_base, sii_char *in_s_rel, sii_int in_len_rel, sii_int in_charset, sii_int *out_err)
+@brief ASCII文字列からのFURIStringオブジェクトの生成。
+@param[in] in_uri_base 基底URIを表すFURIStringオブジェクト。
+@param[in] in_s_rel 相対URIを表すsii_char型部分文字列へのポインタ。
+@param[in] in_len_rel in_s_relの長さ。
+@param[in] in_charset パス、クエリ部の変換先Charset。@n
+Encodeモジュールのヘッダで定義されている定数を使用する（FCodec_CHARSET_SJISなど）。@n
+SII_SII_CONFIG_FURISTRING_USE_PATH_CHARSET（SII_SII_CONFIG_FURISTRING_USE_QUERY_CHARSET）が定義されていない場合、in_charsetは無効になり、パス部（クエリ部）はUTF-8にエンコードされる。
+@param[out] out_err エラー値。
+<table class="acsTable">
+<tr>
+<th>SII_E_OK</th>
+<td>成功</td>
+</tr>
+<tr>
+<th>SII_E_NOMEM</th>
+<td>メモリ不足</td>
+</tr>
+<tr>
+<th>SII_E_INVAL</th>
+<td>不正なURI（スキーム構成要素がない場合、ポート構成要素の数値が0から65535の範囲にない場合）</td>
+</tr>
+<tr>
+<th>SII_E_GENERIC</th>
+<td>その他のエラー</td>
+</tr>
+</table>
+@retval !=sii_nil 生成したFURIStringオブジェクト。
+@retval ==sii_nil 失敗。
+@details
+基底URI（FURIString）と、ASCIIコードの相対URI（sii_char型部分文字列）から、FURIStringオブジェクトを生成する。@n
+@n
+下記の順で処理を行う。
+-# in_s_relのパーズ処理。
+-# 絶対URIへの解決処理。
+-# SII_SII_CONFIG_FURISTRING_USE_IDNが定義されている場合は、ホスト部のIDN変換。@n
+SII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合は、ホスト部のCharset変換。
+-# パス、クエリ部のCharset変換。
+-# パーセントエンコード（ホストはSII_SII_CONFIG_FURISTRING_USE_IDNが未定義の場合に、パーセントエンコードを行う）。@n
+2009/6/17時点で、javascriptスキームのパーセントエンコードは行わない予定。また、将来的にfileスキームのパーセントエンコードも行わなくなる可能性がある。
+-# 正規化処理。
+-# パーズ処理。
+.
+@n
+in_uri_baseがsii_nil、またはin_s_relが絶対URIのときは、in_uri_baseは使用しない。in_s_relがsii_nil、またはin_len_relが0以下のときは、out_errにSII_E_GENERICを格納してsii_nilを返す。
+*/
+
+/**
+@fn FURIString *FURIString_MakeFUS(FURIString *self)
+@brief FURIStringオブジェクトの生成。
+@param self 元となるFURIStringオブジェクト。
+@return 作成されたFURIStringオブジェクト。作成に失敗した場合は、sii_nilを返す。
+@details
+selfで指定されたFURIStringオブジェクトからFURIStringオブジェクトを作成する。@n
+@n
+メモリ不足により生成できない場合は、sii_nilを返す。
+*/
+
+/**
+@fn void FURIString_Delete(FURIString *self)
+@brief FURIStringオブジェクトの削除。
+@param self 削除するFURIStringオブジェクト。
+@return なし。
+@details
+FURIStringオブジェクトを削除して、使用していたメモリ領域を解放する。
+*/
+
+/**
+@fn sii_bool FURIString_Equal(FURIString *self, FURIString *in_other)
+@brief URI文字列の比較。
+@param self 比較対象となるFURIStringオブジェクト。
+@param[in] in_other 比較対象となるFURIStringオブジェクト。
+@retval !=sii_false 引数で渡された2つのFURIStringオブジェクトが表すURI文字列は等しい。
+@retval ==sii_false 引数で渡された2つのFURIStringオブジェクトが表すURI文字列は異なる。
+@details
+引数で渡された2つのFURIStringオブジェクトが表すURI文字列が等しいかどうかを判定する。@n
+@n
+「2つのURI文字列AとBが等しい」とは、AとBが同じ資源への参照を指すということである。2つのFURIStringオブジェクトに対してFURIString::fBufferの内容が同じで、FURIString::fCharsetが異なる場合、FURIString_Equalはsii_falseを返す。
+*/
+
+/**
+@fn sii_char *FURIString_MakeCSA(FURIString *self)
+@brief FURIStringオブジェクトが表すURI文字列から、sii_char型C文字列のURI文字列を作成。
+@param self FURIStringオブジェクト。
+@retval !=sii_nil FURIStringオブジェクトが表すURI文字列から作成されたsii_char型C文字列へのポインタ。
+@retval ==sii_nil selfがsii_nil。
+*/
+
+/**
+@fn sii_wchar *FURIString_PeekBuffer(FURIString *self)
+@brief FURIStringオブジェクトが保持するURI文字列へのポインタの取り出し。
+@param self FURIStringオブジェクト。
+@return 取り出したURI文字列へのポインタ。
+@details
+FURIStringオブジェクトが保持するURI文字列へのポインタを取り出す。@n
+@n
+取り出したポインタを使用した文字列の書き換えはできない。
+*/
+
+/**
+@fn sii_int FURIString_Length(FURIString *self)
+@brief FURIStringオブジェクトが保持するURI文字列の長さの取り出し。
+@param self FURIstringオブジェクト。
+@return URI文字列の長さ。
+@details
+FURIStringオブジェクトが保持するURI文字列の長さを取り出す。
+*/
+
+/**
+@fn sii_int FURIString_GetPort(FURIString *self)
+@brief ポート番号の取り出し。
+@param self FURIStringオブジェクト。
+@return selfのポート番号。ポート番号が未定義の場合は-1を返す。
+@details
+FURIStringオブジェクトのポート番号を取り出す。@n
+@n
+selfが表すURI文字列にポート番号が含まれている場合、そのポート番号を返す。
+selfが表すURI文字列にポート番号が含まれてない場合、スキームの既定ポート番号を返す。
+/*@}*/

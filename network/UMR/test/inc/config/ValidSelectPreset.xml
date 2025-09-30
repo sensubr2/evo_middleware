@@ -1,0 +1,4 @@
+<u:SelectPreset xmlns:u="urn:schemas-upnp-org:service:RenderingControl:2">
+<InstanceID>0</InstanceID>
+<PresetName>FactoryDefaults</PresetName>
+</u:SelectPreset>

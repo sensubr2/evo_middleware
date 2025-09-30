@@ -1,0 +1,23 @@
+{
+    "id": "usbDevices.json",
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "description": "Schema for a list of usbDevices",
+    "type": "object",
+
+    "allOf" : [
+        { "$ref" : "list.json" },
+        {
+          "properties": {
+            "usbDevices" : {
+              "description" : "The list of USB devices",
+              "type" : "array",
+              "items" : {
+                "oneOf" : [
+                  {"$ref": "usbDevice.json"}
+                 ]
+              }
+            }
+          }
+        }
+    ]
+}

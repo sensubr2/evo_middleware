@@ -1,0 +1,22 @@
+#
+# Systemd unit file for starting nsm process
+#
+
+[Unit]
+Description=Cisco NSM Process
+After=dbus.service
+ConditionFileNotEmpty=/NDS/bin/mor_NSM_EVOLUTION
+
+[Service]
+WorkingDirectory=/NDS/bin
+EnvironmentFile=/NDS/config/system.env
+#dbus.env is a system generated file. Refer "dbus.service"
+EnvironmentFile=/NDS/config/dbus.env
+ExecStart=/NDS/bin/mor_NSM_EVOLUTION "NSM"
+ExecStop=/bin/echo "Stopping All Process"
+KillMode=process
+LimitCORE=infinity
+StandardOutput=journal+console
+
+[Install]
+WantedBy=startup.target

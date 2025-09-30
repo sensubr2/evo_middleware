@@ -1,0 +1,20 @@
+{
+  "id": "http://api.reference/videooutput.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Video Output schema",
+  "type": "object",
+  "properties": {
+    "videoOutput": {
+      "type": "string",
+      "enum": [
+        "hdmi",
+        "composite",
+        "auto"
+      ],
+      "description": "The Video output is on either HDMI, Composite"
+    }
+  },
+  "required": [
+    "videoOutput"
+  ]
+}

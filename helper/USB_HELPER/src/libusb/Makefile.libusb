@@ -1,0 +1,128 @@
+ifndef VOB_ROOT
+    $(error Please pass VOB_ROOT as a command line argument. Example: VOB_ROOT=/vobs )
+else
+    ifeq (,$(wildcard $(VOB_ROOT)))
+        $(error $(VOB_ROOT) does not exist. Please check the path of VOB_ROOT)
+   endif
+endif
+
+
+ifndef NDS_HOST
+  LOCAL_HOST:=$(shell /bin/uname -o)
+
+  ifeq (Cygwin, $(LOCAL_HOST))
+     NDS_HOST:=win32
+  endif
+
+  ifeq (GNU/Linux, $(LOCAL_HOST))
+     NDS_HOST:=linux
+  endif
+endif
+
+ifndef OUTDIR
+    $(error OUTDIR is not defined on the command line. Please pass the OUTDIR where the final libraries have to be generated.)
+endif
+
+ifndef NDS_HOST
+    $(error Unable to identify the NDS_HOST automatically. Please pass NDS_HOST as a command line argument.)
+endif
+
+ifndef NDS_PLATFORM
+    $(error NDS_PLATFORM not defined on command line. This will cause the build to fail.)
+endif
+
+ifeq (,$(NDS_FUSIONOS))
+    NDS_FUSIONOS_PRE:=FUSIONOS
+    NDS_FUSIONOS_VER:=$(shell find $(VOB_ROOT)/$(NDS_FUSIONOS_PRE)* -maxdepth 1 -name BLD_$(NDS_PLATFORM))
+    ifeq (,$(wildcard $(NDS_FUSIONOS_VER)/platform_cfg))
+        $(error BLD_$(NDS_PLATFORM) is not in any FUSIONOS vob. Please check your stream configuration, the NDS_PLATFORM value or set NDS_FUSIONOS to the vob the platform resides in)
+    else
+        NDS_FUSIONOS_VER:= $(subst  /BLD_$(NDS_PLATFORM),,$(NDS_FUSIONOS_VER))
+        NDS_FUSIONOS_VER:= $(subst  $(VOB_ROOT)/$(NDS_FUSIONOS_PRE),,$(NDS_FUSIONOS_VER))
+        override NDS_FUSIONOS:= $(NDS_FUSIONOS_PRE)$(NDS_FUSIONOS_VER)
+    endif
+else
+    ifeq (,$(wildcard $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg))
+          $(error BLD_$(NDS_PLATFORM) is not the $(NDS_FUSIONOS) vob. Please check your stream configuration, the NDS_PLATFORM value or set NDS_FUSIONOS to the vob the platform resides in)
+    else
+       ifeq (FUSIONOS, $(findstring FUSIONOS, $(NDS_FUSIONOS)))
+           NDS_FUSIONOS_PRE:=FUSIONOS
+       else
+           ifeq (MOROS, $(findstring MOROS, $(NDS_FUSIONOS)))
+           NDS_FUSIONOS_PRE:=MOROS
+           else
+              $(warning NDS_FUSIONOS vobs should either start by FUSIONOS or MOROS. Please check the NDS_PLATFORM value or set NDS_FUSIONOS to the vob the platform resides in)
+           endif
+       endif
+    endif
+endif
+
+ifneq (,$(wildcard $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/setenv.mk))
+  include $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/setenv.mk
+else
+  LOCAL_MSG:=Unable to find $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/setenv.mk
+  $(error $(LOCAL_MSG))
+endif
+
+ifneq (,$(wildcard $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/platform.mk))
+  include $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/platform.mk
+else
+  LOCAL_MSG:=Unable to find $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/platform.mk
+  $(error $(LOCAL_MSG))
+endif
+
+CC=$(LOCAL_PLATFORM_CC)
+AR=$(LOCAL_PLATFORM_AR)
+ADDITIONAL_CFLAGS=$(LOCAL_PLATFORM_CC_FLAGS)
+
+
+$(warning "--------------------------------------------------------------------------------------------------")
+$(warning "Compiler =$(CC)")
+$(warning "CFLAGS =$(ADDITIONAL_CFLAGS)")
+$(warning "--------------------------------------------------------------------------------------------------")
+
+COMPONENT_O_LIBUSB_FILES := $(patsubst %.c,%.o,$(wildcard *.c))
+COMPONENT_O_LIBUSB_FILES += $(patsubst %.c,%.o,$(wildcard */*.c))
+OBJECT_LIBUSB_FILES := $(addprefix objs/, $(COMPONENT_O_LIBUSB_FILES))
+
+OUTPUT_DIR=$(OUTDIR)/$(NDS_PLATFORM_ENDIAN)
+CFLAGS = -Wall -fPIC -g $(ADDITIONAL_CFLAGS)
+INCS = -I . -I os/
+
+
+STRIP:= 
+ifeq (release,$(NDS_BUILD_TYPE))
+ifdef PLATFORM_STRIP
+STRIP= $(PLATFORM_STRIP) $(OUTPUT_DIR)/libusb.so
+else
+ifdef LOCAL_PLATFORM_STRIP
+STRIP= $(LOCAL_PLATFORM_STRIP) $(OUTPUT_DIR)/libusb.so
+endif
+endif
+
+endif
+
+$(warning "STRIP = $(STRIP)")
+$(warning "--------------------------------------------------------------------------------------------------")
+$(warning "COMPONENT_O_LIBUSB_FILES =$(COMPONENT_O_LIBUSB_FILES)")
+$(warning "--------------------------------------------------------------------------------------------------")
+
+.PHONY:all clean
+
+all: $(OUTPUT_DIR)/libusb.so 
+	@echo "Done"
+
+libusb.so: $(OUTPUT_DIR)/libusb.so
+$(OUTPUT_DIR)/libusb.so: $(OBJECT_LIBUSB_FILES)	
+	mkdir -p $(dir $@)
+	$(CC) -shared -fPIC -ldl -o $@ $(OBJECT_LIBUSB_FILES)	
+	$(STRIP)
+	
+objs/%.o:%.c
+	mkdir -p $(dir $@)
+	echo Building $@
+	$(CC) $(MAKE_ARGS) $(CFLAGS) $(INCS) -c -MD $^ -o $@ 
+
+clean:
+	$(RM) -rf objs/*
+	$(RM) -rf $(OUTDIR)

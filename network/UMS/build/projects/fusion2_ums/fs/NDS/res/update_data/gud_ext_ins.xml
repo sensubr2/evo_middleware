@@ -1,0 +1,5 @@
+<vx:updateData xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:vx="urn:schemas-nds-com:metadata-1-0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<vx:objAdd objID="\Home\Albums@AUDIO:Post" updateID="5" objParentID="\Home\Albums"></vx:objAdd>
+<vx:objAdd objID="\Home\Albums@AUDIO:Homogenic" updateID="5" objParentID="\Home\Albums"></vx:objAdd>
+<vx:objAdd objID="\Home\Albums@AUDIO:Supernature" updateID="5" objParentID="\Home\Albums"></vx:objAdd>
+</vx:updateData>

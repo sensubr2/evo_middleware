@@ -1,0 +1,14 @@
+
+#ifndef DIAL_SERVER_INTERNAL_HEADER
+#define DIAL_SERVER_INTERNAL_HEADER
+
+void get_local_address(void);
+
+char *url_encode(const char *str);
+
+char to_hex(char code);
+
+void signalHandler(int signal);
+
+#endif
+

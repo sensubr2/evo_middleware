@@ -1,0 +1,3 @@
+<ConflictEvent xmlns="urn:schemas-nds-com:av:srs-conflict-ev">
+    <ImminentDiskConflictRemoved conflictSessionId="1000" recordTaskId="RT:00008888"/>
+</ConflictEvent>

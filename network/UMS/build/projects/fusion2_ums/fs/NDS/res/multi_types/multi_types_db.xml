@@ -1,0 +1,66 @@
+<database>
+  <container_list>
+    <container>
+      <name>ROOT</name>
+	  <container_properties>
+        <dc:title>ROOT</dc:title>
+        <upnp:class>object.container</upnp:class>	  
+	  </container_properties>
+      <item_list>
+        <item restricted="1" locator="1:2:3" type="VIDEO_OBJ">
+          <properties>
+            <dc:title>Eastenders</dc:title>
+            <upnp:class>object.item.videoItem</upnp:class>
+			<upnp:genre>Drama</upnp:genre>
+			<upnp:artist>Various</upnp:artist>
+			<dc:creator>BBC</dc:creator>
+            <res size="83456" protocolInfo="http-get:*:video/mp2:*">http://10.20.30.40/enders.mp2</res>
+          </properties>
+        </item>
+        <item restricted="1" locator="4:5:6" type="AUDIO_OBJ">
+          <properties>
+            <dc:title>Army of me</dc:title>
+            <upnp:class>object.item.audioItem</upnp:class>
+			<upnp:artist>Bjork</upnp:artist>
+			<upnp:album>Post</upnp:album>
+			<dc:description>song</dc:description>
+            <res bitrate="123456" protocolInfo="http-get:*:audio/mp3:*">http://123.63.85.65/army.mp3</res>
+          </properties>
+        </item>
+      </item_list>
+    </container>
+    <container>
+      <name>PVR</name>
+	  <container_properties>
+        <dc:title>PVR</dc:title>
+        <upnp:class>object.container</upnp:class>	  
+		<upnp:storageMedium>QWERTY</upnp:storageMedium>
+		<dc:description>PVR container</dc:description>
+		<dc:date>2012-09-21T12:00:00</dc:date>
+	  </container_properties>
+      <item_list>
+        <item restricted="1" locator="45:213:356" type="VIDEO_OBJ">
+          <properties>
+          <dc:title>X Factor</dc:title>
+          <upnp:class>object.item.videoItem</upnp:class>
+          <upnp:artist>Various</upnp:artist>
+          <upnp:genre>Entertainment</upnp:genre>
+          <dc:creator>ITV</dc:creator>
+		  <res size="546765" protocolInfo="http-get:*:video/mp4:*">http://89.47.214.213/xfactor.mp4</res>
+          </properties>
+        </item>
+      </item_list>
+    </container>
+    <container>
+      <name>TUNER</name>
+	  <container_properties>
+        <dc:title>TUNER</dc:title>
+        <upnp:class>object.container.channelGroup</upnp:class>	  
+		<upnp:storageMedium>XYZ</upnp:storageMedium>
+		<dc:creator>ABC</dc:creator>
+		<dc:date>2012-09-21T15:30:00</dc:date>
+	  </container_properties>
+    </container>
+  </container_list>
+</database>
+

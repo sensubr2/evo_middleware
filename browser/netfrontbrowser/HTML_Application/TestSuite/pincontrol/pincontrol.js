@@ -1,0 +1,1 @@
+../../../../../MHC_BUILD/MHC_BuildTree/components/netfrontbrowser/netfrontadaptationlayer/resources/javascript/nds/core/pincontrol.js

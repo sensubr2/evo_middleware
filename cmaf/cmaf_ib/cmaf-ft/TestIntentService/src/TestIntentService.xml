@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<node name="/com/cisco/test/intentservice">
+    <interface name="com.cisco.test.intentservice">
+        <method name="StartWithIntent">
+            <arg type="s" name="action" direction="in" />
+            <arg type="s" name="type" direction="in" />
+            <arg type="s" name="data" direction="in" />
+            <arg direction="out" type="b" name="result"/>
+        </method>
+        <method name="GetIntentResult">
+            <arg type="s" name="intentResult" direction="out" />
+        </method>
+    </interface>
+</node>
+

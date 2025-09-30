@@ -1,0 +1,21 @@
+{
+    "package-id":"qmlintenttest",
+    "package-version": "1.0",
+    "package-name": "provider", 
+    "description": "intent test provider", 
+    "manifest-version": "2.0", 
+    "package-type": "CORE",
+    "monitor": "true",
+    "user-interfaces":[
+        {"id": "qmltest", "mime-type":"application/vss-qml",
+         "launch-uri" : "file:///usr/ouxf/cmaf/resources/qmle2e/test.qml",
+         "intents":[
+        {"action":"http://www.cisco.com/qmltestlaunch",
+                 "disposition":"inline",
+                 "title":"QML App Container",
+                 "href":"index.html",
+                 "type":"text/uri-list"}
+                ]
+        }
+    ]
+}

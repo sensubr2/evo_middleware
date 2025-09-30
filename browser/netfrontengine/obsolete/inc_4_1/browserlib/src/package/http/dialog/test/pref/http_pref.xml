@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<pref xmlns="http://norbert.access.co.jp/sappli/pref" version="1.0">
+  <meta>
+    <regkey>Software\\Access Co., Ltd.\\Package</regkey>
+    <prefix>HTTP</prefix>
+    <class>HTTPPref</class>
+    <include>slim/libinet.h</include>
+  </meta>
+  <set>
+    <data>
+      <name>CookieMode</name>
+      <type>enum</type>
+      <value>
+        <enum name="NotifyBeforeSet" mapto="SLIM_HTTP_COOKIE_NOTIFY_BEFORE_SET" />
+        <enum name="AlwaysSet" mapto="SLIM_HTTP_COOKIE_ALWAYS_SET" />
+        <enum name="NeverSet" mapto="SLIM_HTTP_COOKIE_NEVER_SET" />
+      </value>
+    </data>
+    <data>
+      <name>NotifyStreamState</name>
+      <type>flag</type>
+      <value>
+        <flag name="New" mapto="SLIM_HTTP_STREAM_ST_NEW" />
+        <flag name="Dormant" mapto="SLIM_HTTP_STREAM_ST_DORMANT" />
+        <flag name="ReqCreated" mapto="SLIM_HTTP_STREAM_ST_REQ_CREATED" />
+        <flag name="ReqResolve" mapto="SLIM_HTTP_STREAM_ST_REQ_RESOLVE" />
+        <flag name="ReqResolving" mapto="SLIM_HTTP_STREAM_ST_REQ_RESOLVING" />
+        <flag name="ReqOpen" mapto="SLIM_HTTP_STREAM_ST_REQ_OPEN" />
+        <flag name="ReqConnect" mapto="SLIM_HTTP_STREAM_ST_REQ_CONNECT" />
+        <flag name="ReqConnecting" mapto="SLIM_HTTP_STREAM_ST_REQ_CONNECTING" />
+        <flag name="ReqProxyConnect" mapto="SLIM_HTTP_STREAM_ST_REQ_PROXY_CONNECT" />
+        <flag name="ReqProxyConnecting" mapto="SLIM_HTTP_STREAM_ST_REQ_PROXY_CONNECTING" />
+        <flag name="ReqSslHandshaking" mapto="SLIM_HTTP_STREAM_ST_REQ_SSL_HANDSHAKING" />
+        <flag name="ReqSslHandshaked" mapto="SLIM_HTTP_STREAM_ST_REQ_SSL_HANDSHAKED" />
+        <flag name="ReqSending" mapto="SLIM_HTTP_STREAM_ST_REQ_SENDING" />
+        <flag name="ReqSent" mapto="SLIM_HTTP_STREAM_ST_REQ_SENT" />
+        <flag name="RspHeaderWaiting" mapto="SLIM_HTTP_STREAM_ST_RSP_HEADER_WAITING" />
+        <flag name="RspContinue" mapto="SLIM_HTTP_STREAM_ST_RSP_CONTINUE" />
+        <flag name="RspHeaderReceiving" mapto="SLIM_HTTP_STREAM_ST_RSP_HEADER_RECEIVING" />
+        <flag name="RspHeaderReceived" mapto="SLIM_HTTP_STREAM_ST_RSP_HEADER_RECEIVED" />
+        <flag name="RspEntityReceiving" mapto="SLIM_HTTP_STREAM_ST_RSP_ENTITY_RECEIVING" />
+        <flag name="RspEntityReceived" mapto="SLIM_HTTP_STREAM_ST_RSP_ENTITY_RECEIVED" />
+        <flag name="Obsolete" mapto="SLIM_HTTP_STREAM_ST_OBSOLETE" />
+        <flag name="Delete" mapto="SLIM_HTTP_STREAM_ST_DELETE" />
+      </value>
+    </data>
+    <data>
+      <name>SSLVersion</name>
+      <type>flag</type>
+      <value>
+        <flag name="SSLv2" mapto="SLIM_SSL_FLAG_CONN_V2" />
+        <flag name="SSLv3" mapto="SLIM_SSL_FLAG_CONN_V3" />
+        <flag name="TLSv1" mapto="SLIM_SSL_FLAG_CONN_TLS" />
+      </value>
+    </data>
+    <data>
+      <name>HTTPVersion</name>
+      <type>enum</type>
+      <value>
+        <enum name="HTTP_0_9" mapto="SLIM_HTTP_VERSION_0_9" />
+        <enum name="HTTP_1_0" mapto="SLIM_HTTP_VERSION_1_0" />
+        <enum name="HTTP_1_1" mapto="SLIM_HTTP_VERSION_1_1" />
+      </value>
+    </data>
+  </set>
+  <set>
+    <item>
+      <name>DNSPort</name>
+      <type>integer</type>
+      <value default="53" />
+    </item>
+    <item>
+      <name>DNSMaxRetry</name>
+      <type>integer</type>
+      <value default="2" />
+    </item>
+    <item>
+      <name>DNSRetryInterval</name>
+      <type>integer</type>
+      <value default="5000" />
+    </item>
+    <item>
+      <name>DNSPrimary</name>
+      <type subtype="TString">string</type>
+      <value default="" />
+    </item>
+    <item>
+      <name>DNSSecondary</name>
+      <type subtype="TString">string</type>
+      <value default="" />
+    </item>
+    <item>
+      <name>DNSMaxCacheEntries</name>
+      <type>integer</type>
+      <value default="10" />
+    </item>
+    <item>
+      <name>ProxyHost</name>
+      <type subtype="TFixedString">string</type>
+      <value default="" />
+    </item>
+    <item>
+      <name>NoProxyHosts</name>
+      <type subtype="TString">string</type>
+      <value default="" />
+    </item>
+    <item>
+      <name>UseProxy</name>
+      <type>boolean</type>
+      <value default="false" />
+    </item>
+    <item>
+      <name>ProxyHTTPPort</name>
+      <type>integer</type>
+      <value default="8080" />
+    </item>
+    <item>
+      <name>ProxyHTTPSPort</name>
+      <type>integer</type>
+      <value default="8080" />
+    </item>
+    <item>
+      <name>UseHTTP11OverProxy</name>
+      <type>boolean</type>
+      <value default="false" />
+    </item>
+    <item>
+      <name>HTTPPort</name>
+      <type>integer</type>
+      <value default="80" />
+    </item>
+    <item>
+      <name>HTTPSPort</name>
+      <type>integer</type>
+      <value default="443" />
+    </item>
+    <item>
+      <name>HTTPConnectTimeout</name>
+      <type>integer</type>
+      <value default="20 * 1000" />
+    </item>
+    <item>
+      <name>HTTPReqTimeout</name>
+      <type>integer</type>
+      <value default="20 * 1000" />
+    </item>
+    <item>
+      <name>HTTPRspTimeout</name>
+      <type>integer</type>
+      <value default="20 * 1000" />
+    </item>
+    <item>
+      <name>HTTPKeepAliveTimeout</name>
+      <type>integer</type>
+      <value default="-1" />
+    </item>
+    <item>
+      <name>UseHTTP11PipeLine</name>
+      <type>boolean</type>
+      <value default="false" />
+    </item>
+    <item>
+      <name>CookieMode</name>
+      <type>enum</type>
+      <value data="CookieMode" default="AlwaysSet" />
+    </item>
+    <item>
+      <name>MaxStreams</name>
+      <type>integer</type>
+      <value default="4" />
+    </item>
+    <item>
+      <name>MaxRequestHeader</name>
+      <type>integer</type>
+      <value default="-1" />
+    </item>
+    <item>
+      <name>MaxRequestBody</name>
+      <type>integer</type>
+      <value default="-1" />
+    </item>
+    <item>
+      <name>MaxTotalCookies</name>
+      <type>integer</type>
+      <value default="1000" />
+    </item>
+    <item>
+      <name>MaxCookiesPerDomain</name>
+      <type>integer</type>
+      <value default="10" />
+    </item>
+    <item>
+      <name>MaxLenPerCookie</name>
+      <type>integer</type>
+      <value default="4096" />
+    </item>
+    <item>
+      <name>SendProxyKeepAlive</name>
+      <type>boolean</type>
+      <value default="true" />
+    </item>
+    <item>
+      <name>SendReferer</name>
+      <type>boolean</type>
+      <value default="true" />
+    </item>
+    <item>
+      <name>SendCookie</name>
+      <type>boolean</type>
+      <value default="true" />
+    </item>
+    <item>
+      <name>NotifyStreamState</name>
+      <type>flag</type>
+      <value data="NotifyStreamState" default="" />
+    </item>
+    <item>
+      <name>UTF8EncodedURL</name>
+      <type>boolean</type>
+      <value default="false" />
+    </item>
+    <item>
+      <name>UseIDN</name>
+      <type>boolean</type>
+      <value default="false" />
+    </item>
+    <item>
+      <name>StartURL</name>
+      <type>string</type>
+      <value default="" />
+    </item>
+    <item>
+      <name>UserAgent</name>
+      <type>string</type>
+      <value default="Mozilla/5.0 (Windows; U; Windows NT 5.1; ja-JP) NetFront/3.3" />
+    </item>
+    <item>
+      <name>SSLVersion</name>
+      <type>flag</type>
+      <value data="SSLVersion" default="SSLv2 SSLv3 TLSv1" />
+    </item>
+    <item>
+      <name>HTTPVersion</name>
+      <type>enum</type>
+      <value data="HTTPVersion" default="HTTP_1_1" />
+    </item>
+    <item>
+      <name>NoCache</name>
+      <type>boolean</type>
+      <value default="false" />
+    </item>
+  </set>
+</pref>

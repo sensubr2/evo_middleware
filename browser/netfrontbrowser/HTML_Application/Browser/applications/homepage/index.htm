@@ -1,0 +1,218 @@
+<html>
+<head>
+<title>Home Page</title>
+<meta HTTP-EQUIV="refresh" CONTENT="60">
+<link rel="stylesheet" type="text/css" href="css/homepage.css" />
+<script language="JavaScript">
+
+var arrImages = new Array();
+var nonhigharrImages =  new Array();
+var videoPluginObj = null;
+
+var timerID = null;
+var menuObjects = new Array();
+var imageObjects = new Array();
+
+function showDateTime(){
+   displayDateTime();
+}
+function delayedLoad(){
+    document.all["getId"].focus();
+    displayDateTime();
+}
+
+function pageLoadHandler(){
+    arrImages[0] = "images/meun_button_highlgiht_yahoo.png";
+	arrImages[1] = "images/meun_button_highlgiht_travel.png";
+	arrImages[2] = "images/meun_button_highlgiht_new.png";
+	arrImages[3] = "images/meun_button_highlgiht_gmail.png";
+	arrImages[4] = "images/meun_button_highlgiht_rating.png";
+	arrImages[5] = "images/meun_button_highlgiht_fun.png";
+	arrImages[6] = "images/meun_button_highlgiht_kids.png";
+
+    nonhigharrImages[0] = "images/meun_button_nonhighlgiht_yahoo.png";
+	nonhigharrImages[1] = "images/meun_button_nonhighlgiht_travel.png";
+	nonhigharrImages[2] = "images/meun_button_nonhighlgiht_news.png";
+	nonhigharrImages[3] = "images/meun_button_nonhighlgiht_gmail.png";
+	nonhigharrImages[4] = "images/meun_button_nonhighlgiht_rating.png";
+	nonhigharrImages[5] = "images/meun_button_nonhighlgiht_fun.png";
+	nonhigharrImages[6] = "images/meun_button_nonhighlgiht_kids.png";
+
+	menuObjects[0] = document.getElementById('getIdimg');
+	menuObjects[1] = document.getElementById('tv2Idimg');
+	menuObjects[2] = document.getElementById('newsIdimg');
+	menuObjects[3] = document.getElementById('travelIdimg');
+	menuObjects[4] = document.getElementById('ratingIdimg');
+	menuObjects[5] = document.getElementById('funIdimg');
+	menuObjects[6] = document.getElementById('kidsIdimg');
+
+	imageObjects[0] = document.getElementById('nongetIdimg');
+	imageObjects[1] = document.getElementById('nontv2Idimg');
+	imageObjects[2] = document.getElementById('nonnewsIdimg');
+	imageObjects[3] = document.getElementById('nontravelIdimg');
+	imageObjects[4] = document.getElementById('nonratingIdimg');
+	imageObjects[5] = document.getElementById('nonfunIdimg');
+	imageObjects[6] = document.getElementById('nonkidsIdimg');
+}
+
+function changeImage(menuIdx) {
+   menuObjects[menuIdx].style.visibility = 'hidden';
+   imageObjects[menuIdx].style.visibility = 'visible';
+}
+
+function changetoOrigImage(menuIdx) {
+	menuObjects[menuIdx].style.visibility = 'visible';
+    imageObjects[menuIdx].style.visibility = 'hidden';
+}
+
+function displayDateTime() {
+	var Stamp = new Date();
+	var today = Stamp.getDate();
+	var month = Stamp.getMonth();
+	var monthName = new Array(12)
+	monthName[0]="Jan ";
+	monthName[1]="Feb ";
+	monthName[2]="Mar ";
+	monthName[3]="Apr ";
+	monthName[4]="May ";
+	monthName[5]="Jun ";
+	monthName[6]="Jul ";
+	monthName[7]="Aug ";
+	monthName[8]="Sep ";
+	monthName[9]="Oct ";
+	monthName[10]="Nov ";
+	monthName[11]="Dec ";
+	var year = Stamp.getFullYear();
+	year = year.toString().substring(2, 4);
+
+	var Hours;
+	var Mins;
+	var Time;
+	Hours = Stamp.getHours();
+	if (Hours >= 12) {
+	Time = " P.M.";
+	}
+	else {
+	Time = " A.M.";
+	}
+
+	if (Hours > 12) {
+	Hours -= 12;
+	}
+
+	if (Hours == 0) {
+	Hours = 12;
+	}
+
+	Mins = Stamp.getMinutes();
+
+	if (Mins < 10) {
+	Mins = "0" + Mins;
+	}
+
+	document.getElementById('Todaydiv').innerHTML =today;
+	document.getElementById('Monthdiv').innerHTML =monthName[month];
+	document.getElementById('Yeardiv').innerHTML =year;
+
+	document.getElementById('Hourdiv').innerHTML =Hours;
+	document.getElementById('Minsdiv').innerHTML =Mins;
+	document.getElementById('Timediv').innerHTML =Time;
+
+	timerID = setTimeout("showDateTime()",60000);
+
+}
+
+function CreateVideoWindowObject(){
+   videoPluginObj = document.getElementById('videoPluginId');
+   if(videoPluginObj)
+	videoPluginObj.enableVideoWindow(true);
+}
+
+</script>
+</head>
+<body BGCOLOR="#282828" text="black" ALINK="orange" onLoad="pageLoadHandler();setTimeout('delayedLoad()', 100);CreateVideoWindowObject();">
+
+<!-- Top icons -->
+    <div><a class="weather" href="weather.htm"></a></div>
+    <div><a class="news" href="http://m.cnn.com/"></a></div>
+    <div><a class="stockgraph" href="stockgraph.htm"></a></div>
+
+	<!-- Date images -->
+	<div style="position:absolute;top:46;left:384;color:white; font-family:Arial;font-size: 12pt;">DATE</div>
+	<img  style="position:absolute;top:39;left:431;" src="images/date_time1.png" />
+	<img  style="position:absolute;top:38;left:485;" src="images/date_time2.png" />
+	<img  style="position:absolute;top:57;left:485;" src="images/date_time2.png" />
+	<!-- Date data -->
+	<div style="position:absolute;top:41;left:442;color:orange;font-family:Arial;font-size:22pt;" id="Todaydiv"></div>
+	<div style="position:absolute;top:41;left:491;color:orange;font-family:Arial;font-size:8pt;" id="Monthdiv"></div>
+	<div style="position:absolute;top:61;left:493;color:orange;font-family:Arial;font-size:8pt;" id="Yeardiv"></div>
+
+	<!-- Time images -->
+	<div style="position:absolute;top:46;left:521;color:white; font-family:Arial;font-size:12pt;">TIME</div>
+	<img  style="position:absolute;top:39;left:560;" src="images/date_time1.png" />
+	<img  style="position:absolute;top:38;left:614;" src="images/date_time2.png" />
+	<img  style="position:absolute;top:57;left:614;" src="images/date_time2.png" />
+
+	<!-- Time data -->
+	<div align="center" style="position:absolute;top:41;left:561;width:52;color:orange; font-family:Arial;font-size:22pt;" id="Hourdiv"></div>
+	<div style="position:absolute;top:41;left:622;color:orange; font-family:Arial;font-size: 8pt ;" id="Minsdiv"></div>
+	<div style="position:absolute;top:61;left:620;color:orange; font-family:Arial;font-size: 8pt ;" id="Timediv"></div>
+
+	<!-- google and you tube images and BG -->
+	<img  style="position:absolute;top:311;left:384;" src="images/google_utube_bag.jpg" />
+    <div><a class="google" href="http://www.google.com"></a></div>
+    <div><a class="getlive" href="http://www.youtube.com"></a></div>    
+   
+
+	<!-- Menu Images and their Links -->
+	<img  style="position:absolute;top:82;left:30;" src="images/menu_bag.jpg" />
+<div id="list_container">
+    <div   style="position:absolute;left:55;top:85;width:292;height:55;">
+        <a id="getId" href="http://www.yahoo.com/" onfocus="changeImage(0)" onblur="changetoOrigImage(0)" >
+			<img id="getIdimg" src="images/meun_button_nonhighlgiht_yahoo.png" style="visibility:visible;position :absolute;">
+			<img id="nongetIdimg" src="images/meun_button_highlgiht_yahoo.png" style="visibility:hidden;position :absolute;">
+		</a>
+    </div>
+    <div   style="position:absolute;left:55;top:142;width:292;height:55;">
+        <a id="tv2Id" href="http://mobile.usablenet.com/mt/www.britishairways.com/travel/home/public/en_gb?countrycode=GB&eId=101001&un_jtt_redirect"  onfocus="changeImage(1)" onblur="changetoOrigImage(1)">
+			<img  id="tv2Idimg"  src="images/meun_button_nonhighlgiht_travel.png" style="visibility:visible;position :absolute;">
+			<img id="nontv2Idimg" src="images/meun_button_highlgiht_travel.png" style="position :absolute;visibility:hidden">
+		</a>
+    </div>
+    <div  style="position:absolute;left:55;top:199;width:292;height:55;">
+        <a id="newsId" href="http://www.hinduonnet.com/" onfocus="changeImage(2)" onblur="changetoOrigImage(2)">
+			<img  id="newsIdimg"  src="images/meun_button_nonhighlgiht_news.png" style="visibility:visible;position :absolute;">
+			<img  id="nonnewsIdimg"  src="images/meun_button_highlgiht_new.png" style="visibility:hidden;position :absolute;">
+		</a>
+    </div>
+    <div  style="position:absolute;left:55;top:256;width:292;height:55;">
+        <a id="travelId" href="https://www.google.com/accounts/ServiceLogin?service=mail&passive=true&rm=false&continue=http%3A%2F%2Fmail.google.com%2Fmail%2F%3Fhl%3Den%26ui%3Dhtml%26zy%3Dl&bsv=zpwhtygjntrz&scc=1&ltmpl=default&ltmplcache=2&hl=en" onfocus="changeImage(3)" onblur="changetoOrigImage(3)">
+			<img id="travelIdimg" src="images/meun_button_nonhighlgiht_gmail.png" style="visibility:visible;position :absolute;">
+            <img id="nontravelIdimg" src="images/meun_button_highlgiht_gmail.png" style="visibility:hidden;position :absolute;">
+		</a>
+    </div>
+	<div  style="position:absolute;left:55;top:313;width:292;height:55;">
+        <a id="ratingId" href="file.htm" onfocus="changeImage(4)" onblur="changetoOrigImage(4)">
+			<img id="ratingIdimg" src="images/meun_button_nonhighlgiht_rating.png" style="visibility:visible;position :absolute;">
+			<img id="nonratingIdimg" src="images/meun_button_highlgiht_rating.png" style="visibility:hidden;position :absolute;">
+		</a>
+    </div>
+    <div  style="position:absolute;left:55;top:370;width:292;height:55;">
+        <a id="funId" href="fun.htm" onfocus="changeImage(5)" onblur="changetoOrigImage(5)">
+			<img  id="funIdimg"  src="images/meun_button_nonhighlgiht_fun.png" style="visibility:visible;position :absolute;">
+			<img  id="nonfunIdimg"  src="images/meun_button_highlgiht_fun.png" style="visibility:hidden;position :absolute;">
+        </a>
+    </div>
+    <div  style="position:absolute;left:55;top:427;width:292;height:55;">
+        <a id="kidsId" href="http://www.seussville.com/lb/home.html" onfocus="changeImage(6)" onblur="changetoOrigImage(6)">
+			<img  id="kidsIdimg"  src="images/meun_button_nonhighlgiht_kids.png" style="visibility:visible;position :absolute;">
+			<img  id="nonkidsIdimg"  src="images/meun_button_highlgiht_kids.png" style="visibility:hidden;position :absolute;">
+		</a>
+    </div>
+</div>
+
+<!-- Video Plugin -->
+<object name="videoPlugin" id="videoPluginId" style="position:absolute;top:82;left:384;" width="263" height="215"  type="application/NDS-JS-EXT-videoWindow" ></object>
+
+</body>
+</html>

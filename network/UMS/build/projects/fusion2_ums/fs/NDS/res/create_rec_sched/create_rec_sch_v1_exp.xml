@@ -1,0 +1,20 @@
+<u:CreateRecordScheduleResponse xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:1">
+<RecordScheduleID>RSE:00000001</RecordScheduleID>
+<Result>&lt;?xml version=&quot;1.0&quot;?&gt;
+&lt;srs xmlns=&quot;urn:schemas-upnp-org:av:srs&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;urn:schemas-upnp-org:av:srs http://www.upnp.org/schemas/av/srs.xsd&quot;&gt;
+&lt;item id=&quot;RSE:00000001&quot;&gt;
+&lt;class&gt;OBJECT.RECORDSCHEDULE.DIRECT.PROGRAMCODE&lt;/class&gt;
+&lt;title&gt;BBC Lunchtime News&lt;/title&gt;
+&lt;priority&gt;L1&lt;/priority&gt;
+&lt;desiredPriority type=&quot;PREDEF&quot;&gt;DEFAULT&lt;/desiredPriority&gt;
+&lt;recordDestination mediaType=&quot;HDD&quot; preference=&quot;1&quot;&gt;Hard Disk&lt;/recordDestination&gt;
+&lt;desiredRecordQuality type=&quot;DEFAULT&quot;&gt;AUTO&lt;/desiredRecordQuality&gt;
+&lt;scheduleState currentErrors=&quot;&quot;&gt;OPERATIONAL&lt;/scheduleState&gt;
+&lt;abnormalTasksExist&gt;0&lt;/abnormalTasksExist&gt;
+&lt;currentRecordTaskCount&gt;1&lt;/currentRecordTaskCount&gt;
+&lt;scheduledProgramCode type=&quot;nds.com_URI&quot;&gt;xsi://1234.4567?2011-03-3&amp;amp;13:00:00&amp;amp;0&amp;amp;1&lt;/scheduledProgramCode&gt;
+&lt;/item&gt;
+&lt;/srs&gt;
+</Result>
+<UpdateID>0</UpdateID>
+</u:CreateRecordScheduleResponse>

@@ -1,0 +1,69 @@
+{
+  "id": "http://api.reference/lnb.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema definition of an LNB object ",
+  "type": "object",
+  "properties": {
+    "lnbType": {
+      "type": "string",
+      "enum": [
+        "universal",
+        "north",
+        "south",
+        "vh",
+        "cband"
+      ],
+      "description": "The LNB type"
+    },
+    "polarisationMode": {
+      "type": "string",
+      "enum": [
+        "none",
+        "voltage",
+        "pulse",
+        "current"
+      ],
+      "description": "Polarisation mode of the LNB"
+    },
+    "loFrequency": {
+      "type": "integer",
+      "description": "Low frequency"
+    },
+    "hiFrequency": {
+      "type": "integer",
+      "description": "High frequency"
+    },
+    "switchPoint": {
+      "type": "integer",
+      "description": "Switch point "
+    },
+    "invertModulation": {
+      "type": "boolean",
+      "description": "Modulation to be inverted for this LNB"
+    },
+    "orbitalPosition": {
+      "type": "integer",
+      "description": "Orbital position of the LNB"
+    },
+    "westEastFlag": {
+      "type": "string",
+      "description": "Flag indicating if the LNB is positioned in west or east direction"
+    },
+    "diSEqCPort": {
+      "type": "string",
+      "description": "DiSEqC Port"
+    },
+    "satCRNumber": {
+      "type": "integer",
+      "description": "SATCR number"
+    }
+  },
+  "required": [
+    "lnbType",
+    "polarisationMode",
+    "loFrequency",
+    "hiFrequency",
+    "diSEqCPort",
+    "satCRNumber"
+  ]
+}

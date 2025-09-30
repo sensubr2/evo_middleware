@@ -1,0 +1,67 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnitTest1", "UnitTest1\UnitTest1.vcproj", "{212B55F2-ABF5-455E-9013-655D6EBFB39F}"
+	ProjectSection(ProjectDependencies) = postProject
+		{FF037377-BCA9-42C6-B867-43FD48935D15} = {FF037377-BCA9-42C6-B867-43FD48935D15}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnitTest2", "UnitTest2\UnitTest2.vcproj", "{DADCB35F-7A19-4BE5-B77B-1261559B951A}"
+	ProjectSection(ProjectDependencies) = postProject
+		{F186C0F3-12EC-4F62-8AF3-CD1A52D88D28} = {F186C0F3-12EC-4F62-8AF3-CD1A52D88D28}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Protocol", "Protocol\Protocol.vcproj", "{FF037377-BCA9-42C6-B867-43FD48935D15}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "WinsockMock", "WinsockMock\WinsockMock.vcproj", "{F186C0F3-12EC-4F62-8AF3-CD1A52D88D28}"
+EndProject
+Global
+	GlobalSection(SourceCodeControl) = preSolution
+		SccNumberOfProjects = 5
+		SccProjectName0 = Protocol
+		SccLocalPath0 = .
+		SccProvider0 = MSSCCI:ClearCase
+		CanCheckoutShared = true
+		SccProjectUniqueName1 = UnitTest1\\UnitTest1.vcproj
+		SccLocalPath1 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection1 = UnitTest1\\
+		SccProjectUniqueName2 = UnitTest2\\UnitTest2.vcproj
+		SccLocalPath2 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection2 = UnitTest2\\
+		SccProjectUniqueName3 = Protocol\\Protocol.vcproj
+		SccLocalPath3 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection3 = Protocol\\
+		SccProjectUniqueName4 = WinsockMock\\WinsockMock.vcproj
+		SccLocalPath4 = .
+		CanCheckoutShared = true
+		SccProjectFilePathRelativizedFromConnection4 = WinsockMock\\
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{212B55F2-ABF5-455E-9013-655D6EBFB39F}.Debug|Win32.ActiveCfg = Debug|Win32
+		{212B55F2-ABF5-455E-9013-655D6EBFB39F}.Debug|Win32.Build.0 = Debug|Win32
+		{212B55F2-ABF5-455E-9013-655D6EBFB39F}.Release|Win32.ActiveCfg = Release|Win32
+		{212B55F2-ABF5-455E-9013-655D6EBFB39F}.Release|Win32.Build.0 = Release|Win32
+		{DADCB35F-7A19-4BE5-B77B-1261559B951A}.Debug|Win32.ActiveCfg = Debug|Win32
+		{DADCB35F-7A19-4BE5-B77B-1261559B951A}.Debug|Win32.Build.0 = Debug|Win32
+		{DADCB35F-7A19-4BE5-B77B-1261559B951A}.Release|Win32.ActiveCfg = Release|Win32
+		{DADCB35F-7A19-4BE5-B77B-1261559B951A}.Release|Win32.Build.0 = Release|Win32
+		{FF037377-BCA9-42C6-B867-43FD48935D15}.Debug|Win32.ActiveCfg = Debug|Win32
+		{FF037377-BCA9-42C6-B867-43FD48935D15}.Debug|Win32.Build.0 = Debug|Win32
+		{FF037377-BCA9-42C6-B867-43FD48935D15}.Release|Win32.ActiveCfg = Release|Win32
+		{FF037377-BCA9-42C6-B867-43FD48935D15}.Release|Win32.Build.0 = Release|Win32
+		{F186C0F3-12EC-4F62-8AF3-CD1A52D88D28}.Debug|Win32.ActiveCfg = Debug|Win32
+		{F186C0F3-12EC-4F62-8AF3-CD1A52D88D28}.Debug|Win32.Build.0 = Debug|Win32
+		{F186C0F3-12EC-4F62-8AF3-CD1A52D88D28}.Release|Win32.ActiveCfg = Release|Win32
+		{F186C0F3-12EC-4F62-8AF3-CD1A52D88D28}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

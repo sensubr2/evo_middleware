@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="../../build/components/" />
+
+ <include name="common_middleware/ums/inc/config/ums_master_config.xml"/>
+
+ <include name="system_libraries/diag/inc/config/diag_master_config.xml" />
+ <include name="system_libraries/systemlocator/inc/config/systemlocator_master_config.xml" />
+ <include name="system_libraries/systemstring/inc/config/systemstring_master_config.xml" />
+ <include name="system_libraries/systemalarm/inc/config/systemalarm_master_config.xml" />
+
+ <baseset name="BASESET">
+  <!-- Configuration for other components used by the UMS test harness -->
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <!-- Set what we want for UMS                                           -->
+    <!--                                                                    -->
+    <!-- Note that turning up the debug level can affect test results,      -->
+    <!-- especially if the log is output over serial. The act of outputting -->
+    <!-- the DIAG causes delays that throws off the timings in some of the  -->
+    <!-- tests. When turning up the debug level, it is suggested that you   -->
+    <!-- redirect the output to a file (or use UDP).                        -->
+    <key name="TRACE_LEVEL_UMS" type="STRING" value="FEW"/>
+
+    <!-- The following components are noisy by default. Shut them up. -->
+    <key name="TRACE_LEVEL_SYSTEMALARM" type="STRING" value="FEW"/>
+   </section>
+  </file>
+  <file name="systemlocator.cfg">
+   <section name="SYSTEMUTIL_MEMORY_UMS_TEST">
+    <key name="SYSTEMLOCATOR_SIZE" type="INTEGER" value="65536"/>
+    <key name="SYSTEMLOCATOR_NAME" type="STRING" value="systemlocator"/>
+    <key name="SYSTEMLOCATOR_FLAGS" type="INTEGER" value="0"/>
+   </section>
+  </file>
+  <file name="systemstring.cfg">
+   <section name="SYSTEMUTIL_MEMORY_UMS_TEST">
+    <key name="SYSTEMSTRING_SIZE" type="INTEGER" value="65536"/>
+    <key name="SYSTEMSTRING_NAME" type="STRING" value="systemstring"/>
+    <key name="SYSTEMSTRING_FLAGS" type="INTEGER" value="0"/>
+   </section>
+  </file>
+ </baseset>
+
+ <profiles>
+  <!-- UMS component testing profiles -->
+  <profile name="UMS_DEFAULT_TEST">
+   <file name="ums.cfg">
+    <section name="CDS_SERVER">
+     <key name="MAX_OBJ_UPDATES_PER_REQ" type="INTEGER" value="5"/>         
+    </section>
+   <section name="SRS_SERVER">
+    <key name="MAX_RETURNED_ITEMS" type="INTEGER" value="15"/>
+   </section>
+   </file>
+  </profile>
+  <profile name="UMS_UD_SHORT_LIST_TEST">
+   <file name="ums.cfg">
+    <section name="CDS_SERVER">  
+     <key name="UPDATE_DATA_MAX_UPDATES" type="INTEGER" value="2"/>
+    </section>
+   </file>
+  </profile>
+  <profile name="UMS_UD_LOW_MEM_TEST">
+   <file name="ums.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="CDS_UD_POOL_SIZE" type="INTEGER" value="40960"/>
+    </section>
+   </file>
+  </profile> </profiles>
+</fusion_config_database>

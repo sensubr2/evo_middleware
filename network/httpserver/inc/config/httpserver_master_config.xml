@@ -1,0 +1,549 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="" />
+ <baseset name="BASESET">
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_HTTPSERVER" type="STRING" value="AFEWM">
+    </key>
+    <key name="TRACE_LEVEL_LIGHTTPD" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+  <file name="httpserver.cfg">
+   <section name="MEMORY_CONFIGURATION">
+    <key name="POOL_FLAGS" type="INTEGER" value="65536">
+    </key>
+    <key name="POOL_NAME" type="STRING" value="HTTPSERVER_POOL">
+    </key>
+    <key name="POOL_SIZE" type="INTEGER" value="114688">
+    </key>
+   </section>
+   <section name="MEMORY_CONFIGURATION_APP_Process">
+    <key name="POOL_NAME" type="STRING" value="HTTPSERVER_APP_POOL">
+    </key>
+    <key name="POOL_SIZE" type="INTEGER" value="114688">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="HTTPSERVER_PRIO" type="INTEGER" value="5">
+    </key>
+    <key name="HTTPSERVER_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+   </section>
+   <section name="HTTPSERVER">
+    <key name="DLIST_MAX_COUNT" type="INTEGER" value="2">
+     <comment date="2012/07/04 12:29:59" text="Number of items allowed in the dlists (pbag dlist and authentication dlist) =&gt; should be the same value as for PBAG_REG_MAX_COUNT." />
+    </key>
+    <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="2">
+     <comment date="2012/07/04 12:29:27" text="Number of API client actions allowed." />
+    </key>
+   </section>
+   <section name="LIGHTTPD">
+    <key name="SERVER_DOCROOT_VALUE" type="STRING" value="/tmp">
+     <comment date="2011/03/07 17:48:23" text="Default docroot" />
+     <comment date="2012/07/04 12:33:53" text="Not used for now. Server can serve any folders and files on the box if the API client asks it." />
+    </key>
+    <key name="NB_CONNS_STEP" type="INTEGER" value="1">
+     <comment date="2011/03/07 17:49:02" text="Connections creation step" />
+    </key>
+    <key name="SSL_PEMFILE" type="STRING" value="/NDS/config/cacert.pem">
+    </key>
+    <key name="SSL_CIPHER_LIST" type="STRING" value="DES-CBC3-SHA">
+    </key>
+    <key name="MAX_CONNS" type="INTEGER" value="2">
+     <comment date="2012/07/04 12:28:57" text="Number of connections allowed to be processed in parallel" />
+    </key>
+    <key name="MAX_FDS" type="INTEGER" value="4096">
+    </key>
+    <key name="MAX_KEEPALIVE_REQ" type="INTEGER" value="10">
+    </key>
+    <key name="MAX_READ_IDLE" type="INTEGER" value="5">
+     <comment date="2011/03/17 12:21:54" text="in seconds" />
+    </key>
+    <key name="MAX_WRITE_IDLE" type="INTEGER" value="5">
+     <comment date="2011/03/17 12:22:25" text="in seconds" />
+    </key>
+    <key name="MAX_KEEPALIVE_IDLE" type="INTEGER" value="5">
+     <comment date="2011/03/17 12:22:48" text="in seconds" />
+    </key>
+    <key name="MAX_REQUEST_SIZE" type="INTEGER" value="5120">
+     <comment date="2012/07/04 12:32:53" text="Max size that is allowed to be received for a request coming from a remote client (headers + body)." />
+    </key>
+    <key name="MAX_CONTENT_LENGTH" type="INTEGER" value="1024">
+     <comment date="2015/03/05 12:32:53" text="Max size that is allowed to be received in the body of the request" />
+    </key>
+    <key name="MOD_PROXY_ACTIVATE" type="BOOLEAN" value="FALSE">
+     <comment date="2013/11/15 15:14:44" text="Enable/Disable proxy module" />
+    </key>
+    <key name="MOD_PROXY_EXTENSION" type="STRING" value="&quot;&quot;">
+     <comment date="2013/11/15 15:15:32" text="Files for which requests will be proxied. Empty string, means all file type" />
+    </key>
+    <key name="MOD_PROXY_HOST" type="STRING" value="172.21.249.26">
+     <comment date="2015/03/12 17:43:33" text="IP Address of host to use for proxied requests." />
+    </key>
+    <key name="MOD_PROXY_PORT" type="INTEGER" value="1234">
+     <comment date="2015/03/12 17:43:32" text="Port number of host to use for proxied requests." />
+    </key>
+     <key name="SERVER_TAG" type="STRING" value="">
+     </key>
+   </section>
+   <section name="LIGHTTPD_APP_Process">
+    <key name="MAX_CONNS" type="INTEGER" value="2">
+    </key>
+   </section>
+   <section name="FILE_EXT_MAPPING">
+    <key name="EntriesNumber" type="INTEGER" value="1">
+    </key>
+    <key name="FileExtension_1" type="STRING" value=".jpg">
+    </key>
+    <key name="FileTypeInfo_1" type="STRING" value="Image/jpg">
+    </key>
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="CANAL_D_GATEWAY">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="200000">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="10">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_GATEWAY">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="716800">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="38">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="COGECO_IPCLIENT">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="1075200">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="38">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="GET_GATEWAY">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="200000">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="10">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="PRODUCT_DVB_MH_HD_PVR">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="200000">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="10">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="PRODUCT_XSI_HD_PVR">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="130000">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="ROGERS_IPCLIENT">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="200000">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="10">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="TNC_HD_PVR">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="200000">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="FILE_EXT_MAPPING">
+     <key name="EntriesNumber" type="INTEGER" value="2">
+     </key>
+     <key name="FileExtension_1" type="STRING" value=".jpg">
+     </key>
+     <key name="FileTypeInfo_1" type="STRING" value="Image/jpg">
+     </key>
+     <key name="FileExtension_2" type="STRING" value=".png">
+     </key>
+     <key name="FileTypeInfo_2" type="STRING" value="Image/png">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="UPC_GATEWAY">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="400000">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="16">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="VOO_HD_PVR">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="200000">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="10">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_GATEWAY">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="3200000">
+     </key>
+    </section>
+    <section name="MEMORY_CONFIGURATION_APP_Process">
+     <key name="POOL_NAME" type="STRING" value="HTTPSERVER_APP_POOL">
+     </key>
+     <key name="POOL_SIZE" type="INTEGER" value="3200000">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="DEFAULT_HEADERS">
+      <key name="DefaultHeader_1" type="STRING" value="User-Agent: GW-Device/1.0.0 (FS_TV, ES140, )">
+      </key>
+    </section>
+    <section name="PDL_CONFIG">
+      <key name="PDL_TYPE" type="INTEGER" value="1">
+      </key>
+    </section>
+    <section name="SYSTEMUTIL_MEMORY_APP_Process">
+      <key name="HTTP_ASYNC_POOL_SIZE" type="STRING" value="80000">
+      </key>
+      <key name="HTTP_SOAP_POOL_SIZE" type="STRING" value="50000">
+      </key>
+      <key name="HTTP_POOL_SIZE" type="STRING" value="399288">
+      </key>
+    </section>
+    <section name="SYSTEMUTIL_MEMORY_MW_Process">
+      <key name="HTTP_ASYNC_POOL_SIZE" type="STRING" value="512000">
+      </key>
+      <key name="HTTP_POOL_SIZE" type="STRING" value="733372">
+      </key>
+    </section>
+    <section name="Memory_Config">
+      <key name="MaxHeaderSize" type="INTEGER" value="242688">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="60">
+     </key>
+     <key name="SERVER_TAG" type="STRING" value="Sky">
+     </key>
+     <key name="MAX_REQUEST_SIZE" type="INTEGER" value="10240">
+      <comment date="2015/03/05 12:32:53" text="Max size that is allowed to be received for a request coming from a remote client (headers + body)." />
+     </key>
+     <key name="MAX_CONTENT_LENGTH" type="INTEGER" value="5120">
+      <comment date="2015/03/05 12:32:53" text="Max size that is allowed to be received in the body of the request" />
+     </key>
+    </section>
+    <section name="LIGHTTPD_APP_Process">
+     <key name="MAX_CONNS" type="INTEGER" value="40">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_GATEWAY_XWING">
+   <file name="http.cfg">
+    <section name="SYSTEMUTIL_MEMORY_CA_Process">
+     <key name="HTTP_POOL_SIZE" type="INTEGER" value="37500">
+     </key>
+     <key name="HTTP_RP_POOL_SIZE" type="INTEGER" value="2800">
+     </key>
+    </section>
+    <section name="DEFAULT_HEADERS">
+     <key name="DefaultHeader_1" type="STRING" value="User-Agent: GW-Device/1.0.0 (FS_TV, ES130, )">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_IPCLIENT">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="3200000">
+     </key>
+    </section>
+    <section name="MEMORY_CONFIGURATION_APP_Process">
+     <key name="POOL_NAME" type="STRING" value="HTTPSERVER_APP_POOL">
+     </key>
+     <key name="POOL_SIZE" type="INTEGER" value="3200000">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="60">
+     </key>
+     <key name="SERVER_TAG" type="STRING" value="Sky">
+     </key>
+    </section>
+    <section name="DEFAULT_HEADERS">
+     <key name="DefaultHeader_1" type="STRING" value="User-Agent: MR-Device/1.0.0 (FS_TV, EM150, )">
+     </key>
+    </section>
+    <section name="LIGHTTPD_APP_Process">
+     <key name="MAX_CONNS" type="INTEGER" value="40">
+     </key>
+    </section>
+   </file>
+  </profile>  
+  <profile name="BSKYB_HD_PVR">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION_APP_Process">
+     <key name="POOL_NAME" type="STRING" value="HTTPSERVER_APP_POOL">
+     </key>
+     <key name="POOL_SIZE" type="INTEGER" value="204800">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="SERVER_TAG" type="STRING" value="Sky">
+     </key>
+    </section>
+    <section name="LIGHTTPD_APP_Process">
+     <key name="MAX_CONNS" type="INTEGER" value="5">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_HD_PVR_FOB">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION_APP_Process">
+     <key name="POOL_NAME" type="STRING" value="HTTPSERVER_APP_POOL">
+     </key>
+     <key name="POOL_SIZE" type="INTEGER" value="204800">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="SERVER_TAG" type="STRING" value="Sky">
+     </key>
+    </section>
+    <section name="LIGHTTPD_APP_Process">
+     <key name="MAX_CONNS" type="INTEGER" value="5">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="BSKYB_HD_DIGIBOX">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION_APP_Process">
+     <key name="POOL_NAME" type="STRING" value="HTTPSERVER_APP_POOL">
+     </key>
+     <key name="POOL_SIZE" type="INTEGER" value="204800">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="SERVER_TAG" type="STRING" value="Sky">
+     </key>
+    </section>
+    <section name="LIGHTTPD_APP_Process">
+     <key name="MAX_CONNS" type="INTEGER" value="5">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="CANAL_D_IPCLIENT">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="1075200">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="38">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="GET_IPCLIENT">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="1075200">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="38">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="VGW_GATEWAY">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="716800">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+      <comment date="2012/07/04 12:29:59" text="Number of items allowed in the dlists (pbag dlist and authentication dlist) =&gt; should be the same value as for PBAG_REG_MAX_COUNT." />
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+      <comment date="2012/07/04 12:29:27" text="Number of API client actions allowed." />
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="38">
+      <comment date="2012/07/04 12:28:57" text="Number of connections allowed to be processed in parallel" />
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="VGW_IPCLIENT">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="1075200">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="38">
+     </key>
+    </section>
+   </file>
+  </profile>
+  <profile name="CANAL_D_ZAPPER">
+   <file name="httpserver.cfg">
+    <section name="MEMORY_CONFIGURATION">
+     <key name="POOL_SIZE" type="INTEGER" value="200000">
+     </key>
+    </section>
+    <section name="HTTPSERVER">
+     <key name="DLIST_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+     <key name="PBAG_REG_MAX_COUNT" type="INTEGER" value="10">
+     </key>
+    </section>
+    <section name="LIGHTTPD">
+     <key name="MAX_CONNS" type="INTEGER" value="10">
+     </key>
+    </section>
+   </file>
+  </profile>
+ </profiles>
+ <builds>
+ </builds>
+</fusion_config_database>

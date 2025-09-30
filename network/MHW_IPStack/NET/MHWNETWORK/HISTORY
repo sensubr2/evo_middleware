@@ -1,0 +1,751 @@
+1.0.0 : mer jan 14 12:00:17 CET 2004
+====================================
+Première version.
+
+1.0.0 : mar fév  3 21:13:51 CET 2004
+====================================
+1) élimination de la redéfinition des types : size_t, int32_t, u_quad ... au niveau de la stack (voir ancienne version de port/types)
+2) ajout d'un outil pour la génération automatique du fichier de configure (MhwNetworkConfig.h) : il permet de définir les différents macro nécessaire pour l'utilisation de la stack IP et de renseigner le type de la machine (little ou big endian)
+3) renommage d'un certain nombre de macro et de fonction (spécifique pour select)
+4) ajout d'une méthode pour le Shutdown de la stack ip : NetShutdown. (il reste qqs point à régler pour arriver à un exit clean)
+5) la génération des protos est, maintenant, conditionnée par la macro : GEN_NET_PROT. si 1 les proto sont générés sinon nada
+
+1.0.0 : mer fév  4 13:58:50 CET 2004
+====================================
+remise à jour et réorganisation des tests :
+- ajout du fichier auth_file.c qui contient la définition du login et du pass (déclaration de ppp_chap_secret et ppp_pap_secret)
+  c'est pour l'exemple et c'est plus claire.
+
+- l'adresse de la loopback et la route de la loopback ne sont plus fait par l'applicatif (l'appli peut tjrs les changer).
+
+pppd :
+- A la fin de la négociation IPCP (seulement en cas de succès) la route pour le trafic interne à la machine locale est configurée
+
+netinit :
+- ajout de deux méthodes : ajouter une route - configurer une adresse
+- Lors de l'initialisation de la stack, si se passe bien, l'adresse de la loopback est configurée.
+
+mhwcore
+- Suite à cette version, dans le cas ou la pile TCP/IP n'a pas été initialisée, la création des sockets est impossible.
+
+port/linux :
+Pour le moment le calcul de crc fonctionne correctement mais plus tard il faut trouver une solution clean et efficace (entre portable et performante)
+
+1.0.0 : mer fév  4 23:35:03 CET 2004
+====================================
+. archivage des tests natifs sous test/natif (voir test/natif/README)
+. ajout des tests pour udp
+. Le nom de la liaison série utiliser par PPP est, maintenant passer en argument à openPPP.
+. Correction du select : retour de 0 en cas de timeout - retour de -1 si erreur - retour du nombre de descripteur changer si succès.
+. Correction des erreurs retournées par : net_cond_timedwait.
+
+1.0.0 : ven fév 20 17:21:13 CET 2004
+====================================
+. Evolution des tests : ajout du choix de lancer le client udp en mode connecté ou non connecté
+. Rajout de la méthode "getLocalHostAddr" pour retourner l'adresse locale du host.
+. renomage de getLocalAddr en getPPPLocalAddr et de getRemopteAddr en getPPPRemoteAddr
+
+1.0.1 : mer avr 14 10:50:29 CEST 2004
+=====================================
+* Portage de la stack sur MHW :
+Utilisation de MHOK et MHEDLI pour l'interface OS et l'interface DLI.
+Utilisation de la version 2.0.1 de mhok et 2.0.1 de mhedli.
+Deux interfaces physiques sont supportées : port série et modem PSTN
+Dans le cas des deux portages, linux et mhw, deux librairies sont générées à chaque fois :
+- une pour permettre la communication avec le serveur on utilisant un modem.
+- une pour permettre la communication avec le serveur on utilisant une liaison série direct.
+
+ATTENTION : dans le cas de la STB G2, et dans le cas d'un accès au serveur via la liaison série, 
+			il faut utiliser un câble direct, non croisé.
+			Dans le cas du SID (pc linux) il faut un câble croisé entre le client et le serveur.
+
+* Ajout de la macro DBG_THREAD_NAME qui permet d'activer la gestion des noms des threads en
+interne et de les afficher lors des traces de debug.
+
+* L'ouverture des ports séries est faite en mode non bloquant pour éviter les blocages !!
+
+* Renommage des méthodes de la lib util : le préfix "net_" a été rajouté à toutes les méthodes.
+
+* Gestion des mbuf : dans le cas ou il ne reste plus de mémoire pour le transport des data en Rx 
+et en Tx on ne sort plus en erreur (panic) mais on fait attendre les threads appelant,
+le temps que les autres threads, qui détiennent de la mémoire, puissent en libérée.
+
+* Le calcul du Checksum est maintenant fait de manière portable (sans assembleur).
+
+* Pour la génération :
+- GCC_STRICT_FLAGS est utilisée mais sans les deux options : cast-qual et conversion.
+- passage de SMAKE version 3.24 à 3.26
+
+mer mai 19 12:14:29 CEST 2004
+=============================
+- au niveau des api externes (api de portage) j'évite d'utiliser la structure timeval. j'utilise timespec.
+- Renommage des codes d'erreurs. ils sont maintenant préfixés par "NET_"
+- La priorité de l'ensemble des contextes d'exécutions pour la pile TCP/IP est maintenant donnée explicitement lors de la création et elle vaut : "MAX_P4 - 2"
+- il est possible maintenant d'activer et de désactiver le control de flux de la liaison série pour le portage MHW.
+
+jeu jun  3 16:22:30 CEST 2004
+=============================
+Le compilateur ST20 ne sait gérer les bitfields que sur 32 bits.
+exemple : {unsigned char x:4, y:4;} est codé sur 32 bits !!!
+Cela pose un problème lors de la lecture des entêtes IP et TCP.
+C'est pourquoi les bits fields ne sont plus utilisés et leurs gestions est faite à la main par des macros.
+Plus de surprise :-))
+
+1.0.2 : ven jun  4 15:51:15 CEST 2004
+=====================================
+- cette version inclut les modifications du 19 mai et du 3 juin (voir au-dessus)+ correction de la fermeture du client ppp : "closePPP".
+- renommage de scan_args dans pppd (une fonction dans Basic/Generic porte le même nom)
+- envois de "~" après l'ouverture de la ligne.
+
+1.0.3 : jeu jun 17 09:49:40 CEST 2004
+=====================================
+- dans le cas du portage MHW, par défaut les traces sont redirigées vers le port série.
+  Si on veut les rediriger vers la console du debugger, il faut recompiler "port/mhw" avec la
+  macro : "TRACES_TO_DBG_CONSOLE". Dans cette version c'est statique mais ça va devenir dynamique 
+  dans les prochaines versions.
+- correction warning et de qqs bêtises (voir log cvs) ;-))
+- renommage des => drapeaux pour manipulations des fichiers
+			   => Constantes pour les commandes ioctl génériques.
+			   => les méthodes "timeout" et "untimeout" sont préfixées par "net_".
+- changement de version pour "MhwMemory" : passage de 1.0.2 à 1.0.3
+- pour la target "CROSSNT" il faut utiliser la version 2.0.1 de MHOK. La 2.0.2 ne définit pas la structure CONTEXT !!
+
+1.1.0-inter : ven jui  9 13:33:03 CEST 2004 => futur 1.1.1
+===========================================
+renommage pour éviter les conflits avec les définitions d'un file System.
+structure file; structure uio; structure iovec; structure filedesc; ...
+
+Commit intermédiaire : mer sep  1 17:19:05 CEST 2004
+====================================================
+- portage de l'interface Ethernet (démo OCAP) : ETHERNET + ARP
+- cas STB DCI1500 : problème de sizeof (rajout de l'option "-falign 1")
+- pour mémoriser le séquencement des threads à la compile il faut définir "THREAD_SEQ"
+- possibilité de passer la priorité des threads lors de la création : net_thread_create.
+  la priorité par défaut est "MHOK_MAX_P4_PRIO - 2" si la valeur passée est "0"
+- test du portage Ethernet et début des tests pour mesurer les débits des protocoles de transport
+- programmation des watchdogs des interfaces réseaux ( if_slowtimo ):
+  C'est fait par la fonction ifinit() et comme cette dernière est appelée pour chaque interface, il faut éviter de la faire plusieurs fois.
+- config. mémoire pour le transport des datas :
+  Passage de 16 x 2 Koct + 256 x 256 oct -->> 64 x 2 Koct + 1024 x 256 oct
+- la fréquence de l'horloge de la stack n'est plus en dur mais modulable en fonction de "HZ"
+- rajout de la méthode d'init de l'interface Ethernet et modification de l'init de la stack pour prendre en compte l'interface réseau ethernet.
+- pour utiliser le serveur PPP de Windows il faut compiler port.mhw avec la macro WIN_PPP.
+  la séquence  spécifique à Windows, pour démarrer la négociation PPP, 
+  est d'envoyer 2 ou 3 fois "CLIENT" et attendre la réception de "CLIENTSERVER"
+
+1.1.2 : mer nov 24 12:15:51 CET 2004
+====================================
+ - pour utiliser le serveur PPP de Windows il faut compiler port.mhw avec la macro WIN_PPP : c'est le RING à la Windows (voir history du 09/2004)
+  => Faire le RING à la Windows est décidé à la compile. C'est une solution temporaire.
+  si on branche un modem derrière la ligne série => deadlock (la séquence est là pour simuler un modem, si le modem est là on reste bloquer sur l'attente de quelque chose qui n'arrivera jamais)
+  Solution : Il faut détecter le fait de vouloir utiliser la liaison série directement sans modem avec un flag lors de l'ouverture de la liaison.
+  Le chantier est en cours. Livraison prévue dans la version 1.2.0.
+  La version 1.1.2 ne marchera pas si on veut utiliser un modem externe. Il faut attendre la 1.2.0.
+
+ - Dans le cas de la simulation sur une machine non-BSD, il faut undefinir __FreeBsd__. Ça pose des problème d'inclusion de '.h' system.
+ - En simulation, le device Ethernet n'est pas encore simuler, est ce qu'il le sera un jour ??
+   Pour cette raison, la méthode OpenEthernet est vide dans le cas LINUX_2_2.
+
+
+1.1.3 : mar fév 15 16:17:55 CET 2005
+====================================
+- rajout des traces de debug.
+- ppp : gestion de la remonter des erreurs (source : Modem / serial) et gestion du timeout lié à la lecture des data sur modem / serial.
+
+- clist (buffer de réception et transmission des trames PPP) : Le pool de ces buffers n'est plus géré localement. Dans un premier temps, c'est le cas de cette version, on utilise MhwMemAllocAlign pour allouer dynamiquement chaque cblock. Plus tard on utilisera un allocateur de pool.
+- stérilisation après passage des applis ;-) : destruction des locks / fin des threads qui ne servent à rien / flush des buffer / ...
+- l'attach des interfaces réseaux supportées est, dans cette version, fait à l'initialisation de la stack et non à l'initialisation de chaque interface.
+- destruction des tables de hash utilisées par le select lors du shutdown de la pile IP.
+- correction de la déconnexion du modem :
+        -> 1 problème chez nous.
+        -> 1 problème au niveau de la DLI philips(mhp italy) : Problème détourné chez nous par faire passer le modem en mode commande avant de faire la commande disconnect.
+- blindage du thread de réception des datas sur le modem / serial.
+- pppd : Réorganisation de l'ouverture / fermeture de pppd, gestion de la déconnexion du modem, prise en compte du timeout lié à la lecture.
+- rajout d'une API pour une allocation alignée.
+
+
+|=========================================================================|
+|================================ première intégration par un projet : MHP|
+|=========================================================================|
+
+1.2.0 : mer mar 30 10:48:11 CEST 2005
+=====================================
+- NET_MEM_DEBUG => "NetMalloc" est remplacer par "NetMallocDebug" (cas mise au point de la gestion de mémoire network)
+				(do_malloc_debug : implémentation de "NetMallocDebug")
+- net_perror (code, message) : affichage du message d'erreur correspondant au code
+- sofileClean : permet de faire du nettoyage coté file system (FS interne à la stack) lors du shutdown
+- do_malloc_debug : implémentation de "NetMallocDebug"
+
+- le device Ethernet n'est plus utilisé. on accède directement au driver Ethernet SMSC de la dci1500
+- traces de debug dans modem.c
+- correction fuite de mémoire dans "variable condition" (rt_api.c)
+
+- Le shudown de la stack a été revu et corrigé (fermeture des threads, libération des ressources, ...).
+
+1.2.1 : ven avr 29 17:08:05 CEST 2005
+=====================================
+- certains RASs (plutôt tous) ne supportent pas le split des trames PPP + optimisation de la transmission des trames PPP 
+	=> la taille des cblock prend la valeur de la MRU et de la MTU et leur nombre est réduit
+- config.local : Remise à jour de certaines versions  et rajout de la définition du Driver Ethernet.
+- suppression de MhwPrint et remplacement par MhwTraces.
+- réduction du timeout de lecture sur le modem pour aller aussi vite qu'osmosis ;-).
+- influencer le calcul de l'init du numéro de séquence utiliser par TCP.
+- mis à jour des traces de DEBUG pour TCP.
+- correction d'une bêtise liée au passage des arguments pour le thread de notification des signaux modem.
+- Mémoire : protection contre les accès concurrentiels lors de l'allocation mémoire.
+  Cette protection devrait être centralisée au niveau du gestionnaire de mémoire mais on ne sait jamais : ceinture et bretelle ;-))
+- clist : protection contre les accès concurrentiels aux "clist".
+- clist : Rajout d'une méthode pour détruire les cblocks alloués au démarrage de la stack lors du shutdown.
+- Il faut absolument utiliser une version de memory supérieur ou égale à "1.0.12" : 
+  A partir de cette version le padding lors de l'alignement est stocké sur 15 bits au lieu de 8.
+- rajout dans la base CVS du driver Ethernet smsc91093 : librairies/port/eth_smc91093. 
+  cette librairie est utilisable avec la dli mango sans le driver Ethernet sinon ....
+
+1.2.2 : ven jun 24 17:42:23 CEST 2005
+=====================================
+L'affectation des priorités a été revue de manière a les tasser au debut de P4. Maintenant,
+les threads de la stack occupent MIN_P4, MIN_P4 + 1 et MIN_P4 + 2, mais uniquement pour
+le CUSTOM REDUCEDMHOKRANGE introduit pour les besoins SOGECABLE/Philips. Le profil générique
+continue d'utiliser la même affectation des priorités qu'auparavant et est de ce fait
+utilisable pour MHP. Les targets concernées par ce nouveau profil sont LINUX2_2 (pour la
+génération des outils), ST20TP4 et ST20TP4_2X.
+Dans le profil REDUCEDMHOKRANGE, on a de plus affecte une priorité inférieure aux autres
+pour les threads timer hard et soft (alors qu'ils ont la même priorité que la plupart
+des autres threads dans le profil générique).
+
+1.2.3-INTER : Fri Jul  1 12:16:14 CEST 2005
+===========================================
+- ajout d'une fonction mdm_appendATcmd qui permet, une fois que le modem est initialisé par mdm_open, de lui envoyer d'autres commandes AT, de façon pouvoir décomposer l'initialisation en commandes simples.
+- la fonction getDeviceInstance avait exactement la même signature qu'une autre déclarée au sein de la DLI (plate-forme Philips ST20TP4_2X). Je l'ai donc renommée en net_getDeviceInstance.
+- le NACK_PATTERN "No Line" a été ajouté.
+- Le paramètre de configuration du modem TRV_CMD (nommé ici CMD_EVT_FREQUENCY) a été descendu de 500ms a 150, pour cause de ratage du 1er caractère transmis.
+
+1.2.3 : lun jui 11 14:36:44 CEST 2005
+=====================================
+Le proto de "net_perror" est modifié : "void net_perror (int code)"
+Rappel : Cette méthode permet de, à partir d'un code d'erreur, afficher le message lui correspondant.
+
+Pour faciliter le portage des drivers Ethernet, le fichier port/eth_driver.h a été rajouté.
+Il définit une structure qui permet à la couche liaison de voir tous les drivers Ethernet de la même manière.
+Il fournit les prototypes pour utiliser une liste de buffer pouvant être partager entre le host et une routine d'interruption(buffers servant à la réception des trames Ethernet). Dans la lib associé à chaque driver Ethernet, une instance de cette structure est présente. La couche au-dessus choisit l'instance qu'elle veut utiliser. 
+
+Driver Ethernet SMSC91093 :
+adaptation à la nouvelle structure de portage voir au-dessus (port/eth_driver.h)
+Correction d'un bug au niveau de la routine d'interruption : dans un cas d'erreur on continu à gérer l'interruption alors qu'il fallait la zapper.
+
+L'API du modem est devenue publique à partir de cette version. La pile IP n'est plus la seule à l'utiliser.
+Cette exigence a nécessité les modifs suivantes :
+-lors de l'ouverture du modem (mdm_open), l'utilisateur doit fournir, en plus des anciens arguments :
+ * l'adresse d'une méthode pour réaliser la notification des changements d'état sur la ligne RTC.
+ * un argument pour passer la vitesse
+- ajout d'une fonction mdm_getPattern, permettant de récupérer la chaîne de caractères décrivant ce pattern, à partir son index.
+- ajout d'une fonction mdm_getMTU qui donne la longueur max d'une chaîne que l'on peut envoyer d'un seul bloc via mdm_write.
+- Les codes d'erreurs :
+ * en cas de succès toutes les méthodes fournies par l'API modem en mode RAW retournent "ZERO" ou une valeur positive. 
+ * en cas d'erreur la valeur retournée est toujours négative. Les codes d'erreurs sont disponibles dans "port/MhwNetError.h". 
+   Pour faire une association entre le code numérique et une chaîne de caractère décrivant l'erreur il faut faire appel à la méthode : "void net_perror (int code)" 
+ * Dans le cas ou la valeur retournée est supérieure à ZERO, deux cas peuvent se présenter
+  a) cette valeur est inférieure à (2^16) : c'est l'index d'un nack pattern retourné par le modem. l'ensemble des nack paternes sont :
+	<"NACK", "KO", "NO CARRIER", "Idle Timeout", "ERROR", "NO DIAL TONE", "BUSY", "NO ANSWER", "DELAYED", "NO LINE", "BLACKLISTED">
+  Pour extraire ce pattern il faut faire appel à la méthode :  "int mdm_getPattern (int idx, char* pattern, unsigned int buff_length)" voir plus bas.
+  b) cette valeur est supérieure à (2^16) (cas uniquement de la méthode "mdm_read") : Les deux octets de poids faible correspondent à la taille des data lus. les deux octets de poids fort correspondent à l'index d'un nack pattern voir "mdm_getPattern"
+
+les méthodes concernées & résumé des codes d'erreurs retournés :
+
+"mdm_open"
+==========
+En cas de succès : 0 => les ressources nécessaires sont allouées.
+En cas d'erreur : NET_EIO => erreur d'accès / erreur sur les paramètres
+
+"mdm_connect"
+=============
+
+les erreurs possibles :
+      NET_EIO : erreur des paramètres / erreur interne / modem non connecté
+      NET_ECONNABORTED : perte de la porteuse.  avant de retourner cette erreur la callback " notify " (le dernier argument de mdm_open) est appelée
+      NET_ENOBUFS : la DLI n'a plus de buffers pour répondre
+      NET_ETIMEOUT : comme son nom l'indique c'est le timeout qui vient de claquer
+
+si la valeur retournée est supérieure à zéro, comme c'est expliqué au-dessus, cela correspond à l'index d'un nack pattern voir "mdm_getPattern"
+
+
+"mdm_write"
+===========
+les erreurs possibles :
+      NET_EIO : modem non connecté
+      NET_EMSGSIZE : la taille des data est supérieure à 2048 octets. 
+
+REMARQUE :
+==========
+	Pour transmettre des data dont la taille dépasse cette limite il faut le faire en plusieurs fois au niveau RPH. Ci-dessous un exemple d'implémentation :
+
+      data : le buffer contenant les data à transmettre
+      data_length : longueur totale de la data à transmettre
+      Algorithm: 
+      len = 0;
+      TANT QUE (len < data_length && (data_length - len) > 2048) {
+             error = mdm_write (&data[len], 2048);
+             if (error < 0) {
+                  /* error management */
+             } else 
+                   len += error;      /* dans le meilleur des cas error vaut 2048 */      
+       }
+       if ((data_length - len) > 0)
+            mdm_write (&data[len], data_length - len);
+
+Si la valeur retournée est supérieure à zéro, elle correspond à la taille des data écrites sur le modem.
+
+
+"mdm_read"
+==========
+      NET_EIO : modem non connecté
+      NET_ECONNABORTED : perte de la porteuse.  avant de retourner cette erreur la callback " notify " (le dernier argument de mdm_open) est appelée
+      NET_ENOBUFS : la DLI n'a plus de buffers pour répondre
+
+si la valeur retournée est < 2^16 => la taille des datas lus
+Si cette valeur est > 2^16 => les deux octets de poids faible correspondent à la taille des data lus. Les deux octets de poids fort correspondent à l'index d'un nack pattern.
+
+
+exploitations de l'index d'un nack pattern :
+============================================
+
+"int mdm_getPattern (int idx, char* pattern, unsigned int buff_length)"
+idx         : correspond à l'index retourné par les méthodes de l'API mdm_xxx
+pattern     : zone de mémoire ou le pattern devrait être copier
+buff_length : la taille de cette zone (pattern)
+
+cette méthode retourne la taille du pattern copié
+Sinon elle retourne "-1" si l'index n'est pas valide.
+
+<FIN EVOLUTION API ACCES MODEM EN MODE RAW>
+
+DRIVER ETHERNET RTM8019AS :
+===========================
+Le driver de RTL8019AS est porté et attend d'être tester.
+
+
+1.2.4 : ven aoû 12 12:54:01 CEST 2005
+=====================================
+Ajout de la target ST20TP4_CC2_0_0 et passage a Smake 3.30 (pour prise en
+compte du nouveau compilateur ST20TP4 P7B3 utilise sur MHP Italie).
+On référence du coup MHOK 2.1.4 (pour les mêmes causes), MHEDLI 2.0.7,
+MHWMEMORY 1.0.13, DBUG_MT 1.29.
+P/CR #8786 (pour P7B3) et #8787 (CC2_0_0).
+
+
+1.2.5 : mer aoû 24 16:55:01 CEST 2005
+=====================================
+- implémentation de la requête pour demander les adresses DNS au serveur selon le RFC : 1877.
+- libération de la structure pthread_attr à la fin de la création d'un thread.
+- pour les commandes AT, le timeout par défaut est de 2 min (le cas ou l'utilisateur ne renseigne pas ces infos).
+- le timeout pour les condvar, est calculer par rapport à la date du décodeur (1/1/1970).
+- rajout de "getDNSAddresses" pour récupérer les adresses DNS (primaire et secondaire)
+- rajout de l'état "en cours de connexion" pour un device tty.
+- gestion de l'état "en cours de négociation ou en cours de connexion" au niveau du démon ppp.
+- utilisation de pthread_attr_getschedparam pour récupérer les infos par défaut avant modification.
+- gestion d'un nouvel état au niveau du modem : "En cours de connexion".
+
+1.2.6 : mar aoû 30 15:55:10 CEST 2005
+=====================================
+- la notification de la perte de porteuse est faite directement si la création du thread échoue
+- La phase PHASE_TERMINATE n'implique pas la fin du démon mais le redémarrage de la renégociation.
+- Dans le cas ou la connexion physique du modem échoue et le holdoff est activé, on attend le délai programmé par la valeur du holdoff si le nombre des retransmissions le permet.
+- Le lock de pppd n'est jamais détruit : La création est faite lors de l'ouverture de pppd et la destruction devrait être faite lors du shutdown de la stack.
+- Rajout d'un indicateur de l'état du démon : connecté ou pas encore (au niveau physique).
+- Le multi-instance de pppd est désactivé.
+- Le holdoff et la reconnection après échec du modem sont désactivé puisqu'ils sont incompatibles avec mhp et le système des xlet.
+
+Ajout de test pour :
+- boucle de connexion  déconnections
+- boucle de deux threads : un thread démarre une connexion et un autre fait la déconnections au bout de N secondes
+     (N varie de 1 à 40 secs sachant que le temps moyen d'une connexion est de 35 sec)
+
+
+Modem :
+- le timeout pour la connection du modem est modifiée : on passe de 30 sec à 2 mins.
+
+1.2.7 : ven sept 09 15:55:10 CEST 2005
+==============
+ajout des fonctions mdm_reserve et mdm_release pour reserver et déreserver
+l'utilisation du modem.
+
+1.2.8 : mer sep 21 12:00:57 CEST 2005
+=====================================
+Ajout de la customisation generic pour la target ST20TP4_CC2_0_0 (besoin
+OCAP).
+
+1.3.0 : mar nov 22 15:46:34 CET 2005
+====================================
+rupture d'interface avec le monde exterieur (NAL entre autre)
+
+- implémenattion de la notification vers les couches hautes java : notification de la perte de porteuse vers les clients de la pile IP (ex : mvm) 
+
+- eth_skeleton.[ch] : exemple d'implementation d'un driver ethernet.
+
+- Une réorganisation des sources et modification de la génération des libs pour pouvoir faire du raw modem ou du raw serial indépendamment du choix de l'interface réseaux fait par la pile IP.
+Exemple : on peut poser la pile IP sur le serial et utiliser le modem, en mode RAW, pour faire autre chose ou inversement.
+Cela a impliqué la réorganisation de la couche liaison d'ou les quatre librairies : 
+mhwnetportmhw_common / mhwnetportmhw_mdm / mhwnetportmhw_nomdm / mhwnetportmhw_ethernet.
+* mhwnetportmhw_mdm / mhwnetportmhw_nomdm / mhwnetportmhw_ethernet sont exclusives. En choisir une revient à choisir l’interface réseau à utiliser par la pile IP.
+* mhwnetportmhw_common est toujours présente et est suffisante pour utiliser, en mode raw, le serial et/ou le modem indépendamment du choix fait par la pile IP.
+Le cas Ethernet : en plus de mhwnetportmhw_ethernet, il nécessite une librairies supplémentaire qui est le driver proprement dit du chip hébergé par la STB. On en a deux : dci 1500 (SMSC91093) et QNS (RTL8019AS)
+Lors de l'initialisation, le driver est interrogé pour livrer son implémentation. Cela veut dire que le choix du driver se fait par le choix de la lib associée à ce driver (voir plus bas)
+ "getEthernetDriverImpl" est une méthode fournie par l'implementation du driver ethernet pour retourner une instance de ce dernier.
+WARN : une seule interface réseau IP est supportée pour un binaire donné.
+
+Résumé :
+
+Les libs obligatoires pour utiliser la pile IP :
+-lmhwnetinit
+-lmhwnetinet
+-lmhwnet
+-lmhwnetport
+-lmhwnetportmhw_common
+-lmhwnetmhwcore
+-lmhwnetutilnet
+-lmhwnetutil
+-lmhwnetutilhash
+Ce qui est en bleu correspond à PPP sur port série ou sur un modem
+Ce qui est en vert correspond au cas Ethernet.
+ 
+Si la pile IP doit utiliser le serial ou le modem, il faut absolument prendre :
+-lmhwnetpppd
+
+Dans le cas du modem, il faut rajouter :
+-lmhwnetportmhw_mdm
+
+Dans le cas du serial, il faut plutôt prendre :
+-lmhwnetportmhw_nomdm
+
+Dans le cas Ethernet, on ne prend pas les trois précédentes librairies. La couche liaison Ethernet nécessite deux autres librairies :
+-lmhwnetportmhw_ethernet
+Et en fonction de la STB utilisé :
+Si c'est la dci1500 on prend : 
+-ldrv_eth_smc91093
+Si c'est la STB QNS
+-ldrv_eth_rtm8019as.
+
+- remise à jour de "mhwnetwork.def" et "mhwnetwork-local.def" pour tenir compte de cette nouvelle organisation des libs.
+  Une couche liaison est, maintenant, la somme de deux librairies : une partie commune et une partie specifique.
+
+1.2.9 : mar nov 29 15:20:57 CEST 2005
+=====================================
+version intermédiaire pour SOGECABLE en attendant que la version NAL correpondant 
+a la version 1.3.0 soit livree. Un tag de branche a ete rajoute sur les fichiers 
+modem.c et mhwnetwork-versions.def (MHWNETWORK-BRANCH-1-2-X). 
+Cette modif doit etre report en branche principale pour la version 1.3.1.
+
+
+1.3.2 : mar jan  3 16:19:47 CET 2006
+====================================
+Ajout de la target ST40_CC3_0_3 (HDSAT/COMBO PHILIPS) et passage a Smake 3.35.
+De plus, on revient à la version 1.3.0 pour les fichiers MhwNetApi.h et
+pppd/src/main.c (le prototype openPPP() avait été modifié, on revient en
+arrière).
+
+1.3.3 : Fri Feb  3 09:34:16 CET 2006
+====================================
+Ajout de la target ST40_CC5_0_0 (COMBO) et passage a Samke 3.37
+
+1.3.5 : Fri Mar  3 11:39:20 CET 2006
+====================================
+Ajout de la target ST20TP4_CC2_4_0 et passage en Smake 3.38
+
+1.3.6 : Tue Mar 28 09:26:23 CEST 2006
+=====================================
+Passage en Smake-3.39
+
+1.3.7 : mer mai  3 15:21:13 CEST 2006
+=====================================
+
+passage à la nouvelle spec de la lib Ethernet (spec portage driver Ethernet)
+et Adaptation de l'interface réseaux Ethernet par rapport à cette spec.
+Gestion du flag M_BZERO lors des allocations mémoire.
+Utilisation, dans le cas ST20, du memcpy en assembleur.
+Renommage de constantes pour éviter les conflis.
+Adaptation du nombre de mbuf par rappoprt au projet PREMIERE.
+Gestion du mode d'attente lors de l'allocation des mbufs.
+Optimization : modification de hard clock (ce n'est pas encore la version finale)
+La programmation "slowtimeout" pour les interfaces réseaux a été modifié.
+
+rajout de :
+- Interface réseau spécifique LOOP Premiere.
+- Fichiers contenant des TS V/A pour injection direct.
+- API Philips d'injection direct.
+- Integration d'un zappeur natif pour les tests de la loop.
+- Traces de debug pour le protocole ICMP.
+- Initialisation de l'interface réseau LOOP-ME (projet PREMIERE).
+
+1.4.0 : lun jui  3 14:59:29 CEST 2006
+=====================================
+
+1) passage à la version 1.4.0 suite à une rupture d'interface : les arguments de la fonction publique "getDNSAddresses" ont changés.
+le nouveau prototype est le suivant :
+extern void getDNSAddresses (struct in_addr *addr, int *count);
+L'appellant alloue un tableau de structure in_addr et initialise count avec la dimention de ce tableau.
+au retour de cet appel count contiendra le nombre de structure in_addr réellement initialisée.
+
+2) exporter les headers concernant le protocole ICMP.
+
+3) introduction de la lib ext DHCP (migration du client DHCP ISC : dhcp-3.0.4rc1).
+suite à l'introduction de DHCP l'Interafec pour initialiser la pile de communication a été revue et modifiée :
+	int attach_ethernet_interface  (char *mac_addr);
+	int startup_ethernet_interface (char *myip, char *brcast, char *mask, char *gw);
+	int disconnect_ethernet_interface (char *myip, char *brcast, char *mask, char *gw);
+	void net_delete_route (char *address);
+	void net_add_route  (char *address);
+cette API annule et remplace l'ancienne et unique fonction "OpenEthernet" : OpenEthernet = attach_ethernet_interface + startup_ethernet_interface
+
+Explication :
+=============
+Deux possibilitée pour initialiser la voie de retour : mode manuel ou mode DHCP.
+Dans les deux cas, mode DHCP ou mode manuel il faut attacher l’interface réseau Ethernet à la pile IP comme suit :
+char my_mac_addr [] = {0x1, 0x2, 0x3, 0x4, 0x5, 0x6};
+int error = attach_ethernet_interface  (my_mac_addr);
+if (error <0) {
+/**/
+}
+L’argument mac_addr prendra toujours la valeur « 0 » dans la version finale de la MVM puisque la MAC adresse proviendra de la mémoire statique du décodeur. Pour le moment ce n’est pas le cas. Il n y a pas d’adresse de programmée dans les décodeurs donc il faut passer une valeur comme dans l’exemple.
+Cette appel peut être fait, une fois pour toute, par exemple pendant la phase d’initialisation de la MVM, 
+
+Après cette phase d'initialisation, on a le choix entre le mode manuel ou le mode DHCP :
+a) mode manuel :
+On a besoin des informations suivantes :
+- Adresse IP (si vous n’en avez pas une je vous en donnerais une dans la limite du stock que j’ai ?)
+- route par défaut : 172.21.107.254
+- adresse de broadcast : 172.21.107.255
+- mask réseau : 255.255.252.0
+
+pour mettre l'interface Ethernet dans l'état prête à envoyer et recevoir des trames Ethernet il faut utiliser "startup_ethernet_interface" comme suit :
+
+int error = startup_ethernet_interface ("172.21.107.XX", "172.21.107.255", "255.255.252.0", "172.21.107.254");
+if (error < 0) {
+/* error case */
+}
+
+Pour passer au mode DHCP il faut déconnecter l'Interface Ethernet comme suit (avec les même infos que lors du startup):
+int error = disconnect_ethernet_interface ("172.21.107.XX", "172.21.107.255", "255.255.252.0", "172.21.107.254");
+
+if (error < 0) {
+/* error case */
+}
+
+b) Le cas DHCP :
+le démarrage du client DHCP : dhcp_renew
+cette méthode est appelée avec le port à utiliser. Si on passe la valeur 0, les numéros de port 67 et 68 sont utilisés (ce sont les numéros standards d'un client/server DHCP)
+
+Dans la version finale de la MVM,l'argument de cet appel sera toujours zéro.
+Dans nos locaux, pour faire les tests, j'utilise un server installé sur ma machine linux. ce server écoute sur le port 5677. 
+La valeur du port à passer à « dhcp_renew » devra être 5678 si on veut utiliser ce server.
+les valeurs retournées :
+dans le cas d'erreur : une valeur négative
+dans le cas ou le client est déjà lancer : la valeur 1
+dans le cas ou le client est lancer avec succès : la valeur 0
+
+int error = dhcp_renew (5678);
+if (error < 0) {
+   /*ertror case */
+}
+
+Pour avorter le client DHCP il faut utiliser « dhcp_release ». suite à cet appel, le client est terminé et l'interface réseau Ethernet est déconnectée.
+Cet appel est utilisé pour passer en mode manuel par exemple.
+dans le cas d'erreur : une valeur négative
+dans le cas ou le client est déjà arrêté : la valeur 1
+dans le cas ou le client est avorté avec succès : la valeur 0
+
+int error = dhcp_renew (port);
+if (error < 0) {
+   /*ertror case */
+}
+FIN DES EXPLICATIONS concernant L'introduction de DHCP.
+======================================================
+
+4) rajout du code d'erreur "NET_EMFILE" pour les besoins du portage du client DHCP.
+
+5) dans la fonction inline "in_pseudo" dans le fichier in_cksum.h il y avait une erreur dans le calcul du CRC (0x0+0xFFFFFFFF : ne génére pas de carry)
+6) addition d'un utilitaire pour l'affichage de la date
+
+7) dans le cas linux le chemin de recherche du fichier stdarg.h est donné explicitement.
+
+8) suite au portage du client DHCP, un certain nombre de modifications ont étaient nécessaires : 
+- la gestion des deux modes manuel / DHCP.
+- le démarage du context d'exécution de l'interface Ethernet est décorélé de la partie declation de celle-ci
+- ...
+
+
+9) void (*get_dns_addresses) (struct in_addr *addr, int *count);
+ce pointeur sur fonction est initialisé par l'une des interfaces réseaux supportées. il contient l'adresse de la fonction qui permet de retoutner les adresses DNS (provenant d'une négociation DHCP, PPP ou constante en locale)
+
+3.0.0 : mer jui  5 13:43:04 CEST 2006
+=======================================================
+Jean AFFONCO : Ajout de la plate-forme ST40_CC4_1_0 et donc passage en Smake-3.40. Par la même
+occasion, renumérotation de la version en 3.0.0
+
+MHWNETWORK-MAIN-MODEM-PATTERN : Mon Aug  1 16:21:16 CEST 2006
+=======================================================
+Remontee de l'index du modem pattern (ACK/NACK):
+- Suppression de l'ecrasement a -1 de ppp_errno afin de remonter la valeur de l'index du pattern (ACK/NACK).
+  Cette modification se trouve au niveau du label pppd_end_1 de la fonction du deamon ppp (librairies/pppd/src/main.c)
+- Modification de la fonction "int mdm_getPattern (int idx, char* pattern, unsigned int buff_length)":
+  Retourne le pattern (dans l'argument pattern) meme en cas de connexion avec succes.
+
+MHWNETWORK-MAIN-VERSION-2 : mer aoû  2 14:16:08 CEST 2006
+=========================================================
+Lahcen.Elalem :
+---------------
+- prise en compte de la gestion des filtres multicast au niveau couche liaison :
+	connection avec l'API JOIN et LEAVE de la lib ethernet. 
+- lors de la fermeture d'une socket un mutex était perdu (non detruit)
+- implémentation d'un zappeur IP
+- la mémoire de transport des trames ethernet est maintenant allouée dynamiquement.
+- une méthode pour flusher ce pool de mémoire est rajoutée.
+- implémentation de l'API IP Tuner
+- les SPTS peuvent provenir de la loop ou de l'ethernet.
+- les trames ethernet sont remontées jusqu'au niveau socket sans aucune recopie.
+
+3.1.0 : mar aoû  8 09:30:04 CEST 2006
+=====================================
+Jean AFFONCO : Intégration des modification de Lacem dans la version 3.1.0
+
+MHWNETWORK-MAIN-VERSION-3 : mer sep  6 14:35:35 CEST 2006
+=========================================================
+Lahcen.Elalem :
+---------------
+- declaration d'une fonction pour faire des "DUMP MEMOIRE" (Suppression de DUMP_IO en tant que macro): 
+void DUMP_IO(unsigned char *p, int l,int total,char *msg);
+p     : adresse des data à afficher
+l     : longueur à afficher (nombre de bytes)
+total : le nombre total de la data
+msg   : message à afficher au début du "dump"
+cette fonction n'est active qu'en mode DEBUG.
+
+- Lors de la duplication d'une trame Ethernet, l'alignement sur 32 doit être fait sur l'entête IP et non sur l'entête Ethernet.
+  le flags : M_ALIGN_TO_IP_HDR est rajouter dans gérer ce cas.
+- Gestion du cas ou la socket est fermée alors qu'elle est en attente de données + Rendre le close d'une socket interruptible.
+- Formatage des messages d'erreurs d'ARP (sont affichés seulement en mode DEBUG).
+- utilisation de snprintf & vsnprintf au lieu de sprintf & vsprintf.
+- Si la variable static "dump_beginning_of_ethernet_frame" == 1 => les 50 premiers octets, de toutes les trames Ethernet en réceptions, sont affichés.
+- La fonction "int eth_attach(int idx)" retourne la valeur zéro en cas de succès (elle retournait la valeur 1 dans l'ancienne version)
+- rajout de traces de DEBUG.
+- prise en compte du test livré au RTE RUN.
+- Rajout de la méthode :
+  void getCurrentIPService(struct CurrentIPService*);
+  Elle permet de retourner le service courant (l'adresse IP multicast et le port du flux en cours d'injection).
+  Le fichier <port/chunk_interface.h> Contient les déclarations & définitions nécessaire pour son utilisation.                    
+
+3.2.0 : jeu sep  7 13:54:00 CEST 2006
+=====================================
+Jean AFFONCO : Integration de la modification MHWNETWORK-MAIN-VERSION-3 dans 
+la version MHWNETWORK-RELEASE-3-2-0
+
+MHWNETWORK-MAIN-VERSION-4 : jeu sep 28 13:44:49 CEST 2006 (Lahecn.ELALEM)
+=========================================================================
+Lahcen ELALEM :
+---------------
+- propagation de l'adresse ip brute vers le drivers ethernet lors du "leave".
+- rajout traces de debug pour le protocole IGMP.
+- debug : affichage du port local pour une connection
+- dump_beginning_of_ethernet_frame == 1 => 14 octets du début affichés
+- Possibilité de désabonnement à une programmation de timeout alors qu'elle n'a jamais été faite.
+- precision du select c'est de l'ordre de la seconde.
+  protection contre les accès multiple.
+- le flush n'est fait que sur les trames non encore remontrées.
+  il est plus rapide !!
+- integration du mergeur
+- rajout d'une protection entre DLI et l'injecteur.
+
+3.3.0 : ven sep 29 17:34:23 CEST 2006
+=====================================
+Jean AFFONCO : Integration de la modification MHWNETWORK-MAIN-VERSION-4 dans la
+release 3.3.0 de MHWNETWORK.
+
+3.3.1 : jeu oct  5 18:42:45 CEST 2006
+=====================================
+Jean AFFONCO : Ajout de la target ST40_CC5_1_0 (Smake-3.41)
+
+
+MHWNETWORK-MAIN-version-5 : jeu oct 19 10:39:38 CEST 2006
+=========================================================
+Lahcen ELALEM :
+---------------
+Optimisation :
+ - table de hash : rajout d'une opération pour extraire un élément en fonction d'une clé et un tag : Cela sert à rendre 
+   l'extraction d'un élément, stocké préalablement en utilisant la collision dans les tables de hash, plus efficace.
+   Cette nouvelle méthode "getUniqElement" est utilisée pour aller Chercher les Locks à détruire à la fin d'un select.
+- les datagrammes sont directement copiés dans les chunks (pas de copie intermédiaire). 
+  Au total, dans notre middleware, le driver copie les datagrammes dans le pool de transport (1 ère copie).
+  Après la traversée de la pile IP, l'injecteur copie le contenue de ce pool dans les chunks (2ème copie).
+- Pour les besoins de la vidéo sur IP, le nombre de bloc mémoire servant au transport des trames Ethernet est passée à 192 trames (192*2048)
+
+Évolution : 
+  - A partir de cette version, l'injecteur est utilisable sur plateforme WIN32.
+  - l'injecteur peut gérer des flux multicast et des flux unicast (flux unicast : besoin de la VOD)
+  - la précision du timeout associé au select est devenue un multiple de 10msec
+
+Réglage :
+  - création de « priority_range.c » : ce fichier définit l'ensemble des priorités utilisées par la chaine d'injection.
+    Elles sont centralisées pour faciliter le réglage.
+  - changement dynamique de la priorité du driver Ethernet pour l'accordée aux priorités utilisées par la chaine d'injection.
+  - Uniquement dans le cas ou l'injecteur est utilisé : un changement dynamique de la priorité de la MVM est fait pour 
+    la mettre en accord avec les priorités de la chaine d'injection.
+
+Correction:
+- Les erreurs associées à la création et l'utilisation des threads et des outils de synchronisations sont toutes propagées sans restriction.
+
+3.4.0 : lun oct 23 15:50:26 CEST 2006
+=====================================
+Jean AFFONCO : Integration des modification MHWNETWORK-MAIN-version-5
+
+MHWNETWORK-MAIN-version-6 : mer nov  8 19:06:59 CET 2006
+========================================================
+Lahcen ELALEM :
+---------------
+
+Intégration de l'injecteur dans le monde WIN32:
+===============================================
+Quelques adaptations étaient nécessaires :
+- Dans le cas WIN32, le nombre des Chunks est de 5 la taille est de 7*188*128.
+- la gestion des descripteurs de fichiers par le select n'est pas la même que sur une pile FREEBSD.
+- l'abonnement aux adresses Multicasts est différent.
+- la récupération de l'adresse locale de la machine est spécifique à Windows.
+- avec la pile IP Windows on ne peut pas se binder avec une adresse multicast !!
+
+Zappeur natif : sur la platforme ST40
+=====================================
+Le profiling n'est activé que dans le cas du natif zappeur.
+Le démarrage du profiler se fait par la touche vert
+Le stop de celui-ci se fait par la touche rouge.
+
+Debug:
+======
+Le dump des trames Ethernet :
+Activé : touche bleu
+Désactivé : touche jaune.
+
+port série :
+============
+Rajout de la méthode "flow_control_activation" pour activé/désactivé le flux de contrôle en fonction des capacités des plateformes.
+Si son argument est différent de zéro => le flux de contrôle est activé sinon il est désactivé.
+Par défaut le flux de Contrôle est désactivé pour toutes les targets.
+proto : void flow_control_activation (int state);
+
+3.5.0 : jeu nov  9 19:30:17 CET 2006
+====================================
+Jean AFFONCO : Intégration de la modification MHWNETWORK-MAIN-version-6
+
+MHWNETWORK-MAIN-version-7 : ven déc 15 09:46:52 CET 2006
+========================================================
+Lahcen ELALEM :
+---------------
+Les changements majeurs sont liés aux différents réglages mémoire / priorité pour jouer des flux HD de 11 Mbits à 15 Mbits.
+- La priorité du thread de réception des paquets IP est configurable via le fichier "port/priority_range.c" (voir descriptif de la 3.4.0): rx_ip_priority.
+- côté Ethernet : le nombre de buffers dédiés pour la réception des trames Ethernet passe à 1024 (taille d'un Buffer = 2048 Octets).
+- CHUNKs : le nombre des CHUNKs est de 10. La taille d'un chunk est de 7*188*64 (dans le cas Windows elle est de 7*188*128).
+- Dans le cas WINDOWS, la prioritée de l'injecteur est passée à "MHOK_MIN_P4_PRIO + 1" (demande de STBS)
+- Permettre à plusieurs threads d'écouter sur le même socket mais à chaque fois que c'est le cas un message d'avertissement est afficher pour avertir l'utilisateur : c'est dangereux.
+- zappeur natif : setpidtype est utilisée à la place de setpid : pour gérer la HD (voir "service device").
+
+3.6.0 : Fri Dec 15 11:43:23     2006
+====================================
+Jean AFFONCO : Intégration du tag MHWNETWORK-MAIN-version-7
+

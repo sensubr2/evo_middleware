@@ -1,0 +1,50 @@
+
+<?signature SMILEL>
+<?base-dir ../../..>
+<?header-dir slim/private/www/ml/smil>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TSMILElementInfo>
+<?dict-hash-size 32>
+
+%#include <slim/www/ml/smil/smildecl.h>
+%
+
+
+a					slim_true
+anchor				slim_false
+animate				slim_true
+animateColor		slim_true
+animateMotion		slim_false
+animation			slim_true
+area				slim_true
+audio				slim_true
+body				slim_true
+brush				slim_false
+customAttribute		slim_false
+customTest			slim_false
+excl				slim_false
+head				slim_true
+img					slim_true
+layout				slim_true
+meta				slim_true
+metadata			slim_false
+par					slim_true
+param				slim_true
+prefetch			slim_false
+priorityClass		slim_false
+ref					slim_true
+region				slim_true
+regPoint			slim_false
+root-layout			slim_true
+seq					slim_true
+set					slim_false
+smil				slim_true
+switch				slim_true
+text				slim_true
+textstream			slim_true
+topLayout			slim_false
+transition			slim_true
+transitionFilter	slim_false
+video				slim_true

@@ -1,0 +1,7 @@
+<GetTransformTaskResultArgs>
+<transform_task_id>TRANSFORM_TASK_ID_1</transform_task_id>
+<active>0</active>
+<completed>0</completed>
+<pending>1</pending>
+<error>0</error>
+</GetTransformTaskResultArgs>

@@ -1,0 +1,11 @@
+export PAN_MK_MW := fusion
+export PAN_MK_CFG_RPA_069 := yes
+export PAN_MK_CFG_CNR_LIB:=httpserver
+export PAN_MK_DBE_SAMPLER := YES
+export PAN_MK_CFG_SUPPORT_ADD_REMOVE_OBJECT_RPC := YES
+export PAN_DYNAMIC_DM := YES
+export PAN_MWDS := YES
+export PAN_DB_DS := YES
+export PAN_TRACKER_VOD_STATS := YES
+export PAN_TRACKER_SDV_FAILURE := YES
+export PAN_MK_CFG_SUPPORT_FILE_TRANSFER_RPC := YES

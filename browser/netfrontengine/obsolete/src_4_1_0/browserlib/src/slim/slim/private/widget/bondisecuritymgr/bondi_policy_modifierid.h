@@ -1,0 +1,30 @@
+/*
+	bondi_policy_modifierid.h
+	Copyright(c) 1996-2010 ACCESS CO., LTD.
+	All rights are reserved by ACCESS CO., LTD., whether the whole or
+	part of the source code including any modifications.
+*/
+
+/* DO NOT EDIT! This file is generated automagically. */
+
+#ifndef SLIM_TOKEN_BONDI_POLICY_MODIFIERID_H
+#define SLIM_TOKEN_BONDI_POLICY_MODIFIERID_H
+
+
+SLIM_BEGIN_C_LINKAGE
+
+enum {
+	SLIM_TKID_BONDI_POLICY_MODIFIER_scheme = 0,
+	SLIM_TKID_BONDI_POLICY_MODIFIER_authority,
+	SLIM_TKID_BONDI_POLICY_MODIFIER_scheme_authority,
+	SLIM_TKID_BONDI_POLICY_MODIFIER_host,
+	SLIM_TKID_BONDI_POLICY_MODIFIER_path,
+	SLIM_TKID_BONDI_POLICY_MODIFIER_ENUMS
+};
+
+#define SLIM_TOKEN_BONDI_POLICY_MODIFIER_TOKENS SLIM_TKID_BONDI_POLICY_MODIFIER_ENUMS
+#define SLIM_TOKEN_BONDI_POLICY_MODIFIER_ENUMS SLIM_TKID_BONDI_POLICY_MODIFIER_ENUMS
+
+
+SLIM_END_C_LINKAGE
+#endif

@@ -1,0 +1,48 @@
+{
+  "id": "http://api.reference/plannernotification.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for notifications of planner items",
+  "type": "object",
+  "properties": {
+    "resourceType": {
+      "type": "string",
+      "description": "The type of resource in the payload, booking, transcodebooking or reminder",
+      "enum": [
+        "booking",
+        "reminder",
+        "transcodebooking"
+      ]
+    },
+    "notificationType": {
+      "type": "string",
+      "description": "The type of notification. added, deleted, updated",
+      "enum": [
+        "added",
+        "deleted",
+        "updated"
+      ]
+    },
+    "payload": {
+      "description": "The payload of the notification",
+      "type": "object",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "booking.schema"
+          },
+          {
+            "$ref": "transcodebooking.schema"
+          },
+          {
+            "$ref": "reminder.schema"
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "notificationType",
+    "resourceType",
+    "payload"
+  ]
+}

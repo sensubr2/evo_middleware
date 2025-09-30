@@ -1,0 +1,19 @@
+sii_inline {
+#include <sii/uri.h>
+#include <jsb/jsbinding_base.h>
+};
+
+interface PageScriptOwner {
+};
+
+class jsbFPageScriptOwner : PageScriptOwner {
+    _constructor jsbFPageScriptOwner *();
+    sii_inline {
+        jsbFPageOrigin *fPageOrigin;
+    };
+    _require peekHostContext;
+    _native sii_int setOriginURI(FURIString *in_uri);
+    _native jsbFPageOrigin *peekPageOrigin();
+    _native sii_int getBaseURI(FURIString **out_uri);
+    _require getBaseURI;
+};

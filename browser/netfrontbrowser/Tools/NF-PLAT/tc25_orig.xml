@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<tc25>
+
+<url> tc25_inheritance_list.htm </url>
+
+<text>
+<position left="0" top="19" width="715" height="24"> </position>
+<string value='1.3.8. CSS Anchor and Inheritance'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="33"> </length>
+</text>
+
+
+<text>
+<position left="0" top="66" width="418" height="24"> </position>
+<string value='This is an example '> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF00FF00"> </color>
+<length value="19"> </length>
+</text>
+
+
+<text>
+<position left="168" top="62" width="547" height="28"> </position>
+<string value='showing HTML inheritance.'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF00FF00"> </color>
+<length value="25"> </length>
+</text>
+
+
+<text>
+<position left="0" top="106" width="715" height="24"> </position>
+<string value='The font color for the entire sentence is green, even though no color'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF00FF00"> </color>
+<length value="69"> </length>
+</text>
+
+
+<text>
+<position left="0" top="134" width="638" height="24"> </position>
+<string value='property was defined for the '> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF00FF00"> </color>
+<length value="29"> </length>
+</text>
+
+
+<text>
+<position left="272" top="130" width="66" height="28"> </position>
+<string value='tag'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF00FF00"> </color>
+<length value="3"> </length>
+</text>
+
+
+<text>
+<position left="0" top="177" width="704" height="24"> </position>
+<string value='1.3.9. CSS Unordered List Styles'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="32"> </length>
+</text>
+
+
+<text>
+<position left="40" top="220" width="132" height="24"> </position>
+<string value='Item 1'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="40" top="244" width="132" height="24"> </position>
+<string value='Item 2'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="0" top="287" width="704" height="24"> </position>
+<string value='Ordered Item of type lower-roman'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="32"> </length>
+</text>
+
+
+<text>
+<position left="22" top="330" width="44" height="24"> </position>
+<string value='i.'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="2"> </length>
+</text>
+
+
+<text>
+<position left="40" top="330" width="88" height="24"> </position>
+<string value='Item'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="4"> </length>
+</text>
+
+
+<text>
+<position left="18" top="354" width="66" height="24"> </position>
+<string value='ii.'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="3"> </length>
+</text>
+
+
+<text>
+<position left="40" top="354" width="88" height="24"> </position>
+<string value='Item'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="4"> </length>
+</text>
+
+
+<text>
+<position left="0" top="19" width="715" height="24"> </position>
+<string value='1.3.8. CSS Anchor and Inheritance'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="33"> </length>
+</text>
+
+
+<text>
+<position left="0" top="66" width="418" height="24"> </position>
+<string value='This is an example '> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF00FF00"> </color>
+<length value="19"> </length>
+</text>
+
+
+<text>
+<position left="168" top="62" width="547" height="28"> </position>
+<string value='showing HTML inheritance.'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF00FF00"> </color>
+<length value="25"> </length>
+</text>
+
+
+<text>
+<position left="0" top="106" width="715" height="24"> </position>
+<string value='The font color for the entire sentence is green, even though no color'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF00FF00"> </color>
+<length value="69"> </length>
+</text>
+
+
+<text>
+<position left="0" top="134" width="638" height="24"> </position>
+<string value='property was defined for the '> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF00FF00"> </color>
+<length value="29"> </length>
+</text>
+
+
+<text>
+<position left="272" top="130" width="66" height="28"> </position>
+<string value='tag'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FF00FF00"> </color>
+<length value="3"> </length>
+</text>
+
+
+<text>
+<position left="0" top="177" width="704" height="24"> </position>
+<string value='1.3.9. CSS Unordered List Styles'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="32"> </length>
+</text>
+
+
+<text>
+<position left="40" top="220" width="132" height="24"> </position>
+<string value='Item 1'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="40" top="244" width="132" height="24"> </position>
+<string value='Item 2'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="6"> </length>
+</text>
+
+
+<text>
+<position left="0" top="287" width="704" height="24"> </position>
+<string value='Ordered Item of type lower-roman'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="32"> </length>
+</text>
+
+
+<text>
+<position left="22" top="330" width="44" height="24"> </position>
+<string value='i.'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="2"> </length>
+</text>
+
+
+<text>
+<position left="40" top="330" width="88" height="24"> </position>
+<string value='Item'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="4"> </length>
+</text>
+
+
+<text>
+<position left="18" top="354" width="66" height="24"> </position>
+<string value='ii.'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="3"> </length>
+</text>
+
+
+<text>
+<position left="40" top="354" width="88" height="24"> </position>
+<string value='Item'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="4"> </length>
+</text>
+
+
+<text>
+<position left="64" top="394" width="651" height="24"> </position>
+<string value='text in the list item (Inside)'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="30"> </length>
+</text>
+
+</tc25>

@@ -1,0 +1,22 @@
+{
+    "package-id":"webappcontainer",
+    "package-version": "2.0",
+    "package-name": "webappcontainer",
+    "package-type": "EXTERNAL",
+    "version": "2",
+    "description": "Standalone Web Application",
+    "manifest-version": "2.0",
+    "program":"libwebappcontainer",
+    "monitor":"true",
+    "user-interfaces":[
+        {"id": "webappcontainer", "mime-type":"application/vss-webapp",
+         "launch-uri" : "http://sjc06-lab-webcap.cisco.com/phoenix/clientWebApp/",
+         "intents":[{"action":"http://www.cisco.com/launch",
+                 "disposition":"inline",
+                 "title":"Web App Container",
+                 "href":"index.html",
+                 "type":"text/uri-list"}
+                ]
+        }
+    ]
+}

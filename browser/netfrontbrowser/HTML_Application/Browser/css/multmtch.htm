@@ -1,0 +1,44 @@
+<html>
+
+<head>
+<title>Cascading multiple matching styles</title>
+<link rel="stylesheet" type="text/css" href="multmtch.css">
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+</STYLE>
+</head>
+
+<body bgcolor="#282828" text="orange" link="#FFCC00" alink="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<h1>1.2.10 Cascading Multiple Matching Styles from Different Sources</h1>
+
+<p>The text below uses a combination of inline styles and styles
+that have been specified using an external style sheet; multiple
+styles should be matched for the HTML italic tag and cascaded
+appropriately just before the text is rendered:
+</p>
+
+<div>
+<p class="yetanotherclass" style="text-align: right">
+<b class="anotherclass">
+<i class="someclass" style="color: orange; font-size: 35pt">
+This paragraph uses a centered Lawn<br>
+Green 35pt &quot;Swiss&quot; font face;<br>
+font style is italic and the<br>
+font weight is normal.
+</i>
+</b>
+</p>
+</div>
+
+<p>
+<a id="prevId" href="index.htm">Return to index</a>
+</p>
+</body>
+</html>

@@ -1,0 +1,20 @@
+#
+# Systemd service for starting startup process
+#
+
+[Unit]
+Description=Cisco IB
+After=middleware.service
+
+[Service]
+EnvironmentFile=/NDS/config/system.env
+#dbus.env is a system generated file. Refer "dbus.service"
+EnvironmentFile=/NDS/config/dbus.env
+ExecStart=/NDS/bin/mor_ST_EVOLUTION
+ExecStop=/bin/echo "Stopping STARTUP Process"
+KillMode=control-group
+LimitCORE=infinity
+StandardOutput=journal+console
+
+[Install]
+WantedBy=startup.target

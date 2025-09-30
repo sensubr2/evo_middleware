@@ -1,0 +1,14 @@
+{
+  "id": "http://api.reference/defaultEntryPoint.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "iEntry Point which needs to be locked automatically on next boot up.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "network.json"
+    },
+    {
+      "$ref": "entryPoint.json"
+    }
+  ]
+}

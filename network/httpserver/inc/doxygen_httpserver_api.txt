@@ -1,0 +1,20 @@
+# This file describes the settings to be used by the 
+# documentation system doxygen (www.doxygen.org) for a component
+
+@INCLUDE_PATH = ../build/tools/cots/doxygen_win32/config
+@INCLUDE = $(DOXY_CONF)
+ENABLED_SECTIONS = STANDALONE_ICD 
+
+GENERATE_HTMLHELP = YES 
+CHM_FILE = ICD.chm
+HHC_LOCATION = "C:\Program Files\HTML Help Workshop\hhc.exe"
+
+IMAGE_PATH = .
+
+HTML_OUTPUT = httpserver_api_html
+
+# Ensure you explicitly include any common header files!
+INPUT =  httpserver.h
+INPUT += httpserver_types.h
+INPUT += httpserver_api.h
+

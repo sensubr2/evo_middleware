@@ -1,0 +1,63 @@
+<html>
+<HEAD>
+<!--
+
+	AUTHOR:Nagesh ML
+	DATE: 28/08/2009
+	PURPOSE: Browser  Suite
+-->
+<title>DOM TagName</title>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.getElementById('menuId').focus();
+}
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H2>1.9.4.24 Browser CSS borderBottomWidth  </H2>
+<style type="text/css">
+p
+{
+border: thin solid #FF0000
+}
+</style>
+<script type="text/javascript">
+function changeBorderWidth()
+{
+document.getElementById("p1").style.borderBottomWidth="thick";
+}
+</script>
+
+
+<input type="button" onclick="changeBorderWidth()"
+value="Change bottom border" />
+
+<p id="p1">This is a paragraph</p>
+<P>Return to <A id="menuId" HREF="index.htm">Previous Index</A></P>
+</body>
+</html> 

@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+
+<!--
+###
+### jscli.bkl
+###   jscli module library
+###
+### Copyright(c) 2009 ACCESS CO., LTD.
+### All rights are reserved by ACCESS CO., LTD., whether the whole or
+### part of the source code including any modifications.
+-->
+
+<makefile>
+
+	<!-- LIBRARY_DEPEND_MODULES is modules list which this module depends -->
+	<!-- with.  Module names are written in build_essentials/modules.txt. -->
+	<set var="LIBRARY_DEPEND_MODULES">js jsutil jsparser-y jsexec source_string job coll memory global_vars-static datetime encode</set>
+
+	<lib id="libjscli" template="template_base,template_jscli_include">
+		<libname>$(id)</libname>
+
+		<!-- Lists include other modules pathes. -->
+		<!-- Each tag has one path               -->
+		<include>$(JS_PATH)/jscli/src</include>
+
+		<sources>$(fileList(JS_PATH + '/jscli/src/*.c'))</sources>
+
+		<headers>$(fileList(JS_PATH + '/jscli/src/sii/*.h'))</headers>
+		<headers>$(fileList(JS_PATH + '/jscli/include/sii/*.h'))</headers>
+
+		<if cond="FORMAT in ['msvc', 'msvc6prj', 'msvs2005prj', 'msvs2008prj']">
+			<include>$(THIRDPARTY_PATH)/glib-dev-2.16.4/include/glib-2.0</include>
+			<include>$(THIRDPARTY_PATH)/glib-dev-2.16.4/lib/glib-2.0/include</include>
+			<include>$(PEER_PATH)/rawtimer-gtk/include</include>
+		</if>
+		<if cond="FORMAT in ['gnu']">
+			<include>/usr/include/glib-2.0</include>
+			<include>/usr/lib/glib-2.0/include</include>
+			<include>$(PEER_PATH)/rawtimer-gtk/include</include>
+		</if>
+	</lib>
+
+	<if cond="MODULENAME in ['jscli', 'allunittest']">
+		<exe id="application_jsclitest" template="template_jscli_include,template_jscli_depends,template_app">
+			<exename>ploomtest_jscli</exename>
+			<sources>$(fileList([JS_PATH + '/jscli/src/*.c']))</sources>
+			<sources>$(fileList([JS_PATH + '/jscli/test/_autocreate/_global_vars_inifin.c']))</sources>
+			<include>$(JS_PATH)/jscli/src</include>
+			<include>$(JS_PATH)/jscli/include</include>
+
+			<headers>$(fileList([JS_PATH + '/jscli/test/*.h']))</headers>
+
+			<if cond="FORMAT in ['msvc', 'msvc6prj', 'msvs2005prj', 'msvs2008prj']">
+				<include>$(THIRDPARTY_PATH)/glib-dev-2.16.4/include/glib-2.0</include>
+				<include>$(THIRDPARTY_PATH)/glib-dev-2.16.4/lib/glib-2.0/include</include>
+				<include>$(PEER_PATH)/rawtimer-gtk/include</include>
+			</if>
+			<if cond="FORMAT in ['gnu']">
+				<include>/usr/include/glib-2.0</include>
+				<include>/usr/lib/glib-2.0/include</include>
+				<include>$(PEER_PATH)/rawtimer-gtk/include</include>
+			</if>
+		</exe>
+
+		<if cond="FORMAT in ['msvc', 'gnu']">
+			<action id="jsclitest" template="template_unittest">
+			</action>
+		</if>
+	</if>
+
+</makefile>

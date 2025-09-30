@@ -1,0 +1,31 @@
+<html>
+
+<head>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["menuId"].focus();
+}
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" VLINK="#FFFFFF" onload="applyFocus()">
+
+<H1>1.1.1.7.2. SELECTED </H1>
+
+<P>This test demostrates the use of &lt;A SELECTED&gt; to automatically highlight a link when the page is loaded. There are four links below, which all link back to the previous index. When the page is loaded, the third link should be highlighted.</P>
+
+<P>
+<A id="menuId" HREF="index.htm">Link 1</A><BR>
+<A HREF="index.htm">Link 2</A><BR>
+<A HREF="index.htm" SELECTED>Link 3</A><BR>
+<A HREF="index.htm">Link 4</A></P>
+
+<P>Return to <A HREF="index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

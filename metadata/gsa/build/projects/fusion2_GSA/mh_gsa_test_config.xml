@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name="../../" />
+ <include name="components/system_libraries/systemcommon/inc/config/systemcommon_master_config.xml" />
+ <include name="components/system_libraries/systemstring/inc/config/systemstring_master_config.xml" />
+ <include name="components/system_libraries/systemtime/inc/config/systemtime_master_config.xml" />
+ <include name="components/system_libraries/systemlang/inc/config/systemlang_master_config.xml" />
+ <include name="components/system_libraries/systemutil/inc/config/systemutil_master_config.xml" />
+ <include name="components/system_libraries/systemlocator/inc/config/systemlocator_master_config.xml" />
+ <include name="components/system_libraries/ipc/inc/config/ipc_master_config.xml" />
+ <include name="components/system_libraries/diag/inc/config/diag_master_config.xml" />
+  
+  <baseset name="BASESET">
+   <file name="systemstring.cfg">
+      <section name="SYSTEMUTIL_MEMORY_MW_Process">
+        <key name="SYSTEMSTRING_SIZE" type="INTEGER" value="10240"> </key>
+      </section>	   
+   </file>
+   
+   <file name="systemstring.cfg">
+      <section name="SYSTEMUTIL_MEMORY_gsa_test_process">
+        <key name="SYSTEMSTRING_SIZE" type="INTEGER" value="10240"> </key>
+		<key name="SYSTEMSTRING_NAME" type="STRING" value="systemstring"> </key>
+		<key name="SYSTEMSTRING_FLAGS" type="INTEGER" value="0"> </key>
+      </section>	   
+   </file>
+   
+   <file name="systemlocator.cfg">
+    <section name="SYSTEMUTIL_MEMORY_gsa_test_process">
+      <key name="SYSTEMLOCATOR_SIZE" type="INTEGER" value="51200"> </key>
+	  <key name="SYSTEMLOCATOR_NAME" type="STRING" value="systemlocator"> </key>
+	  <key name="SYSTEMLOCATOR_FLAGS" type="INTEGER" value="0"> </key>
+    </section>	   
+   </file>
+   </baseset>
+</fusion_config_database>
+
+

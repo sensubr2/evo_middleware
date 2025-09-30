@@ -1,0 +1,1144 @@
+/*
+	slim_dom0_method.c
+	Copyright(c) 1996-2010 ACCESS CO., LTD.
+	All rights are reserved by ACCESS CO., LTD., whether the whole or
+	part of the source code including any modifications.
+*/
+
+#include <slim/libwww.h>
+#include <slim/www/dom.h>
+#include <slim/private/www/dombind.h>
+
+
+void
+DOM0_Method_AddFavorite(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_AddFavorite);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method AddFavorite()"));
+    /*
+      External                  retval = void, args = {in DOMString URL,  [in DOMString title]}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_AddFavorite->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "AddFavorite()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "AddFavorite()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_addEventListener(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_addEventListener);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method addEventListener()"));
+    /*
+      Window                    retval = void, args = {in DOMString type, in EventListener listener, in boolean useCapture}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_addEventListener->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "addEventListener()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "addEventListener()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_alert(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_alert);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method alert()"));
+    /*
+      Window                    retval = void, args = {in DOMString message}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_alert->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "alert()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "alert()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_assign(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_assign);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method assign()"));
+    /*
+      Location                  retval = void, args = {in DOMString URL}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_assign->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "assign()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "assign()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_attachEvent(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_attachEvent);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method attachEvent()"));
+    /*
+      Window                    retval = void, args = {in DOMString type, in EventListener listener}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_attachEvent->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "attachEvent()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "attachEvent()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_back(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_back);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method back()"));
+    /*
+      History                   retval = void, args = {}, exceptions = {}
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_back->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "back()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "back()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_blur(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_blur);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method blur()"));
+    /*
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_blur->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "blur()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "blur()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_captureEvents(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_captureEvents);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method captureEvents()"));
+    /*
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_captureEvents->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "captureEvents()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "captureEvents()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_clearInterval(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_clearInterval);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method clearInterval()"));
+    /*
+      Window                    retval = void, args = {in long intervalID}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_clearInterval->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "clearInterval()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "clearInterval()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_clearTimeout(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_clearTimeout);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method clearTimeout()"));
+    /*
+      Window                    retval = void, args = {in long timeoutID}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_clearTimeout->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "clearTimeout()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "clearTimeout()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_close(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_close);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method close()"));
+    /*
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_close->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "close()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "close()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_confirm(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_confirm);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method confirm()"));
+    /*
+      Window                    retval = boolean, args = {in DOMString message}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_confirm->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "confirm()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "confirm()");
+    TScriptEngine_SetReturn_boolean(in_engine, slim_true);
+}
+
+
+void
+DOM0_Method_debug(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_debug);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method debug()"));
+    /*
+      Window                    retval = void, args = {in DOMString arg}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_debug->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "debug()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "debug()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_detachEvent(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_detachEvent);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method detachEvent()"));
+    /*
+      Window                    retval = void, args = {in DOMString type, in EventListener listener}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_detachEvent->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "detachEvent()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "detachEvent()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_disableExternalCapture(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_disableExternalCapture);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method disableExternalCapture()"));
+    /*
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_disableExternalCapture->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "disableExternalCapture()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "disableExternalCapture()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_enableExternalCapture(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_enableExternalCapture);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method enableExternalCapture()"));
+    /*
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_enableExternalCapture->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "enableExternalCapture()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "enableExternalCapture()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_find(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_find);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method find()"));
+    /*
+      Window                    retval = boolean, args = {in DOMString string,  in boolean caseSensitive,  in boolean backward}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_find->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "find()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "find()");
+    TScriptEngine_SetReturn_boolean(in_engine, slim_true);
+}
+
+
+void
+DOM0_Method_focus(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_focus);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method focus()"));
+    /*
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_focus->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "focus()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "focus()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_forward(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_forward);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method forward()"));
+    /*
+      History                   retval = void, args = {}, exceptions = {}
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_forward->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "forward()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "forward()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_genEnrollReq(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_genEnrollReq);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method genEnrollReq()"));
+    /*
+      Crypto                    retval = DOMString, args = {in DOMString nameInfo,  in long keyType,  in long keyLen,  in long keyUsage,  in long keyIDType,  in DOMString keyID,  in DOMString authCode,  in DOMString Other}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_genEnrollReq->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "genEnrollReq()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "genEnrollReq()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_getComputedStyle(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_getComputedStyle);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method getComputedStyle()"));
+    /*
+      Window                    retval = ComputedStyle, args = {in Element elt, in DOMString pseudoElt}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_getComputedStyle->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "getComputedStyle()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "getComputedStyle()");
+    TScriptEngine_SetReturn_void(in_engine); /* TScriptEngine_SetReturn_obj(in_engine, TDOMObj_Nil); */
+}
+
+
+void
+DOM0_Method_go(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_go);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method go()"));
+    /*
+      History                   retval = void, args = {in long delta / in DOMString location}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_go->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "go()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "go()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_handleEvent(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_handleEvent);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method handleEvent()"));
+    /*
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_handleEvent->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "handleEvent()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "handleEvent()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_home(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_home);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method home()"));
+    /*
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_home->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "home()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "home()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_javaEnabled(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_javaEnabled);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method javaEnabled()"));
+    /*
+      Navigator                 retval = boolean, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_javaEnabled->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "javaEnabled()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "javaEnabled()");
+    TScriptEngine_SetReturn_boolean(in_engine, slim_true);
+}
+
+
+void
+DOM0_Method_keyGen(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_keyGen);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method keyGen()"));
+    /*
+      Crypto                    retval = DOMString, args = {in DOMString keyLabel,  in long keyType,  in long keyLen,  in long keyUsage,  in DOMString EncryptedAttributes,  in DOMString authCode,  in DOMString other}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_keyGen->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "keyGen()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "keyGen()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_moveBy(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_moveBy);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method moveBy()"));
+    /*
+      Window                    retval = void, args = {in long horizontal,  in long vertical}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_moveBy->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "moveBy()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "moveBy()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_moveTo(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_moveTo);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method moveTo()"));
+    /*
+      Window                    retval = void, args = {in long x_coordinate,  in long y_coordinate}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_moveTo->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "moveTo()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "moveTo()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_open(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_open);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method open()"));
+    /*
+      Window                    retval = Window, args = {in DOMString URL,  in DOMString windowName,  in DOMString windowFeatures}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_open->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "open()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "open()");
+    TScriptEngine_SetReturn_void(in_engine); /* TScriptEngine_SetReturn_obj(in_engine, TDOMObj_Nil); */
+}
+
+
+void
+DOM0_Method_parseFromString(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_parseFromString);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method parseFromString()"));
+    /*
+      DOMParser                 retval = Document, args = {in DOMString str,  in DOMString contentType}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_parseFromString->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "parseFromString()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "parseFromString()");
+    TScriptEngine_SetReturn_void(in_engine); /* TScriptEngine_SetReturn_obj(in_engine, TDOMObj_Nil); */
+}
+
+
+void
+DOM0_Method_preference(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_preference);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method preference()"));
+    /*
+      Navigator                 retval = void, args = {in DOMString prefName ,  [in DOMString setValue]}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_preference->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "preference()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "preference()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_print(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_print);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method print()"));
+    /*
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_print->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "print()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "print()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_prompt(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_prompt);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method prompt()"));
+    /*
+      Window                    retval = DOMString, args = {in DOMString message,  [in DOMString inputDefault]}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_prompt->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "prompt()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "prompt()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_random(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_random);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method random()"));
+    /*
+      Crypto                    retval = DOMString, args = {in long}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_random->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "random()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "random()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_refresh(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_refresh);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method refresh()"));
+    /*
+      PluginArray               retval = void, args = {in boolean reload}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_refresh->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "refresh()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "refresh()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_releaseEvent(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_releaseEvent);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method releaseEvent()"));
+    /*
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_releaseEvent->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "releaseEvent()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "releaseEvent()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_reload(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_reload);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method reload()"));
+    /*
+      Location                  retval = void, args = {[in boolean forceGet]}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_reload->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "reload()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "reload()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_removeEventListener(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_removeEventListener);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method removeEventListener()"));
+    /*
+      Window                    retval = void, args = {in DOMString type, in EventListener listener, in boolean useCapture}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_removeEventListener->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "removeEventListener()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "removeEventListener()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_replace(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_replace);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method replace()"));
+    /*
+      Location                  retval = void, args = {in DOMString URL}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_replace->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "replace()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "replace()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_resizeBy(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_resizeBy);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method resizeBy()"));
+    /*
+      Window                    retval = void, args = {in long horizontal,  in long vertical}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_resizeBy->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "resizeBy()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "resizeBy()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_resizeTo(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_resizeTo);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method resizeTo()"));
+    /*
+      Window                    retval = void, args = {in long outerWidth,  in long outerHeight}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_resizeTo->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "resizeTo()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "resizeTo()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_routeEvent(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_routeEvent);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method routeEvent()"));
+    /*
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_routeEvent->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "routeEvent()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "routeEvent()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_savePreferences(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_savePreferences);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method savePreferences()"));
+    /*
+      Navigator                 retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_savePreferences->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "savePreferences()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "savePreferences()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_scroll(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_scroll);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method scroll()"));
+    /*
+      Window                    retval = void, args = {in long x_coordinate,  in long y_coordinate}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_scroll->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "scroll()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "scroll()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_scrollBy(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_scrollBy);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method scrollBy()"));
+    /*
+      Window                    retval = void, args = {in long horizontal,  in long vertical}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_scrollBy->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "scrollBy()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "scrollBy()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_scrollTo(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_scrollTo);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method scrollTo()"));
+    /*
+      Window                    retval = void, args = {in long x_coordinate,  in long y_coordinate}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_scrollTo->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "scrollTo()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "scrollTo()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_serializeToString(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_serializeToString);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method serializeToString()"));
+    /*
+      XMLSerializer             retval = DOMString, args = {in Node root}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_serializeToString->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "serializeToString()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "serializeToString()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_setInterval(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_setInterval);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method setInterval()"));
+    /*
+      Window                    retval = long, args = {in DOMString expression,  in long msec, in Function function,  in long msec,  in arg1,  argN}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_setInterval->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "setInterval()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "setInterval()");
+    TScriptEngine_SetReturn_void(in_engine); /* TScriptEngine_SetReturn_obj(in_engine, TDOMObj_Nil); */
+}
+
+
+void
+DOM0_Method_setTimeout(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_setTimeout);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method setTimeout()"));
+    /*
+      Window                    retval = long, args = {in DOMString expression,  in long msec, in Function function,  in long msec,  in arg1,  argN}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_setTimeout->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "setTimeout()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "setTimeout()");
+    TScriptEngine_SetReturn_void(in_engine); /* TScriptEngine_SetReturn_obj(in_engine, TDOMObj_Nil); */
+}
+
+
+void
+DOM0_Method_signText(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_signText);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method signText()"));
+    /*
+      Crypto                    retval = DOMString, args = {in DOMString text,  in DOMString selectionStyle,  [in DOMString authority1,  ... N]}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_signText->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "signText()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "signText()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_stop(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_stop);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method stop()"));
+    /*
+      Window                    retval = void, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_stop->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "stop()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "stop()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_taintEnabled(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_taintEnabled);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method taintEnabled()"));
+    /*
+      Navigator                 retval = boolean, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_taintEnabled->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "taintEnabled()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "taintEnabled()");
+    TScriptEngine_SetReturn_boolean(in_engine, slim_true);
+}
+
+
+void
+DOM0_Method_toString(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_toString);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method toString()"));
+    /*
+      Bar                       retval = DOMString, args = {}, exceptions = {}
+      History                   retval = DOMString, args = {}, exceptions = {}
+      Location                  retval = DOMString, args = {}, exceptions = {}
+      MimeTypeArray             retval = DOMString, args = {}, exceptions = {}
+      MimeType                  retval = DOMString, args = {}, exceptions = {}
+      Navigator                 retval = DOMString, args = {}, exceptions = {}
+      NetFront                  retval = DOMString, args = {}, exceptions = {}
+      PluginArray               retval = DOMString, args = {}, exceptions = {}
+      Plugin                    retval = DOMString, args = {}, exceptions = {}
+      Screen                    retval = DOMString, args = {}, exceptions = {}
+      WindowCollection          retval = DOMString, args = {}, exceptions = {}
+      Crypto                    retval = DOMString, args = {}, exceptions = {}
+      External                  retval = DOMString, args = {}, exceptions = {}
+      Window                    retval = DOMString, args = {}, exceptions = {}
+      Event                     retval = DOMString, args = {}, exceptions = {}
+      XMLSerializer             retval = DOMString, args = {}, exceptions = {}
+      DOMParser                 retval = DOMString, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_toString->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "toString()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "toString()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_valueOf(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_valueOf);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method valueOf()"));
+    /*
+      Bar                       retval = DOMString, args = {}, exceptions = {}
+      History                   retval = DOMString, args = {}, exceptions = {}
+      Location                  retval = DOMString, args = {}, exceptions = {}
+      MimeTypeArray             retval = DOMString, args = {}, exceptions = {}
+      MimeType                  retval = DOMString, args = {}, exceptions = {}
+      Navigator                 retval = DOMString, args = {}, exceptions = {}
+      NetFront                  retval = DOMString, args = {}, exceptions = {}
+      PluginArray               retval = DOMString, args = {}, exceptions = {}
+      Plugin                    retval = DOMString, args = {}, exceptions = {}
+      Screen                    retval = DOMString, args = {}, exceptions = {}
+      WindowCollection          retval = DOMString, args = {}, exceptions = {}
+      Crypto                    retval = DOMString, args = {}, exceptions = {}
+      External                  retval = DOMString, args = {}, exceptions = {}
+      Window                    retval = DOMString, args = {}, exceptions = {}
+      Event                     retval = DOMString, args = {}, exceptions = {}
+      XMLSerializer             retval = DOMString, args = {}, exceptions = {}
+      DOMParser                 retval = DOMString, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_valueOf->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "valueOf()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "valueOf()");
+    TScriptEngine_SetReturn_void(in_engine);
+}
+
+
+void
+DOM0_Method_version(TScriptEngine in_engine, TDOMObj in_obj, TDOMObj in_function, TDOMArgs* in_argv)
+{
+    SLIM_ENTER(DOM0_Method_version);
+    SLIM_DOM_DP(TScriptEngine_GetBind(in_engine), ("DOMBind::method version()"));
+    /*
+      NetFront                  retval = DOMString, args = {}, exceptions = {}
+    */
+
+    if (TDOMArgs_Length(in_argv) >= SLIM_TOKEN_DOM0M_version->fArgs) {
+    } else {
+        SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_FEW_ARG, in_obj, "version()");
+    }
+
+    /* Ugh!: N/A */
+    SLIM_DOM_NOTIFY(TScriptEngine_GetBind(in_engine), SLIM_DOM_NOTIFY_NA_METHOD, in_obj, "version()");
+    TScriptEngine_SetReturn_void(in_engine);
+}

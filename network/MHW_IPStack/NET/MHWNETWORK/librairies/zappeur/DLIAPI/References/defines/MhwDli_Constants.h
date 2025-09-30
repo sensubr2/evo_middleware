@@ -1,0 +1,1452 @@
+#ifndef  _MHWDLI_CONSTANTS_H_
+#define  _MHWDLI_CONSTANTS_H_
+/*
+ * Copyright (c) CANAL+ Technologies All rights Reserved.
+ *
+ * All Rights Reserved. No part of this software and its documentation may
+ * be used, copied, modified, distributed or transmitted, in any form or
+ * by any means, without the prior written permission of CANAL+ Technologies.
+ */
+
+/*
+**  PROJET       : MHW+
+**  PACKAGE      : defines
+**
+**  COMPOSANT    : MhwDli_Constants.h
+**  VERSION      : 
+**
+**  IDENTIFIER   : $Id: MhwDli_Constants.h,v 1.2
+3 2001/01/23 09:32:56 bmasson Exp $
+**
+**  CREATION     : 11 Juin 1999 (11:11) 
+**  AUTEUR       : Christophe PERRET (cperret)
+**
+**  MODIFICATION : 12 Decembre 2006 (12:16) 
+**  PAR          : Sebastien HERVIEU (shervieu)
+**
+**  EVOLUTION    : 
+**  $No-Log: $
+**
+**  REMARQUE     :
+**
+*/
+
+/* 
+ * Specific to the test implementation
+ */
+
+#define E_INVALID_VALUE			0x3004
+
+#define TIMER_PERIODIC			0x00
+#define TIMER_SIMPLE			0x01
+#define TIMER_MULTIPLE(n)		(n)
+
+#define TIMER_ALL_EVENT			0x00
+#define TIMER_LAST_EVENT		0x01
+
+
+#define TO_BE_DEFINED			32
+
+/* ERROR CODES FROM THE DEVICE MANAGER*/
+#define W_CLIENT_UNKNOWN		0x0001 /* Client unknown */
+#define W_ALREADY_DONE			0x0002 /* Call already made */
+#define W_PERIPH_UNKNOWN		0x0003 /* Device does not exist*/
+#define W_BUFFER_UNKNOWN		0x0004 /* Buffer does not exist */
+#define W_FIFO_UNKNOWN			0x0005 /* Fifo unknown to the FIFO Manager */
+#define W_INSTANCE_UNKNOWN		0x0006 /* Instance number does not exist for the device */
+
+#define E_PERIPH_UNKNOWN		0x0100 /* Device unknown */ 
+#define E_CLIENT_MAX			0x0101 /* The number of possible client has been reached */
+#define E_RESSOURCE_BUFFER		0x0102 /* No buffer available */
+#define E_SIZE_BUFFER			0x0103 /* Length requested is too great or null */
+#define E_BUFFER_USED			0x0104 /* Buffer being used by a device */
+#define E_RESSOURCE_EVT			0x0105 /* Unexpected events mot possible with this device */
+#define E_PRIORITE_UNKNOWN		0x0106 /* Priority not allowed */
+#define E_INSTANCE_UNKNOWN      0x0107 /* Instance number unknown for the device */
+#define E_EVT_SRC_USED			0x010B /* Reason for posting already used with another event */
+#define E_BAD_EVT_IO			0x010C /* Event number < 0x200 */
+#define E_CMDE_UNKNOWN			0x010D /* Command unknown */
+#define E_REPORT_PERIPH			0x010E /* Error specific to a device */
+#define E_CLIENT_UNKNOWN		0x010F /* Client unknown */
+#define E_EVT_UNDECLARED		0x0110 /* Event undeclared */
+#define E_NO_OUTLINING			0x0111 /* No buffer partitioning available */
+#define E_NO_MEMORY				0x0112 /* Not enough memory */
+#define E_BAD_POOL				0x0113 /* The specified buffer size does not exist */
+#define E_BAD_PARAMETER			0x0114 /* The input parameter is not correct */
+#define E_FIFO_MAX				0x0115 /* The maximum possible number of FIFO has been reached */
+#define E_FIFO_UNKNOWN			0x0116 /* The fifo_id does not exist */
+#define E_CONNECT_UNKNOWN		0x0117 /* The connect_id does not exist */
+#define E_INCOMPATIBLE_MEMORY	0x0119 /* Memory type (FIFO or buffer) incompatible with the command */
+#define E_FIFO_USED				0x011A /* FIFO being used by a device */
+#define E_WRT_SUSPENDED			0x011B /* The writing process is suspended for a given FIFO */
+#define E_RD_SUSPENDED			0x011C /* The reading process is suspended for a given FIFO */
+#define E_WRT_ENABLED			0x011D /* The writing process is enabled for a given FIFO */
+#define E_RD_ENABLED			0x011E /* The reading process is enabled for a given FIFO */
+#define E_BAD_SIZE				0x011F /* Size is not correct */
+#define E_OVERLAP				0x0120 /* There are partitioned areas overlapped */
+#define E_BAD_ADRESS			0x0121 /* The specified address is bad */
+#define E_BAD_ADDRESS			E_BAD_ADRESS
+#define E_NO_ENCAPS				0x0122 /* No encapsulation process for the given FIFO */
+#define E_INSTANCE_ERROR        0x0123 /* Incompatible instance numbers */
+#define E_NOT_IMPLEMENTED		0x0124 /* Feature not implemented */ 
+
+/* FIFO HANDLER : CONSTANTS DEFINITION */
+#define MAX_FIFO				16
+
+/* MAXIMUM NUMBER OF CLIENTS BY DEVICE */
+#define CLOCK_MAX_CLIENT		16
+#define DISPLAY_MAX_CLIENT		16
+#define EMM_MAX_CLIENT			16
+#define FDLOAD_MAX_CLIENT		1
+#define LCARD_MAX_CLIENT		16
+#define MLOAD_MAX_CLIENT		16
+#define MODEM_MAX_CLIENT		16
+#define PARALLEL_MAX_CLIENT		16
+#define POWER_MAX_CLIENT		16
+#define RCARD_MAX_CLIENT		16
+#define SCTV_MAX_CLIENT			16
+#define SCVCR_MAX_CLIENT		16
+#define SERIAL_MAX_CLIENT		16
+#define SERVICE_MAX_CLIENT		16
+#define AUDIO_MAX_CLIENT		16
+#define SOUND_MAX_CLIENT		AUDIO_MAX_CLIENT
+#define TUNER_MAX_CLIENT		16
+#define BACKUP_MAX_CLIENT		16
+#define SCAUX_MAX_CLIENT		16
+#define UNIMODEM_MAX_CLIENT		16
+#define CA_MAX_CLIENT			16
+#define MCOM_MAX_CLIENT			16
+#define BUS_1394_MAX_CLIENT		16
+#define TS_REMUX_MAX_CLIENT		16
+#define KEYBOARD_MAX_CLIENT		16
+#define MOUSE_MAX_CLIENT		16
+#define LOADER_MAX_CLIENT		16
+#define NETWORK_MAX_CLIENT		16
+#define POINTER_MAX_CLIENT		16
+#define DEMUX_MAX_CLIENT		16
+#define IRDA_MAX_CLIENT			TO_BE_DEFINED /* Removed since v4.07 */
+#define PICTURE_MAX_CLIENT		16
+#define VIDEO_MAX_CLIENT		16
+#define SUBTITLE_MAX_CLIENT		16
+#define PCMCIA_MAX_CLIENT		TO_BE_DEFINED /* Removed since v4.07 */
+#define TIMER_MAX_CLIENT		16
+#define GRAPHIC_MAX_CLIENT		16
+#define DVB_SUBTITLE_MAX_CLIENT	16
+#define DVB_CI_MAX_CLIENT		16
+#define NET_MLOAD_MAX_CLIENT	16
+#define NET_MODEM_MAX_CLIENT	16
+#define NET_TUNER_MAX_CLIENT	16
+#define ANALOG_SM_MAX_CLIENT	16
+#define AV_CONTROL_MAX_CLIENT	16
+#define OSD_ANALOG_MAX_CLIENT	16
+#define MAC_MAX_CLIENT			16
+#define I2C_CI_MAX_CLIENT		16
+#define DESCR_MAX_CLIENT		16
+#define MODEM_BIS_MAX_CLIENT	16
+#define NOTIFY_MAX_CLIENT		16
+#define MASS_STORAGE_MAX_CLIENT	16
+#define WIRELESS_MAX_CLIENT 	16 /* DLI G2 v4.10 */  
+#define USB_MAX_CLIENT 			16 /* DLI G2 v4.10 */  
+#define ARIB_SUBTITLE_MAX_CLIENT 	16 /* DLI G2 v4.10 */  
+#define DISK_MAX_CLIENT			16 /* DLI G2 v4.11 */
+#define CW_MAX_CLIENT			16 /* DLI G2 v4.11 */
+
+
+/*
+Numeric Value of Errors (hexadecimal):
+*/
+#define E_FAILED		-1
+
+/*ERROR CODES FROM DEVICES */
+#define E_ALARM_TIME				0x2000
+#define E_BAD_ECM					0x2001
+#define E_DMUX_CHANNEL				0x2002
+#define E_GRP_BUSY					0x2003
+#define E_LCARD_KO					0x2004
+#define E_NB_ALARM					0x2005
+#define E_NAME_UNKNOWN				0x2006
+#define E_NOT_DONE					0x2007
+#define E_NO_ALARM					0x2008
+#define E_NO_BUFFER					0x2009
+#define E_NO_HARD_FILTER			0x200A
+#define E_NO_LCARD					0x200B
+#define E_NO_RCARD					0x200C
+#define E_RCARD_KO					0x200D
+#define E_RESSOURCE_DEVICE			0x200E
+#define E_TIME_OUT					0x200F
+#define E_ONLINE					0x2010
+#define E_BAD_VALUE					0x2011
+#define E_USER_CODE					0x2012
+#define E_NO_DATA					0x2013
+#define E_CALL_FAILED				0x2014
+#define E_NO_DESCRAMBLER			0x2015
+#define E_BAD_ADR_MEMORY			0x2016
+#define BAD_ADR_MEMORY				E_BAD_ADR_MEMORY
+#define E_NOT_ENOUGH_MEM			0x2017
+#define E_REFUSED					0x2018
+#define E_PULSE_NOT_SUPPORTED		0x2027
+#define E_NO_MODEM					0x2028
+#define E_FORBIDEN_STATE			0x2030
+#define E_ANALOG_CARRIER			0x2031
+#define E_TIME_OUT_CRC32			0x2032
+#define E_NO_CA						0x2033
+#define E_PARAM_INIT				0x2034
+#define E_BUFFER_FULL				0x2035
+#define E_NACK						0x2036
+#define E_NO_MATCH					0x2037
+#define E_INTERNAL_ERROR			0x2038
+#define E_EXTERNAL_ERROR			0x2039
+#define E_CRC32						0x203A
+#define E_TRANSMISSION_ERROR		0x203B
+#define E_SYM_RATE_FAIL				0x203C
+#define E_BUS_RESET					0x203D
+#define E_MAX_CHANNEL				0x203E
+#define E_MAX_RATE					0x203F
+#define E_NO_CHANNEL				0x2040
+#define E_NO_PERIPH					0x2041
+#define E_MAX_CONNECT				0x2042
+#define E_NO_CONNECT				0x2043
+#define E_RETRY_LIMIT				0x2044
+#define E_BUS_OCCUPANCY_VIOLATION	0x2045
+#define E_DUPLICATED_CHANNEL		0x2046
+#define E_UNKNOWN_TRANS_CODE		0x2047
+#define E_UNEXPECTED_CHANNEL		0x2048
+#define E_HEADER_CRC_ERROR			0x2049
+#define E_UNSOLICITED_RESPONSE		0x204A
+#define E_REQUEST_DATA_ERROR		0x204B
+#define E_RESPONSE_ACK_MISSING		0x204C
+#define E_RESPONSE_DATA_ERROR		0x204D
+#define E_RESPONSE_FORMAT_ERROR		0x204E
+#define E_RESPONSE_RETRY_FAILED		0x204F
+#define E_CYCLE_TOO_LONG			0x2050
+#define E_BUS_RESET_START			0x2051
+#define E_BUS_RESET_COMPLETED		0x2052
+#define E_CABLE_POWER_FAIL			0x2053
+#define E_BUS_LOOP_DETECTION		0x2054
+#define E_BUS_FATAL_ERROR			0x2055
+#define E_RMUX_CHANNEL				0x2056
+#define E_DATA_ERROR				0x2057
+#define E_ACKNOWLEDGE_MISSING		0x2058
+#define E_MODEM_BUSY				0x2059
+#define E_SERIAL_BUSY				0x205A
+#define E_TUNING_PARAM				0x205B
+#define E_PID_PARAM					0x205C
+#define E_BAD_KEY					0x205D
+#define E_BAD_SGN					0x205E
+#define E_BAD_CIPH					0x205F
+#define E_NO_HVN					0x2060
+#define E_CONSISTENCY				0x2061 /* DLI G2 v4.11 UDS1-01 */
+#define E_INCONSISTENCY				E_CONSISTENCY
+#define E_FLASH_ERR					0x2062
+#define E_BAD_NB					0x2063
+#define E_BAD_HANDLE				0x2064
+#define E_ALREADY_RUNNING			0x2065
+#define E_ADR_INUSE					0x2066
+#define E_BAD_FORMAT				0x2067
+#define E_MEMORY					0x2068
+#define E_ALREADY_EXIST				0x2069
+#define E_TABLE_FULL				0x206A
+#define E_LOADER_UNKNOWN			0x206B
+#define E_SET_UNKNOWN				0x206C
+#define E_FIELD_UNKNOWN				0x206D
+#define E_MAX_ECM					0x206E
+#define E_CHIP_BUSY					0x206F
+#define E_NO_CLUT					0x2070
+#define E_NO_REGION					0x2071
+#define E_PARALLEL_BUSY				0x2072
+#define E_INVALID_FORMAT			0x2074
+#define E_MAX_IMAGE					0x2075
+#define E_IMAGE_NOT_FOUND			0x2076
+#define E_MAX_TIMER					0x2077
+#define E_EXIST						0x2078
+#define E_DISPLAY_ERROR				0x2079
+#define E_NO_TUNING					0x207A
+#define E_MAX_DECOMP				0x207B
+#define E_MAX_CONVERT				0x207C
+#define E_NO_ANSWER					0x207D
+#define E_HOST_NOT_FOUND			0x207E
+#define E_NO_DNS					0x207F
+#define E_MAX_ES					0x2080
+#define E_MAX_CW					0x2081
+#define E_NO_CW						0x2082
+#define E_MAX_AREA					0x2083
+#define E_BAD_CONNECT				0x2084
+#define E_HARD_ALLOC				0x2085
+#define E_BUSY						0x2086
+#define E_MAX_REQUEST               0x2087
+/*#define E_CONSISTENCY				0x2088*/ /* DLI G2 v4.11 UDS1-01 */
+#define E_HDISK_ERR					0x2089
+#define E_FIFO_USE					0x208A /* DLI G2 v4.11 UDS1-02 */
+#define E_PIPE_HALTED				0x208B /* DLI G2 v4.11 UDS1-02 */
+
+/*
+Numeric Value of Warnings:
+*/
+#define W_EXIST					0x2100
+#define W_LOAD_UNKNOWN			0x2101
+#define W_NAME_UNKNOWN		    0x2102
+#define W_NO_DATA				0x2103
+#define W_NO_SAMPLE_PLAY		0x2104
+#define W_SECTION_DONE			0x2105
+#define W_SECT_UNKNOWN			0x2106
+#define W_LOAD_DONE				0x2107
+#define W_MPEG_CHIP_BUSY		0x2108
+#define W_NO_PICTURE			0x2109
+#define W_MAX_PICTURE			0x210A
+#define W_SYM_RATE_FAIL			0x210B
+#define W_DONE					0x2110
+#define W_APP_REQ				0x2111
+#define W_NO_UPDATE				0x2112
+#define W_SOCKET_DOWN			0x2113
+#define W_NOT_HANDLE			0x2114
+#define W_MAX_IMAGE				0x2115
+#define W_NO_IMAGE				0x2116
+#define W_DECOMP_NEW_PIXMAP		0x2117
+#define W_CRC_32				0x2118  /* Value from UDS 9_v4.10 */
+#define W_DECOMP_NEW_IMAGE		0x2119  /* Value from UDS 9_v4.10 */
+#define DECOMP_NEW_IMAGE		W_DECOMP_NEW_IMAGE
+#define W_USER_REQ				0x211A
+#define W_DECOMP_NEW_TEXT		0x211B  /* Value from DLI G2 v4.10 */
+#define W_NOT_ENOUGH_DATA       0x211C
+#define W_NOT_ENOUGH_FRAGMENT	0x211D
+
+/*
+Numeric Value of Events (hexadecimal):
+*/
+#define EV_EMM_UNCODED		0x0020
+#define EV_EMM_CODED		0x0021
+#define EV_EMM_SW			0x0022
+
+#define	EV_LCARD_EXTRACT	0x0027
+#define	EV_LCARD_INSERT		0x0028
+#define	EV_LCARD_RESET		0x0029
+#define	EV_LCARD_RECEIVE	0x00A0
+#define	EV_LCARD_OFF		0x00A1
+#define	EV_LCARD_PPS		0x00A4
+
+#define	EV_RCARD_EXTRACT	0x002A
+#define	EV_RCARD_INSERT		0x002B
+#define	EV_RCARD_RESET		0x002C
+#define	EV_RCARD_RECEIVE	0x00A2
+#define	EV_RCARD_OFF		0x00A3
+#define	EV_RCARD_PPS		0x00A5
+
+#define EV_MODEM_ENQ		0x002D
+#define EV_MODEM_OFF		0x002E
+#define EV_MODEM_MSG		0x002F
+#define EV_MODEM_CHAR		0x0030
+
+#define EV_PARALLEL_OFF         	0x0031
+#define EV_PARALLEL_RECEIVE     	0x0032
+#define EV_PARALLEL_STREAM_LIMIT 	0x0094
+
+#define EV_SCVCR_COMMUT		0x0035
+
+#define EV_SERIAL_OFF			0x0036
+#define EV_SERIAL_RECEIVE		0x0037
+#define EV_SERIAL_STREAM_LIMIT	0x0093
+
+#define EV_TUNER_BER			0x0038
+#define EV_TUNER_CARRIER		0x0039
+#define EV_TUNER_DUAL_MODE		0x0050
+#define EV_TUNER_AUDIO_MODE		EV_TUNER_DUAL_MODE
+#define EV_TUNER_MULTI_TS		0x00AA
+
+#define EV_SERVICE_ECM			0x003A
+#define EV_SERVICE_OFF			0x003B
+#define EV_SERVICE_GETALL		0x003C
+#define EV_SERVICE_BAD_NB		0x003D
+#define EV_SERVICE_FORMAT		0x003E
+#define EV_SERVICE_STATUS		0x0033
+#define EV_SERVICE_ON			0x0034
+#define EV_SERVICE_SYNCHRO		0x0044
+
+#define	EV_MLOAD_GETALL			0x0040
+#define	EV_MLOAD_STREAM_LIMIT	0x0096
+
+#define EV_MODEM_BIS_MSG	0x0041
+#define EV_MODEM_BIS_OFF	0x0042
+
+#define EV_POWER_RUNING		0x0043	/*UDS2 DLI3.60*/
+
+#define EV_SCAUX_COMMUT		0x0045
+
+#define EV_CLOCK_TIME		0x0046
+
+#define EV_UNIMODEM_RCV				0x0047
+#define EV_UNIMODEM_OFF				0x0048
+#define EV_UNIMODEM_SUSP			0x0067 /* DLI G2 v4.10 */
+#define EV_UNIMODEM_STREAM_LIMIT	0x0095
+
+#define EV_CA_APP_EMM		0x0049
+#define EV_CA_EMM			0x004A
+#define EV_CA_EMM_ERROR		0x004B
+#define EV_CA_EMM_SM		0x004C
+#define EV_CA_ECM_SM		0x004D
+#define EV_CA_GETALL		0x004E
+#define EV_CA_ECM_MANAGER	0x004F
+#define EV_CA_APP_ECM		0x0055
+#define EV_CA_DESCR			0x003F
+#define EV_CA_SM_MSG		0x00FD	/* UDS 19 */
+
+#define EV_MCOM_RCV			0x0051
+#define EV_MCOM_DATAGRAM	0x0052
+#define EV_MCOM_ERROR		0x0053
+#define EV_MCOM_OFF			0x0054
+
+#define EV_I2C_CI_SPDU_RCV		0x0056 
+#define EV_I2C_CI_TC			0x0057 
+#define EV_I2C_CI_CONNECT		0x005F 
+#define EV_I2C_CI_OFF			0x006E 
+#define EV_I2C_CI_ERROR			0x006F 
+
+#define EV_MAC_MULTICAST_REMOVE 0x0058 
+#define EV_MAC_MULTICAST_ADD 	0x0059 
+
+#define EV_ANALOG_SM_CHANGE		0x005A
+
+#define EV_NET_TUNER_CARRIER	0x005C
+#define EV_NET_TUNER_BER		0x005D
+#define EV_NET_TUNER_DUAL_MODE	0x005E
+
+#define EV_BUS_1394_RCV_FCP		0x0060
+#define EV_BUS_1394_CHANNEL		0x0061
+#define EV_BUS_1394_CONFIG		0x0062
+#define EV_BUS_1394_CONNECT		0x0063
+#define EV_BUS_1394_LO_EVENTS	0x0064
+#define EV_BUS_1394_OFF			0x0065
+#define EV_BUS_1394_HI_EVENTS	0x0066
+
+#define EV_ARIB_SUBTITLE_INFO	0x006A /* DLI G2 v4.10 */
+
+#define EV_DESCR_STATUS			0x006D
+
+#define EV_TS_REMUX_ECM			0x0070
+#define EV_TS_REMUX_GETALL		0x0071
+#define EV_TS_REMUX_BAD_NB		0x0072
+#define EV_TS_REMUX_STREAM		0x0073
+
+#define EV_WIRELESS_RCV		0x0074 /* DLI G2 v4.10 */
+#define EV_WIRELESS_OFF		0x0075 /* DLI G2 v4.10 */
+
+#define EV_USB_ATTACH		0x0076 /* DLI G2 v4.10 */
+#define EV_USB_DETACH		0x0077 /* DLI G2 v4.10 */
+
+#define EV_SUBTITLE_BUFFERS_LIST	0x0078 /* DLI G2 v4.10 */
+#define EV_SUBTITLE_ANALOG			0x005B /* DLI G2 v4.11 */
+
+#define EV_DVB_SUBTITLE_ERROR			0x0079
+#define EV_DVB_SUBTITLE_BUFFERS_LIST	0x007A
+
+#define EV_VIDEO_DISPLAY		0x007B
+#define EV_VIDEO_FORMAT			0x0098
+#define EV_VIDEO_FORMAT_HD		0x006B /* DLI G2 v4.10 */
+#define EV_VIDEO_BUFFERS_LIST	0x006C /* DLI G2 v4.10 */
+
+#define EV_DVB_CI_SPDU_RCV	0x007C
+#define EV_DVB_CI_CONNECT	0x007D
+#define EV_DVB_CI_ERROR		0x007E
+#define EV_DVB_CI_OFF		0x007F
+#define EV_DVB_CI_TC		0x00FB
+
+#define EV_DEMUX_STREAM_LIMIT	0x0092
+
+#define EV_MASS_STORAGE_BUFFER_LIST 0x0096
+
+#define EV_PICTURE_BUFFERS_LIST		0x0099
+
+#define EV_GRAPHIC_BUFFERS_LIST		0x009A
+
+#define EV_POINTER_AREA_IN			0x009B
+#define EV_POINTER_AREA_OUT			0x009C
+#define EV_POINTER_MOUSE_MOTION		0x009D
+#define EV_POINTER_BUTTON_PRESS		0x009E
+#define EV_POINTER_BUTTON_RELEASE	0x009F
+
+#define EV_DISK_POWER_CHANGE		0x00A6
+
+#define EV_CW_DESCR					0x00A7
+
+#define EV_SCTV_DSWITCH				0x00A8
+#define EV_SCTV_HD_INFO				0x00A9
+
+#define EV_DISK_OUT_OF_ORDER		0x00AD /* DLI G2 v4.11 UDS1-01 */
+
+#define EV_POD_EXT_CHANNEL_RCV		0x00F5 /* Added since v4.08 (G2 v4.10) */
+
+#define EV_NET_MODEM_LOGOUT		0x00F8
+#define EV_NET_MODEM_LOGIN		0x00F9
+
+#define EV_NET_STACK_PPP_STATE		0x00FA	
+#define EV_NET_PPP_AUTHENTICATE		0x00FC  
+#define EV_NET_STACK_ICMP			0x00F7  
+
+#define EV_AUDIO_BUFFERS_LIST	0x00FE	/* UDS 19 */
+#define EV_AUDIO_DUAL			0x00FF
+#define EV_AUDIO_TYPE			EV_AUDIO_DUAL
+/*Sound dev. is in Audio dev.*/
+#define EV_SOUND_BUFFERS_LIST	EV_AUDIO_BUFFERS_LIST /*Old value in 3.11=0x80*/
+#define EV_SOUND_DUAL			EV_AUDIO_DUAL
+#define EV_SOUND_TYPE			EV_SOUND_DUAL
+
+/*
+Numeric Value of Device Identifiers:
+*/
+#define BACKUP_DEVICE_ID		1
+#define CLOCK_DEVICE_ID			2
+#define EMM_DEVICE_ID			3
+#define LCARD_DEVICE_ID			5
+#define MLOAD_DEVICE_ID			6
+#define MODEM_DEVICE_ID			7
+#define PARALLEL_DEVICE_ID		8
+#define POWER_DEVICE_ID			9
+#define RCARD_DEVICE_ID			10
+#define SCTV_DEVICE_ID			11
+#define SCVCR_DEVICE_ID			12
+#define SERIAL_DEVICE_ID		13
+#define SERVICE_DEVICE_ID		14
+#define AUDIO_DEVICE_ID			15
+#define SOUND_DEVICE_ID			AUDIO_DEVICE_ID /*Sound dev. is in Audio dev.*/
+#define TUNER_DEVICE_ID			16
+#define DISPLAY_DEVICE_ID		17
+/* Added from Cheng Hong DLI v4.06 */
+/* Devices not already implemented.
+#define MODEM_BIS_DEVICE_ID		18 
+#define NOTIFY_DEVICE_ID		19 
+*/
+#define SCAUX_DEVICE_ID			20
+#define REMOD_DEVICE_ID			21
+#define UNIMODEM_DEVICE_ID		22
+#define MCOM_DEVICE_ID			23
+#define BUS_1394_DEVICE_ID		24
+#define TS_REMUX_DEVICE_ID		25
+#define CA_DEVICE_ID			26
+#define KEYBOARD_DEVICE_ID		27
+#define MOUSE_DEVICE_ID			28
+#define LOADER_DEVICE_ID		31
+#define NETWORK_DEVICE_ID		32
+#define POINTER_DEVICE_ID		33
+#define DEMUX_DEVICE_ID			34
+#define PICTURE_DEVICE_ID		36
+#define VIDEO_DEVICE_ID			37
+#define SUBTITLE_DEVICE_ID		38
+#define IRDA_DEVICE_ID			39
+#define PCMCIA_DEVICE_ID		40
+#define TIMER_DEVICE_ID			41
+#define GRAPHIC_DEVICE_ID		42
+#define DVB_SUBTITLE_DEVICE_ID	43
+#define DVB_CI_DEVICE_ID		44
+#define NET_MLOAD_DEVICE_ID		45
+#define NET_MODEM_DEVICE_ID		46
+#define ANALOG_SM_DEVICE_ID		47
+#define AV_CONTROL_DEVICE_ID	48
+#define OSD_ANALOG_DEVICE_ID	49
+#define NET_TUNER_DEVICE_ID		50
+/* Added from Cheng Hong DLI v4.06 */
+/* Devices not already implemented.
+#define MAC_DEVICE_ID			51
+#define I2C_CI_DEVICE_ID		52
+#define DESCR_DEVICE_ID			53
+*/
+#define MASS_STORAGE_DEVICE_ID	54 /* DLI G2 v4.10 */
+#define WIRELESS_DEVICE_ID		55 /* DLI G2 v4.10 */
+#define USB_DEVICE_ID			56 /* DLI G2 v4.10 */
+#define ARIB_SUBTITLE_DEVICE_ID	57 /* DLI G2 v4.10 */
+#define DISK_DEVICE_ID          58
+#define CW_DEVICE_ID          	59 /* DLI G2 v4.11 */
+#define CODE_LOADER_DEVICE_ID	60 /* DLI G2 v4.11 */
+
+
+/*
+Numeric Value of Commands (hexadecimal):
+*/
+#define LCARD_HISTO				0x0000
+#define LCARD_STATE				0x0001
+#define LCARD_INPUT				0x0002
+#define LCARD_OUTPUT			0x0003
+#define LCARD_RESET				0x0004
+#define LCARD_INOUT				0x0005
+#define	LCARD_SETUP				0x0006
+#define	LCARD_SEND				0x0007
+#define	LCARD_ABORT				0x0008
+#define	LCARD_PPS_REQ			0x0009
+
+#define RCARD_HISTO				0x0010
+#define RCARD_STATE				0x0011
+#define RCARD_INPUT				0x0012
+#define RCARD_OUTPUT			0x0013
+#define RCARD_RESET				0x0014
+#define RCARD_INOUT				0x0015
+#define	RCARD_SETUP				0x0016
+#define	RCARD_SEND				0x0017
+#define	RCARD_ABORT				0x0018
+#define	RCARD_PPS_REQ			0x0019
+
+#define EMM_OPI_TABLE			0x0020       
+#define EMM_GET_CAT				0x0021       
+#define EMM_START				0x0022       
+#define EMM_STOP				0x0023    
+
+/* Added from Cheng Hong DLI v4.06 */
+/* Devices not already implemented.
+#define NOTIFY_SEND				0x0024 
+#define NOTIFY_GET				0x0025 
+*/
+
+#define SCTV_SND_LVL_INFO		0x0030
+#define SCTV_SET_LVL_SND		0x0031
+#define SCTV_WRT_LVL_SND		0x0032
+#define SCTV_MUTE_SET			0x0033
+#define SCTV_SND_TYPE_INFO		0x0034
+#define SCTV_SET_SND_TYPE		0x0035
+#define SCTV_WRT_SND_TYPE		0x0036
+#define SCTV_TV_INFO			0x0037
+#define SCTV_SET_TV				0x0038
+#define SCTV_WRT_TV				0x0039
+#define SCTV_SET_HD_FORMAT	    0x003A /* DLI G2 v4.10 */
+#define SCTV_WRT_HD_FORMAT		0x003B /* DLI G2 v4.10 */
+#define SCTV_HD_FORMAT_INFO		0x003C /* DLI G2 v4.10 */
+#define SCTV_HD_INFO			0x003D /* DLI G2 v4.10 */
+#define SCTV_DSWITCH_INFO		0x003E /* DLI G2 v4.10 */
+#define SCTV_RGB_INFO			0x0040
+#define SCTV_SET_RGB			0x0041
+#define SCTV_WRT_RGB			0x0042
+#define SCTV_SWITCHING_INFO		0x0043
+#define SCTV_SET_SWITCHING		0x0044
+#define SCTV_BYPSS_INFO			0x0045
+#define SCTV_SET_BYPSS			0x0046
+#define SCTV_SIG_RGB_INFO		0x0047
+#define SCTV_SIG_RGB_SET		0x0048
+#define SCTV_WRT_SWITCHING		0x0049
+#define SCTV_SIG_RGB_WRT		0x004A
+#define SCTV_SET_16_9			0x004B
+#define SCTV_INFO				0x004C
+#define SCTV_AC_OUTLET_SET		0x004D
+#define SCTV_AC_OUTLET_WRT		0x004E
+#define SCTV_AC_OUTLET_INFO		0x004F
+#define SCTV_SET_SND_LVL_OFFSET 0x0500
+
+#define SCVCR_VIDEO_INFO		0x0050
+#define SCVCR_SET_VIDEO			0x0051
+#define SCVCR_WRT_VIDEO			0x0052
+#define SCVCR_COMMUT_INFO		0x0053
+#define SCVCR_SND_TYPE_INFO		0x0054
+#define SCVCR_SET_SND_TYPE		0x0055
+#define SCVCR_WRT_SND_TYPE		0x0056
+#define SCVCR_BYPSS_INFO		0x0057
+#define SCVCR_SET_BYPSS			0x0058
+#define SCVCR_INFO				0x0059
+#define SCVCR_SET_COMMUT		0x005A /*DLI_MHP_Terrestrial_Philips_R4.3_P1.00*/
+
+#define TUNER_FREQ_INFO			0x0060
+#define TUNER_AGC_READ			0x0061
+#define TUNER_BER_READ			0x0062
+#define TUNER_START_SCANNING	0x0063
+#define TUNER_NEXT_SCANNING		0x0064
+#define TUNER_TUNING_INFO		0x0065
+#define TUNER_TUNING_SET		0x0066
+#define TUNER_STOP_SCANNING		0x0067
+#define TUNER_SET_DUAL_SWITCH	0x0068
+#define TUNER_WRT_DUAL_SWITCH	0x0069
+#define TUNER_GET_DUAL_SWITCH	0x006A
+#define TUNER_DEMOD_INFO		0x006B
+#define TUNER_SET_SYMBOL		0x006C
+#define TUNER_GET_SYMBOL		0x006D
+#define TUNER_SET_BTSC_MODE		0x006E
+#define TUNER_GET_BTSC_MODE		0x006F
+#define TUNER_INIT_VARIABLE		0x009A /* DLI G2 v4.10 */
+#define TUNER_GET_VARIABLE		0x009B /* DLI G2 v4.10 */
+#define TUNER_MULTI_TS_INFO		0x009C /* DLI G2 v4.11 */
+#define TUNER_SET_TS			0x009D /* DLI G2 v4.11 */
+#define TUNER_GET_TS			0x009E /* DLI G2 v4.11 */
+#define TUNER_SET_SOURCE		0x009F /* UDS DLI G2 v4.1/2.11 */
+
+#define MODEM_DTMF_DIAL			0x0070
+#define MODEM_SEND				0x0072
+#define MODEM_DECONNEXION		0x0073
+#define MODEM_SEND_ENQ			0x0074
+#define MODEM_SET				0x0075
+#define MODEM_SET_LINK			0x0076
+#define MODEM_GET_LINK			0x0077
+#define MODEM_STOP				0x0078
+
+#define SERIAL_SETUP			0x0081
+#define SERIAL_SEND				0x0082
+#define SERIAL_HWR_CTRL			0x0083
+#define SERIAL_SET_CTRL			0x0084
+#define SERIAL_GET_LINK			0x0085
+#define SERIAL_SET_LINK			0x0086
+#define SERIAL_STOP				0x0087
+
+#define PARALLEL_SEND			0x0091
+#define PARALLEL_SETUP			0x0092
+#define PARALLEL_SET_CTRL		0x0093
+#define PARALLEL_GET_LINK		0x0094
+#define PARALLEL_SET_LINK		0x0095
+#define PARALLEL_STOP			0x0096
+
+#define AUDIO_BIP				0x00A0
+#define AUDIO_SAMPLE_PLAY		0x00A1
+#define AUDIO_SAMPLE_STOP		0x00A3
+#define AUDIO_PLAY				0x00A4
+#define AUDIO_ADD_DATA			0x00A5
+#define AUDIO_PAUSE				0x00A6
+#define AUDIO_RESTART			0x00A7
+#define AUDIO_FFW				0x00A8
+#define AUDIO_STOP				0x00A9
+#define AUDIO_INFO				0x00AA
+#define AUDIO_INFO_CHANNEL		0x00AB
+#define AUDIO_SELECT_CHANNEL	0x00AC
+#define AUDIO_PROLOGIC_SET		0x00AD
+#define AUDIO_PROLOGIC_WRT		0x00AE
+#define AUDIO_PROLOGIC_INFO		0x00AF
+#define AUDIO_SET_BUZZER		0x00E6 /* DLI G2 v4.11 */
+#define AUDIO_BUZZER_INFO		0x00E7 /* DLI G2 v4.11 */
+
+/* Commands not already implemented.
+#define AUDIO_GET_MODE			0x00E8
+#define AUDIO_SET_MODE			0x00E9
+#define AUDIO_SELECT_SAP		0x00EA
+#define AUDIO_INFO_SAP			0x00EB
+*/
+#define AUDIO_INPUT					0x00EC
+#define AUDIO_SET_DIGITAL_OUTPUT	0x00ED
+#define AUDIO_WRT_DIGITAL_OUTPUT	0x00EE
+#define AUDIO_DIGITAL_OUTPUT_INFO	0x00EF
+
+/*Sound dev. is in Audio dev. (see package mhw.media)*/
+#define SOUND_BIP				AUDIO_BIP
+#define SOUND_SAMPLE_PLAY		AUDIO_SAMPLE_PLAY
+#define SOUND_SAMPLE_STOP		AUDIO_SAMPLE_STOP
+#define SOUND_INFO_CHANNEL		AUDIO_INFO_CHANNEL
+#define SOUND_SELECT_CHANNEL	AUDIO_SELECT_CHANNEL
+#define SOUND_BUZZER			0x00AD /*UDS3 DLI3.60*/
+#define SOUND_BUZZER_INFO		0x00AE /*UDS3 DLI3.60*/
+
+#define POWER_ON_INFO			0x00B0
+#define POWER_STDBY_ON			0x00B1
+#define POWER_ON_WRT_CONFIG		0x00B2
+#define POWER_ON_CONFIG_INFO		0x00B3
+#define POWER_RESET			0x00B4
+#define POWER_ECO_RUNNING		0x00B5	/*UDS2 DLI3.60*/
+#define POWER_ECO_INFO			0x00B6	/*UDS1b DLI3.60*/
+#define POWER_SET_STB_ACTIVITY		0x0492
+#define POWER_IDLE_ON	    	0x00B7 /*DLI_MHP_Terrestrial_Philips_R4.3_P1.00*/
+
+#define CLOCK_TIME_INFO			0x00C0
+#define CLOCK_TIME_SET			0x00C1
+#define CLOCK_OFFSET_GMT		0x00C2
+#define CLOCK_ALARM_SET			0x00C3
+#define CLOCK_WAKE_UP_SET		0x00C4
+#define CLOCK_ALARM_LIST		0x00C5
+#define CLOCK_ALARM_INFO		0x00C6
+#define CLOCK_ALARM_MODIF		0x00C7
+#define CLOCK_ALARM_DELETE		0x00C8
+#define CLOCK_USER_DELETE		0x00C9
+#define CLOCK_TIMER_SET			0x00CA
+#define CLOCK_TIMER_STOP		0x00CB
+#define CLOCK_TIMER_REARM		0x00CC
+#define CLOCK_TIMER_REMOVE		0x00CD
+#define CLOCK_TIMER_INFO		0x00CE
+
+#define DISPLAY_SET_BITMAP		0x00D0
+#define DISPLAY_SET_HOUR		0x00D1
+#define DISPLAY_SET_DISPLAY		0x00D2
+#define DISPLAY_SET_LED			0x00D3
+#define DISPLAY_GET_LED			0x00D4
+#define DISPLAY_INFO			0x00D5 /* DLI G2 v4.10 */
+#define DISPLAY_CLEAR			0x00D6 /* DLI G2 v4.10 */
+#define DISPLAY_CLEAR_LINE		0x00D7 /* DLI G2 v4.10 */
+#define DISPLAY_TUNING			0x00D8 /* DLI G2 v4.10 */
+#define DISPLAY_GET_DM			0x00D9 /* DLI G2 v4.10 */
+#define DISPLAY_SET_DM			0x00DA /* DLI G2 v4.10 */
+#define DISPLAY_GET_SYMBOL		0x00DB /* DLI G2 v4.10 */
+#define DISPLAY_SET_SYMBOL		0x00DC /* DLI G2 v4.10 */
+#define DISPLAY_GET_GRAPHIC		0x00DD /* DLI G2 v4.10 */
+#define DISPLAY_SET_GRAPHIC		0x00DE /* DLI G2 v4.10 */
+#define DISPLAY_STRING			0x00DF /* DLI G2 v4.10 */
+#define DISPLAY_DEF_CHAR		0x00E5 /* DLI G2 v4.10 */
+#define DISPLAY_SET_LUMINOSITY	0x00FB /* DLI v4.15 */
+#define DISPLAY_GET_LUMINOSITY	0x00FC /* DLI v4.15 */
+
+
+/* In DLI : 3.11, Jup, M1, 4.10 */
+#define BACKUP_INFO				0x00E0
+#define BACKUP_WRITE			0x00E1
+/* In DLI 4.00 */
+#define BACKUP_STRUCT			0x00E0
+#define BACKUP_SECTOR_ADR		0x00E1
+#define BACKUP_SECTOR_WRITE		0x00E2
+#define BACKUP_SECTOR_READ		0x00E3
+#define BACKUP_SECTOR_ERASE		0x00E4
+
+/* Added from Cheng Hong */
+#define MASS_STORAGE_STRUCT				0x00F0
+#define MASS_STORAGE_SECTOR_ADR	        0x00F1
+#define MASS_STORAGE_SECTOR_WRITE       0x00F2
+#define MASS_STORAGE_SECTOR_READ        0x00F3
+#define MASS_STORAGE_SECTOR_ERASE       0x00F4
+#define MASS_STORAGE_WRITE              0x00F5
+#define MASS_STORAGE_READ               0x00F6
+#define MASS_STORAGE_ADD_DATA           0x00F7
+#define MASS_STORAGE_STOP               0x00F8
+#define MASS_STORAGE_ADD_FRAGMENT       0x00F9
+#define MASS_STORAGE_REQ_INFO           0x00FA 
+
+#define MLOAD_SECTION			0x0100
+#define MLOAD_SECTION_ALL		0x0101
+#define MLOAD_TABLE_LOAD		0x0102
+#define MLOAD_GROUP_LOAD		0x0103
+#define MLOAD_INFO				0x0104
+#define MLOAD_GROUP_ADD			0x0105
+#define MLOAD_GROUP_SUP			0x0106
+#define MLOAD_DESCRIPT			0x0107
+#define MLOAD_DELETE			0x0108
+#define MLOAD_DELETE_ALL		0x0109
+#define MLOAD_LOAD_ABORT		0x010A
+#define MLOAD_DIRECTORY			0x010B
+#define MLOAD_MODULE_LOAD		0x010C
+#define MLOAD_STREAM_FREE		0x010D
+
+#define SERVICE_PID_INFO			0x0110
+
+#define SERVICE_SET_PID				0x0111
+/* ################# */
+#define SERVICE_SET_PID_TYPE		0x032E
+
+#define SERVICE_DEMUX_PID			0x0112
+#define SERVICE_DEMUX_INFO			0x0113
+#define SERVICE_ECM_INFO			0x0114
+#define SERVICE_SET_ECM				0x0115
+#define SERVICE_ADD_ECM				0x0116
+#define SERVICE_DEL_ECM				0x0117
+#define SERVICE_STOP_PID			0x0118
+#define SERVICE_START				0x0119
+#define SERVICE_STOP				0x011A
+#define SERVICE_MODIFY				0x011B
+#define SERVICE_FREEZE				0x011D
+#define SERVICE_PLAY				0x011E
+#define SERVICE_BLK_SCREEN			0x011F
+#define SERVICE_FORMAT_INFO			0x0120
+#define SERVICE_DEL_ALL_PICTURE		0x0121
+#define SERVICE_DEL_PICTURE			0x0122
+#define SERVICE_DISPLAY_PICTURE		0x0123
+#define SERVICE_SET_SUBTITLES		0x0124
+#define SERVICE_STOP_SUBTITLES		0x0125
+#define SERVICE_FREE_PICTURE		0x0126
+#define SERVICE_INIT_VARIABLE		0x0127
+#define SERVICE_GET_VARIABLE		0x0128
+#define SERVICE_DISPLAY_IMAGE		0x0150
+#define SERVICE_SET_VIDEO_PARAM		0x012A
+#define SERVICE_GET_VIDEO_PARAM		0x012B
+#define SERVICE_STATUS				0x012C
+#define SERVICE_GET_PCR				0x0310
+#define SERVICE_PROGRAMM_PCR_SYNCHRO	0x0311
+#define SERVICE_PROGRAM_PCR_SYNCHRO	SERVICE_PROGRAMM_PCR_SYNCHRO  /* Pour compatibilite ascendante */
+#define SERVICE_REMOVE_PCR_SYNCHRO	0x0312
+#define SERVICE_INFO_PCR_SYNCHRO	0x0313
+#define SERVICE_ANTI_COPY_SET		0x0314
+#define SERVICE_ANTI_COPY_WRT		0x0315
+#define SERVICE_ANTI_COPY_INFO		0x0316
+#define SERVICE_ANTI_COPY_UPDATE	0x0317
+#define SERVICE_ANTI_COPY_OFF		0x0318
+#define SERVICE_CAPTION				0x0319 /* UDS8 M1 */
+#define SERVICE_SET_SYNCHRO			0x031A /* G2 v4.11 */
+#define SERVICE_GET_SYNCHRO			0x031B /* G2 v4.11 */
+#define SERVICE_PAUSE				0x031C /* G2 v4.11 */
+#define SERVICE_RESUME				0x031D /* G2 v4.11 */
+
+#define SCAUX_COMMUT_INFO		0x0145
+#define SCAUX_BYPSS_INFO		0x0146
+#define SCAUX_SET_BYPSS			0x0147
+#define SCAUX_VIDEO_INFO		0x0148
+#define SCAUX_SET_VIDEO			0x0149
+#define SCAUX_WRT_VIDEO			0x014A
+#define SCAUX_SND_TYPE_INFO		0x014B
+#define SCAUX_SET_SND_TYPE		0x014C
+#define SCAUX_WRT_SND_TYPE		0x014D
+
+#define REMOD_SET_CHNL			0x0160
+#define REMOD_WRT_CHNL			0x0161
+#define REMOD_INFO_CHNL			0x0162
+#define REMOD_SET_SIGNAL		0x0163
+#define REMOD_WRT_SIGNAL		0x0164
+#define REMOD_INFO_SIGNAL		0x0165
+#define REMOD_SET_HF			0x0166
+#define REMOD_WRT_HF			0x0167
+#define REMOD_INFO_HF			0x0168
+
+#define CA_INFO					0x0170
+#define CA_SELECT				0x0171
+#define CA_SET_INFO				0x0172
+#define CA_GET_INFO				0x0173
+#define CA_SET_CAT				0x0174
+#define CA_EMM_START			0x0175
+#define CA_EMM_STOP				0x0176
+#define CA_ECM_INFO				0x0177
+#define CA_MODIFY_ECM			0x0178
+#define CA_ADD_ECM				0x0179
+#define CA_DEL_ECM				0x017A
+#define CA_PID_LIST				0x017C
+#define CA_DESCR_LIST			0x017D
+#define CA_DEL_ALL_ECM			0x017E
+/* Command not already implemented.
+#define CA_ECM_CONTROL			0x017F
+*/
+#define CA_SET_EMM              0x0180
+#define CA_GET_EMM              0x0181
+
+/* 14/04/03 - Used only in Orbit profile, see evol CS-ORBIT-01 */
+#define CA_SELECT_CARD          0x0182
+#define CA_GET_CARD             0x0183
+
+#define UNIMODEM_SET			0x0190
+#define UNIMODEM_COMM_SET		0x0191
+#define UNIMODEM_EVENT_PATTERN	0x0192
+#define UNIMODEM_ACK_PATTERN	0x0193
+#define UNIMODEM_NACK_PATTERN	0x0194
+#define UNIMODEM_CHAR_SET		0x0195
+#define UNIMODEM_SET_CTRL		0x0196
+#define UNIMODEM_CMD			0x0197
+#define UNIMODEM_SEND			0x0198
+#define UNIMODEM_ACTION			0x0199
+#define UNIMODEM_DISCONNECT		0x019A
+#define UNIMODEM_SET_LINK		0x019B
+#define UNIMODEM_GET_LINK		0x019C
+#define UNIMODEM_STOP			0x019D
+
+#define MCOM_INIT_DEMUX			0x01A0
+#define MCOM_INIT_COMM			0x01A1
+#define MCOM_INIT_FILTER		0x01A2
+#define MCOM_CHANGE_FILTER		0x01A3
+#define MCOM_PACKET_DEL			0x01A4
+#define MCOM_PACKET_HEADER		0x01A5
+#define MCOM_PACKET_END			0x01A7
+#define MCOM_PACKET_FCS			0x01A8
+#define MCOM_PACKET_ESC			0x01A9
+#define MCOM_START				0x01AA
+#define MCOM_RESTART			0x01AB
+#define MCOM_STATUS				0x01AC
+#define MCOM_STOP				0x01AD
+#define MCOM_SEND				0x01AE
+#define MCOM_SET_CTRL			0x01AF
+#define MCOM_FREE_PORT			0x019D
+#define MCOM_GET_FILTER			0x019E
+#define MCOM_PACKET_RESET		0x019F
+#define MCOM_FREE_DEMUX_CHAN	0x016E
+#define MCOM_NEW_DEMUX_CHAN		0x016F
+
+#define BUS_1394_SET			0x01B0
+#define BUS_1394_INFO_PERIPH	0x01B1
+#define BUS_1394_INFO			0x01B2
+#define BUS_1394_ALLOC_CHANNEL	0x01B3
+#define BUS_1394_INFO_CHANNEL	0x01B4
+#define BUS_1394_FREE_CHANNEL	0x01B5
+#define BUS_1394_OPEN_CONNECT	0x01B6
+#define BUS_1394_CLOSE_CONNECT	0x01B7
+#define BUS_1394_LIST_CONNECT	0x01B8
+#define BUS_1394_INFO_CONNECT	0x01B9
+#define BUS_1394_RESET			0x01BA
+#define BUS_1394_SEND_FCP		0x01BB
+#define BUS_1394_SPEED_PERIPH	0x01BC /* DLI G2 v4.10 */
+#define BUS_1394_ISOCH_LISTEN	0x01BD /* DLI G2 v4.10 */
+#define BUS_1394_ISOCH_TALK		0x01BE /* DLI G2 v4.10 */
+#define BUS_1394_ISOCH_STOP		0x01BF /* DLI G2 v4.10 */
+#define BUS_1394_ASYNC_WRITE	0x01DA /* DLI G2 v4.10 */
+#define BUS_1394_ASYNC_READ		0x01DB /* DLI G2 v4.10 */
+#define BUS_1394_ASYNC_LOCK		0x01DC /* DLI G2 v4.10 */
+
+#define TS_REMUX_SET_PID		0x01C0
+#define TS_REMUX_PID_INFO		0x01C1
+#define TS_REMUX_ADD_PID		0x01C2
+#define TS_REMUX_STOP_PID		0x01C3
+#define TS_REMUX_SET_SCR_PID	0x01C4
+#define TS_REMUX_ADD_SCR_PID	0x01C5
+#define TS_REMUX_STOP_SCR_PID	0x01C6
+#define TS_REMUX_CHANGE_SCR_PID	TS_REMUX_STOP_SCR_PID /* To support SID */
+#define TS_REMUX_SCR_PID_INFO	0x01C7
+#define TS_REMUX_SET_DATA_PID	0x01C8
+#define TS_REMUX_ADD_DATA_PID	0x01C9
+#define TS_REMUX_STOP_DATA_PID	0x01CA
+#define TS_REMUX_SET_SECTION	0x01CB
+#define TS_REMUX_ADD_SECTION	0x01CC
+#define TS_REMUX_STOP_SECTION	0x01CD
+#define TS_REMUX_INFO_SECTION	0x01CE
+#define TS_REMUX_START			0x01CF
+#define TS_REMUX_STOP			0x01D0
+
+/* OLD version (before Cheng Hong v4.06)
+#define KEYBOARD_SET_DEFINITION		0x01E0
+#define KEYBOARD_GET_DEFINITION		0x01E1
+#define KEYBOARD_SET_LINK_LEDS		0x01E2
+#define KEYBOARD_GET_LINK_LEDS		0x01E3
+#define KEYBOARD_SET_LEDS			0x01E4
+#define KEYBOARD_SET_MODIFIER		0x01E5
+#define KEYBOARD_SET_REPEAT_CONF	0x01E6
+#define KEYBOARD_AUTO_REPEAT		0x01E7
+#define KEYBOARD_INFO				0x01E8
+*/
+/* NEW Version (since Cheng Hong v4.06) */
+#define KEYBOARD_INIT				0x01E0
+#define KEYBOARD_SET_KEYS_TYPE		0x01E1
+#define KEYBOARD_GET_KEYS_TYPE		0x01E2
+#define KEYBOARD_SET_MOD_MASKS		0x01E3
+#define KEYBOARD_GET_MOD_MASKS		0x01E4
+#define KEYBOARD_SET_LINK_LEDS		0x01E5
+#define KEYBOARD_GET_LINK_LEDS		0x01E6
+#define KEYBOARD_SET_LEDS			0x01E7
+#define KEYBOARD_GET_LEDS			0x01E8
+#define KEYBOARD_CHANGE_LEDS		0x01E9
+#define KEYBOARD_SET_MODIFIERS		0x01EA
+#define KEYBOARD_GET_MODIFIERS		0x01EB
+#define KEYBOARD_SET_REPEAT_CONF	0x01EC
+#define KEYBOARD_GET_REPEAT_CONF	0x01ED
+#define KEYBOARD_SET_AUTO_REPEAT	0x01EE
+#define KEYBOARD_GET_AUTO_REPEAT	0x01EF
+#define KEYBOARD_INFO				0x01F0
+#define KEYBOARD_ATTACH				0x01F1 /* DLI G2 v4.10 */
+
+#define NET_SOCKET_OPEN			0x0200
+#define NET_SOCKET_CLOSE		0x0201
+#define NET_SOCKET_BIND			0x0202
+#define NET_SOCKET_CONNECT		0x0203
+#define NET_SOCKET_SHUTDOWN		0x0204
+#define NET_SOCKET_LISTEN		0x0205
+#define NET_SOCKET_ACCEPT		0x0206
+#define NET_SOCKET_SEND			0x0207
+#define NET_SOCKET_RECV_START	0x0208
+#define NET_SOCKET_RECV_BUFF	0x0209
+#define NET_SOCKET_RECV_STOP	0x020A
+#define NET_SOCKET_SETOPT		0x020B
+#define NET_SOCKET_GETOPT		0x020C
+#define NET_SOCKET_GETADR		0x020D
+#define NET_SOCKET_RECV_FLUSH	0x020E
+#define NET_SOCKET_SENDTO		0x020F
+
+#define NET_STACK_SET_IF_CONFIG	0x0210
+#define NET_STACK_SET_IFCONFIG	NET_STACK_SET_IF_CONFIG
+#define NET_STACK_GET_IF_CONFIG	0x0211
+#define NET_STACK_GET_IFCONFIG	NET_STACK_GET_IF_CONFIG
+#define NET_STACK_UP			0x0212
+#define NET_STACK_DOWN			0x0213
+#define NET_STACK_STATE			0x0214
+#define NET_STACK_ADDROUTE		0x0215
+#define NET_STACK_GET_STAT		0x0216
+#define NET_STACK_DELROUTE		0x0217
+#define NET_STACK_GETROUTE		0x0218
+#define NET_STACK_PPP_OPEN		0x0219
+#define NET_STACK_PPP_CLOSE		0x021A
+#define NET_STACK_PPP_SETCONFIG	0x021B
+#define NET_STACK_PPP_GETCONFIG	0x021C
+#define NET_STACK_PPP_SETSECRET	0x021D
+#define NET_STACK_PPP_GETSECRET	0x021E
+#define NET_STACK_BOOTP			0x021F
+#define NET_STACK_PING			0x022F
+
+#define NET_PORT_ATTACH			0x0220
+#define NET_PORT_DETACH			0x0221
+#define NET_PORT_GETCONFIG		0x0222
+
+#define NET_DNS_SET_TIMEOUT			0x0229
+#define NET_DNS_GET_TIMEOUT			0x022A
+#define NET_DNS_SET_SERVER_ADR		0x022B
+#define NET_DNS_GET_SERVER_ADR		0x022C
+#define NET_DNS_GET_HOST_BY_ADR		0x022D
+#define NET_DNS_GET_HOST_BY_NAME	0x022E
+
+#define POINTER_GET_INFO			0x0230
+#define POINTER_DEFINE_CLUT			0x0231
+#define POINTER_GET_CLUT			0x0232
+#define POINTER_DEFINE_PIXMAP		0x0233
+#define POINTER_SET_CURSOR			0x0234
+#define POINTER_GET_CURSOR			0x0235
+#define POINTER_SHOW				0x0236
+#define POINTER_HIDE				0x0237
+#define POINTER_LINK_MOUSE			0x0238
+#define POINTER_GET_MOUSE			0x0239
+#define POINTER_SET_POSITION		0x023A
+#define POINTER_GET_POSITION		0x023B
+#define POINTER_CREATE_AREA			0x023C
+#define POINTER_DELETE_AREA			0x023D
+#define POINTER_LOWER_AREA			0x023E /* Removed since v4.06 */
+#define POINTER_RAISE_AREA			0x023F /* Removed since v4.06 */
+#define POINTER_SET_AREA_ATT		0x0240
+#define POINTER_GET_INFO_AREA		0x0241
+#define POINTER_MOVE_AREA			0x0242
+#define POINTER_RESIZE_AREA			0x0243
+#define POINTER_SET_SPEED			0x0244
+#define POINTER_GET_SPEED			0x0245
+#define POINTER_WRT_SPEED			0x0246
+#define POINTER_ADD_PIXAMP			0x0247
+#define POINTER_DEL_PIXMAP			0x0248
+#define POINTER_GET_PIXMAP			0x0249
+#define POINTER_DEFINE_LOG_BUTTONS	0x024A
+#define POINTER_GET_LOG_BUTTONS		0x024B
+#define POINTER_RESTACK_AREA		0x024C /* Added since v4.06 */
+#define POINTER_ATTACH				0x024D /* Added since v4.08 */
+#define POINTER_SET_RESOLUTION		0x024E /* G2 v4.11 */
+#define POINTER_GET_RESOLUTION		0x024F /* G2 v4.11 */
+#define POINTER_GET_AREA_LIST		0x0260 /* G2 v4.11 UDS1-01*/
+
+#define DEMUX_SET_SOURCE		0x0250
+#define DEMUX_INFO_SOURCE		0x0251
+#define DEMUX_SET_PID			0x0252
+#define DEMUX_INFO_PID			0x0253
+#define DEMUX_START				0x0254
+#define DEMUX_STOP				0x0255
+#define DEMUX_INFO_DEMUX		0x0256
+#define DEMUX_LOAD_TP			0x0257
+#define DEMUX_LOAD_TP_ALL		0x0258
+#define DEMUX_LOAD_PES			0x0259
+#define DEMUX_LOAD_PES_ALL		0x025A
+#define DEMUX_LOAD_ABORT		0x025B
+#define DEMUX_GET_BUFFER		0x025C
+#define DEMUX_GET_PCR			0x025D
+
+#define LOADER_PF_WRITE			0x0270
+#define LOADER_PF_READ			0x0271
+#define LOADER_PF_STATUS		0x0272
+#define LOADER_REQ_UPDATE		0x0273
+#define LOADER_REQ_STATUS		0x0274
+#define LOADER_REQ_CANCEL		0x0275
+
+#define VIDEO_FORMAT_INFO_HD	0x027D /* DLI G2 v4.10 */
+#define VIDEO_ADD_DATA			0x027E /* DLI G2 v4.10 */
+#define VIDEO_DISPLAY_INFO		0x027F /* DLI G2 v4.10 */
+#define VIDEO_CREATE_SEQUENCE	0x0290
+#define VIDEO_DEL_SEQUENCE		0x0291
+#define VIDEO_INFO_SEQUENCE		0x0292
+#define VIDEO_CHANGE_DEST		0x0293
+#define VIDEO_FREEZE			0x0294
+#define VIDEO_CONTINUE			0x0295
+#define VIDEO_STOP				0x0296
+#define VIDEO_SEQUENCE_LIST		0x0297
+#define VIDEO_CHANGE_MODE		0x0298
+#define VIDEO_CHANGE_BLENDING	0x0299
+#define VIDEO_CHANGE_RESIZING	0x029A
+#define VIDEO_CHANGE_SRC		0x029B
+#define VIDEO_FORMAT_INFO		0x029C
+#define VIDEO_MPEG_LAYER_INFO	0x029D
+#define VIDEO_SET_DISPLAY		0x029E
+#define VIDEO_WRT_DISPLAY		0x029F
+#define VIDEO_SET_RESOLUTION	0x02AB /* DLI G2 v4.11 */
+#define VIDEO_GET_RESOLUTION	0x02AC /* DLI G2 v4.11 */
+#define VIDEO_PAUSE				0x02AD /* DLI G2 v4.11 */
+#define VIDEO_RESUME			0x02AE /* DLI G2 v4.11 */
+#define VIDEO_CHANGE_SPEED		0x02AF /* DLI G2 v4.11 */
+
+#define VIDEO_MAX_SEQUENCE		0x04
+
+#define SUBTITLE_START			0x02A0
+#define SUBTITLE_STOP			0x02A1
+#define SUBTITLE_CHANGE_BUFFER	0x02A2
+#define SUBTITLE_INFO			0x02A3
+#define SUBTITLE_CHANGE_PAGE	0x02A4
+#define SUBTITLE_REFRESH		0x02A5 /* DLI G2 v4.10 */
+#define SUBTITLE_SETUP			0x02A6 /* DLI G2 v4.10 */
+#define SUBTITLE_ADD_DATA		0x02A7 /* DLI G2 v4.10 */
+#define SUBTITLE_PAUSE			0x02A8 /* DLI G2 v4.10 */
+#define SUBTITLE_RESUME			0x02A9 /* DLI G2 v4.10 */
+
+#define PICTURE_LAYER_INFO			0x02C0
+#define PICTURE_SET_LAYER_DISPLAY	0x02C1
+#define PICTURE_GET_LAYER_DISPLAY	0x02C2
+#define PICTURE_DECOMPRESS			0x02C3
+#define PICTURE_ADD_DATA			0x02C4
+#define PICTURE_FROM_LAYER			0x02C5
+#define PICTURE_DISPLAY				0x02C6
+#define PICTURE_CLEAR_RECT			0x02C7
+#define PICTURE_DELETE_IMAGE		0x02C8
+#define PICTURE_DELETE_GROUP		0x02C9
+#define PICTURE_DELETE_ALL			0x02CA
+#define PICTURE_CLEAR_ALL			PICTURE_DELETE_ALL
+#define PICTURE_FILL_RECT			0x02CB
+#define PICTURE_COPY_AREA			0x02CC
+#define PICTURE_INFO				0x02CD
+#define PICTURE_GROUP_INFO			0x02CE
+#define PICTURE_SUSPEND_GROUP		0x02CF
+#define PICTURE_RESUME_GROUP		0x02D0
+#define PICTURE_STOP_GROUP			0x02D1  /* Value from UDS 9_v4.10 */
+#define PICTURE_SET_LAYER_ORDER		0x02D2  /* DLI G2 v4.11 */
+#define PICTURE_GET_LAYER_ORDER		0x02D3  /* DLI G2 v4.11 */
+#define PICTURE_SET_RESOLUTION		0x02D4  /* DLI G2 v4.11 */
+#define PICTURE_GET_RESOLUTION		0x02D5  /* DLI G2 v4.11 */
+
+#define TIMER_SETUP				0x02E0
+#define TIMER_STOP				0x02E1
+#define TIMER_REARM				0x02E2
+#define TIMER_REMOVE			0x02E3
+#define TIMER_INFO				0x02E4
+
+#define GRAPHIC_DECOMP_ORIGINAL	0x02F0
+#define GRAPHIC_DECOMP_TO_RGB	0x02F1
+#define GRAPHIC_DECOMP_TO_CLUT	0x02F2
+#define GRAPHIC_ADD_DATA		0x02F3
+#define GRAPHIC_SUSPEND_DECOMP	0x02F4
+#define GRAPHIC_RESUME_DECOMP	0x02F5
+#define GRAPHIC_STOP_DECOMP		0x02F6
+#define GRAPHIC_CONVERT_PIXMAP	0x02F7
+#define GRAPHIC_ABORT_CONVERT	0x02F8
+#define GRAPHIC_NOTIFY			0x02F9
+#define GRAPHIC_CREATE_BATCH	0x02FA
+#define GRAPHIC_PLAY_BATCH		0x02FB
+#define GRAPHIC_CONTINUE_BATCH	0x02FC
+#define GRAPHIC_SUSPEND_BATCH	0x02FD
+#define GRAPHIC_RESUME_BATCH	0x02FE
+#define GRAPHIC_DELETE_BATCH	0x02FF
+#define GRAPHIC_STOP_ALL		0x030D  /* Value from UDS 9_v4.10 */
+#define GRAPHIC_CAPTURE_PIXMAP	0x030E
+#define GRAPHIC_FROM_LAYER		0x030F
+
+#define DVB_SUBTITLE_SETUP			0x0300
+#define DVB_SUBTITLE_START			0x0301
+#define DVB_SUBTITLE_STOP			0x0302
+#define DVB_SUBTITLE_ADD_DATA		0x0303
+#define DVB_SUBTITLE_PAUSE			0x0304
+#define DVB_SUBTITLE_RESUME			0x0305
+#define DVB_SUBTITLE_FLUSH			0x0306
+#define DVB_SUBTITLE_SAVE_OBJECT	0x0307
+#define DVB_SUBTITLE_DISPLAY_PAGE	0x0308
+
+#define DVB_CI_INIT_COM			0x0320
+#define DVB_CI_INFO_CONNECT		0x0321
+#define DVB_CI_SEND_SPDU		0x0322
+#define DVB_CI_CREATE_CONNECT	0x0323
+#define DVB_CI_DELETE_CONNECT	0x0324
+
+#define POD_EXT_CHANNEL_SEND 	0x0325 /* Added since v4.08 (DLI G2 v4.10) */
+#define POD_EXT_CHANNEL_STOP 	0x0326 /* Added since v4.08 (DLI G2 v4.10) */
+
+#define NET_MLOAD_SECTION		0x0330
+#define NET_MLOAD_SECTION_ALL	0x0331
+#define NET_MLOAD_TABLE_LOAD	0x0332
+#define NET_MLOAD_GROUP_LOAD	0x0333
+#define NET_MLOAD_INFO			0x0334
+#define NET_MLOAD_GROUP_ADD		0x0335
+#define NET_MLOAD_GROUP_SUP		0x0336
+#define NET_MLOAD_DESCRIPT		0x0337
+#define NET_MLOAD_DELETE		0x0338
+#define NET_MLOAD_DELETE_ALL	0x0339
+#define NET_MLOAD_LOAD_ABORT	0x033A
+#define NET_MLOAD_DIRECTORY		0x033B
+#define NET_MLOAD_MODULE_LOAD	0x033C
+
+#define NET_MODEM_INFO			0x0340
+#define NET_MODEM_SET			0x0341
+
+#define ANALOG_SM_RESET			0x0350
+#define ANALOG_SM_CHANNEL		0x0351
+#define ANALOG_SM_INFO			0x0352
+
+#define AV_CONTROL_INFO			0x0360
+#define AV_CONTROL_SET			0x0361
+#define AV_CONTROL_WRT			0x0362
+#define AV_CONTROL_SEND			0x0363
+#define AV_CONTROL_DEV_LIST		0x0364 /* DLI G2 v4.11 */
+
+#define OSD_ANALOG_INFO			0x0370
+#define OSD_ANALOG_SET_CONF		0x0371
+#define OSD_ANALOG_GET_CONF		0x0372
+#define OSD_ANALOG_SET_VOL		0x0373
+#define OSD_ANALOG_SET_TIME		0x0374
+#define OSD_ANALOG_SET_TEXT		0x0375
+#define OSD_ANALOG_DEL_TEXT		0x0376
+#define OSD_ANALOG_DISPLAY		0x0377
+
+#define	NET_TUNER_FREQ_INFO			0x0380
+#define	NET_TUNER_DEMOD_INFO		0x0381
+#define	NET_TUNER_SET_SYMBOL		0x0382
+#define	NET_TUNER_GET_SYMBOL		0x0383
+#define	NET_TUNER_AGC_READ			0x0384
+#define	NET_TUNER_BER_READ			0x0385
+#define	NET_TUNER_START_SCANNING	0x0386
+#define	NET_TUNER_NEXT_SCANNING		0x0387
+#define	NET_TUNER_STOP_SCANNING		0x0388
+#define	NET_TUNER_TUNING_INFO		0x0389
+#define	NET_TUNER_TUNING_SET		0x0390
+#define	NET_TUNER_SET_DUAL_SWITCH	0x039A
+#define	NET_TUNER_GET_DUAL_SWITCH	0x039B
+
+/* Added from Cheng Hong */
+/* Device not already implemented.
+#define MAC_MULTICAST_LIST		0x03A0
+*/
+
+/* Added from Cheng Hong */
+/* Device not already implemented.
+#define I2C_CI_INIT_COM			0x03B0
+#define I2C_CI_INFO_CONNECT		0x03B1
+#define I2C_CI_SEND_SPDU		0x03B2
+*/
+
+/* Added from Cheng Hong */
+/* Device not already implemented.
+#define DESCR_INFO				0x03C0
+#define DESCR_PID_INFO			0x03C1
+#define DESCR_START				0x03C2
+#define DESCR_MODIFY			0x03C3
+#define DESCR_STOP				0x03C4
+#define DESCR_CLEAR				0x03C5
+*/
+
+/* Added from Cheng Hong */
+/* Device not already implemented.
+#define MODEM_BIS_SET			0x03D0
+#define MODEM_BIS_DIAL			0x03D1
+#define MODEM_BIS_SEND			0x03D2
+#define MODEM_BIS_DECONNEXION	0x03D3
+*/
+
+#define WIRELESS_INFO 			0x03E0 /* DLI G2 v4.10 */
+#define WIRELESS_INIT 			0x03E1 /* DLI G2 v4.10 */
+#define WIRELESS_SETUP 			0x03E2 /* DLI G2 v4.10 */
+#define WIRELESS_SET_CONTROL 	0x03E3 /* DLI G2 v4.10 */
+#define WIRELESS_SEND 			0x03E4 /* DLI G2 v4.10 */
+#define WIRELESS_STOP 			0x03E5 /* DLI G2 v4.10 */
+
+#define USB_DEVICE_INFO 		0x03F0 /* DLI G2 v4.10 */
+#define USB_GET_DESCRIPT 		0x03F1 /* DLI G2 v4.10 */
+#define USB_SET_DESCRIPT 		0x03F2 /* DLI G2 v4.10 */
+#define USB_SET_CONFIG 			0x03F3 /* DLI G2 v4.10 */
+#define USB_GET_CONFIG 			0x03F4 /* DLI G2 v4.10 */
+#define USB_SET_INTERF 			0x03F5 /* DLI G2 v4.10 */
+#define USB_GET_INTERF 			0x03F6 /* DLI G2 v4.10 */
+#define USB_SET_FEATURE 		0x03F7 /* DLI G2 v4.10 */
+#define USB_GET_STATUS 			0x03F8 /* DLI G2 v4.10 */
+#define USB_REQUEST 			0x03F9 /* DLI G2 v4.10 */
+#define USB_SEND_CTRL 			0x03FA /* DLI G2 v4.10 */
+#define USB_SEND_INTERUP 		0x03FB /* DLI G2 v4.10 */
+#define USB_RECV_INTERUP 		0x03FC /* DLI G2 v4.10 */
+#define USB_SEND_BULK 			0x03FD /* DLI G2 v4.10 */
+#define USB_RECV_BULK 			0x03FE /* DLI G2 v4.10 */
+#define USB_GET_FRAME_NB		0x03FF /* DLI G2 v4.10 */
+#define USB_SEND_ISOCHRO 		0x0400 /* DLI G2 v4.10 */
+#define USB_RECV_ISOCHRO 		0x0401 /* DLI G2 v4.10 */
+#define USB_STOP 				0x0402 /* DLI G2 v4.10 */
+#define USB_ABORT_PIPE 			0x0403 /* DLI G2 v4.10 */
+#define USB_RESET_PIPE 			0x0404 /* DLI G2 v4.10 */
+#define USB_CLEAR_PIPE 			0x0405 /* DLI G2 v4.10 */
+#define USB_HALT_PIPE 			0x0406 /* DLI G2 v4.10 */
+#define USB_SEND_HOST			0x0407 /* DLI CHC v4.15 */
+#define USB_RECV_HOST			0x0408 /* DLI CHC v4.15 */
+
+#define ARIB_SUBTITLE_INFO			0x0410 /* DLI G2 v4.10 */
+#define ARIB_SUBTITLE_SET_CONFIG	0x0411 /* DLI G2 v4.10 */ 
+#define ARIB_SUBTITLE_GET_CONFIG	0x0412 /* DLI G2 v4.10 */ 
+#define ARIB_SUBTITLE_START			0x0413 /* DLI G2 v4.10 */ 
+#define ARIB_SUBTITLE_PAUSE			0x0414 /* DLI G2 v4.10 */ 
+#define ARIB_SUBTITLE_RESUME		0x0415 /* DLI G2 v4.10 */ 
+#define ARIB_SUBTITLE_STOP			0x0416 /* DLI G2 v4.10 */ 
+#define ARIB_SET_RESOLUTION			0x0417 /* DLI G2 v4.11 */ 
+#define ARIB_GET_RESOLUTION			0x0418 /* DLI G2 v4.11 */ 
+
+#define DISK_INFO              0x0420
+#define DISK_RESET             0x0421
+#define DISK_POWER_CHANGE      0x0422
+#define DISK_POWER_INFO        0x0423
+#define DISK_SET_SECURITY      0x0424
+#define DISK_DISABLE_SECURITY  0x0425
+#define DISK_UNLOCK            0x0426
+#define DISK_SET_AV_FEATURE    0x0427
+#define DISK_GET_AV_FEATURE    0x0428
+#define DISK_COMMAND           0x0429
+
+#define CW_INFO				0x0430 /* DLI G2 v4.11 */
+#define CW_SELECT           0x0431 /* DLI G2 v4.11 */
+#define CW_SET_DESCR        0x0432 /* DLI G2 v4.11 */
+#define CW_LOAD_DESCR       0x0433 /* DLI G2 v4.11 */
+#define CW_FLUSH_DESCR      0x0434 /* DLI G2 v4.11 */
+#define CW_DESCR_LIST       0x0435 /* DLI G2 v4.11 */
+#define CW_PID_LIST         0x0436 /* DLI G2 v4.11 */
+#define CW_DEL_DESCR        0x0437 /* DLI G2 v4.11 */
+#define CW_DEL_ALL_DESCR    0x0438 /* DLI G2 v4.11 */
+
+#define CODE_LOADER_SECURE_INFO		0x0440 /* DLI G2 v4.11 */
+#define CODE_LOADER_SET_IMAGE		0x0441 /* DLI G2 v4.11 */
+#define CODE_LOADER_GET_TABLE		0x0442 /* DLI G2 v4.11 */
+#define CODE_LOADER_SET_RLOADER		0x0443 /* DLI G2 v4.11 */
+#define CODE_LOADER_GET_RLOADER		0x0444 /* DLI G2 v4.11 */
+
+
+/* Devices Attributes Constants Definition */
+
+#define GET_EVENT				1
+#define RET_EVENT				0
+
+/* Defines added for MHS */
+#define BACKGROUND_LAYER		0
+#ifndef MPEG_LAYER
+#define MPEG_LAYER				1
+#endif /*MPEG_LAYER*/
+#ifndef GRAPHIC_LAYER
+#define GRAPHIC_LAYER			2
+#endif /*GRAPHIC_LAYER*/
+
+#ifndef VIDEO_LAYER             /* G2 */
+#define VIDEO_LAYER             3
+#endif /*VIDEO_LAYER*/
+
+
+/* Used by PICTURE_SET_LAYER_DISPLAY : BACKGROUND_LAYER and MPEG_LAYER */
+#ifndef BOTH_LAYERS
+#define BOTH_LAYERS				0x0F
+#endif /*BOTH_LAYERS*/
+
+#define LAYER_DISPLAY_ON		1
+#define LAYER_DISPLAY_OFF		0
+
+/* tiling */
+#define NO_TILING				0
+#define TILING_ACTIVE			1
+
+/* resize mode */
+#define NO_RESIZING				0
+#define FACTOR_MODE				1
+#define RECT_MODE				2
+#define X_STEP_MODE				3
+#define Y_STEP_MODE				4
+
+/* Clut Flags */
+#define NO_CLUT					0
+#define NEW_CLUT				1
+#define USED_CLUT				2
+
+/* disposal */  /* G2 */
+#define NO_DISPOSAL_SPECIFIED    0
+#define DO_NOT_DISPOSE           1
+#define RESTORE_BKGCOLOUR        2
+#define RESTORE_PREVIOUS         3
+
+/* usr input */   /* G2 */
+#define USER_INPUT_NOT_EXPECTED  0
+#define USER_INPUT_EXPECTED      1
+
+
+
+/* terminaison, action */   /* G2 */
+#define LAST_PIXMAP             0
+#define CEASE                   1
+#define FIRST_PIXMAP            2
+#define REPEAT                  3
+
+
+
+
+
+/* Used by POINTER device */
+#define MOUSE_TRACKING			0x01
+#define MOUSE_CAPTURE			0x02
+
+#define ABOVE					0x00
+#define BELOW					0x01
+#define TOP  					0x02
+#define BOTTOM					0x03
+
+#define MAX_CURSOR_CLUT_NUMBER	16	
+#define MAX_CURSOR_PIXMAPS		8
+#define MAX_CURSOR_AREA			256
+
+#define ON						0x00
+#define OFF						0x01
+
+#endif /*_MHWDLI_CONSTANTS_H_*/

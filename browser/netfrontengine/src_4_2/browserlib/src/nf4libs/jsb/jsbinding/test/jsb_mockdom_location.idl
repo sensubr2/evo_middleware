@@ -1,0 +1,76 @@
+
+
+[Stringifier=href]
+interface MyLocation {
+    [SecurityPolicyForSet=allAccess]
+    attribute DOMString href;
+    [Progressive, SecurityPolicyForSet=allAccess]
+    attribute DOMString progressive_href;
+    [SecurityPolicy=sameOrigin]
+    void assign(in DOMString url);
+    [SecurityPolicy=allAccess]
+    void replace(in DOMString url);
+};
+
+class jsbFMyLocation: MyLocation {
+    _constructor jsbFMyLocation *(jsbFHostContext *in_hostcontext);
+    sii_inline {
+        jsbFHostContext *fHostContext;
+        jsbFBindString *fHref;
+    };
+};
+
+[IndexGetter, NameGetter]
+interface MySecureArray {
+    attribute unsigned long length;
+};
+
+class jsbFMySecureArray : MySecureArray {
+    _constructor jsbFMySecureArray *(jsbFHostContext *in_hostcontext, sii_word in_length);
+    sii_inline {
+        jsbFHostContext *fHostContext;
+        sii_word fLength;
+    };
+};
+
+[IndexGetter, SecurityPolicyForIndexGetter = allAccess, NameGetter, SecurityPolicyForNameGetter = allAccess]
+interface MyUnsecureArray {
+    [SecurityPolicyForGet = allAccess, SecurityPolicyForSet = allAccess]
+    attribute unsigned long length;
+};
+
+class jsbFMyUnsecureArray : MyUnsecureArray {
+    _constructor jsbFMyUnsecureArray *(jsbFHostContext *in_hostcontext, sii_word in_length);
+    sii_inline {
+        jsbFHostContext *fHostContext;
+        sii_word fLength;
+    };
+};
+
+[Stringifier=href]
+interface MyLocation2 {
+    [Progressive, SecurityPolicyForSet=allAccess]
+    attribute DOMString href;
+};
+
+class jsbFMyLocation2: MyLocation2 {
+    _constructor jsbFMyLocation2 *(jsbFHostContext *in_hostcontext);
+    sii_inline {
+        jsbFHostContext *fHostContext;
+        jsbFBindString *fHref;
+    };
+};
+
+[Stringifier=href]
+interface MyUnsecureLocation {
+    [SecurityPolicyForGet=allAccess]
+    attribute DOMString href;
+};
+
+class jsbFMyUnsecureLocation: MyUnsecureLocation {
+    _constructor jsbFMyUnsecureLocation *(jsbFHostContext *in_hostcontext);
+    sii_inline {
+        jsbFHostContext *fHostContext;
+        jsbFBindString *fHref;
+    };
+};

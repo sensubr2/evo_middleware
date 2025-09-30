@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    AFM refers to AppFrameworkManager afm_interface(CLIENT) in dialserverservice
+    interacts with afm_interface(adaptor) to get the
+    Application list for dial to start/stop/hide and get status.
+    The afm_interface and afm_adapter are generated in build output folder
+-->
+<node name="cisco/AFM/OTTAppServices">
+    <interface name="cisco.AFM.OTTAppServices">
+        <!-- Methods AFM APIs Exposed -->
+        <method name="getAFMState">
+            <arg name="afmStatus" type="s" direction="out"/>
+        </method>
+
+        <method name="reqPreIntOttAppListInfo">
+        </method>
+
+        <method name="startPreIntOttApplication">
+            <arg name="ottAppName" type="s" direction="in"/>
+            <arg name="ottAppData" type="s" direction="in"/>
+            <arg name="launchParamUpdate" type="b" direction="in"/>
+        </method>
+
+        <method name="stopPreIntOttApplication">
+            <arg name="ottAppName" type="s" direction="in"/>
+        </method>
+
+        <method name="hidePreIntOttApplication">
+            <arg name="ottAppName" type="s" direction="in"/>
+        </method>
+
+        <!-- Sigals emitted by AFM adapter -->
+        <signal name="notifyPreIntOttAppList">
+            <arg name="ottAppInfoList" type="s" direction="out"/>
+        </signal>
+
+        <signal name="preIntOttAppStatusChanged">
+            <arg name="ottAppName" type="s" direction="out"/>
+            <arg name="ottAppState" type="s" direction="out"/>
+        </signal>
+
+    </interface>
+
+    <interface name="cisco.AFM.LoggingService">
+        <!-- Methods AFM APIs Exposed -->
+        <method name="isLoggingServiceStarted">
+            <arg type="b" name="serviceStatus" direction="in" />
+        </method>
+
+        <!-- Sigals emitted by AFM adapter -->
+        <signal name="notifyAFMLoggingEvent">
+            <arg name="category" type="s" direction="out" />
+            <arg name="event" type="s"  direction="out" />
+            <arg name="level" type="i" direction="out" />
+            <arg name="msg" type="s" direction="out" />
+        </signal>
+
+    </interface>
+
+</node>

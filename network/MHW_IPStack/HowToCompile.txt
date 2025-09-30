@@ -1,0 +1,94 @@
+1. run cygwin
+
+2 .check that the setz.bat contain the correct path to the IP stack
+run the setz.bat (from a DOS prompt) which map the IP stack folder to z:
+
+3. the first time, run :
+
+3.1 copy the reuse folder into opt under cygwin folder
+
+3.2 find . -name "GNUmakefile" | xargs rm ; //remove all the GNUmakefiles
+3.3 /opt/reuse/.all/Smake/3.XX/bin/Smake3 //build GNUmakefiles according to new location/
+
+
+run smake3 e.g c:\cygwin\opt\reuse\.all\Smake\3.40\bin\smake3
+the smake version is defined in the IPStack/NET/MHWNETWORK/config/projet.def file
+(before running the smake3 check that the line 36 containing "local\dbellaic" is removed)
+
+smake3 from the PL1 version in MHWNETWORK Folder --> Generate the first gnu makefile
+from $ ../../reuse/.all/Smake/3.40-PL1/bin/Smake3.exe   (or 3.40)
+
+Be sure that you are using the make from cygwin - to check type "make -V" 
+
+There are 2 versions of cygwin - one for compiling ip stack and one for compiling hermes.
+use E:\set_ip.bat,set_hermes.bat to change between them.
+
+
+in cygwin :
+cd /cygdrive/e/IPStack/NET/MHWNETWORK/
+
+The building and the object files (.o) and lib files(.a) is made by running
+make SM3ARCH=MULTI405 ONLY=DEBUG|RELEASE
+
+make clean remove all the object file but also the generated file
+so after a clean we have to re-run 'make ONLY=DEBUG' and 'make ONLY=RELEASE'
+
+
+II. HOW to link the IPstack to hermes tree
+1 first time you link
+1.0. update tools.exe by fixing source and destination in IPStack\tools\tools.cpp and copy it 
+1.1 update ethernet driver in hermes-tree (E:\MBOT\hermes_tree\drvs\ethernet)
+1.2 update link.mak in E:\MBOT\hermes_tree\targets\hermes\opentv\make
+   see it for reference
+2. run tools.exe (copies a files from IPStack to the tree)
+
+
+III. How to configure IP address
+Ask an IP from IT with the mac addr of the STB (see hermes manual how to get the mac addr) 
+open control .c in (PROJECT)\hermes_tree\adapt\opentv\control
+change the ip variable (search IFNET_ETHERNET)
+
+
+1. char *mhw_ird_ip_address         = "10.63.15.205"; 
+2. char *mhw_ip_host_mask           = "10.63.15.255"; 
+3. char *mhw_ip_net_mask            = "255.255.254.0"; 
+4. char *mhw_ip_gateway             = "10.63.15.254";
+
+1 - provided by IT (Tzvika Gazit)
+3,4 - same as the pc's
+2 = !(net_mask) OR ip_address
+
+
+
+IV. How to compile hermes
+
+go to E:\MBOT
+1. run setw.bat
+2. use the specific version of cygwin to run hd (ask inbal - xtv clearcase team 	\\ilstore\XTVTeam\cygwin )
+3. run hd d2s for debug to serial  (see hd.bat for changing cygwin place)
+   for only link - run hd_link d2s.
+
+
+V Todo list
+update clearcase team about modification for ip stack
+
+
+--------------------------------------------------------------
+//in my config
+PATH =	C:\STM\ST20R1.9.6\bin;
+	%SystemRoot%\system32;
+	%SystemRoot%;
+	%SystemRoot%\System32\Wbem;
+	C:\Program Files\Rational\ClearCase\bin;
+	C:\Program Files\Rational\common;
+	c:\ghs\mips405;
+	e:\tools
+
+
+(..\hermes_tree\targets\hermes\opentv\make>make)
+
+
+To change from debug to non_debug of IP Stack:
+in E:\MBOT\hermes_tree\targets\hermes\opentv\make
+link.mak change define of NETWORK_DBG debug/non_debug
+

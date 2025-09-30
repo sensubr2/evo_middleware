@@ -1,0 +1,20 @@
+{
+  "id": "http://api.reference/recordingcontentstate.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Recording content  state definitions",
+  "type": "object",
+  "properties": {
+    "recordingContentState": {
+      "type": "string",
+      "enum": [
+        "empty",
+        "partial",
+        "complete"
+      ],
+      "description": "state of the recording (recorded content)"
+    }
+  },
+  "required": [
+    "recordingContentState"
+  ]
+}

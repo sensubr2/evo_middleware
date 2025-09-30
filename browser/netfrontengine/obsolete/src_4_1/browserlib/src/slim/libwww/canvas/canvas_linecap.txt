@@ -1,0 +1,19 @@
+<?signature CNVSLC>
+<?generate-name-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TCanvasLineCapInfo>
+<?dict-hash-size 4>
+
+%#include <slim/libeagle.h>
+% 
+%typedef struct TCanvasLineCapInfo_ TCanvasLineCapInfo;
+%struct TCanvasLineCapInfo_{
+%				TToken   fBase;
+%				slim_int fLineCap;
+%};
+%
+
+butt	SLIM_EAGLE_STROKE_CAP_BUTT
+square	SLIM_EAGLE_STROKE_CAP_SQUARE
+round	SLIM_EAGLE_STROKE_CAP_ROUND

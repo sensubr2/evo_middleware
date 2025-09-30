@@ -1,0 +1,62 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/net/src/Smakefile	$Revision: 1.4 $	$Date: 2004/05/18 12:17:50 $	Canal+Technologies"
+NOP
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwNet\"
+
+MYINCFLAGS=	\
+	$(INC_ROOT)	\
+	$(INC_LEVEL0)
+
+SFE=	\
+	bsd_comp.c \
+	hostcache.c \
+	if.c \
+	if_ethersubr.c \
+	if_fddisubr.c \
+	if_iso88025subr.c \
+	if_loop.c \
+	if_media.c \
+	if_ppp.c \
+	if_sl.c \
+	net_osdep.c \
+	ppp_deflate.c \
+	ppp_tty.c \
+	radix.c \
+	raw_cb.c \
+	raw_usrreq.c \
+	route.c \
+	rtsock.c \
+	intrq.c \
+	slcompress.c
+
+SFI=
+
+SF=	$(SFE) $(SFI)
+
+SFSTATIC=
+
+SFUNUSED=	\
+	bpf_filter.c \
+	if_atmsubr.c \
+	if_arcsubr.c
+
+OF=	$(SF:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SFSTATIC))
+ProtoExport(protofmhwnet.h,$(SFE))
+#endif
+
+Archive(mhwnet,$(OF),NULL,$(SF))
+
+InstallLib(mhwnet)
+
+#if GEN_NET_PROT
+Install(protofmhwnet.h,$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+
+Depend($(SF))
+
+Source(src,$(SF) $(SFUNUSED))

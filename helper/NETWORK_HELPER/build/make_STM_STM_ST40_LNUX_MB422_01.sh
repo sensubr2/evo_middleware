@@ -1,0 +1,3 @@
+#!/bin/sh
+
+sh make.sh STM_STM_ST40_LNUX_MB422_01 NDS_CUNIT=WITHOUT_CUNIT $*

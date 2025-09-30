@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?> 
+  <!DOCTYPE html (View Source for full doctype...)> 
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <title>XHTML Reference Example</title> 
+  <script type="text/javascript">
+
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</script>  
+	<style>
+	a{color:orange;text-decoration:none;font:bold}
+	a:focus{color:cyan}
+	</style>
+  </head>
+ <body bgcolor="#282828" text="orange" onload="applyFocus()">
+   <h1>1.4.3 col test </h1>
+ <table border="1">
+ <colgroup width="100" style="color:blue" span="1">
+  <col span="1" /> 
+  <col span="2" width="200" style="color:red" /> 
+  <col span="1" /> 
+  </colgroup>
+ <tr>
+  <td rowspan="1" colspan="1">cell 1-1</td> 
+  <td rowspan="1" colspan="1">cell 1-2</td> 
+  <td rowspan="1" colspan="1">cell 1-3</td> 
+  <td rowspan="1" colspan="1">cell 1-4</td> 
+  </tr>
+ <tr>
+  <td rowspan="1" colspan="1">cell 2-1</td> 
+  <td rowspan="1" colspan="1">cell 2-2</td> 
+  <td rowspan="1" colspan="1">cell 2-3</td> 
+  <td rowspan="1" colspan="1">cell 2-4</td> 
+  </tr>
+ <tr>
+  <td rowspan="1" colspan="1">cell 3-1</td> 
+  <td rowspan="1" colspan="1">cell 3-2</td> 
+  <td rowspan="1" colspan="1">cell 3-3</td> 
+  <td rowspan="1" colspan="1">cell 3-4</td> 
+  </tr>
+  </table>
+  	<br> </br>
+
+	Return to <a id="prevId" HREF="index.htm">Previous Index</a>
+  </body>
+  </html>

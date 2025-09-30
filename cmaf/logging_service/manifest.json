@@ -1,0 +1,20 @@
+{
+    "package-id":"Logging_Service",
+    "package-version": "1.0",
+    "package-name": "Logging_Service",
+    "package-type": "CORE",
+    "version": "1",
+    "description": "Native CMAF Service",
+    "manifest-version": "2.0",
+    "program":"Logging_Service",
+    "monitor":"false",
+
+    "services":[
+        {
+            "id":"Logging_Service",
+            "mime-type":"application/vnd.cisco.vss.qt",
+            "onstart-timeout":"180"
+        }
+    ]
+}
+

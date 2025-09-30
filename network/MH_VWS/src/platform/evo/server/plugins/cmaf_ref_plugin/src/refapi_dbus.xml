@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<node name="/com/cisco/vss/RefApiService">
+    <interface name="com.cisco.vss.RefApiService">
+        <method name="receive">
+            <arg name="method" direction="in" type="s"/>
+            <arg name="uri" direction="in" type="s"/>
+            <arg name="payload" direction="in" type="s"/>
+            <arg name="contextIn" direction="in" type="s"/>
+        </method>
+        <signal name="answer">
+            <arg name="context" direction="out" type="s"/>
+            <arg name="httpReturnCode" direction="out" type="i"/>
+            <arg name="payload" direction="out" type="s"/>
+        </signal>
+    </interface>
+</node>

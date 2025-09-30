@@ -1,0 +1,45 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+ <head>
+  <title> Page shows PNG Image </title>
+ </head>
+<script>
+ var i=0;
+ var timer;
+ var begin;
+ 
+function time(){
+var monDiv = document.getElementById("PNGImage");
+   end = new Date();
+   alert("Duration:" + (end-begin) + " ms");   
+  clearInterval(timer);
+ 
+}
+
+
+function starttime() 
+{
+ begin = new Date();
+ timer = setInterval(time, 10); 
+}
+
+ 
+</script>
+ <body onLoad="starttime()">
+<pre id="log">Log:</pre>
+<script>
+  var worker = new SharedWorker('WebWorker.js');
+  var log = document.getElementById('log');
+  worker.port.onmessage = function(e) {
+   log.textContent += '\n' + e.data;
+  }
+</script>
+
+<div id="PNGImage">
+	<p> Opens a Page with a PNG image</p>  
+	<img src="Vigneshji.PNG" alt="Vigneshji" height="200 px" width="200 px" />
+</div><br/><br/>
+<iframe src="PNGImage.html"></iframe>
+
+ </body>
+</html>

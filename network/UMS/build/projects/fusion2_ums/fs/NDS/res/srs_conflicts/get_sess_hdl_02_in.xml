@@ -1,0 +1,4 @@
+<u:X_NDS_GetBookingConflictSessionHandle xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<RecordScheduleID>RSS:00001A2B</RecordScheduleID>
+<RecordTaskID>RT:0000AB7C</RecordTaskID>
+</u:X_NDS_GetBookingConflictSessionHandle>

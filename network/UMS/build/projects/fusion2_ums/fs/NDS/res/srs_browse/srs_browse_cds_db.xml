@@ -1,0 +1,135 @@
+<database>
+  <container_list>
+    <container>
+      <testcases>
+        <getlocatedobject testcase_id="1" status="no_such_object" />
+      </testcases>	
+      <name>EPG</name>
+      <item_list>
+        <item restricted="1" locator="locator:1:5:1:0:1:1:2">
+          <properties>
+            <dc:title>BBC Lunchtime News</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>101</upnp:programID>
+            <upnp:channelNr>1</upnp:channelNr>
+          </properties>
+        </item>
+        <item restricted="1" locator="locator:1:5:1:0:3:3:3">
+          <properties>
+            <dc:title>Star Trek</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>151</upnp:programID>
+            <upnp:channelNr>2</upnp:channelNr>
+          </properties>
+        </item>
+      </item_list>
+    </container>
+    <container>
+      <name>TUNER</name>
+      <item_list>
+        <item restricted="1" locator="locator:1:3:4:0:4:1">
+          <properties>
+            <dc:title>BBC1 HD</dc:title>
+            <upnp:class>object.item.videoItem.videoBroadcast</upnp:class>
+            <upnp:channelID>134</upnp:channelID>
+            <upnp:channelNr>1</upnp:channelNr>
+            <dc:description>BBC1 in High Definition</dc:description>
+          </properties>
+        </item>
+      </item_list>
+    </container>  
+    <container>
+      <name>PVR</name>
+      <item_list>
+        <item restricted="1" locator="1">
+          <properties>
+            <dc:title>BBC Lunchtime News</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>1969</upnp:programID>
+          </properties>
+        </item>        
+        <item restricted="1" locator="2">
+          <properties>
+            <dc:title>BBC Lunchtime News</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>1966</upnp:programID>
+          </properties>
+        </item>        
+        <item restricted="1" locator="3">
+          <properties>
+            <dc:title>Dr Who</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>4623</upnp:programID>
+          </properties>
+        </item>
+        <item restricted="1" locator="4">
+          <properties>
+            <dc:title>Dr Who</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>9564</upnp:programID>
+          </properties>
+        </item>
+        <item restricted="1" locator="5">
+          <properties>
+            <dc:title>Dr Who</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>3974</upnp:programID>
+          </properties>
+        </item>
+        <item restricted="1" locator="20">
+          <properties>
+            <dc:title>Top Gear</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>456</upnp:programID>
+          </properties>
+        </item>
+        <item restricted="1" locator="21">
+          <properties>
+            <dc:title>Eastenders</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>1971</upnp:programID>
+          </properties>
+        </item>        
+        <item restricted="1" locator="32">
+          <properties>
+            <dc:title>The Apprentice</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>1966</upnp:programID>
+          </properties>
+        </item>        
+        <item restricted="1" locator="45">
+          <properties>
+            <dc:title>X Factor</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>1966</upnp:programID>
+          </properties>
+        </item>                
+        <item restricted="1" locator="50">
+          <properties>
+            <dc:title>Star Wars</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>1978</upnp:programID>
+          </properties>
+        </item>        
+        <item restricted="1" locator="55">
+          <properties>
+            <dc:title>Star Trek</dc:title>
+            <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+            <upnp:programID>2001</upnp:programID>
+          </properties>
+        </item>        
+      </item_list>
+    </container>
+    <container>
+      <name>RBUF</name>
+      <item_list>
+        <item restricted="1" locator="12121">
+          <properties>
+            <dc:title>The Apprentice</dc:title>
+            <upnp:class>object.item.videoItem.videoProgram</upnp:class>
+          </properties>
+        </item>
+      </item_list>
+    </container>  
+  </container_list>
+</database>

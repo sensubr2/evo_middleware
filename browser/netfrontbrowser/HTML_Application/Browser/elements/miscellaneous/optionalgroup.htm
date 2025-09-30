@@ -1,0 +1,50 @@
+<html>
+<head>
+<title>optionalgroup</title>
+
+<SCRIPT TYPE="text/javascript">
+
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+
+function handleError(message, url, line, type)
+{
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</head>
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.13.10. HTML Tags  OPTIONALGROUP</H1>
+
+<select>
+  <optgroup label="Swedish Cars" >
+    <option value="volvo">Volvo</option>
+    <option value="saab">Saab</option>
+  </optgroup>
+  <optgroup label="German Cars" id="optId" class="NDS" title="option" dir="rtl" style="color:blue">
+    <option value="mercedes">Mercedes</option>
+    <option value="audi">Audi</option>
+  </optgroup>
+</select>
+ <P>Return to <A id="prevId" HREF="index.htm">Previous Index</A></P>
+</body>
+</html>

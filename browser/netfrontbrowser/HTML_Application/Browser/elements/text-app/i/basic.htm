@@ -1,0 +1,47 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 04/11/2002
+	FILE: basic.htm
+	PURPOSE: Testing I tag
+	ADDITIONAL INFO: -
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+.NDS {color:green;}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.4.11.1. Basic Tag </H1>
+
+<P>This page tests whether the I tag is supported "as is". If it is, the text below will be displayed in italics. 
+It is important to note that it is not necessarily a failed test if the text below isn't displayed in italics. 
+Refer to the relevant test case for the expected output.</P>
+
+<FONT COLOR="#FFFF00">
+<P>
+<I>Here is some text inside &lt;I&gt; containers</I>
+</P>
+</FONT>
+
+<I id="iId" class="NDS" title="iTalics" dir="rtl" style="width:300; position:absolute">Here is some text inside &lt;I&gt; containers with direction and style</I>
+
+<br>
+<br>
+<br>
+
+<P>Return to <A id="prevId" HREF="index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

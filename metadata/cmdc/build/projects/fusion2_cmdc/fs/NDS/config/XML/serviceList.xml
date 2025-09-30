@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="services.xsd" generated="2012-02-13T16:59:27">
+<Service>
+<id>s24</id>
+<name>StarKannada</name>
+<offerIdList>127, 128, 129</offerIdList>
+<description>Kannada Movies</description>
+<provider>StarNetwork</provider>
+<logicalChannelNumber>13</logicalChannelNumber>
+<channel>dvb://1.2.3</channel>
+<runningStatus>true</runningStatus>
+<drmProtected>true</drmProtected>
+<scheduleAvailable>false</scheduleAvailable>
+<nowNextAvailable>true</nowNextAvailable>
+<hidden>false</hidden>
+<catchupAvailable>false</catchupAvailable>
+<storeAvailable>false</storeAvailable>
+<relatedRecommendationsAvailable>false</relatedRecommendationsAvailable>
+<recordControl>avOnly</recordControl>
+<replayControl>avFirst</replayControl>
+<type>Type1</type>
+<media>28</media>
+<genres>
+<id>127</id>
+<type>genretype1</type>
+</genres>
+<serviceDeliveries>
+<uri>http://sd1</uri>
+<restartType>window</restartType>
+<restartWindow>1</restartWindow>
+<type>multicast</type>
+<mode>mpegdashabr</mode>
+<addrType>ipv6ssm</addrType>
+<groupAddr>IPv4: aaa.bbb.ccc.ddd</groupAddr>
+<sourceAddr>IPv6: x:x:x:x:x:x:x:x</sourceAddr>
+<port>8081</port>
+<externalServiceId>extservid1</externalServiceId>
+</serviceDeliveries>
+
+<operatorSpecific>2</operatorSpecific>
+<countryOfOrigin>IND</countryOfOrigin>
+<store>planetm</store>
+
+<restartAvailable>true</restartAvailable>
+<adult>false</adult>
+<cdvrAvailable>true</cdvrAvailable>
+<streamingPolicy>policy1</streamingPolicy>
+<isPlayable>true</isPlayable>
+<serviceEquivalenceKey>serviceEquivalenceKey1</serviceEquivalenceKey>
+
+
+<serviceNDSDRMAttributes>
+<currencySymbol>USD</currencySymbol>
+<isBundle>false</isBundle>
+<isDrmFree>true</isDrmFree>
+<isIppv>false</isIppv>
+<isIsu>true</isIsu>
+<isOppv>false</isOppv>
+<isSubscription>true</isSubscription>
+<price>23400</price>
+<hasFecm>false</hasFecm>
+</serviceNDSDRMAttributes>
+<timeShiftAvailable>true</timeShiftAvailable>
+</Service>
+</dataroot>

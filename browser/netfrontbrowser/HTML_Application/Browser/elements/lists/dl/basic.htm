@@ -1,0 +1,43 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 04/11/2002
+	FILE: basic.htm
+	PURPOSE: Testing DL Tag
+	ADDITIONAL INFO: -
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+.NDS{color:green;}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.12.2.2. Basic Tag </H1>
+
+<P>This page tests the use of the DL tag to create definition lists. The definition (DD tag) should be slightly 
+indented from the term (DT tag).</P>
+
+<DL id="dlId" class="NDS" title="DL" dir="rtl" style="width:300;>
+	<DT ">Term 1</DT>
+		<DD>Definition 1</DD>
+	<DT>Term 2</DT>
+		<DD>Definition 2</DD>
+	<DT>Term 3</DT>
+		<DD>Definition 3</DD>
+</DL>
+
+<P>Return to <A id="prevId" HREF="index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

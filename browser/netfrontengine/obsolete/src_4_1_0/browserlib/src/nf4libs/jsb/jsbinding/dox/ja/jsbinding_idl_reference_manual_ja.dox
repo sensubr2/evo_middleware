@@ -1,0 +1,189 @@
+﻿/* -*- mode: c; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * vim: set sw=4 et :
+ *
+ * Copyright(c) 2009-2010 ACCESS CO., LTD. All rights reserved.
+ *
+ */
+
+/**
+@defgroup jsbinding_idl_reference_manual idlリファレンスマニュアル
+@ingroup jsbinding
+
+@section jsbinding_idl_reference_manual idlリファレンスマニュアル
+idl ファイルの文法について記述する
+
+@subsection jsbinding_idl_reference_manual_syntax 文法
+idl ファイルに記述できるもの
+- import
+- sii_inline{} or sii_inline{{}}
+- typedef
+- interface
+- class
+
+@subsection jsbinding_idl_reference_manual_import import
+- 別の idl ファイルをインポートするときに使用する
+- idl ファイルの先頭に記述する
+- [制限] test ディレクトリに置かれた idl ファイルをインポートすることはできない
+- 使用例
+@verbatim
+import "niv_domcore.idl";
+@endverbatim
+
+@subsection jsbinding_idl_reference_manual_global_inline トップレベルの sii_inline
+sii_inline 内部の文字列がヘッダファイルの先頭に挿入される
+- 関数宣言などを記述する場合、必要に応じて SII_BEGIN_C_LINKAGE/SII_END_C_LINKAGE で囲う
+- struct の定義など {} が含まれる文字列を記述する場合、字句解析のエラーを避けるため sii_inline{{}} を使用する
+
+@subsection jsbinding_idl_reference_manual_typedef typedef
+
+@subsection jsbinding_idl_reference_manual_interface interface
+interface の宣言
+
+@verbatim
+interface MyInterface [: BaseInterface[, ...]] {};
+@endverbatim
+
+interface 内に記述できるもの
+- attribute
+- method
+- const
+- _native
+
+@subsection jsbinding_idl_reference_manual_class class
+class の宣言
+
+@verbatim
+class nivFMyClass [: BaseInterface[, ...]] [< nivFBaseClass[, ...]] {};
+@endverbatim
+- [制限] ベースインターフェースかベースクラスかどちらかを指定する必要がある
+
+class 内に記述できるもの
+- _constructor
+- _native
+- sii_inline{} or sii_inline{{}}
+- override
+- _attach
+- _require
+
+@subsection jsbinding_idl_reference_manual_attribute attribute
+属性を宣言する
+
+@subsection jsbinding_idl_reference_manual_method method
+メソッドを宣言する
+
+@subsection jsbinding_idl_reference_manual_const const
+- 10進整数, 16進整数
+- [制限]8進整数は非対応
+
+@subsection jsbinding_idl_reference_manual_constructor _constructor
+- http://hqweb1.access.co.jp/hq/nfbinfo/xoops/modules/nf4devwiki/?ReviewWiki%2FNF4Task%2F0108406
+
+@subsection jsbinding_idl_reference_manual_native _native
+ネイティブ言語(C 言語)から呼び出すためのメソッドを宣言する
+
+@subsection jsbinding_idl_reference_manual_class_inline クラス内の sii_inline
+class にネイティブ言語のメンバを追加する
+
+@subsection jsbinding_idl_reference_manual_override override
+基底クラスで実装されたメソッドを override する
+- 指定対象
+ - 基底クラスの attribute, method, _native
+- 別名が指定されたメソッドに対して override を使用する場合、別名の方を指定する
+
+@subsection jsbinding_idl_reference_manual_attach _attach
+基底クラスで実装されたメソッドに処理を追加する
+- 指定対象
+ - [ConflictResolution=BaseToDerived] を指定した _native
+- override とは異なり、基底クラスのメソッドの振る舞いを変更することはできない
+
+@subsection jsbinding_idl_reference_manual_require _require
+メソッド(もしくはアトリビュート)の実装を派生クラスに要求する
+- 指定対象
+ - 基底クラスの attribute, method, _native
+ - 基底クラスで _require が指定されたメソッドに対して、さらに _require を指定してもよい
+- PolymorphicName で別名が指定されたメソッドに対して _require を使用する場合、別名の方を指定する
+- [未定]基底クラスで実装されたメソッドに対して _require を指定したときの挙動は定義されていない
+- [未定]override と組み合わせたときの挙動は定義されていない
+
+- 使用例
+@verbatim
+interface Require1A {
+    long foo();
+};
+
+class nivFRequire1A : Require1A {
+    _require foo;
+};
+
+class nivFRequire1B < nivFRequire1A {
+    /* nivFRequire1B implements foo(). */
+};
+@endverbatim
+
+@subsection jsbinding_idl_reference_manual_annotation Annotation(Extented attribute)
+
+@subsubsection jsbinding_idl_reference_manual_annotation_progressive [Progressive]
+Progressive 処理をしたいメソッドに指定する
+- 指定対象
+ - attribute, method
+- 使用例
+@verbatim
+interface Node {
+  [Progressive]
+  Node appendChild(in Node newChild) raises(DOMException);
+};
+@endverbatim
+
+@subsubsection jsbinding_idl_reference_manual_annotation_polymorphicname [PolymorphicName=<identifier>]
+メソッドに対して、ネイティブ言語から使用するための別名を指定する。ネイティブ言語がメソッドのオーバーロードに対応していない場合に使用する
+
+- 指定対象
+ - method
+- 使用例
+@verbatim
+interface HTMLDocument {
+  [PolymorphicName=open2]
+  HTMLDocument open(in DOMString type, in DOMString replace);
+  [PolymorphicName=open4]
+  WindowProxy open(in DOMString url, in DOMString name, in DOMString features, in boolean replace);
+};
+@endverbatim
+
+@subsubsection jsbinding_idl_reference_manual_annotation_securitypolicy [SecurityPolicy=noAccess|sameOrigin|allAccess]
+SecurityPolicy を指定する
+- 指定対象
+ - attribute, method
+- 値
+ - noAccess
+  - 常に操作を禁止
+ - sameOrigin(デフォルト値)
+  - same origin policy に従う
+ - allAccess
+  - 常に操作を許可
+
+- 使用例
+@verbatim
+interface MyGlobalObject {
+    [SecurityPolicy=noAccess]
+    void noAccess();
+    [SecurityPolicy=sameOrigin]
+    void sameOrigin();
+    [SecurityPolicy=allAccess]
+    void allAccess();
+};
+@endverbatim
+
+@subsubsection jsbinding_idl_reference_manual_annotation_conflictresolution [ConflictResolution=Manual|BaseToDerived]
+メソッドを継承した結果、同名のメソッドが存在したときの処理の仕方を指定する
+
+- 指定対象
+ - _native
+- 値
+ - Manual(デフォルト値)
+  - 手動で修正する
+ - BaseToDerived
+  - 基底クラスから派生クラスの順にメソッドを呼び出す
+  - 戻り値に関わらず全クラスのメソッドを呼び出す
+  - [制限]戻り値が SII_E_OK or SII_E_NOMEM のメソッドのみ対応。どれか１つのメソッドが SII_E_NOMEM を返せばメソッド全体の戻り値も SII_E_NOMEM を返す
+
+ */

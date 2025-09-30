@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+ <include_path name=""/>
+ <baseset name="BASESET">
+  <file name="diag.cfg">
+   <section name="OVERRIDDEN_VALUES">
+    <key name="TRACE_LEVEL_CMDC_HEP" type="STRING" value="AFEWM">
+    </key>
+   </section>
+  </file>
+  <file name="cmdc_hep.cfg">
+   <section name="MEMORY_CONFIGURATION">
+    <key name="POOL_NAME" type="STRING" value="CMDC_HEP Pool">
+    </key>
+    <key name="POOL_SIZE" type="INTEGER" value="32768">
+    </key>
+    <key name="POOL_FLAGS" type="INTEGER" value="0">
+    </key>
+   </section>
+   <section name="SYSTEMUTIL_THREAD">
+    <key name="CMDC_HEP_HTTP_RESPONSE_THREAD_NAME" type="STRING" value="CMDC_HEP_HTTP_RESPONSE_THREAD">
+    </key>
+    <key name="CMDC_HEP_HTTP_RESPONSE_THREAD_STACKSIZE" type="INTEGER" value="16384">
+    </key>
+    <key name="CMDC_HEP_HTTP_RESPONSE_THREAD_PRIO" type="INTEGER" value="5">
+    </key>
+   </section>
+   <section name="CMDC_HEP_RESPONSE">
+    <key name="CMDC_HEP_HTTP_RESPONSE_TIMEOUT" type="INTEGER" value="90">
+    </key>
+   </section>
+   <section name="CMDC_HEP_REQUEST">
+    <key name="CMDC_HEP_HTTP_REQUEST_CONNECT_TIMEOUT" type="INTEGER" value="10">
+    </key>
+   </section>
+  </file>
+ </baseset>
+ <profiles>
+  <profile name="BSKYB_HD_PVR">
+  </profile>
+  <profile name="SKIT_HD_PVR">
+  </profile>
+  <profile name="SKYD_HD_PVR">
+  </profile>
+  <profile name="UPC_GATEWAY">
+  </profile>
+ </profiles>
+ <builds>
+ </builds>
+</fusion_config_database>

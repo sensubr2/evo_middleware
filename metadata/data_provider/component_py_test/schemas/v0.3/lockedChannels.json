@@ -1,0 +1,11 @@
+{
+	"id": "lockedChannels.json",
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Schema for retrieving the locked channel list from settings.  A list of channel IDs and logical channel numbers",
+	
+	"type": "array",
+	"items" : {
+		"type" : "object",
+		"$ref": "lockedChannel.json"    
+	 }
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xsi:noNamespaceSchemaLocation="Credit.xsd" generated="2011-11-23T14:00:49">
+<Credit>
+<id>1</id>
+<classification>classi1</classification>
+<personTitle>perTitle</personTitle>
+<personGivenName>hisGivenName</personGivenName>
+<personFamilyName>family</personFamilyName>
+<organisation>NDS</organisation>
+<media>1</media>
+</Credit>
+<Credit>
+<id>2</id>
+<classification>urn:tva:metadata:cs:TVARoleCS:2005:ACTOR</classification>
+<personTitle>Title2</personTitle>
+<personGivenName>giveName2</personGivenName>
+<personFamilyName>family2</personFamilyName>
+<organisation>GOOGLE</organisation>
+<media>1</media>
+<contributorId>cid</contributorId>
+</Credit>
+</dataroot>

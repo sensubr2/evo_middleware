@@ -1,0 +1,27 @@
+Description:
+------------
+This utility module is required for supporting IPC using shared memory in Android environment.
+
+Steps to build the source:
+--------------------------
+1) copy this entire folder (android_shm) into AOSP => <aosp_root_dir>/external/android_shm
+2) make sure to initialise the AOSP enviroment before building the module
+   i.e., => $source ./build/envsetup.sh && lunch BCM97252SSAT-eng
+3) change directory to android_shm module ($cd <aosp_root_dir>/external/android_shm)
+4) build the module => $mm -B
+4) the output will be generated in the respective folders as:
+    Example executables
+    a. <aosp_root_dir>/out/target/product/bcm_platform/obj/EXECUTABLES/exampleclient_intermediates/LINKED
+    b. <aosp_root_dir>/out/target/product/bcm_platform/obj/EXECUTABLES/exampleclient2_intermediates/LINKED
+    c. <aosp_root_dir>/out/target/product/bcm_platform/obj/EXECUTABLES/exampleserver_intermediates/LINKED
+    Library STATIC/SHARED
+    a. <aosp_root_dir>/out/target/product/bcm_platform/obj/SHARED_LIBRARIES/libnativeashmem_intermediates/LINKED
+5) once the module is built, copy the library to respective path in the project buildtree.
+
+Note:
+-----
+1) The module make file (Android.mk) contains debug macro (__DEBUG), which has following effect
+    if __DEBUG=1,
+        the module shall be built without validating the ownership of the shared memory access.
+    if __DEBUG=0,
+        the module shall have the funcationality to validate the package_name in both server & client so that the thirdparty cannot hijack the shared memory.

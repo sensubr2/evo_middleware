@@ -1,0 +1,99 @@
+#!/usr/local/bin/python
+import os
+from stat import *
+import sys
+import ConfigParser
+import subprocess
+import shutil
+
+def mklink(src,trg):
+    try:
+        os.remove(trg)
+    except:
+        ''' ignore '''
+        pass
+    os.symlink(src, trg)    
+
+dist=sys.argv[1]
+dist_mw=None
+
+for mw in ['mha','fusion']:
+    if dist in os.listdir('../env/'+mw+'/src'):
+        dist_mw=mw
+        break
+
+if dist_mw is None:
+    print 'Unknown dist: ', sys.argv[1]
+    quit()
+
+print 'Found MW:', dist_mw
+
+print 'linking MW into tree'
+mklink('../../../env/'+dist_mw,'components/darwin_system_platform_components/panorama_agent')
+
+build_dir=dist+'_build_out'
+print 'creating build dir:', build_dir
+try:
+    os.mkdir(build_dir)
+except:
+    pass
+    
+mklink(build_dir, 'build_out')
+
+try:
+    os.remove('make_test.sh')
+except:
+    pass
+
+try:
+    os.remove('make_del.sh')
+except:
+    pass
+
+print 'generating make_test.sh'
+bld_test_sh = open('make_test.sh', 'w')
+os.fchmod(bld_test_sh.fileno(), S_IRWXU|S_IRGRP|S_IXGRP|S_IROTH|S_IXOTH)
+bld_test_sh.write('#!/bin/bash\n')
+bld_test_sh.write('#BEWARE this file will be removed once configure is called!\n')
+bld_test_sh.write('''make NDS_BUILD_ROOT="$PWD/build_out" NDS_BUILD_TYPE=debug NDS_PLATFORM="NDS_INTEL_X86_NATIVE" NDS_BUILD_PROJECT=pan_bld PAN_DATA_MODEL=%s PAN_MW=%s\n'''%(dist,dist_mw.upper()))
+bld_test_sh.close()
+
+platforms=''
+cfg_file='../proj/'+dist+'/build_options.cfg'
+config = ConfigParser.RawConfigParser()
+config.read(cfg_file)
+try:
+    platforms=config.get('del','platforms')
+except:
+    print 'couldn\'t find',cfg_file
+
+if len(platforms) != 0:
+    print 'generating make_del.sh with platforms:', platforms
+    bld_del_sh = open('make_del.sh', 'w')
+    os.fchmod(bld_del_sh.fileno(), S_IRWXU|S_IRGRP|S_IXGRP|S_IROTH|S_IXOTH)
+    bld_del_sh.write('''#!/bin/bash
+
+#pick build version from Clearcase baseline, specify other if needed
+STR=`cleartool lsstream -fmt "%Xn"`
+BL=`cleartool lsbl -com PANORAMA_AGENT@/vobs/STB_CONNECTIVITY_PROJECTS/ -stream $STR -s | tail -1`
+BL=${BL#PANORAMA_AGENT_}
+BL=${BL%_`cleartool lsstream -s`}
+''')
+
+    bld_del_sh.write('for PLATF in %s\ndo\n'%platforms)
+    bld_del_sh.write('for BLD_T in debug release\ndo\n')
+    make_cmd='''make NDS_BUILD_ROOT="$PWD/build_out" NDS_BUILD_TYPE=$BLD_T NDS_PLATFORM=$PLATF '''
+    make_cmd+='''LOCAL_COMPONENTS:=darwin_system_platform_components/panorama_agent/src/ NDS_BUILD_PROJECT=pan_bld '''
+    make_cmd+='PAN_DATA_MODEL=%s PAN_MW=%s '%(dist,dist_mw.upper())
+    make_cmd+='PAN_BUILD_VER=%s_${BL}_${BLD_T} '%dist.upper()
+    bld_del_sh.write(make_cmd + '\n')
+    bld_del_sh.write('RV=$?\n')
+    bld_del_sh.write('''if [[ $RV != 0 ]] ; then exit $RV ; fi\n''')
+    bld_del_sh.write('LIB_P=del/%s/$BL/$PLATF/lib/$BLD_T\n'%dist)
+    bld_del_sh.write('mkdir -vp $LIB_P\n')
+    bld_del_sh.write('''cp `find build_out/$PLATF/ -name "panorama_agent"`/src/${BLD_T}/libpanorama_agent.a $LIB_P/\n''')
+    bld_del_sh.write('done\ndone\n')
+    bld_del_sh.write('cp -rLv components/darwin_system_platform_components/panorama_agent/inc del/%s/$BL/\n'%dist)
+    bld_del_sh.close()
+
+    

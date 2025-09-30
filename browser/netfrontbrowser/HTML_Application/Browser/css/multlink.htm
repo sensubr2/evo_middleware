@@ -1,0 +1,40 @@
+<html>
+
+<head>
+<title>Multiple linked external style sheets</title>
+<link rel="stylesheet" id="tagId" title="Multiple linked" type="text/css" href="tagbasic.css" media="tv" style="color:green" >
+<link rel="stylesheet" type="text/css" href="multlink.css">
+<link rel="stylesheet" type="text/css" href="cssprops.css" media="PROJECTOR" style="color:green">
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+</STYLE>
+</head>
+
+<body bgcolor="#282828" text="orange" link="#FFCC00" alink="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<h1>1.2.2 Multiple Linked External Stylesheets</h1>
+
+<p>This page contains multiple links to external style sheets. Normally the
+last referenced style sheet will be used unless one with a more suitable media type
+is found i.e. &quot;MEDIA=TV&quot; or &quot;MEDIA=SCREEN&quot;.  If no media type
+is specified then the style sheet is assumed to be for &quot;TV&quot; or
+&quot;SCREEN&quot;.</p>
+
+<p>The last linked style sheet for this page has the media type set to
+&quot;PROJECTOR&quot;.  Hence the second from last stylesheet will be used
+which has no media type set.  This should cause all paragraph text to be coloured
+red.</p>
+
+<p>
+<br>
+<a id="prevId" href="index.htm">Return to index</a><br>
+<br>
+</p>
+</body>
+</html>

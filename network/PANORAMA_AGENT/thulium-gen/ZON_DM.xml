@@ -1,0 +1,1347 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dm:document xmlns:dm="urn:broadband-forum-org:cwmp:datamodel-1-0"
+             xmlns:dmr="urn:broadband-forum-org:cwmp:datamodel-report-0-1"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:msxsl="urn:schemas-microsoft-com:xslt"
+             xsi:schemaLocation="urn:broadband-forum-org:cwmp:datamodel-1-0 cwmp-datamodel-1-0.xsd urn:broadband-forum-org:cwmp:datamodel-report-0-1 cwmp-datamodel-report.xsd"
+             spec="http://www.nds.com/schemas/cwmp/ZON_Model"><!--
+	Import named types defined in TR-106
+	--><import file="tr-106-1-0-types.xml" spec="urn:broadband-forum-org:tr-106-1-0">
+      <dataType name="IPAddress"/>
+      <dataType name="MACAddress"/>
+   </import>
+   <!--
+  Import standard components and base data model
+  --><import file="tr-106-1-0.xml" spec="urn:broadband-forum-org:tr-106-1-0">
+      <component name="_DeviceInfo" ref="DeviceInfo"/>
+      <model name="Device:1.0"/>
+   </import>
+   <!--
+	
+	Model definition - generated for ZON_Model v.--><model name="X_NDS_COMDevice:1.0">
+      <object name="Device." access="readOnly" minEntries="1" maxEntries="1">
+         <description>Top-level object of data model</description>
+      </object>
+      <object name="Device.DeviceInfo."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>For TR-181i1 Device:1 Baseline:1 profile compliance</description>
+         <component ref="DeviceInfo"/>
+      </object>
+      <object name="Device.ManagementServer."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>For TR-181i1 Device:1 Baseline:1 profile compliance</description>
+         <component ref="ManagementServer"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>Top-level object for STB monitoring and management parameters defined by NDS</description>
+         <parameter name="HardDiskNumberOfEntries" access="readOnly">
+            <description>Number of HardDisk objects, one for each Hard Disk
+(Currently only the Primary hard disk is supported, so this parameter will never be more than 1)</description>
+            <syntax>
+               <unsignedInt/>
+            </syntax>
+         </parameter>
+         <parameter name="LANNumberOfEntries" access="readOnly">
+            <description>Number of LAN objects, one for each local network interface</description>
+            <syntax>
+               <unsignedInt/>
+            </syntax>
+         </parameter>
+         <parameter name="LEDNumberOfEntries" access="readOnly">
+            <description>Number of LEDs being reported</description>
+            <syntax>
+               <unsignedInt/>
+            </syntax>
+         </parameter>
+         <parameter name="RFTunerNumberOfEntries" access="readOnly">
+            <description>Number of RFTuner objects, one for each RF tuner</description>
+            <syntax>
+               <unsignedInt/>
+            </syntax>
+         </parameter>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.AMSConfig."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>AMS Configuration</description>
+         <component ref="AMSConfig"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.AVSettings."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>AV Settings</description>
+         <component ref="AVSettings"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.CA."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>Conditional Access parameters</description>
+         <component ref="CA"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.CA.SmartCard."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>Smart card parameters</description>
+         <component ref="CASmartCard"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.CableModem."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>CableModem parameters</description>
+         <component ref="CableModem"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.DebugLogsConfig."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>Debug Logs Configuration</description>
+         <component ref="DebugLogsConfig"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.EPGSettings."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>Settings related to UI</description>
+         <component ref="EPGSettings"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.HDCP."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>HDCP parameters</description>
+         <component ref="HDCP"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.HDMI."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>HDMI parameters</description>
+         <component ref="HDMI"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.HardDisk.{i}."
+              access="readOnly"
+              minEntries="0"
+              maxEntries="unbounded"
+              numEntriesParameter="HardDiskNumberOfEntries">
+         <description>Hard Disk parameters</description>
+         <component ref="HardDisk"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.HeadendServices."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>Status of CPE interfaces with HE</description>
+         <component ref="HeadendServices"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.LAN.{i}."
+              access="readOnly"
+              minEntries="0"
+              maxEntries="unbounded"
+              numEntriesParameter="LANNumberOfEntries">
+         <description>LAN parameters</description>
+         <component ref="LAN"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.LAN.{i}.Stats."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>LAN statistics</description>
+         <component ref="LANStats"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.LED.{i}."
+              access="readOnly"
+              minEntries="0"
+              maxEntries="unbounded"
+              numEntriesParameter="LEDNumberOfEntries">
+         <description>Front Panel parameters</description>
+         <component ref="LED"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.PVR."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>PVR data</description>
+         <component ref="PVR"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.PVRSettings."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>PVR Settings</description>
+         <component ref="PVRSettings"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.RFTuner.{i}."
+              access="readOnly"
+              minEntries="0"
+              maxEntries="unbounded"
+              numEntriesParameter="RFTunerNumberOfEntries">
+         <description>Current RF tuner parameters</description>
+         <component ref="RFTuner"/>
+      </object>
+      <object name="Device.X_NDS_COM_Obj.UserSettings."
+              access="readOnly"
+              minEntries="1"
+              maxEntries="1">
+         <description>User settings</description>
+         <component ref="UserSettings"/>
+      </object>
+   </model>
+   <!--
+	
+	Component definitions - generated for ZON_Components v.--><component name="AMSConfig">
+      <parameter name="EventClasses" access="readWrite">
+         <description>Comma seperated list of event classes. Encoded with the following keys:
+LIVE, PLAY, DVR, STB, DIAG, IAPP, AIAPP, XADS, PDL, VIEW, PERSIST
+</description>
+         <syntax>
+            <list/>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="ForwardEventCount" access="readWrite">
+         <description>Number of accumulated events before forwarding when ForwardMethod is 'Event Based'
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="ForwardIfEmpty" access="readWrite">
+         <description>Whether AMS will connect to the AMS Proxy even if data files are empty
+</description>
+         <syntax>
+            <boolean/>
+         </syntax>
+      </parameter>
+      <parameter name="ForwardInterval" access="readWrite">
+         <description>Time interval in seconds between reports when method is 'Time Based'
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="ForwardMethod" access="readWrite">
+         <description>Defines when AMS shall forward its data to the headend
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Time Based"/>
+               <enumeration value="Event Based"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ForwardRandomization" access="readWrite">
+         <description>Randomization depth in seconds
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="ForwardTimeout" access="readWrite">
+         <description>File transfer timeout in seconds
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="ForwardURL" access="readWrite">
+         <description>AMS proxy URL
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="256"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="MinLiveViewingDuration" access="readWrite">
+         <description>Minimum duration in seconds of remaining on a channel to log a channel change. Channel change for duration shorter than this will be logged as surfing event.
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="MinPlaybackDuration" access="readWrite">
+         <description>Minimum duration in seconds required to log a Playback event. Playback events shorter than this duration will not be logged.
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="MinSpeedChangeDuration" access="readWrite">
+         <description>Minimum duration in seconds required to log a speed change event. Speed change events shorter than this duration will not be logged.
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="SampleID" access="readWrite">
+         <description>The sample group that STB belong to.
+Sample 0 means that the AMS reporting turn off
+
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="AVSettings">
+      <parameter name="AnalogAudioOutput" access="readWrite">
+         <description>State of SCART and CINCH Analog Audio Output
+</description>
+         <syntax>
+            <string>
+               <enumeration value="On"/>
+               <enumeration value="Off"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="AudioLanguage" access="readWrite">
+         <description>3-char ISO 639-2 code
+Preferred Audio Language for the currently active profile.
+Note that ang,qaa are used to indicate original language.
+</description>
+         <syntax>
+            <string>
+               <size minLength="3" maxLength="3"/>
+               <enumeration value="ang"/>
+               <enumeration value="ara"/>
+               <enumeration value="bos"/>
+               <enumeration value="chi"/>
+               <enumeration value="zho"/>
+               <enumeration value="cze"/>
+               <enumeration value="ces"/>
+               <enumeration value="dan"/>
+               <enumeration value="eng"/>
+               <enumeration value="est"/>
+               <enumeration value="fin"/>
+               <enumeration value="ger"/>
+               <enumeration value="deu"/>
+               <enumeration value="dut"/>
+               <enumeration value="nld"/>
+               <enumeration value="fre"/>
+               <enumeration value="fra"/>
+               <enumeration value="heb"/>
+               <enumeration value="hin"/>
+               <enumeration value="hrv"/>
+               <enumeration value="hun"/>
+               <enumeration value="ita"/>
+               <enumeration value="lav"/>
+               <enumeration value="lit"/>
+               <enumeration value="mlt"/>
+               <enumeration value="nor"/>
+               <enumeration value="pol"/>
+               <enumeration value="por"/>
+               <enumeration value="qaa"/>
+               <enumeration value="rum"/>
+               <enumeration value="ron"/>
+               <enumeration value="rus"/>
+               <enumeration value="srp"/>
+               <enumeration value="slo"/>
+               <enumeration value="slk"/>
+               <enumeration value="spa"/>
+               <enumeration value="swe"/>
+               <enumeration value="tur"/>
+               <enumeration value="urd"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="HDMIAudioDelay" access="readWrite">
+         <description>Audio delay on the HDMI output, in msec. The goal of this delay is to compensate for the video delay introduced by digital display devices.
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="HDMIDigitalAudioDolby" access="readWrite">
+         <description>Dolby mode in HDMI Digital Audio Output enabled or disabled.
+Note that the EPG always sets this parameter and SPDIFDigitalAudioDolby  with the same value.
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Enabled"/>
+               <enumeration value="Disabled"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="HDMIDigitalAudioFormat" access="readWrite">
+         <description>Audio format currently being output over HDMI
+PCM|AC3|AC3Plus|MPEG (should be taken from HDMI&gt;SupportedAudioModes)</description>
+         <syntax>
+            <string>
+               <enumeration value="PCM"/>
+               <enumeration value="AC3"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="HDMIDigitalAudioOutput" access="readWrite">
+         <description>HDMI Digital Audio Output enabled or disabled.
+
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Enabled"/>
+               <enumeration value="Disabled"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="HDMIResolution" access="readWrite">
+         <description>Video output format used on the HDMI
+TV Preferred - use setting indicated by TV in EDID
+Auto - set automatically according to content
+</description>
+         <syntax>
+            <string>
+               <enumeration value="TV Preferred"/>
+               <enumeration value="Auto"/>
+               <enumeration value="1080p"/>
+               <enumeration value="1080i"/>
+               <enumeration value="720p"/>
+               <enumeration value="576p"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="MainVideoOutput" access="readWrite">
+         <description>Default Video Output
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Automatic"/>
+               <enumeration value="SCART"/>
+               <enumeration value="HDMI"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="PictureTransformTo16_9" access="readWrite">
+         <description>Conversion mode of 4:3 video onto 16:9 device.
+- Pillarbox (with left and right vertical black bars),
+- FullScreen (Stretched – with horizontal AR deformation), 
+- Zoom (crop horizontal bands above and below)
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Zoom"/>
+               <enumeration value="Pillarbox"/>
+               <enumeration value="FullScreen"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="PictureTransformTo4_3" access="readWrite">
+         <description>Conversion mode of 16:9 video on 4:3 device
+- Letterbox (with top and bottom horizontal black bars),
+- Pan&amp;Scan (auto zoom)
+- FullScreen (Stretched – with vertical aspect ratio deformation)
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Letterbox"/>
+               <enumeration value="PanAndScan"/>
+               <enumeration value="FullScreen"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="SCARTAvControl" access="readWrite">
+         <description>AV Control enabled in the TV SCART (Pin-8)
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Enabled"/>
+               <enumeration value="Disabled"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="SCARTTVStatus" access="readOnly">
+         <description>State of SCART TV status
+</description>
+         <syntax>
+            <string>
+               <enumeration value="On"/>
+               <enumeration value="Off"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="SCARTTVVideoFormat" access="readWrite">
+         <description>State of SCART TV Video format
+SVIDEO should be added to VV</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="SPDIFAudioDelay" access="readWrite">
+         <description>Audio delay on the S/PDIFoutput.The goal of this delay is to compensate for the video delay introduced by digital display devices.
+Possible values 0 to 200 ms by 50 ms step.
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="SPDIFAudioFormat" access="readWrite">
+         <description>Audio format currently being output over SPDIF
+Add to VV:AC3Plus|MPEG</description>
+         <syntax>
+            <string>
+               <enumeration value="PCM"/>
+               <enumeration value="AC3"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="SPDIFDigitalAudioDolby" access="readWrite">
+         <description>Dolby mode in S/PDIF Digital Audio Output enabled or disabled.
+Note that the EPG always sets this parameter and HDMIDigitalAudioDolby with the same value.
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Enabled"/>
+               <enumeration value="Disabled"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="SPDIFDigitalAudioOutput" access="readWrite">
+         <description>S/PDIF Digital Audio Output enabled or disabled.
+
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Enabled"/>
+               <enumeration value="Disabled"/>
+            </string>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="CA"/>
+   <component name="CASmartCard">
+      <parameter name="CAKVersion" access="readOnly">
+         <description>CAK Version
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="CASID" access="readOnly">
+         <description>CA System ID of the Smart Card
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="CardID" access="readOnly">
+         <description>Smart card ID
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="PairingStatus" access="readOnly">
+         <description>Status of Smart Card pairing
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="SoftwareVersion" access="readOnly">
+         <description>Smart card software version
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="Status" access="readOnly">
+         <description>General state
+Valid Values: Mute|Invalid|Suspended|Expired|NeverPaired|NotPaired|NotInserted|BlackListed</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="CableModem">
+      <parameter name="DownstreamFrequency" access="readOnly">
+         <description>
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="DownstreamRX" access="readOnly">
+         <description>
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="DownstreamSNR" access="readOnly">
+         <description>
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="MACAddress" access="readOnly">
+         <description>
+</description>
+         <syntax>
+            <dataType ref="MACAddress"/>
+         </syntax>
+      </parameter>
+      <parameter name="Model" access="readOnly">
+         <description>
+</description>
+         <syntax>
+            <string>
+               <enumeration value="ECMMv2"/>
+               <enumeration value="2A"/>
+               <enumeration value="2.20.3.6 EURO"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="Status" access="readOnly">
+         <description>
+</description>
+         <syntax>
+            <string>
+               <enumeration value="online"/>
+               <enumeration value="ranging"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="UpstreamFrequency" access="readOnly">
+         <description>
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="UpstreamTX" access="readOnly">
+         <description>
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="DebugLogsConfig">
+      <parameter name="Enable" access="readWrite">
+         <description>indicates whether DebugLog is active or not
+</description>
+         <syntax>
+            <boolean/>
+         </syntax>
+      </parameter>
+      <parameter name="URL" access="readWrite">
+         <description>Server URL
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="256"/>
+            </string>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="DeviceInfo">
+      <parameter name="Description" access="readOnly">
+         <description>A full description of the CPE device (human readable string).
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="256"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="DeviceStatus" access="readOnly">
+         <description>Current operational status of the device
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Up"/>
+               <enumeration value="Initializing"/>
+               <enumeration value="Error"/>
+               <enumeration value="Disabled"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="HardwareVersion" access="readOnly" forcedInform="true">
+         <description>A string identifying the particular CPE model and version
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="64"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="Manufacturer" access="readOnly">
+         <description>The manufacturer of the CPE (human readable string).
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="64"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ManufacturerOUI" access="readOnly">
+         <description>Organizationally Unique Identifier of the device manufacturer
+</description>
+         <syntax>
+            <string>
+               <size minLength="6" maxLength="6"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ModelName" access="readOnly">
+         <description>Model name of the CPE (human readable string).
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="64"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ProductClass" access="readOnly">
+         <description>Used as an identifier of the CPE type
+
+TR-181i1 description:
+Identifier of the class of product for which the serial number applies. That is, for a given manufacturer, this parameter is used to identify the product or class of product over which the SerialNumber parameter is unique.
+This value MUST remain fixed over the lifetime of the device, including across firmware updates.
+Any change would indicate that it's a new device and would therefore require a BOOTSTRAP Inform.
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="64"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="SerialNumber" access="readOnly">
+         <description>Serial number of the CPE (the id used by the ACS to identify the STB.
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="64"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="SoftwareVersion" access="readOnly" forcedInform="true">
+         <description>Middleware version
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="UpTime" access="readOnly">
+         <description>Time in seconds since the CPE was last restarted.
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="X_NDS_COM_BootLoaderVersion" access="readOnly">
+         <description>Manufacturer Bootloader software version
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="X_NDS_COM_EPGVersion" access="readOnly">
+         <description>EPG software version
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="X_NDS_COM_LastSWDLStatus" access="readOnly">
+         <description>Status of last software download into the CPE.
+</description>
+         <syntax>
+            <string>
+               <enumeration value="None"/>
+               <enumeration value="Success"/>
+               <enumeration value="Fail"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="X_NDS_COM_LastSWDLTime" access="readOnly">
+         <description>Time of last software download into the CPE (successful or not).
+</description>
+         <syntax>
+            <dateTime/>
+         </syntax>
+      </parameter>
+      <parameter name="X_NDS_COM_SWImageId" access="readOnly">
+         <description>Software Version (Image Id) of running software
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="8"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="X_NDS_COM_Standby" access="readOnly">
+         <description>Standby state of CPE
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Active"/>
+               <enumeration value="Standby"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="X_NDS_COM_UsageId" access="readOnly">
+         <description>The “CPE usage ID” is a group identifier assigned to a CPE (dynamically, through EMM) that allows to target different versions of SW to different groups of CPE (typically for field tests).
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="EPGSettings">
+      <parameter name="ChannelBarTimeout" access="readWrite">
+         <description>The Channel Bar automatically disappears after the Channel Bar timeout in seconds (value for the currently active profile).
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="Language" access="readWrite">
+         <description>3-char ISO 639-2 code
+EPG (UI) Language. The list of available languages is installation-dependent
+</description>
+         <syntax>
+            <string>
+               <size minLength="3" maxLength="3"/>
+            </string>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="HDCP">
+      <parameter name="Status" access="readOnly">
+         <description>Whether HDCP is supported, and whether a device is connected and authorized
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Authorized"/>
+               <enumeration value="Not Authorized"/>
+               <enumeration value="Not Active"/>
+               <enumeration value="No Device"/>
+               <enumeration value="Error"/>
+               <enumeration value="Not Supported"/>
+            </string>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="HDMI">
+      <parameter name="CurrentResolution" access="readOnly">
+         <description>Current display resolution
+</description>
+         <syntax>
+            <string>
+               <enumeration value="576p"/>
+               <enumeration value="720p"/>
+               <enumeration value="1080i"/>
+               <enumeration value="1080p"/>
+               <enumeration value="Auto"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="HDMISupported" access="readOnly">
+         <description>Whether the display supports HDMI or only DVI
+</description>
+         <syntax>
+            <boolean/>
+         </syntax>
+      </parameter>
+      <parameter name="Status" access="readOnly">
+         <description>Whether HDMI is connected
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Off"/>
+               <enumeration value="Not Available"/>
+               <enumeration value="Connected"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="SupportedAudioModes" access="readOnly">
+         <description>List of supported audio modes of the TV
+</description>
+         <syntax>
+            <list/>
+            <string>
+               <enumeration value="PCM"/>
+               <enumeration value="AC3"/>
+               <enumeration value="AC3Plus"/>
+               <enumeration value="MPEG"/>
+               <enumeration value="MP3"/>
+               <enumeration value="AAC"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="SupportedResolutions" access="readOnly">
+         <description>List of supported display resolutions
+</description>
+         <syntax>
+            <list/>
+            <string>
+               <enumeration value="576p"/>
+               <enumeration value="720p"/>
+               <enumeration value="1080i"/>
+               <enumeration value="1080p"/>
+               <enumeration value="Auto"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="TVModel" access="readOnly">
+         <description>Model name of TV
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="VendorID" access="readOnly">
+         <description>Vendor ID of the TV
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="HardDisk">
+      <parameter name="FreeUserQuota" access="readOnly">
+         <description>Amount of free space in User Quota in Megabytes
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="Manufacturer" access="readOnly">
+         <description>Manufacturer of the hard disk
+For ATA disks, this is encoded as the World wide name field, words 108-111 of ATA IDENTIFY DEVICE command response
+</description>
+         <syntax>
+            <hexBinary/>
+         </syntax>
+      </parameter>
+      <parameter name="ModelNumber" access="readOnly">
+         <description>Model number of the hard disk (as defined by ATA).
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="ReadErrorCount" access="readOnly">
+         <description>Count of reported read errors (disk dependent)
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="ReallocatedSectorCount" access="readOnly">
+         <description>Count of reallocated sectors (disk dependent)
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="SerialNumber" access="readOnly">
+         <description>HDD Serial Number
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="Status" access="readOnly">
+         <description>Current state of the Hard Disk
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Spinning"/>
+               <enumeration value="Standby"/>
+               <enumeration value="Sleep"/>
+               <enumeration value="Error"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="Temperature" access="readOnly">
+         <description>Temperature of HDD (disk dependent) in Celsius -274 indicates missing value
+</description>
+         <syntax>
+            <int/>
+         </syntax>
+      </parameter>
+      <parameter name="UserQuotaSize" access="readOnly">
+         <description>Total size of User Quota in Megabytes
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="HeadendServices">
+      <parameter name="LastAppStoreFailure" access="readOnly">
+         <description>Last time that a connection with AppStore failed
+</description>
+         <syntax>
+            <dateTime/>
+         </syntax>
+      </parameter>
+      <parameter name="LastImageServerFailure" access="readOnly">
+         <description>Last time that a connection with Image Server failed
+</description>
+         <syntax>
+            <dateTime/>
+         </syntax>
+      </parameter>
+      <parameter name="LastVODPumpFailure" access="readOnly">
+         <description>Last time that connection with VOD Pump has failed 
+</description>
+         <syntax>
+            <dateTime/>
+         </syntax>
+      </parameter>
+      <parameter name="LastVODSRMFailure" access="readOnly">
+         <description>Last time that connection with VOD SRM has failed. 
+</description>
+         <syntax>
+            <dateTime/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="LAN">
+      <parameter name="DNSServers" access="readOnly">
+         <description>IP addresses of the DNS servers
+</description>
+         <syntax>
+            <list/>
+            <dataType ref="IPAddress"/>
+         </syntax>
+      </parameter>
+      <parameter name="DefaultGateway" access="readOnly">
+         <description>IP Address of default gateway
+</description>
+         <syntax>
+            <dataType ref="IPAddress"/>
+         </syntax>
+      </parameter>
+      <parameter name="IPAddress" access="readOnly">
+         <description>IP Address of LAN connection
+</description>
+         <syntax>
+            <dataType ref="IPAddress"/>
+         </syntax>
+      </parameter>
+      <parameter name="MACAddress" access="readOnly">
+         <description>MAC Address
+</description>
+         <syntax>
+            <dataType ref="MACAddress"/>
+         </syntax>
+      </parameter>
+      <parameter name="SubnetMask" access="readOnly">
+         <description>LAN Subnet Mask
+</description>
+         <syntax>
+            <dataType ref="IPAddress"/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="LANStats">
+      <parameter name="ConnectionUpTime" access="readOnly">
+         <description>Time in seconds since the L2 and L3 configuration completed successfully
+Specifically, the time since the L2 interface link has been established, and the IP address, default gateway and DNS servers have been assigned
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="TotalBytesReceived" access="readOnly">
+         <description>Total IP payload bytes received on this interface since CPE was rebooted
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="TotalBytesSent" access="readOnly">
+         <description>Total IP payload bytes sent on this interface since CPE was rebooted
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="TotalPacketsReceived" access="readOnly">
+         <description>Total number of IP packets received on this interface since CPE was rebooted
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="TotalPacketsSent" access="readOnly">
+         <description>Total number of IP packets sent on this interface since CPE was rebooted
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="LED">
+      <parameter name="Name" access="readOnly">
+         <description>Name of the LED
+valid values: Power|Record|DOCSIS</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="State" access="readOnly">
+         <description>LED state as written by middleware
+</description>
+         <syntax>
+            <string>
+               <enumeration value="On"/>
+               <enumeration value="Off"/>
+               <enumeration value="Red"/>
+               <enumeration value="Blue"/>
+               <enumeration value="Orange"/>
+            </string>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="ManagementServer">
+      <parameter name="ConnectionRequestPassword" access="readWrite">
+         <description>Password used to authenticate an ACS making a Connection Request to the CPE.
+When read, this parameter returns an empty string, regardless of the actual value.
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="256"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ConnectionRequestURL" access="readOnly" forcedInform="true">
+         <description>HTTP URL, as defined in [RFC3986], for an ACS to make a Connection Request notification to the CPE.
+Host portion of URL MUST be in the form WAN_ip_address:WAN_port, where:
+WAN_ip_address is a routable IP address on the WAN side
+WAN_port is a port number open on the WAN side
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="256"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ConnectionRequestUsername" access="readWrite">
+         <description>Username used to authenticate an ACS making a Connection Request to the CPE.
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="256"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ParameterKey" access="readOnly" forcedInform="true">
+         <description>ParameterKey provides the ACS a reliable and extensible means to track changes made by the ACS. See full definition in TR-181i1
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="32"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="PeriodicInformEnable" access="readWrite">
+         <description>Whether or not the CPE MUST periodically send CPE information to the ACS using the Inform method call.
+</description>
+         <syntax>
+            <boolean/>
+         </syntax>
+      </parameter>
+      <parameter name="PeriodicInformInterval" access="readWrite">
+         <description>The duration in seconds of the interval for which the CPE MUST attempt to connect with the ACS and call the Inform method if PeriodicInformEnable is true.
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="PeriodicInformTime" access="readWrite">
+         <description>An absolute time reference in UTC to determine when the CPE will initiate the periodic Inform method calls. Each Inform call MUST occur at this reference time plus or minus an integer multiple of the PeriodicInformInterval.
+</description>
+         <syntax>
+            <dateTime/>
+         </syntax>
+      </parameter>
+      <parameter name="URL" access="readWrite">
+         <description>URL, as defined in [RFC3986], for the CPE to connect to the ACS using the CPE WAN Management Protocol. 
+This parameter MUST be in the form of a valid HTTP or HTTPS URL.
+
+The host portion of this URL is used by the CPE for validating the ACS certificate when using SSL or TLS.
+</description>
+         <syntax>
+            <string>
+               <size minLength="0" maxLength="256"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="UpgradesManaged" access="readWrite">
+         <description>Indicates whether or not the ACS will manage upgrades for the CPE. If true, the CPE SHOULD NOT use other means other than the ACS to seek out available upgrades. If false, the CPE MAY use other means for this purpose.
+For this project, this is always false
+</description>
+         <syntax>
+            <boolean/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="PVR">
+      <parameter name="NumUserRecordings" access="readOnly">
+         <description>Current number of user recordings
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="PVRSettings">
+      <parameter name="DiskManagement" access="readWrite">
+         <description>Disk Space Management Mode
+</description>
+         <syntax>
+            <string>
+               <enumeration value="AUTOMATIC"/>
+               <enumeration value="WARNING"/>
+               <enumeration value="MANUAL"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="EndGuardTime" access="readWrite">
+         <description>Guard time (in seconds) at the end of a recording
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="RemoteBookingEnabled" access="readWrite">
+         <description>This flag indicates whether remote booking is enabled for this CPE
+</description>
+         <syntax>
+            <boolean/>
+         </syntax>
+      </parameter>
+      <parameter name="StartGuardTime" access="readWrite">
+         <description>Guard time (in seconds) at the beginning of a recording
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="RFTuner">
+      <parameter name="Frequency" access="readOnly">
+         <description>RF Frequency being tuned to, in kHz
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="NetworkID" access="readOnly">
+         <description>Network ID
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+      <parameter name="SignalQuality" access="readOnly">
+         <description>Bit error rate of the tuned signal, in errors per 10^-9 bits. 
+Valid only if Status is Locked
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="SignalQualityPercent" access="readOnly">
+         <description>Normalized signal quality. 
+Valid only if Status is Locked
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="SignalStrength" access="readOnly">
+         <description>Signal strength of the tuned signal in dBm
+Valid only if Status is Locked
+</description>
+         <syntax>
+            <int/>
+         </syntax>
+      </parameter>
+      <parameter name="SignalStrengthPercent" access="readOnly">
+         <description>Normalized signal strengh
+Valid only if Status is Locked
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="Status" access="readOnly">
+         <description>Whether the tuner is locked, has failed to achieve lock, is reporting an error, or is not being used by any job
+When the status is Not In Use, the other parameters in the RFTuner component have no meaning
+</description>
+         <syntax>
+            <string>
+               <enumeration value="Locked"/>
+               <enumeration value="Not Locked"/>
+               <enumeration value="Error"/>
+               <enumeration value="Not In Use"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="TSID" access="readOnly">
+         <description>Transport Stream ID
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+   </component>
+   <component name="UserSettings">
+      <parameter name="ActiveConnectionWired" access="readOnly">
+         <description>The connectivity configuration of the STB. If inner CM is used it is DOCSIS, if LAN is used the value is FTTH
+</description>
+         <syntax>
+            <string>
+               <enumeration value="DOCSIS"/>
+               <enumeration value="FTTH"/>
+            </string>
+         </syntax>
+      </parameter>
+      <parameter name="ParentalControlLevel" access="readWrite">
+         <description>The Parental Control Level setting for the household (from a list of values defined per installation).
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="ParentalPin" access="readWrite">
+         <description>Parental control PIN
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="ParentalPinTimeout" access="readWrite">
+         <description>Parental control PIN timeout (seconds)
+</description>
+         <syntax>
+            <unsignedInt/>
+         </syntax>
+      </parameter>
+      <parameter name="ProfileName" access="readWrite">
+         <description>Name of the currently active user profile.
+</description>
+         <syntax>
+            <string/>
+         </syntax>
+      </parameter>
+   </component>
+</dm:document>

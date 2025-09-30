@@ -1,0 +1,19 @@
+/**/#
+/**/#ident      "@(#)MHWNETWORK/h/Smakefile	$Revision: 1.1 $	$Date: 2004/01/30 19:09:44 $	Canal+Technologies"
+/**/#
+
+SUBDIRS=	\
+	mhwcore		\
+	port		\
+	mhwsys		\
+	util
+
+SFI=
+
+SFL=
+
+Install($(SFI),$(INST_INCFLAGS),$(INCLUDEDIR))
+
+Source(h,$(SFI) $(SFL))
+
+SubDirs($(SUBDIRS))

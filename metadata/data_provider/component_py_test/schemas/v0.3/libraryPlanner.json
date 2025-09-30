@@ -1,0 +1,33 @@
+{
+  "id": "libraryPlanner.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for a list of Content",
+  "type": "object",
+  "anyOf": [
+    {
+      "$ref": "list.json"
+    },
+    {
+      "properties": {
+        "content": {
+          "description": "The list of Content",
+          "type": "array",
+          "items": {
+            "oneOf": [
+				{"$ref": "instance.json"},
+				{"$ref": "content.json"}
+            ]
+          }
+        },
+		"total" : {
+		"description": "total number of bookings",
+		"type" : "integer"
+		}
+      }
+    }
+  ],
+	"additionalProperties": true,
+		"required": [
+		"total"
+	]
+}

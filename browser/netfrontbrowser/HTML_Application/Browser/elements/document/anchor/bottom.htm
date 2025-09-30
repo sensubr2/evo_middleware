@@ -1,0 +1,26 @@
+<html>
+
+<head>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["targetId"].focus();
+}
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</head>
+
+<body bgcolor="#282828" text="orange" link="#FF0000" alink="#FF0000" onload="applyFocus()">
+
+<P>This page demonstrates the use of the TARGET attribute in framesets. Below are two links. One of them points to this frame (named "bottom"), and uses the TARGET="bottom" reference. The second points to the whole window, and lays the target page over the entire frameset. This uses the TARGET="_top" reference, which is a universal reference, unlike "bottom", which references a frame name.</P>
+
+<P><A id="targetId" HREF="targetpage.htm" TARGET="bottom">This link points to the bottom frame.</A><BR>
+<A HREF="targetpage.htm" TARGET="_top">This link points to the entire frameset.</A></P>
+
+<P>Return to <A HREF="index.htm" TARGET="_top">Previous Index</A></P>
+
+</BODY>
+</HTML>

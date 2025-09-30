@@ -1,0 +1,6 @@
+<BookingRequest>
+    <RequestType>BookSeries</RequestType>
+    <ConflictRes>false</ConflictRes>
+    <SeriesId>12345</SeriesId>
+    <BookingId>2</BookingId>
+</BookingRequest>

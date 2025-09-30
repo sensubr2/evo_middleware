@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<tc16>
+
+<url> tc16_headings-align.htm </url>
+
+<text>
+<position left="0" top="19" width="528" height="28"> </position>
+<string value='1.1.2.2. ALIGN Attribute'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="24"> </length>
+</text>
+
+
+<text>
+<position left="0" top="66" width="660" height="28"> </position>
+<string value='This is a left-aligned heading'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="30"> </length>
+</text>
+
+
+<text>
+<position left="185" top="113" width="530" height="28"> </position>
+<string value='This is a center-aligned heading'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="32"> </length>
+</text>
+
+
+<text>
+<position left="385" top="160" width="330" height="28"> </position>
+<string value='This is a right-aligned heading'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="31"> </length>
+</text>
+
+</tc16>

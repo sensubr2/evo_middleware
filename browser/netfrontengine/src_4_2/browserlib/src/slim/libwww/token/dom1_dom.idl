@@ -1,0 +1,1581 @@
+Module 1 1;
+
+exception DOMException {
+  unsigned short   code;
+};
+
+// ExceptionCode
+const unsigned short      INDEX_SIZE_ERR     = 1;	/* index or size is negative, or greater than the allowed value */
+const unsigned short      DOMSTRING_SIZE_ERR = 2;	/* the specified range of text does not fit into a DOMString */
+const unsigned short      HIERARCHY_REQUEST_ERR = 3;	/* any node is inserted somewhere it doesn't belong */
+const unsigned short      WRONG_DOCUMENT_ERR = 4;	/* a node is used in a different document than the one that created it (that doesn't support it) */
+const unsigned short      INVALID_CHARACTER_ERR = 5;	/* an invalid character is specified, such as in a name. */
+const unsigned short      NO_DATA_ALLOWED_ERR = 6;	/* data is specified for a node which does not support data */
+const unsigned short      NO_MODIFICATION_ALLOWED_ERR = 7;	/* an attempt is made to modify an object where modifications are not allowed */
+const unsigned short      NOT_FOUND_ERR      = 8;	/* an attempt was made to reference a node in a context where it does not exist */
+const unsigned short      NOT_SUPPORTED_ERR  = 9;	/* the implementation does not support the type of object requested */
+const unsigned short      INUSE_ATTRIBUTE_ERR = 10;	/* an attempt is made to add an attribute that is already inuse elsewhere */
+// Introduced in DOM Level 2:
+const unsigned short      INVALID_STATE_ERR              = 11;
+const unsigned short      SYNTAX_ERR                     = 12;
+const unsigned short      INVALID_MODIFICATION_ERR       = 13;
+const unsigned short      NAMESPACE_ERR                  = 14;
+const unsigned short      INVALID_ACCESS_ERR             = 15;
+// Introduced in DOM Level 3:
+const unsigned short      VALIDATION_ERR                 = 16;
+const unsigned short      TYPE_MISMATCH_ERR              = 17;
+ 
+
+interface DOMImplementation {
+  boolean                   hasFeature(in DOMString feature, 
+                                       in DOMString version);
+  // Introduced in DOM Level 2:
+  DocumentType       createDocumentType(in DOMString qualifiedName, 
+                                        in DOMString publicId, 
+                                        in DOMString systemId)
+                                        raises(DOMException);
+  Document           createDocument(in DOMString namespaceURI, 
+                                    in DOMString qualifiedName, 
+                                    in DocumentType doctype)
+                                        raises(DOMException);
+};
+
+interface DocumentFragment : Node {
+};
+
+interface Document : Node {
+  readonly attribute  DocumentType         doctype;
+  readonly attribute  DOMImplementation    implementation;
+  readonly attribute  Element              documentElement;
+  readonly attribute  DOMString            characterSet;
+  readonly attribute  Element              activeElement;
+  Element                   createElement(in DOMString tagName)
+                                          raises(DOMException);
+  DocumentFragment          createDocumentFragment();
+  Text                      createTextNode(in DOMString data);
+  Comment                   createComment(in DOMString data);
+  CDATASection              createCDATASection(in DOMString data)
+                                               raises(DOMException);
+  ProcessingInstruction     createProcessingInstruction(in DOMString target, 
+                                                        in DOMString data)
+                                                        raises(DOMException);
+  Attr                      createAttribute(in DOMString name)
+                                            raises(DOMException);
+  EntityReference           createEntityReference(in DOMString name)
+                                                  raises(DOMException);
+  NodeList                  getElementsByTagName(in DOMString tagname);
+  boolean                   hasFocus();
+  // Introduced in DOM Level 2:
+  Node               importNode(in Node importedNode, 
+                                in boolean deep)
+                                        raises(DOMException);
+  Element            createElementNS(in DOMString namespaceURI, 
+                                     in DOMString qualifiedName)
+                                        raises(DOMException);
+  Attr               createAttributeNS(in DOMString namespaceURI, 
+                                       in DOMString qualifiedName)
+                                        raises(DOMException);
+  NodeList           getElementsByTagNameNS(in DOMString namespaceURI, 
+                                            in DOMString localName);
+  Element            getElementById(in DOMString elementId);
+
+  // DocumentEvent
+  Event              createEvent(in DOMString eventType)
+                                        raises(DOMException);
+  // DocumentTraversal
+  NodeIterator       createNodeIterator(in Node root, 
+                                        in unsigned long whatToShow, 
+                                        in NodeFilter filter, 
+                                        in boolean entityReferenceExpansion)
+                                        raises(DOMException);
+  TreeWalker         createTreeWalker(in Node root, 
+                                      in unsigned long whatToShow, 
+                                      in NodeFilter filter, 
+                                      in boolean entityReferenceExpansion)
+                                        raises(DOMException);
+  // DocumentRange
+  Range              createRange();
+};
+interface Node {
+  // NodeType
+  const unsigned short      ELEMENT_NODE       = 1;
+  const unsigned short      ATTRIBUTE_NODE     = 2;
+  const unsigned short      TEXT_NODE          = 3;
+  const unsigned short      CDATA_SECTION_NODE = 4;
+  const unsigned short      ENTITY_REFERENCE_NODE = 5;
+  const unsigned short      ENTITY_NODE        = 6;
+  const unsigned short      PROCESSING_INSTRUCTION_NODE = 7;
+  const unsigned short      COMMENT_NODE       = 8;
+  const unsigned short      DOCUMENT_NODE      = 9;
+  const unsigned short      DOCUMENT_TYPE_NODE = 10;
+  const unsigned short      DOCUMENT_FRAGMENT_NODE = 11;
+  const unsigned short      NOTATION_NODE      = 12;
+
+  readonly attribute_nodeName  DOMString            nodeName;
+           attribute_nodeValue  DOMString            nodeValue;
+                                                 // raises(DOMException) on setting
+                                                 // raises(DOMException) on retrieval
+  readonly attribute  unsigned short       nodeType;
+  readonly attribute  Node                 parentNode;
+  readonly attribute  NodeList             childNodes;
+  readonly attribute  Node                 firstChild;
+  readonly attribute  Node                 lastChild;
+  readonly attribute  Node                 previousSibling;
+  readonly attribute  Node                 nextSibling;
+  readonly attribute  NamedNodeMap         attributes;
+  readonly attribute  Document             ownerDocument;
+  readonly attribute  Document             document;
+  Node                      insertBefore(in Node newChild, 
+                                         in Node refChild)
+                                         raises(DOMException);
+  Node                      replaceChild(in Node newChild, 
+                                         in Node oldChild)
+                                         raises(DOMException);
+  Node                      removeChild(in Node oldChild)
+                                        raises(DOMException);
+  Node                      appendChild(in Node newChild)
+                                        raises(DOMException);
+  boolean                   hasChildNodes();
+  Node                      cloneNode(in boolean deep);
+  // Modified in DOM Level 2:
+  void               normalize();
+  // Introduced in DOM Level 2:
+  boolean            isSupported(in DOMString feature, 
+                                 in DOMString version);
+  readonly attribute DOMString        namespaceURI;
+           attribute DOMString        prefix;
+                                        // raises(DOMException) on setting
+  readonly attribute DOMString        localName;
+  boolean            hasAttributes();
+  // Introduced in DOM Level 3:
+           attribute DOMString       textContent;
+                                        // raises(DOMException) on setting
+                                        // raises(DOMException) on retrieval
+  // EventTarget
+  void               addEventListener(in DOMString type, 
+                                      in EventListener listener, 
+                                      in boolean useCapture);
+  void               removeEventListener(in DOMString type, 
+                                         in EventListener listener, 
+                                         in boolean useCapture);
+  void               attachEvent(in DOMString type, 
+                                 in EventListener listener);
+  void               detachEvent(in DOMString type, 
+                                 in EventListener listener);
+  boolean            dispatchEvent(in Event evt)
+                                        raises(EventException);
+  // DocumentPosition
+  const unsigned short      DOCUMENT_POSITION_DISCONNECTED = 1;
+  const unsigned short      DOCUMENT_POSITION_PRECEDING    = 2;
+  const unsigned short      DOCUMENT_POSITION_FOLLOWING    = 4;
+  const unsigned short      DOCUMENT_POSITION_CONTAINS     = 8;
+  const unsigned short      DOCUMENT_POSITION_CONTAINED_BY = 16;
+  const unsigned short      DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC = 32;
+
+  unsigned short     compareDocumentPosition(in Node other)
+
+                                        raises(DOMException);
+};
+
+
+
+interface NodeList {
+  Node                      item(in unsigned long index);
+  readonly attribute  unsigned long        length;
+};
+
+interface NamedNodeMap {
+  Node                      getNamedItem(in DOMString name);
+  Node                      setNamedItem(in Node arg)
+                                         raises(DOMException);
+  Node                      removeNamedItem(in DOMString name)
+                                            raises(DOMException);
+  Node                      item(in unsigned long index);
+  readonly attribute  unsigned long        length;
+  // Introduced in DOM Level 2:
+  Node               getNamedItemNS(in DOMString namespaceURI, 
+                                    in DOMString localName);
+  Node               setNamedItemNS(in Node arg)
+                                        raises(DOMException);
+  Node               removeNamedItemNS(in DOMString namespaceURI, 
+                                       in DOMString localName)
+                                        raises(DOMException);
+};
+
+interface CharacterData : Node {
+           attribute  DOMString            data;
+                                 // raises(DOMException) on setting
+                                 // raises(DOMException) on retrieval
+  readonly attribute  unsigned long        length;
+  DOMString                 substringData(in unsigned long offset, 
+                                          in unsigned long count)
+                                          raises(DOMException);
+  void                      appendData(in DOMString arg)
+                                       raises(DOMException);
+  void                      insertData(in unsigned long offset, 
+                                       in DOMString arg)
+                                       raises(DOMException);
+  void                      deleteData(in unsigned long offset, 
+                                       in unsigned long count)
+                                       raises(DOMException);
+  void                      replaceData(in unsigned long offset, 
+                                        in unsigned long count, 
+                                        in DOMString arg)
+                                        raises(DOMException);
+};
+
+interface Attr : Node {
+  readonly attribute  DOMString            name;
+  readonly attribute  boolean              specified;
+           attribute  DOMString            value;
+  // Introduced in DOM Level 2:
+  readonly attribute Element          ownerElement;
+};
+
+interface Element : Node {
+  readonly attribute_tagName  DOMString            tagName;
+  boolean                   contains(in Element element);
+  DOMString                 getAttribute(in DOMString name);
+  void                      setAttribute(in DOMString name, 
+                                         in DOMString value)
+                                         raises(DOMException);
+  void                      removeAttribute(in DOMString name)
+                                            raises(DOMException);
+  Attr                      getAttributeNode(in DOMString name);
+  Attr                      setAttributeNode(in Attr newAttr)
+                                             raises(DOMException);
+  Attr                      removeAttributeNode(in Attr oldAttr)
+                                                raises(DOMException);
+  NodeList                  getElementsByTagName(in DOMString name);
+  // Introduced in DOM Level 2:
+  DOMString          getAttributeNS(in DOMString namespaceURI, 
+                                    in DOMString localName);
+  void               setAttributeNS(in DOMString namespaceURI, 
+                                    in DOMString qualifiedName, 
+                                    in DOMString value)
+                                        raises(DOMException);
+  void               removeAttributeNS(in DOMString namespaceURI, 
+                                       in DOMString localName)
+                                        raises(DOMException);
+  Attr               getAttributeNodeNS(in DOMString namespaceURI, 
+                                        in DOMString localName);
+  Attr               setAttributeNodeNS(in Attr newAttr)
+                                        raises(DOMException);
+  NodeList           getElementsByTagNameNS(in DOMString namespaceURI, 
+                                            in DOMString localName);
+  boolean            hasAttribute(in DOMString name);
+  boolean            hasAttributeNS(in DOMString namespaceURI, 
+                                    in DOMString localName);
+};
+
+interface Text : CharacterData {
+  Text                      splitText(in unsigned long offset)
+                                      raises(DOMException);
+};
+
+interface Comment : CharacterData {
+};
+
+interface CDATASection : Text {
+};
+
+interface DocumentType : Node {
+  readonly attribute  DOMString            name;
+  readonly attribute  NamedNodeMap         entities;
+  readonly attribute  NamedNodeMap         notations;
+  // Introduced in DOM Level 2:
+  readonly attribute DOMString        publicId;
+  readonly attribute DOMString        systemId;
+  readonly attribute DOMString        internalSubset;
+};
+
+interface Notation : Node {
+  readonly attribute  DOMString            publicId;
+  readonly attribute  DOMString            systemId;
+};
+
+interface Entity : Node {
+  readonly attribute  DOMString            publicId;
+  readonly attribute  DOMString            systemId;
+  readonly attribute  DOMString            notationName;
+};
+
+interface EntityReference : Node {
+};
+
+interface ProcessingInstruction : Node {
+  readonly attribute  DOMString            target;
+           attribute  DOMString            data;
+                                      // raises(DOMException) on setting
+};
+
+
+//
+// HTML
+//
+
+interface HTMLCollection {
+  readonly attribute  unsigned long        length;
+  Node                      item(in unsigned long index);
+  Node                      namedItem(in DOMString name);
+  NodeList                  tags(in DOMString tagName);
+};
+
+interface HTMLOptionsCollection {
+           attribute  long                 selectedIndex;
+           attribute  unsigned long        length;
+  // NFB supports setting of options.length bcause it is writable in IE, NS, Opera
+  Node                      item(in unsigned long index);
+  Node                      namedItem(in DOMString name);
+};
+
+interface HTMLDocument : Document {
+           attribute  DOMString            title;
+  readonly attribute_url  DOMString        referrer;
+           attribute  DOMString            domain;
+  readonly attribute_url  DOMString        URL;
+           attribute  HTMLElement          body;
+  readonly attribute  HTMLCollection       images;
+  readonly attribute  HTMLCollection       applets;
+  readonly attribute  HTMLCollection       links;
+  readonly attribute  HTMLCollection       forms;
+  readonly attribute  HTMLCollection       anchors;
+  readonly attribute  HTMLCollection       embeds;
+  readonly attribute  PluginArray          plugins;
+           attribute  long	           width;
+           attribute  long	           height;
+           attribute  DOMString            cookie;
+           attribute  Location             location;
+           attribute_attr  DOMString       bgColor;
+           attribute_attr  DOMString       fgColor;
+           attribute_attr  DOMString       linkColor;
+           attribute_attr  DOMString       alinkColor;
+           attribute_attr  DOMString       vlinkColor;
+  readonly attribute_attr  DOMString       lastModified;
+  readonly attribute  StyleSheetList	   styleSheets;
+  readonly attribute  DOMString            compatMode;
+  readonly attribute  HTMLCollection       all;
+  readonly attribute  Window               defaultView;
+  void                      open();
+  void                      close();
+  void                      write(in DOMString text);
+  void                      writeln(in DOMString text);
+  void                      clear();
+  NodeList                  getElementsByName(in DOMString elementName);
+  NodeList                  getElementsByClassName(in DOMString classNames);
+  Object                    getBoxObjectFor(in HTMLElement element);
+           // All elements but APPLET,BASE,BASEFONT,BDO,BR,FONT,FRAME,FRAMESET,
+           //   HEAD,HTML,IFRAME,ISINDEX,META,PARAM,SCRIPT,STYLE,TITLE
+           attribute_script DOMFunction onabort;
+           attribute_script DOMFunction oncanplay;
+           attribute_script DOMFunction oncanplaythrough;
+           attribute_script DOMFunction onclick;	
+           attribute_script DOMFunction oncontextmenu;	
+           attribute_script DOMFunction ondblclick;
+           attribute_script DOMFunction ondurationchange;
+           attribute_script DOMFunction onemptied;
+           attribute_script DOMFunction onended;
+           attribute_script DOMFunction onerror;
+           attribute_script DOMFunction onkeydown;
+           attribute_script DOMFunction onkeypress;
+           attribute_script DOMFunction onkeyup;
+           attribute_script DOMFunction onloadeddata;
+           attribute_script DOMFunction onloadedmetadata;
+           attribute_script DOMFunction onloadstart;
+           attribute_script DOMFunction onmousedown;
+           attribute_script DOMFunction onmousemove;
+           attribute_script DOMFunction onmouseout;
+           attribute_script DOMFunction onmouseover;
+           attribute_script DOMFunction onmouseup;
+           attribute_script DOMFunction onmousewheel;
+           attribute_script DOMFunction onpause;
+           attribute_script DOMFunction onplay;
+           attribute_script DOMFunction onplaying;
+           attribute_script DOMFunction onprogress;
+           attribute_script DOMFunction onratechange;
+           attribute_script DOMFunction onseeked;
+           attribute_script DOMFunction onseeking;
+           attribute_script DOMFunction onstalled;
+           attribute_script DOMFunction onsuspend;
+           attribute_script DOMFunction ontimeupdate;
+           attribute_script DOMFunction onvolumechange;
+           attribute_script DOMFunction onwaiting;
+};
+
+interface HTMLElement : Element {
+           attribute_attr  DOMString            id;
+           attribute_attr  DOMString            title;
+           attribute_attr  DOMString            lang;
+           attribute_attr_vl  DOMString            dir;
+           attribute_cnAttrClass  DOMString            className;
+  	   attribute CSS2Properties	style;
+  readonly attribute CurrentStyle	currentStyle;
+  readonly attribute_offset long offsetTop;
+  readonly attribute_offset long offsetLeft;
+  readonly attribute_offset long offsetHeight;
+  readonly attribute_offset long offsetWidth;
+  readonly attribute Node offsetParent;
+  readonly attribute Node parentElement;
+	   attribute_offset long scrollTop;
+	   attribute_offset long scrollLeft;
+  readonly attribute_offset long scrollHeight;
+  readonly attribute_offset long scrollWidth;
+  readonly attribute_offset long clientTop;
+  readonly attribute_offset long clientLeft;
+  readonly attribute_offset long clientHeight;
+  readonly attribute_offset long clientWidth;
+	   attribute_HTML DOMString innerHTML;
+	   attribute_HTML DOMString outerHTML;
+	   attribute_HTML DOMString innerText;
+	   attribute_HTML DOMString outerText;
+  readonly attribute  HTMLCollection		children;
+	DOMString	getAdjacentText(in DOMString where);
+	Node	insertAdjacentElement(in DOMString where, in Node node);
+	void	insertAdjacentHTML(in DOMString where, in DOMString text);
+	void	insertAdjacentText(in DOMString where, in DOMString text);
+	DOMString	replaceAdjacentText(in DOMString where, in DOMString text);
+	NodeList	getElementsByClassName(in DOMString classNames);
+	void scrollIntoView(in boolean top);
+  
+           // All elements but APPLET,BASE,BASEFONT,BDO,BR,FONT,FRAME,FRAMESET,
+           //   HEAD,HTML,IFRAME,ISINDEX,META,PARAM,SCRIPT,STYLE,TITLE
+           attribute_script DOMFunction onabort;
+           attribute_script DOMFunction oncanplay;
+           attribute_script DOMFunction oncanplaythrough;
+           attribute_script DOMFunction onclick;
+           attribute_script DOMFunction oncontextmenu;
+           attribute_script DOMFunction ondblclick;
+           attribute_script DOMFunction ondurationchange;
+           attribute_script DOMFunction onemptied;
+           attribute_script DOMFunction onended;
+           attribute_script DOMFunction onerror;
+           attribute_script DOMFunction onkeydown;
+           attribute_script DOMFunction onkeypress;
+           attribute_script DOMFunction onkeyup;
+           attribute_script DOMFunction onloadeddata;
+           attribute_script DOMFunction onloadedmetadata;
+           attribute_script DOMFunction onloadstart;
+           attribute_script DOMFunction onmousedown;
+           attribute_script DOMFunction onmousemove;
+           attribute_script DOMFunction onmouseout;
+           attribute_script DOMFunction onmouseover;
+           attribute_script DOMFunction onmouseup;
+           attribute_script DOMFunction onmousewheel;
+           attribute_script DOMFunction onpause;
+           attribute_script DOMFunction onplay;
+           attribute_script DOMFunction onplaying;
+           attribute_script DOMFunction onprogress;
+           attribute_script DOMFunction onratechange;
+           attribute_script DOMFunction onseeked;
+           attribute_script DOMFunction onseeking;
+           attribute_script DOMFunction onstalled;
+           attribute_script DOMFunction onsuspend;
+           attribute_script DOMFunction ontimeupdate;
+           attribute_script DOMFunction onvolumechange;
+           attribute_script DOMFunction onwaiting;
+  void                      blur();
+  void                      focus();
+};
+
+interface HTMLHtmlElement : HTMLElement {
+           attribute_attr  DOMString            version;
+};
+
+interface HTMLHeadElement : HTMLElement {
+           attribute_attr  DOMString            profile;
+};
+
+interface HTMLLinkElement : HTMLElement {
+           attribute  boolean              disabled;
+           attribute_attr  DOMString            charset;
+           attribute_uri  DOMString            href;
+           attribute_attr  DOMString            hreflang;
+           attribute_attr  DOMString            media;
+           attribute_attr  DOMString            rel;
+           attribute_attr  DOMString            rev;
+           attribute_attr  DOMString            target;
+           attribute_attr  DOMString            type;
+};
+
+interface HTMLTitleElement : HTMLElement {
+           attribute  DOMString            text;
+};
+
+interface HTMLMetaElement : HTMLElement {
+           attribute_attr  DOMString            content;
+           attribute_cnAttrHttp  DOMString            httpEquiv;
+           attribute_attr  DOMString            name;
+           attribute_attr  DOMString            scheme;
+};
+
+interface HTMLBaseElement : HTMLElement {
+           attribute_uri  DOMString            href;
+           attribute_attr  DOMString            target;
+};
+
+interface HTMLIsIndexElement : HTMLElement {
+  readonly attribute  HTMLFormElement      form;
+           attribute_attr  DOMString            prompt;
+};
+
+interface HTMLStyleElement : HTMLElement {
+           attribute  boolean              disabled;
+           attribute_attr  DOMString            media;
+           attribute_attr  DOMString            type;
+};
+
+interface HTMLBodyElement : HTMLElement {
+           attribute_attr  DOMString            aLink;
+           attribute_uri  DOMString            background;
+           attribute_attr  DOMString            bgColor;
+           attribute_attr  DOMString            link;
+           attribute_attr  DOMString            text;
+           attribute_attr  DOMString            vLink;
+
+           // BODY
+           attribute_script DOMFunction onload;
+           attribute_script DOMFunction onpopstate;
+  readonly attribute_script DOMFunction onscroll;
+           attribute_script DOMFunction onunload;
+};
+
+interface HTMLFormElement : HTMLElement {
+  readonly attribute  HTMLCollection       elements;
+  readonly attribute  long                 length;
+           attribute_attr  DOMString            name;
+           attribute_cnAttrCharset  DOMString            acceptCharset;
+           attribute_uri  DOMString            action;
+           attribute_attr  DOMString            enctype;
+           attribute_attr_vl  DOMString         method;
+           attribute_attr  DOMString            target;
+  void                      submit();
+  void                      reset();
+  
+           // FORM
+           attribute_script DOMFunction onreset;
+           attribute_script DOMFunction onsubmit;
+
+};
+
+interface HTMLSelectElement : HTMLElement {
+  readonly attribute  DOMString            type;
+           attribute  long                 selectedIndex;
+           attribute  DOMString            value;
+           attribute  long                 length;
+           attribute_exist boolean              autofocus;
+  // length is readonly but, select.length is writable in IE, NS, Opera
+  readonly attribute  HTMLFormElement      form;
+  readonly attribute  HTMLOptionsCollection       options;
+           attribute_exist  boolean              disabled;
+           attribute_exist  boolean              multiple;
+           attribute_attr  DOMString            name;
+           attribute_attr   long                size;
+           attribute_attr  long                 tabIndex;
+  void                      add(in HTMLElement element, 
+                                in HTMLElement before);
+  void                      remove(in long index);
+  
+           // A,AREA,BUTTON,INPUT,LABEL,SELECT,TEXTAREA
+           attribute_script DOMFunction onfocus;
+           attribute_script DOMFunction onblur;
+
+           // INPUT,SELECT,TEXTAREA 
+           attribute_script DOMFunction onchange;
+
+};
+
+interface HTMLOptGroupElement : HTMLElement {
+           attribute_exist  boolean              disabled;
+           attribute_attr  DOMString            label;
+};
+
+interface HTMLOptionElement : HTMLElement {
+  readonly attribute  HTMLFormElement      form;
+           attribute  boolean              defaultSelected;
+  readonly attribute  DOMString            text;
+           attribute_nth  long                 index;
+           attribute_exist  boolean              disabled;
+           attribute_attr  DOMString            label;
+           attribute  boolean              selected;
+           attribute_attr  DOMString            value;
+};
+
+interface HTMLInputElement : HTMLElement {
+           attribute_cnAttrValue  DOMString            defaultValue;
+           attribute  boolean              defaultChecked;
+  readonly attribute  HTMLFormElement      form;
+           attribute_attr  DOMString            accept;
+           attribute_attr  DOMString            accessKey;
+           attribute_attr_vl  DOMString            align;
+           attribute_attr  DOMString            alt;
+           attribute_exist boolean autofocus;
+           attribute  boolean              checked;
+           attribute_exist  boolean              disabled;
+  readonly attribute HTMLElement list;
+           attribute_attr  DOMString            max;
+           attribute_attr  long                 maxLength;
+           attribute_attr  DOMString            min;
+           attribute_attr  DOMString            name;
+		   attribute_attr  DOMString            pattern;
+           attribute_attr  DOMString            placeholder;
+           attribute_exist  boolean              readOnly;
+           attribute_exist  boolean              required;
+           attribute_attr  unsigned long        size;
+           attribute_uri  DOMString            src;
+           attribute_attr  DOMString            step;
+           attribute_attr  long                 tabIndex;
+  readonly attribute_attr  DOMString            type;
+           attribute_uri  DOMString            useMap;
+           attribute  DOMString            value;
+  readonly attribute  ValidityState validity;
+  void                      select();
+  void                      click();
+  boolean                   checkValidity();
+           // A,AREA,BUTTON,INPUT,LABEL,SELECT,TEXTAREA
+           attribute_script DOMFunction onfocus;
+           attribute_script DOMFunction onblur;
+           // INPUT,SELECT,TEXTAREA 
+           attribute_script DOMFunction onchange;
+           // INPUT,TEXTAREA
+           attribute_script DOMFunction onselect;
+};
+
+interface HTMLTextAreaElement : HTMLElement {
+           attribute  DOMString            defaultValue;
+  readonly attribute  HTMLFormElement      form;
+           attribute_attr  DOMString            accessKey;
+           attribute_exist boolean              autofocus;
+           attribute_attr  long                 cols;
+           attribute_exist  boolean              disabled;
+           attribute_attr  DOMString            name;
+           attribute_attr  DOMString            placeholder;
+           attribute_exist  boolean              readOnly;
+           attribute_exist  boolean              required;
+           attribute_attr  long                 rows;
+           attribute_attr  long                 tabIndex;
+  readonly attribute  DOMString            type;
+           attribute  DOMString            value;
+  readonly attribute  ValidityState validity;
+  void                      select();
+           // A,AREA,BUTTON,INPUT,LABEL,SELECT,TEXTAREA
+           attribute_script DOMFunction onfocus;
+           attribute_script DOMFunction onblur;
+           // INPUT,SELECT,TEXTAREA 
+           attribute_script DOMFunction onchange;
+           // INPUT,TEXTAREA
+           attribute_script DOMFunction onselect;
+};
+
+interface HTMLProgressElement : HTMLElement {
+           attribute float value;
+           attribute float max;
+  readonly attribute float position;
+  readonly attribute HTMLFormElement form;
+  readonly attribute NodeList labels;
+};
+
+interface HTMLButtonElement : HTMLElement {
+  readonly attribute  HTMLFormElement      form;
+           attribute_attr  DOMString            accessKey;
+           attribute_exist boolean              autofocus;
+           attribute_exist  boolean              disabled;
+           attribute_attr  DOMString            name;
+           attribute_attr  long                 tabIndex;
+  readonly attribute_attr  DOMString            type;
+           attribute_attr  DOMString            value;
+  void                      click();
+           // A,AREA,BUTTON,INPUT,LABEL,SELECT,TEXTAREA
+           attribute_script DOMFunction onfocus;
+           attribute_script DOMFunction onblur;
+};
+
+interface HTMLLabelElement : HTMLElement {
+  readonly attribute  HTMLFormElement      form;
+           attribute_attr  DOMString            accessKey;
+           attribute_cnAttrFor  DOMString            htmlFor;
+
+           // A,AREA,BUTTON,INPUT,LABEL,SELECT,TEXTAREA
+           attribute_script DOMFunction onfocus;
+           attribute_script DOMFunction onblur;
+};
+
+interface HTMLFieldSetElement : HTMLElement {
+  readonly attribute  HTMLFormElement      form;
+};
+
+interface HTMLLegendElement : HTMLElement {
+  readonly attribute  HTMLFormElement      form;
+           attribute_attr  DOMString            accessKey;
+           attribute_attr_vl  DOMString            align;
+};
+
+interface HTMLUListElement : HTMLElement {
+           attribute_exist  boolean              compact;
+           attribute_attr  DOMString            type;
+};
+
+interface HTMLOListElement : HTMLElement {
+           attribute_exist  boolean              compact;
+           attribute_attr  long                 start;
+           attribute_attr  DOMString            type;
+};
+
+interface HTMLDListElement : HTMLElement {
+           attribute_exist  boolean              compact;
+};
+
+interface HTMLDirectoryElement : HTMLElement {
+           attribute_exist  boolean              compact;
+};
+
+interface HTMLMenuElement : HTMLElement {
+           attribute_exist  boolean              compact;
+};
+
+interface HTMLLIElement : HTMLElement {
+           attribute_attr  DOMString            type;
+           attribute_attr  long                 value;
+};
+
+interface HTMLBlockquoteElement : HTMLElement {
+           attribute_attr  DOMString            cite;
+};
+
+interface HTMLDivElement : HTMLElement {
+           attribute_attr_vl  DOMString            align;
+           attribute_attr  long                 tabIndex;
+
+           attribute_script DOMFunction onchange;
+};
+
+interface HTMLParagraphElement : HTMLElement {
+           attribute_attr_vl  DOMString            align;
+};
+
+interface HTMLHeadingElement : HTMLElement {
+           attribute_attr_vl  DOMString            align;
+};
+
+interface HTMLQuoteElement : HTMLElement {
+           attribute_attr  DOMString            cite;
+};
+
+interface HTMLPreElement : HTMLElement {
+           attribute_attr  long                 width;
+};
+
+interface HTMLBRElement : HTMLElement {
+           attribute_attr_vl  DOMString            clear;
+};
+
+interface HTMLBaseFontElement : HTMLElement {
+           attribute_attr  DOMString            color;
+           attribute_attr  DOMString            face;
+           attribute_attr  long                 size;
+};
+
+interface HTMLFontElement : HTMLElement {
+           attribute_attr  DOMString            color;
+           attribute_attr  DOMString            face;
+           attribute_attr  DOMString            size;
+};
+
+interface HTMLHRElement : HTMLElement {
+           attribute_attr_vl  DOMString            align;
+           attribute_exist  boolean              noShade;
+           attribute_attr  DOMString            size;
+           attribute_attr  DOMString            width;
+};
+
+interface HTMLModElement : HTMLElement {
+           attribute_attr  DOMString            cite;
+           attribute_attr  DOMString            dateTime;
+};
+
+interface HTMLAnchorElement : HTMLElement {
+           attribute_attr  DOMString            accessKey;
+           attribute_attr  DOMString            charset;
+           attribute_attr  DOMString            coords;
+           attribute_uri  DOMString            href;
+           attribute_attr  DOMString            hreflang;
+           attribute_attr  DOMString            name;
+           attribute_attr  DOMString            rel;
+           attribute_attr  DOMString            rev;
+           attribute_attr_vl  DOMString            shape;
+           attribute_attr  long                 tabIndex;
+           attribute_attr  DOMString            target;
+           attribute_attr  DOMString            type;
+  
+	   attribute_loc   DOMString	        hash;
+	   attribute_loc   DOMString	        host;
+	   attribute_loc   DOMString	        hostname;
+	   attribute_loc   DOMString	        href;
+	   attribute_loc   DOMString	        pathname;
+	   attribute_loc   DOMString	        port;
+	   attribute_loc   DOMString	        protocol;
+	   attribute_loc   DOMString	        search;
+           attribute_script DOMFunction onfocus;
+           attribute_script DOMFunction onblur;
+};
+
+interface HTMLImageElement : HTMLElement {
+           attribute_uri  DOMString            lowsrc;
+           attribute_attr  DOMString            name;
+           attribute_attr_vl  DOMString            align;
+           attribute_attr  DOMString            alt;
+           attribute_attr  DOMString            border;
+           attribute_attr  DOMString            height;
+           attribute_attr  long                 hspace;
+           attribute_exist  boolean              isMap;
+           attribute_uri  DOMString            longDesc;
+           attribute_uri  DOMString            src;
+           attribute_uri  DOMString            useMap;
+           attribute_attr  long                 vspace;
+           attribute_attr  DOMString            width;
+  readonly attribute  boolean            complete;
+           // IMG
+           attribute_script DOMFunction onload;
+};
+
+interface HTMLObjectElement : HTMLElement {
+  readonly attribute  HTMLFormElement      form;
+           attribute_attr  DOMString            code;
+           attribute_attr_vl  DOMString            align;
+           attribute  DOMString            archive;
+           attribute_attr  DOMString            border;
+           attribute_uri  DOMString            codeBase;
+           attribute_attr  DOMString            codeType;
+           attribute_uri  DOMString            data;
+           attribute_exist  boolean              declare;
+           attribute_attr  DOMString            height;
+           attribute_attr  long                 hspace;
+           attribute_attr  DOMString            name;
+           attribute_attr  DOMString            standby;
+           attribute_attr  long                 tabIndex;
+           attribute_attr  DOMString            type;
+           attribute_uri  DOMString            useMap;
+           attribute_attr  long                 vspace;
+           attribute_attr  DOMString            width;
+  readonly attribute  Document             contentDocument;
+  readonly attribute  Window               contentWindow;
+};
+
+interface HTMLParamElement : HTMLElement {
+           attribute_attr  DOMString            name;
+           attribute_attr  DOMString            type;
+           attribute_attr  DOMString            value;
+           attribute_attr_vl  DOMString            valueType;
+};
+
+interface HTMLAppletElement : HTMLElement {
+           attribute_attr_vl  DOMString            align;
+           attribute_attr  DOMString            alt;
+           attribute  DOMString            archive;
+           attribute_attr  DOMString            code;
+           attribute_uri DOMString            codeBase;
+           attribute_attr  DOMString            height;
+           attribute_attr  long                 hspace;
+           attribute_attr  DOMString            name;
+           attribute_attr  DOMString            object;
+           attribute_attr  long                 vspace;
+           attribute_attr  DOMString            width;
+};
+
+interface HTMLEmbedElement : HTMLElement {
+};
+
+interface HTMLMapElement : HTMLElement {
+  readonly attribute  HTMLCollection       areas;
+           attribute_attr  DOMString            name;
+};
+
+interface HTMLAreaElement : HTMLElement {
+           attribute_attr  DOMString            accessKey;
+           attribute_attr  DOMString            alt;
+           attribute_attr  DOMString            coords;
+           attribute_uri  DOMString            href;
+           attribute_exist  boolean              noHref;
+           attribute_attr_vl  DOMString            shape;
+           attribute_attr  long                 tabIndex;
+           attribute_attr  DOMString            target;
+           attribute_script DOMFunction onfocus;
+           attribute_script DOMFunction onblur;
+		   //HTML5
+		   attribute_loc   DOMString        hash;
+		   attribute_loc   DOMString        host;
+		   attribute_loc   DOMString        hostname;
+		   //attribute_loc   DOMString        href;
+		   attribute_loc   DOMString        pathname;
+		   attribute_loc   DOMString        port;
+		   attribute_loc   DOMString        protocol;
+		   attribute_loc   DOMString        search;
+};
+
+interface HTMLScriptElement : HTMLElement {
+           attribute  DOMString            text;
+           attribute  DOMString            htmlFor;
+           attribute  DOMString            event;
+           attribute_attr  DOMString            charset;
+           attribute_exist  boolean              defer;
+           attribute_uri  DOMString            src;
+           attribute_attr  DOMString            type;
+			
+           // SCRIPT
+           attribute_script DOMFunction onload;
+};
+
+interface HTMLTableElement : HTMLElement {
+           attribute  HTMLTableCaptionElement caption;
+           attribute  HTMLTableSectionElement tHead;
+           attribute  HTMLTableSectionElement tFoot;
+  readonly attribute  HTMLCollection       rows;
+  readonly attribute  HTMLCollection       tBodies;
+           attribute_attr_vl  DOMString            align;
+           attribute_attr  DOMString            bgColor;
+           attribute_attr  DOMString            border;
+           attribute_attr  DOMString            cellPadding;
+           attribute_attr  DOMString            cellSpacing;
+           attribute_attr_vl  DOMString            frame;
+           attribute_attr_vl  DOMString            rules;
+           attribute_attr  DOMString            summary;
+           attribute_attr  DOMString            width;
+  HTMLElement               createTHead();
+  void                      deleteTHead();
+  HTMLElement               createTFoot();
+  void                      deleteTFoot();
+  HTMLElement               createCaption();
+  void                      deleteCaption();
+  HTMLElement               insertRow(in long index);
+  void                      deleteRow(in long index);
+};
+
+interface HTMLTableCaptionElement : HTMLElement {
+           attribute_attr_vl  DOMString            align;
+};
+
+interface HTMLTableColElement : HTMLElement {
+           attribute_attr_vl  DOMString         align;
+           attribute_cnAttrCh  DOMString        ch;
+           attribute_cnAttrChOff  DOMString     chOff;
+           attribute_attr  long                 span;
+           attribute_attr_vl  DOMString         vAlign;
+           attribute_attr  DOMString            width;
+};
+
+interface HTMLTableSectionElement : HTMLElement {
+           attribute_attr_vl  DOMString            align;
+           attribute_cnAttrCh  DOMString            ch;
+           attribute_cnAttrChOff  DOMString            chOff;
+           attribute_attr_vl  DOMString            vAlign;
+  readonly attribute  HTMLCollection       rows;
+  HTMLElement               insertRow(in long index);
+  void                      deleteRow(in long index);
+};
+
+interface HTMLTableRowElement : HTMLElement {
+           attribute_nth  long                 rowIndex;
+           attribute_nth  long                 sectionRowIndex;
+           attribute  HTMLCollection       cells;
+           attribute_attr_vl  DOMString            align;
+           attribute_attr  DOMString            bgColor;
+           attribute_cnAttrCh  DOMString            ch;
+           attribute_cnAttrChOff  DOMString            chOff;
+           attribute_attr_vl  DOMString            vAlign;
+  HTMLElement               insertCell(in long index);
+  void                      deleteCell(in long index);
+};
+
+interface HTMLTableCellElement : HTMLElement {
+           attribute_nth  long                 cellIndex;
+           attribute_attr  DOMString            abbr;
+           attribute_attr_vl  DOMString            align;
+           attribute_attr  DOMString            axis;
+           attribute_attr  DOMString            bgColor;
+           attribute_cnAttrCh  DOMString            ch;
+           attribute_cnAttrChOff  DOMString            chOff;
+           attribute_attr  long                 colSpan;
+           attribute_attr  DOMString            headers;
+           attribute_attr  DOMString            height;
+           attribute_exist  boolean              noWrap;
+           attribute_attr  long                 rowSpan;
+           attribute_attr  DOMString            scope;
+           attribute_attr_vl  DOMString            vAlign;
+           attribute_attr  DOMString            width;
+};
+
+interface HTMLFrameSetElement : HTMLElement {
+           attribute_attr  DOMString            cols;
+           attribute_attr  DOMString            rows;
+
+           // FRAMESET
+           attribute_script DOMFunction onload;
+           attribute_script DOMFunction onpopstate;
+           attribute_script DOMFunction onunload;
+};
+
+interface HTMLFrameElement : HTMLElement {
+           attribute_attr  DOMString           frameBorder;
+           attribute_uri  DOMString            longDesc;
+           attribute_attr  DOMString           marginHeight;
+           attribute_attr  DOMString           marginWidth;
+           attribute_attr  DOMString           name;
+           attribute_exist  boolean            noResize;
+           attribute_attr_vl  DOMString        scrolling;
+           attribute_uri  DOMString            src;
+  readonly attribute  Document             contentDocument;
+  readonly attribute  Window               contentWindow;
+};
+
+interface HTMLIFrameElement : HTMLElement {
+           attribute_attr_vl  DOMString        align;
+           attribute_attr  DOMString           frameBorder;
+           attribute_attr  DOMString           height;
+           attribute_uri  DOMString            longDesc;
+           attribute_attr  DOMString           marginHeight;
+           attribute_attr  DOMString           marginWidth;
+           attribute_attr  DOMString           name;
+           attribute_attr_vl  DOMString        scrolling;
+           attribute_uri  DOMString            src;
+           attribute_attr  DOMString           width;
+           // IFRAME
+           attribute_script DOMFunction onload;		
+  readonly attribute  Document             contentDocument;
+  readonly attribute  Window               contentWindow;
+};
+
+interface HTMLOutputElement : HTMLElement {
+  readonly attribute  HTMLFormElement              form;
+           attribute_attr  DOMString               name;
+           attribute DOMString                     defaultValue;
+           attribute DOMString                     value;
+};
+
+interface XMLDocument : Document {
+};
+
+interface HTMLCanvasElement : HTMLElement {
+           attribute long width;
+           attribute long height;
+
+  DOMString toDataURL();
+  DOMString toDataURL(in DOMString type);
+
+  DOMObject getContext(in DOMString contextID);
+};
+
+interface CanvasRenderingContext2D {
+
+  // back-reference to the canvas readonly attribute
+  readonly attribute HTMLCanvasElement canvas;
+
+  // state
+  void save(); // push state on state stack
+  void restore(); // pop state stack and restore state
+
+  // transformations (default transform is the identity matrix)
+  void scale(in float x, in float y);
+  void rotate(in float angle);
+  void translate(in float x, in float y);
+  void transform(in float m11, in float m12, in float m21, in float m22, in float dx, in float dy);
+  void setTransform(in float m11, in float m12, in float m21, in float m22, in float dx, in float dy);
+
+  // compositing
+           attribute float globalAlpha; // (default 1.0)
+           attribute DOMString globalCompositeOperation; // (default over)
+
+  // colors and styles
+           attribute DOMObject strokeStyle; // (default black)
+           attribute DOMObject fillStyle; // (default black)
+  CanvasGradient createLinearGradient(in float x0, in float y0, in float x1, in float y1);
+  CanvasGradient createRadialGradient(in float x0, in float y0, in float r0, in float x1, in float y1, in float r1);
+  CanvasPattern createPattern(in HTMLImageElement image, DOMString repetition);
+  CanvasPattern createPattern(in HTMLCanvasElement image, DOMString repetition);
+
+  // line caps/joins
+           attribute float lineWidth; // (default 1)
+           attribute DOMString lineCap; // "butt", "round", "square" (default "butt")
+           attribute DOMString lineJoin; // "round", "bevel", "miter" (default "miter")
+           attribute float miterLimit; // (default 10)
+
+  // shadows
+           attribute float shadowOffsetX; // (default 0)
+           attribute float shadowOffsetY; // (default 0)
+           attribute float shadowBlur; // (default 0)
+           attribute DOMString shadowColor; // (default black)
+
+  // rects
+  void clearRect(in float x, in float y, in float w, in float h);
+  void fillRect(in float x, in float y, in float w, in float h);
+  void strokeRect(in float x, in float y, in float w, in float h);
+
+  // path API
+  void beginPath();
+  void closePath();
+  void moveTo(in float x, in float y);
+  void lineTo(in float x, in float y);
+  void quadraticCurveTo(in float cpx, in float cpy, in float x, in float y);
+  void bezierCurveTo(in float cp1x, in float cp1y, in float cp2x, in float cp2y, in float x, in float y);
+  void arcTo(in float x1, in float y1, in float x2, in float y2, in float radius);
+  void rect(in float x, in float y, in float w, in float h);
+  void arc(in float x, in float y, in float radius, in float startAngle, in float endAngle, in boolean anticlockwise);
+  void fill();
+  void stroke();
+  void clip();
+  boolean isPointInPath(in float x, in float y);
+
+  // text
+  void fillText(in DOMString text, in float x, in float y, in float maxWidth);
+
+  // drawing images
+  void drawImage(in HTMLImageElement image, in float dx, in float dy);
+  void drawImage(in HTMLImageElement image, in float dx, in float dy, in float dw, in float dh);
+  void drawImage(in HTMLImageElement image, in float sx, in float sy, in float sw, in float sh, in float dx, in float dy, in float dw, in float dh);
+  void drawImage(in HTMLCanvasElement image, in float dx, in float dy);
+  void drawImage(in HTMLCanvasElement image, in float dx, in float dy, in float dw, in float dh);
+  void drawImage(in HTMLCanvasElement image, in float sx, in float sy, in float sw, in float sh, in float dx, in float dy, in float dw, in float dh);
+
+  // pixel manipulation
+  ImageData getImageData(in float sx, in float sy, in float sw, in float sh);
+  void putImageData(in ImageData image, in float dx, in float dy);
+
+  // drawing text is not supported in this version of the API
+  // (there is no way to predict what metrics the fonts will have,
+  // which makes fonts very hard to use for painting)
+
+};
+
+interface CanvasGradient {
+  // opaque object
+  void addColorStop(in float offset, in DOMString color);
+};
+
+interface CanvasPattern {
+  // opaque object
+};
+
+interface ImageData {
+  readonly attribute long width;
+  readonly attribute long height;
+  readonly attribute int[] data;
+};
+
+interface HTMLMediaElement : HTMLElement {
+
+  // error state
+  readonly attribute MediaError error;
+
+  // network state
+           attribute_uri DOMString src;
+  readonly attribute DOMString currentSrc;
+  const unsigned short NETWORK_EMPTY = 0;
+  const unsigned short NETWORK_IDLE = 1;
+  const unsigned short NETWORK_LOADING = 2;
+  const unsigned short NETWORK_NO_SOURCE = 3;
+  readonly attribute unsigned short networkState;
+           attribute_attr_vl DOMString preload;
+  readonly attribute TimeRanges buffered;
+  void load();
+  DOMString canPlayType(in DOMString type);
+
+  // ready state
+  const unsigned short HAVE_NOTHING = 0;
+  const unsigned short HAVE_METADATA = 1;
+  const unsigned short HAVE_CURRENT_DATA = 2;
+  const unsigned short HAVE_FUTURE_DATA = 3;
+  const unsigned short HAVE_ENOUGH_DATA = 4;
+  readonly attribute unsigned short readyState;
+  readonly attribute boolean seeking;
+
+  // playback state
+           attribute float currentTime;
+  readonly attribute float initialTime;
+  readonly attribute float duration;
+  readonly attribute boolean paused;
+           attribute float defaultPlaybackRate;
+           attribute float playbackRate;
+  readonly attribute TimeRanges played;
+  readonly attribute TimeRanges seekable;
+  readonly attribute boolean ended;
+           attribute_exist boolean autoplay;
+           attribute_exist boolean loop;
+  void play();
+  void pause();
+
+  // controls
+           attribute_exist boolean controls;
+           attribute float volume;
+           attribute_exist boolean muted;
+};
+
+interface HTMLVideoElement : HTMLMediaElement {
+           attribute_attr DOMString width;
+           attribute_attr  DOMString height;
+  readonly attribute unsigned long videoWidth;
+  readonly attribute unsigned long videoHeight;
+           attribute_uri DOMString poster;
+};
+
+interface HTMLAudioElement : HTMLMediaElement {
+};
+
+interface HTMLSourceElement : HTMLElement {
+           attribute_uri DOMString src;
+           attribute_attr DOMString type;
+           attribute_attr DOMString media;
+};
+
+interface MediaError {
+  const unsigned short MEDIA_ERR_ABORTED = 1;
+  const unsigned short MEDIA_ERR_NETWORK = 2;
+  const unsigned short MEDIA_ERR_DECODE = 3;
+  const unsigned short MEDIA_ERR_SRC_NOT_SUPPORTED = 4;
+  readonly attribute unsigned short code;
+};
+
+interface TimeRanges {
+  readonly attribute unsigned long length;
+  float start(in unsigned long index);
+  float end(in unsigned long index);
+};
+
+interface NodeIterator {
+  readonly attribute Node             root;
+  readonly attribute unsigned long    whatToShow;
+  readonly attribute NodeFilter       filter;
+  readonly attribute boolean          expandEntityReferences;
+  Node               nextNode()
+                                        raises(DOMException);
+  Node               previousNode()
+                                        raises(DOMException);
+  void               detach();
+};
+
+interface NodeFilter {
+  // Constants returned by acceptNode
+  const short               FILTER_ACCEPT                  = 1;
+  const short               FILTER_REJECT                  = 2;
+  const short               FILTER_SKIP                    = 3;
+
+  // Constants for whatToShow
+  const unsigned long       SHOW_ALL                       = 0xFFFFFFFF;
+  const unsigned long       SHOW_ELEMENT                   = 0x00000001;
+  const unsigned long       SHOW_ATTRIBUTE                 = 0x00000002;
+  const unsigned long       SHOW_TEXT                      = 0x00000004;
+  const unsigned long       SHOW_CDATA_SECTION             = 0x00000008;
+  const unsigned long       SHOW_ENTITY_REFERENCE          = 0x00000010;
+  const unsigned long       SHOW_ENTITY                    = 0x00000020;
+  const unsigned long       SHOW_PROCESSING_INSTRUCTION    = 0x00000040;
+  const unsigned long       SHOW_COMMENT                   = 0x00000080;
+  const unsigned long       SHOW_DOCUMENT                  = 0x00000100;
+  const unsigned long       SHOW_DOCUMENT_TYPE             = 0x00000200;
+  const unsigned long       SHOW_DOCUMENT_FRAGMENT         = 0x00000400;
+  const unsigned long       SHOW_NOTATION                  = 0x00000800;
+
+  short              acceptNode(in Node n);
+};
+
+interface TreeWalker {
+  readonly attribute Node             root;
+  readonly attribute unsigned long    whatToShow;
+  readonly attribute NodeFilter       filter;
+  readonly attribute boolean          expandEntityReferences;
+           attribute Node             currentNode;
+                                        // raises(DOMException) on setting
+
+  Node               parentNode();
+  Node               firstChild();
+  Node               lastChild();
+  Node               previousSibling();
+  Node               nextSibling();
+  Node               previousNode();
+  Node               nextNode();
+};
+
+interface DocumentTraversal {
+  NodeIterator       createNodeIterator(in Node root, 
+                                        in unsigned long whatToShow, 
+                                        in NodeFilter filter, 
+                                        in boolean entityReferenceExpansion)
+                                        raises(DOMException);
+  TreeWalker         createTreeWalker(in Node root, 
+                                      in unsigned long whatToShow, 
+                                      in NodeFilter filter, 
+                                      in boolean entityReferenceExpansion)
+                                        raises(DOMException);
+};
+
+interface HTMLDataListElement : HTMLElement {
+  readonly attribute HTMLCollection options;
+};
+
+interface ValidityState {
+  readonly attribute boolean valueMissing;
+  readonly attribute boolean typeMismatch;
+  readonly attribute boolean patternMismatch;
+  readonly attribute boolean tooLong;
+  readonly attribute boolean rangeUnderflow;
+  readonly attribute boolean rangeOverflow;
+  readonly attribute boolean stepMismatch;
+  readonly attribute boolean customError;
+  readonly attribute boolean valid;
+};
+
+interface HTMLTimeElement : HTMLElement {
+           attribute_attr DOMString dateTime;
+           attribute_exist boolean pubDate;
+  readonly attribute DOMObject valueAsDate;
+};
+
+
+// Introduced in DOM Level 2:
+interface Range {
+  readonly attribute Node             startContainer;
+                                        // raises(DOMException) on retrieval
+
+  readonly attribute long             startOffset;
+                                        // raises(DOMException) on retrieval
+
+  readonly attribute Node             endContainer;
+                                        // raises(DOMException) on retrieval
+
+  readonly attribute long             endOffset;
+                                        // raises(DOMException) on retrieval
+
+  readonly attribute boolean          collapsed;
+                                        // raises(DOMException) on retrieval
+
+  readonly attribute Node             commonAncestorContainer;
+                                        // raises(DOMException) on retrieval
+
+  void               setStart(in Node refNode, 
+                              in long offset)
+                                        raises(RangeException, 
+                                               DOMException);
+  void               setEnd(in Node refNode, 
+                            in long offset)
+                                        raises(RangeException, 
+                                               DOMException);
+  void               setStartBefore(in Node refNode)
+                                        raises(RangeException, 
+                                               DOMException);
+  void               setStartAfter(in Node refNode)
+                                        raises(RangeException, 
+                                               DOMException);
+  void               setEndBefore(in Node refNode)
+                                        raises(RangeException, 
+                                               DOMException);
+  void               setEndAfter(in Node refNode)
+                                        raises(RangeException, 
+                                               DOMException);
+  void               collapse(in boolean toStart)
+                                        raises(DOMException);
+  void               selectNode(in Node refNode)
+                                        raises(RangeException, 
+                                               DOMException);
+  void               selectNodeContents(in Node refNode)
+                                        raises(RangeException, 
+                                               DOMException);
+
+  // CompareHow
+  const unsigned short      START_TO_START                 = 0;
+  const unsigned short      START_TO_END                   = 1;
+  const unsigned short      END_TO_END                     = 2;
+  const unsigned short      END_TO_START                   = 3;
+
+  short              compareBoundaryPoints(in unsigned short how, 
+                                           in Range sourceRange)
+                                        raises(DOMException);
+  void               deleteContents()
+                                        raises(DOMException);
+  DocumentFragment   extractContents()
+                                        raises(DOMException);
+  DocumentFragment   cloneContents()
+                                        raises(DOMException);
+  void               insertNode(in Node newNode)
+                                        raises(DOMException, 
+                                               RangeException);
+  void               surroundContents(in Node newParent)
+                                        raises(DOMException, 
+                                               RangeException);
+  Range              cloneRange()
+                                        raises(DOMException);
+  DOMString          toString()
+                                        raises(DOMException);
+  void               detach()
+                                        raises(DOMException);
+};
+
+// Introduced in DOM Level 2:
+interface DocumentRange {
+  Range              createRange();
+};
+
+// Introduced in DOM Level 2:
+interface RangeException {
+  unsigned short   code;
+};
+// RangeExceptionCode
+const unsigned short      BAD_BOUNDARYPOINTS_ERR         = 1;
+const unsigned short      INVALID_NODE_TYPE_ERR          = 2;
+
+
+interface ApplicationManager : HTMLObjectElement {
+	Application getOwnerApplication(in Document document);
+	attribute_script DOMFunction onLowMemory;
+	attribute_script DOMFunction onApplicationLoaded;
+	attribute_script DOMFunction onApplicationUnloaded;
+	attribute_script DOMFunction onApplicationLoadError;
+	
+};
+
+interface ConfigurationPlugin : HTMLObjectElement {
+	readonly attribute Configuration configuration;
+};
+
+interface Capabilities : HTMLObjectElement {
+	readonly attribute Document xmlCapabilities;
+	readonly attribute unsigned long extraHDVideoDecodes;
+	readonly attribute unsigned long extraSDVideoDecodes;
+	boolean hasCapability(in DOMString profileName);
+};
+
+interface DownloadTrigger : HTMLObjectElement {
+	DOMString registerDownload(in DOMString contentAccessDownloadDescriptor, in Date downloadStart);
+	DOMString registerDownloadURL(in DOMString URL, in DOMString contentType, in Date downloadStart);
+};
+
+interface DownloadManager : HTMLObjectElement {
+	attribute_script DOMFunction onDownloadStateChange;
+	readonly attribute DiscInfo discInfo;
+	DownloadCollection createFilteredList(in boolean currentDomain, in long states);
+	DownloadCollection getDownloads(in DOMString id);
+	boolean pause(in Download download);
+	boolean remove(in Download download);
+	boolean resume(in Download download);
+};
+
+interface DrmAgent : HTMLObjectElement {
+	attribute_script DOMFunction onDRMMessageResult;
+	attribute_script DOMFunction onContentPurchase;
+	attribute_script DOMFunction onContentPurchaseMessageReceived;
+	DOMString sendDRMMessage(in DOMString msgType, in DOMString msg, in DOMString DRMSystemID);
+	unsigned short sendContentPurchaseMessage(in unsigned short messageNb, in String messageBytes, in String DRMSystemID);
+};
+
+interface ParentalControlManager : HTMLObjectElement {
+	boolean getBlockUnrated();
+	readonly attribute ParentalRatingSchemeCollection parentalRatingSchemes;
+};
+
+interface AVControl : HTMLObjectElement {
+	const unsigned short COMPONENT_TYPE_VIDEO = 0;
+	readonly attribute unsigned short COMPONENT_TYPE_VIDEO;
+	const unsigned short COMPONENT_TYPE_AUDIO = 1;
+	readonly attribute unsigned short COMPONENT_TYPE_AUDIO;
+	const unsigned short COMPONENT_TYPE_SUBTITLE = 2;
+	readonly attribute unsigned short COMPONENT_TYPE_SUBTITLE;
+	
+    attribute_script DOMFunction onPlayPositionChanged;
+    attribute_script DOMFunction onFullScreenChange;
+    attribute_script DOMFunction onPlaySpeedChanged;
+    attribute_script DOMFunction onPlayStateChange;
+	attribute_script DOMFunction onfocus;
+	attribute_script DOMFunction onblur;
+	attribute_script DOMFunction onDRMRightsError;
+	
+	attribute DOMString data;
+	readonly attribute long playPosition;
+	readonly attribute long playTime;
+	readonly attribute long playState;
+	readonly attribute long error;
+	readonly attribute float speed;
+	readonly attribute long nrTracks;
+	attribute long currentTrackIndex;
+	attribute boolean persist;
+	readonly attribute boolean fullScreen;
+	readonly attribute float[] playSpeeds;
+
+    AVComponentArray getComponents(in long componentType);
+    AVComponentArray getCurrentActiveComponents(in long componentType);
+    void selectComponent(in AVComponent component);
+    void unselectComponent(in AVComponent component);
+    boolean setSource(in DOMString id);
+    boolean queue(in DOMString url);
+    boolean play(in float speed);
+    boolean stop();
+    boolean seek(in long pos);
+    boolean setVolume(in long volume);
+    boolean next();
+    boolean previous();
+    DOMString getSinkProtocolInfo();
+	DOMString getTransportStateVariables(in DOMString stateVariableList);
+	DOMString setTransportStateVariables(in DOMString stateVariableValuePairs);
+    void setFullScreen(in boolean fullscreen);
+};
+
+interface VideoBroadcast : HTMLObjectElement {
+	const unsigned short COMPONENT_TYPE_VIDEO = 0;
+	readonly attribute unsigned short COMPONENT_TYPE_VIDEO;
+	const unsigned short COMPONENT_TYPE_AUDIO = 1;
+	readonly attribute unsigned short COMPONENT_TYPE_AUDIO;
+	const unsigned short COMPONENT_TYPE_SUBTITLE = 2;
+	readonly attribute unsigned short COMPONENT_TYPE_SUBTITLE;
+	const unsigned short POSITION_START = 0;
+	readonly attribute unsigned short POSITION_START;
+	const unsigned short POSITION_CURRENT = 1;
+	readonly attribute unsigned short POSITION_CURRENT;
+	const unsigned short POSITION_END = 2;
+	readonly attribute unsigned short POSITION_END;
+	
+    attribute_script DOMFunction onProgrammesChanged;
+    attribute_script DOMFunction onParentalRatingChange;
+    attribute_script DOMFunction onParentalRatingError;
+    attribute_script DOMFunction onChannelChangeError;
+    attribute_script DOMFunction onChannelChangeSucceeded;
+    attribute_script DOMFunction onFullScreenChange;
+    attribute_script DOMFunction onPlayStateChange;
+    attribute_script DOMFunction onPlayPositionChanged;
+    attribute_script DOMFunction onPlaySpeedChanged;
+    attribute_script DOMFunction onRecordingEvent;
+	attribute_script DOMFunction onfocus;
+	attribute_script DOMFunction onblur;
+	
+	readonly attribute long playState;
+    readonly attribute boolean fullScreen;
+	readonly attribute long maxOffset;
+	readonly attribute long playbackOffset;
+	readonly attribute long playPosition;
+	readonly attribute long recordingState;
+	readonly attribute float playSpeed;
+	readonly attribute float[] playSpeeds;
+    readonly attribute ProgrammeCollection programmes;
+    readonly attribute Channel currentChannel;
+	readonly attribute boolean timeShiftSynchronized;
+    
+	AVComponentArray getComponents(in long componentType);
+    AVComponentArray getCurrentActiveComponents(in long componentType);
+    void selectComponent(in AVComponent component);
+    void unselectComponent(in AVComponent component);
+    void bindToCurrentChannel();
+    Channel createChannelObject(in long idType, in DOMString dsd, in long sid);
+    Channel createChannelObject(in long idType, in long onid, in long tsid, in long sid, in long sourceID, in DOMString dsd);
+    ChannelConfig getChannelConfig();
+    long getVolume();
+    void nextChannel();
+    void prevChannel();
+    void release();
+    void setChannel(in Channel channel, in boolean trickplay, in DOMString contentAccessDescriptorURL);
+    void setChannel(in Channel channel, in boolean trickplay, in DOMString contentAccessDescriptorURL, in long offset);
+    void setFullScreen(in boolean fullscreen);
+    boolean setVolume(in long volume);
+    void stop();
+    boolean pause();
+    boolean resume();
+    boolean seek(in long offset, in long reference);
+    boolean setSpeed(in float speed);
+    boolean stopTimeshift();
+    DOMString recordNow(in long duration);
+    void stopRecording();
+	void addStreamEventListener(DOMString targetURL, DOMString eventName, EventListener listener);
+	void removeStreamEventListener(DOMString eventURL, DOMString eventName, EventListener listener);
+};

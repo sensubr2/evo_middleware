@@ -1,0 +1,45 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 26/06/2003
+	FILE: direction.htm
+	PURPOSE: Testing the <MARQUEE DIRECTION="(left | right)"> tag & attribute
+	ADDITIONAL INFO: -
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.8.3. DIRECTION Attribute </H1>
+
+<P>This page tests the DIRECTION attribute in the MARQUEE tag.</P>
+
+<P>DIRECTION=right</P>
+
+<P>
+<MARQUEE WIDTH="100%" DIRECTION="right" STYLE="background-color: #ff0000;">This marquee uses the DIRECTION=right attribute, and should scroll from left to right.</MARQUEE>
+</P>
+
+<P>DIRECTION=left</P>
+
+<P>
+<MARQUEE WIDTH="100%" DIRECTION="left" bgcolor="green" 
+>This marquee uses the DIRECTION=left attribute, and should scroll from right to left."</MARQUEE>
+</P>
+
+<P>Return to <A id="prevId" HREF="index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

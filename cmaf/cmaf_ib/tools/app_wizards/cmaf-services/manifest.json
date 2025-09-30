@@ -1,0 +1,17 @@
+{
+    "package-id":"%PKGID%",
+    "package-version": "1.0",
+    "package-name": "%PKGID%", 
+    "version": "1", 
+    "description": "Native CMAF Service", 
+    "manifest-version": "2.0", 
+    "program":"%LIBNAME%",
+    "services":[
+        {"id":"%SERVICEID%",
+         "mime-type":"application/vnd.cisco.vss.qt",
+         "onstop-timeout": "%ONSTOP_TIMEOUT%",
+         "onstart-timeout": "%ONSTART_TIMEOUT%"
+        }
+    ]
+}
+

@@ -1,0 +1,23 @@
+{
+    "id": "http://api.reference/adZones.schema",
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "description": "Schema for a list of ad zones",
+    "type": "object",
+
+    "allOf" : [
+        { "$ref" : "list.json" },
+        {
+          "properties": {
+            "adZones" : {
+              "description" : "The list of Ad zones",
+              "type" : "array",
+              "items" : {
+                "oneOf" : [
+                  {"$ref": "adZone.json"}                  
+                 ]
+              }
+            }
+          }
+        }
+    ]
+}

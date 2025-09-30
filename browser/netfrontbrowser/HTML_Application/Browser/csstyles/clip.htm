@@ -1,0 +1,47 @@
+<html>
+
+<head>
+<title>CSS styles</title>
+
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+DIV { color:red;
+clip: rect(160px, 60px, 40px, 20px;)
+border-color: medium solid green;
+} 
+
+body{ cursor: crosshair; }
+ 
+#rightfloat { 
+  float:right; 
+  width:50px; 
+} 
+ 
+p.note:before { content: "Note: " }
+p.note        { border: solid green }
+
+</STYLE>
+</head>
+
+<body bgcolor="#282828" text="orange" link="#FFCC00" alink="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<h1> 1.3.20. CSS Cursor / Clip- Styles</h1>
+
+<DIV style="background-color:yellow; position:absolute; " >This sentence illustrates clip text</DIV></BR>
+
+<P>Note : Cursor is not supported on the MHDK</P></BR>
+<span id="rightfloat"><img src="yp.jpg"></span>This example illustrates how float:left affects the appearance of a block. Notice how the image "floats" to the right. 
+</BR>
+<BR></BR>
+<br>
+<a id="prevId" href="index.htm">Return to index</a><br>
+<br>
+
+</body>
+</html>

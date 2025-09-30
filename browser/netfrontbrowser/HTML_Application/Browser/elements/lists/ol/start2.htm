@@ -1,0 +1,49 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 18/10/2002
+	FILE: start2.htm
+	PURPOSE: Testing START attribute for OL tag
+	ADDITIONAL INFO: -
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.12.5.3. START Attribute  in Nested Ordered Lists</H1>
+
+<P>
+<OL START="3">
+   <LI>This ordered list starts at number 3.</LI>
+   <LI>It also contains</LI>
+   <LI>a nested ordered list</LI>
+   <OL START="120">
+      <LI>which starts at 120.</LI>
+      <LI>List Item</LI>
+   </OL>
+   <LI>Also included is a</LI>
+   <LI>nested unordered list</LI>
+   <UL>
+      <LI>which should be</LI>
+      <LI>bulleted rather than</LI>
+      <LI>numbered.</LI>
+   </UL>
+</OL>
+</P>
+
+<P>Return to <A id="prevId" HREF="index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

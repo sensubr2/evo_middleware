@@ -1,0 +1,63 @@
+<database>
+<testcases>
+  <is_db_available testcase_id="1" status="failed" />
+  </testcases>
+  <container_list>
+    <container>
+	    <testcases>
+			  <sort_criteria_to_order testcase_id="2" status="failed" />
+			  <getdefaultobjfilter testcase_id="3" status="failed" />
+        <getlist testcase_id="4" status="failed" />
+        <getlistobject testcase_id="5" status="failed" />
+      </testcases>
+      <name>PVR</name>
+        <item_list>
+          <item restricted="1" locator="1:2:3">
+            <properties>
+              <dc:title>Eastenders</dc:title>
+              <upnp:class>object.item.videoItem</upnp:class>
+              <dc:description>Latest episode</dc:description>
+              <upnp:programID>83479</upnp:programID>              
+              <res size="83456" protocolInfo="http-get:*:video/mp2:*">http://10.20.30.40/enders.mp2</res>
+              <upnp:payPerView>0</upnp:payPerView>
+            </properties>
+          </item>
+          <item restricted="0" locator="1:2:5">
+	          <testcases>
+			        <numiteminstance testcase_id="6" status="failed" />
+			        <readitemprop testcase_id="7" status="failed" />              
+            </testcases>
+            <properties>
+              <dc:title>Friends</dc:title>
+              <upnp:class>object.item.videoItem</upnp:class>
+              <dc:description>Season 2, Episode 3</dc:description>
+              <upnp:programID>13579</upnp:programID>
+              <upnp:genre id="nds.com_1" extended="entertainment" type="USA">Comedy</upnp:genre>
+              <res size="152436" protocolInfo="http-get:*:video/mp2:*" nrAudioChannels="6">http://10.0.0.1/friends.mp2</res>
+              <res size="945634" protocolInfo="http-get:*:video/mp4:*" nrAudioChannels="6">http://10.0.0.1/friends.mp4</res>
+            </properties>
+          </item>
+          <item restricted="1" locator="1:3:7">
+            <properties>
+              <dc:title>News</dc:title>
+              <upnp:class>object.item.videoItem</upnp:class>
+              <upnp:programID>8456</upnp:programID>
+              <dc:description>News from around the world.</dc:description>
+              <upnp:genre id="nds.com_1" extended="UK" type="news">News</upnp:genre>
+              <res size="67388" protocolInfo="http-get:*:video/mp4:*" nrAudioChannels="2">http://10.0.0.1/news.mp4</res>
+            </properties>
+          </item>
+          <item restricted="1" locator="1:8:1">
+            <properties>
+              <dc:title>Weather</dc:title>
+              <upnp:class>object.item.videoItem</upnp:class>
+              <dc:description>Today's weather.</dc:description>              
+              <upnp:programID>44797</upnp:programID>
+              <res size="7627" protocolInfo="http-get:*:video/mp2:*"  nrAudioChannels="1">http://10.0.0.1/weather.mp2</res>
+            </properties>
+          </item>
+</item_list>
+      </container>
+  </container_list>
+</database>
+

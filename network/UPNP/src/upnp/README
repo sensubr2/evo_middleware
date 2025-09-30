@@ -1,0 +1,22 @@
+
+This code is derived from libupnp but has been modified somewhat.
+
+The major modifications are to create a "porting" layer which we can use for Fusion.
+This basically means overloading ithread.h, but there are a couple of places in the
+ source that had to be modified too. ( Search for "Fusion" in /src /inc /src/inc )
+
+Also, ssdp_server.c has had a pretty significant change ( I want to use the word "hack" here -- harry ).
+
+The original code has a jobq for processing functions, incoming SSDP messages are
+ read by one thread and placed on the Q which is processed by another thread. This
+  causes a big problem on Fusion where all threads have the same priority and are SCHED_RR.
+   This means that thread A ( message reader ) and thread B ( message processor ) get the
+   same amount of CPU time - but messages can be read faster than they can be processed - meaning
+    a network with lots of servers doing SSDP multicasts quickly fills the message Q.
+
+The soloution was to directly process the messages as they are read. I'm not happy, but it's much
+ better than the alternative which makes a very sluggish box that stops responding to SSDP
+  notifications after a couple of minutes ;-)
+
+-- harry, NDS Alabama
+

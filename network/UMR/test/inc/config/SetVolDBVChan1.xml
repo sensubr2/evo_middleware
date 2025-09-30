@@ -1,0 +1,5 @@
+<u:SetVolumeDB xmlns:u="urn:schemas-upnp-org:service:RenderingControl:2">
+<InstanceID>0</InstanceID>
+<Channel>Master</Channel>
+<DesiredVolume>21</DesiredVolume>
+</u:SetVolumeDB>

@@ -1,0 +1,16 @@
+# makefile for client
+
+DEBUG   =@
+RM      =rm -f
+CC      =gcc
+ECHO    =@echo
+MAKE    =make
+CFLAGS  +=-D_LINUX_ -D_SIMULATOR_ -D_DEBUG_
+# -lm = include math lib, required by cJSON
+LDFLAGS +=-lcunit -lcrypto -lefence #-lm
+
+BIN     =snmp_lite_ag
+#SRC    =$(notdir $(foreach dir, ., $(wildcard $(dir)/*.c)))
+
+include makefile.common
+

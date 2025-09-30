@@ -1,0 +1,100 @@
+{
+  "id": "booking.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for a booking",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "bookingtype.json"
+    },
+    {
+      "oneOf": [
+        {
+          "$ref": "recordingstate.json"
+        },
+        {
+          "$ref": "downloadstate.json"
+        }
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "$ref": "recordingcontentstate.json"
+        },
+        {
+          "$ref": "downloadedcontentstate.json"
+        }
+      ]
+    },
+    {
+      "description": "The properties of booking.schema",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The display name for the booking"
+        },
+        "contentInstanceId": {
+          "type": "string",
+          "description": "The event id representing the contentItem that is booked for recording"
+        },
+        "id": {
+          "type": "string",
+          "description": "The id of the booking."
+        },
+        "targetDevices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "The device which the booking resides on, i.e. deviceId or cloud indication"
+          }
+        },
+        "recordStopReason": {
+          "description": "error description, occurs only when bookingState is failed",
+          "$ref": "error.json"
+        },
+        "created": {
+          "type": "string",
+          "format": "date-time",
+          "description": "time stamp reflecting the creation of the booking"
+        },
+        "lastModified": {
+          "type": "string",
+          "format": "date-time",
+          "description": "time stamp reflecting the last modification of the booking"
+        },
+        "startGuardTime": {
+          "type": "integer",
+          "description": "recording guard time before actual start of recording"
+        },
+        "endGuardTime": {
+          "type": "integer",
+          "description": "recording guard time after actual end of recording"
+        },
+        "_links": {
+          "type": "object",
+          "properties": {
+            "plannerEvent": {
+              "type": "object",
+              "description": "This link is a reference to the planner event instance that will be (or is) recorded.",
+              "$ref": "link.json"
+            },
+            "eventBooking": {
+              "description": "This link is a reference a booking.",
+              "$ref": "link.json"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "required": [
+    "bookingType",
+    "id",
+    "targetDevices",
+    "created",
+    "lastModified",
+    "_links"
+  ]
+}

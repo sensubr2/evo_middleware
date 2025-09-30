@@ -1,0 +1,5 @@
+<u:BrowseResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:2">
+<Result>&lt;DIDL-Lite xmlns=&quot;urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/&quot; xmlns:upnp=&quot;urn:schemas-upnp-org:metadata-1-0/upnp/&quot; xmlns:vx=&quot;urn:schemas-nds-com:metadata-1-0&quot; xmlns:dc=&quot;http://purl.org/dc/elements/1.1/&quot;&gt;&lt;item id=&quot;REC:1.2.4&quot; restricted=&quot;0&quot; parentID=&quot;1&quot;&gt;&lt;dc:title&gt;SKY2&lt;/dc:title&gt;&lt;upnp:class&gt;object.item.audioItem&lt;/upnp:class&gt;&lt;upnp:programID&gt;102&lt;/upnp:programID&gt;&lt;dc:description&gt;SKY DIGITAL PLUS&lt;/dc:description&gt;&lt;vx:X_flags hd=&quot;1&quot; widescreen=&quot;1&quot; isLinked=&quot;0&quot; dolbyDigital=&quot;1&quot;&gt;1&lt;/vx:X_flags&gt;&lt;res size=&quot;152436&quot; protocolInfo=&quot;http-get:*:video/mp2:*&quot;&gt;http://10.0.0.1/sky2.mp2&lt;/res&gt;&lt;res size=&quot;945634&quot; protocolInfo=&quot;http-get:*:video/mp4:*&quot;&gt;http://10.0.0.1/sky2.mp4&lt;/res&gt;&lt;/item&gt;&lt;/DIDL-Lite&gt;</Result><NumberReturned>1</NumberReturned>
+<TotalMatches>1</TotalMatches>
+<UpdateID>3</UpdateID>
+</u:BrowseResponse>

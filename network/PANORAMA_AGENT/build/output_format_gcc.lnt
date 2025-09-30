@@ -1,0 +1,15 @@
+// This is version 1.0 of output_format.lnt, approved and released by the Senior Technical Forum on 15-Jun-2007. 
+// Please note that master copies of the NDS PC-lint configuration files can be found on the Coding Standards Sharepoint site (http://shareatnds.uk.nds.com/sites/codingstds/default.aspx)
+
+// This file should be used to modify the format of the PC-lint output. It may be modified by the technical lead of a project, or the integration team, to allow the results to be more easily presented or parsed.
+
+// This intance of the file will provide the PC-lint output in XML format.
+// PC-lint provides an environment file which enables XML output (env-xml.lnt), although we have chosen our own variation, defined below.
+
+-v                              // Turn off verbosity
++ffn
+-"format=%f:%l: %t %n: %m%( (in func:%i)%)"
+-"format_specific= "
+-hFs1                           // The height of a message should be 1 (i.e. don't output the line in error
+-width(0,0)                     // Don't break long lines
+

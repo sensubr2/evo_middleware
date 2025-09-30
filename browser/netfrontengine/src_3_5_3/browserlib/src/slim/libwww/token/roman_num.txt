@@ -1,0 +1,72 @@
+<?signature RMNUM>
+<?generate-token-macro 0>
+<?token-item-type TRomanNumInfo>
+<?generate-dict 0>
+<?generate-offlen-table 1>
+
+
+# lower 1
+i
+ii
+iii
+iv
+v
+vi
+vii
+viii
+ix
+
+# lower 10
+x
+xx
+xxx
+xl
+l
+lx
+lxx
+lxxx
+xc
+
+# lower 100
+c
+cc
+ccc
+cd
+d
+dc
+dcc
+dccc
+cm
+
+# upper 1
+I
+II
+III
+IV
+V
+VI
+VII
+VIII
+IX
+
+# upper 10
+X
+XX
+XXX
+XL
+L
+LX
+LXX
+LXXX
+XC
+
+# upper 100
+C
+CC
+CCC
+CD
+D
+DC
+DCC
+DCCC
+CM

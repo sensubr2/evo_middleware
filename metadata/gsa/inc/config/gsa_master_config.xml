@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="FusionConfigTree.xsl"?>
+<fusion_config_database>
+    <include_path name="" />
+    <baseset name="BASESET">
+        <file name="gsa.cfg">
+            <section name="memory_pool">
+                <key name="pool_name" type="STRING" value="gsa">
+                </key>
+                <key name="systemutil_extramemory" type="INTEGER" value="262144">
+                </key>
+                <key name="pool_flags" type="INTEGER" value="0">
+                </key>
+            </section>
+            <section name="SYSTEMUTIL_THREAD">
+                <key name="GSA_TASK_PRIO" type="INTEGER" value="6">
+                </key>
+                <key name="GSA_TASK_STACKSIZE" type="INTEGER" value="16384">
+                </key>
+            </section>
+            <section name="GLOBAL_CONFIGURATION">
+                <key name="num_precedences" type="INTEGER" value="1">
+                </key>
+                <key name="GSA_PLUGIN_RETRIEVAL_TYPE" type="INTEGER" value="1">
+                </key>
+                <key name="max_skip_count" type="INTEGER" value="32">
+                </key>
+            </section>
+            <section name="PLUGIN_PRECEDENCE1">
+                 <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                 </key>
+            </section>
+        </file>
+        <file name="diag.cfg">
+            <section name="OVERRIDDEN_VALUES">
+                <key name="TRACE_LEVEL_GSA" type="STRING" value="AFEWM">
+                </key>
+            </section>
+        </file>
+    </baseset>
+    <profiles>
+        <profile name="BSKYB_HD_PVR">
+        </profile>
+        <profile name="SKIT_HD_PVR">
+        </profile>
+        <profile name="SKYD_HD_PVR">
+        </profile>
+        <profile name="UPC_GATEWAY">
+            <file name="gsa.cfg">
+                <section name="GLOBAL_CONFIGURATION">
+                    <key name="num_precedences" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE1">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="FALSE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="2">
+                    </key>
+                    <key name="LOCAL" type="INTEGER" value="1">
+                    </key>
+                    <key name="HOME_NETWORK" type="INTEGER" value="1">
+                    </key>
+                    <key name="SERVER" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE2">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="0">
+                    </key>
+                </section>
+            </file>
+        </profile>
+        <profile name="VGW_GATEWAY">
+            <file name="gsa.cfg">
+                <section name="GLOBAL_CONFIGURATION">
+                    <key name="num_precedences" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE1">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="FALSE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="2">
+                    </key>
+                    <key name="LOCAL" type="INTEGER" value="1">
+                    </key>
+                    <key name="HOME_NETWORK" type="INTEGER" value="1">
+                    </key>
+                    <key name="SERVER" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE2">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="0">
+                    </key>
+                </section>
+            </file>
+        </profile>
+        <profile name="COGECO_GATEWAY">
+            <file name="gsa.cfg">
+                <section name="GLOBAL_CONFIGURATION">
+                    <key name="num_precedences" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE1">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="FALSE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="2">
+                    </key>
+                    <key name="LOCAL" type="INTEGER" value="1">
+                    </key>
+                    <key name="HOME_NETWORK" type="INTEGER" value="1">
+                    </key>
+                    <key name="SERVER" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE2">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="0">
+                    </key>
+                </section>
+            </file>
+        </profile>
+        <profile name="COGECO_IPCLIENT">
+            <file name="gsa.cfg">
+                <section name="GLOBAL_CONFIGURATION">
+                    <key name="num_precedences" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE1">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="FALSE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="2">
+                    </key>
+                    <key name="LOCAL" type="INTEGER" value="1">
+                    </key>
+                    <key name="HOME_NETWORK" type="INTEGER" value="1">
+                    </key>
+                    <key name="SERVER" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE2">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="0">
+                    </key>
+                </section>
+            </file>
+        </profile>
+         <profile name="CANAL_D_GATEWAY">
+            <file name="gsa.cfg">
+                <section name="GLOBAL_CONFIGURATION">
+                    <key name="num_precedences" type="INTEGER" value="1">
+                    </key>
+                    <key name="max_skip_count" type="INTEGER" value="255">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE1">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="2">
+                    </key>
+                    <key name="SERVER" type="INTEGER" value="1">
+                    </key>
+                    <key name="LOCAL" type="INTEGER" value="2">
+                    </key>
+                    <key name="HOME_NETWORK" type="INTEGER" value="2">
+                    </key>
+                </section>
+            </file>
+        </profile>
+        <profile name="CANAL_D_IPCLIENT">
+            <file name="gsa.cfg">
+                     <section name="GLOBAL_CONFIGURATION">
+                    <key name="num_precedences" type="INTEGER" value="1">
+                    </key>
+                    <key name="max_skip_count" type="INTEGER" value="255">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE1">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="2">
+                    </key>
+                    <key name="SERVER" type="INTEGER" value="1">
+                    </key>
+                    <key name="LOCAL" type="INTEGER" value="2">
+                    </key>
+                    <key name="HOME_NETWORK" type="INTEGER" value="2">
+                    </key>
+                </section>
+            </file>
+        </profile>
+         <profile name="GET_GATEWAY">
+            <file name="gsa.cfg">
+                <section name="GLOBAL_CONFIGURATION">
+                    <key name="num_precedences" type="INTEGER" value="1">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE1">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="2">
+                    </key>
+                    <key name="SERVER" type="INTEGER" value="1">
+                    </key>
+                    <key name="LOCAL" type="INTEGER" value="2">
+                    </key>
+                    <key name="HOME_NETWORK" type="INTEGER" value="2">
+                    </key>
+                </section>
+            </file>
+        </profile>
+        <profile name="GET_IPCLIENT">
+            <file name="gsa.cfg">
+                <section name="GLOBAL_CONFIGURATION">
+                    <key name="num_precedences" type="INTEGER" value="1">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE1">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="2">
+                    </key>
+                    <key name="SERVER" type="INTEGER" value="1">
+                    </key>
+                    <key name="LOCAL" type="INTEGER" value="2">
+                    </key>
+                    <key name="HOME_NETWORK" type="INTEGER" value="2">
+                    </key>
+                </section>
+            </file>
+        </profile>
+        <profile name="VOO_HD_PVR">
+            <file name="gsa.cfg">
+                <section name="GLOBAL_CONFIGURATION">
+                    <key name="num_precedences" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE1">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="FALSE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="2">
+                    </key>
+                    <key name="LOCAL" type="INTEGER" value="1">
+                    </key>
+                    <key name="HOME_NETWORK" type="INTEGER" value="1">
+                    </key>
+                    <key name="SERVER" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE2">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="0">
+                    </key>
+                </section>
+            </file>
+        </profile>
+        <profile name="TNC_HD_PVR">
+            <file name="gsa.cfg">
+                <section name="GLOBAL_CONFIGURATION">
+                    <key name="num_precedences" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE1">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="FALSE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="2">
+                    </key>
+                    <key name="LOCAL" type="INTEGER" value="1">
+                    </key>
+                    <key name="HOME_NETWORK" type="INTEGER" value="1">
+                    </key>
+                    <key name="SERVER" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE2">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="0">
+                    </key>
+                </section>
+            </file>
+        </profile>
+        <profile name="ZIGGO_GATEWAY">
+            <file name="gsa.cfg">
+                <section name="GLOBAL_CONFIGURATION">
+                    <key name="num_precedences" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE1">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="FALSE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="2">
+                    </key>
+                    <key name="LOCAL" type="INTEGER" value="1">
+                    </key>
+                    <key name="HOME_NETWORK" type="INTEGER" value="1">
+                    </key>
+                    <key name="SERVER" type="INTEGER" value="2">
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE2">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="0">
+                    </key>
+                </section>
+            </file>
+        </profile>
+        <profile name="CANAL_D_ZAPPER">
+            <file name="gsa.cfg">
+                <section name="GLOBAL_CONFIGURATION"> 
+                    <key name="num_precedences" type="INTEGER" value="1"> 
+                    </key>
+                    <key name="max_skip_count" type="INTEGER" value="255"> 
+                    </key>
+                </section>
+                <section name="PLUGIN_PRECEDENCE1">
+                    <key name="GSA_AGGREGATION_ENABLED" type="BOOLEAN" value="TRUE">
+                    </key>
+                    <key name="num_sub_precedences" type="INTEGER" value="2">
+                    </key>
+                    <key name="SERVER" type="INTEGER" value="1">
+                    </key>
+                    <key name="LOCAL" type="INTEGER" value="2">
+                    </key>
+                    <key name="HOME_NETWORK" type="INTEGER" value="2">
+                    </key>
+                </section>
+            </file>
+        </profile>
+    </profiles>
+    <builds>
+    </builds>
+</fusion_config_database>

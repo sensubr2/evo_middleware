@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<node>
+    <interface name="org.bluez.MediaTransport1">
+        <method name="Release"></method>
+        <property name="Device" type="o" access="read"></property>
+        <property name="UUID" type="s" access="read"></property>
+        <property name="Codec" type="y" access="read"></property>
+        <property name="Configuration" type="ay" access="read"></property>
+        <property name="State" type="s" access="read"></property>
+        <property name="Delay" type="q" access="read"></property>
+        <property name="Volume" type="q" access="readwrite"></property>
+    </interface>
+</node>

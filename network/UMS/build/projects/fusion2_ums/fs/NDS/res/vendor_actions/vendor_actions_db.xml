@@ -1,0 +1,5 @@
+<database>
+ <testcases>
+      <vendor_action_cb testcase_id="1" status="failed" />
+  </testcases>
+</database>

@@ -1,0 +1,98 @@
+{  
+   "id":"http://api.reference/channels.schema",
+   "$schema":"http://json-schema.org/draft-04/schema#",
+   "description":"Schema for list of channels",
+   "type":"object",
+   "properties":{  
+      "channels":{  
+         "type":"array",
+         "items":{  
+            "type":"object",
+            "properties":{  
+		  "id": {
+          "type": "string",
+          "description": "unique identifier for the channel"
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name for the channel"
+        },
+        "logicalChannelNumber": {
+          "type": "string",
+          "description": "The channel number the user sees for the channel.  Expressed as a string as some platforms include characters to segment the line up"
+        },
+		"isPlayable": {
+		"type": "boolean",
+		"description": "Flag indicating whether the channel is playable now.  Note a channel may be entitled but not playable due to other service provider restrictions."
+		},		
+		"isLocked": {
+		"type": "boolean",
+		"description": "Flag indicating whether the channel is playable now.  Note a channel may be entitled but not playable due to other service provider restrictions."
+		},	
+               "isFavorite":{  
+                  "type":"boolean",
+                  "description":"Flag indicating whether the channel is part of the favorite list"
+               },
+		"channelType": {
+		"type": "string",
+		"description": "type of the channel"
+		},
+               "videoFormat":{  
+                  "type":"string",
+                  "enum":[  
+                     "sd",
+                     "hd",
+                     "3d",
+                     "4k"
+                  ],
+                  "description":"The type of video format"
+               },
+               "genres":{  
+                  "type":"array",
+                  "items":{  
+                     "type":"object",
+                     "properties":{  
+                        "name":{  
+                           "type":"string",
+                           "description":"The display name for this genre"
+                        }
+                     }
+                  },
+                  "description":"A list of the genres associated with this channel"
+               },
+		"_links": {
+                  "favorites_add":{  
+                     "description":"Link allowing the client to add the channel to the favorite list. Present only if the channel is not already part of the favorite list",
+                     "$ref":"link.json"
+                  },
+                  "favorites_remove":{  
+                     "description":"Link allowing the client to remove the channel from the favorite list. Present only if the channel is already part of the favorite list",
+                     "$ref":"link.json"
+                  },
+		"self":{
+                     "$ref":"link.json"
+		} 
+               }
+		},
+            "required":[  
+               "id",
+               "name",
+               "logicalChannelNumber",
+               "_links",
+               "isPlayable",
+               "isLocked",
+               "isFavorite"
+            ]
+         }
+      },
+      "_links":{  
+         "self":{  
+            "$ref":"link.json"
+         }
+      }
+},
+   "required":[  
+      "_links",
+      "channels"
+   ]
+}

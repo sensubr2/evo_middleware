@@ -1,0 +1,255 @@
+Microsoft Visual Studio Solution File, Format Version 9.00
+# Visual Studio 2005
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "LogicTest1", "LogicTest1\LogicTest1.vcproj", "{E8BBBDAA-8A44-425E-9446-4B7D6C17E14F}"
+	ProjectSection(ProjectDependencies) = postProject
+		{CB5A4589-90A5-44EA-9CF1-D174B21F54E1} = {CB5A4589-90A5-44EA-9CF1-D174B21F54E1}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "LogicTest2", "LogicTest2\LogicTest2.vcproj", "{660B88DF-6E9B-4615-9EAE-77634916510E}"
+	ProjectSection(ProjectDependencies) = postProject
+		{BAED15C4-3EC6-4EBD-841C-DACE8205B6B4} = {BAED15C4-3EC6-4EBD-841C-DACE8205B6B4}
+		{CB5A4589-90A5-44EA-9CF1-D174B21F54E1} = {CB5A4589-90A5-44EA-9CF1-D174B21F54E1}
+		{7F752601-68B9-4A6B-AE06-54346E4A7FD9} = {7F752601-68B9-4A6B-AE06-54346E4A7FD9}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "IntegrationTest", "IntegrationTest\IntegrationTest.vcproj", "{585834A0-5F3A-46AE-899B-B5CE7EB36397}"
+	ProjectSection(ProjectDependencies) = postProject
+		{FF037377-BCA9-42C6-B867-43FD48935D15} = {FF037377-BCA9-42C6-B867-43FD48935D15}
+		{7F752601-68B9-4A6B-AE06-54346E4A7FD9} = {7F752601-68B9-4A6B-AE06-54346E4A7FD9}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "IntegrationTrigger", "IntegrationTrigger\IntegrationTrigger.vcproj", "{58F15A5E-8E25-4B89-AF67-5754B89E04EA}"
+	ProjectSection(ProjectDependencies) = postProject
+		{FF037377-BCA9-42C6-B867-43FD48935D15} = {FF037377-BCA9-42C6-B867-43FD48935D15}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Protocol", "..\protocol\Protocol\Protocol.vcproj", "{FF037377-BCA9-42C6-B867-43FD48935D15}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "xar_logic", "xar_logic\xar_logic.vcproj", "{7F752601-68B9-4A6B-AE06-54346E4A7FD9}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ProtocolProxy", "ProtocolProxy\ProtocolProxy.vcproj", "{11C9EE08-7E99-423F-B163-8F76D22CAA00}"
+	ProjectSection(ProjectDependencies) = postProject
+		{FF037377-BCA9-42C6-B867-43FD48935D15} = {FF037377-BCA9-42C6-B867-43FD48935D15}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PSCTest", "PSCTest\PSCTest.vcproj", "{21FD5D81-E8E5-4B5C-988D-AB5CE13DF042}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XTVFSTest", "XTVFSTest\XTVFSTest.vcproj", "{182F1065-C914-421E-8BEB-4AE608192E48}"
+	ProjectSection(ProjectDependencies) = postProject
+		{FC24E82A-68BE-440B-B02B-2E0CAA21588B} = {FC24E82A-68BE-440B-B02B-2E0CAA21588B}
+		{8668DB98-9CD9-4395-8F13-0F15A2A50B99} = {8668DB98-9CD9-4395-8F13-0F15A2A50B99}
+		{1941E59B-C23B-4224-8A9C-98016BCA550C} = {1941E59B-C23B-4224-8A9C-98016BCA550C}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XTVFSAdapter", "XTVFSAdapter\XTVFSAdapter.vcproj", "{1941E59B-C23B-4224-8A9C-98016BCA550C}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XTVFSAdapterMock", "XTVFSAdapterMock\XTVFSAdapterMock.vcproj", "{BAED15C4-3EC6-4EBD-841C-DACE8205B6B4}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "WinsockMock", "..\protocol\WinsockMock\WinsockMock.vcproj", "{F186C0F3-12EC-4F62-8AF3-CD1A52D88D28}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TFTPAdapterTest", "TFTPAdapterTest\TFTPAdapterTest.vcproj", "{12A00A61-B73F-4238-A37D-B362FBBA41CE}"
+	ProjectSection(ProjectDependencies) = postProject
+		{BAED15C4-3EC6-4EBD-841C-DACE8205B6B4} = {BAED15C4-3EC6-4EBD-841C-DACE8205B6B4}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "AutomaticIntegrationTest", "AutomaticIntegrationTest\AutomaticIntegrationTest.vcproj", "{3AA7DF4F-CF7C-4413-90BF-192E6D681C4A}"
+	ProjectSection(ProjectDependencies) = postProject
+		{585834A0-5F3A-46AE-899B-B5CE7EB36397} = {585834A0-5F3A-46AE-899B-B5CE7EB36397}
+		{58F15A5E-8E25-4B89-AF67-5754B89E04EA} = {58F15A5E-8E25-4B89-AF67-5754B89E04EA}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XArchiverClientConsole", "XArchiverClientConsole\XArchiverClientConsole.vcproj", "{CABC1EB3-5B51-4FEF-988A-45F2F93EDA44}"
+	ProjectSection(ProjectDependencies) = postProject
+		{BAED15C4-3EC6-4EBD-841C-DACE8205B6B4} = {BAED15C4-3EC6-4EBD-841C-DACE8205B6B4}
+		{CB5A4589-90A5-44EA-9CF1-D174B21F54E1} = {CB5A4589-90A5-44EA-9CF1-D174B21F54E1}
+		{FF037377-BCA9-42C6-B867-43FD48935D15} = {FF037377-BCA9-42C6-B867-43FD48935D15}
+		{7F752601-68B9-4A6B-AE06-54346E4A7FD9} = {7F752601-68B9-4A6B-AE06-54346E4A7FD9}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XArchiverTriggerConsole", "XArchiverTriggerConsole\XArchiverTriggerConsole.vcproj", "{F20EB7F2-7362-437B-9E49-07C6753F57E2}"
+	ProjectSection(ProjectDependencies) = postProject
+		{BAED15C4-3EC6-4EBD-841C-DACE8205B6B4} = {BAED15C4-3EC6-4EBD-841C-DACE8205B6B4}
+		{CB5A4589-90A5-44EA-9CF1-D174B21F54E1} = {CB5A4589-90A5-44EA-9CF1-D174B21F54E1}
+		{FF037377-BCA9-42C6-B867-43FD48935D15} = {FF037377-BCA9-42C6-B867-43FD48935D15}
+		{7F752601-68B9-4A6B-AE06-54346E4A7FD9} = {7F752601-68B9-4A6B-AE06-54346E4A7FD9}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PscAdapterMock", "PscAdapterMock\PscAdapterMock.vcproj", "{CB5A4589-90A5-44EA-9CF1-D174B21F54E1}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XTVFSMock", "XTVFSMock\XTVFSMock.vcproj", "{FC24E82A-68BE-440B-B02B-2E0CAA21588B}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PosixFSMock", "..\posix_fs\PosixFSMock\PosixFSMock.vcproj", "{8668DB98-9CD9-4395-8F13-0F15A2A50B99}"
+EndProject
+Global
+	GlobalSection(SourceCodeControl) = preSolution
+		SccNumberOfProjects = 20
+		SccProjectName0 = applogic
+		SccLocalPath0 = .
+		SccProvider0 = MSSCCI:ClearCase
+		CanCheckoutShared = false
+		SccProjectUniqueName1 = LogicTest1\\LogicTest1.vcproj
+		SccLocalPath1 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection1 = LogicTest1\\
+		SccProjectUniqueName2 = LogicTest2\\LogicTest2.vcproj
+		SccLocalPath2 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection2 = LogicTest2\\
+		SccProjectUniqueName3 = IntegrationTest\\IntegrationTest.vcproj
+		SccLocalPath3 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection3 = IntegrationTest\\
+		SccProjectUniqueName4 = IntegrationTrigger\\IntegrationTrigger.vcproj
+		SccLocalPath4 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection4 = IntegrationTrigger\\
+		SccProjectUniqueName5 = ..\\protocol\\Protocol\\Protocol.vcproj
+		SccProjectName5 = Protocol
+		SccLocalPath5 = ..\\protocol
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection5 = Protocol\\
+		SccProjectUniqueName6 = xar_logic\\xar_logic.vcproj
+		SccLocalPath6 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection6 = xar_logic\\
+		SccProjectUniqueName7 = ProtocolProxy\\ProtocolProxy.vcproj
+		SccLocalPath7 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection7 = ProtocolProxy\\
+		SccProjectUniqueName8 = PSCTest\\PSCTest.vcproj
+		SccLocalPath8 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection8 = PSCTest\\
+		SccProjectUniqueName9 = XTVFSTest\\XTVFSTest.vcproj
+		SccLocalPath9 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection9 = XTVFSTest\\
+		SccProjectUniqueName10 = XTVFSAdapter\\XTVFSAdapter.vcproj
+		SccLocalPath10 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection10 = XTVFSAdapter\\
+		SccProjectUniqueName11 = XTVFSAdapterMock\\XTVFSAdapterMock.vcproj
+		SccLocalPath11 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection11 = XTVFSAdapterMock\\
+		SccProjectUniqueName12 = ..\\protocol\\WinsockMock\\WinsockMock.vcproj
+		SccProjectName12 = Protocol
+		SccLocalPath12 = ..\\protocol
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection12 = WinsockMock\\
+		SccProjectUniqueName13 = TFTPAdapterTest\\TFTPAdapterTest.vcproj
+		SccLocalPath13 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection13 = TFTPAdapterTest\\
+		SccProjectUniqueName14 = AutomaticIntegrationTest\\AutomaticIntegrationTest.vcproj
+		SccLocalPath14 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection14 = AutomaticIntegrationTest\\
+		SccProjectUniqueName15 = XArchiverClientConsole\\XArchiverClientConsole.vcproj
+		SccLocalPath15 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection15 = XArchiverClientConsole\\
+		SccProjectUniqueName16 = XArchiverTriggerConsole\\XArchiverTriggerConsole.vcproj
+		SccLocalPath16 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection16 = XArchiverTriggerConsole\\
+		SccProjectUniqueName17 = PscAdapterMock\\PscAdapterMock.vcproj
+		SccLocalPath17 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection17 = PscAdapterMock\\
+		SccProjectUniqueName18 = XTVFSMock\\XTVFSMock.vcproj
+		SccLocalPath18 = .
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection18 = XTVFSMock\\
+		SccProjectUniqueName19 = ..\\posix_fs\\PosixFSMock\\PosixFSMock.vcproj
+		SccProjectName19 = PosixFS
+		SccLocalPath19 = ..\\posix_fs
+		CanCheckoutShared = false
+		SccProjectFilePathRelativizedFromConnection19 = PosixFSMock\\
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E8BBBDAA-8A44-425E-9446-4B7D6C17E14F}.Debug|Win32.ActiveCfg = Debug|Win32
+		{E8BBBDAA-8A44-425E-9446-4B7D6C17E14F}.Debug|Win32.Build.0 = Debug|Win32
+		{E8BBBDAA-8A44-425E-9446-4B7D6C17E14F}.Release|Win32.ActiveCfg = Release|Win32
+		{E8BBBDAA-8A44-425E-9446-4B7D6C17E14F}.Release|Win32.Build.0 = Release|Win32
+		{660B88DF-6E9B-4615-9EAE-77634916510E}.Debug|Win32.ActiveCfg = Debug|Win32
+		{660B88DF-6E9B-4615-9EAE-77634916510E}.Debug|Win32.Build.0 = Debug|Win32
+		{660B88DF-6E9B-4615-9EAE-77634916510E}.Release|Win32.ActiveCfg = Release|Win32
+		{660B88DF-6E9B-4615-9EAE-77634916510E}.Release|Win32.Build.0 = Release|Win32
+		{585834A0-5F3A-46AE-899B-B5CE7EB36397}.Debug|Win32.ActiveCfg = Debug|Win32
+		{585834A0-5F3A-46AE-899B-B5CE7EB36397}.Debug|Win32.Build.0 = Debug|Win32
+		{585834A0-5F3A-46AE-899B-B5CE7EB36397}.Release|Win32.ActiveCfg = Release|Win32
+		{585834A0-5F3A-46AE-899B-B5CE7EB36397}.Release|Win32.Build.0 = Release|Win32
+		{58F15A5E-8E25-4B89-AF67-5754B89E04EA}.Debug|Win32.ActiveCfg = Debug|Win32
+		{58F15A5E-8E25-4B89-AF67-5754B89E04EA}.Debug|Win32.Build.0 = Debug|Win32
+		{58F15A5E-8E25-4B89-AF67-5754B89E04EA}.Release|Win32.ActiveCfg = Release|Win32
+		{58F15A5E-8E25-4B89-AF67-5754B89E04EA}.Release|Win32.Build.0 = Release|Win32
+		{FF037377-BCA9-42C6-B867-43FD48935D15}.Debug|Win32.ActiveCfg = Debug|Win32
+		{FF037377-BCA9-42C6-B867-43FD48935D15}.Debug|Win32.Build.0 = Debug|Win32
+		{FF037377-BCA9-42C6-B867-43FD48935D15}.Release|Win32.ActiveCfg = Release|Win32
+		{FF037377-BCA9-42C6-B867-43FD48935D15}.Release|Win32.Build.0 = Release|Win32
+		{7F752601-68B9-4A6B-AE06-54346E4A7FD9}.Debug|Win32.ActiveCfg = Debug|Win32
+		{7F752601-68B9-4A6B-AE06-54346E4A7FD9}.Debug|Win32.Build.0 = Debug|Win32
+		{7F752601-68B9-4A6B-AE06-54346E4A7FD9}.Release|Win32.ActiveCfg = Release|Win32
+		{7F752601-68B9-4A6B-AE06-54346E4A7FD9}.Release|Win32.Build.0 = Release|Win32
+		{11C9EE08-7E99-423F-B163-8F76D22CAA00}.Debug|Win32.ActiveCfg = Debug|Win32
+		{11C9EE08-7E99-423F-B163-8F76D22CAA00}.Debug|Win32.Build.0 = Debug|Win32
+		{11C9EE08-7E99-423F-B163-8F76D22CAA00}.Release|Win32.ActiveCfg = Release|Win32
+		{11C9EE08-7E99-423F-B163-8F76D22CAA00}.Release|Win32.Build.0 = Release|Win32
+		{21FD5D81-E8E5-4B5C-988D-AB5CE13DF042}.Debug|Win32.ActiveCfg = Debug|Win32
+		{21FD5D81-E8E5-4B5C-988D-AB5CE13DF042}.Debug|Win32.Build.0 = Debug|Win32
+		{21FD5D81-E8E5-4B5C-988D-AB5CE13DF042}.Release|Win32.ActiveCfg = Release|Win32
+		{21FD5D81-E8E5-4B5C-988D-AB5CE13DF042}.Release|Win32.Build.0 = Release|Win32
+		{182F1065-C914-421E-8BEB-4AE608192E48}.Debug|Win32.ActiveCfg = Debug|Win32
+		{182F1065-C914-421E-8BEB-4AE608192E48}.Debug|Win32.Build.0 = Debug|Win32
+		{182F1065-C914-421E-8BEB-4AE608192E48}.Release|Win32.ActiveCfg = Release|Win32
+		{182F1065-C914-421E-8BEB-4AE608192E48}.Release|Win32.Build.0 = Release|Win32
+		{1941E59B-C23B-4224-8A9C-98016BCA550C}.Debug|Win32.ActiveCfg = Debug|Win32
+		{1941E59B-C23B-4224-8A9C-98016BCA550C}.Debug|Win32.Build.0 = Debug|Win32
+		{1941E59B-C23B-4224-8A9C-98016BCA550C}.Release|Win32.ActiveCfg = Release|Win32
+		{1941E59B-C23B-4224-8A9C-98016BCA550C}.Release|Win32.Build.0 = Release|Win32
+		{BAED15C4-3EC6-4EBD-841C-DACE8205B6B4}.Debug|Win32.ActiveCfg = Debug|Win32
+		{BAED15C4-3EC6-4EBD-841C-DACE8205B6B4}.Debug|Win32.Build.0 = Debug|Win32
+		{BAED15C4-3EC6-4EBD-841C-DACE8205B6B4}.Release|Win32.ActiveCfg = Release|Win32
+		{BAED15C4-3EC6-4EBD-841C-DACE8205B6B4}.Release|Win32.Build.0 = Release|Win32
+		{F186C0F3-12EC-4F62-8AF3-CD1A52D88D28}.Debug|Win32.ActiveCfg = Debug|Win32
+		{F186C0F3-12EC-4F62-8AF3-CD1A52D88D28}.Debug|Win32.Build.0 = Debug|Win32
+		{F186C0F3-12EC-4F62-8AF3-CD1A52D88D28}.Release|Win32.ActiveCfg = Release|Win32
+		{F186C0F3-12EC-4F62-8AF3-CD1A52D88D28}.Release|Win32.Build.0 = Release|Win32
+		{12A00A61-B73F-4238-A37D-B362FBBA41CE}.Debug|Win32.ActiveCfg = Debug|Win32
+		{12A00A61-B73F-4238-A37D-B362FBBA41CE}.Debug|Win32.Build.0 = Debug|Win32
+		{12A00A61-B73F-4238-A37D-B362FBBA41CE}.Release|Win32.ActiveCfg = Release|Win32
+		{12A00A61-B73F-4238-A37D-B362FBBA41CE}.Release|Win32.Build.0 = Release|Win32
+		{3AA7DF4F-CF7C-4413-90BF-192E6D681C4A}.Debug|Win32.ActiveCfg = Debug|Win32
+		{3AA7DF4F-CF7C-4413-90BF-192E6D681C4A}.Debug|Win32.Build.0 = Debug|Win32
+		{3AA7DF4F-CF7C-4413-90BF-192E6D681C4A}.Release|Win32.ActiveCfg = Release|Win32
+		{3AA7DF4F-CF7C-4413-90BF-192E6D681C4A}.Release|Win32.Build.0 = Release|Win32
+		{CABC1EB3-5B51-4FEF-988A-45F2F93EDA44}.Debug|Win32.ActiveCfg = Debug|Win32
+		{CABC1EB3-5B51-4FEF-988A-45F2F93EDA44}.Debug|Win32.Build.0 = Debug|Win32
+		{CABC1EB3-5B51-4FEF-988A-45F2F93EDA44}.Release|Win32.ActiveCfg = Release|Win32
+		{CABC1EB3-5B51-4FEF-988A-45F2F93EDA44}.Release|Win32.Build.0 = Release|Win32
+		{F20EB7F2-7362-437B-9E49-07C6753F57E2}.Debug|Win32.ActiveCfg = Debug|Win32
+		{F20EB7F2-7362-437B-9E49-07C6753F57E2}.Debug|Win32.Build.0 = Debug|Win32
+		{F20EB7F2-7362-437B-9E49-07C6753F57E2}.Release|Win32.ActiveCfg = Release|Win32
+		{F20EB7F2-7362-437B-9E49-07C6753F57E2}.Release|Win32.Build.0 = Release|Win32
+		{CB5A4589-90A5-44EA-9CF1-D174B21F54E1}.Debug|Win32.ActiveCfg = Debug|Win32
+		{CB5A4589-90A5-44EA-9CF1-D174B21F54E1}.Debug|Win32.Build.0 = Debug|Win32
+		{CB5A4589-90A5-44EA-9CF1-D174B21F54E1}.Release|Win32.ActiveCfg = Release|Win32
+		{CB5A4589-90A5-44EA-9CF1-D174B21F54E1}.Release|Win32.Build.0 = Release|Win32
+		{FC24E82A-68BE-440B-B02B-2E0CAA21588B}.Debug|Win32.ActiveCfg = Debug|Win32
+		{FC24E82A-68BE-440B-B02B-2E0CAA21588B}.Debug|Win32.Build.0 = Debug|Win32
+		{FC24E82A-68BE-440B-B02B-2E0CAA21588B}.Release|Win32.ActiveCfg = Release|Win32
+		{FC24E82A-68BE-440B-B02B-2E0CAA21588B}.Release|Win32.Build.0 = Release|Win32
+		{8668DB98-9CD9-4395-8F13-0F15A2A50B99}.Debug|Win32.ActiveCfg = Debug|Win32
+		{8668DB98-9CD9-4395-8F13-0F15A2A50B99}.Debug|Win32.Build.0 = Debug|Win32
+		{8668DB98-9CD9-4395-8F13-0F15A2A50B99}.Release|Win32.ActiveCfg = Release|Win32
+		{8668DB98-9CD9-4395-8F13-0F15A2A50B99}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

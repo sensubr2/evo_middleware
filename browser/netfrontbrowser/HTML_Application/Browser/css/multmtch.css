@@ -1,0 +1,29 @@
+/* Cascading multiple matching styles */
+
+DIV I {text-align: right}                                                /* Tags: 2 */
+
+DIV P I.someclass {color: orange; text-align: left}                      /* Tags: 3, Classes: 1 */
+
+I {color: purple; font-weight: bold}                                     /* Tags: 1 */
+
+P B.anotherclass I {font-family: Swiss; color: red; text-align: center}  /* Tags: 3, Classes: 1 */
+
+P I {font-size: 15pt; font-weight: lighter}                              /* Tags: 2 */
+
+P.yetanotherclass I {color: lawngreen ! important}                       /* Tags: 2, Classes: 1 */
+
+
+/*
+
+Cascading order
+---------------
+1) I {color: purple; font-weight: bold}
+2) DIV I {text-align: right}
+3) P I {font-size: 15pt; font-weight: normal}
+4) P.yetanotherclass I {color: lawngreen ! important}
+5) DIV P I.someclass {color: orange; text-align: left}
+6) P B.anotherclass I {font-family: Swiss; color: red; text-align: center}
+
+=> {color: lawngreen ! important; font-weight: normal; font-size: 15pt; text-align: center; font-family: Swiss}
+
+*/

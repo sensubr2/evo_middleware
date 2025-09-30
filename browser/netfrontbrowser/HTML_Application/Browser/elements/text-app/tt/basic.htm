@@ -1,0 +1,45 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 04/11/2002
+	FILE: basic.htm
+	PURPOSE: Testing TT Tag
+	ADDITIONAL INFO: -
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+.NDS {color:green;}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.4.21.1. Basic Tag </H1>
+
+<P>This page tests whether the TT tag is supported "as is". If it is, the text below will be displayed in 
+a fixed-width font. It is important to note that it is not necessarily a failed test if the text below isn't 
+displayed in a fixed-width font. Refer to the relevant test case for the expected output.</P>
+
+<FONT COLOR="#FFFF00">
+<P>
+<TT>This is some text in TT containers.</TT>
+</P>
+</FONT>
+
+<TT id="ttId" class="NDS" title="tt" dir="rtl" style="width:300; position:absolute">This is some text in TT containers with direction and style.</TT>
+
+<br>
+<br>
+<P>Return to <A id="prevId" HREF="index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

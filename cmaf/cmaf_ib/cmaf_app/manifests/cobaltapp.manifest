@@ -1,0 +1,26 @@
+{
+	"package-id":"cobaltapp",
+	"package-version": "2.0",
+	"package-name": "cobaltapp",
+	"package-icon": "/NDS/cmaf/packages/cobaltapp/youtube-cobalt.png",
+	"package-type": "EXTERNAL",
+	"auto-stop": "true",
+	"version": "2",
+	"squash":"cobalt",
+	"description": "standalone web application",
+	"manifest-version": "2.0",
+	"systemd": {
+		"BindsTo": "cobalt.service",
+		"After": "cobalt.service"
+	},
+	"user-interfaces":[
+		{"id": "cobaltapp", "mime-type":"application/vss-cobalt",
+		"launch-uri" : "https://www.youtube.com/tv#/browse-sets?c=default&resume",
+		"intents":[{"action":"http://www.cisco.com/youtubelaunch",
+		"title":"Cobalt-Youtube",
+		"href":"https://www.youtube.com/tv#/browse-sets?c=default&resume",
+		"type":"text/uri-list"}
+		]
+		}
+	]
+}

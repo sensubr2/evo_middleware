@@ -1,0 +1,54 @@
+<html>
+<head>
+<title>Legend</title>
+<SCRIPT TYPE="text/javascript">
+
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+
+function handleError(message, url, line, type)
+{
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+window.onerror = handleError;
+</SCRIPT>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+
+</head>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.13.8. HTML Tags  LEGEND</H1>
+
+<form>
+<fieldset>
+<legend>Personalia:</legend>
+Name: <input type="text" size="30" /><br />
+Email: <input type="text" size="30" /><br />
+Date of birth: <input type="text" size="10" />
+</fieldset>
+</form>
+<P>Return to <A id="prevId" HREF="index.htm">Previous Index</A></P>
+</body>
+
+
+</html>
+
+
+

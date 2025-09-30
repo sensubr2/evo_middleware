@@ -1,0 +1,275 @@
+# browser_prefs.txt
+#
+
+<?pref-prefix Browser>
+<?base-dir ../..>
+<?header-dir slim/www>
+<?source-dir libwww/browser>
+<?header-file-name pref>
+<?source-file-name slim_browser_pref>
+<?generate-header true>
+<?generate-source true>
+
+@#include <slim/libwww.h>
+
+# NOTE: allowed types are:
+# slim_bool
+# slim_int
+# slim_fixed_point
+# TString
+# TFixedString, TURLString
+
+# name, type, initial value
+
+#
+# DNS
+#
+fDNSPort	slim_int	SLIM_DNS_PORT
+fDNSMaxRetry	slim_int	SLIM_DNS_MAX_RETRY
+fDNSRetryInterval	slim_int	SLIM_DNS_RETRY_INTERVAL
+fDNSPrimary	TString	slim_nil
+fDNSSecondary	TString	slim_nil
+fDNSMaxCacheEntries	slim_int	SLIM_HTTP_STREAM_MAX_DNS_CACHE
+
+#
+# proxy
+#
+fProxyHost	TFixedString	slim_nil
+fNoProxyHosts	TString	slim_nil
+fUseProxy	slim_bool	slim_false
+fProxyHTTPPort	slim_int	8080
+fProxyHTTPSPort	slim_int	8080
+fUseHTTP11OverProxy	slim_bool	slim_false
+
+#
+# HTTP
+#
+fHTTPPort	slim_int	80
+fHTTPSPort	slim_int	443
+fHTTPConnectTimeout	slim_int	20 * 1000
+fHTTPReqTimeout	slim_int	20 * 1000
+fHTTPRspTimeout	slim_int	20 * 1000
+fHTTPKeepAliveTimeout	slim_int	-1
+fHTTPMaxStreams	slim_int	-1
+fUseHTTP11PipeLine	slim_bool	slim_false
+fCookieMode	slim_int	SLIM_HTTP_COOKIE_NOTIFY_BEFORE_SET
+fMaxTotalCookiesLen	slim_int	-1
+fMaxStreams	slim_int	4
+fHTTPMaxPipelineRequests	slim_int	SLIM_HTTP_STREAM_MAX_REFCOUNT
+fMaxRequestHeader	slim_int	-1
+fMaxRequestBody	slim_int	-1
+fMaxTotalCookies	slim_int	1000
+fMaxCookiesPerDomain	slim_int	20
+fMaxLenPerCookie	slim_int	4096
+fMaxRedirect	slim_int	SLIM_CONFIG_CONTENT_MAXREDIRECT
+fMaxPageAuth	slim_int	SLIM_CONFIG_CONTENT_MAXPAGEAUTH
+fMaxProxyAuth	slim_int	SLIM_CONFIG_CONTENT_MAXPROXYAUTH
+fMinSleepTimeInNetworking	slim_int	-1
+fSendProxyKeepAlive	slim_bool	slim_true
+fSendReferer	slim_bool	slim_true
+fSendCookie	slim_bool	slim_true
+fNotifyStreamState	slim_int	SLIM_FLAG_NONE
+fPriorityOverMetaHTTPEquiv_refresh	slim_bool	slim_false
+fPriorityOverMetaHTTPEquiv_cache_control	slim_bool	slim_false
+
+#
+# FILE
+#
+fDisableFilep	slim_bool	slim_false
+fFilepCharSet	slim_int	SLIM_CHARSET_UNCERTAIN
+
+#
+# URLs
+#
+fStartPage	TURLString	slim_nil
+fUTF8EncodedURL	slim_bool	slim_false
+fUseIDN		slim_bool	slim_false
+
+#
+# caches
+#
+fL1Entries	slim_int	
+fL1TotalSize	slim_int	
+fL1ContentSize	slim_int	
+fL2Entries	slim_int	
+fL2TotalSize	slim_int	
+fL2ContentSize	slim_int	
+fCacheMode	slim_int	SLIM_CONTENT_CACHE_NETFIRST_ONCE
+fCacheExpirePeriod	slim_int	-1
+fCacheProtectInMemoryCrisis	slim_int	SLIM_BROWSER_MEMORYCRISIS_CACHE_PROTECT
+
+#
+# SSL 
+#
+fAllowHTTPandHTTPS	slim_bool	slim_false
+fSSLVersion	slim_int	SLIM_SSL_FLAG_CONN_V3TLS
+
+#
+# CSS 
+#
+fCSSDisables	slim_int	SLIM_FLAG_NONE
+fCSSMediaTypes	slim_int	SLIM_CSS_MT_SCREEN
+
+#
+# DOM 
+#
+fEnableIECompatDOM	slim_bool	slim_false
+fDOMSettings		slim_int	SLIM_FLAG_NONE
+fNavigatorUserAgent	TString	
+fNavigatorAppCodeName	TString	
+fNavigatorAppName	TString	
+fNavigatorAppVersion	TString	
+fNavigatorAppMinorVersion	TString	
+fNavigatorCPUClass	TString	
+fNavigatorOSCPU		TString	
+fNavigatorPlatform	TString	
+fNavigatorLanguage	TString	
+fNavigatorBrowserLanguage	TString	
+fNavigatorSystemLanguage	TString	
+fNavigatorVendor	TString	
+fNavigatorVendorSub	TString	
+fNavigatorProduct	TString	
+fNavigatorProductSub	TString	
+fNavigatorUserLanguage	TString	
+fNavigatorOnLine	slim_bool	slim_true
+fEnableCanvasElement	slim_bool	slim_false
+
+#
+# Script 
+#
+fRunJavaScript	slim_bool	slim_false
+fJavaScriptAdjustTime	slim_bool	slim_true
+fScriptDisables	slim_int	SLIM_FLAG_NONE
+fQueryStartScript	slim_bool	slim_false
+fJavaScriptSettings	slim_int	SLIM_FLAG_NONE
+fScriptMaxStayTime	slim_int	200
+fEnableUserScript	slim_bool	slim_false
+fScriptTimeout	slim_int	20 * 1000
+fJSGCDelayPeriodOnProg slim_int 5000
+
+#
+# Rendering 
+#
+fDisplayTable	slim_bool	slim_true
+fImageDisables	slim_int	SLIM_FLAG_NONE
+fTableLayout	slim_int	SLIM_PREF_TABLELAYOUT_ORDINARY
+fAnimateImage	slim_bool	slim_true
+fEnableEmbed	slim_bool	slim_true
+fWaitDecodeImage	slim_int	SLIM_PREF_WAITDECODEIMAGE_DELAYED
+fAnimationImageMaxLoops	slim_int	-1
+fMaxImageDelayTime	slim_int	-1
+fMinImageDelayTime	slim_int	-1
+fAutoLoadImageBound	slim_int	-1
+fMaxImageWidth	slim_int	0
+fMaxImageHeight	slim_int	0
+fMaxPixelsPerImage	slim_int	-1
+fMaxPixelsPerDecodedPixelMap	slim_int	-1
+fKeepResizedImage	slim_bool	slim_false
+fDeleteImageBound	slim_int	-1
+fImageResizeAlgorithm	slim_int	SLIM_PREF_IMAGERESIZE_NEARESTNEIGHBORFIXEDPOINT
+fPixelMapProtectInMemoryCrisis	slim_bool	slim_true
+fSplitBltThreshold	slim_int	SLIM_INT_MAX
+fImageRectAlt	slim_bool	slim_false
+fMaxActiveDecoders	slim_int	3
+fMag	slim_fixed_point	SLIM_FIXED_POINT(1, 1)
+fTextMag	slim_fixed_point	SLIM_FIXED_POINT(1, 1)
+fImageMag	slim_fixed_point	SLIM_FIXED_POINT(1, 1)
+fBlockquoteMargin_top	slim_int	-1
+fBlockquoteMargin_bottom	slim_int	-1
+fBlockquoteMargin_left	slim_int	-1
+fBlockquoteMargin_right	slim_int	-1
+fDefaultStyleSheet	TString	
+fUserStyleSheet	TString	
+fSingleSelectDefaultSize	slim_int	1
+fMultipleSelectDefaultSize	slim_int	4
+fTextareaRows	slim_int	4
+fTextareaCols	slim_int	20
+fIncrementalReflow	slim_bool	slim_false
+fBlinkOnPeriod	slim_int	1500
+fBlinkOffPeriod	slim_int	800
+fBlinkLimitTime	slim_int	-1
+fWapMarqueeSpeedFast	slim_int	60
+fWapMarqueeSpeedNormal	slim_int	82
+fWapMarqueeSpeedSlow	slim_int	100
+fWaitStartMarquee	slim_bool	slim_false
+fFitIntoPane	slim_bool	slim_false
+fBlockHeightPolicy	slim_int	SLIM_PREF_BLOCKHEIGHTPOLICY_NORMAL
+fLineHeightPolicy	slim_int	SLIM_PREF_LINEHEIGHTPOLICY_NORMAL
+fProgressiveOnlyDisplayed	slim_bool	slim_true
+fDisplayCompact	slim_bool	slim_false
+fTabWidth	slim_int	8
+fEnableBlink	slim_bool	slim_true
+fEnableMarquee	slim_bool	slim_true
+fEnableFrameSet	slim_bool	slim_true
+fEnableIFrame	slim_bool	slim_true
+fDocTypeMode	slim_int	SLIM_PREF_DOCTYPEMODE_AUTO
+fWordWrap	slim_bool	slim_true
+fKinsoku	slim_bool	slim_true
+fListMarkerPadding	slim_int	10
+fFrameSetThumbnail	slim_int 	SLIM_FLAG_NONE
+fSimpleImagePlaceHolder	slim_bool 	slim_true
+fEnableImageDefaultAlt	slim_bool 	slim_true
+
+#
+# I18N 
+#
+fI18NRequestedCharSet	slim_int	SLIM_CHARSET_UNKNOWN
+fI18NArchLangSet	slim_int	SLIM_I18N_LANGSET_JAPANESE
+fI18NAutoDetectLangSet	slim_int	SLIM_I18N_LANGSET_JAPANESE
+
+#
+# window 
+#
+fCanvasMarginWidth	slim_int	10
+fCanvasMarginHeight	slim_int	15
+fWindowInherits	slim_int	SLIM_FLAG_NONE
+fMaxTotalContentsSize	slim_int	-1
+fWindowInheritsX	slim_int	SLIM_FLAG_NONE
+
+#
+# history, visit 
+#
+fMaxHistories	slim_int	SLIM_CONFIG_HISTORY_MAX_ENTRIES
+fMaxVisits	slim_int	SLIM_CONFIG_VISIT_MAX_ENTRIES
+fDaysToExpireVisits	slim_int	-1
+fRememberFormValue	slim_bool	slim_true
+
+#
+# PageSave 
+#
+fLoadPageAsIs	slim_bool	slim_false
+
+#
+# UI 
+#
+fQueryRequestInclMask	slim_int	SLIM_FLAG_NONE
+fNotifyInclError	slim_int	slim_false
+fNotifyFrameSetState	slim_bool	slim_false
+fPDConfig	slim_int	SLIM_FLAG_NONE
+fDragThreshold	slim_int	10
+fAutoSetFocus	slim_bool	slim_false
+fAccesskeyFocusOnlySubmitReset	slim_bool	slim_false
+fEnableTabIndex	slim_bool	slim_false
+fTabOrder	slim_int	SLIM_FLAG_NONE
+fFocusOutlineWidth	slim_int	1
+fFocusOutlineWidthForPlugin	slim_int	1
+fFocusOutlineWidthForControl	slim_int	1
+fFocusOutlineWidthForIFrame	slim_int	1
+fEnableCursor	slim_bool	slim_true
+
+#
+# Anti watch dog 
+#
+fContentParserMaxStayTime	slim_int	100
+fContentPersistentMaxStayTime	slim_int	500
+fPageMakerMaxStayTime	slim_int	100
+fImageDecodeMaxStayTime	slim_int	150
+fEditorMaxStayTimeFG	slim_int	150
+fEditorMaxStayTimeBG	slim_int	150
+fEditorDrawDelayPeriod	slim_int	300
+
+#
+# Misc 
+#
+fEnableClientPull	slim_bool	slim_true
+fMobileLinkDiscovery	slim_bool	slim_false

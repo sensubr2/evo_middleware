@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type='text/xsl' href='git_repoTestResultFormat.xslt'?>
+<test-group>
+  <group name="VirtualKeyboard" files="group/VirtualKeyboard.xml"/>
+  <group name="TestHarness" files="group/HarnessTests.xml"/>
+  <group name="IdText" files="group/IdText.xml,group/IdText_Extended.xml,group/IdText_WebGL.xml"/>
+  <group name="CSSElementPropTest" files="group/CSSElementPropTest.xml"/>
+  <group name="ImageTest" files="group/ImageTest.xml"/>
+  <group name="TransitionTest" files="group/Transition.xml"/>
+  <group name="CorsTest" files="group/Cors.xml"/>
+  <group name="CookieTest" files="group/CookieTest.xml"/>
+  <group name="ScreenShot" files="group/ScreenShot.xml"/>
+</test-group>
+

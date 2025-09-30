@@ -1,0 +1,518 @@
+{
+  "id": "http://api.reference/bookingconflict.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for list of booking that have conflicts",
+  "type": "object",
+  "properties": {
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique identifier for this instance"
+              },
+              "resource": {
+                "enum": [
+                  "contentInstance"
+                ]
+              },
+              "source": {
+                "enum": [
+                  "ltv",
+                  "vod",
+                  "pvr"
+                ],
+                "description": "The different sourcess of an contentInstance."
+              },
+              "startDateTime": {
+                "description": "For schedule instances, the date-time this instance is broadcast on the assocated channel.  ISO 8601",
+                "type": "string",
+                "format": "date-time"
+              },
+              "isEntitled": {
+                "type": "boolean",
+                "description": "Determines if this household is entitled to play this content"
+              },
+              "content": {
+                "description": "The content that this instance is an instance of",
+
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Content identifier, globally unique"
+                    },
+                    "resource": {
+                      "enum": [
+                        "content"
+                      ]
+                    },
+                    "contentType": {
+                      "enum": [
+                        "standalone",
+                        "episode",
+                        "season",
+                        "show",
+                        "group"
+                      ],
+                      "description": "The type of this content.  Determines if the content has any parent or child relationships to other Content"
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "The main display title for this content.  For 'episodes' and 'seasons' this will be the 'show' title."
+                    },
+                    "episodeTitle": {
+                      "type": "string",
+                      "description": "If this is of type 'episode' this will be the title of the episode, if known"
+                    },
+                    "seasonNumber": {
+                      "type": "string",
+                      "description": "The number of the season.  Only supplied for Content of type 'episode' and 'season'"
+                    },
+                    "episodeNumber": {
+                      "type": "string",
+                      "description": "The number of the episode.  Only supplied for Content of type 'episode'"
+                    },
+                    "seasonId": {
+                      "type": "string",
+                      "description": "The identifier of the Content for the Season.  Only supplied for Content of type 'episode'"
+                    },
+                    "audioLanguages": {
+                      "description": "The display strings for the available audio languages for this content.  Note the API will provide the language names in the language of the user profile accessing the API.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "audioFormat": {
+                      "description": "The display string for the audio format this content is available in.  For example 'Dolby Prologic'.  Note instances of this content may have several audio formats available, this is the primary display name for the best audio.",
+                      "type": "string"
+                    },
+                    "videoFormat": {
+                      "description": "The display string for the video format this content is available in.  For example '1080i HD'.  Note instances of this content may be available in other video formats, this is the primary display name for the best video format.",
+                      "type": "string"
+                    },
+                    "contentFlags": {
+                      "description": "The content flags applicable for this content. This is personalized for the client",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "contentFlag": {
+                            "type": "string",
+                            "enum": [
+                              "catchUpAvailable",
+                              "restartAvailable",
+                              "cdvrRecordable",
+                              "recordableWithInteractive",
+                              "recordableWithoutInteractive",
+                              "sideloadable",
+                              "streamable",
+                              "oppv",
+                              "ippv",
+                              "subscription"
+                            ],
+                            "description": "The type of the content flag"
+                          },
+                          "value": {
+                            "type": "boolean",
+                            "description": "1 or 0"
+                          }
+                        },
+                        "required": [
+                          "contentFlag",
+                          "value"
+                        ]
+                      }
+                    },
+                    "media": {
+                      "description": "Media to use to present this Content.  The API will supply appropriately rated media for the current parental rating settings.",
+                      "type": "array",
+                      "items": {
+                        "$ref": "media.json"
+                      }
+                    },
+                    "genres": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "description": "The display name for this genre"
+                          }
+                        }
+                      },
+                      "description": "A list of the genres associated with this content"
+                    },
+                    "duration": {
+                      "description": "The published duration of this Content in seconds.  Note this may be different from the duration of an instance of this Content, for example a Movie may have a running time of 2 hours, but be scheduled to run for 2 hours 30 mins on a channel with advertising.",
+                      "type": "integer"
+                    },
+                    "synopsis": {
+                      "type": "object",
+                      "properties": {
+                        "short": {
+                          "type": "string",
+                          "description": "A short form of synopsis to display when Content is displayed in a list, summary or grid view.  Always supplied when synopsis is available.  Note: some Content may have no synopsis"
+                        },
+                        "long": {
+                          "type": "string",
+                          "description": "A long form of synopsis to display when Content is displayed in detail.  Only supplied when the Content resource is fetched directly.  Note: some Content may have no synopsis or no long synopsis"
+                        }
+                      }
+                    },
+                    "isEntitled": {
+                      "type": "boolean",
+                      "description": "Determines if this household is entitled to play this content"
+                    },
+                    "expirationDateTime" : {
+                            "description" : "The date-time at which this Content is no longer available.  ISO 8601",
+                            "type" : "string",
+                            "format" : "date-time"
+                    },
+                    "parentalRating": {
+                      "description": "The parental rating assigned to this content.",
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "description": "The display string to use to indicate this parental rating.",
+                          "type": "string"
+                        },
+                        "value": {
+                          "description": "The value to use for enforcing parental control policies",
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "resource",
+                    "contentType",
+                    "title"
+                  ]
+
+              },
+              "booking": {
+                "description": "The bookings associated with this content. If an instance is part of season booking, then the season booking is also provided",
+                "type": "object",
+                "properties": {
+                  "$ref": "booking.json"
+                }
+              },
+              "_links": {
+                "type": "object",
+                "properties": {
+                  "self": {
+                    "description": "A direct link to this instance of content.  Always be supplied.",
+
+                    "type": "object",
+                    "properties": {
+
+                        "href": {
+                            "type": "string",
+                            "description": "Link address. Its value is either a URI [RFC3986] or a URI Template [RFC6570]."
+                        },
+
+                        "templated": {
+                            "type": "boolean",
+                            "description": "Its value is boolean and SHOULD be true when the Link Object's 'href' property is a URI Template. Its value SHOULD be considered false if it is undefined or any other value than true."
+                        },
+
+                        "method" : {
+                            "type":"string",
+                            "enum":["GET", "POST", "PUT", "PATCH", "DELETE"],
+                            "description" : "The method to use when envoking the link supplied in the 'href' property.  If not supplied the client should default to GET"
+                            }
+
+
+                    },
+
+                    "required": ["href","templated","method"]
+                  }
+                },
+                "required": [
+                  "self"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "resource",
+              "source",
+              "_links"
+            ],
+            "additionalProperties": true
+          },
+          {
+            "properties": {
+              "channel": {
+
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "videoFormat": {
+                        "type": "string",
+                        "enum": [
+                          "sd",
+                          "hd",
+                          "3d",
+                          "4k"
+                        ],
+                        "description": "The type of video format"
+                      }
+                    },
+                    "required": [
+                      "videoFormat"
+                    ]
+                  },
+                  {
+                    "description": "The properties of channel.schema",
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "unique identifier for the channel"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "The display name for the channel"
+                      },
+                      "logicalChannelNumber": {
+                        "type": "string",
+                        "description": "The channel number the user sees for the channel.  Expressed as a string as some platforms include characters to segment the line up"
+                      },
+                      "isFavorite": {
+                        "type": "boolean",
+                        "description": "Flag indicating whether the channel is part of the favorite list"
+                      },
+                      "isEntitled": {
+                        "type": "boolean",
+                        "description": "Flag indicating whether the channel is entitled to be played"
+                      },
+                      "isLocked": {
+                        "type": "boolean",
+                        "description": "Flag indicating whether the channel is locked"
+                      },
+                      "isPlayable": {
+                        "type": "boolean",
+                        "description": "Flag indicating whether the channel is playable now.  Note a channel may be entitled but not playable due to other service provider restrictions."
+                      },
+                      "media": {
+                        "description": "Media to use to present this Channel.  The API will supply appropriately rated media for the current parental rating settings.",
+                        "type": "array",
+                        "items": {
+                          "$ref": "media.json"
+                        }
+                      },
+                      "schedule": {
+                        "type": "array",
+                        "description": "The shedule of content instances on this channel.  Supplied when Channels are returned as part of a Grid query",
+                        "items": {
+                          "$ref": "instance_base.json"
+                        }
+                      },
+                      "genres": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "description": "The display name for this genre"
+                            }
+                          }
+                        },
+                        "description": "A list of the genres associated with this channel"
+                      },
+                      "channelType": {
+                        "type": "string",
+                        "description": "type of the channel"
+                      },
+                      "_links": {
+                        "type": "object",
+                        "properties": {
+                          "playSession": {
+                            "description": "If this Channel is playable this link will create a PlaySession for the client to consume the Channel.",
+                            "type": "object",
+                            "properties": {
+
+                                "href": {
+                                    "type": "string",
+                                    "description": "Link address. Its value is either a URI [RFC3986] or a URI Template [RFC6570]."
+                                },
+
+                                "templated": {
+                                    "type": "boolean",
+                                    "description": "Its value is boolean and SHOULD be true when the Link Object's 'href' property is a URI Template. Its value SHOULD be considered false if it is undefined or any other value than true."
+                                },
+
+                                "method" : {
+                                    "type":"string",
+                                    "enum":["GET", "POST", "PUT", "PATCH", "DELETE"],
+                                    "description" : "The method to use when envoking the link supplied in the 'href' property.  If not supplied the client should default to GET"
+                                    }
+                            },
+                            "required": ["href","templated","method"]
+                          },
+                          "favorites_add": {
+                            "description": "Link allowing the client to add the channel to the favorite list. Present only if the channel is not already part of the favorite list",
+                            "type": "object",
+
+                            "properties": {
+
+                                "href": {
+                                    "type": "string",
+                                    "description": "Link address. Its value is either a URI [RFC3986] or a URI Template [RFC6570]."
+                                },
+
+                                "templated": {
+                                    "type": "boolean",
+                                    "description": "Its value is boolean and SHOULD be true when the Link Object's 'href' property is a URI Template. Its value SHOULD be considered false if it is undefined or any other value than true."
+                                },
+
+                                "method" : {
+                                    "type":"string",
+                                    "enum":["GET", "POST", "PUT", "PATCH", "DELETE"],
+                                    "description" : "The method to use when envoking the link supplied in the 'href' property.  If not supplied the client should default to GET"
+                                    }
+
+
+                            },
+
+                            "required": ["href","templated","method"]
+
+                          },
+                          "favorites_remove": {
+                            "description": "Link allowing the client to remove the channel from the favorite list. Present only if the channel is already part of the favorite list",
+                            "type": "object",
+
+                            "properties": {
+
+                                "href": {
+                                    "type": "string",
+                                    "description": "Link address. Its value is either a URI [RFC3986] or a URI Template [RFC6570]."
+                                },
+
+                                "templated": {
+                                    "type": "boolean",
+                                    "description": "Its value is boolean and SHOULD be true when the Link Object's 'href' property is a URI Template. Its value SHOULD be considered false if it is undefined or any other value than true."
+                                },
+
+                                "method" : {
+                                    "type":"string",
+                                    "enum":["GET", "POST", "PUT", "PATCH", "DELETE"],
+                                    "description" : "The method to use when envoking the link supplied in the 'href' property.  If not supplied the client should default to GET"
+                                    }
+
+
+                            },
+
+                            "required": ["href","templated","method"]
+
+                          },
+                          "lock": {
+                            "description": "Link allowing the client to lock the channel. Present only if the channel is unlocked",
+                            "type": "object",
+
+                            "properties": {
+
+                                "href": {
+                                    "type": "string",
+                                    "description": "Link address. Its value is either a URI [RFC3986] or a URI Template [RFC6570]."
+                                },
+
+                                "templated": {
+                                    "type": "boolean",
+                                    "description": "Its value is boolean and SHOULD be true when the Link Object's 'href' property is a URI Template. Its value SHOULD be considered false if it is undefined or any other value than true."
+                                },
+
+                                "method" : {
+                                    "type":"string",
+                                    "enum":["GET", "POST", "PUT", "PATCH", "DELETE"],
+                                    "description" : "The method to use when envoking the link supplied in the 'href' property.  If not supplied the client should default to GET"
+                                    }
+
+
+                            },
+
+                            "required": ["href","templated","method"]
+
+                          },
+                          "unlock": {
+                            "description": "Link allowing the client to unlock the channel. Present only if the channel is locked",
+                            "type": "object",
+
+                            "properties": {
+
+                                "href": {
+                                    "type": "string",
+                                    "description": "Link address. Its value is either a URI [RFC3986] or a URI Template [RFC6570]."
+                                },
+
+                                "templated": {
+                                    "type": "boolean",
+                                    "description": "Its value is boolean and SHOULD be true when the Link Object's 'href' property is a URI Template. Its value SHOULD be considered false if it is undefined or any other value than true."
+                                },
+
+                                "method" : {
+                                    "type":"string",
+                                    "enum":["GET", "POST", "PUT", "PATCH", "DELETE"],
+                                    "description" : "The method to use when envoking the link supplied in the 'href' property.  If not supplied the client should default to GET"
+                                    }
+
+
+                            },
+
+                            "required": ["href","templated","method"]
+
+                          },
+                          "self": {
+                            "description": "Direct link to the channel",
+                            "type": "object",
+                            "properties": {
+
+                                "href": {
+                                    "type": "string",
+                                    "description": "Link address. Its value is either a URI [RFC3986] or a URI Template [RFC6570]."
+                                },
+
+                                "templated": {
+                                    "type": "boolean",
+                                    "description": "Its value is boolean and SHOULD be true when the Link Object's 'href' property is a URI Template. Its value SHOULD be considered false if it is undefined or any other value than true."
+                                },
+
+                                "method" : {
+                                    "type":"string",
+                                    "enum":["GET", "POST", "PUT", "PATCH", "DELETE"],
+                                    "description" : "The method to use when envoking the link supplied in the 'href' property.  If not supplied the client should default to GET"
+                                    }
+
+
+                            },
+
+                            "required": ["href","templated","method"]
+
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

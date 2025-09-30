@@ -1,0 +1,13 @@
+# -*- mode: python; indent-tabs-mode: nil -*-
+# vim: set ft=python sw=4 et :
+
+Import('*')
+
+env = ploom.simple_app_env()
+env.set_appname('jsshell')
+env.set_sources('*.c')
+env.set_notest()
+env.deplibs = ['-lm']
+r = env.setup()
+
+Return('r')

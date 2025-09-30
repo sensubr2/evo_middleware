@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema",
+  "id": "volumeState.schema",
+  "description": "Object representing volume information",
+  "type": "object",
+  "properties": {
+    "mute": {
+      "type": "boolean"
+    },
+    "volumeLevel": {
+      "type": "integer",
+      "description": "Volume level"
+    }
+  },
+  "required": [
+    "mute",
+    "volumeLevel"
+  ]
+}

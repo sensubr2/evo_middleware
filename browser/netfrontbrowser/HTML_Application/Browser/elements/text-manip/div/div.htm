@@ -1,0 +1,47 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>DIV Tag </title>
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+<SCRIPT TYPE="text/javascript">
+
+
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.3.3.1. DIV Tag </h1>
+
+<P>The following lines are defined within seperate divisions.  They
+should appear on seperate lines but should NOT have paragraph-style spacing between them.
+</P>
+
+<P>
+<DIV ALIGN="left">(ALIGN=&quot;left&quot;)
+Text that appears within this division should be left aligned.</DIV>
+
+<DIV ALIGN="center">(ALIGN=&quot;center&quot;)
+Text that appears within this division should be center aligned.</DIV>
+
+<DIV ALIGN="right">(ALIGN=&quot;right&quot;)
+Text that appears within this division should be right aligned.</DIV>
+
+<DIV>(no ALIGN) Here the default (left) alignment should be used.</DIV>
+
+<DIV lang="es" dir="rtl" title="rightDirDiv">(no ALIGN) Here the direction is set to right.</DIV>
+</P>
+
+<BR>
+<p>Return to the <a id="prevId" HREF="index.htm">previous index</a>.</p>
+
+</body>
+</html>

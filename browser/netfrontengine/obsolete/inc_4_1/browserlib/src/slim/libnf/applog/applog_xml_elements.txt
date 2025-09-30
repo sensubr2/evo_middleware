@@ -1,0 +1,19 @@
+<?base-dir ../..>
+<?header-dir slim/private/nf/applog>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?signature APPLOGEL>
+<?hash-case sensitive>
+<?token-item-type TAppLogXMLElementInfo>
+
+%struct TAppLogXMLElementInfo_ {
+%	TToken fBase;	/* must be the first field */
+%};
+%typedef struct TAppLogXMLElementInfo_ TAppLogXMLElementInfo;
+
+log
+entry
+url
+maxsize
+alert
+minthreshold

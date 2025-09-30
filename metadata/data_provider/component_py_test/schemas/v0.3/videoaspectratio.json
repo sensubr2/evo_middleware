@@ -1,0 +1,19 @@
+{
+  "id": "http://api.reference/videoaspectratio.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Video Aspect ratio schema",
+  "type": "object",
+  "properties": {
+    "videoAspectRatio": {
+      "type": "string",
+      "enum": [
+        "16x9",
+        "4x3"
+      ],
+      "description": "The Video aspect ratio"
+    }
+  },
+  "required": [
+    "videoAspectRatio"
+  ]
+}

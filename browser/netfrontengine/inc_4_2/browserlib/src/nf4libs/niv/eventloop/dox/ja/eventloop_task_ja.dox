@@ -1,0 +1,156 @@
+/* -*- indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * vim: set sw=4 et :
+ *
+ * Copyright(c) 2009 ACCESS CO., LTD. All rights reserved.
+ *
+ */
+
+/**
+ @file eventloop_task.h
+ @brief the head file for EventLoop Module.
+*/
+
+/**
+ * @defgroup eventloop_task nivFTask
+ * @ingroup eventloop
+ */
+
+/*@{*/
+
+/**
+ * @page eventloop_task_state nivFTaskの状態
+ * 
+ * - nivFTaskの状態
+ *   - スケジュール状態・未スケジュール状態
+ *   - 待ち状態・非待ち状態
+ *   - デタッチ状態・非デタッチ状態
+ * - 状態の組み合わせ
+ *   - 初期状態     : 未スケジュール状態・非待ち
+ *   - スタート状態 :   スケジュール状態・非待ち
+ *   - ウェイト状態 : 未スケジュール状態・  待ち
+ *   - スリープ状態 :   スケジュール状態・  待ち
+ */
+
+/** 
+@fn void *nivFTask_NewLocalContext(nivFTask *self, sii_int in_size)
+@brief nivFTaskLocalContextオブジェクトを生成する。
+@param self
+@param in_size 生成するnivFTaskLocalContextオブジェクトのサイズ
+@retval !=sii_nil 生成した nivFTaskLocalContextへのポインタ
+@retval ==sii_nil 生成失敗
+*/
+
+/** 
+@fn void nivFTask_PushLocalContext(nivFTask *self, void *in_context)
+@brief nivFTaskLocalContextオブジェクトをnivFTaskの持つスタックへ積む
+*/
+
+/** 
+@fn void nivFTask_Detach(nivFTask *self)
+@brief nivFTaskオブジェクトをデタッチ状態にする。
+@details 
+デタッチ状態のnivFTaskオブジェクトは、処理の終了時に自動的にリソースが開放される。そのため、デタッチ状態のnivFTask は、 nivFTask_Delete() で明示的に削除してはいけない。
+*/
+
+/** 
+@fn void nivFTask_Start(nivFTask *self)
+@brief nivFTaskオブジェクトをスタート状態にする
+*/
+
+/** 
+@fn void nivFTask_Wait(nivFTask *self)
+@brief nivFTaskオブジェクトをウェイト状態にする
+@details 
+ウェイト状態になると、次にスケジューリングされたnivFTaskが実行される。
+ウェイト状態のnivFTaskオブジェクトの処理を再開するには nivFTask_Start() を使用する。
+*/
+
+/** 
+@fn sii_bool nivFTask_IsWait(nivFTask *self)
+@brief nivFTaskオブジェクトがウェイト状態かどうかを調べる
+*/
+
+/** 
+@fn void nivFTask_ClearWait(nivFTask *self)
+@brief nivFTaskオブジェクトを初期状態にする
+*/
+
+/** 
+@fn void nivFTask_Sleep(nivFTask *self)
+@brief nivFTaskオブジェクトをスリープ状態にする
+@details 
+スリープ状態の場合、別のnivFTaskオブジェクトの処理は実行されない。
+スリープ状態のnivFTaskオブジェクトの処理を再開するには nivFTask_Wakeup() を使用する。
+*/
+
+/** 
+@fn void nivFTask_Wakeup(nivFTask *self)
+@brief スリープ状態のnivFTaskの処理を再開する
+*/
+
+/** 
+@fn void nivFTask_Yield(nivFTask *self)
+@brief nivFTaskオブジェクトの処理を一時停止して別のnivFTaskに処理を譲る
+*/
+
+/** 
+@fn void nivFTask_Abort(nivFTask *self)
+@brief nivFTaskオブジェクトをアボートする
+@details 
+nivFTaskオブジェクトに詰まれているnivFTaskLocalContextを全て破棄する。nivFTaskLocalContext_ProgressProc, nivFTaskLocalContext_FinalizeProc から呼んではいけない。@n
+nivFTaskがデタッチ状態の場合、nivFTask自体も削除される
+*/
+
+/** 
+@fn void nivFTask_Delete(nivFTask *self)
+@brief nivFTaskオブジェクトを開放する
+@details 
+nivFTaskオブジェクトの開放時にnivFTaskLocalContextがスタックに残っていた場合、nivFTaskLocalContextの終了処理も行われる。
+*/
+
+/** 
+@fn sii_int nivFTask_GetBaseURI(nivFTask *self, FURIString **out_uri)
+@brief first script の base uri を取得する
+@param self
+@param[out] out_uri 取得した first script の base uri
+@retval == SII_E_OK 取得成功
+@retval == SII_E_NOMEM メモリエラー
+@details
+uri の取得に成功しても、uri が sii_nil の可能性もある
+*/
+
+/** 
+@typedef struct nivFSyncObject_ nivFSyncObject
+@brief 同期オブジェクト
+*/
+
+/** 
+@fn void nivFSyncObject_AddRef(nivFSyncObject *self);
+@brief 同期オブジェクトの参照カウントを１つ上げる
+*/
+
+/** 
+@fn void nivFSyncObject_DelRef(nivFSyncObject *self);
+@brief 同期オブジェクトの参照カウントを１つ下げる
+*/
+
+/** 
+@fn void nivFSyncObject_IncrementWaitCount(nivFSyncObject *self);
+@brief 同期オブジェクトの待ちカウントを１つ上げる
+*/
+
+/** 
+@fn void nivFSyncObject_DecrementWaitCount(nivFSyncObject *self);
+@brief 同期オブジェクトの待ちカウントを１つ下げる
+*/
+
+/** 
+@fn sii_int nivFSyncObject_Wait(nivFSyncObject *self, nivFTask *in_task);
+@brief 同期オブジェクトの待ちカウントが 0 になるまで待つ
+@details
+待ちカウントが 0 でない間、nivFTask はウェイト状態になる。@n
+nivFSyncObject１つに対して、同時に複数のnivFTaskが待つことはできない。@n
+待ちカウントの操作を行うオブジェクトは複数でもよい。
+*/
+
+/*@}*/

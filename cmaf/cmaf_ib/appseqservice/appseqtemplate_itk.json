@@ -1,0 +1,46 @@
+{
+    "description": "Application Sequencer Template",
+    "version": "2.0",
+    "firstInstallApplications": [
+        {"service_id": "Dummy/DUMMY_SERVICE",
+         "runAlways": true,
+         "state": "initial"
+        },
+        {"app_id": "factoryApp/factoryAppProxy",
+         "runAlways": false,
+         "state": "initial" 
+        }
+    ],
+    "platformservices": [
+        {
+            "id": "SDLM_Service/SDLM_Service"
+        },
+        {
+            "id": "CmafBridgeAgent/CmafBridgeAgent"
+        },
+        {
+            "id": "CmafBridgeAgent/RefApiService"
+        },
+        {
+            "id": "SystemMonitoringAgent/RemoteSysMonSrv"
+        },
+        {
+            "id": "BlinkLauncher/BlinkLauncher"
+        }
+    ],
+    "services": [
+        {
+            "id": "XMPPService/XMPPService"
+        },
+        {
+            "id": "Aggregator_Service/Aggregator_Service"
+        },
+        {
+            "id": "DVRMA_Service/DVRMA_Service"
+        },
+        {
+            "id": "RemoteShell_Service/RemoteShell_Service"
+        }
+    ],
+    "defaultApplication": "packagelauncher/packagelauncher"
+}

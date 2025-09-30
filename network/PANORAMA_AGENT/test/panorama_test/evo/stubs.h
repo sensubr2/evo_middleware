@@ -1,0 +1,10 @@
+#ifndef _STUBS_H_
+#define _STUBS_H_
+
+/* returns the number of shutdowns performed by the stub (since the last call to this function) and 
+a string describing the last shutdown type */
+void STUBS_GetShutdownType(int *numShutdowns, const char **lastType);
+void STUBS_SetShutdownRet(int shutDownRet);
+void callPANCB(int cbID, int* params);
+
+#endif

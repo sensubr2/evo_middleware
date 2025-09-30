@@ -1,0 +1,20 @@
+{
+    "package-id":"cmaftestapp",
+    "package-version": "1.0",
+    "package-name": "CMAFTEST App",
+    "description": "Standalone EPG Application",
+    "manifest-version": "2.0",
+    "package-type": "CORE",
+    "monitor": "true",
+    "systemd":
+        {
+        "Wants":"rmfstreamer.service",
+        "After":"rmfstreamer.service"
+        },
+
+    "user-interfaces":[
+        {"id": "CmafTestAppProxy", "mime-type":"application/vss-qml",
+         "launch-uri" : "file:///NDS/cmaf/sampleApp.qml"
+        }
+    ]
+}

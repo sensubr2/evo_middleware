@@ -1,0 +1,46 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/netinit/src/Smakefile	$Revision: 1.2 $	$Date: 2006/08/02 12:55:35 $	Canal+Technologies"
+NOP
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"Mhw_Zappeur\"
+MYINCFLAGS=	\
+	$(INC_ROOT)	\
+	$(INC_LEVEL0) \
+	-I$(__LEVEL0) \
+	-I$(__LEVEL0)/src \
+	-I$(__LEVEL0)/include \
+	-I$(__LEVEL0)/DLIAPI/References \
+	-I$(__LEVEL0)/DLIAPI/References/defines
+
+SFE=	\
+	ip_zapper.c
+
+SFI=
+
+SF=	$(SFE) $(SFI)
+
+SFSTATIC=
+
+SFUNUSED= \
+	zapper.c \
+	params.c
+
+OF=	$(SF:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SFSTATIC))
+ProtoExport($(PROTOMHW_ZAPPER),$(SFE))
+#endif
+
+Archive(mhw_zapper,$(OF),NULL,$(SF))
+
+InstallLib(mhw_zapper)
+
+#if GEN_NET_PROT
+Install($(PROTOMHW_ZAPPER),$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+
+Depend($(SF))
+
+Source(src,$(SF) $(SFUNUSED))

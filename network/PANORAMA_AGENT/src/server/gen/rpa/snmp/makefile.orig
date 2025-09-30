@@ -1,0 +1,34 @@
+#
+# Simple top level make file
+#
+
+ECHO    =@echo
+MAKE    =@make
+
+default: 
+	$(ECHO) "make <target>"
+	$(ECHO) "No <Target> Specified.  Should be one of:" 
+	$(ECHO) "-------------------------------------------------" 
+	$(ECHO) "sim      	: Compile for PC simulator (with traces)"
+	$(ECHO) "pano      	: Compile for Panorama support (with Panorama stubs and traces)"
+	$(ECHO) "test      	: Compile for unit testing the PC simulator (without traces)"
+	$(ECHO) "server     	: Compile server security proxy app"
+ 	
+clean:
+	$(MAKE) -s -f makefile.sim clean
+	$(MAKE) -s -f makefile.pano clean
+	$(MAKE) -s -f makefile.test clean
+	$(MAKE) -s -f makefile.server clean
+
+sim:
+	$(MAKE) -s -f makefile.sim
+	$(ECHO) Done.
+server:
+	$(MAKE) -s -f makefile.server
+	$(ECHO) Done.
+pano:
+	$(MAKE) -s -f makefile.pano
+	$(ECHO) Done.
+test:
+	$(MAKE) -s -f makefile.test
+	$(ECHO) Done.

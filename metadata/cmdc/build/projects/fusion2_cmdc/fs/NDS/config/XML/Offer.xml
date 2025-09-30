@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataroot xmlns:od="urn:schemas-microsoft-com:officedata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xsi:noNamespaceSchemaLocation="Offer.xsd" generated="2011-12-15T18:45:35">
+<Offer>
+<OId>1</OId>
+<id>123</id>
+<ndsDrmAttributes>1</ndsDrmAttributes>
+<startDateTime>123</startDateTime>
+<expiryDateTime>999</expiryDateTime>
+<offerPayload>00 00 04 00 5E 90 5C 80 81 CB 02 5F 1F C2 09 00 5E 10 66 70 01 42 E6 00 24 C8 04 00 ED 00 40 C8 05 00 E6 02 40 00 C8 04 11 6F 00 0 C8 05 11 6F 02 C0 00 C8 04 11 6F 00 C0 D3 1E FC 2B 60 01 00 01 E4 00 40 00 09 90 00 96 00 1E 00 0C 00 97 00 14 00 0C 00 00 00 64 00 0C 67 08 64 A2 64 D8 FE 9E 1C 83</offerPayload>
+<physicalContentId>1</physicalContentId>
+<plannerRetention>0</plannerRetention>
+<deliveries>1</deliveries>
+</Offer>
+<Offer>
+<OId>2</OId>
+<id>234</id>
+<description>This is one of the best offers available</description>
+<offerNdsDrmAttributes>2</offerNdsDrmAttributes>
+<price>23400</price>
+<currencySymbol>USD</currencySymbol>
+<isIppv>0</isIppv>
+<isOppv>0</isOppv>
+<startDateTime>1296127800000</startDateTime>
+<expiryDateTime>1296127810000</expiryDateTime>
+<offerPayload>00 00 04 00 5E 90 5C 80 81 CB 02 5F 1F C2 09 00 5E 10 66 70 01 42 E6 00 24 C8 04 00 ED 00 40 C8 05 00 E6 02 40 00 C8 04 11 6F 00 0 C8 05 11 6F 02 C0 00 C8 04 11 6F 00 C0 D3 1E FC 2B 60 01 00 01 E4 00 40 00 09 90 00 96 00 1E 00 0C 00 97 00 14 00 0C 00 00 00 64 00 0C 67 08 64 A2 64 D8 FE 9E 1C 83</offerPayload>
+<offerPayloadSize>788</offerPayloadSize>
+<physicalContentId>432</physicalContentId>
+<plannerRetention>2340</plannerRetention>
+<locator>Lucknow</locator>
+<deliveries>23</deliveries>
+<offerName>best offer</offerName>
+<priority>200</priority>
+<lastBuyDateTime>1296127815950</lastBuyDateTime>
+</Offer>
+<Offer>
+<OId>3</OId>
+<id>431</id>
+<description>This is one of the worst offers available</description>
+<offerNdsDrmAttributes>3</offerNdsDrmAttributes>
+<price>43100</price>
+<currencySymbol>USD</currencySymbol>
+<isIppv>false</isIppv>
+<isOppv>true</isOppv>
+<startDateTime>12345700</startDateTime>
+<offerPayload>00 00 04 00 5E 90 5C 80 81 CB 02 5F 1F C2 09 00 5E 10 66 70 01 42 E6 00 24 C8 04 00 ED 00 40 C8 05 00 E6 02 40 00 C8 04 11 6F 00 0 C8 05 11 6F 02 C0 00 C8 04 11 6F 00 C0 D3 1E FC 2B 60 01 00 01 E4 00 40 00 09 90 00 96 00 1E 00 0C 00 97 00 14 00 0C 00 00 00 64 00 0C 67 08 64 A2 64 D8 FE 9E 1C 83</offerPayload>
+<offerPayloadSize>788</offerPayloadSize>
+<expiryDateTime>12345800</expiryDateTime>
+<physicalContentId>134</physicalContentId>
+<plannerRetention>4310</plannerRetention>
+<locator>Bangalore</locator>
+<deliveries>1</deliveries>
+<offerName>worst offer</offerName>
+<priority>100</priority>
+<lastBuyDateTime>1296123415450</lastBuyDateTime>
+</Offer>
+<Offer>
+<OId>4</OId>
+<id>4567</id>
+<ndsDrmAttributes>2</ndsDrmAttributes>
+<startDateTime>123</startDateTime>
+<expiryDateTime>999</expiryDateTime>
+<plannerRetention>0</plannerRetention>
+<deliveries>1</deliveries>
+</Offer>
+</dataroot>

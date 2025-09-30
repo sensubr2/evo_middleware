@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type='text/xsl' href='git_repoTestResultFormat.xslt'?>
+<testcase>
+  <test>
+    <title>VKB - Simple Text Input Without Existing Text</title>
+	<url>http://10.197.35.239/webscape/webkit/ndsserver/virtualkeyboard/selenium-test/text_vkb_test.html</url>
+    <id>simple</id>
+    <value>;text</value>
+  </test>
+  <test>
+    <title>VKB - Simple Text Input With Existing Text</title>
+	<url>http://10.197.35.239/webscape/webkit/ndsserver/virtualkeyboard/selenium-test/text2_vkb_test.html</url>
+    <id>simple</id>
+    <value>simple;text</value>
+  </test>
+  <test>
+    <title>VKB - Simple Password Input</title>
+	<url>http://10.197.35.239/webscape/webkit/ndsserver/virtualkeyboard/selenium-test/pass_vkb_test.html</url>
+    <id>simple</id>
+    <value>;password</value>
+  </test>
+  <test>
+    <title>VKB - Simple Number Input</title>
+	<url>http://10.197.35.239/webscape/webkit/ndsserver/virtualkeyboard/selenium-test/num_vkb_test.html</url>
+    <id>simple</id>
+    <value>5</value>
+  </test>
+  <test>
+    <title>VKB - Simple Email Input</title>
+	<url>http://10.197.35.239/webscape/webkit/ndsserver/virtualkeyboard/selenium-test/email_vkb_test.html</url>
+    <id>simple</id>
+    <value>;email</value>
+  </test>
+  <test>
+    <title>VKB - Simple url Input</title>
+	<url>http://10.197.35.239/webscape/webkit/ndsserver/virtualkeyboard/selenium-test/url_vkb_test.html</url>
+    <id>simple</id>
+    <value>;url</value>
+  </test>
+  <test>
+    <title>VKB - Simple search Input</title>
+	<url>http://10.197.35.239/webscape/webkit/ndsserver/virtualkeyboard/selenium-test/search_vkb_test.html</url>
+    <id>simple</id>
+    <value>;search</value>
+  </test>
+  <test>
+    <title>VKB - Simple textarea Input</title>
+	<url>http://10.197.35.239/webscape/webkit/ndsserver/virtualkeyboard/selenium-test/textarea_vkb_test.html</url>
+    <id>simple</id>
+    <value>Simple Text;textarea</value>
+  </test>
+  <test>
+    <title>VKB - Simple content-editable Input</title>
+	<url>http://10.197.35.239/webscape/webkit/ndsserver/virtualkeyboard/selenium-test/content_editable_vkb_test.html</url>
+    <id>simple</id>
+    <value>This text can be edited by the user.;content-editable</value>
+  </test>
+</testcase>

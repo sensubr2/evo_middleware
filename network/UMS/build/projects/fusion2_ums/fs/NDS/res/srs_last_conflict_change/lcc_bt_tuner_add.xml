@@ -1,0 +1,3 @@
+<ConflictEvent xmlns="urn:schemas-nds-com:av:srs-conflict-ev">
+  <BookingTimeTunerConflictAdded conflictSessionId="1" recordTaskId="RT:00000456"/>
+</ConflictEvent>

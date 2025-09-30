@@ -1,0 +1,106 @@
+ 
+/////////////////////////////////////////////////////////////////////////////////////////////
+//					TO DO LIST - from most to least important							   //
+/////////////////////////////////////////////////////////////////////////////////////////////
+-esym(550, StamStatus)
+-efile( 829, stdio.h )
+
+/////////////////////////////////////////////////////////////////////////////////////////////
+//					PC-Lint Problems - excluded pending resolution						   //
+/////////////////////////////////////////////////////////////////////////////////////////////
+
+/////////////////////////////////////////////////////////////////////////////////////////////
+//					VRM specific approved exclusions                                                //
+/////////////////////////////////////////////////////////////////////////////////////////////
+
+//ignore the 'goto' in the E_GO macro:
+-emacro(801, E_GO)
+
+//Using short-circuit evaluation to keep our C code simple
+//(MISRA 12.4, side effects on right hand of && or || logical operators)
+//Approved by Taylor, Steve Mon 3/31/2008 5:39 PM
+-esym(960,12.4)
+
+
+//TODO get aproval
+//remove "MISRA 12.1, dependence placed on C's operator precedence"
+//remove "MISRA 14.10, no 'else' at end of 'if ... else if' chain"
+
+
+//tell PC-lint that tab indentation appears as 4 spaces, as the coding standard states
+-t4
+
+
+
+//DBEngine callbacks
+-efunc(818,SAMPLER_DbCb_DumpVals)
+-efunc(818,SAMPLER_DbCb_GetOneIntVal)
+-efunc(818,SAMPLER_DbCb_GetValAndStat)
+
+// void* data argument can't be const, due to prototype
+-efunc(818,PANORAMA_SERVER_ControlListener)
+-efunc(818,PanoramaMwfSysinitMain)
+-efunc(818,HandleMwResponse)
+-efunc(818,mwTrapEvent)
+-efunc(818,pullSession)
+-efunc(818,DevInfo_GetFixedStrParam)
+-efunc(818,DevInfo_GetUpTime)
+-efunc(818,DevInfo_GetGenericParam)
+-efunc(818,tr069_rpa_getParam)
+-efunc(818,find_param_in_forced_list)
+-efunc(818,tr069_rpa_closeMethods)
+-efunc(818,tr069_rpa_factoryReset)
+-efunc(818,tr069_rpa_getDCFParam)
+-efunc(818,tr069_rpa_get_next_index)
+-efunc(818,tr069_rpa_getParam)
+-efunc(818,tr069_rpa_getParamNumInstances)
+-efunc(818,TR069_RPA_NotifyConReq)
+-efunc(818,tr069_rpa_paramListCreate)
+-efunc(818,tr069_rpa_reboot)
+-efunc(818,tr069_rpa_setDCFParam)
+-efunc(818,tr069_rpa_setParam)
+-efunc(818,tr069_rpa_set_param_notification)
+-efunc(818,PANORAMA_CLIENT_Listener)
+-efunc(818,PANORAMA_CLIENT_Mainloop)
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////
+//					Exclusions for problems from other components						   //
+/////////////////////////////////////////////////////////////////////////////////////////////
+//Make sure only VRM headers are warned about
++libh(*.h)
+-libdir(*panorama_agent*)
+
+// pointer casting warnings; hopefully this will be added to the general lint config, and then it can be removed from here.
+// make sure this warning shows up in the MISRA list...
++e927
+-append(927,[MISRA 2004 Rule 11.4])
+
+/////////////////////////////////////////////////////////////////////////////////////////////
+//					Checking errors in diag log traces						   			   //
+/////////////////////////////////////////////////////////////////////////////////////////////
+
+
+/* Map DIAG logging functions to printf for lint */
+-printf(1,__DIAG_LOG_GetExpandedTraceBufferIdx)
+-printf(1,__DIAG_LOG_BinaryWriteParams)
+
+/* Make the *printf and *scanf PC-lint warnings as MISRA */
++e719
+-append(719,[MISRA 2004 Rule 21.1])
+-append(622,[MISRA 2004 Rule 21.1])
+-append(626,[MISRA 2004 Rule 21.1])
+-append(627,[MISRA 2004 Rule 21.1])
+-append(557,[MISRA 2004 Rule 21.1])
+-append(558,[MISRA 2004 Rule 21.1])
+-append(559,[MISRA 2004 Rule 21.1])
+-append(560,[MISRA 2004 Rule 21.1])
+-append(561,[MISRA 2004 Rule 21.1])
+
+// Catch errors using printf-like functions that underly DIAG MACRO calls
+/* Must be in full debug so that the DIAG functions are actually seen by lint */
+/* Since in debug, we have abort and we do not want to hear that it is deprecated */
+/* Must use esym, because when abort is called without () lint does not see it as a function */
+-esym(586,abort)
+

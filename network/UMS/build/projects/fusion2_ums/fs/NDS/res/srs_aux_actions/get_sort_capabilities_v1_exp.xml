@@ -1,0 +1,6 @@
+<!-- This file was manually generated -->
+
+<u:GetSortCapabilitiesResponse xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:1">
+	<SortCaps/>
+	<SortLevelCap>0</SortLevelCap>
+</u:GetSortCapabilitiesResponse>

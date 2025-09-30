@@ -1,0 +1,17 @@
+{
+  "id": "http://api.reference/IPs.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for an IP address of device",
+  "description":"Schema for an IP address of device",
+                           "type":"object",
+                           "properties":{  
+                              "type":{  
+                                 "type":"string",
+                                 "description":"The type of the IP address"
+                              },
+                              "address":{  
+                                 "type":"string",
+                                 "description":"The address"
+                              }
+                           }
+}

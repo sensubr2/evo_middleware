@@ -1,0 +1,249 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html><head><title>Error Message</title>
+<META http-equiv=Content-Type content="text/html; charset=UTF-8">
+<link rel="stylesheet" type="text/css" href="fileError.css" />
+
+<SCRIPT>
+	<!--
+
+		// General Errors
+		var ERROR_GENERIC = "-1";
+		var ERROR_WOULDBLOCK = "-2";
+		var ERROR_IOSLEEP = "-3";
+		var ERROR_TIMEDOUT = "-4";
+		var ERROR_NOTFOUND = "-5";
+		var ERROR_NOMEM = "-6";
+		var ERROR_STRPIPE = "-7";
+		var ERROR_INVAL = "-8";
+		var ERROR_EOF = "-9";
+		var ERROR_NOTSUPPORTED = "-10";
+		var ERROR_FOUND = "-11";
+		var ERROR_EXCEPTION = "-12";
+
+		// HTTP Errors
+		var HTTP_ERROR_DNS_INVALID = "-200";
+		var HTTP_ERROR_DNS_NOSERVER = "-199";
+		var HTTP_ERROR_DNS_TIMEDOUT = "-198";
+		var HTTP_ERROR_DNS_NOTFOUND = "-197";
+		var HTTP_ERROR_TCP_OPEN = "-196";
+		var HTTP_ERROR_TCP_CONNECT = "-195";
+		var HTTP_ERROR_TCP_READ = "-194";
+		var HTTP_ERROR_TCP_WRITE = "-193";
+		var HTTP_ERROR_SSL_CONNECT = "-192";
+		var HTTP_ERROR_SSL_HANDSHAKE = "-191";
+		var HTTP_ERROR_SSL_READ = "-190";
+		var HTTP_ERROR_SSL_WRITE = "-189";
+		var HTTP_ERROR_REQUEST_TIMEDOUT = "-188";
+		var HTTP_ERROR_RSP_TIMEDOUT = "-187";
+		var HTTP_ERROR_CACHE_NONE = "-186";
+		var HTTP_ERROR_CACHE_EXPIRE = "-185";
+		var HTTP_ERROR_UTH_UNKNOWN = "-184";
+		var HTTP_ERROR_AUTH_NOHEADER = "-183";
+		var HTTP_ERROR_AUTH_FORMAT = "-182";
+		var HTTP_ERROR_AUTH_IGNORED = "-181";
+		var HTTP_ERROR_REDIRECT_FORMAT = "-180";
+		var HTTP_ERROR_REDIRECT_CANCELED = "-179";
+		var HTTP_ERROR_REDIRECT_IGNORED = "-178";
+		var HTTP_ERROR_REQ_HEADER_SIZEOVER = "-177";
+		var HTTP_ERROR_REQ_BODY_SIZEOVER = "-176";
+		var HTTP_ERROR_RSP_HEADER_SIZEOVER = "-175";
+		var HTTP_ERROR_REQ_TOOMANYCONTINUE = "-174";
+		var HTTP_ERROR_TLS_INTOLERANT = "-173";
+		var HTTP_ERROR_REQ_MSGHDR_SIZEOVER = "-172";
+		var HTTP_ERROR_CONTENT_ENCODING = "-171";
+
+		// File Open Errors
+		var FILE_ERROR_OPEN = "-300";
+		var FILE_ERROR_READ = "-299";
+
+		// Content Error
+		var CONTENT_ERROR_SIZEOVER = "-600";
+		var CONTENT_ERROR_NO_CONTENT = "-599";
+		var CONTENT_ERROR_TOOMANYREDIRECT = "-598";
+		var CONTENT_ERROR_TOOMANYAUTH = "-597";
+		var CONTENT_ERROR_BADMIMETYPE = "-596";
+
+		var strQueryString="";
+		var hasQueryString = document.URL.indexOf('?');
+		if (hasQueryString != -1)
+		{
+			strQueryString = document.URL.substring(hasQueryString+1, document.URL.length);
+		}
+
+		var Variables = strQueryString.split("?");
+		var Variables1 = Variables[0].split("&");
+
+		if (Variables1[0] != "")
+			var errorCode = Variables1[0].split("=");
+
+		if (Variables1[0] != "")
+			var errorURL = Variables1[1].split("=");
+
+		setTimeout("printValues()", 1000);
+
+		function printValues()
+		{
+			switch (errorCode[1])
+			{
+				case HTTP_ERROR_DNS_INVALID:
+				case HTTP_ERROR_DNS_NOSERVER:
+				case HTTP_ERROR_DNS_TIMEDOUT:
+				case HTTP_ERROR_DNS_NOTFOUND:
+					document.getElementById('divExpl').innerHTML="Unable to Resolve DNS";
+					break;
+
+				case HTTP_ERROR_TCP_OPEN:
+				case HTTP_ERROR_TCP_READ:
+				case HTTP_ERROR_TCP_WRITE:
+				case HTTP_ERROR_TCP_CONNECT:
+					document.getElementById('divExpl').innerHTML="Unable to Connect to the Website.";
+					break;
+
+				case HTTP_ERROR_SSL_CONNECT:
+				case HTTP_ERROR_SSL_HANDSHAKE:
+				case HTTP_ERROR_SSL_READ:
+				case HTTP_ERROR_SSL_WRITE:
+					document.getElementById('divExpl').innerHTML="SSL Failure";
+					break;
+
+				case HTTP_ERROR_REQUEST_TIMEDOUT:
+					document.getElementById('divExpl').innerHTML="Request Timed out";
+					break;
+
+				case HTTP_ERROR_RSP_TIMEDOUT:
+					document.getElementById('divExpl').innerHTML="Response Timed out";
+					break;
+
+
+				case HTTP_ERROR_UTH_UNKNOWN:
+				case HTTP_ERROR_AUTH_NOHEADER:
+				case HTTP_ERROR_AUTH_FORMAT:
+				case HTTP_ERROR_AUTH_IGNORED:
+					document.getElementById('divExpl').innerHTML="Authorization Failure";
+					break;
+
+				case HTTP_ERROR_CACHE_NONE:
+				case HTTP_ERROR_CACHE_EXPIRE:
+				case HTTP_ERROR_REDIRECT_FORMAT:
+				case HTTP_ERROR_REDIRECT_CANCELED:
+				case HTTP_ERROR_REDIRECT_IGNORED:
+				case HTTP_ERROR_REQ_HEADER_SIZEOVER:
+				case HTTP_ERROR_REQ_BODY_SIZEOVER:
+				case HTTP_ERROR_RSP_HEADER_SIZEOVER:
+				case HTTP_ERROR_REQ_TOOMANYCONTINUE:
+				case HTTP_ERROR_TLS_INTOLERANT:
+				case HTTP_ERROR_REQ_MSGHDR_SIZEOVER:
+				case HTTP_ERROR_CONTENT_ENCODING:
+				case ERROR_GENERIC:
+				case ERROR_WOULDBLOCK:
+				case ERROR_IOSLEEP:
+				case ERROR_TIMEDOUT:
+				case ERROR_NOTFOUND:
+				case ERROR_NOMEM:
+				case ERROR_STRPIPE:
+				case ERROR_INVAL:
+				case ERROR_EOF:
+				case ERROR_NOTSUPPORTED:
+				case ERROR_FOUND:
+				case ERROR_EXCEPTION:
+				default:
+					document.getElementById('divExpl').innerHTML="General Error";
+					break;
+			}
+
+			if ((errorCode) && ( errorCode[1] != ""))
+				document.getElementById('divErrorCode').innerHTML=errorCode[1];
+
+			if ((errorURL) && (errorURL[1] != ""))
+				document.getElementById('divURL').innerHTML=errorURL[1];
+		}
+	--->
+
+</SCRIPT>
+</head>
+
+<body>
+
+<div>
+	<TABLE cellSpacing=0 cellPadding=0 width="100%">
+		<TBODY>
+			<TR>
+				<TD class=titleborder_x width=30>
+					<TABLE height=25 cellSpacing2 cellPadding=0 width=25 bgColor=black>
+					<TBODY>
+					 	<TR>
+					 		<TD class=x vAlign=center align=middle>X
+					 		</TD>
+						</TR>
+					</TBODY>
+					</TABLE>
+				</TD>
+				<TD class=titleBorder >Network Access Message:<SPAN class=TitleDescription> The website cannot be found</SPAN>
+				</TD>
+			</TR>
+		</TBODY>
+	</TABLE>
+	<TABLE id=spacer>
+		<TBODY>
+			<TR>
+				<TD height=10>
+				</TD>
+			</TR>
+		</TBODY>
+	</TABLE>
+
+	<TABLE width=400>
+		<TBODY>
+			<TR>
+				<TD noWrap width=25>
+				</TD>
+				<TD width=400>
+					<SPAN class=explain>
+						<ID id=L_11001_3><B>Explanation:</B></ID>
+					</SPAN>
+					<ID id=L_11001_4> <div id=divExpl> </div></ID>
+					<BR><BR>
+					<B><SPAN class=tryThings>
+						<ID id=L_11001_5>
+							<B>Try the following:</B>
+						</ID></SPAN>
+					</B>
+					<UL class=TryList>
+						<LI id=L_11001_6><B>Refresh page</B>
+						<LI id=L_11001_7><B>Check spelling:</B>
+						<LI id=L_11001_8><B>Access from a link</B>
+					</UL>
+					<ID id=L_11001_9>If you are still not able to view the requested page, try contacting your administrator or Helpdesk.</ID>
+					<BR><BR>
+				</TD>
+			</TR>
+		</TBODY>
+	</TABLE>
+	<TABLE id=spacer width="12">
+		<TBODY>
+			<TR>
+				<TD height=15 width="4"></TD>
+			</TR>
+		</TBODY>
+	</TABLE>
+
+	<TABLE width=400>
+		<TBODY>
+			<TR>
+				<TD noWrap width=25></TD>
+				<TD width=400 id=L_11001_10><B>Technical Information (for support personnel)</B> <br><br>
+				     <UL class=adminList>
+					 	<LI id=L_11001_11> Error Code : <div id=divErrorCode> </div>
+					</UL>
+					<UL class=adminList>
+						<LI id=L_11001_11> URL :  <div id=divURL> </div>
+					</UL>
+				</TD>
+			</TR>
+		</TBODY>
+	</TABLE>
+
+</div>
+</body>
+</html>
+

@@ -1,0 +1,4 @@
+<u:X_NDS_TestConflictResolution xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<SessionHandle>5</SessionHandle>
+<RTActionList>RT:00000AAA,RT:0000BBBB</RTActionList>
+</u:X_NDS_TestConflictResolution>

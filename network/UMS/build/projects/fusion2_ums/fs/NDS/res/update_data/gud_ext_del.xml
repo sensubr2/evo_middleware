@@ -1,0 +1,4 @@
+<vx:updateData xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:vx="urn:schemas-nds-com:metadata-1-0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<vx:objDelete objID="\Home\Albums@AUDIO:Post" updateID="6" objParentID="\Home\Albums"></vx:objDelete>
+<vx:objDelete objID="\Home\Albums@AUDIO:Homogenic" updateID="6" objParentID="\Home\Albums"></vx:objDelete>
+</vx:updateData>

@@ -1,0 +1,14 @@
+<?base-dir ../..>
+<?header-dir slim/private/nf/applog>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?signature APPLOGAT>
+<?hash-case sensitive>
+<?token-item-type TAppLogXMLAttributeInfo>
+
+%struct TAppLogXMLAttributeInfo_ {
+%	TToken fBase;	/* must be the first field */
+%};
+%typedef struct TAppLogXMLAttributeInfo_ TAppLogXMLAttributeInfo;
+
+id

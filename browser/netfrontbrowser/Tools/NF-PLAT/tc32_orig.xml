@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<tc32>
+
+<url> tc32_DOMObjects_History.htm </url>
+
+<text>
+<position left="0" top="19" width="660" height="24"> </position>
+<string value='1.9.4.1 Browser History Length'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="30"> </length>
+</text>
+
+
+<text>
+<position left="0" top="62" width="22" height="24"> </position>
+<string value='1'> </string>
+<font-family value='Arial'> </font-family>
+<charset value="35"> </charset>
+<color value="FFFFA500"> </color>
+<length value="1"> </length>
+</text>
+
+</tc32>

@@ -1,0 +1,5 @@
+FILE QUARANTINED
+
+Microsoft Forefront Security for Exchange Server removed a file since it was found to match a filter.
+File name: "winmail.dat->mhc-pc.rar->mhc-pc\cmcf\inc\hdi\config\hexconvert.exe"
+Filter name: "FILE FILTER= unnamed: *.exe"

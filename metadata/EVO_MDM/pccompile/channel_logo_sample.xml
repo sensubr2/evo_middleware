@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<ChannelLogoMapping xmlns="urn:nds:dyn:ads:channelLogo" version="1.0" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<ChannelLogos version="1">
+  <channelLogo>
+    <activationDateTime>56371</activationDateTime>
+    <dvbTriplet serviceId="90" tsId="17" networkId="86"/>
+     <StaticImageFileDetailsType>
+      <sourcefilename>1.jpg</sourcefilename>
+    </StaticImageFileDetailsType>
+  </channelLogo>
+  <channelLogo>
+    <activationDateTime>56371</activationDateTime>
+    <dvbTriplet serviceId="91" tsId="17" networkId="86"/>
+     <StaticImageFileDetailsType>
+      <sourcefilename>2.jpg</sourcefilename>
+    </StaticImageFileDetailsType>
+  </channelLogo>
+</ChannelLogos>
+</ChannelLogoMapping>

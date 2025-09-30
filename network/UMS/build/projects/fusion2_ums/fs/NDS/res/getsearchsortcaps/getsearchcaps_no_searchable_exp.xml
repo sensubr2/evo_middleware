@@ -1,0 +1,3 @@
+<u:GetSearchCapabilitiesResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:2">
+<SearchCaps></SearchCaps>
+</u:GetSearchCapabilitiesResponse>

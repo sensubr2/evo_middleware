@@ -1,0 +1,52 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/port/eth_smc91093/src/Smakefile	$Revision: 1.4 $	$Date: 2006/05/02 14:37:47 $	Canal+Technologies"
+NOP
+
+/*
+ * Il faut écraser les MYCPPFLAGS pour Mhw
+ */
+MYCPPFLAGS=
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwNetPortMhw\"
+
+MYCCFLAGS=
+
+MYCPPFLAGS+=			\
+	$(COMMON_DEFS)
+
+MYINCFLAGS+=		\
+	$(INC_ROOT)		\
+	$(INC_LEVEL0)	\
+	$(INC_MHOK)		\
+	$(INC_MHWMEMORY)\
+	$(INC_DLI)
+
+SFE= \
+	SMC_LAN91C93.c
+
+SFI=
+
+SF=		$(SFE)	$(SFI)
+
+SFSTATIC=
+
+SFUNUSED=
+
+OF=		$(SF:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SFSTATIC))
+ProtoExport($(PROTOMHWPORTMHW),$(SFE))
+#endif
+
+Archive(drv_eth_smc91093,$(OF),NULL,$(SF))
+
+InstallLib(drv_eth_smc91093)
+
+#if GEN_NET_PROT
+Install($(PROTOMHWPORTMHW),$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+Depend($(SF))
+
+Source(src,$(SF) $(SFUNUSED))

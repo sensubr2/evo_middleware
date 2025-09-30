@@ -1,0 +1,13 @@
+COMPONENT_C_FILES =plugin/src/gsa_plugin_data.c
+COMPONENT_C_FILES +=plugin/src/gsa_dummy_plugin_1.c
+COMPONENT_C_FILES +=plugin/src/gsa_dummy_plugin_2.c
+COMPONENT_C_FILES +=plugin/src/gsa_dummy_plugin_3.c
+COMPONENT_C_FILES +=plugin/src/gsa_dummy_plugin_4.c
+COMPONENT_C_FILES +=plugin/src/gsa_dummy_plugin_5.c
+COMPONENT_C_FILES +=plugin/src/gsa_dummy_plugin_6.c
+COMPONENT_C_FILES +=src/gsa_test_interfaces.c
+COMPONENT_C_FILES +=src/gsa_test_parammgr_cases.c
+COMPONENT_C_FILES +=src/gsa_search_tests.c
+COMPONENT_C_FILES +=src/gsa_auto_complete_tests.c
+COMPONENT_C_FILES +=src/gsa_test_main.c
+COMPONENT_C_FILES +=src/gsa_query_test.c

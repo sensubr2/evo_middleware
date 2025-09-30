@@ -1,0 +1,27 @@
+
+==========================================
+LETAG : MHWNETWORK-MAIN-version-1
+Creation date : lun 27 jun 2005 at 11:41:01
+Author : tdanis
+PCR number :  ((MVM#8513))
+
+New Informations
+------------------------------------------
+
+Evolutions in application
+------------------------------------------
+Pour ST20TP4_2X (SOGECABLE) pour l'instant, reaffectation des priorites
+des threads de MHEDLI (EventManager et Timer) de facon a se cadrer en
+bas de P4 (liberation de 10 niveaux recuperables par Philips).
+Du coup, introduction d'un profil (CUSTOM) REDUCEDMHOKRANGE base sur le
+profil DIRECTV sauf en ce qui concerne donc les priorites.
+
+
+Technicals evolutions
+------------------------------------------
+Pour ST20TP4_2X (SOGECABLE) pour l'instant, reaffectation des priorites
+des threads de MHEDLI (EventManager et Timer) de facon a se cadrer en
+bas de P4 (liberation de 10 niveaux recuperables par Philips).
+Du coup, introduction d'un profil (CUSTOM) REDUCEDMHOKRANGE base sur le
+profil DIRECTV sauf en ce qui concerne donc les priorites.
+

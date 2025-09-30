@@ -1,0 +1,36 @@
+<?base-dir ../..>
+<?header-dir slim/private/widget/bondisecuritymgr>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?signature BONDI_POLICYVL>
+<?hash-case sensitive>
+<?token-item-type TBONDIPolicyXMLValueInfo>
+
+%struct TBONDIPolicyXMLValueInfo_ {
+%	TToken fBase;	/* must be the first field */
+%};
+%typedef struct TBONDIPolicyXMLValueInfo_ TBONDIPolicyXMLValueInfo;
+
+# policy-set
+deny-overrides
+permit-overrides
+first-matching-target
+
+# policy
+first-applicable
+
+# rule
+permit
+prompt-blanket
+prompt-session
+prompt-oneshot
+deny
+
+# condition
+and
+or
+
+# match-attrs
+equal
+glob
+regexp

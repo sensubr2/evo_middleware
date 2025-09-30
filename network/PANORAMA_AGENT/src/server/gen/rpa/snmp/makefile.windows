@@ -1,0 +1,17 @@
+# makefile for client
+CC      =gcc
+RM      =rm -f
+#O3 = level 3 optimizations
+#ggdb = GDB debugging
+#D_TRACE = activate tracing
+CFLAGS  =-O3 -ggdb -D_TRACE_ 
+#D_WIN = Windows OS
+CFLAGS +=-D_WIN_ 
+#s = strip symbols
+#LDFLAGS =-s
+
+BIN     =snmp_lite_ag.exe
+LIBS    =C:/MinGW/lib/libws2_32.a
+
+include makefile.common
+

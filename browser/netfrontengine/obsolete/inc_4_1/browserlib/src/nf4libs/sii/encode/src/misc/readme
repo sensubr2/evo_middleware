@@ -1,0 +1,28 @@
+In this folder, the following files which 'misc_ucm_gen.py' needs are stored.
+But they are not stored now because a redistribution condition is unconfirmed.
+
+./cp932/
+    http://www.microsoft.com/typography/unicode/932.txt (now deleted, but can get from web.archive.org)
+    http://www.microsoft.com/globaldev/reference/dbcs/932.mspx and sub pages
+
+./cp936/
+    http://www.microsoft.com/typography/unicode/936.txt (now deleted, but can get from web.archive.org)
+    http://www.microsoft.com/globaldev/reference/dbcs/936.mspx and sub pages
+
+./cp949/
+    http://www.microsoft.com/typography/unicode/949.txt (now deleted, but can get from web.archive.org)
+    http://www.microsoft.com/globaldev/reference/dbcs/949.mspx and sub pages
+
+./cp950/
+    http://www.microsoft.com/typography/unicode/950.txt (now deleted, but can get from web.archive.org)
+    http://www.microsoft.com/globaldev/reference/dbcs/950.mspx and sub pages
+
+./cp874/
+    http://www.microsoft.com/globaldev/reference/sbcs/874.mspx
+
+./hkscs/
+    http://www.ogcio.gov.hk/ccli/eng/hkscs/download/big5-iso.txt
+    http://www.ogcio.gov.hk/ccli/eng/hkscs/download/hkscs-2004-big5-iso.txt
+
+./viscii/
+    http://www.vnet.org/vietstd/document/unicode.html

@@ -1,0 +1,360 @@
+<?signature DOM1M>
+<?generate-token-macro 1>
+<?generate-dict 1>
+<?hash-case sensitive>
+<?token-item-type TDOM1MethodInfo>
+<?dict-hash-size 79>
+    
+%#ifdef SLIM_CONFIG_LOOM
+%#include <slim/www/loom_dom.h>
+%#else /* start !SLIM_CONFIG_LOOM */
+%#include <slim/www/dom.h>
+%#endif /* end !SLIM_CONFIG_LOOM */
+%
+%void TDOMModuleEntry_SetDOM1IFNameTable(TDOMModuleEntry *self);
+%void TDOMModuleEntry_SetDOM1MethodProcTable(TDOMModuleEntry *self);
+%
+@#include <slim/private/www/dombind.h>
+@#include <slim/private/token/domc.h>
+
+@#ifdef SLIM_CONFIG_DOM
+
+%struct TDOM1IFInfo_ {
+%    slim_int fNodeType;
+%    slim_int fBaseIFType;
+%    slim_int fChildren[4];
+%};
+%typedef struct TDOM1IFInfo_ TDOM1IFInfo;
+%extern SLIM_ROM TDOM1IFInfo gSlim_DOM1IFInfo[];
+
+@SLIM_ROM TDOM1IFInfo gSlim_DOM1IFInfo[] = {
+@    {-1, -1, {0x00000001, 0x00000000, 0x00000000, 0x00000000}},	/* DOMException */
+@    {-1, -1, {0x00000002, 0x00000000, 0x00000000, 0x00000000}},	/* DOMImplementation */
+@    {SLIM_DOM_C_Node_DOCUMENT_FRAGMENT_NODE, SLIM_DOM1_IF_Node, {0x00000004, 0x00000000, 0x00000000, 0x00000000}},	/* DocumentFragment */
+@    {SLIM_DOM_C_Node_DOCUMENT_NODE, SLIM_DOM1_IF_Node, {0x00100008, 0x00000000, 0x00004000, 0x00000000}},	/* Document */
+@    {-1, -1, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1}},	/* Node */
+@    {-1, -1, {0x00000020, 0x00000000, 0x00000000, 0x00000000}},	/* NodeList */
+@    {-1, -1, {0x00000040, 0x00000000, 0x00000000, 0x00000000}},	/* NamedNodeMap */
+@    {-1, SLIM_DOM1_IF_Node, {0x00001c80, 0x00000000, 0x00000000, 0x00000000}},	/* CharacterData */
+@    {SLIM_DOM_C_Node_ATTRIBUTE_NODE, SLIM_DOM1_IF_Node, {0x00000100, 0x00000000, 0x00000000, 0x00000000}},	/* Attr */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_Node, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1}},	/* Element */
+@    {SLIM_DOM_C_Node_TEXT_NODE, SLIM_DOM1_IF_CharacterData, {0x00001400, 0x00000000, 0x00000000, 0x00000000}},	/* Text */
+@    {SLIM_DOM_C_Node_COMMENT_NODE, SLIM_DOM1_IF_CharacterData, {0x00000800, 0x00000000, 0x00000000, 0x00000000}},	/* Comment */
+@    {SLIM_DOM_C_Node_CDATA_SECTION_NODE, SLIM_DOM1_IF_Text, {0x00001000, 0x00000000, 0x00000000, 0x00000000}},	/* CDATASection */
+@    {SLIM_DOM_C_Node_DOCUMENT_TYPE_NODE, SLIM_DOM1_IF_Node, {0x00002000, 0x00000000, 0x00000000, 0x00000000}},	/* DocumentType */
+@    {SLIM_DOM_C_Node_NOTATION_NODE, SLIM_DOM1_IF_Node, {0x00004000, 0x00000000, 0x00000000, 0x00000000}},	/* Notation */
+@    {SLIM_DOM_C_Node_ENTITY_NODE, SLIM_DOM1_IF_Node, {0x00008000, 0x00000000, 0x00000000, 0x00000000}},	/* Entity */
+@    {SLIM_DOM_C_Node_ENTITY_REFERENCE_NODE, SLIM_DOM1_IF_Node, {0x00010000, 0x00000000, 0x00000000, 0x00000000}},	/* EntityReference */
+@    {SLIM_DOM_C_Node_PROCESSING_INSTRUCTION_NODE, SLIM_DOM1_IF_Node, {0x00020000, 0x00000000, 0x00000000, 0x00000000}},	/* ProcessingInstruction */
+@    {-1, -1, {0x00040000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLCollection */
+@    {-1, -1, {0x00080000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLOptionsCollection */
+@    {SLIM_DOM_C_Node_DOCUMENT_NODE, SLIM_DOM1_IF_Document, {0x00100000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLDocument */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_Element, {0xffe00000, 0xffffffff, 0x40f0bfff, 0x00001ff1}},	/* HTMLElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00400000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLHtmlElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00800000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLHeadElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x01000000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLLinkElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x02000000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLTitleElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x04000000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLMetaElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x08000000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLBaseElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x10000000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLIsIndexElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x20000000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLStyleElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x40000000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLBodyElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x80000000, 0x00000000, 0x00000000, 0x00000000}},	/* HTMLFormElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000001, 0x00000000, 0x00000000}},	/* HTMLSelectElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000002, 0x00000000, 0x00000000}},	/* HTMLOptGroupElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000004, 0x00000000, 0x00000000}},	/* HTMLOptionElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000008, 0x00000000, 0x00000000}},	/* HTMLInputElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000010, 0x00000000, 0x00000000}},	/* HTMLTextAreaElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000020, 0x00000000, 0x00000000}},	/* HTMLProgressElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000040, 0x00000000, 0x00000000}},	/* HTMLButtonElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000080, 0x00000000, 0x00000000}},	/* HTMLLabelElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000100, 0x00000000, 0x00000000}},	/* HTMLFieldSetElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000200, 0x00000000, 0x00000000}},	/* HTMLLegendElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000400, 0x00000000, 0x00000000}},	/* HTMLUListElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000800, 0x00000000, 0x00000000}},	/* HTMLOListElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00001000, 0x00000000, 0x00000000}},	/* HTMLDListElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00002000, 0x00000000, 0x00000000}},	/* HTMLDirectoryElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00004000, 0x00000000, 0x00000000}},	/* HTMLMenuElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00008000, 0x00000000, 0x00000000}},	/* HTMLLIElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00010000, 0x00000000, 0x00000000}},	/* HTMLBlockquoteElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00020000, 0x00000000, 0x00000000}},	/* HTMLDivElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00040000, 0x00000000, 0x00000000}},	/* HTMLParagraphElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00080000, 0x00000000, 0x00000000}},	/* HTMLHeadingElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00100000, 0x00000000, 0x00000000}},	/* HTMLQuoteElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00200000, 0x00000000, 0x00000000}},	/* HTMLPreElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00400000, 0x00000000, 0x00000000}},	/* HTMLBRElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00800000, 0x00000000, 0x00000000}},	/* HTMLBaseFontElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x01000000, 0x00000000, 0x00000000}},	/* HTMLFontElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x02000000, 0x00000000, 0x00000000}},	/* HTMLHRElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x04000000, 0x00000000, 0x00000000}},	/* HTMLModElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x08000000, 0x00000000, 0x00000000}},	/* HTMLAnchorElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x10000000, 0x00000000, 0x00000000}},	/* HTMLImageElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x20000000, 0x00000000, 0x00001ff0}},	/* HTMLObjectElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x40000000, 0x00000000, 0x00000000}},	/* HTMLParamElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x80000000, 0x00000000, 0x00000000}},	/* HTMLAppletElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000001, 0x00000000}},	/* HTMLEmbedElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000002, 0x00000000}},	/* HTMLMapElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000004, 0x00000000}},	/* HTMLAreaElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000008, 0x00000000}},	/* HTMLScriptElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000010, 0x00000000}},	/* HTMLTableElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000020, 0x00000000}},	/* HTMLTableCaptionElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000040, 0x00000000}},	/* HTMLTableColElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000080, 0x00000000}},	/* HTMLTableSectionElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000100, 0x00000000}},	/* HTMLTableRowElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000200, 0x00000000}},	/* HTMLTableCellElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000400, 0x00000000}},	/* HTMLFrameSetElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000800, 0x00000000}},	/* HTMLFrameElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00001000, 0x00000000}},	/* HTMLIFrameElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00002000, 0x00000000}},	/* HTMLOutputElement */
+@    {SLIM_DOM_C_Node_DOCUMENT_NODE, SLIM_DOM1_IF_Document, {0x00000000, 0x00000000, 0x00004000, 0x00000000}},	/* XMLDocument */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00008000, 0x00000000}},	/* HTMLCanvasElement */
+@    {-1, -1, {0x00000000, 0x00000000, 0x00010000, 0x00000000}},	/* CanvasRenderingContext2D */
+@    {-1, -1, {0x00000000, 0x00000000, 0x00020000, 0x00000000}},	/* CanvasGradient */
+@    {-1, -1, {0x00000000, 0x00000000, 0x00040000, 0x00000000}},	/* CanvasPattern */
+@    {-1, -1, {0x00000000, 0x00000000, 0x00080000, 0x00000000}},	/* ImageData */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00700000, 0x00000000}},	/* HTMLMediaElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLMediaElement, {0x00000000, 0x00000000, 0x00200000, 0x00000000}},	/* HTMLVideoElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLMediaElement, {0x00000000, 0x00000000, 0x00400000, 0x00000000}},	/* HTMLAudioElement */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00800000, 0x00000000}},	/* HTMLSourceElement */
+@    {-1, -1, {0x00000000, 0x00000000, 0x01000000, 0x00000000}},	/* MediaError */
+@    {-1, -1, {0x00000000, 0x00000000, 0x02000000, 0x00000000}},	/* TimeRanges */
+@    {-1, -1, {0x00000000, 0x00000000, 0x04000000, 0x00000000}},	/* NodeIterator */
+@    {-1, -1, {0x00000000, 0x00000000, 0x08000000, 0x00000000}},	/* NodeFilter */
+@    {-1, -1, {0x00000000, 0x00000000, 0x10000000, 0x00000000}},	/* TreeWalker */
+@    {-1, -1, {0x00000000, 0x00000000, 0x20000000, 0x00000000}},	/* DocumentTraversal */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x40000000, 0x00000000}},	/* HTMLDataListElement */
+@    {-1, -1, {0x00000000, 0x00000000, 0x80000000, 0x00000000}},	/* ValidityState */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLElement, {0x00000000, 0x00000000, 0x00000000, 0x00000001}},	/* HTMLTimeElement */
+@    {-1, -1, {0x00000000, 0x00000000, 0x00000000, 0x00000002}},	/* Range */
+@    {-1, -1, {0x00000000, 0x00000000, 0x00000000, 0x00000004}},	/* DocumentRange */
+@    {-1, -1, {0x00000000, 0x00000000, 0x00000000, 0x00000008}},	/* RangeException */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLObjectElement, {0x00000000, 0x00000000, 0x00000000, 0x00000010}},	/* ApplicationManager */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLObjectElement, {0x00000000, 0x00000000, 0x00000000, 0x00000020}},	/* ConfigurationPlugin */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLObjectElement, {0x00000000, 0x00000000, 0x00000000, 0x00000040}},	/* Capabilities */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLObjectElement, {0x00000000, 0x00000000, 0x00000000, 0x00000080}},	/* DownloadTrigger */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLObjectElement, {0x00000000, 0x00000000, 0x00000000, 0x00000100}},	/* DownloadManager */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLObjectElement, {0x00000000, 0x00000000, 0x00000000, 0x00000200}},	/* DrmAgent */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLObjectElement, {0x00000000, 0x00000000, 0x00000000, 0x00000400}},	/* ParentalControlManager */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLObjectElement, {0x00000000, 0x00000000, 0x00000000, 0x00000800}},	/* AVControl */
+@    {SLIM_DOM_C_Node_ELEMENT_NODE, SLIM_DOM1_IF_HTMLObjectElement, {0x00000000, 0x00000000, 0x00000000, 0x00001000}},	/* VideoBroadcast */
+@};
+%struct TDOM1MethodInfo_ {
+%    TToken fBase;	/* must be the first field */
+%    slim_int fArgs;
+%    slim_int fFlags[4];
+%};
+%typedef struct TDOM1MethodInfo_ TDOM1MethodInfo;
+
+%slim_bool TDOM1MethodAttrInfo_CheckIF(slim_int* in_flags, slim_int in_iftype);
+
+@slim_bool TDOM1MethodAttrInfo_CheckIF(slim_int* in_flags, slim_int in_iftype)
+@{
+@   return (in_flags[in_iftype>>5] & (1 << (in_iftype & 0x1f)));
+@}
+
+@#endif /* SLIM_CONFIG_DOM */
+
+acceptNode	1, {0x00000000, 0x00000000, 0x08000000, 0x00000000} /* NodeFilter */
+add	2, {0x00000000, 0x00000001, 0x00000000, 0x00000000} /* HTMLSelectElement */
+addColorStop	2, {0x00000000, 0x00000000, 0x00020000, 0x00000000} /* CanvasGradient */
+addEventListener	3, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+addStreamEventListener	3, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast */
+appendChild	1, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+appendData	1, {0x00001c80, 0x00000000, 0x00000000, 0x00000000} /* CharacterData */
+arc	6, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+arcTo	5, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+attachEvent	2, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+beginPath	0, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+bezierCurveTo	6, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+bindToCurrentChannel	0, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast */
+blur	0, {0xffe00000, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* HTMLElement */
+canPlayType	1, {0x00000000, 0x00000000, 0x00700000, 0x00000000} /* HTMLMediaElement */
+checkValidity	0, {0x00000000, 0x00000008, 0x00000000, 0x00000000} /* HTMLInputElement */
+clear	0, {0x00100000, 0x00000000, 0x00000000, 0x00000000} /* HTMLDocument */
+clearRect	4, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+click	0, {0x00000000, 0x00000048, 0x00000000, 0x00000000} /* HTMLInputElement, HTMLButtonElement */
+clip	0, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+cloneContents	0, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+cloneNode	1, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+cloneRange	0, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+close	0, {0x00100000, 0x00000000, 0x00000000, 0x00000000} /* HTMLDocument */
+closePath	0, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+collapse	1, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+compareBoundaryPoints	2, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+compareDocumentPosition	1, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+contains	1, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+createAttribute	1, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+createAttributeNS	2, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+createCDATASection	1, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+createCaption	0, {0x00000000, 0x00000000, 0x00000010, 0x00000000} /* HTMLTableElement */
+createChannelObject	6, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast, VideoBroadcast */
+createComment	1, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+createDocument	3, {0x00000002, 0x00000000, 0x00000000, 0x00000000} /* DOMImplementation */
+createDocumentFragment	0, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+createDocumentType	3, {0x00000002, 0x00000000, 0x00000000, 0x00000000} /* DOMImplementation */
+createElement	1, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+createElementNS	2, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+createEntityReference	1, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+createEvent	1, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+createFilteredList	2, {0x00000000, 0x00000000, 0x00000000, 0x00000100} /* DownloadManager */
+createLinearGradient	4, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+createNodeIterator	4, {0x00100008, 0x00000000, 0x20004000, 0x00000000} /* Document, DocumentTraversal */
+createPattern	2, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D, CanvasRenderingContext2D */
+createProcessingInstruction	2, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+createRadialGradient	6, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+createRange	0, {0x00100008, 0x00000000, 0x00004000, 0x00000004} /* Document, DocumentRange */
+createTFoot	0, {0x00000000, 0x00000000, 0x00000010, 0x00000000} /* HTMLTableElement */
+createTHead	0, {0x00000000, 0x00000000, 0x00000010, 0x00000000} /* HTMLTableElement */
+createTextNode	1, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+createTreeWalker	4, {0x00100008, 0x00000000, 0x20004000, 0x00000000} /* Document, DocumentTraversal */
+deleteCaption	0, {0x00000000, 0x00000000, 0x00000010, 0x00000000} /* HTMLTableElement */
+deleteCell	1, {0x00000000, 0x00000000, 0x00000100, 0x00000000} /* HTMLTableRowElement */
+deleteContents	0, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+deleteData	2, {0x00001c80, 0x00000000, 0x00000000, 0x00000000} /* CharacterData */
+deleteRow	1, {0x00000000, 0x00000000, 0x00000090, 0x00000000} /* HTMLTableElement, HTMLTableSectionElement */
+deleteTFoot	0, {0x00000000, 0x00000000, 0x00000010, 0x00000000} /* HTMLTableElement */
+deleteTHead	0, {0x00000000, 0x00000000, 0x00000010, 0x00000000} /* HTMLTableElement */
+detach	0, {0x00000000, 0x00000000, 0x04000000, 0x00000002} /* NodeIterator, Range */
+detachEvent	2, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+dispatchEvent	1, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+drawImage	9, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D, CanvasRenderingContext2D, CanvasRenderingContext2D, CanvasRenderingContext2D, CanvasRenderingContext2D, CanvasRenderingContext2D */
+end	1, {0x00000000, 0x00000000, 0x02000000, 0x00000000} /* TimeRanges */
+extractContents	0, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+fill	0, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+fillRect	4, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+fillText	4, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+firstChild	0, {0x00000000, 0x00000000, 0x10000000, 0x00000000} /* TreeWalker */
+focus	0, {0xffe00000, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* HTMLElement */
+getAdjacentText	1, {0xffe00000, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* HTMLElement */
+getAttribute	1, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+getAttributeNS	2, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+getAttributeNode	1, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+getAttributeNodeNS	2, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+getBlockUnrated	0, {0x00000000, 0x00000000, 0x00000000, 0x00000400} /* ParentalControlManager */
+getBoxObjectFor	1, {0x00100000, 0x00000000, 0x00000000, 0x00000000} /* HTMLDocument */
+getChannelConfig	0, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast */
+getComponents	1, {0x00000000, 0x00000000, 0x00000000, 0x00001800} /* AVControl, VideoBroadcast */
+getContext	1, {0x00000000, 0x00000000, 0x00008000, 0x00000000} /* HTMLCanvasElement */
+getCurrentActiveComponents	1, {0x00000000, 0x00000000, 0x00000000, 0x00001800} /* AVControl, VideoBroadcast */
+getDownloads	1, {0x00000000, 0x00000000, 0x00000000, 0x00000100} /* DownloadManager */
+getElementById	1, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+getElementsByClassName	1, {0xfff00000, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* HTMLDocument, HTMLElement */
+getElementsByName	1, {0x00100000, 0x00000000, 0x00000000, 0x00000000} /* HTMLDocument */
+getElementsByTagName	1, {0xfff00208, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Document, Element */
+getElementsByTagNameNS	2, {0xfff00208, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Document, Element */
+getImageData	4, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+getNamedItem	1, {0x00000040, 0x00000000, 0x00000000, 0x00000000} /* NamedNodeMap */
+getNamedItemNS	2, {0x00000040, 0x00000000, 0x00000000, 0x00000000} /* NamedNodeMap */
+getOwnerApplication	1, {0x00000000, 0x00000000, 0x00000000, 0x00000010} /* ApplicationManager */
+getSinkProtocolInfo	0, {0x00000000, 0x00000000, 0x00000000, 0x00000800} /* AVControl */
+getTransportStateVariables	1, {0x00000000, 0x00000000, 0x00000000, 0x00000800} /* AVControl */
+getVolume	0, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast */
+hasAttribute	1, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+hasAttributeNS	2, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+hasAttributes	0, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+hasCapability	1, {0x00000000, 0x00000000, 0x00000000, 0x00000040} /* Capabilities */
+hasChildNodes	0, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+hasFeature	2, {0x00000002, 0x00000000, 0x00000000, 0x00000000} /* DOMImplementation */
+hasFocus	0, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+importNode	2, {0x00100008, 0x00000000, 0x00004000, 0x00000000} /* Document */
+insertAdjacentElement	2, {0xffe00000, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* HTMLElement */
+insertAdjacentHTML	2, {0xffe00000, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* HTMLElement */
+insertAdjacentText	2, {0xffe00000, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* HTMLElement */
+insertBefore	2, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+insertCell	1, {0x00000000, 0x00000000, 0x00000100, 0x00000000} /* HTMLTableRowElement */
+insertData	2, {0x00001c80, 0x00000000, 0x00000000, 0x00000000} /* CharacterData */
+insertNode	1, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+insertRow	1, {0x00000000, 0x00000000, 0x00000090, 0x00000000} /* HTMLTableElement, HTMLTableSectionElement */
+isPointInPath	2, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+isSupported	2, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+item	1, {0x000c0060, 0x00000000, 0x00000000, 0x00000000} /* NodeList, NamedNodeMap, HTMLCollection, HTMLOptionsCollection */
+lastChild	0, {0x00000000, 0x00000000, 0x10000000, 0x00000000} /* TreeWalker */
+lineTo	2, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+load	0, {0x00000000, 0x00000000, 0x00700000, 0x00000000} /* HTMLMediaElement */
+moveTo	2, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+namedItem	1, {0x000c0000, 0x00000000, 0x00000000, 0x00000000} /* HTMLCollection, HTMLOptionsCollection */
+next	0, {0x00000000, 0x00000000, 0x00000000, 0x00000800} /* AVControl */
+nextChannel	0, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast */
+nextNode	0, {0x00000000, 0x00000000, 0x14000000, 0x00000000} /* NodeIterator, TreeWalker */
+nextSibling	0, {0x00000000, 0x00000000, 0x10000000, 0x00000000} /* TreeWalker */
+normalize	0, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+open	0, {0x00100000, 0x00000000, 0x00000000, 0x00000000} /* HTMLDocument */
+parentNode	0, {0x00000000, 0x00000000, 0x10000000, 0x00000000} /* TreeWalker */
+pause	0, {0x00000000, 0x00000000, 0x00700000, 0x00001100} /* HTMLMediaElement, DownloadManager, VideoBroadcast */
+play	1, {0x00000000, 0x00000000, 0x00700000, 0x00000800} /* HTMLMediaElement, AVControl */
+prevChannel	0, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast */
+previous	0, {0x00000000, 0x00000000, 0x00000000, 0x00000800} /* AVControl */
+previousNode	0, {0x00000000, 0x00000000, 0x14000000, 0x00000000} /* NodeIterator, TreeWalker */
+previousSibling	0, {0x00000000, 0x00000000, 0x10000000, 0x00000000} /* TreeWalker */
+putImageData	3, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+quadraticCurveTo	4, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+queue	1, {0x00000000, 0x00000000, 0x00000000, 0x00000800} /* AVControl */
+recordNow	1, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast */
+rect	4, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+registerDownload	2, {0x00000000, 0x00000000, 0x00000000, 0x00000080} /* DownloadTrigger */
+registerDownloadURL	3, {0x00000000, 0x00000000, 0x00000000, 0x00000080} /* DownloadTrigger */
+release	0, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast */
+remove	1, {0x00000000, 0x00000001, 0x00000000, 0x00000100} /* HTMLSelectElement, DownloadManager */
+removeAttribute	1, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+removeAttributeNS	2, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+removeAttributeNode	1, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+removeChild	1, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+removeEventListener	3, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+removeNamedItem	1, {0x00000040, 0x00000000, 0x00000000, 0x00000000} /* NamedNodeMap */
+removeNamedItemNS	2, {0x00000040, 0x00000000, 0x00000000, 0x00000000} /* NamedNodeMap */
+removeStreamEventListener	3, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast */
+replaceAdjacentText	2, {0xffe00000, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* HTMLElement */
+replaceChild	2, {0xfff3ff9c, 0xffffffff, 0x40f0ffff, 0x00001ff1} /* Node */
+replaceData	3, {0x00001c80, 0x00000000, 0x00000000, 0x00000000} /* CharacterData */
+reset	0, {0x80000000, 0x00000000, 0x00000000, 0x00000000} /* HTMLFormElement */
+restore	0, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+resume	0, {0x00000000, 0x00000000, 0x00000000, 0x00001100} /* DownloadManager, VideoBroadcast */
+rotate	1, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+save	0, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+scale	2, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+scrollIntoView	1, {0xffe00000, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* HTMLElement */
+seek	2, {0x00000000, 0x00000000, 0x00000000, 0x00001800} /* AVControl, VideoBroadcast */
+select	0, {0x00000000, 0x00000018, 0x00000000, 0x00000000} /* HTMLInputElement, HTMLTextAreaElement */
+selectComponent	1, {0x00000000, 0x00000000, 0x00000000, 0x00001800} /* AVControl, VideoBroadcast */
+selectNode	1, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+selectNodeContents	1, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+sendContentPurchaseMessage	3, {0x00000000, 0x00000000, 0x00000000, 0x00000200} /* DrmAgent */
+sendDRMMessage	3, {0x00000000, 0x00000000, 0x00000000, 0x00000200} /* DrmAgent */
+setAttribute	2, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+setAttributeNS	3, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+setAttributeNode	1, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+setAttributeNodeNS	1, {0xffe00200, 0xffffffff, 0x40f0bfff, 0x00001ff1} /* Element */
+setChannel	4, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast, VideoBroadcast */
+setEnd	2, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+setEndAfter	1, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+setEndBefore	1, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+setFullScreen	1, {0x00000000, 0x00000000, 0x00000000, 0x00001800} /* AVControl, VideoBroadcast */
+setNamedItem	1, {0x00000040, 0x00000000, 0x00000000, 0x00000000} /* NamedNodeMap */
+setNamedItemNS	1, {0x00000040, 0x00000000, 0x00000000, 0x00000000} /* NamedNodeMap */
+setSource	1, {0x00000000, 0x00000000, 0x00000000, 0x00000800} /* AVControl */
+setSpeed	1, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast */
+setStart	2, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+setStartAfter	1, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+setStartBefore	1, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+setTransform	6, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+setTransportStateVariables	1, {0x00000000, 0x00000000, 0x00000000, 0x00000800} /* AVControl */
+setVolume	1, {0x00000000, 0x00000000, 0x00000000, 0x00001800} /* AVControl, VideoBroadcast */
+splitText	1, {0x00001400, 0x00000000, 0x00000000, 0x00000000} /* Text */
+start	1, {0x00000000, 0x00000000, 0x02000000, 0x00000000} /* TimeRanges */
+stop	0, {0x00000000, 0x00000000, 0x00000000, 0x00001800} /* AVControl, VideoBroadcast */
+stopRecording	0, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast */
+stopTimeshift	0, {0x00000000, 0x00000000, 0x00000000, 0x00001000} /* VideoBroadcast */
+stroke	0, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+strokeRect	4, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+submit	0, {0x80000000, 0x00000000, 0x00000000, 0x00000000} /* HTMLFormElement */
+substringData	2, {0x00001c80, 0x00000000, 0x00000000, 0x00000000} /* CharacterData */
+surroundContents	1, {0x00000000, 0x00000000, 0x00000000, 0x00000002} /* Range */
+tags	1, {0x00040000, 0x00000000, 0x00000000, 0x00000000} /* HTMLCollection */
+toDataURL	1, {0x00000000, 0x00000000, 0x00008000, 0x00000000} /* HTMLCanvasElement, HTMLCanvasElement */
+toString	0, {0xffffffff, 0xffffffff, 0xffffffff, 0x00001fff} /* DOMException, DOMImplementation, DocumentFragment, Document, Node, NodeList, NamedNodeMap, CharacterData, Attr, Element, Text, Comment, CDATASection, DocumentType, Notation, Entity, EntityReference, ProcessingInstruction, HTMLCollection, HTMLOptionsCollection, HTMLDocument, HTMLElement, HTMLHtmlElement, HTMLHeadElement, HTMLLinkElement, HTMLTitleElement, HTMLMetaElement, HTMLBaseElement, HTMLIsIndexElement, HTMLStyleElement, HTMLBodyElement, HTMLFormElement, HTMLSelectElement, HTMLOptGroupElement, HTMLOptionElement, HTMLInputElement, HTMLTextAreaElement, HTMLProgressElement, HTMLButtonElement, HTMLLabelElement, HTMLFieldSetElement, HTMLLegendElement, HTMLUListElement, HTMLOListElement, HTMLDListElement, HTMLDirectoryElement, HTMLMenuElement, HTMLLIElement, HTMLBlockquoteElement, HTMLDivElement, HTMLParagraphElement, HTMLHeadingElement, HTMLQuoteElement, HTMLPreElement, HTMLBRElement, HTMLBaseFontElement, HTMLFontElement, HTMLHRElement, HTMLModElement, HTMLAnchorElement, HTMLImageElement, HTMLObjectElement, HTMLParamElement, HTMLAppletElement, HTMLEmbedElement, HTMLMapElement, HTMLAreaElement, HTMLScriptElement, HTMLTableElement, HTMLTableCaptionElement, HTMLTableColElement, HTMLTableSectionElement, HTMLTableRowElement, HTMLTableCellElement, HTMLFrameSetElement, HTMLFrameElement, HTMLIFrameElement, HTMLOutputElement, XMLDocument, HTMLCanvasElement, CanvasRenderingContext2D, CanvasGradient, CanvasPattern, ImageData, HTMLMediaElement, HTMLVideoElement, HTMLAudioElement, HTMLSourceElement, MediaError, TimeRanges, NodeIterator, NodeFilter, TreeWalker, DocumentTraversal, HTMLDataListElement, ValidityState, HTMLTimeElement, Range, DocumentRange, RangeException, ApplicationManager, ConfigurationPlugin, Capabilities, DownloadTrigger, DownloadManager, DrmAgent, ParentalControlManager, AVControl, VideoBroadcast */
+transform	6, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+translate	2, {0x00000000, 0x00000000, 0x00010000, 0x00000000} /* CanvasRenderingContext2D */
+unselectComponent	1, {0x00000000, 0x00000000, 0x00000000, 0x00001800} /* AVControl, VideoBroadcast */
+valueOf	0, {0xffffffff, 0xffffffff, 0xffffffff, 0x00001fff} /* DOMException, DOMImplementation, DocumentFragment, Document, Node, NodeList, NamedNodeMap, CharacterData, Attr, Element, Text, Comment, CDATASection, DocumentType, Notation, Entity, EntityReference, ProcessingInstruction, HTMLCollection, HTMLOptionsCollection, HTMLDocument, HTMLElement, HTMLHtmlElement, HTMLHeadElement, HTMLLinkElement, HTMLTitleElement, HTMLMetaElement, HTMLBaseElement, HTMLIsIndexElement, HTMLStyleElement, HTMLBodyElement, HTMLFormElement, HTMLSelectElement, HTMLOptGroupElement, HTMLOptionElement, HTMLInputElement, HTMLTextAreaElement, HTMLProgressElement, HTMLButtonElement, HTMLLabelElement, HTMLFieldSetElement, HTMLLegendElement, HTMLUListElement, HTMLOListElement, HTMLDListElement, HTMLDirectoryElement, HTMLMenuElement, HTMLLIElement, HTMLBlockquoteElement, HTMLDivElement, HTMLParagraphElement, HTMLHeadingElement, HTMLQuoteElement, HTMLPreElement, HTMLBRElement, HTMLBaseFontElement, HTMLFontElement, HTMLHRElement, HTMLModElement, HTMLAnchorElement, HTMLImageElement, HTMLObjectElement, HTMLParamElement, HTMLAppletElement, HTMLEmbedElement, HTMLMapElement, HTMLAreaElement, HTMLScriptElement, HTMLTableElement, HTMLTableCaptionElement, HTMLTableColElement, HTMLTableSectionElement, HTMLTableRowElement, HTMLTableCellElement, HTMLFrameSetElement, HTMLFrameElement, HTMLIFrameElement, HTMLOutputElement, XMLDocument, HTMLCanvasElement, CanvasRenderingContext2D, CanvasGradient, CanvasPattern, ImageData, HTMLMediaElement, HTMLVideoElement, HTMLAudioElement, HTMLSourceElement, MediaError, TimeRanges, NodeIterator, NodeFilter, TreeWalker, DocumentTraversal, HTMLDataListElement, ValidityState, HTMLTimeElement, Range, DocumentRange, RangeException, ApplicationManager, ConfigurationPlugin, Capabilities, DownloadTrigger, DownloadManager, DrmAgent, ParentalControlManager, AVControl, VideoBroadcast */
+write	1, {0x00100000, 0x00000000, 0x00000000, 0x00000000} /* HTMLDocument */
+writeln	1, {0x00100000, 0x00000000, 0x00000000, 0x00000000} /* HTMLDocument */

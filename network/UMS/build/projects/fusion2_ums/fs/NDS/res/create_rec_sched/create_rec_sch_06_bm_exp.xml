@@ -1,0 +1,11 @@
+<BookingRequest>
+    <RequestType>BookByTime</RequestType>
+    <ConflictRes>false</ConflictRes>
+    <ChanLocator>locator:1:3:1:0:1:1</ChanLocator>
+    <Time>T13:00:00Z</Time>
+    <Day>79</Day>
+    <Freq>2</Freq>
+    <Duration>3600</Duration>
+    <Title>Booking3</Title>
+    <BookingType>REMIND</BookingType>
+</BookingRequest>

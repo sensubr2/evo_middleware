@@ -1,0 +1,15 @@
+/******************************************************************************
+	Copyright 	: NDS 2010. All rights reserved.
+	Author 		: Ovidiu BELDIE
+	Purpose 	: SNMP agent config file utilities
+	Created		: 22/01/2010
+******************************************************************************/
+#ifdef _JSON_
+#ifndef _CONF_FILE_H_
+#define _CONF_FILE_H_
+
+int parse_conf_file();
+
+#endif /* _CONF_FILE_H_ */
+
+#endif //_JSON_

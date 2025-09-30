@@ -1,0 +1,84 @@
+# GENERAL CONFIG
+#
+# usage : 
+# <ATTRIBUTE>			<VALUE>
+# Separators are TABS or SPACES, values have to be unsigned INT
+#
+#
+# SNMP V2 Community
+v2_snmp_community					iptv
+#
+# SNMP V3 user
+v3_snmp_user							snmpuser
+#
+# SNMP V3 auth password
+v3_snmp_auth_password					authpasswpord
+#
+# SNMP V3 priv password
+v3_snmp_priv_password					privpassword
+#
+# SNMP V3 encryption protocol
+v3_encryption_prot						md5
+#
+# SNMP v3 Engine ID
+v3_snmp_engine_id						snmpengineid
+#
+# Trap receiver #1 (value below is the default)
+snmp_trap_receiver_1_dns		http://trapreceiver.tv.vodafone.de/ 
+#
+# Trap receiver #2 (value below is default) 0.0.0.0 means “trap sending 
+# deactivated to this IP”
+#snmp_trap_receiver_2_ip			127.0.0.1
+snmp_trap_receiver_2_ip			      192.168.56.1
+#
+# Time in seconds between two measurements to check for crossed thresholds
+# Important: quality_threshold_interval <= quality_trap_interval
+# A value of 0 means threshold mode deactivted
+quality_threshold_interval		10
+#
+# Time in minutes between two scheduled traps (traps that are NOT sent due to
+# a crossed threshold or user interaction)
+quality_scheduled_interval		2
+#
+# Time in seconds between two quality traps for traffic reduction mechanism and 
+# calucation of average values
+quality_trap_interval  			180
+#
+# Minimum time between two consecutive traps, higher rates will trigger the 
+# mechanism to prevent exceeding traffic
+quality_trap_rate_max			3
+#
+#
+# THRESHOLD CONFIG
+#
+# usage : 
+# <THRESHOLD_NAME_X>	<OPERATOR>	<VALUE>
+# the above three elements must be saparated by TABS or 
+# spaces 
+#
+# The threashold name is the name of the parameter accordning to the SNMP 
+# parameter list + “_1”, “_2”, etc to define the different rules
+#
+# For each item there are multiple thresholds that can be used (to be able to 
+# define interals) 
+# 
+# threshold values must be unsigned integers . the allowed operators are :
+# 
+# -eq == equal
+# -ne == not equal
+# -gt == greater then
+# -lt == less then
+# -ge == greater equal
+# -le less equal
+# -dc == do not care
+#
+# The threshold will be compared with the item current value   
+# Values are expressed in decimal base
+# 
+# Example :
+# 
+# Frames per second
+#fpsCurrent_1			-lt	20
+errorCode_10			-lt	10 
+errorCode_2			-gt	15 
+hardDiskUsage_1			-eq	10

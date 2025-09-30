@@ -1,0 +1,49 @@
+<database>
+   <container_list>
+	<container>
+		<name>PVR</name>
+	      <item_list>
+		  <item restricted="1" locator="1:2:3">
+		      <properties>
+				  <dc:title>SKY</dc:title>
+				  <upnp:class>object.item.videoItem</upnp:class>
+				  <upnp:programID>101</upnp:programID>
+				  <dc:description>SKY DIGITAL PLUS</dc:description>
+				  <vx:X_ServiceType>Manual</vx:X_ServiceType>
+				  <vx:X_flags hd="0" widescreen="1" isLinked="0" dolbyDigital="1" />
+			  </properties>
+		  </item>
+		  <item restricted="1" locator="1:2:4">
+			  <properties>
+				  <dc:title>SKY</dc:title>
+				  <upnp:class>object.item.videoItem</upnp:class>
+				  <upnp:programID>101</upnp:programID>
+				  <dc:description>SKY DIGITAL PLUS</dc:description>
+				  <vx:X_ServiceType>Manual</vx:X_ServiceType>
+				  <vx:X_flags hd="0" widescreen="1" isLinked="0" dolbyDigital="1" />
+		      </properties>
+		  </item>
+  		  <item restricted="0" locator="1:2:5">
+			  <properties>
+				  <dc:title>SKY</dc:title>
+				  <upnp:class>object.item.videoItem</upnp:class>
+				  <upnp:programID>101</upnp:programID>
+				  <dc:description>SKY DIGITAL PLUS</dc:description>
+				  <vx:X_ServiceType>Manual</vx:X_ServiceType>
+				  <vx:X_flags hd="0" widescreen="1" isLinked="0" dolbyDigital="1" />
+			  </properties>
+    	  </item>
+		  <item restricted="1" locator="1:2:6">
+			<properties>
+				  <dc:title>SKY</dc:title>
+				  <upnp:class>object.item.videoItem</upnp:class>
+				  <upnp:programID>101</upnp:programID>
+				  <dc:description>SKY DIGITAL PLUS</dc:description>
+				  <vx:X_ServiceType>Manual</vx:X_ServiceType>
+				  <vx:X_flags hd="0" widescreen="1" isLinked="0" dolbyDigital="1" />
+			</properties>
+		  </item>
+		  </item_list>
+	</container>
+ </container_list>
+</database>

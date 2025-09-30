@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    This xml is used to create an adaptor which fulfils method calls made
+    from and signals sent to QML.
+-->
+<node name="/cisco/ib/logger">
+    <interface name="cisco.ib.loggingService">
+
+        <!-- The following are used to push logs to CTAP/ELK for crash events-->
+
+        <signal name="logEvent">
+            <arg name="payload" type="s"/>
+        </signal>
+        <method name="eventLogged">
+            <arg name="payload" type="s" direction="in"/>
+        </method>
+
+        <!-- End of ELK signals/methods -->
+
+        <!-- used to pass userProfileId, householdId to logging service -->
+        <method name="notifyDeviceInfo">
+            <arg name="payload" type="s" direction="in"/>
+        </method>
+
+        <!-- fetch diag data related to logging service -->
+        <method name="diagnostics">
+            <arg name="jsonStr" type="s" direction="out"/>
+        </method>
+
+        <!-- The following are used by QML for Sensara client event reporting. -->
+
+        <method name="notifySwitchIn">
+            <arg name="switchInPayload" type="s" direction="in" />
+        </method>
+        <method name="notifySensaraTpTokenChanged">
+            <arg name="tokenInfo" type="s" direction="in" />
+        </method>
+
+        <!-- End of Sensara  methods -->
+
+        <!-- The following are used by QML for Wynk client event reporting. -->
+
+        <method name="notifyPlayerInit">
+            <arg name="streamingObject" type="s" direction="in" />
+        </method>
+        <method name="notifyClickEvent">
+            <arg name="eventType" type="s" direction="in" />
+            <arg name="eventPayload" type="s" direction="in" />
+        </method>
+        <method name="notifyWynkTpTokenChanged">
+            <arg name="tokenInfo" type="s" direction="in" />
+        </method>
+
+        <!-- End of Wynk  methods -->
+
+    </interface>
+</node>

@@ -1,0 +1,34 @@
+listen 4321
+
+#simple session - caused by the STB boot (event=BOOTSTRAP or BOOT?)
+#wait
+#response InformResponse MaxEnvelopes=1
+#rpc0
+#wait
+#rpc0
+
+#simple session - caused by connection request (EMM) (event=CONNECTION REQUEST)
+#wait
+#response InformResponse MaxEnvelopes=1
+#rpc0
+#wait
+#rpc0
+
+#command request session - caused by connection request (EMM) (event=CONNECTION REQUEST)
+wait
+response InformResponse MaxEnvelopes=1
+rpc0
+wait
+rpc X_KABELDEUTSCHLAND-COM_Command Command=SpeedTest CommandData=BBB CommandKey=ABCD NotifyComplete=true
+wait
+rpc0
+
+#command response session - (event=M X_KABELDEUTSCHLAND-COM_Command)
+#wait
+#response InformResponse MaxEnvelopes=1
+#rpc0
+#wait
+#rpc0
+
+quit
+

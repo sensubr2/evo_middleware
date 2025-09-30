@@ -1,0 +1,27 @@
+{
+    "package-id":"Generic",
+    "package-version": "1.0",
+    "package-name": "Generic",
+    "version": "1",
+    "description": "Native QT MultiScreen App",
+    "manifest-version": "2.0",
+    "package-type": "CORE",
+    "program":"libgeneric",
+    "monitor":"false",
+    "data-sources":[
+        {"id":"GenericDataSource",
+         "mime-type":"application/vnd.cisco.vss.qt",
+         "uris":["adsa://contactList1", "data://Im/god"]
+         }],
+         
+    "services":[
+        {"id":"GenericService",
+         "mime-type":"application/vnd.cisco.vss.qt",
+         "autostart":"false"
+        }],
+    "user-interfaces":[
+        {"id": "BpaUi", "mime-type":"application/vss-qml",
+         "launch-uri" : "http://171.71.46.241/main.qml"
+        }
+        ]
+}

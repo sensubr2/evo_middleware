@@ -1,0 +1,24 @@
+body {
+  margin: 0;
+  background: transparent;
+}
+div {
+  overflow: hidden;
+  position: absolute;
+  font: 20px sans-serif;
+  font-weight: bold;
+  line-height: 26px;
+  margin: 0;
+  padding: 0;
+  color: #ff0000;
+}
+div.imgdiv {
+  background-repeat: no-repeat;
+}
+div.appdiv {
+  background-repeat: no-repeat;
+  top: 0px;
+  width: 213px;
+  height: 120px;
+}
+

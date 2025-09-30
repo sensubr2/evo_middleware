@@ -1,0 +1,318 @@
+##############################################################
+#  Copyright (c) 2003  : NDS
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS . without
+#  whose prior written permission its contents must not be 
+#  published,adapted or reproduced in any form or disclosed 
+#  or issued to any third party.
+##############################################################
+#
+#  Project Name        :    Build Script
+#  Task/Module Name    :    CASM component link. 
+#  File Name           :    gca_n3.4bd
+#  Author              :    A.Anderson
+#  Originated          :    
+#
+#  Description         :    PVCS configuration builder script file that
+#                      :    links all the CASM source compiled objects into
+#                      :    a library that is then referenced in appl_lnk.bd
+#					   :    during the final link stage for a particular set
+#                      :    top box software build. This script applies to all
+#                      :    versions of CASM i.e. Core 3.1 and Core 4.0 (XTV).
+#
+##############################################################
+#
+#  Modification History
+#  --------------------
+#
+#  $Revision$$Author$$Date$
+#
+##############################################################
+
+#.DebugOn All
+
+%If "$(Label)" != ""
+.Rebuild "$(Label)"
+%Endif
+
+# setup CASM release string
+CASMRelease = $(Release)
+
+BuildRoot = $[Drive,$(_Script)]:
+INCLUDE = $(BuildRoot)\pvcsinc;
+
+
+# Standard includes
+.Include <rules.inc>
+.Include <paths.inc>
+.Include <box.inc>
+.Include <comp.inc>
+.Include <compopt.inc>
+.Include <comoninc.inc>
+
+.Include gca_n3.src
+
+IncPath = $(GcaRoot)\N3\Inc;$(GcaInc);$(KernelInc);$(HdiInc);$(ApiRoot);$(XtvInc);$(CoreRoot)\include;
+
+ScriptExtraCompilerOptions = -DDISPLAY_CLEAR_MODE_OSD
+
+#
+# This is implemented here for Core Z and Core Y because the Core option build is
+# specific to the Core build, and not passed to CASM.
+#
+%If "$(COREOPTIONS)" == "Z" || "$(COREOPTIONS)" == "Y"
+ScriptExtraCompilerOptions += -DNORTH_AMERICAN_CABLE
+%Endif
+
+CompileOptionsFile = .\$(OBJDir)\com_opt.inc
+
+
+#
+# Build CASM object name
+#
+%If "$(Ver)" == "PRODUCT"
+CASMImage=P
+%ElseIf "$(Ver)" == "DEBUG"
+CASMImage=D
+%Else
+CASMImage=S
+%Endif
+
+#
+#set CUSTOMER_ID
+#
+%If "$(Appl)" == "DBS"
+CUSTOMER_ID=4
+
+%ElseIf "$(Appl)" == "DBS_N3"
+CUSTOMER_ID=4
+ScriptExtraCompilerOptions += -DALLOW_CLEAR_DSMCC -DDBS_NVRAM_MAP_PATCH
+
+%ElseIf "$(Appl)" == "DBS_XTV"
+CUSTOMER_ID=4
+ScriptExtraCompilerOptions += -DALLOW_CLEAR_DSMCC
+
+%ElseIf "$(Appl)" == "UNI_LAJV"
+CUSTOMER_ID=4
+ScriptExtraCompilerOptions += -DNVRAM_MAP_PATCH
+
+%ElseIf "$(Appl)" == "LAJVC"
+CUSTOMER_ID=4
+ScriptExtraCompilerOptions += -DNVRAM_MAP_PATCH
+
+%ElseIf "$(Appl)" == "INTTEST"
+CUSTOMER_ID=4
+
+%ElseIf "$(Appl)"  == "CNS"
+CUSTOMER_ID=7
+ScriptExtraCompilerOptions += -DALLOW_CLEAR_DSMCC
+
+%ElseIf "$(Appl)"  == "MTD"
+CUSTOMER_ID=7
+ScriptExtraCompilerOptions += -DALLOW_CLEAR_DSMCC
+
+%ElseIf "$(Appl)"  == "NAC"
+CUSTOMER_ID=1
+
+%ElseIf "$(Appl)"  == "RCN"
+CUSTOMER_ID=15
+
+%ElseIf "$(Appl)"  == "NDS"
+CUSTOMER_ID=7
+ScriptExtraCompilerOptions += -DALLOW_CLEAR_DSMCC
+
+%ElseIf "$(Appl)"  == "BROWSCDK"
+CUSTOMER_ID=4
+
+%ElseIf "$(Appl)" == "VERSATEL"
+CUSTOMER_ID=8
+
+%ElseIf "$(Appl)" == "LECDEMO"
+CUSTOMER_ID=8
+
+%ElseIf "$(Appl)" == "COMCORTV"
+CUSTOMER_ID=8
+
+%ElseIf "$(Appl)"  == "XTVDEMO"
+CUSTOMER_ID=4
+
+%ElseIf "$(Appl)"  == "LAJV_XTV"
+CUSTOMER_ID=4
+
+%ElseIf "$(Appl)"  == "TESTAPP"
+CUSTOMER_ID=4
+
+%ElseIf "$(Appl)" == "HATHWAY"
+CUSTOMER_ID=3
+
+%ElseIf "$(Appl)" == "GALAXY"
+CUSTOMER_ID=2
+
+%ElseIf "$(Appl)" == "CCNC_N3"
+CUSTOMER_ID=11
+
+%ElseIf "$(Appl)" == "SPACETV"
+CUSTOMER_ID=14
+
+#The customer ID for NAC_XTV is a temporary workaround so 
+#that it can function temporarily with the SkyLA
+#verfier
+%ElseIf "$(Appl)"  == "NAC_XTV"
+CUSTOMER_ID=4
+%EndIf
+
+CASMObjectName=CASM$(API)$(CASMImage)$(CUSTOMER_ID)
+
+.Source .\$(OBJDir) $(CASMObjectName).$(LibExtension)
+.Source $(GcaRoot)\N3\Core\code $(GCACORESRCS) $(GCACOREINCS)
+.Source $(GcaRoot)\N3\App\code $(GCAAPPSRCS) $(GCAAPPINCS)
+.Source $(GcaRoot)\N3\Inc $(COMMONINCS)
+.Source $(GcaInc) $(GCAINC)
+.Source $(KernelInc) $(KERNELINC)
+.Source $(HdiInc) type.h hditype.h hdirs232.h hdivideo.h
+.Source $(CoreRoot)\include nvmcore.h
+.Source $(ApiRoot) coresock.h
+.Source $(XtvInc) xtype.h
+
+.Path.h = $(IncPath)
+
+PROJFILE = $(GcaRoot)\N3\build\$(OBJDir)\gca_n3.cfg
+
+ARCDIR  = $(GcaIncArchiveRoot);$(KernelIncArchiveRoot);$(HdiIncArchiveRoot);
+ARCDIR += $(GcaArchiveRoot)\JupiterN3\Core\code;$(GcaArchiveRoot)\JupiterN3\App\code;
+ARCDIR += $(GcaArchiveRoot)\JupiterN3\inc;$(CoreArchiveRoot)\include;
+ARCDIR += $(ApiArchiveRoot);$(ApiSharedArchiveRoot);$(ApiEarlierSharedArchiveRoot);
+ARCDIR += $(CoreSharedArchiveRoot)\include;
+
+.Path.c_v = $(ARCDIR)
+.Path.h_v = $(ARCDIR)
+
+
+#
+# Build the directories
+#
+.Prolog:
+	%If ! %Dir(.\..\core)
+		md .\..\core
+	%Endif
+	%If ! %Dir(.\..\core\code)
+		md .\..\core\code
+	%Endif
+	%If ! %Dir(.\..\core\$(OBJDir))
+		md .\..\core\$(OBJDir)
+	%Endif
+	
+	%If ! %Dir(.\..\app)
+		md .\..\app
+	%Endif
+	%If ! %Dir(.\..\app\code)
+		md .\..\app\code
+	%Endif
+	%If ! %Dir(.\..\app\$(OBJDir))
+		md .\..\app\$(OBJDir)
+	%Endif
+	%If ! %Dir(.\..\inc)
+		md .\..\inc
+	%Endif
+	%If ! %Dir($(CoreRoot)\include)
+		md  $(CoreRoot)\include
+	%Endif
+	%If ! %Dir($(ApplRoot)\inc)
+		md  $(ApplRoot)\inc
+	%Endif
+
+    # Remove Dependency file if PVCS is involved
+	%If "$(PvcsGets)" == "YES"
+		(Ignore)Del gca_n3.dep
+	%EndIf
+
+	#obj and libary destination dir
+	%If ! %Dir(.\..\build\$(OBJDir))
+		md .\..\build\$(OBJDir)
+	%Endif
+
+	# GCA include directory
+	%If ! %Dir(.\..\..\inc)
+		md .\..\..\inc
+	%Endif
+
+	# Hdi dir
+	%If ! %Dir($(HdiRoot))
+		md $(HdiRoot)
+	%Endif
+
+	# Hdi include dir
+	%If ! %Dir($(HdiInc))
+		md $(HdiInc)
+	%Endif
+
+	# Kernel dir
+	%If ! %Dir($(KernelRoot))
+		md $(KernelRoot)
+	%Endif
+
+	# Kernel include dir
+	%If ! %Dir($(KernelInc))
+		md $(KernelInc)
+	%Endif
+
+	# XTV include dir
+	%If ! %Dir($(XtvInc))
+		md $(XtvInc)
+	%Endif
+	
+
+#
+# Inital dependency.
+#
+
+$(CASMObjectName).$(LibExtension) : bld_opt.h $(COREOBJS) $(APPOBJS)
+	%Do LIBCMD
+
+bld_opt.h:
+	echo static const char RcsId[] = >$(GcaRoot)\N3\Core\code\bld_opt.h
+	echo "@@CASM@ObjectVer@$(CASMRelease)@$(uP)@$(CASMObjectName) $(Ver)@ "__DATE__ "@"; >>$(GcaRoot)\N3\Core\code\bld_opt.h
+	echo char *CASM_GetVersion(void)          >>$(GcaRoot)\N3\Core\code\bld_opt.h
+	echo {                                    >>$(GcaRoot)\N3\Core\code\bld_opt.h
+	echo if(RcsId != (void *)0)               >>$(GcaRoot)\N3\Core\code\bld_opt.h
+	echo {return("CASM Version: $(CASMRelease) "__DATE__);} >>$(GcaRoot)\N3\Core\code\bld_opt.h
+	echo else                                 >>$(GcaRoot)\N3\Core\code\bld_opt.h
+	echo {return("CASM Version: $(CASMRelease)/"__DATE__);} >>$(GcaRoot)\N3\Core\code\bld_opt.h
+	echo }                                    >>$(GcaRoot)\N3\Core\code\bld_opt.h 
+	#echo char *GetMakeDate(void) { return("Core 3.1 $(CoreRelease) " __DATE__ " $(CASMObjectName)"); } >>$(GcaRoot)\N3\Core\code\bld_opt.h
+	Echo \#define CUSTOMER_ID $(CUSTOMER_ID) >> $(GcaRoot)\N3\Core\code\bld_opt.h
+    %If "$(HARDCODED_SERIAL_NUMBER)" != ""
+    	Echo \#define HARDCODED_SERIAL_NUMBER $(HARDCODED_SERIAL_NUMBER) >>$(GcaRoot)\N3\Core\code\bld_opt.h
+	%Endif
+	
+.Include <complink.inc>
+.Include <pvcs.inc>
+
+
+# Asosciate the libary with the OBJS.
+COREOBJS = $(GCACORESRCS:.c=.o)
+APPOBJS = $(GCAAPPSRCS:.c=.o)
+
+.Source .\..\app\$(OBJDir) $(APPOBJS)
+.Source .\..\core\$(OBJDir) $(COREOBJS)
+
+# library dependecy line
+$(CASMObjectName).$(LibExtension) : gca_n3.dep $(COREOBJS) $(APPOBJS)
+
+gca_n3.dep:
+	Echo VCSDIR = $(ARCDIR) >$(PROJFILE)
+	%set SRCS = $(GCACORESRCS) $(GCAAPPSRCS)
+	%Do SCANBUILD
+
+#
+# include the DEP file
+#
+%If %Exists (gca_n3.dep)
+.Include gca_n3.dep
+%EndIf
+
+
+.Epilog:
+

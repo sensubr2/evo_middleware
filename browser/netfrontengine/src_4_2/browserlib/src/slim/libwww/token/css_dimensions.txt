@@ -1,0 +1,31 @@
+<?signature CSSDM>
+<?tkid-header-dir slim/token>
+<?generate-token-macro 0>
+<?generate-dict 1>
+<?hash-case insensitive>
+<?token-item-type TCSSDimensionInfo>
+<?dict-hash-size 16>
+
+%struct TCSSDimensionInfo_ {
+%	TToken fBase;	/* must be the first field */
+%	slim_int fValueType;
+%};
+%typedef struct TCSSDimensionInfo_ TCSSDimensionInfo;
+
+@#include <slim/libwww.h>
+
+em	SLIM_CSS_VALUE_TYPE_LENGTH
+ex	SLIM_CSS_VALUE_TYPE_LENGTH
+px	SLIM_CSS_VALUE_TYPE_LENGTH
+in	SLIM_CSS_VALUE_TYPE_LENGTH
+cm	SLIM_CSS_VALUE_TYPE_LENGTH
+mm	SLIM_CSS_VALUE_TYPE_LENGTH
+pt	SLIM_CSS_VALUE_TYPE_LENGTH
+pc	SLIM_CSS_VALUE_TYPE_LENGTH
+deg	SLIM_CSS_VALUE_TYPE_ANGLE
+rad	SLIM_CSS_VALUE_TYPE_ANGLE
+grad	SLIM_CSS_VALUE_TYPE_ANGLE
+ms	SLIM_CSS_VALUE_TYPE_TIME
+s	SLIM_CSS_VALUE_TYPE_TIME
+Hz	SLIM_CSS_VALUE_TYPE_FREQUENCY
+kHz	SLIM_CSS_VALUE_TYPE_FREQUENCY

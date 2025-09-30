@@ -1,0 +1,99 @@
+<html>
+<head>
+<style>
+
+body{font-family:arial;}
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+a:hover{color:gray}
+td.menu{background:#282828}
+
+table.nav
+{
+background:gray;
+position:relative;
+font: bold 100% arial;
+top:0px;
+left:-405px;
+margin-left:3px;
+}
+H1 {
+color:orange;}
+
+</style>
+
+<script type="text/javascript">
+var i=-135;
+var c=0;
+var intHide;
+var speed=20;
+function show_hide_menu()
+{
+if (c==0)
+	{
+	c=1;
+	clearInterval(intHide);
+	intShow=setInterval("show()",10);
+	}
+else
+	{
+	c=0;
+	clearInterval(intShow);
+	intHide=setInterval("hide()",10);
+	}
+}
+function show()
+{
+if (i<-12)
+	{
+	i=i+speed;
+	document.getElementById('myMenu').style.left=i;
+	}
+}
+function hide()
+{
+if (i>-135)
+	{
+	i=i-speed;
+	document.getElementById('myMenu').style.left=i;
+	}
+}
+
+function applyFocus() {
+	document.all["menuId"].focus();
+}
+</script>
+
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" onload="applyFocus();show_hide_menu();">
+<H1> Browser  Menu </H1>
+<table id="myMenu" class="nav" width="300" >
+<tr><td class="menu">1.1 <a id="menuId" href="elements/index.htm">HTML </a></td>
+<td rowspan="5" align="center" bgcolor="gray">M<br />E<br />N<br />U</td></tr>
+<tr><td class="menu">1.2 <a href="css/index.htm">CSS </a></td></tr>
+<tr><td class="menu">1.3 <a href="csstyles/index.htm">CSS Styles</a></td></tr>
+<tr><td class="menu">1.4 <a href="xhtml/index.htm">XHTML </a></td></tr>
+<tr><td class="menu">1.5 <a href="dhtml/index.htm">DHTML </a></td></tr>
+<tr><td class="menu">1.6 <a href="javascript/index.htm">Javascript </a></td></tr>
+<tr><td class="menu">1.7 <a href="encoding/index.htm">Encodings </a></td></tr>
+<tr><td class="menu">1.8 <a href="stresstest/index.htm">Load  Samples</a></td></tr>
+<!--tr><td class="menu">1.8 <a href="applications/index.htm">Applications</a></td></tr-->
+<tr><td class="menu">1.9 <a href="dom/index.htm">DOM </a></td></tr>
+<!--tr><td class="menu">1.10 <a href="performancetests/index.htm">Performancetests </a></td></tr-->
+<!--tr><td class="menu">1.11 <a href="games/index.htm">Games</a></td></tr-->
+
+<!--tr><td class="menu">1.13 <a href="Ajax/index.htm">Ajax and Jason Samples</a></td></tr-->
+
+
+
+</table>
+
+<Br> </Br>
+Return to <a HREF="index.htm">Previous Index</a>
+
+<!--a href="#" onclick="return false;"> Menu </a> <p>Click on the MENU to show/hide the menu</p-->
+
+<!--p>Try changing the "speed" variable in the script, to change the menus's sliding speed</p-->
+</body>
+</html>

@@ -1,0 +1,128 @@
+#ifndef __STORAGE_CONFIG__
+#define __STORAGE_CONFIG__
+
+#define NVRAMFS_VERSION_V1 0x10
+#define NVRAMFS_VERSION_V2 0x20
+
+#define JFFS2 XSTORE_FS_JFFS2
+#define YAFFS XSTORE_FS_YAFFS
+#define EXT2 XSTORE_FS_EXT_GENERIC
+#define EXT3 XSTORE_FS_EXT_GENERIC
+#define UBIFS XSTORE_FS_UBIFS
+
+/* Validating the flags*/
+#if defined (STORAGE_FLASH_DEVICE_SUPPORTED) || defined (STORAGE_FLASH_DEVICE_NAME) || defined (STORAGE_FLASH_FILESYSTEM)
+#ifndef STORAGE_FLASH_DEVICE_SUPPORTED
+#error "You have to define STORAGE_FLASH_DEVICE_SUPPORTED in helpers_config.mk"
+#endif
+#ifndef STORAGE_FLASH_DEVICE_NAME 
+#error "You have to define STORAGE_FLASH_DEVICE_NAME in helpers_config.mk"
+#endif
+#ifndef STORAGE_FLASH_FILESYSTEM 
+#error "You have to define STORAGE_FLASH_FILESYSTEM in helpers_config.mk"
+#endif
+#endif
+
+#if defined (STORAGE_NVRAM_DEVICE_SUPPORTED) || defined (STORAGE_NVRAMFS_VERSION) || defined (STORAGE_NVRAMFS_SUPERBLOCK_OFFSET) || \
+     defined (STORAGE_NVRAMFS_PAGESIZE) || defined (STORAGE_NVRAMFS_PAGESTART)
+
+#ifndef STORAGE_NVRAM_DEVICE_SUPPORTED
+#error "You have to define STORAGE_NVRAM_DEVICE_SUPPORTED in helpers_config.mk"
+#endif
+#ifndef STORAGE_NVRAMFS_VERSION 
+#error "You have to define STORAGE_NVRAMFS_VERSION in helpers_config.mk"
+#endif
+
+#if (STORAGE_NVRAMFS_VERSION == NVRAMFS_VERSION_V1)
+#ifndef STORAGE_NVRAMFS_SUPERBLOCK_OFFSET 
+#error "You have to define STORAGE_NVRAMFS_SUPERBLOCK_OFFSET in helpers_config.mk"
+#endif
+#elif (STORAGE_NVRAMFS_VERSION == NVRAMFS_VERSION_V2)
+#ifndef STORAGE_NVRAMFS_PAGESTART 
+#error "You have to define STORAGE_NVRAMFS_PAGESTART in helpers_config.mk"
+#endif
+#ifndef STORAGE_NVRAMFS_PAGESIZE 
+#error "You have to define STORAGE_NVRAMFS_PAGESIZE in helpers_config.mk"
+#endif
+#else
+#define _STORAGE_NVRAMFS_LEGACY
+#endif
+#endif
+
+/*Defining storage helper internal flags*/
+#ifdef STORAGE_USB_DEVICE_SUPPORTED 
+#define _STORAGE_USB_DEVICES_SUPPORTED
+#endif
+
+#ifdef STORAGE_ESATA_DEVICE_SUPPORTED
+#define _STORAGE_ESATA_DEVICES_SUPPORTED
+#endif
+
+/* SDHC/MMC/eMMC device/partition support feature related configuration */
+#ifdef STORAGE_SD_MMC_DEVICE_SUPPORTED
+    #define _STORAGE_SD_MMC_DEVICE_SUPPORTED
+    #define MACRO_TO_STRING(_x_)    STRING((_x_))
+    #define STRING(_x_)             #_x_
+    /* This macro used to disable XSTORE_DEVICE_FEATURE_REMOVABLE flag for eMMC */
+    #ifdef STORAGE_eMMC_DEVICE_SUPPORTED
+        #define _STORAGE_eMMC_DEVICE_SUPPORTED
+    #endif /* STORAGE_eMMC_DEVICE_SUPPORTED */
+
+    /* This macro used to identify non-MBR MMC device */
+    #ifdef STORAGE_NON_MBR_MMC_DEVICE_NAME
+        #define _STORAGE_NON_MBR_MMC_DEVICE_NAME STORAGE_NON_MBR_MMC_DEVICE_NAME
+
+        /* Compilation option to add the non-MBR MMC device partition enumeration */
+        #ifdef STORAGE_NON_MBR_MMC_PARTITION_NAME
+            #define _STORAGE_NON_MBR_MMC_PARTITION_NAME STORAGE_NON_MBR_MMC_PARTITION_NAME
+        #else
+            #error "You have to define STORAGE_NON_MBR_MMC_PARTITION_NAME in helpers_config.mk"
+        #endif /* STORAGE_NON_MBR_MMC_PARTITION_NAME */
+    #else
+        #ifdef STORAGE_NON_MBR_MMC_PARTITION_NAME
+            #error "STORAGE_NON_MBR_MMC_PARTITION_NAME is defined, So you have to define STORAGE_NON_MBR_MMC_DEVICE_NAME in helpers_config.mk"
+        #endif /* STORAGE_NON_MBR_MMC_PARTITION_NAME */
+    #endif /* STORAGE_NON_MBR_MMC_DEVICE_NAME */
+#endif /* STORAGE_SD_MMC_DEVICE_SUPPORTED */
+
+#ifdef STORAGE_FLASH_DEVICE_SUPPORTED
+#define _STORAGE_LINUX_FLASH
+#define _STORAGE_FLASH_DEVICE_NAME STORAGE_FLASH_DEVICE_NAME
+
+#ifdef  STORAGE_SECONDARY_FLASH_DEVICE_NAME
+#define _STORAGE_SECONDARY_FLASH_NAME STORAGE_SECONDARY_FLASH_DEVICE_NAME
+#endif
+
+/* Added for [WP2412] GET platforms. CQ's : 1299930 and 1720737*/
+#ifdef STORAGE_EXCLUDE_FLASH_ERASE_J_OPTION
+#define _STORAGE_EXCLUDE_FLASH_ERASE_J_OPTION 
+#endif
+
+#ifdef STORAGE_NVRAM_DEVICE_NAME
+#define _STORAGE_NVRAM_DEVICE_NAME STORAGE_NVRAM_DEVICE_NAME
+#endif
+
+#if (STORAGE_FLASH_FILESYSTEM == JFFS2)
+#define _STORAGE_LINUX_FLASH_FS_JFFS2
+#elif (STORAGE_FLASH_FILESYSTEM == YAFFS)
+#define _STORAGE_LINUX_FLASH_FS_YAFFS
+#elif (STORAGE_FLASH_FILESYSTEM == EXT3)
+#define _STORAGE_LINUX_FLASH_FS_EXT
+#elif (STORAGE_FLASH_FILESYSTEM == EXT2)
+#define _STORAGE_LINUX_FLASH_FS_EXT
+#elif (STORAGE_FLASH_FILESYSTEM == UBIFS)
+#define _STORAGE_LINUX_FLASH_FS_UBIFS
+#endif
+#endif
+
+#ifdef STORAGE_NVRAM_DEVICE_SUPPORTED
+#if (STORAGE_NVRAMFS_VERSION == NVRAMFS_VERSION_V1)
+#define _STORAGE_NVRAMFS_SUPERBLOCK_OFFSET STORAGE_NVRAMFS_SUPERBLOCK_OFFSET
+#elif (STORAGE_NVRAMFS_VERSION == NVRAMFS_VERSION_V2)
+#define _STORAGE_NVRAMFS_V2
+#define _STORAGE_NVRAMFS_PAGESTART STORAGE_NVRAMFS_PAGESTART
+#define _STORAGE_NVRAMFS_PAGESIZE STORAGE_NVRAMFS_PAGESIZE
+#endif
+#endif
+
+#endif /*__STORAGE_CONFIG__*/

@@ -1,0 +1,99 @@
+<config>
+    <global_properties>
+      <property qname="dc:title" qattr="" multivalued="false" sortable="false" searchable="true" />
+      <property qname="upnp:class" qattr="" multivalued="false" sortable="false" searchable="true" />
+      <property qname="dc:description" qattr="" multivalued="false" sortable="true" searchable="true" />
+      <property qname="dc:date" qattr="" multivalued="false" sortable="true" searchable="true" />
+      <property qname="res" qattr="" multivalued="yes" sortable="false" searchable="false" />
+      <property qname="res" qattr="size" multivalued="no" sortable="false" searchable="false" />
+      <property qname="res" qattr="bitrate" multivalued="no" sortable="false" searchable="false" />
+      <property qname="res" qattr="protocolInfo" multivalued="no" sortable="false" searchable="false" />
+      <property qname="upnp:artist" qattr="" multivalued="false" sortable="false" searchable="true" />
+      <property qname="upnp:album" qattr="" multivalued="false" sortable="false" searchable="true" />
+      <property qname="upnp:genre" qattr="" multivalued="false" sortable="false" searchable="true" />
+      <property qname="dc:creator" qattr="" multivalued="false" sortable="false" searchable="false" />
+      <property qname="upnp:storageMedium" qattr="" multivalued="false" sortable="false" searchable="false" />
+    </global_properties>
+
+    <container_types_list>
+      <container_type type="ROOT_CONT">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />
+        </properties>
+      </container_type>
+      <container_type type="TUNER_CONT">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />
+          <property qname="upnp:storageMedium" qattr="" required="false" />
+          <property qname="dc:creator" qattr="" required="false" />
+          <property qname="dc:date" qattr="" required="false" />
+        </properties>
+      </container_type>
+      <container_type type="PVR_CONT">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />
+          <property qname="upnp:storageMedium" qattr="" required="false" />
+          <property qname="dc:description" qattr="" required="false" />
+          <property qname="dc:date" qattr="" required="false" />
+        </properties>
+      </container_type>
+      <container_type type="ALBUM_CONT" ext_cont="true">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />
+          <property qname="upnp:artist" qattr="" required="false" />
+          <property qname="upnp:genre" qattr="" required="false" />
+        </properties>
+      </container_type>
+    </container_types_list>
+
+    <item_types_list>
+      <item_type type="AUDIO_OBJ" prefix="AUDIO">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />
+          <property qname="upnp:artist" qattr="" required="false" />
+          <property qname="upnp:album" qattr="" required="false" />
+          <property qname="dc:description" qattr="" required="false" />
+          <property qname="res" qattr="" required="false" />
+          <property qname="res" qattr="bitrate" required="false" />
+          <property qname="res" qattr="protocolInfo" required="true" />
+        </properties>
+      </item_type>
+      <item_type type="VIDEO_OBJ" prefix="VIDEO">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />
+          <property qname="upnp:artist" qattr="" required="false" />
+          <property qname="upnp:genre" qattr="" required="false" />
+          <property qname="dc:creator" qattr="" required="false" />
+          <property qname="res" qattr="" required="false" />
+          <property qname="res" qattr="size" required="false" />
+          <property qname="res" qattr="protocolInfo" required="true" />
+        </properties>
+      </item_type>
+    </item_types_list>
+
+    <containers>
+      <container type="ROOT_CONT" parent="" name="ROOT" id="\Home Network" bound_item_type="" restricted="false" searchable="true"/>
+      <container type="TUNER_CONT" parent="ROOT" name="TUNER" id="\Home Network\Tuner" bound_item_type="" restricted="true" searchable="false"/>
+      <container type="TUNER_CONT" parent="TUNER" name="SERV" id="\Home Network\Tuner\Serv" bound_item_type="" restricted="true" searchable="false"/>
+      <container type="PVR_CONT" parent="ROOT" name="PVR" id="\Home Network\PVR" bound_item_type="" restricted="false" searchable="true"/>
+      <container type="ALBUM_CONT" parent="ROOT" name="ALBUM" id="\Home Network\Albums" bound_item_type="" restricted="false" searchable="true"/>
+    </containers>
+
+    <error_text_list>
+    </error_text_list>
+
+    <state_variable_list>
+    </state_variable_list>
+
+    <vendor_action_list>
+    </vendor_action_list>
+
+    <feature_list>
+    </feature_list>
+</config>

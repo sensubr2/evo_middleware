@@ -1,0 +1,3646 @@
+/* -*- mode: c; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+ * vim: set ft=c sw=4 sts=4 sta et :
+ *
+ * Copyright(c) 2007-2009 ACCESS CO., LTD. All rights reserved.
+ *
+ */
+
+/** instruction
+ *  Nop
+ *      neverfail
+ *      donothing
+ */
+{
+}
+
+/** instruction
+ *  Jump in_newpc:pc
+ *      neverfail
+ *      checkescapecondition
+ */
+{
+    self->fPC = in_newpc;
+}
+
+/** instruction
+ *  JumpFalse in_newpc:pc in_cond:s
+ *      neverfail
+ *      checkescapecondition
+ */
+/* pc must be the first argument */
+{
+    jsFValue v_val;
+
+    v_val = jsFState_GetVarSlot(self, in_cond);
+    if (jsFValue_IsBoolean(v_val)) {
+        if (jsFValue_IsBooleanFalse(v_val)) {
+            self->fPC = in_newpc;
+        }
+    } else if (!jsFValue_BooleanValueOf(v_val)) {
+        self->fPC = in_newpc;
+    }
+}
+
+/** instruction
+ *  JumpTrue in_newpc:pc in_cond:s
+ *      neverfail
+ *      checkescapecondition
+ */
+{
+    jsFValue v_val;
+
+    v_val = jsFState_GetVarSlot(self, in_cond);
+    if (jsFValue_IsBoolean(v_val)) {
+        if (jsFValue_IsBooleanTrue(v_val)) {
+            self->fPC = in_newpc;
+        }
+    } else if (jsFValue_BooleanValueOf(v_val)) {
+        self->fPC = in_newpc;
+    }
+}
+
+/** instruction
+ *  SetStatementValue in_value:s
+ *      neverfail
+ */
+{
+    jsFState_SetLastStatementValue(self, jsFState_GetVarSlot(self, in_value));
+}
+
+/** instruction
+ *  Call in_func:s in_nargs:i
+ *      maychangecontext
+ */
+{
+    jsFState_CurrentContext(self)->fReturnValueVarSlot = in_func;
+    SII_D(jsFState_CurrentContext(self)->fDebugIsInVarSlotMode = sii_false);
+    @changecontext jsFState_DoCallX(self, ctx->fStackBase + in_func + 2, in_nargs);
+}
+
+/** instruction
+ *  New in_func:s in_nargs:i
+ *      maychangecontext
+ */
+{
+    jsFValue v_function;
+    jsFCellObject *function, *error;
+
+    jsFState_CurrentContext(self)->fReturnValueVarSlot = in_func;
+    SII_D(jsFState_CurrentContext(self)->fDebugIsInVarSlotMode = sii_false);
+    v_function = jsFState_GetVarSlot(self, in_func);
+    if (!jsFValue_IsObject(v_function))
+        goto error_exit;
+    function = jsFValue_GetObject(v_function);
+    if (!jsFCellObject_ImplementsConstruct(function))
+        goto error_exit;
+
+    jsFState_StoreExecStateAfterCall(self, 0);
+
+    if (!jsFState_EnterContext(self, jsFExecContext_TYPE_NEW, function, ctx->fStackBase + in_func + 1, in_nargs))
+        goto error_exit;
+
+    @changecontext jsFCellObject_Construct(function, self, in_nargs);
+
+ error_exit:
+    error = jsFState_NewCellTypeErrorObject(self, SII_VCID_JSERRMSGID_TypeError_NotAConstructor, sii_nil);
+    if (!error)
+        return sii_false;
+    jsFState_SwitchToStackModeForException(self);
+    jsFState_PushObject(self, error);
+    return sii_false;
+}
+
+/** instruction
+ *  NewAdjust in_dest:s in_dest_candidate:s
+ *      neverfail
+ */
+{
+    jsFValue v;
+
+    v = jsFState_GetVarSlot(self, in_dest_candidate);
+    if (jsFValue_IsObject(v))
+        jsFState_SetVarSlot(self, in_dest, v);
+}
+
+/** instruction
+ *  Return in_from_function:b in_value:s
+ *      maychangecontext
+ */
+{
+    jsFValue v;
+
+    if (in_from_function) {
+        /* ReturnStatement */
+        if (in_value == jsFExecContext_PSEUDO_VARSLOT_FOR_VOID_FUNCTION) {
+            v = jsFValue_ValueOfUndefined();
+        } else {
+            v = jsFState_GetVarSlot(self, in_value);
+        }
+    } else {
+        /* Automatically inserted (at the end of the top level code) */
+        if (jsFValue_IsVoid(self->fLastStatementValue)) {
+            v = jsFValue_ValueOfUndefined();
+        } else {
+            v = self->fLastStatementValue;
+        }
+    }
+    @changecontext jsFState_DoReturn(self, v);
+}
+
+/** instruction
+ *  EnumPropHead in_dest:s in_obj:s
+ */
+{
+    jsFValue v_obj, v;
+    jsFCellObjectPropEnum *propenum;
+
+    /* It's standard and ECMA-262 5th implementation.                                            */
+    /* If you want ECMA-262 3rd implementation, delete the case that v_obj is null or undefined. */
+
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    if (jsFValue_IsNull(v_obj) || jsFValue_IsUndefined(v_obj)) {
+        v = jsFValue_ValueOfVoid();
+    } else {
+        if (!jsFValue_IsObject(v_obj)) {
+            v_obj = jsFValue_ToObject(v_obj, self);
+            if (jsFValue_Failed(v_obj))
+                return sii_false;
+        }
+        propenum = jsFState_NewCellObjectPropEnum(self, jsFValue_GetObject(v_obj), sii_false);
+        if (!propenum)
+            return sii_false;
+        if (!jsFCellObjectPropEnum_IterHead(propenum, self))
+            return sii_false;
+        v = jsFValue_ValueOfObjectPropEnum(propenum);
+    }
+    jsFState_SetVarSlot(self, in_dest, v);
+    return sii_true;
+}
+
+/** instruction
+ *  EnumPropValid in_dest:s in_enum:s
+ *      neverfail
+ */
+{
+    jsFValue v_enum, v;
+
+    /* It's standard and ECMA-262 5th implementation.                                */
+    /* If you want ECMA-262 3rd implementation, delete the case that v_enum is void. */
+
+    v_enum = jsFState_GetVarSlot(self, in_enum);
+    if (jsFValue_IsVoid(v_enum)) {
+        v = jsFValue_ValueOfBooleanFalse();
+    } else {
+        SII_ASSERT(jsFValue_IsObjectPropEnum(v_enum));
+        v = jsFValue_ValueOfBoolean(jsFCellObjectPropEnum_IterValid(jsFValue_GetObjectPropEnum(v_enum)));
+    }
+    jsFState_SetVarSlot(self, in_dest, v);
+}
+
+/** instruction
+ *  EnumPropNext in_enum:s
+ *      neverfail
+ */
+{
+    jsFValue v_enum;
+
+    v_enum = jsFState_GetVarSlot(self, in_enum); SII_ASSERT(jsFValue_IsObjectPropEnum(v_enum));
+    jsFCellObjectPropEnum_IterNext(jsFValue_GetObjectPropEnum(v_enum), self);
+}
+
+/** instruction
+ *  EnumPropPeek in_dest:s in_enum:s
+ *      neverfail
+ */
+{
+    jsFValue v_enum;
+    jsFCellString *propname;
+
+    v_enum = jsFState_GetVarSlot(self, in_enum); SII_ASSERT(jsFValue_IsObjectPropEnum(v_enum));
+    propname = jsFCellObjectPropEnum_IterPeek(jsFValue_GetObjectPropEnum(v_enum));
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfString(propname));
+}
+
+/** instruction
+ *  EnterWith in_value:s
+ */
+{
+    jsFValue v;
+
+    v = jsFState_GetVarSlot(self, in_value);
+    v = jsFValue_ToObject(v, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+    if (!jsFState_MakeContextReferable(self, ctx))
+        return sii_false;
+    return jsFScopeChain_PushObject(&ctx->fScopeChain, self, jsFValue_GetObject(v));
+}
+
+/** instruction
+ *  ExitWith
+ *      neverfail
+ */
+{
+    jsFScopeChain_Pop(&ctx->fScopeChain);
+    /* Ugh!: this is just same as jsFStateDoExitCatch. should merge this with that */
+}
+
+/** instruction
+ *  Throw in_value:s
+ */
+{
+    jsFState_SwitchToStackModeForException(self);
+    jsFState_PushValue(self, jsFState_GetVarSlot(self, in_value));
+    return sii_false;
+}
+
+/** instruction
+ *  EnterTry in_scope_count:s
+ */
+{
+    sii_int n;
+
+    /* you should first call jsFState_MakeContextReferable()
+     * since it may push variable object to the scope chain on demand */
+    if (!jsFState_MakeContextReferable(self, ctx))
+        return sii_false;
+    n = jsFScopeChain_Length(&ctx->fScopeChain);
+    jsFState_SetVarSlot(self, in_scope_count, jsFValue_ValueOfNumberInteger(n));
+    return sii_true;
+}
+
+/** instruction
+ *  EnterCatch k in_exception:s in_scope_count:s
+ */
+{
+    jsFCellObject *local;
+    jsFValue v_thrown, v_name;
+    sii_int n;
+
+    n = sii_reint_cast(sii_int, jsFValue_GetNumberInteger(jsFState_GetVarSlot(self, in_scope_count)));
+    jsFScopeChain_Shrink(&ctx->fScopeChain, n);
+    v_thrown = jsFState_GetVarSlot(self, in_exception);
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k);
+    local = jsFState_NewCellObjectObject(self, sii_nil);
+    if (!local)
+        return sii_false;
+    SII_ASSERT(jsFValue_IsString(v_name));
+    if (!jsFCellObject_AddProperty(local, self, jsFValue_GetString(v_name), jsFProperty_FLAG_DONTDELETE, v_thrown))
+        return sii_false;
+    return jsFScopeChain_PushObject(&ctx->fScopeChain, self, local);
+}
+
+/** instruction
+ *  ExitCatch
+ *      neverfail
+ */
+{
+    jsFScopeChain_Pop(&ctx->fScopeChain);
+}
+
+/** instruction
+ *  EnterFinally in_scope_count:s
+ *      neverfail
+ */
+{
+    sii_int n;
+
+    n = sii_reint_cast(sii_int, jsFValue_GetNumberInteger(jsFState_GetVarSlot(self, in_scope_count)));
+    jsFScopeChain_Shrink(&ctx->fScopeChain, n);
+}
+
+/** instruction
+ *  ExitFinally in_return_address:s
+ *      neverfail
+ */
+{
+    self->fPC = sii_reint_cast(sii_int, jsFValue_GetNumberInteger(jsFState_GetVarSlot(self, in_return_address)));
+}
+
+/** instruction
+ *  CallFinally in_newpc:pc in_return_address:s
+ *      neverfail
+ */
+{
+    jsFState_SetVarSlot(self, in_return_address, jsFValue_ValueOfNumberInteger(self->fPC));
+    self->fPC = in_newpc;
+}
+
+/** instruction
+ *  Mov in_dest:s in_src:s
+ *      neverfail
+ */
+{
+    jsFState_SetVarSlot(self, in_dest, jsFState_GetVarSlot(self, in_src));
+}
+
+/** instruction
+ *  LoadK in_dest:s k
+ *      neverfail
+ */
+{
+    jsFState_SetVarSlot(self, in_dest, jsFCellFunctionLambda_Constant(ctx->fFunction, in_k));
+}
+
+/** instruction
+ *  LoadInt in_dest:s in_n:i
+ *      neverfail
+ */
+{
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfNumberInteger(in_n));
+}
+
+/** instruction
+ *  LoadUndefined in_dest:s
+ *      neverfail
+ */
+{
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfUndefined());
+}
+
+/** instruction
+ *  LoadThis in_dest:s
+ *      neverfail
+ */
+{
+    jsFState_SetVarSlot(self, in_dest, ctx->fThis);
+}
+
+/** instruction
+ *  LoadNull in_dest:s
+ *      neverfail
+ */
+{
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfNull());
+}
+
+/** instruction
+ *  LoadTrue in_dest:s
+ *      neverfail
+ */
+{
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBooleanTrue());
+}
+
+/** instruction
+ *  LoadFalse in_dest:s
+ *      neverfail
+ */
+{
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBooleanFalse());
+}
+
+/** instruction
+ *  NewNamedFuncLambda in_dest:s in_lambda:k in_name:k
+ */
+/* new jsFCellFunctionLambda object from jsFCellLambda stored as const #in_lambda
+ * #in_name holds string value used as temporary name of the defining function */
+{
+    jsFValue v_name, v_lambda, v_func;
+    jsFCellObject *obj, *o;
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_name); SII_ASSERT(jsFValue_IsString(v_name));
+    v_lambda = jsFCellFunctionLambda_Constant(ctx->fFunction, in_lambda);
+    obj = jsFState_NewFuncLambda(self, ctx, v_lambda);
+    if (!obj)
+        return sii_false;
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfObject(obj));
+    o = jsFState_NewCellObjectObject(self, sii_nil);
+    if (!o)
+        return sii_false;
+    v_func = jsFState_GetVarSlot(self, in_dest); SII_ASSERT(jsFValue_BelongsToFunctionLambdaClass(v_func));
+    if (!jsFCellObject_PutF(o, self, v_name, v_func, (jsFProperty_FLAG_READONLY | jsFProperty_FLAG_DONTDELETE)))
+        return sii_false;
+    SII_VERIFY(jsFCellFunctionLambda_AppendToFunctionScopeChain(jsFValue_GetFunctionLambda(v_func), o));
+    return sii_true;
+}
+
+/** instruction
+ *  NewFuncLambda in_dest:s k
+ */
+/* new jsFCellFunctionLambda object from jsFCellLambda stored as const #in_operand */
+{
+    jsFValue v_lambda;
+    jsFCellObject *obj;
+
+    v_lambda = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k);
+    obj = jsFState_NewFuncLambda(self, ctx, v_lambda);
+    if (!obj)
+        return sii_false;
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfObject(obj));
+    return sii_true;
+}
+
+/** instruction
+ *  NewObjObj in_dest:s
+ */
+/* Do as if eval 'new Object()' */
+{
+    jsFCellObject *o;
+
+    /** @todo [TBD]                                                     */
+    /*     Each ObjectLiteral should have different root LayoutInfo.    */
+    /*     If it doesn't contain get/put, its LayoutInfo will be same.  */
+    o = jsFState_NewCellObjectObject(self, self->fObjectLiteralLayoutInfoRoot);
+    if (!o)
+        return sii_false;
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfObject(o));
+    return sii_true;
+}
+
+/** instruction
+ *  NewArrayObj in_dest:s in_n:i
+ */
+{
+    jsFCellObject *o;
+
+    o = jsFState_NewCellArrayObject(self, in_n, sii_nil);
+    if (!o)
+        return sii_false;
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfObject(o));
+    return sii_true;
+}
+
+/** instruction
+ *  PutArray in_dest:s in_idx:w in_value:s
+ */
+{
+    jsFValue v_obj, v_value;
+
+    v_value = jsFState_GetVarSlot(self, in_value);
+    v_obj = jsFState_GetVarSlot(self, in_dest);
+    SII_ASSERT(jsFValue_IsObject(v_obj));
+    SII_ASSERT(jsFValue_BelongsToArrayClass(v_obj));
+    if (!jsFCellArrayObject_PutByIndex(jsFValue_GetObject(v_obj), self, in_idx, v_value))
+        return sii_false;
+    return sii_true;
+}
+
+/** instruction
+ *  GlobalGet in_dest:s in_index:l k
+ *      neverfail
+ */
+{
+    (void)in_k; /* Dummy operand. */
+
+    SII_ASSERT(ctx->fVariableObject == self->fGlobalObject);
+    jsFState_SetVarSlot(self, in_dest, jsFCellObject_GetByPropertyIndex(ctx->fVariableObject, in_index));
+}
+
+/** instruction
+ *  Get in_dest:s k i
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v;
+    jsFPropertyRef_EError err;
+    jsFCellObject *error, *obj;
+    jsFCellFunction *getter;
+    jsFPropertyRef propref;
+    jsFPropertyInlineCacheEntry *ice;
+    sii_int generation, index;
+
+    ice = jsFExecContext_PropertyInlineCacheEntry(ctx, in_i);
+    generation = jsFState_GlobalState(self)->fPropertyCache.fScopePropertyGeneration;
+
+    /* Lookup inline cache entry */
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+    ++self->fStatistics.fPropertyAccessFrom.fGet;
+#endif
+    if (ice->fGeneration == generation) {
+        if (ice->fNItems > 0 && ice->u.Scope.fFunction == ctx->fFunction) {
+            SII_ASSERT(jsFCellObject_PeekPropertyByIndex(ice->u.Scope.fObject, ice->u.Scope.fPropIndex)->fPropName == jsFValue_GetString(jsFCellFunctionLambda_Constant(ctx->fFunction, in_k)));
+            if (ice->u.Scope.fObject == self->fGlobalObject) {
+                v = jsFCellObject_GetByPropertyIndex(ice->u.Scope.fObject, ice->u.Scope.fPropIndex);
+            } else {
+                SII_ASSERT(jsFCellObject_BelongsToClass(ice->u.Scope.fObject, &jsFCellLocal_gClass));
+                v = jsFCellLocal_GetByPropertyIndex(sii_down_cast(jsFCellLocal *, ice->u.Scope.fObject), ice->u.Scope.fPropIndex);
+            }
+            jsFState_SetVarSlot(self, in_dest, v);
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+            ++self->fStatistics.fScopeCacheNHits;
+#endif
+            return sii_true;
+        }
+    } else {
+        /* Invalidate cache entry */
+        ice->fNItems = 0;
+    }
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+    ++self->fStatistics.fScopeCacheNMisses;
+#endif
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k);
+    SII_ASSERT(jsFValue_IsString(v_name) && jsFCellString_IsFixedString(jsFValue_GetString(v_name)));
+
+    err = jsFScopeChain_ResolveIdentifier(&ctx->fScopeChain, self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (err == jsFPropertyRef_E_NOTFOUND) {
+        error = jsFState_NewCellRefErrorObject(self, jsFValue_GetString(v_name));
+        if (!error)
+            return sii_false;
+        jsFState_SwitchToStackModeForException(self);
+        jsFState_PushObject(self, error);
+        return sii_false;
+    }
+
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        getter = jsFPropertyRef_GetGetter(&propref);
+        if (getter)
+            @changecontext jsFState_DoCallGetterProgressive(self, in_dest, &getter->b, jsFValue_ValueOfObject(jsFPropertyRef_QueryTargetObject(&propref)));
+        jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfUndefined());
+        return sii_true;
+    }
+
+    /* Update cache entry */
+    if (in_i > 0) {
+        if (propref.fPropertyIndexForGet == 0 && (propref.v.get == jsFOwnPropertyRef__ObjectGet || propref.v.get == jsFOwnPropertyRef__LocalGet)) { /* Ugh!: VariableGet */
+            /* Update inline cache entry */
+            obj = jsFPropertyRef_QueryTargetObject(&propref);
+            index = propref.fOwnPropertyRef[0].fPropertyIndex;
+            jsFState_UpdateScopeInlineCache(ice, generation, obj, index, ctx->fFunction);
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+            ++self->fStatistics.fScopeInlineCacheNUpdate;
+#endif
+       }
+    }
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+    jsFState_SetVarSlot(self, in_dest, v);
+    return sii_true;
+}
+
+/** instruction
+ *  MovAsThis in_dest_func:s in_dest_this:s s
+ *      neverfail
+ */
+{
+    jsFState_SetVarSlot(self, in_dest_func, jsFState_GetVarSlot(self, in_s));
+    jsFState_SetVarSlot(self, in_dest_this, jsFValue_ValueOfNull());
+        /* Spec says "if Result(6) is an activation object, Result(7) is null." */
+        /* Ugh!: Rather you set the global object insted of null for performance */
+}
+
+/** instruction
+ *  GlobalGetAsThis in_dest_func:s in_dest_this:s in_index:l k
+ *      neverfail
+ */
+{
+    (void)in_k; /* Dummy operand. */
+
+    SII_ASSERT(ctx->fVariableObject == self->fGlobalObject);
+    jsFState_SetVarSlot(self, in_dest_func, jsFCellObject_GetByPropertyIndex(ctx->fVariableObject, in_index));
+    jsFState_SetVarSlot(self, in_dest_this, jsFValue_ValueOfNull());
+        /* Spec says "if Result(6) is an activation object, Result(7) is null." */
+        /* Ugh!: Rather you set the global object insted of null for performance */
+}
+
+/** instruction
+ *  GetAsThis in_dest_func:s in_dest_this:s k i
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v;
+    jsFPropertyRef_EError err;
+    jsFCellObject *error, *obj;
+    jsFCellFunction *getter;
+    jsFPropertyRef propref;
+    jsFPropertyInlineCacheEntry *ice;
+    sii_int generation, index;
+
+    ice = jsFExecContext_PropertyInlineCacheEntry(ctx, in_i);
+    generation = jsFState_GlobalState(self)->fPropertyCache.fScopePropertyGeneration;
+
+    /* Lookup inline cache entry */
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+    ++self->fStatistics.fPropertyAccessFrom.fGetAsThis;
+#endif
+    if (ice->fGeneration == generation) {
+        if (ice->fNItems > 0 && ice->u.Scope.fFunction == ctx->fFunction) {
+            SII_ASSERT(jsFCellObject_PeekPropertyByIndex(ice->u.Scope.fObject, ice->u.Scope.fPropIndex)->fPropName == jsFValue_GetString(jsFCellFunctionLambda_Constant(ctx->fFunction, in_k)));
+            if (ice->u.Scope.fObject == self->fGlobalObject) {
+                v = jsFCellObject_GetByPropertyIndex(ice->u.Scope.fObject, ice->u.Scope.fPropIndex);
+            } else {
+                SII_ASSERT(jsFCellObject_BelongsToClass(ice->u.Scope.fObject, &jsFCellLocal_gClass));
+                v = jsFCellLocal_GetByPropertyIndex(sii_down_cast(jsFCellLocal *, ice->u.Scope.fObject), ice->u.Scope.fPropIndex);
+            }
+            jsFState_SetVarSlot(self, in_dest_func, v);
+            jsFState_SetVarSlot(self, in_dest_this, jsFValue_ValueOfNull());
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+            ++self->fStatistics.fScopeCacheNHits;
+#endif
+            return sii_true;
+        }
+    } else {
+        /* Invalidate cache entry */
+        ice->fNItems = 0;
+    }
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+    ++self->fStatistics.fScopeCacheNMisses;
+#endif
+
+    /* 11.2.3 Function Calls */
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k); SII_ASSERT(jsFValue_IsString(v_name));
+    err = jsFScopeChain_ResolveIdentifier(&ctx->fScopeChain, self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (err == jsFPropertyRef_E_NOTFOUND) {
+        error = jsFState_NewCellRefErrorObject(self, jsFValue_GetString(v_name));
+        if (!error)
+            return sii_false;
+        jsFState_SwitchToStackModeForException(self);
+        jsFState_PushObject(self, error);
+        return sii_false;
+    }
+
+    obj = jsFPropertyRef_QueryTargetObject(&propref);
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        jsFState_SetVarSlot(self, in_dest_this, jsFValue_ValueOfObject(obj));
+        getter = jsFPropertyRef_GetGetter(&propref);
+        if (getter)
+            @changecontext jsFState_DoCallGetterProgressive(self, in_dest_func, &getter->b, jsFValue_ValueOfObject(obj));
+        jsFState_SetVarSlot(self, in_dest_func, jsFValue_ValueOfUndefined());
+        return sii_true;
+    }
+
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+    jsFState_SetVarSlot(self, in_dest_func, v);
+    /* Spec says "if Result(6) is an activation object, Result(7) is null." (11.2.3 Function Calls) */
+    if (jsFCellObject_BelongsToVariableClass(obj)) {
+        jsFState_SetVarSlot(self, in_dest_this, jsFValue_ValueOfNull());
+            /* Ugh!: Rather you had better set the global object instead of null for performance */
+        if (in_i > 0) {
+            if (propref.fPropertyIndexForGet == 0) { /* Ugh!: VariableGet */
+#ifdef SII_CONFIG_LOOM
+                SII_ASSERT(propref.v.get == jsFOwnPropertyRef__ObjectGet || propref.v.get == jsFOwnPropertyRef__LocalGet || propref.v.get == jsFOwnPropertyRef__WindowGlobalGet);
+#else
+                SII_ASSERT(propref.v.get == jsFOwnPropertyRef__ObjectGet || propref.v.get == jsFOwnPropertyRef__LocalGet);
+#endif
+                /* Update inline cache entry */
+                obj = jsFPropertyRef_QueryTargetObject(&propref);
+                index = propref.fOwnPropertyRef[0].fPropertyIndex;
+                jsFState_UpdateScopeInlineCache(ice, generation, obj, index, ctx->fFunction);
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+                ++self->fStatistics.fScopeInlineCacheNUpdate;
+#endif
+            }
+        }
+    } else {
+        jsFState_SetVarSlot(self, in_dest_this, jsFValue_ValueOfObject(obj));
+    }
+    return sii_true;
+}
+
+/** instruction
+ *  GlobalPut in_index:l in_value:s k
+ *      neverfail
+ */
+{
+    (void)in_k; /* Dummy operand. */
+
+    SII_ASSERT(ctx->fVariableObject == self->fGlobalObject);
+    jsFCellObject_PutByPropertyIndex(ctx->fVariableObject, in_index, jsFState_GetVarSlot(self, in_value));
+}
+
+/** instruction
+ *  Put k in_value:s i
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_value;
+    jsFCellObject *error, *obj;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+    jsFCellFunction *setter;
+    jsFPropertyInlineCacheEntry *ice;
+    sii_int generation, index;
+
+    ice = jsFExecContext_PropertyInlineCacheEntry(ctx, in_i);
+    generation = jsFState_GlobalState(self)->fPropertyCache.fScopePropertyGeneration;
+
+    /* Lookup inline cache entry */
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+    ++self->fStatistics.fPropertyAccessFrom.fPut;
+#endif
+    if (ice->fGeneration == generation) {
+        if (ice->fNItems > 0 && ice->u.Scope.fFunction == ctx->fFunction) {
+            SII_ASSERT(jsFCellObject_PeekPropertyByIndex(ice->u.Scope.fObject, ice->u.Scope.fPropIndex)->fPropName == jsFValue_GetString(jsFCellFunctionLambda_Constant(ctx->fFunction, in_k)));
+            v_value = jsFState_GetVarSlot(self, in_value);
+            jsFValue_ContextGCMark(v_value);
+            if (ice->u.Scope.fObject == self->fGlobalObject) {
+                jsFCellObject_PutByPropertyIndex(ice->u.Scope.fObject, ice->u.Scope.fPropIndex, v_value);
+            } else {
+                SII_ASSERT(jsFCellObject_BelongsToClass(ice->u.Scope.fObject, &jsFCellLocal_gClass));
+                jsFCellLocal_PutByPropertyIndex(sii_down_cast(jsFCellLocal *, ice->u.Scope.fObject), ice->u.Scope.fPropIndex, v_value);
+            }
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+            ++self->fStatistics.fScopeCacheNHits;
+#endif
+            return sii_true;
+        }
+    } else {
+        /* Invalidate cache entry */
+        ice->fNItems = 0;
+    }
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+    ++self->fStatistics.fScopeCacheNMisses;
+#endif
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k); SII_ASSERT(jsFValue_IsString(v_name));
+    v_value = jsFState_GetVarSlot(self, in_value);
+    err = jsFScopeChain_ResolveIdentifier(&ctx->fScopeChain, self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        setter = jsFPropertyRef_GetSetter(&propref);
+        if (!jsFPropertyRef_IsReadOnly(&propref) && setter) {
+            @changecontext jsFState_DoCallSetterProgressive(self, &setter->b, jsFValue_ValueOfObject(jsFPropertyRef_QueryTargetObject(&propref)), v_value);
+        } else {
+            error = jsFState_NewCellTypeErrorObject(self, SII_VCID_JSERRMSGID_TypeError_NoSetter, sii_nil);
+            if (!error)
+                return sii_false;
+            jsFState_SwitchToStackModeForException(self);
+            jsFState_PushObject(self, error);
+            return sii_false;
+        }
+    }
+
+    /* Update cache entry */
+    if (in_i > 0) {
+        if (propref.v.put == jsFOwnPropertyRef__ObjectPut || propref.v.put == jsFOwnPropertyRef__LocalPut) { /* Ugh!: VariablePut */
+            /* Update inline cache entry */
+            obj = jsFPropertyRef_QueryTargetObject(&propref);
+            index = propref.fOwnPropertyRef[0].fPropertyIndex;
+            jsFState_UpdateScopeInlineCache(ice, generation, obj, index, ctx->fFunction);
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+            ++self->fStatistics.fScopeInlineCacheNUpdate;
+#endif
+        }
+    }
+    return jsFPropertyRef_Put(&propref, self, v_value);
+}
+
+/** instruction
+ *  PutPropK in_obj:s k i in_value:s in_result:s
+ *      maychangecontext
+ */
+{
+    /* Ugh!: almost same as RPutPropKNoPop ... */
+    jsFValue v_obj, v_name, v_value;
+    jsFCellObject *obj;
+    jsFCellFunction *setter;
+    jsFPropertyInlineCacheEntry *ice;
+    jsFPropertyRef propref;
+    jsFPropertyRef_EError err;
+    sii_int generation, index;
+
+    ice = jsFExecContext_PropertyInlineCacheEntry(ctx, in_i);
+    generation = jsFState_GlobalState(self)->fLayoutInfoBag.fGeneration;
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k);
+    v_value = jsFState_GetVarSlot(self, in_value);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    jsFState_SetVarSlot(self, in_result, v_value);
+
+    if (jsFValue_IsObject(v_obj)) {
+        obj = jsFValue_GetObject(v_obj);
+        /* Lookup inline cache entry */
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyAccessFrom.fPutPropK;
+#endif
+        if (ice->fGeneration == generation) {
+            for (index = 0; index < ice->fNItems; index++) {
+                SII_ASSERT(ice->u.Items[index].fLayoutInfo);
+                if (ice->u.Items[index].fLayoutInfo == obj->fLayoutInfo) {
+                    SII_ASSERT(jsFCellObject_PeekPropertyByIndex(obj, ice->u.Items[index].fPropIndex)->fPropName == jsFValue_GetString(v_name));
+                    jsFValue_ContextGCMark(v_value);
+                    jsFCellObject_PutByPropertyIndex(obj, ice->u.Items[index].fPropIndex, v_value);
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+                    ++self->fStatistics.fLayoutInfoNHits;
+#endif
+                    return sii_true;
+                }
+            }
+        } else {
+            /* Invalidate cache entry */
+            ice->fNItems = 0;
+        }
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fLayoutInfoNMisses;
+#endif
+    } else {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+        obj = jsFValue_GetObject(v_obj);
+    }
+    err = jsFCellObject_GetRefK(obj, self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        setter = jsFPropertyRef_GetSetter(&propref);
+        if (setter)
+            @changecontext jsFState_DoCallSetterProgressive(self, &setter->b, v_obj, v_value);
+        return sii_true;
+    } else if (jsFPropertyRef_IsArrayLength(&propref) && jsFValue_IsObject(v_value)) {
+        @changecontext jsFState_DoCallSetterProgressive(self, jsFState_GlobalStock(self)->fDoPutPropLengthProgressive, v_obj, v_value);
+    }
+
+    /* Update inline cache entry */
+    if (obj->fLayoutInfo && ice->fNItems < jsFPropertyInlineCacheEntry_NITEMS) {
+        if (propref.v.put == jsFOwnPropertyRef__ObjectPut) {
+            SII_ASSERT(propref.fOwnPropertyRef[0].fPropertyIndex != jsFPropertyTable_INVALID_INDEX);
+            jsFState_UpdateLayoutInfoInlineCache(ice, generation, obj, propref.fOwnPropertyRef[0].fPropertyIndex);
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+            ++self->fStatistics.fLayoutInfoInlineCacheNUpdate;
+#endif
+        }
+    }
+    return jsFPropertyRef_Put(&propref, self, v_value);
+}
+
+/** instruction
+ *  PutPropKNoPop in_obj:s k in_value:s
+ */
+{
+    jsFValue v_obj, v_name, v_value;
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k);
+    v_value = jsFState_GetVarSlot(self, in_value);
+    v_obj = jsFState_GetVarSlot(self, in_obj); SII_ASSERT(jsFValue_IsObject(v_obj));
+        /* v_obj is always created by OP_NEW_OBJOBJ, so it is always object */
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+    ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+    ++self->fStatistics.fPropertyAccessFrom.fPutPropKNoPop;
+#endif
+    SII_ASSERT(jsFValue_IsString(v_name) || jsFValue_IsNumber(v_name));
+    /* note: 'v_name' is number only when used in object literals (as "{ 1: 'one' }" ) */
+    if (!jsFCellObject_Put(jsFValue_GetObject(v_obj), self, v_name, v_value))
+        return sii_false;
+    return sii_true;
+}
+
+/** instruction
+ *  DefineGetterPropK in_obj:s in_name:k in_lambda:k
+ */
+/* special instruction for object literal creation '{ get a(){}, set a(){} }' */
+{
+    jsFValue v_obj, v_name, v_lambda;
+    jsFCellFunctionLambda *func;
+    jsFCellGetterSetter *cgs;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_name);
+    v_lambda = jsFCellFunctionLambda_Constant(ctx->fFunction, in_lambda);
+    func = sii_down_cast(jsFCellFunctionLambda *, jsFState_NewFuncLambda(self, ctx, v_lambda));
+    if (!func)
+        return sii_false;
+    v_obj = jsFState_GetVarSlot(self, in_obj); SII_ASSERT(jsFValue_IsObject(v_obj));
+        /* v_obj is always created by OP_NEW_OBJOBJ, so it is always object */
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+    ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+    ++self->fStatistics.fPropertyAccessFrom.fPutPropKNoPop;
+#endif
+    SII_ASSERT(jsFValue_IsString(v_name) || jsFValue_IsNumber(v_name));
+    /* note: 'v_name' is number only when used in object literals (as "{ 1: 'one' }" ) */
+    err = jsFCellObject_GetRef(jsFValue_GetObject(v_obj), self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        cgs = jsFPropertyRef_GetGetterSetter(&propref);
+    } else {
+        cgs = jsFState_NewCellGetterSetter(self);
+        if (!cgs)
+            return sii_false;
+    }
+    cgs->fGetter = &func->b;
+    if (!jsFPropertyRef_PutF(&propref, self, jsFValue_ValueOfGetterSetter(cgs), jsFProperty_FLAG_GETTERSETTER))
+        return sii_false;
+    if (jsFValue_GetObject(v_obj)->fLayoutInfo)
+        jsFCellObject_InvalidateLayoutInfo(jsFValue_GetObject(v_obj), jsFState_GlobalState(self));
+    return sii_true;
+}
+
+/** instruction
+ *  DefineSetterPropK in_obj:s in_name:k in_lambda:k
+ */
+/* special instruction for object literal creation '{ a: 1, b: 2 }' */
+{
+    jsFValue v_obj, v_name, v_lambda;
+    jsFCellFunctionLambda *func;
+    jsFCellGetterSetter *cgs;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_name);
+    v_lambda = jsFCellFunctionLambda_Constant(ctx->fFunction, in_lambda);
+    func = sii_down_cast(jsFCellFunctionLambda *, jsFState_NewFuncLambda(self, ctx, v_lambda));
+    if (!func)
+        return sii_false;
+    v_obj = jsFState_GetVarSlot(self, in_obj); SII_ASSERT(jsFValue_IsObject(v_obj));
+        /* v_obj is always created by OP_NEW_OBJOBJ, so it is always object */
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+    ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+    ++self->fStatistics.fPropertyAccessFrom.fPutPropKNoPop;
+#endif
+    SII_ASSERT(jsFValue_IsString(v_name) || jsFValue_IsNumber(v_name));
+    /* note: 'v_name' is number only when used in object literals (as "{ 1: 'one' }" ) */
+    err = jsFCellObject_GetRef(jsFValue_GetObject(v_obj), self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        cgs = jsFPropertyRef_GetGetterSetter(&propref);
+    } else {
+        cgs = jsFState_NewCellGetterSetter(self);
+        if (!cgs)
+            return sii_false;
+    }
+    cgs->fSetter = &func->b;
+    if (!jsFPropertyRef_PutF(&propref, self, jsFValue_ValueOfGetterSetter(cgs), jsFProperty_FLAG_GETTERSETTER))
+        return sii_false;
+    if (jsFValue_GetObject(v_obj)->fLayoutInfo)
+        jsFCellObject_InvalidateLayoutInfo(jsFValue_GetObject(v_obj), jsFState_GlobalState(self));
+    return sii_true;
+}
+}
+
+/** instruction
+ *  PutProp in_obj:s in_propname:s in_value:s in_result:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_obj, v_propname, v_value;
+    jsFCellObject *obj;
+    jsFCellFunction *setter;
+    sii_int index;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+
+    v_value = jsFState_GetVarSlot(self, in_value);
+    v_propname = jsFState_GetVarSlot(self, in_propname);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    jsFState_SetVarSlot(self, in_result, v_value);
+
+    if (jsFValue_IsObject(v_obj)) {
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyAccessFrom.fPutProp;
+        if (!jsFValue_IsString(v_propname))
+            ++self->fStatistics.fPropertyAccessFrom.fPutPropN;
+#endif
+        obj = jsFValue_GetObject(v_obj);
+        /* Index access shortcut */
+        if (jsFValue_IsNumberIntegerPositive(v_propname)) {
+            if (jsFCellObject_BelongsToArrayClass(obj)) {
+                index = jsFValue_GetNumberInteger(v_propname);
+                if (!jsFCellArrayObject_PutByIndex(obj, self, sii_numeric_cast(sii_word, index), v_value))
+                    return sii_false;
+                return sii_true;
+            }
+        }
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+#endif
+    } else {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+    }
+    SII_ASSERT(jsFValue_IsObject(v_obj));
+
+    if (!jsFValue_IsPrimitive(v_propname))
+        goto call_progressive;
+    err = jsFCellObject_GetRef(jsFValue_GetObject(v_obj), self, v_propname, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        setter = jsFPropertyRef_GetSetter(&propref);
+        if (setter)
+            @changecontext jsFState_DoCallSetterProgressive(self, &setter->b, v_obj, v_value);
+        return sii_true;
+    } else if (jsFPropertyRef_IsArrayLength(&propref) && jsFValue_IsObject(v_value)) {
+        @changecontext jsFState_DoCallSetterProgressive(self, jsFState_GlobalStock(self)->fDoPutPropLengthProgressive, v_obj, v_value);
+    }
+
+    return jsFPropertyRef_Put(&propref, self, v_value);
+
+ call_progressive:
+    @changecontext jsFState_DoCallPutPropProgressive(self, v_obj, v_propname, v_value);
+}
+
+/** instruction
+ *  PutDecl k in_value:s
+ */
+{
+    jsFValue name, value;
+
+    name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k); SII_ASSERT(jsFValue_IsString(name));
+    value = jsFState_GetVarSlot(self, in_value);
+    return jsFScopeChain_Put(&ctx->fScopeChain, self, name, value);
+}
+
+/** instruction
+ *  GetPropK in_dest:s in_obj:s k i
+ *      maychangecontext
+ */
+{
+    jsFValue v_obj, v_name, v;
+    jsFCellObject *obj;
+    jsFCellFunction *getter;
+    jsFPropertyRef propref;
+    jsFPropertyRef_EError err;
+    jsFPropertyInlineCacheEntry *ice;
+    sii_int generation, index;
+
+    ice = jsFExecContext_PropertyInlineCacheEntry(ctx, in_i);
+    generation = jsFState_GlobalState(self)->fLayoutInfoBag.fGeneration;
+
+    /* 11.2.1 Property Accessors */
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k);
+    SII_ASSERT(jsFValue_IsString(v_name) && jsFCellString_IsFixedString(jsFValue_GetString(v_name)));
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    if (jsFValue_IsObject(v_obj)) {
+        obj = jsFValue_GetObject(v_obj);
+        /* Lookup inline cache entry */
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyAccessFrom.fGetPropK;
+#endif
+        if (ice->fGeneration == generation) {
+            for (index = 0; index < ice->fNItems; index++) {
+                SII_ASSERT(ice->u.Items[index].fLayoutInfo);
+                if (ice->u.Items[index].fLayoutInfo == obj->fLayoutInfo) {
+                    SII_ASSERT(jsFCellObject_PeekPropertyByIndex(obj, ice->u.Items[index].fPropIndex)->fPropName == jsFValue_GetString(v_name));
+                    v = jsFCellObject_GetByPropertyIndex(obj, ice->u.Items[index].fPropIndex);
+                    jsFState_SetVarSlot(self, in_dest, v);
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+                    ++self->fStatistics.fLayoutInfoNHits;
+#endif
+                    return sii_true;
+                }
+            }
+        } else {
+            /* Invalidate cache entry */
+            ice->fNItems = 0;
+        }
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fLayoutInfoNMisses;
+#endif
+    } else {
+        /* shortcut for primitive string's length property */
+        if (jsFValue_IsString(v_obj) && jsFValue_GetString(v_name) == jsFState_StockIdent(self, SII_VCID_JSID_length)) {
+            jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfNumberInteger(jsFCellString_Length(jsFValue_GetString(v_obj))));
+            return sii_true;
+        }
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+        obj = jsFValue_GetObject(v_obj);
+    }
+
+    /* 8.7.1 GetValue (V) */
+
+    SII_ASSERT(jsFValue_IsObject(v_obj));
+    err = jsFCellObject_GetRefK(obj, self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        getter = jsFPropertyRef_GetGetter(&propref);
+        if (getter)
+            @changecontext jsFState_DoCallGetterProgressive(self, in_dest, &getter->b, v_obj);
+        jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfUndefined());
+        return sii_true;
+    }
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+    jsFState_SetVarSlot(self, in_dest, v);
+
+    /* Update inline cache entry */
+    if (obj->fLayoutInfo && ice->fNItems < jsFPropertyInlineCacheEntry_NITEMS) {
+        if (propref.v.get == jsFOwnPropertyRef__ObjectGet && propref.fPropertyIndexForGet == 0) { /* Ugh!: */
+            jsFState_UpdateLayoutInfoInlineCache(ice, generation, obj, propref.fOwnPropertyRef[0].fPropertyIndex);
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+            ++self->fStatistics.fLayoutInfoInlineCacheNUpdate;
+#endif
+        }
+    }
+    return sii_true;
+}
+
+/** instruction
+ *  GetPropKAsThis in_dest_func:s in_dest_this:s in_obj:s k i
+ */
+{
+    jsFValue v_obj, v_name, v;
+    jsFCellObject *obj, *func;
+    jsFPropertyRef propref;
+    jsFPropertyRef_EError err;
+    jsFPropertyInlineCacheEntry *ice;
+    jsFCellFunction *getter;
+    sii_int generation, index;
+
+    ice = jsFExecContext_PropertyInlineCacheEntry(ctx, in_i);
+    generation = jsFState_GlobalState(self)->fLayoutInfoBag.fGeneration;
+
+    /* 11.2.3 Function Calls */
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k);
+    SII_ASSERT(jsFValue_IsString(v_name) && jsFCellString_IsFixedString(jsFValue_GetString(v_name)));
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    if (jsFValue_IsObject(v_obj)) {
+        obj = jsFValue_GetObject(v_obj);
+        /* Lookup inline cache entry */
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyAccessFrom.fGetPropKAsThis;
+#endif
+        if (ice->fGeneration == generation) {
+            for (index = 0; index < ice->fNItems; index++) {
+                SII_ASSERT(ice->u.Items[index].fLayoutInfo);
+                if (ice->u.Items[index].fLayoutInfo == obj->fLayoutInfo) {
+                    SII_ASSERT(jsFCellObject_PeekPropertyByIndex(obj, ice->u.Items[index].fPropIndex)->fPropName == jsFValue_GetString(v_name));
+                    v = jsFCellObject_GetByPropertyIndex(obj, ice->u.Items[index].fPropIndex);
+                    jsFState_SetVarSlot(self, in_dest_func, v);
+                    jsFState_SetVarSlot(self, in_dest_this, v_obj);
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+                    ++self->fStatistics.fLayoutInfoNHits;
+#endif
+                    return sii_true;
+                }
+                /* Ugh!: Should invalidate cache entry if no match was found */
+            }
+        } else {
+            /* Invalidate cache entry */
+            ice->fNItems = 0;
+        }
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fLayoutInfoNMisses;
+#endif
+    } else {
+        /* Ugh!: Dirty. We want to avoid creating object from primitive newly. */
+        /* Ugh!: Maybe we can do below more effectively. */
+        if (jsFValue_IsString(v_obj)) {
+            obj = jsFState_HostStock(self)->fStringProto; SII_ASSERT(jsFCellObject_BelongsToStringClass(obj));
+            for (index = 0; index < ice->fNItems; index++) {
+                SII_ASSERT(ice->u.Items[index].fLayoutInfo);
+                if (ice->u.Items[index].fLayoutInfo == obj->fLayoutInfo) {
+                    SII_ASSERT(jsFCellObject_PeekPropertyByIndex(obj, ice->u.Items[index].fPropIndex)->fPropName == jsFValue_GetString(v_name));
+                    v = jsFCellObject_GetByPropertyIndex(obj, ice->u.Items[index].fPropIndex);
+                    func = jsFValue_GetObject(v);
+                    if (jsFCellFunction_IsApplicableToString(func)) {
+                        /* Do nothing. The "this" is primitive string. See jsFCellStringProto_Method_00(). */
+                    } else {
+                        v_obj = jsFValue_ToObject(v_obj, self); /* The "this" is string object. */
+                        if (jsFValue_Failed(v_obj))
+                            return sii_false;
+                    }
+                    jsFState_SetVarSlot(self, in_dest_func, v);
+                    jsFState_SetVarSlot(self, in_dest_this, v_obj); /* this */
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+                    ++self->fStatistics.fLayoutInfoNHits;
+#endif
+                    return sii_true;
+                }
+                /* Ugh!: Should invalidate cache entry if no match was found */
+            }
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+            ++self->fStatistics.fLayoutInfoNMisses;
+#endif
+            err = jsFCellObject_GetRefK(obj, self, v_name, &propref);
+            if (err == jsFPropertyRef_E_FATAL)
+                return sii_false;
+            v = jsFPropertyRef_Get(&propref, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+            if (jsFValue_IsObject(v)) {
+                func = jsFValue_GetObject(v);
+                if (jsFCellFunction_IsApplicableToString(func)){
+                    /* Do nothing. The "this" is primitive string. See jsFCellStringProto_Method_00(). */
+                } else {
+                    v_obj = jsFValue_ToObject(v_obj, self); /* The "this" is string object. */
+                    if (jsFValue_Failed(v_obj))
+                        return sii_false;
+                }
+                jsFState_SetVarSlot(self, in_dest_func, v);
+                jsFState_SetVarSlot(self, in_dest_this, v_obj); /* this */
+                goto update_cache_entry;
+            }
+        } else if (jsFValue_IsNumber(v_obj)) {
+            obj = jsFState_HostStock(self)->fNumberProto; SII_ASSERT(jsFCellObject_BelongsToNumberClass(obj));
+            err = jsFCellObject_GetRefK(obj, self, v_name, &propref);
+            if (err == jsFPropertyRef_E_FATAL)
+                return sii_false;
+            v = jsFPropertyRef_Get(&propref, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+            if (jsFValue_IsObject(v)) {
+                func = jsFValue_GetObject(v);
+                if (jsFCellFunction_IsApplicableToNumber(func)) {
+                    /* Do nothing. The "this" is primitive number. See jsFCellNumberProto_Method_00(). */
+                } else {
+                    v_obj = jsFValue_ToObject(v_obj, self); /* The "this" is number object. */
+                    if (jsFValue_Failed(v_obj))
+                        return sii_false;
+                }
+                jsFState_SetVarSlot(self, in_dest_func, v);
+                jsFState_SetVarSlot(self, in_dest_this, v_obj); /* this */
+                return sii_true;
+            }
+        }
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+        obj = jsFValue_GetObject(v_obj);
+    }
+    SII_ASSERT(jsFValue_IsObject(v_obj));
+    err = jsFCellObject_GetRefK(obj, self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    jsFState_SetVarSlot(self, in_dest_this, v_obj); /* this */
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        getter = jsFPropertyRef_GetGetter(&propref);
+        if (getter)
+            @changecontext jsFState_DoCallGetterProgressive(self, in_dest_func, &getter->b, v_obj);
+        jsFState_SetVarSlot(self, in_dest_func, jsFValue_ValueOfUndefined());
+        return sii_true;
+    }
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+    jsFState_SetVarSlot(self, in_dest_func, v);
+
+ update_cache_entry:
+    /* Update inline cache entry */
+    if (obj->fLayoutInfo && ice->fNItems < jsFPropertyInlineCacheEntry_NITEMS) {
+        if (propref.v.get == jsFOwnPropertyRef__ObjectGet && propref.fPropertyIndexForGet == 0) { /* Ugh!: */
+            jsFState_UpdateLayoutInfoInlineCache(ice, generation, obj, propref.fOwnPropertyRef[0].fPropertyIndex);
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+            ++self->fStatistics.fLayoutInfoInlineCacheNUpdate;
+#endif
+        }
+    }
+    return sii_true;
+}
+
+/** instruction
+ *  GetProp in_dest:s in_obj:s in_propname:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_obj, v_propname, v, vv;
+    jsFCellObject *obj;
+    jsFCellString *s;
+    sii_int index, ch;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+    jsFCellFunction *getter;
+
+    v_propname = jsFState_GetVarSlot(self, in_propname);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+
+    if (jsFValue_IsObject(v_obj)) {
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyAccessFrom.fGetProp;
+        if (!jsFValue_IsString(v_propname))
+            ++self->fStatistics.fPropertyAccessFrom.fGetPropN;
+#endif
+        obj = jsFValue_GetObject(v_obj);
+        /* Index access shortcut */
+        if (jsFValue_IsNumberIntegerPositive(v_propname)) {
+            index = jsFValue_GetNumberInteger(v_propname);
+            if (jsFCellObject_BelongsToArrayClass(obj)) { /* Array */
+                v = jsFCellArrayObject_GetByIndex(obj, self, sii_numeric_cast(sii_word, index));
+                if (!jsFValue_IsVoid(v)) {
+                    jsFState_SetVarSlot(self, in_dest, v);
+                    return sii_true;
+                }
+            } else if (jsFCellObject_BelongsToStringClass(obj)) { /* String */
+                s = sii_down_cast(jsFCellStringObject *, obj)->fString;
+                if (index < jsFCellString_Length(s)) {
+                    goto string_index_access_shortcut;
+                }
+            }
+        }
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+#endif
+    } else {
+        /* Index access shortcut */
+        if (jsFValue_IsString(v_obj) && jsFValue_IsNumberIntegerPositive(v_propname)) {
+            index = jsFValue_GetNumberInteger(v_propname);
+            s = jsFValue_GetString(v_obj);
+            if (index < jsFCellString_Length(s)) {
+ string_index_access_shortcut:
+                ch = *(jsFCellString_GetBuffer(s) + index);
+                if (ch < jsFGlobalStock_MAX_ONE_CHAR_STRING) {
+                    s = jsFState_StockOneCharString(self, ch);
+                } else {
+                    s = jsFState_NewCellStringChar(self, ch);
+                    if (!s) {
+                        return sii_false;
+                    }
+                }
+                jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfString(s));
+                return sii_true;
+            }
+        }
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+        obj = jsFValue_GetObject(v_obj);
+    }
+    SII_ASSERT(jsFValue_IsObject(v_obj) && obj);
+
+    if (!jsFValue_IsPrimitive(v_propname))
+        goto call_progressive;
+    err = jsFCellObject_GetRef(jsFValue_GetObject(v_obj), self, v_propname, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        getter = jsFPropertyRef_GetGetter(&propref);
+        if (getter)
+            @changecontext jsFState_DoCallGetterProgressive(self, in_dest, &getter->b, v_obj);
+        jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfUndefined());
+        return sii_true;
+    }
+    vv = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(vv))
+        return sii_false;
+    jsFState_SetVarSlot(self, in_dest, vv);
+    return sii_true;
+
+ call_progressive:
+    @changecontext jsFState_DoCallGetPropProgressive(self, in_dest, v_obj, v_propname);
+}
+
+/** instruction
+ *  GetPropAsThis in_dest_func:s in_dest_this:s in_obj:s in_name:s
+ */
+{
+    jsFValue v_obj, v_name, v;
+    jsFCellObject *obj, *func;
+    jsFCellFunction *getter;
+    jsFPropertyRef propref;
+    jsFPropertyRef_EError err;
+    sii_int index;
+
+    /* 11.2.3 Function Calls */
+
+    v_name = jsFState_GetVarSlot(self, in_name);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    if (jsFValue_IsObject(v_obj)) {
+        obj = jsFValue_GetObject(v_obj);
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyAccessFrom.fGetPropAsThis;
+        ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+#endif
+        /* Index access shortcut */
+        if (jsFValue_IsNumberIntegerPositive(v_name) && jsFCellObject_BelongsToArrayClass(obj)) {
+            index = jsFValue_GetNumberInteger(v_name);
+            v = jsFCellArrayObject_GetByIndex(obj, self, sii_numeric_cast(sii_word, index));
+            if (!jsFValue_IsVoid(v)) {
+                jsFState_SetVarSlot(self, in_dest_func, v);
+                jsFState_SetVarSlot(self, in_dest_this, v_obj);
+                return sii_true;
+            }
+        }
+        /* Index access shortcut for String object is not provided. */
+    } else {
+        /* Ugh!: Dirty. We want to avoid creating object from primitive newly. */
+        /* Ugh!: Maybe we can do below more effectively. */
+        if (jsFValue_IsString(v_obj)) {
+            obj = jsFState_HostStock(self)->fStringProto; SII_ASSERT(jsFCellObject_BelongsToStringClass(obj));
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+            ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+#endif
+            err = jsFCellObject_GetRef(obj, self, v_name, &propref);
+            if (err == jsFPropertyRef_E_FATAL)
+                return sii_false;
+            v = jsFPropertyRef_Get(&propref, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+            if (jsFValue_IsObject(v)) {
+                func = jsFValue_GetObject(v);
+                if (jsFCellFunction_IsApplicableToString(func)) {
+                    /* Do nothing. The "this" is primitive string. See jsFCellStringProto_Method_00(). */
+                } else {
+                    v_obj = jsFValue_ToObject(v_obj, self); /* The "this" is string object. */
+                    if (jsFValue_Failed(v_obj))
+                        return sii_false;
+                }
+                jsFState_SetVarSlot(self, in_dest_func, v);
+                jsFState_SetVarSlot(self, in_dest_this, v_obj); /* this */
+                return sii_true;
+            }
+        } else if (jsFValue_IsNumber(v_obj)) {
+            obj = jsFState_HostStock(self)->fNumberProto; SII_ASSERT(jsFCellObject_BelongsToNumberClass(obj));
+            err = jsFCellObject_GetRef(obj, self, v_name, &propref);
+            if (err == jsFPropertyRef_E_FATAL)
+                return sii_false;
+            v = jsFPropertyRef_Get(&propref, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+            if (jsFValue_IsObject(v)) {
+                func = jsFValue_GetObject(v);
+                if (jsFCellFunction_IsApplicableToNumber(func)) {
+                    /* Do nothing. The "this" is primitive number. See jsFCellNumberProto_Method_00(). */
+                } else {
+                    v_obj = jsFValue_ToObject(v_obj, self); /* The "this" is number object. */
+                    if (jsFValue_Failed(v_obj))
+                        return sii_false;
+                }
+                jsFState_SetVarSlot(self, in_dest_func, v);
+                jsFState_SetVarSlot(self, in_dest_this, v_obj); /* this */
+                return sii_true;
+            }
+        }
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+        obj = jsFValue_GetObject(v_obj);
+    }
+
+    SII_ASSERT(jsFValue_IsObject(v_obj));
+    jsFState_SetVarSlot(self, in_dest_this, v_obj); /* this */
+    if (!jsFValue_IsPrimitive(v_name))
+        goto call_progressive;
+    err = jsFCellObject_GetRef(obj, self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        getter = jsFPropertyRef_GetGetter(&propref);
+        if (getter)
+            @changecontext jsFState_DoCallGetterProgressive(self, in_dest_func, &getter->b, v_obj);
+        jsFState_SetVarSlot(self, in_dest_func, jsFValue_ValueOfUndefined());
+        return sii_true;
+    }
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+    jsFState_SetVarSlot(self, in_dest_func, v);
+    return sii_true;
+
+ call_progressive:
+    @changecontext jsFState_DoCallGetPropProgressive(self, in_dest_func, v_obj, v_name);
+}
+
+/** instruction
+ *  PostInc in_dest:s k dummy:i
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_this, v, vv;
+    jsFPropertyRef propref;
+
+    (void)dummy; /* Dummy operand. */
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k); SII_ASSERT(jsFValue_IsString(v_name));
+    if (!jsFScopeChain_GetRef(&ctx->fScopeChain, self, v_name, &propref))
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        v_this = jsFValue_ValueOfObject(jsFPropertyRef_QueryTargetObject(&propref));
+        goto call_progressive;
+    }
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MAX))) {
+            vv = jsFValue_NumberLongIntToValue(SII_JS_INT_MAX + 1, self);
+        } else {
+            vv = jsFValue_IncNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        vv = jsFState_IncNumber(self, v);
+    } else {
+        v_this = jsFValue_ValueOfNull();
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(vv))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    return jsFPropertyRef_Put(&propref, self, vv);
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecProgressive(self, in_dest, v_name, v_this, sii_true, sii_true);
+}
+
+/** instruction
+ *  PostIncVarSlot in_dest:s s
+ *      maychangecontext
+ */
+{
+    jsFValue v, vv;
+
+    v = jsFState_GetVarSlot(self, in_s);
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MAX))) {
+            vv = jsFValue_NumberLongIntToValue(SII_JS_INT_MAX + 1, self);
+        } else {
+            vv = jsFValue_IncNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        vv = jsFState_IncNumber(self, v);
+    } else {
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(vv))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    jsFState_SetVarSlot(self, in_s, vv);
+    return sii_true;
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecVarSlotProgressive(self, in_dest, v, in_s, sii_true, sii_true);
+}
+
+/** instruction
+ *  PostIncGlobal in_dest:s in_index:l k
+ *      maychangecontext
+ */
+{
+    jsFValue v, vv;
+
+    (void)in_k; /* Dummy operand. */
+
+    SII_ASSERT(ctx->fVariableObject == self->fGlobalObject);
+    v = jsFCellObject_GetByPropertyIndex(ctx->fVariableObject, in_index);
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MAX))) {
+            vv = jsFValue_NumberLongIntToValue(SII_JS_INT_MAX + 1, self);
+        } else {
+            vv = jsFValue_IncNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        vv = jsFState_IncNumber(self, v);
+    } else {
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(vv))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    jsFCellObject_PutByPropertyIndex(ctx->fVariableObject, in_index, vv);
+    return sii_true;
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecGlobalProgressive(self, in_dest, v, in_index, sii_true, sii_true);
+}
+
+/** instruction
+ *  PostIncPropK in_dest:s in_obj:s k
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_obj, v, vv;
+    jsFCellObject *obj_left;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    if (jsFValue_IsObject(v_obj)) {
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+        ++self->fStatistics.fPropertyAccessFrom.fPostIncPropK;
+#endif
+    } else {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+    }
+    SII_ASSERT(jsFValue_IsString(v_name)); SII_ASSERT(jsFValue_IsObject(v_obj));
+    obj_left = jsFValue_GetObject(v_obj);
+    err = jsFCellObject_GetRefK(obj_left, self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref))
+        goto call_progressive;
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MAX))) {
+            vv = jsFValue_NumberLongIntToValue(SII_JS_INT_MAX + 1, self);
+        } else {
+            vv = jsFValue_IncNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        vv = jsFState_IncNumber(self, v);
+    } else {
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(vv))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    return jsFPropertyRef_Put(&propref, self, vv);
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecPropProgressive(self, in_dest, v_obj, v_name, sii_true, sii_true);
+}
+
+/** instruction
+ *  PostIncProp in_dest:s in_obj:s in_propname:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_obj, v, vv;
+    jsFCellObject *obj;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+
+    v_name = jsFState_GetVarSlot(self, in_propname);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    if (jsFValue_IsObject(v_obj)) {
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+        ++self->fStatistics.fPropertyAccessFrom.fPostIncProp;
+#endif
+    } else {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+    }
+    obj = jsFValue_GetObject(v_obj);
+    if (jsFValue_IsPrimitive(v_name)) {
+        err = jsFCellObject_GetRef(obj, self, v_name, &propref);
+        if (err == jsFPropertyRef_E_FATAL)
+            return sii_false;
+        if (jsFPropertyRef_IsGetterSetter(&propref))
+            goto call_progressive;
+        v = jsFPropertyRef_Get(&propref, self);
+        if (jsFValue_Failed(v))
+            return sii_false;
+
+        if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+            if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MAX))) {
+                vv = jsFValue_NumberLongIntToValue(SII_JS_INT_MAX + 1, self);
+            } else {
+                vv = jsFValue_IncNumberInteger(v);
+            }
+        } else if (jsFValue_IsPrimitive(v)) {
+            if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+                v = jsFValue_PrimitiveToNumber(v, self);
+                if (jsFValue_Failed(v))
+                    return sii_false;
+            }
+            vv = jsFState_IncNumber(self, v);
+        } else {
+            goto call_progressive;
+        }
+        if (jsFValue_Failed(vv))
+            return sii_false;
+
+        jsFState_SetVarSlot(self, in_dest, v);
+        return jsFPropertyRef_Put(&propref, self, vv);
+    }
+ call_progressive:
+     @changecontext jsFState_DoCallIncDecPropProgressive(self, in_dest, v_obj, v_name, sii_true, sii_true);
+}
+
+/** instruction
+ *  PostDec in_dest:s k dummy:i
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_this, v, vv;
+    jsFPropertyRef propref;
+
+    (void)dummy; /* Dummy operand. */
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k); SII_ASSERT(jsFValue_IsString(v_name));
+    if (!jsFScopeChain_GetRef(&ctx->fScopeChain, self, v_name, &propref))
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        v_this = jsFValue_ValueOfObject(jsFPropertyRef_QueryTargetObject(&propref));
+        goto call_progressive;
+    }
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MIN))) {
+            vv = jsFValue_NumberLongIntToValue(SII_JS_INT_MIN - 1, self);
+        } else {
+            vv = jsFValue_DecNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        vv = jsFState_DecNumber(self, v);
+    } else {
+        v_this = jsFValue_ValueOfNull();
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(vv))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    return jsFPropertyRef_Put(&propref, self, vv);
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecProgressive(self, in_dest, v_name, v_this, sii_true, sii_false);
+}
+
+/** instruction
+ *  PostDecVarSlot in_dest:s s
+ *      maychangecontext
+ */
+{
+    jsFValue v, vv;
+
+    v = jsFState_GetVarSlot(self, in_s);
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MIN))) {
+            vv = jsFValue_NumberLongIntToValue(SII_JS_INT_MIN - 1, self);
+        } else {
+            vv = jsFValue_DecNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        vv = jsFState_DecNumber(self, v);
+    } else {
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(vv))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    jsFState_SetVarSlot(self, in_s, vv);
+    return sii_true;
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecVarSlotProgressive(self, in_dest, v, in_s, sii_true, sii_false);
+}
+
+/** instruction
+ *  PostDecGlobal in_dest:s in_index:l k
+ *      maychangecontext
+ */
+{
+    jsFValue v, vv;
+
+    (void)in_k; /* Dummy operand. */
+
+    SII_ASSERT(ctx->fVariableObject == self->fGlobalObject);
+    v = jsFCellObject_GetByPropertyIndex(ctx->fVariableObject, in_index);
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MIN))) {
+            vv = jsFValue_NumberLongIntToValue(SII_JS_INT_MIN - 1, self);
+        } else {
+            vv = jsFValue_DecNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        vv = jsFState_DecNumber(self, v);
+    } else {
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(vv))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    jsFCellObject_PutByPropertyIndex(ctx->fVariableObject, in_index, vv);
+    return sii_true;
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecGlobalProgressive(self, in_dest, v, in_index, sii_true, sii_false);
+}
+
+/** instruction
+ *  PostDecPropK in_dest:s in_obj:s k
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_obj, v, vv;
+    jsFCellObject *obj_left;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    if (jsFValue_IsObject(v_obj)) {
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+        ++self->fStatistics.fPropertyAccessFrom.fPostDecPropK;
+#endif
+    } else {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+    }
+    SII_ASSERT(jsFValue_IsString(v_name)); SII_ASSERT(jsFValue_IsObject(v_obj));
+    obj_left = jsFValue_GetObject(v_obj);
+    err = jsFCellObject_GetRefK(obj_left, self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref))
+        goto call_progressive;
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MIN))) {
+            vv = jsFValue_NumberLongIntToValue(SII_JS_INT_MIN - 1, self);
+        } else {
+            vv = jsFValue_DecNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        vv = jsFState_DecNumber(self, v);
+    } else {
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(vv))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    return jsFPropertyRef_Put(&propref, self, vv);
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecPropProgressive(self, in_dest, v_obj, v_name, sii_true, sii_false);
+}
+
+/** instruction
+ *  PostDecProp in_dest:s in_obj:s in_propname:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_obj, v, vv;
+    jsFCellObject *obj;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+
+    v_name = jsFState_GetVarSlot(self, in_propname);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    if (jsFValue_IsObject(v_obj)) {
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+        ++self->fStatistics.fPropertyAccessFrom.fPostDecProp;
+#endif
+    } else {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+    }
+    obj = jsFValue_GetObject(v_obj);
+    if (jsFValue_IsPrimitive(v_name)) {
+        err = jsFCellObject_GetRef(obj, self, v_name, &propref);
+        if (err == jsFPropertyRef_E_FATAL)
+            return sii_false;
+        if (jsFPropertyRef_IsGetterSetter(&propref))
+            goto call_progressive;
+        v = jsFPropertyRef_Get(&propref, self);
+        if (jsFValue_Failed(v))
+            return sii_false;
+
+        if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+            if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MIN))) {
+                vv = jsFValue_NumberLongIntToValue(SII_JS_INT_MIN - 1, self);
+            } else {
+                vv = jsFValue_DecNumberInteger(v);
+            }
+        } else if (jsFValue_IsPrimitive(v)) {
+            if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+                v = jsFValue_PrimitiveToNumber(v, self);
+                if (jsFValue_Failed(v))
+                    return sii_false;
+            }
+            vv = jsFState_DecNumber(self, v);
+        } else {
+            goto call_progressive;
+        }
+        if (jsFValue_Failed(vv))
+            return sii_false;
+
+        jsFState_SetVarSlot(self, in_dest, v);
+        return jsFPropertyRef_Put(&propref, self, vv);
+    }
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecPropProgressive(self, in_dest, v_obj, v_name, sii_true, sii_false);
+}
+
+/** instruction
+ *  PreInc in_dest:s k dummy:i
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_this, v;
+    jsFPropertyRef propref;
+
+    (void)dummy; /* Dummy operand. */
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k); SII_ASSERT(jsFValue_IsString(v_name));
+    if (!jsFScopeChain_GetRef(&ctx->fScopeChain, self, v_name, &propref))
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        v_this = jsFValue_ValueOfObject(jsFPropertyRef_QueryTargetObject(&propref));
+        goto call_progressive;
+    }
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MAX))) {
+            v = jsFValue_NumberLongIntToValue(SII_JS_INT_MAX + 1, self);
+        } else {
+            v = jsFValue_IncNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        v = jsFState_IncNumber(self, v);
+    } else {
+        v_this = jsFValue_ValueOfNull();
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    return jsFPropertyRef_Put(&propref, self, v);
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecProgressive(self, in_dest, v_name, v_this, sii_false, sii_true);
+}
+
+/** instruction
+ *  PreIncVarSlot in_dest:s s
+ *      maychangecontext
+ */
+{
+    jsFValue v;
+
+    v = jsFState_GetVarSlot(self, in_s);
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MAX))) {
+            v = jsFValue_NumberLongIntToValue(SII_JS_INT_MAX + 1, self);
+        } else {
+            v = jsFValue_IncNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        v = jsFState_IncNumber(self, v);
+    } else {
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    jsFState_SetVarSlot(self, in_s, v);
+    return sii_true;
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecVarSlotProgressive(self, in_dest, v, in_s, sii_false, sii_true);
+}
+
+/** instruction
+ *  PreIncGlobal in_dest:s in_index:l k
+ *      maychangecontext
+ */
+{
+    jsFValue v;
+
+    (void)in_k; /* Dummy operand. */
+
+    SII_ASSERT(ctx->fVariableObject == self->fGlobalObject);
+    v = jsFCellObject_GetByPropertyIndex(ctx->fVariableObject, in_index);
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MAX))) {
+            v = jsFValue_NumberLongIntToValue(SII_JS_INT_MAX + 1, self);
+        } else {
+            v = jsFValue_IncNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        v = jsFState_IncNumber(self, v);
+    } else {
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    jsFCellObject_PutByPropertyIndex(ctx->fVariableObject, in_index, v);
+    return sii_true;
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecGlobalProgressive(self, in_dest, v, in_index, sii_false, sii_true);
+}
+
+/** instruction
+ *  PreIncPropK in_dest:s in_obj:s k
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_obj, v;
+    jsFCellObject *obj_left;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    if (jsFValue_IsObject(v_obj)) {
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+        ++self->fStatistics.fPropertyAccessFrom.fPreIncPropK;
+#endif
+    } else {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+    }
+    SII_ASSERT(jsFValue_IsString(v_name)); SII_ASSERT(jsFValue_IsObject(v_obj));
+    obj_left = jsFValue_GetObject(v_obj);
+    err = jsFCellObject_GetRefK(obj_left, self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref))
+        goto call_progressive;
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MAX))) {
+            v = jsFValue_NumberLongIntToValue(SII_JS_INT_MAX + 1, self);
+        } else {
+            v = jsFValue_IncNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        v = jsFState_IncNumber(self, v);
+    } else {
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    return jsFPropertyRef_Put(&propref, self, v);
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecPropProgressive(self, in_dest, v_obj, v_name, sii_false, sii_true);
+}
+
+/** instruction
+ *  PreIncProp in_dest:s in_obj:s in_propname:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_obj, v;
+    jsFCellObject *obj;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+
+    v_name = jsFState_GetVarSlot(self, in_propname);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    if (jsFValue_IsObject(v_obj)) {
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+        ++self->fStatistics.fPropertyAccessFrom.fPreIncProp;
+#endif
+    } else {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+    }
+    obj = jsFValue_GetObject(v_obj);
+    if (jsFValue_IsPrimitive(v_name)) {
+        err = jsFCellObject_GetRef(obj, self, v_name, &propref);
+        if (err == jsFPropertyRef_E_FATAL)
+            return sii_false;
+        if (jsFPropertyRef_IsGetterSetter(&propref))
+            goto call_progressive;
+        v = jsFPropertyRef_Get(&propref, self);
+        if (jsFValue_Failed(v))
+            return sii_false;
+
+        if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+            if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MAX))) {
+                v = jsFValue_NumberLongIntToValue(SII_JS_INT_MAX + 1, self);
+            } else {
+                v = jsFValue_IncNumberInteger(v);
+            }
+        } else if (jsFValue_IsPrimitive(v)) {
+            if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+                v = jsFValue_PrimitiveToNumber(v, self);
+                if (jsFValue_Failed(v))
+                    return sii_false;
+            }
+            v = jsFState_IncNumber(self, v);
+        } else {
+            goto call_progressive;
+        }
+        if (jsFValue_Failed(v))
+            return sii_false;
+
+        jsFState_SetVarSlot(self, in_dest, v);
+        return jsFPropertyRef_Put(&propref, self, v);
+    }
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecPropProgressive(self, in_dest, v_obj, v_name, sii_false, sii_true);
+}
+
+/** instruction
+ *  PreDec in_dest:s k dummy:i
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_this, v;
+    jsFPropertyRef propref;
+
+    (void)dummy; /* Dummy operand. */
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k); SII_ASSERT(jsFValue_IsString(v_name));
+    if (!jsFScopeChain_GetRef(&ctx->fScopeChain, self, v_name, &propref))
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref)) {
+        v_this = jsFValue_ValueOfObject(jsFPropertyRef_QueryTargetObject(&propref));
+        goto call_progressive;
+    }
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MIN))) {
+            v = jsFValue_NumberLongIntToValue(SII_JS_INT_MIN - 1, self);
+        } else {
+            v = jsFValue_DecNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        v = jsFState_DecNumber(self, v);
+    } else {
+        v_this = jsFValue_ValueOfNull();
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    return jsFPropertyRef_Put(&propref, self, v);
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecProgressive(self, in_dest, v_name, v_this, sii_false, sii_false);
+}
+
+/** instruction
+ *  PreDecVarSlot in_dest:s s
+ *      maychangecontext
+ */
+{
+    jsFValue v;
+
+    v = jsFState_GetVarSlot(self, in_s);
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MIN))) {
+            v = jsFValue_NumberLongIntToValue(SII_JS_INT_MIN - 1, self);
+        } else {
+            v = jsFValue_DecNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        v = jsFState_DecNumber(self, v);
+    } else {
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    jsFState_SetVarSlot(self, in_s, v);
+    return sii_true;
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecVarSlotProgressive(self, in_dest, v, in_s, sii_false, sii_false);
+}
+
+/** instruction
+ *  PreDecGlobal in_dest:s in_index:l k
+ *      maychangecontext
+ */
+{
+    jsFValue v;
+
+    (void)in_k; /* Dummy operand. */
+
+    SII_ASSERT(ctx->fVariableObject == self->fGlobalObject);
+    v = jsFCellObject_GetByPropertyIndex(ctx->fVariableObject, in_index);
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MIN))) {
+            v = jsFValue_NumberLongIntToValue(SII_JS_INT_MIN - 1, self);
+        } else {
+            v = jsFValue_DecNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        v = jsFState_DecNumber(self, v);
+    } else {
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    jsFCellObject_PutByPropertyIndex(ctx->fVariableObject, in_index, v);
+    return sii_true;
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecGlobalProgressive(self, in_dest, v, in_index, sii_false, sii_false);
+}
+
+/** instruction
+ *  PreDecPropK in_dest:s in_obj:s k
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_obj, v;
+    jsFCellObject *obj_left;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    if (jsFValue_IsObject(v_obj)) {
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+        ++self->fStatistics.fPropertyAccessFrom.fPreDecPropK;
+#endif
+    } else {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+    }
+    SII_ASSERT(jsFValue_IsString(v_name)); SII_ASSERT(jsFValue_IsObject(v_obj));
+    obj_left = jsFValue_GetObject(v_obj);
+    err = jsFCellObject_GetRefK(obj_left, self, v_name, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref))
+        goto call_progressive;
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MIN))) {
+            v = jsFValue_NumberLongIntToValue(SII_JS_INT_MIN - 1, self);
+        } else {
+            v = jsFValue_DecNumberInteger(v);
+        }
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        v = jsFState_DecNumber(self, v);
+    } else {
+        goto call_progressive;
+    }
+    if (jsFValue_Failed(v))
+        return sii_false;
+
+    jsFState_SetVarSlot(self, in_dest, v);
+    return jsFPropertyRef_Put(&propref, self, v);
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecPropProgressive(self, in_dest, v_obj, v_name, sii_false, sii_false);
+}
+
+/** instruction
+ *  PreDecProp in_dest:s in_obj:s in_propname:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_name, v_obj, v;
+    jsFCellObject *obj;
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+
+    v_name = jsFState_GetVarSlot(self, in_propname);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    if (jsFValue_IsObject(v_obj)) {
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+        ++self->fStatistics.fPropertyCacheNNotExistingMisses;
+        ++self->fStatistics.fPropertyAccessFrom.fPreDecProp;
+#endif
+    } else {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+    }
+    obj = jsFValue_GetObject(v_obj);
+    if (jsFValue_IsPrimitive(v_name)) {
+        err = jsFCellObject_GetRef(obj, self, v_name, &propref);
+        if (err == jsFPropertyRef_E_FATAL)
+            return sii_false;
+        if (jsFPropertyRef_IsGetterSetter(&propref))
+            goto call_progressive;
+        v = jsFPropertyRef_Get(&propref, self);
+        if (jsFValue_Failed(v))
+            return sii_false;
+
+        if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+            if (jsFValue_EqualNumberInteger(v, jsFValue_ValueOfNumberInteger(SII_JS_INT_MIN))) {
+                v = jsFValue_NumberLongIntToValue(SII_JS_INT_MIN - 1, self);
+            } else {
+                v = jsFValue_DecNumberInteger(v);
+            }
+        } else if (jsFValue_IsPrimitive(v)) {
+            if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+                v = jsFValue_PrimitiveToNumber(v, self);
+                if (jsFValue_Failed(v))
+                    return sii_false;
+            }
+            v = jsFState_DecNumber(self, v);
+        } else {
+            goto call_progressive;
+        }
+        if (jsFValue_Failed(v))
+            return sii_false;
+
+        jsFState_SetVarSlot(self, in_dest, v);
+        return jsFPropertyRef_Put(&propref, self, v);
+    }
+
+ call_progressive:
+    @changecontext jsFState_DoCallIncDecPropProgressive(self, in_dest, v_obj, v_name, sii_false, sii_false);
+}
+
+/** instruction
+ *  DelLocal in_dest:s in_index:l
+ *      neverfail
+ */
+{
+    (void)in_index; /* Supress unused warning. `in_index' is needed for instruction symmetricity. */
+
+    /* Every local variable has attribute DONTDELETE. */
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBooleanFalse());
+}
+
+/** instruction
+ *  Del in_dest:s k
+ *      neverfail
+ */
+{
+    jsFValue name;
+    sii_bool r;
+
+    name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k); SII_ASSERT(jsFValue_IsString(name));
+    r = jsFScopeChain_DeleteVariable(&ctx->fScopeChain, self, name);
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBoolean(r));
+}
+
+/** instruction
+ *  DelPropK in_dest:s in_obj:s k
+ */
+{
+    jsFValue v_obj, v_name;
+    sii_bool r;
+
+    v_name = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+
+    if (!jsFValue_IsObject(v_obj)) {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+    }
+    SII_ASSERT(jsFValue_IsString(v_name)); SII_ASSERT(jsFValue_IsObject(v_obj));
+    if (!jsFCellObject_Delete(jsFValue_GetObject(v_obj), self, v_name, &r))
+        return sii_false;
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBoolean(r));
+    return sii_true;
+}
+
+/** instruction
+ *  DelProp in_dest:s in_obj:s in_propname:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_obj, v_propname, v;
+
+    v_propname = jsFState_GetVarSlot(self, in_propname);
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+
+    v_obj = jsFValue_ToObject(v_obj, self);
+    if (jsFValue_Failed(v_obj))
+        return sii_false;
+    SII_ASSERT(jsFValue_IsObject(v_obj));
+
+    if (jsFValue_IsPrimitive(v_propname)) {
+        v = jsFState_DelPropPrimitive(self, v_obj, v_propname);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    SII_ASSERT(jsFValue_IsObject(v_propname));
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoDelPropProgressive);
+    jsFState_PushValue(self, v_obj); /* this */
+    jsFState_PushValue(self, v_propname);
+    @changecontext jsFState_DoCall(self, 1);
+}
+
+/** instruction
+ *  Typeof in_dest:s in_exp:s
+ *      neverfail
+ */
+{
+    jsFValue v;
+
+    v = jsFState_GetVarSlot(self, in_exp);
+    v = jsFState_Typeof(self, v); SII_ASSERT(!jsFValue_Failed(v));
+    jsFState_SetVarSlot(self, in_dest, v);
+}
+
+/** instruction
+ *  TypeofIdent in_dest:s k
+ *      maychangecontext
+ */
+{
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+    jsFValue v_propname, v;
+
+    if (!jsFState_MakeContextReferable(self, ctx))
+        return sii_false;
+    v_propname = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k); SII_ASSERT(jsFValue_IsString(v_propname));
+    err = jsFScopeChain_ResolveIdentifier(&ctx->fScopeChain, self, v_propname, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref))
+        goto call_progressive;
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+    v = jsFState_Typeof(self, v); SII_ASSERT(!jsFValue_Failed(v));
+    jsFState_SetVarSlot(self, in_dest, v);
+    return sii_true;
+
+ call_progressive:
+    @changecontext jsFState_DoCallTypeofIdentProgressive(self, in_dest, v_propname);
+}
+
+/** instruction
+ *  TypeofPropK in_dest:s in_obj:s k i
+ *      maychangecontext
+ */
+{
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+    jsFValue v_obj, v_propname, v;
+
+    (void)in_i; /* in_i is needed. */
+
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    v_propname = jsFCellFunctionLambda_Constant(ctx->fFunction, in_k); SII_ASSERT(jsFValue_IsString(v_propname));
+    if (!jsFValue_IsObject(v_obj)) {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+    }
+    err = jsFCellObject_GetRefK(jsFValue_GetObject(v_obj), self, v_propname, &propref);
+    if (err == jsFPropertyRef_E_FATAL)
+        return sii_false;
+    if (jsFPropertyRef_IsGetterSetter(&propref))
+        goto call_progressive;
+    v = jsFPropertyRef_Get(&propref, self);
+    if (jsFValue_Failed(v))
+        return sii_false;
+    v = jsFState_Typeof(self, v); SII_ASSERT(!jsFValue_Failed(v));
+    jsFState_SetVarSlot(self, in_dest, v);
+    return sii_true;
+
+ call_progressive:
+    @changecontext jsFState_DoCallTypeofPropProgressive(self, in_dest, v_obj, v_propname);
+}
+
+/** instruction
+ *  TypeofProp in_dest:s in_obj:s in_propname:s
+ *      maychangecontext
+ */
+{
+    jsFPropertyRef_EError err;
+    jsFPropertyRef propref;
+    jsFValue v_obj, v_propname, v;
+
+    v_obj = jsFState_GetVarSlot(self, in_obj);
+    v_propname = jsFState_GetVarSlot(self, in_propname);
+    if (!jsFValue_IsObject(v_obj)) {
+        v_obj = jsFValue_ToObject(v_obj, self);
+        if (jsFValue_Failed(v_obj))
+            return sii_false;
+    }
+    if (jsFValue_IsPrimitive(v_propname)) {
+        err = jsFCellObject_GetRef(jsFValue_GetObject(v_obj), self, v_propname, &propref);
+        if (err == jsFPropertyRef_E_FATAL)
+            return sii_false;
+        if (jsFPropertyRef_IsGetterSetter(&propref))
+            goto call_progressive;
+        v = jsFPropertyRef_Get(&propref, self);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        v = jsFState_Typeof(self, v); SII_ASSERT(!jsFValue_Failed(v));
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+    SII_ASSERT(jsFValue_IsObject(v_propname));
+
+ call_progressive:
+    @changecontext jsFState_DoCallTypeofPropProgressive(self, in_dest, v_obj, v_propname);
+}
+
+/** instruction
+ *  ToNumber in_dest:s in_value:s
+ *      maychangecontext
+ */
+{
+    jsFValue v;
+
+    v = jsFState_GetVarSlot(self, in_value);
+
+    if (jsFValue_IsNumber(v)) { /* peephole optimization */
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v)) {
+        v = jsFValue_PrimitiveToNumber(v, self);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoToNumberProgressive);
+    jsFState_PushValue(self, v);
+    @changecontext jsFState_DoCall(self, 0);
+}
+
+/** instruction
+ *  ChangeSign in_dest:s in_value:s
+ *      maychangecontext
+ */
+{
+    jsFValue v;
+
+    v = jsFState_GetVarSlot(self, in_value);
+
+    if (jsFValue_IsNumber(v)) { /* peephole optimization */ /* Ugh!: Which of the condition is better, Number or NumberInteger? */
+        v = jsFState_ChangeSignNumber(self, v);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v)) {
+        v = jsFValue_PrimitiveToNumber(v, self);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        v = jsFState_ChangeSignNumber(self, v);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoChangeSignProgressive);
+    jsFState_PushValue(self, v);  /* this */
+    @changecontext jsFState_DoCall(self, 0);
+}
+
+/** instruction
+ *  BitNot in_dest:s in_value:s
+ *      maychangecontext
+ */
+{
+    jsFValue v;
+
+    v = jsFState_GetVarSlot(self, in_value);
+    if (jsFValue_IsNumberInteger(v)) { /* peephole optimization */
+        v = jsFValue_BitNotNumberInteger(v); SII_ASSERT(jsFValue_IsNumberInteger(v));
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v)) {
+        if (!(jsFValue_IsNumberDouble(v) || jsFValue_IsNumberSpecial(v))) {
+            v = jsFValue_PrimitiveToNumber(v, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        }
+        v = jsFState_BitNotNumber(self, v);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoBitNotProgressive);
+    jsFState_PushValue(self, v);  /* this */
+    @changecontext jsFState_DoCall(self, 0);
+}
+
+/** instruction
+ *  LogicalNot in_dest:s in_value:s
+ *      neverfail
+ */
+/* 11.4.9 Logical NOT Operator ( ! ) */
+{
+    jsFValue v;
+
+    v = jsFState_GetVarSlot(self, in_value);
+    if (jsFValue_IsBoolean(v)) {
+        v = jsFValue_IsBooleanTrue(v) ? jsFValue_ValueOfBooleanFalse() : jsFValue_ValueOfBooleanTrue();
+    } else {
+        v = jsFValue_ValueOfBoolean(!jsFValue_BooleanValueOf(v));
+    }
+    jsFState_SetVarSlot(self, in_dest, v);
+}
+
+/** instruction
+ *  Mul in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumber(v_left) && jsFValue_IsNumber(v_right)) { /* peephole optimization */
+        v = jsFState_MulNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v)) {
+            return sii_false;
+        }
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        if (!jsFValue_IsNumber(v_left)) {
+            v_left = jsFValue_PrimitiveToNumber(v_left, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        }
+        if (!jsFValue_IsNumber(v_right)) {
+            v_right = jsFValue_PrimitiveToNumber(v_right, self);
+            if (jsFValue_Failed(v_right))
+                return sii_false;
+        }
+        v = jsFState_MulNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoMulProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  Div in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumber(v_left) && jsFValue_IsNumber(v_right)) { /* peephole optimization */
+        v = jsFState_DivNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v)) {
+            return sii_false;
+        }
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        if (!jsFValue_IsNumber(v_left)) {
+            v_left = jsFValue_PrimitiveToNumber(v_left, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        }
+        if (!jsFValue_IsNumber(v_right)) {
+            v_right = jsFValue_PrimitiveToNumber(v_right, self);
+            if (jsFValue_Failed(v_right))
+                return sii_false;
+        }
+        v = jsFState_DivNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoDivProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  Mod in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumber(v_left) && jsFValue_IsNumber(v_right)) { /* peephole optimization */
+        v = jsFState_ModNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v)) {
+            return sii_false;
+        }
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        if (!jsFValue_IsNumber(v_left)) {
+            v_left = jsFValue_PrimitiveToNumber(v_left, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        }
+        if (!jsFValue_IsNumber(v_right)) {
+            v_right = jsFValue_PrimitiveToNumber(v_right, self);
+            if (jsFValue_Failed(v_right))
+                return sii_false;
+        }
+        v = jsFState_ModNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoModProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  Add in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+    sii_int i_left, i_right, i;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) { /* peephole optimization */
+        i_left = jsFValue_GetNumberInteger(v_left);
+        i_right = jsFValue_GetNumberInteger(v_right);
+        i =  i_left + i_right;
+        if (i < SII_JS_INT_MIN || i > SII_JS_INT_MAX) {
+            v = jsFValue_NumberLongIntToValue(i, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        } else {
+            v = jsFValue_ValueOfNumberInteger(i); /* never fail */
+        }
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsNumber(v_left) && jsFValue_IsNumber(v_right)) {
+        v = jsFState_AddNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        v = jsFState_AddPrimitive(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoAddProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  Sub in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+    sii_int i_left, i_right, i;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) { /* peephole optimization */
+        i_left = jsFValue_GetNumberInteger(v_left);
+        i_right = jsFValue_GetNumberInteger(v_right);
+        i = i_left - i_right;
+        if (i < SII_JS_INT_MIN || i > SII_JS_INT_MAX) {
+            v = jsFValue_NumberLongIntToValue(i, self);
+            if (jsFValue_Failed(v))
+                return sii_false;
+        } else {
+            v = jsFValue_ValueOfNumberInteger(i); /* never fail */
+        }
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsNumber(v_left) && jsFValue_IsNumber(v_right)) {
+        v = jsFState_SubNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        if (!jsFValue_IsNumber(v_left)) {
+            v_left = jsFValue_PrimitiveToNumber(v_left, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        }
+        if (!jsFValue_IsNumber(v_right)) {
+            v_right = jsFValue_PrimitiveToNumber(v_right, self);
+            if (jsFValue_Failed(v_right))
+                return sii_false;
+        }
+        v = jsFState_SubNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoSubProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  LShift in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumber(v_left) && jsFValue_IsNumber(v_right)) { /* peephole optimization */
+        v = jsFState_LShiftNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v)) {
+            return sii_false;
+        }
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        if (!jsFValue_IsNumber(v_left)) {
+            v_left = jsFValue_PrimitiveToNumber(v_left, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        }
+        if (!jsFValue_IsNumber(v_right)) {
+            v_right = jsFValue_PrimitiveToNumber(v_right, self);
+            if (jsFValue_Failed(v_right))
+                return sii_false;
+        }
+        v = jsFState_LShiftNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoLShiftProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  RShift in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+    sii_word un;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) { /* peephole optimization */
+        un = sii_numeric_cast(sii_word, jsFValue_GetNumberInteger(v_right)) & jsFState_SHIFT_MASK;
+        v = jsFValue_RShiftNumberInteger(v_left, un); SII_ASSERT(jsFValue_IsNumberInteger(v));
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        if (!jsFValue_IsNumber(v_left)) {
+            v_left = jsFValue_PrimitiveToNumber(v_left, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        }
+        if (!jsFValue_IsNumber(v_right)) {
+            v_right = jsFValue_PrimitiveToNumber(v_right, self);
+            if (jsFValue_Failed(v_right))
+                return sii_false;
+        }
+        v = jsFState_RShiftNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoRShiftProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  URShift in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumber(v_left) && jsFValue_IsNumber(v_right)) { /* peephole optimization */
+        v = jsFState_URShiftNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v)) {
+            return sii_false;
+        }
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        if (!jsFValue_IsNumber(v_left)) {
+            v_left = jsFValue_PrimitiveToNumber(v_left, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        }
+        if (!jsFValue_IsNumber(v_right)) {
+            v_right = jsFValue_PrimitiveToNumber(v_right, self);
+            if (jsFValue_Failed(v_right))
+                return sii_false;
+        }
+        v = jsFState_URShiftNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoURShiftProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  Less in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) { /* peephole optimization */
+        v = jsFValue_ValueOfBoolean(jsFValue_LessNumberInteger(v_left, v_right)); SII_ASSERT(jsFValue_IsBoolean(v));
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        v = jsFValue_ComparePrimitiveLess(v_left, self, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoLessProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  Greater in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) { /* peephole optimization */
+        v = jsFValue_ValueOfBoolean(jsFValue_LessNumberInteger(v_right, v_left)); SII_ASSERT(jsFValue_IsBoolean(v));
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        v = jsFValue_ComparePrimitiveLess(v_right, self, v_left);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoGreaterProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  LessEq in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) { /* peephple optimization */
+        v = jsFValue_ValueOfBoolean(jsFValue_LessEqNumberInteger(v_left, v_right)); SII_ASSERT(jsFValue_IsBoolean(v));
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        v = jsFValue_ComparePrimitiveLessEq(v_left, self, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoLessEqProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  GreaterEq in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) { /* peephole optimization */
+        v = jsFValue_ValueOfBoolean(jsFValue_LessEqNumberInteger(v_right, v_left)); SII_ASSERT(jsFValue_IsBoolean(v));
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        v = jsFValue_ComparePrimitiveLessEq(v_right, self, v_left);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoGreaterEqProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  Instanceof in_dest:s in_left:s in_right:s
+ */
+{
+    jsFValue v_obj, v_func;
+    sii_bool result;
+    jsFCellObject *error;
+
+    /* 11.8.6 The instanceof operator */
+
+    v_func = jsFState_GetVarSlot(self, in_right);
+    if (!jsFValue_IsObject(v_func))
+        goto exception_exit;
+    v_obj = jsFState_GetVarSlot(self, in_left);
+
+    if (!jsFCellObject_HasInstance(jsFValue_GetObject(v_func), self, v_obj, &result))
+        return sii_false;
+    jsFState_SetVarSlot(in_js, in_dest, jsFValue_ValueOfBoolean(result));
+    return sii_true;
+
+ exception_exit:
+    error = jsFState_NewCellTypeErrorObject(self, SII_VCID_JSERRMSGID_TypeError_InvalidInstanceofOperand, sii_nil);
+    if (!error)
+        return sii_false;
+    jsFState_SwitchToStackModeForException(self);
+    jsFState_PushObject(self, error);
+    return sii_false;
+}
+
+/** instruction
+ *  In in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_obj, v_str;
+    jsFCellObject *error;
+    jsFPropertyRef_EError r;
+
+    /* 11.8.7 The in operator */
+    /* 8.6.2.4 [[HasProperty]] (P)*/
+
+    v_obj = jsFState_GetVarSlot(self, in_right);
+    if (!jsFValue_IsObject(v_obj)) {
+        error = jsFState_NewCellTypeErrorObject(self, SII_VCID_JSERRMSGID_TypeError_InvalidInOperand, sii_nil);
+        if (!error)
+            return sii_false;
+        jsFState_SwitchToStackModeForException(self);
+        jsFState_PushObject(self, error);
+        return sii_false;
+    }
+
+    v_str = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsPrimitive(v_str)) {
+        if (!jsFValue_IsString(v_str)) {
+            v_str = jsFValue_PrimitiveToString(v_str, self);
+            if (jsFValue_Failed(v_str))
+                return sii_false;
+        }
+        r = jsFCellObject_HasProperty(jsFValue_GetObject(v_obj), self, v_str);
+        if (r == jsFPropertyRef_E_FATAL)
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBoolean(r == jsFPropertyRef_E_FOUND));
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoInProgressive);
+    jsFState_PushValue(self, v_obj);  /* this */
+    jsFState_PushValue(self, v_str);
+    @changecontext jsFState_DoCall(self, 1);
+}
+
+/** instruction
+ *  Equal in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right;
+    sii_bool eq;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) { /* peephole optimization */
+        eq = jsFValue_EqualNumberInteger(v_left, v_right);
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        if (!jsFState_EqualPrimitive(self, v_left, v_right, &eq))
+            return sii_false;
+    } else if (jsFValue_IsObject(v_left) && jsFValue_IsObject(v_right)) {
+        /* [Object] == [Object] */
+        eq = jsFState_EqualObject(self, jsFValue_GetObject(v_left), jsFValue_GetObject(v_right));
+    } else {
+        /* Either left or right is an object */
+
+        if (jsFValue_IsBoolean(v_left)) {
+            v_left = jsFValue_PrimitiveToNumber(v_left, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        } else if (jsFValue_IsBoolean(v_right)) {
+            v_right = jsFValue_PrimitiveToNumber(v_right, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        }
+
+        if (jsFValue_IsString(v_left) || jsFValue_IsNumber(v_left) || jsFValue_IsString(v_right) || jsFValue_IsNumber(v_right)) {
+            jsFState_PrepareCallByStack(self, in_dest);
+            jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoEqualProgressive);
+            jsFState_PushNull(self); /* this : null is same as Global Object */
+            jsFState_PushValue(self, v_left);
+            jsFState_PushValue(self, v_right);
+            @changecontext jsFState_DoCall(self, 2);
+        } else {
+            jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBooleanFalse());
+            return sii_true;
+        }
+    }
+
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBoolean(eq));
+    return sii_true;
+}
+
+/** instruction
+ *  NotEqual in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right;
+    sii_bool eq;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) { /* peephole optimization */
+        eq = jsFValue_EqualNumberInteger(v_left, v_right);
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        if (!jsFState_EqualPrimitive(self, v_left, v_right, &eq))
+            return sii_false;
+    } else if (jsFValue_IsObject(v_left) && jsFValue_IsObject(v_right)) {
+        /* [Object] == [Object] */
+        eq = (jsFValue_GetCell(v_left) == jsFValue_GetCell(v_right));
+    } else {
+        /* Either left or right is an object */
+
+        if (jsFValue_IsBoolean(v_left)) {
+            v_left = jsFValue_PrimitiveToNumber(v_left, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        } else if (jsFValue_IsBoolean(v_right)) {
+            v_right = jsFValue_PrimitiveToNumber(v_right, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        }
+
+        if (jsFValue_IsString(v_left) || jsFValue_IsNumber(v_left) || jsFValue_IsString(v_right) || jsFValue_IsNumber(v_right)) {
+            jsFState_PrepareCallByStack(self, in_dest);
+            jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoNotEqualProgressive);
+            jsFState_PushNull(self); /* this : null is same as Global Object */
+            jsFState_PushValue(self, v_left);
+            jsFState_PushValue(self, v_right);
+            @changecontext jsFState_DoCall(self, 2);
+        } else {
+            jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBooleanTrue());
+            return sii_true;
+        }
+    }
+
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBoolean(!eq));
+    return sii_true;
+}
+
+/** instruction
+ *  StrictEqual in_dest:s in_left:s in_right:s
+ *      neverfail
+ */
+{
+    jsFValue v_left, v_right;
+    sii_bool eq;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+
+    eq = jsFState_StrictEqualValue(self, v_left, v_right);
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBoolean(eq));
+}
+
+/** instruction
+ *  StrictNotEqual in_dest:s in_left:s in_right:s
+ *      neverfail
+ */
+{
+    jsFValue v_left, v_right;
+    sii_bool eq;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+
+    eq = jsFState_StrictEqualValue(self, v_left, v_right);
+    jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBoolean(!eq));
+}
+
+/** instruction
+ *  BitAnd in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) { /* peephole optimization */
+        v = jsFValue_BitAndNumberInteger(v_left, v_right); SII_ASSERT(jsFValue_IsNumberInteger(v));
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        if (!jsFValue_IsNumber(v_left)) {
+            v_left = jsFValue_PrimitiveToNumber(v_left, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        }
+        if (!jsFValue_IsNumber(v_right)) {
+            v_right = jsFValue_PrimitiveToNumber(v_right, self);
+            if (jsFValue_Failed(v_right))
+                return sii_false;
+        }
+        v = jsFState_BitAndNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoBitAndProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  BitXor in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) { /* peephole optimization */
+        v = jsFValue_BitXorNumberInteger(v_left, v_right); SII_ASSERT(jsFValue_IsNumberInteger(v));
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        if (!jsFValue_IsNumber(v_left)) {
+            v_left = jsFValue_PrimitiveToNumber(v_left, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        }
+        if (!jsFValue_IsNumber(v_right)) {
+            v_right = jsFValue_PrimitiveToNumber(v_right, self);
+            if (jsFValue_Failed(v_right))
+                return sii_false;
+        }
+        v = jsFState_BitXorNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoBitXorProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  BitOr in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ */
+{
+    jsFValue v_left, v_right, v;
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) { /* peephole optimization */
+        v = jsFValue_BitOrNumberInteger(v_left, v_right); SII_ASSERT(jsFValue_IsNumberInteger(v));
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        if (!jsFValue_IsNumber(v_left)) {
+            v_left = jsFValue_PrimitiveToNumber(v_left, self);
+            if (jsFValue_Failed(v_left))
+                return sii_false;
+        }
+        if (!jsFValue_IsNumber(v_right)) {
+            v_right = jsFValue_PrimitiveToNumber(v_right, self);
+            if (jsFValue_Failed(v_right))
+                return sii_false;
+        }
+        v = jsFState_BitOrNumber(self, v_left, v_right);
+        if (jsFValue_Failed(v))
+            return sii_false;
+        jsFState_SetVarSlot(self, in_dest, v);
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoBitOrProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 2);
+}
+
+/** instruction
+ *  TraceEnterFunction s
+ *      neverfail
+ */
+{
+#ifdef SII_CONFIG_JS_USE_TRACE
+    jsFValue v_function;
+
+    v_function = jsFState_GetVarSlot(self, in_s);
+    if (jsFValue_IsObject(v_function) && jsFCellObject_ImplementsCall(jsFValue_GetObject(v_function))) {
+        /* If this condition holds, the following CALL throws an exception, so EXIT_FUNCTION is never called */
+        (*self->fTraceProc)(self, jsFTrace_EVENT_ENTER_FUNCTION, v_function);
+    }
+#endif
+}
+
+/** instruction
+ *  TraceExitFunction
+ *      neverfail
+ */
+{
+#ifdef SII_CONFIG_JS_USE_TRACE
+    SII_ASSERT(self->fTraceProc);
+    (*self->fTraceProc)(self, jsFTrace_EVENT_EXIT_FUNCTION, jsFValue_ValueOfVoid());
+#endif
+}
+
+/* Super Instructions */
+
+/** instruction
+ *  LessAndJumpFalse in_newpc:pc in_dest:s in_left:s in_right:s
+ *      maychangecontext
+ *      checkescapecondition
+ */
+/* pc must be the first argument */
+{
+    jsFValue v_left, v_right, v_ret;
+    sii_bool ret;
+
+#ifdef SII_CONFIG_JS_USE_STATISTICS
+    ++self->fStatistics.fInstructionFusion.fLessAndJumpFalse;
+#endif
+
+    v_right = jsFState_GetVarSlot(self, in_right);
+    v_left = jsFState_GetVarSlot(self, in_left);
+    if (jsFValue_IsNumberInteger(v_left) && jsFValue_IsNumberInteger(v_right)) {
+        ret = jsFValue_LessNumberInteger(v_left, v_right);
+        jsFState_SetVarSlot(self, in_dest, jsFValue_ValueOfBoolean(ret));
+        if (!ret)
+            self->fPC = in_newpc;
+        return sii_true;
+    } else if (jsFValue_IsPrimitive(v_left) && jsFValue_IsPrimitive(v_right)) {
+        v_ret = jsFValue_ComparePrimitiveLess(v_left, self, v_right);
+        if (jsFValue_Failed(v_ret))
+            return sii_false;
+        SII_ASSERT(jsFValue_IsBoolean(v_ret));
+        jsFState_SetVarSlot(self, in_dest, v_ret);
+        if (jsFValue_IsBooleanFalse(v_ret))
+            self->fPC = in_newpc;
+        return sii_true;
+    }
+
+    jsFState_PrepareCallByStack(self, in_dest);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoJumpFalseAfterProgressiveCallProgressive);
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushNumberInteger(self, in_newpc);
+    jsFState_PushObject(self, jsFState_GlobalStock(self)->fDoLessProgressive); /* comapare function */
+    jsFState_PushNull(self); /* this : null is same as Global Object */
+    jsFState_PushValue(self, v_left);
+    jsFState_PushValue(self, v_right);
+    @changecontext jsFState_DoCall(self, 5);
+}
+
+/* Code fusion rules */
+
+/** fusion
+ * JumpFalse in_newpc:pc in_cond:s
+ */
+{
+    @match Less in_dest:s in_left:s in_right:s;
+    {
+        if (in_cond == in_dest) {
+            @drop;
+			#ifdef SII_CONFIG_JS_DEBUG
+            @vmcode LessAndJumpFalse $ in_node $ in_newpc $ in_dest $ in_left $ in_right;
+			#else /*SII_CONFIG_JS_DEBUG*/
+            @vmcode LessAndJumpFalse $ in_newpc $ in_dest $ in_left $ in_right;
+			#endif /*SII_CONFIG_JS_DEBUG*/
+			
+        }
+    }
+}
+
+/** fusion
+ * ChangeSign in_dest:s in_src:s
+ */
+{
+    @match LoadInt in_dest1:s in_n:i;
+    {
+        if (in_dest1 == in_src && in_n > 0 && -in_n >= SII_JS_INT_MIN) {
+            @drop;
+            #ifdef SII_CONFIG_JS_DEBUG
+            @vmcode LoadInt $ in_node $ in_dest $ - in_n;
+            #else
+            @vmcode LoadInt $ in_dest $ - in_n;
+            #endif
+        }
+    }
+}
+

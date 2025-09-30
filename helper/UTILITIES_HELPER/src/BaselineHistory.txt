@@ -1,0 +1,436 @@
+/** @page Baseline Historycqlist List of CQs
+ * This page provides information about all the Baselines. Baseline
+ * information contains -
+ * Baseline Name, 
+ * CQs fixed in this baseline,
+ * Date on  which Baseline is created,
+ * Description of the Baseline.
+ *
+ *
+@verbatim
+/**
+ ******************************************************************************
+ * Baseline F66.2.REL
+ * CQ 1492201 
+ * Date 07-Nov-13
+ * Description: MSCQ1492201 : Removing Klockwork warnings
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F66.1.REL
+ * CQ 1755201 
+ * Date 25-Oct-13
+ * Description: MSCQ1755201 : Compilation errors because of off64_t not defined in utils_large_file_handling_lnx.c
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F66.0.REL
+ * CQ 1755201 
+ * Date 17-Oct-13
+ * Description: MSCQ1755201 : Compilation errors because of off64_t not defined in utils_large_file_handling_lnx.c
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F65.3.REL
+ * CQ 1750772 
+ * Date 30-Sep-13
+ * Description: MSCQ1750772 : Implementing the pthread object naming API's
+ * Fixing klocwork and compiler warnings.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F65.2.REL
+ * CQ 1750772 
+ * Date 26-Sep-13
+ * Description: MSCQ1750772 : Implementing the pthread object naming API's
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F65.1.REL
+ * CQ 1748592 
+ * Date 18-Sep-13
+ * Description: MSCQ1748592 : Flushing the cache before direct i/o read or write operation for mips architecture
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F65.0.REL
+ * CQ 1726858 
+ * Date 06-Sep-13
+ * Description: MSCQ1726858 : Adding capability CAP_SYS_BOOT for Power Helper
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F64.2.REL
+ * CQ 1734523 
+ * Date 30-July-13
+ * Description: MSCQ1734523 : Calling system call of setreuid() instead of setreuid()
+ * Including "syscall.h" only for linux platforms
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F64.1.REL
+ * CQ 1734523 
+ * Date 23-July-13
+ * Description: MSCQ1734523 : Calling system call of setreuid() instead of setreuid()
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F64.0.REL
+ * CQ 1732665 
+ * Date 16-July-13
+ * Description: MSCQ1732665 : Adding CAP_SYS_RESOURCE capability in utilities helper
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F63.4.REL
+ * CQ 1730211 
+ * Date 05-July-13
+ * Description: MSCQ1730211 : DBS - IEX automation execution and GET builds CI failure in evolution
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F63.3.REL
+ * CQ 1492201 
+ * Date 27-June-13
+ * Description: MSCQ1492201 : Removing compiler warnings : utils_xstrlcpy.c file was 
+ *							  deleted accidently in the CC. Added the file back 
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F63.2.REL
+ * CQ 1492201 
+ * Date 27-June-13
+ * Description: MSCQ1492201 : Removing compiler warnings
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F63.1.REL
+ * CQ 1724183 
+ * Date 13-June-13
+ * Description: MSCQ1724183 : [WP2807] : Enhancing the Utilities Helper 
+ * “xpriv_switch_user” API to support 100 users :  NDS_U1, …..NDS_U100
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F63.0.REL
+ * CQ 1724726 
+ * Date 12-June-13
+ * Description: MSCQ1724726: Enhance the Utilities Helper makefile to add the CDI_INC  include path for Evo projects
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F62.0.0.REL
+ * CQ 1253707 
+ * Date 17-May-13
+ * Description: MSCQ1253707: Support for customization flags in utilities helper
+ * Porting the helper config change from mnt to main
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F60_3.1_MNT
+ * CQ 1707853 
+ * Date 25-April-13
+ * Description:Porting INT changes to MNT
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F60_3_REL
+ * CQ 1707853 
+ * Date 04-April-13
+ * Description: MSCQ1707853 - Fusion component file system assumptions : Adding 
+ * xchroot() and xget_directory() implementation. Removing compiler warnings
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F60_2_REL
+ * CQ 1707853 
+ * Date 04-April-13
+ * Description: MSCQ1707853 - Fusion component file system assumptions : Adding 
+ * xchroot() and xget_directory() implementation
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline F60_1_REL
+ * CQ 1497407 
+ * Date 04-Mar-13
+ * Description: MSCQ1497407 : Fixing all the CI issues for utilities helper
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.29
+ * CQ 1557477 
+ * Date 27-Feb-13
+ * Description: MSCQ1557477 : FUSIONOS_OSI_UTILITIES_HELPER F60-WP2471 (Protection from Stack Overflows): implement xmprotect() 
+ ******************************************************************************
+*/
+
+/**
+ ******************************************************************************
+ * Baseline V1.0.28
+ * CQ 1297041 
+ * Date 26-Feb-13
+ * Description: MSCQ1297041 : Add support for IGMPv3/SSM to OSI Utils
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.27
+ * CQ 1492201 
+ * Date 19-Feb-13
+ * Description: MSCQ1492201 : Removing Klocwork warnings
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.26
+ * CQ 1293185 
+ * Date 30-Jan-13
+ * Description: MSCQ1293185 : No helper debug prints seen for evolution projects
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.25
+ * CQ 1479961 
+ * Date 27-Dec-12
+ * Description: MSCQ1479961 : Enhancing Utilities Helper to support QoS functionality through setsockopt() as per the UtilitiesHelper ICD spec v14.0
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.24
+ * CQ 1277874 
+ * Date 19-June-12
+ * Description: MSCQ1277874 - Adding version details to utilities helper
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.23
+ * CQ 1275551 
+ * Date 05-June-12
+ * Description: MSCQ1275551 - Adding safe string manupulation functions xstrlcat 
+ * and xstrlcpy to utilities helper component.
+ * As this is a third party code,the lisence information is present here:
+ * http://thirdpartylicensing/ViewThirdPartySoftware.aspx?Id=5298
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.22
+ * CQ 1261320 
+ * Date 01-June-12
+ * Description: 1261320- MSCQ1261320:Correcting Typos and Adding Additonal
+ * comments/debugs
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.21
+ * CQ 1261320 
+ * Date 08-May-12
+ * Description: 1261320- MSCQ1261320:Fixing klocwork warnings
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.20
+ * CQ 1261320 
+ * Date 30-Apr-12
+ * Description: 1261320- MSCQ1261320:Correct Utilities Helper Issues
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.19
+ * CQ 1265152 
+ * Date 25-Apr-12
+ * Description: 1256562 - 1265152:Stubs for multicast APIs for STBS platform
+ * The change for CQ 1255909 is reverted.As per Nam,Moon-Hyun , this issue has
+ * been addressed in the new FLIP Platform release 5.8.5.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.18
+ * CQ 1256562
+ * Date 27-Mar-12
+ * Description: 1256562 - xpriv_switch_user() should support NULL values as 
+ * user_name or group_name
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.17
+ * CQ 1255909
+ * Date 26-Mar-12
+ * Description: MSCQ1255909: Utilities Helper build is failing for FLIP platform
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.16.3
+ * CQ 1271250
+ * Date 17-May-11
+ * Description: MSCQ1271250:Typo in previous baseline - adding customization flags
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.16.2
+ * CQ 1253707
+ * Date 19-Mar-11
+ * Description: MSCQ1253707: Support for customization flags in utilities helper
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.16
+ * CQ 1134128
+ * Date 28-Feb-12
+ * Description: MSCQ1145229:Adding support for send using raw sockets
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.15
+ * CQ 1145229 
+ * Date 17-Feb-12
+ * Description: MSCQ1145229:Adding support for overriding the default mapping 
+ * of NDS_U1/NDS_MW with build options
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.14
+ * CQ 1115362 
+ * Date 27-Jan-12
+ * Description: Removing storage utilities code in storage helper. So all
+ * the changes related to utilities helper are ported to utilities helper. 
+ * MSCQ1115362:Implementing the suggestions provided by IL security team 
+ * in privilege module in utilities helper.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.13
+ * CQ 1134128 
+ * Date 23-Dec-11
+ * Description: MSCQ1134128:[WP405.2] : Fixing Raw Sockets Typos/Issues
+ *  
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.12
+ * CQ 1134128 
+ * Date 23-Dec-11
+ * Description: MSCQ1134128:[WP405.2] : Adding Raw Socket support to Utilties 
+ * Helper 
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.11
+ * CQ 1120673
+ * Date 15-Dec-11
+ * Description: MSCQ1120673:utilities helper not compilng for Wenzhou HDI 
+ * platform(ADS compiler tool chain)
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.10
+ * CQ 988815
+ * Date 28-Sept-11
+ * Description: Addding CAP_CHOWN capability to utilities helper
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.9
+ * CQ 975835 
+ * Date 06-Sept-11
+ * Description: The previous baseline is failing for STBS build. So this baseline
+ *  is required.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.8
+ * CQ 975835 
+ * Date 25-Aug-11
+ * Description: MSCQ975835:utilities helper build is failing for uCos projects
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.7
+ * CQ 964857 
+ * Date 27-Jul-11
+ * Description: MSCQ964857:Resolving CI issues in Utilities Helper for STBS platform
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.6
+ * CQ 868298
+ * Date 1-Apr-11
+ * Description: MSCQ00868298:Correcting Utilities Typo Errors and adding test code
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.4
+ * CQ 853494
+ * Date 18-Feb-11
+ * Description: MSCQ853494: utilities helper should use xstore.h file from FOS_INC path
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.3
+ * CQ 789217
+ * Date 19-Jan-11
+ * Description: MSCQ794329:Removing project names from utilities helper source files
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.2
+ * CQ 789217
+ * Date 19-Jan-11
+ * Description: Rename all the files from storage_* to utils_* in UTILITIES Helper.
+ ******************************************************************************
+*/
+/**
+ ******************************************************************************
+ * Baseline V1.0.1
+ * CQ 789008
+ * Date 19-Jan-11
+ * Description: Support for mulicast functionality in UTILITIES Helper.
+ ******************************************************************************
+*/
+@endverbatim
+*/
+

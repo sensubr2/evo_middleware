@@ -1,0 +1,103 @@
+<?signature HPSTR>
+<?generate-token-macro 0>
+<?generate-dict 0>
+<?generate-offlen-table 1>
+<?token-item-type THTTPStringInfo>
+
+# scheme
+http:
+https:
+
+# method
+OPTIONS
+GET
+HEAD
+POST
+PUT
+DELETE
+TRACE
+CONNECT
+
+# version
+HTTP/0.9
+HTTP/1.0
+HTTP/1.1
+
+# string of field value
+timeout=
+max=
+maxreq=
+bytes=
+bytes
+close
+Keep-Alive
+no-cache
+Basic
+Digest
+
+# string of transfer encoding
+chunked
+
+# string of digest authenticate
+realm=
+nonce=
+algorithm=
+opaque=
+qop=
+domain=
+stale=
+cnonce=
+nc=
+uri=
+nextnonce=
+rspauth=
+true
+
+# 2-level domain
+com
+net
+org
+info
+biz
+gov
+edu
+int
+mil
+coop
+aero
+museum
+
+# 3-level domain
+name
+pro
+ai
+au
+bd
+bh
+ck
+eg
+et
+fk
+il
+in
+kh
+kr
+mk
+mt
+na
+np
+nz
+pg
+pk
+qa
+sa
+sb
+sg
+sv
+ua
+ug
+uk
+uy
+vn
+za
+zw

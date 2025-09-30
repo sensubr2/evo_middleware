@@ -1,0 +1,22 @@
+OUT_DIR=$HOME/BUILD/$VIEW/cox_bld					
+
+rm -rf tools/nds/TOOLS_FUSIONCONFIG/FusionConfigUtils/*
+						
+ make  \
+	 NDS_BUILD_ROOT=$OUT_DIR \
+	 NDS_PLATFORM=NDS_APPLE_X86_IOS_SIM_01 \
+	 NDS_BUILD_PROJECT=pan_bld \
+	 NDS_BUILD_TYPE=debug \
+	 WANT_TEST_LIB:=1 \
+	 NDS_VGV_PROJECT= \
+	 NDS_MW_PROJECT=UPC_GATEWAY \
+	 NDS_FUSIONOS=FUSIONOS_7 \
+	 NDS_TOOLSET_ROOT:= \
+	 PAN_MK_TRG:=lib \
+	 WANT_TEST_LIB:=YES \
+	 PAN_MK_MW:=ios  PAN_MK_PROJ:=cox PAN_BUILD_VER:=COX__debug 2>&1 |tee build_cox.txt 
+
+#	 WANT_TEST_LIB:=YES \
+
+
+

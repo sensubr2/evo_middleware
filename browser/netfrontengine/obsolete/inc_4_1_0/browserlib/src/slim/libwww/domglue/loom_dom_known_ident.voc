@@ -1,0 +1,70 @@
+
+%signature DOMGLUEID
+
+%hash-case sensitive
+%character-type wchar
+%optimize-matching-only no
+%omit-name-terminator no
+%generate-offlen-table yes
+%generate-vocab-dict no
+%hash-table-size-mag 2.0
+
+%entry-type jsFFamousIdent
+
+empty_string()
+
+version
+Image
+Option
+debugPrint
+alink
+link
+vlink
+stopPropagation
+preventDefault
+initEvent
+char
+charoff
+http-equiv
+for
+
+# fDOMClassClass
+class
+
+# XMLHttpRequest
+XMLHttpRequest
+onreadystatechange
+open
+readyState
+responseText
+responseXML
+send
+status
+statusText
+setRequestHeader
+getAllResponseHeaders
+getResponseHeader
+abort
+
+# cSLIM_DOM_MouseEvent_BindMethod
+initMouseEvent
+
+# DOM Event
+type
+currentTarget
+eventPhase
+bubbles
+cancelable
+cancelBubble
+screenX
+screenY
+clientX
+clientY
+x
+y
+button
+ctrlKey
+shiftKey
+altKey
+metaKey
+which

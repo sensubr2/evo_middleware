@@ -1,0 +1,61 @@
+{
+  "id": "http://api.reference/cableDelivery.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema definition of a Cable delivery object",
+  "type": "object",
+  "properties": {
+    "frequency": {
+      "type": "integer",
+      "description": "Transport Stream frequency"
+    },
+    "symbolRate": {
+      "type": "integer",
+      "description": "Symbol Rate of Transport Stream"
+    },
+    "modulation": {
+     "type": "string",
+      "enum": [
+        "qam16",
+        "qam32",
+        "qam64",
+        "qam128",
+        "qam256"
+      ],
+      "description": "The modulation of transport stream of cable network"
+    },
+    "fecInner": {
+      "type": "string",
+      "enum": [
+        "fec_inner_1_2",
+        "fec_inner_2_3",
+        "fec_inner_3_4",
+        "fec_inner_5_6",
+        "fec_inner_7_8",
+        "fec_inner_1_3",
+        "fec_inner_1_4",
+        "fec_inner_2_4",
+        "fec_inner_2_5",
+        "fec_inner_3_5",
+        "fec_inner_4_5",
+        "fec_inner_8_9",
+        "fec_inner_9_10"
+      ],
+      "description": "Forward error correction inner rate"
+    },
+    "fecOuter": {
+      "type": "string",
+      "enum": [
+        "fec_outer_none",
+        "fec_outer_reed_solomon"
+      ],
+      "description": "Outer FEC rate for desired cable signal"
+    }
+  },
+  "required": [
+    "frequency",
+    "symbolRate",
+    "modulation",
+    "fecInner",
+    "fecOuter"
+  ]
+}

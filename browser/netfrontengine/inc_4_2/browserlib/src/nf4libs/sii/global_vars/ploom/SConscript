@@ -1,0 +1,16 @@
+# -*- mode: python; indent-tabs-mode: nil -*-
+# vim: set ft=python sw=4 et :
+
+Import('*')
+
+env = ploom.simple_lib_env()
+env.set_sources('*.c')
+env.set_headers('*.h', ['global.h'])
+env.set_test_sources('*.c')
+r = env.setup()
+
+senv = ploom.g.PROTOENV.Clone()
+global_h = senv.Command(ploom.g.HEADERDIR + '/global.h', None, ploom.MakeGlobalHFactory(ploom.g.PACKAGECONFIGS.values()))
+target_global_h = senv.Install(ploom.g.TARGETHEADERDIR, global_h)
+
+Return('r')

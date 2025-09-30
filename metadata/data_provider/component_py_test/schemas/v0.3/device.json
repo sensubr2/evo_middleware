@@ -1,0 +1,76 @@
+{  
+   "$schema":"http://json-schema.org/draft-04/schema#",
+   "type":"object",
+   "properties":{  
+      "devices":{  
+         "type":"array",
+         "items":{  
+            "type":"object",
+            "properties":{  
+               "id":{  
+                  "type":"string",
+                  "description":"unique identifier for the Device",
+                  "required":"true"
+               },
+               "type":{  
+                  "type":"string",
+                  "description":"The type of the device.  Used to indicate to the end user to help identify devices."
+               },
+               "drmType":{  
+                  "description":"The type of DRM used by this device",
+                  "type":"string"
+               },
+               "userProfileId":{
+                  "description":"Active UserProfileId in the device",
+                  "type":"string"
+               },
+               "drmProperties":{  
+                  "description":"Properties required by the DRM client",
+                  "type":"object"
+               },
+               "deviceQuota":{  
+                  "description":"The recording quota information of the device",
+                  "type":"object"
+               },
+               "settings":{  
+                  "$ref":"deviceSettings.json"
+               },
+               "transcodeProfiles":{  
+                  "$ref":"transcodeprofile.json"
+               },
+               "_links":{  
+                  "self":{  
+                     "$ref":"link.json"
+                  }
+               }
+            },
+            "required":[  
+               "id",
+               "type",
+               "drmType",
+               "userProfileId",
+               "drmProperties",
+               "deviceQuota",
+               "settings",
+               "transcodeProfiles",
+               "_links"
+            ]
+         }
+      },
+      "_links":{  
+         "type":"object",
+         "properties":{  
+            "self":{  
+               "$ref":"link.json"
+            }
+         },
+         "required":[  
+            "self"
+         ]
+      }
+   },
+   "required":[  
+      "devices",
+      "_links"
+   ]
+}

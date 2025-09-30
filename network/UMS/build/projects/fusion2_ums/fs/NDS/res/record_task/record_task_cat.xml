@@ -1,0 +1,63 @@
+<!-- Catalogue database used for create record schedule component tests --> 
+<catalogue>
+  <bookings>
+    <booking id="1">
+      <srs_class>CDSEPG</srs_class>
+      <title>BBC Lunchtime News</title>
+      <channel>locator:1:3:1:0:1:1</channel>
+      <event>locator:1:5:1:0:1:1:2</event>
+      <time>2010-10-20T12:30:00Z</time>
+      <duration>1800</duration>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>0</signup_id>
+      <series_id>0</series_id>
+      <is_hd>0</is_hd>
+      <booking_state>DONE_FULL</booking_state>
+      <low_level_state>
+      </low_level_state>
+    </booking>  
+    <booking id="2">
+      <srs_class>CDSEPG</srs_class>
+      <title>BBC Lunchtime News</title>
+      <channel>locator:1:3:1:0:1:1</channel>
+      <event>locator:1:5:1:0:1:1:2</event>
+      <time>2010-10-21T12:30:00Z</time>
+      <duration>1800</duration>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>0</signup_id>
+      <series_id>0</series_id>
+      <is_hd>0</is_hd>
+      <booking_state>ACT_REC_FROMST_OK</booking_state>
+      <low_level_state>
+      </low_level_state>
+    </booking>  
+    <booking id="3">
+      <srs_class>CDSEPG</srs_class>
+      <title>BBC Lunchtime News</title>
+      <channel>locator:1:3:1:0:1:1</channel>
+      <event>locator:1:5:1:0:1:1:2</event>
+      <time>2010-10-21T12:30:00Z</time>
+      <duration>1800</duration>
+      <program_code/>
+      <recording_storage_unit>Hard Disk</recording_storage_unit>
+      <recording_media_type>HDD</recording_media_type>
+      <signup_id>0</signup_id>
+      <series_id>0</series_id>
+      <is_hd>0</is_hd>
+      <booking_state>IDLE_READY</booking_state>
+      <low_level_state>
+      </low_level_state>
+    </booking>  
+  </bookings>
+  <signups>
+    <signup id="1">
+      <signup_freq>ONCE</signup_freq>
+      <series_id>12345</series_id>
+      <num_bookings>2</num_bookings>
+    </signup>    
+  </signups>
+</catalogue>

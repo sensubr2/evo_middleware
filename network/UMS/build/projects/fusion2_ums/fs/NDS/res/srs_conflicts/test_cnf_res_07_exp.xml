@@ -1,0 +1,3 @@
+<u:X_NDS_TestConflictResolutionResponse xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+<ConflictStatus>DOES_NOT_EXIST</ConflictStatus>
+</u:X_NDS_TestConflictResolutionResponse>

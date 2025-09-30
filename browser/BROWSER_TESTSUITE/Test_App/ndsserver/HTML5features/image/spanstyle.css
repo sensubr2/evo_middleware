@@ -1,0 +1,16 @@
+span.minor
+{
+float:right;
+color:#7CFC00;
+background-color:#FF1493;
+font-weight:bold;
+padding-left:1px;
+padding-right:1px;
+border:3px solid #DA70D6;
+outline:2px solid #98bf21;
+}
+
+body
+{
+background-color:#F5A9D0;
+}

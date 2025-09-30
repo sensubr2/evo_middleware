@@ -1,0 +1,6 @@
+<vx:updateData xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:vx="urn:schemas-nds-com:metadata-1-0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<vx:objDelete objID="\PVR2@BOOK:2:4:5" updateID="1" objParentID="\PVR2"></vx:objDelete>
+<vx:objDelete objID="\PVR2@BOOK:3:5:8" updateID="1" objParentID="\PVR2"></vx:objDelete>
+<vx:objDelete objID="\PVR2@BOOK:4:6:7" updateID="1" objParentID="\PVR2"></vx:objDelete>
+</vx:updateData>
+

@@ -1,0 +1,23 @@
+#
+# Systemd service for starting middleware process
+#
+
+[Unit]
+Description=Cisco Middleware Process
+After=dbus.service nsm.service verifier.service
+
+[Service]
+Type=notify
+WorkingDirectory=/NDS/bin
+EnvironmentFile=/NDS/config/system.env
+#dbus.env is a system generated file. Refer "dbus.service"
+EnvironmentFile=/NDS/config/dbus.env
+ExecStart=/NDS/bin/mor_epg_EVOLUTION "MW"
+ExecStop=/bin/echo "Stopping Middleware Process"
+KillMode=mixed
+TimeoutStartSec=infinity
+LimitCORE=infinity
+StandardOutput=journal+console
+
+[Install]
+WantedBy=startup.target

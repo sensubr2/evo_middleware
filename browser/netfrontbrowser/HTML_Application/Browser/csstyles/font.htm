@@ -1,0 +1,58 @@
+<html>
+
+<head>
+<title>Font Styles</title>
+<!--link rel="stylesheet" type="text/css" href="multclss.css"-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["prevId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+
+body { font-family:Arial; 
+
+H1 {font: bold .9em Arial;} 
+
+p.extra {font-family: Courier, "Courier New", Arial;} 
+
+H6 {font-size: xx-small;}
+
+p.title {font-style: italic;} 
+
+
+.titleCaps {font-variant: small-caps;} 
+
+p.new {font-weight: 400;}
+
+p.old {font-weight: lighter;}   
+} 
+	a:focus{color:cyan}
+</STYLE>
+</head>
+
+
+
+<body bgcolor="#282828" text="orange" link="#FFCC00" alink="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<h1> 1.3.6. CSS Font Styles</h1> </BR>
+<H6> Testing Font size small</H6> </BR>
+<p class="title" >This page uses multiple class styles specified for the paragraph below.(font-style: italic)</p> </BR>
+
+<p class="extra" >font-family: Courier, "Courier New", Arial</p></BR>
+
+<p class="titleCaps" >font-variant: small-caps</p></BR>
+
+
+<p class="new" >font-weight: small-400</p></BR>
+<p class="old" >font-weight: small-lighter</p></BR>
+
+
+<p>
+<br>
+<a id="prevId" href="index.htm">Return to index</a><br>
+<br>
+</p>
+</body>
+</html>

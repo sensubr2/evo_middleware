@@ -1,0 +1,30 @@
+{
+  "id": "http://api.reference/audiooutputsettings.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema for Audio Output settings",
+  "type": "object",
+  "properties": {
+        "hdmiAudioDelay": {
+          "type": "integer",
+          "description": "The Delay on the HDMI audio output in millisecs"
+        },
+        "hdmiAudioOutput": {
+          "type": "string",
+          "description": "Preferred audio output on HDMI"
+        },
+        "spdifAudioOutput": {
+          "type": "string",
+          "description": "Preferred audio output on SPDIF output"
+        },
+        "spdifAudioDelay": {
+          "type": "integer",
+          "description": "The Delay on the SPDIF audio output in millisecs"
+        }
+      },
+  "required": [
+    "hdmiAudioDelay",
+    "hdmiAudioOutput",
+    "spdifAudioDelay",
+    "spdifAudioOutput"    
+  ]
+}

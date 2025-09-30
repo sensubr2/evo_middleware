@@ -1,0 +1,6 @@
+<u:BrowseResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:2">
+<Result>&lt;DIDL-Lite xmlns=&quot;urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/&quot; xmlns:upnp=&quot;urn:schemas-upnp-org:metadata-1-0/upnp/&quot; xmlns:vx=&quot;urn:schemas-nds-com:metadata-1-0&quot; xmlns:dc=&quot;http://purl.org/dc/elements/1.1/&quot;&gt;&lt;item id=&quot;\Home Network\Albums\Bjork@AUDIO:45:54:67&quot; restricted=&quot;0&quot; parentID=&quot;\Home Network\Albums\Bjork&quot;&gt;&lt;dc:title&gt;Hyperballad&lt;/dc:title&gt;&lt;upnp:class&gt;object.item.audioItem&lt;/upnp:class&gt;&lt;dc:description&gt;song&lt;/dc:description&gt;&lt;res bitrate=&quot;123456&quot; protocolInfo=&quot;http-get:*:audio/mp3:*&quot;&gt;http://126.63.34.65/hyper.mp3&lt;/res&gt;&lt;upnp:artist&gt;Bjork&lt;/upnp:artist&gt;&lt;upnp:album&gt;Post&lt;/upnp:album&gt;&lt;/item&gt;&lt;/DIDL-Lite&gt;</Result>
+<NumberReturned>1</NumberReturned>
+<TotalMatches>1</TotalMatches>
+<UpdateID>5</UpdateID>
+</u:BrowseResponse>

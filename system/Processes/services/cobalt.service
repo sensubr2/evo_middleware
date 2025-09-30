@@ -1,0 +1,28 @@
+#
+# Systemd service for starting Cobalt Youtube process
+#
+
+[Unit]
+Description=Cisco IVP-DTH  Cobalt service
+After=middleware.service
+
+# To stop cobalt, after cobalt App is stopped from CMAF
+StopWhenUnneeded=true
+
+[Service]
+Type=notify
+# Restart is required as MW takes some time to intialise everything
+# This should be removed when MW comes as a seperate service
+Restart=on-failure
+RestartSec=10
+EnvironmentFile=/NDS/config/system.env
+# dbus.env is a system generated file. Refer "dbus.service"
+EnvironmentFile=/NDS/etc/dbus-1/tmp/dbus.env
+WorkingDirectory=/mnt/squash/cobalt/bin
+ExecStart=/mnt/squash/cobalt/bin/mor_CB_SkyNZ "COBALT"
+ExecStop=/bin/echo "Stopping Cobalt Process"
+KillMode=process
+StandardOutput=journal+console
+
+[Install]
+WantedBy=startup.target

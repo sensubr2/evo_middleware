@@ -1,0 +1,12 @@
+<BookingRequest>
+    <RequestType>BookByTime</RequestType>
+    <ChanLocator>locator:1:3:1:0:1:1</ChanLocator>
+    <Time>2010-09-20T13:00:00Z</Time>
+    <Day>0</Day>
+    <Freq>4</Freq>
+    <Duration>3600</Duration>
+    <Title>Booking3</Title>
+    <BookingType>REMIND</BookingType>
+    <ConflictRes>false</ConflictRes>
+    <DesiredRecordQuality>Profile_AVC_BP_L4_AAC_416x224_30fps_16x9_1Mbps</DesiredRecordQuality>
+</BookingRequest>

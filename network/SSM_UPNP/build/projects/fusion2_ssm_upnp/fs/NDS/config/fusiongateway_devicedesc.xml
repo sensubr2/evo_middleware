@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<root xmlns="urn:schemas-upnp-org:device-1-0">
+  <specVersion>
+    <major>1</major>
+    <minor>0</minor>
+  </specVersion>
+  <device>
+    <deviceType>urn:schemas-upnp-org:device:MediaServer:2</deviceType>
+    <friendlyName>Media Server Device</friendlyName>
+    <manufacturer>NDS Limited</manufacturer>
+    <manufacturerURL>http://www.nds.com</manufacturerURL>
+    <modelDescription>NDS sample device</modelDescription>
+    <modelName>NDSDevice</modelName>
+    <modelNumber>1.0</modelNumber>
+    <modelURL>http://www.nds.com/sampledevice/</modelURL>
+    <serialNumber>123456789001</serialNumber>
+    <UDN>uuid:444D5376-324D-6564-6961-123456789002</UDN>
+    <UPC>123456789</UPC>
+    <dlna:X_DLNADOC xmlns:dlna="urn:schemas-dlna-org:device-1-0">DMS-1.50</dlna:X_DLNADOC>
+    <nds:X_NDS_Device_Type xmlns:nds="urn:schemas-nds-com:device-1-0">FusionGateway</nds:X_NDS_Device_Type> 
+    <serviceList>
+      <service>
+        <serviceType>urn:schemas-upnp-org:service:sampleservice1:1</serviceType>
+        <serviceId>urn:upnp-org:serviceId:sampleservice11</serviceId>
+        <controlURL>/sampleservice11</controlURL>
+        <eventSubURL>/sampleservice11</eventSubURL>
+        <SCPDURL>/NDS/etc/scm_cds.xml</SCPDURL>
+      </service>
+      <service>
+        <serviceType>urn:schemas-upnp-org:service:sampleservice2:1</serviceType>
+        <serviceId>urn:upnp-org:serviceId:sampleservice21</serviceId>
+        <controlURL>/sampleservice21</controlURL>
+        <eventSubURL></eventSubURL>
+        <SCPDURL>/NDS/etc/sampleservice21.xml</SCPDURL>
+      </service>
+      <service>
+        <serviceType>urn:schemas-upnp-org:service:sampleservice1:2</serviceType>
+        <serviceId>urn:upnp-org:serviceId:sampleservice12</serviceId>
+        <controlURL>/sampleservice12</controlURL>
+        <eventSubURL>/sampleservice12</eventSubURL>
+        <SCPDURL>/NDS/etc/sampleservice12.xml</SCPDURL>
+      </service>
+    </serviceList>
+   <presentationURL></presentationURL>
+</device>
+</root>

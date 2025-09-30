@@ -1,0 +1,25 @@
+{
+    "package-id":"SampleLibPid",
+    "package-version": "1.0",
+    "package-name": "SampleLibPid",
+    "version": "1",
+    "description": "Native CMAF Service",
+    "manifest-version": "2.0",
+    "package-type": "CORE",
+    "program":"SampleLib",
+    "monitor":"true",
+    "systemd":
+        {
+            "User" :"cmafsvc",
+            "Group":"cmaf"
+        },
+    "services":[
+        {"id":"SampleLibSid",
+          "mime-type":"application/vnd.cisco.vss.qt",
+          "autostart":"true",
+          "onstop-timeout": "15"
+        }
+    ]
+}
+
+

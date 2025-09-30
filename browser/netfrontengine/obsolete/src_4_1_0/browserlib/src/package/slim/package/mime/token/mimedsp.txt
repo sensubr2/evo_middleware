@@ -1,0 +1,16 @@
+<?signature MIMDSP>
+<?base-dir ../../..>
+<?header-dir slim/private/package/mime>
+<?tkid-header-dir slim/package/mime>
+<?generate-token-macro 0>
+<?generate-dict 1>
+<?token-item-type TMIMEDisposition>
+<?dict-hash-size 2>
+
+%struct TMIMEDisposition_ {
+%    TToken fBase;   /* must be the first field */
+%};
+%typedef struct TMIMEDisposition_ TMIMEDisposition;
+
+attachment
+inline

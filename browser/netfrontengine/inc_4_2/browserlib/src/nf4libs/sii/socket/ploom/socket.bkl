@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+
+<!--
+###
+### socket.bkl
+###   socket module library
+###
+### Copyright(c) 2009 ACCESS CO., LTD.
+### All rights are reserved by ACCESS CO., LTD., whether the whole or
+### part of the source code including any modifications.
+-->
+
+<makefile>
+
+  <!-- LIBRARY_DEPEND_MODULES is modules list which this module depends -->
+  <!-- with.  Module names are written in build_essentials/modules.txt. -->
+  <set var="LIBRARY_DEPEND_MODULES">clib global_env global_vars string unicode</set>
+
+  <lib id="libsocket" template="template_base,template_socket_include">
+    <libname>$(id)</libname>
+
+    <!-- Lists include other modules pathes. -->
+    <!-- Each tag has one path               -->
+    <include>$(SII_PATH)/socket/src</include>
+
+    <sources>$(fileList(SII_PATH + '/socket/src/*.c'))</sources>
+
+    <headers>$(fileList(SII_PATH + '/socket/include/sii/*.h'))</headers>
+  </lib>
+
+  <if cond="MODULENAME in ['socket', 'allunittest']">
+    <exe id="application_sockettest" template="template_socket_include,template_socket_depends,template_app">
+      <exename>ploomtest_socket</exename>
+      <sources>$(fileList([SII_PATH + '/socket/test/*.c']))</sources>
+      <sources>$(fileList([SII_PATH + '/socket/test/_autocreate/*.c']))</sources>
+      <include>$(SII_PATH)/socket/src</include>
+      <include>$(SII_PATH)/socket/include</include>
+      <headers>$(fileList([SII_PATH + '/socket/test/*.h']))</headers>
+      <if cond="FORMAT in ['msvc', 'msvs2005prj']">
+        <sys-lib>user32</sys-lib>
+        <sys-lib>gdi32</sys-lib>
+      </if>
+    </exe>
+
+    <if cond="FORMAT in ['msvc', 'gnu']">
+      <action id="sockettest" template="template_unittest">
+      </action>
+    </if>
+  </if>
+
+</makefile>

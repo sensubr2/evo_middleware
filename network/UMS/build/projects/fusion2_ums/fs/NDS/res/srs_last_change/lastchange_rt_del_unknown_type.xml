@@ -1,0 +1,6 @@
+<StateEvent xmlns="urn:schemas-upnp-org:av:srs-event" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:schemas-upnp-org:av:srs-event http://www.upnp.org/schemas/av/srs-event.xsd">
+<RecordTaskDeleted updateID="7" objectID="RT:00000006"></RecordTaskDeleted>
+<RecordTaskDeleted updateID="7" objectID="RT:0000005E"></RecordTaskDeleted>
+<RecordTaskDeleted updateID="7" objectID="RT:0000007B"></RecordTaskDeleted>
+<RecordTaskDeleted updateID="7" objectID="RT:00000050"></RecordTaskDeleted>
+</StateEvent>

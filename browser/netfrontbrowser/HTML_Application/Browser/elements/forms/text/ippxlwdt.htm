@@ -1,0 +1,38 @@
+<!doctype html public "-//IETF//DTD HTML//EN">
+<html>
+
+<head>
+<title>Field Tag Tests</title>
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["textId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+</STYLE>
+</head>
+
+<body BGCOLOR="#282828" TEXT="orange" link="#FFCC00" alink="#FFCC00" onload="applyFocus()">
+
+<h1>1.1.9.2.3. Pixel Width INPUT </h1>
+
+<form ACTION="testform" METHOD="post">
+  <h3>INPUT TYPE=text</h3>
+  <p><input id="textId" TYPE="text" NAME="text2" VALUE="default" SIZE="20"> <br>
+  (the field above is a standard text field. </p>
+  <h3>INPUT TYPE=text</h3>
+  <p><input TYPE="text" NAME="text3" value="default" SIZE="20" WIDTH="100"><br>
+  (the field above is a the same as the first, but with a width of 100) </p>
+  <h3>INPUT TYPE=text</h3>
+  <p><input TYPE="text" NAME="text4" value="default" SIZE="20" WIDTH="250"><br>
+  (the field above is a the same as the first, but with a width of 250) </p>
+</form>
+
+<p>Return to the <a HREF="index.htm">previous index</a>. </p>
+
+</body>
+</html>

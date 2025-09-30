@@ -1,0 +1,19 @@
+# -*- mode: python; indent-tabs-mode: nil -*-
+# vim: set ft=python sw=4 et :
+
+EnsureSConsVersion(0,97)
+import os, sys
+PLOOM_ROOT = os.path.abspath('../../../..')
+sys.path.insert(1, PLOOM_ROOT + '/ploom')
+import ploom
+ploom.set_root(PLOOM_ROOT)
+ploom.init_package_configs()
+r = SConscript("SConscript", exports = ['ploom'])
+
+Alias('config', r.config)
+Alias('codegen', r.codegen)
+Default(Alias('all', r.all))
+Alias('t', Alias('test', r.test))
+Alias('i', Alias('install', r.install))
+Alias('all', 'clean')
+

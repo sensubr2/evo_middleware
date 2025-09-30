@@ -1,0 +1,7 @@
+<BookingRequest>
+    <RequestType>BookSeries</RequestType>
+    <SeriesId>12345</SeriesId>
+    <BookingId>18</BookingId>
+    <ConflictRes>false</ConflictRes>
+    <DesiredRecordQuality>Profile_AVC_BP_L4_AAC_416x224_30fps_16x9_1Mbps</DesiredRecordQuality>
+</BookingRequest>

@@ -1,0 +1,277 @@
+/*T Fichier de definition Smake pour MHWNETWORK          		*/
+/****************************************** CANAL+TECHNOLOGIES-CREATION */
+/* DESIGNATION        : projet.def					*/
+/*                                                                      */
+/* TITRE : Fichier de definition des versions                           */
+/*----------------------------------------------------------------------*/
+/* BUT   :                                                              */
+/*      Generation automatique des Makefiles                            */
+/*                                                                      */
+/*----------------------------------------------------------------------*/
+/* DATE DE CREATION   : 14/01/04 | PGMR : T. DANIS                      */
+/*----------------------------------------------------------------------*/
+/* MODE                          | MODE DE                              */
+/* D'APPEL : CPP (via Smakefile) | FONCTIONNEMENT : Utilisateur         */
+/*                                                                      */ 
+/* ARGUMENTS D'APPEL  :                                                 */
+/*                                                                      */
+/* ARGUMENT DE RETOUR :                                                 */
+/*                                                                      */
+/*----------------------------------------------------------------------*/
+/* ANALYSE            :                                                 */
+/*                                                                      */
+/*                                                                      */
+/************************************************************ CARTOUCHE */
+
+NOP
+NOP#ident	"@(#)MHWNETWORK/config/projet.def	$Revision: 1.38 $	$Date: 2006/12/15 09:33:14 $	Canal+Technologies"
+NOP
+
+/*
+ * On définit ici MVMPROJECT_NAME car cette variable est utilisée dans
+ * les tempates mercure d'une façon telle (-include .../$(MVMPROJECT_NAME))
+ * qu'elle ne peut pas être définie dans le fichier mhwnetwork-versions.def
+ * inclus plus loin
+ */
+MVMPROJECT_NAME=CompactRef
+
+#sous_projet
+
+SMAKEVERSION	3.40
+
+OPTION	DEBUG	.	CROSSNT
+OPTION	RELEASE	.	CROSSNT
+
+OPTION	DEBUG	.	WINNT_MSVC
+OPTION	OPTIMIZE	.	WINNT_MSVC
+OPTION	RELEASE	.	WINNT_MSVC
+OPTION	DEBUG	.	WINNT
+OPTION	OPTIMIZE	.	WINNT
+OPTION	RELEASE	.	WINNT
+
+
+
+OPTION	DEBUG		.	OS21
+OPTION	OPTIMIZE	.	OS21
+OPTION	RELEASE		.	OS21
+
+OPTION	DEBUG		.	LINUX2_2	REDUCEDMHOKRANGE
+OPTION	OPTIMIZE	.	LINUX2_2	REDUCEDMHOKRANGE
+OPTION	RELEASE		.	LINUX2_2	REDUCEDMHOKRANGE
+
+OPTION	DEBUG		.	ST20TP4
+OPTION	OPTIMIZE	.	ST20TP4
+OPTION	RELEASE		.	ST20TP4
+
+OPTION	DEBUG		.	ST20TP4	REDUCEDMHOKRANGE
+OPTION	OPTIMIZE	.	ST20TP4	REDUCEDMHOKRANGE
+OPTION	RELEASE		.	ST20TP4	REDUCEDMHOKRANGE
+
+OPTION	DEBUG		.	ST20TP4_2X	REDUCEDMHOKRANGE
+OPTION	OPTIMIZE	.	ST20TP4_2X	REDUCEDMHOKRANGE
+OPTION	RELEASE		.	ST20TP4_2X	REDUCEDMHOKRANGE
+
+
+OPTION	DEBUG		.	ST20TP4_CC2_0_0
+OPTION	OPTIMIZE	.	ST20TP4_CC2_0_0
+OPTION	RELEASE		.	ST20TP4_CC2_0_0
+
+OPTION	DEBUG		.	ST20TP4_CC2_0_0	REDUCEDMHOKRANGE
+OPTION	OPTIMIZE	.	ST20TP4_CC2_0_0	REDUCEDMHOKRANGE
+OPTION	RELEASE		.	ST20TP4_CC2_0_0	REDUCEDMHOKRANGE
+
+OPTION	DEBUG		.	ST20TP4_CC2_4_0
+OPTION	OPTIMIZE	.	ST20TP4_CC2_4_0
+OPTION	RELEASE		.	ST20TP4_CC2_4_0
+
+OPTION	DEBUG		.	ST20TP4_CC2_4_0	REDUCEDMHOKRANGE
+OPTION	OPTIMIZE	.	ST20TP4_CC2_4_0	REDUCEDMHOKRANGE
+OPTION	RELEASE		.	ST20TP4_CC2_4_0	REDUCEDMHOKRANGE
+
+OPTION	DEBUG		.	ST40_CC3_0_3
+OPTION	OPTIMIZE	.	ST40_CC3_0_3
+OPTION	RELEASE		.	ST40_CC3_0_3
+
+OPTION	DEBUG		.	ST40_CC3_0_3	REDUCEDMHOKRANGE
+OPTION	OPTIMIZE	.	ST40_CC3_0_3	REDUCEDMHOKRANGE
+OPTION	RELEASE		.	ST40_CC3_0_3	REDUCEDMHOKRANGE
+
+OPTION	DEBUG		.	ST40_CC4_1_0
+OPTION	OPTIMIZE	.	ST40_CC4_1_0
+OPTION	RELEASE		.	ST40_CC4_1_0
+
+OPTION	DEBUG		.	ST40_CC4_1_0	REDUCEDMHOKRANGE
+OPTION	OPTIMIZE	.	ST40_CC4_1_0	REDUCEDMHOKRANGE
+OPTION	RELEASE		.	ST40_CC4_1_0	REDUCEDMHOKRANGE
+
+OPTION	DEBUG		.	ST40_CC5_0_0
+OPTION	OPTIMIZE	.	ST40_CC5_0_0
+OPTION	RELEASE		.	ST40_CC5_0_0
+
+OPTION	DEBUG		.	ST40_CC5_0_0	REDUCEDMHOKRANGE
+OPTION	OPTIMIZE	.	ST40_CC5_0_0	REDUCEDMHOKRANGE
+OPTION	RELEASE		.	ST40_CC5_0_0	REDUCEDMHOKRANGE
+
+OPTION	DEBUG		.	ST40_CC5_1_0
+OPTION	OPTIMIZE	.	ST40_CC5_1_0
+OPTION	RELEASE		.	ST40_CC5_1_0
+
+OPTION	DEBUG		.	ST40_CC5_1_0	REDUCEDMHOKRANGE
+OPTION	OPTIMIZE	.	ST40_CC5_1_0	REDUCEDMHOKRANGE
+OPTION	RELEASE		.	ST40_CC5_1_0	REDUCEDMHOKRANGE
+
+OPTION	DEBUG		.	SH4LINUX
+OPTION	OPTIMIZE	.	SH4LINUX
+OPTION	RELEASE		.	SH4LINUX
+
+OPTION	DEBUG		.	MIPS_GCC
+OPTION	OPTIMIZE	.	MIPS_GCC
+OPTION	RELEASE		.	MIPS_GCC
+
+OPTION	DEBUG		.	ARM251
+OPTION	OPTIMIZE	.	ARM251
+OPTION	RELEASE		.	ARM251
+
+OPTION	DEBUG		.	PPC403
+OPTION	OPTIMIZE	.	PPC403
+OPTION	RELEASE		.	PPC403
+
+OPTION	DEBUG		.	MULTI405
+OPTION	OPTIMIZE	.	MULTI405
+OPTION	RELEASE	.	MULTI405
+
+
+
+NOP
+NOP# Variable définissant la racine MHWNETWORK
+NOP
+
+ROOT_MHWNETWORK=	$(ROOT)
+
+#include "mhwnetwork-versions.def"
+#include "mhwnetwork-local.def"
+
+VERSION=$(VERSION_MHWNETWORK)
+
+NOP
+NOP# Les chemins d'inclusion
+NOP
+INC_ROOT_MHWNETWORK=	-I$(ROOT_MHWNETWORK)/h -I$(ROOT_MHWNETWORK)/$(CURDIR)
+INC_ROOT=		          $(INC_ROOT_MHWNETWORK)
+
+NOP
+NOP# Pour le Preprocesseur
+NOP
+
+NOP
+NOP# le mode strict de gcc
+NOP
+GCC_STRICT_FLAGS=-Wall -Wmissing-prototypes -Wshadow -Wpointer-arith 
+NOP# -Wall -Wmissing-prototypes -Wshadow -Wpointer-arith -Wcast-qual -Wcast-align -Wconversion
+
+CC_STRICT_FLAGS=	$(GCC_STRICT_FLAGS)
+
+ifeq	(ST20TP4,$(CPU_OS))
+CC_STRICT_FLAGS=
+endif	/* ST20TP4 */
+
+ifeq (ST20TP4_CC2_0_0,$(CPU_OS))
+CC_STRICT_FLAGS=
+LIBPTHREAD=
+ST20TP4_WRAPPER=
+ST20TP4_CC2_0_0_WRAPPER=
+ST20TP4_ROOT=/opt/softs/compilers/st/st20/dcu2.1.2.p2.mhok
+ST20TP4_CC2_0_0_ROOT=/opt/softs/compilers/st/st20/dcu2.1.2.p2.mhok
+ST20TP4_ROOT=/opt/softs/compilers/st/st20/dcu2.1.2.1
+ST20TP4_CC2_0_0_ROOT=/opt/softs/compilers/st/st20/dcu2.1.2.1
+COMMON_DEFS+=	\
+	-falign 1 -Os -fspace -ftime
+endif	/* ST20TP4_CC2_0_0 */
+
+ifeq (ST20TP4_CC2_4_0,$(CPU_OS))
+CC_STRICT_FLAGS=
+endif	/* ST20TP4_CC2_4_0 */
+
+ifeq     (SOLARIS2_SPARC,$(CPU_OS))
+CC=/opt/softs/workshop/1.1/bin/gcc
+endif /* SOLARIS2_SPARC */
+
+/* MYCPPFLAGS=-DDBUG_MODULE_NAME=\"mhwnetwork\" */
+
+/*	-DUSE_IP_NATIF_ZAPPER=1	\ */
+/*	-DTSTU_RUN=1				\ */
+NOSTDINC=
+COMMON_DEFS= 					\
+	-DWIN_PPP 					\
+	-DUSE_MHEDLI_TIMEOUT		\
+	-DTEST_TRACES				\
+	-DMBUF_PREMIERE_LOOP		\
+	-DOPTIMIZED_MEMCPY=1		\
+	-DNEW_CHUNK_API=1			\
+	-DCHUNK_CALLBACK=1			\
+	-DUSE_TCPIP_STACK=1			\
+      -DICMPPRINTFS \
+	-DNET_DEBUG
+
+if_LINUX
+
+COMMON_DEFS+=					\
+	-DWITHOUT_MEMORY_MANAGER	\
+	-DLINUX_PORT
+
+MYCCFLAGS+=	\
+	$(NOSTDINC)
+endif_LINUX
+
+if_OS21
+COMMON_DEFS+= \
+	-DWITHOUT_MEMORY_MANAGER
+
+MYCCFLAGS+=	\
+	$(NOSTDINC)
+endif_OS21
+
+if_CROSSNT
+MYCCFLAGS+= \
+	-DBREAKPOINT
+endif_CROSSNT
+
+
+
+
+if_ST20TP4
+COMMON_DEFS+=	\
+	-falign 1
+endif_ST20TP4
+
+if_ST20TP4_CC2_0_0
+COMMON_DEFS+=	\
+	-falign 1
+endif_ST20TP4_CC2_0_0
+
+MYCPPFLAGS+=	        \
+	$(COMMON_DEFS)      \
+	-D__STDC__        \
+	-D_GENERE_MHWNETWORK\
+	-D_KERNEL		    \
+	-D__BSD_VISIBLE		\
+	-DINET			    \
+	-D__FreeBSD__=4		\
+	-D_MHW_MAXFILES=64	\
+	-DNO_AUTH_FILES		\
+	-DROUTING_TABLE		\
+	-DPORTABLE_CKSUM=1
+
+NOP
+NOP# Definitions relatives a l'installation
+NOP
+
+TOPROOT=        $(ROOT)
+
+ROOT_LIVRAISON=   $(RACINE_INSTALL)/mercure$(EXTENSION_INSTALL)/mhwnetwork/$(VERSION)/$(DIRARCH)/$(CUSTOM)/$(MODE_INSTALL)
+
+ROOT_INSTALL=   $(ROOT_LIVRAISON)
+
+NOP
+NOP# Fin de projet.def
+NOP

@@ -1,0 +1,4 @@
+<GetRTConflicts>
+    <BookingId>12345678</BookingId>
+    <QueryType>2</QueryType>
+</GetRTConflicts>

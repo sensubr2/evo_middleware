@@ -1,0 +1,253 @@
+	body {
+		 background-image: url('images_sd/Background.png');
+		 background-repeat: no-repeat;
+		 left:0px;
+		 top:0px;
+		 width:720;
+		 height:576;
+		 overflow: hidden;
+	}
+	
+
+	#video_bg{
+		position:absolute;
+		left:266px;
+		top:82px;
+		visibility:visible;	
+		background-color: #26F5F5F5;
+		width:389px;
+		height:341px;
+		background-image: url('images_sd/Video_Background.png');
+		
+	}
+
+	#video_bg_small_arrow {
+		position:absolute;
+		left:55px;
+		top:390px;
+		width:195px;
+		height:25px;
+		background-image: url('images_sd/UpDown2.png');
+	}
+	#smalleventid0{top:107px;}
+	#smalleventid1{top:162px;}
+	#smalleventid2{top:217px;}
+	#smalleventid3{top:272px;}
+	#smalleventid4{top:327px;}	
+	
+	.smalleventlistimage {
+		position:absolute;
+        top:7px;
+        left:10px;
+        height:34px;
+        }	
+
+	.eventlistsmall {	
+		position:absolute;
+        background-image: url('images_sd/EventList_Small_NH.png');
+        left:56px;
+        width:195px;
+        height :48px;
+        }	
+	.eventlistsmall:focus {
+		position:absolute;
+        background-image: url('images_sd/EventList_Small_H.png');
+        left:56px;
+        width:195px;
+        height :48px;
+        }
+	.smalleventlistdescription {
+		position:absolute;
+        top:15px;
+        left:42px;
+        height:20px;
+        width:140px;
+		font-size: 15pt ;
+        font-family: DaxlineLF-Bold;
+        color : white;
+        }
+	.smalleventlistdescription :focus {
+		position:absolute;
+        top:15px;
+        left:42px;
+        height:20px;
+        width:140px;
+		font-size: 15pt ;
+        font-family: DaxlineLF-Bold;
+        color : yellow;
+        }	
+
+
+	#back_img_id{
+		position:absolute;
+		left:360px; 
+		top:498px;
+		width:36px;
+		height:36px;
+		background-image: url('images_sd/Back.png');
+	}
+	
+	#play_img_id{
+		position:absolute;
+		left:400px; 
+		top:498px;
+		width:36px;
+		height:36px;
+		background-image: url('images_sd/Play.png');
+	}
+	#stop_img_id{
+		position:absolute;
+		
+		left:436px; 
+		top:498px;
+		width:36px;
+		height:36px;
+		background-image: url('images_sd/Stop.png');		
+	}	
+	#mute_img_id{
+		position:absolute;
+		left:480px;
+		top:498px;
+		width:36px;
+		height:36px;
+		background-image: url('images_sd/Mute.png');		
+	}	
+	#blue_img_id{
+		position:absolute; 
+		left:524px;
+		top:508px;
+		width:24px;
+		height:25px;
+		background-image: url('images_sd/blue.png');		
+		
+	}
+	
+	#pause_img_id{
+		position:absolute;
+		left:400px; 
+		top:498px;
+		width:36px;
+		height:36px;
+		background-image: url('images_sd/Pause.png');		
+	}	
+
+	#popup {
+		left:96px;
+		top:400px;
+		background-color:#282828;
+		color:white;
+		font-size: 15pt ;
+		font-family: DaxlineLF-Bold;
+		width:260px;
+		height:70px;
+		MARGIN-TOP: 3px;
+		PADDING-LEFT: 15px;
+		PADDING-TOP: 10px;
+		BORDER: #fff 3px solid;
+    }	
+	#timeover {
+		/*position :absolute;*/
+		left:346px;
+		top:412px;
+		background-color:#282828;
+		color:white;
+		font-size: 15pt ;
+		font-family: DaxlineLF-Bold;
+		width:100px;
+		height:30px;
+		MARGIN-TOP: 3px;
+		PADDING-LEFT: 15px;
+		PADDING-TOP: 10px;
+		BORDER: #fff 3px solid;
+	}
+	
+
+
+	
+	#display_popup{
+		left:96px;
+		top:100px;
+		background-color:#282828;
+		color:white;
+		font-size: 15pt ;
+		font-family: DaxlineLF-Bold;
+		width:400px;
+		height:300px;
+		MARGIN-TOP: 3px;
+		PADDING-LEFT: 15px;
+		PADDING-TOP: 10px;
+		BORDER: #fff 3px solid;}
+	
+
+	#duration {
+	left:80px;
+	top:412px;
+	background-color:#282828;
+	color:white;
+	font-size: 15pt ;
+	font-family: DaxlineLF-Bold;
+	width:200px;
+	height:30px;
+	MARGIN-TOP: 3px;
+	PADDING-LEFT: 15px;
+	PADDING-TOP: 10px;
+	BORDER: #fff 3px solid;
+	}		
+	
+	#loading_icon {
+	
+		position:absolute; 
+		left:400px;
+		top:180px;
+		visibility:hidden;
+	}
+	
+	#exit_id {
+		position:absolute;
+		left:300px;
+		top:508px;
+		color:white;
+		padding: 0px 10px;
+		font-size: 15pt ;
+		font-family: DaxlineLF-Bold;
+	}
+	
+	#fsv_id{
+		position:absolute;
+		left:10px;
+		top:0px;
+		color:white;
+		padding: 0px 30px;
+		font-size: 15pt ;
+		font-family: DaxlineLF-Bold;
+	}
+
+	#back_text_id{
+		position:absolute;
+		left:10px;
+		top:0px;
+		color:white;
+		padding: 0px 30px;
+		font-size: 15pt ;
+		font-family: DaxlineLF-Bold;
+	}	
+
+	
+	
+	
+		#bluebutton {
+	position:absolute;
+	left:40px;
+	top:40px;
+	width:300px;
+	visibility:hidden;
+	
+	}
+	
+		#bluebb_img_id{
+		position:absolute;
+		width:24px;
+		height:25px;
+		background-image: url('images_hd/blue.png');
+	}
+	

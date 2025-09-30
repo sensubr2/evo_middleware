@@ -1,0 +1,10 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node name="/com/cisco/privSvc">
+        <interface name="com.cisco.privSvc">
+		<method name="exec_cmd">
+			<arg name="cmd" type="s" direction="in"/>
+                        <arg name="resp" type="s" direction="out"/>
+		</method>
+	</interface>
+</node>

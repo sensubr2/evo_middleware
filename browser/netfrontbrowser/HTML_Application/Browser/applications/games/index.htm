@@ -1,0 +1,51 @@
+<HTML>
+<HEAD>
+
+<SCRIPT TYPE="text/javascript">
+function handleError(message, url, line, type)
+{
+
+   if(type != "file_not_found")
+   {
+      alert("[Message]" + message + "\n" +
+               "[URL]" + url + "\n" +
+               "[Line]" + line + "\n" +
+               "[Type]" + type);
+   }
+   else if(type == "file_not_found")
+   {
+      alert("File not found", 0);
+      document.location = "fnf.htm";
+   }
+}
+
+window.onerror = handleError;
+function applyFocus() {
+	document.all["menuId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+	a{color:orange;text-decoration:none;font:bold}
+	a:focus{color:cyan}
+</STYLE>
+</HEAD>
+
+<BODY bgcolor="#282828" text="orange" LINK="#FFCC00" ALINK="#FFCC00" VLINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.6 Games </H1>
+
+<TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0 WIDTH="100%">
+<COL WIDTH="*"><COL WIDTH="*">
+<TR>
+<TD>1.6.1 <A id="menuId" href="http://www.masswerk.at/JavaPac/JS-PacMan2mini.html"> Pacman 3D game</a><BR>
+</TD>
+</TR>
+</TABLE>
+
+<br> </br>
+Return to <a HREF="../index.htm">Previous Index</a>
+
+</BODY>
+</HTML>

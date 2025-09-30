@@ -1,0 +1,21 @@
+{
+  "id": "http://api.reference/recordingstate.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Recording process state definitions",
+  "type": "object",
+  "properties": {
+    "recordingState": {
+      "type": "string",
+      "enum": [
+        "notStarted",
+        "inProgress",
+        "ended",
+        "failed"
+      ],
+      "description": "state of the recording process for a booking"
+    }
+  },
+  "required": [
+    "recordingState"
+  ]
+}

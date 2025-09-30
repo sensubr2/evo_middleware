@@ -1,0 +1,16 @@
+[SWTSP]
+CLOCK_DRIFT_RECOVERY_NEEDED=TRUE    # Recovery action for clock drift is needed or not based on platform behavior
+ENABLE_LIVE_READER_RECOVERY=TRUE    # Recovery action for live data read when no/less data from driver after AV decoders start
+LIVE_PTS_RESTAMP_ENABLED=TRUE       # Restamping live PTS
+AD_INJECTION_PACING_ENABLED=TRUE    # Is PACING using selected audio stream PTS enabled
+AD_INJECTION_PACING_BUFFER_AHEAD_MS=350 # Amount of data in milli seconds to inject ahead while PACING.
+AVOID_AD_INJECTION_PACING_BOF_MS = 2000 # Injection pacing is not needed from beginning of file for configured milli seconds.
+AVOID_AD_INJECTION_PACING_EOF_MS = 2000 # Injection pacing is not needed from end of file for configured milli seconds.
+MIN_THRESHOLD_LIMIT_IN_BUFFER=524144    # Minimum buffer threashold in buffer in Ad source to keep free to collect SCD
+
+[DAI_DEVICE_CONFIG]
+#SWTSP Specific device config
+DAI_CONFIG_DESCRAMBLER_IN_PLAYBACK_CHAIN = TRUE
+#SWESP & SWTSP Specific device config
+CLOCK_USER_JITTER_IN_MS = 0
+

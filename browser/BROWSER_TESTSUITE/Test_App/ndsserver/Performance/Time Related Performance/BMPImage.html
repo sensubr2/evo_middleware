@@ -1,0 +1,45 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+ <head>
+  <title> Page showing BMP image </title>
+ </head>
+<script>
+ var i=0;
+ var timer;
+ var begin;
+ 
+function time(){
+var monDiv = document.getElementById("BMPImage");
+   end = new Date();
+   alert("Duration:" + (end-begin) + " ms");   
+  clearInterval(timer);
+ 
+}
+
+
+function starttime() 
+{
+ begin = new Date();
+ timer = setInterval(time, 10); 
+}
+
+ 
+</script>
+
+ <body onload=starttime()>
+<pre id="log">Log:</pre>
+<script>
+  var worker = new SharedWorker('WebWorker.js');
+  var log = document.getElementById('log');
+  worker.port.onmessage = function(e) {
+   log.textContent += '\n' + e.data;
+  }
+</script>
+
+ <div id="BMPImage">
+	<p> Opens a Page with a bmp image</p>  
+	<img src="Nature.bmp" alt="Nature.bmp" height="100 px" width="100 px" />
+</div><br/><br/>
+<iframe src="BMPImage.html"></iframe>
+ </body>
+</html>

@@ -1,0 +1,42 @@
+<html>
+<head>
+<script type="text/javascript" src="loadxmldoc.js"> 
+</script>
+</head>
+<body>
+
+<script type="text/javascript">
+xmlDoc=loadXMLDoc("books.xml");
+
+
+document.write("<p>Name and Value : </p>")
+x=xmlDoc.getElementsByTagName('book');
+
+for(i=0;i<x.length;i++)
+{
+document.write(x.item(i).attributes[0].name);
+document.write(" = ");
+document.write(x.item(i).attributes[0].value);
+document.write("<br />");
+}
+
+document.write("<p>Owner Element: </p>")
+document.write(x.item(0).attributes[0].ownerElement);
+document.write("<br />");
+document.write(x.item(0).attributes[0].ownerElement.nodeName);
+document.write("<br />");
+document.write(x.item(0).attributes[0].ownerElement.nodeType);
+
+document.write("<p>specified: </p>")
+
+for(i=0;i<x.length;i++)
+{
+document.write(x.item(i).attributes[0].specified);
+document.write("<br />");
+}
+</script>
+<p>The specified property returns true if the attribute value is set in the document, and false if it's a default value in a DTD/Schema.</p>
+  
+</script>
+</body>
+</html>

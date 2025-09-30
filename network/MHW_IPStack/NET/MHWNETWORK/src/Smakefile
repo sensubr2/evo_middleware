@@ -1,0 +1,90 @@
+NOP
+NOP#ident	"@($)src/Smakefile	$Revision: 1.3 $	$Date: 2004/04/13 17:45:25 $	Canal+Technologies"
+NOP
+
+_GENERE_TOOL=	0
+
+if_LINUX
+_GENERE_TOOL=	1
+endif_LINUX
+
+if_SOLARIS
+_GENERE_TOOL=	1
+endif_SOLARIS
+
+ifeq	(1,$(_GENERE_TOOL))
+
+MYLIBFLAGS=
+
+SF=	\
+	MhwNetworkGenereConfig.c
+
+SF1=	\
+	MhwNetwork_Mdm.c
+
+SF2=	\
+	MhwNetwork_No_Mdm.c
+
+ALL_SF=	$(SF) $(SF1) $(SF2)
+
+OF=		$(SF:.c=.o)
+OF1=	$(SF1:.c=.o)
+OF2=	$(SF2:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoLocal($(SF1))
+ProtoLocal($(SF2))
+#endif
+
+Exec(MhwNetworkGenereConfig,$(OF),$(MYLIBFLAGS),NULL,$(SF))
+Exec(MhwNetwork_Mdm,$(OF1),$(MYLIBFLAGS),NULL,$(SF1))
+Exec(MhwNetwork_No_Mdm,$(OF2),$(MYLIBFLAGS),NULL,$(SF2))
+
+Depend($(ALL_SF))
+Source(src,$(ALL_SF))
+
+endif
+
+#if	OBJ_ONLY
+
+all.local ::	MhwNetworkConfig.h MhwNetwork_Mdm.h  MhwNetwork_No_Mdm.h 
+
+REAL_CPU_OS=	$(shell $(SM3BINDIR)/Sm3Arch)
+
+GENERECONFIG=			$(subst $(CPU_OS),$(REAL_CPU_OS),$(ROOT)/$(CURDIR)/MhwNetworkGenereConfig)
+GENERE_MDM=	$(subst $(CPU_OS),$(REAL_CPU_OS),$(ROOT)/$(CURDIR)/MhwNetwork_Mdm)
+GENERE_NO_MDM=	$(subst $(CPU_OS),$(REAL_CPU_OS),$(ROOT)/$(CURDIR)/MhwNetwork_No_Mdm)
+
+MhwNetworkConfig.h :	$(GENERECONFIG)
+	$(GENERECONFIG) >MhwNetworkConfig.h
+
+MhwNetwork_Mdm.h :	$(GENERE_MDM)
+	$(GENERE_MDM) >MhwNetwork_Mdm.h
+
+MhwNetwork_No_Mdm.h :	$(GENERE_NO_MDM)
+	$(GENERE_NO_MDM) >MhwNetwork_No_Mdm.h
+
+Clean(MhwNetworkConfig.h MhwNetwork_Mdm.h MhwNetwork_No_Mdm.h)
+
+Install(MhwNetworkConfig.h,$(INST_INCFLAGS),$(INCLUDEDIR))
+Install(MhwNetwork_Mdm.h,$(INST_INCFLAGS),$(INCLUDEDIR))
+Install(MhwNetwork_No_Mdm.h,$(INST_INCFLAGS),$(INCLUDEDIR))
+
+#endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

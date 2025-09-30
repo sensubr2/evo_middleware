@@ -1,0 +1,94 @@
+{
+  "id": "http://api.reference/satelliteDelivery.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Schema definition of a Satellite delivery object",
+  "type": "object",
+  "properties": {
+    "modulationType": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "qpsk",
+        "8psk",
+        "16qam"
+      ],
+      "description": "The modulation type"
+    },
+    "modulationSystem": {
+      "type": "string",
+      "enum": [
+       "dvb_s",
+        "dvb_s2"
+      ],
+      "description": "Modulation systemi used for Satellite"
+    },
+    "frequency": {
+      "type": "integer",
+      "description": "Transport Stream frequency"
+    },
+    "symbolRate": {
+      "type": "integer",
+      "description": "Symbol Rate of Transport Stream"
+    },
+    "polarisation": {
+      "type": "string",
+      "enum": [
+        "horizontal",
+        "vertical"
+      ],
+      "description": "Polarisation"
+    },
+    "westEastFlag": {
+      "type": "string",
+      "enum": [
+        "west",
+        "east"
+      ],
+      "description": "Direction of satellite"
+    },
+    "orbitalPosition": {
+      "type": "integer",
+      "description": "Orbital position of the satellite"
+    },
+    "rollOfFactor": {
+      "type": "string",
+      "enum": [
+        "roll_of_0_20",
+        "roll_of_0_30",
+        "roll_of_0_35"
+      ],
+      "description": "Roll of factor to lock"
+    },
+    "fecInner": {
+      "type": "string",
+      "enum": [
+        "fec_inner_1_2",
+        "fec_inner_2_3",
+        "fec_inner_3_4",
+        "fec_inner_5_6",
+        "fec_inner_7_8",
+        "fec_inner_1_3",
+        "fec_inner_1_4",
+        "fec_inner_2_4",
+        "fec_inner_2_5",
+        "fec_inner_3_5",
+        "fec_inner_4_5",
+        "fec_inner_8_9",
+        "fec_inner_9_10"
+      ],
+      "description": "Forward error correction inner rate"
+    }
+  },
+  "required": [
+    "modulationType",
+    "modulationSystem",
+    "frequency",
+    "symbolRate",
+    "polarisation",
+    "westEastFlag",
+    "orbitalPosition",
+    "rollOfFactor",
+    "fecInner"
+  ]
+}
+ 

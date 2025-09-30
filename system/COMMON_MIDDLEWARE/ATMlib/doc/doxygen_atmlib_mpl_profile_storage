@@ -1,0 +1,29 @@
+# Doxyfile 1.4.3
+
+@INCLUDE = .\doxyfile_config
+# @INCLUDE = \\Ilstore6\xtv_releases\releases\CM\doxygen\XTV_Tools_VOB\Doxygen_Comp\config\doxyfile_config
+# @INCLUDE = .\doxyfile_config_overide
+# This statement includes the master doxyfile.  
+
+PROJECT_NAME           = atmlib_mpl_profile_storage
+# The name of your project. 
+
+HTML_OUTPUT = html_atmlib_mpl_profile_storage
+RTF_OUTPUT = rtf_atmlib_mpl_profile_storage
+RTF_FILENAME = atmlib_mpl_profile_storage.rtf
+# This creates sub directories with the names that you give for example ..\pcat_view_html\ to store the html files. This prevents overwriting the directories each time. The RTF_FILENAME tag is important when generating RTF output. It prevents overwriting the RTF file each time. 
+
+HHC_LOCATION = "c:/Program Files/HTML Help Workshop/hhc.exe"
+#This will create a .CHM file in teh HTML sub-directory if HTML Help Workshop exist
+
+# PREDEFINED             =  Script2
+# The macro names that should be expanded. 
+
+# IMAGE_PATH = "./Image Files/"
+# This is where you have stored any images for use in the docs (e.g. state machine diagrams)
+
+INPUT = ../src/inc/atmlib_mpl_profile_storage.h
+
+# You will need a copy of this file per interface held within the component/inc directory. 
+# Ensure you explicitly include any common header files!
+

@@ -1,0 +1,3 @@
+<u:GetCurrentTransformStatusListResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:2">
+<TransformStatus>&lt;TransformStatus xmlns=&quot;urn:schemas-upnp-org:av:strr&quot; xmlns:xsd=&quot;http://www.w3.org/2001/XMLSchema&quot; xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:schemaLocation=&quot;urn:schemas-upnp-org:av:strr http://www.upnp.org/schemas/av/strr.xsd&quot;&gt;&lt;transformTaskIDList/&gt;&lt;/TransformStatus&gt;</TransformStatus>
+</u:GetCurrentTransformStatusListResponse>

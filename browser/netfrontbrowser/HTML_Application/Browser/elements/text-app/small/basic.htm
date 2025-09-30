@@ -1,0 +1,43 @@
+<HTML>
+<HEAD>
+<!--
+	AUTHOR: Steve Grant
+	DATE: 04/11/2002
+	FILE: basic.htm
+	PURPOSE: Testing SMALL Tag
+	ADDITIONAL INFO: -
+-->
+<SCRIPT TYPE="text/javascript">
+function applyFocus() {
+	document.all["menuId"].focus();
+}
+</SCRIPT>
+
+<STYLE>
+body { font-family:Arial; }
+a{color:orange;text-decoration:none;font:bold}
+a:focus{color:cyan}
+.NDS {color:blue;}
+</STYLE>
+</HEAD>
+
+<BODY BGCOLOR="#282828" TEXT="orange" LINK="#FFCC00" ALINK="#FFCC00" onload="applyFocus()">
+
+<H1>1.1.4.17.1. Basic Tag </H1>
+
+<P>This page tests whether the SMALL tag is supported "as is". If it is, the second line of text below will be 
+displayed one size smaller than the first line. It is important to note that it is not necessarily a failed test 
+if the text below isn't displayed one size smaller. Refer to the relevant test case for the expected output.</P>
+
+<FONT COLOR="#FFFF00" SIZE="4">
+<P>This is some text.<BR>
+<SMALL>This is some text in SMALL containers.</SMALL></P>
+</FONT>
+
+<SMALL id="smallId" class="NDS" title="button" dir="rtl" style="width:300;left:40; position:absolute">This is some text in SMALL containers with direction and style.</SMALL></P>
+<br>
+<br>
+<P>Return to <A id="menuId" HREF="index.htm">Previous Index</A></P>
+
+</BODY>
+</HTML>

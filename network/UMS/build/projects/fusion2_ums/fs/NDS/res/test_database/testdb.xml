@@ -1,0 +1,91 @@
+﻿<database>
+  <testcases>
+      <is_db_available testcase_id="1" status="failed" />
+	  <is_db_available testcase_id="2" status="invalid_param" />
+  </testcases>
+  <container_list>
+	<container> 
+		<name>TUNER</name>
+	      <testcases>
+			  <sort_criteria_to_order testcase_id="1" status="failed" />
+			  <freesortorder testcase_id="2" status="invalid_param" />
+			  <getdefaultobjfilter testcase_id="3" status="failed" />
+			  <freeobjectfilter testcase_id="4" status="invalid_param" />
+	      </testcases>
+		  <item_list>
+		  <item restricted="0" locator="1:2:3">
+		      <properties>
+				  <dc:title>SKY</dc:title>
+				  <upnp:class>object.item.videoItem.videoBroadcast</upnp:class>
+				  <upnp:channelId>101</upnp:channelId>
+				  <vx:X_serviceFlags pinProtected="true" />
+			  </properties>
+		  </item>
+		  <item restricted="1" locator="1:2:4">
+			  <testcases>
+			  <get_num_inst testcase_id="1" status="failed" />
+			  </testcases>			  
+			  <properties>
+				  <dc:title>SKY1</dc:title>
+				  <upnp:class>object.item.videoItem.videoBroadcast</upnp:class>
+				  <upnp:channelId>102</upnp:channelId>
+				  <vx:X_serviceFlags pinProtected="true" />
+		      </properties>
+		  </item> 
+		  <item restricted="0" locator="1:2:5">
+			  <testcases>
+			  <read_prop_value testcase_id="1" status="invalid_param" />
+			  </testcases>			  
+			  <properties>
+				  <dc:title>SKY2</dc:title>
+				  <upnp:class>object.item.videoItem.audioBroadcast</upnp:class>
+				  <upnp:channelId>103</upnp:channelId>
+				  <vx:X_serviceFlags pinProtected="false" />				
+			  </properties>
+    	  </item>
+		  <item restricted="1" locator="1:2:6">
+		  <testcases>
+			  <read_prop_value testcase_id="1" status="invalid_param" />
+			  <write_prop_value testcase_id="2" status="failed" />
+	      </testcases>			  
+			<properties>
+			      <dc:title>SKY3</dc:title>
+				  <upnp:class>object.item.videoItem.audioBroadcast</upnp:class>
+				  <upnp:channelId>104</upnp:channelId>
+				  <vx:X_serviceFlags pinProtected="false" />
+			</properties>
+		  </item>
+		  </item_list>
+	</container>
+	<container> 
+		  <name>EPG</name>
+		  <testcases>
+			  <is_db_available testcase_id="1" status="failed" />
+			  <is_db_available testcase_id="2" status="invalid_param" />
+			  <getlist testcase_id="5" status="no_objects" />
+			  <freelist testcase_id="6" status="invalid_param" />
+			  <getlistobject testcase_id="7" status="failed" />
+		  </testcases>
+		  <item_list>
+		  <item restricted="1" locator="1:2:3">
+			  <properties>
+				  <dc:title>Friends</dc:title>
+				  <upnp:class>object.item.epgItem.videoProgram</upnp:class>
+				  <upnp:channelGroupName>SKY1</upnp:channelGroupName>
+				  <upnp:channelGroupName id="broadcast.com_DigitalSatellite" />
+				  <upnp:payPerView>1</upnp:payPerView>
+			  </properties>
+		  </item>
+		  <item restricted="0" locator="1:2:5">
+			  <properties>
+				  <dc:title>Friends</dc:title>
+				  <upnp:class>object.item.epgItem.audioProgram</upnp:class>
+				  <upnp:channelGroupName>SKY2</upnp:channelGroupName>
+				  <upnp:channelGroupName id="broadcast.com_DigitalSatellite" />
+				  <upnp:payPerView>0</upnp:payPerView>
+			  </properties>
+		  </item>
+		  </item_list>
+	   </container>
+  </container_list>
+</database>

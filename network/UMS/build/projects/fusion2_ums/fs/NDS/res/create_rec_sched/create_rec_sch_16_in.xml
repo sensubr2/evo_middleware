@@ -1,0 +1,21 @@
+<!-- Create booking by series link -->
+<u:CreateRecordSchedule xmlns:u="urn:schemas-upnp-org:service:ScheduledRecording:2">
+  <Elements>
+&lt;srs
+xmlns=&quot;urn:schemas-upnp-org:av:srs&quot;
+xmlns:vx=&quot;urn:schemas-nds-com:metadata-1-0&quot;
+xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+xsi:schemaLocation=&quot;
+urn:schemas-upnp-org:av:srs
+http://www.upnp.org/schemas/av/srs.xsd&quot;&gt;
+&lt;item id=&quot;&quot;&gt;
+&lt;title&gt;Booking1&lt;/title&gt;
+&lt;class&gt;OBJECT.RECORDSCHEDULE.QUERY.CONTENTNAME&lt;/class&gt;
+&lt;desiredPriority type=&quot;PREDEF&quot;&gt;L1&lt;/desiredPriority&gt;
+&lt;desiredRecordQuality type=&quot;DEFAULT&quot;&gt;AUTO&lt;/desiredRecordQuality&gt;
+&lt;matchingName type=&quot;series&quot;&gt;Eastenders&lt;/matchingName&gt;
+&lt;vx:X_NDSRecordTaskID&gt;RT:0000002&lt;/vx:X_NDSRecordTaskID&gt;
+&lt;/item&gt;
+&lt;/srs&gt;
+ </Elements>
+</u:CreateRecordSchedule>

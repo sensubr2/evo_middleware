@@ -1,0 +1,30 @@
+#ifndef __HOTPLUG_CONFIG__
+#define __HOTPLUG_CONFIG__
+
+#if defined (PLATFORM_KERNEL_VERSION_MAJOR) || defined (PLATFORM_KERNEL_VERSION_MINOR) || defined (PLATFORM_KERNEL_VERSION_REVISION)
+/* Determine the kernel version and define the hotplug subsystem handler appropriately */
+#if (PLATFORM_KERNEL_VERSION_MAJOR == 2)
+    #if (PLATFORM_KERNEL_VERSION_MINOR == 6)
+        #if (PLATFORM_KERNEL_VERSION_REVISION <= 24)
+            #define HOTPLUG_SUBSYSTEM_HANDLER_V0
+        #else
+            #define HOTPLUG_SUBSYSTEM_HANDLER_V1
+        #endif /* PLATFORM_KERNEL_VERSION_REVISION */
+    #else
+        #define HOTPLUG_SUBSYSTEM_HANDLER_V0
+        #define HOTPLUG_SUBSYSTEM_HANDLER_V1
+    #endif /* PLATFORM_KERNEL_VERSION_MINOR */
+#elif (PLATFORM_KERNEL_VERSION_MAJOR == 3)
+    #define HOTPLUG_SUBSYSTEM_HANDLER_V1
+#else
+/* Define both V0 and V1 if major number is invalid */
+    #define HOTPLUG_SUBSYSTEM_HANDLER_V0
+    #define HOTPLUG_SUBSYSTEM_HANDLER_V1 
+#endif /* PLATFORM_KERNEL_VERSION_MAJOR */
+#else
+#define HOTPLUG_SUBSYSTEM_HANDLER_V0
+#define HOTPLUG_SUBSYSTEM_HANDLER_V1
+#endif /* PLATFORM_KERNEL_VERSION_MAJOR | PLATFORM_KERNEL_VERSION_MINOR | PLATFORM_KERNEL_VERSION_REVISION */
+
+#endif /* __HOTPLUG_CONFIG__ */
+

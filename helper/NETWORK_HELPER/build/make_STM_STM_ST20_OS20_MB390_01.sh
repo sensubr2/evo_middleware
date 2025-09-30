@@ -1,0 +1,3 @@
+#! /bin/sh
+
+sh make.sh STM_STM_ST20_OS20_MB390_01 NDS_CUNIT=WITHOUT_CUNIT $*

@@ -1,0 +1,22 @@
+{
+  "id": "downloadstate.json",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Download process state definitions",
+  "type": "object",
+  "properties": {
+    "downloadState": {
+      "type": "string",
+      "enum": [
+            "notStarted",
+            "inProgress",
+            "ended",
+            "suspended",
+            "failed"
+      ],
+      "description": "state of the download process for a vod booking"
+    }
+  },
+  "required": [
+    "downloadState"
+  ]
+}

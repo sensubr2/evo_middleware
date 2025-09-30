@@ -1,0 +1,2 @@
+--prefix=$OUTPUT --enable-static=yes --without-zlib CC=$TOOLSET_ROOT/usr/bin/llvm-gcc-4.2 CFLAGS="-arch i386 -isysroot $TOOLSET_ROOT/SDKs/iPhoneSimulator4.2.sdk -D__IPHONE_OS_VERSION_MIN_REQUIRED=30200" ARFLAGS="-arch_only i386 -syslibroot $TOOLSET_ROOT/SDKs/iPhoneSimulator4.2.sdk" AR="$TOOLSET_ROOT/usr/bin/ar"
+

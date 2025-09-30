@@ -1,0 +1,64 @@
+<config>
+    <global_properties>
+      <property qname="dc:title" qattr="" multivalued="false" sortable="false" searchable="true" />
+      <property qname="upnp:class" qattr="" multivalued="false" sortable="false" searchable="true" />
+      <property qname="upnp:channelID" qattr="" multivalued="false" sortable="true" searchable="true" />
+      <property qname="upnp:channelNr" qattr="" multivalued="false" sortable="true" searchable="true" />
+      <property qname="dc:description" qattr="" multivalued="false" sortable="true" searchable="true" />
+      <property qname="upnp:programID" qattr="" multivalued="false" sortable="false" searchable="false" />
+      <property qname="res" qattr="" multivalued="yes" sortable="false" searchable="false" />
+      <property qname="res" qattr="size" multivalued="no" sortable="false" searchable="false" />
+      <property qname="res" qattr="protocolInfo" multivalued="no" sortable="false" searchable="false" />
+      <property qname="upnp:payPerView" qattr="" multivalued="false" sortable="false" searchable="true" />
+    </global_properties>
+
+    <container_types_list>
+      <container_type type="COMMON">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />
+        </properties>
+      </container_type>
+      <container_type type="EXT_CONT" ext_cont="true">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />
+        </properties>
+      </container_type>
+    </container_types_list>
+
+    <item_types_list>
+      <item_type type="TUNER_OBJ" prefix="CHAN">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />
+          <property qname="upnp:channelID" qattr="" required="false" />
+          <property qname="upnp:channelNr" qattr="" required="false" />
+          <property qname="dc:description" qattr="" required="false" />
+        </properties>
+      </item_type>
+      <item_type type="PVR_OBJ" prefix="BOOK">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />
+          <property qname="upnp:programID" qattr="" required="false" />
+          <property qname="res" qattr="" required="false" />
+          <property qname="res" qattr="size" required="false" />
+          <property qname="res" qattr="protocolInfo" required="true" />
+        </properties>
+      </item_type>
+    </item_types_list>
+
+    <containers>
+        <container type="COMMON" parent="" name="ROOT" bound_item_type="" restricted="true" searchable="true"/>
+        <container type="COMMON" parent="ROOT" name="TUNER" bound_item_type="TUNER_OBJ" restricted="true" searchable="true"/>
+        <container type="COMMON" parent="ROOT" name="PVR" bound_item_type="PVR_OBJ" restricted="false" searchable="true"/>
+    </containers>
+
+    <state_variable_list>
+     <state_variable_entry>
+      <name>X_NDS_VENDOR_ST_VAR</name>
+     </state_variable_entry>
+    </state_variable_list>
+
+</config>

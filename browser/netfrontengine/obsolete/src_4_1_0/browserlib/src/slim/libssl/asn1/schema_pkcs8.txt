@@ -1,0 +1,88 @@
+[prefix=PKCS8]
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* Version ::= INTEGER */
+typedef TASN1Object TP8Version;
+///////////////////////////////////////////////////////////////////////////////////////
+
+Version, ALIAS, "Version", SLIM_ASN1_INTEGER
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* PrivateKeyAlgorithmIdentifier ::= AlgorithmIdentifier */
+typedef TA1AlgoID TP8PrivateKeyAlgoID;
+///////////////////////////////////////////////////////////////////////////////////////
+
+PrivateKeyAlgoID, ALIAS, "PrivateKeyAlgorithmIdentifier", SLIM_ASN1_AlgorithmIdentifier
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* PrivateKey ::= OCTET STRING */
+typedef TASN1Object TP8PrivateKey;
+///////////////////////////////////////////////////////////////////////////////////////
+
+PrivateKey, ALIAS, "PrivateKey", SLIM_ASN1_OCTET_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	PrivateKeyInfo ::= SEQUENCE {
+	  version  Version,
+	  privateKeyAlgorithm  PrivateKeyAlgorithmIdentifier,
+	  privateKey  PrivateKey,
+	  attributes  [0] IMPLICIT Attributes OPTIONAL
+	}
+*/
+struct TP8PrivateKeyInfo_ {
+	TASN1Object fSEQUENCE;
+	TP8Version fVersion;
+	TP8PrivateKeyAlgoID fPrivateKeyAlgorithm;
+	TP8PrivateKey fPrivateKey;
+	TX501Attributes fAttributes;
+};
+typedef struct TP8PrivateKeyInfo_ TP8PrivateKeyInfo;
+///////////////////////////////////////////////////////////////////////////////////////
+
+$IMPLICIT0, IMPLICIT, 0, SLIM_X501_Attributes
+
+PrivateKeyInfo, STRUCTURE, "PrivateKeyInfo", SLIM_ASN1TAG_SEQUENCE, sizeof(TP8PrivateKeyInfo), 4
+*, STRUCTURE_ELEMENT, "version", SLIM_PKCS8_Version, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP8PrivateKeyInfo, fVersion)
+*, STRUCTURE_ELEMENT, "privateKeyAlgorithm", SLIM_PKCS8_PrivateKeyAlgoID, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP8PrivateKeyInfo, fPrivateKeyAlgorithm)
+*, STRUCTURE_ELEMENT, "privateKey", SLIM_PKCS8_PrivateKey, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP8PrivateKeyInfo, fPrivateKey)
+*, STRUCTURE_ELEMENT, "attributes", $IMPLICIT0, SLIM_ASN1_FLAG_OPTIONAL, SLIM_OFFSETOF(TP8PrivateKeyInfo, fAttributes)
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* EncryptionAlgorithmIdentifier ::= AlgorithmIdentifier */
+typedef TA1AlgoID TP8EncryptionAlgoID;
+///////////////////////////////////////////////////////////////////////////////////////
+
+EncryptionAlgoID, ALIAS, "EncryptionAlgorithmIdentifier", SLIM_ASN1_AlgorithmIdentifier
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/* EncryptedData ::= OCTET STRING */
+typedef TASN1Object TP8EncryptedData;
+///////////////////////////////////////////////////////////////////////////////////////
+
+EncryptedData, ALIAS, "EncryptedData", SLIM_ASN1_OCTET_STRING
+
+
+///////////////////////////////////////////////////////////////////////////////////////
+/*
+	EncryptedPrivateKeyInfo ::= SEQUENCE {
+	  encryptionAlgorithm  EncryptionAlgorithmIdentifier,
+	  encryptedData  EncryptedData
+	}
+*/
+struct TP8EncryptedPrivateKeyInfo_ {
+	TASN1Object fSEQUENCE;
+	TP8EncryptionAlgoID fEncryptionAlgorithm;
+	TP8EncryptedData fEncryptedData;
+};
+typedef struct TP8EncryptedPrivateKeyInfo_ TP8EncryptedPrivateKeyInfo;
+///////////////////////////////////////////////////////////////////////////////////////
+
+EncryptedPrivateKeyInfo, STRUCTURE, "EncryptedPrivateKeyInfo", SLIM_ASN1TAG_SEQUENCE, sizeof(TP8EncryptedPrivateKeyInfo), 2
+*, STRUCTURE_ELEMENT, "encryptionAlgorithm", SLIM_PKCS8_EncryptionAlgoID, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP8EncryptedPrivateKeyInfo, fEncryptionAlgorithm)
+*, STRUCTURE_ELEMENT, "encryptedData", SLIM_PKCS8_EncryptedData, SLIM_ASN1_FLAG_NONE, SLIM_OFFSETOF(TP8EncryptedPrivateKeyInfo, fEncryptedData)

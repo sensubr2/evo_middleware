@@ -1,0 +1,8 @@
+
+cd $exec_dir$
+
+
+/NDS/bin/mor_ST_EVOLUTION &
+
+
+

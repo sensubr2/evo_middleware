@@ -1,0 +1,85 @@
+NOP
+NOP#ident	"@(#)MHWNETWORK/librairies/port/mhw/src/Smakefile	$Revision: 1.6 $	$Date: 2005/11/22 15:15:56 $	Canal+Technologies"
+NOP
+
+/*
+ * Il faut écraser les MYCPPFLAGS pour Mhw
+ */
+MYCPPFLAGS=
+
+MYCPPFLAGS+=	-DDBUG_MODULE_NAME=\"MhwNetPortMhw\"
+
+MYCCFLAGS=
+
+MYCPPFLAGS+=			\
+	$(COMMON_DEFS)
+
+MYINCFLAGS+=			\
+	$(INC_ROOT)			\
+	$(INC_LEVEL0)		\
+	$(INC_MHOK)			\
+	$(INC_MHEDLI)		\
+	$(INC_MHWMEMORY)	\
+	$(INC_DLI)
+
+SFE_COMMON=			\
+	common.c		\
+	mhw_mem.c		\
+	mhw_time.c		\
+	mhw_util.c		\
+	rt_api.c		\
+	modem.c			\
+	serial.c		\
+	eth_generic.c
+
+SFE_MDM=				\
+	mhw_device_mdm.c
+
+SFE_NOMDM= 				\
+	mhw_device_nomdm.c
+
+SFE_ETHERNET= 		\
+	mhw_device_ethernet.c
+
+SFI=
+
+SF_COMMON=		$(SFE_COMMON)	$(SFI)
+SF_MDM=			$(SFE_MDM)		$(SFI)
+SF_NOMDM=		$(SFE_NOMDM) 	$(SFI)
+SF_ETHERNET=	$(SFE_ETHERNET) $(SFI)
+
+SFSTATIC=
+
+SFUNUSED=			\
+	st20tp4_clock.c	\
+	eth_device.c
+
+OF_COMMON=		$(SF_COMMON:.c=.o)
+OF_MDM=			$(SF_MDM:.c=.o)
+OF_NOMDM=		$(SF_NOMDM:.c=.o)
+OF_ETHERNET=	$(SF_ETHERNET:.c=.o)
+
+#if GEN_NET_PROT
+ProtoLocal($(SF))
+ProtoStatic($(SFSTATIC))
+ProtoExport($(PROTOMHWPORTMHW),$(SFE_COMMON))
+#endif
+
+Archive(mhwnetportmhw_common,$(OF_COMMON),NULL,$(SF_COMMON))
+Archive(mhwnetportmhw_mdm,$(OF_MDM),NULL,$(SF_MDM))
+Archive(mhwnetportmhw_nomdm,$(OF_NOMDM),NULL,$(SF_NOMDM))
+Archive(mhwnetportmhw_ethernet,$(OF_ETHERNET),NULL,$(SF_ETHERNET))
+
+InstallLib(mhwnetportmhw_common)
+InstallLib(mhwnetportmhw_mdm)
+InstallLib(mhwnetportmhw_nomdm)
+InstallLib(mhwnetportmhw_ethernet)
+
+#if GEN_NET_PROT
+Install($(PROTOMHWPORTMHW),$(INST_INCFLAGS),$(INCLUDEDIR))
+#endif
+ALL_SF= $(SFE_COMMON) $(SFE_MDM) $(SFE_NOMDM) $(SFE_ETHERNET)
+Depend($(ALL_SF))
+
+Source(src,$(ALL_SF) $(SFUNUSED))
+

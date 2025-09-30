@@ -1,0 +1,25 @@
+{
+	"package-id": "browser",
+	"package-version": "1.0",
+	"package-name": "browser",
+	"version": "1",
+	"description": "Infinite web engine (Blink Browser) Service",
+	"manifest-version": "2.0",
+	"package-type": "CORE",
+	"program": "IweInit",
+	"squash": "iwe",
+	"monitor": "true",
+	"systemd": {
+		"BindsTo": "iwe_browser.service",
+		"After": "iwe_browser.service"
+	},
+	"mount": {
+		"After": "cmaf_app.service"
+	},
+	"services": [{
+		"id": "browser",
+		"mime-type": "application/vnd.cisco.vss.qt",
+		"autostart": "true",
+		"onstop-timeout": "15"
+	}]
+}

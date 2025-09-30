@@ -1,0 +1,46 @@
+<config>
+    <global_properties>
+        <property qname="dc:title" qattr="" multivalued="false" sortable="false" searchable="true" />
+	    <property qname="upnp:class" qattr="" multivalued="false" sortable="false" searchable="true" />
+        <property qname="upnp:channelID" qattr="" multivalued="false" sortable="true" searchable="true" />
+	    <property qname="dc:description" qattr="" multivalued="false" sortable="true" searchable="true" />
+	    <property qname="upnp:channelGroupName" qattr="" multivalued="false" sortable="false" searchable="true" />
+	    <property qname="upnp:channelGroupName" qattr="id" multivalued="false" sortable="true" searchable="true" />
+        <property qname="upnp:payPerView" qattr="" multivalued="false" sortable="false" searchable="true" />
+	</global_properties>
+
+    <container_types_list>
+	  <container_type type="COMMON">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />          
+        </properties>
+	  </container_type>
+    </container_types_list>
+  
+    <item_types_list>
+	  <item_type type="TUNER_OBJ" prefix="CHAN">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />
+          <property qname="upnp:channelID" qattr="" required="false" />		
+        </properties>	
+	  </item_type>		
+	  <item_type type="EPG_OBJ" prefix="EPG">
+        <properties>
+          <property qname="dc:title" qattr="" required="true" />
+          <property qname="upnp:class" qattr="" required="true" />
+          <property qname="upnp:channelGroupName" qattr="" required="false" />
+		  <property qname="upnp:channelGroupName" qattr="id" required="false" />
+		  <property qname="upnp:payPerView" qattr="" required="true" />
+        </properties>	
+	  </item_type>		
+    </item_types_list>
+	
+	<containers>
+		<container type="COMMON" parent="" name="ROOT" bound_item_type="" restricted="true" searchable="true"/>
+		<container type="COMMON" parent="ROOT" name="TUNER" bound_item_type="TUNER_OBJ" restricted="true" searchable="true"/>
+		<container type="COMMON" parent="ROOT" name="EPG" bound_item_type="EPG_OBJ" restricted="true" searchable="true"/>
+	</containers>
+	
+</config>

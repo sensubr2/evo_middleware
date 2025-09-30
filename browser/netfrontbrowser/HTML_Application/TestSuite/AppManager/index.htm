@@ -1,0 +1,106 @@
+<html>
+<head>
+	<title>interactive_app</title>
+<style>
+
+  </style>
+</head>
+<!--onload="init();"  onkeydown="onKeyPressHandler(window.onclick)"-->
+<body  onkeypress="onKeyPressHandler(event)">
+	<script type="text/javascript" src="file:/NDS_EXT/appMgr.js"></script>
+	<script type="text/javascript" src="loadxmldoc.js"></script>
+	  <script language="javascript">
+
+		var KEY_RIGHT = 629;
+		var KEY_LEFT = 628;
+		var KEY_UP = 626;
+		var KEY_DOWN = 627;
+
+
+
+ApplicationManager.onApplicationStateChange = handleApplicationStateChange1;
+
+function handleApplicationStateChange1(state) {
+alert("ApplicationManager:  handleApplicationStateChange = " + state);
+}
+
+ApplicationManager.onReceiveMessage = receiveMessageFunction;
+
+function receiveMessageFunction(msg) {
+alert("ApplicationManager:  receiveMessageFunction = " + msg);
+}
+
+      function onKeyPressHandler(key) {
+            switch(key.which){
+				case KEY_RIGHT:
+				break;
+				case KEY_UP:
+				break;
+				case KEY_DOWN:
+				break;
+				case KEY_LEFT:
+				break;
+            }
+            return true;
+        }
+		var chartimage0 = new Image(320,180);
+		var chartimage1 = new Image(320,180);
+		var chartimage2 = new Image(320,180);
+		var chartimage3 = new Image(320,180);
+
+		chartimage0.src = "http://chart.financialcontent.com/Chart?width=320&vucolor=008000&bvcolor=FFFFFF&gtcolor=00ff00&bgcolor=null&gbcolor=FFFFFF&Client=goinvest&brcolor=666666&pvcolor=F46D3C&ibcolor=null&vdcolor=FF0000&volume=0&fillalpha=40&height=180&lncolor=666666&arcolor=null&txcolor=000000&itcolor=D4D4D4&grcolor=BBBBBB&type=0&shcolor=BBBBBB&shwidth=2&ticker=$NYA&interval=1";
+		chartimage1.src = "http://chart.financialcontent.com/Chart?width=320&vucolor=008000&bvcolor=FFFFFF&gtcolor=00ff00&bgcolor=null&gbcolor=FFFFFF&Client=goinvest&brcolor=666666&pvcolor=F46D3C&ibcolor=null&vdcolor=FF0000&volume=0&fillalpha=40&height=180&lncolor=666666&arcolor=null&txcolor=000000&itcolor=D4D4D4&grcolor=BBBBBB&type=0&shcolor=BBBBBB&shwidth=2&ticker=$COMP&interval=1";
+		chartimage2.src = "http://chart.financialcontent.com/Chart?width=320&vucolor=008000&bvcolor=FFFFFF&gtcolor=00ff00&bgcolor=null&gbcolor=FFFFFF&Client=goinvest&brcolor=666666&pvcolor=F46D3C&ibcolor=null&vdcolor=FF0000&volume=0&fillalpha=40&height=180&lncolor=666666&arcolor=null&txcolor=000000&itcolor=D4D4D4&grcolor=BBBBBB&type=0&shcolor=BBBBBB&shwidth=2&ticker=$RUT&interval=1";
+		chartimage3.src = "http://chart.financialcontent.com/Chart?width=320&vucolor=008000&bvcolor=FFFFFF&gtcolor=00ff00&bgcolor=null&gbcolor=FFFFFF&Client=goinvest&brcolor=666666&pvcolor=F46D3C&ibcolor=null&vdcolor=FF0000&volume=0&fillalpha=40&height=180&lncolor=666666&arcolor=null&txcolor=000000&itcolor=D4D4D4&grcolor=BBBBBB&type=0&shcolor=BBBBBB&shwidth=2&ticker=$SPX&interval=1";
+
+
+		function loadChart(marketId) {
+			var overlap = ApplicationManager.getApplication();
+			var masterapp = ApplicationManager.getMasterApp();
+
+			switch(marketId) {
+
+			case 0:
+					masterapp.sendMessage(readXmlToString("playback.xml"));
+			break;
+			case 1:
+
+					overlap.hideApp();
+			break;
+			case 2:
+
+					overlap.terminateApp();
+			break;
+			case 3 :
+					alert("Getting the overlay application state"+ overlap.getAppState());
+					alert("Getting the master application state"+ masterapp.getMasterAppState());
+			break
+			}
+		}
+        /* Register global handlers */
+        window.onclick = onClickHandler;
+        window.captureEvents(Event.CLICK);
+
+        window.onkeypress = onKeyPressHandler;
+        window.captureEvents(Event.KEYPRESS);
+
+    </script>
+
+
+<!--a href="#" style="position:absolute;left:110;top:12;" onclick="hideOverlayApp();" > HideApp </a-->
+
+<br>
+
+<div style="position:absolute;left:120;top:52;"> <font style="font-family:Arial;"><a href="#" onclick="loadChart(0);return false;"> SENDMSG </a></font></div>
+<div style="position:absolute;left:210;top:52;"> <font style="font-family:Arial;"><a href="#" onclick="loadChart(1);return false;"> HIDEAPP </a></font></div>
+<div style="position:absolute;left:310;top:52;"> <font style="font-family:Arial;"><a href="#" onclick="loadChart(2);return false;"> TERMINATEAPP </a></font></div>
+<div style="position:absolute;left:450;top:52;"> <font style="font-family:Arial;"><a href="#" onclick="loadChart(3);return false;"> GETSTATES </a></font></div>
+
+
+<div style="position:absolute;top:110; left:30">
+<img id="chart" src="http://chart.financialcontent.com/Chart?width=320&vucolor=008000&bvcolor=FFFFFF&gtcolor=00ff00&bgcolor=null&gbcolor=FFFFFF&Client=goinvest&brcolor=666666&pvcolor=F46D3C&ibcolor=null&vdcolor=FF0000&volume=0&fillalpha=40&height=180&lncolor=666666&arcolor=null&txcolor=000000&itcolor=D4D4D4&grcolor=BBBBBB&type=0&shcolor=BBBBBB&shwidth=2&ticker=$NYA&interval=1">
+</div>
+
+
+</body>
+</html>

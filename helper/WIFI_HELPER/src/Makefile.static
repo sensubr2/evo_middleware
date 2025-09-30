@@ -1,0 +1,195 @@
+
+ifndef VOB_ROOT
+    $(error Please pass VOB_ROOT as a command line argument. Example: VOB_ROOT=/vobs )
+else
+    ifeq (,$(wildcard $(VOB_ROOT)))
+        $(error $(VOB_ROOT) does not exist. Please check the path of VOB_ROOT)
+   endif
+endif
+
+
+ifndef NDS_HOST
+  LOCAL_HOST:=$(shell /bin/uname -o)
+
+  ifeq (Cygwin, $(LOCAL_HOST))
+     NDS_HOST:=win32
+  endif
+
+  ifeq (GNU/Linux, $(LOCAL_HOST))
+     NDS_HOST:=linux
+  endif
+endif
+
+ifndef OUTDIR
+    $(error OUTDIR is not defined on the command line. Please pass the OUTDIR where the final libraries have to be generated.)
+endif
+
+ifndef NDS_HOST
+    $(error Unable to identify the NDS_HOST automatically. Please pass NDS_HOST as a command line argument.)
+endif
+
+ifndef NDS_PLATFORM
+    $(error NDS_PLATFORM not defined on command line. This will cause the build to fail.)
+endif
+
+ifeq (,$(NDS_FUSIONOS))
+    NDS_FUSIONOS_PRE:=FUSIONOS
+    NDS_FUSIONOS_VER:=$(shell find $(VOB_ROOT)/$(NDS_FUSIONOS_PRE)* -maxdepth 1 -name BLD_$(NDS_PLATFORM))
+    ifeq (,$(wildcard $(NDS_FUSIONOS_VER)/platform_cfg))
+        $(error BLD_$(NDS_PLATFORM) is not in any FUSIONOS vob. Please check your stream configuration, the NDS_PLATFORM value or set NDS_FUSIONOS to the vob the platform resides in)
+    else
+        NDS_FUSIONOS_VER:= $(subst  /BLD_$(NDS_PLATFORM),,$(NDS_FUSIONOS_VER))
+        NDS_FUSIONOS_VER:= $(subst  $(VOB_ROOT)/$(NDS_FUSIONOS_PRE),,$(NDS_FUSIONOS_VER))
+        override NDS_FUSIONOS:= $(NDS_FUSIONOS_PRE)$(NDS_FUSIONOS_VER)
+    endif
+else
+    ifeq (,$(wildcard $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg))
+          $(error BLD_$(NDS_PLATFORM) is not the $(NDS_FUSIONOS) vob. Please check your stream configuration, the NDS_PLATFORM value or set NDS_FUSIONOS to the vob the platform resides in)
+    else
+       ifeq (FUSIONOS, $(findstring FUSIONOS, $(NDS_FUSIONOS)))
+           NDS_FUSIONOS_PRE:=FUSIONOS
+       else
+           ifeq (MOROS, $(findstring MOROS, $(NDS_FUSIONOS)))
+           NDS_FUSIONOS_PRE:=MOROS
+           else
+              $(warning NDS_FUSIONOS vobs should either start by FUSIONOS or MOROS. Please check the NDS_PLATFORM value or set NDS_FUSIONOS to the vob the platform resides in)
+           endif
+       endif
+    endif
+endif
+
+
+PLATFORM_ROOT := $(VOB_ROOT)/$(NDS_FUSIONOS)/$(NDS_PLATFORM)/platform_cfg/linux
+export $(PLATFORM_ROOT)
+$(warning PLATFORM_ROOT=$(PLATFORM_ROOT))
+ifneq (,$(wildcard $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/setenv.mk))
+  include $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/setenv.mk
+else
+  LOCAL_MSG:=Unable to find $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/setenv.mk
+  $(error $(LOCAL_MSG))
+endif
+
+ifneq (,$(wildcard $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/platform.mk))
+  include $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/platform.mk
+else
+  LOCAL_MSG:=Unable to find $(VOB_ROOT)/$(NDS_FUSIONOS)/BLD_$(NDS_PLATFORM)/platform_cfg/$(NDS_HOST)/platform.mk
+  $(error $(LOCAL_MSG))
+endif
+
+CC=$(LOCAL_PLATFORM_CC)
+AR=$(LOCAL_PLATFORM_AR)
+ADDITIONAL_CFLAGS=$(LOCAL_PLATFORM_CC_FLAGS)
+
+
+$(warning "--------------------------------------------------------------------------------------------------")
+$(warning "Compiler =$(CC)")
+$(warning "CFLAGS =$(ADDITIONAL_CFLAGS)")
+$(warning "--------------------------------------------------------------------------------------------------")
+
+OUTPUT_DIR=$(OUTDIR)/$(NDS_PLATFORM_ENDIAN)
+
+INCS = -I . -I inc/ -I ../inc/ 
+
+ifeq (stub,$(WIFI_SUPPORT))
+    COMPONENT_O_WIFI_HELPER_FILES := $(patsubst %.c,%.o,$(wildcard xwifi.c))
+
+    $(warning "WIFI_SUPPORT -> Stubbed")
+    CFLAGS = -Wall -fPIC -g $(ADDITIONAL_CFLAGS) 
+else
+    $(warning "WIFI_SUPPORT -> Enabled")
+    CFLAGS = -Wall -fPIC -g $(ADDITIONAL_CFLAGS) -DFUSION_WIFI_SUPPORTED
+
+    COMPONENT_O_WIFI_HELPER_FILES := $(patsubst %.c,%.o,$(wildcard *.c))
+    COMPONENT_O_WIFI_HELPER_FILES += $(patsubst %.c,%.o,$(wildcard */*.c))
+
+    ifneq (, $(WIFI_DONGLE))
+        $(warning "WIFI_DONGLE=$(WIFI_DONGLE)")
+        ifeq (CELENO, $(findstring CELENO, $(WIFI_DONGLE)))
+            $(warning "WIFI_DONGLE_CELENO -> Enabled")    
+            CFLAGS += -DWIFI_DONGLE_CELENO
+        endif
+
+        ifeq (BROADCOM, $(findstring BROADCOM, $(WIFI_DONGLE)))
+            $(warning "WIFI_DONGLE_BROADCOM -> Enabled")
+            CFLAGS += -DWIFI_DONGLE_BROADCOM
+            CFLAGS += -DWIFI_WPS_SUPPORT 
+        endif
+    else
+        $(warning WIFI_DONGLE not defined -> Both WIFI_DONGLE_CELENO,WIFI_DONGLE_BROADCOM enabled!!)
+        CFLAGS += -DWIFI_DONGLE_CELENO
+        CFLAGS += -DWIFI_DONGLE_BROADCOM
+        CFLAGS += -DWIFI_WPS_SUPPORT
+    endif
+
+    ifdef NO_OF_SCAN_ITERATIONS
+    CFLAGS += -DWIFI_HELPER_SCAN_ITERATIONS=$(NO_OF_SCAN_ITERATIONS)
+    endif
+
+    # Celeno wifi driver or dongle specific helper customations
+    ifeq (WIFI_DONGLE_CELENO, $(findstring WIFI_DONGLE_CELENO, $(CFLAGS)))
+        COMPONENT_O_WIFI_HELPER_FILES += $(patsubst %.c,%.o,$(wildcard */wext_celeno/*.c))
+
+        # If the scan results are inconsistent or 5GHz APs are not listed between scan iterations, then include 
+        # -DWIFI_HELPER_SCAN_DELAY flag to add additional sleep before extracting the APs scan detils from the driver
+        ifeq (1,$(WIFI_SCAN_DELAY))
+            $(warning "WIFI_HELPER_SCAN_DELAY is enabled")
+            CFLAGS += -DWIFI_HELPER_SCAN_DELAY
+        endif
+    endif
+
+    # Broadcom wifi driver or dongle specific helper customations
+    ifeq (WIFI_DONGLE_BROADCOM, $(findstring WIFI_DONGLE_BROADCOM, $(CFLAGS)))
+        INCS += -I config/wext_brcm/include
+        COMPONENT_O_WIFI_HELPER_FILES += $(patsubst %.c,%.o,$(wildcard */wext_brcm/*.c))
+
+        ifdef WIFI_COUNTRY_REGION_CODE
+            $(warning WIFI_COUNTRY_REGION_CODE="$(WIFI_COUNTRY_REGION_CODE)")
+            CFLAGS += -DWIFI_COUNTRY_REGION_CODE="\"$(WIFI_COUNTRY_REGION_CODE)\""
+        endif
+
+        ifeq (enabled,$(OPENSSL_SUPPORT))
+            $(warning "OPENSSL_SUPPORT is enabled")
+            CFLAGS += -DWIFI_OPENSSL_SUPPORT
+            INCS += -I thirdparty/openssl/
+            INCS += -I thirdparty/openssl/include
+        else
+            $(warning "OPENSSL_SUPPORT is disabled")
+            CFLAGS += -DWIFI_ENC_FN_STUBS
+        endif
+    else
+        $(warning "OPENSSL_SUPPORT is disabled")
+        CFLAGS += -DWIFI_ENC_FN_STUBS
+    endif
+endif
+
+ifeq (debug,$(NDS_BUILD_TYPE))
+$(warning "NDS_BUILD_TYPE is debug")
+CFLAGS += -DWIFI_HELPER_DEBUG
+else
+$(warning "NDS_BUILD_TYPE is release")
+endif
+
+OBJECT_WIFI_HELPER_FILES := $(addprefix objs/, $(COMPONENT_O_WIFI_HELPER_FILES))
+
+$(warning "--------------------------------------------------------------------------------------------------")
+$(warning "COMPONENT_O_WIFI_HELPER_FILES =$(COMPONENT_O_WIFI_HELPER_FILES)")
+$(warning "--------------------------------------------------------------------------------------------------")
+
+.PHONY:all clean
+
+all: $(OUTPUT_DIR)/libwifi_helper.a 
+	@echo "Done"
+
+libwifi_helper.so: $(OUTPUT_DIR)/libwifi_helper.so
+$(OUTPUT_DIR)/libwifi_helper.a: $(OBJECT_WIFI_HELPER_FILES)	
+	mkdir -p $(dir $@)
+	$(AR) -rcs $@ $(OBJECT_WIFI_HELPER_FILES)	
+	
+objs/%.o:%.c
+	mkdir -p $(dir $@)
+	echo Building $@
+	$(CC) $(MAKE_ARGS) $(CFLAGS) $(INCS) -c -MD $^ -o $@ 
+
+clean:
+	$(RM) -rf objs/*
+	$(RM) -f $(OUTPUT_DIR)/lib*.a 

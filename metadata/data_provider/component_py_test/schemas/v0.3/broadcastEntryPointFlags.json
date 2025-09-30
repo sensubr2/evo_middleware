@@ -1,0 +1,24 @@
+ {
+  "id": "http://api.reference/broadcastEntryPointFlags.schema",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Broadcast Entry Point Flags Definition",
+  "type": "object",
+  "properties": {
+    "broadcastEntryPointFlag": {
+      "type": "string",
+      "enum": [
+        "readOnlyEntryPoint",
+        "defaultEntryPoint"
+      ],
+      "description": "The type of the content flag:\n* __isReadonly_- Whether this entry point can be edited by User\n* __isDefault_- Whether this entry point will be used to tune automatically on next boot up."
+    },
+    "value": {
+      "type": "boolean",
+      "description": "true or false"
+    }
+  },
+  "required": [
+    "broadcastEntryPointFlag",
+    "value"
+  ]
+}
