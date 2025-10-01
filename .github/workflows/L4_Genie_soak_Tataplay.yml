@@ -1,6 +1,9 @@
-name: L4_Genie_soak_Tataplay
+name: L4_Soak_Genie
 
 on:
+  schedule:
+    # Runs every day at 1:30 PM IST
+    - cron: '30 8 * * *'
   workflow_dispatch:
     inputs:
       commit_sha:
@@ -22,9 +25,7 @@ on:
         required: true
         type: string
 
-  push:
-    branches:
-      -  amit_L4_genie
+
 env:
   SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
   NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
@@ -33,14 +34,14 @@ jobs:
   build-test:
     name: ${{ matrix.name }}
     runs-on:
-      group: CICD 
+      group: CICD_debug
     environment: VSTB_HOST
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: vSTB_ZapHDHEVC_IVY, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=Genie_build PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
-          - { name: vSTB__Phoenix1, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm1_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_ZapHDHEVC_IVY, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_ZapHD_Phoenix1, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm1_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
           
          
 
@@ -70,11 +71,25 @@ jobs:
           FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
 
           if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+            echo "i am in droid"
             SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
           else
+            echo "i am in genie"
             SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
           fi
+          cp "$SRC_DIR"/config/nvram.dat "$SRC_DIR"/bin
+          mkdir -p "$SRC_DIR"/mnt/flash
+          cp -r "$SRC_DIR"/config/* "$SRC_DIR"/mnt/flash/
+          cp  "$SRC_DIR"/config/data.csv "$SRC_DIR"/bin/
           sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
+          
+      - name: Upload Build as Artifact
+        if: success() # Only upload if the build and tar command succeeded
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.name }}-${{ env.BUILD_ID }} # Creates a unique name for the artifact
+          path: ${{ env.NFS_PATH }}/${{ matrix.name }}/${{ env.BUILD_ID }}/${{ matrix.name }}.tar.gz
+          retention-days: 1 # Optional: how long to keep the artifact
 
       - name: Test ${{ matrix.name }}
         working-directory: ${{ matrix.name }}
@@ -86,14 +101,17 @@ jobs:
           PROJECT="${{ matrix.project }}"
           HOST="${{ secrets.VSTB_HOST }}"
           PASS="${{ secrets.VSTB_PASSWORD }}"
-          max_retries=2
+          max_retries=10
           attempt=1
 
           while [ $attempt -le $max_retries ]; do
             echo "Attempt $attempt..."
             if [ "$TYPE" = "PVR" ]; then
+              echo "i am in pvr"
               $SCRIPT_DIR/pvr_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
-            else              
+            else  
+              echo "i am in genie"
+              #echo "$SCRIPT_DIR/zapper_test_genie.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
               $SCRIPT_DIR/zapper_test_genie.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
             fi
             status=$?
@@ -125,7 +143,7 @@ jobs:
         working-directory: ${{ matrix.name }}
         run: |
           FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
-          REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"
+          REPORT_FILE="./$BUILD_ID/testreportfile.xml"
 
           if [ -s "$REPORT_FILE" ]; then
             sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/"
@@ -144,10 +162,20 @@ jobs:
               echo "TEST_PASSED $total_pass" > test_status.txt
             fi
           else
-            echo "DroidStreamFile.xml missing or empty — marking Test job as failed"
+            echo "testreportfile.xml missing or empty — marking Test job as failed"
             echo "TEST_FAILED" > test_status.txt
             exit 1
           fi
+        
+      - name: Upload Test Report as Artifact
+        if: always() # Only upload if the previous step found and processed the report
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-${{ matrix.name }}-${{ env.BUILD_ID }} # Creates a unique name for the artifact
+          path: ${{ matrix.name }}/${{ env.BUILD_ID }}/testreportfile.xml
+          if-no-files-found: warn # Don't fail the job if the file is missing, just warn
+          retention-days: 5 # Optional: how long to keep the artifact
+
 
       - name: Write job summary
         working-directory: ${{ matrix.name }}
@@ -189,7 +217,6 @@ jobs:
       #  run: |
       #    echo "Cleaning workspace..."
       #    rm -rf "${{ github.workspace }}"/*
-
   summary:
     name: Generate Final Summary
     needs: [build-test]   
