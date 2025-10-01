@@ -55,8 +55,6 @@ public class S14_T1_ServFilterAndSortByNetworkID extends TestCase {
 	private EPGServiceList generalList = null;
 	private EPGServiceList epgServiceList1;
 
-	
-	
 	public boolean init(String sequenceId, TestCaseParam param) {
 		log("init start");
 		serviceListFactory = ServiceListFactory.getInstance();
@@ -72,6 +70,8 @@ public class S14_T1_ServFilterAndSortByNetworkID extends TestCase {
 	}
 
 	private void getSatList() {
+		int validCount = 0;
+		int insertIndex = 0;
 		log("getSatList start");
 		
 		CompositeServiceFilter compositeServiceFilter1 = CompositeServiceFilter
@@ -100,19 +100,34 @@ public class S14_T1_ServFilterAndSortByNetworkID extends TestCase {
 
 			epgServiceList1 = serviceListFactory
 					.getEPGServiceList(compositeServiceFilter1, sortCriteria);
-			System.out.println(testcaseName + ",  EpgServiceList size = "
+			TestLog.debug(testcaseName + ",  EpgServiceList size = "
 					+ epgServiceList1.size());
 
-			String droidChannelList[] = new String[epgServiceList1.size()];
+			
+			// First pass: count non-null service names
 			for (int index = 0; index < epgServiceList1.size(); index++) {
 				Service service = (Service) epgServiceList1.get(index);
-				System.out.println(testcaseName + " service at index [" + index
-						+ "] = " + service.getServiceName());
-				droidChannelList[index] = service.getServiceName();
+				if (service.getServiceName() != null) {
+					validCount++;
+				}
 			}
 			
+			// Create array with exact size
+			String[] droidChannelList = new String[validCount];
+
+			// Second pass: copy non-null service names
+			for (int index = 0; index < epgServiceList1.size(); index++) {
+				Service service = (Service) epgServiceList1.get(index);
+				String serviceName = service.getServiceName();
+				if (serviceName != null) {
+					droidChannelList[insertIndex] = serviceName;
+					insertIndex++;
+				}
+			}
+
+			// Compare with the mock service list			
 			boolean isSame = compareWithTempMockServiceList(droidChannelList);
-			System.out.println("S14_T1_ServFilterAndSortByNetworkID.getSatList() isSame: "+isSame);
+			TestLog.debug("S14_T1_ServFilterAndSortByNetworkID.getSatList() isSame: "+isSame);
 			if(isSame == true){
 				setResult(PASS);
 				log("---> TEST CASE PASSED");
@@ -123,25 +138,25 @@ public class S14_T1_ServFilterAndSortByNetworkID extends TestCase {
 			}
 		} catch (InvalidParameterException e) {
 			exceptioncaught = true;
-			System.out.println(testcaseName
+			TestLog.debug(testcaseName
 					+ "InvalidParameterException ocured !! id= "
 					+ e.getMessageId());
 			e.printStackTrace();
 		} catch (ObjectNotCreatedException e) {
 			exceptioncaught = true;
-			System.out.println(testcaseName
+			TestLog.debug(testcaseName
 					+ "ObjectNotCreatedException ocured !! id= "
 					+ e.getExceptionID());
 			e.printStackTrace();
 		} catch (InvalidServiceException e) {
 			exceptioncaught = true;
-			System.out.println(testcaseName
+			TestLog.debug(testcaseName
 					+ "InvalidServiceException ocured !! id= "
 					+ e.getMessageId());
 			e.printStackTrace();
 		} catch (Exception e) {
 			exceptioncaught = true;
-			System.out.println(testcaseName + "Exception ocured !! id= "
+			TestLog.debug(testcaseName + "Exception ocured !! id= "
 					+ e.getMessage());
 			e.printStackTrace();
 		}
@@ -160,7 +175,7 @@ public class S14_T1_ServFilterAndSortByNetworkID extends TestCase {
 		log(" Compare with Mock service list len: " + len);
 		
 		for(int i=0; i < len; i++){
-			System.out.println(" mockServiceList["+ serviceList.elementAt(i)+"] droidChannelList["+ droidChannelList[i]+"] i:"+i);
+			TestLog.debug(" mockServiceList["+ serviceList.elementAt(i)+"] droidChannelList["+ droidChannelList[i]+"] i:"+i);
 			if(serviceList.elementAt(i).equals(droidChannelList[i])){
 				isValidService = true;
 			}else{
@@ -168,7 +183,7 @@ public class S14_T1_ServFilterAndSortByNetworkID extends TestCase {
 				break;
 			}
 		}
-		System.out.println("SerFilSort_001_ServiceSortAndFilter.compareWithTempMockServiceList() isValidService: "+isValidService);
+		TestLog.debug("SerFilSort_001_ServiceSortAndFilter.compareWithTempMockServiceList() isValidService: "+isValidService);
 		return isValidService;
 	}
 	
@@ -189,14 +204,14 @@ public class S14_T1_ServFilterAndSortByNetworkID extends TestCase {
 				droidCfg.closeFile();
 			} catch (IOException e) {
 				exceptioncaught = true;
-				System.out.println(testcaseName
+				TestLog.debug(testcaseName
 					+ "readDroidCfgParam IOException while openDroidCfgFile or closeFile call "
 					+ e.getMessage());
 			e.printStackTrace();
 			}
 		} catch (Exception e) {
 			exceptioncaught = true;
-			System.out.println(testcaseName + "init Exception: " + e.getMessage());
+			TestLog.debug(testcaseName + "init Exception: " + e.getMessage());
 			e.printStackTrace();
 		}
 
@@ -204,7 +219,7 @@ public class S14_T1_ServFilterAndSortByNetworkID extends TestCase {
 	}
 	
 	private void log(String msg) {
-		 System.out.println(testcaseName + msg);
+		TestLog.debug(testcaseName + msg);
 	}
 
 	public void unInit() {
