@@ -1,0 +1,8 @@
+<!-- Settings.xml: Test run configuration for Settings test cases -->
+<project name="EPG Engine">
+    
+       <suite  name="Settings" desc="System Settings test cases" enable="true">
+                <testcase name="S21_T2_LanguageSetting" enable="true"  desc="Language Settings test cases" />
+       </suite>
+
+</project>

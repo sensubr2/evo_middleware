@@ -272,6 +272,7 @@
       <include name="**/testcases/ServiceInformation/**" />
       <include name="**/testcases/StressTest/**" />
       <include name="**/testcases/Audio/**" if="AUDIO_SUITE_ENABLE" />
+	  <include name="**/testcases/Settings/**" />
 
       <!-- PVR-specific Test suite which will get included if BOX_TYPE is 'XTV' -->
       <include name="**/testcases/BookRecording/**" if="PVR_TEST_SUITE_ENABLE "/>

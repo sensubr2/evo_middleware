@@ -46,6 +46,8 @@
   <link name="config/TestRuns/StressTest.xml"  desc="Stress Tests" enable="true" run="Stress"/>
 
   <link name="config/TestRuns/Audio.xml"  desc="Audio test cases" enable="true" run="All" if="AUDIO_SUITE_ENABLE" />
+  
+  <link name="config/TestRuns/Settings.xml" desc="Settings test cases" enable="true" run="All" if="AUDIO_SUITE_ENABLE" />
 
 </project>
 
