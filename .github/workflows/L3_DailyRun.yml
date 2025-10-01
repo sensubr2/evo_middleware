@@ -1,8 +1,8 @@
 name: L3_DailyRun
 on:
   schedule:
-    # Runs every day at 10:00 PM UTC
-    - cron: '0 22 * * *'
+    # Runs every day at 11:00 PM IST
+    - cron: '30 17 * * *'
   workflow_dispatch:
     inputs:
       commit_sha:
@@ -402,3 +402,4 @@ jobs:
           EOF
         env:
           NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
+
