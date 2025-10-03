@@ -2,8 +2,9 @@
 <project name="EPG Engine">
     
        <suite  name="Settings" desc="System Settings test cases" enable="true">
-                <testcase name="S21_T2_LanguageSetting" enable="false"  desc="Language Settings test cases" />
+                <testcase name="S21_T2_LanguageSetting" enable="true"  desc="Language Settings test cases" />
        </suite>
 
 
 </project>
+
