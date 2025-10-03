@@ -9,7 +9,7 @@ on:
         description: 'Optional commit SHA to run against (defaults to latest on master)'
         required: false
         type: string
-
+        
 concurrency:
   group: L3-DailyRun-${{ github.ref }}
   cancel-in-progress: true
@@ -25,31 +25,33 @@ jobs:
   build-test:
     name: ${{ matrix.name }}
     runs-on:
-      group: CICD 
+      group: ${{ matrix.runner_group }}
     environment: VSTB_HOST
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: vSTB_ZapHDHEVC_IVY, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF" } # Tataplay example
-          - { name: vSTB_ZapHD_Nova, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths3_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_ZapHD_Phoenix1, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm1_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_ZapHD_Phoenix3, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm3_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_ZapHD_Panna, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszthm1_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_ZapHD_T51, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub1_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_ZapHD_T52, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub2_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_ZapHD_Jupiter, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths1_v, extra_params: "SOFTWARE_VERSION=V2" } 
-          - { name: vSTB_ZapHD_Jade, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhb1_v, extra_params: "SOFTWARE_VERSION=V2" }                                                                           
-          - { name: vSTB_ZapHD_Zoran, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_mor", target: tszsz1_v, extra_params: "APP=droid MAKE=/usr/bin/make SOFTWARE_VERSION=3.0.5.001" } # Tataplay 'make_mor' example
-          - { name: vSTB_ZapHD_Kaon, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_mor", target: tszkb1_v, extra_params: "APP=droid MAKE=/usr/bin/make SOFTWARE_VERSION=3.0.5.001" }
-          - { name: vSTB_PVRHD_Leo, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2_v, extra_params: "NDS_BLD_DEP=ON MAKE=/usr/bin/make SOFTWARE_VERSION=Leo0212 PROCESS_LINK=OFF" } 
-          - { name: vSTB_ZapHD_Pace, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: aszpb1_v, extra_params: "MAKE=/usr/bin/make" }
-          - { name: vSTB_ZapHD_Tch, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asztb1_v, extra_params: "MAKE=/usr/bin/make" }
-          - { name: vSTB_DvrliteType1.5HD_Humax, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asphb1_v, extra_params: "MAKE=/usr/bin/make" }
-          - { name: vSTB_DvrliteType1.5HD_Tch, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb3_v, extra_params: "MAKE=/usr/bin/make" }
-          - { name: vSTB_DvrliteType2HD_Tch, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb2_v, extra_params: "MAKE=/usr/bin/make" }
-          - { name: vSTB_PVRHD_Pace, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asppb2_v, extra_params: "MAKE=/usr/bin/make" }
-          - { name: vSTB_PVRHD_Tch, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asptb4_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_ZapHDHEVC_IVY, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF" } # Tataplay example
+          - { name: vSTB_ZapHD_Nova, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths3_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHD_Phoenix1, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm1_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHD_Phoenix3, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm3_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHD_Panna, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszthm1_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHD_T51, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub1_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHD_T52, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub2_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHD_Jupiter, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths1_v, extra_params: "SOFTWARE_VERSION=V2" } 
+          - { name: vSTB_ZapHD_Jade, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhb1_v, extra_params: "SOFTWARE_VERSION=V2" }                                                                           
+          - { name: vSTB_ZapHD_Zoran, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_mor", target: tszsz1_v, extra_params: "APP=droid MAKE=/usr/bin/make SOFTWARE_VERSION=3.0.5.001" } # Tataplay 'make_mor' example
+          - { name: vSTB_ZapHD_Kaon, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_mor", target: tszkb1_v, extra_params: "APP=droid MAKE=/usr/bin/make SOFTWARE_VERSION=3.0.5.001" }
+          - { name: HW_PVRHD_Leo, runner_group: CICD_HW, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2, extra_params: "MAGIC_KEY_LANG_CHANGE=off JEPG_FTST_4=on MULTI_LANG=on NDS_MEM_MAP=YES MHSI=on NDS_BLD_DEP=ON MAKE=/usr/bin/make SSL=on SOFTWARE_VERSION=Leo0212 EXT2=on WARM_REBOOT=off WEBKIT=on NONTS=on DISABLE_JAILING_ONOFF=OFF PROCESS_LINK=ON QT_EXTRACT=off OVERLAY=on" }
+          - { name: vSTB_PVRHD_Leo, runner_group: CICD, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2_v, extra_params: "NDS_BLD_DEP=ON MAKE=/usr/bin/make SOFTWARE_VERSION=Leo0212 PROCESS_LINK=OFF" }
+          - { name: vSTB_ZapHD_Pace, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: aszpb1_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_ZapHD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asztb1_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_DvrliteType1.5HD_Humax, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asphb1_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_DvrliteType1.5HD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb3_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_DvrliteType2HD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb2_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_PVRHD_Pace, runner_group: CICD, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asppb2_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_PVRHD_Tch, runner_group: CICD, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asptb4_v, extra_params: "MAKE=/usr/bin/make" }
+      
 
     steps:
       - name: Prepare Project
@@ -67,6 +69,15 @@ jobs:
             exit 1
           }
           echo "BUILD_PASSED" > build_status.txt
+          
+          if [ "${{ matrix.name }}" = "HW_PVRHD_Leo" ]; then
+                cp code/BLD_PACE_BCM_MIPS4K_LNUX_TSKY_02/platform_cfg/linux/LittleEndian/release/lib/libpng16.so \
+                   build/tsppb2/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS/lib/
+                cp code/BLD_PACE_BCM_MIPS4K_LNUX_TSKY_02/platform_cfg/linux/LittleEndian/release/lib/libz.so \
+                   build/tsppb2/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS/lib/libz.so.1
+                cp code/BLD_PACE_BCM_MIPS4K_LNUX_TSKY_02/platform_cfg/linux/LittleEndian/release/lib/zlib.so \
+                   build/tsppb2/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS/lib/
+          fi
 
       - name: Upload Build Image
         working-directory: ${{ matrix.name }}
@@ -76,65 +87,94 @@ jobs:
 
           FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
 
-          if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+          if [ "${{ matrix.name }}" = "HW_PVRHD_Leo" ]; then
+            SRC_DIR="build/${{ matrix.target }}/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS"
+          elif [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
             SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
           else
             SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
           fi
           sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
 
+
       - name: Test ${{ matrix.name }}
         working-directory: ${{ matrix.name }}
         run: |
-          set +e   # allow non-zero exit codes, we will handle them manually
-
-          TYPE="${{ matrix.type }}"
-          TARGET="${{ matrix.target }}"
-          PROJECT="${{ matrix.project }}"
-          HOST="${{ secrets.VSTB_HOST }}"
-          PASS="${{ secrets.VSTB_PASSWORD }}"
-          max_retries=3
-          attempt=1
-
-          while [ $attempt -le $max_retries ]; do
-            echo "Attempt $attempt..."
-            if [ "$TYPE" = "PVR" ]; then
-              $SCRIPT_DIR/pvr_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
-            else              
-              $SCRIPT_DIR/zapper_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
-            fi
-            status=$?
-            echo "Status: $status"
-            if [ $status -eq 0 ]; then
-              echo "Success on attempt $attempt"
-              exit 0
-            elif [ $status -eq 85 ]; then
-              echo "Retry condition met (exit 85)"
-              attempt=$((attempt + 1))
-              sleep 10
-              continue
-            elif [ $status -eq 84 ]; then
-              echo "Retry condition met (exit 84)  vSTB unavailable, waiting longer"
-              attempt=$((attempt + 1))
-              sleep 480   # 8 minutes
-              continue            
-            else
-              echo "Failed with exit code $status (not retryable)"
-              exit 0
-            fi
-          done
-          echo "Max retries reached, failing..."
-          exit 0
+        
+          if [ "${{ matrix.name }}" = "HW_PVRHD_Leo" ]; then
+            echo "Creating folder /home/${{ matrix.name }}"
+            mkdir -p /home/${{ matrix.name }}
+          
+            echo "Copying tar file to /home/${{ matrix.name }}"
+            echo "$BUILD_ID"
+            cp "$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" /home/${{ matrix.name }}
+          
+            echo "Untarring the file"
+            tar -xvf /home/${{ matrix.name }}/${{ matrix.name }}.tar.gz -C /home/${{ matrix.name }}
+          
+            echo "Power OFF/ON STB"
+            $SCRIPT_DIR/RPC_on_off.exp 1 off
+            sleep 10
+            $SCRIPT_DIR/RPC_on_off.exp 1 on
+            sleep 15
+          
+            echo "Running test script"
+            $SCRIPT_DIR/L3Test_Evo_Tataplay_HW_PVRHD_Leo.exp
+            
+            cp /home/${{ matrix.name }}/bin/DroidStreamFile.xml /home/${{ matrix.name }}
+            chmod 644 /home/${{ matrix.name }}/DroidStreamFile.xml
+            mkdir -p "$BUILD_ID"
+            cp /home/${{ matrix.name }}/DroidStreamFile.xml $BUILD_ID/
+          
+          else
+            set +e   # allow non-zero exit codes, we will handle them manually
+          
+            TYPE="${{ matrix.type }}"
+            TARGET="${{ matrix.target }}"
+            PROJECT="${{ matrix.project }}"
+            HOST="${{ secrets.VSTB_HOST }}"
+            PASS="${{ secrets.VSTB_PASSWORD }}"
+            max_retries=3
+            attempt=1
+          
+            while [ $attempt -le $max_retries ]; do
+              echo "Attempt $attempt..."
+              if [ "$TYPE" = "PVR" ]; then
+                $SCRIPT_DIR/pvr_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+              else
+                $SCRIPT_DIR/zapper_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+              fi
+              status=$?
+              echo "Status: $status"
+              if [ $status -eq 0 ]; then
+                echo "Success on attempt $attempt"
+                break
+              elif [ $status -eq 85 ]; then
+                echo "Retry condition met (exit 85)"
+                attempt=$((attempt + 1))
+                sleep 10
+                continue
+              elif [ $status -eq 84 ]; then
+                echo "Retry condition met (exit 84)  vSTB unavailable, waiting longer"
+                attempt=$((attempt + 1))
+                sleep 480   # 8 minutes
+                continue
+              else
+                echo "Failed with exit code $status (not retryable)"
+                break
+              fi
+            done
+          fi
         env:
-          EXTRA_PARAMS: ${{ matrix.extra_params }}     
-
+          EXTRA_PARAMS: ${{ matrix.extra_params }}    
+        
       - name: Upload Test Report 
         working-directory: ${{ matrix.name }}
         run: |
           FILE_PATH="$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}"
           sudo -u evogen mkdir -p "$FILE_PATH"
           REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"
-
+                    
           if [ -s "$REPORT_FILE" ]; then
             sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/DroidStreamFile.xml"
             echo "Test report uploaded to $FILE_PATH"
@@ -190,14 +230,14 @@ jobs:
             test_result="⏹️ Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'"          
+          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'" 
 
       - name: Clean workspace
         if: always()
         run: |
           echo "Cleaning workspace..."
           rm -rf "${{ github.workspace }}"/*
-
+          
   summary:
     name: Generate Final Summary
     needs: [build-test]   
@@ -402,4 +442,3 @@ jobs:
           EOF
         env:
           NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
-
