@@ -167,5 +167,3 @@ public class S21_T2_LanguageSetting extends TestCase {
         TestLog.debug(testcaseName + "unInit ends");
     }
 }
-
-
