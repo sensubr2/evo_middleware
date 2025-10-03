@@ -158,7 +158,7 @@ public class S21_T2_LanguageSetting extends TestCase {
             TestLog.debug(testcaseName + "Exception during revert in unInit: " + e.getMessage());
         }
         // Set result based on verification flags
-        //Removing Audio Lang varification since it is failing, keeping only Display language verification.
+        //Removing Audio Lang verification since it is failing, keeping only Display language verification.
         if (displayLangVerified ) {
             setResult(PASS);
         } else {
