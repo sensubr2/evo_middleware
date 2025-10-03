@@ -159,7 +159,7 @@ public class S21_T2_LanguageSetting extends TestCase {
         }
         // Set result based on verification flags
         //Removing Audio Lang verification since it is failing, keeping only Display language verification.
-        if (displayLangVerified ) {
+        if (displayLangVerified) {
             setResult(PASS);
         } else {
             setResult(FAIL);
