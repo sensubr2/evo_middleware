@@ -84,6 +84,7 @@ jobs:
         run: |
           FILE_PATH="$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID"
           sudo -u evogen mkdir -p "$FILE_PATH"
+          sudo -u evogen mkdir -p "$FILE_PATH/CI"
 
           FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
 
@@ -95,6 +96,7 @@ jobs:
             SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
           fi
           sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
+          sudo -u evogen cp -frv $SRC_DIR/bin/CI/*  "$FILE_PATH/CI/"
 
 
       - name: Test ${{ matrix.name }}
@@ -173,8 +175,8 @@ jobs:
         run: |
           FILE_PATH="$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}"
           sudo -u evogen mkdir -p "$FILE_PATH"
-          REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"
-                    
+          REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"    
+
           if [ -s "$REPORT_FILE" ]; then
             sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/DroidStreamFile.xml"
             echo "Test report uploaded to $FILE_PATH"
@@ -230,7 +232,7 @@ jobs:
             test_result="⏹️ Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'" 
+         sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'" 
 
       - name: Clean workspace
         if: always()
@@ -442,3 +444,4 @@ jobs:
           EOF
         env:
           NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
+

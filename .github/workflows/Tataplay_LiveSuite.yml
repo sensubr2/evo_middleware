@@ -71,11 +71,8 @@ jobs:
           FILE_PATH="$NFS_PATH/${{ matrix.name }}/${{ github.run_id }}"
           sudo -u evogen mkdir -p "$FILE_PATH"
           FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
-          if [[ "${{ matrix.build_command }}" == *"DROID=on"* ]]; then
-            SRC_DIR="build/${{ matrix.vstb_target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
-          else
-            SRC_DIR="build/${{ matrix.vstb_target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
-          fi
+          SRC_DIR="build/${{ matrix.vstb_target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          
           sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
           echo "artifact_path=$FULL_BUILD_PATH" >> $GITHUB_OUTPUT
         id: upload_artifact
