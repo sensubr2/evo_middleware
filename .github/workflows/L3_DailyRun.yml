@@ -9,7 +9,7 @@ on:
         description: 'Optional commit SHA to run against (defaults to latest on master)'
         required: false
         type: string
-        
+
 concurrency:
   group: L3-DailyRun-${{ github.ref }}
   cancel-in-progress: true
@@ -168,15 +168,14 @@ jobs:
             done
           fi
         env:
-          EXTRA_PARAMS: ${{ matrix.extra_params }}    
+          EXTRA_PARAMS: ${{ matrix.extra_params }} 
         
-      - name: Upload Test Report 
+      - name: Upload Test Report
         working-directory: ${{ matrix.name }}
         run: |
           FILE_PATH="$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}"
           sudo -u evogen mkdir -p "$FILE_PATH"
           REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"    
-
           if [ -s "$REPORT_FILE" ]; then
             sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/DroidStreamFile.xml"
             echo "Test report uploaded to $FILE_PATH"
@@ -232,18 +231,79 @@ jobs:
             test_result="⏹️ Cancelled"
           fi 
 
-         sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'" 
+          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'" 
 
+      - name: Parse DAILY_RUN_Link.xml and generate table
+        working-directory: ${{ matrix.name }}
+        if: always()
+        run: |
+          FILE_PATH="$NFS_PATH/${{ github.run_id }}/summaries/TestSuiteDetails"
+          sudo -u evogen mkdir -p "$FILE_PATH"
+          
+          XML_PATH="$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID/CI/DAILY_RUN_Link.xml"
+          CSV_OUT="$FILE_PATH/test_list_${{ matrix.name }}.csv"  # Consolidated CSV (summary + enabled + disabled placeholder for disabled)
+
+          echo "Parsing DAILY_RUN_Link.xml for target: ${{ matrix.name }}"
+          echo "XML path: $XML_PATH"
+
+          if [ -f "$XML_PATH" ]; then
+            echo "XML found. Using repository script parse_daily_run_to_csv.py to build CSV."
+            
+            # Check multiple possible locations for the script
+            SCRIPT_FOUND=false
+            SCRIPT_PATH=""
+            
+            # Check standard location
+            if [ -f ".github/scripts/parse_daily_run_to_csv.py" ]; then
+              SCRIPT_PATH=".github/scripts/parse_daily_run_to_csv.py"
+              SCRIPT_FOUND=true
+            # Check if we need to navigate to code/evo_middleware subdirectory
+            elif [ -f "code/evo_middleware/.github/scripts/parse_daily_run_to_csv.py" ]; then
+              SCRIPT_PATH="code/evo_middleware/.github/scripts/parse_daily_run_to_csv.py"
+              SCRIPT_FOUND=true
+            # Check current directory
+            elif [ -f "parse_daily_run_to_csv.py" ]; then
+              SCRIPT_PATH="parse_daily_run_to_csv.py"
+              SCRIPT_FOUND=true
+            fi
+            
+            if [ "$SCRIPT_FOUND" = true ]; then
+              echo "Found script at: $SCRIPT_PATH"
+              python3 "$SCRIPT_PATH" "$XML_PATH" | sudo -u evogen tee "$CSV_OUT" > /dev/null || {
+                echo "Script failed, creating placeholder CSV";
+                printf "Suite Summary\nSuite Name,Total Tests,Enabled,Disabled,Notes,Enabled Test Names (semicolon separated)\nN/A,0,0,0,Script Error,<none>\n\nEnabled Tests\nSuite Name,Test Name\nN/A,<none>\n\nDisabled Tests\nSuite Name,Test Name\nN/A,<none>\n" | sudo -u evogen tee "$CSV_OUT" > /dev/null
+              }
+            else
+              echo "parse_daily_run_to_csv.py not found in any expected location. Generating placeholder CSV."
+              echo "Checked locations:"
+              echo "  - .github/scripts/parse_daily_run_to_csv.py"
+              echo "  - code/evo_middleware/.github/scripts/parse_daily_run_to_csv.py"
+              echo "  - parse_daily_run_to_csv.py"
+              printf "Suite Summary\nSuite Name,Total Tests,Enabled,Disabled,Notes,Enabled Test Names (semicolon separated)\nN/A,0,0,0,Script Missing,<none>\n\nEnabled Tests\nSuite Name,Test Name\nN/A,<none>\n\nDisabled Tests\nSuite Name,Test Name\nN/A,<none>\n" | sudo -u evogen tee "$CSV_OUT" > /dev/null
+            fi
+            echo "Generated CSV file: $CSV_OUT"
+            head "$CSV_OUT" || true
+          else
+            echo "DAILY_RUN_Link.xml not found, creating placeholder consolidated CSV"
+            printf "Suite Summary\nSuite Name,Total Tests,Enabled,Disabled,Notes,Enabled Test Names (semicolon separated)\nN/A,0,0,0,File Missing,<none>\n\nEnabled Tests\nSuite Name,Test Name\nN/A,<none>\n\nDisabled Tests\nSuite Name,Test Name\nN/A,<none>\n" | sudo -u evogen tee "$CSV_OUT" > /dev/null
+          fi
+          echo "Listing generated file:";
+          ls -l "$CSV_OUT"
+        env:
+          NFS_PATH: ${{ env.NFS_PATH }}
+          BUILD_ID: ${{ env.BUILD_ID }}
+      
       - name: Clean workspace
         if: always()
         run: |
           echo "Cleaning workspace..."
           rm -rf "${{ github.workspace }}"/*
-          
+
+       
   summary:
     name: Generate Final Summary
-    needs: [build-test]   
-    runs-on: 
+    needs: [build-test]
+    runs-on:
       group: CICD
     if: always()
     steps:
@@ -251,6 +311,105 @@ jobs:
         run: |
           python3 -m pip install --upgrade pip
           python3 -m pip install pandas matplotlib tabulate
+      - name: Generate Test Enablement Summary Table
+        id: generate_enablement_table
+        if: always()
+        run: |
+          python3 - <<'EOF'
+          import pandas as pd
+          import glob
+          import os
+          import sys
+          import io
+
+          def parse_test_csv(filepath):
+              """
+              Parses the custom multi-section CSV format for test data.
+              """
+              with open(filepath, 'r') as f:
+                  lines = f.readlines()
+
+              # Find the start of each data section
+              try:
+                  enabled_header_index = lines.index('Enabled Tests\n')
+                  disabled_header_index = lines.index('Disabled Tests\n')
+              except ValueError:
+                  # If headers are missing, the file is not in the expected format
+                  print(f"Warning: Could not find 'Enabled Tests' or 'Disabled Tests' headers in {filepath}. Skipping file.", file=sys.stderr)
+                  return pd.DataFrame()
+
+              # Extract enabled tests data
+              # Data starts after the header and its column names, ends before the next section
+              enabled_data_lines = lines[enabled_header_index + 2 : disabled_header_index - 1]
+              enabled_csv_string = "".join(enabled_data_lines)
+
+              # Extract disabled tests data
+              # Data starts after the header and its column names
+              disabled_data_lines = lines[disabled_header_index + 2 :]
+              disabled_csv_string = "".join(disabled_data_lines)
+
+              all_tests = []
+
+              if enabled_csv_string.strip():
+                  enabled_df = pd.read_csv(io.StringIO(enabled_csv_string), names=['Suite Name', 'Test Name'])
+                  for _, row in enabled_df.iterrows():
+                      all_tests.append({'Suite': row['Suite Name'], 'Test': row['Test Name'], 'Status': '✅'})
+
+              if disabled_csv_string.strip():
+                  disabled_df = pd.read_csv(io.StringIO(disabled_csv_string), names=['Suite Name', 'Test Name'])
+                  for _, row in disabled_df.iterrows():
+                      all_tests.append({'Suite': row['Suite Name'], 'Test': row['Test Name'], 'Status': '❌'})
+              
+              return pd.DataFrame(all_tests)
+
+          # --- Main script ---
+          base_path = os.path.join(os.environ['NFS_PATH'], "summaries", "TestSuiteDetails")
+          csv_pattern = os.path.join(base_path, "test_list_*.csv")
+          csv_files = glob.glob(csv_pattern)
+          
+          print(f"Searching for CSV files in: {csv_pattern}")
+          print(f"Found {len(csv_files)} test list CSV file(s).")
+
+          if not csv_files:
+              print("No test list CSV files found. Skipping enablement summary table generation.", file=sys.stderr)
+          else:
+              all_data = []
+              for f in csv_files:
+                  try:
+                      target_name = os.path.basename(f).replace('test_list_', '').replace('.csv', '')
+                      df = parse_test_csv(f)
+                      if not df.empty:
+                          df['Target'] = target_name
+                          all_data.append(df)
+                  except Exception as e:
+                      print(f"Error processing file {f}: {e}", file=sys.stderr)
+
+              if not all_data:
+                  print("Could not read data from any CSV file.", file=sys.stderr)
+              else:
+                  combined_df = pd.concat(all_data, ignore_index=True)
+
+                  summary_pivot = combined_df.pivot_table(
+                      index=['Suite', 'Test'],
+                      columns='Target',
+                      values='Status',
+                      aggfunc='first'
+                  ).fillna('❓')
+
+                  summary_pivot.sort_index(level=['Suite', 'Test'], inplace=True)
+                  markdown_table = summary_pivot.to_markdown()
+
+                  with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary_file:
+                      summary_file.write("\n\n---\n\n")
+                      summary_file.write("### 🔬 Test Enablement Matrix\n\n")
+                      summary_file.write("This table shows which tests are enabled (✅) or disabled (❌) for each target.\n\n")
+                      summary_file.write(markdown_table)
+                      summary_file.write("\n")
+
+                  print("Successfully generated and appended the test enablement summary table.")
+          EOF
+        env:
+          NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
       - name: Collect results
         id: process_results
         run: |
@@ -444,4 +603,6 @@ jobs:
           EOF
         env:
           NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
+
+
 
