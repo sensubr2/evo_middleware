@@ -237,7 +237,7 @@ static STATUS
         STATUS status = ERROR;
         USHORT  idx   =   0;
         UBYTE   length  =   0;
-        UBYTE   lang[LANG_CODE_STR_LEN] =   {0};
+        UBYTE   lang[LANG_CODE_STR_LEN + 1] =   {0};
         jobjectArray tempPrefAudioLang = 0;
 
         if ((audioControl != NULL) && (jAudioControlObject != NULLVAL))

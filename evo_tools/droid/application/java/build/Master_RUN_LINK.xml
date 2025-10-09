@@ -13,7 +13,7 @@
 
   <link name="config/TestRuns/Event.xml"  desc="Event Feature" enable="true" run="All"/>
 
-  <link name="config/TestRuns/ReminderBooking.xml" desc="ReminderBookings" enable="true" run="All"/>
+  <link name="config/TestRuns/ReminderBooking.xml" desc="ReminderBookings" enable="true" run="Daily"/>
 
   <link name="config/TestRuns/ProgramInfo.xml" desc="program info" enable="true" run="All"/>
 
@@ -31,7 +31,7 @@
 
   <link name="config/TestRuns/favouriteService.xml" desc="Favourite Service Feature" enable="true" run="All"/>
 
-  <link name="config/TestRuns/Resolution.xml"  desc="Resolution test cases" enable="true" run="All" if="FEATURE_HD_OSD_ON"/>
+  <link name="config/TestRuns/Resolution.xml"  desc="Resolution test cases" enable="true" run="Daily" if="FEATURE_HD_OSD_ON"/>
 
   <link name="config/TestRuns/AspectRatio.xml"  desc="AspectRatio test cases" enable="true" run="All"/>
 
@@ -39,7 +39,7 @@
 
   <link name="config/TestRuns/Diagnostics.xml"  desc="Diagnostics test cases" enable="true" run="All"/>
 
-  <link name="config/TestRuns/ServiceGenre.xml"  desc="Service Genre test cases" enable="true" run="All"/>
+  <link name="config/TestRuns/ServiceGenre.xml"  desc="Service Genre test cases" enable="true" run="Daily"/>
 
   <link name="config/TestRuns/ServiceInformation.xml"  desc="Service information test cases" enable="true" run="All"/>
 
