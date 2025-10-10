@@ -54,7 +54,7 @@ Suite Configuration
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 | TC-004: S100_T04_VolumeIncreaseDecreaseTest                  | S100_T04_VolumeIncreaseDecreaseTest.java        | Volume control stress test with increase/decrease cycles.    |
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
-| TC-005: S100_T05_StandbyTest                                 | S100_T05_StandbyTest.java                       | Standby transition test with service verification.           |
+| TC-005: S100_T05_StandbyTest                                 | S100_T05_StandbyTest.java                       | Standby transition test with service recovery validation.    |
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 | TC-006: S100_T06_LiveView_SD_CL                              | S100_T06_LiveView_SD_CL.java                    | Live viewing stress test for SD Clear services.             |
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
@@ -90,7 +90,7 @@ Test Steps
    - SERVICE_NUMBER configurations (SD_CL, HD_CL, SD_SC, HD_SC)
 3. Create service list using DVBServiceFilter.SVC_TYPE_ALL_MASK
 4. Validate configuration parameters and service availability
-5. Calculate total target tune count (iterations × channel count)
+5. Calculate total target tune count (iterations Ã— channel count)
 6. Start iterative tuning process with first configured service
 7. For each tune operation:
    - Tune to next service in configured sequence
