@@ -331,6 +331,7 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
         if (systemManager != null) {
             if (!ensureSTBNormalMode()) {
                 TestLog.debug(SUITE_NAME + " Warning: Failed to ensure STB is in normal mode during cleanup");
+                setResult(FAIL);
             }
         }
 

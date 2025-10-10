@@ -416,6 +416,7 @@ public class S100_T05_StandbyTest extends TestCase {
         if (systemManager != null) {
             if (!ensureSTBNormalMode()) {
                 TestLog.debug(SUITE_NAME + " Warning: Failed to ensure STB is in normal mode during cleanup");
+                setResult(FAIL);
             }
         }
 
