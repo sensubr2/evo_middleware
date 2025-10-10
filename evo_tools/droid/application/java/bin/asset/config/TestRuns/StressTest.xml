@@ -5,6 +5,7 @@
                <testcase name="S100_T03_GuideNavigationTest" enable="false" desc="Guide Navigation in loop" />
                <testcase name="S100_T04_VolumeIncreaseDecreaseTest" enable="false" desc="volume stress test" />
                <testcase name="S100_T05_StandbyTest" enable="true" desc="standby soak test" />
+               <testcase name="S100_T06_LiveView_SD_CL" enable="true" desc="Live Viewing soak test" />
         </suite>
 </project>
 

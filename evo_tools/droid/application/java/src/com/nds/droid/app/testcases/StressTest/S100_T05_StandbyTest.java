@@ -138,6 +138,7 @@ public class S100_T05_StandbyTest extends TestCase {
      * @return true if STB is successfully set to normal mode, false otherwise
      */
     private boolean ensureSTBNormalMode() {
+        boolean result = false;
         try {
             int currentMode = systemManager.getSTBOperatingMode();
             TestLog.debug(SUITE_NAME + " Current STB operating mode: " + currentMode);
@@ -149,26 +150,25 @@ public class S100_T05_StandbyTest extends TestCase {
                 // Verify the mode was set correctly
                 if (systemManager.getSTBOperatingMode() != SystemManager.OPERATING_MODE_NORMAL) {
                     TestLog.debug(SUITE_NAME + " Failed to set STB to OPERATING_MODE_NORMAL");
-                    return false;
+                } else {
+                    TestLog.debug(SUITE_NAME + " Successfully set STB to OPERATING_MODE_NORMAL");
+                    result = true;
                 }
-                TestLog.debug(SUITE_NAME + " Successfully set STB to OPERATING_MODE_NORMAL");
             } else {
                 TestLog.debug(SUITE_NAME + " STB already in OPERATING_MODE_NORMAL");
+                result = true;
             }
-            return true;
         } catch (PersistentStoreException e) {
             TestLog.debug(SUITE_NAME + " PersistentStoreException checking/setting STB operating mode: " + e.getMessage());
             e.printStackTrace();
-            return false;
         } catch (InvalidParameterException e) {
             TestLog.debug(SUITE_NAME + " InvalidParameterException checking/setting STB operating mode: " + e.getMessage());
             e.printStackTrace();
-            return false;
         } catch (Exception e) {
             TestLog.debug(SUITE_NAME + " Exception checking/setting STB operating mode: " + e.getMessage());
             e.printStackTrace();
-            return false;
         }
+        return result;
     }
 
     public boolean init(String sequenceId, TestCaseParam param) {
@@ -186,42 +186,36 @@ public class S100_T05_StandbyTest extends TestCase {
         // Validate configuration
         if (configuredServiceNumber <= 0 || configuredServiceNumber > INVALID_SERVICE_NUMBER) {
             TestLog.debug(SUITE_NAME + " Invalid service number configured: " + configuredServiceNumber);
-            return false;
-        }
+            setResult(FAIL);
+        } else {
+            // Convert standby wait time from minutes to milliseconds
+            standbyWaitTimeMs = (long) standbyWaitTimeMins * 60 * 1000;
+            beforeStandbyWaitTimeMs = (long) beforeStandbyWaitTimeMins * 60 * 1000;
 
-        // Convert standby wait time from minutes to milliseconds
-        standbyWaitTimeMs = (long) standbyWaitTimeMins * 60 * 1000;
-        beforeStandbyWaitTimeMs = (long) beforeStandbyWaitTimeMins * 60 * 1000;
-
-        // Verify STB is in normal operating mode before proceeding
-        if (!ensureSTBNormalMode()) {
-            TestLog.debug(SUITE_NAME + " Failed to ensure STB is in normal mode during init");
-            return false;
-        }
-
-        try {
-            streamManager.registerListener(
-                    StreamListener.STREAM_STATE_LISTENER, listener);
-            retVal = true;
-        } catch (InvalidParameterException e) {
-            TestLog.debug(SUITE_NAME + " InvalidParameterException registering stream listener: " + e.getMessage());
-            e.printStackTrace();
+            // Verify STB is in normal operating mode before proceeding
+            if (!ensureSTBNormalMode()) {
+                TestLog.debug(SUITE_NAME + " Failed to ensure STB is in normal mode during init");
+                setResult(FAIL);
+            } else {
+                try {
+                    streamManager.registerListener(
+                            StreamListener.STREAM_STATE_LISTENER, listener);
+                    retVal = true;
+                } catch (InvalidParameterException e) {
+                    TestLog.debug(SUITE_NAME + " InvalidParameterException registering stream listener: " + e.getMessage());
+                    e.printStackTrace();
+                    setResult(FAIL);
+                }
+            }
         }
         return retVal;
     }
 
     public void execute() {
         boolean tuneResult = false;
+        boolean success = false;
 
         TestLog.debug(SUITE_NAME + " starting test execution");
-
-        // Check if configuration is valid before proceeding
-        if (configuredServiceNumber <= 0) {
-            TestLog.debug(SUITE_NAME + " No valid service configured, ending test");
-            setResult(FAIL);
-            return;
-        }
-
         TestLog.debug(SUITE_NAME + " will test service: " + configuredServiceNumber);
         TestLog.debug(SUITE_NAME + " before standby duration: " + beforeStandbyWaitTimeMins + " minutes");
         TestLog.debug(SUITE_NAME + " standby duration: " + standbyWaitTimeMins + " minutes");
@@ -232,19 +226,21 @@ public class S100_T05_StandbyTest extends TestCase {
         if (!tuneResult) {
             TestLog.debug(SUITE_NAME + " Failed to tune to service: " + configuredServiceNumber);
             setResult(FAIL);
-            return;
+        } else {
+            TestLog.debug(SUITE_NAME + " Initial tune operation initiated - waiting for stream state");
+            success = true;
         }
 
-        TestLog.debug(SUITE_NAME + " Initial tune operation initiated - waiting for stream state");
-        
-        // Calculate total stall time: before standby + standby wait time + additional time for tune back verification
-        long totalStallTime = beforeStandbyWaitTimeMs + standbyWaitTimeMs + 30000; // Extra 30 seconds for tune back verification
+        if (success) {
+            // Calculate total stall time: before standby + standby wait time + additional time for tune back verification
+            long totalStallTime = beforeStandbyWaitTimeMs + standbyWaitTimeMs + 30000; // Extra 30 seconds for tune back verification
 
-        // If totalStallTime is greater than Integer.MAX_VALUE, then set to integer max value
-        if (totalStallTime > MAX_INT_VALUE) {
-            stall(MAX_INT_VALUE);
-        } else {
-            stall((int) totalStallTime);
+            // If totalStallTime is greater than Integer.MAX_VALUE, then set to integer max value
+            if (totalStallTime > MAX_INT_VALUE) {
+                stall(MAX_INT_VALUE);
+            } else {
+                stall((int) totalStallTime);
+            }
         }
     }
 
@@ -274,6 +270,7 @@ public class S100_T05_StandbyTest extends TestCase {
      * Performs the standby transition based on the S8_T1_StandByTests.java implementation
      */
     private boolean performStandByTransition() {
+        boolean result = false;
         try {
             if (systemManager.getSTBOperatingMode() == SystemManager.OPERATING_MODE_NORMAL) {
                 TestLog.debug(SUITE_NAME + " STB in Normal Mode - transitioning to Standby");
@@ -292,31 +289,27 @@ public class S100_T05_StandbyTest extends TestCase {
                     
                     // Start timer for standby duration
                     startStandbyTestTimer(standbyWaitTimeMs, "standby");
-                    return true;
+                    result = true;
                 } else {
                     TestLog.debug(SUITE_NAME + " Failed to enter Standby mode");
-                    return false;
                 }
             } else {
                 TestLog.debug(SUITE_NAME + " STB not in Normal mode initially");
-                return false;
             }
         } catch (PersistentStoreException e) {
             TestLog.debug(SUITE_NAME + " PersistentStoreException during standby transition: " + e.getMessage());
             e.printStackTrace();
-            return false;
         } catch (InvalidParameterException e) {
             TestLog.debug(SUITE_NAME + " InvalidParameterException during standby transition: " + e.getMessage());
             e.printStackTrace();
-            return false;
         } catch (StreamException e) {
             TestLog.debug(SUITE_NAME + " StreamException during standby transition: " + e.getMessage());
             e.printStackTrace();
-            return false;
         } catch (Exception e) {
             TestLog.debug(SUITE_NAME + " Exception during standby transition: " + e.getMessage());
-            return false;
+            e.printStackTrace();
         }
+        return result;
     }
 
     /**
@@ -360,6 +353,7 @@ public class S100_T05_StandbyTest extends TestCase {
             stall(0);
         } catch (Exception e) {
             TestLog.debug(SUITE_NAME + " Exception coming out of standby: " + e.getMessage());
+            e.printStackTrace();
             setResult(FAIL);
             stall(0);
         }

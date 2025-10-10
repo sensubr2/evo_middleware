@@ -52,6 +52,12 @@ Suite Configuration
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 | TC-003: S100_T03_GuideNavigationTest                         | S100_T03_GuideNavigationTest.java               | Stress test EPG guide navigation and grid data retrieval.    |
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
+| TC-004: S100_T04_VolumeIncreaseDecreaseTest                  | S100_T04_VolumeIncreaseDecreaseTest.java        | Volume control stress test with increase/decrease cycles.    |
++---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
+| TC-005: S100_T05_StandbyTest                                 | S100_T05_StandbyTest.java                       | Standby transition test with service verification.           |
++---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
+| TC-006: S100_T06_LiveView_SD_CL                              | S100_T06_LiveView_SD_CL.java                    | Live viewing stress test for SD Clear services.             |
++---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
 ======================
@@ -311,3 +317,298 @@ Performance Metrics
 * Test execution timing with OS tick measurements and precise duration calculation
 * Timer accuracy and scheduling performance
 * Configuration parameter validation and defaults usage
+
+4.4 TC-004: S100_T04_VolumeIncreaseDecreaseTest
+-----------------------------------------------
+
+Scope
+~~~~~
+
+Perform continuous volume increase and decrease operations to stress test audio volume control functionality and validate system stability under intensive volume manipulation cycles.
+
+Test Use Cases
+~~~~~~~~~~~~~~
+
+* Configure volume stress test parameters from droid.cfg
+* Establish stable service tuning for audio testing
+* Perform iterative volume increase/decrease cycles
+* Monitor volume level changes and system response
+* Validate volume bounds (minimum and maximum levels)
+* Test volume control under continuous manipulation stress
+* Verify audio system stability throughout test duration
+
+Test Steps
+~~~~~~~~~~
+
+1. Initialize StreamManager, SystemManager and AudioManager instances
+2. Read configuration parameters from [STRESS_TEST_VOLUME] section:
+   - VOLUME_TEST_ITERATION_COUNT
+   - VOLUME_CHANGE_WAIT_TIME_MS
+   - VOLUME_INCREMENT_STEP
+   - SERVICE_NUMBER_FOR_VOLUME_TEST
+   - VOLUME_MIN_LEVEL
+   - VOLUME_MAX_LEVEL
+3. Validate configuration parameters and volume level ranges
+4. Ensure STB is in OPERATING_MODE_NORMAL before proceeding
+5. Tune to configured service for audio testing
+6. Get initial volume level and store as baseline
+7. Start iterative volume manipulation process:
+   - Increase volume by configured step increment
+   - Verify volume level change successful
+   - Apply configured wait time between operations
+   - Continue until maximum volume reached
+   - Decrease volume by configured step decrement
+   - Verify volume level change successful
+   - Apply configured wait time between operations
+   - Continue until minimum volume reached
+   - Increment iteration counter
+8. Repeat volume cycles until target iteration count reached
+9. Restore original volume level and validate completion
+
+Pass Criteria
+~~~~~~~~~~~~~
+
+.. note::
+   * All configured volume iterations completed successfully
+   * Volume levels change correctly within defined bounds
+   * Volume increase/decrease operations respond within expected timeframes
+   * Audio system remains stable throughout stress cycles
+   * Volume bounds (min/max) respected and enforced
+   * Original volume level successfully restored
+   * No audio exceptions or system instability detected
+
+Fail Criteria
+~~~~~~~~~~~~~
+
+.. warning::
+   * Invalid volume configuration parameters detected
+   * Service tuning fails for audio testing
+   * Volume level changes fail or timeout
+   * Volume bounds exceeded or not enforced
+   * Audio system exceptions during volume operations
+   * Volume restoration fails at test completion
+   * System instability or audio artifacts detected
+   * Target iteration count not achieved within timeout
+
+Configuration Parameters
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+The test reads the following parameters from droid.cfg [STRESS_TEST_VOLUME] section:
+
+* **VOLUME_TEST_ITERATION_COUNT**: Number of complete volume increase/decrease cycles to perform
+* **VOLUME_CHANGE_WAIT_TIME_MS**: Wait time in milliseconds between volume change operations (default 100ms)
+* **VOLUME_INCREMENT_STEP**: Volume level step size for increase/decrease operations (default 5 levels)
+* **SERVICE_NUMBER_FOR_VOLUME_TEST**: Service number to tune for volume testing (SD Clear preferred)
+* **VOLUME_MIN_LEVEL**: Minimum volume level boundary (default 0)
+* **VOLUME_MAX_LEVEL**: Maximum volume level boundary (default 100)
+
+Volume Control Logic
+~~~~~~~~~~~~~~~~~~~~
+
+* **Initialization**: Get current volume level as baseline for restoration
+* **Increase Phase**: Increment volume by step size until maximum level reached
+* **Decrease Phase**: Decrement volume by step size until minimum level reached
+* **Cycle Control**: Repeat increase/decrease cycles for configured iterations
+* **Bounds Checking**: Validate volume levels remain within min/max boundaries
+* **Timing Control**: Apply configurable wait time between each volume operation
+* **Restoration**: Return to original volume level upon test completion
+
+Performance Metrics
+~~~~~~~~~~~~~~~~~~~
+
+* Total volume operations completed (increases + decreases)
+* Average volume change response time
+* Volume level accuracy and bounds compliance
+* Audio system stability under continuous manipulation
+* Iteration cycle completion rate
+* Volume restoration accuracy
+
+4.5 TC-005: S100_T05_StandbyTest
+--------------------------------
+
+Scope
+~~~~~
+
+Perform standby transition test on a configured service to validate system behavior during standby mode transitions and service recovery operations.
+
+Test Use Cases
+~~~~~~~~~~~~~~
+
+* Configure standby test parameters from droid.cfg
+* Ensure STB is in normal operating mode
+* Tune to configured service and verify stream establishment
+* Transition to standby mode after configurable wait time
+* Remain in standby mode for configurable duration
+* Transition back to normal mode and verify service recovery
+* Validate service number consistency after standby cycle
+
+Test Steps
+~~~~~~~~~~
+
+1. Initialize StreamManager, SystemManager and register stream state listener
+2. Read configuration parameters from [STRESS_TEST_STANDBY] section:
+   - CHANNEL_NUMBER_COUNT
+   - BEFORE_STANDBY_WAIT_TIME_MINS
+   - STANDBY_WAIT_TIME_MINS
+   - SERVICE_NUMBER_1_SD_CL
+3. Validate configuration parameters and service number range
+4. Ensure STB is in OPERATING_MODE_NORMAL before proceeding
+5. Tune to configured service and wait for STREAM_STARTED notification
+6. Start before-standby timer with configurable wait time
+7. Upon before-standby timer expiry:
+   - Stop current stream if active
+   - Transition STB to OPERATING_MODE_STANDBY
+   - Verify standby mode transition successful
+   - Start standby duration timer
+8. Upon standby timer expiry:
+   - Transition STB back to OPERATING_MODE_NORMAL
+   - Tune back to the configured service
+   - Verify service number matches original configuration
+9. Validate successful completion and cleanup resources
+
+Pass Criteria
+~~~~~~~~~~~~~
+
+.. note::
+   * STB successfully transitions to standby mode
+   * STB successfully returns to normal mode
+   * Service tunes successfully after standby recovery
+   * Service number verified to match original configuration
+   * All timer operations execute within expected timeframes
+   * Stream state notifications received for all operations
+   * Proper cleanup and resource deallocation completed
+
+Fail Criteria
+~~~~~~~~~~~~~
+
+.. warning::
+   * Invalid service number configuration detected
+   * STB mode transitions fail (normal to standby or standby to normal)
+   * Service tuning fails before or after standby
+   * Service number mismatch after standby recovery
+   * Timer operations fail or timeout
+   * Stream state notifications not received
+   * Exception during standby transition operations
+   * Memory leaks or improper resource cleanup detected
+
+Configuration Parameters
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+The test reads the following parameters from droid.cfg [STRESS_TEST_STANDBY] section:
+
+* **CHANNEL_NUMBER_COUNT**: Number of services configured (used for validation)
+* **BEFORE_STANDBY_WAIT_TIME_MINS**: Wait time in minutes before initiating standby transition (default 1 minute)
+* **STANDBY_WAIT_TIME_MINS**: Duration in minutes to remain in standby mode (default 5 minutes)
+* **SERVICE_NUMBER_1_SD_CL**: Service number for SD Clear service to test standby functionality
+
+Standby Transition Logic
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+* **Initial State**: STB in OPERATING_MODE_NORMAL with active stream
+* **Before Standby Phase**: Configurable wait time to establish stable streaming
+* **Standby Transition**: Stop current stream and set STB to OPERATING_MODE_STANDBY
+* **Standby Phase**: Remain in standby mode for configurable duration
+* **Recovery Phase**: Return to OPERATING_MODE_NORMAL and re-tune to original service
+* **Verification**: Confirm service number matches original configuration
+
+Performance Metrics
+~~~~~~~~~~~~~~~~~~~
+
+* Standby transition time (normal to standby)
+* Recovery transition time (standby to normal)
+* Service re-tune time after standby recovery
+* Timer accuracy for before-standby and standby durations
+* Stream state notification response times
+
+4.6 TC-006: S100_T06_LiveView_SD_CL
+-----------------------------------
+
+Scope
+~~~~~
+
+Perform live viewing stress test for SD Clear services to validate sustained streaming performance and system stability during extended viewing sessions.
+
+Test Use Cases
+~~~~~~~~~~~~~~
+
+* Configure live viewing test parameters from droid.cfg
+* Ensure STB is in normal operating mode
+* Tune to configured SD Clear service
+* Maintain live stream for configurable duration
+* Monitor stream state and STB operating mode
+* Verify service consistency throughout viewing session
+* Validate system stability under extended streaming load
+
+Test Steps
+~~~~~~~~~~
+
+1. Initialize StreamManager, SystemManager and register stream state listener
+2. Read configuration parameters from [STRESS_TEST_LIVE_VIEWING_SD_CL] section:
+   - CHANNEL_NUMBER_COUNT
+   - LIVE_VIEWING_WAIT_TIME_MINS
+   - SERVICE_NUMBER_1_SD_CL
+3. Validate configuration parameters and service number range
+4. Ensure STB is in OPERATING_MODE_NORMAL before proceeding
+5. Tune to configured SD Clear service
+6. Upon STREAM_STARTED notification:
+   - Start live viewing timer with configurable duration
+   - Monitor streaming stability
+7. Upon live viewing timer expiry:
+   - Verify STB remains in OPERATING_MODE_NORMAL
+   - Verify current service matches configured service
+   - Validate successful sustained streaming
+8. Set test result based on verification outcome
+9. Perform cleanup and resource deallocation
+
+Pass Criteria
+~~~~~~~~~~~~~
+
+.. note::
+   * STB remains in OPERATING_MODE_NORMAL throughout test
+   * Service tunes successfully and maintains stream
+   * Current service number matches configured service at timer expiry
+   * Live viewing timer executes for full configured duration
+   * Stream state remains stable during viewing session
+   * No stream exceptions or interruptions occur
+   * Proper cleanup and resource deallocation completed
+
+Fail Criteria
+~~~~~~~~~~~~~
+
+.. warning::
+   * Invalid service number configuration detected
+   * STB mode changes from OPERATING_MODE_NORMAL during test
+   * Service tuning fails initially
+   * No active stream available at timer expiry
+   * Service number mismatch at verification
+   * Stream exceptions or interruptions during viewing
+   * Timer operations fail or timeout
+   * Memory leaks or improper resource cleanup detected
+
+Configuration Parameters
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+The test reads the following parameters from droid.cfg [STRESS_TEST_LIVE_VIEWING_SD_CL] section:
+
+* **CHANNEL_NUMBER_COUNT**: Number of services configured (used for validation)
+* **LIVE_VIEWING_WAIT_TIME_MINS**: Duration in minutes for sustained live viewing (default 5 minutes)
+* **SERVICE_NUMBER_1_SD_CL**: Service number for SD Clear service to test live viewing functionality
+
+Live Viewing Logic
+~~~~~~~~~~~~~~~~~~
+
+* **Initial Setup**: STB in OPERATING_MODE_NORMAL with stream manager initialization
+* **Service Tuning**: Tune to configured SD Clear service and await stream establishment
+* **Viewing Phase**: Maintain active stream for configurable duration with timer control
+* **Monitoring**: Continuous verification of STB mode and stream state
+* **Verification**: Final validation of service consistency and system stability
+* **Single Timer**: One-shot timer execution to control viewing duration precisely
+
+Performance Metrics
+~~~~~~~~~~~~~~~~~~~
+
+* Service tune time for SD Clear services
+* Stream establishment time after tuning
+* System stability during extended viewing sessions
+* Timer accuracy for live viewing duration control
+* Memory utilization during sustained streaming operations

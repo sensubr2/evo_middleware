@@ -41,6 +41,9 @@
           <li><a href="#tc-001">4.1 TC-001: S100_T01_ChannelZapTest</a></li>
           <li><a href="#tc-002">4.2 TC-002: S100_T02_FavouriteZapTest</a></li>
           <li><a href="#tc-003">4.3 TC-003: S100_T03_GuideNavigationTest</a></li>
+          <li><a href="#tc-004">4.4 TC-004: S100_T04_VolumeIncreaseDecreaseTest</a></li>
+          <li><a href="#tc-005">4.5 TC-005: S100_T05_StandbyTest</a></li>
+          <li><a href="#tc-006">4.6 TC-006: S100_T06_LiveView_SD_CL</a></li>
         </ul>
       </li>
     </ul>
@@ -130,6 +133,21 @@
         <td><a href="#tc-003">TC-003: S100_T03_GuideNavigationTest</a></td>
         <td>S100_T03_GuideNavigationTest.java</td>
         <td>Stress test EPG guide navigation and grid data retrieval.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-004">TC-004: S100_T04_VolumeIncreaseDecreaseTest</a></td>
+        <td>S100_T04_VolumeIncreaseDecreaseTest.java</td>
+        <td>Volume control stress test with increase/decrease cycles.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-005">TC-005: S100_T05_StandbyTest</a></td>
+        <td>S100_T05_StandbyTest.java</td>
+        <td>Standby transition test with service recovery validation.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-006">TC-006: S100_T06_LiveView_SD_CL</a></td>
+        <td>S100_T06_LiveView_SD_CL.java</td>
+        <td>Live viewing stress test for SD Clear services.</td>
       </tr>
     </tbody>
   </table>
@@ -411,6 +429,313 @@
         <li>Test execution timing with OS tick measurements and precise duration calculation</li>
         <li>Timer accuracy and scheduling performance</li>
         <li>Configuration parameter validation and defaults usage</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-004">
+    <h3>4.4 TC-004: S100_T04_VolumeIncreaseDecreaseTest</h3>
+    <h4>Scope</h4>
+    <p>Perform volume control stress testing by executing iterative volume increase and decrease cycles to validate audio system behavior under continuous volume adjustments.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Configure volume test parameters from droid.cfg</li>
+      <li>Tune to configured service and establish stream</li>
+      <li>Execute iterative volume increase/decrease cycles</li>
+      <li>Monitor volume level bounds and transitions</li>
+      <li>Validate audio system stability under stress</li>
+      <li>Ensure proper volume range handling and error recovery</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize StreamManager, AudioManager and register stream state listener</li>
+      <li>Read configuration parameters from [STRESS_TEST_VOLUME] section:
+        <ul>
+          <li>VOLUME_ITERATION_COUNT</li>
+          <li>VOLUME_EACH_ITERATION_WAIT_TIME_MS</li>
+          <li>CHANNEL_NUMBER_COUNT</li>
+          <li>SERVICE_NUMBER_1_SD_CL</li>
+        </ul>
+      </li>
+      <li>Validate configuration parameters and service number range</li>
+      <li>Tune to configured service and wait for STREAM_STARTED notification</li>
+      <li>Retrieve initial volume level from AudioManager</li>
+      <li>Start iterative volume control process:
+        <ul>
+          <li>Enter Volume Increase Phase: Increment volume step by step until maximum reached</li>
+          <li>Apply configurable wait time between volume changes</li>
+          <li>Enter Volume Decrease Phase: Decrement volume step by step until minimum reached</li>
+          <li>Apply configurable wait time between volume changes</li>
+          <li>Increment iteration counter and continue until target count reached</li>
+        </ul>
+      </li>
+      <li>Validate volume bounds handling (0-100 range enforcement)</li>
+      <li>Restore original volume level</li>
+      <li>Validate successful completion and cleanup resources</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Service tunes successfully and stream established</li>
+        <li>All configured volume iterations completed</li>
+        <li>Volume changes execute within expected timeframes</li>
+        <li>Volume bounds properly enforced (0-100 range)</li>
+        <li>Audio system remains stable during stress cycles</li>
+        <li>Original volume level successfully restored</li>
+        <li>Proper cleanup and resource deallocation completed</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Invalid service number configuration detected</li>
+        <li>Service tuning fails or stream not established</li>
+        <li>Volume control operations fail or timeout</li>
+        <li>Volume bounds not properly enforced</li>
+        <li>Audio system exceptions or instability</li>
+        <li>Timer operations fail or timeout</li>
+        <li>Volume restoration fails</li>
+        <li>Memory leaks or improper resource cleanup detected</li>
+      </ul>
+    </div>
+
+    <h4>Configuration Parameters</h4>
+    <div class="config-section">
+      <p>The test reads the following parameters from droid.cfg [STRESS_TEST_VOLUME] section:</p>
+      <ul>
+        <li><strong>VOLUME_ITERATION_COUNT</strong>: Number of complete volume increase/decrease cycles to perform</li>
+        <li><strong>VOLUME_EACH_ITERATION_WAIT_TIME_MS</strong>: Wait time in milliseconds between individual volume changes (default 500ms)</li>
+        <li><strong>CHANNEL_NUMBER_COUNT</strong>: Number of services configured (used for validation)</li>
+        <li><strong>SERVICE_NUMBER_1_SD_CL</strong>: Service number for SD Clear service to test volume functionality</li>
+      </ul>
+    </div>
+
+    <h4>Volume Control Logic</h4>
+    <div class="priority-list">
+      <p>The test implements a two-phase volume control approach:</p>
+      <ol>
+        <li><strong>Volume Increase Phase</strong>: Increment volume from current level to maximum (100), stopping when maximum reached</li>
+        <li><strong>Volume Decrease Phase</strong>: Decrement volume from current level to minimum (0), stopping when minimum reached</li>
+        <li><strong>Bounds Checking</strong>: Automatic phase transition when volume limits reached (0 or 100)</li>
+        <li><strong>Wait Time Control</strong>: Configurable delay between each volume adjustment for system stability</li>
+      </ol>
+    </div>
+
+    <h4>Performance Metrics</h4>
+    <div class="metrics-section">
+      <ul>
+        <li>Total volume change operations completed</li>
+        <li>Volume adjustment response times</li>
+        <li>Cycle completion timing accuracy</li>
+        <li>Audio system stability measurements</li>
+        <li>Volume range boundary validation</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-005">
+    <h3>4.5 TC-005: S100_T05_StandbyTest</h3>
+    <h4>Scope</h4>
+    <p>Perform standby transition test on a configured service to validate system behavior during standby mode transitions and service recovery operations.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Configure standby test parameters from droid.cfg</li>
+      <li>Ensure STB is in normal operating mode</li>
+      <li>Tune to configured service and verify stream establishment</li>
+      <li>Transition to standby mode after configurable wait time</li>
+      <li>Remain in standby mode for configurable duration</li>
+      <li>Transition back to normal mode and verify service recovery</li>
+      <li>Validate service number consistency after standby cycle</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize StreamManager, SystemManager and register stream state listener</li>
+      <li>Read configuration parameters from [STRESS_TEST_STANDBY] section:
+        <ul>
+          <li>CHANNEL_NUMBER_COUNT</li>
+          <li>BEFORE_STANDBY_WAIT_TIME_MINS</li>
+          <li>STANDBY_WAIT_TIME_MINS</li>
+          <li>SERVICE_NUMBER_1_SD_CL</li>
+        </ul>
+      </li>
+      <li>Validate configuration parameters and service number range</li>
+      <li>Ensure STB is in OPERATING_MODE_NORMAL before proceeding</li>
+      <li>Tune to configured service and wait for STREAM_STARTED notification</li>
+      <li>Start before-standby timer with configurable wait time</li>
+      <li>Upon before-standby timer expiry:
+        <ul>
+          <li>Stop current stream if active</li>
+          <li>Transition STB to OPERATING_MODE_STANDBY</li>
+          <li>Verify standby mode transition successful</li>
+          <li>Start standby duration timer</li>
+        </ul>
+      </li>
+      <li>Upon standby timer expiry:
+        <ul>
+          <li>Transition STB back to OPERATING_MODE_NORMAL</li>
+          <li>Tune back to the configured service</li>
+          <li>Verify service number matches original configuration</li>
+        </ul>
+      </li>
+      <li>Validate successful completion and cleanup resources</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>STB successfully transitions to standby mode</li>
+        <li>STB successfully returns to normal mode</li>
+        <li>Service tunes successfully after standby recovery</li>
+        <li>Service number verified to match original configuration</li>
+        <li>All timer operations execute within expected timeframes</li>
+        <li>Stream state notifications received for all operations</li>
+        <li>Proper cleanup and resource deallocation completed</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Invalid service number configuration detected</li>
+        <li>STB mode transitions fail (normal to standby or standby to normal)</li>
+        <li>Service tuning fails before or after standby</li>
+        <li>Service number mismatch after standby recovery</li>
+        <li>Timer operations fail or timeout</li>
+        <li>Stream state notifications not received</li>
+        <li>Exception during standby transition operations</li>
+        <li>Memory leaks or improper resource cleanup detected</li>
+      </ul>
+    </div>
+
+    <h4>Configuration Parameters</h4>
+    <div class="config-section">
+      <p>The test reads the following parameters from droid.cfg [STRESS_TEST_STANDBY] section:</p>
+      <ul>
+        <li><strong>CHANNEL_NUMBER_COUNT</strong>: Number of services configured (used for validation)</li>
+        <li><strong>BEFORE_STANDBY_WAIT_TIME_MINS</strong>: Wait time in minutes before initiating standby transition (default 1 minute)</li>
+        <li><strong>STANDBY_WAIT_TIME_MINS</strong>: Duration in minutes to remain in standby mode (default 5 minutes)</li>
+        <li><strong>SERVICE_NUMBER_1_SD_CL</strong>: Service number for SD Clear service to test standby functionality</li>
+      </ul>
+    </div>
+
+    <h4>Standby Transition Logic</h4>
+    <div class="priority-list">
+      <ul>
+        <li><strong>Initial State</strong>: STB in OPERATING_MODE_NORMAL with active stream</li>
+        <li><strong>Before Standby Phase</strong>: Configurable wait time to establish stable streaming</li>
+        <li><strong>Standby Transition</strong>: Stop current stream and set STB to OPERATING_MODE_STANDBY</li>
+        <li><strong>Standby Phase</strong>: Remain in standby mode for configurable duration</li>
+        <li><strong>Recovery Phase</strong>: Return to OPERATING_MODE_NORMAL and re-tune to original service</li>
+        <li><strong>Verification</strong>: Confirm service number matches original configuration</li>
+      </ul>
+    </div>
+
+    <h4>Performance Metrics</h4>
+    <div class="metrics-section">
+      <ul>
+        <li>Standby transition time (normal to standby)</li>
+        <li>Recovery transition time (standby to normal)</li>
+        <li>Service re-tune time after standby recovery</li>
+        <li>Timer accuracy for before-standby and standby durations</li>
+        <li>Stream state notification response times</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-006">
+    <h3>4.6 TC-006: S100_T06_LiveView_SD_CL</h3>
+    <h4>Scope</h4>
+    <p>Perform live viewing stress test on SD Clear services to validate sustained streaming capability and service consistency under continuous viewing conditions.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Configure live viewing test parameters from droid.cfg</li>
+      <li>Tune to configured SD Clear service</li>
+      <li>Maintain sustained streaming for extended duration</li>
+      <li>Monitor stream state and service stability</li>
+      <li>Validate continuous viewing without interruptions</li>
+      <li>Ensure proper resource management during long viewing sessions</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize StreamManager and register stream state listener</li>
+      <li>Read configuration parameters from [STRESS_TEST_LIVE_VIEWING_SD_CL] section:
+        <ul>
+          <li>CHANNEL_NUMBER_COUNT</li>
+          <li>LIVE_VIEWING_DURATION_MINS</li>
+          <li>SERVICE_NUMBER_1_SD_CL</li>
+        </ul>
+      </li>
+      <li>Validate configuration parameters and service number range</li>
+      <li>Tune to configured SD Clear service</li>
+      <li>Wait for STREAM_STARTED notification to confirm successful tuning</li>
+      <li>Start live viewing timer with configurable duration</li>
+      <li>Monitor stream state continuously during viewing session</li>
+      <li>Upon viewing timer expiry, validate stream remained stable</li>
+      <li>Cleanup resources and validate successful completion</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Service tunes successfully to SD Clear channel</li>
+        <li>Stream remains active for full configured duration</li>
+        <li>No stream interruptions or state changes during viewing</li>
+        <li>Service maintains consistency throughout session</li>
+        <li>Timer operations execute within expected timeframes</li>
+        <li>Proper cleanup and resource deallocation completed</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Invalid service number configuration detected</li>
+        <li>Service tuning fails or SD Clear service unavailable</li>
+        <li>Stream interruptions or unexpected state changes</li>
+        <li>Timer operations fail or timeout</li>
+        <li>Service becomes unavailable during viewing session</li>
+        <li>Stream state notifications indicate errors</li>
+        <li>Memory leaks or improper resource cleanup detected</li>
+      </ul>
+    </div>
+
+    <h4>Configuration Parameters</h4>
+    <div class="config-section">
+      <p>The test reads the following parameters from droid.cfg [STRESS_TEST_LIVE_VIEWING_SD_CL] section:</p>
+      <ul>
+        <li><strong>CHANNEL_NUMBER_COUNT</strong>: Number of services configured (used for validation)</li>
+        <li><strong>LIVE_VIEWING_DURATION_MINS</strong>: Duration in minutes for sustained viewing session (default 60 minutes)</li>
+        <li><strong>SERVICE_NUMBER_1_SD_CL</strong>: Service number for SD Clear service to test live viewing functionality</li>
+      </ul>
+    </div>
+
+    <h4>Live Viewing Logic</h4>
+    <div class="priority-list">
+      <ul>
+        <li><strong>Service Selection</strong>: Specifically targets SD Clear services for optimal viewing stability</li>
+        <li><strong>Continuous Monitoring</strong>: Stream state tracked throughout entire viewing duration</li>
+        <li><strong>Duration Control</strong>: Configurable viewing session length for different stress levels</li>
+        <li><strong>Stability Validation</strong>: Ensures no unexpected stream state transitions</li>
+        <li><strong>Resource Management</strong>: Proper cleanup prevents memory leaks during extended sessions</li>
+      </ul>
+    </div>
+
+    <h4>Performance Metrics</h4>
+    <div class="metrics-section">
+      <ul>
+        <li>Total viewing session duration achieved</li>
+        <li>Stream stability percentage (uptime/total time)</li>
+        <li>Service tuning response time</li>
+        <li>Memory utilization during extended viewing</li>
+        <li>Stream state notification consistency</li>
       </ul>
     </div>
   </div>
