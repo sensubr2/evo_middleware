@@ -22,34 +22,65 @@ import com.nds.epg.system.SystemManager;
 import com.nds.epg.system.persistentstore.PersistentStoreException;
 import com.nds.epg.droid.DroidConfig;
 
+/* This test case performs live viewing stress test on SD Clear services to validate sustained streaming capability */
 public class S100_T06_LiveView_SD_CL extends TestCase {
 
+    /** The suite name for logging purposes */
     private static final String SUITE_NAME = "S100_T06_LiveView_SD_CL";
 
-    // Managers / helpers
-    private ServiceSelector serviceSelector = null;
-    private StreamManager streamManager = null;
-    private SystemManager systemManager = null;
-
-    private Stream stream = null;
-    private Listener listener = null;
-
-    // Configuration constants
+    /* Configuration constants */
     private static final int INVALID_SERVICE_NUMBER = 0xFFFF;
     private static final int MAX_INT_VALUE = Integer.MAX_VALUE;
 
-    // Configuration variables from [STRESS_TEST_LIVE_VIEWING_SD_CL]
+    /* Framework components */
+    /** The service selector helper */
+    private ServiceSelector serviceSelector = null;
+
+    /** The stream manager */
+    private StreamManager streamManager = null;
+
+    /** The system manager */
+    private SystemManager systemManager = null;
+
+    /** The current stream */
+    private Stream stream = null;
+
+    /** The stream state listener */
+    private Listener listener = null;
+
+    /* Configuration variables from [STRESS_TEST_LIVE_VIEWING_SD_CL] section */
     private int channelNumberCount = 0;
     private int configuredServiceNumber = 0;
-    private int liveViewingWaitTimeMins = 5; // default
+    private int liveViewingWaitTimeMins = 5; /* Default live viewing duration in minutes */
 
-    // Timer
+    /* Timer management */
+    /** The live viewing timer */
     private Timer timer = null;
+
+    /** The live viewing timer task */
     private LiveViewTimerTask liveViewTimerTask = null;
 
-    // State
+    /* Test state variables */
     private boolean isTimerStarted = false;
 
+    /**
+     * Logs exception message and sets test result to FAIL to avoid duplicate setResult(FAIL) calls
+     * @param message the custom message to log along with the failure
+     * @param e the exception object for stack trace printing
+     */
+    private void LogExceptionMsgAndFailTest(String message, Exception e) {
+        TestLog.debug(SUITE_NAME + " " + message);
+        if (e != null) {
+            TestLog.debug(SUITE_NAME + " Exception message: " + e.getMessage());
+            e.printStackTrace();
+        }
+        setResult(FAIL);
+        stall(0);
+    }
+
+    /**
+     * Stops the timer and performs proper cleanup to prevent memory leaks
+     */
     private void stopTimer() {
         if (liveViewTimerTask != null) {
             liveViewTimerTask.cancel();
@@ -62,6 +93,14 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
         isTimerStarted = false;
     }
 
+    /**
+     * Start timer for live viewing test phase
+     * 
+     * @param timeOutForCallBack
+     *            the time out for call back in milliseconds
+     * @param phase
+     *            the phase description for logging
+     */
     private void startLiveViewTimer(long timeOutForCallBack, String phase) {
         TestLog.debug(SUITE_NAME + " Starting " + phase + " timer for " + timeOutForCallBack + " ms");
         try {
@@ -71,16 +110,25 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
             timer.schedule(liveViewTimerTask, timeOutForCallBack);
             isTimerStarted = true;
         } catch (IllegalStateException e) {
-            e.printStackTrace();
-            TestLog.debug(SUITE_NAME + " Exception Caught:" + e.getMessage());
+            LogExceptionMsgAndFailTest("IllegalStateException starting " + phase + " timer", e);
         }
     }
 
+    /**
+     * The Class LiveViewTimerTask - handles live viewing verification timer logic.
+     */
     private class LiveViewTimerTask extends TimerTask {
+
+        /*
+         * (non-Javadoc)
+         * 
+         * @see java.util.TimerTask#run()
+         */
         public void run() {
             TestLog.debug(SUITE_NAME + " Live view timer expired - performing verification");
+
             try {
-                // Verify STB mode and current service
+                /* Verify STB mode and current service */
                 int currentMode = systemManager.getSTBOperatingMode();
                 TestLog.debug(SUITE_NAME + " Current STB operating mode: " + currentMode);
 
@@ -104,35 +152,34 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
                     }
                 }
             } catch (PersistentStoreException e) {
-                TestLog.debug(SUITE_NAME + " PersistentStoreException during verification: " + e.getMessage());
-                e.printStackTrace();
-                setResult(FAIL);
+                LogExceptionMsgAndFailTest("PersistentStoreException during verification", e);
             } catch (StreamException e) {
-                TestLog.debug(SUITE_NAME + " StreamException during verification: " + e.getMessage());
-                e.printStackTrace();
-                setResult(FAIL);
+                LogExceptionMsgAndFailTest("StreamException during verification", e);
             } catch (Exception e) {
-                TestLog.debug(SUITE_NAME + " Exception during verification: " + e.getMessage());
-                e.printStackTrace();
-                setResult(FAIL);
-            } finally {
-                stopTimer();
-                stall(0);
+                LogExceptionMsgAndFailTest("Exception during verification", e);
             }
+
+            /* Cleanup resources regardless of success or failure */
+            stopTimer();
+            stall(0);
         }
     }
 
     /**
      * Ensures STB is in OPERATING_MODE_NORMAL
+     * @return true if STB is successfully set to normal mode, false otherwise
      */
     private boolean ensureSTBNormalMode() {
         boolean result = false;
         try {
             int currentMode = systemManager.getSTBOperatingMode();
             TestLog.debug(SUITE_NAME + " Current STB operating mode: " + currentMode);
+
             if (currentMode != SystemManager.OPERATING_MODE_NORMAL) {
                 TestLog.debug(SUITE_NAME + " STB not in OPERATING_MODE_NORMAL, attempting to set to normal mode");
                 systemManager.setSTBOperatingMode(SystemManager.OPERATING_MODE_NORMAL);
+
+                /* Verify the mode was set correctly */
                 if (systemManager.getSTBOperatingMode() != SystemManager.OPERATING_MODE_NORMAL) {
                     TestLog.debug(SUITE_NAME + " Failed to set STB to OPERATING_MODE_NORMAL");
                 } else {
@@ -144,14 +191,11 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
                 result = true;
             }
         } catch (PersistentStoreException e) {
-            TestLog.debug(SUITE_NAME + " PersistentStoreException checking/setting STB operating mode: " + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("PersistentStoreException checking/setting STB operating mode", e);
         } catch (InvalidParameterException e) {
-            TestLog.debug(SUITE_NAME + " InvalidParameterException checking/setting STB operating mode: " + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("InvalidParameterException checking/setting STB operating mode", e);
         } catch (Exception e) {
-            TestLog.debug(SUITE_NAME + " Exception checking/setting STB operating mode: " + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("Exception checking/setting STB operating mode", e);
         }
         return result;
     }
@@ -160,20 +204,22 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
         boolean retVal = false;
 
         TestLog.debug(SUITE_NAME + " Inside init");
+
+        /* Initialize framework components */
         streamManager = StreamManager.getInstance();
         systemManager = SystemManager.getInstance();
         listener = new Listener();
         serviceSelector = new ServiceSelector();
 
-        // Read configuration parameters from droid.cfg
+        /* Read configuration parameters from droid.cfg */
         readDroidCfgParam();
 
-        // Validate configuration
+        /* Validate configuration */
         if (configuredServiceNumber <= 0 || configuredServiceNumber > INVALID_SERVICE_NUMBER) {
             TestLog.debug(SUITE_NAME + " Invalid service number configured: " + configuredServiceNumber);
             setResult(FAIL);
         } else {
-            // Verify STB is in normal operating mode before proceeding
+            /* Verify STB is in normal operating mode before proceeding */
             if (!ensureSTBNormalMode()) {
                 TestLog.debug(SUITE_NAME + " Failed to ensure STB is in normal mode during init");
                 setResult(FAIL);
@@ -182,9 +228,7 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
                     streamManager.registerListener(StreamListener.STREAM_STATE_LISTENER, listener);
                     retVal = true;
                 } catch (InvalidParameterException e) {
-                    TestLog.debug(SUITE_NAME + " InvalidParameterException registering stream listener: " + e.getMessage());
-                    e.printStackTrace();
-                    setResult(FAIL);
+                    LogExceptionMsgAndFailTest("InvalidParameterException registering stream listener", e);
                 }
             }
         }
@@ -199,6 +243,7 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
         TestLog.debug(SUITE_NAME + " will test service: " + configuredServiceNumber);
         TestLog.debug(SUITE_NAME + " live viewing duration: " + liveViewingWaitTimeMins + " minutes");
 
+        /* Start with tuning to the configured service */
         tuneResult = tunetoService(configuredServiceNumber);
 
         if (!tuneResult) {
@@ -210,8 +255,10 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
         }
 
         if (success) {
-            // Stall for the expected timer + some buffer so the test runner doesn't finish early
-            long totalStallTime = ((long) liveViewingWaitTimeMins * 60 * 1000) + 30000;
+            /* Calculate total stall time: live viewing duration + buffer time for completion */
+            long totalStallTime = ((long) liveViewingWaitTimeMins * 60 * 1000) + 30000; /* Extra 30 seconds for completion */
+
+            /* If totalStallTime is greater than Integer.MAX_VALUE, then set to integer max value */
             if (totalStallTime > MAX_INT_VALUE) {
                 stall(MAX_INT_VALUE);
             } else {
@@ -220,29 +267,40 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
         }
     }
 
+    /**
+     * Tunes to the specified service number
+     * @param serviceNumber the service number to tune to
+     * @return true if tuning operation was initiated successfully, false otherwise
+     */
     private boolean tunetoService(int serviceNumber) {
         boolean status = false;
 
         try {
             status = serviceSelector.tuneToChannel(serviceNumber);
         } catch (ServiceNotFoundException e) {
-            TestLog.debug(SUITE_NAME + " ServiceNotFoundException");
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("ServiceNotFoundException tuning to service " + serviceNumber, e);
         } catch (InvalidLocatorException e) {
-            TestLog.debug(SUITE_NAME + " InvalidLocatorException");
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("InvalidLocatorException tuning to service " + serviceNumber, e);
         } catch (StreamException e) {
-            TestLog.debug(SUITE_NAME + " StreamException");
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("StreamException tuning to service " + serviceNumber, e);
         } catch (IllegalArgumentException e) {
-            TestLog.debug(SUITE_NAME + " IllegalArgumentException");
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("IllegalArgumentException tuning to service " + serviceNumber, e);
         }
 
         return status;
     }
 
+    /**
+     * The Class Listener - handles stream state change notifications.
+     */
     public class Listener implements StreamStateListener {
+
+        /*
+         * (non-Javadoc)
+         *
+         * @see com.nds.epg.stream.StreamStateListener#streamStateChanged(int,
+         * int)
+         */
         public void streamStateChanged(int streamType, int newState) {
             if ((newState == STREAM_STARTED) && (streamType == StreamType.LIVE)) {
                 try {
@@ -257,10 +315,7 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
                     }
 
                 } catch (Exception e) {
-                    TestLog.debug(SUITE_NAME + " Got Exception in listener: " + e.getMessage());
-                    e.printStackTrace();
-                    setResult(FAIL);
-                    stall(0);
+                    LogExceptionMsgAndFailTest("Exception in listener", e);
                 }
             }
         }
@@ -269,10 +324,10 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
     public void unInit() {
         TestLog.debug(SUITE_NAME + " Inside unInit");
 
-        // Stop and cleanup timer resources first
+        /* Stop and cleanup timer resources first */
         stopTimer();
 
-        // Ensure STB is in normal mode
+        /* Ensure STB is in normal mode */
         if (systemManager != null) {
             if (!ensureSTBNormalMode()) {
                 TestLog.debug(SUITE_NAME + " Warning: Failed to ensure STB is in normal mode during cleanup");
@@ -281,76 +336,110 @@ public class S100_T06_LiveView_SD_CL extends TestCase {
 
         try {
             streamManager.deRegisterListener(StreamListener.STREAM_STATE_LISTENER, listener);
+
             if (stream != null) {
                 stream.stop();
             }
         } catch (StreamException e) {
-            TestLog.debug(SUITE_NAME + " Got StreamException");
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("StreamException during cleanup in unInit", e);
         } catch (InvalidParameterException e) {
-            TestLog.debug(SUITE_NAME + " Got InvalidParameterException");
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("InvalidParameterException during cleanup in unInit", e);
         }
 
-        // Cleanup
-        serviceSelector = null;
-        listener = null;
-        streamManager = null;
-        systemManager = null;
-        stream = null;
-        timer = null;
-        liveViewTimerTask = null;
+        /* Set objects allocated with 'new' to null for memory cleanup */
+        if (serviceSelector != null) {
+            serviceSelector = null;
+        }
+
+        if (listener != null) {
+            listener = null;
+        }
+
+        if (streamManager != null) {
+            streamManager = null;
+        }
+
+        if (systemManager != null) {
+            systemManager = null;
+        }
+
+        if (stream != null) {
+            stream = null;
+        }
+
+        /* Set timer-related objects to null */
+        if (timer != null) {
+            timer = null;
+        }
+
+        if (liveViewTimerTask != null) {
+            liveViewTimerTask = null;
+        }
     }
 
+    /**
+     * Reads and validates configuration parameters from the Droid configuration file.
+     * Loads channel count, live viewing wait time, and service number for stress testing.
+     * Applies default values if configuration parameters are invalid or missing.
+     * 
+     * Configuration parameters:
+     * - CHANNEL_NUMBER_COUNT: Number of channels to test (default: 1)
+     * - LIVE_VIEWING_WAIT_TIME_MINS: Wait time per channel in minutes (default: 5)
+     * - SERVICE_NUMBER_1_SD_CL: Service number to use for testing (default: 1)
+     */
     private void readDroidCfgParam() {
+        TestLog.debug(SUITE_NAME + " Reading Droid configuration parameters");
         DroidConfig droidConfig = new DroidConfig();
         String SD_ClearSuffix = "_SD_CL";
 
         try {
+            /* Open configuration file */
             int status = droidConfig.openDroidCfgFile();
-            TestLog.debug(SUITE_NAME + " opening status = " + status);
+            TestLog.debug(SUITE_NAME + " Configuration file opening status = " + status);
 
+            /* Read channel number count with validation */
             channelNumberCount = droidConfig.getInteger("STRESS_TEST_LIVE_VIEWING_SD_CL", "CHANNEL_NUMBER_COUNT");
-            liveViewingWaitTimeMins = droidConfig.getInteger("STRESS_TEST_LIVE_VIEWING_SD_CL", "LIVE_VIEWING_WAIT_TIME_MINS");
-
             if (channelNumberCount <= 0) {
                 TestLog.debug(SUITE_NAME + " WARNING: CHANNEL_NUMBER_COUNT is set to " + channelNumberCount + " - using default value of 1");
                 channelNumberCount = 1;
             }
 
+            /* Read live viewing wait time with validation */
+            liveViewingWaitTimeMins = droidConfig.getInteger("STRESS_TEST_LIVE_VIEWING_SD_CL", "LIVE_VIEWING_WAIT_TIME_MINS");
             if (liveViewingWaitTimeMins <= 0) {
                 TestLog.debug(SUITE_NAME + " WARNING: LIVE_VIEWING_WAIT_TIME_MINS is set to " + liveViewingWaitTimeMins + " - using default value of 5 minutes");
                 liveViewingWaitTimeMins = 5;
             }
 
+            /* Read service number configuration with validation */
             if (channelNumberCount > 0) {
                 String configKey = "SERVICE_NUMBER_1" + SD_ClearSuffix;
                 configuredServiceNumber = droidConfig.getInteger("STRESS_TEST_LIVE_VIEWING_SD_CL", configKey);
 
                 if (configuredServiceNumber > INVALID_SERVICE_NUMBER || configuredServiceNumber < 1) {
-                    TestLog.debug(SUITE_NAME + " WARNING: Configured service number out of range - using default 1");
+                    TestLog.debug(SUITE_NAME + " WARNING: Configured service number " + configuredServiceNumber + 
+                                " is out of valid range (1-" + INVALID_SERVICE_NUMBER + ") - using default 1");
                     configuredServiceNumber = 1;
                 }
             } else {
                 configuredServiceNumber = 1;
             }
 
+            /* Close configuration file */
             status = droidConfig.closeFile();
-            TestLog.debug(SUITE_NAME + " file is closed and status = " + status);
+            TestLog.debug(SUITE_NAME + " Configuration file closed with status = " + status);
 
+            /* Log final configuration values */
             TestLog.debug(SUITE_NAME + " Loaded configuration: CHANNEL_NUMBER_COUNT=" + channelNumberCount +
                     ", SERVICE_NUMBER_1_SD_CL=" + configuredServiceNumber +
                     ", LIVE_VIEWING_WAIT_TIME_MINS=" + liveViewingWaitTimeMins);
 
         } catch (IllegalArgumentException e) {
-            TestLog.debug(SUITE_NAME + " IllegalArgumentException reading droid cfg: " + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("IllegalArgumentException reading droid config", e);
         } catch (IOException e1) {
-            TestLog.debug(SUITE_NAME + " IOException reading droid cfg: " + e1.getMessage());
-            e1.printStackTrace();
+            LogExceptionMsgAndFailTest("IOException reading droid config", e1);
         } catch (InvalidParameterException e) {
-            TestLog.debug(SUITE_NAME + " InvalidParameterException reading droid cfg: " + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("InvalidParameterException reading droid config", e);
         }
     }
 }

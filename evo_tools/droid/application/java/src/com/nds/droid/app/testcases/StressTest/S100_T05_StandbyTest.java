@@ -36,15 +36,15 @@ public class S100_T05_StandbyTest extends TestCase {
     /** The system manager. */
     private SystemManager systemManager = null;
 
-    // Configuration constants
+    /* Configuration constants */
     private static final int INVALID_SERVICE_NUMBER = 0xFFFF;
     private static final int MAX_INT_VALUE = Integer.MAX_VALUE;
 
-    // Configuration variables from [STRESS_TEST_STANDBY] section
+    /* Configuration variables from [STRESS_TEST_STANDBY] section */
     private int channelNumberCount = 0;
     private int configuredServiceNumber = 0;
-    private int standbyWaitTimeMins = 5; // Default wait time in minutes
-    private int beforeStandbyWaitTimeMins = 1; // Default wait time before going to standby
+    private int standbyWaitTimeMins = 5; /* Default wait time in minutes */
+    private int beforeStandbyWaitTimeMins = 1; /* Default wait time before going to standby */
 
     /** The listener. */
     Listener listener = null;
@@ -56,12 +56,27 @@ public class S100_T05_StandbyTest extends TestCase {
     /** The standby test timer task. */
     private StandbyTestTimerTask standbyTestTimerTask;
 
-    // Test state variables
+    /* Test state variables */
     private boolean isStandbyPhase = false;
     private boolean hasCompletedStandby = false;
     private long standbyWaitTimeMs = 0;
     private long beforeStandbyWaitTimeMs = 0;
     private boolean isWaitingBeforeStandby = false;
+
+    /**
+     * Logs exception message and sets test result to FAIL to avoid duplicate setResult(FAIL) calls
+     * @param message the custom message to log along with the failure
+     * @param e the exception object for stack trace printing
+     */
+    private void LogExceptionMsgAndFailTest(String message, Exception e) {
+        TestLog.debug(SUITE_NAME + " " + message);
+        if (e != null) {
+            TestLog.debug(SUITE_NAME + " Exception message: " + e.getMessage());
+            e.printStackTrace();
+        }
+        setResult(FAIL);
+        stall(0);
+    }
 
     /**
      * Stops the timer and performs proper cleanup to prevent memory leaks
@@ -89,15 +104,14 @@ public class S100_T05_StandbyTest extends TestCase {
     private void startStandbyTestTimer(long timeOutForCallBack, String phase) {
         TestLog.debug(SUITE_NAME + " Starting " + phase + " timer for " + timeOutForCallBack + " ms");
         try {
-            // Use stopTimer() for proper cleanup before creating new timer
+            /* Use stopTimer() for proper cleanup before creating new timer */
             stopTimer();
 
             timer = new Timer();
             standbyTestTimerTask = new StandbyTestTimerTask();
             timer.schedule(standbyTestTimerTask, timeOutForCallBack);
         } catch (IllegalStateException e) {
-            e.printStackTrace();
-            TestLog.debug(SUITE_NAME + " Exception Caught:" + e.getMessage());
+            LogExceptionMsgAndFailTest("IllegalStateException starting " + phase + " timer", e);
         }
     }
 
@@ -113,7 +127,7 @@ public class S100_T05_StandbyTest extends TestCase {
          */
         public void run() {
             if (isWaitingBeforeStandby) {
-                // Before standby timer expired - initiate standby transition
+                /* Before standby timer expired - initiate standby transition */
                 TestLog.debug(SUITE_NAME + " Before standby timer expired - initiating standby transition");
                 isWaitingBeforeStandby = false;
                 if (!performStandByTransition()) {
@@ -122,11 +136,11 @@ public class S100_T05_StandbyTest extends TestCase {
                     stall(0);
                 }
             } else if (isStandbyPhase) {
-                // Standby timer expired - come out of standby
+                /* Standby timer expired - come out of standby */
                 TestLog.debug(SUITE_NAME + " Standby timer expired - coming out of standby");
                 comeOutOfStandby();
             } else {
-                // Unexpected timer expiry
+                /* Unexpected timer expiry */
                 TestLog.debug(SUITE_NAME + " Unexpected timer expiry - current state: isWaitingBeforeStandby=" + 
                              isWaitingBeforeStandby + ", isStandbyPhase=" + isStandbyPhase);
             }
@@ -147,7 +161,7 @@ public class S100_T05_StandbyTest extends TestCase {
                 TestLog.debug(SUITE_NAME + " STB not in OPERATING_MODE_NORMAL, attempting to set to normal mode");
                 systemManager.setSTBOperatingMode(SystemManager.OPERATING_MODE_NORMAL);
                 
-                // Verify the mode was set correctly
+                /* Verify the mode was set correctly */
                 if (systemManager.getSTBOperatingMode() != SystemManager.OPERATING_MODE_NORMAL) {
                     TestLog.debug(SUITE_NAME + " Failed to set STB to OPERATING_MODE_NORMAL");
                 } else {
@@ -159,14 +173,11 @@ public class S100_T05_StandbyTest extends TestCase {
                 result = true;
             }
         } catch (PersistentStoreException e) {
-            TestLog.debug(SUITE_NAME + " PersistentStoreException checking/setting STB operating mode: " + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("PersistentStoreException checking/setting STB operating mode", e);
         } catch (InvalidParameterException e) {
-            TestLog.debug(SUITE_NAME + " InvalidParameterException checking/setting STB operating mode: " + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("InvalidParameterException checking/setting STB operating mode", e);
         } catch (Exception e) {
-            TestLog.debug(SUITE_NAME + " Exception checking/setting STB operating mode: " + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("Exception checking/setting STB operating mode", e);
         }
         return result;
     }
@@ -180,19 +191,19 @@ public class S100_T05_StandbyTest extends TestCase {
         listener = new Listener();
         serviceSelector = new ServiceSelector();
 
-        // Read configuration parameters from droid.cfg
+        /* Read configuration parameters from droid.cfg */
         readDroidCfgParam();
 
-        // Validate configuration
+        /* Validate configuration */
         if (configuredServiceNumber <= 0 || configuredServiceNumber > INVALID_SERVICE_NUMBER) {
             TestLog.debug(SUITE_NAME + " Invalid service number configured: " + configuredServiceNumber);
             setResult(FAIL);
         } else {
-            // Convert standby wait time from minutes to milliseconds
+            /* Convert standby wait time from minutes to milliseconds */
             standbyWaitTimeMs = (long) standbyWaitTimeMins * 60 * 1000;
             beforeStandbyWaitTimeMs = (long) beforeStandbyWaitTimeMins * 60 * 1000;
 
-            // Verify STB is in normal operating mode before proceeding
+            /* Verify STB is in normal operating mode before proceeding */
             if (!ensureSTBNormalMode()) {
                 TestLog.debug(SUITE_NAME + " Failed to ensure STB is in normal mode during init");
                 setResult(FAIL);
@@ -202,9 +213,7 @@ public class S100_T05_StandbyTest extends TestCase {
                             StreamListener.STREAM_STATE_LISTENER, listener);
                     retVal = true;
                 } catch (InvalidParameterException e) {
-                    TestLog.debug(SUITE_NAME + " InvalidParameterException registering stream listener: " + e.getMessage());
-                    e.printStackTrace();
-                    setResult(FAIL);
+                    LogExceptionMsgAndFailTest("InvalidParameterException registering stream listener", e);
                 }
             }
         }
@@ -220,7 +229,7 @@ public class S100_T05_StandbyTest extends TestCase {
         TestLog.debug(SUITE_NAME + " before standby duration: " + beforeStandbyWaitTimeMins + " minutes");
         TestLog.debug(SUITE_NAME + " standby duration: " + standbyWaitTimeMins + " minutes");
 
-        // Start with tuning to the configured service
+        /* Start with tuning to the configured service */
         tuneResult = tunetoService(configuredServiceNumber);
 
         if (!tuneResult) {
@@ -232,10 +241,10 @@ public class S100_T05_StandbyTest extends TestCase {
         }
 
         if (success) {
-            // Calculate total stall time: before standby + standby wait time + additional time for tune back verification
-            long totalStallTime = beforeStandbyWaitTimeMs + standbyWaitTimeMs + 30000; // Extra 30 seconds for tune back verification
+            /* Calculate total stall time: before standby + standby wait time + additional time for tune back verification */
+            long totalStallTime = beforeStandbyWaitTimeMs + standbyWaitTimeMs + 30000; /* Extra 30 seconds for tune back verification */
 
-            // If totalStallTime is greater than Integer.MAX_VALUE, then set to integer max value
+            /* If totalStallTime is greater than Integer.MAX_VALUE, then set to integer max value */
             if (totalStallTime > MAX_INT_VALUE) {
                 stall(MAX_INT_VALUE);
             } else {
@@ -250,17 +259,13 @@ public class S100_T05_StandbyTest extends TestCase {
         try {
             status = serviceSelector.tuneToChannel(serviceNumber);
         } catch (ServiceNotFoundException e) {
-            TestLog.debug(SUITE_NAME + " ServiceNotFoundException");
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("ServiceNotFoundException tuning to service " + serviceNumber, e);
         } catch (InvalidLocatorException e) {
-            TestLog.debug(SUITE_NAME + " InvalidLocatorException");
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("InvalidLocatorException tuning to service " + serviceNumber, e);
         } catch (StreamException e) {
-            TestLog.debug(SUITE_NAME + " StreamException");
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("StreamException tuning to service " + serviceNumber, e);
         } catch (IllegalArgumentException e) {
-            TestLog.debug(SUITE_NAME + " IllegalArgumentException");
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("IllegalArgumentException tuning to service " + serviceNumber, e);
         }
 
         return status;
@@ -287,7 +292,7 @@ public class S100_T05_StandbyTest extends TestCase {
                     TestLog.debug(SUITE_NAME + " STB successfully entered Standby Mode");
                     isStandbyPhase = true;
                     
-                    // Start timer for standby duration
+                    /* Start timer for standby duration */
                     startStandbyTestTimer(standbyWaitTimeMs, "standby");
                     result = true;
                 } else {
@@ -297,17 +302,13 @@ public class S100_T05_StandbyTest extends TestCase {
                 TestLog.debug(SUITE_NAME + " STB not in Normal mode initially");
             }
         } catch (PersistentStoreException e) {
-            TestLog.debug(SUITE_NAME + " PersistentStoreException during standby transition: " + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("PersistentStoreException during standby transition", e);
         } catch (InvalidParameterException e) {
-            TestLog.debug(SUITE_NAME + " InvalidParameterException during standby transition: " + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("InvalidParameterException during standby transition", e);
         } catch (StreamException e) {
-            TestLog.debug(SUITE_NAME + " StreamException during standby transition: " + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("StreamException during standby transition", e);
         } catch (Exception e) {
-            TestLog.debug(SUITE_NAME + " Exception during standby transition: " + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("Exception during standby transition", e);
         }
         return result;
     }
@@ -327,7 +328,7 @@ public class S100_T05_StandbyTest extends TestCase {
                     isStandbyPhase = false;
                     hasCompletedStandby = true;
                     
-                    // Tune back to the configured service for verification
+                    /* Tune back to the configured service for verification */
                     TestLog.debug(SUITE_NAME + " Tuning back to service: " + configuredServiceNumber);
                     tunetoService(configuredServiceNumber);
                     
@@ -342,20 +343,11 @@ public class S100_T05_StandbyTest extends TestCase {
                 stall(0);
             }
         } catch (PersistentStoreException e) {
-            TestLog.debug(SUITE_NAME + " PersistentStoreException coming out of standby: " + e.getMessage());
-            e.printStackTrace();
-            setResult(FAIL);
-            stall(0);
+            LogExceptionMsgAndFailTest("PersistentStoreException coming out of standby", e);
         } catch (InvalidParameterException e) {
-            TestLog.debug(SUITE_NAME + " InvalidParameterException coming out of standby: " + e.getMessage());
-            e.printStackTrace();
-            setResult(FAIL);
-            stall(0);
+            LogExceptionMsgAndFailTest("InvalidParameterException coming out of standby", e);
         } catch (Exception e) {
-            TestLog.debug(SUITE_NAME + " Exception coming out of standby: " + e.getMessage());
-            e.printStackTrace();
-            setResult(FAIL);
-            stall(0);
+            LogExceptionMsgAndFailTest("Exception coming out of standby", e);
         }
     }
 
@@ -384,13 +376,13 @@ public class S100_T05_StandbyTest extends TestCase {
                     TestLog.debug(SUITE_NAME + " Service Type: " + serviceType + " Current service No: " + currentServiceNumber);
 
                     if (!isStandbyPhase && !hasCompletedStandby && !isWaitingBeforeStandby) {
-                        // First tune - start before standby timer
+                        /* First tune - start before standby timer */
                         TestLog.debug(SUITE_NAME + " First tune successful - starting before standby timer");
                         isWaitingBeforeStandby = true;
                         startStandbyTestTimer(beforeStandbyWaitTimeMs, "before standby");
                         
                     } else if (hasCompletedStandby) {
-                        // Second tune after coming out of standby - verify service
+                        /* Second tune after coming out of standby - verify service */
                         TestLog.debug(SUITE_NAME + " Tune after standby - verifying service number");
                         
                         if (currentServiceNumber == configuredServiceNumber) {
@@ -402,16 +394,13 @@ public class S100_T05_StandbyTest extends TestCase {
                             setResult(FAIL);
                         }
                         
-                        // Stop timer and end the test
+                        /* Stop timer and end the test */
                         stopTimer();
                         stall(0);
                     }
 
                 } catch (StreamException e) {
-                    TestLog.debug(SUITE_NAME + " Got StreamException in listener");
-                    e.printStackTrace();
-                    setResult(FAIL);
-                    stall(0);
+                    LogExceptionMsgAndFailTest("StreamException in listener", e);
                 }
             }
         }
@@ -420,10 +409,10 @@ public class S100_T05_StandbyTest extends TestCase {
     public void unInit() {
         TestLog.debug(SUITE_NAME + " Inside S100_T05_StandbyTest unInit");
 
-        // Stop and cleanup timer resources first
+        /* Stop and cleanup timer resources first */
         stopTimer();
 
-        // Ensure STB is in normal mode
+        /* Ensure STB is in normal mode */
         if (systemManager != null) {
             if (!ensureSTBNormalMode()) {
                 TestLog.debug(SUITE_NAME + " Warning: Failed to ensure STB is in normal mode during cleanup");
@@ -438,14 +427,12 @@ public class S100_T05_StandbyTest extends TestCase {
                 stream.stop();
             }
         } catch (StreamException e) {
-            TestLog.debug(SUITE_NAME + " Got StreamException");
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("StreamException during cleanup in unInit", e);
         } catch (InvalidParameterException e) {
-            TestLog.debug(SUITE_NAME + " Got InvalidParameterException");
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("InvalidParameterException during cleanup in unInit", e);
         }
 
-        // Set objects allocated with 'new' to null for memory cleanup
+        /* Set objects allocated with 'new' to null for memory cleanup */
         if (serviceSelector != null) {
             serviceSelector = null;
         }
@@ -466,7 +453,7 @@ public class S100_T05_StandbyTest extends TestCase {
             stream = null;
         }
 
-        // Set timer-related objects to null
+        /* Set timer-related objects to null */
         if (timer != null) {
             timer = null;
         }
@@ -484,31 +471,31 @@ public class S100_T05_StandbyTest extends TestCase {
             int status = droidConfig.openDroidCfgFile();
             TestLog.debug(SUITE_NAME + " opening status = " + status);
 
-            // Read all parameters from [STRESS_TEST_STANDBY] section
+            /* Read all parameters from [STRESS_TEST_STANDBY] section */
             channelNumberCount = droidConfig.getInteger("STRESS_TEST_STANDBY", "CHANNEL_NUMBER_COUNT");
             standbyWaitTimeMins = droidConfig.getInteger("STRESS_TEST_STANDBY", "STANDBY_WAIT_TIME_MINS");
             beforeStandbyWaitTimeMins = droidConfig.getInteger("STRESS_TEST_STANDBY", "BEFORE_STANDBY_WAIT_TIME_MINS");
 
-            // Validate configuration parameters
+            /* Validate configuration parameters */
             if (channelNumberCount <= 0) {
                 TestLog.debug(SUITE_NAME + " WARNING: CHANNEL_NUMBER_COUNT is set to " + channelNumberCount + 
                               " - using default value of 1");
-                channelNumberCount = 1; // Reset to default value
+                channelNumberCount = 1; /* Reset to default value */
             }
 
             if (standbyWaitTimeMins <= 0) {
                 TestLog.debug(SUITE_NAME + " WARNING: STANDBY_WAIT_TIME_MINS is set to " + standbyWaitTimeMins + 
                               " - using default value of 5 minutes");
-                standbyWaitTimeMins = 5; // Reset to default value
+                standbyWaitTimeMins = 5; /* Reset to default value */
             }
 
             if (beforeStandbyWaitTimeMins <= 0) {
                 TestLog.debug(SUITE_NAME + " WARNING: BEFORE_STANDBY_WAIT_TIME_MINS is set to " + beforeStandbyWaitTimeMins + 
                               " - using default value of 1 minute");
-                beforeStandbyWaitTimeMins = 1; // Reset to default value
+                beforeStandbyWaitTimeMins = 1; /* Reset to default value */
             }
 
-            // Read service number (only need the first one for standby test)
+            /* Read service number (only need the first one for standby test) */
             if (channelNumberCount > 0) {
                 String configKey = "SERVICE_NUMBER_1" + SD_ClearSuffix;
                 configuredServiceNumber = droidConfig.getInteger("STRESS_TEST_STANDBY", configKey);
@@ -516,17 +503,17 @@ public class S100_T05_StandbyTest extends TestCase {
                 if (configuredServiceNumber > INVALID_SERVICE_NUMBER || configuredServiceNumber < 1) {
                     TestLog.debug(SUITE_NAME + " WARNING: Invalid service number " + configuredServiceNumber + 
                                   " for " + configKey + " - resetting to 0");
-                    configuredServiceNumber = 0; // Reset to 0 if no valid service number found
+                    configuredServiceNumber = 0; /* Reset to 0 if no valid service number found */
                 }
             } else {
                 TestLog.debug(SUITE_NAME + " ERROR: CHANNEL_NUMBER_COUNT is 0 - no services to test");
-                configuredServiceNumber = 0; // No services to configure
+                configuredServiceNumber = 0; /* No services to configure */
             }
 
             status = droidConfig.closeFile();
             TestLog.debug(SUITE_NAME + " file is closed and status = " + status);
 
-            // Log all the loaded configuration values from [STRESS_TEST_STANDBY] section
+            /* Log all the loaded configuration values from [STRESS_TEST_STANDBY] section */
             TestLog.debug(SUITE_NAME + " === Configuration values from [STRESS_TEST_STANDBY] section ===");
             TestLog.debug(SUITE_NAME + " CHANNEL_NUMBER_COUNT = " + channelNumberCount);
             TestLog.debug(SUITE_NAME + " BEFORE_STANDBY_WAIT_TIME_MINS = " + beforeStandbyWaitTimeMins);
@@ -535,19 +522,11 @@ public class S100_T05_StandbyTest extends TestCase {
             TestLog.debug(SUITE_NAME + " === End of [STRESS_TEST_STANDBY] configuration ===");
 
         } catch (IllegalArgumentException e) {
-            TestLog.debug("" + SUITE_NAME + ", init"
-                        + ", IllegalArgumentException is occured !!!!!"
-                        + e.getMessage());
-            e.printStackTrace();
-        } catch (IOException e1) {
-            TestLog.debug("" + SUITE_NAME + ", init"
-                        + ", IOException is occured !!!!!" + e1.getMessage());
-            e1.printStackTrace();
+            LogExceptionMsgAndFailTest("IllegalArgumentException reading droid config", e);
+        } catch (IOException e) {
+            LogExceptionMsgAndFailTest("IOException reading droid config", e);
         } catch (InvalidParameterException e) {
-            TestLog.debug("" + SUITE_NAME + ", init"
-                        + ", InvalidParameterException is occured !!!!!"
-                        + e.getMessage());
-            e.printStackTrace();
+            LogExceptionMsgAndFailTest("InvalidParameterException reading droid config", e);
         }
     }
 }
