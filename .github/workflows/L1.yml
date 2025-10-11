@@ -39,7 +39,10 @@ jobs:
       # Clean workspace 
       - name: Clean the workspace
         run: |
-          rm -rf "$GITHUB_WORKSPACE"/*
+          # This command removes all visible files (*)
+          # and all hidden files (.[!.]*) ensuring a truly clean slate.
+          rm -rf "$GITHUB_WORKSPACE"/* "$GITHUB_WORKSPACE"/.[!.]*
+ 
 
 
       # Sync all other source repositories using the repo tool.
@@ -156,6 +159,7 @@ jobs:
           path: |
             ${{ github.workspace }}/artifacts/
             ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/comp_wise_html/
+
 
 
 

@@ -37,9 +37,8 @@ jobs:
       # =======================================================
       - name: Clean the workspace
         run: |
-          echo "Cleaning the workspace..."
           if [ -n "${GITHUB_WORKSPACE}" ] && [ "${GITHUB_WORKSPACE}" != "/" ]; then
-            rm -rf "$GITHUB_WORKSPACE"/*
+            rm -rf "$GITHUB_WORKSPACE"/* "$GITHUB_WORKSPACE"/.[!.]*
           else
             echo "::error:: GITHUB_WORKSPACE is not set or is root. Aborting for safety."
             exit 1
@@ -115,5 +114,6 @@ jobs:
             echo "::error:: GITHUB_WORKSPACE is not set or is root. Aborting for safety."
             exit 1
           fi
+
 
 
