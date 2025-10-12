@@ -2,8 +2,8 @@ name: L4_Soak_Genie
 
 on:
   schedule:
-    # Runs every day at 1:30 AM IST
-    - cron: '0 20 * * *'
+    # Runs every day at 8 PM IST
+    - cron: '30 14 * * *'
   workflow_dispatch:
     inputs:
       commit_sha:
@@ -46,14 +46,19 @@ jobs:
           - { name: vSTB_ZapHDHEVC_Panna, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszthm1_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
           - { name: vSTB_ZapHDHEVC_T51, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub1_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
           - { name: vSTB_ZapHDHEVC_T52, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub2_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
-         
+          - { name: vSTB_TataPlay_Jupiter, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths1_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_TataPlay_Nova, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths3_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_TataPlay_Jade, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhb1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          
+          
+              
 
     steps:    
       - name: Prepare Project
         id: prep
         run: |
           $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
-        
+
       - name: Build ${{ matrix.name }}
         working-directory: ${{ matrix.name }}
         run: |
@@ -64,15 +69,13 @@ jobs:
             exit 1
           }
           echo "BUILD_PASSED" > build_status.txt
+
       - name: Upload Build Image
         working-directory: ${{ matrix.name }}
         run: |
           FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
-
           sudo -u evogen mkdir -p "$FILE_PATH"
-
           FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
-
           if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
             echo "i am in droid"
             SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
@@ -85,7 +88,7 @@ jobs:
           cp -r "$SRC_DIR"/config/* "$SRC_DIR"/mnt/flash/
           cp  "$SRC_DIR"/config/data.csv "$SRC_DIR"/bin/
           sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
-          
+
       - name: Upload Build as Artifact
         if: success() # Only upload if the build and tar command succeeded
         uses: actions/upload-artifact@v4
@@ -98,16 +101,13 @@ jobs:
         working-directory: ${{ matrix.name }}
         run: |
           set +e   # allow non-zero exit codes, we will handle them manually
-
           TYPE="${{ matrix.type }}"
           TARGET="${{ matrix.target }}"
           PROJECT="${{ matrix.project }}"
           HOST="${{ secrets.VSTB_HOST }}"
           PASS="${{ secrets.VSTB_PASSWORD }}"
-          max_retries=10
+          max_retries=2
           attempt=1
-
-          while [ $attempt -le $max_retries ]; do
             echo "Attempt $attempt..."
             if [ "$TYPE" = "PVR" ]; then
               echo "i am in pvr"
@@ -142,43 +142,50 @@ jobs:
         env:
           EXTRA_PARAMS: ${{ matrix.extra_params }}     
 
-      - name: Upload Test Report 
+      - name: Parse Test Report & Set Status
         working-directory: ${{ matrix.name }}
         run: |
           FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
           REPORT_FILE="./$BUILD_ID/testreportfile.xml"
-
           if [ -s "$REPORT_FILE" ]; then
             sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/"
             echo "Test report uploaded to $FILE_PATH"
-            # Extract Test Pass Fail and Error counts
-            total_case=$(grep -oP 'TotalTestCaseCount="\K[0-9]+' "$REPORT_FILE")
-            total_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$REPORT_FILE")
-            total_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$REPORT_FILE")
-            total_error=$(grep -oP 'TotalErrorCount="\K[0-9]+' "$REPORT_FILE")
-
-            if [ "$total_fail" -gt 0 ] || [ "$total_error" -gt 0 ]; then
-              echo "Testcases failed inside test job => TEST_UNSTABLE"
-              echo "TEST_UNSTABLE $total_case $total_fail $total_error" > test_status.txt
+            
+            suite_name=$(grep -oP "<SuiteSummary suite='\K[^']+" "$REPORT_FILE")
+            total_tests=$(grep -oP '<SuiteSummary[^>]*totaltests="\K[0-9]+' "$REPORT_FILE")
+            passed_tests=$(grep -oP '<SuiteSummary[^>]*passed="\K[0-9]+' "$REPORT_FILE")
+            failed_tests=$(grep -oP '<SuiteSummary[^>]*failed="\K[0-9]+' "$REPORT_FILE")
+            
+            suite_name=${suite_name:-"N/A"}
+            total_tests=${total_tests:-0}
+            passed_tests=${passed_tests:-0}
+            failed_tests=${failed_tests:-0}
+            if [ "$failed_tests" -gt 0 ]; then
+              echo "FAILED,$suite_name,$total_tests,$passed_tests,$failed_tests" > test_status.txt
               exit 1
             else
-              echo "TEST_PASSED $total_pass" > test_status.txt
+              echo "PASSED,$suite_name,$total_tests,$passed_tests,$failed_tests" > test_status.txt
             fi
           else
-            echo "testreportfile.xml missing or empty — marking Test job as failed"
-            echo "TEST_FAILED" > test_status.txt
+            echo "testreportfile.xml missing or empty — marking Test as failed"
+            echo "MISSING,N/A,0,0,0" > test_status.txt
             exit 1
           fi
-        
+
       - name: Upload Test Report as Artifact
-        if: always() # Only upload if the previous step found and processed the report
+        if: always() # This ensures the report is uploaded even if tests fail
         uses: actions/upload-artifact@v4
         with:
-          name: test-report-${{ matrix.name }}-${{ env.BUILD_ID }} # Creates a unique name for the artifact
+          # Creates a unique name for each test report artifact
+          name: test-report-${{ matrix.name }}-${{ env.BUILD_ID }}
+          
+          # Path to the test report file
           path: ${{ matrix.name }}/${{ env.BUILD_ID }}/testreportfile.xml
-          if-no-files-found: warn # Don't fail the job if the file is missing, just warn
-          retention-days: 5 # Optional: how long to keep the artifact
-
+          # Don't fail the entire workflow if the file is missing, just warn
+          if-no-files-found: warn 
+          
+          # How long to keep the artifact
+          retention-days: 5
 
       - name: Write job summary
         working-directory: ${{ matrix.name }}
@@ -187,39 +194,41 @@ jobs:
           JOB_STATUS: ${{ job.status }}
         run: |          
           FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
-
           sudo -u evogen mkdir -p "$FILE_PATH"
-
           build_result="❓ Unknown"
-          test_result="❓ Unknown"
-
           if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
             build_result="✅ Passed"
           elif grep -q "BUILD_FAILED" build_status.txt 2>/dev/null; then
             build_result="❌ Failed"
           fi
-
-          if grep -q "TEST_PASSED" test_status.txt 2>/dev/null; then
-            test_result="✅ Passed"
-          elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
-            test_result="❌ Failed"
-          elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
-            read _ total_case total_fail total_error < test_status.txt
-            test_result="⚠️ Unstable (Total: $total_case, Fail: $total_fail, Error: $total_error)"
+          test_status_icon="❓ Unknown"
+          suite_name="-"
+          total_tests=0
+          passed_tests=0
+          failed_tests=0
+          if [ -f test_status.txt ]; then
+            IFS=',' read -r status suite total passed failed < test_status.txt
+            suite_name="$suite"
+            total_tests="$total"
+            passed_tests="$passed"
+            failed_tests="$failed"
+            if [ "$status" = "PASSED" ]; then
+              test_status_icon="✅ Passed"
+            elif [ "$status" = "FAILED" ]; then
+              test_status_icon="❌ Failed"
+            elif [ "$status" = "MISSING" ]; then
+              test_status_icon="📄 Report Missing"
+            fi
           fi
-
+          
           if [ "$JOB_STATUS" = "cancelled" ]; then
             build_result="🟡 Cancelled"
-            test_result="🟡 Cancelled"
+            test_status_icon="🟡 Cancelled"
+            suite_name="-"; total_tests=0; passed_tests=0; failed_tests=0;
           fi 
+          
+          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},${{ matrix.target }},$build_result,$test_status_icon,\"$suite_name\",$total_tests,$passed_tests,$failed_tests' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
 
-          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'"          
-      
-      #- name: Clean workspace
-      #  if: always()
-      #  run: |
-      #    echo "Cleaning workspace..."
-      #    rm -rf "${{ github.workspace }}"/*
   summary:
     name: Generate Final Summary
     needs: [build-test]   
@@ -227,20 +236,22 @@ jobs:
       group: CICD
     if: always()
     steps:
-      - name: Collect results
+      - name: Collect results and generate summary
         run: |
           FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
-
-          echo "### Final Build/Test Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-
-          # Header row
-          echo "| Project | Type | Name | Build | Test |" >> $GITHUB_STEP_SUMMARY
-          echo "|---------|------|------|-------|------|" >> $GITHUB_STEP_SUMMARY
-
-          # Merge all result files into one table
+          SUMMARY_FILE="$GITHUB_STEP_SUMMARY"
+          echo "### Final Build/Test Summary" >> $SUMMARY_FILE
+          echo "" >> $SUMMARY_FILE
+          # New, detailed table header
+          echo "| Project | Name | Target | Build | Test Status | Suite | Total | Passed | Failed |" >> $SUMMARY_FILE
+          echo "|---------|------|--------|-------|-------------|-------|-------|--------|--------|" >> $SUMMARY_FILE
+          if ! ls "$FILE_PATH"/result_*.csv 1> /dev/null 2>&1; then
+            echo "| No result files found to generate summary. ||||||||" >> $SUMMARY_FILE
+            exit 0
+          fi
+          # Merge all result files into the new table format
           for f in "$FILE_PATH"/result_*.csv; do
-            while IFS=, read -r project type name build test; do
-              echo "| $project | $type | $name | $build | $test |" >> $GITHUB_STEP_SUMMARY
+            while IFS=, read -r project type name target build test_status suite total passed failed; do
+              echo "| $project | $name | $target | $build | $test_status | $suite | $total | $passed | $failed |" >> $SUMMARY_FILE
             done < "$f"
           done
