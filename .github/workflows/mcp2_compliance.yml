@@ -21,6 +21,7 @@ jobs:
         --detect.excluded.directories=\
           deps,\
           core/cloudlogger/code/Server/deps,\
+          core/MH_BINXML,\
           engine/MH_NOTIFICATION_SERVICES/xmppserver/,\
           engine/MH_NOTIFICATION_SERVICES/RNC/src/xcl/libstrophe/,\
           engine/AppManager/CMAF_TESTSUITE,\
