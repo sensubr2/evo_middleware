@@ -40,7 +40,7 @@ jobs:
     name: L1
     runs-on: EngIT
     needs: [l1_test]
-    if: ${{ !github.event.pull_request.draft }}
+    if: always() && !github.event.pull_request.draft
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -78,7 +78,7 @@ jobs:
     name: L2
     runs-on: EngIT
     needs: [L2_Test]
-    if: ${{ !github.event.pull_request.draft }}
+    if: always() && !github.event.pull_request.draft
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -126,7 +126,7 @@ jobs:
     name: L3
     runs-on: EngIT
     needs: [L3_Tataplay, L3_Bein]
-    if: ${{ !github.event.pull_request.draft }}
+    if: always() && !github.event.pull_request.draft
     steps:
       - name: Checkout code to access scripts
         uses: actions/checkout@v4
@@ -194,7 +194,7 @@ jobs:
     name: L4
     runs-on: EngIT
     needs: [L4_Tataplay]
-    if: ${{ !github.event.pull_request.draft }}
+    if: always() && !github.event.pull_request.draft
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5

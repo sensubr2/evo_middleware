@@ -204,8 +204,8 @@ jobs:
           echo "Cleaning workspace..."
           rm -rf "${{ github.workspace }}"/*
 
-  summary:
-    name: Generate Final Summary
+  Report:
+    name: Report
     needs: [build-test]   
     runs-on: 
       group: CICD_HW
@@ -214,8 +214,6 @@ jobs:
       - name: Collect results
         run: |
           FILE_PATH="$NFS_PATH/${GITHUB_WORKFLOW}_${GITHUB_RUN_ID}"
-          echo "### Final Build/Test Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
 
           # Header row
           echo "| Project | Type | Name | Build | Test | Failure Details |" >> $GITHUB_STEP_SUMMARY

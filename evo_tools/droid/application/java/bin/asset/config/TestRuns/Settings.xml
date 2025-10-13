@@ -1,9 +1,8 @@
 <!-- Settings.xml: Test run configuration for Settings test cases -->
-<project name="EPG Engine">
-    
-       <suite  name="Settings" desc="System Settings test cases" enable="true">
+<project name="EPG Engine">  
+       <suite  name="Settings" desc="Test cases for Settings " enable="true">
+                <testcase name="S21_T1_PictureSettingsTest" enable="true"  desc="Picture Settings test cases" />
                 <testcase name="S21_T2_DisplayLanguageSetting" enable="true"  desc="Display Language Settings test cases" />
                 <testcase name="S21_T3_PreferredAudioLanguageSetting" enable="true"  desc="Audio Language Settings test cases" />
        </suite>
-
 </project>
