@@ -17,7 +17,7 @@
 
   <link name="config/TestRuns/ProgramInfo.xml" desc="program info" enable="true" run="All"/>
 
-  <link name="config/TestRuns/StandBy.xml" desc="program info" enable="true" run="Daily" if="FEATURE_GSA_ON"/>
+  <link name="config/TestRuns/StandBy.xml" desc="Standby test cases" enable="true" run="Daily" if="FEATURE_GSA_ON"/>
 
   <link name="config/TestRuns/LnbSetup.xml" desc="LNB test cases" enable="false" run="All"/>
 
