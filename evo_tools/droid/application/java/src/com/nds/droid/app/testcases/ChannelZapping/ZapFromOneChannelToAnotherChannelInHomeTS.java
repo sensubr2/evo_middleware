@@ -56,6 +56,8 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 
 	boolean status = false;
 
+	boolean streamStarted = false;
+
 	DVBServiceLocator dvbserviceLocator = null;
 
 	DVBServiceLocator dvbseviceLocatorLive = null;
@@ -170,9 +172,13 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 			e.printStackTrace();
 		}
 
-		if (!status)
-
+		if (!status) {
+			TestLog.debug("No service found in the same TS");
 			setResult(FAIL);
+		} else if (!streamStarted) {
+			TestLog.debug("Service found and tuned but STREAM_STARTED not received within timeout");
+			setResult(FAIL);
+		}
 
 	}
 
@@ -182,6 +188,8 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 			TestLog.debug("Inside TestCase1 Listener");
 
 			if ((newState == STREAM_STARTED) && (streamType == StreamType.LIVE)) {
+				TestLog.debug("STREAM_STARTED received - setting test result to PASS");
+				streamStarted = true;
 				setResult(PASS);
 			}
 		}

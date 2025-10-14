@@ -32,6 +32,7 @@ public class S1_T1_LiveView extends TestCase {
 
     private int tuneCount = 0;
     private int currentMaskIndex = 0;
+    private boolean firstStreamStarted = false;
 
     // Array of service masks to tune in order
     private final int[] serviceMasks = {
@@ -105,8 +106,15 @@ public class S1_T1_LiveView extends TestCase {
 	    TestLog.debug("S1_T1_LiveView execute: Starting with mask index " + currentMaskIndex + " (" + maskName + ")");
 	    waitStatus = tunetoService(serviceMasks[currentMaskIndex], serviceIndices[currentMaskIndex]);
 	    if (true == waitStatus) {
+		TestLog.debug("Waiting for first stream to start...");
 		stall(18000);
+		// Check if first stream actually started
+		if (!firstStreamStarted) {
+		    TestLog.debug("First stream did not start within timeout - setting FAIL");
+		    setResult(FAIL);
+		}
 	    } else {
+		TestLog.debug("Initial tuning failed - setting FAIL");
 		setResult(FAIL);
 	    }
 	} else {
@@ -140,10 +148,10 @@ public class S1_T1_LiveView extends TestCase {
 	    TestLog.debug("ServiceNotFoundException ");
 	    e.printStackTrace();
 	} catch (InvalidParameterException e) {
-	    TestLog.debug("ServiceNotFoundException ");
+	    TestLog.debug("InvalidParameterException ");
 	    e.printStackTrace();
 	} catch (InvalidServiceFilterException e) {
-	    TestLog.debug("ServiceNotFoundException ");
+	    TestLog.debug("InvalidServiceFilterException ");
 	    e.printStackTrace();
 	} catch (IllegalArgumentException e) {
 	    TestLog.debug("IllegalArgumentException ");
@@ -174,6 +182,7 @@ public class S1_T1_LiveView extends TestCase {
 	    if ((newState == STREAM_STARTED) && (streamType == StreamType.LIVE)) {
 			TestLog.debug("S1_T1_LiveView streamStateChanged STREAM_STARTED and  StreamType LIVE");
 			tuneCount++;
+			firstStreamStarted = true; // Mark that first stream has started
 
 		try {
 		     stream = streamManager.getStream();
@@ -209,14 +218,21 @@ public class S1_T1_LiveView extends TestCase {
 		             String nextMaskName = (currentMaskIndex < serviceMaskNames.length) ? serviceMaskNames[currentMaskIndex] : "UNKNOWN_MASK";
 		             TestLog.debug("S1_T1_LiveView tuning to next service with mask index: " + currentMaskIndex + " (" + nextMaskName + ")");
 		             status = tunetoService(serviceMasks[currentMaskIndex], serviceIndices[currentMaskIndex]);
+		             if (!status) {
+		                 TestLog.debug("Failed to tune to service with mask index: " + currentMaskIndex + " (" + nextMaskName + ")");
+		                 setResult(FAIL);
+		                 return;
+		             }
 		         } else {
 		             TestLog.debug("S1_T1_LiveView Reached end of service masks");
 		             setResult(PASS);
 		         }
 		     }
 		} catch (StreamException e) {
-		    TestLog.debug("Got StreamException in listner");
+		    TestLog.debug("Got StreamException in listener");
 		    e.printStackTrace();
+		    setResult(FAIL);
+		    return;
 		}
 		if (status == false) {
 		    setResult(FAIL);
