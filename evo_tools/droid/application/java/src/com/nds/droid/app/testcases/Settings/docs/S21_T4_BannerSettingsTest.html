@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S21_T4_BannerSettingsTest &mdash; EVP_L3 Test Plan 1.0 documentation</title>
+  <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+  <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+  <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+  <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+  <script src="_static/jquery.js"></script>
+  <script src="_static/underscore.js"></script>
+  <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+  <script src="_static/doctools.js"></script>
+  <script src="_static/sphinx_highlight.js"></script>
+  <script src="_static/js/theme.js"></script>
+  <link rel="index" title="Index" href="genindex.html" />
+  <link rel="search" title="Search" href="search.html" />
+</head>
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 Test Plan
+          </a>
+          <div role="search">
+            <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+              <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+              <input type="hidden" name="check_keywords" value="yes" />
+              <input type="hidden" name="area" value="default" />
+            </form>
+          </div>
+        </div>
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+          <ul>
+            <li class="toctree-l1"><a class="reference internal" href="AudioSuite.html">AudioSuite</a></li>
+            <li class="toctree-l1"><a class="reference internal" href="S21_T4_BannerSettingsTest.html">S21_T4_BannerSettingsTest</a></li>
+            <!-- Add more links as needed -->
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" aria-label="Mobile navigation menu">
+        <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+        <a href="index.html">EVP_L3 Test Plan</a>
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+            <ul class="wy-breadcrumbs">
+              <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+              <li class="breadcrumb-item active">S21_T4_BannerSettingsTest</li>
+              <li class="wy-breadcrumbs-aside">
+                <a href="_sources/S21_T4_BannerSettingsTest.rst.txt" rel="nofollow"> View page source</a>
+              </li>
+            </ul>
+            <hr/>
+          </div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div itemprop="articleBody">
+              <section id="s21-t4-bannersettingstest">
+                <span id="s21-t4-bannersettings"></span>
+                <h1>S21_T4_BannerSettingsTest<a class="headerlink" href="#s21-t4-bannersettingstest" title="Permalink to this heading"></a></h1>
+                <section id="test-scope">
+                  <h2>Test Scope<a class="headerlink" href="#test-scope" title="Permalink to this heading"></a></h2>
+                  <p>This test case verifies valid scenarios for Banner Time functionality using the DisplayControl API.<br>
+                  It covers all banner time values configured in <code>droid.cfg</code> under the section <code>BANNER_SETTINGS</code> as <code>BANNER_TIME_X</code>.</p>
+                </section>
+                <section id="test-steps-and-expected-results">
+                  <h2>Test Steps and Expected Results<a class="headerlink" href="#test-steps-and-expected-results" title="Permalink to this heading"></a></h2>
+                  <table class="docutils align-default">
+                    <colgroup>
+                      <col style="width: 10%" />
+                      <col style="width: 20%" />
+                      <col style="width: 20%" />
+                      <col style="width: 50%" />
+                    </colgroup>
+                    <thead>
+                      <tr class="row-odd">
+                        <th class="head"><p>Use Case</p></th>
+                        <th class="head"><p>Steps</p></th>
+                        <th class="head"><p>Expected Result</p></th>
+                        <th class="head"><p>Description</p></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="row-even">
+                        <td><p><strong>Initialization</strong></p></td>
+                        <td>
+                          <ul class="simple">
+                            <li><p>Initialize ServiceSelector.</p></li>
+                            <li><p>Read configuration from droid.cfg for service number and banner time values.</p></li>
+                            <li><p>Tune to the specified HD service number.</p></li>
+                            <li><p>Initialize DisplayControl.</p></li>
+                          </ul>
+                        </td>
+                        <td><p>Channel is tuned successfully and DisplayControl is ready for test execution.</p></td>
+                        <td><p>Ensures the test environment is set up with the correct service and display control.</p></td>
+                      </tr>
+                      <tr class="row-odd">
+                        <td><p><strong>Pre-Test Logging</strong></p></td>
+                        <td>
+                          <ul class="simple">
+                            <li><p>Log current banner time before running test values.</p></li>
+                          </ul>
+                        </td>
+                        <td><p>Logs the initial banner time for debug and validation.</p></td>
+                        <td><p>Provides debug information for hardware and configuration state.</p></td>
+                      </tr>
+                      <tr class="row-even">
+                        <td><p><strong>TestCase: Banner Time Values</strong></p></td>
+                        <td>
+                          <ul class="simple">
+                            <li><p>For each banner time value from configuration:</p>
+                              <ul>
+                                <li><p>Set banner time using DisplayControl.</p></li>
+                                <li><p>Validate that the banner time is set correctly.</p></li>
+                                <li><p>Restore the original banner time after each test.</p></li>
+                              </ul>
+                            </li>
+                          </ul>
+                        </td>
+                        <td><p>Test passes if all banner time values are applied and validated successfully.</p></td>
+                        <td><p>Validates each configured banner time scenario.</p></td>
+                      </tr>
+                      <tr class="row-odd">
+                        <td><p><strong>Error Handling</strong></p></td>
+                        <td>
+                          <ul class="simple">
+                            <li><p>If service tuning fails, DisplayControl is null, or banner time cannot be applied/validated.</p></li>
+                          </ul>
+                        </td>
+                        <td><p>Test fails and logs the error.</p></td>
+                        <td><p>Ensures robust error handling for invalid parameters or unexpected failures.</p></td>
+                      </tr>
+                      <tr class="row-even">
+                        <td><p><strong>Uninitialization</strong></p></td>
+                        <td>
+                          <ul class="simple">
+                            <li><p>Release ServiceSelector, DisplayControl, and parameters.</p></li>
+                          </ul>
+                        </td>
+                        <td></td>
+                        <td><p>Cleans up resources after test execution.</p></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </section>
+                <section id="implementation-notes">
+                  <h2>Implementation Notes<a class="headerlink" href="#implementation-notes" title="Permalink to this heading"></a></h2>
+                  <ul class="simple">
+                    <li><p>Uses <code>ServiceSelector</code> for channel tuning and <code>DisplayControl</code> API for banner time settings.</p></li>
+                    <li><p>Defensive exception handling is implemented for service selection, configuration reading, and test execution.</p></li>
+                    <li><p>Result is set to PASS only if all steps are validated successfully; otherwise, it is set to FAIL.</p></li>
+                    <li><p>Configuration for banner time values is managed via droid.cfg with keys <code>BANNER_TIME_1</code> to <code>BANNER_TIME_10</code>.</p></li>
+                  </ul>
+                </section>
+              </section>
+            </div>
+          </div>
+          <footer>
+            <hr/>
+            <div role="contentinfo">
+              <p>&#169; Copyright 2025, Synamedia Pvt Ltd.</p>
+            </div>
+            Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+            <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+            provided by <a href="https://readthedocs.org">Read the Docs</a>.
+          </footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+</body>
+</html>
