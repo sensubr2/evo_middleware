@@ -268,7 +268,9 @@ public class TestCaseController extends AsyncController {
                     //Add case for Init Wait aswell
                 }else{
                     stopTimer();
-                    testCase.setState(TestResult.TC_ERROR);
+                    //testCase.setState(TestResult.TC_ERROR); // OLD: Set ERROR state on init failure
+                    // NEW: Convert all ERROR to FAIL - Set FAIL state instead of ERROR to align with TestCase default behavior
+                    testCase.setState(TestResult.TC_FAIL);
                     setState(STATE_UNINIT);
                 }
                 setPreviousState(STATE_INIT);
@@ -497,7 +499,9 @@ public class TestCaseController extends AsyncController {
                 isTestCaseLoaded = true;
             }else {
                 TestLog.debug("Err: Class Not Found for TestCase : " +testID);
-                testResult.logResult(sequenceName, TestResult.TC_ERROR, 0);
+                //testResult.logResult(sequenceName, TestResult.TC_ERROR, 0); // OLD: Log ERROR for class not found
+                // NEW: Convert all ERROR to FAIL - Log FAIL instead of ERROR for missing test case classes
+                testResult.logResult(sequenceName, TestResult.TC_FAIL, 0);
             }
         }
         return isTestCaseLoaded;
@@ -679,7 +683,9 @@ public class TestCaseController extends AsyncController {
             // consider the test case as ERROR.
             if (result == TestResult.TC_WAIT) {
                 TestLog.debug("Err: Callback TimeOut");
-                result = TestResult.TC_ERROR;
+                //result = TestResult.TC_ERROR; // OLD: Set ERROR on callback timeout
+                // NEW: Convert all ERROR to FAIL - Set FAIL instead of ERROR to be consistent with TestCase default (TC_DEFAULT = TC_FAIL)
+                result = TestResult.TC_FAIL;
             }
 
             testCase.unInit();

@@ -27,7 +27,9 @@ import com.nds.droid.framework.util.TestResult;
 
 public abstract class TestCase {// implements IRunnable{
 
-	private static final int TC_DEFAULT = TestResult.TC_ERROR;
+	// Default test case result: treat as FAIL instead of ERROR
+	//private static final int TC_DEFAULT = TestResult.TC_ERROR;
+	private static final int TC_DEFAULT = TestResult.TC_FAIL;
 
 	protected static final int FAIL = TestResult.TC_FAIL;
 
