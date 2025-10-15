@@ -684,7 +684,7 @@ public class TestCaseController extends AsyncController {
             if (result == TestResult.TC_WAIT) {
                 TestLog.debug("Err: Callback TimeOut");
                 //result = TestResult.TC_ERROR; // OLD: Set ERROR on callback timeout
-                // NEW: Convert all ERROR to FAIL - Set FAIL instead of ERROR to be consistent with TestCase default (TC_DEFAULT = TC_FAIL)
+                // NEW: Set FAIL instead of ERROR for consistency with TestCase default
                 result = TestResult.TC_FAIL;
             }
 
