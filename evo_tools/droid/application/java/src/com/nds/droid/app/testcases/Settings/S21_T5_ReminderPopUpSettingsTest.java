@@ -39,6 +39,7 @@ public class S21_T5_ReminderPopUpSettingsTest extends TestCase {
 
     private static final String SUITE_NAME = "S21_T5_ReminderPopUpSettingsTest";
     private static final int STREAM_STARTED = 1;
+    private static final int AUTO_TUNE_OPTION_ENABLED = 1;
     private int hdServiceNumber = -1;
     private int originalAutoTuneOption = -1;
     private int originalEventReminderTime = -1;
@@ -128,11 +129,11 @@ public class S21_T5_ReminderPopUpSettingsTest extends TestCase {
 
         boolean autoTuneSetSuccess = true;
         try {
-            if (originalAutoTuneOption != 1) {
-                videoControl.setAutoTuneOption(1);
+            if (originalAutoTuneOption != AUTO_TUNE_OPTION_ENABLED) {
+                videoControl.setAutoTuneOption(AUTO_TUNE_OPTION_ENABLED);
                 int newAutoTuneOption = videoControl.getAutoTuneOption();
-                TestLog.debug(SUITE_NAME + " Auto tune option set to: 1, read back: " + newAutoTuneOption);
-                autoTuneSetSuccess = (newAutoTuneOption == 1);
+                TestLog.debug(SUITE_NAME + " Auto tune option set to: " + AUTO_TUNE_OPTION_ENABLED + ", read back: " + newAutoTuneOption);
+                autoTuneSetSuccess = (newAutoTuneOption == AUTO_TUNE_OPTION_ENABLED);
             }
         } catch (Exception e) {
             TestLog.debug(SUITE_NAME + " FAILED: Exception in setAutoTuneOption(): " + e.getMessage());
@@ -275,18 +276,6 @@ public class S21_T5_ReminderPopUpSettingsTest extends TestCase {
             TestLog.debug(SUITE_NAME + " IllegalArgumentException: " + e.getMessage());
             e.printStackTrace();
             return false;
-        }
-    }
-
-    private void waitForStreamStarted(int timeoutMs) {
-        int waited = 0;
-        int interval = 200;
-        while (!streamStarted && waited < timeoutMs) {
-            try {
-                Thread.sleep(interval);
-            } catch (InterruptedException e) {
-            }
-            waited += interval;
         }
     }
 

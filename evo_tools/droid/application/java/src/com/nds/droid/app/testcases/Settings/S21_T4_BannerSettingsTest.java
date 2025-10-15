@@ -38,6 +38,7 @@ public class S21_T4_BannerSettingsTest extends TestCase {
 
     private static final String SUITE_NAME = "S21_T4_BannerSettingsTest";
     private static final int STREAM_STARTED = 1;
+    private static final int DEFAULT_HD_SERVICE_NUMBER = 202;
     private int hdServiceNumber = -1;
     private int originalBannerTime = -1;
     private ServiceSelector serviceSelector = null;
@@ -84,11 +85,39 @@ public class S21_T4_BannerSettingsTest extends TestCase {
             return;
         }
 
+        // Retrieve original banner time once before running scenarios
+        try {
+            originalBannerTime = displayControl.getChannelBannerTime();
+            TestLog.debug(SUITE_NAME + " Original banner time before tests: " + originalBannerTime);
+        } catch (Exception e) {
+            TestLog.debug(SUITE_NAME + " FAILED: Exception in getChannelBannerTime(): " + e.getMessage());
+            e.printStackTrace();
+            setResult(FAIL);
+            return;
+        }
+
         boolean allPassed = true;
         for (int i = 0; i < bannerTimesToTest.size(); i++) {
             int bannerTime = ((Integer)bannerTimesToTest.elementAt(i)).intValue();
             boolean pass = runBannerTimeScenario(bannerTime);
             allPassed = allPassed && pass;
+        }
+
+        // Restore original banner time after all scenarios
+        boolean restoreSuccess = true;
+        try {
+            displayControl.setChannelBannerTime(originalBannerTime);
+            int restoredBannerTime = displayControl.getChannelBannerTime();
+            TestLog.debug(SUITE_NAME + " Restored banner time after all tests: " + restoredBannerTime);
+            if (restoredBannerTime != originalBannerTime) restoreSuccess = false;
+        } catch (Exception e) {
+            TestLog.debug(SUITE_NAME + " FAILED: Exception in restoring banner time after all tests: " + e.getMessage());
+            e.printStackTrace();
+            restoreSuccess = false;
+        }
+        if (!restoreSuccess) {
+            TestLog.debug(SUITE_NAME + " Cleanup failed after all banner time scenarios.");
+            allPassed = false;
         }
 
         if (allPassed) {
@@ -107,15 +136,6 @@ public class S21_T4_BannerSettingsTest extends TestCase {
 
         boolean scenarioPassed = true;
 
-        try {
-            originalBannerTime = displayControl.getChannelBannerTime();
-            TestLog.debug(SUITE_NAME + " Current banner time: " + originalBannerTime);
-        } catch (Exception e) {
-            TestLog.debug(SUITE_NAME + " FAILED: Exception in getChannelBannerTime(): " + e.getMessage());
-            e.printStackTrace();
-            return false;
-        }
-
         TestLog.debug(SUITE_NAME + " Banner time before set: " + originalBannerTime);
 
         boolean bannerSetSuccess = false;
@@ -130,24 +150,6 @@ public class S21_T4_BannerSettingsTest extends TestCase {
         }
         if (!bannerSetSuccess) {
             TestLog.debug(SUITE_NAME + " Banner time set verification failed.");
-            scenarioPassed = false;
-        }
-
-        // Cleanup
-        boolean cleanupSuccess = true;
-        try {
-            displayControl.setChannelBannerTime(originalBannerTime);
-            int restoredBannerTime = displayControl.getChannelBannerTime();
-            TestLog.debug(SUITE_NAME + " Restored banner time: " + restoredBannerTime);
-            if (restoredBannerTime != originalBannerTime) cleanupSuccess = false;
-        } catch (Exception e) {
-            TestLog.debug(SUITE_NAME + " FAILED: Exception in restoring banner time: " + e.getMessage());
-            e.printStackTrace();
-            cleanupSuccess = false;
-        }
-
-        if (!cleanupSuccess) {
-            TestLog.debug(SUITE_NAME + " Cleanup failed for banner time scenario.");
             scenarioPassed = false;
         }
 
@@ -180,7 +182,7 @@ public class S21_T4_BannerSettingsTest extends TestCase {
                 TestLog.debug(SUITE_NAME + " HD_SERVICE_NUMBER read from config: " + hdServiceNumber);
             } catch (InvalidParameterException e) {
                 TestLog.debug(SUITE_NAME + " InvalidParameterException while reading HD_SERVICE_NUMBER: " + e.getMessage());
-                hdServiceNumber = 202;
+                hdServiceNumber = DEFAULT_HD_SERVICE_NUMBER;
             }
             bannerTimesToTest.removeAllElements();
             int i;
@@ -229,18 +231,6 @@ public class S21_T4_BannerSettingsTest extends TestCase {
             TestLog.debug(SUITE_NAME + " IllegalArgumentException: " + e.getMessage());
             e.printStackTrace();
             return false;
-        }
-    }
-
-    private void waitForStreamStarted(int timeoutMs) {
-        int waited = 0;
-        int interval = 200;
-        while (!streamStarted && waited < timeoutMs) {
-            try {
-                Thread.sleep(interval);
-            } catch (InterruptedException e) {
-            }
-            waited += interval;
         }
     }
 
