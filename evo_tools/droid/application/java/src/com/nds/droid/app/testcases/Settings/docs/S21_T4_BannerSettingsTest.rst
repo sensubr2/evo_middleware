@@ -21,12 +21,10 @@ Test Steps and Expected Results
        - Expected Result
        - Description
    *   - **Initialization**
-       -   - Initialize ServiceSelector.
-           - Read configuration from droid.cfg for service number and banner time values.
-           - Tune to the specified HD service number.
+       -   - Read configuration from droid.cfg for service number and banner time values.
            - Initialize DisplayControl.
-       - Channel is tuned successfully and DisplayControl is ready for test execution.
-       - Ensures the test environment is set up with the correct service and display control.
+       - DisplayControl is ready for test execution.
+       - Ensures the test environment is set up with the correct display control and configuration.
    *   - **Pre-Test Logging**
        -   - Log current banner time before running test values.
        - Logs the initial banner time for debug and validation.
@@ -35,22 +33,25 @@ Test Steps and Expected Results
        -   - For each banner time value from configuration:
                - Set banner time using DisplayControl.
                - Validate that the banner time is set correctly.
-               - Restore the original banner time after each test.
        - Test passes if all banner time values are applied and validated successfully.
        - Validates each configured banner time scenario.
+   *   - **Cleanup**
+       -   - Restore the original banner time after all tests.
+       - Original banner time is restored.
+       - Ensures system returns to initial state after test execution.
    *   - **Error Handling**
-       -   - If service tuning fails, DisplayControl is null, or banner time cannot be applied/validated.
+       -   - If DisplayControl is null, or banner time cannot be applied/validated.
        - Test fails and logs the error.
        - Ensures robust error handling for invalid parameters or unexpected failures.
    *   - **Uninitialization**
-       -   - Release ServiceSelector, DisplayControl, and parameters.
+       -   - Release DisplayControl and parameters.
        - 
        - Cleans up resources after test execution.
 
 Implementation Notes
 --------------------
 
-- Uses ServiceSelector for channel tuning and DisplayControl API for banner time settings.
-- Defensive exception handling is implemented for service selection, configuration reading, and test execution.
+- Uses DisplayControl API for banner time settings.
+- Defensive exception handling is implemented for configuration reading and test execution.
 - Result is set to PASS only if all steps are validated successfully; otherwise, it is set to FAIL.
 - Configuration for banner time values is managed via droid.cfg with keys `BANNER_TIME_1` to `BANNER_TIME_10`.

@@ -92,14 +92,12 @@
                         <td><p><strong>Initialization</strong></p></td>
                         <td>
                           <ul class="simple">
-                            <li><p>Initialize ServiceSelector.</p></li>
                             <li><p>Read configuration from droid.cfg for service number and auto tune time values.</p></li>
-                            <li><p>Tune to the specified HD service number.</p></li>
                             <li><p>Initialize DisplayControl and VideoControl.</p></li>
                           </ul>
                         </td>
-                        <td><p>Channel is tuned successfully and DisplayControl/VideoControl are ready for test execution.</p></td>
-                        <td><p>Ensures the test environment is set up with the correct service and control APIs.</p></td>
+                        <td><p>DisplayControl and VideoControl are ready for test execution.</p></td>
+                        <td><p>Ensures the test environment is set up with the correct control APIs and configuration.</p></td>
                       </tr>
                       <tr class="row-odd">
                         <td><p><strong>Pre-Test Logging</strong></p></td>
@@ -132,7 +130,7 @@
                         <td><p><strong>Error Handling</strong></p></td>
                         <td>
                           <ul class="simple">
-                            <li><p>If service tuning fails, DisplayControl/VideoControl is null, or values cannot be applied/validated.</p></li>
+                            <li><p>If DisplayControl/VideoControl is null, or values cannot be applied/validated.</p></li>
                           </ul>
                         </td>
                         <td><p>Test fails and logs the error.</p></td>
@@ -142,7 +140,7 @@
                         <td><p><strong>Uninitialization</strong></p></td>
                         <td>
                           <ul class="simple">
-                            <li><p>Release ServiceSelector, DisplayControl, VideoControl, and parameters.</p></li>
+                            <li><p>Release DisplayControl, VideoControl, and parameters.</p></li>
                           </ul>
                         </td>
                         <td></td>
@@ -154,8 +152,8 @@
                 <section id="implementation-notes">
                   <h2>Implementation Notes<a class="headerlink" href="#implementation-notes" title="Permalink to this heading"></a></h2>
                   <ul class="simple">
-                    <li><p>Uses <code>ServiceSelector</code> for channel tuning and <code>DisplayControl</code>/<code>VideoControl</code> APIs for auto tune and event reminder settings.</p></li>
-                    <li><p>Defensive exception handling is implemented for service selection, configuration reading, and test execution.</p></li>
+                    <li><p>Uses <code>DisplayControl</code> and <code>VideoControl</code> APIs for auto tune and event reminder settings.</p></li>
+                    <li><p>Defensive exception handling is implemented for configuration reading and test execution.</p></li>
                     <li><p>Result is set to PASS only if all steps are validated successfully; otherwise, it is set to FAIL.</p></li>
                     <li><p>Configuration for auto tune time values is managed via droid.cfg with keys <code>AUTO_TUNE_TIME_1</code> to <code>AUTO_TUNE_TIME_6</code>.</p></li>
                   </ul>

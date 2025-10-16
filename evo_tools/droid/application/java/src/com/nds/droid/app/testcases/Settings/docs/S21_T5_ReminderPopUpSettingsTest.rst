@@ -21,12 +21,10 @@ Test Steps and Expected Results
        - Expected Result
        - Description
    *   - **Initialization**
-       -   - Initialize ServiceSelector.
-           - Read configuration from droid.cfg for service number and auto tune time values.
-           - Tune to the specified HD service number.
+       -   - Read configuration from droid.cfg for service number and auto tune time values.
            - Initialize DisplayControl and VideoControl.
-       - Channel is tuned successfully and DisplayControl/VideoControl are ready for test execution.
-       - Ensures the test environment is set up with the correct service and control APIs.
+       - DisplayControl and VideoControl are ready for test execution.
+       - Ensures the test environment is set up with the correct control APIs and configuration.
    *   - **Pre-Test Logging**
        -   - Log current auto tune option and event reminder notification time before running test values.
        - Logs the initial values for debug and validation.
@@ -36,22 +34,25 @@ Test Steps and Expected Results
                - Set auto tune option to enabled (if not already).
                - Set event reminder notification time using DisplayControl.
                - Validate that both values are set correctly.
-               - Restore the original auto tune option and event reminder notification time after each test.
        - Test passes if all auto tune time values are applied and validated successfully.
        - Validates each configured auto tune and event reminder scenario.
+   *   - **Cleanup**
+       -   - Restore the original auto tune option and event reminder notification time after all tests.
+       - Original values are restored.
+       - Ensures system returns to initial state after test execution.
    *   - **Error Handling**
-       -   - If service tuning fails, DisplayControl/VideoControl is null, or values cannot be applied/validated.
+       -   - If DisplayControl/VideoControl is null, or values cannot be applied/validated.
        - Test fails and logs the error.
        - Ensures robust error handling for invalid parameters or unexpected failures.
    *   - **Uninitialization**
-       -   - Release ServiceSelector, DisplayControl, VideoControl, and parameters.
+       -   - Release DisplayControl, VideoControl, and parameters.
        - 
        - Cleans up resources after test execution.
 
 Implementation Notes
 --------------------
 
-- Uses ServiceSelector for channel tuning and DisplayControl/VideoControl APIs for auto tune and event reminder settings.
-- Defensive exception handling is implemented for service selection, configuration reading, and test execution.
+- Uses DisplayControl and VideoControl APIs for auto tune and event reminder settings.
+- Defensive exception handling is implemented for configuration reading and test execution.
 - Result is set to PASS only if all steps are validated successfully; otherwise, it is set to FAIL.
 - Configuration for auto tune time values is managed via droid.cfg with keys `AUTO_TUNE_TIME_1` to `AUTO_TUNE_TIME_6`.

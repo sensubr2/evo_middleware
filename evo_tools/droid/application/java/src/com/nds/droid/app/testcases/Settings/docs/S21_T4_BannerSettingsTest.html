@@ -92,14 +92,12 @@
                         <td><p><strong>Initialization</strong></p></td>
                         <td>
                           <ul class="simple">
-                            <li><p>Initialize ServiceSelector.</p></li>
                             <li><p>Read configuration from droid.cfg for service number and banner time values.</p></li>
-                            <li><p>Tune to the specified HD service number.</p></li>
                             <li><p>Initialize DisplayControl.</p></li>
                           </ul>
                         </td>
-                        <td><p>Channel is tuned successfully and DisplayControl is ready for test execution.</p></td>
-                        <td><p>Ensures the test environment is set up with the correct service and display control.</p></td>
+                        <td><p>DisplayControl is ready for test execution.</p></td>
+                        <td><p>Ensures the test environment is set up with the correct display control and configuration.</p></td>
                       </tr>
                       <tr class="row-odd">
                         <td><p><strong>Pre-Test Logging</strong></p></td>
@@ -119,7 +117,6 @@
                               <ul>
                                 <li><p>Set banner time using DisplayControl.</p></li>
                                 <li><p>Validate that the banner time is set correctly.</p></li>
-                                <li><p>Restore the original banner time after each test.</p></li>
                               </ul>
                             </li>
                           </ul>
@@ -128,20 +125,30 @@
                         <td><p>Validates each configured banner time scenario.</p></td>
                       </tr>
                       <tr class="row-odd">
+                        <td><p><strong>Cleanup</strong></p></td>
+                        <td>
+                          <ul class="simple">
+                            <li><p>Restore the original banner time after all tests.</p></li>
+                          </ul>
+                        </td>
+                        <td><p>Original banner time is restored.</p></td>
+                        <td><p>Ensures system returns to initial state after test execution.</p></td>
+                      </tr>
+                      <tr class="row-even">
                         <td><p><strong>Error Handling</strong></p></td>
                         <td>
                           <ul class="simple">
-                            <li><p>If service tuning fails, DisplayControl is null, or banner time cannot be applied/validated.</p></li>
+                            <li><p>If DisplayControl is null, or banner time cannot be applied/validated.</p></li>
                           </ul>
                         </td>
                         <td><p>Test fails and logs the error.</p></td>
                         <td><p>Ensures robust error handling for invalid parameters or unexpected failures.</p></td>
                       </tr>
-                      <tr class="row-even">
+                      <tr class="row-odd">
                         <td><p><strong>Uninitialization</strong></p></td>
                         <td>
                           <ul class="simple">
-                            <li><p>Release ServiceSelector, DisplayControl, and parameters.</p></li>
+                            <li><p>Release DisplayControl and parameters.</p></li>
                           </ul>
                         </td>
                         <td></td>
@@ -153,8 +160,8 @@
                 <section id="implementation-notes">
                   <h2>Implementation Notes<a class="headerlink" href="#implementation-notes" title="Permalink to this heading"></a></h2>
                   <ul class="simple">
-                    <li><p>Uses <code>ServiceSelector</code> for channel tuning and <code>DisplayControl</code> API for banner time settings.</p></li>
-                    <li><p>Defensive exception handling is implemented for service selection, configuration reading, and test execution.</p></li>
+                    <li><p>Uses <code>DisplayControl</code> API for banner time settings.</p></li>
+                    <li><p>Defensive exception handling is implemented for configuration reading and test execution.</p></li>
                     <li><p>Result is set to PASS only if all steps are validated successfully; otherwise, it is set to FAIL.</p></li>
                     <li><p>Configuration for banner time values is managed via droid.cfg with keys <code>BANNER_TIME_1</code> to <code>BANNER_TIME_10</code>.</p></li>
                   </ul>
