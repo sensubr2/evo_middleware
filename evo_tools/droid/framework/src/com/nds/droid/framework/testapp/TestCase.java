@@ -37,6 +37,9 @@ public abstract class TestCase {// implements IRunnable{
 
 	private int result = TC_DEFAULT;
 
+	// Track if the test explicitly set a result (PASS/FAIL) vs leaving default
+	private boolean resultSetExplicitly = false;
+
 	private int state = TestResult.TC_NO_WAIT;
 
 	private int timeOutForCallback = 0;
@@ -119,6 +122,16 @@ public abstract class TestCase {// implements IRunnable{
 	protected final void setResult(int result) {
 		TestLog.fwLog("Entering TestCase : setResult");
 		this.result = result;
+		this.resultSetExplicitly = true;
+	}
+
+	/**
+	 * Indicates whether the test case explicitly set a PASS/FAIL result.
+	 * If false and result==TC_FAIL (default), controller may treat this as still in-progress until after execute phase.
+	 * Package-private access for TestCaseController.
+	 */
+	final boolean wasResultSetExplicitly() {
+		return resultSetExplicitly;
 	}
 
 	protected final int getTimeOutPeriod() {
