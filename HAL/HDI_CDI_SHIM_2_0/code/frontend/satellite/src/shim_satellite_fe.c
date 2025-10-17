@@ -2808,7 +2808,7 @@ HDI_STATUS SHIMRestartSatTunerDevices(void)
     int device_no;
     char driver_path[NDS_MAX_DEV_LENGTH];
     uint32_t modes = 0;
-    uint32_t retry_count=0;
+    uint32_t retry_count = 0;
 
     TUNER_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_ENTRY," Total Tuners[%d]",gTotalTuners);
     
