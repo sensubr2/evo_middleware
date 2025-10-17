@@ -2929,7 +2929,7 @@ HDI_STATUS SHIMRestartSatTunerDevices(void)
                     TUNER_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH, "Tuner device no %d opened successfully, fd = 0x%x\n", device_no, frontEndFD);
                     break;
                 }
-            } while (retry_count < TUNER_OPEN_MAX_RETRIES );
+            } while (retry_count < TUNER_OPEN_MAX_RETRIES);
 
             if(TUNER_IOCTL(frontEndFD, TUNER_GET_MODES, &modes ) == -1)
             {
