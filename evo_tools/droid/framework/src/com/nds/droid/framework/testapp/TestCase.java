@@ -127,10 +127,11 @@ public abstract class TestCase {// implements IRunnable{
 
 	/**
 	 * Indicates whether the test case explicitly set a PASS/FAIL result.
-	 * If false and result==TC_FAIL (default), controller may treat this as still in-progress until after execute phase.
-	 * Package-private access for TestCaseController.
+	 * If this returns false and result==TC_FAIL (the default), controllers should treat the test as 'in-progress'
+	 * until the test case's execution phase is complete. After execution, if result is still TC_FAIL and was never
+	 * set explicitly, controllers should then interpret this as a definitive FAIL.
 	 */
-	final boolean wasResultSetExplicitly() {
+	protected final boolean wasResultSetExplicitly() {
 		return resultSetExplicitly;
 	}
 

@@ -277,7 +277,7 @@ public class TestCaseController extends AsyncController {
                 break;
             case STATE_INIT_WAIT:
                 setPreviousState(STATE_INIT_WAIT);
-                if(testCase.getResult() == TestResult.TC_FAIL && invokeWasResultExplicit(testCase)){
+                if(testCase.getResult() == TestResult.TC_FAIL && testCase.wasResultSetExplicitly()){
                     //Explicit FAIL during async init -> abort before execute
                     setState(STATE_UNINIT);
                 } else if(isReboot){
@@ -784,14 +784,6 @@ public class TestCaseController extends AsyncController {
             TestHarnessController.getInstance().notifyStatus(
                     TestHarnessController.STATUS_TESTCASE_COMPLETE, (Object)testCaseReport);
         }
-    }
-
-    /**
-     * Helper to check if TestCase explicitly set result.
-     * Calls package-private wasResultSetExplicitly() method.
-     */
-    private boolean invokeWasResultExplicit(TestCase tc) {
-        return tc.wasResultSetExplicitly();
     }
 
     /**

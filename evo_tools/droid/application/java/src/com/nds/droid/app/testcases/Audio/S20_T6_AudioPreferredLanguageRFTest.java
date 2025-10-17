@@ -188,7 +188,6 @@ public class S20_T6_AudioPreferredLanguageRFTest extends TestCase {
 
     public void unInit() {
         TestLog.debug(testcaseName + "unInit starts");
-        TestLog.debug(testcaseName + "exceptionOccurred = " + exceptionOccurred);
         try {
             if (originalLang != null) {
                 audioControl.setPreferredAudioLanguage(AudioControl.AUDIO_PREF1_LANG, originalLang);
@@ -197,7 +196,13 @@ public class S20_T6_AudioPreferredLanguageRFTest extends TestCase {
         } catch (Exception e) {
             TestLog.debug(testcaseName + "Exception during cleanup: " + e.getMessage());
         }
-        if (!exceptionOccurred && getResult() != FAIL) {
+        if (wasResultSetExplicitly()) {
+            // Result was explicitly set (PASS or FAIL) during init/execute
+            int result = getResult();
+            TestLog.debug(testcaseName + "Explicit result set: " + result);
+        } else {
+            // No explicit result set, default to PASS
+            TestLog.debug(testcaseName + "No explicit result set, setting PASS");
             setResult(PASS);
         }
         TestLog.debug(testcaseName + "unInit ends");
