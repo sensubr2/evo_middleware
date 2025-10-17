@@ -76,6 +76,6 @@ cmake_minimum_required(VERSION 3.8)
 # Now include subdirectory of docs and tests for matched "COMPONENT" string value.
     message("${COMPONENT} build is in progress...")
     add_subdirectory(tests/${COMPONENT})
-#No Need to generate html from rst file.
+# No Need to generate html from rst file.
 #    add_subdirectory(docs)
     add_subdirectory(utils)
