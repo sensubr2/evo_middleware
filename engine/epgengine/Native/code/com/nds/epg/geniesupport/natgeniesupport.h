@@ -129,6 +129,8 @@ typedef jobject JNI_GENIE_MEDIA_CONN_DETAILS_REF;
 #define NATGENIESUPPORT_natsetHousekeepingConfig	\
 			Java_com_nds_core_epg_geniesupport_GenieSupportImpl_natsetHousekeepingConfig
 
+#define NATGENIESUPPORT_natgetEnvValue   \
+           Java_com_nds_core_epg_geniesupport_GenieSupportImpl_natgetEnvValue
 
 #endif /* FEATURE_GENIE_SUPPORT */
 

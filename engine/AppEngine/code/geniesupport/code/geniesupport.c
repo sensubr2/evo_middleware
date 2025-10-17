@@ -24,7 +24,7 @@
 **************************************************************************/
 /* General includes */
 #include "type.h"
-
+#include "stdlib.h"
 #ifdef FEATURE_GENIE_SUPPORT
 
 /* Middleware specific headers */
@@ -632,5 +632,13 @@ BOOLEAN ENGAPIGENIESUPPORTSetRFRemoteBatteryLevel(UBYTE battery_level)
 	#endif
     return status;
 }
+
+const char * ENGAPIGetEnvValue(const char* test_name)
+{
+    const char * value = getenv(test_name);
+    EPGE_DBG(("ENGAPIGetEnvValue testname: value:[%s] ,[%s]",test_name,value));
+    return value;
+}
+
 #endif /* FEATURE_GENIE_SUPPORT */
 

@@ -233,8 +233,19 @@ public class GenieSupportImpl extends GenieSupport {
 			return status;
 		}
 
-	
-
+	public String getEnvValue(String test_name)
+	{
+		String testName =natgetEnvValue(test_name);
+		if(testName == null)
+		{
+			System.out.println("getEnvValue exit, testName: is null ");
+		}
+		else
+		{
+			System.out.println("getEnvValue exit, testName:"+testName);
+		}
+		return testName;
+	}
 	
 	/*************************** Native methods *************************/
 	
@@ -270,5 +281,7 @@ public class GenieSupportImpl extends GenieSupport {
 	private native static int natgetSubtitleStatus();
 
 	private native static int natsetHousekeepingConfig(int start_time,int end_time,int rule_mask,int hk_reason,int threshold_time);
+
+	private native static String natgetEnvValue(String test_name);
 }
 //[FEATURE_GENIE_SUPPORT_END]//

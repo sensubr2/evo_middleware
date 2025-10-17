@@ -785,6 +785,37 @@ NATEXPORT jint NATCALL NATGENIESUPPORT_natsetHousekeepingConfig(_in_ NatEnv *env
       return ret_status;
 }
 
+NATEXPORT jstring NATCALL NATGENIESUPPORT_natgetEnvValue(_in_ NatEnv *env,_in_ jclass thisClass,_in_ jstring jname)
+{
+
+    jstring result;
+    jchar *chars_u16 = NULL;
+    USHORT len =0;
+    char name[128] = {0};
+    int i;
+
+    chars_u16 = NAT_GET_STRING_CHARS(env,jname);
+    EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --chars:%s",chars));
+
+    len =(USHORT)NAT_GET_STRING_LEN(env,jname);
+
+    EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --len:%s",len));
+    for (i = 0; i < len && i < 128; i++) {
+        name[i] = (char)chars_u16[i];
+    }
+    name[len] = '\0';
+    const char * value = ENGAPIGetEnvValue((const char *)name);
+    EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --value:%s",value));
+
+    if (value != NULL)
+        result = NAT_NEW_STRING(env, value, strlen((char *)value));
+    else
+        result = NULL;
+
+    EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --result:%s",result));
+
+    NAT_RELEASE_STRING_CHARS (env,jname,chars_u16);
+    return result;
+}
 
 #endif /* FEATURE_GENIE_SUPPORT */
-

@@ -231,6 +231,6 @@ public abstract class GenieSupport {
 
 	public abstract int setHousekeepingConfig(int start_time, int end_time,int rule_mask,int hk_reason,int threshold_time);
 	
-	
+	public abstract String getEnvValue(String test_name);
 }
 //[FEATURE_GENIE_SUPPORT_END]//

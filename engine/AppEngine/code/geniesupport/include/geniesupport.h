@@ -52,7 +52,7 @@ BOOLEAN ENGAPIGENIESUPPORTSetRFRemoteBatteryLevel(UBYTE battery_level);
 
 STATUS ENGAPIGENIESUPPORTGetMediaConnectionDetails(MEDIA_CONN_PARAM *media_conn_param, XCONN_DETAILS *xconn_details);
 STATUS ENGAPIGENIESUPPORTSaveCurrentTime(void);
-
+const char * ENGAPIGetEnvValue(const char* test_name);
 
 #endif /* FEATURE_GENIE_SUPPORT */
 
