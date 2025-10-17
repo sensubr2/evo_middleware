@@ -2808,6 +2808,7 @@ HDI_STATUS SHIMRestartSatTunerDevices(void)
     int device_no;
     char driver_path[NDS_MAX_DEV_LENGTH];
     uint32_t modes = 0;
+    uint32_t retry_count=0;
 
     TUNER_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_ENTRY," Total Tuners[%d]",gTotalTuners);
     
@@ -2905,13 +2906,31 @@ HDI_STATUS SHIMRestartSatTunerDevices(void)
                 TUNER_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_HIGH,"Closed the tuner device :: %d\n",device_no);
             }
             sprintf(driver_path, "%s%u", TUNER_DEVICE_NAME, device_no);
-                    TUNER_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_HIGH,"before open the tuner, device path : %s",driver_path);
-            if((frontEndFD = TUNER_OPEN(driver_path, O_RDWR))== -1)
+            TUNER_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_HIGH,"before open the tuner, device path : %s",driver_path);
+            do
             {
-                TUNER_DBG(ALL_FEATURES,SHIM_LOG_ERROR," Tuner device no %d not present errno = %d\n", device_no, errno);
-                return NOT_OK;
-            }
-            TUNER_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_HIGH," device num %d, fd = 0x%x OPEN OK\n", device_no, frontEndFD);
+                frontEndFD = TUNER_OPEN(driver_path, O_RDWR);
+                if (frontEndFD == -1)
+                {
+                    TUNER_DBG(ALL_FEATURES, SHIM_LOG_ERROR, "Tuner device no %d open failed, errno = %d\n", device_no, errno);
+                    if( (errno == EBUSY)  && (retry_count < TUNER_OPEN_MAX_RETRIES) )
+                    {
+                        retry_count++;
+                        TUNER_DBG(ALL_FEATURES, SHIM_LOG_ERROR, "Tuner device Busy, retrying open after delay of %d ticks. retry count = %u\n", TUNER_OPEN_RETRY_DELAY, retry_count);
+                        OSTimeDly(TUNER_OPEN_RETRY_DELAY);
+                    }
+                    else
+                    {
+                        return NOT_OK;
+                    }
+                }
+                else
+                {
+                    TUNER_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH, "Tuner device no %d opened successfully, fd = 0x%x\n", device_no, frontEndFD);
+                    break;
+                }
+            } while (retry_count < TUNER_OPEN_MAX_RETRIES );
+
             if(TUNER_IOCTL(frontEndFD, TUNER_GET_MODES, &modes ) == -1)
             {
                 TUNER_DBG(ALL_FEATURES,SHIM_LOG_ERROR," Can't determine Tuner mode for device no %d errno = %d\n", device_no, errno);
@@ -2952,8 +2971,7 @@ HDI_STATUS SHIMRestartSatTunerDevices(void)
 #endif  /*SHIM_CONFIG_DEMUX_CAPS_REFACTORING*/
     }
 
-        TUNER_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_EXIT," retval[%d]", retval);
-
+    TUNER_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_EXIT," retval[%d]", retval);
     return retval;
 #endif     /* SHIM_CONFIG_SINGLE_RF_LNB */
 }

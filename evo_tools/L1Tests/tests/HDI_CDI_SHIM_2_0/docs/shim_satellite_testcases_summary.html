@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>shim_satellite_feTest.cpp Test Documentation &#8212; EVO Platform L1 test cases Documentation  documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css" />
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+    <script src="_static/doctools.js"></script>
+    <script src="_static/sphinx_highlight.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="shim-satellite-fetest-cpp-test-documentation">
+<h1>shim_satellite_feTest.cpp Test Documentation<a class="headerlink" href="#shim-satellite-fetest-cpp-test-documentation" title="Permalink to this heading">¶</a></h1>
+<p>This document provides detailed documentation for the test cases implemented in <cite>shim_satellite_feTest.cpp</cite>. It includes descriptions of the test scenarios, use cases, and the expected results for each test case.</p>
+<section id="component-under-test">
+<h2>Component Under Test<a class="headerlink" href="#component-under-test" title="Permalink to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Component:</strong> Shim Satellite Frontend Test</p></li>
+<li><p><strong>Source File:</strong> <cite>shim_satellite_feTest.cpp</cite></p></li>
+<li><p><strong>Function Under Test:</strong> <cite>SHIMRestartSatTunerDevices</cite></p></li>
+</ul>
+</section>
+<section id="test-suite-overview">
+<h2>Test Suite Overview<a class="headerlink" href="#test-suite-overview" title="Permalink to this heading">¶</a></h2>
+<p>The test suite for <cite>shim_satellite_feTest.cpp</cite> focuses on verifying the correct operation of satellite tuner device restart functionality. The tests cover various scenarios including successful restart operations, failure handling during close/open operations, retry logic for EBUSY errors, IOCTL configuration failures, and DVB-S/DVB-S2 tuner mode configurations. The function <cite>SHIMRestartSatTunerDevices</cite> is responsible for closing all satellite tuner devices and reopening them to support either single RF inlet mode or normal mode, including LNB device reset, file descriptor management, tuner device opening with retry logic, and tuner mode determination and configuration.</p>
+</section>
+<section id="test-case-details">
+<h2>Test Case Details<a class="headerlink" href="#test-case-details" title="Permalink to this heading">¶</a></h2>
+<p>The following table provides a detailed breakdown of the test cases, their objectives, scenarios covered, and expected outcomes for the <cite>SHIMRestartSatTunerDevices</cite> function.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 30%" />
+<col style="width: 40%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Sr.No.</p></th>
+<th class="head"><p>Test Case/Test Suite Name</p></th>
+<th class="head"><p>Scenarios covered</p></th>
+<th class="head"><p>Expected Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SHIMRestartSatTunerDevicesSuccessTestDVBS2Positive</span></code></p></td>
+<td><p>Verify successful satellite tuner device restart with DVB-S2 configuration.
+Tests the complete success path where no existing file descriptors need to be closed, tuner devices open successfully, and IOCTL operations configure DVB-S2 mode correctly.</p></td>
+<td><p><cite>SHIMRestartSatTunerDevices</cite> returns <cite>OK</cite>. <cite>SHIMRestartLnbDevices</cite> is called once. <cite>TUNER_OPEN</cite> is called twice for both tuners and returns valid file descriptors. <cite>TUNER_IOCTL</cite> is called twice to configure DVB-S2 mode and returns success. Global tuner structures are properly configured with DVB-S2 mode.</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SHIMRestartSatTunerDevicesCloseFailureTestNegative</span></code></p></td>
+<td><p>Verify handling of tuner close operation failure.
+Tests scenario where an existing tuner file descriptor exists but the close operation fails, preventing further processing.</p></td>
+<td><p><cite>SHIMRestartSatTunerDevices</cite> returns <cite>NOT_OK</cite>. <cite>SHIMRestartLnbDevices</cite> is called once. <cite>TUNER_CLOSE</cite> is called once with existing file descriptor and returns failure (-1). No <cite>TUNER_OPEN</cite> operations are attempted after close failure.</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SHIMRestartSatTunerDevicesOpenFailureTestNegative</span></code></p></td>
+<td><p>Verify handling of tuner open operation failure with non-EBUSY error.
+Tests scenario where tuner close succeeds but open operation fails with an error other than EBUSY (e.g., ENOENT), which should not trigger retry logic.</p></td>
+<td><p><cite>SHIMRestartSatTunerDevices</cite> returns <cite>NOT_OK</cite>. <cite>SHIMRestartLnbDevices</cite> is called once. <cite>TUNER_CLOSE</cite> is called once and succeeds. <cite>TUNER_OPEN</cite> is called once, sets errno to ENOENT, and returns failure (-1). No retry attempts are made for non-EBUSY errors.</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SHIMRestartSatTunerDevicesEBusyRetrySuccessTestPositive</span></code></p></td>
+<td><p>Verify successful retry logic when tuner open fails with EBUSY error.
+Tests the retry mechanism where the first tuner open attempt fails with EBUSY error, a delay function is called, and the second attempt succeeds. Also verifies proper IOCTL configuration after successful open.</p></td>
+<td><p><cite>SHIMRestartSatTunerDevices</cite> returns <cite>OK</cite>. <cite>SHIMRestartLnbDevices</cite> is called once. <cite>OSTimeDly</cite> is called once with retry delay. First <cite>TUNER_OPEN</cite> call fails with EBUSY error. Second <cite>TUNER_OPEN</cite> call succeeds. <cite>TUNER_IOCTL</cite> operations configure DVB-S mode successfully. Global tuner structures are properly configured.</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SHIMRestartSatTunerDevicesSuccessTestDVBSPositive</span></code></p></td>
+<td><p>Verify successful satellite tuner device restart with DVB-S configuration.
+Tests the complete success path with specific tuner device paths ("/dev/nds/tuner0", "/dev/nds/tuner1") and DVB-S2 mode configuration through IOCTL operations.</p></td>
+<td><p><cite>SHIMRestartSatTunerDevices</cite> returns <cite>OK</cite>. <cite>SHIMRestartLnbDevices</cite> is called once. <cite>TUNER_OPEN</cite> is called twice with specific device paths and returns valid file descriptors. <cite>TUNER_IOCTL</cite> is called twice to configure DVB-S2 mode and returns success. Global tuner info and satellite frontend structures are properly configured with correct file descriptors and DVB-S2 mode.</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SHIMRestartSatTunerDevicesIoctlFailureTestPositive</span></code></p></td>
+<td><p>Verify handling of IOCTL operation failure and graceful continuation.
+Tests scenario where tuner devices open successfully but IOCTL configuration fails for the first tuner. The function should close the failed tuner, continue processing the second tuner, and return success if at least one tuner is configured properly.</p></td>
+<td><p><cite>SHIMRestartSatTunerDevices</cite> returns <cite>OK</cite>. <cite>SHIMRestartLnbDevices</cite> is called once. <cite>TUNER_CLOSE</cite> is called twice for existing file descriptors. <cite>TUNER_OPEN</cite> is called twice and succeeds for both tuners. First <cite>TUNER_IOCTL</cite> call fails (-1). Second <cite>TUNER_IOCTL</cite> call succeeds and configures DVB-S mode. <cite>TUNER_CLOSE</cite> is called once to close the failed tuner. Only the second tuner remains configured with valid file descriptor.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="function-behavior-summary">
+<h2>Function Behavior Summary<a class="headerlink" href="#function-behavior-summary" title="Permalink to this heading">¶</a></h2>
+<p><strong>SHIMRestartSatTunerDevices Function Flow:</strong></p>
+<ol class="arabic simple">
+<li><p><strong>LNB Device Reset:</strong> Calls <cite>SHIMRestartLnbDevices</cite> to reset Low Noise Block devices</p></li>
+<li><p><strong>Existing FD Cleanup:</strong> Closes any existing tuner file descriptors if they are valid (not -1)</p></li>
+<li><p><strong>Tuner Device Opening:</strong> Opens tuner devices with retry logic for EBUSY errors</p></li>
+<li><p><strong>IOCTL Configuration:</strong> Configures tuner modes (DVB-S/DVB-S2) through IOCTL operations</p></li>
+<li><p><strong>Error Handling:</strong> Provides graceful failure handling and cleanup for each step</p></li>
+<li><p><strong>Global State Management:</strong> Updates global tuner information and satellite frontend structures</p></li>
+</ol>
+<p><strong>Key Test Scenarios Covered:</strong></p>
+<ul class="simple">
+<li><p><strong>Success Paths:</strong> Complete successful restart with DVB-S and DVB-S2 configurations</p></li>
+<li><p><strong>Close Failures:</strong> Handling of file descriptor close operation failures</p></li>
+<li><p><strong>Open Failures:</strong> Handling of tuner device open failures with different error types</p></li>
+<li><p><strong>Retry Logic:</strong> EBUSY error retry mechanism with delay functionality</p></li>
+<li><p><strong>IOCTL Failures:</strong> Graceful handling of tuner configuration failures</p></li>
+<li><p><strong>Partial Success:</strong> Continuation of processing when some tuners fail but others succeed</p></li>
+</ul>
+<p><strong>Mock Dependencies:</strong></p>
+<ul class="simple">
+<li><p><cite>SHIMRestartLnbDevices</cite> - LNB device reset functionality</p></li>
+<li><p><cite>TUNER_OPEN</cite> - Tuner device file opening operations</p></li>
+<li><p><cite>TUNER_CLOSE</cite> - Tuner device file closing operations</p></li>
+<li><p><cite>TUNER_IOCTL</cite> - Tuner device configuration through IOCTL commands</p></li>
+<li><p><cite>OSTimeDly</cite> - Delay function for retry logic</p></li>
+</ul>
+<p><strong>Global Variables Tested:</strong></p>
+<ul class="simple">
+<li><p><cite>gTunerInfo[]</cite> - Array of tuner information structures</p></li>
+<li><p><cite>gSATFE.TunerDevice[]</cite> - Satellite frontend device structures</p></li>
+<li><p><cite>gTotalTuners</cite> - Total number of available tuners</p></li>
+</ul>
+<p><strong>Configuration Constants:</strong></p>
+<ul class="simple">
+<li><p><cite>TUNER_MODE_SAT_DVB_S</cite> - DVB-S tuner mode identifier</p></li>
+<li><p><cite>TUNER_MODE_SAT_DVB_S2</cite> - DVB-S2 tuner mode identifier</p></li>
+<li><p><cite>TUNER_OPEN_MAX_RETRIES</cite> - Maximum retry attempts for tuner opening</p></li>
+<li><p><cite>TUNER_OPEN_RETRY_DELAY</cite> - Delay between retry attempts</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">EVO Platform L1 test cases Documentation</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">L1 test cases summary</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="L1_testcases_summary.html">EVO Platform L1 Test Cases Summary</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+  </ul></li>
+</ul>
+</div>
+<div id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</div>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &copy;2025, Synamedia.
+      
+      |
+      Powered by <a href="http://sphinx-doc.org/">Sphinx 5.3.0</a>
+      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.13</a>
+      
+      |
+      <a href="_sources/shim_satellite_testcases_summary.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

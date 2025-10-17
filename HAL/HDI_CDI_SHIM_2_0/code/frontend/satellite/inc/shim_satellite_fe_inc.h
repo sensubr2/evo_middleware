@@ -34,7 +34,7 @@ CQ=>ULive00894084-Issue with Diseq command when changed from 2LNB to 1LNB on GTS
 CQ=>ULive01278308 - Tuner Device enhancement for CDI issue 18 v2.95
 CQ=>ULive01137969 - USB tuner support handling v3.06_CI_234
 CQ=>Ulive01462600 - ABSS Tuner support to CHINA DTH, vCI_277
-CQ=>ULive01506916- SatCR – ‘No signal’ on channel zap in SatCR collision CI_317
+CQ=>ULive01506916- SatCR ? ?No signal? on channel zap in SatCR collision CI_317
 ULive01739822 - reset LNB when switching from single inlet RF mode(loop through) to normal mode without rebooting  (clone:ULive01736500) - CI_370
 */
 
@@ -104,6 +104,18 @@ ULive01739822 - reset LNB when switching from single inlet RF mode(loop through)
 #define NOTIFY_FD_BUFFER_SIZE 27                    /* This buffer size is used to read/write the notifyFD for polling satellite tuner or stop polling satellite tuner */
 #define POLL_SAT_TUNERS "POLLSAT"                   /* polling satellite tuners */
 #define STOP_POLLING_SAT_TUNERS "UNPOLLSAT" /* stop polling satellite tuners */
+
+#ifdef SHIM_CONFIG_TUNER_OPEN_RETRY_DELAY
+#define TUNER_OPEN_RETRY_DELAY        ((uint32_t)SHIM_CONFIG_TUNER_OPEN_RETRY_DELAY)
+#else
+#define TUNER_OPEN_RETRY_DELAY        ((uint32_t)0)
+#endif
+
+#ifdef SHIM_CONFIG_TUNER_OPEN_MAX_RETRIES
+#define TUNER_OPEN_MAX_RETRIES        ((uint32_t)SHIM_CONFIG_TUNER_OPEN_MAX_RETRIES)
+#else
+#define TUNER_OPEN_MAX_RETRIES        ((uint32_t)0)
+#endif
 
 #ifdef SAT_FRONTEND_SUPPORTED
 

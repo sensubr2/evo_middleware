@@ -85,9 +85,32 @@ cmake_minimum_required(VERSION 3.8)
         -DPCM_PLAYER
         -DSTEREO_AUDIO_CINCH_SUPPORTED
         -DAUDIO_OUT_PUT_SUPPORTED
-)
+		-DADAPT_SHIM_2_HDI_4_0
+		-DSAT_FRONTEND_SUPPORTED
+		-DSHIM_CONFIG_SINGLE_RF_LNB
+		-DSHIM_CONFIG_DEMUX_CAPS_REFACTORING
+		-DSHIM_CONFIG_NUM_LNB_DEVICES=2
+		-DSHIM_MAX_SATELLITE_TUNERS=2
+		-DFEATURE_AUDIOOUT_AUDIO_ATTENUATION
+		-DSHIM_LOG_ERROR
+		-DLOG_ERROR
+		-DADAPT_SHIM_2_HDI_4_0
+		-DFEATURE_AUDIOOUT_REST_ALL
+		-DSHIM_LOG_DEBUG_HIGH
+		-DSHIM_LOG_WARNING
+		-DLOG_FUNCTION_ENTRY
+		-DLOG_FUNCTION_EXIT
+		-DSHIM_LOG_INTERNAL_ENTRY
+		-DSHIM_LOG_INTERNAL_EXIT
+		-DSHIM_LOG_INTERFACE_ENTRY
+		-DSHIM_LOG_INTERFACE_EXIT
+		-DFEATURE_AUDIOOUT_AUDIO_MUTE
+		-DALL_FEATURES
+		-DSHIM_CONFIG_TUNER_OPEN_MAX_RETRIES=2
+		-DSHIM_CONFIG_TUNER_OPEN_RETRY_DELAY=5)
 
    include_directories(
+        code/common/inc/
         ${EMPTY_HEADERS_INC_OFFSET}/HDI_CDI_SHIM_2_0/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
@@ -99,17 +122,22 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/digitaloutlet/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/outputs/analog/audiooutputs/inc
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/decoders/audio/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/frontend/satellite/inc/
         ${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/common/src/
+        ${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/frontend/satellite/src/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
-        code/common/src/shim_audioTest.cpp)
+        code/common/src/shim_audioTest.cpp
+		code/frontend/satellite/src/shim_satellite_feTest.cpp)
 
     set(SOURCE_FILES
-        ${SRC_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/common/src/shim_audio.c)
+        ${SRC_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/common/src/shim_audio.c
+		${SRC_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/frontend/satellite/src/shim_satellite_fe.c)
 
     set(MOCK_FILES
-        ${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/common/src/shim_audio.cpp)
+        ${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/common/src/shim_audio.cpp
+		${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/frontend/satellite/src/shim_satellite_fe.cpp)
 
     include(FetchContent)
 
