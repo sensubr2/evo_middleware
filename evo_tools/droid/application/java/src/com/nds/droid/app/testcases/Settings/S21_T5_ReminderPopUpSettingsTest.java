@@ -31,7 +31,6 @@ public class S21_T5_ReminderPopUpSettingsTest extends TestCase {
 
     private static final String SUITE_NAME = "S21_T5_ReminderPopUpSettingsTest";
     private static final int AUTO_TUNE_OPTION_ENABLED = 1;
-    private int hdServiceNumber = -1;
     private int originalAutoTuneOption = -1;
     private int originalEventReminderTime = -1;
     private DisplayControl displayControl = null;
@@ -182,13 +181,6 @@ public class S21_T5_ReminderPopUpSettingsTest extends TestCase {
         try {
             int status = droidConfig.openDroidCfgFile();
             TestLog.debug(SUITE_NAME + " openDroidCfgFile status: " + status);
-            try {
-                hdServiceNumber = droidConfig.getInteger("SETTINGS", "HD_SERVICE_NUMBER");
-                TestLog.debug(SUITE_NAME + " HD_SERVICE_NUMBER read from config: " + hdServiceNumber);
-            } catch (InvalidParameterException e) {
-                TestLog.debug(SUITE_NAME + " InvalidParameterException while reading HD_SERVICE_NUMBER: " + e.getMessage());
-                hdServiceNumber = 202;
-            }
             autoTuneTimesToTest.removeAllElements();
             int i;
             for (i = 1; i <= 6; i++) {
@@ -211,4 +203,3 @@ public class S21_T5_ReminderPopUpSettingsTest extends TestCase {
         }
     }
 }
-

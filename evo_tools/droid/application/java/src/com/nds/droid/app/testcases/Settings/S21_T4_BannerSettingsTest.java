@@ -17,7 +17,6 @@ package com.nds.droid.app.testcases.Settings;
 import com.nds.droid.framework.testapp.TestCase;
 import com.nds.droid.framework.testapp.TestCaseParam;
 import com.nds.droid.framework.util.TestLog;
-import com.nds.droid.app.helper.ServiceSelector;
 import com.nds.epg.droid.DroidConfig;
 import com.nds.epg.system.SystemManager;
 import com.nds.epg.system.DisplayControl;
@@ -30,8 +29,6 @@ import java.util.Vector;
 public class S21_T4_BannerSettingsTest extends TestCase {
 
     private static final String SUITE_NAME = "S21_T4_BannerSettingsTest";
-    private static final int DEFAULT_HD_SERVICE_NUMBER = 202;
-    private int hdServiceNumber = -1;
     private int originalBannerTime = -1;
     private DisplayControl displayControl = null;
     private Vector bannerTimesToTest = new Vector();
@@ -107,8 +104,6 @@ public class S21_T4_BannerSettingsTest extends TestCase {
 
         boolean scenarioPassed = true;
 
-        TestLog.debug(SUITE_NAME + " Banner time before set: " + originalBannerTime);
-
         boolean bannerSetSuccess = false;
         try {
             displayControl.setChannelBannerTime(bannerTimeToSet);
@@ -139,13 +134,6 @@ public class S21_T4_BannerSettingsTest extends TestCase {
         try {
             int status = droidConfig.openDroidCfgFile();
             TestLog.debug(SUITE_NAME + " openDroidCfgFile status: " + status);
-            try {
-                hdServiceNumber = droidConfig.getInteger("SETTINGS", "HD_SERVICE_NUMBER");
-                TestLog.debug(SUITE_NAME + " HD_SERVICE_NUMBER read from config: " + hdServiceNumber);
-            } catch (InvalidParameterException e) {
-                TestLog.debug(SUITE_NAME + " InvalidParameterException while reading HD_SERVICE_NUMBER: " + e.getMessage());
-                hdServiceNumber = DEFAULT_HD_SERVICE_NUMBER;
-            }
             bannerTimesToTest.removeAllElements();
             int i;
             for (i = 1; i <= 10; i++) {
