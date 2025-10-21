@@ -31,27 +31,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: vSTB_ZapHDHEVC_IVY, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF" } # Tataplay example
-          - { name: vSTB_ZapHD_Nova, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths3_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_ZapHD_Phoenix1, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm1_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_ZapHD_Phoenix3, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm3_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_ZapHD_Panna, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszthm1_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_ZapHD_T51, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub1_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_ZapHD_T52, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub2_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_ZapHD_Jupiter, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths1_v, extra_params: "SOFTWARE_VERSION=V2" } 
-          - { name: vSTB_ZapHD_Jade, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhb1_v, extra_params: "SOFTWARE_VERSION=V2" }                                                                           
-          - { name: vSTB_ZapHD_Zoran, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_mor", target: tszsz1_v, extra_params: "APP=droid MAKE=/usr/bin/make SOFTWARE_VERSION=3.0.5.001" } # Tataplay 'make_mor' example
-          - { name: vSTB_ZapHD_Kaon, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_mor", target: tszkb1_v, extra_params: "APP=droid MAKE=/usr/bin/make SOFTWARE_VERSION=3.0.5.001" }
-          - { name: HW_PVRHD_Leo, runner_group: CICD_HW, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2, extra_params: "MAGIC_KEY_LANG_CHANGE=off JEPG_FTST_4=on MULTI_LANG=on NDS_MEM_MAP=YES MHSI=on NDS_BLD_DEP=ON MAKE=/usr/bin/make SSL=on SOFTWARE_VERSION=Leo0212 EXT2=on WARM_REBOOT=off WEBKIT=on NONTS=on DISABLE_JAILING_ONOFF=OFF PROCESS_LINK=ON QT_EXTRACT=off OVERLAY=on" }
-          - { name: vSTB_PVRHD_Leo, runner_group: CICD, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2_v, extra_params: "NDS_BLD_DEP=ON MAKE=/usr/bin/make SOFTWARE_VERSION=Leo0212 PROCESS_LINK=OFF" }
-          - { name: vSTB_ZapHD_Pace, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: aszpb1_v, extra_params: "MAKE=/usr/bin/make" }
-          - { name: vSTB_ZapHD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asztb1_v, extra_params: "MAKE=/usr/bin/make" }
-          - { name: vSTB_DvrliteType1.5HD_Humax, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asphb1_v, extra_params: "MAKE=/usr/bin/make" }
-          - { name: vSTB_DvrliteType1.5HD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb3_v, extra_params: "MAKE=/usr/bin/make" }
-          - { name: vSTB_DvrliteType2HD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb2_v, extra_params: "MAKE=/usr/bin/make" }
-          - { name: vSTB_PVRHD_Pace, runner_group: CICD, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asppb2_v, extra_params: "MAKE=/usr/bin/make" }
-          - { name: vSTB_PVRHD_Tch, runner_group: CICD, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asptb4_v, extra_params: "MAKE=/usr/bin/make" }
-      
+          - { name: vSTB_ZapHDHEVC_IVY, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_ZapHD_Nova, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths3_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_ZapHD_Phoenix1, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm1_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_ZapHD_Phoenix3, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm3_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_ZapHD_Panna, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszthm1_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_ZapHD_T51, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub1_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_ZapHD_T52, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub2_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_ZapHD_Jupiter, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths1_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_ZapHD_Jade, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhb1_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_ZapHD_Zoran, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_mor", target: tszsz1_v, extra_params: "APP=droid MAKE=/usr/bin/make SOFTWARE_VERSION=3.0.5.001 TEST_LEVEL=DAILY_RUN" } # Tataplay 'make_mor' example
+          - { name: vSTB_ZapHD_Kaon, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_mor", target: tszkb1_v, extra_params: "APP=droid MAKE=/usr/bin/make SOFTWARE_VERSION=3.0.5.001 TEST_LEVEL=DAILY_RUN" }
+          - { name: HW_PVRHD_Leo, runner_group: CICD_HW, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2, extra_params: "MAGIC_KEY_LANG_CHANGE=off JEPG_FTST_4=on MULTI_LANG=on NDS_MEM_MAP=YES MHSI=on NDS_BLD_DEP=ON MAKE=/usr/bin/make SSL=on SOFTWARE_VERSION=Leo0212 EXT2=on WARM_REBOOT=off WEBKIT=on NONTS=on DISABLE_JAILING_ONOFF=OFF PROCESS_LINK=ON QT_EXTRACT=off OVERLAY=on TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_PVRHD_Leo, runner_group: CICD, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2_v, extra_params: "NDS_BLD_DEP=ON MAKE=/usr/bin/make SOFTWARE_VERSION=Leo0212 PROCESS_LINK=OFF TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_ZapHD_Pace, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: aszpb1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_ZapHD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asztb1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_DvrliteType1.5HD_Humax, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asphb1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_DvrliteType1.5HD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb3_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_DvrliteType2HD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb2_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_PVRHD_Pace, runner_group: CICD, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asppb2_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_PVRHD_Tch, runner_group: CICD, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asptb4_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
 
     steps:
       - name: Prepare Project
@@ -603,6 +602,8 @@ jobs:
           EOF
         env:
           NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
+
+
 
 
 
