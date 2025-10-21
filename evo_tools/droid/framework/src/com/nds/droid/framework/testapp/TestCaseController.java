@@ -277,7 +277,7 @@ public class TestCaseController extends AsyncController {
                 break;
             case STATE_INIT_WAIT:
                 setPreviousState(STATE_INIT_WAIT);
-                if(testCase.getResult() == TestResult.TC_FAIL && testCase.wasResultSetExplicitly()){
+                if(testCase.getResult() == TestResult.TC_FAIL && testCase.isTestResultSet()){
                     //Explicit FAIL during async init -> abort before execute
                     setState(STATE_UNINIT);
                 } else if(isReboot){

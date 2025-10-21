@@ -34,7 +34,6 @@ public class S20_T4_AudioMuteTest extends TestCase {
     private String testcaseName = "S20_T4_AudioMuteTest ";
     private int channelNumber = -1;
     private ServiceSelector serviceSelector = null;
-    private boolean exceptionOccurred = false;
 
     public boolean init(String sequenceId, TestCaseParam param) {
         TestLog.debug(testcaseName + "init start");
@@ -91,7 +90,6 @@ public class S20_T4_AudioMuteTest extends TestCase {
                 return;
             }
         } catch (Exception e) {
-            exceptionOccurred = true;
             TestLog.debug(testcaseName + "Exception: " + e.getMessage());
             e.printStackTrace();
             setResult(FAIL);
@@ -101,13 +99,7 @@ public class S20_T4_AudioMuteTest extends TestCase {
 
     public void unInit() {
         TestLog.debug(testcaseName + "unInit starts");
-        if (wasResultSetExplicitly()) {
-            // Result was explicitly set (PASS or FAIL) during init/execute
-            int result = getResult();
-            TestLog.debug(testcaseName + "Explicit result set: " + result);
-        } else {
-            // No explicit result set, default to PASS
-            TestLog.debug(testcaseName + "No explicit result set, setting PASS");
+        if (!isTestResultSet()) {
             setResult(PASS);
         }
         TestLog.debug(testcaseName + "unInit ends");

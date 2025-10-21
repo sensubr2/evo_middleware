@@ -37,7 +37,6 @@ public class S20_T6_AudioPreferredLanguageRFTest extends TestCase {
     private String testcaseName = "S20_T6_AudioPreferredLanguageRFTest ";
     private int channelNumber = -1;
     private ServiceSelector serviceSelector = null;
-    private boolean exceptionOccurred = false;
     private AudioControl audioControl = null;
     private SystemManager systemManager = null;
     private String originalLang = null;
@@ -178,7 +177,6 @@ public class S20_T6_AudioPreferredLanguageRFTest extends TestCase {
             }
 
         } catch (Exception e) {
-            exceptionOccurred = true;
             TestLog.debug(testcaseName + "Exception: " + e.getMessage());
             e.printStackTrace();
             setResult(FAIL);
@@ -196,11 +194,7 @@ public class S20_T6_AudioPreferredLanguageRFTest extends TestCase {
         } catch (Exception e) {
             TestLog.debug(testcaseName + "Exception during cleanup: " + e.getMessage());
         }
-        if (wasResultSetExplicitly()) {
-            // Result was explicitly set (PASS or FAIL) during init/execute
-            int result = getResult();
-            TestLog.debug(testcaseName + "Explicit result set: " + result);
-        } else {
+        if (!isTestResultSet()) {
             // No explicit result set, default to PASS
             TestLog.debug(testcaseName + "No explicit result set, setting PASS");
             setResult(PASS);

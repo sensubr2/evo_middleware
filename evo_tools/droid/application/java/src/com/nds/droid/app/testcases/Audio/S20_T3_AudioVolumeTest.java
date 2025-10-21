@@ -34,7 +34,6 @@ public class S20_T3_AudioVolumeTest extends TestCase {
     private String testcaseName = "S20_T3_AudioVolumeTest ";
     private int channelNumber = -1;
     private ServiceSelector serviceSelector = null;
-    private boolean exceptionOccurred = false;
     private static final int VOLUME_INCREASE_STEP = 20;
     private static final int VOLUME_DECREASE_STEP = 30;
     private static final int VOLUME_MAX = 100;
@@ -98,7 +97,6 @@ public class S20_T3_AudioVolumeTest extends TestCase {
                 return;
             }
         } catch (Exception e) {
-            exceptionOccurred = true;
             TestLog.debug(testcaseName + "Exception: " + e.getMessage());
             e.printStackTrace();
             setResult(FAIL);
@@ -108,13 +106,7 @@ public class S20_T3_AudioVolumeTest extends TestCase {
 
     public void unInit() {
         TestLog.debug(testcaseName + "unInit starts");
-        if (wasResultSetExplicitly()) {
-            // Result was explicitly set (PASS or FAIL) during init/execute
-            int result = getResult();
-            TestLog.debug(testcaseName + "Explicit result set: " + result);
-        } else {
-            // No explicit result set, default to PASS
-            TestLog.debug(testcaseName + "No explicit result set, setting PASS");
+        if (!isTestResultSet()) {
             setResult(PASS);
         }
         TestLog.debug(testcaseName + "unInit ends");

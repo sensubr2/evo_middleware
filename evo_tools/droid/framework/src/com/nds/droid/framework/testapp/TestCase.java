@@ -131,7 +131,7 @@ public abstract class TestCase {// implements IRunnable{
 	 * until the test case's execution phase is complete. After execution, if result is still TC_FAIL and was never
 	 * set explicitly, controllers should then interpret this as a definitive FAIL.
 	 */
-	protected final boolean wasResultSetExplicitly() {
+	protected final boolean isTestResultSet() {
 		return resultSetExplicitly;
 	}
 
