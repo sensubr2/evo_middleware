@@ -1463,6 +1463,10 @@ XSTATUS ENGAPIXtvEimGetXTVBookableEvent(_in_out_ XTV_BOOKABLE_EVENT *xtv_bookabl
     NDS_TIME                event_start_time= {0}           ;
     ULONG                   duration        = 0             ;
     XBOOL                   expired_time    = XFALSE        ;
+#if defined (ENABLE_IBSI_SUPPORT) && defined (FEATURE_PPVR_SUPPORT)
+    STATUS                      status = ERROR;
+    DVB_EVENT_IBSI_BOOKING_INFO ibsi_event_info = {{0}};
+#endif /* ENABLE_IBSI_SUPPORT && FEATURE_PPVR_SUPPORT */
 
     EPGE_ENTRY_DBG((" ENGAPIXtvEimGetXTVBookableEvent  "));
     loc = &(xtv_bookable_event->event_loc);
@@ -1471,9 +1475,59 @@ XSTATUS ENGAPIXtvEimGetXTVBookableEvent(_in_out_ XTV_BOOKABLE_EVENT *xtv_bookabl
             event_start_time = xtv_bookable_event->event_info.evt_grid.start_date_time;
             duration = xtv_bookable_event->event_info.evt_grid.event_duration;
 
+#if defined (ENABLE_IBSI_SUPPORT) && defined (FEATURE_PPVR_SUPPORT)
+            /* Convert event information from event_info structure to ibsi_event_info */
+            APINdsTimeToAnsiTimeType(&event_start_time, &ibsi_event_info.start_date_time);
+            ibsi_event_info.duration = duration;
+            ibsi_event_info.event_id = xtv_bookable_event->event_info.evt_grid.event_id;
+            ibsi_event_info.event_rating = xtv_bookable_event->event_info.evt_grid.event_rating;
+
+            /* Fetch event_name if not present */
+            if (OK == APIStrLen((const UBYTE *) xtv_bookable_event->event_info.evt_grid.event_title,
+                    &ibsi_event_info.event_name_length) && (ibsi_event_info.event_name_length <= 1))
+            {
+                ibsi_event_info.event_name_length = EPGE_NV_MAX_EVENT_NAME_SIZE - 1;
+                status = ENGAPIDvbEimGetEventName(loc,
+				            ibsi_event_info.event_name, &ibsi_event_info.event_name_length);
+                EPGE_DBG(("ENGAPIXtvEimGetXTVBookableEvent: ENGAPIDvbEimGetEventName: "
+                    "status[%d] event_name_length[%d] str_len[%d]", status,
+                    ibsi_event_info.event_name_length, ibsi_event_info.event_name));
+            }
+            else
+            {
+                APIStrnCpy(ibsi_event_info.event_name,
+                    xtv_bookable_event->event_info.evt_grid.event_title,
+                    ibsi_event_info.event_name_length);
+            }
+
+            APIStrLen((const UBYTE *) xtv_bookable_event->event_info.evt_grid.synopsis,
+                        &ibsi_event_info.event_description_length);
+            APIStrnCpy(ibsi_event_info.event_description,
+                        xtv_bookable_event->event_info.evt_grid.synopsis,
+                        ibsi_event_info.event_description_length);
+
+            /* Copy event info */
+            xtv_bookable_event->event_info.ibsi_event_info = ibsi_event_info;
+
+            EPGE_DBG(("ENGAPIXtvEimGetXTVBookableEvent: start_date_time[%lu] duration[%d] "
+                "event_id[%d] event_rating[%d] event_name_length[%d] event_description_length[%d]",
+                xtv_bookable_event->event_info.ibsi_event_info.start_date_time,
+                xtv_bookable_event->event_info.ibsi_event_info.duration,
+                xtv_bookable_event->event_info.ibsi_event_info.event_id,
+                xtv_bookable_event->event_info.ibsi_event_info.event_rating,
+                xtv_bookable_event->event_info.ibsi_event_info.event_name_length,
+                xtv_bookable_event->event_info.ibsi_event_info.event_description_length));
+
+            EPGE_DBG(("ENGAPIXtvEimGetXTVBookableEvent: event_name[%s] event_description[%s]",
+                xtv_bookable_event->event_info.ibsi_event_info.event_name,
+                xtv_bookable_event->event_info.ibsi_event_info.event_description));
+#endif /* ENABLE_IBSI_SUPPORT && FEATURE_PPVR_SUPPORT */
+
             xstatus= CheckForEventExpired(&event_start_time, duration,
                                           (XTV_BOOKING_TYPE)booking_option->event_booking_type,
                                           &expired_time);
+            EPGE_DBG(("ENGAPIXtvEimGetXTVBookableEvent: CheckForEventExpired: "
+                "xstatus[%d] expired_time[%d]", xstatus, expired_time));
             if((xstatus == XSTATUS_OK) && (expired_time == XTRUE))
             {
                 xstatus = XSTATUS_ERROR;

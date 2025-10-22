@@ -883,6 +883,7 @@ PPM_INT_STATUS PPM_LA_MAP2_PPMIntStatus(PPM_LA_MAP_INPUT_TYPE input_type, uint32
 
 static void getBookingTypeForUpdateRequest(PPM_INT_PARAMS *int_params,PPM_ADD_REQUEST_PARAMS *add_param)
 {
+    PPM_DECLARE_FUNCTION("getBookingTypeForUpdateRequest");
     switch(int_params->req_params.update->update_type)
     {
         case PPM_API_BOOKING_UPDATE_TYPE_REMIND_TO_SERIES:

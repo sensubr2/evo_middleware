@@ -146,21 +146,23 @@ NATEXPORT jint NATCALL NATDROIDCONFIG_natGetIntegerValue(NatEnv *env,
 		JavaStringToUTF8ByteArray(env, jSectionName, section_name, DROID_CFG_SECTION_NAME_LEN);
 		JavaStringToUTF8ByteArray(env, jKeyName, key_name, DROID_CFG_KEY_NAME_LEN);
 
-		EPGE_DBG(("NATDROIDCONFIG_natGetIntegerValue, droid_cfg_handle:[0x%x], section_name:[%s], key_name:[%s]", 
+		EPGE_DBG(("NATDROIDCONFIG_natGetIntegerValue, droid_cfg_handle:[0x%x], section_name:[%s], key_name:[%s]",
 										droid_cfg_handle, section_name, key_name));
-		
+
 		ret_sys_status = SYSTEMCONFIG_GetIntegerValue(droid_cfg_handle,
 													section_name,
 													key_name,
 													&value);
 		if(ret_sys_status != SYSTEMCONFIG_STATUS_OK )
-		{ 			
-			EPGE_DBG(("NATDROIDCONFIG_natGetIntegerValue, SYSTEMCONFIG_GetIntegerValue .. failed, ret_sys_status:[0x%x]", 
-													ret_sys_status));
+		{
+			EPGE_DBG(("NATDROIDCONFIG_natGetIntegerValue, SYSTEMCONFIG_GetIntegerValue .. failed, ret_sys_status:[0x%x] value[%u]",
+													ret_sys_status, value));
+			/* Need to reset the value on error case */
+			value = 0;
 		}
 		else
 		{
-			EPGE_DBG(("NATDROIDCONFIG_natGetIntegerValue, value:[%d], ret_sys_status:[0x%x]", 
+			EPGE_DBG(("NATDROIDCONFIG_natGetIntegerValue, value:[%d], ret_sys_status:[0x%x]",
 													value, ret_sys_status));
 		}
 	}
