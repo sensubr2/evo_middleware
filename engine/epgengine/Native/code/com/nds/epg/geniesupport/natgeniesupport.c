@@ -64,6 +64,8 @@
     #define EPGE_ERROR_DBG(params)
 #endif
 
+#define MAX_ENV_NAME_LENGTH                 (128)
+
 extern int32_t APIDavinci_GetCurrentSubtitleDisplayState();
 
 static STATUS DeSerializeUserIOKey(NatEnv *env, 
@@ -791,19 +793,19 @@ NATEXPORT jstring NATCALL NATGENIESUPPORT_natgetEnvValue(_in_ NatEnv *env,_in_ j
     jstring result;
     jchar *chars_u16 = NULL;
     USHORT len =0;
-    char name[128] = {0};
+    char name[MAX_ENV_NAME_LENGTH] = {0};
     int i;
 
     chars_u16 = NAT_GET_STRING_CHARS(env,jname);
-    EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --chars:%s",chars));
+    EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --chars_u16:%s",chars_u16));
 
     len =(USHORT)NAT_GET_STRING_LEN(env,jname);
 
-    EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --len:%s",len));
-    for (i = 0; i < len && i < 128; i++) {
+    EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --len:%u",len));
+    for (i = 0; i < len && i < MAX_ENV_NAME_LENGTH; i++) {
         name[i] = (char)chars_u16[i];
     }
-    name[len] = '\0';
+    name[i] = '\0';
     const char * value = ENGAPIGetEnvValue((const char *)name);
     EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --value:%s",value));
 
@@ -812,7 +814,7 @@ NATEXPORT jstring NATCALL NATGENIESUPPORT_natgetEnvValue(_in_ NatEnv *env,_in_ j
     else
         result = NULL;
 
-    EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --result:%s",result));
+    EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --result:%p",result));
 
     NAT_RELEASE_STRING_CHARS (env,jname,chars_u16);
     return result;

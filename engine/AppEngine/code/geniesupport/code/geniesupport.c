@@ -636,7 +636,12 @@ BOOLEAN ENGAPIGENIESUPPORTSetRFRemoteBatteryLevel(UBYTE battery_level)
 const char * ENGAPIGetEnvValue(const char* test_name)
 {
     const char * value = getenv(test_name);
-    EPGE_DBG(("ENGAPIGetEnvValue testname: value:[%s] ,[%s]",test_name,value));
+    if (value != NULL) {
+        EPGE_DBG(("ENGAPIGetEnvValue testname: value:[%s] ,[%s]", test_name, value));
+    } else {
+        EPGE_DBG(("ENGAPIGetEnvValue testname: [%s] not set", test_name));
+    }
+
     return value;
 }
 
