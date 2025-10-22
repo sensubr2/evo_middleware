@@ -33,8 +33,10 @@ import com.nds.epg.si.service.Service;
 import com.nds.epg.si.service.ServiceList;
 import com.nds.epg.si.service.ServiceNotFoundException;
 import com.nds.epg.stream.StreamException;
+//[FEATURE_XTV_TWO_STEP_INIT_START]//
 import com.nds.epg.system.PVRException;
 import com.nds.droid.app.helper.TwoStepPVRInitHelper;
+//[FEATURE_XTV_TWO_STEP_INIT_END]//
 import com.nds.epg.droid.DroidConfig;
 
 public class BookRecordingSuite extends Suite {
@@ -75,6 +77,7 @@ public class BookRecordingSuite extends Suite {
 		}
 
 		/* Move into Full PVR Mode */
+//[FEATURE_XTV_TWO_STEP_INIT_START]//
 		try {
 			TwoStepPVRInitHelper.enableTwoStepPVRInit();
 			} catch (PVRException e) {
@@ -88,6 +91,7 @@ public class BookRecordingSuite extends Suite {
 					+waitTimeInSecsForPVRMode);
 			stall((waitTimeInSecsForPVRMode * 1000));
 		}
+//[FEATURE_XTV_TWO_STEP_INIT_END]//
 
 		/* tune to a service to ensure EIT is acquired */
 		ServiceSelector serviceSelector = new ServiceSelector();
