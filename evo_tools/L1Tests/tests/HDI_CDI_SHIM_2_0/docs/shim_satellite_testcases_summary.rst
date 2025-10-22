@@ -51,8 +51,8 @@ The following table provides a detailed breakdown of the test cases, their objec
    * - 5
      - ``SHIMRestartSatTunerDevicesSuccessTestDVBSPositive``
      - Verify successful satellite tuner device restart with DVB-S configuration.
-       Tests the complete success path with specific tuner device paths ("/dev/nds/tuner0", "/dev/nds/tuner1") and DVB-S2 mode configuration through IOCTL operations.
-     - `SHIMRestartSatTunerDevices` returns `OK`. `SHIMRestartLnbDevices` is called once. `TUNER_OPEN` is called twice with specific device paths and returns valid file descriptors. `TUNER_IOCTL` is called twice to configure DVB-S2 mode and returns success. Global tuner info and satellite frontend structures are properly configured with correct file descriptors and DVB-S2 mode.
+       Tests the complete success path with specific tuner device paths ("/dev/nds/tuner0", "/dev/nds/tuner1") and DVB-S mode configuration through IOCTL operations.
+     - `SHIMRestartSatTunerDevices` returns `OK`. `SHIMRestartLnbDevices` is called once. `TUNER_OPEN` is called twice with specific device paths and returns valid file descriptors. `TUNER_IOCTL` is called twice to configure DVB-S mode and returns success. Global tuner info and satellite frontend structures are properly configured with correct file descriptors and DVB-S mode.
    * - 6
      - ``SHIMRestartSatTunerDevicesIoctlFailureTestPositive``
      - Verify handling of IOCTL operation failure and graceful continuation.
@@ -99,4 +99,5 @@ Function Behavior Summary
 * `TUNER_MODE_SAT_DVB_S` - DVB-S tuner mode identifier
 * `TUNER_MODE_SAT_DVB_S2` - DVB-S2 tuner mode identifier
 * `TUNER_OPEN_MAX_RETRIES` - Maximum retry attempts for tuner opening
+
 * `TUNER_OPEN_RETRY_DELAY` - Delay between retry attempts
