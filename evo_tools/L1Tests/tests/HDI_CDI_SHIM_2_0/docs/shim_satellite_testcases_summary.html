@@ -92,8 +92,8 @@ Tests the retry mechanism where the first tuner open attempt fails with EBUSY er
 <tr class="row-even"><td><p>5</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">SHIMRestartSatTunerDevicesSuccessTestDVBSPositive</span></code></p></td>
 <td><p>Verify successful satellite tuner device restart with DVB-S configuration.
-Tests the complete success path with specific tuner device paths ("/dev/nds/tuner0", "/dev/nds/tuner1") and DVB-S2 mode configuration through IOCTL operations.</p></td>
-<td><p><cite>SHIMRestartSatTunerDevices</cite> returns <cite>OK</cite>. <cite>SHIMRestartLnbDevices</cite> is called once. <cite>TUNER_OPEN</cite> is called twice with specific device paths and returns valid file descriptors. <cite>TUNER_IOCTL</cite> is called twice to configure DVB-S2 mode and returns success. Global tuner info and satellite frontend structures are properly configured with correct file descriptors and DVB-S2 mode.</p></td>
+Tests the complete success path with specific tuner device paths ("/dev/nds/tuner0", "/dev/nds/tuner1") and DVB-S mode configuration through IOCTL operations.</p></td>
+<td><p><cite>SHIMRestartSatTunerDevices</cite> returns <cite>OK</cite>. <cite>SHIMRestartLnbDevices</cite> is called once. <cite>TUNER_OPEN</cite> is called twice with specific device paths and returns valid file descriptors. <cite>TUNER_IOCTL</cite> is called twice to configure DVB-S mode and returns success. Global tuner info and satellite frontend structures are properly configured with correct file descriptors and DVB-S mode.</p></td>
 </tr>
 <tr class="row-odd"><td><p>6</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">SHIMRestartSatTunerDevicesIoctlFailureTestPositive</span></code></p></td>
@@ -215,4 +215,5 @@ Tests scenario where tuner devices open successfully but IOCTL configuration fai
 
     
   </body>
+
 </html>
