@@ -794,7 +794,7 @@ NATEXPORT jstring NATCALL NATGENIESUPPORT_natgetEnvValue(_in_ NatEnv *env,_in_ j
     jchar *chars_u16 = NULL;
     USHORT len =0;
     char name[MAX_ENV_NAME_LENGTH] = {0};
-    int i;
+    int idx;
 
     chars_u16 = NAT_GET_STRING_CHARS(env,jname);
     EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --chars_u16:%s",chars_u16));
@@ -802,10 +802,10 @@ NATEXPORT jstring NATCALL NATGENIESUPPORT_natgetEnvValue(_in_ NatEnv *env,_in_ j
     len =(USHORT)NAT_GET_STRING_LEN(env,jname);
 
     EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --len:%u",len));
-    for (i = 0; i < len && i < MAX_ENV_NAME_LENGTH; i++) {
-        name[i] = (char)chars_u16[i];
+    for (idx = 0; idx < len && idx < MAX_ENV_NAME_LENGTH; idx++) {
+        name[idx] = (char)chars_u16[idx];
     }
-    name[i] = '\0';
+    name[idx] = '\0';
     const char * value = ENGAPIGetEnvValue((const char *)name);
     EPGE_DBG(("NATGENIESUPPORT_natgetEnvValue --value:%s",value));
 
