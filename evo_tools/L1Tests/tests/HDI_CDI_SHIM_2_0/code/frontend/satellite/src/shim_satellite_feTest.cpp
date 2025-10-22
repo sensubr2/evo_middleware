@@ -260,7 +260,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_Satellite_feTest, SHIMRestartSatTunerDevicesEBusyRe
 * @Test Case Number: 5
 * @brief: Test SHIMRestartSatTunerDevices success scenario with DVB-S tuners
 * @details: Verify that SHIMRestartSatTunerDevices correctly restarts tuner devices
-*           when all operations succeed and tuners support DVB-S2 mode.
+*           when all operations succeed and tuners support DVB-S mode.
 * @param[in]    :  None
 * @return       :  OK
 **/
@@ -287,7 +287,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_Satellite_feTest, SHIMRestartSatTunerDevicesSuccess
         TUNER_IOCTL(testing::_, testing::_, testing::_))
         .Times(2)
         .WillRepeatedly(testing::DoAll(
-            testing::SetArgPointee<2>(TUNER_MODE_SAT_DVB_S2),
+            testing::SetArgPointee<2>(TUNER_MODE_SAT_DVB_S),
             testing::Return(0)));
 
     /* Invoke the function under test */
@@ -298,8 +298,8 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_Satellite_feTest, SHIMRestartSatTunerDevicesSuccess
     EXPECT_EQ(gTunerInfo[1].fd, TEST_FD_VALUE + 1);
     EXPECT_EQ(gSATFE.TunerDevice[0].fd, TEST_FD_VALUE);
     EXPECT_EQ(gSATFE.TunerDevice[1].fd, TEST_FD_VALUE + 1);
-    EXPECT_EQ(gSATFE.TunerDevice[0].ConfiguredMode, TUNER_MODE_SAT_DVB_S2);
-    EXPECT_EQ(gSATFE.TunerDevice[1].ConfiguredMode, TUNER_MODE_SAT_DVB_S2);
+    EXPECT_EQ(gSATFE.TunerDevice[0].ConfiguredMode, TUNER_MODE_SAT_DVB_S);
+    EXPECT_EQ(gSATFE.TunerDevice[1].ConfiguredMode, TUNER_MODE_SAT_DVB_S);
 }
 
 /**
