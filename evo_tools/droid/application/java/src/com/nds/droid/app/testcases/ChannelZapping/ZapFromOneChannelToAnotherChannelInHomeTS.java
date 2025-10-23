@@ -43,6 +43,7 @@ import com.nds.epg.stream.StreamListener;
 import com.nds.epg.stream.StreamManager;
 import com.nds.epg.stream.StreamStateListener;
 import com.nds.epg.stream.StreamType;
+import com.nds.epg.droid.DroidConfig;
 
 /** Zap from one channel to another channel of home_TS */
 
@@ -78,6 +79,8 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 
 	Listener listener = null;
 
+	private int homeTransportStreamId = 0;
+
 	public boolean init(String sequenceId, TestCaseParam param) {
 
 		TestLog.debug("Inside init");
@@ -90,6 +93,19 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 		serviceSelector = new ServiceSelector();
 
 		listener = new Listener();
+
+		// Read homeTransportStreamId from droid.cfg
+		try {
+			DroidConfig drcfg = new DroidConfig();
+			drcfg.openDroidCfgFile();
+			homeTransportStreamId = drcfg.getInteger("TRANSPORT_STREAM_ID", "HOME_TS_ID");
+			drcfg.closeFile();
+			TestLog.debug("Successfully read HOME_TS from droid.cfg: " + homeTransportStreamId);
+		} catch (Exception e) {
+			TestLog.debug("Failed to read HOME_TS from droid.cfg, will use current service's TS: " + e.getMessage());
+			e.printStackTrace();
+			homeTransportStreamId = -1; // Mark as invalid, will use current logic
+		}
 
 		return true;
 	}
@@ -109,7 +125,40 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 
 			streamManager = StreamManager.getInstance();
 
-			streamManager.tune(serviceLocator, true);
+		// First tune: check if we should use homeTransportStreamId from config
+		if (homeTransportStreamId != 0) {
+			// Successfully read from config, search for service with that TS
+			TestLog.debug("Searching for first service with HOME_TS from config: " + homeTransportStreamId);
+			boolean foundService = false;
+
+			// Check current service first
+			dvbserviceLocator = (DVBServiceLocator) serviceLocator;
+			if (dvbserviceLocator.getTransportStreamId() == homeTransportStreamId) {
+				TestLog.debug("Current service matches HOME_TS: " + homeTransportStreamId);
+				foundService = true;
+			} else {
+				// Search through service list
+				while (serviceList.hasNext()) {
+					service = (Service) serviceList.next();
+					dvbserviceLocator = (DVBServiceLocator) service.getServiceLocator();
+					if (dvbserviceLocator.getTransportStreamId() == homeTransportStreamId) {
+						serviceLocator = service.getServiceLocator();
+						TestLog.debug("Found service with HOME_TS: " + homeTransportStreamId + ", serviceId: " + dvbserviceLocator.getServiceId());
+						foundService = true;
+						break;
+					}
+				}
+				// Reset service list for second tune search
+				serviceList = serviceSelector.createServiceList(serviceFilter);
+			}
+
+			if (!foundService) {
+				TestLog.debug("No service found with HOME_TS: " + homeTransportStreamId + ", using current service");
+			}
+		}
+
+		streamManager.tune(serviceLocator, true);
+		stall(15000);
 
 			stream = streamManager.getStream();
 
@@ -117,6 +166,7 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 					.getServiceLocator();
 
 			tsTunedId = dvbseviceLocatorLive.getTransportStreamId();
+			TestLog.debug("First tune completed, transportStreamId: " + tsTunedId);
 
 			while (serviceList.hasNext()) {
 
@@ -138,7 +188,7 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 					streamManager.registerListener(
 							StreamListener.STREAM_STATE_LISTENER, listener);
 
-					stall(5000);
+					stall(15000);
 
 					status = true;
 
