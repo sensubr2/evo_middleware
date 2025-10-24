@@ -18,6 +18,7 @@ import com.nds.epg.stream.StreamManager;
 import com.nds.epg.stream.StreamStateListener;
 import com.nds.epg.stream.StreamType;
 import com.nds.epg.si.service.InvalidServiceException;
+import com.nds.epg.droid.DroidConfig;
 
 /* This test case tune to different services with all service types*/
 public class S1_T1_LiveView extends TestCase {
@@ -40,14 +41,14 @@ public class S1_T1_LiveView extends TestCase {
         DVBServiceFilter.SVC_TYPE_DIGITAL_RADIO_MASK,
         DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK,
         DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK,
-        DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK,
-        DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK,
+        //DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK, // Skipping HD for now as beIN has few dummy services and tune fails for this mask.
+		//DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK, // Skipping HD for now as beIN has few dummy services and tune fails for this mask.
         DVBServiceFilter.SVC_TYPE_FM_RADIO_MASK,
         DVBServiceFilter.SVC_TYPE_ALL_MASK
     };
 
     // Array of service indices for each mask
-    private final int[] serviceIndices = {0, 0, 0, 1, 0, 1, 0, 0};
+    private final int[] serviceIndices = {0, 0, 0, 1, 0, 0};
 
     // Array of expected service types corresponding to each service mask
     private final int[] expectedServiceTypes = {
@@ -55,8 +56,8 @@ public class S1_T1_LiveView extends TestCase {
         DVBService.SVC_TYPE_DIGITAL_RADIO,
         DVBService.SVC_TYPE_DIGITAL_TV,
         DVBService.SVC_TYPE_DIGITAL_TV,
-        DVBService.SVC_TYPE_AVC_HD_DIGITAL_TV,
-        DVBService.SVC_TYPE_AVC_HD_DIGITAL_TV,
+        //DVBService.SVC_TYPE_AVC_HD_DIGITAL_TV,
+        //DVBService.SVC_TYPE_AVC_HD_DIGITAL_TV,
         DVBService.SVC_TYPE_FM_RADIO,
         DVBService.SERVICE_TYPE_UNKNOWN
     };
@@ -67,14 +68,16 @@ public class S1_T1_LiveView extends TestCase {
         "SVC_TYPE_DIGITAL_RADIO_MASK",
         "SVC_TYPE_DIGITAL_TV_MASK",
         "SVC_TYPE_DIGITAL_TV_MASK",
-        "SVC_TYPE_AVC_HD_DIGITAL_TV_MASK",
-        "SVC_TYPE_AVC_HD_DIGITAL_TV_MASK",
+        //"SVC_TYPE_AVC_HD_DIGITAL_TV_MASK",
+        //"SVC_TYPE_AVC_HD_DIGITAL_TV_MASK",
         "SVC_TYPE_FM_RADIO_MASK",
         "SVC_TYPE_ALL_MASK"
     };
 
     /** The listener. */
     Listener listener = null;
+
+    private int homeTransportStreamId = 0;
 
     public boolean init(String sequenceId, TestCaseParam param) {
 	boolean retVal = false;
@@ -83,6 +86,19 @@ public class S1_T1_LiveView extends TestCase {
 	streamManager = StreamManager.getInstance();
 	listener = new Listener();
 	serviceSelector = new ServiceSelector();
+
+	// Read homeTransportStreamId from droid.cfg
+	try {
+	    DroidConfig drcfg = new DroidConfig();
+	    drcfg.openDroidCfgFile();
+	    homeTransportStreamId = drcfg.getInteger("TRANSPORT_STREAM_ID", "HOME_TS_ID");
+	    drcfg.closeFile();
+	    TestLog.debug("Successfully read HOME_TS_ID from droid.cfg: " + homeTransportStreamId);
+	} catch (Exception e) {
+	    TestLog.debug("Failed to read HOME_TS_ID from droid.cfg " + e.getMessage());
+	    e.printStackTrace();
+	}
+
 	try {
 	    streamManager.registerListener(
 		    StreamListener.STREAM_STATE_LISTENER, listener);
@@ -132,10 +148,58 @@ public class S1_T1_LiveView extends TestCase {
 	    tvServiceList = serviceSelector.createServiceList(filterMask);
 
 	    if (!tvServiceList.isEmpty()) {
-		serviceSelector.tuneToChannelByIndex(serviceIndex);
+			int foundIndex = -1;
+
+			// Check if homeTransportStreamId is configured (non-zero)
+			if (homeTransportStreamId != 0) {
+			    // Search for a service with homeTransportStreamId
+			    DVBService foundService = null;
+			    boolean serviceFound = false;
+
+			    TestLog.debug("S1_T1_LiveView tunetoService: Searching for service with TransportStreamId: " + homeTransportStreamId);
+
+			    // Iterate through the service list to find service with homeTransportStreamId
+			    for (int i = 0; i < tvServiceList.size(); i++) {
+					tvServiceList.setCurrentIndex(i);
+					DVBService service = (DVBService) tvServiceList.getCurrentElement();
+					if (service != null) {
+					    com.nds.epg.si.service.DVBServiceLocator dvbServiceLocator = 
+						(com.nds.epg.si.service.DVBServiceLocator) service.getServiceLocator();
+					    int tsId = dvbServiceLocator.getTransportStreamId();
+					    TestLog.debug("S1_T1_LiveView tunetoService: Checking Index: " + i 
+						    + ", ServiceId: " + dvbServiceLocator.getServiceId()
+						    + ", TransportStreamId: " + tsId);
+
+					    if (tsId == homeTransportStreamId) {
+						foundService = service;
+						foundIndex = i;
+						serviceFound = true;
+						TestLog.debug("S1_T1_LiveView tunetoService: Found service with TransportStreamId " + homeTransportStreamId 
+							+ " at index: " + foundIndex
+							+ ", ServiceId: " + dvbServiceLocator.getServiceId()
+							+ " - About to tune");
+						break;
+					    }
+					}
+			    }
+
+		    if (!serviceFound) {
+			TestLog.debug("S1_T1_LiveView tunetoService: No service found with TransportStreamId: " + homeTransportStreamId);
+			setResult(FAIL);
+			return false;
+		    }
+		} else {
+		    // Fallback to previous logic: use serviceIndex directly
+		    TestLog.debug("S1_T1_LiveView tunetoService: homeTransportStreamId not configured, using serviceIndex: " + serviceIndex);
+		    foundIndex = serviceIndex;
+		}
+
+		// Tune to the found service using its index
+		serviceSelector.tuneToChannelByIndex(foundIndex);
 	    } else {
-		TestLog.debug("Service list is empty");
-		setResult(FAIL);
+	        TestLog.debug("Service list is empty");
+	        setResult(FAIL);
+	        return false;
 	    }
 	    status = true;
 	} catch (InvalidLocatorException e) {
@@ -223,6 +287,7 @@ public class S1_T1_LiveView extends TestCase {
 		                 setResult(FAIL);
 		                 return;
 		             }
+					 stall(18000); // Wait for tuning
 		         } else {
 		             TestLog.debug("S1_T1_LiveView Reached end of service masks");
 		             setResult(PASS);
