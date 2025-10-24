@@ -100,11 +100,11 @@ public class ZapFromOneChannelToAnotherChannelInHomeTS extends TestCase {
 			drcfg.openDroidCfgFile();
 			homeTransportStreamId = drcfg.getInteger("TRANSPORT_STREAM_ID", "HOME_TS_ID");
 			drcfg.closeFile();
-			TestLog.debug("Successfully read HOME_TS from droid.cfg: " + homeTransportStreamId);
+			TestLog.debug("Successfully read HOME_TS_ID from droid.cfg: " + homeTransportStreamId);
 		} catch (Exception e) {
-			TestLog.debug("Failed to read HOME_TS from droid.cfg, will use current service's TS: " + e.getMessage());
+			TestLog.debug("Failed to read HOME_TS_ID from droid.cfg, will use current service's TS: " + e.getMessage());
 			e.printStackTrace();
-			homeTransportStreamId = -1; // Mark as invalid, will use current logic
+			homeTransportStreamId = 0; // Mark as invalid, will use current logic
 		}
 
 		return true;
