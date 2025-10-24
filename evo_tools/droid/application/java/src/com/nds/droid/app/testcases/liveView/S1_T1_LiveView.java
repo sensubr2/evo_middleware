@@ -153,7 +153,6 @@ public class S1_T1_LiveView extends TestCase {
 			// Check if homeTransportStreamId is configured (non-zero)
 			if (homeTransportStreamId != 0) {
 			    // Search for a service with homeTransportStreamId
-			    DVBService foundService = null;
 			    boolean serviceFound = false;
 
 			    TestLog.debug("S1_T1_LiveView tunetoService: Searching for service with TransportStreamId: " + homeTransportStreamId);
@@ -171,7 +170,6 @@ public class S1_T1_LiveView extends TestCase {
 						    + ", TransportStreamId: " + tsId);
 
 					    if (tsId == homeTransportStreamId) {
-						foundService = service;
 						foundIndex = i;
 						serviceFound = true;
 						TestLog.debug("S1_T1_LiveView tunetoService: Found service with TransportStreamId " + homeTransportStreamId 
