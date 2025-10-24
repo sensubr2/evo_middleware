@@ -36,6 +36,8 @@ import com.nds.epg.stream.StreamException;
 //[FEATURE_XTV_TWO_STEP_INIT_START]//
 import com.nds.epg.system.PVRException;
 import com.nds.droid.app.helper.TwoStepPVRInitHelper;
+import com.nds.epg.system.SystemManager;
+import com.nds.epg.system.SystemState;
 //[FEATURE_XTV_TWO_STEP_INIT_END]//
 import com.nds.epg.droid.DroidConfig;
 
@@ -76,20 +78,27 @@ public class BookRecordingSuite extends Suite {
 					+e.getMessage());
 		}
 
-		/* Move into Full PVR Mode */
 //[FEATURE_XTV_TWO_STEP_INIT_START]//
+		/* Get the current system Mode and move into PVR mode only if we are not still in PVR mode */
 		try {
-			TwoStepPVRInitHelper.enableTwoStepPVRInit();
-			} catch (PVRException e) {
+			int systemState = SystemState.NONE;
+			systemState = SystemManager.getInstance().getSystemState();
+			TestLog.debug("[BookRecordingSuite][init()] systemState = "
+							+systemState);
+			if (systemState != SystemState.PVR_MODE)
+			{
+				TestLog.debug("[BookRecordingSuite][init()] Calling enableTwoStepPVRInit()");
+				TwoStepPVRInitHelper.enableTwoStepPVRInit();
+				/* Stall to address issue of vSTB slowness of entering into full PVR mode in Windows 11 */
+				if (waitTimeInSecsForPVRMode > 0)
+				{
+					TestLog.debug("[BookRecordingSuite][init()] About to stall for seconds = "
+									+waitTimeInSecsForPVRMode);
+					stall((waitTimeInSecsForPVRMode * 1000));
+				}
+			}
+		} catch (PVRException e) {
 			TestLog.debug("[BookRecordingSuite][init()] PVRException ::" + e.getExceptionID());
-		}
-
-		/* Stall to address issue of vSTB slowness of entering into full PVR mode in Windows 11 */
-		if (waitTimeInSecsForPVRMode > 0)
-		{
-			TestLog.debug("[BookRecordingSuite][init()] About to stall for seconds = "
-					+waitTimeInSecsForPVRMode);
-			stall((waitTimeInSecsForPVRMode * 1000));
 		}
 //[FEATURE_XTV_TWO_STEP_INIT_END]//
 
