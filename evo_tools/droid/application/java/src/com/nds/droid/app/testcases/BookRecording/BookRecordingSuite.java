@@ -81,8 +81,7 @@ public class BookRecordingSuite extends Suite {
 //[FEATURE_XTV_TWO_STEP_INIT_START]//
 		/* Get the current system Mode and move into PVR mode only if we are not still in PVR mode */
 		try {
-			int systemState = SystemState.NONE;
-			systemState = SystemManager.getInstance().getSystemState();
+			int systemState = SystemManager.getInstance().getSystemState();
 			TestLog.debug("[BookRecordingSuite][init()] systemState = "
 							+systemState);
 			if (systemState != SystemState.PVR_MODE)
