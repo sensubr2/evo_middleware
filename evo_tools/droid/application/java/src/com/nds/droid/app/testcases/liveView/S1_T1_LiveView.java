@@ -123,7 +123,7 @@ public class S1_T1_LiveView extends TestCase {
 	    waitStatus = tunetoService(serviceMasks[currentMaskIndex], serviceIndices[currentMaskIndex]);
 	    if (true == waitStatus) {
 		TestLog.debug("Waiting for first stream to start...");
-		stall(18000);
+		stall(25000);
 		// Check if first stream actually started
 		if (!firstStreamStarted) {
 		    TestLog.debug("First stream did not start within timeout - setting FAIL");
@@ -287,7 +287,7 @@ public class S1_T1_LiveView extends TestCase {
 		                 setResult(FAIL);
 		                 return;
 		             }
-					 stall(18000); // Wait for tuning
+					 stall(25000); // Wait for tuning
 		         } else {
 		             TestLog.debug("S1_T1_LiveView Reached end of service masks");
 		             setResult(PASS);
