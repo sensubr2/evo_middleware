@@ -26,7 +26,7 @@
   <link name="config/TestRuns/BookRecording_CommitRun.xml" desc="List of test cases to Book Recordings" enable="true" run="All" if="PVR_TEST_SUITE_ENABLE"/>
   <link name="config/TestRuns/BookRecording_DailyRun.xml" desc="List of test cases to Book Recordings" enable="true" run="Daily" if="PVR_TEST_SUITE_ENABLE"/>
 
-  <link name="config/TestRuns/StreamState.xml" desc="List of test cases to be enabled on recorded stream" enable="true" run="All" if="PVR_TEST_SUITE_ENABLE"/>
+  <link name="config/TestRuns/StreamState.xml" desc="List of test cases to be enabled on recorded stream" enable="true" run="Daily" if="PVR_TEST_SUITE_ENABLE"/>
 
   <link name="config/TestRuns/Bmail.xml" desc="Bmail Feature" enable="false" run="Daily"/>
 
@@ -51,5 +51,6 @@
   <link name="config/TestRuns/Settings.xml" desc="Settings test cases" enable="true" run="All" if="AUDIO_SUITE_ENABLE" />
 
 </project>
+
 
 
