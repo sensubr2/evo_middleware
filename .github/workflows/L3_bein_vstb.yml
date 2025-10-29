@@ -130,7 +130,11 @@ jobs:
         run: |
           FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
           REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"
+          TEST_LOG="./$BUILD_ID/imagelog.txt"
 
+          if [ -s "$TEST_LOG" ]; then
+            sudo -u evogen cp "$TEST_LOG" "$FILE_PATH/"
+          fi
           if [ -s "$REPORT_FILE" ]; then
             sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/"
             echo "Test report uploaded to $FILE_PATH"

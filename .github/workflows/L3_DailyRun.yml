@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       commit_sha:
-        description: 'Optional commit SHA to run against (defaults to latest on master)'
+        description: 'Optional commit SHA to run against (defaults to latest master)'
         required: false
         type: string
 
@@ -175,6 +175,11 @@ jobs:
           FILE_PATH="$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}"
           sudo -u evogen mkdir -p "$FILE_PATH"
           REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"    
+          TEST_LOG="./$BUILD_ID/imagelog.txt"
+
+          if [ -s "$TEST_LOG" ]; then
+            sudo -u evogen cp "$TEST_LOG" "$FILE_PATH/"
+          fi
           if [ -s "$REPORT_FILE" ]; then
             sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/DroidStreamFile.xml"
             echo "Test report uploaded to $FILE_PATH"
@@ -602,6 +607,7 @@ jobs:
           EOF
         env:
           NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
+
 
 
 
