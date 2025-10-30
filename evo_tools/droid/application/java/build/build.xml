@@ -34,6 +34,7 @@
   <property name="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED" value="${buildenvironment.JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED}" />
   <property name="FEATURE_USB_CAM" value="${buildenvironment.JAVA_FEATURE_USB_CAM}" />
   <property name="FEATURE_HD_OSD" value="${buildenvironment.JAVA_FEATURE_HD_OSD}" />
+  <property name="HEVC_ON" value="${buildenvironment.JAVA_HEVC_ON}" />
 
   <!-- Feature-based conditional properties (used for feature-specific exclusions/inclusions) -->
   <condition property="exclude_overlay_testcase">
@@ -121,6 +122,12 @@
       <equals arg1="${FEATURE_HD_OSD}" arg2="on" casesensitive="false" trim="true" />
     </and>
     </condition>
+
+    <condition property="HEVC_ENABLED" value="true" else="false">
+    <and>
+      <equals arg1="${HEVC_ON}" arg2="on" casesensitive="false" trim="true" />
+    </and>
+  </condition>
 
    <!-- Target based AUDIO suite enable -->
    <condition property="AUDIO_SUITE_ENABLE">
@@ -224,6 +231,8 @@
     <env key="AUDIO_SUITE_ENABLE" value="${AUDIO_SUITE_ENABLE}" />
     <env key="FEATURE_HD_OSD" value="${buildenvironment.JAVA_FEATURE_HD_OSD}" />
     <env key="TARGET" value="${buildenvironment.TARGET}" />
+    <env key="HEVC_ON" value="${HEVC_ENABLED}" />
+
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
     </exec>

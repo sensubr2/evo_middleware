@@ -421,6 +421,11 @@ else
 	export JAVA_FEATURE_HD_OSD:=off
 endif
 
+ifeq ($(HEVC), on)
+	export JAVA_HEVC_ON:=on
+else
+	export JAVA_HEVC_ON:=off
+endif
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************

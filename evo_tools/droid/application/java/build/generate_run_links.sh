@@ -13,6 +13,54 @@ fi
 AUDIO_XML="$(dirname "$0")/../bin/asset/config/TestRuns/Audio.xml"
 AUDIO_XML_TMP="${AUDIO_XML}.tmp"
 
+# Function to filter testcases within XML files based on if conditions
+filter_xml_testcases() {
+    local xml_file="$1"
+    local xml_tmp="${xml_file}.tmp"
+
+    # Process the XML file line by line
+    while IFS= read -r line; do
+        # Check if this is a testcase line with an if condition
+        if echo "$line" | grep -q '<testcase.*if="[^"]*"'; then
+            # Extract the if condition
+            if_condition=$(echo "$line" | grep -o 'if="[^"]*"' | sed 's/if="\([^"]*\)"/\1/')
+
+            # Evaluate the condition
+            include_testcase=true
+            if [ -n "$if_condition" ]; then
+                # Split on comma or space for multiple conditions
+                OLD_IFS="$IFS"; IFS=','
+                for cond in $if_condition; do
+                    for cond2 in $cond; do
+                        cond2=$(echo "$cond2" | xargs) # trim
+                        cond_value="true"
+                        if [ "$cond2" = "HEVC_ON" ]; then
+                            cond_value="$HEVC_ON"
+                        fi
+                        if [ "$cond_value" != "true" ]; then
+                            include_testcase=false
+                        fi
+                    done
+                done
+                IFS="$OLD_IFS"
+            fi
+
+            # Include or exclude the testcase based on condition evaluation
+            if [ "$include_testcase" = true ]; then
+                # Remove the if attribute and include the testcase
+                filtered_line=$(echo "$line" | sed 's/ *if="[^"]*"//g')
+                echo "$filtered_line"
+            fi
+        else
+            # Not a testcase with if condition, include as-is
+            echo "$line"
+        fi
+    done < "$xml_file" > "$xml_tmp"
+
+    # Replace original file with filtered version
+    mv "$xml_tmp" "$xml_file"
+}
+
 # Determine if target is vSTB (ends with _v)
 if [[ "${TARGET,,}" == *_v ]]; then
     # For vSTB: set enable="false" for hwOnly="true" testcases and remove hwOnly attribute
@@ -74,6 +122,27 @@ else
     FEATURE_HD_OSD_ON=false
 fi
 
+# Normalize HEVC_ON to boolean
+if [[ "${HEVC_ON,,}" == "true" ]]; then
+    HEVC_ON=true
+else
+    HEVC_ON=false
+fi
+
+# Apply conditional filtering to test case XML files
+# This will filter individual testcases based on their if conditions
+# NOTE: Must be called AFTER HEVC_ON and other variables are initialized
+XML_FILES=(
+    "$(dirname "$0")/../bin/asset/config/TestRuns/ChannelZapping.xml"
+    # Add more XML files here as needed
+)
+
+for xml_file in "${XML_FILES[@]}"; do
+    if [ -f "$xml_file" ]; then
+        filter_xml_testcases "$xml_file"
+    fi
+done
+
 echo '<project name="COMMIT_RUN_Link">' > "$COMMIT_XML"
 echo '<project name="DAILY_RUN_Link">' > "$DAILY_XML"
 echo '<project name="STRESS_RUN_Link">' > "$STRESS_XML"
@@ -84,6 +153,7 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
     RUN=$(echo "$line" | grep -o 'run="[^"]*"' | cut -d'"' -f2 | tr '[:upper:]' '[:lower:]')
     # Support multiple if attributes (comma or space separated)
     IF_ATTRS=$(echo "$line" | grep -o 'if="[^"]*"' | sed 's/if="\([^"]*\)"/\1/g')
+    
     # Check if run attribute is missing
     if ! echo "$line" | grep -q 'run="[^"]*"'; then
         echo "[ERROR] <link> entry missing mandatory run attribute: $line" >&2
@@ -116,6 +186,8 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$FEATURE_HD_OSD_ON"
 		elif [ "$cond2" = "AUDIO_SUITE_ENABLE" ]; then
                     cond_value="$AUDIO_SUITE_ENABLE"
+		elif [ "$cond2" = "HEVC_ON" ]; then
+                    cond_value="$HEVC_ON"
                 fi
                 if [ "$cond_value" != "true" ]; then
                     include_link=false

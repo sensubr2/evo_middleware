@@ -1,7 +1,7 @@
 <!-- Master_RUN_LINK Link File -->
 <project name="Master_RUN_LINK">
 
-  <link name="config/L1/ChannelZapping.xml" desc="List of test cases to be enabled on Recorded stream" enable="true" run="All"/>
+  <link name="config/TestRuns/ChannelZapping.xml" desc="List of test cases to be enabled on Recorded stream" enable="true" run="All"/>
 
   <link name="config/L1/SignalLock.xml" desc="List of test cases to be enabled on recorded stream" enable="true" run="All"/>
 

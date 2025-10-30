@@ -5,7 +5,7 @@
                <testcase name="ZapFromOneChannelToAnotherChannelInHomeTS" enable ="true" desc="Zap from one channel to another channel within home TS"/>
                <testcase name="ZapFromOneChannelToAnotherChannelAcrossTS" enable ="true" desc="Zap from one channel to another channel across TS"/>
                <testcase name="TuneToFTAChannelInHomeTS" enable ="true" desc="Tune to FTA channel in HomeTS "/>
-			   <testcase name="S0_T4_SDHDHEVCZap" enable ="true" desc="Tune to SD HD HEVC services "/>
+               <testcase name="S0_T4_SDHDHEVCZap" enable ="true" desc="Tune to SD HD HEVC services" if="HEVC_ON"/>
         </suite>
 
 </project>
