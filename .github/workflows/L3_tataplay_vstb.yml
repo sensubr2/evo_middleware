@@ -241,16 +241,38 @@ jobs:
     if: always()
     steps:
       - name: Collect results
+        env:
+          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
           FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
 
           # Header row
           echo "| Project | Type | Name | Build | Test | Failure Details |" >> $GITHUB_STEP_SUMMARY
           echo "|---------|------|------|-------|------|-----------------|" >> $GITHUB_STEP_SUMMARY
+          
+          # Create markdown report for PR comment
+          cat > /tmp/report.md << 'EOF'
+          ### 📊 L3 Tataplay vSTB Test Report
+
+          | Project | Type | Name | Build | Test | Failure Details |
+          |---------|------|------|-------|------|-----------------|
+          EOF
 
           # Merge all result files into one table
           for f in "$FILE_PATH"/result_*.csv; do
             while IFS='|' read -r project type name build test details; do
               echo "| $project | $type | $name | $build | $test | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
+              echo "| $project | $type | $name | $build | $test | ${details//\"/} |" | sed 's/;/<br>/g' >> /tmp/report.md
             done < "$f"
           done
+          
+          # Post comment to PR if pr_number is provided
+          if [ -n "${{ inputs.pr_number }}" ]; then
+            COMMENT_BODY=$(cat /tmp/report.md | jq -Rs .)
+            curl -X POST \
+              -H "Authorization: token ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github.v3+json" \
+              https://api.github.com/repos/${{ github.repository }}/issues/${{ inputs.pr_number }}/comments \
+              -d "{\"body\": ${COMMENT_BODY}}"
+          fi
+

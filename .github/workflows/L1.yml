@@ -135,8 +135,13 @@ jobs:
           COVERAGE_CSV="${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/Consolidated_Final.csv"
           
           TABLE_HTML="<h3>Component-wise Test Summary</h3><table><thead><tr><th>Component</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Total LoC</th><th>Lines Covered</th><th>Coverage %</th></tr></thead><tbody>"
+          TABLE_MD="### 📊 L1 Component-wise Test Summary\n\n| Component | Passed | Failed | Skipped | Total LoC | Lines Covered | Coverage % |\n|-----------|--------|--------|---------|-----------|---------------|------------|\n"
+          
           for xml_file in ${ARTIFACT_DIR}/*.xml; do
-            component=$(basename "$xml_file" .xml); passed=$(grep -c '<testcase' "$xml_file"); failed=$(grep -c '<failure' "$xml_file" || echo 0); skipped=$(grep -c '<skipped' "$xml_file" || echo 0)
+            component=$(basename "$xml_file" .xml)
+            passed=$(grep -c '<testcase' "$xml_file" | tr -d '\n\r')
+            failed=$(grep -c '<failure' "$xml_file" | tr -d '\n\r')
+            skipped=$(grep -c '<skipped' "$xml_file" | tr -d '\n\r')
             lines_covered="N/A"; coverage_pct="N/A"; total_loc="N/A"
             if [[ -f "$COVERAGE_CSV" ]]; then
               match_line=$(awk -F',' -v comp_lc="$(echo "$component" | tr '[:upper:]' '[:lower:]')" 'NR > 1 && tolower($1) == comp_lc {print $0}' "$COVERAGE_CSV")
@@ -145,10 +150,26 @@ jobs:
               fi
             fi
             TABLE_HTML+="<tr><td>$component</td><td>$passed</td><td>$failed</td><td>$skipped</td><td>$total_loc</td><td>$lines_covered</td><td>$coverage_pct</td></tr>"
+            TABLE_MD+="| $component | $passed | $failed | $skipped | $total_loc | $lines_covered | $coverage_pct |\n"
           done
           TABLE_HTML+="</tbody></table>"
           
           echo -e "$TABLE_HTML" >> $GITHUB_STEP_SUMMARY
+          echo -e "$TABLE_MD" > /tmp/l1_report.md
+
+      - name: Post L1 Test Report to PR
+        if: always() && inputs.pr_number != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
+        run: |
+          if [ -f /tmp/l1_report.md ]; then
+            COMMENT_BODY=$(cat /tmp/l1_report.md | jq -Rs .)
+            curl -X POST \
+              -H "Authorization: token ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github.v3+json" \
+              https://api.github.com/repos/${{ github.repository }}/issues/${{ inputs.pr_number }}/comments \
+              -d "{\"body\": ${COMMENT_BODY}}"
+          fi
 
       # Upload final reports.
       - name: Upload All Reports as Artifacts
@@ -159,6 +180,7 @@ jobs:
           path: |
             ${{ github.workspace }}/artifacts/
             ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/comp_wise_html/
+
 
 
 
