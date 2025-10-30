@@ -36,6 +36,7 @@
       <li><a href="#testcases">4. Detailed Test Cases</a>
         <ul>
           <li><a href="#tc-001">4.1 TC-001: S8_T1_StandByTests</a></li>
+          <li><a href="#tc-002">4.2 TC-002: S8_T2_StandByTests</a></li>
         </ul>
       </li>
     </ul>
@@ -116,6 +117,10 @@
         <td>S8_T1_StandByTests.java</td>
         <td>Validate standby mode operations and power management.</td>
       </tr>
+      <tr>
+        <td><a href="#tc-002">TC-002: S8_T2_StandByTests</a></td>
+        <td>S8_T2_StandByTests.java</td>
+        <td>Validate Auto Standby functionality using AutoStandbyControl API.</td>
     </tbody>
   </table>
 
@@ -161,6 +166,54 @@
         <li>Power state transition errors</li>
         <li>Wake-up mechanism failures</li>
         <li>System recovery issues</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-002">
+    <h3>4.2 TC-002: S8_T2_StandByTests (Auto Standby)</h3>
+    <h4>Scope</h4>
+    <p>Validate Auto Standby functionality and standby transition using the AutoStandbyControl API.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Configure auto standby parameters</li>
+      <li>Verify standby mode entry after inactivity</li>
+      <li>Validate warning period and user notification</li>
+      <li>Confirm standby transition and system state</li>
+      <li>Restore original configuration post-test</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize and tune to service channel</li>
+      <li>Configure AutoStandbyControl (window, inactivity period, warning period)</li>
+      <li>Register AutoStandbyListener and apply settings</li>
+      <li>Wait for inactivity and observe warning</li>
+      <li>Verify system switches to standby mode via callback</li>
+      <li>Confirm STB operating mode is standby</li>
+      <li>Restore configuration and cleanup</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Auto standby parameters configured successfully</li>
+        <li>Warning period and inactivity periods respected</li>
+        <li>System transitions to standby mode automatically after inactivity</li>
+        <li>STB operating mode is confirmed as standby</li>
+        <li>Original auto standby configuration restored</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Auto standby configuration fails</li>
+        <li>System fails to enter standby mode after inactivity</li>
+        <li>Warning period not triggered</li>
+        <li>STB operating mode remains incorrect</li>
+        <li>Cleanup or configuration restore fails</li>
       </ul>
     </div>
   </div>

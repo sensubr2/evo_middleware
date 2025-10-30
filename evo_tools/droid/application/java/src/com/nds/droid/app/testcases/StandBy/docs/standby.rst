@@ -48,6 +48,8 @@ Suite Configuration
 +===============================================================+==================================================+===============================================================+
 | TC-001: S8_T1_StandByTests                                   | S8_T1_StandByTests.java                         | Validate standby mode operations and power management.       |
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
+| TC-002: S8_T2_StandByTests                                   | S8_T2_StandByTests.java                         | Validate Auto Standby functionality using AutoStandbyControl API.            |
++---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
 ======================
@@ -95,3 +97,49 @@ Fail Criteria
    * Power state transition errors
    * Wake-up mechanism failures
    * System recovery issues
+
+4.2 TC-002: S8_T2_StandByTests
+-------------------------------
+
+Scope
+~~~~~
+
+Validate Auto Standby functionality using AutoStandbyControl API.
+
+Test Use Cases
+~~~~~~~~~~~~~~
+
+* Configure automatic standby using AutoStandbyControl
+* Set operating and inactivity periods
+* Trigger standby via inactivity
+* Validate standby transition callback
+* Restore previous standby configuration
+
+Test Steps
+~~~~~~~~~~
+
+1. Initialize test environment and original standby config
+2. Set AutoStandbyControl operating period (00:00 am - 11:59 pm)
+3. Set inactivity and warning periods
+4. Register AutoStandbyListener
+5. Configure and enable AutoStandby
+6. Wait for inactivity and warning timeout
+7. Validate standby transition via callback
+8. Restore original AutoStandby configuration
+
+Pass Criteria
+~~~~~~~~~~~~~
+
+.. note::
+   * Standby triggered via inactivity and callback received
+   * STB enters standby mode successfully
+   * AutoStandby configuration restored correctly
+
+Fail Criteria
+~~~~~~~~~~~~~
+
+.. warning::
+   * Failure to set or restore AutoStandby configuration
+   * No callback for standby transition
+   * STB does not enter standby mode as expected
+
