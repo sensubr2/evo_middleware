@@ -13,7 +13,7 @@
 
   <link name="config/TestRuns/Event.xml"  desc="Event Feature" enable="true" run="All"/>
 
-  <link name="config/TestRuns/ReminderBooking.xml" desc="ReminderBookings" enable="true" run="All"/>
+  <link name="config/TestRuns/ReminderBooking.xml" desc="ReminderBookings" enable="true" run="Daily"/>
 
   <link name="config/TestRuns/ProgramInfo.xml" desc="program info" enable="true" run="All"/>
 
@@ -50,5 +50,6 @@
   <link name="config/TestRuns/Settings.xml" desc="Settings test cases" enable="true" run="All" if="AUDIO_SUITE_ENABLE" />
 
 </project>
+
 
 
