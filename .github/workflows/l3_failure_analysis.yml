@@ -1,0 +1,72 @@
+name: L3 Failure Analysis Report
+
+on:
+  schedule:
+   # Run daily at 6:00 AM IST (00:30 UTC)
+   - cron: '30 0 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Number of days to analyze'
+        required: false
+        default: '6'
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  analyze-l3-failures:
+    name: Analyze L3 Workflow Failures
+    runs-on: EngIT
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+      
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install requests
+      
+      - name: Run L3 Failure Analysis
+        env:
+          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
+        run: |
+          python3 .github/scripts/analyze_l3_workflow_failures.py \
+            --days ${{ inputs.days || '6' }} \
+            --output l3_failure_report_$(date +%Y%m%d).md
+      
+      - name: Display Report Summary
+        run: |
+          echo "## L3 Failure Analysis Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          head -30 l3_failure_report_$(date +%Y%m%d).md >> $GITHUB_STEP_SUMMARY
+      
+      - name: Upload Report as Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: l3-failure-report
+          path: l3_failure_report_*.md
+          retention-days: 30
+      
+      - name: Check for Critical Failures
+        run: |
+          # Extract continuous failures count using portable sed
+          CONTINUOUS=$(grep "Continuous Failures:" l3_failure_report_$(date +%Y%m%d).md | sed -n 's/.*Continuous Failures:\** *\([0-9]*\).*/\1/p' | head -1)
+          
+          echo "Continuous Failures: $CONTINUOUS"
+          
+          # Alert if there are continuous failures
+          if [ -n "$CONTINUOUS" ] && [ "$CONTINUOUS" -gt 0 ]; then
+            echo "⚠️ Warning: Found $CONTINUOUS continuous failures that need attention!"
+            echo "continuous_failures=$CONTINUOUS" >> $GITHUB_OUTPUT
+          else
+            echo "✅ No continuous failures detected"
+          fi
