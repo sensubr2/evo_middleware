@@ -69,18 +69,18 @@ public void execute() {
     try{
      // Future event Reminder booking with bookingType REMIND and Deletion
       RemindBookAndDeletion(BookingType.REMIND);
-      if (getResult() == FAIL) return;
+      if (isTestResultSet() && getResult() == FAIL) return;
       // Future event Reminder booking with bookingType AUTO_TUNE_REMIND and Deletion
       RemindBookAndDeletion(BookingType.AUTO_TUNE_REMIND);
-     if (getResult() == FAIL) return;
+     if (isTestResultSet() && getResult() == FAIL) return;
 
      // Booked Reminder list Sort order by Event Start Time
      GetBookedReminderListBasedOnSortType(SortType.EVENT_START_TIME);
-    if (getResult() == FAIL) return;
+    if (isTestResultSet() && getResult() == FAIL) return;
 
      // Booked Reminder list Sort order by Reverse Event Start Time
      GetBookedReminderListBasedOnSortType(SortType.EVENT_START_TIME_REVERSE);
-    if (getResult() == FAIL) return;
+    if (isTestResultSet() && getResult() == FAIL) return;
 
      setResult(PASS); // Set overall result to PASS if all sub-tests pass
 } catch (Exception e) {
