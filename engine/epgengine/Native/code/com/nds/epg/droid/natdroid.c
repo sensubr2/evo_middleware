@@ -18,10 +18,19 @@
 *
 ******************************************************************************/
 
-#include<stdio.h>
+#include <stdio.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
+
+#include "type.h"
+
+/* SafeC includes */
+#ifdef SAFEC_LIB_SUPPORT
+#include "safe_types.h"
+#include "safe_lib_errno.h"
+#include "safec_str_lib.h"
+#endif /* SAFEC_LIB_SUPPORT */
 
 #ifndef FEATURE_STANDARD_JNI
 #include "vm_defs.h"
@@ -39,7 +48,7 @@
 
 #define RUNTIME_DROID_INI_FILE          "DroidRunTimeConfig.ini"
 #define RUNTIME_REBOOT_INI_FILE         "DroidRebootRunTimeConfig.ini"
-#define DEFAULT_FILE_PATH               "DroidStreamFile.xml"
+#define DEFAULT_FILE_PATH               "/NDS/bin/DroidStreamFile.xml"
 #define MAX_PATH_SIZE                   100
 
 #define FRONT_END_TYPE_SATELLITE 	0
@@ -47,9 +56,18 @@
 #define FRONT_END_TYPE_IP 			2
 #define FRONT_END_TYPE_TERRESTRIAL 	3
 
+#define MAX_FW_LOG_STR_LEN          7
+#define MAX_INTERIM_LOG_STR_LEN     12
+
 #ifndef DISABLE_DROID_GRAPHICS
 extern int errno ;
 #endif //DISABLE_DROID_GRAPHICS
+
+#ifndef SAFEC_LIB_SUPPORT
+#define strstr_s(s1, s1max, s2, s2max, p) strstr(s1, s2)
+#define strnlen_s(s, max) strnlen(s, max)
+#define rsize_t size_t
+#endif /* !SAFEC_LIB_SUPPORT */
 
 NATEXPORT void NATCALL NATDROID_natLoggerWrite(NatEnv* env, jclass thisClass, jint stream)
 {
@@ -189,6 +207,8 @@ NATEXPORT void NATCALL NATDROID_natGetRunTimeConfig(NatEnv* env, jclass thisClas
         temp_run_time_config.featureEnabled =   NAT_GET_OBJECT(env, jni_run_time_config, featureEnabled, "Ljava/lang/String;");
         temp_run_time_config.streamType     =   NAT_GET_INT(env, jni_run_time_config, streamType);
 		temp_run_time_config.frontEndType 	=	NAT_GET_INT(env, jni_run_time_config, frontEndType);
+        temp_run_time_config.fwLog          =   NAT_GET_INT(env, jni_run_time_config, fwLog);
+        temp_run_time_config.interimLog     =   NAT_GET_INT(env, jni_run_time_config, interimLog);
 
         fp = fopen(RUNTIME_DROID_INI_FILE, "r");
         if(fp != NULL)
@@ -234,10 +254,40 @@ NATEXPORT void NATCALL NATDROID_natGetRunTimeConfig(NatEnv* env, jclass thisClas
                         search_str_ptr += strlen("STREAM_TYPE=");
                         ReadStreamType(&temp_run_time_config, search_str_ptr);                      
                     }
-					 else if((search_str_ptr = strstr(path, "FRONT_END_TYPE=")) != NULL)
+                    else if((search_str_ptr = strstr(path, "FRONT_END_TYPE=")) != NULL)
                     {
                         search_str_ptr += strlen("FRONT_END_TYPE=");
                         ReadFrontEndType(&temp_run_time_config, search_str_ptr);                      
+                    }
+                    else if ((EOK == strstr_s((char *) path, (rsize_t) MAX_PATH_SIZE,
+                                (const char *) "FW_LOG=", (rsize_t) MAX_FW_LOG_STR_LEN, &search_str_ptr))
+                                    && (search_str_ptr != NULL))
+                    {
+                        search_str_ptr += strnlen_s("FW_LOG=", MAX_FW_LOG_STR_LEN);
+                        path = search_str_ptr;
+                        if(path[0] == '1')
+                        {
+                            temp_run_time_config.fwLog = TRUE;
+                        }
+                        else
+                        {
+                            temp_run_time_config.fwLog = FALSE;
+                        }
+                    }
+                    else if ((EOK == strstr_s((char *) path, (rsize_t) MAX_PATH_SIZE,
+                                (const char *) "INTERIM_LOG=", (rsize_t) MAX_INTERIM_LOG_STR_LEN, &search_str_ptr))
+                                    && (search_str_ptr != NULL))
+                    {
+                        search_str_ptr += strnlen_s("INTERIM_LOG=", MAX_INTERIM_LOG_STR_LEN);
+                        path = search_str_ptr;
+                        if(path[0] == '1')
+                        {
+                            temp_run_time_config.interimLog = TRUE;
+                        }
+                        else
+                        {
+                            temp_run_time_config.interimLog = FALSE;
+                        }
                     }
                     search_str_ptr = NULL;
                 }
@@ -262,7 +312,9 @@ NATEXPORT void NATCALL NATDROID_natGetRunTimeConfig(NatEnv* env, jclass thisClas
             NAT_SET_OBJECT(env, jni_run_time_config, streamFilePath, "Ljava/lang/String;", temp_run_time_config.streamFilePath);
             NAT_SET_OBJECT(env, jni_run_time_config, featureEnabled, "Ljava/lang/String;", temp_run_time_config.featureEnabled);
             NAT_SET_INT(env, jni_run_time_config, streamType, temp_run_time_config.streamType);
- 		    NAT_SET_INT(env, jni_run_time_config, frontEndType, temp_run_time_config.frontEndType);
+            NAT_SET_INT(env, jni_run_time_config, frontEndType, temp_run_time_config.frontEndType);
+            NAT_SET_INT(env, jni_run_time_config, fwLog, temp_run_time_config.fwLog);
+            NAT_SET_INT(env, jni_run_time_config, interimLog, temp_run_time_config.interimLog);
         }
     }
     else 
@@ -305,6 +357,8 @@ NATEXPORT void NATCALL NATDROID_natGetRebootRunTimeConfig(NatEnv* env, jclass th
         temp_run_time_config.sequenceCount  =   NAT_GET_INT(env, jni_run_time_config, sequenceCount);
         temp_run_time_config.prevState      =   NAT_GET_INT(env, jni_run_time_config, prevState);
         temp_run_time_config.sResult        =   NAT_GET_INT(env, jni_run_time_config, sResult);
+        temp_run_time_config.fwLog          =   NAT_GET_INT(env, jni_run_time_config, fwLog);
+        temp_run_time_config.interimLog     =   NAT_GET_INT(env, jni_run_time_config, interimLog);
 
         fp = fopen(RUNTIME_REBOOT_INI_FILE, "r");
 
@@ -409,6 +463,36 @@ NATEXPORT void NATCALL NATDROID_natGetRebootRunTimeConfig(NatEnv* env, jclass th
                         temp_run_time_config.sResult = aToi(temp_str, 0);
                         memset(temp_str, 0, sizeof(temp_str));
                     }
+                    else if ((EOK == strstr_s((char *) path, (rsize_t) MAX_PATH_SIZE,
+                                (const char *) "FW_LOG=", (rsize_t) MAX_FW_LOG_STR_LEN, &search_str_ptr))
+                                    && (search_str_ptr != NULL))
+                    {
+                        search_str_ptr += strnlen_s("FW_LOG=", MAX_FW_LOG_STR_LEN);
+                        path = search_str_ptr;
+                        if(path[0] == '1')
+                        {
+                            temp_run_time_config.fwLog = TRUE;
+                        }
+                        else
+                        {
+                            temp_run_time_config.fwLog = FALSE;
+                        }
+                    }
+                    else if ((EOK == strstr_s((char *) path, (rsize_t) MAX_PATH_SIZE,
+                                (const char *) "INTERIM_LOG=", (rsize_t) MAX_INTERIM_LOG_STR_LEN, &search_str_ptr))
+                                    && (search_str_ptr != NULL))
+                    {
+                        search_str_ptr += strnlen_s("INTERIM_LOG=", MAX_INTERIM_LOG_STR_LEN);
+                        path = search_str_ptr;
+                        if(path[0] == '1')
+                        {
+                            temp_run_time_config.interimLog = TRUE;
+                        }
+                        else
+                        {
+                            temp_run_time_config.interimLog = FALSE;
+                        }
+                    }
                     search_str_ptr = NULL;
                 }
                 APIFree(temp_path);
@@ -417,7 +501,7 @@ NATEXPORT void NATCALL NATDROID_natGetRebootRunTimeConfig(NatEnv* env, jclass th
         }
         else
         {
-            printf("GK: error opening in file\n");
+            printf("GK: error opening in file, %s\n", RUNTIME_REBOOT_INI_FILE);
             perror("ERROR: ");
         }
         jni_run_time_config = (JNI_RUN_TIME_CONFIG_OBJREF)NAT_GET_OBJREF(env, jObjRunTimeConfig);
@@ -429,6 +513,8 @@ NATEXPORT void NATCALL NATDROID_natGetRebootRunTimeConfig(NatEnv* env, jclass th
             NAT_SET_BOOLEAN(env, jni_run_time_config, rebootFlag, temp_run_time_config.rebootFlag);
             NAT_SET_BOOLEAN(env, jni_run_time_config, prevState, temp_run_time_config.prevState);
             NAT_SET_INT(env, jni_run_time_config, sResult, temp_run_time_config.sResult);
+            NAT_SET_INT(env, jni_run_time_config, fwLog, temp_run_time_config.fwLog);
+            NAT_SET_INT(env, jni_run_time_config, interimLog, temp_run_time_config.interimLog);
         }
     }
 
@@ -583,7 +669,7 @@ NATEXPORT void NATCALL NATDROID_natGetVectorRunTimeConfig(NatEnv* env, jclass th
         }
         else
         {
-            printf("GK: error opening in file\n");
+            printf("GK: error opening in file, %s\n", RUNTIME_REBOOT_INI_FILE);
             perror("ERROR: ");
         }
         jni_run_time_config = (JNI_RUN_TIME_CONFIG_OBJREF)NAT_GET_OBJREF(env, jObjRunTimeConfig);

@@ -215,6 +215,9 @@ public class TestApp extends CoreApp {
 		droidConfiguration.setLogger(frameWorkLogger);
 		byte tranportStreamType = -1;
 
+		droidConfiguration.setFwLog(runTimeConfig.getFwLog());
+		droidConfiguration.setInterimLog(runTimeConfig.getInterimLog());
+
 		try {
 			SI_MGR = SIManager.getInstance();
 			TP_SRM_MGR = TransportStreamManager.getInstance();

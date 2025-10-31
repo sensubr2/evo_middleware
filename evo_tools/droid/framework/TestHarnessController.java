@@ -162,7 +162,8 @@ public class TestHarnessController extends AsyncController {
         if (droidConfiguration.getLogger() != null)
             TestLog.setLogger(droidConfiguration.getLogger());
 
-		TestLog.setFWLogOn(false);
+		TestLog.setFWLogOn(droidConfiguration.getFwLog());
+		TestLog.setInterimLog(droidConfiguration.getInterimLog());
 		TestLog.setDebugOn(true);
 		resultAggregator = ResultAggregator.getInstance();
 

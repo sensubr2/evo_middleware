@@ -32,6 +32,7 @@
 #define MAX_LOG_COUNT	  (10000)
 #define LOG_HEADER_LENGTH  (100)
 #define LOG_BUFFER_LENGTH  (512)
+#define MAX_FILE_SIZE      (128 * 1024)
 
 static char *f_log_buffer = NULL;
 static char *f_log_buffer_write = NULL; 
@@ -59,7 +60,7 @@ STATUS APIDroidLogMessenger_Init(int stream, int cacheSize, char* fileName, BOOL
 				
 				if (-1 == cacheSize)
 				{
-					f_log_buffer_size = 60*1024;
+					f_log_buffer_size = MAX_FILE_SIZE;
 				}
 				else
 				{
@@ -83,11 +84,20 @@ STATUS APIDroidLogMessenger_Init(int stream, int cacheSize, char* fileName, BOOL
                         }
                         else
                         {
-				   		/*open the file and cache the handle*/
-						f_fileHandle = fopen(fileName ,"w+");
-				   }				   
-                    }                   
-				    status = 0;				
+                            /*open the file and cache the handle*/
+                            f_fileHandle = fopen(fileName, "w+");
+                        }
+                        if (NULL != f_fileHandle)
+                        {
+                            if (chmod(fileName, 0644) != 0)
+                            {
+                                perror("chmod failed");
+                            }
+                            // Line-buffered mode (Output is flushed whenever a newline ('\n') is written.)
+                            setvbuf(f_fileHandle, NULL, _IOLBF, 0);
+                        }
+                    }
+				    status = 0;
 				}
 				break;
 			default:
@@ -117,7 +127,12 @@ void APIDroidLogMessenger_Write(int stream)
 		    case STREAM_FILE:
 				/*write to file*/
 				if(f_fileHandle)
-				      fprintf(f_fileHandle, f_log_buffer);		
+                {
+                    fprintf(f_fileHandle, f_log_buffer);
+                    /* to  support both file and terminal logging*/
+                    printf(f_log_buffer);
+                    fflush(stdout);
+                }
 			break;
 
 		    default:
@@ -279,6 +294,7 @@ void APIDroidLogMessenger_Log(int stream, UBYTE* msg)
 				/* to  support both file and terminal logging*/
 				printf(msg);
 				printf("\n");
+				fflush(stdout);
             }
 			break;
 		default:

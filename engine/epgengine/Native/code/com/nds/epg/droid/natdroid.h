@@ -41,6 +41,8 @@ typedef struct
     jint            fCount;
     jint            eCount;
     jint        prevState;
+    jint        fwLog;
+    jint        interimLog;
     jboolean    rebootFlag;
 } JNI_RUN_TIME_CONFIG;
 #ifndef FEATURE_STANDARD_JNI

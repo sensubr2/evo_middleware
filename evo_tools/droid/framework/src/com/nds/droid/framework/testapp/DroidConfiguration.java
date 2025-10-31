@@ -60,6 +60,8 @@ public class DroidConfiguration {
    private int testCaseCount = 0;
     private int sequenceCount = 0;
    private boolean rebootFlag = false;
+   private boolean fwLog = false;
+   private boolean interimLog = false;
 
 
     /**
@@ -248,4 +250,31 @@ public class DroidConfiguration {
         return memoryAnalyser;
     }
 
+    /**
+     * @param fwLog the fwLog to set
+     */
+    public void setFwLog(boolean fwLog) {
+        this.fwLog = fwLog;
+    }
+
+    /**
+     * @return the fwLog
+     */
+    public boolean getFwLog() {
+        return this.fwLog;
+    }
+
+    /**
+     * @param interimLog the interimLog to set
+     */
+    public void setInterimLog(boolean interimLog) {
+        this.interimLog = interimLog;
+    }
+
+    /**
+     * @return the interimLog
+     */
+    public boolean getInterimLog() {
+        return this.interimLog;
+    }
 }

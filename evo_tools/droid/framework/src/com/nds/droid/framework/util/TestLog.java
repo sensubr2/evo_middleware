@@ -63,6 +63,9 @@ public class TestLog {
 	/** Enable/Disable log */
 	public static boolean logOn = false;
 
+	/** Enable/Disable intermediate log messages */
+	public static boolean interimLogOn = false;
+
 	private static int cacheSize = 0;
 
 	public static boolean isInitialized() {
@@ -139,7 +142,15 @@ public class TestLog {
 			logString = new LogString(tempString, LogString.INFOLOG);
 			if (logString != null) {
 				try {
-					resultLogs.addElement(logString);
+					if (interimLogOn) {
+						if (logger != null) {
+							logger.log(logString.getLogString());
+						} else {
+							TestLog.fwLog("Logger is null, cannot log interim message.");
+						}
+					} else {
+						resultLogs.addElement(logString);
+					}
 				} catch (Exception e) {
 					TestLog.fwLog("Got exception");
 					e.printStackTrace();
@@ -244,5 +255,8 @@ public class TestLog {
 		}
 	}
 
+    public static void setInterimLog(boolean interimLogOn) {
+        TestLog.interimLogOn = interimLogOn;
+    }
 }
 

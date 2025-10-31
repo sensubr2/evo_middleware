@@ -43,6 +43,8 @@ public class RunTimeConfig {
     private int fCount = 0;
     private int eCount = 0;
     private int prevState = 0;
+    private int fwLog = 0;
+    private int interimLog = 0;
     private boolean rebootFlag = false;
 
     public void getRunTimeConfig() {
@@ -325,7 +327,23 @@ public class RunTimeConfig {
     public int getPreviousState () {
         return prevState;
     }
-    
+
+    /**
+     * to get Framework log enabled status
+     * @return the fwLog
+     */
+    public boolean getFwLog() {
+        return (fwLog == 1) ? true : false;
+    }
+
+    /**
+     * to get Intermediate log enabled status
+     * @return the interimLog
+     */
+    public boolean getInterimLog() {
+        return (interimLog == 1) ? true : false;
+    }
+
     private static native void natGetRunTimeConfig(RunTimeConfig runTimeConfig);
     private static native void natWriteRunTimeConfig(RunTimeConfig runTimeConfig);
     private static native void natGetRebootRunTimeConfig(RunTimeConfig runTimeConfig);
