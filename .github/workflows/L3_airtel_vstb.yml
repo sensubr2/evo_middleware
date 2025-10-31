@@ -1,0 +1,294 @@
+name: L3 Airtel vSTB
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Git commit SHA to build (optional)'
+        required: false
+        type: string
+      pr_number:
+        description: 'PR number (optional)'
+        required: false
+        type: number
+  workflow_call:
+    inputs:
+      pr_number:
+        description: 'The PR number'
+        required: true
+        type: string
+      commit_sha:
+        description: 'The commit SHA of the PR head'
+        required: true
+        type: string
+env:
+  SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
+  NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
+  WF_NAME_SAFE: "L3_Airtel"
+  PR_NUMBER: ${{ inputs.pr_number }}
+  COMMIT_SHA: ${{ inputs.commit_sha }}          
+  RUN_NUMBER: "${{ github.run_number }}_${{ github.run_attempt }}"
+
+jobs:
+  build-test:
+    name: ${{ matrix.name }}
+    runs-on:
+      group: CICD 
+    environment: VSTB_HOST
+    concurrency:
+      group: L3-Airtel-vSTB-${{ inputs.pr_number || github.ref }}-${{ matrix.name }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: vSTB_Skyworth_Mstar_HEVC, project: Airtel, type: Zapper, repo_branch: bharti, command: "./make_evo", target: bizskm1_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_Dixon_Mstar_HEVC, project: Airtel, type: Zapper, repo_branch: bharti, command: "./make_evo", target: bizdim1_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_Huawei_7358, project: Airtel, type: Zapper, repo_branch: bharti, command: "./make_evo", target: bizhwb1_v, extra_params: "MAKE=/usr/bin/make" }
+          - { name: vSTB_Skyworth_SD, project: Airtel, type: Zapper, repo_branch: bharti, command: "./make_evo", target: bizskb1_v, extra_params: "MAKE=/usr/bin/make" }
+
+    steps:    
+      - name: Prepare Project
+        id: prep        
+        run: |
+          $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
+        
+      - name: Build ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
+        run: |
+          build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
+          logfile="${{ matrix.target }}_droid.log"          
+          $SCRIPT_DIR/build.sh "$(pwd)" "$build_cmd" "$logfile" || {
+            echo "BUILD_FAILED" > build_status.txt
+            exit 1
+          }
+          echo "BUILD_PASSED" > build_status.txt
+
+      - name: Upload Build Image
+        working-directory: ${{ matrix.name }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
+
+          sudo -u evogen mkdir -p "$FILE_PATH"
+
+          FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
+
+          if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+            SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          else
+            SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          fi
+          sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
+
+      - name: Test ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
+        run: |
+          set +e   # allow non-zero exit codes, we will handle them manually
+
+          TYPE="${{ matrix.type }}"
+          TARGET="${{ matrix.target }}"
+          PROJECT="${{ matrix.project }}"
+          HOST="${{ secrets.VSTB_HOST }}"
+          PASS="${{ secrets.VSTB_PASSWORD }}"
+          max_retries=3
+          attempt=1
+
+          while [ $attempt -le $max_retries ]; do
+            echo "Attempt $attempt..."
+            if [ "$TYPE" = "PVR" ]; then  
+              $SCRIPT_DIR/pvr_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+            else              
+              $SCRIPT_DIR/zapper_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+            fi
+            status=$?
+            echo "Status: $status"
+            if [ $status -eq 0 ]; then
+              echo "Success on attempt $attempt"
+              exit 0
+            elif [ $status -eq 85 ]; then
+              echo "Retry condition met (exit 85)"
+              attempt=$((attempt + 1))
+              sleep 10
+              continue
+            elif [ $status -eq 84 ]; then
+              echo "Retry condition met (exit 84)  vSTB unavailable, waiting longer"
+              attempt=$((attempt + 1))
+              sleep 480   # 8 minutes
+              continue            
+            else
+              echo "Failed with exit code $status (not retryable)"
+              exit 0
+            fi
+          done
+          echo "Max retries reached, failing..."
+          exit 0
+        env:
+          EXTRA_PARAMS: ${{ matrix.extra_params }}     
+
+      - name: Upload Test Report 
+        working-directory: ${{ matrix.name }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
+          REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"
+          TEST_LOG="./$BUILD_ID/imagelog.txt"
+
+          if [ -s "$TEST_LOG" ]; then
+            sudo -u evogen cp "$TEST_LOG" "$FILE_PATH/"
+          fi
+          if [ -s "$REPORT_FILE" ]; then
+            sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/"
+            echo "Test report uploaded to $FILE_PATH"
+            # Extract Test Pass Fail and Error counts
+            total_case=$(grep -oP 'TotalTestCaseCount="\K[0-9]+' "$REPORT_FILE")
+            total_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$REPORT_FILE")
+            total_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$REPORT_FILE")
+            total_error=$(grep -oP 'TotalErrorCount="\K[0-9]+' "$REPORT_FILE")
+
+            failure_details=""
+            if [ "$total_fail" -gt 0 ] || [ "$total_error" -gt 0 ]; then
+              echo "Testcases failed inside test job => TEST_UNSTABLE"
+              echo "TEST_UNSTABLE $total_case $total_fail $total_error" > test_status.txt
+              # Extract failure details
+              awk '
+                /<TestCase name=/ {
+                  in_test_case=1
+                  tc_name=$0
+                  sub(/.*name="/, "", tc_name)
+                  sub(/".*/, "", tc_name)
+                  failed_sequences=""
+                  is_failed=0
+                }
+ 
+                # Match <Result>Fail (possibly with spaces/newlines)
+                in_test_case && /<Result>[[:space:]]*Fail[[:space:]]*/ { is_failed=1 }
+ 
+                # Match <Sequence ... result=" Fail" or result="fail"
+                in_test_case && /<Sequence/ && /result=/ {
+                  if ($0 ~ /result=["'\''][[:space:]]*[Ff]ail["'\'']/) {
+                    seq_name=$0
+                    sub(/.*name="/, "", seq_name)
+                    sub(/".*/, "", seq_name)
+                    failed_sequences = (failed_sequences == "" ? seq_name : failed_sequences ", " seq_name)
+                  }
+                }
+ 
+                /<\/TestCase>/ {
+                  if (is_failed) { print "• " tc_name " : " failed_sequences }
+                  in_test_case=0
+                }
+              ' "$REPORT_FILE" | tr '\n' ';' > failure_details.txt
+              exit 1
+            else
+              echo "TEST_PASSED $total_case $total_pass 0 0" > test_status.txt
+              # Create an empty failure details file for passed tests
+              echo "N/A" > failure_details.txt
+            fi
+          else
+            echo "DroidStreamFile.xml missing or empty — marking Test job as failed"
+            echo "TEST_FAILED" > test_status.txt
+            exit 1
+          fi
+
+      - name: Write job summary
+        working-directory: ${{ matrix.name }}
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+
+          sudo -u evogen mkdir -p "$FILE_PATH"
+
+          build_result="❓ Unknown"
+          test_status="❓ Unknown"
+          test_total="-"
+          test_pass="-"
+          test_fail="-"
+          test_error="-"
+          failure_details="-"
+
+          if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
+            build_result="✅ Passed"
+          elif grep -q "BUILD_FAILED" build_status.txt 2>/dev/null; then
+            build_result="❌ Failed"
+          fi
+
+          if grep -q "TEST_PASSED" test_status.txt 2>/dev/null; then
+            read _ total_case total_pass total_fail total_error < test_status.txt
+            test_status="✅ Passed"
+            test_total="$total_case"
+            test_pass="$total_pass"
+            test_fail="$total_fail"
+            test_error="$total_error"
+          elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
+            test_status="❌ Failed"
+          elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
+            read _ total_case total_fail total_error < test_status.txt
+            test_status="⚠️ Unstable"
+            test_total="$total_case"
+            test_pass="-"
+            test_fail="$total_fail"
+            test_error="$total_error"
+            failure_details=$(cat failure_details.txt)
+          fi
+
+          if [ "$JOB_STATUS" = "cancelled" ]; then
+            build_result="🟡 Cancelled"
+            test_status="🟡 Cancelled"
+            test_total="-"
+            test_pass="-"
+            test_fail="-"
+            test_error="-"
+            failure_details="Cancelled"
+          fi 
+
+          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|$test_error|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
+
+      - name: Clean workspace
+        if: always()
+        run: |
+          echo "Cleaning workspace..."
+          rm -rf "${{ github.workspace }}"/*
+
+  Report:
+    name: Report
+    needs: [build-test]   
+    runs-on: 
+      group: CICD
+    if: always()
+    steps:
+      - name: Collect results
+        env:
+          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
+        run: |          
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+
+          # Header row
+          echo "| Project | Type | Name | Build | Test | Total | Pass | Fail | Error | Failure Details |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|------|------|-------|------|-------|------|------|-------|-----------------|" >> $GITHUB_STEP_SUMMARY
+          
+          # Create markdown report for PR comment
+          cat > /tmp/report.md << 'EOF'
+          ### 📊 L3 Airtel vSTB Test Report
+
+          | Project | Type | Name | Build | Test | Total | Pass | Fail | Error | Failure Details |
+          |---------|------|------|-------|------|-------|------|------|-------|-----------------|
+          EOF
+
+          # Merge all result files into one table
+          for f in "$FILE_PATH"/result_*.csv; do
+            while IFS='|' read -r project type name build test_status test_total test_pass test_fail test_error details; do
+              echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | $test_error | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
+              echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | $test_error | ${details//\"/} |" | sed 's/;/<br>/g' >> /tmp/report.md
+            done < "$f"
+          done
+          
+          # Post comment to PR if pr_number is provided
+          if [ -n "${{ inputs.pr_number }}" ]; then
+            COMMENT_BODY=$(cat /tmp/report.md | jq -Rs .)
+            curl -X POST \
+              -H "Authorization: token ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github.v3+json" \
+              https://api.github.com/repos/${{ github.repository }}/issues/${{ inputs.pr_number }}/comments \
+              -d "{\"body\": ${COMMENT_BODY}}"
+          fi

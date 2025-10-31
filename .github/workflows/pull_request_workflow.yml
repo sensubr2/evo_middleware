@@ -121,11 +121,29 @@ jobs:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
     secrets: inherit
+
+  L3_Beinc:
+    name: L3_Beinc
+    uses: ./.github/workflows/L3_beinc.yml
+    if: ${{ !github.event.pull_request.draft }}
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      commit_sha: ${{ github.event.pull_request.head.sha }}
+    secrets: inherit
+
+  L3_Airtel:
+    name: L3_Airtel
+    uses: ./.github/workflows/L3_airtel.yml
+    if: ${{ !github.event.pull_request.draft }}
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      commit_sha: ${{ github.event.pull_request.head.sha }}
+    secrets: inherit
  
   L3:
     name: L3
     runs-on: EngIT
-    needs: [L3_Tataplay, L3_Bein]
+    needs: [L3_Tataplay, L3_Bein, L3_Beinc, L3_Airtel]
     if: always() && !github.event.pull_request.draft
     steps:
       - name: Checkout code to access scripts

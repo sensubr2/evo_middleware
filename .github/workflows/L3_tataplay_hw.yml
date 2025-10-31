@@ -36,6 +36,9 @@ jobs:
     runs-on: 
       group: CICD_HW
     environment: HW_HOST
+    concurrency:
+      group: L3-Tataplay-HW-${{ inputs.pr_number || github.ref }}-${{ matrix.name }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -155,7 +158,7 @@ jobs:
               ' "$REPORT_FILE" | tr '\n' ';' > failure_details.txt
               exit 1
             else
-              echo "TEST_PASSED $total_pass" > test_status.txt
+              echo "TEST_PASSED $total_case $total_pass 0 0" > test_status.txt
               # Create an empty failure details file for passed tests
               echo "N/A" > failure_details.txt
             fi
@@ -175,7 +178,11 @@ jobs:
           sudo -u evogen mkdir -p "$FILE_PATH"
 
           build_result="❓ Unknown"
-          test_result="❓ Unknown"
+          test_status="❓ Unknown"
+          test_total="-"
+          test_pass="-"
+          test_fail="-"
+          test_error="-"
           failure_details="-"
 
           if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
@@ -185,22 +192,35 @@ jobs:
           fi
 
           if grep -q "TEST_PASSED" test_status.txt 2>/dev/null; then
-            test_result="✅ Passed"
+            read _ total_case total_pass total_fail total_error < test_status.txt
+            test_status="✅ Passed"
+            test_total="$total_case"
+            test_pass="$total_pass"
+            test_fail="$total_fail"
+            test_error="$total_error"
           elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
-            test_result="❌ Failed"
+            test_status="❌ Failed"
           elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
             read _ total_case total_fail total_error < test_status.txt
-            test_result="⚠️ Unstable (Total: $total_case, Fail: $total_fail, Error: $total_error)" # NOSONAR
+            test_status="⚠️ Unstable"
+            test_total="$total_case"
+            test_pass="-"
+            test_fail="$total_fail"
+            test_error="$total_error"
             failure_details=$(cat failure_details.txt)
           fi
 
           if [ "$JOB_STATUS" = "cancelled" ]; then
             build_result="🟡 Cancelled"
-            test_result="🟡 Cancelled"
+            test_status="🟡 Cancelled"
+            test_total="-"
+            test_pass="-"
+            test_fail="-"
+            test_error="-"
             failure_details="Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_result|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
+          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|$test_error|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
 
       - name: Clean workspace
         if: always()
@@ -222,22 +242,22 @@ jobs:
           FILE_PATH="$NFS_PATH/${GITHUB_WORKFLOW}_${GITHUB_RUN_ID}"
 
           # Header row
-          echo "| Project | Type | Name | Build | Test | Failure Details |" >> $GITHUB_STEP_SUMMARY
-          echo "|---------|------|------|-------|------|-----------------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Project | Type | Name | Build | Test | Total | Pass | Fail | Error | Failure Details |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|------|------|-------|------|-------|------|------|-------|-----------------|" >> $GITHUB_STEP_SUMMARY
           
           # Create markdown report for PR comment
           cat > /tmp/report.md << 'EOF'
           ### 📊 L3 Tataplay HW Test Report
 
-          | Project | Type | Name | Build | Test | Failure Details |
-          |---------|------|------|-------|------|-----------------|
+          | Project | Type | Name | Build | Test | Total | Pass | Fail | Error | Failure Details |
+          |---------|------|------|-------|------|-------|------|------|-------|-----------------|
           EOF
 
           # Merge all result files into one table
           for f in "$FILE_PATH"/result_*.csv; do
-            while IFS='|' read -r project type name build test details; do
-              echo "| $project | $type | $name | $build | $test | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
-              echo "| $project | $type | $name | $build | $test | ${details//\"/} |" | sed 's/;/<br>/g' >> /tmp/report.md
+            while IFS='|' read -r project type name build test_status test_total test_pass test_fail test_error details; do
+              echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | $test_error | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
+              echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | $test_error | ${details//\"/} |" | sed 's/;/<br>/g' >> /tmp/report.md
             done < "$f"
           done
           

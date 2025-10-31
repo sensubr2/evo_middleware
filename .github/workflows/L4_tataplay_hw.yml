@@ -28,8 +28,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+           - { check_name: "ZapHD_Panna_HEVC",    job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Panna_tszthm1_HEVC" }
            - { check_name: "ZapHD_Phoenix3_HEVC", job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Phoenix3_tszskm3_HEVC" }
-           - { check_name: "ZapHD_T51_HEVC",      job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_T51_tszhub1_HEVC" }
+           - { check_name: "ZapHD_Ivy_HEVC",      job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Ivy_tszskm4_HEVC" }
+           - { check_name: "ZapHD_Jupiter_HEVC",  job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Jupiter_tszths1_HEVC" }
+           - { check_name: "PVRHD_Leo",           job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_PVRHD_Leo_tsppb2" }
     permissions:
       contents: read
       statuses: write
