@@ -260,39 +260,98 @@ jobs:
       group: CICD
     if: always()
     steps:
+      - name: Checkout code to access scripts
+        uses: actions/checkout@v4
+        
       - name: Collect results
         env:
           GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
         run: |          
           FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
 
-          # Header row
+          # Header row for step summary
           echo "| Project | Type | Name | Build | Test | Total | Pass | Fail | Error | Failure Details |" >> $GITHUB_STEP_SUMMARY
           echo "|---------|------|------|-------|------|-------|------|------|-------|-----------------|" >> $GITHUB_STEP_SUMMARY
           
-          # Create markdown report for PR comment
-          cat > /tmp/report.md << 'EOF'
-          ### 📊 L3 Bein vSTB Test Report
+          # Initialize counters for executive summary
+          total_targets=0
+          total_tests=0
+          total_passed=0
+          total_failed=0
+          total_errors=0
 
-          | Project | Type | Name | Build | Test | Total | Pass | Fail | Error | Failure Details |
-          |---------|------|------|-------|------|-------|------|------|-------|-----------------|
-          EOF
-
-          # Merge all result files into one table
+          # Merge all result files into one table and calculate totals
           for f in "$FILE_PATH"/result_*.csv; do
-            while IFS='|' read -r project type name build test_status test_total test_pass test_fail test_error details; do
-              echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | $test_error | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
-              echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | $test_error | ${details//\"/} |" | sed 's/;/<br>/g' >> /tmp/report.md
-            done < "$f"
+            if [ -f "$f" ]; then
+              while IFS='|' read -r project type name build test_status test_total test_pass test_fail test_error details; do
+                echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | $test_error | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
+                
+                # Count targets and aggregate test results
+                ((total_targets++)) || true
+                if [[ "$test_total" =~ ^[0-9]+$ ]]; then
+                  ((total_tests += test_total)) || true
+                  ((total_passed += test_pass)) || true
+                  ((total_failed += test_fail)) || true
+                  ((total_errors += test_error)) || true
+                fi
+              done < "$f"
+            fi
           done
           
-          # Post comment to PR if pr_number is provided
-          if [ -n "${{ inputs.pr_number }}" ]; then
-            COMMENT_BODY=$(cat /tmp/report.md | jq -Rs .)
-            curl -X POST \
-              -H "Authorization: token ${GITHUB_TOKEN}" \
-              -H "Accept: application/vnd.github.v3+json" \
-              https://api.github.com/repos/${{ github.repository }}/issues/${{ inputs.pr_number }}/comments \
-              -d "{\"body\": ${COMMENT_BODY}}"
+          # Calculate pass percentage
+          if [ $total_tests -gt 0 ]; then
+            pass_pct=$(awk "BEGIN {printf \"%.0f\", ($total_passed / $total_tests) * 100}")
+          else
+            pass_pct=0
           fi
+          
+          # Determine status emoji
+          if [ $pass_pct -ge 95 ]; then
+            status_emoji="🟢"
+          elif [ $pass_pct -ge 80 ]; then
+            status_emoji="🟡"
+          elif [ $pass_pct -ge 60 ]; then
+            status_emoji="🟠"
+          else
+            status_emoji="🔴"
+          fi
+      
+      - name: Generate CSV summary for consolidation
+        run: |
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+          
+          # Create summary CSV in the format expected by consolidate_reports.py
+          mkdir -p /tmp/summary
+          cat > /tmp/summary/bein_vstb_summary.csv << 'CSV_HEADER'
+          Project,Target Type,Target Name,Build,Total,Passed,Failed,Errors,Pass %,Fail %
+          CSV_HEADER
+          
+          # Process each result file
+          for f in "$FILE_PATH"/result_*.csv; do
+            if [ -f "$f" ]; then
+              while IFS='|' read -r project type name build test_status test_total test_pass test_fail test_error details; do
+                # Only include rows with valid test data
+                if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
+                  # Calculate percentages
+                  if [ "$test_total" -gt 0 ]; then
+                    pass_pct=$(awk "BEGIN {printf \"%.2f\", ($test_pass / $test_total) * 100}")
+                    fail_pct=$(awk "BEGIN {printf \"%.2f\", ($test_fail / $test_total) * 100}")
+                  else
+                    pass_pct="0.00"
+                    fail_pct="0.00"
+                  fi
+                  echo "$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$test_error,$pass_pct%,$fail_pct%" >> /tmp/summary/bein_vstb_summary.csv
+                fi
+              done < "$f"
+            fi
+          done
+      
+      - name: Upload summary artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l3-bein-vstb-reports
+          path: /tmp/summary/*.csv
+          if-no-files-found: ignore
+
 

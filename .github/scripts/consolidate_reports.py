@@ -1,9 +1,21 @@
 import sys
 import pandas as pd
 from pathlib import Path
+from collections import defaultdict
 
-def main(artifacts_dir):
-    """Finds all summary CSVs, consolidates them, and prints a new markdown table."""
+def get_status_emoji(pass_pct):
+    """Returns an emoji based on pass percentage."""
+    if pass_pct >= 95:
+        return "🟢"  # Green circle - excellent
+    elif pass_pct >= 80:
+        return "🟡"  # Yellow circle - good
+    elif pass_pct >= 60:
+        return "🟠"  # Orange circle - concerning
+    else:
+        return "🔴"  # Red circle - critical
+
+def main(artifacts_dir, exclude_executive=False):
+    """Finds all summary CSVs, consolidates them, and prints a new markdown table with enhanced summary."""
     all_dfs = []
     
     # Find and parse all summary CSV files
@@ -27,6 +39,10 @@ def main(artifacts_dir):
     numeric_cols = ['Total', 'Passed', 'Failed', 'Errors']
     for col in numeric_cols:
         combined_df[col] = pd.to_numeric(combined_df[col], errors='coerce').fillna(0).astype(int)
+    
+    # Check if Build column exists, if not add it with default value
+    if 'Build' not in combined_df.columns:
+        combined_df['Build'] = '-'
 
     # Sort the data for grouped display
     combined_df.sort_values(by=['Project', 'Target Type', 'Target Name'], inplace=True)
@@ -38,17 +54,102 @@ def main(artifacts_dir):
     if grand_total['Total'] > 0:
         pass_pct = round((grand_total['Passed'] / grand_total['Total']) * 100)
         # Fail % is based on Failures only, not Failures + Errors
-        fail_pct = round((grand_total['Failed'] / grand_total['Total']) * 100) 
+        fail_pct = round((grand_total['Failed'] / grand_total['Total']) * 100)
+        error_pct = round((grand_total['Errors'] / grand_total['Total']) * 100)
     else:
         pass_pct = 0
         fail_pct = 0
+        error_pct = 0
 
-    # --- Generate the new markdown table ---
-    markdown_lines = [
-        "### Consolidated L3 Test Summary",
-        "| Project | Target Type | Target Name | Total | Passed | Failed | Errors | Pass % | Fail % |",
-        "|:---|:---|:---|---:|---:|---:|---:|---:|---:|"
-    ]
+    # Calculate aggregated statistics by project and target type
+    agg_by_project = defaultdict(lambda: {'targets': 0, 'Total': 0, 'Passed': 0, 'Failed': 0, 'Errors': 0})
+    agg_by_type = defaultdict(lambda: {'targets': 0, 'Total': 0, 'Passed': 0, 'Failed': 0, 'Errors': 0})
+    agg_by_project_type = defaultdict(lambda: defaultdict(lambda: {'targets': 0, 'Total': 0, 'Passed': 0, 'Failed': 0, 'Errors': 0}))
+    
+    for _, row in combined_df.iterrows():
+        project = row['Project']
+        target_type = row['Target Type']
+        
+        agg_by_project[project]['targets'] += 1
+        agg_by_project[project]['Total'] += row['Total']
+        agg_by_project[project]['Passed'] += row['Passed']
+        agg_by_project[project]['Failed'] += row['Failed']
+        agg_by_project[project]['Errors'] += row['Errors']
+        
+        agg_by_type[target_type]['targets'] += 1
+        agg_by_type[target_type]['Total'] += row['Total']
+        agg_by_type[target_type]['Passed'] += row['Passed']
+        agg_by_type[target_type]['Failed'] += row['Failed']
+        agg_by_type[target_type]['Errors'] += row['Errors']
+        
+        # Aggregate by project and target type combination
+        agg_by_project_type[project][target_type]['targets'] += 1
+        agg_by_project_type[project][target_type]['Total'] += row['Total']
+        agg_by_project_type[project][target_type]['Passed'] += row['Passed']
+        agg_by_project_type[project][target_type]['Failed'] += row['Failed']
+        agg_by_project_type[project][target_type]['Errors'] += row['Errors']
+
+    markdown_lines = ["### Consolidated L3 Test Summary", ""]
+    
+    # --- Generate Executive Summary (only if not excluded) ---
+    if not exclude_executive:
+        status_emoji = get_status_emoji(pass_pct)
+        markdown_lines.extend([
+            f"#### {status_emoji} Executive Summary",
+            "",
+            f"- **Overall Status:** {status_emoji} {pass_pct}% Pass Rate",
+            f"- **Total Targets Tested:** {len(combined_df)}",
+            f"- **Total Test Cases:** {grand_total['Total']}",
+            f"- **Passed:** ✅ {grand_total['Passed']} ({pass_pct}%)",
+            f"- **Failed:** ❌ {grand_total['Failed']} ({fail_pct}%)",
+            f"- **Errors:** ⚠️ {grand_total['Errors']} ({error_pct}%)",
+            ""
+        ])
+
+    # --- Generate Summary by Project ---
+    markdown_lines.extend([
+        "#### 📊 Summary by Project",
+        "",
+        "| Project | Targets | Total Tests | Passed | Failed | Errors | Pass % |",
+        "|:--------|--------:|------------:|-------:|-------:|-------:|-------:|"
+    ])
+    
+    for project in sorted(agg_by_project.keys()):
+        data = agg_by_project[project]
+        proj_pass_pct = round((data['Passed'] / data['Total']) * 100) if data['Total'] > 0 else 0
+        emoji = get_status_emoji(proj_pass_pct)
+        line = (f"| {emoji} **{project}** | {data['targets']} | {data['Total']} | "
+                f"{data['Passed']} | {data['Failed']} | {data['Errors']} | {proj_pass_pct}% |")
+        markdown_lines.append(line)
+    
+    markdown_lines.append("")
+
+    # --- Generate Summary by Target Type with Project breakdown ---
+    markdown_lines.extend([
+        "#### 🎯 Summary by Target Type",
+        "",
+        "| Project | Target Type | Targets | Total Tests | Passed | Failed | Errors | Pass % |",
+        "|:--------|:------------|--------:|------------:|-------:|-------:|-------:|-------:|"
+    ])
+    
+    for project in sorted(agg_by_project_type.keys()):
+        for target_type in sorted(agg_by_project_type[project].keys()):
+            data = agg_by_project_type[project][target_type]
+            type_pass_pct = round((data['Passed'] / data['Total']) * 100) if data['Total'] > 0 else 0
+            emoji = get_status_emoji(type_pass_pct)
+            line = (f"| **{project}** | {emoji} {target_type} | {data['targets']} | {data['Total']} | "
+                    f"{data['Passed']} | {data['Failed']} | {data['Errors']} | {type_pass_pct}% |")
+            markdown_lines.append(line)
+    
+    markdown_lines.extend(["", "---", ""])
+
+    # --- Generate detailed results table ---
+    markdown_lines.extend([
+        "#### 📋 Detailed Results",
+        "",
+        "| Project | Target Type | Target Name | Build | Total | Passed | Failed | Errors | Pass % | Fail % |",
+        "|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|"
+    ])
     
     last_project, last_target_type = "", ""
     for _, row in combined_df.iterrows():
@@ -60,8 +161,10 @@ def main(artifacts_dir):
         # Recalculate percentages for display
         row_pass_pct = round(float(row['Pass %'].strip('%'))) if isinstance(row['Pass %'], str) else round(row['Pass %'])
         row_fail_pct = round(float(row['Fail %'].strip('%'))) if isinstance(row['Fail %'], str) else round(row['Fail %'])
+        
+        build_state = row.get('Build', '-')
 
-        line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | "
+        line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
                 f"{row['Total']} | {row['Passed']} | {row['Failed']} | {row['Errors']} | "
                 f"{row_pass_pct}% | {row_fail_pct}% |")
         markdown_lines.append(line)
@@ -69,7 +172,7 @@ def main(artifacts_dir):
         last_project, last_target_type = project, target_type
 
     # Add Grand Total row
-    total_line = (f"| **Grand Total** | | | **{grand_total['Total']}** | "
+    total_line = (f"| **Grand Total** | | | | **{grand_total['Total']}** | "
                   f"**{grand_total['Passed']}** | **{grand_total['Failed']}** | "
                   f"**{grand_total['Errors']}** | **{pass_pct}%** | **{fail_pct}%** |")
     markdown_lines.append(total_line)
@@ -77,7 +180,9 @@ def main(artifacts_dir):
     print("\n".join(markdown_lines))
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("Usage: python consolidate_reports.py <artifacts_directory>", file=sys.stderr)
+    if len(sys.argv) < 2:
+        print("Usage: python consolidate_reports.py <artifacts_directory> [--exclude-executive]", file=sys.stderr)
         sys.exit(1)
-    main(sys.argv[1])
+    
+    exclude_exec = '--exclude-executive' in sys.argv
+    main(sys.argv[1], exclude_executive=exclude_exec)

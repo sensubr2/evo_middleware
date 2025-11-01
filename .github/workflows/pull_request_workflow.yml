@@ -159,9 +159,28 @@ jobs:
 
       - name: Generate and Post Consolidated Summary
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          # This script finds all summary CSVs, combines them, and prints a new master summary table
-          python3 .github/scripts/consolidate_reports.py artifacts >> $GITHUB_STEP_SUMMARY
+          # Generate the full consolidated summary for step summary
+          python3 .github/scripts/consolidate_reports.py artifacts > /tmp/l3_summary_full.md
+          
+          # Generate consolidated summary without executive section for PR comment
+          python3 .github/scripts/consolidate_reports.py artifacts --exclude-executive > /tmp/l3_summary_pr.md
+          
+          # Post full summary to GitHub Step Summary
+          cat /tmp/l3_summary_full.md >> $GITHUB_STEP_SUMMARY
+          
+          # Post summary without executive section as PR comment
+          if [ -n "$PR_NUMBER" ]; then
+            COMMENT_BODY=$(cat /tmp/l3_summary_pr.md | jq -Rs .)
+            curl -X POST \
+              -H "Authorization: token ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github.v3+json" \
+              https://api.github.com/repos/${{ github.repository }}/issues/${PR_NUMBER}/comments \
+              -d "{\"body\": ${COMMENT_BODY}}"
+          fi
 
       - name: Upload all CSV reports
         uses: actions/upload-artifact@v4
@@ -218,6 +237,129 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.9'
+      
+      - name: Generate and Post L4 Summary
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          python3 - <<'EOF'
+          import json, sys, os
+          
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          
+          # Count statuses
+          total_jobs = len(needs_context)
+          success_jobs = sum(1 for j, d in needs_context.items() if d.get("result") == "success")
+          failed_jobs = [j for j, d in needs_context.items() if d.get("result") == "failure"]
+          cancelled_jobs = [j for j, d in needs_context.items() if d.get("result") == "cancelled"]
+          skipped_jobs = [j for j, d in needs_context.items() if d.get("result") == "skipped"]
+          
+          # Calculate pass percentage
+          pass_pct = round((success_jobs / total_jobs) * 100) if total_jobs > 0 else 0
+          
+          # Determine status emoji
+          if pass_pct >= 95:
+              status_emoji = "🟢"
+          elif pass_pct >= 80:
+              status_emoji = "🟡"
+          elif pass_pct >= 60:
+              status_emoji = "🟠"
+          else:
+              status_emoji = "🔴"
+          
+          # Generate full summary (for step summary)
+          full_summary_lines = [
+              "### L4 Test Summary",
+              "",
+              f"#### {status_emoji} Executive Summary",
+              "",
+              f"- **Overall Status:** {status_emoji} {pass_pct}% Success Rate",
+              f"- **Total Jobs:** {total_jobs}",
+              f"- **Successful:** ✅ {success_jobs} ({pass_pct}%)",
+              f"- **Failed:** ❌ {len(failed_jobs)} ({round(len(failed_jobs)/total_jobs*100) if total_jobs > 0 else 0}%)",
+              f"- **Cancelled:** 🟡 {len(cancelled_jobs)}",
+              f"- **Skipped:** ⏭️ {len(skipped_jobs)}",
+              ""
+          ]
+          
+          # Generate PR summary (without executive summary)
+          pr_summary_lines = [
+              "### L4 Test Summary",
+              ""
+          ]
+          
+          # Summary by Status
+          status_summary = [
+              "#### 📊 Summary by Status",
+              "",
+              "| Status | Jobs | Percentage |",
+              "|:-------|-----:|-----------:|",
+              f"| 🟢 Success | {success_jobs} | {pass_pct}% |",
+              f"| ❌ Failed | {len(failed_jobs)} | {round(len(failed_jobs)/total_jobs*100) if total_jobs > 0 else 0}% |",
+              f"| 🟡 Cancelled | {len(cancelled_jobs)} | {round(len(cancelled_jobs)/total_jobs*100) if total_jobs > 0 else 0}% |",
+              f"| ⏭️ Skipped | {len(skipped_jobs)} | {round(len(skipped_jobs)/total_jobs*100) if total_jobs > 0 else 0}% |",
+              "",
+              "---",
+              ""
+          ]
+          
+          full_summary_lines.extend(status_summary)
+          pr_summary_lines.extend(status_summary)
+          
+          # Job Details
+          job_details = [
+              "#### 📋 Detailed Results",
+              "",
+              "| Job | Status |",
+              "|:---|:---:|"
+          ]
+          
+          for job_name, job_data in sorted(needs_context.items()):
+              result = job_data.get("result", "unknown")
+              if result == "success":
+                  status_display = "✅ Success"
+              elif result == "failure":
+                  status_display = "❌ Failed"
+              elif result == "cancelled":
+                  status_display = "🟡 Cancelled"
+              elif result == "skipped":
+                  status_display = "⏭️ Skipped"
+              else:
+                  status_display = f"❓ {result}"
+              
+              job_details.append(f"| {job_name} | {status_display} |")
+          
+          full_summary_lines.extend(job_details)
+          pr_summary_lines.extend(job_details)
+          
+          full_summary = "\n".join(full_summary_lines)
+          pr_summary = "\n".join(pr_summary_lines)
+          
+          # Write to files
+          with open('/tmp/l4_summary_full.md', 'w') as f:
+              f.write(full_summary)
+          
+          with open('/tmp/l4_summary_pr.md', 'w') as f:
+              f.write(pr_summary)
+          
+          print(full_summary)
+          EOF
+          
+          # Post full summary to GitHub Step Summary
+          cat /tmp/l4_summary_full.md >> $GITHUB_STEP_SUMMARY
+          
+          # Post summary without executive section as PR comment
+          if [ -n "$PR_NUMBER" ]; then
+            COMMENT_BODY=$(cat /tmp/l4_summary_pr.md | jq -Rs .)
+            curl -X POST \
+              -H "Authorization: token ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github.v3+json" \
+              https://api.github.com/repos/${{ github.repository }}/issues/${PR_NUMBER}/comments \
+              -d "{\"body\": ${COMMENT_BODY}}"
+          fi
+      
       - name: Check Dependent Jobs Status
         # This step uses python to parse the results of the jobs this one 'needs'.
         # It will fail if any of the dependent jobs (HW, VSTB) have failed.

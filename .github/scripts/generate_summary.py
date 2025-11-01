@@ -54,6 +54,17 @@ def calculate_percentages(stats):
     fail_rate = (stats['failed'] / stats['total']) * 100
     return pass_rate, fail_rate
 
+def get_status_emoji(pass_pct):
+    """Returns an emoji based on pass percentage."""
+    if pass_pct >= 95:
+        return "🟢"  # Green circle - excellent
+    elif pass_pct >= 80:
+        return "🟡"  # Yellow circle - good
+    elif pass_pct >= 60:
+        return "🟠"  # Orange circle - concerning
+    else:
+        return "🔴"  # Red circle - critical
+
 def main(results_dir, output_csv, project_name, target_type):
     """Main function to generate summary tables."""
     try:
@@ -87,9 +98,27 @@ def main(results_dir, output_csv, project_name, target_type):
 
     grand_total_stats = {'total': sum(s['Total'] for s in all_stats), 'passed': sum(s['Passed'] for s in all_stats), 'failed': sum(s['Failed'] for s in all_stats), 'errors': sum(s['Errors'] for s in all_stats)}
     grand_total_pass_pct, grand_total_fail_pct = calculate_percentages(grand_total_stats)
+    
+    # Calculate error percentage
+    error_pct = (grand_total_stats['errors'] / grand_total_stats['total'] * 100) if grand_total_stats['total'] > 0 else 0.0
+    
+    # Get status emoji
+    status_emoji = get_status_emoji(grand_total_pass_pct)
 
     with open('summary.md', 'w') as md_file:
-        md_file.write(f"### Detailed Summary for {project_name}\n")
+        # Write Executive Summary
+        md_file.write(f"### {status_emoji} Summary for {project_name}\n\n")
+        md_file.write(f"#### Executive Summary\n\n")
+        md_file.write(f"- **Overall Status:** {status_emoji} {round(grand_total_pass_pct)}% Pass Rate\n")
+        md_file.write(f"- **Total Targets Tested:** {len(all_stats)}\n")
+        md_file.write(f"- **Total Test Cases:** {grand_total_stats['total']}\n")
+        md_file.write(f"- **Passed:** ✅ {grand_total_stats['passed']} ({round(grand_total_pass_pct)}%)\n")
+        md_file.write(f"- **Failed:** ❌ {grand_total_stats['failed']} ({round(grand_total_fail_pct)}%)\n")
+        md_file.write(f"- **Errors:** ⚠️ {grand_total_stats['errors']} ({round(error_pct)}%)\n\n")
+        md_file.write("---\n\n")
+        
+        # Write Detailed Summary
+        md_file.write(f"#### Detailed Results\n\n")
         md_file.write("| " + " | ".join(headers) + " |\n")
         md_file.write("|:---|:---|:---|---:|---:|---:|---:|---:|---:|\n")
 
@@ -112,7 +141,7 @@ def main(results_dir, output_csv, project_name, target_type):
         md_file.write(total_line + "\n")
         
         md_file.write("\n\n")
-        md_file.write("### Aggregated Summary\n")
+        md_file.write("#### Aggregated Summary by Target Type\n\n")
         agg_headers = ['Target Type', 'Total Targets', 'Total', 'Passed', 'Failed', 'Pass %', 'Fail %']
         md_file.write("| " + " | ".join(agg_headers) + " |\n")
         md_file.write("|:---|---:|---:|---:|---:|---:|---:|\n")
@@ -127,7 +156,8 @@ def main(results_dir, output_csv, project_name, target_type):
 
         for ttype, data in sorted(agg_by_type.items()):
             pass_pct, fail_pct = calculate_percentages({'total': data['Total'], 'passed': data['Passed'], 'failed': data['Failed']})
-            line = (f"| {ttype} | {data['Total Targets']} | {data['Total']} | {data['Passed']} | "
+            emoji = get_status_emoji(pass_pct)
+            line = (f"| {emoji} {ttype} | {data['Total Targets']} | {data['Total']} | {data['Passed']} | "
                     f"{data['Failed']} | {round(pass_pct)}% | {round(fail_pct)}% |")
             md_file.write(line + "\n")
 
