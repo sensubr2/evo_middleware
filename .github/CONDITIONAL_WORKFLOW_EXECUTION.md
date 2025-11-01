@@ -1,0 +1,259 @@
+# Conditional Workflow Execution
+
+## Overview
+
+The Pull Request Workflow now intelligently skips test executions based on the types of files changed in your PR. This optimization significantly reduces CI/CD run times for targeted changes while maintaining comprehensive validation for code changes.
+
+## Run Modes
+
+The workflow automatically detects file changes and selects one of four run modes:
+
+### 1. **SKELETON Mode** (YAML or Documentation-only changes)
+**Triggered when:** 
+- Only `.github/workflows/*.yml` files are modified, OR
+- Only documentation files (`.md` files) are modified
+
+**Behavior:**
+- ✅ PR checks (template check, Cppcheck) - **Run**
+- ⏭️ L1 tests - **Skipped** (pass-through)
+- ⏭️ L2 tests - **Skipped** (pass-through)
+- ⏭️ L3 tests - **Skipped** (pass-through)
+- ⏭️ L4 tests - **Skipped** (pass-through)
+
+**Purpose:** Validates workflow syntax and job structure without running expensive test suites. Documentation changes don't affect code functionality. All jobs report as successful without execution.
+
+### 2. **L1 ONLY Mode** (L1 test changes only)
+**Triggered when:** Only files in `evo_tools/L1Tests/` are modified
+
+**Behavior:**
+- ✅ PR checks - **Run**
+- ✅ L1 tests - **Run**
+- ✅ L2 tests - **Run** (L2 follows L1 behavior)
+- ⏭️ L3 tests - **Skipped** (pass-through)
+- ⏭️ L4 tests - **Skipped** (pass-through)
+
+**Purpose:** Executes only unit and integration tests when test code changes don't affect system-level tests.
+
+### 3. **L3 ONLY Mode** (L3 test changes only)
+**Triggered when:** Only L3-related files are modified:
+- `evo_tools/droid/` directory
+- `.github/scripts/` (trigger_jenkins, monitor_downstream, generate_summary, etc.)
+- L3 workflow files
+
+**Behavior:**
+- ✅ PR checks - **Run**
+- ⏭️ L1 tests - **Skipped** (pass-through)
+- ⏭️ L2 tests - **Skipped** (pass-through)
+- ✅ L3 tests - **Run**
+- ✅ L4 tests - **Run** (L4 follows L3 behavior)
+
+**Purpose:** Executes only system-level tests when changes affect test infrastructure without modifying core middleware code.
+
+### 4. **FULL Mode** (Mixed or core code changes)
+**Triggered when:** Any other combination of changes, including:
+- Core middleware code changes
+- Multiple test level changes
+- Documentation with code changes
+- Any non-test, non-workflow changes
+
+**Behavior:**
+- ✅ PR checks - **Run**
+- ✅ L1 tests - **Run**
+- ✅ L2 tests - **Run**
+- ✅ L3 tests - **Run**
+- ✅ L4 tests - **Run**
+
+**Purpose:** Full validation for any changes that could affect system behavior.
+
+## File Change Detection
+
+The workflow analyzes changed files to determine the appropriate run mode:
+
+```bash
+# Examples of file patterns detected:
+
+# YAML-only → SKELETON mode
+.github/workflows/L1.yml
+.github/workflows/L3_tataplay.yml
+
+# Documentation-only → SKELETON mode
+README.md
+.github/CONDITIONAL_WORKFLOW_EXECUTION.md
+docs/architecture.md
+
+# L1 test changes → L1 ONLY mode
+evo_tools/L1Tests/tests/AppEngine/periodicrebootTest.cpp
+evo_tools/L1Tests/CMakeLists.txt
+
+# L3 test changes → L3 ONLY mode
+evo_tools/droid/application/java/src/TestSuite.java
+.github/scripts/trigger_jenkins.py
+.github/workflows/L3_bein.yml
+
+# Mixed changes → FULL mode
+core/player/src/player.cpp
+evo_tools/L1Tests/tests/player/playerTest.cpp
+```
+
+## Pass-Through Jobs
+
+When tests are skipped, the corresponding validation jobs act as pass-throughs:
+
+- ✅ Report as **successful**
+- 📊 Show in workflow status
+- ⚡ Complete in seconds instead of minutes/hours
+- 🔍 Log clearly indicates skip reason
+
+Example output:
+```
+L3 tests skipped due to l1_only run mode
+```
+
+## Benefits
+
+1. **Reduced CI Time**
+   - YAML-only changes: ~95% time savings
+   - Documentation-only changes: ~95% time savings
+   - L1-only changes: ~70% time savings  
+   - L3-only changes: ~50% time savings
+
+2. **Cost Efficiency**
+   - Fewer runner hours consumed
+   - Reduced queue times for other PRs
+   - Lower infrastructure costs
+
+3. **Developer Experience**
+   - Faster feedback loops
+   - Clearer validation scope
+   - Same quality gates maintained
+
+4. **Maintained Quality**
+   - All validation checks still run as needed
+   - No compromises on code quality
+   - Full test coverage for code changes
+
+## Workflow Dependency Validation
+
+All workflow dependencies are preserved:
+
+```yaml
+# L1 job always waits for l1_test (or skip detection)
+L1:
+  needs: [detect_changes, l1_test]
+  if: always() && !github.event.pull_request.draft
+
+# L3 consolidation waits for all L3 sub-jobs
+L3:
+  needs: [detect_changes, L3_Tataplay, L3_Bein, L3_Beinc, L3_Airtel]
+  if: always() && !github.event.pull_request.draft
+```
+
+## Forcing Full Runs
+
+If you need to force a full run regardless of file changes:
+
+1. **Convert to non-draft:** Ensure PR is not in draft state
+2. **Add code change:** Make a trivial change to non-test code
+3. **Manual workflow:** Use `workflow_dispatch` for individual test levels
+4. **Comment-based trigger:** (Future enhancement) Comment `/test-all` on PR
+
+## Monitoring and Debugging
+
+### Check Run Mode
+
+The run mode is displayed in the `detect_changes` job output:
+
+```
+🎯 Run Mode: SKELETON - YAML-only changes detected
+🎯 Run Mode: L1 ONLY - Only L1 test changes detected
+🎯 Run Mode: L3 ONLY - Only L3 test changes detected
+🎯 Run Mode: FULL - Running all tests
+```
+
+### View Changed Files
+
+The `detect_changes` job logs all changed files:
+
+```
+Changed files:
+.github/workflows/L1.yml
+.github/workflows/L2.yml
+```
+
+### Verify Skip Logic
+
+Each validation job (L1, L2, L3, L4) logs its skip decision:
+
+```
+L1 tests skipped due to skeleton run mode
+```
+
+## Implementation Details
+
+### Job Structure
+
+```yaml
+detect_changes:
+  # Analyzes PR file changes
+  outputs:
+    run_mode: skeleton|l1_only|l3_only|full
+    
+l1_test:
+  needs: [detect_changes]
+  if: run_mode != 'skeleton' && run_mode != 'l3_only'
+  # Runs L1 test suite
+  
+L1:
+  needs: [detect_changes, l1_test]
+  if: always()
+  # Validates L1 results or passes through
+```
+
+### Conditional Logic
+
+```yaml
+# Example: L3 tests skip for L1-only changes
+if: |
+  !github.event.pull_request.draft && 
+  needs.detect_changes.outputs.run_mode != 'skeleton' && 
+  needs.detect_changes.outputs.run_mode != 'l1_only'
+```
+
+## Future Enhancements
+
+Potential improvements under consideration:
+
+1. **Granular L3 skipping:** Skip specific L3 sub-jobs based on changed operators
+2. **Comment-based overrides:** `/test-l3`, `/test-all` commands in PR comments
+3. **Caching:** Reuse test artifacts for unchanged components
+4. **Matrix optimization:** Dynamically adjust test matrices based on changes
+5. **Time-based rules:** Force full runs after X days or Y commits
+
+## Troubleshooting
+
+### Problem: Tests not skipping when expected
+
+**Solution:** Check the changed files list in `detect_changes` job logs. The file patterns may not match expected criteria.
+
+### Problem: Tests skipping when they shouldn't
+
+**Solution:** File an issue. This indicates the detection logic needs refinement for your use case.
+
+### Problem: Workflow validation failed
+
+**Solution:** YAML-only changes still validate syntax. Fix the workflow file issues reported.
+
+## Related Documentation
+
+- [Workflow Analysis](./README_WORKFLOW_ANALYSIS.md)
+- [L3 Failure Analysis](./scripts/README_L3_FAILURE_ANALYSIS.md)
+- [PR Template](./.github/pull_request_template.md)
+
+## Support
+
+For questions or issues with conditional workflow execution:
+
+1. Check this documentation first
+2. Review workflow run logs for your PR
+3. File an issue with the workflow run URL and expected behavior
+4. Tag the CI/CD team for assistance

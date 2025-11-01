@@ -23,6 +23,8 @@
  * @brief This file contains the Test case implementation for AppEngine/code/periodicreboot.c file.
   it has UNIT test cases for PeriodicReboot_Init, ENGAPIPeriodicRebootRegisterStatusHandler,
   ENGAPISetPeriodicRebootControlStatus, PeriodicReboot_Handler, PeriodicReboot_HandleStandbyMode.
+ *
+ * @note Test change to verify conditional workflow execution (L1 ONLY mode).
  */
 
 #include "periodicrebootMock.h"

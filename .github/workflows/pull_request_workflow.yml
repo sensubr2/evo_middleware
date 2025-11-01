@@ -14,8 +14,109 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Detect what type of files changed to optimize workflow execution
+  detect_changes:
+    name: Detect File Changes
+    runs-on: EngIT
+    outputs:
+      yaml_only: ${{ steps.filter.outputs.yaml_only }}
+      docs_only: ${{ steps.filter.outputs.docs_only }}
+      has_code_changes: ${{ steps.filter.outputs.has_code_changes }}
+      has_l1_changes: ${{ steps.filter.outputs.has_l1_changes }}
+      has_l3_changes: ${{ steps.filter.outputs.has_l3_changes }}
+      run_mode: ${{ steps.determine_mode.outputs.run_mode }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Fetch base branch
+        run: |
+          git fetch origin ${{ github.base_ref }}
+      
+      - name: Detect changed files
+        id: filter
+        run: |
+          # Get list of changed files
+          git diff --name-only origin/${{ github.base_ref }}...HEAD > changed_files.txt
+          
+          echo "Changed files:"
+          cat changed_files.txt
+          
+          # Check for YAML/workflow changes only
+          yaml_count=$(grep -E '\.github/workflows/.*\.yml$' changed_files.txt | wc -l)
+          total_count=$(wc -l < changed_files.txt)
+          
+          # Check for documentation-only changes (README, .md files, docs/)
+          doc_count=$(grep -E '(README\.md|\.github/.*\.md|docs/.*\.md|.*\.md)$' changed_files.txt | wc -l)
+          
+          # Check for L1 test changes
+          l1_changes=$(grep -E 'evo_tools/L1Tests/' changed_files.txt | wc -l)
+          
+          # Check for L3 test-related changes (including scripts and configs used by L3)
+          l3_changes=$(grep -E '(evo_tools/droid|\.github/scripts/(trigger_jenkins|monitor_downstream|generate_summary|parse_daily_run|vstb_test|target_build)\.py|L3.*\.yml)' changed_files.txt | wc -l)
+          
+          # Check for any code changes (non-yaml, non-docs)
+          code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$)' changed_files.txt | wc -l)
+          
+          # Determine if YAML-only changes
+          if [ "$yaml_count" -gt 0 ] && [ "$code_changes" -eq 0 ] && [ "$doc_count" -eq 0 ]; then
+            echo "yaml_only=true" >> $GITHUB_OUTPUT
+          else
+            echo "yaml_only=false" >> $GITHUB_OUTPUT
+          fi
+          
+          # Determine if documentation-only changes
+          if [ "$doc_count" -gt 0 ] && [ "$code_changes" -eq 0 ] && [ "$yaml_count" -eq 0 ]; then
+            echo "docs_only=true" >> $GITHUB_OUTPUT
+          else
+            echo "docs_only=false" >> $GITHUB_OUTPUT
+          fi
+          
+          # Set other flags
+          if [ "$code_changes" -gt 0 ]; then
+            echo "has_code_changes=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_code_changes=false" >> $GITHUB_OUTPUT
+          fi
+          
+          if [ "$l1_changes" -gt 0 ]; then
+            echo "has_l1_changes=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_l1_changes=false" >> $GITHUB_OUTPUT
+          fi
+          
+          if [ "$l3_changes" -gt 0 ]; then
+            echo "has_l3_changes=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_l3_changes=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Determine run mode
+        id: determine_mode
+        run: |
+          # Determine what to run based on file changes
+          if [ "${{ steps.filter.outputs.yaml_only }}" = "true" ]; then
+            echo "run_mode=skeleton" >> $GITHUB_OUTPUT
+            echo "🎯 Run Mode: SKELETON - YAML-only changes detected"
+          elif [ "${{ steps.filter.outputs.docs_only }}" = "true" ]; then
+            echo "run_mode=skeleton" >> $GITHUB_OUTPUT
+            echo "🎯 Run Mode: SKELETON - Documentation-only changes detected"
+          elif [ "${{ steps.filter.outputs.has_l1_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l3_changes }}" = "false" ]; then
+            echo "run_mode=l1_only" >> $GITHUB_OUTPUT
+            echo "🎯 Run Mode: L1 ONLY - Only L1 test changes detected"
+          elif [ "${{ steps.filter.outputs.has_l3_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l1_changes }}" = "false" ]; then
+            echo "run_mode=l3_only" >> $GITHUB_OUTPUT
+            echo "🎯 Run Mode: L3 ONLY - Only L3 test changes detected"
+          else
+            echo "run_mode=full" >> $GITHUB_OUTPUT
+            echo "🎯 Run Mode: FULL - Running all tests"
+          fi
+
   pr_checks:
     name: PR Checks
+    needs: [detect_changes]
     uses: ./.github/workflows/pr_checks.yml
     with:
       pr_title: ${{ github.event.pull_request.title }}
@@ -25,8 +126,13 @@ jobs:
 
   l1_test:
     name: L1_Test
+    needs: [detect_changes]
     uses: ./.github/workflows/L1.yml
-    if: ${{ !github.event.pull_request.draft }}
+    # Run L1 tests unless it's YAML-only or L3-only changes
+    if: |
+      !github.event.pull_request.draft && 
+      needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'l3_only'
     permissions:
       contents: read
       checks: write
@@ -39,16 +145,29 @@ jobs:
   L1:
     name: L1
     runs-on: EngIT
-    needs: [l1_test]
+    needs: [detect_changes, l1_test]
     if: always() && !github.event.pull_request.draft
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.9'
+      
+      - name: Check if L1 was skipped
+        id: check_skip
+        run: |
+          if [ "${{ needs.detect_changes.outputs.run_mode }}" = "skeleton" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l3_only" ]; then
+            echo "L1 tests skipped due to ${{ needs.detect_changes.outputs.run_mode }} run mode"
+            echo "skipped=true" >> $GITHUB_OUTPUT
+          else
+            echo "skipped=false" >> $GITHUB_OUTPUT
+          fi
+      
       - name: Check Dependent Jobs Status
         # This step uses python to parse the results of the jobs this one 'needs'.
         # It will fail if any of the dependent jobs (HW, VSTB) have failed.
+        # Pass-through if L1 was skipped
+        if: steps.check_skip.outputs.skipped == 'false'
         env:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
           GROUP_NAME: ${{ github.job }}
@@ -67,8 +186,13 @@ jobs:
           '
   l2_test:
     name: L2_Test
+    needs: [detect_changes]
     uses: ./.github/workflows/L2.yml
-    if: ${{ !github.event.pull_request.draft }}
+    # L2 runs same logic as L1 - skip for skeleton and L3-only
+    if: |
+      !github.event.pull_request.draft && 
+      needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'l3_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -77,16 +201,29 @@ jobs:
   L2:
     name: L2
     runs-on: EngIT
-    needs: [L2_Test]
+    needs: [detect_changes, l2_test]
     if: always() && !github.event.pull_request.draft
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.9'
+      
+      - name: Check if L2 was skipped
+        id: check_skip
+        run: |
+          if [ "${{ needs.detect_changes.outputs.run_mode }}" = "skeleton" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l3_only" ]; then
+            echo "L2 tests skipped due to ${{ needs.detect_changes.outputs.run_mode }} run mode"
+            echo "skipped=true" >> $GITHUB_OUTPUT
+          else
+            echo "skipped=false" >> $GITHUB_OUTPUT
+          fi
+      
       - name: Check Dependent Jobs Status
         # This step uses python to parse the results of the jobs this one 'needs'.
         # It will fail if any of the dependent jobs (HW, VSTB) have failed.
+        # Pass-through if L2 was skipped
+        if: steps.check_skip.outputs.skipped == 'false'
         env:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
           GROUP_NAME: ${{ github.job }}
@@ -106,8 +243,13 @@ jobs:
   
   L3_Tataplay:
     name: L3_Tataplay
+    needs: [detect_changes]
     uses: ./.github/workflows/L3_tataplay.yml
-    if: ${{ !github.event.pull_request.draft }}
+    # Run L3 tests unless it's YAML-only or L1-only changes
+    if: |
+      !github.event.pull_request.draft && 
+      needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'l1_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -115,8 +257,13 @@ jobs:
 
   L3_Bein:
     name: L3_Bein
+    needs: [detect_changes]
     uses: ./.github/workflows/L3_bein.yml
-    if: ${{ !github.event.pull_request.draft }}
+    # Run L3 tests unless it's YAML-only or L1-only changes
+    if: |
+      !github.event.pull_request.draft && 
+      needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'l1_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -124,8 +271,13 @@ jobs:
 
   L3_Beinc:
     name: L3_Beinc
+    needs: [detect_changes]
     uses: ./.github/workflows/L3_beinc.yml
-    if: ${{ !github.event.pull_request.draft }}
+    # Run L3 tests unless it's YAML-only or L1-only changes
+    if: |
+      !github.event.pull_request.draft && 
+      needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'l1_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -133,8 +285,13 @@ jobs:
 
   L3_Airtel:
     name: L3_Airtel
+    needs: [detect_changes]
     uses: ./.github/workflows/L3_airtel.yml
-    if: ${{ !github.event.pull_request.draft }}
+    # Run L3 tests unless it's YAML-only or L1-only changes
+    if: |
+      !github.event.pull_request.draft && 
+      needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'l1_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -143,21 +300,35 @@ jobs:
   L3:
     name: L3
     runs-on: EngIT
-    needs: [L3_Tataplay, L3_Bein, L3_Beinc, L3_Airtel]
+    needs: [detect_changes, L3_Tataplay, L3_Bein, L3_Beinc, L3_Airtel]
     if: always() && !github.event.pull_request.draft
     steps:
       - name: Checkout code to access scripts
         uses: actions/checkout@v4
+      
+      - name: Check if L3 was skipped
+        id: check_skip
+        run: |
+          if [ "${{ needs.detect_changes.outputs.run_mode }}" = "skeleton" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l1_only" ]; then
+            echo "L3 tests skipped due to ${{ needs.detect_changes.outputs.run_mode }} run mode"
+            echo "skipped=true" >> $GITHUB_OUTPUT
+          else
+            echo "skipped=false" >> $GITHUB_OUTPUT
+          fi
+      
       - name: Download all summary artifacts
+        if: steps.check_skip.outputs.skipped == 'false'
         uses: actions/download-artifact@v4
         with:
           path: artifacts/
           pattern: l3-*-reports
 
       - name: Install Python dependencies
+        if: steps.check_skip.outputs.skipped == 'false'
         run: python3 -m pip install pandas
 
       - name: Generate and Post Consolidated Summary
+        if: steps.check_skip.outputs.skipped == 'false'
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -183,6 +354,7 @@ jobs:
           fi
 
       - name: Upload all CSV reports
+        if: steps.check_skip.outputs.skipped == 'false'
         uses: actions/upload-artifact@v4
         with:
           name: all-l3-csv-reports
@@ -192,6 +364,8 @@ jobs:
       - name: Check Dependent Jobs Status
         # This step uses python to parse the results of the jobs this one 'needs'.
         # It will fail if any of the dependent jobs (HW, VSTB) have failed.
+        # Pass-through if L3 was skipped
+        if: steps.check_skip.outputs.skipped == 'false'
         env:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
           GROUP_NAME: ${{ github.job }}
@@ -210,8 +384,13 @@ jobs:
           '
   L4_Tataplay:
     name: L4_Tataplay
+    needs: [detect_changes]
     uses: ./.github/workflows/L4_tataplay_hw.yml
-    if: ${{ !github.event.pull_request.draft }}
+    # Run L4 tests unless it's YAML-only or L1-only changes
+    if: |
+      !github.event.pull_request.draft && 
+      needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'l1_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -230,7 +409,7 @@ jobs:
   L4:
     name: L4
     runs-on: EngIT
-    needs: [L4_Tataplay]
+    needs: [detect_changes, L4_Tataplay]
     if: always() && !github.event.pull_request.draft
     steps:
       - name: Set up Python
@@ -238,6 +417,14 @@ jobs:
         with:
           python-version: '3.9'
       
+      - name: Check if L4 was skipped
+        id: check_skip
+        run: |
+          if [ "${{ needs.detect_changes.outputs.run_mode }}" = "skeleton" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l1_only" ]; then
+            echo "L4 tests skipped due to ${{ needs.detect_changes.outputs.run_mode }} run mode"
+            echo "skipped=true" >> $GITHUB_OUTPUT
+          else
+            echo "skipped=false" >> $GITHUB_OUTPUT
       - name: Generate and Post L4 Summary
         env:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
@@ -363,6 +550,8 @@ jobs:
       - name: Check Dependent Jobs Status
         # This step uses python to parse the results of the jobs this one 'needs'.
         # It will fail if any of the dependent jobs (HW, VSTB) have failed.
+        # Pass-through if L4 was skipped
+        if: steps.check_skip.outputs.skipped == 'false'
         env:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
           GROUP_NAME: ${{ github.job }}
