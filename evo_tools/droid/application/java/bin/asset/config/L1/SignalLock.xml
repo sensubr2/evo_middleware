@@ -5,6 +5,7 @@
                 <testcase name="TestCase1" enable="true"  desc="Manual tune to non-home transponder - fail case" />
                 <testcase name="TestCase2" enable="true"  desc="Manual tune to home transponder - success case" />
                 <testcase name="TestCase5" enable="true"  desc="Signal Monitoring" />
+                <testcase name="S22_T6_NoSignalOSD" enable="true"  desc="No Signal OSD text when RF is removed" if="BEIN_TARGET" />
         </suite>
 
 </project>
