@@ -34,7 +34,6 @@ jobs:
           - { name: vSTB_ZapHDHEVC_IVY, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_ZapHD_Nova, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths3_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_ZapHD_Phoenix1, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm1_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
-          - { name: vSTB_ZapHD_Phoenix3, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm3_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_ZapHD_Panna, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszthm1_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_ZapHD_T51, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub1_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_ZapHD_T52, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub2_v, extra_params: "SOFTWARE_VERSION=V2 TEST_LEVEL=DAILY_RUN" }
@@ -212,7 +211,11 @@ jobs:
           sudo -u evogen mkdir -p "$FILE_PATH"
 
           build_result="❓ Unknown"
-          test_result="❓ Unknown"
+          test_status="❓ Unknown"
+          test_total="-"
+          test_pass="-"
+          test_fail="-"
+          failure_details="-"
 
           if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
             build_result="✅ Passed"
@@ -221,21 +224,71 @@ jobs:
           fi
 
           if grep -q "TEST_PASSED" test_status.txt 2>/dev/null; then
-            test_result="✅ Passed"
+            test_status="✅ Passed"
+            # TEST_PASSED doesn't have counts, need to extract from XML if available
+            if [ -f "$BUILD_ID/DroidStreamFile.xml" ]; then
+              test_total=$(grep -oP 'TotalTestCaseCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
+              test_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
+              test_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
+            fi
           elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
-            test_result="❌ Failed"
+            test_status="❌ Failed"
           elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
             read _ total_case total_fail total_error < test_status.txt
-            test_result="⚠️ Unstable (Total: $total_case, Fail: $total_fail, Error: $total_error)"
-            test_result="❌ Failed" # Treat UNSTABLE as Failed
+            test_status="⚠️ Unstable"
+            test_total="$total_case"
+            test_pass="-"
+            test_fail="$total_fail"
           fi
 
           if [ "$JOB_STATUS" = "cancelled" ]; then
-            build_result="⏹️ Cancelled"
-            test_result="⏹️ Cancelled"
+            build_result="🟡 Cancelled"
+            test_status="🟡 Cancelled"
+            test_total="-"
+            test_pass="-"
+            test_fail="-"
+            failure_details="Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},$build_result,$test_result' > '$FILE_PATH/result_${{ matrix.name }}.csv'" 
+          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
+
+      - name: Generate CSV summary for consolidation
+        working-directory: ${{ matrix.name }}
+        if: always()
+        run: |
+          FILE_PATH="$NFS_PATH/${{ github.run_id }}/summaries"
+          
+          # Create summary CSV in the format expected by consolidate_reports.py
+          sudo -u evogen mkdir -p "$FILE_PATH/csv_summaries"
+          sudo -u evogen bash -c "cat > '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'" << 'CSV_HEADER'
+          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %
+          CSV_HEADER
+          
+          # Process the result file we just created
+          if [ -f "$FILE_PATH/result_${{ matrix.name }}.csv" ]; then
+            while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
+              # Include rows with valid test data
+              if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
+                # Handle cases where test_pass might be "-" (e.g., UNSTABLE status)
+                if [[ "$test_pass" == "-" ]]; then
+                  test_pass=0
+                fi
+                # Calculate percentages
+                if [ "$test_total" -gt 0 ]; then
+                  pass_pct=$(awk "BEGIN {printf \"%.2f\", ($test_pass / $test_total) * 100}")
+                  fail_pct=$(awk "BEGIN {printf \"%.2f\", ($test_fail / $test_total) * 100}")
+                else
+                  pass_pct="0.00"
+                  fail_pct="0.00"
+                fi
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+              # Include rows where test failed without producing a report
+              elif [[ "$test_status" == "❌ Failed" || "$test_status" == "❓ Unknown" ]]; then
+                # Mark as failed with no test data available
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,0,0,1,0,0.00%,100.00%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+              fi
+            done < "$FILE_PATH/result_${{ matrix.name }}.csv"
+          fi
 
       - name: Parse DAILY_RUN_Link.xml and generate table
         working-directory: ${{ matrix.name }}
@@ -311,10 +364,39 @@ jobs:
       group: CICD
     if: always()
     steps:
+      - name: Checkout code to access scripts
+        uses: actions/checkout@v4
+
       - name: Install Python dependencies
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install pandas matplotlib tabulate
+          python3 -m pip install pandas
+
+      - name: Copy CSV summaries from NFS
+        run: |
+          mkdir -p artifacts
+          CSV_DIR="$NFS_PATH/${{ github.run_id }}/summaries/csv_summaries"
+          if [ -d "$CSV_DIR" ]; then
+            cp -r "$CSV_DIR"/* artifacts/ || echo "No CSV files found"
+          fi
+          echo "CSV files copied:"
+          ls -la artifacts/ || echo "No files"
+        env:
+          NFS_PATH: ${{ env.NFS_PATH }}
+
+      - name: Generate and Post Consolidated L3 Summary
+        run: |
+          echo "### Consolidated L3 Test Summary" > $GITHUB_STEP_SUMMARY
+          
+          if [ -n "$(ls -A artifacts/*.csv 2>/dev/null)" ]; then
+            # Generate the consolidated summary
+            python3 .github/scripts/consolidate_reports.py artifacts >> $GITHUB_STEP_SUMMARY
+          else
+            echo "No test summary files found." >> $GITHUB_STEP_SUMMARY
+          fi
+        env:
+          NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
+
       - name: Generate Test Enablement Summary Table
         id: generate_enablement_table
         if: always()
@@ -414,202 +496,3 @@ jobs:
           EOF
         env:
           NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
-      - name: Collect results
-        id: process_results
-        run: |
-          echo "### 📊 L3 Daily Run Summary" > $GITHUB_STEP_SUMMARY
-          python3 - <<'EOF'
-          import pandas as pd
-          import matplotlib.pyplot as plt
-          import numpy as np
-          import xml.etree.ElementTree as ET
-          import glob
-          import os
-          import re
-          import io
-          import base64
-          import sys
-
-          # Use a non-interactive backend for matplotlib
-          plt.switch_backend('Agg')
-
-          def generate_graph_b64(df, x_col, y_cols, labels, title, figsize=(16, 8), is_summary=False):
-              """Generates a base64-encoded clustered column graph. Returns placeholder if df is empty."""
-              try:
-                  fig, ax = plt.subplots(figsize=figsize)
-                  
-                  if df.empty:
-                      ax.text(0.5, 0.5, 'No test data to display', horizontalalignment='center', verticalalignment='center', fontsize=20, color='gray')
-                      ax.axis('off')
-                  else:
-                      x_labels = df[x_col]
-                      x = np.arange(len(x_labels))
-                      width = 0.35
-                      
-                      ax.bar(x - width/2, df[y_cols[0]], width, label=labels[0], color="#28a745")
-                      ax.bar(x + width/2, df[y_cols[1]], width, label=labels[1], color="#dc3545")
-
-                      ax.set_ylabel("Percentage (%)", fontsize=12)
-                      ax.set_title(title, fontsize=16, fontweight='bold')
-                      ax.set_xticks(x)
-                      if is_summary:
-                          ax.set_xticklabels(x_labels, rotation=0, ha="center", fontsize=10)
-                      else:
-                          ax.set_xticklabels(x_labels, rotation=45, ha="right", fontsize=10)
-                      ax.legend()
-                      ax.set_ylim(0, 100)
-                      ax.grid(axis='y', linestyle='--', alpha=0.7)
-
-                  buf = io.BytesIO()
-                  fig.savefig(buf, format='png', bbox_inches='tight')
-                  plt.close(fig)
-                  return base64.b64encode(buf.getvalue()).decode('utf-8')
-              except Exception as e:
-                  print(f"!!! ERROR generating graph '{title}': {e}", file=sys.stderr)
-                  return None
-
-          # --- 1. Data Aggregation ---
-          # Dynamically build the dataframe from the matrix targets that actually ran
-          # by reading the intermediate CSV files first.
-          run_path = os.environ['NFS_PATH'] # This is already the run-specific path
-          csv_path_pattern = os.path.join(run_path, "summaries", "result_*.csv")
-          csv_files = glob.glob(csv_path_pattern)
-          print(f"Found {len(csv_files)} CSV status file(s) to process from path: {os.path.dirname(csv_path_pattern)}")
-          
-          if not csv_files:
-              print("No result files found. Exiting summary generation.")
-              sys.exit(0)
-
-          all_targets_df = pd.concat([pd.read_csv(f, header=None, names=['Project', 'Target Type', 'Target Name', 'Build Status', 'Test Status']) for f in csv_files], ignore_index=True)
-          df = all_targets_df.copy()
-          df[['Total', 'Passed', 'Failed', 'Errors']] = 0.0
-          df['Failure Details'] = ''
-
-          # --- Now, process the detailed XML files ---
-          xml_files = glob.glob(f"{run_path}/**/DroidStreamFile.xml", recursive=True)
-          print(f"Found {len(xml_files)} XML result file(s) to process from path: {run_path}")
-
-          if xml_files:
-              for xml_file in xml_files:
-                  try:
-                      dir_name = os.path.basename(os.path.dirname(xml_file))
-                      # The directory name is the target name from the matrix
-                      target_name = dir_name
-                      
-                      tree = ET.parse(xml_file)
-                      root = tree.getroot()
-                      end_summary = root.find('EndSummary')
-                      if end_summary is not None:
-                          total = int(end_summary.get('TotalTestCaseCount', '0'))
-                          passed = int(end_summary.get('TotalPassCount', '0'))
-                          failed = int(end_summary.get('TotalFailCount', '0'))
-                          errors = int(end_summary.get('TotalErrorCount', '0'))
-                          target_idx = df[df['Target Name'] == target_name].index
-                          if not target_idx.empty:
-                              idx = target_idx[0]
-                              df.loc[idx, ['Total', 'Passed', 'Failed', 'Errors']] = [total, passed, failed, errors]                              
-                              print(f"Processed results for: {target_name}")
-
-                              failure_details = []
-                              if failed > 0 or errors > 0:
-                                  for suite in root.findall('Suite'):
-                                      for test_case in suite.findall('TestCase'):
-                                          if test_case.find('Result').text.strip() == 'Fail':
-                                              test_case_name = test_case.get('name', 'Unknown TestCase')
-                                              failed_sequences = [seq.get('name', 'Unnamed Sequence') for seq in test_case.findall('Sequence') if seq.get('result', '').strip().lower() == 'fail']
-                                              failure_str = f"{test_case_name}"
-                                              if failed_sequences:
-                                                  failure_str += f" : {', '.join(failed_sequences)}"
-                                              failure_details.append(failure_str)
-                              df.loc[idx, 'Failure Details'] = "<br>".join([f"• {f}" for f in failure_details])
-                  except Exception as e:
-                      print(f"Could not process {xml_file}: {e}", file=sys.stderr)
-
-          # --- 2. Per Target Table & Graph Generation ---
-          df_targets = df.copy()
-          df_targets['Pass %'] = (df_targets['Passed'] / df_targets['Total'].replace(0, 1) * 100).round().astype(int)
-          df_targets['Fail %'] = (df_targets['Failed'] / df_targets['Total'].replace(0, 1) * 100).round().astype(int)
-          df_targets.sort_values(by=['Project', 'Target Type', 'Target Name'], inplace=True)
-
-          df_plot_targets = df_targets[df_targets['Total'] > 0].copy()
-          per_target_graph_b64 = generate_graph_b64(df_plot_targets, 'Target Name', ['Pass %', 'Fail %'], ['Pass %', 'Fail %'], 'Daily Test Results per Target')
-
-          COLS_ORDER = ['Project', 'Target Type', 'Target Name', 'Build Status', 'Test Status', 'Total', 'Passed', 'Failed', 'Errors', 'Pass %', 'Fail %', 'Failure Details']
-          df_targets_table = df_targets[COLS_ORDER].copy()
-          grand_total_total = df_targets_table['Total'].sum()
-          grand_total_passed = df_targets_table['Passed'].sum()
-          grand_total_failed = df_targets_table['Failed'].sum()
-          grand_total_errors = df_targets_table['Errors'].sum()
-          grand_total_pass_pct = int(round(grand_total_passed / grand_total_total * 100)) if grand_total_total > 0 else 0
-          grand_total_fail_pct = int(round(grand_total_failed / grand_total_total * 100)) if grand_total_total > 0 else 0
-
-          markdown_lines = ["| Project | Target Type | Target Name | Build Status | Test Status | Total | Passed | Failed | Errors | Pass % | Fail % | Failure Details |", "|:---|:---|:---|:---|:---|---:|---:|---:|---:|:---:|:---:|:---|"]
-          last_project, last_target_type = "", ""
-          for _, row in df_targets_table.iterrows():
-              project, target_type = row['Project'], row['Target Type']
-              display_project = f"**{project}**" if project != last_project else ""
-              display_target_type = target_type if (target_type != last_target_type or project != last_project) else ""              
-              line = f"| {display_project} | {display_target_type} | {row['Target Name']} | {row['Build Status']} | {row['Test Status']} | {int(row['Total'])} | {int(row['Passed'])} | {int(row['Failed'])} | {int(row['Errors'])} | {row['Pass %']}% | {row['Fail %']}% | {row['Failure Details']} |"
-              markdown_lines.append(line)
-              last_project, last_target_type = project, target_type
-          markdown_lines.append(f"| **Grand Total** | | | | | **{int(grand_total_total)}** | **{int(grand_total_passed)}** | **{int(grand_total_failed)}** | **{int(grand_total_errors)}** | **{grand_total_pass_pct}%** | **{grand_total_fail_pct}%** | |")
-          per_target_table_md = "\n".join(markdown_lines)
-
-          # --- 3. Project Summary Table & Graph Generation ---
-          def create_summary(df, project_name):
-              project_df = df[df['Project'] == project_name].copy()
-              if project_df.empty: return None, None, None
-              summary = project_df.groupby('Target Type').agg(Total_Targets=('Target Name', 'size'), Total=('Total', 'sum'), Passed=('Passed', 'sum'), Failed=('Failed', 'sum')).reset_index()
-              summary['Pass %'] = (summary['Passed'] / summary['Total'].replace(0, 1) * 100)
-              summary['Fail %'] = (summary['Failed'] / summary['Total'].replace(0, 1) * 100)
-
-              total_row = pd.DataFrame([{'Target Type': '**Total**', 'Total_Targets': summary['Total_Targets'].sum(), 'Total': summary['Total'].sum(), 'Passed': summary['Passed'].sum(), 'Failed': summary['Failed'].sum()}])
-              total_row['Pass %'] = (total_row['Passed'] / total_row['Total'].replace(0, 1) * 100)
-              total_row['Fail %'] = (total_row['Failed'] / total_row['Total'].replace(0, 1) * 100)
-
-              final_summary = pd.concat([summary, total_row], ignore_index=True)
-              final_summary_for_csv = final_summary[['Target Type', 'Total_Targets', 'Total', 'Passed', 'Failed', 'Pass %', 'Fail %']].rename(columns={'Total_Targets': 'Total Targets'})
-              final_summary_display = final_summary_for_csv.copy()
-              for col in ['Total Targets', 'Total', 'Passed', 'Failed']:
-                  final_summary_display[col] = final_summary_display[col].astype(int)
-              final_summary_display['Pass %'] = final_summary_display['Pass %'].round().astype(int).astype(str) + '%'
-              final_summary_display['Fail %'] = final_summary_display['Fail %'].round().astype(int).astype(str) + '%'
-              
-              summary_plot_df = summary[summary['Total'] > 0].copy()
-              graph_b64 = generate_graph_b64(summary_plot_df, 'Target Type', ['Pass %', 'Fail %'], ['Pass %', 'Fail %'], f"{project_name} Summary by Target Type", figsize=(8,6), is_summary=True)
-              return final_summary_for_csv, final_summary_display, graph_b64
-
-          tataplay_summary_df, tataplay_summary_display_df, tataplay_graph_b64 = create_summary(df, 'Tataplay')
-          bein_summary_df, bein_summary_display_df, bein_graph_b64 = create_summary(df, 'Bein')
-
-          # --- 4. Output to GitHub Summary ---
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
-              f.write("### Per Target Results\n")
-              if per_target_graph_b64: f.write(f'<img src="data:image/png;base64,{per_target_graph_b64}" alt="Per Target Results Graph">\n\n')
-              f.write(per_target_table_md)
-              f.write("\n\n")
-              
-              if tataplay_summary_display_df is not None:
-                  f.write(f"### Tataplay Summary\n")
-                  if tataplay_graph_b64: f.write(f'<img src="data:image/png;base64,{tataplay_graph_b64}" alt="Tataplay Summary Graph">\n\n')
-                  f.write(tataplay_summary_display_df.to_markdown(index=False))
-              else:
-                  f.write("No test results found for Tataplay.")
-              f.write("\n\n")
-
-              if bein_summary_display_df is not None:
-                  f.write(f"### Bein Summary\n")
-                  if bein_graph_b64: f.write(f'<img src="data:image/png;base64,{bein_graph_b64}" alt="Bein Summary Graph">\n\n')
-                  f.write(bein_summary_display_df.to_markdown(index=False))
-              else:
-                  f.write("No test results found for Bein.")
-              f.write("\n\n")
-          EOF
-        env:
-          NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
-
-
-
-
-
-

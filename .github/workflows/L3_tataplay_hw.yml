@@ -187,7 +187,6 @@ jobs:
           test_total="-"
           test_pass="-"
           test_fail="-"
-          test_error="-"
           failure_details="-"
 
           if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
@@ -202,7 +201,6 @@ jobs:
             test_total="$total_case"
             test_pass="$total_pass"
             test_fail="$total_fail"
-            test_error="$total_error"
           elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
             test_status="❌ Failed"
           elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
@@ -211,7 +209,6 @@ jobs:
             test_total="$total_case"
             test_pass="-"
             test_fail="$total_fail"
-            test_error="$total_error"
             failure_details=$(cat failure_details.txt)
           fi
 
@@ -221,11 +218,10 @@ jobs:
             test_total="-"
             test_pass="-"
             test_fail="-"
-            test_error="-"
             failure_details="Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|$test_error|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
+          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
 
       - name: Clean workspace
         if: always()
@@ -258,12 +254,11 @@ jobs:
           total_tests=0
           total_passed=0
           total_failed=0
-          total_errors=0
 
           # Merge all result files into one table and calculate totals
           for f in "$FILE_PATH"/result_*.csv; do
             if [ -f "$f" ]; then
-              while IFS='|' read -r project type name build test_status test_total test_pass test_fail test_error details; do
+              while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
                 echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | $test_error | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
                 
                 # Count targets and aggregate test results
@@ -272,7 +267,7 @@ jobs:
                   ((total_tests += test_total)) || true
                   ((total_passed += test_pass)) || true
                   ((total_failed += test_fail)) || true
-                  ((total_errors += test_error)) || true
+                  # Errors column removed || true
                 fi
               done < "$f"
             fi
@@ -303,15 +298,19 @@ jobs:
           # Create summary CSV in the format expected by consolidate_reports.py
           mkdir -p /tmp/summary
           cat > /tmp/summary/tataplay_hw_summary.csv << 'CSV_HEADER'
-          Project,Target Type,Target Name,Build,Total,Passed,Failed,Errors,Pass %,Fail %
+          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %
           CSV_HEADER
           
           # Process each result file
           for f in "$FILE_PATH"/result_*.csv; do
             if [ -f "$f" ]; then
-              while IFS='|' read -r project type name build test_status test_total test_pass test_fail test_error details; do
-                # Only include rows with valid test data
+              while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
+                # Include rows with valid test data
                 if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
+                  # Handle cases where test_pass might be "-" (e.g., UNSTABLE status)
+                  if [[ "$test_pass" == "-" ]]; then
+                    test_pass=0
+                  fi
                   # Calculate percentages
                   if [ "$test_total" -gt 0 ]; then
                     pass_pct=$(awk "BEGIN {printf \"%.2f\", ($test_pass / $test_total) * 100}")
@@ -320,7 +319,11 @@ jobs:
                     pass_pct="0.00"
                     fail_pct="0.00"
                   fi
-                  echo "$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$test_error,$pass_pct%,$fail_pct%" >> /tmp/summary/tataplay_hw_summary.csv
+                  echo "$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%" >> /tmp/summary/tataplay_hw_summary.csv
+                # Include rows where test failed without producing a report
+                elif [[ "$test_status" == "Failed" || "$test_status" == "Unknown" ]]; then
+                  # Mark as failed with no test data available
+                  echo "$project,$type,$name,$build,0,0,1,0,0.00%,100.00%" >> /tmp/summary/tataplay_hw_summary.csv
                 fi
               done < "$f"
             fi

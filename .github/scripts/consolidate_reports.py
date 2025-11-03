@@ -34,9 +34,19 @@ def main(artifacts_dir, exclude_executive=False):
 
     # Combine all dataframes
     combined_df = pd.concat(all_dfs, ignore_index=True)
+    
+    # Remove duplicates - keep the row with valid Build status if available
+    # Sort by Build column to prioritize rows with non-null/non-nan Build values
+    combined_df['Build_sort'] = combined_df['Build'].apply(lambda x: 0 if pd.isna(x) or str(x).lower() == 'nan' else 1)
+    combined_df = combined_df.sort_values('Build_sort', ascending=False)
+    
+    # Drop duplicates based on Project, Target Type, and Target Name, keeping first (best Build value)
+    combined_df = combined_df.drop_duplicates(subset=['Project', 'Target Type', 'Target Name'], keep='first')
+    combined_df = combined_df.drop(columns=['Build_sort'])
+
 
     # Ensure numeric types
-    numeric_cols = ['Total', 'Passed', 'Failed', 'Errors']
+    numeric_cols = ['Total', 'Passed', 'Failed']
     for col in numeric_cols:
         combined_df[col] = pd.to_numeric(combined_df[col], errors='coerce').fillna(0).astype(int)
     
@@ -53,18 +63,17 @@ def main(artifacts_dir, exclude_executive=False):
     # Calculate total percentages
     if grand_total['Total'] > 0:
         pass_pct = round((grand_total['Passed'] / grand_total['Total']) * 100)
-        # Fail % is based on Failures only, not Failures + Errors
+        # Fail % is based on Failures only
         fail_pct = round((grand_total['Failed'] / grand_total['Total']) * 100)
-        error_pct = round((grand_total['Errors'] / grand_total['Total']) * 100)
     else:
         pass_pct = 0
         fail_pct = 0
         error_pct = 0
 
     # Calculate aggregated statistics by project and target type
-    agg_by_project = defaultdict(lambda: {'targets': 0, 'Total': 0, 'Passed': 0, 'Failed': 0, 'Errors': 0})
-    agg_by_type = defaultdict(lambda: {'targets': 0, 'Total': 0, 'Passed': 0, 'Failed': 0, 'Errors': 0})
-    agg_by_project_type = defaultdict(lambda: defaultdict(lambda: {'targets': 0, 'Total': 0, 'Passed': 0, 'Failed': 0, 'Errors': 0}))
+    agg_by_project = defaultdict(lambda: {'targets': 0, 'Total': 0, 'Passed': 0, 'Failed': 0})
+    agg_by_type = defaultdict(lambda: {'targets': 0, 'Total': 0, 'Passed': 0, 'Failed': 0})
+    agg_by_project_type = defaultdict(lambda: defaultdict(lambda: {'targets': 0, 'Total': 0, 'Passed': 0, 'Failed': 0}))
     
     for _, row in combined_df.iterrows():
         project = row['Project']
@@ -74,20 +83,17 @@ def main(artifacts_dir, exclude_executive=False):
         agg_by_project[project]['Total'] += row['Total']
         agg_by_project[project]['Passed'] += row['Passed']
         agg_by_project[project]['Failed'] += row['Failed']
-        agg_by_project[project]['Errors'] += row['Errors']
         
         agg_by_type[target_type]['targets'] += 1
         agg_by_type[target_type]['Total'] += row['Total']
         agg_by_type[target_type]['Passed'] += row['Passed']
         agg_by_type[target_type]['Failed'] += row['Failed']
-        agg_by_type[target_type]['Errors'] += row['Errors']
         
         # Aggregate by project and target type combination
         agg_by_project_type[project][target_type]['targets'] += 1
         agg_by_project_type[project][target_type]['Total'] += row['Total']
         agg_by_project_type[project][target_type]['Passed'] += row['Passed']
         agg_by_project_type[project][target_type]['Failed'] += row['Failed']
-        agg_by_project_type[project][target_type]['Errors'] += row['Errors']
 
     markdown_lines = ["### Consolidated L3 Test Summary", ""]
     
@@ -102,7 +108,7 @@ def main(artifacts_dir, exclude_executive=False):
             f"- **Total Test Cases:** {grand_total['Total']}",
             f"- **Passed:** ✅ {grand_total['Passed']} ({pass_pct}%)",
             f"- **Failed:** ❌ {grand_total['Failed']} ({fail_pct}%)",
-            f"- **Errors:** ⚠️ {grand_total['Errors']} ({error_pct}%)",
+
             ""
         ])
 
@@ -110,8 +116,8 @@ def main(artifacts_dir, exclude_executive=False):
     markdown_lines.extend([
         "#### 📊 Summary by Project",
         "",
-        "| Project | Targets | Total Tests | Passed | Failed | Errors | Pass % |",
-        "|:--------|--------:|------------:|-------:|-------:|-------:|-------:|"
+        "| Project | Targets | Total Tests | Passed | Failed | Pass % |",
+        "|:--------|--------:|------------:|-------:|-------:|-------:|"
     ])
     
     for project in sorted(agg_by_project.keys()):
@@ -119,7 +125,7 @@ def main(artifacts_dir, exclude_executive=False):
         proj_pass_pct = round((data['Passed'] / data['Total']) * 100) if data['Total'] > 0 else 0
         emoji = get_status_emoji(proj_pass_pct)
         line = (f"| {emoji} **{project}** | {data['targets']} | {data['Total']} | "
-                f"{data['Passed']} | {data['Failed']} | {data['Errors']} | {proj_pass_pct}% |")
+                f"{data['Passed']} | {data['Failed']} | {proj_pass_pct}% |")
         markdown_lines.append(line)
     
     markdown_lines.append("")
@@ -128,8 +134,8 @@ def main(artifacts_dir, exclude_executive=False):
     markdown_lines.extend([
         "#### 🎯 Summary by Target Type",
         "",
-        "| Project | Target Type | Targets | Total Tests | Passed | Failed | Errors | Pass % |",
-        "|:--------|:------------|--------:|------------:|-------:|-------:|-------:|-------:|"
+        "| Project | Target Type | Targets | Total Tests | Passed | Failed | Pass % |",
+        "|:--------|:------------|--------:|------------:|-------:|-------:|-------:|"
     ])
     
     for project in sorted(agg_by_project_type.keys()):
@@ -138,7 +144,7 @@ def main(artifacts_dir, exclude_executive=False):
             type_pass_pct = round((data['Passed'] / data['Total']) * 100) if data['Total'] > 0 else 0
             emoji = get_status_emoji(type_pass_pct)
             line = (f"| **{project}** | {emoji} {target_type} | {data['targets']} | {data['Total']} | "
-                    f"{data['Passed']} | {data['Failed']} | {data['Errors']} | {type_pass_pct}% |")
+                    f"{data['Passed']} | {data['Failed']} | {type_pass_pct}% |")
             markdown_lines.append(line)
     
     markdown_lines.extend(["", "---", ""])
@@ -147,8 +153,8 @@ def main(artifacts_dir, exclude_executive=False):
     markdown_lines.extend([
         "#### 📋 Detailed Results",
         "",
-        "| Project | Target Type | Target Name | Build | Total | Passed | Failed | Errors | Pass % | Fail % |",
-        "|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|"
+        "| Project | Target Type | Target Name | Build | Total | Passed | Failed | Pass % | Fail % |",
+        "|:---|:---|:---|:---|---:|---:|---:|---:|---:|"
     ])
     
     last_project, last_target_type = "", ""
@@ -165,7 +171,7 @@ def main(artifacts_dir, exclude_executive=False):
         build_state = row.get('Build', '-')
 
         line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
-                f"{row['Total']} | {row['Passed']} | {row['Failed']} | {row['Errors']} | "
+                f"{row['Total']} | {row['Passed']} | {row['Failed']} | "
                 f"{row_pass_pct}% | {row_fail_pct}% |")
         markdown_lines.append(line)
         
@@ -174,7 +180,7 @@ def main(artifacts_dir, exclude_executive=False):
     # Add Grand Total row
     total_line = (f"| **Grand Total** | | | | **{grand_total['Total']}** | "
                   f"**{grand_total['Passed']}** | **{grand_total['Failed']}** | "
-                  f"**{grand_total['Errors']}** | **{pass_pct}%** | **{fail_pct}%** |")
+                  f"**{pass_pct}%** | **{fail_pct}%** |")
     markdown_lines.append(total_line)
 
     print("\n".join(markdown_lines))

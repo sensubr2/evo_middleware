@@ -2,12 +2,13 @@ name: Pull Request Workflow
 
 on:
   pull_request:
-    types: [synchronize, ready_for_review]
+    types: [opened, synchronize, ready_for_review]
     branches: [master]
 
 permissions:
-  statuses: write      # For Jenkins jobs to report status
-  contents: read       # For checkout
+  statuses: write        # For Jenkins jobs to report status
+  contents: read         # For checkout
+  pull-requests: write   # For posting L3/L4 summary comments
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -334,6 +335,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
+          # Debug: List downloaded artifacts
+          echo "=== Downloaded artifacts ==="
+          ls -lR artifacts/ || echo "No artifacts directory"
+          
+          # Debug: List CSV files
+          echo "=== CSV files found ==="
+          find artifacts/ -name "*.csv" -exec echo {} \; -exec head -2 {} \; || echo "No CSV files found"
+          
           # Generate the full consolidated summary for step summary
           python3 .github/scripts/consolidate_reports.py artifacts > /tmp/l3_summary_full.md
           
@@ -345,12 +354,23 @@ jobs:
           
           # Post summary without executive section as PR comment
           if [ -n "$PR_NUMBER" ]; then
+            echo "Posting comment to PR #${PR_NUMBER}"
             COMMENT_BODY=$(cat /tmp/l3_summary_pr.md | jq -Rs .)
-            curl -X POST \
+            RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
               -H "Authorization: token ${GITHUB_TOKEN}" \
               -H "Accept: application/vnd.github.v3+json" \
               https://api.github.com/repos/${{ github.repository }}/issues/${PR_NUMBER}/comments \
-              -d "{\"body\": ${COMMENT_BODY}}"
+              -d "{\"body\": ${COMMENT_BODY}}")
+            HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+            if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+              echo "✅ Successfully posted comment to PR (HTTP $HTTP_CODE)"
+            else
+              echo "❌ Failed to post comment to PR (HTTP $HTTP_CODE)"
+              echo "$RESPONSE" | head -n-1
+              exit 1
+            fi
+          else
+            echo "⚠️ PR_NUMBER is empty, skipping PR comment"
           fi
 
       - name: Upload all CSV reports
@@ -386,11 +406,12 @@ jobs:
     name: L4_Tataplay
     needs: [detect_changes]
     uses: ./.github/workflows/L4_tataplay_hw.yml
-    # Run L4 tests unless it's YAML-only or L1-only changes
+    # Run L4 tests unless it's YAML-only, L1-only, or L3-only changes
     if: |
       !github.event.pull_request.draft && 
       needs.detect_changes.outputs.run_mode != 'skeleton' && 
-      needs.detect_changes.outputs.run_mode != 'l1_only'
+      needs.detect_changes.outputs.run_mode != 'l1_only' &&
+      needs.detect_changes.outputs.run_mode != 'l3_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -420,11 +441,13 @@ jobs:
       - name: Check if L4 was skipped
         id: check_skip
         run: |
-          if [ "${{ needs.detect_changes.outputs.run_mode }}" = "skeleton" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l1_only" ]; then
+          if [ "${{ needs.detect_changes.outputs.run_mode }}" = "skeleton" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l1_only" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l3_only" ]; then
             echo "L4 tests skipped due to ${{ needs.detect_changes.outputs.run_mode }} run mode"
             echo "skipped=true" >> $GITHUB_OUTPUT
           else
             echo "skipped=false" >> $GITHUB_OUTPUT
+          fi
+      
       - name: Generate and Post L4 Summary
         env:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
@@ -539,12 +562,23 @@ jobs:
           
           # Post summary without executive section as PR comment
           if [ -n "$PR_NUMBER" ]; then
+            echo "Posting L4 comment to PR #${PR_NUMBER}"
             COMMENT_BODY=$(cat /tmp/l4_summary_pr.md | jq -Rs .)
-            curl -X POST \
+            RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
               -H "Authorization: token ${GITHUB_TOKEN}" \
               -H "Accept: application/vnd.github.v3+json" \
               https://api.github.com/repos/${{ github.repository }}/issues/${PR_NUMBER}/comments \
-              -d "{\"body\": ${COMMENT_BODY}}"
+              -d "{\"body\": ${COMMENT_BODY}}")
+            HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+            if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+              echo "✅ Successfully posted L4 comment to PR (HTTP $HTTP_CODE)"
+            else
+              echo "❌ Failed to post L4 comment to PR (HTTP $HTTP_CODE)"
+              echo "$RESPONSE" | head -n-1
+              exit 1
+            fi
+          else
+            echo "⚠️ PR_NUMBER is empty, skipping L4 PR comment"
           fi
       
       - name: Check Dependent Jobs Status
