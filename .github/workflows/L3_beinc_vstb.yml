@@ -30,7 +30,7 @@ env:
   RUN_NUMBER: "${{ github.run_number }}_${{ github.run_attempt }}"
 
 jobs:
-  build-test:
+  validation:
     name: ${{ matrix.name }}
     runs-on:
       group: CICD 
@@ -45,6 +45,11 @@ jobs:
           - { name: vSTB_Zapper, project: Bein-C, type: Zapper, repo_branch: ivp_bein, command: "./make_evo", target: bnphykb1_IVP_v, extra_params: "MAKE=/usr/bin/make DROID=on" }
 
     steps:    
+      - name: Cleanup old results
+        run: |
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+          sudo -u evogen rm -f "$FILE_PATH/result_${{ matrix.name }}.csv" 2>/dev/null || true
+
       - name: Prepare Project
         id: prep        
         run: |
@@ -249,7 +254,7 @@ jobs:
 
   Report:
     name: Report
-    needs: [build-test]   
+    needs: [validation]
     runs-on: 
       group: CICD
     if: always()

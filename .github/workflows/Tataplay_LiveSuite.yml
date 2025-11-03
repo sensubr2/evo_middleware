@@ -138,7 +138,7 @@ jobs:
               echo "TEST_PASSED $total_pass" > test_status.txt
             fi
           else
-            echo "DroidStreamFile.xml missing or empty — marking Tesy job as failed"
+            echo "DroidStreamFile.xml missing or empty — marking Test job as failed"
             echo "TEST_FAILED" > test_status.txt
             exit 1
           fi

@@ -78,7 +78,6 @@ public class S1_T1_LiveView extends TestCase {
     Listener listener = null;
 
     private int homeTransportStreamId = 0;
-
     public boolean init(String sequenceId, TestCaseParam param) {
 	boolean retVal = false;
 

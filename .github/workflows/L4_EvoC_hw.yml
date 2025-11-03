@@ -18,7 +18,7 @@ on:
         required: true
 
 jobs:
-  Evo_C_HW:
+  validation:
     name: ${{ matrix.check_name }}
     runs-on: EngIT
     concurrency:
@@ -33,6 +33,11 @@ jobs:
       contents: read
       statuses: write
     steps:
+      - name: Cleanup old results
+        run: |
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+          sudo -u evogen rm -f "$FILE_PATH/result_${{ matrix.check_name }}.csv" 2>/dev/null || true
+
       - name: Checkout code
         uses: actions/checkout@v4
       - name: Set up Python

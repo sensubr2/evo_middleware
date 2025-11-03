@@ -31,7 +31,7 @@ env:
   RUN_NUMBER: "${{ github.run_number }}_${{ github.run_attempt }}"
 
 jobs:
-  build-test:
+  validation:
     name: ${{ matrix.name }}
     runs-on: 
       group: CICD_HW
@@ -46,6 +46,11 @@ jobs:
           - { name: HW_PVRHD_Leo, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2, extra_params: "MAGIC_KEY_LANG_CHANGE=off JEPG_FTST_4=on MULTI_LANG=on NDS_MEM_MAP=YES MHSI=on NDS_BLD_DEP=ON MAKE=/usr/bin/make SSL=on SOFTWARE_VERSION=Leo0212 EXT2=on WARM_REBOOT=off WEBKIT=on NONTS=on DISABLE_JAILING_ONOFF=OFF PROCESS_LINK=ON QT_EXTRACT=off OVERLAY=on" }
 
     steps:    
+      - name: Cleanup old results
+        run: |
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+          sudo -u evogen rm -f "$FILE_PATH/result_${{ matrix.name }}.csv" 2>/dev/null || true
+
       - name: Prepare Project
         id: prep
         run: |
@@ -230,7 +235,7 @@ jobs:
 
   Report:
     name: Report
-    needs: [build-test]   
+    needs: [validation]
     runs-on: 
       group: CICD_HW
     if: always()
