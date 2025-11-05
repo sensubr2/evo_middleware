@@ -248,6 +248,16 @@ jobs:
           echo "Cleaning workspace..."
           rm -rf "${{ github.workspace }}"/*
 
+      - name: Cleanup vSTB
+        if: always()
+        run: bash $SCRIPT_DIR/cleanup_vstb.sh
+        continue-on-error: true
+        env:          
+          SELECTED_HOST: ${{ env.SELECTED_HOST }}
+          SELECTED_PORT: ${{ env.SELECTED_PORT }}
+          VSTB_NAME: ${{ env.vSTB_NAME }}
+          PASS: ${{ secrets.VSTB_PASSWORD }}
+
   Report:
     name: Report
     needs: [validation]
