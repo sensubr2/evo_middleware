@@ -132,6 +132,7 @@ jobs:
     # Run L1 tests unless it's YAML-only or L3-only changes
     if: |
       !github.event.pull_request.draft && 
+      !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' && 
       needs.detect_changes.outputs.run_mode != 'l3_only'
     permissions:
@@ -147,8 +148,19 @@ jobs:
     name: L1
     runs-on: EngIT
     needs: [detect_changes, l1_test]
-    if: always() && !github.event.pull_request.draft
+    if: always() && !github.event.pull_request.draft && !cancelled()
     steps:
+      - name: Auto-cancel pre-check
+        run: |
+          echo "Checking if workflow was cancelled..."
+          status=$(gh run view ${{ github.run_id }} --json status --jq .status || echo "unknown")
+          if [ "$status" = "cancelled" ]; then
+            echo "Workflow cancelled — exiting L1 early."
+            exit 0
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -185,6 +197,7 @@ jobs:
               print(f"Failures in group ''{group_name}'': {failed_jobs}")
               sys.exit(1)
           '
+
   l2_test:
     name: L2_Test
     needs: [detect_changes]
@@ -192,6 +205,7 @@ jobs:
     # L2 runs same logic as L1 - skip for skeleton and L3-only
     if: |
       !github.event.pull_request.draft && 
+      !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' && 
       needs.detect_changes.outputs.run_mode != 'l3_only'
     with:
@@ -203,8 +217,19 @@ jobs:
     name: L2
     runs-on: EngIT
     needs: [detect_changes, l2_test]
-    if: always() && !github.event.pull_request.draft
+    if: always() && !github.event.pull_request.draft && !cancelled()
     steps:
+      - name: Auto-cancel pre-check
+        run: |
+          echo "Checking if workflow was cancelled..."
+          status=$(gh run view ${{ github.run_id }} --json status --jq .status || echo "unknown")
+          if [ "$status" = "cancelled" ]; then
+            echo "Workflow cancelled — exiting L2 early."
+            exit 0
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -249,6 +274,7 @@ jobs:
     # Run L3 tests unless it's YAML-only or L1-only changes
     if: |
       !github.event.pull_request.draft && 
+      !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' && 
       needs.detect_changes.outputs.run_mode != 'l1_only'
     with:
@@ -263,6 +289,7 @@ jobs:
     # Run L3 tests unless it's YAML-only or L1-only changes
     if: |
       !github.event.pull_request.draft && 
+      !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' && 
       needs.detect_changes.outputs.run_mode != 'l1_only'
     with:
@@ -277,6 +304,7 @@ jobs:
     # Run L3 tests unless it's YAML-only or L1-only changes
     if: |
       !github.event.pull_request.draft && 
+      !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' && 
       needs.detect_changes.outputs.run_mode != 'l1_only'
     with:
@@ -291,6 +319,7 @@ jobs:
     # Run L3 tests unless it's YAML-only or L1-only changes
     if: |
       !github.event.pull_request.draft && 
+      !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' && 
       needs.detect_changes.outputs.run_mode != 'l1_only'
     with:
@@ -302,8 +331,20 @@ jobs:
     name: L3
     runs-on: EngIT
     needs: [detect_changes, L3_Tataplay, L3_Bein, L3_Beinc, L3_Airtel]
-    if: always() && !github.event.pull_request.draft
+    if: |
+      !github.event.pull_request.draft && !cancelled() || always()
     steps:
+      - name: Auto-cancel pre-check
+        run: |
+          echo "Checking if workflow was cancelled..."
+          status=$(gh run view ${{ github.run_id }} --json status --jq .status || echo "unknown")
+          if [ "$status" = "cancelled" ]; then
+            echo "Workflow cancelled — exiting L3 early to save hardware resources."
+            exit 0
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Checkout code to access scripts
         uses: actions/checkout@v4
       
@@ -402,13 +443,15 @@ jobs:
               print(f"Failures in group ''{group_name}'': {failed_jobs}")
               sys.exit(1)
           '
+
   L4_Tataplay:
     name: L4_Tataplay
     needs: [detect_changes]
     uses: ./.github/workflows/L4_tataplay_hw.yml
     # Run L4 tests unless it's YAML-only, L1-only, or L3-only changes
     if: |
-      !github.event.pull_request.draft && 
+      !github.event.pull_request.draft &&
+      !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' && 
       needs.detect_changes.outputs.run_mode != 'l1_only' &&
       needs.detect_changes.outputs.run_mode != 'l3_only'
@@ -431,8 +474,22 @@ jobs:
     name: L4
     runs-on: EngIT
     needs: [detect_changes, L4_Tataplay]
-    if: always() && !github.event.pull_request.draft
+    if: |
+      !github.event.pull_request.draft &&
+      !cancelled() &&
+      (needs.detect_changes.outputs.run_mode == 'full' && (needs.L4_Tataplay.result == 'success' || needs.L4_Tataplay.result == 'skipped'))
     steps:
+      - name: Auto-cancel pre-check
+        run: |
+          echo "Checking if workflow was cancelled..."
+          status=$(gh run view ${{ github.run_id }} --json status --jq .status || echo "unknown")
+          if [ "$status" = "cancelled" ]; then
+            echo "Workflow cancelled — exiting L4 early to save hardware resources."
+            exit 0
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -601,6 +658,4 @@ jobs:
           else:
               print(f"Failures in group ''{group_name}'': {failed_jobs}")
               sys.exit(1)
-
           '
-
