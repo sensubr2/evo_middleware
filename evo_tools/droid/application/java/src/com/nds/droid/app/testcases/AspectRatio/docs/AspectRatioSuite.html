@@ -1,134 +1,269 @@
 <!DOCTYPE html>
-<html class="writer-html5" lang="en">
+<html lang="en">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AspectRatioSuite Utility &mdash; EVP_L3 StreamState Test Plan 1.0 documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
-      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
-      <link rel="stylesheet" type="text/css" href="_static/custom.css" />
-
-  
-  <!--[if lt IE 9]>
-    <script src="_static/js/html5shiv.min.js"></script>
-  <![endif]-->
-  
-        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-        <script src="_static/jquery.js"></script>
-        <script src="_static/underscore.js"></script>
-        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="_static/doctools.js"></script>
-        <script src="_static/sphinx_highlight.js"></script>
-    <script src="_static/js/theme.js"></script>
-    <link rel="index" title="Index" href="genindex.html" />
-    <link rel="search" title="Search" href="search.html" />
-    <link rel="prev" title="S17_T3_AspectRatio Test Case" href="S17_T3_AspectRatio.html" /> 
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AspectRatio Test Cases (Redesigned)</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+  </style>
 </head>
+<body>
+<div class="container">
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+  <h1>AspectRatio Test Cases</h1>
 
-          
-          
-          <a href="index.html" class="icon icon-home">
-            EVP_L3 StreamState Test Plan
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
-  </form>
-</div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
-<ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="S17_T1_AspectRatio.html">S17_T1_AspectRatio Test Case</a></li>
-<li class="toctree-l1"><a class="reference internal" href="S17_T2_AspectRatio.html">S17_T2_AspectRatio Test Case</a></li>
-<li class="toctree-l1"><a class="reference internal" href="S17_T3_AspectRatio.html">S17_T3_AspectRatio Test Case</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">AspectRatioSuite Utility</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#purpose">Purpose</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#key-methods">Key Methods</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#usage">Usage</a></li>
-</ul>
-</li>
-</ul>
-
-        </div>
-      </div>
-    </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">EVP_L3 StreamState Test Plan</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">AspectRatioSuite Utility</li>
-      <li class="wy-breadcrumbs-aside">
-            <a href="_sources/AspectRatioSuite.rst.txt" rel="nofollow"> View page source</a>
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Cases</a>
+        <ul>
+          <li><a href="#tc-001">4.1 TC-001: S17_T1_AspectRatio</a></li>
+          <li><a href="#tc-002">4.2 TC-002: S17_T2_AspectRatio</a></li>
+          <li><a href="#tc-003">4.3 TC-003: S17_T3_AspectRatio</a></li>
+        </ul>
       </li>
-  </ul>
-  <hr/>
-</div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
-  <section id="aspectratiosuite-utility">
-<h1>AspectRatioSuite Utility<a class="headerlink" href="#aspectratiosuite-utility" title="Permalink to this heading"></a></h1>
-<section id="purpose">
-<h2>Purpose<a class="headerlink" href="#purpose" title="Permalink to this heading"></a></h2>
-<p>Provides helper methods for string representations of aspect ratio and display format constants used in AspectRatio test cases.</p>
-</section>
-<section id="key-methods">
-<h2>Key Methods<a class="headerlink" href="#key-methods" title="Permalink to this heading"></a></h2>
-<ul class="simple">
-<li><p>getAspectRatioString(int aspectRatio): Returns a string for the given aspect ratio constant.</p></li>
-<li><p>getDisplayFormatString(int displayFormat): Returns a string for the given display format constant.</p></li>
-</ul>
-</section>
-<section id="usage">
-<h2>Usage<a class="headerlink" href="#usage" title="Permalink to this heading"></a></h2>
-<p>Used by all AspectRatio test cases for logging and validation.</p>
-</section>
-</section>
+    </ul>
+  </div>
 
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the AspectRatio module test cases with structured details for scope, use cases, steps, and criteria.</p>
 
-           </div>
-          </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="S17_T3_AspectRatio.html" class="btn btn-neutral float-left" title="S17_T3_AspectRatio Test Case" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 400px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>AspectRatioSuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>17</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Comprehensive test suite for AspectRatio functionality covering aspect ratio settings, display format configuration, parameter validation, standby mode persistence, and error handling for invalid parameters.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Test Components</td>
+          <td>3</td>
+          <td>Aspect ratio and display format testing and validation</td>
+        </tr>
+        <tr>
+          <td>Video Control</td>
+          <td>Required</td>
+          <td>Video output control and aspect ratio management</td>
+        </tr>
+        <tr>
+          <td>Configuration File</td>
+          <td>droid.cfg</td>
+          <td>Contains video output and aspect ratio parameters</td>
+        </tr>
+        <tr>
+          <td>HD/SD Support</td>
+          <td>Both</td>
+          <td>Support for both HD and SD video output groups</td>
+        </tr>
+        <tr>
+          <td>Standby Support</td>
+          <td>Required</td>
+          <td>Persistence of settings through standby/normal mode cycles</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#tc-001">TC-001: S17_T1_AspectRatio</a></td>
+        <td>S17_T1_AspectRatio.java</td>
+        <td>Validate aspect ratio and display format settings with standby persistence.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-002">TC-002: S17_T2_AspectRatio</a></td>
+        <td>S17_T2_AspectRatio.java</td>
+        <td>Negative test for error handling with invalid aspect ratio/display format.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-003">TC-003: S17_T3_AspectRatio</a></td>
+        <td>S17_T3_AspectRatio.java</td>
+        <td>Negative test for error handling when setting invalid parameters in cache.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <div class="test-case" id="tc-001">
+    <h3>4.1 TC-001: S17_T1_AspectRatio</h3>
+    <h4>Scope</h4>
+    <p>Comprehensive test for setting and verifying preferred AspectRatio and DisplayFormat, including standby/normal mode cycle to ensure persistence.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Set preferred aspect ratio and display format</li>
+      <li>Validate current video parameters</li>
+      <li>Test parameter persistence through standby mode</li>
+      <li>Verify settings after standby/normal mode cycle</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize with input video channel, aspect ratio, and display format</li>
+      <li>Set preferred aspect ratio and display format</li>
+      <li>Tune to the specified channel</li>
+      <li>Verify current aspect ratio and display format match expected values</li>
+      <li>Cycle STB through standby and normal mode</li>
+      <li>Re-tune to channel and verify parameters persist after cycle</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Aspect ratio and display format set successfully</li>
+        <li>Current video parameters match expected values</li>
+        <li>STB successfully cycles through standby/normal mode</li>
+        <li>Settings persist after standby mode cycle</li>
+        <li>All parameter validations pass</li>
+      </ul>
     </div>
 
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2023, [Your Name/Team Name].</p>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Failed to set aspect ratio or display format</li>
+        <li>Current video parameters do not match expected values</li>
+        <li>Standby mode cycle fails</li>
+        <li>Settings do not persist after standby mode</li>
+        <li>Parameter validation failures</li>
+      </ul>
+    </div>
   </div>
 
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
+  <div class="test-case" id="tc-002">
+    <h3>4.2 TC-002: S17_T2_AspectRatio</h3>
+    <h4>Scope</h4>
+    <p>Negative test for error handling when applying invalid aspect ratio and display format parameters to the middleware.</p>
 
-</footer>
-        </div>
-      </div>
-    </section>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Attempt to apply invalid aspect ratio settings</li>
+      <li>Attempt to apply invalid display format settings</li>
+      <li>Verify proper exception handling</li>
+      <li>Validate middleware error responses</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize with input video channel, aspect ratio, and display format</li>
+      <li>Set preferred aspect ratio and display format in local cache</li>
+      <li>Attempt to apply invalid settings to middleware</li>
+      <li>Verify UnableToSetParameterException is thrown</li>
+      <li>Validate error handling for both SD and HD video output groups</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>UnableToSetParameterException is thrown as expected</li>
+        <li>Error handling works correctly for invalid parameters</li>
+        <li>Both SD and HD groups handle errors appropriately</li>
+        <li>Test correctly validates negative scenario</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Exception is not thrown when expected</li>
+        <li>Invalid parameters are accepted</li>
+        <li>Error handling fails or crashes</li>
+        <li>Incorrect exception type thrown</li>
+      </ul>
+    </div>
   </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
 
+  <div class="test-case" id="tc-003">
+    <h3>4.3 TC-003: S17_T3_AspectRatio</h3>
+    <h4>Scope</h4>
+    <p>Negative test for error handling when setting invalid aspect ratio and display format parameters in the local cache.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Attempt to set invalid aspect ratio in local cache</li>
+      <li>Attempt to set invalid display format in local cache</li>
+      <li>Verify proper exception handling at cache level</li>
+      <li>Validate parameter validation mechanisms</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize with input video channel, aspect ratio, and display format</li>
+      <li>Attempt to set invalid preferred aspect ratio and display format in local cache</li>
+      <li>Verify IllegalArgumentException is thrown</li>
+      <li>Validate error handling for both SD and HD video output groups</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>IllegalArgumentException is thrown as expected</li>
+        <li>Parameter validation works at cache level</li>
+        <li>Both SD and HD groups handle errors appropriately</li>
+        <li>Test correctly validates negative scenario</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Exception is not thrown when expected</li>
+        <li>Invalid parameters are accepted in cache</li>
+        <li>Error handling fails or crashes</li>
+        <li>Incorrect exception type thrown</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
 </body>
 </html>
