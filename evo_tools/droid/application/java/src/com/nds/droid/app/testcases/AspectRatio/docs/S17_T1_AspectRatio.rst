@@ -1,41 +1,47 @@
-S17_T1_AspectRatio Test Case
-===========================
+========================================
+TC-001: S17_T1_AspectRatio
+========================================
 
-Test Scope
-----------
-Comprehensive test for setting and verifying preferred AspectRatio and DisplayFormat, including standby/normal mode cycle.
+Scope
+=====
 
-Test Steps and Expected Results
-------------------------------
-.. list-table::
-   :widths: 10 40 30 20
-   :header-rows: 1
-   * - Step
-     - Action
-     - Expected Result
-     - Notes
-   * - 1
-     - Initialize with input video channel, aspect ratio, and display format.
-     - Initialization succeeds, parameters are extracted.
-     - 
-   * - 2
-     - Set preferred aspect ratio and display format.
-     - No exception thrown.
-     - 
-   * - 3
-     - Tune to the specified channel.
-     - Channel tuned successfully.
-     - 
-   * - 4
-     - Verify current aspect ratio and display format.
-     - Values match expected.
-     - 
-   * - 5
-     - Cycle STB through standby and normal mode.
-     - STB returns to normal mode.
-     - 
-   * - 6
-     - Re-tune and verify parameters again.
-     - Values match expected after cycle.
-     - Test passes if all checks succeed.
+Comprehensive test for setting and verifying preferred AspectRatio and DisplayFormat, including standby/normal mode cycle to ensure persistence.
+
+Test Use Cases
+==============
+
+* Set preferred aspect ratio and display format
+* Validate current video parameters
+* Test parameter persistence through standby mode
+* Verify settings after standby/normal mode cycle
+
+Test Steps
+==========
+
+1. Initialize with input video channel, aspect ratio, and display format
+2. Set preferred aspect ratio and display format
+3. Tune to the specified channel
+4. Verify current aspect ratio and display format match expected values
+5. Cycle STB through standby and normal mode
+6. Re-tune to channel and verify parameters persist after cycle
+
+Pass Criteria
+=============
+
+.. note::
+   * Aspect ratio and display format set successfully
+   * Current video parameters match expected values
+   * STB successfully cycles through standby/normal mode
+   * Settings persist after standby mode cycle
+   * All parameter validations pass
+
+Fail Criteria
+=============
+
+.. warning::
+   * Failed to set aspect ratio or display format
+   * Current video parameters do not match expected values
+   * Standby mode cycle fails
+   * Settings do not persist after standby mode
+   * Parameter validation failures
 
