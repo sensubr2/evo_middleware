@@ -1,0 +1,47 @@
+# .github/workflows/check_runner_status.yml
+
+name: Check GitHub Runner Status
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+
+jobs:
+  check-runners:
+    name: Run Ansible Runner Check
+    runs-on:
+      group: CICD
+    
+    steps:
+      - name: ⚙️ Install Ansible
+        run: |
+          echo "Installing Ansible..."
+          python3 -m pip install ansible
+          echo "/home/synauser/.local/bin" >> $GITHUB_PATH
+          
+      - name: Run Ansible Runner Status Playbook
+        id: ansible_run
+        continue-on-error: true 
+        working-directory: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
+        run: |
+          echo "Running Ansible playbook to check runner status..."
+          ansible-playbook -i inventory.ini check_runner.yaml
+      - name: Check for minimum runner count
+        if: always() 
+        run: |
+          # Read the output variable we set in the Ansible playbook
+          count="${{ steps.ansible_run.outputs.REACHABLE_RUNNERS }}"
+
+          # Default to 0 if the output is empty (e.g., Ansible failed badly)
+          if [ -z "$count" ]; then
+            count=0
+          fi
+          
+          echo "Reachable runners: $count"
+          if [ "$count" -lt 15 ]; then
+            echo "::error::Failure: Only $count runners are online. Requirement is 15."
+            exit 1
+          else
+            echo "Success: $count runners are online (>= 15)."
+          fi
