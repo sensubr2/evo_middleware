@@ -43,6 +43,7 @@ jobs:
       matrix:
         include:
           - { name: vSTB_ZapHD_Panna, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszthm1_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_PVRHD_Leo, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2_v, extra_params: "NDS_BLD_DEP=ON MAKE=/usr/bin/make SOFTWARE_VERSION=Leo0212 PROCESS_LINK=OFF" }
 
     steps:
       - name: Cleanup old results
