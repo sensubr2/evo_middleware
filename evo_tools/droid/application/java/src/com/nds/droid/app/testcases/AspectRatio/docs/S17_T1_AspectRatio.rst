@@ -5,7 +5,7 @@ TC-001: S17_T1_AspectRatio
 Scope
 =====
 
-Comprehensive test for setting and verifying preferred AspectRatio and DisplayFormat, including standby/normal mode cycle to ensure persistence.
+Comprehensive test for setting and verifying preferred AspectRatio and DisplayFormat, including standby/normal mode cycle to ensure persistence of changes.
 
 Test Use Cases
 ==============
@@ -44,4 +44,5 @@ Fail Criteria
    * Standby mode cycle fails
    * Settings do not persist after standby mode
    * Parameter validation failures
+
 
