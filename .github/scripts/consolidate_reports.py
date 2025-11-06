@@ -14,8 +14,8 @@ def get_status_emoji(pass_pct):
     else:
         return "🔴"  # Red circle - critical
 
-def main(artifacts_dir, exclude_executive=False):
-    """Finds all summary CSVs, consolidates them, and prints a new markdown table with enhanced summary."""
+def main(artifacts_dir):
+    """Finds all summary CSVs, consolidates them, and prints a new markdown table."""
     all_dfs = []
     
     # Find and parse all summary CSV files
@@ -96,21 +96,6 @@ def main(artifacts_dir, exclude_executive=False):
         agg_by_project_type[project][target_type]['Failed'] += row['Failed']
 
     markdown_lines = ["### Consolidated L3 Test Summary", ""]
-    
-    # --- Generate Executive Summary (only if not excluded) ---
-    if not exclude_executive:
-        status_emoji = get_status_emoji(pass_pct)
-        markdown_lines.extend([
-            f"#### {status_emoji} Executive Summary",
-            "",
-            f"- **Overall Status:** {status_emoji} {pass_pct}% Pass Rate",
-            f"- **Total Targets Tested:** {len(combined_df)}",
-            f"- **Total Test Cases:** {grand_total['Total']}",
-            f"- **Passed:** ✅ {grand_total['Passed']} ({pass_pct}%)",
-            f"- **Failed:** ❌ {grand_total['Failed']} ({fail_pct}%)",
-
-            ""
-        ])
 
     # --- Generate Summary by Project ---
     markdown_lines.extend([
@@ -187,8 +172,7 @@ def main(artifacts_dir, exclude_executive=False):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage: python consolidate_reports.py <artifacts_directory> [--exclude-executive]", file=sys.stderr)
+        print("Usage: python consolidate_reports.py <artifacts_directory>", file=sys.stderr)
         sys.exit(1)
     
-    exclude_exec = '--exclude-executive' in sys.argv
-    main(sys.argv[1], exclude_executive=exclude_exec)
+    main(sys.argv[1])

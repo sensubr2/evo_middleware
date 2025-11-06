@@ -358,6 +358,7 @@ jobs:
             echo "skipped=false" >> $GITHUB_OUTPUT
           fi
       
+      
       - name: Download all summary artifacts
         if: steps.check_skip.outputs.skipped == 'false'
         uses: actions/download-artifact@v4
@@ -384,19 +385,16 @@ jobs:
           echo "=== CSV files found ==="
           find artifacts/ -name "*.csv" -exec echo {} \; -exec head -2 {} \; || echo "No CSV files found"
           
-          # Generate the full consolidated summary for step summary
-          python3 .github/scripts/consolidate_reports.py artifacts > /tmp/l3_summary_full.md
+          # Generate the consolidated summary (without executive section)
+          python3 .github/scripts/consolidate_reports.py artifacts > /tmp/l3_summary.md
           
-          # Generate consolidated summary without executive section for PR comment
-          python3 .github/scripts/consolidate_reports.py artifacts --exclude-executive > /tmp/l3_summary_pr.md
+          # Post summary to GitHub Step Summary
+          cat /tmp/l3_summary.md >> $GITHUB_STEP_SUMMARY
           
-          # Post full summary to GitHub Step Summary
-          cat /tmp/l3_summary_full.md >> $GITHUB_STEP_SUMMARY
-          
-          # Post summary without executive section as PR comment
+          # Post same summary as PR comment
           if [ -n "$PR_NUMBER" ]; then
             echo "Posting comment to PR #${PR_NUMBER}"
-            COMMENT_BODY=$(cat /tmp/l3_summary_pr.md | jq -Rs .)
+            COMMENT_BODY=$(cat /tmp/l3_summary.md | jq -Rs .)
             RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
               -H "Authorization: token ${GITHUB_TOKEN}" \
               -H "Accept: application/vnd.github.v3+json" \
@@ -505,26 +503,104 @@ jobs:
             echo "skipped=false" >> $GITHUB_OUTPUT
           fi
       
+      - name: Post L4 Skipped Message
+        if: steps.check_skip.outputs.skipped == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_MODE: ${{ needs.detect_changes.outputs.run_mode }}
+        run: |
+          # Generate skip message
+          cat > /tmp/l4_skip_message.md <<'SKIP_MSG'
+          ### L4 Test Summary
+          
+          ⏭️ **L4 tests were skipped**
+          
+          L4 tests are not run for `${{ needs.detect_changes.outputs.run_mode }}` changes. L4 tests run only when there are code changes that affect the middleware functionality.
+          
+          **Run Mode:** `${{ needs.detect_changes.outputs.run_mode }}`
+          SKIP_MSG
+          
+          # Post skip message to GitHub Step Summary
+          cat /tmp/l4_skip_message.md >> $GITHUB_STEP_SUMMARY
+          
+          echo "L4 was skipped - no PR comment will be posted"
+      
       - name: Generate and Post L4 Summary
+        if: steps.check_skip.outputs.skipped == 'false'
         env:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
           python3 - <<'EOF'
           import json, sys, os
+          import urllib.request
+          from datetime import datetime
           
           needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          github_token = os.environ["GITHUB_TOKEN"]
+          repository = os.environ["GITHUB_REPOSITORY"]
+          run_id = os.environ["GITHUB_RUN_ID"]
           
-          # Count statuses
-          total_jobs = len(needs_context)
+          # Fetch detailed job information from GitHub API
+          def fetch_workflow_jobs():
+              """Fetch all jobs from the current workflow run"""
+              url = f"https://api.github.com/repos/{repository}/actions/runs/{run_id}/jobs?per_page=100"
+              headers = {
+                  "Authorization": f"Bearer {github_token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28"
+              }
+              try:
+                  req = urllib.request.Request(url, headers=headers)
+                  with urllib.request.urlopen(req) as response:
+                      data = json.loads(response.read().decode())
+                      return data.get("jobs", [])
+              except Exception as e:
+                  print(f"Warning: Failed to fetch job details: {e}", file=sys.stderr)
+                  return []
+          
+          def format_duration(started_at, completed_at):
+              """Calculate and format job duration"""
+              if not started_at or not completed_at:
+                  return "N/A"
+              try:
+                  start = datetime.strptime(started_at, "%Y-%m-%dT%H:%M:%SZ")
+                  end = datetime.strptime(completed_at, "%Y-%m-%dT%H:%M:%SZ")
+                  duration = end - start
+                  total_seconds = int(duration.total_seconds())
+                  minutes = total_seconds // 60
+                  seconds = total_seconds % 60
+                  if minutes > 0:
+                      return f"{minutes}m {seconds}s"
+                  else:
+                      return f"{seconds}s"
+              except (ValueError, AttributeError) as e:
+                  return "N/A"
+          
+          # Fetch all jobs from the workflow run
+          all_jobs = fetch_workflow_jobs()
+          
+          # Filter L4-related jobs
+          # Note: Job names follow pattern: L4*, ZapHD*, PVRHD* or contain "L4"
+          # Update this list if L4 job naming convention changes
+          l4_job_prefixes = ("L4", "ZapHD", "PVRHD")
+          l4_jobs = [job for job in all_jobs if 
+                     job.get("name", "").startswith(l4_job_prefixes) or 
+                     "L4" in job.get("name", "")]
+          
+          # Count statuses from needs context
+          total_workflow_jobs = len(needs_context)
           success_jobs = sum(1 for j, d in needs_context.items() if d.get("result") == "success")
           failed_jobs = [j for j, d in needs_context.items() if d.get("result") == "failure"]
           cancelled_jobs = [j for j, d in needs_context.items() if d.get("result") == "cancelled"]
           skipped_jobs = [j for j, d in needs_context.items() if d.get("result") == "skipped"]
           
           # Calculate pass percentage
-          pass_pct = round((success_jobs / total_jobs) * 100) if total_jobs > 0 else 0
+          pass_pct = round((success_jobs / total_workflow_jobs) * 100) if total_workflow_jobs > 0 else 0
           
           # Determine status emoji
           if pass_pct >= 95:
@@ -543,9 +619,9 @@ jobs:
               f"#### {status_emoji} Executive Summary",
               "",
               f"- **Overall Status:** {status_emoji} {pass_pct}% Success Rate",
-              f"- **Total Jobs:** {total_jobs}",
+              f"- **Total Workflows:** {total_workflow_jobs}",
               f"- **Successful:** ✅ {success_jobs} ({pass_pct}%)",
-              f"- **Failed:** ❌ {len(failed_jobs)} ({round(len(failed_jobs)/total_jobs*100) if total_jobs > 0 else 0}%)",
+              f"- **Failed:** ❌ {len(failed_jobs)} ({round(len(failed_jobs)/total_workflow_jobs*100) if total_workflow_jobs > 0 else 0}%)",
               f"- **Cancelled:** 🟡 {len(cancelled_jobs)}",
               f"- **Skipped:** ⏭️ {len(skipped_jobs)}",
               ""
@@ -561,12 +637,12 @@ jobs:
           status_summary = [
               "#### 📊 Summary by Status",
               "",
-              "| Status | Jobs | Percentage |",
-              "|:-------|-----:|-----------:|",
+              "| Status | Workflows | Percentage |",
+              "|:-------|----------:|-----------:|",
               f"| 🟢 Success | {success_jobs} | {pass_pct}% |",
-              f"| ❌ Failed | {len(failed_jobs)} | {round(len(failed_jobs)/total_jobs*100) if total_jobs > 0 else 0}% |",
-              f"| 🟡 Cancelled | {len(cancelled_jobs)} | {round(len(cancelled_jobs)/total_jobs*100) if total_jobs > 0 else 0}% |",
-              f"| ⏭️ Skipped | {len(skipped_jobs)} | {round(len(skipped_jobs)/total_jobs*100) if total_jobs > 0 else 0}% |",
+              f"| ❌ Failed | {len(failed_jobs)} | {round(len(failed_jobs)/total_workflow_jobs*100) if total_workflow_jobs > 0 else 0}% |",
+              f"| 🟡 Cancelled | {len(cancelled_jobs)} | {round(len(cancelled_jobs)/total_workflow_jobs*100) if total_workflow_jobs > 0 else 0}% |",
+              f"| ⏭️ Skipped | {len(skipped_jobs)} | {round(len(skipped_jobs)/total_workflow_jobs*100) if total_workflow_jobs > 0 else 0}% |",
               "",
               "---",
               ""
@@ -575,12 +651,12 @@ jobs:
           full_summary_lines.extend(status_summary)
           pr_summary_lines.extend(status_summary)
           
-          # Job Details
-          job_details = [
-              "#### 📋 Detailed Results",
+          # Workflow-level details
+          workflow_details = [
+              "#### 📋 Workflow Results",
               "",
-              "| Job | Status |",
-              "|:---|:---:|"
+              "| Workflow | Status |",
+              "|:---------|:------:|"
           ]
           
           for job_name, job_data in sorted(needs_context.items()):
@@ -596,10 +672,61 @@ jobs:
               else:
                   status_display = f"❓ {result}"
               
-              job_details.append(f"| {job_name} | {status_display} |")
+              workflow_details.append(f"| {job_name} | {status_display} |")
           
-          full_summary_lines.extend(job_details)
-          pr_summary_lines.extend(job_details)
+          full_summary_lines.extend(workflow_details)
+          pr_summary_lines.extend(workflow_details)
+          
+          # Detailed job-level information
+          if l4_jobs:
+              full_summary_lines.extend([
+                  "",
+                  "---",
+                  "",
+                  "#### 🔍 Detailed Job Execution",
+                  "",
+                  "| Job Name | Status | Duration | Runner |",
+                  "|:---------|:------:|---------:|:-------|"
+              ])
+              
+              pr_summary_lines.extend([
+                  "",
+                  "---",
+                  "",
+                  "#### 🔍 Detailed Job Execution",
+                  "",
+                  "| Job Name | Status | Duration | Runner |",
+                  "|:---------|:------:|---------:|:-------|"
+              ])
+              
+              for job in sorted(l4_jobs, key=lambda x: x.get("name", "")):
+                  job_name = job.get("name", "Unknown")
+                  status = job.get("status", "unknown")
+                  conclusion = job.get("conclusion", "")
+                  runner_name = job.get("runner_name", "N/A")
+                  started_at = job.get("started_at")
+                  completed_at = job.get("completed_at")
+                  duration = format_duration(started_at, completed_at)
+                  
+                  # Determine status display
+                  if conclusion == "success":
+                      status_display = "✅ Success"
+                  elif conclusion == "failure":
+                      status_display = "❌ Failed"
+                  elif conclusion == "cancelled":
+                      status_display = "🟡 Cancelled"
+                  elif conclusion == "skipped":
+                      status_display = "⏭️ Skipped"
+                  elif status == "in_progress":
+                      status_display = "🔄 Running"
+                  elif status == "queued":
+                      status_display = "⏳ Queued"
+                  else:
+                      status_display = f"❓ {status}"
+                  
+                  job_row = f"| {job_name} | {status_display} | {duration} | {runner_name} |"
+                  full_summary_lines.append(job_row)
+                  pr_summary_lines.append(job_row)
           
           full_summary = "\n".join(full_summary_lines)
           pr_summary = "\n".join(pr_summary_lines)
@@ -647,7 +774,7 @@ jobs:
           NEEDS_CONTEXT: "${{ toJSON(needs) }}"
           GROUP_NAME: ${{ github.job }}
         run: |
-          python -c '
+          python3 -c '
           import json, sys, os
           group_name = os.environ["GROUP_NAME"]
           needs_context = json.loads(os.environ["NEEDS_CONTEXT"])

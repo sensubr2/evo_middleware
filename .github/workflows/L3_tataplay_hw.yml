@@ -25,7 +25,7 @@ on:
 env:
   SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
   NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
-  WF_NAME_SAFE: "L3_Tataplay"
+  WF_NAME_SAFE: "L3_Tataplay_HW"
   PR_NUMBER: ${{ inputs.pr_number }}
   COMMIT_SHA: ${{ inputs.commit_sha }}          
   RUN_NUMBER: "${{ github.run_number }}_${{ github.run_attempt }}"
@@ -246,8 +246,8 @@ jobs:
           FILE_PATH="$NFS_PATH/${GITHUB_WORKFLOW}_${GITHUB_RUN_ID}"
 
           # Header row for step summary
-          echo "| Project | Type | Name | Build | Test | Total | Pass | Fail | Error | Failure Details |" >> $GITHUB_STEP_SUMMARY
-          echo "|---------|------|------|-------|------|-------|------|------|-------|-----------------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Project | Type | Name | Build | Test | Total | Pass | Fail | Failure Details |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|------|------|-------|------|-------|------|------|-----------------|" >> $GITHUB_STEP_SUMMARY
           
           # Initialize counters for executive summary
           total_targets=0
@@ -259,7 +259,7 @@ jobs:
           for f in "$FILE_PATH"/result_*.csv; do
             if [ -f "$f" ]; then
               while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
-                echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | $test_error | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
+                echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
                 
                 # Count targets and aggregate test results
                 ((total_targets++)) || true

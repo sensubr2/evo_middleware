@@ -13,7 +13,9 @@
  *  File Name           :  TestCase.java
  *  Author              :  prashanthnh
  *
- *  Note                :  Test change to verify conditional workflow execution (L3 ONLY mode).
+ *  Note                :  Test change to verify conditional workflow execution and report validation.
+ *                         This triggers L3 workflow jobs for build/test validation.
+ *                         Optimization: L3 tests run only when code changes affect middleware.
  ******************************************************************************/
 
 package com.nds.droid.framework.testapp;

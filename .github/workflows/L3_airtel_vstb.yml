@@ -30,6 +30,7 @@ env:
   RUN_NUMBER: "${{ github.run_number }}_${{ github.run_attempt }}"
 
 jobs:
+  # First-pass validation job for Airtel vSTB targets
   validation:
     name: ${{ matrix.name }}
     runs-on:
@@ -226,7 +227,8 @@ jobs:
             read _ total_case total_fail total_error < test_status.txt
             test_status="⚠️ Unstable"
             test_total="$total_case"
-            test_pass="-"
+            # Calculate pass count: total - failed
+            test_pass=$((total_case - total_fail))
             test_fail="$total_fail"
             failure_details=$(cat failure_details.txt)
           fi
@@ -457,7 +459,8 @@ jobs:
             read _ total_case total_fail total_error < test_status.txt
             test_status="⚠️ Unstable"
             test_total="$total_case"
-            test_pass="-"
+            # Calculate pass count: total - failed
+            test_pass=$((total_case - total_fail))
             test_fail="$total_fail"
             failure_details=$(cat failure_details.txt)
           fi
@@ -496,8 +499,8 @@ jobs:
           FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
 
           # Header row for step summary
-          echo "| Project | Type | Name | Build | Test | Total | Pass | Fail | Error | Failure Details |" >> $GITHUB_STEP_SUMMARY
-          echo "|---------|------|------|-------|------|-------|------|------|-------|-----------------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Project | Type | Name | Build | Test | Total | Pass | Fail | Failure Details |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|------|------|-------|------|-------|------|------|-----------------|" >> $GITHUB_STEP_SUMMARY
           
           # Initialize counters for executive summary
           total_targets=0
@@ -509,7 +512,7 @@ jobs:
           for f in "$FILE_PATH"/result_*.csv; do
             if [ -f "$f" ]; then
               while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
-                echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | $test_error | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
+                echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
                 
                 # Count targets and aggregate test results
                 ((total_targets++)) || true
@@ -551,13 +554,13 @@ jobs:
           Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %
           CSV_HEADER
           
-          # Process each result file
+          # Process each result file - include ALL targets regardless of status
           for f in "$FILE_PATH"/result_*.csv; do
             if [ -f "$f" ]; then
               while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
-                # Include rows with valid test data
+                # Include rows with valid test data (tests ran successfully or unstable)
                 if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
-                  # Handle cases where test_pass might be "-" (e.g., UNSTABLE status)
+                  # Handle cases where test_pass might be "-" (should not happen now, but keep for safety)
                   if [[ "$test_pass" == "-" ]]; then
                     test_pass=0
                   fi
@@ -570,10 +573,11 @@ jobs:
                     fail_pct="0.00"
                   fi
                   echo "$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%" >> /tmp/summary/airtel_vstb_summary.csv
-                # Include rows where test failed without producing a report
-                elif [[ "$test_status" == "Failed" || "$test_status" == "Unknown" ]]; then
-                  # Mark as failed with no test data available
-                  echo "$project,$type,$name,$build,0,0,1,0,0.00%,100.00%" >> /tmp/summary/airtel_vstb_summary.csv
+                # Include ALL other cases: build failed, test failed, cancelled, unknown
+                else
+                  # No valid test data - include with zeros but show it in the report
+                  # This covers: build failures, test failures, cancelled jobs, unknown status
+                  echo "$project,$type,$name,$build,0,0,0,0.00%,0.00%" >> /tmp/summary/airtel_vstb_summary.csv
                 fi
               done < "$f"
             fi
