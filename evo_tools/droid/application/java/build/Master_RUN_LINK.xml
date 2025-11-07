@@ -3,7 +3,7 @@
 
   <link name="config/TestRuns/ChannelZapping.xml" desc="List of test cases to be enabled on Recorded stream" enable="true" run="All"/>
 
-  <link name="config/L1/SignalLock.xml" desc="List of test cases to be enabled on recorded stream" enable="true" run="All"/>
+  <link name="config/TestRuns/SignalLock.xml" desc="List of test cases to be enabled on recorded stream" enable="true" run="All"/>
 
   <link name="config/L1/Graphics.xml" desc="Graphics Link" enable="false" run="All" if="FEATURE_HD_OSD_ON"/>
 
@@ -45,9 +45,9 @@
 
   <link name="config/TestRuns/StressTest.xml"  desc="Stress Tests" enable="true" run="Stress"/>
 
-  <link name="config/TestRuns/Audio.xml"  desc="Audio test cases" enable="true" run="All" if="AUDIO_SUITE_ENABLE" />
+  <link name="config/TestRuns/Audio.xml"  desc="Audio test cases" enable="true" run="All" if="TATAPLAY_TARGET" />
   
-  <link name="config/TestRuns/Settings.xml" desc="Settings test cases" enable="true" run="All" if="AUDIO_SUITE_ENABLE" />
+  <link name="config/TestRuns/Settings.xml" desc="Settings test cases" enable="true" run="All" if="TATAPLAY_TARGET" />
 
 </project>
 

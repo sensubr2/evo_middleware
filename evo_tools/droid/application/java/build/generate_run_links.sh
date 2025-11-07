@@ -37,6 +37,9 @@ filter_xml_testcases() {
                         if [ "$cond2" = "HEVC_ON" ]; then
                             cond_value="$HEVC_ON"
                         fi
+                        if [ "$cond2" = "BEIN_TARGET" ]; then
+                            cond_value="$BEIN_TARGET"
+                        fi
                         if [ "$cond_value" != "true" ]; then
                             include_testcase=false
                         fi
@@ -132,8 +135,10 @@ fi
 # Apply conditional filtering to test case XML files
 # This will filter individual testcases based on their if conditions
 # NOTE: Must be called AFTER HEVC_ON and other variables are initialized
+# NOTE: Below xml files should have a newline at the end to ensure proper processing.
 XML_FILES=(
     "$(dirname "$0")/../bin/asset/config/TestRuns/ChannelZapping.xml"
+    "$(dirname "$0")/../bin/asset/config/TestRuns/SignalLock.xml"
     # Add more XML files here as needed
 )
 
@@ -184,8 +189,8 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$STANDBY_SUITE_ENABLE"
                 elif [ "$cond2" = "FEATURE_HD_OSD_ON" ]; then
                     cond_value="$FEATURE_HD_OSD_ON"
-		elif [ "$cond2" = "AUDIO_SUITE_ENABLE" ]; then
-                    cond_value="$AUDIO_SUITE_ENABLE"
+		elif [ "$cond2" = "TATAPLAY_TARGET" ]; then
+                    cond_value="$TATAPLAY_TARGET"
 		elif [ "$cond2" = "HEVC_ON" ]; then
                     cond_value="$HEVC_ON"
                 fi

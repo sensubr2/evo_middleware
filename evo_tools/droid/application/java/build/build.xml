@@ -130,12 +130,12 @@
   </condition>
 
    <!-- Target based AUDIO suite enable -->
-   <condition property="AUDIO_SUITE_ENABLE">
+   <condition property="TATAPLAY_TARGET">
 	<or>
 		<equals arg1="${buildenvironment.TARGET}" arg2="tszskm4" casesensitive="false" trim="true" />
 		<equals arg1="${buildenvironment.TARGET}" arg2="tszskm4_v" casesensitive="false" trim="true" />
 		<equals arg1="${buildenvironment.TARGET}" arg2="tszskm1_v" casesensitive="false" trim="true" />
-		<equals arg1="${buildenvironment.TARGET}" arg2="tszskm3_v " casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tszskm3_v" casesensitive="false" trim="true" />
 		<equals arg1="${buildenvironment.TARGET}" arg2="tszthm1_v" casesensitive="false" trim="true" />
 		<equals arg1="${buildenvironment.TARGET}" arg2="tszhub1_v" casesensitive="false" trim="true" />
 		<equals arg1="${buildenvironment.TARGET}" arg2="tszhub2_v" casesensitive="false" trim="true" />
@@ -149,6 +149,18 @@
 		<equals arg1="${buildenvironment.TARGET}" arg2="tsppb1" casesensitive="false" trim="true" />
 	</or>
    </condition>
+
+    <condition property="BEIN_TARGET">
+      <or>
+      <equals arg1="${buildenvironment.TARGET}" arg2="aszpb1_v" casesensitive="false" trim="true" />
+      <equals arg1="${buildenvironment.TARGET}" arg2="asztb1_v" casesensitive="false" trim="true" />
+      <equals arg1="${buildenvironment.TARGET}" arg2="asppb2_v" casesensitive="false" trim="true" />
+      <equals arg1="${buildenvironment.TARGET}" arg2="asptb4_v" casesensitive="false" trim="true" />
+      <equals arg1="${buildenvironment.TARGET}" arg2="asptb2_v" casesensitive="false" trim="true" />
+      <equals arg1="${buildenvironment.TARGET}" arg2="asptb3_v" casesensitive="false" trim="true" />
+      <equals arg1="${buildenvironment.TARGET}" arg2="asphb1_v" casesensitive="false" trim="true" />
+      </or>
+    </condition>
 
     <!-- Enable suite only for hardware platforms and not for vSTB -->
     <condition property="STANDBY_SUITE_ENABLE">
@@ -228,10 +240,11 @@
     <env key="FEATURE_XTV_TWO_STEP_INIT" value="${buildenvironment.JAVA_FEATURE_XTV_TWO_STEP_INIT}" />
     <env key="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED" value="${buildenvironment.JAVA_EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED}" />
     <env key="STANDBY_SUITE_ENABLE" value="${STANDBY_SUITE_ENABLE}" />
-    <env key="AUDIO_SUITE_ENABLE" value="${AUDIO_SUITE_ENABLE}" />
+    <env key="TATAPLAY_TARGET" value="${TATAPLAY_TARGET}" />
     <env key="FEATURE_HD_OSD" value="${buildenvironment.JAVA_FEATURE_HD_OSD}" />
     <env key="TARGET" value="${buildenvironment.TARGET}" />
     <env key="HEVC_ON" value="${HEVC_ENABLED}" />
+	<env key="BEIN_TARGET" value="${BEIN_TARGET}" />
 
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
@@ -280,7 +293,7 @@
       <include name="**/testcases/ServiceGenre/**" />
       <include name="**/testcases/ServiceInformation/**" />
       <include name="**/testcases/StressTest/**" />
-      <include name="**/testcases/Audio/**" if="AUDIO_SUITE_ENABLE" />
+      <include name="**/testcases/Audio/**" if="TATAPLAY_TARGET" />
       <include name="**/testcases/Settings/**" />
 
       <!-- PVR-specific Test suite which will get included if BOX_TYPE is 'XTV' -->

@@ -40,6 +40,7 @@
           <li><a href="#tc-003">4.3 TC-003: TestCase3</a></li>
           <li><a href="#tc-004">4.4 TC-004: TestCase4</a></li>
           <li><a href="#tc-005">4.5 TC-005: TestCase5</a></li>
+          <li><a href="#tc-006">4.6 TC-006: S22_T6_NoSignalOSD</a></li>
         </ul>
       </li>
     </ul>
@@ -139,6 +140,11 @@
         <td><a href="#tc-005">TC-005: TestCase5</a></td>
         <td>TestCase5.java</td>
         <td>Validate lock recovery mechanisms and error handling.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-006">TC-006: S22_T6_NoSignalOSD</a></td>
+        <td>S22_T6_NoSignalOSD.java</td>
+        <td>Validate no signal OSD handling and lock mechanisms.</td>
       </tr>
     </tbody>
   </table>
@@ -364,6 +370,49 @@
       </ul>
     </div>
   </div>
+
+   <div class="test-case" id="tc-006">
+    <h3>4.6 TC-006: S22_T6_NoSignalOSD</h3>
+    <h4>Scope</h4>
+    <p>Validate no signal OSD handling and lock mechanisms.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Simulate no signal condition</li>
+      <li>Verify OSD display for no signal</li>
+      <li>Test lock recovery from no signal</li>
+      <li>Monitor system response to no signal</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Tune to a valid service to clear/ensure any previous no signal state</li>
+      <li>Tune to a dummy service to simulate no signal</li>
+      <li>Verify OSD displays "No Signal"</li>
+      <li>Monitor system behavior during no signal</li>
+      <li>Test recovery mechanisms when signal is restored</li>
+      <li>Validate lock acquisition after signal restoration</li>
+      <li>Verify OSD updates upon signal restoration</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>"No Signal" OSD displayed correctly</li>
+        <li>System handles no signal condition gracefully</li>
+        <li>OSD updates correctly upon signal restoration</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>No Services present in the service list</li>
+        <li> Failed to find dummy service in the service list</li>
+        <li>"No Signal" OSD not displayed or incorrect</li>
+        <li>System fails to handle no signal condition</li>
+      </ul>
+    </div>
 
 </div>
 </body>

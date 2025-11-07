@@ -56,6 +56,8 @@ Suite Configuration
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 | TC-005: TestCase5                                            | TestCase5.java                                   | Validate lock recovery mechanisms and error handling.        |
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
+| TC-006: S22_T6_NoSignalOSD                                   | S22_T6_NoSignalOSD.java                          | Validate no signal OSD handling and lock mechanisms.        |
++---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
 ======================
@@ -279,3 +281,33 @@ Fail Criteria
    * Error handling inadequate
    * Recovery timing excessive
    * Failure detection inaccurate
+
+4.6 TC-006: S22_T6_NoSignalOSD
+---------------------
+
+Scope
+~~~~~
+Validate lock recovery mechanisms and error handling when there is no signal.
+
+Test Use Cases
+~~~~~~~~~~~~~~
+* Simulate no signal condition
+* Monitor OSD display for no signal message
+
+Test Steps
+~~~~~~~~~~
+1. Tune to a service to clear previous no signal state
+2. Tune to a dummy service to simulate no signal condition
+3. Monitor OSD display for no signal message
+
+Pass Criteria
+~~~~~~~~~~~~~
+.. note::
+   * Signal lock failure is detected
+
+Fail Criteria
+~~~~~~~~~~~~~
+.. warning::
+   * No service is present in the service list.
+   * Dummy service tuning fails.
+   * Signal lock is reported as locked.
