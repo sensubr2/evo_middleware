@@ -226,9 +226,22 @@ jobs:
             read _ total_case total_fail total_error < test_status.txt
             test_status="⚠️ Unstable"
             test_total="$total_case"
-            test_pass="-"
-            test_fail="$total_fail"
+            # Include errors in fail count
+            test_fail=$((total_fail + total_error))
+            test_pass=$((total_case - test_fail))
             failure_details=$(cat failure_details.txt)
+          fi
+
+          # Handle job failure - if build failed or job failed before tests, clear test results
+          if [ "$JOB_STATUS" = "failure" ]; then
+            if [ "$build_result" = "❌ Failed" ] || [ "$build_result" = "❓ Unknown" ]; then
+              # Build failed or never completed, so tests didn't run
+              test_status="❌ Failed"
+              test_total="-"
+              test_pass="-"
+              test_fail="-"
+              failure_details="Build failed"
+            fi
           fi
 
           if [ "$JOB_STATUS" = "cancelled" ]; then
@@ -238,7 +251,7 @@ jobs:
             test_pass="-"
             test_fail="-"
             failure_details="Cancelled"
-          fi 
+          fi
 
           sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
 
