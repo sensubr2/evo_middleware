@@ -1,0 +1,22 @@
+name: L3 Airtel Daily
+
+on:
+  workflow_call:
+    inputs:
+      commit_sha:
+        description: 'Optional commit SHA to run against (defaults to latest master)'
+        required: false
+        type: string
+    secrets:
+      JENKINS_USER:
+        required: true
+      JENKINS_API_TOKEN:
+        required: true
+
+jobs:
+  vstb:
+    name: vSTB
+    uses: ./.github/workflows/L3_airtel_vstb_daily.yml
+    with:
+      commit_sha: ${{ inputs.commit_sha }}
+    secrets: inherit

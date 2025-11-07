@@ -1,0 +1,355 @@
+name: L3 Tataplay HW Daily
+
+on:
+  workflow_call:
+    inputs:
+      commit_sha:
+        description: 'Optional commit SHA to run against (defaults to latest master)'
+        required: false
+        type: string
+
+env:
+  SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
+  NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
+  COMMIT_SHA: ${{ inputs.commit_sha }}          
+  RUN_NUMBER: "${{ github.run_number }}_${{ github.run_attempt }}"
+
+jobs:
+  build-test:
+    name: ${{ matrix.name }}
+    runs-on:
+      group: ${{ matrix.runner_group }}
+    environment: VSTB_HOST
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: HW_PVRHD_Leo, runner_group: CICD_HW, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2, extra_params: "MAGIC_KEY_LANG_CHANGE=off JEPG_FTST_4=on MULTI_LANG=on NDS_MEM_MAP=YES MHSI=on NDS_BLD_DEP=ON MAKE=/usr/bin/make SSL=on SOFTWARE_VERSION=Leo0212 EXT2=on WARM_REBOOT=off WEBKIT=on NONTS=on DISABLE_JAILING_ONOFF=OFF PROCESS_LINK=ON QT_EXTRACT=off OVERLAY=on TEST_LEVEL=DAILY_RUN" }
+
+    steps:
+      - name: Prepare Project
+        id: prep
+        run: |
+          $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
+        
+      - name: Build ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
+        run: |
+          build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
+          logfile="${{ matrix.target }}_droid.log"          
+          $SCRIPT_DIR/build.sh "$(pwd)" "$build_cmd" "$logfile" || {
+            echo "BUILD_FAILED" > build_status.txt
+            exit 1
+          }
+          echo "BUILD_PASSED" > build_status.txt
+          
+          if [ "${{ matrix.name }}" = "HW_PVRHD_Leo" ]; then
+                cp code/BLD_PACE_BCM_MIPS4K_LNUX_TSKY_02/platform_cfg/linux/LittleEndian/release/lib/libpng16.so \
+                   build/tsppb2/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS/lib/
+                cp code/BLD_PACE_BCM_MIPS4K_LNUX_TSKY_02/platform_cfg/linux/LittleEndian/release/lib/libz.so \
+                   build/tsppb2/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS/lib/libz.so.1
+                cp code/BLD_PACE_BCM_MIPS4K_LNUX_TSKY_02/platform_cfg/linux/LittleEndian/release/lib/zlib.so \
+                   build/tsppb2/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS/lib/
+          fi
+
+      - name: Upload Build Image
+        working-directory: ${{ matrix.name }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID"
+          sudo -u evogen mkdir -p "$FILE_PATH"
+          sudo -u evogen mkdir -p "$FILE_PATH/CI"
+
+          FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
+
+          if [ "${{ matrix.name }}" = "HW_PVRHD_Leo" ]; then
+            SRC_DIR="build/${{ matrix.target }}/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS"
+          elif [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+            SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          else
+            SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          fi
+          sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
+          sudo -u evogen cp -frv $SRC_DIR/bin/CI/*  "$FILE_PATH/CI/"
+
+
+      - name: Test ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
+        run: |
+        
+          if [ "${{ matrix.name }}" = "HW_PVRHD_Leo" ]; then
+            echo "Creating folder /home/${{ matrix.name }}"
+            mkdir -p /home/${{ matrix.name }}
+          
+            echo "Copying tar file to /home/${{ matrix.name }}"
+            echo "$BUILD_ID"
+            cp "$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" /home/${{ matrix.name }}
+          
+            echo "Untarring the file"
+            tar -xvf /home/${{ matrix.name }}/${{ matrix.name }}.tar.gz -C /home/${{ matrix.name }}
+          
+            echo "Power OFF/ON STB"
+            $SCRIPT_DIR/RPC_on_off.exp 1 off
+            sleep 10
+            $SCRIPT_DIR/RPC_on_off.exp 1 on
+            sleep 15
+          
+            echo "Running test script"
+            $SCRIPT_DIR/L3Test_Evo_Tataplay_HW_PVRHD_Leo.exp
+            
+            cp /home/${{ matrix.name }}/bin/DroidStreamFile.xml /home/${{ matrix.name }}
+            chmod 644 /home/${{ matrix.name }}/DroidStreamFile.xml
+            mkdir -p "$BUILD_ID"
+            cp /home/${{ matrix.name }}/DroidStreamFile.xml $BUILD_ID/
+          
+          else
+            set +e   # allow non-zero exit codes, we will handle them manually
+          
+            TYPE="${{ matrix.type }}"
+            TARGET="${{ matrix.target }}"
+            PROJECT="${{ matrix.project }}"
+            HOST="${{ secrets.VSTB_HOST }}"
+            PASS="${{ secrets.VSTB_PASSWORD }}"
+            max_retries=3
+            attempt=1
+          
+            while [ $attempt -le $max_retries ]; do
+              echo "Attempt $attempt..."
+              if [ "$TYPE" = "PVR" ]; then
+                $SCRIPT_DIR/pvr_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+              else
+                $SCRIPT_DIR/zapper_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+              fi
+              status=$?
+              echo "Status: $status"
+              if [ $status -eq 0 ]; then
+                echo "Success on attempt $attempt"
+                break
+              elif [ $status -eq 85 ]; then
+                echo "Retry condition met (exit 85)"
+                attempt=$((attempt + 1))
+                sleep 10
+                continue
+              elif [ $status -eq 84 ]; then
+                echo "Retry condition met (exit 84)  vSTB unavailable, waiting longer"
+                attempt=$((attempt + 1))
+                sleep 480   # 8 minutes
+                continue
+              else
+                echo "Failed with exit code $status (not retryable)"
+                break
+              fi
+            done
+          fi
+        env:
+          EXTRA_PARAMS: ${{ matrix.extra_params }} 
+        
+      - name: Upload Test Report
+        working-directory: ${{ matrix.name }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}"
+          sudo -u evogen mkdir -p "$FILE_PATH"
+          REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"    
+          TEST_LOG="./$BUILD_ID/imagelog.txt"
+
+          if [ -s "$TEST_LOG" ]; then
+            sudo -u evogen cp "$TEST_LOG" "$FILE_PATH/"
+          fi
+          if [ -s "$REPORT_FILE" ]; then
+            sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/DroidStreamFile.xml"
+            echo "Test report uploaded to $FILE_PATH"
+            # Extract Test Pass Fail and Error counts
+            total_case=$(grep -oP 'TotalTestCaseCount="\K[0-9]+' "$REPORT_FILE")
+            total_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$REPORT_FILE")
+            total_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$REPORT_FILE")
+            total_error=$(grep -oP 'TotalErrorCount="\K[0-9]+' "$REPORT_FILE")
+
+            if [ "$total_fail" -gt 0 ] || [ "$total_error" -gt 0 ]; then
+              echo "Testcases failed inside test job => TEST_UNSTABLE"
+              echo "TEST_UNSTABLE $total_case $total_fail $total_error" > test_status.txt
+              exit 1
+            else
+              echo "TEST_PASSED $total_pass" > test_status.txt
+            fi
+          else
+            echo "DroidStreamFile.xml missing or empty - marking Test job as failed"
+            echo "TEST_FAILED" > test_status.txt
+            exit 1
+          fi
+
+      - name: Write job summary
+        working-directory: ${{ matrix.name }}
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ github.run_id }}/summaries"
+          sudo -u evogen mkdir -p "$FILE_PATH"
+
+          build_result="❓ Unknown"
+          test_status="❓ Unknown"
+          test_total="-"
+          test_pass="-"
+          test_fail="-"
+          failure_details="-"
+
+          if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
+            build_result="✅ Passed"
+          elif grep -q "BUILD_FAILED" build_status.txt 2>/dev/null; then
+            build_result="❌ Failed"
+          fi
+
+          if grep -q "TEST_PASSED" test_status.txt 2>/dev/null; then
+            test_status="✅ Passed"
+            # TEST_PASSED doesn't have counts, need to extract from XML if available
+            if [ -f "$BUILD_ID/DroidStreamFile.xml" ]; then
+              test_total=$(grep -oP 'TotalTestCaseCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
+              test_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
+              test_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
+            fi
+          elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
+            test_status="❌ Failed"
+          elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
+            read _ total_case total_fail total_error < test_status.txt
+            test_status="⚠️ Unstable"
+            test_total="$total_case"
+            # Include errors in fail count
+            test_fail=$((total_fail + total_error))
+            test_pass=$((total_case - test_fail))
+          fi
+
+          # Handle job failure - if build failed or job failed before tests, clear test results
+          if [ "$JOB_STATUS" = "failure" ]; then
+            if [ "$build_result" = "❌ Failed" ] || [ "$build_result" = "❓ Unknown" ]; then
+              # Build failed or never completed, so tests didn't run
+              test_status="❌ Failed"
+              test_total="-"
+              test_pass="-"
+              test_fail="-"
+              failure_details="Build failed"
+            fi
+          fi
+
+          if [ "$JOB_STATUS" = "cancelled" ]; then
+            build_result="🟡 Cancelled"
+            test_status="🟡 Cancelled"
+            test_total="-"
+            test_pass="-"
+            test_fail="-"
+            failure_details="Cancelled"
+          fi 
+
+          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
+
+      - name: Generate CSV summary for consolidation
+        working-directory: ${{ matrix.name }}
+        if: always()
+        run: |
+          FILE_PATH="$NFS_PATH/${{ github.run_id }}/summaries"
+          
+          # Create summary CSV in the format expected by consolidate_reports.py
+          sudo -u evogen mkdir -p "$FILE_PATH/csv_summaries"
+          sudo -u evogen bash -c "cat > '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'" << 'CSV_HEADER'
+          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %
+          CSV_HEADER
+          
+          # Process the result file we just created
+          if [ -f "$FILE_PATH/result_${{ matrix.name }}.csv" ]; then
+            while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
+              # Include rows with valid test data
+              if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
+                # Handle cases where test_pass might be "-" (e.g., UNSTABLE status)
+                if [[ "$test_pass" == "-" ]]; then
+                  test_pass=0
+                fi
+                # Calculate percentages
+                if [ "$test_total" -gt 0 ]; then
+                  pass_pct=$(awk "BEGIN {printf \"%.2f\", ($test_pass / $test_total) * 100}")
+                  fail_pct=$(awk "BEGIN {printf \"%.2f\", ($test_fail / $test_total) * 100}")
+                else
+                  pass_pct="0.00"
+                  fail_pct="0.00"
+                fi
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+              # Include rows where test failed without producing a report
+              elif [[ "$test_status" == "❌ Failed" || "$test_status" == "❓ Unknown" ]]; then
+                # Mark as failed with no test data available
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,0,0,1,0.00%,100.00%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+              fi
+            done < "$FILE_PATH/result_${{ matrix.name }}.csv"
+          fi
+
+      - name: Parse DAILY_RUN_Link.xml and generate table
+        working-directory: ${{ matrix.name }}
+        if: always()
+        run: |
+          FILE_PATH="$NFS_PATH/${{ github.run_id }}/summaries/TestSuiteDetails"
+          sudo -u evogen mkdir -p "$FILE_PATH"
+          
+          XML_PATH="$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID/CI/DAILY_RUN_Link.xml"
+          CSV_OUT="$FILE_PATH/test_list_${{ matrix.name }}.csv"  # Consolidated CSV (summary + enabled + disabled placeholder for disabled)
+
+          echo "Parsing DAILY_RUN_Link.xml for target: ${{ matrix.name }}"
+          echo "XML path: $XML_PATH"
+
+          if [ -f "$XML_PATH" ]; then
+            echo "XML found. Using repository script parse_daily_run_to_csv.py to build CSV."
+            
+            # Check multiple possible locations for the script
+            SCRIPT_FOUND=false
+            SCRIPT_PATH=""
+            
+            # Check standard location
+            if [ -f ".github/scripts/parse_daily_run_to_csv.py" ]; then
+              SCRIPT_PATH=".github/scripts/parse_daily_run_to_csv.py"
+              SCRIPT_FOUND=true
+            # Check if we need to navigate to code/evo_middleware subdirectory
+            elif [ -f "code/evo_middleware/.github/scripts/parse_daily_run_to_csv.py" ]; then
+              SCRIPT_PATH="code/evo_middleware/.github/scripts/parse_daily_run_to_csv.py"
+              SCRIPT_FOUND=true
+            # Check current directory
+            elif [ -f "parse_daily_run_to_csv.py" ]; then
+              SCRIPT_PATH="parse_daily_run_to_csv.py"
+              SCRIPT_FOUND=true
+            fi
+            
+            if [ "$SCRIPT_FOUND" = true ]; then
+              echo "Found script at: $SCRIPT_PATH"
+              python3 "$SCRIPT_PATH" "$XML_PATH" | sudo -u evogen tee "$CSV_OUT" > /dev/null || {
+                echo "Script failed, creating placeholder CSV";
+                printf "Suite Summary\nSuite Name,Total Tests,Enabled,Disabled,Notes,Enabled Test Names (semicolon separated)\nN/A,0,0,0,Script Error,<none>\n\nEnabled Tests\nSuite Name,Test Name\nN/A,<none>\n\nDisabled Tests\nSuite Name,Test Name\nN/A,<none>\n" | sudo -u evogen tee "$CSV_OUT" > /dev/null
+              }
+            else
+              echo "parse_daily_run_to_csv.py not found in any expected location. Generating placeholder CSV."
+              echo "Checked locations:"
+              echo "  - .github/scripts/parse_daily_run_to_csv.py"
+              echo "  - code/evo_middleware/.github/scripts/parse_daily_run_to_csv.py"
+              echo "  - parse_daily_run_to_csv.py"
+              printf "Suite Summary\nSuite Name,Total Tests,Enabled,Disabled,Notes,Enabled Test Names (semicolon separated)\nN/A,0,0,0,Script Missing,<none>\n\nEnabled Tests\nSuite Name,Test Name\nN/A,<none>\n\nDisabled Tests\nSuite Name,Test Name\nN/A,<none>\n" | sudo -u evogen tee "$CSV_OUT" > /dev/null
+            fi
+            echo "Generated CSV file: $CSV_OUT"
+            head "$CSV_OUT" || true
+          else
+            echo "DAILY_RUN_Link.xml not found, creating placeholder consolidated CSV"
+            printf "Suite Summary\nSuite Name,Total Tests,Enabled,Disabled,Notes,Enabled Test Names (semicolon separated)\nN/A,0,0,0,File Missing,<none>\n\nEnabled Tests\nSuite Name,Test Name\nN/A,<none>\n\nDisabled Tests\nSuite Name,Test Name\nN/A,<none>\n" | sudo -u evogen tee "$CSV_OUT" > /dev/null
+          fi
+          echo "Listing generated file:";
+          ls -l "$CSV_OUT"
+        env:
+          NFS_PATH: ${{ env.NFS_PATH }}
+          BUILD_ID: ${{ env.BUILD_ID }}
+      
+      - name: Clean workspace
+        if: always()
+        run: |
+          echo "Cleaning workspace..."
+          rm -rf "${{ github.workspace }}"/*
+
+      - name: Cleanup vSTB
+        if: always()
+        run: bash $SCRIPT_DIR/cleanup_vstb.sh
+        continue-on-error: true
+        env:          
+          SELECTED_HOST: ${{ env.SELECTED_HOST }}
+          SELECTED_PORT: ${{ env.SELECTED_PORT }}
+          VSTB_NAME: ${{ env.vSTB_NAME }}
+          PASS: ${{ secrets.VSTB_PASSWORD }}
