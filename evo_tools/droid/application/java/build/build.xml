@@ -3,9 +3,8 @@
          basedir=".">
 
   <!-- Load environment variables and define build properties -->
-  <property name="build" location="${basedir}" />
   <property environment="buildenvironment" />
-  <property name="FEATURE_OVERLAY_APP" value="${buildenvironment.JAVA_FEATURE_OVERLAY_APP}" />
+  <property name="build" location="${buildenvironment.DROID_BUILD_ROOT}" />
   <property name="fdcon" location="${buildenvironment.FDCON}" />
   <property name="buildfat" location="${buildenvironment.BUILDFAT}" />
   <property name="classeszip" location="${buildenvironment.JAVA_APP_BUILD_ROOT}/classes.zip" />
@@ -16,6 +15,8 @@
   <property name="mainfile" value="${build}/TestApp" />
   <property name="clientnativeFolder" value="${buildenvironment.CLIENT_H_PATH}" />
   <property name="CUSTOMER" value="${buildenvironment.CUSTOMER}" />
+
+  <property name="FEATURE_OVERLAY_APP" value="${buildenvironment.JAVA_FEATURE_OVERLAY_APP}" />
   <property name="FEATURE_MEDIA_EXTENDER" value="${buildenvironment.JAVA_FEATURE_MEDIA_EXTENDER}" />
   <property name="FEATURE_IP_OIG_CLIENT" value="${buildenvironment.JAVA_FEATURE_IP_OIG_CLIENT}" />
   <property name="FEATURE_WIFI_USB_CLIENT_SUPPORT" value="${buildenvironment.JAVA_FEATURE_WIFI_USB_CLIENT_SUPPORT}" />
@@ -182,21 +183,16 @@
   <property name="run.preprocessor" value="true"/>
   <property name="preprocessor.local.jar" location="${basedir}/Preprocessor.jar"/>
   <!-- Arguments passed to the Preprocessor main. These are configurable. -->
-  <property name="preprocessor.type" value="${basedir}"/>
-  <property name="preprocessor.propPath" value="${basedir}/.."/>
-  <property name="preprocessor.buildToolPath" value=""/>
+  <property name="boxtype" location="${buildenvironment.CUSTOMER}"/>
+  <property name="ndsbuildroot" value="${buildenvironment.DROID_NDS_ROOT}"/>
+  <property name="build_tool_path" location="${buildenvironment.BUILD_TOOL_PATH}"/>
+  <property name="properties_defines" location="${buildenvironment.DROID_JAVA_FEATURES}"/>
+  <property name="target" location="${buildenvironment.TARGET}"/>
   <!-- We will preprocess a copy of sources to avoid modifying originals (like epgengine does) -->
   <property name="preprocessed.dir" location="${build}/preprocessed" />
   <property name="preprocessor.srcFolder" value="${src}"/>
-  <property name="preprocessor.featureDefines" value="FEATURE_ALL"/>
-  <property name="preprocessor.target" value="${buildenvironment.TARGET}"/>
 
-  <available property="preprocessor.jar.exists.local" file="${preprocessor.local.jar}" />
-
-  <target name="preprocess" if="run.preprocessor">
-    <echo>Running Java source preprocessor (feature block handling)...</echo>
-    <fail unless="preprocessor.jar.exists.local">Preprocessor.jar not found at ${preprocessor.local.jar}. Please copy Preprocessor.jar into the droid application java build folder and re-run the build.</fail>
-    <echo message="Using Preprocessor jar at ${preprocessor.local.jar}" />
+  <target name="preprocess">
     <!-- Copy sources to a preprocessed directory, then run the Preprocessor on the copy.
          This keeps original ${src} files untouched (matches epgengine behavior). -->
     <delete dir="${preprocessed.dir}" />
@@ -207,12 +203,12 @@
       </fileset>
     </copy>
     <java jar="${preprocessor.local.jar}" fork="true" failonerror="true">
-      <arg value="${preprocessor.type}" />
-      <arg value="${preprocessor.propPath}" />
-      <arg value="${preprocessor.buildToolPath}" />
+      <arg value="${boxtype}" />
+      <arg value="${ndsbuildroot}" />
+      <arg value="${build_tool_path}" />
       <arg value="${preprocessed.dir}" />
-      <arg value="${preprocessor.featureDefines}" />
-      <arg value="${preprocessor.target}" />
+      <arg value="${properties_defines}"/>
+      <arg value="${target}"/>
     </java>
   </target>
 
@@ -244,7 +240,7 @@
     <env key="FEATURE_HD_OSD" value="${buildenvironment.JAVA_FEATURE_HD_OSD}" />
     <env key="TARGET" value="${buildenvironment.TARGET}" />
     <env key="HEVC_ON" value="${HEVC_ENABLED}" />
-	<env key="BEIN_TARGET" value="${BEIN_TARGET}" />
+    <env key="BEIN_TARGET" value="${BEIN_TARGET}" />
 
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>

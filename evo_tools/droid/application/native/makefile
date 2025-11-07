@@ -123,7 +123,8 @@ endif
 
 export CLIENT_H_PATH:=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_ipg_java)/code/cfg
 
-
+export DROID_NDS_ROOT:=$(NDS_ROOT)
+export DROID_BUILD_ROOT:=../build
 export FDCON:=$(LOCAL_FDCON)
 export BUILDFAT:=$(LOCAL_BUILDFAT)
 
@@ -403,7 +404,7 @@ else
 	export JAVA_FEATURE_USB_CAM:=off
 endif
 
-ifeq ($(FEATURE_XTV_TWO_STEP_INIT), used)
+ifeq ($(FEATURE_XTV_TWO_STEP_INIT),used)
 	export JAVA_FEATURE_XTV_TWO_STEP_INIT:=on
 else
 	export JAVA_FEATURE_XTV_TWO_STEP_INIT:=off
@@ -426,6 +427,45 @@ ifeq ($(HEVC), on)
 else
 	export JAVA_HEVC_ON:=off
 endif
+
+# Collect all feature defines for Preprocessor (expects FEATURE_XXX:=used/unused format)
+# Preprocessor needs the original feature names with used/unused values
+DROID_FEATURE_DEFINES :=
+ifeq ($(FEATURE_XTV_TWO_STEP_INIT),used)
+	DROID_FEATURE_DEFINES += FEATURE_XTV_TWO_STEP_INIT:=used
+else
+	DROID_FEATURE_DEFINES += FEATURE_XTV_TWO_STEP_INIT:=unused
+endif
+ifeq ($(FEATURE_USB_CAM), used)
+	DROID_FEATURE_DEFINES += FEATURE_USB_CAM:=used
+else
+	DROID_FEATURE_DEFINES += FEATURE_USB_CAM:=unused
+endif
+ifeq ($(FEATURE_HD_OSD), used)
+	DROID_FEATURE_DEFINES += FEATURE_HD_OSD:=used
+else
+	DROID_FEATURE_DEFINES += FEATURE_HD_OSD:=unused
+endif
+ifeq ($(FEATURE_GLOBAL_SEARCH), used)
+	DROID_FEATURE_DEFINES += FEATURE_GLOBAL_SEARCH:=used
+else
+	DROID_FEATURE_DEFINES += FEATURE_GLOBAL_SEARCH:=unused
+endif
+ifeq ($(FEATURE_OVERLAY_APP), used)
+	DROID_FEATURE_DEFINES += FEATURE_OVERLAY_APP:=used
+else
+	DROID_FEATURE_DEFINES += FEATURE_OVERLAY_APP:=unused
+endif
+export DROID_FEATURE_DEFINES
+
+# Export build environment variables for Ant build.xml
+export CUSTOMER:=$(CUSTOMER)
+export BUILD_TOOL_PATH:=$(BUILD_TOOL_PATH)
+export TARGET:=$(TARGET)
+
+# Export feature definitions as string (same pattern as ENGINE_JAVA_FEATURES)
+export DROID_JAVA_FEATURES:=$(DROID_FEATURE_DEFINES)
+
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************

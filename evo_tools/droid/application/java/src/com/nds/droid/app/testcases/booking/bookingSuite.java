@@ -29,6 +29,8 @@ import com.nds.epg.si.service.ServiceNotFoundException;
 import com.nds.epg.stream.StreamException;
 //[FEATURE_XTV_TWO_STEP_INIT_START]//
 import com.nds.epg.system.PVRException;
+import com.nds.epg.system.SystemManager;
+import com.nds.epg.system.SystemState;
 import com.nds.droid.app.helper.TwoStepPVRInitHelper;
 //[FEATURE_XTV_TWO_STEP_INIT_END]//
 
@@ -42,9 +44,13 @@ public class bookingSuite extends Suite {
 		serviceSelector = new ServiceSelector();
 		try {
 //[FEATURE_XTV_TWO_STEP_INIT_START]//
-		 TwoStepPVRInitHelper twoStepPVRInitHelper = new TwoStepPVRInitHelper();
-			TestLog.info("SUITE->Caling enableTwoStepPVRInit ()");
-		twoStepPVRInitHelper.enableTwoStepPVRInit();
+			int systemState = SystemManager.getInstance().getSystemState();
+			TestLog.debug("[bookingSuite][init()] systemState = " + systemState);
+			if (systemState != SystemState.PVR_MODE)
+			{
+				TestLog.debug("[bookingSuite][init()] Calling enableTwoStepPVRInit()");
+				TwoStepPVRInitHelper.enableTwoStepPVRInit();
+			}
 //[FEATURE_XTV_TWO_STEP_INIT_END]//
 			TestLog.debug("tunning to channel:");
 			serviceSelector.tuneToChannel(ParameterExtractor.getIntParamValue(

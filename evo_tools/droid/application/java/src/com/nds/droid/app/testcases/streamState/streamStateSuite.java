@@ -40,6 +40,7 @@ import com.nds.epg.si.service.InvalidServiceFilterException;
 import com.nds.epg.si.service.ServiceList;
 import com.nds.epg.system.PVRControl;
 import com.nds.epg.system.SystemManager;
+import com.nds.epg.system.SystemState;
 import com.nds.epg.system.persistentstore.PersistentStoreException;
 import com.nds.epg.xtvsi.BookingException;
 import com.nds.epg.xtvsi.BookingType;
@@ -105,12 +106,20 @@ public class streamStateSuite extends Suite implements TimerListener,
 
 		TestLog.info("SUITE->Inside init");
 
-			try {
-			TwoStepPVRInitHelper.enableTwoStepPVRInit();
-			} catch (PVRException e) {
-			TestLog.info("SUITE->PVRException ::" + e.getExceptionID());
+//[FEATURE_XTV_TWO_STEP_INIT_START]//
+		try {
+			int systemState = SystemManager.getInstance().getSystemState();
+			TestLog.debug("[streamStateSuite][init()] systemState = "
+							+systemState);
+			if (systemState != SystemState.PVR_MODE)
+			{
+				TestLog.debug("[streamStateSuite][init()] Calling enableTwoStepPVRInit()");
+				TwoStepPVRInitHelper.enableTwoStepPVRInit();
+			}
+		} catch (PVRException e) {
+			TestLog.debug("[streamStateSuite][init()] PVRException ::" + e.getExceptionID());
 		}
-
+//[FEATURE_XTV_TWO_STEP_INIT_END]//
 		try {
 			pvrControl = SystemManager.getInstance().getXTVControl();
 			pvrControl.setRecordGuardTime(300 * 1000, 1);
