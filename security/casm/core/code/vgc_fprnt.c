@@ -336,7 +336,7 @@ STATUS VGCFPRNT_DestroyOvetFingerPrint(ULONG vg_session_handle, ULONG vgc_overt_
  *  Returns       : none
  *
  ******************************************************************************/
-
+#ifdef VG_SESSION_SUPPORT
 void VGCFPRNT_HandleOFPFromVGC(void *payload)
 {
     CA_PL_OVERT_FP_FROM_VGC *casm_vgc_overt_fp_payload = (CA_PL_OVERT_FP_FROM_VGC *)payload;
@@ -611,7 +611,7 @@ int ActionEnableOvertFP(void *payload)
     CASM_DBG((CORE_SEVERITY_LEVEL_API, INS_FILE_LINE, "ActionEnableOvertFP", "EXIT status %d ", status));
     return status;
 }
-
+#endif /* VG_SESSION_SUPPORT */
 
 /*******************************************************************************
  *
@@ -626,6 +626,7 @@ int ActionEnableOvertFP(void *payload)
 static VGC_API_STATUS OvertFingerPrintNotificationCallbackFromVGC(VGC_API_Handle obj_handle)
 {
     VGC_API_STATUS status = VGC_API_STATUS_OK;
+#ifdef VG_SESSION_SUPPORT
     CA_PL_OVERT_FP_FROM_VGC casm_vgc_overt_fp_payload = {0};
 
     VGSS_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE, "OvertFingerPrintNotificationCallbackFromVGC",
@@ -642,7 +643,7 @@ static VGC_API_STATUS OvertFingerPrintNotificationCallbackFromVGC(VGC_API_Handle
                 "VGCOFP: SendCasmEvent failed !!!"));
         status = VGC_API_STATUS_FAIL;
     }
-
+#endif /* VG_SESSION_SUPPORT */
     return status;
 }
 

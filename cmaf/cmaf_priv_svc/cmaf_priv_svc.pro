@@ -4,7 +4,7 @@
 #
 #-------------------------------------------------
 
-include(../../config.pri)
+include(../cmaf_ib/config.pri)
 
 QT       += core dbus
 

@@ -70,7 +70,8 @@ ifeq ($(NDS_BUILD_SYSTEM), FUSION)
 include $(NDS_ROOT)/projects/$(NDS_PROJECT)/build_options.mk
 else
 include $(NDS_ROOT)/projects/$(CUSTOMER)/$(TARGET)/defines.mk
-include $(COMPONENTS_DIR)/ipc_fw/ipc_fw_libraries.mk
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ipc_fw)/ipc_fw_libraries.mk
 endif
 
 include src.mk
@@ -108,8 +109,8 @@ COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/system_libraries/systemutil/inc
 COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/system_libraries/ipc/inc
 else
 
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/ipc_fw/ipc/inc
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/cmcf_evolution/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ipc_fw)/ipc/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
 
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_hdi_4_0)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_api_4_0)
@@ -121,7 +122,7 @@ endif
 
 ifeq (used, $(strip $(FEATURE_ANDROID_SUPPORT)))
 COMPONENT_CC_DEFINES+=ENABLE_ANDROID_SUPPORT
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/ipc_fw/android_shm
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ipc_fw)/android_shm
 endif
 
 #*********************************************************

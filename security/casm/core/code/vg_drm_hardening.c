@@ -118,7 +118,7 @@ STATUS VGDRM_Support_Hardening_CreateWVViewingRestrictionObject(void)
 STATUS VGDRM_Hardening_WV_SetViewingDeviceCaps(VIEWING_DEVICE_CAPS *device_caps)
 {
     STATUS status = OK;
-
+#ifdef ENABLE_DRM_SUPPORT
     if(device_caps != NULL)
     {
         status = (STATUS)SendCasmEvent(CA_EV_VG_DRM_HRDNG_WV_VIEWRESTRICT_DEVICE_CAPS, device_caps, sizeof(VIEWING_DEVICE_CAPS));
@@ -132,6 +132,7 @@ STATUS VGDRM_Hardening_WV_SetViewingDeviceCaps(VIEWING_DEVICE_CAPS *device_caps)
     {
         CASM_DBG((CORE_SEVERITY_CRITICAL, INS_FILE_LINE, "VGDRM_Hardening_WV_SetViewingDeviceCaps", "device_caps Info is not available"));
     }
+#endif /* ENABLE_DRM_SUPPORT */
     return status;
 }
 
@@ -226,7 +227,7 @@ VGC_DRM_STATUS VGDRM_Support_Hardening_SetViewingDeviceCaps(void *payload)
 STATUS VGDRM_Hardening_WV_SetHDCPStatus(DRM_HDCP_INFO *hdcp_info)
 {
     STATUS status = OK;
-
+#ifdef ENABLE_DRM_SUPPORT
     if(hdcp_info != NULL)
     {
         status = (STATUS)SendCasmEvent(CA_EV_VG_DRM_HRDNG_WV_VIEWRESTRICT_HDCP_STATUS, hdcp_info, sizeof(DRM_HDCP_INFO));
@@ -240,6 +241,7 @@ STATUS VGDRM_Hardening_WV_SetHDCPStatus(DRM_HDCP_INFO *hdcp_info)
     {
         CASM_DBG((CORE_SEVERITY_CRITICAL, INS_FILE_LINE, "VGDRM_Hardening_WV_SetHDCPStatus", "hdcp_status Info is not available"));
     }
+#endif /* ENABLE_DRM_SUPPORT */
     return status;
 }
 

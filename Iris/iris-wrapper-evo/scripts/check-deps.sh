@@ -38,8 +38,8 @@ To load 'iris-plugin' dependency, please follow below steps
         export DELIVERY_PATH=/ws/<username>/iris_lib_package ## Give the full path where the Iris SDK should be copied.##
         ./build_release.sh -r -bt all -t ASTRO_DMT4 -d
  => copy contents of 'output-iris-plugins' to 'deps/iris-plugin'
-        rm -rf <evo_repo_path>/code/iris-wrapper-evo/deps/iris-plugin
-        cp -rf output-iris-plugins <evo_repo_path>/code/iris-wrapper-evo/deps/iris-plugin
+        rm -rf <evo_repo_path>/code/evo_middleware/Iris/iris-wrapper-evo/deps/iris-plugin
+        cp -rf output-iris-plugins <evo_repo_path>/code/evo_middleware/Iris/iris-wrapper-evo/deps/iris-plugin
 
 To load 'iris-client-sdk' dependency, please follow below steps
  => clone 'iris_client_sdk' branch of 'dai-sdk' git repo
@@ -50,8 +50,8 @@ To load 'iris-client-sdk' dependency, please follow below steps
         export DELIVERY_PATH=/ws/<username>/iris_lib_package ## Give the full path where the Iris SDK should be copied.##
         ./build_release.sh -r -bt all -t ASTRO_DMT4 -d
  => copy contents of 'output-iris-client-sdk' to 'deps/iris-client-sdk'
-        rm -rf <evo_repo_path>/code/iris-wrapper-evo/deps/iris-client-sdk
-        cp -rf output-iris-client-sdk <evo_repo_path>/code/iris-wrapper-evo/deps/iris-client-sdk
+        rm -rf <evo_repo_path>/code/evo_middleware/Iris/iris-wrapper-evo/deps/iris-client-sdk
+        cp -rf output-iris-client-sdk <evo_repo_path>/code/evo_middleware/Iris/iris-wrapper-evo/deps/iris-client-sdk
 
 EOF
 

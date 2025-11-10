@@ -66,7 +66,7 @@ COMPONENT_INCLUDE_PATHS:=
 COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_libXappHelper)
 
 LOCAL_PLATFORM_LIB_DYN_FLAGS :=
-LOCAL_PLATFORM_LIB_DYN_FLAGS += -Wl,-whole-archive $(NDS_BUILD_ROOT)/components/cmaf_ib/AppFrameworkManager/libXappHelper/liblibXappHelper.a -Wl,-no-whole-archive
+LOCAL_PLATFORM_LIB_DYN_FLAGS += -Wl,-whole-archive $(NDS_BUILD_ROOT)/components/$(LIBRARIES_SRCDIR_cmaf_ib)/AppFrameworkManager/libXappHelper/liblibXappHelper.a -Wl,-no-whole-archive
 
 all:: generate_dbus_proxy install
 
@@ -77,7 +77,7 @@ $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_libXappHelper)/include/NABDBusProxy.h: $(CO
 	$(QT_DIR)/bin/dbusxx-xml2cpp $^ --proxy=$@
 
 install:
-	$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(COMPONENTS_DIR)/cmaf_ib/AppFrameworkManager/libXappHelper/src	$(MAKE_ARGS)
+	$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_cmaf_ib)/AppFrameworkManager/libXappHelper/src	$(MAKE_ARGS)
 	$(LOCAL_PLATFORM_CC) -shared -o $(NDS_BUILD_ROOT)/components/$(LIBRARIES_OUTDIR_libXappHelper)/libxapp_helper.so $(LOCAL_PLATFORM_LIB_DYN_FLAGS)
 
 include $(NDS_ROOT)/library.mk

@@ -61,6 +61,8 @@ NDS_BUILD_ROOT:=./Lib
 # makefiles, project.mk and libraries.mk  may also need to
 # be updated
 #*********************************************************
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+
 COMPONENTS_DIR := ../
 COMPONENT_NAME := network_wrap
 
@@ -83,7 +85,8 @@ COMPONENT_SOURCE_LIBRARIES := network_wrapper
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************
-include $(COMPONENTS_DIR)/network_wrap/netwrap_libraries.mk
+
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_network_wrap)/netwrap_libraries.mk
 include $(NDS_ROOT)/library.mk
 ###################
 # End of makefile #

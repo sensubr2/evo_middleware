@@ -78,8 +78,8 @@ function docleanup
 {
 	rm -rf $PROJ_CONFIG_PATH/
 	rm -rf $XDEVMAN_TOOL_DEST/tmp/
-	rm -rf $COMPONENTS_TO_BUILD/../../../STORAGE_HELPER/inc/nds/common.h
-	rm -rf $COMPONENTS_TO_BUILD/../../../STORAGE_HELPER/inc/nds/cdi_stdint.h
+	rm -rf $COMPONENTS_TO_BUILD/../../../evo_middleware/helper/STORAGE_HELPER/inc/nds/common.h
+	rm -rf $COMPONENTS_TO_BUILD/../../../evo_middleware/helper/STORAGE_HELPER/inc/nds/cdi_stdint.h
 }
 
 ARGS="NDS_DEFINES+=XTVSER_FEATURE_SUPPORT_4K_DRIVE NDS_PROJECT=xtv_format_utility PLATFORM=lnx $BIG"
@@ -95,8 +95,8 @@ cp -f $XTVFS_VER_FILE_PATH/$XTVFS_VER_FILE $XDEVMAN_TOOL_DEST/tmp
 cp -f $XTVFS_DEP_FILE_PATH/platform/src/xdatstubs.c $XDEVMAN_TOOL_DEST/tmp/
 cp -f $XTVFS_DEP_FILE_PATH/platform/lnx/src/*.c $XDEVMAN_TOOL_DEST/tmp/
 cp -f $XTVFS_DEP_FILE_PATH/infrastructure/src/*.c $XDEVMAN_TOOL_DEST/tmp/
-cp -f $COMPONENTS_TO_BUILD/../../../evo_middleware/HAL/CDI/include/common.h $COMPONENTS_TO_BUILD/../../../STORAGE_HELPER/inc/nds/
-cp -f $COMPONENTS_TO_BUILD/../../../evo_middleware/HAL/CDI/include/cdi_stdint.h $COMPONENTS_TO_BUILD/../../../STORAGE_HELPER/inc/nds/
+cp -f $COMPONENTS_TO_BUILD/../../../evo_middleware/HAL/CDI/include/common.h $COMPONENTS_TO_BUILD/../../../evo_middleware/helper/STORAGE_HELPER/inc/nds/
+cp -f $COMPONENTS_TO_BUILD/../../../evo_middleware/HAL/CDI/include/cdi_stdint.h $COMPONENTS_TO_BUILD/../../../evo_middleware/helper/STORAGE_HELPER/inc/nds/
 export TARGET=$TARGET
 TARGET_SH=$(find $(pwd)/../evo_build/projects -name $TARGET -type d -print -quit -follow)
 cp -f $TARGET_SH/defines.mk $PROJ_CONFIG_PATH/

@@ -1,7 +1,9 @@
 include $(NDS_ROOT)/projects/$(NDS_PROJECT)/defines.mk
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 
-LIBRARIES_MAKEDIR_network_wrapper := network_wrap/src
-LIBRARIES_OUTDIR_network_wrapper := network_wrap/src
+
+LIBRARIES_MAKEDIR_network_wrapper := $(LIBRARIES_SRCDIR_network_wrap)/src
+LIBRARIES_OUTDIR_network_wrapper := $(LIBRARIES_SRCDIR_network_wrap)/src
 
 
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_ucos_wrap)

@@ -89,10 +89,12 @@ endif
 #*********************************************************
 
 COMPONENT_INCLUDE_PATHS:=
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+
 ifeq ($(NDS_BUILD_SYSTEM), FUSION)
 COMPONENT_INCLUDE_PATHS+=	$(COMPONENTS_DIR)/misc_libraries/httpserver/src/libc/inc
 else
-COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/httpserver/src/libc/inc
+COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_MAKEDIR_httpserver)/libc/inc
 endif    
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE

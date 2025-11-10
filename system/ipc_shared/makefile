@@ -68,20 +68,20 @@ endif
 
 
 LOCAL_PLATFORM_LIB_DYN_FLAGS += -Wl,-whole-archive $(NDS_BUILD_ROOT)/components/$(LIBRARIES_SRCDIR_ucos_wrap)/libucos_wrap.a -Wl,-no-whole-archive
-LOCAL_PLATFORM_LIB_DYN_FLAGS += -Wl,-whole-archive $(NDS_BUILD_ROOT)/components/cmcf_evolution/libcmcf.a -Wl,-no-whole-archive
-LOCAL_PLATFORM_LIB_DYN_FLAGS += -Wl,-whole-archive $(NDS_BUILD_ROOT)/components/ipc_fw/libipc_fw.a -Wl,-no-whole-archive
-LOCAL_PLATFORM_LIB_DYN_FLAGS += -Wl,-whole-archive $(NDS_BUILD_ROOT)/components/UTILITIES_HELPER/libutilities_helper_osi_api.a -Wl,-no-whole-archive
+LOCAL_PLATFORM_LIB_DYN_FLAGS += -Wl,-whole-archive $(NDS_BUILD_ROOT)/components/$(LIBRARIES_SRCDIR_cmcf)/libcmcf.a -Wl,-no-whole-archive
+LOCAL_PLATFORM_LIB_DYN_FLAGS += -Wl,-whole-archive $(NDS_BUILD_ROOT)/components/$(LIBRARIES_SRCDIR_ipc_fw)/libipc_fw.a -Wl,-no-whole-archive
+LOCAL_PLATFORM_LIB_DYN_FLAGS += -Wl,-whole-archive $(NDS_BUILD_ROOT)/components/$(LIBRARIES_SRCDIR_utilities_helper)/libutilities_helper_osi_api.a -Wl,-no-whole-archive
 
 install:
 	$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ucos_wrap)/src			$(MAKE_ARGS)
-	$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(COMPONENTS_DIR)/cmcf_evolution	$(MAKE_ARGS)
-	$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(COMPONENTS_DIR)/ipc_fw	$(MAKE_ARGS)
-	$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(COMPONENTS_DIR)/UTILITIES_HELPER/src	$(MAKE_ARGS)
-	$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(COMPONENTS_DIR)/ipc_shared/src	$(MAKE_ARGS)
+	$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_cmcf)	$(MAKE_ARGS)
+	$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ipc_fw)	$(MAKE_ARGS)
+	$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_utilities_helper)/src	$(MAKE_ARGS)
+	$(MAKE) -$(CCASE_MAKEFLAGS) --directory=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ipc_shared)/src	$(MAKE_ARGS)
 
-	$(LOCAL_PLATFORM_CC) -shared -o $(NDS_BUILD_ROOT)/components/ipc_shared/libipc_shared.so $(LOCAL_PLATFORM_LIB_DYN_FLAGS)
+	$(LOCAL_PLATFORM_CC) -shared -o $(NDS_BUILD_ROOT)/components/$(LIBRARIES_SRCDIR_ipc_shared)/libipc_shared.so $(LOCAL_PLATFORM_LIB_DYN_FLAGS)
 
-	#$(COMMANDS_CP) -Pf $(NDS_BUILD_ROOT)/components/ipc_shared/libipc_shared.so $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib
+	#$(COMMANDS_CP) -Pf $(NDS_BUILD_ROOT)/components/$(LIBRARIES_SRCDIR_ipc_shared)/libipc_shared.so $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib
 
 include $(NDS_ROOT)/library.mk
 

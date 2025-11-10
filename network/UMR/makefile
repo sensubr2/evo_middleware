@@ -143,8 +143,8 @@ endif
 # Include paths for this component
 #*********************************************************
 COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_umr)
-COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/UMR/test/inc
-COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/UMR/cunit/code
+COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_umr)/test/inc
+COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_umr)/cunit/code
 #Below umr mock is used only for unit testing
 #COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/UMR/mock/inc
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_hdi_4_0)

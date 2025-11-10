@@ -67,7 +67,10 @@
 # makefiles, project.mk and libraries.mk  may also need to
 # be updated
 #*********************************************************
-COMPONENT_OUTPUT_PATH:=iris-wrapper-evo/bin
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+
+
+COMPONENT_OUTPUT_PATH:=$(LIBRARIES_SRCDIR_iris-wrapper-evo)/bin
 COMPONENT_NAME:=kthread-booster
 
 #*********************************************************

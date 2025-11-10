@@ -7,7 +7,7 @@
 # Path of this file (relative to CC root). Specify this explicitly so
 # we can derive the ROOT regardless of the view we are in.  The
 # alternative is to try and get the info out of clearcase.
-MY_HOME:=COMMON_MIDDLEWARE/UMS/src/cds
+MY_HOME:=COMMON_MIDDLEWARE/$(LIBRARIES_SRCDIR_ums)/cds
 
 # The NDS build root for this component
 MY_BLD:=../../build

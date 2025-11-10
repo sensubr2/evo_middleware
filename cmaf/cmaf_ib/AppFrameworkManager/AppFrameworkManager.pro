@@ -19,8 +19,8 @@ MERGE_CMAF_SERVICES {
     QT +=network
     INCLUDEPATH += $$(SERVICES_INC_PATH)
     INCLUDEPATH += $$(JSONC_INC_PATH)
-    INCLUDEPATH += $$(NDS_BUILD_ROOT)/components/cmaf_ib/cmaf_ib/services/sdlm_service/
-    INCLUDEPATH += $$(NDS_BUILD_ROOT)/components/cmaf_ib/cmaf_ib/services/logging_service/
+    INCLUDEPATH += $$(NDS_BUILD_ROOT)/components/evo_middleware/cmaf/cmaf_ib/cmaf_ib/services/sdlm_service/
+    INCLUDEPATH += $$(NDS_BUILD_ROOT)/components/evo_middleware/cmaf/cmaf_ib/cmaf_ib/services/logging_service/
     LIBS += -L$$PWD/../_output/ -lSDLM_Service
     LIBS += -L$$PWD/../_output/ -lLogging_Service
 }

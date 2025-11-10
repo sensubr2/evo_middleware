@@ -169,8 +169,8 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/FusionOSExt/inc
 endif
 
 ifeq (used, $(strip $(FEATURE_EMD_SUPPORT)))
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/cmcf_evolution/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_data_provider)
 endif
 
 #************************************************************************

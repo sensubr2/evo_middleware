@@ -44,10 +44,12 @@
 ##############################################################################
 
 COMPONENTS_DIR:=$(NDS_ROOT)/components
+-include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+
 
 COMPONENT_NAME := ipc_fw
 
-include $(COMPONENTS_DIR)/ipc_fw/ipc_fw_libraries.mk
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ipc_fw)/ipc_fw_libraries.mk
 
 #*********************************************************
 # Compiler defines for this component
@@ -59,8 +61,8 @@ COMPONENT_CC_DEFINES:=
 #*********************************************************
 COMPONENT_INCLUDE_PATHS :=
 
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/ipc_fw/ipc/inc
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/cmcf_evolution/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ipc_fw)/ipc/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
 
 #*********************************************************
 # Components on which we depend

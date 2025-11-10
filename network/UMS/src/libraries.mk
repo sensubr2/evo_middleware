@@ -17,24 +17,24 @@ endif
 
 ifeq ($(NDS_BUILD_SYSTEM), EVOLUTION)
 
-LIBRARIES_DIR_ums_common:=UMS/common
-LIBRARIES_MAKEDIR_ums_common:=UMS/src/common
-LIBRARIES_OUTDIR_ums_common:=UMS/common
-LIBRARIES_INCDIR_ums_common:=UMS/src/common
+LIBRARIES_DIR_ums_common:=evo_middleware/network/UMS/common
+LIBRARIES_MAKEDIR_ums_common:=evo_middleware/network/UMS/src/common
+LIBRARIES_OUTDIR_ums_common:=evo_middleware/network/UMS/common
+LIBRARIES_INCDIR_ums_common:=evo_middleware/network/UMS/src/common
 
-LIBRARIES_DIR_ums_cds:=UMS/cds
-LIBRARIES_MAKEDIR_ums_cds:=UMS/src/cds
-LIBRARIES_OUTDIR_ums_cds:=UMS/cds
-LIBRARIES_INCDIR_ums_cds:=UMS/src/cds/inc
+LIBRARIES_DIR_ums_cds:=evo_middleware/network/UMS/cds
+LIBRARIES_MAKEDIR_ums_cds:=evo_middleware/network/UMS/src/cds
+LIBRARIES_OUTDIR_ums_cds:=evo_middleware/network/UMS/cds
+LIBRARIES_INCDIR_ums_cds:=evo_middleware/networkUMS/src/cds/inc
 
-LIBRARIES_DIR_ums_interface:=UMS/interface
-LIBRARIES_MAKEDIR_ums_interface:=UMS/src/interface
-LIBRARIES_OUTDIR_ums_interface:=UMS/interface
-LIBRARIES_INCDIR_ums_interface:=UMS/src/interface/
+LIBRARIES_DIR_ums_interface:=evo_middleware/network/UMS/interface
+LIBRARIES_MAKEDIR_ums_interface:=evo_middleware/network/UMS/src/interface
+LIBRARIES_OUTDIR_ums_interface:=evo_middleware/network/UMS/interface
+LIBRARIES_INCDIR_ums_interface:=evo_middleware/network/UMS/src/interface/
 
-LIBRARIES_DIR_ums_srs:=UMS/srs
-LIBRARIES_MAKEDIR_ums_srs:=UMS/src/srs
-LIBRARIES_OUTDIR_ums_srs:=UMS/srs
-LIBRARIES_INCDIR_ums_srs:=UMS/src/srs/inc
+LIBRARIES_DIR_ums_srs:=evo_middleware/network/UMS/srs
+LIBRARIES_MAKEDIR_ums_srs:=evo_middleware/network/UMS/src/srs
+LIBRARIES_OUTDIR_ums_srs:=evo_middleware/network/UMS/srs
+LIBRARIES_INCDIR_ums_srs:=evo_middleware/network/UMS/src/srs/inc
 
 endif

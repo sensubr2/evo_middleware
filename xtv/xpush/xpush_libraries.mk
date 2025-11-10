@@ -1,6 +1,8 @@
 ######################
 # XPUSH SUB MODULES  #                              
 ######################
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+
 LIBRARIES_MAKEDIR_xpushcommon := $(XTV_PATH)/xtvser/xpush/xpushcommon/src
 LIBRARIES_OUTDIR_xpushcommon := $(XTV_PATH)/xtvser/xpush/xpushcommon
 
@@ -21,7 +23,7 @@ COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(XTV_PATH)/include
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_api_4_0)
 
 ifeq ($(findstring XTVSER_FEATURE_EMD_SUPPORT, $(PROJECT_DEFINES)), XTVSER_FEATURE_EMD_SUPPORT)
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/data_provider/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_data_provider)
 COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_common_utils)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_msp)
 endif

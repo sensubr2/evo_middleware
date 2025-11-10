@@ -84,15 +84,15 @@ COMPONENT_CC_DEFINES+=LINT_RESTORE=";"
 # Include paths for this component
 #*********************************************************
 COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/$(LIBRARIES_INCDIR_uplayer)
-COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/DUPM/inc
-COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/casm/inc
-COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/cmcf_evolution/inc
+COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/$(LIBRARIES_INCDIR_dupm)
+COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/$(LIBRARIES_INCDIR_casm)
+COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/$(LIBRARIES_INCDIR_cmcf)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_api_4_0)
-COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/data_provider/src/inc
+COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_data_provider)/src/inc
 COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_AppEngine)/code
-COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/mdm/inc
+COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/$(LIBRARIES_INCDIR_mdm)
 COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/$(LIBRARIES_INCDIR_common_utils_http_client)
-COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/mhc_http_wrapper/inc
+COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/$(LIBRARIES_INCDIR_mhc_http_wrapper)
 ifeq (used, $(strip $(FEATURE_EMD_SUPPORT)))
 COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_core_4_0)/sqlite/inc
 endif

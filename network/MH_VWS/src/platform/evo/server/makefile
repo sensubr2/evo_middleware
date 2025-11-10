@@ -23,7 +23,7 @@ COMPONENT_CC_DEFINES+=ENABLE_UNIFIED_CONFLICT_HANDLING
 endif
 
 ifeq ($(ENABLE_LP64_SUPPORT), used)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/cmcf_evolution/src/common/systemutil/libcomponents/cjson/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_cmcf)/src/common/systemutil/libcomponents/cjson/inc
 endif
 
 ifneq ($(BUILD_UNIT_TEST), yes)

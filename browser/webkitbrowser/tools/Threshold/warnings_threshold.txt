@@ -1,8 +1,0 @@
-wk_enphub1_ref_qt4.8_spf_rel_cmp=2  
-wk_enphub1_ref_qt4.8_spf_dbg_cmp=2
-wk_enphub1_ref_qt5_spf_rel_cmp=3
-wk_enphub1_ref_qt5_spf_dbg_cmp=3
-WK_KW_enphub1_CRITICAL=0
-wk_enphub1_ref_qt4.8_mpf_rel_cmp=7
-wk_enphub1_ref_qt4.8_mpf_dbg_cmp=7
-wk_enphub1_ref_qt4.8_spf_kw_cmp=7

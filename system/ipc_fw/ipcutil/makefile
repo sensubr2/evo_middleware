@@ -71,7 +71,8 @@ ifeq ($(NDS_BUILD_SYSTEM), FUSION)
 include $(NDS_ROOT)/projects/$(NDS_PROJECT)/build_options.mk
 else
 include $(NDS_ROOT)/projects/$(CUSTOMER)/$(TARGET)/defines.mk
-include $(COMPONENTS_DIR)/ipc_fw/ipc_fw_libraries.mk
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ipc_fw)/ipc_fw_libraries.mk
 endif
 
 
@@ -107,9 +108,9 @@ endif
 #*********************************************************
 COMPONENT_INCLUDE_PATHS:=
 
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/ipc_fw/ipc/inc
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/ipc_fw/ipcutil/inc
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/cmcf_evolution/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ipc_fw)/ipc/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ipc_fw)/ipcutil/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
 
 ifeq ($(SAFEC_LIB_SUPPORT), used)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/ciscosafec/include

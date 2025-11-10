@@ -30,7 +30,7 @@ INSTALLTOP=/NDS
 
 # Do not edit this manually. Use Configure --openssldir=DIR do change this!
 OPENSSLDIR=/NDS/ssl
-PLATFORM_INC=$(NDS_ROOT)/components/cmcf_evolution/inc
+PLATFORM_INC=$(NDS_ROOT)/components/evo_middleware/system/cmcf_evolution/inc
 
 # NO_IDEA - Define to build without the IDEA algorithm
 # NO_RC4  - Define to build without the RC4 algorithm

@@ -129,7 +129,7 @@ COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(XTV_PATH)/xtvser/xpsched/inc/$(PR
 COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(XTV_PATH)/xtvser/inc
 COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(XTV_PATH)/include
 ifeq ($(PROJ_NAME), mor)
-	COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/verifier/include
+	COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_verifier)
 endif
 
 #************************************************************************

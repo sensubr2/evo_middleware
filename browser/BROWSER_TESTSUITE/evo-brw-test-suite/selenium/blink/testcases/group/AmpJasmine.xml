@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type='text/xsl' href='git_repoTestResultFormat.xslt'?>
-<testcase>
-<test>
-<title>AMP Jasmine Test</title>
-<url>http://10.197.35.239/webscape/evo-brw-test-suite/jasmine/Blink_SpecRunner.html</url>
-</test>
-</testcase>

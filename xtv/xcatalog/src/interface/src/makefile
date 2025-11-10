@@ -68,8 +68,8 @@ COMPONENT_CC_DEFINES :=
 #*********************************************************
 
 ifeq ($(MSDB), on)
-COMPONENT_INCLUDE_PATHS :=$(COMPONENTS_DIR)/cmcf_evolution/inc 
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/cmcf_evolution/inc/sysinc/stdint/
+COMPONENT_INCLUDE_PATHS :=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)/sysinc/stdint/
 endif 
 
 COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_api_4_0)

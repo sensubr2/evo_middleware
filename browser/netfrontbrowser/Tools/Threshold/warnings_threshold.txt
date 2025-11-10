@@ -1,2 +1,0 @@
-Netfrontbrowser_PVR_Klocwork=2
-Netfrontbrowser_compilation=0

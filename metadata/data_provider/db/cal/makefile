@@ -86,7 +86,7 @@ endif
 # Include paths for this component
 #*********************************************************
 #COMPONENT_INCLUDE_PATHS :=
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/MH_VWS/src/platform/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_vws)/platform/inc
 
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE

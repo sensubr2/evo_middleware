@@ -14,16 +14,16 @@ INCLUDEPATH += $$CMAF_INC_DIR
 INCLUDEPATH += $$CMAF_INC_DIR/../cmaf_private
 DESTDIR = $$PROJ_DESTDIR
 
-INCLUDEPATH += 	$$PROJ_ROOT/../cmaf_core/src \
-                $$PROJ_ROOT/../cmaf_core/src/userinterface \
-                $$PROJ_ROOT/../cmaf_core/src/common \
-                $$PROJ_ROOT/../cmaf_core/src/datasource \
-                $$PROJ_ROOT/../cmaf_core/src/service \
-                $$PROJ_ROOT/../cmaf_core/src/database \
-                $$PROJ_ROOT/../cmaf_core/src/package \
-                $$PROJ_ROOT/../cmaf_core/webengine \
-                $$[QT_INSTALL_PREFIX]/../cmaf_core/src/3rdparty/zlib \
-                $$PROJ_ROOT/../cmaf_core/src/remoteapp/ \
+INCLUDEPATH += 	$$PROJ_ROOT/../../../cmaf_core/src \
+                $$PROJ_ROOT/../../../cmaf_core/src/userinterface \
+                $$PROJ_ROOT/../../../cmaf_core/src/common \
+                $$PROJ_ROOT/../../../cmaf_core/src/datasource \
+                $$PROJ_ROOT/../../../cmaf_core/src/service \
+                $$PROJ_ROOT/../../../cmaf_core/src/database \
+                $$PROJ_ROOT/../../../cmaf_core/src/package \
+                $$PROJ_ROOT/../../../cmaf_core/webengine \
+                $$[QT_INSTALL_PREFIX]/../../../cmaf_core/src/3rdparty/zlib \
+                $$PROJ_ROOT/../../../cmaf_core/src/remoteapp/ \
                 $$PROJ_ROOT/appseqservice/
 
 SOURCES +=  AppSeqService.cpp \
@@ -40,9 +40,9 @@ OTHER_FILES += $$PROJ_ROOT/appseqservice/manifests/appseqservice.manifest
 
 #LIBS += -L$$DESTDIR -lcmaf
 
-win32:CONFIG(release, debug|release): LIBS += -L$$PROJ_ROOT/../cmaf_core/_output/release/ -lcmaf
-else:win32:CONFIG(debug, debug|release): LIBS += -L$$PROJ_ROOT/../cmaf_core/_output/debug/ -lcmaf
-else:unix: LIBS += -L$$PROJ_ROOT/../cmaf_core/_output/ -lcmaf
+win32:CONFIG(release, debug|release): LIBS += -L$$PROJ_ROOT/.../../../cmaf_core/_output/release/ -lcmaf
+else:win32:CONFIG(debug, debug|release): LIBS += -L$$PROJ_ROOT/../../../cmaf_core/_output/debug/ -lcmaf
+else:unix: LIBS += -L$$PROJ_ROOT/../../../cmaf_core/_output/ -lcmaf
 
 IB {
 	DEFINES += IB_PROFILE

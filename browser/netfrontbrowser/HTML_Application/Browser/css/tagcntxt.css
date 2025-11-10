@@ -1,8 +1,0 @@
-/* HTML tag contextual styles */
-
-OL LI       {color: red}       /* Level 1 */
-OL OL LI    {color: purple}    /* Level 2 */
-OL OL OL LI {color: green}     /* Level 3 */
-OL OL OL OL LI {color: yellow} /* Level 4 */
-
-I B {font-size: xx-large}    /* Bold within italics */

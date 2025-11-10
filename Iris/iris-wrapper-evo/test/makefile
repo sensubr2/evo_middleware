@@ -245,7 +245,7 @@ COMPONENT_INCLUDE_PATHS+=$(IRIS_IMPL_DIR)/test/irisw-mwif-and-cdi-mock
 COMPONENT_INCLUDE_PATHS+=$(IRIS_IMPL_DIR)/test/irisw-iris-sdk-mock
 
 # Internel EVO MW dependency for IRIS-IMPL.
-COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/cmcf_evolution/inc
+COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
 COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/FOS_INC
 
 # Unit testing defines MPL_TEST_ONLY_INCLUDE_PATHS to provide path to some platform

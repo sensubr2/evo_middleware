@@ -77,7 +77,7 @@ cmake_minimum_required(VERSION 3.8)
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
-        ${INC_FILE_OFFSET}/casm/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/security/casm/inc/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/xtvser_inc_comp/mor/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
@@ -88,26 +88,26 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
         ${INC_FILE_OFFSET}/ciscosafec/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
-        ${INC_FILE_OFFSET}/mhc_http_wrapper/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/mhc_http_wrapper/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/sqlite/3_8_11/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/MHC_PARAMBAG/inc/
-        ${INC_FILE_OFFSET}/cmcf_evolution/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/nds/
-        ${INC_FILE_OFFSET}/service_provider/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/platform/common/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/core/proxy/src/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/core/proxy/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/platform/evo/server/src/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/platform/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/core/nwm/inc/
-        ${INC_FILE_OFFSET}/data_provider/inc/
-        ${INC_FILE_OFFSET}/data_provider/db/inc/
-        ${INC_FILE_OFFSET}/data_provider/src/inc/
-        ${INC_FILE_OFFSET}/data_provider/db/service/inc/
-        ${INC_FILE_OFFSET}/data_provider/packer/native/service/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/service_provider/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/common/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/core/proxy/src/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/core/proxy/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/evo/server/src/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/core/nwm/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/db/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/src/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/db/service/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/packer/native/service/inc/
         ${INC_FILE_OFFSET}/ciscosafec/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/storage/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/channelsegmentation/include/
@@ -116,13 +116,14 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/StatEngine/code/hp/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/StatEngine/code/seservices/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/navigator/inc
-        ${INC_FILE_OFFSET}/parambag/inc
+        ${INC_FILE_OFFSET}/evo_middleware/core/parambag/inc
         ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc
         ${MOCK_FILE_OFFSET}/AppEngine/
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/
         ${MOCK_FILE_OFFSET}/AppEngine/si/
         ${MOCK_FILE_OFFSET})
+
 
 
     set(TEST_FILES

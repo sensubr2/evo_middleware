@@ -58,15 +58,15 @@ LIBRARIES_OUTDIR_httpserver_libc   := misc_libraries/httpserver/src/libc
 LIBRARIES_DIR_httpserver_api    := misc_libraries/httpserver/src/httpserver
 LIBRARIES_OUTDIR_httpserver_api     := misc_libraries/httpserver/src/httpserver_api
 else
-LIBRARIES_DIR_httpserver_lighttpd   := httpserver/src/lighttpd
-LIBRARIES_MAKEDIR_httpserver_lighttpd := httpserver/src/lighttpd
-LIBRARIES_OUTDIR_httpserver_lighttpd    := httpserver/src/lighttpd
+LIBRARIES_DIR_httpserver_lighttpd   := evo_middleware/network/httpserver/src/lighttpd
+LIBRARIES_MAKEDIR_httpserver_lighttpd := evo_middleware/network/httpserver/src/lighttpd
+LIBRARIES_OUTDIR_httpserver_lighttpd    := evo_middleware/network/httpserver/src/lighttpd
 
-LIBRARIES_DIR_httpserver_libc  := httpserver/src/libc
-LIBRARIES_MAKEDIR_httpserver_libc := httpserver/src/libc
-LIBRARIES_OUTDIR_httpserver_libc   := httpserver/src/libc
+LIBRARIES_DIR_httpserver_libc  := evo_middleware/network/httpserver/src/libc
+LIBRARIES_MAKEDIR_httpserver_libc := evo_middleware/network/httpserver/src/libc
+LIBRARIES_OUTDIR_httpserver_libc   := evo_middleware/network/httpserver/src/libc
 
-LIBRARIES_DIR_httpserver_api   := httpserver/src/httpserver
-LIBRARIES_MAKEDIR_httpserver_api := httpserver/src/httpserver
-LIBRARIES_OUTDIR_httpserver_api     := httpserver/src/httpserver_api
+LIBRARIES_DIR_httpserver_api   := evo_middleware/network/httpserver/src/httpserver
+LIBRARIES_MAKEDIR_httpserver_api := evo_middleware/network/httpserver/src/httpserver
+LIBRARIES_OUTDIR_httpserver_api     := evo_middleware/network/httpserver/src/httpserver_api
 endif

@@ -1,4 +1,4 @@
-include(../../../cmaf_ib/config.pri)
+include(../../../evo_middleware/cmaf/cmaf_ib/config.pri)
 
 QT       += core dbus network
 TEMPLATE = lib

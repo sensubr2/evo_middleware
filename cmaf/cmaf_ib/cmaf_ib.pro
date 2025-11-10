@@ -35,8 +35,8 @@ unix{
     sdlm_service :                      SUBDIRS += $$(SDLM_SERVICES_SRC_PATH)
     IweInit:                            SUBDIRS += $$PROJ_ROOT/IweInit
     webappcontainer:                    SUBDIRS += $$PROJ_ROOT/webappcontainer
-    Logging_Service:                    SUBDIRS += $$PROJ_ROOT/services/logging_service
-    cmaf_priv_svc:                      SUBDIRS += $$PROJ_ROOT/services/cmaf_priv_svc
+    Logging_Service:                    SUBDIRS += $$PROJ_ROOT/../logging_service
+    cmaf_priv_svc:                      SUBDIRS += $$PROJ_ROOT/../cmaf_priv_svc
 
     AvsService {
         SUBDIRS += $$PROJ_ROOT/services/AvsService

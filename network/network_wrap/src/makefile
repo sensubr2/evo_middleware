@@ -61,6 +61,7 @@ include src.mk
 # makefiles, project.mk and libraries.mk  may also need to
 # be updated
 #*********************************************************
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 COMPONENT_NAME := network_wrapper
 
 #*********************************************************
@@ -92,7 +93,7 @@ COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_FOS)
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************
-include $(COMPONENTS_DIR)/network_wrap/netwrap_libraries.mk
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_network_wrap)/netwrap_libraries.mk
 include $(NDS_ROOT)/library.mk
 ###################
 # End of makefile #

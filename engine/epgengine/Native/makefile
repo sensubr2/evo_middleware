@@ -2113,9 +2113,9 @@ ifeq (used, $(strip $(FEATURE_GENIE_SUPPORT)))
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_appengine)/../code/geniesupport/include
 endif
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_ifcc)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/packer/native/pvr/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/packer/native/search/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/packer/native/rmd/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/packer/native/pvr/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/packer/native/search/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/packer/native/rmd/inc
 ifeq ($(strip $(FEATURE_VOD_PHASE3)), used)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_data_provider)/../packer/native/vod/inc
 endif
@@ -2276,7 +2276,7 @@ ifeq (used, $(strip $(FEATURE_GENIE_SUPPORT)))
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_core_4_0)/../genie/code
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_epgengine)/com/nds/epg/performance
 endif
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/MH_VWS/src/platform/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_vwss)
 ifeq (used, $(strip $(FEATURE_VOICE_COMMAND)))
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_VCPWSC)
 endif

@@ -1,21 +1,21 @@
     include_directories(
         ./
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/PPM/inc/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/include/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/code/metadata/include/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/code/mediaplayer/include/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/code/ppm_client/include/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/code/evojvm_dbus_adaptor/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/code/systemui/inc/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/code/systemui/code/inc/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/code/storage/include/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/code/channelsegmentation/include/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/code/recommendations/include/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/appengrpc/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/appengrpc/server/inc/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/appengrpc/client/inc/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/appengdba/inc/
-        ${INC_FILE_OFFSET}/build_system/components/AppEngine/appengdba/src/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/code/metadata/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/code/mediaplayer/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/code/ppm_client/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/code/evojvm_dbus_adaptor/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/code/systemui/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/code/systemui/code/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/code/storage/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/code/channelsegmentation/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/code/recommendations/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/appengrpc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/appengrpc/server/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/appengrpc/client/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/appengdba/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/appengdba/src/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/urcm/export/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/Graphics/include/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/Graphics/client_api/include 
@@ -35,123 +35,123 @@
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/core_4_0/sqlite/3_8_11/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/parambag/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/common_utils/http_client/include/
-        ${INC_FILE_OFFSET}/build_system/components/storage_util/include/
-        ${INC_FILE_OFFSET}/build_system/components/storage_util/src/nvram/code/nvmapper/include
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/src/nvram/code/nvmapper/include
         ${INC_FILE_OFFSET}/build_system/components/globalsearch/include
-        ${INC_FILE_OFFSET}/build_system/components/AVCU/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/player/AVCU/inc/
         ${INC_FILE_OFFSET}/build_system/components/DRMA/include/
         ${INC_FILE_OFFSET}/build_system/components/ciscosafec/include/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/xtv/include/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/xtv/xtvser/inc/
         ${INC_FILE_OFFSET}/build_system/components/verifier/include/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/ucos_wrap/inc/
-        ${INC_FILE_OFFSET}/build_system/components/psclite/inc/
-        ${INC_FILE_OFFSET}/build_system/components/cmdc/inc/
-        ${INC_FILE_OFFSET}/build_system/components/DUPM/inc/
-        ${INC_FILE_OFFSET}/build_system/components/GIRGIT_MANAGER/inc/
-        ${INC_FILE_OFFSET}/build_system/components/GIRGIT_RP/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/psclite/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/cmdc/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/DUPM/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/GIRGIT_MANAGER/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/GIRGIT_RP/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/msp/msp_core/inc/
-        ${INC_FILE_OFFSET}/build_system/components/StatEngine/inc/
-        ${INC_FILE_OFFSET}/build_system/components/StatEngine/inc/../code/seservices/inc/
-        ${INC_FILE_OFFSET}/build_system/components/StatEngine/inc/../code/hp/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/StatEngine/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/StatEngine/inc/../code/seservices/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/StatEngine/inc/../code/hp/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/navigator/inc/
-        ${INC_FILE_OFFSET}/build_system/components/gsa/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadatagsa/inc/
         ${INC_FILE_OFFSET}/build_system/components/mdm/inc/
-        ${INC_FILE_OFFSET}/build_system/components/cmcf_evolution/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/system/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/FOS_INC/
         ${INC_FILE_OFFSET}/build_system/components/
-        ${INC_FILE_OFFSET}/build_system/components/iEngine/include/
-        ${INC_FILE_OFFSET}/build_system/components/iEngine/code/ixml/include/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/db/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/db/service/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/db/service/src/ons/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/db/event/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/db/pvr/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/packer/native/pvr/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/packer/native/service/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/packer/native/rmd/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/core/proxy/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/core/proxy/src/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/core/nwm/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/platform/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/platform/common/inc/
-        ${INC_FILE_OFFSET}/build_system/components/service_provider/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/platform/evo/server/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/platform/evo/server/src/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MHC_SSL/libs/1_1_1g/out/SAM_BCM_AARCH64_LNUX_ASTRO_08/include/
-        ${INC_FILE_OFFSET}/build_system/components/ipc_fw/ipc/inc/
-        ${INC_FILE_OFFSET}/build_system/components/ipc_fw/ipcutil/inc/
-        ${INC_FILE_OFFSET}/build_system/components/processes/config/
-        ${INC_FILE_OFFSET}/build_system/components/processes/common/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/iEngine/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/iEngine/code/ixml/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/db/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/db/service/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/db/service/src/ons/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/db/event/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/db/pvr/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/packer/native/pvr/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/packer/native/service/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/packer/native/rmd/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/core/proxy/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/core/proxy/src/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/core/nwm/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/platform/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/platform/common/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/service_provider/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/platform/evo/server/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/platform/evo/server/src/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MHC_SSL/libs/1_1_1g/out/SAM_BCM_AARCH64_LNUX_ASTRO_08/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/system/ipc_fw/ipc/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/system/ipc_fw/ipcutil/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/system/processes/config/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/system/processes/common/
         ${INC_FILE_OFFSET}/build_system/components/
-        ${INC_FILE_OFFSET}/build_system/components/UMS/inc/
-        ${INC_FILE_OFFSET}/build_system/components/UPNPS_UMS_DM/inc/
-        ${INC_FILE_OFFSET}/build_system/components/UPNPS_UMS_DM/src/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/UMS/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/UPNPS_UMS_DM/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/UPNPS_UMS_DM/src/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/navigator/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/navigator/inc/../code/
-        ${INC_FILE_OFFSET}/build_system/components/mhc_http_wrapper/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/mhc_http_wrapper/inc/
         ${INC_FILE_OFFSET}/build_system/components/ciscosafec/include/
-        ${INC_FILE_OFFSET}/build_system/components/watermark/include/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/core/csds_client/src/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/core/csds_client/inc/
-        ${INC_FILE_OFFSET}/build_system/components/uplayer/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/security/watermark/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/core/csds_client/src/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/core/csds_client/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/player/uplayer/include/
         ${INC_FILE_OFFSET}/build_system/components/notification_services/RNC/inc/
         ${INC_FILE_OFFSET}/build_system/components/notification_services/RNC/src/server/evo/
-        ${INC_FILE_OFFSET}/build_system/components/httpserver/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/db/pvr/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/db/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/packer/native/pvr/inc/
-        ${INC_FILE_OFFSET}/build_system/components/cmcf_evolution/inc/
-        ${INC_FILE_OFFSET}/build_system/components/cmcf_evolution/inc/
-        ${INC_FILE_OFFSET}/build_system/components/mhc_http_wrapper/src/lib/curl/curl_v7_26_0/inc/public/
-        ${INC_FILE_OFFSET}/build_system/components/mhc_http_wrapper/src/lib/curl/curl_v7_57_0/inc/public/
-        ${INC_FILE_OFFSET}/build_system/components/logging_client/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/httpserver/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/db/pvr/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/db/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/packer/native/pvr/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/system/cmcf_evolution/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/system/cmcf_evolution/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/mhc_http_wrapper/src/lib/curl/curl_v7_26_0/inc/public/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/mhc_http_wrapper/src/lib/curl/curl_v7_57_0/inc/public/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/cmaf/logging_client/
 		${INC_FILE_OFFSET}/build_system/components/dai-sdk-evo/inc/
         ${INC_FILE_OFFSET}/cloud_sync/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/cloudlogger/code/Client/inc/
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/hdi4/INC/
-        ${INC_FILE_OFFSET}/build_system/components/casm/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/security/casm/inc/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/xtvser_inc_comp/mor/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/build_system/components/interactiveheaders/
-        ${INC_FILE_OFFSET}/build_system/components/sdbm/include/
-        ${INC_FILE_OFFSET}/build_system/components/LPS/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/sdbm/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/LPS/include/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/nds_include/mor/
-        ${INC_FILE_OFFSET}/build_system/components/psclite/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/enginepsclite/inc/
         ${INC_FILE_OFFSET}/build_system/components/ciscosafec/include/
-        ${INC_FILE_OFFSET}/build_system/components/mhc_http_wrapper/inc/
-        ${INC_FILE_OFFSET}/build_system/components/GIRGIT_MANAGER/inc
-        ${INC_FILE_OFFSET}/build_system/components/GIRGIT_RP/inc
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/msp/msp_core/inc		
-        ${INC_FILE_OFFSET}/build_system/components/cmcf_evolution/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/mhc_http_wrapper/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/GIRGIT_MANAGER/inc
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/GIRGIT_RP/inc
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/msp/msp_core/inc
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/system/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/FOS_INC/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/FOS_INC/nds/
-        ${INC_FILE_OFFSET}/build_system/components/service_provider/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/platform/common/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/core/proxy/src/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/core/proxy/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/platform/evo/server/src/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/platform/inc/
-        ${INC_FILE_OFFSET}/build_system/components/MH_VWS/src/core/nwm/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/db/inc/
-        ${INC_FILE_OFFSET}/build_system/components/data_provider/db/service/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/service_provider/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/platform/common/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/core/proxy/src/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/core/proxy/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/platform/evo/server/src/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/platform/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/network/MH_VWS/src/core/nwm/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/db/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/data_provider/db/service/inc/
         ${INC_FILE_OFFSET}/build_system/components/ciscosafec/include/
-        ${INC_FILE_OFFSET}/build_system/components/StatEngine/inc/
-        ${INC_FILE_OFFSET}/build_system/components/StatEngine/code/hp/inc/
-        ${INC_FILE_OFFSET}/build_system/components/StatEngine/code/seservices/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/StatEngine/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engineStatEngine/code/hp/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/StatEngine/code/seservices/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/navigator/inc/
-        ${INC_FILE_OFFSET}/build_system/components/cmdc/inc/
-        ${INC_FILE_OFFSET}/build_system/components/EVO_MDM/mdm/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/cmdc/inc/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/EVO_MDM/mdm/inc/
         ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/CDI/include/
-        ${INC_FILE_OFFSET}/build_system/components/MHC_ACM/appstore/include/
+        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/MHC_ACM/appstore/include/
         ${MOCK_FILE_OFFSET}/AppEngine/
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/

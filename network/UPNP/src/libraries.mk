@@ -21,11 +21,13 @@ LIBRARIES_DIR_upnp_lib := misc_libraries/upnp/src/upnp/src
 LIBRARIES_OUTDIR_upnp_lib := misc_libraries/upnp/src/upnp/src
 
 else
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 
-LIBRARIES_MAKEDIR_upnp_common := UPNP/src/common/src
-LIBRARIES_OUTDIR_upnp_common := UPNP/src/common/src
 
-LIBRARIES_MAKEDIR_upnp_lib := UPNP/src/upnp/src
-LIBRARIES_OUTDIR_upnp_lib := UPNP/src/upnp/src
+LIBRARIES_MAKEDIR_upnp_common := $(LIBRARIES_SRCDIR_upnp)/src/common/src
+LIBRARIES_OUTDIR_upnp_common := $(LIBRARIES_SRCDIR_upnp)/src/common/src
+
+LIBRARIES_MAKEDIR_upnp_lib := $(LIBRARIES_SRCDIR_upnp)/src/upnp/src
+LIBRARIES_OUTDIR_upnp_lib := $(LIBRARIES_SRCDIR_upnp)/src/upnp/src
 
 endif

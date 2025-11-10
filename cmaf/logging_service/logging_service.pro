@@ -1,4 +1,4 @@
-include(../../config.pri)
+include(../cmaf_ib/config.pri)
 
 QT += core
 QT += network dbus
@@ -123,7 +123,7 @@ unix {
     QMAKE_POST_LINK += $$quote($${MKDIR_CMD} $$DESTDIR/packages)$$SEPARATOR
     QMAKE_POST_LINK += $$quote($${MKDIR_CMD} $$DESTDIR/packages/Logging_Service)$$SEPARATOR
     if (CONFIG(copy_manifest)){
-        QMAKE_POST_LINK += $$quote($${COPY_CMD} $$PROJ_ROOT/services/logging_service/manifest.json $$DESTDIR/packages/Logging_Service/manifest.json)$$SEPARATOR
+        QMAKE_POST_LINK += $$quote($${COPY_CMD} $$PROJ_ROOT/../logging_service/manifest.json $$DESTDIR/packages/Logging_Service/manifest.json)$$SEPARATOR
     }
 }
 

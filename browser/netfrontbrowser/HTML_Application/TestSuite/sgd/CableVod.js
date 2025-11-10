@@ -1,1 +1,0 @@
-../../../netfrontadaptationlayer/ui/resources/nds/core/vod/CableVod.js

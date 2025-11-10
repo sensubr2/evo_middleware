@@ -96,12 +96,12 @@ endif
 # Include paths for this component
 #*********************************************************
 COMPONENT_INCLUDE_PATHS :=
-	COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/mhc_http_wrapper/src/lib/curl/curl_v7_57_0/inc/private/
-	COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/mhc_http_wrapper/src/lib/curl/curl_v7_57_0/inc/public/
-	COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/mhc_http_wrapper/src/lib/curl/curl_v7_57_0/src/
-    COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/mhc_http_wrapper/src/lib/upset/inc
-    COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/mhc_http_wrapper/src/http/inc
-    COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/cmcf_evolution/inc
+	COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_mhc_http_wrapper)/lib/curl/curl_v7_57_0/inc/private/
+	COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_mhc_http_wrapper)/lib/curl/curl_v7_57_0/inc/public/
+	COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_mhc_http_wrapper)/lib/curl/curl_v7_57_0/src/
+    COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_mhc_http_wrapper)/lib/upset/inc
+    COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_mhc_http_wrapper)/http/inc
+    COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
 	COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/system_libraries/systemcommon/inc
 	COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/system_libraries/systemtime/inc/
 	COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/system_libraries/memman/inc
@@ -109,9 +109,9 @@ COMPONENT_INCLUDE_PATHS :=
 #******** Enable for SSL mappers *****************	
 ifeq ($(FEATURE_IP_SECURE_SOCKETS),used)
 ifneq ($(strip $(FEATURE_LINK_SSL_SO)), used)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/MHC_SSL/openssl/include
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MHC_SSL)/openssl/include
 else
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/MHC_SSL/libs/$(SSL_VERSION)/out/$(NDS_PLATFORM)/include/
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MHC_SSL)/libs/$(SSL_VERSION)/out/$(NDS_PLATFORM)/include/
 endif
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_common_utils_zlib)
 endif

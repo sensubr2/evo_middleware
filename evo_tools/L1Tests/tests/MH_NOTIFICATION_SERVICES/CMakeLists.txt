@@ -95,12 +95,12 @@ cmake_minimum_required(VERSION 3.8)
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${EMPTY_HEADERS_INC_OFFSET}/MH_NOTIFICATION_SERVICES/
-        ${INC_FILE_OFFSET}/cmcf_evolution/inc/
+        ${INC_FILE_OFFSET}//evo_middleware/system/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/nds/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
-        ${INC_FILE_OFFSET}/casm/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/security/casm/inc/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/xtvser_inc_comp/mor/
         ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/storage/include/
@@ -115,22 +115,22 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
         ${INC_FILE_OFFSET}/ciscosafec/include/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/btmanager/inc/
-        ${INC_FILE_OFFSET}/watermark/include/
-        ${INC_FILE_OFFSET}/SSM_UPNP/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/platform/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/platform/common/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/platform/evo/server/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/core/nwm/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/platform/evo/server/src/service_provider/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/platform/evo/server/src/service_provider/src/ref_api/inc/
-        ${INC_FILE_OFFSET}/service_provider/inc/
-        ${INC_FILE_OFFSET}/service_provider/private/inc
-        ${INC_FILE_OFFSET}/service_provider/src/ref_api/inc/
-        ${INC_FILE_OFFSET}/service_provider/src/middleware_api/inc/
-        ${INC_FILE_OFFSET}/ipc_fw/ipcutil/inc/
-        ${INC_FILE_OFFSET}/ipc_fw/ipc/inc/
-        ${INC_FILE_OFFSET}/Processes/config/
+        ${INC_FILE_OFFSET}/evo_middleware/security/watermark/include/
+        ${INC_FILE_OFFSET}/evo_middleware/network/SSM_UPNP/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/common/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/evo/server/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/core/nwm/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/evo/server/src/service_provider/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/evo/server/src/service_provider/src/ref_api/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/service_provider/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/service_provider/private/inc
+        ${INC_FILE_OFFSET}/evo_middleware/network/service_provider/src/ref_api/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/service_provider/src/middleware_api/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/ipc_fw/ipcutil/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/ipc_fw/ipc/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/Processes/config/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/NS/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/NSClient/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/inc/

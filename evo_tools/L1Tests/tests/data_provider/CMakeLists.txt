@@ -51,16 +51,16 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/httpc/dep/headerfiles/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/sqlite/3_8_11/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
-        ${INC_FILE_OFFSET}/data_provider/db/service/src/ons/inc
-        ${INC_FILE_OFFSET}/data_provider/inc
-        ${INC_FILE_OFFSET}/data_provider/db/inc
-        ${INC_FILE_OFFSET}/data_provider/db/service/inc/
-        ${INC_FILE_OFFSET}/data_provider/packer/native/service/inc/
-        ${INC_FILE_OFFSET}/data_provider/src/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/db/service/src/ons/inc
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/inc
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/db/inc
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/db/service/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/packer/native/service/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/src/inc/
         ${MOCK_FILE_OFFSET}/data_provider/service/
-        ${INC_FILE_OFFSET}/ipc_fw/ipcutil/inc
-        ${INC_FILE_OFFSET}/ipc_fw/ipc/inc
-        ${INC_FILE_OFFSET}/MH_VWS/src/platform/inc
+        ${INC_FILE_OFFSET}/evo_middleware/system/ipc_fw/ipcutil/inc
+        ${INC_FILE_OFFSET}/evo_middleware/system/ipc_fw/ipc/inc
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/inc
         ${INC_FILE_OFFSET}/evo_middleware/engine/StatEngine/inc
         ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
@@ -75,7 +75,7 @@ cmake_minimum_required(VERSION 3.8)
         service/service_apiTest.cpp)
 
     set(SOURCE_FILES
-        ${SRC_FILE_OFFSET}/code/data_provider/db/service/src/service_api.c)
+        ${SRC_FILE_OFFSET}/code/evo_middleware/metadata/data_provider/db/service/src/service_api.c)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/data_provider/service/service_api.cpp)

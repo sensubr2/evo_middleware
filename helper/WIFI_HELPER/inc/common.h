@@ -1,1 +1,1 @@
-../../CDI/include/common.h
+../../../HAL/CDI/include/common.h

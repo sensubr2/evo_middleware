@@ -76,7 +76,7 @@ endif
 # Include paths for this component
 #*********************************************************
 #COMPONENT_INCLUDE_PATHS := 
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/json_parser_util/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/json_parser_util/inc
 
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE

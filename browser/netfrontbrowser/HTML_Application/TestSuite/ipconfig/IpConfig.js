@@ -1,1 +1,0 @@
-../../../netfrontadaptationlayer/ui/resources/nds/core/ip/IpConfig.js

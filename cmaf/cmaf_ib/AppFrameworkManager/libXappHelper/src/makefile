@@ -82,8 +82,8 @@ endif
 # Include paths for this component
 #*********************************************************
 COMPONENT_INCLUDE_PATHS:=
-COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/FOS_INC
-COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/cmaf_ib/AppFrameworkManager/libXappHelper/include
+COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_FOS)
+COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_cmaf_ib)/AppFrameworkManager/libXappHelper/include
 ifeq ($(SAFEC_LIB_SUPPORT), used)
 COMPONENT_INCLUDE_PATHS+= $(COMPONENTS_DIR)/ciscosafec/include
 endif

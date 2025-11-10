@@ -73,8 +73,8 @@ COMPONENT_NAME := swupgrade
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_swupgrade)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/DBUS_INC/$(NDS_PLATFORM)/include
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/rf_remote_app/swupgrade
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/rf_remote_app/common
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_rf_remote_app)/swupgrade
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_rf_remote_app)/common
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************

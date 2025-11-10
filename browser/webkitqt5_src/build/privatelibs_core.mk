@@ -1,1 +1,0 @@
-../../build_system/privatelibs_core.mk

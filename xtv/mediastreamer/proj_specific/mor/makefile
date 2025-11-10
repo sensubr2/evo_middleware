@@ -341,6 +341,7 @@ include src.mk
 # makefiles, project.mk and libraries.mk  may also need to
 # be updated
 #*********************************************************
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 
 COMPONENT_NAME:=mediastreamer
 
@@ -424,9 +425,10 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(XTV_PATH)/xtvser/inc
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(XTV_PATH)/include
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_core_4_0)
 
+
 ifeq ($(MS_ENABLE_HLS_CLEAR), true)
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/cmcf_evolution/inc
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/mhc_http_wrapper/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_mhc_http_wrapper)
 endif
 
 ifeq ($(MS_ENABLE_ABR), true)
@@ -472,9 +474,9 @@ ifeq ($(findstring XTVSER_IP_SECURE_SOCKETS, $(PROJECT_DEFINES)), XTVSER_IP_SECU
 COMPONENT_CC_DEFINES += LIBCURL_ENABLE_IP_SECURE_SOCKETS
 
 ifneq ($(strip $(FEATURE_LINK_SSL_SO)), used)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/MHC_SSL/openssl/include
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MHC_SSL)/openssl/include
 else
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/MHC_SSL/libs/$(SSL_VERSION)/out/$(NDS_PLATFORM)/include/
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MHC_SSL)/libs/$(SSL_VERSION)/out/$(NDS_PLATFORM)/include/
 endif
 
 endif

@@ -78,25 +78,25 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/httpc/dep/headerfiles/mhcore/include/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
-        ${INC_FILE_OFFSET}/cmcf_evolution/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/xtv/xtvser/inc/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/xtv/include/
-        ${INC_FILE_OFFSET}/casm/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/security/casm/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/common/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/CDI/include/
-        ${INC_FILE_OFFSET}/data_provider/pccompile/includes/xtv/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/pccompile/includes/xtv/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/nds_include/mor/
         ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
-        ${INC_FILE_OFFSET}/mhc_http_wrapper/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/mhc_http_wrapper/inc/
         ${INC_FILE_OFFSET}/common_utils/http_client/include/
-        ${INC_FILE_OFFSET}/MH_VWS/src/core/nwm/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/core/proxy/src/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/core/proxy/inc/
-        ${INC_FILE_OFFSET}/MH_VWS/src/platform/evo/utils/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/core/nwm/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/core/proxy/src/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/core/proxy/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/evo/utils/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/mqtt/
         ${INC_FILE_OFFSET}/ciscosafec/include/

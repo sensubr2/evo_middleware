@@ -20496,6 +20496,7 @@ static SYSTEM_STATUS ParseVGVExtDiagCallBackInfo(ULONG vgv_info_str_len,UBYTE *v
 static SYSTEM_STATUS GetEmmCallbackDataAndFrameJson(VWS_JSON_Context_t *json_resp)
 {
     SYSTEM_STATUS status = VWSS_API_STATUS_OK;
+#ifdef ENABLE_VG_SESSION_SUPPORT
     UBYTE vgv_callback_info [MAX_CA_DIAG_STRING_LENGTH] = {0,};
     ULONG vgv_info_str_len = MAX_CA_DIAG_STRING_LENGTH;
     UBYTE status_info =0;
@@ -20542,6 +20543,8 @@ static SYSTEM_STATUS GetEmmCallbackDataAndFrameJson(VWS_JSON_Context_t *json_res
             VWSS_LOG_INFO(("GetEmmCallbackDataAndFrameJson is succesful!!"));
         }
    }
+#endif /* ENABLE_VG_SESSION_SUPPORT */
+
     VWSS_LOG_FN_EXIT(status);
     return status;
 }

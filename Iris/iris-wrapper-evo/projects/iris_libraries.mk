@@ -31,7 +31,9 @@
 #
 ####################################################################################
 
-include $(NDS_ROOT)/components/iris-wrapper-evo/projects/iris_defines.mk
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+
+include $(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_iris-wrapper-evo)/projects/iris_defines.mk
 
 
 # If IRIS_SDK enabled, iris-wrapper-evo should be built to link iris-sdk library

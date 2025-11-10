@@ -88,12 +88,12 @@ COMPONENT_CC_DEFINES += HTTP_MEMMAN_USE_MACRO   # Enable memory leak testing
 #*********************************************************
 
 COMPONENT_INCLUDE_PATHS :=
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/mhc_http_wrapper/src/lib/curl/curl_v7_26_0/inc
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/mhc_http_wrapper/src/lib/upset/inc
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/mhc_http_wrapper/src/lib/upset/src/stdio/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_mhc_http_wrapper)/lib/curl/curl_v7_26_0/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_mhc_http_wrapper)/lib/upset/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_mhc_http_wrapper)/lib/upset/src/stdio/inc
 
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/cmcf_evolution/inc
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/mhc_http_wrapper/src/http/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_mhc_http_wrapper)/http/inc
 
 ifeq ($(MIDDLEWARE), core)
 COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_api_4_0)

@@ -107,7 +107,7 @@ default : all
 
 # directory where compile output (object & moc files) will be placed
 NDS_BUILD_ROOT              ?= $(abspath ./build)
-CMAF_BUILD_OFFSET           ?= $(NDS_BUILD_ROOT)/components/cmaf_ib
+CMAF_BUILD_OFFSET           ?= $(NDS_BUILD_ROOT)/components/$(LIBRARIES_SRCDIR_cmaf_ib)
 CMAF_INSTALL_DIR            ?= $(CMAF_BUILD_OFFSET)/install
 
 QUAZIP_BUILD_OPTS           := "PREFIX=$(CMAF_INSTALL_DIR)"
@@ -262,7 +262,7 @@ endif
 
 ifeq ($(FEATURE_ANALYTICS_LOGGER),used)
 CMAF_CORE_BUILD_OPTS += "CONFIG+=ENABLE_CRASH_REPORTING"
-export CRASHLOGGER_PATH=$(NDS_ROOT)/components/Processes/common
+export CRASHLOGGER_PATH=$(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_process)/common
 
 ifeq ($(FEATURE_ANALYTICS_LOGGER_BACKTRACE),used)
 CMAF_CORE_BUILD_OPTS += "CONFIG+=ENABLE_BACKTRACE"
@@ -293,7 +293,7 @@ CMAF_CORE_BUILD_OPTS          += "CONFIG+=ENABLE_ALIGN_WITH_OVP"
 endif
 
 ifeq ($(MERGE_CMAF_SERVICES),on)
-export SERVICES_INC_PATH=$(COMPONENTS_DIR)/cmaf_ib/services/
+export SERVICES_INC_PATH=$(COMPONENTS_DIR)/evo_middleware/cmaf/cmaf_ib/services/
 CMAF_CORE_BUILD_OPTS += "CONFIG+=MERGE_CMAF_SERVICES"
 endif
 
@@ -389,27 +389,27 @@ quazip:
 	$(MAKE) -C $(CMAF_BUILD_OFFSET)/quazip install
 
 cmaf_core:
-	$(call qmake, ../cmaf_core, $(CMAF_BUILD_OFFSET)/cmaf_core, $(CMAF_CORE_BUILD_OPTS))
+	$(call qmake, ../../../cmaf_core, $(CMAF_BUILD_OFFSET)/cmaf_core, $(CMAF_CORE_BUILD_OPTS))
 	$(MAKE) -C $(CMAF_BUILD_OFFSET)/cmaf_core install
 
 cmaf_ib:
 	$(call qmake, ., $(CMAF_BUILD_OFFSET)/cmaf_ib, $(CMAF_IB_BUILD_OPTS))
 
 evo_ns_native:
-	$(MAKE) -C $(NDS_ROOT)/components/cmaf_ib/services/evo_notification_service/src
+	$(MAKE) -C $(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_cmaf_ib)/services/evo_notification_service/src
 
 ifeq ($(PRE_INTEGRATED_APPS_NATIVE_XAPP_HELPER_SUPPORT), used)
 libXappHelper:
-	$(MAKE) -C $(NDS_ROOT)/components/cmaf_ib/AppFrameworkManager/libXappHelper
+	$(MAKE) -C $(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_cmaf_ib)/AppFrameworkManager/libXappHelper
 endif
 
 conviva:
-	$(MAKE) -C $(NDS_ROOT)/components/cmaf_ib/services/logging_service/third_party/conviva/ clean
-	$(MAKE) COMPILER=$(strip $(LOCAL_PLATFORM_CC)) -C $(NDS_ROOT)/components/cmaf_ib/services/logging_service/third_party/conviva/
+	$(MAKE) -C $(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_logging_service)/third_party/conviva/ clean
+	$(MAKE) COMPILER=$(strip $(LOCAL_PLATFORM_CC)) -C $(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_logging_service)/third_party/conviva/
 
 clarissa_client:
 	OSS_DESTDIR=$(OSS_STAGING_DIR) CMAKE_BUILD_TYPE=$(CLARISSA_BUILD_TYPE) TOOLCHAIN_FILE=$(PLATFORM_ROOT)/platform.cmake \
-					$(MAKE) -C $(NDS_ROOT)/components/cmaf_ib/services/logging_service/third_party/ClarissaClient-Linux
+					$(MAKE) -C $(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_logging_service)/third_party/ClarissaClient-Linux
 
 copy_artifacts:
 	#Renaming package directories to package-id's given in respective manifest.json.
@@ -428,11 +428,11 @@ copy_artifacts:
 		fi \
 	done
 ifeq ($(FEATURE_ANALYTICS_LOGGER_CONVIVA),used)
-	cp $(NDS_ROOT)/components/cmaf_ib/services/logging_service/third_party/conviva/build/lib/libccl.so.0.1 _output/
+	cp $(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_logging_service)/third_party/conviva/build/lib/libccl.so.0.1 _output/
 endif
 ifeq ($(FEATURE_ANALYTICS_LOGGER_CLARISSA),used)
-	cp -fu $(NDS_ROOT)/components/cmaf_ib/services/logging_service/third_party/ClarissaClient-Linux/build/lib/libclarissa_client.so* _output/
-	cp -fu $(NDS_ROOT)/components/cmaf_ib/services/logging_service/third_party/ClarissaClient-Linux/build/lib/libsynamedia_auth.so* _output/
+	cp -fu $(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_logging_service)/third_party/ClarissaClient-Linux/build/lib/libclarissa_client.so* _output/
+	cp -fu $(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_logging_service)/third_party/ClarissaClient-Linux/build/lib/libsynamedia_auth.so* _output/
 	mkdir -p $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/lib
 	cp -fu $(OSS_STAGING_DIR)/NDS/lib64/libaws-cpp-sdk-core.so $(EVO_MULTIPROCESS_ROOT)/$(ARTIFACTS)/$(NDS_PLATFORM)/fs/NDS/lib/
 	cp -fu $(OSS_STAGING_DIR)/NDS/lib64/libaws-cpp-sdk-access-management.so $(EVO_MULTIPROCESS_ROOT)/$(ARTIFACTS)/$(NDS_PLATFORM)/fs/NDS/lib/

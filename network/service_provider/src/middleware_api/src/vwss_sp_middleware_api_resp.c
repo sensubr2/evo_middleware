@@ -17,7 +17,7 @@
 ******************************************************************************/
 
     /* CMCF Includes */
-#include "system_common.h"
+#include "systemconfig_common.h"
 #include "diag.h"
 #include "diag_log.h"
 #include "systemutil_thread.h"

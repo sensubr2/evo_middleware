@@ -119,7 +119,7 @@ endif
 
 ## OTA Status should be posted to VWS-NWM
 ifeq ($(ALIGN_WITH_OVP), on)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/MH_VWS/src/core/nwm/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_vws)/core/nwm/inc
 endif
 
 #*********************************************************
@@ -129,7 +129,7 @@ COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/system_libraries/memman/src
 COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/system_libraries/memman/src/hlp
 COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/system_libraries/systemconfig/src
 COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/system_libraries/systemutil/src/common
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/cmcf_evolution/inc
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
 COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/ciscosafec/include
 COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/VGV/include
 COMPONENT_INCLUDE_PATHS += $(QT_DIR)/include/dbus-c++-1/

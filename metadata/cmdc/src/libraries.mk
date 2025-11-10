@@ -61,12 +61,15 @@ LIBRARIES_MAKEDIR_thirdparty_CJSON := misc_libraries/cmdc/src/cmdc_response/thir
 LIBRARIES_OUTDIR_thirdparty_CJSON := misc_libraries/cmdc/src/cmdc_response/third_party_code/CJSON
 # Evolution Source
 else
-	LIBRARIES_MAKEDIR_cmdc_response := cmdc/src/cmdc_response
-	LIBRARIES_OUTDIR_cmdc_response := cmdc/src/cmdc_response
 
-	LIBRARIES_MAKEDIR_cmdc_hep := cmdc/src/cmdc_hep/src
-	LIBRARIES_OUTDIR_cmdc_hep := cmdc/src/cmdc_hep
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+
+	LIBRARIES_MAKEDIR_cmdc_response := $(LIBRARIES_SRCDIR_cmdc)/src/cmdc_response
+	LIBRARIES_OUTDIR_cmdc_response := $(LIBRARIES_SRCDIR_cmdc)/src/cmdc_response
+
+	LIBRARIES_MAKEDIR_cmdc_hep := $(LIBRARIES_SRCDIR_cmdc)/src/cmdc_hep/src
+	LIBRARIES_OUTDIR_cmdc_hep := $(LIBRARIES_SRCDIR_cmdc)/src/cmdc_hep
 	
-	LIBRARIES_MAKEDIR_thirdparty_CJSON := cmdc/src/cmdc_response/third_party_code/CJSON
-	LIBRARIES_OUTDIR_thirdparty_CJSON := cmdc/src/cmdc_response/third_party_code/CJSON
+	LIBRARIES_MAKEDIR_thirdparty_CJSON := $(LIBRARIES_SRCDIR_cmdc)/src/cmdc_response/third_party_code/CJSON
+	LIBRARIES_OUTDIR_thirdparty_CJSON := $(LIBRARIES_SRCDIR_cmdc)/src/cmdc_response/third_party_code/CJSON
 endif

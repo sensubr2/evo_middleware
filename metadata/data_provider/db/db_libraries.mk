@@ -138,18 +138,18 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_casm)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_hdi_4_0)
 
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_FOS)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/cmcf_evolution/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/cmdc/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmdc)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_ppsc)
 
 ifeq (used, $(strip $(FEATURE_NPVR_SUPPORT)))
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/od/plugins/pps/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/od/plugins/pps/src/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/od/plugins/pps/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/od/plugins/pps/src/inc
 endif
 
 ifeq (used, $(strip $(FEATURE_GSA_PURCHASE_HISTORY)))
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/od/plugins/hep/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/od/plugins/hep/src/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/od/plugins/hep/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/od/plugins/hep/src/inc
 endif
 
 ifeq (used, $(strip $(FEATURE_SHIM_2_0)))
@@ -198,36 +198,36 @@ endif
 
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_core_4_0)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_core_4_0)/cdb/code
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/src/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/event/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/service/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_data_provider)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/src/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/event/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/service/inc
 ifeq (used, $(strip $(FEATURE_RCE_SUPPORT)))
-    COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/bookmark/inc
+    COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/bookmark/inc
 endif
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/cal/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/cal/inc
 ifeq (used, $(strip $(FEATURE_REF_API_SUPPORT)))
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/ral/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/ral/ref_client_api/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/ral/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/ral/ref_client_api/inc
 endif
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/od/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/od/plugins/cmdc/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/od/plugins/ppvr/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/od/plugins/cmdc/src/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/pvr/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/od/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/od/plugins/cmdc/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/od/plugins/ppvr/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/od/plugins/cmdc/src/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/pvr/inc
 ifeq (used, $(strip $(FEATURE_IBSI_SUPPORT)))
 ifeq (used, $(strip $(FEATURE_REF_API_SUPPORT)))
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/db/ibsi/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/db/ibsi/inc
 endif
 endif
 
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/packer/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/packer/native/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/packer/native/rmd/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/packer/native/service/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/packer/native/event/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/data_provider/packer/native/pvr/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/packer/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/packer/native/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/packer/native/rmd/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/packer/native/service/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/packer/native/event/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_data_provider)/packer/native/pvr/inc
 
 ifneq (,$(strip $(FEATURE_CORE_SQLITE_VERSION)))
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_core_4_0)/sqlite/$(FEATURE_CORE_SQLITE_VERSION)/inc
@@ -236,8 +236,8 @@ else
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_core_4_0)/sqlite/inc
 endif
 
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/mhc_http_wrapper/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/MH_VWS/src/platform/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_mhc_http_wrapper)
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_vwss)
 
 #*********************************************************
 # Component library name including GID, Core API, type and

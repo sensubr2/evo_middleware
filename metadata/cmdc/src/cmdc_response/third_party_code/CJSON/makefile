@@ -116,9 +116,9 @@ $(COMPONENTS_DIR)/system_libraries/systemutil/inc \
 $(COMPONENTS_DIR)/system_libraries/systemitc/inc \
 # Evolution source
 else
-	COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/cmcf_evolution/inc
-	COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/cmdc/inc
-	COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/cmdc/src/inc
+	COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
+	COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmdc)
+	COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_cmdc)/src/inc
 endif
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE

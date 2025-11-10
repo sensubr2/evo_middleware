@@ -1,5 +1,6 @@
 $(foreach subcomponent,$(COMPONENT_SOURCE_LIBRARIES), $(eval LOOKUP_LIBTYPE_${subcomponent}=ams))
--include $(NDS_MAKE_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+
 include $(AMS_COMP_PATH)/ams_build_definitions.mk
 include $(AMS_COMP_PATH)/platforms_definitions.mk
 include $(AMS_COMP_PATH)/projects_and_customers_definitions.mk
@@ -62,7 +63,7 @@ COMPONENT_INCLUDE_PATHS += $(NDS_ROOT)/$(NDS_PLATFORM_TREE)/$(NDS)/external_inc/
 COMPONENT_INCLUDE_PATHS += $(NDS_ROOT)/$(NDS_PLATFORM_TREE)/$(NDS)/external_inc/$(PROJ_NAME_4_AMS)/xtvser/inc
 COMPONENT_INCLUDE_PATHS += $(NDS_ROOT)/$(NDS_PLATFORM_TREE)/$(NDS)/include
 COMPONENT_INCLUDE_PATHS += $(NDS_ROOT)/$(NDS_PLATFORM_TREE)/$(NDS)/xtvser/inc
-COMPONENT_INCLUDE_PATHS += $(NDS_ROOT)/$(NDS_PLATFORM_TREE)/$(NDS)/verifier_api/include
+COMPONENT_INCLUDE_PATHS += $(NDS_ROOT)/components/$(LIBRARIES_INCDIR_verifier)/include
 COMPONENT_INCLUDE_PATHS += $(AMS_COMP_PATH)/inc
 
 ifneq (,$(filter $(PROJ_NAME),directv))
