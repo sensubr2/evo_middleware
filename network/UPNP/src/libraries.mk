@@ -24,10 +24,10 @@ else
 include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 
 
-LIBRARIES_MAKEDIR_upnp_common := $(LIBRARIES_SRCDIR_upnp)/src/common/src
-LIBRARIES_OUTDIR_upnp_common := $(LIBRARIES_SRCDIR_upnp)/src/common/src
+LIBRARIES_MAKEDIR_upnp_common := $(LIBRARIES_SRCDIR_upnp)/common/src
+LIBRARIES_OUTDIR_upnp_common := $(LIBRARIES_SRCDIR_upnp)/common/src
 
-LIBRARIES_MAKEDIR_upnp_lib := $(LIBRARIES_SRCDIR_upnp)/src/upnp/src
-LIBRARIES_OUTDIR_upnp_lib := $(LIBRARIES_SRCDIR_upnp)/src/upnp/src
+LIBRARIES_MAKEDIR_upnp_lib := $(LIBRARIES_SRCDIR_upnp)/upnp/src
+LIBRARIES_OUTDIR_upnp_lib := $(LIBRARIES_SRCDIR_upnp)/upnp/src
 
 endif
