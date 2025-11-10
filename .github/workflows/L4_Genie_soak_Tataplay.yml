@@ -24,15 +24,118 @@ on:
         description: 'The commit SHA of the PR head'
         required: true
         type: string
-
+  push:
+    branches:
+      - amishra2192-patch-3
 
 env:
   SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
   NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
+  BUILD_ID: ${{ github.run_number }} # Use run_number as the unique ID for this run
+  WF_NAME_SAFE: "L4_Soak_Genie"     # Hardcode workflow name for summary path
 
 jobs:
-  build-test:
-    name: ${{ matrix.name }}
+  build:
+    name: build-${{ matrix.name }}
+    runs-on:
+      group: CICD
+    environment: VSTB_HOST
+    outputs:
+      build_id: ${{ steps.capture_build_id.outputs.build_id }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: vSTB_ZapHDHEVC_IVY, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_ZapHDHEVC_Phoenix1, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm1_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_ZapHDHEVC_Phoenix3, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm3_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_ZapHDHEVC_Panna, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszthm1_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_ZapHDHEVC_T51, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub1_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_ZapHDHEVC_T52, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhub2_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_TataPlay_Jupiter, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths1_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_TataPlay_Nova, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths3_v, extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_TataPlay_Jade, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhb1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_TataPlay_Zoran, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszsz1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_TataPlay_Kaon, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszkb1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+
+    steps:
+      - name: Prepare Project
+        id: prep
+        run: |
+          $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
+      
+      - name: Capture BUILD_ID
+        id: capture_build_id
+        run: |
+          echo "build_id=$BUILD_ID" >> $GITHUB_OUTPUT
+          echo "Captured BUILD_ID: $BUILD_ID"
+
+      - name: Build ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
+        run: |
+          build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
+          logfile="${{ matrix.target }}_droid.log"          
+          $SCRIPT_DIR/build_genie.sh "$(pwd)" "$build_cmd" "$logfile" || {
+            echo "BUILD_FAILED" > build_status.txt
+            exit 1
+          }
+          echo "BUILD_PASSED" > build_status.txt
+
+      - name: Upload Build Image to NFS
+        working-directory: ${{ matrix.name }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
+          sudo -u evogen mkdir -p "$FILE_PATH"
+          FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
+          echo "BUILD_ID being used for upload: $BUILD_ID"
+          echo "Full NFS upload path: $FULL_BUILD_PATH"
+          if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+            echo "i am in droid"
+            SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          else
+            echo "i am in genie"
+            SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          fi
+          cp "$SRC_DIR"/config/nvram.dat "$SRC_DIR"/bin
+          mkdir -p "$SRC_DIR"/mnt/flash
+          cp -r "$SRC_DIR"/config/* "$SRC_DIR"/mnt/flash/
+          cp  "$SRC_DIR"/config/data.csv "$SRC_DIR"/bin/
+          echo "NFS location; $FULL_BUILD_PATH"
+          sudo -u evogen tar -cvpzf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
+
+      - name: Upload Build as Artifact
+        if: success() # Only upload if the build and tar command succeeded
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.name }}-${{ env.BUILD_ID }} # Creates a unique name for the artifact
+          path: ${{ env.NFS_PATH }}/${{ matrix.name }}/${{ env.BUILD_ID }}/${{ matrix.name }}.tar.gz
+          retention-days: 1 # Optional: how long to keep the artifact
+
+      - name: Write build summary
+        working-directory: ${{ matrix.name }}
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |          
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${BUILD_ID}"
+          sudo -u evogen mkdir -p "$FILE_PATH"
+          build_result="❓ Unknown"
+          if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
+            build_result="✅ Passed"
+          elif grep -q "BUILD_FAILED" build_status.txt 2>/dev/null; then
+            build_result="❌ Failed"
+          fi
+          if [ "$JOB_STATUS" = "cancelled" ]; then
+            build_result="🟡 Cancelled"
+          fi 
+          
+          # Write *only* the build result to a temp file for the test job
+          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},${{ matrix.target }},$build_result' > '$FILE_PATH/build_result_${{ matrix.name }}.csv'"
+
+  test:
+    name: test-${{ matrix.name }}
+    needs: [build] # <-- Depends on the build job
+    if: ${{ always() }} 
     runs-on:
       group: CICD
     environment: VSTB_HOST
@@ -51,52 +154,33 @@ jobs:
           - { name: vSTB_TataPlay_Jade, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhb1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
           - { name: vSTB_TataPlay_Zoran, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszsz1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
           - { name: vSTB_TataPlay_Kaon, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszkb1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
-          
-          
-            
-    steps:    
-      - name: Prepare Project
-        id: prep
-        run: |
-          $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
 
-      - name: Build ${{ matrix.name }}
-        working-directory: ${{ matrix.name }}
+    steps:
+      - name: Extract Build Image from NFS
         run: |
-          build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
-          logfile="${{ matrix.target }}_droid.log"          
-          $SCRIPT_DIR/build_genie.sh "$(pwd)" "$build_cmd" "$logfile" || {
-            echo "BUILD_FAILED" > build_status.txt
+          echo "Extracting build image from NFS..."
+          # Use BUILD_ID from build job output
+          BUILD_ID_FROM_BUILD="${{ needs.build.outputs.build_id }}"
+          echo "Using BUILD_ID from build job: $BUILD_ID_FROM_BUILD"
+          echo "Looking for tar at: $NFS_PATH/${{ matrix.name }}/$BUILD_ID_FROM_BUILD/${{ matrix.name }}.tar.gz"
+          TAR_FILE="$NFS_PATH/${{ matrix.name }}/$BUILD_ID_FROM_BUILD/${{ matrix.name }}.tar.gz"
+          
+          if [ ! -f "$TAR_FILE" ]; then
+            echo "ERROR: Tar file not found at $TAR_FILE"
             exit 1
-          }
-          echo "BUILD_PASSED" > build_status.txt
-
-      - name: Upload Build Image
-        working-directory: ${{ matrix.name }}
-        run: |
-          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
-          sudo -u evogen mkdir -p "$FILE_PATH"
-          FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
-          if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
-            echo "i am in droid"
-            SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
-          else
-            echo "i am in genie"
-            SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
           fi
-          cp "$SRC_DIR"/config/nvram.dat "$SRC_DIR"/bin
-          mkdir -p "$SRC_DIR"/mnt/flash
-          cp -r "$SRC_DIR"/config/* "$SRC_DIR"/mnt/flash/
-          cp  "$SRC_DIR"/config/data.csv "$SRC_DIR"/bin/
-          sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
-
-      - name: Upload Build as Artifact
-        if: success() # Only upload if the build and tar command succeeded
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-${{ matrix.name }}-${{ env.BUILD_ID }} # Creates a unique name for the artifact
-          path: ${{ env.NFS_PATH }}/${{ matrix.name }}/${{ env.BUILD_ID }}/${{ matrix.name }}.tar.gz
-          retention-days: 1 # Optional: how long to keep the artifact
+          
+          # Extract to extracted_nds directory as expected by test script
+          EXTRACT_PATH="${{ matrix.name }}/extracted_nds"
+          
+          # Create the directory
+          mkdir -p "$EXTRACT_PATH"
+          
+          # Extract tar file (contains bin/, config/, lib/, mnt/ folders)
+          tar -xzf "$TAR_FILE" -C "$EXTRACT_PATH"
+          
+          echo "Extraction complete. Directory structure:"
+          ls -la "$EXTRACT_PATH"
 
       - name: Test ${{ matrix.name }}
         working-directory: ${{ matrix.name }}
@@ -109,6 +193,8 @@ jobs:
           PASS="${{ secrets.VSTB_PASSWORD }}"
           max_retries=2
           attempt=1
+          
+          while [ $attempt -le $max_retries ]; do
             echo "Attempt $attempt..."
             if [ "$TYPE" = "PVR" ]; then
               echo "i am in pvr"
@@ -138,121 +224,75 @@ jobs:
               exit 0
             fi
           done
+          
           echo "Max retries reached, failing..."
           exit 0
         env:
-          EXTRA_PARAMS: ${{ matrix.extra_params }}     
+          EXTRA_PARAMS: ${{ matrix.extra_params }}
 
-      - name: Parse Test Report & Set Status
-        working-directory: ${{ matrix.name }}
-        run: |
-          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
-          REPORT_FILE="./$BUILD_ID/testreportfile.xml"
-          if [ -s "$REPORT_FILE" ]; then
-            sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/"
-            echo "Test report uploaded to $FILE_PATH"
-            
-            suite_name=$(grep -oP "<SuiteSummary suite='\K[^']+" "$REPORT_FILE")
-            total_tests=$(grep -oP '<SuiteSummary[^>]*totaltests="\K[0-9]+' "$REPORT_FILE")
-            passed_tests=$(grep -oP '<SuiteSummary[^>]*passed="\K[0-9]+' "$REPORT_FILE")
-            failed_tests=$(grep -oP '<SuiteSummary[^>]*failed="\K[0-9]+' "$REPORT_FILE")
-            
-            suite_name=${suite_name:-"N/A"}
-            total_tests=${total_tests:-0}
-            passed_tests=${passed_tests:-0}
-            failed_tests=${failed_tests:-0}
-            if [ "$failed_tests" -gt 0 ]; then
-              echo "FAILED,$suite_name,$total_tests,$passed_tests,$failed_tests" > test_status.txt
-              exit 1
-            else
-              echo "PASSED,$suite_name,$total_tests,$passed_tests,$failed_tests" > test_status.txt
-            fi
-          else
-            echo "testreportfile.xml missing or empty — marking Test as failed"
-            echo "MISSING,N/A,0,0,0" > test_status.txt
-            exit 1
-          fi
-
-      - name: Upload Test Report as Artifact
-        if: always() # This ensures the report is uploaded even if tests fail
-        uses: actions/upload-artifact@v4
-        with:
-          # Creates a unique name for each test report artifact
-          name: test-report-${{ matrix.name }}-${{ env.BUILD_ID }}
-          
-          # Path to the test report file
-          path: ${{ matrix.name }}/${{ env.BUILD_ID }}/testreportfile.xml
-          # Don't fail the entire workflow if the file is missing, just warn
-          if-no-files-found: warn 
-          
-          # How long to keep the artifact
-          retention-days: 5
-
-      - name: Write job summary
-        working-directory: ${{ matrix.name }}
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-        run: |          
-          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
-          sudo -u evogen mkdir -p "$FILE_PATH"
-          build_result="❓ Unknown"
-          if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
-            build_result="✅ Passed"
-          elif grep -q "BUILD_FAILED" build_status.txt 2>/dev/null; then
-            build_result="❌ Failed"
-          fi
-          test_status_icon="❓ Unknown"
-          suite_name="-"
-          total_tests=0
-          passed_tests=0
-          failed_tests=0
-          if [ -f test_status.txt ]; then
-            IFS=',' read -r status suite total passed failed < test_status.txt
-            suite_name="$suite"
-            total_tests="$total"
-            passed_tests="$passed"
-            failed_tests="$failed"
-            if [ "$status" = "PASSED" ]; then
-              test_status_icon="✅ Passed"
-            elif [ "$status" = "FAILED" ]; then
-              test_status_icon="❌ Failed"
-            elif [ "$status" = "MISSING" ]; then
-              test_status_icon="📄 Report Missing"
-            fi
-          fi
-          
-          if [ "$JOB_STATUS" = "cancelled" ]; then
-            build_result="🟡 Cancelled"
-            test_status_icon="🟡 Cancelled"
-            suite_name="-"; total_tests=0; passed_tests=0; failed_tests=0;
-          fi 
-          
-          sudo -u evogen bash -c "echo '${{ matrix.project }},${{ matrix.type }},${{ matrix.name }},${{ matrix.target }},$build_result,$test_status_icon,\"$suite_name\",$total_tests,$passed_tests,$failed_tests' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
 
   summary:
     name: Generate Final Summary
-    needs: [build-test]   
-    runs-on: 
-      group: CICD
+    needs: [test]
     if: always()
+    runs-on:
+      group: CICD
     steps:
       - name: Collect results and generate summary
+        shell: bash
         run: |
-          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+          set -euo pipefail
+
+          REPORT_ROOT="${NFS_PATH}/genie_reports/${BUILD_ID}"
           SUMMARY_FILE="$GITHUB_STEP_SUMMARY"
-          echo "### Final Build/Test Summary" >> $SUMMARY_FILE
-          echo "" >> $SUMMARY_FILE
-          # New, detailed table header
-          echo "| Project | Name | Target | Build | Test Status | Suite | Total | Passed | Failed |" >> $SUMMARY_FILE
-          echo "|---------|------|--------|-------|-------------|-------|-------|--------|--------|" >> $SUMMARY_FILE
-          if ! ls "$FILE_PATH"/result_*.csv 1> /dev/null 2>&1; then
-            echo "| No result files found to generate summary. ||||||||" >> $SUMMARY_FILE
-            exit 0
-          fi
-          # Merge all result files into the new table format
-          for f in "$FILE_PATH"/result_*.csv; do
-            while IFS=, read -r project type name target build test_status suite total passed failed; do
-              echo "| $project | $name | $target | $build | $test_status | $suite | $total | $passed | $failed |" >> $SUMMARY_FILE
-            done < "$f"
-          done
+          PYFILE="${RUNNER_TEMP}/genie_rows.py"   # writable; no NFS mkdir
+
+          {
+            echo "### Final Build/Test Summary"
+            echo
+            echo "| Project | Target | Build | Test Status | Suite | Total | Passed | Failed | Time(s) | Iterations |"
+            echo "|--------|--------|-------|-------------|-------|-------|--------|--------|--------|-----------|"
+          } >> "$SUMMARY_FILE"
+
+          # Write tiny Python helper (NOTE: body & closing PY must start at column 1)
+          cat > "$PYFILE" <<'PY'
+          import os, xml.etree.ElementTree as ET
+          
+          NFS_PATH     = os.environ.get("NFS_PATH", "")
+          BUILD_ID     = os.environ.get("BUILD_ID", "")
+          REPORT_ROOT  = f"{NFS_PATH}/genie_reports/{BUILD_ID}"
+          
+          def row_for_target(tgt: str) -> str:
+              project = "Tata Play"
+              report = os.path.join(REPORT_ROOT, tgt, "testreportfile.xml")
+              ok = os.path.isfile(report) and os.path.getsize(report) > 0
+              build = "✅ Success" if ok else "❌ Not Found"
+          
+              suite = "N/A"
+              total = passed = failed = time_s = iter_count = 0
+              test_status = "📄 Report Missing"
+          
+              if ok:
+                  try:
+                      root = ET.parse(report).getroot()  # <SuiteSummary ...>
+                      suite   = root.attrib.get("Suite", "EVO Tests")
+                      total   = int(root.attrib.get("TotalTests", "0"))
+                      time_s  = int(root.attrib.get("TotalTime", "0"))
+                      passed  = int(root.attrib.get("Passed", "0"))
+                      failed  = int(root.attrib.get("Failed", "0"))
+                      tc = root.find(".//Testcase")
+                      if tc is not None:
+                          iter_count = int(tc.attrib.get("TotalIterationCount", "0"))
+                      test_status = "✅ Passed" if failed == 0 and passed > 0 else "❌ Failed"
+                  except Exception:
+                      test_status = "📄 Report Missing"
+          
+              return f"| {project} | {tgt} | {build} | {test_status} | {suite} | {total} | {passed} | {failed} | {time_s} | {iter_count} |"
+          
+          if os.path.isdir(REPORT_ROOT):
+              for tgt in sorted(d for d in os.listdir(REPORT_ROOT) if os.path.isdir(os.path.join(REPORT_ROOT, d))):
+                  print(row_for_target(tgt))
+          PY
+
+          # Append rows; never fail if Python returns non-zero
+          python3 "$PYFILE" >> "$SUMMARY_FILE" || true
