@@ -79,10 +79,10 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_xtvser)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_navigator)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_parambag)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/metadata_aggregator/metadata_db_manager/src/inc
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/metadata_aggregator/metadata_util/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_metadata_aggregator)/metadata_db_manager/src/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_metadata_aggregator)/metadata_util/inc
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_metadata_db_manager)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/metadata_aggregator/metadata_agent/inc
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_metadata_aggregator)/metadata_agent/inc
 COMPONENT_INCLUDE_PATHS += $(NDS_ROOT)/
 #*********************************************************
 # Component definess
