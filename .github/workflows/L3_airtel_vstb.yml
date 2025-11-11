@@ -221,8 +221,16 @@ jobs:
             test_total="$total_case"
             test_pass="$total_pass"
             test_fail="$total_fail"
+            # Read failure details if there are any failures
+            if [ "$test_fail" -gt 0 ] && [ -f failure_details.txt ]; then
+              failure_details=$(cat failure_details.txt)
+            fi
           elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
             test_status="❌ Failed"
+            # Read failure details if file exists
+            if [ -f failure_details.txt ]; then
+              failure_details=$(cat failure_details.txt)
+            fi
           elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
             read _ total_case total_fail total_error < test_status.txt
             test_status="⚠️ Unstable"
@@ -230,7 +238,10 @@ jobs:
             # Calculate pass count: total - failed
             test_pass=$((total_case - total_fail))
             test_fail="$total_fail"
-            failure_details=$(cat failure_details.txt)
+            # Read failure details if file exists
+            if [ -f failure_details.txt ]; then
+              failure_details=$(cat failure_details.txt)
+            fi
           fi
 
           if [ "$JOB_STATUS" = "cancelled" ]; then
@@ -453,8 +464,16 @@ jobs:
             test_total="$total_case"
             test_pass="$total_pass"
             test_fail="$total_fail"
+            # Read failure details if there are any failures
+            if [ "$test_fail" -gt 0 ] && [ -f failure_details.txt ]; then
+              failure_details=$(cat failure_details.txt)
+            fi
           elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
             test_status="❌ Failed"
+            # Read failure details if file exists
+            if [ -f failure_details.txt ]; then
+              failure_details=$(cat failure_details.txt)
+            fi
           elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
             read _ total_case total_fail total_error < test_status.txt
             test_status="⚠️ Unstable"
@@ -462,7 +481,10 @@ jobs:
             # Calculate pass count: total - failed
             test_pass=$((total_case - total_fail))
             test_fail="$total_fail"
-            failure_details=$(cat failure_details.txt)
+            # Read failure details if file exists
+            if [ -f failure_details.txt ]; then
+              failure_details=$(cat failure_details.txt)
+            fi
           fi
 
           if [ "$JOB_STATUS" = "cancelled" ]; then
@@ -492,58 +514,6 @@ jobs:
       - name: Checkout code to access scripts
         uses: actions/checkout@v4
         
-      - name: Collect results
-        env:
-          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
-        run: |          
-          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
-
-          # Header row for step summary
-          echo "| Project | Type | Name | Build | Test | Total | Pass | Fail | Failure Details |" >> $GITHUB_STEP_SUMMARY
-          echo "|---------|------|------|-------|------|-------|------|------|-----------------|" >> $GITHUB_STEP_SUMMARY
-          
-          # Initialize counters for executive summary
-          total_targets=0
-          total_tests=0
-          total_passed=0
-          total_failed=0
-
-          # Merge all result files into one table and calculate totals
-          for f in "$FILE_PATH"/result_*.csv; do
-            if [ -f "$f" ]; then
-              while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
-                echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
-                
-                # Count targets and aggregate test results
-                ((total_targets++)) || true
-                if [[ "$test_total" =~ ^[0-9]+$ ]]; then
-                  ((total_tests += test_total)) || true
-                  ((total_passed += test_pass)) || true
-                  ((total_failed += test_fail)) || true
-                  # Errors column removed || true
-                fi
-              done < "$f"
-            fi
-          done
-          
-          # Calculate pass percentage
-          if [ $total_tests -gt 0 ]; then
-            pass_pct=$(awk "BEGIN {printf \"%.0f\", ($total_passed / $total_tests) * 100}")
-          else
-            pass_pct=0
-          fi
-          
-          # Determine status emoji
-          if [ $pass_pct -ge 95 ]; then
-            status_emoji="🟢"
-          elif [ $pass_pct -ge 80 ]; then
-            status_emoji="🟡"
-          elif [ $pass_pct -ge 60 ]; then
-            status_emoji="🟠"
-          else
-            status_emoji="🔴"
-          fi
-      
       - name: Generate CSV summary for consolidation
         run: |
           FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
@@ -551,13 +521,16 @@ jobs:
           # Create summary CSV in the format expected by consolidate_reports.py
           mkdir -p /tmp/summary
           cat > /tmp/summary/airtel_vstb_summary.csv << 'CSV_HEADER'
-          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %
+          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %,Failure Details
           CSV_HEADER
           
           # Process each result file - include ALL targets regardless of status
           for f in "$FILE_PATH"/result_*.csv; do
             if [ -f "$f" ]; then
               while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
+                # Clean up details field - remove quotes and escape commas
+                clean_details=$(echo "${details//\"/}" | sed 's/,/;/g')
+                
                 # Include rows with valid test data (tests ran successfully or unstable)
                 if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
                   # Handle cases where test_pass might be "-" (should not happen now, but keep for safety)
@@ -572,12 +545,12 @@ jobs:
                     pass_pct="0.00"
                     fail_pct="0.00"
                   fi
-                  echo "$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%" >> /tmp/summary/airtel_vstb_summary.csv
+                  echo "$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%,\"$clean_details\"" >> /tmp/summary/airtel_vstb_summary.csv
                 # Include ALL other cases: build failed, test failed, cancelled, unknown
                 else
                   # No valid test data - include with zeros but show it in the report
                   # This covers: build failures, test failures, cancelled jobs, unknown status
-                  echo "$project,$type,$name,$build,0,0,0,0.00%,0.00%" >> /tmp/summary/airtel_vstb_summary.csv
+                  echo "$project,$type,$name,$build,0,0,0,0.00%,0.00%,\"$clean_details\"" >> /tmp/summary/airtel_vstb_summary.csv
                 fi
               done < "$f"
             fi

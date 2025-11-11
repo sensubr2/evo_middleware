@@ -138,8 +138,8 @@ def main(artifacts_dir):
     markdown_lines.extend([
         "#### 📋 Detailed Results",
         "",
-        "| Project | Target Type | Target Name | Build | Total | Passed | Failed | Pass % | Fail % |",
-        "|:---|:---|:---|:---|---:|---:|---:|---:|---:|"
+        "| Project | Target Type | Target Name | Build | Total | Passed | Failed | Pass % | Fail % | Failure Details |",
+        "|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|"
     ])
     
     last_project, last_target_type = "", ""
@@ -154,10 +154,11 @@ def main(artifacts_dir):
         row_fail_pct = round(float(row['Fail %'].strip('%'))) if isinstance(row['Fail %'], str) else round(row['Fail %'])
         
         build_state = row.get('Build', '-')
+        failure_details = row.get('Failure Details', '-')
 
         line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
                 f"{row['Total']} | {row['Passed']} | {row['Failed']} | "
-                f"{row_pass_pct}% | {row_fail_pct}% |")
+                f"{row_pass_pct}% | {row_fail_pct}% | {failure_details} |")
         markdown_lines.append(line)
         
         last_project, last_target_type = project, target_type
@@ -165,7 +166,7 @@ def main(artifacts_dir):
     # Add Grand Total row
     total_line = (f"| **Grand Total** | | | | **{grand_total['Total']}** | "
                   f"**{grand_total['Passed']}** | **{grand_total['Failed']}** | "
-                  f"**{pass_pct}%** | **{fail_pct}%** |")
+                  f"**{pass_pct}%** | **{fail_pct}%** | |")
     markdown_lines.append(total_line)
 
     print("\n".join(markdown_lines))

@@ -17,6 +17,7 @@
 *  Description      :  API header file for MH.Carousel component. It exposes
 *                      all the deta structures and functions of MHC module.
 *
+*  Note: Minor update to trigger full test workflow (L1, L2, L3, L4)
 ******************************************************************************/
 #ifdef __cplusplus
 

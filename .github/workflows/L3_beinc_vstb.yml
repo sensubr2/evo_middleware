@@ -281,58 +281,6 @@ jobs:
       - name: Checkout code to access scripts
         uses: actions/checkout@v4
         
-      - name: Collect results
-        env:
-          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
-        run: |          
-          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
-
-          # Header row for step summary
-          echo "| Project | Type | Name | Build | Test | Total | Pass | Fail | Failure Details |" >> $GITHUB_STEP_SUMMARY
-          echo "|---------|------|------|-------|------|-------|------|------|-----------------|" >> $GITHUB_STEP_SUMMARY
-          
-          # Initialize counters for executive summary
-          total_targets=0
-          total_tests=0
-          total_passed=0
-          total_failed=0
-
-          # Merge all result files into one table and calculate totals
-          for f in "$FILE_PATH"/result_*.csv; do
-            if [ -f "$f" ]; then
-              while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
-                echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
-                
-                # Count targets and aggregate test results
-                ((total_targets++)) || true
-                if [[ "$test_total" =~ ^[0-9]+$ ]]; then
-                  ((total_tests += test_total)) || true
-                  ((total_passed += test_pass)) || true
-                  ((total_failed += test_fail)) || true
-                  # Errors column removed || true
-                fi
-              done < "$f"
-            fi
-          done
-          
-          # Calculate pass percentage
-          if [ $total_tests -gt 0 ]; then
-            pass_pct=$(awk "BEGIN {printf \"%.0f\", ($total_passed / $total_tests) * 100}")
-          else
-            pass_pct=0
-          fi
-          
-          # Determine status emoji
-          if [ $pass_pct -ge 95 ]; then
-            status_emoji="🟢"
-          elif [ $pass_pct -ge 80 ]; then
-            status_emoji="🟡"
-          elif [ $pass_pct -ge 60 ]; then
-            status_emoji="🟠"
-          else
-            status_emoji="🔴"
-          fi
-      
       - name: Generate CSV summary for consolidation
         run: |
           FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
@@ -340,13 +288,16 @@ jobs:
           # Create summary CSV in the format expected by consolidate_reports.py
           mkdir -p /tmp/summary
           cat > /tmp/summary/beinc_vstb_summary.csv << 'CSV_HEADER'
-          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %
+          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %,Failure Details
           CSV_HEADER
           
           # Process each result file
           for f in "$FILE_PATH"/result_*.csv; do
             if [ -f "$f" ]; then
               while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
+                # Clean up details field - remove quotes and escape commas
+                clean_details=$(echo "${details//\"/}" | sed 's/,/;/g')
+                
                 # Include rows with valid test data
                 if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
                   # Handle cases where test_pass might be "-" (e.g., UNSTABLE status)
@@ -361,11 +312,11 @@ jobs:
                     pass_pct="0.00"
                     fail_pct="0.00"
                   fi
-                  echo "$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%" >> /tmp/summary/beinc_vstb_summary.csv
+                  echo "$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%,\"$clean_details\"" >> /tmp/summary/beinc_vstb_summary.csv
                 # Include rows where test failed without producing a report
                 elif [[ "$test_status" == "Failed" || "$test_status" == "Unknown" ]]; then
                   # Mark as failed with no test data available
-                  echo "$project,$type,$name,$build,0,0,1,0,0.00%,100.00%" >> /tmp/summary/beinc_vstb_summary.csv
+                  echo "$project,$type,$name,$build,0,0,1,0,0.00%,100.00%,\"$clean_details\"" >> /tmp/summary/beinc_vstb_summary.csv
                 fi
               done < "$f"
             fi

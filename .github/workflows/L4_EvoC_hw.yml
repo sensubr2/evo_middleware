@@ -58,3 +58,81 @@ jobs:
           GITHUB_CHECK_NAME: ${{ matrix.check_name }}
           PR_NUMBER: ${{ inputs.pr_number }}
         run: python .github/scripts/trigger_jenkins.py
+
+  Report:
+    name: Report
+    needs: [validation]
+    runs-on: EngIT
+    if: always()
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      
+      - name: Collect results and generate executive summary
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+        run: |
+          python3 - <<'EOF'
+          import json, sys, os
+          
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          
+          # Count job results
+          total_jobs = 0
+          success_jobs = 0
+          failed_jobs = 0
+          
+          # The validation job is a matrix job, so we need to check its result
+          for job_name, job_data in needs_context.items():
+              total_jobs += 1
+              result = job_data.get("result", "unknown")
+              if result == "success":
+                  success_jobs += 1
+              elif result == "failure":
+                  failed_jobs += 1
+          
+          # Calculate pass percentage
+          pass_pct = round((success_jobs / total_jobs) * 100) if total_jobs > 0 else 0
+          
+          # Determine status emoji
+          if pass_pct >= 95:
+              status_emoji = "🟢"
+          elif pass_pct >= 80:
+              status_emoji = "🟡"
+          elif pass_pct >= 60:
+              status_emoji = "🟠"
+          else:
+              status_emoji = "🔴"
+          
+          # Get GITHUB_STEP_SUMMARY path
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY", "")
+          
+          # Generate executive summary
+          summary_lines = [
+              f"### {status_emoji} Executive Summary for L4 EvoC",
+              "",
+              f"- **Overall Status:** {status_emoji} {pass_pct}% Success Rate",
+              f"- **Total Jobs:** {total_jobs}",
+              f"- **Successful:** ✅ {success_jobs} ({pass_pct}%)",
+              f"- **Failed:** ❌ {failed_jobs}",
+          ]
+          
+          if total_jobs > 0:
+              fail_pct = round((failed_jobs / total_jobs) * 100)
+              summary_lines.append(f"  ({fail_pct}%)")
+          
+          # Write to GITHUB_STEP_SUMMARY
+          if summary_file:
+              with open(summary_file, 'a') as f:
+                  f.write('\n'.join(summary_lines) + '\n')
+          
+          # Also print to console
+          for line in summary_lines:
+              print(line)
+          
+          EOF

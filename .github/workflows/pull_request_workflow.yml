@@ -176,6 +176,12 @@ jobs:
             echo "skipped=false" >> $GITHUB_OUTPUT
           fi
       
+      - name: Pass-through when L1 skipped
+        if: steps.check_skip.outputs.skipped == 'true'
+        run: |
+          echo "✅ L1 tests were skipped - marking as passed"
+          exit 0
+      
       - name: Check Dependent Jobs Status
         # This step uses python to parse the results of the jobs this one 'needs'.
         # It will fail if any of the dependent jobs (HW, VSTB) have failed.
@@ -244,6 +250,12 @@ jobs:
           else
             echo "skipped=false" >> $GITHUB_OUTPUT
           fi
+      
+      - name: Pass-through when L2 skipped
+        if: steps.check_skip.outputs.skipped == 'true'
+        run: |
+          echo "✅ L2 tests were skipped - marking as passed"
+          exit 0
       
       - name: Check Dependent Jobs Status
         # This step uses python to parse the results of the jobs this one 'needs'.
@@ -445,7 +457,7 @@ jobs:
   L4_Tataplay:
     name: L4_Tataplay
     needs: [detect_changes]
-    uses: ./.github/workflows/L4_tataplay_hw.yml
+    uses: ./.github/workflows/L4_tataplay.yml
     # Run L4 tests unless it's YAML-only, L1-only, or L3-only changes
     if: |
       !github.event.pull_request.draft &&
@@ -462,7 +474,7 @@ jobs:
   L4_EVO_C:
     name: L4_EVO_C
     needs: [detect_changes]
-    uses: ./.github/workflows/L4_EvoC_hw.yml
+    uses: ./.github/workflows/L4_evoc.yml
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
@@ -531,7 +543,8 @@ jobs:
           # Post skip message to GitHub Step Summary
           cat /tmp/l4_skip_message.md >> $GITHUB_STEP_SUMMARY
           
-          echo "L4 was skipped - no PR comment will be posted"
+          echo "✅ L4 was skipped - marking as passed"
+          exit 0
       
       - name: Generate and Post L4 Summary
         if: steps.check_skip.outputs.skipped == 'false'

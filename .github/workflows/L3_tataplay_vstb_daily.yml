@@ -176,9 +176,40 @@ jobs:
             if [ "$total_fail" -gt 0 ] || [ "$total_error" -gt 0 ]; then
               echo "Testcases failed inside test job => TEST_UNSTABLE"
               echo "TEST_UNSTABLE $total_case $total_fail $total_error" > test_status.txt
+              # Extract failure details
+              awk '
+                /<TestCase name=/ {
+                  in_test_case=1
+                  tc_name=$0
+                  sub(/.*name="/, "", tc_name)
+                  sub(/".*/, "", tc_name)
+                  failed_sequences=""
+                  is_failed=0
+                }
+ 
+                # Match <Result>Fail (possibly with spaces/newlines)
+                in_test_case && /<Result>[[:space:]]*Fail[[:space:]]*/ { is_failed=1 }
+ 
+                # Match <Sequence ... result=" Fail" or result="fail"
+                in_test_case && /<Sequence/ && /result=/ {
+                  if ($0 ~ /result=["'\''][[:space:]]*[Ff]ail["'\'']/) {
+                    seq_name=$0
+                    sub(/.*name="/, "", seq_name)
+                    sub(/".*/, "", seq_name)
+                    failed_sequences = (failed_sequences == "" ? seq_name : failed_sequences ", " seq_name)
+                  }
+                }
+ 
+                /<\/TestCase>/ {
+                  if (is_failed) { print "• " tc_name " : " failed_sequences }
+                  in_test_case=0
+                }
+              ' "$REPORT_FILE" | tr '\n' ';' > failure_details.txt
               exit 1
             else
               echo "TEST_PASSED $total_pass" > test_status.txt
+              # Create an empty failure details file for passed tests
+              echo "N/A" > failure_details.txt
             fi
           else
             echo "DroidStreamFile.xml missing or empty - marking Test job as failed"
@@ -215,9 +246,17 @@ jobs:
               test_total=$(grep -oP 'TotalTestCaseCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
               test_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
               test_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
+              # Read failure details if there are any failures
+              if [ "$test_fail" != "-" ] && [ "$test_fail" -gt 0 ] && [ -f failure_details.txt ]; then
+                failure_details=$(cat failure_details.txt)
+              fi
             fi
           elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
             test_status="❌ Failed"
+            # Read failure details if file exists
+            if [ -f failure_details.txt ]; then
+              failure_details=$(cat failure_details.txt)
+            fi
           elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
             read _ total_case total_fail total_error < test_status.txt
             test_status="⚠️ Unstable"
@@ -225,6 +264,10 @@ jobs:
             # Include errors in fail count
             test_fail=$((total_fail + total_error))
             test_pass=$((total_case - test_fail))
+            # Read failure details if file exists
+            if [ -f failure_details.txt ]; then
+              failure_details=$(cat failure_details.txt)
+            fi
           fi
 
           # Handle job failure - if build failed or job failed before tests, clear test results
@@ -259,12 +302,15 @@ jobs:
           # Create summary CSV in the format expected by consolidate_reports.py
           sudo -u evogen mkdir -p "$FILE_PATH/csv_summaries"
           sudo -u evogen bash -c "cat > '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'" << 'CSV_HEADER'
-          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %
+          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %,Failure Details
           CSV_HEADER
           
           # Process the result file we just created
           if [ -f "$FILE_PATH/result_${{ matrix.name }}.csv" ]; then
             while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
+              # Clean up details field - remove quotes and escape commas
+              clean_details=$(echo "${details//\"/}" | sed 's/,/;/g')
+              
               # Include rows with valid test data
               if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
                 # Handle cases where test_pass might be "-" (e.g., UNSTABLE status)
@@ -279,11 +325,11 @@ jobs:
                   pass_pct="0.00"
                   fail_pct="0.00"
                 fi
-                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%,\"$clean_details\"' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
               # Include rows where test failed without producing a report
               elif [[ "$test_status" == "❌ Failed" || "$test_status" == "❓ Unknown" ]]; then
                 # Mark as failed with no test data available
-                sudo -u evogen bash -c "echo '$project,$type,$name,$build,0,0,1,0.00%,100.00%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,0,0,1,0.00%,100.00%,\"$clean_details\"' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
               fi
             done < "$FILE_PATH/result_${{ matrix.name }}.csv"
           fi
