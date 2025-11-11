@@ -54,6 +54,16 @@ typedef enum {
     CCL_USER_BUTTON_UP          = 4,
 } ccl_seek_action_t;
 
+/// Constants for the language change events
+typedef enum{
+	/// Audio
+	CCL_EVENT_AUDIO_LANGUAGE= 0,
+	/// Subtitle
+	CCL_EVENT_SUBTITLES_LANGUAGE = 1,
+    /// Closed Caption
+	CCL_EVENT_CLOSED_CAPTIONS_LANGUAGE = 2
+}ccl_langauge_event_type_t;
+
 /// @brief ccl_notifier_t is used to push video playback data notifications to the Conviva library.
 /// @note notifier_context is supplied by ccl_player_t::start_monitoring() during ccl_session_player_attach().
 typedef struct {
@@ -71,10 +81,10 @@ typedef struct {
     /// @see ccl_player_state_t
     void (*set_state) (ccl_notifier_context_t *notifier_context, ccl_player_state_t new_state);
 
-    /// @brief Notify Conviva of a change in the bitrate, CDN or resource.
+    /// @brief Notify Conviva of a change in the peak bitrate, CDN or resource.
     ///
     /// @param notifier_context Notifier context for the notification.
-    /// @param bitrateKbps New bitrate currently used by the video player.
+    /// @param bitrate_kbps New peak bitrate currently used by the video player.
     /// @param cdn New CDN used to serve video streams.
     /// @param resource New resource used to serve video streams.
     /// @note Use -1 / NULL to keep maintain previous values.
@@ -99,6 +109,12 @@ typedef struct {
     /// @param framerate Encoded frame rate of the video content in frames per second.
     void (*set_encoded_framerate) (ccl_notifier_context_t *notifier_context, int framerate);
 
+    /// @brief Notify Conviva of the video size of the current video content.
+    ///
+    /// @param notifier_context Notifier context for the notification.
+    /// @param video Resoluion (Width & Height) of the video content.
+    void (*set_video_size) (ccl_notifier_context_t *notifier_context, int width, int height);
+
     /// @brief Notify Conviva of the seek event
     ///
     /// @param notifier_context Notifier context for the notification.
@@ -111,6 +127,42 @@ typedef struct {
     /// @param notifier_context Notifier context for the notification.
     /// @param CDNServerIP New CDN Edge Server IP used to serve video stream.
     void (*set_CDNServerIP) (ccl_notifier_context_t *notifier_context, const char *CDNServerIP);
+
+    /// @brief Notify Conviva of the cumulative dropped video frames since stream start.
+    ///
+    /// @param notifier_context Notifier context for the notification.
+    /// @param dropped_frame_total Dropped video frame total since stream start.
+    void (*set_dropped_frame_total) (ccl_notifier_context_t *notifier_context, int dropped_frame_total);
+
+    /// @brief Notify Conviva of the cumulative dropped video frames since stream start.
+    ///
+    /// @param notifier_context Notifier context for the notification.
+    /// @param dropped_frame_count Dropped video frame count since last reported.
+    void (*set_dropped_frame_count) (ccl_notifier_context_t *notifier_context, int dropped_frame_count);
+
+    /// @brief Notify Conviva of a change in average bitrate currently used by the video player.
+    ///
+    /// @param notifier_context Notifier context for the notification.
+    /// @param avg_bitrate_kbps New average bitrate in Kbps..
+    void (*set_average_bitrate) (ccl_notifier_context_t *notifier_context, int avg_bitrate_kbps);
+
+    /// @brief Notify Conviva of a langauge change in audio/subtitle/closed caption
+    ///
+    /// @param notifier_context Notifier context for the notification.
+    /// @param language_event Type of the language change event
+    /// @param language_name  Name of the langauge
+    void (*report_langauge_event) (ccl_notifier_context_t *notifier_context, ccl_langauge_event_type_t language_event, const char* language_name);
+
+    /// @brief Notify Conviva of the app is foregrounded (from previously backgrouned).
+    ///
+    /// @param notifier_context Notifier context for the notification.
+    void (*reportAppForegrounded) (ccl_notifier_context_t *notifier_context);
+
+    /// @brief Notify Conviva of the app is backgrounded.
+    ///
+    /// @param notifier_context Notifier context for the notification.
+    void (*reportAppBackgrounded) (ccl_notifier_context_t *notifier_context);
+
 } ccl_notifier_t;
 
 #endif /* CCLNOTIFIER_H */

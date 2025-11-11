@@ -34,4 +34,11 @@ extern char *ccl_strncpy(char *dest, size_t size, const char *source, size_t cou
  */
 extern char *ccl_strdup(const char *src);
 
+/**
+ * Base64 encode which converts the input to Base64 format.
+ */
+extern int ccl_base64_encode(const unsigned char *input_msg,
+                    const int input_msg_len, unsigned char *output_msg,
+                    const int output_msg_max_len);
+
 #endif /* CCLUTIL_H */

@@ -9,12 +9,15 @@
 #define IS_EMPTY(s) ((s) == NULL || s[0] == '\0')
 
 extern ccl_platform_t *gPlatformIf;
-
+extern ccl_session_t *mGlobalSession;
 /* exposed for unit testing */
 extern void monitor_poll(void *arg);
+extern void ccl_session_app_backgrounded(void);
+extern void ccl_session_app_foregrounded(void);
+
 static const char *monitor_get_state_name(ccl_player_state_t state);
 static void notifier_log(ccl_notifier_context_t *ctx, const char *message);
-static void notifier_set_player_state(ccl_notifier_context_t *ctx, ccl_player_state_t new_state);
+void notifier_set_player_state(ccl_notifier_context_t *ctx, ccl_player_state_t new_state);
 static void notifier_set_stream(ccl_notifier_context_t *ctx, int bitrateKbps, const char *cdn, const char *resource);
 static void notifier_set_error(ccl_notifier_context_t *ctx, const char *error_message, int is_fatal);
 static void notifier_set_duration(ccl_notifier_context_t *ctx, int duration);
@@ -23,7 +26,16 @@ static void notifier_set_seek(ccl_notifier_context_t *ctx, ccl_seek_action_t act
 
 void notifier_set_video_size(ccl_notifier_context_t *ctx, int width, int height);
 static void notifier_set_CDNServerIP(ccl_notifier_context_t *notifier_context, const char *CDNServerIP);
+static void notifier_set_dropped_frame_total(ccl_notifier_context_t *notifier_context, int droped_frame_total);
+static void notifier_set_dropped_frame_count(ccl_notifier_context_t *notifier_context, int droped_frame_count);
 static void check_content_info_status(ccl_notifier_context_t *monitor);
+
+static void notifier_set_average_bitrate(ccl_notifier_context_t *monitor, int avg_br);
+
+static void notifier_report_langauge_event(ccl_notifier_context_t *notifier_context, ccl_langauge_event_type_t language_event, const char* language_name);
+static void notifier_set_app_backgrounded(ccl_notifier_context_t *monitor);
+static void notifier_set_app_foregrounded(ccl_notifier_context_t *monitor);
+
 
 static ccl_notifier_t mCclNotifier = {
     notifier_log,
@@ -32,8 +44,15 @@ static ccl_notifier_t mCclNotifier = {
     notifier_set_error,
     notifier_set_duration,
     notifier_set_encoded_framerate,
+    notifier_set_video_size,
     notifier_set_seek,
-    notifier_set_CDNServerIP
+    notifier_set_CDNServerIP,
+    notifier_set_dropped_frame_total,
+    notifier_set_dropped_frame_count,
+    notifier_set_average_bitrate,
+    notifier_report_langauge_event,
+    notifier_set_app_foregrounded,
+    notifier_set_app_backgrounded
 };
 
 ccl_notifier_context_t *ccl_monitor_create(ccl_session_t *session)
@@ -43,15 +62,24 @@ ccl_notifier_context_t *ccl_monitor_create(ccl_session_t *session)
     if (session == NULL) {
         return NULL;
     }
+    if(session->monitor_lock == NULL) {
+        session->monitor_lock = gPlatformIf->mutex_init();
+        if (!session->monitor_lock) {
+            ccl_console_log(CCL_LOG_LEVEL_ERROR, "ccl_monitor_create - failed to initialize mutex lock for monitor");
+            return NULL;
+        }
+    }
+
 
     if ((monitor = (ccl_notifier_context_t *) gPlatformIf->mem_alloc(
 				sizeof(ccl_notifier_context_t))) == NULL) {
+        DESTROY_MUTEX(session->monitor_lock);
         return NULL;
     }
 
     memset(monitor, 0, sizeof(ccl_notifier_context_t));
 
-    if (gSettings->enable_player_state_inference) {
+    if (gSettings && gSettings->enable_player_state_inference) {
         if (gSettings->player_poll_interval > 0) {
             monitor->speed_queue_size = MONITOR_EXPECTED_SPEED / gSettings->player_poll_interval;
         } else {
@@ -62,10 +90,27 @@ ccl_notifier_context_t *ccl_monitor_create(ccl_session_t *session)
 
     monitor->session = session;
     monitor->is_monitoring = 0;
-    monitor->starttime = gPlatformIf->epoch_time_ms();
+    if (gPlatformIf->epoch_time_ms) {
+        monitor->starttime = gPlatformIf->epoch_time_ms();
+    } else {
+        monitor->starttime = 0;
+    }
+
     monitor->has_started = 0;
+
+    LOCK_MUTEX(session->monitor_lock);
+
     monitor->current_state = CCL_PLAYER_STATE_NOTMONITORED;
+
+    UNLOCK_MUTEX(session->monitor_lock);
+
+
     monitor->bitrate = -1;
+    monitor->average_bitrate = -1;
+    monitor->dropped_frame_total = 0;
+    monitor->dropped_frame_count = 0;
+    monitor->total_framerate = 0.0;
+    monitor->count_framerate = 0;
     return monitor;
 }
 
@@ -86,6 +131,9 @@ void ccl_monitor_destroy(ccl_notifier_context_t *monitor)
         ccl_queue_destroy(monitor->speed_queue);
         monitor->speed_queue = NULL;
     }
+
+    DESTROY_MUTEX(monitor->session->monitor_lock);
+
     if (monitor->cdn) {
         gPlatformIf->mem_free(monitor->cdn);
     }
@@ -126,7 +174,7 @@ void ccl_monitor_resume(ccl_notifier_context_t *monitor)
     monitor->poll_time = 0;
     monitor->current_time = 0;
     if (monitor->timer == NULL) {
-        if (gSettings->enable_player_state_inference && gPlatformIf->create_timer) {
+        if (gSettings && gSettings->enable_player_state_inference && gPlatformIf->create_timer) {
             monitor->timer = gPlatformIf->create_timer(monitor_poll,
                                                        monitor,
                                                        0, gSettings->player_poll_interval);
@@ -137,6 +185,7 @@ void ccl_monitor_resume(ccl_notifier_context_t *monitor)
         notifier_set_player_state(monitor, CCL_PLAYER_STATE_UNKNOWN);
         monitor->pif->start_monitoring(monitor->data, &mCclNotifier, monitor);
     }
+
     ccl_session_log(monitor->session, "INFO:", "ccl_monitor_resume");
 }
 
@@ -148,7 +197,12 @@ void ccl_monitor_start_ad(ccl_notifier_context_t *monitor)
     }
     ccl_session_log(monitor->session, "INFO:", "ccl_monitor_start_ad");
     oldstate = (monitor->ad_starttime > 0) ? 1 : 0;
-    monitor->ad_starttime = gPlatformIf->epoch_time_ms();
+    if (gPlatformIf->epoch_time_ms) {
+        monitor->ad_starttime = gPlatformIf->epoch_time_ms();
+    } else {
+        monitor->ad_starttime = 0;
+    }
+
     ccl_session_pausejoin_change_event(monitor->session, 1, oldstate);
 }
 
@@ -186,7 +240,10 @@ void notifier_set_player_state(ccl_notifier_context_t *monitor, ccl_player_state
         return;
     }
 
+    LOCK_MUTEX(monitor->session->monitor_lock);
+
     if (monitor->current_state == new_state) {
+        UNLOCK_MUTEX(monitor->session->monitor_lock);
         return;
     }
 
@@ -196,6 +253,7 @@ void notifier_set_player_state(ccl_notifier_context_t *monitor, ccl_player_state
           (new_state == CCL_PLAYER_STATE_PAUSED) ||
           (new_state == CCL_PLAYER_STATE_NOTMONITORED) ||
           (new_state == CCL_PLAYER_STATE_UNKNOWN))) {
+        UNLOCK_MUTEX(monitor->session->monitor_lock);
         return;
     }
 
@@ -210,7 +268,8 @@ void notifier_set_player_state(ccl_notifier_context_t *monitor, ccl_player_state
             if (monitor->ad_starttime > 0) {
                 ccl_monitor_end_ad(monitor);
             }
-            if ((int) (gPlatformIf->epoch_time_ms() - monitor->starttime - monitor->ad_starttime) >= 0) {
+            if ( gPlatformIf->epoch_time_ms &&
+                ((int) (gPlatformIf->epoch_time_ms() - monitor->starttime - monitor->ad_starttime) >= 0)) {
                 monitor->has_started = 1;
                 check_content_info_status(monitor);
             }
@@ -238,20 +297,23 @@ void notifier_set_player_state(ccl_notifier_context_t *monitor, ccl_player_state
     ccl_session_playstate_change_event(monitor->session, new_state, monitor->current_state);
 
     monitor->current_state = new_state;
+
+    UNLOCK_MUTEX(monitor->session->monitor_lock);
 }
 
 void notifier_set_stream(ccl_notifier_context_t *monitor, int bitrateKbps, const char *cdn, const char *resource)
 {
-    char buf[CCL_BUFSIZE] = {0};
     if (monitor == NULL || !monitor->is_monitoring) {
         return;
     }
 
     if (bitrateKbps > 0) {
         if (bitrateKbps != monitor->bitrate) {
-            ccl_session_bitrate_change_event(monitor->session, bitrateKbps, monitor->bitrate);
+            char buf[CCL_BUFSIZE] = {0};
+            int old_br = monitor->bitrate;
             monitor->bitrate = bitrateKbps;
-            snprintf(buf, sizeof(buf), "Bitrate change requested from the application: %d", bitrateKbps);
+            ccl_session_bitrate_change_event(monitor->session, monitor->bitrate, old_br);
+            snprintf(buf, sizeof(buf), "Peak Bitrate change requested from the application: %d", bitrateKbps);
             ccl_session_log(monitor->session, "INFO:",  buf);
         }
     }
@@ -281,6 +343,101 @@ void notifier_set_stream(ccl_notifier_context_t *monitor, int bitrateKbps, const
     }
 }
 
+void notifier_set_average_bitrate(ccl_notifier_context_t *monitor, int avg_br)
+{
+    if (monitor == NULL || !monitor->is_monitoring) {
+        return;
+    }
+    if (avg_br > 0) {
+        if (avg_br != monitor->average_bitrate) {
+            char buf[CCL_BUFSIZE] = {0};
+            int old_br = monitor->average_bitrate;
+            monitor->average_bitrate = avg_br;
+            ccl_session_average_bitrate_change_event(monitor->session, monitor->average_bitrate, old_br);
+            snprintf(buf, sizeof(buf), "Average Bitrate change requested from the application: %d", avg_br);
+            ccl_session_log(monitor->session, "INFO:",  buf);
+        }
+    }   
+}
+
+void notifier_report_langauge_event(ccl_notifier_context_t *monitor, ccl_langauge_event_type_t language_event, const char* language_name)
+{
+    char buf[CCL_BUFSIZE] = {0};
+    const char* value_string  = NULL;
+    int updated_data_change = 0;
+    ccl_session_t *session = NULL;
+    if (monitor == NULL || !monitor->is_monitoring) {
+        return;
+    }
+    session = monitor->session;
+    if (!IS_EMPTY(language_name)) {
+        if(language_event == CCL_EVENT_AUDIO_LANGUAGE)
+        {
+            if(!IS_EMPTY(session->audio_lang)) {
+                value_string = session->audio_lang;
+            }
+            else{
+                value_string = "";
+            }
+            if(strcmp(language_name, value_string)) {
+                ccl_session_cal_sl_al_change_event(session, "al", (void *)language_name,(void *)session->audio_lang);
+	            gPlatformIf->mem_free(monitor->session->audio_lang);
+	            session->audio_lang = ccl_strdup(language_name);
+                snprintf(buf, sizeof(buf), "Audio Language change requested from the application");
+                updated_data_change = 1;
+	        }
+        }
+        else if(language_event == CCL_EVENT_CLOSED_CAPTIONS_LANGUAGE)
+        {
+            if(!IS_EMPTY(session->caption_lang)) {
+                value_string = session->caption_lang;
+            }
+            else{
+                value_string = "";
+            }
+            if(strcmp(language_name, value_string)) {
+                ccl_session_cal_sl_al_change_event(session, "cal", (void *)language_name, (void *)session->caption_lang);
+                gPlatformIf->mem_free(session->caption_lang);
+                session->caption_lang = ccl_strdup(language_name);
+                // Update the subtitle language to off if its set
+                if(!IS_EMPTY(session->subtitle_lang) && strcmp(session->subtitle_lang,"off")){
+                    ccl_session_cal_sl_al_change_event(session, "sl", (void *) "off", (void *)session->subtitle_lang);
+                    gPlatformIf->mem_free(session->subtitle_lang);
+                    session->subtitle_lang = ccl_strdup("off");
+                }
+            }
+            snprintf(buf, sizeof(buf), "Caption Language change requested from the application");
+            updated_data_change = 1;
+        }
+        else if(language_event == CCL_EVENT_SUBTITLES_LANGUAGE)
+        {
+            if(!IS_EMPTY(session->subtitle_lang)) {
+                value_string = session->subtitle_lang;
+            }
+            else{
+                value_string = "";
+            }
+            if(strcmp(language_name, value_string)) {
+                ccl_session_cal_sl_al_change_event(session, "sl", (void *)language_name, (void *)session->subtitle_lang);
+                gPlatformIf->mem_free(session->subtitle_lang);
+                session->subtitle_lang = ccl_strdup(language_name);
+                // Update the caption language to off if its set
+                if(!IS_EMPTY(session->caption_lang) && strcmp(session->caption_lang,"off")){
+                    ccl_session_cal_sl_al_change_event(session, "cal", (void *) "off", (void *)session->caption_lang);
+                    gPlatformIf->mem_free(session->caption_lang);
+                    session->caption_lang = ccl_strdup("off");
+                }
+                snprintf(buf, sizeof(buf), "Subtitle Language change requested from the application");
+                updated_data_change = 1;
+            }
+        }
+    }
+    if(updated_data_change)
+    {
+        ccl_session_log(session, "INFO: ",buf);
+    }
+}
+
 void notifier_set_error(ccl_notifier_context_t *monitor, const char *error, int is_fatal)
 {
     if (monitor == NULL || !monitor->is_monitoring) {
@@ -291,13 +448,12 @@ void notifier_set_error(ccl_notifier_context_t *monitor, const char *error, int 
 
 void notifier_set_duration(ccl_notifier_context_t *monitor, int duration)
 {
-    char buf[CCL_BUFSIZE] = {0};
-
     if (monitor == NULL || !monitor->is_monitoring) {
         return;
     }
 
     if (duration > 0 && (duration != monitor->session->content_length)) {
+        char buf[CCL_BUFSIZE] = {0};
         ccl_session_content_length_change_event(monitor->session, duration, monitor->session->content_length);
         snprintf(buf, sizeof(buf), "set ccl_metadata_duration: duration=%d", duration);
         ccl_session_log(monitor->session, "INFO:", buf);
@@ -329,7 +485,7 @@ void notifier_set_seek(ccl_notifier_context_t *monitor, ccl_seek_action_t action
         return;
     }
 
-    ccl_session_seek_event(monitor->session, action, seektoposition);
+    ccl_session_seek_event(monitor->session, (int)action, seektoposition);
 }
 
 void notifier_set_video_size(ccl_notifier_context_t *monitor, int width, int height)
@@ -366,6 +522,49 @@ void notifier_set_CDNServerIP(ccl_notifier_context_t *monitor, const char *CDNSe
             monitor->CDNServerIP = ccl_strdup(CDNServerIP);
         }
     }
+}
+
+void notifier_set_dropped_frame_total(ccl_notifier_context_t *monitor, int dropped_frame_total)
+{
+    if (monitor == NULL || !monitor->is_monitoring) {
+        return;
+    }
+
+    if (dropped_frame_total > monitor->dropped_frame_total) {
+        ccl_session_dropped_frame_total_change_event(monitor->session, dropped_frame_total, monitor->dropped_frame_total);
+        monitor->dropped_frame_total = dropped_frame_total;
+    }
+}
+
+void notifier_set_dropped_frame_count(ccl_notifier_context_t *monitor, int dropped_frame_count)
+{
+    if (monitor == NULL || !monitor->is_monitoring) {
+        return;
+    }
+
+    if (dropped_frame_count > 0) {
+        ccl_session_dropped_frame_count_change_event(monitor->session, dropped_frame_count, monitor->dropped_frame_count);
+        monitor->dropped_frame_count = dropped_frame_count;
+    }
+}
+
+void notifier_set_app_backgrounded(ccl_notifier_context_t *monitor)
+{
+    if (monitor == NULL || !monitor->is_monitoring) {
+        return;
+    }
+
+    ccl_session_app_backgrounded();
+}
+
+void notifier_set_app_foregrounded(ccl_notifier_context_t *monitor)
+{
+    if (monitor == NULL || !monitor->is_monitoring) {
+        return;
+    }
+
+    ccl_session_app_foregrounded();
+
 }
 
 const char *monitor_get_state_name(ccl_player_state_t state)
@@ -420,7 +619,7 @@ void monitor_poll(void *arg)
     const int exp_stopped_speed = MONITOR_EXPECTED_SPEED / 10;
     ccl_notifier_context_t *monitor = (ccl_notifier_context_t *) arg;
     int pht;
-    uint64_t now;
+    uint64_t now = 0;
     int avg_speed;
     int queue_size;
     void **tmp = NULL;
@@ -430,7 +629,9 @@ void monitor_poll(void *arg)
     }
 
     pht = monitor->pif->get_playhead_time ? monitor->pif->get_playhead_time(monitor->data) : -1;
-    now = gPlatformIf->epoch_time_ms();
+    if (gPlatformIf->epoch_time_ms) {
+        now = gPlatformIf->epoch_time_ms();
+    }
     if (pht >= 0 && pht >= monitor->current_time && monitor->poll_time > 0 && now > monitor->poll_time) {
         int speed = (int) ((uint64_t) ((pht - monitor->current_time) * exp_speed) / (now - monitor->poll_time));
         /*

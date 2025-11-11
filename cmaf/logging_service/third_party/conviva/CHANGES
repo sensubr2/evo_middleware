@@ -1,3 +1,11 @@
+o 15/10/2023
+
+- Enabling the app analytics with below API support
+- Set User ID
+- Report Custom Event
+- Report Screen View
+
+
 o 02/07/2020
 
 - Introduces set_CDNServerIP() API to support setting CDN Edge Server's IP address

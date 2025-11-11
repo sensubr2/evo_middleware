@@ -46,10 +46,18 @@ typedef struct {
     /// @brief The default bitrate to report for this content
     ///
     /// Use when the bitrate for the video content is known in advance (usually for progressive download).<br>
-    /// For adapative bitrate technologies, use set_stream() to report the bitrate instead.
+    /// For adapative bitrate technologies, use set_stream() to report peak bitrate
     ///
     /// Default value is -1 (not available).
     int                 default_bitrate;
+
+    /// @brief The default average bitrate to report for this content
+    ///
+    /// Use when the average bitrate for the video content is known in advance (usually for progressive download).<br>
+    /// For adapative bitrate technologies, use set_average_bitrate() to report the average bitrate.
+    ///
+    /// Default value is -1 (not available).
+    int                default_average_bitrate;
 
     /// An optional string identifying the viewer.
     ///

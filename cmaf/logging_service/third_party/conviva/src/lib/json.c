@@ -13,6 +13,11 @@
 #define NUMBER_CHUNK_SIZE          8
 #define STRING_CHUNK_SIZE          64
 #define OBJECT_CHUNK_SIZE          256
+#define MAX_ESCAPE_CHARS           512
+
+#define CAT_BUFSIZE_512            512
+#define CAT_BUFSIZE_128            128
+
 
 #define SKIP_WHITESPACE(p)      while (*(p) == ' ' || *(p) == '\t') (p)++
 
@@ -512,7 +517,7 @@ static const char *json_value(ccl_dictionary_t *dic, const char *key, const char
                     for (j = 0; j < i; j++) {
                         tmp[j] = darray[j];
                     }
-                    gPlatformIf->mem_free (darray);
+                    gPlatformIf->mem_free(darray);
                     darray = tmp;
                 }
                 dic2 = ccl_dictionary_create();
@@ -741,7 +746,7 @@ static const char *json_object(ccl_dictionary_t *dic, const char *parent, const 
 
         /* json object starting bracket */
         if (*p == '{') {
-            if (*p) p++;
+            p++;
         }
         /* json object ending bracket */
         else if (*p == '}') {

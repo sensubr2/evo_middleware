@@ -6,7 +6,7 @@ PACKAGE_NAME=Conviva_SDK_C_$(CCL_VERSION)
 DOCS_NAME=Conviva_SDK_API_Docs_$(CCL_VERSION)
 PACKAGE_PATH=build/
 PACKAGE_EXCUDES=--exclude=*~ --exclude=*.obj --exclude=*.ilk --exclude=*.idb --exclude=*.pdb --exclude=*.dll --exclude=*.lib
-PACKAGE_FILES=sample src CHANGES make.conf make.win makefile README
+PACKAGE_FILES=sample src CHANGES make.conf make.win makefile README.md
 
 DIRS = src
 ifneq ($(wildcard ./test/.*),)

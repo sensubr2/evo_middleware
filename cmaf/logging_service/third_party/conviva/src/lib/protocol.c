@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <inttypes.h>
 
 #include "settings.h"
 #include "protocol.h"
@@ -9,6 +10,12 @@
 
 extern ccl_platform_t *gPlatformIf;
 
+#define IS_EMPTY(s) ((s) == NULL || s[0] == '\0')
+
+// #define CCL_MAX_IID_LENGTH 64
+
+
+#ifndef BUILD_APP_ONLY
 static void compose_mandatory_fields(ccl_dictionary_t *cws, ccl_session_t *session, int session_flag)
 {
     void *value;
@@ -38,8 +45,10 @@ static void compose_mandatory_fields(ccl_dictionary_t *cws, ccl_session_t *sessi
     ccl_dictionary_tput(cws, "sid", value, CCL_DICT_TYPE_NUMBER);
 
     /* sessionTimeMS */
-    value = CCL_NUMBER_TO_POINTER(gPlatformIf->epoch_time_ms() - session->starttime);
-    ccl_dictionary_tput(cws, "st", value, CCL_DICT_TYPE_NUMBER);
+    if (gPlatformIf->epoch_time_ms) {
+        value = CCL_NUMBER_TO_POINTER(gPlatformIf->epoch_time_ms() - session->starttime);
+        ccl_dictionary_tput(cws, "st", value, CCL_DICT_TYPE_NUMBER);
+    }
 
     /* seqNumber */
     value = CCL_NUMBER_TO_POINTER(session->heartbeat_number++);
@@ -71,6 +80,11 @@ static void compose_optional_fields(ccl_dictionary_t *cws, ccl_session_t *sessio
     ccl_dictionary_t *platform_metaData;
     char **logs;
     int fw_updated, fwv_updated;
+
+    /* Check for invalid session */
+    if (NULL == session) {
+        return;
+    }
 
     (void) (session_flag);
 
@@ -107,13 +121,13 @@ static void compose_optional_fields(ccl_dictionary_t *cws, ccl_session_t *sessio
         const char *str = pif->get_player_type(session->monitor->data);
         if (str != NULL && *str != 0) {
             ccl_dictionary_tput(cws, "fw", (void *) str, CCL_DICT_TYPE_STRING);
-            ccl_strncpy(gProtocol->platform_metadata->framework_name, 
+            ccl_strncpy(gProtocol->platform_metadata->framework_name,
                         CCL_MAX_PLATFORM_METADATA_LENGTH, str, strlen(str));
             fw_updated = 1;
         }
     }
     // If application doesn't provide framework name then use the stored value
-    if (fw_updated == 0 && gProtocol->platform_metadata->framework_name[0]) {
+    if (pif != NULL && fw_updated == 0 && gProtocol->platform_metadata->framework_name[0]) {
         ccl_dictionary_put(cws, "fw", gProtocol->platform_metadata->framework_name);
     }
 
@@ -123,13 +137,13 @@ static void compose_optional_fields(ccl_dictionary_t *cws, ccl_session_t *sessio
         const char *str = pif->get_player_version(session->monitor->data);
         if (str != NULL && *str != 0) {
             ccl_dictionary_tput(cws, "fwv", (void *) str, CCL_DICT_TYPE_STRING);
-            ccl_strncpy(gProtocol->platform_metadata->framework_version, 
+            ccl_strncpy(gProtocol->platform_metadata->framework_version,
                         CCL_MAX_PLATFORM_METADATA_LENGTH, str, strlen(str));
             fwv_updated = 1;
         }
         }
     /* If application doesn't provide framework version then use the stored value */
-    if (fwv_updated == 0 && gProtocol->platform_metadata->framework_version[0]) {
+    if (pif != NULL && fwv_updated == 0 && gProtocol->platform_metadata->framework_version[0]) {
         ccl_dictionary_put(cws, "fwv", gProtocol->platform_metadata->framework_version);
     }
 
@@ -146,7 +160,10 @@ static void compose_optional_fields(ccl_dictionary_t *cws, ccl_session_t *sessio
     logs = ccl_session_flush_log_queue(session);
     if (logs != NULL) {
         int i;
-        ccl_dictionary_tput(cws, "lg", logs, CCL_DICT_TYPE_ARRAY|CCL_DICT_TYPE_STRING);
+        if (CCL_SESSION_GLOBAL_IPV4 != session->session_type &&
+            CCL_SESSION_GLOBAL_IPV6 != session->session_type) {
+            ccl_dictionary_tput(cws, "lg", logs, CCL_DICT_TYPE_ARRAY|CCL_DICT_TYPE_STRING);
+        }
         for (i = 0; logs[i] != NULL; i++) {
             gPlatformIf->mem_free(logs[i]);
         }
@@ -164,7 +181,7 @@ static void compose_optional_fields(ccl_dictionary_t *cws, ccl_session_t *sessio
     }
 
     /* player head time */
-    if (pif != NULL && pif->get_buffer_length != NULL) {
+    if (pif != NULL && pif->get_playhead_time != NULL) {
       int pht = pif->get_playhead_time(session->monitor->data);
       ccl_dictionary_tput(cws, "pht", CCL_NUMBER_TO_POINTER(pht), CCL_DICT_TYPE_NUMBER);
     }
@@ -179,23 +196,24 @@ static void compose_optional_fields(ccl_dictionary_t *cws, ccl_session_t *sessio
         ccl_dictionary_tput(cws, "h", CCL_NUMBER_TO_POINTER(session->video_height), CCL_DICT_TYPE_NUMBER);
     }
 
-    if (pGlobalMetadata->network_connection_type) {
+    if (pGlobalMetadata->network_connection_type && CCL_SESSION_GLOBAL != session->session_type) {
         /* detected ssid */
         ccl_dictionary_tput(cws, "ct", pGlobalMetadata->network_connection_type, CCL_DICT_TYPE_STRING);
     }
 
-    if (pGlobalMetadata->wifi_ssid) {
+    if (pGlobalMetadata->wifi_ssid && (CCL_SESSION_GLOBAL_IPV4 != session->session_type &&
+                                        CCL_SESSION_GLOBAL_IPV6 != session->session_type)) {
         /* detected ssid */
         ccl_dictionary_tput(cws, "ssid", pGlobalMetadata->wifi_ssid, CCL_DICT_TYPE_STRING);
     }
 
-    {
+    if (!ccl_session_is_global(session)) {
         double ss = (double) pGlobalMetadata->network_signal_strength;
         if(ss < DEFAULT_SIGNAL_STRENGTH)
             ccl_dictionary_tput(cws, "ss", &ss, CCL_DICT_TYPE_REAL);
     }
 
-    if (pGlobalMetadata->wifi_link_encryption) {
+    if (pGlobalMetadata->wifi_link_encryption && !ccl_session_is_global(session)) {
         /* link encryption */
         ccl_dictionary_tput(cws, "le", pGlobalMetadata->wifi_link_encryption, CCL_DICT_TYPE_STRING);
     }
@@ -206,15 +224,22 @@ static void compose_video_session_required_fields(ccl_dictionary_t *cws, ccl_ses
     if (!(session_flag & CCL_CAPABILITY_VIDEO)) {
         return;
     }
-
+    if (NULL == session ) {
+        return;
+    }
     /* Asset name is a mandatory field, so it shall always be present, */
     /* even when it is empty                                           */
     ccl_dictionary_tput(cws, "an", (void *) session->asset_name, CCL_DICT_TYPE_STRING);
 
     if (session->monitor != NULL) {
         /* playState, an integer code describing the state of the player */
-        int ival = session->monitor->current_state;
+
+        LOCK_MUTEX(session->monitor_lock);
+
+        int ival = (int)session->monitor->current_state;
         ccl_dictionary_tput(cws, "ps", CCL_NUMBER_TO_POINTER(ival), CCL_DICT_TYPE_NUMBER);
+
+        UNLOCK_MUTEX(session->monitor_lock);
 
         /* pauseJoin */
         ival = (session->monitor->ad_starttime > 0) ? 1 : 0;
@@ -225,6 +250,11 @@ static void compose_video_session_required_fields(ccl_dictionary_t *cws, ccl_ses
 static void compose_video_session_optional_fields(ccl_dictionary_t *cws, ccl_session_t *session, int session_flag)
 {
     if (!(session_flag & CCL_CAPABILITY_VIDEO)) {
+        return;
+    }
+
+    if (NULL == session || NULL == session->monitor) {
+        /* Validate session->monitor, and remove subsequent session->monitor checks */
         return;
     }
 
@@ -251,30 +281,57 @@ static void compose_video_session_optional_fields(ccl_dictionary_t *cws, ccl_ses
     if (session->monitor->bitrate != -1) {
         ccl_dictionary_tput(cws, "br", CCL_NUMBER_TO_POINTER(session->monitor->bitrate), CCL_DICT_TYPE_NUMBER);
     }
+    
+    /* average bitrate */
+    if (session->monitor->average_bitrate != -1) {
+        ccl_dictionary_tput(cws, "avgbr", CCL_NUMBER_TO_POINTER(session->monitor->average_bitrate), CCL_DICT_TYPE_NUMBER);
+    }
 
     /* encodedFps */
     if (session->encoded_fps > 0) {
         ccl_dictionary_tput(cws, "efps", CCL_NUMBER_TO_POINTER(session->encoded_fps), CCL_DICT_TYPE_NUMBER);
     }
 
-    /* averageFps */
-    if (session->monitor != NULL) {
-        if (session->monitor->current_state == CCL_PLAYER_STATE_PLAYING) {
-            int ival;
+    LOCK_MUTEX(session->monitor_lock);
 
-            session->monitor->total_framerate += session->monitor->pif->get_rendered_framerate(session->monitor->data);
-            session->monitor->count_framerate++;
-            ival = (int) (session->monitor->total_framerate / (double) session->monitor->count_framerate);
-            if (ival > 0 && ival < 100) {
-                // at most afps 100
-                ccl_dictionary_tput(cws, "afps", CCL_NUMBER_TO_POINTER(ival), CCL_DICT_TYPE_NUMBER);
-            }
+    /* averageFps */
+    if (session->monitor->current_state == CCL_PLAYER_STATE_PLAYING) {
+        int ival;
+
+        session->monitor->total_framerate += session->monitor->pif->get_rendered_framerate(session->monitor->data);
+        session->monitor->count_framerate++;
+        ival = (int) (session->monitor->total_framerate / (double) session->monitor->count_framerate);
+        if (ival > 0 && ival < 100) {
+            // at most afps 100
+            ccl_dictionary_tput(cws, "afps", CCL_NUMBER_TO_POINTER(ival), CCL_DICT_TYPE_NUMBER);
+        }
+
+        if ((session->monitor->total_framerate!=0.0) && (session->monitor->count_framerate!=0)) {
+            ival = (int)session->monitor->total_framerate;
+            ccl_dictionary_tput(cws, "rfpstot", CCL_NUMBER_TO_POINTER(ival), CCL_DICT_TYPE_NUMBER);
+            ival = session->monitor->count_framerate;
+            ccl_dictionary_tput(cws, "rfpscnt", CCL_NUMBER_TO_POINTER(ival), CCL_DICT_TYPE_NUMBER);
         }
     }
+
+    UNLOCK_MUTEX(session->monitor_lock);
 
     /* streamUrl */
     if (session->stream_url) {
         ccl_dictionary_tput(cws, "url", (void *) session->stream_url, CCL_DICT_TYPE_STRING);
+    }
+
+    /* Subtitle Language  */
+    if (session->subtitle_lang) {
+	    ccl_dictionary_tput(cws, "sl", (void *) session->subtitle_lang, CCL_DICT_TYPE_STRING);
+    }
+    /* Caption Language*/
+    if (session->caption_lang) {
+	    ccl_dictionary_tput(cws, "cal", (void *) session->caption_lang, CCL_DICT_TYPE_STRING);
+    }
+    /* Audio Language */
+    if (session->audio_lang) {
+	    ccl_dictionary_tput(cws, "al", (void *) session->audio_lang, CCL_DICT_TYPE_STRING);
     }
 
     /* isLive */
@@ -286,7 +343,69 @@ static void compose_video_session_optional_fields(ccl_dictionary_t *cws, ccl_ses
     if (session->monitor->CDNServerIP) {
         ccl_dictionary_tput(cws, "csi", (void *) session->monitor->CDNServerIP, CCL_DICT_TYPE_STRING);
     }
+
+    /* dropped_frame_total, a number totaling the dropped frame count in video session */
+    if (session->monitor->dropped_frame_total) {
+        ccl_dictionary_tput(cws, "dftot", CCL_NUMBER_TO_POINTER(session->monitor->dropped_frame_total), CCL_DICT_TYPE_NUMBER);
+    }
+
+    /* dropped_frame_count, a number of the dropped frame count in video session since last reported */
+    if (session->monitor->dropped_frame_count) {
+        ccl_dictionary_tput(cws, "dfcnt", CCL_NUMBER_TO_POINTER(session->monitor->dropped_frame_count), CCL_DICT_TYPE_NUMBER);
+        session->monitor->dropped_frame_count = 0; //reset for the next HB
+    }
+
+    /* dck value extrcted from bid id */
+    if(strlen(session->dck_value) > 0) {
+        ccl_dictionary_tput(cws, "dck", (void *) session->dck_value, CCL_DICT_TYPE_STRING);
+    }
+
 }
+
+static void compose_hbinfos_fields(ccl_dictionary_t *cws, ccl_session_t *session) {
+    int queue_size = 0;
+
+    if(NULL == cws || NULL == session) {
+        return;
+    }
+
+    /** Check if session has HB infos */
+    if (session->hbinfos_queue != NULL && ccl_queue_size(session->hbinfos_queue) > 0) {
+        /** Get all the elemets from hbinfo queue */
+        void **tmp = ccl_queue_get_all(session->hbinfos_queue, &queue_size);
+        if(tmp != NULL && queue_size > 0) {
+            int i;
+            /** Allocate an array for queue size */
+            ccl_dictionary_t **hbinfos_array = (ccl_dictionary_t**)gPlatformIf->mem_alloc((size_t)
+                                                (queue_size+1) * sizeof(ccl_dictionary_t*));
+
+            /** Copy all the hbinfos and update accordingly */
+            for(i = 0; i < queue_size; i++) {
+                /** Create a duplicate copy of hbinfo as we might modify it */
+                ccl_dictionary_t *hbInfo_copy = ccl_dictionary_duplicate((void*)tmp[i]);
+
+                /** Get the error value from hbinfo */
+                char *error = ccl_dictionary_tget(hbInfo_copy, "err");
+                /** If error value is pending then set rtt as -1 */
+                if(error != NULL && 0 == strcmp(error, BACKEND_RESPONSE_PENDING)) {
+                    int tmp_num = -1;
+                    ccl_dictionary_tput(hbInfo_copy, "rtt", CCL_NUMBER_TO_POINTER(tmp_num), CCL_DICT_TYPE_NUMBER);
+                }
+                hbinfos_array[i] = (ccl_dictionary_t*)hbInfo_copy;
+            }
+            /** Set the entry after hbinfos as 0 */
+            hbinfos_array[i] = 0;
+
+            /** Add the hbinfos to cws dictionary */
+            ccl_dictionary_tput(cws, "hbinfos", hbinfos_array, CCL_DICT_TYPE_DICTIONARY | CCL_DICT_TYPE_ARRAY);
+
+            /** Free the resources */
+            gPlatformIf->mem_free(tmp);
+            gPlatformIf->mem_free(hbinfos_array);
+        }
+    }
+}
+
 
 static char *compose_request(ccl_session_t *session)
 {
@@ -295,7 +414,7 @@ static char *compose_request(ccl_session_t *session)
     ccl_dictionary_t *cws;
     char *json;
 
-    if (session == NULL) {
+    if (!session) {
         return NULL;
     }
 
@@ -306,7 +425,7 @@ static char *compose_request(ccl_session_t *session)
     /* can be null */
     monitor = session->monitor;
 
-    if (session->session_type == CCL_SESSION_GLOBAL) {
+    if (ccl_session_is_global(session)) {
         sflag = CCL_CAPABILITY_GLOBAL;
     } else {
         if (monitor && monitor->is_monitoring) {
@@ -320,20 +439,16 @@ static char *compose_request(ccl_session_t *session)
 
     /* Mandatory Fields */
     compose_mandatory_fields(cws, session, sflag);
-
     /* Optional Fields */
     compose_optional_fields(cws, session, sflag);
-
     /* Required Fields for Video Sessions */
     compose_video_session_required_fields(cws, session, sflag);
-
     /* Optional Fields for Video Sessions */
     compose_video_session_optional_fields(cws, session, sflag);
-
+    /* HBInfos fields */
+    compose_hbinfos_fields(cws, session);
     json = ccl_dictionary_to_json(cws);
-
     ccl_dictionary_destroy(cws);
-
     return json;
 }
 
@@ -342,10 +457,12 @@ static int parse_response(const char *response, unsigned int response_length)
     const char *buf = response;
     int i;
     void *pval;
-    const char *sval;
+    const char *sval, *error = NULL;
     int ival;
     unsigned int sessionId = 0;
+    ccl_session_t *session = NULL;
     ccl_dictionary_t *tbl, *cfg;
+    int seq_num = 0;
 
     if (buf == NULL || *buf == 0 || response_length == 0) {
         ccl_console_log(CCL_LOG_LEVEL_ERROR, "Empty response");
@@ -394,6 +511,13 @@ static int parse_response(const char *response, unsigned int response_length)
             return -1;
         }
         /* CONSOLE_LOG_DEBUG("Response: %s:%s", "err", sval); */
+        error = sval;
+    }
+
+    /* sequence number */
+    pval = ccl_dictionary_tget(tbl, "seq");
+    if (pval != NULL) {
+        seq_num = (int) CCL_POINTER_TO_NUMBER(pval);
     }
 
 #if 0
@@ -409,15 +533,21 @@ static int parse_response(const char *response, unsigned int response_length)
     pval = ccl_dictionary_tget(tbl, "sid");
     if (pval != NULL) {
         sessionId = (unsigned int) CCL_POINTER_TO_NUMBER(pval);
+        if (sessionId > 0) {
+            session = ccl_session_get(sessionId);
+        }
     }
 
     /* clientId */
     sval = (const char *) ccl_dictionary_tget(tbl, "clid");
-    if (sval != NULL &&
-        strlen(sval) <= CCL_MAX_CUSTOMER_ID_LENGTH &&
-        (strcmp(sval, gClientId) != 0)) {
-        snprintf(gClientId, CCL_MAX_CLIENT_ID_LENGTH, "%s", sval);
-        ccl_save_client_id();
+    if (sval != NULL && strlen(sval) <= CCL_MAX_CUSTOMER_ID_LENGTH && (strcmp(sval, gClientId) != 0)) {
+        //snprintf(gClientId, strlen(sval)+1, "%s", sval);
+        memcpy(gClientId, sval, strlen(sval));
+        gClientId[strlen(sval)] = 0;
+        ccl_save_data();
+        if (gClientId[0]) {
+            ccl_create_hinted_global_session();
+        }
     }
 
 #if 0
@@ -435,11 +565,8 @@ static int parse_response(const char *response, unsigned int response_length)
         pval = ccl_dictionary_tget(cfg, "slg");
         if (pval != NULL) {
             ival = (int) CCL_POINTER_TO_NUMBER(pval);
-            if (sessionId > 0) {
-                ccl_session_t *session = ccl_session_get(sessionId);
-                if (session) {
-                    session->send_logs = ival ? 1 : 0;
-                }
+            if (NULL != session && !ccl_session_is_global(session)) {
+                session->send_logs = ival ? 1 : 0;
             }
         }
 
@@ -452,21 +579,50 @@ static int parse_response(const char *response, unsigned int response_length)
             ccl_session_change_heartbeat_interval(interval);
         }
 
+        /* Max HBInfos */
+        pval = ccl_dictionary_tget(cfg, "maxhbinfos");
+        if (pval != NULL) {
+            ival = (int) CCL_POINTER_TO_NUMBER(pval);
+            if (sessionId > 0) {
+                session = ccl_session_get(sessionId);
+                if (session) {
+                    session->max_hbinfos = ival > 0 ? ival : 0;
+                }
+            }
+        }
+
         /* gatewayUri */
         sval = (const char *) ccl_dictionary_tget(cfg, "gw");
         if (sval != NULL) {
             unsigned int len = (unsigned int) strlen(sval);
             if (len < CCL_MAX_URL_LENGTH) {
-              char tmp[CCL_MAX_URL_LENGTH];
-              snprintf(tmp, sizeof(tmp), "%s", sval);
-              if (tmp[len-1] == '/') {
+                char *gateway_url = NULL;
+                char tmp[CCL_MAX_URL_LENGTH];
+                snprintf(tmp, sizeof(tmp), "%s", sval);
+                if (tmp[len-1] == '/') {
                   tmp[len-1] = 0;
-              }
-              if (strcmp(gSettings->gateway_url, tmp)) {
-                  snprintf(gSettings->gateway_url, sizeof(gSettings->gateway_url), "%s", tmp);
-              }
+                }
+
+                /* Support redirection of gateway url for video, ad and normal */
+                /* global sessions. Hinted global sessions doesn't support     */
+                /* gateway url redirection                                     */
+                if (NULL != session && gSettings &&
+                    CCL_SESSION_GLOBAL_IPV4 != session->session_type &&
+                    CCL_SESSION_GLOBAL_IPV6 != session->session_type) {
+                    gateway_url = gSettings->gateway_url;
+                }
+
+                if (NULL != gateway_url && strcmp(gateway_url, tmp)) {
+                  snprintf(gateway_url, CCL_MAX_URL_LENGTH, "%s", tmp);
+                }
             }
         }
+    }
+
+    /** Update the hbinfos with heartbeat response */
+    if (seq_num >= 0) {
+        ccl_session_update_hbinfos_with_response(sessionId, seq_num, error,
+                                                (unsigned int)gPlatformIf->epoch_time_ms());
     }
 
     ccl_dictionary_destroy(tbl);
@@ -476,7 +632,10 @@ static int parse_response(const char *response, unsigned int response_length)
 
 static void compose_event(ccl_dictionary_t *cws, ccl_session_t *session, const char* type)
 {
-    unsigned int elapsed = (unsigned int) (gPlatformIf->epoch_time_ms() - session->starttime);
+    unsigned int elapsed = 0;
+    if(gPlatformIf->epoch_time_ms) {
+        elapsed = (unsigned int) (gPlatformIf->epoch_time_ms() - session->starttime);
+    }
     ccl_dictionary_tput(cws, "t", (void *) type, CCL_DICT_TYPE_STRING);
     ccl_dictionary_tput(cws, "st", CCL_NUMBER_TO_POINTER(elapsed), CCL_DICT_TYPE_NUMBER);
     ccl_dictionary_tput(cws, "seq", CCL_NUMBER_TO_POINTER(session->event_number++), CCL_DICT_TYPE_NUMBER);
@@ -506,7 +665,6 @@ static ccl_dictionary_t *compose_state_change_event(ccl_session_t *session, cons
     }
 
     compose_event(cws, session, "CwsStateChangeEvent");
-
     if (oldstate == NULL && (type == CCL_DICT_TYPE_STRING || type == CCL_DICT_TYPE_DICTIONARY || type == CCL_DICT_TYPE_NUMBER)) {
         oldvalue = NULL; /* do not generate the old field */
     } else {
@@ -515,7 +673,7 @@ static ccl_dictionary_t *compose_state_change_event(ccl_session_t *session, cons
             ccl_dictionary_destroy(cws);
             return NULL;
         }
-        ccl_dictionary_tput(oldvalue, key, oldstate, type);
+        ccl_dictionary_tput(oldvalue, key, oldstate, (int)type);
         ccl_dictionary_tput(cws, "old", oldvalue, CCL_DICT_TYPE_DICTIONARY);
     }
 
@@ -527,7 +685,7 @@ static ccl_dictionary_t *compose_state_change_event(ccl_session_t *session, cons
         ccl_dictionary_destroy(cws);
         return NULL;
     }
-    ccl_dictionary_tput(newvalue, key, newstate, type);
+    ccl_dictionary_tput(newvalue, key, newstate, (int)type);
     ccl_dictionary_tput(cws, "new", newvalue, CCL_DICT_TYPE_DICTIONARY);
 
     return cws;
@@ -540,18 +698,13 @@ static ccl_dictionary_t *compose_state_change_event_meta_data(ccl_session_t *ses
     ccl_dictionary_t *cws = NULL;             //For Prepare JSON of the Event
     ccl_dictionary_t *oldvalue = NULL;        //For Entier OLD Values of the Event
     ccl_dictionary_t *newvalue = NULL;        //For Entier NEW Values of the Event
-    ccl_dictionary_t *strOldMetadata = NULL;  //For Prepare STRMETADATA
-    ccl_dictionary_t *strNewMetadata = NULL;  //For Prepare STRMETADATA
     ccl_dictionary_t *tempDict = NULL;        //For Temporary.
 
     const void *tmp = NULL;
 
     int i = 0;
-    int num_value = 0;
     int num_list = 0;
     int num_list2 = 0;
-    int oldIsLive = 0;
-    int newIsLive = 0;
 
     ccl_entry_t **newList = NULL;
     ccl_entry_t **oldList = NULL;
@@ -571,9 +724,8 @@ static ccl_dictionary_t *compose_state_change_event_meta_data(ccl_session_t *ses
 
     newvalue = ccl_dictionary_create();
     if (newvalue == NULL) {
-        if (oldvalue != NULL) {
-            ccl_dictionary_destroy(oldvalue);
-        }
+        /* oldValue NULL check is done above */
+        ccl_dictionary_destroy(oldvalue);
         ccl_dictionary_destroy(cws);
         return NULL;
     }
@@ -590,6 +742,8 @@ static ccl_dictionary_t *compose_state_change_event_meta_data(ccl_session_t *ses
         oldListPtr = oldList[i];
 
         if(!strcmp(oldListPtr->key , "lv")) {
+            int newIsLive;
+            int oldIsLive;
 
             tmp = ccl_dictionary_get(newData, oldListPtr->key);
             newIsLive =  CCL_POINTER_TO_NUMBER(tmp);
@@ -603,7 +757,9 @@ static ccl_dictionary_t *compose_state_change_event_meta_data(ccl_session_t *ses
                ccl_dictionary_tput(oldvalue,  oldListPtr->key,  CCL_NUMBER_TO_POINTER(oldIsLive), CCL_DICT_TYPE_BOOL);
             }
 
-        } else if(!strcmp(oldListPtr->key, "cl") || (!strcmp(oldListPtr->key, "efps")) || (!strcmp(oldListPtr->key, "br")))  {
+        } else if(!strcmp(oldListPtr->key, "cl") || (!strcmp(oldListPtr->key, "efps")) || (!strcmp(oldListPtr->key, "br")) ||
+         (!strcmp(oldListPtr->key, "avgbr")))  {
+            int num_value;
 
             tmp = ccl_dictionary_tget(oldData, oldListPtr->key);
 
@@ -641,22 +797,13 @@ static ccl_dictionary_t *compose_state_change_event_meta_data(ccl_session_t *ses
         else { //Only for Strings
 
             if(!strcmp(oldListPtr->key, "pn") || (!strcmp(oldListPtr->key, "vid"))){
-
-                //Dictionary for "strmetadata"
-                if(strNewMetadata == NULL) {
-                    strNewMetadata = ccl_dictionary_create();
-                }
-
                 //Check for Empty and Avoid it.
                 void *v = ccl_dictionary_tget(oldData,oldListPtr->key);
                 if(strcmp((const char *)v,"")) { //Avoid empty checks.
-                   if(strOldMetadata == NULL) {
-                       strOldMetadata = ccl_dictionary_create();
-                   }
                    //Valid String
-                   ccl_dictionary_tput(strOldMetadata, oldListPtr->key, oldListPtr->value, CCL_DICT_TYPE_STRING);
+                   ccl_dictionary_tput(oldvalue, oldListPtr->key, oldListPtr->value, CCL_DICT_TYPE_STRING);
                 }
-                ccl_dictionary_tput(strNewMetadata, oldListPtr->key, newListPtr->value, CCL_DICT_TYPE_STRING);
+                ccl_dictionary_tput(newvalue, oldListPtr->key, newListPtr->value, CCL_DICT_TYPE_STRING);
 
             }else { //For other Strings, "AssetName, Resolution and URL "
                 void *v = ccl_dictionary_tget(oldData,oldListPtr->key);
@@ -667,15 +814,7 @@ static ccl_dictionary_t *compose_state_change_event_meta_data(ccl_session_t *ses
             }
         }
     }
-
-    //Add Valid Data
-    if(strOldMetadata != NULL) {
-        ccl_dictionary_tput(oldvalue,"strmetadata",strOldMetadata,CCL_DICT_TYPE_DICTIONARY);
-    }
-    if(strNewMetadata != NULL) {
-        ccl_dictionary_tput(newvalue,"strmetadata",strNewMetadata,CCL_DICT_TYPE_DICTIONARY);
-    }
-
+	
     //Add StateChangeEvent When there is valid data to send
     if(ccl_dictionary_size(oldvalue) > 0 || ccl_dictionary_size(newvalue) > 0 ){
         compose_event(cws, session, "CwsStateChangeEvent");
@@ -710,7 +849,6 @@ static ccl_dictionary_t *compose_state_change_event_meta_data(ccl_session_t *ses
     return cws;
 }
 
-
 static ccl_dictionary_t *compose_playstate_change_event(ccl_session_t *session, ccl_player_state_t new_state, ccl_player_state_t old_state)
 {
     return compose_state_change_event(session, "ps", CCL_NUMBER_TO_POINTER(new_state), CCL_NUMBER_TO_POINTER(old_state), CCL_DICT_TYPE_NUMBER);
@@ -726,7 +864,10 @@ static ccl_dictionary_t *compose_bitrate_change_event(ccl_session_t *session, in
 
 static ccl_dictionary_t *compose_average_bitrate_change_event(ccl_session_t *session, int newbitrate, int oldbitrate)
 {
-    return compose_state_change_event(session, "avgbr", CCL_NUMBER_TO_POINTER(newbitrate), CCL_NUMBER_TO_POINTER(oldbitrate), CCL_DICT_TYPE_NUMBER);
+    if(-1 == oldbitrate)
+        return compose_state_change_event(session, "avgbr", CCL_NUMBER_TO_POINTER(newbitrate), NULL, CCL_DICT_TYPE_NUMBER);
+    else
+        return compose_state_change_event(session, "avgbr", CCL_NUMBER_TO_POINTER(newbitrate), CCL_NUMBER_TO_POINTER(oldbitrate), CCL_DICT_TYPE_NUMBER);
 }
 
 static ccl_dictionary_t *compose_efps_change_event(ccl_session_t *session, int newefps, int oldefps)
@@ -782,6 +923,14 @@ static ccl_dictionary_t *compose_meta_data_change_event(ccl_session_t * session,
      return compose_state_change_event_meta_data(session, newData, oldData);
 }
 
+static ccl_dictionary_t *compose_cal_sl_al_change_event(ccl_session_t *session, const char* key, void *newstate, void *oldstate){
+
+     if(!strcmp(oldstate, ""))
+     	return compose_state_change_event(session, key,(void *)newstate,NULL,CCL_DICT_TYPE_STRING);
+     else
+     	return compose_state_change_event(session, key,(void *)newstate,(void *) oldstate,CCL_DICT_TYPE_STRING);
+}
+
 static ccl_dictionary_t *compose_tags_change_event(ccl_session_t *session, ccl_dictionary_t *newtags, ccl_dictionary_t *oldtags)
 {
     return compose_state_change_event(session, "tags", newtags, oldtags, CCL_DICT_TYPE_DICTIONARY);
@@ -829,6 +978,30 @@ static ccl_dictionary_t *compose_content_length_change_event(ccl_session_t *sess
         return compose_state_change_event(session, "cl", CCL_NUMBER_TO_POINTER(newvalue), NULL, CCL_DICT_TYPE_NUMBER);
     else
     return compose_state_change_event(session, "cl", CCL_NUMBER_TO_POINTER(newvalue), CCL_NUMBER_TO_POINTER(oldvalue), CCL_DICT_TYPE_NUMBER);
+}
+
+static ccl_dictionary_t *compose_dropped_frame_count_change_event(ccl_session_t *session, int newvalue, int oldvalue)
+{
+    if(-1 == oldvalue) {
+        return compose_state_change_event(session, "dfcnt", CCL_NUMBER_TO_POINTER(newvalue), NULL, CCL_DICT_TYPE_NUMBER);
+    }
+    else {
+        return compose_state_change_event(session, "dfcnt", CCL_NUMBER_TO_POINTER(newvalue), CCL_NUMBER_TO_POINTER(oldvalue), CCL_DICT_TYPE_NUMBER);
+    }
+}
+
+static ccl_dictionary_t *compose_dropped_frame_total_change_event(ccl_session_t *session, int newvalue, int oldvalue)
+{
+    if(-1 == oldvalue) {
+        return compose_state_change_event(session, "dftot", CCL_NUMBER_TO_POINTER(newvalue), NULL, CCL_DICT_TYPE_NUMBER);
+    }
+    else {
+        return compose_state_change_event(session, "dftot", CCL_NUMBER_TO_POINTER(newvalue), CCL_NUMBER_TO_POINTER(oldvalue), CCL_DICT_TYPE_NUMBER);
+    }
+}
+static ccl_dictionary_t *compose_dck_change_event(ccl_session_t *session, const char *newvalue, const char *oldvalue)
+{
+    return compose_state_change_event(session, "dck", (void *)newvalue, (void *)oldvalue, CCL_DICT_TYPE_STRING);
 }
 
 static ccl_dictionary_t *compose_error_event(ccl_session_t *session, const char *error, int is_fatal)
@@ -935,10 +1108,12 @@ static ccl_dictionary_t *compose_datasamples_event(ccl_session_t *session)
 static char *compose_log_message(ccl_session_t *session, const char *flag, const char *message)
 {
     char log[CCL_BUFSIZE] = {0};
-    uint64_t tmp;
+    uint64_t tmp = 0;
     double ts;
 
-    tmp = gPlatformIf->epoch_time_ms();
+    if (gPlatformIf->epoch_time_ms) {
+        tmp = gPlatformIf->epoch_time_ms();
+    }
     ts = (double) tmp / (double) 1000;
 
     /* Timestamp ErrorFlag_opt SessionId_opt Message */
@@ -1000,6 +1175,12 @@ static ccl_dictionary_t * compose_platform_metadata(void)
     if (gProtocol->platform_metadata->operating_system_version[0]) {
         ccl_dictionary_put(dic, "osv", gProtocol->platform_metadata->operating_system_version);
     }
+    if (gProtocol->platform_metadata->screen_height > 0 && gProtocol->platform_metadata->screen_width > 0 &&
+        gProtocol->platform_metadata->screen_scale_factor > 0) {
+        ccl_dictionary_tput(dic, "sh", CCL_NUMBER_TO_POINTER(gProtocol->platform_metadata->screen_height), CCL_DICT_TYPE_NUMBER);
+        ccl_dictionary_tput(dic, "sw", CCL_NUMBER_TO_POINTER(gProtocol->platform_metadata->screen_width), CCL_DICT_TYPE_NUMBER);
+        ccl_dictionary_tput(dic, "scf", &gProtocol->platform_metadata->screen_scale_factor, CCL_DICT_TYPE_REAL);
+    }
 
     return dic;
 }
@@ -1026,17 +1207,92 @@ const char * device_type_to_string(ccl_device_type_t device_type)
         case CCL_DEVICE_TYPE_SMARTTV:
             device_type_string = "SmartTV";
             break;
+        case CCL_DEVICE_TYPE_VEHICLE:
+            device_type_string = "Vehicle";
+            break;
+        case CCL_DEVICE_TYPE_OTHER:
+            device_type_string = "Other";
+            break;
         case CCL_DEVICE_TYPE_UNKNOWN:
             break;
     }
     return device_type_string;
 }
 
+const char * device_category_to_string(ccl_device_category_t device_category)
+{
+    const char * device_category_string = NULL;
+    switch (device_category) {
+        case CCL_DEVICE_CATEGORY_INVALID:
+            device_category_string = "INVALID";
+            break;
+        case CCL_DEVICE_CATEGORY_AND:
+            device_category_string = "AND";
+            break;
+        case CCL_DEVICE_CATEGORY_APL:
+            device_category_string = "APL";
+            break;
+        case CCL_DEVICE_CATEGORY_CHR:
+            device_category_string = "CHR";
+            break;
+        case CCL_DEVICE_CATEGORY_DSKAPP:
+            device_category_string = "DSKAPP";
+            break;
+        case CCL_DEVICE_CATEGORY_SIMULATOR:
+            device_category_string = "SIMULATOR";
+            break;
+        case CCL_DEVICE_CATEGORY_KAIOS:
+            device_category_string = "KAIOS";
+            break;
+        case CCL_DEVICE_CATEGORY_LGTV:
+            device_category_string = "LGTV";
+            break;
+        case CCL_DEVICE_CATEGORY_LNX:
+            device_category_string = "LNX";
+            break;
+        case CCL_DEVICE_CATEGORY_NINTENDO:
+            device_category_string = "NINTENDO";
+            break;
+        case CCL_DEVICE_CATEGORY_PS:
+            device_category_string = "PS";
+            break;
+        case CCL_DEVICE_CATEGORY_RK:
+            device_category_string = "RK";
+            break;
+        case CCL_DEVICE_CATEGORY_SAMSUNGTV:
+            device_category_string = "SAMSUNGTV";
+            break;
+        case CCL_DEVICE_CATEGORY_VIDAA:
+            device_category_string = "VIDAA";
+            break;
+        case CCL_DEVICE_CATEGORY_VIZIOTV:
+            device_category_string = "VIZIOTV";
+            break;
+        case CCL_DEVICE_CATEGORY_WEB:
+            device_category_string = "WEB";
+            break;
+        case CCL_DEVICE_CATEGORY_WIN:
+            device_category_string = "WIN";
+            break;
+        case CCL_DEVICE_CATEGORY_XB:
+            device_category_string = "XB";
+            break;
+        default:
+            device_category_string = NULL;
+            break;
+    }
+    return device_category_string;
+}
+#endif /*BUILD_APP_ONLY*/
+
+
+
 static ccl_platform_metadata_t mPlatformMetadata;
 
 static ccl_protocol_t mProtocolInterface24 = {
-    "2.4",
+    "2.6",
     &mPlatformMetadata,
+#ifndef BUILD_APP_ONLY
     compose_request,
     parse_response,
     compose_playstate_change_event,
@@ -1070,7 +1326,13 @@ static ccl_protocol_t mProtocolInterface24 = {
     compose_average_bitrate_change_event,
     compose_meta_data_change_event,
     compose_CDNServerIP_change_event,
-    compose_efps_change_event
-};
+    compose_efps_change_event,
+    compose_dropped_frame_total_change_event,
+    compose_dropped_frame_count_change_event,
 
+    // 2.6 Addition
+    compose_cal_sl_al_change_event,
+	compose_dck_change_event,
+#endif /*!BUILD_APP_ONLY*/
+};
 ccl_protocol_t *gProtocol = &mProtocolInterface24;

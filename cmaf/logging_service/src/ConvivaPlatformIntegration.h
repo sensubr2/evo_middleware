@@ -50,6 +50,8 @@ extern "C" {
 // category, carrier, community, pubDate, subGenre & rating values are set to 'N/A'
 #define NOT_AVAILABLE "N/A"
 
+#define APP_NAME "Synamedia App"
+
 class ConvivaPlatform : public QObject{
 
     Q_OBJECT
@@ -213,6 +215,30 @@ private:
      */
     static void memFree(void *memory);
 
+    /**
+     * Generate uuid.
+     */
+    static char* generateUuid(void);
+    /**
+     * Get encoded data for gzip compression.
+     */
+    static char* getCompressedData(const char *input, int len, ccl_compression_type_t type, int *output_len);
+    /**
+     * Send a request over the HTTP post method with headers.
+     */
+    static void httpPostRequestWithHeaders(ccl_http_request_t *req);
+
+    /**
+     * @brief This slot is triggered when a GET request initiated by
+     * httpGetRequest() is finished.
+     */
+    void onHttpGetFinished(void);
+
+    /**
+     * @brief Send a request over the HTTP GET method.
+     */
+    static void httpGetRequest(const char *url, ccl_http_get_callback func);
+
     // data members
     bool m_isCCLInitialised;
     QNetworkAccessManager *m_networkManager;
@@ -234,4 +260,3 @@ private:
 
 Q_DECLARE_METATYPE(ccl_http_callback);
 #endif /* CONVIVAPLATFORMINTEGRATION_H_ */
-

@@ -187,6 +187,12 @@ private:
     void processCrashInfoEx(void);
 
     /*
+        @brief processCrashEvent will be called to process STB crash events,
+        filtering VERIFIER, MW, NSCLIENT processes and reporting latest crash
+    */
+    void processCrashEvent(void);
+
+    /*
         @brief read logIndex from query which is signalled in processCrashInfoEx api
         and update the stucutre in file
     */

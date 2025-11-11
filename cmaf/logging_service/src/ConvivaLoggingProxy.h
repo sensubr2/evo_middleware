@@ -128,6 +128,11 @@ public slots:
      */
     void notifyDeviceInfo(const QString &payload);
 
+    /**
+     * @brief This slot report crash events to conviva
+     */
+    void handleCrashEvent();
+
 private:
     // methods
 

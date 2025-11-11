@@ -31,6 +31,16 @@
 #include "LoggingService.h"
 #include "LoggingServiceDefines.h"
 
+extern "C"
+{
+/* SafeC includes */
+#include "safe_lib.h"
+#include "safe_types.h"
+#include "safe_lib_errno.h"
+#include "safec_str_lib.h"
+#include "safec_mem_lib.h"
+}
+
 ConvivaLoggingProxy* ConvivaLoggingProxy::GetInstance(QObject *parent)
 {
    static ConvivaLoggingProxy* m_pInstance;
@@ -63,6 +73,9 @@ ConvivaLoggingProxy::ConvivaLoggingProxy(QObject *parent) :
 
     connect(serviceObj, SIGNAL(deploymentModeChanged(const QString&)),
             this, SLOT(setDepMode(const QString&)));
+
+    connect(serviceObj, SIGNAL(crashEvent()),
+            this, SLOT(handleCrashEvent()));
 
     // Re-use QNetworkAccessManager instance from LoggingService.
     m_networkManager = serviceObj->getNetworkManagerInstance();
@@ -286,6 +299,51 @@ void ConvivaLoggingProxy::notifyDeviceInfo(const QString &payload)
         }
 
     }while(0);
+}
+
+void ConvivaLoggingProxy::handleCrashEvent()
+{
+    cat_app_error_info_t app_error;
+    char* user_id = NULL;
+    qint64 epochTimeInMSecs = 0;
+    QString jsonMessage = QString();
+    errno_t safec_status = EOK;
+
+    if (!m_deviceId.isEmpty())
+    {
+        user_id = (char*)m_deviceId.toUtf8().data();
+        qDebug() << Q_FUNC_INFO << "Report conviva that STB Crash event detected with m_deviceId: "<< m_deviceId;
+    }
+
+    /* Log STB crash event for Conviva monitoring */
+    cat_start_tracker((char*)APP_NAME, user_id);
+
+    safec_status = memset_s(&app_error, sizeof(cat_app_error_info_t), 0, sizeof(cat_app_error_info_t));
+    if (safec_status != EOK)
+    {
+        qDebug() << Q_FUNC_INFO << "Failed in memset_s with status: " << safec_status;
+    }
+
+    app_error.error_lang = CAT_ERROR_LANG_C;
+
+    /* Construct JSON string with message and timestamp */
+    epochTimeInMSecs = QDateTime::currentDateTimeUtc().toMSecsSinceEpoch();
+    jsonMessage = QString("{\"message\" : \"STB Crashed\", \"reportTimeStamp\": %1}").arg(epochTimeInMSecs);
+    app_error.error_msg = strdup(jsonMessage.toUtf8().constData());
+
+    cat_track_application_error(&app_error);
+
+    /* Do not call cat_stop_tracker() as it flushes all the events raised by above two apis
+       before even its handled by conviva internally. As per boot up session, only once crash report
+       event is expected, no clean up required. */
+
+    if (NULL != app_error.error_msg)
+    {
+        free(app_error.error_msg);
+        app_error.error_msg = NULL;
+    }
+
+    qDebug() << Q_FUNC_INFO << "Exit after conviva crash event report";
 }
 
 QString ConvivaLoggingProxy::getFieldValue(QString logLine, QString fieldName)

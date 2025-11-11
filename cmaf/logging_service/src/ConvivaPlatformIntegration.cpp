@@ -232,6 +232,10 @@ const ccl_platform_t * ConvivaPlatform::initialisePlatform(void)
     pif.rwlock_destroy = ConvivaPlatform::rwLockDestroy;
     pif.mem_alloc = ConvivaPlatform::memAlloc;
     pif.mem_free = ConvivaPlatform::memFree;
+    pif.generate_uuid = ConvivaPlatform::generateUuid;
+    pif.get_encoded_data = ConvivaPlatform::getCompressedData;
+    pif.http_get_request = ConvivaPlatform::httpGetRequest;
+    pif.http_post_with_headers = ConvivaPlatform::httpPostRequestWithHeaders;
     return &pif;
 }
 
@@ -599,3 +603,184 @@ void ConvivaPlatform::byteUploadTimerExpired(void)
 }
 #endif
 
+char*  ConvivaPlatform::generateUuid(void)
+{
+    ConvivaPlatform *platformInstance = ConvivaPlatform::GetInstance();
+    QJsonObject deviceInfoObj = platformInstance->m_deviceInfo;
+    char *pcUuid = NULL;
+
+    if (deviceInfoObj.contains("deviceId") && deviceInfoObj["deviceId"].isString())
+    {
+        QString deviceId = deviceInfoObj["deviceId"].toString();
+        if (!deviceId.isEmpty())
+        {
+            QByteArray deviceIdBytes = deviceId.toUtf8();
+            // The caller (Conviva SDK) is responsible for freeing this memory.
+            pcUuid = static_cast<char*>(ConvivaPlatform::memAlloc(deviceIdBytes.size() + 1));
+            if (pcUuid)
+            {
+                errno_t safec_status = strncpy_s(pcUuid, deviceIdBytes.size() + 1, deviceIdBytes.constData(), deviceIdBytes.size());
+                if (safec_status != EOK)
+                {
+                    qCritical() << Q_FUNC_INFO << "The copying of deviceId to pcUuid was unsuccessful, error:" << safec_status;
+                    // Free the allocated memory on failure and return NULL
+                    ConvivaPlatform::memFree(pcUuid);
+                    pcUuid = NULL;
+                }
+            }
+        }
+    }
+
+    qDebug() << Q_FUNC_INFO << ": using deviceId as UUID:" << (pcUuid ? pcUuid : "NULL");
+
+    return pcUuid;
+}
+
+char* ConvivaPlatform::getCompressedData(const char *input, int len, ccl_compression_type_t type, int *output_len)
+{
+    Q_UNUSED(type);
+
+    if (!input || !output_len || len <= 0)
+    {
+        if (output_len)
+        {
+            *output_len = 0;
+        }
+        return NULL;
+    }
+
+    // Allocate memory and copy the data without compression.
+    char *output_data = static_cast<char*>(ConvivaPlatform::memAlloc(len));
+    if (!output_data)
+    {
+        qCritical() << Q_FUNC_INFO << "output_data is NULL.";
+        *output_len = 0;
+        return NULL;
+    }
+
+    errno_t safec_status = memcpy_s(output_data, len, input, len);
+    if (safec_status != EOK)
+    {
+        qCritical() << Q_FUNC_INFO << "The copying of input to output_data was unsuccessful, error:" << safec_status;
+        ConvivaPlatform::memFree(output_data);
+        *output_len = 0;
+        return NULL;
+    }
+
+    *output_len = len;
+
+    qDebug() << Q_FUNC_INFO << "output_data:" << output_data;
+    return output_data;
+}
+
+void ConvivaPlatform::httpGetRequest(const char *url, ccl_http_get_callback func)
+{
+    qDebug() << Q_FUNC_INFO << "url:" << url;
+
+    if (!url || !func)
+    {
+        qWarning() << Q_FUNC_INFO << "Invalid arguments: url or callback is NULL.";
+        if (func)
+        {
+            const char *error = "httpGetRequest: invalid arguments";
+            qWarning() << Q_FUNC_INFO << "Invalid arguments: url is NULL.";
+            func(CCL_ERROR, error, strnlen_s(error,CCL_MAX_PLATFORM_METADATA_LENGTH-1));
+        }
+        return;
+    }
+
+    ConvivaPlatform *instance = ConvivaPlatform::GetInstance();
+    QNetworkRequest getRequest(QUrl(QString::fromUtf8(url)));
+
+    QNetworkReply *reply = instance->m_networkManager->get(getRequest);
+    if (reply && !instance->m_ignoreSslErrors.isEmpty())
+    {
+        reply->ignoreSslErrors(instance->m_ignoreSslErrors);
+    }
+
+    // Store the callback function pointer in a QVariant property of the reply
+    reply->setProperty("ccl_get_callback", QVariant::fromValue(reinterpret_cast<void*>(func)));
+
+    connect(reply, &QNetworkReply::finished, instance, &ConvivaPlatform::onHttpGetFinished);
+}
+
+void ConvivaPlatform::onHttpGetFinished()
+{
+    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
+    if (!reply)
+    {
+        qCritical() << Q_FUNC_INFO << "Invalid arguments reply is NULL.";
+        return;
+    }
+
+    ccl_http_get_callback func = reinterpret_cast<ccl_http_get_callback>(reply->property("ccl_get_callback").value<void*>());
+    if (!func)
+    {
+        qCritical() << Q_FUNC_INFO << "func  is NULL.";
+        return;
+    }
+
+    if (reply->error() == QNetworkReply::NoError)
+    {
+        QByteArray responseData = reply->readAll();
+        qDebug() << Q_FUNC_INFO << "onHttpGetFinished is success.";
+        func(CCL_SUCCESS, responseData.constData(), responseData.length());
+    }
+    else
+    {
+        qDebug() << Q_FUNC_INFO << "onHttpGetFinished error.";
+        QString errorString = QString("http status code=%1, error message=\"%2\"")
+                                  .arg(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt())
+                                  .arg(reply->errorString());
+        QByteArray errorData = errorString.toUtf8();
+        func(CCL_ERROR, errorData.constData(), errorData.length());
+    }
+
+    reply->deleteLater();
+}
+
+void ConvivaPlatform::httpPostRequestWithHeaders(ccl_http_request_t *req)
+{
+    if (req == NULL) {
+        qDebug() << Q_FUNC_INFO << "Request is NULL.";
+        return;
+    }
+
+    qDebug() << Q_FUNC_INFO << "url:" << req->url;
+    qDebug() << Q_FUNC_INFO << "content_type:" << req->content_type;
+    qDebug() << Q_FUNC_INFO << "data_len:" << req->data_len;
+    qDebug() << Q_FUNC_INFO << "timeout_secs:" << req->timeout_secs;
+
+    ConvivaPlatform *instance = ConvivaPlatform::GetInstance();
+    QNetworkReply *reply = NULL;
+
+    if (!req->url || !req->content_type || !req->data || req->data_len == 0)
+    {
+        qCritical() << Q_FUNC_INFO << "Invalid arguments in req.";
+        const char *error = "httpPostWithHeaders: invalid arguments";
+        req->cbk_func(CCL_ERROR, req->data, error, strnlen_s(error,CCL_MAX_PLATFORM_METADATA_LENGTH-1));
+        return;
+    }
+
+    QNetworkRequest postRequest(QUrl(QString::fromUtf8(req->url)));
+    postRequest.setHeader(QNetworkRequest::ContentTypeHeader, QString::fromUtf8(req->content_type));
+
+    // Add custom headers
+    if (req->header_count > 0 && req->header_keys && req->header_values)
+    {
+        for (int i = 0; i < req->header_count; ++i) {
+            if (req->header_keys[i] && req->header_values[i]) {
+                postRequest.setRawHeader(QByteArray(req->header_keys[i]), QByteArray(req->header_values[i]));
+                qDebug() << Q_FUNC_INFO << "Header:" << req->header_keys[i] << ":" << req->header_values[i];
+            }
+        }
+    }
+    reply = instance->m_networkManager->put(postRequest, QByteArray(static_cast<const char*>(req->data), req->data_len));
+    if (reply && !instance->m_ignoreSslErrors.isEmpty())
+    {
+        reply->ignoreSslErrors(instance->m_ignoreSslErrors);
+    }
+    reply->setProperty("data", QVariant::fromValue(req->data));
+
+    ConvivaNetworkReplyHandler::set(reply, req->timeout_secs * 1000, req->cbk_func);
+}

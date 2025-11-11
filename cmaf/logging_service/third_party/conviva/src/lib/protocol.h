@@ -5,6 +5,9 @@
 
 typedef struct ccl_protocol ccl_protocol_t;
 
+#define DEFAULT_MAX_HEARTBEAT_INFOS 2
+#define BACKEND_RESPONSE_PENDING "pending"
+
 /**
  * Capabilities of the multimedia player
  */
@@ -47,6 +50,7 @@ struct ccl_protocol {
      */
     ccl_platform_metadata_t *platform_metadata;
 
+#ifndef BUILD_APP_ONLY
     /**
      * Creates a Heartbeat from the session and returns a JSON string
      * which is transmittable to the Conviva server over HTTP.
@@ -323,9 +327,52 @@ struct ccl_protocol {
      * @return Dictionary on success, NULL on failure
      */
     ccl_dictionary_t * (*compose_efps_change_event) (ccl_session_t *session, int newefps, int oldefps);
+
+    /**
+     * Creates a Heartbeat object for an dropped frame total change event.
+     * @param session a session object
+     * @param newDropFrameTotal a new dropped frame total value
+     * @param oldDropFrameTotal an old dropped frame total value
+     * @return Dictionary on success, NULL on failure
+     */
+    ccl_dictionary_t * (*compose_dropped_frame_total_change_event) (ccl_session_t *session, int newDropFrameTotal, int oldDropFrameTotal);
+
+    /**
+     * Creates a Heartbeat object for an dropped frame count change event.
+     * @param session a session object
+     * @param newDropFrameTotal a new dropped frame count value
+     * @param oldDropFrameTotal an old dropped frame count value
+     * @return Dictionary on success, NULL on failure
+     */
+    ccl_dictionary_t * (*compose_dropped_frame_count_change_event) (ccl_session_t *session, int newDropFrameCount, int oldDropFrameCount);
+
+    /**
+     * Creates a Heartbeat object for subtitle and audio language change event.
+     * @param session a session object
+     * @param key langauge tpe
+     * @param newstate new language .
+     * @param oldstate old language.
+     * @return Dictionary on success, NULL on failure
+     */
+    ccl_dictionary_t * (*compose_cal_sl_al_change_event) (ccl_session_t *session, const char* key, void *newstate, void *oldstate);
+
+
+    /**
+     * Creates a Heartbeat object for dck value change event.
+     * @param session a session object
+     * @param newDckvalue a string of a new DCK value
+     * @param oldDckvalue a string of an old DCK value
+     * @return Dictionary on success, NULL on failure
+     */
+    ccl_dictionary_t * (*compose_dck_change_event) (ccl_session_t *session, const char *newDckvalue, const char *oldDckvalue);
+#endif /*!BUILD_APP_ONLY*/
+
+
 };
 
 extern const char * device_type_to_string(ccl_device_type_t device_type);
+extern const char * device_category_to_string(ccl_device_category_t device_category);
+
 
 /**
  * A pointer to the global protocol object.

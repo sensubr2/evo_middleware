@@ -33,7 +33,6 @@ static unsigned int hash_string(const char *key);
 
 ccl_dictionary_t *ccl_dictionary_create(void)
 {
-    unsigned int index;
     ccl_dictionary_t *table = (ccl_dictionary_t *) gPlatformIf->mem_alloc(
 							sizeof(ccl_dictionary_t));
     if (table == NULL) {
@@ -54,6 +53,7 @@ ccl_dictionary_t *ccl_dictionary_create(void)
         if (!mutex) {
             fprintf(stderr, "mutex_init returns null\n");
         } else {
+            unsigned int index;
             /** Assign the mutex to all the lists in the table */
             for(index = 0; index < table->size; index++)
                 table->htbl[index].mutex = mutex;
@@ -177,10 +177,10 @@ ccl_entry_t **ccl_dictionary_entries(ccl_dictionary_t *table, int *return_size)
     }
 
     list = (ccl_entry_t **) gPlatformIf->mem_alloc((unsigned long) total * sizeof(ccl_entry_t *));
-    memset(list, 0, (unsigned long) total * sizeof(ccl_entry_t *));
     if (list == NULL) {
         return NULL;
     }
+    memset(list, 0, (unsigned long) total * sizeof(ccl_entry_t *));
     for (i = 0, j = 0; i < table->size; i++) {
         int len = 0;
         void **p = ccl_list_get_all(&table->htbl[i], &len);
@@ -338,7 +338,7 @@ int bucket_value(int type, void *value, void **newvalue)
             copied = value;
             break;
         case CCL_DICT_TYPE_NULL:
-            copied = value = 0;
+            copied = 0;
             break;
         case CCL_DICT_TYPE_ARRAY:
             /* array of array not supported */
@@ -555,7 +555,8 @@ ccl_dictionary_t *ccl_dictionary_merge_ext(ccl_dictionary_t *oldDict, ccl_dictio
 
     ccl_dictionary_t *rDict  = NULL;
 
-    if(oldDict == NULL || newDict == NULL || merged == NULL) {
+    if(oldDict == NULL || newDict == NULL || merged == NULL ||
+	(oldDelta == NULL)||(newDelta == NULL)) {
         return NULL;
     }
 

@@ -546,6 +546,9 @@ bool IVPALoggingProxy::dumpToFileAndUpload(void)
 
     if(!firstUploadSuccess)
     {
+        /* Process crash events to notify Conviva once after reboot - ie only once per bootup*/
+        processCrashEvent();
+
         /* Waiting for the optimal time to read the crash info in order to avoid
          * losing the data.
         */
@@ -1617,6 +1620,119 @@ void IVPALoggingProxy::processCrashInfoEx(void)
 
     }
     crashLogFile.close();
+}
+
+/*
+    @brief processCrashEvent will be called to process STB crash events,
+    filtering VERIFIER, MW, NSCLIENT processes and reporting latest crash
+*/
+void IVPALoggingProxy::processCrashEvent(void)
+{
+    qDebug() << Q_FUNC_INFO << "Connection state: " << m_loggingSvcState;
+
+    if (LoggingServiceEnums::STATE_CONNECTED != m_loggingSvcState)
+    {
+        qDebug() << Q_FUNC_INFO << "No connectivity, not processing";
+        return;
+    }
+
+    QFile crashLogFile(PLATFORM_ANALYTICS_LOGGER_CRASH_REPORT_STORAGE_PATH);
+    if (!crashLogFile.open(QIODevice::ReadOnly))
+    {
+        qDebug() << Q_FUNC_INFO << "File open failed! Crash info is NOT processed.";
+        return;
+    }
+
+    if (crashLogFile.size() == 0)
+    {
+        qDebug() << Q_FUNC_INFO << "Empty file. Nothing to process.";
+        crashLogFile.close();
+        return;
+    }
+
+    QString latestProcessName = "";
+    time_t latestCrashTimestamp = 0;
+
+    while(!crashLogFile.atEnd())
+    {
+        crashInfo obj = {};
+
+        qint64 bytes = crashLogFile.read((char*)&obj, sizeof(crashInfo));
+        qDebug() << Q_FUNC_INFO << "bytes read:" << bytes;
+
+        if (bytes == 0 || bytes != sizeof(crashInfo))
+        {
+            qDebug() << Q_FUNC_INFO << "read invalid bytes of data. breaking from loop";
+            break;
+        }
+
+        // Filter for VERIFIER, MW, NSCLIENT processes
+        if (obj.pPid == VERIFIER || obj.pPid == MW || obj.pPid == NSCLIENT)
+        {
+            // Check device state in deviceContext - skip if device state is STANDBY
+            QString deviceState;
+            QJsonDocument doc(QJsonDocument::fromJson(obj.deviceContext));
+            if (!doc.isEmpty())
+            {
+                QJsonObject json = doc.object();
+                foreach(const QString& key, json.keys()) {
+                    QJsonValue value = json.value(key);
+                    if (key == "deviceState")
+                    {
+                        deviceState = value.toString();
+                        break;
+                    }
+                }
+            }
+
+            // Skip crash events, which occurred in STANDBY state
+            if (deviceState == "STANDBY")
+            {
+                qDebug() << Q_FUNC_INFO << "Skipping crash event - device state is STANDBY";
+                continue;
+            }
+
+            QString processName;
+            switch(obj.pPid)
+            {
+                case VERIFIER:
+                    processName = "VERIFIER";
+                    break;
+                case MW:
+                    processName = "MW";
+                    break;
+                case NSCLIENT:
+                    processName = "NSCLIENT";
+                    break;
+                default:
+                    qDebug() << Q_FUNC_INFO << "Skipping crash event - process pPid is " << obj.pPid;
+                    continue;
+            }
+
+            qDebug() << Q_FUNC_INFO << "Found STB process crash: " << processName << " at time: " << obj.timeInSeconds;
+
+            /* loop through all the crash records and identify only one latest crash event to report conviva. */
+            if (obj.timeInSeconds > latestCrashTimestamp)
+            {
+                latestCrashTimestamp = obj.timeInSeconds;
+                latestProcessName = processName;
+            }
+        }
+    }
+
+    crashLogFile.close();
+
+    // Report the latest crash event if found
+    if (!latestProcessName.isEmpty())
+    {
+        qDebug() << Q_FUNC_INFO << "Reporting latest STB crash event for process: " << latestProcessName;
+        LoggingService* serviceObj = qobject_cast<LoggingService*>(this->parent());
+        serviceObj->sendCrashEvent();
+    }
+    else
+    {
+        qDebug() << Q_FUNC_INFO << "No STB process crashes found";
+    }
 }
 #endif
 

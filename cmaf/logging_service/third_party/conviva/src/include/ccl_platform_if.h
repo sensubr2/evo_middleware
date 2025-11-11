@@ -21,6 +21,8 @@
 
 #include <stdint.h>
 
+#define CCL_MAX_PLATFORM_METADATA_LENGTH 128
+
 /// Constants for valid device types.
 typedef enum {
 
@@ -43,11 +45,61 @@ typedef enum {
     CCL_DEVICE_TYPE_TABLET,
 
     /// The device is a smart TV.
-    CCL_DEVICE_TYPE_SMARTTV
+    CCL_DEVICE_TYPE_SMARTTV,
+
+    /// The device is vehicle infotainment system
+    CCL_DEVICE_TYPE_VEHICLE,
+
+    /// other device types.
+    CCL_DEVICE_TYPE_OTHER
 
 } ccl_device_type_t;
 
-#define CCL_MAX_PLATFORM_METADATA_LENGTH 128
+/// Constants for valid device categories.
+typedef enum {
+    /// The device type is not known or does not fit any other category.
+    CCL_DEVICE_CATEGORY_INVALID = 0, // default when memset to 0.
+    //The device is a Android Device like Samsung Galaxy or Amazon Fire TV or Android TV or Android Tablet.
+    CCL_DEVICE_CATEGORY_AND,
+    //The device is a Apple device like iPhone or Apple TV.
+    CCL_DEVICE_CATEGORY_APL,
+    //The device is a Google Chromecast STB or Android TV with built-in Chromecast.
+    CCL_DEVICE_CATEGORY_CHR,
+    //The device is a desktop computer(including notebook)
+    CCL_DEVICE_CATEGORY_DSKAPP,
+    //The device is a simulated device video session for testing.
+    CCL_DEVICE_CATEGORY_SIMULATOR,
+    //The device is a Phone or other device based on KaiOS OS, like Lyf Jio F30C.
+    CCL_DEVICE_CATEGORY_KAIOS,
+    //The device is a LG smart TV including NetCast and webOS.
+    CCL_DEVICE_CATEGORY_LGTV,
+    //It mostly covers various Set-Top Boxes and Smart TVs that provide custom Linux-based SDKs
+    CCL_DEVICE_CATEGORY_LNX,
+    //The device is a Nintendo games console including Wii and Switch.
+    CCL_DEVICE_CATEGORY_NINTENDO,
+    //The device is a PlayStation games console including PS3 and PS4.
+    CCL_DEVICE_CATEGORY_PS,
+    //The device is a Roku device.
+    CCL_DEVICE_CATEGORY_RK,
+    //The device is a Samsung Smart TV including Orsay and Tizen.
+    CCL_DEVICE_CATEGORY_SAMSUNGTV,
+    //Vidaa - based devices. This is the operating system developed by Hisense.
+    CCL_DEVICE_CATEGORY_VIDAA,
+    //Category for native app integrations on Vizio TVs based on a SmartCast platform (2016).
+    CCL_DEVICE_CATEGORY_VIZIOTV,
+    //The device can any device with in-browser HTML5-based players. 
+    CCL_DEVICE_CATEGORY_WEB,
+    //The device is a Windows OS - based handheld device, like Windows Phone or Windows Tablet.
+    CCL_DEVICE_CATEGORY_WIN,
+    //The device is a Xbox games console including Xbox 360 and Xbox One.
+    CCL_DEVICE_CATEGORY_XB
+} ccl_device_category_t;
+
+/// @brief Constants for Hash algos
+typedef enum {
+    /// SHA1 hash algo
+    CCL_HASH_SHA1
+} ccl_hash_algo_t;
 
 /// Encapsulates platform-specific metadata to be reported to Conviva.
 typedef struct ccl_platform_metadata {
@@ -66,7 +118,10 @@ typedef struct ccl_platform_metadata {
     /// Ex: "iPhone 6 Plus", "HTC One", "Roku 3", "Samsung SmartTV 2015"
     char device_model[CCL_MAX_PLATFORM_METADATA_LENGTH];
 
-    /// @brief Type of the device. Case sensitive.
+    /// @brief Category of the device. Defined Values.
+    ccl_device_category_t device_category;
+
+    /// @brief Type of the device. Defined Values.
     ccl_device_type_t device_type;
 
     /// @brief Version of the device.
@@ -102,6 +157,23 @@ typedef struct ccl_platform_metadata {
     /// Ex: "10.10.1", "8.1", "T-INFOLINK2012-1012"
     char operating_system_version[CCL_MAX_PLATFORM_METADATA_LENGTH];
 
+    /// @brief Screen Height of the display device.
+    ///
+    /// Ex: 720, 1080
+    int screen_height;
+
+    /// @brief Screen Width of the display device.
+    ///
+    ///  Ex: 1280, 1920
+    int screen_width;
+
+    /// @brief Screen Scale Factor of the display device.
+    ///
+    /// It is the factor by which screen_height and screen_width shall be multiplied to achieve resolution in pixels
+    ///
+    ///  Ex: 1.0, 2.0
+    double screen_scale_factor;
+
 } ccl_platform_metadata_t;
 
 /// @brief Callback function for use with timers.
@@ -126,6 +198,51 @@ typedef void (*ccl_load_callback) (int status, const char *data, unsigned int le
 /// @param length the length of the error string on CCL_ERROR, 0 on CCL_SUCCESS.
 typedef void (*ccl_save_callback) (int status, const char *error, unsigned int length);
 
+/// @brief Callback function to communicate HTTP get back to Conviva.
+/// @param status CCL_SUCCESS or CCL_ERROR.
+/// @param response The HTTP response string.
+/// @param response_length The length of the HTTP response string.
+typedef void (*ccl_http_get_callback) (int status, const char *response, unsigned int response_length);
+
+/// @brief Encapsulates function pointers for cryptographic functionalities like hashing, base64, etc.
+typedef struct {
+
+    /// @brief Generates hash for input message.
+    ///
+    /// @param hash_algo_type Hashing algorithm to be used.
+    /// @param input_msg Input message to be hashed.
+    /// @param input_msg_len Input message length in bytes.
+    /// @param output_msg Memory buffer for output message after hashing. Memory will be provided by SDK
+    /// @param output_msg_max_len Max length for output message in bytes.
+    ///
+    /// @return
+    /// - Returns output message size
+    int (*generate_hash) (const ccl_hash_algo_t hash_algo_type, const unsigned char *input_msg,
+                          const int input_msg_len, unsigned char *output_msg,
+                          const int output_msg_max_len);
+} ccl_crypto_t;
+
+/// Constants for valid device types.
+typedef enum {
+    /// Default compression type.
+    CCL_UNKNOWN_COMPRESSION = 0, // default when memset to 0.
+    /// Gzip compression.
+    CCL_GZIP_COMPRESSION,
+} ccl_compression_type_t;
+
+/// Request type contains all the details for the http post.
+typedef struct {
+    char *url;
+    char *content_type;
+    void *data;
+    int data_len;
+    char **header_keys;
+    char **header_values;
+    int header_count;
+    int timeout_secs;
+    ccl_http_callback cbk_func;
+} ccl_http_request_t;
+
 /// @brief Encapsulates function pointers for system utilities like logging, timers, locks, etc.
 typedef struct {
 
@@ -144,6 +261,7 @@ typedef struct {
     ///
     /// @note The returned string will be freed by Conviva.
     void (*load_data) (ccl_load_callback func);
+
 
     /// @brief Send a request over the HTTP post method.
     ///
@@ -180,7 +298,7 @@ typedef struct {
     void (*get_platform_metadata) (ccl_platform_metadata_t *platform_metadata);
 
     /// @brief Create a new periodic timer.
-    /// 
+    ///
     /// @param func Function to be regularly invoked by the timer.
     /// @param timer_data Opaque data for the function.
     /// @param initial_time Initial delay before the timer is created. In milliseconds.
@@ -244,7 +362,7 @@ typedef struct {
     ///
     /// @param rwlock Read-write lock object to be destroyed.
     void (*rwlock_destroy) (void *rwlock);
-
+	
     /// @brief Allocates memory for the specified size.
     ///
     /// @param mem_size Memory size to be allocated.
@@ -256,6 +374,62 @@ typedef struct {
     ///
     /// @param memory Memory pointer that needs to be freed
     void (*mem_free) (void *memory);
+
+
+    /// @brief Converts input message to base64 message.
+    ///
+    /// @param input_msg Input message to be converted.
+    /// @param input_msg_len Input message length in bytes.
+    /// @param output_msg Memory buffer for output message after converting. Memory will be provided by SDK
+    /// @param output_msg_max_len Max length for output message in bytes.
+    ///
+    /// @return
+    /// - Returns output message size
+    int (*base64_encode) (const unsigned char *input_msg,
+                const int input_msg_len, unsigned char *output_msg, const int output_msg_max_len);
+
+    /// @brief Cryptographic callback functions.
+    ///
+    /// Callback functions defined by the application
+    /// These functions will be called by SDK when needed
+    ccl_crypto_t crypto_funcs;
+
+
+    /// @brief Creates a uuid number.
+    /// 
+    /// These functions will be called by SDK when needed
+    /// @return
+    /// - Returns uuid string, memory will be created and provided by the utility and later managed by caller.
+    char *(*generate_uuid)(void);
+
+    /// @brief Send a request over the HTTP get method.
+    ///
+    /// The function should be a non-blocking call and return quickly.<br>
+    /// For HTTPS URLs, SSL must be supported.
+    ///
+    /// @param url URL of the HTTP resource to make the request to.
+    /// @param func Callback to communicate success status and HTTP response to Conviva.
+    void (*http_get_request) (const char *url, ccl_http_get_callback func);
+
+
+    /// @brief perform gzip compression with input string .
+    ///
+    /// @param input input string to compresss.
+    /// @param len length of input string.
+    /// @param type  type of compression like gzip.
+    /// @param output_len size of the compressed string.
+    /// @return
+    ///  - Returns the encoded string, memory has to be created by the utility managed by caller.
+    char* (*get_encoded_data) (const char *input, int len, ccl_compression_type_t type, int *output_len);
+
+    /// @brief Send a request over the HTTP post method with specific headers
+    ///
+    /// The function should be a non-blocking call and return quickly.<br>
+    /// The recommended timeout for the HTTP request should be enforced.<br>
+    /// For HTTPS URLs, SSL must be supported.
+    ///
+    /// @param req contains http post request informations.
+    void (*http_post_with_headers) (ccl_http_request_t *req);
 
 } ccl_platform_t;
 

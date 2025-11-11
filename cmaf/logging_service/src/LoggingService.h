@@ -84,6 +84,8 @@ public:
 
     void sendCrashPayloadToQml(const QString &payload);
 
+    void sendCrashEvent();
+
 public:
     LoggingServiceEnums::eLOGGING_Event_Type m_loggingEventType;
 
@@ -124,6 +126,11 @@ signals:
      * QML where the payload sent is forwarded to ELK through a CTAP query.
      */
     void logEvent(const QString &payload);
+
+    /**
+     * @brief crashEvent, this signal is emitted when STB process crash is detected
+     */
+    void crashEvent();
 
 public slots:
 

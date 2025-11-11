@@ -25,10 +25,10 @@ void ccl_console_log(ccl_log_level_t level, const char* format, ...)
         {12, "libccl:INFO:"},   /* CCL_LOG_LEVEL_INFO  = 3 */
         {13, "libccl:DEBUG:"}   /* CCL_LOG_LEVEL_DEBUG = 4 */
     };
-    uint64_t current_timestamp;
+    uint64_t current_timestamp = 0;
     char timestamp_str[CCL_BUFSIZE] = {0};
-    char buf[CCL_BUFSIZE] = {0};
-    char log[CCL_BUFSIZE] = {0};
+    char buf[CCL_BUFSIZE*2] = {0};
+    char log[CCL_BUFSIZE*2] = {0};
     size_t pos, len;
     va_list args;
 
@@ -39,8 +39,10 @@ void ccl_console_log(ccl_log_level_t level, const char* format, ...)
     vsnprintf(log, sizeof(log), format, args);
 #endif
 
+    va_end (args);
+
     /* first time to see the current setting */
-    if (logging > CCL_LOG_LEVEL_DEBUG) {
+    if (gSettings && logging > CCL_LOG_LEVEL_DEBUG) {
         logging = gSettings->log_level;
     }
 
@@ -52,14 +54,17 @@ void ccl_console_log(ccl_log_level_t level, const char* format, ...)
         return;
     }
 
-    current_timestamp = gPlatformIf->epoch_time_ms();
+    if (gPlatformIf->epoch_time_ms) {
+        current_timestamp = gPlatformIf->epoch_time_ms();
+    }
 
     convert_unixtime(current_timestamp, timestamp_str, CCL_BUFSIZE);
 
     pos = 0;
-    len = 0;
+    len = logTitle[level].length;
 
     ccl_strncpy(buf, sizeof(buf), logTitle[level].message, logTitle[level].length);
+
 
     /* copy the timestamp string */
     pos += len;
@@ -71,12 +76,16 @@ void ccl_console_log(ccl_log_level_t level, const char* format, ...)
     len = 2;
     ccl_strncpy(&buf[pos], (sizeof(buf) - pos), ": ", len);
 
+
     /* copy the log message */
     pos += len;
     len = strlen(log);
     ccl_strncpy(&buf[pos], (sizeof(buf) - pos), log, len);
 
-    gPlatformIf->console_log(buf);
+    if (NULL != gPlatformIf && NULL != gPlatformIf->console_log) {
+        /*console log was already NULL checked*/
+        gPlatformIf->console_log(buf);
+	}
 }
 
 static char *convert_unixtime(uint64_t timestamp, char *str, unsigned int len)
@@ -187,4 +196,82 @@ char *ccl_strdup(const char *src)
     while (*s) *d++ = *s++;
     dup[len] = 0;
     return dup;
+}
+
+/* Private CCL base64 character table */
+static const unsigned char ccl_base64_table[] = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H',
+                                 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P',
+                                 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X',
+                                'Y', 'Z', 'a', 'b', 'c', 'd', 'e', 'f',
+                                'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n',
+                                'o', 'p', 'q', 'r', 's', 't', 'u', 'v',
+                                'w', 'x', 'y', 'z', '0', '1', '2', '3',
+                                '4', '5', '6', '7', '8', '9', '+', '/'};
+
+/**
+ * Base64 encode which converts the input to Base64 format.
+ */
+int ccl_base64_encode(const unsigned char *input_msg,
+                    const int input_msg_len, unsigned char *output_msg,
+                    const int output_msg_max_len)
+{
+    int i = 0;
+    int output_msg_len = 0;
+
+    output_msg_len = 4 * ((input_msg_len + 2) / 3);
+
+    /* Check for the output size */
+    if(output_msg_max_len < output_msg_len) {
+        ccl_console_log(CCL_LOG_LEVEL_ERROR, "BASE64 output_msg_max_len insufficient %d", output_msg_max_len);
+
+        return 0;
+    }
+
+    for(i = 0; i < (input_msg_len / 3); i++) {
+        int input_index = i * 3;
+        int output_index = i * 4;
+
+        int index = input_msg[input_index] >> 2;
+        output_msg[output_index] = ccl_base64_table[index];
+
+        index = ((input_msg[input_index] & 0x03)<<4) | (input_msg[input_index+1]>>4);
+        output_msg[output_index+1] = ccl_base64_table[index];
+
+        index = ((input_msg[input_index+1] & 0x0F)<<2) | (input_msg[input_index+2]>>6);
+        output_msg[output_index+2] = ccl_base64_table[index];
+
+        index = (input_msg[input_index+2] & 0x3F);
+        output_msg[output_index+3] = ccl_base64_table[index];
+    }
+
+    if(input_msg_len > (i*3)) {
+        int output_index = i * 4;
+        int input_index = i * 3;
+        int index;
+
+        output_msg[output_index]   = '=';
+        output_msg[output_index+1] = '=';
+        output_msg[output_index+2] = '=';
+        output_msg[output_index+3] = '=';
+
+        index = input_msg[input_index] >> 2;
+        output_msg[output_index] = ccl_base64_table[index];
+
+        index = ((input_msg[input_index++] & 0x03)<<4);
+        index |= (input_index < input_msg_len) ? (input_msg[input_index]>>4) : 0;
+        output_msg[output_index+1] = ccl_base64_table[index];
+
+        if(input_index < input_msg_len) {
+            index = ((input_msg[input_index++] & 0x0F)<<2);
+            index |= (input_index < input_msg_len) ? (input_msg[input_index]>>6) : 0;
+            output_msg[output_index+2] = ccl_base64_table[index];
+        }
+
+        if(input_index < input_msg_len) {
+            index = (input_msg[input_index] & 0x3F);
+            output_msg[output_index+3] = ccl_base64_table[index];
+        }
+    }
+
+    return output_msg_len;
 }

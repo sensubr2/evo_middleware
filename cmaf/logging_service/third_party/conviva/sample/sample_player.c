@@ -10,7 +10,8 @@
 #include <math.h>
 #include <sys/time.h>
 #ifdef USE_CCL
-#include <ccl.h>
+#include "ccl.h"
+#include "ccl_bidid.h"
 #endif
 
 #include "platform.h"
@@ -223,6 +224,17 @@ static CclLib *create_session(ccl_content_info_t *info)
     CclLib *ccl = (CclLib *) g_malloc0 (sizeof(CclLib));
     ccl->session = ccl_session_create(info);
     destroy_contentinfo(info);
+
+    /* Create and associate Conviva Bid Id */
+    ccl_bidid_input_info_t input_info;
+    char content[] = "Test content";
+    char channel[] = "Channel 100";
+    input_info.content_id = content;
+    input_info.channel_id = channel;
+    input_info.stream_type = CCL_BIDID_STREAM_TYPE_VOD;
+    ccl_bidid_data_t data = ccl_create_bidid(ccl->session, &input_info);
+    printf("CCL [Bid Id Status]: %d, [Bid Id]: %s\n", data.status, data.bidid);
+
     return ccl;
 }
 

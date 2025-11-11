@@ -41,6 +41,20 @@ extern void* ccl_enqueue(ccl_queue_t *queue, void *data);
 extern void *ccl_dequeue(ccl_queue_t *queue);
 
 /**
+ * Gets front item from the queue.
+ * @param queue the Queue object
+ */
+extern void *ccl_queue_get(ccl_queue_t *queue);
+
+/**
+ * Get all the elements from the Queue.
+ * @param queue the Queue object
+ * @param size a pointer to the size of the returned array
+ * @return an array of void pointers which contain the items in the Queue
+ */
+extern void **ccl_queue_get_all(ccl_queue_t *queue, int *size);
+
+/**
  * Returns the size of the Queue.
  * @param queue the Queue object
  */
@@ -71,4 +85,3 @@ extern int ccl_queue_init(void);
 extern void ccl_queue_done(void);
 
 #endif /* CCLQUEUE_H */
-

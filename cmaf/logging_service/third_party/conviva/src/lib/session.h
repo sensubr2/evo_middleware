@@ -3,6 +3,23 @@
 
 #include "ccl.h"
 #include "queue.h"
+#include "ccl_bidid.h"
+
+
+#define CCL_EVENT_TYPE_MAX_LENGTH  3
+
+#define CCL_V2E_VIDEO_ATTEMPT           "c3.video.attempt"
+#define CCL_V2E_VIDEO_ERROR             "c3.video.error"
+#define CCL_V2E_VIDEO_PLAY              "c3.video.play"
+#define CCL_V2E_VIDEO_PAUSE             "c3.video.pause"
+#define CCL_V2E_VIDEO_END               "c3.video.end"
+#define CCL_V2E_VIDEO_BUFFERING         "c3.video.buffering"
+#define CCL_V2E_VIDEO_BR_SWITCH         "c3.video.bitrate_switch"
+#define CCL_V2E_VIDEO_CONTENT_INFO      "c3.video.set_content_info"
+#define CCL_V2E_VIDEO_CUSTOM_EVENT      "c3.video.custom_event"
+#define CCL_V2E_AD_START                "c3.ad.ad_break_start"
+#define CCL_V2E_AD_END                  "c3.ad.ad_break_end"
+#define CCL_V2E_SDK_CUSTOM_EVENT        "c3.sdk.custom_event"
 
 
 /**
@@ -12,11 +29,10 @@ typedef enum ccl_session_type {
 
     CCL_SESSION_VIDEO   = 101,
     CCL_SESSION_AD,
-    CCL_SESSION_GLOBAL
-
+    CCL_SESSION_GLOBAL,
+    CCL_SESSION_GLOBAL_IPV4,
+    CCL_SESSION_GLOBAL_IPV6
 }ccl_session_type_t;
-
-
 
 /**
  * Input to create session.
@@ -65,6 +81,8 @@ struct ccl_session {
     char                 *stream_url;
     /** Client's customized data */
     ccl_dictionary_t     *tags;
+    /** DCK value **/
+    char                 dck_value[CCL_BIDID_MAX_SIZE];
     /** Timestamp when the session is started */
     uint64_t              starttime;
     /** Content length in millisecond */
@@ -77,8 +95,47 @@ struct ccl_session {
     int                   video_height;
     /** Associate Session id */
     unsigned int          associate_sid;
+    /** Max HB Infos */
+    int                   max_hbinfos;
+    /** HB Infos */
+    ccl_queue_t           *hbinfos_queue;
 
+    /** Audio Language */
+    char                  *audio_lang;
+     /** Subtitle Language */
+    char                  *subtitle_lang;
+     /** Caption Language */
+    char                  *caption_lang;
+
+    /*Ignore Play state*/
+    int                   ignore_player_state;
+
+    /*Ignore Bitrate and resource */
+    int                   ignore_bitrate_and_resource;
+    /*Ignore Framerate and duration */
+    int                   ignore_framerate_and_duration;
+    
+    /*Ignore Error */
+    int                   ignore_error;
+    /* Lock for monitor */
+    void                  *monitor_lock;
 };
+
+typedef struct ccl_app_event {
+    /**  Event Type */
+    char                  event_type[CCL_EVENT_TYPE_MAX_LENGTH];
+    /** Heartbeat timer */
+    void                 *timer;
+    /** Queue to store events */
+    ccl_queue_t          *payload_queue;
+    /** Queue to store logs */
+    ccl_queue_t          *contexts_queue;
+
+    /** Device Timestamp */
+    uint64_t       event_occur_time;
+
+}ccl_app_event_t;
+
 
 struct ccl_global_metadata {
     /** ssid string */
@@ -90,6 +147,17 @@ struct ccl_global_metadata {
     /** detected signal strength RSSI */
     double                network_signal_strength;
 };
+
+typedef struct ccl_video_to_app_events {
+    char *name;
+    char *custom_event_name;
+    char *custom_event_data;
+    char *error;
+    int fatal;
+    char *old_state;
+    char *new_state;
+}ccl_video_to_app_events_t;
+
 
 typedef struct ccl_global_metadata ccl_global_metadata_t;
 
@@ -125,7 +193,7 @@ extern ccl_session_t *ccl_session_get(unsigned int session_id);
  * will not be set.  If this is not a global session, the content info
  * must be set.
  *
- * @param is_global_session a boolean indicating whether it is a global session or not
+ * @param session_info a pointer to the session info structure
  * @param info a pointer to the content info structure
  * @return a new session object
  */
@@ -175,6 +243,13 @@ extern int ccl_session_ad_start(ccl_session_t *session);
  * @param session the session object
  */
 extern int ccl_session_ad_end(ccl_session_t *session);
+
+/**
+ * Sets the Conviva Bid Id.
+ * @param session the session object
+ * @param dck_value DCK va;ue to updated.
+ */
+extern void ccl_session_set_bidid(ccl_session_t *session, const char *dck_value);
 
 /**
  * Sends a log message to the server.
@@ -426,8 +501,59 @@ extern void ccl_session_efps_change_event(ccl_session_t *session, int newefps, i
 /**
  * Creates and stores a new metadata changes in the session's event queue.
  * @param session the session object
- * @param new Metadata dictionary.
- * @param old Metadata dictionary.
+ * @param newMetaData a new Metadata dictionary.
+ * @param oldMetaData an old Metadata dictionary.
  */
 extern int ccl_session_meta_data_change_event(ccl_session_t *session, ccl_dictionary_t *newMetaData, ccl_dictionary_t *oldMetaData);
+/**
+ * Creates and stores a new data changes for subtitle audio and cc in the session's event queue.
+ * @param session the session object
+ * @param newstate new language
+ * @param oldstate old language
+ */
+extern int ccl_session_cal_sl_al_change_event(ccl_session_t *session, const char* key, void *newstate, void *oldstate);
+
+/**
+ * Creates and stores a new dropped frames total changes in the session's event queue.
+ * @param session the session object
+ * @param newvalue dropped frames total value.
+ * @param oldvalue dropped frames total value.
+ */
+extern void ccl_session_dropped_frame_total_change_event(ccl_session_t *session, int newvalue, int oldvalue);
+
+/**
+ * Creates and stores a new dropped frames count changes in the session's event queue.
+ * @param session the session object
+ * @param newvalue dropped frames count value.
+ * @param oldvalue dropped frames count value.
+ */
+extern void ccl_session_dropped_frame_count_change_event(ccl_session_t *session, int newvalue, int oldvalue);
+
+/**
+ * Update HB Infos with the heartbeat response received.
+ * @param sessionId the session ID
+ * @param seq_num HB response sequence number.
+ * @param error HB response error.
+ * @param time HB response time.
+ */
+extern void ccl_session_update_hbinfos_with_response(unsigned int sessionId, int seq_num, const char *error, unsigned int time);
+
+/**
+ * Informs if the session is a global / hinted global session or Video / AD session
+ *
+ * @param session the session object
+ * @return 1 if global session else 0
+ */
+extern int ccl_session_is_global(ccl_session_t *session);
+
+/**
+ * Creates and stores a new event in the session's event queue.
+ * @param session the session object
+ * @param newDCKValue a new DCK value
+ * @param oldDCKValue an old DCK value
+ */
+extern void ccl_session_dck_change_event(ccl_session_t *session, const char *newDCKValue, const char *oldDCKValue);
+extern int ccl_session_ad_break_started(ccl_session_t *session, ad_player_t ad_player, ad_type_t ad_type, ad_pod_info_t *pod_info);
+extern int ccl_session_ad_break_ended(ccl_session_t *session, ad_player_t ad_player, ad_type_t ad_type, ad_pod_info_t *pod_info);
+
 #endif /* CCLSESSION_H */

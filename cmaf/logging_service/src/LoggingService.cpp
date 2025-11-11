@@ -1127,3 +1127,8 @@ void LoggingService::sendCrashPayloadToQml(const QString& payload) {
     qDebug() << Q_FUNC_INFO;
     emit logEvent(payload);
 }
+
+void LoggingService::sendCrashEvent() {
+    qDebug() << Q_FUNC_INFO << "Emitting crashEvent";
+    emit crashEvent();
+}

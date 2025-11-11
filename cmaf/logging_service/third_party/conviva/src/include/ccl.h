@@ -30,6 +30,7 @@
 #include "ccl_notifier_if.h"
 #include "ccl_player_if.h"
 #include "ccl_platform_if.h"
+#include "app_tracker.h"
 
 #define CCL_SUCCESS  0
 #define CCL_ERROR   -1
@@ -50,6 +51,54 @@ typedef enum {
 } ccl_log_level_t;
 
 #define CCL_MAX_URL_LENGTH 256
+#define CCL_MAX_APP_NAME_LENGTH 64
+#define CCL_MAX_USER_ID_LENGTH 64
+
+#define CCL_APP_MAX_SCREEN_NAME_LEN 1024
+#define CCL_APP_MAX_SCREEN_ID_LEN 38
+
+#define CCL_MAX_CLIENT_ID_LEN_EXT 49
+
+typedef enum {
+    // Ads and content are played using the same video player instance.
+    CONTENT = 0,
+    // Ads and content  are played using separate video player instances.
+    SEPARATE = 1,
+    // The ad player is unknown.
+    Unknown = 2
+} ad_player_t;
+
+typedef enum {
+    // Client Side.
+    CLIENT_SIDE,
+    // Server Side.
+    SERVER_SIDE,
+    //Unknown
+    AD_TYPE_UNKNOWN
+} ad_type_t;
+
+typedef enum {
+    // The ad is a bumper
+    BUMPER = 0,
+    // The ad is a preroll, kicking in before content.
+    PREROLL,
+    // The ad is a midroll, kicking in during content.
+    MIDROLL,
+    // The ad is a postroll, kicking in after content.
+    POSTROLL,
+    // The ad player is unknown.
+    POD_POSITION_Unknown = 99
+}ad_position_t;
+
+typedef struct  {
+
+    // Pod index
+    int pod_index;
+    // Pod position
+    ad_position_t pod_position;
+    // Pod duration
+    int pod_duration;
+} ad_pod_info_t;
 
 /// @brief Conviva Client Library settings
 ///
@@ -80,6 +129,10 @@ typedef struct {
     /// Using the default value is recommended unless Conviva suggests otherwise.
     int enable_player_state_inference;
 
+    /// Client ID  <br>
+    /// Optional value when customer wanted to set specific client id
+    char client_id[CCL_MAX_CLIENT_ID_LEN_EXT];
+
 } ccl_settings_t;
 
 /// @brief Create a new ccl_settings_t.
@@ -89,7 +142,7 @@ typedef struct {
 extern void ccl_settings_create (ccl_settings_t *settings);
 
 /// @brief Destroy an existing ccl_settings_t.
-/// @param setting instance to ccl_settings_t structure which needs to be destroyed
+/// @param settings instance to ccl_settings_t structure which needs to be destroyed
 extern void ccl_settings_destroy (ccl_settings_t * settings);
 
 
@@ -129,8 +182,8 @@ extern ccl_session_t *ccl_session_create (ccl_content_info_t *content_info);
 ///
 /// A new monitoring session should be created for each piece of Ad content.
 ///
-/// @param session instance of video content 
-/// @param content_info Metadata associated with the ad content to be monitored.
+/// @param content_session instance of video content 
+/// @param ad_content_info Metadata associated with the ad content to be monitored.
 /// @returns
 /// - A pointer of ccl_session_t on success.
 /// - NULL otherwise.
@@ -145,6 +198,7 @@ extern ccl_session_t *ccl_ad_session_create(ccl_session_t *content_session, ccl_
 /// - CCL_SUCCESS
 /// - CCL_ERROR
 extern int ccl_session_destroy (ccl_session_t *session);
+
 
 /// @brief Link a video player to a monitoring session.
 ///
@@ -293,6 +347,41 @@ extern unsigned int ccl_session_get_session_id(ccl_session_t *session);
 /// - Returns pointer to a string which represents client Id
 /// @note This API shall be called after ccl_init only
 extern char* ccl_get_client_id(void);
+
+/// @brief Informs content session that the ad break has started
+///
+/// @param ad_type specifies type of the ad (server side / client side);
+/// @param ad_player informs Conviva SDK which player is used to play the ads - the same as main video content or separate instance.
+/// @param pod_info (optional) pod information can be passed
+/// @return
+/// - CCL_SUCCESS
+/// - CCL_ERROR
+extern int report_ad_break_started(ccl_session_t *session, ad_player_t ad_player, ad_type_t ad_type, ad_pod_info_t *pod_info);
+
+/// @brief Informs content session that the ad break has ended
+///
+/// @param ad_type specifies type of the ad (server side / client side);
+/// @param ad_player informs Conviva SDK which player is used to play the ads - the same as main video content or separate instance.
+/// @param pod_info (optional) pod information can be passed
+/// @return
+/// - CCL_SUCCESS
+/// - CCL_ERROR
+extern int report_ad_break_ended(ccl_session_t *session, ad_player_t ad_player, ad_type_t ad_type, ad_pod_info_t *pod_info);
+
+/// @brief creates tracker for eco
+///
+/// @param app_name specifies name of the application ;
+/// @param user_id  (optional) specifies the current user of the application.
+/// @return
+/// - CCL_SUCCESS
+/// - CCL_ERROR
+extern int cat_start_tracker(char* app_name, char* user_id);
+
+/// @brief stop the app tracker
+/// @return
+/// - CCL_SUCCESS
+/// - CCL_ERROR
+extern int cat_stop_tracker(void);
 
 #endif /* CCL_H */
 

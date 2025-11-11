@@ -3,6 +3,25 @@
 
 #include "session.h"
 
+#define DESTROY_MUTEX(ptr)  {                                   \
+    if ((ptr) != NULL && gPlatformIf->mutex_destroy != NULL) {  \
+        gPlatformIf->mutex_destroy(ptr);                        \
+        (ptr) = NULL;                                           \
+    }                                                           \
+}
+
+#define LOCK_MUTEX(ptr) {                               \
+    if ((ptr) && gPlatformIf->mutex_lock != NULL) {     \
+        gPlatformIf->mutex_lock(ptr);                   \
+    }                                                   \
+}
+
+#define UNLOCK_MUTEX(ptr){                              \
+    if ((ptr) && gPlatformIf->mutex_unlock != NULL) {   \
+        gPlatformIf->mutex_unlock(ptr);                 \
+    }                                                   \
+}
+
 /**
  * Monitor structure which keeps track of the client activity.
  */
@@ -38,14 +57,22 @@ struct ccl_monitor {
     int                 count_framerate;
     /** Player's playback state */
     ccl_player_state_t  current_state;
-    /** bitrate */
+    /** Player's pooled state */
+    ccl_player_state_t  pooled_player_state;
+    /** peak bitrate */
     int                 bitrate;
+    /** average bitrate */
+    int                 average_bitrate;
     /** CDN string */
     char               *cdn;
     /** Resource name */
     char               *resource;
     /** CDNServerIP string */
     char               *CDNServerIP;
+    /** Total number of dropped video frames */
+    int                dropped_frame_total;
+    /** Number of dropped video frames since last reported */
+    int                dropped_frame_count;
 };
 
 /**
@@ -84,5 +111,4 @@ extern void ccl_monitor_start_ad(ccl_notifier_context_t *monitor);
  * @param monitor a monitor object
  */
 extern void ccl_monitor_end_ad(ccl_notifier_context_t *monitor);
-
 #endif /* CCLMONITOR_H */

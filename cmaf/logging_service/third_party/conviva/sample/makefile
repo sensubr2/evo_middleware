@@ -7,13 +7,13 @@ SOURCES = sample_player.c platform.c
 OBJECTS = $(patsubst %.c,$(BUILDDIR)/%.o,$(SOURCES))
 
 CFLAGS  += -I../build/include
-LDFLAGS += -L../build/lib -lccl
+LDFLAGS += -L../build/lib -lccl -lssl -lcrypto
 
 CFLAGS  += $(shell pkg-config --cflags gstreamer-1.0 gstreamer-video-1.0 gtk+-3.0 x11)
 LDFLAGS += $(shell pkg-config --libs gstreamer-1.0 gstreamer-video-1.0 gtk+-3.0 x11)
 
 CFLAGS += $(COMMON_CFLAGS)
-LDFLAGS += $(COMMON_LDFLAGS) -lm -pthread -lcurl
+LDFLAGS += $(COMMON_LDFLAGS) -lm -pthread -lcurl -luuid -lz
 
 all : $(TARGET)
 
