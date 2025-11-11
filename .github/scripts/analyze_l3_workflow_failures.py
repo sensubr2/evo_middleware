@@ -193,7 +193,7 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str) -> Dic
     continuous_failures = defaultdict(list)  # project -> [(job_name, details)]
     intermittent_failures = defaultdict(list)  # project -> [(job_name, details)]
     
-    # total_runs = len(runs)  # Removed: unused variable
+    total_runs = len(runs)
     
     for job_name, run_history in job_failures.items():
         project = extract_project_from_job_name(job_name)

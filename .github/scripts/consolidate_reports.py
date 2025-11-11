@@ -14,6 +14,34 @@ def get_status_emoji(pass_pct):
     else:
         return "🔴"  # Red circle - critical
 
+def format_failure_details(failure_details):
+    """
+    Formats failure details with numbering and line breaks.
+    Converts semicolon-separated failure items into a numbered list.
+    
+    Args:
+        failure_details: String containing failure details separated by semicolons
+        
+    Returns:
+        Formatted string with HTML line breaks and numbering
+    """
+    # Handle NaN, None, or non-string values
+    if pd.isna(failure_details) or not failure_details or str(failure_details) in ['-', 'N/A', 'Build failed', 'Cancelled', 'nan']:
+        return str(failure_details) if not pd.isna(failure_details) else '-'
+    
+    # Convert to string if not already
+    failure_details_str = str(failure_details)
+    
+    # Split by semicolon and filter out empty strings
+    failures = [f.strip() for f in failure_details_str.split(';') if f.strip()]
+    
+    if not failures:
+        return failure_details_str
+    
+    # Format each failure with numbering and HTML line breaks
+    formatted_items = [f"{i+1}. {failure}" for i, failure in enumerate(failures)]
+    return '<br>'.join(formatted_items)
+
 def main(artifacts_dir):
     """Finds all summary CSVs, consolidates them, and prints a new markdown table."""
     all_dfs = []
@@ -155,10 +183,11 @@ def main(artifacts_dir):
         
         build_state = row.get('Build', '-')
         failure_details = row.get('Failure Details', '-')
+        formatted_failure_details = format_failure_details(failure_details)
 
         line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
                 f"{row['Total']} | {row['Passed']} | {row['Failed']} | "
-                f"{row_pass_pct}% | {row_fail_pct}% | {failure_details} |")
+                f"{row_pass_pct}% | {row_fail_pct}% | {formatted_failure_details} |")
         markdown_lines.append(line)
         
         last_project, last_target_type = project, target_type

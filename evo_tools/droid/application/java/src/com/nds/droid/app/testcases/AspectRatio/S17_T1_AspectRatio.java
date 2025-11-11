@@ -185,7 +185,7 @@ public class S17_T1_AspectRatio extends TestCase
 
 		if(currentAspectRatio == aspectRatio && currentDisplayFormat == displayFormat)
 		{
-			// pass
+			// pass case
 		}
 		else
 		{
@@ -333,4 +333,5 @@ public class S17_T1_AspectRatio extends TestCase
 		return true;
 	}
 }
+
 

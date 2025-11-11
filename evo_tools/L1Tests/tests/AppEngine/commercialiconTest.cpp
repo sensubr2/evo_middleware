@@ -55,7 +55,7 @@ public:
     void SetUp(){}
     void TearDown()
     {
-         // Reset the callbacks which were registered
+         /* Reset the callbacks which were registered */
          captured_async_callback = nullptr;
          captured_write_callback = nullptr;
          captured_header_callback = nullptr;
