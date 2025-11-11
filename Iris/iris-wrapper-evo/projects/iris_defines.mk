@@ -40,9 +40,6 @@ PROJECT_DEFINES+=IRIS_CLIENT
 # For new platform integration, we can enable the required configs as a copy of template_profile.mk
 # and add that under iris-wrapper-evo/projects/$(CUSTOMER)/$(TARGET)/
 
-include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
-
-
 ifeq (,$(strip $(CUSTOMER)))
   $(error "'CUSTOMER' must be set")
 endif
@@ -52,7 +49,7 @@ ifeq (,$(strip $(TARGET)))
 endif
 
 ifeq (,$(strip $(IRIS_BUILD_PROFILE_PATH)))
-IRIS_BUILD_PROFILE_PATH := $(NDS_ROOT)/components/$(LIBRARIES_SRCDIR_iris-wrapper-evo)/projects/$(CUSTOMER)/$(TARGET)/build_profile.mk
+IRIS_BUILD_PROFILE_PATH := $(NDS_ROOT)/components/evo_middleware/Iris/iris-wrapper-evo/projects/$(CUSTOMER)/$(TARGET)/build_profile.mk
 endif
 
 PROFILE_FILE_EXISTS:= $(shell if [ -f $(IRIS_BUILD_PROFILE_PATH) ]; then echo exists; fi;)
