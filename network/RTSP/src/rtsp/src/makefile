@@ -73,7 +73,7 @@ COMPONENT_INCLUDE_PATHS +=
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************
-include $(COMPONENTS_DIR)/RTSP/rtsp_libraries.mk
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_rtsp)/rtsp_libraries.mk
 include $(NDS_ROOT)/library.mk
 ###################
 # End of makefile #

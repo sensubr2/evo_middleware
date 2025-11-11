@@ -56,5 +56,5 @@ COMPONENT_SOURCE_LIBRARIES := rtsp_rtsp
 COMPONENT_SOURCE_LIBRARIES += rtsp_platform
 COMPONENT_INCLUDE_PATHS+=$(NDS_ROOT)/
 
-include $(COMPONENTS_DIR)/RTSP/rtsp_libraries.mk
+include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_rtsp)/rtsp_libraries.mk
 include $(NDS_ROOT)/library.mk

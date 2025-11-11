@@ -743,6 +743,7 @@ static SYSTEM_STATUS ProcessSPRequest(void *req_params)
     {
         status = VWSS_SP_REF_Booking_ProcessRequest(params);
     }
+#ifdef ENABLE_UNIFIED_CONFLICT_HANDLING
     else if (IS_STARTS_WITH((char *)params->path, REF_REQ_PATH_AGG_LIBRARY_RESOLVE_CONFLICT))
     {
         /* make delete_request as false as this memory will be free inside this function.
@@ -750,6 +751,7 @@ static SYSTEM_STATUS ProcessSPRequest(void *req_params)
         delete_request = false;
         status = VWSS_SP_REF_ResolveConflict_ProcessRequest(params);
     }
+#endif /* ENABLE_UNIFIED_CONFLICT_HANDLING */
     else if (IS_STARTS_WITH(params->path, REF_REQ_PATH_HOUSEHOLD))
     {
         status = VWSS_SP_Ref_Household_ProcessRequest(params);
