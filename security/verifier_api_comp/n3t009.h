@@ -1527,7 +1527,6 @@ NDS_STATUS CaApi_GetProjectProperties( int data_length, unsigned char *data, int
 #define EXTENDED_VIEWING_PROBLEMS_DESCRIPTOR_TAG            0x8B
 #define SLOT_CHANGE_STATUS_DESCRIPTOR_TAG                   0x8C /* used to notify EPG all the slots version */
 
-
 /********************************************************************************/
 /*                            RETURN CODES                                      */
 /********************************************************************************/
