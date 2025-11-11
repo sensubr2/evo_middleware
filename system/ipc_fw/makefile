@@ -44,7 +44,7 @@
 ##############################################################################
 
 COMPONENTS_DIR:=$(NDS_ROOT)/components
--include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 
 
 COMPONENT_NAME := ipc_fw

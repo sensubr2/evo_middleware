@@ -70,7 +70,7 @@ ifeq ($(NDS_BUILD_SYSTEM), FUSION)
 include $(NDS_ROOT)/projects/$(NDS_PROJECT)/build_options.mk
 else
 include $(NDS_ROOT)/projects/$(CUSTOMER)/$(TARGET)/defines.mk
--include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 include $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_ipc_fw)/ipc_fw_libraries.mk
 endif
 

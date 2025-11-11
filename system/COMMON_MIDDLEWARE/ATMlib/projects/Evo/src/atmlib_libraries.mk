@@ -106,7 +106,7 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_casm)
 
 #fatal error: apixdbg.h: No such file or directory
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_api_4_0)
-COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/cmcf_evolution/inc/
+COMPONENT_INCLUDE_PATHS += $(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
 
 #compilation issue in atmlib.c, fatal error: fdm_api_mhc.h: No such file or directory
 #Removed fdm dependency and used mhc directly (api_mhc.h) in atmlib_mpl_carousel.h.

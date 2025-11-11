@@ -43,7 +43,7 @@
 #
 ##############################################################################
 # Fusion Source
--include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 
 ifeq ($(NDS_BUILD_SYSTEM), FUSION)
 COMPONENTS_DIR:=../../..

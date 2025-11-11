@@ -4,7 +4,7 @@ echo "================================================="
 echo "Generating test erroneous config files"
 echo "================================================="
 
-SRC_PATH=$1/../../../COMMON_MIDDLEWARE/ATMlib/src/atmlib_mgr
+SRC_PATH=$1/../../../evo_middleware/system/COMMON_MIDDLEWARE/ATMlib/src/atmlib_mgr
 DEST=$2/config_err
 
 mkdir -pv ${DEST}
