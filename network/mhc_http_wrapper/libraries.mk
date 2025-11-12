@@ -52,13 +52,13 @@ include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 include $(NDS_ROOT)/projects/$(NDS_PROJECT)/defines.mk
 
 LIBRARIES_MAKEDIR_http_api := $(LIBRARIES_MAKEDIR_mhc_http_wrapper)/src/http/src/
-LIBRARIES_OUTDIR_http_api := $(LIBRARIES_MAKEDIR_mhc_http_wrapper)/src/http_api
+LIBRARIES_OUTDIR_http_api := $(LIBRARIES_MAKEDIR_mhc_http_wrapper)/http_api
 
 LIBRARIES_MAKEDIR_http_curl := $(LIBRARIES_MAKEDIR_mhc_http_wrapper)/src/lib/curl/curl_v7_57_0/src
-LIBRARIES_OUTDIR_http_curl := $(LIBRARIES_MAKEDIR_mhc_http_wrapper)/src/http_curl
+LIBRARIES_OUTDIR_http_curl := $(LIBRARIES_MAKEDIR_mhc_http_wrapper)/http_curl
 
 LIBRARIES_MAKEDIR_upset := $(LIBRARIES_MAKEDIR_mhc_http_wrapper)/src/lib/upset/src
-LIBRARIES_OUTDIR_upset := $(LIBRARIES_MAKEDIR_mhc_http_wrapper)/src/upset
+LIBRARIES_OUTDIR_upset := $(LIBRARIES_MAKEDIR_mhc_http_wrapper)/upset
 
 ##############################################################################
 #
