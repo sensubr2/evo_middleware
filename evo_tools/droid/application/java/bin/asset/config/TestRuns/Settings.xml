@@ -6,5 +6,6 @@
                 <testcase name="S21_T3_PreferredAudioLanguageSetting" enable="true"  desc="Audio Language Settings test cases" />
                 <testcase name="S21_T4_BannerSettingsTest" enable="true"  desc=" Banner Settings scenarioes" />
                 <testcase name="S21_T5_ReminderPopUpSettingsTest" enable="true"  desc=" Reminder PopUp Settings scenarioes" />
+                <testcase name="S21_T6_HDPortSettingsTest" enable="true"  desc=" HD/Resolution Settings scenarioes" />
        </suite>
 </project>

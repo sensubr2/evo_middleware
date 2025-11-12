@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings Test Cases (Redesigned)</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Settings Test Cases</h1>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Cases</a>
+        <ul>
+          <li><a href="#tc-1">4.1 S21_T1_PictureSettings</a></li>
+          <li><a href="#tc-2">4.2 S21_T2_LanguageSetting</a></li>
+          <li><a href="#tc-3">4.3 S21_T3_PreferredAudioLanguageSetting</a></li>
+          <li><a href="#tc-4">4.4 S21_T4_BannerSettingsTest</a></li>
+          <li><a href="#tc-5">4.5 S21_T5_ReminderPopUpSettingsTest</a></li>
+          <li><a href="#tc-6">4.6 S21_T6_HDPortSettingsTest</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the Evo Platform L3 Settings module test cases with structured details for scope, use cases, steps, and criteria. It covers Picture Settings, Language Setting, Preferred Audio Language, Banner Settings, Reminder PopUp Settings, and HDPort Settings.</p>
+
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 600px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>SettingsSuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>21</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Comprehensive test suite for Settings functionality covering all configuration and validation scenarios for Evo Platform L3 Settings APIs.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Test Components</td>
+          <td>6</td>
+          <td>Picture, Language, Audio, Banner, Reminder, HDPort</td>
+        </tr>
+        <tr>
+          <td>Configuration File</td>
+          <td>droid.cfg</td>
+          <td>Contains all settings parameters</td>
+        </tr>
+        <tr>
+          <td>API Coverage</td>
+          <td>VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector</td>
+          <td>All relevant APIs for settings</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><a href="#tc-1">S21_T1_PictureSettings</a></td><td>S21_T1_PictureSettings.java</td><td>Validates aspect ratio and display format settings.</td></tr>
+      <tr><td><a href="#tc-2">S21_T2_LanguageSetting</a></td><td>S21_T2_LanguageSetting.java</td><td>Validates display and audio language settings.</td></tr>
+      <tr><td><a href="#tc-3">S21_T3_PreferredAudioLanguageSetting</a></td><td>S21_T3_PreferredAudioLanguageSetting.java</td><td>Validates preferred audio language settings.</td></tr>
+      <tr><td><a href="#tc-4">S21_T4_BannerSettingsTest</a></td><td>S21_T4_BannerSettingsTest.java</td><td>Validates banner time settings.</td></tr>
+      <tr><td><a href="#tc-5">S21_T5_ReminderPopUpSettingsTest</a></td><td>S21_T5_ReminderPopUpSettingsTest.java</td><td>Validates auto tune and event reminder settings.</td></tr>
+      <tr><td><a href="#tc-6">S21_T6_HDPortSettingsTest</a></td><td>S21_T6_HDPortSettingsTest.java</td><td>Validates HDPort functionality and settings.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <div class="test-case" id="tc-1">
+    <h3>4.1 S21_T1_PictureSettings</h3>
+    <h4>Scope</h4>
+    <p>Validates aspect ratio and display format settings using VideoOutputGroup APIs for HDMI/Composite output, input video aspect ratio, and TV type.</p>
+    <h4>Test Steps</h4>
+    <ul>
+      <li>Initialize ServiceSelector and VideoControl.</li>
+      <li>Read configuration for service numbers and aspect ratio/display format combinations.</li>
+      <li>Tune to specified service number.</li>
+      <li>Log VideoOutputGroup type, available groups, connected ports, current aspect ratio, and display format.</li>
+      <li>Set and commit aspect ratio/display format settings, validate results.</li>
+      <li>Restore original settings after all tests.</li>
+    </ul>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>All aspect ratio and display format settings are applied and validated successfully.</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Settings fail to apply or validate.</li>
+        <li>Exceptions or errors during test execution.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-2">
+    <h3>4.2 S21_T2_LanguageSetting</h3>
+    <h4>Scope</h4>
+    <p>Validates ability to set and get display and audio language using SystemManager, DisplayControl, and AudioControl.</p>
+    <h4>Test Steps</h4>
+    <ul>
+      <li>Read display and audio language from configuration.</li>
+      <li>Get current values from system.</li>
+      <li>Set and verify values as per configuration.</li>
+      <li>Revert system to original language settings after test.</li>
+    </ul>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Display and audio language are set and verified correctly.</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Settings fail to apply or verify.</li>
+        <li>Exceptions or errors during test execution.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-3">
+    <h3>4.3 S21_T3_PreferredAudioLanguageSetting</h3>
+    <h4>Scope</h4>
+    <p>Validates setting and verification of preferred audio languages (PREF1 and PREF2) using AudioControl API.</p>
+    <h4>Test Steps</h4>
+    <ul>
+      <li>Read AUDIO_LANGUAGE_1 and AUDIO_LANGUAGE_2 from configuration.</li>
+      <li>Get current PREF1 and PREF2 values from AudioControl.</li>
+      <li>Set and verify values as per configuration.</li>
+      <li>Revert to initial values after test.</li>
+    </ul>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Preferred audio languages are set and verified successfully.</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Settings fail to apply or verify.</li>
+        <li>Exceptions or errors during test execution.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-4">
+    <h3>4.4 S21_T4_BannerSettingsTest</h3>
+    <h4>Scope</h4>
+    <p>Validates banner time functionality using DisplayControl API.</p>
+    <h4>Test Steps</h4>
+    <ul>
+      <li>Read configuration for service number and banner time values.</li>
+      <li>Initialize DisplayControl.</li>
+      <li>Set and validate banner time values.</li>
+      <li>Restore original banner time after all tests.</li>
+    </ul>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>All banner time settings are applied and validated successfully.</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Settings fail to apply or validate.</li>
+        <li>Exceptions or errors during test execution.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-5">
+    <h3>4.5 S21_T5_ReminderPopUpSettingsTest</h3>
+    <h4>Scope</h4>
+    <p>Validates auto tune option and event reminder notification time using VideoControl and DisplayControl APIs.</p>
+    <h4>Test Steps</h4>
+    <ul>
+      <li>Read configuration for service number and auto tune time values.</li>
+      <li>Initialize DisplayControl and VideoControl.</li>
+      <li>Set and validate auto tune and event reminder values.</li>
+      <li>Restore original values after all tests.</li>
+    </ul>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>All auto tune and event reminder settings are applied and validated successfully.</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Settings fail to apply or validate.</li>
+        <li>Exceptions or errors during test execution.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-6">
+    <h3>4.6 S21_T6_HDPortSettingsTest</h3>
+    <h4>Scope</h4>
+    <p>Validates HDPort functionality using HDPort API.</p>
+    <h4>Test Steps</h4>
+    <ul>
+      <li>Initialize HDPort from available ports.</li>
+      <li>Log current port enable status, supported resolutions, and active resolution.</li>
+      <li>Change active resolution to test value and restore original.</li>
+      <li>Toggle port enable status and restore.</li>
+      <li>Retrieve and validate EDID data.</li>
+      <li>Commit HDPort settings to NVRAM.</li>
+      <li>Release HDPort and parameters.</li>
+    </ul>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>All HDPort settings are applied and validated successfully.</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Settings fail to apply or validate.</li>
+        <li>Exceptions or errors during test execution.</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
