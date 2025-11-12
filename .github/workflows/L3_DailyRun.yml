@@ -23,6 +23,7 @@ env:
 jobs:
   L3_Tataplay:
     name: L3_Tataplay
+    permissions: {}
     uses: ./.github/workflows/L3_tataplay_daily.yml
     with:
       commit_sha: ${{ inputs.commit_sha }}
@@ -30,6 +31,7 @@ jobs:
 
   L3_Bein:
     name: L3_Bein
+    permissions: {}
     uses: ./.github/workflows/L3_bein_daily.yml
     with:
       commit_sha: ${{ inputs.commit_sha }}
@@ -37,6 +39,7 @@ jobs:
 
   L3_Beinc:
     name: L3_Beinc
+    permissions: {}
     uses: ./.github/workflows/L3_beinc_daily.yml
     with:
       commit_sha: ${{ inputs.commit_sha }}
@@ -44,6 +47,7 @@ jobs:
 
   L3_Airtel:
     name: L3_Airtel
+    permissions: {}
     uses: ./.github/workflows/L3_airtel_daily.yml
     with:
       commit_sha: ${{ inputs.commit_sha }}
@@ -55,6 +59,8 @@ jobs:
     runs-on:
       group: CICD
     if: always()
+    permissions:
+      contents: read
     steps:
       - name: Checkout code to access scripts
         uses: actions/checkout@v4
@@ -88,6 +94,15 @@ jobs:
           fi
         env:
           NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
+
+      - name: Upload consolidated summary artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l3-daily-run-reports
+          path: artifacts/*.csv
+          if-no-files-found: ignore
+          retention-days: 1
 
       - name: Generate Test Enablement Summary Table
         id: generate_enablement_table

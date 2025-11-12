@@ -477,6 +477,8 @@ jobs:
     runs-on: 
       group: CICD
     if: always()
+    permissions:
+      contents: read
     steps:
       - name: Checkout code to access scripts
         uses: actions/checkout@v4

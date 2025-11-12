@@ -56,7 +56,7 @@ public class S0_T4_SDHDHEVCZap extends TestCase {
             stall(STALL_MS);
         }
     }
-
+    /* */
     private void tuneToNext(int tuneStep) {
         try {
             int pseudoCh = 0;
@@ -104,3 +104,4 @@ public class S0_T4_SDHDHEVCZap extends TestCase {
         }
     }
 }
+

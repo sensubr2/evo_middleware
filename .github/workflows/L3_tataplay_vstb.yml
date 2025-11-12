@@ -475,6 +475,19 @@ jobs:
           echo "Cleaning workspace..."
           rm -rf "${{ github.workspace }}"/*
 
+
+  Report:
+    name: Report
+    needs: [validation, full-suite]   
+    runs-on: 
+      group: CICD
+    if: always()
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code to access scripts
+        uses: actions/checkout@v4
+        
       - name: Generate CSV summary for consolidation
         run: |
           FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
@@ -523,4 +536,3 @@ jobs:
           name: l3-tataplay-vstb-reports
           path: /tmp/summary/*.csv
           if-no-files-found: ignore
-
