@@ -17,6 +17,7 @@ import sys
 from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import Dict, List
+from datetime import timezone
 
 import requests
 
@@ -75,7 +76,7 @@ def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days:
     filtered_runs = [
         run for run in all_runs
         if run["status"] == "completed" and 
-        datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")) >= start_date.replace(tzinfo=None)
+           datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")) >= start_date.replace(tzinfo=timezone.utc)
     ]
     
     # Sort by created_at descending and limit to days
