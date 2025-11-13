@@ -370,6 +370,11 @@ jobs:
             echo "skipped=false" >> $GITHUB_OUTPUT
           fi
       
+      - name: Pass-through when L3 skipped
+        if: steps.check_skip.outputs.skipped == 'true'
+        run: |
+          echo "✅ L3 tests were skipped - marking as passed"
+          exit 0
       
       - name: Download all summary artifacts
         if: steps.check_skip.outputs.skipped == 'false'

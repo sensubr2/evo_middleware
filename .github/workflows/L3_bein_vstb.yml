@@ -266,6 +266,7 @@ jobs:
         if: always()
         run: |
           echo "Cleaning workspace..."
+          chmod -R u+w "${{ github.workspace }}" || true
           rm -rf "${{ github.workspace }}"/*
 
   full-suite:
@@ -459,6 +460,7 @@ jobs:
         if: always()
         run: |
           echo "Cleaning workspace..."
+          chmod -R u+w "${{ github.workspace }}" || true
           rm -rf "${{ github.workspace }}"/*
 
       - name: Cleanup vSTB
