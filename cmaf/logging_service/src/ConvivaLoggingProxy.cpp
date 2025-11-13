@@ -52,7 +52,8 @@ ConvivaLoggingProxy* ConvivaLoggingProxy::GetInstance(QObject *parent)
 
 ConvivaLoggingProxy::ConvivaLoggingProxy(QObject *parent) :
                                                 QObject(parent),
-                                                m_networkStatus(LoggingServiceEnums::STATE_IDLE)
+                                                m_networkStatus(LoggingServiceEnums::STATE_IDLE),
+                                                m_crashEventTimer(nullptr)
 {
     qDebug() << Q_FUNC_INFO;
 
@@ -309,10 +310,10 @@ void ConvivaLoggingProxy::handleCrashEvent()
     QString jsonMessage = QString();
     errno_t safec_status = EOK;
 
-    if (!m_deviceId.isEmpty())
+    if (!m_cardId.isEmpty())
     {
-        user_id = (char*)m_deviceId.toUtf8().data();
-        qDebug() << Q_FUNC_INFO << "Report conviva that STB Crash event detected with m_deviceId: "<< m_deviceId;
+        user_id = strdup(m_cardId.toUtf8().constData());
+        qDebug() << Q_FUNC_INFO << "Report conviva that STB Crash event detected with m_cardId: "<< m_cardId;
     }
 
     /* Log STB crash event for Conviva monitoring */
@@ -333,17 +334,31 @@ void ConvivaLoggingProxy::handleCrashEvent()
 
     cat_track_application_error(&app_error);
 
-    /* Do not call cat_stop_tracker() as it flushes all the events raised by above two apis
-       before even its handled by conviva internally. As per boot up session, only once crash report
-       event is expected, no clean up required. */
-
     if (NULL != app_error.error_msg)
     {
         free(app_error.error_msg);
         app_error.error_msg = NULL;
     }
 
-    qDebug() << Q_FUNC_INFO << "Exit after conviva crash event report";
+    if (NULL != user_id)
+    {
+        free(user_id);
+        user_id = NULL;
+    }
+
+    /* Start a QTimer to call cat_stop_tracker() after 10 seconds */
+    if (m_crashEventTimer == nullptr)
+    {
+        m_crashEventTimer = new QTimer(this);
+        connect(m_crashEventTimer, SIGNAL(timeout()), this, SLOT(onCrashEventTimerExpired()));
+    }
+    else if (m_crashEventTimer->isActive())
+    {
+        m_crashEventTimer->stop();
+    }
+
+    m_crashEventTimer->start(10000);  // 10 seconds in milliseconds
+    qDebug() << Q_FUNC_INFO << "timer started for 10 seconds, to stop Conviva tracker";
 }
 
 QString ConvivaLoggingProxy::getFieldValue(QString logLine, QString fieldName)
@@ -1289,6 +1304,8 @@ void ConvivaLoggingProxy::parseHDMISmartcardIdAndNetworkInfoSlot(void)
                              << smartCardInfo["cardId"].toString();
                     // Insert "smartCardId" custom tag.
                     contentInfoMap.insert("smartCardId", smartCardInfo["cardId"].toString());
+                    // Store cardId in member variable for crash tracking
+                    m_cardId = smartCardInfo["cardId"].toString();
                 }
                 else
                 {
@@ -1857,5 +1874,22 @@ const char * ConvivaLoggingProxy::getPlayerVersion(void __attribute__((unused)) 
 {
     qDebug() << Q_FUNC_INFO;
     return "1.0";
+}
+
+/**
+ * Timer callback to stop the Conviva tracker after crash event processing
+ */
+void ConvivaLoggingProxy::onCrashEventTimerExpired()
+{
+    qDebug() << Q_FUNC_INFO << "Crash event timer expired, stopping Conviva tracker";
+
+    /* Stop the tracker to flush all events raised */
+    cat_stop_tracker();
+
+    if (m_crashEventTimer != nullptr)
+    {
+        m_crashEventTimer->stop();
+        qDebug() << Q_FUNC_INFO << "Conviva tracker stopped successfully";
+    }
 }
 

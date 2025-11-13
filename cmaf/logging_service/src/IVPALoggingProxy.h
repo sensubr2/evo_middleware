@@ -24,6 +24,8 @@
 
 #include <string>
 #include <QObject>
+#include <QDebug>
+#include <QDir>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>

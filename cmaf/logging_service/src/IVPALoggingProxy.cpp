@@ -21,11 +21,19 @@
 
 #include <fstream>
 #include <iostream>
+#include <unistd.h>
+#include <QDir>
+#include <QDateTime>
+#include <QSslCertificate>
+#include <QSslConfiguration>
+#include <QSslError>
+#include <QDebug>
+#include <QList>
+#include <QUrlQuery>
 #include <QtNetwork/QNetworkAccessManager>
 #include <QtNetwork/QHttpMultiPart>
 #include <QtNetwork/QNetworkReply>
 #include <QRegularExpression>
-#include <JlCompress.h>
 
 #include "safe_types.h"
 #include "safe_lib_errno.h"

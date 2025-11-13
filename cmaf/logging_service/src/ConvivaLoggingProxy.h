@@ -22,6 +22,7 @@
 #define CONVIVA_LOGGINGPROXY_H_
 
 #include <QObject>
+#include <QTimer>
 #include "ConvivaPlatformIntegration.h"
 #include "logger_interface.h"
 
@@ -132,6 +133,11 @@ public slots:
      * @brief This slot report crash events to conviva
      */
     void handleCrashEvent();
+
+    /**
+     * @brief This slot is triggered when crash event timer expires to stop the tracker
+     */
+    void onCrashEventTimerExpired();
 
 private:
     // methods
@@ -260,10 +266,12 @@ private:
     QString m_householdId;
     QString m_driverVersion;
     QString m_sessionId;
+    QString m_cardId;
     QEventLoop loop;
     QString m_depMode;
     QStringList m_eventList;
     QString m_clientToken;
+    QTimer *m_crashEventTimer;
 #ifdef TEST_ENABLED
     int m_writeToFile;
 #endif

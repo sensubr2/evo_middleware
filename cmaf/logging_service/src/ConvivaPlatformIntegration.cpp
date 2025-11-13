@@ -313,6 +313,8 @@ void ConvivaPlatform::getPlatformMetadata(ccl_platform_metadata_t *metadata)
     }
 
     metadata->device_type = CCL_DEVICE_TYPE_SETTOP;
+    /* DPI system needs device_category to support app crashevent reporting */
+    metadata->device_category = CCL_DEVICE_CATEGORY_LNX;
     // TODO: make device brand as configurable.
     safec_status = strncpy_s(metadata->device_brand,CCL_MAX_PLATFORM_METADATA_LENGTH, platformInstance->getDeviceBrand().toStdString().c_str(),
                     strnlen_s(platformInstance->getDeviceBrand().toStdString().c_str(), CCL_MAX_PLATFORM_METADATA_LENGTH-1));
@@ -432,9 +434,21 @@ void ConvivaPlatform::httpPostRequest(const char *url, const char *contentType,
     postRequest.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
 
     qDebug() << Q_FUNC_INFO << QDateTime::currentDateTime();
+    /* This is a common platform integration method and so far it used PUT method to send video event data to VSI system.
+       The DPI system fails when PUT method is used as it supporting only POST
+       Check if URL contains "/ctp" then use POST, otherwise use PUT */
+    QString urlString = QString::fromUtf8(url);
+    if (urlString.contains("/ctp"))
+    {
+        reply = instance->m_networkManager->post(postRequest,
+                                            QByteArray(request, requestLength));
+    }
+    else
+    {
+        reply = instance->m_networkManager->put(postRequest,
+                                            QByteArray(request, requestLength));
+    }
 
-    reply = instance->m_networkManager->put(postRequest,
-                                        QByteArray(request, requestLength));
     if (reply && !instance->m_ignoreSslErrors.isEmpty()) {
         reply->ignoreSslErrors(instance->m_ignoreSslErrors);
     }
