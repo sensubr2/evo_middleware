@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S15_T10_Max_FavouriteServiceCases &mdash; EVP_L3 Test Plan 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="S15_T9_FavouriteServiceCases" href="S15_T9_FavouriteServiceCases.html" />
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 Test Plan
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div>
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+          <p class="caption" role="heading"><span class="caption-text">Favourite Service Test Cases:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="S15_T1_FavouriteServiceCases.html">S15_T1_FavouriteServiceCases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="S15_T2_FavouriteServiceCases.html">S15_T2_FavouriteServiceCases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="S15_T3_FavouriteServiceCases.html">S15_T3_FavouriteServiceCases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="S15_T4_FavouriteServiceCases.html">S15_T4_FavouriteServiceCases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="S15_T5_FavouriteServiceCases.html">S15_T5_FavouriteServiceCases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="S15_T6_FavouriteServiceCases.html">S15_T6_FavouriteServiceCases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="S15_T7_FavouriteServiceCases.html">S15_T7_FavouriteServiceCases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="S15_T8_MultiUser_FavouriteServiceCases.html">S15_T8_MultiUser_FavouriteServiceCases</a></li>
+<li class="toctree-l1"><a class="reference internal" href="S15_T9_FavouriteServiceCases.html">S15_T9_FavouriteServiceCases</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">S15_T10_Max_FavouriteServiceCases</a>
+  <ul>
+    <li class="toctree-l2"><a class="reference internal" href="#test-scope">Test Scope</a></li>
+    <li class="toctree-l2"><a class="reference internal" href="#test-steps-and-expected-results">Test Steps and Expected Results</a></li>
+  </ul>
+</li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">EVP_L3 Test Plan</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">S15_T10_Max_FavouriteServiceCases</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/S15_T10_Max_FavouriteServiceCases.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+
+  <section id="s15-t10-max-favouriteservicecases">
+<span id="id1"></span><h1>S15_T10_Max_FavouriteServiceCases<a class="headerlink" href="#s15-t10-max-favouriteservicecases" title="Permalink to this heading"></a></h1>
+<section id="test-scope">
+<h2>Test Scope<a class="headerlink" href="#test-scope" title="Permalink to this heading"></a></h2>
+<p>This test verifies the correct behavior when managing favourite services for multiple users, focusing on enforcement of maximum limits, overflow handling, restoration, and navigation.</p>
+<ul class="simple">
+<li><p>Adding, removing, and navigating favourites for each user up to their maximum allowed.</p></li>
+<li><p>Handling overflow when exceeding the allowed favourites per user.</p></li>
+<li><p>Restoring previously removed favourites and validating navigation within the list.</p></li>
+</ul>
+</section>
+<section id="test-steps-and-expected-results">
+<h2>Test Steps and Expected Results<a class="headerlink" href="#test-steps-and-expected-results" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Use Case</p></th>
+<th class="head"><p>Steps</p></th>
+<th class="head"><p>Expected Result</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Initialization</strong></p></td>
+<td><ul class="simple"><li><p>Remove all favourite services for all users.</p></li></ul></td>
+<td><p>Environment is clean.</p></td>
+<td><p>Ensures there are no residual favourites for a valid test baseline.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Add First Favourite</strong></p></td>
+<td><ul class="simple">
+<li><p>For each user, add one favourite service.</p></li>
+<li><p>Verify it is correctly set.</p></li>
+</ul></td>
+<td><p>Favourite appears for the user.</p></td>
+<td><p>Confirms favourite addition mechanism is functional for all users.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Remove First Favourite</strong></p></td>
+<td><ul class="simple">
+<li><p>Remove the first favourite for each user.</p></li>
+<li><p>Check that the favourite is no longer present.</p></li>
+</ul></td>
+<td><p>Favourite removal successful.</p></td>
+<td><p>Verifies deletion ability for users’ favourites.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Add Up To Max Favourites</strong></p></td>
+<td><ul class="simple">
+<li><p>Add favourite services in turn up to the system/user allowed maximum.</p></li>
+</ul></td>
+<td><p>All allowed favourites are added in correct order.</p></td>
+<td><p>Tests the system’s enforcement of per-user favourite limits and ordering.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Overflow Favourite Addition</strong></p></td>
+<td><ul class="simple">
+<li><p>Attempt to add a favourite beyond the maximum allowed.</p></li>
+</ul></td>
+<td><p>Error or exception occurs; list does not expand beyond maximum.</p></td>
+<td><p>Validates that overflow conditions are handled correctly.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Remove When Multiple Favourites Present</strong></p></td>
+<td><ul class="simple">
+<li><p>Remove the first favourite from a list containing multiple entries.</p></li>
+</ul></td>
+<td><p>List is updated, new first favourite is correct.</p></td>
+<td><p>Ensures healthy behaviour in multi-favourite scenarios.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Restore First Favourite</strong></p></td>
+<td><ul class="simple">
+<li><p>Restore a previously removed favourite for a user.</p></li>
+</ul></td>
+<td><p>Favourite is correctly restored.</p></td>
+<td><p>Tests ability to re-add services reliably after removal.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Navigation in Favourites List</strong></p></td>
+<td><ul class="simple">
+<li><p>Verify navigation among the user’s favourites (next/previous actions).</p></li>
+</ul></td>
+<td><p>Navigation works as intended.</p></td>
+<td><p>Ensures users can access all their favourites in order and traverse list.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Uninitialization</strong></p></td>
+<td><ul class="simple"><li><p>Release resources and reset state.</p></li></ul></td>
+<td><p>Resources are freed. Test ends in clean state.</p></td>
+<td><p>Ensures system stability after test sequence.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+  <section id="references">
+<h2>References<a class="headerlink" href="#references" title="Permalink to this heading"></a></h2>
+<ul>
+  <li>UserManager, FavouriteServiceList, ServiceList, DVBService, FavouriteServicesRemover, ServiceSelector, CFGDataHelper</li>
+  <li>API Methods: SetFavouriteService, remove, commit, getFavouriteServiceList</li>
+</ul>
+<p><strong>Copyright (c) 2025 Synamedia and/or its affiliates.<br>
+Synamedia PROPRIETARY and CONFIDENTIAL. Unauthorized use, reproduction, or distribution is strictly prohibited.</strong></p>
+</section>  
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+            <div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+              <a href="S15_T9_FavouriteServiceCases.html" class="btn btn-neutral float-left" title="S15_T9_FavouriteServiceCases" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+            </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Synamedia and/or its affiliates.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+</body>
+</html>

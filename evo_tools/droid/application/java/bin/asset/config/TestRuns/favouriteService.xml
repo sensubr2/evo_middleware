@@ -10,5 +10,6 @@
                 <testcase name="S15_T7_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
                 <testcase name="S15_T8_MultiUser_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
                 <testcase name="S15_T9_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
+                <testcase name="S15_T10_Max_FavouriteService" enable="true"  desc="Favourite Service scenarioes" />
        </suite>
 </project>
