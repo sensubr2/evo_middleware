@@ -48,6 +48,8 @@
   <link name="config/TestRuns/Audio.xml"  desc="Audio test cases" enable="true" run="All" if="TATAPLAY_TARGET" />
   
   <link name="config/TestRuns/Settings.xml" desc="Settings test cases" enable="true" run="All" if="TATAPLAY_TARGET" />
+  
+  <link name="config/TestRuns/QRCode.xml" desc="QR Code test cases" enable="true" run="All" if="TATAPLAY_TARGET" />
 
 </project>
 

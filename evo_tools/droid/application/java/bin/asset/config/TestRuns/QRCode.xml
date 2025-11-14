@@ -1,0 +1,7 @@
+<project name="EPG Engine">
+
+       <suite  name="QRCode" desc="Test cases for QRCode " enable="true">
+       <testcase name="S23_T1_QRCode" enable="true"  desc="Verify QR Code is displayed on screen" />
+        </suite>
+
+</project>

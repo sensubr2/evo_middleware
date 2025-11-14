@@ -36,6 +36,7 @@
   <property name="FEATURE_USB_CAM" value="${buildenvironment.JAVA_FEATURE_USB_CAM}" />
   <property name="FEATURE_HD_OSD" value="${buildenvironment.JAVA_FEATURE_HD_OSD}" />
   <property name="HEVC_ON" value="${buildenvironment.JAVA_HEVC_ON}" />
+  <property name="FEATURE_GENERIC_QR_CODE_SUPPORT" value="${buildenvironment.JAVA_FEATURE_GENERIC_QR_CODE_SUPPORT}" />
 
   <!-- Feature-based conditional properties (used for feature-specific exclusions/inclusions) -->
   <condition property="exclude_overlay_testcase">
@@ -129,6 +130,12 @@
       <equals arg1="${HEVC_ON}" arg2="on" casesensitive="false" trim="true" />
     </and>
   </condition>
+  
+   <condition property="FEATURE_GENERIC_QR_CODE_SUPPORT_ON">
+    <and>
+      <equals arg1="${FEATURE_GENERIC_QR_CODE_SUPPORT}" arg2="on" casesensitive="false" trim="true" />
+    </and>
+   </condition>
 
    <!-- Target based AUDIO suite enable -->
    <condition property="TATAPLAY_TARGET">
@@ -241,6 +248,7 @@
     <env key="TARGET" value="${buildenvironment.TARGET}" />
     <env key="HEVC_ON" value="${HEVC_ENABLED}" />
     <env key="BEIN_TARGET" value="${BEIN_TARGET}" />
+    <env key="FEATURE_GENERIC_QR_CODE_SUPPORT" value="${buildenvironment.JAVA_FEATURE_GENERIC_QR_CODE_SUPPORT}" />
 
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
@@ -291,6 +299,7 @@
       <include name="**/testcases/StressTest/**" />
       <include name="**/testcases/Audio/**" if="TATAPLAY_TARGET" />
       <include name="**/testcases/Settings/**" />
+      <include name="**/testcases/QRCode/**" if="FEATURE_GENERIC_QR_CODE_SUPPORT_ON"/>
 
       <!-- PVR-specific Test suite which will get included if BOX_TYPE is 'XTV' -->
       <include name="**/testcases/BookRecording/**" if="PVR_TEST_SUITE_ENABLE"/>

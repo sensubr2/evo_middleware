@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRCode Test Cases</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+    .code-block { background: #f4f4f4; border: 1px solid #ddd; padding: 15px; border-radius: 4px; font-family: 'Courier New', monospace; margin: 10px 0; overflow-x: auto; }
+    .note { background: #d1ecf1; border-left: 4px solid #0c5460; padding: 10px; margin: 10px 0; }
+    .technical { background: #fff3cd; border-left: 4px solid #856404; padding: 10px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>QRCode Test Cases</h1>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Case</a>
+        <ul>
+          <li><a href="#tc-001">4.1 TC-001: S23_T1_QRCode</a></li>
+        </ul>
+      </li>
+      <li><a href="#future">5. Future Enhancements</a></li>
+      <li><a href="#references">6. References</a></li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the QRCode module test cases with structured details for scope, use cases, steps, and criteria. The test suite validates QR code generation functionality triggered by satellite signal lock, including native canvas creation and validation.</p>
+
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 400px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>QRCodeSuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>23</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Comprehensive test suite for QR Code generation functionality covering signal lock triggered QR code generation, canvas validation, and native layer integration verification.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Test Components</td>
+          <td>1 Component</td>
+          <td>QR code generation and validation</td>
+        </tr>
+        <tr>
+          <td>QR Code Support</td>
+          <td>Required</td>
+          <td>Generic QR code generation capability (FEATURE_GENERIC_QR_CODE_SUPPORT)</td>
+        </tr>
+        <tr>
+          <td>Configuration File</td>
+          <td>None</td>
+          <td>No external configuration dependencies</td>
+        </tr>
+        <tr>
+          <td>Signal Support</td>
+          <td>Required</td>
+          <td>Signal lock detection for QR code trigger</td>
+        </tr>
+        <tr>
+          <td>Canvas Support</td>
+          <td>Required</td>
+          <td>Canvas API for QR code rendering validation</td>
+        </tr>
+        <tr>
+          <td>Request Type</td>
+          <td>QR_CODE_MW_REQ_TYPE_EPG_DATA (0x03)</td>
+          <td>EPG data format for QR code generation</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#tc-001">TC-001: S23_T1_QRCode</a></td>
+        <td>S23_T1_QRCode.java</td>
+        <td>Validate QR code generation triggered by signal lock with canvas validation.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <div class="test-case" id="tc-001">
+    <h3>4.1 TC-001: S23_T1_QRCode</h3>
+    
+    <h4>Scope</h4>
+    <p>Validate QR code generation functionality triggered by satellite signal lock, including native canvas creation and validation. This test ensures proper integration between the Java middleware layer and native QR code generation layer, validating that JNI.OK is received from the native layer.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Tune to transport stream</li>
+      <li>Detect signal lock</li>
+      <li>Trigger QR code generation on signal lock</li>
+      <li>Build QR data string with STB configuration</li>
+      <li>Validate QR code canvas creation</li>
+      <li>Verify native layer integration (JNI.OK validation)</li>
+      <li>Validate canvas dimensions</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize TransportStreamManager</li>
+      <li>Initialize QRCodeRequestProcessor</li>
+      <li>Get transport stream list from TransportStreamManager</li>
+      <li>Select default transport stream using CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX</li>
+      <li>Register SignalLockStatusListener for TUNER_1 (Tuner ID 0)</li>
+      <li>Tune to selected transport stream</li>
+      <li>Wait for signal lock notification (5000 ms timeout)</li>
+      <li><strong>On Signal Lock Notification:</strong>
+        <ul>
+          <li>Build QR data string with STB configuration:
+            <ul>
+              <li>Orbital position (ORB): 0 (default)</li>
+              <li>LNB type (LNB): 'U' (Universal)</li>
+              <li>User band (UB): "00"</li>
+              <li>Tuner count (TC): from getActiveNumOfLnbs()</li>
+            </ul>
+          </li>
+          <li>Call ENGAPIRequestQRCode with requestType = QR_CODE_MW_REQ_TYPE_EPG_DATA</li>
+          <li>Pass QR data string as userData parameter</li>
+        </ul>
+      </li>
+      <li><strong>On QRCodeResponseListener Callback:</strong>
+        <ul>
+          <li>Validate response status == SUCCESS (0x00)</li>
+          <li>Get Canvas from event.getCanvas()</li>
+          <li>Validate canvas is not null (confirms natGetNativeCanvasReference() returned JNI.OK)</li>
+          <li>Get canvas dimensions using getAbsoluteWidth() and getAbsoluteHeight()</li>
+          <li>Validate dimensions are greater than 0</li>
+          <li>Mark test as PASSED if all validations succeed</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h4>QR Data Format</h4>
+    <div class="note">
+      <p><strong>EPG Data Format Specification:</strong></p>
+      <div class="code-block">ORB:&lt;orbital&gt;|LNB:&lt;type&gt;|UB:&lt;userband&gt;|TC:&lt;tunercount&gt;|T0:&lt;status&gt;|T1:&lt;status&gt;|...</div>
+      
+      <p><strong>Example Output:</strong></p>
+      <div class="code-block">ORB:0|LNB:U|UB:00|TC:2|T0:1|T1:0|</div>
+      
+      <p><strong>Field Descriptions:</strong></p>
+      <ul>
+        <li><strong>ORB:</strong> Orbital position (integer, default: 0)</li>
+        <li><strong>LNB:</strong> LNB type ('U' = Universal/North/South)</li>
+        <li><strong>UB:</strong> User band info ("00" for Universal/North/South LNB)</li>
+        <li><strong>TC:</strong> Active tuner count (from getActiveNumOfLnbs())</li>
+        <li><strong>T0, T1, ...:</strong> Tuner status (1 = LOCKED, 0 = NOT_LOCKED)</li>
+      </ul>
+    </div>
+
+    <h4>Native Layer Integration</h4>
+    <div class="technical">
+      <p><strong>QR Code Generation Flow:</strong></p>
+      
+      <p><strong>1. Request Flow:</strong></p>
+      <ul>
+        <li>Java layer calls <code>QRCodeRequestProcessor.requestQRCode(requestType, userData, listener)</code></li>
+        <li>Middleware validates parameters and calls native <code>natRequestQRCode(requestType, userDataArr, len)</code></li>
+        <li>Native layer generates QR code bitmap from input data string</li>
+        <li>Native layer calls back Java method <code>qrCodeResponse(status, requestType)</code></li>
+      </ul>
+
+      <p><strong>2. Canvas Population:</strong></p>
+      <ul>
+        <li>Java creates Canvas object with "DYNAMIC_MEMORY" type</li>
+        <li>Calls native <code>natGetNativeCanvasReference(qrCodeCanvas)</code></li>
+        <li><strong>If returns JNI.OK (0):</strong> Canvas populated with QR bitmap, event created with canvas</li>
+        <li><strong>If returns JNI.ERROR (-1):</strong> Canvas remains null, event created with FAILURE status</li>
+      </ul>
+
+      <p><strong>3. Test Validation:</strong></p>
+      <ul>
+        <li>Test receives <code>onQRCodeResponse(event)</code> callback</li>
+        <li>Checks <code>event.getStatus() == SUCCESS</code></li>
+        <li>Calls <code>event.getCanvas()</code> to retrieve canvas</li>
+        <li><strong>Canvas != null → JNI.OK was received → Native layer successfully created QR bitmap</strong></li>
+        <li><strong>Canvas == null → JNI.OK was NOT received → Native layer failed to create QR bitmap</strong></li>
+        <li>Validates canvas dimensions to ensure valid bitmap data</li>
+      </ul>
+    </div>
+
+    <h4>Technical Details</h4>
+    <div class="technical">
+      <p><strong>APIs Used:</strong></p>
+      <ul>
+        <li><code>TransportStreamManager.getInstance()</code></li>
+        <li><code>TransportStreamManager.getTransportStreamList()</code></li>
+        <li><code>TransportStreamManager.getDefaultTransportStreamIndex(tunerID)</code></li>
+        <li><code>TransportStreamManager.registerSignalListener(tunerID, listener)</code></li>
+        <li><code>TransportStreamManager.selectTransportStream(tunerID, tpStream)</code></li>
+        <li><code>TransportStreamManager.getActiveNumOfLnbs()</code></li>
+        <li><code>QRCodeRequestProcessor.requestQRCode(requestType, userData, listener)</code></li>
+        <li><code>QRCodeEvent.getStatus()</code></li>
+        <li><code>QRCodeEvent.getCanvas()</code> → Validates JNI.OK</li>
+        <li><code>Canvas.getAbsoluteWidth()</code></li>
+        <li><code>Canvas.getAbsoluteHeight()</code></li>
+      </ul>
+
+      <p><strong>Constants:</strong></p>
+      <ul>
+        <li><code>QRCodeRequestProcessor.QR_CODE_MW_REQ_TYPE_EPG_DATA</code> = 0x03</li>
+        <li><code>QRCodeEvent.SUCCESS</code> = 0x00</li>
+        <li><code>QRCodeEvent.FAILURE</code> = 0x01</li>
+        <li><code>TunerStatus.LOCKED</code> = 1</li>
+        <li><code>TunerStatus.NOT_LOCKED</code> = 0</li>
+        <li><code>TransportStreamManager.TUNER_1</code> = 0 (Tuner ID 0)</li>
+        <li><code>JNI.OK</code> = 0 (native success)</li>
+        <li><code>JNI.ERROR</code> = -1 (native failure)</li>
+      </ul>
+
+      <p><strong>Timeouts:</strong></p>
+      <ul>
+        <li>Signal lock wait: 5000 ms (stall duration)</li>
+      </ul>
+    </div>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>TransportStreamManager initialized successfully</li>
+        <li>QRCodeRequestProcessor initialized successfully</li>
+        <li>Transport stream list retrieved (size > 0)</li>
+        <li>Default transport stream obtained</li>
+        <li>Signal lock listener registered successfully</li>
+        <li>Transport stream tuned successfully</li>
+        <li>Signal lock detected (lockStatus == TunerStatus.LOCKED)</li>
+        <li>QR data string built correctly with EPG format</li>
+        <li>ENGAPIRequestQRCode called successfully (no QRCodeException)</li>
+        <li>QRCodeResponseListener callback received</li>
+        <li>Response status == SUCCESS (0x00)</li>
+        <li><strong>Canvas object is not null (confirms natGetNativeCanvasReference() returned JNI.OK)</strong></li>
+        <li><strong>Canvas width > 0 (valid bitmap width)</strong></li>
+        <li><strong>Canvas height > 0 (valid bitmap height)</strong></li>
+        <li>Test result marked as PASSED</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>TransportStreamManager initialization fails</li>
+        <li>QRCodeRequestProcessor initialization fails</li>
+        <li>Transport stream list is empty or null</li>
+        <li>Failed to get transport stream</li>
+        <li>Signal lock listener registration fails</li>
+        <li>Transport stream tuning fails</li>
+        <li>Signal lock not detected (lockStatus == TunerStatus.NOT_LOCKED)</li>
+        <li>QRCodeException thrown during requestQRCode()</li>
+        <li>QRCodeResponseListener callback not received (timeout)</li>
+        <li>Response status == FAILURE (0x01)</li>
+        <li><strong>Canvas object is null (natGetNativeCanvasReference() returned JNI.ERROR or failed)</strong></li>
+        <li><strong>Canvas width <= 0 (invalid bitmap)</strong></li>
+        <li><strong>Canvas height <= 0 (invalid bitmap)</strong></li>
+        <li>QRCodeException thrown during canvas validation</li>
+        <li>Exception during canvas dimension retrieval</li>
+        <li>Test result marked as FAILED</li>
+      </ul>
+    </div>
+
+    <h4>Dependencies</h4>
+    <div class="note">
+      <p><strong>Required Features:</strong></p>
+      <ul>
+        <li><code>FEATURE_GENERIC_QR_CODE_SUPPORT</code> - Must be enabled in build</li>
+      </ul>
+
+      <p><strong>Required APIs:</strong></p>
+      <ul>
+        <li>Transport Stream Management APIs</li>
+        <li>QR Code Generation APIs</li>
+        <li>Canvas APIs (daVinci framework)</li>
+        <li>Signal Lock Listener APIs</li>
+        <li>JNI native integration</li>
+      </ul>
+
+      <p><strong>No Configuration Dependencies:</strong></p>
+      <ul>
+        <li>Test does NOT read from droid.cfg</li>
+        <li>Test does NOT use DroidConfig class</li>
+        <li>All data collected dynamically from APIs</li>
+      </ul>
+    </div>
+
+    <h4>Known Limitations</h4>
+    <div class="technical">
+      <ul>
+        <li>Test currently uses hardcoded values:
+          <ul>
+            <li>Orbital position: 0 (default)</li>
+            <li>LNB type: 'U' (Universal)</li>
+            <li>User band: "00"</li>
+          </ul>
+        </li>
+        <li>Satellite delivery descriptor support commented out</li>
+        <li>Test uses TUNER_1 (Tuner ID 0) only - no multi-tuner testing</li>
+        <li>Canvas rendering to TV screen not implemented (only generation validated)</li>
+        <li>QR code decoding/verification not implemented</li>
+        <li>No performance metrics (generation time) collected</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="future">5. Future Enhancements</h2>
+  
+  <div class="test-case">
+    <h4>Potential Test Case Extensions</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Test Case</th>
+          <th>File Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>S23_T2_QRCode_SatCR</td>
+          <td>S23_T2_QRCode_SatCR.java</td>
+          <td>Test QR code generation with SatCR LNB configuration and user band calculation</td>
+        </tr>
+        <tr>
+          <td>S23_T3_QRCode_TunerStatus</td>
+          <td>S23_T3_QRCode_TunerStatus.java</td>
+          <td>Test QR code generation with multiple tuner status combinations</td>
+        </tr>
+        <tr>
+          <td>S23_T4_QRCode_EntryPoints</td>
+          <td>S23_T4_QRCode_EntryPoints.java</td>
+          <td>Test QR code generation with different transport stream entry points</td>
+        </tr>
+        <tr>
+          <td>S23_T5_QRCode_Display</td>
+          <td>S23_T5_QRCode_Display.java</td>
+          <td>Test QR code rendering to TV screen and OSD display</td>
+        </tr>
+        <tr>
+          <td>S23_T6_QRCode_Decode</td>
+          <td>S23_T6_QRCode_Decode.java</td>
+          <td>Test QR code decoding and data validation</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Feature Improvements</h4>
+    <ul>
+      <li>Add support for real orbital position from satellite delivery descriptor</li>
+      <li>Add support for different LNB types (SatCR, Custom, DiSEqC)</li>
+      <li>Add dynamic user band calculation based on LNB type</li>
+      <li>Implement QR code display on TV screen functionality</li>
+      <li>Add QR code decoding validation to verify data integrity</li>
+      <li>Add performance metrics (QR code generation time measurement)</li>
+      <li>Add multi-tuner testing scenarios</li>
+      <li>Add stress testing (multiple QR code generation requests)</li>
+      <li>Add error recovery testing (signal loss during QR generation)</li>
+    </ul>
+  </div>
+
+  <h2 id="references">6. References</h2>
+  
+  <div class="test-case">
+    <h4>Related Documentation</h4>
+    <ul>
+      <li>QR Code Middleware Architecture Document</li>
+      <li>EPG Data Format Specification</li>
+      <li>Transport Stream Management API Guide</li>
+      <li>Canvas API Reference (daVinci framework)</li>
+      <li>Signal Lock Test Cases (Suite 22)</li>
+      <li>JNI Integration Guide</li>
+    </ul>
+
+    <h4>Code Files</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Location</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>QRCodeSuite.java</td>
+          <td>com/nds/droid/app/testcases/QRCode/</td>
+          <td>Test suite orchestrator</td>
+        </tr>
+        <tr>
+          <td>S23_T1_QRCode.java</td>
+          <td>com/nds/droid/app/testcases/QRCode/</td>
+          <td>Signal lock QR code test case</td>
+        </tr>
+        <tr>
+          <td>QRCodeRequestProcessor.java</td>
+          <td>com/nds/core/util/</td>
+          <td>QR code request API</td>
+        </tr>
+        <tr>
+          <td>QRCodeEvent.java</td>
+          <td>com/nds/core/util/</td>
+          <td>QR code event interface</td>
+        </tr>
+        <tr>
+          <td>QRCodeRequestEvent.java</td>
+          <td>com/nds/core/util/</td>
+          <td>QR code event implementation</td>
+        </tr>
+        <tr>
+          <td>Canvas.java</td>
+          <td>com/nds/core/daVinci/</td>
+          <td>Canvas API for bitmap rendering</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Revision History</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Date</th>
+          <th>Author</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1.0</td>
+          <td>2025-11-12</td>
+          <td>vgokulms</td>
+          <td>Initial version - S23_T1_QRCode test case with JNI.OK validation</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>
+

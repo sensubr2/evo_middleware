@@ -428,6 +428,12 @@ else
 	export JAVA_HEVC_ON:=off
 endif
 
+ifeq ($(FEATURE_GENERIC_QR_CODE_SUPPORT), used)
+	export JAVA_FEATURE_GENERIC_QR_CODE_SUPPORT:=on
+else
+	export JAVA_FEATURE_GENERIC_QR_CODE_SUPPORT:=off
+endif
+
 # Collect all feature defines for Preprocessor (expects FEATURE_XXX:=used/unused format)
 # Preprocessor needs the original feature names with used/unused values
 DROID_FEATURE_DEFINES :=
@@ -456,6 +462,12 @@ ifeq ($(FEATURE_OVERLAY_APP), used)
 else
 	DROID_FEATURE_DEFINES += FEATURE_OVERLAY_APP:=unused
 endif
+ifeq ($(FEATURE_GENERIC_QR_CODE_SUPPORT), used)
+	DROID_FEATURE_DEFINES += FEATURE_GENERIC_QR_CODE_SUPPORT:=used
+else
+	DROID_FEATURE_DEFINES += FEATURE_GENERIC_QR_CODE_SUPPORT:=unused
+endif
+
 export DROID_FEATURE_DEFINES
 
 # Export build environment variables for Ant build.xml
