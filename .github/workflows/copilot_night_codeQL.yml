@@ -1,7 +1,8 @@
 name: Copilot CodeQL Security Analysis
 
 # This workflow runs daily to perform CodeQL security analysis on the codebase
-# It only runs when there are changes to source code (excludes tests, docs, and YAML files)
+# When scheduled: only runs when there are changes to source code (excludes tests, docs, and YAML files)
+# When manually triggered: always runs regardless of recent code changes
 # Generates a comprehensive alert report organized by severity
 
 on:
@@ -32,6 +33,13 @@ jobs:
       - name: Check for source code changes in last 24 hours
         id: check
         run: |
+          # If manually triggered, always run the analysis
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "Workflow manually triggered - running CodeQL analysis"
+            echo "should_run=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
           # Get commits from last 24 hours
           SINCE_DATE=$(date -u -d '24 hours ago' '+%Y-%m-%d %H:%M:%S')
           echo "Checking commits since: $SINCE_DATE"
@@ -48,7 +56,7 @@ jobs:
           echo "Files changed in last 24 hours:"
           echo "$CHANGED_FILES"
           
-          # Filter for source code files (exclude L1/L2/L3 tests, docs, YAML files)
+          # Filter for source code files (exclude L1, L2, L3 tests, docs, YAML files)
           SOURCE_FILES=$(echo "$CHANGED_FILES" | grep -E '\.(c|cpp|h|hpp)$' | \
             grep -v -E '(evo_tools/L1Tests|evo_tools/L2Tests|evo_tools/droid|/test/|/tests/|/docs/|\.yml$|\.yaml$|\.md$|\.rst$|\.txt$)' || true)
           
