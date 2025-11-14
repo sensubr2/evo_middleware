@@ -14,3 +14,4 @@ This repository includes intelligent conditional workflow execution to optimize 
 
 - [Conditional Workflow Execution](./.github/CONDITIONAL_WORKFLOW_EXECUTION.md) - Smart workflow triggering details
 - [Workflow Analysis](./.github/README_WORKFLOW_ANALYSIS.md) - L3 failure analysis tools
+- [DocAgent](./.github/README_NIGHTLY_ANALYSIS.md) - Automated verification of L1/L3 test documentation
