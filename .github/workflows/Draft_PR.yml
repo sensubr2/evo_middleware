@@ -1,4 +1,4 @@
-name: Auto Draft Pull Requests
+name: PR AutoDraft
 on:
   pull_request:
     types: [opened, reopened]
@@ -34,3 +34,4 @@ jobs:
             } catch (e) {
               core.setFailed(`Failed to convert PR to draft. This is often due to the token not having 'write' permissions for pull requests. Please check repository or organization Actions settings. Error: ${e.message}`);
             }
+
