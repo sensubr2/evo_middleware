@@ -1,4 +1,4 @@
-name: Nightly CodeQL Security Analysis
+name: Copilot CodeQL Security Analysis
 
 # This workflow runs daily to perform CodeQL security analysis on the codebase
 # It only runs when there are changes to source code (excludes tests, docs, and YAML files)

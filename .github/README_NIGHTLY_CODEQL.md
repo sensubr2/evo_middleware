@@ -193,7 +193,7 @@ git log --since="$SINCE_DATE" --name-only --pretty=format: | sort -u | \
 
 ## Workflow File
 
-Located at: `.github/workflows/nightly_codeql.yml`
+Located at: `.github/workflows/copilot_night_codeQL`
 
 ## Requirements
 

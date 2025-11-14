@@ -111,7 +111,7 @@ curl -H "Authorization: token $GITHUB_TOKEN" \
 
 ## Files
 
-- **Workflow**: `.github/workflows/nightly_codeql.yml`
+- **Workflow**: `.github/workflows/copilot_night_codeQL`
 - **Documentation**: `.github/README_NIGHTLY_CODEQL.md`
 - **Quick Ref**: `.github/QUICK_REFERENCE_NIGHTLY_CODEQL.md` (this file)
 - **Reports**: `.github/nightly_analysis/codeql_report_*.md`
