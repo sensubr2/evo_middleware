@@ -6,7 +6,7 @@ name: Copilot CodeQL Security Analysis
 
 on:
   schedule:
-    # Run at 2:00 AM UTC every day (7:30 AM IST)
+    # Run at 12:00 AM UTC every day (5:30 AM IST)
     - cron: '0 2 * * *'
   workflow_dispatch:  # Allow manual triggering
 

@@ -15,7 +15,7 @@ A comprehensive, automated nightly CodeQL security analysis workflow with intell
 ### 📁 Deliverables
 
 **Workflow File:**
-- `.github/workflows/copilot_night_codeQL` - Main workflow with 3 jobs
+- `.github/workflows/copilot_night_codeQL.yml` - Main workflow with 3 jobs
   - Smart change detection
   - CodeQL C/C++ analysis
   - Alert report generation
@@ -180,7 +180,7 @@ Generated: YYYY-MM-DD HH:MM:SS IST
 
 **YAML Syntax:** ✅ Validated
 ```bash
-python3 -c "import yaml; yaml.safe_load(open('.github/workflows/copilot_night_codeQL'))"
+python3 -c "import yaml; yaml.safe_load(open('.github/workflows/copilot_night_codeQL.yml'))"
 # Result: Valid YAML
 ```
 
@@ -253,7 +253,7 @@ Works alongside existing workflows:
 ```
 .github/
 ├── workflows/
-│   └── copilot_night_codeQL           # Main workflow (11.3KB)
+│   └── copilot_night_codeQL.yml       # Main workflow (11.3KB)
 ├── nightly_analysis/
 │   └── codeql_report_YYYY-MM-DD.md    # Daily reports (auto-generated)
 ├── README_NIGHTLY_CODEQL.md           # Full documentation (8.7KB)
