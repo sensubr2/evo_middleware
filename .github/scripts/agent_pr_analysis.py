@@ -236,6 +236,109 @@ class PRAnalysisAgent:
         
         return categories
     
+    def extract_pr_purpose(self, pr: Dict) -> str:
+        """
+        Extract the purpose of a PR from its title and body.
+        Returns a concise summary of what the PR does.
+        """
+        title = pr.get('title', '')
+        body = pr.get('body', '') or ''
+        
+        # Use title as primary purpose
+        purpose = title
+        
+        # Limit length for table display
+        if len(purpose) > 100:
+            purpose = purpose[:97] + "..."
+        
+        return purpose
+    
+    def extract_pr_benefits(self, pr: Dict, file_categories: Dict[str, int]) -> str:
+        """
+        Extract benefits from PR based on title, body, and change types.
+        Returns point-wise benefits.
+        """
+        body = pr.get('body', '') or ''
+        title = pr.get('title', '').lower()
+        
+        benefits = []
+        
+        # Analyze based on change types
+        if file_categories['test'] > 0:
+            benefits.append("Improved test coverage")
+        
+        if file_categories['source'] > 0:
+            if 'fix' in title or 'bug' in title:
+                benefits.append("Bug fix")
+            elif 'feature' in title or 'add' in title:
+                benefits.append("New feature")
+            elif 'improve' in title or 'enhance' in title or 'optimize' in title:
+                benefits.append("Performance improvement")
+            elif 'refactor' in title:
+                benefits.append("Code quality improvement")
+            else:
+                benefits.append("Code enhancement")
+        
+        if file_categories['docs'] > 0:
+            benefits.append("Better documentation")
+        
+        if file_categories['yml'] > 0:
+            benefits.append("Workflow/config improvement")
+        
+        # Look for specific benefit keywords in body
+        if 'performance' in body.lower():
+            if "Performance improvement" not in benefits:
+                benefits.append("Performance improvement")
+        
+        if 'security' in body.lower() or 'vulnerability' in body.lower():
+            benefits.append("Security enhancement")
+        
+        # If no benefits identified, provide a generic one
+        if not benefits:
+            benefits.append("Code improvement")
+        
+        return "<br>".join([f"• {b}" for b in benefits[:3]])  # Limit to top 3
+    
+    def extract_pr_savings(self, pr: Dict, file_categories: Dict[str, int]) -> str:
+        """
+        Extract time/effort savings information from PR.
+        Returns point-wise savings.
+        """
+        body = pr.get('body', '') or ''
+        title = pr.get('title', '').lower()
+        
+        savings = []
+        
+        # Look for automation-related savings
+        if 'automat' in title or 'automat' in body.lower():
+            savings.append("Time saved via automation")
+        
+        # Test-related savings
+        if file_categories['test'] > 0:
+            savings.append("Reduced manual testing effort")
+        
+        # Bug fix savings
+        if 'fix' in title or 'bug' in title:
+            savings.append("Prevents future issues")
+        
+        # Documentation savings
+        if file_categories['docs'] > 0:
+            savings.append("Reduced onboarding time")
+        
+        # Refactoring/optimization savings
+        if 'refactor' in title or 'optimize' in title or 'improve' in title:
+            savings.append("Easier maintenance")
+        
+        # Workflow improvements
+        if file_categories['yml'] > 0 and ('ci' in title or 'workflow' in title):
+            savings.append("Faster CI/CD pipeline")
+        
+        # If no specific savings identified
+        if not savings:
+            savings.append("Code maintainability")
+        
+        return "<br>".join([f"• {s}" for s in savings[:3]])  # Limit to top 3
+    
     def analyze_prs(self, prs: List[Dict]) -> Dict:
         """Analyze all PRs and categorize them"""
         pr_by_creator = {
@@ -331,6 +434,45 @@ class PRAnalysisAgent:
                 displayed = "<br>".join(pr_links[:max_display])
                 return f"{displayed}<br>... (+{len(pr_links) - max_display} more)"
         
+        # Helper function to format purposes for each PR in a list
+        def format_pr_purposes(pr_list, max_display=10):
+            if not pr_list:
+                return "None"
+            purposes = []
+            for i, pr_data in enumerate(pr_list):
+                if i >= max_display:
+                    purposes.append(f"... (+{len(pr_list) - max_display} more)")
+                    break
+                purpose = self.extract_pr_purpose(pr_data['pr'])
+                purposes.append(f"{i+1}. {purpose}")
+            return "<br>".join(purposes)
+        
+        # Helper function to format benefits for each PR in a list
+        def format_pr_benefits(pr_list, max_display=10):
+            if not pr_list:
+                return "None"
+            benefits_list = []
+            for i, pr_data in enumerate(pr_list):
+                if i >= max_display:
+                    benefits_list.append(f"... (+{len(pr_list) - max_display} more)")
+                    break
+                benefits = self.extract_pr_benefits(pr_data['pr'], pr_data['file_categories'])
+                benefits_list.append(f"**PR #{pr_data['pr']['number']}:**<br>{benefits}")
+            return "<br><br>".join(benefits_list)
+        
+        # Helper function to format savings for each PR in a list
+        def format_pr_savings(pr_list, max_display=10):
+            if not pr_list:
+                return "None"
+            savings_list = []
+            for i, pr_data in enumerate(pr_list):
+                if i >= max_display:
+                    savings_list.append(f"... (+{len(pr_list) - max_display} more)")
+                    break
+                savings = self.extract_pr_savings(pr_data['pr'], pr_data['file_categories'])
+                savings_list.append(f"**PR #{pr_data['pr']['number']}:**<br>{savings}")
+            return "<br><br>".join(savings_list)
+        
         report = f"""# PR Checkin Summary Report
 
 **Analysis Period:** {period}  
@@ -351,12 +493,12 @@ class PRAnalysisAgent:
 
 This table shows how PRs are distributed based on who created them and whether Copilot was involved.
 
-| Creator Type | Count | Percentage | PR Links |
-|-------------|-------|------------|----------|
-| **Copilot Agent Created** | {len(pr_by_creator['copilot_agent'])} | {(len(pr_by_creator['copilot_agent']) / total_prs * 100) if total_prs > 0 else 0:.2f}% | {format_pr_links(pr_by_creator['copilot_agent'])} |
-| **User Created** | {len(pr_by_creator['user_created'])} | {(len(pr_by_creator['user_created']) / total_prs * 100) if total_prs > 0 else 0:.2f}% | {format_pr_links(pr_by_creator['user_created'])} |
-| **Copilot Conversed** | {len(pr_by_creator['copilot_conversed'])} | {(len(pr_by_creator['copilot_conversed']) / total_prs * 100) if total_prs > 0 else 0:.2f}% | {format_pr_links(pr_by_creator['copilot_conversed'])} |
-| **TOTAL** | **{total_prs}** | **100.00%** | |
+| Creator Type | Count | Percentage | PR Links | Purpose | Benefits | Savings |
+|-------------|-------|------------|----------|---------|----------|---------|
+| **Copilot Agent Created** | {len(pr_by_creator['copilot_agent'])} | {(len(pr_by_creator['copilot_agent']) / total_prs * 100) if total_prs > 0 else 0:.2f}% | {format_pr_links(pr_by_creator['copilot_agent'])} | {format_pr_purposes(pr_by_creator['copilot_agent'])} | {format_pr_benefits(pr_by_creator['copilot_agent'])} | {format_pr_savings(pr_by_creator['copilot_agent'])} |
+| **User Created** | {len(pr_by_creator['user_created'])} | {(len(pr_by_creator['user_created']) / total_prs * 100) if total_prs > 0 else 0:.2f}% | {format_pr_links(pr_by_creator['user_created'])} | {format_pr_purposes(pr_by_creator['user_created'])} | {format_pr_benefits(pr_by_creator['user_created'])} | {format_pr_savings(pr_by_creator['user_created'])} |
+| **Copilot Conversed** | {len(pr_by_creator['copilot_conversed'])} | {(len(pr_by_creator['copilot_conversed']) / total_prs * 100) if total_prs > 0 else 0:.2f}% | {format_pr_links(pr_by_creator['copilot_conversed'])} | {format_pr_purposes(pr_by_creator['copilot_conversed'])} | {format_pr_benefits(pr_by_creator['copilot_conversed'])} | {format_pr_savings(pr_by_creator['copilot_conversed'])} |
+| **TOTAL** | **{total_prs}** | **100.00%** | | | | |
 
 ---
 
