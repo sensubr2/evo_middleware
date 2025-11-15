@@ -1,14 +1,27 @@
-name: Agent overnight doc generation
+name: Agent doc generation
 
-# This workflow runs daily at 8 PM IST to check merged PRs from the last 24 hours.
+# This workflow runs daily at 3:00 AM IST to check merged PRs from the last 24 hours (8 PM to 8 PM IST).
 # It verifies documentation presence and format for L1/L3 test changes.
 # See: .github/README_NIGHTLY_ANALYSIS.md for details
 
 on:
   schedule:
-    # Run at 8 PM IST (2:30 PM UTC) every day
-    - cron: '30 14 * * *'
+    # Run at 3:00 AM IST (9:30 PM UTC previous day) every day
+    - cron: '30 21 * * *'
   workflow_dispatch:  # Allow manual triggering
+    inputs:
+      period:
+        description: 'Analysis time period'
+        required: false
+        type: choice
+        options:
+          - '1day'
+          - '1week'
+          - '1month'
+          - '3months'
+          - '6months'
+          - '1year'
+        default: '1day'
 
 permissions:
   contents: write  # For committing documentation updates
@@ -43,7 +56,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          python .github/scripts/analyze_merged_prs.py
+          # Use input period if provided, otherwise default to 1day for scheduled runs
+          PERIOD="${{ inputs.period || '1day' }}"
+          python .github/scripts/analyze_merged_prs.py --period "$PERIOD"
 
       - name: Configure Git
         if: always()

@@ -1,0 +1,6 @@
+# Ignore individual report files (keep README.md)
+pr_analysis_*.md
+
+# But don't ignore README or template files
+!README.md
+!*_template.md

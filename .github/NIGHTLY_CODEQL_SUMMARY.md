@@ -234,7 +234,7 @@ python3 -c "import yaml; yaml.safe_load(open('.github/workflows/copilot_night_co
 ### 🔄 Integration
 
 Works alongside existing workflows:
-- **DocAgent** (`agent_overnight_doc_generation.yml`) - Documentation verification
+- **DocAgent** (`agent_doc_generation.yml`) - Documentation verification
 - **Cppcheck** (`Cppcheck.yml`) - Static code analysis
 - **L1/L2/L3 Tests** - Functional testing
 

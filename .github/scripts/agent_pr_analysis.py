@@ -1,0 +1,510 @@
+#!/usr/bin/env python3
+"""
+PR Analysis Agent - PR Checkin Summary Report
+Analyzes PRs merged in a specified time period and categorizes them by:
+1. Creator type: Copilot agent created, User created, Copilot conversed
+2. Change type: Test, Source code, Docs, YMLs
+Generates percentage-based analysis tables.
+"""
+
+import os
+import sys
+import argparse
+import requests
+from datetime import datetime, timedelta
+import pytz
+from typing import List, Dict, Tuple
+from collections import defaultdict
+
+
+class PRAnalysisAgent:
+    """Analyzes PR check-in patterns and generates summary reports"""
+    
+    def __init__(self, repo_owner: str, repo_name: str, github_token: str):
+        self.repo_owner = repo_owner
+        self.repo_name = repo_name
+        self.github_token = github_token
+        self.api_base = "https://api.github.com"
+        self.headers = {
+            "Authorization": f"token {github_token}",
+            "Accept": "application/vnd.github.v3+json"
+        }
+    
+    def parse_time_period(self, period: str) -> timedelta:
+        """Convert period string to timedelta"""
+        period_map = {
+            "1day": timedelta(days=1),
+            "1week": timedelta(days=7),
+            "1month": timedelta(days=30),
+            "3months": timedelta(days=90),
+            "6months": timedelta(days=180),
+            "1year": timedelta(days=365),
+        }
+        
+        period_key = period.replace(" ", "").lower()
+        if period_key not in period_map:
+            raise ValueError(f"Invalid period: {period}. Use: 1day, 1week, 1month, 3months, 6months, or 1year")
+        
+        return period_map[period_key]
+    
+    def get_time_range(self, period: str) -> Tuple[datetime, datetime]:
+        """Get time range for analysis, aligned to 8PM IST window"""
+        ist = pytz.timezone('Asia/Kolkata')
+        now = datetime.now(ist)
+        delta = self.parse_time_period(period)
+
+        # Align end_time to the most recent 8PM IST
+        aligned_end = now.replace(hour=20, minute=0, second=0, microsecond=0)
+        if now.hour < 20:
+            aligned_end = aligned_end - timedelta(days=1)
+
+        aligned_start = aligned_end - delta
+        return aligned_start, aligned_end
+    
+    def fetch_all_prs(self, start_time: datetime, end_time: datetime) -> List[Dict]:
+        """
+        Fetch all merged PRs in the given time range using the GitHub Search API.
+        This is more efficient than fetching all closed PRs and filtering by merged_at.
+        """
+        all_prs = []
+        url = f"{self.api_base}/search/issues"
+        # Format datetimes as ISO 8601 dates (YYYY-MM-DD)
+        start_str = start_time.strftime("%Y-%m-%d")
+        end_str = end_time.strftime("%Y-%m-%d")
+        query = (
+            f"repo:{self.repo_owner}/{self.repo_name} "
+            f"is:pr is:merged "
+            f"merged:>={start_str} merged:<={end_str}"
+        )
+        params = {
+            "q": query,
+            "sort": "updated",
+            "order": "desc",
+            "per_page": 100,
+        }
+        page = 1
+        while True:
+            try:
+                params["page"] = page
+                response = requests.get(url, headers=self.headers, params=params, timeout=30)
+                response.raise_for_status()
+                data = response.json()
+                items = data.get("items", [])
+                if not items:
+                    break
+                for item in items:
+                    # The search API returns less detail than the pulls API, so fetch full PR details if needed
+                    pr_number = item["number"]
+                    pr_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/pulls/{pr_number}"
+                    try:
+                        pr_resp = requests.get(pr_url, headers=self.headers, timeout=30)
+                        pr_resp.raise_for_status()
+                        pr = pr_resp.json()
+                        # Double-check merged_at is in range (should always be true)
+                        if pr.get("merged_at"):
+                            merged_at = datetime.strptime(pr["merged_at"], "%Y-%m-%dT%H:%M:%SZ")
+                            merged_at = merged_at.replace(tzinfo=pytz.UTC).astimezone(pytz.timezone('Asia/Kolkata'))
+                            if start_time <= merged_at <= end_time:
+                                all_prs.append(pr)
+                    except requests.exceptions.RequestException as e:
+                        print(f"Error fetching PR details for PR #{pr_number}: {e}")
+                        continue
+                # Pagination: check if we've reached the last page
+                if len(items) < params["per_page"]:
+                    break
+                page += 1
+                # Safety limit
+                if page > 50:
+                    break
+            except requests.exceptions.RequestException as e:
+                print(f"Error fetching PRs (page {page}): {e}")
+                break
+        return all_prs
+    
+    def get_pr_files(self, pr_number: int) -> List[Dict]:
+        """Get list of files changed in a PR"""
+        url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/pulls/{pr_number}/files"
+        params = {"per_page": 100}
+        
+        all_files = []
+        page = 1
+        
+        while True:
+            try:
+                params["page"] = page
+                response = requests.get(url, headers=self.headers, params=params, timeout=30)
+                response.raise_for_status()
+                
+                files = response.json()
+                if not files:
+                    break
+                
+                all_files.extend(files)
+                page += 1
+                
+                # Safety limit
+                if page > 10:
+                    break
+            except requests.exceptions.RequestException as e:
+                print(f"Error fetching files for PR #{pr_number} (page {page}): {e}")
+                break
+        
+        return all_files
+    
+    def get_pr_comments(self, pr_number: int) -> List[Dict]:
+        """Get comments on a PR to check for copilot conversation"""
+        url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/issues/{pr_number}/comments"
+        params = {"per_page": 100}
+        
+        try:
+            response = requests.get(url, headers=self.headers, params=params, timeout=30)
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            print(f"Error fetching comments for PR #{pr_number}: {e}")
+            return []
+    
+    def categorize_pr_by_creator(self, pr: Dict, comments: List[Dict]) -> str:
+        """
+        Categorize PR by creator type:
+        - copilot_agent: Created by copilot bot
+        - copilot_conversed: Created by user but has copilot comments/activity
+        - user_created: Created by user without copilot involvement
+        """
+        user_login = pr['user']['login'].lower()
+        
+        # Check if created by copilot agent
+        if 'copilot' in user_login or 'bot' in user_login:
+            return "copilot_agent"
+        
+        # Check commit authors in the PR
+        # Note: We'd need to fetch commits, but for simplicity checking user info
+        
+        # Check if copilot was involved in comments/reviews
+        has_copilot_activity = False
+        for comment in comments:
+            commenter = comment.get('user', {}).get('login', '').lower()
+            if 'copilot' in commenter or 'bot' in commenter:
+                has_copilot_activity = True
+                break
+        
+        if has_copilot_activity:
+            return "copilot_conversed"
+        
+        return "user_created"
+    
+    def categorize_pr_by_changes(self, files: List[Dict]) -> Dict[str, int]:
+        """
+        Categorize files by change type:
+        - test: Test files (L1Tests, L2Tests, droid, test directories)
+        - source: Source code files (.c, .cpp, .h, .hpp in main components)
+        - docs: Documentation files (.md, .rst, .txt, docs/)
+        - yml: Workflow and configuration files (.yml, .yaml)
+        """
+        categories = {
+            "test": 0,
+            "source": 0,
+            "docs": 0,
+            "yml": 0,
+        }
+        
+        for file in files:
+            filename = file["filename"]
+            
+            # YML/YAML files
+            if filename.endswith(('.yml', '.yaml')):
+                categories["yml"] += 1
+            # Test files
+            elif any(test_path in filename for test_path in 
+                    ["evo_tools/L1Tests/", "evo_tools/L2Tests/", "evo_tools/droid/",
+                     "/test/", "/tests/", "_test.c", "_test.cpp", "test_", "Test"]):
+                categories["test"] += 1
+            # Documentation files
+            elif (filename.endswith(('.md', '.rst', '.txt')) or 
+                  "/docs/" in filename or "/doc/" in filename or
+                  "README" in filename or "CHANGELOG" in filename):
+                categories["docs"] += 1
+            # Source code files in main components
+            elif (filename.endswith(('.c', '.cpp', '.h', '.hpp', '.cc', '.cxx')) and
+                  any(filename.startswith(comp + "/") for comp in 
+                      ["engine", "player", "network", "core", "xtv", "helper", 
+                       "security", "system", "metadata", "cmaf", "HAL", "Iris"])):
+                categories["source"] += 1
+            # Other source code files
+            elif filename.endswith(('.c', '.cpp', '.h', '.hpp', '.cc', '.cxx')):
+                categories["source"] += 1
+        
+        return categories
+    
+    def analyze_prs(self, prs: List[Dict]) -> Dict:
+        """Analyze all PRs and categorize them"""
+        pr_by_creator = {
+            "copilot_agent": [],
+            "copilot_conversed": [],
+            "user_created": []
+        }
+        
+        change_stats = {
+            "test": 0,
+            "source": 0,
+            "docs": 0,
+            "yml": 0,
+        }
+        
+        # Track PRs by change type (a PR can be in multiple categories)
+        pr_by_change_type = {
+            "test": [],
+            "source": [],
+            "docs": [],
+            "yml": [],
+        }
+        
+        total_files = 0
+        
+        print(f"Analyzing {len(prs)} PRs...")
+        
+        for idx, pr in enumerate(prs, 1):
+            try:
+                pr_number = pr['number']
+                print(f"[{idx}/{len(prs)}] Analyzing PR #{pr_number}: {pr['title'][:50]}...")
+                
+                # Get PR files
+                files = self.get_pr_files(pr_number)
+                
+                # Get PR comments
+                comments = self.get_pr_comments(pr_number)
+                
+                # Categorize by creator
+                creator_type = self.categorize_pr_by_creator(pr, comments)
+                
+                # Categorize by changes
+                file_categories = self.categorize_pr_by_changes(files)
+                
+                # Store PR data
+                pr_data = {
+                    'pr': pr,
+                    'creator_type': creator_type,
+                    'file_categories': file_categories,
+                    'total_files': len(files)
+                }
+                
+                pr_by_creator[creator_type].append(pr_data)
+                
+                # Accumulate change statistics and track PRs by change type
+                for category, count in file_categories.items():
+                    change_stats[category] += count
+                    # Add PR to change type category if it has files of that type
+                    if count > 0:
+                        pr_by_change_type[category].append(pr_data)
+                
+                total_files += len(files)
+                
+            except Exception as e:
+                print(f"Error analyzing PR #{pr.get('number', 'unknown')}: {e}")
+                continue
+        
+        return {
+            'pr_by_creator': pr_by_creator,
+            'pr_by_change_type': pr_by_change_type,
+            'change_stats': change_stats,
+            'total_files': total_files,
+            'total_prs': len(prs)
+        }
+    
+    def generate_report(self, analysis: Dict, start_time: datetime, end_time: datetime, period: str) -> str:
+        """Generate markdown report with tables and percentages"""
+        
+        pr_by_creator = analysis['pr_by_creator']
+        pr_by_change_type = analysis['pr_by_change_type']
+        change_stats = analysis['change_stats']
+        total_files = analysis['total_files']
+        total_prs = analysis['total_prs']
+        
+        # Helper function to format PR links
+        def format_pr_links(pr_list, max_display=10):
+            if not pr_list:
+                return "None"
+            pr_links = [f"[#{pr_data['pr']['number']}]({pr_data['pr']['html_url']})" for pr_data in pr_list]
+            if len(pr_links) <= max_display:
+                return ", ".join(pr_links)
+            else:
+                displayed = ", ".join(pr_links[:max_display])
+                return f"{displayed}, ... (+{len(pr_links) - max_display} more)"
+        
+        report = f"""# PR Checkin Summary Report
+
+**Analysis Period:** {period}  
+**Start Date:** {start_time.strftime('%Y-%m-%d %H:%M:%S IST')}  
+**End Date:** {end_time.strftime('%Y-%m-%d %H:%M:%S IST')}  
+**Generated:** {datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%Y-%m-%d %H:%M:%S IST')}
+
+---
+
+## Summary
+
+- **Total PRs Analyzed:** {total_prs}
+- **Total Files Changed:** {total_files}
+
+---
+
+## Table 1: PR Classification by Creator Type
+
+This table shows how PRs are distributed based on who created them and whether Copilot was involved.
+
+| Creator Type | Count | Percentage | PR Links |
+|-------------|-------|------------|----------|
+| **Copilot Agent Created** | {len(pr_by_creator['copilot_agent'])} | {(len(pr_by_creator['copilot_agent']) / total_prs * 100) if total_prs > 0 else 0:.2f}% | {format_pr_links(pr_by_creator['copilot_agent'])} |
+| **User Created** | {len(pr_by_creator['user_created'])} | {(len(pr_by_creator['user_created']) / total_prs * 100) if total_prs > 0 else 0:.2f}% | {format_pr_links(pr_by_creator['user_created'])} |
+| **Copilot Conversed** | {len(pr_by_creator['copilot_conversed'])} | {(len(pr_by_creator['copilot_conversed']) / total_prs * 100) if total_prs > 0 else 0:.2f}% | {format_pr_links(pr_by_creator['copilot_conversed'])} |
+| **TOTAL** | **{total_prs}** | **100.00%** | |
+
+---
+
+## Table 2: File Changes by Type
+
+This table shows the distribution of file changes across different categories. Note that PRs can appear in multiple categories if they contain multiple types of changes.
+
+| Change Type | Files Changed | Percentage | PR Count | PR Links |
+|------------|---------------|------------|----------|----------|
+| **Test Files** | {change_stats['test']} | {(change_stats['test'] / total_files * 100) if total_files > 0 else 0:.2f}% | {len(pr_by_change_type['test'])} | {format_pr_links(pr_by_change_type['test'])} |
+| **Source Code** | {change_stats['source']} | {(change_stats['source'] / total_files * 100) if total_files > 0 else 0:.2f}% | {len(pr_by_change_type['source'])} | {format_pr_links(pr_by_change_type['source'])} |
+| **Documentation** | {change_stats['docs']} | {(change_stats['docs'] / total_files * 100) if total_files > 0 else 0:.2f}% | {len(pr_by_change_type['docs'])} | {format_pr_links(pr_by_change_type['docs'])} |
+| **YAML/Config** | {change_stats['yml']} | {(change_stats['yml'] / total_files * 100) if total_files > 0 else 0:.2f}% | {len(pr_by_change_type['yml'])} | {format_pr_links(pr_by_change_type['yml'])} |
+| **TOTAL** | **{total_files}** | **100.00%** | | |
+
+---
+
+## Detailed PR List
+
+"""
+        
+        # Add detailed PR listings for each category
+        categories_display = [
+            ("copilot_agent", "Copilot Agent Created PRs"),
+            ("user_created", "User Created PRs"),
+            ("copilot_conversed", "Copilot Conversed PRs")
+        ]
+        
+        for category_key, category_title in categories_display:
+            prs_in_category = pr_by_creator[category_key]
+            
+            if not prs_in_category:
+                report += f"### {category_title}\n\nNo PRs in this category.\n\n"
+                continue
+            
+            report += f"### {category_title} ({len(prs_in_category)} PRs)\n\n"
+            
+            for pr_data in prs_in_category:
+                pr = pr_data['pr']
+                file_cats = pr_data['file_categories']
+                
+                report += f"#### PR #{pr['number']}: {pr['title']}\n\n"
+                report += f"- **Author:** @{pr['user']['login']}\n"
+                report += f"- **Merged:** {pr['merged_at']}\n"
+                report += f"- **Link:** {pr['html_url']}\n"
+                report += f"- **Files Changed:** {pr_data['total_files']}\n"
+                report += f"  - Tests: {file_cats['test']}, Source: {file_cats['source']}, "
+                report += f"Docs: {file_cats['docs']}, YAML: {file_cats['yml']}\n\n"
+        
+        return report
+    
+    def run_analysis(self, period: str, output_file: str = None):
+        """Main analysis workflow"""
+        try:
+            print("="*60)
+            print("PR Analysis Agent - Starting Analysis")
+            print("="*60)
+            
+            # Get time range
+            start_time, end_time = self.get_time_range(period)
+            print(f"Period: {period}")
+            print(f"Start: {start_time.strftime('%Y-%m-%d %H:%M:%S IST')}")
+            print(f"End: {end_time.strftime('%Y-%m-%d %H:%M:%S IST')}")
+            print()
+            
+            # Fetch PRs
+            print("Fetching merged PRs...")
+            prs = self.fetch_all_prs(start_time, end_time)
+            print(f"Found {len(prs)} merged PRs\n")
+            
+            if not prs:
+                print("No PRs found in the specified time range.")
+                return
+            
+            # Analyze PRs
+            analysis = self.analyze_prs(prs)
+            
+            # Generate report
+            print("\nGenerating report...")
+            report = self.generate_report(analysis, start_time, end_time, period)
+            
+            # Save report
+            if not output_file:
+                report_dir = ".github/pr_analysis"
+                os.makedirs(report_dir, exist_ok=True)
+                timestamp = datetime.now(pytz.UTC).strftime("%Y%m%d_%H%M%S")
+                output_file = f"{report_dir}/pr_analysis_{period}_{timestamp}_UTC.md"
+            
+            with open(output_file, "w") as f:
+                f.write(report)
+            
+            print(f"Report saved to: {output_file}")
+            
+            # Print summary
+            print(f"\n{'='*60}")
+            print("Analysis Complete")
+            print("="*60)
+            print(f"Total PRs: {analysis['total_prs']}")
+            print(f"  - Copilot Agent: {len(analysis['pr_by_creator']['copilot_agent'])}")
+            print(f"  - User Created: {len(analysis['pr_by_creator']['user_created'])}")
+            print(f"  - Copilot Conversed: {len(analysis['pr_by_creator']['copilot_conversed'])}")
+            print(f"\nTotal Files Changed: {analysis['total_files']}")
+            print(f"  - Test: {analysis['change_stats']['test']}")
+            print(f"  - Source: {analysis['change_stats']['source']}")
+            print(f"  - Docs: {analysis['change_stats']['docs']}")
+            print(f"  - YAML: {analysis['change_stats']['yml']}")
+            print("="*60)
+            
+        except Exception as e:
+            print(f"Fatal error in analysis: {e}")
+            import traceback
+            traceback.print_exc()
+            sys.exit(1)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="PR Analysis Agent - Analyze PR check-ins and generate summary report"
+    )
+    parser.add_argument(
+        "--period",
+        type=str,
+        required=True,
+        choices=["1day", "1week", "1month", "3months", "6months", "1year"],
+        help="Time period for analysis"
+    )
+    parser.add_argument(
+        "--output",
+        type=str,
+        help="Output file path (optional, defaults to .github/pr_analysis/)"
+    )
+    
+    args = parser.parse_args()
+    
+    # Get environment variables
+    repo_full_name = os.environ.get("GITHUB_REPOSITORY", "synamedia-evo-sw/evo_middleware")
+    github_token = os.environ.get("GITHUB_TOKEN")
+    
+    if not github_token:
+        print("Error: GITHUB_TOKEN environment variable not set")
+        sys.exit(1)
+    
+    repo_owner, repo_name = repo_full_name.split("/")
+    
+    # Run analysis
+    agent = PRAnalysisAgent(repo_owner, repo_name, github_token)
+    agent.run_analysis(args.period, args.output)
+
+
+if __name__ == "__main__":
+    main()

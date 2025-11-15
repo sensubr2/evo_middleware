@@ -2,15 +2,22 @@ name: Agent evpl3 reportcheck
 
 on:
   schedule:
-   # Run daily at 6:00 AM IST (00:30 UTC)
-   - cron: '30 0 * * *'
+   # Run daily at 4:30 AM IST (11:00 PM UTC previous day)
+   - cron: '0 23 * * *'
   workflow_dispatch:
     inputs:
-      days:
-        description: 'Number of days to analyze'
+      period:
+        description: 'Analysis time period'
         required: false
-        default: '6'
-        type: string
+        type: choice
+        options:
+          - '1day'
+          - '1week'
+          - '1month'
+          - '3months'
+          - '6months'
+          - '1year'
+        default: '1week'
 
 permissions:
   contents: read
@@ -39,8 +46,36 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
+          # Map period to days (default to 1 day for scheduled runs)
+          PERIOD="${{ inputs.period || '1day' }}"
+          case "$PERIOD" in
+            "1day")
+              DAYS=1
+              ;;
+            "1week")
+              DAYS=7
+              ;;
+            "1month")
+              DAYS=30
+              ;;
+            "3months")
+              DAYS=90
+              ;;
+            "6months")
+              DAYS=180
+              ;;
+            "1year")
+              DAYS=365
+              ;;
+            *)
+              DAYS=1
+              ;;
+          esac
+          
+          echo "Analyzing period: $PERIOD (${DAYS} days)"
+          
           python3 .github/scripts/analyze_l3_workflow_failures.py \
-            --days ${{ inputs.days || '6' }} \
+            --days $DAYS \
             --output l3_failure_report_$(date +%Y%m%d).md
       
       - name: Display Report Summary

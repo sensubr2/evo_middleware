@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
 DocAgent - Documentation Verification Script
-Checks merged PRs from the last 24 hours (8 PM IST to 8 PM IST)
+Checks merged PRs from a specified time period (default: last 24 hours, 8 PM IST to 8 PM IST)
 and verifies documentation presence and format for L1/L3 test changes.
 """
 
 import os
 import sys
 import re
+import argparse
 import requests
 from datetime import datetime, timedelta
 import pytz
@@ -27,8 +28,8 @@ class DocAgent:
             "Accept": "application/vnd.github.v3+json"
         }
         
-    def get_ist_time_range(self) -> tuple:
-        """Get time range for last 24 hours (8 PM IST to 8 PM IST)"""
+    def get_ist_time_range(self, period: str = '1day') -> tuple:
+        """Get time range based on period (8 PM IST to 8 PM IST)"""
         ist = pytz.timezone('Asia/Kolkata')
         now_ist = datetime.now(ist)
         
@@ -39,8 +40,23 @@ class DocAgent:
         if now_ist.hour < 20:
             end_time = end_time - timedelta(days=1)
         
-        # Start time is 24 hours before end time
-        start_time = end_time - timedelta(days=1)
+        # Calculate start time based on period
+        period_map = {
+            "1day": timedelta(days=1),
+            "1week": timedelta(days=7),
+            "1month": timedelta(days=30),
+            "3months": timedelta(days=90),
+            "6months": timedelta(days=180),
+            "1year": timedelta(days=365),
+        }
+        
+        period_key = period.replace(" ", "").lower()
+        if period_key not in period_map:
+            print(f"Warning: Invalid period '{period}', defaulting to 1day")
+            period_key = "1day"
+        
+        delta = period_map[period_key]
+        start_time = end_time - delta
         
         return start_time, end_time
     
@@ -395,13 +411,13 @@ class DocAgent:
         
         return report
     
-    def run_verification(self):
+    def run_verification(self, period: str = '1day'):
         """Main verification workflow"""
         try:
             print("Starting DocAgent verification...")
             
             # Get time range
-            start_time, end_time = self.get_ist_time_range()
+            start_time, end_time = self.get_ist_time_range(period)
             print(f"Analysis period: {start_time} to {end_time}")
             
             # Fetch merged PRs
@@ -529,6 +545,19 @@ Common documentation locations for source code changes:
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="DocAgent - Documentation Verification Script"
+    )
+    parser.add_argument(
+        "--period",
+        type=str,
+        default="1day",
+        choices=["1day", "1week", "1month", "3months", "6months", "1year"],
+        help="Time period for analysis (default: 1day)"
+    )
+    
+    args = parser.parse_args()
+    
     # Get environment variables
     repo_full_name = os.environ.get("GITHUB_REPOSITORY", "synamedia-evo-sw/evo_middleware")
     github_token = os.environ.get("GITHUB_TOKEN")
@@ -541,7 +570,7 @@ def main():
     
     # Run verification
     agent = DocAgent(repo_owner, repo_name, github_token)
-    agent.run_verification()
+    agent.run_verification(args.period)
 
 
 if __name__ == "__main__":

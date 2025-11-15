@@ -99,7 +99,7 @@ Located at: `.github/nightly_analysis/docagent_report_YYYY-MM-DD.md`
 
 ## Workflow File
 
-Located at: `.github/workflows/agent_overnight_doc_generation.yml`
+Located at: `.github/workflows/agent_doc_generation.yml`
 
 Renamed to: **DocAgent**
 

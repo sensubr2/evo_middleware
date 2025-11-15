@@ -238,7 +238,7 @@ permissions:
 ## Integration with Existing Workflows
 
 This workflow complements:
-- **DocAgent** (`agent_overnight_doc_generation.yml`) - Documentation verification
+- **DocAgent** (`agent_doc_generation.yml`) - Documentation verification
 - **Cppcheck** (`Cppcheck.yml`) - Static code analysis
 - **L1/L2/L3 Tests** - Functional testing workflows
 

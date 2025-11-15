@@ -8,9 +8,22 @@ name: Agent CodeQL alert
 
 on:
   schedule:
-    # Run at 12:00 AM UTC every day (5:30 AM IST)
-    - cron: '0 2 * * *'
+    # Run at 3:30 AM IST (10:00 PM UTC previous day) every day
+    - cron: '0 22 * * *'
   workflow_dispatch:  # Allow manual triggering
+    inputs:
+      period:
+        description: 'Analysis time period'
+        required: false
+        type: choice
+        options:
+          - '1day'
+          - '1week'
+          - '1month'
+          - '3months'
+          - '6months'
+          - '1year'
+        default: '1day'
 
 permissions:
   contents: read
@@ -33,7 +46,7 @@ jobs:
         with:
           fetch-depth: 0  # Need history to check changes
 
-      - name: Check for source code changes in last 24 hours
+      - name: Check for source code changes based on period
         id: check
         run: |
           # If manually triggered, always run the analysis
@@ -43,26 +56,52 @@ jobs:
             exit 0
           fi
           
-          # Get commits from last 24 hours
-          SINCE_DATE=$(date -u -d '24 hours ago' '+%Y-%m-%d %H:%M:%S')
-          echo "Checking commits since: $SINCE_DATE"
+          # Calculate time period for scheduled runs (default to 1 day)
+          PERIOD="${{ inputs.period || '1day' }}"
+          case "$PERIOD" in
+            "1day")
+              HOURS_AGO=24
+              ;;
+            "1week")
+              HOURS_AGO=168
+              ;;
+            "1month")
+              HOURS_AGO=720
+              ;;
+            "3months")
+              HOURS_AGO=2160
+              ;;
+            "6months")
+              HOURS_AGO=4320
+              ;;
+            "1year")
+              HOURS_AGO=8760
+              ;;
+            *)
+              HOURS_AGO=24
+              ;;
+          esac
           
-          # Get PRs merged in last 24 hours
+          # Get commits from specified period
+          SINCE_DATE=$(date -u -d "$HOURS_AGO hours ago" '+%Y-%m-%d %H:%M:%S')
+          echo "Checking commits since: $SINCE_DATE (period: $PERIOD)"
+          
+          # Get PRs merged in the period
           PRS=$(git log --since="$SINCE_DATE" --merges --pretty=format:"%s" | grep -oP '#\d+' | sort -u | tr '\n' ',' || echo "none")
           echo "prs_analyzed=${PRS}" >> $GITHUB_OUTPUT
           echo "PRs analyzed: $PRS"
           
-          # Get changed files in last 24 hours
+          # Get changed files in the period
           CHANGED_FILES=$(git log --since="$SINCE_DATE" --name-only --pretty=format: | sort -u)
           
           if [ -z "$CHANGED_FILES" ]; then
-            echo "No commits in the last 24 hours"
+            echo "No commits in the specified period"
             echo "should_run=false" >> $GITHUB_OUTPUT
             echo "all_changes=none" >> $GITHUB_OUTPUT
             exit 0
           fi
           
-          echo "Files changed in last 24 hours:"
+          echo "Files changed in period:"
           echo "$CHANGED_FILES"
           
           # Save all changed files for reporting
