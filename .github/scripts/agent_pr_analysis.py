@@ -199,7 +199,7 @@ class PRAnalysisAgent:
         - test: Test files (L1Tests, L2Tests, droid, test directories)
         - source: Source code files (.c, .cpp, .h, .hpp in main components)
         - docs: Documentation files (.md, .rst, .txt, docs/)
-        - yml: Workflow and configuration files (.yml, .yaml)
+        - yml: Workflow and configuration files (.yml, .yaml, .github/ files)
         """
         categories = {
             "test": 0,
@@ -211,8 +211,8 @@ class PRAnalysisAgent:
         for file in files:
             filename = file["filename"]
             
-            # YML/YAML files
-            if filename.endswith(('.yml', '.yaml')):
+            # YML/YAML files and .github files
+            if filename.endswith(('.yml', '.yaml')) or filename.startswith('.github/'):
                 categories["yml"] += 1
             # Test files
             elif any(test_path in filename for test_path in 
@@ -320,16 +320,16 @@ class PRAnalysisAgent:
         total_files = analysis['total_files']
         total_prs = analysis['total_prs']
         
-        # Helper function to format PR links
+        # Helper function to format PR links with numbering and title
         def format_pr_links(pr_list, max_display=10):
             if not pr_list:
                 return "None"
-            pr_links = [f"[#{pr_data['pr']['number']}]({pr_data['pr']['html_url']})" for pr_data in pr_list]
+            pr_links = [f"{i+1}. [#{pr_data['pr']['number']}]({pr_data['pr']['html_url']}): {pr_data['pr']['title']}" for i, pr_data in enumerate(pr_list)]
             if len(pr_links) <= max_display:
-                return ", ".join(pr_links)
+                return "<br>".join(pr_links)
             else:
-                displayed = ", ".join(pr_links[:max_display])
-                return f"{displayed}, ... (+{len(pr_links) - max_display} more)"
+                displayed = "<br>".join(pr_links[:max_display])
+                return f"{displayed}<br>... (+{len(pr_links) - max_display} more)"
         
         report = f"""# PR Checkin Summary Report
 
@@ -347,7 +347,7 @@ class PRAnalysisAgent:
 
 ---
 
-## Table 1: PR Classification by Creator Type
+## Creator Summary
 
 This table shows how PRs are distributed based on who created them and whether Copilot was involved.
 
@@ -360,7 +360,7 @@ This table shows how PRs are distributed based on who created them and whether C
 
 ---
 
-## Table 2: File Changes by Type
+## Changes Summary
 
 This table shows the distribution of file changes across different categories. Note that PRs can appear in multiple categories if they contain multiple types of changes.
 
@@ -378,33 +378,44 @@ This table shows the distribution of file changes across different categories. N
 
 """
         
-        # Add detailed PR listings for each category
-        categories_display = [
-            ("copilot_agent", "Copilot Agent Created PRs"),
-            ("user_created", "User Created PRs"),
-            ("copilot_conversed", "Copilot Conversed PRs")
-        ]
-        
-        for category_key, category_title in categories_display:
-            prs_in_category = pr_by_creator[category_key]
+        # Create a comprehensive table with all PR details
+        if prs_in_category := pr_by_creator['copilot_agent'] + pr_by_creator['user_created'] + pr_by_creator['copilot_conversed']:
+            report += "| # | PR | Title | Author | Creator Type | Merged Date | Files | Test | Source | Docs | YAML |\n"
+            report += "|---|----|----|--------|--------------|-------------|-------|------|--------|------|------|\n"
             
-            if not prs_in_category:
-                report += f"### {category_title}\n\nNo PRs in this category.\n\n"
-                continue
+            # Sort by PR number
+            sorted_prs = sorted(prs_in_category, key=lambda x: x['pr']['number'])
             
-            report += f"### {category_title} ({len(prs_in_category)} PRs)\n\n"
-            
-            for pr_data in prs_in_category:
+            for idx, pr_data in enumerate(sorted_prs, 1):
                 pr = pr_data['pr']
                 file_cats = pr_data['file_categories']
+                creator_type = pr_data['creator_type']
                 
-                report += f"#### PR #{pr['number']}: {pr['title']}\n\n"
-                report += f"- **Author:** @{pr['user']['login']}\n"
-                report += f"- **Merged:** {pr['merged_at']}\n"
-                report += f"- **Link:** {pr['html_url']}\n"
-                report += f"- **Files Changed:** {pr_data['total_files']}\n"
-                report += f"  - Tests: {file_cats['test']}, Source: {file_cats['source']}, "
-                report += f"Docs: {file_cats['docs']}, YAML: {file_cats['yml']}\n\n"
+                # Format creator type for display
+                creator_display = {
+                    'copilot_agent': 'Copilot Agent',
+                    'copilot_conversed': 'Copilot Conversed',
+                    'user_created': 'User Created'
+                }.get(creator_type, creator_type)
+                
+                # Parse merged date to display format
+                merged_date = pr.get('merged_at', 'N/A')
+                if merged_date != 'N/A':
+                    try:
+                        from datetime import datetime
+                        dt = datetime.strptime(merged_date, "%Y-%m-%dT%H:%M:%SZ")
+                        merged_date = dt.strftime("%Y-%m-%d")
+                    except:
+                        pass
+                
+                # Escape pipe characters in title
+                title = pr['title'].replace('|', '\\|')
+                
+                report += f"| {idx} | [#{pr['number']}]({pr['html_url']}) | {title} | @{pr['user']['login']} | {creator_display} | {merged_date} | {pr_data['total_files']} | {file_cats['test']} | {file_cats['source']} | {file_cats['docs']} | {file_cats['yml']} |\n"
+        else:
+            report += "\nNo PRs found.\n"
+        
+        report += "\n"
         
         return report
     

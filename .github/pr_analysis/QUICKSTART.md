@@ -6,6 +6,7 @@ The **agent_pr_analysis** workflow analyzes your repository's Pull Request activ
 - How PRs are distributed between Copilot-created, user-created, and copilot-conversed
 - What types of files are being changed (tests, source code, docs, configs)
 - Percentage breakdowns for easy trend analysis
+- Comprehensive detailed PR list with all PR information in a single table
 
 ## How to Run
 
@@ -32,25 +33,33 @@ python .github/scripts/agent_pr_analysis.py --period 1week
 
 ## Understanding Your Report
 
-### Table 1: Who Created the PRs?
+### Creator Summary: Who Created the PRs?
 
 ```
-| Creator Type          | Count | Percentage |
-|-----------------------|-------|------------|
-| Copilot Agent Created |   5   |   25.00%   |  ← PRs by GitHub Copilot
-| User Created          |  12   |   60.00%   |  ← PRs by humans
-| Copilot Conversed     |   3   |   15.00%   |  ← PRs with Copilot help
+| Creator Type          | Count | Percentage | PR Links        |
+|-----------------------|-------|------------|-----------------|
+| Copilot Agent Created |   5   |   25.00%   | 1. [#123](...)  |  ← PRs by GitHub Copilot
+| User Created          |  12   |   60.00%   | 1. [#124](...)  |  ← PRs by humans
+| Copilot Conversed     |   3   |   15.00%   | 1. [#125](...)  |  ← PRs with Copilot help
 ```
 
-### Table 2: What Was Changed?
+### Changes Summary: What Was Changed?
 
 ```
-| Change Type      | Files | Percentage |
-|------------------|-------|------------|
-| Test Files       |  150  |   40.00%   |  ← Test code changes
-| Source Code      |  180  |   48.00%   |  ← Production code
-| Documentation    |   30  |    8.00%   |  ← Docs updates
-| YAML/Config      |   15  |    4.00%   |  ← Workflow changes
+| Change Type      | Files | Percentage | PR Count | PR Links        |
+|------------------|-------|------------|----------|-----------------|
+| Test Files       |  150  |   40.00%   |    15    | 1. [#123](...)  |  ← Test code changes
+| Source Code      |  180  |   48.00%   |    18    | 1. [#124](...)  |  ← Production code
+| Documentation    |   30  |    8.00%   |     8    | 1. [#125](...)  |  ← Docs updates
+| YAML/Config      |   15  |    4.00%   |     5    | 1. [#126](...)  |  ← Workflow changes
+```
+
+### Detailed PR List: Complete Information
+
+```
+| # | PR | Title | Author | Creator Type | Merged Date | Files | Test | Source | Docs | YAML |
+|---|----|----|--------|--------------|-------------|-------|------|--------|------|------|
+| 1 | [#123](...) | Add feature X | @user1 | Copilot Agent | 2025-11-14 | 5 | 3 | 2 | 0 | 0 |
 ```
 
 ## Time Period Options
