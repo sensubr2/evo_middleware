@@ -402,10 +402,9 @@ This table shows the distribution of file changes across different categories. N
                 merged_date = pr.get('merged_at', 'N/A')
                 if merged_date != 'N/A':
                     try:
-                        from datetime import datetime
                         dt = datetime.strptime(merged_date, "%Y-%m-%dT%H:%M:%SZ")
                         merged_date = dt.strftime("%Y-%m-%d")
-                    except:
+                    except (ValueError, TypeError):
                         pass
                 
                 # Escape pipe characters in title
