@@ -18,9 +18,8 @@ The workflow checks commits from the last 24 hours and determines if CodeQL anal
 ### 2. **CodeQL Security Analysis**
 When source code changes are detected:
 - Initializes CodeQL for C/C++ language
-- Runs comprehensive security queries:
-  - `security-extended`: Extended security analysis
-  - `security-and-quality`: Code quality and security
+- Runs security and quality queries using the same configuration as codeql_checker tool in agent mode
+  - `security-and-quality`: Combined security and code quality analysis
 - Uses autobuild to compile the codebase
 - Uploads results to GitHub Security tab
 
@@ -57,7 +56,7 @@ Generates a comprehensive report with:
 
 **Configuration**:
 - **Language**: C/C++
-- **Queries**: `security-extended`, `security-and-quality`
+- **Queries**: `security-and-quality` (same as codeql_checker in agent mode)
 - **Build**: Autobuild (automatic compilation)
 - **Upload**: SARIF results to GitHub Security
 
@@ -239,7 +238,7 @@ permissions:
 ## Integration with Existing Workflows
 
 This workflow complements:
-- **DocAgent** (`nightly_pr_analysis.yml`) - Documentation verification
+- **DocAgent** (`agent_overnight_doc_generation.yml`) - Documentation verification
 - **Cppcheck** (`Cppcheck.yml`) - Static code analysis
 - **L1/L2/L3 Tests** - Functional testing workflows
 
@@ -263,23 +262,22 @@ Possible improvements:
 
 ## CodeQL Query Suites
 
-### security-extended
+### security-and-quality
+This is the standard query suite used by codeql_checker in agent mode and now in the nightly workflow for consistency.
+
 Includes:
-- Buffer overflows
+- Buffer overflows and memory corruption
 - SQL injection
 - Command injection
-- Path traversal
-- Use after free
-- Double free
+- Path traversal vulnerabilities
+- Use after free and double free
 - Memory leaks
-- And more...
-
-### security-and-quality
-Includes all security-extended queries plus:
 - Code quality issues
 - Maintainability problems
 - Best practice violations
 - Performance issues
+
+This comprehensive suite provides both security vulnerability detection and code quality analysis, ensuring consistent analysis between agent mode and nightly runs.
 
 ## Support
 

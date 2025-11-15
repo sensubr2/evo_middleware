@@ -109,7 +109,7 @@ We've included a workflow file that runs automatically:
 2. **On-Demand**: Can be triggered manually via workflow_dispatch
 3. **Output**: Generates report and uploads as artifact
 
-See `.github/workflows/l3_failure_analysis.yml`
+See `.github/workflows/agent_evpl3_reportcheck.yml`
 
 To enable:
 1. The workflow file is already in the repository

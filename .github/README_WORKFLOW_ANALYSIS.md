@@ -13,7 +13,7 @@ This directory contains tools for analyzing L3_DailyRun workflow failures.
 
 ### Workflows (`.github/workflows/`)
 
-- **`l3_failure_analysis.yml`** - Automated daily failure analysis workflow
+- **`agent_evpl3_reportcheck.yml`** - Automated daily failure analysis workflow
 
 ## 🚀 Quick Start
 

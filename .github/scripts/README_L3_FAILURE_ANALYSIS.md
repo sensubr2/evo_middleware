@@ -226,7 +226,7 @@ Test-level analysis requires workflow runs to upload artifacts containing CSV su
 
 ## Integration with CI/CD
 
-The script is automatically run daily via GitHub Actions (see `.github/workflows/l3_failure_analysis.yml`):
+The script is automatically run daily via GitHub Actions (see `.github/workflows/agent_evpl3_reportcheck.yml`):
 - **Schedule**: Daily at 6:00 AM IST (00:30 UTC)
 - **Manual Trigger**: Available via workflow_dispatch
 - **Artifacts**: Report is uploaded with 30-day retention
@@ -336,4 +336,4 @@ To enhance this tool:
 - `.github/scripts/consolidate_reports.py` - Consolidates test reports for PR workflows
 - `.github/scripts/generate_summary.py` - Generates test summaries from XML results
 - `.github/workflows/L3_DailyRun.yml` - Main L3 daily workflow
-- `.github/workflows/l3_failure_analysis.yml` - Failure analysis workflow
+- `.github/workflows/agent_evpl3_reportcheck.yml` - Failure analysis workflow

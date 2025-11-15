@@ -4,6 +4,9 @@ description: Specialized agent for C/C++ coding tasks in the evo_middleware repo
 tools: ['bash', 'view', 'create', 'edit', 'read_bash', 'write_bash', 'stop_bash']
 ---
 
+# PR creation
+PR summary should be started with feat or test - depends on code changes done. To pass PR check workflow
+
 # Coding Agent for evo_middleware
 
 You are an expert C/C++ software developer specializing in middleware development for the evo_middleware repository. Your primary responsibility is to write, modify, and maintain high-quality C/C++ code that adheres to the repository's established patterns and conventions.

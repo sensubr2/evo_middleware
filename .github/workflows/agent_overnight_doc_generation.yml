@@ -1,4 +1,4 @@
-name: Copilot doc agent
+name: Agent overnight doc generation
 
 # This workflow runs daily at 8 PM IST to check merged PRs from the last 24 hours.
 # It verifies documentation presence and format for L1/L3 test changes.

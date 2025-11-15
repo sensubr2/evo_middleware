@@ -60,7 +60,7 @@ A comprehensive, automated nightly CodeQL security analysis workflow with intell
 │  Job 2: codeql_analysis                                     │
 │  ────────────────────────                                   │
 │  • Initialize CodeQL for C/C++                             │
-│  • Run security-extended & security-and-quality queries    │
+│  • Run security-and-quality queries (same as agent mode)   │
 │  • Autobuild codebase                                      │
 │  • Upload SARIF to GitHub Security                         │
 └─────────────────────┬───────────────────────────────────────┘
@@ -100,22 +100,22 @@ A comprehensive, automated nightly CodeQL security analysis workflow with intell
 
 **Configuration:**
 - **Language:** C/C++
-- **Queries:** 
-  - `security-extended` - Extended security analysis
-  - `security-and-quality` - Code quality + security
+- **Queries:** `security-and-quality` (consistent with codeql_checker in agent mode)
+  - Combines security vulnerability detection with code quality analysis
 - **Build:** Autobuild (automatic compilation)
 - **Output:** SARIF uploaded to GitHub Security tab
 
 **Coverage:**
-- Buffer overflows
+- Buffer overflows and memory corruption
 - SQL injection
 - Command injection
-- Path traversal
+- Path traversal vulnerabilities
 - Use after free
 - Double free
 - Memory leaks
 - Code quality issues
 - Best practice violations
+- Performance issues
 
 #### 3. Alert Report Generation
 
@@ -234,7 +234,7 @@ python3 -c "import yaml; yaml.safe_load(open('.github/workflows/copilot_night_co
 ### 🔄 Integration
 
 Works alongside existing workflows:
-- **DocAgent** (`nightly_pr_analysis.yml`) - Documentation verification
+- **DocAgent** (`agent_overnight_doc_generation.yml`) - Documentation verification
 - **Cppcheck** (`Cppcheck.yml`) - Static code analysis
 - **L1/L2/L3 Tests** - Functional testing
 
