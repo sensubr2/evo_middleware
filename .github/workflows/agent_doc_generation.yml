@@ -41,16 +41,6 @@ jobs:
           fetch-depth: 0  # Need full history to track changes
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.11'
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install requests pytz
-
       - name: Run DocAgent verification
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -58,7 +48,7 @@ jobs:
         run: |
           # Use input period if provided, otherwise default to 1day for scheduled runs
           PERIOD="${{ inputs.period || '1day' }}"
-          python .github/scripts/analyze_merged_prs.py --period "$PERIOD"
+          python3 .github/scripts/analyze_merged_prs.py --period "$PERIOD"
 
       - name: Configure Git
         if: always()
