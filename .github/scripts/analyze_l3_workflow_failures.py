@@ -654,7 +654,61 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     report_lines.append(f"- **Intermittent Test Failures:** {total_intermittent_tests} (failed in <80% of runs)")
     report_lines.append("")
     
-    # Project-wise summary table
+    # Consolidated Executive Summary Table
+    report_lines.append("### Consolidated Project & Target Summary")
+    report_lines.append("")
+    report_lines.append("| Project | Target Type | Target Name | Failure Count | Total Runs | Failure Rate | Failure Type | Recent History | Status |")
+    report_lines.append("|---------|-------------|-------------|---------------|------------|--------------|--------------|----------------|--------|")
+    
+    # Calculate consolidated statistics per project and target type
+    # List each individual target/job
+    consolidated_data = []
+    for project in job_analysis.keys():
+        for target_type in job_analysis[project].keys():
+            jobs = job_analysis[project][target_type]
+            
+            # Add each job/target individually
+            for job in jobs:
+                # Get recent history for this specific job
+                if job.get("run_history"):
+                    recent = job["run_history"][:5]
+                    history_str = " → ".join([f"{r['status'][0]}" for r in recent])
+                else:
+                    history_str = "-"
+                
+                status_icon = "❌" if job["failure_count"] > 0 else "✅"
+                
+                consolidated_data.append({
+                    "project": project,
+                    "target_type": target_type,
+                    "target_name": job["job_name"],
+                    "failure_count": job["failure_count"],
+                    "total_runs": job["total_runs"],
+                    "failure_rate": job["failure_rate"],
+                    "failure_type": job.get("failure_type", "Unknown"),
+                    "recent_history": history_str,
+                    "is_continuous": job["is_continuous"],
+                    "status_icon": status_icon
+                })
+    
+    # Sort: Known projects alphabetically, then by target type, then by failure rate (highest first), Unknown last
+    consolidated_data.sort(key=lambda x: (
+        x["project"] == "Unknown",  # Unknown projects last
+        x["project"],
+        x["target_type"],
+        -x["failure_rate"]  # Higher failure rate first
+    ))
+    
+    for data in consolidated_data:
+        report_lines.append(
+            f"| {data['project']} | {data['target_type']} | {data['target_name']} | "
+            f"{data['failure_count']} | {data['total_runs']} | {data['failure_rate']:.1f}% | "
+            f"{data['failure_type']} | {data['recent_history']} | {data['status_icon']} |"
+        )
+    
+    report_lines.append("")
+    
+    # Project-wise summary table (keep for backward compatibility)
     report_lines.append("### Project-wise Failure Summary")
     report_lines.append("")
     report_lines.append("| Project | Jobs with Failures | Status |")
@@ -830,6 +884,21 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     
     # Add legend
     report_lines.append("## Legend")
+    report_lines.append("")
+    report_lines.append("### Consolidated Project & Target Summary Table")
+    report_lines.append("")
+    report_lines.append("The consolidated summary table lists all targets with failures, grouped by project and target type:")
+    report_lines.append("- **Project**: Project name (Tataplay, Bein, Beinc, Airtel, etc.)")
+    report_lines.append("- **Target Type**: Hardware (HW) or Virtual STB (vSTB)")
+    report_lines.append("- **Target Name**: Specific target/job name (e.g., Tataplay_HW_Target1, Bein_vSTB_leo)")
+    report_lines.append("- **Failure Count**: Number of times this target failed")
+    report_lines.append("- **Total Runs**: Total number of runs for this target")
+    report_lines.append("- **Failure Rate**: Percentage of runs that failed")
+    report_lines.append("- **Failure Type**: Build (compilation failed) or Tests (test execution failed)")
+    report_lines.append("- **Recent History**: Last 5 runs for this target from most recent to oldest (F=Failed, P=Passed)")
+    report_lines.append("- **Status**: ✅ (no failures) or ❌ (has failures)")
+    report_lines.append("")
+    report_lines.append("### Other Symbols")
     report_lines.append("")
     report_lines.append("- **F**: Failed")
     report_lines.append("- **P**: Passed")
