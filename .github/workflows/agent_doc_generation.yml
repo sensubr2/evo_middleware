@@ -39,31 +39,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0  # Need full history to track changes
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GEN_PAT }}
 
       - name: Run DocAgent verification
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           # Use input period if provided, otherwise default to 1day for scheduled runs
           PERIOD="${{ inputs.period || '1day' }}"
           python3 .github/scripts/analyze_merged_prs.py --period "$PERIOD"
-
-      - name: Configure Git
-        if: always()
-        run: |
-          git config --global user.name "GitHub Actions Bot"
-          git config --global user.email "actions@github.com"
-
-      - name: Commit documentation verification report
-        if: always()
-        run: |
-          git add .github/nightly_analysis/
-
-          if git diff --staged --quiet; then
-            echo "No changes to commit"
-          else
-            git commit -m "DocAgent report: $(date +'%Y-%m-%d')"
-            git push
-          fi
