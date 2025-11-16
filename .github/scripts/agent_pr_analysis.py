@@ -236,13 +236,15 @@ class PRAnalysisAgent:
         
         return categories
     
-    def extract_pr_purpose(self, pr: Dict) -> str:
+    def extract_pr_purpose(self, pr: Dict, comments: List[Dict] = None) -> str:
         """
-        Extract the purpose of a PR from its title and body.
+        Extract the purpose of a PR from its title, body, and comments.
         Returns a concise summary of what the PR does based on description.
+        Prioritizes 'Analysis' section if found in PR description or comments.
         """
         body = pr.get('body', '') or ''
         title = pr.get('title', '')
+        comments = comments or []
         
         # Try to extract purpose from PR description
         purpose = ""
@@ -250,10 +252,8 @@ class PRAnalysisAgent:
         # Look for common patterns in PR descriptions
         body_lower = body.lower()
         
-        # Check for sections like "Purpose:", "Description:", "What:", "Summary:" etc
-        for section_header in ['## purpose', '## description', '## what', '## summary', 
-                                '### purpose', '### description', '### what', '### summary',
-                                'purpose:', 'description:', 'what:', 'summary:']:
+        # First priority: Look for "Analysis" section (as mentioned in problem statement)
+        for section_header in ['## analysis', '### analysis', 'analysis:']:
             if section_header in body_lower:
                 idx = body_lower.find(section_header)
                 # Get text after the header
@@ -268,8 +268,55 @@ class PRAnalysisAgent:
                 purpose = body[start_idx:end_idx].strip()
                 # Clean up and take first line/sentence
                 purpose = purpose.split('\n')[0].strip()
+                # Remove bullet points if present
+                purpose = purpose.lstrip('-*•').strip()
                 if purpose:
                     break
+        
+        # If no Analysis section in PR body, check comments
+        if not purpose and comments:
+            for comment in comments:
+                comment_body = comment.get('body', '') or ''
+                comment_lower = comment_body.lower()
+                for section_header in ['## analysis', '### analysis', 'analysis:']:
+                    if section_header in comment_lower:
+                        idx = comment_lower.find(section_header)
+                        start_idx = idx + len(section_header)
+                        end_idx = comment_body.find('\n##', start_idx)
+                        if end_idx == -1:
+                            end_idx = comment_body.find('\n###', start_idx)
+                        if end_idx == -1:
+                            end_idx = start_idx + 200
+                        
+                        purpose = comment_body[start_idx:end_idx].strip()
+                        purpose = purpose.split('\n')[0].strip()
+                        purpose = purpose.lstrip('-*•').strip()
+                        if purpose:
+                            break
+                if purpose:
+                    break
+        
+        # Check for other sections like "Purpose:", "Description:", "What:", "Summary:" etc
+        if not purpose:
+            for section_header in ['## purpose', '## description', '## what', '## summary', 
+                                    '### purpose', '### description', '### what', '### summary',
+                                    'purpose:', 'description:', 'what:', 'summary:']:
+                if section_header in body_lower:
+                    idx = body_lower.find(section_header)
+                    # Get text after the header
+                    start_idx = idx + len(section_header)
+                    # Find the next section or take next 200 chars
+                    end_idx = body.find('\n##', start_idx)
+                    if end_idx == -1:
+                        end_idx = body.find('\n###', start_idx)
+                    if end_idx == -1:
+                        end_idx = start_idx + 200
+                    
+                    purpose = body[start_idx:end_idx].strip()
+                    # Clean up and take first line/sentence
+                    purpose = purpose.split('\n')[0].strip()
+                    if purpose:
+                        break
         
         # If no specific purpose section found, try first paragraph of body
         if not purpose and body:
@@ -291,19 +338,21 @@ class PRAnalysisAgent:
         
         return purpose
     
-    def extract_pr_benefits(self, pr: Dict, file_categories: Dict[str, int]) -> str:
+    def extract_pr_benefits(self, pr: Dict, file_categories: Dict[str, int], comments: List[Dict] = None) -> str:
         """
-        Extract benefits from PR based on title, body, and change types.
+        Extract benefits from PR based on title, body, comments, and change types.
         Returns point-wise benefits with specific details.
+        Prioritizes 'Analysis' and 'Implementation' sections if found.
         """
         body = pr.get('body', '') or ''
         title = pr.get('title', '').lower()
         body_lower = body.lower()
+        comments = comments or []
         
         benefits = []
         
-        # Look for Benefits section in PR description
-        for section_header in ['## benefits', '### benefits', 'benefits:']:
+        # First priority: Look for Analysis section
+        for section_header in ['## analysis', '### analysis', 'analysis:']:
             if section_header in body_lower:
                 idx = body_lower.find(section_header)
                 start_idx = idx + len(section_header)
@@ -313,9 +362,9 @@ class PRAnalysisAgent:
                 if end_idx == -1:
                     end_idx = start_idx + 300
                 
-                benefits_text = body[start_idx:end_idx].strip()
+                analysis_text = body[start_idx:end_idx].strip()
                 # Extract bullet points or lines
-                for line in benefits_text.split('\n'):
+                for line in analysis_text.split('\n'):
                     line = line.strip()
                     if line and (line.startswith('-') or line.startswith('*') or line.startswith('•')):
                         # Remove bullet point markers
@@ -324,6 +373,108 @@ class PRAnalysisAgent:
                             benefits.append(line)
                 if benefits:
                     break
+        
+        # Check Analysis section in comments if not found in PR body
+        if not benefits and comments:
+            for comment in comments:
+                comment_body = comment.get('body', '') or ''
+                comment_lower = comment_body.lower()
+                for section_header in ['## analysis', '### analysis', 'analysis:']:
+                    if section_header in comment_lower:
+                        idx = comment_lower.find(section_header)
+                        start_idx = idx + len(section_header)
+                        end_idx = comment_body.find('\n##', start_idx)
+                        if end_idx == -1:
+                            end_idx = comment_body.find('\n###', start_idx)
+                        if end_idx == -1:
+                            end_idx = start_idx + 300
+                        
+                        analysis_text = comment_body[start_idx:end_idx].strip()
+                        for line in analysis_text.split('\n'):
+                            line = line.strip()
+                            if line and (line.startswith('-') or line.startswith('*') or line.startswith('•')):
+                                line = line.lstrip('-*•').strip()
+                                if len(line) > 10:
+                                    benefits.append(line)
+                        if benefits:
+                            break
+                if benefits:
+                    break
+        
+        # Second priority: Look for Implementation section
+        if not benefits:
+            for section_header in ['## implementation', '### implementation', 'implementation:']:
+                if section_header in body_lower:
+                    idx = body_lower.find(section_header)
+                    start_idx = idx + len(section_header)
+                    end_idx = body.find('\n##', start_idx)
+                    if end_idx == -1:
+                        end_idx = body.find('\n###', start_idx)
+                    if end_idx == -1:
+                        end_idx = start_idx + 300
+                    
+                    impl_text = body[start_idx:end_idx].strip()
+                    # Extract bullet points or lines
+                    for line in impl_text.split('\n'):
+                        line = line.strip()
+                        if line and (line.startswith('-') or line.startswith('*') or line.startswith('•')):
+                            # Remove bullet point markers
+                            line = line.lstrip('-*•').strip()
+                            if len(line) > 10:
+                                benefits.append(line)
+                    if benefits:
+                        break
+        
+        # Check Implementation section in comments if not found in PR body
+        if not benefits and comments:
+            for comment in comments:
+                comment_body = comment.get('body', '') or ''
+                comment_lower = comment_body.lower()
+                for section_header in ['## implementation', '### implementation', 'implementation:']:
+                    if section_header in comment_lower:
+                        idx = comment_lower.find(section_header)
+                        start_idx = idx + len(section_header)
+                        end_idx = comment_body.find('\n##', start_idx)
+                        if end_idx == -1:
+                            end_idx = comment_body.find('\n###', start_idx)
+                        if end_idx == -1:
+                            end_idx = start_idx + 300
+                        
+                        impl_text = comment_body[start_idx:end_idx].strip()
+                        for line in impl_text.split('\n'):
+                            line = line.strip()
+                            if line and (line.startswith('-') or line.startswith('*') or line.startswith('•')):
+                                line = line.lstrip('-*•').strip()
+                                if len(line) > 10:
+                                    benefits.append(line)
+                        if benefits:
+                            break
+                if benefits:
+                    break
+        
+        # Look for Benefits section in PR description
+        if not benefits:
+            for section_header in ['## benefits', '### benefits', 'benefits:']:
+                if section_header in body_lower:
+                    idx = body_lower.find(section_header)
+                    start_idx = idx + len(section_header)
+                    end_idx = body.find('\n##', start_idx)
+                    if end_idx == -1:
+                        end_idx = body.find('\n###', start_idx)
+                    if end_idx == -1:
+                        end_idx = start_idx + 300
+                    
+                    benefits_text = body[start_idx:end_idx].strip()
+                    # Extract bullet points or lines
+                    for line in benefits_text.split('\n'):
+                        line = line.strip()
+                        if line and (line.startswith('-') or line.startswith('*') or line.startswith('•')):
+                            # Remove bullet point markers
+                            line = line.lstrip('-*•').strip()
+                            if len(line) > 10:
+                                benefits.append(line)
+                    if benefits:
+                        break
         
         # If no benefits section found, infer from content
         if not benefits:
@@ -373,20 +524,21 @@ class PRAnalysisAgent:
         
         return "<br>".join([f"• {b}" for b in benefits[:4]])  # Limit to top 4
     
-    def extract_pr_savings(self, pr: Dict, file_categories: Dict[str, int]) -> str:
+    def extract_pr_savings(self, pr: Dict, file_categories: Dict[str, int], comments: List[Dict] = None) -> str:
         """
         Extract time/effort savings information from PR.
         Returns point-wise savings with specific details.
+        Looks for improvements, optimizations, and savings sections.
         """
         body = pr.get('body', '') or ''
         title = pr.get('title', '').lower()
         body_lower = body.lower()
+        comments = comments or []
         
         savings = []
         
-        # Look for Savings/Impact section in PR description
-        for section_header in ['## savings', '### savings', 'savings:', '## impact', '### impact', 'impact:', 
-                                '## time saved', '### time saved', 'time saved:']:
+        # Look for Improvements section
+        for section_header in ['## improvements', '### improvements', 'improvements:', '## optimization', '### optimization', 'optimization:']:
             if section_header in body_lower:
                 idx = body_lower.find(section_header)
                 start_idx = idx + len(section_header)
@@ -396,9 +548,9 @@ class PRAnalysisAgent:
                 if end_idx == -1:
                     end_idx = start_idx + 300
                 
-                savings_text = body[start_idx:end_idx].strip()
+                improvements_text = body[start_idx:end_idx].strip()
                 # Extract bullet points or lines
-                for line in savings_text.split('\n'):
+                for line in improvements_text.split('\n'):
                     line = line.strip()
                     if line and (line.startswith('-') or line.startswith('*') or line.startswith('•')):
                         # Remove bullet point markers
@@ -407,6 +559,58 @@ class PRAnalysisAgent:
                             savings.append(line)
                 if savings:
                     break
+        
+        # Check Improvements section in comments if not found in PR body
+        if not savings and comments:
+            for comment in comments:
+                comment_body = comment.get('body', '') or ''
+                comment_lower = comment_body.lower()
+                for section_header in ['## improvements', '### improvements', 'improvements:', '## optimization', '### optimization', 'optimization:']:
+                    if section_header in comment_lower:
+                        idx = comment_lower.find(section_header)
+                        start_idx = idx + len(section_header)
+                        end_idx = comment_body.find('\n##', start_idx)
+                        if end_idx == -1:
+                            end_idx = comment_body.find('\n###', start_idx)
+                        if end_idx == -1:
+                            end_idx = start_idx + 300
+                        
+                        improvements_text = comment_body[start_idx:end_idx].strip()
+                        for line in improvements_text.split('\n'):
+                            line = line.strip()
+                            if line and (line.startswith('-') or line.startswith('*') or line.startswith('•')):
+                                line = line.lstrip('-*•').strip()
+                                if len(line) > 10:
+                                    savings.append(line)
+                        if savings:
+                            break
+                if savings:
+                    break
+        
+        # Look for Savings/Impact section in PR description
+        if not savings:
+            for section_header in ['## savings', '### savings', 'savings:', '## impact', '### impact', 'impact:', 
+                                    '## time saved', '### time saved', 'time saved:']:
+                if section_header in body_lower:
+                    idx = body_lower.find(section_header)
+                    start_idx = idx + len(section_header)
+                    end_idx = body.find('\n##', start_idx)
+                    if end_idx == -1:
+                        end_idx = body.find('\n###', start_idx)
+                    if end_idx == -1:
+                        end_idx = start_idx + 300
+                    
+                    savings_text = body[start_idx:end_idx].strip()
+                    # Extract bullet points or lines
+                    for line in savings_text.split('\n'):
+                        line = line.strip()
+                        if line and (line.startswith('-') or line.startswith('*') or line.startswith('•')):
+                            # Remove bullet point markers
+                            line = line.lstrip('-*•').strip()
+                            if len(line) > 10:
+                                savings.append(line)
+                    if savings:
+                        break
         
         # If no savings section found, infer from content
         if not savings:
@@ -507,7 +711,8 @@ class PRAnalysisAgent:
                     'pr': pr,
                     'creator_type': creator_type,
                     'file_categories': file_categories,
-                    'total_files': len(files)
+                    'total_files': len(files),
+                    'comments': comments
                 }
                 
                 pr_by_creator[creator_type].append(pr_data)
@@ -555,17 +760,26 @@ class PRAnalysisAgent:
         
         report = f"""# PR Checkin Summary Report
 
-**Analysis Period:** {period}  
-**Start Date:** {start_time.strftime('%Y-%m-%d %H:%M:%S IST')}  
-**End Date:** {end_time.strftime('%Y-%m-%d %H:%M:%S IST')}  
 **Generated:** {datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%Y-%m-%d %H:%M:%S IST')}
 
 ---
 
 ## Summary
 
-- **Total PRs Analyzed:** {total_prs}
-- **Total Files Changed:** {total_files}
+| Metric | Value |
+|--------|-------|
+| **Analysis Period** | {period} |
+| **Start Date** | {start_time.strftime('%Y-%m-%d %H:%M:%S IST')} |
+| **End Date** | {end_time.strftime('%Y-%m-%d %H:%M:%S IST')} |
+| **Total PRs Analyzed** | {total_prs} |
+| **Copilot Agent Created** | {len(pr_by_creator['copilot_agent'])} ({(len(pr_by_creator['copilot_agent']) / total_prs * 100) if total_prs > 0 else 0:.1f}%) |
+| **Copilot Conversed** | {len(pr_by_creator['copilot_conversed'])} ({(len(pr_by_creator['copilot_conversed']) / total_prs * 100) if total_prs > 0 else 0:.1f}%) |
+| **User Created** | {len(pr_by_creator['user_created'])} ({(len(pr_by_creator['user_created']) / total_prs * 100) if total_prs > 0 else 0:.1f}%) |
+| **Total Files Changed** | {total_files} |
+| **Source** | {change_stats['source']} ({(change_stats['source'] / total_files * 100) if total_files > 0 else 0:.1f}%) |
+| **Test** | {change_stats['test']} ({(change_stats['test'] / total_files * 100) if total_files > 0 else 0:.1f}%) |
+| **YAML** | {change_stats['yml']} ({(change_stats['yml'] / total_files * 100) if total_files > 0 else 0:.1f}%) |
+| **Docs** | {change_stats['docs']} ({(change_stats['docs'] / total_files * 100) if total_files > 0 else 0:.1f}%) |
 
 ---
 
@@ -596,10 +810,12 @@ Each PR is listed as a separate row for better readability.
                     else:
                         creator_display = ""
                     
-                    pr_link = f"[#{pr['number']}]({pr['html_url']})"
-                    purpose = self.extract_pr_purpose(pr)
-                    benefits = self.extract_pr_benefits(pr, pr_data['file_categories'])
-                    savings = self.extract_pr_savings(pr, pr_data['file_categories'])
+                    # Include PR title in link for better readability
+                    pr_title = pr['title'].replace('|', '\\|')  # Escape pipe characters
+                    pr_link = f"[#{pr['number']}]({pr['html_url']}): {pr_title}"
+                    purpose = self.extract_pr_purpose(pr, pr_data.get('comments', []))
+                    benefits = self.extract_pr_benefits(pr, pr_data['file_categories'], pr_data.get('comments', []))
+                    savings = self.extract_pr_savings(pr, pr_data['file_categories'], pr_data.get('comments', []))
                     
                     report += f"| {creator_display} | {pr_link} | {purpose} | {benefits} | {savings} |\n"
         
