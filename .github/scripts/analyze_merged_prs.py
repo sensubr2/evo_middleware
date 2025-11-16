@@ -362,64 +362,300 @@ class DocAgent:
             doc_content_template = ""
             
             if doc_result.get('has_l1_changes') and not doc_result.get('has_l1_docs'):
-                # Create L1 documentation placeholder
-                l1_doc_path = "evo_tools/L1Tests/docs/DOCUMENTATION_NEEDED.md"
-                l1_content = f"""# Documentation Needed for PR #{pr_number}
+                # Create L1 documentation placeholder in RST format
+                l1_doc_path = f"evo_tools/L1Tests/docs/PR_{pr_number}_DOCUMENTATION.rst"
+                
+                # Extract component name if possible from file paths
+                test_files = categories.get('l1_tests', [])
+                component_name = "Component"
+                if test_files:
+                    for f in test_files:
+                        if '/tests/' in f:
+                            parts = f.split('/tests/')
+                            if len(parts) > 1:
+                                component_name = parts[1].split('/')[0]
+                                break
+                
+                l1_content = f"""Documentation Needed for PR #{pr_number}
+==========================================
 
-## Overview
+Overview
+--------
+
 This documentation was automatically generated because PR #{pr_number} modified L1 test files without updating documentation.
 
-## Original PR
+**Original PR Information:**
+
 - **Title**: {original_pr['title']}
 - **Link**: {original_pr['html_url']}
 - **Merged By**: @{original_pr['user']['login']}
+- **Merged At**: {original_pr.get('merged_at', 'N/A')}
 
-## Files Changed in Original PR
+Files Changed in Original PR
+-----------------------------
+
+Test Files Modified:
+
 """
-                for test_file in categories.get('l1_tests', []):
-                    l1_content += f"- `{test_file}`\n"
+                for test_file in test_files:
+                    l1_content += f"* ``{test_file}``\n"
                 
-                l1_content += """
-## Action Required
-Please update the L1 test documentation to describe:
-1. What test cases were added or modified
-2. The purpose of the changes
-3. Any new test scenarios covered
-4. Expected behavior and outcomes
+                l1_content += f"""
 
-Refer to existing documentation in `evo_tools/L1Tests/docs/` for format guidelines.
+Action Required - Update L1_testcases_summary.rst
+--------------------------------------------------
+
+Please update the file ``evo_tools/L1Tests/docs/L1_testcases_summary.rst`` to include these new test cases.
+
+Follow this format:
+~~~~~~~~~~~~~~~~~~~
+
+.. _component_name_component_l1_testcases_summary:
+
+{component_name} Component L1 Test cases Summary
+-------------------------------------------------------
+
+This section summarizes the test cases implemented in the {component_name} component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Case File Summary
+   * - [UPDATE: test_file.cpp]
+     - [UPDATE: count]
+     - [UPDATE: Summary describing what the test suite covers, including:]
+       
+       * Purpose of the tests
+       * Main functionality tested
+       * Key scenarios covered
+       * Integration points tested
+       * Error handling verified
+
+Documentation Guidelines
+------------------------
+
+For each test file added/modified, provide:
+
+1. **Test Case Count**: Total number of test cases in the file
+2. **Test Case File Summary**: Comprehensive description including:
+   
+   * **Purpose**: Why were these tests added/modified?
+   * **Functionality**: What component functionality is being tested?
+   * **Scenarios**: What test scenarios are covered?
+   * **Behavior**: What are the expected behaviors and outcomes?
+   * **Coverage**: What edge cases and error conditions are tested?
+
+Example Entry
+~~~~~~~~~~~~~
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Case File Summary
+   * - exampleTest.cpp
+     - 25
+     - This test suite verifies the Example component, covering initialization, 
+       configuration management, event handling, error scenarios, state transitions,
+       callback mechanisms, resource management, and integration with dependent components.
+       Tests validate both normal operation and edge cases including null inputs,
+       invalid parameters, and resource exhaustion scenarios.
+
+Reference Documentation
+-----------------------
+
+For format guidelines and examples, refer to:
+
+* Main L1 test documentation: ``evo_tools/L1Tests/docs/L1_testcases_summary.rst``
+* RST format guide: https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html
+* L1 Test Documentation Standards: ``.github/README_NIGHTLY_ANALYSIS.md``
+
+Important Notes
+---------------
+
+* Use RST (reStructuredText) format
+* Maintain consistent table structure
+* Follow existing naming conventions
+* Add entries in alphabetical order within component sections
+* Ensure proper indentation (3 spaces for list-table content)
 """
                 files_to_create.append((l1_doc_path, l1_content))
             
             if doc_result.get('has_l3_changes') and not doc_result.get('has_l3_docs'):
-                # Create L3 documentation placeholder
-                l3_doc_path = "evo_tools/droid/docs/DOCUMENTATION_NEEDED.md"
-                l3_content = f"""# Documentation Needed for PR #{pr_number}
+                # Create L3 documentation placeholder in RST format
+                l3_doc_path = f"evo_tools/droid/docs/PR_{pr_number}_DOCUMENTATION.rst"
+                
+                # Extract test suite name if possible
+                test_files = categories.get('l3_tests', [])
+                suite_name = f"PR_{pr_number}_TestSuite"
+                
+                l3_content = f"""========================================
+Documentation for PR #{pr_number}
+========================================
 
-## Overview
+.. contents:: Table of Contents
+   :depth: 3
+   :local:
+
+1. Overview
+===========
+
 This documentation was automatically generated because PR #{pr_number} modified L3 test files without updating documentation.
 
-## Original PR
+**Original PR Information:**
+
 - **Title**: {original_pr['title']}
 - **Link**: {original_pr['html_url']}
 - **Merged By**: @{original_pr['user']['login']}
+- **Merged At**: {original_pr.get('merged_at', 'N/A')}
 
-## Files Changed in Original PR
+2. Files Changed in Original PR
+================================
+
+Test Scripts and Configurations Modified
+-----------------------------------------
+
 """
-                for test_file in categories.get('l3_tests', []):
-                    l3_content += f"- `{test_file}`\n"
+                for test_file in test_files:
+                    l3_content += f"* ``{test_file}``\n"
                 
-                l3_content += """
-## Action Required
-Please update the L3 test documentation to describe:
-1. What test scripts or configurations were added or modified
-2. The purpose of the changes
-3. Any new test scenarios covered
-4. Integration points and dependencies
+                l3_content += f"""
 
-Refer to existing documentation in `evo_tools/droid/docs/` for format guidelines.
+3. Action Required - Documentation Guidelines
+=============================================
+
+Please update this documentation to include the following sections:
+
+3.1 Test Suite Details
+-----------------------
+
+Suite Configuration
+~~~~~~~~~~~~~~~~~~~
+
+Provide a table with suite configuration details:
+
++-------------------+-------------------------+------------------------------------------------------------------+
+| Parameter         | Value                   | Description                                                      |
++===================+=========================+==================================================================+
+| Suite Title       | {suite_name}            | [UPDATE: Add actual suite title]                                |
++-------------------+-------------------------+------------------------------------------------------------------+
+| Suite Number      | [UPDATE]                | [UPDATE: Add suite number]                                      |
++-------------------+-------------------------+------------------------------------------------------------------+
+| Test Components   | [UPDATE]                | [UPDATE: Number and description of test components]            |
++-------------------+-------------------------+------------------------------------------------------------------+
+| Configuration File| [UPDATE]                | [UPDATE: Configuration files used]                              |
++-------------------+-------------------------+------------------------------------------------------------------+
+
+3.2 Purpose of Changes
+----------------------
+
+**[UPDATE: Describe the purpose of the test changes]**
+
+* Why were these tests added or modified?
+* What functionality is being tested?
+* What problem does this solve?
+
+3.3 Test Scenarios Covered
+---------------------------
+
+**[UPDATE: List the test scenarios covered by these changes]**
+
+Test Cases Summary
+~~~~~~~~~~~~~~~~~~
+
++---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
+| Test Case Name                                                | File Name                                        | Description                                                   |
++===============================================================+==================================================+===============================================================+
+| [UPDATE: Test case 1]                                        | [UPDATE: File name]                             | [UPDATE: Description]                                        |
++---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
+| [UPDATE: Test case 2]                                        | [UPDATE: File name]                             | [UPDATE: Description]                                        |
++---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
+
+3.4 Integration Points and Dependencies
+----------------------------------------
+
+Dependencies
+~~~~~~~~~~~~
+
+**[UPDATE: List dependencies required for these tests]**
+
+* External libraries or components
+* Configuration requirements
+* Environment prerequisites
+
+Integration Points
+~~~~~~~~~~~~~~~~~~
+
+**[UPDATE: Describe integration points with other components]**
+
+* Which middleware components are tested?
+* What external services are involved?
+* Data flow and communication protocols
+
+3.5 Detailed Test Cases
+========================
+
+For each test case, provide the following structure:
+
+Test Case: [UPDATE: Test Case Name]
+------------------------------------
+
+Scope
+~~~~~
+
+**[UPDATE: Describe the scope of the test case]**
+
+Test Use Cases
+~~~~~~~~~~~~~~
+
+**[UPDATE: List the use cases covered]**
+
+* Use case 1
+* Use case 2
+
+Test Steps
+~~~~~~~~~~
+
+**[UPDATE: Provide step-by-step test execution]**
+
+1. Step 1
+2. Step 2
+3. Step 3
+
+Pass Criteria
+~~~~~~~~~~~~~
+
+.. note::
+   **[UPDATE: Define pass criteria]**
+   
+   * Condition 1
+   * Condition 2
+
+Fail Criteria
+~~~~~~~~~~~~~
+
+.. warning::
+   **[UPDATE: Define fail criteria]**
+   
+   * Condition 1
+   * Condition 2
+
+4. Reference Documentation
+===========================
+
+For format guidelines and examples, refer to:
+
+* Existing L3 documentation in ``evo_tools/droid/application/java/src/com/nds/droid/app/testcases/*/docs/``
+* Example: ``evo_tools/droid/application/java/src/com/nds/droid/app/testcases/AspectRatio/docs/AspectRatioSuite.rst``
+* L3 Test Documentation Standards: ``.github/README_NIGHTLY_ANALYSIS.md``
 """
                 files_to_create.append((l3_doc_path, l3_content))
+            
             
             # Create commits for each file
             for file_path, content in files_to_create:
@@ -477,22 +713,89 @@ Refer to existing documentation in `evo_tools/droid/docs/` for format guidelines
             
             # Create pull request
             pr_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/pulls"
-            pr_data = {
-                "title": f"docs: Add missing documentation for PR #{pr_number}",
-                "body": f"""## Automated Documentation PR
+            
+            # Build file list with descriptions
+            files_list = ""
+            for file_path, _ in files_to_create:
+                file_type = "L1 Test Documentation" if "L1Tests" in file_path else "L3 Test Documentation"
+                files_list += f"- [`{file_path}`]({original_pr['html_url'].replace('/pull/', '/blob/main/')}) - {file_type}\n"
+            
+            pr_body = f"""## 📝 Automated Documentation PR
 
 This PR was automatically created by DocAgent because PR #{pr_number} modified test files without updating documentation.
 
-### Original PR
+### Original PR Details
 - **Title**: {original_pr['title']}
 - **Link**: {original_pr['html_url']}
 - **Merged By**: @{original_pr['user']['login']}
+- **Merged At**: {original_pr.get('merged_at', 'N/A')}
 
-### Action Required
-Please review and update the placeholder documentation files created in this PR with proper documentation for the test changes.
+### Test Files Modified in Original PR
+"""
+            
+            # List test files that were changed
+            for test_file in categories.get('l1_tests', []) + categories.get('l3_tests', []):
+                pr_body += f"- `{test_file}`\n"
+            
+            pr_body += f"""
 
-### Files Added
-""" + "\n".join([f"- `{fp}`" for fp, _ in files_to_create]),
+### 📄 Documentation Files Created
+
+The following documentation placeholder files have been created with comprehensive templates:
+
+{files_list}
+
+### ✅ Action Required
+
+Please review and update the placeholder documentation files:
+
+#### For L1 Test Documentation:
+1. Update ``evo_tools/L1Tests/docs/L1_testcases_summary.rst`` 
+2. Add entries to the appropriate component section
+3. Include test case count and comprehensive summary
+4. Follow RST format with proper list-table structure
+
+#### For L3 Test Documentation:
+1. Complete the RST documentation template
+2. Fill in test suite configuration details
+3. Document test scenarios and use cases
+4. Describe integration points and dependencies
+5. Add detailed test case descriptions
+
+### 📚 Documentation Guidelines
+
+- **L1 Tests**: Follow format in `evo_tools/L1Tests/docs/L1_testcases_summary.rst`
+- **L3 Tests**: Follow format in `evo_tools/droid/application/java/src/com/nds/droid/app/testcases/*/docs/*.rst`
+- **Reference**: See `.github/README_NIGHTLY_ANALYSIS.md` for standards
+
+### 🔍 What to Document
+
+#### Test Scripts and Configurations:
+- List all test scripts added or modified
+- Describe configuration changes
+- Explain parameter updates
+
+#### Purpose of Changes:
+- Why were these tests added/modified?
+- What problem do they solve?
+- What functionality is being tested?
+
+#### Test Scenarios Covered:
+- Positive test cases
+- Negative test cases
+- Edge cases and boundary conditions
+- Error handling scenarios
+
+#### Integration Points and Dependencies:
+- Component dependencies
+- External service integrations
+- Configuration requirements
+- Environment prerequisites
+"""
+            
+            pr_data = {
+                "title": f"docs: Add missing documentation for PR #{pr_number}",
+                "body": pr_body,
                 "head": doc_branch_name,
                 "base": base_branch
             }
@@ -518,8 +821,6 @@ Please review and update the placeholder documentation files created in this PR 
 **Total PRs Merged:** {len(all_prs_data)}
 
 ---
-
-## Summary by Category
 
 """
         
@@ -548,7 +849,83 @@ Please review and update the placeholder documentation files created in this PR 
             elif categories['doc_updates']:
                 grouped_prs["Doc Updates"].append(pr_data)
         
+        # Collect missing documentation PRs
+        missing_docs_prs = []
+        verified_prs = []
+        na_prs = []
+        
+        for pr_data in all_prs_data:
+            doc_result = pr_data.get('doc_result')
+            if doc_result:
+                if doc_result.get('issues'):
+                    missing_docs_prs.append(pr_data)
+                elif doc_result.get('warnings'):
+                    verified_prs.append(pr_data)
+                else:
+                    na_prs.append(pr_data)
+            else:
+                na_prs.append(pr_data)
+        
+        # Add Consolidated Summary section
+        report += "## 📊 Consolidated Summary Across All Layers\n\n"
+        report += "| Status | Count | Description |\n"
+        report += "|--------|-------|-------------|\n"
+        report += f"| 🔴 Missing Documentation | {len(missing_docs_prs)} | PRs with L1/L3 test changes that lack proper documentation |\n"
+        report += f"| ✅ Documentation Verified | {len(verified_prs)} | PRs with L1/L3 test changes that have compliant documentation |\n"
+        report += f"| ⚪ Documentation N/A | {len(na_prs)} | PRs without L1/L3 test changes (documentation not required) |\n"
+        report += f"| 📦 Total PRs Analyzed | {len(all_prs_data)} | All PRs merged in the analysis period |\n"
+        report += "\n---\n\n"
+        
+        # Add Missing Documentation table first if there are any
+        if missing_docs_prs:
+            report += "## 🔴 Missing Documentation (Action Required)\n\n"
+            report += "The following PRs modified L1/L3 test files but did not include proper documentation:\n\n"
+            report += "| PR # | Title | Category | Files Changed | Doc PR Created |\n"
+            report += "|------|-------|----------|---------------|----------------|\n"
+            
+            for pr_data in missing_docs_prs:
+                pr = pr_data['pr']
+                doc_result = pr_data.get('doc_result')
+                categories = pr_data['categories']
+                
+                # Determine category
+                if categories['l1_tests']:
+                    category = "L1 Tests"
+                elif categories['l3_tests']:
+                    category = "L3 Tests"
+                else:
+                    category = "Source Code"
+                
+                # Count all files
+                all_files = []
+                for cat_files in categories.values():
+                    all_files.extend(cat_files)
+                
+                pr_number = pr['number']
+                title = pr['title']
+                if len(title) > 50:
+                    title = title[:47] + "..."
+                files_count = len(all_files)
+                pr_link = pr['html_url']
+                
+                # Check if doc PR was created
+                doc_pr_link = pr_data.get('doc_pr_link')
+                if doc_pr_link:
+                    doc_pr_status = f"[Yes]({doc_pr_link})"
+                else:
+                    doc_pr_status = "No"
+                
+                report += f"| [#{pr_number}]({pr_link}) | {title} | {category} | {files_count} | {doc_pr_status} |\n"
+            
+            report += "\n### Action Required:\n"
+            report += "Please update the documentation for the above PRs following the guidelines:\n"
+            report += "- **L1 Tests**: Update `evo_tools/L1Tests/docs/L1_testcases_summary.rst` using RST format\n"
+            report += "- **L3 Tests**: Add documentation in `evo_tools/droid/docs/` using RST/Markdown format\n"
+            report += "- Follow existing documentation structure and format in the respective directories\n"
+            report += "\n---\n\n"
+        
         # Summary counts in table format
+        report += "## Summary by Category\n\n"
         report += "| Category | Number of PRs |\n"
         report += "|----------|---------------|\n"
         for category, prs in grouped_prs.items():
@@ -568,8 +945,8 @@ Please review and update the placeholder documentation files created in this PR 
             
             # Create table header
             if needs_doc_status:
-                report += "| PR # | Title | Merged By | Files Changed | Doc Status |\n"
-                report += "|------|-------|-----------|---------------|------------|\n"
+                report += "| PR # | Title | Merged By | Files Changed | Doc Status | Reason |\n"
+                report += "|------|-------|-----------|---------------|------------|--------|\n"
             else:
                 report += "| PR # | Title | Merged By | Files Changed |\n"
                 report += "|------|-------|-----------|---------------|\n"
@@ -596,8 +973,10 @@ Please review and update the placeholder documentation files created in this PR 
                 
                 # Build table row
                 if needs_doc_status:
-                    # Determine doc status
+                    # Determine doc status and reason
                     doc_pr_link = pr_data.get('doc_pr_link')
+                    reason = ""
+                    
                     if doc_result:
                         if doc_result['issues']:
                             # Use emoji and color hint for missing docs
@@ -605,18 +984,46 @@ Please review and update the placeholder documentation files created in this PR 
                                 doc_status = f"🔴 [Missing]({doc_pr_link})"
                             else:
                                 doc_status = "🔴 Missing"
+                            reason = "L1/L3 test changes require documentation"
                         elif doc_result['warnings']:
                             doc_status = "✅ Verified"
+                            reason = "Documentation verified and compliant"
                         else:
                             doc_status = "⚪ N/A"
+                            reason = "No L1/L3 test changes detected"
                     else:
                         doc_status = "⚪ N/A"
+                        # Determine reason based on category
+                        if category == "Source Changes":
+                            if not categories_data['l1_tests'] and not categories_data['l3_tests']:
+                                reason = "Source code only (no test changes)"
+                            else:
+                                reason = "No L1/L3 test changes"
+                        elif category == "L1 Changes":
+                            if categories_data['l1_docs'] and not categories_data['l1_tests']:
+                                reason = "Documentation-only changes"
+                            else:
+                                reason = "No test file changes"
+                        elif category == "L3 Changes":
+                            if categories_data['l3_docs'] and not categories_data['l3_tests']:
+                                reason = "Documentation-only changes"
+                            else:
+                                reason = "No test file changes"
+                        else:
+                            reason = "No test changes"
                     
-                    report += f"| [#{pr_number}]({pr_link}) | {title} | @{merged_by} | {files_count} | {doc_status} |\n"
+                    report += f"| [#{pr_number}]({pr_link}) | {title} | @{merged_by} | {files_count} | {doc_status} | {reason} |\n"
                 else:
                     report += f"| [#{pr_number}]({pr_link}) | {title} | @{merged_by} | {files_count} |\n"
             
             report += "\n"
+            
+            # Add explanation for N/A status if this category has documentation requirements
+            if needs_doc_status:
+                report += "**Doc Status Legend:**\n"
+                report += "- 🔴 **Missing**: PR requires documentation updates (action needed)\n"
+                report += "- ✅ **Verified**: Documentation is present and follows required format\n"
+                report += "- ⚪ **N/A**: Documentation not applicable (see Reason column)\n\n"
         
         return report
     

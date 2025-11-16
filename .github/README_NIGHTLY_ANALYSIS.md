@@ -4,6 +4,8 @@
 
 DocAgent is an automated workflow that runs every day at 8 PM IST (2:30 PM UTC) to verify documentation for merged Pull Requests. It focuses on L1 and L3 test changes to ensure proper documentation is included and follows the required format.
 
+**🆕 Enhanced Report Format:** See [DOCAGENT_ENHANCEMENTS.md](DOCAGENT_ENHANCEMENTS.md) for details on the improved report structure with consolidated summaries, missing documentation tables, and enhanced templates.
+
 ## What It Does
 
 ### 1. **PR Verification**
@@ -12,6 +14,9 @@ DocAgent analyzes merged PRs from the last 24-hour window (8 PM IST to 8 PM IST)
 - Identifies PRs with L3 test changes (`evo_tools/droid/`, L3 CI scripts)
 - Checks if documentation is included in the PR
 - Verifies documentation format compliance
+- **NEW:** Generates consolidated summary across all layers
+- **NEW:** Creates separate missing documentation table for quick action
+- **NEW:** Provides clear explanations for N/A status entries
 
 ### 2. **Documentation Requirements**
 
@@ -45,7 +50,7 @@ Component L1 Test cases Summary
 #### For L3 Test Changes:
 **Required Documentation Format:**
 - Must include documentation in `evo_tools/droid/docs/` or test-specific docs
-- Markdown or text format accepted
+- **RST or Markdown format** accepted (RST preferred)
 - Must include:
   - Proper headings/structure
   - Test description
@@ -71,26 +76,56 @@ Component L1 Test cases Summary
 
 ## Reports Generated
 
-### Daily Report Format
+### Enhanced Daily Report Format (NEW)
 Located at: `.github/nightly_analysis/docagent_report_YYYY-MM-DD.md`
 
+The enhanced report now includes:
+
+#### 1. Consolidated Summary
 ```markdown
-# DocAgent Report
+## 📊 Consolidated Summary Across All Layers
 
-## Summary
-- ⚠️  PRs with Missing Documentation: X
-- ❌ PRs with Format Issues: X
-- ✅ PRs with Verified Documentation: X
-- ℹ️  PRs without L1/L3 Changes: X
-
-## ⚠️  PRs with Missing Documentation
-### PR #XXX: Title
-**🚨 ACTION REQUIRED:** This PR modified test files but did not update documentation.
-
-**Expected Documentation:**
-- Update evo_tools/L1Tests/docs/L1_testcases_summary.rst with new test cases
-- Follow RST format with list-table structure
+| Status | Count | Description |
+|--------|-------|-------------|
+| 🔴 Missing Documentation | X | PRs with L1/L3 test changes that lack proper documentation |
+| ✅ Documentation Verified | Y | PRs with L1/L3 test changes that have compliant documentation |
+| ⚪ Documentation N/A | Z | PRs without L1/L3 test changes (documentation not required) |
+| 📦 Total PRs Analyzed | N | All PRs merged in the analysis period |
 ```
+
+#### 2. Missing Documentation Table
+```markdown
+## 🔴 Missing Documentation (Action Required)
+
+| PR # | Title | Category | Files Changed | Doc PR Created |
+|------|-------|----------|---------------|----------------|
+| [#XXX](url) | Title | L1/L3 Tests | N | Yes/[Link] |
+```
+
+#### 3. Detailed Category Tables with Explanations
+Each category now includes:
+- **Doc Status** column with 🔴 Missing / ✅ Verified / ⚪ N/A
+- **Reason** column explaining why status is N/A
+- **Doc Status Legend** explaining each indicator
+
+Example reasons for N/A status:
+- "Source code only (no test changes)"
+- "Documentation-only changes"
+- "No L1/L3 test changes detected"
+
+See [DOCAGENT_ENHANCEMENTS.md](DOCAGENT_ENHANCEMENTS.md) for complete details on report format improvements.
+
+### Auto-Generated Documentation PRs
+
+When documentation is missing, DocAgent automatically creates PRs with:
+- **Enhanced RST templates** matching existing documentation format
+- **Comprehensive guidelines** for completing documentation
+- **File listings** showing what was created and what needs updating
+- **Clear action items** broken down by L1/L3 requirements
+
+Template locations:
+- L3: `evo_tools/droid/docs/PR_{number}_DOCUMENTATION.rst`
+- L1: `evo_tools/L1Tests/docs/PR_{number}_DOCUMENTATION.rst`
 
 ## Schedule
 
