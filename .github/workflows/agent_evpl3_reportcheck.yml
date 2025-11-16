@@ -78,18 +78,9 @@ jobs:
             --days $DAYS \
             --output l3_failure_report_$(date +%Y%m%d).md
       
-      - name: Display Report Summary
+      - name: Display Complete Report in Summary
         run: |
-          echo "## L3 Failure Analysis Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          head -30 l3_failure_report_$(date +%Y%m%d).md >> $GITHUB_STEP_SUMMARY
-      
-      - name: Upload Report as Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: l3-failure-report
-          path: l3_failure_report_*.md
-          retention-days: 30
+          cat l3_failure_report_$(date +%Y%m%d).md >> $GITHUB_STEP_SUMMARY
       
       - name: Check for Critical Failures
         run: |
