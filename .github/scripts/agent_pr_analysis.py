@@ -239,105 +239,224 @@ class PRAnalysisAgent:
     def extract_pr_purpose(self, pr: Dict) -> str:
         """
         Extract the purpose of a PR from its title and body.
-        Returns a concise summary of what the PR does.
+        Returns a concise summary of what the PR does based on description.
         """
-        title = pr.get('title', '')
         body = pr.get('body', '') or ''
+        title = pr.get('title', '')
         
-        # Use title as primary purpose
-        purpose = title
+        # Try to extract purpose from PR description
+        purpose = ""
+        
+        # Look for common patterns in PR descriptions
+        body_lower = body.lower()
+        
+        # Check for sections like "Purpose:", "Description:", "What:", "Summary:" etc
+        for section_header in ['## purpose', '## description', '## what', '## summary', 
+                                '### purpose', '### description', '### what', '### summary',
+                                'purpose:', 'description:', 'what:', 'summary:']:
+            if section_header in body_lower:
+                idx = body_lower.find(section_header)
+                # Get text after the header
+                start_idx = idx + len(section_header)
+                # Find the next section or take next 200 chars
+                end_idx = body.find('\n##', start_idx)
+                if end_idx == -1:
+                    end_idx = body.find('\n###', start_idx)
+                if end_idx == -1:
+                    end_idx = start_idx + 200
+                
+                purpose = body[start_idx:end_idx].strip()
+                # Clean up and take first line/sentence
+                purpose = purpose.split('\n')[0].strip()
+                if purpose:
+                    break
+        
+        # If no specific purpose section found, try first paragraph of body
+        if not purpose and body:
+            # Take first non-empty line that's not a heading
+            lines = body.split('\n')
+            for line in lines:
+                line = line.strip()
+                if line and not line.startswith('#') and not line.startswith('---') and len(line) > 20:
+                    purpose = line
+                    break
+        
+        # If still no purpose, use title
+        if not purpose:
+            purpose = title
         
         # Limit length for table display
-        if len(purpose) > 100:
-            purpose = purpose[:97] + "..."
+        if len(purpose) > 150:
+            purpose = purpose[:147] + "..."
         
         return purpose
     
     def extract_pr_benefits(self, pr: Dict, file_categories: Dict[str, int]) -> str:
         """
         Extract benefits from PR based on title, body, and change types.
-        Returns point-wise benefits.
+        Returns point-wise benefits with specific details.
         """
         body = pr.get('body', '') or ''
         title = pr.get('title', '').lower()
+        body_lower = body.lower()
         
         benefits = []
         
-        # Analyze based on change types
-        if file_categories['test'] > 0:
-            benefits.append("Improved test coverage")
+        # Look for Benefits section in PR description
+        for section_header in ['## benefits', '### benefits', 'benefits:']:
+            if section_header in body_lower:
+                idx = body_lower.find(section_header)
+                start_idx = idx + len(section_header)
+                end_idx = body.find('\n##', start_idx)
+                if end_idx == -1:
+                    end_idx = body.find('\n###', start_idx)
+                if end_idx == -1:
+                    end_idx = start_idx + 300
+                
+                benefits_text = body[start_idx:end_idx].strip()
+                # Extract bullet points or lines
+                for line in benefits_text.split('\n'):
+                    line = line.strip()
+                    if line and (line.startswith('-') or line.startswith('*') or line.startswith('•')):
+                        # Remove bullet point markers
+                        line = line.lstrip('-*•').strip()
+                        if len(line) > 10:
+                            benefits.append(line)
+                if benefits:
+                    break
         
-        if file_categories['source'] > 0:
-            if 'fix' in title or 'bug' in title:
-                benefits.append("Bug fix")
-            elif 'feature' in title or 'add' in title:
-                benefits.append("New feature")
-            elif 'improve' in title or 'enhance' in title or 'optimize' in title:
-                benefits.append("Performance improvement")
-            elif 'refactor' in title:
-                benefits.append("Code quality improvement")
-            else:
-                benefits.append("Code enhancement")
-        
-        if file_categories['docs'] > 0:
-            benefits.append("Better documentation")
-        
-        if file_categories['yml'] > 0:
-            benefits.append("Workflow/config improvement")
-        
-        # Look for specific benefit keywords in body
-        if 'performance' in body.lower():
-            if "Performance improvement" not in benefits:
-                benefits.append("Performance improvement")
-        
-        if 'security' in body.lower() or 'vulnerability' in body.lower():
-            benefits.append("Security enhancement")
+        # If no benefits section found, infer from content
+        if not benefits:
+            # Analyze based on change types with specific counts
+            if file_categories['test'] > 0:
+                benefits.append(f"Added/updated {file_categories['test']} test file(s) for better coverage")
+            
+            if file_categories['source'] > 0:
+                if 'fix' in title or 'bug' in title:
+                    # Try to extract what was fixed
+                    if 'crash' in body_lower or 'crash' in title:
+                        benefits.append("Fixed crash/stability issue")
+                    elif 'memory leak' in body_lower or 'leak' in title:
+                        benefits.append("Fixed memory leak")
+                    elif 'deadlock' in body_lower or 'race condition' in body_lower:
+                        benefits.append("Fixed concurrency issue")
+                    else:
+                        benefits.append(f"Bug fix in {file_categories['source']} source file(s)")
+                elif 'feature' in title or 'add' in title:
+                    benefits.append(f"New feature implementation ({file_categories['source']} file(s) changed)")
+                elif 'improve' in title or 'enhance' in title or 'optimize' in title:
+                    benefits.append(f"Performance/quality improvement ({file_categories['source']} file(s))")
+                elif 'refactor' in title:
+                    benefits.append(f"Code refactoring for better maintainability ({file_categories['source']} file(s))")
+                else:
+                    benefits.append(f"Code enhancement ({file_categories['source']} file(s))")
+            
+            if file_categories['docs'] > 0:
+                benefits.append(f"Improved documentation ({file_categories['docs']} file(s))")
+            
+            if file_categories['yml'] > 0:
+                if 'ci' in title or 'workflow' in title:
+                    benefits.append(f"CI/CD workflow improvement ({file_categories['yml']} file(s))")
+                else:
+                    benefits.append(f"Configuration update ({file_categories['yml']} file(s))")
+            
+            # Look for specific benefit keywords in body
+            if 'performance' in body_lower and not any('performance' in b.lower() for b in benefits):
+                benefits.append("Performance optimization")
+            
+            if ('security' in body_lower or 'vulnerability' in body_lower) and not any('security' in b.lower() for b in benefits):
+                benefits.append("Security enhancement")
         
         # If no benefits identified, provide a generic one
         if not benefits:
             benefits.append("Code improvement")
         
-        return "<br>".join([f"• {b}" for b in benefits[:3]])  # Limit to top 3
+        return "<br>".join([f"• {b}" for b in benefits[:4]])  # Limit to top 4
     
     def extract_pr_savings(self, pr: Dict, file_categories: Dict[str, int]) -> str:
         """
         Extract time/effort savings information from PR.
-        Returns point-wise savings.
+        Returns point-wise savings with specific details.
         """
         body = pr.get('body', '') or ''
         title = pr.get('title', '').lower()
+        body_lower = body.lower()
         
         savings = []
         
-        # Look for automation-related savings
-        if 'automat' in title or 'automat' in body.lower():
-            savings.append("Time saved via automation")
+        # Look for Savings/Impact section in PR description
+        for section_header in ['## savings', '### savings', 'savings:', '## impact', '### impact', 'impact:', 
+                                '## time saved', '### time saved', 'time saved:']:
+            if section_header in body_lower:
+                idx = body_lower.find(section_header)
+                start_idx = idx + len(section_header)
+                end_idx = body.find('\n##', start_idx)
+                if end_idx == -1:
+                    end_idx = body.find('\n###', start_idx)
+                if end_idx == -1:
+                    end_idx = start_idx + 300
+                
+                savings_text = body[start_idx:end_idx].strip()
+                # Extract bullet points or lines
+                for line in savings_text.split('\n'):
+                    line = line.strip()
+                    if line and (line.startswith('-') or line.startswith('*') or line.startswith('•')):
+                        # Remove bullet point markers
+                        line = line.lstrip('-*•').strip()
+                        if len(line) > 10:
+                            savings.append(line)
+                if savings:
+                    break
         
-        # Test-related savings
-        if file_categories['test'] > 0:
-            savings.append("Reduced manual testing effort")
-        
-        # Bug fix savings
-        if 'fix' in title or 'bug' in title:
-            savings.append("Prevents future issues")
-        
-        # Documentation savings
-        if file_categories['docs'] > 0:
-            savings.append("Reduced onboarding time")
-        
-        # Refactoring/optimization savings
-        if 'refactor' in title or 'optimize' in title or 'improve' in title:
-            savings.append("Easier maintenance")
-        
-        # Workflow improvements
-        if file_categories['yml'] > 0 and ('ci' in title or 'workflow' in title):
-            savings.append("Faster CI/CD pipeline")
+        # If no savings section found, infer from content
+        if not savings:
+            # Look for automation-related savings
+            if 'automat' in title or 'automat' in body_lower:
+                if file_categories['yml'] > 0:
+                    savings.append("Automated process saves manual effort")
+                else:
+                    savings.append("Automation reduces manual work")
+            
+            # Test-related savings
+            if file_categories['test'] > 0:
+                savings.append(f"Reduced manual testing with {file_categories['test']} automated test(s)")
+            
+            # Bug fix savings
+            if 'fix' in title or 'bug' in title:
+                if 'crash' in body_lower or 'crash' in title:
+                    savings.append("Prevents production crashes and incident response time")
+                elif 'memory' in body_lower or 'leak' in title:
+                    savings.append("Prevents resource issues and system instability")
+                else:
+                    savings.append("Prevents future bug reports and debugging effort")
+            
+            # Documentation savings
+            if file_categories['docs'] > 0:
+                savings.append(f"Reduced onboarding time with better docs ({file_categories['docs']} file(s))")
+            
+            # Refactoring/optimization savings
+            if 'refactor' in title or 'cleanup' in title:
+                savings.append("Easier future maintenance and development")
+            
+            if 'optimize' in title or 'performance' in body_lower:
+                savings.append("Reduced execution time/resource usage")
+            
+            # Workflow improvements
+            if file_categories['yml'] > 0:
+                if 'ci' in title or 'workflow' in title or 'pipeline' in title:
+                    savings.append("Faster CI/CD feedback and deployment time")
+                elif 'action' in title or 'github' in title:
+                    savings.append("Improved development workflow efficiency")
+            
+            # Security improvements
+            if 'security' in body_lower or 'vulnerability' in body_lower:
+                savings.append("Reduced security risk and potential incident cost")
         
         # If no specific savings identified
         if not savings:
-            savings.append("Code maintainability")
+            savings.append("Improved code maintainability")
         
-        return "<br>".join([f"• {s}" for s in savings[:3]])  # Limit to top 3
+        return "<br>".join([f"• {s}" for s in savings[:4]])  # Limit to top 4
     
     def analyze_prs(self, prs: List[Dict]) -> Dict:
         """Analyze all PRs and categorize them"""
@@ -434,45 +553,6 @@ class PRAnalysisAgent:
                 displayed = "<br>".join(pr_links[:max_display])
                 return f"{displayed}<br>... (+{len(pr_links) - max_display} more)"
         
-        # Helper function to format purposes for each PR in a list
-        def format_pr_purposes(pr_list, max_display=10):
-            if not pr_list:
-                return "None"
-            purposes = []
-            for i, pr_data in enumerate(pr_list):
-                if i >= max_display:
-                    purposes.append(f"... (+{len(pr_list) - max_display} more)")
-                    break
-                purpose = self.extract_pr_purpose(pr_data['pr'])
-                purposes.append(f"{i+1}. {purpose}")
-            return "<br>".join(purposes)
-        
-        # Helper function to format benefits for each PR in a list
-        def format_pr_benefits(pr_list, max_display=10):
-            if not pr_list:
-                return "None"
-            benefits_list = []
-            for i, pr_data in enumerate(pr_list):
-                if i >= max_display:
-                    benefits_list.append(f"... (+{len(pr_list) - max_display} more)")
-                    break
-                benefits = self.extract_pr_benefits(pr_data['pr'], pr_data['file_categories'])
-                benefits_list.append(f"**PR #{pr_data['pr']['number']}:**<br>{benefits}")
-            return "<br><br>".join(benefits_list)
-        
-        # Helper function to format savings for each PR in a list
-        def format_pr_savings(pr_list, max_display=10):
-            if not pr_list:
-                return "None"
-            savings_list = []
-            for i, pr_data in enumerate(pr_list):
-                if i >= max_display:
-                    savings_list.append(f"... (+{len(pr_list) - max_display} more)")
-                    break
-                savings = self.extract_pr_savings(pr_data['pr'], pr_data['file_categories'])
-                savings_list.append(f"**PR #{pr_data['pr']['number']}:**<br>{savings}")
-            return "<br><br>".join(savings_list)
-        
         report = f"""# PR Checkin Summary Report
 
 **Analysis Period:** {period}  
@@ -492,13 +572,44 @@ class PRAnalysisAgent:
 ## Creator Summary
 
 This table shows how PRs are distributed based on who created them and whether Copilot was involved.
+Each PR is listed as a separate row for better readability.
 
-| Creator Type | Count | Percentage | PR Links | Purpose | Benefits | Savings |
-|-------------|-------|------------|----------|---------|----------|---------|
-| **Copilot Agent Created** | {len(pr_by_creator['copilot_agent'])} | {(len(pr_by_creator['copilot_agent']) / total_prs * 100) if total_prs > 0 else 0:.2f}% | {format_pr_links(pr_by_creator['copilot_agent'])} | {format_pr_purposes(pr_by_creator['copilot_agent'])} | {format_pr_benefits(pr_by_creator['copilot_agent'])} | {format_pr_savings(pr_by_creator['copilot_agent'])} |
-| **User Created** | {len(pr_by_creator['user_created'])} | {(len(pr_by_creator['user_created']) / total_prs * 100) if total_prs > 0 else 0:.2f}% | {format_pr_links(pr_by_creator['user_created'])} | {format_pr_purposes(pr_by_creator['user_created'])} | {format_pr_benefits(pr_by_creator['user_created'])} | {format_pr_savings(pr_by_creator['user_created'])} |
-| **Copilot Conversed** | {len(pr_by_creator['copilot_conversed'])} | {(len(pr_by_creator['copilot_conversed']) / total_prs * 100) if total_prs > 0 else 0:.2f}% | {format_pr_links(pr_by_creator['copilot_conversed'])} | {format_pr_purposes(pr_by_creator['copilot_conversed'])} | {format_pr_benefits(pr_by_creator['copilot_conversed'])} | {format_pr_savings(pr_by_creator['copilot_conversed'])} |
-| **TOTAL** | **{total_prs}** | **100.00%** | | | | |
+| Creator Type | PR Link | Purpose | Benefits | Savings |
+|--------------|---------|---------|----------|---------|
+"""
+        
+        # Add rows for each creator type
+        creator_types = [
+            ("copilot_agent", "Copilot Agent Created"),
+            ("user_created", "User Created"),
+            ("copilot_conversed", "Copilot Conversed")
+        ]
+        
+        for creator_key, creator_label in creator_types:
+            pr_list = pr_by_creator[creator_key]
+            if pr_list:
+                for i, pr_data in enumerate(pr_list):
+                    pr = pr_data['pr']
+                    # For first PR of each creator type, show the creator type label
+                    if i == 0:
+                        creator_display = f"**{creator_label}**"
+                    else:
+                        creator_display = ""
+                    
+                    pr_link = f"[#{pr['number']}]({pr['html_url']})"
+                    purpose = self.extract_pr_purpose(pr)
+                    benefits = self.extract_pr_benefits(pr, pr_data['file_categories'])
+                    savings = self.extract_pr_savings(pr, pr_data['file_categories'])
+                    
+                    report += f"| {creator_display} | {pr_link} | {purpose} | {benefits} | {savings} |\n"
+        
+        # Add summary row
+        report += f"""
+**Summary:**
+- **Copilot Agent Created:** {len(pr_by_creator['copilot_agent'])} PRs ({(len(pr_by_creator['copilot_agent']) / total_prs * 100) if total_prs > 0 else 0:.2f}%)
+- **User Created:** {len(pr_by_creator['user_created'])} PRs ({(len(pr_by_creator['user_created']) / total_prs * 100) if total_prs > 0 else 0:.2f}%)
+- **Copilot Conversed:** {len(pr_by_creator['copilot_conversed'])} PRs ({(len(pr_by_creator['copilot_conversed']) / total_prs * 100) if total_prs > 0 else 0:.2f}%)
+- **TOTAL:** {total_prs} PRs (100.00%)
 
 ---
 
