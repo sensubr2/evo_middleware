@@ -739,121 +739,46 @@ class PRAnalysisAgent:
         }
     
     def generate_report(self, analysis: Dict, start_time: datetime, end_time: datetime, period: str) -> str:
-        """Generate markdown report with tables and percentages"""
+        """Generate executive summary report with comprehensive analysis table"""
         
         pr_by_creator = analysis['pr_by_creator']
-        pr_by_change_type = analysis['pr_by_change_type']
         change_stats = analysis['change_stats']
         total_files = analysis['total_files']
         total_prs = analysis['total_prs']
         
-        # Helper function to format PR links with numbering and title
-        def format_pr_links(pr_list, max_display=10):
-            if not pr_list:
-                return "None"
-            pr_links = [f"{i+1}. [#{pr_data['pr']['number']}]({pr_data['pr']['html_url']}): {pr_data['pr']['title']}" for i, pr_data in enumerate(pr_list)]
-            if len(pr_links) <= max_display:
-                return "<br>".join(pr_links)
-            else:
-                displayed = "<br>".join(pr_links[:max_display])
-                return f"{displayed}<br>... (+{len(pr_links) - max_display} more)"
-        
-        report = f"""# PR Checkin Summary Report
+        report = f"""# PR Analysis - Executive Summary
 
+**Analysis Period:** {period} | **Start:** {start_time.strftime('%Y-%m-%d %H:%M IST')} | **End:** {end_time.strftime('%Y-%m-%d %H:%M IST')}  
 **Generated:** {datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%Y-%m-%d %H:%M:%S IST')}
 
----
+## Summary Statistics
 
-## Summary
-
-| Metric | Value |
-|--------|-------|
-| **Analysis Period** | {period} |
-| **Start Date** | {start_time.strftime('%Y-%m-%d %H:%M:%S IST')} |
-| **End Date** | {end_time.strftime('%Y-%m-%d %H:%M:%S IST')} |
-| **Total PRs Analyzed** | {total_prs} |
-| **Copilot Agent Created** | {len(pr_by_creator['copilot_agent'])} ({(len(pr_by_creator['copilot_agent']) / total_prs * 100) if total_prs > 0 else 0:.1f}%) |
-| **Copilot Conversed** | {len(pr_by_creator['copilot_conversed'])} ({(len(pr_by_creator['copilot_conversed']) / total_prs * 100) if total_prs > 0 else 0:.1f}%) |
-| **User Created** | {len(pr_by_creator['user_created'])} ({(len(pr_by_creator['user_created']) / total_prs * 100) if total_prs > 0 else 0:.1f}%) |
-| **Total Files Changed** | {total_files} |
-| **Source** | {change_stats['source']} ({(change_stats['source'] / total_files * 100) if total_files > 0 else 0:.1f}%) |
-| **Test** | {change_stats['test']} ({(change_stats['test'] / total_files * 100) if total_files > 0 else 0:.1f}%) |
-| **YAML** | {change_stats['yml']} ({(change_stats['yml'] / total_files * 100) if total_files > 0 else 0:.1f}%) |
-| **Docs** | {change_stats['docs']} ({(change_stats['docs'] / total_files * 100) if total_files > 0 else 0:.1f}%) |
+| Metric | Count | Percentage |
+|--------|-------|------------|
+| **Total PRs Analyzed** | {total_prs} | 100.00% |
+| Copilot Agent Created | {len(pr_by_creator['copilot_agent'])} | {(len(pr_by_creator['copilot_agent']) / total_prs * 100) if total_prs > 0 else 0:.2f}% |
+| Copilot Conversed | {len(pr_by_creator['copilot_conversed'])} | {(len(pr_by_creator['copilot_conversed']) / total_prs * 100) if total_prs > 0 else 0:.2f}% |
+| User Created | {len(pr_by_creator['user_created'])} | {(len(pr_by_creator['user_created']) / total_prs * 100) if total_prs > 0 else 0:.2f}% |
+| **Total Files Changed** | {total_files} | 100.00% |
+| Source Files | {change_stats['source']} | {(change_stats['source'] / total_files * 100) if total_files > 0 else 0:.2f}% |
+| Test Files | {change_stats['test']} | {(change_stats['test'] / total_files * 100) if total_files > 0 else 0:.2f}% |
+| Documentation | {change_stats['docs']} | {(change_stats['docs'] / total_files * 100) if total_files > 0 else 0:.2f}% |
+| YAML/Config | {change_stats['yml']} | {(change_stats['yml'] / total_files * 100) if total_files > 0 else 0:.2f}% |
 
 ---
 
-## Creator Summary
+## Executive Summary - All PRs Analyzed
 
-This table shows how PRs are distributed based on who created them and whether Copilot was involved.
-Each PR is listed as a separate row for better readability.
-
-| Creator Type | PR Link | Purpose | Benefits | Savings |
-|--------------|---------|---------|----------|---------|
+| # | PR | Title | Author | Creator Type | Merged Date | Purpose | Benefits | Savings | Files (T/S/D/Y) |
+|---|----|----|--------|--------------|-------------|---------|----------|---------|-----------------|
 """
         
-        # Add rows for each creator type
-        creator_types = [
-            ("copilot_agent", "Copilot Agent Created"),
-            ("user_created", "User Created"),
-            ("copilot_conversed", "Copilot Conversed")
-        ]
+        # Create a comprehensive executive summary table with all PR details
+        all_prs = pr_by_creator['copilot_agent'] + pr_by_creator['user_created'] + pr_by_creator['copilot_conversed']
         
-        for creator_key, creator_label in creator_types:
-            pr_list = pr_by_creator[creator_key]
-            if pr_list:
-                for i, pr_data in enumerate(pr_list):
-                    pr = pr_data['pr']
-                    # For first PR of each creator type, show the creator type label
-                    if i == 0:
-                        creator_display = f"**{creator_label}**"
-                    else:
-                        creator_display = ""
-                    
-                    # Include PR title in link for better readability
-                    pr_title = pr['title'].replace('|', '\\|')  # Escape pipe characters
-                    pr_link = f"[#{pr['number']}]({pr['html_url']}): {pr_title}"
-                    purpose = self.extract_pr_purpose(pr, pr_data.get('comments', []))
-                    benefits = self.extract_pr_benefits(pr, pr_data['file_categories'], pr_data.get('comments', []))
-                    savings = self.extract_pr_savings(pr, pr_data['file_categories'], pr_data.get('comments', []))
-                    
-                    report += f"| {creator_display} | {pr_link} | {purpose} | {benefits} | {savings} |\n"
-        
-        # Add summary row
-        report += f"""
-**Summary:**
-- **Copilot Agent Created:** {len(pr_by_creator['copilot_agent'])} PRs ({(len(pr_by_creator['copilot_agent']) / total_prs * 100) if total_prs > 0 else 0:.2f}%)
-- **User Created:** {len(pr_by_creator['user_created'])} PRs ({(len(pr_by_creator['user_created']) / total_prs * 100) if total_prs > 0 else 0:.2f}%)
-- **Copilot Conversed:** {len(pr_by_creator['copilot_conversed'])} PRs ({(len(pr_by_creator['copilot_conversed']) / total_prs * 100) if total_prs > 0 else 0:.2f}%)
-- **TOTAL:** {total_prs} PRs (100.00%)
-
----
-
-## Changes Summary
-
-This table shows the distribution of file changes across different categories. Note that PRs can appear in multiple categories if they contain multiple types of changes.
-
-| Change Type | Files Changed | Percentage | PR Count | PR Links |
-|------------|---------------|------------|----------|----------|
-| **Test Files** | {change_stats['test']} | {(change_stats['test'] / total_files * 100) if total_files > 0 else 0:.2f}% | {len(pr_by_change_type['test'])} | {format_pr_links(pr_by_change_type['test'])} |
-| **Source Code** | {change_stats['source']} | {(change_stats['source'] / total_files * 100) if total_files > 0 else 0:.2f}% | {len(pr_by_change_type['source'])} | {format_pr_links(pr_by_change_type['source'])} |
-| **Documentation** | {change_stats['docs']} | {(change_stats['docs'] / total_files * 100) if total_files > 0 else 0:.2f}% | {len(pr_by_change_type['docs'])} | {format_pr_links(pr_by_change_type['docs'])} |
-| **YAML/Config** | {change_stats['yml']} | {(change_stats['yml'] / total_files * 100) if total_files > 0 else 0:.2f}% | {len(pr_by_change_type['yml'])} | {format_pr_links(pr_by_change_type['yml'])} |
-| **TOTAL** | **{total_files}** | **100.00%** | | |
-
----
-
-## Detailed PR List
-
-"""
-        
-        # Create a comprehensive table with all PR details
-        if prs_in_category := pr_by_creator['copilot_agent'] + pr_by_creator['user_created'] + pr_by_creator['copilot_conversed']:
-            report += "| # | PR | Title | Author | Creator Type | Merged Date | Files | Test | Source | Docs | YAML |\n"
-            report += "|---|----|----|--------|--------------|-------------|-------|------|--------|------|------|\n"
-            
-            # Sort by PR number
-            sorted_prs = sorted(prs_in_category, key=lambda x: x['pr']['number'])
+        if all_prs:
+            # Sort by PR number for consistent ordering
+            sorted_prs = sorted(all_prs, key=lambda x: x['pr']['number'])
             
             for idx, pr_data in enumerate(sorted_prs, 1):
                 pr = pr_data['pr']
@@ -863,8 +788,8 @@ This table shows the distribution of file changes across different categories. N
                 # Format creator type for display
                 creator_display = {
                     'copilot_agent': 'Copilot Agent',
-                    'copilot_conversed': 'Copilot Conversed',
-                    'user_created': 'User Created'
+                    'copilot_conversed': 'Copilot Conv.',
+                    'user_created': 'User'
                 }.get(creator_type, creator_type)
                 
                 # Parse merged date to display format
@@ -878,12 +803,35 @@ This table shows the distribution of file changes across different categories. N
                 
                 # Escape pipe characters in title
                 title = pr['title'].replace('|', '\\|')
+                # Truncate long titles for better table readability
+                if len(title) > 60:
+                    title = title[:57] + "..."
                 
-                report += f"| {idx} | [#{pr['number']}]({pr['html_url']}) | {title} | @{pr['user']['login']} | {creator_display} | {merged_date} | {pr_data['total_files']} | {file_cats['test']} | {file_cats['source']} | {file_cats['docs']} | {file_cats['yml']} |\n"
+                # Get analysis details
+                purpose = self.extract_pr_purpose(pr, pr_data.get('comments', []))
+                # Truncate purpose for table
+                if len(purpose) > 80:
+                    purpose = purpose[:77] + "..."
+                purpose = purpose.replace('|', '\\|')
+                
+                benefits = self.extract_pr_benefits(pr, pr_data['file_categories'], pr_data.get('comments', []))
+                savings = self.extract_pr_savings(pr, pr_data['file_categories'], pr_data.get('comments', []))
+                
+                # Format file counts as T/S/D/Y (Test/Source/Docs/YAML)
+                file_summary = f"{file_cats['test']}/{file_cats['source']}/{file_cats['docs']}/{file_cats['yml']}"
+                
+                report += f"| {idx} | [#{pr['number']}]({pr['html_url']}) | {title} | @{pr['user']['login']} | {creator_display} | {merged_date} | {purpose} | {benefits} | {savings} | {file_summary} |\n"
         else:
-            report += "\nNo PRs found.\n"
+            report += "| | | | | | | No PRs found in the specified period | | | |\n"
         
-        report += "\n"
+        report += """
+
+**Legend:** Files column shows counts as Test/Source/Docs/YAML
+
+---
+
+*This executive summary provides a comprehensive analysis of all PRs merged during the specified period, including creator type, purpose, benefits, and resource savings.*
+"""
         
         return report
     

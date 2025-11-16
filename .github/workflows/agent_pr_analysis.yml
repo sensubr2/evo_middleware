@@ -74,13 +74,6 @@ jobs:
             git push
           fi
 
-      - name: Upload PR Analysis Report
-        uses: actions/upload-artifact@v4
-        with:
-          name: pr-analysis-report-${{ inputs.period || '1day' }}
-          path: .github/pr_analysis/
-          retention-days: 90
-
       - name: Display Summary
         run: |
           echo "## PR Analysis Complete" >> $GITHUB_STEP_SUMMARY
