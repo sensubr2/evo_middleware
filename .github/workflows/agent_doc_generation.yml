@@ -67,11 +67,3 @@ jobs:
             git commit -m "DocAgent report: $(date +'%Y-%m-%d')"
             git push
           fi
-
-      - name: Upload verification report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: docagent-report
-          path: .github/nightly_analysis/
-          retention-days: 90

@@ -322,8 +322,195 @@ class DocAgent:
             'has_l3_docs': bool(categories['l3_docs'])
         }
     
+    def create_documentation_pr(self, original_pr: Dict, categories: Dict, doc_result: Dict) -> str:
+        """Create a PR to add missing documentation"""
+        try:
+            pr_number = original_pr['number']
+            
+            # Get the base branch from the original PR (the branch that was merged into)
+            base_branch = original_pr.get('base', {}).get('ref', 'main')
+            
+            # Create a new branch name for documentation PR
+            doc_branch_name = f"docs/add-docs-for-pr-{pr_number}"
+            
+            # Get the latest commit SHA from base branch
+            url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/git/refs/heads/{base_branch}"
+            response = requests.get(url, headers=self.headers, timeout=30)
+            response.raise_for_status()
+            base_sha = response.json()['object']['sha']
+            
+            # Create new branch
+            create_branch_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/git/refs"
+            branch_data = {
+                "ref": f"refs/heads/{doc_branch_name}",
+                "sha": base_sha
+            }
+            response = requests.post(create_branch_url, headers=self.headers, json=branch_data, timeout=30)
+            
+            # If branch already exists, delete and recreate
+            if response.status_code == 422:
+                # Delete existing branch
+                delete_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/git/refs/heads/{doc_branch_name}"
+                requests.delete(delete_url, headers=self.headers, timeout=30)
+                # Recreate
+                response = requests.post(create_branch_url, headers=self.headers, json=branch_data, timeout=30)
+            
+            response.raise_for_status()
+            
+            # Determine documentation files to create based on missing docs
+            files_to_create = []
+            doc_content_template = ""
+            
+            if doc_result.get('has_l1_changes') and not doc_result.get('has_l1_docs'):
+                # Create L1 documentation placeholder
+                l1_doc_path = "evo_tools/L1Tests/docs/DOCUMENTATION_NEEDED.md"
+                l1_content = f"""# Documentation Needed for PR #{pr_number}
+
+## Overview
+This documentation was automatically generated because PR #{pr_number} modified L1 test files without updating documentation.
+
+## Original PR
+- **Title**: {original_pr['title']}
+- **Link**: {original_pr['html_url']}
+- **Merged By**: @{original_pr['user']['login']}
+
+## Files Changed in Original PR
+"""
+                for test_file in categories.get('l1_tests', []):
+                    l1_content += f"- `{test_file}`\n"
+                
+                l1_content += """
+## Action Required
+Please update the L1 test documentation to describe:
+1. What test cases were added or modified
+2. The purpose of the changes
+3. Any new test scenarios covered
+4. Expected behavior and outcomes
+
+Refer to existing documentation in `evo_tools/L1Tests/docs/` for format guidelines.
+"""
+                files_to_create.append((l1_doc_path, l1_content))
+            
+            if doc_result.get('has_l3_changes') and not doc_result.get('has_l3_docs'):
+                # Create L3 documentation placeholder
+                l3_doc_path = "evo_tools/droid/docs/DOCUMENTATION_NEEDED.md"
+                l3_content = f"""# Documentation Needed for PR #{pr_number}
+
+## Overview
+This documentation was automatically generated because PR #{pr_number} modified L3 test files without updating documentation.
+
+## Original PR
+- **Title**: {original_pr['title']}
+- **Link**: {original_pr['html_url']}
+- **Merged By**: @{original_pr['user']['login']}
+
+## Files Changed in Original PR
+"""
+                for test_file in categories.get('l3_tests', []):
+                    l3_content += f"- `{test_file}`\n"
+                
+                l3_content += """
+## Action Required
+Please update the L3 test documentation to describe:
+1. What test scripts or configurations were added or modified
+2. The purpose of the changes
+3. Any new test scenarios covered
+4. Integration points and dependencies
+
+Refer to existing documentation in `evo_tools/droid/docs/` for format guidelines.
+"""
+                files_to_create.append((l3_doc_path, l3_content))
+            
+            # Create commits for each file
+            for file_path, content in files_to_create:
+                # Create blob
+                blob_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/git/blobs"
+                blob_data = {
+                    "content": content,
+                    "encoding": "utf-8"
+                }
+                response = requests.post(blob_url, headers=self.headers, json=blob_data, timeout=30)
+                response.raise_for_status()
+                blob_sha = response.json()['sha']
+                
+                # Get current tree
+                tree_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/git/trees/{base_sha}"
+                response = requests.get(tree_url, headers=self.headers, timeout=30)
+                response.raise_for_status()
+                
+                # Create new tree
+                create_tree_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/git/trees"
+                tree_data = {
+                    "base_tree": base_sha,
+                    "tree": [{
+                        "path": file_path,
+                        "mode": "100644",
+                        "type": "blob",
+                        "sha": blob_sha
+                    }]
+                }
+                response = requests.post(create_tree_url, headers=self.headers, json=tree_data, timeout=30)
+                response.raise_for_status()
+                new_tree_sha = response.json()['sha']
+                
+                # Create commit
+                commit_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/git/commits"
+                commit_data = {
+                    "message": f"docs: Add documentation placeholder for PR #{pr_number}",
+                    "tree": new_tree_sha,
+                    "parents": [base_sha]
+                }
+                response = requests.post(commit_url, headers=self.headers, json=commit_data, timeout=30)
+                response.raise_for_status()
+                new_commit_sha = response.json()['sha']
+                
+                # Update branch reference
+                update_ref_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/git/refs/heads/{doc_branch_name}"
+                ref_data = {
+                    "sha": new_commit_sha,
+                    "force": True
+                }
+                response = requests.patch(update_ref_url, headers=self.headers, json=ref_data, timeout=30)
+                response.raise_for_status()
+                
+                base_sha = new_commit_sha  # Update for next file
+            
+            # Create pull request
+            pr_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/pulls"
+            pr_data = {
+                "title": f"docs: Add missing documentation for PR #{pr_number}",
+                "body": f"""## Automated Documentation PR
+
+This PR was automatically created by DocAgent because PR #{pr_number} modified test files without updating documentation.
+
+### Original PR
+- **Title**: {original_pr['title']}
+- **Link**: {original_pr['html_url']}
+- **Merged By**: @{original_pr['user']['login']}
+
+### Action Required
+Please review and update the placeholder documentation files created in this PR with proper documentation for the test changes.
+
+### Files Added
+""" + "\n".join([f"- `{fp}`" for fp, _ in files_to_create]),
+                "head": doc_branch_name,
+                "base": base_branch
+            }
+            response = requests.post(pr_url, headers=self.headers, json=pr_data, timeout=30)
+            response.raise_for_status()
+            
+            new_pr_url = response.json()['html_url']
+            print(f"  ✅ Created documentation PR: {new_pr_url}")
+            return new_pr_url
+            
+        except Exception as e:
+            print(f"  ❌ Failed to create documentation PR: {e}")
+            import traceback
+            traceback.print_exc()
+            return None
+    
     def generate_report(self, all_prs_data: List[Dict], start_time: datetime, end_time: datetime) -> str:
-        """Generate markdown report grouped by change category"""
+        """Generate markdown report with executive summary tables by category"""
         report = f"""# DocAgent Report
 
 **Analysis Period:** {start_time.strftime('%Y-%m-%d %I:%M %p IST')} to {end_time.strftime('%Y-%m-%d %I:%M %p IST')}
@@ -361,53 +548,75 @@ class DocAgent:
             elif categories['doc_updates']:
                 grouped_prs["Doc Updates"].append(pr_data)
         
-        # Summary counts
+        # Summary counts in table format
+        report += "| Category | Number of PRs |\n"
+        report += "|----------|---------------|\n"
         for category, prs in grouped_prs.items():
-            report += f"- **{category}:** {len(prs)} PRs\n"
+            report += f"| {category} | {len(prs)} |\n"
         
         report += "\n---\n\n"
         
-        # Detailed breakdown by category
+        # Executive Summary Tables by category
         for category, prs in grouped_prs.items():
             if not prs:
                 continue
                 
             report += f"## {category}\n\n"
             
+            # Determine if this category needs doc status
+            needs_doc_status = category in ["Source Changes", "L1 Changes", "L3 Changes"]
+            
+            # Create table header
+            if needs_doc_status:
+                report += "| PR # | Title | Merged By | Files Changed | Doc Status |\n"
+                report += "|------|-------|-----------|---------------|------------|\n"
+            else:
+                report += "| PR # | Title | Merged By | Files Changed |\n"
+                report += "|------|-------|-----------|---------------|\n"
+            
+            # Add rows for each PR
             for pr_data in prs:
                 pr = pr_data['pr']
-                categories = pr_data['categories']
+                categories_data = pr_data['categories']
                 doc_result = pr_data.get('doc_result')
                 
-                report += f"### PR #{pr['number']}: {pr['title']}\n\n"
-                report += f"**Merged by:** @{pr['user']['login']}\n\n"
-                report += f"**Link:** {pr['html_url']}\n\n"
-                
-                # Show files changed
+                # Count all files changed
                 all_files = []
-                for cat_files in categories.values():
+                for cat_files in categories_data.values():
                     all_files.extend(cat_files)
                 
-                if all_files:
-                    report += f"**Files Changed:** {len(all_files)}\n\n"
-                    report += "<details>\n<summary>View changed files</summary>\n\n"
-                    for f in all_files[:15]:
-                        report += f"- `{f}`\n"
-                    if len(all_files) > 15:
-                        report += f"\n*...and {len(all_files) - 15} more files*\n"
-                    report += "\n</details>\n\n"
+                pr_number = pr['number']
+                # Truncate title if too long
+                title = pr['title']
+                if len(title) > 60:
+                    title = title[:57] + "..."
+                merged_by = pr['user']['login']
+                files_count = len(all_files)
+                pr_link = pr['html_url']
                 
-                # Documentation status for L1/L3 changes
-                if doc_result:
-                    if doc_result['issues']:
-                        report += "**Documentation Status:** ⚠️ Issues Found\n\n"
-                        for issue in doc_result['issues']:
-                            report += f"- {issue['message']}\n"
-                        report += "\n"
-                    elif doc_result['warnings']:
-                        report += "**Documentation Status:** ✅ Verified\n\n"
-                
-                report += "---\n\n"
+                # Build table row
+                if needs_doc_status:
+                    # Determine doc status
+                    doc_pr_link = pr_data.get('doc_pr_link')
+                    if doc_result:
+                        if doc_result['issues']:
+                            # Use emoji and color hint for missing docs
+                            if doc_pr_link:
+                                doc_status = f"🔴 [Missing]({doc_pr_link})"
+                            else:
+                                doc_status = "🔴 Missing"
+                        elif doc_result['warnings']:
+                            doc_status = "✅ Verified"
+                        else:
+                            doc_status = "⚪ N/A"
+                    else:
+                        doc_status = "⚪ N/A"
+                    
+                    report += f"| [#{pr_number}]({pr_link}) | {title} | @{merged_by} | {files_count} | {doc_status} |\n"
+                else:
+                    report += f"| [#{pr_number}]({pr_link}) | {title} | @{merged_by} | {files_count} |\n"
+            
+            report += "\n"
         
         return report
     
@@ -442,7 +651,8 @@ class DocAgent:
                     pr_data = {
                         'pr': pr,
                         'categories': categories,
-                        'doc_result': None
+                        'doc_result': None,
+                        'doc_pr_link': None
                     }
                     
                     # Check documentation for L1/L3 changes only
@@ -456,6 +666,13 @@ class DocAgent:
                             for issue in doc_result['issues']:
                                 print(f"    - {issue['message']}")
                             l1_l3_issues.append(doc_result)
+                            
+                            # Create documentation PR for missing docs
+                            if any(issue['type'] == 'missing_docs' for issue in doc_result['issues']):
+                                print(f"  📝 Creating documentation PR...")
+                                doc_pr_url = self.create_documentation_pr(pr, categories, doc_result)
+                                if doc_pr_url:
+                                    pr_data['doc_pr_link'] = doc_pr_url
                         else:
                             print(f"  ✅ Documentation verified")
                     else:
@@ -482,6 +699,16 @@ class DocAgent:
                 f.write(report)
             
             print(f"Report saved to: {report_file}")
+            
+            # Write to GitHub Actions summary if available
+            github_step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+            if github_step_summary:
+                try:
+                    with open(github_step_summary, "a") as f:
+                        f.write(report)
+                    print(f"Report also written to GitHub Actions Summary")
+                except Exception as e:
+                    print(f"Warning: Could not write to GitHub Actions Summary: {e}")
             
             # Generate documentation links summary
             doc_links = self.generate_doc_links_summary()
