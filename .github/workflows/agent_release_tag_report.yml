@@ -1,0 +1,691 @@
+name: Agent Release Tag
+
+on:
+  schedule:
+    # Create release tag every day at 11:00 PM IST (17:30 UTC)
+    - cron: '30 17 * * *'
+  push:
+    branches:
+      - 'dev/**'
+      - 'dev-*'
+      - 'feature/**'
+      - 'feature-*'
+  workflow_dispatch:
+    inputs:
+      skip_tag_creation:
+        description: 'Skip tag creation (use existing tag)'
+        required: false
+        type: boolean
+        default: false
+      tag_name:
+        description: 'Tag name to use (if skip_tag_creation is true)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  create_daily_tag:
+    name: Create Daily Release Tag
+    runs-on: ubuntu-latest
+    if: ${{ !inputs.skip_tag_creation || inputs.skip_tag_creation == false }}
+    outputs:
+      tag_name: ${{ steps.create_tag.outputs.tag_name }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GEN_PAT }}
+      
+      - name: Create daily release tag
+        id: create_tag
+        run: |
+          TAG_NAME="daily-$(date +%Y-%m-%d)"
+          echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
+          echo "Creating tag: $TAG_NAME"
+          
+          COMMIT_SHA=$(git rev-parse HEAD)
+          echo "Commit SHA: $COMMIT_SHA"
+          
+          if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Tag $TAG_NAME already exists. Deleting and recreating..."
+            git tag -d "$TAG_NAME" || true
+            git push origin ":refs/tags/$TAG_NAME" || true
+          fi
+          
+          git tag -a "$TAG_NAME" -m "Daily automated release - $(date +%Y-%m-%d)"
+          git push origin "$TAG_NAME"
+          
+          echo "✅ Tag $TAG_NAME created successfully"
+      
+      - name: Save tag info
+        run: |
+          mkdir -p artifacts
+          echo "${{ steps.create_tag.outputs.tag_name }}" > artifacts/tag_name.txt
+          echo "Tag created at: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> artifacts/tag_name.txt
+      
+      - name: Upload tag artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tag-info
+          path: artifacts/tag_name.txt
+          retention-days: 7
+
+  use_existing_tag:
+    name: Use Existing Tag
+    runs-on: ubuntu-latest
+    if: ${{ inputs.skip_tag_creation == true }}
+    outputs:
+      tag_name: ${{ steps.set_tag.outputs.tag_name }}
+    
+    steps:
+      - name: Set tag name
+        id: set_tag
+        run: |
+          TAG_NAME="${{ inputs.tag_name || format('daily-{0}', github.event.repository.updated_at) }}"
+          echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
+          echo "Using existing tag: $TAG_NAME"
+
+  wait_for_workflows:
+    name: Wait for Overnight Agent Workflows
+    needs: [create_daily_tag, use_existing_tag]
+    if: always() && (needs.create_daily_tag.result == 'success' || needs.use_existing_tag.result == 'success')
+    runs-on: ubuntu-latest
+    outputs:
+      tag_name: ${{ steps.set_tag.outputs.tag_name }}
+      l3_run_id: ${{ steps.wait.outputs.l3_run_id }}
+      pr_analysis_run_id: ${{ steps.wait.outputs.pr_analysis_run_id }}
+      codeql_run_id: ${{ steps.wait.outputs.codeql_run_id }}
+      doc_gen_run_id: ${{ steps.wait.outputs.doc_gen_run_id }}
+      l3_report_run_id: ${{ steps.wait.outputs.l3_report_run_id }}
+    
+    steps:
+      - name: Set tag name
+        id: set_tag
+        run: |
+          TAG_NAME="${{ needs.create_daily_tag.outputs.tag_name || needs.use_existing_tag.outputs.tag_name }}"
+          echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
+          echo "Monitoring workflows for tag: $TAG_NAME"
+      
+      - name: Wait for all overnight workflows to complete
+        id: wait
+        env:
+          GH_TOKEN: ${{ secrets.GEN_PAT }}
+        run: |
+          echo "Waiting for overnight agent workflows to complete..."
+          echo "Expected workflows:"
+          echo "  - L3_DailyRun (11:30 PM IST / 18:00 UTC)"
+          echo "  - agent_pr_analysis (4:00 AM IST / 22:30 UTC)"
+          echo "  - agent_codeQL_alert (3:30 AM IST / 22:00 UTC)"
+          echo "  - agent_doc_generation (3:00 AM IST / 21:30 UTC)"
+          echo "  - agent_evpl3_reportcheck (4:30 AM IST / 23:00 UTC)"
+          
+          # Wait until 5:00 AM IST (23:30 UTC) to ensure all workflows have started
+          # This gives 30 minutes buffer after the last scheduled workflow
+          TARGET_HOUR=23
+          TARGET_MINUTE=30
+          
+          while true; do
+            CURRENT_HOUR=$(date -u +%H)
+            CURRENT_MINUTE=$(date -u +%M)
+            
+            # Convert to minutes for easier comparison
+            CURRENT_TIME=$((10#$CURRENT_HOUR * 60 + 10#$CURRENT_MINUTE))
+            TARGET_TIME=$((TARGET_HOUR * 60 + TARGET_MINUTE))
+            
+            if [ $CURRENT_TIME -ge $TARGET_TIME ]; then
+              echo "✅ Target time reached (${TARGET_HOUR}:${TARGET_MINUTE} UTC)"
+              break
+            fi
+            
+            WAIT_MINUTES=$(( (TARGET_TIME - CURRENT_TIME) ))
+            echo "Waiting for target time. Current: ${CURRENT_HOUR}:${CURRENT_MINUTE} UTC, Need to wait: ${WAIT_MINUTES} minutes"
+            
+            # Sleep for 5 minutes and check again
+            sleep 300
+          done
+          
+          echo "Starting to monitor workflow runs..."
+          
+          # Get the workflow runs that started today
+          TODAY=$(date -u +%Y-%m-%d)
+          
+          # Function to get the latest run ID for a workflow
+          get_latest_run() {
+            WORKFLOW_NAME=$1
+            gh api \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "/repos/${{ github.repository }}/actions/workflows/${WORKFLOW_NAME}/runs?created=>=${TODAY}&per_page=1" \
+              --jq '.workflow_runs[0].id' 2>/dev/null || echo ""
+          }
+          
+          # Get run IDs
+          L3_RUN_ID=$(get_latest_run "L3_DailyRun.yml")
+          PR_RUN_ID=$(get_latest_run "agent_pr_analysis.yml")
+          CODEQL_RUN_ID=$(get_latest_run "agent_codeQL_alert.yml")
+          DOC_RUN_ID=$(get_latest_run "agent_doc_generation.yml")
+          L3_REPORT_RUN_ID=$(get_latest_run "agent_evpl3_reportcheck.yml")
+          
+          echo "Found workflow run IDs:"
+          echo "  L3_DailyRun: $L3_RUN_ID"
+          echo "  agent_pr_analysis: $PR_RUN_ID"
+          echo "  agent_codeQL_alert: $CODEQL_RUN_ID"
+          echo "  agent_doc_generation: $DOC_RUN_ID"
+          echo "  agent_evpl3_reportcheck: $L3_REPORT_RUN_ID"
+          
+          # Save run IDs to outputs
+          echo "l3_run_id=$L3_RUN_ID" >> $GITHUB_OUTPUT
+          echo "pr_analysis_run_id=$PR_RUN_ID" >> $GITHUB_OUTPUT
+          echo "codeql_run_id=$CODEQL_RUN_ID" >> $GITHUB_OUTPUT
+          echo "doc_gen_run_id=$DOC_RUN_ID" >> $GITHUB_OUTPUT
+          echo "l3_report_run_id=$L3_REPORT_RUN_ID" >> $GITHUB_OUTPUT
+          
+          # Wait for all workflows to complete
+          MAX_WAIT=28800  # 8 hours max wait
+          CHECK_INTERVAL=300  # Check every 5 minutes
+          ELAPSED=0
+          
+          while [ $ELAPSED -lt $MAX_WAIT ]; do
+            ALL_COMPLETED=true
+            
+            for RUN_ID in $L3_RUN_ID $PR_RUN_ID $CODEQL_RUN_ID $DOC_RUN_ID $L3_REPORT_RUN_ID; do
+              if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ] || [ "$RUN_ID" = "" ]; then
+                continue
+              fi
+              
+              STATUS=$(gh api \
+                -H "Accept: application/vnd.github+json" \
+                -H "X-GitHub-Api-Version: 2022-11-28" \
+                "/repos/${{ github.repository }}/actions/runs/$RUN_ID" \
+                --jq '.status' 2>/dev/null || echo "unknown")
+              
+              CONCLUSION=$(gh api \
+                -H "Accept: application/vnd.github+json" \
+                -H "X-GitHub-Api-Version: 2022-11-28" \
+                "/repos/${{ github.repository }}/actions/runs/$RUN_ID" \
+                --jq '.conclusion' 2>/dev/null || echo "")
+              
+              echo "Run $RUN_ID - Status: $STATUS, Conclusion: $CONCLUSION"
+              
+              if [ "$STATUS" != "completed" ]; then
+                ALL_COMPLETED=false
+              fi
+            done
+            
+            if [ "$ALL_COMPLETED" = true ]; then
+              echo "✅ All workflows completed!"
+              break
+            fi
+            
+            echo "Waiting $CHECK_INTERVAL seconds before next check... (Elapsed: ${ELAPSED}s / ${MAX_WAIT}s)"
+            sleep $CHECK_INTERVAL
+            ELAPSED=$((ELAPSED + CHECK_INTERVAL))
+          done
+          
+          if [ "$ALL_COMPLETED" != true ]; then
+            echo "⚠️ Warning: Not all workflows completed within timeout"
+          fi
+
+  collect_and_report:
+    name: Collect Results and Send Consolidated Report
+    needs: wait_for_workflows
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+      
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install requests pandas tabulate
+      
+      - name: Collect workflow summaries
+        id: collect
+        env:
+          GH_TOKEN: ${{ secrets.GEN_PAT }}
+        run: |
+          TAG_NAME="${{ needs.wait_for_workflows.outputs.tag_name }}"
+          L3_RUN_ID="${{ needs.wait_for_workflows.outputs.l3_run_id }}"
+          PR_RUN_ID="${{ needs.wait_for_workflows.outputs.pr_analysis_run_id }}"
+          CODEQL_RUN_ID="${{ needs.wait_for_workflows.outputs.codeql_run_id }}"
+          DOC_RUN_ID="${{ needs.wait_for_workflows.outputs.doc_gen_run_id }}"
+          L3_REPORT_RUN_ID="${{ needs.wait_for_workflows.outputs.l3_report_run_id }}"
+          
+          echo "Collecting summaries for tag: $TAG_NAME"
+          
+          # Create output directory
+          mkdir -p summaries
+          
+          # Function to get workflow summary
+          get_workflow_info() {
+            RUN_ID=$1
+            WORKFLOW_NAME=$2
+            OUTPUT_FILE="summaries/${WORKFLOW_NAME}.json"
+            
+            if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ] || [ "$RUN_ID" = "" ]; then
+              echo "No run ID found for $WORKFLOW_NAME"
+              echo "{\"status\": \"not_found\", \"workflow\": \"$WORKFLOW_NAME\"}" > "$OUTPUT_FILE"
+              return
+            fi
+            
+            echo "Fetching info for $WORKFLOW_NAME (Run ID: $RUN_ID)"
+            
+            gh api \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "/repos/${{ github.repository }}/actions/runs/$RUN_ID" > "$OUTPUT_FILE" || \
+              echo "{\"status\": \"error\", \"workflow\": \"$WORKFLOW_NAME\"}" > "$OUTPUT_FILE"
+          }
+          
+          # Collect all workflow information
+          get_workflow_info "$L3_RUN_ID" "L3_DailyRun"
+          get_workflow_info "$PR_RUN_ID" "agent_pr_analysis"
+          get_workflow_info "$CODEQL_RUN_ID" "agent_codeQL_alert"
+          get_workflow_info "$DOC_RUN_ID" "agent_doc_generation"
+          get_workflow_info "$L3_REPORT_RUN_ID" "agent_evpl3_reportcheck"
+          
+          echo "✅ Workflow summaries collected"
+      
+      - name: Create consolidated HTML report
+        id: create_report
+        run: |
+          TAG_NAME="${{ needs.wait_for_workflows.outputs.tag_name }}"
+          REPORT_DATE=$(date +%Y-%m-%d)
+          REPORT_HTML="consolidated_report_${REPORT_DATE}.html"
+          
+          cat > "$REPORT_HTML" << 'EOF'
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="UTF-8">
+            <style>
+              body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                line-height: 1.6;
+                color: #333;
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 20px;
+                background-color: #f5f5f5;
+              }
+              h1 {
+                color: #2c3e50;
+                border-bottom: 3px solid #3498db;
+                padding-bottom: 10px;
+              }
+              h2 {
+                color: #34495e;
+                margin-top: 30px;
+                border-left: 4px solid #3498db;
+                padding-left: 10px;
+              }
+              .header {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 20px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+              }
+              .section {
+                background: white;
+                padding: 20px;
+                margin: 15px 0;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+              }
+              .status-success {
+                color: #27ae60;
+                font-weight: bold;
+              }
+              .status-failure {
+                color: #e74c3c;
+                font-weight: bold;
+              }
+              .status-pending {
+                color: #f39c12;
+                font-weight: bold;
+              }
+              .workflow-item {
+                padding: 10px;
+                margin: 10px 0;
+                background: #ecf0f1;
+                border-radius: 5px;
+                border-left: 4px solid #3498db;
+              }
+              table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 15px 0;
+              }
+              th, td {
+                padding: 12px;
+                text-align: left;
+                border-bottom: 1px solid #ddd;
+              }
+              th {
+                background-color: #3498db;
+                color: white;
+              }
+              tr:hover {
+                background-color: #f5f5f5;
+              }
+              .footer {
+                margin-top: 30px;
+                padding: 15px;
+                background: #ecf0f1;
+                border-radius: 8px;
+                text-align: center;
+                color: #7f8c8d;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>🚀 Daily Agent Workflow Summary</h1>
+              <p><strong>Release Tag:</strong> TAG_PLACEHOLDER</p>
+              <p><strong>Report Date:</strong> REPORT_DATE_PLACEHOLDER</p>
+            </div>
+          EOF
+          
+          # Add workflow summaries
+          python3 << 'PYTHON_EOF'
+          import json
+          import os
+          from datetime import datetime
+          
+          def parse_workflow_summary(workflow_file):
+              try:
+                  with open(workflow_file, 'r') as f:
+                      data = json.load(f)
+                  
+                  if data.get('status') == 'not_found':
+                      return {
+                          'name': data.get('workflow', 'Unknown'),
+                          'status': 'Not Found',
+                          'conclusion': 'N/A',
+                          'url': '#',
+                          'duration': 'N/A'
+                      }
+                  
+                  if data.get('status') == 'error':
+                      return {
+                          'name': data.get('workflow', 'Unknown'),
+                          'status': 'Error',
+                          'conclusion': 'Error',
+                          'url': '#',
+                          'duration': 'N/A'
+                      }
+                  
+                  # Calculate duration
+                  created_at = datetime.fromisoformat(data['created_at'].replace('Z', '+00:00'))
+                  updated_at = datetime.fromisoformat(data['updated_at'].replace('Z', '+00:00'))
+                  duration = updated_at - created_at
+                  duration_str = f"{duration.seconds // 60} min {duration.seconds % 60} sec"
+                  
+                  return {
+                      'name': data['name'],
+                      'status': data['status'],
+                      'conclusion': data.get('conclusion', 'N/A'),
+                      'url': data['html_url'],
+                      'duration': duration_str
+                  }
+              except Exception as e:
+                  print(f"Error parsing {workflow_file}: {e}")
+                  return None
+          
+          # Parse all workflow summaries
+          workflows = []
+          for filename in sorted(os.listdir('summaries')):
+              if filename.endswith('.json'):
+                  filepath = os.path.join('summaries', filename)
+                  summary = parse_workflow_summary(filepath)
+                  if summary:
+                      workflows.append(summary)
+          
+          # Generate HTML table
+          html = """
+            <div class="section">
+              <h2>📊 Workflow Execution Status</h2>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Workflow</th>
+                    <th>Status</th>
+                    <th>Conclusion</th>
+                    <th>Duration</th>
+                    <th>Link</th>
+                  </tr>
+                </thead>
+                <tbody>
+          """
+          
+          for wf in workflows:
+              status_class = 'status-success' if wf['conclusion'] == 'success' else 'status-failure' if wf['conclusion'] in ['failure', 'cancelled'] else 'status-pending'
+              html += f"""
+                  <tr>
+                    <td><strong>{wf['name']}</strong></td>
+                    <td class="{status_class}">{wf['status'].upper()}</td>
+                    <td class="{status_class}">{wf['conclusion'].upper()}</td>
+                    <td>{wf['duration']}</td>
+                    <td><a href="{wf['url']}" target="_blank">View Run</a></td>
+                  </tr>
+              """
+          
+          html += """
+                </tbody>
+              </table>
+            </div>
+          """
+          
+          print(html)
+          PYTHON_EOF
+          
+          python3 -c "
+          import json
+          import os
+          
+          def parse_workflow_summary(workflow_file):
+              try:
+                  with open(workflow_file, 'r') as f:
+                      data = json.load(f)
+                  
+                  if data.get('status') == 'not_found':
+                      return {
+                          'name': data.get('workflow', 'Unknown'),
+                          'status': 'Not Found',
+                          'conclusion': 'N/A',
+                          'url': '#',
+                          'duration': 'N/A'
+                      }
+                  
+                  if data.get('status') == 'error':
+                      return {
+                          'name': data.get('workflow', 'Unknown'),
+                          'status': 'Error',
+                          'conclusion': 'Error',
+                          'url': '#',
+                          'duration': 'N/A'
+                      }
+                  
+                  from datetime import datetime
+                  created_at = datetime.fromisoformat(data['created_at'].replace('Z', '+00:00'))
+                  updated_at = datetime.fromisoformat(data['updated_at'].replace('Z', '+00:00'))
+                  duration = updated_at - created_at
+                  duration_str = f'{duration.seconds // 60} min {duration.seconds % 60} sec'
+                  
+                  return {
+                      'name': data['name'],
+                      'status': data['status'],
+                      'conclusion': data.get('conclusion', 'N/A'),
+                      'url': data['html_url'],
+                      'duration': duration_str
+                  }
+              except Exception as e:
+                  print(f'Error parsing {workflow_file}: {e}')
+                  return None
+          
+          workflows = []
+          for filename in sorted(os.listdir('summaries')):
+              if filename.endswith('.json'):
+                  filepath = os.path.join('summaries', filename)
+                  summary = parse_workflow_summary(filepath)
+                  if summary:
+                      workflows.append(summary)
+          
+          html = '''
+            <div class=\"section\">
+              <h2>📊 Workflow Execution Status</h2>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Workflow</th>
+                    <th>Status</th>
+                    <th>Conclusion</th>
+                    <th>Duration</th>
+                    <th>Link</th>
+                  </tr>
+                </thead>
+                <tbody>
+          '''
+          
+          for wf in workflows:
+              status_class = 'status-success' if wf['conclusion'] == 'success' else 'status-failure' if wf['conclusion'] in ['failure', 'cancelled'] else 'status-pending'
+              html += f'''
+                  <tr>
+                    <td><strong>{wf['name']}</strong></td>
+                    <td class=\"{status_class}\">{wf['status'].upper()}</td>
+                    <td class=\"{status_class}\">{wf['conclusion'].upper()}</td>
+                    <td>{wf['duration']}</td>
+                    <td><a href=\"{wf['url']}\" target=\"_blank\">View Run</a></td>
+                  </tr>
+              '''
+          
+          html += '''
+                </tbody>
+              </table>
+            </div>
+          '''
+          
+          print(html)
+          " >> "$REPORT_HTML"
+          
+          # Add workflow-specific details
+          cat >> "$REPORT_HTML" << 'EOF'
+            
+            <div class="section">
+              <h2>🧪 L3 Test Results</h2>
+              <div class="workflow-item">
+                <p><strong>Workflow:</strong> L3_DailyRun</p>
+                <p><strong>Purpose:</strong> Nightly integration testing across all L3 targets</p>
+                <p>Detailed results available in the workflow run link above.</p>
+              </div>
+            </div>
+            
+            <div class="section">
+              <h2>📈 L3 Failure Analysis (6-Day Trend)</h2>
+              <div class="workflow-item">
+                <p><strong>Workflow:</strong> agent_evpl3_reportcheck</p>
+                <p><strong>Purpose:</strong> Continuous and intermittent failure tracking</p>
+                <p>Analysis of test failures over the past 6 days to identify patterns.</p>
+              </div>
+            </div>
+            
+            <div class="section">
+              <h2>📝 PR Analysis Summary</h2>
+              <div class="workflow-item">
+                <p><strong>Workflow:</strong> agent_pr_analysis</p>
+                <p><strong>Purpose:</strong> Analysis of merged PRs in the last 24 hours</p>
+                <p>Review of code changes, documentation compliance, and categorization.</p>
+              </div>
+            </div>
+            
+            <div class="section">
+              <h2>🔒 CodeQL Security Alerts</h2>
+              <div class="workflow-item">
+                <p><strong>Workflow:</strong> agent_codeQL_alert</p>
+                <p><strong>Purpose:</strong> Static security analysis</p>
+                <p>Security vulnerability scanning and alert reporting.</p>
+              </div>
+            </div>
+            
+            <div class="section">
+              <h2>📚 Documentation Generation</h2>
+              <div class="workflow-item">
+                <p><strong>Workflow:</strong> agent_doc_generation</p>
+                <p><strong>Purpose:</strong> Automated documentation updates</p>
+                <p>Documentation verification and generation for recent changes.</p>
+              </div>
+            </div>
+            
+            <div class="footer">
+              <p>Generated by Agent Release Tag Workflow</p>
+              <p>Repository: ${{ github.repository }}</p>
+              <p>For issues or questions, contact the DevOps team</p>
+            </div>
+          </body>
+          </html>
+          EOF
+          
+          # Replace placeholders
+          sed -i "s/TAG_PLACEHOLDER/$TAG_NAME/g" "$REPORT_HTML"
+          sed -i "s/REPORT_DATE_PLACEHOLDER/$REPORT_DATE/g" "$REPORT_HTML"
+          
+          echo "report_file=$REPORT_HTML" >> $GITHUB_OUTPUT
+          echo "✅ HTML report created: $REPORT_HTML"
+      
+      - name: Display summary
+        run: |
+          cat >> $GITHUB_STEP_SUMMARY << 'EOF'
+          ## 📊 Daily Agent Workflow Summary
+          
+          ### Release Tag
+          **Tag:** ${{ needs.wait_for_workflows.outputs.tag_name }}
+          
+          ### Workflow Status
+          | Workflow | Run ID | Status |
+          |----------|--------|--------|
+          | L3_DailyRun | ${{ needs.wait_for_workflows.outputs.l3_run_id }} | Check report |
+          | agent_pr_analysis | ${{ needs.wait_for_workflows.outputs.pr_analysis_run_id }} | Check report |
+          | agent_codeQL_alert | ${{ needs.wait_for_workflows.outputs.codeql_run_id }} | Check report |
+          | agent_doc_generation | ${{ needs.wait_for_workflows.outputs.doc_gen_run_id }} | Check report |
+          | agent_evpl3_reportcheck | ${{ needs.wait_for_workflows.outputs.l3_report_run_id }} | Check report |
+          
+          ### Report Sent
+          ✅ Consolidated report sent to: latramai@synamedia.com
+          EOF
+      
+      - name: Send consolidated email report
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.MAIL_SERVER || 'smtp.gmail.com' }}
+          server_port: ${{ secrets.MAIL_PORT || '587' }}
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "Daily Agent Workflow Summary - ${{ needs.wait_for_workflows.outputs.tag_name }}"
+          to: latramai@synamedia.com
+          from: ${{ secrets.MAIL_USERNAME || 'evo-ci@synamedia.com' }}
+          html_body: file://${{ steps.create_report.outputs.report_file }}
+          ignore_cert: true
+          convert_markdown: false
+      
+      - name: Upload report artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-agent-summary
+          path: |
+            consolidated_report_*.html
+            summaries/*.json
+          retention-days: 30

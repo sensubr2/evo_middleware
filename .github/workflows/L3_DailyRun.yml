@@ -1,12 +1,16 @@
 name: L3_DailyRun
 on:
   schedule:
-    # Runs every day at 11:00 PM IST
-    - cron: '30 17 * * *'
+    # Runs every day at 11:30 PM IST (18:00 UTC)
+    - cron: '0 18 * * *'
   workflow_dispatch:
     inputs:
       commit_sha:
-        description: 'Optional commit SHA to run against (defaults to latest master)'
+        description: 'Optional commit SHA or release tag to run against (defaults to latest master)'
+        required: false
+        type: string
+      release_tag:
+        description: 'Release tag to use (e.g., daily-YYYY-MM-DD)'
         required: false
         type: string
 
@@ -17,7 +21,7 @@ concurrency:
 env:
   SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
   NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
-  COMMIT_SHA: ${{ inputs.commit_sha }}          
+  COMMIT_SHA: ${{ inputs.release_tag || inputs.commit_sha }}          
   RUN_NUMBER: "${{ github.run_number }}_${{ github.run_attempt }}"
 
 jobs:
@@ -26,7 +30,7 @@ jobs:
     permissions: {}
     uses: ./.github/workflows/L3_tataplay_daily.yml
     with:
-      commit_sha: ${{ inputs.commit_sha }}
+      commit_sha: ${{ inputs.release_tag || inputs.commit_sha }}
     secrets: inherit
 
   L3_Bein:
@@ -34,7 +38,7 @@ jobs:
     permissions: {}
     uses: ./.github/workflows/L3_bein_daily.yml
     with:
-      commit_sha: ${{ inputs.commit_sha }}
+      commit_sha: ${{ inputs.release_tag || inputs.commit_sha }}
     secrets: inherit
 
   L3_Beinc:
@@ -42,7 +46,7 @@ jobs:
     permissions: {}
     uses: ./.github/workflows/L3_beinc_daily.yml
     with:
-      commit_sha: ${{ inputs.commit_sha }}
+      commit_sha: ${{ inputs.release_tag || inputs.commit_sha }}
     secrets: inherit
 
   L3_Airtel:
@@ -50,7 +54,7 @@ jobs:
     permissions: {}
     uses: ./.github/workflows/L3_airtel_daily.yml
     with:
-      commit_sha: ${{ inputs.commit_sha }}
+      commit_sha: ${{ inputs.release_tag || inputs.commit_sha }}
     secrets: inherit
 
   summary:
