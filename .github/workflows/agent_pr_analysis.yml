@@ -1,7 +1,8 @@
 name: Agent PR Analysis
 
 # This workflow analyzes PR check-ins over a specified time period
-# and generates a comprehensive report with categorization and statistics
+# and generates a comprehensive report with categorization and statistics.
+# Can be triggered manually, on schedule, or automatically when pushing to dev branches.
 
 on:
   schedule:
@@ -21,6 +22,12 @@ on:
           - '6months'
           - '1year'
         default: '1week'
+  push:
+    branches:
+      - 'dev/**'
+      - 'dev-*'
+      - 'feature/**'
+      - 'feature-*'
 
 permissions:
   contents: write

@@ -11,6 +11,7 @@ This tool helps teams:
 - Understand the distribution of changes across different file types
 - Monitor PR trends over various time periods
 - Generate data-driven insights for process improvement
+- Analyze PR activity during development on dev branches
 
 ## How It Works
 
@@ -20,13 +21,14 @@ The workflow:
    - Creator type (Copilot agent, user, or copilot-conversed)
    - File change types (test, source, docs, YAML)
 3. Generates comprehensive reports with:
-   - Summary statistics
+   - Summary statistics in row format (all metrics in one row)
+   - Simplified Creator Summary table (creator type and PR links only)
    - Percentage-based analysis tables
    - Detailed PR listings by category
 
 ## Running the Analysis
 
-### Via GitHub Actions UI
+### Via GitHub Actions UI (Manual)
 
 1. Navigate to **Actions** tab in the repository
 2. Select **Agent PR Analysis** workflow
@@ -39,6 +41,24 @@ The workflow:
    - `6months` - Last 180 days
    - `1year` - Last 365 days
 5. Click **Run workflow** to start
+
+### Via Dev Branch Push (Automatic)
+
+The workflow automatically runs when you push to development branches:
+- Push to branches matching: `dev/**`, `dev-*`, `feature/**`, `feature-*`
+- Analysis runs automatically with 1-day period
+- Great for checking PR activity while developing
+- Examples:
+  - `dev/my-feature`
+  - `dev-bugfix-123`
+  - `feature/new-api`
+  - `feature-improvement`
+
+### Via Schedule (Automatic)
+
+- Runs automatically at 4:00 AM IST every day
+- Analyzes last 24 hours (8 PM to 8 PM IST)
+- No action required
 
 ### Manual Execution (Local)
 
@@ -56,9 +76,21 @@ python .github/scripts/agent_pr_analysis.py --period 1month --output /tmp/report
 
 ## Report Structure
 
-### Table 1: PR Classification by Creator Type
+### Summary (Row Format)
 
-Shows how PRs are distributed based on their creator:
+All key metrics displayed in a single horizontal row:
+- Analysis Period
+- Start Date, End Date
+- Total PRs Analyzed
+- Copilot Agent Created (count and percentage)
+- Copilot Conversed (count and percentage)
+- User Created (count and percentage)
+- Total Files Changed
+- Source, Test, YAML, Docs (counts and percentages)
+
+### Creator Summary (Simplified)
+
+Shows how PRs are distributed based on their creator, with a simplified two-column table:
 
 | Creator Type | Description |
 |--------------|-------------|
@@ -66,7 +98,13 @@ Shows how PRs are distributed based on their creator:
 | **User Created** | PRs created by human developers without Copilot involvement |
 | **Copilot Conversed** | PRs where Copilot participated via comments or reviews |
 
-### Table 2: File Changes by Type
+The table now only shows:
+- Creator Type (with grouping)
+- PR Link (number and title)
+
+Note: The previous Purpose, Benefits, and Savings columns have been removed for a cleaner, more focused view.
+
+### Changes Summary
 
 Shows distribution of file changes across categories:
 
@@ -95,40 +133,40 @@ Reports are generated in two locations:
 ```markdown
 # PR Checkin Summary Report
 
-**Analysis Period:** 1week
-**Start Date:** 2023-11-08 12:00:00 IST
-**End Date:** 2023-11-15 12:00:00 IST
 **Generated:** 2023-11-15 14:30:20 IST
 
 ---
 
 ## Summary
 
-- **Total PRs Analyzed:** 15
-- **Total Files Changed:** 247
+| Analysis Period | Start Date | End Date | Total PRs Analyzed | Copilot Agent Created | Copilot Conversed | User Created | Total Files Changed | Source | Test | YAML | Docs |
+|----------------|------------|----------|--------------------|-----------------------|-------------------|--------------|---------------------|--------|------|------|------|
+| 1week | 2023-11-08 20:00:00 IST | 2023-11-15 20:00:00 IST | 15 | 3 (20.0%) | 2 (13.3%) | 10 (66.7%) | 247 | 102 (41.3%) | 95 (38.5%) | 15 (6.1%) | 35 (14.2%) |
 
 ---
 
-## Table 1: PR Classification by Creator Type
+## Creator Summary
 
-| Creator Type | Count | Percentage | PR Links |
-|-------------|-------|------------|----------|
-| **Copilot Agent Created** | 3 | 20.00% | PRs created by GitHub Copilot bot/agent |
-| **User Created** | 10 | 66.67% | PRs created by users without Copilot involvement |
-| **Copilot Conversed** | 2 | 13.33% | PRs created by users with Copilot comments/reviews |
-| **TOTAL** | **15** | **100.00%** | |
+| Creator Type | PR Link |
+|--------------|---------|
+| **Copilot Agent Created** | [#123](...): Add new feature X |
+|                           | [#124](...): Fix bug in component Y |
+|                           | [#125](...): Refactor module Z |
+| **User Created** | [#126](...): Update documentation |
+|                  | [#127](...): Improve performance |
+| **Copilot Conversed** | [#128](...): Add test coverage |
 
 ---
 
-## Table 2: File Changes by Type
+## Changes Summary
 
-| Change Type | PR Count | Percentage | PR Links |
-|------------|----------|------------|----------|
-| **Test Files** | 95 | 38.46% | [View PRs](#) |
-| **Source Code** | 102 | 41.30% | [View PRs](#) |
-| **Documentation** | 35 | 14.17% | [View PRs](#) |
-| **YAML/Config** | 15 | 6.07% | [View PRs](#) |
-| **TOTAL** | **247** | **100.00%** | |
+| Change Type | Files Changed | Percentage | PR Count | PR Links |
+|------------|---------------|------------|----------|----------|
+| **Test Files** | 95 | 38.46% | 8 | [View PRs](#) |
+| **Source Code** | 102 | 41.30% | 10 | [View PRs](#) |
+| **Documentation** | 35 | 14.17% | 5 | [View PRs](#) |
+| **YAML/Config** | 15 | 6.07% | 3 | [View PRs](#) |
+| **TOTAL** | **247** | **100.00%** | | |
 ```
 
 ## Configuration
@@ -138,16 +176,22 @@ Reports are generated in two locations:
 Edit `.github/workflows/agent_pr_analysis.yml` to:
 - Change default time period
 - Modify retention days for artifacts
-- Add scheduled runs (cron)
+- Add/modify branch patterns for automatic triggers
+- Adjust scheduled run times
 
-Example: Add weekly scheduled run:
-
+Current automatic triggers:
 ```yaml
 on:
   schedule:
-    - cron: '0 9 * * 1'  # Every Monday at 9 AM UTC
+    - cron: '30 22 * * *'  # 4:00 AM IST daily
+  push:
+    branches:
+      - 'dev/**'
+      - 'dev-*'
+      - 'feature/**'
+      - 'feature-*'
   workflow_dispatch:
-    # ... existing config
+    # ... manual trigger config
 ```
 
 ### Script Configuration
@@ -179,6 +223,7 @@ Common issues:
 - **Token permissions**: Ensure workflow has `pull-requests: read` permission
 - **Python dependencies**: Verify `requests` and `pytz` are installed
 - **API rate limits**: GitHub API has rate limits; reduce frequency if needed
+- **Branch pattern mismatch**: Ensure dev branch name matches configured patterns
 
 ## Advanced Usage
 
@@ -209,9 +254,10 @@ Export report data for use in:
 ## Best Practices
 
 1. **Regular Analysis**: Run weekly or monthly to track trends
-2. **Historical Tracking**: Keep reports in repository for long-term analysis
-3. **Team Reviews**: Share reports in team meetings to discuss trends
-4. **Process Improvement**: Use insights to optimize development workflow
+2. **Dev Branch Analysis**: Create dev branches to automatically check PR activity during development
+3. **Historical Tracking**: Keep reports in repository for long-term analysis
+4. **Team Reviews**: Share reports in team meetings to discuss trends
+5. **Process Improvement**: Use insights to optimize development workflow
 
 ## Support
 
