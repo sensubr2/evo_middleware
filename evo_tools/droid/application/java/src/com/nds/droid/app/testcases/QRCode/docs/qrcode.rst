@@ -14,11 +14,6 @@ This document describes the QRCode module test cases with structured details for
 2. Test Suite Details
 ======================
 
-Test Suite Overview
---------------------
-
-Comprehensive test suite for QR Code generation functionality covering signal lock triggered QR code generation, canvas validation, and native layer integration verification.
-
 Suite Configuration
 --------------------
 
@@ -225,29 +220,7 @@ Known Limitations
 * Test uses TUNER_1 (Tuner ID 0) only
 * Canvas rendering to screen not implemented (only generation validated)
 
-5. Future Enhancements
-======================
-
-Potential Test Case Extensions
--------------------------------
-
-* **S23_T2_QRCode_SatCR**: Test QR code generation with SatCR LNB configuration
-* **S23_T3_QRCode_TunerStatus**: Test QR code generation with multiple tuner status combinations
-* **S23_T4_QRCode_EntryPoints**: Test QR code generation with different transport stream entry points
-* **S23_T5_QRCode_Display**: Test QR code rendering to TV screen
-* **S23_T6_QRCode_Decode**: Test QR code decoding and data validation
-
-Feature Improvements
---------------------
-
-* Add support for real orbital position from satellite delivery descriptor
-* Add support for different LNB types (SatCR, Custom)
-* Add dynamic user band calculation
-* Add QR code display on screen functionality
-* Add QR code decoding validation
-* Add performance metrics (generation time)
-
-6. References
+5. References
 =============
 
 Related Documentation
@@ -268,8 +241,8 @@ Code Files
 * ``QRCodeEvent.java`` - QR code event interface
 * ``QRCodeRequestEvent.java`` - QR code event implementation
 
-7. Revision History
-===================
+Revision History
+----------------
 
 +----------+------------+------------------+-----------------------------------------------+
 | Version  | Date       | Author           | Description                                   |

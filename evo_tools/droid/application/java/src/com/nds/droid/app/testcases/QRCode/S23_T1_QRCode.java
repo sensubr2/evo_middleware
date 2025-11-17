@@ -34,6 +34,7 @@ import com.nds.epg.system.transportstream.TransportStream;
 import com.nds.epg.system.transportstream.TransportStreamList;
 import com.nds.epg.system.persistentstore.PersistentStoreException;
 import com.nds.epg.system.transportstream.SignalLockStatusListener;
+import com.nds.epg.system.transportstream.SignalQualityExListener;
 import com.nds.epg.system.transportstream.TransportStreamManager;
 import com.nds.epg.system.transportstream.TransportStreamException;
 
@@ -70,12 +71,20 @@ public class S23_T1_QRCode extends TestCase {
 	private QRCodeResponseHandler qrResponseHandler = null;
 	
 	private SignalLockListener sigLockListener = null;
+	private SignalQualityListener signalQualityListener = null;
 	private int transportStreamIndex = 0;
 	private int tunerID = TransportStreamManager.TUNER_1;  // TUNER_1 = 0 (Tuner ID 0)
 	
 	// Test state flags
 	private boolean signalLocked = false;
 	private boolean qrCodeRequested = false;
+
+	// Signal quality metrics
+	private int lastBitErrorRate = 0;
+	private int lastSignalStrength = 0;
+	private int lastSignalQuality = 0;
+	private int lastCarrierNoiseRatio = 0;
+	private boolean signalQualityReceived = false;
 
 	/**
 	 * Initialize test case
@@ -131,6 +140,11 @@ public class S23_T1_QRCode extends TestCase {
 				return;
 			}
 			
+			// Step 2: Register signal quality listener for BER and Signal Strength monitoring
+			signalQualityListener = new SignalQualityListener();
+			TestLog.debug(testCaseName + " : Registering signal quality listener for Tuner ID: " + tunerID);
+			tpStreamMgr.registerSignalListener((byte)tunerID, signalQualityListener);
+
 			// Step 3: Register signal lock listener and tune to transport stream
 			sigLockListener = new SignalLockListener();
 			TestLog.debug(testCaseName + " : Registering signal lock listener for Tuner ID: " + tunerID);
@@ -205,7 +219,36 @@ public class S23_T1_QRCode extends TestCase {
 			sb.append("TC:");
 			sb.append(String.valueOf(tunerCount));
 			sb.append("|");
-			
+
+			// BER
+			sb.append("BER:");
+			sb.append(String.valueOf(lastBitErrorRate));
+			sb.append("|");
+
+			// Signal Strength
+			sb.append("SS:");
+			sb.append(String.valueOf(lastSignalStrength));
+			sb.append("|");
+
+			// Signal Quality
+			sb.append("SQ:");
+			sb.append(String.valueOf(lastSignalQuality));
+			sb.append("|");
+
+			// Carrier-to-Noise Ratio
+			sb.append("CNR:");
+			sb.append(String.valueOf(lastCarrierNoiseRatio));
+			sb.append("|");
+
+			// Tuner Status
+			sb.append("T0:");
+			if (signalLocked) {
+				sb.append("1");  // Locked
+			} else {
+				sb.append("0");  // Not locked
+			}
+			sb.append("|");
+
 		} catch (Exception e) {
 			TestLog.debug(testCaseName + " : ERR: Failed to build QR data string: " + e.getMessage());
 			e.printStackTrace();
@@ -222,6 +265,12 @@ public class S23_T1_QRCode extends TestCase {
 			if (qrCodeRequested) {
 				TestLog.debug(testCaseName + " : QR Code already requested, skipping duplicate request");
 				return;
+			}
+
+			// Stop signal quality monitoring if it was started
+			if (tpStreamMgr != null && signalLocked) {
+				TestLog.debug(testCaseName + " : Stopping signal quality extended monitoring for Tuner ID: " + tunerID);
+				tpStreamMgr.stopSignalQualityExMonitoring((byte)tunerID);
 			}
 			
 			TestLog.debug(testCaseName + " : Calling ENGAPIRequestQRCode...");
@@ -257,11 +306,17 @@ public class S23_T1_QRCode extends TestCase {
 		TestLog.info(testCaseName + " : Entering S23_T1_QRCode: unInit");
 		
 		try {
+			// Deregister signal quality listener
+			if (tpStreamMgr != null && signalQualityListener != null) {
+				tpStreamMgr.deRegisterSignalListener((byte)tunerID, signalQualityListener);
+			}
+
+			// Deregister signal lock listener
 			if (tpStreamMgr != null && sigLockListener != null) {
 				tpStreamMgr.deRegisterSignalListener((byte)tunerID, sigLockListener);
 			}
 		} catch (InvalidParameterException e) {
-			TestLog.debug(testCaseName + " : ERR: Failed to deregister signal listener: " + e.getMessage());
+			TestLog.debug(testCaseName + " : ERR: Failed to deregister listeners: " + e.getMessage());
 			e.printStackTrace();
 		}
 		
@@ -276,11 +331,13 @@ public class S23_T1_QRCode extends TestCase {
 		qrResponseHandler = null;
 		
 		sigLockListener = null;
+		signalQualityListener = null;
 	}
 
 	/**
 	 * Signal lock status listener
-	 * Wait for signal lock notification, then call ENGAPIRequestQRCode
+	 * Wait for signal lock notification, then start signal quality monitoring
+	 * The signal quality callback will handle QR code request
 	 */
 	private class SignalLockListener implements SignalLockStatusListener {
 		public void signalLockStatus(int tunerID, int lockStatus) {
@@ -291,13 +348,67 @@ public class S23_T1_QRCode extends TestCase {
 				setResult(FAIL);
 				stall(0); // Test fails immediately
 			} else if (lockStatus == TunerStatus.LOCKED) {
-				TestLog.debug(testCaseName + " : Signal is LOCKED - calling ENGAPIRequestQRCode");
-				
-				// Call ENGAPIRequestQRCode with required data (as passed by EPG)
-				requestQRCode();
+				TestLog.debug(testCaseName + " : Signal is LOCKED");
+				signalLocked = true;
+
+				// Start signal quality monitoring to collect BER, Signal Strength, etc.
+				try {
+					TestLog.debug(testCaseName + " : Starting signal quality extended monitoring for Tuner ID: " + tunerID);
+					tpStreamMgr.startSignalQualityExMonitoring((byte)tunerID);
+					TestLog.debug(testCaseName + " : Signal quality extended monitoring started successfully");
+					TestLog.debug(testCaseName + " : Waiting for signal quality callback to collect data and request QR code...");
+
+				} catch (TransportStreamException e) {
+					TestLog.debug(testCaseName + " : ERR: Failed to start signal quality monitoring: " + e.getMessage());
+					e.printStackTrace();
+				} catch (InvalidParameterException e) {
+					TestLog.debug(testCaseName + " : ERR: Invalid parameter for signal quality monitoring: " + e.getMessage());
+					e.printStackTrace();
+				}
 			} else {
 				TestLog.debug(testCaseName + " : Unknown signal status: " + lockStatus);
 			}
+		}
+	}
+
+	/**
+	 * Signal Quality Extended Listener
+	 * Collect BER, Signal Strength, Signal Quality, and Carrier-to-Noise Ratio
+	 * Only process the FIRST callback to avoid multiple QR code requests
+	 */
+	private class SignalQualityListener implements SignalQualityExListener {
+		public void signalQualityEx(int tunerID, int bitErrorRate, int signalStrength, 
+									int signalQuality, int carrierNoiseRatio, int transportStreamId) {
+
+			TestLog.info(testCaseName + " : *** Signal quality Ex event received for Tuner " + tunerID + " ***");
+			TestLog.info(testCaseName + " : Bit Error Rate: " + bitErrorRate);
+			TestLog.info(testCaseName + " : Signal Strength: " + signalStrength);
+			TestLog.info(testCaseName + " : Signal Quality: " + signalQuality);
+			TestLog.info(testCaseName + " : Carrier-to-Noise Ratio: " + carrierNoiseRatio);
+			TestLog.info(testCaseName + " : Transport Stream ID: " + transportStreamId);
+
+			// Store the latest signal quality metrics
+			lastBitErrorRate = bitErrorRate;
+			lastSignalStrength = signalStrength;
+			lastSignalQuality = signalQuality;
+			lastCarrierNoiseRatio = carrierNoiseRatio;
+			signalQualityReceived = true;  // Mark as received to prevent processing more callbacks
+
+			// Stop monitoring immediately to prevent continuous callbacks
+			try {
+				TestLog.debug(testCaseName + " : Stopping signal quality extended monitoring for Tuner ID: " + tunerID);
+				tpStreamMgr.stopSignalQualityExMonitoring((byte)tunerID);
+				TestLog.debug(testCaseName + " : Signal quality extended monitoring stopped successfully");
+			} catch (TransportStreamException e) {
+				TestLog.debug(testCaseName + " : ERR: Failed to stop signal quality monitoring: " + e.getMessage());
+				e.printStackTrace();
+			} catch (InvalidParameterException e) {
+				TestLog.debug(testCaseName + " : ERR: Invalid parameter for stopping signal quality monitoring: " + e.getMessage());
+				e.printStackTrace();
+			}
+
+			// Now request QR code with the collected signal quality data
+			requestQRCode();
 		}
 	}
 
@@ -332,7 +443,7 @@ public class S23_T1_QRCode extends TestCase {
 						setResult(FAIL);
 						return;
 					}
-					
+
 					TestLog.debug(testCaseName + " : SUCCESS: Canvas retrieved");
 					
 					// Validate canvas dimensions
