@@ -1,114 +1,185 @@
-# Agent Release Tag Workflow
+# Agent Release Tag Workflows
 
 ## Overview
 
-The `agent_release_tag_report.yml` workflow (renamed to "Agent Release Tag") automates the daily release tagging and consolidates overnight agent workflow results by:
-1. Creating a daily release tag at 11:00 PM IST
-2. Waiting for overnight agent workflows to complete naturally on their schedules
-3. Collecting summaries from all agent workflows
-4. Sending a comprehensive consolidated email report
+The daily release tagging and reporting system is split into two independent workflows:
+
+1. **Agent Create Release Tag** - Creates the daily release tag at 11:00 PM IST
+2. **Agent Release Tag** - Generates consolidated report at 6:00 AM IST
+
+This separation allows the tag creation to happen early (for overnight test runs) while the report generation happens after all overnight agents complete, eliminating long wait times.
+
+## Workflows
+
+### 1. Agent Create Release Tag
+
+**Purpose:** Create daily release tag for nightly test runs
+
+- **Schedule:** 11:00 PM IST (17:30 UTC) daily
+- **Workflow File:** `.github/workflows/agent_create_release_tag.yml`
+- **Duration:** ~1 minute
+- **Outputs:** Creates `daily-YYYY-MM-DD` tag
+
+**Features:**
+- Creates daily release tag at consistent time
+- Used by L3_DailyRun (starts 30 minutes later)
+- Automatic tag recreation if exists
+- Supports manual dispatch
+- Supports dev/feature branch triggers
+
+### 2. Agent Release Tag
+
+**Purpose:** Collect overnight agent results and send consolidated report
+
+- **Schedule:** 6:00 AM IST (00:30 UTC) daily
+- **Workflow File:** `.github/workflows/agent_release_tag_report.yml`
+- **Duration:** ~5-10 minutes
+- **Outputs:** Consolidated HTML report via email
+
+**Features:**
+- Collects results from all overnight agents
+- Generates flow diagram of agent execution
+- Creates executive summary
+- Sends comprehensive email report
+- No waiting - all agents complete by 6 AM
 
 ## Schedule
 
-- **Runs Daily at:** 11:00 PM IST (17:30 UTC) - Tag creation
-- **Workflow File:** `.github/workflows/agent_release_tag_report.yml`
-- **Workflow Name:** Agent Release Tag
+### Daily Execution Timeline
 
-## Features
+```
+┌─────────────────────────────────────┐
+│  11:00 PM IST (17:30 UTC)           │
+│  🏷️  Agent Create Release Tag       │
+│     Creates: daily-YYYY-MM-DD       │
+└───────────┬─────────────────────────┘
+            │
+            ▼
+┌─────────────────────────────────────┐
+│  11:30 PM IST (18:00 UTC)           │
+│  🧪 L3_DailyRun                     │
+│     Uses: daily-YYYY-MM-DD tag      │
+└─────────────────────────────────────┘
 
-### 1. Daily Release Tag Creation
-- **Format:** `daily-YYYY-MM-DD` (e.g., `daily-2025-11-16`)
-- **Behavior:** If tag already exists, it is deleted and recreated
-- **Purpose:** Provides a consistent reference point for daily test runs
-- **Time:** 11:00 PM IST (17:30 UTC)
+        [Overnight Processing]
 
-### 2. Overnight Agent Workflow Monitoring
-The workflow monitors the following agent workflows that run on their own schedules:
-- **L3_DailyRun** - 11:30 PM IST (18:00 UTC) - Uses the release tag created 30 min earlier
-- **agent_doc_generation** - 3:00 AM IST (21:30 UTC) - Documentation verification
-- **agent_codeQL_alert** - 3:30 AM IST (22:00 UTC) - Security analysis
-- **agent_pr_analysis** - 4:00 AM IST (22:30 UTC) - PR analysis
-- **agent_evpl3_reportcheck** - 4:30 AM IST (23:00 UTC) - L3 failure trend analysis (6 days)
+┌─────────────────────────────────────┐
+│  3:00 AM IST (21:30 UTC)            │
+│  📚 agent_doc_generation            │
+└─────────────────────────────────────┘
 
-**Note:** These workflows run automatically on their own schedules. This workflow does NOT trigger them - it only waits for and collects their results.
+┌─────────────────────────────────────┐
+│  3:30 AM IST (22:00 UTC)            │
+│  🔒 agent_codeQL_alert              │
+└─────────────────────────────────────┘
 
-### 3. Automated Wait for Completion
-- **Wait Until:** 5:00 AM IST (23:30 UTC) - 30 minutes after last scheduled workflow
-- **Max Wait Time:** 8 hours (28800 seconds) for all workflows to complete
-- **Check Interval:** 5 minutes (300 seconds)
-- **Behavior:** Monitors all overnight workflows until completion or timeout
+┌─────────────────────────────────────┐
+│  4:00 AM IST (22:30 UTC)            │
+│  📝 agent_pr_analysis               │
+└─────────────────────────────────────┘
 
-### 4. Consolidated Report Collection
-- **Collects from:** All 5 overnight agent workflows
-- **Output:** Single consolidated HTML email report
-- **Content:**
-  - Workflow execution status table
-  - L3 nightly test results
-  - L3 continuous/intermittent failure analysis (6-day trend)
-  - PR analysis summary
-  - CodeQL security alerts
-  - Documentation generation status
+┌─────────────────────────────────────┐
+│  4:30 AM IST (23:00 UTC)            │
+│  📈 agent_evpl3_reportcheck         │
+└─────────────────────────────────────┘
 
-### 5. Email Notification
-- **Recipient:** latramai@synamedia.com
-- **Format:** HTML email with formatted tables and styling
-- **Timing:** Sent after all workflows complete (approximately 5:00 AM IST or later)
+        [All Agents Complete]
 
-### 6. Development Branch Support
-The workflow can also run on development branches:
-- `dev/**`
-- `dev-*`
-- `feature/**`
-- `feature-*`
+┌─────────────────────────────────────┐
+│  6:00 AM IST (00:30 UTC)            │
+│  📊 Agent Release Tag               │
+│     Collects results & sends report │
+└─────────────────────────────────────┘
+```
 
-## Manual Dispatch Inputs
+## Monitored Agent Workflows
 
-The workflow supports manual triggering with the following inputs:
+The consolidated report includes results from:
+
+| Workflow | Schedule (IST / UTC) | Purpose |
+|----------|---------------------|---------|
+| **L3_DailyRun** | 11:30 PM / 18:00 | Nightly integration testing |
+| **agent_doc_generation** | 3:00 AM / 21:30 | Documentation verification |
+| **agent_codeQL_alert** | 3:30 AM / 22:00 | Security vulnerability scanning |
+| **agent_pr_analysis** | 4:00 AM / 22:30 | Merged PR analysis (24hr) |
+| **agent_evpl3_reportcheck** | 4:30 AM / 23:00 | L3 failure trend analysis (6-day) |
+
+## Report Contents
+
+The consolidated email report includes:
+
+### 1. Flow Diagram
+Visual representation of all agent execution times and dependencies
+
+### 2. Executive Summary
+- Overall workflow status (success/failure counts)
+- Key highlights from each agent
+- Recommended actions based on results
+
+### 3. Workflow Execution Status Table
+- Status and conclusion for each workflow
+- Duration and links to workflow runs
+
+### 4. Detailed Sections
+- L3 Test Results
+- L3 Failure Analysis (6-Day Trend)
+- PR Analysis Summary
+- CodeQL Security Alerts
+- Documentation Generation Status
+
+## Manual Dispatch
+
+Both workflows support manual triggering:
+
+### Agent Create Release Tag
 
 | Input | Description | Type | Default |
 |-------|-------------|------|---------|
-| `skip_tag_creation` | Skip tag creation (use existing tag) | boolean | false |
-| `tag_name` | Tag name to use (if skip_tag_creation is true) | string | - |
+| None | Creates today's release tag | - | - |
 
-### Example: Manual Trigger
+**Usage:**
+- Navigate to Actions → Agent Create Release Tag → Run workflow
+- Click "Run workflow" to create tag immediately
 
-1. **Standard Run:**
-   - Leave all inputs as default
-   - Workflow will create today's tag and wait for overnight workflows
+### Agent Release Tag
 
-2. **Use Existing Tag:**
-   - Set `skip_tag_creation`: true
+| Input | Description | Type | Default |
+|-------|-------------|------|---------|
+| `tag_name` | Tag name to use | string | daily-YYYY-MM-DD |
+
+**Usage:**
+1. **Use Today's Tag (default):**
+   - Leave `tag_name` empty
+   - Will use `daily-YYYY-MM-DD` for current date
+
+2. **Use Specific Tag:**
    - Set `tag_name`: daily-2025-11-15
-   - Workflow will use the existing tag
+   - Will collect results for that tag's date
 
 ## Jobs
 
-### 1. `create_daily_tag`
-- **Runs When:** Tag creation is not skipped
+### Agent Create Release Tag Workflow
+
+#### `create_daily_tag`
 - **Runner:** ubuntu-latest
-- **Permissions:** Requires `contents: write` for tag creation
+- **Permissions:** `contents: write` for tag creation
 - **Output:** `tag_name` - The created tag name
 
 **Steps:**
-- Checkout repository with full history
-- Create or recreate daily tag
-- Push tag to origin
-- Upload tag info artifact
+1. Checkout repository with full history
+2. Create or recreate daily tag (format: `daily-YYYY-MM-DD`)
+3. Push tag to origin
+4. Save tag info artifact
+5. Upload tag artifact (retention: 7 days)
+6. Display summary
 
-### 2. `use_existing_tag`
-- **Runs When:** Tag creation is skipped (manual dispatch)
+### Agent Release Tag Workflow
+
+#### `collect_workflow_info`
 - **Runner:** ubuntu-latest
-- **Output:** `tag_name` - The existing tag name
-
-**Steps:**
-- Set tag name from input or default
-
-### 3. `wait_for_workflows`
-- **Runs When:** Either tag job succeeds
-- **Runner:** ubuntu-latest
-- **Permissions:** Requires `actions: read` for workflow status
+- **Permissions:** `actions: read` for workflow status
 - **Outputs:**
-  - `tag_name` - The tag used
+  - `tag_name` - The tag used for the report
   - `l3_run_id` - L3_DailyRun workflow run ID
   - `pr_analysis_run_id` - PR analysis workflow run ID
   - `codeql_run_id` - CodeQL workflow run ID
@@ -116,25 +187,25 @@ The workflow supports manual triggering with the following inputs:
   - `l3_report_run_id` - L3 report check workflow run ID
 
 **Steps:**
-- Wait until 5:00 AM IST (23:30 UTC)
-- Discover workflow run IDs for all overnight workflows
-- Poll workflow status every 5 minutes
-- Wait up to 8 hours for completion
-- Report completion status
+1. Set tag name (from input or default to today's date)
+2. Discover workflow run IDs for all overnight workflows
+3. Save run IDs to outputs
 
-### 4. `collect_and_report`
-- **Runs When:** Always (even if previous jobs fail)
+#### `collect_and_report`
+- **Runs When:** Always (even if previous job has issues)
 - **Runner:** ubuntu-latest
-- **Permissions:** Requires `contents: read` for script access
+- **Permissions:** `contents: read` for script access
 
 **Steps:**
-- Checkout repository
-- Install Python dependencies (requests, pandas, tabulate)
-- Collect workflow summaries from GitHub API
-- Create consolidated HTML report
-- Send email report
-- Upload report artifacts
-- Display summary in job output
+1. Checkout repository
+2. Install Python dependencies (requests, pandas, tabulate)
+3. Collect workflow summaries from GitHub API
+4. Generate flow diagram
+5. Generate executive summary
+6. Create consolidated HTML report
+7. Send email report
+8. Upload report artifacts (retention: 30 days)
+9. Display summary in job output
 
 ## Required Secrets
 
@@ -175,34 +246,52 @@ The consolidated email report includes:
 1. **Header Section:**
    - Release tag
    - Report date
+   - Gradient-styled branding
 
-2. **Workflow Execution Status Table:**
+2. **Agent Workflow Flow Diagram:**
+   - Visual timeline of all agent executions
+   - Shows schedule (IST and UTC times)
+   - Displays dependencies and flow
+   - Color-coded by execution phase
+
+3. **Executive Summary:**
+   - Overall workflow status (total, successful, failed, pending)
+   - Key highlights from each agent
+   - Specific findings (L3 results, security status, etc.)
+   - Recommended actions based on results
+
+4. **Workflow Execution Status Table:**
    - All 5 overnight workflows
    - Status (completed, in progress, failed)
    - Conclusion (success, failure, cancelled)
-   - Duration
+   - Duration for each workflow
    - Links to workflow runs
 
-3. **L3 Test Results:**
+5. **L3 Test Results:**
    - Nightly integration test results
    - Link to detailed L3_DailyRun workflow
 
-4. **L3 Failure Analysis (6-Day Trend):**
+6. **L3 Failure Analysis (6-Day Trend):**
    - Continuous failures (≥80% failure rate)
    - Intermittent failures (<80% failure rate)
    - Trend analysis from agent_evpl3_reportcheck
 
-5. **PR Analysis Summary:**
+7. **PR Analysis Summary:**
    - Merged PRs in last 24 hours
    - Categorization and documentation compliance
 
-6. **CodeQL Security Alerts:**
+8. **CodeQL Security Alerts:**
    - Security vulnerability scanning results
    - Alert severity breakdown
 
-7. **Documentation Generation:**
+9. **Documentation Generation:**
    - Documentation updates status
    - Verification results
+
+10. **Footer:**
+    - Generation timestamp
+    - Repository information
+    - Contact information
 
 ## Workflow Execution Flow
 
@@ -210,13 +299,12 @@ The consolidated email report includes:
 ┌─────────────────────────────────────┐
 │  Scheduled Trigger                  │
 │  (11:00 PM IST Daily)               │
-│  OR Development Branch Push         │
 └───────────┬─────────────────────────┘
             │
             ▼
 ┌─────────────────────────────────────┐
-│  Create Daily Tag                   │
-│  daily-YYYY-MM-DD                   │
+│  Agent Create Release Tag           │
+│  Creates: daily-YYYY-MM-DD          │
 │  (11:00 PM IST / 17:30 UTC)         │
 └───────────┬─────────────────────────┘
             │
@@ -249,12 +337,17 @@ The consolidated email report includes:
 │  (4:30 AM IST / 23:00 UTC)          │
 └─────────────────────────────────────┘
 
-            [Agent Release Tag resumes]
+            [All agents complete by ~5:30-5:45 AM IST]
 
+┌─────────────────────────────────────┐
+│  Scheduled Trigger                  │
+│  (6:00 AM IST Daily)                │
+└───────────┬─────────────────────────┘
+            │
             ▼
 ┌─────────────────────────────────────┐
-│  Wait Until 5:00 AM IST             │
-│  (23:30 UTC)                        │
+│  Agent Release Tag                  │
+│  (6:00 AM IST / 00:30 UTC)          │
 └───────────┬─────────────────────────┘
             │
             ▼
@@ -265,19 +358,23 @@ The consolidated email report includes:
             │
             ▼
 ┌─────────────────────────────────────┐
-│  Wait for All Workflows to Complete │
-│  (Poll every 5 min, max 8 hours)    │
-└───────────┬─────────────────────────┘
-            │
-            ▼
-┌─────────────────────────────────────┐
 │  Collect Workflow Summaries         │
 │  (Via GitHub API)                   │
 └───────────┬─────────────────────────┘
             │
             ▼
 ┌─────────────────────────────────────┐
-│  Generate Consolidated HTML Report  │
+│  Generate Flow Diagram              │
+└───────────┬─────────────────────────┘
+            │
+            ▼
+┌─────────────────────────────────────┐
+│  Generate Executive Summary         │
+└───────────┬─────────────────────────┘
+            │
+            ▼
+┌─────────────────────────────────────┐
+│  Create Consolidated HTML Report    │
 └───────────┬─────────────────────────┘
             │
             ▼
@@ -287,54 +384,88 @@ The consolidated email report includes:
 └─────────────────────────────────────┘
 ```
 
-## Key Differences from Previous Design
+## Key Improvements in Current Design
 
 ### What Changed:
-1. **Workflow Name:** "Daily Release and L3 Automation" → "Agent Release Tag"
-2. **L3 Triggering:** Removed manual triggering of L3_DailyRun 3 times
-3. **L3_DailyRun Schedule:** Changed from 11:00 PM IST to 11:30 PM IST (runs 30 min after tag creation)
-4. **L3_DailyRun Input:** Added `release_tag` parameter, uses tag automatically
-5. **Workflow Monitoring:** Added monitoring of 5 overnight agent workflows
-6. **Report:** Changed from L3-only to consolidated report of all agents
-7. **Branch Support:** Added dev/* and feature/* branch triggers
+1. **Workflow Split:** Single workflow split into two independent workflows:
+   - "Agent Create Release Tag" - Tag creation only (11:00 PM IST)
+   - "Agent Release Tag" - Reporting only (6:00 AM IST)
+2. **No Waiting:** Removed 8-hour wait logic - report runs after agents complete naturally
+3. **Flow Diagram:** Added visual timeline of all agent executions
+4. **Executive Summary:** Added intelligent summary with highlights and recommended actions
+5. **Time Savings:** Tag creation workflow completes in ~1 minute (vs. 8+ hours previously)
+6. **Reporting Time:** Changed from variable (after 8-hour wait) to fixed 6:00 AM IST
+7. **Simplified Logic:** Removed complex waiting and polling mechanisms
 
 ### What Stayed the Same:
 1. **Tag Creation Time:** Still 11:00 PM IST (17:30 UTC)
 2. **Tag Format:** Still `daily-YYYY-MM-DD`
 3. **Email Recipient:** Still latramai@synamedia.com
-4. **Manual Dispatch:** Still supported with skip_tag_creation option
+4. **Monitored Workflows:** Same 5 overnight agent workflows
+5. **Report Content:** All original sections preserved + new sections added
+6. **Manual Dispatch:** Still supported for both workflows
+
+### Benefits:
+1. **Faster Execution:** Tag creation completes immediately instead of waiting hours
+2. **Predictable Timing:** Report always sent at 6:00 AM IST (not variable)
+3. **Better Separation of Concerns:** Tag creation and reporting are independent
+4. **Easier Debugging:** Can manually trigger each workflow separately
+5. **Enhanced Reporting:** Flow diagram and executive summary provide better insights
 
 ## Troubleshooting
 
-### Issue: Workflow fails to create tag
+### Agent Create Release Tag Issues
+
+#### Issue: Workflow fails to create tag
 **Cause:** Missing or insufficient permissions on `GEN_PAT`
 **Solution:** Ensure `GEN_PAT` has `repo` scope
 
-### Issue: Cannot find workflow runs
-**Cause:** Workflows haven't started yet or different date
-**Solution:** 
-- Wait until after scheduled times
-- Check workflow schedules in their respective files
-- Verify date filtering in API calls
+#### Issue: Tag already exists
+**Cause:** Previous run didn't complete or manual tag creation
+**Solution:** Workflow automatically deletes and recreates tags - check logs for errors
 
-### Issue: Email not sent
+### Agent Release Tag Issues
+
+#### Issue: Cannot find workflow runs
+**Cause:** Workflows haven't run yet or different date
+**Solution:** 
+- Verify workflows ran overnight (check schedules in respective files)
+- Ensure date filtering matches (uses previous day for overnight runs)
+- Manually trigger workflows if needed
+
+#### Issue: Empty executive summary
+**Cause:** No workflow data collected
+**Solution:**
+- Check that overnight workflows ran successfully
+- Verify GitHub API access with `GEN_PAT`
+- Check workflow run IDs in logs
+
+#### Issue: Email not sent
 **Cause:** Missing or incorrect email secrets
 **Solution:** 
 - Verify all email secrets are set: `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`
 - For Gmail, use an App Password instead of regular password
 
-### Issue: Wait timeout reached
-**Cause:** Workflows taking longer than 8 hours
-**Solution:** 
-- Review workflow run logs for performance issues
-- Consider increasing `MAX_WAIT` in the workflow if necessary
-
-### Issue: Missing workflow summaries
+#### Issue: Missing workflow summaries
 **Cause:** Workflow didn't run or API access issues
 **Solution:**
 - Verify workflows are scheduled and enabled
 - Check GitHub API rate limits
 - Ensure `GEN_PAT` is valid and has `actions: read` permission
+
+### General Issues
+
+#### Issue: Report shows wrong date
+**Cause:** Timezone mismatch or date calculation error
+**Solution:**
+- Verify server time (workflow runs on UTC)
+- Check date calculation logic for overnight runs
+
+#### Issue: Flow diagram not appearing
+**Cause:** HTML rendering issue
+**Solution:**
+- Check email client supports HTML
+- Download artifact and open in browser
 
 ## Monitoring
 
@@ -355,23 +486,46 @@ The consolidated email report includes:
 
 ## Maintenance
 
+### Updating Schedules
+
+#### Change Tag Creation Time
+Edit in `agent_create_release_tag.yml`:
+```yaml
+schedule:
+  - cron: '30 17 * * *'  # 11:00 PM IST = 17:30 UTC
+```
+
+#### Change Report Generation Time
+Edit in `agent_release_tag_report.yml`:
+```yaml
+schedule:
+  - cron: '30 0 * * *'  # 6:00 AM IST = 00:30 UTC
+```
+
 ### Updating Email Recipients
-Edit line in workflow:
+Edit in `agent_release_tag_report.yml`:
 ```yaml
 to: latramai@synamedia.com
 ```
 
-### Adjusting Wait Times
-Edit values in `wait_for_workflows` job:
-```bash
-TARGET_HOUR=23       # 23:30 UTC = 5:00 AM IST
-TARGET_MINUTE=30
-MAX_WAIT=28800       # 8 hours max wait
-CHECK_INTERVAL=300   # 5 minutes check interval
-```
+### Updating Monitored Workflows
+To add/remove workflows from the report:
+
+1. Update `collect_workflow_info` job in `agent_release_tag_report.yml`
+2. Add/remove workflow in `get_latest_run` calls
+3. Update report sections accordingly
+4. Update documentation
+
+### Customizing Report Content
+Report sections can be modified in the `create_report` step:
+- Flow diagram: Edit the ASCII art timeline
+- Executive summary: Modify Python script logic
+- Detailed sections: Edit the HTML sections
 
 ## Related Workflows
 
+- **agent_create_release_tag.yml:** Creates daily release tag (runs at 11:00 PM IST)
+- **agent_release_tag_report.yml:** Generates consolidated report (runs at 6:00 AM IST)
 - **L3_DailyRun.yml:** L3 integration testing (runs at 11:30 PM IST with release tag)
 - **agent_pr_analysis.yml:** PR analysis (runs at 4:00 AM IST)
 - **agent_codeQL_alert.yml:** Security analysis (runs at 3:30 AM IST)
@@ -380,12 +534,16 @@ CHECK_INTERVAL=300   # 5 minutes check interval
 
 ## Best Practices
 
-1. **Monitor First Few Runs:** Watch the first few scheduled runs to ensure everything works correctly
-2. **Review Email Reports:** Check that email formatting is correct and content is complete
-3. **Check Artifacts:** Verify artifacts are being uploaded and retained
+1. **Monitor First Few Runs:** Watch the first few scheduled runs of both workflows to ensure everything works correctly
+2. **Review Email Reports:** Check that email formatting is correct and all sections appear properly
+3. **Check Artifacts:** Verify artifacts are being uploaded and retained appropriately
 4. **Update Secrets Regularly:** Rotate SMTP passwords and GitHub tokens periodically
 5. **Test Manual Dispatch:** Use manual dispatch to test changes before relying on scheduled runs
 6. **Verify Overnight Workflows:** Ensure all 5 agent workflows are enabled and running on schedule
+7. **Review Executive Summary:** Use the executive summary for quick status checks
+8. **Check Flow Diagram:** Verify the flow diagram accurately reflects your workflow schedules
+9. **Separate Testing:** Test tag creation and reporting workflows independently
+10. **Monitor Timing:** Ensure tag creation completes before L3_DailyRun starts (30-minute buffer)
 
 ## Support
 
