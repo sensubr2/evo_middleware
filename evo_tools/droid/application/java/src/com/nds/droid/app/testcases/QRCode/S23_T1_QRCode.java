@@ -80,12 +80,11 @@ public class S23_T1_QRCode extends TestCase {
 	private boolean qrCodeRequested = false;
 
 	// Signal quality metrics
-	private int lastBitErrorRate = 0;
-	private int lastSignalStrength = 0;
-	private int lastSignalQuality = 0;
-	private int lastCarrierNoiseRatio = 0;
-	private boolean signalQualityReceived = false;
-
+	private volatile int lastBitErrorRate = 0;
+	private volatile int lastSignalStrength = 0;
+	private volatile int lastSignalQuality = 0;
+	private volatile int lastCarrierNoiseRatio = 0;
+	private volatile boolean signalQualityReceived = false;
 	/**
 	 * Initialize test case
 	 */
@@ -266,12 +265,6 @@ public class S23_T1_QRCode extends TestCase {
 				TestLog.debug(testCaseName + " : QR Code already requested, skipping duplicate request");
 				return;
 			}
-
-			// Stop signal quality monitoring if it was started
-			if (tpStreamMgr != null && signalLocked) {
-				TestLog.debug(testCaseName + " : Stopping signal quality extended monitoring for Tuner ID: " + tunerID);
-				tpStreamMgr.stopSignalQualityExMonitoring((byte)tunerID);
-			}
 			
 			TestLog.debug(testCaseName + " : Calling ENGAPIRequestQRCode...");
 			
@@ -379,6 +372,12 @@ public class S23_T1_QRCode extends TestCase {
 	private class SignalQualityListener implements SignalQualityExListener {
 		public void signalQualityEx(int tunerID, int bitErrorRate, int signalStrength, 
 									int signalQuality, int carrierNoiseRatio, int transportStreamId) {
+
+			// Process only the first callback
+			if (signalQualityReceived) {
+				TestLog.debug(testCaseName + " : Signal quality already received, ignoring duplicate callback");
+				return;
+			}
 
 			TestLog.info(testCaseName + " : *** Signal quality Ex event received for Tuner " + tunerID + " ***");
 			TestLog.info(testCaseName + " : Bit Error Rate: " + bitErrorRate);
