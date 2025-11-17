@@ -140,8 +140,10 @@
     <ul>
       <li>Tune to transport stream</li>
       <li>Detect signal lock</li>
-      <li>Trigger QR code generation on signal lock</li>
-      <li>Build QR data string with STB configuration</li>
+      <li>Start signal quality monitoring on signal lock</li>
+      <li>Collect signal quality metrics (BER, Signal Strength, Signal Quality, CNR)</li>
+      <li>Build QR data string with STB configuration and signal quality metrics</li>
+      <li>Trigger QR code generation with collected data</li>
       <li>Validate QR code canvas creation</li>
       <li>Verify native layer integration (JNI.OK validation)</li>
       <li>Validate canvas dimensions</li>
@@ -153,17 +155,38 @@
       <li>Initialize QRCodeRequestProcessor</li>
       <li>Get transport stream list from TransportStreamManager</li>
       <li>Select default transport stream using CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX</li>
+      <li>Register SignalQualityExListener for TUNER_1 (Tuner ID 0)</li>
       <li>Register SignalLockStatusListener for TUNER_1 (Tuner ID 0)</li>
       <li>Tune to selected transport stream</li>
       <li>Wait for signal lock notification (5000 ms timeout)</li>
       <li><strong>On Signal Lock Notification:</strong>
         <ul>
-          <li>Build QR data string with STB configuration:
+          <li>Start signal quality extended monitoring using startSignalQualityExMonitoring()</li>
+          <li>Wait for SignalQualityExListener callback</li>
+        </ul>
+      </li>
+      <li><strong>On Signal Quality Callback (First callback only):</strong>
+        <ul>
+          <li>Collect signal quality metrics:
+            <ul>
+              <li>Bit Error Rate (BER)</li>
+              <li>Signal Strength (SS)</li>
+              <li>Signal Quality (SQ)</li>
+              <li>Carrier-to-Noise Ratio (CNR)</li>
+            </ul>
+          </li>
+          <li>Stop signal quality monitoring using stopSignalQualityExMonitoring()</li>
+          <li>Build QR data string with STB configuration and signal metrics:
             <ul>
               <li>Orbital position (ORB): 0 (default)</li>
               <li>LNB type (LNB): 'U' (Universal)</li>
               <li>User band (UB): "00"</li>
               <li>Tuner count (TC): from getActiveNumOfLnbs()</li>
+              <li>Bit Error Rate (BER): from signal quality callback</li>
+              <li>Signal Strength (SS): from signal quality callback</li>
+              <li>Signal Quality (SQ): from signal quality callback</li>
+              <li>Carrier-to-Noise Ratio (CNR): from signal quality callback</li>
+              <li>Tuner status (T0): 1 if locked, 0 if not locked</li>
             </ul>
           </li>
           <li>Call ENGAPIRequestQRCode with requestType = QR_CODE_MW_REQ_TYPE_EPG_DATA</li>
@@ -185,10 +208,10 @@
     <h4>QR Data Format</h4>
     <div class="note">
       <p><strong>EPG Data Format Specification:</strong></p>
-      <div class="code-block">ORB:&lt;orbital&gt;|LNB:&lt;type&gt;|UB:&lt;userband&gt;|TC:&lt;tunercount&gt;|T0:&lt;status&gt;|T1:&lt;status&gt;|...</div>
+      <div class="code-block">ORB:&lt;orbital&gt;|LNB:&lt;type&gt;|UB:&lt;userband&gt;|TC:&lt;tunercount&gt;|BER:&lt;bit_error_rate&gt;|SS:&lt;signal_strength&gt;|SQ:&lt;signal_quality&gt;|CNR:&lt;carrier_noise_ratio&gt;|T0:&lt;status&gt;|</div>
       
       <p><strong>Example Output:</strong></p>
-      <div class="code-block">ORB:0|LNB:U|UB:00|TC:2|T0:1|T1:0|</div>
+      <div class="code-block">ORB:0|LNB:U|UB:00|TC:1|BER:10|SS:192|SQ:62|CNR:100|T0:1|</div>
       
       <p><strong>Field Descriptions:</strong></p>
       <ul>
@@ -196,7 +219,11 @@
         <li><strong>LNB:</strong> LNB type ('U' = Universal/North/South)</li>
         <li><strong>UB:</strong> User band info ("00" for Universal/North/South LNB)</li>
         <li><strong>TC:</strong> Active tuner count (from getActiveNumOfLnbs())</li>
-        <li><strong>T0, T1, ...:</strong> Tuner status (1 = LOCKED, 0 = NOT_LOCKED)</li>
+        <li><strong>BER:</strong> Bit Error Rate (errors per 10 million bits, from signal quality monitoring)</li>
+        <li><strong>SS:</strong> Signal Strength (0-255 range, from signal quality monitoring)</li>
+        <li><strong>SQ:</strong> Signal Quality (0-63 range, from signal quality monitoring)</li>
+        <li><strong>CNR:</strong> Carrier-to-Noise Ratio (dB units, from signal quality monitoring)</li>
+        <li><strong>T0:</strong> Tuner 0 status (1 = LOCKED, 0 = NOT_LOCKED)</li>
       </ul>
     </div>
 
@@ -238,8 +265,11 @@
         <li><code>TransportStreamManager.getInstance()</code></li>
         <li><code>TransportStreamManager.getTransportStreamList()</code></li>
         <li><code>TransportStreamManager.getDefaultTransportStreamIndex(tunerID)</code></li>
-        <li><code>TransportStreamManager.registerSignalListener(tunerID, listener)</code></li>
+        <li><code>TransportStreamManager.registerSignalListener(tunerID, SignalLockStatusListener)</code></li>
+        <li><code>TransportStreamManager.registerSignalListener(tunerID, SignalQualityExListener)</code></li>
         <li><code>TransportStreamManager.selectTransportStream(tunerID, tpStream)</code></li>
+        <li><code>TransportStreamManager.startSignalQualityExMonitoring(tunerID)</code></li>
+        <li><code>TransportStreamManager.stopSignalQualityExMonitoring(tunerID)</code></li>
         <li><code>TransportStreamManager.getActiveNumOfLnbs()</code></li>
         <li><code>QRCodeRequestProcessor.requestQRCode(requestType, userData, listener)</code></li>
         <li><code>QRCodeEvent.getStatus()</code></li>
@@ -274,9 +304,13 @@
         <li>Transport stream list retrieved (size > 0)</li>
         <li>Default transport stream obtained</li>
         <li>Signal lock listener registered successfully</li>
+        <li>Signal quality listener registered successfully</li>
         <li>Transport stream tuned successfully</li>
         <li>Signal lock detected (lockStatus == TunerStatus.LOCKED)</li>
-        <li>QR data string built correctly with EPG format</li>
+        <li>Signal quality monitoring started successfully</li>
+        <li>Signal quality callback received with valid metrics</li>
+        <li>Signal quality monitoring stopped successfully</li>
+        <li>QR data string built correctly with EPG format including signal metrics</li>
         <li>ENGAPIRequestQRCode called successfully (no QRCodeException)</li>
         <li>QRCodeResponseListener callback received</li>
         <li>Response status == SUCCESS (0x00)</li>
@@ -295,8 +329,11 @@
         <li>Transport stream list is empty or null</li>
         <li>Failed to get transport stream</li>
         <li>Signal lock listener registration fails</li>
+        <li>Signal quality listener registration fails</li>
         <li>Transport stream tuning fails</li>
         <li>Signal lock not detected (lockStatus == TunerStatus.NOT_LOCKED)</li>
+        <li>Signal quality monitoring failed to start</li>
+        <li>Signal quality callback timeout (no data received)</li>
         <li>QRCodeException thrown during requestQRCode()</li>
         <li>QRCodeResponseListener callback not received (timeout)</li>
         <li>Response status == FAILURE (0x01)</li>
@@ -319,9 +356,11 @@
       <p><strong>Required APIs:</strong></p>
       <ul>
         <li>Transport Stream Management APIs</li>
+        <li>Signal Quality Extended Monitoring APIs</li>
         <li>QR Code Generation APIs</li>
         <li>Canvas APIs (daVinci framework)</li>
         <li>Signal Lock Listener APIs</li>
+        <li>Signal Quality Extended Listener APIs</li>
         <li>JNI native integration</li>
       </ul>
 
