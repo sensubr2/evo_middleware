@@ -66,8 +66,20 @@ NATEXPORT void NATCALL NATPERFORMANCEANALYSIS_natSetChannelChangeRequest(
 
 NATEXPORT jint NATCALL NATPERFORMANCEANALYSIS_natGetChannelChangeTime( 
                                          NatEnv     *env, 
-                                         jclass     thisClass)
+                                         jclass     thisClass,
+                                         jobject    jServiceLocator)
 {
-    return PA_GetChannelChangeTime();
+    LOCATOR locator = {0};
+    
+    if((NULL != env) && (jServiceLocator != 0))
+    {
+        if (OK == NATLOCATOR_DeSerialiseLocatorToEngineLocator(env, jServiceLocator, &locator))
+        {
+            return PA_GetChannelChangeTime(&locator.loc.srv_ref);
+        }
+    }
+    
+    /* Return 0 if parameters are invalid or deserialization fails */
+    return 0;
 }
 

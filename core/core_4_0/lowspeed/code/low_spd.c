@@ -2742,13 +2742,12 @@ static ULONG 		f_pa_channel_change_request = 0;
 static SERVICE_REF	f_pa_service_reference;
 static ULONG 		f_pa_channel_change_time = 0;
 
-#ifdef ENABLE_LP64_SUPPORT
+/* We need this to enable PA, Disabling this ENABLE_LP64_SUPPORT macro check */
 void PA_STBMainCalled(void);
 void PA_ChannelChangeRequested(SERVICE_REF * service_ref);
 void PA_FirstVideoFrameDecoded(ULONG xconnection);
 ULONG PA_GetBootUpTime(void);
-ULONG PA_GetChannelChangeTime(void);
-#endif /* ENABLE_LP64_SUPPORT */
+ULONG PA_GetChannelChangeTime(SERVICE_REF * service_ref);
 
 /*
  * Utility function that provides milliseconds since STB boot up
@@ -2836,11 +2835,27 @@ ULONG PA_GetBootUpTime(void)
  *		2. PA_FirstVideoFrameDecoded() - this will be called from SHIM automatically.
  *			Only caller needs to wait till video starts.
  *
- *	'0' value from this function means video frame was not decoded due to some error.
+ *	'0' value from this function means video frame was not decoded due to some error
+ *	or if the provided service_ref doesn't match the stored reference.
  */
-ULONG PA_GetChannelChangeTime(void)
+ULONG PA_GetChannelChangeTime(SERVICE_REF * service_ref)
 {
-	return f_pa_channel_change_time;
+	/* Validate the service reference parameter */
+	if (service_ref == NULL)
+	{
+		return 0;
+	}
+	
+	/* Check if the provided service reference matches the stored one */
+	if ((service_ref->original_network_id == f_pa_service_reference.original_network_id) &&
+		(service_ref->transport_stream_id == f_pa_service_reference.transport_stream_id) &&
+		(service_ref->service_id == f_pa_service_reference.service_id))
+	{
+		return f_pa_channel_change_time;
+	}
+	
+	/* Return 0 if service reference doesn't match */
+	return 0;
 }
 
 #endif
@@ -2886,3 +2901,4 @@ static void safeLogger(char *format, va_list args)
 #endif /* ENABLE_SAFEC_DBG */
 }
 #endif /* ENABLE_SAFEC_LIB_SUPPORT */
+

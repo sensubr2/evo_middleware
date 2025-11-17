@@ -43,26 +43,29 @@ public abstract class PerformanceAnalysis {
 	/*
 	 * This method is used to get Bootup Time i.e. time taken for the first
 	 * video frame decode. channel tuned must have AV
-	 * 
+	 *
 	 * @Return 0 if tuned channel have no AV
 	 */
 	public abstract int getBootUpTime();
 
 	/*
 	 * ServiceLocator required to set before tuning a channel
-	 * 
+	 *
 	 * @parameter ServiceLocator - locator of the service to which tuning to be performed
 	 */
 	public abstract void setChannelChangeRequest(ServiceLocator serLocator);
-	
-	
+
+
 
 	/*
 	 * To measure the channel change time
-	 * 
+	 *
+	 * ServiceLocator required to match with the stored locator
+	 * @parameter ServiceLocator - locator of the service for which time is measured
+	 *
 	 * @Return time taken to change the channel( must set
 	 * setChannelChangeRequest before calling this method )
 	 */
-	public abstract int getChannelChangeTime();
+	public abstract int getChannelChangeTime(ServiceLocator serLocator);
 
 }

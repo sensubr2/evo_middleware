@@ -34,9 +34,9 @@ public class PerformanceAnalysisImpl extends PerformanceAnalysis {
 	public void setChannelChangeRequest(ServiceLocator serLocator) {
 		natSetChannelChangeRequest(serLocator);
 	}
-	
-	public int getChannelChangeTime() {
-		return natGetChannelChangeTime();
+
+	public int getChannelChangeTime(ServiceLocator serLocator) {
+		return natGetChannelChangeTime(serLocator);
 
 	}
 
@@ -44,5 +44,5 @@ public class PerformanceAnalysisImpl extends PerformanceAnalysis {
 
 	private static native void natSetChannelChangeRequest(ServiceLocator serLocator);
 
-	private static native int natGetChannelChangeTime();
+	private static native int natGetChannelChangeTime(ServiceLocator serLocator);
 }
