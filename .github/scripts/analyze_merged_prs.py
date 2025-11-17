@@ -15,6 +15,15 @@ import pytz
 from typing import List, Dict, Set, Tuple
 from collections import defaultdict
 
+# Import documentation generators
+try:
+    from doc_generator import L1DocGenerator, L3DocGenerator
+except ImportError:
+    # Handle import from same directory
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from doc_generator import L1DocGenerator, L3DocGenerator
+
 class DocAgent:
     """Verifies PR documentation and format compliance"""
     
@@ -27,6 +36,9 @@ class DocAgent:
             "Authorization": f"token {github_token}",
             "Accept": "application/vnd.github.v3+json"
         }
+        # Initialize documentation generators
+        self.l1_doc_gen = L1DocGenerator(self, repo_owner, repo_name)
+        self.l3_doc_gen = L3DocGenerator(self, repo_owner, repo_name)
         
     def get_ist_time_range(self, period: str = '1day') -> tuple:
         """Get time range based on period (8 PM IST to 8 PM IST)"""
@@ -138,6 +150,26 @@ class DocAgent:
                 break
         
         return all_files
+    
+    def get_file_content(self, file_path: str, ref: str = None) -> str:
+        """Get the content of a file from GitHub"""
+        try:
+            url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/contents/{file_path}"
+            params = {}
+            if ref:
+                params["ref"] = ref
+            
+            response = requests.get(url, headers=self.headers, params=params, timeout=30)
+            response.raise_for_status()
+            
+            import base64
+            content = response.json().get('content', '')
+            if content:
+                return base64.b64decode(content).decode('utf-8', errors='ignore')
+            return ''
+        except Exception as e:
+            print(f"  Warning: Could not fetch content for {file_path}: {e}")
+            return ''
     
     def categorize_changes(self, files: List[Dict]) -> Dict[str, List[str]]:
         """Categorize changed files into different types"""
@@ -362,27 +394,38 @@ class DocAgent:
             doc_content_template = ""
             
             if doc_result.get('has_l1_changes') and not doc_result.get('has_l1_docs'):
-                # Create L1 documentation placeholder in RST format
-                l1_doc_path = f"evo_tools/L1Tests/docs/PR_{pr_number}_DOCUMENTATION.rst"
+                print(f"  📝 Generating L1 documentation using documentation generator...")
                 
-                # Extract component name if possible from file paths
+                # Get test files and generate documentation for each
                 test_files = categories.get('l1_tests', [])
-                component_name = "Component"
-                if test_files:
-                    for f in test_files:
-                        if '/tests/' in f:
-                            parts = f.split('/tests/')
-                            if len(parts) > 1:
-                                component_name = parts[1].split('/')[0]
-                                break
+                l1_doc_path = f"evo_tools/L1Tests/docs/PR_{pr_number}_L1_DOCUMENTATION.rst"
                 
-                l1_content = f"""Documentation Needed for PR #{pr_number}
-==========================================
+                # Fetch content of test files and analyze them
+                l1_entries = []
+                for test_file in test_files:
+                    if test_file.endswith(('.cpp', '.cc', '.cxx')):
+                        print(f"    Analyzing {test_file}...")
+                        # Get the SHA of the merged commit to fetch file content
+                        merged_sha = original_pr.get('merge_commit_sha', base_sha)
+                        file_content = self.get_file_content(test_file, ref=merged_sha)
+                        
+                        if file_content:
+                            # Analyze test file
+                            analysis = self.l1_doc_gen.analyze_test_file(file_content, test_file)
+                            # Generate documentation entry
+                            entry = self.l1_doc_gen.generate_documentation_entry(analysis)
+                            l1_entries.append(entry)
+                            print(f"      ✓ Found {analysis['test_count']} test cases")
+                
+                if l1_entries:
+                    # Create comprehensive L1 documentation
+                    l1_content = f"""Documentation for PR #{pr_number} - L1 Tests
+{'=' * 50}
 
 Overview
 --------
 
-This documentation was automatically generated because PR #{pr_number} modified L1 test files without updating documentation.
+This documentation was automatically generated from PR #{pr_number}.
 
 **Original PR Information:**
 
@@ -391,270 +434,86 @@ This documentation was automatically generated because PR #{pr_number} modified 
 - **Merged By**: @{original_pr['user']['login']}
 - **Merged At**: {original_pr.get('merged_at', 'N/A')}
 
-Files Changed in Original PR
------------------------------
+Test Files Analyzed
+-------------------
 
-Test Files Modified:
+The following test files were modified/added in this PR:
 
 """
-                for test_file in test_files:
-                    l1_content += f"* ``{test_file}``\n"
-                
-                l1_content += f"""
+                    for test_file in test_files:
+                        l1_content += f"* ``{test_file}``\n"
+                    
+                    l1_content += """
 
-Action Required - Update L1_testcases_summary.rst
---------------------------------------------------
+Generated Documentation Entries
+--------------------------------
 
-Please update the file ``evo_tools/L1Tests/docs/L1_testcases_summary.rst`` to include these new test cases.
+The following entries should be added to ``evo_tools/L1Tests/docs/L1_testcases_summary.rst``:
 
-Follow this format:
-~~~~~~~~~~~~~~~~~~~
+"""
+                    # Add all generated entries
+                    for entry in l1_entries:
+                        l1_content += entry + "\n"
+                    
+                    l1_content += """
 
-.. _component_name_component_l1_testcases_summary:
+Instructions
+------------
 
-{component_name} Component L1 Test cases Summary
--------------------------------------------------------
-
-This section summarizes the test cases implemented in the {component_name} component.
-
-.. list-table::
-   :widths: 30 15 55
-   :header-rows: 1
-
-   * - Testcase File Name
-     - Test Case Count
-     - Test Case File Summary
-   * - [UPDATE: test_file.cpp]
-     - [UPDATE: count]
-     - [UPDATE: Summary describing what the test suite covers, including:]
-       
-       * Purpose of the tests
-       * Main functionality tested
-       * Key scenarios covered
-       * Integration points tested
-       * Error handling verified
-
-Documentation Guidelines
-------------------------
-
-For each test file added/modified, provide:
-
-1. **Test Case Count**: Total number of test cases in the file
-2. **Test Case File Summary**: Comprehensive description including:
-   
-   * **Purpose**: Why were these tests added/modified?
-   * **Functionality**: What component functionality is being tested?
-   * **Scenarios**: What test scenarios are covered?
-   * **Behavior**: What are the expected behaviors and outcomes?
-   * **Coverage**: What edge cases and error conditions are tested?
-
-Example Entry
-~~~~~~~~~~~~~
-
-.. list-table::
-   :widths: 30 15 55
-   :header-rows: 1
-
-   * - Testcase File Name
-     - Test Case Count
-     - Test Case File Summary
-   * - exampleTest.cpp
-     - 25
-     - This test suite verifies the Example component, covering initialization, 
-       configuration management, event handling, error scenarios, state transitions,
-       callback mechanisms, resource management, and integration with dependent components.
-       Tests validate both normal operation and edge cases including null inputs,
-       invalid parameters, and resource exhaustion scenarios.
+1. Review the generated documentation above
+2. Copy the appropriate section(s) to ``evo_tools/L1Tests/docs/L1_testcases_summary.rst``
+3. Place entries in the correct component section
+4. Verify test counts and summaries are accurate
+5. Adjust formatting if needed to match existing entries
 
 Reference Documentation
 -----------------------
 
-For format guidelines and examples, refer to:
-
 * Main L1 test documentation: ``evo_tools/L1Tests/docs/L1_testcases_summary.rst``
-* RST format guide: https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html
 * L1 Test Documentation Standards: ``.github/README_NIGHTLY_ANALYSIS.md``
-
-Important Notes
----------------
-
-* Use RST (reStructuredText) format
-* Maintain consistent table structure
-* Follow existing naming conventions
-* Add entries in alphabetical order within component sections
-* Ensure proper indentation (3 spaces for list-table content)
 """
-                files_to_create.append((l1_doc_path, l1_content))
+                    files_to_create.append((l1_doc_path, l1_content))
+                    print(f"    ✅ Generated L1 documentation with {len(l1_entries)} entries")
+                else:
+                    print(f"    ⚠️  Could not generate L1 documentation (no analyzable test files)")
             
             if doc_result.get('has_l3_changes') and not doc_result.get('has_l3_docs'):
-                # Create L3 documentation placeholder in RST format
-                l3_doc_path = f"evo_tools/droid/docs/PR_{pr_number}_DOCUMENTATION.rst"
+                print(f"  📝 Generating L3 documentation using documentation generator...")
                 
-                # Extract test suite name if possible
+                # Get test files and fetch their content
                 test_files = categories.get('l3_tests', [])
-                suite_name = f"PR_{pr_number}_TestSuite"
+                l3_doc_path = f"evo_tools/droid/docs/PR_{pr_number}_L3_DOCUMENTATION.rst"
                 
-                l3_content = f"""========================================
-Documentation for PR #{pr_number}
-========================================
-
-.. contents:: Table of Contents
-   :depth: 3
-   :local:
-
-1. Overview
-===========
-
-This documentation was automatically generated because PR #{pr_number} modified L3 test files without updating documentation.
-
-**Original PR Information:**
-
-- **Title**: {original_pr['title']}
-- **Link**: {original_pr['html_url']}
-- **Merged By**: @{original_pr['user']['login']}
-- **Merged At**: {original_pr.get('merged_at', 'N/A')}
-
-2. Files Changed in Original PR
-================================
-
-Test Scripts and Configurations Modified
------------------------------------------
-
-"""
+                # Prepare file information for analysis
+                files_info = []
                 for test_file in test_files:
-                    l3_content += f"* ``{test_file}``\n"
+                    print(f"    Analyzing {test_file}...")
+                    merged_sha = original_pr.get('merge_commit_sha', base_sha)
+                    file_content = self.get_file_content(test_file, ref=merged_sha)
+                    
+                    files_info.append({
+                        'filename': test_file,
+                        'content': file_content
+                    })
                 
-                l3_content += f"""
-
-3. Action Required - Documentation Guidelines
-=============================================
-
-Please update this documentation to include the following sections:
-
-3.1 Test Suite Details
------------------------
-
-Suite Configuration
-~~~~~~~~~~~~~~~~~~~
-
-Provide a table with suite configuration details:
-
-+-------------------+-------------------------+------------------------------------------------------------------+
-| Parameter         | Value                   | Description                                                      |
-+===================+=========================+==================================================================+
-| Suite Title       | {suite_name}            | [UPDATE: Add actual suite title]                                |
-+-------------------+-------------------------+------------------------------------------------------------------+
-| Suite Number      | [UPDATE]                | [UPDATE: Add suite number]                                      |
-+-------------------+-------------------------+------------------------------------------------------------------+
-| Test Components   | [UPDATE]                | [UPDATE: Number and description of test components]            |
-+-------------------+-------------------------+------------------------------------------------------------------+
-| Configuration File| [UPDATE]                | [UPDATE: Configuration files used]                              |
-+-------------------+-------------------------+------------------------------------------------------------------+
-
-3.2 Purpose of Changes
-----------------------
-
-**[UPDATE: Describe the purpose of the test changes]**
-
-* Why were these tests added or modified?
-* What functionality is being tested?
-* What problem does this solve?
-
-3.3 Test Scenarios Covered
----------------------------
-
-**[UPDATE: List the test scenarios covered by these changes]**
-
-Test Cases Summary
-~~~~~~~~~~~~~~~~~~
-
-+---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
-| Test Case Name                                                | File Name                                        | Description                                                   |
-+===============================================================+==================================================+===============================================================+
-| [UPDATE: Test case 1]                                        | [UPDATE: File name]                             | [UPDATE: Description]                                        |
-+---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
-| [UPDATE: Test case 2]                                        | [UPDATE: File name]                             | [UPDATE: Description]                                        |
-+---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
-
-3.4 Integration Points and Dependencies
-----------------------------------------
-
-Dependencies
-~~~~~~~~~~~~
-
-**[UPDATE: List dependencies required for these tests]**
-
-* External libraries or components
-* Configuration requirements
-* Environment prerequisites
-
-Integration Points
-~~~~~~~~~~~~~~~~~~
-
-**[UPDATE: Describe integration points with other components]**
-
-* Which middleware components are tested?
-* What external services are involved?
-* Data flow and communication protocols
-
-3.5 Detailed Test Cases
-========================
-
-For each test case, provide the following structure:
-
-Test Case: [UPDATE: Test Case Name]
-------------------------------------
-
-Scope
-~~~~~
-
-**[UPDATE: Describe the scope of the test case]**
-
-Test Use Cases
-~~~~~~~~~~~~~~
-
-**[UPDATE: List the use cases covered]**
-
-* Use case 1
-* Use case 2
-
-Test Steps
-~~~~~~~~~~
-
-**[UPDATE: Provide step-by-step test execution]**
-
-1. Step 1
-2. Step 2
-3. Step 3
-
-Pass Criteria
-~~~~~~~~~~~~~
-
-.. note::
-   **[UPDATE: Define pass criteria]**
-   
-   * Condition 1
-   * Condition 2
-
-Fail Criteria
-~~~~~~~~~~~~~
-
-.. warning::
-   **[UPDATE: Define fail criteria]**
-   
-   * Condition 1
-   * Condition 2
-
-4. Reference Documentation
-===========================
-
-For format guidelines and examples, refer to:
-
-* Existing L3 documentation in ``evo_tools/droid/application/java/src/com/nds/droid/app/testcases/*/docs/``
-* Example: ``evo_tools/droid/application/java/src/com/nds/droid/app/testcases/AspectRatio/docs/AspectRatioSuite.rst``
-* L3 Test Documentation Standards: ``.github/README_NIGHTLY_ANALYSIS.md``
-"""
-                files_to_create.append((l3_doc_path, l3_content))
+                if files_info:
+                    # Prepare PR info for documentation
+                    pr_info = {
+                        'title': original_pr['title'],
+                        'author': original_pr['user']['login'],
+                        'description': original_pr.get('body', '')[:500] if original_pr.get('body') else '',
+                        'url': original_pr['html_url'],
+                        'merged_at': original_pr.get('merged_at', 'N/A')
+                    }
+                    
+                    # Analyze files and generate documentation
+                    analysis = self.l3_doc_gen.analyze_test_files(files_info, pr_info)
+                    l3_content = self.l3_doc_gen.generate_documentation(analysis)
+                    
+                    files_to_create.append((l3_doc_path, l3_content))
+                    print(f"    ✅ Generated L3 documentation with {len(analysis['test_cases'])} test cases")
+                else:
+                    print(f"    ⚠️  Could not generate L3 documentation (no analyzable test files)")
             
             
             # Create commits for each file

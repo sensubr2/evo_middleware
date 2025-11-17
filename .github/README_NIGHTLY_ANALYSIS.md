@@ -1,10 +1,13 @@
 # DocAgent - Documentation Verification
 
+
 ## Overview
 
 DocAgent is an automated workflow that runs every day at 8 PM IST (2:30 PM UTC) to verify documentation for merged Pull Requests. It focuses on L1 and L3 test changes to ensure proper documentation is included and follows the required format.
 
 **🆕 Enhanced Report Format:** See [DOCAGENT_ENHANCEMENTS.md](DOCAGENT_ENHANCEMENTS.md) for details on the improved report structure with consolidated summaries, missing documentation tables, and enhanced templates.
+
+**🆕 Intelligent Documentation Generation:** See [scripts/DOC_GENERATOR_INTEGRATION.md](scripts/DOC_GENERATOR_INTEGRATION.md) for details on the new automated documentation generation that analyzes test files and generates actual documentation instead of templates.
 
 ## What It Does
 
@@ -118,12 +121,40 @@ See [DOCAGENT_ENHANCEMENTS.md](DOCAGENT_ENHANCEMENTS.md) for complete details on
 ### Auto-Generated Documentation PRs
 
 When documentation is missing, DocAgent automatically creates PRs with:
-- **Enhanced RST templates** matching existing documentation format
-- **Comprehensive guidelines** for completing documentation
-- **File listings** showing what was created and what needs updating
-- **Clear action items** broken down by L1/L3 requirements
+- **Intelligent Documentation**: Analyzes actual test file content to generate documentation
+- **Automated Test Analysis**: Extracts test cases, counts, and descriptions from code
+- **Ready-to-Use RST**: Generates proper RST format matching existing documentation
+- **Minimal Manual Work**: Requires only review and minor adjustments
 
-Template locations:
+**What's Generated Automatically:**
+
+For **L1 Tests**:
+- Test case counts from actual code analysis
+- Test names and fixture information
+- Comprehensive summaries based on test patterns
+- Proper RST list-table entries
+- Ready to copy into `L1_testcases_summary.rst`
+
+For **L3 Tests**:
+- Complete test suite documentation structure
+- Test case summaries extracted from code
+- Test steps, use cases, and criteria
+- Suite configuration tables
+- Proper RST sections and formatting
+
+**How It Works:**
+1. DocAgent detects missing documentation for a merged PR
+2. Fetches the actual test file content from the merged commit
+3. Parses test files to extract test information:
+   - For L1: TEST_F, TEST_P patterns, test case comments
+   - For L3: Test classes, JavaDoc comments, test methods
+4. Generates comprehensive RST documentation
+5. Creates a documentation PR with the generated content
+6. Developer reviews and adjusts if needed (usually minimal)
+
+See [scripts/DOC_GENERATOR_INTEGRATION.md](scripts/DOC_GENERATOR_INTEGRATION.md) for technical details.
+
+Template locations (DEPRECATED - now generates actual content):
 - L3: `evo_tools/droid/docs/PR_{number}_DOCUMENTATION.rst`
 - L1: `evo_tools/L1Tests/docs/PR_{number}_DOCUMENTATION.rst`
 
