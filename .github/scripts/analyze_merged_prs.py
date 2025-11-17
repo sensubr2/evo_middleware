@@ -866,56 +866,75 @@ Please review and update the placeholder documentation files:
             else:
                 na_prs.append(pr_data)
         
-        # Add Consolidated Summary section
-        report += "## 📊 Consolidated Summary Across All Layers\n\n"
-        report += "| Status | Count | Description |\n"
-        report += "|--------|-------|-------------|\n"
-        report += f"| 🔴 Missing Documentation | {len(missing_docs_prs)} | PRs with L1/L3 test changes that lack proper documentation |\n"
-        report += f"| ✅ Documentation Verified | {len(verified_prs)} | PRs with L1/L3 test changes that have compliant documentation |\n"
-        report += f"| ⚪ Documentation N/A | {len(na_prs)} | PRs without L1/L3 test changes (documentation not required) |\n"
-        report += f"| 📦 Total PRs Analyzed | {len(all_prs_data)} | All PRs merged in the analysis period |\n"
-        report += "\n---\n\n"
-        
-        # Add Missing Documentation table first if there are any
+        # Add Missing Documentation table first if there are any (with Category grouping)
         if missing_docs_prs:
-            report += "## 🔴 Missing Documentation (Action Required)\n\n"
+            report += "## 🟢 Doc Generated (Action/merge Required)\n\n"
             report += "The following PRs modified L1/L3 test files but did not include proper documentation:\n\n"
-            report += "| PR # | Title | Category | Files Changed | Doc PR Created |\n"
-            report += "|------|-------|----------|---------------|----------------|\n"
+            report += "| Category | PR # | Merged Date | Creator | Files Changed | Title | Doc PR Created |\n"
+            report += "|----------|------|-------------|---------|---------------|-------|----------------|\n"
+            
+            # Group missing docs PRs by category
+            category_groups = {
+                "L1 Tests": [],
+                "L3 Tests": [],
+                "Source Code": []
+            }
             
             for pr_data in missing_docs_prs:
                 pr = pr_data['pr']
-                doc_result = pr_data.get('doc_result')
                 categories = pr_data['categories']
                 
                 # Determine category
                 if categories['l1_tests']:
-                    category = "L1 Tests"
+                    category_groups["L1 Tests"].append(pr_data)
                 elif categories['l3_tests']:
-                    category = "L3 Tests"
+                    category_groups["L3 Tests"].append(pr_data)
                 else:
-                    category = "Source Code"
+                    category_groups["Source Code"].append(pr_data)
+            
+            # Output grouped by category
+            for category in ["L1 Tests", "L3 Tests", "Source Code"]:
+                prs_in_category = category_groups[category]
+                if not prs_in_category:
+                    continue
                 
-                # Count all files
-                all_files = []
-                for cat_files in categories.values():
-                    all_files.extend(cat_files)
-                
-                pr_number = pr['number']
-                title = pr['title']
-                if len(title) > 50:
-                    title = title[:47] + "..."
-                files_count = len(all_files)
-                pr_link = pr['html_url']
-                
-                # Check if doc PR was created
-                doc_pr_link = pr_data.get('doc_pr_link')
-                if doc_pr_link:
-                    doc_pr_status = f"[Yes]({doc_pr_link})"
-                else:
-                    doc_pr_status = "No"
-                
-                report += f"| [#{pr_number}]({pr_link}) | {title} | {category} | {files_count} | {doc_pr_status} |\n"
+                for idx, pr_data in enumerate(prs_in_category):
+                    pr = pr_data['pr']
+                    categories = pr_data['categories']
+                    
+                    # Count all files
+                    all_files = []
+                    for cat_files in categories.values():
+                        all_files.extend(cat_files)
+                    
+                    pr_number = pr['number']
+                    title = pr['title']
+                    if len(title) > 50:
+                        title = title[:47] + "..."
+                    files_count = len(all_files)
+                    pr_link = pr['html_url']
+                    creator = pr['user']['login']
+                    
+                    # Get merged date
+                    merged_at = pr.get('merged_at', 'N/A')
+                    if merged_at != 'N/A':
+                        # Parse and format the date
+                        merged_date = datetime.strptime(merged_at, "%Y-%m-%dT%H:%M:%SZ")
+                        merged_date_str = merged_date.strftime("%Y-%m-%d")
+                    else:
+                        merged_date_str = "N/A"
+                    
+                    # Check if doc PR was created
+                    doc_pr_link = pr_data.get('doc_pr_link')
+                    if doc_pr_link:
+                        doc_pr_status = f"[Yes]({doc_pr_link})"
+                    else:
+                        doc_pr_status = "No"
+                    
+                    # Show category only for first row of each group
+                    category_display = category if idx == 0 else ""
+                    
+                    report += f"| {category_display} | [#{pr_number}]({pr_link}) | {merged_date_str} | @{creator} | {files_count} | {title} | {doc_pr_status} |\n"
             
             report += "\n### Action Required:\n"
             report += "Please update the documentation for the above PRs following the guidelines:\n"
@@ -924,106 +943,117 @@ Please review and update the placeholder documentation files:
             report += "- Follow existing documentation structure and format in the respective directories\n"
             report += "\n---\n\n"
         
-        # Summary counts in table format
-        report += "## Summary by Category\n\n"
-        report += "| Category | Number of PRs |\n"
-        report += "|----------|---------------|\n"
-        for category, prs in grouped_prs.items():
-            report += f"| {category} | {len(prs)} |\n"
+        # Add new table grouped by change type (Source code, Test, YML, Doc) - Combined into single table
+        report += "## 📋 PRs Grouped by Change Type\n\n"
+        report += "| Change Type | PR # | Merged Date | Files Changed | Title | Creator | Doc Needed | Doc Generated |\n"
+        report += "|-------------|------|-------------|---------------|-------|---------|------------|---------------|\n"
+        
+        # Categorize PRs by change type and sort by merged date
+        change_type_groups = {
+            "Source code": [],
+            "Test": [],
+            "YML": [],
+            "Doc": []
+        }
+        
+        for pr_data in all_prs_data:
+            pr = pr_data['pr']
+            categories = pr_data['categories']
+            
+            # Determine primary change type
+            if categories['source_changes']:
+                change_type_groups["Source code"].append(pr_data)
+            elif categories['l1_tests'] or categories['l1_docs'] or categories['l3_tests'] or categories['l3_docs']:
+                change_type_groups["Test"].append(pr_data)
+            elif categories['yml_changes']:
+                change_type_groups["YML"].append(pr_data)
+            elif categories['doc_updates']:
+                change_type_groups["Doc"].append(pr_data)
+        
+        # Output PRs grouped by change type in order: Source code, Test, YML, Doc
+        for change_type in ["Source code", "Test", "YML", "Doc"]:
+            prs_list = change_type_groups[change_type]
+            if not prs_list:
+                continue
+            
+            # Sort by merged date (latest to oldest)
+            prs_list.sort(key=lambda x: x['pr'].get('merged_at', ''), reverse=True)
+            
+            for idx, pr_data in enumerate(prs_list):
+                pr = pr_data['pr']
+                categories = pr_data['categories']
+                
+                pr_number = pr['number']
+                title = pr['title']
+                if len(title) > 50:
+                    title = title[:47] + "..."
+                creator = pr['user']['login']
+                pr_link = pr['html_url']
+                
+                # Get merged date
+                merged_at = pr.get('merged_at', 'N/A')
+                if merged_at != 'N/A':
+                    # Parse and format the date
+                    merged_date = datetime.strptime(merged_at, "%Y-%m-%dT%H:%M:%SZ")
+                    merged_date_str = merged_date.strftime("%Y-%m-%d")
+                else:
+                    merged_date_str = "N/A"
+                
+                # Count files changed
+                all_files = []
+                for cat_files in categories.values():
+                    all_files.extend(cat_files)
+                files_count = len(all_files)
+                
+                # Check if doc is needed (use green bullet for needed, white for N/A)
+                doc_result = pr_data.get('doc_result')
+                if doc_result and doc_result.get('issues'):
+                    doc_needed = "🟢"
+                else:
+                    doc_needed = "⚪"
+                
+                # Check if doc PR was generated (use white bullet if not needed)
+                doc_pr_link = pr_data.get('doc_pr_link')
+                if doc_result and doc_result.get('issues'):
+                    # Doc was needed
+                    if doc_pr_link:
+                        doc_generated = f"[Yes]({doc_pr_link})"
+                    else:
+                        doc_generated = "No"
+                else:
+                    # Doc not needed
+                    doc_generated = "⚪"
+                
+                # Show change type only for first row of each group
+                change_type_display = change_type if idx == 0 else ""
+                
+                report += f"| {change_type_display} | [#{pr_number}]({pr_link}) | {merged_date_str} | {files_count} | {title} | @{creator} | {doc_needed} | {doc_generated} |\n"
         
         report += "\n---\n\n"
         
-        # Executive Summary Tables by category
-        for category, prs in grouped_prs.items():
-            if not prs:
-                continue
-                
-            report += f"## {category}\n\n"
+        # Add Consolidated Summary section at the end - New format with Total PR, Creator, Doc Missed
+        report += "## 📊 Consolidated Summary Across All Layers\n\n"
+        report += "| Total PR | Creator | Doc Missed |\n"
+        report += "|----------|---------|------------|\n"
+        
+        # Group by creator
+        creator_stats = defaultdict(lambda: {'total': 0, 'doc_missed': 0})
+        for pr_data in all_prs_data:
+            pr = pr_data['pr']
+            creator = pr['user']['login']
+            creator_stats[creator]['total'] += 1
             
-            # Determine if this category needs doc status
-            needs_doc_status = category in ["Source Changes", "L1 Changes", "L3 Changes"]
-            
-            # Create table header
-            if needs_doc_status:
-                report += "| PR # | Title | Merged By | Files Changed | Doc Status | Reason |\n"
-                report += "|------|-------|-----------|---------------|------------|--------|\n"
-            else:
-                report += "| PR # | Title | Merged By | Files Changed |\n"
-                report += "|------|-------|-----------|---------------|\n"
-            
-            # Add rows for each PR
-            for pr_data in prs:
-                pr = pr_data['pr']
-                categories_data = pr_data['categories']
-                doc_result = pr_data.get('doc_result')
-                
-                # Count all files changed
-                all_files = []
-                for cat_files in categories_data.values():
-                    all_files.extend(cat_files)
-                
-                pr_number = pr['number']
-                # Truncate title if too long
-                title = pr['title']
-                if len(title) > 60:
-                    title = title[:57] + "..."
-                merged_by = pr['user']['login']
-                files_count = len(all_files)
-                pr_link = pr['html_url']
-                
-                # Build table row
-                if needs_doc_status:
-                    # Determine doc status and reason
-                    doc_pr_link = pr_data.get('doc_pr_link')
-                    reason = ""
-                    
-                    if doc_result:
-                        if doc_result['issues']:
-                            # Use emoji and color hint for missing docs
-                            if doc_pr_link:
-                                doc_status = f"🔴 [Missing]({doc_pr_link})"
-                            else:
-                                doc_status = "🔴 Missing"
-                            reason = "L1/L3 test changes require documentation"
-                        elif doc_result['warnings']:
-                            doc_status = "✅ Verified"
-                            reason = "Documentation verified and compliant"
-                        else:
-                            doc_status = "⚪ N/A"
-                            reason = "No L1/L3 test changes detected"
-                    else:
-                        doc_status = "⚪ N/A"
-                        # Determine reason based on category
-                        if category == "Source Changes":
-                            if not categories_data['l1_tests'] and not categories_data['l3_tests']:
-                                reason = "Source code only (no test changes)"
-                            else:
-                                reason = "No L1/L3 test changes"
-                        elif category == "L1 Changes":
-                            if categories_data['l1_docs'] and not categories_data['l1_tests']:
-                                reason = "Documentation-only changes"
-                            else:
-                                reason = "No test file changes"
-                        elif category == "L3 Changes":
-                            if categories_data['l3_docs'] and not categories_data['l3_tests']:
-                                reason = "Documentation-only changes"
-                            else:
-                                reason = "No test file changes"
-                        else:
-                            reason = "No test changes"
-                    
-                    report += f"| [#{pr_number}]({pr_link}) | {title} | @{merged_by} | {files_count} | {doc_status} | {reason} |\n"
-                else:
-                    report += f"| [#{pr_number}]({pr_link}) | {title} | @{merged_by} | {files_count} |\n"
-            
-            report += "\n"
-            
-            # Add explanation for N/A status if this category has documentation requirements
-            if needs_doc_status:
-                report += "**Doc Status Legend:**\n"
-                report += "- 🔴 **Missing**: PR requires documentation updates (action needed)\n"
-                report += "- ✅ **Verified**: Documentation is present and follows required format\n"
-                report += "- ⚪ **N/A**: Documentation not applicable (see Reason column)\n\n"
+            # Check if doc is missed
+            doc_result = pr_data.get('doc_result')
+            if doc_result and doc_result.get('issues'):
+                creator_stats[creator]['doc_missed'] += 1
+        
+        # Sort by creator name
+        for creator in sorted(creator_stats.keys()):
+            stats = creator_stats[creator]
+            report += f"| {stats['total']} | @{creator} | {stats['doc_missed']} |\n"
+        
+        report += "\n"
         
         return report
     

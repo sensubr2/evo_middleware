@@ -41,6 +41,11 @@ jobs:
           fetch-depth: 0  # Need full history to track changes
           token: ${{ secrets.GEN_PAT }}
 
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pytz requests
+
       - name: Run DocAgent verification
         env:
           GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
