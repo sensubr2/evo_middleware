@@ -81,6 +81,23 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 ---
 
+### 📝 l3-documentation-agent.md
+**Purpose:** L3 (Level 3) test documentation generation, review, and maintenance
+
+**Expertise:**
+- RST (reStructuredText) format documentation
+- L3 test suite documentation structure
+- Test case documentation best practices
+- Documentation format validation
+- Integration test documentation standards
+- Creating comprehensive test descriptions
+
+**Use When:** Creating, reviewing, or updating L3 test documentation in RST format
+
+**Reference:** Based on existing L3 documentation in `evo_tools/droid/application/java/src/com/nds/droid/app/testcases/*/docs/`
+
+---
+
 ### ⚙️ workflow-agent.md
 **Purpose:** General GitHub Actions workflow management
 
@@ -107,6 +124,7 @@ When working in the repository, GitHub Copilot will automatically detect and use
 - "Generate unit tests for this function" → Invokes l1-unittest-agent
 - "Generate test documentation for this test file" → Invokes l1-documentation-agent
 - "Analyze L3 workflow failures" → Invokes l3-workflow-agent
+- "Document this L3 test suite" → Invokes l3-documentation-agent
 - "Create a new CI workflow" → Invokes workflow-agent
 
 ### Agent Selection
@@ -163,8 +181,9 @@ To add a new agent:
 
 These agents complement existing documentation and tools:
 
-- **L1 Prompts** (`evo_tools/prompts/`): Source material for L1 unit testing
+- **L1 Prompts** (`evo_tools/prompts/`): Source material for L1 unit testing and documentation
 - **L3 Scripts** (`.github/scripts/`): Tools for L3 workflow analysis
+- **L3 Test Docs** (`evo_tools/droid/application/java/src/com/nds/droid/app/testcases/*/docs/`): L3 test documentation examples
 - **Workflows** (`.github/workflows/`): GitHub Actions configurations
 
 ## Feedback and Improvements
@@ -179,11 +198,13 @@ If you find ways to improve these agents:
 
 - [GitHub Copilot Custom Agents Documentation](https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-custom-agents)
 - [L1 Unit Test Meta Prompt](../../evo_tools/prompts/L1_UnitTest_MetaPrompt.md)
+- [L1 Doc Gen Meta Prompt](../../evo_tools/prompts/L1_Doc_Gen_Meta_Prompt.md)
 - [L3 Failure Analysis README](../scripts/README_L3_FAILURE_ANALYSIS.md)
+- [DocAgent Summary](../DOCAGENT_SUMMARY.md)
 - [Workflow Analysis Overview](../README_WORKFLOW_ANALYSIS.md)
 
 ---
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Created:** October 2025  
-**Last Updated:** October 2025
+**Last Updated:** November 2025
