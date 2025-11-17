@@ -49,6 +49,22 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 ---
 
+### 📝 l1-documentation-agent.md
+**Purpose:** L1 (Level 1) test documentation generation in reStructuredText format
+
+**Expertise:**
+- reStructuredText (.rst) formatting and syntax
+- Test documentation structure and organization
+- Google Test framework test case extraction
+- Parameterized test suite documentation
+- Documentation tables and formatting standards
+
+**Use When:** Generating or updating test documentation for L1 unit tests
+
+**Reference:** Based on `evo_tools/prompts/L1_Doc_Gen_Meta_Prompt.md`
+
+---
+
 ### 📊 l3-workflow-agent.md
 **Purpose:** L3 (Level 3) workflow failure analysis
 
@@ -89,6 +105,7 @@ When working in the repository, GitHub Copilot will automatically detect and use
 **Examples:**
 - "Review this code change" → Invokes review-agent
 - "Generate unit tests for this function" → Invokes l1-unittest-agent
+- "Generate test documentation for this test file" → Invokes l1-documentation-agent
 - "Analyze L3 workflow failures" → Invokes l3-workflow-agent
 - "Create a new CI workflow" → Invokes workflow-agent
 
