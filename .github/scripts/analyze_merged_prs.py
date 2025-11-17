@@ -482,7 +482,30 @@ Reference Documentation
                 
                 # Get test files and fetch their content
                 test_files = categories.get('l3_tests', [])
-                l3_doc_path = f"evo_tools/droid/docs/PR_{pr_number}_L3_DOCUMENTATION.rst"
+                
+                # Determine documentation directory based on test files
+                # Try to place docs in the same directory as the tests
+                if test_files:
+                    first_test_file = test_files[0]
+                    # Extract directory path (e.g., evo_tools/droid/application/java/src/com/nds/droid/app/testcases/SettingsSuite/)
+                    test_dir = '/'.join(first_test_file.split('/')[:-1])
+                    l3_doc_dir = f"{test_dir}/docs"
+                    
+                    # Extract suite name from directory or filename
+                    suite_name = None
+                    for part in first_test_file.split('/'):
+                        if 'Suite' in part or 'testcases' in part:
+                            if 'Suite' in part:
+                                suite_name = part.replace('Suite', '').replace('.java', '')
+                            break
+                    
+                    if not suite_name:
+                        suite_name = f"PR_{pr_number}"
+                    
+                    l3_master_doc_path = f"{l3_doc_dir}/{suite_name}_Tests.rst"
+                else:
+                    l3_doc_dir = f"evo_tools/droid/docs"
+                    l3_master_doc_path = f"{l3_doc_dir}/PR_{pr_number}_L3_DOCUMENTATION.rst"
                 
                 # Prepare file information for analysis
                 files_info = []
@@ -508,12 +531,22 @@ Reference Documentation
                     
                     # Analyze files and generate documentation
                     analysis = self.l3_doc_gen.analyze_test_files(files_info, pr_info)
-                    l3_content = self.l3_doc_gen.generate_documentation(analysis)
                     
-                    files_to_create.append((l3_doc_path, l3_content))
-                    print(f"    ✅ Generated L3 documentation with {len(analysis['test_cases'])} test cases")
+                    # Generate master documentation file
+                    l3_master_content = self.l3_doc_gen.generate_documentation(analysis)
+                    files_to_create.append((l3_master_doc_path, l3_master_content))
+                    
+                    # Generate individual test case documentation files
+                    for test_case in analysis['test_cases']:
+                        tc_filename = test_case['filename'].replace('.java', '.rst').replace('.py', '.rst')
+                        tc_doc_path = f"{l3_doc_dir}/{tc_filename}"
+                        tc_content = self.l3_doc_gen.generate_individual_test_case_doc(test_case)
+                        files_to_create.append((tc_doc_path, tc_content))
+                    
+                    print(f"    ✅ Generated L3 documentation: 1 master file + {len(analysis['test_cases'])} test case files")
                 else:
                     print(f"    ⚠️  Could not generate L3 documentation (no analyzable test files)")
+            
             
             
             # Create commits for each file

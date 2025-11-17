@@ -287,9 +287,11 @@ class L3DocGenerator:
         """
         suite_info = {
             'title': self._extract_suite_title(files, pr_info),
-            'number': 'TBD',
+            'number': self._extract_suite_number(files, pr_info),
             'component_count': len(files),
             'dependencies': self._extract_dependencies(files),
+            'config_file': self._extract_config_file(files),
+            'api_coverage': self._extract_api_coverage(files),
         }
         
         test_cases = []
@@ -303,10 +305,10 @@ class L3DocGenerator:
                 'filename': filename.split('/')[-1],
                 'description': self._extract_test_description(content, filename),
                 'scope': self._extract_test_scope(content, filename),
-                'use_cases': self._extract_use_cases(content),
-                'steps': self._extract_test_steps(content),
-                'pass_criteria': self._extract_pass_criteria(content),
-                'fail_criteria': self._extract_fail_criteria(content),
+                'use_cases': self._extract_use_cases(content, filename),
+                'steps': self._extract_test_steps(content, filename),
+                'pass_criteria': self._extract_pass_criteria(content, filename),
+                'fail_criteria': self._extract_fail_criteria(content, filename),
             }
             test_cases.append(test_case)
         
@@ -325,16 +327,90 @@ class L3DocGenerator:
         if match:
             return f"{match.group(1)}Suite"
         
-        # Try to extract from filename
+        # Try to extract from filename path (e.g., .../testcases/AspectRatio/...)
         for file_info in files:
             filename = file_info['filename']
+            
+            # Look for directory name before the test file
+            # Pattern: .../testcases/SuiteName/TestFile.java
+            match = re.search(r'/testcases/([^/]+)/', filename)
+            if match:
+                suite_name = match.group(1)
+                # If it doesn't already end with Suite, add it
+                if not suite_name.endswith('Suite'):
+                    suite_name = f"{suite_name}Suite"
+                return suite_name
+            
+            # Try to find Suite in the filename itself
             if 'Suite' in filename:
                 match = re.search(r'(\w+Suite)', filename)
                 if match:
                     return match.group(1)
         
+        # Try to extract from package name in content
+        for file_info in files:
+            content = file_info.get('content', '')
+            match = re.search(r'package\s+.*\.testcases\.([^;]+);', content)
+            if match:
+                suite_name = match.group(1)
+                if not suite_name.endswith('Suite'):
+                    suite_name = f"{suite_name}Suite"
+                return suite_name
+        
         # Default
         return "TestSuite"
+    
+    def _extract_suite_number(self, files: List[Dict], pr_info: Dict) -> str:
+        """Extract suite number from filename or content"""
+        # Try to extract from filename like S17_T1 or S21_T2
+        for file_info in files:
+            filename = file_info['filename']
+            match = re.search(r'S(\d+)_T\d+', filename)
+            if match:
+                return match.group(1)
+        
+        # Try to extract from content
+        for file_info in files:
+            content = file_info.get('content', '')
+            match = re.search(r'Suite\s*(?:Number|ID)?\s*[:\-]?\s*(\d+)', content, re.IGNORECASE)
+            if match:
+                return match.group(1)
+        
+        return "TBD"
+    
+    def _extract_config_file(self, files: List[Dict]) -> str:
+        """Extract configuration file name from test files"""
+        for file_info in files:
+            content = file_info.get('content', '')
+            
+            # Look for config file references
+            match = re.search(r'(\w+\.cfg)', content)
+            if match:
+                return match.group(1)
+        
+        # Default
+        return "droid.cfg"
+    
+    def _extract_api_coverage(self, files: List[Dict]) -> List[str]:
+        """Extract API coverage from test files"""
+        apis = set()
+        
+        for file_info in files:
+            content = file_info.get('content', '')
+            
+            # Look for common API patterns
+            api_patterns = [
+                'VideoControl', 'DisplayControl', 'AudioControl', 
+                'ServiceSelector', 'HDPort', 'Standby',
+                'Configuration', 'Settings', 'AspectRatio',
+                'PictureSettings', 'BannerSettings', 'ReminderSettings'
+            ]
+            
+            for api in api_patterns:
+                if api in content:
+                    apis.add(api)
+        
+        return sorted(list(apis))
     
     def _extract_dependencies(self, files: List[Dict]) -> List[str]:
         """Extract dependencies from test files"""
@@ -373,32 +449,91 @@ class L3DocGenerator:
             # Use first substantial javadoc comment
             for match in matches:
                 lines = [line.strip().lstrip('*').strip() for line in match.split('\n')]
-                description = ' '.join([l for l in lines if l])
+                description = ' '.join([l for l in lines if l and not l.startswith('@')])
                 if len(description) > 20:
                     return description[:200] + ('...' if len(description) > 200 else '')
         
-        # Default based on filename
+        # Try to infer from test actions
         test_name = self._extract_test_name(filename, content)
-        return f"Test case for {test_name} functionality"
+        
+        # Infer based on common patterns
+        if 'setting' in test_name.lower() or 'set' in content.lower():
+            return f"Validates {test_name} configuration and settings."
+        if 'invalid' in test_name.lower() or 'error' in test_name.lower():
+            return f"Tests error handling for {test_name}."
+        if 'standby' in test_name.lower():
+            return f"Validates {test_name} persistence through standby mode."
+        
+        # Default based on filename
+        return f"Test case for {test_name} functionality."
     
     def _extract_test_scope(self, content: str, filename: str) -> str:
-        """Extract test scope"""
+        """Extract test scope with more detailed analysis"""
         test_name = self._extract_test_name(filename, content)
-        return f"Comprehensive test for {test_name} functionality covering various scenarios"
-    
-    def _extract_use_cases(self, content: str) -> List[str]:
-        """Extract use cases from content"""
-        use_cases = []
         
-        # Look for common test patterns
-        if 'assert' in content.lower() or 'verify' in content.lower():
-            use_cases.append('Validate expected behavior')
-        if 'invalid' in content.lower() or 'error' in content.lower():
-            use_cases.append('Test error handling')
-        if 'null' in content.lower():
+        # Build scope based on content analysis
+        scope_parts = []
+        
+        # Check for specific test aspects
+        if 'set' in content.lower() and ('get' in content.lower() or 'verify' in content.lower()):
+            scope_parts.append("setting and verifying")
+        if 'standby' in content.lower() and 'normal' in content.lower():
+            scope_parts.append("standby/normal mode cycle persistence")
+        if 'invalid' in content.lower() or 'exception' in content.lower():
+            scope_parts.append("error handling with invalid parameters")
+        if 'aspectratio' in content.lower() or 'displayformat' in content.lower():
+            scope_parts.append("aspect ratio and display format configuration")
+        if 'language' in content.lower():
+            scope_parts.append("language settings")
+        if 'audio' in content.lower():
+            scope_parts.append("audio configuration")
+        if 'banner' in content.lower():
+            scope_parts.append("banner settings")
+        if 'reminder' in content.lower():
+            scope_parts.append("reminder settings")
+        if 'hdport' in content.lower():
+            scope_parts.append("HDMI port functionality")
+        
+        if scope_parts:
+            return f"Comprehensive test for {', '.join(scope_parts)}."
+        
+        return f"Comprehensive test for {test_name} functionality covering various scenarios."
+    
+    def _extract_use_cases(self, content: str, filename: str) -> List[str]:
+        """Extract use cases from content with better analysis"""
+        use_cases = []
+        content_lower = content.lower()
+        
+        # Look for setting operations
+        if 'set' in content_lower and ('preferred' in content_lower or 'config' in content_lower):
+            use_cases.append('Set preferred configuration parameters')
+        
+        # Look for verification operations
+        if 'verify' in content_lower or 'assert' in content_lower or 'check' in content_lower:
+            use_cases.append('Validate current settings match expected values')
+        
+        # Look for standby operations
+        if 'standby' in content_lower:
+            use_cases.append('Test parameter persistence through standby mode')
+            if 'cycle' in content_lower or 'normal' in content_lower:
+                use_cases.append('Verify settings after standby/normal mode cycle')
+        
+        # Look for tuning operations
+        if 'tune' in content_lower or 'channel' in content_lower:
+            use_cases.append('Tune to specified channel')
+        
+        # Look for error handling
+        if 'invalid' in content_lower or 'exception' in content_lower:
+            use_cases.append('Attempt to apply invalid settings')
+            use_cases.append('Verify proper exception handling')
+        
+        # Look for null handling
+        if 'null' in content_lower:
             use_cases.append('Test null parameter handling')
-        if 'standby' in content.lower():
-            use_cases.append('Verify standby mode behavior')
+        
+        # Look for cache operations
+        if 'cache' in content_lower:
+            use_cases.append('Validate parameter validation mechanisms')
         
         # Default use cases if none found
         if not use_cases:
@@ -410,36 +545,85 @@ class L3DocGenerator:
         
         return use_cases
     
-    def _extract_test_steps(self, content: str) -> List[str]:
-        """Extract test steps from content"""
+    def _extract_test_steps(self, content: str, filename: str) -> List[str]:
+        """Extract test steps from content with better analysis"""
         steps = []
         
         # Look for step-like comments
         step_patterns = [
-            r'//\s*\d+[\.\)]\s*(.+)',
-            r'/\*\s*\d+[\.\)]\s*(.+?)\s*\*/',
+            r'//\s*(?:Step\s*)?(\d+)[\.\)]\s*(.+)',
+            r'/\*\s*(?:Step\s*)?(\d+)[\.\)]\s*(.+?)\s*\*/',
             r'//\s*[Ss]tep\s*\d+:\s*(.+)',
         ]
         
         for pattern in step_patterns:
             matches = re.findall(pattern, content)
             if matches:
-                steps.extend([m.strip() for m in matches])
+                for match in matches:
+                    # Handle tuples from numbered patterns
+                    if isinstance(match, tuple):
+                        step_text = match[-1].strip()
+                    else:
+                        step_text = match.strip()
+                    if step_text and len(step_text) > 5:
+                        steps.append(step_text)
         
-        # Default steps if none found
+        # If no explicit steps found, infer from code structure
         if not steps:
-            steps = [
-                'Initialize test environment',
-                'Execute test scenario',
-                'Validate results',
-                'Clean up resources'
-            ]
+            content_lower = content.lower()
+            
+            # Check for initialization
+            if 'initialize' in content_lower or 'setup' in content_lower:
+                steps.append('Initialize test environment with required parameters')
+            
+            # Check for setting operations
+            if 'setpreferred' in content_lower or 'set' in content_lower:
+                steps.append('Set preferred configuration parameters')
+            
+            # Check for tuning
+            if 'tune' in content_lower:
+                steps.append('Tune to the specified channel')
+            
+            # Check for verification
+            if 'verify' in content_lower or 'assert' in content_lower or 'get' in content_lower:
+                steps.append('Verify current parameters match expected values')
+            
+            # Check for standby operations
+            if 'standby' in content_lower:
+                steps.append('Cycle STB through standby and normal mode')
+                steps.append('Re-verify parameters persist after cycle')
+            
+            # Check for exception handling
+            if 'exception' in content_lower or 'try' in content_lower:
+                steps.append('Verify expected exception is thrown')
+            
+            # Add cleanup step
+            steps.append('Clean up resources')
         
         return steps[:10]  # Limit to 10 steps
     
-    def _extract_pass_criteria(self, content: str) -> List[str]:
-        """Extract pass criteria"""
+    def _extract_pass_criteria(self, content: str, filename: str) -> List[str]:
+        """Extract pass criteria with better analysis"""
         criteria = []
+        content_lower = content.lower()
+        
+        # Look for setting operations
+        if 'set' in content_lower:
+            criteria.append('Settings are applied successfully')
+        
+        # Look for verification operations
+        if 'verify' in content_lower or 'assert' in content_lower:
+            criteria.append('Current parameters match expected values')
+        
+        # Look for standby operations
+        if 'standby' in content_lower:
+            criteria.append('STB successfully cycles through standby/normal mode')
+            criteria.append('Settings persist after standby mode cycle')
+        
+        # Look for exception handling in negative tests
+        if 'exception' in content_lower and ('invalid' in content_lower or 'error' in content_lower):
+            criteria.append('Expected exception is thrown as expected')
+            criteria.append('Error handling works correctly')
         
         # Look for assertions
         assert_patterns = [
@@ -449,8 +633,8 @@ class L3DocGenerator:
         
         for pattern in assert_patterns:
             matches = re.findall(pattern, content, re.IGNORECASE)
-            if matches:
-                criteria.append(f'All assertions pass ({len(matches)} checks)')
+            if matches and 'All validations pass' not in criteria:
+                criteria.append(f'All parameter validations pass ({len(matches)} checks)')
                 break
         
         # Default criteria
@@ -463,21 +647,43 @@ class L3DocGenerator:
         
         return criteria
     
-    def _extract_fail_criteria(self, content: str) -> List[str]:
-        """Extract fail criteria"""
-        return [
-            'Test throws unexpected exception',
-            'Assertions fail',
-            'Unexpected behavior observed',
-            'Resource errors occur'
-        ]
+    def _extract_fail_criteria(self, content: str, filename: str) -> List[str]:
+        """Extract fail criteria with context awareness"""
+        criteria = []
+        content_lower = content.lower()
+        
+        # Check if this is a negative test
+        is_negative_test = 'invalid' in content_lower or 'error' in content_lower or 'negative' in content_lower
+        
+        if is_negative_test:
+            # For negative tests
+            criteria = [
+                'Exception is not thrown when expected',
+                'Invalid parameters are accepted',
+                'Error handling fails or crashes',
+                'Incorrect exception type thrown'
+            ]
+        else:
+            # For positive tests
+            criteria = [
+                'Failed to set parameters',
+                'Current parameters do not match expected values'
+            ]
+            
+            if 'standby' in content_lower:
+                criteria.append('Standby mode cycle fails')
+                criteria.append('Settings do not persist after standby mode')
+            
+            criteria.append('Parameter validation failures')
+        
+        return criteria
     
     def generate_documentation(self, analysis: Dict) -> str:
         """
         Generate complete RST documentation for L3 test suite
         
         Returns:
-            Complete RST-formatted documentation
+            Complete RST-formatted documentation (master file)
         """
         suite = analysis['suite_info']
         test_cases = analysis['test_cases']
@@ -496,7 +702,7 @@ class L3DocGenerator:
 1. Overview
 ===========
 
-This document describes the {suite['title']} test cases with structured details for scope, use cases, steps, and criteria.
+This document describes the Evo Platform L3 {suite['title']} test cases with structured details for scope, use cases, steps, and criteria.
 
 **PR Information:**
 
@@ -510,7 +716,7 @@ This document describes the {suite['title']} test cases with structured details 
 Test Suite Overview
 --------------------
 
-Comprehensive test suite for {suite['title']} functionality covering various scenarios and validation cases.
+Comprehensive test suite for {suite['title']} functionality covering all configuration and validation scenarios for Evo Platform L3 {suite['title']} APIs.
 
 Suite Configuration
 --------------------
@@ -527,8 +733,24 @@ Suite Configuration
 """
         
         # Add dependencies
-        for dep in suite.get('dependencies', []):
-            rst_doc += f"""| {dep:<17} | Required                | {dep} functionality required                                     |
+        dependencies = suite.get('dependencies', [])
+        if dependencies:
+            for dep in dependencies:
+                rst_doc += f"""| {dep:<17} | Required                | {dep} functionality required                                     |
++-------------------+-------------------------+------------------------------------------------------------------+
+"""
+        
+        # Add Configuration File and API Coverage if available
+        config_file = suite.get('config_file', 'droid.cfg')
+        api_coverage = suite.get('api_coverage', [])
+        
+        rst_doc += f"""| Configuration File| {config_file:<23} | Contains all settings parameters                                 |
++-------------------+-------------------------+------------------------------------------------------------------+
+"""
+        
+        if api_coverage:
+            api_str = ', '.join(api_coverage)
+            rst_doc += f"""| API Coverage      | {api_str[:23]:<23} | APIs tested in this suite                                        |
 +-------------------+-------------------------+------------------------------------------------------------------+
 """
         
@@ -537,65 +759,112 @@ Suite Configuration
 3. Test Cases Summary
 =====================
 
-+---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
-| Test Case Name                                                | File Name                                        | Description                                                   |
-+===============================================================+==================================================+===============================================================+
++-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
+| Test Case Name                                | File Name                                | Description                                                   |
++===============================================+==========================================+===============================================================+
 """
         
         for tc in test_cases:
-            rst_doc += f"""| {tc['number']}: {tc['name']:<52} | {tc['filename']:<48} | {tc['description']:<61} |
-+---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
+            # Format test case name and filename for better alignment
+            tc_name = tc['name'][:45]  # Limit to 45 chars
+            tc_file = tc['filename'][:40]  # Limit to 40 chars
+            tc_desc = tc['description'][:61]  # Limit to 61 chars
+            rst_doc += f"""| {tc_name:<45} | {tc_file:<40} | {tc_desc:<61} |
++-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 """
         
-        # Detailed Test Cases
+        # Detailed Test Cases - now with includes
         rst_doc += """
 4. Detailed Test Cases
 ======================
 
 """
         
-        for tc in test_cases:
-            rst_doc += f"""4.{tc['number'].split('-')[1]} {tc['number']}: {tc['name']}
-{'-' * (len(tc['number']) + len(tc['name']) + 5)}
+        for idx, tc in enumerate(test_cases, 1):
+            # Generate include directive for each test case
+            tc_filename = tc['filename'].replace('.java', '.rst').replace('.py', '.rst')
+            rst_doc += f"""4.{idx} {tc['name']}
+{'-' * (len(tc['name']) + 4)}
+.. include:: {tc_filename}
+
+"""
+        
+        # Add Pass and Fail Criteria summary at the end
+        rst_doc += """5. Pass Criteria
+================
+
+.. note::
+   * All settings are applied and validated successfully for each test case.
+   * System state is reverted to original values after each test.
+   * No exceptions or errors during configuration, setting, or validation.
+
+6. Fail Criteria
+================
+
+.. warning::
+   * Any setting fails to apply or validate.
+   * Exceptions or errors occur during test execution.
+   * System state is not reverted correctly after test.
+"""
+        
+        return rst_doc
+    
+    def generate_individual_test_case_doc(self, test_case: Dict) -> str:
+        """
+        Generate individual test case RST file content
+        
+        Args:
+            test_case: Dict containing test case information
+            
+        Returns:
+            RST-formatted string for individual test case file
+        """
+        tc = test_case
+        
+        # Build individual test case RST document
+        title = f"{tc['name']}"
+        rst_doc = f"""{'=' * len(title)}
+{title}
+{'=' * len(title)}
 
 Scope
-~~~~~
+=====
 
 {tc['scope']}
 
 Test Use Cases
-~~~~~~~~~~~~~~
+==============
 
 """
-            for uc in tc['use_cases']:
-                rst_doc += f"* {uc}\n"
-            
-            rst_doc += """
+        for uc in tc['use_cases']:
+            rst_doc += f"* {uc}\n"
+        
+        rst_doc += """
 Test Steps
-~~~~~~~~~~
+==========
 
 """
-            for idx, step in enumerate(tc['steps'], 1):
-                rst_doc += f"{idx}. {step}\n"
-            
-            rst_doc += """
+        for idx, step in enumerate(tc['steps'], 1):
+            rst_doc += f"{idx}. {step}\n"
+        
+        rst_doc += """
 Pass Criteria
-~~~~~~~~~~~~~
+=============
 
 .. note::
 """
-            for criteria in tc['pass_criteria']:
-                rst_doc += f"   * {criteria}\n"
-            
-            rst_doc += """
+        for criteria in tc['pass_criteria']:
+            rst_doc += f"   * {criteria}\n"
+        
+        rst_doc += """
 Fail Criteria
-~~~~~~~~~~~~~
+=============
 
 .. warning::
 """
-            for criteria in tc['fail_criteria']:
-                rst_doc += f"   * {criteria}\n"
-            
-            rst_doc += "\n"
+        for criteria in tc['fail_criteria']:
+            rst_doc += f"   * {criteria}\n"
+        
+        rst_doc += "\n"
         
         return rst_doc
