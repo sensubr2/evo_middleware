@@ -4,6 +4,26 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 ## Available Agents
 
+### 📖 story-writer-agent.md
+**Purpose:** End-to-end feature development from requirements to production
+
+**Expertise:**
+- Requirements analysis and clarification
+- Design documentation with architecture diagrams (RST format)
+- Code implementation (orchestrates coding-agent)
+- CodeQL security analysis
+- L1 unit test creation (orchestrates l1-unittest-agent)
+- L1 test documentation generation
+- L3 integration test creation
+- L3 test documentation generation
+- CI/CD workflow integration (orchestrates workflow-agent)
+
+**Use When:** Implementing complete features from user stories, creating comprehensive design docs with tests, or coordinating full development lifecycle
+
+**Note:** This is an orchestrator agent that delegates to specialized agents (coding, testing, workflow) while handling design documentation and overall coordination.
+
+---
+
 ### 🔧 coding-agent.md
 **Purpose:** C/C++ coding tasks in the evo_middleware repository
 
@@ -120,6 +140,8 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 When working in the repository, GitHub Copilot will automatically detect and use the appropriate agent based on your task. You can also explicitly invoke an agent by mentioning its purpose in your request.
 
 **Examples:**
+- "Implement this feature from the user story" → Invokes story-writer-agent
+- "Create design documentation with flow diagrams" → Invokes story-writer-agent
 - "Review this code change" → Invokes review-agent
 - "Generate unit tests for this function" → Invokes l1-unittest-agent
 - "Generate test documentation for this test file" → Invokes l1-documentation-agent
