@@ -178,6 +178,8 @@ class DocAgent:
             "l1_docs": [],
             "l3_tests": [],
             "l3_docs": [],
+            "l2_tests": [],
+            "l2_docs": [],
             "yml_changes": [],
             "doc_updates": [],
             "source_changes": [],
@@ -187,32 +189,64 @@ class DocAgent:
         for file in files:
             filename = file["filename"]
             
-            # YML/Workflow changes
+            # YML/Workflow changes - should NOT trigger doc generation
             if filename.startswith(".github/workflows/") and filename.endswith(('.yml', '.yaml')):
                 categories["yml_changes"].append(filename)
-            # L1 test changes
+            # L1 test changes - only actual test code changes should trigger doc generation
             elif "evo_tools/L1Tests/" in filename:
                 if "/docs/" in filename or filename.endswith(('.rst', '.md', '.txt')):
                     categories["l1_docs"].append(filename)
-                else:
+                elif filename.endswith(('.cpp', '.cc', '.cxx', '.c', '.h', '.hpp')):
+                    # Only C/C++ test files should trigger doc generation
                     categories["l1_tests"].append(filename)
-            # L3 test changes (droid tests and L3 scripts)
-            elif ("evo_tools/droid/" in filename or 
-                  (".github/scripts/" in filename and any(x in filename for x in 
-                   ["trigger_jenkins", "monitor_downstream", "generate_summary", 
-                    "parse_daily_run", "vstb_test", "target_build"]))):
+                else:
+                    # Other L1 files (configs, scripts, etc.) - track but don't trigger docs
+                    categories["other"].append(filename)
+            # L2 test changes - only actual test code changes should trigger doc generation
+            elif "evo_tools/L2Tests/" in filename:
+                if "/docs/" in filename or filename.endswith(('.rst', '.md', '.txt')):
+                    categories["l2_docs"].append(filename)
+                elif filename.endswith(('.cpp', '.cc', '.cxx', '.c', '.h', '.hpp', '.py', '.java')):
+                    # Only test code files should trigger doc generation
+                    categories["l2_tests"].append(filename)
+                else:
+                    # Other L2 files (configs, scripts, etc.) - track but don't trigger docs
+                    categories["other"].append(filename)
+            # L3 test changes - only actual test code changes should trigger doc generation
+            elif "evo_tools/droid/" in filename:
                 if "/docs/" in filename or filename.endswith(('.rst', '.md', '.txt')):
                     categories["l3_docs"].append(filename)
-                else:
+                elif filename.endswith(('.java', '.py', '.xml')):
+                    # Only actual test files should trigger doc generation
                     categories["l3_tests"].append(filename)
-            # Documentation updates (general docs)
+                else:
+                    # Other droid files (configs, build files, etc.) - track but don't trigger docs
+                    categories["other"].append(filename)
+            # L3 scripts - only actual test scripts should trigger doc generation (not workflow-related scripts)
+            elif ".github/scripts/" in filename and any(x in filename for x in 
+                   ["trigger_jenkins", "monitor_downstream", "generate_summary", 
+                    "parse_daily_run", "vstb_test", "target_build"]):
+                if "/docs/" in filename or filename.endswith(('.rst', '.md', '.txt')):
+                    categories["l3_docs"].append(filename)
+                elif filename.endswith(('.py', '.sh')):
+                    # Only test-related scripts should trigger doc generation
+                    categories["l3_tests"].append(filename)
+                else:
+                    categories["other"].append(filename)
+            # Documentation updates (general docs) - should NOT trigger doc generation
             elif filename.endswith(('.md', '.rst', '.txt')) or "/docs/" in filename or "/doc/" in filename:
                 categories["doc_updates"].append(filename)
-            # Source code changes (code in main components)
-            elif any(filename.startswith(comp + "/") for comp in 
-                    ["engine", "player", "network", "core", "xtv", "helper", 
-                     "security", "system", "metadata", "cmaf", "HAL", "Iris"]):
-                categories["source_changes"].append(filename)
+            # Source code changes - only non-evo_tools, non-workflow changes should trigger doc generation
+            elif (not filename.startswith("evo_tools/") and 
+                  not filename.startswith(".github/") and
+                  any(filename.startswith(comp + "/") for comp in 
+                      ["engine", "player", "network", "core", "xtv", "helper", 
+                       "security", "system", "metadata", "cmaf", "HAL", "Iris"])):
+                # Only actual source code files should trigger doc generation
+                if filename.endswith(('.cpp', '.cc', '.cxx', '.c', '.h', '.hpp', '.java', '.py')):
+                    categories["source_changes"].append(filename)
+                else:
+                    categories["other"].append(filename)
             else:
                 categories["other"].append(filename)
         
@@ -280,19 +314,29 @@ class DocAgent:
             return False, f"Error reading file: {e}"
     
     def check_pr_documentation(self, pr: Dict, categories: Dict) -> Dict:
-        """Check if PR has proper documentation"""
+        """Check if PR has proper documentation
+        
+        Only checks documentation for:
+        - L1/L2/L3 test code changes (actual test files, not configs/yml)
+        - Source code changes (non-evo_tools, non-workflow)
+        
+        Ignores:
+        - YML/workflow changes
+        - Documentation updates
+        - Config file changes
+        """
         pr_number = pr['number']
         pr_title = pr['title']
         issues = []
         warnings = []
         
-        # Check L1 test changes
+        # Check L1 test changes - only for actual test code files
         if categories['l1_tests']:
             if not categories['l1_docs']:
                 issues.append({
                     'type': 'missing_docs',
                     'category': 'L1',
-                    'message': f"PR has L1 test changes but NO documentation updates",
+                    'message': f"PR has L1 test code changes but NO documentation updates",
                     'files': categories['l1_tests']
                 })
             else:
@@ -314,13 +358,41 @@ class DocAgent:
                             'files': [doc_file]
                         })
         
-        # Check L3 test changes
+        # Check L2 test changes - only for actual test code files
+        if categories['l2_tests']:
+            if not categories['l2_docs']:
+                issues.append({
+                    'type': 'missing_docs',
+                    'category': 'L2',
+                    'message': f"PR has L2 test code changes but NO documentation updates",
+                    'files': categories['l2_tests']
+                })
+            else:
+                # Verify format of L2 docs (similar to L3 for now)
+                for doc_file in categories['l2_docs']:
+                    is_valid, message = self.verify_l3_doc_format(doc_file)
+                    if not is_valid:
+                        issues.append({
+                            'type': 'invalid_format',
+                            'category': 'L2',
+                            'message': f"L2 doc format issue in {doc_file}: {message}",
+                            'files': [doc_file]
+                        })
+                    else:
+                        warnings.append({
+                            'type': 'doc_verified',
+                            'category': 'L2',
+                            'message': f"L2 documentation verified: {doc_file}",
+                            'files': [doc_file]
+                        })
+        
+        # Check L3 test changes - only for actual test code files
         if categories['l3_tests']:
             if not categories['l3_docs']:
                 issues.append({
                     'type': 'missing_docs',
                     'category': 'L3',
-                    'message': f"PR has L3 test changes but NO documentation updates",
+                    'message': f"PR has L3 test code changes but NO documentation updates",
                     'files': categories['l3_tests']
                 })
             else:
@@ -349,8 +421,10 @@ class DocAgent:
             'issues': issues,
             'warnings': warnings,
             'has_l1_changes': bool(categories['l1_tests']),
+            'has_l2_changes': bool(categories['l2_tests']),
             'has_l3_changes': bool(categories['l3_tests']),
             'has_l1_docs': bool(categories['l1_docs']),
+            'has_l2_docs': bool(categories['l2_docs']),
             'has_l3_docs': bool(categories['l3_docs'])
         }
     
@@ -476,6 +550,57 @@ Reference Documentation
                     print(f"    ✅ Generated L1 documentation with {len(l1_entries)} entries")
                 else:
                     print(f"    ⚠️  Could not generate L1 documentation (no analyzable test files)")
+            
+            if doc_result.get('has_l2_changes') and not doc_result.get('has_l2_docs'):
+                print(f"  📝 Generating L2 documentation...")
+                
+                # Get test files
+                test_files = categories.get('l2_tests', [])
+                l2_doc_path = f"evo_tools/L2Tests/docs/PR_{pr_number}_L2_DOCUMENTATION.rst"
+                
+                # Create basic L2 documentation template
+                l2_content = f"""Documentation for PR #{pr_number} - L2 Tests
+{'=' * 50}
+
+Overview
+--------
+
+This documentation was automatically generated from PR #{pr_number}.
+
+**Original PR Information:**
+
+- **Title**: {original_pr['title']}
+- **Link**: {original_pr['html_url']}
+- **Merged By**: @{original_pr['user']['login']}
+- **Merged At**: {original_pr.get('merged_at', 'N/A')}
+
+Test Files Modified
+-------------------
+
+The following test files were modified/added in this PR:
+
+"""
+                for test_file in test_files:
+                    l2_content += f"* ``{test_file}``\n"
+                
+                l2_content += """
+
+Instructions
+------------
+
+1. Review the test files above
+2. Add documentation to the appropriate L2 test documentation location
+3. Describe the test scenarios and purpose
+4. Document any configuration changes
+5. Add test case descriptions
+
+Reference Documentation
+-----------------------
+
+* L2 Test Documentation Standards: ``.github/README_NIGHTLY_ANALYSIS.md``
+"""
+                files_to_create.append((l2_doc_path, l2_content))
+                print(f"    ✅ Generated L2 documentation template")
             
             if doc_result.get('has_l3_changes') and not doc_result.get('has_l3_docs'):
                 print(f"  📝 Generating L3 documentation using documentation generator...")
@@ -626,7 +751,7 @@ This PR was automatically created by DocAgent because PR #{pr_number} modified t
 """
             
             # List test files that were changed
-            for test_file in categories.get('l1_tests', []) + categories.get('l3_tests', []):
+            for test_file in categories.get('l1_tests', []) + categories.get('l2_tests', []) + categories.get('l3_tests', []):
                 pr_body += f"- `{test_file}`\n"
             
             pr_body += f"""
@@ -647,6 +772,12 @@ Please review and update the placeholder documentation files:
 3. Include test case count and comprehensive summary
 4. Follow RST format with proper list-table structure
 
+#### For L2 Test Documentation:
+1. Complete the RST documentation template
+2. Describe test scenarios and configurations
+3. Document integration test cases
+4. Add test case descriptions
+
 #### For L3 Test Documentation:
 1. Complete the RST documentation template
 2. Fill in test suite configuration details
@@ -657,6 +788,7 @@ Please review and update the placeholder documentation files:
 ### 📚 Documentation Guidelines
 
 - **L1 Tests**: Follow format in `evo_tools/L1Tests/docs/L1_testcases_summary.rst`
+- **L2 Tests**: Follow format in `evo_tools/L2Tests/docs/` (if available)
 - **L3 Tests**: Follow format in `evo_tools/droid/application/java/src/com/nds/droid/app/testcases/*/docs/*.rst`
 - **Reference**: See `.github/README_NIGHTLY_ANALYSIS.md` for standards
 
@@ -720,6 +852,7 @@ Please review and update the placeholder documentation files:
         grouped_prs = {
             "Source Changes": [],
             "L1 Changes": [],
+            "L2 Changes": [],
             "L3 Changes": [],
             "YML Changes": [],
             "Doc Updates": []
@@ -734,6 +867,8 @@ Please review and update the placeholder documentation files:
                 grouped_prs["Source Changes"].append(pr_data)
             elif categories['l1_tests'] or categories['l1_docs']:
                 grouped_prs["L1 Changes"].append(pr_data)
+            elif categories['l2_tests'] or categories['l2_docs']:
+                grouped_prs["L2 Changes"].append(pr_data)
             elif categories['l3_tests'] or categories['l3_docs']:
                 grouped_prs["L3 Changes"].append(pr_data)
             elif categories['yml_changes']:
@@ -761,13 +896,14 @@ Please review and update the placeholder documentation files:
         # Add Missing Documentation table first if there are any (with Category grouping)
         if missing_docs_prs:
             report += "## 🟢 Doc Generated (Action/merge Required)\n\n"
-            report += "The following PRs modified L1/L3 test files but did not include proper documentation:\n\n"
+            report += "The following PRs modified L1/L2/L3 test files but did not include proper documentation:\n\n"
             report += "| Category | PR # | Merged Date | Creator | Files Changed | Title | Doc PR Created |\n"
             report += "|----------|------|-------------|---------|---------------|-------|----------------|\n"
             
             # Group missing docs PRs by category
             category_groups = {
                 "L1 Tests": [],
+                "L2 Tests": [],
                 "L3 Tests": [],
                 "Source Code": []
             }
@@ -779,13 +915,15 @@ Please review and update the placeholder documentation files:
                 # Determine category
                 if categories['l1_tests']:
                     category_groups["L1 Tests"].append(pr_data)
+                elif categories['l2_tests']:
+                    category_groups["L2 Tests"].append(pr_data)
                 elif categories['l3_tests']:
                     category_groups["L3 Tests"].append(pr_data)
                 else:
                     category_groups["Source Code"].append(pr_data)
             
             # Output grouped by category
-            for category in ["L1 Tests", "L3 Tests", "Source Code"]:
+            for category in ["L1 Tests", "L2 Tests", "L3 Tests", "Source Code"]:
                 prs_in_category = category_groups[category]
                 if not prs_in_category:
                     continue
@@ -831,6 +969,7 @@ Please review and update the placeholder documentation files:
             report += "\n### Action Required:\n"
             report += "Please update the documentation for the above PRs following the guidelines:\n"
             report += "- **L1 Tests**: Update `evo_tools/L1Tests/docs/L1_testcases_summary.rst` using RST format\n"
+            report += "- **L2 Tests**: Add documentation in `evo_tools/L2Tests/docs/` using RST/Markdown format\n"
             report += "- **L3 Tests**: Add documentation in `evo_tools/droid/docs/` using RST/Markdown format\n"
             report += "- Follow existing documentation structure and format in the respective directories\n"
             report += "\n---\n\n"
@@ -855,7 +994,7 @@ Please review and update the placeholder documentation files:
             # Determine primary change type
             if categories['source_changes']:
                 change_type_groups["Source code"].append(pr_data)
-            elif categories['l1_tests'] or categories['l1_docs'] or categories['l3_tests'] or categories['l3_docs']:
+            elif categories['l1_tests'] or categories['l1_docs'] or categories['l2_tests'] or categories['l2_docs'] or categories['l3_tests'] or categories['l3_docs']:
                 change_type_groups["Test"].append(pr_data)
             elif categories['yml_changes']:
                 change_type_groups["YML"].append(pr_data)
@@ -977,6 +1116,32 @@ Please review and update the placeholder documentation files:
                     files = self.get_pr_files(pr["number"])
                     categories = self.categorize_changes(files)
                     
+                    # Print what types of changes were detected
+                    change_summary = []
+                    if categories['l1_tests']:
+                        change_summary.append(f"L1 test code ({len(categories['l1_tests'])} files)")
+                    if categories['l2_tests']:
+                        change_summary.append(f"L2 test code ({len(categories['l2_tests'])} files)")
+                    if categories['l3_tests']:
+                        change_summary.append(f"L3 test code ({len(categories['l3_tests'])} files)")
+                    if categories['source_changes']:
+                        change_summary.append(f"source code ({len(categories['source_changes'])} files)")
+                    if categories['yml_changes']:
+                        change_summary.append(f"YML/workflow ({len(categories['yml_changes'])} files)")
+                    if categories['doc_updates']:
+                        change_summary.append(f"docs ({len(categories['doc_updates'])} files)")
+                    if categories['l1_docs']:
+                        change_summary.append(f"L1 docs ({len(categories['l1_docs'])} files)")
+                    if categories['l2_docs']:
+                        change_summary.append(f"L2 docs ({len(categories['l2_docs'])} files)")
+                    if categories['l3_docs']:
+                        change_summary.append(f"L3 docs ({len(categories['l3_docs'])} files)")
+                    
+                    if change_summary:
+                        print(f"  Changes detected: {', '.join(change_summary)}")
+                    else:
+                        print(f"  No categorized changes detected")
+                    
                     pr_data = {
                         'pr': pr,
                         'categories': categories,
@@ -984,8 +1149,14 @@ Please review and update the placeholder documentation files:
                         'doc_pr_link': None
                     }
                     
-                    # Check documentation for L1/L3 changes only
-                    if categories['l1_tests'] or categories['l3_tests']:
+                    # Check documentation ONLY for L1/L2/L3 test code changes or source code changes
+                    # Ignore YML changes and doc updates
+                    needs_doc_check = (categories['l1_tests'] or 
+                                      categories['l2_tests'] or 
+                                      categories['l3_tests'] or 
+                                      categories['source_changes'])
+                    
+                    if needs_doc_check:
                         doc_result = self.check_pr_documentation(pr, categories)
                         pr_data['doc_result'] = doc_result
                         
@@ -1005,7 +1176,19 @@ Please review and update the placeholder documentation files:
                         else:
                             print(f"  ✅ Documentation verified")
                     else:
-                        print(f"  ℹ️  No L1/L3 changes")
+                        # PR only has YML changes or doc updates - no doc check needed
+                        if categories['yml_changes'] and not any([categories['l1_tests'], 
+                                                                  categories['l2_tests'],
+                                                                  categories['l3_tests'], 
+                                                                  categories['source_changes']]):
+                            print(f"  ℹ️  Only YML/workflow changes - no documentation check needed")
+                        elif categories['doc_updates'] and not any([categories['l1_tests'], 
+                                                                    categories['l2_tests'],
+                                                                    categories['l3_tests'], 
+                                                                    categories['source_changes']]):
+                            print(f"  ℹ️  Only documentation updates - no documentation check needed")
+                        else:
+                            print(f"  ℹ️  No test code or source code changes")
                     
                     all_prs_data.append(pr_data)
                         
@@ -1052,7 +1235,7 @@ Please review and update the placeholder documentation files:
             print(f"DocAgent Verification Complete")
             print(f"{'='*60}")
             print(f"Total PRs analyzed: {len(all_prs_data)}")
-            print(f"PRs with L1/L3 issues: {len(l1_l3_issues)}")
+            print(f"PRs with L1/L2/L3 test code issues: {len(l1_l3_issues)}")
             print(f"PRs verified: {len(all_prs_data) - len(l1_l3_issues)}")
             
             if l1_l3_issues:
@@ -1076,6 +1259,9 @@ This file lists the documentation locations that should be verified after runnin
 ## L1 Test Documentation
 - [L1 Test Cases Summary](../../evo_tools/L1Tests/docs/L1_testcases_summary.rst)
 - [L1 Tests README](../../evo_tools/L1Tests/docs/README.txt)
+
+## L2 Test Documentation
+- [L2 Tests Documentation](../../evo_tools/L2Tests/docs/)
 
 ## L3 Test Documentation
 - [L3 Droid Documentation](../../evo_tools/droid/docs/)
