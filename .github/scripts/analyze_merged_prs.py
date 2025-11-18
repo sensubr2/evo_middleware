@@ -41,15 +41,15 @@ class DocAgent:
         self.l3_doc_gen = L3DocGenerator(self, repo_owner, repo_name)
         
     def get_ist_time_range(self, period: str = '1day') -> tuple:
-        """Get time range based on period (8 PM IST to 8 PM IST)"""
+        """Get time range based on period (11 PM IST to 11 PM IST)"""
         ist = pytz.timezone('Asia/Kolkata')
         now_ist = datetime.now(ist)
         
-        # Set to 8 PM (20:00) today
-        end_time = now_ist.replace(hour=20, minute=0, second=0, microsecond=0)
+        # Set to 11 PM (23:00) today
+        end_time = now_ist.replace(hour=23, minute=0, second=0, microsecond=0)
         
-        # If current time is before 8 PM, use yesterday's 8 PM as end
-        if now_ist.hour < 20:
+        # If current time is before 11 PM, use yesterday's 11 PM as end
+        if now_ist.hour < 23:
             end_time = end_time - timedelta(days=1)
         
         # Calculate start time based on period

@@ -48,14 +48,14 @@ class PRAnalysisAgent:
         return period_map[period_key]
     
     def get_time_range(self, period: str) -> Tuple[datetime, datetime]:
-        """Get time range for analysis, aligned to 8PM IST window"""
+        """Get time range for analysis, aligned to 11PM IST window"""
         ist = pytz.timezone('Asia/Kolkata')
         now = datetime.now(ist)
         delta = self.parse_time_period(period)
 
-        # Align end_time to the most recent 8PM IST
-        aligned_end = now.replace(hour=20, minute=0, second=0, microsecond=0)
-        if now.hour < 20:
+        # Align end_time to the most recent 11PM IST
+        aligned_end = now.replace(hour=23, minute=0, second=0, microsecond=0)
+        if now.hour < 23:
             aligned_end = aligned_end - timedelta(days=1)
 
         aligned_start = aligned_end - delta

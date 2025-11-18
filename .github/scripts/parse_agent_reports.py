@@ -25,10 +25,37 @@ def parse_pr_analysis_report():
         html = '<div class="workflow-item">'
         html += '<p><strong>Workflow:</strong> agent_pr_analysis</p>'
         
+        # Extract time period
+        period_match = re.search(r'\*\*Analysis Period:\*\*\s*(.+)', content)
+        if period_match:
+            html += f'<p><strong>Period:</strong> {period_match.group(1)}</p>'
+        
         # Look for PR count
         pr_match = re.search(r'\*\*Total PRs:\*\*\s*(\d+)', content)
         if pr_match:
             html += f'<p><strong>Total PRs Merged:</strong> {pr_match.group(1)}</p>'
+        
+        # Extract creator type breakdown
+        creator_section = re.search(r'## Creator Type Breakdown(.+?)(?=##|\Z)', content, re.DOTALL)
+        if creator_section:
+            creator_data = re.findall(r'\*\*(.+?):\*\*\s*(\d+)\s*\((.+?)\)', creator_section.group(1))
+            if creator_data:
+                html += '<h4>PR Creator Type:</h4>'
+                html += '<table><thead><tr><th>Type</th><th>Count</th><th>Percentage</th></tr></thead><tbody>'
+                for creator_type, count, percentage in creator_data:
+                    html += f'<tr><td>{creator_type}</td><td>{count}</td><td>{percentage}</td></tr>'
+                html += '</tbody></table>'
+        
+        # Extract change type breakdown
+        change_section = re.search(r'## Change Type Breakdown(.+?)(?=##|\Z)', content, re.DOTALL)
+        if change_section:
+            change_data = re.findall(r'\*\*(.+?):\*\*\s*(\d+)\s*\((.+?)\)', change_section.group(1))
+            if change_data:
+                html += '<h4>Change Type Distribution:</h4>'
+                html += '<table><thead><tr><th>Type</th><th>Count</th><th>Percentage</th></tr></thead><tbody>'
+                for change_type, count, percentage in change_data:
+                    html += f'<tr><td>{change_type}</td><td>{count}</td><td>{percentage}</td></tr>'
+                html += '</tbody></table>'
         
         # Extract categories if available
         categories = re.findall(r'###\s+(.+?)\s+\((\d+)\s+PRs?\)', content)
@@ -122,39 +149,102 @@ def parse_l3_failure_report():
 
 def parse_l3_daily_results():
     """Extract key information from L3 daily run results"""
-    # Look for CSV summaries
+    # Look for CSV summaries and markdown reports
     csv_files = list(Path('agent_reports/l3_daily').glob('**/*.csv'))
-    if not csv_files:
+    md_files = list(Path('agent_reports/l3_daily').glob('**/*.md'))
+    
+    if not csv_files and not md_files:
         return "<p>No L3 daily test results found</p>"
     
     html = '<div class="workflow-item">'
     html += '<p><strong>Workflow:</strong> L3_DailyRun</p>'
     html += '<h4>Test Execution Summary:</h4>'
     
-    # Count CSV files as indication of test targets
-    html += f'<p>Test targets executed: {len(csv_files)}</p>'
+    total_tests = 0
+    total_passed = 0
+    total_failed = 0
+    target_results = []
     
-    # Try to extract summary info from CSV if available
+    # Try to extract summary info from CSV files
     try:
-        import pandas as pd
-        summary_data = []
-        for csv_file in csv_files[:4]:  # Show max 4 targets
+        import csv
+        for csv_file in csv_files[:10]:  # Show up to 10 targets
             try:
-                df = pd.read_csv(csv_file, nrows=10)
+                with open(csv_file, 'r') as f:
+                    reader = csv.DictReader(f)
+                    rows = list(reader)
+                    
+                    target_name = csv_file.stem
+                    num_tests = len(rows)
+                    
+                    # Try to determine pass/fail from common column names
+                    passed = 0
+                    failed = 0
+                    
+                    for row in rows:
+                        # Check common status column names
+                        status = (row.get('Status', '') or row.get('status', '') or 
+                                row.get('Result', '') or row.get('result', '') or
+                                row.get('RESULT', '')).lower()
+                        
+                        if 'pass' in status or 'success' in status or 'ok' in status:
+                            passed += 1
+                        elif 'fail' in status or 'error' in status:
+                            failed += 1
+                    
+                    if num_tests > 0:
+                        total_tests += num_tests
+                        total_passed += passed
+                        total_failed += failed
+                        
+                        target_results.append({
+                            'Target': target_name,
+                            'Total': num_tests,
+                            'Passed': passed,
+                            'Failed': failed,
+                            'Status': '✅ Pass' if failed == 0 else '❌ Failed'
+                        })
+            except Exception as e:
+                # If CSV parsing fails, just count the file
                 target_name = csv_file.stem
-                summary_data.append({'Target': target_name, 'Status': 'Completed'})
-            except:
-                pass
-        
-        if summary_data:
-            html += '<table><thead><tr><th>Target</th><th>Status</th></tr></thead><tbody>'
-            for item in summary_data:
-                html += f"<tr><td>{item['Target']}</td><td>{item['Status']}</td></tr>"
-            html += '</tbody></table>'
-    except:
-        pass
+                target_results.append({
+                    'Target': target_name,
+                    'Total': '-',
+                    'Passed': '-',
+                    'Failed': '-',
+                    'Status': 'Completed'
+                })
+    except ImportError:
+        # If pandas/csv not available, show basic count
+        html += f'<p>Test targets executed: {len(csv_files)}</p>'
     
-    html += '<p><em>Detailed results available in workflow run artifacts</em></p>'
+    # Display overall statistics
+    if total_tests > 0:
+        pass_rate = (total_passed / total_tests * 100) if total_tests > 0 else 0
+        html += f'<p><strong>Overall Statistics:</strong></p>'
+        html += '<table style="width: 60%; margin: 10px 0;"><tbody>'
+        html += f'<tr><td><strong>Total Tests:</strong></td><td>{total_tests}</td></tr>'
+        html += f'<tr><td><strong>Passed:</strong></td><td class="status-success">{total_passed}</td></tr>'
+        html += f'<tr><td><strong>Failed:</strong></td><td class="status-failure">{total_failed}</td></tr>'
+        html += f'<tr><td><strong>Pass Rate:</strong></td><td>{pass_rate:.1f}%</td></tr>'
+        html += '</tbody></table>'
+    
+    # Display per-target results
+    if target_results:
+        html += '<h4>Test Targets:</h4>'
+        html += '<table><thead><tr><th>Target</th><th>Total</th><th>Passed</th><th>Failed</th><th>Status</th></tr></thead><tbody>'
+        for result in target_results:
+            html += f"<tr><td>{result['Target']}</td><td>{result['Total']}</td>"
+            html += f"<td>{result['Passed']}</td><td>{result['Failed']}</td>"
+            html += f"<td>{result['Status']}</td></tr>"
+        html += '</tbody></table>'
+    elif csv_files:
+        html += f'<p>Test targets executed: {len(csv_files)}</p>'
+    
+    # Check for markdown summary files
+    if md_files:
+        html += f'<p><em>Note: {len(md_files)} detailed markdown report(s) available</em></p>'
+    
     html += '</div>'
     return html
 
