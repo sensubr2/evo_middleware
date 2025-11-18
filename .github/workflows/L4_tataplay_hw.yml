@@ -1,6 +1,16 @@
 name: L4_Tataplay_hw
 
 on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Git commit SHA to build (optional)'
+        required: false
+        type: string
+      pr_number:
+        description: 'PR number (optional)'
+        required: false
+        type: number
   workflow_call:
     inputs:
       pr_number:
@@ -11,125 +21,190 @@ on:
         description: 'The commit SHA of the PR head'
         required: true
         type: string
-    secrets:
-      JENKINS_USER:
-        required: true
-      JENKINS_API_TOKEN:
-        required: true
+
+env:
+  SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
+  NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
+  WF_NAME_SAFE: "L4_Tataplay_HW"
+  PR_NUMBER: ${{ inputs.pr_number }}
+  COMMIT_SHA: ${{ inputs.commit_sha }}          
+  RUN_NUMBER: "${{ github.run_number }}_${{ github.run_attempt }}"
 
 jobs:
-  Tataplay_HW:
-    name: ${{ matrix.check_name }}
-    runs-on: EngIT
+  build:
+    name: ${{ matrix.name }}
+    runs-on: 
+      group: CICD_HW
+    environment: HW_HOST
+    permissions:
+      contents: read
     concurrency:
-      group: L4-Tataplay-HW-${{ inputs.pr_number || github.ref }}-${{ matrix.check_name }}
+      group: L4-Tataplay-HW-${{ inputs.pr_number || github.ref }}-${{ matrix.name }}
       cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
         include:
-           - { check_name: "ZapHD_Ivy_HEVC",      job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Ivy_tszskm4_HEVC" }
-           - { check_name: "ZapHD_Jupiter_HEVC",  job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_ZapHD_Jupiter_tszths1_HEVC" }
-           - { check_name: "PVRHD_Leo",           job_path: "EVP_L4_Builds/L4_Evo_Tataplay_HW_PVRHD_Leo_tsppb2" }
-    permissions:
-      contents: read
-      statuses: write
-    steps:
+          - { name: HDZap_IVY_HEVC, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4, extra_params: "SOFTWARE_VERSION=E.0.3.001_CR850_HEVC_on PROCESS_LINK=ON HEVC=on" }
+          - { name: ZapHD_Jupiter_HEVC, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths1, extra_params: "DVRLITE=off MAKE=/usr/bin/make NDS_FORMATTING_OTA_IMAGE_ONOFF=ON NDS_FORMATTING_SERIAL_IMAGE_ONOFF=ON LOADER_VERSION=CEA74A_8_0_6 NDS_SW_VER=10F PASS=Kislev\\$\\$\\$\\$4\\$\\$\\$\\$ SOFTWARE_VERSION=D.0.3.001_CR850" }
+          - { name: PVRHD_Leo, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2, extra_params: "GIC_KEY_LANG_CHANGE=off JEPG_FTST_4=on MULTI_LANG=on NDS_MEM_MAP=YES MHSI=on NDS_BLD_DEP=ON MAKE=/usr/bin/make SSL=on SOFTWARE_VERSION=E.0.3.001_CR850 EXT2=on WARM_REBOOT=off WEBKIT=on NONTS=on DISABLE_JAILING_ONOFF=OFF PROCESS_LINK=ON QT_EXTRACT=off EPG_EPGE_OFF=off OVERLAY=on" }
+
+    steps:    
+      - name: Cleanup old results
+        run: |
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+          sudo -u evogen rm -f "$FILE_PATH/result_${{ matrix.name }}.csv" 2>/dev/null || true
+
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      - name: Trigger Jenkins Job - ${{ matrix.check_name }}
+
+      - name: Prepare Project
+        id: prep
+        run: |
+          $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
+        
+      - name: Build ${{ matrix.name }}
+        working-directory: ${{ matrix.name }}
+        run: |
+          build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
+          logfile="${{ matrix.target }}_droid.log"          
+          ${{ github.workspace }}/.github/scripts/build_l4.sh "$(pwd)" "$build_cmd" "$logfile" || {
+            echo "BUILD_FAILED" > build_status.txt
+            exit 1
+          }
+          echo "BUILD_PASSED" > build_status.txt
+
+      - name: Write job summary
+        working-directory: ${{ matrix.name }}
+        if: always()
         env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/evoci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: ${{ matrix.job_path }}
-          COMMIT_SHA: ${{ inputs.commit_sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_CHECK_NAME: ${{ matrix.check_name }}
-          PR_NUMBER: ${{ inputs.pr_number }}
-        run: python .github/scripts/trigger_jenkins.py
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+          sudo -u evogen mkdir -p "$FILE_PATH"
+
+          build_result="❓ Unknown"
+
+          if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
+            build_result="✅ Passed"
+          elif grep -q "BUILD_FAILED" build_status.txt 2>/dev/null; then
+            build_result="❌ Failed"
+          fi
+
+          if [ "$JOB_STATUS" = "cancelled" ]; then
+            build_result="🟡 Cancelled"
+          fi 
+
+          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|N/A|N/A|N/A|N/A|Build only - no tests run' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
+
+      - name: Clean workspace
+        if: always()
+        run: |
+          echo "Cleaning workspace..."
+          chmod -R u+w "${{ github.workspace }}" || true
+          rm -rf "${{ github.workspace }}"/*
 
   Report:
     name: Report
-    needs: [Tataplay_HW]
-    runs-on: EngIT
+    needs: [build]
+    runs-on: 
+      group: CICD_HW
     if: always()
+    permissions:
+      contents: read
     steps:
-      - name: Checkout code
+      - name: Checkout code to access scripts
         uses: actions/checkout@v4
-      
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      
-      - name: Collect results and generate executive summary
+        
+      - name: Collect results
         env:
-          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
-          python3 - <<'EOF'
-          import json, sys, os
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
+
+          # Header row for step summary
+          echo "| Project | Type | Name | Build | Status | Total | Pass | Fail | Notes |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|------|------|-------|--------|-------|------|------|-------|" >> $GITHUB_STEP_SUMMARY
           
-          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
-          
-          # Count job results
-          total_jobs = 0
-          success_jobs = 0
-          failed_jobs = 0
-          
-          # The Tataplay_HW job is a matrix job, so we need to check its result
-          for job_name, job_data in needs_context.items():
-              total_jobs += 1
-              result = job_data.get("result", "unknown")
-              if result == "success":
-                  success_jobs += 1
-              elif result == "failure":
-                  failed_jobs += 1
+          # Initialize counters for executive summary
+          total_targets=0
+          build_passed=0
+          build_failed=0
+
+          # Merge all result files into one table and calculate totals
+          for f in "$FILE_PATH"/result_*.csv; do
+            if [ -f "$f" ]; then
+              while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
+                echo "| $project | $type | $name | $build | $test_status | $test_total | $test_pass | $test_fail | ${details//\"/} |" | sed 's/;/<br>/g' >> $GITHUB_STEP_SUMMARY
+                
+                # Count targets
+                ((total_targets++)) || true
+                if [[ "$build" == *"Passed"* ]]; then
+                  ((build_passed++)) || true
+                elif [[ "$build" == *"Failed"* ]]; then
+                  ((build_failed++)) || true
+                fi
+              done < "$f"
+            fi
+          done
           
           # Calculate pass percentage
-          pass_pct = round((success_jobs / total_jobs) * 100) if total_jobs > 0 else 0
+          if [ $total_targets -gt 0 ]; then
+            pass_pct=$(awk "BEGIN {printf \"%.0f\", ($build_passed / $total_targets) * 100}")
+          else
+            pass_pct=0
+          fi
           
           # Determine status emoji
-          if pass_pct >= 95:
-              status_emoji = "🟢"
-          elif pass_pct >= 80:
-              status_emoji = "🟡"
-          elif pass_pct >= 60:
-              status_emoji = "🟠"
-          else:
-              status_emoji = "🔴"
+          if [ $pass_pct -ge 95 ]; then
+            status_emoji="🟢"
+          elif [ $pass_pct -ge 80 ]; then
+            status_emoji="🟡"
+          elif [ $pass_pct -ge 60 ]; then
+            status_emoji="🟠"
+          else
+            status_emoji="🔴"
+          fi
           
-          # Get GITHUB_STEP_SUMMARY path
-          summary_file = os.environ.get("GITHUB_STEP_SUMMARY", "")
+          # Add executive summary
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### ${status_emoji} Executive Summary for L4 Tataplay HW" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Overall Status:** ${status_emoji} ${pass_pct}% Success Rate" >> $GITHUB_STEP_SUMMARY
+          echo "- **Total Targets:** ${total_targets}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Build Passed:** ✅ ${build_passed}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Build Failed:** ❌ ${build_failed}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Note:** L4 workflow runs build only (no tests)" >> $GITHUB_STEP_SUMMARY
+      
+      - name: Generate CSV summary for consolidation
+        run: |
+          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
           
-          # Generate executive summary
-          summary_lines = [
-              f"### {status_emoji} Executive Summary for L4 Tataplay",
-              "",
-              f"- **Overall Status:** {status_emoji} {pass_pct}% Success Rate",
-              f"- **Total Jobs:** {total_jobs}",
-              f"- **Successful:** ✅ {success_jobs} ({pass_pct}%)",
-              f"- **Failed:** ❌ {failed_jobs}",
-          ]
+          # Create summary CSV in the format expected by consolidate_reports.py
+          mkdir -p /tmp/summary
+          cat > /tmp/summary/l4_tataplay_hw_summary.csv << 'CSV_HEADER'
+          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %
+          CSV_HEADER
           
-          if total_jobs > 0:
-              fail_pct = round((failed_jobs / total_jobs) * 100)
-              summary_lines.append(f"  ({fail_pct}%)")
-          
-          # Write to GITHUB_STEP_SUMMARY
-          if summary_file:
-              with open(summary_file, 'a') as f:
-                  f.write('\n'.join(summary_lines) + '\n')
-          
-          # Also print to console
-          for line in summary_lines:
-              print(line)
-          
-          EOF
+          # Process each result file
+          for f in "$FILE_PATH"/result_*.csv; do
+            if [ -f "$f" ]; then
+              while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
+                # For L4, we only track build success, no tests
+                if [[ "$build" == *"Passed"* ]]; then
+                  echo "$project,$type,$name,$build,1,1,0,100.00%,0.00%" >> /tmp/summary/l4_tataplay_hw_summary.csv
+                elif [[ "$build" == *"Failed"* ]]; then
+                  echo "$project,$type,$name,$build,1,0,1,0.00%,100.00%" >> /tmp/summary/l4_tataplay_hw_summary.csv
+                fi
+              done < "$f"
+            fi
+          done
+      
+      - name: Upload summary artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l4-tataplay-hw-reports
+          path: /tmp/summary/*.csv
+          if-no-files-found: ignore
