@@ -62,20 +62,67 @@ Component L1 Test cases Summary
 
 ### 3. **Verification Logic**
 
+#### Change Significance Filtering (NEW)
+
+DocAgent now analyzes the **actual content of changes** to determine if documentation is needed, not just the filename. This prevents unnecessary documentation PRs for trivial edits.
+
+**Changes Considered Significant:**
+- New files (status = 'added')
+- Changes with ≥5 lines of actual code modifications
+- Addition/modification of test cases or functions
+- Meaningful logic changes
+
+**Changes Considered Trivial (No Doc Required):**
+- Whitespace or formatting-only changes
+- Comment-only modifications
+- Blank line additions/removals
+- Changes with <5 lines of actual code
+- YML/workflow configuration edits
+- Minor configuration tweaks
+
+**How It Works:**
+1. DocAgent fetches the unified diff (patch) for each file
+2. Analyzes each added/removed line in the diff
+3. Filters out non-significant lines:
+   - Empty lines
+   - Comment-only lines (//, /*, #, etc.)
+   - Whitespace-only changes
+4. Counts significant lines of code changes
+5. Requires ≥5 significant lines to trigger documentation
+
+**Example Output:**
+```
+Analyzing PR #123: Fix test timeout
+  Changes detected: L1 test code (1 files)
+    ℹ️  Skipping test_playback.cpp - changes are not significant (trivial edits)
+  ℹ️  No test code or source code changes
+```
+
+#### Documentation Requirements
+
 **If PR has L1/L3 test changes WITHOUT documentation:**
 - ⚠️  Issue raised: "Missing Documentation"
-- PR is flagged in the report
+- PR is flagged in the report as needing action (🟢)
 - Action required to add documentation
+- **NEW:** Only raised if changes are significant
 
 **If PR has L1/L3 test changes WITH documentation:**
 - ✅ Documentation format is verified
 - L1: Checks for RST format compliance
 - L3: Checks for proper structure
-- If format is valid: PR passes verification
-- If format is invalid: Issue raised with specific problem
+- If format is valid: PR passes verification and is marked as complete (✅)
+- If format has minor issues: Still marked as complete (✅) since docs were included in PR
+- **NEW:** PRs with docs included are NOT listed in "Doc Generated (Action/merge Required)" section
+- **NEW:** Shows green checkmark (✅) in report to indicate docs were included in PR
 
 **If PR has no L1/L3 test changes:**
 - ℹ️  Skipped - No verification needed
+- Marked as N/A (⚪) in report
+
+**If PR has only trivial changes:**
+- ℹ️  Skipped - Changes are not significant (trivial edits)
+- No documentation required
+- Marked as N/A (⚪) in report
 
 ## Reports Generated
 
@@ -105,16 +152,28 @@ The enhanced report now includes:
 | [#XXX](url) | Title | L1/L3 Tests | N | Yes/[Link] |
 ```
 
-#### 3. Detailed Category Tables with Explanations
-Each category now includes:
-- **Doc Status** column with 🔴 Missing / ✅ Verified / ⚪ N/A
-- **Reason** column explaining why status is N/A
-- **Doc Status Legend** explaining each indicator
+#### 3. PRs Grouped by Change Type Table
+
+This table shows all PRs with their documentation status:
+
+**Legend:**
+- **Doc Needed**: 
+  - 🟢 = Action required (no docs included in PR)
+  - ✅ = Already included in PR (docs were added with the code)
+  - ⚪ = N/A (no documentation needed)
+- **Doc Generated**: 
+  - [Yes] = Auto-generated documentation PR created
+  - No = Not generated yet
+  - ✅ = Documentation included in the original PR
+  - ⚪ = N/A (no documentation needed)
+
+**Key Improvement**: PRs that include documentation in the same PR as the code changes now show ✅ (green checkmark) and are NOT listed in the "Doc Generated (Action/merge Required)" section. This reduces noise and makes it clear which PRs actually need action.
 
 Example reasons for N/A status:
 - "Source code only (no test changes)"
 - "Documentation-only changes"
 - "No L1/L3 test changes detected"
+- "Only trivial changes (whitespace/comments)"
 
 See [DOCAGENT_ENHANCEMENTS.md](DOCAGENT_ENHANCEMENTS.md) for complete details on report format improvements.
 

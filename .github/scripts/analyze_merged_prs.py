@@ -171,6 +171,78 @@ class DocAgent:
             print(f"  Warning: Could not fetch content for {file_path}: {e}")
             return ''
     
+    def is_significant_change(self, file_info: Dict) -> bool:
+        """
+        Determine if a file change is significant enough to warrant documentation.
+        
+        Returns True if the change includes meaningful code modifications.
+        Returns False for trivial changes like:
+        - Only whitespace/formatting changes
+        - Only comment changes
+        - Very small edits (< 5 lines of actual code)
+        - Configuration-only tweaks
+        """
+        filename = file_info.get('filename', '')
+        status = file_info.get('status', '')
+        additions = file_info.get('additions', 0)
+        deletions = file_info.get('deletions', 0)
+        patch = file_info.get('patch', '')
+        
+        # New files are always significant
+        if status == 'added':
+            return True
+        
+        # Deleted files don't need new documentation
+        if status == 'removed':
+            return False
+        
+        # If no patch data available, use simple heuristics
+        if not patch:
+            # Require at least 5 lines of changes for significance
+            return (additions + deletions) >= 5
+        
+        # Analyze the patch to determine significance
+        significant_lines = 0
+        total_change_lines = 0
+        
+        for line in patch.split('\n'):
+            # Skip diff metadata lines
+            if line.startswith('@@') or line.startswith('---') or line.startswith('+++'):
+                continue
+            
+            # Check for added or removed lines (not context)
+            if line.startswith('+') or line.startswith('-'):
+                total_change_lines += 1
+                stripped = line[1:].strip()
+                
+                # Skip empty lines
+                if not stripped:
+                    continue
+                
+                # Skip comment-only lines
+                # C/C++ style comments
+                if stripped.startswith('//') or stripped.startswith('/*') or stripped.startswith('*'):
+                    continue
+                # Python/Shell style comments
+                if stripped.startswith('#'):
+                    continue
+                # Java/C++ block comment end
+                if stripped == '*/':
+                    continue
+                
+                # Skip lines that are only whitespace changes
+                if line.startswith('+') and line[1:].isspace():
+                    continue
+                if line.startswith('-') and line[1:].isspace():
+                    continue
+                
+                # This is a significant line
+                significant_lines += 1
+        
+        # Require at least 5 significant lines of code changes
+        # This filters out minor tweaks and formatting changes
+        return significant_lines >= 5
+    
     def categorize_changes(self, files: List[Dict]) -> Dict[str, List[str]]:
         """Categorize changed files into different types"""
         categories = {
@@ -197,8 +269,12 @@ class DocAgent:
                 if "/docs/" in filename or filename.endswith(('.rst', '.md', '.txt')):
                     categories["l1_docs"].append(filename)
                 elif filename.endswith(('.cpp', '.cc', '.cxx', '.c', '.h', '.hpp')):
-                    # Only C/C++ test files should trigger doc generation
-                    categories["l1_tests"].append(filename)
+                    # Only C/C++ test files with significant changes should trigger doc generation
+                    if self.is_significant_change(file):
+                        categories["l1_tests"].append(filename)
+                    else:
+                        print(f"    ℹ️  Skipping {filename} - changes are not significant (trivial edits)")
+                        categories["other"].append(filename)
                 else:
                     # Other L1 files (configs, scripts, etc.) - track but don't trigger docs
                     categories["other"].append(filename)
@@ -207,8 +283,12 @@ class DocAgent:
                 if "/docs/" in filename or filename.endswith(('.rst', '.md', '.txt')):
                     categories["l2_docs"].append(filename)
                 elif filename.endswith(('.cpp', '.cc', '.cxx', '.c', '.h', '.hpp', '.py', '.java')):
-                    # Only test code files should trigger doc generation
-                    categories["l2_tests"].append(filename)
+                    # Only test code files with significant changes should trigger doc generation
+                    if self.is_significant_change(file):
+                        categories["l2_tests"].append(filename)
+                    else:
+                        print(f"    ℹ️  Skipping {filename} - changes are not significant (trivial edits)")
+                        categories["other"].append(filename)
                 else:
                     # Other L2 files (configs, scripts, etc.) - track but don't trigger docs
                     categories["other"].append(filename)
@@ -217,8 +297,12 @@ class DocAgent:
                 if "/docs/" in filename or filename.endswith(('.rst', '.md', '.txt')):
                     categories["l3_docs"].append(filename)
                 elif filename.endswith(('.java', '.py', '.xml')):
-                    # Only actual test files should trigger doc generation
-                    categories["l3_tests"].append(filename)
+                    # Only actual test files with significant changes should trigger doc generation
+                    if self.is_significant_change(file):
+                        categories["l3_tests"].append(filename)
+                    else:
+                        print(f"    ℹ️  Skipping {filename} - changes are not significant (trivial edits)")
+                        categories["other"].append(filename)
                 else:
                     # Other droid files (configs, build files, etc.) - track but don't trigger docs
                     categories["other"].append(filename)
@@ -229,8 +313,12 @@ class DocAgent:
                 if "/docs/" in filename or filename.endswith(('.rst', '.md', '.txt')):
                     categories["l3_docs"].append(filename)
                 elif filename.endswith(('.py', '.sh')):
-                    # Only test-related scripts should trigger doc generation
-                    categories["l3_tests"].append(filename)
+                    # Only test-related scripts with significant changes should trigger doc generation
+                    if self.is_significant_change(file):
+                        categories["l3_tests"].append(filename)
+                    else:
+                        print(f"    ℹ️  Skipping {filename} - changes are not significant (trivial edits)")
+                        categories["other"].append(filename)
                 else:
                     categories["other"].append(filename)
             # Documentation updates (general docs) - should NOT trigger doc generation
@@ -242,9 +330,13 @@ class DocAgent:
                   any(filename.startswith(comp + "/") for comp in 
                       ["engine", "player", "network", "core", "xtv", "helper", 
                        "security", "system", "metadata", "cmaf", "HAL", "Iris"])):
-                # Only actual source code files should trigger doc generation
+                # Only actual source code files with significant changes should trigger doc generation
                 if filename.endswith(('.cpp', '.cc', '.cxx', '.c', '.h', '.hpp', '.java', '.py')):
-                    categories["source_changes"].append(filename)
+                    if self.is_significant_change(file):
+                        categories["source_changes"].append(filename)
+                    else:
+                        print(f"    ℹ️  Skipping {filename} - changes are not significant (trivial edits)")
+                        categories["other"].append(filename)
                 else:
                     categories["other"].append(filename)
             else:
@@ -885,7 +977,21 @@ Please review and update the placeholder documentation files:
             doc_result = pr_data.get('doc_result')
             if doc_result:
                 if doc_result.get('issues'):
-                    missing_docs_prs.append(pr_data)
+                    # Check if this PR also has warnings (docs were included but maybe had issues)
+                    # If it has BOTH issues AND warnings, it means docs were included in PR
+                    # but had format issues - still needs action
+                    if doc_result.get('warnings'):
+                        # Docs were included in the PR (verified warnings exist)
+                        # Only add to missing if there are actual missing_docs issues (not just invalid_format)
+                        has_missing_docs = any(issue['type'] == 'missing_docs' for issue in doc_result.get('issues', []))
+                        if has_missing_docs:
+                            missing_docs_prs.append(pr_data)
+                        else:
+                            # Format issues only - docs were included, just need fixing
+                            verified_prs.append(pr_data)
+                    else:
+                        # No warnings means no docs were included at all
+                        missing_docs_prs.append(pr_data)
                 elif doc_result.get('warnings'):
                     verified_prs.append(pr_data)
                 else:
@@ -976,6 +1082,9 @@ Please review and update the placeholder documentation files:
         
         # Add new table grouped by change type (Source code, Test, YML, Doc) - Combined into single table
         report += "## 📋 PRs Grouped by Change Type\n\n"
+        report += "**Legend:**\n"
+        report += "- **Doc Needed**: 🟢 = Action required (no docs in PR) | ✅ = Already included in PR | ⚪ = N/A\n"
+        report += "- **Doc Generated**: [Yes] = Auto-generated doc PR | No = Not generated | ✅ = Included in PR | ⚪ = N/A\n\n"
         report += "| Change Type | PR # | Merged Date | Files Changed | Title | Creator | Doc Needed | Doc Generated |\n"
         report += "|-------------|------|-------------|---------------|-------|---------|------------|---------------|\n"
         
@@ -1036,21 +1145,34 @@ Please review and update the placeholder documentation files:
                     all_files.extend(cat_files)
                 files_count = len(all_files)
                 
-                # Check if doc is needed (use green bullet for needed, white for N/A)
+                # Check if doc is needed and if it was included in PR
                 doc_result = pr_data.get('doc_result')
-                if doc_result and doc_result.get('issues'):
-                    doc_needed = "🟢"
-                else:
-                    doc_needed = "⚪"
+                has_warnings = doc_result and doc_result.get('warnings')
+                has_issues = doc_result and doc_result.get('issues')
                 
-                # Check if doc PR was generated (use white bullet if not needed)
+                # Determine Doc Needed status
+                if has_issues:
+                    # Check if docs were included (has warnings) or completely missing
+                    if has_warnings:
+                        # Docs were included in the PR - show as green/complete
+                        doc_needed = "✅"  # Green checkmark - docs included
+                    else:
+                        # Docs not included - needs action
+                        doc_needed = "🟢"  # Green circle - action needed
+                else:
+                    doc_needed = "⚪"  # White circle - N/A
+                
+                # Check if doc PR was generated
                 doc_pr_link = pr_data.get('doc_pr_link')
-                if doc_result and doc_result.get('issues'):
-                    # Doc was needed
+                if has_issues and not has_warnings:
+                    # Doc was needed and NOT included in PR
                     if doc_pr_link:
                         doc_generated = f"[Yes]({doc_pr_link})"
                     else:
                         doc_generated = "No"
+                elif has_warnings:
+                    # Docs were included in the PR
+                    doc_generated = "✅"  # Included in PR
                 else:
                     # Doc not needed
                     doc_generated = "⚪"
