@@ -78,6 +78,7 @@ public class S23_T1_QRCode extends TestCase {
 	// Test state flags
 	private boolean signalLocked = false;
 	private boolean qrCodeRequested = false;
+	private boolean monitoringActive = false;
 
 	// Signal quality metrics
 	private volatile int lastBitErrorRate = 0;
@@ -300,6 +301,22 @@ public class S23_T1_QRCode extends TestCase {
 	public void unInit() {
 		TestLog.info(testCaseName + " : Entering S23_T1_QRCode: unInit");
 		
+		// Stop signal quality monitoring if it was started (even if test failed or timed out)
+		try {
+			if (tpStreamMgr != null && monitoringActive) {
+				TestLog.debug(testCaseName + " : Stopping signal quality extended monitoring for Tuner ID: " + tunerID);
+				tpStreamMgr.stopSignalQualityExMonitoring((byte)tunerID);
+				monitoringActive = false;
+				TestLog.debug(testCaseName + " : Signal quality extended monitoring stopped successfully");
+			}
+		} catch (TransportStreamException e) {
+			TestLog.debug(testCaseName + " : ERR: Failed to stop signal quality monitoring in cleanup: " + e.getMessage());
+			e.printStackTrace();
+		} catch (InvalidParameterException e) {
+			TestLog.debug(testCaseName + " : ERR: Invalid parameter while stopping signal quality monitoring in cleanup: " + e.getMessage());
+			e.printStackTrace();
+		}
+
 		try {
 			// Deregister signal quality listener
 			if (tpStreamMgr != null && signalQualityListener != null) {
@@ -353,6 +370,7 @@ public class S23_T1_QRCode extends TestCase {
 				try {
 					TestLog.debug(testCaseName + " : Starting signal quality extended monitoring for Tuner ID: " + tunerID);
 					tpStreamMgr.startSignalQualityExMonitoring((byte)tunerID);
+					monitoringActive = true;
 					TestLog.debug(testCaseName + " : Signal quality extended monitoring started successfully");
 					TestLog.debug(testCaseName + " : Waiting for signal quality callback to collect data and request QR code...");
 
@@ -402,6 +420,7 @@ public class S23_T1_QRCode extends TestCase {
 			try {
 				TestLog.debug(testCaseName + " : Stopping signal quality extended monitoring for Tuner ID: " + tunerID);
 				tpStreamMgr.stopSignalQualityExMonitoring((byte)tunerID);
+				monitoringActive = false;
 				TestLog.debug(testCaseName + " : Signal quality extended monitoring stopped successfully");
 			} catch (TransportStreamException e) {
 				TestLog.debug(testCaseName + " : ERR: Failed to stop signal quality monitoring: " + e.getMessage());
