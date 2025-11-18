@@ -771,6 +771,19 @@ public class TestCaseController extends AsyncController {
     private void finishTestCase() {
         TestLog.fwLog("Entering: TestCaseController finishTestCase");
         TestLog.fwLog("finishTestCase: " + testID);
+ 
+        // Check if testResult is null
+        if(testResult == null) {
+            TestLog.fwLog("finishTestCase: testResult is null, cannot finish test case");
+            return;
+        }
+
+        // Check if testResult.TCSummary is null
+        if(testResult.TCSummary == null) {
+            TestLog.fwLog("finishTestCase: testResult.TCSummary is null, cannot finish test case");
+            return;
+        }
+
         boolean result = true;
         if(testResult.TCSummary.TResult == TestResult.TC_PASS)  {
             result = true;
