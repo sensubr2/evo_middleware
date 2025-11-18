@@ -6,8 +6,8 @@ name: Agent PR Analysis
 
 on:
   schedule:
-    # Run at 4:00 AM IST every day (which is 10:30 PM UTC on the previous calendar day; i.e., 4:00 AM IST = 10:30 PM UTC previous day) - analyzes last 24 hours (8 PM to 8 PM IST)
-    - cron: '30 22 * * *'
+    # Run at 11:00 PM IST every day (which is 5:30 PM UTC; i.e., 11:00 PM IST = 5:30 PM UTC) - analyzes last 24 hours (11 PM to 11 PM IST)
+    - cron: '30 17 * * *'
   workflow_dispatch:
     inputs:
       period:

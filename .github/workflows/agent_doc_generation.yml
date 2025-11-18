@@ -1,13 +1,13 @@
 name: Agent doc generation
 
-# This workflow runs daily at 3:00 AM IST to check merged PRs from the last 24 hours (8 PM to 8 PM IST).
+# This workflow runs daily at 11:00 PM IST to check merged PRs from the last 24 hours (11 PM to 11 PM IST).
 # It verifies documentation presence and format for L1/L3 test changes.
 # See: .github/README_NIGHTLY_ANALYSIS.md for details
 
 on:
   schedule:
-    # Run at 3:00 AM IST (9:30 PM UTC previous day) every day
-    - cron: '30 21 * * *'
+    # Run at 11:00 PM IST (5:30 PM UTC) every day
+    - cron: '30 17 * * *'
   workflow_dispatch:  # Allow manual triggering
     inputs:
       period:

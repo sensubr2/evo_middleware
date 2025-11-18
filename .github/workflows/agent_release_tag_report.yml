@@ -1,5 +1,26 @@
 name: Agent Release Tag
 
+# Release Tag Agent Workflow
+# 
+# This workflow orchestrates a comprehensive daily quality and release process by:
+# 1. Fetching daily release tag created by "Agent Create Release Tag" workflow
+# 2. Monitoring overnight agent workflows that ran with the release tag
+# 3. Collecting results from all agents (L3 tests, PR analysis, CodeQL, docs, L3 reports)
+# 4. Generating consolidated HTML executive summary
+# 5. Sending email notifications with full report
+# 
+# For detailed workflow architecture and flow diagram, see:
+# .github/workflows/RELEASE_TAG_AGENT_FLOW.md
+#
+# Workflow Schedule (IST):
+# - 11:00 PM: Agent Create Release Tag creates daily tag
+# - 11:30 PM: L3_DailyRun starts (uses release tag)
+# - 3:00 AM: agent_doc_generation runs (uses release tag)
+# - 3:30 AM: agent_codeQL_alert runs (uses release tag)
+# - 4:00 AM: agent_pr_analysis runs (uses release tag)
+# - 4:30 AM: agent_evpl3_reportcheck runs (uses L3 results)
+# - 6:00 AM: Agent Release Tag collects results and sends consolidated report
+
 on:
   schedule:
     # Generate report at 6:00 AM IST (00:30 UTC) - after all overnight agents complete
@@ -17,10 +38,10 @@ permissions:
 
 jobs:
   collect_workflow_info:
-    name: Collect Workflow Information
+    name: Collect Workflow Information  
     runs-on: ubuntu-latest
     outputs:
-      tag_name: ${{ steps.set_tag.outputs.tag_name }}
+      tag_name: ${{ steps.get_tag.outputs.tag_name }}
       l3_run_id: ${{ steps.collect.outputs.l3_run_id }}
       pr_analysis_run_id: ${{ steps.collect.outputs.pr_analysis_run_id }}
       codeql_run_id: ${{ steps.collect.outputs.codeql_run_id }}
@@ -28,24 +49,40 @@ jobs:
       l3_report_run_id: ${{ steps.collect.outputs.l3_report_run_id }}
     
     steps:
-      - name: Set tag name
-        id: set_tag
+      - name: Get tag from Agent Create Release Tag
+        id: get_tag
+        env:
+          GH_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
-          TAG_NAME="${{ inputs.tag_name }}"
-          if [ -z "$TAG_NAME" ]; then
+          # Use input tag if provided, otherwise get today's tag
+          if [ -n "${{ inputs.tag_name }}" ]; then
+            TAG_NAME="${{ inputs.tag_name }}"
+            echo "Using provided tag: $TAG_NAME"
+          else
             TAG_NAME="daily-$(date +%Y-%m-%d)"
+            echo "Using daily tag: $TAG_NAME"
+            
+            # Verify the tag exists (should have been created by Agent Create Release Tag)
+            if ! gh api "/repos/${{ github.repository }}/git/refs/tags/$TAG_NAME" >/dev/null 2>&1; then
+              echo "⚠️ Warning: Tag $TAG_NAME does not exist yet"
+              echo "Expected to be created by Agent Create Release Tag workflow"
+            else
+              echo "✅ Tag $TAG_NAME found"
+            fi
           fi
+          
           echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
-          echo "Using tag: $TAG_NAME"
       
       - name: Collect workflow run IDs
         id: collect
         env:
           GH_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
-          echo "Collecting overnight workflow run IDs..."
+          TAG_NAME="${{ steps.get_tag.outputs.tag_name }}"
+          echo "Collecting overnight workflow run IDs for tag: $TAG_NAME"
           
-          # Get the workflow runs that started yesterday (since we run at 6 AM, overnight workflows started previous day)
+          # Get the workflow runs that used this tag
+          # Since agents should run with the release tag, we look for runs from yesterday
           YESTERDAY=$(date -u -d '1 day ago' +%Y-%m-%d)
           
           # Function to get the latest run ID for a workflow
@@ -146,6 +183,148 @@ jobs:
           
           echo "✅ Workflow summaries collected"
       
+      - name: Download and extract agent artifacts
+        id: download_artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GEN_PAT }}
+        run: |
+          mkdir -p agent_reports
+          
+          L3_RUN_ID="${{ needs.collect_workflow_info.outputs.l3_run_id }}"
+          PR_RUN_ID="${{ needs.collect_workflow_info.outputs.pr_analysis_run_id }}"
+          CODEQL_RUN_ID="${{ needs.collect_workflow_info.outputs.codeql_run_id }}"
+          L3_REPORT_RUN_ID="${{ needs.collect_workflow_info.outputs.l3_report_run_id }}"
+          
+          # Function to download artifacts from a workflow run
+          download_artifacts() {
+            RUN_ID=$1
+            AGENT_NAME=$2
+            
+            if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ] || [ "$RUN_ID" = "" ]; then
+              echo "No run ID for $AGENT_NAME, skipping artifact download"
+              return
+            fi
+            
+            echo "Downloading artifacts for $AGENT_NAME (Run ID: $RUN_ID)"
+            
+            # List artifacts for this run
+            ARTIFACTS=$(gh api "/repos/${{ github.repository }}/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[] | "\(.id):\(.name)"')
+            
+            if [ -z "$ARTIFACTS" ]; then
+              echo "No artifacts found for $AGENT_NAME"
+              return
+            fi
+            
+            # Download each artifact
+            echo "$ARTIFACTS" | while IFS=: read -r ARTIFACT_ID ARTIFACT_NAME; do
+              echo "  Downloading artifact: $ARTIFACT_NAME (ID: $ARTIFACT_ID)"
+              mkdir -p "agent_reports/${AGENT_NAME}"
+              gh api "/repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID/zip" > "agent_reports/${AGENT_NAME}/${ARTIFACT_NAME}.zip" || true
+              
+              # Extract if it's a zip file
+              if [ -f "agent_reports/${AGENT_NAME}/${ARTIFACT_NAME}.zip" ]; then
+                cd "agent_reports/${AGENT_NAME}" && unzip -q -o "${ARTIFACT_NAME}.zip" && rm "${ARTIFACT_NAME}.zip" && cd ../..
+              fi
+            done
+          }
+          
+          # Download artifacts from each agent
+          download_artifacts "$PR_RUN_ID" "pr_analysis"
+          download_artifacts "$CODEQL_RUN_ID" "codeql"
+          download_artifacts "$L3_REPORT_RUN_ID" "l3_report"
+          download_artifacts "$L3_RUN_ID" "l3_daily"
+          
+          echo "✅ Artifacts downloaded"
+          
+          # List what we have
+          echo "Downloaded reports:"
+          find agent_reports -type f -name "*.md" -o -name "*.csv" 2>/dev/null || echo "No reports found"
+      
+      - name: Display agent reports in workflow summary
+        if: always()
+        run: |
+          cat >> $GITHUB_STEP_SUMMARY << 'SUMMARY_HEADER'
+          ## 📊 Daily Agent Workflow Summary
+          
+          ### Release Tag
+          **Tag:** ${{ needs.collect_workflow_info.outputs.tag_name }}
+          **Date:** $(date +%Y-%m-%d)
+          
+          ---
+          
+          SUMMARY_HEADER
+          
+          # Parse and display PR Analysis report
+          if [ -d "agent_reports/pr_analysis" ]; then
+            PR_REPORT=$(find agent_reports/pr_analysis -name "*.md" -type f | head -1)
+            if [ -f "$PR_REPORT" ]; then
+              echo "### 📝 PR Analysis Summary" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              
+              # Extract key statistics
+              grep -E "^\*\*Total PRs:\*\*|^###" "$PR_REPORT" | head -10 >> $GITHUB_STEP_SUMMARY || echo "Report file found but no summary data" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "[View full PR analysis workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ needs.collect_workflow_info.outputs.pr_analysis_run_id }})" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+            fi
+          fi
+          
+          # Parse and display CodeQL report
+          if [ -d "agent_reports/codeql" ]; then
+            CODEQL_REPORT=$(find agent_reports/codeql -name "*.md" -type f | head -1)
+            if [ -f "$CODEQL_REPORT" ]; then
+              echo "### 🔒 CodeQL Security Analysis" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              
+              # Extract alert counts
+              grep -E "^\*\*(Critical|High|Medium|Low|Warning):\*\*|Analysis Skipped" "$CODEQL_REPORT" | head -10 >> $GITHUB_STEP_SUMMARY || echo "Report file found but no alert data" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "[View full CodeQL workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ needs.collect_workflow_info.outputs.codeql_run_id }})" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+            fi
+          fi
+          
+          # Parse and display L3 Failure Analysis report
+          if [ -d "agent_reports/l3_report" ]; then
+            L3_FAILURE_REPORT=$(find agent_reports/l3_report -name "l3_failure_report_*.md" -type f | head -1)
+            if [ -f "$L3_FAILURE_REPORT" ]; then
+              echo "### 📈 L3 Failure Analysis (6-Day Trend)" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              
+              # Extract failure counts
+              grep -E "^\*\*Continuous Failures:\*\*|^\*\*Intermittent Failures:\*\*" "$L3_FAILURE_REPORT" >> $GITHUB_STEP_SUMMARY || echo "Report file found but no failure data" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              
+              # Extract top failures table if available
+              echo "#### Top Failing Tests" >> $GITHUB_STEP_SUMMARY
+              grep -A 10 "| Test Name |" "$L3_FAILURE_REPORT" | head -11 >> $GITHUB_STEP_SUMMARY || echo "No test failure table found" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "[View full L3 analysis workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ needs.collect_workflow_info.outputs.l3_report_run_id }})" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+            fi
+          fi
+          
+          # Display L3 Daily Run summary
+          if [ -d "agent_reports/l3_daily" ]; then
+            CSV_COUNT=$(find agent_reports/l3_daily -name "*.csv" -type f | wc -l)
+            echo "### 🧪 L3 Daily Test Results" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "**Test targets executed:** $CSV_COUNT" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "[View full L3 Daily workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ needs.collect_workflow_info.outputs.l3_run_id }})" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          # Display Doc Generation summary
+          echo "### 📚 Documentation Generation" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "[View documentation workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ needs.collect_workflow_info.outputs.doc_gen_run_id }})" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          echo "---" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "📦 **Full consolidated report available in workflow artifacts**" >> $GITHUB_STEP_SUMMARY
+      
       - name: Create consolidated HTML report
         id: create_report
         run: |
@@ -237,6 +416,27 @@ jobs:
                 text-align: center;
                 color: #7f8c8d;
               }
+              .workflow-diagram {
+                background: white;
+                padding: 20px;
+                margin: 20px 0;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+              }
+              .workflow-box {
+                display: inline-block;
+                padding: 10px 15px;
+                margin: 5px;
+                border-radius: 5px;
+                font-size: 12px;
+                text-align: center;
+              }
+              .box-tag { background: #b3d9ff; }
+              .box-agent { background: #e6f3ff; }
+              .box-collect { background: #d9b3ff; }
+              .box-report { background: #b3ffb3; }
+              .box-email { background: #ffb3d9; }
+              .arrow { color: #3498db; font-size: 20px; margin: 0 10px; }
             </style>
           </head>
           <body>
@@ -244,6 +444,46 @@ jobs:
               <h1>🚀 Daily Agent Workflow Summary</h1>
               <p><strong>Release Tag:</strong> TAG_PLACEHOLDER</p>
               <p><strong>Report Date:</strong> REPORT_DATE_PLACEHOLDER</p>
+            </div>
+            
+            <div class="workflow-diagram">
+              <h2 style="margin-top: 0;">📊 Workflow Execution Flow</h2>
+              <div style="text-align: center; padding: 15px;">
+                <div style="margin: 10px 0;">
+                  <span class="workflow-box box-tag">1. Create Release Tag<br/>(11:00 PM IST)</span>
+                  <span class="arrow">→</span>
+                  <span class="workflow-box box-tag">2. Wait for Agents<br/>(until 5:00 AM IST)</span>
+                </div>
+                <div style="margin: 20px 0;">
+                  <span class="arrow">↓</span>
+                </div>
+                <div style="margin: 10px 0;">
+                  <strong>Overnight Agent Workflows:</strong>
+                </div>
+                <div style="margin: 10px 0;">
+                  <span class="workflow-box box-agent">L3 Tests<br/>11:30 PM</span>
+                  <span class="workflow-box box-agent">Docs<br/>3:00 AM</span>
+                  <span class="workflow-box box-agent">CodeQL<br/>3:30 AM</span>
+                  <span class="workflow-box box-agent">PR Analysis<br/>4:00 AM</span>
+                  <span class="workflow-box box-agent">L3 Report<br/>4:30 AM</span>
+                </div>
+                <div style="margin: 20px 0;">
+                  <span class="arrow">↓</span>
+                </div>
+                <div style="margin: 10px 0;">
+                  <span class="workflow-box box-collect">3. Collect Results</span>
+                  <span class="arrow">→</span>
+                  <span class="workflow-box box-report">4. Build Report</span>
+                  <span class="arrow">→</span>
+                  <span class="workflow-box box-email">5. Send Email</span>
+                </div>
+              </div>
+              <p style="text-align: center; font-size: 12px; color: #7f8c8d; margin-top: 15px;">
+                For detailed flow diagram, see: 
+                <a href="https://github.com/${{ github.repository }}/blob/master/.github/workflows/RELEASE_TAG_AGENT_FLOW.md" target="_blank">
+                  RELEASE_TAG_AGENT_FLOW.md
+                </a>
+              </p>
             </div>
           EOF
           
@@ -642,45 +882,16 @@ jobs:
           
           print(html)
           " >> "$REPORT_HTML"
+      
+      - name: Add agent-specific details to report
+        run: |
+          REPORT_HTML="consolidated_report_$(date +%Y-%m-%d).html"
           
-          # Add workflow-specific details
+          # Parse and add agent-specific details from downloaded artifacts
+          python3 .github/scripts/parse_agent_reports.py >> "$REPORT_HTML"
+          
+          # Add documentation and footer section
           cat >> "$REPORT_HTML" << 'EOF'
-            
-            <div class="section">
-              <h2>🧪 L3 Test Results</h2>
-              <div class="workflow-item">
-                <p><strong>Workflow:</strong> L3_DailyRun</p>
-                <p><strong>Purpose:</strong> Nightly integration testing across all L3 targets</p>
-                <p>Detailed results available in the workflow run link above.</p>
-              </div>
-            </div>
-            
-            <div class="section">
-              <h2>📈 L3 Failure Analysis (6-Day Trend)</h2>
-              <div class="workflow-item">
-                <p><strong>Workflow:</strong> agent_evpl3_reportcheck</p>
-                <p><strong>Purpose:</strong> Continuous and intermittent failure tracking</p>
-                <p>Analysis of test failures over the past 6 days to identify patterns.</p>
-              </div>
-            </div>
-            
-            <div class="section">
-              <h2>📝 PR Analysis Summary</h2>
-              <div class="workflow-item">
-                <p><strong>Workflow:</strong> agent_pr_analysis</p>
-                <p><strong>Purpose:</strong> Analysis of merged PRs in the last 24 hours</p>
-                <p>Review of code changes, documentation compliance, and categorization.</p>
-              </div>
-            </div>
-            
-            <div class="section">
-              <h2>🔒 CodeQL Security Alerts</h2>
-              <div class="workflow-item">
-                <p><strong>Workflow:</strong> agent_codeQL_alert</p>
-                <p><strong>Purpose:</strong> Static security analysis</p>
-                <p>Security vulnerability scanning and alert reporting.</p>
-              </div>
-            </div>
             
             <div class="section">
               <h2>📚 Documentation Generation</h2>
@@ -693,7 +904,6 @@ jobs:
             
             <div class="footer">
               <p>Generated by Agent Release Tag Workflow</p>
-              <p>Repository: ${{ github.repository }}</p>
               <p>For issues or questions, contact the DevOps team</p>
             </div>
           </body>
@@ -707,40 +917,66 @@ jobs:
           echo "report_file=$REPORT_HTML" >> $GITHUB_OUTPUT
           echo "✅ HTML report created: $REPORT_HTML"
       
-      - name: Display summary
+      - name: Display email notification status
+        if: always()
         run: |
-          cat >> $GITHUB_STEP_SUMMARY << 'EOF'
-          ## 📊 Daily Agent Workflow Summary
+          echo "---" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📧 Email Notification Status" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
           
-          ### Release Tag
-          **Tag:** ${{ needs.collect_workflow_info.outputs.tag_name }}
+          if [ "${{ steps.send_email.outputs.email_sent }}" = "true" ]; then
+            echo "✅ Email report sent to: latramai@synamedia.com" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⚠️ Email notification failed or not configured" >> $GITHUB_STEP_SUMMARY
+          fi
           
-          ### Workflow Status
-          | Workflow | Run ID | Status |
-          |----------|--------|--------|
-          | L3_DailyRun | ${{ needs.collect_workflow_info.outputs.l3_run_id }} | Check report |
-          | agent_pr_analysis | ${{ needs.collect_workflow_info.outputs.pr_analysis_run_id }} | Check report |
-          | agent_codeQL_alert | ${{ needs.collect_workflow_info.outputs.codeql_run_id }} | Check report |
-          | agent_doc_generation | ${{ needs.collect_workflow_info.outputs.doc_gen_run_id }} | Check report |
-          | agent_evpl3_reportcheck | ${{ needs.collect_workflow_info.outputs.l3_report_run_id }} | Check report |
-          
-          ### Report Sent
-          ✅ Consolidated report sent to: latramai@synamedia.com
-          EOF
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "📄 **Consolidated HTML report available in workflow artifacts**" >> $GITHUB_STEP_SUMMARY
       
       - name: Send consolidated email report
-        uses: dawidd6/action-send-mail@v3
-        with:
-          server_address: ${{ secrets.MAIL_SERVER || 'smtp.gmail.com' }}
-          server_port: ${{ secrets.MAIL_PORT || '587' }}
-          username: ${{ secrets.MAIL_USERNAME }}
-          password: ${{ secrets.MAIL_PASSWORD }}
-          subject: "Daily Agent Workflow Summary - ${{ needs.collect_workflow_info.outputs.tag_name }}"
-          to: latramai@synamedia.com
-          from: ${{ secrets.MAIL_USERNAME || 'evo-ci@synamedia.com' }}
-          html_body: file://${{ steps.create_report.outputs.report_file }}
-          ignore_cert: true
-          convert_markdown: false
+        id: send_email
+        continue-on-error: true
+        env:
+          SMTP_SERVER: ${{ secrets.MAIL_SERVER || 'smtp.gmail.com' }}
+          SMTP_PORT: ${{ secrets.MAIL_PORT || '587' }}
+          SMTP_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          FROM_EMAIL: ${{ secrets.MAIL_FROM || secrets.MAIL_USERNAME }}
+        run: |
+          REPORT_FILE="${{ steps.create_report.outputs.report_file }}"
+          TAG_NAME="${{ needs.wait_for_workflows.outputs.tag_name }}"
+          
+          # Check if credentials are available
+          if [ -z "$SMTP_USERNAME" ] || [ -z "$SMTP_PASSWORD" ]; then
+            echo "⚠️ Warning: SMTP credentials not configured"
+            echo "Please set MAIL_USERNAME and MAIL_PASSWORD secrets to enable email notifications"
+            echo "email_sent=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          # Send email using Python script
+          python3 .github/scripts/send_email_report.py \
+            --html-file "$REPORT_FILE" \
+            --subject "Daily Agent Workflow Summary - $TAG_NAME" \
+            --recipients "latramai@synamedia.com" \
+            --smtp-server "$SMTP_SERVER" \
+            --smtp-port "$SMTP_PORT" \
+            --username "$SMTP_USERNAME" \
+            --password "$SMTP_PASSWORD" \
+            --from-email "${FROM_EMAIL:-$SMTP_USERNAME}" \
+          && echo "email_sent=true" >> $GITHUB_OUTPUT \
+          || echo "email_sent=false" >> $GITHUB_OUTPUT
+      
+      - name: Email notification status
+        if: always()
+        run: |
+          if [ "${{ steps.send_email.outputs.email_sent }}" = "true" ]; then
+            echo "✅ Email notification sent successfully"
+          else
+            echo "⚠️ Email notification was not sent"
+            echo "Report is available in artifacts"
+          fi
       
       - name: Upload report artifacts
         uses: actions/upload-artifact@v4

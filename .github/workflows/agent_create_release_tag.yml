@@ -29,26 +29,40 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GEN_PAT }}
       
+      - name: Configure Git
+        run: |
+          git config --global user.name "GitHub Actions Bot"
+          git config --global user.email "actions@github.com"
+      
       - name: Create daily release tag
         id: create_tag
         run: |
           TAG_NAME="daily-$(date +%Y-%m-%d)"
           echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
-          echo "Creating tag: $TAG_NAME"
           
           COMMIT_SHA=$(git rev-parse HEAD)
           echo "Commit SHA: $COMMIT_SHA"
           
+          # Check if tag already exists
           if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
-            echo "Tag $TAG_NAME already exists. Deleting and recreating..."
-            git tag -d "$TAG_NAME" || true
-            git push origin ":refs/tags/$TAG_NAME" || true
+            echo "ℹ️ Tag $TAG_NAME already exists"
+            EXISTING_TAG_SHA=$(git rev-parse "$TAG_NAME^{commit}")
+            echo "Existing tag points to: $EXISTING_TAG_SHA"
+            
+            if [ "$EXISTING_TAG_SHA" = "$COMMIT_SHA" ]; then
+              echo "✅ Tag already points to current commit, skipping creation"
+            else
+              echo "⚠️ Tag exists but points to different commit"
+              echo "Current: $COMMIT_SHA"
+              echo "Existing: $EXISTING_TAG_SHA"
+              echo "Skipping tag creation to avoid overwriting existing tag"
+            fi
+          else
+            echo "Creating tag: $TAG_NAME"
+            git tag -a "$TAG_NAME" -m "Daily automated release - $(date +%Y-%m-%d)"
+            git push origin "$TAG_NAME"
+            echo "✅ Tag $TAG_NAME created successfully"
           fi
-          
-          git tag -a "$TAG_NAME" -m "Daily automated release - $(date +%Y-%m-%d)"
-          git push origin "$TAG_NAME"
-          
-          echo "✅ Tag $TAG_NAME created successfully"
       
       - name: Save tag info
         run: |
