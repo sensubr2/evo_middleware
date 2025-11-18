@@ -1,3 +1,12 @@
 __pycache__/
 *.pyc
 *.pyo
+
+# Runtime generated files
+HAL/HDI_CDI_SHIM_2_0/code/common/inc/swconfig.h
+engine/MCHAI_VMENGINE/mchai/code/native/src/nat_intf.c
+engine/MCHAI_VMENGINE/mchai/common/base_le.h
+engine/MCHAI_VMENGINE/mchai/common/base_le_with_names.h
+engine/MCHAI_VMENGINE/mchai/common/nat.h
+engine/epgengine/Native/code/dc_utils/stdvm/nat.h
+xtv/XTV_BUILD_ROOT/feature_sets/genflags.mk
