@@ -240,13 +240,15 @@ public class S23_T1_QRCode extends TestCase {
 			sb.append("|");
 
 			// Tuner Status
-			sb.append("T0:");
-			if (signalLocked) {
-				sb.append("1");  // Locked
-			} else {
-				sb.append("0");  // Not locked
+			for(int tunerIdx = 0; tunerIdx < tunerCount; tunerIdx++) {
+				sb.append("T"+ tunerIdx + ":");
+				if (signalLocked) {
+					sb.append("1");  // Locked
+				} else {
+					sb.append("0");  // Not locked
+				}
+				sb.append("|");
 			}
-			sb.append("|");
 
 		} catch (Exception e) {
 			TestLog.debug(testCaseName + " : ERR: Failed to build QR data string: " + e.getMessage());
