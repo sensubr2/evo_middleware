@@ -999,86 +999,11 @@ Please review and update the placeholder documentation files:
             else:
                 na_prs.append(pr_data)
         
-        # Add Missing Documentation table first if there are any (with Category grouping)
-        if missing_docs_prs:
-            report += "## 🟢 Doc Generated (Action/merge Required)\n\n"
-            report += "The following PRs modified L1/L2/L3 test files but did not include proper documentation:\n\n"
-            report += "| Category | PR # | Merged Date | Creator | Files Changed | Title | Doc PR Created |\n"
-            report += "|----------|------|-------------|---------|---------------|-------|----------------|\n"
-            
-            # Group missing docs PRs by category
-            category_groups = {
-                "L1 Tests": [],
-                "L2 Tests": [],
-                "L3 Tests": [],
-                "Source Code": []
-            }
-            
-            for pr_data in missing_docs_prs:
-                pr = pr_data['pr']
-                categories = pr_data['categories']
-                
-                # Determine category
-                if categories['l1_tests']:
-                    category_groups["L1 Tests"].append(pr_data)
-                elif categories['l2_tests']:
-                    category_groups["L2 Tests"].append(pr_data)
-                elif categories['l3_tests']:
-                    category_groups["L3 Tests"].append(pr_data)
-                else:
-                    category_groups["Source Code"].append(pr_data)
-            
-            # Output grouped by category
-            for category in ["L1 Tests", "L2 Tests", "L3 Tests", "Source Code"]:
-                prs_in_category = category_groups[category]
-                if not prs_in_category:
-                    continue
-                
-                for idx, pr_data in enumerate(prs_in_category):
-                    pr = pr_data['pr']
-                    categories = pr_data['categories']
-                    
-                    # Count all files
-                    all_files = []
-                    for cat_files in categories.values():
-                        all_files.extend(cat_files)
-                    
-                    pr_number = pr['number']
-                    title = pr['title']
-                    if len(title) > 50:
-                        title = title[:47] + "..."
-                    files_count = len(all_files)
-                    pr_link = pr['html_url']
-                    creator = pr['user']['login']
-                    
-                    # Get merged date
-                    merged_at = pr.get('merged_at', 'N/A')
-                    if merged_at != 'N/A':
-                        # Parse and format the date
-                        merged_date = datetime.strptime(merged_at, "%Y-%m-%dT%H:%M:%SZ")
-                        merged_date_str = merged_date.strftime("%Y-%m-%d")
-                    else:
-                        merged_date_str = "N/A"
-                    
-                    # Check if doc PR was created
-                    doc_pr_link = pr_data.get('doc_pr_link')
-                    if doc_pr_link:
-                        doc_pr_status = f"[Yes]({doc_pr_link})"
-                    else:
-                        doc_pr_status = "No"
-                    
-                    # Show category only for first row of each group
-                    category_display = category if idx == 0 else ""
-                    
-                    report += f"| {category_display} | [#{pr_number}]({pr_link}) | {merged_date_str} | @{creator} | {files_count} | {title} | {doc_pr_status} |\n"
-            
-            report += "\n### Action Required:\n"
-            report += "Please update the documentation for the above PRs following the guidelines:\n"
-            report += "- **L1 Tests**: Update `evo_tools/L1Tests/docs/L1_testcases_summary.rst` using RST format\n"
-            report += "- **L2 Tests**: Add documentation in `evo_tools/L2Tests/docs/` using RST/Markdown format\n"
-            report += "- **L3 Tests**: Add documentation in `evo_tools/droid/docs/` using RST/Markdown format\n"
-            report += "- Follow existing documentation structure and format in the respective directories\n"
-            report += "\n---\n\n"
+        # REMOVED: "Doc Generated (Action/merge Required)" section per @latramia request
+        # # Add Missing Documentation table first if there are any (with Category grouping)
+        # if missing_docs_prs:
+        #     report += "## 🟢 Doc Generated (Action/merge Required)\n\n"
+        #     ... (section removed to reduce redundancy)
         
         # Add new table grouped by change type (Source code, Test, YML, Doc) - Combined into single table
         report += "## 📋 PRs Grouped by Change Type\n\n"
@@ -1184,29 +1109,8 @@ Please review and update the placeholder documentation files:
         
         report += "\n---\n\n"
         
-        # Add Consolidated Summary section at the end - New format with Total PR, Creator, Doc Missed
-        report += "## 📊 Consolidated Summary Across All Layers\n\n"
-        report += "| Total PR | Creator | Doc Missed |\n"
-        report += "|----------|---------|------------|\n"
-        
-        # Group by creator
-        creator_stats = defaultdict(lambda: {'total': 0, 'doc_missed': 0})
-        for pr_data in all_prs_data:
-            pr = pr_data['pr']
-            creator = pr['user']['login']
-            creator_stats[creator]['total'] += 1
-            
-            # Check if doc is missed
-            doc_result = pr_data.get('doc_result')
-            if doc_result and doc_result.get('issues'):
-                creator_stats[creator]['doc_missed'] += 1
-        
-        # Sort by creator name
-        for creator in sorted(creator_stats.keys()):
-            stats = creator_stats[creator]
-            report += f"| {stats['total']} | @{creator} | {stats['doc_missed']} |\n"
-        
-        report += "\n"
+        # REMOVED: "Consolidated Summary Across All Layers" section per @latramia request
+        # This was redundant with the PR Analysis Summary section
         
         return report
     

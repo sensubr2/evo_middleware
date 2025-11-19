@@ -47,12 +47,38 @@ jobs:
     outputs:
       tag_name: ${{ steps.get_tag.outputs.tag_name }}
       l3_run_id: ${{ steps.collect.outputs.l3_run_id }}
-      pr_analysis_run_id: ${{ steps.collect.outputs.pr_analysis_run_id }}
-      codeql_run_id: ${{ steps.collect.outputs.codeql_run_id }}
-      doc_gen_run_id: ${{ steps.collect.outputs.doc_gen_run_id }}
-      l3_report_run_id: ${{ steps.collect.outputs.l3_report_run_id }}
+      is_dev_branch: ${{ steps.validate_trigger.outputs.is_dev_branch }}
     
     steps:
+      - name: Validate workflow trigger context
+        id: validate_trigger
+        run: |
+          echo "Workflow triggered by: ${{ github.event_name }}"
+          echo "Branch: ${{ github.ref }}"
+          echo "Repository: ${{ github.repository }}"
+          
+          # Check if this is a dev branch push (for testing)
+          IS_DEV_BRANCH="false"
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            BRANCH_NAME="${{ github.ref }}"
+            if [[ "$BRANCH_NAME" == refs/heads/dev/* ]] || \
+               [[ "$BRANCH_NAME" == refs/heads/dev-* ]] || \
+               [[ "$BRANCH_NAME" == refs/heads/feature/* ]] || \
+               [[ "$BRANCH_NAME" == refs/heads/feature-* ]]; then
+              IS_DEV_BRANCH="true"
+              echo "⚠️ Dev/Feature branch push detected - running in validation mode"
+              echo "📝 This is a test run to validate workflow changes"
+              echo "💡 Agent analyses will run as part of this workflow"
+            fi
+          elif [[ "${{ github.event_name }}" == "schedule" ]]; then
+            echo "✅ Scheduled run - normal execution mode"
+            echo "📊 Will run agent analyses and generate consolidated report"
+          elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "🔧 Manual trigger - running agent analyses"
+          fi
+          
+          echo "is_dev_branch=$IS_DEV_BRANCH" >> $GITHUB_OUTPUT
+      
       - name: Get tag from Agent Create Release Tag
         id: get_tag
         env:
@@ -77,16 +103,16 @@ jobs:
           
           echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
       
-      - name: Collect workflow run IDs
+      - name: Collect L3 workflow run ID
         id: collect
         env:
           GH_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
           TAG_NAME="${{ steps.get_tag.outputs.tag_name }}"
-          echo "Collecting overnight workflow run IDs for tag: $TAG_NAME"
+          echo "Collecting L3 workflow run ID for tag: $TAG_NAME"
           
           # Get the workflow runs that used this tag
-          # Since agents should run with the release tag, we look for runs from yesterday
+          # Since L3 should run with the release tag, we look for runs from yesterday
           YESTERDAY=$(date -u -d '1 day ago' +%Y-%m-%d)
           
           # Function to get the latest run ID for a workflow
@@ -99,30 +125,301 @@ jobs:
               --jq '.workflow_runs[0].id' 2>/dev/null || echo ""
           }
           
-          # Get run IDs
+          # Get L3 run ID (still collected from overnight run)
           L3_RUN_ID=$(get_latest_run "L3_DailyRun.yml")
-          PR_RUN_ID=$(get_latest_run "agent_pr_analysis.yml")
-          CODEQL_RUN_ID=$(get_latest_run "agent_codeQL_alert.yml")
-          DOC_RUN_ID=$(get_latest_run "agent_doc_generation.yml")
           L3_REPORT_RUN_ID=$(get_latest_run "agent_evpl3_reportcheck.yml")
           
           echo "Found workflow run IDs:"
           echo "  L3_DailyRun: $L3_RUN_ID"
-          echo "  agent_pr_analysis: $PR_RUN_ID"
-          echo "  agent_codeQL_alert: $CODEQL_RUN_ID"
-          echo "  agent_doc_generation: $DOC_RUN_ID"
           echo "  agent_evpl3_reportcheck: $L3_REPORT_RUN_ID"
           
           # Save run IDs to outputs
           echo "l3_run_id=$L3_RUN_ID" >> $GITHUB_OUTPUT
-          echo "pr_analysis_run_id=$PR_RUN_ID" >> $GITHUB_OUTPUT
-          echo "codeql_run_id=$CODEQL_RUN_ID" >> $GITHUB_OUTPUT
-          echo "doc_gen_run_id=$DOC_RUN_ID" >> $GITHUB_OUTPUT
           echo "l3_report_run_id=$L3_REPORT_RUN_ID" >> $GITHUB_OUTPUT
 
-  collect_and_report:
-    name: Collect Results and Send Consolidated Report
+  # Run PR Analysis as part of this workflow
+  # Combined PR Analysis, Documentation Verification, and CodeQL Report Generation
+  pr_analysis_and_doc_generation:
+    name: PR Analysis, Doc Verification & CodeQL Report (1 day)
+    runs-on:
+      group: CICD
+    needs: [collect_workflow_info, check_codeql_changes]
+    if: always()
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GEN_PAT }}
+          
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install requests pytz
+
+      - name: Run PR Analysis
+        env:
+          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          # Run PR Analysis for 1 day period (default for daily run)
+          python3 .github/scripts/agent_pr_analysis.py --period "1day"
+
+      - name: Run Documentation Verification
+        env:
+          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          # Run Doc Agent verification for 1 day period (default for daily run)
+          python3 .github/scripts/analyze_merged_prs.py --period "1day"
+
+      - name: Generate CodeQL Alert Report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          SHOULD_RUN: ${{ needs.check_codeql_changes.outputs.should_run }}
+          PRS_ANALYZED: ${{ needs.check_codeql_changes.outputs.prs_analyzed }}
+          ALL_CHANGES: ${{ needs.check_codeql_changes.outputs.all_changes }}
+        run: |
+          # Create report directory
+          mkdir -p .github/nightly_analysis
+          
+          # Generate report using inline Python script (simplified version from agent_codeQL_alert.yml)
+          python3 - <<'EOF'
+          import os
+          import json
+          import requests
+          from datetime import datetime
+          import pytz
+          
+          repo = os.environ['GITHUB_REPOSITORY']
+          token = os.environ['GITHUB_TOKEN']
+          should_run = os.environ.get('SHOULD_RUN', 'false')
+          prs_analyzed = os.environ.get('PRS_ANALYZED', 'none')
+          all_changes = os.environ.get('ALL_CHANGES', 'none')
+          
+          headers = {
+              'Authorization': f'token {token}',
+              'Accept': 'application/vnd.github.v3+json'
+          }
+          
+          report_dir = '.github/nightly_analysis'
+          os.makedirs(report_dir, exist_ok=True)
+          
+          ist = pytz.timezone('Asia/Kolkata')
+          report_date = datetime.now(ist).strftime('%Y-%m-%d')
+          report_file = f'{report_dir}/codeql_report_{report_date}.md'
+          
+          with open(report_file, 'w') as f:
+              f.write(f'# CodeQL Security Analysis Report\n\n')
+              f.write(f'**Generated:** {datetime.now(ist).strftime("%Y-%m-%d %H:%M:%S IST")}\n\n')
+              
+              if should_run == 'false':
+                  f.write(f'## ℹ️ Analysis Skipped - No Source Code Changes\n\n')
+                  f.write(f'The CodeQL security analysis was skipped because no source code changes were detected in the last 24 hours.\n\n')
+                  
+                  if prs_analyzed and prs_analyzed != 'none':
+                      pr_list = [pr.strip() for pr in prs_analyzed.split(',') if pr.strip()]
+                      f.write(f'### PRs Analyzed\n\n')
+                      if pr_list:
+                          for pr in pr_list:
+                              f.write(f'- {pr}\n')
+                      else:
+                          f.write(f'- No PRs merged in the last 24 hours\n')
+                      f.write(f'\n')
+                  
+                  f.write(f'**Note:** Only documentation, test files, or configuration files were modified.\n')
+              else:
+                  # Fetch CodeQL alerts
+                  url = f'https://api.github.com/repos/{repo}/code-scanning/alerts'
+                  params = {'state': 'open', 'per_page': 100, 'tool_name': 'CodeQL'}
+                  
+                  response = requests.get(url, headers=headers, params=params)
+                  alerts = response.json() if response.status_code == 200 else []
+                  
+                  severity_counts = {'critical': 0, 'high': 0, 'medium': 0, 'low': 0, 'warning': 0, 'note': 0}
+                  
+                  for alert in alerts:
+                      severity = alert.get('rule', {}).get('security_severity_level', 
+                                 alert.get('rule', {}).get('severity', 'unknown')).lower()
+                      if severity in severity_counts:
+                          severity_counts[severity] += 1
+                  
+                  f.write(f'## 🔒 Security Alert Summary\n\n')
+                  f.write(f'**Critical:** {severity_counts["critical"]}\n')
+                  f.write(f'**High:** {severity_counts["high"]}\n')
+                  f.write(f'**Medium:** {severity_counts["medium"]}\n')
+                  f.write(f'**Low:** {severity_counts["low"]}\n')
+                  f.write(f'**Warning:** {severity_counts["warning"]}\n')
+                  f.write(f'**Note:** {severity_counts["note"]}\n\n')
+                  f.write(f'**Total Alerts:** {len(alerts)}\n\n')
+          
+          print(f"CodeQL report generated: {report_file}")
+          EOF
+
+      - name: Display Report Summaries
+        if: always()
+        run: |
+          echo "## 📊 Report Generation Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Display PR Analysis Summary
+          echo "### 📝 PR Analysis Summary" >> $GITHUB_STEP_SUMMARY
+          if [ -f .github/pr_analysis/pr_analysis_*.md ]; then
+            cat .github/pr_analysis/pr_analysis_*.md >> $GITHUB_STEP_SUMMARY
+          else
+            echo "No PR analysis report generated" >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Display Doc Generation Summary
+          echo "### 📚 Documentation Verification Summary" >> $GITHUB_STEP_SUMMARY
+          if [ -f .github/nightly_analysis/doc_summary_*.md ]; then
+            cat .github/nightly_analysis/doc_summary_*.md >> $GITHUB_STEP_SUMMARY
+          else
+            echo "No documentation report generated" >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Display CodeQL Summary
+          echo "### 🔒 CodeQL Security Analysis Summary" >> $GITHUB_STEP_SUMMARY
+          if [ -f .github/nightly_analysis/codeql_report_*.md ]; then
+            cat .github/nightly_analysis/codeql_report_*.md >> $GITHUB_STEP_SUMMARY
+          else
+            echo "No CodeQL report generated" >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload PR Analysis Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-analysis-report
+          path: .github/pr_analysis/
+          retention-days: 1
+
+      - name: Upload Documentation Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: doc-generation-report
+          path: .github/nightly_analysis/
+          retention-days: 1
+
+      - name: Upload CodeQL Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-report
+          path: .github/nightly_analysis/
+          retention-days: 1
+
+  # Run CodeQL Analysis as part of this workflow
+  check_codeql_changes:
+    name: Check for Source Code Changes
+    runs-on: ubuntu-latest
     needs: collect_workflow_info
+    outputs:
+      should_run: ${{ steps.check.outputs.should_run }}
+      changed_files: ${{ steps.check.outputs.changed_files }}
+      prs_analyzed: ${{ steps.check.outputs.prs_analyzed }}
+      all_changes: ${{ steps.check.outputs.all_changes }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for source code changes in last 24 hours
+        id: check
+        run: |
+          # Calculate time period (1 day for daily run)
+          HOURS_AGO=24
+          
+          # Get commits from specified period
+          SINCE_DATE=$(date -u -d "$HOURS_AGO hours ago" '+%Y-%m-%d %H:%M:%S')
+          echo "Checking commits since: $SINCE_DATE (period: 1day)"
+          
+          # Get PRs merged in the period
+          PRS=$(git log --since="$SINCE_DATE" --merges --pretty=format:"%s" | grep -oP '#\d+' | sort -u | tr '\n' ',' || echo "none")
+          echo "prs_analyzed=${PRS}" >> $GITHUB_OUTPUT
+          echo "PRs analyzed: $PRS"
+          
+          # Get changed files in the period
+          CHANGED_FILES=$(git log --since="$SINCE_DATE" --name-only --pretty=format: | sort -u)
+          
+          if [ -z "$CHANGED_FILES" ]; then
+            echo "No commits in the specified period"
+            echo "should_run=false" >> $GITHUB_OUTPUT
+            echo "all_changes=none" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          echo "Files changed in period:"
+          echo "$CHANGED_FILES"
+          
+          # Save all changed files for reporting
+          echo "all_changes<<EOF" >> $GITHUB_OUTPUT
+          echo "$CHANGED_FILES" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          
+          # Filter for source code files (exclude L1, L2, L3 tests, docs, YAML files)
+          SOURCE_FILES=$(echo "$CHANGED_FILES" | grep -E '\.(c|cpp|h|hpp)$' | \
+            grep -v -E '(evo_tools/L1Tests|evo_tools/L2Tests|evo_tools/droid|/test/|/tests/|/docs/|\.yml$|\.yaml$|\.md$|\.rst$|\.txt$)' || true)
+          
+          if [ -z "$SOURCE_FILES" ]; then
+            echo "No source code changes found (only tests, docs, or YAML files changed)"
+            echo "should_run=false" >> $GITHUB_OUTPUT
+          else
+            echo "Source code changes detected:"
+            echo "$SOURCE_FILES"
+            echo "should_run=true" >> $GITHUB_OUTPUT
+          fi
+
+  codeql_analysis:
+    name: CodeQL Security Analysis
+    needs: [collect_workflow_info, check_codeql_changes]
+    if: needs.check_codeql_changes.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ 'cpp' ]
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-and-quality
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+          output: sarif-results
+          upload: true
+
+      - name: Upload SARIF results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-sarif-results
+          path: sarif-results
+          retention-days: 30
+
+
+  l3_summary_and_report:
+    name: L3 Summary and Consolidated Report
+    needs: [collect_workflow_info, pr_analysis_and_doc_generation, check_codeql_changes]
     runs-on: ubuntu-latest
     if: always()
     
@@ -140,63 +437,21 @@ jobs:
           python3 -m pip install --upgrade pip
           pip install requests pandas tabulate
       
-      - name: Collect workflow summaries
-        id: collect
-        env:
-          GH_TOKEN: ${{ secrets.GEN_PAT }}
-        run: |
-          TAG_NAME="${{ needs.collect_workflow_info.outputs.tag_name }}"
-          L3_RUN_ID="${{ needs.collect_workflow_info.outputs.l3_run_id }}"
-          PR_RUN_ID="${{ needs.collect_workflow_info.outputs.pr_analysis_run_id }}"
-          CODEQL_RUN_ID="${{ needs.collect_workflow_info.outputs.codeql_run_id }}"
-          DOC_RUN_ID="${{ needs.collect_workflow_info.outputs.doc_gen_run_id }}"
-          L3_REPORT_RUN_ID="${{ needs.collect_workflow_info.outputs.l3_report_run_id }}"
-          
-          echo "Collecting summaries for tag: $TAG_NAME"
-          
-          # Create output directory
-          mkdir -p summaries
-          
-          # Function to get workflow summary
-          get_workflow_info() {
-            RUN_ID=$1
-            WORKFLOW_NAME=$2
-            OUTPUT_FILE="summaries/${WORKFLOW_NAME}.json"
-            
-            if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ] || [ "$RUN_ID" = "" ]; then
-              echo "No run ID found for $WORKFLOW_NAME"
-              echo "{\"status\": \"not_found\", \"workflow\": \"$WORKFLOW_NAME\"}" > "$OUTPUT_FILE"
-              return
-            fi
-            
-            echo "Fetching info for $WORKFLOW_NAME (Run ID: $RUN_ID)"
-            
-            gh api \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "/repos/${{ github.repository }}/actions/runs/$RUN_ID" > "$OUTPUT_FILE" || \
-              echo "{\"status\": \"error\", \"workflow\": \"$WORKFLOW_NAME\"}" > "$OUTPUT_FILE"
-          }
-          
-          # Collect all workflow information
-          get_workflow_info "$L3_RUN_ID" "L3_DailyRun"
-          get_workflow_info "$PR_RUN_ID" "agent_pr_analysis"
-          get_workflow_info "$CODEQL_RUN_ID" "agent_codeQL_alert"
-          get_workflow_info "$DOC_RUN_ID" "agent_doc_generation"
-          get_workflow_info "$L3_REPORT_RUN_ID" "agent_evpl3_reportcheck"
-          
-          echo "✅ Workflow summaries collected"
+      - name: Download PR/Doc/CodeQL artifacts from current workflow
+        uses: actions/download-artifact@v4
+        with:
+          path: agent_reports
+          pattern: '{pr-analysis-report,doc-generation-report,codeql-report}'
       
-      - name: Download and extract agent artifacts
-        id: download_artifacts
+      - name: Download L3 workflow artifacts from overnight runs
+        id: download_l3_artifacts
         env:
           GH_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
-          mkdir -p agent_reports
+          mkdir -p agent_reports/l3_daily
+          mkdir -p agent_reports/l3_report
           
           L3_RUN_ID="${{ needs.collect_workflow_info.outputs.l3_run_id }}"
-          PR_RUN_ID="${{ needs.collect_workflow_info.outputs.pr_analysis_run_id }}"
-          CODEQL_RUN_ID="${{ needs.collect_workflow_info.outputs.codeql_run_id }}"
           L3_REPORT_RUN_ID="${{ needs.collect_workflow_info.outputs.l3_report_run_id }}"
           
           # Function to download artifacts from a workflow run
@@ -232,13 +487,11 @@ jobs:
             done
           }
           
-          # Download artifacts from each agent
-          download_artifacts "$PR_RUN_ID" "pr_analysis"
-          download_artifacts "$CODEQL_RUN_ID" "codeql"
+          # Download L3 artifacts (still from overnight runs)
           download_artifacts "$L3_REPORT_RUN_ID" "l3_report"
           download_artifacts "$L3_RUN_ID" "l3_daily"
           
-          echo "✅ Artifacts downloaded"
+          echo "✅ L3 artifacts downloaded"
           
           # List what we have
           echo "Downloaded reports:"
@@ -246,88 +499,33 @@ jobs:
       
       - name: Display agent reports in workflow summary
         if: always()
+        env:
+          TAG_NAME: ${{ needs.collect_workflow_info.outputs.tag_name }}
+          L3_RUN_ID: ${{ needs.collect_workflow_info.outputs.l3_run_id }}
+          L3_REPORT_RUN_ID: ${{ needs.collect_workflow_info.outputs.l3_report_run_id }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          IS_DEV_BRANCH: ${{ needs.collect_workflow_info.outputs.is_dev_branch }}
+          GH_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
-          cat >> $GITHUB_STEP_SUMMARY << 'SUMMARY_HEADER'
-          ## 📊 Daily Agent Workflow Summary
+          # Add dev branch validation notice if applicable
+          if [[ "$IS_DEV_BRANCH" == "true" ]]; then
+            cat >> $GITHUB_STEP_SUMMARY << 'DEV_NOTICE'
+          ## ⚠️ Dev Branch Validation Mode
           
-          ### Release Tag
-          **Tag:** ${{ needs.collect_workflow_info.outputs.tag_name }}
-          **Date:** $(date +%Y-%m-%d)
+          This workflow was triggered by a push to a dev/feature branch.
+          
+          **Purpose:** Validate workflow changes before scheduled production runs
+          
+          **Note:** This workflow now runs agent analyses directly instead of collecting from overnight runs.
           
           ---
           
-          SUMMARY_HEADER
-          
-          # Parse and display PR Analysis report
-          if [ -d "agent_reports/pr_analysis" ]; then
-            PR_REPORT=$(find agent_reports/pr_analysis -name "*.md" -type f | head -1)
-            if [ -f "$PR_REPORT" ]; then
-              echo "### 📝 PR Analysis Summary" >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-              
-              # Extract key statistics
-              grep -E "^\*\*Total PRs:\*\*|^###" "$PR_REPORT" | head -10 >> $GITHUB_STEP_SUMMARY || echo "Report file found but no summary data" >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-              echo "[View full PR analysis workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ needs.collect_workflow_info.outputs.pr_analysis_run_id }})" >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-            fi
+          DEV_NOTICE
           fi
           
-          # Parse and display CodeQL report
-          if [ -d "agent_reports/codeql" ]; then
-            CODEQL_REPORT=$(find agent_reports/codeql -name "*.md" -type f | head -1)
-            if [ -f "$CODEQL_REPORT" ]; then
-              echo "### 🔒 CodeQL Security Analysis" >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-              
-              # Extract alert counts
-              grep -E "^\*\*(Critical|High|Medium|Low|Warning):\*\*|Analysis Skipped" "$CODEQL_REPORT" | head -10 >> $GITHUB_STEP_SUMMARY || echo "Report file found but no alert data" >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-              echo "[View full CodeQL workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ needs.collect_workflow_info.outputs.codeql_run_id }})" >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-            fi
-          fi
-          
-          # Parse and display L3 Failure Analysis report
-          if [ -d "agent_reports/l3_report" ]; then
-            L3_FAILURE_REPORT=$(find agent_reports/l3_report -name "l3_failure_report_*.md" -type f | head -1)
-            if [ -f "$L3_FAILURE_REPORT" ]; then
-              echo "### 📈 L3 Failure Analysis (6-Day Trend)" >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-              
-              # Extract failure counts
-              grep -E "^\*\*Continuous Failures:\*\*|^\*\*Intermittent Failures:\*\*" "$L3_FAILURE_REPORT" >> $GITHUB_STEP_SUMMARY || echo "Report file found but no failure data" >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-              
-              # Extract top failures table if available
-              echo "#### Top Failing Tests" >> $GITHUB_STEP_SUMMARY
-              grep -A 10 "| Test Name |" "$L3_FAILURE_REPORT" | head -11 >> $GITHUB_STEP_SUMMARY || echo "No test failure table found" >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-              echo "[View full L3 analysis workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ needs.collect_workflow_info.outputs.l3_report_run_id }})" >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-            fi
-          fi
-          
-          # Display L3 Daily Run summary
-          if [ -d "agent_reports/l3_daily" ]; then
-            CSV_COUNT=$(find agent_reports/l3_daily -name "*.csv" -type f | wc -l)
-            echo "### 🧪 L3 Daily Test Results" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "**Test targets executed:** $CSV_COUNT" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "[View full L3 Daily workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ needs.collect_workflow_info.outputs.l3_run_id }})" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-          fi
-          
-          # Display Doc Generation summary
-          echo "### 📚 Documentation Generation" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "[View documentation workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ needs.collect_workflow_info.outputs.doc_gen_run_id }})" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          
-          echo "---" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📦 **Full consolidated report available in workflow artifacts**" >> $GITHUB_STEP_SUMMARY
+          # Use the comprehensive summary generator script
+          python3 .github/scripts/generate_workflow_summary.py >> $GITHUB_STEP_SUMMARY
       
       - name: Create consolidated HTML report
         id: create_report
@@ -952,6 +1150,8 @@ jobs:
       - name: Send consolidated email report
         id: send_email
         continue-on-error: true
+        # Skip email sending for dev branch pushes (validation mode only)
+        if: needs.collect_workflow_info.outputs.is_dev_branch != 'true'
         env:
           SMTP_SERVER: ${{ secrets.MAIL_SERVER || 'smtp.gmail.com' }}
           SMTP_PORT: ${{ secrets.MAIL_PORT || '587' }}
@@ -1112,7 +1312,11 @@ jobs:
       - name: Email notification status
         if: always()
         run: |
-          if [ "${{ steps.send_email.outputs.email_sent }}" = "true" ]; then
+          # Check if this was a dev branch run
+          if [[ "${{ needs.collect_workflow_info.outputs.is_dev_branch }}" == "true" ]]; then
+            echo "📧 Email notification skipped - dev branch validation mode"
+            echo "Report is available in artifacts for review"
+          elif [ "${{ steps.send_email.outputs.email_sent }}" = "true" ]; then
             echo "✅ Email notification sent successfully"
           else
             echo "⚠️ Email notification was not sent"

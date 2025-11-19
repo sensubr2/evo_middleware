@@ -93,7 +93,7 @@ class PRAnalysisAgent:
                 if not items:
                     break
                 for item in items:
-                    # The search API returns less detail than the pulls API, so fetch full PR details if needed
+                    # Use data from search API directly when possible to avoid extra API calls
                     pr_number = item["number"]
                     pr_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/pulls/{pr_number}"
                     try:
@@ -106,6 +106,26 @@ class PRAnalysisAgent:
                             merged_at = merged_at.replace(tzinfo=pytz.UTC).astimezone(pytz.timezone('Asia/Kolkata'))
                             if start_time <= merged_at <= end_time:
                                 all_prs.append(pr)
+                    except requests.exceptions.HTTPError as e:
+                        if e.response.status_code == 403:
+                            print(f"Rate limit or permission error for PR #{pr_number}. Skipping and using search data.")
+                            # Use search API data as fallback when we can't get full PR details
+                            # This is less detailed but allows the analysis to continue
+                            fallback_pr = {
+                                "number": pr_number,
+                                "title": item.get("title", ""),
+                                "user": item.get("user", {}),
+                                "created_at": item.get("created_at", ""),
+                                "updated_at": item.get("updated_at", ""),
+                                "merged_at": item.get("closed_at", ""),  # Search API doesn't have merged_at, use closed_at
+                                "body": item.get("body", ""),
+                                "html_url": item.get("html_url", ""),
+                                "labels": item.get("labels", []),
+                            }
+                            all_prs.append(fallback_pr)
+                        else:
+                            print(f"HTTP error fetching PR details for PR #{pr_number}: {e}")
+                        continue
                     except requests.exceptions.RequestException as e:
                         print(f"Error fetching PR details for PR #{pr_number}: {e}")
                         continue
