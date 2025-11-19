@@ -18,16 +18,7 @@ jobs:
       token_username: infinite-dth.gen
       language: javascript
       bd_extra_commands: |
-        --detect.excluded.directories=\
-          deps,\
-          core/cloudlogger/code/Server/deps,\
-          core/MH_BINXML,\
-          engine/MH_NOTIFICATION_SERVICES/xmppserver/,\
-          engine/MH_NOTIFICATION_SERVICES/RNC/src/xcl/libstrophe/,\
-          engine/AppManager/CMAF_TESTSUITE,\
-          core/ams/QC,\
-          core/Graphics/libShared/png-1.6.0,\
-          player/abr_legacy/test
+        --detect.excluded.directories=deps,core/cloudlogger/code/Server/deps,core/MH_BINXML,engine/MH_NOTIFICATION_SERVICES/xmppserver/,engine/MH_NOTIFICATION_SERVICES/RNC/src/xcl/libstrophe/,engine/AppManager/CMAF_TESTSUITE/,core/ams/QC,core/Graphics/libShared/png-1.6.0/,player/abr_legacy/test/
         --detect.excluded.directories.search.depth=10
         --detect.blackduck.signature.scanner.snippet.matching='SNIPPET_MATCHING'
       bd_search_depth: 10
