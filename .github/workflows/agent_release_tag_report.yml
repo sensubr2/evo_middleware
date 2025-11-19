@@ -214,18 +214,7 @@ jobs:
           # Run Doc Agent verification for 1 day period (default for daily run)
           python3 .github/scripts/analyze_merged_prs.py --period "1day"
 
-      - name: Display Documentation Summary
-        if: always()
-        run: |
-          echo "## 📚 Documentation Verification Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          
-          if [ -f .github/nightly_analysis/doc_summary_*.md ]; then
-            cat .github/nightly_analysis/doc_summary_*.md >> $GITHUB_STEP_SUMMARY
-          else
-            echo "No documentation report generated" >> $GITHUB_STEP_SUMMARY
-          fi
-          echo "" >> $GITHUB_STEP_SUMMARY
+      # Documentation summary display removed - report is available in artifacts
 
       - name: Upload Documentation Report
         uses: actions/upload-artifact@v4
@@ -465,7 +454,7 @@ jobs:
 
   # Download and process L3 Daily Run results
   l3_daily_summary:
-    name: L3 Daily Run Summary
+    name: L3 Daily Run Summary (1 day)
     needs: [collect_workflow_info]
     runs-on: ubuntu-latest
     if: always()
@@ -528,8 +517,12 @@ jobs:
           echo "## 🧪 L3 Daily Run Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
-          if [ -f agent_reports/l3_daily/*.md ]; then
-            echo "L3 Daily Run results available" >> $GITHUB_STEP_SUMMARY
+          # Check if we have CSV files to generate consolidated summary
+          if [ -n "$(ls -A agent_reports/l3_daily/*.csv 2>/dev/null)" ]; then
+            # Generate the consolidated summary using the same script as L3_DailyRun
+            python3 .github/scripts/consolidate_reports.py agent_reports/l3_daily >> $GITHUB_STEP_SUMMARY
+          elif [ -n "$(ls -A agent_reports/l3_daily/*.md 2>/dev/null)" ]; then
+            echo "L3 Daily Run results available in artifacts" >> $GITHUB_STEP_SUMMARY
           else
             echo "No L3 Daily Run results found" >> $GITHUB_STEP_SUMMARY
           fi

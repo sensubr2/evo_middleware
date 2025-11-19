@@ -657,18 +657,8 @@ if __name__ == '__main__':
     print(f"**Date:** {datetime.now().strftime('%Y-%m-%d')}\n")
     print("\n---\n")
     
-    # L3 Failure Analysis Section (moved before L3 Daily Test Results)
-    print("### 📈 L3 Failure Analysis (6-Day Trend)\n")
-    print(parse_l3_failure_report_markdown())
-    if l3_report_run_id:
-        print(f"[View full L3 analysis workflow run]({github_server_url}/{github_repository}/actions/runs/{l3_report_run_id})\n")
-    print("\n---\n")
-    
-    # L3 Daily Run Section
-    print("### 🧪 L3 Daily Test Results\n")
-    print(parse_l3_daily_results_markdown())
-    if l3_run_id:
-        print(f"[View full L3 Daily workflow run]({github_server_url}/{github_repository}/actions/runs/{l3_run_id})\n")
-    print("\n---\n")
+    # Note: L3 sections removed as they are displayed in separate jobs
+    # - L3 Failure Analysis (6-Day Trend) - displayed in l3_failure_analysis job
+    # - L3 Daily Test Results - displayed in l3_daily_summary job
     
     print("📦 **Full consolidated report available in workflow artifacts**\n")

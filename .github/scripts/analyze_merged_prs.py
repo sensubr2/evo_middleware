@@ -1193,12 +1193,13 @@ Please review and update the placeholder documentation files:
                                 print(f"    - {issue['message']}")
                             l1_l3_issues.append(doc_result)
                             
-                            # Create documentation PR for missing docs
-                            if any(issue['type'] == 'missing_docs' for issue in doc_result['issues']):
-                                print(f"  📝 Creating documentation PR...")
-                                doc_pr_url = self.create_documentation_pr(pr, categories, doc_result)
-                                if doc_pr_url:
-                                    pr_data['doc_pr_link'] = doc_pr_url
+                            # Disabled: Create documentation PR for missing docs
+                            # This was creating duplicate PRs every time the workflow runs
+                            # if any(issue['type'] == 'missing_docs' for issue in doc_result['issues']):
+                            #     print(f"  📝 Creating documentation PR...")
+                            #     doc_pr_url = self.create_documentation_pr(pr, categories, doc_result)
+                            #     if doc_pr_url:
+                            #         pr_data['doc_pr_link'] = doc_pr_url
                         else:
                             print(f"  ✅ Documentation verified")
                     else:
