@@ -681,10 +681,6 @@ jobs:
           echo "✅ Artifacts reorganized for parse script"
           echo "Available reports:"
           find agent_reports -name "*.md" -o -name "*.csv" 2>/dev/null | head -30 || echo "No reports found"
-        run: |
-          mkdir -p agent_reports/l3_daily
-          mkdir -p agent_reports/l3_report
-          
       
       - name: Display agent reports in workflow summary
         if: always()
