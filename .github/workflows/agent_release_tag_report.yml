@@ -138,12 +138,11 @@ jobs:
           echo "l3_report_run_id=$L3_REPORT_RUN_ID" >> $GITHUB_OUTPUT
 
   # Run PR Analysis as part of this workflow
-  # Combined PR Analysis, Documentation Verification, and CodeQL Report Generation
-  pr_analysis_and_doc_generation:
-    name: PR Analysis, Doc Verification & CodeQL Report (1 day)
+  pr_analysis:
+    name: PR Analysis (1 day)
     runs-on:
       group: CICD
-    needs: [collect_workflow_info, check_codeql_changes]
+    needs: [collect_workflow_info]
     if: always()
     
     steps:
@@ -166,13 +165,94 @@ jobs:
           # Run PR Analysis for 1 day period (default for daily run)
           python3 .github/scripts/agent_pr_analysis.py --period "1day"
 
+      - name: Display PR Analysis Summary
+        if: always()
+        run: |
+          echo "## 📝 PR Analysis Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ -f .github/pr_analysis/pr_analysis_*.md ]; then
+            cat .github/pr_analysis/pr_analysis_*.md >> $GITHUB_STEP_SUMMARY
+          else
+            echo "No PR analysis report generated" >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload PR Analysis Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-analysis-report
+          path: .github/pr_analysis/
+          retention-days: 1
+
+  # Run Documentation Verification as separate job
+  doc_verification:
+    name: Documentation Verification (1 day)
+    runs-on:
+      group: CICD
+    needs: [collect_workflow_info]
+    if: always()
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GEN_PAT }}
+          
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install requests pytz
+
       - name: Run Documentation Verification
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           # Run Doc Agent verification for 1 day period (default for daily run)
           python3 .github/scripts/analyze_merged_prs.py --period "1day"
+
+      - name: Display Documentation Summary
+        if: always()
+        run: |
+          echo "## 📚 Documentation Verification Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ -f .github/nightly_analysis/doc_summary_*.md ]; then
+            cat .github/nightly_analysis/doc_summary_*.md >> $GITHUB_STEP_SUMMARY
+          else
+            echo "No documentation report generated" >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload Documentation Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: doc-generation-report
+          path: .github/nightly_analysis/
+          retention-days: 1
+
+  # Run CodeQL Report Generation as separate job
+  codeql_report_generation:
+    name: CodeQL Report Generation (1 day)
+    runs-on:
+      group: CICD
+    needs: [collect_workflow_info, check_codeql_changes]
+    if: always()
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GEN_PAT }}
+          
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install requests pytz
 
       - name: Generate CodeQL Alert Report
         env:
@@ -258,52 +338,18 @@ jobs:
           print(f"CodeQL report generated: {report_file}")
           EOF
 
-      - name: Display Report Summaries
+      - name: Display CodeQL Summary
         if: always()
         run: |
-          echo "## 📊 Report Generation Summary" >> $GITHUB_STEP_SUMMARY
+          echo "## 🔒 CodeQL Security Analysis Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
-          # Display PR Analysis Summary
-          echo "### 📝 PR Analysis Summary" >> $GITHUB_STEP_SUMMARY
-          if [ -f .github/pr_analysis/pr_analysis_*.md ]; then
-            cat .github/pr_analysis/pr_analysis_*.md >> $GITHUB_STEP_SUMMARY
-          else
-            echo "No PR analysis report generated" >> $GITHUB_STEP_SUMMARY
-          fi
-          echo "" >> $GITHUB_STEP_SUMMARY
-          
-          # Display Doc Generation Summary
-          echo "### 📚 Documentation Verification Summary" >> $GITHUB_STEP_SUMMARY
-          if [ -f .github/nightly_analysis/doc_summary_*.md ]; then
-            cat .github/nightly_analysis/doc_summary_*.md >> $GITHUB_STEP_SUMMARY
-          else
-            echo "No documentation report generated" >> $GITHUB_STEP_SUMMARY
-          fi
-          echo "" >> $GITHUB_STEP_SUMMARY
-          
-          # Display CodeQL Summary
-          echo "### 🔒 CodeQL Security Analysis Summary" >> $GITHUB_STEP_SUMMARY
           if [ -f .github/nightly_analysis/codeql_report_*.md ]; then
             cat .github/nightly_analysis/codeql_report_*.md >> $GITHUB_STEP_SUMMARY
           else
             echo "No CodeQL report generated" >> $GITHUB_STEP_SUMMARY
           fi
           echo "" >> $GITHUB_STEP_SUMMARY
-
-      - name: Upload PR Analysis Report
-        uses: actions/upload-artifact@v4
-        with:
-          name: pr-analysis-report
-          path: .github/pr_analysis/
-          retention-days: 1
-
-      - name: Upload Documentation Report
-        uses: actions/upload-artifact@v4
-        with:
-          name: doc-generation-report
-          path: .github/nightly_analysis/
-          retention-days: 1
 
       - name: Upload CodeQL Report
         uses: actions/upload-artifact@v4
@@ -417,9 +463,10 @@ jobs:
           retention-days: 30
 
 
-  l3_summary_and_report:
-    name: L3 Summary and Consolidated Report
-    needs: [collect_workflow_info, pr_analysis_and_doc_generation, check_codeql_changes]
+  # Download and process L3 Daily Run results
+  l3_daily_summary:
+    name: L3 Daily Run Summary
+    needs: [collect_workflow_info]
     runs-on: ubuntu-latest
     if: always()
     
@@ -437,65 +484,207 @@ jobs:
           python3 -m pip install --upgrade pip
           pip install requests pandas tabulate
       
-      - name: Download PR/Doc/CodeQL artifacts from current workflow
-        uses: actions/download-artifact@v4
-        with:
-          path: agent_reports
-          pattern: '{pr-analysis-report,doc-generation-report,codeql-report}'
-      
-      - name: Download L3 workflow artifacts from overnight runs
-        id: download_l3_artifacts
+      - name: Download L3 Daily Run artifacts
         env:
           GH_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
           mkdir -p agent_reports/l3_daily
-          mkdir -p agent_reports/l3_report
           
           L3_RUN_ID="${{ needs.collect_workflow_info.outputs.l3_run_id }}"
+          
+          if [ -z "$L3_RUN_ID" ] || [ "$L3_RUN_ID" = "null" ] || [ "$L3_RUN_ID" = "" ]; then
+            echo "⚠️ No L3 Daily Run ID available, skipping artifact download"
+            echo "This is expected for dev branch runs or if L3 hasn't run yet"
+            exit 0
+          fi
+          
+          echo "Downloading artifacts for L3_DailyRun (Run ID: $L3_RUN_ID)"
+          
+          # List artifacts for this run
+          ARTIFACTS=$(gh api "/repos/${{ github.repository }}/actions/runs/$L3_RUN_ID/artifacts" --jq '.artifacts[] | "\(.id):\(.name)"')
+          
+          if [ -z "$ARTIFACTS" ]; then
+            echo "No artifacts found for L3_DailyRun"
+            exit 0
+          fi
+          
+          # Download each artifact
+          echo "$ARTIFACTS" | while IFS=: read -r ARTIFACT_ID ARTIFACT_NAME; do
+            echo "  Downloading artifact: $ARTIFACT_NAME (ID: $ARTIFACT_ID)"
+            gh api "/repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID/zip" > "agent_reports/l3_daily/${ARTIFACT_NAME}.zip" || true
+            
+            # Extract if it's a zip file
+            if [ -f "agent_reports/l3_daily/${ARTIFACT_NAME}.zip" ]; then
+              cd agent_reports/l3_daily && unzip -q -o "${ARTIFACT_NAME}.zip" && rm "${ARTIFACT_NAME}.zip" && cd ../..
+            fi
+          done
+          
+          echo "✅ L3 Daily artifacts downloaded"
+          find agent_reports/l3_daily -type f -name "*.md" -o -name "*.csv" 2>/dev/null || echo "No reports found"
+      
+      - name: Display L3 Daily Summary
+        if: always()
+        run: |
+          echo "## 🧪 L3 Daily Run Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ -f agent_reports/l3_daily/*.md ]; then
+            echo "L3 Daily Run results available" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "No L3 Daily Run results found" >> $GITHUB_STEP_SUMMARY
+          fi
+      
+      - name: Upload L3 Daily artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: l3-daily-summary
+          path: agent_reports/l3_daily/
+          retention-days: 7
+
+  # Download and process L3 Failure Analysis
+  l3_failure_analysis:
+    name: L3 Failure Trend Analysis
+    needs: [collect_workflow_info]
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+      
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install requests pandas tabulate
+      
+      - name: Download L3 Failure Analysis artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GEN_PAT }}
+        run: |
+          mkdir -p agent_reports/l3_report
+          
           L3_REPORT_RUN_ID="${{ needs.collect_workflow_info.outputs.l3_report_run_id }}"
           
-          # Function to download artifacts from a workflow run
-          download_artifacts() {
-            RUN_ID=$1
-            AGENT_NAME=$2
+          if [ -z "$L3_REPORT_RUN_ID" ] || [ "$L3_REPORT_RUN_ID" = "null" ] || [ "$L3_REPORT_RUN_ID" = "" ]; then
+            echo "⚠️ No L3 Report Run ID available, skipping artifact download"
+            echo "This is expected for dev branch runs or if L3 report hasn't run yet"
+            exit 0
+          fi
+          
+          echo "Downloading artifacts for agent_evpl3_reportcheck (Run ID: $L3_REPORT_RUN_ID)"
+          
+          # List artifacts for this run
+          ARTIFACTS=$(gh api "/repos/${{ github.repository }}/actions/runs/$L3_REPORT_RUN_ID/artifacts" --jq '.artifacts[] | "\(.id):\(.name)"')
+          
+          if [ -z "$ARTIFACTS" ]; then
+            echo "No artifacts found for agent_evpl3_reportcheck"
+            exit 0
+          fi
+          
+          # Download each artifact
+          echo "$ARTIFACTS" | while IFS=: read -r ARTIFACT_ID ARTIFACT_NAME; do
+            echo "  Downloading artifact: $ARTIFACT_NAME (ID: $ARTIFACT_ID)"
+            gh api "/repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID/zip" > "agent_reports/l3_report/${ARTIFACT_NAME}.zip" || true
             
-            if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ] || [ "$RUN_ID" = "" ]; then
-              echo "No run ID for $AGENT_NAME, skipping artifact download"
-              return
+            # Extract if it's a zip file
+            if [ -f "agent_reports/l3_report/${ARTIFACT_NAME}.zip" ]; then
+              cd agent_reports/l3_report && unzip -q -o "${ARTIFACT_NAME}.zip" && rm "${ARTIFACT_NAME}.zip" && cd ../..
             fi
-            
-            echo "Downloading artifacts for $AGENT_NAME (Run ID: $RUN_ID)"
-            
-            # List artifacts for this run
-            ARTIFACTS=$(gh api "/repos/${{ github.repository }}/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[] | "\(.id):\(.name)"')
-            
-            if [ -z "$ARTIFACTS" ]; then
-              echo "No artifacts found for $AGENT_NAME"
-              return
-            fi
-            
-            # Download each artifact
-            echo "$ARTIFACTS" | while IFS=: read -r ARTIFACT_ID ARTIFACT_NAME; do
-              echo "  Downloading artifact: $ARTIFACT_NAME (ID: $ARTIFACT_ID)"
-              mkdir -p "agent_reports/${AGENT_NAME}"
-              gh api "/repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID/zip" > "agent_reports/${AGENT_NAME}/${ARTIFACT_NAME}.zip" || true
-              
-              # Extract if it's a zip file
-              if [ -f "agent_reports/${AGENT_NAME}/${ARTIFACT_NAME}.zip" ]; then
-                cd "agent_reports/${AGENT_NAME}" && unzip -q -o "${ARTIFACT_NAME}.zip" && rm "${ARTIFACT_NAME}.zip" && cd ../..
-              fi
-            done
-          }
+          done
           
-          # Download L3 artifacts (still from overnight runs)
-          download_artifacts "$L3_REPORT_RUN_ID" "l3_report"
-          download_artifacts "$L3_RUN_ID" "l3_daily"
+          echo "✅ L3 Failure Analysis artifacts downloaded"
+          find agent_reports/l3_report -type f -name "*.md" 2>/dev/null || echo "No reports found"
+      
+      - name: Display L3 Failure Analysis Summary
+        if: always()
+        run: |
+          echo "## 📈 L3 Failure Trend Analysis Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
           
-          echo "✅ L3 artifacts downloaded"
+          if [ -f agent_reports/l3_report/*.md ]; then
+            echo "L3 Failure Analysis results available" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "No L3 Failure Analysis results found" >> $GITHUB_STEP_SUMMARY
+          fi
+      
+      - name: Upload L3 Failure Analysis artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: l3-failure-analysis
+          path: agent_reports/l3_report/
+          retention-days: 7
+
+  # Consolidated report generation and email sending
+  release_tag_report:
+    name: Release Tag Report
+    needs: [collect_workflow_info, pr_analysis, doc_verification, codeql_report_generation, l3_daily_summary, l3_failure_analysis, check_codeql_changes]
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+      
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install requests pandas tabulate
+      
+      - name: Download all artifacts from current workflow
+        uses: actions/download-artifact@v4
+        with:
+          path: agent_reports
+      
+      - name: Reorganize artifacts for parse script
+        run: |
+          # Reorganize artifacts to match expected paths for parse_agent_reports.py
+          # The download-artifact@v4 creates directories named after the artifact names
+          # But the parse script expects specific directory names
           
-          # List what we have
-          echo "Downloaded reports:"
-          find agent_reports -type f -name "*.md" -o -name "*.csv" 2>/dev/null || echo "No reports found"
+          if [ -d "agent_reports/pr-analysis-report" ]; then
+            mkdir -p agent_reports/pr_analysis
+            cp -r agent_reports/pr-analysis-report/* agent_reports/pr_analysis/ 2>/dev/null || true
+          fi
+          
+          if [ -d "agent_reports/codeql-report" ]; then
+            mkdir -p agent_reports/codeql
+            cp -r agent_reports/codeql-report/* agent_reports/codeql/ 2>/dev/null || true
+          fi
+          
+          if [ -d "agent_reports/doc-generation-report" ]; then
+            mkdir -p agent_reports/doc_generation
+            cp -r agent_reports/doc-generation-report/* agent_reports/doc_generation/ 2>/dev/null || true
+          fi
+          
+          if [ -d "agent_reports/l3-daily-summary" ]; then
+            mkdir -p agent_reports/l3_daily
+            cp -r agent_reports/l3-daily-summary/* agent_reports/l3_daily/ 2>/dev/null || true
+          fi
+          
+          if [ -d "agent_reports/l3-failure-analysis" ]; then
+            mkdir -p agent_reports/l3_report
+            cp -r agent_reports/l3-failure-analysis/* agent_reports/l3_report/ 2>/dev/null || true
+          fi
+          
+          echo "✅ Artifacts reorganized for parse script"
+          echo "Available reports:"
+          find agent_reports -name "*.md" -o -name "*.csv" 2>/dev/null | head -30 || echo "No reports found"
+        run: |
+          mkdir -p agent_reports/l3_daily
+          mkdir -p agent_reports/l3_report
+          
       
       - name: Display agent reports in workflow summary
         if: always()
@@ -689,187 +878,8 @@ jobs:
             </div>
           EOF
           
-          # Add workflow summaries
-          python3 << 'PYTHON_EOF'
-          import json
-          import os
-          from datetime import datetime
-          
-          def parse_workflow_summary(workflow_file):
-              try:
-                  with open(workflow_file, 'r') as f:
-                      data = json.load(f)
-                  
-                  if data.get('status') == 'not_found':
-                      return {
-                          'name': data.get('workflow', 'Unknown'),
-                          'status': 'Not Found',
-                          'conclusion': 'N/A',
-                          'url': '#',
-                          'duration': 'N/A'
-                      }
-                  
-                  if data.get('status') == 'error':
-                      return {
-                          'name': data.get('workflow', 'Unknown'),
-                          'status': 'Error',
-                          'conclusion': 'Error',
-                          'url': '#',
-                          'duration': 'N/A'
-                      }
-                  
-                  # Calculate duration
-                  created_at = datetime.fromisoformat(data['created_at'].replace('Z', '+00:00'))
-                  updated_at = datetime.fromisoformat(data['updated_at'].replace('Z', '+00:00'))
-                  duration = updated_at - created_at
-                  duration_str = f"{duration.seconds // 60} min {duration.seconds % 60} sec"
-                  
-                  return {
-                      'name': data['name'],
-                      'status': data['status'],
-                      'conclusion': data.get('conclusion', 'N/A'),
-                      'url': data['html_url'],
-                      'duration': duration_str
-                  }
-              except Exception as e:
-                  print(f"Error parsing {workflow_file}: {e}")
-                  return None
-          
-          # Parse all workflow summaries
-          workflows = []
-          for filename in sorted(os.listdir('summaries')):
-              if filename.endswith('.json'):
-                  filepath = os.path.join('summaries', filename)
-                  summary = parse_workflow_summary(filepath)
-                  if summary:
-                      workflows.append(summary)
-          
-          # Generate HTML table
-          html = """
-            <div class="section">
-              <h2>📊 Workflow Execution Status</h2>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Workflow</th>
-                    <th>Status</th>
-                    <th>Conclusion</th>
-                    <th>Duration</th>
-                    <th>Link</th>
-                  </tr>
-                </thead>
-                <tbody>
-          """
-          
-          for wf in workflows:
-              status_class = 'status-success' if wf['conclusion'] == 'success' else 'status-failure' if wf['conclusion'] in ['failure', 'cancelled'] else 'status-pending'
-              html += f"""
-                  <tr>
-                    <td><strong>{wf['name']}</strong></td>
-                    <td class="{status_class}">{wf['status'].upper()}</td>
-                    <td class="{status_class}">{wf['conclusion'].upper()}</td>
-                    <td>{wf['duration']}</td>
-                    <td><a href="{wf['url']}" target="_blank">View Run</a></td>
-                  </tr>
-              """
-          
-          html += """
-                </tbody>
-              </table>
-            </div>
-          """
-          
-          print(html)
-          PYTHON_EOF
-          
-          python3 -c "
-          import json
-          import os
-          
-          def parse_workflow_summary(workflow_file):
-              try:
-                  with open(workflow_file, 'r') as f:
-                      data = json.load(f)
-                  
-                  if data.get('status') == 'not_found':
-                      return {
-                          'name': data.get('workflow', 'Unknown'),
-                          'status': 'Not Found',
-                          'conclusion': 'N/A',
-                          'url': '#',
-                          'duration': 'N/A'
-                      }
-                  
-                  if data.get('status') == 'error':
-                      return {
-                          'name': data.get('workflow', 'Unknown'),
-                          'status': 'Error',
-                          'conclusion': 'Error',
-                          'url': '#',
-                          'duration': 'N/A'
-                      }
-                  
-                  from datetime import datetime
-                  created_at = datetime.fromisoformat(data['created_at'].replace('Z', '+00:00'))
-                  updated_at = datetime.fromisoformat(data['updated_at'].replace('Z', '+00:00'))
-                  duration = updated_at - created_at
-                  duration_str = f'{duration.seconds // 60} min {duration.seconds % 60} sec'
-                  
-                  return {
-                      'name': data['name'],
-                      'status': data['status'],
-                      'conclusion': data.get('conclusion', 'N/A'),
-                      'url': data['html_url'],
-                      'duration': duration_str
-                  }
-              except Exception as e:
-                  print(f'Error parsing {workflow_file}: {e}')
-                  return None
-          
-          workflows = []
-          for filename in sorted(os.listdir('summaries')):
-              if filename.endswith('.json'):
-                  filepath = os.path.join('summaries', filename)
-                  summary = parse_workflow_summary(filepath)
-                  if summary:
-                      workflows.append(summary)
-          
-          html = '''
-            <div class=\"section\">
-              <h2>📊 Workflow Execution Status</h2>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Workflow</th>
-                    <th>Status</th>
-                    <th>Conclusion</th>
-                    <th>Duration</th>
-                    <th>Link</th>
-                  </tr>
-                </thead>
-                <tbody>
-          '''
-          
-          for wf in workflows:
-              status_class = 'status-success' if wf['conclusion'] == 'success' else 'status-failure' if wf['conclusion'] in ['failure', 'cancelled'] else 'status-pending'
-              html += f'''
-                  <tr>
-                    <td><strong>{wf['name']}</strong></td>
-                    <td class=\"{status_class}\">{wf['status'].upper()}</td>
-                    <td class=\"{status_class}\">{wf['conclusion'].upper()}</td>
-                    <td>{wf['duration']}</td>
-                    <td><a href=\"{wf['url']}\" target=\"_blank\">View Run</a></td>
-                  </tr>
-              '''
-          
-          html += '''
-                </tbody>
-              </table>
-            </div>
-          '''
-          
-          print(html)
-          " >> "$REPORT_HTML"
+          # Use parse_agent_reports.py to add agent report sections
+          python3 .github/scripts/parse_agent_reports.py >> "$REPORT_HTML"
           
           # Add Agent Workflow Flow Diagram
           cat >> "$REPORT_HTML" << 'EOF'
@@ -936,184 +946,8 @@ jobs:
               </div>
           EOF
           
-          # Generate executive summary from workflow data
-          python3 -c "
-          import json
-          import os
-          from datetime import datetime
-          
-          def parse_workflow_summary(workflow_file):
-              try:
-                  with open(workflow_file, 'r') as f:
-                      data = json.load(f)
-                  
-                  if data.get('status') == 'not_found':
-                      return {
-                          'name': data.get('workflow', 'Unknown'),
-                          'status': 'Not Found',
-                          'conclusion': 'N/A',
-                          'url': '#',
-                          'duration': 'N/A',
-                          'created_at': None,
-                          'updated_at': None
-                      }
-                  
-                  if data.get('status') == 'error':
-                      return {
-                          'name': data.get('workflow', 'Unknown'),
-                          'status': 'Error',
-                          'conclusion': 'Error',
-                          'url': '#',
-                          'duration': 'N/A',
-                          'created_at': None,
-                          'updated_at': None
-                      }
-                  
-                  created_at = datetime.fromisoformat(data['created_at'].replace('Z', '+00:00'))
-                  updated_at = datetime.fromisoformat(data['updated_at'].replace('Z', '+00:00'))
-                  duration = updated_at - created_at
-                  duration_str = f'{duration.seconds // 60} min {duration.seconds % 60} sec'
-                  
-                  return {
-                      'name': data['name'],
-                      'status': data['status'],
-                      'conclusion': data.get('conclusion', 'N/A'),
-                      'url': data['html_url'],
-                      'duration': duration_str,
-                      'created_at': created_at,
-                      'updated_at': updated_at
-                  }
-              except Exception as e:
-                  print(f'Error parsing {workflow_file}: {e}')
-                  return None
-          
-          workflows = []
-          for filename in sorted(os.listdir('summaries')):
-              if filename.endswith('.json'):
-                  filepath = os.path.join('summaries', filename)
-                  summary = parse_workflow_summary(filepath)
-                  if summary:
-                      workflows.append(summary)
-          
-          total_workflows = len(workflows)
-          successful = sum(1 for w in workflows if w['conclusion'] == 'success')
-          failed = sum(1 for w in workflows if w['conclusion'] in ['failure', 'cancelled'])
-          pending = sum(1 for w in workflows if w['conclusion'] == 'N/A' or w['status'] != 'completed')
-          
-          html = f'''
-              <div class=\"workflow-item\">
-                <h4 style=\"margin-top: 0;\">📊 Overall Status</h4>
-                <table style=\"width: 100%; margin: 10px 0;\">
-                  <tr>
-                    <td><strong>Total Workflows:</strong></td>
-                    <td>{total_workflows}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Successful:</strong></td>
-                    <td class=\"status-success\">{successful}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Failed:</strong></td>
-                    <td class=\"status-failure\">{failed}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Pending/Unknown:</strong></td>
-                    <td class=\"status-pending\">{pending}</td>
-                  </tr>
-                </table>
-              </div>
-              
-              <div class=\"workflow-item\">
-                <h4 style=\"margin-top: 0;\">🎯 Key Highlights</h4>
-                <ul>
-          '''
-          
-          if successful == total_workflows:
-              html += '<li>✅ All overnight agent workflows completed successfully</li>'
-          elif failed > 0:
-              html += f'<li>⚠️ {failed} workflow(s) failed - immediate attention required</li>'
-          
-          l3_workflow = next((w for w in workflows if 'L3_DailyRun' in w['name']), None)
-          if l3_workflow:
-              if l3_workflow['conclusion'] == 'success':
-                  html += f'<li>✅ L3 integration tests passed (Duration: {l3_workflow[\"duration\"]})</li>'
-              else:
-                  html += f'<li>❌ L3 integration tests {l3_workflow[\"conclusion\"]} - review required</li>'
-          
-          codeql_workflow = next((w for w in workflows if 'codeQL' in w['name']), None)
-          if codeql_workflow:
-              if codeql_workflow['conclusion'] == 'success':
-                  html += '<li>🔒 Security scanning completed - check report for findings</li>'
-              else:
-                  html += f'<li>⚠️ Security scanning {codeql_workflow[\"conclusion\"]}</li>'
-          
-          doc_workflow = next((w for w in workflows if 'doc_generation' in w['name']), None)
-          if doc_workflow:
-              if doc_workflow['conclusion'] == 'success':
-                  html += '<li>📚 Documentation verification completed</li>'
-              else:
-                  html += f'<li>⚠️ Documentation verification {doc_workflow[\"conclusion\"]}</li>'
-          
-          pr_workflow = next((w for w in workflows if 'pr_analysis' in w['name']), None)
-          if pr_workflow:
-              if pr_workflow['conclusion'] == 'success':
-                  html += '<li>📝 PR analysis completed - review merged changes</li>'
-              else:
-                  html += f'<li>⚠️ PR analysis {pr_workflow[\"conclusion\"]}</li>'
-          
-          l3_report_workflow = next((w for w in workflows if 'evpl3_reportcheck' in w['name']), None)
-          if l3_report_workflow:
-              if l3_report_workflow['conclusion'] == 'success':
-                  html += '<li>📈 L3 failure trend analysis completed - check for patterns</li>'
-              else:
-                  html += f'<li>⚠️ L3 failure trend analysis {l3_report_workflow[\"conclusion\"]}</li>'
-          
-          html += '''
-                </ul>
-              </div>
-              
-              <div class=\"workflow-item\">
-                <h4 style=\"margin-top: 0;\">🎬 Recommended Actions</h4>
-                <ol>
-          '''
-          
-          if failed > 0:
-              html += '<li>Review failed workflow logs and take corrective action</li>'
-          
-          if l3_workflow and l3_workflow['conclusion'] != 'success':
-              html += '<li>Investigate L3 test failures - check failure trend analysis</li>'
-          
-          html += '''
-                  <li>Review detailed sections below for each workflow</li>
-                  <li>Check L3 failure trend analysis for patterns</li>
-                  <li>Review PR changes for potential issues</li>
-                  <li>Verify security alerts are addressed</li>
-                </ol>
-              </div>
-            </div>
-          '''
-          
-          print(html)
-          " >> "$REPORT_HTML"
-      
-      - name: Add agent-specific details to report
-        run: |
-          REPORT_HTML="consolidated_report_$(date +%Y-%m-%d).html"
-          
-          # Parse and add agent-specific details from downloaded artifacts
-          python3 .github/scripts/parse_agent_reports.py >> "$REPORT_HTML"
-          
-          # Add documentation and footer section
+          # Close the HTML document
           cat >> "$REPORT_HTML" << 'EOF'
-            
-            <div class="section">
-              <h2>📚 Documentation Generation</h2>
-              <div class="workflow-item">
-                <p><strong>Workflow:</strong> agent_doc_generation</p>
-                <p><strong>Purpose:</strong> Automated documentation updates</p>
-                <p>Documentation verification and generation for recent changes.</p>
-              </div>
-            </div>
             
             <div class="footer">
               <p>Generated by Agent Release Tag Workflow</p>

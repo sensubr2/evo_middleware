@@ -106,6 +106,55 @@ def parse_codeql_report():
     except Exception as e:
         return f'<p>Error parsing CodeQL report: {str(e)}</p>'
 
+def parse_doc_verification_report():
+    """Extract key information from documentation verification report"""
+    doc_files = list(Path('agent_reports/doc_generation').glob('**/doc_summary_*.md'))
+    if not doc_files:
+        return "<p>No documentation verification report found</p>"
+    
+    report_file = max(doc_files, key=os.path.getmtime)
+    
+    try:
+        with open(report_file, 'r') as f:
+            content = f.read()
+        
+        html = '<div class="workflow-item">'
+        html += '<p><strong>Workflow:</strong> agent_doc_generation</p>'
+        
+        # Extract PR counts
+        prs_analyzed_match = re.search(r'Total PRs analyzed:\*\*\s*(\d+)', content)
+        if prs_analyzed_match:
+            html += f'<p><strong>PRs Analyzed:</strong> {prs_analyzed_match.group(1)}</p>'
+        
+        # Extract issues count
+        issues_match = re.search(r'PRs with.*?issues:\*\*\s*(\d+)', content)
+        if issues_match:
+            issues_count = int(issues_match.group(1))
+            if issues_count > 0:
+                html += f'<p><strong>PRs Needing Attention:</strong> <span class="status-failure">{issues_count}</span></p>'
+            else:
+                html += f'<p><strong>PRs Needing Attention:</strong> <span class="status-success">0</span></p>'
+        
+        # Extract verified count
+        verified_match = re.search(r'PRs verified:\*\*\s*(\d+)', content)
+        if verified_match:
+            html += f'<p><strong>PRs Verified:</strong> <span class="status-success">{verified_match.group(1)}</span></p>'
+        
+        # Check for action required message
+        if '⚠️  ACTION REQUIRED' in content or 'ACTION REQUIRED' in content:
+            action_match = re.search(r'(\d+)\s+PR\(s\)\s+need documentation attention', content)
+            if action_match:
+                html += f'<p><strong>⚠️ Action Required:</strong> {action_match.group(1)} PR(s) need documentation attention</p>'
+        
+        # Check for success message
+        if '✅ All PRs have proper documentation' in content:
+            html += '<p class="status-success">✅ All PRs have proper documentation</p>'
+        
+        html += '</div>'
+        return html
+    except Exception as e:
+        return f'<p>Error parsing documentation report: {str(e)}</p>'
+
 def parse_l3_failure_report():
     """Extract key information from L3 failure analysis"""
     l3_files = list(Path('agent_reports/l3_report').glob('**/l3_failure_report_*.md'))
@@ -255,6 +304,13 @@ if __name__ == '__main__':
       <h2>📝 PR Analysis Summary</h2>
 ''')
     print(parse_pr_analysis_report())
+    print('''
+    </div>
+    
+    <div class="section">
+      <h2>📚 Documentation Verification</h2>
+''')
+    print(parse_doc_verification_report())
     print('''
     </div>
     
