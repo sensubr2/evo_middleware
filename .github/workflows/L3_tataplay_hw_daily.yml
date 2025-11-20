@@ -217,6 +217,14 @@ jobs:
             test_pass=$((total_case - test_fail))
           fi
 
+          # Extract failed test names if available
+          if [ -f "$BUILD_ID/DroidStreamFile.xml" ] && [ "$test_fail" != "-" ] && [ "$test_fail" -gt 0 ]; then
+            failure_details=$(grep -E '<TestCase.*Result="(Fail|Error)"' "$BUILD_ID/DroidStreamFile.xml" | \
+              sed -n 's/.*TestCaseName="\([^"]*\)".*/\1/p' | \
+              tr '\n' ';' | \
+              sed 's/;$//')
+          fi
+
           # Handle job failure - if build failed or job failed before tests, clear test results
           if [ "$JOB_STATUS" = "failure" ]; then
             if [ "$build_result" = "❌ Failed" ] || [ "$build_result" = "❓ Unknown" ]; then
@@ -249,7 +257,7 @@ jobs:
           # Create summary CSV in the format expected by consolidate_reports.py
           sudo -u evogen mkdir -p "$FILE_PATH/csv_summaries"
           sudo -u evogen bash -c "cat > '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'" << 'CSV_HEADER'
-          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %
+          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %,Failure Details
           CSV_HEADER
           
           # Process the result file we just created
@@ -269,11 +277,11 @@ jobs:
                   pass_pct="0.00"
                   fail_pct="0.00"
                 fi
-                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%,\"$details\"' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
               # Include rows where test failed without producing a report
               elif [[ "$test_status" == "❌ Failed" || "$test_status" == "❓ Unknown" ]]; then
                 # Mark as failed with no test data available
-                sudo -u evogen bash -c "echo '$project,$type,$name,$build,0,0,1,0.00%,100.00%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,0,0,1,0.00%,100.00%,\"$details\"' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
               fi
             done < "$FILE_PATH/result_${{ matrix.name }}.csv"
           fi

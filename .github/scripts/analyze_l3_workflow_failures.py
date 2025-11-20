@@ -2,7 +2,7 @@
 """
 Analyze L3 Workflow Failures with Test-Level Details
 
-This script analyzes the L3_DailyRun workflow runs for the last 6 days (latest + 5 previous days)
+This script analyzes the L3_DailyRun workflow runs for a configurable time period (minimum 5 days)
 and generates a failure report grouped by:
 1. Project (Tataplay, Bein, Beinc, Airtel)
 2. Target Type (HW, vSTB)
@@ -17,6 +17,8 @@ Features:
 
 Usage:
     python analyze_l3_workflow_failures.py [--token GITHUB_TOKEN] [--days DAYS]
+    
+    DAYS should be at least 5 for meaningful trend analysis (default: 10)
 """
 
 import argparse
@@ -38,7 +40,7 @@ import requests
 VSTB_TARGET_NAMES = ["zap", "pvr", "leo", "nova", "phoenix", "panna", "jupiter", "jade"]
 
 
-def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days: int = 6) -> Tuple[List[Dict], str, str]:
+def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days: int = 10) -> Tuple[List[Dict], str, str]:
     """
     Fetch L3_DailyRun workflow runs for the specified number of days.
     
@@ -47,7 +49,7 @@ def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days:
         repo: Repository name
         workflow_id: Workflow ID or filename
         token: GitHub API token
-        days: Number of days to look back (default: 6 - latest + 5 previous days)
+        days: Number of days to look back (default: 10 - minimum 5 recommended for trend analysis)
     
     Returns:
         Tuple of (workflow runs list, start_date string, end_date string)
@@ -247,6 +249,55 @@ def parse_csv_from_artifact(artifact_content: bytes, csv_filename: str) -> Optio
         return None
 
 
+def parse_all_csvs_from_artifact(artifact_content: bytes) -> List[Dict[str, str]]:
+    """
+    Parse ALL CSV files from artifact zip and combine them.
+    
+    Args:
+        artifact_content: Artifact zip file content as bytes
+    
+    Returns:
+        Combined list of dictionaries representing CSV rows from all CSV files
+    """
+    all_csv_data = []
+    try:
+        with zipfile.ZipFile(io.BytesIO(artifact_content)) as zf:
+            # Find all summary CSV files (excluding macOS metadata)
+            summary_matches = [f for f in zf.namelist() 
+                             if f.endswith('_summary.csv') and not f.startswith('__MACOSX')]
+            
+            if not summary_matches:
+                # Fallback to any CSV file
+                summary_matches = [f for f in zf.namelist() 
+                                 if f.endswith('.csv') and not f.startswith('__MACOSX')]
+            
+            if not summary_matches:
+                print(f"  Warning: No CSV files found in artifact", file=sys.stderr)
+                return []
+            
+            print(f"  Info: Found {len(summary_matches)} CSV file(s) in artifact", file=sys.stderr)
+            
+            # Parse each CSV file
+            for csv_file in summary_matches:
+                try:
+                    print(f"    Parsing: {os.path.basename(csv_file)}", file=sys.stderr)
+                    with zf.open(csv_file) as f:
+                        content = f.read().decode('utf-8')
+                        reader = csv.DictReader(io.StringIO(content))
+                        csv_rows = list(reader)
+                        all_csv_data.extend(csv_rows)
+                        print(f"      Added {len(csv_rows)} row(s)", file=sys.stderr)
+                except Exception as e:
+                    print(f"  Warning: Could not parse CSV file '{csv_file}': {e}", file=sys.stderr)
+                    continue
+                    
+    except Exception as e:
+        print(f"  Warning: Could not process artifact: {e}", file=sys.stderr)
+        return []
+    
+    return all_csv_data
+
+
 def extract_project_and_target(job_name: str) -> Tuple[str, str]:
     """
     Extract project name and target type from job name.
@@ -304,6 +355,10 @@ def parse_test_failures_from_csv(csv_data: List[Dict[str, str]]) -> Dict[str, Di
         print("  Warning: Empty CSV data provided to parse_test_failures_from_csv", file=sys.stderr)
         return test_info
     
+    # Debug: Print CSV columns from first row
+    if csv_data:
+        print(f"  Debug: CSV columns found: {list(csv_data[0].keys())}", file=sys.stderr)
+    
     for row in csv_data:
         target_name = row.get('Target Name', '')
         if not target_name:
@@ -313,9 +368,17 @@ def parse_test_failures_from_csv(csv_data: List[Dict[str, str]]) -> Dict[str, Di
         # Note: 'Build failed' and 'Cancelled' are excluded as they represent
         # infrastructure/workflow failures rather than test failures
         failure_details = row.get('Failure Details', '')
-        if failure_details and failure_details not in ['-', 'N/A', 'nan', 'Build failed', 'Cancelled']:
+        
+        # Debug: Print failure details for targets with failures
+        failed_count = int(row.get('Failed', '0') or '0')
+        if failed_count > 0:
+            print(f"  Debug: Target '{target_name}' has {failed_count} failures, Failure Details: '{failure_details}'", file=sys.stderr)
+        
+        if failure_details and failure_details not in ['-', 'N/A', 'nan', 'Build failed', 'Cancelled', '']:
             # Parse semicolon-separated test failures
             failed_tests = [f.strip() for f in failure_details.split(';') if f.strip()]
+            if failed_tests:
+                print(f"  Debug: Parsed {len(failed_tests)} failed tests from '{target_name}': {failed_tests[:3]}...", file=sys.stderr)
         else:
             failed_tests = []
         
@@ -376,7 +439,8 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                 print(f"    Found artifact: {artifact['name']}")
                 artifact_content = download_artifact(artifact['archive_download_url'], token)
                 if artifact_content:
-                    csv_data = parse_csv_from_artifact(artifact_content, '_summary.csv')
+                    # Parse ALL CSV files from the artifact, not just one
+                    csv_data = parse_all_csvs_from_artifact(artifact_content)
                     if csv_data:
                         parsed_test_data = parse_test_failures_from_csv(csv_data)
                         test_data_by_target.update(parsed_test_data)
@@ -400,8 +464,13 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
             # Extract project and target type
             project, target_type = extract_project_and_target(job_name)
             
+            # Extract the target name from job name (last part after final "/")
+            # Job names are like "L3_Tataplay / HW / HW_PVRHD_Leo"
+            # Target names in CSV are like "HW_PVRHD_Leo"
+            target_name = job_name.split('/')[-1].strip() if '/' in job_name else job_name
+            
             # Get test info for this job if available
-            test_info = test_data_by_target.get(job_name, {})
+            test_info = test_data_by_target.get(target_name, {})
             
             # Record all runs (success and failure) for this job
             job_failures[job_name].append({
@@ -547,30 +616,83 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                     # Insufficient data - mark as intermittent with a flag
                     is_continuous = False
                 
+                # Build failure trend: ✓ for pass, ✗ for fail (latest to oldest)
+                # Get all runs for this target and check if this test failed in each
+                failure_run_dates = {f["run_date"] for f in failures}
+                all_runs = sorted(job_failures.get(target_name, []), key=lambda x: x["run_date"], reverse=True)
+                
+                trend_symbols = []
+                for run in all_runs:
+                    if run["run_date"] in failure_run_dates:
+                        trend_symbols.append("✗")
+                    else:
+                        trend_symbols.append("✓")
+                
+                failure_trend = " ".join(trend_symbols)
+                
                 test_analysis[project][target_name][test_name] = {
                     "failure_count": failure_count,
                     "total_runs": job_runs,
                     "failure_rate": test_failure_rate,
                     "is_continuous": is_continuous,
                     "insufficient_data": job_runs < min_runs_for_classification,
-                    "failures": failures
+                    "failures": failures,
+                    "failure_trend": failure_trend
                 }
     
-    # Print analysis summary
+    # Print analysis summary - Test-Level Only
     print(f"\n{'='*60}")
     print(f"Analysis Summary:")
     print(f"{'='*60}")
-    total_jobs_analyzed = sum(len(jobs) for targets in job_analysis.values() for jobs in targets.values())
-    print(f"Total unique jobs tracked: {len(job_failures)}")
-    print(f"Jobs with failures: {total_jobs_analyzed}")
     
-    projects_analyzed = list(job_analysis.keys())
-    print(f"Projects with failures: {', '.join(projects_analyzed) if projects_analyzed else 'None'}")
+    # Test-level failure summary
+    total_tests_tracked = sum(
+        sum(len(tests) for tests in targets.values())
+        for targets in test_analysis.values()
+    )
+    total_continuous_tests = sum(
+        sum(1 for test_info in tests.values() if test_info["is_continuous"])
+        for targets in test_analysis.values()
+        for tests in targets.values()
+    )
+    total_intermittent_tests = total_tests_tracked - total_continuous_tests
     
-    for project in projects_analyzed:
-        project_jobs = sum(len(jobs) for jobs in job_analysis[project].values())
-        print(f"  - {project}: {project_jobs} jobs with failures")
-    print(f"{'='*60}\n")
+    print(f"Test-level failures tracked: {total_tests_tracked} unique test failures across all targets")
+    print(f"  - Continuous test failures: {total_continuous_tests} (≥80% failure rate)")
+    print(f"  - Intermittent test failures: {total_intermittent_tests} (<80% failure rate)")
+    
+    if total_tests_tracked > 0:
+        print(f"\nBreakdown by project:")
+        for project in sorted(test_analysis.keys()):
+            project_test_count = sum(len(tests) for tests in test_analysis[project].values())
+            if project_test_count > 0:
+                project_continuous = sum(
+                    1 for tests in test_analysis[project].values()
+                    for test_info in tests.values() if test_info["is_continuous"]
+                )
+                project_intermittent = project_test_count - project_continuous
+                print(f"  - {project}: {project_test_count} test failures "
+                      f"(Continuous: {project_continuous}, Intermittent: {project_intermittent})")
+        
+        # Add summary table
+        print(f"\n{'='*80}")
+        print("PROJECT SUMMARY TABLE")
+        print(f"{'='*80}")
+        print(f"{'Project':<20} {'Total Failures':<20} {'Continuous':<20} {'Intermittent':<20}")
+        print(f"{'-'*80}")
+        for project in sorted(test_analysis.keys()):
+            project_test_count = sum(len(tests) for tests in test_analysis[project].values())
+            if project_test_count > 0:
+                project_continuous = sum(
+                    1 for tests in test_analysis[project].values()
+                    for test_info in tests.values() if test_info["is_continuous"]
+                )
+                project_intermittent = project_test_count - project_continuous
+                print(f"{project:<20} {project_test_count:<20} {project_continuous:<20} {project_intermittent:<20}")
+        print(f"{'-'*80}")
+        print(f"{'TOTAL':<20} {total_tests_tracked:<20} {total_continuous_tests:<20} {total_intermittent_tests:<20}")
+        print(f"{'='*80}")
+    print(f"\n")
     
     return {
         "total_runs": total_runs,
@@ -613,21 +735,12 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             report_lines.append(f"{idx}. [{run_date} - Run #{run_id}]({run_url}) - {run_conclusion}")
         report_lines.append("")
     
-    # Executive Summary
-    job_analysis = analysis["job_analysis"]
+    # Get test analysis data and date range
     test_analysis = analysis["test_analysis"]
+    start_date = analysis["start_date"]
+    end_date = analysis["end_date"]
     
-    total_jobs_with_failures = sum(
-        sum(len(jobs) for jobs in targets.values())
-        for targets in job_analysis.values()
-    )
-    total_continuous_jobs = sum(
-        sum(1 for job in jobs if job["is_continuous"])
-        for targets in job_analysis.values()
-        for jobs in targets.values()
-    )
-    total_intermittent_jobs = total_jobs_with_failures - total_continuous_jobs
-    
+    # Calculate test-level statistics
     total_tests_with_failures = sum(
         sum(len(tests) for tests in targets.values())
         for targets in test_analysis.values()
@@ -639,179 +752,98 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     )
     total_intermittent_tests = total_tests_with_failures - total_continuous_tests
     
+    # Executive Summary - Test-Level Only
     report_lines.append("## 📊 Executive Summary")
-    report_lines.append("")
-    report_lines.append("### Job-Level Failures")
-    report_lines.append("")
-    report_lines.append(f"- **Total Jobs with Failures:** {total_jobs_with_failures}")
-    report_lines.append(f"- **Continuous Job Failures:** {total_continuous_jobs} (failed in ≥80% of runs)")
-    report_lines.append(f"- **Intermittent Job Failures:** {total_intermittent_jobs} (failed in <80% of runs)")
-    report_lines.append("")
-    report_lines.append("### Test-Level Failures")
     report_lines.append("")
     report_lines.append(f"- **Total Tests with Failures:** {total_tests_with_failures}")
     report_lines.append(f"- **Continuous Test Failures:** {total_continuous_tests} (failed in ≥80% of runs)")
     report_lines.append(f"- **Intermittent Test Failures:** {total_intermittent_tests} (failed in <80% of runs)")
     report_lines.append("")
     
-    # Project-wise summary table - FIRST
-    report_lines.append("## Project-wise Failure Summary")
-    report_lines.append("")
-    report_lines.append("| Project | Jobs with Failures | Continuous Failures | Intermittent Failures | Status |")
-    report_lines.append("|---------|-------------------|---------------------|----------------------|--------|")
-    
-    # Calculate per-project job counts with continuous/intermittent breakdown
-    project_failure_info = {}
-    for project in job_analysis.keys():
-        jobs = []
-        for target_jobs in job_analysis[project].values():
-            jobs.extend(target_jobs)
+    # Test-Level Failure Summary Table (if test failures exist)
+    if test_analysis:
+        report_lines.append("## Test-Level Failure Summary")
+        report_lines.append("")
+        report_lines.append("Individual test failures consolidated across all targets, sorted by total failure count.")
+        report_lines.append("")
         
-        continuous_count = sum(1 for j in jobs if j["is_continuous"])
-        intermittent_count = len(jobs) - continuous_count
+        # Build a list of all test-target combinations for the table
+        # Each entry: (test_name, target_name, failure_count, total_runs, failure_rate, failure_trend)
+        test_target_rows = []
+        test_totals = {}  # Track total failures per test for sorting
         
-        project_failure_info[project] = {
-            "total": len(jobs),
-            "continuous": continuous_count,
-            "intermittent": intermittent_count
-        }
-    
-    # Sort projects with Unknown at the end
-    sorted_projects = sorted([p for p in project_failure_info.keys() if p != "Unknown"])
-    if "Unknown" in project_failure_info:
-        sorted_projects.append("Unknown")
-    
-    for project in sorted_projects:
-        info = project_failure_info[project]
-        # Use ❌ for failures, ✅ for success (0 failures)
-        status_icon = "❌" if info["total"] > 0 else "✅"
-        report_lines.append(
-            f"| {project} | {info['total']} | {info['continuous']} | {info['intermittent']} | {status_icon} |"
-        )
-    
-    report_lines.append("")
-    report_lines.append("---")
-    report_lines.append("")
-    
-    # Consolidated Project & Target Summary - SECOND (with grouping by Project and Target Type)
-    report_lines.append("## Consolidated Project & Target Summary")
-    report_lines.append("")
-    report_lines.append("| Project | Target Type | Target Name | Failure Count | Total Runs | Failure Rate | Continuous | Intermittent | Failure Type | Recent History | Status |")
-    report_lines.append("|---------|-------------|-------------|---------------|------------|--------------|------------|--------------|--------------|----------------|--------|")
-    
-    # Group data by project and target type for consolidated view
-    grouped_data = {}
-    for project in job_analysis.keys():
-        if project not in grouped_data:
-            grouped_data[project] = {}
+        for project in test_analysis.values():
+            for target_name, tests in project.items():
+                for test_name, test_info in tests.items():
+                    test_target_rows.append({
+                        "test_name": test_name,
+                        "target_name": target_name,
+                        "failure_count": test_info["failure_count"],
+                        "total_runs": test_info["total_runs"],
+                        "failure_rate": test_info["failure_rate"],
+                        "failure_trend": test_info["failure_trend"]
+                    })
+                    
+                    # Accumulate total failures per test
+                    if test_name not in test_totals:
+                        test_totals[test_name] = 0
+                    test_totals[test_name] += test_info["failure_count"]
         
-        for target_type in job_analysis[project].keys():
-            if target_type not in grouped_data[project]:
-                grouped_data[project][target_type] = []
+        if test_target_rows:
+            # Sort rows: first by total failures per test (desc), then by test name, then by target name
+            test_target_rows.sort(key=lambda x: (-test_totals[x["test_name"]], x["test_name"], x["target_name"]))
             
-            jobs = job_analysis[project][target_type]
-            for job in jobs:
-                # Get recent history for this specific job
-                if job.get("run_history"):
-                    recent = job["run_history"][:5]
-                    history_str = " → ".join([f"{r['status'][0]}" for r in recent])
+            # Generate table with grouped test names and date range in header
+            # Format: "Failure Trend YYYY-MM-DD to YYYY-MM-DD"
+            trend_header = f"Failure Trend {end_date} to {start_date}"
+            
+            report_lines.append(f"| Test Name | Total Failures | Target | Failure Count | Failure Rate | {trend_header} |")
+            report_lines.append("|-----------|----------------|--------|---------------|--------------|---------------|")
+            
+            prev_test_name = None
+            for row in test_target_rows:
+                # Show test name and total only on first row for each test
+                if row['test_name'] != prev_test_name:
+                    # Format test name with line breaks on delimiters (. and :)
+                    test_name_formatted = row['test_name'].replace('.', '<br>').replace(' : ', '<br>')
+                    test_name_display = test_name_formatted
+                    total_failures_display = str(test_totals[row['test_name']])
+                    prev_test_name = row['test_name']
                 else:
-                    history_str = "-"
+                    test_name_display = ""
+                    total_failures_display = ""
                 
-                status_icon = "❌" if job["failure_count"] > 0 else "✅"
+                # Color the symbols: red ✗ and green ✓
+                colored_trend = row['failure_trend'].replace('✗', '<span style="color:red">✗</span>').replace('✓', '<span style="color:green">✓</span>')
                 
-                grouped_data[project][target_type].append({
-                    "target_name": job["job_name"],
-                    "failure_count": job["failure_count"],
-                    "total_runs": job["total_runs"],
-                    "failure_rate": job["failure_rate"],
-                    "failure_type": job.get("failure_type", "Unknown"),
-                    "recent_history": history_str,
-                    "is_continuous": job["is_continuous"],
-                    "status_icon": status_icon
-                })
-    
-    # Sort: Known projects alphabetically, then by target type, Unknown last
-    sorted_projects = sorted([p for p in grouped_data.keys() if p != "Unknown"])
-    if "Unknown" in grouped_data:
-        sorted_projects.append("Unknown")
-    
-    # Generate table with grouped rows
-    for project in sorted_projects:
-        target_types = sorted(grouped_data[project].keys())
-        
-        for target_type in target_types:
-            jobs = grouped_data[project][target_type]
-            # Sort jobs by failure rate (highest first)
-            jobs.sort(key=lambda x: x["failure_rate"], reverse=True)
-            
-            # Calculate continuous and intermittent counts for this group
-            continuous_count = sum(1 for j in jobs if j["is_continuous"])
-            intermittent_count = len(jobs) - continuous_count
-            
-            # First row includes project and target type
-            first_job = jobs[0]
-            report_lines.append(
-                f"| {project} | {target_type} | {first_job['target_name']} | "
-                f"{first_job['failure_count']} | {first_job['total_runs']} | {first_job['failure_rate']:.1f}% | "
-                f"{continuous_count} | {intermittent_count} | {first_job['failure_type']} | {first_job['recent_history']} | {first_job['status_icon']} |"
-            )
-            
-            # Remaining rows for the same project and target type - empty project and target type cells
-            for job in jobs[1:]:
                 report_lines.append(
-                    f"|  |  | {job['target_name']} | "
-                    f"{job['failure_count']} | {job['total_runs']} | {job['failure_rate']:.1f}% | "
-                    f" | | {job['failure_type']} | {job['recent_history']} | {job['status_icon']} |"
+                    f"| {test_name_display} | {total_failures_display} | {row['target_name']} | "
+                    f"{row['failure_count']}/{row['total_runs']} | "
+                    f"{row['failure_rate']:.0f}% | "
+                    f"{colored_trend} |"
                 )
-    
-    report_lines.append("")
-    report_lines.append("---")
-    report_lines.append("")
+            
+            report_lines.append("")
+    else:
+        report_lines.append("## Test-Level Failure Summary")
+        report_lines.append("")
+        report_lines.append("✅ No test-level failures detected in the analyzed period.")
+        report_lines.append("")
     
     # Add legend
     report_lines.append("## Legend")
     report_lines.append("")
-    report_lines.append("### Project-wise Failure Summary Table")
+    report_lines.append("### Test-Level Failure Summary")
     report_lines.append("")
-    report_lines.append("The project-wise summary provides a high-level overview of failures by project:")
-    report_lines.append("- **Project**: Project name (Tataplay, Bein, Beinc, Airtel, etc.)")
-    report_lines.append("- **Jobs with Failures**: Total number of jobs/targets with failures for this project")
-    report_lines.append("- **Continuous Failures**: Number of jobs that failed in ≥80% of runs")
-    report_lines.append("- **Intermittent Failures**: Number of jobs that failed in <80% of runs")
-    report_lines.append("- **Status**: ✅ (no failures) or ❌ (has failures)")
+    report_lines.append("The test-level summary shows individual test failures with rows grouped by test name:")
+    report_lines.append("- **Test Name**: Name of the specific test that failed (shown once per test, formatted with line breaks for readability)")
+    report_lines.append("- **Total Failures**: Sum of all failures across all targets for this test")
+    report_lines.append("- **Target**: Full target identifier (e.g., L3_Bein / vSTB / vSTB_PVRHD_Leo)")
+    report_lines.append("- **Failure Count**: Format `FailureCount/TotalRuns` showing how many times this test failed on this target out of total runs")
+    report_lines.append("- **Failure Rate**: Percentage of runs where this test failed on this target")
+    report_lines.append(f"- **Failure Trend ({end_date} to {start_date})**: Visual trend showing pass (<span style=\"color:green\">✓</span>) and fail (<span style=\"color:red\">✗</span>) status for each run, ordered from latest to oldest")
     report_lines.append("")
-    report_lines.append("### Consolidated Project & Target Summary Table")
-    report_lines.append("")
-    report_lines.append("The consolidated summary lists all targets with failures, grouped by project and target type.")
-    report_lines.append("Rows with the same Project and Target Type are grouped together (empty cells indicate continuation of the same group):")
-    report_lines.append("- **Project**: Project name (Tataplay, Bein, Beinc, Airtel, etc.) - shown once per group")
-    report_lines.append("- **Target Type**: Hardware (HW) or Virtual STB (vSTB) - shown once per group")
-    report_lines.append("- **Target Name**: Specific target/job name (e.g., Tataplay_HW_Target1, Bein_vSTB_leo)")
-    report_lines.append("- **Failure Count**: Number of times this target failed")
-    report_lines.append("- **Total Runs**: Total number of runs for this target")
-    report_lines.append("- **Failure Rate**: Percentage of runs that failed for this target")
-    report_lines.append("- **Continuous**: Count of continuous failures in this Project+Target Type group (shown in first row only)")
-    report_lines.append("- **Intermittent**: Count of intermittent failures in this Project+Target Type group (shown in first row only)")
-    report_lines.append("- **Failure Type**: Build (compilation failed) or Tests (test execution failed)")
-    report_lines.append("- **Recent History**: Last 5 runs for this target from most recent to oldest (F=Failed, P=Passed)")
-    report_lines.append("- **Status**: ✅ (no failures) or ❌ (has failures)")
-    report_lines.append("")
-    report_lines.append("### Other Symbols")
-    report_lines.append("")
-    report_lines.append("- **F**: Failed")
-    report_lines.append("- **P**: Passed")
-    report_lines.append("- **Recent History**: Shows the last 5 runs from most recent to oldest")
-    report_lines.append("- **Continuous Failure**: Failed in ≥80% of runs (job or test level)")
-    report_lines.append("- **Intermittent Failure**: Failed in <80% of runs (job or test level)")
-    report_lines.append("")
-    report_lines.append("### Failure Type Column")
-    report_lines.append("")
-    report_lines.append("The **Failure Type** column indicates what caused the job to fail:")
-    report_lines.append("- **Build**: Build/compilation failure (no tests were run)")
-    report_lines.append("- **Tests**: Test execution failures (build succeeded, tests failed)")
-    report_lines.append("- **Job**: Job-level failure (infrastructure, timeout, or unknown)")
-    report_lines.append("- **Unknown**: Failure type could not be determined")
+    report_lines.append("**Note:** Tests are sorted by total failure count (highest to lowest). Target rows for each test are grouped together.")
     report_lines.append("")
     
     report = "\n".join(report_lines)
@@ -851,8 +883,8 @@ def main():
     parser.add_argument(
         "--days",
         type=int,
-        default=6,
-        help="Number of days to analyze (default: 6 - latest + 5 previous)"
+        default=10,
+        help="Number of days to analyze (default: 10 - for meaningful test failure trends)"
     )
     parser.add_argument(
         "--output",

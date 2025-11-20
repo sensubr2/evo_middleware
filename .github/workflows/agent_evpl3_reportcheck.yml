@@ -7,17 +7,18 @@ on:
   workflow_dispatch:
     inputs:
       period:
-        description: 'Analysis time period'
+        description: 'Analysis time period (minimum 5 days)'
         required: false
         type: choice
         options:
-          - '1day'
-          - '1week'
-          - '1month'
+          - '5days'
+          - '10days'
+          - '15days'
+          - '30days'
           - '3months'
           - '6months'
           - '1year'
-        default: '1week'
+        default: '10days'
 
 permissions:
   contents: read
@@ -46,16 +47,19 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
-          # Map period to days (default to 1 day for scheduled runs)
-          PERIOD="${{ inputs.period || '1day' }}"
+          # Map period to days (default to 10 days for scheduled runs to get meaningful data)
+          PERIOD="${{ inputs.period || '10days' }}"
           case "$PERIOD" in
-            "1day")
-              DAYS=1
+            "5days")
+              DAYS=5
               ;;
-            "1week")
-              DAYS=7
+            "10days")
+              DAYS=10
               ;;
-            "1month")
+            "15days")
+              DAYS=15
+              ;;
+            "30days")
               DAYS=30
               ;;
             "3months")
@@ -68,7 +72,7 @@ jobs:
               DAYS=365
               ;;
             *)
-              DAYS=1
+              DAYS=10
               ;;
           esac
           
