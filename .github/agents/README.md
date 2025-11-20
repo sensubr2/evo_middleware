@@ -133,6 +133,22 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 ---
 
+### 🏷️ pr-label-agent.md
+**Purpose:** Automatic pull request labeling based on content analysis
+
+**Expertise:**
+- PR title and description analysis
+- Changed files pattern detection
+- Repository label management
+- Intelligent label assignment
+- Multi-label categorization (type, component, priority)
+
+**Use When:** Automatically assigning labels to PRs that don't have any labels yet
+
+**Note:** Only assigns labels to unlabeled PRs to avoid overriding manual label choices. Analyzes PR title, description, and changed files to determine appropriate labels.
+
+---
+
 ## How to Use These Agents
 
 ### With GitHub Copilot
@@ -148,6 +164,7 @@ When working in the repository, GitHub Copilot will automatically detect and use
 - "Analyze L3 workflow failures" → Invokes l3-workflow-agent
 - "Document this L3 test suite" → Invokes l3-documentation-agent
 - "Create a new CI workflow" → Invokes workflow-agent
+- "Assign labels to this PR" → Invokes pr-label-agent
 
 ### Agent Selection
 
