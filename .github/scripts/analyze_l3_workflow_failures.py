@@ -60,11 +60,31 @@ def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days:
         "X-GitHub-Api-Version": "2022-11-28"
     }
     
-    # Calculate date range
-    end_date = datetime.now()
-    start_date = end_date - timedelta(days=days)
-    
+    # First, get the most recent run to use as the end date
     url = f"https://api.github.com/repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs"
+    params = {
+        "per_page": 1,
+        "status": "completed"
+    }
+    
+    response = requests.get(url, headers=headers, params=params)
+    response.raise_for_status()
+    data = response.json()
+    
+    if data.get("workflow_runs"):
+        # Use the latest run's date as the end date
+        latest_run_date = datetime.fromisoformat(data["workflow_runs"][0]["created_at"].replace("Z", "+00:00"))
+        end_date = latest_run_date.replace(hour=23, minute=59, second=59)
+        print(f"Using latest run date as end date: {end_date.strftime('%Y-%m-%d')}", file=sys.stderr)
+    else:
+        # Fallback to current date if no runs found
+        end_date = datetime.now()
+        print(f"No runs found, using current date as end date: {end_date.strftime('%Y-%m-%d')}", file=sys.stderr)
+    
+    # Calculate start date based on the end date
+    start_date = end_date - timedelta(days=days-1)  # -1 because end date is inclusive
+    
+    # Fetch all runs in the date range
     params = {
         "per_page": 100,
         "created": f">={start_date.isoformat()}"
@@ -99,6 +119,8 @@ def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days:
     
     # Sort by created_at descending (most recent first)
     filtered_runs.sort(key=lambda x: x["created_at"], reverse=True)
+    
+    print(f"Found {len(filtered_runs)} completed runs between {start_date.strftime('%Y-%m-%d')} and {end_date.strftime('%Y-%m-%d')}", file=sys.stderr)
     
     # Return ALL runs within the date range (not limited to 'days' count)
     # This ensures we analyze all runs that occurred in the last N days
@@ -434,20 +456,64 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
         artifacts = get_workflow_artifacts(owner, repo, run_id, token)
         test_data_by_target = {}
         
+        # Debug: Log artifact discovery
+        print(f"    Found {len(artifacts)} artifact(s) for run {run_id}", file=sys.stderr)
+        
         # Try to find and parse CSV summary artifacts
         # Look for artifacts that contain both 'summary' AND 'csv', or artifacts ending with '-reports' (e.g., l3-daily-run-reports)
+        csv_artifacts_found = 0
+        csv_artifacts_downloaded = 0
+        csv_artifacts_parsed = 0
+        
         for artifact in artifacts:
             artifact_name_lower = artifact['name'].lower()
             if ('summary' in artifact_name_lower and 'csv' in artifact_name_lower) or artifact_name_lower.endswith('-reports'):
-                print(f"    Found artifact: {artifact['name']}")
+                csv_artifacts_found += 1
+                print(f"    ✓ Found CSV artifact: {artifact['name']} (ID: {artifact['id']}) for date: {run_date}", file=sys.stderr)
                 artifact_content = download_artifact(artifact['archive_download_url'], token)
                 if artifact_content:
+                    csv_artifacts_downloaded += 1
+                    print(f"      ✓ Downloaded artifact {artifact['name']} ({len(artifact_content)} bytes) for date: {run_date}", file=sys.stderr)
                     # Parse ALL CSV files from the artifact, not just one
                     csv_data = parse_all_csvs_from_artifact(artifact_content)
                     if csv_data:
+                        csv_artifacts_parsed += 1
                         parsed_test_data = parse_test_failures_from_csv(csv_data)
-                        test_data_by_target.update(parsed_test_data)
-                        print(f"      Parsed {len(parsed_test_data)} target test results")
+                        print(f"      ✓ Parsed {len(csv_data)} CSV row(s) from artifact {artifact['name']} for date: {run_date}", file=sys.stderr)
+                        # Merge test data instead of overwriting to handle multiple artifacts per run
+                        for target_name, new_data in parsed_test_data.items():
+                            if target_name in test_data_by_target:
+                                # Target exists - merge the data
+                                existing_data = test_data_by_target[target_name]
+                                # Keep max values for counts
+                                existing_data['total'] = max(existing_data['total'], new_data['total'])
+                                existing_data['passed'] = max(existing_data['passed'], new_data['passed'])
+                                existing_data['failed'] = max(existing_data['failed'], new_data['failed'])
+                                # Merge failed_tests lists (union of all failures)
+                                existing_failed = set(existing_data['failed_tests'])
+                                new_failed = set(new_data['failed_tests'])
+                                existing_data['failed_tests'] = list(existing_failed.union(new_failed))
+                                # Prefer non-empty values for metadata
+                                if new_data['project'] and not existing_data['project']:
+                                    existing_data['project'] = new_data['project']
+                                if new_data['target_type'] and not existing_data['target_type']:
+                                    existing_data['target_type'] = new_data['target_type']
+                                if new_data['build_status'] not in ['-', '', None] and existing_data['build_status'] == '-':
+                                    existing_data['build_status'] = new_data['build_status']
+                            else:
+                                # New target - add it
+                                test_data_by_target[target_name] = new_data
+                        print(f"      ✓ Parsed {len(parsed_test_data)} target test results", file=sys.stderr)
+                    else:
+                        print(f"      ✗ Failed to parse CSV data from artifact {artifact['name']} for date: {run_date}", file=sys.stderr)
+                else:
+                    print(f"      ✗ Failed to download artifact {artifact['name']} for date: {run_date}", file=sys.stderr)
+        
+        # Summary logging for this run
+        if csv_artifacts_found == 0:
+            print(f"    ⚠ No CSV artifacts found for run {run_id} (date: {run_date})", file=sys.stderr)
+        else:
+            print(f"    Summary for run {run_id}: {csv_artifacts_found} CSV artifact(s) found, {csv_artifacts_downloaded} downloaded, {csv_artifacts_parsed} parsed", file=sys.stderr)
         
         # Process jobs
         print(f"    Processing {len(jobs)} jobs from this run...")
@@ -619,14 +685,32 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                 failure_run_ids = {f["run_id"] for f in failures}
                 all_runs = sorted(job_failures.get(target_name, []), key=lambda x: x["run_date"], reverse=True)
                 
+                # Build individual trend symbols and dates
                 trend_symbols = []
+                trend_dates = []
                 for run in all_runs:
                     if run["run_id"] in failure_run_ids:
                         trend_symbols.append("🔴")
                     else:
                         trend_symbols.append("🟢")
+                    trend_dates.append(run["run_date"])
                 
                 failure_trend = " ".join(trend_symbols)
+                
+                # Check if this is a new failure (failed in latest run but not in any previous runs)
+                is_new_failure = False
+                if len(all_runs) > 1:
+                    latest_run = all_runs[0]
+                    if latest_run["run_id"] in failure_run_ids:
+                        # Latest run has this failure, check if any previous runs had it
+                        previous_runs_with_failure = any(
+                            run["run_id"] in failure_run_ids 
+                            for run in all_runs[1:]
+                        )
+                        is_new_failure = not previous_runs_with_failure
+                elif len(all_runs) == 1 and all_runs[0]["run_id"] in failure_run_ids:
+                    # Only one run and it has the failure
+                    is_new_failure = True
                 
                 # Check for continuous failures: if test failed consecutively 3 or more times
                 # Count consecutive failures from the most recent run
@@ -653,7 +737,10 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                     "is_continuous": is_continuous,
                     "insufficient_data": job_runs < min_runs_for_classification,
                     "failures": failures,
-                    "failure_trend": failure_trend
+                    "failure_trend": failure_trend,
+                    "trend_symbols": trend_symbols,
+                    "trend_dates": trend_dates,
+                    "is_new_failure": is_new_failure
                 }
     
     # Print analysis summary - Test-Level Only
@@ -661,53 +748,70 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
     print(f"Analysis Summary:")
     print(f"{'='*60}")
     
-    # Test-level failure summary
+    # Test-level failure summary with three categories: New, Continuous, Intermittent
     total_tests_tracked = sum(
         sum(len(tests) for tests in targets.values())
         for targets in test_analysis.values()
     )
-    total_continuous_tests = sum(
-        sum(1 for test_info in tests.values() if test_info["is_continuous"])
+    total_new_tests = sum(
+        sum(1 for test_info in tests.values() if test_info.get("is_new_failure", False))
         for targets in test_analysis.values()
         for tests in targets.values()
     )
-    total_intermittent_tests = total_tests_tracked - total_continuous_tests
+    total_continuous_tests = sum(
+        sum(1 for test_info in tests.values() 
+            if test_info["is_continuous"] and not test_info.get("is_new_failure", False))
+        for targets in test_analysis.values()
+        for tests in targets.values()
+    )
+    total_intermittent_tests = total_tests_tracked - total_new_tests - total_continuous_tests
     
     print(f"Test-level failures tracked: {total_tests_tracked} unique test failures across all targets")
-    print(f"  - Continuous test failures: {total_continuous_tests} (≥80% failure rate)")
-    print(f"  - Intermittent test failures: {total_intermittent_tests} (<80% failure rate)")
+    print(f"  - New test failures: {total_new_tests} (failed in latest run, not in previous runs)")
+    print(f"  - Continuous test failures: {total_continuous_tests} (failed ≥3 consecutive times or ≥80% rate)")
+    print(f"  - Intermittent test failures: {total_intermittent_tests} (other failures)")
     
     if total_tests_tracked > 0:
         print(f"\nBreakdown by project:")
         for project in sorted(test_analysis.keys()):
             project_test_count = sum(len(tests) for tests in test_analysis[project].values())
             if project_test_count > 0:
+                project_new = sum(
+                    1 for tests in test_analysis[project].values()
+                    for test_info in tests.values() if test_info.get("is_new_failure", False)
+                )
                 project_continuous = sum(
                     1 for tests in test_analysis[project].values()
-                    for test_info in tests.values() if test_info["is_continuous"]
+                    for test_info in tests.values() 
+                    if test_info["is_continuous"] and not test_info.get("is_new_failure", False)
                 )
-                project_intermittent = project_test_count - project_continuous
+                project_intermittent = project_test_count - project_new - project_continuous
                 print(f"  - {project}: {project_test_count} test failures "
-                      f"(Continuous: {project_continuous}, Intermittent: {project_intermittent})")
+                      f"(New: {project_new}, Continuous: {project_continuous}, Intermittent: {project_intermittent})")
         
         # Add summary table
-        print(f"\n{'='*80}")
+        print(f"\n{'='*100}")
         print("PROJECT SUMMARY TABLE")
-        print(f"{'='*80}")
-        print(f"{'Project':<20} {'Total Failures':<20} {'Continuous':<20} {'Intermittent':<20}")
-        print(f"{'-'*80}")
+        print(f"{'='*100}")
+        print(f"{'Project':<20} {'Total Failures':<20} {'New':<20} {'Continuous':<20} {'Intermittent':<20}")
+        print(f"{'-'*100}")
         for project in sorted(test_analysis.keys()):
             project_test_count = sum(len(tests) for tests in test_analysis[project].values())
             if project_test_count > 0:
+                project_new = sum(
+                    1 for tests in test_analysis[project].values()
+                    for test_info in tests.values() if test_info.get("is_new_failure", False)
+                )
                 project_continuous = sum(
                     1 for tests in test_analysis[project].values()
-                    for test_info in tests.values() if test_info["is_continuous"]
+                    for test_info in tests.values() 
+                    if test_info["is_continuous"] and not test_info.get("is_new_failure", False)
                 )
-                project_intermittent = project_test_count - project_continuous
-                print(f"{project:<20} {project_test_count:<20} {project_continuous:<20} {project_intermittent:<20}")
-        print(f"{'-'*80}")
-        print(f"{'TOTAL':<20} {total_tests_tracked:<20} {total_continuous_tests:<20} {total_intermittent_tests:<20}")
-        print(f"{'='*80}")
+                project_intermittent = project_test_count - project_new - project_continuous
+                print(f"{project:<20} {project_test_count:<20} {project_new:<20} {project_continuous:<20} {project_intermittent:<20}")
+        print(f"{'-'*100}")
+        print(f"{'TOTAL':<20} {total_tests_tracked:<20} {total_new_tests:<20} {total_continuous_tests:<20} {total_intermittent_tests:<20}")
+        print(f"{'='*100}")
     print(f"\n")
     
     return {
@@ -721,43 +825,111 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
     }
 
 
-def generate_ascii_bar_chart(data: Dict[str, int], title: str, max_width: int = 50) -> List[str]:
+def generate_ascii_bar_chart(data: Dict[str, int], title: str, max_width: int = 50, start_date: str = None, end_date: str = None) -> List[str]:
     """
-    Generate an ASCII bar chart from data.
+    Generate a vertical bar chart using plotext library.
     
     Args:
         data: Dictionary mapping labels (dates) to values (failure counts)
         title: Chart title
-        max_width: Maximum width of bars in characters
+        max_width: Maximum height of chart in lines (used for plotext height)
+        start_date: Start date of the period (YYYY-MM-DD) to ensure all dates are shown
+        end_date: End date of the period (YYYY-MM-DD) to ensure all dates are shown
     
     Returns:
         List of strings representing the chart lines
     """
     chart_lines = []
     
-    if not data:
+    if not data and not (start_date and end_date):
         chart_lines.append("No data available")
         return chart_lines
+    
+    # Debug: Show which dates have data
+    print(f"  Debug: Chart data for {title}:", file=sys.stderr)
+    for date, count in sorted(data.items()):
+        if count > 0:
+            print(f"    {date}: {count} failures", file=sys.stderr)
+    
+    # If start_date and end_date are provided, ensure all dates in range are included
+    if start_date and end_date:
+        from datetime import datetime, timedelta
+        start = datetime.strptime(start_date, "%Y-%m-%d")
+        end = datetime.strptime(end_date, "%Y-%m-%d")
+        
+        # Create a complete dict with all dates in range
+        complete_data = {}
+        current = start
+        while current <= end:
+            date_str = current.strftime("%Y-%m-%d")
+            complete_data[date_str] = data.get(date_str, 0)
+            current += timedelta(days=1)
+        
+        # Debug: Show complete data range
+        print(f"  Debug: Date range for {title}: {start_date} to {end_date}", file=sys.stderr)
+        zero_dates = [d for d, c in complete_data.items() if c == 0]
+        if zero_dates:
+            print(f"  Debug: Dates with 0 failures: {zero_dates}", file=sys.stderr)
+        
+        data = complete_data
     
     # Sort data by date (keys)
     sorted_items = sorted(data.items())
     
-    # Find max value for scaling
-    max_value = max(data.values()) if data.values() else 1
+    if not sorted_items:
+        chart_lines.append("No data available")
+        return chart_lines
     
-    # Generate bars
-    for date, count in sorted_items:
-        # Calculate bar length
-        if max_value > 0:
-            bar_length = int((count / max_value) * max_width)
-        else:
-            bar_length = 0
+    # Use plotext for better graphing
+    try:
+        import plotext as plt
         
-        # Create bar
-        bar = "█" * bar_length
+        # Prepare data for plotext
+        dates = [item[0] for item in sorted_items]
+        counts = [item[1] for item in sorted_items]
         
-        # Format line: date | bar | count
-        chart_lines.append(f"{date} | {bar} {count}")
+        # Format dates as MM-DD for x-axis labels
+        date_labels = [date[5:] for date in dates]  # Extract MM-DD
+        
+        # Clear any previous plot
+        plt.clear_figure()
+        
+        # Create vertical bar chart
+        plt.simple_bar(date_labels, counts, width=100, title=title)
+        plt.xlabel("Date (MM-DD)")
+        plt.ylabel("Failure Count")
+        
+        # Set plot size (height based on max_width parameter)
+        plt.plotsize(100, max_width)
+        
+        # Build the plot and capture output
+        plot_output = plt.build()
+        
+        # Remove ANSI color codes from output
+        import re
+        # Pattern to match ANSI escape sequences
+        ansi_escape = re.compile(r'\x1b\[[0-9;]*m')
+        plot_output = ansi_escape.sub('', plot_output)
+        
+        # Split into lines
+        chart_lines = plot_output.split('\n')
+        
+        # Clear the plot
+        plt.clear_figure()
+        
+    except ImportError:
+        # Fallback to simple text-based chart if plotext is not available
+        print(f"  Warning: plotext not available, using simple chart", file=sys.stderr)
+        
+        # Find max value for scaling
+        max_value = max(data.values()) if data.values() else 1
+        if max_value == 0:
+            max_value = 1
+        
+        # Simple text representation
+        for date, count in sorted_items:
+            bar = "█" * int((count / max_value) * 40) if count > 0 else ""
+            chart_lines.append(f"{date[5:]:>5} | {bar} {count}")
     
     return chart_lines
 
@@ -798,25 +970,74 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     start_date = analysis["start_date"]
     end_date = analysis["end_date"]
     
-    # Calculate test-level statistics
+    # Calculate test-level statistics with three categories: New, Continuous, Intermittent
     total_tests_with_failures = sum(
         sum(len(tests) for tests in targets.values())
         for targets in test_analysis.values()
     )
-    total_continuous_tests = sum(
-        sum(1 for test_info in tests.values() if test_info["is_continuous"])
+    total_new_tests = sum(
+        sum(1 for test_info in tests.values() if test_info.get("is_new_failure", False))
         for targets in test_analysis.values()
         for tests in targets.values()
     )
-    total_intermittent_tests = total_tests_with_failures - total_continuous_tests
+    total_continuous_tests = sum(
+        sum(1 for test_info in tests.values() 
+            if test_info["is_continuous"] and not test_info.get("is_new_failure", False))
+        for targets in test_analysis.values()
+        for tests in targets.values()
+    )
+    total_intermittent_tests = total_tests_with_failures - total_new_tests - total_continuous_tests
     
     # Executive Summary - Test-Level Only
     report_lines.append("## 📊 Executive Summary")
     report_lines.append("")
     report_lines.append(f"- **Total Tests with Failures:** {total_tests_with_failures}")
-    report_lines.append(f"- **Continuous Test Failures:** {total_continuous_tests} (failed in ≥80% of runs)")
-    report_lines.append(f"- **Intermittent Test Failures:** {total_intermittent_tests} (failed in <80% of runs)")
+    report_lines.append(f"- **New Test Failures:** {total_new_tests} (failed in latest run, not in previous runs)")
+    report_lines.append(f"- **Continuous Test Failures:** {total_continuous_tests} (failed ≥3 consecutive times or ≥80% rate)")
+    report_lines.append(f"- **Intermittent Test Failures:** {total_intermittent_tests} (other failures)")
     report_lines.append("")
+    
+    # Add breakdown by project
+    if total_tests_with_failures > 0:
+        report_lines.append("**Breakdown by project:**")
+        for project in sorted(test_analysis.keys()):
+            project_test_count = sum(len(tests) for tests in test_analysis[project].values())
+            if project_test_count > 0:
+                project_new = sum(
+                    1 for tests in test_analysis[project].values()
+                    for test_info in tests.values() if test_info.get("is_new_failure", False)
+                )
+                project_continuous = sum(
+                    1 for tests in test_analysis[project].values()
+                    for test_info in tests.values() 
+                    if test_info["is_continuous"] and not test_info.get("is_new_failure", False)
+                )
+                project_intermittent = project_test_count - project_new - project_continuous
+                report_lines.append(f"  - {project}: {project_test_count} test failures "
+                                  f"(New: {project_new}, Continuous: {project_continuous}, Intermittent: {project_intermittent})")
+        report_lines.append("")
+        
+        # Add project summary table
+        report_lines.append("### Project Summary Table")
+        report_lines.append("")
+        report_lines.append("| Project | Total Failures | New | Continuous | Intermittent |")
+        report_lines.append("|---------|----------------|-----|------------|--------------|")
+        for project in sorted(test_analysis.keys()):
+            project_test_count = sum(len(tests) for tests in test_analysis[project].values())
+            if project_test_count > 0:
+                project_new = sum(
+                    1 for tests in test_analysis[project].values()
+                    for test_info in tests.values() if test_info.get("is_new_failure", False)
+                )
+                project_continuous = sum(
+                    1 for tests in test_analysis[project].values()
+                    for test_info in tests.values() 
+                    if test_info["is_continuous"] and not test_info.get("is_new_failure", False)
+                )
+                project_intermittent = project_test_count - project_new - project_continuous
+                report_lines.append(f"| {project} | {project_test_count} | {project_new} | {project_continuous} | {project_intermittent} |")
+        report_lines.append(f"| **TOTAL** | **{total_tests_with_failures}** | **{total_new_tests}** | **{total_continuous_tests}** | **{total_intermittent_tests}** |")
+        report_lines.append("")
     
     # Project Failure Trends - Graphs
     project_daily_failures = analysis.get("project_daily_failures", {})
@@ -833,7 +1054,11 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 report_lines.append(f"### {project}")
                 report_lines.append("")
                 report_lines.append("```")
-                chart = generate_ascii_bar_chart(project_data, f"{project} Failures", max_width=40)
+                # Pass start_date and end_date to ensure all dates in the period are shown
+                chart = generate_ascii_bar_chart(project_data, f"{project} Failures", 
+                                                 max_width=30, 
+                                                 start_date=start_date, 
+                                                 end_date=end_date)
                 report_lines.extend(chart)
                 report_lines.append("```")
                 report_lines.append("")
@@ -846,9 +1071,12 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         report_lines.append("")
         
         # Build a list of all test-target combinations for the table
-        # Each entry: (test_name, target_name, failure_count, total_runs, failure_rate, failure_trend)
+        # Each entry: (test_name, target_name, failure_count, total_runs, failure_rate, trend data)
         test_target_rows = []
         test_totals = {}  # Track total failures per test for sorting
+        
+        # Collect all unique dates across all tests (for column headers)
+        all_dates = set()
         
         for project in test_analysis.values():
             for target_name, tests in project.items():
@@ -859,24 +1087,35 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                         "failure_count": test_info["failure_count"],
                         "total_runs": test_info["total_runs"],
                         "failure_rate": test_info["failure_rate"],
-                        "failure_trend": test_info["failure_trend"]
+                        "trend_symbols": test_info.get("trend_symbols", []),
+                        "trend_dates": test_info.get("trend_dates", []),
+                        "is_new_failure": test_info.get("is_new_failure", False)
                     })
                     
                     # Accumulate total failures per test
                     if test_name not in test_totals:
                         test_totals[test_name] = 0
                     test_totals[test_name] += test_info["failure_count"]
+                    
+                    # Collect all dates
+                    all_dates.update(test_info.get("trend_dates", []))
         
         if test_target_rows:
             # Sort rows: first by total failures per test (desc), then by test name, then by target name
             test_target_rows.sort(key=lambda x: (-test_totals[x["test_name"]], x["test_name"], x["target_name"]))
             
-            # Generate table with grouped test names and date range in header
-            # Format: "Failure Trend YYYY-MM-DD to YYYY-MM-DD"
-            trend_header = f"Failure Trend {end_date} to {start_date}"
+            # Sort dates (latest to oldest) for column headers
+            sorted_dates = sorted(list(all_dates), reverse=True)
             
-            report_lines.append(f"| Test Name | Total Failures | Target | Failure Count | Failure Rate | {trend_header} |")
-            report_lines.append("|-----------|----------------|--------|---------------|--------------|---------------|")
+            # Build table header with individual date columns
+            header_parts = ["Test Name", "Total Failures", "Target", "Failure Count", "Failure Rate", "New"]
+            # Add date columns (format as MM-DD)
+            for date in sorted_dates:
+                header_parts.append(date[5:])  # MM-DD format
+            
+            # Generate markdown table header
+            report_lines.append("| " + " | ".join(header_parts) + " |")
+            report_lines.append("|" + "|".join(["---"] * len(header_parts)) + "|")
             
             prev_test_name = None
             for row in test_target_rows:
@@ -891,15 +1130,26 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                     test_name_display = ""
                     total_failures_display = ""
                 
-                # The symbols are already colored (🔴 for fail, 🟢 for pass)
-                colored_trend = row['failure_trend']
+                # Build date-to-symbol mapping for this test
+                date_symbol_map = {}
+                for date, symbol in zip(row['trend_dates'], row['trend_symbols']):
+                    date_symbol_map[date] = symbol
                 
-                report_lines.append(
-                    f"| {test_name_display} | {total_failures_display} | {row['target_name']} | "
-                    f"{row['failure_count']}/{row['total_runs']} | "
-                    f"{row['failure_rate']:.0f}% | "
-                    f"{colored_trend} |"
-                )
+                # Build row data
+                row_data = [
+                    test_name_display,
+                    total_failures_display,
+                    row['target_name'],
+                    f"{row['failure_count']}/{row['total_runs']}",
+                    f"{row['failure_rate']:.0f}%",
+                    "🆕" if row['is_new_failure'] else ""
+                ]
+                
+                # Add symbols for each date column
+                for date in sorted_dates:
+                    row_data.append(date_symbol_map.get(date, ""))
+                
+                report_lines.append("| " + " | ".join(row_data) + " |")
             
             report_lines.append("")
     else:
@@ -919,7 +1169,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     report_lines.append("- **Target**: Full target identifier (e.g., L3_Bein / vSTB / vSTB_PVRHD_Leo)")
     report_lines.append("- **Failure Count**: Format `FailureCount/TotalRuns` showing how many times this test failed on this target out of total runs")
     report_lines.append("- **Failure Rate**: Percentage of runs where this test failed on this target")
-    report_lines.append(f"- **Failure Trend ({end_date} to {start_date})**: Visual trend showing pass (🟢) and fail (🔴) status for each run, ordered from latest to oldest")
+    report_lines.append("- **New**: Indicator showing 🆕 if the test failed in the latest run but not in any previous runs (new failure)")
+    report_lines.append("- **Date Columns (MM-DD)**: Each date column shows the test status for that specific run - 🔴 for fail, 🟢 for pass (ordered from latest to oldest)")
     report_lines.append("")
     report_lines.append("**Note:** Tests are sorted by total failure count (highest to lowest). Target rows for each test are grouped together.")
     report_lines.append("")
@@ -961,8 +1212,8 @@ def main():
     parser.add_argument(
         "--days",
         type=int,
-        default=10,
-        help="Number of days to analyze (default: 10 - for meaningful test failure trends)"
+        default=7,
+        help="Number of days to analyze (default: 7 - for meaningful test failure trends)"
     )
     parser.add_argument(
         "--output",

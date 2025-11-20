@@ -13,18 +13,16 @@ on:
   workflow_dispatch:
     inputs:
       period:
-        description: 'Analysis time period (minimum 5 days)'
+        description: 'Analysis time period'
         required: false
         type: choice
         options:
-          - '5days'
-          - '10days'
-          - '15days'
-          - '30days'
+          - '1week'
+          - '2weeks'
+          - '1month'
+          - '2months'
           - '3months'
-          - '6months'
-          - '1year'
-        default: '10days'
+        default: '1week'
 
 permissions:
   contents: read
@@ -47,38 +45,32 @@ jobs:
       - name: Install dependencies
         run: |
           python3 -m pip install --upgrade pip
-          pip install requests
+          pip install requests plotext
       
       - name: Run L3 Failure Analysis
         env:
           GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
-          # Map period to days (default to 10 days for scheduled runs to get meaningful data)
-          PERIOD="${{ inputs.period || '10days' }}"
+          # Map period to days (default to 1 week for scheduled runs)
+          PERIOD="${{ inputs.period || '1week' }}"
           case "$PERIOD" in
-            "5days")
-              DAYS=5
+            "1week")
+              DAYS=7
               ;;
-            "10days")
-              DAYS=10
+            "2weeks")
+              DAYS=14
               ;;
-            "15days")
-              DAYS=15
-              ;;
-            "30days")
+            "1month")
               DAYS=30
+              ;;
+            "2months")
+              DAYS=60
               ;;
             "3months")
               DAYS=90
               ;;
-            "6months")
-              DAYS=180
-              ;;
-            "1year")
-              DAYS=365
-              ;;
             *)
-              DAYS=10
+              DAYS=14
               ;;
           esac
           

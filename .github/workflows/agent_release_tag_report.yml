@@ -601,7 +601,7 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
           
           if [ -f agent_reports/l3_report/*.md ]; then
-            echo "L3 Failure Analysis results available" >> $GITHUB_STEP_SUMMARY
+            cat agent_reports/l3_report/*.md >> $GITHUB_STEP_SUMMARY
           else
             echo "No L3 Failure Analysis results found" >> $GITHUB_STEP_SUMMARY
           fi

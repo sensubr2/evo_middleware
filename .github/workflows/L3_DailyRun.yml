@@ -106,7 +106,7 @@ jobs:
           name: l3-daily-run-reports
           path: artifacts/*.csv
           if-no-files-found: ignore
-          retention-days: 1
+          retention-days: 7
 
       - name: Generate Test Enablement Summary Table
         id: generate_enablement_table
