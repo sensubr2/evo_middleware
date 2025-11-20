@@ -9,7 +9,7 @@ Settings Test Cases
 1. Overview
 ===========
 
-This document describes the Evo Platform L3 Settings module test cases with structured details for scope, use cases, steps, and criteria. It covers Picture Settings, Language Setting, Preferred Audio Language, Banner Settings, Reminder PopUp Settings, and HDPort Settings.
+This document describes the Evo Platform L3 Settings module test cases with structured details for scope, use cases, steps, and criteria. It covers Picture Settings, Language Setting, Preferred Audio Language, Banner Settings, Reminder PopUp Settings, HDPort Settings, and Audio Control Settings.
 
 2. Test Suite Details
 ======================
@@ -17,7 +17,7 @@ This document describes the Evo Platform L3 Settings module test cases with stru
 Test Suite Overview
 --------------------
 
-Comprehensive test suite for Settings functionality covering all configuration and validation scenarios for Evo Platform L3 Settings APIs.
+Comprehensive test suite for Settings functionality covering all configuration and validation scenarios for Evo Platform L3 Settings APIs including audio control and Audio Control settings management.
 
 Suite Configuration
 --------------------
@@ -29,7 +29,7 @@ Suite Configuration
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Suite Number      | 21                      |                                                                  |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| Test Components   | 6                       | Picture, Language, Audio, Banner, Reminder, HDPort               |
+| Test Components   | 7                       | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl |
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Configuration File| droid.cfg               | Contains all settings parameters                                 |
 +-------------------+-------------------------+------------------------------------------------------------------+
@@ -53,6 +53,8 @@ Suite Configuration
 | S21_T5_ReminderPopUpSettingsTest               | S21_T5_ReminderPopUpSettingsTest.java     | Validates auto tune and event reminder settings.              |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 | S21_T6_HDPortSettingsTest                     | S21_T6_HDPortSettingsTest.java           | Validates HDPort functionality and settings.                  |
++-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
+| S21_T7_AudioControlSettingsTest               | S21_T7_AudioControlSettingsTest.java     | Validates audio control functionality and settings            |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
@@ -81,6 +83,10 @@ Suite Configuration
 4.6 S21_T6_HDPortSettingsTest
 -----------------------------
 .. include:: S21_T6_HDPortSettingsTest.rst
+
+4.7 S21_T7_AudioControlSettingsTest
+----------------------------
+.. include:: S21_T7_AudioControlSettingsTest.rst
 
 5. Pass Criteria
 ================

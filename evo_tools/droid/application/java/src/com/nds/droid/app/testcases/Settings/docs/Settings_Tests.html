@@ -41,13 +41,14 @@
           <li><a href="#tc-4">4.4 S21_T4_BannerSettingsTest</a></li>
           <li><a href="#tc-5">4.5 S21_T5_ReminderPopUpSettingsTest</a></li>
           <li><a href="#tc-6">4.6 S21_T6_HDPortSettingsTest</a></li>
+          <li><a href="#tc-7">4.7 S21_T7_AudioControlSettingsTest</a></li>
         </ul>
       </li>
     </ul>
   </div>
 
   <h2 id="overview">1. Overview</h2>
-  <p>This document describes the Evo Platform L3 Settings module test cases with structured details for scope, use cases, steps, and criteria. It covers Picture Settings, Language Setting, Preferred Audio Language, Banner Settings, Reminder PopUp Settings, and HDPort Settings.</p>
+  <p>This document describes the Evo Platform L3 Settings module test cases with structured details for scope, use cases, steps, and criteria. It covers Picture Settings, Language Setting, Preferred Audio Language, Banner Settings, Reminder PopUp Settings, HDPort Settings, and Audio Control Settings.</p>
 
   <h2 id="suite-setup">2. Test Suite Details</h2>
   <div class="test-case">
@@ -65,7 +66,7 @@
     </table>
 
     <h4>Test Suite Overview</h4>
-    <p>Comprehensive test suite for Settings functionality covering all configuration and validation scenarios for Evo Platform L3 Settings APIs.</p>
+    <p>Comprehensive test suite for Settings functionality covering all configuration and validation scenarios for Evo Platform L3 Settings APIs including audio control and audio control settings management.</p>
 
     <h4>Suite Configuration</h4>
     <table>
@@ -79,8 +80,8 @@
       <tbody>
         <tr>
           <td>Test Components</td>
-          <td>6</td>
-          <td>Picture, Language, Audio, Banner, Reminder, HDPort</td>
+          <td>7</td>
+          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl</td>
         </tr>
         <tr>
           <td>Configuration File</td>
@@ -112,6 +113,7 @@
       <tr><td><a href="#tc-4">S21_T4_BannerSettingsTest</a></td><td>S21_T4_BannerSettingsTest.java</td><td>Validates banner time settings.</td></tr>
       <tr><td><a href="#tc-5">S21_T5_ReminderPopUpSettingsTest</a></td><td>S21_T5_ReminderPopUpSettingsTest.java</td><td>Validates auto tune and event reminder settings.</td></tr>
       <tr><td><a href="#tc-6">S21_T6_HDPortSettingsTest</a></td><td>S21_T6_HDPortSettingsTest.java</td><td>Validates HDPort functionality and settings.</td></tr>
+      <tr><td><a href="#tc-7">S21_T7_AudioControlSettingsTest</a></td><td>S21_T7_AudioControlSettingsTest.java</td><td>Validates audio control settings operations and audio management.</td></tr>
     </tbody>
   </table>
 
@@ -274,6 +276,48 @@
       <ul>
         <li>Settings fail to apply or validate.</li>
         <li>Exceptions or errors during test execution.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-7">
+    <h3>4.7 S21_T7_AudioControlSettingsTest</h3>
+    <h4>Scope</h4>
+    <p>Validate audio control settings operations and audio management functionality.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Get and set default audio output level</li>
+      <li>Validate audio device output mode</li>
+      <li>Test audio delay settings</li>
+      <li>Verify Dolby Digital decoder presence</li>
+      <li>Restore original settings</li>
+    </ul>
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize AudioControl system</li>
+      <li>Test default audio output level</li>
+      <li>Test audio device output mode</li>
+      <li>Validate Dolby Digital decoder</li>
+      <li>Check audio device support</li>
+      <li>Test audio delay settings</li>
+      <li>Restore original settings</li>
+    </ol>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>AudioControl retrieved successfully</li>
+        <li>Audio settings validated correctly</li>
+        <li>Audio device modes functional</li>
+        <li>Settings restored successfully</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>AudioControl initialization fails</li>
+        <li>Audio settings validation errors</li>
+        <li>Audio device mode failures</li>
+        <li>Settings restoration issues</li>
       </ul>
     </div>
   </div>

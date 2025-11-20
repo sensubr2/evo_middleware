@@ -7,5 +7,6 @@
                 <testcase name="S21_T4_BannerSettingsTest" enable="true"  desc=" Banner Settings scenarioes" />
                 <testcase name="S21_T5_ReminderPopUpSettingsTest" enable="true"  desc=" Reminder PopUp Settings scenarioes" />
                 <testcase name="S21_T6_HDPortSettingsTest" enable="true"  desc=" HD/Resolution Settings scenarioes" />
+				<testcase name="S21_T7_AudioControlSettingsTest" enable="true"  desc=" Sound Settings scenarioes" />
        </suite>
 </project>
