@@ -47,10 +47,7 @@ GCA_STATUS APIGetCardViewingConfigInfo(CA_EVENT_INFO_CARD_VIEWING_CONFIG *card_v
     if ( card_viewing_config )
     {
         /* for component test assinged below smartcard id */
-        card_viewing_config->unchecked_card_id = 75002010;
-
-        /* for component test assinged below smartcard id with checksum digit */
-        card_viewing_config->card_id = 750020108;
+        card_viewing_config->unchecked_card_id = 750020101;
     }
     return GCA_OK;
 }
@@ -60,16 +57,6 @@ GCA_STATUS APIGetCardViewingConfigInfo(CA_EVENT_INFO_CARD_VIEWING_CONFIG *card_v
  *****************************************************************************/
 GCA_STATUS APICaUnRegisterCallback(CA_EVENT_CALLBACK callback)
 {
-    return GCA_OK;
-}
-
-GCA_STATUS APICAGetSTBIdentity(CA_STB_IDENTITY_INFO *ca_stb_identity_info)
-{
-    if ( ca_stb_identity_info )
-    {
-        /* STB serial number */
-        ca_stb_identity_info->stb_id = 339723748;
-    }
     return GCA_OK;
 }
 

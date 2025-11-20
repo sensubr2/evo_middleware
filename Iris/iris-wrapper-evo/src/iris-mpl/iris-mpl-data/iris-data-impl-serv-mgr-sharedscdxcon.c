@@ -151,7 +151,6 @@ typedef struct _MODULE_CONFIG {
     uint32_t scd_transport_stream_id;
     uint32_t scd_service_id;
     uint32_t scd_default_tspid;
-    uint32_t scd_boot_idle_time_ms;
 } MODULE_CONFIG;
 
 /* ========================================================================= */
@@ -166,9 +165,6 @@ static bool f_is_initialized = FALSE;
 /* list of recently failed SCD services to help select alternate services
    on further tries or backoff before retry */
 static FAILED_SCD_SERVICE f_failed_services[SCD_RECENT_FAIL_LIST_SIZE];
-
-static ULONG f_scd_boot_idle_alarm = 0;
-static bool  f_scd_bootup_timer_set = FALSE;
 
 /* ========================================================================= */
 /*                       LOCAL FUNCTIONS PROTOTYPES                          */
@@ -283,7 +279,6 @@ static STATUS ScdXconMgr_ConnectionNotifyStopped(XCONNECTION       connection,
 static STATUS ScdXconMgr_ConnectionNotifyDisconnected(XCONNECTION             connection,
                                                       XCONN_DISCONNECT_RESULT reason);
 
-static void ScdXconMgr_BootupScdDelayTimeoutCb (ULONG timer_id, TAG user_data);
 
 static const CLIENT_HANDLER_LIST Client_DAI_SCD =
 {
@@ -401,38 +396,16 @@ IRIS_IMPL_STATUS IRIS_DATA_IMPL_SERV_MGR_Enable(void)
     IRIS_IMPL_STATUS ret_stat = IRIS_IMPL_STATUS_OK;
     IRIS_PES_THREAD_EVENT_PAYLOAD payload = {0};
     IRIS_IMPL_STATUS impl_stat = IRIS_IMPL_STATUS_FAILED;
-    STATUS call_stat = NOT_OK;
 
-    /* SCD start delay not required case */
-    if (0 == f_cfg.scd_boot_idle_time_ms)
+    /* sent message to handle in thread */
+    payload.event_type = E_IRIS_MPL_DATA_EVENT_TYPE_SCD_XCON;
+    payload.u.scd_xcon_mgr.event_type = E_SCD_XCON_MGR_EVENT_ENABLE_CONTEXT;
+    impl_stat = IRIS_MPL_DATA_PostEvent(E_IRIS_MPL_DATA_EVENT_CLASS_SCD,
+                                        &payload, sizeof(payload));
+    if (!IRIS_SYSTEM_STATUS_IS_OK(impl_stat))
     {
-        /* sent message to handle in thread */
-        payload.event_type = E_IRIS_MPL_DATA_EVENT_TYPE_SCD_XCON;
-        payload.u.scd_xcon_mgr.event_type = E_SCD_XCON_MGR_EVENT_ENABLE_CONTEXT;
-        impl_stat = IRIS_MPL_DATA_PostEvent(E_IRIS_MPL_DATA_EVENT_CLASS_SCD,
-                                            &payload, sizeof(payload));
-        if (!IRIS_SYSTEM_STATUS_IS_OK(impl_stat))
-        {
-            IRIS_LOG_ERROR(("IRIS_MPL_DATA_PostEvent() failed with 0x%08X", impl_stat));
-            ret_stat = IRIS_IMPL_STATUS_FAILED;
-        }
-    }
-    /* delayed SCD start after bootup */
-    else
-    {
-        call_stat = APISetTimerCallback (f_cfg.scd_boot_idle_time_ms,
-                                         NULL,
-                                         ScdXconMgr_BootupScdDelayTimeoutCb,
-                                         &f_scd_boot_idle_alarm);
-        if (OK != call_stat)
-        {
-            IRIS_LOG_FATAL(("APISetTimerCallback() Failed. SCD will not start"));
-        }
-        else
-        {
-            IRIS_LOG_MIL(("Set Alaram for SCD to start %d", f_cfg.scd_boot_idle_time_ms));
-            f_scd_bootup_timer_set = TRUE;
-        }
+        IRIS_LOG_ERROR(("IRIS_MPL_DATA_PostEvent() failed with 0x%08X", impl_stat));
+        ret_stat = IRIS_IMPL_STATUS_FAILED;
     }
 
     return ret_stat;
@@ -467,18 +440,6 @@ IRIS_IMPL_STATUS IRIS_DATA_IMPL_SERV_MGR_Disable(void)
     IRIS_IMPL_STATUS ret_stat = IRIS_IMPL_STATUS_OK;
     IRIS_PES_THREAD_EVENT_PAYLOAD payload = {0};
     IRIS_IMPL_STATUS impl_stat = IRIS_IMPL_STATUS_FAILED;
-    STATUS call_stat = NOT_OK;
-
-    if (TRUE == f_scd_bootup_timer_set)
-    {
-        call_stat = APIClearTimerCallback(f_scd_boot_idle_alarm);
-        if (OK != call_stat)
-        {
-            IRIS_LOG_FATAL(("APIClearTimerCallback() FAILED"));
-        }
-
-        f_scd_bootup_timer_set = FALSE;
-    }
 
     /* sent message to handle in thread */
     payload.event_type = E_IRIS_MPL_DATA_EVENT_TYPE_SCD_XCON;
@@ -2653,29 +2614,6 @@ static uint32_t ScdXconMgr_GetPriorityOfOpportunity(XCONNTYPE opportunity_xcon_t
 }
 
 /*---------------------------------------------------------------------------*/
-static void ScdXconMgr_BootupScdDelayTimeoutCb(ULONG timer_id, TAG user_data)
-{
-    IRIS_PES_THREAD_EVENT_PAYLOAD payload = {0};
-    IRIS_IMPL_STATUS impl_stat = IRIS_IMPL_STATUS_FAILED;
-
-    IRIS_LOG_DECLARE_FUNC("ScdXconMgr_BootupScdDelayTimeoutCb");
-
-    f_scd_bootup_timer_set = FALSE;
-
-    IRIS_LOG_MIL(("Starting scd after %d ms from boot", f_cfg.scd_boot_idle_time_ms));
-
-    /* sent message to handle in thread */
-    payload.event_type = E_IRIS_MPL_DATA_EVENT_TYPE_SCD_XCON;
-    payload.u.scd_xcon_mgr.event_type = E_SCD_XCON_MGR_EVENT_ENABLE_CONTEXT;
-    impl_stat = IRIS_MPL_DATA_PostEvent(E_IRIS_MPL_DATA_EVENT_CLASS_SCD,
-                                        &payload, sizeof(payload));
-    if (!IRIS_SYSTEM_STATUS_IS_OK(impl_stat))
-    {
-        IRIS_LOG_ERROR(("IRIS_MPL_DATA_PostEvent() failed with 0x%08X", impl_stat));
-    }
-}
-
-/*---------------------------------------------------------------------------*/
 static E_IRIS_MPL_PROBE_XCON_TYPE IrisDataImpl_CoreXconTypeToProbeXconType(
                                                     XCONNTYPE core_xcon_type)
 {
@@ -2789,14 +2727,6 @@ static IRIS_IMPL_STATUS ScdXconMgr_ReadConfig(void)
         {
             IRIS_LOG_ERROR(("SYSTEMCONFIG_GetIntegerValue() FAILED"));
         }
-        else if (!SYSTEM_STATUS_IS_OK(SYSTEMCONFIG_GetIntegerValue(
-                                                cfg_file_handle,
-                                                "IRIS_MPL_SCD",
-                                                "SCD_BOOT_IDLE_TIME_MS",
-                                                &f_cfg.scd_boot_idle_time_ms)))
-        {
-            IRIS_LOG_ERROR(("SYSTEMCONFIG_GetIntegerValue() FAILED"));
-        }
         else
         {
             if (f_cfg.use_serv_info_from_cfg)
@@ -2811,13 +2741,12 @@ static IRIS_IMPL_STATUS ScdXconMgr_ReadConfig(void)
 
             IRIS_LOG_MIL(("ENABLE_NULLCONS_BASED_SCD: %s, ENABLE_RECORD_BASED_SCD: %s,"
                         " SCD_SVC_FAIL_RETRY_DELAY: %u ms, SCD_RECENT_FAIL_THRESHOLD: %u ms,"
-                        "SCD_XCON_CONFIG_RUN_TIMEOUT: %u ms, SCD_BOOT_IDLE_TIME_MS %u",
+                        "SCD_XCON_CONFIG_RUN_TIMEOUT: %u ms",
                         f_cfg.enable_nullcons_scd ? "true" : "false",
                         f_cfg.enable_record_scd ? "true" : "false",
                         f_cfg.scd_svc_fail_retry_delay,
                         f_cfg.scd_recent_fail_threshold,
-                        f_cfg.scd_xcon_timeout,
-                        f_cfg.scd_boot_idle_time_ms));
+                        f_cfg.scd_xcon_timeout));
 
             ret_stat = IRIS_IMPL_STATUS_OK;
         }

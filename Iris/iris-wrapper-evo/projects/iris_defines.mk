@@ -238,7 +238,7 @@ ifeq ($(filter-out aozhypb2 aophypb3, $(TARGET)),)
   PROJECT_DEFINES+=KERNEL_THREAD_DEFAULT_MAX_PRIORITY=97
 endif
 
-ifeq ($(filter-out aozsb1 aozsb2 aozsb3 aoztb1 aoztb2 aophysb1 aophysb2 nophb1 nophb1_NewUIEgypt nophb2, $(TARGET)),)
+ifeq ($(filter-out aozsb1 aozsb2 aozsb3 aoztb1 aoztb2 aophysb1 aophysb2, $(TARGET)),)
   PROJECT_DEFINES+=KERNEL_THREAD_DEFAULT_MAX_PRIORITY=96
 endif
 
@@ -252,40 +252,3 @@ endif
 ifeq ($(strip $(IRIS_CLIENT_PLUGIN_ARCH)), used)
     PROJECT_DEFINES+=IRIS_CLIENT_PLUGIN_ARCH
 endif
-
-ifeq ($(strip $(IRIS_IP_SUPPORT)), used)
-    PROJECT_DEFINES+=IRIS_IP_SUPPORT
-endif
-
-ifeq ($(strip $(IRIS_HYBRID_MODE)), used)
-    PROJECT_DEFINES+=ENABLE_IRIS_HYBRID_MODE
-endif
-
-#To Enable HTTP client functionality from project
-ifeq ($(strip $(ENABLE_IRIS_MPL_HTTP_WRAPPER)), used)
-    PROJECT_DEFINES+=IRIS_ENABLE_HTTP
-endif
-
-#IRIS SDK possible tenants are listed below & if it's not defined by default it will select PROD as default.
-ifeq ($(strip $(IRIS_SDK_TENANT)),SIMULATOR)
-    PROJECT_DEFINES+=IRIS_SDK_TENANT_SIMULATOR
-endif
-
-ifeq ($(strip $(IRIS_EXTERNAL_FS_SUPPORT)), used)
-     PROJECT_DEFINES+=IRIS_EXTERNAL_FS_SUPPORT
-else ifeq ($(strip $(IRIS_FLASH_FS_SUPPORT)), used)
-     PROJECT_DEFINES+=IRIS_FLASH_FS_SUPPORT
-endif
-
-ifeq ($(strip $(IRIS_BOOTUP_TIME_LOG)), used)
-    PROJECT_DEFINES +=ENABLE_IRIS_BOOTUP_TIME_LOG
-endif
-
-ifeq ($(strip $(IRIS_DISABLE_FOR_PAM_DEFAULT_VALUE)), used)
-    PROJECT_DEFINES+=DISABLE_IRIS_FOR_PAM_DEFAULT_VALUE
-endif
-
-ifeq ($(strip $(IRIS_UUID_WITH_UNCHECKED_CARD)), used)
-    PROJECT_DEFINES +=IRIS_UUID_WITH_UNCHECKED_CARD
-endif
-

@@ -57,7 +57,7 @@ IRIS_MPL_STATUS iris_mpl_probe_GetCurrentLiveStreamInfo(IRIS_MPL_PROBE_LIVE_STRE
     IRIS_MPL_STATUS mpl_status = IRIS_MPL_STATUS_INVALID_PARAM;
     IRIS_MPL_LIVE_STREAM_INFO live_stream_info = {0};
 
-    if(IRIS_MPL_STATUS_OK == IRIS_MPL_LIVE_IMPL_GetCurrentLiveStreamInfo(&live_stream_info))
+    if(IRIS_IMPL_STATUS_OK == IRIS_MPL_LIVE_IMPL_GetCurrentLiveStreamInfo(&live_stream_info))
     {
         p_live_stream_info->video_encoding_type     = live_stream_info.video_encoding_type;
         p_live_stream_info->audio_encoding_type     = live_stream_info.audio_encoding_type;

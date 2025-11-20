@@ -71,17 +71,10 @@ ifeq ($(MPL_LIBRARY_IMPL_iris-mpl-sysinfo),platform)
 COMPONENT_C_FILES += iris-mpl-infra-sysinfo.c
 endif
 
-ifeq ($(MPL_LIBRARY_IMPL_iris-mpl-ext-fs),platform)
-COMPONENT_C_FILES += iris-mpl-ext-fs-impl.c
-
 ifeq ($(strip $(IRIS_EXTERNAL_FS_SUPPORT)), used)
+ifeq ($(MPL_LIBRARY_IMPL_iris-mpl-ext-fs),platform)
 COMPONENT_C_FILES += iris-mpl-infra-ext-fs.c
 endif
-
-ifeq ($(strip $(IRIS_FLASH_FS_SUPPORT)), used)
-COMPONENT_C_FILES += iris-mpl-infra-posix-fs.c
-endif
-
 endif
 
 ###################

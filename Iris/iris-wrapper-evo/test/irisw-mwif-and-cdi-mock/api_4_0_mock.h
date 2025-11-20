@@ -73,7 +73,7 @@ typedef struct _DVB_NIT_INFO {
  *  FUNCTION PROTOTYPES                                                       *
  ******************************************************************************/
 
-void ReterieveD1Descriptor(uint8_t setFlag);
+void ReterieveD1Descriptor(bool setFlag);
 
 IRIS_IMPL_STATUS TriggerNITUpdateNotificationCallback(void);
 

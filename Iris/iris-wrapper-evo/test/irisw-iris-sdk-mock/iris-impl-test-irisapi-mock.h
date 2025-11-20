@@ -27,11 +27,6 @@
  ******************************************************************************/
 /* standard C library and POSIX includes */
 #include <stdbool.h>
-#ifdef IRIS_CLIENT_PLUGIN_ARCH
-#include "iris-client-api.h" /*for E_IRIS_CLIENT_API_CHANNEL_STATUS*/
-#else
-#include "iris/iris-api.h"
-#endif
 
 
 /* Add C Linkage if compiling with a C++ compiler */
@@ -70,19 +65,6 @@ extern "C" {
  *****************************************************************************/
 void IRIS_IMPL_TEST_MOCK_SetIsIrisLiveService(bool is_iris_live_service);
 
-#ifdef IRIS_CLIENT_PLUGIN_ARCH
-/******************************************************************************
- *!
- *  \brief      Can be used by test to control the return value from
- *              IRIS_CLIENT_API_IsIrisEnabledLiveService.
- *
- *  \param[in]  cwt_status - cwt status required to set
- *
- *  \return     None
- *
- *****************************************************************************/
-void IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS cwt_status);
-#endif
 
 /** @} IRIS_IMPL_TEST_IRISAPI_MOCK */
 

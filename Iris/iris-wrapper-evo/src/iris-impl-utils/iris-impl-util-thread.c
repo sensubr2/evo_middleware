@@ -27,8 +27,6 @@
 #include "iris-impl-common.h"
 #include "iris-impl-util-time-utils.h"
 #include "iris-mpl-data-serv-api.h"
-#include "iris-mpl-infra-storage-impl.h"
-#include "iris-mpl-ext-fs-impl.h"
 
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -52,7 +50,7 @@
 #define GETTID()                syscall (__NR_gettid)
 
 #define MAX_THREAD_NAME_LENGTH  (24U)
-#define MAX_TIMERS              (4)
+#define MAX_TIMERS              (3)
 
 #define CREATE_UNIQUE_TIMER_HANDLE(arr_idx, counter) \
                 (TIMER_HANDLE)(((0xFFFF & arr_idx) << 16) | (counter & 0xFFFF))
@@ -406,6 +404,7 @@ static void *iris_impl_util_Main_Thread(void *arg)
                 switch(irisWrap_event)
                 {
                     case E_IRIS_IMPL_EVENT_CLASS_INIT:
+                        IRIS_LOG_INFO(("Event Received: %s", iris_impl_util_EventToString(irisWrap_event)));
                         if(payload.event_handler != NULL)
                         {
                             eventInfo = (void*) &payload.u.init_term;
@@ -413,30 +412,23 @@ static void *iris_impl_util_Main_Thread(void *arg)
                         }
                         break;
                     case E_IRIS_IMPL_EVENT_CLASS_TERM:
+                        IRIS_LOG_INFO(("Event Received: %s", iris_impl_util_EventToString(irisWrap_event)));
                         irisWrap_thread_exit = true;
                         break;
                     case E_IRIS_IMPL_EVENT_CLASS_ACTIVE:
+                        IRIS_LOG_INFO(("Event Received: %s", iris_impl_util_EventToString(irisWrap_event)));
                         break;
                     case E_IRIS_IMPL_EVENT_CLASS_NEW_NIT_UPDATE:
+                        IRIS_LOG_INFO(("Event Received: %s", iris_impl_util_EventToString(irisWrap_event)));
                         IRIS_MPL_DATA_DISC_NITEventHandlings();
                         break;
 
-                    case E_IRIS_IMPL_EVENT_CLASS_DISK_READY:
-                        IRIS_MPL_STORAGE_NotifyDiskReady();
-                        break;
-                    case E_IRIS_IMPL_EVENT_CLASS_DISK_SUSPEND:
-                        IRIS_MPL_STORAGE_NotifyDiskSuspend();
-                        break;
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-                    case E_IRIS_IMPL_EVENT_CLASS_VALIDATE_TENANT_AND_NOTIFY:
-                        IRIS_MPL_DATA_ValidateTenantAndNotify();
-                        break;
-#endif
                     case E_IRIS_IMPL_EVENT_CLASS_TIMER:
 
                         iris_impl_util_TimerEventHandler(payload.u.timer_info);
 
                         break;
+
                     default:
                         IRIS_LOG_WARN(("Event not handled %d", irisWrap_event));
                         break;
@@ -532,14 +524,6 @@ static char* iris_impl_util_EventToString(E_IRIS_IMPL_EVENT_CLASS event)
 
         case E_IRIS_IMPL_EVENT_CLASS_NEW_NIT_UPDATE:
            return "NEW_NIT_UPDATE EVENT";
-        break;
-
-        case E_IRIS_IMPL_EVENT_CLASS_DISK_READY:
-           return "DISK_READY";
-        break;
-
-        case E_IRIS_IMPL_EVENT_CLASS_VALIDATE_TENANT_AND_NOTIFY:
-           return "VALIDATE_TENANT";
         break;
 
         case E_IRIS_IMPL_EVENT_CLASS_TIMER:

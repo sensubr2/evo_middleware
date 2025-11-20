@@ -53,7 +53,7 @@ IRIS_PLUGIN_STATUS IRIS_PLUGIN_API_ShutdownPlugins(void)
 IRIS_PLUGIN_STATUS IRIS_PLUGIN_API_GetDiagnosticsInfo(
                         _in_ E_IRIS_PLUGIN_API_DIAGNOSTICS_TYPE diag_info_type,
                         _in_ uint32_t diag_buffer_len,
-                        _out_ char* p_diag_buffer)
+                        _in_out_ char* p_diag_buffer)
 {
     return IRIS_PLUGIN_STATUS_OK;
 }

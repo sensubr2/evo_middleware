@@ -61,11 +61,7 @@ $(warning INFO: NDS_PLATFORM is '$(NDS_PLATFORM)')
 # system independent.
 # These paths must be absolute since the build system directories could be
 # in different locations depending on build system.
-
-include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
-
-
-export IRIS_IMPL_DIR := $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_iris-wrapper-evo)
+export IRIS_IMPL_DIR := $(COMPONENTS_DIR)/evo_middleware/Iris/iris-wrapper-evo
 export LIBRARY_MK_FILE_PATH := $(NDS_ROOT)/library.mk
 export LIBRARY_DIR_MKFILE_PATH := $(IRIS_IMPL_DIR)/build/evolution/iris-impl-libraries-path.mk
 export PROJECT_DEFINES_MK_PATH := $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
@@ -75,14 +71,14 @@ export IRIS_IMPL_PLATFORM_CONFIG_PATH := $(IRIS_IMPL_DIR)/config/projects/$(CUST
 # List of paths needed by IRIS-2.0 makefiles
 #*********************************************************
 export LIBIRIS_REL_TO_IMPL_DIR:=deps/iris-sdk
-export LIBIRIS_REL_DIR:=$(LIBRARIES_SRCDIR_iris-wrapper-evo)/$(LIBIRIS_REL_TO_IMPL_DIR)
+export LIBIRIS_REL_DIR:=evo_middleware/Iris/iris-wrapper-evo/$(LIBIRIS_REL_TO_IMPL_DIR)
 export LIBIRIS_DIR:=$(COMPONENTS_DIR)/$(LIBIRIS_REL_DIR)
 
 
-export EVO_IRIS_LIBRARIES_PATH_MK:=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_iris-wrapper-evo)/build/evolution/iris-impl-libraries-path.mk
+export EVO_IRIS_LIBRARIES_PATH_MK:=$(COMPONENTS_DIR)/evo_middleware/Iris/iris-wrapper-evo/build/evolution/iris-impl-libraries-path.mk
 
 # To build 'stub' and 'simulator' implementation of MPL
-export IRIS_MPL_STUBSIM_BLDCFG_FILE_PATH := $(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_iris-wrapper-evo)/build/config/mpl-stubsim-build-config.mk
+export IRIS_MPL_STUBSIM_BLDCFG_FILE_PATH := $(COMPONENTS_DIR)/evo_middleware/Iris/iris-wrapper-evo/build/config/mpl-stubsim-build-config.mk
 
 #*********************************************************
 # List of make files to be included.
@@ -158,7 +154,7 @@ build_kbooster:
 ifeq (KERNEL_THREAD_BOOSTER_SUPPORT, $(findstring KERNEL_THREAD_BOOSTER_SUPPORT, $(PROJECT_DEFINES)))
 	@echo "Doing Kernel Thread booster compilation"
 	cd $(IRIS_IMPL_DIR)/stb-tools/kthread-booster && $(MAKE)
-	cp $(NDS_BUILD_ROOT)/components/$(LIBRARIES_SRCDIR_iris-wrapper-evo)/bin/kthread-booster $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/bin/
+	cp $(NDS_BUILD_ROOT)/components/evo_middleware/Iris/iris-wrapper-evo/bin/kthread-booster $(NDS_BUILD_ROOT)/$(NDS_PLATFORM)/fs/NDS/bin/
 	@echo "Kernel Thread Booster compilation done"
 endif
 

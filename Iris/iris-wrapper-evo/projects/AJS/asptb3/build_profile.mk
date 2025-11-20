@@ -70,8 +70,6 @@ IRIS_LIVE_FIX_AVOID_SHARING_OF_SCD_DEMUX:=used
 # live remux).
 IRIS_DATA_AVOID_REMUX_SHARING_ON_SAME_TSCHANNEL:=used
 
-#if below feature is enabled and NVRAM PAM value is 0x2FFF means IRIS will be disabled
-IRIS_DISABLE_FOR_PAM_DEFAULT_VALUE:=used
 #################### IRIS EPG Features ##################
 # To restrict user from changing audio,subtitles during Ad Substitution
 IRIS_RESTRICTIONS:=used

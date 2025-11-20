@@ -53,6 +53,7 @@ public class TestResult {
 
 	TCSummary.TTestCaseID = testCaseID;
 	TCSummary.TScenarios = new Vector();
+	TCSummary.startTime = System.currentTimeMillis();
     /* This is to control extra logging of same logs after reboot*/
     if(isBoolean == false) {
         runTimeConfig.getRebootRunTimeConfig();

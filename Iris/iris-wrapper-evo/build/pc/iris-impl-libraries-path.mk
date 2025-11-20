@@ -60,10 +60,6 @@ override LIBRARIES_DIR_iris-mpl-internal-api-stub  := $(IRIS_IMPL_SRC_DIR)/iris-
 
 override LIBRARIES_DIR_iris-test-framework  := $(IRIS_IMPL_SRC_DIR)/iris-test-framework
 
-ifeq ($(IRIS_IP_SUPPORT),used)
-override LIBRARIES_DIR_iris-mpl-ip := $(IRIS_IMPL_SRC_DIR)/iris-mpl/iris-mpl-ip
-endif
-
 #***************************************************************
 # include file defining LIBRARIES_INCDIR_* paths which point to
 # path containing CORE middleware headers

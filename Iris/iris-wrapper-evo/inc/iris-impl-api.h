@@ -71,29 +71,9 @@ typedef enum _E_IRIS_IMPL_API_DIAGNOSTICS_TYPE
     E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_PROCESS_INFO,            /* Retrieve and display Process Info*/
     E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_CWT_CHANNEL_LIST,        /* Retrieve and display CWT Channel Info*/
     E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_CWT_WHITELIST,           /* Retrieve and display CWT Whitelist Info*/
-    E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IRIS_STAT,               /* Retrieve and display IRIS Stat Info*/
-    E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_DISCOVERY,               /* Retrieve and display IRIS Stat Info*/
-    E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_CHANNELS,                /* Retrieve and display IRIS Stat Info*/
-    E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_PREFETCH_LIST,           /* Retrieve and display IRIS Stat Info*/
-    E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_DECISION,                /* Retrieve and display IRIS Stat Info*/
-    E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_NW_TRANSACTION,          /* Retrieve and display IRIS Stat Info*/
-    E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_TRACE_INFO,              /* Retrieve and display IRIS Stat Info*/
-    E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IP_REPORTING,            /* Retrieve the Stored Reporting Information*/
-    E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IP_ASSET_STATUS,         /* Retrieve the Ad Asset status Information*/
-    E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IP_SPLICE,               /* Retrieve the Latest version of Stored Splice Message Information*/
-    E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IP_SA_SELECTION,
-    E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IRIS_OPMODE,             /* Retrieve operation Mode of IRIS*/
     E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_MAX_VALUE                /* Not to be used by client, It's only to validate the user input */
 } E_IRIS_IMPL_API_DIAGNOSTICS_TYPE;
 
-typedef enum _E_IRIS_IMPL_OPERATING_MODE
-{
-    E_IRIS_IMPL_OPERATING_MODE_NONE = 0,
-    E_IRIS_IMPL_OPERATING_MODE_DTH,
-    E_IRIS_IMPL_OPERATING_MODE_IP,
-    E_IRIS_IMPL_OPERATING_MODE_HYBRID,
-    E_IRIS_IMPL_OPERATING_MODE_LAST
-}E_IRIS_IMPL_OPERATING_MODE;
 /*****************************************************************************\
 Functions prototypes
 \*****************************************************************************/
@@ -160,6 +140,7 @@ IRIS_IMPL_STATUS IRIS_IMPL_API_GetDiagnosticsInfo(
                         _in_ E_IRIS_IMPL_API_DIAGNOSTICS_TYPE diag_info_type,
                         _in_ uint32_t diag_buffer_len,
                         _out_ char *p_diag_buffer);
+
 
 #ifdef __cplusplus
 }

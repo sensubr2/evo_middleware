@@ -61,11 +61,7 @@
 #include "iris-impl-util-thread.h"
 #include "iris-mpl-data-serv-api.h"
 #include "iris-mpl-infra-storage-impl.h"
-#ifdef ENABLE_IRIS_BOOTUP_TIME_LOG
-#include <time.h>
-extern void DAI_PROBE_BootupData_Insert(char* bootup_str);
-char buffers[256];
-#endif
+
 /* ========================================================================= */
 /*                            TYPEDEFS AND MACROS                            */
 /* ========================================================================= */
@@ -100,7 +96,6 @@ typedef uint32_t LIVE_SUBST_DISABLE_REASON;
 #define LIVE_SUBST_DISABLE_REASON_CHANNEL_LOCKED        (0x00000020)
 #define LIVE_SUBST_DISABLE_REASON_SERVICE_STOP          (0x00000040)
 #define LIVE_SUBST_DISABLE_REASON_STEADY_STATE_DELAY    (0x00000080)
-#define LIVE_SUBST_DISABLE_REASON_DISK_SUSPEND          (0x00000100)
 
 typedef enum _E_LIVE_XCON_STATE {
     E_LIVE_XCON_STATE_UNDEF = 0,
@@ -146,17 +141,7 @@ typedef struct _MODULE_CONFIG {
     E_IRIS_MPL_LIVE_OPERATION_MODE live_operation_mode;
     /* Steady State delay after frame present to enable substitution */
     uint32_t                       steady_state_delay_timeout;
-
-    /* Astro : Value = 100 & Others - Iris Enabled, Value = 8191 - Iris Disabled, Value = 12287 - Iris Enabled.
-     * OSN : Value = 100 - Iris Enabled, Value = 8191 & Others - Iris Disabled, Value = 12287 - Iris Disabled.
-     */
-    uint32_t                       iris_dynamic_disabled_val; /* IRIS disabled value*/
-    uint32_t                       iris_dynamic_enabled_val; /* IRIS enabled value */
-    uint32_t                       iris_dynamic_delete_val; /* IRIS Delete value */
-    uint32_t                       iris_dynamic_default_val; /*IRIS default value*/
-    /*When CWT not available cases if user is switching to SCD TS means need to consider
-     *iris service as SW or not*/
-    bool                           iris_service_disable_as_default;
+    uint32_t                       iris_dynamic_disabled_val;
 } MODULE_CONFIG;
 
 /* ========================================================================= */
@@ -281,6 +266,7 @@ static void IrisMplLive_SteadyStateDelayTimerCb(TIMER_HANDLE timer_handle,
 static const char* IrisMplLive_LiveOpModeToStr(_in_ E_IRIS_MPL_LIVE_OPERATION_MODE op_mode);
 static const char* IrisMplLive_XconStateToStr(_in_ E_LIVE_XCON_STATE xcon_state);
 #endif
+
 /* ========================================================================= */
 /*                         IRIS-SDK MPL API FUNCTIONS                        */
 /* ========================================================================= */
@@ -385,9 +371,7 @@ void IRIS_MPL_LIVE_NotifyAdSubstStatus(_in_ IRIS_MPL_TAG live_tag,
                 IRIS_LOG_ERROR(("invalid Ad substitution status [%d]", adsubst_status));
                 break;
         }
-#ifdef IRIS_EXTERNAL_FS_SUPPORT
-        IRIS_MPL_STORAGE_SetSubstStatus(adsubst_status);
-#endif
+
         subst_payload.xconn = p_xcon->m_xconnection;
         XCONN_NotifySubstitutionStatus(&subst_payload);
     }
@@ -491,34 +475,29 @@ IRIS_MPL_STATUS IRIS_MPL_LIVE_ControlLiveInput(
 
 /*============================================================================*/
 
-IRIS_MPL_STATUS IRIS_MPL_LIVE_IMPL_GetCurrentLiveStreamInfo(IRIS_MPL_LIVE_STREAM_INFO *p_mpl_stream_info)
+IRIS_IMPL_STATUS IRIS_MPL_LIVE_IMPL_GetCurrentLiveStreamInfo(IRIS_MPL_LIVE_STREAM_INFO *p_mpl_stream_info)
 {
-    IRIS_MPL_STATUS status = IRIS_MPL_STATUS_OK;
+    IRIS_IMPL_STATUS status = IRIS_IMPL_STATUS_OK;
     uint32_t         nvram_iris_enabled_val = 0;
     E_IRIS_CLIENT_API_CHANNEL_STATUS channel_status;
 
     if( p_mpl_stream_info == NULL )
     {
         IRIS_LOG_ERROR(("Invalid main stream info param..!!"));
-        status = IRIS_MPL_STATUS_INVALID_PARAM;
+        status = IRIS_IMPL_STATUS_INVALID_PARAM;
     }
     else
     {
         /* get the recently updated the PAM default attr value stored in NVRAM */
         if (!IRIS_SYSTEM_STATUS_IS_OK(IRIS_MPL_STORAGE_INTERNAL_GetIRISEnabledValue (&nvram_iris_enabled_val)))
         {
-            IRIS_LOG_ERROR(("IRIS_MPL_STORAGE_INTERNAL_GetIRISEnabledValue() FAILED"));
+            IRIS_LOG_ERROR(("IRIS_MPL_LIVE_DEVICE_GetVideoDecoderPts() FAILED"));
         }
         else
         {
             f_live_stream_info.iris_dynamic_val = nvram_iris_enabled_val;
 
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-            if ((nvram_iris_enabled_val == f_cfg.iris_dynamic_disabled_val) ||
-#ifdef DISABLE_IRIS_FOR_PAM_DEFAULT_VALUE
-                (nvram_iris_enabled_val == f_cfg.iris_dynamic_default_val) ||
-#endif
-                (nvram_iris_enabled_val == f_cfg.iris_dynamic_delete_val))
+            if (nvram_iris_enabled_val == f_cfg.iris_dynamic_disabled_val)
             {
                 f_live_stream_info.isirisenabled = false;
             }
@@ -526,23 +505,6 @@ IRIS_MPL_STATUS IRIS_MPL_LIVE_IMPL_GetCurrentLiveStreamInfo(IRIS_MPL_LIVE_STREAM
             {
                 f_live_stream_info.isirisenabled = true;
             }
-
-            /* Fill the tenant id src */
-            f_live_stream_info.isTenantIdFrmNIT = IRIS_MPL_DATA_IsTenatIDRetFrmNIT();
-#else
-            if ((nvram_iris_enabled_val == f_cfg.iris_dynamic_disabled_val) ||
-#ifdef DISABLE_IRIS_FOR_PAM_DEFAULT_VALUE
-                (nvram_iris_enabled_val == f_cfg.iris_dynamic_default_val) ||
-#endif
-                (nvram_iris_enabled_val == f_cfg.iris_dynamic_delete_val))
-            {
-                f_live_stream_info.isirisenabled = false;
-            }
-            else
-            {
-                f_live_stream_info.isirisenabled = true;
-            }
-#endif /* ENABLE_IRIS_MPL_IP_SUPPORT */
         }
 
         /* Check the service is available in CWT or not on every time invoke the diagnostic screen */
@@ -556,7 +518,6 @@ IRIS_MPL_STATUS IRIS_MPL_LIVE_IMPL_GetCurrentLiveStreamInfo(IRIS_MPL_LIVE_STREAM
                 f_live_stream_info.is_service_in_cwt = true;
                 break;
 
-            case E_IRIS_CLIENT_API_CHANNEL_STATUS_IRIS_DISABLED:
             case E_IRIS_CLIENT_API_CHANNEL_STATUS_CWT_NOT_FOUND:
             case E_IRIS_CLIENT_API_CHANNEL_STATUS_UNKNOWN:
             case E_IRIS_CLIENT_API_CHANNEL_STATUS_EMPTY_CHANNEL_LIST:
@@ -759,89 +720,7 @@ static void IrisMplLive_XconDaiSessEventCb(E_XCONN_DAI_SESSION_EVENT event,
             break;
     }
 }
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-/*---------------------------------------------------------------------------*/
-static bool IsIrisEnabledLiveService(uint16_t onid, uint16_t tsid, uint16_t sid)
-{
-    bool is_iris_live_service = false;
-    E_IRIS_CLIENT_API_CHANNEL_STATUS channel_status;
-    static bool is_bootup_service = true;
-    uint32_t nvram_iris_enabled_val;
 
-    if (!IRIS_SYSTEM_STATUS_IS_OK(IRIS_MPL_STORAGE_INTERNAL_GetIRISEnabledValue (&nvram_iris_enabled_val)))
-    {
-        IRIS_LOG_ERROR(("IRIS_MPL_STORAGE_INTERNAL_GetIRISEnabledValue() FAILED"));
-    }
-    else
-    {
-        /* default set as true (IRIS enabled by PAM) on every channel change */
-        f_live_stream_info.isirisenabled = true;
-
-        if ((nvram_iris_enabled_val == f_cfg.iris_dynamic_disabled_val) ||
-#ifdef DISABLE_IRIS_FOR_PAM_DEFAULT_VALUE
-            (nvram_iris_enabled_val == f_cfg.iris_dynamic_default_val) ||
-#endif
-            (nvram_iris_enabled_val == f_cfg.iris_dynamic_delete_val))
-        {
-            /* IRIS disabled by PAM */
-            f_live_stream_info.isirisenabled = false;
-        }
-
-        /*Retrieve iris Enabled status from client*/
-        f_live_stream_info.is_service_in_cwt = false;
-        channel_status = IRIS_CLIENT_API_IsIrisEnabledLiveService(onid, tsid, sid);
-        switch (channel_status)
-        {
-            /* If CHANNEL Found in channel list*/
-            case E_IRIS_CLIENT_API_CHANNEL_STATUS_FOUND:
-            {
-                f_live_stream_info.is_service_in_cwt = true;
-                is_iris_live_service = true;
-            }
-            break;
-
-            case E_IRIS_CLIENT_API_CHANNEL_STATUS_IRIS_DISABLED:
-            case E_IRIS_CLIENT_API_CHANNEL_STATUS_CWT_NOT_FOUND:
-            case E_IRIS_CLIENT_API_CHANNEL_STATUS_UNKNOWN:
-            case E_IRIS_CLIENT_API_CHANNEL_STATUS_EMPTY_CHANNEL_LIST:
-            case E_IRIS_CLIENT_API_CHANNEL_STATUS_NOT_FOUND:
-            case E_IRIS_CLIENT_API_CHANNEL_STATUS_CH_LIST_NOT_FOUND:
-            {
-                is_iris_live_service = false;
-            }
-            break;
-
-            default:
-                IRIS_LOG_ERROR(("Unhandled CHANNEL_STATUS %d !!", channel_status));
-                is_iris_live_service = false;
-                break;
-        }
-
-        /* Though channel is present in CWT/Ip channel list, if IRIS is disabled by PAM/subscriber info,
-         * we consider as non-iris service.
-         */
-        if (false == f_live_stream_info.isirisenabled)
-        {
-            is_iris_live_service = false;
-        }
-    }
-
-    /* bootup service is SW mode applicable cases : 1. Iris enabled in NVRAM. 2. First boot after NVRAM reset
-     * bootup service is SW mode not applicable case : Iris disabled in NVRAM
-     */
-    if (is_bootup_service &&
-       (nvram_iris_enabled_val != f_cfg.iris_dynamic_disabled_val))
-    {
-        IRIS_LOG_MIL(("Bootup Service considered as iris service"));
-        is_iris_live_service = true;
-        is_bootup_service = false;
-        f_live_stream_info.isirisenabled = true;
-    }
-
-    return is_iris_live_service;
-}
-
-#else
 /*---------------------------------------------------------------------------*/
 static bool IsIrisEnabledLiveService(uint16_t onid, uint16_t tsid, uint16_t sid)
 {
@@ -851,18 +730,14 @@ static bool IsIrisEnabledLiveService(uint16_t onid, uint16_t tsid, uint16_t sid)
 
     if (!IRIS_SYSTEM_STATUS_IS_OK(IRIS_MPL_STORAGE_INTERNAL_GetIRISEnabledValue (&nvram_iris_enabled_val)))
     {
-        IRIS_LOG_ERROR(("IRIS_MPL_STORAGE_INTERNAL_GetIRISEnabledValue() FAILED"));
+        IRIS_LOG_ERROR(("IRIS_MPL_LIVE_DEVICE_GetVideoDecoderPts() FAILED"));
     }
     else
     {
         /* default set as true (IRIS enabled by PAM) on every channel change */
         f_live_stream_info.isirisenabled = true;
 
-        if ((nvram_iris_enabled_val == f_cfg.iris_dynamic_disabled_val) ||
-#ifdef DISABLE_IRIS_FOR_PAM_DEFAULT_VALUE
-            (nvram_iris_enabled_val == f_cfg.iris_dynamic_default_val) ||
-#endif
-            (nvram_iris_enabled_val == f_cfg.iris_dynamic_delete_val))
+        if (nvram_iris_enabled_val == f_cfg.iris_dynamic_disabled_val)
         {
             /* IRIS disabled by PAM */
             f_live_stream_info.isirisenabled = false;
@@ -892,23 +767,16 @@ static bool IsIrisEnabledLiveService(uint16_t onid, uint16_t tsid, uint16_t sid)
                     /* check SCD service availability in the tuned carrier
                      * if SCD is available then return iris live service as TRUE otherwise FALSE.
                      */
-                    if(f_cfg.iris_service_disable_as_default == FALSE)
+                    if (TRUE == IRIS_MPL_DATA_API_IsSCDServiceAvailable(onid, tsid))
                     {
-                        if (TRUE == IRIS_MPL_DATA_API_IsSCDServiceAvailable(onid, tsid))
-                        {
-                            IRIS_LOG_WARN(("CHANNEL_STATUS is %d and SCD service is availed. returning true",
-                                            channel_status));
-                            is_iris_live_service = true;
-                        }
-                        else
-                        {
-                            IRIS_LOG_WARN(("CHANNEL_STATUS is %d and SCD service is not availed. returning false",
-                                           channel_status));
-                            is_iris_live_service = false;
-                        }
+                        IRIS_LOG_WARN(("CHANNEL_STATUS is %d and SCD service is availed. returning true",
+                                        channel_status));
+                        is_iris_live_service = true;
                     }
                     else
                     {
+                        IRIS_LOG_WARN(("CHANNEL_STATUS is %d and SCD service is not availed. returning false",
+                                       channel_status));
                         is_iris_live_service = false;
                     }
                 }
@@ -934,18 +802,10 @@ static bool IsIrisEnabledLiveService(uint16_t onid, uint16_t tsid, uint16_t sid)
         {
             is_iris_live_service = false;
         }
-        /*PAM is enabled but D1 List is not there means consider
-         *all iris service as HW service even though CWT is available.
-         */
-        else if(IRIS_MPL_DATA_API_IsSCDD1Available() == false)
-        {
-            is_iris_live_service = false;
-        }
     }
 
     return is_iris_live_service;
 }
-#endif
 
 /*---------------------------------------------------------------------------*/
 static void IrisMplLive_OnXconCreateHandler(
@@ -959,13 +819,7 @@ static void IrisMplLive_OnXconCreateHandler(
                     p_event_data->service_ref.original_network_id,
                     p_event_data->service_ref.transport_stream_id,
                     p_event_data->service_ref.service_id));
-#ifdef ENABLE_IRIS_BOOTUP_TIME_LOG
-        struct timespec ts;
-        (void)clock_gettime(CLOCK_MONOTONIC, &ts);
-        memset(buffers, 0, 256);
-        snprintf(buffers, sizeof(buffers),"BOOTUP TRACE > XCON Create On Create %u sec %u msec",ts.tv_sec, (ts.tv_nsec / (1000 * 1000) ));
-        DAI_PROBE_BootupData_Insert(buffers);
-#endif
+
     /* Reset Live Stream Info*/
     IrisMplLive_ResetMplStreamInfo();
 
@@ -1021,8 +875,6 @@ static void IrisMplLive_OnXconCreateHandler(
         {
             IRIS_LOG_ERROR(("XCSetLiveSubstitutionAvailableStatus() FAILED !!"));
             IrisMplLive_SetXconState(p_xcon, E_LIVE_XCON_STATE_IRIS_DISABLED);
-            f_live_stream_info.splice_pid = IRIS_TSPID_INVALID;
-
         }
         else
         {
@@ -1043,7 +895,6 @@ static void IrisMplLive_OnXconCreateHandler(
         IrisMplLive_SetXconState(p_xcon, E_LIVE_XCON_STATE_IRIS_DISABLED);
         (void) XCSetLiveSubstitutionAvailableStatus(p_xcon->m_xconnection,
                                                     FALSE);
-        f_live_stream_info.splice_pid = IRIS_TSPID_INVALID;
     }
 
     /*Store Service Parameters in Live Stream Info*/
@@ -1132,9 +983,6 @@ static void IrisMplLive_OnXconRunHandler(
             f_live_stream_info.pcr_pid = (INVALID_PID == p_event_data->pcr_pid) ?
                                                     IRIS_TSPID_INVALID :
                                                     p_event_data->pcr_pid;
-            f_live_stream_info.splice_pid = (INVALID_PID == p_event_data->splice_pid) ?
-                                            IRIS_TSPID_INVALID :
-                                            p_event_data->splice_pid;
             break;
 
         case E_LIVE_XCON_STATE_CONFIGURED:
@@ -1152,7 +1000,6 @@ static void IrisMplLive_OnXconRunHandler(
 
             /*Store PCR PID in Live Stream Info for IRIS Enabled Service*/
             f_live_stream_info.pcr_pid = p_xcon->m_service_info.pcr_pid;
-            f_live_stream_info.splice_pid = p_xcon->m_service_info.splice_pid;
             break;
 
         case E_LIVE_XCON_STATE_STOPPED:
@@ -1748,13 +1595,6 @@ static void IrisMplLive_OnXconFramePresentedHandler(
                             const XCONN_DAI_SESSION_EVENT_DATA* p_event_data)
 {
     IRIS_LOG_MIL(("trace,xcon FramePresented XCON %u", p_event_data->xconn));
-#ifdef ENABLE_IRIS_BOOTUP_TIME_LOG
-    struct timespec ts;
-    (void)clock_gettime(CLOCK_MONOTONIC, &ts);
-    memset(buffers, 0, 256);
-    snprintf(buffers, sizeof(buffers),"BOOTUP TRACE >  XCON Frame presented %u sec %u msec",ts.tv_sec, (ts.tv_nsec / (1000 * 1000) ));
-    DAI_PROBE_BootupData_Insert(buffers);
-#endif
 
     if (E_LIVE_XCON_STATE_IRIS_DISABLED != p_xcon->m_state)
     {
@@ -1877,9 +1717,6 @@ static void IrisMplLive_OnXconPmtUpdateHandler(
         case E_LIVE_XCON_STATE_IRIS_DISABLED:
             /*Store PCR PID in Live Stream Info for IRIS Disabled Service*/
             f_live_stream_info.pcr_pid = p_event_data->pcr_pid;
-            f_live_stream_info.splice_pid = (INVALID_PID == p_event_data->splice_pid) ?
-                                            IRIS_TSPID_INVALID :
-                                            p_event_data->splice_pid;
             break;
 
         case E_LIVE_XCON_STATE_RUNNING:
@@ -1892,7 +1729,6 @@ static void IrisMplLive_OnXconPmtUpdateHandler(
 
             /*Store PCR PID in Live Stream Info for IRIS Enabled Service*/
             f_live_stream_info.pcr_pid = p_event_data->pcr_pid;
-            f_live_stream_info.splice_pid = p_xcon->m_service_info.splice_pid;
             break;
 
         case E_LIVE_XCON_STATE_CONFIGURED:
@@ -2283,10 +2119,6 @@ static const char* IrisMplLive_SubstDisableReasonToStr(
     {
         return "SteadyStateDelay";
     }
-    else if (subst_disable_reason_mask & LIVE_SUBST_DISABLE_REASON_DISK_SUSPEND)
-    {
-        return "DiskSuspend";
-    }
     else if (subst_disable_reason_mask != LIVE_SUBST_DISABLE_REASON_NONE)
     {
         IRIS_LOG_WARN(("UNHANDLED LIVE_SUBST_DISABLE_REASON 0x%08X",
@@ -2384,51 +2216,13 @@ static IRIS_IMPL_STATUS IrisMplLive_ReadConfig(void)
             IRIS_LOG_ERROR(("SYSTEMCONFIG_GetIntegerValue() FAILED"));
         }
 
-        if (!SYSTEM_STATUS_IS_OK(SYSTEMCONFIG_GetIntegerValue(config_handle,
-                                                "IRIS_MPL_LIVE",
-                                                "IRIS_DYNAMIC_BIT_ENABLED_VALUE",
-                                                &f_cfg.iris_dynamic_enabled_val)))
-        {
-            ret_stat = IRIS_IMPL_STATUS_FAILED;
-            IRIS_LOG_ERROR(("SYSTEMCONFIG_GetIntegerValue() FAILED"));
-        }
-
-        if (!SYSTEM_STATUS_IS_OK(SYSTEMCONFIG_GetIntegerValue(config_handle,
-                                                "IRIS_MPL_LIVE",
-                                                "IRIS_DYNAMIC_BIT_DEFAULT_VALUE",
-                                                &f_cfg.iris_dynamic_default_val)))
-        {
-            ret_stat = IRIS_IMPL_STATUS_FAILED;
-            IRIS_LOG_ERROR(("SYSTEMCONFIG_GetIntegerValue() FAILED"));
-        }
-
-        if (!SYSTEM_STATUS_IS_OK(SYSTEMCONFIG_GetBooleanValue(config_handle,
-                                                "IRIS_MPL_LIVE",
-                                                "IRIS_SERVICE_DISABLE_AS_DEFAULT",
-                                                &f_cfg.iris_service_disable_as_default)))
-        {
-            ret_stat = IRIS_IMPL_STATUS_FAILED;
-            IRIS_LOG_ERROR(("SYSTEMCONFIG_GetBooleanValue() FAILED"));
-        }
-
-        if (!SYSTEM_STATUS_IS_OK(SYSTEMCONFIG_GetIntegerValue(config_handle,
-                                                "IRIS_MPL_LIVE",
-                                                "IRIS_DYNAMIC_BIT_DELETE_VALUE",
-                                                &f_cfg.iris_dynamic_delete_val)))
-        {
-            ret_stat = IRIS_IMPL_STATUS_FAILED;
-            IRIS_LOG_ERROR(("SYSTEMCONFIG_GetIntegerValue() FAILED"));
-        }
-
-        IRIS_LOG_MIL(("LIVE_OPERATION_MODE: %s (%d),STEADY_STATE_DELAY_TIMEOUT %ums,IRIS_DYNAMIC_BIT_DISABLED_VALUE %u,IRIS_DYNAMIC_BIT_ENABLED_VALUE %u,IRIS_DYNAMIC_BIT_DEFAULT_VALUE %u,IRIS_DYNAMIC_BIT_DELETE_VALUE %u iris_service_disable_as_default:%u",\
+        IRIS_LOG_MIL(("LIVE_OPERATION_MODE: %s (%d),"
+                        "STEADY_STATE_DELAY_TIMEOUT %ums,"
+                        "IRIS_DYNAMIC_BIT_DISABLED_VALUE %u",
                         IrisMplLive_LiveOpModeToStr(f_cfg.live_operation_mode),
                         f_cfg.live_operation_mode,
                         f_cfg.steady_state_delay_timeout,
-                        f_cfg.iris_dynamic_disabled_val,
-                        f_cfg.iris_dynamic_enabled_val,
-                        f_cfg.iris_dynamic_default_val,
-                        f_cfg.iris_dynamic_delete_val,
-                        f_cfg.iris_service_disable_as_default));
+                        f_cfg.iris_dynamic_disabled_val));
 
         sys_stat = SYSTEMCONFIG_CloseFile(config_handle);
         if (!SYSTEM_STATUS_IS_OK(sys_stat))
@@ -2561,44 +2355,3 @@ static const char* IrisMplLive_XconStateToStr(_in_ E_LIVE_XCON_STATE xcon_state)
 }
 #endif
 
-#ifdef IRIS_EXTERNAL_FS_SUPPORT
-IRIS_IMPL_STATUS IRIS_MPL_LIVE_DisableSubstitutionForDiskSuspend(void)
-{
-    LIVE_XCON_INFO* p_xcon = NULL;
-    IRIS_IMPL_STATUS impl_stat = IRIS_IMPL_STATUS_OK;
-
-    if(f_running_live_tag != XCONNECTION_INVALID)
-    {
-        p_xcon = IrisMplLive_GetInfoByXcon((XCONNECTION) f_running_live_tag);
-
-        if (NULL == p_xcon)
-        {
-            IRIS_LOG_WARN(("LIVE_XCON_INFO not found for LIVE_TAG %u", f_running_live_tag));
-            impl_stat = IRIS_IMPL_STATUS_FAILED;
-        }
-        else
-        {
-            IrisMplLive_SetSubstDisableReason(p_xcon,
-                                    LIVE_SUBST_DISABLE_REASON_DISK_SUSPEND);
-
-            IrisMplLive_NotifySubstCtrlStatus(p_xcon);
-
-            impl_stat = IRIS_IMPL_STATUS_OK;
-        }
-    }
-    else
-    {
-        impl_stat = IRIS_IMPL_STATUS_FAILED;
-    }
-
-    return impl_stat;
-}
-
-#endif
-
-#ifdef COMPONENT_TEST_ENABLED
-bool VerifyIsIrisEnabledLiveService(uint16_t onid, uint16_t tsid, uint16_t sid)
-{
-    return IsIrisEnabledLiveService(onid,tsid,sid);
-}
-#endif

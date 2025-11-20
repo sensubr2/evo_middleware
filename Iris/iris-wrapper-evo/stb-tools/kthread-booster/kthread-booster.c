@@ -50,14 +50,9 @@ static DIR *g_proc_dir=NULL;
 static int get_process_name(const char *pid_proc_name, char *process_name);
 #endif
 
-#define KTHREAD_MAXIMUM_PID_TO_CHECK          32768
-#define KTHREAD_PID_FREQUENCY_TO_ALLOW_SLEEP  255
-#define KTHREAD_PID_FREQUENT_SLEEP_TIME       1 /*in micro second*/
-
 static int SetPriorityForNewThread(void);
 static int get_last_created_processid(void);
 static void set_sched_and_priority(int process_id, int policy, unsigned int priority);
-static void SetPriorityBasedOnPIDMethod(void);
 
 int main(void)
 {
@@ -83,16 +78,12 @@ int main(void)
         }
         while(1)
         {
-#ifndef ENABLE_PID_BASED_KBOOSTER
             int curr_last_created_pid = get_last_created_processid();
             if (curr_last_created_pid != prev_last_created_pid)
             {
                 prev_last_created_pid = curr_last_created_pid;
                 SetPriorityForNewThread();
             }
-#else
-            SetPriorityBasedOnPIDMethod();
-#endif
             usleep(CONFIGURED_TIME);
         }
         closedir(g_proc_dir);
@@ -282,41 +273,3 @@ static void set_sched_and_priority(int process_id, int policy, unsigned int prio
         }
     }
 }
-
-/*This function checks policy from pid 0 to 32768 and changes priority
- * and policy if process running policy is SCHED_OTHER
- */
-static void SetPriorityBasedOnPIDMethod(void)
-{
-    int policy;
-    int pid=0;
-    struct sched_param sp;
-
-    for(pid=0;pid<KTHREAD_MAXIMUM_PID_TO_CHECK;++pid)
-    {
-        policy = sched_getscheduler(pid);
-
-        if(policy == SCHED_OTHER)
-        {
-            sp.sched_priority = PRIORITY_TO_SET;
-
-            policy = POLICY_RR_TO_SET;
-
-            if (sched_setscheduler(pid, policy, &sp) < 0)
-            {
-                KTHREAD_BOOSTER_DEBUG(("sched_setscheduler() Failed for PID %d: %s", pid, strerror(errno)));
-            }
-            else
-            {
-                KTHREAD_BOOSTER_DEBUG(("Priority changed for pid:%u",pid));
-            }
-        }
-
-        /*allow sleep for other processes to run*/
-        if((pid%KTHREAD_PID_FREQUENCY_TO_ALLOW_SLEEP) == 0)
-        {
-            usleep(KTHREAD_PID_FREQUENT_SLEEP_TIME);
-        }
-    }
-}
-

@@ -60,12 +60,8 @@ COMPONENT_C_FILES += iris-impl-testsuite-mpl-data-Simple.c
 endif
 COMPONENT_C_FILES += iris-impl-testsuite-persist-storage.c
 COMPONENT_C_FILES += iris-impl-testsuite-sysinfo.c
-
 ifeq ($(strip $(IRIS_EXTERNAL_FS_SUPPORT)), used)
 COMPONENT_C_FILES += iris-impl-testsuite-extfs.c
-endif
-ifeq ($(strip $(IRIS_FLASH_FS_SUPPORT)), used)
-COMPONENT_C_FILES += iris-impl-testsuite-ffs.c
 endif
 
 # helpers
@@ -73,17 +69,6 @@ endif
 # mocks
 COMPONENT_C_FILES += iris-impl-test-xcon-mock.c
 COMPONENT_C_FILES += iris-impl-test-core-mock.c
-
-ifeq ($(ENABLE_IRIS_MPL_IP_SUPPORT),used)
-COMPONENT_C_FILES += iris-impl-testsuite-nwm.c
-COMPONENT_C_FILES += iris-impl-testsuite-tenantid.c
-ifeq ($(ENABLE_IRIS_MPL_HTTP_WRAPPER),used)
-COMPONENT_C_FILES += iris-impl-testsuite-http-wrapper.c
-endif
-ifeq ($(ENABLE_IRIS_MPL_XML_PARSER),used)
-COMPONENT_C_FILES += iris-impl-testsuite-xml-parser.c
-endif
-endif
 
 ###################
 # End of Makefile #

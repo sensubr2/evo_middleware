@@ -95,8 +95,6 @@ typedef uint32_t IRIS_IMPL_STATUS;
 #define IRIS_IMPL_STATUS_NO_SPACE       (IRIS_MAKE_SYSTEM_STATUS(IRIS_IMPL_COMP_ID, IRIS_API_IF_ID, IRIS_SEVERITY_SEVERE, 6)) /*!< @brief Reached maximum entries limit. */
 #define IRIS_IMPL_STATUS_NOT_AVAILABLE  (IRIS_MAKE_SYSTEM_STATUS(IRIS_IMPL_COMP_ID, IRIS_API_IF_ID, IRIS_SEVERITY_SEVERE, 7)) /*!< @brief Requested information is not available. */
 #define IRIS_IMPL_STATUS_SCD_NOTFOUND   (IRIS_MAKE_SYSTEM_STATUS(IRIS_IMPL_COMP_ID, IRIS_API_IF_ID, IRIS_SEVERITY_SEVERE, 8)) /*!< @brief Requested SCD information is not available. */
-#define IRIS_IMPL_STATUS_NIT_NOTFOUND   (IRIS_MAKE_SYSTEM_STATUS(IRIS_IMPL_COMP_ID, IRIS_API_IF_ID, IRIS_SEVERITY_SEVERE, 9)) /*!< @brief NIT not collected from MW */
-#define IRIS_IMPL_STATUS_TENANT_NOT_FOUND_IN_NIT   (IRIS_MAKE_SYSTEM_STATUS(IRIS_IMPL_COMP_ID, IRIS_API_IF_ID, IRIS_SEVERITY_SEVERE, 10)) /*!< @brief Tenant not available in NIT */
 
 /* parameter prefix to identify the type of parameters to function */
 #ifndef _in_

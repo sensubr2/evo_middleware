@@ -57,18 +57,7 @@ export FEATURE_EPGE_NVRAM_TLV_FORMAT := used
 # Enable CLIENT PLUGIN split architructure in evo test code
 export IRIS_CLIENT_PLUGIN_ARCH := used
 export IRIS_SDK:=on
-export IRIS_FLASH_FS_SUPPORT:= used
 
-# Enable IP and CURL functionality in evo test code
-ifeq ($(IRIS_IP_SUPPORT),used)
-export IRIS_IP_SUPPORT:=used
-export ENABLE_IRIS_MPL_IP_SUPPORT:=used
-export ENABLE_IRIS_MPL_XML_PARSER:=used
-export MHC_HTTP_WRAPPER_USES:= HTTP_LIBCURL
-export FEATURE_IP_SECURE_SOCKETS := used
-export ENABLE_IRIS_MPL_HTTP_WRAPPER:=used
-endif
-export IRIS_DISABLE_FOR_PAM_DEFAULT_VALUE:=used
 ## DEPENDENT_LIBRARIES_PATH included by build/pc/iris-impl-libraries-path.mk.
 ## This is to get LIBRARIES_INCDIR_* paths which point to CORE header paths.
 ## This also includes defines.mk which causes some issues so directly hardcoding
@@ -76,12 +65,12 @@ export IRIS_DISABLE_FOR_PAM_DEFAULT_VALUE:=used
 # export DEPENDENT_LIBRARIES_PATH := $(EVO_REPO_CODE_DIR)/projects/$(NDS_PROJECT)/libraries.mk
 
 export LIBRARIES_INCDIR_ucos_wrap:=ucos_wrap/inc
-export LIBRARIES_INCDIR_api_4_0:=evo_middleware/core/api_4_0/inc
+export LIBRARIES_INCDIR_api_4_0:=api_4_0/inc
 export LIBRARIES_INCDIR_cdi:=cdi/include
 export LIBRARIES_INCDIR_hdi_4_0:=hdi4/INC
 export LIBRARIES_INCDIR_xtvser:=xtv/xtvser/inc
 export LIBRARIES_INCDIR_casm:=casm/inc
-export LIBRARIES_INCDIR_core_4_0:=evo_middleware/core/core_4_0/include
+export LIBRARIES_INCDIR_core_4_0:=core_4_0/include
 export LIBRARIES_INCDIR_ciscosafec:=ciscosafec/include
 export LIBRARIES_INCDIR_psclite=psclite
 export LIBRARIES_INCDIR_storage_util=storage_util
@@ -151,8 +140,6 @@ PROJECT_DEFINES += ENABLE_IRIS_IMPL_UTIL_VERBOSE_LOGGING
 # enable CDI system call redirection to dai-mpl-cdi-mock.c
 PROJECT_DEFINES += MPL_TEST_CDI_MOCK_USED
 
-PROJECT_DEFINES += COMPONENT_TEST_ENABLED
-
 # Include test double headers
 MPL_TEST_ONLY_INCLUDE_PATHS := $(IRIS_IMPL_DIR)/test/include_doubles/
 
@@ -170,9 +157,6 @@ export MPL_TEST_ONLY_INCLUDE_PATHS
 # Compiler defines for this component
 #*********************************************************
 COMPONENT_CC_DEFINES :=
-# Include impl cc defines
-include $(IRIS_IMPL_DIR)/build/iris-impl-cc-defines.mk
-
 
 #*********************************************************
 # Build options
@@ -216,8 +200,8 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_hdi_4_0)   # for h
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_xtvser)    # for xt_t048.h
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/../../xinc                    # for xtvtypes.h used by xt_t048.h
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_ciscosafec)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/evo_middleware/core/core_4_0/core_iris_wrapper
-COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/RNC/src/server/evo # for ldai_tms.h
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/core_4_0/core_iris_wrapper
+COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/MH_NOTIFICATION_SERVICES/RNC/src/server/evo # for ldai_tms.h
 
 # IRIS-IMPL component interface headers
 COMPONENT_INCLUDE_PATHS+=$(IRIS_IMPL_DIR)/inc
@@ -245,7 +229,7 @@ COMPONENT_INCLUDE_PATHS+=$(IRIS_IMPL_DIR)/test/irisw-mwif-and-cdi-mock
 COMPONENT_INCLUDE_PATHS+=$(IRIS_IMPL_DIR)/test/irisw-iris-sdk-mock
 
 # Internel EVO MW dependency for IRIS-IMPL.
-COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
+COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/cmcf_evolution/inc
 COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/FOS_INC
 
 # Unit testing defines MPL_TEST_ONLY_INCLUDE_PATHS to provide path to some platform

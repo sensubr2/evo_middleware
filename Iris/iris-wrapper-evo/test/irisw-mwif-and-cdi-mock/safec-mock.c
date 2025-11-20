@@ -57,18 +57,6 @@ errno_t memcpy_s(void * __restrict__ dest, rsize_t dmax,
     return EOK;
 }
 
-errno_t  strcpy_s (char *__restrict__ dest, rsize_t dmax, const char * __restrict__ src)
-{
-    strcpy(dest,src);
-    return EOK;
-}
-
-errno_t strcmp_s (const char *s1, rsize_t s1max,
-            const char *s2, int *indicator)
-{
-    *indicator = strcmp(s1,s2);
-    return EOK;
-}
 /* ========================================================================= */
 /*                            LOCAL FUNCTIONS                                */
 /* ========================================================================= */

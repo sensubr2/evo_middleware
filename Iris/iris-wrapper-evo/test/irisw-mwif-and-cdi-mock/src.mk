@@ -60,20 +60,6 @@ endif
 
 COMPONENT_C_FILES += core_4_0.fff.c
 
-ifeq ($(ENABLE_IRIS_MPL_IP_SUPPORT),used)
-COMPONENT_C_FILES += dai-mw-network-mock.c
-COMPONENT_C_FILES += deviceman-mock.c
-COMPONENT_C_FILES += xinit-mock.c
-ifeq ($(ENABLE_IRIS_MPL_HTTP_WRAPPER),used)
-COMPONENT_C_FILES += dai-mw-http-mock.c
-endif
-ifeq ($(IRIS_IP_SUPPORT),used)
-COMPONENT_C_FILES += dai-mw-xml-parser-mock.c
-endif
-endif
-ifeq ($(IRIS_EXTERNAL_FS_SUPPORT), used)
-COMPONENT_C_FILES += iris-mw-sam-mock.c
-endif
 ###################
 # End of Makefile #
 ###################

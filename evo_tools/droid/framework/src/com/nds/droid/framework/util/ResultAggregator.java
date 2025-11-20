@@ -55,6 +55,14 @@ public class ResultAggregator {
     //to get reboot run time config after reboot
     private RunTimeConfig runTimeConfig = new RunTimeConfig();
 
+    private long suiteStartTime = 0;
+
+    private long suiteEndTime = 0;
+
+    private long totalStartTime = 0;
+
+    private long totalEndTime = 0;
+
     public static ResultAggregator getInstance() {
     TestLog.fwLog("Entering ResultAggregator: getInstance");
     if(instance == null)
@@ -71,6 +79,7 @@ public class ResultAggregator {
         isRebootFlag = isReboot;
         if(!isInitiated && !isReboot)
         {
+            totalStartTime = System.currentTimeMillis();
             TestLog.logResult("<?xml version=\"1.0\" ?>");
             TestLog
             .logResult("<?xml-stylesheet type=\"text/xsl\" href=\"Result.xsl\" ?>");
@@ -109,6 +118,7 @@ public class ResultAggregator {
 
     public void startSuite(String suiteName, String suiteDiscreption) {
         TestLog.fwLog("Entering ResultAggregator: startSuite");
+        suiteStartTime = System.currentTimeMillis();
 		if(!isRebootFlag) {
         TestLog.logResult("<Suite name=\"" + suiteName + "\" disc=\""
                 + suiteDiscreption + "\">");
@@ -134,7 +144,9 @@ public class ResultAggregator {
     public void addTestCaseSummary(TestCaseSummary TCS) {
 
     TestLog.fwLog("Entering ResultAggregator: addTestCaseSummary");
-    // SuiteSummary.addElement(TCS);
+    TCS.endTime = System.currentTimeMillis();
+    long executionTimeMs = TCS.endTime - TCS.startTime;
+    // private Vector SuiteSummary;
     if (TestResult.TC_PASS == TCS.TResult) {
         passCount++;
         finalPassCount++;
@@ -152,6 +164,7 @@ public class ResultAggregator {
     }
     TestLog.logResult("<Result>" + ErrorNames[(TCS.TResult + 1)]);
     TestLog.logResult("</Result>");
+    TestLog.logResult("<ExecutionTime>" + executionTimeMs + "</ExecutionTime>");
     if (TCS.TResult != TestResult.TC_PASS) {
         TestLog.flushDebug(true);
     } else {
@@ -187,6 +200,8 @@ public class ResultAggregator {
      */
     public void displayEndSummary() {
     TestLog.fwLog("Entering ResultAggregator: displayEndSummary");
+    totalEndTime = System.currentTimeMillis();
+    long totalExecutionTimeMs = totalEndTime - totalStartTime;
     int totalTestCasesExecuted = finalPassCount + finalFailCount
         + finalErrorCount;
     TestLog.logResult("<EndSummary ");
@@ -196,7 +211,8 @@ public class ResultAggregator {
         + "\"");
     TestLog.logResult("TotalPassCount=\"" + finalPassCount + "\"");
     TestLog.logResult("TotalFailCount=\"" + finalFailCount + "\"");
-    TestLog.logResult("TotalErrorCount=\"" + finalErrorCount + "\">");
+    TestLog.logResult("TotalErrorCount=\"" + finalErrorCount + "\"");
+    TestLog.logResult("TotalExecutionTime=\"" + totalExecutionTimeMs + "\">");
     TestLog.logResult("</EndSummary>");
 
     TestLog.logResult("</TestSummary>");
@@ -209,6 +225,8 @@ public class ResultAggregator {
      */
     private void displaySuiteSummary(String suiteName) {
     int totalTestCasesExecuted = passCount + failCount + errorCount;
+    suiteEndTime = System.currentTimeMillis();
+    long suiteExecutionTimeMs = suiteEndTime - suiteStartTime;
 
     TestLog.fwLog("Entering ResultAggregator: displaySuiteSummary");
 
@@ -216,7 +234,8 @@ public class ResultAggregator {
     TestLog.logResult("TestCaseCount=\"" + totalTestCasesExecuted + "\"");
     TestLog.logResult("PassCount=\"" + passCount + "\"");
     TestLog.logResult("FailCount=\"" + failCount + "\"");
-    TestLog.logResult("ErrorCount=\"" + errorCount + "\" >");
+    TestLog.logResult("ErrorCount=\"" + errorCount + "\"");
+    TestLog.logResult("SuiteExecutionTime=\"" + suiteExecutionTimeMs + "\" >");
     TestLog.logResult("</SuiteSummary>");
     }
 

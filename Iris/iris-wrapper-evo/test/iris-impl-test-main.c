@@ -175,20 +175,6 @@ int main(int argc, char **argv)
         },
 
         /**
-         * Validate iris-mpl-data-serv-disc.c module in isolation
-         */
-        {
-            IRIS_IMPL_Suite_NITUpdate,                       /* Suite config function */
-            {                                               /* CU_SuiteInfo */
-                STRINGIZER(IRIS_IMPL_Suite_NITUpdate),       /* Suite name */
-                NULL,                                       /* Suite Initialize */
-                NULL,                                       /* Suite Cleanup */
-                NULL,                                       /* Test SetUp */
-                NULL                                        /* TearDown */
-            }
-        },
-
-        /**
          * Suite 03: Validate implementation of IRIS-MPL-LIVE MPL layer EVENTS
          */
         {
@@ -315,6 +301,20 @@ int main(int argc, char **argv)
         },
 
         /**
+         * Validate iris-mpl-data-serv-disc.c module in isolation
+         */
+        {
+            IRIS_IMPL_Suite_NITUpdate,                       /* Suite config function */
+            {                                               /* CU_SuiteInfo */
+                STRINGIZER(IRIS_IPL_Suite_NITUpdate),       /* Suite name */
+                NULL,                                       /* Suite Initialize */
+                NULL,                                       /* Suite Cleanup */
+                NULL,                                       /* Test SetUp */
+                NULL                                        /* TearDown */
+            }
+        },
+
+        /**
          * Validate iris-mpl-infra-probe.c module
          */
          {
@@ -386,7 +386,7 @@ int main(int argc, char **argv)
         /**
          * Validate iris-mpl-infra-ext-fs.c module
          */
-#if defined (IRIS_EXTERNAL_FS_SUPPORT)
+#ifdef IRIS_EXTERNAL_FS_SUPPORT
          {
             IRIS_IMPL_testsuite_ExtFS,                   /* Suite config function */
             {                                               /* CU_SuiteInfo */
@@ -399,80 +399,6 @@ int main(int argc, char **argv)
         },
 #endif /* IRIS_EXTERNAL_FS_SUPPORT */
 
-#if defined (IRIS_FLASH_FS_SUPPORT)
-         {
-            IRIS_IMPL_testsuite_FFS,                   /* Suite config function */
-            {                                               /* CU_SuiteInfo */
-                STRINGIZER(IRIS_IMPL_testsuite_FFS),   /* Suite name */
-                NULL,                                       /* Suite Initialize */
-                NULL,                                       /* Suite Cleanup */
-                NULL,                                       /* Test SetUp */
-                NULL                                        /* TearDown */
-            }
-        },
-#endif /* IRIS_EXTERNAL_FS_SUPPORT */
-
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-        /**
-         * Validate iris-mpl-nwm.c module
-         */
-         {
-            IRIS_IMPL_testsuite_nwm,                   /* Suite config function */
-            {                                               /* CU_SuiteInfo */
-                STRINGIZER(IRIS_IMPL_testsuite_nwm),   /* Suite name */
-                NULL,                                       /* Suite Initialize */
-                NULL,                                       /* Suite Cleanup */
-                NULL,                                       /* Test SetUp */
-                NULL                                        /* TearDown */
-            }
-        },
-
-        /**
-         * Validate iris-mpl-xml-parser.c module
-         */
-#ifdef ENABLE_IRIS_MPL_XML_PARSER
-         {
-            IRIS_IMPL_testsuite_xml_parser,                   /* Suite config function */
-            {                                               /* CU_SuiteInfo */
-                STRINGIZER(IRIS_IMPL_testsuite_xml_parser),   /* Suite name */
-                NULL,                                       /* Suite Initialize */
-                NULL,                                       /* Suite Cleanup */
-                NULL,                                       /* Test SetUp */
-                NULL                                        /* TearDown */
-            }
-        },
-#endif /* ENABLE_IRIS_MPL_XML_PARSER */
-
-        /**
-         * Validate iris-mpl-http-wrapper.c module
-         */
-#ifdef ENABLE_IRIS_MPL_HTTP_WRAPPER
-         {
-            IRIS_IMPL_testsuite_http,                   /* Suite config function */
-            {                                               /* CU_SuiteInfo */
-                STRINGIZER(IRIS_IMPL_testsuite_http),   /* Suite name */
-                NULL,                                       /* Suite Initialize */
-                NULL,                                       /* Suite Cleanup */
-                NULL,                                       /* Test SetUp */
-                NULL                                        /* TearDown */
-            }
-        },
-#endif /* ENABLE_IRIS_MPL_HTTP_WRAPPER */
-        /**
-         * Validate Tenantid Changes for IP
-         */
-        {
-            IRIS_IMPL_Suite_TenantIdVerification,                       /* Suite config function */
-            {                                               /* CU_SuiteInfo */
-                STRINGIZER(IRIS_IMPL_Suite_TenantIdVerification),       /* Suite name */
-                NULL,                                       /* Suite Initialize */
-                NULL,                                       /* Suite Cleanup */
-                NULL,                                       /* Test SetUp */
-                NULL                                        /* TearDown */
-            }
-        },
-
-#endif /* ENABLE_IRIS_MPL_IP_SUPPORT */
     };
 
     /* crash in case of SafeC violation */
@@ -599,4 +525,3 @@ int main(int argc, char **argv)
     return test_result;
 }
 /*}}} main */
-

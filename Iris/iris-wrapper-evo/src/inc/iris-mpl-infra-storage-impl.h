@@ -27,7 +27,7 @@
  ******************************************************************************/
 #include "iris-mpl-common-types.h"
 #include "iris-impl-types.h"
-#include "iris-mpl-live.h"
+
 
 /* Add C Linkage if compiling with a C++ compiler */
 #ifdef __cplusplus
@@ -83,72 +83,6 @@ IRIS_IMPL_STATUS IRIS_MPL_STORAGE_Term (void);
  *
  *****************************************************************************/
 IRIS_MPL_STATUS IRIS_MPL_STORAGE_INTERNAL_GetIRISEnabledValue (uint32_t* p_iris_enabled_value);
-
-/******************************************************************************
- *  Function Name : IRIS_MPL_STORAGE_INTERNAL_GetOperatingMode
- *****************************************************************************/
- /*!
- *  \brief      brief Get the operating mode from nvram and return appropriate string
- *
- *  \params     None
- *
- *  \retval     #"BROADCAST" - bydefault
- *  \retval     #if NVRAM mode is ip means "IP" else DTH means "BROADCAST"
- *
- *****************************************************************************/
-char * IRIS_MPL_STORAGE_INTERNAL_GetOperatingMode (void);
-
-/******************************************************************************
- *  Function Name : IRIS_MPL_STORAGE_SetSubstStatus
- *****************************************************************************/
- /*!
- *  \brief      brief to set substitution status to storage so that during format
- *              if substitution is active then format can be waited till stop.
- *
- *  \params     adsubststatus-current substitution status
- *
- *  \retval     None
- *
- *****************************************************************************/
-void IRIS_MPL_STORAGE_SetSubstStatus(E_IRIS_MPL_LIVE_ADSUBST_STATUS adsubststatus);
-
-/******************************************************************************
- *  Function Name : IRIS_MPL_STORAGE_INTERNAL_UpdateDiskActiveState
- *****************************************************************************/
- /*!
- *  \brief      brief Get the Get the disk state is in active status and update to iris plugin.
- *
- *  \params     None
- *
- *  \retval     #IRIS_IMPL_STATUS_OK If successful
- *  \retval     #IRIS_IMPL_STATUS_FAILED in case of fail
- *
- *****************************************************************************/
-IRIS_IMPL_STATUS IRIS_MPL_STORAGE_INTERNAL_UpdateDiskActiveState (void);
-
-/******************************************************************************
- *  Function Name : IRIS_MPL_STORAGE_NotifyDiskReady
- *****************************************************************************/
- /*!
- *  \brief      brief Update Disk Active State
- *
- *  \params     None
- *
- *  \retval     None
- *
- *****************************************************************************/
-
-void IRIS_MPL_STORAGE_NotifyDiskReady(void);
-
-/*******************************************************************************
- *
- *  Function Name : IRIS_MPL_STORAGE_NotifyDiskSuspend
- *  Description   : This function notifies registered Listener for Disk State ready
- *
- *  Returns       : None
- *
- ******************************************************************************/
-void IRIS_MPL_STORAGE_NotifyDiskSuspend(void);
 
 #ifdef __cplusplus
 }

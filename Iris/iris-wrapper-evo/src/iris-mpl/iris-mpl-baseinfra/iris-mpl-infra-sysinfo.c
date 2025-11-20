@@ -28,7 +28,6 @@
 #include "iris-mpl-sysinfo.h"
 #include "iris-impl-util-log.h"
 #include "iris-impl-common.h"
-#include "iris-mpl-data-serv-api.h"
 
 /* ========================================================================= */
 /*                            TYPEDEFS AND MACROS                            */
@@ -40,7 +39,7 @@
 #define DAI_MPL_SYSINFO_SEGMENT_NAME                     "MPL_SYSINFO"
 
 #define IRIS_MPL_UNIQUEID_MAX_CLIENTS_SUPPORT                   3
-#define IRIS_MPL_TENANTID_MAX_CLIENTS_SUPPORT                   1
+
 /* ========================================================================= */
 /*                       GLOBAL AND STATIC VARIABLES                         */
 /* ========================================================================= */
@@ -51,10 +50,7 @@ static uint32_t f_iris_mpl_sysinfo_init_ref_count = 0U;
 
 /*@brief Clients Array to store listener data*/
 IRIS_MPL_SYSINFO_PROP_UPDATE_LISTENER UniqueId_Clients_listener[IRIS_MPL_UNIQUEID_MAX_CLIENTS_SUPPORT]={NULL,NULL,NULL};
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-IRIS_MPL_SYSINFO_PROP_UPDATE_LISTENER Tenantid_Clients_listener[IRIS_MPL_TENANTID_MAX_CLIENTS_SUPPORT]={NULL};
-static uint8_t g_tenantid_clients_registered_count = 0;
-#endif
+
 /*@brief maintain ca card current status by notification received from CA EVENTS */
 static uint32_t f_iris_mpl_ca_card_status = IRIS_MPL_CA_CARD_INSERTED;
 
@@ -66,9 +62,7 @@ static uint8_t g_uniqueid_clients_registered_count = 0;
 /* ========================================================================= */
 static void iris_mpl_sysinfo_ca_ClientNotify(CA_EVENT_INFO *event_info);
 static void iris_mpl_sysinfo_client_clbks_reset(void);
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-static void IRIS_MPL_TenantIdProperty_Change_Listener(char *p_tenant_id);
-#endif
+
 /* ========================================================================= */
 /*                      GLOBAL INTERFACE FUNCTIONS                           */
 /* ========================================================================= */
@@ -84,22 +78,14 @@ static void IRIS_MPL_TenantIdProperty_Change_Listener(char *p_tenant_id);
  *****************************************************************************/
 static void iris_mpl_sysinfo_client_clbks_reset(void)
 {
-    uint16_t client_idx = 0U;
+    uint16_t Uid_client_idx = 0U;
 
    /*Initialize all clients attributes to default values*/
-    for(client_idx=0; client_idx < IRIS_MPL_UNIQUEID_MAX_CLIENTS_SUPPORT; client_idx++)
+    for(Uid_client_idx=0; Uid_client_idx < IRIS_MPL_UNIQUEID_MAX_CLIENTS_SUPPORT; Uid_client_idx++)
     {
-        UniqueId_Clients_listener[client_idx] = NULL;
+        UniqueId_Clients_listener[Uid_client_idx] = NULL;
     }
     g_uniqueid_clients_registered_count =0;
-
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-    for(client_idx=0; client_idx < IRIS_MPL_TENANTID_MAX_CLIENTS_SUPPORT; client_idx++)
-    {
-        Tenantid_Clients_listener[client_idx] = NULL;
-    }
-    g_tenantid_clients_registered_count = 0;
-#endif
 }
 
 /*****************************************************************************
@@ -161,7 +147,7 @@ static void iris_mpl_sysinfo_ca_ClientNotify(CA_EVENT_INFO *event_info)
             {
                 if ( UniqueId_Clients_listener[Uid_client_idx] != NULL )
                 {
-                    UniqueId_Clients_listener[Uid_client_idx](E_IRIS_MPL_SYSINFO_PROID_UI32_IRIS_UNIQUE_ID,NULL);
+                    UniqueId_Clients_listener[Uid_client_idx](E_IRIS_MPL_SYSINFO_PROID_UI32_IRIS_UNIQUE_ID);
                 }
             }
         }
@@ -264,7 +250,6 @@ IRIS_MPL_STATUS IRIS_MPL_SYSINFO_GetPropertyUi32(E_IRIS_MPL_SYSINFO_PROPID propi
     IRIS_MPL_STATUS status = IRIS_MPL_STATUS_OK;
     GCA_STATUS ca_status = GCA_OK;
     CA_EVENT_INFO_CARD_VIEWING_CONFIG card_viewing_config ={0};
-    CA_STB_IDENTITY_INFO ca_stb_id = {{{0},}, 0, 0, {0}};
 
     IRIS_LOG_FN_ENTRY("IRIS_MPL_SYSINFO_GetPropertyUi32");
 
@@ -281,7 +266,6 @@ IRIS_MPL_STATUS IRIS_MPL_SYSINFO_GetPropertyUi32(E_IRIS_MPL_SYSINFO_PROPID propi
 
     switch(propid)
     {
-        /* Smart card without checksum digit*/
         case E_IRIS_MPL_SYSINFO_PROID_UI32_IRIS_UNIQUE_ID:
         {
             ca_status = APIGetCardViewingConfigInfo(&card_viewing_config);
@@ -308,47 +292,6 @@ IRIS_MPL_STATUS IRIS_MPL_SYSINFO_GetPropertyUi32(E_IRIS_MPL_SYSINFO_PROPID propi
         }
         break;
 
-        /* Smart card with checksum digit*/
-        case E_IRIS_MPL_SYSINFO_PROID_UI32_IRIS_UNIQUE_ID_1:
-        {
-            ca_status = APIGetCardViewingConfigInfo(&card_viewing_config);
-            if(GCA_OK != ca_status)
-            {
-                status = IRIS_MPL_STATUS_FAILURE;
-                IRIS_LOG_ERROR(("Failed to Get Card Viewing ConfigInfo..!!"));
-                GOTO_EXIT_LABEL;
-            }
-
-            IRIS_LOG_MIL(("PropId[%u] Smart Card Info, card_id_with_checksum:%u",propid,card_viewing_config.card_id));
-
-#ifdef IRIS_UUID_WITH_UNCHECKED_CARD
-            *p_value = card_viewing_config.unchecked_card_id;
-#else
-            *p_value = card_viewing_config.card_id;
-#endif /* IRIS_UUID_WITH_UNCHECKED_CARD */
-
-            if ( f_iris_mpl_ca_card_status == IRIS_MPL_CA_CARD_REMOVED)
-            {
-                *p_value = 0;
-                 IRIS_LOG_MIL(("CA card removed event received so card_id value set to 0"));
-            }
-        }
-        break;
-
-        case E_IRIS_MPL_SYSINFO_PROID_UI32_IRIS_UNIQUE_ID_2:
-        {
-            ca_status = APICAGetSTBIdentity(&ca_stb_id);
-            if(GCA_OK != ca_status)
-            {
-                status = IRIS_MPL_STATUS_FAILURE;
-                IRIS_LOG_ERROR(("Failed to STB Identity Number..!!"));
-                GOTO_EXIT_LABEL;
-            }
-            *p_value = ca_stb_id.stb_id;
-            IRIS_LOG_MIL(("PropId:[%u] STB SerialNumber:[%u]",propid,*p_value));
-        }
-        break;
-
         default:
         {
             status =  IRIS_MPL_STATUS_NOT_IMPLEMENTED;
@@ -366,7 +309,7 @@ IRIS_MPL_STATUS IRIS_MPL_SYSINFO_RegisterPropertyUpdateListener( _in_ E_IRIS_MPL
                                                        _in_ IRIS_MPL_SYSINFO_PROP_UPDATE_LISTENER update_listener)
 {
     IRIS_MPL_STATUS status = IRIS_MPL_STATUS_OK;
-    uint16_t client_idx = 0U;
+    uint16_t Uid_client_idx = 0U;
     GCA_STATUS ca_status = GCA_OK;
 
     IRIS_LOG_FN_ENTRY("IRIS_MPL_SYSINFO_RegisterPropertyUpdateListener");
@@ -395,56 +338,29 @@ IRIS_MPL_STATUS IRIS_MPL_SYSINFO_RegisterPropertyUpdateListener( _in_ E_IRIS_MPL
                IRIS_LOG_MIL(("CA EVENT Listener registered to MW CA module[%p]",iris_mpl_sysinfo_ca_ClientNotify));
             }
 
-            for(client_idx=0; client_idx < IRIS_MPL_UNIQUEID_MAX_CLIENTS_SUPPORT; client_idx++)
+            for(Uid_client_idx=0; Uid_client_idx < IRIS_MPL_UNIQUEID_MAX_CLIENTS_SUPPORT; Uid_client_idx++)
             {
-                if ( UniqueId_Clients_listener[client_idx] == NULL )
+                if ( UniqueId_Clients_listener[Uid_client_idx] == NULL )
                 {
-                    UniqueId_Clients_listener[client_idx]= update_listener;
+                    UniqueId_Clients_listener[Uid_client_idx]= update_listener;
 
                     IRIS_LOG_MIL(("Listener registered: IRIS_UNIQUE_ID clbk[%p]",
-                                                UniqueId_Clients_listener[client_idx] ));
+                                                UniqueId_Clients_listener[Uid_client_idx] ));
                    /*CA property values updated in ca moduel init itself. 
                      so here we calling the registered callback to further
                      retrive card unique id.
                     */
-                    UniqueId_Clients_listener[client_idx](propid,NULL);
+                    UniqueId_Clients_listener[Uid_client_idx](propid);
                     g_uniqueid_clients_registered_count++;
                     status = IRIS_MPL_STATUS_OK;
                     break;
                 }
             }
-            IRIS_CHECK_STATUS_E_SET_AB((client_idx < IRIS_MPL_UNIQUEID_MAX_CLIENTS_SUPPORT),
+            IRIS_CHECK_STATUS_E_SET_AB((Uid_client_idx < IRIS_MPL_UNIQUEID_MAX_CLIENTS_SUPPORT),
                                         status,IRIS_MPL_STATUS_FAILURE,
                                         "Sysinfo unique id Max client support reached..!!");
         }
         break;
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-        case E_IRIS_MPL_SYSINFO_PROID_STR_IRIS_TENANT_ID:
-        {
-            for(client_idx=0; client_idx < IRIS_MPL_TENANTID_MAX_CLIENTS_SUPPORT; client_idx++)
-            {
-                if ( Tenantid_Clients_listener[client_idx] == NULL )
-                {
-                    Tenantid_Clients_listener[client_idx]= update_listener;
-
-                    IRIS_LOG_MIL(("Listener registered: TENANTID clbk[%p]",
-                                                Tenantid_Clients_listener[client_idx] ));
-                    status = IRIS_MPL_STATUS_OK;
-                    /*Register after callback is updated*/
-                    if(g_tenantid_clients_registered_count == 0)
-                    {
-                        IRIS_MPL_DATA_RegisterTenantIdChangeListener(IRIS_MPL_TenantIdProperty_Change_Listener);
-                    }
-                    g_tenantid_clients_registered_count++;
-                    break;
-                }
-            }
-            IRIS_CHECK_STATUS_E_SET_AB((client_idx < IRIS_MPL_TENANTID_MAX_CLIENTS_SUPPORT),
-                                        status,IRIS_MPL_STATUS_FAILURE,
-                                        "Sysinfo unique id Max client support reached..!!");
-        }
-        break;
-#endif
         default:
         {
             status =  IRIS_MPL_STATUS_FAILURE;
@@ -464,7 +380,7 @@ IRIS_MPL_STATUS IRIS_MPL_SYSINFO_UnRegisterPropertyUpdateListener(
                             _in_ IRIS_MPL_SYSINFO_PROP_UPDATE_LISTENER update_listener)
 {
     IRIS_MPL_STATUS status = IRIS_MPL_STATUS_OK;
-    uint16_t client_idx = 0U;
+    uint16_t Uid_client_idx = 0U;
     GCA_STATUS ca_status = GCA_OK;
 
     IRIS_LOG_FN_ENTRY("IRIS_MPL_SYSINFO_UnRegisterPropertyUpdateListener");
@@ -486,19 +402,19 @@ IRIS_MPL_STATUS IRIS_MPL_SYSINFO_UnRegisterPropertyUpdateListener(
     {
         case E_IRIS_MPL_SYSINFO_PROID_UI32_IRIS_UNIQUE_ID:
         {
-            for(client_idx=0; client_idx < IRIS_MPL_UNIQUEID_MAX_CLIENTS_SUPPORT; client_idx++)
+            for(Uid_client_idx=0; Uid_client_idx < IRIS_MPL_UNIQUEID_MAX_CLIENTS_SUPPORT; Uid_client_idx++)
             {
-                if ( UniqueId_Clients_listener[client_idx] == update_listener )
+                if ( UniqueId_Clients_listener[Uid_client_idx] == update_listener )
                 {
-                    IRIS_LOG_MIL(("Listener Unregistered: IRIS_UNIQUE_ID clbk[%p]",
-                                                UniqueId_Clients_listener[client_idx]));
-                    UniqueId_Clients_listener[client_idx]= NULL;
+                    UniqueId_Clients_listener[Uid_client_idx]= NULL;
                     g_uniqueid_clients_registered_count--;
+                    IRIS_LOG_MIL(("Listener registered: IRIS_UNIQUE_ID clbk[%p]",
+                                                UniqueId_Clients_listener[Uid_client_idx]));
                     status = IRIS_MPL_STATUS_OK;
                     break;
                 }
             }
-            IRIS_CHECK_STATUS_E_SET_AB((client_idx < IRIS_MPL_UNIQUEID_MAX_CLIENTS_SUPPORT),
+            IRIS_CHECK_STATUS_E_SET_AB((Uid_client_idx < IRIS_MPL_UNIQUEID_MAX_CLIENTS_SUPPORT),
                                         status,IRIS_MPL_STATUS_FAILURE,
                                         "Sysinfo unique id given listener not registered !!");
 
@@ -512,32 +428,6 @@ IRIS_MPL_STATUS IRIS_MPL_SYSINFO_UnRegisterPropertyUpdateListener(
 
         }
         break;
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-        case E_IRIS_MPL_SYSINFO_PROID_STR_IRIS_TENANT_ID:
-        {
-            for(client_idx=0; client_idx < IRIS_MPL_TENANTID_MAX_CLIENTS_SUPPORT; client_idx++)
-            {
-                if ( Tenantid_Clients_listener[client_idx] == update_listener )
-                {
-                    IRIS_LOG_MIL(("Listener Unregistered: IRIS_TENANT_ID clbk[%p]",
-                                                Tenantid_Clients_listener[client_idx]));
-                    Tenantid_Clients_listener[client_idx]= NULL;
-                    status = IRIS_MPL_STATUS_OK;
-                    g_tenantid_clients_registered_count--;
-                    break;
-                }
-            }
-            IRIS_CHECK_STATUS_E_SET_AB((client_idx < IRIS_MPL_TENANTID_MAX_CLIENTS_SUPPORT),
-                                        status,IRIS_MPL_STATUS_FAILURE,
-                                        "Sysinfo Tenant id given listener not registered !!");
-
-            if(g_tenantid_clients_registered_count == 0)
-            {
-                IRIS_MPL_DATA_UnRegisterTenantIdChangeListener(IRIS_MPL_TenantIdProperty_Change_Listener);
-            }
-        }
-        break;
-#endif
         default:
         {
             status =  IRIS_MPL_STATUS_FAILURE;
@@ -550,146 +440,4 @@ EXIT_POINT:
     IRIS_LOG_FN_EXIT(status);
     return status;
 }
-
-/******************************************************************************
- *!
- *  \brief       IRIS-SDK calls this interface to get the value of a sysinfo
- *               property of type string with given PropertyId.
- *
- *  \param[in]   propid  - PropertyId to retrieve the value
- *  \param[out]  p_prop_str - valid tenant string if status is IRIS_MPL_STATUS is OK
- *  \param[out]  p_prop_str_buf_len - valid tenant string length if status is IRIS_MPL_STATUS is OK 
-                 otherwise 0 ll be copied
- *
- *  \return      IRIS_MPL_STATUS_OK if value retrieved successfully
- *               IRIS_MPL_STATUS_INVALID_PARAM if any of param not valid
- *               IRIS_MPL_STATUS_NIT_NOT_FOUND - if NIT not received but tenantid is queried
- *               IRIS_MPL_STATUS_TENANT_NOT_FOUND_IN_NIT - if NIT received but no tenantid signaled in linkage desc
- *               IRIS_MPL_STATUS_FAILURE for any other errors
- *
- ******************************************************************************/
-IRIS_MPL_STATUS IRIS_MPL_SYSINFO_GetPropertyString(E_IRIS_MPL_SYSINFO_PROPID propid,
-                                                   char *p_prop_str,
-                                                   uint32_t *p_prop_str_buf_len)
-{
-    IRIS_MPL_STATUS status = IRIS_MPL_STATUS_OK;
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-    IRIS_IMPL_STATUS impl_status = IRIS_IMPL_STATUS_OK;
-#endif
-    IRIS_LOG_FN_ENTRY("IRIS_MPL_SYSINFO_GetPropertyString");
-
-    /*Verify propid is valid*/
-    IRIS_CHECK_STATUS_E_SET_AB((( propid > E_IRIS_MPL_SYSINFO_PROPID_UNDEF)&&\
-                                (propid < E_IRIS_MPL_SYSINFO_PROPID_LAST)),
-                                 status,IRIS_MPL_STATUS_INVALID_PARAM,"Sysinfo MPL Prop Id Invalid.!!");
-
-
-    switch(propid)
-    {
-        case E_IRIS_MPL_SYSINFO_PROID_STR_IRIS_TENANT_ID:
-        {
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-            /*Check p_prop_str pointer is valid*/
-            IRIS_CHECK_STATUS_E_SET_AB((p_prop_str != NULL),status,IRIS_MPL_STATUS_INVALID_PARAM,"Invalid p_prop_str Pointer..!!");
-            IRIS_CHECK_STATUS_E_SET_AB((p_prop_str_buf_len != NULL),status,IRIS_MPL_STATUS_INVALID_PARAM,"Invalid p_prop_str_buf_len Pointer..!!");
-
-            impl_status = IRIS_IMPL_GetTenantID(p_prop_str);
-            if(impl_status!= IRIS_IMPL_STATUS_OK)
-            {
-                *p_prop_str_buf_len = 0;
-                if(impl_status == IRIS_IMPL_STATUS_NIT_NOTFOUND)
-                {
-                    status = IRIS_MPL_STATUS_NIT_NOT_FOUND;
-                }
-                else if(impl_status == IRIS_IMPL_STATUS_TENANT_NOT_FOUND_IN_NIT)
-                {
-                    status = IRIS_MPL_STATUS_TENANT_NOT_FOUND_IN_NIT;
-                }
-                else
-                {
-                    status = IRIS_MPL_STATUS_FAILURE;
-                }
-            }
-            else
-            {
-                *p_prop_str_buf_len = strlen(p_prop_str);
-            }
-#else
-            status =  IRIS_MPL_STATUS_NOT_IMPLEMENTED;
-#endif
-        }
-        break;
-        case E_IRIS_MPL_SYSINFO_PROID_STR_IRIS_ENDPOINT_ID:
-        {
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-            /*Check p_prop_str pointer is valid*/
-            IRIS_CHECK_STATUS_E_SET_AB((p_prop_str != NULL),status,IRIS_MPL_STATUS_INVALID_PARAM,"Invalid  Pointer..!!");
-            IRIS_CHECK_STATUS_E_SET_AB((p_prop_str_buf_len != NULL),status,IRIS_MPL_STATUS_INVALID_PARAM,"Invalid buffer lenght ..!!");
-
-            impl_status = IRIS_IMPL_GetEndPointURL(p_prop_str);
-            if(impl_status!= IRIS_IMPL_STATUS_OK)
-            {
-                *p_prop_str_buf_len = 0;
-                status = IRIS_MPL_STATUS_FAILURE;
-            }
-            else
-            {
-                *p_prop_str_buf_len = strlen(p_prop_str);
-            }
-#else
-            status =  IRIS_MPL_STATUS_NOT_IMPLEMENTED;
-#endif /* ENABLE_IRIS_MPL_IP_SUPPORT */
-        }
-        break;
-
-        case E_IRIS_MPL_SYSINFO_PROID_STR_IRIS_USER_AGENT_ID:
-        {
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-            /*Check p_prop_str pointer is valid*/
-            IRIS_CHECK_STATUS_E_SET_AB((p_prop_str != NULL),status,IRIS_MPL_STATUS_INVALID_PARAM,"Invalid  Pointer..!!");
-            IRIS_CHECK_STATUS_E_SET_AB((p_prop_str_buf_len != NULL),status,IRIS_MPL_STATUS_INVALID_PARAM,"Invalid buffer lenght ..!!");
-
-            impl_status = IRIS_IMPL_GetUserAgentID(p_prop_str);
-            if(impl_status!= IRIS_IMPL_STATUS_OK)
-            {
-                *p_prop_str_buf_len = 0;
-                status = IRIS_MPL_STATUS_FAILURE;
-            }
-            else
-            {
-                *p_prop_str_buf_len = strlen(p_prop_str);
-            }
-#else
-            status =  IRIS_MPL_STATUS_NOT_IMPLEMENTED;
-#endif /* ENABLE_IRIS_MPL_IP_SUPPORT */
-        }
-        break;
-
-        default:
-        {
-            status =  IRIS_MPL_STATUS_NOT_IMPLEMENTED;
-            IRIS_LOG_WARN(("Invalid propid [%u]",propid));
-        }
-            break;
-    }
-
-EXIT_POINT:
-    IRIS_LOG_FN_EXIT(status);
-    return status;
-}
-
-#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
-/*Notified to registered listenrs when Tenantid Changes*/
-static void IRIS_MPL_TenantIdProperty_Change_Listener(char *p_tenant_id)
-{
-    uint32_t client_idx;
-    for(client_idx=0; client_idx < IRIS_MPL_TENANTID_MAX_CLIENTS_SUPPORT; client_idx++)
-    {
-        if ( Tenantid_Clients_listener[client_idx] != NULL )
-        {
-            Tenantid_Clients_listener[client_idx](E_IRIS_MPL_SYSINFO_PROID_STR_IRIS_TENANT_ID,(void *)p_tenant_id);
-        }
-    }
-}
-#endif
 

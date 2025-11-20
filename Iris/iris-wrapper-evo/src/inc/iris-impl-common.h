@@ -50,10 +50,6 @@ extern "C" {
 #define ARRAY_SIZE(array)           sizeof(array)/sizeof(array[0])
 
 #define IRIS_IMPL_CONFIG_FILENAME   "iris_impl.cfg"
-#define IRIS_IMPL_MAX_TENANT_NAME_LEN   (255)
-#define IRIS_IMPL_MAX_USER_AGENT_ID_LEN (128)
-#define IRIS_IMPL_DEFAULT_NIT_WAIT_TIME (60) /*secs*/
-#define IRIS_IMPL_MAX_ENDPOINT_URL_LEN  (2*1024)
 
 #define GOTO_EXIT_LABEL             goto _EXIT_LABEL
 #define EXIT_POINT                  _EXIT_LABEL
@@ -100,16 +96,6 @@ extern "C" {
             setvar = setvalue;                                              \
             GOTO_EXIT_LABEL;                                                \
         }                                                                   \
-    } while(0)                                                              \
-
-#define IRIS_CHECK_XERR_COND_MSG(x,m...)                                    \
-    do {                                                                    \
-        if(!(x))                                                            \
-         {                                                                  \
-             IRIS_LOG_ERROR(("***XERR_COND_MSG: Failed (%s)",#x));          \
-             IRIS_LOG_ERROR((m));                                           \
-             GOTO_EXIT_LABEL;                                               \
-         }                                                                  \
     } while(0)                                                              \
 
 #define IRIS_ASSERT(cond)                                                  \

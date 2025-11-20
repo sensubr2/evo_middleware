@@ -75,7 +75,7 @@ include src.mk
 #*********************************************************
 # Include paths for this component
 #*********************************************************
-COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
+COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/cmcf_evolution/inc
 COMPONENT_INCLUDE_PATHS+=$(IRIS_IMPL_DIR)/inc
 
 # Dependent component headers
@@ -97,8 +97,8 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/HDI_CDI_SHIM_2_0/code/demux/inc
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/HDI_CDI_SHIM_2_0/code/iris_wrapper/live/inc
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/HDI_CDI_SHIM_2_0/code/iris_wrapper/data/inc
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/cdi_proxy/inc
-COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SERVICES)/RNC/src/server/evo
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/evo_middleware/core/core_4_0/servmon/code
+COMPONENT_INCLUDE_PATHS +=$(COMPONENTS_DIR)/MH_NOTIFICATION_SERVICES/RNC/src/server/evo
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/core_4_0/servmon/code
 
 #Include CDI include path after core_4_0 to avoid conflicting of rtc.h
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/CDI/include

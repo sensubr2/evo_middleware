@@ -93,16 +93,7 @@ CU_ErrorCode IRIS_IMPL_testsuite_SysInfo(CU_SuiteInfo *p_suite_info,
                                      const char* pTestNameFilter);
 CU_ErrorCode IRIS_IMPL_testsuite_ExtFS(CU_SuiteInfo *p_suite_info,
                                      const char* pTestNameFilter);
-CU_ErrorCode IRIS_IMPL_testsuite_nwm(CU_SuiteInfo *p_suite_info,
-                                     const char* pTestNameFilter);
-CU_ErrorCode IRIS_IMPL_testsuite_xml_parser(CU_SuiteInfo *p_suite_info,
-                                     const char* pTestNameFilter);
-CU_ErrorCode IRIS_IMPL_testsuite_http(CU_SuiteInfo *p_suite_info,
-                                      const char* pTestNameFilter);
-CU_ErrorCode IRIS_IMPL_Suite_TenantIdVerification(CU_SuiteInfo *p_suite_info,
-                                      const char* pTestNameFilter);
-CU_ErrorCode IRIS_IMPL_testsuite_FFS(CU_SuiteInfo *p_suite_info,
-                                     const char* pTestNameFilter);
+
 #ifdef __cplusplus
 }
 #endif

@@ -88,45 +88,4 @@ endif
 # DO NOT DELIVER: Only enable it locally during issue investigation if required.
 # COMPONENT_CC_DEFINES += ENABLE_IRIS_IMPL_UTIL_VERBOSE_LOGGING
 
-# To Enable IRIS SDK IP Support Functionalities and MPL Wrappers
-ifeq (used, $(strip $(IRIS_IP_SUPPORT)))
-  COMPONENT_CC_DEFINES+= ENABLE_IRIS_MPL_IP_SUPPORT
 
-  #Enable MPL HTTP Wrapper
-  ifeq (used, $(strip $(ENABLE_IRIS_MPL_HTTP_WRAPPER)))
-    COMPONENT_CC_DEFINES+=ENABLE_IRIS_MPL_HTTP_WRAPPER
-  endif
-
-#Enable MPL XML Wrapper
-  ifeq (used, $(strip $(ENABLE_IRIS_MPL_XML_PARSER)))
-    COMPONENT_CC_DEFINES+=ENABLE_IRIS_MPL_XML_PARSER
-  endif
-
-#Enable MPL HTTP SSL support
-  ifeq ($(FEATURE_IP_SECURE_SOCKETS),used)
-    COMPONENT_CC_DEFINES+=IRIS_HTTP_USE_SSL
-  endif
-
-# Enable HTTP client support
-  ifeq ($(MHC_HTTP_WRAPPER_USES),HTTP_LIBCURL)
-    COMPONENT_CC_DEFINES+=MHC_HTTP_CLIENT_ENABLED
-  endif
-
-# defines required by http apis header files reference
-  COMPONENT_CC_DEFINES += LINT_ERRORS_ONLY=";"
-  COMPONENT_CC_DEFINES += LINT_RESTORE=";"
-endif
-
-#Enable external storage support
-ifeq ($(IRIS_EXTERNAL_FS_SUPPORT),used)
-COMPONENT_CC_DEFINES+=IRIS_EXTERNAL_FS_SUPPORT
-endif
-
-ifeq ($(FEATURE_EXT2_SUPPORT), used)
-COMPONENT_CC_DEFINES+=IRIS_EXT2_SUPPORT
-endif
-
-#Enable flash storage support
-ifeq ($(IRIS_FLASH_FS_SUPPORT),used)
-COMPONENT_CC_DEFINES+=IRIS_FLASH_FS_SUPPORT
-endif

@@ -44,12 +44,10 @@
 #***************************************************************
 # path to makefile of iris-impl sub-modules/sub-libraries
 #***************************************************************
-include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
-
 # In evo build system, we need path to 'src' relative to 'build_system/components' directory
-IRIS_IMPL_REL_DIR := $(LIBRARIES_SRCDIR_iris-wrapper-evo)
-IRIS_IMPL_SRC_REL_DIR := $(LIBRARIES_SRCDIR_iris-wrapper-evo)/src
-IRIS_IMPL_OUT_DIR := $(LIBRARIES_SRCDIR_iris-wrapper-evo)
+IRIS_IMPL_REL_DIR := evo_middleware/Iris/iris-wrapper-evo
+IRIS_IMPL_SRC_REL_DIR := evo_middleware/Iris/iris-wrapper-evo/src
+IRIS_IMPL_OUT_DIR := evo_middleware/Iris/iris-wrapper-evo
 
 LIBRARIES_MAKEDIR_iris-impl-utils := $(IRIS_IMPL_SRC_REL_DIR)/iris-impl-utils
 LIBRARIES_OUTDIR_iris-impl-utils := $(IRIS_IMPL_OUT_DIR)/iris-impl-utils
@@ -74,9 +72,6 @@ LIBRARIES_OUTDIR_iris-mpl-internal-api-stub := $(IRIS_IMPL_OUT_DIR)/iris-mpl/iri
 
 LIBRARIES_MAKEDIR_iris-test-framework := $(IRIS_IMPL_SRC_REL_DIR)/iris-test-framework
 LIBRARIES_OUTDIR_iris-test-framework := $(IRIS_IMPL_OUT_DIR)/iris-test-framework
-
-LIBRARIES_MAKEDIR_iris-mpl-ip := $(IRIS_IMPL_SRC_REL_DIR)/iris-mpl/iris-mpl-ip
-LIBRARIES_OUTDIR_iris-mpl-ip := $(IRIS_IMPL_OUT_DIR)/iris-mpl/iris-mpl-ip
 
 # Include 'iris-plugin' dependency to build 'stub' MPL if needed and for
 # post process steps such as copy 'dai-diag.cfg' and build 'kthread-booster'

@@ -164,8 +164,6 @@ IRIS_TEST_END
 
 #include "iris-impl-api.h"
 #include "iris-impl-util-pts-utils.h"
-#include "iris-mpl-data-serv-disc.h"
-#include "api_4_0_mock.h"
 
 /* ========================================================================= */
 /*                            TYPEDEFS AND MACROS                            */
@@ -197,7 +195,7 @@ typedef struct
 /*                            STATIC AND GLOBAL VARIABLES                    */
 /* ========================================================================= */
 static const char *f_p_suite_name;
-static bool f_nit_update=FALSE;
+
 static SYSTEMITC_API_QUEUE f_test_event_queue;
 
 static IRIS_MPL_LIVE_EVENT f_last_event_recvd;
@@ -208,7 +206,6 @@ static E_IRIS_MPL_LIVE_INPUT_CTRL f_ts_handler_control_input =
 static IRIS_MPL_TAG f_live_tag;
 static int f_tspush_handler_call_count = 0;
 static int f_tspush_handler_bytes_processed = 0;
-static OS_EVENT* f_sync_sem;
 
 /* ========================================================================= */
 /*                          FUNCTIONS PROTOTYPES                             */
@@ -255,9 +252,7 @@ static IRIS_IMPL_STATUS Test_CheckControlInputInTsHandler(
                                     IRIS_IMPL_STATUS expected_result);
 static int32_t GetTestEventTimeout(void);
 static IRIS_IMPL_STATUS Test_WaitForEvent(TEST_EVENT *p_test_event);
-static void IRIS_IMPL_TEST_NITUpdateVerifyCallback(void);
-static void IRIS_TriggerValidD1andWait(void);
-static void IRIS_DisableD1(void);
+
 /* ========================================================================= */
 /*                          FUNCTIONS DEFINITIONS                            */
 /* ========================================================================= */
@@ -293,8 +288,6 @@ static void TestSetUp(void)
     SYSTEM_STATUS sys_stat;
     IRIS_IMPL_STATUS irisw_stat;
 
-    f_sync_sem = OSSemCreate(0);
-
     IRIS_IMPL_TEST_MOCK_SetIsIrisLiveService(/* is_iris_live_service =*/ true);
     IRIS_IMPL_TEST_SYSCFG_MOCK_SetLiveOpMode(LIVE_OP_MODE_DEFAULT);
 
@@ -303,8 +296,6 @@ static void TestSetUp(void)
 
     irisw_stat = IRIS_IMPL_API_InitSDK();
     CU_ASSERT_EQUAL(irisw_stat, IRIS_IMPL_STATUS_OK);
-
-    IRIS_TriggerValidD1andWait();
 }
 
 static void TestTearDown(void)
@@ -317,9 +308,6 @@ static void TestTearDown(void)
 
     sys_stat = SYSTEMITC_API_DeleteEventQueue(&f_test_event_queue);
     CU_ASSERT_EQUAL(sys_stat, SYSTEMITC_OK);
-
-    IRIS_DisableD1();
-    (void) OSSemDestroy(f_sync_sem);
 }
 
 /* Function to add all tests for Suite01 which verifies Init/Term handling */
@@ -616,7 +604,7 @@ static void IRIS_IMPL_TEST_S03_T02_VerifyBasicLivePositiveCase(void)
     CU_ASSERT_EQUAL(mpl_stat, IRIS_MPL_STATUS_OK);
 
     mpl_stat = IRIS_MPL_LIVE_IMPL_GetCurrentLiveStreamInfo(&live_stream_info);
-    CU_ASSERT_EQUAL(mpl_stat, IRIS_MPL_STATUS_OK);
+    CU_ASSERT_EQUAL(mpl_stat, IRIS_IMPL_STATUS_OK);
     CU_ASSERT_EQUAL(live_stream_info.onid, TEST_ONID);
     CU_ASSERT_EQUAL(live_stream_info.tsid, TEST_TSID);
     CU_ASSERT_EQUAL(live_stream_info.sid, TEST_SERVICEID);
@@ -635,7 +623,7 @@ static void IRIS_IMPL_TEST_S03_T02_VerifyBasicLivePositiveCase(void)
     CU_ASSERT_EQUAL(live_stream_info.video_stream_type, TEST_VIDEO_STREAM_TYPE);
 
     mpl_stat = IRIS_MPL_LIVE_IMPL_GetCurrentLiveStreamInfo(NULL);
-    CU_ASSERT_EQUAL(mpl_stat, IRIS_MPL_STATUS_INVALID_PARAM);
+    CU_ASSERT_EQUAL(mpl_stat, IRIS_IMPL_STATUS_INVALID_PARAM);
 
     TEST_LOG_END();
 }
@@ -2443,7 +2431,7 @@ static void IRIS_IMPL_TEST_S03_T18_VerifySteadyStateDelayTimerUsecase (void)
     IRIS_MPL_LIVE_EVENT exp_vid_evnt;
     IRIS_MPL_LIVE_EVENT exp_aud_evnt;
     int                 loop_count;
- 
+
     TEST_LOG_START();
 
     iris_stat = IRIS_IMPL_API_TermSDK();
@@ -2456,8 +2444,6 @@ static void IRIS_IMPL_TEST_S03_T18_VerifySteadyStateDelayTimerUsecase (void)
 
     iris_stat = IRIS_IMPL_API_InitSDK();
     CU_ASSERT_EQUAL(iris_stat, IRIS_IMPL_STATUS_OK);
-
-    IRIS_TriggerValidD1andWait();
 
     /* setup */
     mpl_stat = IRIS_MPL_LIVE_SetLiveEventsHandler(IrisImplTest_MplLiveEventHandler);
@@ -3184,40 +3170,3 @@ static IRIS_IMPL_STATUS Test_WaitForEvent(TEST_EVENT *p_test_event)
 }
 
 /* EOF */
-
-static void IRIS_IMPL_TEST_NITUpdateVerifyCallback(void)
-{
-    f_nit_update = TRUE;
-    (void) OSSemPost(f_sync_sem);
-    TEST_LOG_INFO("NIT Update available callback called");
-}
-
-static void IRIS_TriggerValidD1andWait(void)
-{
-    UBYTE os_err = 0;
-    IRIS_IMPL_STATUS status = IRIS_IMPL_STATUS_OK;
-    IRIS_MPL_DATA_Register_NIT_UpdateListener(IRIS_IMPL_TEST_NITUpdateVerifyCallback);
-
-    ReterieveD1Descriptor(TRUE);
-
-    status = TriggerNITUpdateNotificationCallback();
-    CU_ASSERT_EQUAL(status, IRIS_IMPL_STATUS_OK);
-
-    OSSemPend(f_sync_sem, OS_NO_TIMEOUT, &os_err);
-
-
-    CU_ASSERT_EQUAL(f_nit_update, TRUE);
-}
-
-static void IRIS_DisableD1(void)
-{
-    IRIS_IMPL_STATUS status = IRIS_IMPL_STATUS_OK;
-    status = TriggerNITUpdateNotificationCallback();
-    CU_ASSERT_EQUAL(status, IRIS_IMPL_STATUS_OK);
-
-    ReterieveD1Descriptor(FALSE);
-    f_nit_update = FALSE;
-
-    IRIS_MPL_DATA_UnRegister_NIT_UpdateListener();
-}
-

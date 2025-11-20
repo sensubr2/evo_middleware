@@ -51,7 +51,7 @@ IRIS_IMPL_STATUS IRIS_MPL_LIVE_IMPL_Term(void)
 }
 
 /*============================================================================*/
-IRIS_MPL_STATUS IRIS_MPL_LIVE_IMPL_GetCurrentLiveStreamInfo(IRIS_MPL_LIVE_STREAM_INFO *p_mpl_stream_info)
+IRIS_IMPL_STATUS IRIS_MPL_LIVE_IMPL_GetCurrentLiveStreamInfo(IRIS_MPL_LIVE_STREAM_INFO *p_mpl_stream_info)
 {
     return IRIS_IMPL_STATUS_OK;
 }
