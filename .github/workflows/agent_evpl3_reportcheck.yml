@@ -4,6 +4,12 @@ on:
   schedule:
    # Run daily at 4:30 AM IST (11:00 PM UTC previous day)
    - cron: '0 23 * * *'
+  push:
+    branches:
+      - dev
+    paths:
+      - '.github/scripts/analyze_l3_workflow_failures.py'
+      - '.github/workflows/agent_evpl3_reportcheck.yml'
   workflow_dispatch:
     inputs:
       period:

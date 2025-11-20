@@ -416,6 +416,9 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
     # Track test-level failures
     test_failures = defaultdict(lambda: defaultdict(list))  # project -> target -> [(test_name, run_id, run_date)]
     
+    # Track daily failures by project for graphing
+    project_daily_failures = defaultdict(lambda: defaultdict(int))  # project -> date -> failure_count
+    
     print(f"\nAnalyzing {len(runs)} workflow runs...")
     
     for run in runs:
@@ -491,6 +494,8 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                         "run_id": run_id,
                         "run_date": run_date
                     })
+                    # Track daily failures by project
+                    project_daily_failures[project][run_date] += 1
         
         print(f"    Processed {jobs_processed} jobs, skipped {jobs_skipped} summary/generate jobs")
     
@@ -609,26 +614,37 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                 else:
                     test_failure_rate = 100.0
                 
-                # Mark as continuous only if we have enough data and failure rate is high
-                if job_runs >= min_runs_for_classification:
-                    is_continuous = test_failure_rate >= 80
-                else:
-                    # Insufficient data - mark as intermittent with a flag
-                    is_continuous = False
-                
-                # Build failure trend: ✓ for pass, ✗ for fail (latest to oldest)
+                # Build failure trend: 🟢 for pass, 🔴 for fail (latest to oldest)
                 # Get all runs for this target and check if this test failed in each
-                failure_run_dates = {f["run_date"] for f in failures}
+                failure_run_ids = {f["run_id"] for f in failures}
                 all_runs = sorted(job_failures.get(target_name, []), key=lambda x: x["run_date"], reverse=True)
                 
                 trend_symbols = []
                 for run in all_runs:
-                    if run["run_date"] in failure_run_dates:
-                        trend_symbols.append("✗")
+                    if run["run_id"] in failure_run_ids:
+                        trend_symbols.append("🔴")
                     else:
-                        trend_symbols.append("✓")
+                        trend_symbols.append("🟢")
                 
                 failure_trend = " ".join(trend_symbols)
+                
+                # Check for continuous failures: if test failed consecutively 3 or more times
+                # Count consecutive failures from the most recent run
+                consecutive_failures = 0
+                for run in all_runs:
+                    if run["run_id"] in failure_run_ids:
+                        consecutive_failures += 1
+                    else:
+                        break  # Stop counting when we hit a passing run
+                
+                # Mark as continuous if we have enough data and:
+                # 1. Test has failed consecutively 3 or more times, OR
+                # 2. Failure rate is >= 80%
+                if job_runs >= min_runs_for_classification:
+                    is_continuous = consecutive_failures >= 3 or test_failure_rate >= 80
+                else:
+                    # Insufficient data - mark as intermittent with a flag
+                    is_continuous = False
                 
                 test_analysis[project][target_name][test_name] = {
                     "failure_count": failure_count,
@@ -700,8 +716,50 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
         "end_date": end_date,
         "job_analysis": dict(job_analysis),
         "test_analysis": dict(test_analysis),
-        "runs": runs
+        "runs": runs,
+        "project_daily_failures": dict(project_daily_failures)
     }
+
+
+def generate_ascii_bar_chart(data: Dict[str, int], title: str, max_width: int = 50) -> List[str]:
+    """
+    Generate an ASCII bar chart from data.
+    
+    Args:
+        data: Dictionary mapping labels (dates) to values (failure counts)
+        title: Chart title
+        max_width: Maximum width of bars in characters
+    
+    Returns:
+        List of strings representing the chart lines
+    """
+    chart_lines = []
+    
+    if not data:
+        chart_lines.append("No data available")
+        return chart_lines
+    
+    # Sort data by date (keys)
+    sorted_items = sorted(data.items())
+    
+    # Find max value for scaling
+    max_value = max(data.values()) if data.values() else 1
+    
+    # Generate bars
+    for date, count in sorted_items:
+        # Calculate bar length
+        if max_value > 0:
+            bar_length = int((count / max_value) * max_width)
+        else:
+            bar_length = 0
+        
+        # Create bar
+        bar = "█" * bar_length
+        
+        # Format line: date | bar | count
+        chart_lines.append(f"{date} | {bar} {count}")
+    
+    return chart_lines
 
 
 def generate_report(analysis: Dict, output_file: str = None) -> str:
@@ -760,6 +818,26 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     report_lines.append(f"- **Intermittent Test Failures:** {total_intermittent_tests} (failed in <80% of runs)")
     report_lines.append("")
     
+    # Project Failure Trends - Graphs
+    project_daily_failures = analysis.get("project_daily_failures", {})
+    if project_daily_failures:
+        report_lines.append("## 📈 Project Failure Trends")
+        report_lines.append("")
+        report_lines.append("Daily test failure counts by project over the analysis period.")
+        report_lines.append("")
+        
+        # Generate a graph for each project
+        for project in sorted(project_daily_failures.keys()):
+            if project and project != "Unknown":
+                project_data = project_daily_failures[project]
+                report_lines.append(f"### {project}")
+                report_lines.append("")
+                report_lines.append("```")
+                chart = generate_ascii_bar_chart(project_data, f"{project} Failures", max_width=40)
+                report_lines.extend(chart)
+                report_lines.append("```")
+                report_lines.append("")
+    
     # Test-Level Failure Summary Table (if test failures exist)
     if test_analysis:
         report_lines.append("## Test-Level Failure Summary")
@@ -813,8 +891,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                     test_name_display = ""
                     total_failures_display = ""
                 
-                # Color the symbols: red ✗ and green ✓
-                colored_trend = row['failure_trend'].replace('✗', '<span style="color:red">✗</span>').replace('✓', '<span style="color:green">✓</span>')
+                # The symbols are already colored (🔴 for fail, 🟢 for pass)
+                colored_trend = row['failure_trend']
                 
                 report_lines.append(
                     f"| {test_name_display} | {total_failures_display} | {row['target_name']} | "
@@ -841,7 +919,7 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     report_lines.append("- **Target**: Full target identifier (e.g., L3_Bein / vSTB / vSTB_PVRHD_Leo)")
     report_lines.append("- **Failure Count**: Format `FailureCount/TotalRuns` showing how many times this test failed on this target out of total runs")
     report_lines.append("- **Failure Rate**: Percentage of runs where this test failed on this target")
-    report_lines.append(f"- **Failure Trend ({end_date} to {start_date})**: Visual trend showing pass (<span style=\"color:green\">✓</span>) and fail (<span style=\"color:red\">✗</span>) status for each run, ordered from latest to oldest")
+    report_lines.append(f"- **Failure Trend ({end_date} to {start_date})**: Visual trend showing pass (🟢) and fail (🔴) status for each run, ordered from latest to oldest")
     report_lines.append("")
     report_lines.append("**Note:** Tests are sorted by total failure count (highest to lowest). Target rows for each test are grouped together.")
     report_lines.append("")
