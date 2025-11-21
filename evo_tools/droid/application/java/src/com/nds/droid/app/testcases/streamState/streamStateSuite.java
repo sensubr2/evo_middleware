@@ -305,25 +305,42 @@ public class streamStateSuite extends Suite implements TimerListener,
 					.getInstance()
 					.getXTVEventList(xEventFilter, XTVSortType.EVENT_START_TIME);
 		} catch (InvalidParameterException e) {
-			TestLog
-					.info("SUITE->InvalidParameterException : "
-							+ e.getMessage());
+			TestLog.info("SUITE->InvalidParameterException : "+ e.getMessage());
+			e.printStackTrace();
+			xtvEventList = null;
 		} catch (BookingException e) {
 			TestLog.info("SUITE->BookingException : " + e.getMessage());
+			e.printStackTrace();
+			xtvEventList = null;
+		}
+
+		if (xtvEventList == null) {
+			TestLog.info("SUITE->xtvEventList is null - no events to cancel");
+			return;
 		}
 
 		TestLog.info("SUITE->xtvEventList size : " + xtvEventList.size());
 
+		if (xtvEventList.size() == 0) {
+			TestLog.info("SUITE->No XTV events to cancel");
+			return;
+		}
+
 		for (int i = 0; i < xtvEventList.size(); i++) {
 			xtvEvent = (XTVEvent) xtvEventList.elementAt(i);
+
+			if (xtvEvent == null) {
+				TestLog.info("SUITE->xtvEvent at index " + i + " is null, skipping");
+				continue;
+			}
+
 			try {
 				XTVManager.getInstance().cancelXTVEvent(
 						xtvEvent.getEventLocator(),
 						CancelOption.USER_RECORD_SUSPEND);
 
-				TestLog
-						.info("SUITE->XTVManager.getInstance().cancelXTVEvent(xtvEvent.getEventLocator().CancelOption.USER_RECORD_SUSPEND)");
-				TestLog.info("SUITE-> CANCELLED SUCESSFULLY ");
+				TestLog.info("SUITE->Cancelled event: " + xtvEvent.getEventLocator());
+				TestLog.info("SUITE-> CANCELLED SUCCESSFULLY ");
 			} catch (InvalidParameterException e) {
 				TestLog.info("SUITE->InvalidParameterException : "
 						+ e.getMessage());
@@ -342,9 +359,16 @@ public class streamStateSuite extends Suite implements TimerListener,
 
 		try {
 			TestLog.info("SUITE->deleting records ");
-			firstRecordHelper.deleteAllRecords();
-			secondRecordHelper.deleteAllRecords();
-			thirdRecordHelper.deleteAllRecords();
+
+			if (firstRecordHelper != null) {
+				firstRecordHelper.deleteAllRecords();
+			}
+			if (secondRecordHelper != null) {
+				secondRecordHelper.deleteAllRecords();
+			}
+			if (thirdRecordHelper != null) {
+				thirdRecordHelper.deleteAllRecords();
+			}
 
 		} catch (InvalidParameterException e) {
 			TestLog.info("SUITE->InvalidParameterException : "
