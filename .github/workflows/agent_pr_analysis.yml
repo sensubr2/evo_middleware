@@ -53,7 +53,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests pytz
+          pip install requests pytz matplotlib
 
       - name: Run PR Analysis
         env:
@@ -65,21 +65,14 @@ jobs:
           python .github/scripts/agent_pr_analysis.py \
             --period "$PERIOD"
 
-      - name: Configure Git
+      - name: Skip Commit (Reports in Artifacts Only)
         run: |
-          git config --global user.name "GitHub Actions Bot"
-          git config --global user.email "actions@github.com"
-
-      - name: Commit PR Analysis Report
-        run: |
-          git add .github/pr_analysis/
-          
-          if git diff --staged --quiet; then
-            echo "No changes to commit"
-          else
-            git commit -m "PR Analysis Report: ${{ inputs.period }} ($(date +'%Y-%m-%d'))"
-            git push
-          fi
+          echo "PR Analysis reports are available in:"
+          echo "  1. GitHub workflow summary (embedded above)"
+          echo "  2. Workflow artifacts (pr-analysis-report)"
+          echo ""
+          echo "Reports and graphs are NOT committed to repository."
+          echo "PNG files and markdown reports are gitignored and only stored in artifacts."
 
       - name: Display Summary
         run: |
@@ -94,8 +87,80 @@ jobs:
           if [ -f "$REPORT_FILE" ]; then
             echo "### Report Preview" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
-            # Show first 100 lines of the report
-            head -100 "$REPORT_FILE" >> $GITHUB_STEP_SUMMARY
+            
+            # Extract Summary Statistics section only (from start until the first separator after it)
+            awk '/^# PR Analysis - Executive Summary/,/^---$/ {
+              print
+              if (/^---$/) exit
+            }' "$REPORT_FILE" >> $GITHUB_STEP_SUMMARY
+            
+            # Add day-wise details if available (for 1week or more) - moved here to appear after Summary Statistics
+            DAYWISE_FILE=$(ls -t .github/pr_analysis/daywise_details_*.md 2>/dev/null | head -1)
+            if [ -f "$DAYWISE_FILE" ]; then
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "---" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              cat "$DAYWISE_FILE" >> $GITHUB_STEP_SUMMARY
+            fi
+            
+            # Add graphs if available (for 1week or more) - embed as base64
+            CREATOR_GRAPH=$(ls -t .github/pr_analysis/creator_type_graph_*.png 2>/dev/null | head -1)
+            CHANGE_GRAPH=$(ls -t .github/pr_analysis/change_type_graph_*.png 2>/dev/null | head -1)
+            AREA_GRAPH=$(ls -t .github/pr_analysis/creator_by_area_graph_*.png 2>/dev/null | head -1)
+            LINES_AREA_GRAPH=$(ls -t .github/pr_analysis/lines_by_creator_area_graph_*.png 2>/dev/null | head -1)
+            
+            if [ -f "$CREATOR_GRAPH" ] || [ -f "$CHANGE_GRAPH" ] || [ -f "$AREA_GRAPH" ] || [ -f "$LINES_AREA_GRAPH" ]; then
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "---" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "## 📊 Day-wise Analysis Graphs" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              
+              if [ -f "$CREATOR_GRAPH" ]; then
+                echo "### Creator Type Distribution (Day-wise)" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $CREATOR_GRAPH)\" alt=\"Creator Type Distribution\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+              fi
+              
+              if [ -f "$CHANGE_GRAPH" ]; then
+                echo "### Change Type Distribution (Day-wise)" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $CHANGE_GRAPH)\" alt=\"Change Type Distribution\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+              fi
+              
+              if [ -f "$AREA_GRAPH" ]; then
+                echo "### Creator Type by Change Area" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $AREA_GRAPH)\" alt=\"Creator by Area\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+              fi
+              
+              if [ -f "$LINES_AREA_GRAPH" ]; then
+                echo "### Lines Changed by Creator and Area (Day-wise)" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $LINES_AREA_GRAPH)\" alt=\"Lines Changed by Creator and Area\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+              fi
+            fi
+            
+            # Add Executive Summary, Changes Summary, and Detailed PR List sections
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "---" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            
+            # Extract sections from after Summary Statistics separator to end of file
+            # This includes: Executive Summary - All PRs Analyzed, Changes Summary, Detailed PR List
+            awk '/^## Executive Summary - All PRs Analyzed/,0' "$REPORT_FILE" >> $GITHUB_STEP_SUMMARY
           else
             echo "Report file not found" >> $GITHUB_STEP_SUMMARY
           fi
+      
+      - name: Upload PR Analysis Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr-analysis-report
+          path: .github/pr_analysis/
+          retention-days: 30

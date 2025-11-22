@@ -1,6 +1,12 @@
 # Ignore individual report files (keep README.md)
 pr_analysis_*.md
 
+# Ignore graph PNG files (uploaded to artifacts only)
+*.png
+
+# Ignore day-wise details markdown files
+daywise_details_*.md
+
 # But don't ignore README or template files
 !README.md
 !*_template.md

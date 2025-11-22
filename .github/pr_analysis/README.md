@@ -68,10 +68,29 @@ Example: `pr_analysis_1week_20231115_143020.md`
 
 Each report includes:
 - Summary statistics in row format (all metrics in a single row)
+- **Day-wise Analysis Graphs** (for periods >= 1 week):
+  - Creator Type Distribution graph showing day-wise trends for Copilot Agent Created, User Created, and Copilot Conversed PRs
+  - Change Type Distribution graph showing day-wise trends for Test, Source, Docs, and YAML file changes
 - Creator Summary table with PR links grouped by creator type
 - Changes Summary table with numbered PR links and file type breakdown
 - Detailed PR List table with comprehensive PR information
 - File change breakdown for each PR
+
+## Day-wise Graphs (1 week or more)
+
+For analysis periods of **1 week or more**, the report includes visual graphs showing day-by-day trends:
+
+1. **Creator Type Distribution Graph**
+   - Shows daily count of PRs by creator type (Copilot Agent, User, Copilot Conversed)
+   - Helps identify patterns in how PRs are created over time
+   - Embedded as a high-quality PNG image in the markdown report
+
+2. **Change Type Distribution Graph**
+   - Shows daily count of PRs by change type (Test, Source, Documentation, YAML/Config)
+   - Helps identify which areas of the codebase are being modified most frequently
+   - Embedded as a high-quality PNG image in the markdown report
+
+**Note:** Graphs are only generated for periods >= 1 week (1week, 1month, 3months, 6months, 1year). For 1-day analysis, only the standard tables are included.
 
 ## Retention
 

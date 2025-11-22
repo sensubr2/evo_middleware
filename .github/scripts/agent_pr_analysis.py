@@ -15,10 +15,23 @@ from datetime import datetime, timedelta
 import pytz
 from typing import List, Dict, Tuple
 from collections import defaultdict
+import base64
+from io import BytesIO
+try:
+    import matplotlib
+    matplotlib.use('Agg')  # Use non-interactive backend
+    import matplotlib.pyplot as plt
+    import matplotlib.dates as mdates
+    MATPLOTLIB_AVAILABLE = True
+except ImportError:
+    MATPLOTLIB_AVAILABLE = False
 
 
 class PRAnalysisAgent:
     """Analyzes PR check-in patterns and generates summary reports"""
+    
+    # Periods that require day-wise graph generation
+    PERIODS_REQUIRING_GRAPHS = ["1week", "1month", "3months", "6months", "1year"]
     
     def __init__(self, repo_owner: str, repo_name: str, github_token: str):
         self.repo_owner = repo_owner
@@ -29,6 +42,16 @@ class PRAnalysisAgent:
             "Authorization": f"token {github_token}",
             "Accept": "application/vnd.github.v3+json"
         }
+    
+    @staticmethod
+    def format_number(num: int) -> str:
+        """
+        Format large numbers for display.
+        Numbers >= 1000 are shown in thousands (e.g., 1.5K)
+        """
+        if num >= 1000:
+            return f"{num / 1000:.1f}K"
+        return str(int(num))
     
     def parse_time_period(self, period: str) -> timedelta:
         """Convert period string to timedelta"""
@@ -255,6 +278,62 @@ class PRAnalysisAgent:
                 categories["source"] += 1
         
         return categories
+    
+    def categorize_pr_by_changes_with_lines(self, files: List[Dict]) -> tuple:
+        """
+        Categorize files by change type and count lines changed.
+        Returns tuple: (file_categories, line_categories)
+        - file_categories: Dict[str, int] - count of files per category
+        - line_categories: Dict[str, int] - count of lines changed per category
+        """
+        file_categories = {
+            "test": 0,
+            "source": 0,
+            "docs": 0,
+            "yml": 0,
+        }
+        
+        line_categories = {
+            "test": 0,
+            "source": 0,
+            "docs": 0,
+            "yml": 0,
+        }
+        
+        for file in files:
+            filename = file["filename"]
+            # additions + deletions = total lines changed
+            lines_changed = file.get('additions', 0) + file.get('deletions', 0)
+            
+            # YML/YAML files and .github files
+            if filename.endswith(('.yml', '.yaml')) or filename.startswith('.github/'):
+                file_categories["yml"] += 1
+                line_categories["yml"] += lines_changed
+            # Test files
+            elif any(test_path in filename for test_path in 
+                    ["evo_tools/L1Tests/", "evo_tools/L2Tests/", "evo_tools/droid/",
+                     "/test/", "/tests/", "_test.c", "_test.cpp", "test_", "Test"]):
+                file_categories["test"] += 1
+                line_categories["test"] += lines_changed
+            # Documentation files
+            elif (filename.endswith(('.md', '.rst', '.txt')) or 
+                  "/docs/" in filename or "/doc/" in filename or
+                  "README" in filename or "CHANGELOG" in filename):
+                file_categories["docs"] += 1
+                line_categories["docs"] += lines_changed
+            # Source code files in main components
+            elif (filename.endswith(('.c', '.cpp', '.h', '.hpp', '.cc', '.cxx')) and
+                  any(filename.startswith(comp + "/") for comp in 
+                      ["engine", "player", "network", "core", "xtv", "helper", 
+                       "security", "system", "metadata", "cmaf", "HAL", "Iris"])):
+                file_categories["source"] += 1
+                line_categories["source"] += lines_changed
+            # Other source code files
+            elif filename.endswith(('.c', '.cpp', '.h', '.hpp', '.cc', '.cxx')):
+                file_categories["source"] += 1
+                line_categories["source"] += lines_changed
+        
+        return file_categories, line_categories
     
     def extract_pr_purpose(self, pr: Dict, comments: List[Dict] = None) -> str:
         """
@@ -727,8 +806,505 @@ class PRAnalysisAgent:
         
         return "<br>".join([f"• {s}" for s in savings[:4]])  # Limit to top 4
     
-    def analyze_prs(self, prs: List[Dict]) -> Dict:
-        """Analyze all PRs and categorize them"""
+    def generate_creator_type_graph(self, daily_data: Dict, period: str, save_to_file: str = None) -> str:
+        """
+        Generate a day-wise Creator Type graph.
+        Returns base64-encoded PNG image string for embedding in markdown.
+        
+        Args:
+            daily_data: Dictionary with daily PR statistics
+            period: Analysis period (e.g., '1week', '1month')
+            save_to_file: Optional file path to save the graph image
+        """
+        if not MATPLOTLIB_AVAILABLE:
+            return None
+        
+        # Sort dates
+        sorted_dates = sorted(daily_data.keys())
+        
+        # Prepare data for plotting
+        dates = [datetime.strptime(d, '%Y-%m-%d') for d in sorted_dates]
+        copilot_agent = [daily_data[d]['creator_type']['copilot_agent'] for d in sorted_dates]
+        user_created = [daily_data[d]['creator_type']['user_created'] for d in sorted_dates]
+        copilot_conversed = [daily_data[d]['creator_type']['copilot_conversed'] for d in sorted_dates]
+        
+        # Create figure
+        fig, ax = plt.subplots(figsize=(12, 6))
+        
+        # Plot lines
+        ax.plot(dates, copilot_agent, marker='o', label='Copilot Agent Created', linewidth=2, markersize=6)
+        ax.plot(dates, user_created, marker='s', label='User Created', linewidth=2, markersize=6)
+        ax.plot(dates, copilot_conversed, marker='^', label='Copilot Conversed', linewidth=2, markersize=6)
+        
+        # Format x-axis
+        ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d'))
+        ax.xaxis.set_major_locator(mdates.DayLocator(interval=self._calculate_date_tick_interval(len(dates))))
+        plt.xticks(rotation=45, ha='right')
+        
+        # Labels and title
+        ax.set_xlabel('Date', fontsize=12, fontweight='bold')
+        ax.set_ylabel('Number of PRs', fontsize=12, fontweight='bold')
+        ax.set_title(f'Creator Type Distribution - Day-wise ({period})', fontsize=14, fontweight='bold')
+        ax.legend(loc='best', fontsize=10)
+        ax.grid(True, alpha=0.3)
+        
+        # Tight layout
+        plt.tight_layout()
+        
+        # Save to file if path provided
+        if save_to_file:
+            plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
+            print(f"  → Saved Creator Type graph to: {save_to_file}")
+        
+        # Save to buffer
+        buffer = BytesIO()
+        plt.savefig(buffer, format='png', dpi=100, bbox_inches='tight')
+        buffer.seek(0)
+        image_base64 = base64.b64encode(buffer.read()).decode()
+        plt.close(fig)
+        
+        return image_base64
+    
+    def _calculate_date_tick_interval(self, num_dates: int) -> int:
+        """
+        Calculate appropriate tick interval for date axis based on number of dates.
+        Returns interval that shows approximately 10 ticks.
+        """
+        return max(1, num_dates // 10)
+    
+    def _print_daily_data_debug(self, daily_data: Dict, period: str) -> None:
+        """
+        Print detailed day-wise statistics for debugging.
+        
+        Args:
+            daily_data: Dictionary with daily PR statistics
+            period: Analysis period (e.g., '1week', '1month')
+        """
+        print(f"\n{'='*80}")
+        print(f"DAY-WISE DATA DEBUG - Period: {period}")
+        print(f"{'='*80}")
+        
+        # Sort dates
+        sorted_dates = sorted(daily_data.keys())
+        
+        # Print Creator Type data
+        print(f"\n📊 CREATOR TYPE DISTRIBUTION (Day-wise):")
+        print(f"{'─'*80}")
+        print(f"{'Date':<15} {'Copilot Agent':>15} {'User Created':>15} {'Copilot Conv.':>15} {'Total':>10}")
+        print(f"{'─'*80}")
+        
+        total_copilot_agent = 0
+        total_user_created = 0
+        total_copilot_conversed = 0
+        
+        for date in sorted_dates:
+            data = daily_data[date]
+            copilot_agent = data['creator_type']['copilot_agent']
+            user_created = data['creator_type']['user_created']
+            copilot_conversed = data['creator_type']['copilot_conversed']
+            day_total = copilot_agent + user_created + copilot_conversed
+            
+            total_copilot_agent += copilot_agent
+            total_user_created += user_created
+            total_copilot_conversed += copilot_conversed
+            
+            print(f"{date:<15} {copilot_agent:>15} {user_created:>15} {copilot_conversed:>15} {day_total:>10}")
+        
+        print(f"{'─'*80}")
+        grand_total = total_copilot_agent + total_user_created + total_copilot_conversed
+        print(f"{'TOTAL':<15} {total_copilot_agent:>15} {total_user_created:>15} {total_copilot_conversed:>15} {grand_total:>10}")
+        print(f"{'─'*80}")
+        
+        # Print Change Type data
+        print(f"\n📊 CHANGE TYPE DISTRIBUTION (Day-wise):")
+        print(f"{'─'*80}")
+        print(f"{'Date':<15} {'Test':>10} {'Source':>10} {'Docs':>10} {'YAML':>10} {'Total':>10}")
+        print(f"{'─'*80}")
+        
+        total_test = 0
+        total_source = 0
+        total_docs = 0
+        total_yml = 0
+        
+        for date in sorted_dates:
+            data = daily_data[date]
+            test = data['change_type']['test']
+            source = data['change_type']['source']
+            docs = data['change_type']['docs']
+            yml = data['change_type']['yml']
+            day_total = test + source + docs + yml
+            
+            total_test += test
+            total_source += source
+            total_docs += docs
+            total_yml += yml
+            
+            print(f"{date:<15} {test:>10} {source:>10} {docs:>10} {yml:>10} {day_total:>10}")
+        
+        print(f"{'─'*80}")
+        grand_total = total_test + total_source + total_docs + total_yml
+        print(f"{'TOTAL':<15} {total_test:>10} {total_source:>10} {total_docs:>10} {total_yml:>10} {grand_total:>10}")
+        print(f"{'─'*80}")
+        
+        print(f"\n{'='*80}\n")
+    
+    def _export_daily_data_markdown(self, daily_data: Dict, period: str, output_file: str) -> None:
+        """
+        Export day-wise statistics as markdown tables for GitHub summary.
+        
+        Args:
+            daily_data: Dictionary with daily PR statistics
+            period: Analysis period (e.g., '1week', '1month')
+            output_file: Path to save the markdown file
+        """
+        # Sort dates
+        sorted_dates = sorted(daily_data.keys())
+        
+        with open(output_file, 'w') as f:
+            f.write(f"# Day-wise Analysis Details - {period}\n\n")
+            
+            # Creator Type Table (removed Total column)
+            f.write("## Creator Type Distribution (Day-wise)\n\n")
+            f.write("| Date | Copilot Agent | User Created | Copilot Conversed |\n")
+            f.write("|------|---------------|--------------|-------------------|\n")
+            
+            total_copilot_agent = 0
+            total_user_created = 0
+            total_copilot_conversed = 0
+            
+            for date in sorted_dates:
+                data = daily_data[date]
+                copilot_agent = data['creator_type']['copilot_agent']
+                user_created = data['creator_type']['user_created']
+                copilot_conversed = data['creator_type']['copilot_conversed']
+                
+                total_copilot_agent += copilot_agent
+                total_user_created += user_created
+                total_copilot_conversed += copilot_conversed
+                
+                f.write(f"| {date} | {copilot_agent} | {user_created} | {copilot_conversed} |\n")
+            
+            f.write(f"| **TOTAL** | **{total_copilot_agent}** | **{total_user_created}** | **{total_copilot_conversed}** |\n")
+            
+            # Change Type Table (removed Total column)
+            f.write("\n## Change Type Distribution (Day-wise)\n\n")
+            f.write("| Date | Test | Source | Docs | YAML |\n")
+            f.write("|------|------|--------|------|------|\n")
+            
+            total_test = 0
+            total_source = 0
+            total_docs = 0
+            total_yml = 0
+            
+            for date in sorted_dates:
+                data = daily_data[date]
+                test = data['change_type']['test']
+                source = data['change_type']['source']
+                docs = data['change_type']['docs']
+                yml = data['change_type']['yml']
+                
+                total_test += test
+                total_source += source
+                total_docs += docs
+                total_yml += yml
+                
+                f.write(f"| {date} | {test} | {source} | {docs} | {yml} |\n")
+            
+            f.write(f"| **TOTAL** | **{total_test}** | **{total_source}** | **{total_docs}** | **{total_yml}** |\n")
+            
+            # Lines Changed by Creator and Area Table (NEW)
+            f.write("\n## Lines Changed by Creator and Area (Day-wise)\n\n")
+            f.write("| Date | Test (Agent/User/Conv) | Source (Agent/User/Conv) | Docs (Agent/User/Conv) | YAML (Agent/User/Conv) |\n")
+            f.write("|------|------------------------|--------------------------|------------------------|------------------------|\n")
+            
+            # Initialize totals for each area and creator
+            total_lines = {
+                'test': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+                'source': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+                'docs': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+                'yml': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0}
+            }
+            
+            for date in sorted_dates:
+                data = daily_data[date]['lines_by_creator_area']
+                
+                # Format as "Agent/User/Conv" for each area
+                test_lines = f"{self.format_number(data['test']['copilot_agent'])}/{self.format_number(data['test']['user_created'])}/{self.format_number(data['test']['copilot_conversed'])}"
+                source_lines = f"{self.format_number(data['source']['copilot_agent'])}/{self.format_number(data['source']['user_created'])}/{self.format_number(data['source']['copilot_conversed'])}"
+                docs_lines = f"{self.format_number(data['docs']['copilot_agent'])}/{self.format_number(data['docs']['user_created'])}/{self.format_number(data['docs']['copilot_conversed'])}"
+                yml_lines = f"{self.format_number(data['yml']['copilot_agent'])}/{self.format_number(data['yml']['user_created'])}/{self.format_number(data['yml']['copilot_conversed'])}"
+                
+                # Accumulate totals
+                for area in ['test', 'source', 'docs', 'yml']:
+                    for creator in ['copilot_agent', 'user_created', 'copilot_conversed']:
+                        total_lines[area][creator] += data[area][creator]
+                
+                f.write(f"| {date} | {test_lines} | {source_lines} | {docs_lines} | {yml_lines} |\n")
+            
+            # Write totals row
+            test_total = f"{self.format_number(total_lines['test']['copilot_agent'])}/{self.format_number(total_lines['test']['user_created'])}/{self.format_number(total_lines['test']['copilot_conversed'])}"
+            source_total = f"{self.format_number(total_lines['source']['copilot_agent'])}/{self.format_number(total_lines['source']['user_created'])}/{self.format_number(total_lines['source']['copilot_conversed'])}"
+            docs_total = f"{self.format_number(total_lines['docs']['copilot_agent'])}/{self.format_number(total_lines['docs']['user_created'])}/{self.format_number(total_lines['docs']['copilot_conversed'])}"
+            yml_total = f"{self.format_number(total_lines['yml']['copilot_agent'])}/{self.format_number(total_lines['yml']['user_created'])}/{self.format_number(total_lines['yml']['copilot_conversed'])}"
+            
+            f.write(f"| **TOTAL** | **{test_total}** | **{source_total}** | **{docs_total}** | **{yml_total}** |\n")
+    
+    def generate_change_type_graph(self, daily_data: Dict, period: str, save_to_file: str = None) -> str:
+        """
+        Generate a day-wise Change Type graph for all 4 areas.
+        Returns base64-encoded PNG image string for embedding in markdown.
+        
+        Args:
+            daily_data: Dictionary with daily PR statistics
+            period: Analysis period (e.g., '1week', '1month')
+            save_to_file: Optional file path to save the graph image
+        """
+        if not MATPLOTLIB_AVAILABLE:
+            return None
+        
+        # Sort dates
+        sorted_dates = sorted(daily_data.keys())
+        
+        # Prepare data for plotting
+        dates = [datetime.strptime(d, '%Y-%m-%d') for d in sorted_dates]
+        test = [daily_data[d]['change_type']['test'] for d in sorted_dates]
+        source = [daily_data[d]['change_type']['source'] for d in sorted_dates]
+        docs = [daily_data[d]['change_type']['docs'] for d in sorted_dates]
+        yml = [daily_data[d]['change_type']['yml'] for d in sorted_dates]
+        
+        # Create figure
+        fig, ax = plt.subplots(figsize=(12, 6))
+        
+        # Plot lines
+        ax.plot(dates, test, marker='o', label='Test Files', linewidth=2, markersize=6)
+        ax.plot(dates, source, marker='s', label='Source Code', linewidth=2, markersize=6)
+        ax.plot(dates, docs, marker='^', label='Documentation', linewidth=2, markersize=6)
+        ax.plot(dates, yml, marker='D', label='YAML/Config', linewidth=2, markersize=6)
+        
+        # Format x-axis
+        ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d'))
+        ax.xaxis.set_major_locator(mdates.DayLocator(interval=self._calculate_date_tick_interval(len(dates))))
+        plt.xticks(rotation=45, ha='right')
+        
+        # Labels and title
+        ax.set_xlabel('Date', fontsize=12, fontweight='bold')
+        ax.set_ylabel('Number of PRs', fontsize=12, fontweight='bold')
+        ax.set_title(f'Change Type Distribution - Day-wise ({period})', fontsize=14, fontweight='bold')
+        ax.legend(loc='best', fontsize=10)
+        ax.grid(True, alpha=0.3)
+        
+        # Tight layout
+        plt.tight_layout()
+        
+        # Save to file if path provided
+        if save_to_file:
+            plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
+            print(f"  → Saved Change Type graph to: {save_to_file}")
+        
+        # Save to buffer
+        buffer = BytesIO()
+        plt.savefig(buffer, format='png', dpi=100, bbox_inches='tight')
+        buffer.seek(0)
+        image_base64 = base64.b64encode(buffer.read()).decode()
+        plt.close(fig)
+        
+        return image_base64
+    
+    def generate_creator_by_area_graph(self, analysis: Dict, period: str, save_to_file: str = None) -> str:
+        """
+        Generate a grouped bar chart showing Creator Type breakdown for each Change Type area.
+        Shows Agent vs Conversed vs User for Source, Test, Docs, and YAML.
+        Returns base64-encoded PNG image string for embedding in markdown.
+        
+        Args:
+            analysis: Analysis results dictionary with pr_by_change_type
+            period: Analysis period (e.g., '1week', '1month')
+            save_to_file: Optional file path to save the graph image
+        """
+        if not MATPLOTLIB_AVAILABLE:
+            return None
+        
+        # Get PR data by change type
+        pr_by_change_type = analysis.get('pr_by_change_type', {})
+        
+        # Count PRs by creator type for each change area
+        areas = ['test', 'source', 'docs', 'yml']
+        area_labels = ['Test Files', 'Source Code', 'Documentation', 'YAML/Config']
+        
+        copilot_agent_counts = []
+        user_created_counts = []
+        copilot_conversed_counts = []
+        
+        for area in areas:
+            prs_in_area = pr_by_change_type.get(area, [])
+            
+            # Count by creator type
+            copilot_agent = sum(1 for pr_data in prs_in_area if pr_data['creator_type'] == 'copilot_agent')
+            user_created = sum(1 for pr_data in prs_in_area if pr_data['creator_type'] == 'user_created')
+            copilot_conversed = sum(1 for pr_data in prs_in_area if pr_data['creator_type'] == 'copilot_conversed')
+            
+            copilot_agent_counts.append(copilot_agent)
+            user_created_counts.append(user_created)
+            copilot_conversed_counts.append(copilot_conversed)
+        
+        # Create figure
+        fig, ax = plt.subplots(figsize=(12, 6))
+        
+        # Set the width of bars and positions
+        x = range(len(area_labels))
+        width = 0.25
+        
+        # Create bars
+        bars1 = ax.bar([i - width for i in x], copilot_agent_counts, width, label='Copilot Agent', color='#0366d6')
+        bars2 = ax.bar(x, user_created_counts, width, label='User Created', color='#28a745')
+        bars3 = ax.bar([i + width for i in x], copilot_conversed_counts, width, label='Copilot Conversed', color='#ffd33d')
+        
+        # Add value labels on bars
+        def add_value_labels(bars):
+            for bar in bars:
+                height = bar.get_height()
+                if height > 0:
+                    ax.text(bar.get_x() + bar.get_width()/2., height,
+                           f'{int(height)}',
+                           ha='center', va='bottom', fontsize=9)
+        
+        add_value_labels(bars1)
+        add_value_labels(bars2)
+        add_value_labels(bars3)
+        
+        # Customize plot
+        ax.set_xlabel('Change Type Area', fontsize=12, fontweight='bold')
+        ax.set_ylabel('Number of PRs', fontsize=12, fontweight='bold')
+        ax.set_title(f'Creator Type by Change Area - {period}', fontsize=14, fontweight='bold')
+        ax.set_xticks(x)
+        ax.set_xticklabels(area_labels)
+        ax.legend(loc='best', fontsize=10)
+        ax.grid(True, alpha=0.3, axis='y')
+        
+        # Tight layout
+        plt.tight_layout()
+        
+        # Save to file if path provided
+        if save_to_file:
+            plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
+            print(f"  → Saved Creator by Area graph to: {save_to_file}")
+        
+        # Save to buffer
+        buffer = BytesIO()
+        plt.savefig(buffer, format='png', dpi=100, bbox_inches='tight')
+        buffer.seek(0)
+        image_base64 = base64.b64encode(buffer.read()).decode()
+        plt.close(fig)
+        
+        return image_base64
+    
+    def generate_lines_by_creator_area_graph(self, daily_data: Dict, period: str, save_to_file: str = None) -> str:
+        """
+        Generate a grouped bar chart showing lines changed by creator for each area, day by day.
+        Each day shows 4 groups (test, source, docs, yml) with 3 bars each (agent, user, conversed).
+        Returns base64-encoded PNG image string for embedding in markdown.
+        
+        Args:
+            daily_data: Dictionary with daily PR statistics including lines_by_creator_area
+            period: Analysis period (e.g., '1week', '1month')
+            save_to_file: Optional file path to save the graph image
+        """
+        if not MATPLOTLIB_AVAILABLE:
+            return None
+        
+        # Sort dates
+        sorted_dates = sorted(daily_data.keys())
+        
+        # Prepare data - for each date, we need lines changed by creator for each area
+        areas = ['test', 'source', 'docs', 'yml']
+        area_labels = ['Test', 'Source', 'Docs', 'YAML']
+        
+        # Create figure with appropriate size based on number of days
+        num_days = len(sorted_dates)
+        fig_width = max(14, num_days * 2.5)  # Wider for more days
+        fig, ax = plt.subplots(figsize=(fig_width, 8))
+        
+        # Width of each bar and spacing
+        bar_width = 0.2
+        group_spacing = 0.1
+        group_width = len(areas) * bar_width + group_spacing
+        
+        # X positions for each day
+        x_positions = range(len(sorted_dates))
+        
+        # Colors for each creator type
+        colors = {'copilot_agent': '#0366d6', 'user_created': '#28a745', 'copilot_conversed': '#ffd33d'}
+        creator_labels = {'copilot_agent': 'Copilot Agent', 'user_created': 'User Created', 'copilot_conversed': 'Copilot Conversed'}
+        
+        # Plot bars for each day
+        for day_idx, date in enumerate(sorted_dates):
+            data = daily_data[date]['lines_by_creator_area']
+            
+            # For each area, plot 3 bars (one for each creator type)
+            for area_idx, area in enumerate(areas):
+                # Position for this area's bars within the day's group
+                base_pos = day_idx + (area_idx * bar_width * 3)
+                
+                # Plot bars for each creator type
+                for creator_idx, creator_type in enumerate(['copilot_agent', 'user_created', 'copilot_conversed']):
+                    lines = data[area][creator_type]
+                    pos = base_pos + (creator_idx * bar_width)
+                    
+                    # Only show label once for the legend
+                    label = None
+                    if day_idx == 0 and area_idx == 0:
+                        label = creator_labels[creator_type]
+                    
+                    bar = ax.bar(pos, lines, bar_width * 0.9, color=colors[creator_type], label=label, alpha=0.8)
+                    
+                    # Add value labels on bars if significant
+                    if lines > 0:
+                        ax.text(pos, lines, self.format_number(int(lines)), ha='center', va='bottom', fontsize=7, rotation=90)
+        
+        # Set x-axis labels (dates)
+        ax.set_xticks([i + group_width/2 for i in x_positions])
+        ax.set_xticklabels([datetime.strptime(d, '%Y-%m-%d').strftime('%m/%d') for d in sorted_dates], rotation=45, ha='right')
+        
+        # Add area labels as secondary x-axis or annotations
+        # Add subtle grid lines for each day to help separate groups
+        for i in x_positions:
+            ax.axvline(x=i - 0.3, color='gray', linestyle='--', alpha=0.2, linewidth=0.5)
+        
+        # Labels and title
+        ax.set_xlabel('Date → Areas (Test | Source | Docs | YAML)', fontsize=12, fontweight='bold')
+        ax.set_ylabel('Lines Changed', fontsize=12, fontweight='bold')
+        ax.set_title(f'Lines Changed by Creator and Area - Day-wise ({period})', fontsize=14, fontweight='bold')
+        ax.legend(loc='upper left', fontsize=10)
+        ax.grid(True, alpha=0.3, axis='y')
+        
+        # Tight layout
+        plt.tight_layout()
+        
+        # Save to file if path provided
+        if save_to_file:
+            plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
+            print(f"  → Saved Lines by Creator/Area graph to: {save_to_file}")
+        
+        # Save to buffer
+        buffer = BytesIO()
+        plt.savefig(buffer, format='png', dpi=100, bbox_inches='tight')
+        buffer.seek(0)
+        image_base64 = base64.b64encode(buffer.read()).decode()
+        plt.close(fig)
+        
+        return image_base64
+    
+    def analyze_prs(self, prs: List[Dict], collect_daily_data: bool = False, 
+                    start_time: datetime = None, end_time: datetime = None) -> Dict:
+        """
+        Analyze all PRs and categorize them
+        
+        Args:
+            prs: List of PR data
+            collect_daily_data: If True, also collect day-wise statistics
+            start_time: Start time for daily data collection (required if collect_daily_data=True)
+            end_time: End time for daily data collection (required if collect_daily_data=True)
+        """
         pr_by_creator = {
             "copilot_agent": [],
             "copilot_conversed": [],
@@ -749,6 +1325,39 @@ class PRAnalysisAgent:
             "docs": [],
             "yml": [],
         }
+        
+        # Initialize daily data structure if needed
+        daily_data = None
+        if collect_daily_data and start_time and end_time:
+            ist = pytz.timezone('Asia/Kolkata')
+            current_date = start_time.replace(hour=0, minute=0, second=0, microsecond=0)
+            end_date = end_time.replace(hour=23, minute=59, second=59, microsecond=0)
+            
+            daily_data = {}
+            while current_date <= end_date:
+                date_key = current_date.strftime('%Y-%m-%d')
+                daily_data[date_key] = {
+                    'date': current_date,
+                    'creator_type': {
+                        'copilot_agent': 0,
+                        'user_created': 0,
+                        'copilot_conversed': 0
+                    },
+                    'change_type': {
+                        'test': 0,
+                        'source': 0,
+                        'docs': 0,
+                        'yml': 0
+                    },
+                    # Track lines changed by creator for each area
+                    'lines_by_creator_area': {
+                        'test': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+                        'source': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+                        'docs': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+                        'yml': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0}
+                    }
+                }
+                current_date += timedelta(days=1)
         
         total_files = 0
         
@@ -771,6 +1380,11 @@ class PRAnalysisAgent:
                 # Categorize by changes
                 file_categories = self.categorize_pr_by_changes(files)
                 
+                # Also get line counts if collecting daily data
+                line_categories = None
+                if daily_data is not None:
+                    file_categories, line_categories = self.categorize_pr_by_changes_with_lines(files)
+                
                 # Store PR data
                 pr_data = {
                     'pr': pr,
@@ -791,19 +1405,54 @@ class PRAnalysisAgent:
                 
                 total_files += len(files)
                 
+                # Collect daily data if requested
+                if daily_data is not None:
+                    try:
+                        merged_at_str = pr.get('merged_at')
+                        if merged_at_str:
+                            ist = pytz.timezone('Asia/Kolkata')
+                            merged_at = datetime.strptime(merged_at_str, "%Y-%m-%dT%H:%M:%SZ")
+                            merged_at = merged_at.replace(tzinfo=pytz.UTC).astimezone(ist)
+                            date_key = merged_at.strftime('%Y-%m-%d')
+                            
+                            if date_key in daily_data:
+                                # Update creator type count
+                                daily_data[date_key]['creator_type'][creator_type] += 1
+                                
+                                # Update change type count (count PR once per change type if it has that type)
+                                for category, count in file_categories.items():
+                                    if count > 0:
+                                        daily_data[date_key]['change_type'][category] += 1
+                                
+                                # Update lines changed by creator for each area
+                                if line_categories:
+                                    for category, lines in line_categories.items():
+                                        if lines > 0:
+                                            daily_data[date_key]['lines_by_creator_area'][category][creator_type] += lines
+                    except Exception as e:
+                        print(f"Warning: Failed to collect daily data for PR #{pr_number}: {e}")
+                
             except Exception as e:
                 print(f"Error analyzing PR #{pr.get('number', 'unknown')}: {e}")
                 continue
         
-        return {
+        result = {
             'pr_by_creator': pr_by_creator,
             'pr_by_change_type': pr_by_change_type,
             'change_stats': change_stats,
             'total_files': total_files,
             'total_prs': len(prs)
         }
+        
+        # Add daily data to result if it was collected
+        if daily_data is not None:
+            result['daily_data'] = daily_data
+        
+        return result
     
-    def generate_report(self, analysis: Dict, start_time: datetime, end_time: datetime, period: str) -> str:
+    def generate_report(self, analysis: Dict, start_time: datetime, end_time: datetime, period: str, 
+                        creator_graph_file: str = None, change_graph_file: str = None, 
+                        creator_area_graph_file: str = None) -> str:
         """Generate executive summary report with comprehensive analysis table"""
         
         pr_by_creator = analysis['pr_by_creator']
@@ -813,15 +1462,16 @@ class PRAnalysisAgent:
         total_prs = analysis['total_prs']
         
         # Helper function to format PR links with numbering and title
-        def format_pr_links(pr_list, max_display=None):
+        def format_pr_links(pr_list, max_display=5):
             if not pr_list:
                 return "None"
-            pr_links = [f"{i+1}. [#{pr_data['pr']['number']}]({pr_data['pr']['html_url']}): {pr_data['pr']['title']}" for i, pr_data in enumerate(pr_list)]
+            # Truncate long titles
+            pr_links = [f"{i+1}. [#{pr_data['pr']['number']}]({pr_data['pr']['html_url']}): {pr_data['pr']['title'][:60]}{'...' if len(pr_data['pr']['title']) > 60 else ''}" for i, pr_data in enumerate(pr_list)]
             if max_display is None or len(pr_links) <= max_display:
                 return "<br>".join(pr_links)
             else:
                 displayed = "<br>".join(pr_links[:max_display])
-                return f"{displayed}<br>... (+{len(pr_links) - max_display} more)"
+                return f"{displayed}<br>_... (+{len(pr_links) - max_display} more)_"
         
         # Helper function to format creator breakdown for a PR list - returns separate columns
         def format_creator_breakdown_columns(pr_list):
@@ -842,15 +1492,23 @@ class PRAnalysisAgent:
             
             total = len(pr_list)
             
-            # Format each creator type
-            def format_creator_info(prs):
+            # Format each creator type with limited PR display
+            def format_creator_info(prs, max_display=5):
                 if not prs:
                     return "0 (0.0%)"
                 count = len(prs)
                 percentage = (count / total * 100) if total > 0 else 0
-                pr_links = [f"{i+1}. [#{pr_data['pr']['number']}]({pr_data['pr']['html_url']}): {pr_data['pr']['title']}" for i, pr_data in enumerate(prs)]
-                links_str = "<br>".join(pr_links)
-                return f"{count} ({percentage:.1f}%)<br>{links_str}"
+                
+                # For longer periods, limit the number of PRs shown
+                if count <= max_display:
+                    pr_links = [f"{i+1}. [#{pr_data['pr']['number']}]({pr_data['pr']['html_url']}): {pr_data['pr']['title'][:60]}{'...' if len(pr_data['pr']['title']) > 60 else ''}" for i, pr_data in enumerate(prs)]
+                    links_str = "<br>".join(pr_links)
+                    return f"{count} ({percentage:.1f}%)<br>{links_str}"
+                else:
+                    # Show only first few PRs and a count of remaining
+                    pr_links = [f"{i+1}. [#{pr_data['pr']['number']}]({pr_data['pr']['html_url']}): {pr_data['pr']['title'][:60]}{'...' if len(pr_data['pr']['title']) > 60 else ''}" for i, pr_data in enumerate(prs[:max_display])]
+                    links_str = "<br>".join(pr_links)
+                    return f"{count} ({percentage:.1f}%)<br>{links_str}<br>_...and {count - max_display} more_"
             
             copilot_agent_info = format_creator_info(by_creator['copilot_agent'])
             user_info = format_creator_info(by_creator['user_created'])
@@ -868,16 +1526,47 @@ class PRAnalysisAgent:
 | Analysis Period | Start Date | End Date | Total PRs Analyzed | Copilot Agent Created | Copilot Conversed | User Created | Total Files Changed | Source | Test | YAML | Docs |
 |:---------------:|:----------:|:--------:|:------------------:|:---------------------:|:-----------------:|:------------:|:-------------------:|:------:|:----:|:----:|:----:|
 | {period} | {start_time.strftime('%Y-%m-%d %H:%M:%S IST')} | {end_time.strftime('%Y-%m-%d %H:%M:%S IST')} | {total_prs} | {len(pr_by_creator['copilot_agent'])} ({(len(pr_by_creator['copilot_agent']) / total_prs * 100) if total_prs > 0 else 0:.1f}%) | {len(pr_by_creator['copilot_conversed'])} ({(len(pr_by_creator['copilot_conversed']) / total_prs * 100) if total_prs > 0 else 0:.1f}%) | {len(pr_by_creator['user_created'])} ({(len(pr_by_creator['user_created']) / total_prs * 100) if total_prs > 0 else 0:.1f}%) | {total_files} | {change_stats['source']} ({(change_stats['source'] / total_files * 100) if total_files > 0 else 0:.1f}%) | {change_stats['test']} ({(change_stats['test'] / total_files * 100) if total_files > 0 else 0:.1f}%) | {change_stats['yml']} ({(change_stats['yml'] / total_files * 100) if total_files > 0 else 0:.1f}%) | {change_stats['docs']} ({(change_stats['docs'] / total_files * 100) if total_files > 0 else 0:.1f}%) |
-
+"""
+        
+        # Add graphs if provided (for periods >= 1 week)
+        if creator_graph_file or change_graph_file or creator_area_graph_file:
+            report += f"""
 ---
+
+## Day-wise Analysis Graphs
+
+"""
+            if creator_graph_file:
+                # Use relative path from the report file location
+                report += f"""### Creator Type Distribution (Day-wise)
+
+![Creator Type Distribution]({os.path.basename(creator_graph_file)})
+
+"""
+            
+            if change_graph_file:
+                report += f"""### Change Type Distribution (Day-wise)
+
+![Change Type Distribution]({os.path.basename(change_graph_file)})
+
+"""
+            
+            if creator_area_graph_file:
+                report += f"""### Creator Type by Change Area
+
+![Creator Type by Area]({os.path.basename(creator_area_graph_file)})
+
+"""
+        
+        report += """---
 
 ## Executive Summary - All PRs Analyzed
 
 This table shows how PRs are distributed based on who created them and whether Copilot was involved.
-Each PR is listed as a separate row for better readability.
+PRs are grouped by creator type with sample listings (max 5 PRs shown per category).
 
-| Creator Type | PR Count | PR Link |
-|--------------|----------|---------|
+| Creator Type | PR Count | Sample PR Links |
+|--------------|----------|-----------------|
 """
         
         # Add rows for each creator type, sorted by PR count (highest to lowest)
@@ -896,29 +1585,16 @@ Each PR is listed as a separate row for better readability.
         
         for creator_key, creator_label in creator_types_sorted:
             pr_list = pr_by_creator[creator_key]
-            # Always show creator type even if there are no PRs
+            creator_display = f"**{creator_label}**"
+            pr_count = f"{len(pr_list)} ({(len(pr_list) / total_prs * 100) if total_prs > 0 else 0:.2f}%)"
+            
+            # Show max 5 PRs
             if pr_list:
-                for i, pr_data in enumerate(pr_list):
-                    pr = pr_data['pr']
-                    # For first PR of each creator type, show the creator type label and count
-                    if i == 0:
-                        creator_display = f"**{creator_label}**"
-                        pr_count = f"{len(pr_list)} ({(len(pr_list) / total_prs * 100) if total_prs > 0 else 0:.2f}%)"
-                    else:
-                        creator_display = ""
-                        pr_count = ""
-                    
-                    # Include PR title in link for better readability
-                    pr_title = pr['title'].replace('|', '\\|')  # Escape pipe characters
-                    pr_link = f"[#{pr['number']}]({pr['html_url']}): {pr_title}"
-                    
-                    report += f"| {creator_display} | {pr_count} | {pr_link} |\n"
+                pr_links = format_pr_links(pr_list, max_display=5)
             else:
-                # Show creator type even if no PRs
-                creator_display = f"**{creator_label}**"
-                pr_count = f"0 (0.00%)"
-                pr_link = "No PRs"
-                report += f"| {creator_display} | {pr_count} | {pr_link} |\n"
+                pr_links = "No PRs"
+            
+            report += f"| {creator_display} | {pr_count} | {pr_links} |\n"
         
         # Remove duplicate summary section
         report += f"""
@@ -988,19 +1664,27 @@ This table shows the distribution of file changes across different categories, b
 
 ## Detailed PR List
 
+This section shows a sample of recent PRs with detailed breakdown of changes.
+For the complete list, download the full report from workflow artifacts.
+
 """
         
         # Create a comprehensive table with all PR details
         all_prs = pr_by_creator['copilot_agent'] + pr_by_creator['user_created'] + pr_by_creator['copilot_conversed']
         if all_prs:
+            # Sort by merge date (latest to oldest)
+            sorted_prs = sorted(all_prs, key=lambda x: x['pr'].get('merged_at', ''), reverse=True)
+            
+            # Limit display to max 20 PRs for summary, show message about full list
+            max_display = 20
+            display_prs = sorted_prs[:max_display]
+            remaining = len(sorted_prs) - max_display
+            
             # Add table header with separate columns for each file type and changes
             report += "| # | PR | Title | Author | Creator Type | Merged Date | Test | Source | Docs | YAML | Changes |\n"
             report += "|---|----|----|--------|--------------|-------------|------|--------|------|------|----------|\n"
             
-            # Sort by merge date (latest to oldest)
-            sorted_prs = sorted(all_prs, key=lambda x: x['pr'].get('merged_at', ''), reverse=True)
-            
-            for idx, pr_data in enumerate(sorted_prs, 1):
+            for idx, pr_data in enumerate(display_prs, 1):
                 pr = pr_data['pr']
                 file_cats = pr_data['file_categories']
                 creator_type = pr_data['creator_type']
@@ -1037,6 +1721,10 @@ This table shows the distribution of file changes across different categories, b
                 changes = self.extract_pr_changes_summary(pr, file_cats)
                 
                 report += f"| {idx} | [#{pr['number']}]({pr['html_url']}) | {title} | @{pr['user']['login']} | {creator_display} | {merged_date} | {test_count} | {source_count} | {docs_count} | {yaml_count} | {changes} |\n"
+            
+            # Add note about remaining PRs if applicable
+            if remaining > 0:
+                report += f"\n**Note:** Showing {max_display} of {len(sorted_prs)} total PRs. Download the full report artifact for complete details.\n"
         else:
             report += "| # | PR | Title | Author | Creator Type | Merged Date | Test | Source | Docs | YAML | Changes |\n"
             report += "|---|----|----|--------|--------------|-------------|------|--------|------|------|----------|\n"
@@ -1074,12 +1762,78 @@ This table shows the distribution of file changes across different categories, b
                 print("No PRs found in the specified time range.")
                 return
             
-            # Analyze PRs
-            analysis = self.analyze_prs(prs)
+            # Analyze PRs (with day-wise data collection if needed)
+            collect_daily = period in self.PERIODS_REQUIRING_GRAPHS
+            if collect_daily:
+                print(f"Analyzing PRs and collecting day-wise data for graph generation...")
+                analysis = self.analyze_prs(prs, collect_daily_data=True, 
+                                          start_time=start_time, end_time=end_time)
+            else:
+                analysis = self.analyze_prs(prs)
+            
+            # Generate graphs if daily data was collected
+            creator_graph_file = None
+            change_graph_file = None
+            creator_area_graph_file = None
+            
+            if collect_daily and 'daily_data' in analysis:
+                if MATPLOTLIB_AVAILABLE:
+                    try:
+                        daily_data = analysis['daily_data']
+                        
+                        # Print debug information for day-wise data
+                        self._print_daily_data_debug(daily_data, period)
+                        
+                        # Create output directory for graphs
+                        report_dir = ".github/pr_analysis"
+                        os.makedirs(report_dir, exist_ok=True)
+                        timestamp = datetime.now(pytz.UTC).strftime("%Y%m%d_%H%M%S")
+                        
+                        # Export day-wise data as markdown for GitHub summary
+                        debug_markdown_file = f"{report_dir}/daywise_details_{period}_{timestamp}.md"
+                        self._export_daily_data_markdown(daily_data, period, debug_markdown_file)
+                        print(f"  → Saved day-wise details to: {debug_markdown_file}")
+                        
+                        # Generate Creator Type graph
+                        print("Generating Creator Type graph...")
+                        creator_graph_file = f"{report_dir}/creator_type_graph_{period}_{timestamp}.png"
+                        self.generate_creator_type_graph(
+                            daily_data, period, save_to_file=creator_graph_file
+                        )
+                        
+                        # Generate Change Type graph
+                        print("Generating Change Type graph...")
+                        change_graph_file = f"{report_dir}/change_type_graph_{period}_{timestamp}.png"
+                        self.generate_change_type_graph(
+                            daily_data, period, save_to_file=change_graph_file
+                        )
+                        
+                        # Generate Creator by Area graph
+                        print("Generating Creator by Area graph...")
+                        creator_area_graph_file = f"{report_dir}/creator_by_area_graph_{period}_{timestamp}.png"
+                        self.generate_creator_by_area_graph(
+                            analysis, period, save_to_file=creator_area_graph_file
+                        )
+                        
+                        # Generate Lines by Creator/Area graph
+                        print("Generating Lines Changed by Creator/Area graph...")
+                        lines_area_graph_file = f"{report_dir}/lines_by_creator_area_graph_{period}_{timestamp}.png"
+                        self.generate_lines_by_creator_area_graph(
+                            daily_data, period, save_to_file=lines_area_graph_file
+                        )
+                        
+                        print("Graphs generated successfully!")
+                    except Exception as e:
+                        print(f"Warning: Failed to generate graphs: {e}")
+                        import traceback
+                        traceback.print_exc()
+                else:
+                    print("Warning: matplotlib not available, skipping graph generation")
             
             # Generate report
             print("\nGenerating report...")
-            report = self.generate_report(analysis, start_time, end_time, period)
+            report = self.generate_report(analysis, start_time, end_time, period, 
+                                         creator_graph_file, change_graph_file, creator_area_graph_file)
             
             # Save report
             if not output_file:
