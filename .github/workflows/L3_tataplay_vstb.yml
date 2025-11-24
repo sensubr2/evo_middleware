@@ -63,6 +63,13 @@ jobs:
           logfile="${{ matrix.target }}_droid.log"          
           $SCRIPT_DIR/build.sh "$(pwd)" "$build_cmd" "$logfile" || {
             echo "BUILD_FAILED" > build_status.txt
+            # Capture build failure details from the log
+            if [ -f "$logfile" ]; then
+              echo "Build failed. Last 50 lines of build log:" > build_failure_details.txt
+              tail -n 50 "$logfile" | grep -i "error\|fail\|fatal" | head -n 20 >> build_failure_details.txt || echo "No specific error messages found in log" >> build_failure_details.txt
+            else
+              echo "Build failed. Log file not found." > build_failure_details.txt
+            fi
             exit 1
           }
           echo "BUILD_PASSED" > build_status.txt
@@ -252,7 +259,12 @@ jobs:
               test_total="-"
               test_pass="-"
               test_fail="-"
-              failure_details="Build failed"
+              # Read build failure details if available
+              if [ -f build_failure_details.txt ]; then
+                failure_details=$(cat build_failure_details.txt | tr '\n' ' ' | sed 's/  */ /g')
+              else
+                failure_details="Build failed"
+              fi
             fi
           fi
 
@@ -322,8 +334,14 @@ jobs:
         env:
           COMMIT_ID: ${{ inputs.commit_id || github.sha }}
         run: |
-          git checkout "$COMMIT_ID"          
-          MAKEFLAGS="-j$(nproc)" ${{ matrix.command }} ${{ matrix.target }} ${{ matrix.extra_params }}
+          git checkout "$COMMIT_ID"
+          # Capture build errors
+          if ! MAKEFLAGS="-j$(nproc)" ${{ matrix.command }} ${{ matrix.target }} ${{ matrix.extra_params }} 2>&1 | tee build.log; then
+            echo "BUILD_FAILED" > build_status.txt
+            echo "Build failed. Error details:" > build_failure_details.txt
+            tail -n 50 build.log | grep -i "error\|fail\|fatal" | head -n 20 >> build_failure_details.txt || echo "No specific error messages found in log" >> build_failure_details.txt
+            exit 1
+          fi
           echo "BUILD_PASSED" > build_status.txt
 
       - name: Upload Build Image
@@ -455,7 +473,12 @@ jobs:
               test_total="-"
               test_pass="-"
               test_fail="-"
-              failure_details="Build failed"
+              # Read build failure details if available
+              if [ -f build_failure_details.txt ]; then
+                failure_details=$(cat build_failure_details.txt | tr '\n' ' ' | sed 's/  */ /g')
+              else
+                failure_details="Build failed"
+              fi
             fi
           fi
 

@@ -117,7 +117,6 @@ jobs:
 
   pr_checks:
     name: PR Checks
-    needs: [detect_changes]
     uses: ./.github/workflows/pr_checks.yml
     with:
       pr_title: ${{ github.event.pull_request.title }}
@@ -382,6 +381,7 @@ jobs:
         with:
           path: artifacts/
           pattern: l3-*-reports
+          merge-multiple: true
 
       - name: Install Python dependencies
         if: steps.check_skip.outputs.skipped == 'false'
