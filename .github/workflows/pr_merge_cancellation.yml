@@ -1,0 +1,90 @@
+name: Cancel Queued Workflows on PR Merge
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [master]
+
+permissions:
+  actions: write       # Required to cancel workflow runs
+  contents: read       # Required to read repository content
+
+jobs:
+  cancel_queued_workflows:
+    name: Cancel Queued Workflows
+    runs-on: EngIT
+    # Only run if the PR was actually merged (not just closed)
+    if: github.event.pull_request.merged == true
+    steps:
+      - name: Cancel queued and in-progress workflows for merged PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          echo "🔍 PR #${PR_NUMBER} was merged. Checking for queued/in-progress workflows..."
+          
+          cancelled_count=0
+          skipped_count=0
+          
+          # Get all workflow runs associated with this PR number that are queued or in_progress
+          for status in queued in_progress; do
+            echo "📋 Checking ${status} workflows for PR #${PR_NUMBER}..."
+            
+            # Get all workflow runs with this status for pull_request event (with pagination)
+            run_ids=$(gh api \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "/repos/${REPO}/actions/runs?event=pull_request&status=${status}" \
+              --paginate \
+              --jq '.workflow_runs[].id' 2>/dev/null || echo "")
+            
+            for run_id in $run_ids; do
+              if [ -n "$run_id" ]; then
+                # Get the PR number(s) associated with this run
+                pr_numbers=$(gh api \
+                  -H "Accept: application/vnd.github+json" \
+                  -H "X-GitHub-Api-Version: 2022-11-28" \
+                  "/repos/${REPO}/actions/runs/${run_id}" \
+                  --jq '.pull_requests[].number' 2>/dev/null || echo "")
+                
+                # Check if this run is for our merged PR
+                for pr in $pr_numbers; do
+                  if [ "$pr" = "$PR_NUMBER" ]; then
+                    # Get workflow name for logging
+                    workflow_name=$(gh api \
+                      -H "Accept: application/vnd.github+json" \
+                      -H "X-GitHub-Api-Version: 2022-11-28" \
+                      "/repos/${REPO}/actions/runs/${run_id}" \
+                      --jq '.name' 2>/dev/null || echo "unknown")
+                    
+                    echo "  ⏹️  Cancelling ${status} run ID: ${run_id} (${workflow_name})"
+                    
+                    # Cancel the workflow run
+                    if gh api \
+                      --method POST \
+                      -H "Accept: application/vnd.github+json" \
+                      -H "X-GitHub-Api-Version: 2022-11-28" \
+                      "/repos/${REPO}/actions/runs/${run_id}/cancel" 2>/dev/null; then
+                      ((cancelled_count++))
+                    else
+                      echo "    ⚠️  Failed to cancel run ${run_id} (might already be completed or cancelled)"
+                      ((skipped_count++))
+                    fi
+                    break  # Move to next run_id once we've processed this one
+                  fi
+                done
+              fi
+            done
+          done
+          
+          echo ""
+          echo "Summary:"
+          echo "  - Cancelled: ${cancelled_count} workflow run(s)"
+          echo "  - Skipped/Failed: ${skipped_count} workflow run(s)"
+          
+          if [ $cancelled_count -eq 0 ] && [ $skipped_count -eq 0 ]; then
+            echo "✅ No queued or in-progress workflows found for PR #${PR_NUMBER}"
+          else
+            echo "✅ Completed cancellation process for PR #${PR_NUMBER}"
+          fi

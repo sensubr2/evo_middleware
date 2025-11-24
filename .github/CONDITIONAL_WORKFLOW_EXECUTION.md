@@ -219,6 +219,48 @@ if: |
   needs.detect_changes.outputs.run_mode != 'l1_only'
 ```
 
+## Automatic Workflow Cancellation on PR Merge
+
+When a PR is merged to the main branch, any queued or in-progress workflows for that PR are automatically cancelled. This prevents unnecessary resource consumption from running tests on code that has already been merged.
+
+### How It Works
+
+The `pr_merge_cancellation.yml` workflow:
+- **Triggers:** When a PR is closed (`pull_request` event with `closed` type)
+- **Condition:** Only runs if `github.event.pull_request.merged == true` (not just closed)
+- **Action:** 
+  1. Searches for all queued and in-progress workflow runs associated with the merged PR
+  2. Cancels each matching workflow run using the GitHub API
+  3. Provides a summary of cancelled workflows
+
+### Workflow File
+
+Location: `.github/workflows/pr_merge_cancellation.yml`
+
+### Benefits
+
+1. **Resource Efficiency:** Prevents wasted runner time on workflows for already-merged PRs
+2. **Cost Savings:** Reduces unnecessary workflow minutes consumption
+3. **Clearer CI/CD Status:** Removes stale workflow runs from the queue
+4. **Automatic:** No manual intervention required
+
+### Example
+
+When you merge PR #123:
+```
+🔍 PR #123 was merged. Checking for queued/in-progress workflows...
+📋 Checking queued workflows for PR #123...
+  ⏹️  Cancelling queued run ID: 12345678 (Pull Request Workflow)
+  ⏹️  Cancelling queued run ID: 12345679 (L3_Tataplay)
+📋 Checking in_progress workflows for PR #123...
+  ⏹️  Cancelling in_progress run ID: 12345680 (L1_Test)
+
+Summary:
+  - Cancelled: 3 workflow run(s)
+  - Skipped/Failed: 0 workflow run(s)
+✅ Completed cancellation process for PR #123
+```
+
 ## Future Enhancements
 
 Potential improvements under consideration:
