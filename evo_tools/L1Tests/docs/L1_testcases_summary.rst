@@ -3,6 +3,38 @@ EVO Platform L1 Test Cases Summary
 
 This document provides a summary of the L1 test cases for various components within the EVO platform. Parameterized test suites are counted individually.
 
+Component Summary Table
+-----------------------
+
+The following table provides a quick overview of all components and their test case counts:
+
+.. list-table::
+   :widths: 50 50
+   :header-rows: 1
+
+   * - Component Name
+     - Test Case Count
+   * - AppEngine
+     - 133
+   * - Core_4_0
+     - 164
+   * - Data_Provider
+     - 10
+   * - EpgEngine
+     - 8
+   * - HDI_CDI_SHIM_2_0
+     - 27
+   * - MH_NOTIFICATION_SERVICES
+     - 39
+   * - Processes
+     - 61
+   * - qt_glue
+     - 30
+   * - qt_plugins
+     - 28
+   * - **Total**
+     - **500**
+
 .. contents::
    :depth: 2
    :local:
@@ -40,6 +72,8 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 8
      - This test suite targets the OWRParser, covering memory allocation, SE query API interaction, filtering logic, output count management, and resource management.
 
+**Total AppEngine Component Test Cases: 133**
+
 .. _core_4_0_component_l1_testcases_summary:
 
 Core_4_0 Component L1 Test cases Summary
@@ -64,6 +98,8 @@ This section summarizes the test cases implemented in the Core_4_0 component.
      - 23
      - This test suite validates the API SVM (Service Virtualization Management) component, focusing on service status, component status retrieval, IP handler invocation, decoding component information, digital audio output preference configuration (including HDMI, PCM, AC3, AC3_PLUS formats), AUTO_EDID support scenarios, parameter validation, and comprehensive error handling.
 
+**Total Core_4_0 Component Test Cases: 164**
+
 .. _data_provider_component_l1_testcases_summary:
 
 Data_Provider Component L1 Test cases Summary
@@ -81,6 +117,8 @@ This section summarizes the test cases implemented in the Data_Provider componen
    * - service_apiTest.cpp
      - 10
      - This test suite validates the Service API, focusing on EPG service info retrieval, valid and null input handling, error handling, output parameter validation, and multiple call scenarios.
+
+**Total Data_Provider Component Test Cases: 10**
 
 .. _epgengine_component_l1_testcases_summary:
 
@@ -100,6 +138,8 @@ This section summarizes the test cases implemented in the EpgEngine component.
      - 8
      - This test suite validates the NATSI_natGetSITableLoadStatus function, covering table load status verification, API interaction, error handling, JNI environment handling, input validation, and multiple call scenarios.
 
+**Total EpgEngine Component Test Cases: 8**
+
 .. _hdi_cdi_shim_2_0_component_l1_testcases_summary:
 
 HDI_CDI_SHIM_2_0 Component L1 Test cases Summary
@@ -117,6 +157,8 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
    * - shim_audioTest.cpp
      - 27
      - This test suite focuses on audio resource management, initialization, audio control, error handling, invalid inputs, and conditional compilation scenarios.
+
+**Total HDI_CDI_SHIM_2_0 Component Test Cases: 27**
 
 .. _mh_notification_services_component_l1_testcases_summary:
 
@@ -139,6 +181,8 @@ This section summarizes the test cases implemented in the MH_NOTIFICATION_SERVIC
      - 5
      - This test suite validates event listener registration, handling of registration failures, parameter validation, and specific target ID scenarios.
 
+**Total MH_NOTIFICATION_SERVICES Component Test Cases: 39**
+
 .. _processes_component_l1_testcases_summary:
 
 Processes Component L1 Test cases Summary
@@ -157,6 +201,8 @@ This section summarizes the test cases implemented in the Processes component.
      - 61
      - This test suite verifies NSEventsListener_CB function, covering signal lost/lock, service list/logo updates, TDT/TOT updates, record stopped, CA status, device info, ping status, conflict events, interactive app, MGW client status, WiFi/network status, standby events, Bluetooth events, RCU OTA, signal quality/status, system/device/disk status, settings/reminder/bmail events, DCSS/network scan, CA card config, new program/provision/customer info/battery status, tune to broadcaster, QR code/watermark/VWS/commercial icon info, and negative scenarios.
 
+**Total Processes Component Test Cases: 61**
+
 .. _qt_glue_component_l1_testcases_summary:
 
 qt_glue Component L1 Test cases Summary
@@ -174,6 +220,8 @@ This section summarizes the test cases implemented in the qt_glue component.
    * - EvoPlatform_apiTest.cpp
      - 30
      - This test suite validates EvoPlatform API functions, including household ID management, commercial icon info retrieval, VWS event notifications, audio resource management, battery status notifications, error handling, and edge cases.
+
+**Total qt_glue Component Test Cases: 30**
 
 .. _qt_plugins_component_l1_testcases_summary:
 
@@ -202,6 +250,8 @@ This section summarizes the test cases implemented in the qt_plugins component.
      - 12
      - This test suite validates standby functionality, autostandby settings retrieval/setting, power state management, error handling, and boundary conditions.
 
+**Total qt_plugins Component Test Cases: 28**
+
 Total Test Case Count
 ---------------------
-Total test case count is 496.
+Total test case count is 500.
