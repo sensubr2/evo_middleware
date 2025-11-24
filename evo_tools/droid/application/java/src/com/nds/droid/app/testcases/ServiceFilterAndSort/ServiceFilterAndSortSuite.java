@@ -20,10 +20,8 @@ import java.io.IOException;
 
 import com.nds.droid.framework.testapp.Suite;
 import com.nds.droid.framework.testapp.TestCaseParam;
-import com.nds.droid.framework.util.TestLog;
 import com.nds.epg.appbase.InvalidParameterException;
 import com.nds.epg.droid.DroidConfig;
-import com.nds.epg.system.ClientProfile;
 
 public class ServiceFilterAndSortSuite extends Suite {
 
@@ -34,7 +32,6 @@ public class ServiceFilterAndSortSuite extends Suite {
 	public static final int END_CHANNEL_NUMBER = 5999;
 
 	public void init(TestCaseParam param) {
-		ClientProfile clientProfile = ClientProfile.getInstance();
 		try {
 			System.out.println("Inside init of ServiceFilterAndSort Suite");
 
