@@ -71,6 +71,13 @@ extern int errno ;
 #define rsize_t size_t
 #endif /* !SAFEC_LIB_SUPPORT */
 
+#if (defined _DEBUG  || defined WIN32)
+    #define EPGE_DBG(params)
+#else
+    #define EPGE_DBG(params)
+#endif
+
+
 NATEXPORT void NATCALL NATDROID_natLoggerWrite(NatEnv* env, jclass thisClass, jint stream)
 {
     APIDroidLogMessenger_Write(stream);
