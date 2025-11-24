@@ -86,9 +86,12 @@ typedef struct
 #define NATDROID_natIsFilePresent\
          Java_com_nds_epg_droid_RunTimeConfig_natIsFilePresent
 
+#define NATDROID_natGetEnvValue\
+        Java_com_nds_epg_droid_RunTimeConfig_natGetEnvValue
 /* functions added for reboot handling */
 static int covertIntegerToString(FILE *fp, int num, UBYTE *temp_str1);
 static jint aToi ( char *linePtr, jint initialOffset );
+const char * getEnvValue(const char* test_name);
         
 #endif /* _NAT_DROID_H_ */
 

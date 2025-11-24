@@ -19,6 +19,7 @@
 ******************************************************************************/
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
@@ -58,6 +59,7 @@
 
 #define MAX_FW_LOG_STR_LEN          7
 #define MAX_INTERIM_LOG_STR_LEN     12
+#define MAX_ENV_NAME_LENGTH         128
 
 #ifndef DISABLE_DROID_GRAPHICS
 extern int errno ;
@@ -1063,3 +1065,50 @@ static int covertIntegerToString(FILE *fp, int num, UBYTE *temp_str1)
     }
     return str_index1;
 }
+
+NATEXPORT jstring NATCALL NATDROID_natGetEnvValue(_in_ NatEnv *env,_in_ jclass thisClass,_in_ jstring jname)
+{
+
+    jstring result = NULL;
+    jchar *chars_u16 = NULL;
+    USHORT len = 0;
+    char name[MAX_ENV_NAME_LENGTH] = {0};
+    int idx = 0;
+
+    chars_u16 = NAT_GET_STRING_CHARS(env,jname);
+    EPGE_DBG(("NATDROID_natGetEnvValue --chars_u16:%s",chars_u16));
+
+    len = (USHORT)NAT_GET_STRING_LEN(env,jname);
+
+    EPGE_DBG(("NATDROID_natGetEnvValue --len:%u",len));
+    for (idx = 0; idx < len && idx < MAX_ENV_NAME_LENGTH; idx++) {
+        name[idx] = (char)chars_u16[idx];
+    }
+    name[idx] = '\0';
+    const char * value = getEnvValue((const char *)name);
+    EPGE_DBG(("NATDROID_natGetEnvValue --value:%s",value));
+
+    if (value != NULL)
+        result = NAT_NEW_STRING(env, value, strlen((char *)value));
+    else
+        result = NULL;
+
+    EPGE_DBG(("NATDROID_natGetEnvValue --result:%p",result));
+
+    NAT_RELEASE_STRING_CHARS (env,jname,chars_u16);
+    return result;
+}
+
+
+const char * getEnvValue(const char* test_name)
+{
+    const char * value = getenv(test_name);
+    if (value != NULL) {
+        EPGE_DBG(("getEnvValue testname: value:[%s] ,[%s]", test_name, value));
+    } else {
+        EPGE_DBG(("getEnvValue testname: [%s] not set", test_name));
+    }
+
+    return value;
+}
+

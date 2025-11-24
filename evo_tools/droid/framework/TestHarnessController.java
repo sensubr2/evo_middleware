@@ -58,6 +58,19 @@ public class TestHarnessController extends AsyncController {
 	/** The suite id tag 2 */
 	private String suiteIDTag1 = "/NDS/config/testcases/";
 
+    /** The stress suite id tag */
+    private String stressSuiteIDTag = "config/testcases/StressTest/";
+
+    /** The stress suite id tag 1 */
+    private String stressSuiteIDTag1 = "/NDS/config/testcases/StressTest/";
+
+    /** The stress suite test names. */
+    private Vector stressSuiteTestNames = new Vector();
+
+    /** The Constant to read environment variables for selective test execution. */
+	private static final int MAX_DROID_STRESS_NAMES_EXPORT_VARIABLES = 10;
+
+
     /** The master config path. */
     private String masterConfigPath = null;
 
@@ -183,6 +196,19 @@ public class TestHarnessController extends AsyncController {
     String parent = null;
     TestLog.fwLog("Entering TestHarnessController: execute");
 
+    // Read environment variables for selective stress suite execution
+    for (int i = 1; i <= MAX_DROID_STRESS_NAMES_EXPORT_VARIABLES; i++) {
+        String testName = runTimeConfig.getEnvValue("DROID_SOAK_STRESS_TEST_" + i);
+        if (testName != null && testName.length() > 0) {
+            stressSuiteTestNames.addElement(testName);
+            TestLog.fwLog("Added DROID_SOAK_STRESS_TEST_" + i + "=" + testName + " for selective execution.");
+        }
+    }
+    if (stressSuiteTestNames.isEmpty()) {
+        TestLog.fwLog("No STRESS_SUITE environment variables set for selective test execution.");
+    } else {
+        TestLog.fwLog("Total selective stress tests to run: " + stressSuiteTestNames.size());
+    }
     boolean status = false;
     masterConfigParser = new ConfigFileParser();
     if (masterConfigParser != null) {
@@ -224,59 +250,91 @@ public class TestHarnessController extends AsyncController {
     private void loadClientConfig() {
         TestLog.fwLog("Entering TestHarnessController: loadClientConfig");
         int configFileType = ConfigFileParser.FILE_TYPE_TESTCASE_CONFIG;
-	    String tempStr = "/NDS/";
-	    String parent = null;
-		
+        String tempStr = "/NDS/";
+        String parent = null;
+        String suiteName = null;
+        boolean shouldRun = false;
+        String stressTestCaseName = null;
         try {
             if ((masterConfigParser != null) && (masterConfigElement != null)) {
                 // clientFileName = masterConfigElement.getClientOfMasterFile();
                 idInfo = masterConfigElement.getNext();
-			    if(idInfo != null) {
-	                /** 
-	                 * if config path is /NDS then element should be received for
-	                 * /NDS path. else get the /config path
-	                 */
-					if(masterConfigPath.startsWith("NDS") || masterConfigPath.startsWith("/NDS")) {
-	                    clientFileName = idInfo.getName();
-					    clientFileName = tempStr.concat(clientFileName);
-						if(runTimeConfig.isFile(clientFileName)) {
-						    idInfo.setName(clientFileName);
-							parent = "linuxfs:";
-					    } else {
-						    TestLog.fwLog("GK: loadClientConfig: File not found in /NDS/config/, read from buildtree loc");
-						}
-					}
-				}
-	            TestCaseController.getInstance().setIDInfo(idInfo);
-	            if(idInfo != null){
-	                clientFileName = idInfo.getName();
-	            }else{
-	                clientFileName = null;
-	            }
+                if(idInfo != null) {
+                    /** 
+                     * if config path is /NDS then element should be received for
+                     * /NDS path. else get the /config path
+                     */
+                    if(masterConfigPath.startsWith("NDS") || masterConfigPath.startsWith("/NDS")) {
+                        clientFileName = idInfo.getName();
+                        clientFileName = tempStr.concat(clientFileName);
+                        if(runTimeConfig.isFile(clientFileName)) {
+                            idInfo.setName(clientFileName);
+                            parent = "linuxfs:";
+                        } else {
+                            TestLog.fwLog("GK: loadClientConfig: File not found in /NDS/config/, read from buildtree loc");
+                        }
+                    }
+                }
+                TestCaseController.getInstance().setIDInfo(idInfo);
+                if(idInfo != null) {
+                    clientFileName = idInfo.getName();
+                    suiteName = extractSuiteName(clientFileName);
+                    // It should execute either if stressSuiteTestNames is empty or for clientfilename as suitename followed with "Suite"as suffix
+                    if (stressSuiteTestNames.isEmpty() ||
+                        (suiteName != null && (clientFileName.indexOf(suiteName + "Suite") != -1)))
+                    {
+                        TestLog.fwLog("No selective stress test execution, proceed with all tests or it is a suite config file.");
+                        shouldRun = true;
+                    }
+                    else {
+                        TestLog.fwLog("clientFileName: " +clientFileName +" stressSuiteTestNames.isEmpty()" + stressSuiteTestNames.isEmpty());
+                        if(!stressSuiteTestNames.isEmpty() && suiteName != null && suiteName.equals("StressTest")){
+                            stressTestCaseName = extractStressSuiteTestcaseName(clientFileName);
+                            for (int i = 0; i < stressSuiteTestNames.size(); i++) {
+                                if (stressTestCaseName.equals(stressSuiteTestNames.elementAt(i))) {
+                                    shouldRun = true;
+                                    break;
+                                }
+                            }
+                        }
+                     }
+                }
+            }
+            else
+            {
+                clientFileName = null;
+            }
+            // Check if currentSuiteName is part of StressTest suite and should not run based on shouldRun value.
+            if (!shouldRun && (clientFileName != null) && (extractSuiteName(clientFileName).equals("StressTest"))){
+                TestLog.fwLog("Skipping stress test: " + stressTestCaseName + " as it is not in the specified STRESS_SUITE list.");
+                notifyStatus(STATUS_STRESS_SUITE_TEST_CASE_NOT_PART_OF_EXPORTED_ENV_VAR, null);
+            }
+            else
+            {
                 TestLog.fwLog("CLIENTFILENAME is:" + clientFileName);
                 if (clientFileName != null) {
                     TestLog.fwLog("Old Suite is:" + currentSuiteName);
-	                if (isNewSuite()) {
-	                    endSuite();
-	                    configFileType = ConfigFileParser.FILE_TYPE_SUITE_CONFIG;
-	                    // startSuite();
-	                }
-	                clientConfigParser = new ConfigFileParser();
-	                if (clientConfigParser != null) {
-	                    clientConfigParser.setPath(clientFileName);
-	                    clientConfigParser.setFileType(configFileType);
-				        clientConfigParser.loadConfigFile(parent);
-	                }
-	            } else {
-	                removeMasterConfig();
-	                notifyStatus(STATUS_MASTER_CONFIG_LINK_FILE_ACQUIRED, null);
-	                // ExtendedReport completeReport = resultAggregator
-	                // .getcompleteReport();
-	                // if (completeReport != null) {
-	                // testProgressListener.endReport(completeReport);
-	                // }
-	            }
-	        }
+                    if (isNewSuite()) {
+                        endSuite();
+                        configFileType = ConfigFileParser.FILE_TYPE_SUITE_CONFIG;
+                        // startSuite();
+                    }
+                    clientConfigParser = new ConfigFileParser();
+                    if (clientConfigParser != null) {
+                        clientConfigParser.setPath(clientFileName);
+                        clientConfigParser.setFileType(configFileType);
+                        clientConfigParser.loadConfigFile(parent);
+                    }
+                } else {
+                    removeMasterConfig();
+                    notifyStatus(STATUS_MASTER_CONFIG_LINK_FILE_ACQUIRED, null);
+                    // ExtendedReport completeReport = resultAggregator
+                    // .getcompleteReport();
+                    // if (completeReport != null) {
+                    // testProgressListener.endReport(completeReport);
+                    // }
+                }
+            }
         } catch (Exception e) {
             e.printStackTrace();
             TestLog.fwLog("Exception caught at loadClientConfig: "
@@ -473,6 +531,42 @@ public class TestHarnessController extends AsyncController {
     }
 
     /**
+     * Extract stress suite testcase name from client file path.
+     *
+     * @param clientFileName
+     *            the client file path
+     *
+     * @return the string
+     */
+    private String extractStressSuiteTestcaseName(String clientFileName) {
+        int lastIndexOfSlash;
+        int lastIndex = stressSuiteIDTag.length();
+        int lastIndexOfDot = 0;
+
+        TestLog.fwLog("Entering TestHarnessController: extractStressSuiteTestcaseName");
+
+        if (clientFileName.startsWith("NDS") || clientFileName.startsWith("/NDS")) {
+            lastIndex = stressSuiteIDTag1.length();
+        }
+        String stressSuiteTestcase = null;
+        try {
+            if (clientFileName != null && clientFileName.length() > lastIndex) {
+                stressSuiteTestcase = clientFileName.substring(lastIndex);
+                lastIndexOfDot = stressSuiteTestcase.lastIndexOf('.');
+                if (lastIndexOfDot > 0) {
+                    stressSuiteTestcase = stressSuiteTestcase.substring(0, lastIndexOfDot);
+                }
+
+                TestLog.fwLog("New stressSuiteTestcase:" + stressSuiteTestcase + " LastIndex:"
+                        + lastIndex);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return stressSuiteTestcase;
+    }
+
+    /**
      * Free master ConfigParser object. It is called after finishing execution
      * of all test suites in the MasterConfig.
      */
@@ -526,7 +620,10 @@ public class TestHarnessController extends AsyncController {
         // Start next operation
         loadClientConfig();
         }
-
+        break;
+    case STATUS_STRESS_SUITE_TEST_CASE_NOT_PART_OF_EXPORTED_ENV_VAR:
+        removeClientConfig();
+        loadClientConfig();
         break;
     case STATUS_TESTCASE_COMPLETE:
         TestLog.fwLog("notifyStatus: STATUS_SUCCESS: loadClientConfig()");

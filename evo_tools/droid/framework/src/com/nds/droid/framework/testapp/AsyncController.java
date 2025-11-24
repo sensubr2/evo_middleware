@@ -55,6 +55,8 @@ public abstract class AsyncController {
 
 	public static final int STATUS_MASTER_CONFIG_LINK_FILE_NOT_ACQUIRED = 11;
 
+    public static final int STATUS_STRESS_SUITE_TEST_CASE_NOT_PART_OF_EXPORTED_ENV_VAR = 12;
+
 	public abstract void notifyStatus(int Status, Object O);
 
 	protected abstract void setScreen(ResultScreen screen);

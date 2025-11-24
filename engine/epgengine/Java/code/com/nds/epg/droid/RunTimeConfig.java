@@ -344,10 +344,25 @@ public class RunTimeConfig {
         return (interimLog == 1) ? true : false;
     }
 
+	public String getEnvValue(String test_name)
+	{
+		String testName =natGetEnvValue(test_name);
+		if(testName == null)
+		{
+			System.out.println("getEnvValue exit, testName: is null ");
+		}
+		else
+		{
+			System.out.println("getEnvValue exit, testName:"+testName);
+		}
+		return testName;
+	}
+
     private static native void natGetRunTimeConfig(RunTimeConfig runTimeConfig);
     private static native void natWriteRunTimeConfig(RunTimeConfig runTimeConfig);
     private static native void natGetRebootRunTimeConfig(RunTimeConfig runTimeConfig);
     private static native void natGetVectorRunTimeConfig(RunTimeConfig runTimeConfig);
 	private static native boolean natIsFilePresent(String file);
+	private native static String natGetEnvValue(String test_name);
 
 }

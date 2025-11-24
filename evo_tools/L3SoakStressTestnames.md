@@ -1,0 +1,6 @@
+S100_T01_ChannelZapTest
+S100_T02_FavouriteZapTest
+S100_T03_GuideNavigationTest
+S100_T04_VolumeIncreaseDecreaseTest
+S100_T05_StandbyTest
+S100_T06_LiveView_SD_CL
