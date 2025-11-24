@@ -42,6 +42,27 @@ def format_failure_details(failure_details):
     formatted_items = [f"{i+1}. {failure}" for i, failure in enumerate(failures)]
     return '<br>'.join(formatted_items)
 
+def format_duration(duration_ms):
+    """
+    Formats duration in milliseconds to human-readable format (HH:MM:SS).
+    Note: Currently workflows format duration before writing to CSV, 
+    but this function provides fallback formatting if raw milliseconds are encountered.
+    """
+    if duration_ms is None or duration_ms == 0 or duration_ms == '-':
+        return "00:00:00"
+    
+    try:
+        duration_ms = int(duration_ms)
+    except (ValueError, TypeError):
+        return "00:00:00"
+    
+    seconds = duration_ms // 1000
+    hours = seconds // 3600
+    minutes = (seconds % 3600) // 60
+    secs = seconds % 60
+    
+    return f"{hours:02d}:{minutes:02d}:{secs:02d}"
+
 def main(artifacts_dir):
     """Finds all summary CSVs, consolidates them, and prints a new markdown table."""
     all_dfs = []
@@ -162,13 +183,24 @@ def main(artifacts_dir):
     
     markdown_lines.extend(["", "---", ""])
 
+    # Check if Test Duration column exists in the data
+    has_duration = 'Test Duration' in combined_df.columns
+    
     # --- Generate detailed results table ---
-    markdown_lines.extend([
-        "#### 📋 Detailed Results",
-        "",
-        "| Project | Target Type | Target Name | Build | Total | Passed | Failed | Pass % | Fail % | Failure Details |",
-        "|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|"
-    ])
+    if has_duration:
+        markdown_lines.extend([
+            "#### 📋 Detailed Results",
+            "",
+            "| Project | Target Type | Target Name | Build | Total | Test Duration | Passed | Failed | Pass % | Fail % | Failure Details |",
+            "|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|:---|"
+        ])
+    else:
+        markdown_lines.extend([
+            "#### 📋 Detailed Results",
+            "",
+            "| Project | Target Type | Target Name | Build | Total | Passed | Failed | Pass % | Fail % | Failure Details |",
+            "|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|"
+        ])
     
     last_project, last_target_type = "", ""
     for _, row in combined_df.iterrows():
@@ -182,20 +214,31 @@ def main(artifacts_dir):
         row_fail_pct = round(float(row['Fail %'].strip('%'))) if isinstance(row['Fail %'], str) else round(row['Fail %'])
         
         build_state = row.get('Build', '-')
+        test_duration = row.get('Test Duration', '-') if has_duration else None
         failure_details = row.get('Failure Details', '-')
         formatted_failure_details = format_failure_details(failure_details)
 
-        line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
-                f"{row['Total']} | {row['Passed']} | {row['Failed']} | "
-                f"{row_pass_pct}% | {row_fail_pct}% | {formatted_failure_details} |")
+        if has_duration:
+            line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
+                    f"{row['Total']} | {test_duration} | {row['Passed']} | {row['Failed']} | "
+                    f"{row_pass_pct}% | {row_fail_pct}% | {formatted_failure_details} |")
+        else:
+            line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
+                    f"{row['Total']} | {row['Passed']} | {row['Failed']} | "
+                    f"{row_pass_pct}% | {row_fail_pct}% | {formatted_failure_details} |")
         markdown_lines.append(line)
         
         last_project, last_target_type = project, target_type
 
     # Add Grand Total row
-    total_line = (f"| **Grand Total** | | | | **{grand_total['Total']}** | "
-                  f"**{grand_total['Passed']}** | **{grand_total['Failed']}** | "
-                  f"**{pass_pct}%** | **{fail_pct}%** | |")
+    if has_duration:
+        total_line = (f"| **Grand Total** | | | | **{grand_total['Total']}** | **-** | "
+                      f"**{grand_total['Passed']}** | **{grand_total['Failed']}** | "
+                      f"**{pass_pct}%** | **{fail_pct}%** | |")
+    else:
+        total_line = (f"| **Grand Total** | | | | **{grand_total['Total']}** | "
+                      f"**{grand_total['Passed']}** | **{grand_total['Failed']}** | "
+                      f"**{pass_pct}%** | **{fail_pct}%** | |")
     markdown_lines.append(total_line)
 
     print("\n".join(markdown_lines))

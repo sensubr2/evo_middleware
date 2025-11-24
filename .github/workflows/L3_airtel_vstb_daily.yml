@@ -1,4 +1,5 @@
 name: L3 Airtel vSTB Daily
+# Test Duration column support added - extracts and displays test execution time
 
 on:
   workflow_call:
@@ -182,6 +183,7 @@ jobs:
           test_total="-"
           test_pass="-"
           test_fail="-"
+          test_duration="0"
           failure_details="-"
 
           if grep -q "BUILD_PASSED" build_status.txt 2>/dev/null; then
@@ -197,6 +199,7 @@ jobs:
               test_total=$(grep -oP 'TotalTestCaseCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
               test_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
               test_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
+              test_duration=$(grep -oP 'TotalExecutionTime="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "0")
               # Read failure details if there are any failures
               if [ "$test_fail" != "-" ] && [ "$test_fail" -gt 0 ] && [ -f failure_details.txt ]; then
                 failure_details=$(cat failure_details.txt)
@@ -215,6 +218,10 @@ jobs:
             # Include errors in fail count
             test_fail=$((total_fail + total_error))
             test_pass=$((total_case - test_fail))
+            # Extract duration if XML exists
+            if [ -f "$BUILD_ID/DroidStreamFile.xml" ]; then
+              test_duration=$(grep -oP 'TotalExecutionTime="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "0")
+            fi
             # Read failure details if file exists
             if [ -f failure_details.txt ]; then
               failure_details=$(cat failure_details.txt)
@@ -229,6 +236,7 @@ jobs:
               test_total="-"
               test_pass="-"
               test_fail="-"
+              test_duration="0"
               failure_details="Build failed"
             fi
           fi
@@ -239,10 +247,11 @@ jobs:
             test_total="-"
             test_pass="-"
             test_fail="-"
+            test_duration="0"
             failure_details="Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
+          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|$test_duration|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
 
       - name: Generate CSV summary for consolidation
         working-directory: ${{ matrix.name }}
@@ -253,14 +262,31 @@ jobs:
           # Create summary CSV in the format expected by consolidate_reports.py
           sudo -u evogen mkdir -p "$FILE_PATH/csv_summaries"
           sudo -u evogen bash -c "cat > '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'" << 'CSV_HEADER'
-          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %,Failure Details
+          Project,Target Type,Target Name,Build,Total,Test Duration,Passed,Failed,Pass %,Fail %,Failure Details
           CSV_HEADER
+          
+          # Helper function to format duration from milliseconds to HH:MM:SS
+          format_duration() {
+            local ms=$1
+            if [[ ! "$ms" =~ ^[0-9]+$ ]] || [ "$ms" -eq 0 ]; then
+              echo "00:00:00"
+              return
+            fi
+            local seconds=$((ms / 1000))
+            local hours=$((seconds / 3600))
+            local minutes=$(((seconds % 3600) / 60))
+            local secs=$((seconds % 60))
+            printf "%02d:%02d:%02d" $hours $minutes $secs
+          }
           
           # Process the result file we just created
           if [ -f "$FILE_PATH/result_${{ matrix.name }}.csv" ]; then
-            while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
+            while IFS='|' read -r project type name build test_status test_total test_pass test_fail test_duration details; do
               # Clean up details field - remove quotes and escape commas
               clean_details=$(echo "${details//\"/}" | sed 's/,/;/g')
+              
+              # Format duration
+              formatted_duration=$(format_duration "$test_duration")
               
               # Include rows with valid test data
               if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
@@ -276,11 +302,11 @@ jobs:
                   pass_pct="0.00"
                   fail_pct="0.00"
                 fi
-                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%,\"$clean_details\"' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$test_total,$formatted_duration,$test_pass,$test_fail,$pass_pct%,$fail_pct%,\"$clean_details\"' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
               # Include rows where test failed without producing a report
               elif [[ "$test_status" == "❌ Failed" || "$test_status" == "❓ Unknown" ]]; then
                 # Mark as failed with no test data available
-                sudo -u evogen bash -c "echo '$project,$type,$name,$build,0,0,1,0.00%,100.00%,\"$clean_details\"' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,0,00:00:00,0,1,0.00%,100.00%,\"$clean_details\"' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
               fi
             done < "$FILE_PATH/result_${{ matrix.name }}.csv"
           fi
