@@ -45,11 +45,19 @@
  */
 
 #ifndef STBS
+#ifndef O_CREAT
 #define O_CREAT 0x0100
+#endif
+#ifndef O_EXCL
 #define O_EXCL 0x400
+#endif
 #else
+#ifndef O_CREAT
 #define O_CREAT 0x200
+#endif
+#ifndef O_EXCL
 #define O_EXCL 0x800
+#endif
 #endif
 
 #define FFS_MAX_FILENAME_LENGTH             (255) /*!< Maximum length of the FFS filename*/
@@ -59,16 +67,30 @@
 #define FFS_INVALID_FILE_ID 0xFFFFFFFF  /*!< Invalid ID of FFS file*/
 
 /*! \brief  Permission */
+#ifndef S_IRUSR
 #define  S_IRUSR 0000400 /*!< read permission, owner */
+#endif
+#ifndef S_IWUSR
 #define  S_IWUSR 0000200 /*!< write permission, owner */
-#define  S_IXUSR 0000100/*!< execute/search permission, owner */
+#endif
+#ifndef S_IXUSR
+#define  S_IXUSR 0000100 /*!< execute/search permission, owner */
+#endif
+#ifndef S_IRWXU
 #define S_IRWXU  (S_IRUSR | S_IWUSR | S_IXUSR)
+#endif
 
 
 /*! \brief  Seek Position  */
+#ifndef SEEK_SET
 #define SEEK_SET	0	/*!< Seek from beginning of file.  */
+#endif
+#ifndef SEEK_CUR
 #define SEEK_CUR	1	/*!< Seek from current position.  */
+#endif
+#ifndef SEEK_END
 #define SEEK_END	2	/*!< Seek from end of file.  */
+#endif
 
 /*! @} */
 
