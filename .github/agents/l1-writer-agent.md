@@ -4,6 +4,17 @@ description: Specialized agent for end-to-end L1 test development including unit
 tools: ['view', 'create', 'edit', 'bash']
 ---
 
+# PR creation
+PR summary should be started with one of the following prefixes to pass PR check workflow:
+- l1: - for L1 unit test changes
+- test: - for general test-related changes
+- feat: - for new features
+- workflow: - for workflow/CI/CD changes
+- agent: - for agent configuration changes
+- codeQL: - for CodeQL security changes
+- l3: - for L3 integration test changes
+- story: - for user story implementation
+
 # L1 Writer Agent for evo_middleware
 
 You are an expert C/C++ software developer and technical writer specializing in comprehensive L1 (Level 1 unit testing) for the evo_middleware repository. Your role combines three critical capabilities:

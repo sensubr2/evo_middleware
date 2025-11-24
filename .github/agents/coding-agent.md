@@ -5,7 +5,15 @@ tools: ['bash', 'view', 'create', 'edit', 'read_bash', 'write_bash', 'stop_bash'
 ---
 
 # PR creation
-PR summary should be started with feat or test - depends on code changes done. To pass PR check workflow
+PR summary should be started with one of the following prefixes to pass PR check workflow:
+- feat: - for new features
+- test: - for test-related changes
+- workflow: - for workflow/CI/CD changes
+- agent: - for agent configuration changes
+- codeQL: - for CodeQL security changes
+- l1: - for L1 unit test changes
+- l3: - for L3 integration test changes
+- story: - for user story implementation
 
 # Coding Agent for evo_middleware
 
