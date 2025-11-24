@@ -22,6 +22,7 @@ Test Scope
        * Validate alphabetic sorting functionality in ascending order.
        * Verify the integration of composite service filters with sort criteria.
        * Ensure proper handling of DVB service type filtering excluding interactive services.
+       * Validate environment-agnostic alphabetic sorting without dependency on mock configuration data.
    * - Service Types Covered
      - * DVB services (excluding pure interactive services)
        * Broadcaster network services
@@ -32,16 +33,15 @@ Test Scope
        * ``EPGServiceListFilter``
        * ``EnhancedServiceFilter``
        * ``SortCriteria``
-       * ``DroidConfig``
        * ``ServiceFilterAndSortSuite`` (for configuration parameters)
    * - Assumptions
      - * The system has access to services with the specified network ID.
        * The ``ServiceFilterAndSortSuite.DEFAULT_NETWORK_ID`` is properly configured.
-       * The DroidConfig file contains a valid mock service list for comparison.
        * The EPG service query system is functional and accessible.
+       * Services have valid, non-null service names for alphabetic sorting validation.
    * - Pass/Fail Criteria
-     - * **Pass:** Service list is successfully retrieved, filtered, and sorted. The resulting list matches the expected mock service list in both size and content order.
-       * **Fail:** Service list retrieval fails, size mismatch with expected list, service name mismatch, or any exception occurs during execution.
+     - * **Pass:** Service list is successfully retrieved, filtered, and sorted. The first 5 services are validated to be in correct alphabetic order (case-insensitive).
+       * **Fail:** Service list retrieval fails, alphabetic sorting validation fails, or any exception occurs during execution.
 
 Test Steps and Descriptions
 ---------------------------
@@ -74,31 +74,24 @@ Test Steps and Descriptions
        2. Call ``serviceListFactory.getEPGServiceList(compositeServiceFilter1, sortCriteria)`` to retrieve the filtered and sorted service list.
        3. Log the size of the retrieved service list for verification.
    * - Data Extraction
-     - 1. Create a string array ``droidChannelList`` with size equal to the service list size.
-       2. Iterate through the ``epgServiceList1`` using a for loop.
-       3. For each service, extract the service name using ``service.getServiceName()``.
-       4. Store each service name in the corresponding index of ``droidChannelList``.
-       5. Log each service name with its index for debugging purposes.
+     - 1. Perform first pass to count services with non-null service names.
+       2. Create string array ``droidChannelList`` with exact size based on valid service count.
+       3. Perform second pass to populate ``droidChannelList`` with non-null service names.
+       4. Extract each service name using ``service.getServiceName()`` and store in the array.
+       5. Track insert index to ensure proper array population.
    * - Validation
-     - 1. Call ``compareWithTempMockServiceList(droidChannelList)`` to compare with expected results.
-       2. Load the mock service list from DroidConfig using ``mockServiceList()`` method.
-       3. Compare the size of both lists.
-       4. Perform element-by-element comparison of service names.
-       5. Set test result to ``PASS`` if all comparisons succeed, otherwise set to ``FAIL``.
+     - 1. Call ``validateAlphabeticSorting(droidChannelList)`` to validate alphabetic ordering.
+       2. Check the first 5 services for proper alphabetic sorting (case-insensitive).
+       3. For each pair of consecutive services, truncate names to 29 characters for comparison consistency.
+       4. Convert service names to lowercase for case-insensitive comparison.
+       5. Verify that each service name is alphabetically less than or equal to the next service name.
+       6. Set test result to ``PASS`` if all services are properly sorted, otherwise set to ``FAIL``.
    * - Exception Handling
      - 1. Handle ``InvalidParameterException`` for invalid filter parameters.
        2. Handle ``ObjectNotCreatedException`` for service creation failures.
        3. Handle ``InvalidServiceException`` for invalid service objects.
        4. Handle generic ``Exception`` for any other unexpected errors.
        5. Log detailed exception information including message ID and stack trace.
-   * - Mock Data Loading
-     - 1. Create a new ``DroidConfig`` instance.
-       2. Open the DroidConfig file using ``openDroidCfgFile()``.
-       3. Read the service list size from configuration: ``getInteger("SERVICE_LIST", "SERVICE_LIST_SIZE")``.
-       4. Iterate through the configured service list length.
-       5. For each service, read the service name: ``getString("SERVICE_LIST", "SERVICE_NAME_" + (i + 1))``.
-       6. Add each service name to a ``Vector`` using ``addElement(serviceName)``.
-       7. Close the configuration file and return the service list vector.
    * - Cleanup
      - 1. Check if ``epgServiceList1`` is not null.
        2. Call ``epgServiceList1.destroy()`` to properly release resources.
@@ -123,11 +116,9 @@ Method Breakdown
    * - ``execute()``
      - Main execution method that orchestrates the test by calling ``getSatList()`` method and managing the overall test flow.
    * - ``getSatList()``
-     - Core test logic that configures filters, retrieves service list, extracts service names, and performs validation against mock data.
-   * - ``compareWithTempMockServiceList(String[] droidChannelList)``
-     - Compares the retrieved service list with the expected mock service list. Returns true if lists match exactly, false otherwise.
-   * - ``mockServiceList()``
-     - Loads the expected service list from DroidConfig file. Returns a Vector containing the expected service names in proper order.
+     - Core test logic that configures filters, retrieves service list, extracts service names, and validates alphabetic sorting of services.
+   * - ``validateAlphabeticSorting(String[] droidChannelList)``
+     - Validates that the first 5 services in the list are in alphabetic order (case-insensitive). Service names are truncated to 29 characters for consistent comparison. Returns true if properly sorted, false otherwise.
    * - ``log(String msg)``
      - Utility method for consistent logging throughout the test case execution.
    * - ``unInit()``
@@ -146,19 +137,15 @@ Configuration Parameters
      - Description
    * - ``ServiceFilterAndSortSuite.DEFAULT_NETWORK_ID``
      - Network ID used for filtering services. Typically represents a specific broadcaster network.
-   * - ``SERVICE_LIST_SIZE`` (DroidConfig)
-     - Number of expected services in the mock service list configuration.
-   * - ``SERVICE_NAME_X`` (DroidConfig)
-     - Individual service names stored in DroidConfig for validation purposes, where X is the service index.
 
 Error Handling
 ~~~~~~~~~~~~~~
 
 The test case implements comprehensive error handling for various scenarios:
 
-* **Configuration Errors**: DroidConfig file access issues are caught and logged with detailed error messages.
+* **Configuration Errors**: Network configuration issues are caught and logged with detailed error messages.
 * **Service Query Errors**: Invalid parameters or service creation failures are handled with specific exception types.
-* **Data Validation Errors**: Mismatches in service list content are detected and reported through the comparison mechanism.
+* **Data Validation Errors**: Alphabetic sorting violations are detected and reported through the validation mechanism.
 * **Resource Management**: Proper cleanup ensures no memory leaks occur even when exceptions are thrown.
 
 Performance Considerations
@@ -173,23 +160,24 @@ Troubleshooting Guide
 
 Common Issues and Solutions:
 
-1. **Service List Size Mismatch**
+1. **Alphabetic Sorting Validation Failure**
    
-   * Verify DroidConfig SERVICE_LIST_SIZE parameter
-   * Check if the configured network ID returns the expected number of services
-   * Ensure the DVB service type mask is correctly configured
+   * Verify the sort criteria is set to SORT_TYPE_ALPHABETIC with SORT_ORDER_ASCENDING
+   * Check if services are actually being sorted by the EPG service query system
+   * Ensure service names are being compared case-insensitively
+   * Verify that the first 5 services are sufficient for validation in the current environment
 
-2. **Service Name Mismatch**
+2. **Service Name Truncation Issues**
    
-   * Verify the alphabetic sorting is working correctly
-   * Check if service names in DroidConfig match actual service names
-   * Ensure case sensitivity is handled properly in comparisons
+   * Note that service names are truncated to 29 characters for comparison consistency
+   * Verify that services with similar long names (>29 chars) are still distinguishable after truncation
+   * Check logs to see the actual truncated service names being compared
 
-3. **Configuration File Errors**
+3. **Null Service Names**
    
-   * Verify DroidConfig file exists and is accessible
-   * Check file format and ensure all required parameters are present
-   * Validate file permissions for read access
+   * The test filters out services with null names during data extraction
+   * Verify that sufficient services with valid names exist for the test
+   * Ensure at least 5 services have non-null names for proper validation
 
 4. **Network or Service Query Errors**
    
