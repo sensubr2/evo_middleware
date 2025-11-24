@@ -21,7 +21,7 @@ The Story Writer Agent coordinates the entire feature development lifecycle:
 2. **Design Documentation** - Creates comprehensive .rst design docs with flow diagrams
 3. **Code Implementation** - Delegates to coding-agent for source code
 4. **Security Analysis** - Runs CodeQL to identify vulnerabilities
-5. **L1 Unit Testing** - Delegates to l1-unittest-agent for Google Test suites
+5. **L1 Unit Testing** - Delegates to l1-writer-agent for Google Test suites
 6. **L1 Documentation** - Generates unit test documentation in .rst format
 7. **L3 Integration Testing** - Creates Java-based integration tests
 8. **L3 Documentation** - Generates integration test documentation in .rst format
@@ -65,7 +65,7 @@ The agent will produce:
 
 3. **Security Analysis** - CodeQL results and fixes
 
-4. **L1 Unit Tests** - Created by l1-unittest-agent:
+4. **L1 Unit Tests** - Created by l1-writer-agent:
    - Comprehensive Google Test suites
    - Positive and negative scenarios
    - Boundary conditions
@@ -138,7 +138,7 @@ Components:
 
 4. **Run Security Scan** - Execute CodeQL and fix any alerts
 
-5. **Create Unit Tests** - Delegate to l1-unittest-agent:
+5. **Create Unit Tests** - Delegate to l1-writer-agent:
    ```
    security/encryption/test/test_encryption.cpp
    - Test encryption with valid data
@@ -182,7 +182,7 @@ Components:
 The Story Writer Agent delegates to specialized agents:
 
 - **coding-agent** - For all C/C++ code implementation
-- **l1-unittest-agent** - For creating Google Test suites
+- **l1-writer-agent** - For creating Google Test suites
 - **workflow-agent** - For modifying GitHub Actions workflows
 
 The Story Writer Agent itself handles:
@@ -270,7 +270,7 @@ For questions or issues with the Story Writer Agent:
 
 - [Story Writer Agent Details](.github/agents/story-writer-agent.md)
 - [Coding Agent](.github/agents/coding-agent.md)
-- [L1 Unit Test Agent](.github/agents/l1-unittest-agent.md)
+- [L1 Unit Test Agent](.github/agents/l1-writer-agent.md)
 - [Workflow Agent](.github/agents/workflow-agent.md)
 - [Agents Overview](.github/agents/README.md)
 

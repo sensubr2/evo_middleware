@@ -12,7 +12,7 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - Design documentation with architecture diagrams (RST format)
 - Code implementation (orchestrates coding-agent)
 - CodeQL security analysis
-- L1 unit test creation (orchestrates l1-unittest-agent)
+- L1 unit test creation (orchestrates l1-writer-agent)
 - L1 test documentation generation
 - L3 integration test creation
 - L3 test documentation generation
@@ -53,68 +53,56 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 ---
 
-### 🧪 l1-unittest-agent.md
-**Purpose:** L1 (Level 1) unit test generation using Google Test/Mock
+### 🧪📝 l1-writer-agent.md
+**Purpose:** End-to-end L1 (Level 1) test development including unit test generation, documentation, and code review
 
 **Expertise:**
-- Google Test (GTest) framework
-- Google Mock (GMock) framework
+- Google Test (GTest) and Google Mock (GMock) frameworks
 - Comprehensive test coverage (positive, negative, edge cases)
 - Test organization and documentation
 - Mocking and stubbing best practices
-
-**Use When:** Creating or maintaining unit tests for C code
-
-**Reference:** Based on `evo_tools/prompts/L1_UnitTest_MetaPrompt.md`
-
----
-
-### 📝 l1-documentation-agent.md
-**Purpose:** L1 (Level 1) test documentation generation in reStructuredText format
-
-**Expertise:**
 - reStructuredText (.rst) formatting and syntax
 - Test documentation structure and organization
-- Google Test framework test case extraction
 - Parameterized test suite documentation
-- Documentation tables and formatting standards
+- Code review for L1 tests and documentation
+- Quality assurance and standards compliance
 
-**Use When:** Generating or updating test documentation for L1 unit tests
+**Use When:** 
+- Creating or maintaining L1 unit tests for C code
+- Generating or updating test documentation for L1 unit tests
+- Reviewing L1 test code and documentation
+- End-to-end L1 test development from code to docs
 
-**Reference:** Based on `evo_tools/prompts/L1_Doc_Gen_Meta_Prompt.md`
-
----
-
-### 📊 l3-workflow-agent.md
-**Purpose:** L3 (Level 3) workflow failure analysis
-
-**Expertise:**
-- GitHub Actions workflow analysis
-- Failure classification (continuous vs intermittent)
-- Project-based grouping (Tataplay, Bein)
-- Trend analysis and reporting
-- Root cause investigation
-
-**Use When:** Analyzing L3_DailyRun workflow failures or integration test issues
-
-**Reference:** Based on `.github/scripts/README_L3_FAILURE_ANALYSIS.md`
+**Reference:** Merges capabilities from `evo_tools/prompts/L1_UnitTest_MetaPrompt.md` and `L1_Doc_Gen_Meta_Prompt.md`
 
 ---
 
-### 📝 l3-documentation-agent.md
-**Purpose:** L3 (Level 3) test documentation generation, review, and maintenance
+### 📝📊🔍 l3-writer-agent.md
+**Purpose:** End-to-end L3 (Level 3) test development including documentation, workflow analysis, code review, and integration validation
 
 **Expertise:**
 - RST (reStructuredText) format documentation
 - L3 test suite documentation structure
 - Test case documentation best practices
-- Documentation format validation
-- Integration test documentation standards
-- Creating comprehensive test descriptions
+- GitHub Actions workflow analysis
+- Failure classification (continuous vs intermittent)
+- Project-based grouping (Tataplay, Bein, etc.)
+- Trend analysis and reporting
+- Root cause investigation
+- Code review for L3 tests, documentation, and workflows
+- Integration validation across code, docs, and workflows
+- L3 code changes verification
+- Review comments validation
+- Workflow changes checking
 
-**Use When:** Creating, reviewing, or updating L3 test documentation in RST format
+**Use When:** 
+- Creating, reviewing, or updating L3 test documentation in RST format
+- Analyzing L3_DailyRun workflow failures or integration test issues
+- Reviewing L3 test code, documentation, or workflows
+- Validating L3 changes across code, docs, and workflows
+- End-to-end L3 test development and maintenance
 
-**Reference:** Based on existing L3 documentation in `evo_tools/droid/application/java/src/com/nds/droid/app/testcases/*/docs/`
+**Reference:** Combines capabilities from `.github/scripts/README_L3_FAILURE_ANALYSIS.md` and L3 documentation standards
 
 ---
 
@@ -159,10 +147,10 @@ When working in the repository, GitHub Copilot will automatically detect and use
 - "Implement this feature from the user story" → Invokes story-writer-agent
 - "Create design documentation with flow diagrams" → Invokes story-writer-agent
 - "Review this code change" → Invokes review-agent
-- "Generate unit tests for this function" → Invokes l1-unittest-agent
-- "Generate test documentation for this test file" → Invokes l1-documentation-agent
-- "Analyze L3 workflow failures" → Invokes l3-workflow-agent
-- "Document this L3 test suite" → Invokes l3-documentation-agent
+- "Generate unit tests and documentation for this function" → Invokes l1-writer-agent
+- "Review these L1 tests" → Invokes l1-writer-agent
+- "Analyze L3 workflow failures and document test suite" → Invokes l3-writer-agent
+- "Review L3 test changes including code, docs, and workflow" → Invokes l3-writer-agent
 - "Create a new CI workflow" → Invokes workflow-agent
 - "Assign labels to this PR" → Invokes pr-label-agent
 
@@ -220,8 +208,8 @@ To add a new agent:
 
 These agents complement existing documentation and tools:
 
-- **L1 Prompts** (`evo_tools/prompts/`): Source material for L1 unit testing and documentation
-- **L3 Scripts** (`.github/scripts/`): Tools for L3 workflow analysis
+- **L1 Prompts** (`evo_tools/prompts/`): Source material for L1 unit testing and documentation (integrated into l1-writer-agent)
+- **L3 Scripts** (`.github/scripts/`): Tools for L3 workflow analysis (integrated into l3-writer-agent)
 - **L3 Test Docs** (`evo_tools/droid/application/java/src/com/nds/droid/app/testcases/*/docs/`): L3 test documentation examples
 - **Workflows** (`.github/workflows/`): GitHub Actions configurations
 
@@ -244,6 +232,7 @@ If you find ways to improve these agents:
 
 ---
 
-**Version:** 1.1  
-**Created:** October 2025  
-**Last Updated:** November 2025
+**Version:** 2.0  
+**Created:** November 2024  
+**Last Updated:** November 2024  
+**Major Changes:** Merged L1 and L3 agents into unified writer agents (l1-writer-agent, l3-writer-agent)

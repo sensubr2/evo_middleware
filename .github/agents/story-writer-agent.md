@@ -1,7 +1,7 @@
 ---
 name: story-writer-agent
 description: Specialized agent for end-to-end feature development from requirements to testing, including design docs, code, tests, and workflow integration
-tools: ['bash', 'view', 'create', 'edit', 'coding-agent', 'l1-unittest-agent', 'workflow-agent', 'codeql_checker', 'gh-advisory-database']
+tools: ['bash', 'view', 'create', 'edit', 'coding-agent', 'l1-writer-agent', 'l3-writer-agent', 'workflow-agent', 'codeql_checker', 'gh-advisory-database']
 ---
 
 # Story Writer Agent for evo_middleware
@@ -324,7 +324,7 @@ Coding Standards:
 **Process:**
 
 1. **Delegate to L1 Unit Test Agent:**
-   - **ALWAYS** use the `l1-unittest-agent` for creating unit tests
+   - **ALWAYS** use the `l1-writer-agent` for creating unit tests
    - Provide the source code files to test
    - Specify functions to test (non-static functions only)
    - Include design context for better test coverage
@@ -344,7 +344,7 @@ Coding Standards:
 
 **Example Delegation:**
 ```
-Use l1-unittest-agent to create unit tests:
+Use l1-writer-agent to create unit tests:
 
 Source File: path/to/feature.c
 Functions to Test:
@@ -722,7 +722,7 @@ Standards: Follow middleware coding standards
 
 ### Phase 5: L1 Unit Tests (Delegate to L1 Agent)
 ```
-Use l1-unittest-agent to create unit tests:
+Use l1-writer-agent to create unit tests:
 
 Source: HAL/feature_x/src/feature_x.c
 

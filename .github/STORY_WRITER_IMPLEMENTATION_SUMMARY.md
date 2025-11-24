@@ -87,7 +87,7 @@ The requirement was to create an "Agent story writer" that:
 - Documents security summary
 
 ### 5. L1 Unit Test Creation
-- **Delegates to l1-unittest-agent** for Google Test/Mock suites
+- **Delegates to l1-writer-agent** for Google Test/Mock suites
 - Ensures comprehensive test coverage:
   - Positive scenarios
   - Negative scenarios
@@ -160,7 +160,7 @@ Story Writer Agent (Orchestrator)
 ├── Design Documentation (own work)
 ├── Code Implementation → coding-agent
 ├── Security Analysis (own work with codeql_checker)
-├── L1 Unit Tests → l1-unittest-agent
+├── L1 Unit Tests → l1-writer-agent
 ├── L1 Documentation (own work)
 ├── L3 Integration Tests (own work)
 ├── L3 Documentation (own work)
@@ -179,7 +179,7 @@ tools:
   - create
   - edit
   - coding-agent
-  - l1-unittest-agent
+  - l1-writer-agent
   - workflow-agent
   - codeql_checker
   - gh-advisory-database
@@ -217,7 +217,7 @@ Target Projects: Tataplay, Bein
 
 3. **Security Analysis:** CodeQL results and fixes
 
-4. **L1 Unit Tests:** (via l1-unittest-agent)
+4. **L1 Unit Tests:** (via l1-writer-agent)
    - `security/encryption/test/test_encryption.cpp`
    - Comprehensive Google Test suite
 
@@ -263,7 +263,7 @@ The Story Writer Agent integrates seamlessly with:
 
 - **Existing Agents:**
   - coding-agent (C/C++ code)
-  - l1-unittest-agent (unit tests)
+  - l1-writer-agent (unit tests)
   - workflow-agent (CI/CD)
   - review-agent (code review)
 
@@ -348,7 +348,7 @@ Users can invoke the Story Writer Agent by:
 2. ✅ Creates design docs in .rst with flow diagrams
 3. ✅ Writes source code (delegates to coding-agent)
 4. ✅ Runs CodeQL to list alerts
-5. ✅ Writes L1 tests (delegates to l1-unittest-agent)
+5. ✅ Writes L1 tests (delegates to l1-writer-agent)
 6. ✅ Generates L1 documentation in .rst
 7. ✅ Writes L3 tests
 8. ✅ Generates L3 documents in .rst

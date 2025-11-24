@@ -185,7 +185,7 @@ Possible improvements:
 
 ## Related Documentation
 
-- [L1 Documentation Agent](../.github/agents/l1-documentation-agent.md)
-- [L3 Documentation Agent](../.github/agents/l3-documentation-agent.md)
+- [L1 Documentation Agent](../.github/agents/l1-writer-agent.md)
+- [L3 Documentation Agent](../.github/agents/l3-writer-agent.md)
 - [DocAgent README](../README_NIGHTLY_ANALYSIS.md)
 - [DocAgent Enhancements](../DOCAGENT_ENHANCEMENTS.md)
