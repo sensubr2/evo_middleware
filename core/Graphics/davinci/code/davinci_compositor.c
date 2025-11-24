@@ -65,7 +65,6 @@
 
 #include "davinci_framegrabber.h"
 
-
 #ifdef REFRESHTASK_ASYN_IFRAME_DECODE
 #include "stillplane.h" /*Asynchronous iframe decoding */
 #endif
@@ -159,7 +158,7 @@ FPS compositorFps = { 0 };
     genutil_setDirtyRectUpdatedCount(1);\
 }
 
-#ifdef GRAPHICS_COMPACTION_THROUGH_BLITTER
+#if defined(GRAPHICS_SYNC_REFRESH_FLIP_MODEL) || defined(GRAPHICS_SYNC_REFRESH_BLIT_MODEL)
 #define VSYNC_WAIT_VARIABLE_DECLARATION ULONG vsyncStartTime = 0,vsyncEndTime = 0, vsyncWaitTime =0;
 #define VSYNC_CAPTURE_START_TIME_IN_MS  vsyncStartTime = OSTimeGetInMilliSecs();
 #define VSYNC_CAPTURE_WAIT_TIME_IN_MS   \
@@ -2510,4 +2509,5 @@ static BlitterBufferEx* getPrimarySurfaceHDExToUpdate(void)
 #endif
     return primaryHDBuffEx;
 }
+
 
