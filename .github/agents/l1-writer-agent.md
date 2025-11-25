@@ -1,6 +1,6 @@
 ---
 name: l1-writer-agent
-description: Specialized agent for end-to-end L1 test development including unit test generation, documentation, and code review for the evo_middleware repository
+description: Specialized agent for L1 unit test generation, documentation, and code review in the evo_middleware repository
 tools: ['view', 'create', 'edit', 'bash']
 ---
 
