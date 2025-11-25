@@ -1,6 +1,8 @@
 package com.nds.droid.app.testcases.liveView;
 
 import com.nds.droid.app.helper.ServiceSelector;
+import com.nds.droid.app.helper.TimerListener;
+import com.nds.droid.app.helper.TimerManager;
 import com.nds.droid.framework.testapp.TestCase;
 import com.nds.droid.framework.testapp.TestCaseParam;
 import com.nds.droid.framework.util.TestLog;
@@ -21,7 +23,7 @@ import com.nds.epg.si.service.InvalidServiceException;
 import com.nds.epg.droid.DroidConfig;
 
 /* This test case tune to different services with all service types*/
-public class S1_T1_LiveView extends TestCase {
+public class S1_T1_LiveView extends TestCase implements TimerListener {
 
     /** The service selector. */
     private ServiceSelector serviceSelector = null;
@@ -30,6 +32,9 @@ public class S1_T1_LiveView extends TestCase {
 
     /** The streammanager. */
     private StreamManager streamManager = null;
+    
+    /** The timer manager. */
+    private TimerManager timerManager = null;
 
     private int tuneCount = 0;
     private int currentMaskIndex = 0;
@@ -85,6 +90,7 @@ public class S1_T1_LiveView extends TestCase {
 	streamManager = StreamManager.getInstance();
 	listener = new Listener();
 	serviceSelector = new ServiceSelector();
+	timerManager = TimerManager.getInstace();
 
 	// Read homeTransportStreamId from droid.cfg
 	try {
@@ -101,6 +107,7 @@ public class S1_T1_LiveView extends TestCase {
 	try {
 	    streamManager.registerListener(
 		    StreamListener.STREAM_STATE_LISTENER, listener);
+	    timerManager.registerTimerListener(this);
 	    retVal = true;
 	} catch (InvalidParameterException e) {
 	    TestLog.debug("InvalidParameterException");
@@ -121,13 +128,10 @@ public class S1_T1_LiveView extends TestCase {
 	    TestLog.debug("S1_T1_LiveView execute: Starting with mask index " + currentMaskIndex + " (" + maskName + ")");
 	    waitStatus = tunetoService(serviceMasks[currentMaskIndex], serviceIndices[currentMaskIndex]);
 	    if (true == waitStatus) {
-		TestLog.debug("Waiting for first stream to start...");
-		stall(25000);
-		// Check if first stream actually started
-		if (!firstStreamStarted) {
-		    TestLog.debug("First stream did not start within timeout - setting FAIL");
-		    setResult(FAIL);
-		}
+		TestLog.debug("S1_T1_LiveView execute: Initial tune started, waiting for all services to complete...");
+		// Wait for all operations: 6 services * (25 sec stream start) + 5 delays * 5 sec
+		// = 6*25 + 5*5 = 150 + 25 = 175 sec + buffer = ~240 sec
+		stall(240000); // 4 minutes total timeout for all operations
 	    } else {
 		TestLog.debug("Initial tuning failed - setting FAIL");
 		setResult(FAIL);
@@ -269,22 +273,17 @@ public class S1_T1_LiveView extends TestCase {
 		     }
 
 		     if (tuneCount >= finaltuneCount) {
-				TestLog.debug("S1_T1_LiveView All services tuned successfully");
-				setResult(PASS);
-				status = true;
+	                 TestLog.debug("S1_T1_LiveView All services tuned successfully - Test PASS");
+	                 setResult(PASS);
+	                 // Test complete - this will exit TC_WAIT state and proceed to unInit
+	                 status = true;
 		     } else {
-		         // Move to next service mask
+		         // Move to next service mask - start timer for next tune
 		         currentMaskIndex++;
 		         if (currentMaskIndex < serviceMasks.length) {
 		             String nextMaskName = (currentMaskIndex < serviceMaskNames.length) ? serviceMaskNames[currentMaskIndex] : "UNKNOWN_MASK";
-		             TestLog.debug("S1_T1_LiveView tuning to next service with mask index: " + currentMaskIndex + " (" + nextMaskName + ")");
-		             status = tunetoService(serviceMasks[currentMaskIndex], serviceIndices[currentMaskIndex]);
-		             if (!status) {
-		                 TestLog.debug("Failed to tune to service with mask index: " + currentMaskIndex + " (" + nextMaskName + ")");
-		                 setResult(FAIL);
-		                 return;
-		             }
-					 stall(25000); // Wait for tuning
+		             TestLog.debug("S1_T1_LiveView starting 5 sec timer before tuning to next service with mask index: " + currentMaskIndex + " (" + nextMaskName + ")");
+		             timerManager.setWaitTime(5000); // Triggers waitTimeComplete() callback after 5 seconds
 		         } else {
 		             TestLog.debug("S1_T1_LiveView Reached end of service masks");
 		             setResult(PASS);
@@ -303,11 +302,34 @@ public class S1_T1_LiveView extends TestCase {
 	}
     }
 
+    public void waitTimeComplete() {
+		TestLog.debug("S1_T1_LiveView waitTimeComplete: Timer expired, tuning to next service");
+		boolean status = true;
+
+		if (currentMaskIndex < serviceMasks.length) {
+		    String nextMaskName = (currentMaskIndex < serviceMaskNames.length) ? serviceMaskNames[currentMaskIndex] : "UNKNOWN_MASK";
+		    TestLog.debug("S1_T1_LiveView waitTimeComplete: Tuning to service with mask index: " + currentMaskIndex + " (" + nextMaskName + ")");
+		    status = tunetoService(serviceMasks[currentMaskIndex], serviceIndices[currentMaskIndex]);
+		    if (!status) {
+			TestLog.debug("S1_T1_LiveView waitTimeComplete: Failed to tune to service with mask index: " + currentMaskIndex + " (" + nextMaskName + ")");
+			setResult(FAIL);
+			return;
+		    }
+		    // Test remains in TC_WAIT state from execute() stall() - no need to call stall() again
+		    TestLog.debug("S1_T1_LiveView waitTimeComplete: Tune initiated, waiting for stream callback...");
+		} else {
+		    TestLog.debug("S1_T1_LiveView waitTimeComplete: No more services to tune");
+		}
+    }
+
     public void unInit() {
 	TestLog.debug("Inside LiveView TuneApplication unInit");
 	try {
 	    streamManager.deRegisterListener(
 		    StreamListener.STREAM_STATE_LISTENER, listener);
+	    if (timerManager != null) {
+		timerManager.deRegisterTimerListener(this);
+	    }
 	    if (stream != null) {
 		stream.stop();
 	    }
