@@ -1,0 +1,125 @@
+name: Iteration Tracking Agent
+
+# This workflow tracks issues from GitHub Projects board throughout iterations
+# and generates completion reports with statistics and graphs
+# Manual trigger only - can run on any branch including dev branches
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Action to perform'
+        required: true
+        type: choice
+        options:
+          - 'snapshot'
+          - 'report'
+          - 'list'
+          - 'summary'
+        default: 'snapshot'
+      iteration:
+        description: 'Iteration name for report (required if action is report)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+
+jobs:
+  track_iteration:
+    name: Track Iteration Progress
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pytz
+
+      - name: Run Iteration Tracking Agent (Snapshot)
+        if: ${{ inputs.action == 'snapshot' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python .github/scripts/iteration_tracking_agent.py \
+            --action snapshot \
+            --org synamedia-evo-sw \
+            --project-number 1
+
+      - name: Run Iteration Tracking Agent (Report)
+        if: ${{ inputs.action == 'report' && inputs.iteration != '' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python .github/scripts/iteration_tracking_agent.py \
+            --action report \
+            --org synamedia-evo-sw \
+            --project-number 1 \
+            --iteration "${{ inputs.iteration }}"
+
+      - name: Run Iteration Tracking Agent (List)
+        if: ${{ inputs.action == 'list' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python .github/scripts/iteration_tracking_agent.py \
+            --action list \
+            --org synamedia-evo-sw \
+            --project-number 1
+
+      - name: Run Iteration Tracking Agent (Summary)
+        if: ${{ inputs.action == 'summary' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python .github/scripts/iteration_tracking_agent.py \
+            --action summary \
+            --org synamedia-evo-sw \
+            --project-number 1
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "GitHub Actions Bot"
+          git config --global user.email "actions@github.com"
+
+      - name: Commit Iteration Tracking Data
+        run: |
+          git add .github/iteration_tracking/
+          
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            ACTION="${{ inputs.action || 'snapshot' }}"
+            git commit -m "Iteration Tracking: $ACTION ($(date +'%Y-%m-%d %H:%M:%S'))"
+            git push origin HEAD
+          fi
+
+      - name: Display Summary
+        run: |
+          echo "## Iteration Tracking Complete" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Action:** ${{ inputs.action || 'snapshot' }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Show summary if it exists
+          SUMMARY_FILE=".github/iteration_tracking/summary.md"
+          
+          if [ -f "$SUMMARY_FILE" ]; then
+            echo "### Summary Report" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            cat "$SUMMARY_FILE" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Summary file not found" >> $GITHUB_STEP_SUMMARY
+          fi
