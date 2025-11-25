@@ -180,6 +180,13 @@ Detailed instructions, guidelines, and best practices for the agent...
 
 ## Maintenance
 
+### Security and Permissions
+
+This directory is protected by CODEOWNERS to ensure agent configurations are carefully reviewed:
+- All changes to `.github/agents/` require approval from repository administrators
+- This protection helps maintain security and quality of agent prompts
+- See [CODEOWNERS Setup](../CODEOWNERS_SETUP.md) for details
+
 ### Updating Agents
 
 When updating agent configurations:
@@ -187,6 +194,7 @@ When updating agent configurations:
 2. Make targeted improvements based on feedback
 3. Test the updated agent behavior
 4. Document significant changes
+5. Submit a pull request (requires admin approval per CODEOWNERS)
 
 ### Adding New Agents
 
@@ -197,6 +205,7 @@ To add a new agent:
 4. List appropriate tools
 5. Provide detailed instructions
 6. Update this README
+7. Submit a pull request (requires admin approval per CODEOWNERS)
 
 ## Integration with Repository
 
@@ -217,6 +226,7 @@ If you find ways to improve these agents:
 
 ## Related Documentation
 
+- [CODEOWNERS Setup](../CODEOWNERS_SETUP.md) - Security and permission configuration for this directory
 - [GitHub Copilot Custom Agents Documentation](https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-custom-agents)
 - [L1 Unit Test Meta Prompt](../../evo_tools/prompts/L1_UnitTest_MetaPrompt.md)
 - [L1 Doc Gen Meta Prompt](../../evo_tools/prompts/L1_Doc_Gen_Meta_Prompt.md)
@@ -226,9 +236,10 @@ If you find ways to improve these agents:
 
 ---
 
-**Version:** 3.0  
-**Created:** November 2024  
+**Version:** 4.0  
+**Created:** Oct 2024  
 **Last Updated:** November 2024  
 **Major Changes:** 
+**Security:** Protected by CODEOWNERS since November 2025
 - v2.0: Merged L1 and L3 agents into unified writer agents (l1-writer-agent, l3-writer-agent)
 - v3.0: Integrated comprehensive code review capabilities from review-agent into l1-writer-agent, l3-writer-agent, and story-writer-agent. Each agent now handles both creation and review within its domain.

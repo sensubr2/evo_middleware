@@ -1,0 +1,25 @@
+# CODEOWNERS file for evo_middleware repository
+# 
+# This file defines code ownership for specific paths in the repository.
+# When a pull request modifies files owned by a team or user, those owners
+# are automatically requested for review.
+#
+# Documentation: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+#
+# Syntax:
+# pattern  owner1 owner2 ...
+#
+# Patterns follow gitignore syntax. Last matching pattern takes precedence.
+
+# ==============================================================================
+# Protected Directories
+# ==============================================================================
+
+# GitHub Copilot Custom Agents
+# The .github/agents directory contains custom agent configurations that
+# require careful review to maintain security and functionality.
+# Any changes to agent files require approval from repository administrators.
+/.github/agents/ @synamedia-evo-sw/evo_middleware-admins
+
+# Alternative: If the team doesn't exist, you can specify individual users
+# /.github/agents/ @username1 @username2
