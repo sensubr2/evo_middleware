@@ -512,6 +512,7 @@ jobs:
     steps:
       - name: Checkout code to access scripts
         uses: actions/checkout@v4
+        continue-on-error: true
         
       - name: Generate CSV summary for consolidation
         run: |
@@ -527,8 +528,8 @@ jobs:
           for f in "$FILE_PATH"/result_*.csv; do
             if [ -f "$f" ]; then
               while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
-                # Clean up details field - remove quotes and escape commas
-                clean_details=$(echo "${details//\"/}" | sed 's/,/;/g')
+                # Clean up details field - remove quotes (keep commas for sequence failures)
+                clean_details=$(echo "${details//\"/}")
                 
                 # Include rows with valid test data
                 if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then

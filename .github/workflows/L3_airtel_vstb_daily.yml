@@ -292,8 +292,8 @@ jobs:
           # Process the result file we just created
           if [ -f "$FILE_PATH/result_${{ matrix.name }}.csv" ]; then
             while IFS='|' read -r project type name build test_status test_total test_pass test_fail test_duration details; do
-              # Clean up details field - remove quotes and escape commas
-              clean_details=$(echo "${details//\"/}" | sed 's/,/;/g')
+              # Clean up details field - remove quotes (keep commas for sequence failures)
+              clean_details=$(echo "${details//\"/}")
               
               # Format duration
               formatted_duration=$(format_duration "$test_duration")

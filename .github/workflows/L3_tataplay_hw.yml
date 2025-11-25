@@ -254,6 +254,7 @@ jobs:
     steps:
       - name: Checkout code to access scripts
         uses: actions/checkout@v4
+        continue-on-error: true
         
       - name: Collect results
         env:
