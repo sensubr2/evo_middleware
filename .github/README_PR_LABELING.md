@@ -14,9 +14,9 @@ The PR Label Agent consists of three main components:
    - Interfaces with GitHub API
    - Performs content analysis
 
-3. **GitHub Workflow** (`.github/workflows/agent_pr_labeling.yml`)
+3. **GitHub Workflow** (integrated into `.github/workflows/pull_request_workflow.yml`)
    - Automates execution on PR events
-   - Provides manual trigger capability
+   - Runs as part of the main PR workflow
    - Manages permissions and environment
 
 ## Component Details
@@ -136,23 +136,25 @@ Main entry point that orchestrates the entire labeling process.
 5. Determine appropriate labels
 6. Assign labels (if not dry run)
 
-### GitHub Workflow: agent_pr_labeling.yml
+### GitHub Workflow: pull_request_workflow.yml (auto_label job)
 
 #### Triggers
 
 **Automatic Triggers:**
 ```yaml
 pull_request:
-  types: [opened, reopened, ready_for_review]
+  types: [opened, synchronize, ready_for_review, reopened]
 ```
 
+The `auto_label` job within this workflow runs only on:
+- opened
+- reopened  
+- ready_for_review
+
 **Manual Trigger:**
-```yaml
-workflow_dispatch:
-  inputs:
-    pr_number: (required)
-    dry_run: (optional, default: false)
-```
+No longer available. PR labeling now runs automatically as part of the main PR workflow.
+
+**Note:** For manual labeling, you can re-run the workflow or use the Python script directly.
 
 #### Jobs
 
@@ -554,9 +556,14 @@ Higher threshold = fewer labels assigned (more strict)
 ### Related Documentation
 - [QUICKSTART_PR_LABELING.md](QUICKSTART_PR_LABELING.md) - User guide
 - [pr-label-agent.md](agents/pr-label-agent.md) - Agent configuration
-- [GitHub Actions Workflows](workflows/agent_pr_labeling.yml) - Workflow definition
+- [Pull Request Workflow](workflows/pull_request_workflow.yml) - Main PR workflow (includes auto_label job)
 
 ## Version History
+
+**v1.1** (November 2025)
+- Integrated into main pull_request_workflow.yml
+- Optimized to prevent duplicate workflow runs
+- Removed standalone workflow file
 
 **v1.0** (November 2025)
 - Initial implementation

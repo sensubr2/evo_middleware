@@ -73,26 +73,6 @@ No action needed - labels are assigned automatically!
 
 ### Manual Mode
 
-#### Using GitHub Actions UI
-
-1. Go to **Actions** tab in the repository
-2. Select **Auto Label PRs** workflow
-3. Click **Run workflow**
-4. Enter:
-   - **pr_number**: The PR number to label
-   - **dry_run**: (optional) Check to test without applying labels
-5. Click **Run workflow**
-
-#### Using GitHub CLI
-
-```bash
-# Label a specific PR
-gh workflow run agent_pr_labeling.yml -f pr_number=123
-
-# Dry run (test without applying)
-gh workflow run agent_pr_labeling.yml -f pr_number=123 -f dry_run=true
-```
-
 #### Using Python Script Directly
 
 ```bash
@@ -112,6 +92,10 @@ python .github/scripts/pr_label_agent.py \
   --repo "owner/repo" \
   --token "github_token"
 ```
+
+**Note:** The standalone workflow has been integrated into the main PR workflow for efficiency. To manually re-label a PR, you can:
+1. Re-run the main Pull Request Workflow from the Actions tab
+2. Use the Python script directly as shown above
 
 ## Examples
 
@@ -375,7 +359,7 @@ permissions:
 
 ## Integration with Other Workflows
 
-The PR Label Agent integrates seamlessly with:
+The PR Label Agent is now integrated into the main Pull Request Workflow and works seamlessly with:
 - **PR Analysis Workflow**: Labels help categorize PRs in reports
 - **PR Checks Workflow**: Can trigger different checks based on labels
 - **CodeQL Workflow**: Security-labeled PRs get extra scrutiny
@@ -385,7 +369,7 @@ The PR Label Agent integrates seamlessly with:
 
 Track labeling effectiveness:
 
-1. **Check workflow runs**: Actions → Auto Label PRs
+1. **Check workflow runs**: Actions → Pull Request Workflow → auto_label job
 2. **Review assigned labels**: Look for patterns in successful assignments
 3. **Identify gaps**: PRs that weren't labeled might need better patterns
 4. **Adjust logic**: Update keywords or file patterns based on usage
@@ -401,8 +385,9 @@ If you encounter issues or have suggestions:
 
 ## Version Information
 
-**Agent Version:** 1.0  
+**Agent Version:** 1.1  
 **Created:** November 2025  
+**Updated:** November 2025 (Integrated into main PR workflow)
 **Script:** `.github/scripts/pr_label_agent.py`  
-**Workflow:** `.github/workflows/agent_pr_labeling.yml`  
+**Workflow:** `.github/workflows/pull_request_workflow.yml` (auto_label job)
 **Documentation:** `.github/agents/pr-label-agent.md`

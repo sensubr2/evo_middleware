@@ -23,12 +23,12 @@ The PR Label Agent has been successfully implemented as a custom GitHub Copilot 
 - **Size:** 448 lines, 16.6KB
 
 ### 3. GitHub Actions Workflow
-- **File:** `.github/workflows/agent_pr_labeling.yml`
-- **Purpose:** Automates label assignment
+- **File:** `.github/workflows/pull_request_workflow.yml` (auto_label job)
+- **Purpose:** Automates label assignment as part of main PR workflow
 - **Triggers:**
   - Automatic: When PRs are opened, reopened, or marked ready for review
-  - Manual: Via workflow dispatch with optional dry-run mode
-- **Size:** 90 lines, 3KB
+  - Runs as a job within the main Pull Request Workflow
+- **Note:** Previously a standalone workflow (`agent_pr_labeling.yml`), now integrated for efficiency
 
 ### 4. Documentation
 Created comprehensive documentation for users and maintainers:
@@ -340,7 +340,7 @@ Higher threshold = fewer labels assigned (more selective)
 - **Quick Start Guide:** `.github/QUICKSTART_PR_LABELING.md`
 - **Technical Documentation:** `.github/README_PR_LABELING.md`
 - **Agent Configuration:** `.github/agents/pr-label-agent.md`
-- **Workflow File:** `.github/workflows/agent_pr_labeling.yml`
+- **Workflow File:** `.github/workflows/pull_request_workflow.yml` (auto_label job)
 - **Python Script:** `.github/scripts/pr_label_agent.py`
 - **Unit Tests:** `.github/scripts/test_pr_label_agent.py`
 
@@ -354,10 +354,16 @@ For issues, questions, or feature requests:
 
 ## Version Information
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Created:** November 2025  
+**Updated:** November 2025 (Integrated into main PR workflow)
 **Status:** Production Ready ✅  
 **Total Implementation:** 2,444 lines across 7 files
+
+**Recent Changes:**
+- Integrated into main `pull_request_workflow.yml` to prevent duplicate workflow runs
+- Removed standalone `agent_pr_labeling.yml` workflow
+- Maintained all functionality while improving efficiency
 
 ---
 

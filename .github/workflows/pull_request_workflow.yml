@@ -2,13 +2,14 @@ name: Pull Request Workflow
 
 on:
   pull_request:
-    types: [opened, synchronize, ready_for_review]
+    types: [opened, synchronize, ready_for_review, reopened]
     branches: [master]
 
 permissions:
   statuses: write        # For Jenkins jobs to report status
   contents: read         # For checkout
-  pull-requests: write   # For posting L3/L4 summary comments
+  pull-requests: write   # For posting L3/L4 summary comments and auto-labeling
+  issues: write          # For auto-labeling PRs
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -114,6 +115,48 @@ jobs:
             echo "run_mode=full" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: FULL - Running all tests"
           fi
+
+  auto_label:
+    name: Assign PR Labels
+    runs-on: ubuntu-latest
+    # Only run on opened, reopened, or ready_for_review events
+    if: contains(fromJSON('["opened", "reopened", "ready_for_review"]'), github.event.action)
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+
+      - name: Run PR Label Agent
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python .github/scripts/pr_label_agent.py \
+            --pr-number ${{ github.event.pull_request.number }}
+
+      - name: Display Summary
+        if: always()
+        run: |
+          echo "## PR Label Assignment Complete" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**PR Number:** #${{ github.event.pull_request.number }}" >> $GITHUB_STEP_SUMMARY
+          echo "**PR Title:** ${{ github.event.pull_request.title }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Labels have been automatically assigned based on:" >> $GITHUB_STEP_SUMMARY
+          echo "- PR title keywords" >> $GITHUB_STEP_SUMMARY
+          echo "- PR description content" >> $GITHUB_STEP_SUMMARY
+          echo "- Changed file paths and types" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "See logs above for detailed analysis." >> $GITHUB_STEP_SUMMARY
 
   pr_checks:
     name: PR Checks
