@@ -307,7 +307,7 @@ public class S1_T1_LiveView extends TestCase implements TimerListener {
 		boolean status = true;
 
 		if (currentMaskIndex < serviceMasks.length) {
-		    String nextMaskName = (currentMaskIndex < serviceMaskNames.length) ? serviceMaskNames[currentMaskIndex] : "UNKNOWN_MASK";
+		    String nextMaskName = serviceMaskNames[currentMaskIndex];
 		    TestLog.debug("S1_T1_LiveView waitTimeComplete: Tuning to service with mask index: " + currentMaskIndex + " (" + nextMaskName + ")");
 		    status = tunetoService(serviceMasks[currentMaskIndex], serviceIndices[currentMaskIndex]);
 		    if (!status) {
