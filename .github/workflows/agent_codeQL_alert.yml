@@ -1,15 +1,12 @@
 name: Agent CodeQL alert
 
-# This workflow runs daily to perform CodeQL security analysis on the codebase
-# Uses the same query configuration as codeql_checker tool in agent mode for consistency
-# When scheduled: only runs when there are changes to source code (excludes tests, docs, and YAML files)
-# When manually triggered: always runs regardless of recent code changes
-# Generates a comprehensive alert report organized by severity
+# This workflow performs CodeQL security analysis on the codebase.
+# Uses the same query configuration as codeql_checker tool in agent mode for consistency.
+# Can be triggered manually via workflow_dispatch (always runs regardless of recent code changes).
+# For automated daily runs, this is now integrated into agent_release_tag_report.yml workflow.
+# Generates a comprehensive alert report organized by severity.
 
 on:
-  schedule:
-    # Run at 3:30 AM IST (10:00 PM UTC previous day) every day
-    - cron: '0 22 * * *'
   workflow_dispatch:  # Allow manual triggering
     inputs:
       period:

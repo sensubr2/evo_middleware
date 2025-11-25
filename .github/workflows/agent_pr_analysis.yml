@@ -2,12 +2,10 @@ name: Agent PR Analysis
 
 # This workflow analyzes PR check-ins over a specified time period
 # and generates a comprehensive report with categorization and statistics.
-# Can be triggered manually, on schedule, or automatically when pushing to dev branches.
+# Can be triggered manually via workflow_dispatch.
+# For automated daily runs, this is now integrated into agent_release_tag_report.yml workflow.
 
 on:
-  schedule:
-    # Run at 11:00 PM IST every day (which is 5:30 PM UTC; i.e., 11:00 PM IST = 5:30 PM UTC) - analyzes last 24 hours (11 PM to 11 PM IST)
-    - cron: '30 17 * * *'
   workflow_dispatch:
     inputs:
       period:
@@ -22,12 +20,6 @@ on:
           - '6months'
           - '1year'
         default: '1week'
-  push:
-    branches:
-      - 'dev/**'
-      - 'dev-*'
-      - 'feature/**'
-      - 'feature-*'
 
 permissions:
   contents: write
