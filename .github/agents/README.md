@@ -11,6 +11,7 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - Requirements analysis and clarification
 - Design documentation with architecture diagrams (RST format)
 - Code implementation (orchestrates coding-agent)
+- Code review throughout development lifecycle
 - CodeQL security analysis
 - L1 unit test creation (orchestrates l1-writer-agent)
 - L1 test documentation generation
@@ -20,7 +21,7 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 **Use When:** Implementing complete features from user stories, creating comprehensive design docs with tests, or coordinating full development lifecycle
 
-**Note:** This is an orchestrator agent that delegates to specialized agents (coding, testing, workflow) while handling design documentation and overall coordination.
+**Note:** This is an orchestrator agent that delegates to specialized agents (coding, testing, workflow) while handling design documentation, code review, and overall coordination. Includes comprehensive review capabilities to ensure quality at each development phase.
 
 ---
 
@@ -35,21 +36,6 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - Integration with existing codebase
 
 **Use When:** Writing or modifying C/C++ code in any part of the repository
-
----
-
-### 🔍 review-agent.md
-**Purpose:** Thorough code reviews of C/C++ code
-
-**Expertise:**
-- Code quality and correctness
-- Security vulnerability detection
-- Performance considerations
-- Memory safety and resource management
-- Middleware-specific concerns
-- Testing and maintainability
-
-**Use When:** Reviewing pull requests or code changes
 
 ---
 
@@ -70,10 +56,12 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 **Use When:** 
 - Creating or maintaining L1 unit tests for C code
 - Generating or updating test documentation for L1 unit tests
-- Reviewing L1 test code and documentation
+- Reviewing L1 test code and documentation for quality and correctness
 - End-to-end L1 test development from code to docs
 
-**Reference:** Merges capabilities from `evo_tools/prompts/L1_UnitTest_MetaPrompt.md` and `L1_Doc_Gen_Meta_Prompt.md`
+**Note:** Includes comprehensive code review capabilities for L1 tests, ensuring proper test coverage, mock usage, and documentation accuracy
+
+**Reference:** Merges capabilities from `evo_tools/prompts/L1_UnitTest_MetaPrompt.md`, `L1_Doc_Gen_Meta_Prompt.md`, and C/C++ code review standards
 
 ---
 
@@ -98,11 +86,13 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 **Use When:** 
 - Creating, reviewing, or updating L3 test documentation in RST format
 - Analyzing L3_DailyRun workflow failures or integration test issues
-- Reviewing L3 test code, documentation, or workflows
+- Reviewing L3 test code, documentation, and workflows for quality and correctness
 - Validating L3 changes across code, docs, and workflows
 - End-to-end L3 test development and maintenance
 
-**Reference:** Combines capabilities from `.github/scripts/README_L3_FAILURE_ANALYSIS.md` and L3 documentation standards
+**Note:** Includes comprehensive code review capabilities for L3 integration tests, covering test code quality, documentation accuracy, and workflow configuration correctness
+
+**Reference:** Combines capabilities from `.github/scripts/README_L3_FAILURE_ANALYSIS.md`, L3 documentation standards, and integration testing best practices
 
 ---
 
@@ -146,7 +136,7 @@ When working in the repository, GitHub Copilot will automatically detect and use
 **Examples:**
 - "Implement this feature from the user story" → Invokes story-writer-agent
 - "Create design documentation with flow diagrams" → Invokes story-writer-agent
-- "Review this code change" → Invokes review-agent
+- "Review this code implementation" → Invokes story-writer-agent, l1-writer-agent, or l3-writer-agent depending on context
 - "Generate unit tests and documentation for this function" → Invokes l1-writer-agent
 - "Review these L1 tests" → Invokes l1-writer-agent
 - "Analyze L3 workflow failures and document test suite" → Invokes l3-writer-agent
@@ -232,7 +222,9 @@ If you find ways to improve these agents:
 
 ---
 
-**Version:** 2.0  
+**Version:** 3.0  
 **Created:** November 2024  
 **Last Updated:** November 2024  
-**Major Changes:** Merged L1 and L3 agents into unified writer agents (l1-writer-agent, l3-writer-agent)
+**Major Changes:** 
+- v2.0: Merged L1 and L3 agents into unified writer agents (l1-writer-agent, l3-writer-agent)
+- v3.0: Integrated comprehensive code review capabilities from review-agent into l1-writer-agent, l3-writer-agent, and story-writer-agent. Each agent now handles both creation and review within its domain.

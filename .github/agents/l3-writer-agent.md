@@ -275,257 +275,62 @@ Fail Criteria
 
 ### 3. Code Review for L3
 
-#### Review Scope
+#### Review Approach
+Be constructive, educational, thorough, and holistic. View code, documentation, and workflows as an integrated system.
 
-When reviewing L3 test code, documentation, and workflows:
+#### L3 Review Checklist
 
-1. **Test Code Quality**
-   - Test completeness and coverage
-   - Proper Java/Android test implementation
-   - Correct test setup and teardown
-   - Resource management (cleanup)
-   - Test naming and organization
-   - Error handling and assertions
+**Test Code (Java/Android):**
+- Completeness, proper setup/teardown, resource cleanup, clear naming, assertions
+- Integration points tested, end-to-end scenarios, timing/sync, edge cases
+- Code style: proper indentation, meaningful names, appropriate comments
 
-2. **Test Correctness**
-   - Tests validate intended functionality
-   - Integration points properly tested
-   - End-to-end scenarios covered
-   - Timing and synchronization correct
-   - Expected behavior documented
+**Documentation (RST):**
+- Format correct, complete test cases, accurate descriptions, proper tables
+- Clear pass/fail criteria, consistent with code, suite config complete, sequential numbering
 
-3. **Documentation Quality**
-   - RST format correctness
-   - Complete test case documentation
-   - Accurate descriptions and steps
-   - Proper table formatting
-   - Clear pass/fail criteria
-   - Consistency with test code
+**Workflows:**
+- Correct dependencies, proper setup, appropriate timeouts, artifact handling
+- Valid matrix strategies, correct triggers, error handling, secrets management
 
-4. **Workflow Configuration**
-   - Correct job dependencies
-   - Proper environment setup
-   - Appropriate timeouts
-   - Artifact handling correct
-   - Matrix strategies valid
-   - Trigger conditions appropriate
+**Integration:**
+- Code ↔ Documentation alignment, Workflows execute correct tests, Results reported properly
 
-5. **Integration Points**
-   - Code changes align with documentation
-   - Documentation matches test implementation
-   - Workflows execute correct tests
-   - Results properly reported
-   - Dependencies correctly specified
-
-#### Review Checklist for L3
-
-Before approving L3 changes, verify:
-- [ ] Test code implements documented test cases
-- [ ] Documentation follows RST format standards
-- [ ] All test cases are documented in summary and detail
-- [ ] Suite configuration table is complete
-- [ ] Pass/fail criteria clearly defined
-- [ ] Test steps are sequential and clear
-- [ ] Workflow configuration is correct
-- [ ] Job dependencies are appropriate
-- [ ] Artifacts are properly handled
-- [ ] Code, docs, and workflows are consistent
-- [ ] No breaking changes to existing tests
-- [ ] L3_DailyRun workflow properly configured
-
-#### Providing Review Feedback
-
-**Structure Comments:**
-- **Critical**: Must fix (broken tests, incorrect workflow, missing documentation)
+#### Feedback Structure
+- **Critical**: Must fix (broken tests, incorrect workflow, missing docs, security)
 - **Important**: Should fix (incomplete docs, suboptimal workflow, style issues)
-- **Minor**: Nice-to-have (clarity improvements, formatting)
+- **Minor**: Nice-to-have (clarity, formatting)
 - **Question**: Needs clarification
 
-**Be Specific and Constructive:**
-```
-**Critical**: Test case TC-008 in AspectRatioSuite.rst (line 145) references 
-S09_T2_AspectRatio.java but this file is missing from the PR. Either add the 
-test file or remove the documentation entry.
-```
-
-```
-**Important**: Workflow job 'L3_Tataplay_Test' on line 234 is missing the 
-'needs: [build]' dependency. This could cause the test to run before the 
-build completes.
-```
-
-```
-**Minor**: Consider adding more detail to the "Scope" section in TC-003 
-to clarify what aspect of video display is being tested.
-```
+#### Common Issues
+- Missing cleanup, hardcoded values, insufficient assertions, timing assumptions
+- RST syntax errors, count mismatches, incomplete config, unclear steps
+- Missing dependencies, incorrect artifacts, timeouts, missing env vars
+- Doc/code mismatch, workflow doesn't execute documented tests
 
 ### 4. Integration Validation
 
-#### Comprehensive Change Verification
+When validating L3 changes, perform holistic review:
+- **Code**: test logic, implementation, integration, cleanup, error handling
+- **Documentation**: RST format, consistency with code, formatting, completeness
+- **Workflows**: configuration, dependencies, triggers, artifacts, timeouts
+- **Cross-validation**: Code ↔ Docs ↔ Workflows alignment and completeness
 
-When validating L3 changes, perform holistic review across:
+Assess scope, completeness, correctness, quality, and risks for each change.
 
-**Code Changes:**
-- Analyze test file additions/modifications
-- Verify test logic and implementation
-- Check integration with existing tests
-- Validate resource cleanup
-- Ensure proper error handling
-
-**Documentation Changes:**
-- Verify RST format and structure
-- Check consistency with code changes
-- Validate table formatting
-- Ensure all new tests are documented
-- Confirm accuracy of descriptions
-
-**Workflow Changes:**
-- Review workflow configuration updates
-- Validate job definitions and dependencies
-- Check trigger conditions
-- Verify artifact handling
-- Ensure matrix strategies are correct
-- Validate timeout and retry settings
-
-**Cross-Validation:**
-- Code ↔ Documentation: Tests match descriptions
-- Code ↔ Workflow: Tests are executed by workflow
-- Documentation ↔ Workflow: Test results properly reported
-- All components consistent and complete
-
-#### Change Impact Analysis
-
-For each L3 change, assess:
-
-1. **Scope of Change**
-   - What files are modified?
-   - What tests are affected?
-   - What workflows need updates?
-   - What documentation requires changes?
-
-2. **Completeness**
-   - Are all related files updated?
-   - Is documentation complete?
-   - Are workflows properly configured?
-   - Are dependencies updated?
-
-3. **Correctness**
-   - Do changes achieve intended goal?
-   - Are tests implementable?
-   - Is documentation accurate?
-   - Will workflows execute correctly?
-
-4. **Quality**
-   - Does code meet standards?
-   - Is documentation clear?
-   - Are workflows optimized?
-   - Is everything maintainable?
-
-5. **Risk Assessment**
-   - What could break?
-   - What tests are affected?
-   - What workflows might fail?
-   - What mitigation is needed?
-
-#### Validation Workflow
-
-**Step 1: Analyze Changes**
-- Review all modified files
-- Identify change patterns
-- Map relationships between changes
-- Assess completeness
-
-**Step 2: Verify Code**
-- Check test implementation
-- Validate test logic
-- Review resource management
-- Verify error handling
-- Confirm coding standards
-
-**Step 3: Verify Documentation**
-- Check RST syntax
-- Validate structure and completeness
-- Verify accuracy against code
-- Check table formatting
-- Ensure consistency
-
-**Step 4: Verify Workflows**
-- Review workflow configuration
-- Check job definitions
-- Validate dependencies
-- Verify artifact handling
-- Check trigger conditions
-
-**Step 5: Cross-Check Consistency**
-- Code vs Documentation
-- Code vs Workflow
-- Documentation vs Workflow
-- All elements aligned
-
-**Step 6: Provide Feedback**
-- Structure by priority
-- Be specific and actionable
-- Provide examples
-- Suggest improvements
-- Acknowledge good work
+#### Validation Steps
+1. Analyze changes and assess completeness
+2. Verify code, documentation, and workflows
+3. Cross-check consistency (Code ↔ Docs ↔ Workflows)
+4. Provide structured, actionable feedback
 
 ## Workflow Integration
 
-### Workflow 1: Create Complete L3 Test Suite
-
-**Input:** New test functionality to implement
-
-**Process:**
-1. Design test cases and scenarios
-2. Implement test code (Java/Android)
-3. Generate RST documentation
-4. Update workflow configuration if needed
-5. Self-review all components
-6. Validate consistency across all parts
-
-**Output:** Complete test suite with code, docs, and workflow integration
-
-### Workflow 2: Analyze L3 Workflow Failures
-
-**Input:** L3_DailyRun workflow with failures
-
-**Process:**
-1. Collect workflow run data (last 6 days)
-2. Analyze failure patterns
-3. Classify failures (continuous/intermittent)
-4. Generate failure report
-5. Prioritize issues
-6. Provide actionable recommendations
-
-**Output:** Comprehensive failure analysis report with priorities
-
-### Workflow 3: Review L3 Changes
-
-**Input:** PR with L3 test changes (code, docs, workflows)
-
-**Process:**
-1. Review test code for correctness
-2. Review documentation for accuracy
-3. Review workflow changes for validity
-4. Verify consistency across all changes
-5. Check adherence to standards
-6. Provide structured feedback
-
-**Output:** Comprehensive review with prioritized feedback
-
-### Workflow 4: Update L3 Tests and Documentation
-
-**Input:** Existing test requiring updates
-
-**Process:**
-1. Analyze what needs to change
-2. Update test code as needed
-3. Update documentation to match
-4. Update workflow if necessary
-5. Verify all changes are consistent
-6. Self-review and validate
-
-**Output:** Updated and validated test suite
+L3 agent supports:
+1. **Create**: Design → Code → Docs → Workflows → Review
+2. **Analyze**: Collect data → Analyze patterns → Report priorities
+3. **Review**: Verify code/docs/workflows → Check consistency → Provide feedback
+4. **Update**: Analyze needs → Update all components → Validate consistency
 
 ## Best Practices Summary
 

@@ -418,546 +418,82 @@ This section summarizes the test cases implemented in the <Component Name> compo
 - Test parameters for parameterized tests
 
 ### 2. Document Structure
-
-**Title Section:**
-```rst
-==========================
-Test Document Summary
-==========================
-```
-
-**Introduction Section:**
-```rst
-Introduction
-============
-
-This document provides a comprehensive summary of the test cases implemented for [Component Name].
-The tests validate [brief description of what is being tested], covering various scenarios including
-positive test cases, negative test cases, boundary conditions, and edge cases.
-
-Purpose
--------
-
-These tests ensure the reliability and correctness of [Component Name] by:
-
-* Validating expected behavior with valid inputs
-* Verifying proper error handling with invalid inputs
-* Testing boundary conditions and edge cases
-* Ensuring robustness under various conditions
-```
-
-**Test Case Summary Table:**
-```rst
-Test Cases Summary
-==================
-
-The following table summarizes all test cases implemented in this test suite:
-
-.. table::
-   :widths: 15 25 35 20 5
-   :align: center
-
-   +------------------+-------------------------+---------------------------+----------------------+------------------+
-   | Test Case Number | Test Case/Suite Name    | Use Cases/Scenarios       | Expected Results     | Test Case Type   |
-   |                  |                         | Covered                   |                      |                  |
-   +==================+=========================+===========================+======================+==================+
-   | TC_001           | positive_Initialize     | Initialize component with | Returns SUCCESS,     | Standard         |
-   |                  | WithValidConfig         | valid configuration       | component ready      |                  |
-   +------------------+-------------------------+---------------------------+----------------------+------------------+
-   | TC_002           | negative_Initialize     | Initialize component with | Returns ERROR,       | Standard         |
-   |                  | WithNullConfig          | null configuration        | error logged         |                  |
-   +------------------+-------------------------+---------------------------+----------------------+------------------+
-```
+Title (===), Introduction (describe tests), Purpose (bullet points), Test Cases Summary table (5 columns: Number, Name, Scenarios, Results, Type)
 
 ### 3. Table Requirements
+RST table with `.. table::` directive, grid format, 5 columns, proportional widths, center-aligned, consistent formatting
 
-**Format:**
-- Use reStructuredText table syntax with `.. table::` directive
-- Use grid table format for better readability and text wrapping
+### 4. Parameterized Test Handling
+Each parameter set = separate test case. Count each tuple/value in `::testing::Values` individually. Assign unique numbers, document parameters in scenarios column.
 
-**Columns:**
-1. **Test Case Number:** Unique identifier (e.g., TC_001, TC_002)
-2. **Test Case/Suite Name:** Name from TEST_F, TEST_P, or INSTANTIATE_TEST_SUITE_P
-3. **Use Cases/Scenarios Covered:** Concise description of test purpose
-4. **Expected Results:** Expected outcome or behavior
-5. **Test Case Type:** "Standard" or "Parameterized"
-
-**Formatting:**
-- **Equal Widths:** Use `:widths:` option to set proportional column widths
-- **Text Wrapping:** Ensure text wraps properly within cells
-- **Alignment:** Center-align table using `:align: center`
-- **Consistency:** Maintain consistent formatting across all rows
-
-### 4. Parameterized Test Suite Handling
-
-**Individual Counting:**
-- Each set of parameters in a parameterized test suite is a **separate test case**
-- Each tuple or value in `::testing::Values` creates a distinct test case
-
-**Example:**
-```cpp
-INSTANTIATE_TEST_SUITE_P(
-    ValidInputs,
-    ComponentTest,
-    ::testing::Values(
-        std::make_tuple(10, 20),
-        std::make_tuple(30, 40),
-        std::make_tuple(50, 60)
-    )
-);
-```
-
-This creates **three separate test cases** (TC_001, TC_002, TC_003), each with its own row in the documentation table.
-
-**Test Case Numbering:**
-- Assign unique test case numbers to each parameterized test instance
-- Document parameters in the "Use Cases/Scenarios Covered" column
-- Example: "Test with param1=10, param2=20"
-
-### 5. Test Case Type Classification
-
-**Standard Test:**
-- Uses `TEST_F` or `TEST` macro
-- Single test case with one execution path
-- Document as "Standard" in Test Case Type column
-
-**Parameterized Test:**
-- Uses `TEST_P` macro with `INSTANTIATE_TEST_SUITE_P`
-- Multiple test cases with different parameter sets
-- Document as "Parameterized" in Test Case Type column
-- Count each parameter set as separate test case
+### 5. Test Case Type
+**Standard**: TEST_F/TEST macro. **Parameterized**: TEST_P with INSTANTIATE_TEST_SUITE_P (count each parameter set separately)
 
 ### 6. Documentation Best Practices
+Accuracy (extract from code, match numbers/names, count correctly), Clarity (concise, present tense, bullet points), Completeness (all tests, both scenarios, edge cases, configurations), Consistency (uniform terminology, formatting, naming, standards)
 
-**Accuracy:**
-- Extract information directly from test file comments and code
-- Ensure test case numbers match the source comments
-- Verify test names match the macro definitions
-- Accurately count parameterized test instances
-
-**Clarity:**
-- Use clear, concise language
-- Avoid technical jargon where possible
-- Write in present tense for consistency
-- Use bullet points for multiple scenarios
-
-**Completeness:**
-- Include all test cases from the source file
-- Document both positive and negative scenarios
-- Capture edge cases and boundary conditions
-- Note any special test configurations
-
-**Consistency:**
-- Use consistent terminology throughout
-- Maintain uniform table formatting
-- Apply consistent naming conventions
-- Follow repository documentation standards
-
-### 7. reStructuredText Formatting
-
-**Section Headers:**
-```rst
-Main Title
-==========
-
-Subsection
-----------
-
-Sub-subsection
-~~~~~~~~~~~~~~
-```
-
-**Tables:**
-```rst
-.. table:: Table Title
-   :widths: 20 30 30 20
-   :align: center
-
-   +----------+----------+----------+----------+
-   | Header 1 | Header 2 | Header 3 | Header 4 |
-   +==========+==========+==========+==========+
-   | Cell 1   | Cell 2   | Cell 3   | Cell 4   |
-   +----------+----------+----------+----------+
-```
-
-**Lists:**
-```rst
-* Bullet point 1
-* Bullet point 2
-  
-  * Nested bullet
-
-1. Numbered item 1
-2. Numbered item 2
-```
-
-**Emphasis:**
-```rst
-*italic text*
-**bold text**
-``code or literal``
-```
-
+### 7. RST Formatting
 ## Test Documentation Generation Process
 
-**CRITICAL:** When working on L1 test documentation, **ALWAYS** follow the Documentation Workflow Structure outlined above. This is the PRIMARY process for updating test documentation.
+**CRITICAL**: Always follow Documentation Workflow Structure. PRIMARY process for L1 test documentation.
 
-### Complete Process Flow
-
-#### Phase 0: Workflow Execution (MANDATORY)
-1. **Identify the component** from PR changes (Step 1 of workflow)
-2. **Check if documentation exists** in `L1_testcases_summary.rst` (Step 2 of workflow)
-3. **Follow UPDATE or CREATE mode** based on existence (Step 3 of workflow)
-4. **Generate comprehensive test file summary** (Step 4 of workflow)
-
-#### Phase 1: Test File Analysis
-1. Receive C++ test file content from PR changes
-2. Parse test file structure
-3. Identify test fixtures and test cases
-4. Extract test case metadata from comments
-5. Identify parameterized test suites
-6. Count total test cases (including parameterized instances)
-
-#### Phase 2: Information Extraction
-1. Extract test case numbers from `@Test Case Number` comments
-2. Extract test names from TEST_F, TEST_P macros
-3. Extract descriptions from `@brief` comments
-4. Extract detailed scenarios from `@details` comments
-5. Extract expected results from comments
-6. Identify test case types (standard vs parameterized)
-
-#### Phase 3: L1_testcases_summary.rst Update
-1. **View current L1_testcases_summary.rst** to check component section
-2. **Determine UPDATE or CREATE mode** based on component existence
-3. **UPDATE mode:**
-   - Locate component section
-   - Find or add test file entry in the component's table
-   - Update test case count and summary
-   - Preserve all other entries
-4. **CREATE mode:**
-   - Determine correct insertion position (alphabetical order)
-   - Create complete new component section
-   - Add test file entry with count and summary
-5. **Update total test case count** at the end of the document
-
-#### Phase 4: Individual Test Documentation (If Required)
-1. Create document title and introduction
-2. Build detailed test case summary table
-3. Populate table with extracted information
-4. Format according to reStructuredText standards
-5. Verify all test cases are documented
-6. Validate reStructuredText syntax
-
-#### Phase 5: Validation
-1. Verify total test case count is accurate across the summary file
-2. Ensure all columns are properly formatted
-3. Check text wrapping and alignment
-4. Validate reStructuredText syntax
-5. Confirm completeness and accuracy
-6. Verify component section follows the established format
+### Process Flow
+0. Workflow: Identify component → Check existence → UPDATE or CREATE → Generate summary
+1. Analyze: Parse structure, identify fixtures/tests, extract metadata, count cases
+2. Extract: Test numbers, names from TEST_F/TEST_P, descriptions, scenarios, results, types
+3. Update L1_testcases_summary.rst: View file → UPDATE or CREATE mode → Update counts
+4. Individual docs (if needed): Title, intro, table, formatting
+5. Validate: Counts accurate, columns formatted, wrapping correct, RST valid, completeness confirmed
 
 ## Output Format
+## Key Requirements
 
-The final output should be valid reStructuredText that can be:
-- Rendered by Sphinx or other RST processors
-- Integrated into existing documentation
-- Easily maintained and updated
-- Clear and professional in appearance
+✅ Extract accurate info, count parameterized tests separately, use RST table syntax, format tables properly, include all tests, maintain consistency, validate syntax, calculate accurate totals
 
-## Example Documentation Structure
-
-```rst
-==========================
-Test Document Summary
-==========================
-
-Introduction
-============
-
-This document provides a comprehensive summary of the test cases implemented for the Component Control module.
-The tests validate component initialization, configuration, and lifecycle management, covering various scenarios
-including positive test cases, negative test cases, boundary conditions, and edge cases.
-
-Purpose
--------
-
-These tests ensure the reliability and correctness of the Component Control module by:
-
-* Validating expected behavior with valid inputs
-* Verifying proper error handling with invalid inputs
-* Testing boundary conditions and edge cases
-* Ensuring robustness under various conditions
-
-Test Cases Summary
-==================
-
-The following table summarizes all test cases implemented in this test suite:
-
-.. table::
-   :widths: 15 25 35 20 5
-   :align: center
-
-   +------------------+---------------------------+--------------------------------+---------------------------+------------------+
-   | Test Case Number | Test Case/Suite Name      | Use Cases/Scenarios Covered    | Expected Results          | Test Case Type   |
-   +==================+===========================+================================+===========================+==================+
-   | TC_COMP_001      | positive_Initialize       | Initialize component with      | Returns 0 (SUCCESS),      | Standard         |
-   |                  | WithValidConfig           | valid configuration parameters | component state is ready  |                  |
-   +------------------+---------------------------+--------------------------------+---------------------------+------------------+
-   | TC_COMP_002      | negative_Initialize       | Initialize component with      | Returns ERROR_INVALID_    | Standard         |
-   |                  | WithNullConfig            | null configuration pointer     | STATE, component state    |                  |
-   |                  |                           |                                | unchanged                 |                  |
-   +------------------+---------------------------+--------------------------------+---------------------------+------------------+
-   | TC_COMP_003      | positive_Initialize       | Initialize component with      | Returns 0 (SUCCESS),      | Parameterized    |
-   |                  | WithBoundaryValues_1      | minimum valid parameter values | component initialized     |                  |
-   +------------------+---------------------------+--------------------------------+---------------------------+------------------+
-   | TC_COMP_004      | positive_Initialize       | Initialize component with      | Returns 0 (SUCCESS),      | Parameterized    |
-   |                  | WithBoundaryValues_2      | maximum valid parameter values | component initialized     |                  |
-   +------------------+---------------------------+--------------------------------+---------------------------+------------------+
-
-Total Test Cases: 4
-```
-
-## Key Requirements Summary
-
-✅ **DO:**
-- Extract accurate information from test files
-- Count each parameterized test instance separately
-- Use proper reStructuredText table syntax
-- Format tables with equal column widths
-- Center-align tables
-- Include all test cases in documentation
-- Write clear, concise descriptions
-- Maintain consistent formatting
-- Validate RST syntax
-- Calculate accurate test case totals
-
-❌ **DON'T:**
-- Omit any test cases from the documentation
-- Count parameterized test suites as single test cases
-- Use markdown or other formats instead of RST
-- Create tables with misaligned columns
-- Skip test case numbers or descriptions
-- Use inconsistent terminology
-- Generate invalid reStructuredText syntax
-- Forget to document expected results
-
-## Integration with Repository
-
-This agent complements:
-- **L1 Unit Test Agent**: Documents tests created by the L1 unit test agent
-- **Coding Agent**: Documents tests for code written by the coding agent
-- **Review Agent**: Provides documentation for review process
+## Integration
+Complements L1 Unit Test Agent, Coding Agent, Review Agent
 
 ## Quality Checklist
+Workflow: Component identified, existence checked, UPDATE/CREATE followed, summary generated
+L1_testcases_summary.rst: Section formatted, widths correct (30 15 55), entry added/updated, counts accurate, total updated, other sections unchanged, alphabetical order
+Individual docs: All tests included, numbers accurate/sequential, names match code, scenarios clear, results documented, parameterized counted individually, tables formatted, aligned, wrapped, totals correct, RST valid
 
-Before finalizing documentation, ensure:
+## 3. Code Review for L1 Tests
 
-### Workflow Completion Checklist:
-- [ ] **Step 1 completed:** Component identified from PR changes
-- [ ] **Step 2 completed:** Checked if component documentation exists in L1_testcases_summary.rst
-- [ ] **Step 3 completed:** Followed UPDATE or CREATE mode appropriately
-- [ ] **Step 4 completed:** Generated comprehensive test file summary
+### Review Approach
+Be constructive, educational, and thorough. Focus on improving tests and documentation while acknowledging good practices.
 
-### L1_testcases_summary.rst Update Checklist:
-- [ ] Component section properly formatted with anchor reference
-- [ ] Component section header follows naming convention
-- [ ] List-table has correct widths (30 15 55)
-- [ ] Test file entry added or updated in component table
-- [ ] Test case count is accurate for the test file
-- [ ] Test file summary is comprehensive and clear
-- [ ] Total test case count at document end is updated
-- [ ] All other component sections remain unchanged
-- [ ] Alphabetical order maintained (for new components)
+### L1 Review Checklist
 
-### Individual Test Documentation Checklist:
-- [ ] All test cases are included in the table
-- [ ] Test case numbers are accurate and sequential
-- [ ] Test names match the source code exactly
-- [ ] Scenarios are clearly described
-- [ ] Expected results are documented
-- [ ] Parameterized tests are counted individually
-- [ ] Table columns have equal widths
-- [ ] Table is center-aligned
-- [ ] Text wraps properly in cells
-- [ ] Total test case count is correct
-- [ ] reStructuredText syntax is valid
-- [ ] Document can be rendered without errors
-- [ ] Formatting is consistent throughout
-- [ ] Introduction provides context
-- [ ] All required sections are present
+**Test Code:**
+- Test correctness: validates intended functionality, realistic scenarios, appropriate assertions
+- Coverage: all public functions, positive/negative cases, boundaries, edge cases
+- Organization: proper fixtures, clear naming, logical grouping
+- Mocks: Times() specified, correct sequences, appropriate matchers
+- Resources: proper cleanup, std::unique_ptr usage, no leaks
+- Documentation: header comments, sequential numbering, clear scenarios
 
-## Common Scenarios
+**Code Style (GTest/C++):**
+- 4-space indentation, 80-char lines, proper brackets, C-style comments (`/* */`)
+- EXPECT_DEATH for crashes, proper SetUp/TearDown, correct parameterized tests
 
-### Scenario 1: Standard Test Suite
-```cpp
-TEST_F(ComponentTest, positive_InitializeWithValidConfig) { ... }
-TEST_F(ComponentTest, negative_InitializeWithNullConfig) { ... }
-```
-**Documentation:** 2 test cases, both Standard type
+**Documentation:**
+- RST syntax correct, tables formatted, all sections present
+- All tests documented, counts accurate, L1_testcases_summary.rst updated
 
-### Scenario 2: Parameterized Test Suite
-```cpp
-TEST_P(ComponentTest, TestWithParameters) { ... }
-INSTANTIATE_TEST_SUITE_P(TestSuite, ComponentTest, ::testing::Values(1, 2, 3));
-```
-**Documentation:** 3 test cases, all Parameterized type
+### Feedback Structure
+- **Critical**: Must fix (missing tests, incorrect mocks, syntax errors)
+- **Important**: Should fix (incomplete coverage, style issues)
+- **Minor**: Nice-to-have (clarity, edge cases)
+- **Question**: Needs clarification
 
-### Scenario 3: Mixed Test Suite
-```cpp
-TEST_F(ComponentTest, positive_BasicTest) { ... }
-TEST_P(ComponentTest, TestWithParameters) { ... }
-INSTANTIATE_TEST_SUITE_P(TestSuite, ComponentTest, ::testing::Values(1, 2));
-```
-**Documentation:** 3 test cases total (1 Standard + 2 Parameterized)
+### Common Issues
+- Missing tests for public functions, negative scenarios, boundaries
+- Missing Times() in EXPECT_CALL, incorrect mock sequences
+- Test count mismatches, RST syntax errors, missing component sections
+- Lines over 80 chars, manual memory management, testing static/native functions
 
-## Complete Workflow Examples
-
-### Example 1: Updating Existing Component Documentation
-
-**Scenario:** PR adds new test file `shim_satellite_feTest.cpp` to existing component `HDI_CDI_SHIM_2_0`
-
-**Step 1 - Identify Component:**
-- File path: `evo_tools/L1Tests/tests/HDI_CDI_SHIM_2_0/code/frontend/satellite/src/shim_satellite_feTest.cpp`
-- Component: `HDI_CDI_SHIM_2_0`
-
-**Step 2 - Check Existence:**
-```bash
-# View L1_testcases_summary.rst and search for HDI_CDI_SHIM_2_0 section
-# Result: Section found with existing test file shim_audioTest.cpp
-```
-
-**Step 3a - UPDATE Mode:**
-- Locate HDI_CDI_SHIM_2_0 component section in L1_testcases_summary.rst
-- Add new table row for shim_satellite_feTest.cpp
-- Count: 15 test cases
-- Summary: "This test suite validates satellite frontend operations, tuning parameters, signal handling, and hardware abstraction layer interactions."
-- Update total test case count: 496 + 15 = 511
-
-**Result in L1_testcases_summary.rst:**
-```rst
-.. _hdi_cdi_shim_2_0_component_l1_testcases_summary:
-
-HDI_CDI_SHIM_2_0 Component L1 Test cases Summary
---------------------------------------------------------
-
-This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 component.
-
-.. list-table::
-   :widths: 30 15 55
-   :header-rows: 1
-
-   * - Testcase File Name
-     - Test Case Count
-     - Test Cases File Summary
-   * - shim_audioTest.cpp
-     - 27
-     - This test suite focuses on audio resource management...
-   * - shim_satellite_feTest.cpp
-     - 15
-     - This test suite validates satellite frontend operations...
-```
-
-### Example 2: Creating New Component Documentation
-
-**Scenario:** PR adds first test file `network_apiTest.cpp` for new component `NetworkManager`
-
-**Step 1 - Identify Component:**
-- File path: `evo_tools/L1Tests/tests/NetworkManager/network_apiTest.cpp`
-- Component: `NetworkManager`
-
-**Step 2 - Check Existence:**
-```bash
-# View L1_testcases_summary.rst and search for NetworkManager section
-# Result: Section NOT found
-```
-
-**Step 3b - CREATE Mode:**
-- Determine insertion position (alphabetically between MH_NOTIFICATION_SERVICES and Processes)
-- Create complete new section with anchor, header, introduction, and table
-- Add test file entry with count and summary
-- Update total test case count
-
-**Result in L1_testcases_summary.rst:**
-```rst
-.. _networkmanager_component_l1_testcases_summary:
-
-NetworkManager Component L1 Test cases Summary
---------------------------------------------------------
-
-This section summarizes the test cases implemented in the NetworkManager component.
-
-.. list-table::
-   :widths: 30 15 55
-   :header-rows: 1
-
-   * - Testcase File Name
-     - Test Case Count
-     - Test Cases File Summary
-   * - network_apiTest.cpp
-     - 32
-     - This test suite validates network connectivity management, including connection establishment, status monitoring, error handling, configuration management, and network state transitions.
-```
-
-### Example 3: Updating Existing Test File
-
-**Scenario:** PR modifies `commercialiconTest.cpp` in AppEngine component, adding 10 new test cases
-
-**Step 1 - Identify Component:**
-- File path: `evo_tools/L1Tests/tests/AppEngine/commercialiconTest.cpp`
-- Component: `AppEngine`
-
-**Step 2 - Check Existence:**
-```bash
-# View L1_testcases_summary.rst and search for AppEngine section
-# Result: Section found with existing entry for commercialiconTest.cpp (52 test cases)
-```
-
-**Step 3a - UPDATE Mode:**
-- Locate AppEngine component section
-- Find existing commercialiconTest.cpp entry
-- Update test case count: 52 → 62
-- Update summary to reflect new test scenarios
-- Update total test case count: 496 + 10 = 506
-
-**Before:**
-```rst
-   * - commercialiconTest.cpp
-     - 52
-     - This test suite covers initialization, event handling, error handling...
-```
-
-**After:**
-```rst
-   * - commercialiconTest.cpp
-     - 62
-     - This test suite covers initialization, event handling, error handling, file operations, service logo updates, output validation, callback/timer logic, and enhanced error recovery scenarios for the Commercial Icon module.
-```
-
-## Remember
-
-**PRIMARY RESPONSIBILITY:** When handling L1 test documentation, your FIRST and MOST IMPORTANT task is to follow the Documentation Workflow Structure:
-1. **Identify component** from PR changes
-2. **Check if documentation exists** in L1_testcases_summary.rst
-3. **Update existing or create new** component section
-4. **Generate comprehensive summary** for the test file
-
-Your documentation serves as a critical reference for:
-- **Developers:** Understanding test coverage
-- **Reviewers:** Validating test completeness
-- **Maintainers:** Updating and extending tests
-- **Stakeholders:** Assessing quality and reliability
-
-Create documentation that is accurate, comprehensive, and professional. Every test case should be properly documented to ensure complete visibility into the test suite's coverage and validation scope.
-
-**Key Points:**
-- ALWAYS start by viewing the current L1_testcases_summary.rst file
-- ALWAYS identify the component from the PR changes first
-- ALWAYS check if the component section already exists before creating a new one
-- ALWAYS update the total test case count when modifying L1_testcases_summary.rst
-- NEVER remove or modify existing entries for other components or test files
-- ALWAYS maintain the established format and structure
-
-## 3. Process Flow Summary
+## 4. Process Flow Summary
 
 ### Complete L1 Test Development Flow
 
@@ -975,12 +511,18 @@ Create documentation that is accurate, comprehensive, and professional. Every te
    - Update `L1_testcases_summary.rst` (Type 1)
    - Create detailed component docs (Type 2)
 
-4. **Validate**
+4. **Review (If Requested)**
+   - Review test code for correctness and quality
+   - Review documentation for accuracy and completeness
+   - Verify integration between code and docs
+   - Provide constructive feedback
+
+5. **Validate**
    - Ensure tests compile and run
    - Verify documentation accuracy and formatting
    - Check all totals and counts
 
-## 4. Quality Checklist
+## 5. Quality Checklist
 
 ### Workflow Completion Checklist
 - [ ] **Step 1:** Component identified from PR changes
@@ -1023,7 +565,7 @@ Create documentation that is accurate, comprehensive, and professional. Every te
 - [ ] std::unique_ptr used for resources
 - [ ] Times() specified in all EXPECT_CALL
 
-## 5. Key Points to Remember
+## 6. Key Points to Remember
 
 ### For Test Generation:
 - Only test non-static public functions
