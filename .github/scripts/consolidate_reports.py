@@ -3,8 +3,21 @@ import pandas as pd
 from pathlib import Path
 from collections import defaultdict
 
-def get_status_emoji(pass_pct):
-    """Returns an emoji based on pass percentage."""
+def get_status_emoji(pass_pct, total_tests=None):
+    """
+    Returns an emoji based on pass percentage.
+    
+    Args:
+        pass_pct: Pass percentage (0-100)
+        total_tests: Total number of tests (if 0 or None, indicates tests didn't run)
+        
+    Returns:
+        Emoji string representing the status
+    """
+    # If no tests ran (total is 0 or None), return gray circle for "Not Run"
+    if total_tests is not None and total_tests == 0:
+        return "⚪"  # Gray/White circle - tests not run
+    
     if pass_pct >= 95:
         return "🟢"  # Green circle - excellent
     elif pass_pct >= 80:
@@ -157,7 +170,7 @@ def main(artifacts_dir):
     for project in sorted(agg_by_project.keys()):
         data = agg_by_project[project]
         proj_pass_pct = round((data['Passed'] / data['Total']) * 100) if data['Total'] > 0 else 0
-        emoji = get_status_emoji(proj_pass_pct)
+        emoji = get_status_emoji(proj_pass_pct, data['Total'])
         line = (f"| {emoji} **{project}** | {data['targets']} | {data['Total']} | "
                 f"{data['Passed']} | {data['Failed']} | {proj_pass_pct}% |")
         markdown_lines.append(line)
@@ -176,7 +189,7 @@ def main(artifacts_dir):
         for target_type in sorted(agg_by_project_type[project].keys()):
             data = agg_by_project_type[project][target_type]
             type_pass_pct = round((data['Passed'] / data['Total']) * 100) if data['Total'] > 0 else 0
-            emoji = get_status_emoji(type_pass_pct)
+            emoji = get_status_emoji(type_pass_pct, data['Total'])
             line = (f"| **{project}** | {emoji} {target_type} | {data['targets']} | {data['Total']} | "
                     f"{data['Passed']} | {data['Failed']} | {type_pass_pct}% |")
             markdown_lines.append(line)
@@ -191,15 +204,15 @@ def main(artifacts_dir):
         markdown_lines.extend([
             "#### 📋 Detailed Results",
             "",
-            "| Project | Target Type | Target Name | Build | Total | Test Duration | Passed | Failed | Pass % | Fail % | Failure Details |",
-            "|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|:---|"
+            "| Status | Project | Target Type | Target Name | Build | Total | Test Duration | Passed | Failed | Pass % | Fail % | Failure Details |",
+            "|:---:|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|:---|"
         ])
     else:
         markdown_lines.extend([
             "#### 📋 Detailed Results",
             "",
-            "| Project | Target Type | Target Name | Build | Total | Passed | Failed | Pass % | Fail % | Failure Details |",
-            "|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|"
+            "| Status | Project | Target Type | Target Name | Build | Total | Passed | Failed | Pass % | Fail % | Failure Details |",
+            "|:---:|:---|:---|:---|:---|---:|---:|---:|---:|---:|:---|"
         ])
     
     last_project, last_target_type = "", ""
@@ -213,17 +226,21 @@ def main(artifacts_dir):
         row_pass_pct = round(float(row['Pass %'].strip('%'))) if isinstance(row['Pass %'], str) else round(row['Pass %'])
         row_fail_pct = round(float(row['Fail %'].strip('%'))) if isinstance(row['Fail %'], str) else round(row['Fail %'])
         
+        # Get status emoji for this row
+        total_tests = int(row['Total'])
+        status_emoji = get_status_emoji(row_pass_pct, total_tests)
+        
         build_state = row.get('Build', '-')
         test_duration = row.get('Test Duration', '-') if has_duration else None
         failure_details = row.get('Failure Details', '-')
         formatted_failure_details = format_failure_details(failure_details)
 
         if has_duration:
-            line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
+            line = (f"| {status_emoji} | {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
                     f"{row['Total']} | {test_duration} | {row['Passed']} | {row['Failed']} | "
                     f"{row_pass_pct}% | {row_fail_pct}% | {formatted_failure_details} |")
         else:
-            line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
+            line = (f"| {status_emoji} | {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
                     f"{row['Total']} | {row['Passed']} | {row['Failed']} | "
                     f"{row_pass_pct}% | {row_fail_pct}% | {formatted_failure_details} |")
         markdown_lines.append(line)
@@ -232,11 +249,11 @@ def main(artifacts_dir):
 
     # Add Grand Total row
     if has_duration:
-        total_line = (f"| **Grand Total** | | | | **{grand_total['Total']}** | **-** | "
+        total_line = (f"| | **Grand Total** | | | | **{grand_total['Total']}** | **-** | "
                       f"**{grand_total['Passed']}** | **{grand_total['Failed']}** | "
                       f"**{pass_pct}%** | **{fail_pct}%** | |")
     else:
-        total_line = (f"| **Grand Total** | | | | **{grand_total['Total']}** | "
+        total_line = (f"| | **Grand Total** | | | | **{grand_total['Total']}** | "
                       f"**{grand_total['Passed']}** | **{grand_total['Failed']}** | "
                       f"**{pass_pct}%** | **{fail_pct}%** | |")
     markdown_lines.append(total_line)

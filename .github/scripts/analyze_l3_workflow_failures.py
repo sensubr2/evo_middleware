@@ -614,7 +614,7 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
         # Classify as continuous or intermittent
         is_continuous = failure_rate >= 80
         
-        # Determine failure type: Build vs Test
+        # Determine failure type: Build vs Test vs Not Run
         # Check the most recent failed run to see if it's a build failure or test failure
         failure_type = "Unknown"
         for r in run_history:
@@ -622,20 +622,26 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                 test_info = r.get("test_info", {})
                 build_status = test_info.get("build_status", "-")
                 failed_tests = test_info.get("failed_tests", [])
+                total_tests = test_info.get("total", 0)
+                failed_count = test_info.get("failed", 0)
                 
                 # Prioritize: Build failure takes precedence
-                if build_status in ["Build failed", "❌", "✗"]:
+                if build_status in ["Build failed", "❌", "✗", "❌ Failed"]:
                     failure_type = "Build"
+                    break
+                # Check if tests didn't run (Total=0, Failed=0)
+                elif total_tests == 0 and failed_count == 0:
+                    failure_type = "Not Run"
                     break
                 elif failed_tests:
                     failure_type = "Tests"
                     break
                 elif r["conclusion"] in ["failure", "timed_out"]:
                     # Job failed but no specific info - check if we have test data
-                    if test_info.get("total", 0) > 0:
+                    if total_tests > 0:
                         failure_type = "Tests"
                     else:
-                        failure_type = "Job"
+                        failure_type = "Not Run"
                     break
         
         job_info = {
@@ -685,14 +691,18 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                 failure_run_ids = {f["run_id"] for f in failures}
                 all_runs = sorted(job_failures.get(target_name, []), key=lambda x: x["run_date"], reverse=True)
                 
-                # Build individual trend symbols and dates
+                # Build individual trend symbols and run identifiers (date + run_id)
                 trend_symbols = []
-                trend_dates = []
+                trend_run_keys = []  # Format: "YYYY-MM-DD|run_id" for unique identification
+                trend_dates = []  # Keep for backward compatibility
                 for run in all_runs:
                     if run["run_id"] in failure_run_ids:
                         trend_symbols.append("🔴")
                     else:
                         trend_symbols.append("🟢")
+                    # Store both run key (date|run_id) and date
+                    run_key = f"{run['run_date']}|{run['run_id']}"
+                    trend_run_keys.append(run_key)
                     trend_dates.append(run["run_date"])
                 
                 failure_trend = " ".join(trend_symbols)
@@ -739,6 +749,7 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                     "failures": failures,
                     "failure_trend": failure_trend,
                     "trend_symbols": trend_symbols,
+                    "trend_run_keys": trend_run_keys,  # New: unique run identifiers
                     "trend_dates": trend_dates,
                     "is_new_failure": is_new_failure
                 }
@@ -1075,8 +1086,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         test_target_rows = []
         test_totals = {}  # Track total failures per test for sorting
         
-        # Collect all unique dates across all tests (for column headers)
-        all_dates = set()
+        # Collect all unique run keys (date|run_id) across all tests for column headers
+        all_run_keys = set()
         
         for project in test_analysis.values():
             for target_name, tests in project.items():
@@ -1088,6 +1099,7 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                         "total_runs": test_info["total_runs"],
                         "failure_rate": test_info["failure_rate"],
                         "trend_symbols": test_info.get("trend_symbols", []),
+                        "trend_run_keys": test_info.get("trend_run_keys", []),
                         "trend_dates": test_info.get("trend_dates", []),
                         "is_new_failure": test_info.get("is_new_failure", False)
                     })
@@ -1097,21 +1109,24 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                         test_totals[test_name] = 0
                     test_totals[test_name] += test_info["failure_count"]
                     
-                    # Collect all dates
-                    all_dates.update(test_info.get("trend_dates", []))
+                    # Collect all unique run keys (date|run_id combinations)
+                    all_run_keys.update(test_info.get("trend_run_keys", []))
         
         if test_target_rows:
             # Sort rows: first by total failures per test (desc), then by test name, then by target name
             test_target_rows.sort(key=lambda x: (-test_totals[x["test_name"]], x["test_name"], x["target_name"]))
             
-            # Sort dates (latest to oldest) for column headers
-            sorted_dates = sorted(list(all_dates), reverse=True)
+            # Sort run keys by date (latest to oldest)
+            # Run keys are in format "YYYY-MM-DD|run_id"
+            sorted_run_keys = sorted(list(all_run_keys), reverse=True)
             
-            # Build table header with individual date columns
+            # Build table header with individual run columns
             header_parts = ["Test Name", "Total Failures", "Target", "Failure Count", "Failure Rate", "New"]
-            # Add date columns (format as MM-DD)
-            for date in sorted_dates:
-                header_parts.append(date[5:])  # MM-DD format
+            # Add run columns with format: MM-DD - Run #run_id
+            for run_key in sorted_run_keys:
+                date_part, run_id = run_key.split('|')
+                # Format as "MM-DD - Run #run_id"
+                header_parts.append(f"{date_part[5:]} - Run #{run_id}")
             
             # Generate markdown table header
             report_lines.append("| " + " | ".join(header_parts) + " |")
@@ -1130,10 +1145,10 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                     test_name_display = ""
                     total_failures_display = ""
                 
-                # Build date-to-symbol mapping for this test
-                date_symbol_map = {}
-                for date, symbol in zip(row['trend_dates'], row['trend_symbols']):
-                    date_symbol_map[date] = symbol
+                # Build run_key-to-symbol mapping for this test
+                run_key_symbol_map = {}
+                for run_key, symbol in zip(row['trend_run_keys'], row['trend_symbols']):
+                    run_key_symbol_map[run_key] = symbol
                 
                 # Build row data
                 row_data = [
@@ -1145,9 +1160,9 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                     "🆕" if row['is_new_failure'] else ""
                 ]
                 
-                # Add symbols for each date column
-                for date in sorted_dates:
-                    row_data.append(date_symbol_map.get(date, ""))
+                # Add symbols for each run column
+                for run_key in sorted_run_keys:
+                    row_data.append(run_key_symbol_map.get(run_key, ""))
                 
                 report_lines.append("| " + " | ".join(row_data) + " |")
             
@@ -1170,7 +1185,7 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     report_lines.append("- **Failure Count**: Format `FailureCount/TotalRuns` showing how many times this test failed on this target out of total runs")
     report_lines.append("- **Failure Rate**: Percentage of runs where this test failed on this target")
     report_lines.append("- **New**: Indicator showing 🆕 if the test failed in the latest run but not in any previous runs (new failure)")
-    report_lines.append("- **Date Columns (MM-DD)**: Each date column shows the test status for that specific run - 🔴 for fail, 🟢 for pass (ordered from latest to oldest)")
+    report_lines.append("- **Run Columns (MM-DD - Run #ID)**: Each column represents a specific workflow run. Shows 🔴 for fail, 🟢 for pass. Multiple runs on the same day are shown as separate columns (ordered from latest to oldest)")
     report_lines.append("")
     report_lines.append("**Note:** Tests are sorted by total failure count (highest to lowest). Target rows for each test are grouped together.")
     report_lines.append("")
