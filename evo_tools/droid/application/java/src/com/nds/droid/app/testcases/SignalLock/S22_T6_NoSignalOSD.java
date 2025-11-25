@@ -55,7 +55,7 @@ public class S22_T6_NoSignalOSD extends TestCase {
     private ServiceSelector serviceSelector = null;
     private TransportStreamManager tpStreamMgr = null;
 
-    private SignalLockListener sigLockListener = null;
+    private SignalLockListener[] sigLockListeners = null;
     private Listener listener = null;
 
     private TestCaseParam tcp = null;
@@ -201,6 +201,27 @@ public class S22_T6_NoSignalOSD extends TestCase {
 		}
 	}
 
+	/**
+	 * Deregister all signal lock listeners and free resources
+	 */
+	private void deregisterSignalLockListeners() {
+		if (sigLockListeners != null && numOfLnbs > 0) {
+			TestLog.debug("Deregistering signal lock listeners");
+			for (int i = 0; i < numOfLnbs; i++) {
+				if (sigLockListeners[i] != null) {
+					try {
+						tpStreamMgr.deRegisterSignalListener((byte) i, sigLockListeners[i]);
+						TestLog.debug("Deregistered SignalLockListener for Tuner ID: " + i);
+					} catch (Exception e) {
+						TestLog.debug("Error deregistering listener for Tuner ID " + i + ": " + e.getMessage());
+					}
+					sigLockListeners[i] = null;
+				}
+			}
+			sigLockListeners = null;
+		}
+	}
+
 	private void tuneToDummyService() {
 		TestLog.debug("tuneToDummyService: Starting search for dummy service to simulate no signal");
         boolean serviceFound = false;
@@ -217,11 +238,16 @@ public class S22_T6_NoSignalOSD extends TestCase {
                     serviceFound = true;
 					serviceLocator = service.getServiceLocator();
 
+					// Deregister existing signal listeners if any (defensive coding for multiple calls)
+					deregisterSignalLockListeners();
+
 					// Register signal listeners for all LNBs
 					numOfLnbs = tpStreamMgr.getActiveNumOfLnbs();
 					TestLog.debug("tuneToDummyService: Number of LNBs supported: " + numOfLnbs);
+					sigLockListeners = new SignalLockListener[numOfLnbs];
 					for (int i = 0; i < numOfLnbs; i++) {
-						tpStreamMgr.registerSignalListener((byte) i, sigLockListener = new SignalLockListener());
+						sigLockListeners[i] = new SignalLockListener();
+						tpStreamMgr.registerSignalListener((byte) i, sigLockListeners[i]);
 						TestLog.debug("tuneToDummyService: Registered SignalLockListener for Tuner ID: " + i);
 					}
 
@@ -284,16 +310,8 @@ public class S22_T6_NoSignalOSD extends TestCase {
     public void unInit() {
         TestLog.debug("Inside unInit");
 
-        try {
-            if (sigLockListener != null && numOfLnbs > 0) {
-                for (int i = 0; i < numOfLnbs; i++) {
-                    tpStreamMgr.deRegisterSignalListener((byte) i, sigLockListener);
-                    TestLog.debug("Deregistered SignalLockListener for Tuner ID: " + i);
-                }
-            }
-        } catch (Exception e) {
-            TestLog.debug("Exception during SignalLockListener deregistration");
-        }
+        // Deregister all signal lock listeners
+        deregisterSignalLockListeners();
 
         // Clear references
         serviceSelector = null;
