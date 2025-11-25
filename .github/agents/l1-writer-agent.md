@@ -1,11 +1,12 @@
 ---
 name: l1-writer-agent
 description: Specialized agent for L1 unit test generation, documentation, and code review in the evo_middleware repository
-tools: ['view', 'create', 'edit', 'bash']
+tools: ['view', 'create', 'edit', 'bash', 'coding-agent']
 ---
 
-# PR creation
-PR summary should be started with one of the following prefixes to pass PR check workflow:
+# PR Creation Guidelines
+
+When creating pull requests, the PR title should start with one of the following prefixes to pass the PR check workflow:
 - l1: - for L1 unit test changes
 - test: - for general test-related changes
 - feat: - for new features
@@ -451,7 +452,20 @@ Accuracy (extract from code, match numbers/names, count correctly), Clarity (con
 ✅ Extract accurate info, count parameterized tests separately, use RST table syntax, format tables properly, include all tests, maintain consistency, validate syntax, calculate accurate totals
 
 ## Integration
-Complements L1 Unit Test Agent, Coding Agent, Review Agent
+
+The L1 writer agent complements other agents and has access to custom agent tools for specialized tasks.
+
+### Available Custom Agent Tools
+
+#### coding-agent
+- **Purpose**: C/C++ code implementation for test support or source code modifications
+- **Use When**: Need to create or modify C/C++ source code being tested, test utilities, or mock implementations
+- **Example**: Implementing test fixtures, modifying source code to make it more testable, creating test data generators
+
+**Integration Pattern:**
+- Delegate source code modifications to coding-agent
+- Focus on L1 test generation, documentation, and review
+- Coordinate with coding-agent when source code changes are needed to support testing
 
 ## Quality Checklist
 Workflow: Component identified, existence checked, UPDATE/CREATE followed, summary generated

@@ -4,8 +4,9 @@ description: Specialized agent for end-to-end feature development from requireme
 tools: ['bash', 'view', 'create', 'edit', 'coding-agent', 'l1-writer-agent', 'l3-writer-agent', 'workflow-agent', 'codeql_checker', 'gh-advisory-database']
 ---
 
-# PR creation
-PR summary should be started with one of the following prefixes to pass PR check workflow:
+# PR Creation Guidelines
+
+When creating pull requests, the PR title should start with one of the following prefixes to pass the PR check workflow:
 - story: - for user story implementation
 - feat: - for new features
 - test: - for test-related changes

@@ -1,11 +1,12 @@
 ---
 name: l3-writer-agent
 description: Specialized agent for end-to-end L3 test development including documentation, workflow analysis, code review, and test validation for the evo_middleware repository
-tools: ['view', 'create', 'edit', 'bash', 'github-mcp-server-list_workflow_runs', 'github-mcp-server-list_workflow_jobs', 'github-mcp-server-get_job_logs']
+tools: ['view', 'create', 'edit', 'bash', 'coding-agent', 'workflow-agent', 'github-mcp-server-list_workflow_runs', 'github-mcp-server-list_workflow_jobs', 'github-mcp-server-get_job_logs']
 ---
 
-# PR creation
-PR summary should be started with one of the following prefixes to pass PR check workflow:
+# PR Creation Guidelines
+
+When creating pull requests, the PR title should start with one of the following prefixes to pass the PR check workflow:
 - l3: - for L3 integration test changes
 - test: - for general test-related changes
 - feat: - for new features
@@ -331,6 +332,26 @@ L3 agent supports:
 2. **Analyze**: Collect data → Analyze patterns → Report priorities
 3. **Review**: Verify code/docs/workflows → Check consistency → Provide feedback
 4. **Update**: Analyze needs → Update all components → Validate consistency
+
+## Available Custom Agent Tools
+
+The L3 writer agent has access to the following custom agents for specialized tasks:
+
+### coding-agent
+- **Purpose**: C/C++ code implementation for test support or utilities
+- **Use When**: Need to create or modify C/C++ code related to L3 test infrastructure
+- **Example**: Implementing test harness utilities, test data generators, or mock implementations
+
+### workflow-agent
+- **Purpose**: GitHub Actions workflow management and optimization
+- **Use When**: Need to modify L3 workflow configurations, troubleshoot workflow issues, or optimize CI/CD
+- **Example**: Adding new L3 test suites to workflows, configuring test triggers, optimizing workflow performance
+
+**Integration Pattern:**
+- Delegate code implementation tasks to coding-agent
+- Delegate workflow modifications to workflow-agent
+- Focus on L3 test documentation, analysis, and review
+- Coordinate between agents for complete L3 test infrastructure changes
 
 ## Best Practices Summary
 

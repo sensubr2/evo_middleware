@@ -37,6 +37,8 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 **Use When:** Writing or modifying C/C++ code in any part of the repository
 
+**Integration:** Used by story-writer-agent, l1-writer-agent, and l3-writer-agent for code implementation tasks
+
 ---
 
 ### 🧪📝 l1-writer-agent.md
@@ -59,7 +61,7 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - Reviewing L1 test code and documentation for quality and correctness
 - End-to-end L1 test development from code to docs
 
-**Note:** Includes comprehensive code review capabilities for L1 tests, ensuring proper test coverage, mock usage, and documentation accuracy
+**Note:** Includes comprehensive code review capabilities for L1 tests, ensuring proper test coverage, mock usage, and documentation accuracy. Can delegate to coding-agent for source code modifications needed to support testing.
 
 **Reference:** Merges capabilities from `evo_tools/prompts/L1_UnitTest_MetaPrompt.md`, `L1_Doc_Gen_Meta_Prompt.md`, and C/C++ code review standards
 
@@ -90,7 +92,7 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - Validating L3 changes across code, docs, and workflows
 - End-to-end L3 test development and maintenance
 
-**Note:** Includes comprehensive code review capabilities for L3 integration tests, covering test code quality, documentation accuracy, and workflow configuration correctness
+**Note:** Includes comprehensive code review capabilities for L3 integration tests, covering test code quality, documentation accuracy, and workflow configuration correctness. Can delegate to coding-agent for code modifications and workflow-agent for workflow changes.
 
 **Reference:** Combines capabilities from `.github/scripts/README_L3_FAILURE_ANALYSIS.md`, L3 documentation standards, and integration testing best practices
 
@@ -108,6 +110,8 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - Troubleshooting workflow failures
 
 **Use When:** Creating, modifying, or troubleshooting GitHub Actions workflows
+
+**Integration:** Used by story-writer-agent and l3-writer-agent for workflow configuration and management
 
 ---
 
