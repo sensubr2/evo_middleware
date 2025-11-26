@@ -299,7 +299,7 @@ jobs:
                   pass_pct="0.00"
                   fail_pct="0.00"
                 fi
-                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$test_total,\$formatted_duration,\$test_pass,\$test_fail,$pass_pct%,$fail_pct%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$test_total,$formatted_duration,$test_pass,$test_fail,$pass_pct%,$fail_pct%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
               # Include rows where test failed without producing a report - mark as "Not Run"
               elif [[ "$test_status" == "❌ Failed" || "$test_status" == "❓ Unknown" ]]; then
                 # Mark as not run with Total=0, Passed=0, Failed=0 (gray circle will be shown)
