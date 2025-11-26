@@ -370,6 +370,28 @@ def extract_project_and_target(job_name: str) -> Tuple[str, str]:
     return project, target_type
 
 
+def safe_int(value: str, default: int = 0) -> int:
+    """
+    Safely convert a string to an integer, handling non-numeric values.
+    
+    This is needed because older L3 daily reports (before Nov 26, 2025) may contain
+    placeholder strings like '$test_fail' instead of numeric values.
+    
+    Args:
+        value: String value to convert
+        default: Default value if conversion fails
+    
+    Returns:
+        Integer value or default
+    """
+    if not value or value in ['-', 'N/A', 'nan', '']:
+        return default
+    try:
+        return int(value)
+    except (ValueError, TypeError):
+        return default
+
+
 def parse_test_failures_from_csv(csv_data: List[Dict[str, str]]) -> Dict[str, Dict]:
     """
     Parse test-level failure information from CSV data.
@@ -400,8 +422,10 @@ def parse_test_failures_from_csv(csv_data: List[Dict[str, str]]) -> Dict[str, Di
         # infrastructure/workflow failures rather than test failures
         failure_details = row.get('Failure Details', '')
         
+        # Safely parse numeric fields (handles older reports with placeholder strings)
+        failed_count = safe_int(row.get('Failed', '0'))
+        
         # Debug: Print failure details for targets with failures
-        failed_count = int(row.get('Failed', '0') or '0')
         if failed_count > 0:
             print(f"  Debug: Target '{target_name}' has {failed_count} failures, Failure Details: '{failure_details}'", file=sys.stderr)
         
@@ -416,9 +440,9 @@ def parse_test_failures_from_csv(csv_data: List[Dict[str, str]]) -> Dict[str, Di
         test_info[target_name] = {
             'project': row.get('Project', ''),
             'target_type': row.get('Target Type', ''),
-            'total': int(row.get('Total', '0') or '0'),
-            'passed': int(row.get('Passed', '0') or '0'),
-            'failed': int(row.get('Failed', '0') or '0'),
+            'total': safe_int(row.get('Total', '0')),
+            'passed': safe_int(row.get('Passed', '0')),
+            'failed': failed_count,
             'failed_tests': failed_tests,
             'build_status': row.get('Build', '-')
         }
