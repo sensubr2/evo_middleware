@@ -1263,6 +1263,21 @@ def main():
         
         if not runs:
             print("No workflow runs found in the specified time period.")
+            # Create a minimal report even when no runs are found
+            no_runs_report = (
+                f"# L3 Workflow Failure Analysis Report\n\n"
+                f"**Analysis Period:** {start_date} to {end_date}\n"
+                f"**Branch:** {args.branch or 'all branches'}\n\n"
+                f"## Summary\n\n"
+                f"No workflow runs found in the specified time period.\n"
+            )
+            if args.output:
+                with open(args.output, "w") as f:
+                    f.write(no_runs_report)
+                print(f"\nReport written to: {args.output}")
+            else:
+                print("\n" + no_runs_report)
+            print("\n✅ Analysis complete!")
             sys.exit(0)
         
         print(f"Found {len(runs)} workflow runs in period {start_date} to {end_date}")
