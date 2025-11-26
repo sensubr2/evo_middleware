@@ -260,7 +260,7 @@ jobs:
             failure_details="Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
+          sudo -u evogen bash -c "echo "${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|\\"$failure_details\\"" > "$FILE_PATH/result_${{ matrix.name }}.csv""
 
       - name: Clean workspace
         if: always()
@@ -455,7 +455,7 @@ jobs:
             failure_details="Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
+          sudo -u evogen bash -c "echo "${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|\\"$failure_details\\"" > "$FILE_PATH/result_${{ matrix.name }}.csv""
 
       - name: Clean workspace
         if: always()

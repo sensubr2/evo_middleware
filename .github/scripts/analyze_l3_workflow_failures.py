@@ -40,7 +40,7 @@ import requests
 VSTB_TARGET_NAMES = ["zap", "pvr", "leo", "nova", "phoenix", "panna", "jupiter", "jade"]
 
 
-def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days: int = 10) -> Tuple[List[Dict], str, str]:
+def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days: int = 10, branch: Optional[str] = None) -> Tuple[List[Dict], str, str]:
     """
     Fetch L3_DailyRun workflow runs for the specified number of days.
     
@@ -50,6 +50,7 @@ def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days:
         workflow_id: Workflow ID or filename
         token: GitHub API token
         days: Number of days to look back (default: 10 - minimum 5 recommended for trend analysis)
+        branch: Branch to filter runs (optional)
     
     Returns:
         Tuple of (workflow runs list, start_date string, end_date string)
@@ -66,6 +67,10 @@ def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days:
         "per_page": 1,
         "status": "completed"
     }
+    
+    # Add branch filter if specified
+    if branch:
+        params["branch"] = branch
     
     response = requests.get(url, headers=headers, params=params)
     response.raise_for_status()
@@ -89,6 +94,10 @@ def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days:
         "per_page": 100,
         "created": f">={start_date.isoformat()}"
     }
+    
+    # Add branch filter if specified
+    if branch:
+        params["branch"] = branch
     
     all_runs = []
     page = 1
@@ -1231,6 +1240,11 @@ def main():
         help="Number of days to analyze (default: 7 - for meaningful test failure trends)"
     )
     parser.add_argument(
+        "--branch",
+        default=None,
+        help="Branch to filter workflow runs (optional, default: all branches)"
+    )
+    parser.add_argument(
         "--output",
         default=None,
         help="Output file path for the report (default: print to stdout)"
@@ -1243,8 +1257,9 @@ def main():
         sys.exit(1)
     
     try:
-        print(f"Fetching L3 workflow runs for the last {args.days} days...")
-        runs, start_date, end_date = get_workflow_runs(args.owner, args.repo, args.workflow, args.token, args.days)
+        branch_info = f" on branch '{args.branch}'" if args.branch else ""
+        print(f"Fetching L3 workflow runs for the last {args.days} days{branch_info}...")
+        runs, start_date, end_date = get_workflow_runs(args.owner, args.repo, args.workflow, args.token, args.days, args.branch)
         
         if not runs:
             print("No workflow runs found in the specified time period.")

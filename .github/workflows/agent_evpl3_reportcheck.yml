@@ -74,10 +74,11 @@ jobs:
               ;;
           esac
           
-          echo "Analyzing period: $PERIOD (${DAYS} days)"
+          echo "Analyzing period: $PERIOD (${DAYS} days) on dev branch"
           
           python3 .github/scripts/analyze_l3_workflow_failures.py \
             --days $DAYS \
+            --branch dev \
             --output l3_failure_report_$(date +%Y%m%d).md
       
       - name: Display Complete Report in Summary
