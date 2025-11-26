@@ -522,7 +522,8 @@ jobs:
         run: |
           FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
           
-          # Create summary CSV in the format expected by consolidate_reports.py
+          # Clean and create summary directory to avoid stale CSV files
+          rm -rf /tmp/summary
           mkdir -p /tmp/summary
           cat > /tmp/summary/airtel_vstb_summary.csv << 'CSV_HEADER'
           Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %,Failure Details

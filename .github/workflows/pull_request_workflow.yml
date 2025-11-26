@@ -472,14 +472,6 @@ jobs:
             echo "⚠️ PR_NUMBER is empty, skipping PR comment"
           fi
 
-      - name: Upload all CSV reports
-        if: steps.check_skip.outputs.skipped == 'false'
-        uses: actions/upload-artifact@v4
-        with:
-          name: all-l3-csv-reports
-          path: artifacts/**/*.csv
-          if-no-files-found: ignore
-
       - name: Check Dependent Jobs Status
         # This step uses python to parse the results of the jobs this one 'needs'.
         # It will fail if any of the dependent jobs (HW, VSTB) have failed.
