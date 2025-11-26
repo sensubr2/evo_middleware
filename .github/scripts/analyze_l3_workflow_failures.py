@@ -773,6 +773,12 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                     # Insufficient data - mark as intermittent with a flag
                     is_continuous = False
                 
+                # Skip tests that passed in the last 2 consecutive runs (recovered tests)
+                # This filters out tests that are no longer actively failing
+                # Note: trend_symbols[0] is the most recent run, [1] is the second most recent
+                if len(trend_symbols) >= 2 and trend_symbols[0] == "🟢" and trend_symbols[1] == "🟢":
+                    continue
+                
                 test_analysis[project][target_name][test_name] = {
                     "failure_count": failure_count,
                     "total_runs": job_runs,
@@ -815,6 +821,61 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
     print(f"  - Continuous test failures: {total_continuous_tests} (failed ≥3 consecutive times or ≥80% rate)")
     print(f"  - Intermittent test failures: {total_intermittent_tests} (other failures)")
     
+    # Calculate total tests and passed tests per project from job_failures
+    # Use the most recent run data per target to avoid double-counting
+    project_stats = {}
+    target_seen = set()  # Track which targets we've processed to avoid duplicates
+    
+    for job_name, run_history in job_failures.items():
+        if not run_history:
+            continue
+        
+        # Extract target name from job name for deduplication
+        # Job names are like "L3_Tataplay / HW / HW_PVRHD_Leo"
+        # Target name is the last part after the final "/"
+        # Handle trailing slashes by stripping them first
+        target_name = job_name.rstrip('/').split('/')[-1].strip() if '/' in job_name else job_name
+        
+        # Validate target name is not empty
+        if not target_name:
+            print(f"Warning: Could not extract target name from job '{job_name}', skipping", file=sys.stderr)
+            continue
+        
+        project = None
+        total_tests = 0
+        passed_tests = 0
+        
+        # Find the first (most recent) run with valid test_info
+        # Note: run_history is expected to be sorted by date descending (most recent first)
+        # from upstream processing in analyze_failures()
+        for r in run_history:
+            test_info = r.get('test_info', {})
+            if test_info and test_info.get('total', 0) > 0:
+                # Use project from test_info if available, otherwise from job
+                if test_info.get('project'):
+                    project = test_info['project']
+                elif r.get('project'):
+                    project = r['project']
+                
+                # Use the most recent run's data (first one with valid data)
+                total_tests = test_info.get('total', 0)
+                passed_tests = test_info.get('passed', 0)
+                break  # Use first valid run, don't process older runs
+        
+        # Aggregate per project, avoiding duplicates by target name
+        # Only count when we have valid total_tests (passed_tests without total is meaningless)
+        if project and total_tests > 0:
+            # Create a unique key for this target within the project
+            target_key = f"{project}:{target_name}"
+            
+            # Only count this target if we haven't seen it before
+            if target_key not in target_seen:
+                if project not in project_stats:
+                    project_stats[project] = {'total': 0, 'passed': 0}
+                project_stats[project]['total'] += total_tests
+                project_stats[project]['passed'] += passed_tests
+                target_seen.add(target_key)
+    
     if total_tests_tracked > 0:
         print(f"\nBreakdown by project:")
         for project in sorted(test_analysis.keys()):
@@ -830,15 +891,29 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                     if test_info["is_continuous"] and not test_info.get("is_new_failure", False)
                 )
                 project_intermittent = project_test_count - project_new - project_continuous
-                print(f"  - {project}: {project_test_count} test failures "
+                
+                # Get total tests and passed tests for this project
+                proj_total = project_stats.get(project, {}).get('total', 0)
+                proj_passed = project_stats.get(project, {}).get('passed', 0)
+                # Calculate total failures as: Total Tests - Total Pass
+                proj_failed = proj_total - proj_passed
+                
+                print(f"  - {project}: Total Tests: {proj_total}, Passed: {proj_passed}, "
+                      f"Failed: {proj_failed}, {project_test_count} unique test failures "
                       f"(New: {project_new}, Continuous: {project_continuous}, Intermittent: {project_intermittent})")
         
         # Add summary table
-        print(f"\n{'='*100}")
+        print(f"\n{'='*125}")
         print("PROJECT SUMMARY TABLE")
-        print(f"{'='*100}")
-        print(f"{'Project':<20} {'Total Failures':<20} {'New':<20} {'Continuous':<20} {'Intermittent':<20}")
-        print(f"{'-'*100}")
+        print(f"{'='*125}")
+        print(f"{'Project':<20} {'Total Tests':<15} {'Total Pass':<15} {'Total Failures':<15} {'New':<15} {'Continuous':<15} {'Intermittent':<15}")
+        print(f"{'-'*125}")
+        
+        # Calculate totals across all projects
+        all_projects_total_tests = 0
+        all_projects_total_pass = 0
+        all_projects_total_fail = 0
+        
         for project in sorted(test_analysis.keys()):
             project_test_count = sum(len(tests) for tests in test_analysis[project].values())
             if project_test_count > 0:
@@ -852,10 +927,21 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                     if test_info["is_continuous"] and not test_info.get("is_new_failure", False)
                 )
                 project_intermittent = project_test_count - project_new - project_continuous
-                print(f"{project:<20} {project_test_count:<20} {project_new:<20} {project_continuous:<20} {project_intermittent:<20}")
-        print(f"{'-'*100}")
-        print(f"{'TOTAL':<20} {total_tests_tracked:<20} {total_new_tests:<20} {total_continuous_tests:<20} {total_intermittent_tests:<20}")
-        print(f"{'='*100}")
+                
+                # Get total tests and passed tests for this project
+                proj_total = project_stats.get(project, {}).get('total', 0)
+                proj_passed = project_stats.get(project, {}).get('passed', 0)
+                # Calculate total failures as: Total Tests - Total Pass
+                proj_failed = proj_total - proj_passed
+                
+                all_projects_total_tests += proj_total
+                all_projects_total_pass += proj_passed
+                all_projects_total_fail += proj_failed
+                
+                print(f"{project:<20} {proj_total:<15} {proj_passed:<15} {proj_failed:<15} {project_new:<15} {project_continuous:<15} {project_intermittent:<15}")
+        print(f"{'-'*125}")
+        print(f"{'TOTAL':<20} {all_projects_total_tests:<15} {all_projects_total_pass:<15} {all_projects_total_fail:<15} {total_new_tests:<15} {total_continuous_tests:<15} {total_intermittent_tests:<15}")
+        print(f"{'='*125}")
     print(f"\n")
     
     return {
@@ -865,7 +951,8 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
         "job_analysis": dict(job_analysis),
         "test_analysis": dict(test_analysis),
         "runs": runs,
-        "project_daily_failures": dict(project_daily_failures)
+        "project_daily_failures": dict(project_daily_failures),
+        "project_stats": project_stats
     }
 
 
@@ -1009,10 +1096,11 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             report_lines.append(f"{idx}. [{run_date} - Run #{run_id}]({run_url}) - {run_conclusion}")
         report_lines.append("")
     
-    # Get test analysis data and date range
+    # Get test analysis data, date range, and project stats
     test_analysis = analysis["test_analysis"]
     start_date = analysis["start_date"]
     end_date = analysis["end_date"]
+    project_stats = analysis.get("project_stats", {})
     
     # Calculate test-level statistics with three categories: New, Continuous, Intermittent
     total_tests_with_failures = sum(
@@ -1057,15 +1145,29 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                     if test_info["is_continuous"] and not test_info.get("is_new_failure", False)
                 )
                 project_intermittent = project_test_count - project_new - project_continuous
-                report_lines.append(f"  - {project}: {project_test_count} test failures "
+                
+                # Get total tests and passed tests for this project
+                proj_total = project_stats.get(project, {}).get('total', 0)
+                proj_passed = project_stats.get(project, {}).get('passed', 0)
+                # Calculate total failures as: Total Tests - Total Pass
+                proj_failed = proj_total - proj_passed
+                
+                report_lines.append(f"  - {project}: Total Tests: {proj_total}, Passed: {proj_passed}, "
+                                  f"Failed: {proj_failed}, {project_test_count} unique test failures "
                                   f"(New: {project_new}, Continuous: {project_continuous}, Intermittent: {project_intermittent})")
         report_lines.append("")
         
         # Add project summary table
         report_lines.append("### Project Summary Table")
         report_lines.append("")
-        report_lines.append("| Project | Total Failures | New | Continuous | Intermittent |")
-        report_lines.append("|---------|----------------|-----|------------|--------------|")
+        report_lines.append("| Project | Total Tests | Total Pass | Total Failures | New | Continuous | Intermittent |")
+        report_lines.append("|---------|-------------|------------|----------------|-----|------------|--------------|")
+        
+        # Calculate totals across all projects
+        all_projects_total_tests = 0
+        all_projects_total_pass = 0
+        all_projects_total_fail = 0
+        
         for project in sorted(test_analysis.keys()):
             project_test_count = sum(len(tests) for tests in test_analysis[project].values())
             if project_test_count > 0:
@@ -1079,8 +1181,19 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                     if test_info["is_continuous"] and not test_info.get("is_new_failure", False)
                 )
                 project_intermittent = project_test_count - project_new - project_continuous
-                report_lines.append(f"| {project} | {project_test_count} | {project_new} | {project_continuous} | {project_intermittent} |")
-        report_lines.append(f"| **TOTAL** | **{total_tests_with_failures}** | **{total_new_tests}** | **{total_continuous_tests}** | **{total_intermittent_tests}** |")
+                
+                # Get total tests and passed tests for this project
+                proj_total = project_stats.get(project, {}).get('total', 0)
+                proj_passed = project_stats.get(project, {}).get('passed', 0)
+                # Calculate total failures as: Total Tests - Total Pass
+                proj_failed = proj_total - proj_passed
+                
+                all_projects_total_tests += proj_total
+                all_projects_total_pass += proj_passed
+                all_projects_total_fail += proj_failed
+                
+                report_lines.append(f"| {project} | {proj_total} | {proj_passed} | {proj_failed} | {project_new} | {project_continuous} | {project_intermittent} |")
+        report_lines.append(f"| **TOTAL** | **{all_projects_total_tests}** | **{all_projects_total_pass}** | **{all_projects_total_fail}** | **{total_new_tests}** | **{total_continuous_tests}** | **{total_intermittent_tests}** |")
         report_lines.append("")
     
     # Project Failure Trends - Graphs
