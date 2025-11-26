@@ -275,6 +275,7 @@ jobs:
   full-suite:
     name: ${{ matrix.name }}
     needs: [validation]
+    if: success() || failure()
     runs-on:
       group: CICD 
     environment: VSTB_HOST
