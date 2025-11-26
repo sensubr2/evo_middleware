@@ -1,3 +1,4 @@
+
 /******************************************************************************
 *           Copyright (c) 2006       : NDS - News Digital Systems             *
 *                                                                             *
@@ -1296,4 +1297,5 @@ static void handleGroupEventNotification(_in_ LOCATOR *locator)
         notifyGroupEventCancel(locator);
     }
 }
+
 
