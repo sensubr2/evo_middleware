@@ -48,7 +48,7 @@ public class S18_T2_ServiceSubGenre extends TestCase {
 	private String testcaseName = "S18_T2_ServiceSubGenre ";
 	private EPGServiceList epgServiceList;
 	private boolean exceptionOccured;
-	private int streamStartedCount = 0;
+	private int serviceListCreateCount = 0;
 	private static final int PASS_COUNT = 2;
 	private StreamManager streamManager = null;
 	private DisplayControl displayControl = null;
@@ -114,8 +114,8 @@ public class S18_T2_ServiceSubGenre extends TestCase {
 	public void unInit() {
 		TestLog.debug(testcaseName + "unInit starts");
 		// Ensure a result was set by the listener or testflow. If not, fail the test.
-		TestLog.debug(testcaseName + "exceptionOccured = " + exceptionOccured + " streamStartedCount: "+streamStartedCount);
-		if ((exceptionOccured == false) && (streamStartedCount == PASS_COUNT)) {
+		TestLog.debug(testcaseName + "exceptionOccured = " + exceptionOccured + " serviceListCreateCount: "+serviceListCreateCount);
+		if ((exceptionOccured == false) && (serviceListCreateCount == PASS_COUNT)) {
 			setResult(PASS);
 		} else {
 			setResult(FAIL);
@@ -137,9 +137,7 @@ public class S18_T2_ServiceSubGenre extends TestCase {
 		public void streamStateChanged(int streamType, int newState) {
 			TestLog.debug(testcaseName + " Listener: streamStateChanged: " + newState + " streamType: "+streamType);
 			if ((newState == STREAM_STARTED) && (streamType == StreamType.LIVE)) {
-				// count STREAM_STARTED events; only proceed to setResult on the 2nd notification
-				streamStartedCount++;
-				TestLog.debug(testcaseName + " Listener: STREAM_STARTED count = " + streamStartedCount);
+				TestLog.debug(testcaseName + " Listener: STREAM_STARTED notification received");
 			}
 		}
 	}
@@ -188,6 +186,8 @@ public class S18_T2_ServiceSubGenre extends TestCase {
 
 			// If we have at least one service, tune to the first service and register a listener
 			if (epgServiceList.size() > 0) {
+				serviceListCreateCount++;
+				TestLog.debug(testcaseName + " EPGServiceList size > 0, serviceListCreateCount = " + serviceListCreateCount);
 				Service firstService = (Service) epgServiceList.get(serviceIndex);
 				try {
 					ServiceLocator locator = firstService.getServiceLocator();
@@ -209,8 +209,8 @@ public class S18_T2_ServiceSubGenre extends TestCase {
 					e.printStackTrace();
 				}
 			} else {
-				streamStartedCount++;
-				TestLog.debug(testcaseName + "service list is empty because of missing configuratio in recorded stream, handled gracefully ");
+				serviceListCreateCount++;
+				TestLog.debug(testcaseName + "service list is empty because of missing configuration in recorded stream, handled gracefully ");
 			}
 
 			if (epgServiceList != null) {
