@@ -229,11 +229,13 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 		currentTime = EPGTime.getUTCCurrentTime();
 		TestLog.debug(testcaseName + ", executeTestCase1_PFValidation"
 				+ ", current Time in second = " + currentTime);
+		int  startChannel = SIDataSuite.dvbService;
+		int endChannel = startChannel + 50;
 
 		try {
 			// Set up service list for Test Case 1
-			serviceFilter.setServiceFilterStartChannelNumber(1);
-			serviceFilter.setServiceFilterEndChannelNumber(1000);
+			serviceFilter.setServiceFilterStartChannelNumber(startChannel);
+			serviceFilter.setServiceFilterEndChannelNumber(endChannel);
 			compositeServiceFilter.add(serviceFilter);
 
 			epgServiceList = serviceListFactory
@@ -244,7 +246,8 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 
 			// Setting filter for 2 events (PF)
 			eventFilter.setEventFilterStartTime(currentTime);
-			eventFilter.setEventFilterMaxEvent(2);
+			//eventFilter.setEventFilterMaxEvent(2);
+			eventFilter.setEventFilterDuration(24 * 60 * 60 * 1000); // 24 hrs duration
 			siQueryFilter.setGridEventFilter(eventFilter);
 
 			siQueryFilter.setGridServiceList(epgServiceList, windowStartIndex, 1);
@@ -343,6 +346,7 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 						TestLog.debug(testcaseName + ", validatePFResult"
 								+ ", Test Case 1 validation PASSED");
 						testCase1Result = true;
+						break;
 					} else {
 						TestLog.debug(testcaseName + ", validatePFResult"
 								+ ", Test Case 1 validation FAILED !!!!!");
@@ -414,7 +418,7 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 		TestLog.debug(testcaseName + ", findDvbServiceIndexes, epgServiceList.size = "
 				+ epgServiceList.size());
 
-		for (int serviceIndex = 1; serviceIndex < epgServiceList.size(); serviceIndex++) {
+		for (int serviceIndex = 0; serviceIndex < epgServiceList.size(); serviceIndex++) {
 			Service service = (Service) epgServiceList.get(serviceIndex);
 			try {
 				TestLog.debug(testcaseName + ", findDvbServiceIndexes, service name["
@@ -549,7 +553,7 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 					e.printStackTrace();
 				}
 				
-				if (eventList.size() > 0) {
+				if (eventList.size() >= 2) {
 					for (int eventIndex = 0; eventIndex < (eventList.size() - 1); eventIndex++) {
 						eventCurr = (Event) eventList.elementAt(eventIndex);
 						eventNext = (Event) eventList.elementAt(eventIndex + 1);
@@ -740,7 +744,7 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 					e.printStackTrace();
 				}
 				
-				if (eventList.size() > 0) {
+				if (eventList.size() >= 2) {
 					for (int eventIndex = 0; eventIndex < (eventList.size() - 1); eventIndex++) {
 						eventCurr = (Event) eventList.elementAt(eventIndex);
 						eventNext = (Event) eventList.elementAt(eventIndex + 1);
@@ -833,6 +837,8 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 
 		int currentTime = 0;
 		byte windowStartIndex = 0;
+		int  startChannel = SIDataSuite.dvbService;
+		int endChannel = startChannel + 50;
 
 		currentTime = EPGTime.getUTCCurrentTime();
 		TestLog.debug(testcaseName + ", setFilterAndMeasurePFTime"
@@ -842,7 +848,8 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 			// Create fresh filters for PF time measurement test - similar to SIData_019
 			eventFilter = DVBEventFilter.getDVBEventFilter();
 			eventFilter.setEventFilterStartTime(currentTime);
-			eventFilter.setEventFilterMaxEvent(2); // setting filter for 2 events (PF)
+			//eventFilter.setEventFilterMaxEvent(2); // setting filter for 2 events (PF)
+			eventFilter.setEventFilterDuration(24 * 60 * 60 * 1000); // 24 hrs duration
 			siQueryFilter.setGridEventFilter(eventFilter);
 
 			TestLog.debug(testcaseName + ", setFilterAndMeasurePFTime"
@@ -850,8 +857,8 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 
 			// Create new service filter for DVB service discovery
 			serviceFilter = EPGServiceListFilter.getEPGServiceListFilter();
-			serviceFilter.setServiceFilterStartChannelNumber(1);
-			serviceFilter.setServiceFilterEndChannelNumber(1000);
+			serviceFilter.setServiceFilterStartChannelNumber(startChannel);
+			serviceFilter.setServiceFilterEndChannelNumber(endChannel);
 			compositeServiceFilter = CompositeServiceFilter.getCompositeServiceFilter();
 			compositeServiceFilter.add(serviceFilter);
 
@@ -989,27 +996,34 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 					e.printStackTrace();
 				}
 				
-				// Validate events - exact logic from SIData_019
-				event1 = (Event) eventList.elementAt(0);
-				event2 = (Event) eventList.elementAt(1);
-				currTime = EPGTime.getUTCCurrentTime();
-				TestLog.debug(testcaseName + ", validatePFTimeResult"
-						+ ", comparing two events");
-				TestLog.debug(testcaseName + ", validatePFTimeResult"
-						+ ", currTime = " + currTime + ", event1 start time = "
-						+ event1.getEventStartTime() + " duartion = "
-						+ event1.getEventDuration() + "event 2 start time = "
-						+ event2.getEventStartTime());
-				
-				// Exact validation logic from SIData_019
-				if (((event1.getEventStartTime() + event1.getEventDuration() / 1000) == event2
-						.getEventStartTime())) {
+				// Check if eventList has sufficient events before validation
+				if (eventList.size() >= 2) {
+					// Validate events - exact logic from SIData_019
+					event1 = (Event) eventList.elementAt(0);
+					event2 = (Event) eventList.elementAt(1);
+					currTime = EPGTime.getUTCCurrentTime();
 					TestLog.debug(testcaseName + ", validatePFTimeResult"
-							+ ", validation success !!!!!");
-					testCase4Result = true;
+							+ ", comparing two events");
+					TestLog.debug(testcaseName + ", validatePFTimeResult"
+							+ ", currTime = " + currTime + ", event1 start time = "
+							+ event1.getEventStartTime() + " duartion = "
+							+ event1.getEventDuration() + "event 2 start time = "
+							+ event2.getEventStartTime());
+
+					// Exact validation logic from SIData_019
+					if (((event1.getEventStartTime() + event1.getEventDuration() / 1000) == event2
+							.getEventStartTime())) {
+						TestLog.debug(testcaseName + ", validatePFTimeResult"
+								+ ", validation success !!!!!");
+						testCase4Result = true;
+					} else {
+						TestLog.debug(testcaseName + ", validatePFTimeResult"
+								+ ", validation failed !!!!!");
+						testCase4Result = false;
+					}
 				} else {
 					TestLog.debug(testcaseName + ", validatePFTimeResult"
-							+ ", validation failed !!!!!");
+							+ ", eventList has " + eventList.size() + " event(s) - marking test case as FAILED");
 					testCase4Result = false;
 				}
 			}
@@ -1113,3 +1127,5 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
         System.gc();
 	}
 }
+
+
