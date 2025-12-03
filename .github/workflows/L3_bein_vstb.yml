@@ -71,6 +71,8 @@ jobs:
 
           FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
 
+          sudo chown -R evogen:eng "$FILE_PATH"
+
           if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
             SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
           else
@@ -318,6 +320,7 @@ jobs:
         run: |
           FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}/${{ matrix.name }}"
           sudo -u evogen mkdir -p "$FILE_PATH"
+          sudo chown -R evogen:eng "$FILE_PATH"
           find . -maxdepth 1 -type f -name "*.${{ matrix.target }}*.tar.gz" -exec sudo -u evogen tar -xzf {} -C "$FILE_PATH" \;
 
       - name: Run Test
