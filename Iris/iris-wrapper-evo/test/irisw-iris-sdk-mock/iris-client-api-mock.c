@@ -52,7 +52,7 @@ IRIS_CLIENT_API_STATUS IRIS_CLIENT_API_ShutdownSDK(void)
 
 IRIS_CLIENT_API_STATUS IRIS_CLIENT_API_GetDiagnosticsInfo(_in_ E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE diag_info_type,
                                                             _in_ uint32_t diag_buffer_len,
-                                                            _in_out_ char* p_diag_buffer)
+                                                            _out_ char* p_diag_buffer)
 {
     return IRIS_CLIENT_API_STATUS_OK;
 }

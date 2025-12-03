@@ -59,6 +59,9 @@ void IRIS_IMPL_TEST_SYSCFG_MOCK_SetLiveOpMode(const char* p_op_mode_str);
 
 void IRIS_IMPL_TEST_SYSCFG_MOCK_SteadyStateTimerValue (uint32_t steady_state_timer_val);
 
+void IRIS_IMPL_TEST_SYSCFG_MOCK_SetDefaultTenantId(bool value,char *tenantid);
+
+void IRIS_IMPL_TEST_SYSCFG_MOCK_SetDefaultDisableIrisService(bool value);
 #ifdef __cplusplus
 }
 #endif

@@ -166,8 +166,12 @@ extract_version() {
 IRIS_PLUGIN_VERSION=$(extract_version "${CONFIG_KEY[iris_plugin_tag]}")
 IRIS_CLIENT_SDK_VERSION=$(extract_version "${CONFIG_KEY[iris_client_sdk_tag]}")
 
-# Generate combined version string
-COMBINED_VERSION="ICL_${IRIS_CLIENT_SDK_VERSION}_IPL_${IRIS_PLUGIN_VERSION}"
+# Check IRIS_HYBRID_MODE is set to "used"
+if [ "$IRIS_HYBRID_MODE" = "used" ]; then
+    COMBINED_VERSION="IP_ICL_${IRIS_CLIENT_SDK_VERSION}_IPL_${IRIS_PLUGIN_VERSION}"
+else
+    COMBINED_VERSION="ICL_${IRIS_CLIENT_SDK_VERSION}_IPL_${IRIS_PLUGIN_VERSION}"
+fi
 
 REL_SDK_TAG="${RELEASE_TYPE}/${CUSTOMER}/${TARGET}/$COMBINED_VERSION"
 echo "REL_SDK_TAG :  $REL_SDK_TAG"

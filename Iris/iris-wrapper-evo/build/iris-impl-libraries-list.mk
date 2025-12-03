@@ -51,6 +51,10 @@ COMPONENT_SOURCE_LIBRARIES += iris-mpl-event
 # To provide stub for iris-impl internal API
 COMPONENT_SOURCE_LIBRARIES += iris-mpl-internal-api-stub
 
+ifeq ($(strip $(IRIS_IP_SUPPORT)), used)
+COMPONENT_SOURCE_LIBRARIES += iris-mpl-ip
+endif
+
 ifeq ($(strip $(IRIS_TEST_FRAMEWORK_INC_PRESENT)), true)
 # If iris-test-framework header is present in IRIS library release, then
 # we enable 'iris-test-framework' which will provide implementation of

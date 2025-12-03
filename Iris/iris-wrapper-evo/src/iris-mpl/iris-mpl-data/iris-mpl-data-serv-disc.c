@@ -60,6 +60,7 @@
 #include "memman_api.h"
 #include "apidbm.h"
 #include "apisienq.h"
+#include "iris-impl-util-log.h"
 
 /* ========================================================================= */
 /*                            TYPEDEFS AND MACROS                            */
@@ -82,7 +83,7 @@
 
 #define DEFAULT_SIZE_TRANSPONDER_LIST  32
 #define DEFAULT_SIZE_SERVICE_LIST 30
-
+#define IRIS_DEFAULT_KWORD_LENGTH 100
 #define TABLE_ID_AND_SECTION_LENGTH_BYTES     (3)
 
 #define MAX_SERVICE_IDS                    (30)
@@ -90,6 +91,14 @@
 #define TABLE_ID_AND_SECTION_LENGTH_BYTES     (3)
 
 #define SCD_EXTENSION_DESCRIPTOR              (0xD1)
+#define LINKAGE_DESCRIPTOR_TAG                (0x4A)
+#define TENANTID_LINKAGE_TYPE                 (0xAA)
+#define IRIS_NETWORK_DESC_LOOP_LENGTH_BITS    (68) /*Network descriptors length is from 9th byte half*/
+#define IRIS_NETWORK_DESC_START_BYTE           10
+#define IRIS_MILLI_IN_SECONDS                 (1000)
+
+#undef IRIS_IMPL_LOG_ACTIVE_SEGID
+#define IRIS_IMPL_LOG_ACTIVE_SEGID  g_IRIS_IMPL_logging_id
 
 typedef uintptr_t IRIS_MPL_DATA_CONFIG_HANDLE;
 
@@ -106,6 +115,32 @@ typedef struct
     uint16_t end_of_descriptor;
 } IRIS_MPL_DESCRIPTOR_HEAD;
 
+#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
+typedef enum IRIS_MPL_TENANT_TYPES_
+{
+    IRIS_MPL_TENANT_TYPE_DEVELOPEMENT,
+    IRIS_MPL_TENANT_TYPE_INTEGRATION,
+    IRIS_MPL_TENANT_TYPE_PRODUCTION,
+    IRIS_MPL_TENANT_TYPE_LAST
+}IRIS_MPL_TENANT_TYPE;
+
+typedef struct IRIS_MPL_TENANT_INFO_
+{
+    char tenant_id[IRIS_IMPL_MAX_TENANT_NAME_LEN];
+    char tenant_end_url[IRIS_IMPL_MAX_ENDPOINT_URL_LEN];
+}IRIS_MPL_TENANT_INFO;
+
+static IRIS_MPL_TENANT_INFO f_tenant_info[IRIS_MPL_TENANT_TYPE_LAST];
+static bool f_is_default_tenant_enabled;
+static char f_user_agent_id[IRIS_IMPL_MAX_USER_AGENT_ID_LEN];
+static TIMER_HANDLE f_nit_wait_timer_handle=TIMER_HANDLE_INVALID;
+static uint32_t f_nit_wait_time=IRIS_IMPL_DEFAULT_NIT_WAIT_TIME;
+#ifdef IRIS_SDK_TENANT_SIMULATOR
+char f_simulator_tenant_id[IRIS_IMPL_MAX_TENANT_NAME_LEN];
+char f_simulator_end_url[IRIS_IMPL_MAX_ENDPOINT_URL_LEN];
+#endif
+#endif
+
 OS_EVENT* f_acquire_sem;
 OS_EVENT* f_shadow_sem;
 OS_EVENT* f_callback_sem;
@@ -114,7 +149,6 @@ OS_EVENT* f_callback_sem;
 static uint32_t f_nit_update_count = 0;
 static IRIS_MPL_LISTENER f_nit_listener_callback = NULL;
 static IRIS_MPL_NIT_UPDATE_LISTENER f_iris_mpl_nit_listener = NULL;
-
 /* buffer to hold all the NIT sections */
 static uint8_t      *f_nit_data_buffer = NULL;
 static uint16_t     f_num_of_nit_sections = 0;
@@ -137,8 +171,16 @@ static IRIS_MPL_SERVICE_REF      f_service_ref_list[MAX_SERVICE_IDS] = {{0}};
 /* shadow copy of  f_service_ref_list */
 static IRIS_MPL_SERVICE_REF      *f_shadow_service_ref_list = NULL;
 
+#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
+static IRIS_TENANT_LISTENER f_tenantid_listener_callback = NULL;
+static char f_tenant_id[IRIS_IMPL_MAX_TENANT_NAME_LEN];
+static char f_NIT_shadow_tenant_id[IRIS_IMPL_MAX_TENANT_NAME_LEN];
+/*Update tenant id is retrived from NIT(True) or using default(false)*/
+static bool f_isTenantFromNIT = false;
+static bool f_is_endpoint_url_available=TRUE;
+static char f_default_endpointURL[]="https://client-discovery-apb.iris.synamedia.com/<tenantId>/discovery.json";
 
-
+#endif
 /* ========================================================================= */
 /*                       LOCAL FUNCTIONS PROTOTYPES                          */
 /* ========================================================================= */
@@ -176,6 +218,17 @@ static void IRIS_MPL_DATA_NIT_NQ_ExtractDescriptorHeader(uint8_t *section,
                                               uint16_t *bits_processed,
                                               IRIS_MPL_DESCRIPTOR_HEAD *desc);
 
+#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
+static void IRIS_MPL_DATA_NIT_NQ_ExtractTenantID(uint8_t *section,char *p_tenant_id);
+static char * IRIS_MPL_DATA_GetTenantTypeString(IRIS_MPL_TENANT_TYPE tenant_type);
+static char * IRIS_MPL_DATA_GetPrefixKwordFromTenantType(IRIS_MPL_TENANT_TYPE tenant_type);
+static void IRIS_MPL_ParseAndDetectTenantIdChange(void);
+static IRIS_MPL_TENANT_TYPE IRIS_MPL_GetTenantTypeForNIT_TenantId(char *p_tenant_id);
+static void IRIS_MPL_Set_NIT_WaitTimer(void);
+static void IRIS_MPL_Cancel_NIT_WaitTimer(void);
+static void IRIS_MPL_NIT_Wait_Timer_CB(TIMER_HANDLE timer_handle,
+                                       void *p_user_data);
+#endif
 /* ========================================================================= */
 /*                         IRIS-DATA API FUNCTIONS                        */
 /* ========================================================================= */
@@ -294,27 +347,34 @@ static IRIS_IMPL_STATUS IRIS_MPL_DATA_ReadConfigAndCreateMemoryPool(void)
     SYSTEMCONFIG_HANDLE     file_handle = SYSTEMCONFIG_HANDLE_INVALID;
     uint32_t                initial_size = 0U;
     uint32_t                chunk_size = 0U;
+#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
+    uint32_t tenant_str_buf_len = IRIS_IMPL_MAX_TENANT_NAME_LEN;
+    uint32_t endpoint_str_buf_len = IRIS_IMPL_MAX_ENDPOINT_URL_LEN;
+    uint32_t useragent_str_buf_len = IRIS_IMPL_MAX_USER_AGENT_ID_LEN;
+    IRIS_MPL_TENANT_TYPE tenant_type;
+    char keyword_buff[IRIS_DEFAULT_KWORD_LENGTH];
+#endif
 
     IRIS_LOG_FN_ENTRY("IRIS_MPL_DATA_ReadConfigAndCreateMemoryPool");
 
     /* Open config file */
-    if(!SYSTEM_STATUS_IS_OK(SYSTEMCONFIG_OpenFile(IRIS_MPL_CONFIG_FILENAME, &file_handle)))
+    if(!SYSTEM_STATUS_IS_OK(status = SYSTEMCONFIG_OpenFile(IRIS_MPL_CONFIG_FILENAME, &file_handle)))
     {
         IRIS_LOG_FATAL(("SYSTEMCONFIG_OpenFile() failed 0x%08X", status));
         status = IRIS_IMPL_STATUS_FAILED;
     }
     else if(!SYSTEM_STATUS_IS_OK(SYSTEMCONFIG_GetIntegerValue(file_handle,
-                                                                           IRIS_MPL_POOL_DATA,
-                                                                           IRIS_MPL_POOL_SIZE,
-                                                                           &initial_size)))
+                                                              IRIS_MPL_POOL_DATA,
+                                                              IRIS_MPL_POOL_SIZE,
+                                                              &initial_size)))
     {
         IRIS_LOG_ERROR(("SYSTEMCONFIG_GetIntegerValue() failed 0x%08X", status));
         status = IRIS_IMPL_STATUS_FAILED;
     }
     else if(!SYSTEM_STATUS_IS_OK(SYSTEMCONFIG_GetIntegerValue(file_handle,
-                                                                           IRIS_MPL_POOL_DATA,
-                                                                           IRIS_MPL_POOL_CHUNK_SIZE,
-                                                                           &chunk_size)))
+                                                              IRIS_MPL_POOL_DATA,
+                                                              IRIS_MPL_POOL_CHUNK_SIZE,
+                                                              &chunk_size)))
     {
         IRIS_LOG_ERROR(("SYSTEMCONFIG_GetIntegerValue() failed 0x%08X", status));
         status = IRIS_IMPL_STATUS_FAILED;
@@ -323,7 +383,121 @@ static IRIS_IMPL_STATUS IRIS_MPL_DATA_ReadConfigAndCreateMemoryPool(void)
     {
         IRIS_LOG_ERROR(("IRIS_IMPL_UTIL_MEM_CreatePool failed %u", status ));
     }
+#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
+    else if(!SYSTEM_STATUS_IS_OK(SYSTEMCONFIG_GetIntegerValue(file_handle,
+                                                              "IP",
+                                                              "NIT_WAIT_TIMEOUT",
+                                                              &f_nit_wait_time)))
+    {
+        IRIS_LOG_ERROR(("SYSTEMCONFIG_GetIntegerValue() failed 0x%08X", status));
+        status = IRIS_IMPL_STATUS_FAILED;
+    }
+    else if(!SYSTEM_STATUS_IS_OK((status = SYSTEMCONFIG_GetBooleanValue(
+                                                                        file_handle,
+                                                                        "IP",
+                                                                        "USE_DEFAULT_TENANTID",
+                                                                        &f_is_default_tenant_enabled))))
+    {
+        IRIS_LOG_ERROR(("SYSTEMCONFIG_GetBooleanValue(USE_DEFAULT_TENANTID) failed 0x%08X", status));
+        status = IRIS_IMPL_STATUS_FAILED;
+    }
+    else if(!SYSTEM_STATUS_IS_OK((status = SYSTEMCONFIG_GetStringValue(
+                                                                        file_handle,
+                                                                        "IP",
+                                                                        "USERAGENTID",
+                                                                        &useragent_str_buf_len,
+                                                                        f_user_agent_id))))
+    {
+        IRIS_LOG_ERROR(("SYSTEMCONFIG_GetStringValue(USERAGENTID) failed 0x%08X", status));
+        status = IRIS_IMPL_STATUS_FAILED;
+    }
+    else
+    {
+        for(tenant_type=IRIS_MPL_TENANT_TYPE_DEVELOPEMENT;tenant_type<IRIS_MPL_TENANT_TYPE_LAST;++tenant_type)
+        {
+            tenant_str_buf_len = IRIS_IMPL_MAX_TENANT_NAME_LEN;
+            endpoint_str_buf_len = IRIS_IMPL_MAX_ENDPOINT_URL_LEN;
 
+            sprintf(keyword_buff,"%s_%s",IRIS_MPL_DATA_GetPrefixKwordFromTenantType(tenant_type),"TENANTID");
+
+            if(!SYSTEM_STATUS_IS_OK((status = SYSTEMCONFIG_GetStringValue(file_handle,
+                                                           IRIS_MPL_DATA_GetTenantTypeString(tenant_type),
+                                                           keyword_buff,
+                                                           &tenant_str_buf_len,
+                                                           f_tenant_info[tenant_type].tenant_id))))
+            {
+                IRIS_LOG_ERROR(("SYSTEMCONFIG_GetStringValue(%s) from Section %s "
+                                 "FAILED, status 0x%08X","TENANTID"
+                                 ,IRIS_MPL_DATA_GetTenantTypeString(tenant_type)
+                                 , status));
+                status = IRIS_IMPL_STATUS_FAILED;
+                break;
+            }
+
+            sprintf(keyword_buff,"%s_%s",IRIS_MPL_DATA_GetPrefixKwordFromTenantType(tenant_type),"ENDPOINT_URL");
+
+            if(!SYSTEM_STATUS_IS_OK((status = SYSTEMCONFIG_GetStringValue(file_handle,
+                                               IRIS_MPL_DATA_GetTenantTypeString(tenant_type),
+                                               keyword_buff,
+                                               &endpoint_str_buf_len,
+                                               f_tenant_info[tenant_type].tenant_end_url))))
+            {
+                IRIS_LOG_ERROR(("SYSTEMCONFIG_GetStringValue(%s) from Section %s "
+                                 "FAILED, status 0x%08X","ENDPOINT_URL"
+                                 ,IRIS_MPL_DATA_GetTenantTypeString(tenant_type)
+                                 , status));
+                status = IRIS_IMPL_STATUS_FAILED;
+                f_is_endpoint_url_available = FALSE;
+                break;
+            }
+            IRIS_LOG_MIL((" %s[TENANTID:%s ENDPOINT_URL:%s]",IRIS_MPL_DATA_GetTenantTypeString(tenant_type),
+            f_tenant_info[tenant_type].tenant_id,f_tenant_info[tenant_type].tenant_end_url));
+        }
+
+#ifdef IRIS_SDK_TENANT_SIMULATOR
+
+        tenant_str_buf_len = IRIS_IMPL_MAX_TENANT_NAME_LEN;
+
+        if(!SYSTEM_STATUS_IS_OK((status = SYSTEMCONFIG_GetStringValue(file_handle,
+                                                       "SIMULATION_TENANT",
+                                                       "SIM_TENANTID",
+                                                       &tenant_str_buf_len,
+                                                       f_simulator_tenant_id))))
+        {
+            IRIS_LOG_ERROR(("SYSTEMCONFIG_GetStringValue(%s) from Section %s "
+                             "FAILED, status 0x%08X","SIM_TENANTID"
+                             ,"SIMULATION_TENANT"
+                             , status));
+            status = IRIS_IMPL_STATUS_FAILED;
+        }
+
+        endpoint_str_buf_len = IRIS_IMPL_MAX_ENDPOINT_URL_LEN;
+
+        if(!SYSTEM_STATUS_IS_OK((status = SYSTEMCONFIG_GetStringValue(file_handle,
+                                           "SIMULATION_TENANT",
+                                           "SIM_ENDPOINT_URL",
+                                           &endpoint_str_buf_len,
+                                           f_simulator_end_url))))
+        {
+            IRIS_LOG_ERROR(("SYSTEMCONFIG_GetStringValue(%s) from Section %s "
+                             "FAILED, status 0x%08X","ENDPOINT_URL"
+                             ,"SIMULATION_TENANT"
+                             , status));
+            status = IRIS_IMPL_STATUS_FAILED;
+        }
+        /*For simulator tenant not processing NIT
+         *So setting default tenant enabled to true
+         */
+        f_is_default_tenant_enabled = TRUE;
+        IRIS_LOG_MIL((" %s[TENANTID:%s ENDPOINT_URL:%s]","SIMULATION_TENANT",
+        f_simulator_tenant_id,f_simulator_end_url));
+#endif
+    }
+
+    IRIS_LOG_MIL(("USE_DEFAULT_TENANTID:%u USERAGENTID:%s NIT_WAIT_TIMEOUT:%u",
+        f_is_default_tenant_enabled,f_user_agent_id,f_nit_wait_time));
+
+#endif
     /* Close the file */
     if(file_handle != SYSTEMCONFIG_HANDLE_INVALID)
     {
@@ -374,7 +548,13 @@ IRIS_IMPL_STATUS IRIS_MPL_DATA_SCDDiscovery_Term(void)
         IRIS_MPL_SI_FREE(f_scd_service_ids_list);
         f_scd_service_ids_list = NULL;
     }
-
+#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
+    if (TIMER_HANDLE_INVALID != f_nit_wait_timer_handle)
+    {
+        IRIS_MPL_Cancel_NIT_WaitTimer();
+    }
+#endif
+    f_nit_update_count = 0;
     status = IRIS_IMPL_UTIL_MEM_DestroyPool(f_si_poolHandle);
     if( status != IRIS_IMPL_STATUS_OK )
     {
@@ -911,7 +1091,6 @@ static IRIS_IMPL_STATUS IRIS_MPL_DATA_ParseNITDescriptor(void)
     uint16_t num_of_sections_count = 0;
     uint16_t sections_index = 0;
     UBYTE os_err = 0;
-
     IRIS_LOG_FN_ENTRY("IRIS_MPL_DATA_ParseNITDescriptor");
 
     OSSemPend(f_acquire_sem, OS_NO_TIMEOUT, &os_err);
@@ -927,9 +1106,15 @@ static IRIS_IMPL_STATUS IRIS_MPL_DATA_ParseNITDescriptor(void)
     {
         IRIS_MPL_DATA_NIT_NQ_ExtractSectionLength(f_nit_data_buffer + sections_index, &section_length);
 
+#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
+        /*If default tenant id is enabled then no need to fetch it from NIT*/
+        if(!f_is_default_tenant_enabled)
+        {
+            IRIS_MPL_DATA_NIT_NQ_ExtractTenantID(f_nit_data_buffer + sections_index,f_NIT_shadow_tenant_id);
+        }
+#endif
         IRIS_MPL_DATA_NIT_NQ_ExtractSCDServiceReferences(f_nit_data_buffer + sections_index,
                                                      &f_service_ref_list, &f_service_ref_list_count);
-
         section_length += TABLE_ID_AND_SECTION_LENGTH_BYTES;
         sections_index += section_length;
         ++num_of_sections_count;
@@ -1019,6 +1204,8 @@ static IRIS_IMPL_STATUS IRIS_MPL_DATA_StoreSCDDescriptor(void)
     }
     else
     {
+        /*In NEW NIT D1 is removed so notify*/
+        IRIS_MPL_PROBE_D1_DATA(f_nit_update_count,0, NULL);
         IRIS_LOG_ERROR(("No SCD services found in the NIT descriptors"));
     }
 
@@ -1042,7 +1229,6 @@ static IRIS_IMPL_STATUS IRIS_MPL_DATA_StoreSCDDescriptor(void)
 IRIS_IMPL_STATUS  IRIS_MPL_DATA_DISC_NITEventHandlings(void)
 {
     IRIS_IMPL_STATUS status  = IRIS_IMPL_STATUS_OK;
-
     IRIS_LOG_FN_ENTRY("IRIS_IMPL_SCD_DISC_NITEventHandlings");
 
     f_nit_update_count++;
@@ -1069,7 +1255,18 @@ IRIS_IMPL_STATUS  IRIS_MPL_DATA_DISC_NITEventHandlings(void)
         {
             f_iris_mpl_nit_listener();
         }
-        status = IRIS_IMPL_STATUS_OK;
+        status  = IRIS_IMPL_STATUS_OK;
+#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
+        /*If default tenantid is not enabled then compare and notify listener if there is any change in tenantid*/
+        if(!f_is_default_tenant_enabled)
+        {
+            IRIS_MPL_ParseAndDetectTenantIdChange();
+        }
+        else
+        {
+            f_isTenantFromNIT = FALSE;
+        }
+#endif
     }
 
     IRIS_LOG_FN_EXIT(IRIS_IMPL_STATUS_OK);
@@ -1077,6 +1274,28 @@ IRIS_IMPL_STATUS  IRIS_MPL_DATA_DISC_NITEventHandlings(void)
     return status;
 }
 
+/*******************************************************************************
+ *
+ *  Function Name : IRIS_MPL_DATA_IsTenatIDRetFrmNIT
+ *  Description   : This function retrieves tenant id retrieved from default tenant config
+ *                      or value retrieved from NIT
+ *
+ *  Parameters    : no
+ *
+ *  Returns       : If true retrieved from NIT, False means from default config
+ *
+ ******************************************************************************/
+#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
+bool IRIS_MPL_DATA_IsTenatIDRetFrmNIT(void)
+{
+    IRIS_LOG_FN_ENTRY("IRIS_MPL_DATA_IsTenatIDRetFrmNIT");
+
+    IRIS_LOG_INFO(("f_isTenantFromNIT[%d]",f_isTenantFromNIT));
+
+    IRIS_LOG_FN_EXIT(0U);
+    return(f_isTenantFromNIT);
+}
+#endif/*ENABLE_IRIS_MPL_IP_SUPPORT*/
 /*****************************************************************************
  *  Function Name : IRIS_MPL_DATA_API_GetSCDServiceIdsListCount
  ****************************************************************************/
@@ -1254,7 +1473,22 @@ bool IRIS_MPL_DATA_API_IsSCDServiceAvailable (uint16_t original_network_id,
     return is_scd_found;
 }
 
+bool IRIS_MPL_DATA_API_IsSCDD1Available(void)
+{
+    bool is_scd_d1_avail=false;
+    UBYTE    os_err = 0;
 
+    OSSemPend(f_shadow_sem, OS_NO_TIMEOUT, &os_err);
+
+    if((f_shadow_service_ref_list != NULL) && (f_shadow_service_ref_list_count > 0))
+    {
+        is_scd_d1_avail = true;
+    }
+
+    (void)OSSemPost(f_shadow_sem);
+
+    return is_scd_d1_avail;
+}
 /*******************************************************************************
  *
  *  Function Name : IRIS_MPL_DATA_NIT_NQ_ExtractNITVersion
@@ -1495,4 +1729,464 @@ static void IRIS_MPL_DATA_NIT_NQ_ExtractSCDServiceReferences(   uint8_t *section
 
     return;
 }
+
+#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
+/*******************************************************************************
+ *
+ *  Function Name : IRIS_IMPL_GetTenantID
+ *  Description   : This function retrieves tenant id based on default tenant config
+ *                  if config means returns default value otherwise value from NIT
+ *
+ *  Parameters    : [out]p_tenant_id valid tenant id if success
+ *
+ *  Returns       : IRIS_IMPL_STATUS_OK if success, IRIS_IMPL_STATUS_FAILED is failure.
+ *
+ ******************************************************************************/
+IRIS_IMPL_STATUS IRIS_IMPL_GetTenantID(char *p_tenant_id)
+{
+    IRIS_IMPL_STATUS return_status=IRIS_IMPL_STATUS_OK;
+    int result = 0;
+
+#ifdef IRIS_SDK_TENANT_SIMULATOR
+    strcpy_s(p_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN,f_simulator_tenant_id);
+#else
+    if((EOK == strcmp_s(f_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN ,"", &result) && (result == 0)))
+    {
+        /*Tenant id is not valid give production tenant id by default*/
+        IRIS_LOG_WARN(("[TENANT]Tenant Id not valid So Providing Tenantid of Prod[%s:Tenantid:%s]"
+                ,IRIS_MPL_DATA_GetTenantTypeString(IRIS_MPL_TENANT_TYPE_PRODUCTION),
+                f_tenant_id));
+
+        strcpy_s(p_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN,f_tenant_info[IRIS_MPL_TENANT_TYPE_PRODUCTION].tenant_id);
+    }
+    else
+    {
+        strcpy_s(p_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN,f_tenant_id);
+    }
+#endif
+    return return_status;
+}
+
+/*******************************************************************************
+ *
+ *  Function Name  : IRIS_IMPL_GetEndPointURL
+ *  Description       : This function retrieves appropriate EndPoint URL based on the IRIS_SDK_TENANT
+ *                             set as part of the build
+ *
+ *  Parameters       : [out] valid p_endpoint_url on success.
+ *
+ *  Returns            : IRIS_IMPL_STATUS_OK if success, IRIS_IMPL_STATUS_FAILED is failure.
+ *
+ ******************************************************************************/
+IRIS_IMPL_STATUS IRIS_IMPL_GetEndPointURL(char *p_endpoint_url)
+{
+    IRIS_IMPL_STATUS return_status=IRIS_IMPL_STATUS_OK;
+    IRIS_MPL_TENANT_TYPE tenant_type=IRIS_MPL_TENANT_TYPE_LAST;
+
+#ifdef IRIS_SDK_TENANT_SIMULATOR
+    strcpy_s(p_endpoint_url,IRIS_IMPL_MAX_ENDPOINT_URL_LEN,f_simulator_end_url);
+#else
+    if (f_is_endpoint_url_available== TRUE)
+    {
+        tenant_type = IRIS_MPL_GetTenantTypeForNIT_TenantId(f_tenant_id);
+        if(tenant_type != IRIS_MPL_TENANT_TYPE_LAST)
+        {
+            IRIS_LOG_INFO(("[TENANT]Providing EndPointURL of [%s:Tenantid:%s URL:%s]"
+                    ,IRIS_MPL_DATA_GetTenantTypeString(tenant_type),
+                    f_tenant_id,
+                    f_tenant_info[tenant_type].tenant_end_url));
+            strcpy_s(p_endpoint_url,IRIS_IMPL_MAX_ENDPOINT_URL_LEN,f_tenant_info[tenant_type].tenant_end_url);
+        }
+        else
+        {
+            IRIS_LOG_WARN(("[TENANT]Tenant Id not matched with configured tenantid So Providing EndPointURL of Prod[%s:Tenantid:%s URL:%s]"
+                    ,IRIS_MPL_DATA_GetTenantTypeString(IRIS_MPL_TENANT_TYPE_PRODUCTION),
+                    f_tenant_id,
+                    f_tenant_info[IRIS_MPL_TENANT_TYPE_PRODUCTION].tenant_end_url));
+            strcpy_s(p_endpoint_url,IRIS_IMPL_MAX_ENDPOINT_URL_LEN,f_tenant_info[IRIS_MPL_TENANT_TYPE_PRODUCTION].tenant_end_url);
+        }
+    }
+    else
+    {
+        IRIS_LOG_MIL(("use default EndPoint URL:%s",f_default_endpointURL));
+        strcpy_s(p_endpoint_url,IRIS_IMPL_MAX_ENDPOINT_URL_LEN,f_default_endpointURL);
+    }
+#endif
+    return return_status;
+}
+
+/*******************************************************************************
+ *
+ *  Function Name  : IRIS_IMPL_GetUserAgentID
+ *  Description       : This function retrieves respective useragent id for the project
+ *
+ *  Parameters       : [out] valid p_useragent_id on success.
+ *
+ *  Returns            : IRIS_IMPL_STATUS_OK if success, IRIS_IMPL_STATUS_FAILED is failure.
+ *
+ ******************************************************************************/
+IRIS_IMPL_STATUS IRIS_IMPL_GetUserAgentID(char *p_useragent_id)
+{
+    IRIS_IMPL_STATUS return_status=IRIS_IMPL_STATUS_OK;
+
+    IRIS_LOG_MIL(("User Agent Id:%s",f_user_agent_id));
+
+    strcpy_s(p_useragent_id,IRIS_IMPL_MAX_USER_AGENT_ID_LEN,f_user_agent_id);
+
+    return return_status;
+}
+
+/*******************************************************************************
+ *
+ *  Function Name : IRIS_IMPL_parse_linkage_descriptor
+ *  Description   : This function parses Tenantid from Network descriptors loop
+ *
+ *  Parameters    : [in] data - pointer to the section
+ *                  [in] length - Length of Network Descriptors loop
+ *                  [out]p_tenant_id valid tenant id if success
+ *
+ *  Returns       : IRIS_IMPL_STATUS_OK if success, IRIS_IMPL_STATUS_FAILED is failure.
+ *
+ ******************************************************************************/
+static void IRIS_IMPL_parse_linkage_descriptor(uint8_t* data, size_t length,char *p_tenant_id)
+{
+    size_t offset = 0;
+
+    while (offset < length)
+    {
+
+        uint8_t descriptor_tag = data[offset];
+        uint8_t descriptor_length = data[offset + 1];
+        uint8_t tenant_id_length = 0;
+
+        if (descriptor_tag == LINKAGE_DESCRIPTOR_TAG)
+        {
+            uint8_t linkage_type = data[offset + 8];
+            if(linkage_type == TENANTID_LINKAGE_TYPE)
+            {
+                /*Finding the real tenant id length by subtracting desc length with eliminating length 
+                 *of Tsid(2Byte)/Onid(2Byte)/Service id(2Byte) and Linkage Type(1Byte)*/
+                tenant_id_length = descriptor_length- 7;
+                IRIS_LOG_INFO(("[TENANT]Tenantid Linkage Type found in LinkageDesc TenantidLen:%u",tenant_id_length));
+                if(tenant_id_length >0)
+                {
+                    memcpy_s(p_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN,&data[offset+9],tenant_id_length);
+                    p_tenant_id[tenant_id_length]='\0';
+                    /*Expecting only one tenantid in the networkdesc loop so breaking*/
+                    IRIS_LOG_INFO(("[TENANT]Tenantid in NIT is:%s",p_tenant_id));
+                    break;
+                }
+            }
+        }
+        offset += descriptor_length + 2; // Move to the next descriptor
+    }
+}
+
+
+/*******************************************************************************
+ *
+ *  Function Name : IRIS_MPL_DATA_NIT_NQ_ExtractTenantID
+ *  Description   : This function retrieves Networkdescriptor loop length and calls parsing linkage desc
+ *
+ *  Parameters    : [in] section - pointer to the section
+ *                  [out]p_tenant_id valid tenant id if success
+ *
+ *  Returns       : None
+ *
+ ******************************************************************************/
+static void IRIS_MPL_DATA_NIT_NQ_ExtractTenantID(uint8_t *section,char *p_tenant_id)
+{
+    uint16_t bits_processed = IRIS_NETWORK_DESC_LOOP_LENGTH_BITS; /*Till Netword desc length field 8bytes are there*/
+    uint16_t Network_desc_loop_length = 0;
+
+    Network_desc_loop_length = IRIS_MPL_DATA_ENQ_UTILS_RetrieveThreeNibblesFromSection(section, &bits_processed);
+
+    /*If Network desc length is 0 then no need to anything*/
+    if(Network_desc_loop_length)
+    {
+        IRIS_IMPL_parse_linkage_descriptor(section+IRIS_NETWORK_DESC_START_BYTE,Network_desc_loop_length,p_tenant_id);
+    }
+}
+
+/*******************************************************************************
+ *
+ *  Function Name : IRIS_MPL_DATA_RegisterTenantIdChangeListener
+ *  Description   : This function registers Listener for Tenant Id change
+ *
+ *  Parameters    : [in] Listener to register
+ *
+ *  Returns       : None
+ *
+ ******************************************************************************/
+void IRIS_MPL_DATA_RegisterTenantIdChangeListener(IRIS_TENANT_LISTENER Tenantid_listener)
+{
+    f_tenantid_listener_callback = Tenantid_listener;
+
+    /*To avoid download to start bootup itself, delaying tenantid posting
+     *for specified wait time. So that download starts later
+     */
+    IRIS_MPL_Set_NIT_WaitTimer();
+}
+
+/*******************************************************************************
+ *
+ *  Function Name : IRIS_MPL_DATA_UnRegisterTenantIdChangeListener
+ *  Description   : This function unregisters Listener for Tenant Id change
+ *
+ *  Parameters    : [in] Listener to unregister
+ *
+ *  Returns       : None
+ *
+ ******************************************************************************/
+
+void IRIS_MPL_DATA_UnRegisterTenantIdChangeListener(IRIS_TENANT_LISTENER Tenantid_listener)
+{
+    if(f_tenantid_listener_callback == Tenantid_listener)
+    {
+        f_tenantid_listener_callback = NULL;
+    }
+}
+
+/*****************************************************************************
+ *  Function Name : IRIS_MPL_DATA_ValidateTenantAndNotify
+ ****************************************************************************/
+ /*!
+ *  \brief          Notify the listener about tenantid availability
+ *
+ *
+ *  \return         None
+ *
+ *****************************************************************************/
+void IRIS_MPL_DATA_ValidateTenantAndNotify(void)
+{
+    int result = 0;
+
+#ifdef IRIS_SDK_TENANT_SIMULATOR
+    if(NULL != f_tenantid_listener_callback)
+    {
+        f_tenantid_listener_callback(f_simulator_tenant_id);
+    }
+#else
+    if(NULL != f_tenantid_listener_callback)
+    {
+        /*First check whether NIT tenant id is valid one*/
+        if((EOK == strcmp_s(f_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN ,"", &result) && (result == 0)))
+        {
+            IRIS_LOG_ERROR(("[TENANT]NIT is not having valid TenantId"));
+
+            if((EOK == strcmp_s(f_tenant_info[IRIS_MPL_TENANT_TYPE_PRODUCTION].tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN ,"", &result) && (result == 0)))
+            {
+                IRIS_LOG_ERROR(("[TENANT]Prod Config Tenantid is invalid"));
+            }
+            else if((EOK == strcmp_s(f_tenant_info[IRIS_MPL_TENANT_TYPE_PRODUCTION].tenant_end_url,IRIS_IMPL_MAX_ENDPOINT_URL_LEN ,"", &result) && (result == 0)))
+            {
+                IRIS_LOG_ERROR(("[TENANT]Prod Config TenantEndURL is invalid"));
+            }
+            else
+            {
+                /*NIT is not having valid tenant id so loading configured production tenantid*/
+                IRIS_LOG_MIL(("[TENANT]NIT is not having valid Tenant Loading Prod Tenant[%s] and Notifying Clients",
+                f_tenant_info[IRIS_MPL_TENANT_TYPE_PRODUCTION].tenant_id));
+                strcpy_s(f_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN,f_tenant_info[IRIS_MPL_TENANT_TYPE_PRODUCTION].tenant_id);
+                f_tenantid_listener_callback(f_tenant_id);
+            }
+        }
+        else
+        {
+            IRIS_LOG_MIL(("[TENANT]NIT is having valid Tenantid[%s] Notifying Clients",f_tenant_id));
+            f_tenantid_listener_callback(f_tenant_id);
+        }
+    }
+    else
+    {
+        IRIS_LOG_ERROR(("[TENANT]TenantidChangeListener is not yet registered"));
+    }
+#endif
+}
+
+static char * IRIS_MPL_DATA_GetTenantTypeString(IRIS_MPL_TENANT_TYPE tenant_type)
+{
+    char *return_string=NULL;
+    switch(tenant_type)
+    {
+        case IRIS_MPL_TENANT_TYPE_DEVELOPEMENT:
+            return_string = "DEV_TENANT";
+            break;
+        case IRIS_MPL_TENANT_TYPE_INTEGRATION:
+            return_string = "INTEGRATION_TENANT";
+            break;
+        case IRIS_MPL_TENANT_TYPE_PRODUCTION:
+            return_string = "PRODUCTION_TENANT";
+            break;
+        default:
+            return_string = "PRODUCTION_TENANT";
+    }
+    return return_string;
+}
+
+static char * IRIS_MPL_DATA_GetPrefixKwordFromTenantType(IRIS_MPL_TENANT_TYPE tenant_type)
+{
+    char *return_string=NULL;
+    switch(tenant_type)
+    {
+        case IRIS_MPL_TENANT_TYPE_DEVELOPEMENT:
+            return_string = "DEV";
+            break;
+        case IRIS_MPL_TENANT_TYPE_INTEGRATION:
+            return_string = "INT";
+            break;
+        case IRIS_MPL_TENANT_TYPE_PRODUCTION:
+            return_string = "PROD";
+            break;
+        default:
+            return_string = "PROD";
+    }
+    return return_string;
+}
+static void IRIS_MPL_Set_NIT_WaitTimer(void)
+{
+    IRIS_IMPL_STATUS ret_stat = IRIS_IMPL_STATUS_OK;
+
+    /* Set only if not already set as this might be called for VIDEO and AUDIO */
+    if (TIMER_HANDLE_INVALID == f_nit_wait_timer_handle)
+    {
+        ret_stat = IRIS_IMPL_UTIL_SetTimeout(IRIS_MPL_NIT_Wait_Timer_CB,
+                                       NULL,
+                                       (f_nit_wait_time*IRIS_MILLI_IN_SECONDS),
+                                       &f_nit_wait_timer_handle);
+
+        if(IRIS_IMPL_STATUS_OK != ret_stat)
+        {
+            IRIS_LOG_ERROR(("IRIS_IMPL_UTIL_SetTimeout() FAILED status:%x", ret_stat));
+        }
+        else
+        {
+            IRIS_LOG_MIL(("[TENANT]Timer Set for %u secs Hdl:%x",f_nit_wait_time,f_nit_wait_timer_handle));
+        }
+    }
+}
+
+static void IRIS_MPL_Cancel_NIT_WaitTimer(void)
+{
+    IRIS_IMPL_STATUS ret_stat = IRIS_IMPL_STATUS_OK;
+
+    if (TIMER_HANDLE_INVALID != f_nit_wait_timer_handle)
+    {
+        IRIS_LOG_MIL(("[TENANT]Cancelling Timer :%x",f_nit_wait_timer_handle));
+        ret_stat = IRIS_IMPL_ClearTimeout(f_nit_wait_timer_handle);
+
+        if(IRIS_IMPL_STATUS_OK != ret_stat)
+        {
+            IRIS_LOG_ERROR(("IRIS_IMPL_ClearTimeout() FAILED status:%x", ret_stat));
+        }
+
+        f_nit_wait_timer_handle = TIMER_HANDLE_INVALID;
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+static void IRIS_MPL_NIT_Wait_Timer_CB(TIMER_HANDLE timer_handle,
+                                                    void *p_user_data)
+{
+    f_nit_wait_timer_handle = TIMER_HANDLE_INVALID;
+    IRIS_LOG_MIL(("[TENANT]Timer Timedout Validate Tenant and Notify"));
+    IRIS_IMPL_UTIL_PostEvent(E_IRIS_IMPL_EVENT_CLASS_VALIDATE_TENANT_AND_NOTIFY, NULL,0);
+}
+
+static IRIS_MPL_TENANT_TYPE IRIS_MPL_GetTenantTypeForNIT_TenantId(char *p_tenant_id)
+{
+    int result = 0;
+
+    IRIS_MPL_TENANT_TYPE return_tenant_type= IRIS_MPL_TENANT_TYPE_LAST;
+
+    if((EOK == strcmp_s(f_tenant_info[IRIS_MPL_TENANT_TYPE_PRODUCTION].tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN ,p_tenant_id, &result) && (result == 0)))
+    {
+        return_tenant_type = IRIS_MPL_TENANT_TYPE_PRODUCTION;
+    }
+    else if((EOK == strcmp_s(f_tenant_info[IRIS_MPL_TENANT_TYPE_INTEGRATION].tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN ,p_tenant_id, &result) && (result == 0)))
+    {
+        return_tenant_type = IRIS_MPL_TENANT_TYPE_INTEGRATION;
+    }
+    else if((EOK == strcmp_s(f_tenant_info[IRIS_MPL_TENANT_TYPE_DEVELOPEMENT].tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN ,p_tenant_id, &result) && (result == 0)))
+    {
+        return_tenant_type = IRIS_MPL_TENANT_TYPE_DEVELOPEMENT;
+    }
+    return return_tenant_type;
+}
+
+static void IRIS_MPL_ParseAndDetectTenantIdChange(void)
+{
+    int result = 0;
+
+    IRIS_LOG_MIL(("[TENANT]TenantId From NIT is[%s] ",f_NIT_shadow_tenant_id));
+
+    /*If timer is active then */
+    /*Check whether timer is active*/
+    if(f_nit_wait_timer_handle != TIMER_HANDLE_INVALID)
+    {
+
+        IRIS_LOG_MIL(("[TENANT]Timer is still active"));
+
+        /*Check whether NIT has valid tenant id*/
+        if((EOK == strcmp_s(f_NIT_shadow_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN ,"", &result) && (result == 0)))
+        {
+            IRIS_LOG_MIL(("[TENANT]Tenant id in NIT is not valid"));
+        }
+        else
+        {
+            strcpy_s(f_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN,f_NIT_shadow_tenant_id);
+            strcpy_s(f_NIT_shadow_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN,"");
+
+            /*Update tenant id is retrieved from NIT*/
+            f_isTenantFromNIT = TRUE;
+        }
+    }
+    else
+    {
+        /*Timer can be inactive in below cases
+         *1.Register tenant listener might not get called
+         *2.May be this is second NIT update
+         *3.Timer is timed out and NIT received after wait time
+         */
+
+        /*Check whether NIT has valid tenant id*/
+        if((EOK == strcmp_s(f_NIT_shadow_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN ,"", &result) && (result == 0)))
+        {
+            IRIS_LOG_MIL(("[TENANT]Tenant id in NIT is not valid"));
+        }
+        else
+        {
+            f_isTenantFromNIT = TRUE;
+
+            if((EOK == strcmp_s(f_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN ,"", &result) && (result == 0)))
+            {
+                strcpy_s(f_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN,f_NIT_shadow_tenant_id);
+                strcpy_s(f_NIT_shadow_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN,"");
+                if(NULL != f_tenantid_listener_callback)
+                {
+                    IRIS_LOG_MIL(("[TENANT]New Tenantid[%s] found in NIT Notifying Listener",f_tenant_id));
+                    f_tenantid_listener_callback(f_tenant_id);
+                }
+            }
+            else if((EOK == strcmp_s(f_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN ,f_NIT_shadow_tenant_id, &result) && (result == 0)))
+            {
+                /*If old and new tenant id is same then no need to anything just reset the shadow to be filled in next iteration*/
+                strcpy_s(f_NIT_shadow_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN,"");
+            }
+            else
+            {
+                /*If old and new tenant id is diff */
+                strcpy_s(f_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN,f_NIT_shadow_tenant_id);
+                strcpy_s(f_NIT_shadow_tenant_id,IRIS_IMPL_MAX_TENANT_NAME_LEN,"");
+
+                if(NULL != f_tenantid_listener_callback)
+                {
+                    IRIS_LOG_MIL(("[TENANT]New Tenantid[%s] found in NIT Notifying Listener",f_tenant_id));
+                    f_tenantid_listener_callback(f_tenant_id);
+                }
+            }
+        }
+    }
+}
+#endif
 

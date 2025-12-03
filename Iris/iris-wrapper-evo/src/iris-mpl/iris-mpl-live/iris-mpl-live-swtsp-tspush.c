@@ -1023,25 +1023,32 @@ IRIS_IMPL_STATUS IRIS_MPL_LIVE_TSPUSH_Reset(INJECTION_MGR_HANDLE inj_mgr_hdl)
     UNUSED_PARAM(p_swtsp);
     UNUSED_PARAM(SWTSP_GetDecoderHandle);
 
-    if (GETTID() == f_swtsp_thread_id)
+    if (p_swtsp->m_state >= SWTSP_INJECTION_STATE_USER_BUFFER_CONFIGURED)
     {
-        /* Perform Reset in SYNC if requested from SWTSP Thread itself */
-        ret_stat = Swtsp_DoPerformReset(p_swtsp);
-        IRIS_CHECK_STATUS_E(ret_stat, "Swtsp_PerformReset() FAILED !!");
-    }
-    else
-    {
-        /* Otherwise Post a message and wait for response */
-        if (!IRIS_SYSTEM_STATUS_IS_OK(SWTSP_Reset()))
+        if (GETTID() == f_swtsp_thread_id)
         {
-            IRIS_LOG_ERROR(("SWTSP_Reset() FAILED !!"));
+            /* Perform Reset in SYNC if requested from SWTSP Thread itself */
+            ret_stat = Swtsp_DoPerformReset(p_swtsp);
+            IRIS_CHECK_STATUS_E(ret_stat, "Swtsp_PerformReset() FAILED !!");
         }
         else
         {
-            OSSemPend(f_p_async_to_sync_sem, OS_NO_TIMEOUT, &os_err);
+            /* Otherwise Post a message and wait for response */
+            if (!IRIS_SYSTEM_STATUS_IS_OK(SWTSP_Reset()))
+            {
+                IRIS_LOG_ERROR(("SWTSP_Reset() FAILED !!"));
+            }
+            else
+            {
+                OSSemPend(f_p_async_to_sync_sem, OS_NO_TIMEOUT, &os_err);
 
-            ret_stat = f_async_op_result;
+                ret_stat = f_async_op_result;
+            }
         }
+    }
+    else
+    {
+        PLAYER_LOG_ERROR(("SWTSP not in Prepared. Curr_stat[%s]", Swtsp_StateToString(p_swtsp->m_state)));
     }
 
     return ret_stat;
@@ -1056,24 +1063,31 @@ IRIS_IMPL_STATUS IRIS_MPL_LIVE_TSPUSH_DisableInputFiltering(
     IRIS_IMPL_STATUS ret_stat = IRIS_IMPL_STATUS_FAILED;
     UBYTE os_err = 0;
 
-    if (GETTID() == f_swtsp_thread_id)
+    if (p_swtsp->m_state >= SWTSP_INJECTION_STATE_USER_BUFFER_CONFIGURED)
     {
-        /* Perform Action in SYNC if requested from SWTSP Thread itself */
-        ret_stat = Tspush_DoDisableInputFiltering(p_swtsp, comp_type);
-        IRIS_CHECK_STATUS_E(ret_stat, "Tspush_DoDisableInputFiltering() FAILED !!");
+        if (GETTID() == f_swtsp_thread_id)
+        {
+            /* Perform Action in SYNC if requested from SWTSP Thread itself */
+            ret_stat = Tspush_DoDisableInputFiltering(p_swtsp, comp_type);
+            IRIS_CHECK_STATUS_E(ret_stat, "Tspush_DoDisableInputFiltering() FAILED !!");
+        }
+        else
+        {
+            /* Otherwise Post a message and wait for response */
+            SWTSP_REQUEST req = {0};
+
+            req.req_type = SWTSP_REQ_DISABLE_INPUT_FILTER;
+            req.comp_data.type = comp_type;
+            Swtsp_SendRequest(p_swtsp, &req);
+
+            OSSemPend(f_p_async_to_sync_sem, OS_NO_TIMEOUT, &os_err);
+
+            ret_stat = f_async_op_result;
+        }
     }
     else
     {
-        /* Otherwise Post a message and wait for response */
-        SWTSP_REQUEST req = {0};
-
-        req.req_type = SWTSP_REQ_DISABLE_INPUT_FILTER;
-        req.comp_data.type = comp_type;
-        Swtsp_SendRequest(p_swtsp, &req);
-
-        OSSemPend(f_p_async_to_sync_sem, OS_NO_TIMEOUT, &os_err);
-
-        ret_stat = f_async_op_result;
+        PLAYER_LOG_ERROR(("SWTSP not in Prepared. Curr_stat[%s]", Swtsp_StateToString(p_swtsp->m_state)));
     }
 
     return ret_stat;
@@ -1088,24 +1102,31 @@ IRIS_IMPL_STATUS IRIS_MPL_LIVE_TSPUSH_EnableInputFiltering(
     IRIS_IMPL_STATUS ret_stat = IRIS_IMPL_STATUS_FAILED;
     UBYTE os_err = 0;
 
-    if (GETTID() == f_swtsp_thread_id)
+    if (p_swtsp->m_state >= SWTSP_INJECTION_STATE_USER_BUFFER_CONFIGURED)
     {
-        /* Perform Action in SYNC if requested from SWTSP Thread itself */
-        ret_stat = Tspush_DoEnableInputFiltering(p_swtsp, comp_type);
-        IRIS_CHECK_STATUS_E(ret_stat, "Tspush_DoEnableInputFiltering() FAILED !!");
+        if (GETTID() == f_swtsp_thread_id)
+        {
+            /* Perform Action in SYNC if requested from SWTSP Thread itself */
+            ret_stat = Tspush_DoEnableInputFiltering(p_swtsp, comp_type);
+            IRIS_CHECK_STATUS_E(ret_stat, "Tspush_DoEnableInputFiltering() FAILED !!");
+        }
+        else
+        {
+            /* Otherwise Post a message and wait for response */
+            SWTSP_REQUEST req = {0};
+
+            req.req_type = SWTSP_REQ_ENABLE_INPUT_FILTER;
+            req.comp_data.type = comp_type;
+            Swtsp_SendRequest(p_swtsp, &req);
+
+            OSSemPend(f_p_async_to_sync_sem, OS_NO_TIMEOUT, &os_err);
+
+            ret_stat = f_async_op_result;
+        }
     }
     else
     {
-        /* Otherwise Post a message and wait for response */
-        SWTSP_REQUEST req = {0};
-
-        req.req_type = SWTSP_REQ_ENABLE_INPUT_FILTER;
-        req.comp_data.type = comp_type;
-        Swtsp_SendRequest(p_swtsp, &req);
-
-        OSSemPend(f_p_async_to_sync_sem, OS_NO_TIMEOUT, &os_err);
-
-        ret_stat = f_async_op_result;
+        PLAYER_LOG_ERROR(("SWTSP not in Prepared. Curr_stat[%s]", Swtsp_StateToString(p_swtsp->m_state)));
     }
 
     return ret_stat;
@@ -2414,6 +2435,12 @@ static void Swtsp_SendNotificationToListener(SWTSP_INJECTION *p_this,
     else
     {
         PLAYER_LOG_FATAL(("Notification Listener not set"));
+
+        /* There is a possible race case, before notification function calling, SWTSP destory getting called.
+         * So avoiding semaphore lock up, post semaphore from here.
+         */
+        f_async_op_result = p_response->status;
+        (void) OSSemPost(f_p_async_to_sync_sem);
     }
 }
 

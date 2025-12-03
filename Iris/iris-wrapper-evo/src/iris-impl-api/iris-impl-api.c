@@ -45,6 +45,10 @@
 #include "iris-mpl-data-serv-api.h"
 #include "iris-mpl-infra-storage-impl.h"
 #include "iris-mpl-infra-sysinfo-impl.h"
+#include "iris-mpl-nwm-impl.h"
+#include "iris-mpl-xml-parser-impl.h"
+#include "iris-mpl-http-wrapper-impl.h"
+#include "iris-mpl-ext-fs-impl.h"
 
 #ifdef IRIS_CLIENT_PLUGIN_ARCH
 #include "iris-client-api.h"
@@ -53,6 +57,11 @@
 #endif
 
 #include "iris-impl-common.h"
+#ifdef ENABLE_IRIS_BOOTUP_TIME_LOG
+#include <time.h>
+extern void DAI_PROBE_BootupData_Insert(char* bootup_str);
+char buffers[256];
+#endif
 
 /* ========================================================================= */
 /*                            TYPEDEFS AND MACROS                            */
@@ -87,7 +96,13 @@ static E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE IrisImplDiagTypeToClientDiagType(
 IRIS_IMPL_STATUS IRIS_IMPL_API_InitSDK(void)
 {
     IRIS_IMPL_STATUS ret_stat = IRIS_IMPL_STATUS_FAILED;
-
+#ifdef ENABLE_IRIS_BOOTUP_TIME_LOG
+    struct timespec ts;
+    (void)clock_gettime(CLOCK_MONOTONIC, &ts);
+    memset(buffers, 0, 256);
+    snprintf(buffers, sizeof(buffers),"BOOTUP TRACE >  IRIS SDK Init before %u sec %u msec",ts.tv_sec, (ts.tv_nsec / (1000 * 1000) ));
+    DAI_PROBE_BootupData_Insert(buffers);
+#endif
     /*Initialize Log module*/
     if(!IRIS_SYSTEM_STATUS_IS_OK(IRIS_IMPL_UTIL_LOG_Init()))
     {
@@ -143,6 +158,30 @@ IRIS_IMPL_STATUS IRIS_IMPL_API_InitSDK(void)
     {
         IRIS_LOG_ERROR(("IRIS_MPL_SYSINFO_Init() failed"));
     }
+#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
+    else if(!IRIS_SYSTEM_STATUS_IS_OK(IRIS_MPL_NWM_Init()))
+    {
+        IRIS_LOG_ERROR(("IRIS_MPL_SYSINFO_Init() failed"));
+    }
+#ifdef ENABLE_IRIS_MPL_HTTP_WRAPPER
+    else if(!IRIS_SYSTEM_STATUS_IS_OK(IRIS_MPL_HTTP_WRAPPER_Init()))
+    {
+        IRIS_LOG_ERROR(("IRIS_MPL_HTTP_WRAPPER_Init() failed"));
+    }
+#endif /* ENABLE_IRIS_MPL_HTTP_WRAPPER */
+#ifdef ENABLE_IRIS_MPL_XML_PARSER
+    else if(!IRIS_SYSTEM_STATUS_IS_OK(IRIS_MPL_XML_Parser_Init()))
+    {
+        IRIS_LOG_ERROR(("IRIS_MPL_XML_Parser_Init() failed"));
+    }
+#endif /* ENABLE_IRIS_MPL_XML_PARSER */
+#endif /* ENABLE_IRIS_MPL_IP_SUPPORT */
+#if defined (IRIS_EXTERNAL_FS_SUPPORT) || (IRIS_FLASH_FS_SUPPORT)
+    else if(!IRIS_SYSTEM_STATUS_IS_OK(IRIS_MPL_EXT_FS_Init()))
+    {
+        IRIS_LOG_ERROR(("IRIS_MPL_EXT_FS_Init() failed"));
+    }
+#endif /* IRIS_EXTERNAL_FS_SUPPORT || IRIS_FLASH_FS_SUPPORT*/
     else
     {
 #ifdef IRIS_CLIENT_PLUGIN_ARCH
@@ -155,6 +194,11 @@ IRIS_IMPL_STATUS IRIS_IMPL_API_InitSDK(void)
         {
             /* success */
             ret_stat = IRIS_IMPL_STATUS_OK;
+/* Notify the disk's current status after the iris modules initialization
+   process is completed successfully*/
+#if defined (IRIS_EXTERNAL_FS_SUPPORT) || (IRIS_FLASH_FS_SUPPORT)
+            IRIS_MPL_STORAGE_INTERNAL_UpdateDiskActiveState();
+#endif /* IRIS_EXTERNAL_FS_SUPPORT || IRIS_FLASH_FS_SUPPORT*/
         }
     }
 
@@ -210,8 +254,17 @@ IRIS_IMPL_STATUS IRIS_IMPL_API_GetDiagnosticsInfo(
         }
         else
         {
-            IRIS_LOG_WARN(("Unsupported diagnostic screen type %d !!", diag_info_type));
-            snprintf(p_diag_buffer, diag_buffer_len, "Requested Screen not supported !!");
+#if defined(ENABLE_IRIS_HYBRID_MODE)
+            if(diag_info_type == E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IRIS_OPMODE)
+            {
+                strcpy_s(p_diag_buffer, diag_buffer_len ,IRIS_MPL_STORAGE_INTERNAL_GetOperatingMode() );
+            }
+            else
+#endif
+            {
+                IRIS_LOG_WARN(("Unsupported diagnostic screen type %d !!", diag_info_type));
+                snprintf(p_diag_buffer, diag_buffer_len, "Requested Screen not supported !!");
+            }
         }
     }
 
@@ -257,6 +310,32 @@ IRIS_IMPL_STATUS IRIS_IMPL_API_TermSDK(void)
         IRIS_LOG_ERROR(("IRIS_MPL_STORAGE_Term() failed"));
         ret_stat = IRIS_IMPL_STATUS_FAILED;
     }
+
+#ifdef ENABLE_IRIS_MPL_IP_SUPPORT
+    if(!IRIS_SYSTEM_STATUS_IS_OK(IRIS_MPL_NWM_Term()))
+    {
+        IRIS_LOG_ERROR(("IRIS_MPL_NWM_Term() failed"));
+    }
+#ifdef ENABLE_IRIS_MPL_HTTP_WRAPPER
+    if(!IRIS_SYSTEM_STATUS_IS_OK(IRIS_MPL_HTTP_WRAPPER_Term()))
+    {
+        IRIS_LOG_ERROR(("IRIS_MPL_HTTP_WRAPPER_Term() failed"));
+    }
+#endif /* ENABLE_IRIS_MPL_HTTP_WRAPPER */
+#ifdef ENABLE_IRIS_MPL_XML_PARSER
+    if(!IRIS_SYSTEM_STATUS_IS_OK(IRIS_MPL_XML_Parser_Term()))
+    {
+        IRIS_LOG_ERROR(("IRIS_MPL_XML_Parser_Term() failed"));
+    }
+#endif /* ENABLE_IRIS_MPL_XML_PARSER */
+#endif /* ENABLE_IRIS_MPL_IP_SUPPORT */
+#if defined (IRIS_EXTERNAL_FS_SUPPORT) || (IRIS_FLASH_FS_SUPPORT)
+    else if(!IRIS_SYSTEM_STATUS_IS_OK(IRIS_MPL_EXT_FS_Term()))
+    {
+        IRIS_LOG_ERROR(("IRIS_MPL_EXT_FS_Term() failed"));
+    }
+#endif /* IRIS_EXTERNAL_FS_SUPPORT || IRIS_FLASH_FS_SUPPORT*/
+
 
     if (!IRIS_SYSTEM_STATUS_IS_OK(IrisMplEvent_FreeXconnEventCB()))
     {
@@ -364,6 +443,17 @@ static E_IRIS_PLUGIN_API_DIAGNOSTICS_TYPE IrisImplDiagTypeToPluginDiagType(
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_PROCESS_INFO:
             return E_IRIS_PLUGIN_API_DIAGNOSTICS_TYPE_PROCESS_INFO;
 
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_TRACE_INFO:
+            return E_IRIS_PLUGIN_API_DIAGNOSTICS_TYPE_TRACE_INFO;
+
+#if defined(ENABLE_IRIS_HYBRID_MODE)
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IP_SPLICE:
+            return E_IRIS_PLUGIN_API_DIAGNOSTICS_TYPE_IP_SPLICE;
+
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IP_ASSET_STATUS:
+            return E_IRIS_PLUGIN_API_DIAGNOSTICS_TYPE_IP_ASSET_STATUS;
+#endif
+
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_ATTRIBUTE:
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_EXPRESSION:
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_CAMPAIGN:
@@ -373,9 +463,18 @@ static E_IRIS_PLUGIN_API_DIAGNOSTICS_TYPE IrisImplDiagTypeToPluginDiagType(
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_REPORTING:
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_CWT_CHANNEL_LIST:
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_CWT_WHITELIST:
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IRIS_STAT:
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_DISCOVERY:
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_CHANNELS:
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_PREFETCH_LIST:
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_DECISION:
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_NW_TRANSACTION:
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_MAX_VALUE:
             /* For all other screens not supported by plugin, we return UNDEF
                as default to signal not supported status to caller */
+            break;
+        default:
+            return E_IRIS_PLUGIN_API_DIAGNOSTICS_TYPE_UNDEF;
             break;
     }
 
@@ -415,6 +514,32 @@ static E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE IrisImplDiagTypeToClientDiagType(
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_CWT_WHITELIST:
             return E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE_CWT_WHITELIST;
 
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IRIS_STAT:
+            return E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE_IRIS_STAT;
+
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_DISCOVERY:
+            return E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE_DISCOVERY;
+
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_CHANNELS:
+            return E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE_CHANNELS;
+
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_PREFETCH_LIST:
+            return E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE_PREFETCH_LIST;
+
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_DECISION:
+            return E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE_DECISION;
+
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_NW_TRANSACTION:
+            return E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE_NW_TRANSACTION;
+
+#if defined(ENABLE_IRIS_HYBRID_MODE)
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IP_SA_SELECTION:
+            return E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE_IP_SA_SELECTION;
+
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_IP_REPORTING:
+            return E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE_IP_REPORTING;
+#endif
+
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_ASSET_STATUS:
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_SPLICE:
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_THREADS:
@@ -430,12 +555,17 @@ static E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE IrisImplDiagTypeToClientDiagType(
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_PARTIAL_ASSET_STATS:
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_FAILED_ASSET_STATS:
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_PROCESS_INFO:
+        case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_TRACE_INFO:
         case E_IRIS_IMPL_API_DIAGNOSTICS_TYPE_MAX_VALUE:
             /* For all other screens not supported by iris-client-sdk, we return
                UNDEF as default to signal not supported status to caller */
+            break;
+        default:
+            return E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE_MAX_VALUE;
             break;
     }
 
     return E_IRIS_CLIENT_API_DIAGNOSTICS_TYPE_MAX_VALUE;
 }
 #endif
+

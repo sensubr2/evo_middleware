@@ -82,3 +82,16 @@ IRIS_SCREEN_PROBE:=used
 
 #To Enable IRIS Split Arch
 IRIS_CLIENT_PLUGIN_ARCH:=used
+
+#To Enable IRIS_HYBRID_MODE=used when hybrid mode is fully supported
+ifeq ($(strip $(IRIS_HYBRID_MODE)), used)
+    IRIS_IP_SUPPORT:=used
+    ENABLE_IRIS_MPL_HTTP_WRAPPER:=used
+    ENABLE_IRIS_MPL_XML_PARSER:=used
+endif
+
+#Flash Filesystem MPL Wrapper Defines (This requires storage_utils to be compiled as part of middleware code)
+IRIS_FLASH_FS_SUPPORT:=used
+
+#unchecked smartcard number to using UUID generation
+IRIS_UUID_WITH_UNCHECKED_CARD:=used

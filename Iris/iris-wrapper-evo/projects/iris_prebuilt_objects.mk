@@ -30,6 +30,7 @@
 #  COMPONENT_CC_DEFINES Exported project specific compiler defines
 #
 ####################################################################################
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
 
 ifeq ($(IRIS_SDK_BUILD_TYPE), )
 IRIS_SDK_BUILD_TYPE:=$(NDS_BUILD_TYPE)
@@ -39,8 +40,8 @@ endif
 # IRIS_CLIENT_PLUGIN_ARCH is set to used. Once old model testing is stopped,
 # we will remove 'libiris-sdk.a' linking and make split model the default.
 ifeq ($(strip $(IRIS_CLIENT_PLUGIN_ARCH)), used)
-COMPONENT_PREBUILT_OBJECTS+=$(COMPONENTS_DIR)/evo_middleware/Iris/iris-wrapper-evo/deps/iris-sdk/libs/BLD_$(NDS_PLATFORM)/$(IRIS_SDK_BUILD_TYPE)/libiris-client-sdk.a
-COMPONENT_PREBUILT_OBJECTS+=$(COMPONENTS_DIR)/evo_middleware/Iris/iris-wrapper-evo/deps/iris-sdk/libs/BLD_$(NDS_PLATFORM)/$(IRIS_SDK_BUILD_TYPE)/libiris-plugins.a
+COMPONENT_PREBUILT_OBJECTS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_iris-wrapper-evo)/deps/iris-sdk/libs/BLD_$(NDS_PLATFORM)/$(IRIS_SDK_BUILD_TYPE)/libiris-client-sdk.a
+COMPONENT_PREBUILT_OBJECTS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_iris-wrapper-evo)/deps/iris-sdk/libs/BLD_$(NDS_PLATFORM)/$(IRIS_SDK_BUILD_TYPE)/libiris-plugins.a
 else
 COMPONENT_PREBUILT_OBJECTS:=$(COMPONENTS_DIR)/dai-sdk-evo/libs/BLD_$(NDS_PLATFORM)/$(IRIS_SDK_BUILD_TYPE)/libiris-sdk.a
 endif

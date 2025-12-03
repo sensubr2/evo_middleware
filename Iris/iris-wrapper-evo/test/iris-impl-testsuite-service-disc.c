@@ -35,7 +35,11 @@ S1 : Verifes IRIS Data Service (SCD Service) discovery and NIT update handling
 #include "apidbm.h"
 
 #include "api_4_0_mock.h"
-
+#include "storageutil-mock.h"
+#include "iris-impl-test-irisapi-mock.h"
+#include "iris-mpl-storage.h"
+#include "iris-mpl-live-impl.h"
+#include "cmcf-systemconfig-mock.h"
 /* ========================================================================= */
 /*                            TYPEDEFS AND MACROS                            */
 /* ========================================================================= */
@@ -50,6 +54,10 @@ static bool f_nit_update=FALSE;
 /* ========================================================================= */
 static void IRIS_IMPL_TEST_T01_VerifyNITUpdateAndServiceDiscovery(void);
 static void IRIS_IMPL_TEST_NITUpdateVerifyCallback(void);
+#ifndef ENABLE_IRIS_MPL_IP_SUPPORT
+static void IRIS_IMPL_TEST_T02_VerifyisIrisLiveService(void);
+static void IRIS_IMPL_TEST_T03_VerifyisIrisLiveServiceforDefDisabledCase(void);
+#endif
 
 /* ========================================================================= */
 /*                          FUNCTIONS DEFINITIONS                            */
@@ -109,7 +117,16 @@ CU_ErrorCode IRIS_IMPL_Suite_NITUpdate(CU_SuiteInfo *p_suite_info,
             STRINGIZER(IRIS_IMPL_TEST_T01_VerifyNITUpdateAndServiceDiscovery),
             IRIS_IMPL_TEST_T01_VerifyNITUpdateAndServiceDiscovery
         },
-
+#ifndef ENABLE_IRIS_MPL_IP_SUPPORT
+        {
+            STRINGIZER(IRIS_IMPL_TEST_T02_VerifyisIrisLiveService),
+            IRIS_IMPL_TEST_T02_VerifyisIrisLiveService
+        },
+        {
+            STRINGIZER(IRIS_IMPL_TEST_T03_VerifyisIrisLiveServiceforDefDisabledCase),
+            IRIS_IMPL_TEST_T03_VerifyisIrisLiveServiceforDefDisabledCase
+        },
+#endif
     };
 
     /* Store suite name for future reference */
@@ -205,10 +222,209 @@ static void IRIS_IMPL_TEST_T01_VerifyNITUpdateAndServiceDiscovery(void)
     CU_ASSERT_EQUAL(f_nit_update, FALSE);
 }
 
+#ifndef ENABLE_IRIS_MPL_IP_SUPPORT
+static void IRIS_IMPL_TEST_T02_VerifyisIrisLiveService(void)
+{
+    IRIS_MPL_STATUS ret_stat;
+    uint8_t test_byte_array[512]={1,2,3,4,5,6,7,8};
+    uint32_t prop_value = 0;
+    IRIS_IMPL_STATUS status = IRIS_IMPL_STATUS_OK;
+
+    IRIS_MPL_DATA_Register_NIT_UpdateListener(IRIS_IMPL_TEST_NITUpdateVerifyCallback);
+
+    STORAGE_UTIL_MOCK_PersistentStorageTestRunning (1);
+
+    /*Case 1: bootup channel PAM is valid,D1 is not available,IRIS channel has to be false*/
+    /* Set some valid value */
+    memset(test_byte_array, 0, sizeof (test_byte_array));
+    prop_value = 0x100;
+    memcpy (test_byte_array, &prop_value, 4);
+
+    ret_stat = IRIS_MPL_STORAGE_PersistByteArray(1,
+                                                test_byte_array,
+                                                4);
+    CU_ASSERT_EQUAL(ret_stat, IRIS_MPL_STATUS_OK);
+
+    /*Set the status to UNKNOWN*/
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_UNKNOWN);
+
+    CU_ASSERT_EQUAL_FATAL(false,VerifyIsIrisEnabledLiveService(1,2,3));
+
+    /*Case 2: PAM is valid,D1 is available,IRIS channel has to be true*/
+    ReterieveD1Descriptor(TRUE);
+
+    status = TriggerNITUpdateNotificationCallback();
+    CU_ASSERT_EQUAL(status, IRIS_IMPL_STATUS_OK);
+
+    sleep(3);
+
+    CU_ASSERT_EQUAL(f_nit_update, TRUE);
+    CU_ASSERT_EQUAL_FATAL(true,VerifyIsIrisEnabledLiveService(2176,101,0xB1));
+
+    /*Case 3: PAM is valid,CWT status is cwt not found for this case also D1 should be referred 
+      and decision is taken*/
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_CWT_NOT_FOUND);
+    CU_ASSERT_EQUAL_FATAL(true,VerifyIsIrisEnabledLiveService(2176,101,0xB1));
+
+    /*Case 4: PAM is valid,CWT status is cwt found for this case because of D1 is not there
+     *iris channel status should be false
+     */
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_FOUND);
+    ReterieveD1Descriptor(FALSE);
+
+    status = TriggerNITUpdateNotificationCallback();
+    CU_ASSERT_EQUAL(status, IRIS_IMPL_STATUS_OK);
+
+    sleep(3);
+
+    CU_ASSERT_EQUAL(f_nit_update, TRUE);
+
+    CU_ASSERT_EQUAL_FATAL(false,VerifyIsIrisEnabledLiveService(2176,101,0xB1));
+
+    /*Case 5: PAM is valid,CWT status is channel status not found 
+    for this case iris enabled should be false*/
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_NOT_FOUND);
+    CU_ASSERT_EQUAL_FATAL(false,VerifyIsIrisEnabledLiveService(2176,101,0xB1));
+
+    /*Case 6: PAM is valid,CWT status is empty channel list
+    for this case iris enabled should be false*/
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_EMPTY_CHANNEL_LIST);
+    CU_ASSERT_EQUAL_FATAL(false,VerifyIsIrisEnabledLiveService(2176,101,0xB1));
+
+    /*Case 7: PAM is valid,CWT status is channel list not found
+    for this case iris enabled should be false*/
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_CH_LIST_NOT_FOUND);
+    CU_ASSERT_EQUAL_FATAL(false,VerifyIsIrisEnabledLiveService(2176,101,0xB1));
+
+    /*Case 8: PAM is set to 0x2FFF default value*/
+    memset(test_byte_array, 0, sizeof (test_byte_array));
+    prop_value = 0x2FFF;
+    memcpy (test_byte_array, &prop_value, 4);
+
+    ret_stat = IRIS_MPL_STORAGE_PersistByteArray(1,
+                                                test_byte_array,
+                                                4);
+    CU_ASSERT_EQUAL(ret_stat, IRIS_MPL_STATUS_OK);
+
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_FOUND);
+    CU_ASSERT_EQUAL_FATAL(false,VerifyIsIrisEnabledLiveService(2176,101,0xB1));
+
+    /*Case 9: PAM is set to 8189 delete value*/
+    memset(test_byte_array, 0, sizeof (test_byte_array));
+    prop_value = 8189;
+    memcpy (test_byte_array, &prop_value, 4);
+
+    ret_stat = IRIS_MPL_STORAGE_PersistByteArray(1,
+                                                test_byte_array,
+                                                4);
+    CU_ASSERT_EQUAL(ret_stat, IRIS_MPL_STATUS_OK);
+
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_FOUND);
+    CU_ASSERT_EQUAL_FATAL(false,VerifyIsIrisEnabledLiveService(2176,101,0xB1));
+
+    f_nit_update = FALSE;
+
+    IRIS_MPL_DATA_UnRegister_NIT_UpdateListener();
+
+    CU_ASSERT_EQUAL(f_nit_update, FALSE);
+    STORAGE_UTIL_MOCK_PersistentStorageTestRunning (0);
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_LAST);
+
+    /*Case 10: PAM is set to 8191 disable value*/
+    memset(test_byte_array, 0, sizeof (test_byte_array));
+    prop_value = 8191;
+    memcpy (test_byte_array, &prop_value, 4);
+
+    ret_stat = IRIS_MPL_STORAGE_PersistByteArray(1,
+                                                test_byte_array,
+                                                4);
+    CU_ASSERT_EQUAL(ret_stat, IRIS_MPL_STATUS_OK);
+
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_FOUND);
+    CU_ASSERT_EQUAL_FATAL(false,VerifyIsIrisEnabledLiveService(2176,101,0xB1));
+
+    f_nit_update = FALSE;
+
+    IRIS_MPL_DATA_UnRegister_NIT_UpdateListener();
+
+    CU_ASSERT_EQUAL(f_nit_update, FALSE);
+    STORAGE_UTIL_MOCK_PersistentStorageTestRunning (0);
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_LAST);
+
+}
+
+static void IRIS_IMPL_TEST_T03_VerifyisIrisLiveServiceforDefDisabledCase(void)
+{
+    /*PAM is valid,CWT status is cwt not found and default disable service as iris is true
+     *for this case iris service should be returned as false.
+     */
+    IRIS_MPL_STATUS ret_stat;
+    uint8_t test_byte_array[512]={1,2,3,4,5,6,7,8};
+    uint32_t prop_value = 0;
+    IRIS_IMPL_STATUS status = IRIS_IMPL_STATUS_OK;
+
+    IRIS_IMPL_TEST_SYSCFG_MOCK_SetDefaultDisableIrisService(true);
+
+    /*Calling term and init to read config again*/
+    IRIS_MPL_LIVE_IMPL_Term();
+
+    IRIS_MPL_LIVE_IMPL_Init();
+
+    IRIS_MPL_DATA_Register_NIT_UpdateListener(IRIS_IMPL_TEST_NITUpdateVerifyCallback);
+
+    STORAGE_UTIL_MOCK_PersistentStorageTestRunning (1);
+
+    memset(test_byte_array, 0, sizeof (test_byte_array));
+    prop_value = 0x100;
+    memcpy (test_byte_array, &prop_value, 4);
+
+    ret_stat = IRIS_MPL_STORAGE_PersistByteArray(1,
+                                                test_byte_array,
+                                                4);
+    CU_ASSERT_EQUAL(ret_stat, IRIS_MPL_STATUS_OK);
+
+    /*Set the status to UNKNOWN*/
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_UNKNOWN);
+
+    ReterieveD1Descriptor(TRUE);
+
+    status = TriggerNITUpdateNotificationCallback();
+    CU_ASSERT_EQUAL(status, IRIS_IMPL_STATUS_OK);
+
+    sleep(3);
+
+    CU_ASSERT_EQUAL(f_nit_update, TRUE);
+
+    CU_ASSERT_EQUAL_FATAL(false,VerifyIsIrisEnabledLiveService(2176,101,0xB1));
+    IRIS_IMPL_TEST_SYSCFG_MOCK_SetDefaultDisableIrisService(false);
+
+    ReterieveD1Descriptor(FALSE);
+
+    status = TriggerNITUpdateNotificationCallback();
+    CU_ASSERT_EQUAL(status, IRIS_IMPL_STATUS_OK);
+
+    sleep(3);
+
+    CU_ASSERT_EQUAL(f_nit_update, TRUE);
+
+    f_nit_update = FALSE;
+
+    IRIS_MPL_DATA_UnRegister_NIT_UpdateListener();
+
+    CU_ASSERT_EQUAL(f_nit_update, FALSE);
+    STORAGE_UTIL_MOCK_PersistentStorageTestRunning (0);
+    IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS_LAST);
+
+    /*Calling term and init to readload proper config again*/
+    IRIS_MPL_LIVE_IMPL_Term();
+
+    IRIS_MPL_LIVE_IMPL_Init();
+
+}
+#endif
 /* ========================================================================= */
 /*                            LOCAL FUNCTIONS                                */
 /* ========================================================================= */
-
 static void IRIS_IMPL_TEST_NITUpdateVerifyCallback(void)
 {
     f_nit_update = TRUE;

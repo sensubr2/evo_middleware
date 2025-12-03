@@ -38,7 +38,10 @@
 /* ========================================================================= */
 static const char* f_p_op_mode_str = LIVE_OP_MODE_DEFAULT;
 static uint32_t    f_steady_state_timer_val = IRIS_IMPL_TEST_STEADY_STATE_TIMER_DEFAULT;
-
+static bool    f_def_tenantid = true;
+static char    *f_tenantid = "efghi";
+static char    *f_useragentid = "OSNIRIS/2.0 (NEWCO; HUMAXHDR1002S; BCM7356)";
+static bool f_def_disable_iris_service=false;
 /* ========================================================================= */
 /*                       LOCAL FUNCTIONS PROTOTYPES                          */
 /* ========================================================================= */
@@ -119,6 +122,21 @@ SYSTEM_STATUS SYSTEMCONFIG_GetStringValue(  SYSTEMCONFIG_HANDLE handle,
            *buffer_len = (uint32_t)strlen("AFEMWI") +1;
             snprintf(buffer,*buffer_len,"%s","FEMWI");
         }
+        else if ((buffer !=NULL) && (strcmp(keyword, "MPL_NWM") == 0))
+        {
+           *buffer_len = (uint32_t)strlen("AFEMWI") +1;
+            snprintf(buffer,*buffer_len,"%s","FEMWI");
+        }
+        else if ((buffer !=NULL) && (strcmp(keyword, "MPL_HTTP") == 0))
+        {
+           *buffer_len = (uint32_t)strlen("AFEMWI") +1;
+            snprintf(buffer,*buffer_len,"%s","FEMWI");
+        }
+        else if ((buffer !=NULL) && (strcmp(keyword, "MPL_EXT_FS") == 0))
+        {
+           *buffer_len = (uint32_t)strlen("AFEMWI") +1;
+            snprintf(buffer,*buffer_len,"%s","FEMWI");
+        }
         else
         {
             TEST_LOG_FATAL("KEYWORD '%s' not MOCKED !!!", keyword);
@@ -143,7 +161,92 @@ SYSTEM_STATUS SYSTEMCONFIG_GetStringValue(  SYSTEMCONFIG_HANDLE handle,
         if ((buffer !=NULL) && (strcmp(keyword, "IRIS_TEMP_STORAGE_PATH") == 0))
         {
            *buffer_len = (uint32_t)strlen("/tmp") +1;
-            snprintf(buffer,*buffer_len,"%s","FEMWI");
+            snprintf(buffer,*buffer_len,"%s","/tmp");
+        }
+        else
+        {
+            TEST_LOG_FATAL("KEYWORD '%s' not MOCKED !!!", keyword);
+            return SYSTEMCONFIG_STATUS_NOT_OK;
+        }
+    }
+    else if (strcmp(section, "IP") == 0)
+    {
+        if ((buffer !=NULL) && (strcmp(keyword, "USERAGENTID") == 0))
+        {
+           *buffer_len = (uint32_t)strlen(f_useragentid) +1;
+            snprintf(buffer,*buffer_len,"%s",f_useragentid);
+        }
+        else
+        {
+            TEST_LOG_FATAL("KEYWORD '%s' not MOCKED !!!", keyword);
+            return SYSTEMCONFIG_STATUS_NOT_OK;
+        }
+    }
+    else if (strcmp(section, "DEV_TENANT") == 0)
+    {
+        if ((buffer !=NULL) && (strcmp(keyword, "DEV_TENANTID") == 0))
+        {
+           *buffer_len = (uint32_t)strlen("kxddtl5a") +1;
+            snprintf(buffer,*buffer_len,"%s","kxddtl5a");
+        }
+        else if ((buffer !=NULL) && (strcmp(keyword, "DEV_ENDPOINT_URL") == 0))
+        {
+           *buffer_len = (uint32_t)strlen("https://client-discovery-eu3.infinite-insights-net.com/<tenantId>/discovery.json") +1;
+            snprintf(buffer,*buffer_len,"%s","https://client-discovery-eu3.infinite-insights-net.com/<tenantId>/discovery.json");
+        }
+        else
+        {
+            TEST_LOG_FATAL("KEYWORD '%s' not MOCKED !!!", keyword);
+            return SYSTEMCONFIG_STATUS_NOT_OK;
+        }
+    }
+    else if (strcmp(section, "INTEGRATION_TENANT") == 0)
+    {
+        if ((buffer !=NULL) && (strcmp(keyword, "INT_TENANTID") == 0))
+        {
+           *buffer_len = (uint32_t)strlen("ora90src") +1;
+            snprintf(buffer,*buffer_len,"%s","ora90src");
+        }
+        else if ((buffer !=NULL) && (strcmp(keyword, "INT_ENDPOINT_URL") == 0))
+        {
+           *buffer_len = (uint32_t)strlen("https://client-discovery-eu3.infinite-insights-net.com/<tenantId>/discovery.json") +1;
+            snprintf(buffer,*buffer_len,"%s","https://client-discovery-eu3.infinite-insights-net.com/<tenantId>/discovery.json");
+        }
+        else
+        {
+            TEST_LOG_FATAL("KEYWORD '%s' not MOCKED !!!", keyword);
+            return SYSTEMCONFIG_STATUS_NOT_OK;
+        }
+    }
+    else if (strcmp(section, "PRODUCTION_TENANT") == 0)
+    {
+        if ((buffer !=NULL) && (strcmp(keyword, "PROD_TENANTID") == 0))
+        {
+           *buffer_len = (uint32_t)strlen("osmwqc5f") +1;
+            snprintf(buffer,*buffer_len,"%s","osmwqc5f");
+        }
+        else if ((buffer !=NULL) && (strcmp(keyword, "PROD_ENDPOINT_URL") == 0))
+        {
+           *buffer_len = (uint32_t)strlen("https://client-discovery-apb.iris.synamedia.com/<tenantId>/discovery.json") +1;
+            snprintf(buffer,*buffer_len,"%s","https://client-discovery-apb.iris.synamedia.com/<tenantId>/discovery.json");
+        }
+        else
+        {
+            TEST_LOG_FATAL("KEYWORD '%s' not MOCKED !!!", keyword);
+            return SYSTEMCONFIG_STATUS_NOT_OK;
+        }
+    }
+    else if (strcmp(section, "SIMULATION_TENANT") == 0)
+    {
+        if ((buffer !=NULL) && (strcmp(keyword, "SIM_TENANTID") == 0))
+        {
+           *buffer_len = (uint32_t)strlen("") +1;
+            snprintf(buffer,*buffer_len,"%s","");
+        }
+        else if ((buffer !=NULL) && (strcmp(keyword, "SIM_ENDPOINT_URL") == 0))
+        {
+           *buffer_len = (uint32_t)strlen("https://iris-vast.iris.synamedia.com/vast_ad_simulator_new/json/discovery.json") +1;
+            snprintf(buffer,*buffer_len,"%s","https://iris-vast.iris.synamedia.com/vast_ad_simulator_new/json/discovery.json");
         }
         else
         {
@@ -332,6 +435,10 @@ SYSTEM_STATUS SYSTEMCONFIG_GetIntegerValue( SYSTEMCONFIG_HANDLE handle,
         {
             *value = 3000;
         }
+        else if (strcmp(keyword, "SCD_BOOT_IDLE_TIME_MS") == 0)
+        {
+            *value = 0;
+        }
         else
         {
             TEST_LOG_FATAL("KEYWORD '%s' not MOCKED !!!", keyword);
@@ -419,6 +526,30 @@ SYSTEM_STATUS SYSTEMCONFIG_GetIntegerValue( SYSTEMCONFIG_HANDLE handle,
         else if (strcmp(keyword, "IRIS_DYNAMIC_BIT_DISABLED_VALUE") == 0)
         {
             *value = 8191;
+        }
+        else if (strcmp(keyword, "IRIS_DYNAMIC_BIT_DEFAULT_VALUE") == 0)
+        {
+            *value = 12287 /*0x2FFF*/;
+        }
+        else if (strcmp(keyword, "IRIS_DYNAMIC_BIT_DELETE_VALUE") == 0)
+        {
+            *value = 8189;
+        }
+        else if (strcmp(keyword, "IRIS_DYNAMIC_BIT_ENABLED_VALUE") == 0)
+        {
+            *value = 100;
+        }
+        else
+        {
+            TEST_LOG_FATAL("KEYWORD '%s' not MOCKED !!!", keyword);
+            return SYSTEMCONFIG_STATUS_NOT_OK;
+        }
+    }
+    else if (strcmp(section, "IP") == 0)
+    {
+        if (strcmp(keyword, "NIT_WAIT_TIMEOUT") == 0)
+        {
+            *value = 5;
         }
         else
         {
@@ -524,6 +655,19 @@ SYSTEM_STATUS SYSTEMCONFIG_GetBooleanValue( SYSTEMCONFIG_HANDLE handle,
             return SYSTEMCONFIG_STATUS_NOT_OK;
         }
     }
+    else if (strcmp(section, "IRIS_MPL_LIVE") == 0)
+    {
+        if (strcmp(keyword, "IRIS_SERVICE_DISABLE_AS_DEFAULT") == 0)
+        {
+            *value = f_def_disable_iris_service;
+        }
+        else
+        {
+            TEST_LOG_FATAL("KEYWORD '%s' not MOCKED !!!", keyword);
+            return SYSTEMCONFIG_STATUS_NOT_OK;
+        }
+    }
+
     else if (strcmp(section, "SCD_XCON_MGR") == 0)
     {
         if (strcmp(keyword, "ENABLE_NULLCONS_BASED_SCD") == 0)
@@ -545,6 +689,18 @@ SYSTEM_STATUS SYSTEMCONFIG_GetBooleanValue( SYSTEMCONFIG_HANDLE handle,
         if (strcmp(keyword, "USE_SERVICE_INFO_FROM_CFG") == 0)
         {
             *value = false;
+        }
+        else
+        {
+            TEST_LOG_FATAL("KEYWORD '%s' not MOCKED !!!", keyword);
+            return SYSTEMCONFIG_STATUS_NOT_OK;
+        }
+    }
+    else if (strcmp(section, "IP") == 0)
+    {
+        if (strcmp(keyword, "USE_DEFAULT_TENANTID") == 0)
+        {
+            *value = f_def_tenantid;
         }
         else
         {
@@ -579,6 +735,17 @@ void IRIS_IMPL_TEST_SYSCFG_MOCK_SetLiveOpMode(const char* p_op_mode_str)
 void IRIS_IMPL_TEST_SYSCFG_MOCK_SteadyStateTimerValue (uint32_t steady_state_timer_val)
 {
     f_steady_state_timer_val = steady_state_timer_val;
+}
+
+void IRIS_IMPL_TEST_SYSCFG_MOCK_SetDefaultTenantId(bool value,char *tenantid)
+{
+    f_def_tenantid = value;
+    f_tenantid = tenantid;
+}
+
+void IRIS_IMPL_TEST_SYSCFG_MOCK_SetDefaultDisableIrisService(bool value)
+{
+    f_def_disable_iris_service = value;
 }
 
 /* ========================================================================= */

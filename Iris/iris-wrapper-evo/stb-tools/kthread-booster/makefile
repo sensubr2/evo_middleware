@@ -67,7 +67,10 @@
 # makefiles, project.mk and libraries.mk  may also need to
 # be updated
 #*********************************************************
-COMPONENT_OUTPUT_PATH:=iris-wrapper-evo/bin
+include $(NDS_ROOT)/projects/$(NDS_PROJECT)/libraries.mk
+
+
+COMPONENT_OUTPUT_PATH:=$(LIBRARIES_SRCDIR_iris-wrapper-evo)/bin
 COMPONENT_NAME:=kthread-booster
 
 #*********************************************************
@@ -79,6 +82,11 @@ endif
 
 ifeq ($(filter-out aoztb1 aozsb1 aozsb2, $(TARGET)),)
 COMPONENT_CC_DEFINES += DAI_BOOST_THREAD_NAMES='"kworker,flush-"'
+endif
+
+#In osn 73565 platform /proc is disabled in runtime so enabling PID based kbooster
+ifeq ($(filter-out nophb2, $(TARGET)),)
+COMPONENT_CC_DEFINES += ENABLE_PID_BASED_KBOOSTER
 endif
 
 include src.mk

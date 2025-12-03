@@ -95,3 +95,13 @@ MPL_LIBRARY_IMPL_iris-mpl-live-tspull := $(IRIS_MPL_IMPL_LIVE)
 MPL_LIBRARY_IMPL_iris-mpl-live-espull := $(IRIS_MPL_IMPL_LIVE)
 MPL_LIBRARY_IMPL_iris-mpl-live-espush := $(IRIS_MPL_IMPL_LIVE)
 MPL_LIBRARY_IMPL_iris-mpl-live-ext    := $(IRIS_MPL_IMPL_LIVE)
+
+#**********************************************************
+# MPL IP module
+#**********************************************************
+IRIS_MPL_IMPL_IP ?= $(IRIS_2_0_MPL_IMPL_DEFAULT)
+
+MPL_LIBRARY_IMPL_iris-mpl-ip-nwm           ?= $(IRIS_MPL_IMPL_IP)
+MPL_LIBRARY_IMPL_iris-mpl-ip-http-wrapper  ?= $(IRIS_MPL_IMPL_IP)
+MPL_LIBRARY_IMPL_iris-mpl-ip-xml-parser    ?= $(IRIS_MPL_IMPL_IP)
+

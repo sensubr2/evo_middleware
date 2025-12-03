@@ -35,8 +35,4 @@ public class TestCaseSummary {
     public int TResult = TestResult.TC_ERROR;
 
     public boolean memoryLeak = false;
-
-    public long startTime = 0;
-
-    public long endTime = 0;
 }

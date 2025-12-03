@@ -46,10 +46,10 @@ IRIS_IMPL_TEST_TESTSUITE_T01_SysInfo
 /*                          FUNCTIONS PROTOTYPES                             */
 /* ========================================================================= */
 static void IRIS_IMPL_TEST_TESTSUITE_T01_SysInfo(void);
-static void Iris_Test_CaMsgCb_C1(E_IRIS_MPL_SYSINFO_PROPID prop_id);
-static void Iris_Test_CaMsgCb_C2(E_IRIS_MPL_SYSINFO_PROPID prop_id);
-static void Iris_Test_CaMsgCb_C3(E_IRIS_MPL_SYSINFO_PROPID prop_id);
-static void Iris_Test_CaMsgCb_C4(E_IRIS_MPL_SYSINFO_PROPID prop_id);
+static void Iris_Test_CaMsgCb_C1(E_IRIS_MPL_SYSINFO_PROPID prop_id,void *value);
+static void Iris_Test_CaMsgCb_C2(E_IRIS_MPL_SYSINFO_PROPID prop_id,void *value);
+static void Iris_Test_CaMsgCb_C3(E_IRIS_MPL_SYSINFO_PROPID prop_id,void *value);
+static void Iris_Test_CaMsgCb_C4(E_IRIS_MPL_SYSINFO_PROPID prop_id,void *value);
 void test_trigger_ca_callback(void);
 extern CA_EVENT_CALLBACK test_ca_callback; 
 /* ========================================================================= */
@@ -84,6 +84,9 @@ static void IRIS_IMPL_TEST_TESTSUITE_T01_SysInfo(void)
     IRIS_MPL_STATUS ret_stat;
     IRIS_IMPL_STATUS Impl_ret_stat;
     uint32_t unchecked_card_id = 0;
+    uint32_t checksum_card_id = 0;
+    uint32_t Serial_no = 0;
+
     TEST_LOG_START();
 
     Impl_ret_stat = IRIS_IMPL_UTIL_LOG_Init();
@@ -100,9 +103,17 @@ static void IRIS_IMPL_TEST_TESTSUITE_T01_SysInfo(void)
     ret_stat = IRIS_MPL_SYSINFO_GetPropertyUi32(E_IRIS_MPL_SYSINFO_PROID_UI32_IRIS_UNIQUE_ID,
                                                  &unchecked_card_id);
     CU_ASSERT_EQUAL(ret_stat, IRIS_MPL_STATUS_OK);
-    /* Value 750020101 is assinged api_ca_mock.c api  */
-    CU_ASSERT_EQUAL(unchecked_card_id, 750020101);
-    TEST_LOG_MIL("System Prope UNIQUE_ID retive verication [%u]==[750020101]",unchecked_card_id);
+    /* Value 75002010 is assinged api_ca_mock.c api  */
+    CU_ASSERT_EQUAL(unchecked_card_id, 75002010);
+    TEST_LOG_MIL("System Prope UNIQUE_ID retive verication [%u]==[75002010]",unchecked_card_id);
+
+    ret_stat = IRIS_MPL_SYSINFO_GetPropertyUi32(E_IRIS_MPL_SYSINFO_PROID_UI32_IRIS_UNIQUE_ID_1,
+                                                 &checksum_card_id);
+    CU_ASSERT_EQUAL(ret_stat, IRIS_MPL_STATUS_OK);
+    /* Value 750020108 is assinged api_ca_mock.c api  */
+    CU_ASSERT_EQUAL(checksum_card_id, 750020108);
+    TEST_LOG_MIL("System Prope UNIQUE_ID_1 retive verication [%u]==[750020108]",checksum_card_id);
+
 
     test_trigger_ca_callback();
 
@@ -180,6 +191,14 @@ static void IRIS_IMPL_TEST_TESTSUITE_T01_SysInfo(void)
     TEST_LOG_MIL(" PropertyID Last value Negative case verified");
    /* Test End */
 
+   /* Serial Numner retrive test */
+
+    ret_stat = IRIS_MPL_SYSINFO_GetPropertyUi32(E_IRIS_MPL_SYSINFO_PROID_UI32_IRIS_UNIQUE_ID_2,
+                                                 &Serial_no);
+    CU_ASSERT_EQUAL(ret_stat, IRIS_MPL_STATUS_OK);
+    /* Value 339723748 is assinged api_4_0_mock.c api  */
+    CU_ASSERT_EQUAL(Serial_no, 339723748);
+    TEST_LOG_MIL("System Prope UNIQUE_ID_2 retive verication [%u]==[339723748]",Serial_no);
 
     Impl_ret_stat = IRIS_MPL_SYSINFO_Term();
     CU_ASSERT_EQUAL(Impl_ret_stat, IRIS_IMPL_STATUS_OK);
@@ -190,25 +209,25 @@ static void IRIS_IMPL_TEST_TESTSUITE_T01_SysInfo(void)
     TEST_LOG_END();
 }
 /* Test Callback*/
-static void Iris_Test_CaMsgCb_C1(E_IRIS_MPL_SYSINFO_PROPID prop_id)
+static void Iris_Test_CaMsgCb_C1(E_IRIS_MPL_SYSINFO_PROPID prop_id,void *value)
 {
     TEST_LOG_MIL(" PropertyID [%d] Iris_Test_CaMsgCb_C1",prop_id);
 }
 
 /* Test Callback*/
-static void Iris_Test_CaMsgCb_C2(E_IRIS_MPL_SYSINFO_PROPID prop_id)
+static void Iris_Test_CaMsgCb_C2(E_IRIS_MPL_SYSINFO_PROPID prop_id,void *value)
 {
     TEST_LOG_MIL(" PropertyID [%d] Iris_Test_CaMsgCb_C2",prop_id);
 }
 
 /* Test Callback*/
-static void Iris_Test_CaMsgCb_C3(E_IRIS_MPL_SYSINFO_PROPID prop_id)
+static void Iris_Test_CaMsgCb_C3(E_IRIS_MPL_SYSINFO_PROPID prop_id,void *value)
 {
     TEST_LOG_MIL(" PropertyID [%d] Iris_Test_CaMsgCb_C3",prop_id);
 }
 
 /* Test Callback*/
-static void Iris_Test_CaMsgCb_C4(E_IRIS_MPL_SYSINFO_PROPID prop_id)
+static void Iris_Test_CaMsgCb_C4(E_IRIS_MPL_SYSINFO_PROPID prop_id,void *value)
 {
     TEST_LOG_MIL(" PropertyID [%d] Iris_Test_CaMsgCb_C4",prop_id);
 }

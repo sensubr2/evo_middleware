@@ -36,7 +36,7 @@
 /* ========================================================================= */
 
 /*If needed we can change this in Future*/
-#define IRIS_IMPL_UTIL_LOG_MAX_COMPONENTS                  (10U)
+#define IRIS_IMPL_UTIL_LOG_MAX_COMPONENTS                  (13U)
 #define IRIS_IMPL_UTIL_LOG_MAX_COMPONENT_NAME_LENGTH       (15U)
 #define IRIS_IMPL_UTIL_LOG_DEFAULT_TRACE_LEVEL             (0U)
 #define IRIS_IMPL_UTIL_INVALID_COMP_ID                     (0xFF)

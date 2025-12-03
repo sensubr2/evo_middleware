@@ -37,7 +37,7 @@
 /*                            STATIC AND GLOBAL VARIABLES                    */
 /* ========================================================================= */
 static bool f_is_iris_live_service = true;
-
+static E_IRIS_CLIENT_API_CHANNEL_STATUS f_enabled_live_return_status=E_IRIS_CLIENT_API_CHANNEL_STATUS_LAST;
 /* ========================================================================= */
 /*                       LOCAL FUNCTIONS PROTOTYPES                          */
 /* ========================================================================= */
@@ -54,8 +54,15 @@ E_IRIS_CLIENT_API_CHANNEL_STATUS IRIS_CLIENT_API_IsIrisEnabledLiveService(
                                                             _in_ uint16_t tsid,
                                                             _in_ uint16_t sid)
 {
-    return (f_is_iris_live_service) ? E_IRIS_CLIENT_API_CHANNEL_STATUS_FOUND :
+    if(f_enabled_live_return_status == E_IRIS_CLIENT_API_CHANNEL_STATUS_LAST)
+    {
+        return (f_is_iris_live_service) ? E_IRIS_CLIENT_API_CHANNEL_STATUS_FOUND :
                                         E_IRIS_CLIENT_API_CHANNEL_STATUS_NOT_FOUND;
+    }
+    else
+    {
+        return f_enabled_live_return_status;
+    }
 }
 #else
 /*============================================================================*/
@@ -78,3 +85,9 @@ void IRIS_IMPL_TEST_MOCK_SetIsIrisLiveService(bool is_iris_live_service)
     f_is_iris_live_service = is_iris_live_service;
 }
 
+#ifdef IRIS_CLIENT_PLUGIN_ARCH
+void IRIS_IMPL_TEST_MOCK_SetCWTStatus(E_IRIS_CLIENT_API_CHANNEL_STATUS cwt_status)
+{
+    f_enabled_live_return_status = cwt_status;
+}
+#endif

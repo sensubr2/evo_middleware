@@ -40,6 +40,7 @@
 #include "memcfg.h"
 #include "psclite_nvram.h"
 #include "storage_api.h"
+#include "storageutil-mock.h"
 
 /* ========================================================================= */
 /*                            TYPEDEFS AND MACROS                            */
@@ -51,6 +52,7 @@
 
 /*@brief dai info structure*/
 static NVRAM_DAI_INFO f_dai_test_mock_dai_info = {0};
+static int f_is_ps_test_running = 0;
 
 /* ========================================================================= */
 /*                       LOCAL FUNCTIONS PROTOTYPES                          */
@@ -88,6 +90,12 @@ STATUS STORAGE_API_GetDAIInfo(_out_ NVRAM_DAI_INFO* dai_info)
 {
     STATUS status = ERROR;
 
+    if (0 == f_is_ps_test_running)
+    {
+        /* Consider as IRIS enabled all time */
+        f_dai_test_mock_dai_info.last_daily_cap_timeout_time = 100;
+    }
+
     if(dai_info == NULL)
     {
         status = ILLEGAL_PARAMETER;
@@ -103,4 +111,12 @@ STATUS STORAGE_API_GetDAIInfo(_out_ NVRAM_DAI_INFO* dai_info)
 }
 
 #endif /*FEATURE_EPGE_NVRAM_TLV_FORMAT*/
+
+/******************************************************************************
+ *  Function Name : STORAGE_API_GetDAIInfo
+ *****************************************************************************/
+void STORAGE_UTIL_MOCK_PersistentStorageTestRunning (int is_ps_running)
+{
+    f_is_ps_test_running = is_ps_running;
+}
 

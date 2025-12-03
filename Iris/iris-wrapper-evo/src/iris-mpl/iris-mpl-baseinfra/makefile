@@ -56,7 +56,7 @@ endif
 
 # Derive other paths based on IRIS_IMPL_DIR directory path
 IRIS_MPL_BASEINFRA_IMPL_DIR := $(IRIS_IMPL_DIR)/src/iris-mpl/iris-mpl-baseinfra
-
+XTV_PATH:= xtv
 
 #*********************************************************
 # List of make files to be included.
@@ -66,6 +66,8 @@ include $(LIBRARY_DIR_MKFILE_PATH)
 include $(IRIS_IMPL_DIR)/build/iris-impl-cc-defines.mk
 include $(IRIS_IMPL_DIR)/build/iris-impl-inc-paths.mk
 include $(IRIS_IMPL_DIR)/build/iris-impl-compiler-options.mk
+include $(COMPONENTS_DIR)/$(XTV_PATH)/xtvser/xtvfs/xtvfs_libraries.mk
+
 
 # Include the MPL build config
 include $(IRIS_IMPL_DIR)/build/config/mpl-stubsim-build-config.mk

@@ -159,6 +159,29 @@ ifeq ($(DAI_SDK_IP_SUPPORT),ON)
 
 endif
 
+# --------------------------------------------------------------------------------
+# IRIS_SDK_BUILD_MODE is used to build the sdk different functional modes
+# It supports three build modes (DTH, IP , HYBRID)
+# Default build variant will be set as DTH
+# User can choose the required build mode by exporting IRIS_SDK_BUILD_MODE option
+# For DTH    - export IRIS_SDK_BUILD_MODE=DTH and IRIS_SDK_BUILD_MODE_DTH is ON
+# For IP     - export IRIS_SDK_BUILD_MODE=IP and IRIS_SDK_BUILD_MODE_IP is ON
+# For HYBRID - export IRIS_SDK_BUILD_MODE=HYBRID and IRIS_SDK_BUILD_MODE_HYBRID is ON
+#
+# --------------------------------------------------------------------------------
+
+ifeq ($(IRIS_SDK_BUILD_MODE_DTH),ON)
+  COMPONENT_CC_DEFINES += ENABLE_IRIS_SDK_DTH_SUPPORT
+else ifeq ($(IRIS_SDK_BUILD_MODE_IP),ON)
+  COMPONENT_CC_DEFINES += ENABLE_IRIS_SDK_IP_SUPPORT
+else ifeq ($(IRIS_SDK_BUILD_MODE_HYBRID),ON)
+  COMPONENT_CC_DEFINES += ENABLE_IRIS_SDK_DTH_SUPPORT
+  COMPONENT_CC_DEFINES += ENABLE_IRIS_SDK_IP_SUPPORT
+  COMPONENT_CC_DEFINES += ENABLE_IRIS_HYBRID_SUPPORT
+else
+  #default build is DTH
+  COMPONENT_CC_DEFINES += ENABLE_IRIS_SDK_DTH_SUPPORT
+endif
 
 ###################
 # End of Makefile #

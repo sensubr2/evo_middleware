@@ -67,7 +67,7 @@ endif
 
 
 # EVOLUTION interfaces used to support IRIS MPL BASEINFRA functional group
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)           # for systemtime.h
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)            # for systemtime.h
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_casm)      # for ca_core.h
 
 
@@ -80,7 +80,7 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/evo_middleware/core/core_4_0/core_iri
 
 # XTV has a type.h which defines TRUE using enum so we want XTV to be after hdi4/INC
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_xtvser)    # for xt_t048.h
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/../../evo_middleware/xtv/xinc                       # for xtvtypes.h used by xt_t048.h
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/../../evo_middleware/xtv/xinc                    # for xtvtypes.h used by xt_t048.h
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_ciscosafec)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_HDI_CDI_SHIM_2_0)/code/demux/inc  # for shim_dmx_interface.h
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_HDI_CDI_SHIM_2_0)/code/iris_wrapper/live/inc # for IRIS specific SWTSP/SWESP Shim headers
@@ -91,7 +91,7 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_MH_NOTIFICATION_SE
 # Persistance Storage MPL Dependent header Includes
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_psclite)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_storage_util)
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_storage_util)/src/nvram/code/nvmapper/include
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_storage_util)/src/nvram/code/nvmapper/include
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/../projects/$(CUSTOMER)/$(TARGET)
 
 
@@ -101,6 +101,14 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_cmcf)
 # for 'nds/xstd.h' needed by cmcf_evolution systemconfig.h
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_FOS)
 
+#Include EXPAT XML parser include path
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/EXPAT/inc
+
+#Include HTTP XML parser include path
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_mhc_http_wrapper)
+
+#Include XTVFS headers fils added to use xtvdisk.h to retive disk content details
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_xtvser)/xtvfs/inc
 
 # Unit testing defines IRIS_TEST_ONLY_INCLUDE_PATHS to provide path to some
 # platform header files and auto-generated middleware includes so include
