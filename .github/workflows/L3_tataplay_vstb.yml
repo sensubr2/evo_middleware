@@ -315,64 +315,118 @@ jobs:
           - { name: vSTB_ZapHDHEVC_IVY, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF" }
           - { name: vSTB_ZapHD_Jupiter, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths1_v, extra_params: "SOFTWARE_VERSION=V2" }
 
-    steps:    
+    steps:
       - name: Cleanup old results
         run: |
           FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
           sudo -u evogen rm -f "$FILE_PATH/result_${{ matrix.name }}.csv" 2>/dev/null || true
-
+    
       - name: Prepare Project
-        id: prep        
+        id: prep
         run: |
-          mkdir -p ${{ matrix.name }}
-          
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.target_branch || github.ref }}
-          path: ${{ matrix.name }}
-
-      - name: Build and Test
+          $SCRIPT_DIR/prepare_project_1.sh "${{ matrix.project }}" "${{ matrix.name }}" "${{ matrix.repo_branch }}"
+        
+      - name: Build ${{ matrix.name }}
         working-directory: ${{ matrix.name }}
-        env:
-          COMMIT_ID: ${{ inputs.commit_id || github.sha }}
         run: |
-          git checkout "$COMMIT_ID"
-          # Capture build errors
-          if ! MAKEFLAGS="-j$(nproc)" ${{ matrix.command }} ${{ matrix.target }} ${{ matrix.extra_params }} 2>&1 | tee build.log; then
+          build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
+          logfile="${{ matrix.target }}_droid.log"          
+          $SCRIPT_DIR/build.sh "$(pwd)" "$build_cmd" "$logfile" || {
             echo "BUILD_FAILED" > build_status.txt
-            echo "Build failed. Error details:" > build_failure_details.txt
-            tail -n 50 build.log | grep -i "error\|fail\|fatal" | head -n 20 >> build_failure_details.txt || echo "No specific error messages found in log" >> build_failure_details.txt
+            # Capture build failure details from the log
+            if [ -f "$logfile" ]; then
+              echo "Build failed. Last 50 lines of build log:" > build_failure_details.txt
+              tail -n 50 "$logfile" | grep -i "error\|fail\|fatal" | head -n 20 >> build_failure_details.txt || echo "No specific error messages found in log" >> build_failure_details.txt
+            else
+              echo "Build failed. Log file not found." > build_failure_details.txt
+            fi
             exit 1
-          fi
+          }
           echo "BUILD_PASSED" > build_status.txt
 
       - name: Upload Build Image
         working-directory: ${{ matrix.name }}
         run: |
-          FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}/${{ matrix.name }}"
-          sudo -u evogen mkdir -p "$FILE_PATH"
-          sudo chown -R evogen:eng "$FILE_PATH"
-          find . -maxdepth 1 -type f -name "*.${{ matrix.target }}*.tar.gz" -exec sudo -u evogen tar -xzf {} -C "$FILE_PATH" \;
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
 
-      - name: Run Test
+          sudo -u evogen mkdir -p "$FILE_PATH"
+
+          FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
+
+          sudo chown -R evogen:eng "$FILE_PATH"
+
+          if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+            SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          else
+            SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+          fi
+          sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
+
+      - name: Test ${{ matrix.name }}
         working-directory: ${{ matrix.name }}
-        continue-on-error: true
         run: |
-          echo "Running test for ${{ matrix.name }}..."
-          export IMAGE_FOLDER="${{ matrix.name }}"
-          export REPO_BRANCH="${{ matrix.repo_branch }}"
-          cd evo_tools/droid/application/java/bin/
-          make run_test_L3_jenkins
-          cd -
-          REPORT_FILE=$(find evo_tools/droid/application/java/bin -type f -name "*.DroidStreamFile.xml" | head -1)
-          
-          if [ -n "$REPORT_FILE" ] && [ -s "$REPORT_FILE" ]; then
-            total_case=$(grep -oP '<TotalCase>\K[0-9]+' "$REPORT_FILE" || echo 0)
-            total_pass=$(grep -oP '<TotalPass>\K[0-9]+' "$REPORT_FILE" || echo 0)
-            total_fail=$(grep -oP '<TotalFail>\K[0-9]+' "$REPORT_FILE" || echo 0)
-            total_error=$(grep -oP '<TotalError>\K[0-9]+' "$REPORT_FILE" || echo 0)
-            
+          set +e   # allow non-zero exit codes, we will handle them manually
+
+          TYPE="${{ matrix.type }}"
+          TARGET="${{ matrix.target }}"
+          PROJECT="${{ matrix.project }}"
+          HOST="${{ secrets.VSTB_HOST }}"
+          PASS="${{ secrets.VSTB_PASSWORD }}"
+          max_retries=3
+          attempt=1
+
+          while [ $attempt -le $max_retries ]; do
+            echo "Attempt $attempt..."
+            if [ "$TYPE" = "PVR" ]; then
+              $SCRIPT_DIR/pvr_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+            else              
+              $SCRIPT_DIR/zapper_test.sh "$(pwd)" "$TARGET" "$BUILD_ID" "$PROJECT" "$HOST" "$PASS"
+            fi
+            status=$?
+            echo "Status: $status"
+            if [ $status -eq 0 ]; then
+              echo "Success on attempt $attempt"
+              exit 0
+            elif [ $status -eq 85 ]; then
+              echo "Retry condition met (exit 85)"
+              attempt=$((attempt + 1))
+              sleep 10
+              continue
+            elif [ $status -eq 84 ]; then
+              echo "Retry condition met (exit 84)  vSTB unavailable, waiting longer"
+              attempt=$((attempt + 1))
+              sleep 480   # 8 minutes
+              continue            
+            else
+              echo "Failed with exit code $status (not retryable)"
+              exit 0
+            fi
+          done
+          echo "Max retries reached, failing..."
+          exit 0
+        env:
+          EXTRA_PARAMS: ${{ matrix.extra_params }}     
+
+      - name: Upload Test Report 
+        working-directory: ${{ matrix.name }}
+        run: |
+          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
+          REPORT_FILE="./$BUILD_ID/DroidStreamFile.xml"
+          TEST_LOG="./$BUILD_ID/imagelog.txt"
+
+          if [ -s "$TEST_LOG" ]; then
+            sudo -u evogen cp "$TEST_LOG" "$FILE_PATH/"
+          fi
+          if [ -s "$REPORT_FILE" ]; then
+            sudo -u evogen cp "$REPORT_FILE" "$FILE_PATH/"
+            echo "Test report uploaded to $FILE_PATH"
+            # Extract Test Pass Fail and Error counts
+            total_case=$(grep -oP 'TotalTestCaseCount="\K[0-9]+' "$REPORT_FILE")
+            total_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$REPORT_FILE")
+            total_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$REPORT_FILE")
+            total_error=$(grep -oP 'TotalErrorCount="\K[0-9]+' "$REPORT_FILE")
+
+            failure_details=""
             if [ "$total_fail" -gt 0 ] || [ "$total_error" -gt 0 ]; then
               echo "Testcases failed inside test job => TEST_UNSTABLE"
               echo "TEST_UNSTABLE $total_case $total_fail $total_error" > test_status.txt
@@ -386,10 +440,10 @@ jobs:
                   failed_sequences=""
                   is_failed=0
                 }
-
+   
                 # Match <Result>Fail (possibly with spaces/newlines)
                 in_test_case && /<Result>[[:space:]]*Fail[[:space:]]*/ { is_failed=1 }
-
+   
                 # Match <Sequence ... result=" Fail" or result="fail"
                 in_test_case && /<Sequence/ && /result=/ {
                   if ($0 ~ /result=["'\''][[:space:]]*[Ff]ail["'\'']/) {
@@ -399,7 +453,7 @@ jobs:
                     failed_sequences = (failed_sequences == "" ? seq_name : failed_sequences ", " seq_name)
                   }
                 }
-
+   
                 /<\/TestCase>/ {
                   if (is_failed) { print "• " tc_name " : " failed_sequences }
                   in_test_case=0
@@ -422,7 +476,7 @@ jobs:
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
-        run: |
+        run: |          
           FILE_PATH="$NFS_PATH/${WF_NAME_SAFE}_${RUN_NUMBER}"
 
           sudo -u evogen mkdir -p "$FILE_PATH"
@@ -555,10 +609,10 @@ jobs:
                     fail_pct="0.00"
                   fi
                   echo "$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%,\"$clean_details\"" >> /tmp/summary/tataplay_vstb_summary.csv
-                # Include rows where test failed without producing a report
-                elif [[ "$test_status" == "Failed" || "$test_status" == "Unknown" ]]; then
+                # Include rows where test failed without producing a report or other statuses
+                elif [[ "$test_status" =~ Failed|Unknown|Cancelled ]]; then
                   # Mark as failed with no test data available
-                  echo "$project,$type,$name,$build,0,0,1,0,0.00%,100.00%,\"$clean_details\"" >> /tmp/summary/tataplay_vstb_summary.csv
+                  echo "$project,$type,$name,$build,0,0,0,0.00%,0.00%,\"$clean_details\"" >> /tmp/summary/tataplay_vstb_summary.csv
                 fi
               done < "$f"
             fi

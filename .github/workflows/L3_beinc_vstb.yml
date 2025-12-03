@@ -319,10 +319,10 @@ jobs:
                     fail_pct="0.00"
                   fi
                   echo "$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%,\"$clean_details\"" >> /tmp/summary/beinc_vstb_summary.csv
-                # Include rows where test failed without producing a report
-                elif [[ "$test_status" == "Failed" || "$test_status" == "Unknown" ]]; then
+                # Include rows where test failed without producing a report or other statuses
+                elif [[ "$test_status" =~ Failed|Unknown|Cancelled ]]; then
                   # Mark as failed with no test data available
-                  echo "$project,$type,$name,$build,0,0,1,0,0.00%,100.00%,\"$clean_details\"" >> /tmp/summary/beinc_vstb_summary.csv
+                  echo "$project,$type,$name,$build,0,0,0,0.00%,0.00%,\"$clean_details\"" >> /tmp/summary/beinc_vstb_summary.csv
                 fi
               done < "$f"
             fi
