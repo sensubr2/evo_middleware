@@ -31,12 +31,14 @@ import com.nds.epg.appbase.InvalidLocatorException;
 import com.nds.epg.appbase.InvalidParameterException;
 import com.nds.epg.system.DolbyDigitalConstant;
 import com.nds.epg.system.SystemManager;
+import com.nds.epg.droid.DroidConfig;
 
 public class S20_T5_AudioPreferredLanguageTest extends TestCase {
 
     private String testcaseName = "S20_T5_AudioPreferredLanguageTest ";
     private int channelNumber = -1;
     private ServiceSelector serviceSelector = null;
+    private boolean exceptionOccurred = false;
     private AudioControl audioControl = null;
     private SystemManager systemManager = null;
     private String originalLang = null;
@@ -46,9 +48,20 @@ public class S20_T5_AudioPreferredLanguageTest extends TestCase {
 
     public boolean init(String sequenceId, TestCaseParam param) {
         TestLog.debug(testcaseName + "init start");
+        
+        DroidConfig droidConfig = new DroidConfig();
         try {
+            int status = droidConfig.openDroidCfgFile();
+            TestLog.debug(testcaseName + "openDroidCfgFile status: " + status);
+            
             serviceSelector = new ServiceSelector();
-            channelNumber = ParameterExtractor.getIntParamValue(param, "CHANNEL_NUMBER");
+            
+            // Read channel number from droid.cfg
+            channelNumber = droidConfig.getInteger("AUDIO_SCENARIO_CONFIG", "SD_SCR_AUDIO_PREFERRED_LANGUAGE_SERVICE");
+            TestLog.debug(testcaseName + "Channel number from config: " + channelNumber);
+            
+            droidConfig.closeFile();
+            
             serviceSelector.tuneToChannel(channelNumber);
             stall(5000);
             systemManager = SystemManager.getInstance();

@@ -297,7 +297,7 @@
       <include name="**/testcases/ServiceGenre/**" />
       <include name="**/testcases/ServiceInformation/**" />
       <include name="**/testcases/StressTest/**" />
-      <include name="**/testcases/Audio/**" if="TATAPLAY_TARGET" />
+      <include name="**/testcases/Audio/**" />
       <include name="**/testcases/Settings/**" />
       <include name="**/testcases/QRCode/**" if="FEATURE_GENERIC_QR_CODE_SUPPORT_ON"/>
 

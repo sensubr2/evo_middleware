@@ -1,4 +1,4 @@
-/* ***************************************************************************
+ /* ***************************************************************************
  *  Copyright (c) 2025 : Synamedia Ltd.
  *
  *  P R O P R I E T A R Y        C O N F I D E N T I A L
@@ -30,6 +30,7 @@ import com.nds.epg.droid.NativeTestCaseStatusListener;
 import com.nds.epg.stream.StreamException;
 import com.nds.epg.appbase.InvalidParameterException;
 import com.nds.epg.appbase.InvalidLocatorException;
+import com.nds.epg.droid.DroidConfig;
 
 public class S20_T1_Audio_ValidScenario extends TestCase {
 
@@ -44,10 +45,38 @@ public class S20_T1_Audio_ValidScenario extends TestCase {
         this.sequenceId = sequenceId;
         this.tcp = param;
         TestLog.debug("INSIDE init()");
+        
+        DroidConfig droidConfig = new DroidConfig();
         try {
+            int status = droidConfig.openDroidCfgFile();
+            TestLog.debug("openDroidCfgFile status: " + status);
+            
             serviceSelector = new ServiceSelector();
-            testcase_id = ParameterExtractor.getIntParamValue(tcp, "TESTCASE_ID");
-            channel_number = ParameterExtractor.getIntParamValue(tcp, "CHANNEL_NUMBER");
+            
+            // Read common channel number for all audio test cases
+            channel_number = droidConfig.getInteger("AUDIO_SCENARIO_CONFIG", "SD_SCR_MULTI_AUDIO_SERVICE");
+            
+            // Determine which test case ID to use based on sequenceId
+            String testcaseKey = "";
+            if (sequenceId.startsWith("AUDIO_TESTCASE_152")) {
+                testcaseKey = "AUDIO_TESTCASE_152_ID";
+            } else if (sequenceId.startsWith("AUDIO_TESTCASE_155")) {
+                testcaseKey = "AUDIO_TESTCASE_155_ID";
+            } else if (sequenceId.startsWith("AUDIO_TESTCASE_158")) {
+                testcaseKey = "AUDIO_TESTCASE_158_ID";
+            } else {
+                TestLog.info("[init] - ERROR: Unknown sequenceId " + sequenceId);
+                setResult(FAIL);
+                droidConfig.closeFile();
+                return false;
+            }
+            
+            testcase_id = droidConfig.getInteger("AUDIO_SCENARIO_CONFIG", testcaseKey);
+            
+            TestLog.debug("Test ID: " + testcase_id + ", Channel: " + channel_number);
+            
+            droidConfig.closeFile();
+            
             serviceSelector.tuneToChannel(channel_number);
             stall(10000);
         } catch (ServiceNotFoundException e) {
@@ -70,6 +99,17 @@ public class S20_T1_Audio_ValidScenario extends TestCase {
             e.printStackTrace();
             setResult(FAIL);
             return false;
+        } catch (Exception e) {
+            TestLog.info("[init] - Exception:" + e.getMessage());
+            e.printStackTrace();
+            setResult(FAIL);
+            return false;
+        } finally {
+            try {
+                droidConfig.closeFile();
+            } catch (Exception e) {
+                TestLog.debug("Error closing droidConfig: " + e.getMessage());
+            }
         }
         return true;
     }

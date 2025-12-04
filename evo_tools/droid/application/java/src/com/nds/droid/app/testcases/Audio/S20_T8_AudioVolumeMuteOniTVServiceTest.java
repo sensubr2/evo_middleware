@@ -28,6 +28,7 @@ import com.nds.droid.app.helper.ParameterExtractor;
 import com.nds.epg.si.service.ServiceNotFoundException;
 import com.nds.epg.stream.StreamException;
 import com.nds.epg.appbase.InvalidLocatorException;
+import com.nds.epg.droid.DroidConfig;
 
 public class S20_T8_AudioVolumeMuteOniTVServiceTest extends TestCase {
 
@@ -42,9 +43,20 @@ public class S20_T8_AudioVolumeMuteOniTVServiceTest extends TestCase {
 
     public boolean init(String sequenceId, TestCaseParam param) {
         TestLog.debug(testcaseName + "init start");
+        
+        DroidConfig droidConfig = new DroidConfig();
         try {
+            int status = droidConfig.openDroidCfgFile();
+            TestLog.debug(testcaseName + "openDroidCfgFile status: " + status);
+            
             serviceSelector = new ServiceSelector();
-            channelNumber = ParameterExtractor.getIntParamValue(param, "CHANNEL_NUMBER");
+            
+            // Read channel number from droid.cfg
+            channelNumber = droidConfig.getInteger("AUDIO_SCENARIO_CONFIG", "SD_SCR_ITV_SERVICE");
+            TestLog.debug(testcaseName + "Channel number from config: " + channelNumber);
+            
+            droidConfig.closeFile();
+            
             serviceSelector.tuneToChannel(channelNumber);
             stall(5000); // Wait for tune
         } catch (ServiceNotFoundException e) {

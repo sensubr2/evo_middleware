@@ -45,7 +45,7 @@
 
   <link name="config/TestRuns/StressTest.xml"  desc="Stress Tests" enable="true" run="Stress"/>
 
-  <link name="config/TestRuns/Audio.xml"  desc="Audio test cases" enable="true" run="All" if="TATAPLAY_TARGET" />
+  <link name="config/TestRuns/Audio.xml"  desc="Audio test cases" enable="true" run="All" />
   
   <link name="config/TestRuns/Settings.xml" desc="Settings test cases" enable="true" run="All" />
   

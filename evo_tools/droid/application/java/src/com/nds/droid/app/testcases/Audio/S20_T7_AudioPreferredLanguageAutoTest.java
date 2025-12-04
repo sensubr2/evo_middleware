@@ -24,7 +24,7 @@ import com.nds.droid.framework.testapp.TestCaseParam;
 import com.nds.droid.framework.util.TestLog;
 import com.nds.epg.system.AudioControl;
 import com.nds.droid.app.helper.ServiceSelector;
-import com.nds.droid.app.helper.ParameterExtractor;
+import com.nds.epg.droid.DroidConfig;
 import com.nds.epg.si.service.ServiceNotFoundException;
 import com.nds.epg.stream.StreamException;
 import com.nds.epg.appbase.InvalidLocatorException;
@@ -37,6 +37,7 @@ public class S20_T7_AudioPreferredLanguageAutoTest extends TestCase {
     private String testcaseName = "S20_T7_AudioPreferredLanguageAutoTest ";
     private int channelNumber = -1;
     private ServiceSelector serviceSelector = null;
+    private boolean exceptionOccurred = false;
     private AudioControl audioControl = null;
     private SystemManager systemManager = null;
     private String originalLang = null;
@@ -45,8 +46,18 @@ public class S20_T7_AudioPreferredLanguageAutoTest extends TestCase {
     public boolean init(String sequenceId, TestCaseParam param) {
         TestLog.debug(testcaseName + "init start");
         try {
+            // Read configuration from droid.cfg
+            DroidConfig droidConfig = new DroidConfig();
+            int status = droidConfig.openDroidCfgFile();
+            if (status != 0) {
+                TestLog.info(testcaseName + "[init] Failed to open droid.cfg file");
+                setResult(FAIL);
+                return false;
+            }
+            channelNumber = droidConfig.getInteger("AUDIO_SCENARIO_CONFIG", "SD_SCR_AUDIO_PREFERRED_LANGUAGE_AUTO_SERVICE");
+            droidConfig.closeFile();
+
             serviceSelector = new ServiceSelector();
-            channelNumber = ParameterExtractor.getIntParamValue(param, "CHANNEL_NUMBER");
             serviceSelector.tuneToChannel(channelNumber);
             stall(5000);
             systemManager = SystemManager.getInstance();

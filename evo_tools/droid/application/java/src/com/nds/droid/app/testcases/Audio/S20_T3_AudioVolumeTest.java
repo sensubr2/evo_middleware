@@ -28,6 +28,7 @@ import com.nds.droid.app.helper.ParameterExtractor;
 import com.nds.epg.si.service.ServiceNotFoundException;
 import com.nds.epg.stream.StreamException;
 import com.nds.epg.appbase.InvalidLocatorException;
+import com.nds.epg.droid.DroidConfig;
 
 public class S20_T3_AudioVolumeTest extends TestCase {
 
@@ -40,9 +41,20 @@ public class S20_T3_AudioVolumeTest extends TestCase {
 
     public boolean init(String sequenceId, TestCaseParam param) {
         TestLog.debug(testcaseName + "init start");
+        
+        DroidConfig droidConfig = new DroidConfig();
         try {
+            int status = droidConfig.openDroidCfgFile();
+            TestLog.debug(testcaseName + "openDroidCfgFile status: " + status);
+            
             serviceSelector = new ServiceSelector();
-            channelNumber = ParameterExtractor.getIntParamValue(param, "CHANNEL_NUMBER");
+            
+            // Read channel number from droid.cfg
+            channelNumber = droidConfig.getInteger("AUDIO_SCENARIO_CONFIG", "SD_SCR_MULTI_AUDIO_SERVICE");
+            TestLog.debug(testcaseName + "Channel number from config: " + channelNumber);
+            
+            droidConfig.closeFile();
+            
             serviceSelector.tuneToChannel(channelNumber);
             stall(5000); // Wait for tune
         } catch (ServiceNotFoundException e) {
@@ -76,7 +88,7 @@ public class S20_T3_AudioVolumeTest extends TestCase {
             // Increase the volume
             int initialVolume = AudioControl.getAudioOutputLevel();
             int increasedVolume = Math.min(initialVolume + VOLUME_INCREASE_STEP, VOLUME_MAX);
-			int tolerance = 1;
+            int tolerance = 1;
             boolean setUp = AudioControl.setAudioOutputLevel(increasedVolume);
             stall(1000);
             int volumeUp = AudioControl.getAudioOutputLevel();

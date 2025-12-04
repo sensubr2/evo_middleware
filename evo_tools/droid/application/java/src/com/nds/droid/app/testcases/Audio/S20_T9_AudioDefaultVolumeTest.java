@@ -29,6 +29,7 @@ import com.nds.epg.si.service.ServiceNotFoundException;
 import com.nds.epg.stream.StreamException;
 import com.nds.epg.appbase.InvalidLocatorException;
 import com.nds.epg.system.SystemManager;
+import com.nds.epg.droid.DroidConfig;
 
 public class S20_T9_AudioDefaultVolumeTest extends TestCase {
 
@@ -37,15 +38,26 @@ public class S20_T9_AudioDefaultVolumeTest extends TestCase {
     private ServiceSelector serviceSelector = null;
     private int defaultVolume = -1;
     private AudioControl audioControl = null;
-	private SystemManager systemManager = null;
+    private SystemManager systemManager = null;
 
     public boolean init(String sequenceId, TestCaseParam param) {
         TestLog.debug(testcaseName + "init start");
+        
+        DroidConfig droidConfig = new DroidConfig();
         try {
+            int status = droidConfig.openDroidCfgFile();
+            TestLog.debug(testcaseName + "openDroidCfgFile status: " + status);
+            
             serviceSelector = new ServiceSelector();
-            channelNumber = ParameterExtractor.getIntParamValue(param, "CHANNEL_NUMBER");
+            
+            // Read channel number from droid.cfg
+            channelNumber = droidConfig.getInteger("AUDIO_SCENARIO_CONFIG", "SD_SCR_MULTI_AUDIO_SERVICE");
+            TestLog.debug(testcaseName + "Channel number from config: " + channelNumber);
+            
+            droidConfig.closeFile();
+            
             serviceSelector.tuneToChannel(channelNumber);
-			systemManager = SystemManager.getInstance();
+            systemManager = SystemManager.getInstance();
             audioControl = systemManager.getAudioControl();
             if (audioControl == null) {
                 TestLog.debug(testcaseName + "audioControl is not initialized! Please initialize with the correct implementation.");
