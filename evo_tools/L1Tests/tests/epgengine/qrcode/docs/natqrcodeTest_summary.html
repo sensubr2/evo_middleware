@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>natqrcodeTest.cpp L1 Unit Test Cases</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+    .code-block { background: #f4f4f4; border: 1px solid #ddd; padding: 15px; border-radius: 4px; font-family: 'Courier New', monospace; margin: 10px 0; overflow-x: auto; }
+    .note { background: #d1ecf1; border-left: 4px solid #0c5460; padding: 10px; margin: 10px 0; }
+    .technical { background: #fff3cd; border-left: 4px solid #856404; padding: 10px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>natqrcodeTest.cpp L1 Unit Test Cases</h1>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#component">2. Component Under Test</a></li>
+      <li><a href="#suite-overview">3. Test Suite Overview</a></li>
+      <li><a href="#suite-structure">4. Test Cases Summary</a></li>
+      <li><a href="#function-behavior">5. Function Behavior Summary</a></li>
+      <li><a href="#references">6. References</a></li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document provides detailed documentation for the L1 unit test cases implemented in <code>natqrcodeTest.cpp</code>. The test suite validates the QR code native interface implementation in the EpgEngine component, focusing on JNI bridge functions that connect the Java middleware layer with the native QR code generation engine.</p>
+
+  <h2 id="component">2. Component Under Test</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 600px;">
+      <tbody>
+        <tr>
+          <td><strong>Component</strong></td>
+          <td>QR Code Native Interface (EpgEngine)</td>
+        </tr>
+        <tr>
+          <td><strong>Source File</strong></td>
+          <td>natqrcode.c</td>
+        </tr>
+        <tr>
+          <td><strong>Test File</strong></td>
+          <td>natqrcodeTest.cpp</td>
+        </tr>
+        <tr>
+          <td><strong>Test Framework</strong></td>
+          <td>Google Test (GTest) and Google Mock (GMock)</td>
+        </tr>
+        <tr>
+          <td><strong>Total Test Cases</strong></td>
+          <td>24</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Functions Under Test</h4>
+    <ul>
+      <li><code>NATQRCODE_natRequestQRCode</code> - QR code generation request handling</li>
+      <li><code>NATQRCODE_natAddQRCodeListener</code> - Listener registration for QR code callbacks</li>
+      <li><code>NATQRCODE_natGetNativeCanvasReference</code> - Canvas reference retrieval</li>
+      <li><code>com_nds_core_QRCodeResponse_shutdown</code> - Cleanup and shutdown operations</li>
+    </ul>
+  </div>
+
+  <h2 id="suite-overview">3. Test Suite Overview</h2>
+  <div class="test-case">
+    <p>The test suite for <code>natqrcodeTest.cpp</code> focuses on verifying the correct operation of QR code native interface functions that bridge between the Java middleware layer and native QR code generation engine.</p>
+
+    <h4>Test Coverage Areas</h4>
+    <ul>
+      <li><strong>QR Code Request Handling:</strong> Testing QR code generation requests with different parameters, data lengths, and request types</li>
+      <li><strong>Listener Management:</strong> Verifying proper registration and management of QR code response listeners</li>
+      <li><strong>Canvas Operations:</strong> Validating canvas reference retrieval and destruction operations</li>
+      <li><strong>Shutdown Procedures:</strong> Testing cleanup operations for different request types and listener counts</li>
+      <li><strong>Callback Registration:</strong> Verifying callback function pointer registration and invocation paths</li>
+      <li><strong>Error Handling:</strong> Testing graceful handling of errors from dependent modules/APIs</li>
+      <li><strong>Boundary Conditions:</strong> Testing minimum/maximum values for request types and data lengths</li>
+      <li><strong>Resource Management:</strong> Ensuring proper cleanup of resources in all scenarios</li>
+    </ul>
+
+    <h4>Mock Dependencies</h4>
+    <div class="technical">
+      <p><strong>External APIs Mocked:</strong></p>
+      <ul>
+        <li><code>ENGAPIRequestQRCode</code> - QR code generation API</li>
+        <li><code>ENGAPIRegisterQRCodeBMResponseHandler</code> - Callback registration API</li>
+        <li><code>ENGAPIdRegisterQRCodeBMResponseHandler</code> - Callback deregistration API</li>
+        <li><code>APIDavinci_DestroyCanvas</code> - Canvas destruction API</li>
+      </ul>
+
+      <p><strong>JNI Macros (not mocked - test limitations):</strong></p>
+      <ul>
+        <li><code>NAT_GET_ARRAY_LEN</code>, <code>NAT_GET_BYTEARRAY_ELEMENTS</code>, <code>NAT_RELEASE_BYTEARRAY_ELEMENTS</code></li>
+        <li><code>NAT_GET_OBJCLASSREF</code>, <code>NAT_GET_METHOD</code>, <code>NAT_SET_PERSIST_OBJECT</code></li>
+        <li><code>GET_JNI_CANVAS_OBJPTR</code>, <code>IF_JNI_CANVAS_INVALID</code>, <code>GET_DAVINCI_CANVAS_REF</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="suite-structure">4. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Sr.No.</th>
+        <th>Test Case Name</th>
+        <th>Scenarios Covered</th>
+        <th>Expected Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>NATQRCODE_natRequestQRCode_ValidParametersTestPositive</td>
+        <td>Valid parameters with successful API call</td>
+        <td>Returns JNI_OK</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>NATQRCODE_natRequestQRCode_APIFailureTestNegative</td>
+        <td>ENGAPIRequestQRCode returns ERROR</td>
+        <td>Returns JNI_ERROR</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>NATQRCODE_natRequestQRCode_NullEnvTestNegative</td>
+        <td>NULL environment parameter</td>
+        <td>Returns JNI_ERROR without calling API</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>NATQRCODE_natRequestQRCode_DifferentRequestTypesTestPositive</td>
+        <td>Different request types (type 5)</td>
+        <td>Handles different types correctly</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>NATQRCODE_natRequestQRCode_MaxLengthDataTestPositive</td>
+        <td>Maximum data length (4096 bytes)</td>
+        <td>Handles large buffers correctly</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>NATQRCODE_natAddQRCodeListener_ValidListenerTestPositive</td>
+        <td>Valid listener registration</td>
+        <td>Listener registered successfully</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>NATQRCODE_natAddQRCodeListener_MultipleTypesTestPositive</td>
+        <td>Multiple listener registrations</td>
+        <td>All listeners registered independently</td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>NATQRCODE_natGetNativeCanvasReference_ValidCanvasTestPositive</td>
+        <td>Valid canvas with successful destruction</td>
+        <td>Returns OK</td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td>NATQRCODE_natGetNativeCanvasReference_DestroyFailureTestNegative</td>
+        <td>Canvas destruction failure</td>
+        <td>Returns ERROR</td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td>com_nds_core_QRCodeResponse_shutdown_UndefinedTypeTestPositive</td>
+        <td>Shutdown with undefined request type</td>
+        <td>All listeners cleared</td>
+      </tr>
+      <tr>
+        <td>11</td>
+        <td>com_nds_core_QRCodeResponse_shutdown_SpecificTypeSingleCountTestPositive</td>
+        <td>Shutdown with single listener count</td>
+        <td>Handler deregistered</td>
+      </tr>
+      <tr>
+        <td>12</td>
+        <td>com_nds_core_QRCodeResponse_shutdown_SpecificTypeMultipleCountTestPositive</td>
+        <td>Shutdown with multiple listener count</td>
+        <td>Count decremented only</td>
+      </tr>
+      <tr>
+        <td>13</td>
+        <td>com_nds_core_QRCodeResponse_shutdown_MultipleCallsTestNegative</td>
+        <td>Multiple shutdown calls</td>
+        <td>Handled gracefully</td>
+      </tr>
+      <tr>
+        <td>14</td>
+        <td>com_nds_core_QRCodeResponse_shutdown_BoundaryRequestTypeTestPositive</td>
+        <td>Maximum request type value</td>
+        <td>Boundary handled correctly</td>
+      </tr>
+      <tr>
+        <td>15</td>
+        <td>NATQRCODE_natRequestQRCode_MinLengthDataTestPositive</td>
+        <td>Minimum data length (1 byte)</td>
+        <td>Handles minimum length correctly</td>
+      </tr>
+      <tr>
+        <td>16</td>
+        <td>NATQRCODE_natRequestQRCode_MaxRequestTypeTestPositive</td>
+        <td>Maximum request type</td>
+        <td>Boundary handled correctly</td>
+      </tr>
+      <tr>
+        <td>17</td>
+        <td>NATQRCODE_natRequestQRCode_MinRequestTypeTestPositive</td>
+        <td>Minimum request type (0)</td>
+        <td>Type 0 is valid</td>
+      </tr>
+      <tr>
+        <td>18</td>
+        <td>NATQRCODE_natAddQRCodeListener_RequestTypeZeroTestPositive</td>
+        <td>Listener registration for type 0</td>
+        <td>Type 0 accepted</td>
+      </tr>
+      <tr>
+        <td>19</td>
+        <td>NATQRCODE_natAddQRCodeListener_MaxRequestTypeTestPositive</td>
+        <td>Listener for maximum request type</td>
+        <td>Boundary handled correctly</td>
+      </tr>
+      <tr>
+        <td>20</td>
+        <td>com_nds_core_QRCodeResponse_shutdown_NoListenerTestNegative</td>
+        <td>Shutdown without prior registration</td>
+        <td>Zero count handled gracefully</td>
+      </tr>
+      <tr>
+        <td>21</td>
+        <td>NATQRCODE_natGetNativeCanvasReference_MultipleOperationsTestPositive</td>
+        <td>Multiple canvas operations in sequence</td>
+        <td>All operations independent</td>
+      </tr>
+      <tr>
+        <td>22</td>
+        <td>NATQRCODE_natAddQRCodeListener_CallbackRegistrationTestPositive</td>
+        <td>Callback function pointer registration</td>
+        <td>Non-NULL pointer registered</td>
+      </tr>
+      <tr>
+        <td>23</td>
+        <td>NATQRCODE_natAddQRCodeListener_CallbackWithRequestTypeTestPositive</td>
+        <td>Callback with correct request type</td>
+        <td>Type propagated correctly</td>
+      </tr>
+      <tr>
+        <td>24</td>
+        <td>com_nds_core_QRCodeResponse_shutdown_DeregistersCallbackTestPositive</td>
+        <td>Shutdown deregisters callback</td>
+        <td>NULL handler called</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="function-behavior">5. Function Behavior Summary</h2>
+  
+  <div class="test-case">
+    <h3>NATQRCODE_natRequestQRCode Function Flow</h3>
+    <ol>
+      <li><strong>Parameter Validation:</strong> Checks if env is not NULL and uri_length is not 0 (via JNI macro)</li>
+      <li><strong>Data Extraction:</strong> Retrieves byte array data using JNI macros</li>
+      <li><strong>Request Type Storage:</strong> Stores request type in global variable <code>f_qrCodeRequestType</code></li>
+      <li><strong>API Invocation:</strong> Calls <code>ENGAPIRequestQRCode</code> with request type, data, and length</li>
+      <li><strong>Result Handling:</strong> Returns <code>JNI_OK</code> on success, <code>JNI_ERROR</code> on failure</li>
+      <li><strong>Memory Cleanup:</strong> Releases byte array elements using JNI macro</li>
+    </ol>
+
+    <div class="note">
+      <p><strong>Test Cases:</strong> 1-5, 15-17 (9 tests total)</p>
+      <p><strong>Key Validations:</strong> Parameter checks, API success/failure paths, boundary conditions (min/max lengths and types)</p>
+    </div>
+  </div>
+
+  <div class="test-case">
+    <h3>NATQRCODE_natAddQRCodeListener Function Flow</h3>
+    <ol>
+      <li><strong>Class Reference:</strong> Gets object class reference using JNI macro</li>
+      <li><strong>Method Lookup:</strong> Retrieves callback method using JNI macro</li>
+      <li><strong>Object Persistence:</strong> Sets persistent object reference using JNI macro</li>
+      <li><strong>Callback Registration:</strong> Registers <code>NotifyJava_QRCodeBitMapResponse</code> callback via <code>ENGAPIRegisterQRCodeBMResponseHandler</code></li>
+      <li><strong>Counter Update:</strong> Increments listener count for the request type</li>
+    </ol>
+
+    <div class="note">
+      <p><strong>Test Cases:</strong> 6-7, 18-19, 22-23 (6 tests total)</p>
+      <p><strong>Key Validations:</strong> Listener registration, callback function pointer capture, request type handling, multiple listeners support</p>
+    </div>
+  </div>
+
+  <div class="test-case">
+    <h3>NATQRCODE_natGetNativeCanvasReference Function Flow</h3>
+    <ol>
+      <li><strong>Canvas Validation:</strong> Validates canvas object using JNI macros</li>
+      <li><strong>Canvas Pointer:</strong> Retrieves pointer to native canvas structure</li>
+      <li><strong>Canvas Destruction:</strong> Calls <code>APIDavinci_DestroyCanvas</code> to destroy the canvas instance</li>
+      <li><strong>Canvas Reassignment:</strong> Associates native canvas structure with Java canvas object</li>
+      <li><strong>Result Return:</strong> Returns OK/ERROR based on destruction result</li>
+    </ol>
+
+    <div class="note">
+      <p><strong>Test Cases:</strong> 8-9, 21 (3 tests total)</p>
+      <p><strong>Key Validations:</strong> Canvas validation, destruction success/failure, multiple operations</p>
+    </div>
+  </div>
+
+  <div class="test-case">
+    <h3>com_nds_core_QRCodeResponse_shutdown Function Flow</h3>
+    <ol>
+      <li><strong>Type Check:</strong> Checks if request type is <code>QR_CODE_REQ_TYPE_UNDEFINED</code></li>
+      <li><strong>Global Cleanup:</strong> If undefined, clears all listener data and deregisters all handlers</li>
+      <li><strong>Count Management:</strong> If specific type with count=1, deregisters handler; if count>1, decrements count</li>
+      <li><strong>Handler Deregistration:</strong> Calls <code>ENGAPIdRegisterQRCodeBMResponseHandler</code> with NULL when appropriate</li>
+      <li><strong>Counter Reset:</strong> Resets listener count when fully deregistered</li>
+    </ol>
+
+    <div class="note">
+      <p><strong>Test Cases:</strong> 10-14, 20, 24 (8 tests total)</p>
+      <p><strong>Key Validations:</strong> Undefined type cleanup, single/multiple count handling, boundary conditions, callback deregistration</p>
+    </div>
+  </div>
+
+  <div class="test-case">
+    <h3>Global Variables and Constants</h3>
+    <div class="technical">
+      <p><strong>Global Variables:</strong></p>
+      <ul>
+        <li><code>f_qrCodeRequestType</code> - Current QR code request type</li>
+        <li><code>f_qrCodeResponseCbObj[]</code> - Array of callback objects for each request type</li>
+        <li><code>f_qrCodeResponsCbMeth[]</code> - Array of callback methods for each request type</li>
+        <li><code>f_qrcodeRequest_count[]</code> - Array of listener counts for each request type</li>
+        <li><code>f_nativeImagecanvas</code> - Native canvas reference</li>
+        <li><code>gEnv</code> - Global JNI environment pointer</li>
+      </ul>
+
+      <p><strong>Configuration Constants:</strong></p>
+      <ul>
+        <li><code>MAX_NUM_QR_CODE_TYPES</code> = 8 (Maximum number of QR code types)</li>
+        <li><code>QR_CODE_REQ_TYPE_UNDEFINED</code> = 0 (Undefined request type identifier)</li>
+        <li><code>JNI_OK</code> = 0 (JNI success return value)</li>
+        <li><code>JNI_ERROR</code> = -1 (JNI error return value)</li>
+        <li><code>OK</code> - Success status</li>
+        <li><code>ERROR</code> - Error status</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case">
+    <h3>Test Limitations and Notes</h3>
+    <div class="technical">
+      <ul>
+        <li><strong>JNI Macro Mocking:</strong> Not implemented - tests focus on mockable external APIs</li>
+        <li><strong>Full Callback Invocation:</strong> Requires additional JNI infrastructure beyond current test scope</li>
+        <li><strong>Canvas Macros:</strong> <code>GET_JNI_CANVAS_OBJPTR</code>, <code>IF_JNI_CANVAS_INVALID</code>, <code>GET_DAVINCI_CANVAS_REF</code> require JNI environment</li>
+        <li><strong>Test Focus:</strong> Validates function logic and API interactions rather than full JNI integration</li>
+        <li><strong>Test Framework:</strong> Uses Google Test and Google Mock for unit testing</li>
+        <li><strong>Mock Strategy:</strong> SaveArg used to capture callback function pointers for validation</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="references">6. References</h2>
+  
+  <div class="test-case">
+    <h4>Related Documentation</h4>
+    <ul>
+      <li>QR Code Middleware Architecture Document</li>
+      <li>JNI Integration Guide</li>
+      <li>Google Test Framework Documentation</li>
+      <li>Google Mock Framework Documentation</li>
+      <li>Canvas API Reference (daVinci framework)</li>
+    </ul>
+
+    <h4>Code Files</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Location</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>natqrcode.c</td>
+          <td>engine/epgengine/Native/code/com/nds/core/qrcode/</td>
+          <td>Source code under test</td>
+        </tr>
+        <tr>
+          <td>natqrcodeTest.cpp</td>
+          <td>evo_tools/L1Tests/tests/epgengine/qrcode/</td>
+          <td>L1 unit test implementation</td>
+        </tr>
+        <tr>
+          <td>natqrcodeMock.h</td>
+          <td>evo_tools/mocks/epgengine/qrcode/</td>
+          <td>Mock class definitions</td>
+        </tr>
+        <tr>
+          <td>natqrcode.cpp</td>
+          <td>evo_tools/mocks/epgengine/qrcode/</td>
+          <td>Mock implementations</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Build Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Location</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>CMakeLists.txt</td>
+          <td>evo_tools/L1Tests/tests/epgengine/</td>
+          <td>Build configuration for epgengine tests (includes qrcode tests)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Metrics</h4>
+    <table style="width: auto; max-width: 400px;">
+      <tbody>
+        <tr>
+          <td><strong>Total Test Cases</strong></td>
+          <td>24</td>
+        </tr>
+        <tr>
+          <td><strong>Positive Test Cases</strong></td>
+          <td>17</td>
+        </tr>
+        <tr>
+          <td><strong>Negative Test Cases</strong></td>
+          <td>7</td>
+        </tr>
+        <tr>
+          <td><strong>Functions Tested</strong></td>
+          <td>4</td>
+        </tr>
+        <tr>
+          <td><strong>Mock APIs</strong></td>
+          <td>4</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

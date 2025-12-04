@@ -37,14 +37,18 @@ cmake_minimum_required(VERSION 3.8)
    set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
+   set(BASEDIR ${CMAKE_CURRENT_SOURCE_DIR}/${EMPTY_HEADERS_INC_OFFSET})
 
    message("Current source directory IS: ${CMAKE_CURRENT_SOURCE_DIR}")
 
    set(EMPTY_HEADERS_DIRS
-        ${BASEDIR}/epgengine/)
+        ${BASEDIR}/epgengine/
+        ${BASEDIR}/projects/)
 
    set(EMPTY_HEADERS
-        ${BASEDIR}/epgengine/nat.h)
+        ${BASEDIR}/epgengine/nat.h
+        ${BASEDIR}/projects/nvcfg_project.h
+        ${BASEDIR}/projects/memcfg_project.h)
 
    file(MAKE_DIRECTORY ${EMPTY_HEADERS_DIRS})
 
@@ -80,6 +84,7 @@ cmake_minimum_required(VERSION 3.8)
         ${EMPTY_HEADERS_INC_OFFSET}/epgengine/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/Graphics/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
         ${INC_FILE_OFFSET}/evo_middleware/security/casm/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
@@ -92,21 +97,27 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/dc_utils/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/core/qrcode/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/si/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/appbase/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/servicequery/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MCHAI_VMENGINE/mchai/code/native/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/msp/Dep/HeaderFiles/ucos/inc/
         ${MOCK_FILE_OFFSET}/epgengine/si/
+        ${MOCK_FILE_OFFSET}/epgengine/qrcode/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
-        si/natsiTest.cpp)
+        si/natsiTest.cpp
+        qrcode/natqrcodeTest.cpp)
 
     set(SOURCE_FILES
-        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/si/natsi.c)
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/si/natsi.c
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/core/qrcode/natqrcode.c)
 
     set(MOCK_FILES
-        ${MOCK_FILE_OFFSET}/epgengine/si/natsi.cpp)
+        ${MOCK_FILE_OFFSET}/epgengine/si/natsi.cpp
+        ${MOCK_FILE_OFFSET}/epgengine/qrcode/natqrcode.cpp)
 
     include(FetchContent)
 
@@ -119,6 +130,14 @@ cmake_minimum_required(VERSION 3.8)
     ${TEST_FILES}
     ${SOURCE_FILES}
     ${MOCK_FILES})
+
+    # Force include natQrCode.h stub for qrcode source file to provide all necessary definitions
+    # This header provides complete type definitions and JNI macro stubs for testing
+    set_source_files_properties(
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/core/qrcode/natqrcode.c
+        PROPERTIES
+        COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/qrcode/natQrCode.h"
+    )
 
     target_link_libraries(${This} PUBLIC
     gtest_main

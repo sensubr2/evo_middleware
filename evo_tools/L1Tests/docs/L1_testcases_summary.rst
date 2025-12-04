@@ -21,7 +21,7 @@ The following table provides a quick overview of all components and their test c
    * - Data_Provider
      - 10
    * - EpgEngine
-     - 8
+     - 32
    * - HDI_CDI_SHIM_2_0
      - 27
    * - MH_NOTIFICATION_SERVICES
@@ -33,7 +33,7 @@ The following table provides a quick overview of all components and their test c
    * - qt_plugins
      - 28
    * - **Total**
-     - **500**
+     - **524**
 
 .. contents::
    :depth: 2
@@ -137,8 +137,11 @@ This section summarizes the test cases implemented in the EpgEngine component.
    * - natsiTest.cpp
      - 8
      - This test suite validates the NATSI_natGetSITableLoadStatus function, covering table load status verification, API interaction, error handling, JNI environment handling, input validation, and multiple call scenarios.
+   * - natqrcodeTest.cpp
+     - 24
+     - This test suite covers initialization, QR code request handling, listener management, canvas reference operations, shutdown procedures, error handling, callback registration and validation, and boundary conditions for the QR Code module.
 
-**Total EpgEngine Component Test Cases: 8**
+**Total EpgEngine Component Test Cases: 32**
 
 .. _hdi_cdi_shim_2_0_component_l1_testcases_summary:
 
@@ -254,4 +257,4 @@ This section summarizes the test cases implemented in the qt_plugins component.
 
 Total Test Case Count
 ---------------------
-Total test case count is 500.
+Total test case count is 524.
