@@ -57,6 +57,7 @@ jobs:
           - { name: vSTB_TataPlay_Jade, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhb1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
           - { name: vSTB_TataPlay_Zoran, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszsz1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
           - { name: vSTB_TataPlay_Kaon, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszkb1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_TataPlay_Leo, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb NDS_BLD_DEP=ON MAKE=/usr/bin/make PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
 
     steps:
       - name: Prepare Project
@@ -154,6 +155,7 @@ jobs:
           - { name: vSTB_TataPlay_Jade, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszhb1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
           - { name: vSTB_TataPlay_Zoran, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszsz1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
           - { name: vSTB_TataPlay_Kaon, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszkb1_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
+          - { name: vSTB_TataPlay_Leo, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2_v , extra_params: "SOFTWARE_VERSION=Genie_build_vstb NDS_BLD_DEP=ON MAKE=/usr/bin/make PROCESS_LINK=OFF GENIE_LOGS=on EPGFT=on TEST_LEVEL=SOAK_RUN;" }
 
     steps:
       - name: Extract Build Image from NFS
