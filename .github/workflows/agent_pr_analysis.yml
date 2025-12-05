@@ -29,7 +29,8 @@ permissions:
 jobs:
   pr_analysis:
     name: PR Check-in Analysis
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     
     steps:
       - name: Checkout repository

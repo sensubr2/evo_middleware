@@ -118,7 +118,8 @@ jobs:
 
   auto_label:
     name: Assign PR Labels
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     # Only run on opened, reopened, or ready_for_review events
     if: contains(fromJSON('["opened", "reopened", "ready_for_review"]'), github.event.action)
     steps:

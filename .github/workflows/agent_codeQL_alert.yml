@@ -30,7 +30,8 @@ permissions:
 jobs:
   check_changes:
     name: Check for Source Code Changes
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     outputs:
       should_run: ${{ steps.check.outputs.should_run }}
       changed_files: ${{ steps.check.outputs.changed_files }}
@@ -125,7 +126,8 @@ jobs:
     name: CodeQL Security Analysis
     needs: check_changes
     if: needs.check_changes.outputs.should_run == 'true'
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     
     strategy:
       fail-fast: false
@@ -216,7 +218,8 @@ jobs:
     name: Generate Alert Report
     needs: [check_changes, codeql_analysis]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     
     steps:
       - name: Checkout repository

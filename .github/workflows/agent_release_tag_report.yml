@@ -43,7 +43,8 @@ permissions:
 jobs:
   collect_workflow_info:
     name: Collect Workflow Information  
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     outputs:
       tag_name: ${{ steps.get_tag.outputs.tag_name }}
       l3_run_id: ${{ steps.collect.outputs.l3_run_id }}
@@ -366,7 +367,8 @@ jobs:
   # Run CodeQL Analysis as part of this workflow
   check_codeql_changes:
     name: Check for Source Code Changes
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     needs: collect_workflow_info
     outputs:
       should_run: ${{ steps.check.outputs.should_run }}
@@ -430,7 +432,8 @@ jobs:
     name: CodeQL Security Analysis
     needs: [collect_workflow_info, check_codeql_changes]
     if: needs.check_codeql_changes.outputs.should_run == 'true'
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     
     strategy:
       fail-fast: false
@@ -522,7 +525,8 @@ jobs:
   l3_daily_summary:
     name: L3 Daily Run Summary (1 day)
     needs: [collect_workflow_info]
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     if: always()
     
     steps:
@@ -605,7 +609,8 @@ jobs:
   l3_failure_analysis:
     name: L3 Failure Trend Analysis
     needs: [collect_workflow_info]
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     if: always()
     
     steps:
@@ -684,7 +689,8 @@ jobs:
   release_tag_report:
     name: Release Tag Report
     needs: [collect_workflow_info, pr_analysis, doc_verification, codeql_report_generation, l3_daily_summary, l3_failure_analysis, check_codeql_changes]
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     if: always()
     
     steps:

@@ -30,7 +30,8 @@ permissions:
 jobs:
   track_iteration:
     name: Track Iteration Progress
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     
     steps:
       - name: Checkout repository

@@ -18,7 +18,8 @@ permissions:
 jobs:
   create_daily_tag:
     name: Create Daily Release Tag
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     outputs:
       tag_name: ${{ steps.create_tag.outputs.tag_name }}
     
