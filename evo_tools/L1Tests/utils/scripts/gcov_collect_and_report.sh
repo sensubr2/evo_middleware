@@ -73,15 +73,21 @@ for comp in "${COMPONENTS[@]}"; do
 
     if command -v lcov >/dev/null 2>&1 && command -v genhtml >/dev/null 2>&1; then
         lcov --capture --directory "$SRC_ROOT" --output-file "$HTML_OUT/${comp}_all.info"
-        lcov --extract "$HTML_OUT/${comp}_all.info" "*/$comp/*" --output-file "$HTML_OUT/${comp}.info"
+        lcov --extract "$HTML_OUT/${comp}_all.info" "*/$comp/*" --output-file "$HTML_OUT/${comp}_filtered.info"
+        # Remove test files and mocks from coverage data
+        lcov --remove "$HTML_OUT/${comp}_filtered.info" "*/tests/*" "*/mocks/*" "*Test.cpp" "*_test.cpp" --output-file "$HTML_OUT/${comp}.info"
         # Use --prefix to ensure correct folder structure in HTML output
         genhtml --prefix "$BUILD_ROOT" "$HTML_OUT/${comp}.info" --output-directory "$HTML_OUT"
         echo "HTML coverage report for $comp generated at $HTML_OUT/index.html"
-        rm -f "$HTML_OUT/${comp}_all.info"
+        rm -f "$HTML_OUT/${comp}_all.info" "$HTML_OUT/${comp}_filtered.info"
     elif command -v gcovr >/dev/null 2>&1; then
         gcovr -r "$BUILD_ROOT" \
             --html --html-details -o "$HTML_OUT/index.html" \
-            --filter ".*$comp.*"
+            --filter ".*$comp.*" \
+            --exclude ".*/tests/.*" \
+            --exclude ".*/mocks/.*" \
+            --exclude ".*Test\.cpp" \
+            --exclude ".*_test\.cpp"
         echo "HTML coverage report for $comp generated at $HTML_OUT/index.html"
     else
         echo "Neither gcovr nor lcov/genhtml found. Please install one to generate HTML reports."
@@ -121,16 +127,17 @@ echo "Main coverage summary generated at $SUMMARY_HTML"
 echo "Coverage collection and reporting complete."
 
 ###############################################################################
-# Enhance component HTML reports: Remove unwanted links and add "Back to Summary"
+# Enhance component HTML reports: Remove CMakeFiles entries and add "Back to Summary"
+# Note: Test and mock source files are already excluded during lcov/gcovr processing
 ###############################################################################
 for comp in "${COMPONENTS[@]}"; do
     HTML_OUT="$COMP_WISE_HTML_DIR/${comp}_coverage_html/index.html"
     if [ -f "$HTML_OUT" ]; then
-        # Remove any table rows or links for *.cpp in CMakeFiles/Evo_<component>_Test.dir and mocks
+        # Remove any table rows or links for *.cpp in CMakeFiles/Evo_<component>_Test.dir
+        # These are test executable files, not source files
         sed -i "/CMakeFiles\/Evo_${comp}_Test\.dir\/.*\.cpp/d" "$HTML_OUT"
-        sed -i "/CMakeFiles\/Evo_${comp}_Test\.dir\/.*\/mocks\/.*\.cpp/d" "$HTML_OUT"
         # Remove empty table rows that may result
-        sed -i '/<tr>[[:space:]]*<\/tr>/d'
+        sed -i '/<tr>[[:space:]]*<\/tr>/d' "$HTML_OUT"
         #Add a "Back to Coverage Summary" button at the top
         sed -i 's|<body>|<body><div style="margin:20px 0;"><a href="../coverage_summary.html" style="background:#1976d2;color:#fff;padding:8px 16px;text-decoration:none;border-radius:4px;font-weight:bold;">&#8592; Back to Coverage Summary</a></div>|' "$HTML_OUT"
     fi
