@@ -4,11 +4,6 @@
 # Script to consolidate all component "Consolidated_Data.csv" files into one
 # "Consolidated_Final.csv" in ../utils/
 # Removes duplicate component rows in the final output.
-#
-# GCOV Coverage Extraction:
-# - Extracts coverage data from component-wise HTML reports
-# - Uses only top-level index.html to avoid double-counting
-# - Test and mock files are excluded during gcov report generation
 # -----------------------------------------------------------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPONENTS_MD="$SCRIPT_DIR/../../../components.md"
@@ -43,16 +38,7 @@ grep -v '^[[:space:]]*$' "$COMPONENTS_MD" | sed 's/[[:space:]]//g' | sort -u | w
 done
 
 ######################################################################
-# Extract coverage data from HTML reports
-# 
-# Previous implementation: Iterated through ALL index.html files (including
-# subdirectories) and summed their "Lines" values, causing double-counting
-# because parent directory stats include child directory stats.
-#
-# Current implementation: Reads ONLY the top-level index.html for each
-# component, which contains the total coverage for that component.
-# Test and mock files are already excluded during lcov/gcovr processing.
-######################################################################
+# Always start with a clean file and write the header
 
 COMP_WISE_HTML_BASE="$SCRIPT_DIR/../comp_wise_html"
 
@@ -61,37 +47,38 @@ echo "Component,Total Lines Covered" > "$OUTPUT_CSV_1"
 
 find "$COMP_WISE_HTML_BASE" -maxdepth 1 -type d -name "*_coverage_html" | while read -r comp_dir; do
     comp=$(basename "$comp_dir" | sed 's/_coverage_html$//')
+    comp_lower=$(echo "$comp" | tr '[:upper:]' '[:lower:]')
     total_lines=0
 
-    # Read the top-level index.html for the component
-    # This avoids double-counting from subdirectory index.html files
-    idx="$comp_dir/index.html"
-    
-    if [[ -f "$idx" ]]; then
-        # Extract the covered lines from the top-level coverage report
-        # In genhtml/gcovr HTML, the Lines row typically has: [total, covered, percentage]
-        # We want the second value (covered lines), not the first (total lines)
+    while read -r idx; do
+        # Get the subpath after <component>_coverage_html/
+        subpath="${idx#*$comp_dir/}"
+        subpath_lower=$(echo "$subpath" | tr '[:upper:]' '[:lower:]')
+
+        # Only include if subpath contains /code/<component>/ (case-insensitive)
+        # Exclude if subpath contains /tests/ or /mocks/
+        if [[ "$subpath_lower" != */code/${comp_lower}/* && "$subpath_lower" != */code/evo_middleware/core/${comp_lower}/* ]]; then
+            continue
+        fi
+        if [[ "$subpath_lower" == *"/tests/"* || "$subpath_lower" == *"/mocks/"* ]]; then
+            continue
+        fi
+
         lines=$(awk '
-            BEGIN { RS="<tr>" }
-            /class="headerItem"[^>]*>Lines:/ {
-                # Split by headerCovTableEntry tags to get cell values
-                # After split: cells[1]=empty, cells[2]=total lines, cells[3]=covered lines, cells[4]=percentage
-                n = split($0, cells, /<td[^>]*class="headerCovTableEntry"[^>]*>/)
-                # Need at least 3 elements to have cells[3] (covered lines)
-                if (n >= 3) {
-                    # Extract second cell (covered lines) from cells[3]
-                    if (match(cells[3], /([0-9]+)/, arr)) {
-                        print arr[1]
-                        exit
-                    }
-                }
+            BEGIN { IGNORECASE=1; found=0 }
+            /<td[^>]*class="headerItem"[^>]*>Lines:<\/td>/ { found=1; next }
+            found && /<td[^>]*class="headerCovTableEntry">[0-9]+<\/td>/ {
+                match($0, /<td[^>]*class="headerCovTableEntry">([0-9]+)<\/td>/, arr)
+                print arr[1]
+                found=0
             }
         ' "$idx")
 
         if [[ "$lines" =~ ^[0-9]+$ ]]; then
-            total_lines=$lines
+            total_lines=$((total_lines + lines))
         fi
-    fi
+		
+    done < <(find "$comp_dir" -type f -name index.html)
 
     echo "$comp,$total_lines" >> "$OUTPUT_CSV_1"
 done
