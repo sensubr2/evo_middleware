@@ -3,7 +3,7 @@ name: Cancel Queued Workflows on PR Merge
 on:
   pull_request:
     types: [closed]
-    branches: [master]
+    branches: [master, dev]
 
 permissions:
   actions: write       # Required to cancel workflow runs

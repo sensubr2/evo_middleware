@@ -192,11 +192,19 @@ def main(artifacts_dir):
     
     markdown_lines.extend(["", "---", ""])
 
-    # Check if Test Duration column exists in the data
-    has_duration = 'Test Duration' in combined_df.columns
+    # Check if Test Duration and Build Duration columns exist in the data
+    has_test_duration = 'Test Duration' in combined_df.columns
+    has_build_duration = 'Build Duration' in combined_df.columns
     
     # --- Generate detailed results table ---
-    if has_duration:
+    if has_build_duration and has_test_duration:
+        markdown_lines.extend([
+            "#### 📋 Detailed Results",
+            "",
+            "| Project | Target Type | Target Name | Build | Build Duration | Test Duration | Total | Passed | Failed | Pass % | Status | Failure Details |",
+            "|:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|:---:|:---|"
+        ])
+    elif has_test_duration:
         markdown_lines.extend([
             "#### 📋 Detailed Results",
             "",
@@ -226,11 +234,16 @@ def main(artifacts_dir):
         status_emoji = get_status_emoji(row_pass_pct, total_tests)
         
         build_state = row.get('Build', '-')
-        test_duration = row.get('Test Duration', '-') if has_duration else None
+        build_duration = row.get('Build Duration', '-') if has_build_duration else None
+        test_duration = row.get('Test Duration', '-') if has_test_duration else None
         failure_details = row.get('Failure Details', '-')
         formatted_failure_details = format_failure_details(failure_details)
 
-        if has_duration:
+        if has_build_duration and has_test_duration:
+            line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
+                    f"{build_duration} | {test_duration} | {row['Total']} | {row['Passed']} | {row['Failed']} | "
+                    f"{row_pass_pct}% | {status_emoji} | {formatted_failure_details} |")
+        elif has_test_duration:
             line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
                     f"{test_duration} | {row['Total']} | {row['Passed']} | {row['Failed']} | "
                     f"{row_pass_pct}% | {status_emoji} | {formatted_failure_details} |")
@@ -243,7 +256,11 @@ def main(artifacts_dir):
         last_project, last_target_type = project, target_type
 
     # Add Grand Total row
-    if has_duration:
+    if has_build_duration and has_test_duration:
+        total_line = (f"| **Grand Total** | | | | **-** | **-** | **{grand_total['Total']}** | "
+                      f"**{grand_total['Passed']}** | **{grand_total['Failed']}** | "
+                      f"**{pass_pct}%** | | |")
+    elif has_test_duration:
         total_line = (f"| **Grand Total** | | | | **-** | **{grand_total['Total']}** | "
                       f"**{grand_total['Passed']}** | **{grand_total['Failed']}** | "
                       f"**{pass_pct}%** | | |")

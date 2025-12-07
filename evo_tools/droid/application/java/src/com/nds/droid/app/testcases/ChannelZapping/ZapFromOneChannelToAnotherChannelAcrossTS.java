@@ -48,29 +48,17 @@ import com.nds.epg.stream.StreamType;
 
 public class ZapFromOneChannelToAnotherChannelAcrossTS extends TestCase {
 	private int tsId = -1;
-
 	private int tsTunedId = -1;
-
 	private TestCaseParam tcp = null;
-
 	boolean status = false;
-
 	DVBServiceLocator dvbserviceLocator = null;
-
 	DVBServiceLocator dvbseviceLocatorLive = null;
-
 	SIManager siManager = null;
-
 	StreamManager streamManager = null;
-
 	Stream stream = null;
-
 	ServiceList serviceList = null;
-
 	Listener listener = null;
-
 	Service service = null;
-
 	ServiceLocator serviceLocator = null;
 
 	private ServiceSelector serviceSelector = null;
@@ -216,3 +204,4 @@ public class ZapFromOneChannelToAnotherChannelAcrossTS extends TestCase {
 	}
 
 }
+

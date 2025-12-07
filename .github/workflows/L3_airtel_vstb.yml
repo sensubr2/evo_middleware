@@ -59,12 +59,24 @@ jobs:
       - name: Build ${{ matrix.name }}
         working-directory: ${{ matrix.name }}
         run: |
+          # Capture build start time
+          build_start=$(date +%s)
+          
           build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
           logfile="${{ matrix.target }}_droid.log"          
           $SCRIPT_DIR/build.sh "$(pwd)" "$build_cmd" "$logfile" || {
+            # Capture build end time even on failure
+            build_end=$(date +%s)
+            build_duration=$((build_end - build_start))
+            echo "$build_duration" > build_duration.txt
             echo "BUILD_FAILED" > build_status.txt
             exit 1
           }
+          
+          # Capture build end time on success
+          build_end=$(date +%s)
+          build_duration=$((build_end - build_start))
+          echo "$build_duration" > build_duration.txt
           echo "BUILD_PASSED" > build_status.txt
 
       - name: Upload Build Image
@@ -89,6 +101,9 @@ jobs:
         working-directory: ${{ matrix.name }}
         run: |
           set +e   # allow non-zero exit codes, we will handle them manually
+          
+          # Capture test start time
+          test_start=$(date +%s)
 
           TYPE="${{ matrix.type }}"
           TARGET="${{ matrix.target }}"
@@ -109,6 +124,11 @@ jobs:
             echo "Status: $status"
             if [ $status -eq 0 ]; then
               echo "Success on attempt $attempt"
+              # Capture test end time on success
+              test_end=$(date +%s)
+              test_duration=$((test_end - test_start))
+              test_duration_ms=$((test_duration * 1000))
+              echo "$test_duration_ms" > test_duration.txt
               exit 0
             elif [ $status -eq 85 ]; then
               echo "Retry condition met (exit 85)"
@@ -122,10 +142,20 @@ jobs:
               continue            
             else
               echo "Failed with exit code $status (not retryable)"
+              # Capture test end time on failure
+              test_end=$(date +%s)
+              test_duration=$((test_end - test_start))
+              test_duration_ms=$((test_duration * 1000))
+              echo "$test_duration_ms" > test_duration.txt
               exit 0
             fi
           done
           echo "Max retries reached, failing..."
+          # Capture test end time on max retries
+          test_end=$(date +%s)
+          test_duration=$((test_end - test_start))
+          test_duration_ms=$((test_duration * 1000))
+          echo "$test_duration_ms" > test_duration.txt
           exit 0
         env:
           EXTRA_PARAMS: ${{ matrix.extra_params }}     
@@ -205,7 +235,19 @@ jobs:
           sudo -u evogen mkdir -p "$FILE_PATH"
 
           build_result="❓ Unknown"
+          build_duration="0"
+          test_duration="0"
           test_status="❓ Unknown"
+
+          # Read build duration if available
+          if [ -f build_duration.txt ]; then
+            build_duration=$(cat build_duration.txt)
+          fi
+
+          # Read test duration if available (will be overwritten by XML if present)
+          if [ -f test_duration.txt ]; then
+            test_duration=$(cat test_duration.txt)
+          fi
           test_total="-"
           test_pass="-"
           test_fail="-"
@@ -255,7 +297,7 @@ jobs:
             failure_details="Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo \"${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|\\\"$failure_details\\\"\" > \"$FILE_PATH/result_${{ matrix.name }}.csv\""
+          sudo -u evogen bash -c "echo \"${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$build_duration|$test_status|$test_duration|$test_total|$test_pass|$test_fail|\\\"$failure_details\\\"\" > \"$FILE_PATH/result_${{ matrix.name }}.csv\""
 
       - name: Clean workspace
         if: always()
@@ -306,12 +348,24 @@ jobs:
       - name: Build ${{ matrix.name }}
         working-directory: ${{ matrix.name }}
         run: |
+          # Capture build start time
+          build_start=$(date +%s)
+          
           build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
           logfile="${{ matrix.target }}_droid.log"          
           $SCRIPT_DIR/build.sh "$(pwd)" "$build_cmd" "$logfile" || {
+            # Capture build end time even on failure
+            build_end=$(date +%s)
+            build_duration=$((build_end - build_start))
+            echo "$build_duration" > build_duration.txt
             echo "BUILD_FAILED" > build_status.txt
             exit 1
           }
+          
+          # Capture build end time on success
+          build_end=$(date +%s)
+          build_duration=$((build_end - build_start))
+          echo "$build_duration" > build_duration.txt
           echo "BUILD_PASSED" > build_status.txt
 
       - name: Upload Build Image
@@ -336,6 +390,9 @@ jobs:
         working-directory: ${{ matrix.name }}
         run: |
           set +e   # allow non-zero exit codes, we will handle them manually
+          
+          # Capture test start time
+          test_start=$(date +%s)
 
           TYPE="${{ matrix.type }}"
           TARGET="${{ matrix.target }}"
@@ -356,6 +413,11 @@ jobs:
             echo "Status: $status"
             if [ $status -eq 0 ]; then
               echo "Success on attempt $attempt"
+              # Capture test end time on success
+              test_end=$(date +%s)
+              test_duration=$((test_end - test_start))
+              test_duration_ms=$((test_duration * 1000))
+              echo "$test_duration_ms" > test_duration.txt
               exit 0
             elif [ $status -eq 85 ]; then
               echo "Retry condition met (exit 85)"
@@ -369,10 +431,20 @@ jobs:
               continue            
             else
               echo "Failed with exit code $status (not retryable)"
+              # Capture test end time on failure
+              test_end=$(date +%s)
+              test_duration=$((test_end - test_start))
+              test_duration_ms=$((test_duration * 1000))
+              echo "$test_duration_ms" > test_duration.txt
               exit 0
             fi
           done
           echo "Max retries reached, failing..."
+          # Capture test end time on max retries
+          test_end=$(date +%s)
+          test_duration=$((test_end - test_start))
+          test_duration_ms=$((test_duration * 1000))
+          echo "$test_duration_ms" > test_duration.txt
           exit 0
         env:
           EXTRA_PARAMS: ${{ matrix.extra_params }}     
@@ -452,7 +524,19 @@ jobs:
           sudo -u evogen mkdir -p "$FILE_PATH"
 
           build_result="❓ Unknown"
+          build_duration="0"
+          test_duration="0"
           test_status="❓ Unknown"
+
+          # Read build duration if available
+          if [ -f build_duration.txt ]; then
+            build_duration=$(cat build_duration.txt)
+          fi
+
+          # Read test duration if available (will be overwritten by XML if present)
+          if [ -f test_duration.txt ]; then
+            test_duration=$(cat test_duration.txt)
+          fi
           test_total="-"
           test_pass="-"
           test_fail="-"
@@ -502,7 +586,7 @@ jobs:
             failure_details="Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo \"${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|\\\"$failure_details\\\"\" > \"$FILE_PATH/result_${{ matrix.name }}.csv\""
+          sudo -u evogen bash -c "echo \"${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$build_duration|$test_status|$test_duration|$test_total|$test_pass|$test_fail|\\\"$failure_details\\\"\" > \"$FILE_PATH/result_${{ matrix.name }}.csv\""
 
       - name: Clean workspace
         if: always()
@@ -535,15 +619,44 @@ jobs:
           rm -rf /tmp/summary
           mkdir -p /tmp/summary
           cat > /tmp/summary/airtel_vstb_summary.csv << 'CSV_HEADER'
-          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %,Failure Details
+          Project,Target Type,Target Name,Build,Build Duration,Test Duration,Total,Passed,Failed,Pass %,Fail %,Failure Details
           CSV_HEADER
+          
+          # Helper function to format duration from seconds to HH:MM
+          format_duration_seconds() {
+            local sec=$1
+            if [[ ! "$sec" =~ ^[0-9]+$ ]] || [ "$sec" -eq 0 ]; then
+              echo "00:00"
+              return
+            fi
+            local hours=$((sec / 3600))
+            local minutes=$(((sec % 3600) / 60))
+            printf "%02d:%02d" $hours $minutes
+          }
+          
+          # Helper function to format duration from milliseconds to HH:MM
+          format_duration_ms() {
+            local ms=$1
+            if [[ ! "$ms" =~ ^[0-9]+$ ]] || [ "$ms" -eq 0 ]; then
+              echo "00:00"
+              return
+            fi
+            local seconds=$((ms / 1000))
+            local hours=$((seconds / 3600))
+            local minutes=$(((seconds % 3600) / 60))
+            printf "%02d:%02d" $hours $minutes
+          }
           
           # Process each result file - include ALL targets regardless of status
           for f in "$FILE_PATH"/result_*.csv; do
             if [ -f "$f" ]; then
-              while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
+              while IFS='|' read -r project type name build build_duration test_status test_duration test_total test_pass test_fail details; do
                 # Clean up details field - remove quotes (keep commas for sequence failures)
                 clean_details=$(echo "${details//\"/}")
+                
+                # Format durations
+                formatted_build_duration=$(format_duration_seconds "$build_duration")
+                formatted_test_duration=$(format_duration_ms "$test_duration")
                 
                 # Include rows with valid test data (tests ran successfully or unstable)
                 if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
@@ -559,12 +672,12 @@ jobs:
                     pass_pct="0.00"
                     fail_pct="0.00"
                   fi
-                  echo "$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%,\"$clean_details\"" >> /tmp/summary/airtel_vstb_summary.csv
+                  echo "$project,$type,$name,$build,$formatted_build_duration,$formatted_test_duration,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%,\"$clean_details\"" >> /tmp/summary/airtel_vstb_summary.csv
                 # Include ALL other cases: build failed, test failed, cancelled, unknown
                 else
                   # No valid test data - include with zeros but show it in the report
                   # This covers: build failures, test failures, cancelled jobs, unknown status
-                  echo "$project,$type,$name,$build,0,0,0,0.00%,0.00%,\"$clean_details\"" >> /tmp/summary/airtel_vstb_summary.csv
+                  echo "$project,$type,$name,$build,$formatted_build_duration,00:00,0,0,0,0.00%,0.00%,\"$clean_details\"" >> /tmp/summary/airtel_vstb_summary.csv
                 fi
               done < "$f"
             fi

@@ -3,7 +3,7 @@ name: Pull Request Workflow
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
-    branches: [master]
+    branches: [master, dev]
 
 permissions:
   statuses: write        # For Jenkins jobs to report status

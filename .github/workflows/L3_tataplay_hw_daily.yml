@@ -37,12 +37,31 @@ jobs:
       - name: Build ${{ matrix.name }}
         working-directory: ${{ matrix.name }}
         run: |
+          # Capture build start time
+          build_start=$(date +%s)
+          
           build_cmd="${{ matrix.command }} release ${{ matrix.target }} ${{ matrix.extra_params }}"
           logfile="${{ matrix.target }}_droid.log"          
           $SCRIPT_DIR/build.sh "$(pwd)" "$build_cmd" "$logfile" "${{ matrix.target }}" || {
+            # Capture build end time even on failure
+
+            build_end=$(date +%s)
+
+            build_duration=$((build_end - build_start))
+
+            echo "$build_duration" > build_duration.txt
+
             echo "BUILD_FAILED" > build_status.txt
             exit 1
           }
+          # Capture build end time on success
+
+          build_end=$(date +%s)
+
+          build_duration=$((build_end - build_start))
+
+          echo "$build_duration" > build_duration.txt
+
           echo "BUILD_PASSED" > build_status.txt
 
           echo "[INFO] Copy libs to NDS folder"
@@ -324,6 +343,7 @@ jobs:
           FILE_PATH="$NFS_PATH/${{ github.run_id }}/summaries"
           sudo -u evogen mkdir -p "$FILE_PATH"
           build_result="❓ Unknown"
+          build_duration="0"
           test_status="❓ Unknown"
           test_total="-"
           test_pass="-"
@@ -371,7 +391,7 @@ jobs:
             test_fail="-"
             failure_details="Cancelled"
           fi 
-          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$test_status|$test_total|$test_pass|$test_fail|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
+          sudo -u evogen bash -c "echo '${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$build_duration|$test_status|$test_total|$test_pass|$test_fail|\"$failure_details\"' > '$FILE_PATH/result_${{ matrix.name }}.csv'"
       - name: Generate CSV summary for consolidation
         working-directory: ${{ matrix.name }}
         if: always()
@@ -381,12 +401,27 @@ jobs:
           # Create summary CSV in the format expected by consolidate_reports.py
           sudo -u evogen mkdir -p "$FILE_PATH/csv_summaries"
           sudo -u evogen bash -c "cat > '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'" << 'CSV_HEADER'
-          Project,Target Type,Target Name,Build,Total,Passed,Failed,Pass %,Fail %
+          Project,Target Type,Target Name,Build,Build Duration,Total,Passed,Failed,Pass %,Fail %
           CSV_HEADER
+          
+          # Helper function to format duration from seconds to HH:MM
+          format_duration_seconds() {
+            local sec=$1
+            if [[ ! "$sec" =~ ^[0-9]+$ ]] || [ "$sec" -eq 0 ]; then
+              echo "00:00"
+              return
+            fi
+            local hours=$((sec / 3600))
+            local minutes=$(((sec % 3600) / 60))
+            printf "%02d:%02d" $hours $minutes
+          }
           
           # Process the result file we just created
           if [ -f "$FILE_PATH/result_${{ matrix.name }}.csv" ]; then
-            while IFS='|' read -r project type name build test_status test_total test_pass test_fail details; do
+            while IFS='|' read -r project type name build build_duration_sec test_status test_total test_pass test_fail details; do
+              # Format build duration
+              formatted_build_duration=$(format_duration_seconds "$build_duration_sec")
+              
               # Include rows with valid test data
               if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
                 # Handle cases where test_pass might be "-" (e.g., UNSTABLE status)
@@ -401,11 +436,11 @@ jobs:
                   pass_pct="0.00"
                   fail_pct="0.00"
                 fi
-                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$formatted_build_duration,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
               # Include rows where test failed without producing a report
               elif [[ "$test_status" == "❌ Failed" || "$test_status" == "❓ Unknown" ]]; then
                 # Mark as failed with no test data available
-                sudo -u evogen bash -c "echo '$project,$type,$name,$build,0,0,1,0.00%,100.00%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
+                sudo -u evogen bash -c "echo '$project,$type,$name,$build,$formatted_build_duration,0,0,1,0.00%,100.00%' >> '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'"
               fi
             done < "$FILE_PATH/result_${{ matrix.name }}.csv"
           fi
