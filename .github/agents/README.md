@@ -26,7 +26,7 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 ---
 
 ### 🔧 coding-agent.md
-**Purpose:** C/C++ coding tasks in the evo_middleware repository
+**Purpose:** C/C++ coding tasks, L1/L3 test generation, and test documentation
 
 **Expertise:**
 - C/C++ best practices and coding standards
@@ -34,10 +34,24 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - Memory management and resource handling
 - Code quality and maintainability
 - Integration with existing codebase
+- **L1 unit test generation with GTest/GMock**
+- **L3 integration test generation**
+- **Test documentation in reStructuredText (.rst) format**
+- **Test coverage analysis (positive, negative, edge cases)**
 
-**Use When:** Writing or modifying C/C++ code in any part of the repository
+**Use When:** 
+- Writing or modifying C/C++ code in any part of the repository
+- Generating L1 unit tests for C/C++ functions
+- Generating L3 integration tests for Android/Java components
+- Creating test documentation for L1 or L3 tests
+- Implementing code features with accompanying tests
+- Bug fixes requiring regression tests
 
-**Integration:** Used by story-writer-agent, l1-writer-agent, and l3-writer-agent for code implementation tasks
+**Integration:** 
+- Used by story-writer-agent for code implementation tasks
+- Can delegate to l1-writer-agent for complex L1 test scenarios
+- Can delegate to l3-writer-agent for L3 workflow integration and analysis
+- Complements l1-writer-agent and l3-writer-agent for comprehensive test development
 
 ---
 
@@ -141,7 +155,10 @@ When working in the repository, GitHub Copilot will automatically detect and use
 - "Implement this feature from the user story" → Invokes story-writer-agent
 - "Create design documentation with flow diagrams" → Invokes story-writer-agent
 - "Review this code implementation" → Invokes story-writer-agent, l1-writer-agent, or l3-writer-agent depending on context
-- "Generate unit tests and documentation for this function" → Invokes l1-writer-agent
+- "Write C++ code for this module" → Invokes coding-agent
+- "Generate unit tests and documentation for this function" → Invokes coding-agent or l1-writer-agent
+- "Create L1 tests for this C file with documentation" → Invokes coding-agent or l1-writer-agent
+- "Generate L3 integration tests for this component" → Invokes coding-agent or l3-writer-agent
 - "Review these L1 tests" → Invokes l1-writer-agent
 - "Analyze L3 workflow failures and document test suite" → Invokes l3-writer-agent
 - "Review L3 test changes including code, docs, and workflow" → Invokes l3-writer-agent
