@@ -1743,3 +1743,197 @@ STATUS PLAYER_GetPlayStatusInfo(_in_ PLAYER_SESSION_HANDLE hPlayer, _out_ PLAYER
     return stat;
 }
 
+/* ============================================================================
+ * CODEQL TEST FUNCTIONS - FOR WORKFLOW VALIDATION ONLY
+ * 
+ * WARNING: The following functions contain intentional security vulnerabilities
+ * to validate CodeQL scanning in PR workflows. These functions are NOT
+ * called in production code and exist solely for testing purposes.
+ * DO NOT use these patterns in real code!
+ * ============================================================================
+ */
+
+//#ifdef CODEQL_TEST_DEMO_ENABLED
+#include <stdlib.h>
+
+/* Critical: Buffer overflow vulnerability */
+static void codeql_test_buffer_overflow(char* user_input)
+{
+    char buffer[10];
+    strcpy(buffer, user_input);  /* CodeQL: Buffer overflow - Critical */
+}
+
+/* High: Use after free */
+static void codeql_test_use_after_free(void)
+{
+    char* ptr = (char*)malloc(100);
+    free(ptr);
+    strcpy(ptr, "danger");  /* CodeQL: Use after free - High */
+}
+
+/* High: NULL pointer dereference */
+static void codeql_test_null_deref(char* input)
+{
+    char* ptr = NULL;
+    if (input == NULL) {
+        ptr = NULL;
+    } else {
+        ptr = input;
+    }
+    strcpy(ptr, "test");  /* CodeQL: Potential NULL dereference - High */
+}
+
+/* Critical: Double free */
+static void codeql_test_double_free(void)
+{
+    char* ptr = (char*)malloc(50);
+    free(ptr);
+    free(ptr);  /* CodeQL: Double free - Critical */
+}
+
+/* Medium: Integer overflow */
+static void codeql_test_integer_overflow(int a, int b)
+{
+    int result = a + b;  /* CodeQL: Unchecked arithmetic - Medium */
+    (void)result;
+}
+
+/* Medium: Uninitialized variable */
+static void codeql_test_uninitialized(void)
+{
+    int value;
+    if (value > 0) {  /* CodeQL: Uninitialized variable - Medium */
+        /* do something */
+    }
+}
+
+/* Low: Memory leak */
+static void codeql_test_memory_leak(void)
+{
+    char* data = (char*)malloc(1024);
+    /* CodeQL: Memory not freed - Low */
+    (void)data;
+}
+
+/* High: Hardcoded credentials */
+static void codeql_test_hardcoded_creds(void)
+{
+    const char* password = "admin123";  /* CodeQL: Hardcoded password - High */
+    const char* api_key = "sk_live_abc123";  /* CodeQL: Hardcoded API key - High */
+    (void)password;
+    (void)api_key;
+}
+
+/* Critical: Array bounds violation */
+static void codeql_test_array_bounds(void)
+{
+    int arr[10];
+    arr[15] = 42;  /* CodeQL: Out of bounds access - Critical */
+}
+
+/* Medium: Race condition (shared variable) */
+static int codeql_shared_counter = 0;
+static void codeql_test_race_condition(void)
+{
+    codeql_shared_counter++;  /* CodeQL: Unsynchronized access - Medium */
+}
+
+/* High: Format string vulnerability */
+static void codeql_test_format_string(char* user_input)
+{
+    char buffer[256];
+    sprintf(buffer, user_input);  /* CodeQL: Format string vulnerability - High */
+}
+
+/* Critical: Command injection */
+static void codeql_test_command_injection(char* user_cmd)
+{
+    char cmd[512];
+    sprintf(cmd, "ls %s", user_cmd);
+    system(cmd);  /* CodeQL: Command injection - Critical */
+}
+
+/* Medium: Insecure random number generation */
+static void codeql_test_weak_random(void)
+{
+    int random_num = rand();  /* CodeQL: Weak randomness - Medium */
+    (void)random_num;
+}
+
+/* High: Integer truncation */
+static void codeql_test_integer_truncation(long long large_value)
+{
+    int small_value = (int)large_value;  /* CodeQL: Integer truncation - High */
+    (void)small_value;
+}
+
+/* Medium: Signed/unsigned mismatch */
+static void codeql_test_sign_mismatch(int signed_val)
+{
+    unsigned int unsigned_val = signed_val;  /* CodeQL: Sign conversion - Medium */
+    (void)unsigned_val;
+}
+
+/* High: Time-of-check time-of-use (TOCTOU) */
+static void codeql_test_toctou(const char* filename)
+{
+    if (access(filename, F_OK) == 0) {  /* CodeQL: TOCTOU - High */
+        FILE* fp = fopen(filename, "r");  /* File might change between check and use */
+        if (fp) fclose(fp);
+    }
+}
+
+/* Low: Resource leak (file descriptor) */
+static void codeql_test_file_leak(const char* filename)
+{
+    FILE* fp = fopen(filename, "r");  /* CodeQL: File not closed - Low */
+    if (fp) {
+        /* File handle leaked */
+    }
+}
+
+/* Medium: Unchecked return value */
+static void codeql_test_unchecked_return(void)
+{
+    char* ptr = (char*)malloc(100);
+    /* CodeQL: Unchecked malloc return - Medium */
+    strcpy(ptr, "data");  /* Could crash if malloc failed */
+    free(ptr);
+}
+
+/* High: Stack buffer overflow with gets */
+static void codeql_test_gets_overflow(void)
+{
+    char buffer[50];
+    gets(buffer);  /* CodeQL: Dangerous function gets() - High */
+}
+
+/* Critical: SQL injection (simulated) */
+static void codeql_test_sql_injection(char* user_input)
+{
+    char query[256];
+    sprintf(query, "SELECT * FROM users WHERE name='%s'", user_input);
+    /* CodeQL: SQL injection - Critical */
+    /* Simulated - actual SQL execution would be here */
+}
+
+/* Medium: Potential division by zero */
+static void codeql_test_division_by_zero(int divisor)
+{
+    int result = 100 / divisor;  /* CodeQL: Division by zero - Medium */
+    (void)result;
+}
+
+/* High: Path traversal vulnerability */
+static void codeql_test_path_traversal(char* user_path)
+{
+    char full_path[512];
+    sprintf(full_path, "/var/data/%s", user_path);
+    /* CodeQL: Path traversal - High */
+    FILE* fp = fopen(full_path, "r");
+    if (fp) fclose(fp);
+}
+
+//#endif /* CODEQL_TEST_DEMO_ENABLED */
+
+

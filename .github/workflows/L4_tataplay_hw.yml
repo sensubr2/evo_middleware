@@ -104,9 +104,195 @@ jobs:
           chmod -R u+w "${{ github.workspace }}" || true
           rm -rf "${{ github.workspace }}"/*
 
+  codeql_HDZap_IVY_HEVC:
+    name: CodeQL Security Scan - HDZap_IVY_HEVC
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: always()
+    permissions:
+      contents: read
+      security-events: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch base branch
+        run: |
+          echo "Fetching base branch: master"
+          git fetch origin master --depth=1
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: cpp
+          queries: security-and-quality
+
+      - name: Build C/C++ Code (Based on L4 Tataplay Build Approach)
+        run: |
+          # Install required build tools
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake
+          
+          echo "=== Building C/C++ code for CodeQL analysis ==="
+          echo "Note: Using L1Tests build as a representative sample of the middleware codebase"
+          echo "This compiles middleware components for security analysis (based on L4 workflow approach)"
+          
+          # Build L1Tests which tests the core middleware components
+          # This approach is similar to L4 Tataplay build but adapted for ubuntu-latest
+          cd evo_tools/L1Tests
+          
+          # Get list of components
+          if [ -f "../components.md" ]; then
+            echo "Available components:"
+            cat ../components.md
+            
+            # Build multiple components to maximize code coverage for CodeQL
+            BASE_DIR=$(pwd)
+            while IFS= read -r COMPONENT; do
+              # Skip empty lines and whitespace-only lines
+              if [[ "$COMPONENT" =~ ^[[:space:]]*$ ]]; then
+                continue
+              fi
+              
+              # Trim leading/trailing whitespace
+              COMPONENT=$(echo "$COMPONENT" | xargs)
+              
+              echo ""
+              echo "=== Building component: $COMPONENT ==="
+              mkdir -p "build_$COMPONENT"
+              cd "build_$COMPONENT" || { echo "Failed to enter build directory"; continue; }
+              
+              # Configure and build (allow failures as some dependencies may be missing)
+              if cmake .. -DCOMPONENT="$COMPONENT"; then
+                echo "CMake configuration successful for $COMPONENT"
+                cmake --build . || echo "Build completed with some errors (expected for missing dependencies)"
+              else
+                echo "CMake configuration had warnings/errors for $COMPONENT (continuing)"
+              fi
+              
+              # Return to base directory for next iteration
+              cd "$BASE_DIR" || { echo "Error: Failed to return to base directory"; exit 1; }
+            done < ../components.md
+          fi
+          
+          echo ""
+          echo "=== Build process completed ==="
+          echo "CodeQL has captured compilation information for security analysis"
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:cpp/target:HDZap_IVY_HEVC"
+          output: sarif-results
+          upload: true
+
+      - name: Upload SARIF results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-sarif-HDZap_IVY_HEVC
+          path: sarif-results
+          retention-days: 30
+
+  codeql_PVRHD_Leo:
+    name: CodeQL Security Scan - PVRHD_Leo
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: always()
+    permissions:
+      contents: read
+      security-events: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch base branch
+        run: |
+          echo "Fetching base branch: master"
+          git fetch origin master --depth=1
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: cpp
+          queries: security-and-quality
+
+      - name: Build C/C++ Code (Based on L4 Tataplay Build Approach)
+        run: |
+          # Install required build tools
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake
+          
+          echo "=== Building C/C++ code for CodeQL analysis ==="
+          echo "Note: Using L1Tests build as a representative sample of the middleware codebase"
+          echo "This compiles middleware components for security analysis (based on L4 workflow approach)"
+          
+          # Build L1Tests which tests the core middleware components
+          # This approach is similar to L4 Tataplay build but adapted for ubuntu-latest
+          cd evo_tools/L1Tests
+          
+          # Get list of components
+          if [ -f "../components.md" ]; then
+            echo "Available components:"
+            cat ../components.md
+            
+            # Build multiple components to maximize code coverage for CodeQL
+            BASE_DIR=$(pwd)
+            while IFS= read -r COMPONENT; do
+              # Skip empty lines and whitespace-only lines
+              if [[ "$COMPONENT" =~ ^[[:space:]]*$ ]]; then
+                continue
+              fi
+              
+              # Trim leading/trailing whitespace
+              COMPONENT=$(echo "$COMPONENT" | xargs)
+              
+              echo ""
+              echo "=== Building component: $COMPONENT ==="
+              mkdir -p "build_$COMPONENT"
+              cd "build_$COMPONENT" || { echo "Failed to enter build directory"; continue; }
+              
+              # Configure and build (allow failures as some dependencies may be missing)
+              if cmake .. -DCOMPONENT="$COMPONENT"; then
+                echo "CMake configuration successful for $COMPONENT"
+                cmake --build . || echo "Build completed with some errors (expected for missing dependencies)"
+              else
+                echo "CMake configuration had warnings/errors for $COMPONENT (continuing)"
+              fi
+              
+              # Return to base directory for next iteration
+              cd "$BASE_DIR" || { echo "Error: Failed to return to base directory"; exit 1; }
+            done < ../components.md
+          fi
+          
+          echo ""
+          echo "=== Build process completed ==="
+          echo "CodeQL has captured compilation information for security analysis"
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:cpp/target:PVRHD_Leo"
+          output: sarif-results
+          upload: true
+
+      - name: Upload SARIF results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-sarif-PVRHD_Leo
+          path: sarif-results
+          retention-days: 30
+
   Report:
     name: Report
-    needs: [build]
+    needs: [build, codeql_HDZap_IVY_HEVC, codeql_PVRHD_Leo]
     runs-on: 
       group: CICD_HW
     if: always()

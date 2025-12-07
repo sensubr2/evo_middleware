@@ -9,6 +9,7 @@ permissions:
   statuses: write        # For Jenkins jobs to report status
   contents: read         # For checkout
   pull-requests: write   # For posting L3/L4 summary comments and auto-labeling
+  security-events: write # For CodeQL to upload SARIF results
   issues: write          # For auto-labeling PRs
 
 concurrency:

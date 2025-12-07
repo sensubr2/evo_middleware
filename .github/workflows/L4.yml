@@ -11,6 +11,10 @@ on:
         description: 'The commit SHA of the PR head'
         required: true
         type: string
+      base_ref:
+        description: 'The base branch of the pull request'
+        required: true
+        type: string
     secrets:
       JENKINS_USER:
         required: true
@@ -32,4 +36,12 @@ jobs:
     with:
       pr_number: ${{ inputs.pr_number }}
       commit_sha: ${{ inputs.commit_sha }}
+    secrets: inherit
+
+  codeql_scan:
+    name: CodeQL Security Scan
+    uses: ./.github/workflows/codeql_scan.yml
+    with:
+      base_ref: ${{ inputs.base_ref }}
+      pr_number: ${{ inputs.pr_number }}
     secrets: inherit
