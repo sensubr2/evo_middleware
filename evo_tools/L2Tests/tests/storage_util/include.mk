@@ -1,49 +1,54 @@
     include_directories(
 		./
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/api_4_0/inc
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/hdi4/INC/
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/core_4_0/include
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/core_4_0/servmon/code
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/Graphics/services/code/
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/core/parambag/inc
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/xtv/include/
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/xtv/xtv/xtvser/inc/
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/security/casm/inc/
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/psclite/inc/
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/include
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/src/nvram/include
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/src/nvram/code/tlvmapper
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/src
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/src/nvram/code
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/src/nvram/code/nvmapper/include
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/src/nvram/code/nvmapper/jepgnvmapper/legacy
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/src/flash/include
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/storage_util/src/flash/code
-        ${INC_FILE_OFFSET}/build_system/components/ciscosafec/include
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/ucos_wrap/inc
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/common/inc
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/CDI/include
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/system/ipc_fw/ipcutil/inc
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/system/ipc_fw/ipc/inc
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/FOS_INC/
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/system/cmcf_evolution/inc
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/code/storage/include
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/AppEngine/include
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/interactiveheaders
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/sdbm/include/
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/LPS/include
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/metadata/gsa/inc
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/HAL/navigator/inc
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/engine/GIRGIT_MANAGER/inc
-        ${INC_FILE_OFFSET}/build_system/components/VGV/inc
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/security/casm/app/code
-        ${INC_FILE_OFFSET}/build_system/components/evo_middleware/security/casm/internal/inc
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
+        ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/xinc
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/xtvfs/export
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/rcm/export
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/xtvser_inc_comp/mor
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/servmon/code
+        ${INC_FILE_OFFSET}/evo_middleware/core/Graphics/services/code/
+        ${INC_FILE_OFFSET}/evo_middleware/core/parambag/inc
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/xtv/include/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/xtv/xtvser/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/security/casm/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src/nvram/include
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src/nvram/code/tlvmapper
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src/nvram/code
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src/nvram/code/nvmapper/include
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src/nvram/code/nvmapper/jepgnvmapper/legacy
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src/flash/include
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src/flash/code
+        ${INC_FILE_OFFSET}/ciscosafec/include
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/ucos_wrap/inc
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/common/inc
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/CDI/include
+        ${INC_FILE_OFFSET}/evo_middleware/system/ipc_fw/ipcutil/inc
+        ${INC_FILE_OFFSET}/evo_middleware/system/ipc_fw/ipc/inc
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/
+        ${INC_FILE_OFFSET}/evo_middleware/system/cmcf_evolution/inc
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/storage/include
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include
+        ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders
+        ${INC_FILE_OFFSET}/evo_middleware/engine/sdbm/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/LPS/include
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/gsa/inc
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/navigator/inc
+        ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc
+        ${INC_FILE_OFFSET}/VGV/inc
+        ${INC_FILE_OFFSET}/evo_middleware/security/casm/app/code
+        ${INC_FILE_OFFSET}/evo_middleware/security/casm/internal/inc
 	${MOCK_FILE_OFFSET}/storage_util/
 	${MOCK_FILE_OFFSET}/core_4_0/
         ${MOCK_FILE_OFFSET}
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
 	${EMPTY_HEADERS_INC_OFFSET}/storage_util/
+	${EMPTY_HEADERS_INC_OFFSET}/safec/
 
         ${EMPTY_HEADERS_INC_OFFSET})
 

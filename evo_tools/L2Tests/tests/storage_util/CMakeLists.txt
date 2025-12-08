@@ -40,10 +40,22 @@ cmake_minimum_required(VERSION 3.8)
    set(BASEDIR ${CMAKE_CURRENT_SOURCE_DIR}/../../headers)
 
     set(EMPTY_HEADERS_DIRS
-         ${BASEDIR}/storage_util/)
+         ${BASEDIR}/storage_util/
+         ${BASEDIR}/safec/
+         ${BASEDIR}/projects/)
 
    set(EMPTY_HEADERS
       ${BASEDIR}/storage_util/client.h
+      ${BASEDIR}/projects/memcfg_project.h
+      ${BASEDIR}/projects/nvcfg_project.h
+      ${BASEDIR}/projects/stubs.h
+   )
+
+   set(SAFEC_HEADERS
+      ${BASEDIR}/safec/safe_types.h
+      ${BASEDIR}/safec/safe_lib_errno.h
+      ${BASEDIR}/safec/safec_str_lib.h
+      ${BASEDIR}/safec/safec_mem_lib.h
    )
 
    file(MAKE_DIRECTORY ${EMPTY_HEADERS_DIRS})
@@ -54,6 +66,56 @@ cmake_minimum_required(VERSION 3.8)
    if (EMPTY_HEADERS)
        file(TOUCH ${EMPTY_HEADERS})
    endif()
+   
+   # Generate safec stub headers with minimal content (not checked into git)
+   file(WRITE ${BASEDIR}/safec/safe_types.h
+"#ifndef SAFE_TYPES_H
+#define SAFE_TYPES_H
+#include <stdint.h>
+#include <stddef.h>
+typedef int errno_t;
+typedef size_t rsize_t;
+#ifndef EOK
+#define EOK 0
+#endif
+#ifndef ESNULLP
+#define ESNULLP 400
+#endif
+#ifndef EINVAL
+#define EINVAL 22
+#endif
+#ifndef RSIZE_MAX_STR
+#define RSIZE_MAX_STR (4UL << 10)
+#endif
+#endif\n")
+   
+   file(WRITE ${BASEDIR}/safec/safe_lib_errno.h
+"#ifndef SAFE_LIB_ERRNO_H
+#define SAFE_LIB_ERRNO_H
+#include \"safe_types.h\"
+#endif\n")
+   
+   file(WRITE ${BASEDIR}/safec/safec_str_lib.h
+"#ifndef SAFEC_STR_LIB_H
+#define SAFEC_STR_LIB_H
+#include \"safe_types.h\"
+errno_t strcpy_s(char *dest, rsize_t dmax, const char *src);
+errno_t strncpy_s(char *dest, rsize_t dmax, const char *src, rsize_t slen);
+errno_t strcat_s(char *dest, rsize_t dmax, const char *src);
+errno_t strncat_s(char *dest, rsize_t dmax, const char *src, rsize_t slen);
+errno_t strcmp_s(const char *s1, rsize_t s1max, const char *s2, int *indicator);
+errno_t strncmp_s(const char *s1, rsize_t s1max, const char *s2, rsize_t n, int *indicator);
+#endif\n")
+   
+   file(WRITE ${BASEDIR}/safec/safec_mem_lib.h
+"#ifndef SAFEC_MEM_LIB_H
+#define SAFEC_MEM_LIB_H
+#include \"safe_types.h\"
+errno_t memcpy_s(void *dest, rsize_t dmax, const void *src, rsize_t slen);
+errno_t memmove_s(void *dest, rsize_t dmax, const void *src, rsize_t slen);
+errno_t memset_s(void *dest, rsize_t dmax, int ch, rsize_t count);
+#endif\n")
+   
    endif()
 
     include(defines.mk)
