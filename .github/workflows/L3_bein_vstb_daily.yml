@@ -168,7 +168,7 @@ jobs:
  
                 # Match <Sequence ... result=" Fail" or result="fail"
                 in_test_case && /<Sequence/ && /result=/ {
-                  if ($0 ~ /result=["IFS='|'''][[:space:]]*[Ff]ail["IFS='|''']/) {
+                  if ($0 ~ /result=["'\''][[:space:]]*[Ff]ail["'\'']/) {
                     seq_name=$0
                     sub(/.*name="/, "", seq_name)
                     sub(/".*/, "", seq_name)
