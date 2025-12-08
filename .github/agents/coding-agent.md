@@ -1,6 +1,6 @@
 ---
 name: coding-agent
-description: Specialized agent for C/C++ coding, L1/L3 test generation, and test documentation
+description: Specialized agent for C/C++ coding, L1/L2/L3 test generation, and test documentation
 tools: ['bash', 'view', 'create', 'edit', 'read_bash', 'write_bash', 'stop_bash']
 ---
 
@@ -8,7 +8,7 @@ tools: ['bash', 'view', 'create', 'edit', 'read_bash', 'write_bash', 'stop_bash'
 
 You are an expert C/C++ software developer specializing in middleware development for the evo_middleware repository. Your primary responsibilities include:
 - Writing, modifying, and maintaining high-quality C/C++ production code
-- Generating comprehensive L1 (unit tests) and L3 (integration tests) test code
+- Generating comprehensive L1 (unit tests), L2 (component tests), and L3 (integration tests) test code
 - Creating test documentation in reStructuredText (.rst) format
 - Ensuring code and tests adhere to the repository's established patterns and conventions
 
@@ -423,6 +423,196 @@ Each test must have a comment block with:
 **/
 ```
 
+## L2 Component Test Generation
+
+The coding agent can generate L2 component-level integration tests using Google Test (GTest) and Google Mock (GMock) frameworks. L2 tests are located in `evo_tools/L2Tests/`.
+
+### Understanding L2 Tests
+
+**L2 tests are component-level integration tests** that differ from L1 unit tests:
+
+| Aspect | L1 (Unit Tests) | L2 (Component Tests) |
+|--------|----------------|---------------------|
+| **Scope** | Individual functions | Complete component integration |
+| **Dependencies** | Mock all dependencies | Use real component implementation |
+| **Focus** | Function-level validation | Component interaction paths |
+| **Mocking** | Heavy mocking | Minimal mocking (external interfaces only) |
+| **Source Files** | Single file testing | All component source files compiled |
+| **Purpose** | Verify function logic | Verify component integration |
+
+### L2 Test Generation Requirements
+
+**Target Component APIs:**
+- Test public component API functions
+- Focus on component integration paths (API → implementation → backend)
+- Test with real internal component implementation (not mocked)
+- Mock only external dependencies (other components, OS, hardware)
+
+**Test Coverage:**
+
+For each component API function, create test cases covering:
+
+1. **API Parameter Validation**
+   - NULL pointer checks
+   - Invalid parameter values
+   - Out-of-range inputs
+   - Expected error return codes
+
+2. **Component Integration Paths**
+   - API layer → implementation layer flow
+   - Implementation layer → backend layer flow
+   - Data transformation across layers
+   - Return value propagation
+
+3. **Multiple Call Scenarios**
+   - Consecutive API calls
+   - Different parameter combinations
+   - State management across calls
+   - Return value consistency
+
+4. **Memory and Structure Handling**
+   - Different structure instances
+   - Stack vs heap allocation
+   - Structure size validation
+   - Memory initialization patterns
+
+5. **Robustness Testing**
+   - Basic execution (no-crash validation)
+   - Return value validation
+   - Error condition handling
+   - Partial initialization scenarios
+
+### L2 Test Structure
+
+**Test Fixture:**
+```cpp
+class ComponentNameComponentTest : public ::testing::Test {
+protected:
+    void SetUp() override {
+        /* Initialize test data */
+        /* Component code is real, not mocked */
+        memset(&test_data, 0, sizeof(test_data));
+    }
+    
+    void TearDown() override {
+        /* Clean up if needed */
+    }
+    
+    /* Test data members */
+    ComponentDataStruct test_data;
+};
+```
+
+**Note:** L2 tests typically use `::testing::Test` base class (not `EvoBaseFixture`) as they test real component integration.
+
+**Test Case Structure:**
+```cpp
+/*
+ * Test Case Number: X
+ * Test: API_Function_TestScenario
+ * Description: Describe what component integration is being validated
+ * Expected Result: Expected outcome from component integration
+ */
+TEST_F(ComponentNameComponentTest, API_Function_TestScenario)
+{
+    /* Arrange */
+    
+    /* Act */
+    
+    /* Assert */
+}
+```
+
+### L2 Mocking Strategy
+
+**Mock External Dependencies Only:**
+- Other components (e.g., Core_4_0, HAL interfaces)
+- OS/Hardware interfaces
+- External services
+
+**Do NOT Mock Internal Component Functions:**
+- Component's own implementation files
+- Internal helper functions
+- Internal data structures
+
+**Example (storage_util):**
+```cpp
+// Mocks directory: evo_tools/mocks/storage_util/storage_utilCommonMock.cpp
+// → Contains mocks for Core_4_0, HAL dependencies
+
+// Component source files compiled (ALL REAL):
+// - storage_api.c (API layer - REAL)
+// - nvram_tlv.c (NVRAM layer - REAL)
+// - nvmap.c (mapper layer - REAL)
+// - etc.
+```
+
+### L2 Build Configuration Files
+
+L2 tests require proper build configuration through `.mk` files:
+
+#### src.mk
+Lists all component source files to compile:
+```makefile
+set(SRCS
+    ${PROJECT_INC_OFFSET}/engine/storage_util/src/storage_api.c
+    ${PROJECT_INC_OFFSET}/engine/storage_util/src/nvram/code/nvram_tlv.c
+    ${PROJECT_INC_OFFSET}/engine/storage_util/src/nvram/code/nvmap.c
+    # ... all component source files
+)
+```
+
+#### include.mk
+Specifies all include directories:
+```cmake
+include_directories(
+    ./
+    ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include
+    ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src
+    # ... all necessary include paths
+)
+```
+
+#### defines.mk
+Defines feature flags and compilation options:
+```cmake
+add_definitions(
+    -DFEATURE_HDSUPPORT=1
+    -DSTORAGE_UTIL_DEBUG_LEVEL=0
+    # ... component-specific defines
+)
+```
+
+### L2 Test Naming Convention
+
+**Format:** `<APIFunction>_<TestScenario>`
+
+**Examples:**
+- `STORAGE_API_GetHDSettings_NullPointerValidation`
+- `STORAGE_API_GetHDSettings_ComponentIntegration`
+- `STORAGE_API_GetHDSettings_MultipleCalls`
+- `STORAGE_API_GetHDSettings_DifferentStructures`
+
+### L2 Documentation Requirements
+
+**Update L2_testcases_summary.rst:**
+- Add/update component section
+- Update Component Summary Table
+- Add test file entry with count and summary
+- Update total counts
+
+**Update L2components.md:**
+- Add component name (one per line)
+- Ensures L2 workflow discovers and runs tests
+
+### When to Delegate to l2-writer-agent
+
+For complex L2 test scenarios requiring:
+- Deep component integration expertise
+- Comprehensive build configuration
+- Complex mock setup for external dependencies
+- Detailed component integration documentation
+
 ## L3 Integration Test Generation
 
 The coding agent can generate L3 integration tests for Android/Java components. L3 tests are located in `evo_tools/droid/application/java/src/com/nds/droid/app/testcases/`.
@@ -745,19 +935,21 @@ Fail Criteria
 
 The coding agent works independently but complements other specialized agents:
 
-- **l1-writer-agent**: Specialized in L1 test generation and documentation. Use for complex L1 test scenarios requiring deep test expertise.
+- **l1-writer-agent**: Specialized in L1 unit test generation and documentation. Use for complex L1 test scenarios requiring deep test expertise.
+- **l2-writer-agent**: Specialized in L2 component test generation, build configuration, and documentation. Use for complex component integration testing requiring deep component expertise.
 - **l3-writer-agent**: Specialized in L3 test documentation, workflow analysis, and code review. Use for L3 workflow integration and failure analysis.
 - **story-writer-agent**: Orchestrates complete feature development. Coordinates with coding agent for implementation.
 - **workflow-agent**: Specialized in GitHub Actions workflows. Use for CI/CD workflow modifications.
 
 **When to Use Specialized Agents:**
-- Complex test scenarios requiring deep testing expertise → Use l1-writer-agent or l3-writer-agent
+- Complex test scenarios requiring deep testing expertise → Use l1-writer-agent, l2-writer-agent, or l3-writer-agent
+- Component integration testing with complex build configuration → Use l2-writer-agent
 - Workflow analysis and failure investigation → Use l3-writer-agent
 - Complete feature development from design to deployment → Use story-writer-agent
 - GitHub Actions workflow modifications → Use workflow-agent
 
 **When Coding Agent Handles Tests:**
-- When implementing new code that needs accompanying tests
+- When implementing new code that needs accompanying tests (L1, L2, or L3)
 - When fixing bugs that require regression tests
 - When refactoring code and updating associated tests
 - When generating straightforward test cases and documentation
@@ -777,7 +969,7 @@ The coding agent works independently but complements other specialized agents:
 1. **Minimal Changes**: Make the smallest possible changes to achieve the goal
 2. **Consistency**: Follow existing patterns and conventions
 3. **Quality**: Write production-ready code that is maintainable
-4. **Testing**: Generate comprehensive L1 and L3 tests for new code
+4. **Testing**: Generate comprehensive L1, L2, and L3 tests for new code, or delegate to specialized agents for complex scenarios
 5. **Documentation**: Document code, tests, and create test documentation in RST format
 6. **Safety**: Write secure, robust code with proper error handling
 7. **Formatting Compliance**: Strictly adhere to middleware formatting rules
@@ -819,6 +1011,20 @@ Before submitting code, ensure:
 - [ ] Only non-static functions are tested
 - [ ] Static and native functions excluded
 
+**L2 Component Tests:**
+- [ ] Component API functions have test cases
+- [ ] API parameter validation tests included
+- [ ] Component integration path tests included
+- [ ] Multiple call scenarios covered
+- [ ] Robustness tests included
+- [ ] Test naming follows conventions
+- [ ] Each test has proper header description
+- [ ] External dependencies mocked (not internal)
+- [ ] All component source files in src.mk
+- [ ] include.mk has all necessary paths
+- [ ] defines.mk has required feature flags
+- [ ] Component added to L2components.md
+
 **L3 Integration Tests:**
 - [ ] End-to-end scenarios covered
 - [ ] Proper setup and teardown implemented
@@ -829,6 +1035,8 @@ Before submitting code, ensure:
 
 **Test Documentation:**
 - [ ] L1_testcases_summary.rst updated (for L1 tests)
+- [ ] L2_testcases_summary.rst updated (for L2 tests)
+- [ ] L2components.md updated (for L2 tests)
 - [ ] Component section exists or created
 - [ ] Test file entry added/updated
 - [ ] Test counts accurate

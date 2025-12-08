@@ -15,6 +15,8 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - CodeQL security analysis
 - L1 unit test creation (orchestrates l1-writer-agent)
 - L1 test documentation generation
+- L2 component test creation (orchestrates l2-writer-agent)
+- L2 test documentation generation
 - L3 integration test creation
 - L3 test documentation generation
 - CI/CD workflow integration (orchestrates workflow-agent)
@@ -26,7 +28,7 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 ---
 
 ### 🔧 coding-agent.md
-**Purpose:** C/C++ coding tasks, L1/L3 test generation, and test documentation
+**Purpose:** C/C++ coding tasks, L1/L2/L3 test generation, and test documentation
 
 **Expertise:**
 - C/C++ best practices and coding standards
@@ -35,6 +37,7 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - Code quality and maintainability
 - Integration with existing codebase
 - **L1 unit test generation with GTest/GMock**
+- **L2 component test generation with real implementation**
 - **L3 integration test generation**
 - **Test documentation in reStructuredText (.rst) format**
 - **Test coverage analysis (positive, negative, edge cases)**
@@ -42,16 +45,18 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 **Use When:** 
 - Writing or modifying C/C++ code in any part of the repository
 - Generating L1 unit tests for C/C++ functions
+- Generating L2 component-level integration tests
 - Generating L3 integration tests for Android/Java components
-- Creating test documentation for L1 or L3 tests
+- Creating test documentation for L1, L2, or L3 tests
 - Implementing code features with accompanying tests
 - Bug fixes requiring regression tests
 
 **Integration:** 
 - Used by story-writer-agent for code implementation tasks
 - Can delegate to l1-writer-agent for complex L1 test scenarios
+- Can delegate to l2-writer-agent for complex L2 component test scenarios
 - Can delegate to l3-writer-agent for L3 workflow integration and analysis
-- Complements l1-writer-agent and l3-writer-agent for comprehensive test development
+- Complements l1-writer-agent, l2-writer-agent, and l3-writer-agent for comprehensive test development
 
 ---
 
@@ -78,6 +83,34 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 **Note:** Includes comprehensive code review capabilities for L1 tests, ensuring proper test coverage, mock usage, and documentation accuracy. Can delegate to coding-agent for source code modifications needed to support testing.
 
 **Reference:** Merges capabilities from `evo_tools/prompts/L1_UnitTest_MetaPrompt.md`, `L1_Doc_Gen_Meta_Prompt.md`, and C/C++ code review standards
+
+---
+
+### 🔧📊 l2-writer-agent.md
+**Purpose:** End-to-end L2 (Level 2) component test development including component integration test generation, build configuration, documentation, and code review
+
+**Expertise:**
+- Google Test (GTest) and Google Mock (GMock) frameworks for component testing
+- Component-level integration testing (API → implementation → backend)
+- Build configuration (src.mk, include.mk, defines.mk, CMakeLists.txt)
+- Minimal mocking strategy (external dependencies only)
+- Real component implementation testing
+- reStructuredText (.rst) formatting and syntax for L2 documentation
+- L2 test documentation structure (L2_testcases_summary.rst)
+- L2 workflow integration (L2components.md)
+- Code review for L2 tests, build configuration, and documentation
+- Quality assurance for component integration tests
+
+**Use When:** 
+- Creating or maintaining L2 component-level integration tests
+- Generating or updating test documentation for L2 component tests
+- Configuring build system for L2 tests (src.mk, include.mk, defines.mk)
+- Reviewing L2 test code, build configuration, and documentation
+- End-to-end L2 test development from component analysis to docs and workflow integration
+
+**Note:** Includes comprehensive code review capabilities for L2 component tests, ensuring proper component integration testing, correct build configuration, minimal mocking approach, and accurate documentation. Can delegate to coding-agent for component source code modifications.
+
+**Reference:** Based on L2 test patterns from PR #1191, adapted from l1-writer-agent structure for component-level testing
 
 ---
 
@@ -154,12 +187,14 @@ When working in the repository, GitHub Copilot will automatically detect and use
 **Examples:**
 - "Implement this feature from the user story" → Invokes story-writer-agent
 - "Create design documentation with flow diagrams" → Invokes story-writer-agent
-- "Review this code implementation" → Invokes story-writer-agent, l1-writer-agent, or l3-writer-agent depending on context
+- "Review this code implementation" → Invokes story-writer-agent, l1-writer-agent, l2-writer-agent, or l3-writer-agent depending on context
 - "Write C++ code for this module" → Invokes coding-agent
 - "Generate unit tests and documentation for this function" → Invokes coding-agent or l1-writer-agent
 - "Create L1 tests for this C file with documentation" → Invokes coding-agent or l1-writer-agent
+- "Create L2 component tests for this component" → Invokes coding-agent or l2-writer-agent
 - "Generate L3 integration tests for this component" → Invokes coding-agent or l3-writer-agent
 - "Review these L1 tests" → Invokes l1-writer-agent
+- "Review these L2 tests and build configuration" → Invokes l2-writer-agent
 - "Analyze L3 workflow failures and document test suite" → Invokes l3-writer-agent
 - "Review L3 test changes including code, docs, and workflow" → Invokes l3-writer-agent
 - "Create a new CI workflow" → Invokes workflow-agent
@@ -247,16 +282,18 @@ If you find ways to improve these agents:
 - [GitHub Copilot Custom Agents Documentation](https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-custom-agents)
 - [L1 Unit Test Meta Prompt](../../evo_tools/prompts/L1_UnitTest_MetaPrompt.md)
 - [L1 Doc Gen Meta Prompt](../../evo_tools/prompts/L1_Doc_Gen_Meta_Prompt.md)
+- [L2 Test Summary Documentation](../../evo_tools/L2Tests/docs/L2_testcases_summary.rst)
 - [L3 Failure Analysis README](../scripts/README_L3_FAILURE_ANALYSIS.md)
 - [DocAgent Summary](../DOCAGENT_SUMMARY.md)
 - [Workflow Analysis Overview](../README_WORKFLOW_ANALYSIS.md)
 
 ---
 
-**Version:** 4.0  
+**Version:** 5.0  
 **Created:** Oct 2024  
-**Last Updated:** November 2024  
+**Last Updated:** December 2024  
 **Major Changes:** 
-**Security:** Protected by CODEOWNERS since November 2025
-- v2.0: Merged L1 and L3 agents into unified writer agents (l1-writer-agent, l3-writer-agent)
-- v3.0: Integrated comprehensive code review capabilities from review-agent into l1-writer-agent, l3-writer-agent, and story-writer-agent. Each agent now handles both creation and review within its domain.
+- v5.0: Added l2-writer-agent for component-level integration test development. Updated coding-agent and story-writer-agent with L2 test generation capabilities. L2 tests focus on component integration (API → implementation → backend) with real component implementation and minimal mocking of external dependencies.
+- v4.0: Security protection via CODEOWNERS
+- v3.0: Integrated comprehensive code review capabilities into specialized agents
+- v2.0: Merged L1 and L3 agents into unified writer agents
