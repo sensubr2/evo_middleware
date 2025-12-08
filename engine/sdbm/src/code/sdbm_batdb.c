@@ -3833,7 +3833,8 @@ static BOOLEAN ProcessServiceType (USHORT service_index, ULONG service_type_mask
     svc_type_mask = SDBMHELPERS_ServTypeMaskFromServType (
         f_sdbm_bat_service_info[service_index].serv_type);
 
-    if ((service_type_mask & svc_type_mask) == svc_type_mask)
+    if ((svc_type_mask != SERV_TYPE_MASK_UNKNOWN) &&
+        ((service_type_mask & svc_type_mask) == svc_type_mask))
     {
         ch_with_svc_type_found = TRUE;
     }
