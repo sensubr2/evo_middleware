@@ -434,6 +434,15 @@ else
 	export JAVA_FEATURE_GENERIC_QR_CODE_SUPPORT:=off
 endif
 
+# Set FEATURE_SD_PORT_SUPPORT based on TARGET
+# When used: code between markers is INCLUDED (has SD/composite ports)
+# When unused: code between markers is EXCLUDED (HD ports only, no SD/composite)
+ifeq ($(filter $(TARGET),asppb2_v asphb1_v),)
+	FEATURE_SD_PORT_SUPPORT:=used
+else
+	FEATURE_SD_PORT_SUPPORT:=unused
+endif
+
 # Collect all feature defines for Preprocessor (expects FEATURE_XXX:=used/unused format)
 # Preprocessor needs the original feature names with used/unused values
 DROID_FEATURE_DEFINES :=
@@ -466,6 +475,11 @@ ifeq ($(FEATURE_GENERIC_QR_CODE_SUPPORT), used)
 	DROID_FEATURE_DEFINES += FEATURE_GENERIC_QR_CODE_SUPPORT:=used
 else
 	DROID_FEATURE_DEFINES += FEATURE_GENERIC_QR_CODE_SUPPORT:=unused
+endif
+ifeq ($(FEATURE_SD_PORT_SUPPORT), used)
+	DROID_FEATURE_DEFINES += FEATURE_SD_PORT_SUPPORT:=used
+else
+	DROID_FEATURE_DEFINES += FEATURE_SD_PORT_SUPPORT:=unused
 endif
 
 export DROID_FEATURE_DEFINES

@@ -42,11 +42,13 @@ public class S21_T1_PictureSettingsTest extends TestCase {
         String displayFormatKey;
         int serviceNumber;
         String description;
-        TestCombination(String aspectRatioKey, String displayFormatKey, int serviceNumber, String description) {
+        int requiredGroupType;
+        TestCombination(String aspectRatioKey, String displayFormatKey, int serviceNumber, String description, int requiredGroupType) {
             this.aspectRatioKey = aspectRatioKey;
             this.displayFormatKey = displayFormatKey;
             this.serviceNumber = serviceNumber;
             this.description = description;
+            this.requiredGroupType = requiredGroupType;
         }
     }
 
@@ -112,17 +114,19 @@ public class S21_T1_PictureSettingsTest extends TestCase {
 
             TestCombination[] combinations = new TestCombination[] {
                 // HDMI/HD/4:3
-                new TestCombination("HDMI_HD_4_3_PILLAR_BOX_ASPECT_RATIO", "HDMI_HD_4_3_PILLAR_BOX_DISPLAY_FORMAT", hdServiceNumber, "HDMI HD 4:3 Pillar Box"),
-                new TestCombination("HDMI_HD_4_3_FIT_TO_SCREEN_ASPECT_RATIO", "HDMI_HD_4_3_FIT_TO_SCREEN_DISPLAY_FORMAT", hdServiceNumber, "HDMI HD 4:3 Fit To Screen"),
-                new TestCombination("HDMI_HD_4_3_CENTER_CUT_ASPECT_RATIO", "HDMI_HD_4_3_CENTER_CUT_DISPLAY_FORMAT", hdServiceNumber, "HDMI HD 4:3 Center Cut"),
+                new TestCombination("HDMI_HD_4_3_PILLAR_BOX_ASPECT_RATIO", "HDMI_HD_4_3_PILLAR_BOX_DISPLAY_FORMAT", hdServiceNumber, "HDMI HD 4:3 Pillar Box", VideoOutputGroup.VIDEO_OUTPUT_GROUP_TYPE_HD),
+                new TestCombination("HDMI_HD_4_3_FIT_TO_SCREEN_ASPECT_RATIO", "HDMI_HD_4_3_FIT_TO_SCREEN_DISPLAY_FORMAT", hdServiceNumber, "HDMI HD 4:3 Fit To Screen", VideoOutputGroup.VIDEO_OUTPUT_GROUP_TYPE_HD),
+                new TestCombination("HDMI_HD_4_3_CENTER_CUT_ASPECT_RATIO", "HDMI_HD_4_3_CENTER_CUT_DISPLAY_FORMAT", hdServiceNumber, "HDMI HD 4:3 Center Cut", VideoOutputGroup.VIDEO_OUTPUT_GROUP_TYPE_HD),
                 // HDMI/HD/16:9
-                new TestCombination("HDMI_HD_16_9_FIT_TO_SCREEN_ASPECT_RATIO", "HDMI_HD_16_9_FIT_TO_SCREEN_DISPLAY_FORMAT", hdServiceNumber, "HDMI HD 16:9 Fit To Screen"),
+                new TestCombination("HDMI_HD_16_9_FIT_TO_SCREEN_ASPECT_RATIO", "HDMI_HD_16_9_FIT_TO_SCREEN_DISPLAY_FORMAT", hdServiceNumber, "HDMI HD 16:9 Fit To Screen", VideoOutputGroup.VIDEO_OUTPUT_GROUP_TYPE_HD),
+                //[FEATURE_SD_PORT_SUPPORT_START]//
                 // Composite/SD/4:3
-                new TestCombination("COMPOSITE_SD_4_3_FIT_TO_SCREEN_ASPECT_RATIO", "COMPOSITE_SD_4_3_FIT_TO_SCREEN_DISPLAY_FORMAT", sdServiceNumber, "Composite SD 4:3 Fit To Screen"),
-                new TestCombination("COMPOSITE_SD_4_3_CENTER_CUT_ASPECT_RATIO", "COMPOSITE_SD_4_3_CENTER_CUT_DISPLAY_FORMAT", sdServiceNumber, "Composite SD 4:3 Center Cut"),
-                new TestCombination("COMPOSITE_SD_4_3_LETTER_BOX_ASPECT_RATIO", "COMPOSITE_SD_4_3_LETTER_BOX_DISPLAY_FORMAT", sdServiceNumber, "Composite SD 4:3 Letter Box"),
+                new TestCombination("COMPOSITE_SD_4_3_FIT_TO_SCREEN_ASPECT_RATIO", "COMPOSITE_SD_4_3_FIT_TO_SCREEN_DISPLAY_FORMAT", sdServiceNumber, "Composite SD 4:3 Fit To Screen", VideoOutputGroup.VIDEO_OUTPUT_GROUP_TYPE_SD),
+                new TestCombination("COMPOSITE_SD_4_3_CENTER_CUT_ASPECT_RATIO", "COMPOSITE_SD_4_3_CENTER_CUT_DISPLAY_FORMAT", sdServiceNumber, "Composite SD 4:3 Center Cut", VideoOutputGroup.VIDEO_OUTPUT_GROUP_TYPE_SD),
+                new TestCombination("COMPOSITE_SD_4_3_LETTER_BOX_ASPECT_RATIO", "COMPOSITE_SD_4_3_LETTER_BOX_DISPLAY_FORMAT", sdServiceNumber, "Composite SD 4:3 Letter Box", VideoOutputGroup.VIDEO_OUTPUT_GROUP_TYPE_SD),
                 // Composite/SD/16:9
-                new TestCombination("COMPOSITE_SD_16_9_PILLAR_BOX_ASPECT_RATIO", "COMPOSITE_SD_16_9_PILLAR_BOX_DISPLAY_FORMAT", sdServiceNumber, "Composite SD 16:9 Pillar Box")
+                new TestCombination("COMPOSITE_SD_16_9_PILLAR_BOX_ASPECT_RATIO", "COMPOSITE_SD_16_9_PILLAR_BOX_DISPLAY_FORMAT", sdServiceNumber, "Composite SD 16:9 Pillar Box", VideoOutputGroup.VIDEO_OUTPUT_GROUP_TYPE_SD)
+                //[FEATURE_SD_PORT_SUPPORT_END]//
             };
 
             boolean allPassed = true;
@@ -153,7 +157,24 @@ public class S21_T1_PictureSettingsTest extends TestCase {
                     allPassed = false;
                     continue;
                 }
-                videoOutputGroup = videoOutputGroups[0];
+
+                // Select the appropriate VideoOutputGroup based on requiredGroupType (HD or SD)
+                videoOutputGroup = null;
+                for (int j = 0; j < videoOutputGroups.length; j++) {
+                    int groupType = videoOutputGroups[j].getGroupType();
+                    if (groupType == combo.requiredGroupType) {
+                        videoOutputGroup = videoOutputGroups[j];
+                        break;
+                    }
+                }
+                if (videoOutputGroup == null) {
+                    String typeStr = (combo.requiredGroupType == VideoOutputGroup.VIDEO_OUTPUT_GROUP_TYPE_SD) ? "SD" :
+                                     (combo.requiredGroupType == VideoOutputGroup.VIDEO_OUTPUT_GROUP_TYPE_HD) ? "HD" : "Unknown";
+                    TestLog.debug(SUITE_NAME + " Required VideoOutputGroup type " + typeStr + " not found, skipping combination");
+                    allPassed = false;
+                    continue;
+                }
+                TestLog.debug(SUITE_NAME + " Selected VideoOutputGroup type: " + videoOutputGroup.getGroupType());
 
                 try {
                     videoOutputGroup.setPreferredAspectRatioDisplayFormat(aspectRatio, displayFormat);
