@@ -246,390 +246,61 @@ TEST_F(ComponentTest, negative_CrashScenario) {
 
 ## L2 Component Test Generation
 
-The coding agent can generate L2 component-level integration tests using Google Test and Google Mock. L2 tests are located in `evo_tools/L2Tests/`.
+The coding agent can generate basic L2 component-level integration tests. **For complex L2 test scenarios, delegate to l2-writer-agent** which specializes in:
+- Component integration test generation with proper mocking strategy
+- Build configuration files (src.mk, include.mk, defines.mk)
+- Comprehensive test documentation and workflow integration
 
-### Understanding L2 Tests
+### L2 Test Overview
 
-**L2 tests are component-level integration tests** that differ from L1 unit tests:
+**L2 tests** are component-level integration tests located in `evo_tools/L2Tests/`. Key differences from L1:
+- **Scope**: Complete component integration (vs individual functions)
+- **Dependencies**: Use real component implementation, mock only external interfaces
+- **Coverage**: API → implementation → backend paths
 
-| Aspect | L1 (Unit Tests) | L2 (Component Tests) |
-|--------|----------------|---------------------|
-| **Scope** | Individual functions | Complete component integration |
-| **Dependencies** | Mock all dependencies | Use real component implementation |
-| **Focus** | Function-level validation | Component interaction paths |
-| **Mocking** | Heavy mocking | Minimal mocking (external interfaces only) |
-| **Source Files** | Single file testing | All component source files compiled |
+### L2 Test Essentials
 
-### L2 Test Generation Requirements
-
-**Target Component APIs:**
-- Test public component API functions
-- Focus on component integration paths (API → implementation → backend)
-- Test with real internal component implementation (not mocked)
-- Mock only external dependencies
-
-**Test Coverage:**
-For each component API function, create test cases covering:
-
-1. **API Parameter Validation** - NULL pointers, invalid values, out-of-range inputs
-2. **Component Integration Paths** - API → implementation → backend flow
-3. **Multiple Call Scenarios** - Consecutive calls, different parameters, state management
-4. **Memory and Structure Handling** - Different structure instances, stack vs heap
-5. **Robustness Testing** - Basic execution, return value validation, error handling
-
-### L2 Test Structure
-
-**Test Fixture:**
+**Test Structure:**
 ```cpp
 class ComponentNameComponentTest : public ::testing::Test {
 protected:
-    void SetUp() override {
-        memset(&test_data, 0, sizeof(test_data));
-    }
-    
+    void SetUp() override { memset(&test_data, 0, sizeof(test_data)); }
     ComponentDataStruct test_data;
 };
-```
 
-**Test Case Structure:**
-```cpp
-/*
- * Test Case Number: X
- * Test: API_Function_TestScenario
- * Description: Describe what component integration is being validated
- * Expected Result: Expected outcome from component integration
- */
-TEST_F(ComponentNameComponentTest, API_Function_TestScenario)
-{
+TEST_F(ComponentNameComponentTest, API_Function_TestScenario) {
     /* Arrange, Act, Assert */
 }
 ```
 
-### L2 Mocking Strategy
-
-**Mock External Dependencies Only:**
-- Other components (e.g., Core_4_0, HAL interfaces)
-- OS/Hardware interfaces
-
-**Do NOT Mock Internal Component Functions:**
-- Component's own implementation files
-- Internal helper functions
-
-### L2 Build Configuration Files
-
-L2 tests require proper build configuration through `.mk` files:
-
-**src.mk** - Lists all component source files:
-```makefile
-set(SRCS
-    ${PROJECT_INC_OFFSET}/engine/storage_util/src/storage_api.c
-    ${PROJECT_INC_OFFSET}/engine/storage_util/src/nvram/code/nvram_tlv.c
-)
-```
-
-**include.mk** - Specifies include directories:
-```cmake
-include_directories(
-    ./
-    ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include
-)
-```
-
-**defines.mk** - Defines feature flags:
-```cmake
-add_definitions(
-    -DFEATURE_HDSUPPORT=1
-    -DSTORAGE_UTIL_DEBUG_LEVEL=0
-)
-```
-
-### L2 Test Naming Convention
-
-**Format:** `<APIFunction>_<TestScenario>`
-
-**Examples:**
-- `STORAGE_API_GetHDSettings_NullPointerValidation`
-- `STORAGE_API_GetHDSettings_ComponentIntegration`
-
-### L2 Documentation Requirements
-
-Generate comprehensive L2 test documentation that:
-- Provides summaries of L2 component-level test cases
-- Follows reStructuredText (.rst) format standards
-- Accurately reflects test case details from C++ test files
-- Creates clear, structured, and maintainable documentation
-- Updates the central L2_testcases_summary.rst file
-- Creates component-specific detailed documentation files
-
-#### L2 Documentation Workflow Structure
-
-When working with L2 test documentation, **ALWAYS** follow this structured workflow:
-
-##### Step 1: Identify Component from PR Changes
-
-**Objective:** Determine which component is being tested based on the PR changes.
-
-**Process:**
-1. Examine the file paths of changed test files in the PR
-2. Extract the component name from the directory structure
-   - Example: `evo_tools/L2Tests/tests/storage_util/storage_utilTest.cpp` → Component: `storage_util`
-   - Example: `evo_tools/L2Tests/tests/AppEngine/periodicrebootTest.cpp` → Component: `AppEngine`
-3. Map the directory structure to component names used in `L2_testcases_summary.rst`
-
-**Component Naming Convention:**
-- Use the exact component name as it appears in `L2_testcases_summary.rst`
-- Component names are typically the directory name under `evo_tools/L2Tests/tests/`
-- Common components: storage_util, AppEngine, Core_4_0, etc.
-
-##### Step 2: Check if Documentation Already Exists
-
-**Objective:** Determine if the component already has a section in `L2_testcases_summary.rst`.
-
-**Process:**
-1. **ALWAYS** view the current content of `evo_tools/L2Tests/docs/L2_testcases_summary.rst`
-2. Search for the component section using the pattern:
-   - Look for section headers like `storage_util Component L2 Test cases Summary`
-   - Look for anchor references like `.. _storage_util_component_l2_testcases_summary:`
-3. Identify if the component section exists with a table of test cases
-4. Note the current test case count and existing test files documented
-
-**Section Identification Pattern:**
-```rst
-.. _<component_name>_component_l2_testcases_summary:
-
-<Component Name> Component L2 Test cases Summary 
--------------------------------------------------------
-
-This section summarizes the L2 component-level test cases implemented for the <component_name> component.
-
-.. list-table::
-   :widths: 30 15 55
-   :header-rows: 1
-
-   * - Testcase File Name
-     - Test Case Count
-     - Test Cases File Summary
-```
-
-##### Step 3: Update Documentation Based on Existence Check
-
-**Step 3a: If Documentation Already Exists - UPDATE Mode**
-
-**Objective:** Update the existing component section with new or modified test information.
-
-**Process:**
-1. **Locate the specific test file entry** in the component's table
-   - Search for the test file name (e.g., `storage_utilTest.cpp`)
-2. **If test file already has an entry:**
-   - Update the test case count if it changed
-   - Update the test case file summary to reflect new/modified tests
-   - Preserve existing entries for other test files in the same component
-3. **If test file is new to the component:**
-   - Add a new row to the component's table
-   - Include: Test file name, test case count, comprehensive summary
-   - Maintain alphabetical order or logical grouping
-4. **Update the Component Summary Table** at the top
-   - Update test counts for the component
-   - Recalculate pass percentage if applicable
-   - Update status indicator
-5. **Update the total test case count** in both:
-   - Component Summary Table (top of document)
-   - Component total line (after component table)
-6. **Preserve all other component sections** - only modify the relevant component
-
-**Step 3b: If No Documentation Exists - CREATE Mode**
-
-**Objective:** Create a new component section in `L2_testcases_summary.rst`.
-
-**Process:**
-1. **Add to Component Summary Table** at the top:
-   - Insert new row with component name, test counts, status
-   - Maintain alphabetical order
-   - Recalculate Total row
-2. **Determine the correct insertion position** for detailed section:
-   - Maintain alphabetical order of component sections
-   - Insert before the final sections (Future Enhancements, etc.)
-3. **Create a complete new component section** with:
-   - Anchor reference: `.. _<component_name>_component_l2_testcases_summary:`
-   - Section header: `<Component Name> Component L2 Test cases Summary`
-   - Subsection divider: `-------------------------------------------------------`
-   - Introduction paragraph describing component-level testing
-   - List-table with proper widths: `:widths: 30 15 55`
-   - Table headers: Testcase File Name, Test Case Count, Test Cases File Summary
-   - Initial test file entry with count and summary
-   - Component total line: `**Total <component_name> Component Test Cases: X**`
-4. **Update the total test case count** in Component Summary Table
-
-##### Step 4: Generate Component-Specific Detailed Documentation
-
-**Objective:** Create detailed test case documentation for the component.
-
-**Documentation Location:**
-- Create a `docs` directory under the component test directory if it doesn't exist
-- Path: `evo_tools/L2Tests/tests/<component_name>/docs/`
-- Filename: `<testfile>_testcases_summary.rst`
-
-**Documentation Structure:**
-```rst
-Test Case Documentation for <testfile>.cpp
--------------------------------------------
-
-This document provides a detailed summary of the L2 component-level test cases implemented in the `<testfile>.cpp` file.
-The test cases validate the integration paths within the <component_name> component.
-
-## Test Suite Overview
-
-The test suite for `<testfile>.cpp` focuses on verifying the correct operation of the <component_name> component integration. This includes:
-
-- **Component Integration:** Testing API → implementation → backend paths
-- **Parameter Validation:** Testing NULL pointers, invalid values, out-of-range inputs
-- **Robustness:** Testing multiple calls, different instances, error handling
-- **Return Value Consistency:** Testing expected return codes across layers
-
-## Test Case Details
-
-The following table provides a detailed breakdown of the test cases, their objectives, scenarios covered, and expected outcomes.
-
-.. list-table::
-  :widths: 5 25 45 25
-  :header-rows: 1
-
-  * - Sr. No.
-    - Test Case/Test Suite
-    - Scenarios Covered
-    - Expected Result
-
-  * - 1
-    - <TestCaseName>
-    - <Detailed description of what is being tested>
-    - <Expected outcome>
-
-## Summary
-
-The test cases in `<testfile>.cpp` ensure that the <component_name> component behaves as expected under various conditions, including parameter validation, component integration paths, and robustness testing.
-```
-
-##### Step 5: Generate Test File Summary
-
-**Objective:** Create a comprehensive, accurate summary for the test file in L2_testcases_summary.rst.
-
-**Summary Requirements:**
-1. **Analyze the test file content** to understand component integration being tested
-2. **Identify key test categories:**
-   - API parameter validation (NULL checks, invalid inputs)
-   - Component integration paths (API → implementation → backend)
-   - Multiple call scenarios and state management
-   - Memory and structure handling
-   - Robustness and return value validation
-   - Build integration and link-time verification
-3. **Write a concise summary** (2-3 sentences) that captures:
-   - The L2 component-level nature of the tests
-   - Primary integration paths tested
-   - Major categories of validation included
-   - Key component layers exercised
-4. **Use consistent language:**
-   - "This L2 test suite validates the <component> component integration..."
-   - "Tests cover API parameter validation, component integration paths..."
-   - "The suite focuses on <API layer> → <implementation layer> → <backend layer> integration..."
-
-**Summary Examples:**
-- "This L2 test suite validates the storage_util component integration with NVRAM subsystem. Tests cover API parameter validation (NULL pointer checks), component integration paths (storage_api → NVRAM layer), memory handling with different structure instances, return value consistency, multiple call scenarios, structure size validation, and basic execution validation."
-- "This L2 test suite validates the AppEngine periodic reboot component integration. Tests cover API initialization, handler registration through component layers, reboot reason handling with NVRAM backend, AMS integration paths, state management across component modules, and error propagation through the component stack."
-
-##### Step 6: Update L2components.md
-
-**Objective:** Ensure the component is listed in the L2 components file for workflow execution.
-
-**Process:**
-1. View `evo_tools/L2components.md`
-2. Check if component is already listed
-3. If not listed, add component name on a new line
-4. Components should be one per line
-5. Maintain alphabetical order
-
-**Example L2components.md:**
-```
-storage_util
-AppEngine
-```
-
-##### Step 7: Create Index Documentation (Optional)
-
-**Objective:** Create an index file with short description of component test structure.
-
-**Documentation Location:**
-- Path: `evo_tools/L2Tests/tests/<component_name>/docs/index.rst`
-- Purpose: Provide overview of all test files in the component
-
-**When to Create:**
-- When a component has multiple test files
-- When component test structure is complex
-- When overview of test organization is beneficial
-
-**Index Structure:**
-```rst
-<Component Name> L2 Test Documentation
-======================================
-
-This directory contains L2 component-level test documentation for the <component_name> component.
-
-## Overview
-
-The <component_name> component provides <brief description of component functionality>.
-L2 tests validate the integration of <describe what layers/modules are integrated>.
-
-## Test Files
-
-The following test files are included in this component:
-
-.. list-table::
-   :widths: 30 70
-   :header-rows: 1
-
-   * - Test File
-     - Description
-   * - <testfile1>.cpp
-     - <Short description of what this test file covers>
-
-## Test Coverage
-
-The L2 test suite for this component covers:
-
-- **API Layer Testing**: <description>
-- **Integration Testing**: <description>
-- **Parameter Validation**: <description>
-- **Robustness Testing**: <description>
-
-## Documentation Files
-
-- `<testfile1>_testcases_summary.rst`: Detailed documentation for <testfile1>.cpp
-
-## Component Structure
-
-```
-<component_name>/
-├── docs/                    # Test documentation
-│   ├── index.rst           # This file
-│   ├── <testfile>_testcases_summary.rst
-├── <testfile>.cpp          # Test implementation
-├── CMakeLists.txt          # Build configuration
-├── src.mk                  # Source files list
-├── include.mk              # Include directories
-└── defines.mk              # Feature flags
-```
-
-## Related Documentation
-
-- Main L2 Test Summary: `evo_tools/L2Tests/docs/L2_testcases_summary.rst`
-- Component Source: `<path to component source>`
-```
-
-### When to Delegate to l2-writer-agent
-
-For complex L2 test scenarios requiring:
-- Deep component integration expertise
-- Comprehensive build configuration
-- Complex mock setup for external dependencies
+**Test Naming:** `<APIFunction>_<TestScenario>` (e.g., `STORAGE_API_GetHDSettings_NullPointerValidation`)
+
+**Test Coverage Categories:**
+1. API Parameter Validation (NULL pointers, invalid inputs)
+2. Component Integration Paths (API → implementation → backend)
+3. Multiple Call Scenarios (state management, consecutive calls)
+4. Memory and Structure Handling (different instances)
+5. Robustness Testing (return values, error handling)
+
+**Build Configuration:** L2 tests require src.mk, include.mk, and defines.mk files. See l2-writer-agent for details.
+
+#### L2 Documentation Workflow
+
+**For detailed L2 documentation workflow**, see the **l2-writer-agent** which provides comprehensive guidance on:
+- 7-step documentation workflow (component identification through index creation)
+- Updating L2_testcases_summary.rst (UPDATE vs CREATE modes)
+- Generating component-specific detailed documentation
+- Test file summary guidelines
+- L2components.md updates
+- Index documentation creation
+
+**Quick Reference - Core Steps:**
+1. Identify component from PR changes (directory structure under `evo_tools/L2Tests/tests/`)
+2. Check if documentation exists in `L2_testcases_summary.rst`
+3. UPDATE existing section or CREATE new component section
+4. Generate detailed component documentation in `evo_tools/L2Tests/tests/<component>/docs/`
+5. Update `evo_tools/L2components.md` with component name
+6. Create index.rst for components with multiple test files (optional)
 
 ## L3 Integration Test Generation
 
@@ -858,20 +529,23 @@ Fail Criteria
 
 ## Collaboration with Other Agents
 
-The coding agent works independently but complements other specialized agents:
+The coding agent handles basic C/C++ code and test generation but should delegate to specialized agents for complex scenarios:
 
-- **l1-writer-agent**: Specialized in L1 unit test generation. Use for complex L1 test scenarios.
-- **l2-writer-agent**: Specialized in L2 component test generation and build configuration. Use for complex component integration testing.
-- **l3-writer-agent**: Specialized in L3 test documentation and workflow analysis. Use for L3 workflow integration and failure analysis.
-- **story-writer-agent**: Orchestrates complete feature development.
-- **workflow-agent**: Specialized in GitHub Actions workflows.
+- **l1-writer-agent**: Specialized in L1 unit test generation and documentation. Delegate for complex L1 test scenarios.
+- **l2-writer-agent**: **PRIMARY agent for ALL L2 component test work**. Delegate for:
+  - L2 component test generation
+  - L2 build configuration (src.mk, include.mk, defines.mk)
+  - L2 test documentation and workflow integration
+  - Component integration testing with complex mocking
+- **l3-writer-agent**: Specialized in L3 test development, documentation, and workflow analysis. Delegate for L3 workflow integration and failure analysis.
+- **story-writer-agent**: Orchestrates complete feature development from requirements to testing.
+- **workflow-agent**: Specialized in GitHub Actions workflows and CI/CD pipeline modifications.
 
-**When to Use Specialized Agents:**
-- Complex test scenarios → Use l1/l2/l3-writer-agent
-- Component integration testing with complex build config → Use l2-writer-agent
-- Workflow analysis and failure investigation → Use l3-writer-agent
-- Complete feature development → Use story-writer-agent
-- GitHub Actions modifications → Use workflow-agent
+**Delegation Priority:**
+1. **L2 Work** → Always delegate to l2-writer-agent
+2. **Complex L1/L3 scenarios** → Delegate to l1/l3-writer-agent
+3. **Workflow modifications** → Delegate to workflow-agent
+4. **Complete features** → Delegate to story-writer-agent
 
 ## Security Considerations
 
@@ -915,13 +589,12 @@ The coding agent works independently but complements other specialized agents:
 - [ ] Only non-static functions tested
 
 **L2 Component Tests:**
+- [ ] For complex L2 work, delegate to l2-writer-agent
 - [ ] Component API functions have test cases
-- [ ] API parameter validation, integration paths, multiple calls covered
-- [ ] Test naming follows conventions
-- [ ] External dependencies mocked (not internal)
-- [ ] All component source files in src.mk
-- [ ] include.mk and defines.mk properly configured
+- [ ] External dependencies mocked (not internal component code)
+- [ ] Build configuration files present (src.mk, include.mk, defines.mk)
 - [ ] Component added to L2components.md
+- [ ] L2_testcases_summary.rst updated (see l2-writer-agent for details)
 
 **L3 Integration Tests:**
 - [ ] End-to-end scenarios covered

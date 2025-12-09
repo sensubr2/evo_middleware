@@ -685,132 +685,38 @@ The L2 test suite for this component covers:
    - Keep test file descriptions current
    - Maintain accurate component structure diagram
 
-## Core Principles
+## Core Principles and Best Practices
 
-### 1. Input Analysis
+### Documentation Quality Standards
 
-**What You Receive:**
-- Content of a C++ test file using Google Test framework
-- Component-level test cases (not unit tests)
-- Test case comments with metadata (test case number, description, purpose)
-
-**What to Extract:**
-- Test case numbers from `/** Test Case Number: ... */` comments
-- Test case names from `TEST_F` macros
-- Test descriptions from comments
-- Expected results from comments
-- Component integration paths being tested
-
-### 2. Document Structure
-
-Component Summary Table (top), Component sections (alphabetical), Total counts (accurate)
-
-### 3. Table Requirements
-
-RST table with `.. list-table::` directive, grid format, 3 columns (File Name, Count, Summary), proportional widths (30 15 55), consistent formatting
-
-### 4. L2 Test Case Counting
-
-Unlike L1, L2 tests:
-- Rarely use parameterized tests (component integration is specific)
-- Each TEST_F is one test case
-- Count straightforward: number of TEST_F macros
-
-### 5. Documentation Best Practices
-
-Accuracy (extract from code, match numbers/names, count correctly), Clarity (concise, present tense, describe integration), Completeness (all tests, component coverage, integration paths), Consistency (uniform terminology, formatting, standards)
-
-### 6. RST Formatting
-
-Follow standard RST syntax for tables, sections, anchors, lists
-
-## Test Documentation Generation Process
-
-**CRITICAL**: Always follow Documentation Workflow Structure. PRIMARY process for L2 test documentation.
-
-### Process Flow
-
-0. **Workflow Steps (REQUIRED):**
-   - Step 1: Identify component from PR changes
-   - Step 2: Check if documentation exists in L2_testcases_summary.rst
-   - Step 3: UPDATE or CREATE mode for L2_testcases_summary.rst
-   - Step 4: Generate test file summary for summary table
-   - Step 5: Generate component-specific detailed documentation (when applicable)
-   - Step 6: Update L2components.md
-   - Step 7: Create/update index.rst (when applicable)
-
-1. **Analyze:**
-   - Parse test file structure
-   - Identify component-level test cases (TEST_F macros)
-   - Extract test metadata from comments
-   - Count test cases accurately
-   - Identify component integration paths being tested
-
-2. **Extract:**
-   - Test case numbers from comments
-   - Test case names from TEST_F macros
-   - Test descriptions from comment blocks
-   - Integration paths (API → implementation → backend)
-   - Expected results from assertions and comments
-
-3. **Update L2_testcases_summary.rst:**
-   - View current file content
-   - Determine UPDATE or CREATE mode
-   - Update Component Summary Table at top
-   - Add/update component section
-   - Update total test counts
-   - Maintain consistent formatting
-
-4. **Generate Detailed Documentation (when applicable):**
-   - Create `evo_tools/L2Tests/tests/<component>/docs/` directory
-   - Create `<testfile>_testcases_summary.rst` with detailed test case information
-   - Include test case table with Sr. No., Test Case, Scenarios, Expected Result
-   - Document build configuration and test environment
-   - Document test coverage and execution results
-
-5. **Update L2components.md:**
-   - Ensure component is listed for workflow execution
-
-6. **Create/Update Index (when applicable):**
-   - Create `index.rst` in component docs directory
-   - Provide overview of all test files in component
-   - List test coverage areas
-
-7. **Validate:**
-   - Test counts accurate
-   - Tables properly formatted
-   - RST syntax valid
-   - Workflow integration complete
-   - All required files updated
-
-## Output Format
-## Key Requirements
-
-✅ Key requirements for L2 test documentation:
-- Extract accurate information from test code
+✅ **Key Requirements:**
+- Extract accurate information from test code (test counts, names, integration paths)
 - Count test cases correctly (each TEST_F = 1 test case)
-- Use RST table syntax properly
-- Format tables with correct widths (30 15 55 for summary table)
-- Include all tests in documentation
-- Maintain consistency across documents
-- Validate RST syntax
-- Calculate accurate totals
-- Update Component Summary Table (top of L2_testcases_summary.rst)
-- Update component detailed section
+- Use RST table syntax properly with correct widths (30 15 55 for summary table)
+- Document component integration paths (API → implementation → backend)
+- Update Component Summary Table at top of L2_testcases_summary.rst
+- Update component detailed section or create new section
 - Ensure L2components.md is updated
 - Generate detailed component documentation when applicable
 - Create index.rst for components with multiple test files (when applicable)
-- Document component integration paths (API → implementation → backend)
-- Include build configuration details in detailed docs
-- Document test coverage areas (API layer, integration layer, memory management, robustness)
 
-✅ Documentation Quality Standards:
+✅ **Quality Standards:**
 - **Accuracy**: Test counts match actual TEST_F count, summaries reflect actual test content
 - **Completeness**: All test files documented, all integration paths described
 - **Clarity**: Clear component-level focus, integration paths well explained
 - **Consistency**: Uniform formatting, terminology, and structure across all docs
 - **Maintainability**: Easy to update when tests change, clear organization
 
+### L2 Test Case Counting
+
+Unlike L1, L2 tests:
+- Rarely use parameterized tests (component integration is specific)
+- Each TEST_F is one test case
+- Count straightforward: number of TEST_F macros
+
+### RST Formatting
+
+Follow standard RST syntax for tables, sections, anchors, lists. Use `.. list-table::` directive with proper column widths.
 ## Integration
 
 The L2 writer agent complements other agents and has access to custom agent tools for specialized tasks.
@@ -985,80 +891,35 @@ Be constructive, educational, and thorough. Focus on improving component tests a
    - Check L2components.md updated
    - Check L2 workflow can execute tests
 
-## 5. Quality Checklist
+## 5. Quality and Workflow Checklists
 
-### Workflow Completion Checklist
-- [ ] **Step 1:** Component identified from PR changes
-- [ ] **Step 2:** Existing documentation checked (viewed L2_testcases_summary.rst)
-- [ ] **Step 3:** Appropriate mode (UPDATE/CREATE) executed
-- [ ] **Step 4:** Test file summary generated
-- [ ] **Step 5:** L2components.md updated
+### Pre-Flight Workflow Check
+- [ ] Step 1: Component identified from PR changes
+- [ ] Step 2: Existing documentation checked (viewed L2_testcases_summary.rst)
+- [ ] Step 3: Appropriate mode (UPDATE/CREATE) executed
+- [ ] Step 4: Test file summary generated
+- [ ] Step 5: Detailed documentation created (when applicable)
+- [ ] Step 6: L2components.md updated
+- [ ] Step 7: Index.rst created/updated (when applicable)
 
-### Documentation (L2_testcases_summary.rst) Checklist
-- [ ] Component Summary Table updated (top of document)
-- [ ] Component Summary Table Total row recalculated
-- [ ] Component section exists (created or verified)
-- [ ] Test file entry added or updated in component table
-- [ ] Component total line added/updated after table
-- [ ] Component total matches sum of test counts in table
-- [ ] RST syntax is correct
-- [ ] All changes preserve existing formatting
+### Documentation Checklist
+- [ ] Component Summary Table updated (top of L2_testcases_summary.rst)
+- [ ] Component section exists with test file entry
+- [ ] Component total line matches sum of test counts
+- [ ] RST syntax correct, formatting preserved
 
-### Build Configuration Checklist
+### Build and Test Checklist
 - [ ] src.mk includes all component source files (not mocked)
-- [ ] include.mk has all necessary include paths
-- [ ] defines.mk has required feature flags
-- [ ] CMakeLists.txt has runtime header generation (if needed)
-- [ ] .gitignore created for runtime headers (if needed)
-- [ ] Mock files only for external dependencies
-
-### Test Generation Checklist
-- [ ] Component API functions tested
-- [ ] Parameter validation tests included
-- [ ] Integration path tests included
-- [ ] Multiple call scenarios covered
-- [ ] Robustness tests included
-- [ ] Proper test naming conventions
-- [ ] Comprehensive header descriptions
-- [ ] External dependencies mocked (not internal)
-- [ ] Real component implementation used
-
-### Workflow Integration Checklist
+- [ ] include.mk and defines.mk properly configured
+- [ ] External dependencies mocked (not internal component code)
 - [ ] Component added to evo_tools/L2components.md
-- [ ] Component listed one per line
-- [ ] L2 workflow can discover and run tests
 
-## 6. Key Points to Remember
+## 6. Quick Reference
 
-### For L2 Test Generation:
-- Test component integration, not individual functions
-- Compile all component source files (use real implementation)
-- Mock only external dependencies (other components, OS, hardware)
-- Focus on API → implementation → backend integration paths
-- Include parameter validation, integration paths, and robustness tests
-- Use descriptive test names indicating integration scenario
-- Add detailed header descriptions for each test
-- Configure build files properly (src.mk, include.mk, defines.mk)
-
-### For Documentation (L2_testcases_summary.rst):
-- **ALWAYS** view `L2_testcases_summary.rst` before making changes
-- **ALWAYS** update Component Summary Table at the top
-- Total appears as LAST ROW in Component Summary Table
-- Add component total after EACH component's table
-- Calculate totals by summing test counts
-- Preserve existing component entries
-- Maintain alphabetical order for new components
-- Use exact RST syntax for tables and anchors
-- Focus on component integration coverage in summaries
-
-### For Workflow Integration:
-- **ALWAYS** update `evo_tools/L2components.md`
-- Add component name on new line
-- Ensures L2 workflow discovers and runs tests
-- Component must be listed for automated testing
-
-### Integration:
-- Tests, documentation, and workflow integration work together
-- Documentation reflects actual component integration tested
-- All three should be updated when adding/modifying L2 tests
-- Quality standards apply to code, docs, and build configuration
+**Always Remember:**
+- View L2_testcases_summary.rst before making changes
+- Update Component Summary Table at the top
+- Test component integration (API → implementation → backend)
+- Mock only external dependencies
+- Update L2components.md for workflow execution
+- Follow the 7-step documentation workflow
