@@ -762,6 +762,8 @@ extern CLIENTDLL_API STATUS CLIENT_GetHttpServerAliasName(UBYTE *alias_name);
 
 extern CLIENTDLL_API UBYTE CLIENT_GetEPGUILook(void);
 
+extern CLIENTDLL_API EPG_ASSET_TYPE CLIENT_GetEPGAssetType(void);
+
 extern CLIENTDLL_API ULONG CLIENT_GetDefaultInteractiveAppContentType(void);
 
 /* For fixing Warning Type - [-Wmissing-prototypes] */

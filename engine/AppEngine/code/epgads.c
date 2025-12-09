@@ -269,8 +269,25 @@ void EPGADS_HandleStandBy(_in_ OPERATING_MODES mode)
 
 void EPGADS_HandleResolutionChange(void)
 {
-    EPGE_DBG(("EPGADS_HandleResolutionChange : Resolution changed"));
-    DLAPIResolutionChanged();
+    EPG_ASSET_TYPE asset_type = EPG_ASSET_TYPE_INVALID;
+
+    EPGE_ENTRY_DBG(("EPGADS_HandleResolutionChange"));
+
+    asset_type = CLIENT_GetEPGAssetType();
+    EPGE_DBG(("EPGADS_HandleResolutionChange : EPG asset type [%d]", asset_type));
+
+    if (asset_type == EPG_ASSET_TYPE_SD_HD)
+    {
+        EPGE_DBG(("EPGADS_HandleResolutionChange : Resolution changed"));
+        DLAPIResolutionChanged();
+    }
+    else
+    {
+        EPGE_DBG(("EPGADS_HandleResolutionChange : Skipping resolution change "
+                  "for asset type [%d]", asset_type));
+    }
+
+    EPGE_EXIT_DBG(("EPGADS_HandleResolutionChange"));
 }
 
 STATUS EPGADS_Handler(ULONG event, void *payload)

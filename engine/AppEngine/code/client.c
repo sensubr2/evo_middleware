@@ -9945,6 +9945,29 @@ UBYTE CLIENT_GetEPGUILook(void)
 }
 
 /*******************************************************************************
+*   Function Name   : CLIENT_GetEPGAssetType
+*   Description     : Function to get the EPG asset type supported by the STB.
+*                     This is used to determine if resolution changes should
+*                     be processed for OWR swimlanes. Returns EPG_ASSET_TYPE_SD_HD
+*                     by default if CLIENT_EPG_ASSET_TYPE is not defined.
+*
+*   Parameters      : void
+*
+*   Returns         : EPG_ASSET_TYPE - returns the EPG asset type
+*
+******************************************************************************/
+EPG_ASSET_TYPE CLIENT_GetEPGAssetType(void)
+{
+    EPG_ASSET_TYPE asset_type = EPG_ASSET_TYPE_SD_HD;
+
+#ifdef CLIENT_EPG_ASSET_TYPE
+    asset_type = (EPG_ASSET_TYPE)CLIENT_EPG_ASSET_TYPE;
+#endif
+
+    return asset_type;
+}
+
+/*******************************************************************************
 *  Function Name : CLIENT_GetDefaultInteractiveAppContentType
 *  Description   :  based on client macro, configure the default content type if url is received without extn e.g., "dsmcc:/3DC5C358/Kids_V_3_14/ return as Java else HTML"
 *  Parameters     : None
