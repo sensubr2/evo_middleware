@@ -96,19 +96,19 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - Minimal mocking strategy (external dependencies only)
 - Real component implementation testing
 - reStructuredText (.rst) formatting and syntax for L2 documentation
-- L2 test documentation structure (L2_testcases_summary.rst)
+- L2 test documentation structure (L2_testcases_summary.rst, component-specific detailed docs, index files)
 - L2 workflow integration (L2components.md)
 - Code review for L2 tests, build configuration, and documentation
 - Quality assurance for component integration tests
 
 **Use When:** 
 - Creating or maintaining L2 component-level integration tests
-- Generating or updating test documentation for L2 component tests
+- Generating or updating test documentation for L2 component tests (summary, detailed docs, and index files)
 - Configuring build system for L2 tests (src.mk, include.mk, defines.mk)
 - Reviewing L2 test code, build configuration, and documentation
 - End-to-end L2 test development from component analysis to docs and workflow integration
 
-**Note:** Includes comprehensive code review capabilities for L2 component tests, ensuring proper component integration testing, correct build configuration, minimal mocking approach, and accurate documentation. Can delegate to coding-agent for component source code modifications.
+**Note:** Includes comprehensive code review capabilities for L2 component tests, ensuring proper component integration testing, correct build configuration, minimal mocking approach, and accurate documentation. Follows a 7-step documentation workflow similar to L1 tests, including detailed component documentation and index files. Can delegate to coding-agent for component source code modifications.
 
 **Reference:** Based on L2 test patterns from PR #1191, adapted from l1-writer-agent structure for component-level testing
 
