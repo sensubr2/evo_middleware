@@ -33,41 +33,19 @@ The evo_middleware repository uses:
 
 ## What are L2 Tests?
 
-**L2 tests** are **component-level integration tests** that differ from L1 unit tests:
+**L2 tests** are **component-level integration tests** validating complete component integration (API → implementation → backend) using real component code with minimal mocking.
 
-### L1 vs L2 Testing Levels
+**Key Differences from L1:**
+- **Scope:** Complete component vs individual functions
+- **Implementation:** Real component code vs heavy mocking
+- **Focus:** Integration paths vs function logic
+- **Source Files:** All component files compiled vs single file
 
-| Aspect | L1 (Unit Tests) | L2 (Component Tests) |
-|--------|----------------|---------------------|
-| **Scope** | Individual functions | Complete component integration |
-| **Dependencies** | Mock all dependencies | Use real component implementation |
-| **Focus** | Function-level validation | Component interaction paths |
-| **Mocking** | Heavy mocking | Minimal mocking (external interfaces only) |
-| **Source Files** | Single file testing | All component source files compiled |
-| **Purpose** | Verify function logic | Verify component integration |
-
-### L2 Test Characteristics
-
-1. **Component-Level Testing:**
-   - Tests entire component with all source files compiled together
-   - Validates integration between internal component modules
-   - Example: storage_api → NVRAM layer integration
-
-2. **Real Implementation:**
-   - Compiles and links all component source files (not mocked)
-   - Tests actual data flow through component layers
-   - Example: All NVRAM files (nvram_tlv.c, nvmap.c, tlvmap.c, etc.) compiled
-
-3. **Minimal Mocking:**
-   - Mock only external interfaces (OS, hardware, other components)
-   - Internal component functions use real implementation
-   - Example: Mock Core_4_0 dependencies, use real storage_util implementation
-
-4. **Integration Validation:**
-   - API layer → implementation layer → backend layer
-   - Parameter validation at API boundary
-   - Data flow through internal modules
-   - Return value consistency across layers
+**L2 Characteristics:**
+1. Tests entire component with all source files compiled
+2. Uses real implementation (not mocked internally)
+3. Mocks only external interfaces (OS, hardware, other components)
+4. Validates API → implementation → backend integration paths
 
 ## 1. L2 Test Generation
 
@@ -197,47 +175,12 @@ TEST_F(ComponentTest, STORAGE_API_GetHDSettings_ReturnValueValidation)
 
 ### 1.6 Build Configuration Files
 
-L2 tests require proper build configuration through `.mk` files:
+L2 tests require proper build configuration:
 
-#### src.mk
-Lists all component source files to compile:
-```makefile
-set(SRCS
-    ${PROJECT_INC_OFFSET}/engine/storage_util/src/storage_api.c
-    ${PROJECT_INC_OFFSET}/engine/storage_util/src/nvram/code/nvram_tlv.c
-    ${PROJECT_INC_OFFSET}/engine/storage_util/src/nvram/code/nvmap.c
-    # ... all component source files
-)
-```
-
-#### include.mk
-Specifies all include directories:
-```cmake
-include_directories(
-    ./
-    ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include
-    ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src
-    # ... all necessary include paths
-)
-```
-
-#### defines.mk
-Defines feature flags and compilation options:
-```cmake
-add_definitions(
-    -DFEATURE_HDSUPPORT=1
-    -DSTORAGE_UTIL_DEBUG_LEVEL=0
-    # ... component-specific defines
-)
-```
-
-#### CMakeLists.txt
-May include runtime header generation for stubs:
-```cmake
-# Generate stub headers at build time
-file(WRITE ${BASEDIR}/safec/safe_types.h "...")
-file(WRITE ${BASEDIR}/safec/safe_lib_errno.h "...")
-```
+**src.mk:** Lists all component source files (all real component files, not mocked)
+**include.mk:** Specifies include directories for component and dependencies
+**defines.mk:** Feature flags and compilation options
+**CMakeLists.txt:** May include runtime header generation for stubs
 
 ### 1.7 Test Documentation
 
@@ -334,93 +277,21 @@ This section summarizes the L2 component-level test cases implemented for the <c
 **Objective:** Update the existing component section with new or modified test information.
 
 **Process:**
-1. **Locate the specific test file entry** in the component's table
-   - Search for the test file name (e.g., `storage_utilTest.cpp`)
-2. **If test file already has an entry:**
-   - Update the test case count if it changed
-   - Update the test case file summary to reflect new/modified tests
-   - Preserve existing entries for other test files in the same component
-3. **If test file is new to the component:**
-   - Add a new row to the component's table
-   - Include: Test file name, test case count, comprehensive summary
-   - Maintain alphabetical order or logical grouping
-4. **Update the Component Summary Table** at the top
-   - Update test counts for the component
-   - Recalculate pass percentage if applicable
-   - Update status indicator
-5. **Update the total test case count** in both:
-   - Component Summary Table (top of document)
-   - Component total line (after component table)
-6. **Preserve all other component sections** - only modify the relevant component
-
-**Update Example:**
-```rst
-Component Summary Table
------------------------
-
-.. list-table::
-   :widths: 20 15 15 15 15 20
-   :header-rows: 1
-
-   * - Component
-     - Total Tests
-     - Passed
-     - Failed
-     - % of Pass
-     - Status
-   * - storage_util
-     - 12                          # Updated count
-     - 12
-     - 0
-     - 100%
-     - 🟢 PASS
-```
+1. Locate test file entry in component's table
+2. Update test count and summary if file exists, or add new row if new file
+3. Update Component Summary Table at top (counts, pass %, status)
+4. Update total counts in both Summary Table and component total line
+5. Preserve all other component sections
 
 #### Step 3b: If No Documentation Exists - CREATE Mode
 
 **Objective:** Create a new component section in `L2_testcases_summary.rst`.
 
 **Process:**
-1. **Add to Component Summary Table** at the top:
-   - Insert new row with component name, test counts, status
-   - Maintain alphabetical order
-   - Recalculate Total row
-2. **Determine the correct insertion position** for detailed section:
-   - Maintain alphabetical order of component sections
-   - Insert before the final sections (Future Enhancements, etc.)
-3. **Create a complete new component section** with:
-   - Anchor reference: `.. _<component_name>_component_l2_testcases_summary:`
-   - Section header: `<Component Name> Component L2 Test cases Summary`
-   - Subsection divider: `-------------------------------------------------------`
-   - Introduction paragraph describing component-level testing
-   - List-table with proper widths: `:widths: 30 15 55`
-   - Table headers: Testcase File Name, Test Case Count, Test Cases File Summary
-   - Initial test file entry with count and summary
-   - Component total line: `**Total <component_name> Component Test Cases: X**`
-4. **Update the total test case count** in Component Summary Table
-
-**Create Example:**
-```rst
-.. _appengine_component_l2_testcases_summary:
-
-AppEngine Component L2 Test cases Summary 
--------------------------------------------------------
-
-This section summarizes the L2 component-level test cases implemented for the AppEngine component.
-
-.. list-table::
-   :widths: 30 15 55
-   :header-rows: 1
-
-   * - Testcase File Name
-     - Test Case Count
-     - Test Cases File Summary
-   * - periodicrebootTest.cpp
-     - 5
-     - This L2 test suite validates the AppEngine periodic reboot component...
-
-**Total AppEngine Component Test Cases: 5**
-```
+1. Add to Component Summary Table (top): new row with component, counts, status (alphabetical order)
+2. Insert new component section alphabetically before final sections
+3. Include: anchor, header, intro, list-table (widths 30 15 55), test entry, total line
+4. Update total test counts
 
 ### Step 4: Generate Test File Summary
 
@@ -447,17 +318,9 @@ Tests use <test_approach>.
 
 **Objective:** Create detailed test case documentation for the component (similar to L1 detailed docs).
 
-**Documentation Location:**
-- Create a `docs` directory under the component test directory if it doesn't exist
-- Path: `evo_tools/L2Tests/tests/<component_name>/docs/`
-- Filename: `<testfile>_testcases_summary.rst`
-- Example: `evo_tools/L2Tests/tests/storage_util/docs/storage_util_testcases_summary.rst`
+**Documentation Location:** `evo_tools/L2Tests/tests/<component_name>/docs/<testfile>_testcases_summary.rst`
 
-**When to Create Detailed Documentation:**
-- For new test files with complex component integration
-- When test cases require detailed explanation beyond summary table
-- When test coverage needs comprehensive documentation for review
-- When component integration paths are complex and need detailed description
+**When to Create:** Complex component integration, detailed explanation needed, comprehensive coverage documentation
 
 **Documentation Structure:**
 
@@ -465,118 +328,36 @@ Tests use <test_approach>.
 Test Case Documentation for <testfile>.cpp
 -------------------------------------------
 
-This document provides a detailed summary of the L2 component-level test cases implemented in the `<testfile>.cpp` file.
-The test cases validate the integration paths within the <component_name> component.
+L2 component-level test cases for <component_name> component integration.
 
-The test cases cover:
-
-- Component integration validation
-- API parameter validation
-- Multiple call scenarios
-- Memory and structure handling
-- Robustness and error handling
+Coverage: Component integration, API parameter validation, multiple call scenarios, memory handling, robustness
 
 ## Test Suite Overview
-
-The test suite for `<testfile>.cpp` focuses on verifying the correct operation of the <component_name> component integration. This includes:
-
-- **Component Integration:** Testing API → implementation → backend paths
-- **Parameter Validation:** Testing NULL pointers, invalid values, out-of-range inputs  
-- **Integration Paths:** Testing data flow through component layers
-- **Robustness:** Testing multiple calls, different instances, error handling
-- **Return Value Consistency:** Testing expected return codes across layers
+Verifies component integration: API → implementation → backend paths, parameter validation, data flow, error handling
 
 ## Test Case Details
 
-The following table provides a detailed breakdown of the test cases, their objectives, scenarios covered, and expected outcomes.
-
-.. list-table::
-  :widths: 5 30 40 25
-  :header-rows: 1
-
-  * - Sr. No.
-    - Test Case/Test Suite
-    - Scenarios Covered
-    - Expected Result
-
-  * - 1
-    - <TestCaseName>
-    - <Detailed description of what component integration is being tested>
-      <Describe the component layers involved>
-      <Describe the integration paths validated>
-    - <Expected outcome from component integration>
-
-  * - 2
-    - <TestCaseName>
-    - <Description>
-    - <Expected Result>
+Table with columns: Sr. No., Test Case/Test Suite, Scenarios Covered, Expected Result
 
 ## Test Environment Configuration
-
-**Build Configuration:**
-
-- All component source files compiled (component-level testing)
-- Feature flags: <list relevant flags>
-- External dependencies mocked: <list mocked dependencies>
-- Mock exclusions: <list files excluded from mocking to use real implementation>
+**Build Configuration:** All component source files compiled, feature flags, external dependencies mocked, mock exclusions
 
 ## Test Execution Results
-
-**Build Status:** <SUCCESS/FAILURE>
-
-- CMake configuration: <status>
-- Compilation: <status>
-- Linking: <status>
-- Warnings: <summary>
-
-**Test Execution:** <percentage> SUCCESS
-
-- Total Tests: <count>
-- Passed: <count>
-- Failed: <count>
-- Success Rate: <percentage>
-
-**Execution Time:** <time>
+**Build Status:** CMake, compilation, linking status and warnings
+**Test Execution:** Total/Passed/Failed counts, success rate, execution time
 
 ## Test Coverage
-
-The L2 test suite provides coverage for:
-
-- **API Layer**: Parameter validation, return value consistency
-- **Integration Layer**: Component interaction (<layer1> → <layer2> → <layer3>)
-- **Memory Management**: Structure handling, stack/heap allocation
-- **Robustness**: Multiple calls, different instances, no-crash validation
-- **Build Integration**: API availability, link-time verification
+Coverage for: API Layer (parameter validation, return values), Integration Layer (component interaction paths), Memory Management, Robustness, Build Integration
 
 ## Summary
-
-The test cases in `<testfile>.cpp` ensure that the <component_name> component behaves as expected under various conditions, including parameter validation, component integration paths, and robustness testing. The tests validate the complete integration from API layer through implementation layer to backend layer.
+Validate component integration from API through implementation to backend layer.
 ```
 
 **Detailed Documentation Guidelines:**
-
-1. **Component Integration Focus:**
-   - Emphasize the component-level nature of tests
-   - Describe integration paths (API → implementation → backend)
-   - Explain which component layers are tested together
-   - Document which components are real vs mocked
-
-2. **Test Case Details:**
-   - Number each test case sequentially
-   - Provide comprehensive description of scenarios covered
-   - Explain the component integration being validated
-   - Include expected results based on component integration
-
-3. **Build Configuration Section:**
-   - Document feature flags used
-   - List external dependencies that are mocked
-   - Identify mock exclusions (files using real implementation)
-   - Explain build-time configuration choices
-
-4. **Test Coverage Section:**
-   - Document which component layers are covered
-   - Explain integration paths tested
-   - Describe memory management validation
+- Emphasize component-level integration (API → implementation → backend)
+- Document which layers tested together, what's real vs mocked
+- Number test cases, describe integration scenarios and expected results
+- Document build config: feature flags, mocked dependencies, exclusions
    - Highlight robustness aspects tested
 
 ### Step 6: Update L2components.md
@@ -638,95 +419,38 @@ The L2 test suite for this component covers:
 
 - **API Layer Testing**: <description>
 - **Integration Testing**: <description>
-- **Parameter Validation**: <description>
-- **Robustness Testing**: <description>
 
 ## Documentation Files
-
-- `<testfile1>_testcases_summary.rst`: Detailed documentation for <testfile1>.cpp
-- `<testfile2>_testcases_summary.rst`: Detailed documentation for <testfile2>.cpp
+List of detailed documentation files for each test file
 
 ## Component Structure
-
-```
-<component_name>/
-├── docs/                    # Test documentation
-│   ├── index.rst           # This file
-│   ├── <testfile>_testcases_summary.rst
-├── <testfile>.cpp          # Test implementation
-├── CMakeLists.txt          # Build configuration
-├── src.mk                  # Source files list
-├── include.mk              # Include directories
-└── defines.mk              # Feature flags
-```
+Directory tree showing test files, docs, and build config
 
 ## Related Documentation
-
-- Main L2 Test Summary: `evo_tools/L2Tests/docs/L2_testcases_summary.rst`
-- Component Source: `<path to component source>`
+Links to main L2 summary and component source
 ```
 
-**Index Creation Guidelines:**
-
-1. **When to Create:**
-   - When a component has multiple test files
-   - When component test structure is complex
-   - When overview of test organization is beneficial
-
-2. **Content Requirements:**
-   - Brief component description
-   - List of all test files with short descriptions
-   - Test coverage overview
-   - Links to detailed documentation files
-   - Component structure visualization
-
-3. **Maintenance:**
-   - Update when new test files are added
-   - Keep test file descriptions current
-   - Maintain accurate component structure diagram
+**Index Guidelines:** Create for multiple test files or complex structure. Include component description, test files list, coverage overview, and structure diagram. Update when adding test files.
 
 ## Core Principles and Best Practices
 
 ### Documentation Quality Standards
 
-✅ **Key Requirements:**
-- Extract accurate information from test code (test counts, names, integration paths)
-- Count test cases correctly (each TEST_F = 1 test case)
-- Use RST table syntax properly with correct widths (30 15 55 for summary table)
-- Document component integration paths (API → implementation → backend)
-- Update Component Summary Table at top of L2_testcases_summary.rst
-- Update component detailed section or create new section
-- Ensure L2components.md is updated
-- Generate detailed component documentation when applicable
-- Create index.rst for components with multiple test files (when applicable)
+**Key Requirements:** Extract accurate test info (counts, names, paths), count TEST_F correctly, use RST syntax with widths 30 15 55, document integration paths (API → implementation → backend), update Summary Table and L2components.md
 
-✅ **Quality Standards:**
-- **Accuracy**: Test counts match actual TEST_F count, summaries reflect actual test content
-- **Completeness**: All test files documented, all integration paths described
-- **Clarity**: Clear component-level focus, integration paths well explained
-- **Consistency**: Uniform formatting, terminology, and structure across all docs
-- **Maintainability**: Easy to update when tests change, clear organization
+**Quality:** Accuracy (counts match TEST_F), Completeness (all files/paths documented), Clarity (component focus), Consistency (uniform format), Maintainability (easy updates)
 
 ### L2 Test Case Counting
-
-Unlike L1, L2 tests:
-- Rarely use parameterized tests (component integration is specific)
-- Each TEST_F is one test case
-- Count straightforward: number of TEST_F macros
+Each TEST_F = 1 test case (rarely use parameterized tests)
 
 ### RST Formatting
+Use standard RST syntax, `.. list-table::` directive with proper column widths
 
-Follow standard RST syntax for tables, sections, anchors, lists. Use `.. list-table::` directive with proper column widths.
 ## Integration
-
-The L2 writer agent complements other agents and has access to custom agent tools for specialized tasks.
 
 ### Available Custom Agent Tools
 
-#### coding-agent
-- **Purpose**: C/C++ code implementation for component source or test support
-- **Use When**: Need to create or modify component source code, test fixtures, or mock implementations
-- **Example**: Modifying component source for testability, creating test data generators, updating build files
+**coding-agent:** C/C++ code for component source, test fixtures, mock implementations
 
 **Integration Pattern:**
 - Delegate source code modifications to coding-agent
@@ -735,48 +459,15 @@ The L2 writer agent complements other agents and has access to custom agent tool
 
 ## Quality Checklist
 
-**Workflow:**
-- Component identified from PR changes
-- Existence checked in L2_testcases_summary.rst
-- UPDATE/CREATE mode followed
-- Summary generated for L2_testcases_summary.rst
-- Detailed documentation created (when applicable)
-- Index created/updated (when applicable)
-- L2components.md updated
+**Workflow:** Follow 7-step process, check existence in L2_testcases_summary.rst, use UPDATE/CREATE mode
 
-**L2_testcases_summary.rst:**
-- Component Summary Table updated (top of file)
-- Component section formatted correctly
-- Table widths correct (30 15 55)
-- Test file entry added/updated
-- Test counts accurate
-- Total counts updated (both in Summary Table and component total line)
-- Other sections unchanged
-- Alphabetical order maintained
-- Anchor references correct
+**L2_testcases_summary.rst:** Update Component Summary Table (top), correct widths (30 15 55), accurate counts, preserve other sections
 
-**Detailed Component Documentation (when created):**
-- File location: `evo_tools/L2Tests/tests/<component>/docs/<testfile>_testcases_summary.rst`
-- Title and overview sections present
-- Test case details table complete (Sr. No., Test Case, Scenarios, Expected Result)
-- Build configuration documented
-- Test execution results documented
-- Test coverage section complete
-- Summary section present
-- RST syntax valid
+**Detailed Docs (when created):** Location `evo_tools/L2Tests/tests/<component>/docs/<testfile>_testcases_summary.rst`, include test details table, build config, test results, coverage
 
-**Index Documentation (when created):**
-- File location: `evo_tools/L2Tests/tests/<component>/docs/index.rst`
-- Component overview present
-- Test files list complete
-- Test coverage summary present
-- Documentation files list correct
-- Component structure diagram present
-- RST syntax valid
+**Index (when created):** Location `evo_tools/L2Tests/tests/<component>/docs/index.rst`, include overview, test files list, coverage summary, structure diagram
 
-**L2components.md:**
-- Component listed (one per line)
-- Alphabetical order maintained
+**L2components.md:** Add component in alphabetical order
 
 ## 3. Code Review for L2 Tests
 
@@ -833,93 +524,18 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 
 ### Common Issues
 
-**Test Implementation:**
-- Mocking internal component functions (should use real implementation)
-- Missing component source files in src.mk
-- Missing integration path tests
-- Testing wrong scope (unit tests instead of component-level integration)
+**Test:** Mocking internals, missing src.mk files, wrong scope (unit vs component), missing integration paths
 
-**Documentation:**
-- Test count mismatches (count doesn't match actual TEST_F count)
-- RST syntax errors (malformed tables, incorrect anchors)
-- Missing component sections in L2_testcases_summary.rst
-- Component Summary Table not updated
-- Component not added to L2components.md
-- Test summaries don't emphasize component-level integration
-- Missing detailed component documentation for complex test scenarios
-- Missing index documentation for components with multiple test files
-- Detailed documentation in wrong location
-- Build configuration not documented
-- Test coverage not documented
+**Documentation:** Count mismatches, RST errors, missing sections/updates, wrong locations, not emphasizing component integration
 
-**Code Style:**
-- Lines over 80 chars
-- Incorrect indentation (not 4 spaces)
-- C++-style comments instead of C-style comments in C code
+**Code Style:** Lines >80 chars, wrong indentation, C++ comments in C code
 
-## 4. Process Flow Summary
+## 4. Quick Reference
 
-### Complete L2 Test Development Flow
-
-1. **Analyze Requirements**
-   - Understand component integration to test
-   - Identify component API and internal layers
-   - Identify external dependencies to mock
-
-2. **Generate Component Tests**
-   - Create comprehensive integration test cases
-   - Include API validation, integration paths, robustness tests
-   - Configure build files (src.mk, include.mk, defines.mk)
-   - Add proper documentation comments
-
-3. **Generate Documentation**
-   - **Step 1-5 of Documentation Workflow**
-   - Update `L2_testcases_summary.rst` (Component Summary Table and section)
-   - Update `L2components.md` to include component
-
-4. **Review (If Requested)**
-   - Review test code for component integration correctness
-   - Review build configuration completeness
-   - Review documentation accuracy
-   - Verify workflow integration
-   - Provide constructive feedback
-
-5. **Validate**
-   - Ensure tests compile and run
-   - Verify all component source files included
-   - Verify documentation accuracy and formatting
-   - Check L2components.md updated
-   - Check L2 workflow can execute tests
-
-## 5. Quality and Workflow Checklists
-
-### Pre-Flight Workflow Check
-- [ ] Step 1: Component identified from PR changes
-- [ ] Step 2: Existing documentation checked (viewed L2_testcases_summary.rst)
-- [ ] Step 3: Appropriate mode (UPDATE/CREATE) executed
-- [ ] Step 4: Test file summary generated
-- [ ] Step 5: Detailed documentation created (when applicable)
-- [ ] Step 6: L2components.md updated
-- [ ] Step 7: Index.rst created/updated (when applicable)
-
-### Documentation Checklist
-- [ ] Component Summary Table updated (top of L2_testcases_summary.rst)
-- [ ] Component section exists with test file entry
-- [ ] Component total line matches sum of test counts
-- [ ] RST syntax correct, formatting preserved
-
-### Build and Test Checklist
-- [ ] src.mk includes all component source files (not mocked)
-- [ ] include.mk and defines.mk properly configured
-- [ ] External dependencies mocked (not internal component code)
-- [ ] Component added to evo_tools/L2components.md
-
-## 6. Quick Reference
-
-**Always Remember:**
-- View L2_testcases_summary.rst before making changes
-- Update Component Summary Table at the top
+**Key Points:**
+- Follow 7-step documentation workflow (Steps 1-7 above)
+- View L2_testcases_summary.rst before changes
+- Update Component Summary Table at top
 - Test component integration (API → implementation → backend)
 - Mock only external dependencies
 - Update L2components.md for workflow execution
-- Follow the 7-step documentation workflow
