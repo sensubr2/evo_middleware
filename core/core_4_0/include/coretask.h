@@ -360,7 +360,7 @@ to update the service db list */
 #endif
 
 #ifdef ENABLE_GENERIC_QR_CODE_ENCODE
-#define QR_CODE_PRIORITY        (251)
+#define QR_CODE_PRIORITY        (223)
 #endif /* ENABLE_GENERIC_QR_CODE_ENCODE */
 
 #define T254_PRIORITY           (254)

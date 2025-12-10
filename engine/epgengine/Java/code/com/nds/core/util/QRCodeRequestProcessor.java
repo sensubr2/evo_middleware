@@ -82,7 +82,9 @@ public class QRCodeRequestProcessor implements QRCodeProcessor{
 					event = new QRCodeRequestEvent(status, requestType);
 				}
 
-				responseListener.onQRCodeResponse(event);
+				if(responseListener instanceof QRCodeResponseListener) {
+					responseListener.onQRCodeResponse(event);
+				}
 			}
 
 			protected PrivateQRCodeResponseHandler(final QRCodeResponseListener listener) {
@@ -100,3 +102,4 @@ public class QRCodeRequestProcessor implements QRCodeProcessor{
 }
 
 //[FEATURE_GENERIC_QR_CODE_SUPPORT_END]//
+

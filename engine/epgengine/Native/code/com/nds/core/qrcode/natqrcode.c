@@ -55,6 +55,13 @@
 #include "natqrcode.h"
 #include "natdata.h"
 #include "qrcode.h"
+#include "appenglog.h"
+
+#if (defined _DEBUG || defined WIN32)
+    #define EPGE_DBG(params) EPGE_NATQRCODE_DBG(params)
+#else
+    #define EPGE_DBG(params)
+#endif
 
 static NatEnv* gEnv = NULL;
 static jobject   f_qrCodeResponseCbObj[MAX_NUM_QR_CODE_TYPES] = {0};
@@ -66,7 +73,8 @@ static USHORT f_qrCodeRequestType = 0;
 static void NotifyJava_QRCodeBitMapResponse(USHORT status, USHORT requestType, ULONG native_canvas);
 
 NATEXPORT jint NATCALL NATQRCODE_natRequestQRCode(NatEnv *env,
-                                    jclass thisClass, jint jRequestType, jbyteArray data, jint len)
+                                    jclass thisClass, jint jRequestType, 
+                                    jbyteArray data, jint len)
 {
     jint            jRet            = JNI_ERROR;
     STATUS          status          = ERROR;
@@ -74,21 +82,38 @@ NATEXPORT jint NATCALL NATQRCODE_natRequestQRCode(NatEnv *env,
     jsize           uri_length = NAT_GET_ARRAY_LEN(env, data);
     int i=0;
 
+    EPGE_ENTRY_DBG(("NATQRCODE_natRequestQRCode: requestType=%d, len=%d", 
+                    jRequestType, len));
+
     f_qrCodeRequestType = (USHORT)jRequestType;
     if ((env != NULL) && (uri_length != 0))
     {
         /* get the url data from the request. */
         uri_data = (jchar *)NAT_GET_BYTEARRAY_ELEMENTS(env, data);
 
-        /* If the URL data present then need to generate the QR code for the given URI data */
+        /* If the URL data present then need to generate the QR code 
+           for the given URI data */
         if ((uri_data != NULL) &&
-            (OK == ENGAPIRequestQRCode((USHORT)jRequestType, uri_data,len)))
+            (OK == ENGAPIRequestQRCode((USHORT)jRequestType, 
+                                       uri_data,len)))
         {
             jRet = JNI_OK;
         }
+        else
+        {
+            EPGE_ERROR_DBG(("NATQRCODE_natRequestQRCode: Failed to "
+                           "request QR code, requestType=%d", 
+                           jRequestType));
+        }
         NAT_RELEASE_BYTEARRAY_ELEMENTS(env,data,uri_data);
     }
+    else
+    {
+        EPGE_ERROR_DBG(("NATQRCODE_natRequestQRCode: Invalid parameters, "
+                       "env=%p, uri_length=%d", env, uri_length));
+    }
 
+    EPGE_EXIT_DBG(("NATQRCODE_natRequestQRCode: returning %d", jRet));
     return jRet;
 }
 
@@ -98,6 +123,10 @@ NATEXPORT void NATCALL NATQRCODE_natAddQRCodeListener(NatEnv *env,
     int meth_index = 0;
     NAT_CLASSREF clsp = NULLVAL;
 
+    EPGE_ENTRY_DBG(("NATQRCODE_natAddQRCodeListener: requestType=%d, "
+                    "count=%d", f_qrCodeRequestType, 
+                    f_qrcodeRequest_count[f_qrCodeRequestType]));
+
     clsp = NAT_GET_OBJCLASSREF(env, listener);
     if(clsp != NULLVAL)
     {
@@ -105,12 +134,38 @@ NATEXPORT void NATCALL NATQRCODE_natAddQRCodeListener(NatEnv *env,
         meth_index = clsp->first_method_index;
 #endif
         gEnv = env;
+        /* Clear previous persist object if there is already a pending 
+           request for the same request type */
+        if(f_qrcodeRequest_count[f_qrCodeRequestType] > 0 && 
+           f_qrCodeResponseCbObj[f_qrCodeRequestType] != 0)
+        {
+            EPGE_DBG(("NATQRCODE_natAddQRCodeListener: Clearing previous "
+                     "persist object for requestType=%d", 
+                     f_qrCodeRequestType));
+            NAT_CLEAR_PERSIST_OBJECT(env, 
+                                     f_qrCodeResponseCbObj
+                                     [f_qrCodeRequestType]);
+        }
         f_qrCodeResponseCbObj[f_qrCodeRequestType] = listener;
         f_qrcodeRequest_count[f_qrCodeRequestType]++;
-        f_qrCodeResponsCbMeth[f_qrCodeRequestType] = NAT_GET_METHOD(env, clsp, meth_index, "qrCodeResponse", "(II)V");
-        f_qrCodeResponseCbObj[f_qrCodeRequestType] = NAT_SET_PERSIST_OBJECT(env, f_qrCodeResponseCbObj[f_qrCodeRequestType]);
-        ENGAPIRegisterQRCodeBMResponseHandler(NotifyJava_QRCodeBitMapResponse,f_qrCodeRequestType);
+        f_qrCodeResponsCbMeth[f_qrCodeRequestType] = 
+            NAT_GET_METHOD(env, clsp, meth_index, "qrCodeResponse", 
+                          "(II)V");
+        f_qrCodeResponseCbObj[f_qrCodeRequestType] = 
+            NAT_SET_PERSIST_OBJECT(env, 
+                                   f_qrCodeResponseCbObj
+                                   [f_qrCodeRequestType]);
+        ENGAPIRegisterQRCodeBMResponseHandler(
+            NotifyJava_QRCodeBitMapResponse, f_qrCodeRequestType);
     }
+    else
+    {
+        EPGE_ERROR_DBG(("NATQRCODE_natAddQRCodeListener: Invalid class "
+                       "reference"));
+    }
+
+    EPGE_EXIT_DBG(("NATQRCODE_natAddQRCodeListener: count=%d", 
+                   f_qrcodeRequest_count[f_qrCodeRequestType]));
 }
 
 NATEXPORT jint NATCALL NATQRCODE_natGetNativeCanvasReference(NatEnv *env,
@@ -120,9 +175,17 @@ NATEXPORT jint NATCALL NATQRCODE_natGetNativeCanvasReference(NatEnv *env,
     DavinciCanvas **canvas = NULL;
     GET_JNI_CANVAS_OBJPTR(obj, jniCanvasRef);
 
+    EPGE_ENTRY_DBG(("NATQRCODE_natGetNativeCanvasReference"));
+
     IF_JNI_CANVAS_INVALID(jniCanvasRef)
     {
-        NAT_SIGNAL_EXCEPTION(env, NAT_EXCEPTION_ILLEGALARGS, "invalid canvas ref", (MCErrGrp_nds | ERR_DAVINCI_BADPARAM));
+        EPGE_ERROR_DBG(("NATQRCODE_natGetNativeCanvasReference: Invalid "
+                       "canvas reference"));
+        NAT_SIGNAL_EXCEPTION(env, NAT_EXCEPTION_ILLEGALARGS, 
+                            "invalid canvas ref", 
+                            (MCErrGrp_nds | ERR_DAVINCI_BADPARAM));
+        EPGE_EXIT_DBG(("NATQRCODE_natGetNativeCanvasReference: "
+                      "returning ERROR"));
         return (jint)rc;
     }
 
@@ -133,12 +196,21 @@ NATEXPORT jint NATCALL NATQRCODE_natGetNativeCanvasReference(NatEnv *env,
     /* Associating the native canvas structure to the Java Object */
     *canvas = (DavinciCanvas *)f_nativeImagecanvas;
 
+    EPGE_EXIT_DBG(("NATQRCODE_natGetNativeCanvasReference: returning %d", 
+                   rc));
     return (jint)rc;
 }
 
-static void NotifyJava_QRCodeBitMapResponse(USHORT status, USHORT requestType, ULONG native_canvas)
+static void NotifyJava_QRCodeBitMapResponse(USHORT status, 
+                                            USHORT requestType, 
+                                            ULONG native_canvas)
 {
-    if ((f_qrCodeResponsCbMeth[requestType] != NULLVAL) && (f_qrCodeResponseCbObj[requestType] != 0))
+    EPGE_ENTRY_DBG(("NotifyJava_QRCodeBitMapResponse: status=%d, "
+                    "requestType=%d, canvas=0x%lx", status, requestType, 
+                    native_canvas));
+
+    if ((f_qrCodeResponsCbMeth[requestType] != NULLVAL) && 
+        (f_qrCodeResponseCbObj[requestType] != 0))
     {
         f_nativeImagecanvas = native_canvas;
 
@@ -146,16 +218,31 @@ static void NotifyJava_QRCodeBitMapResponse(USHORT status, USHORT requestType, U
                                  f_qrCodeResponseCbObj[requestType],
                                  0, 2, (jint)status,
                                  (jint)requestType);
-        NAT_CLEAR_PERSIST_OBJECT(gEnv, f_qrCodeResponseCbObj[requestType]);
+        /* Do not clear persist object here, will be cleared in shutdown
+           when request count reaches 1 */
         /* Remove the listener */
         com_nds_core_QRCodeResponse_shutdown(requestType);
     }
+    else
+    {
+        EPGE_ERROR_DBG(("NotifyJava_QRCodeBitMapResponse: Invalid method "
+                       "or object, requestType=%d", requestType));
+    }
+
+    EPGE_EXIT_DBG(("NotifyJava_QRCodeBitMapResponse"));
 }
 
 void com_nds_core_QRCodeResponse_shutdown(USHORT requestType)
 {
+    EPGE_ENTRY_DBG(("com_nds_core_QRCodeResponse_shutdown: "
+                    "requestType=%d, count=%d", requestType, 
+                    (requestType < MAX_NUM_QR_CODE_TYPES) ? 
+                    f_qrcodeRequest_count[requestType] : 0));
+
     if(requestType == QR_CODE_REQ_TYPE_UNDEFINED)
     {
+        EPGE_DBG(("com_nds_core_QRCodeResponse_shutdown: Clearing all "
+                 "QR code listeners"));
         memset(f_qrCodeResponseCbObj,0,sizeof(f_qrCodeResponseCbObj));
         memset(f_qrCodeResponsCbMeth,0,sizeof(f_qrCodeResponsCbMeth));
         memset(f_qrcodeRequest_count,0,sizeof(f_qrcodeRequest_count));
@@ -165,6 +252,12 @@ void com_nds_core_QRCodeResponse_shutdown(USHORT requestType)
     {
         if(f_qrcodeRequest_count[requestType] == 1)
         {
+            EPGE_DBG(("com_nds_core_QRCodeResponse_shutdown: Last pending "
+                     "request, clearing persist object for requestType=%d", 
+                     requestType));
+            /* Clear persist object when this is the last pending request */
+            NAT_CLEAR_PERSIST_OBJECT(gEnv, 
+                                     f_qrCodeResponseCbObj[requestType]);
             f_qrCodeResponseCbObj[requestType] = 0;
             f_qrCodeResponsCbMeth[requestType] = NULLVAL;
             f_qrcodeRequest_count[requestType]--;
@@ -172,9 +265,21 @@ void com_nds_core_QRCodeResponse_shutdown(USHORT requestType)
         }
         else if(f_qrcodeRequest_count[requestType]>1)
         {
+            EPGE_DBG(("com_nds_core_QRCodeResponse_shutdown: More pending "
+                     "requests, decrementing count for requestType=%d, "
+                     "count=%d", requestType, 
+                     f_qrcodeRequest_count[requestType]));
             f_qrcodeRequest_count[requestType]--;
         }
+        else
+        {
+            EPGE_ERROR_DBG(("com_nds_core_QRCodeResponse_shutdown: Invalid "
+                           "count %d for requestType=%d", 
+                           f_qrcodeRequest_count[requestType], requestType));
+        }
     }
+
+    EPGE_EXIT_DBG(("com_nds_core_QRCodeResponse_shutdown"));
 }
 
 
