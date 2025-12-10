@@ -104,12 +104,6 @@ public class S20_T1_Audio_ValidScenario extends TestCase {
             e.printStackTrace();
             setResult(FAIL);
             return false;
-        } finally {
-            try {
-                droidConfig.closeFile();
-            } catch (Exception e) {
-                TestLog.debug("Error closing droidConfig: " + e.getMessage());
-            }
         }
         return true;
     }
