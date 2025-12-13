@@ -336,7 +336,7 @@ jobs:
           rm -rf /tmp/summary
           mkdir -p /tmp/summary
           cat > /tmp/summary/beinc_vstb_summary.csv << 'CSV_HEADER'
-          Project,Target Type,Target Name,Build,Build Duration,Test Duration,Total,Passed,Failed,Pass %,Fail %,Failure Details
+          Project,Target Type,Target Name,Build,Test,Total,Failed,Fail %,Failure Details
           CSV_HEADER
           
           # Helper function to format duration from seconds to HH:MM
@@ -364,7 +364,26 @@ jobs:
             printf "%02d:%02d" $hours $minutes
           }
           
-         
+          # Helper function to get status emoji based on pass percentage
+          get_status_emoji() {
+            local pass_pct=$1
+            local total=$2
+            # If no tests ran, return gray circle
+            if [ "$total" -eq 0 ]; then
+              echo "⚪"
+              return
+            fi
+            # Convert pass_pct to integer for comparison
+            local pass_int=$(awk "BEGIN {printf \"%.0f\", $pass_pct}")
+            if [ "$pass_int" -eq 100 ]; then
+              echo "🟢"
+            elif [ "$pass_int" -ge 75 ]; then
+              echo "🟡"
+            else
+              echo "🔴"
+            fi
+          }
+          
           
           # Process each result file
           for f in "$FILE_PATH"/result_*.csv; do
@@ -378,6 +397,8 @@ jobs:
                 formatted_build_duration=$(format_duration_seconds "$build_duration")
                 formatted_test_duration=$(format_duration_ms "$test_duration")
                 
+                # Combine Build and Build Duration
+                combined_build="$build ($formatted_build_duration)"
                 
                 # Include rows with valid test data
                 if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
@@ -388,16 +409,23 @@ jobs:
                   # Calculate percentages
                   if [ "$test_total" -gt 0 ]; then
                     pass_pct=$(awk "BEGIN {printf \"%.2f\", ($test_pass / $test_total) * 100}")
+                  pass_pct_int=$(awk "BEGIN {printf \"%.0f\", ($test_pass / $test_total) * 100}")
                     fail_pct=$(awk "BEGIN {printf \"%.2f\", ($test_fail / $test_total) * 100}")
                   else
                     pass_pct="0.00"
+                  pass_pct_int="0"
                     fail_pct="0.00"
                   fi
-                  echo "$project,$type,$name,$build,$formatted_build_duration,$formatted_test_duration,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%,\"$clean_details\"" >> /tmp/summary/beinc_vstb_summary.csv
+                  # Get status emoji
+                  status_emoji=$(get_status_emoji "$pass_pct" "$test_total")
+                  # Combine Test Duration, Status, and Pass %
+                  combined_test="$status_emoji ${pass_pct_int}% ($formatted_test_duration)"
+                  echo "$project,$type,$name,\"$combined_build\",\"$combined_test\",$test_total,$test_fail,$fail_pct%,\"$clean_details\"" >> /tmp/summary/beinc_vstb_summary.csv
                 # Include rows where test failed without producing a report or other statuses
                 elif [[ "$test_status" =~ Failed|Unknown|Cancelled ]]; then
                   # Mark as failed with no test data available
-                  echo "$project,$type,$name,$build,$formatted_build_duration,00:00,0,0,0,0.00%,0.00%,\"$clean_details\"" >> /tmp/summary/beinc_vstb_summary.csv
+                  combined_test="⚪ 0% (00:00)"
+                  echo "$project,$type,$name,\"$combined_build\",\"$combined_test\",0,0,0.00%,\"$clean_details\"" >> /tmp/summary/beinc_vstb_summary.csv
                 fi
               done < "$f"
             fi

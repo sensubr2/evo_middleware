@@ -327,17 +327,16 @@ jobs:
           # Calculate pass percentage
           if [ $total_tests -gt 0 ]; then
             pass_pct=$(awk "BEGIN {printf \"%.0f\", ($total_passed / $total_tests) * 100}")
+                  pass_pct_int=$(awk "BEGIN {printf \"%.0f\", ($test_pass / $test_total) * 100}")
           else
             pass_pct=0
           fi
           
           # Determine status emoji
-          if [ $pass_pct -ge 95 ]; then
+          if [ $pass_pct -eq 100 ]; then
             status_emoji="🟢"
-          elif [ $pass_pct -ge 80 ]; then
+          elif [ $pass_pct -ge 75 ]; then
             status_emoji="🟡"
-          elif [ $pass_pct -ge 60 ]; then
-            status_emoji="🟠"
           else
             status_emoji="🔴"
           fi
@@ -350,7 +349,7 @@ jobs:
           rm -rf /tmp/summary
           mkdir -p /tmp/summary
           cat > /tmp/summary/tataplay_hw_summary.csv << 'CSV_HEADER'
-          Project,Target Type,Target Name,Build,Build Duration,Test Duration,Total,Passed,Failed,Pass %,Fail %
+          Project,Target Type,Target Name,Build,Test,Total,Failed,Fail %
           CSV_HEADER
           
           # Helper function to format duration from seconds to HH:MM
@@ -377,6 +376,26 @@ jobs:
             local minutes=$(((seconds % 3600) / 60))
             printf "%02d:%02d" $hours $minutes
           }
+          
+          # Helper function to get status emoji based on pass percentage
+          get_status_emoji() {
+            local pass_pct=$1
+            local total=$2
+            # If no tests ran, return gray circle
+            if [ "$total" -eq 0 ]; then
+              echo "⚪"
+              return
+            fi
+            # Convert pass_pct to integer for comparison
+            local pass_int=$(awk "BEGIN {printf \"%.0f\", $pass_pct}")
+            if [ "$pass_int" -eq 100 ]; then
+              echo "🟢"
+            elif [ "$pass_int" -ge 75 ]; then
+              echo "🟡"
+            else
+              echo "🔴"
+            fi
+          }
          
           
           # Process each result file
@@ -392,20 +411,33 @@ jobs:
                   # Calculate percentages
                   if [ "$test_total" -gt 0 ]; then
                     pass_pct=$(awk "BEGIN {printf \"%.2f\", ($test_pass / $test_total) * 100}")
+                  pass_pct_int=$(awk "BEGIN {printf \"%.0f\", ($test_pass / $test_total) * 100}")
                     fail_pct=$(awk "BEGIN {printf \"%.2f\", ($test_fail / $test_total) * 100}")
                   else
                     pass_pct="0.00"
+                  pass_pct_int="0"
                     fail_pct="0.00"
                   fi
                   # Format durations
-                formatted_build_duration=$(format_duration_seconds "$build_duration")
-                formatted_test_duration=$(format_duration_ms "$test_duration")
-                
-                echo "$project,$type,$name,$build,$formatted_build_duration,$formatted_test_duration,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%" >> /tmp/summary/tataplay_hw_summary.csv
+                  formatted_build_duration=$(format_duration_seconds "$build_duration")
+                  formatted_test_duration=$(format_duration_ms "$test_duration")
+                  
+                  # Combine Build and Build Duration
+                  combined_build="$build ($formatted_build_duration)"
+                  
+                  # Get status emoji
+                  status_emoji=$(get_status_emoji "$pass_pct" "$test_total")
+                  # Combine Test Duration, Status, and Pass %
+                  combined_test="$status_emoji ${pass_pct_int}% ($formatted_test_duration)"
+                  
+                  echo "$project,$type,$name,\"$combined_build\",\"$combined_test\",$test_total,$test_fail,$fail_pct%" >> /tmp/summary/tataplay_hw_summary.csv
                 # Include rows where test failed without producing a report
                 elif [[ "$test_status" == "Failed" || "$test_status" == "Unknown" ]]; then
                   # Mark as failed with no test data available
-                  echo "$project,$type,$name,$build,0,0,1,0,0.00%,100.00%" >> /tmp/summary/tataplay_hw_summary.csv
+                  formatted_build_duration=$(format_duration_seconds "$build_duration")
+                  combined_build="$build ($formatted_build_duration)"
+                  combined_test="⚪ 0% (00:00)"
+                  echo "$project,$type,$name,\"$combined_build\",\"$combined_test\",0,0,0.00%" >> /tmp/summary/tataplay_hw_summary.csv
                 fi
               done < "$f"
             fi

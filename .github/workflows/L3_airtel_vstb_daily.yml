@@ -297,7 +297,7 @@ jobs:
           # Create summary CSV in the format expected by consolidate_reports.py
           sudo -u evogen mkdir -p "$FILE_PATH/csv_summaries"
           sudo -u evogen bash -c "cat > '$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv'" << 'CSV_HEADER'
-          Project,Target Type,Target Name,Build,Build Duration,Test Duration,Total,Passed,Failed,Pass %,Fail %,Failure Details
+          Project,Target Type,Target Name,Build,Test,Total,Failed,Fail %,Failure Details
           CSV_HEADER
           
           # Helper function to format duration from milliseconds to HH:MM:SS
@@ -329,6 +329,26 @@ jobs:
               printf "%02d:%02d" $hours $minutes
             }
             
+            # Helper function to get status emoji based on pass percentage
+            get_status_emoji() {
+              local pass_pct=$1
+              local total=$2
+              # If no tests ran, return gray circle
+              if [ "$total" -eq 0 ]; then
+                echo "⚪"
+                return
+              fi
+              # Convert pass_pct to integer for comparison
+              local pass_int=$(awk "BEGIN {printf \"%.0f\", $pass_pct}")
+              if [ "$pass_int" -eq 100 ]; then
+                echo "🟢"
+              elif [ "$pass_int" -ge 75 ]; then
+                echo "🟡"
+              else
+                echo "🔴"
+              fi
+            }
+            
             while IFS='|' read -r project type name build build_duration_sec test_status test_total test_pass test_fail test_duration_ms details; do
               # Clean up details field - remove quotes (keep commas for sequence failures)
               clean_details=$(echo "${details//\"/}")
@@ -336,6 +356,9 @@ jobs:
               # Format durations
               formatted_build_duration=$(format_duration_seconds "$build_duration_sec")
               formatted_test_duration=$(format_duration_ms "$test_duration_ms")
+              
+              # Combine Build and Build Duration
+              combined_build="$build ($formatted_build_duration)"
               
               # Include rows with valid test data
               if [[ "$test_total" != "-" && "$test_total" =~ ^[0-9]+$ ]]; then
@@ -346,16 +369,23 @@ jobs:
                 # Calculate percentages
                 if [ "$test_total" -gt 0 ]; then
                   pass_pct=$(awk "BEGIN {printf \"%.2f\", ($test_pass / $test_total) * 100}")
+                  pass_pct_int=$(awk "BEGIN {printf \"%.0f\", ($test_pass / $test_total) * 100}")
                   fail_pct=$(awk "BEGIN {printf \"%.2f\", ($test_fail / $test_total) * 100}")
                 else
                   pass_pct="0.00"
+                  pass_pct_int="0"
                   fail_pct="0.00"
                 fi
-                sudo -u evogen bash -c "echo \"$project,$type,$name,$build,$formatted_build_duration,$formatted_test_duration,$test_total,$test_pass,$test_fail,$pass_pct%,$fail_pct%,\\\"$clean_details\\\"\" >> \"$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv\""
+                # Get status emoji
+                status_emoji=$(get_status_emoji "$pass_pct" "$test_total")
+                # Combine Test Duration, Status, and Pass %
+                combined_test="$status_emoji ${pass_pct_int}% ($formatted_test_duration)"
+                sudo -u evogen bash -c "echo \"$project,$type,$name,\\\"$combined_build\\\",\\\"$combined_test\\\",$test_total,$test_fail,$fail_pct%,\\\"$clean_details\\\"\" >> \"$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv\""
               # Include rows where test failed without producing a report - mark as "Not Run"
               elif [[ "$test_status" == "❌ Failed" || "$test_status" == "❓ Unknown" ]]; then
-                # Mark as not run with Total=0, Passed=0, Failed=0 (gray circle will be shown)
-                sudo -u evogen bash -c "echo \"$project,$type,$name,$build,$formatted_build_duration,00:00,0,0,0,0.00%,0.00%,\\\"$clean_details\\\"\" >> \"$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv\""
+                # Mark as not run with Total=0, Failed=0 (gray circle will be shown)
+                combined_test="⚪ 0% (00:00)"
+                sudo -u evogen bash -c "echo \"$project,$type,$name,\\\"$combined_build\\\",\\\"$combined_test\\\",0,0,0.00%,\\\"$clean_details\\\"\" >> \"$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv\""
               fi
             done < "$FILE_PATH/result_${{ matrix.name }}.csv"
           fi
