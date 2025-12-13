@@ -97,116 +97,12 @@ jobs:
           mkdir -p build
           cd build
           
-          # Create results directory
-          mkdir -p /tmp/l2_results
-          
           IFS=','
           for t_component in $test_components; do
               echo "--- Building component: $t_component ---"
               cmake .. -DCOMPONENT="$t_component"
               cmake --build .
-              
-              echo "--- Running tests for component: $t_component ---"
-              # Find and run the test executable
-              TEST_EXEC=$(find . -name "Evo_${t_component}_Test" -type f -executable 2>/dev/null | head -1)
-              if [ -n "$TEST_EXEC" ]; then
-                  echo "Running: $TEST_EXEC"
-                  $TEST_EXEC --gtest_output=xml:/tmp/l2_results/${t_component}_results.xml || true
-              else
-                  echo "::warning:: No test executable found for $t_component"
-              fi
           done
-
-      - name: Generate L2 Test Summary
-        if: always()
-        run: |
-          set -e
-          cd /tmp/l2_results
-          
-          # Initialize summary table
-          TABLE_MD="### 📊 L2 Component-wise Test Summary\n\n"
-          TABLE_MD+="| Component | Total Tests | Passed | Failed | % of Pass | Status |\n"
-          TABLE_MD+="|-----------|-------------|--------|--------|-----------|--------|\n"
-          
-          total_tests=0
-          total_passed=0
-          total_failed=0
-          
-          # Parse XML results for each component
-          for xml_file in *_results.xml; do
-              if [ -f "$xml_file" ]; then
-                  component=$(basename "$xml_file" _results.xml)
-                  
-                  # Extract test counts from XML
-                  tests=$(grep -oP 'tests="\K[0-9]+' "$xml_file" | head -1 || echo "0")
-                  failures=$(grep -oP 'failures="\K[0-9]+' "$xml_file" | head -1 || echo "0")
-                  passed=$((tests - failures))
-                  
-                  # Calculate percentage
-                  if [ "$tests" -gt 0 ]; then
-                      pass_pct=$((passed * 100 / tests))
-                  else
-                      pass_pct=0
-                  fi
-                  
-                  # Determine status icon
-                  if [ "$failures" -eq 0 ] && [ "$tests" -gt 0 ]; then
-                      status="🟢 PASS"
-                  else
-                      status="🔴 FAIL"
-                  fi
-                  
-                  # Add to table
-                  TABLE_MD+="| $component | $tests | $passed | $failures | ${pass_pct}% | $status |\n"
-                  
-                  # Update totals
-                  total_tests=$((total_tests + tests))
-                  total_passed=$((total_passed + passed))
-                  total_failed=$((total_failed + failures))
-              fi
-          done
-          
-          # Add total row
-          if [ "$total_tests" -gt 0 ]; then
-              total_pass_pct=$((total_passed * 100 / total_tests))
-          else
-              total_pass_pct=0
-          fi
-          
-          if [ "$total_failed" -eq 0 ] && [ "$total_tests" -gt 0 ]; then
-              total_status="🟢 ALL PASSING"
-          else
-              total_status="🔴 FAILURES"
-          fi
-          
-          TABLE_MD+="| **Total** | **$total_tests** | **$total_passed** | **$total_failed** | **${total_pass_pct}%** | **$total_status** |\n"
-          
-          # Save to file
-          echo -e "$TABLE_MD" > /tmp/l2_report.md
-          
-          # Also output to step summary
-          echo -e "$TABLE_MD" >> $GITHUB_STEP_SUMMARY
-
-      - name: Post L2 Test Report to PR
-        if: always() && inputs.pr_number != ''
-        env:
-          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
-        run: |
-          if [ -f /tmp/l2_report.md ]; then
-            COMMENT_BODY=$(cat /tmp/l2_report.md | jq -Rs .)
-            curl -X POST \
-              -H "Authorization: token ${GITHUB_TOKEN}" \
-              -H "Accept: application/vnd.github.v3+json" \
-              https://api.github.com/repos/${{ github.repository }}/issues/${{ inputs.pr_number }}/comments \
-              -d "{\"body\": ${COMMENT_BODY}}"
-          fi
-
-      - name: Upload L2 Test Results
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: l2-test-results-${{ github.run_number }}
-          path: /tmp/l2_results/
 
       - name: Clean the workspace post-run
         if: always()

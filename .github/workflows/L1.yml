@@ -137,21 +137,55 @@ jobs:
           TABLE_HTML="<h3>Component-wise Test Summary</h3><table><thead><tr><th>Component</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Total LoC</th><th>Lines Covered</th><th>Coverage %</th></tr></thead><tbody>"
           TABLE_MD="### 📊 L1 Component-wise Test Summary\n\n| Component | Passed | Failed | Skipped | Total LoC | Lines Covered | Coverage % |\n|-----------|--------|--------|---------|-----------|---------------|------------|\n"
           
+          # Initialize totals
+          total_passed=0
+          total_failed=0
+          total_skipped=0
+          total_loc_sum=0
+          total_lines_covered_sum=0
+          total_loc_count=0
+          
           for xml_file in ${ARTIFACT_DIR}/*.xml; do
             component=$(basename "$xml_file" .xml)
             passed=$(grep -c '<testcase' "$xml_file" | tr -d '\n\r')
             failed=$(grep -c '<failure' "$xml_file" | tr -d '\n\r')
             skipped=$(grep -c '<skipped' "$xml_file" | tr -d '\n\r')
+            
+            # Accumulate test totals
+            total_passed=$((total_passed + passed))
+            total_failed=$((total_failed + failed))
+            total_skipped=$((total_skipped + skipped))
+            
             lines_covered="N/A"; coverage_pct="N/A"; total_loc="N/A"
             if [[ -f "$COVERAGE_CSV" ]]; then
               match_line=$(awk -F',' -v comp_lc="$(echo "$component" | tr '[:upper:]' '[:lower:]')" 'NR > 1 && tolower($1) == comp_lc {print $0}' "$COVERAGE_CSV")
               if [[ -n "$match_line" ]]; then
                 total_loc=$(echo "$match_line" | awk -F',' '{print $(NF-2)}'); lines_covered=$(echo "$match_line" | awk -F',' '{print $(NF-1)}'); coverage_pct=$(echo "$match_line" | awk -F',' '{printf "%.2f%%", $NF}')
+                # Accumulate coverage totals (only if numeric)
+                if [[ "$total_loc" =~ ^[0-9]+$ ]]; then
+                  total_loc_sum=$((total_loc_sum + total_loc))
+                  total_loc_count=$((total_loc_count + 1))
+                fi
+                if [[ "$lines_covered" =~ ^[0-9]+$ ]]; then
+                  total_lines_covered_sum=$((total_lines_covered_sum + lines_covered))
+                fi
               fi
             fi
             TABLE_HTML+="<tr><td>$component</td><td>$passed</td><td>$failed</td><td>$skipped</td><td>$total_loc</td><td>$lines_covered</td><td>$coverage_pct</td></tr>"
             TABLE_MD+="| $component | $passed | $failed | $skipped | $total_loc | $lines_covered | $coverage_pct |\n"
           done
+          
+          # Calculate total coverage percentage
+          if [[ $total_loc_sum -gt 0 ]]; then
+            total_coverage_pct=$(awk "BEGIN {printf \"%.2f%%\", ($total_lines_covered_sum / $total_loc_sum) * 100}")
+          else
+            total_coverage_pct="N/A"
+          fi
+          
+          # Add Total row
+          TABLE_HTML+="<tr style='font-weight: bold; background-color: #f0f0f0;'><td>Total</td><td>$total_passed</td><td>$total_failed</td><td>$total_skipped</td><td>$total_loc_sum</td><td>$total_lines_covered_sum</td><td>$total_coverage_pct</td></tr>"
+          TABLE_MD+="| **Total** | **$total_passed** | **$total_failed** | **$total_skipped** | **$total_loc_sum** | **$total_lines_covered_sum** | **$total_coverage_pct** |\n"
+          
           TABLE_HTML+="</tbody></table>"
           
           echo -e "$TABLE_HTML" >> $GITHUB_STEP_SUMMARY

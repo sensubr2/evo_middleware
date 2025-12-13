@@ -26,6 +26,8 @@ The following table provides a quick overview of all components and their test c
      - 27
    * - MH_NOTIFICATION_SERVICES
      - 39
+   * - player
+     - 3
    * - Processes
      - 61
    * - qt_glue
@@ -33,7 +35,7 @@ The following table provides a quick overview of all components and their test c
    * - qt_plugins
      - 28
    * - **Total**
-     - **524**
+     - **515**
 
 .. contents::
    :depth: 2
@@ -255,6 +257,26 @@ This section summarizes the test cases implemented in the qt_plugins component.
 
 **Total qt_plugins Component Test Cases: 28**
 
+.. _player_component_l1_testcases_summary:
+
+player Component L1 Test cases Summary
+--------------------------------------------------------
+
+This section summarizes the test cases implemented in the player component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - uplayerTest.cpp
+     - 3
+     - This test suite contains basic parameter validation tests for the PLAYER_StartSession function, focusing on null pointer handling, empty content ID validation, and various context ID scenarios without mocking internal implementation details.
+
+**Total player Component Test Cases: 3**
+
 Total Test Case Count
 ---------------------
-Total test case count is 524.
+Total test case count is 515.
