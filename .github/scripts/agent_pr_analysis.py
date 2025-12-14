@@ -806,9 +806,108 @@ class PRAnalysisAgent:
         
         return "<br>".join([f"• {s}" for s in savings[:4]])  # Limit to top 4
     
+    def _aggregate_data_by_week(self, daily_data: Dict) -> Dict:
+        """
+        Aggregate daily data into weekly buckets (Monday to Sunday).
+        Returns dictionary with week start dates as keys.
+        """
+        from collections import defaultdict
+        
+        weekly_data = defaultdict(lambda: {
+            'creator_type': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+            'change_type': {'test': 0, 'source': 0, 'docs': 0, 'yml': 0},
+            'lines_by_creator_area': {
+                'test': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+                'source': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+                'docs': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+                'yml': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0}
+            }
+        })
+        
+        for date_str, data in daily_data.items():
+            date_obj = datetime.strptime(date_str, '%Y-%m-%d')
+            # Get Monday of the week (ISO week starts on Monday)
+            week_start = date_obj - timedelta(days=date_obj.weekday())
+            week_key = week_start.strftime('%Y-%m-%d')
+            
+            # Aggregate creator type
+            for creator, count in data['creator_type'].items():
+                weekly_data[week_key]['creator_type'][creator] += count
+            
+            # Aggregate change type
+            for change, count in data['change_type'].items():
+                weekly_data[week_key]['change_type'][change] += count
+            
+            # Aggregate lines by creator area
+            for area in ['test', 'source', 'docs', 'yml']:
+                for creator in ['copilot_agent', 'user_created', 'copilot_conversed']:
+                    weekly_data[week_key]['lines_by_creator_area'][area][creator] += \
+                        data['lines_by_creator_area'][area][creator]
+        
+        return dict(weekly_data)
+    
+    def _aggregate_data_by_month(self, daily_data: Dict) -> Dict:
+        """
+        Aggregate daily data into monthly buckets.
+        Returns dictionary with month start dates as keys (YYYY-MM-01).
+        """
+        from collections import defaultdict
+        
+        monthly_data = defaultdict(lambda: {
+            'creator_type': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+            'change_type': {'test': 0, 'source': 0, 'docs': 0, 'yml': 0},
+            'lines_by_creator_area': {
+                'test': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+                'source': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+                'docs': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0},
+                'yml': {'copilot_agent': 0, 'user_created': 0, 'copilot_conversed': 0}
+            }
+        })
+        
+        for date_str, data in daily_data.items():
+            date_obj = datetime.strptime(date_str, '%Y-%m-%d')
+            # Get first day of the month
+            month_key = date_obj.replace(day=1).strftime('%Y-%m-%d')
+            
+            # Aggregate creator type
+            for creator, count in data['creator_type'].items():
+                monthly_data[month_key]['creator_type'][creator] += count
+            
+            # Aggregate change type
+            for change, count in data['change_type'].items():
+                monthly_data[month_key]['change_type'][change] += count
+            
+            # Aggregate lines by creator area
+            for area in ['test', 'source', 'docs', 'yml']:
+                for creator in ['copilot_agent', 'user_created', 'copilot_conversed']:
+                    monthly_data[month_key]['lines_by_creator_area'][area][creator] += \
+                        data['lines_by_creator_area'][area][creator]
+        
+        return dict(monthly_data)
+    
+    def _get_aggregated_data(self, daily_data: Dict, period: str) -> tuple:
+        """
+        Get appropriately aggregated data based on period.
+        Returns tuple of (aggregated_data, time_unit_label, date_format)
+        """
+        if period == '1month':
+            # For 1 month: use week-wise data
+            aggregated = self._aggregate_data_by_week(daily_data)
+            return aggregated, 'Week', '%Y-%m-%d'
+        elif period in ['3months', '6months', '1year']:
+            # For > 1 month: use month-wise data
+            aggregated = self._aggregate_data_by_month(daily_data)
+            return aggregated, 'Month', '%Y-%m'
+        else:
+            # For 1day and 1week: use day-wise data
+            return daily_data, 'Day', '%Y-%m-%d'
+    
     def generate_creator_type_graph(self, daily_data: Dict, period: str, save_to_file: str = None) -> str:
         """
-        Generate a day-wise Creator Type graph.
+        Generate Creator Type graph with appropriate time granularity.
+        - 1month: week-wise
+        - >1month: month-wise
+        - others: day-wise
         Returns base64-encoded PNG image string for embedding in markdown.
         
         Args:
@@ -819,14 +918,17 @@ class PRAnalysisAgent:
         if not MATPLOTLIB_AVAILABLE:
             return None
         
+        # Get appropriately aggregated data
+        aggregated_data, time_unit, date_format = self._get_aggregated_data(daily_data, period)
+        
         # Sort dates
-        sorted_dates = sorted(daily_data.keys())
+        sorted_dates = sorted(aggregated_data.keys())
         
         # Prepare data for plotting
         dates = [datetime.strptime(d, '%Y-%m-%d') for d in sorted_dates]
-        copilot_agent = [daily_data[d]['creator_type']['copilot_agent'] for d in sorted_dates]
-        user_created = [daily_data[d]['creator_type']['user_created'] for d in sorted_dates]
-        copilot_conversed = [daily_data[d]['creator_type']['copilot_conversed'] for d in sorted_dates]
+        copilot_agent = [aggregated_data[d]['creator_type']['copilot_agent'] for d in sorted_dates]
+        user_created = [aggregated_data[d]['creator_type']['user_created'] for d in sorted_dates]
+        copilot_conversed = [aggregated_data[d]['creator_type']['copilot_conversed'] for d in sorted_dates]
         
         # Create figure
         fig, ax = plt.subplots(figsize=(12, 6))
@@ -836,15 +938,23 @@ class PRAnalysisAgent:
         ax.plot(dates, user_created, marker='s', label='User Created', linewidth=2, markersize=6)
         ax.plot(dates, copilot_conversed, marker='^', label='Copilot Conversed', linewidth=2, markersize=6)
         
-        # Format x-axis
-        ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d'))
-        ax.xaxis.set_major_locator(mdates.DayLocator(interval=self._calculate_date_tick_interval(len(dates))))
+        # Format x-axis based on time unit
+        if time_unit == 'Month':
+            ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
+            ax.xaxis.set_major_locator(mdates.MonthLocator())
+        elif time_unit == 'Week':
+            ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d'))
+            ax.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=mdates.MO))
+        else:  # Day
+            ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d'))
+            ax.xaxis.set_major_locator(mdates.DayLocator(interval=self._calculate_date_tick_interval(len(dates))))
+        
         plt.xticks(rotation=45, ha='right')
         
         # Labels and title
-        ax.set_xlabel('Date', fontsize=12, fontweight='bold')
+        ax.set_xlabel(f'{time_unit}', fontsize=12, fontweight='bold')
         ax.set_ylabel('Number of PRs', fontsize=12, fontweight='bold')
-        ax.set_title(f'Creator Type Distribution - Day-wise ({period})', fontsize=14, fontweight='bold')
+        ax.set_title(f'Creator Type Distribution - {time_unit}-wise ({period})', fontsize=14, fontweight='bold')
         ax.legend(loc='best', fontsize=10)
         ax.grid(True, alpha=0.3)
         
@@ -1051,7 +1161,10 @@ class PRAnalysisAgent:
     
     def generate_change_type_graph(self, daily_data: Dict, period: str, save_to_file: str = None) -> str:
         """
-        Generate a day-wise Change Type graph for all 4 areas.
+        Generate Change Type graph with appropriate time granularity.
+        - 1month: week-wise
+        - >1month: month-wise
+        - others: day-wise
         Returns base64-encoded PNG image string for embedding in markdown.
         
         Args:
@@ -1062,15 +1175,18 @@ class PRAnalysisAgent:
         if not MATPLOTLIB_AVAILABLE:
             return None
         
+        # Get appropriately aggregated data
+        aggregated_data, time_unit, date_format = self._get_aggregated_data(daily_data, period)
+        
         # Sort dates
-        sorted_dates = sorted(daily_data.keys())
+        sorted_dates = sorted(aggregated_data.keys())
         
         # Prepare data for plotting
         dates = [datetime.strptime(d, '%Y-%m-%d') for d in sorted_dates]
-        test = [daily_data[d]['change_type']['test'] for d in sorted_dates]
-        source = [daily_data[d]['change_type']['source'] for d in sorted_dates]
-        docs = [daily_data[d]['change_type']['docs'] for d in sorted_dates]
-        yml = [daily_data[d]['change_type']['yml'] for d in sorted_dates]
+        test = [aggregated_data[d]['change_type']['test'] for d in sorted_dates]
+        source = [aggregated_data[d]['change_type']['source'] for d in sorted_dates]
+        docs = [aggregated_data[d]['change_type']['docs'] for d in sorted_dates]
+        yml = [aggregated_data[d]['change_type']['yml'] for d in sorted_dates]
         
         # Create figure
         fig, ax = plt.subplots(figsize=(12, 6))
@@ -1081,15 +1197,23 @@ class PRAnalysisAgent:
         ax.plot(dates, docs, marker='^', label='Documentation', linewidth=2, markersize=6)
         ax.plot(dates, yml, marker='D', label='YAML/Config', linewidth=2, markersize=6)
         
-        # Format x-axis
-        ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d'))
-        ax.xaxis.set_major_locator(mdates.DayLocator(interval=self._calculate_date_tick_interval(len(dates))))
+        # Format x-axis based on time unit
+        if time_unit == 'Month':
+            ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
+            ax.xaxis.set_major_locator(mdates.MonthLocator())
+        elif time_unit == 'Week':
+            ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d'))
+            ax.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=mdates.MO))
+        else:  # Day
+            ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d'))
+            ax.xaxis.set_major_locator(mdates.DayLocator(interval=self._calculate_date_tick_interval(len(dates))))
+        
         plt.xticks(rotation=45, ha='right')
         
         # Labels and title
-        ax.set_xlabel('Date', fontsize=12, fontweight='bold')
+        ax.set_xlabel(f'{time_unit}', fontsize=12, fontweight='bold')
         ax.set_ylabel('Number of PRs', fontsize=12, fontweight='bold')
-        ax.set_title(f'Change Type Distribution - Day-wise ({period})', fontsize=14, fontweight='bold')
+        ax.set_title(f'Change Type Distribution - {time_unit}-wise ({period})', fontsize=14, fontweight='bold')
         ax.legend(loc='best', fontsize=10)
         ax.grid(True, alpha=0.3)
         
@@ -1200,8 +1324,10 @@ class PRAnalysisAgent:
     
     def generate_lines_by_creator_area_graph(self, daily_data: Dict, period: str, save_to_file: str = None) -> str:
         """
-        Generate a grouped bar chart showing lines changed by creator for each area, day by day.
-        Each day shows 4 groups (test, source, docs, yml) with 3 bars each (agent, user, conversed).
+        Generate a grouped bar chart showing lines changed by creator for each area.
+        - 1month: week-wise
+        - >1month: month-wise
+        - others: day-wise
         Returns base64-encoded PNG image string for embedding in markdown.
         
         Args:
@@ -1212,16 +1338,19 @@ class PRAnalysisAgent:
         if not MATPLOTLIB_AVAILABLE:
             return None
         
+        # Get appropriately aggregated data
+        aggregated_data, time_unit, date_format = self._get_aggregated_data(daily_data, period)
+        
         # Sort dates
-        sorted_dates = sorted(daily_data.keys())
+        sorted_dates = sorted(aggregated_data.keys())
         
         # Prepare data - for each date, we need lines changed by creator for each area
         areas = ['test', 'source', 'docs', 'yml']
         area_labels = ['Test', 'Source', 'Docs', 'YAML']
         
-        # Create figure with appropriate size based on number of days
-        num_days = len(sorted_dates)
-        fig_width = max(14, num_days * 2.5)  # Wider for more days
+        # Create figure with appropriate size based on number of periods
+        num_periods = len(sorted_dates)
+        fig_width = max(14, num_periods * 2.5)  # Wider for more periods
         fig, ax = plt.subplots(figsize=(fig_width, 8))
         
         # Width of each bar and spacing
@@ -1229,21 +1358,21 @@ class PRAnalysisAgent:
         group_spacing = 0.1
         group_width = len(areas) * bar_width + group_spacing
         
-        # X positions for each day
+        # X positions for each period
         x_positions = range(len(sorted_dates))
         
         # Colors for each creator type
         colors = {'copilot_agent': '#0366d6', 'user_created': '#28a745', 'copilot_conversed': '#ffd33d'}
         creator_labels = {'copilot_agent': 'Copilot Agent', 'user_created': 'User Created', 'copilot_conversed': 'Copilot Conversed'}
         
-        # Plot bars for each day
-        for day_idx, date in enumerate(sorted_dates):
-            data = daily_data[date]['lines_by_creator_area']
+        # Plot bars for each period
+        for period_idx, date in enumerate(sorted_dates):
+            data = aggregated_data[date]['lines_by_creator_area']
             
             # For each area, plot 3 bars (one for each creator type)
             for area_idx, area in enumerate(areas):
-                # Position for this area's bars within the day's group
-                base_pos = day_idx + (area_idx * bar_width * 3)
+                # Position for this area's bars within the period's group
+                base_pos = period_idx + (area_idx * bar_width * 3)
                 
                 # Plot bars for each creator type
                 for creator_idx, creator_type in enumerate(['copilot_agent', 'user_created', 'copilot_conversed']):
@@ -1252,7 +1381,7 @@ class PRAnalysisAgent:
                     
                     # Only show label once for the legend
                     label = None
-                    if day_idx == 0 and area_idx == 0:
+                    if period_idx == 0 and area_idx == 0:
                         label = creator_labels[creator_type]
                     
                     bar = ax.bar(pos, lines, bar_width * 0.9, color=colors[creator_type], label=label, alpha=0.8)
@@ -1261,19 +1390,24 @@ class PRAnalysisAgent:
                     if lines > 0:
                         ax.text(pos, lines, self.format_number(int(lines)), ha='center', va='bottom', fontsize=7, rotation=90)
         
-        # Set x-axis labels (dates)
+        # Set x-axis labels based on time unit
         ax.set_xticks([i + group_width/2 for i in x_positions])
-        ax.set_xticklabels([datetime.strptime(d, '%Y-%m-%d').strftime('%m/%d') for d in sorted_dates], rotation=45, ha='right')
+        if time_unit == 'Month':
+            ax.set_xticklabels([datetime.strptime(d, '%Y-%m-%d').strftime('%Y-%m') for d in sorted_dates], rotation=45, ha='right')
+        elif time_unit == 'Week':
+            ax.set_xticklabels([datetime.strptime(d, '%Y-%m-%d').strftime('%m/%d') for d in sorted_dates], rotation=45, ha='right')
+        else:  # Day
+            ax.set_xticklabels([datetime.strptime(d, '%Y-%m-%d').strftime('%m/%d') for d in sorted_dates], rotation=45, ha='right')
         
         # Add area labels as secondary x-axis or annotations
-        # Add subtle grid lines for each day to help separate groups
+        # Add subtle grid lines for each period to help separate groups
         for i in x_positions:
             ax.axvline(x=i - 0.3, color='gray', linestyle='--', alpha=0.2, linewidth=0.5)
         
         # Labels and title
-        ax.set_xlabel('Date → Areas (Test | Source | Docs | YAML)', fontsize=12, fontweight='bold')
+        ax.set_xlabel(f'{time_unit} → Areas (Test | Source | Docs | YAML)', fontsize=12, fontweight='bold')
         ax.set_ylabel('Lines Changed', fontsize=12, fontweight='bold')
-        ax.set_title(f'Lines Changed by Creator and Area - Day-wise ({period})', fontsize=14, fontweight='bold')
+        ax.set_title(f'Lines Changed by Creator and Area - {time_unit}-wise ({period})', fontsize=14, fontweight='bold')
         ax.legend(loc='upper left', fontsize=10)
         ax.grid(True, alpha=0.3, axis='y')
         

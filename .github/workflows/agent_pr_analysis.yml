@@ -1,25 +1,47 @@
 name: Agent PR Analysis
 
-# This workflow analyzes PR check-ins over a specified time period
-# and generates a comprehensive report with categorization and statistics.
-# Can be triggered manually via workflow_dispatch.
-# For automated daily runs, this is now integrated into agent_release_tag_report.yml workflow.
+# This workflow analyzes PR check-ins over specified time periods
+# and generates comprehensive reports with categorization and statistics.
+# 
+# Schedule (all at 11:00 PM IST = 17:30 UTC):
+# - Daily: 1day analysis
+# - Weekly (Sundays): 1week analysis
+# - Monthly (last day of month): 1month analysis
+# - Quarterly (last day of Mar/Jun/Sep/Dec): 3months analysis
+# 
+# For scheduled runs:
+# - Automatically determines which period to analyze based on the date
+# - Daily run: 1day only
+# - Sunday run: 1day + 1week
+# - End of month (if not Sunday): 1day + 1month
+# - End of month (if Sunday): 1day + 1week + 1month
+# - End of quarter (if not Sunday): 1day + 1month + 3months
+# - End of quarter (if Sunday): 1day + 1week + 1month + 3months
+#
+# For manual runs:
+# - Can select a specific period or "all" to analyze all periods
+# - Supports: 1day, 1week, 1month, 3months, 6months, 1year
+# - Manual runs are independent of schedule logic
 
 on:
+  schedule:
+    # Daily at 11PM IST (17:30 UTC) - runs every day for 1day analysis
+    - cron: '30 17 * * *'
   workflow_dispatch:
     inputs:
       period:
-        description: 'Analysis time period'
-        required: true
+        description: 'Analysis time period (select "all" for all periods: 1day, 1week, 1month, 3months, 6months)'
+        required: false
         type: choice
         options:
+          - 'all'
           - '1day'
           - '1week'
           - '1month'
           - '3months'
           - '6months'
           - '1year'
-        default: '1week'
+        default: 'all'
 
 permissions:
   contents: write
@@ -38,117 +60,203 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install requests pytz matplotlib
+          python3 -m pip install --upgrade pip
+          python3 -m pip install requests pytz matplotlib
+
+      - name: Determine Analysis Periods
+        id: determine_periods
+        run: |
+          # Determine which periods to analyze
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            # Manual run - use input or default to all periods
+            if [ "${{ inputs.period }}" != "" ] && [ "${{ inputs.period }}" != "all" ]; then
+              PERIODS="${{ inputs.period }}"
+              echo "Manual run - analyzing single period: $PERIODS"
+            else
+              PERIODS="1day 1week 1month 3months 6months"
+              echo "Manual run - analyzing all periods: $PERIODS"
+            fi
+          else
+            # Scheduled run - determine periods based on date
+            echo "Scheduled run - determining periods based on date..."
+            
+            # Get current date in IST
+            CURRENT_DATE=$(TZ='Asia/Kolkata' date +%Y-%m-%d)
+            DAY_OF_WEEK=$(TZ='Asia/Kolkata' date +%u)  # 1=Monday, 7=Sunday
+            DAY_OF_MONTH=$(TZ='Asia/Kolkata' date +%d)
+            MONTH=$(TZ='Asia/Kolkata' date +%m)
+            
+            # Check if tomorrow is a new month (today is last day of month)
+            TOMORROW=$(TZ='Asia/Kolkata' date -d '+1 day' +%d)
+            IS_LAST_DAY_OF_MONTH=false
+            if [ "$TOMORROW" == "01" ]; then
+              IS_LAST_DAY_OF_MONTH=true
+            fi
+            
+            # Check if this is end of quarter (last day of Mar/Jun/Sep/Dec)
+            IS_END_OF_QUARTER=false
+            if [ "$IS_LAST_DAY_OF_MONTH" == "true" ] && { [ "$MONTH" == "03" ] || [ "$MONTH" == "06" ] || [ "$MONTH" == "09" ] || [ "$MONTH" == "12" ]; }; then
+              IS_END_OF_QUARTER=true
+            fi
+            
+            echo "Current date: $CURRENT_DATE"
+            echo "Day of week: $DAY_OF_WEEK (7=Sunday)"
+            echo "Day of month: $DAY_OF_MONTH"
+            echo "Month: $MONTH"
+            echo "Is last day of month: $IS_LAST_DAY_OF_MONTH"
+            echo "Is end of quarter: $IS_END_OF_QUARTER"
+            
+            # Start with daily analysis (always runs)
+            PERIODS="1day"
+            
+            # Add weekly if it's Sunday
+            if [ "$DAY_OF_WEEK" == "7" ]; then
+              PERIODS="$PERIODS 1week"
+              echo "Sunday detected - adding 1week analysis"
+            fi
+            
+            # Add monthly if it's last day of month
+            if [ "$IS_LAST_DAY_OF_MONTH" == "true" ]; then
+              PERIODS="$PERIODS 1month"
+              echo "Last day of month detected - adding 1month analysis"
+            fi
+            
+            # Add quarterly if it's end of quarter
+            if [ "$IS_END_OF_QUARTER" == "true" ]; then
+              PERIODS="$PERIODS 3months"
+              echo "End of quarter detected - adding 3months analysis"
+            fi
+            
+            echo "Scheduled run - analyzing periods: $PERIODS"
+          fi
+          
+          echo "periods=$PERIODS" >> $GITHUB_OUTPUT
 
       - name: Run PR Analysis
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          # Use input period if provided, otherwise default to 1day for scheduled runs
-          PERIOD="${{ inputs.period || '1day' }}"
-          python .github/scripts/agent_pr_analysis.py \
-            --period "$PERIOD"
+          PERIODS="${{ steps.determine_periods.outputs.periods }}"
+          
+          # Run analysis for each period
+          for PERIOD in $PERIODS; do
+            echo ""
+            echo "=========================================="
+            echo "Analyzing period: $PERIOD"
+            echo "=========================================="
+            python3 .github/scripts/agent_pr_analysis.py \
+              --period "$PERIOD"
+          done
 
       - name: Skip Commit (Reports in Artifacts Only)
         run: |
           echo "PR Analysis reports are available in:"
-          echo "  1. GitHub workflow summary (embedded above)"
+          echo "  1. GitHub workflow summary (embedded above) - organized by period"
           echo "  2. Workflow artifacts (pr-analysis-report)"
           echo ""
           echo "Reports and graphs are NOT committed to repository."
           echo "PNG files and markdown reports are gitignored and only stored in artifacts."
+          echo ""
+          echo "Periods analyzed: ${{ steps.determine_periods.outputs.periods }}"
 
       - name: Display Summary
         run: |
           echo "## PR Analysis Complete" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Period:** ${{ inputs.period || '1day' }}" >> $GITHUB_STEP_SUMMARY
+          
+          PERIODS="${{ steps.determine_periods.outputs.periods }}"
+          
+          echo "**Periods Analyzed:** $PERIODS" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
-          # Find the most recent report file
-          REPORT_FILE=$(ls -t .github/pr_analysis/pr_analysis_*.md | head -1)
-          
-          if [ -f "$REPORT_FILE" ]; then
-            echo "### Report Preview" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
+          # Process each period
+          for PERIOD in $PERIODS; do
+            # Find the most recent report file for this period
+            REPORT_FILE=$(ls -t .github/pr_analysis/pr_analysis_${PERIOD}_*.md 2>/dev/null | head -1)
             
-            # Extract Summary Statistics section only (from start until the first separator after it)
-            awk '/^# PR Analysis - Executive Summary/,/^---$/ {
-              print
-              if (/^---$/) exit
-            }' "$REPORT_FILE" >> $GITHUB_STEP_SUMMARY
-            
-            # Add day-wise details if available (for 1week or more) - moved here to appear after Summary Statistics
-            DAYWISE_FILE=$(ls -t .github/pr_analysis/daywise_details_*.md 2>/dev/null | head -1)
-            if [ -f "$DAYWISE_FILE" ]; then
+            if [ -f "$REPORT_FILE" ]; then
+              echo "---" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "# 📊 Analysis for Period: $PERIOD" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              
+              # Extract Summary Statistics section only (from start until the first separator after it)
+              awk '/^# PR Analysis - Executive Summary/,/^---$/ {
+                print
+                if (/^---$/) exit
+              }' "$REPORT_FILE" >> $GITHUB_STEP_SUMMARY
+              
+              # Add day-wise details if available (for 1week or more) - moved here to appear after Summary Statistics
+              DAYWISE_FILE=$(ls -t .github/pr_analysis/daywise_details_${PERIOD}_*.md 2>/dev/null | head -1)
+              if [ -f "$DAYWISE_FILE" ]; then
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "---" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                cat "$DAYWISE_FILE" >> $GITHUB_STEP_SUMMARY
+              fi
+              
+              # Add graphs if available (for 1week or more) - embed as base64
+              CREATOR_GRAPH=$(ls -t .github/pr_analysis/creator_type_graph_${PERIOD}_*.png 2>/dev/null | head -1)
+              CHANGE_GRAPH=$(ls -t .github/pr_analysis/change_type_graph_${PERIOD}_*.png 2>/dev/null | head -1)
+              AREA_GRAPH=$(ls -t .github/pr_analysis/creator_by_area_graph_${PERIOD}_*.png 2>/dev/null | head -1)
+              LINES_AREA_GRAPH=$(ls -t .github/pr_analysis/lines_by_creator_area_graph_${PERIOD}_*.png 2>/dev/null | head -1)
+              
+              if [ -f "$CREATOR_GRAPH" ] || [ -f "$CHANGE_GRAPH" ] || [ -f "$AREA_GRAPH" ] || [ -f "$LINES_AREA_GRAPH" ]; then
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "---" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "## 📊 Day-wise Analysis Graphs - $PERIOD" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                
+                if [ -f "$CREATOR_GRAPH" ]; then
+                  echo "### Creator Type Distribution (Day-wise)" >> $GITHUB_STEP_SUMMARY
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                  echo "<img src=\"data:image/png;base64,$(base64 -w 0 $CREATOR_GRAPH)\" alt=\"Creator Type Distribution\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                fi
+                
+                if [ -f "$CHANGE_GRAPH" ]; then
+                  echo "### Change Type Distribution (Day-wise)" >> $GITHUB_STEP_SUMMARY
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                  echo "<img src=\"data:image/png;base64,$(base64 -w 0 $CHANGE_GRAPH)\" alt=\"Change Type Distribution\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                fi
+                
+                if [ -f "$AREA_GRAPH" ]; then
+                  echo "### Creator Type by Change Area" >> $GITHUB_STEP_SUMMARY
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                  echo "<img src=\"data:image/png;base64,$(base64 -w 0 $AREA_GRAPH)\" alt=\"Creator by Area\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                fi
+                
+                if [ -f "$LINES_AREA_GRAPH" ]; then
+                  echo "### Lines Changed by Creator and Area (Day-wise)" >> $GITHUB_STEP_SUMMARY
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                  echo "<img src=\"data:image/png;base64,$(base64 -w 0 $LINES_AREA_GRAPH)\" alt=\"Lines Changed by Creator and Area\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                fi
+              fi
+              
+              # Add Executive Summary, Changes Summary, and Detailed PR List sections
               echo "" >> $GITHUB_STEP_SUMMARY
               echo "---" >> $GITHUB_STEP_SUMMARY
               echo "" >> $GITHUB_STEP_SUMMARY
-              cat "$DAYWISE_FILE" >> $GITHUB_STEP_SUMMARY
-            fi
-            
-            # Add graphs if available (for 1week or more) - embed as base64
-            CREATOR_GRAPH=$(ls -t .github/pr_analysis/creator_type_graph_*.png 2>/dev/null | head -1)
-            CHANGE_GRAPH=$(ls -t .github/pr_analysis/change_type_graph_*.png 2>/dev/null | head -1)
-            AREA_GRAPH=$(ls -t .github/pr_analysis/creator_by_area_graph_*.png 2>/dev/null | head -1)
-            LINES_AREA_GRAPH=$(ls -t .github/pr_analysis/lines_by_creator_area_graph_*.png 2>/dev/null | head -1)
-            
-            if [ -f "$CREATOR_GRAPH" ] || [ -f "$CHANGE_GRAPH" ] || [ -f "$AREA_GRAPH" ] || [ -f "$LINES_AREA_GRAPH" ]; then
-              echo "" >> $GITHUB_STEP_SUMMARY
+              
+              # Extract sections from after Summary Statistics separator to end of file
+              # This includes: Executive Summary - All PRs Analyzed, Changes Summary, Detailed PR List
+              awk '/^## Executive Summary - All PRs Analyzed/,0' "$REPORT_FILE" >> $GITHUB_STEP_SUMMARY
+            else
               echo "---" >> $GITHUB_STEP_SUMMARY
               echo "" >> $GITHUB_STEP_SUMMARY
-              echo "## 📊 Day-wise Analysis Graphs" >> $GITHUB_STEP_SUMMARY
+              echo "# 📊 Analysis for Period: $PERIOD" >> $GITHUB_STEP_SUMMARY
               echo "" >> $GITHUB_STEP_SUMMARY
-              
-              if [ -f "$CREATOR_GRAPH" ]; then
-                echo "### Creator Type Distribution (Day-wise)" >> $GITHUB_STEP_SUMMARY
-                echo "" >> $GITHUB_STEP_SUMMARY
-                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $CREATOR_GRAPH)\" alt=\"Creator Type Distribution\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
-                echo "" >> $GITHUB_STEP_SUMMARY
-              fi
-              
-              if [ -f "$CHANGE_GRAPH" ]; then
-                echo "### Change Type Distribution (Day-wise)" >> $GITHUB_STEP_SUMMARY
-                echo "" >> $GITHUB_STEP_SUMMARY
-                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $CHANGE_GRAPH)\" alt=\"Change Type Distribution\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
-                echo "" >> $GITHUB_STEP_SUMMARY
-              fi
-              
-              if [ -f "$AREA_GRAPH" ]; then
-                echo "### Creator Type by Change Area" >> $GITHUB_STEP_SUMMARY
-                echo "" >> $GITHUB_STEP_SUMMARY
-                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $AREA_GRAPH)\" alt=\"Creator by Area\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
-                echo "" >> $GITHUB_STEP_SUMMARY
-              fi
-              
-              if [ -f "$LINES_AREA_GRAPH" ]; then
-                echo "### Lines Changed by Creator and Area (Day-wise)" >> $GITHUB_STEP_SUMMARY
-                echo "" >> $GITHUB_STEP_SUMMARY
-                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $LINES_AREA_GRAPH)\" alt=\"Lines Changed by Creator and Area\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
-                echo "" >> $GITHUB_STEP_SUMMARY
-              fi
+              echo "Report file not found for period: $PERIOD" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
             fi
-            
-            # Add Executive Summary, Changes Summary, and Detailed PR List sections
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "---" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            
-            # Extract sections from after Summary Statistics separator to end of file
-            # This includes: Executive Summary - All PRs Analyzed, Changes Summary, Detailed PR List
-            awk '/^## Executive Summary - All PRs Analyzed/,0' "$REPORT_FILE" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "Report file not found" >> $GITHUB_STEP_SUMMARY
-          fi
+          done
       
       - name: Upload PR Analysis Artifacts
         uses: actions/upload-artifact@v4
