@@ -8,6 +8,9 @@ import json
 import re
 from pathlib import Path
 
+# Import shared L3 CSV utilities
+from l3_csv_utils import parse_build_status, safe_int, is_build_failed
+
 def parse_pr_analysis_report():
     """Extract key information from PR analysis report"""
     pr_files = list(Path('agent_reports/pr_analysis').glob('**/*.md'))
@@ -217,42 +220,58 @@ def parse_l3_daily_results():
     # Try to extract summary info from CSV files
     try:
         import csv
-        for csv_file in csv_files[:10]:  # Show up to 10 targets
+        for csv_file in csv_files[:20]:  # Show up to 20 targets
             try:
                 with open(csv_file, 'r') as f:
                     reader = csv.DictReader(f)
                     rows = list(reader)
                     
-                    target_name = csv_file.stem
-                    num_tests = len(rows)
-                    
-                    # Try to determine pass/fail from common column names
-                    passed = 0
-                    failed = 0
-                    
+                    # Process each row in the CSV (each row is a target summary)
                     for row in rows:
-                        # Check common status column names
-                        status = (row.get('Status', '') or row.get('status', '') or 
-                                row.get('Result', '') or row.get('result', '') or
-                                row.get('RESULT', '')).lower()
+                        target_name = row.get('Target Name', csv_file.stem)
                         
-                        if 'pass' in status or 'success' in status or 'ok' in status:
-                            passed += 1
-                        elif 'fail' in status or 'error' in status:
-                            failed += 1
-                    
-                    if num_tests > 0:
-                        total_tests += num_tests
-                        total_passed += passed
-                        total_failed += failed
+                        # Skip total rows or invalid rows
+                        if 'Total' in target_name or not target_name:
+                            continue
                         
-                        target_results.append({
-                            'Target': target_name,
-                            'Total': num_tests,
-                            'Passed': passed,
-                            'Failed': failed,
-                            'Status': '✅ Pass' if failed == 0 else '❌ Failed'
-                        })
+                        # Read Total and Failed columns using safe_int from shared utils
+                        total = safe_int(row.get('Total', '0'))
+                        failed = safe_int(row.get('Failed', '0'))
+                        
+                        # Calculate passed (new format doesn't have Passed column)
+                        if 'Passed' in row:
+                            # Use the Passed column value if it exists (old format)
+                            passed = safe_int(row.get('Passed', '0'))
+                        else:
+                            # Calculate from Total - Failed (new format)
+                            passed = max(0, total - failed)
+                        
+                        # Parse build status
+                        build_raw = row.get('Build', '-')
+                        build_status = parse_build_status(build_raw)
+                        
+                        # Determine overall status using shared utility
+                        if is_build_failed(build_status):
+                            status = '❌ Build Failed'
+                        elif total == 0:
+                            status = '⚪ Not Run'
+                        elif failed == 0:
+                            status = '✅ Pass'
+                        else:
+                            status = f'⚠️ {failed} Failed'
+                        
+                        if total > 0:
+                            total_tests += total
+                            total_passed += passed
+                            total_failed += failed
+                            
+                            target_results.append({
+                                'Target': target_name,
+                                'Total': total,
+                                'Passed': passed,
+                                'Failed': failed,
+                                'Status': status
+                            })
             except Exception as e:
                 # If CSV parsing fails, just count the file
                 target_name = csv_file.stem

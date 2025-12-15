@@ -34,6 +34,9 @@ from datetime import timezone
 
 import requests
 
+# Import shared L3 CSV utilities
+from l3_csv_utils import parse_build_status, safe_int, is_build_failed
+
 
 # Configuration: Target names that are classified as vSTB
 # Update this list when new vSTB targets are added to the test infrastructure
@@ -370,28 +373,6 @@ def extract_project_and_target(job_name: str) -> Tuple[str, str]:
     return project, target_type
 
 
-def safe_int(value: str, default: int = 0) -> int:
-    """
-    Safely convert a string to an integer, handling non-numeric values.
-    
-    This is needed because older L3 daily reports (before Nov 26, 2025) may contain
-    placeholder strings like '$test_fail' instead of numeric values.
-    
-    Args:
-        value: String value to convert
-        default: Default value if conversion fails
-    
-    Returns:
-        Integer value or default
-    """
-    if not value or value in ['-', 'N/A', 'nan', '']:
-        return default
-    try:
-        return int(value)
-    except (ValueError, TypeError):
-        return default
-
-
 def parse_test_failures_from_csv(csv_data: List[Dict[str, str]]) -> Dict[str, Dict]:
     """
     Parse test-level failure information from CSV data.
@@ -423,7 +404,16 @@ def parse_test_failures_from_csv(csv_data: List[Dict[str, str]]) -> Dict[str, Di
         failure_details = row.get('Failure Details', '')
         
         # Safely parse numeric fields (handles older reports with placeholder strings)
+        total_tests = safe_int(row.get('Total', '0'))
         failed_count = safe_int(row.get('Failed', '0'))
+        
+        # Calculate passed count (new CSV format doesn't have Passed column)
+        # For backward compatibility, check if Passed column exists
+        if 'Passed' in row:
+            passed_count = safe_int(row.get('Passed', '0'))
+        else:
+            # Calculate from Total - Failed
+            passed_count = max(0, total_tests - failed_count)
         
         # Debug: Print failure details for targets with failures
         if failed_count > 0:
@@ -437,14 +427,18 @@ def parse_test_failures_from_csv(csv_data: List[Dict[str, str]]) -> Dict[str, Di
         else:
             failed_tests = []
         
+        # Parse build status from Build column (handles both old and new formats)
+        build_raw = row.get('Build', '-')
+        build_status = parse_build_status(build_raw)
+        
         test_info[target_name] = {
             'project': row.get('Project', ''),
             'target_type': row.get('Target Type', ''),
-            'total': safe_int(row.get('Total', '0')),
-            'passed': safe_int(row.get('Passed', '0')),
+            'total': total_tests,
+            'passed': passed_count,
             'failed': failed_count,
             'failed_tests': failed_tests,
-            'build_status': row.get('Build', '-')
+            'build_status': build_status
         }
     
     return test_info
@@ -659,7 +653,8 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                 failed_count = test_info.get("failed", 0)
                 
                 # Prioritize: Build failure takes precedence
-                if build_status in ["Build failed", "❌", "✗", "❌ Failed"]:
+                # Use shared utility function for consistent failure detection
+                if is_build_failed(build_status):
                     failure_type = "Build"
                     break
                 # Check if tests didn't run (Total=0, Failed=0)
