@@ -40,23 +40,23 @@ public class S1_T1_LiveView extends TestCase implements TimerListener {
     private int currentMaskIndex = 0;
     private boolean firstStreamStarted = false;
 
-    // Array of service masks to tune in order
-    private final int[] serviceMasks = {
+    // Default service masks to tune in order (used if droid.cfg is not available)
+    private final int[] DEFAULT_SERVICE_MASKS = {
         DVBServiceFilter.SVC_TYPE_AVC_SD_DIGITAL_TV_MASK,
         DVBServiceFilter.SVC_TYPE_DIGITAL_RADIO_MASK,
         DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK,
         DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK,
         //DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK, // Skipping HD for now as beIN has few dummy services and tune fails for this mask.
-		//DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK, // Skipping HD for now as beIN has few dummy services and tune fails for this mask.
+        //DVBServiceFilter.SVC_TYPE_AVC_HD_DIGITAL_TV_MASK, // Skipping HD for now as beIN has few dummy services and tune fails for this mask.
         DVBServiceFilter.SVC_TYPE_FM_RADIO_MASK,
         DVBServiceFilter.SVC_TYPE_ALL_MASK
     };
 
-    // Array of service indices for each mask
-    private final int[] serviceIndices = {0, 0, 0, 1, 0, 0};
+    // Default service indices for each mask
+    private final int[] DEFAULT_SERVICE_INDICES = {0, 0, 0, 1, 0, 0};
 
-    // Array of expected service types corresponding to each service mask
-    private final int[] expectedServiceTypes = {
+    // Default expected service types corresponding to each service mask
+    private final int[] DEFAULT_EXPECTED_SERVICE_TYPES = {
         DVBService.SVC_TYPE_AVC_SD_DIGITAL_TV,
         DVBService.SVC_TYPE_DIGITAL_RADIO,
         DVBService.SVC_TYPE_DIGITAL_TV,
@@ -67,8 +67,8 @@ public class S1_T1_LiveView extends TestCase implements TimerListener {
         DVBService.SERVICE_TYPE_UNKNOWN
     };
 
-    // Array of service mask names for logging
-    private final String[] serviceMaskNames = {
+    // Default service mask names for logging
+    private final String[] DEFAULT_SERVICE_MASK_NAMES = {
         "SVC_TYPE_AVC_SD_DIGITAL_TV_MASK",
         "SVC_TYPE_DIGITAL_RADIO_MASK",
         "SVC_TYPE_DIGITAL_TV_MASK",
@@ -79,30 +79,29 @@ public class S1_T1_LiveView extends TestCase implements TimerListener {
         "SVC_TYPE_ALL_MASK"
     };
 
+    // Arrays loaded from droid.cfg or using defaults
+    private int[] serviceMasks;
+    private int[] serviceIndices;
+    private int[] expectedServiceTypes;
+    private String[] serviceMaskNames;
+
     /** The listener. */
     Listener listener = null;
 
     private int homeTransportStreamId = 0;
+
     public boolean init(String sequenceId, TestCaseParam param) {
 	boolean retVal = false;
 
 	TestLog.debug("Inside init");
+
+	// Load configuration from droid.cfg or use defaults
+	loadConfiguration();
+
 	streamManager = StreamManager.getInstance();
 	listener = new Listener();
 	serviceSelector = new ServiceSelector();
 	timerManager = TimerManager.getInstace();
-
-	// Read homeTransportStreamId from droid.cfg
-	try {
-	    DroidConfig drcfg = new DroidConfig();
-	    drcfg.openDroidCfgFile();
-	    homeTransportStreamId = drcfg.getInteger("TRANSPORT_STREAM_ID", "HOME_TS_ID");
-	    drcfg.closeFile();
-	    TestLog.debug("Successfully read HOME_TS_ID from droid.cfg: " + homeTransportStreamId);
-	} catch (Exception e) {
-	    TestLog.debug("Failed to read HOME_TS_ID from droid.cfg " + e.getMessage());
-	    e.printStackTrace();
-	}
 
 	try {
 	    streamManager.registerListener(
@@ -352,6 +351,194 @@ public class S1_T1_LiveView extends TestCase implements TimerListener {
 	if (streamManager != null) {
 	    streamManager = null;
 	}
+    }
+
+    /**
+     * Load configuration from droid.cfg including service masks and transport stream ID.
+     * Falls back to default hardcoded values if configuration is not available or invalid.
+     */
+    private void loadConfiguration() {
+        boolean configLoaded = false;
+        String serviceMasksStr = null;
+        String serviceIndicesStr = null;
+        String expectedServiceTypesStr = null;
+        String serviceMaskNamesStr = null;
+
+        try {
+            DroidConfig drcfg = new DroidConfig();
+            drcfg.openDroidCfgFile();
+
+            // Read homeTransportStreamId from droid.cfg
+            try {
+                homeTransportStreamId = drcfg.getInteger("TRANSPORT_STREAM_ID", "HOME_TS_ID");
+                TestLog.debug("S1_T1_LiveView: Successfully read HOME_TS_ID from droid.cfg: " + homeTransportStreamId);
+            } catch (Exception e) {
+                TestLog.debug("S1_T1_LiveView: Failed to read HOME_TS_ID: " + (e.getMessage() != null ? e.getMessage() : e.toString()));
+                homeTransportStreamId = 0;
+            }
+
+            // Read service configuration strings
+            // Using LV_ prefix to avoid key name conflicts with other sections
+            try {
+                serviceMasksStr = drcfg.getString("LIVE_VIEW_SERVICE_MASKS", "SERVICE_MASKS");
+                serviceIndicesStr = drcfg.getString("LIVE_VIEW_SERVICE_MASKS", "SERVICE_INDICES");
+                expectedServiceTypesStr = drcfg.getString("LIVE_VIEW_SERVICE_MASKS", "EXPECTED_SERVICE_TYPES");
+                serviceMaskNamesStr = drcfg.getString("LIVE_VIEW_SERVICE_MASKS", "SERVICE_MASK_NAMES");
+            } catch (Exception e) {
+                TestLog.debug("S1_T1_LiveView: Failed to read LIVE_VIEW_SERVICE_MASKS configuration: " + (e.getMessage() != null ? e.getMessage() : e.toString()));
+                e.printStackTrace();
+            }
+
+            drcfg.closeFile();
+
+            // Check if all configuration strings were read successfully
+            if (serviceMasksStr != null && serviceIndicesStr != null && 
+                expectedServiceTypesStr != null && serviceMaskNamesStr != null) {
+
+                // Parse arrays with single error handling
+                try {
+                    int[] parsedMasks = parseHexArray(serviceMasksStr);
+                    int[] parsedIndices = parseIntArray(serviceIndicesStr);
+                    int[] parsedTypes = parseIntArray(expectedServiceTypesStr);
+                    String[] parsedNames = parseStringArray(serviceMaskNamesStr);
+
+                    // Validate all arrays have the same length
+                    if (parsedMasks.length == parsedIndices.length &&
+                        parsedMasks.length == parsedTypes.length &&
+                        parsedMasks.length == parsedNames.length &&
+                        parsedMasks.length > 0) {
+
+                        serviceMasks = parsedMasks;
+                        serviceIndices = parsedIndices;
+                        expectedServiceTypes = parsedTypes;
+                        serviceMaskNames = parsedNames;
+                        configLoaded = true;
+
+                        TestLog.debug("S1_T1_LiveView: Successfully loaded " + serviceMasks.length + " service masks from droid.cfg");
+                    } else {
+                        TestLog.debug("S1_T1_LiveView: Configuration arrays have mismatched lengths - using defaults");
+                    }
+                } catch (Exception e) {
+                    TestLog.debug("S1_T1_LiveView: Failed to parse configuration arrays: " + (e.getMessage() != null ? e.getMessage() : e.toString()));
+                    e.printStackTrace();
+                }
+            }
+        } catch (Exception e) {
+            TestLog.debug("S1_T1_LiveView: Failed to load configuration from droid.cfg: " + (e.getMessage() != null ? e.getMessage() : e.toString()));
+            e.printStackTrace();
+        }
+
+        // Fall back to defaults if configuration was not loaded successfully
+        if (!configLoaded) {
+            TestLog.debug("S1_T1_LiveView: Using default hardcoded service configuration");
+            serviceMasks = DEFAULT_SERVICE_MASKS;
+            serviceIndices = DEFAULT_SERVICE_INDICES;
+            expectedServiceTypes = DEFAULT_EXPECTED_SERVICE_TYPES;
+            serviceMaskNames = DEFAULT_SERVICE_MASK_NAMES;
+        }
+    }
+
+    /**
+     * Parse comma-separated hex values (e.g., "0x00000002,0x00000001")
+     */
+    private int[] parseHexArray(String str) {
+	if (str == null || str.trim().length() == 0) {
+	    return new int[0];
+	}
+
+	// Count tokens
+	int count = countTokens(str);
+	int[] result = new int[count];
+	int resultIndex = 0;
+	int startIndex = 0;
+
+	for (int i = 0; i <= str.length(); i++) {
+	    if (i == str.length() || str.charAt(i) == ',') {
+		String token = str.substring(startIndex, i).trim();
+		if (token.length() > 0) {
+		    if (token.startsWith("0x") || token.startsWith("0X")) {
+			String hexPart = token.substring(2);
+			// Use Long.parseLong to handle full 32-bit range including 0xffffffff
+			result[resultIndex] = (int)Long.parseLong(hexPart, 16);
+		    } else {
+			result[resultIndex] = Integer.parseInt(token);
+		    }
+		    resultIndex++;
+		}
+		startIndex = i + 1;
+	    }
+	}
+
+	return result;
+    }
+
+    /**
+     * Parse comma-separated integer values (e.g., "0,0,1,0")
+     */
+    private int[] parseIntArray(String str) {
+	if (str == null || str.trim().length() == 0) {
+	    return new int[0];
+	}
+
+	// Count tokens
+	int count = countTokens(str);
+	int[] result = new int[count];
+	int resultIndex = 0;
+	int startIndex = 0;
+
+	for (int i = 0; i <= str.length(); i++) {
+	    if (i == str.length() || str.charAt(i) == ',') {
+		String token = str.substring(startIndex, i).trim();
+		if (token.length() > 0) {
+		    result[resultIndex] = Integer.parseInt(token);
+		    resultIndex++;
+		}
+		startIndex = i + 1;
+	    }
+	}
+
+	return result;
+    }
+
+    /**
+     * Parse comma-separated string values (e.g., "MASK1,MASK2,MASK3")
+     */
+    private String[] parseStringArray(String str) {
+	if (str == null || str.trim().length() == 0) {
+	    return new String[0];
+	}
+
+	// Count tokens
+	int count = countTokens(str);
+	String[] result = new String[count];
+	int resultIndex = 0;
+	int startIndex = 0;
+
+	for (int i = 0; i <= str.length(); i++) {
+	    if (i == str.length() || str.charAt(i) == ',') {
+		String token = str.substring(startIndex, i).trim();
+		if (token.length() > 0) {
+		    result[resultIndex] = token;
+		    resultIndex++;
+		}
+		startIndex = i + 1;
+	    }
+	}
+
+	    return result;
+    }
+
+    /**
+     * Count number of comma-separated tokens in a string.
+     */
+    private int countTokens(String str) {
+	int count = 1;
+	for (int i = 0; i < str.length(); i++) {
+	    if (str.charAt(i) == ',') {
+		count++;
+	    }
+	}
+	    return count;
     }
 
 }
