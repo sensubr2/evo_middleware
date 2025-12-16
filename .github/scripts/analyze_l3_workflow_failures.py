@@ -40,7 +40,24 @@ from l3_csv_utils import parse_build_status, safe_int, is_build_failed
 
 # Configuration: Target names that are classified as vSTB
 # Update this list when new vSTB targets are added to the test infrastructure
-VSTB_TARGET_NAMES = ["zap", "pvr", "leo", "nova", "phoenix", "panna", "jupiter", "jade"]
+# Tataplay vSTB targets: zap, pvr, leo, nova, phoenix, panna, jupiter, jade
+# Airtel vSTB targets (11): bizskm1_v, bizdim1_v, bizthm1_v, bizmys1_v, bizkb1_v, bizhwb1_v, bizhwb2_v, bizths1_v, bizskb2_v, bizskb1_v, biphb1_v
+VSTB_TARGET_NAMES = [
+    # Tataplay vSTB
+    "zap", "pvr", "leo", "nova", "phoenix", "panna", "jupiter", "jade",
+    # Airtel vSTB (11 targets from L3_airtel_vstb_daily.yml)
+    "bizskm1_v",  # vSTB_Skyworth_Mstar_HEVC
+    "bizdim1_v",  # vSTB_Dixon_MT5711
+    "bizthm1_v",  # vSTB_TCH_MStar_K5SN
+    "bizmys1_v",  # vSTB_MyBox
+    "bizkb1_v",   # vSTB_Kaon_7325
+    "bizhwb1_v",  # vSTB_Huawei_7325
+    "bizhwb2_v",  # vSTB_Huawei_7358
+    "bizths1_v",  # vSTB_TCH_ST7111
+    "bizskb2_v",  # vSTB_Skyworth_BCM73625
+    "bizskb1_v",  # vSTB_Skyworth_7301
+    "biphb1_v"    # vSTB_HomeCast_HDPVR
+]
 
 
 def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days: int = 10, branch: Optional[str] = None) -> Tuple[List[Dict], str, str]:
