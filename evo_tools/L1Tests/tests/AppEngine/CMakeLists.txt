@@ -71,6 +71,7 @@ cmake_minimum_required(VERSION 3.8)
         -DFEATURE_HDSUPPORT
         -DEPGE_NV_MAX_CS_APPLICABLE_PROFILES=10
         -DFEATURE_OPTIMIZED_SERVICE_LIST
+        -DFEATURE_NGBH_SUPPORT
         -DEPGENGINE_CONFIG_STATISTIC_ENGINE)
 
    include_directories(
@@ -118,6 +119,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/HAL/navigator/inc
         ${INC_FILE_OFFSET}/evo_middleware/core/parambag/inc
         ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc
+        ${INC_FILE_OFFSET}/evo_middleware/engine/DynamicLite/include
         ${MOCK_FILE_OFFSET}/AppEngine/
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/
@@ -129,6 +131,7 @@ cmake_minimum_required(VERSION 3.8)
     set(TEST_FILES
         periodicrebootTest.cpp
         commercialiconTest.cpp
+        epgadsTest.cpp
         channelsegmentation/csprofileTest.cpp
         recommendations/owrparserTest.cpp
         ${DVB_SIM_TEST})
@@ -136,6 +139,7 @@ cmake_minimum_required(VERSION 3.8)
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/AppEngine/code/periodicreboot.c
         ${SRC_FILE_OFFSET}/AppEngine/code/commercialicon.c
+        ${SRC_FILE_OFFSET}/AppEngine/code/epgads.c
         ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/csprofile.c
         ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/owrparser.c
         ${DVB_SIM_SOURCE})
@@ -143,6 +147,7 @@ cmake_minimum_required(VERSION 3.8)
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/AppEngine/periodicreboot.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/commercialicon.cpp
+        ${MOCK_FILE_OFFSET}/AppEngine/epgads.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csprofile.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/owrparser.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/si/dvbsim.cpp)

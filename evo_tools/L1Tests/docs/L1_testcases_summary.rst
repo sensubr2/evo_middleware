@@ -15,7 +15,7 @@ The following table provides a quick overview of all components and their test c
    * - Component Name
      - Test Case Count
    * - AppEngine
-     - 133
+     - 177
    * - Core_4_0
      - 164
    * - Data_Provider
@@ -35,7 +35,7 @@ The following table provides a quick overview of all components and their test c
    * - qt_plugins
      - 28
    * - **Total**
-     - **515**
+     - **571**
 
 .. contents::
    :depth: 2
@@ -61,6 +61,9 @@ This section summarizes the test cases implemented in the AppEngine component.
    * - periodicrebootTest.cpp
      - 42
      - This test suite verifies the periodic reboot functionality, including initialization, handler registration, reboot reason handling, AMS integration, NVRAM interaction, and various scenarios related to reboot reasons and system integration.
+   * - epgadsTest.cpp
+     - 44
+     - This test suite validates the EPG Ads module, covering ad acquisition, ad asset retrieval by zone ID and asset ID, asset list management, ad persistence, callback registration, event handling (acquisition and auto ad events), standby mode handling, resolution changes, and splash screen display with comprehensive error handling and success scenarios.
    * - csprofileTest.cpp
      - 9
      - This test suite targets channel segmentation profile generation, covering profile data handling, STB attribute population, profile matching logic, error handling, and NVRAM interaction.
@@ -74,7 +77,7 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 8
      - This test suite targets the OWRParser, covering memory allocation, SE query API interaction, filtering logic, output count management, and resource management.
 
-**Total AppEngine Component Test Cases: 133**
+**Total AppEngine Component Test Cases: 177**
 
 .. _core_4_0_component_l1_testcases_summary:
 
@@ -279,4 +282,4 @@ This section summarizes the test cases implemented in the player component.
 
 Total Test Case Count
 ---------------------
-Total test case count is 515.
+Total test case count is 571.
