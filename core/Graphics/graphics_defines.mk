@@ -822,6 +822,10 @@ ifdef PLATFORM_GRAPHICS_GLIB_MALLOC_USED
 COMPONENT_CC_DEFINES+=GRAPHICS_GLIB_MALLOC_USED
 endif
 
+ifeq ($(GRAPHICS_CANVAS_DUMP), used)
+COMPONENT_CC_DEFINES+=GRAPHICS_CANVAS_DUMP
+endif
+
 ###################
 # End of Makefile #
 ###################

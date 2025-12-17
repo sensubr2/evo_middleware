@@ -96,6 +96,9 @@ extern void OSThreadSetAffinity(int cpus_to_use);
 #include "fps.h"
 FPS compositorFps = { 0 };
 #endif
+#ifdef GRAPHICS_CANVAS_DUMP
+#include "canvasdump.h"
+#endif
 
 #define NUM_STEREO_HALVES 2
 
@@ -943,6 +946,15 @@ static int32_t CdiCompositeSurfacePlaneOnBackbuffer(DavinciCompositorData * comp
                 planeBuffer.buffer.bitmap.numBytesPerLine = surface->pixWidth * surface->bytes_per_pixel;
                 planeBuffer.buffer.bitmap.dimension.width = surface->pixWidth;
                 planeBuffer.buffer.bitmap.dimension.height = surface->pixHeight;
+
+                #ifdef GRAPHICS_CANVAS_DUMP
+                if (ENABLE_FULL_SCREEN_OSD_DUMP)
+                {
+                    CANVAS_DBG(("davinci_compositor CdiCompositeSurfacePlaneOnBackbuffer BLITTER_BUFFER_TYPE_EX_BITMAP surface with mem:0x%X pixWidth:%d pixHeight:%d bytes_per_pixel:%d", planeBuffer.buffer.bitmap.data, surface->pixWidth, surface->pixHeight, surface->bytes_per_pixel));
+                    CanvasDump_writeImageData(planeBuffer.buffer.bitmap.data, (4*surface->pixWidth * surface->pixHeight), surface->pixWidth, surface->pixHeight, "FS");
+                }
+                #endif
+
                 if(outPutSrcRect.width == outPutDestRect.width && outPutSrcRect.height == outPutDestRect.height)
                 {
                     blitOperation = BLITTER_OPERATION_BLEND_AREA;

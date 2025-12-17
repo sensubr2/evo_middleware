@@ -27,6 +27,10 @@
 #include "ucos.h"
 #include "davinciglob.h"
 
+#ifdef GRAPHICS_CANVAS_DUMP
+#include "canvasdump.h"
+#endif
+
 #define FLUSH_LRU (1)
 #define FLUSH_PRIORITY (2)
 #define FLUSH_PRIORITY_LRU (3)
@@ -770,6 +774,11 @@ void DavinciCanvasCache_initPartition(void)
         DBG((CVR_FRQ, MOD_CHE, " DV3 - DavinciCanvasCache_initPartition - totalCacheSize[%d] = %d, \
         count = %d\n",count, f_CanvasCacheCntx.totalCacheSize[count], count));
     }
+#ifdef GRAPHICS_CANVAS_DUMP
+    /* Initialize periodic canvas dump timer */
+    CanvasDump_initPeriodicDumpTimer();
+    CANVAS_DBG(("[CANVAS_CACHE] Periodic canvas dump timer initialization attempted"));
+#endif
     DBG((CVR_API, MOD_CHE, "%s Exited", __FUNCTION__));
 }
 /******************************************************************************
@@ -799,4 +808,11 @@ void DavinciCanvasCache_purgeAllCanvasCachePartition(void)
     daVinciGLOB_OSWrapMutexSemSignal(&(f_CanvasCacheCntx.lock));
 
 }
+
+#ifdef GRAPHICS_CANVAS_DUMP
+void* DavinciCanvasCache_getCanvasCacheCntxPtr(void)
+{
+    return &f_CanvasCacheCntx;
+}
+#endif
 

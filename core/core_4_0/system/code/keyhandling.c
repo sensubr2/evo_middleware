@@ -96,6 +96,10 @@
 #include "safec_mem_lib.h"
 #endif /* ENABLE_SAFEC_LIB_SUPPORT */
 
+#ifdef GRAPHICS_CANVAS_DUMP
+#include "canvasdump.h"
+#endif
+
 /* ULive01952830: Support For Swipe Key Functionality */
 static STATUS HandleSwipeKeyEvent(HDI_SWIPE_KEY_HCI *payload);
 static STATUS HdiSwipeKeySpeedToApiKeySpeed(SPEED_LEVEL hdi_speed, API_GESTURE_SPEED *api_speed);
@@ -5205,6 +5209,15 @@ STATUS KH_HandleKey(ULONG event, void *payload, USHORT payload_size, KEY_ORIGIN 
                 "Key EVENT (0x%x)   key status[%d]",
                 key_event,
                 key_status));
+
+            #ifdef GRAPHICS_CANVAS_DUMP
+            CANVAS_DBG(("key pressed 0x%x", key_event));
+            if ( (ENABLE_KEY_PRESS_DUMP) && (key_event == CANVAS_DUMP_TRIGGER_KEY) && ((((PL_KEY_HCI* )payload)->key_state) == KEY_DOWN))
+            {
+                CANVAS_DBG(("CanvasDump_dumpAllCachedCanvas on Key:%X", key_event));
+                CanvasDump_dumpAllCachedCanvas("KD");
+            }
+            #endif /* GRAPHICS_CANVAS_DUMP */
 
             while(KH_HandleDebugs[indx] != NULL)
             {

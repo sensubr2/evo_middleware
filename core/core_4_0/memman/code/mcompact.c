@@ -38,6 +38,10 @@
 #include "cmm_part.h"
 #include "cmm_stat.h"
 
+#ifdef GRAPHICS_CANVAS_DUMP
+#include "canvasdump.h"
+#endif
+
 /*Local function prototypes*/
 static BOOLEAN FindHoleInPartition(PARTITION_TAG *in_p_tag, BLOCK_LOG **p_down_list, size_t *p_hole_size, size_t request_size);
 static BOOLEAN FindBlockForHoleInPartition(PARTITION_TAG *in_p_tag, BLOCK_LOG **p_up_list, BLOCK_LOG *down_list, size_t hole_size);
@@ -68,6 +72,9 @@ void BackgroundCompactInPartition(PARTITION_TAG *in_p_tag)
     size_t unfrag_memory = 0;
     size_t working_limit = 0;
     BOOLEAN enable_compact = FALSE;
+#ifdef GRAPHICS_CANVAS_DUMP
+    BOOLEAN compaction_done = FALSE;
+#endif
 
     MEM_DIAG_POST_BG_CMPT_PTN_TIME_START();
 
@@ -145,6 +152,9 @@ void BackgroundCompactInPartition(PARTITION_TAG *in_p_tag)
                     (GET_STATE(up_list) == CMM_UNLOCKED)&&
                     (up_list != down_list) )
                 {
+#ifdef GRAPHICS_CANVAS_DUMP
+                    compaction_done = TRUE;
+#endif
                     /*move the block to new destination*/
                     MoveBlockInPartition(in_p_tag, down_list, up_list);
 
@@ -156,6 +166,9 @@ void BackgroundCompactInPartition(PARTITION_TAG *in_p_tag)
                     /*If possible, shuffle 'up_list' block into hole below 'down_list' block  */
                     if( GET_STATE(up_list) == CMM_UNLOCKED )
                     {
+#ifdef GRAPHICS_CANVAS_DUMP
+                        compaction_done = TRUE;
+#endif
                         /*shuffle the block down in memory slightly*/
                         ShuffleBlockInPartition(in_p_tag, down_list);
 
@@ -171,6 +184,13 @@ void BackgroundCompactInPartition(PARTITION_TAG *in_p_tag)
         /*If CMM_EVENTS_OUT_USED defined, output event debug string*/
 #ifdef CMM_EVENTS_OUT_USED
         OutputEvent(COMPENDOK, request_size, 0);
+#endif
+#ifdef GRAPHICS_CANVAS_DUMP
+        if (ENABLE_BACKGROUND_COMPACTION_DUMP && compaction_done)
+        {
+            CANVAS_DBG(("BCP BackgroundCompactInPartition with enable_compact TRUE"));
+            CanvasDump_dumpAllCachedCanvas("BCP");
+        }
 #endif
     }
 
@@ -198,6 +218,10 @@ BOOLEAN CompactInPartition(PARTITION_TAG *in_p_tag, size_t request_size, BLOCK_L
     BOOLEAN found_block;
     size_t hole_size;
     size_t unfrag_memory;
+#ifdef GRAPHICS_CANVAS_DUMP
+    BOOLEAN compaction_done = FALSE;
+#endif
+
 
     MEM_DIAG_POST_CMPT_PTN_TIME_START();
 
@@ -236,7 +260,13 @@ BOOLEAN CompactInPartition(PARTITION_TAG *in_p_tag, size_t request_size, BLOCK_L
 #ifdef CMM_EVENTS_OUT_USED
                 OutputEvent(COMPENDOK, request_size, 0);
 #endif
-
+#ifdef GRAPHICS_CANVAS_DUMP
+                if (ENABLE_FOREGROUND_COMPACTION_DUMP && compaction_done)
+                {
+                    printf("FCP 1 CompactInPartition with do_compaction TRUE \n");
+                    CanvasDump_dumpAllCachedCanvas("FCP");
+                }
+#endif
                 return (TRUE);
             }
 
@@ -254,6 +284,13 @@ BOOLEAN CompactInPartition(PARTITION_TAG *in_p_tag, size_t request_size, BLOCK_L
             }
             else
             {
+#ifdef GRAPHICS_CANVAS_DUMP
+                if (ENABLE_FOREGROUND_COMPACTION_DUMP && compaction_done)
+                {
+                    CANVAS_DBG(("FCP 2 CompactInPartition with do_compaction TRUE"));
+                    CanvasDump_dumpAllCachedCanvas("FCP");
+                }
+#endif
                return (FALSE);
             }
         }
@@ -269,13 +306,23 @@ BOOLEAN CompactInPartition(PARTITION_TAG *in_p_tag, size_t request_size, BLOCK_L
 #ifdef CMM_EVENTS_OUT_USED
             OutputEvent(COMPENDOK, request_size, 0);
 #endif
-
+#ifdef GRAPHICS_CANVAS_DUMP
+            if (ENABLE_FOREGROUND_COMPACTION_DUMP && compaction_done)
+            {
+                CANVAS_DBG(("FCP 3 CompactInPartition with do_compaction TRUE"));
+                CanvasDump_dumpAllCachedCanvas("FCP");
+            }
+#endif
             return (TRUE);
         }
 
         /* If hole exists and compaction is needed then try to move or shuffle block */
         if((p_head->do_compaction == TRUE) && (down_list != p_head->last_used_link))
         {
+#ifdef GRAPHICS_CANVAS_DUMP
+            compaction_done = TRUE;
+#endif
+
             /*Find block to fill hole */
             found_block = FindBlockForHoleInPartition(in_p_tag, &up_list, down_list, hole_size);
 

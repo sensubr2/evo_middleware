@@ -196,6 +196,10 @@ COMPONENT_C_FILES+=$(SOURCE_OFFSET)davinci/code/cdi_iframecache.c
 endif
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)davinci/code/davinci_canvascache.c
 
+ifeq ($(strip $(GRAPHICS_CANVAS_DUMP)), used)
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)Test/FunctionalTest/CanvasDump/canvasdump.c
+endif
+
 ###################
 # End of Makefile #
 ###################
