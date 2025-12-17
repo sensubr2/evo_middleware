@@ -547,6 +547,46 @@ jobs:
           GITHUB_CHECK_NAME: "L4_Bein_Jenkins_IVP_KSTB6150_QML"
         run: python .github/scripts/trigger_jenkins.py
 
+  L4_Bein_C_Sandbox:
+    name: L4_Bein_C_Sandbox
+    runs-on: EngIT
+    needs: [detect_changes]
+    if: |
+      !github.event.pull_request.draft &&
+      !cancelled() &&
+      needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'l1_only' &&
+      needs.detect_changes.outputs.run_mode != 'l3_only'
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      
+      - name: Trigger Bein BCM72180 Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: "IVP_Github_Sandbox_Bein_BCM72180_bnphykb1"
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_CHECK_NAME: "L4_Bein_Sandbox_Jenkins_BCM72180"
+        run: python .github/scripts/trigger_jenkins.py
+
   L4_Astro_C:
     name: L4_Astro_C
     runs-on: EngIT
@@ -587,17 +627,72 @@ jobs:
           GITHUB_CHECK_NAME: "L4_Astro_Jenkins_IVP_QML_DMT6_Centuar"
         run: python .github/scripts/trigger_jenkins.py
 
+  L4_Astro_C_Sandbox:
+    name: L4_Astro_C_Sandbox
+    runs-on: EngIT
+    needs: [detect_changes]
+    if: |
+      !github.event.pull_request.draft &&
+      !cancelled() &&
+      needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'l1_only' &&
+      needs.detect_changes.outputs.run_mode != 'l3_only'
+    permissions:
+      contents: read
+      statuses: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chip: BCM72180
+            job_name: IVP_Github_Sandbox_Astro_BCM72180_aophysb5
+            check_name: L4_Astro_Sandbox_Jenkins_BCM72180
+          - chip: BCM7271
+            job_name: IVP_Github_Sandbox_Astro_BCM7271_aophysb3
+            check_name: L4_Astro_Sandbox_Jenkins_BCM7271
+          - chip: BCM73517
+            job_name: IVP_Github_Sandbox_Astro_BCM73517_aozhykb1
+            check_name: L4_Astro_Sandbox_Jenkins_BCM73517
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      
+      - name: Trigger Astro ${{ matrix.chip }} Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: ${{ matrix.job_name }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_CHECK_NAME: ${{ matrix.check_name }}
+        run: python .github/scripts/trigger_jenkins.py
+
   L4:
     name: L4
     runs-on: EngIT
-    needs: [detect_changes, L4_Tataplay, L4_Bein_C, L4_Astro_C]
+    needs: [detect_changes, L4_Tataplay, L4_Bein_C, L4_Bein_C_Sandbox, L4_Astro_C, L4_Astro_C_Sandbox]
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
       (needs.detect_changes.outputs.run_mode == 'full' && 
        (needs.L4_Tataplay.result == 'success' || needs.L4_Tataplay.result == 'skipped') && 
        (needs.L4_Bein_C.result == 'success' || needs.L4_Bein_C.result == 'skipped') && 
-       (needs.L4_Astro_C.result == 'success' || needs.L4_Astro_C.result == 'skipped'))
+       (needs.L4_Bein_C_Sandbox.result == 'success' || needs.L4_Bein_C_Sandbox.result == 'skipped') && 
+       (needs.L4_Astro_C.result == 'success' || needs.L4_Astro_C.result == 'skipped') && 
+       (needs.L4_Astro_C_Sandbox.result == 'success' || needs.L4_Astro_C_Sandbox.result == 'skipped'))
     steps:
       - name: Auto-cancel pre-check
         run: |
