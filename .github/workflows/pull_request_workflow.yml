@@ -27,6 +27,7 @@ jobs:
       has_code_changes: ${{ steps.filter.outputs.has_code_changes }}
       has_l1_changes: ${{ steps.filter.outputs.has_l1_changes }}
       has_l3_changes: ${{ steps.filter.outputs.has_l3_changes }}
+      test_doc_yml_only: ${{ steps.filter.outputs.test_doc_yml_only }}
       run_mode: ${{ steps.determine_mode.outputs.run_mode }}
     steps:
       - name: Checkout code
@@ -57,11 +58,17 @@ jobs:
           # Check for L1 test changes
           l1_changes=$(grep -E 'evo_tools/L1Tests/' changed_files.txt | wc -l)
           
+          # Check for L2 test changes
+          l2_changes=$(grep -E 'evo_tools/L2Tests/' changed_files.txt | wc -l)
+          
           # Check for L3 test-related changes (including scripts and configs used by L3)
           l3_changes=$(grep -E '(evo_tools/droid|\.github/scripts/(trigger_jenkins|monitor_downstream|generate_summary|parse_daily_run|vstb_test|target_build)\.py|L3.*\.yml)' changed_files.txt | wc -l)
           
           # Check for any code changes (non-yaml, non-docs)
           code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$)' changed_files.txt | wc -l)
+          
+          # Check for non-test code changes (excluding test directories, yaml, and docs)
+          non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/droid/)' changed_files.txt | wc -l)
           
           # Determine if YAML-only changes
           if [ "$yaml_count" -gt 0 ] && [ "$code_changes" -eq 0 ] && [ "$doc_count" -eq 0 ]; then
@@ -75,6 +82,14 @@ jobs:
             echo "docs_only=true" >> $GITHUB_OUTPUT
           else
             echo "docs_only=false" >> $GITHUB_OUTPUT
+          fi
+          
+          # Determine if changes are only test/doc/yml (or combinations)
+          # This means NO non-test code changes
+          if [ "$non_test_code_changes" -eq 0 ]; then
+            echo "test_doc_yml_only=true" >> $GITHUB_OUTPUT
+          else
+            echo "test_doc_yml_only=false" >> $GITHUB_OUTPUT
           fi
           
           # Set other flags
@@ -495,28 +510,24 @@ jobs:
     name: L4_Tataplay
     needs: [detect_changes]
     uses: ./.github/workflows/L4_tataplay.yml
-    # Run L4 tests unless it's YAML-only, L1-only, or L3-only changes
+    # Run L4 tests unless it's test/doc/yml-only changes
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
-      needs.detect_changes.outputs.run_mode != 'skeleton' && 
-      needs.detect_changes.outputs.run_mode != 'l1_only' &&
-      needs.detect_changes.outputs.run_mode != 'l3_only'
+      needs.detect_changes.outputs.test_doc_yml_only == 'false'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
     secrets: inherit
 
-  L4_Bein_C:
-    name: L4_Bein_C
+  L4_Bein_C_Main:
+    name: L4_Bein_C_Main
     runs-on: EngIT
     needs: [detect_changes]
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
-      needs.detect_changes.outputs.run_mode != 'skeleton' && 
-      needs.detect_changes.outputs.run_mode != 'l1_only' &&
-      needs.detect_changes.outputs.run_mode != 'l3_only'
+      needs.detect_changes.outputs.test_doc_yml_only == 'false'
     permissions:
       contents: read
       statuses: write
@@ -554,9 +565,7 @@ jobs:
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
-      needs.detect_changes.outputs.run_mode != 'skeleton' && 
-      needs.detect_changes.outputs.run_mode != 'l1_only' &&
-      needs.detect_changes.outputs.run_mode != 'l3_only'
+      needs.detect_changes.outputs.test_doc_yml_only == 'false'
     permissions:
       contents: read
       statuses: write
@@ -587,16 +596,50 @@ jobs:
           GITHUB_CHECK_NAME: "L4_Bein_Sandbox_Jenkins_BCM72180"
         run: python .github/scripts/trigger_jenkins.py
 
-  L4_Astro_C:
-    name: L4_Astro_C
+  L4_Bein_C:
+    name: L4_Bein_C
+    runs-on: EngIT
+    needs: [detect_changes, L4_Bein_C_Main, L4_Bein_C_Sandbox]
+    if: |
+      !github.event.pull_request.draft &&
+      !cancelled() &&
+      needs.detect_changes.outputs.test_doc_yml_only == 'false'
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      
+      - name: Check Dependent Jobs Status
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+          GROUP_NAME: ${{ github.job }}
+        run: |
+          python3 -c '
+          import json, sys, os
+          group_name = os.environ["GROUP_NAME"]
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          
+          # Check if all Bein jobs passed or were skipped
+          bein_jobs = {k: v for k, v in needs_context.items() if k.startswith("L4_Bein_C")}
+          failed_jobs = [j for j, d in bein_jobs.items() if d.get("result") not in ("success", "skipped")]
+          
+          if not failed_jobs:
+              print(f"All Bein jobs in group ''{group_name}'' passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"Failures in group ''{group_name}'': {failed_jobs}")
+              sys.exit(1)
+          '
+
+  L4_Astro_C_Main:
+    name: L4_Astro_C_Main
     runs-on: EngIT
     needs: [detect_changes]
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
-      needs.detect_changes.outputs.run_mode != 'skeleton' && 
-      needs.detect_changes.outputs.run_mode != 'l1_only' &&
-      needs.detect_changes.outputs.run_mode != 'l3_only'
+      needs.detect_changes.outputs.test_doc_yml_only == 'false'
     permissions:
       contents: read
       statuses: write
@@ -634,9 +677,7 @@ jobs:
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
-      needs.detect_changes.outputs.run_mode != 'skeleton' && 
-      needs.detect_changes.outputs.run_mode != 'l1_only' &&
-      needs.detect_changes.outputs.run_mode != 'l3_only'
+      needs.detect_changes.outputs.test_doc_yml_only == 'false'
     permissions:
       contents: read
       statuses: write
@@ -680,19 +721,53 @@ jobs:
           GITHUB_CHECK_NAME: ${{ matrix.check_name }}
         run: python .github/scripts/trigger_jenkins.py
 
-  L4:
-    name: L4
+  L4_Astro_C:
+    name: L4_Astro_C
     runs-on: EngIT
-    needs: [detect_changes, L4_Tataplay, L4_Bein_C, L4_Bein_C_Sandbox, L4_Astro_C, L4_Astro_C_Sandbox]
+    needs: [detect_changes, L4_Astro_C_Main, L4_Astro_C_Sandbox]
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
-      (needs.detect_changes.outputs.run_mode == 'full' && 
-       (needs.L4_Tataplay.result == 'success' || needs.L4_Tataplay.result == 'skipped') && 
-       (needs.L4_Bein_C.result == 'success' || needs.L4_Bein_C.result == 'skipped') && 
-       (needs.L4_Bein_C_Sandbox.result == 'success' || needs.L4_Bein_C_Sandbox.result == 'skipped') && 
-       (needs.L4_Astro_C.result == 'success' || needs.L4_Astro_C.result == 'skipped') && 
-       (needs.L4_Astro_C_Sandbox.result == 'success' || needs.L4_Astro_C_Sandbox.result == 'skipped'))
+      needs.detect_changes.outputs.test_doc_yml_only == 'false'
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      
+      - name: Check Dependent Jobs Status
+        env:
+          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
+          GROUP_NAME: ${{ github.job }}
+        run: |
+          python3 -c '
+          import json, sys, os
+          group_name = os.environ["GROUP_NAME"]
+          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
+          
+          # Check if all Astro jobs passed or were skipped
+          astro_jobs = {k: v for k, v in needs_context.items() if k.startswith("L4_Astro_C")}
+          failed_jobs = [j for j, d in astro_jobs.items() if d.get("result") not in ("success", "skipped")]
+          
+          if not failed_jobs:
+              print(f"All Astro jobs in group ''{group_name}'' passed successfully.")
+              sys.exit(0)
+          else:
+              print(f"Failures in group ''{group_name}'': {failed_jobs}")
+              sys.exit(1)
+          '
+
+  L4:
+    name: L4
+    runs-on: EngIT
+    needs: [detect_changes, L4_Tataplay, L4_Bein_C, L4_Astro_C]
+    if: |
+      !github.event.pull_request.draft &&
+      !cancelled() &&
+      needs.detect_changes.outputs.test_doc_yml_only == 'false' &&
+      (needs.L4_Tataplay.result == 'success' || needs.L4_Tataplay.result == 'skipped') && 
+      (needs.L4_Bein_C.result == 'success' || needs.L4_Bein_C.result == 'skipped') && 
+      (needs.L4_Astro_C.result == 'success' || needs.L4_Astro_C.result == 'skipped')
     steps:
       - name: Auto-cancel pre-check
         run: |
@@ -713,8 +788,8 @@ jobs:
       - name: Check if L4 was skipped
         id: check_skip
         run: |
-          if [ "${{ needs.detect_changes.outputs.run_mode }}" = "skeleton" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l1_only" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l3_only" ]; then
-            echo "L4 tests skipped due to ${{ needs.detect_changes.outputs.run_mode }} run mode"
+          if [ "${{ needs.detect_changes.outputs.test_doc_yml_only }}" = "true" ]; then
+            echo "L4 tests skipped due to test/doc/yml-only changes"
             echo "skipped=true" >> $GITHUB_OUTPUT
           else
             echo "skipped=false" >> $GITHUB_OUTPUT
@@ -725,7 +800,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          RUN_MODE: ${{ needs.detect_changes.outputs.run_mode }}
         run: |
           # Generate skip message
           cat > /tmp/l4_skip_message.md <<'SKIP_MSG'
@@ -733,9 +807,7 @@ jobs:
           
           ⏭️ **L4 tests were skipped**
           
-          L4 tests are not run for `${{ needs.detect_changes.outputs.run_mode }}` changes. L4 tests run only when there are code changes that affect the middleware functionality.
-          
-          **Run Mode:** `${{ needs.detect_changes.outputs.run_mode }}`
+          L4 tests are not run for test-only, documentation-only, workflow-only changes, or combinations of these. L4 tests run only when there are code changes that affect the middleware functionality.
           SKIP_MSG
           
           # Post skip message to GitHub Step Summary
