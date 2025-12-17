@@ -300,8 +300,6 @@ jobs:
           Project,Target Type,Target Name,Build,Test,Total,Failed,Fail %,Failure Details
           CSV_HEADER
           
-          # Helper function to format duration from milliseconds to HH:MM:SS
-          format_duration() {
           # Process the result file we just created
           if [ -f "$FILE_PATH/result_${{ matrix.name }}.csv" ]; then
             # Helper function to format duration from seconds to HH:MM

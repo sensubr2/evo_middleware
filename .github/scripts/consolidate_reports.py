@@ -179,6 +179,13 @@ def main(artifacts_dir):
                 f"{data['Failed']} |")
         markdown_lines.append(line)
     
+    # Add Total row
+    total_targets = sum(data['targets'] for data in agg_by_project.values())
+    total_emoji = get_status_emoji(pass_pct, grand_total['Total'])
+    total_line = (f"| {total_emoji} **Total** | {pass_pct}% | {total_targets} | {grand_total['Total']} | "
+                  f"{grand_total['Failed']} |")
+    markdown_lines.append(total_line)
+    
     markdown_lines.append("")
 
     # --- Generate Summary by Target Type with Project breakdown ---
