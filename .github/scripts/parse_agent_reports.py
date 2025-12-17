@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """
 Parse agent report artifacts and generate HTML summary sections
+
+Note: The 'html' module is imported locally in parse_l3_daily_results() function
+to avoid naming conflict with the 'html' variable used throughout this file
+for building HTML output strings.
 """
 
 import os
 import json
 import re
+import sys
 from pathlib import Path
 
 # Import shared L3 CSV utilities
@@ -160,9 +165,47 @@ def parse_doc_verification_report():
 
 def parse_l3_failure_report():
     """Extract key information from L3 failure analysis"""
+    # Check for status file first (indicates L3 failure analysis not available)
+    status_file = Path('agent_reports/l3_report/l3_status.txt')
+    
+    if status_file.exists():
+        try:
+            with open(status_file, 'r') as f:
+                status_content = f.read()
+            
+            # Escape HTML to prevent XSS vulnerabilities
+            import html as html_escape
+            escaped_content = html_escape.escape(status_content)
+            
+            html = '<div class="workflow-item">'
+            html += '<p><strong>Workflow:</strong> agent_evpl3_reportcheck</p>'
+            html += '<h4 style="color: #f39c12;">⚠️ L3 Failure Analysis Not Available</h4>'
+            html += '<div style="background: #fff3cd; border: 1px solid #ffc107; padding: 15px; border-radius: 5px; margin: 10px 0;">'
+            html += '<pre style="margin: 0; white-space: pre-wrap; font-family: monospace;">'
+            html += escaped_content
+            html += '</pre>'
+            html += '</div>'
+            html += '<p><em>L3 failure analysis will be available after the scheduled overnight run completes.</em></p>'
+            html += '</div>'
+            return html
+        except Exception as e:
+            # Log error and fall through to check for actual results
+            print(f"Warning: Failed to read L3 failure analysis status file: {e}", file=sys.stderr)
+    
+    # Look for markdown reports
     l3_files = list(Path('agent_reports/l3_report').glob('**/l3_failure_report_*.md'))
     if not l3_files:
-        return "<p>No L3 failure analysis report found</p>"
+        html = '<div class="workflow-item">'
+        html += '<p><strong>Workflow:</strong> agent_evpl3_reportcheck</p>'
+        html += '<h4 style="color: #e74c3c;">❌ No L3 Failure Analysis Results</h4>'
+        html += '<p>No L3 failure analysis report found. This may indicate:</p>'
+        html += '<ul>'
+        html += '<li>agent_evpl3_reportcheck workflow has not run yet</li>'
+        html += '<li>agent_evpl3_reportcheck workflow failed before generating artifacts</li>'
+        html += '<li>Artifacts expired or were not uploaded</li>'
+        html += '</ul>'
+        html += '</div>'
+        return html
     
     report_file = max(l3_files, key=os.path.getmtime)
     
@@ -201,12 +244,49 @@ def parse_l3_failure_report():
 
 def parse_l3_daily_results():
     """Extract key information from L3 daily run results"""
+    # Check for status file first (indicates L3 results not available)
+    status_file = Path('agent_reports/l3_daily/l3_status.txt')
+    
+    if status_file.exists():
+        try:
+            with open(status_file, 'r') as f:
+                status_content = f.read()
+            
+            # Escape HTML to prevent XSS vulnerabilities
+            import html as html_escape
+            escaped_content = html_escape.escape(status_content)
+            
+            html = '<div class="workflow-item">'
+            html += '<p><strong>Workflow:</strong> L3_DailyRun</p>'
+            html += '<h4 style="color: #f39c12;">⚠️ L3 Daily Test Results Not Available</h4>'
+            html += '<div style="background: #fff3cd; border: 1px solid #ffc107; padding: 15px; border-radius: 5px; margin: 10px 0;">'
+            html += '<pre style="margin: 0; white-space: pre-wrap; font-family: monospace;">'
+            html += escaped_content
+            html += '</pre>'
+            html += '</div>'
+            html += '<p><em>L3 test results will be available after the scheduled overnight run completes.</em></p>'
+            html += '</div>'
+            return html
+        except Exception as e:
+            # Log error and fall through to check for actual results
+            print(f"Warning: Failed to read L3 status file: {e}", file=sys.stderr)
+    
     # Look for CSV summaries and markdown reports
     csv_files = list(Path('agent_reports/l3_daily').glob('**/*.csv'))
     md_files = list(Path('agent_reports/l3_daily').glob('**/*.md'))
     
     if not csv_files and not md_files:
-        return "<p>No L3 daily test results found</p>"
+        html = '<div class="workflow-item">'
+        html += '<p><strong>Workflow:</strong> L3_DailyRun</p>'
+        html += '<h4 style="color: #e74c3c;">❌ No L3 Daily Test Results</h4>'
+        html += '<p>No L3 daily test results found. This may indicate:</p>'
+        html += '<ul>'
+        html += '<li>L3_DailyRun workflow has not run yet</li>'
+        html += '<li>L3_DailyRun workflow failed before generating artifacts</li>'
+        html += '<li>Artifacts expired or were not uploaded</li>'
+        html += '</ul>'
+        html += '</div>'
+        return html
     
     html = '<div class="workflow-item">'
     html += '<p><strong>Workflow:</strong> L3_DailyRun</p>'

@@ -95,7 +95,10 @@ jobs:
             echo "Using daily tag: $TAG_NAME"
             
             # Verify the tag exists (should have been created by Agent Create Release Tag)
-            if ! gh api "/repos/${{ github.repository }}/git/refs/tags/$TAG_NAME" >/dev/null 2>&1; then
+            if ! curl -s -H "Authorization: token ${GH_TOKEN}" \
+                      -H "Accept: application/vnd.github+json" \
+                      -H "X-GitHub-Api-Version: 2022-11-28" \
+                      "https://api.github.com/repos/${{ github.repository }}/git/refs/tags/$TAG_NAME" >/dev/null 2>&1; then
               echo "⚠️ Warning: Tag $TAG_NAME does not exist yet"
               echo "Expected to be created by Agent Create Release Tag workflow"
             else
@@ -131,24 +134,89 @@ jobs:
           get_latest_master_run() {
             WORKFLOW_NAME=$1
             # Get default branch (typically master or main)
-            DEFAULT_BRANCH=$(gh api "/repos/${{ github.repository }}" --jq '.default_branch' 2>/dev/null || echo "master")
-            gh api \
+            DEFAULT_BRANCH=$(curl -s -H "Authorization: token ${GH_TOKEN}" \
               -H "Accept: application/vnd.github+json" \
               -H "X-GitHub-Api-Version: 2022-11-28" \
-              "/repos/${{ github.repository }}/actions/workflows/${WORKFLOW_NAME}/runs?branch=${DEFAULT_BRANCH}&status=completed&per_page=10" \
-              --jq '[.workflow_runs[] | select(.conclusion == "success")] | sort_by(.created_at) | reverse | .[0].id' 2>/dev/null || echo ""
+              "https://api.github.com/repos/${{ github.repository }}" | jq -r '.default_branch // "master"')
+            echo "  Querying workflow: $WORKFLOW_NAME on branch: $DEFAULT_BRANCH" >&2
+            
+            # Get more results to ensure we find recent runs (increased from 10 to 50)
+            # Query without branch filter to get all runs, then filter in jq
+            API_RESPONSE=$(curl -s -H "Authorization: token ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/${{ github.repository}}/actions/workflows/${WORKFLOW_NAME}/runs?status=completed&per_page=50")
+            
+            if [ $? -ne 0 ] || [ -z "$API_RESPONSE" ]; then
+              echo "  API error querying $WORKFLOW_NAME" >&2
+              echo ""
+              return
+            fi
+            
+            # Filter for master branch and successful conclusions
+            RUN_ID=$(echo "$API_RESPONSE" | jq -r "[.workflow_runs[] | select(.head_branch == \"${DEFAULT_BRANCH}\" and .conclusion == \"success\")] | sort_by(.created_at) | reverse | .[0].id // empty")
+            
+            # Handle null or empty result
+            if [ -z "$RUN_ID" ]; then
+              echo "  No successful runs found for $WORKFLOW_NAME on branch $DEFAULT_BRANCH" >&2
+              echo ""
+            else
+              echo "  Found run ID: $RUN_ID" >&2
+              echo "$RUN_ID"
+            fi
           }
           
-          # Get L3 run ID (still collected from overnight run)
-          L3_RUN_ID=$(get_latest_run "L3_DailyRun.yml")
+          # Function to get the latest completed run ID (success or failure) for a workflow from default branch
+          # This is useful for workflows that produce artifacts even when they fail
+          get_latest_completed_master_run() {
+            WORKFLOW_NAME=$1
+            # Get default branch (typically master or main)
+            DEFAULT_BRANCH=$(curl -s -H "Authorization: token ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/${{ github.repository }}" | jq -r '.default_branch // "master"')
+            echo "  Querying workflow: $WORKFLOW_NAME on branch: $DEFAULT_BRANCH" >&2
+            
+            # Get more results to ensure we find recent runs (increased from 10 to 50)
+            # Query without branch filter to get all runs, then filter in jq
+            API_RESPONSE=$(curl -s -H "Authorization: token ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/${WORKFLOW_NAME}/runs?status=completed&per_page=50")
+            
+            if [ $? -ne 0 ] || [ -z "$API_RESPONSE" ]; then
+              echo "  API error querying $WORKFLOW_NAME" >&2
+              echo ""
+              return
+            fi
+            
+            # Filter for master branch and success/failure conclusions
+            RUN_ID=$(echo "$API_RESPONSE" | jq -r "[.workflow_runs[] | select(.head_branch == \"${DEFAULT_BRANCH}\" and (.conclusion == \"success\" or .conclusion == \"failure\"))] | sort_by(.created_at) | reverse | .[0].id // empty")
+            
+            # Handle null or empty result
+            if [ -z "$RUN_ID" ]; then
+              echo "  No completed runs found for $WORKFLOW_NAME on branch $DEFAULT_BRANCH" >&2
+              echo ""
+            else
+              echo "  Found run ID: $RUN_ID" >&2
+              echo "$RUN_ID"
+            fi
+          }
+          
+          # Get L3 run ID from master branch (scheduled overnight runs)
+          # Use get_latest_completed_master_run because L3 may fail but still produce artifacts
+          echo "Collecting L3_DailyRun workflow run ID..."
+          L3_RUN_ID=$(get_latest_completed_master_run "L3_DailyRun.yml")
           
           # Get L3 Report Run ID from master branch (scheduled overnight runs)
           # This ensures we pick up the most recent successful overnight run regardless of current branch
+          echo "Collecting agent_evpl3_reportcheck workflow run ID..."
           L3_REPORT_RUN_ID=$(get_latest_master_run "agent_evpl3_reportcheck.yml")
           
+          echo ""
           echo "Found workflow run IDs:"
-          echo "  L3_DailyRun: $L3_RUN_ID"
-          echo "  agent_evpl3_reportcheck: $L3_REPORT_RUN_ID"
+          echo "  L3_DailyRun: ${L3_RUN_ID:-<empty>}"
+          echo "  agent_evpl3_reportcheck: ${L3_REPORT_RUN_ID:-<empty>}"
           
           # Save run IDs to outputs
           echo "l3_run_id=$L3_RUN_ID" >> $GITHUB_OUTPUT
@@ -545,27 +613,62 @@ jobs:
           mkdir -p agent_reports/l3_daily
           
           L3_RUN_ID="${{ needs.collect_workflow_info.outputs.l3_run_id }}"
+          IS_DEV_BRANCH="${{ needs.collect_workflow_info.outputs.is_dev_branch }}"
           
           if [ -z "$L3_RUN_ID" ] || [ "$L3_RUN_ID" = "null" ] || [ "$L3_RUN_ID" = "" ]; then
             echo "⚠️ No L3 Daily Run ID available, skipping artifact download"
-            echo "This is expected for dev branch runs or if L3 hasn't run yet"
+            
+            # Create status file to indicate why L3 results are not available
+            if [ "$IS_DEV_BRANCH" = "true" ]; then
+              echo "This is expected for dev/feature branch runs" > agent_reports/l3_daily/l3_status.txt
+              echo "" >> agent_reports/l3_daily/l3_status.txt
+              echo "Status: Dev branch - L3 tests not run" >> agent_reports/l3_daily/l3_status.txt
+              echo "Reason: Dev/feature branch validation mode" >> agent_reports/l3_daily/l3_status.txt
+              echo "" >> agent_reports/l3_daily/l3_status.txt
+              echo "💡 For faster validation on dev branches:" >> agent_reports/l3_daily/l3_status.txt
+              echo "   - This workflow validates agent changes without running full L3 tests" >> agent_reports/l3_daily/l3_status.txt
+              echo "   - To test L3 functionality, manually trigger the L3_DailyRun workflow" >> agent_reports/l3_daily/l3_status.txt
+              echo "   - Scheduled L3 tests run only on master branch at 11:30 PM IST" >> agent_reports/l3_daily/l3_status.txt
+            else
+              echo "This is expected if L3_DailyRun hasn't completed yet or failed to run" > agent_reports/l3_daily/l3_status.txt
+              echo "" >> agent_reports/l3_daily/l3_status.txt
+              echo "Status: L3 Daily Run not available" >> agent_reports/l3_daily/l3_status.txt
+              echo "Expected time: L3_DailyRun scheduled at 11:30 PM IST (18:00 UTC)" >> agent_reports/l3_daily/l3_status.txt
+              echo "This report runs at: 6:00 AM IST (00:30 UTC)" >> agent_reports/l3_daily/l3_status.txt
+              echo "" >> agent_reports/l3_daily/l3_status.txt
+              echo "💡 To manually check L3 test results:" >> agent_reports/l3_daily/l3_status.txt
+              echo "   - Wait for the scheduled L3_DailyRun to complete" >> agent_reports/l3_daily/l3_status.txt
+              echo "   - Or manually trigger the L3_DailyRun workflow" >> agent_reports/l3_daily/l3_status.txt
+            fi
+            
+            echo "Created status file for missing L3 results"
             exit 0
           fi
           
           echo "Downloading artifacts for L3_DailyRun (Run ID: $L3_RUN_ID)"
           
           # List artifacts for this run
-          ARTIFACTS=$(gh api "/repos/${{ github.repository }}/actions/runs/$L3_RUN_ID/artifacts" --jq '.artifacts[] | "\(.id):\(.name)"')
+          ARTIFACTS=$(curl -s -H "Authorization: token ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/runs/$L3_RUN_ID/artifacts" | \
+            jq -r '.artifacts[] | "\(.id):\(.name)"')
           
           if [ -z "$ARTIFACTS" ]; then
             echo "No artifacts found for L3_DailyRun"
+            echo "Status: L3 Daily Run completed but no artifacts available" > agent_reports/l3_daily/l3_status.txt
+            echo "Run ID: $L3_RUN_ID" >> agent_reports/l3_daily/l3_status.txt
             exit 0
           fi
           
           # Download each artifact
           echo "$ARTIFACTS" | while IFS=: read -r ARTIFACT_ID ARTIFACT_NAME; do
             echo "  Downloading artifact: $ARTIFACT_NAME (ID: $ARTIFACT_ID)"
-            gh api "/repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID/zip" > "agent_reports/l3_daily/${ARTIFACT_NAME}.zip" || true
+            curl -s -L -H "Authorization: token ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID/zip" \
+              > "agent_reports/l3_daily/${ARTIFACT_NAME}.zip" || true
             
             # Extract if it's a zip file
             if [ -f "agent_reports/l3_daily/${ARTIFACT_NAME}.zip" ]; then
@@ -582,14 +685,36 @@ jobs:
           echo "## 🧪 L3 Daily Run Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
+          # Check if we have a status file (indicating L3 results not available)
+          if [ -f "agent_reports/l3_daily/l3_status.txt" ]; then
+            echo "### ⚠️ L3 Daily Test Results Not Available" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            cat agent_reports/l3_daily/l3_status.txt >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "**What this means:**" >> $GITHUB_STEP_SUMMARY
+            echo "- The overnight L3 test run has not completed or no artifacts were produced" >> $GITHUB_STEP_SUMMARY
+            echo "- For scheduled runs: This is expected if the workflow runs before L3_DailyRun completes" >> $GITHUB_STEP_SUMMARY
+            echo "- For dev branches: L3 tests are not automatically run on feature/dev branches" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
           # Check if we have CSV files to generate consolidated summary
-          if [ -n "$(ls -A agent_reports/l3_daily/*.csv 2>/dev/null)" ]; then
+          elif [ -n "$(ls -A agent_reports/l3_daily/*.csv 2>/dev/null)" ]; then
             # Generate the consolidated summary using the same script as L3_DailyRun
             python3 .github/scripts/consolidate_reports.py agent_reports/l3_daily >> $GITHUB_STEP_SUMMARY
           elif [ -n "$(ls -A agent_reports/l3_daily/*.md 2>/dev/null)" ]; then
+            echo "### ✅ L3 Daily Run Completed" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
             echo "L3 Daily Run results available in artifacts" >> $GITHUB_STEP_SUMMARY
           else
+            echo "### ❌ No L3 Daily Run Results" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
             echo "No L3 Daily Run results found" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "**Possible reasons:**" >> $GITHUB_STEP_SUMMARY
+            echo "- L3_DailyRun workflow has not run yet" >> $GITHUB_STEP_SUMMARY
+            echo "- L3_DailyRun workflow failed before generating artifacts" >> $GITHUB_STEP_SUMMARY
+            echo "- Artifacts expired or were not uploaded" >> $GITHUB_STEP_SUMMARY
           fi
       
       - name: Upload L3 Daily artifacts
@@ -624,17 +749,45 @@ jobs:
           mkdir -p agent_reports/l3_report
           
           L3_REPORT_RUN_ID="${{ needs.collect_workflow_info.outputs.l3_report_run_id }}"
+          IS_DEV_BRANCH="${{ needs.collect_workflow_info.outputs.is_dev_branch }}"
           
           if [ -z "$L3_REPORT_RUN_ID" ] || [ "$L3_REPORT_RUN_ID" = "null" ] || [ "$L3_REPORT_RUN_ID" = "" ]; then
             echo "⚠️ No L3 Report Run ID available, skipping artifact download"
-            echo "This is expected for dev branch runs or if L3 report hasn't run yet"
+            
+            # Create status file to indicate why L3 failure analysis is not available
+            if [ "$IS_DEV_BRANCH" = "true" ]; then
+              echo "This is expected for dev/feature branch runs" > agent_reports/l3_report/l3_status.txt
+              echo "" >> agent_reports/l3_report/l3_status.txt
+              echo "Status: Dev branch - L3 failure analysis not run" >> agent_reports/l3_report/l3_status.txt
+              echo "Reason: Dev/feature branch validation mode" >> agent_reports/l3_report/l3_status.txt
+              echo "" >> agent_reports/l3_report/l3_status.txt
+              echo "💡 L3 Failure Trend Analysis runs only on master branch" >> agent_reports/l3_report/l3_status.txt
+              echo "   - Scheduled to run at 4:30 AM IST (23:00 UTC)" >> agent_reports/l3_report/l3_status.txt
+              echo "   - Analyzes L3 test failures over a 6-day period" >> agent_reports/l3_report/l3_status.txt
+            else
+              echo "This is expected if agent_evpl3_reportcheck hasn't completed yet or failed to run" > agent_reports/l3_report/l3_status.txt
+              echo "" >> agent_reports/l3_report/l3_status.txt
+              echo "Status: L3 Failure Analysis not available" >> agent_reports/l3_report/l3_status.txt
+              echo "Expected time: agent_evpl3_reportcheck scheduled at 4:30 AM IST (23:00 UTC)" >> agent_reports/l3_report/l3_status.txt
+              echo "This report runs at: 6:00 AM IST (00:30 UTC)" >> agent_reports/l3_report/l3_status.txt
+              echo "" >> agent_reports/l3_report/l3_status.txt
+              echo "💡 To check L3 failure analysis:" >> agent_reports/l3_report/l3_status.txt
+              echo "   - Wait for the scheduled agent_evpl3_reportcheck to complete" >> agent_reports/l3_report/l3_status.txt
+              echo "   - Or manually trigger the agent_evpl3_reportcheck workflow" >> agent_reports/l3_report/l3_status.txt
+            fi
+            
+            echo "Created status file for missing L3 failure analysis"
             exit 0
           fi
           
           echo "Downloading artifacts for agent_evpl3_reportcheck (Run ID: $L3_REPORT_RUN_ID)"
           
           # List artifacts for this run
-          ARTIFACTS=$(gh api "/repos/${{ github.repository }}/actions/runs/$L3_REPORT_RUN_ID/artifacts" --jq '.artifacts[] | "\(.id):\(.name)"')
+          ARTIFACTS=$(curl -s -H "Authorization: token ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/runs/$L3_REPORT_RUN_ID/artifacts" | \
+            jq -r '.artifacts[] | "\(.id):\(.name)"')
           
           if [ -z "$ARTIFACTS" ]; then
             echo "No artifacts found for agent_evpl3_reportcheck"
@@ -644,7 +797,11 @@ jobs:
           # Download each artifact
           echo "$ARTIFACTS" | while IFS=: read -r ARTIFACT_ID ARTIFACT_NAME; do
             echo "  Downloading artifact: $ARTIFACT_NAME (ID: $ARTIFACT_ID)"
-            gh api "/repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID/zip" > "agent_reports/l3_report/${ARTIFACT_NAME}.zip" || true
+            curl -s -L -H "Authorization: token ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID/zip" \
+              > "agent_reports/l3_report/${ARTIFACT_NAME}.zip" || true
             
             # Extract if it's a zip file
             if [ -f "agent_reports/l3_report/${ARTIFACT_NAME}.zip" ]; then
@@ -661,7 +818,20 @@ jobs:
           echo "## 📈 L3 Failure Trend Analysis Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
-          if [ -n "$(ls -A agent_reports/l3_report/*.md 2>/dev/null)" ]; then
+          # Check if we have a status file (indicating L3 failure analysis not available)
+          if [ -f "agent_reports/l3_report/l3_status.txt" ]; then
+            echo "### ⚠️ L3 Failure Analysis Not Available" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            cat agent_reports/l3_report/l3_status.txt >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "**What this means:**" >> $GITHUB_STEP_SUMMARY
+            echo "- The L3 failure trend analysis has not completed or no artifacts were produced" >> $GITHUB_STEP_SUMMARY
+            echo "- For scheduled runs: This is expected if the workflow runs before agent_evpl3_reportcheck completes" >> $GITHUB_STEP_SUMMARY
+            echo "- For dev branches: L3 failure analysis is not automatically run on feature/dev branches" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+          elif [ -n "$(ls -A agent_reports/l3_report/*.md 2>/dev/null)" ]; then
             cat agent_reports/l3_report/*.md >> $GITHUB_STEP_SUMMARY
           else
             echo "No L3 Failure Analysis results found" >> $GITHUB_STEP_SUMMARY
