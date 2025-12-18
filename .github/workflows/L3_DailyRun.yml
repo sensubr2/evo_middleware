@@ -72,7 +72,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install pandas
+          python3 -m pip install pandas matplotlib
 
       - name: Copy CSV summaries from NFS
         run: |

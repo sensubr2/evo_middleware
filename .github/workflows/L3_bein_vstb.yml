@@ -304,7 +304,23 @@ jobs:
             failure_details="Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo \"${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$build_duration|$test_status|$test_duration|$test_total|$test_pass|$test_fail|\\\"$failure_details\\\"\" > \"$FILE_PATH/result_${{ matrix.name }}.csv\""
+          # Extract just the emoji from build_result for cleaner display
+          case "$build_result" in
+            "✅ Passed")
+              build_emoji="✅"
+              ;;
+            "❌ Failed")
+              build_emoji="❌"
+              ;;
+            "🟡 Cancelled")
+              build_emoji="🟡"
+              ;;
+            *)
+              build_emoji="❓"
+              ;;
+          esac
+
+          sudo -u evogen bash -c "echo \"${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_emoji|$build_duration|$test_status|$test_duration|$test_total|$test_pass|$test_fail|\\\"$failure_details\\\"\" > \"$FILE_PATH/result_${{ matrix.name }}.csv\""
 
       - name: Clean workspace
         if: always()
@@ -607,7 +623,23 @@ jobs:
             failure_details="Cancelled"
           fi 
 
-          sudo -u evogen bash -c "echo \"${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_result|$build_duration|$test_status|$test_duration|$test_total|$test_pass|$test_fail|\\\"$failure_details\\\"\" > \"$FILE_PATH/result_${{ matrix.name }}.csv\""
+          # Extract just the emoji from build_result for cleaner display
+          case "$build_result" in
+            "✅ Passed")
+              build_emoji="✅"
+              ;;
+            "❌ Failed")
+              build_emoji="❌"
+              ;;
+            "🟡 Cancelled")
+              build_emoji="🟡"
+              ;;
+            *)
+              build_emoji="❓"
+              ;;
+          esac
+
+          sudo -u evogen bash -c "echo \"${{ matrix.project }}|${{ matrix.type }}|${{ matrix.name }}|$build_emoji|$build_duration|$test_status|$test_duration|$test_total|$test_pass|$test_fail|\\\"$failure_details\\\"\" > \"$FILE_PATH/result_${{ matrix.name }}.csv\""
 
       - name: Clean workspace
         if: always()

@@ -26,6 +26,7 @@ jobs:
       docs_only: ${{ steps.filter.outputs.docs_only }}
       has_code_changes: ${{ steps.filter.outputs.has_code_changes }}
       has_l1_changes: ${{ steps.filter.outputs.has_l1_changes }}
+      has_l2_changes: ${{ steps.filter.outputs.has_l2_changes }}
       has_l3_changes: ${{ steps.filter.outputs.has_l3_changes }}
       test_doc_yml_only: ${{ steps.filter.outputs.test_doc_yml_only }}
       run_mode: ${{ steps.determine_mode.outputs.run_mode }}
@@ -105,6 +106,12 @@ jobs:
             echo "has_l1_changes=false" >> $GITHUB_OUTPUT
           fi
           
+          if [ "$l2_changes" -gt 0 ]; then
+            echo "has_l2_changes=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_l2_changes=false" >> $GITHUB_OUTPUT
+          fi
+          
           if [ "$l3_changes" -gt 0 ]; then
             echo "has_l3_changes=true" >> $GITHUB_OUTPUT
           else
@@ -121,10 +128,13 @@ jobs:
           elif [ "${{ steps.filter.outputs.docs_only }}" = "true" ]; then
             echo "run_mode=skeleton" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: SKELETON - Documentation-only changes detected"
-          elif [ "${{ steps.filter.outputs.has_l1_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l3_changes }}" = "false" ]; then
+          elif [ "${{ steps.filter.outputs.has_l1_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l2_changes }}" = "false" ] && [ "${{ steps.filter.outputs.has_l3_changes }}" = "false" ]; then
             echo "run_mode=l1_only" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: L1 ONLY - Only L1 test changes detected"
-          elif [ "${{ steps.filter.outputs.has_l3_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l1_changes }}" = "false" ]; then
+          elif [ "${{ steps.filter.outputs.has_l2_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l1_changes }}" = "false" ] && [ "${{ steps.filter.outputs.has_l3_changes }}" = "false" ]; then
+            echo "run_mode=l2_only" >> $GITHUB_OUTPUT
+            echo "🎯 Run Mode: L2 ONLY - Only L2 test changes detected"
+          elif [ "${{ steps.filter.outputs.has_l3_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l1_changes }}" = "false" ] && [ "${{ steps.filter.outputs.has_l2_changes }}" = "false" ]; then
             echo "run_mode=l3_only" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: L3 ONLY - Only L3 test changes detected"
           else
@@ -183,11 +193,12 @@ jobs:
     name: L1_Test
     needs: [detect_changes]
     uses: ./.github/workflows/L1.yml
-    # Run L1 tests unless it's YAML-only or L3-only changes
+    # Run L1 tests unless it's YAML-only, L2-only, or L3-only changes
     if: |
       !github.event.pull_request.draft && 
       !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'l2_only' &&
       needs.detect_changes.outputs.run_mode != 'l3_only'
     permissions:
       contents: read
@@ -223,7 +234,7 @@ jobs:
       - name: Check if L1 was skipped
         id: check_skip
         run: |
-          if [ "${{ needs.detect_changes.outputs.run_mode }}" = "skeleton" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l3_only" ]; then
+          if [ "${{ needs.detect_changes.outputs.run_mode }}" = "skeleton" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l2_only" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l3_only" ]; then
             echo "L1 tests skipped due to ${{ needs.detect_changes.outputs.run_mode }} run mode"
             echo "skipped=true" >> $GITHUB_OUTPUT
           else
@@ -262,11 +273,12 @@ jobs:
     name: L2_Test
     needs: [detect_changes]
     uses: ./.github/workflows/L2.yml
-    # L2 runs same logic as L1 - skip for skeleton and L3-only
+    # L2 runs same logic as L1 - skip for skeleton, L1-only, and L3-only
     if: |
       !github.event.pull_request.draft && 
       !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'l1_only' &&
       needs.detect_changes.outputs.run_mode != 'l3_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
@@ -298,7 +310,7 @@ jobs:
       - name: Check if L2 was skipped
         id: check_skip
         run: |
-          if [ "${{ needs.detect_changes.outputs.run_mode }}" = "skeleton" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l3_only" ]; then
+          if [ "${{ needs.detect_changes.outputs.run_mode }}" = "skeleton" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l1_only" ] || [ "${{ needs.detect_changes.outputs.run_mode }}" = "l3_only" ]; then
             echo "L2 tests skipped due to ${{ needs.detect_changes.outputs.run_mode }} run mode"
             echo "skipped=true" >> $GITHUB_OUTPUT
           else
@@ -520,158 +532,8 @@ jobs:
       commit_sha: ${{ github.event.pull_request.head.sha }}
     secrets: inherit
 
-  L4_Bein_C_Main:
-    name: L4_Bein_C_Main
-    runs-on: EngIT
-    needs: [detect_changes]
-    if: |
-      !github.event.pull_request.draft &&
-      !cancelled() &&
-      needs.detect_changes.outputs.test_doc_yml_only == 'false'
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-      
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      
-      - name: Trigger Bein Jenkins Job
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "IVP_Bein_KSTB6150_QML_bnphykb1"
-          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          GITHUB_CHECK_NAME: "L4_Bein_Jenkins_IVP_KSTB6150_QML"
-        run: python .github/scripts/trigger_jenkins.py
-
-  L4_Bein_C_Sandbox:
-    name: L4_Bein_C_Sandbox
-    runs-on: EngIT
-    needs: [detect_changes]
-    if: |
-      !github.event.pull_request.draft &&
-      !cancelled() &&
-      needs.detect_changes.outputs.test_doc_yml_only == 'false'
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-      
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      
-      - name: Trigger Bein BCM72180 Jenkins Job
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "IVP_Github_Sandbox_Bein_BCM72180_bnphykb1"
-          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          GITHUB_CHECK_NAME: "L4_Bein_Sandbox_Jenkins_BCM72180"
-        run: python .github/scripts/trigger_jenkins.py
-
   L4_Bein_C:
-    name: L4_Bein_C
-    runs-on: EngIT
-    needs: [detect_changes, L4_Bein_C_Main, L4_Bein_C_Sandbox]
-    if: |
-      !github.event.pull_request.draft &&
-      !cancelled() &&
-      needs.detect_changes.outputs.test_doc_yml_only == 'false'
-    steps:
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      
-      - name: Check Dependent Jobs Status
-        env:
-          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
-          GROUP_NAME: ${{ github.job }}
-        run: |
-          python3 -c '
-          import json, sys, os
-          group_name = os.environ["GROUP_NAME"]
-          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
-          
-          # Check if all Bein jobs passed or were skipped
-          bein_jobs = {k: v for k, v in needs_context.items() if k.startswith("L4_Bein_C")}
-          failed_jobs = [j for j, d in bein_jobs.items() if d.get("result") not in ("success", "skipped")]
-          
-          if not failed_jobs:
-              print(f"All Bein jobs in group ''{group_name}'' passed successfully.")
-              sys.exit(0)
-          else:
-              print(f"Failures in group ''{group_name}'': {failed_jobs}")
-              sys.exit(1)
-          '
-
-  L4_Astro_C_Main:
-    name: L4_Astro_C_Main
-    runs-on: EngIT
-    needs: [detect_changes]
-    if: |
-      !github.event.pull_request.draft &&
-      !cancelled() &&
-      needs.detect_changes.outputs.test_doc_yml_only == 'false'
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-      
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      
-      - name: Trigger Astro Jenkins Job
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: "IVP_K_QML_DMT6_Centuar_aophysb3"
-          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          GITHUB_CHECK_NAME: "L4_Astro_Jenkins_IVP_QML_DMT6_Centuar"
-        run: python .github/scripts/trigger_jenkins.py
-
-  L4_Astro_C_Sandbox:
-    name: L4_Astro_C_Sandbox
+    name: L4_Bein_C - Sandbox ${{ matrix.chip }}
     runs-on: EngIT
     needs: [detect_changes]
     if: |
@@ -686,13 +548,58 @@ jobs:
       matrix:
         include:
           - chip: BCM72180
-            job_name: IVP_Github_Sandbox_Astro_BCM72180_aophysb5
+            jenkins_job_name: IVP_Github_Sandbox_Bein_BCM72180_bnphykb1
+            check_name: L4_Bein_Sandbox_Jenkins_BCM72180
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      
+      - name: Trigger Bein Sandbox ${{ matrix.chip }} Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: ${{ matrix.jenkins_job_name }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_CHECK_NAME: ${{ matrix.check_name }}
+        run: python .github/scripts/trigger_jenkins.py
+
+  L4_Astro_C:
+    name: L4_Astro_C - Sandbox ${{ matrix.chip }}
+    runs-on: EngIT
+    needs: [detect_changes]
+    if: |
+      !github.event.pull_request.draft &&
+      !cancelled() &&
+      needs.detect_changes.outputs.test_doc_yml_only == 'false'
+    permissions:
+      contents: read
+      statuses: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chip: BCM72180
+            jenkins_job_name: IVP_Github_Sandbox_Astro_BCM72180_aophysb5
             check_name: L4_Astro_Sandbox_Jenkins_BCM72180
           - chip: BCM7271
-            job_name: IVP_Github_Sandbox_Astro_BCM7271_aophysb3
+            jenkins_job_name: IVP_Github_Sandbox_Astro_BCM7271_aophysb3
             check_name: L4_Astro_Sandbox_Jenkins_BCM7271
           - chip: BCM73517
-            job_name: IVP_Github_Sandbox_Astro_BCM73517_aozhykb1
+            jenkins_job_name: IVP_Github_Sandbox_Astro_BCM73517_aozhykb1
             check_name: L4_Astro_Sandbox_Jenkins_BCM73517
     steps:
       - name: Checkout code
@@ -708,54 +615,18 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip python-jenkins requests
       
-      - name: Trigger Astro ${{ matrix.chip }} Jenkins Job
+      - name: Trigger Astro Sandbox ${{ matrix.chip }} Jenkins Job
         env:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: ${{ matrix.job_name }}
+          JENKINS_JOB_NAME: ${{ matrix.jenkins_job_name }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           REPO_FULL_NAME: ${{ github.repository }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GITHUB_CHECK_NAME: ${{ matrix.check_name }}
         run: python .github/scripts/trigger_jenkins.py
-
-  L4_Astro_C:
-    name: L4_Astro_C
-    runs-on: EngIT
-    needs: [detect_changes, L4_Astro_C_Main, L4_Astro_C_Sandbox]
-    if: |
-      !github.event.pull_request.draft &&
-      !cancelled() &&
-      needs.detect_changes.outputs.test_doc_yml_only == 'false'
-    steps:
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      
-      - name: Check Dependent Jobs Status
-        env:
-          NEEDS_CONTEXT: "${{ toJSON(needs) }}"
-          GROUP_NAME: ${{ github.job }}
-        run: |
-          python3 -c '
-          import json, sys, os
-          group_name = os.environ["GROUP_NAME"]
-          needs_context = json.loads(os.environ["NEEDS_CONTEXT"])
-          
-          # Check if all Astro jobs passed or were skipped
-          astro_jobs = {k: v for k, v in needs_context.items() if k.startswith("L4_Astro_C")}
-          failed_jobs = [j for j, d in astro_jobs.items() if d.get("result") not in ("success", "skipped")]
-          
-          if not failed_jobs:
-              print(f"All Astro jobs in group ''{group_name}'' passed successfully.")
-              sys.exit(0)
-          else:
-              print(f"Failures in group ''{group_name}'': {failed_jobs}")
-              sys.exit(1)
-          '
 
   L4:
     name: L4

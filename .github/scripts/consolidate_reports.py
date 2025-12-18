@@ -2,6 +2,17 @@ import sys
 import pandas as pd
 from pathlib import Path
 from collections import defaultdict
+import base64
+from io import BytesIO
+
+# Try to import matplotlib for graph generation
+try:
+    import matplotlib
+    matplotlib.use('Agg')  # Use non-interactive backend
+    import matplotlib.pyplot as plt
+    MATPLOTLIB_AVAILABLE = True
+except ImportError:
+    MATPLOTLIB_AVAILABLE = False
 
 def get_status_emoji(pass_pct, total_tests=None):
     """
@@ -73,6 +84,72 @@ def format_duration(duration_ms):
     secs = seconds % 60
     
     return f"{hours:02d}:{minutes:02d}:{secs:02d}"
+
+def generate_project_summary_graph(agg_by_project):
+    """
+    Generates a bar chart showing pass/fail distribution for each project.
+    Returns base64-encoded PNG image string for embedding in markdown.
+    
+    Args:
+        agg_by_project: Dictionary with project statistics
+        
+    Returns:
+        Base64-encoded image string or None if matplotlib is not available
+    """
+    if not MATPLOTLIB_AVAILABLE:
+        return None
+    
+    # Prepare data for plotting
+    projects = sorted(agg_by_project.keys())
+    passed_counts = [agg_by_project[p]['Passed'] for p in projects]
+    failed_counts = [agg_by_project[p]['Failed'] for p in projects]
+    
+    # Create figure and axis
+    fig, ax = plt.subplots(figsize=(12, 6))
+    
+    # Set the width of bars and positions
+    bar_width = 0.6
+    x_pos = range(len(projects))
+    
+    # Create stacked bars
+    bars_pass = ax.bar(x_pos, passed_counts, bar_width, label='Passed', color='#28a745')
+    bars_fail = ax.bar(x_pos, failed_counts, bar_width, bottom=passed_counts, label='Failed', color='#dc3545')
+    
+    # Customize the plot
+    ax.set_xlabel('Project', fontsize=12, fontweight='bold')
+    ax.set_ylabel('Number of Tests', fontsize=12, fontweight='bold')
+    ax.set_title('L3 Test Results by Project', fontsize=14, fontweight='bold', pad=20)
+    ax.set_xticks(x_pos)
+    ax.set_xticklabels(projects, rotation=45, ha='right')
+    ax.legend(loc='upper right')
+    ax.grid(axis='y', alpha=0.3, linestyle='--')
+    
+    # Add value labels on bars
+    for i, project in enumerate(projects):
+        total = passed_counts[i] + failed_counts[i]
+        if total > 0:
+            # Label for passed tests
+            if passed_counts[i] > 0:
+                ax.text(i, passed_counts[i]/2, str(passed_counts[i]), 
+                       ha='center', va='center', fontweight='bold', color='white')
+            # Label for failed tests
+            if failed_counts[i] > 0:
+                ax.text(i, passed_counts[i] + failed_counts[i]/2, str(failed_counts[i]), 
+                       ha='center', va='center', fontweight='bold', color='white')
+            # Total label on top
+            ax.text(i, total, str(total), ha='center', va='bottom', fontweight='bold')
+    
+    # Adjust layout to prevent label cutoff
+    plt.tight_layout()
+    
+    # Convert plot to base64 string
+    buffer = BytesIO()
+    plt.savefig(buffer, format='png', dpi=100, bbox_inches='tight')
+    buffer.seek(0)
+    image_base64 = base64.b64encode(buffer.read()).decode()
+    plt.close(fig)
+    
+    return image_base64
 
 def main(artifacts_dir):
     """Finds all summary CSVs, consolidates them, and prints a new markdown table."""
@@ -163,6 +240,18 @@ def main(artifacts_dir):
 
     markdown_lines = ["### Consolidated L3 Test Summary", ""]
 
+    # Generate project summary graph
+    graph_base64 = generate_project_summary_graph(agg_by_project)
+    if graph_base64:
+        markdown_lines.extend([
+            "#### 📈 Test Results Visualization",
+            "",
+            f"![L3 Test Results by Project](data:image/png;base64,{graph_base64})",
+            "",
+            "---",
+            ""
+        ])
+
     # --- Generate Summary by Project ---
     markdown_lines.extend([
         "#### 📊 Summary by Project",
@@ -171,6 +260,14 @@ def main(artifacts_dir):
         "|:--------|-------:|--------:|------------:|-------:|"
     ])
     
+    # Add Total row first
+    total_targets = sum(data['targets'] for data in agg_by_project.values())
+    total_emoji = get_status_emoji(pass_pct, grand_total['Total'])
+    total_line = (f"| {total_emoji} **Total** | {pass_pct}% | {total_targets} | {grand_total['Total']} | "
+                  f"{grand_total['Failed']} |")
+    markdown_lines.append(total_line)
+    
+    # Then add individual projects
     for project in sorted(agg_by_project.keys()):
         data = agg_by_project[project]
         proj_pass_pct = round((data['Passed'] / data['Total']) * 100) if data['Total'] > 0 else 0
@@ -178,13 +275,6 @@ def main(artifacts_dir):
         line = (f"| {emoji} **{project}** | {proj_pass_pct}% | {data['targets']} | {data['Total']} | "
                 f"{data['Failed']} |")
         markdown_lines.append(line)
-    
-    # Add Total row
-    total_targets = sum(data['targets'] for data in agg_by_project.values())
-    total_emoji = get_status_emoji(pass_pct, grand_total['Total'])
-    total_line = (f"| {total_emoji} **Total** | {pass_pct}% | {total_targets} | {grand_total['Total']} | "
-                  f"{grand_total['Failed']} |")
-    markdown_lines.append(total_line)
     
     markdown_lines.append("")
 
