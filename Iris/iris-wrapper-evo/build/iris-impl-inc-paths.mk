@@ -80,7 +80,7 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/evo_middleware/core/core_4_0/core_iri
 
 # XTV has a type.h which defines TRUE using enum so we want XTV to be after hdi4/INC
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_xtvser)    # for xt_t048.h
-COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/../../evo_middleware/xtv/xinc                    # for xtvtypes.h used by xt_t048.h
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/../../../evo_middleware/xtv/xinc                       # for xtvtypes.h used by xt_t048.h
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_ciscosafec)
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_HDI_CDI_SHIM_2_0)/code/demux/inc  # for shim_dmx_interface.h
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_SRCDIR_HDI_CDI_SHIM_2_0)/code/iris_wrapper/live/inc # for IRIS specific SWTSP/SWESP Shim headers

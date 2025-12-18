@@ -2421,7 +2421,7 @@ COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_logging_client)
 endif
 
 ifeq ($(FEATURE_DAI_SDK), used)
-COMPONENT_INCLUDE_PATHS +=$(NDS_ROOT)/../dai-sdk-evo/inc
+COMPONENT_INCLUDE_PATHS +=$(NDS_ROOT)/../../dai-sdk-evo/inc
 COMPONENT_CC_DEFINES+=FEATURE_DAI_SDK
 endif
 
@@ -2429,9 +2429,9 @@ endif
 ### PURPOSE: To integrate IRIS Client Library Diagnostics interface with EVOLUTION'
 ifeq ($(IRIS_CLIENT), used)
 ifneq ($(strip $(IRIS_CLIENT_PLUGIN_ARCH)), used)
-COMPONENT_INCLUDE_PATHS +=$(NDS_ROOT)/../dai-sdk-evo/inc
+COMPONENT_INCLUDE_PATHS +=$(NDS_ROOT)/../../dai-sdk-evo/inc
 endif
-COMPONENT_INCLUDE_PATHS +=$(NDS_ROOT)/../evo_middleware/Iris/iris-wrapper-evo/inc
+COMPONENT_INCLUDE_PATHS +=$(NDS_ROOT)/../../evo_middleware/Iris/iris-wrapper-evo/inc
 endif
 ### END_IRIS_CLIENT
 
