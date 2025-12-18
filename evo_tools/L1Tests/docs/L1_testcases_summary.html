@@ -44,7 +44,12 @@
 <li><p><a class="reference internal" href="#appengine-component-l1-test-cases-summary" id="id2">AppEngine Component L1 Test cases Summary</a></p></li>
 <li><p><a class="reference internal" href="#core-4-0-component-l1-test-cases-summary" id="id3">Core_4_0 Component L1 Test cases Summary</a></p></li>
 <li><p><a class="reference internal" href="#epgengine-component-l1-test-cases-summary" id="id4">EpgEngine Component L1 Test cases Summary</a></p></li>
-<li><p><a class="reference internal" href="#total-test-case-count" id="id5">Total Test Case Count</a></p></li>
+<li><p><a class="reference internal" href="#hdi-cdi-shim-2-0-component-l1-test-cases-summary" id="id5">HDI_CDI_SHIM_2_0 Component L1 Test cases Summary</a></p></li>
+<li><p><a class="reference internal" href="#mh-notification-services-component-l1-test-cases-summary" id="id6">MH_NOTIFICATION_SERVICES Component L1 Test cases Summary</a></p></li>
+<li><p><a class="reference internal" href="#processes-component-l1-test-cases-summary" id="id7">Processes Component L1 Test cases Summary</a></p></li>
+<li><p><a class="reference internal" href="#qt-glue-component-l1-test-cases-summary" id="id8">qt_glue Component L1 Test cases Summary</a></p></li>
+<li><p><a class="reference internal" href="#qt-plugins-component-l1-test-cases-summary" id="id9">qt_plugins Component L1 Test cases Summary</a></p></li>
+<li><p><a class="reference internal" href="#total-test-case-count" id="id10">Total Test Case Count</a></p></li>
 </ul>
 </li>
 </ul>
@@ -105,7 +110,7 @@
 </section>
 <section id="epgengine-component-l1-test-cases-summary">
 <h2><a class="toc-backref" href="#id4" role="doc-backlink">EpgEngine Component L1 Test cases Summary</a><a class="headerlink" href="#epgengine-component-l1-test-cases-summary" title="Permalink to this heading">¶</a></h2>
-<p>This section summarizes the test cases implemented in <cite>&#64;natsiTest.cpp</cite>.</p>
+<p>This section summarizes the test cases implemented in <cite>&#64;natsiTest.cpp</cite> and <cite>&#64;natqrcodeTest.cpp</cite>.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 30%" />
@@ -123,12 +128,153 @@
 <td><p>8</p></td>
 <td><p>This test suite validates the NATSI_natGetSITableLoadStatus function, covering scenarios such as successful table loading, table not loaded, error conditions, invalid input, null JNI environment, null siTableId, large siTableId, and multiple calls with different siTableId IDs.</p></td>
 </tr>
+<tr class="row-odd"><td><p>natqrcodeTest.cpp</p></td>
+<td><p>28</p></td>
+<td><p>This comprehensive test suite covers QR code request handling (8 tests), listener registration and callback management including clearing previous persist objects when re-registering for same request type (8 tests), canvas reference operations (3 tests), and shutdown procedures with various request types and listener counts including critical NatClearPersistObject behavior validation (9 tests). Includes error handling, parameter validation, boundary conditions, and edge cases.</p></td>
+</tr>
 </tbody>
 </table>
+<p><strong>Total EpgEngine Component Test Cases: 36</strong></p>
+</section>
+<section id="hdi-cdi-shim-2-0-component-l1-test-cases-summary">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">HDI_CDI_SHIM_2_0 Component L1 Test cases Summary</a><a class="headerlink" href="#hdi-cdi-shim-2-0-component-l1-test-cases-summary" title="Permalink to this heading">¶</a></h2>
+<p>This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 component.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 15%" />
+<col style="width: 55%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Testcase File Name</p></th>
+<th class="head"><p>Test Case Count</p></th>
+<th class="head"><p>Test Cases File Summary</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>shim_audioTest.cpp</p></td>
+<td><p>27</p></td>
+<td><p>This test suite focuses on audio resource management, initialization, audio control, error handling, invalid inputs, and conditional compilation scenarios.</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total HDI_CDI_SHIM_2_0 Component Test Cases: 27</strong></p>
+</section>
+<section id="mh-notification-services-component-l1-test-cases-summary">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">MH_NOTIFICATION_SERVICES Component L1 Test cases Summary</a><a class="headerlink" href="#mh-notification-services-component-l1-test-cases-summary" title="Permalink to this heading">¶</a></h2>
+<p>This section summarizes the test cases implemented in the MH_NOTIFICATION_SERVICES component.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 15%" />
+<col style="width: 55%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Testcase File Name</p></th>
+<th class="head"><p>Test Case Count</p></th>
+<th class="head"><p>Test Cases File Summary</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>appengtmsTest.cpp</p></td>
+<td><p>34</p></td>
+<td><p>This test suite covers APPENGINE_TMS initialization, VWS event handling, WiFi status handling, Bmail status handling, Commercial Icon Info handling, error handling, and RNC interaction.</p></td>
+</tr>
+<tr class="row-odd"><td><p>clienteventlistenerTest.cpp</p></td>
+<td><p>5</p></td>
+<td><p>This test suite validates event listener registration, handling of registration failures, parameter validation, and specific target ID scenarios.</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total MH_NOTIFICATION_SERVICES Component Test Cases: 39</strong></p>
+</section>
+<section id="processes-component-l1-test-cases-summary">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">Processes Component L1 Test cases Summary</a><a class="headerlink" href="#processes-component-l1-test-cases-summary" title="Permalink to this heading">¶</a></h2>
+<p>This section summarizes the test cases implemented in the Processes component.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 15%" />
+<col style="width: 55%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Testcase File Name</p></th>
+<th class="head"><p>Test Case Count</p></th>
+<th class="head"><p>Test Cases File Summary</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>mainTest.cpp</p></td>
+<td><p>61</p></td>
+<td><p>This test suite verifies NSEventsListener_CB function, covering signal lost/lock, service list/logo updates, TDT/TOT updates, record stopped, CA status, device info, ping status, conflict events, interactive app, MGW client status, WiFi/network status, standby events, Bluetooth events, RCU OTA, signal quality/status, system/device/disk status, settings/reminder/bmail events, DCSS/network scan, CA card config, new program/provision/customer info/battery status, tune to broadcaster, QR code/watermark/VWS/commercial icon info, and negative scenarios.</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total Processes Component Test Cases: 61</strong></p>
+</section>
+<section id="qt-glue-component-l1-test-cases-summary">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">qt_glue Component L1 Test cases Summary</a><a class="headerlink" href="#qt-glue-component-l1-test-cases-summary" title="Permalink to this heading">¶</a></h2>
+<p>This section summarizes the test cases implemented in the qt_glue component.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 15%" />
+<col style="width: 55%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Testcase File Name</p></th>
+<th class="head"><p>Test Case Count</p></th>
+<th class="head"><p>Test Cases File Summary</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>EvoPlatform_apiTest.cpp</p></td>
+<td><p>30</p></td>
+<td><p>This test suite validates EvoPlatform API functions, including household ID management, commercial icon info retrieval, VWS event notifications, audio resource management, battery status notifications, error handling, and edge cases.</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total qt_glue Component Test Cases: 30</strong></p>
+</section>
+<section id="qt-plugins-component-l1-test-cases-summary">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">qt_plugins Component L1 Test cases Summary</a><a class="headerlink" href="#qt-plugins-component-l1-test-cases-summary" title="Permalink to this heading">¶</a></h2>
+<p>This section summarizes the test cases implemented in the qt_plugins component.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 15%" />
+<col style="width: 55%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Testcase File Name</p></th>
+<th class="head"><p>Test Case Count</p></th>
+<th class="head"><p>Test Cases File Summary</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>commercial_icon_infoTest.cpp</p></td>
+<td><p>6</p></td>
+<td><p>This test suite validates commercial icon info retrieval, handling of successful/failed API calls, empty/max/min values, and maximum length strings.</p></td>
+</tr>
+<tr class="row-odd"><td><p>ott_bundle_infoTest.cpp</p></td>
+<td><p>6</p></td>
+<td><p>This test suite validates OTT bundle info, app launch allowed/denied scenarios, denial reasons, empty app names, reporting launch failure events, and data validation.</p></td>
+</tr>
+<tr class="row-even"><td><p>signalqualityTest.cpp</p></td>
+<td><p>4</p></td>
+<td><p>This test suite validates signal quality retrieval, handling of successful/failed API calls, tuner lock status, boundary conditions, and maximum values.</p></td>
+</tr>
+<tr class="row-odd"><td><p>standbyTest.cpp</p></td>
+<td><p>12</p></td>
+<td><p>This test suite validates standby functionality, autostandby settings retrieval/setting, power state management, error handling, and boundary conditions.</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total qt_plugins Component Test Cases: 28</strong></p>
 </section>
 <section id="total-test-case-count">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">Total Test Case Count</a><a class="headerlink" href="#total-test-case-count" title="Permalink to this heading">¶</a></h2>
-<p>Total test case count is 189.</p>
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">Total Test Case Count</a><a class="headerlink" href="#total-test-case-count" title="Permalink to this heading">¶</a></h2>
+<p>Total test case count is 528.</p>
 </section>
 </section>
 

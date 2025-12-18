@@ -67,7 +67,7 @@
         </tr>
         <tr>
           <td><strong>Total Test Cases</strong></td>
-          <td>24</td>
+          <td>28</td>
         </tr>
       </tbody>
     </table>
@@ -84,6 +84,21 @@
   <h2 id="suite-overview">3. Test Suite Overview</h2>
   <div class="test-case">
     <p>The test suite for <code>natqrcodeTest.cpp</code> focuses on verifying the correct operation of QR code native interface functions that bridge between the Java middleware layer and native QR code generation engine.</p>
+
+    <h4>Test Organization by Function (28 Total Tests)</h4>
+    <ul>
+      <li><strong>NATQRCODE_natRequestQRCode:</strong> Tests 1-5, 15-17 (8 tests) - QR code generation request handling with various parameters and boundary conditions</li>
+      <li><strong>NATQRCODE_natAddQRCodeListener:</strong> Tests 6-7, 18-19, 22-23, 26-27 (8 tests) - Listener registration, callback setup, and persist object management</li>
+      <li><strong>NATQRCODE_natGetNativeCanvasReference:</strong> Tests 8-9, 21 (3 tests) - Canvas reference retrieval and destruction</li>
+      <li><strong>com_nds_core_QRCodeResponse_shutdown:</strong> Tests 10-14, 20, 24-25, 28 (9 tests) - Cleanup and shutdown operations with various request types and listener counts</li>
+    </ul>
+
+    <h4>Key Coverage for com_nds_core_QRCodeResponse_shutdown</h4>
+    <ul>
+      <li><strong>Test 10:</strong> UNDEFINED requestType does NOT call <code>NatClearPersistObject</code> (uses memset)</li>
+      <li><strong>Test 12:</strong> requestType > 1 on first shutdown does NOT call <code>NatClearPersistObject</code> or deregister</li>
+      <li><strong>Test 28:</strong> UNDEFINED requestType with listener setup still does NOT call <code>NatClearPersistObject</code></li>
+    </ul>
 
     <h4>Test Coverage Areas</h4>
     <ul>
@@ -105,12 +120,13 @@
         <li><code>ENGAPIRegisterQRCodeBMResponseHandler</code> - Callback registration API</li>
         <li><code>ENGAPIdRegisterQRCodeBMResponseHandler</code> - Callback deregistration API</li>
         <li><code>APIDavinci_DestroyCanvas</code> - Canvas destruction API</li>
+        <li><code>NatClearPersistObject</code> - Clear persisted JNI object reference</li>
       </ul>
 
       <p><strong>JNI Macros (not mocked - test limitations):</strong></p>
       <ul>
         <li><code>NAT_GET_ARRAY_LEN</code>, <code>NAT_GET_BYTEARRAY_ELEMENTS</code>, <code>NAT_RELEASE_BYTEARRAY_ELEMENTS</code></li>
-        <li><code>NAT_GET_OBJCLASSREF</code>, <code>NAT_GET_METHOD</code>, <code>NAT_SET_PERSIST_OBJECT</code></li>
+        <li><code>NAT_GET_OBJCLASSREF</code>, <code>NAT_GET_METHOD</code>, <code>NAT_SET_PERSIST_OBJECT</code>, <code>NAT_CLEAR_PERSIST_OBJECT</code></li>
         <li><code>GET_JNI_CANVAS_OBJPTR</code>, <code>IF_JNI_CANVAS_INVALID</code>, <code>GET_DAVINCI_CANVAS_REF</code></li>
       </ul>
     </div>
@@ -184,8 +200,8 @@
       <tr>
         <td>10</td>
         <td>com_nds_core_QRCodeResponse_shutdown_UndefinedTypeTestPositive</td>
-        <td>Shutdown with undefined request type</td>
-        <td>All listeners cleared</td>
+        <td>Shutdown with undefined request type (0). Uses memset to clear all listener data instead of individual clear persist object calls.</td>
+        <td>All listeners cleared via memset, NULL handler called, NatClearPersistObject NOT called</td>
       </tr>
       <tr>
         <td>11</td>
@@ -196,8 +212,8 @@
       <tr>
         <td>12</td>
         <td>com_nds_core_QRCodeResponse_shutdown_SpecificTypeMultipleCountTestPositive</td>
-        <td>Shutdown with multiple listener count</td>
-        <td>Count decremented only</td>
+        <td>Shutdown with multiple listener count (count>1). First shutdown decrements count without deregistration. Second shutdown when count becomes 1 calls NatClearPersistObject and deregisters.</td>
+        <td>First shutdown: count decremented, no deregister, no NatClearPersistObject. Second shutdown: NatClearPersistObject called, handler deregistered with NULL.</td>
       </tr>
       <tr>
         <td>13</td>
@@ -271,6 +287,30 @@
         <td>Shutdown deregisters callback</td>
         <td>NULL handler called</td>
       </tr>
+      <tr>
+        <td>25</td>
+        <td>com_nds_core_QRCodeResponse_shutdown_CountEqualsOneClearsPersistObjectTestPositive</td>
+        <td>Shutdown with count==1 clears persist object and deregisters for specific request type</td>
+        <td>NatClearPersistObject called once, NULL handler called for specific type</td>
+      </tr>
+      <tr>
+        <td>26</td>
+        <td>NATQRCODE_natAddQRCodeListener_ClearsPreviousPersistObjectTestPositive</td>
+        <td>Clearing previous persist object for same request type</td>
+        <td>NatClearPersistObject called once, new listener registered</td>
+      </tr>
+      <tr>
+        <td>27</td>
+        <td>NATQRCODE_natAddQRCodeListener_RequestTypeZeroNoClearOnFirstCallTestPositive</td>
+        <td>No clear on first listener for requestType=0 (count=0)</td>
+        <td>NatClearPersistObject NOT called (Times(0)), listener registered</td>
+      </tr>
+      <tr>
+        <td>28</td>
+        <td>com_nds_core_QRCodeResponse_shutdown_UndefinedTypeNoClearPersistTestPositive</td>
+        <td>Shutdown with UNDEFINED type does NOT call NatClearPersistObject</td>
+        <td>NatClearPersistObject NOT called, memset used for cleanup</td>
+      </tr>
     </tbody>
   </table>
 
@@ -288,7 +328,7 @@
     </ol>
 
     <div class="note">
-      <p><strong>Test Cases:</strong> 1-5, 15-17 (9 tests total)</p>
+      <p><strong>Test Cases:</strong> 1-5, 15-17 (8 tests total)</p>
       <p><strong>Key Validations:</strong> Parameter checks, API success/failure paths, boundary conditions (min/max lengths and types)</p>
     </div>
   </div>
@@ -297,6 +337,7 @@
     <h3>NATQRCODE_natAddQRCodeListener Function Flow</h3>
     <ol>
       <li><strong>Class Reference:</strong> Gets object class reference using JNI macro</li>
+      <li><strong>Previous Object Cleanup:</strong> If there is already a pending request for same type (count > 0), clears previous persist object</li>
       <li><strong>Method Lookup:</strong> Retrieves callback method using JNI macro</li>
       <li><strong>Object Persistence:</strong> Sets persistent object reference using JNI macro</li>
       <li><strong>Callback Registration:</strong> Registers <code>NotifyJava_QRCodeBitMapResponse</code> callback via <code>ENGAPIRegisterQRCodeBMResponseHandler</code></li>
@@ -304,8 +345,8 @@
     </ol>
 
     <div class="note">
-      <p><strong>Test Cases:</strong> 6-7, 18-19, 22-23 (6 tests total)</p>
-      <p><strong>Key Validations:</strong> Listener registration, callback function pointer capture, request type handling, multiple listeners support</p>
+      <p><strong>Test Cases:</strong> 6-7, 18-19, 22-23, 26-27 (8 tests total)</p>
+      <p><strong>Key Validations:</strong> Listener registration, callback pointer capture, persist object management, first-call scenarios where no clear occurs</p>
     </div>
   </div>
 
@@ -324,20 +365,27 @@
       <p><strong>Key Validations:</strong> Canvas validation, destruction success/failure, multiple operations</p>
     </div>
   </div>
+  </div>
 
   <div class="test-case">
     <h3>com_nds_core_QRCodeResponse_shutdown Function Flow</h3>
     <ol>
       <li><strong>Type Check:</strong> Checks if request type is <code>QR_CODE_REQ_TYPE_UNDEFINED</code></li>
-      <li><strong>Global Cleanup:</strong> If undefined, clears all listener data and deregisters all handlers</li>
-      <li><strong>Count Management:</strong> If specific type with count=1, deregisters handler; if count>1, decrements count</li>
+      <li><strong>Global Cleanup:</strong> If undefined, clears all listener data using memset and deregisters all handlers (does NOT call <code>NatClearPersistObject</code>)</li>
+      <li><strong>Count Management:</strong> If specific type with count=1, deregisters handler and calls <code>NatClearPersistObject</code>; if count>1, only decrements count</li>
       <li><strong>Handler Deregistration:</strong> Calls <code>ENGAPIdRegisterQRCodeBMResponseHandler</code> with NULL when appropriate</li>
       <li><strong>Counter Reset:</strong> Resets listener count when fully deregistered</li>
     </ol>
 
     <div class="note">
-      <p><strong>Test Cases:</strong> 10-14, 20, 24 (8 tests total)</p>
-      <p><strong>Key Validations:</strong> Undefined type cleanup, single/multiple count handling, boundary conditions, callback deregistration</p>
+      <p><strong>Test Cases:</strong> 10-14, 20, 24-25, 28 (9 tests total)</p>
+      <p><strong>Key Validations:</strong> Undefined type cleanup (no clear persist), single/multiple count handling, boundary conditions, callback deregistration, NatClearPersistObject behavior</p>
+      <p><strong>Critical Distinctions:</strong></p>
+      <ul>
+        <li>UNDEFINED type: Uses memset, does NOT call NatClearPersistObject</li>
+        <li>Specific type count=1: Calls NatClearPersistObject and deregisters</li>
+        <li>Specific type count>1: Only decrements, does NOT call NatClearPersistObject or deregister on first shutdown</li>
+      </ul>
     </div>
   </div>
 
@@ -448,15 +496,15 @@
       <tbody>
         <tr>
           <td><strong>Total Test Cases</strong></td>
-          <td>24</td>
+          <td>28</td>
         </tr>
         <tr>
           <td><strong>Positive Test Cases</strong></td>
-          <td>17</td>
+          <td>20</td>
         </tr>
         <tr>
           <td><strong>Negative Test Cases</strong></td>
-          <td>7</td>
+          <td>8</td>
         </tr>
         <tr>
           <td><strong>Functions Tested</strong></td>
@@ -464,7 +512,7 @@
         </tr>
         <tr>
           <td><strong>Mock APIs</strong></td>
-          <td>4</td>
+          <td>5</td>
         </tr>
       </tbody>
     </table>

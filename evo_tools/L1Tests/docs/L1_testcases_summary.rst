@@ -15,19 +15,17 @@ The following table provides a quick overview of all components and their test c
    * - Component Name
      - Test Case Count
    * - AppEngine
-     - 177
+     - 182
    * - Core_4_0
      - 164
    * - Data_Provider
      - 10
    * - EpgEngine
-     - 32
+     - 36
    * - HDI_CDI_SHIM_2_0
      - 27
    * - MH_NOTIFICATION_SERVICES
      - 39
-   * - player
-     - 3
    * - Processes
      - 61
    * - qt_glue
@@ -35,7 +33,7 @@ The following table provides a quick overview of all components and their test c
    * - qt_plugins
      - 28
    * - **Total**
-     - **571**
+     - **577**
 
 .. contents::
    :depth: 2
@@ -61,9 +59,6 @@ This section summarizes the test cases implemented in the AppEngine component.
    * - periodicrebootTest.cpp
      - 42
      - This test suite verifies the periodic reboot functionality, including initialization, handler registration, reboot reason handling, AMS integration, NVRAM interaction, and various scenarios related to reboot reasons and system integration.
-   * - epgadsTest.cpp
-     - 44
-     - This test suite validates the EPG Ads module, covering ad acquisition, ad asset retrieval by zone ID and asset ID, asset list management, ad persistence, callback registration, event handling (acquisition and auto ad events), standby mode handling, resolution changes, and splash screen display with comprehensive error handling and success scenarios.
    * - csprofileTest.cpp
      - 9
      - This test suite targets channel segmentation profile generation, covering profile data handling, STB attribute population, profile matching logic, error handling, and NVRAM interaction.
@@ -76,8 +71,11 @@ This section summarizes the test cases implemented in the AppEngine component.
    * - owrparserTest.cpp
      - 8
      - This test suite targets the OWRParser, covering memory allocation, SE query API interaction, filtering logic, output count management, and resource management.
+   * - epgadsTest.cpp
+     - 49
+     - This test suite covers the EPG advertisements module, including initialization, ad data processing, NVRAM operations, error handling, callback mechanisms, timer management, and integration with various platform APIs for ad content management and delivery.
 
-**Total AppEngine Component Test Cases: 177**
+**Total AppEngine Component Test Cases: 182**
 
 .. _core_4_0_component_l1_testcases_summary:
 
@@ -143,10 +141,10 @@ This section summarizes the test cases implemented in the EpgEngine component.
      - 8
      - This test suite validates the NATSI_natGetSITableLoadStatus function, covering table load status verification, API interaction, error handling, JNI environment handling, input validation, and multiple call scenarios.
    * - natqrcodeTest.cpp
-     - 24
-     - This test suite covers initialization, QR code request handling, listener management, canvas reference operations, shutdown procedures, error handling, callback registration and validation, and boundary conditions for the QR Code module.
+     - 28
+     - This comprehensive test suite covers QR code request handling (8 tests), listener registration and callback management including clearing previous persist objects when re-registering for same request type (8 tests), canvas reference operations (3 tests), and shutdown procedures with various request types and listener counts including critical NatClearPersistObject behavior validation (9 tests). Includes error handling, parameter validation, boundary conditions, and edge cases.
 
-**Total EpgEngine Component Test Cases: 32**
+**Total EpgEngine Component Test Cases: 36**
 
 .. _hdi_cdi_shim_2_0_component_l1_testcases_summary:
 
@@ -260,26 +258,6 @@ This section summarizes the test cases implemented in the qt_plugins component.
 
 **Total qt_plugins Component Test Cases: 28**
 
-.. _player_component_l1_testcases_summary:
-
-player Component L1 Test cases Summary
---------------------------------------------------------
-
-This section summarizes the test cases implemented in the player component.
-
-.. list-table::
-   :widths: 30 15 55
-   :header-rows: 1
-
-   * - Testcase File Name
-     - Test Case Count
-     - Test Cases File Summary
-   * - uplayerTest.cpp
-     - 3
-     - This test suite contains basic parameter validation tests for the PLAYER_StartSession function, focusing on null pointer handling, empty content ID validation, and various context ID scenarios without mocking internal implementation details.
-
-**Total player Component Test Cases: 3**
-
 Total Test Case Count
 ---------------------
-Total test case count is 571.
+Total test case count is 577.

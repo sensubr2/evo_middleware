@@ -64,6 +64,19 @@ class epgEngine_natqrcodeMock : public EvoModuleMock
 public:
     virtual ~epgEngine_natqrcodeMock() {}
 
+    epgEngine_natqrcodeMock() {
+        /* Set default mock return values for JNI helper functions ONLY */
+        /* External API defaults should NOT be set - tests control their expectations */
+        ON_CALL(*this, NatGetArrayLen).WillByDefault(Return(100));
+        ON_CALL(*this, NatGetByteArrayElements).WillByDefault(Return((jbyte*)0x5000));
+        ON_CALL(*this, NatReleaseByteArrayElements).WillByDefault(Return());
+        ON_CALL(*this, NatGetObjClass).WillByDefault(Return((jclass)0x2000));
+        ON_CALL(*this, NatGetMethodID).WillByDefault(Return((jmethodID)0x3000));
+        ON_CALL(*this, NatSetPersistObject).WillByDefault(Return((jobject)0x4000));
+        ON_CALL(*this, NatClearPersistObject).WillByDefault(Return());
+        ON_CALL(*this, NatSignalException).WillByDefault(Return(JNI_OK));
+    }
+
     /* Mock methods for external functions */
     MOCK_METHOD(STATUS, ENGAPIRequestQRCode,
         (_in_ USHORT request_type, _in_ UBYTE* data, _in_ USHORT data_length),
@@ -74,6 +87,25 @@ public:
         (_in_ QRCodeBMResponseHandler handler, USHORT requestType), ());
     MOCK_METHOD(STATUS, APIDavinci_DestroyCanvas,
         (DavinciCanvas **canvas), ());
+
+    /* Mock methods for JNI Helper Functions */
+    MOCK_METHOD(jsize, NatGetArrayLen,
+        (JNIEnv *env, jarray field), ());
+    MOCK_METHOD(jbyte*, NatGetByteArrayElements,
+        (JNIEnv *env, jbyteArray field), ());
+    MOCK_METHOD(void, NatReleaseByteArrayElements,
+        (JNIEnv* env, jbyteArray obj, jbyte* array_elements), ());
+    MOCK_METHOD(jclass, NatGetObjClass,
+        (JNIEnv *env, jobject obj), ());
+    MOCK_METHOD(jmethodID, NatGetMethodID,
+        (JNIEnv *env, jclass cls, const char *methodName, const char *methodSig), ());
+    MOCK_METHOD(jobject, NatSetPersistObject,
+        (JNIEnv *env, jobject obj2persist), ());
+    MOCK_METHOD(void, NatClearPersistObject,
+        (JNIEnv *env, jobject persisted_obj), ());
+    MOCK_METHOD(jint, NatSignalException,
+        (JNIEnv *env, const char *classname, const char *message), ());
 };
 
 #endif /* NATQRCODE_MOCK_HEADER */
+

@@ -18,7 +18,23 @@ Component Under Test
 Test Suite Overview
 -------------------
 
-The test suite for ``natqrcodeTest.cpp`` focuses on verifying the correct operation of QR code native interface functions that bridge between the Java middleware layer and native QR code generation engine. The tests cover various scenarios including successful request handling, API failure conditions, parameter validation, listener management, canvas operations, shutdown procedures, callback registration, boundary conditions, and resource management. The function ``NATQRCODE_natRequestQRCode`` handles QR code generation requests, ``NATQRCODE_natAddQRCodeListener`` manages callback listener registration, ``NATQRCODE_natGetNativeCanvasReference`` retrieves and manages canvas references, and ``com_nds_core_QRCodeResponse_shutdown`` performs cleanup operations.
+The test suite for ``natqrcodeTest.cpp`` focuses on verifying the correct operation of QR code native interface functions that bridge between the Java middleware layer and native QR code generation engine. The tests cover various scenarios including successful request handling, API failure conditions, parameter validation, listener management, canvas operations, shutdown procedures, callback registration, boundary conditions, and resource management. 
+
+**Test Organization by Function (28 Total Tests):**
+
+* ``NATQRCODE_natRequestQRCode``: Tests 1-5, 15-17 (8 tests) - QR code generation request handling with various parameters and boundary conditions
+* ``NATQRCODE_natAddQRCodeListener``: Tests 6-7, 18-19, 22-23, 26-27 (8 tests) - Listener registration, callback setup, and persist object management
+* ``NATQRCODE_natGetNativeCanvasReference``: Tests 8-9, 21 (3 tests) - Canvas reference retrieval and destruction  
+* ``com_nds_core_QRCodeResponse_shutdown``: Tests 10-14, 20, 24-25, 28 (9 tests) - Cleanup and shutdown operations with various request types and listener counts
+* **TOTAL: 28 tests organized by function**
+
+**Key Coverage for com_nds_core_QRCodeResponse_shutdown:**
+
+* Test 10: UNDEFINED requestType does NOT call ``NatClearPersistObject`` (uses memset)
+* Test 12: requestType > 1 on first shutdown does NOT call ``NatClearPersistObject`` or deregister
+* Test 28: UNDEFINED requestType with listener setup still does NOT call ``NatClearPersistObject``
+
+The function ``NATQRCODE_natRequestQRCode`` handles QR code generation requests, ``NATQRCODE_natAddQRCodeListener`` manages callback listener registration, ``NATQRCODE_natGetNativeCanvasReference`` retrieves and manages canvas references, and ``com_nds_core_QRCodeResponse_shutdown`` performs cleanup operations.
 
 Test Case Details
 -----------------
@@ -71,16 +87,16 @@ The following table provides a detailed breakdown of the test cases, their objec
      - ``NATQRCODE_natGetNativeCanvasReference`` returns ``ERROR``. ``APIDavinci_DestroyCanvas`` is called once and returns ``ERROR``. Error is propagated correctly.
    * - 10
      - ``com_nds_core_QRCodeResponse_shutdown_UndefinedTypeTestPositive``
-     - Verify shutdown with undefined request type. Tests cleanup path where request type is ``QR_CODE_REQ_TYPE_UNDEFINED`` (0).
-     - All listener data is cleared. ``ENGAPIdRegisterQRCodeBMResponseHandler`` is called with NULL handler. Global arrays are reset for all request types.
+     - Verify shutdown with undefined request type. Tests cleanup path where request type is ``QR_CODE_REQ_TYPE_UNDEFINED`` (0). Uses memset to clear all listener data instead of individual clear persist object calls.
+     - All listener data is cleared via memset. ``ENGAPIdRegisterQRCodeBMResponseHandler`` is called with NULL handler. Global arrays are reset for all request types. ``NatClearPersistObject`` is NOT called for UNDEFINED type.
    * - 11
      - ``com_nds_core_QRCodeResponse_shutdown_SpecificTypeSingleCountTestPositive``
      - Verify shutdown with single listener count. Tests scenario where specific request type has count=1, requiring full deregistration.
      - Listener is deregistered. ``ENGAPIdRegisterQRCodeBMResponseHandler`` is called with NULL handler for the specific type. Listener count is reset to 0.
    * - 12
      - ``com_nds_core_QRCodeResponse_shutdown_SpecificTypeMultipleCountTestPositive``
-     - Verify shutdown with multiple listener count. Tests scenario where count>1, requiring only count decrement without deregistration.
-     - Listener count is decremented. ``ENGAPIdRegisterQRCodeBMResponseHandler`` is NOT called. Handler remains registered for other listeners.
+     - Verify shutdown with multiple listener count. Tests scenario where count>1, requiring only count decrement without deregistration. First shutdown decrements count without calling NatClearPersistObject. Second shutdown when count becomes 1 calls NatClearPersistObject and deregisters.
+     - First shutdown: Listener count is decremented. ``ENGAPIdRegisterQRCodeBMResponseHandler`` is NOT called. ``NatClearPersistObject`` is NOT called. Handler remains registered. Second shutdown: ``NatClearPersistObject`` is called, handler is deregistered with NULL.
    * - 13
      - ``com_nds_core_QRCodeResponse_shutdown_MultipleCallsTestNegative``
      - Verify handling of multiple shutdown calls. Tests graceful handling when shutdown is called multiple times for same request type.
@@ -129,6 +145,22 @@ The following table provides a detailed breakdown of the test cases, their objec
      - ``com_nds_core_QRCodeResponse_shutdown_DeregistersCallbackTestPositive``
      - Verify shutdown triggers callback deregistration. Tests that shutdown properly deregisters the callback handler.
      - Callback is deregistered via ``ENGAPIdRegisterQRCodeBMResponseHandler`` with NULL handler. Cleanup is performed correctly. Resources are freed properly.
+   * - 25
+     - ``com_nds_core_QRCodeResponse_shutdown_CountEqualsOneClearsPersistObjectTestPositive``
+     - Verify shutdown with a single registered listener for a specific request type (requestType=1). Tests the ``count == 1`` shutdown path that clears the associated persist object via ``NAT_CLEAR_PERSIST_OBJECT``.
+     - ``NatClearPersistObject`` is called once for the request type being shut down. ``ENGAPIdRegisterQRCodeBMResponseHandler`` is called with NULL handler to deregister the callback for that specific request type. Second shutdown with count==0 does not call deregister.
+   * - 26
+     - ``NATQRCODE_natAddQRCodeListener_ClearsPreviousPersistObjectTestPositive``
+     - Verify clearing of previous persist object when adding listener for same request type that already has a pending request. Tests that ``NAT_CLEAR_PERSIST_OBJECT`` is called before registering new listener.
+     - ``NatClearPersistObject`` is called once to clear previous persist object. New listener is registered successfully via ``ENGAPIRegisterQRCodeBMResponseHandler``. Listener count is incremented correctly.
+   * - 27
+     - ``NATQRCODE_natAddQRCodeListener_RequestTypeZeroNoClearOnFirstCallTestPositive``
+     - Verify that ``NatClearPersistObject`` is NOT called when adding listener for ``QR_CODE_REQ_TYPE_UNDEFINED`` (requestType=0) on first call. Tests that clear only happens when count > 0.
+     - ``NatClearPersistObject`` is NOT called (Times(0)). Listener is registered successfully with request type 0. First listener registration does not trigger persist object cleanup since count was 0.
+   * - 28
+     - ``com_nds_core_QRCodeResponse_shutdown_UndefinedTypeNoClearPersistTestPositive``
+     - Verify shutdown with ``QR_CODE_REQ_TYPE_UNDEFINED`` does not call ``NatClearPersistObject`` even after listener setup. Tests that memset is used for UNDEFINED type, not individual clear persist calls.
+     - ``NatClearPersistObject`` is NOT called for UNDEFINED type. ``ENGAPIdRegisterQRCodeBMResponseHandler`` is called with NULL handler. Uses memset for cleanup instead of individual clear persist calls.
 
 Function Behavior Summary
 -------------------------
@@ -145,10 +177,11 @@ Function Behavior Summary
 **NATQRCODE_natAddQRCodeListener Function Flow:**
 
 1. **Class Reference:** Gets object class reference using JNI macro
-2. **Method Lookup:** Retrieves callback method using JNI macro
-3. **Object Persistence:** Sets persistent object reference using JNI macro
-4. **Callback Registration:** Registers ``NotifyJava_QRCodeBitMapResponse`` callback via ``ENGAPIRegisterQRCodeBMResponseHandler``
-5. **Counter Update:** Increments listener count for the request type
+2. **Previous Object Cleanup:** If there is already a pending request for the same request type (count > 0), clears the previous persist object using ``NAT_CLEAR_PERSIST_OBJECT``
+3. **Method Lookup:** Retrieves callback method using JNI macro
+4. **Object Persistence:** Sets persistent object reference using JNI macro
+5. **Callback Registration:** Registers ``NotifyJava_QRCodeBitMapResponse`` callback via ``ENGAPIRegisterQRCodeBMResponseHandler``
+6. **Counter Update:** Increments listener count for the request type
 
 **NATQRCODE_natGetNativeCanvasReference Function Flow:**
 
@@ -183,7 +216,8 @@ Function Behavior Summary
 * ``ENGAPIRegisterQRCodeBMResponseHandler`` - Callback registration API
 * ``ENGAPIdRegisterQRCodeBMResponseHandler`` - Callback deregistration API
 * ``APIDavinci_DestroyCanvas`` - Canvas destruction API
-* JNI Macros: ``NAT_GET_ARRAY_LEN``, ``NAT_GET_BYTEARRAY_ELEMENTS``, ``NAT_RELEASE_BYTEARRAY_ELEMENTS``, ``NAT_GET_OBJCLASSREF``, ``NAT_GET_METHOD``, ``NAT_SET_PERSIST_OBJECT``, ``GET_JNI_CANVAS_OBJPTR``, ``IF_JNI_CANVAS_INVALID``, ``GET_DAVINCI_CANVAS_REF``
+* ``NatClearPersistObject`` - Clear persisted JNI object reference
+* JNI Macros: ``NAT_GET_ARRAY_LEN``, ``NAT_GET_BYTEARRAY_ELEMENTS``, ``NAT_RELEASE_BYTEARRAY_ELEMENTS``, ``NAT_GET_OBJCLASSREF``, ``NAT_GET_METHOD``, ``NAT_SET_PERSIST_OBJECT``, ``NAT_CLEAR_PERSIST_OBJECT``, ``GET_JNI_CANVAS_OBJPTR``, ``IF_JNI_CANVAS_INVALID``, ``GET_DAVINCI_CANVAS_REF``
 
 **Global Variables Tested:**
 

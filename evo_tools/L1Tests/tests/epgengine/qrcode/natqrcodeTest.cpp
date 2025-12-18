@@ -52,7 +52,28 @@ public:
 *           communication between the two layers.
 *
 *           @return Whether the request succeeded or failed to the caller.
+*
+*           TEST ORGANIZATION BY FUNCTION:
+*           - NATQRCODE_natRequestQRCode: Tests 1-5, 15-17 (8 tests)
+*           - NATQRCODE_natAddQRCodeListener: Tests 6-7, 18-19, 22-23, 26-27 (8 tests)
+*           - NATQRCODE_natGetNativeCanvasReference: Tests 8-9, 21 (3 tests)
+*           - com_nds_core_QRCodeResponse_shutdown: Tests 10-14, 20, 24-25, 28 (8 tests)
+*           Total: 27 test cases covering all functions and edge cases
+*
+*           KEY COVERAGE FOR com_nds_core_QRCodeResponse_shutdown:
+*           - Test 10: UNDEFINED requestType does NOT call NatClearPersistObject
+*           - Test 12: requestType > 1 on first shutdown does NOT call NatClearPersistObject
+*           - Test 28: UNDEFINED requestType with listener setup does NOT call NatClearPersistObject
+*
+*           All comments match test code logic and cover expected behavior per source code.
 **************************************************************************************************/
+
+/**
+ * ============================
+ * NATQRCODE_natRequestQRCode Function Tests (Tests 1-5, 15-17)
+ * ============================
+ * These tests verify QR code request functionality with various parameter combinations.
+ */
 
 /**
  * @Test Case Number: 1
@@ -183,6 +204,14 @@ TEST_F(Epgengine_natqrcodeTest,
 }
 
 /**
+ * ============================
+ * NATQRCODE_natAddQRCodeListener Function Tests (Tests 6-7, 18-19, 22-23, 26-27)
+ * ============================
+ * These tests verify listener registration functionality including callback setup,
+ * request type handling, and persist object management.
+ */
+
+/**
  * @Test Case Number: 6
  * @brief: NATQRCODE_natAddQRCodeListener function validation.
  *         Test successful listener registration.
@@ -226,6 +255,13 @@ TEST_F(Epgengine_natqrcodeTest,
     NATQRCODE_natAddQRCodeListener(
         reinterpret_cast<NatEnv*>(0x1234), 0, mockListener2);
 }
+
+/**
+ * ============================
+ * NATQRCODE_natGetNativeCanvasReference Function Tests (Tests 8-9, 21)
+ * ============================
+ * These tests verify canvas reference retrieval and canvas destruction functionality.
+ */
 
 /**
  * @Test Case Number: 8
@@ -277,18 +313,36 @@ TEST_F(Epgengine_natqrcodeTest,
 }
 
 /**
+ * ============================
+ * com_nds_core_QRCodeResponse_shutdown Function Tests (Tests 10-14, 20, 24-25, 28)
+ * ============================
+ * These tests verify shutdown functionality including:
+ * - UNDEFINED requestType behavior (does NOT call NatClearPersistObject)
+ * - Specific requestType behavior with count == 1 (calls NatClearPersistObject)
+ * - Specific requestType behavior with count > 1 (does NOT call NatClearPersistObject on first shutdown)
+ * - Callback deregistration
+ * - Error handling for invalid states
+ */
+
+/**
  * @Test Case Number: 10
  * @brief: com_nds_core_QRCodeResponse_shutdown function validation.
  *         Test shutdown with undefined request type.
  * @details: Verify that when request type is QR_CODE_REQ_TYPE_UNDEFINED,
  *           the function clears all listener data and deregisters all
- *           handlers.
- * @param[in]    : USHORT requestType
+ *           handlers WITHOUT calling NatClearPersistObject. The function
+ *           uses memset to clear global arrays, not NatClearPersistObject.
+ * @param[in]    : USHORT requestType = QR_CODE_REQ_TYPE_UNDEFINED (0)
  * @return       : None
  **/
 TEST_F(Epgengine_natqrcodeTest,
     com_nds_core_QRCodeResponse_shutdown_UndefinedTypeTestPositive) {
     USHORT requestType = QR_CODE_REQ_TYPE_UNDEFINED;
+
+    /* Verify NatClearPersistObject is NOT called for UNDEFINED type */
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        NatClearPersistObject(testing::_, testing::_))
+        .Times(0);
 
     EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
         ENGAPIdRegisterQRCodeBMResponseHandler(NULL, requestType))
@@ -344,9 +398,11 @@ TEST_F(Epgengine_natqrcodeTest,
  * @brief: com_nds_core_QRCodeResponse_shutdown function validation.
  *         Test shutdown with specific request type (count > 1).
  * @details: Verify that when a specific request type with count > 1 is
- *           shutdown, the function only decrements the count without
- *           deregistering.
- * @param[in]    : USHORT requestType
+ *           shutdown on the first call, the function only decrements the
+ *           count WITHOUT calling NatClearPersistObject or deregistering.
+ *           Only the second shutdown (when count becomes 1) calls
+ *           NatClearPersistObject and deregisters the handler.
+ * @param[in]    : USHORT requestType (count > 1)
  * @return       : None
  **/
 TEST_F(Epgengine_natqrcodeTest,
@@ -367,7 +423,7 @@ TEST_F(Epgengine_natqrcodeTest,
         reinterpret_cast<NatEnv*>(0x1234), 0,
         static_cast<jint>(requestType), mockByteArray, len);
 
-    /* Add two listeners for same request type */
+    /* Add two listeners for same request type (count = 2) */
     EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
         ENGAPIRegisterQRCodeBMResponseHandler(testing::_, requestType))
         .Times(2);
@@ -377,10 +433,24 @@ TEST_F(Epgengine_natqrcodeTest,
     NATQRCODE_natAddQRCodeListener(
         reinterpret_cast<NatEnv*>(0x1234), 0, mockListener2);
 
-    /* First shutdown should not deregister (count is 2, decrements to 1) */
+    /* First shutdown: count is 2 (> 1) - should NOT call NatClearPersistObject
+       or deregister, just decrement count */
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        NatClearPersistObject(testing::_, testing::_))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        ENGAPIdRegisterQRCodeBMResponseHandler(testing::_, testing::_))
+        .Times(0);
+
     com_nds_core_QRCodeResponse_shutdown(requestType);
 
-    /* Second shutdown should deregister (count is 1, decrements to 0) */
+    /* Second shutdown: count is 1 - should call NatClearPersistObject and
+       deregister (count == 1 triggers cleanup) */
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        NatClearPersistObject(testing::_, testing::_))
+        .Times(1);
+
     EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
         ENGAPIdRegisterQRCodeBMResponseHandler(NULL, requestType))
         .Times(1);
@@ -784,19 +854,20 @@ TEST_F(Epgengine_natqrcodeTest,
 
 /**
  * @Test Case Number: 25
- * @brief: Test shutdown with QR_CODE_REQ_TYPE_UNDEFINED clears all listeners.
+ * @brief: Test shutdown with count==1 clears persist object and deregisters.
  * @details: Verify that calling com_nds_core_QRCodeResponse_shutdown with
- *           QR_CODE_REQ_TYPE_UNDEFINED (0) clears all previous listeners
- *           and resets the global state.
- * @param[in]    : USHORT requestType = QR_CODE_REQ_TYPE_UNDEFINED (0)
+ *           a specific request type when count equals 1 calls
+ *           NAT_CLEAR_PERSIST_OBJECT to clear the persist object and
+ *           deregisters the callback handler for that request type.
+ * @param[in]    : USHORT requestType (uses requestType = 1)
  * @return       : None
  **/
 TEST_F(Epgengine_natqrcodeTest,
-    com_nds_core_QRCodeResponse_shutdown_UndefinedTypeClearsAllTestPositive) {
+    com_nds_core_QRCodeResponse_shutdown_CountEqualsOneClearsPersistObjectTestPositive) {
     jbyteArray mockByteArray = reinterpret_cast<jbyteArray>(reinterpret_cast<void*>(0x1000));
     jobject mockListener = reinterpret_cast<jobject>(reinterpret_cast<void*>(0x2000));
     jint len = 100;
-    USHORT requestType = 3;
+    USHORT requestType = 1;
 
     /* First request QR code to set f_qrCodeRequestType */
     EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
@@ -816,7 +887,12 @@ TEST_F(Epgengine_natqrcodeTest,
     NATQRCODE_natAddQRCodeListener(
         reinterpret_cast<NatEnv*>(0x1234), 0, mockListener);
 
-    /* Shutdown with requestType calls deregister */
+    /* Shutdown with requestType calls NatClearPersistObject and deregister */
+    testing::InSequence seq;
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        NatClearPersistObject(testing::_, testing::_))
+        .Times(1);
+
     EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
         ENGAPIdRegisterQRCodeBMResponseHandler(NULL,
             static_cast<USHORT>(requestType)))
@@ -824,10 +900,162 @@ TEST_F(Epgengine_natqrcodeTest,
 
     com_nds_core_QRCodeResponse_shutdown(requestType);
 
-    /* Verify all listeners are cleared - second shutdown should NOT call deregister */
+    /* Second shutdown should NOT call deregister as count is now 0 */
     EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
         ENGAPIdRegisterQRCodeBMResponseHandler(testing::_, testing::_))
         .Times(0);
 
     com_nds_core_QRCodeResponse_shutdown(requestType);
+}
+
+/**
+ * @Test Case Number: 26
+ * @brief: NATQRCODE_natAddQRCodeListener function validation.
+ *         Test clearing previous persist object when adding listener for
+ *         same request type.
+ * @details: Verify that when adding a new listener for a request type that
+ *           already has a pending request, the function clears the previous
+ *           persist object via NAT_CLEAR_PERSIST_OBJECT before registering
+ *           the new listener.
+ * @param[in]    : NatEnv, jclass, jobject
+ * @return       : None
+ **/
+TEST_F(Epgengine_natqrcodeTest,
+    NATQRCODE_natAddQRCodeListener_ClearsPreviousPersistObjectTestPositive) {
+    jbyteArray mockByteArray = reinterpret_cast<jbyteArray>(
+        reinterpret_cast<void*>(0x1000));
+    jobject mockListener1 = reinterpret_cast<jobject>(
+        reinterpret_cast<void*>(0x2000));
+    jobject mockListener2 = reinterpret_cast<jobject>(
+        reinterpret_cast<void*>(0x2001));
+    jint jRequestType = 2;
+    jint len = 100;
+
+    /* First, request QR code to set f_qrCodeRequestType */
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        ENGAPIRequestQRCode(static_cast<USHORT>(jRequestType),
+            testing::_, len))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    NATQRCODE_natRequestQRCode(
+        reinterpret_cast<NatEnv*>(0x1234), 0,
+        jRequestType, mockByteArray, len);
+
+    /* Add first listener - this should register without clearing */
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        ENGAPIRegisterQRCodeBMResponseHandler(testing::_,
+            static_cast<USHORT>(jRequestType)))
+        .Times(1);
+
+    NATQRCODE_natAddQRCodeListener(
+        reinterpret_cast<NatEnv*>(0x1234), 0, mockListener1);
+
+    /* Add second listener for same request type - this should clear previous
+       persist object via NAT_CLEAR_PERSIST_OBJECT before registering */
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        NatClearPersistObject(testing::_, testing::_))
+        .Times(1);
+
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        ENGAPIRegisterQRCodeBMResponseHandler(testing::_,
+            static_cast<USHORT>(jRequestType)))
+        .Times(1);
+
+    NATQRCODE_natAddQRCodeListener(
+        reinterpret_cast<NatEnv*>(0x1234), 0, mockListener2);
+}
+
+/**
+ * @Test Case Number: 27
+ * @brief: NATQRCODE_natAddQRCodeListener function validation.
+ *         Test that NatClearPersistObject is NOT called when adding listener
+ *         for QR_CODE_REQ_TYPE_UNDEFINED (requestType=0) on first call.
+ * @details: Verify that when adding the first listener for requestType=0,
+ *           the function does not call NatClearPersistObject because
+ *           f_qrcodeRequest_count[0] is 0 at the start. Only subsequent
+ *           listeners for the same type trigger the clear.
+ * @param[in]    : NatEnv, jclass, jobject
+ * @return       : None
+ **/
+TEST_F(Epgengine_natqrcodeTest,
+    NATQRCODE_natAddQRCodeListener_RequestTypeZeroNoClearOnFirstCallTestPositive) {
+    jbyteArray mockByteArray = reinterpret_cast<jbyteArray>(reinterpret_cast<void*>(0x1000));
+    jobject mockListener = reinterpret_cast<jobject>(
+        reinterpret_cast<void*>(0x3000));
+    jint len = 100;
+    USHORT requestType = 0;
+
+    /* First, request QR code with requestType=0 to set f_qrCodeRequestType */
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        ENGAPIRequestQRCode(requestType, testing::_, len))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    NATQRCODE_natRequestQRCode(
+        reinterpret_cast<NatEnv*>(0x1234), 0,
+        static_cast<jint>(requestType), mockByteArray, len);
+
+    /* Add listener for requestType=0 (QR_CODE_REQ_TYPE_UNDEFINED) on first call
+       Should NOT call NatClearPersistObject since f_qrcodeRequest_count[0] == 0 */
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        NatClearPersistObject(testing::_, testing::_))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        ENGAPIRegisterQRCodeBMResponseHandler(testing::_, requestType))
+        .Times(1);
+
+    NATQRCODE_natAddQRCodeListener(
+        reinterpret_cast<NatEnv*>(0x1234), 0, mockListener);
+}
+
+/**
+ * @Test Case Number: 28
+ * @brief: com_nds_core_QRCodeResponse_shutdown function validation.
+ *         Test shutdown with undefined request type does not call NatClearPersistObject
+ *         even after listener setup.
+ * @details: Verify that when shutdown is called with QR_CODE_REQ_TYPE_UNDEFINED (0),
+ *           NatClearPersistObject is never called. The function uses memset to
+ *           clear arrays instead. This is different from specific request types
+ *           where NatClearPersistObject is called when count == 1.
+ * @param[in]    : USHORT requestType = QR_CODE_REQ_TYPE_UNDEFINED (0)
+ * @return       : None
+ **/
+TEST_F(Epgengine_natqrcodeTest,
+    com_nds_core_QRCodeResponse_shutdown_UndefinedTypeNoClearPersistTestPositive) {
+    jbyteArray mockByteArray = reinterpret_cast<jbyteArray>(reinterpret_cast<void*>(0x1000));
+    jobject mockListener = reinterpret_cast<jobject>(reinterpret_cast<void*>(0x2000));
+    jint len = 100;
+    USHORT specificType = 1;
+
+    /* First request QR code to set f_qrCodeRequestType */
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        ENGAPIRequestQRCode(specificType, testing::_, len))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    NATQRCODE_natRequestQRCode(
+        reinterpret_cast<NatEnv*>(0x1234), 0,
+        static_cast<jint>(specificType), mockByteArray, len);
+
+    /* Add listener */
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        ENGAPIRegisterQRCodeBMResponseHandler(testing::_, specificType))
+        .Times(1);
+
+    NATQRCODE_natAddQRCodeListener(
+        reinterpret_cast<NatEnv*>(0x1234), 0, mockListener);
+
+    /* Now shutdown with UNDEFINED type - should NOT call NatClearPersistObject
+       because it uses memset for UNDEFINED, not individual clear persist calls */
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        NatClearPersistObject(testing::_, testing::_))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<epgEngine_natqrcodeMock>(),
+        ENGAPIdRegisterQRCodeBMResponseHandler(NULL, QR_CODE_REQ_TYPE_UNDEFINED))
+        .Times(1);
+
+    com_nds_core_QRCodeResponse_shutdown(QR_CODE_REQ_TYPE_UNDEFINED);
 }

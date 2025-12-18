@@ -61,4 +61,53 @@ STATUS APIDavinci_DestroyCanvas(DavinciCanvas **canvas)
         .APIDavinci_DestroyCanvas(canvas);
 }
 
-} /* extern "C" */
+/* JNI Helper Function Implementations - delegate to mock */
+jsize NatGetArrayLen(JNIEnv *env, jarray field)
+{
+    return GetInstance<epgEngine_natqrcodeMock>()
+        .NatGetArrayLen(env, field);
+}
+
+jbyte* NatGetByteArrayElements(JNIEnv *env, jbyteArray field)
+{
+    return GetInstance<epgEngine_natqrcodeMock>()
+        .NatGetByteArrayElements(env, field);
+}
+
+void NatReleaseByteArrayElements(JNIEnv* env, jbyteArray obj, jbyte* array_elements)
+{
+    GetInstance<epgEngine_natqrcodeMock>()
+        .NatReleaseByteArrayElements(env, obj, array_elements);
+}
+
+jclass NatGetObjClass(JNIEnv *env, jobject obj)
+{
+    return GetInstance<epgEngine_natqrcodeMock>()
+        .NatGetObjClass(env, obj);
+}
+
+jmethodID NatGetMethodID(JNIEnv *env, jclass cls, const char *methodName, const char *methodSig)
+{
+    return GetInstance<epgEngine_natqrcodeMock>()
+        .NatGetMethodID(env, cls, methodName, methodSig);
+}
+
+jobject NatSetPersistObject(JNIEnv *env, jobject obj2persist)
+{
+    return GetInstance<epgEngine_natqrcodeMock>()
+        .NatSetPersistObject(env, obj2persist);
+}
+
+void NatClearPersistObject(JNIEnv *env, jobject persisted_obj)
+{
+    GetInstance<epgEngine_natqrcodeMock>()
+        .NatClearPersistObject(env, persisted_obj);
+}
+
+jint NatSignalException(JNIEnv *env, const char *classname, const char *message)
+{
+    return GetInstance<epgEngine_natqrcodeMock>()
+        .NatSignalException(env, classname, message);
+}
+
+}  /* extern "C" */
