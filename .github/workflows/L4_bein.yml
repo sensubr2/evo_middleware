@@ -1,0 +1,22 @@
+name: L4 Bein
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        description: 'The PR number'
+        required: true
+        type: string
+      commit_sha:
+        description: 'The commit SHA of the PR head'
+        required: true
+        type: string
+
+jobs:
+  hw:
+    name: HW
+    uses: ./.github/workflows/L4_bein_hw.yml
+    with:
+      pr_number: ${{ inputs.pr_number }}
+      commit_sha: ${{ inputs.commit_sha }}
+    secrets: inherit

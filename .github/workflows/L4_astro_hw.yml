@@ -1,0 +1,65 @@
+name: L4_Astro_hw
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        description: 'The PR number'
+        required: true
+        type: string
+      commit_sha:
+        description: 'The commit SHA of the PR head'
+        required: true
+        type: string
+    secrets:
+      JENKINS_USER:
+        required: true
+      JENKINS_API_TOKEN:
+        required: true
+
+jobs:
+  sandbox:
+    name: Sandbox ${{ matrix.chip }}
+    runs-on: EngIT
+    permissions:
+      contents: read
+      statuses: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chip: BCM72180
+            jenkins_job_name: IVP_Github_Sandbox_Astro_BCM72180_aophysb5
+            check_name: L4_Astro_Sandbox_Jenkins_BCM72180
+          - chip: BCM7271
+            jenkins_job_name: IVP_Github_Sandbox_Astro_BCM7271_aophysb3
+            check_name: L4_Astro_Sandbox_Jenkins_BCM7271
+          - chip: BCM73517
+            jenkins_job_name: IVP_Github_Sandbox_Astro_BCM73517_aozhykb1
+            check_name: L4_Astro_Sandbox_Jenkins_BCM73517
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha }}
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      
+      - name: Trigger Astro Sandbox ${{ matrix.chip }} Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: ${{ matrix.jenkins_job_name }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GITHUB_CHECK_NAME: ${{ matrix.check_name }}
+        run: python .github/scripts/trigger_jenkins.py
