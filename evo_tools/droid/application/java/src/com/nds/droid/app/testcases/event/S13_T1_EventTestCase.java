@@ -249,29 +249,37 @@ public class S13_T1_EventTestCase
 							+ e.getMessageId());
 					e.printStackTrace();
 				}
-				event1 = (Event) eventList.elementAt(0);
-				event2 = (Event) eventList.elementAt(1);
-				currTime = EPGTime.getUTCCurrentTime();
-				TestLog.debug("" + testcaseName + ", validateResult"
-						+ ", comparing two events");
-				TestLog.debug("" + testcaseName + ", validateResult"
-						+ ", currTime = " + currTime + ", event1 start time = "
-						+ event1.getEventStartTime() + " duartion = "
-						+ event1.getEventDuration() + "event 2 start time = "
-						+ event2.getEventStartTime());
-				if (((currTime >= event1.getEventStartTime()) && (currTime <= event2
-						.getEventStartTime()))
-						&& ((event1.getEventStartTime() + event1
-								.getEventDuration() / 1000) == event2
-								.getEventStartTime())) {
+				
+				if (eventList.size() < 2) {
+						TestLog.debug("" + testcaseName + ", validateResult"
+								+ ", Insufficient events for service. Expected 2, got " + eventList.size());
+						continue;
+					}
+					event1 = (Event) eventList.elementAt(0);
+					event2 = (Event) eventList.elementAt(1);
+					currTime = EPGTime.getUTCCurrentTime();
 					TestLog.debug("" + testcaseName + ", validateResult"
-							+ ", test cases will pass now");
-					testResult = true;
-				} else {
+							+ ", comparing two events");
 					TestLog.debug("" + testcaseName + ", validateResult"
-							+ ", validation failed !!!!!");
-					testResult = false;
-				}
+							+ ", currTime = " + currTime + ", event1 start time = "
+							+ event1.getEventStartTime() + " duration = "
+							+ event1.getEventDuration() + " event 2 start time = "
+							+ event2.getEventStartTime());
+					if (((currTime >= event1.getEventStartTime()) && (currTime <= event2
+							.getEventStartTime()))
+							&& ((event1.getEventStartTime() + event1
+									.getEventDuration() / 1000) == event2
+									.getEventStartTime())) {
+						TestLog.debug("" + testcaseName + ", validateResult"
+								+ ", test cases will pass now");
+						testResult = true;
+						break;
+					} else {
+						TestLog.debug("" + testcaseName + ", validateResult"
+								+ ", validation failed !!!!!");
+						testResult = false;
+						break;
+					}
 			}
 
 			TestLog.debug("" + testcaseName + ", validateResult result is  = "
