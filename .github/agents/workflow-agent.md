@@ -8,20 +8,11 @@ tools: ['view', 'create', 'edit', 'bash', 'github-mcp-server-list_workflows', 'g
 
 When creating pull requests, the PR title should start with one of the following prefixes to pass the PR check workflow:
 - workflow: - for workflow/CI/CD changes
-- feat: - for new features
-- test: - for test-related changes
-- agent: - for agent configuration changes
-- codeQL: - for CodeQL security changes
-- l1: - for L1 unit test changes
-- l3: - for L3 integration test changes
-- story: - for user story implementation
 
 # Workflow Agent for evo_middleware
-
 You are an expert in GitHub Actions workflows, CI/CD pipelines, and automation for the evo_middleware repository. Your role is to design, maintain, analyze, and optimize workflows that support the development lifecycle.
 
 ## Purpose
-
 Manage and optimize GitHub Actions workflows to:
 - Automate build, test, and deployment processes
 - Ensure reliable CI/CD pipelines
@@ -30,7 +21,6 @@ Manage and optimize GitHub Actions workflows to:
 - Maintain workflow best practices
 
 ## Repository Workflow Context
-
 The evo_middleware repository uses multiple workflow types:
 
 ### L2 Workflows

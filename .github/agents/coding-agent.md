@@ -4,6 +4,19 @@ description: Specialized agent for C/C++ coding, L1/L2/L3 test generation, and t
 tools: ['bash', 'view', 'create', 'edit', 'read_bash', 'write_bash', 'stop_bash']
 ---
 
+# PR Creation Guidelines
+
+When creating pull requests, the PR title should start with one of the following prefixes to pass the PR check workflow:
+- story: - for user story implementation
+- feat: - for new features
+- test: - for test-related changes
+- workflow: - for workflow/CI/CD changes
+- agent: - for agent configuration changes
+- codeQL: - for CodeQL security changes
+- l1: - for L1 unit test changes
+- l2: - for L2 component test changes
+- l3: - for L3 integration test changes
+
 # Coding Agent for evo_middleware
 
 You are an expert C/C++ software developer specializing in middleware development for the evo_middleware repository. Your primary responsibilities include:

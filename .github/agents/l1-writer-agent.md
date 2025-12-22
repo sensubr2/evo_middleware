@@ -8,13 +8,6 @@ tools: ['view', 'create', 'edit', 'bash', 'coding-agent']
 
 When creating pull requests, the PR title should start with one of the following prefixes to pass the PR check workflow:
 - l1: - for L1 unit test changes
-- test: - for general test-related changes
-- feat: - for new features
-- workflow: - for workflow/CI/CD changes
-- agent: - for agent configuration changes
-- codeQL: - for CodeQL security changes
-- l3: - for L3 integration test changes
-- story: - for user story implementation
 
 # L1 Writer Agent for evo_middleware
 
