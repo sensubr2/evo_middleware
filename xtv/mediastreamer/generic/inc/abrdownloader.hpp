@@ -44,7 +44,6 @@ namespace MSCPP
 #endif
 
 #define ABR_MS_MAX_CONTENT_LEN 11 /*10+1 bytes should be good enough to store unsigned long in Decimal*/
-
 /*****************************************************************************\
   \Definitions
 \*****************************************************************************/
