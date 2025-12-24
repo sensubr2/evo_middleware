@@ -1,4 +1,5 @@
 name: L3 Tataplay vSTB Daily
+# Test Duration column support added - extracts and displays test execution time
 
 on:
   workflow_call:

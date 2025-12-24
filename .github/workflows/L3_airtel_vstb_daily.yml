@@ -1,7 +1,7 @@
 name: L3 Airtel vSTB Daily
 # Test Duration column support added - extracts and displays test execution time
 
-on:
+on:on:
   workflow_call:
     inputs:
       commit_sha:
