@@ -1,8 +1,11 @@
 name: L3_DailyRun
 on:
-  schedule:
-    # Runs every day at 11:30 PM IST (18:00 UTC)
-    - cron: '0 18 * * *'
+  # DISABLED: Daily scheduled run now integrated into "Agent evo_mw release" workflow
+  # This workflow runs as part of agent_release_tag_report.yml at 6:00 AM IST
+  # To run manually for testing/debugging, use workflow_dispatch below
+  # schedule:
+  #   # Runs every day at 11:30 PM IST (18:00 UTC)
+  #   - cron: '0 18 * * *'
   workflow_dispatch:
     inputs:
       commit_sha:

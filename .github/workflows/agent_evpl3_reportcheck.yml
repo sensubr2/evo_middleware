@@ -1,9 +1,12 @@
 name: Agent evpl3 reportcheck
 
 on:
-  schedule:
-   # Run daily at 4:30 AM IST (11:00 PM UTC previous day)
-   - cron: '0 23 * * *'
+  # DISABLED: Daily scheduled run now integrated into "Agent evo_mw release" workflow
+  # This workflow runs as part of agent_release_tag_report.yml at 6:00 AM IST
+  # To run manually for testing/debugging, use workflow_dispatch below
+  # schedule:
+  #  # Run daily at 4:30 AM IST (11:00 PM UTC previous day)
+  #  - cron: '0 23 * * *'
   push:
     branches:
       - dev
