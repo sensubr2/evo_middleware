@@ -1,37 +1,44 @@
-# Release Tag Agent Workflow Flow
+# Agent evo_mw release Workflow Flow
 
 ## Overview
 
-The Release Tag Agent orchestrates a comprehensive daily quality and release process by coordinating multiple automated agents and generating an executive summary.
+The Agent evo_mw release workflow orchestrates a comprehensive daily quality and release process by running L3 tests, security analysis, documentation verification, and generating an executive summary - all in a single integrated workflow.
 
 ## Workflow Architecture Diagram
 
 ```mermaid
 graph TB
-    Start([Daily Schedule<br/>11:00 PM IST]) --> CreateTag[Create Release Tag<br/>daily-YYYY-MM-DD]
-    CreateTag --> Wait[Wait for Target Time<br/>5:00 AM IST]
+    Start([Daily Schedule<br/>6:00 AM IST]) --> GetTag[Get/Create Release Tag<br/>daily-YYYY-MM-DD]
     
-    Wait --> Monitor{Monitor Overnight<br/>Agent Workflows}
+    GetTag --> Parallel{Run All Tests<br/>& Analyses in Parallel}
     
-    subgraph "Overnight Agent Workflows"
-        L3[L3_DailyRun<br/>11:30 PM IST<br/>Integration Testing]
-        Doc[agent_doc_generation<br/>3:00 AM IST<br/>Documentation Updates]
-        CodeQL[agent_codeQL_alert<br/>3:30 AM IST<br/>Security Analysis]
-        PR[agent_pr_analysis<br/>4:00 AM IST<br/>PR Analysis]
-        L3Report[agent_evpl3_reportcheck<br/>4:30 AM IST<br/>L3 Failure Analysis]
+    subgraph "Integrated Test & Analysis Jobs"
+        L3_Tataplay[L3 Tataplay Tests<br/>Integration Testing]
+        L3_Bein[L3 Bein Tests<br/>Integration Testing]
+        L3_Beinc[L3 Beinc Tests<br/>Integration Testing]
+        L3_Airtel[L3 Airtel Tests<br/>Integration Testing]
+        PR[PR Analysis<br/>Last 24 hours]
+        Doc[Documentation Verification<br/>Recent Changes]
+        CodeQL[CodeQL Analysis<br/>Security Scanning]
     end
     
-    Monitor --> L3
-    Monitor --> Doc
-    Monitor --> CodeQL
-    Monitor --> PR
-    Monitor --> L3Report
+    Parallel --> L3_Tataplay
+    L3_Tataplay --> L3_Bein
+    L3_Tataplay --> L3_Beinc
+    L3_Bein --> L3_Airtel
+    L3_Beinc --> L3_Airtel
     
-    L3 --> Collect[Collect Workflow<br/>Results]
+    Parallel --> PR
+    Parallel --> Doc
+    Parallel --> CodeQL
+    
+    L3_Airtel --> L3Summary[Generate L3<br/>Daily Summary]
+    L3Summary --> L3Failure[L3 Failure<br/>Trend Analysis]
+    
+    PR --> Collect[Collect All<br/>Results]
     Doc --> Collect
     CodeQL --> Collect
-    PR --> Collect
-    L3Report --> Collect
+    L3Failure --> Collect
     
     Collect --> BuildReport[Build Consolidated<br/>HTML Report]
     
@@ -46,9 +53,8 @@ graph TB
     Upload --> End([End])
     
     style Start fill:#e1f5e1
-    style CreateTag fill:#b3d9ff
-    style Wait fill:#ffe6b3
-    style Monitor fill:#ffcccc
+    style GetTag fill:#b3d9ff
+    style Parallel fill:#ffcccc
     style Collect fill:#d9b3ff
     style BuildReport fill:#b3ffb3
     style SendEmail fill:#ffb3d9
@@ -57,71 +63,73 @@ graph TB
     style Upload fill:#b3e6ff
     style End fill:#e1f5e1
     
-    style L3 fill:#e6f3ff
+    style L3_Tataplay fill:#e6f3ff
+    style L3_Bein fill:#e6f3ff
+    style L3_Beinc fill:#e6f3ff
+    style L3_Airtel fill:#e6f3ff
+    style L3Summary fill:#e6f3ff
+    style L3Failure fill:#e6f3ff
     style Doc fill:#e6f3ff
     style CodeQL fill:#e6f3ff
     style PR fill:#e6f3ff
-    style L3Report fill:#e6f3ff
 ```
 
 ## Process Flow Details
 
-### Phase 1: Release Tag Creation (11:00 PM IST / 17:30 UTC)
+### Phase 1: Workflow Initialization (6:00 AM IST / 00:30 UTC)
 
 1. **Trigger**: Scheduled cron job or manual workflow dispatch
-2. **Action**: Create daily release tag `daily-YYYY-MM-DD`
-3. **Purpose**: Mark a specific commit for the daily release cycle
+2. **Action**: Get or verify daily release tag `daily-YYYY-MM-DD`
+3. **Purpose**: Establish baseline for testing and analysis
 
-### Phase 2: Overnight Agent Execution (11:30 PM - 5:00 AM IST)
+### Phase 2: Parallel Test & Analysis Execution
 
-Multiple specialized agents run automatically on schedule:
+Multiple tests and analyses run in parallel for efficiency:
 
-#### 1. **L3_DailyRun** (11:30 PM IST / 18:00 UTC)
+#### 1. **L3 Integration Tests**
+- **Tests**: L3_Tataplay → L3_Bein/L3_Beinc (parallel) → L3_Airtel
 - **Purpose**: Execute comprehensive L3 integration tests
-- **Tests**: Tataplay, Bein, Beinc, Airtel targets
+- **Targets**: Tataplay, Bein, Beinc, Airtel
 - **Output**: Test execution results and CSV summaries
+- **Summary**: Consolidated L3 test results with enablement matrix
 
-#### 2. **agent_doc_generation** (3:00 AM IST / 21:30 UTC)
-- **Purpose**: Automated documentation updates
-- **Process**: Verify and generate documentation for recent changes
-- **Output**: Updated documentation files
+#### 2. **L3 Failure Trend Analysis**
+- **Depends on**: L3 test completion
+- **Purpose**: Analyze L3 test failures over 7-day trend
+- **Process**: Identify continuous and intermittent failures
+- **Output**: L3 failure analysis markdown report
 
-#### 3. **agent_codeQL_alert** (3:30 AM IST / 22:00 UTC)
-- **Purpose**: Static security analysis
-- **Tool**: GitHub CodeQL
-- **Output**: Security vulnerability report organized by severity
-
-#### 4. **agent_pr_analysis** (4:00 AM IST / 22:30 UTC)
+#### 3. **PR Analysis**
 - **Purpose**: Analyze merged PRs from last 24 hours
 - **Process**: Categorize PRs, generate statistics
 - **Output**: PR analysis markdown report
 
-#### 5. **agent_evpl3_reportcheck** (4:30 AM IST / 23:00 UTC)
-- **Purpose**: L3 test failure analysis over 6-day trend
+#### 4. **Documentation Verification**
+- **Purpose**: Verify documentation for recent changes
+- **Process**: Check documentation compliance
+- **Output**: Documentation verification report
+
+#### 5. **CodeQL Security Analysis**
+- **Purpose**: Static security analysis
+- **Tool**: GitHub CodeQL
+- **Output**: Security vulnerability report organized by severity
 - **Process**: Track continuous and intermittent failures
 - **Output**: Failure trend analysis report
 
-### Phase 3: Workflow Monitoring (5:00 AM IST / 23:30 UTC)
+### Phase 3: Result Collection & Report Generation
 
-1. **Wait Period**: Agent waits until 5:00 AM IST (30 min buffer after last workflow)
-2. **Discovery**: Find workflow run IDs for all overnight agents
-3. **Monitor**: Poll each workflow status until completion or timeout (8 hours max)
-4. **Collection**: Gather results from each workflow
-
-### Phase 4: Consolidated Report Generation
-
-1. **Collect Summaries**: Fetch workflow information via GitHub API
-2. **Build HTML Report**: Create comprehensive HTML report with:
+1. **Collection**: Gather artifacts from all completed tests and analyses
+2. **Consolidation**: Merge results from all jobs
+3. **Build HTML Report**: Create comprehensive HTML report with:
    - Release tag information
-   - Workflow execution status table
-   - L3 test results summary
-   - L3 failure analysis (6-day trend)
+   - L3 test results summary with enablement matrix
+   - L3 failure analysis (7-day trend)
    - PR analysis summary
    - CodeQL security alerts
-   - Documentation generation status
-3. **Styling**: Professional HTML with inline CSS for email compatibility
+   - Documentation verification status
+4. **Styling**: Professional HTML with inline CSS for email compatibility
 
-### Phase 5: Email Notification
+### Phase 4: Email Notification
 
 1. **Send Email**: Use Python SMTP script to send HTML report
    - **Recipients**: Configured email addresses
@@ -129,10 +137,10 @@ Multiple specialized agents run automatically on schedule:
    - **Fallback**: If email fails, report still available in artifacts
 2. **Error Handling**: Graceful degradation if mail credentials not configured
 
-### Phase 6: Artifact Storage
+### Phase 5: Artifact Storage
 
-1. **Upload**: Store HTML report and JSON summaries
-2. **Retention**: 30 days
+1. **Upload**: Store HTML report, test summaries, and analysis reports
+2. **Retention**: 7-30 days depending on artifact type
 3. **Access**: Available via GitHub Actions artifacts
 
 ## Executive Summary Components
@@ -141,19 +149,19 @@ The consolidated report provides a complete quality snapshot:
 
 | Component | Source | Purpose |
 |-----------|--------|---------|
-| **Release Tag** | Tag Creation Job | Identify release version |
-| **Workflow Status** | All Agent Workflows | Overall execution health |
-| **L3 Test Results** | L3_DailyRun | Integration test coverage |
-| **Failure Trends** | agent_evpl3_reportcheck | Quality regression detection |
-| **PR Changes** | agent_pr_analysis | Code change velocity & categorization |
-| **Security Alerts** | agent_codeQL_alert | Vulnerability assessment |
-| **Documentation** | agent_doc_generation | Documentation compliance |
+| **Release Tag** | Tag Verification | Identify release version |
+| **L3 Test Results** | Integrated L3 Tests | Integration test coverage |
+| **L3 Summary** | l3_daily_summary job | Consolidated test results |
+| **Failure Trends** | Integrated L3 Failure Analysis | Quality regression detection |
+| **PR Changes** | Integrated PR Analysis | Code change velocity & categorization |
+| **Security Alerts** | Integrated CodeQL Analysis | Vulnerability assessment |
+| **Documentation** | Integrated Doc Verification | Documentation compliance |
 
 ## Configuration
 
 ### Required Secrets
 
-- `GEN_PAT`: GitHub Personal Access Token (for API access)
+- `GEN_PAT`: GitHub Personal Access Token (for API access and tag operations)
 - `MAIL_USERNAME`: SMTP username (optional for email)
 - `MAIL_PASSWORD`: SMTP password (optional for email)
 
@@ -167,22 +175,25 @@ The consolidated report provides a complete quality snapshot:
 
 The workflow supports manual triggering with options:
 
-1. **skip_tag_creation**: Use existing tag instead of creating new one
-2. **tag_name**: Specify which tag to use (when skip_tag_creation=true)
+1. **tag_name**: Specify which tag to use (default: daily-YYYY-MM-DD for current date)
 
 ## Error Handling
 
-- **Workflow Failures**: Individual agent failures don't stop the process
+- **Job Failures**: Individual job failures don't stop the process (if: always())
 - **Email Failures**: Report still generated and available in artifacts
-- **Timeout**: 8-hour maximum wait for workflow completion
-- **Missing Workflows**: Reported as "not_found" in summary
+- **Missing Tests**: Reported in artifacts with status information
+- **Parallel Execution**: Jobs run in parallel where possible for efficiency
 
 ## Benefits
 
-1. **Single Source of Truth**: One comprehensive report covering all quality aspects
-2. **Automated Workflow**: No manual intervention required
-3. **Historical Tracking**: Daily snapshots enable trend analysis
-4. **Actionable Insights**: Identifies issues requiring attention
+1. **Integrated Workflow**: All tests and analyses in a single workflow
+2. **Simplified Monitoring**: One workflow run to monitor instead of multiple
+3. **Consistent Results**: All tests use the same release tag
+4. **Faster Execution**: Parallel job execution where possible
+5. **Single Source of Truth**: One comprehensive report covering all quality aspects
+6. **Automated Process**: No manual intervention required
+7. **Historical Tracking**: Daily snapshots enable trend analysis
+8. **Actionable Insights**: Identifies issues requiring attention
 5. **Stakeholder Communication**: Email delivery to relevant parties
 6. **Audit Trail**: Artifacts retained for 30 days
 

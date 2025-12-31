@@ -1,11 +1,11 @@
-# Agent Release Tag Workflows
+# Agent evo_mw release Workflows
 
 ## Overview
 
 The daily release tagging and reporting system is split into two independent workflows:
 
 1. **Agent Create Release Tag** - Creates the daily release tag at 11:00 PM IST
-2. **Agent Release Tag** - Generates consolidated report at 6:00 AM IST
+2. **Agent evo_mw release** - Generates consolidated report at 6:00 AM IST
 
 This separation allows the tag creation to happen early (for overnight test runs) while the report generation happens after all overnight agents complete, eliminating long wait times.
 
@@ -27,7 +27,7 @@ This separation allows the tag creation to happen early (for overnight test runs
 - Supports manual dispatch
 - Supports dev/feature branch triggers
 
-### 2. Agent Release Tag
+### 2. Agent evo_mw release
 
 **Purpose:** Collect overnight agent results and send consolidated report
 
@@ -87,7 +87,7 @@ This separation allows the tag creation to happen early (for overnight test runs
 
 ┌─────────────────────────────────────┐
 │  6:00 AM IST (00:30 UTC)            │
-│  📊 Agent Release Tag               │
+│  📊 Agent evo_mw release               │
 │     Collects results & sends report │
 └─────────────────────────────────────┘
 ```
@@ -141,7 +141,7 @@ Both workflows support manual triggering:
 - Navigate to Actions → Agent Create Release Tag → Run workflow
 - Click "Run workflow" to create tag immediately
 
-### Agent Release Tag
+### Agent evo_mw release
 
 | Input | Description | Type | Default |
 |-------|-------------|------|---------|
@@ -173,7 +173,7 @@ Both workflows support manual triggering:
 5. Upload tag artifact (retention: 7 days)
 6. Display summary
 
-### Agent Release Tag Workflow
+### Agent evo_mw release Workflow
 
 #### `collect_workflow_info`
 - **Runner:** ubuntu-latest
@@ -346,7 +346,7 @@ The consolidated email report includes:
             │
             ▼
 ┌─────────────────────────────────────┐
-│  Agent Release Tag                  │
+│  Agent evo_mw release                  │
 │  (6:00 AM IST / 00:30 UTC)          │
 └───────────┬─────────────────────────┘
             │
@@ -389,7 +389,7 @@ The consolidated email report includes:
 ### What Changed:
 1. **Workflow Split:** Single workflow split into two independent workflows:
    - "Agent Create Release Tag" - Tag creation only (11:00 PM IST)
-   - "Agent Release Tag" - Reporting only (6:00 AM IST)
+   - "Agent evo_mw release" - Reporting only (6:00 AM IST)
 2. **No Waiting:** Removed 8-hour wait logic - report runs after agents complete naturally
 3. **Flow Diagram:** Added visual timeline of all agent executions
 4. **Executive Summary:** Added intelligent summary with highlights and recommended actions
@@ -424,7 +424,7 @@ The consolidated email report includes:
 **Cause:** Previous run didn't complete or manual tag creation
 **Solution:** Workflow automatically deletes and recreates tags - check logs for errors
 
-### Agent Release Tag Issues
+### Agent evo_mw release Issues
 
 #### Issue: Cannot find workflow runs
 **Cause:** Workflows haven't run yet or different date
@@ -470,7 +470,7 @@ The consolidated email report includes:
 ## Monitoring
 
 ### Workflow Run Status
-- Navigate to: Actions → Agent Release Tag
+- Navigate to: Actions → Agent evo_mw release
 - View recent workflow runs
 - Check job summaries for detailed output
 

@@ -1,23 +1,30 @@
-name: Agent Release Tag
+name: Agent evo_mw release
 
 # Release Tag Agent Workflow
 # 
 # This workflow orchestrates a comprehensive daily quality and release process by:
 # 1. Fetching daily release tag created by "Agent Create Release Tag" workflow
-# 2. Monitoring overnight agent workflows that ran with the release tag
-# 3. Collecting results from all agents (L3 tests, PR analysis, CodeQL, docs, L3 reports)
-# 4. Generating consolidated HTML executive summary
-# 5. Sending email notifications with full report
+# 2. Running L3 tests directly (integrated from L3_DailyRun)
+# 3. Running L3 failure analysis (integrated from agent_evpl3_reportcheck)
+# 4. Running other agent workflows (PR analysis, CodeQL, docs)
+# 5. Generating consolidated HTML executive summary
+# 6. Sending email notifications with full report
 # 
 # For detailed workflow architecture and flow diagram, see:
 # .github/workflows/RELEASE_TAG_AGENT_FLOW.md
 #
 # Workflow Schedule (IST):
-# - 11:00 PM: Agent Create Release Tag creates daily tag, agent_doc_generation, agent_pr_analysis run
-# - 11:30 PM: L3_DailyRun starts (uses release tag)
-# - 3:30 AM: agent_codeQL_alert runs (uses release tag)
-# - 4:30 AM: agent_evpl3_reportcheck runs (uses L3 results)
-# - 6:00 AM: Agent Release Tag collects results and sends consolidated report
+# - 6:00 AM: Agent evo_mw release runs all tests and analysis, sends consolidated report
+#
+# Dependencies:
+# - secrets.GEN_PAT: GitHub PAT with repo and workflow permissions
+# - secrets.MAIL_USERNAME: SMTP username (optional for email notifications)
+# - secrets.MAIL_PASSWORD: SMTP password (optional for email notifications)
+
+# Prevent concurrent runs of this workflow to avoid duplicate reports and resource contention
+concurrency:
+  group: agent-release-report-${{ github.ref }}
+  cancel-in-progress: false  # Let scheduled runs complete
 
 on:
   schedule:
@@ -35,20 +42,22 @@ on:
       - 'dev-*'
       - 'feature/**'
       - 'feature-*'
+      - 'copilot/**'
+      - 'copilot-*'
 
 permissions:
   contents: read
   actions: read
+  security-events: read  # For CodeQL results access
 
 jobs:
   collect_workflow_info:
     name: Collect Workflow Information  
     runs-on:
       group: CICD
+    timeout-minutes: 10  # Prevent indefinite hanging
     outputs:
       tag_name: ${{ steps.get_tag.outputs.tag_name }}
-      l3_run_id: ${{ steps.collect.outputs.l3_run_id }}
-      l3_report_run_id: ${{ steps.collect.outputs.l3_report_run_id }}
       is_dev_branch: ${{ steps.validate_trigger.outputs.is_dev_branch }}
     
     steps:
@@ -66,22 +75,24 @@ jobs:
             if [[ "$BRANCH_NAME" == refs/heads/dev/* ]] || \
                [[ "$BRANCH_NAME" == refs/heads/dev-* ]] || \
                [[ "$BRANCH_NAME" == refs/heads/feature/* ]] || \
-               [[ "$BRANCH_NAME" == refs/heads/feature-* ]]; then
+               [[ "$BRANCH_NAME" == refs/heads/feature-* ]] || \
+               [[ "$BRANCH_NAME" == refs/heads/copilot/* ]] || \
+               [[ "$BRANCH_NAME" == refs/heads/copilot-* ]]; then
               IS_DEV_BRANCH="true"
-              echo "⚠️ Dev/Feature branch push detected - running in validation mode"
+              echo "⚠️ Dev/Feature/Copilot branch push detected - running in validation mode"
               echo "📝 This is a test run to validate workflow changes"
-              echo "💡 Agent analyses will run as part of this workflow"
+              echo "💡 All analyses will run as part of this workflow"
             fi
           elif [[ "${{ github.event_name }}" == "schedule" ]]; then
             echo "✅ Scheduled run - normal execution mode"
-            echo "📊 Will run agent analyses and generate consolidated report"
+            echo "📊 Will run all tests, analyses and generate consolidated report"
           elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            echo "🔧 Manual trigger - running agent analyses"
+            echo "🔧 Manual trigger - running all tests and analyses"
           fi
           
           echo "is_dev_branch=$IS_DEV_BRANCH" >> $GITHUB_OUTPUT
       
-      - name: Get tag from Agent Create Release Tag
+      - name: Get or create release tag
         id: get_tag
         env:
           GH_TOKEN: ${{ secrets.GEN_PAT }}
@@ -107,148 +118,53 @@ jobs:
           fi
           
           echo "tag_name=$TAG_NAME" >> $GITHUB_OUTPUT
-      
-      - name: Collect L3 workflow run ID
-        id: collect
-        env:
-          GH_TOKEN: ${{ secrets.GEN_PAT }}
-        run: |
-          TAG_NAME="${{ steps.get_tag.outputs.tag_name }}"
-          echo "Collecting L3 workflow run ID for tag: $TAG_NAME"
-          
-          # Get the workflow runs that used this tag
-          # Since L3 should run with the release tag, we look for runs from yesterday
-          YESTERDAY=$(date -u -d '1 day ago' +%Y-%m-%d)
-          
-          # Function to get the latest run ID for a workflow
-          get_latest_run() {
-            WORKFLOW_NAME=$1
-            gh api \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "/repos/${{ github.repository }}/actions/workflows/${WORKFLOW_NAME}/runs?created=>=${YESTERDAY}&per_page=1" \
-              --jq '.workflow_runs[0].id' 2>/dev/null || echo ""
-          }
-          
-          # Function to get the latest successful run ID for a workflow from default branch
-          get_latest_master_run() {
-            WORKFLOW_NAME=$1
-            # Get default branch (typically master or main)
-            DEFAULT_BRANCH=$(curl -s -H "Authorization: token ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/repos/${{ github.repository }}" | jq -r '.default_branch // "master"')
-            echo "  Querying workflow: $WORKFLOW_NAME on branch: $DEFAULT_BRANCH" >&2
-            
-            # Get more results to ensure we find recent runs (increased from 10 to 50)
-            # Query without branch filter to get all runs, then filter in jq
-            API_RESPONSE=$(curl -s -H "Authorization: token ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/repos/${{ github.repository}}/actions/workflows/${WORKFLOW_NAME}/runs?status=completed&per_page=50")
-            
-            if [ $? -ne 0 ] || [ -z "$API_RESPONSE" ]; then
-              echo "  API error querying $WORKFLOW_NAME" >&2
-              echo ""
-              return
-            fi
-            
-            # Filter for master branch and successful conclusions
-            RUN_ID=$(echo "$API_RESPONSE" | jq -r "[.workflow_runs[] | select(.head_branch == \"${DEFAULT_BRANCH}\" and .conclusion == \"success\")] | sort_by(.created_at) | reverse | .[0].id // empty")
-            
-            # Handle null or empty result
-            if [ -z "$RUN_ID" ]; then
-              echo "  No successful runs found for $WORKFLOW_NAME on branch $DEFAULT_BRANCH" >&2
-              echo ""
-            else
-              echo "  Found run ID: $RUN_ID" >&2
-              echo "$RUN_ID"
-            fi
-          }
-          
-          # Function to get the latest completed run ID (success or failure) for a workflow from default branch
-          # This is useful for workflows that produce artifacts even when they fail
-          get_latest_completed_master_run() {
-            WORKFLOW_NAME=$1
-            # Get default branch (typically master or main)
-            DEFAULT_BRANCH=$(curl -s -H "Authorization: token ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/repos/${{ github.repository }}" | jq -r '.default_branch // "master"')
-            echo "  Querying workflow: $WORKFLOW_NAME on branch: $DEFAULT_BRANCH" >&2
-            
-            # Get more results to ensure we find recent runs (increased from 10 to 50)
-            # Query without branch filter to get all runs, then filter in jq
-            API_RESPONSE=$(curl -s -H "Authorization: token ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/${WORKFLOW_NAME}/runs?status=completed&per_page=50")
-            
-            if [ $? -ne 0 ] || [ -z "$API_RESPONSE" ]; then
-              echo "  API error querying $WORKFLOW_NAME" >&2
-              echo ""
-              return
-            fi
-            
-            # Filter for master branch and success/failure conclusions
-            RUN_ID=$(echo "$API_RESPONSE" | jq -r "[.workflow_runs[] | select(.head_branch == \"${DEFAULT_BRANCH}\" and (.conclusion == \"success\" or .conclusion == \"failure\"))] | sort_by(.created_at) | reverse | .[0].id // empty")
-            
-            # Handle null or empty result
-            if [ -z "$RUN_ID" ]; then
-              echo "  No completed runs found for $WORKFLOW_NAME on branch $DEFAULT_BRANCH" >&2
-              echo ""
-            else
-              echo "  Found run ID: $RUN_ID" >&2
-              echo "$RUN_ID"
-            fi
-          }
-          
-          # Get L3 run ID from master branch (scheduled overnight runs)
-          # Use get_latest_completed_master_run because L3 may fail but still produce artifacts
-          echo "Collecting L3_DailyRun workflow run ID..."
-          L3_RUN_ID=$(get_latest_completed_master_run "L3_DailyRun.yml")
-          
-          # Get L3 Report Run ID from master branch (scheduled overnight runs)
-          # This ensures we pick up the most recent successful overnight run regardless of current branch
-          echo "Collecting agent_evpl3_reportcheck workflow run ID..."
-          L3_REPORT_RUN_ID=$(get_latest_master_run "agent_evpl3_reportcheck.yml")
-          
-          echo ""
-          echo "Found workflow run IDs:"
-          echo "  L3_DailyRun: ${L3_RUN_ID:-<empty>}"
-          echo "  agent_evpl3_reportcheck: ${L3_REPORT_RUN_ID:-<empty>}"
-          
-          # Save run IDs to outputs
-          echo "l3_run_id=$L3_RUN_ID" >> $GITHUB_OUTPUT
-          echo "l3_report_run_id=$L3_REPORT_RUN_ID" >> $GITHUB_OUTPUT
 
   # Run PR Analysis as part of this workflow
   pr_analysis:
     name: PR Analysis (1 day)
     runs-on:
       group: CICD
+    timeout-minutes: 20  # Reasonable timeout for PR analysis
     needs: [collect_workflow_info]
     if: always()
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
         with:
           fetch-depth: 0
           token: ${{ secrets.GEN_PAT }}
+      
+      - name: Cache Python dependencies
+        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9  # v4.0.2
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('.github/scripts/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
           
       - name: Install dependencies
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install requests pytz
+          python3 -m pip install -r .github/scripts/requirements.txt
 
       - name: Run PR Analysis
         env:
           GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
+          set -euo pipefail  # Fail on error, undefined vars, pipe failures
+          
+          echo "::group::PR Analysis Execution"
+          echo "Starting at: $(date)"
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Period: 1 day (default for daily run)"
+          
           # Run PR Analysis for 1 day period (default for daily run)
           python3 .github/scripts/agent_pr_analysis.py --period "1day"
+          
+          echo "Completed at: $(date)"
+          echo "::endgroup::"
 
       - name: Display PR Analysis Summary
         if: always()
@@ -264,69 +180,99 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
 
       - name: Upload PR Analysis Report
-        uses: actions/upload-artifact@v4
+        if: always()
+        uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
         with:
           name: pr-analysis-report
           path: .github/pr_analysis/
           retention-days: 1
+          if-no-files-found: warn
 
   # Run Documentation Verification as separate job
   doc_verification:
     name: Documentation Verification (1 day)
     runs-on:
       group: CICD
+    timeout-minutes: 20  # Reasonable timeout for doc verification
     needs: [collect_workflow_info]
     if: always()
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
         with:
           fetch-depth: 0
           token: ${{ secrets.GEN_PAT }}
+      
+      - name: Cache Python dependencies
+        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9  # v4.0.2
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('.github/scripts/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
           
       - name: Install dependencies
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install requests pytz
+          python3 -m pip install -r .github/scripts/requirements.txt
 
       - name: Run Documentation Verification
-        continue-on-error: true
+        continue-on-error: true  # Doc verification is informational, don't fail the workflow
         env:
           GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
+          set -euo pipefail
+          
+          echo "::group::Documentation Verification"
+          echo "Starting at: $(date)"
+          
           # Run Doc Agent verification for 1 day period (default for daily run)
           python3 .github/scripts/analyze_merged_prs.py --period "1day"
+          
+          echo "Completed at: $(date)"
+          echo "::endgroup::"
 
       # Documentation summary display removed - report is available in artifacts
 
       - name: Upload Documentation Report
-        uses: actions/upload-artifact@v4
+        if: always()
+        uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
         with:
           name: doc-generation-report
           path: .github/nightly_analysis/
           retention-days: 1
+          if-no-files-found: warn
 
   # Run CodeQL Report Generation as separate job
   codeql_report_generation:
     name: CodeQL Report Generation (1 day)
     runs-on:
       group: CICD
+    timeout-minutes: 15  # Report generation should be quick
     needs: [collect_workflow_info, check_codeql_changes]
     if: always()
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
         with:
           fetch-depth: 0
           token: ${{ secrets.GEN_PAT }}
+      
+      - name: Cache Python dependencies
+        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9  # v4.0.2
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('.github/scripts/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
           
       - name: Install dependencies
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install requests pytz
+          python3 -m pip install -r .github/scripts/requirements.txt
 
       - name: Generate CodeQL Alert Report
         env:
@@ -426,17 +372,20 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
 
       - name: Upload CodeQL Report
-        uses: actions/upload-artifact@v4
+        if: always()
+        uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
         with:
           name: codeql-report
           path: .github/nightly_analysis/
           retention-days: 1
+          if-no-files-found: warn
 
   # Run CodeQL Analysis as part of this workflow
   check_codeql_changes:
     name: Check for Source Code Changes
     runs-on:
       group: CICD
+    timeout-minutes: 10  # Quick check for changed files
     needs: collect_workflow_info
     outputs:
       should_run: ${{ steps.check.outputs.should_run }}
@@ -446,7 +395,7 @@ jobs:
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
         with:
           fetch-depth: 0
 
@@ -502,6 +451,10 @@ jobs:
     if: needs.check_codeql_changes.outputs.should_run == 'true'
     runs-on:
       group: CICD
+    timeout-minutes: 60  # CodeQL analysis can take time
+    permissions:
+      contents: read
+      security-events: read  # For CodeQL results
     
     strategy:
       fail-fast: false
@@ -510,12 +463,12 @@ jobs:
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
         with:
           fetch-depth: 0
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4
+        uses: github/codeql-action/init@afb54ba388a7dca6ecae48f608c4ff05ff4cc77a  # v3.25.15
         with:
           languages: ${{ matrix.language }}
           queries: security-and-quality
@@ -574,7 +527,7 @@ jobs:
           echo "CodeQL has captured compilation information for security analysis"
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v4
+        uses: github/codeql-action/analyze@afb54ba388a7dca6ecae48f608c4ff05ff4cc77a  # v3.25.15
         with:
           category: "/language:${{ matrix.language }}"
           output: sarif-results
@@ -582,268 +535,290 @@ jobs:
 
       - name: Upload SARIF results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
         with:
           name: codeql-sarif-results
           path: sarif-results
           retention-days: 30
+          if-no-files-found: warn
 
 
-  # Download and process L3 Daily Run results
-  l3_daily_summary:
-    name: L3 Daily Run Summary (1 day)
+  # L3 Daily Run - Integrated from L3_DailyRun.yml
+  L3_Tataplay:
+    name: L3_Tataplay
     needs: [collect_workflow_info]
+    if: always()
+    permissions: {}
+    uses: ./.github/workflows/L3_tataplay_daily.yml
+    with:
+      commit_sha: ${{ needs.collect_workflow_info.outputs.tag_name }}
+    secrets: inherit
+
+  L3_Bein:
+    name: L3_Bein
+    needs: [L3_Tataplay]
+    if: always()
+    permissions: {}
+    uses: ./.github/workflows/L3_bein_daily.yml
+    with:
+      commit_sha: ${{ needs.collect_workflow_info.outputs.tag_name }}
+    secrets: inherit
+
+  L3_Beinc:
+    name: L3_Beinc
+    needs: [L3_Tataplay]
+    if: always()
+    permissions: {}
+    uses: ./.github/workflows/L3_beinc_daily.yml
+    with:
+      commit_sha: ${{ needs.collect_workflow_info.outputs.tag_name }}
+    secrets: inherit
+
+  L3_Airtel:
+    name: L3_Airtel
+    needs: [L3_Bein, L3_Beinc]
+    if: always()
+    permissions: {}
+    uses: ./.github/workflows/L3_airtel_daily.yml
+    with:
+      commit_sha: ${{ needs.collect_workflow_info.outputs.tag_name }}
+    secrets: inherit
+
+  l3_daily_summary:
+    name: Generate L3 Daily Summary
+    needs: [L3_Tataplay, L3_Bein, L3_Beinc, L3_Airtel]
     runs-on:
       group: CICD
+    timeout-minutes: 15  # Summary generation should be quick
     if: always()
+    permissions:
+      contents: read
+    
+    env:
+      NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
     
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout code to access scripts
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
       
-      - name: Install dependencies
+      - name: Cache Python dependencies
+        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9  # v4.0.2
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('.github/scripts/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install Python dependencies
         run: |
           python3 -m pip install --upgrade pip
-          pip install requests pandas tabulate
-      
-      - name: Download L3 Daily Run artifacts
+          python3 -m pip install -r .github/scripts/requirements.txt
+
+      - name: Copy CSV summaries from NFS
+        run: |
+          mkdir -p artifacts
+          CSV_DIR="$NFS_PATH/${{ github.run_id }}/summaries/csv_summaries"
+          if [ -d "$CSV_DIR" ]; then
+            cp -r "$CSV_DIR"/* artifacts/ || echo "No CSV files found"
+          fi
+          echo "CSV files copied:"
+          ls -la artifacts/ || echo "No files"
         env:
-          GH_TOKEN: ${{ secrets.GEN_PAT }}
+          NFS_PATH: ${{ env.NFS_PATH }}
+
+      - name: Generate and Post Consolidated L3 Summary
         run: |
-          mkdir -p agent_reports/l3_daily
+          echo "### Consolidated L3 Test Summary" > $GITHUB_STEP_SUMMARY
           
-          L3_RUN_ID="${{ needs.collect_workflow_info.outputs.l3_run_id }}"
-          IS_DEV_BRANCH="${{ needs.collect_workflow_info.outputs.is_dev_branch }}"
-          
-          if [ -z "$L3_RUN_ID" ] || [ "$L3_RUN_ID" = "null" ] || [ "$L3_RUN_ID" = "" ]; then
-            echo "⚠️ No L3 Daily Run ID available, skipping artifact download"
-            
-            # Create status file to indicate why L3 results are not available
-            if [ "$IS_DEV_BRANCH" = "true" ]; then
-              echo "This is expected for dev/feature branch runs" > agent_reports/l3_daily/l3_status.txt
-              echo "" >> agent_reports/l3_daily/l3_status.txt
-              echo "Status: Dev branch - L3 tests not run" >> agent_reports/l3_daily/l3_status.txt
-              echo "Reason: Dev/feature branch validation mode" >> agent_reports/l3_daily/l3_status.txt
-              echo "" >> agent_reports/l3_daily/l3_status.txt
-              echo "💡 For faster validation on dev branches:" >> agent_reports/l3_daily/l3_status.txt
-              echo "   - This workflow validates agent changes without running full L3 tests" >> agent_reports/l3_daily/l3_status.txt
-              echo "   - To test L3 functionality, manually trigger the L3_DailyRun workflow" >> agent_reports/l3_daily/l3_status.txt
-              echo "   - Scheduled L3 tests run only on master branch at 11:30 PM IST" >> agent_reports/l3_daily/l3_status.txt
-            else
-              echo "This is expected if L3_DailyRun hasn't completed yet or failed to run" > agent_reports/l3_daily/l3_status.txt
-              echo "" >> agent_reports/l3_daily/l3_status.txt
-              echo "Status: L3 Daily Run not available" >> agent_reports/l3_daily/l3_status.txt
-              echo "Expected time: L3_DailyRun scheduled at 11:30 PM IST (18:00 UTC)" >> agent_reports/l3_daily/l3_status.txt
-              echo "This report runs at: 6:00 AM IST (00:30 UTC)" >> agent_reports/l3_daily/l3_status.txt
-              echo "" >> agent_reports/l3_daily/l3_status.txt
-              echo "💡 To manually check L3 test results:" >> agent_reports/l3_daily/l3_status.txt
-              echo "   - Wait for the scheduled L3_DailyRun to complete" >> agent_reports/l3_daily/l3_status.txt
-              echo "   - Or manually trigger the L3_DailyRun workflow" >> agent_reports/l3_daily/l3_status.txt
-            fi
-            
-            echo "Created status file for missing L3 results"
-            exit 0
-          fi
-          
-          echo "Downloading artifacts for L3_DailyRun (Run ID: $L3_RUN_ID)"
-          
-          # List artifacts for this run
-          ARTIFACTS=$(curl -s -H "Authorization: token ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/${{ github.repository }}/actions/runs/$L3_RUN_ID/artifacts" | \
-            jq -r '.artifacts[] | "\(.id):\(.name)"')
-          
-          if [ -z "$ARTIFACTS" ]; then
-            echo "No artifacts found for L3_DailyRun"
-            echo "Status: L3 Daily Run completed but no artifacts available" > agent_reports/l3_daily/l3_status.txt
-            echo "Run ID: $L3_RUN_ID" >> agent_reports/l3_daily/l3_status.txt
-            exit 0
-          fi
-          
-          # Download each artifact
-          echo "$ARTIFACTS" | while IFS=: read -r ARTIFACT_ID ARTIFACT_NAME; do
-            echo "  Downloading artifact: $ARTIFACT_NAME (ID: $ARTIFACT_ID)"
-            curl -s -L -H "Authorization: token ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID/zip" \
-              > "agent_reports/l3_daily/${ARTIFACT_NAME}.zip" || true
-            
-            # Extract if it's a zip file
-            if [ -f "agent_reports/l3_daily/${ARTIFACT_NAME}.zip" ]; then
-              cd agent_reports/l3_daily && unzip -q -o "${ARTIFACT_NAME}.zip" && rm "${ARTIFACT_NAME}.zip" && cd ../..
-            fi
-          done
-          
-          echo "✅ L3 Daily artifacts downloaded"
-          find agent_reports/l3_daily -type f -name "*.md" -o -name "*.csv" 2>/dev/null || echo "No reports found"
-      
-      - name: Display L3 Daily Summary
-        if: always()
-        run: |
-          echo "## 🧪 L3 Daily Run Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          
-          # Check if we have a status file (indicating L3 results not available)
-          if [ -f "agent_reports/l3_daily/l3_status.txt" ]; then
-            echo "### ⚠️ L3 Daily Test Results Not Available" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            cat agent_reports/l3_daily/l3_status.txt >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "**What this means:**" >> $GITHUB_STEP_SUMMARY
-            echo "- The overnight L3 test run has not completed or no artifacts were produced" >> $GITHUB_STEP_SUMMARY
-            echo "- For scheduled runs: This is expected if the workflow runs before L3_DailyRun completes" >> $GITHUB_STEP_SUMMARY
-            echo "- For dev branches: L3 tests are not automatically run on feature/dev branches" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-          # Check if we have CSV files to generate consolidated summary
-          elif [ -n "$(ls -A agent_reports/l3_daily/*.csv 2>/dev/null)" ]; then
-            # Generate the consolidated summary using the same script as L3_DailyRun
-            python3 .github/scripts/consolidate_reports.py agent_reports/l3_daily >> $GITHUB_STEP_SUMMARY
-          elif [ -n "$(ls -A agent_reports/l3_daily/*.md 2>/dev/null)" ]; then
-            echo "### ✅ L3 Daily Run Completed" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "L3 Daily Run results available in artifacts" >> $GITHUB_STEP_SUMMARY
+          if [ -n "$(ls -A artifacts/*.csv 2>/dev/null)" ]; then
+            # Generate the consolidated summary
+            python3 .github/scripts/consolidate_reports.py artifacts >> $GITHUB_STEP_SUMMARY
           else
-            echo "### ❌ No L3 Daily Run Results" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "No L3 Daily Run results found" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "**Possible reasons:**" >> $GITHUB_STEP_SUMMARY
-            echo "- L3_DailyRun workflow has not run yet" >> $GITHUB_STEP_SUMMARY
-            echo "- L3_DailyRun workflow failed before generating artifacts" >> $GITHUB_STEP_SUMMARY
-            echo "- Artifacts expired or were not uploaded" >> $GITHUB_STEP_SUMMARY
+            echo "No test summary files found." >> $GITHUB_STEP_SUMMARY
           fi
-      
-      - name: Upload L3 Daily artifacts
+        env:
+          NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
+
+      - name: Upload consolidated summary artifact
+        uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: l3-daily-summary
-          path: agent_reports/l3_daily/
+          name: l3-daily-run-reports
+          path: artifacts/*.csv
+          if-no-files-found: ignore
           retention-days: 7
 
-  # Download and process L3 Failure Analysis
+      - name: Generate Test Enablement Summary Table
+        id: generate_enablement_table
+        if: always()
+        run: |
+          python3 - <<'EOF'
+          import pandas as pd
+          import glob
+          import os
+          import sys
+          import io
+
+          def parse_test_csv(filepath):
+              """
+              Parses the custom multi-section CSV format for test data.
+              """
+              with open(filepath, 'r') as f:
+                  lines = f.readlines()
+
+              # Find the start of each data section
+              try:
+                  enabled_header_index = lines.index('Enabled Tests\n')
+                  disabled_header_index = lines.index('Disabled Tests\n')
+              except ValueError:
+                  # If headers are missing, the file is not in the expected format
+                  print(f"Warning: Could not find 'Enabled Tests' or 'Disabled Tests' headers in {filepath}. Skipping file.", file=sys.stderr)
+                  return pd.DataFrame()
+
+              # Extract enabled tests data
+              # Data starts after the header and its column names, ends before the next section
+              enabled_data_lines = lines[enabled_header_index + 2 : disabled_header_index - 1]
+              enabled_csv_string = "".join(enabled_data_lines)
+
+              # Extract disabled tests data
+              # Data starts after the header and its column names
+              disabled_data_lines = lines[disabled_header_index + 2 :]
+              disabled_csv_string = "".join(disabled_data_lines)
+
+              all_tests = []
+
+              if enabled_csv_string.strip():
+                  enabled_df = pd.read_csv(io.StringIO(enabled_csv_string), names=['Suite Name', 'Test Name'])
+                  for _, row in enabled_df.iterrows():
+                      all_tests.append({'Suite': row['Suite Name'], 'Test': row['Test Name'], 'Status': '✅'})
+
+              if disabled_csv_string.strip():
+                  disabled_df = pd.read_csv(io.StringIO(disabled_csv_string), names=['Suite Name', 'Test Name'])
+                  for _, row in disabled_df.iterrows():
+                      all_tests.append({'Suite': row['Suite Name'], 'Test': row['Test Name'], 'Status': '❌'})
+              
+              return pd.DataFrame(all_tests)
+
+          # --- Main script ---
+          base_path = os.path.join(os.environ['NFS_PATH'], "summaries", "TestSuiteDetails")
+          csv_pattern = os.path.join(base_path, "test_list_*.csv")
+          csv_files = glob.glob(csv_pattern)
+          
+          print(f"Searching for CSV files in: {csv_pattern}")
+          print(f"Found {len(csv_files)} test list CSV file(s).")
+
+          if not csv_files:
+              print("No test list CSV files found. Skipping enablement summary table generation.", file=sys.stderr)
+          else:
+              all_data = []
+              for f in csv_files:
+                  try:
+                      target_name = os.path.basename(f).replace('test_list_', '').replace('.csv', '')
+                      df = parse_test_csv(f)
+                      if not df.empty:
+                          df['Target'] = target_name
+                          all_data.append(df)
+                  except Exception as e:
+                      print(f"Error processing file {f}: {e}", file=sys.stderr)
+
+              if not all_data:
+                  print("Could not read data from any CSV file.", file=sys.stderr)
+              else:
+                  combined_df = pd.concat(all_data, ignore_index=True)
+
+                  summary_pivot = combined_df.pivot_table(
+                      index=['Suite', 'Test'],
+                      columns='Target',
+                      values='Status',
+                      aggfunc='first'
+                  ).fillna('❓')
+
+                  summary_pivot.sort_index(level=['Suite', 'Test'], inplace=True)
+                  markdown_table = summary_pivot.to_markdown()
+
+                  with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary_file:
+                      summary_file.write("\n\n---\n\n")
+                      summary_file.write("### 🔬 Test Enablement Matrix\n\n")
+                      summary_file.write("This table shows which tests are enabled (✅) or disabled (❌) for each target.\n\n")
+                      summary_file.write(markdown_table)
+                      summary_file.write("\n")
+
+                  print("Successfully generated and appended the test enablement summary table.")
+          EOF
+        env:
+          NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
+
+  # L3 Failure Trend Analysis - Integrated from agent_evpl3_reportcheck.yml
   l3_failure_analysis:
     name: L3 Failure Trend Analysis
-    needs: [collect_workflow_info]
-    runs-on:
-      group: CICD
+    needs: [collect_workflow_info, l3_daily_summary]
+    runs-on: EngIT
+    timeout-minutes: 20  # Failure analysis can take some time
     if: always()
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+      
+      - name: Set up Python
+        uses: actions/setup-python@39cd14951b08e74b54015e9e001cdefcf80e669f  # v5.1.1
+        with:
+          python-version: '3.9'
+      
+      - name: Cache Python dependencies
+        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9  # v4.0.2
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('.github/scripts/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
       
       - name: Install dependencies
         run: |
           python3 -m pip install --upgrade pip
-          pip install requests pandas tabulate
+          python3 -m pip install -r .github/scripts/requirements.txt
       
-      - name: Download L3 Failure Analysis artifacts
+      - name: Run L3 Failure Analysis
         env:
-          GH_TOKEN: ${{ secrets.GEN_PAT }}
+          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
-          mkdir -p agent_reports/l3_report
+          # Default to 1 week for daily runs
+          DAYS=7
           
-          L3_REPORT_RUN_ID="${{ needs.collect_workflow_info.outputs.l3_report_run_id }}"
-          IS_DEV_BRANCH="${{ needs.collect_workflow_info.outputs.is_dev_branch }}"
+          echo "Analyzing period: 1week (${DAYS} days) on master branch"
           
-          if [ -z "$L3_REPORT_RUN_ID" ] || [ "$L3_REPORT_RUN_ID" = "null" ] || [ "$L3_REPORT_RUN_ID" = "" ]; then
-            echo "⚠️ No L3 Report Run ID available, skipping artifact download"
-            
-            # Create status file to indicate why L3 failure analysis is not available
-            if [ "$IS_DEV_BRANCH" = "true" ]; then
-              echo "This is expected for dev/feature branch runs" > agent_reports/l3_report/l3_status.txt
-              echo "" >> agent_reports/l3_report/l3_status.txt
-              echo "Status: Dev branch - L3 failure analysis not run" >> agent_reports/l3_report/l3_status.txt
-              echo "Reason: Dev/feature branch validation mode" >> agent_reports/l3_report/l3_status.txt
-              echo "" >> agent_reports/l3_report/l3_status.txt
-              echo "💡 L3 Failure Trend Analysis runs only on master branch" >> agent_reports/l3_report/l3_status.txt
-              echo "   - Scheduled to run at 4:30 AM IST (23:00 UTC)" >> agent_reports/l3_report/l3_status.txt
-              echo "   - Analyzes L3 test failures over a 6-day period" >> agent_reports/l3_report/l3_status.txt
-            else
-              echo "This is expected if agent_evpl3_reportcheck hasn't completed yet or failed to run" > agent_reports/l3_report/l3_status.txt
-              echo "" >> agent_reports/l3_report/l3_status.txt
-              echo "Status: L3 Failure Analysis not available" >> agent_reports/l3_report/l3_status.txt
-              echo "Expected time: agent_evpl3_reportcheck scheduled at 4:30 AM IST (23:00 UTC)" >> agent_reports/l3_report/l3_status.txt
-              echo "This report runs at: 6:00 AM IST (00:30 UTC)" >> agent_reports/l3_report/l3_status.txt
-              echo "" >> agent_reports/l3_report/l3_status.txt
-              echo "💡 To check L3 failure analysis:" >> agent_reports/l3_report/l3_status.txt
-              echo "   - Wait for the scheduled agent_evpl3_reportcheck to complete" >> agent_reports/l3_report/l3_status.txt
-              echo "   - Or manually trigger the agent_evpl3_reportcheck workflow" >> agent_reports/l3_report/l3_status.txt
-            fi
-            
-            echo "Created status file for missing L3 failure analysis"
-            exit 0
-          fi
-          
-          echo "Downloading artifacts for agent_evpl3_reportcheck (Run ID: $L3_REPORT_RUN_ID)"
-          
-          # List artifacts for this run
-          ARTIFACTS=$(curl -s -H "Authorization: token ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/${{ github.repository }}/actions/runs/$L3_REPORT_RUN_ID/artifacts" | \
-            jq -r '.artifacts[] | "\(.id):\(.name)"')
-          
-          if [ -z "$ARTIFACTS" ]; then
-            echo "No artifacts found for agent_evpl3_reportcheck"
-            exit 0
-          fi
-          
-          # Download each artifact
-          echo "$ARTIFACTS" | while IFS=: read -r ARTIFACT_ID ARTIFACT_NAME; do
-            echo "  Downloading artifact: $ARTIFACT_NAME (ID: $ARTIFACT_ID)"
-            curl -s -L -H "Authorization: token ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID/zip" \
-              > "agent_reports/l3_report/${ARTIFACT_NAME}.zip" || true
-            
-            # Extract if it's a zip file
-            if [ -f "agent_reports/l3_report/${ARTIFACT_NAME}.zip" ]; then
-              cd agent_reports/l3_report && unzip -q -o "${ARTIFACT_NAME}.zip" && rm "${ARTIFACT_NAME}.zip" && cd ../..
-            fi
-          done
-          
-          echo "✅ L3 Failure Analysis artifacts downloaded"
-          find agent_reports/l3_report -type f -name "*.md" 2>/dev/null || echo "No reports found"
+          python3 .github/scripts/analyze_l3_workflow_failures.py \
+            --days $DAYS \
+            --branch master \
+            --output l3_failure_report_$(date +%Y%m%d).md
       
-      - name: Display L3 Failure Analysis Summary
-        if: always()
+      - name: Display Complete Report in Summary
         run: |
-          echo "## 📈 L3 Failure Trend Analysis Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
+          cat l3_failure_report_$(date +%Y%m%d).md >> $GITHUB_STEP_SUMMARY
+      
+      - name: Check for Critical Failures
+        run: |
+          # Extract continuous failures count using portable sed
+          CONTINUOUS=$(grep "Continuous Failures:" l3_failure_report_$(date +%Y%m%d).md | sed -n 's/.*Continuous Failures:\** *\([0-9]*\).*/\1/p' | head -1)
           
-          # Check if we have a status file (indicating L3 failure analysis not available)
-          if [ -f "agent_reports/l3_report/l3_status.txt" ]; then
-            echo "### ⚠️ L3 Failure Analysis Not Available" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            cat agent_reports/l3_report/l3_status.txt >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "**What this means:**" >> $GITHUB_STEP_SUMMARY
-            echo "- The L3 failure trend analysis has not completed or no artifacts were produced" >> $GITHUB_STEP_SUMMARY
-            echo "- For scheduled runs: This is expected if the workflow runs before agent_evpl3_reportcheck completes" >> $GITHUB_STEP_SUMMARY
-            echo "- For dev branches: L3 failure analysis is not automatically run on feature/dev branches" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-          elif [ -n "$(ls -A agent_reports/l3_report/*.md 2>/dev/null)" ]; then
-            cat agent_reports/l3_report/*.md >> $GITHUB_STEP_SUMMARY
+          echo "Continuous Failures: $CONTINUOUS"
+          
+          # Alert if there are continuous failures
+          if [ -n "$CONTINUOUS" ] && [ "$CONTINUOUS" -gt 0 ]; then
+            echo "⚠️ Warning: Found $CONTINUOUS continuous failures that need attention!"
+            echo "continuous_failures=$CONTINUOUS" >> $GITHUB_OUTPUT
           else
-            echo "No L3 Failure Analysis results found" >> $GITHUB_STEP_SUMMARY
+            echo "✅ No continuous failures detected"
           fi
       
-      - name: Upload L3 Failure Analysis artifacts
+      - name: Upload L3 Failure Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
         with:
           name: l3-failure-analysis
-          path: agent_reports/l3_report/
+          path: l3_failure_report_*.md
           retention-days: 7
+          if-no-files-found: warn
 
   # Consolidated report generation and email sending
   release_tag_report:
@@ -851,19 +826,28 @@ jobs:
     needs: [collect_workflow_info, pr_analysis, doc_verification, codeql_report_generation, l3_daily_summary, l3_failure_analysis, check_codeql_changes]
     runs-on:
       group: CICD
+    timeout-minutes: 30  # Report generation and email sending
     if: always()
     
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+      
+      - name: Cache Python dependencies
+        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9  # v4.0.2
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('.github/scripts/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
       
       - name: Install dependencies
         run: |
           python3 -m pip install --upgrade pip
-          pip install requests pandas tabulate
+          python3 -m pip install -r .github/scripts/requirements.txt
       
       - name: Download all artifacts from current workflow
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16  # v4.1.8
         with:
           path: agent_reports
       
@@ -888,11 +872,13 @@ jobs:
             cp -r agent_reports/doc-generation-report/* agent_reports/doc_generation/ 2>/dev/null || true
           fi
           
-          if [ -d "agent_reports/l3-daily-summary" ]; then
+          # L3 Daily Run artifacts now contain CSV files from actual test runs
+          if [ -d "agent_reports/l3-daily-run-reports" ]; then
             mkdir -p agent_reports/l3_daily
-            cp -r agent_reports/l3-daily-summary/* agent_reports/l3_daily/ 2>/dev/null || true
+            cp -r agent_reports/l3-daily-run-reports/* agent_reports/l3_daily/ 2>/dev/null || true
           fi
           
+          # L3 Failure Analysis artifacts contain markdown reports
           if [ -d "agent_reports/l3-failure-analysis" ]; then
             mkdir -p agent_reports/l3_report
             cp -r agent_reports/l3-failure-analysis/* agent_reports/l3_report/ 2>/dev/null || true
@@ -906,8 +892,6 @@ jobs:
         if: always()
         env:
           TAG_NAME: ${{ needs.collect_workflow_info.outputs.tag_name }}
-          L3_RUN_ID: ${{ needs.collect_workflow_info.outputs.l3_run_id }}
-          L3_REPORT_RUN_ID: ${{ needs.collect_workflow_info.outputs.l3_report_run_id }}
           GITHUB_SERVER_URL: ${{ github.server_url }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           IS_DEV_BRANCH: ${{ needs.collect_workflow_info.outputs.is_dev_branch }}
@@ -1147,18 +1131,18 @@ jobs:
                 </div>
                 
                 <div style="margin: 10px 0;">
-                  <strong style="color: #27ae60;">6:00 AM IST (00:30 UTC)</strong> → 📊 Agent Release Tag
-                  <div style="margin-left: 40px; color: #7f8c8d;">↓ Collect results & send consolidated report</div>
+                  <strong style="color: #27ae60;">6:00 AM IST (00:30 UTC)</strong> → 📊 Agent evo_mw release
+                  <div style="margin-left: 40px; color: #7f8c8d;">↓ Run tests, analyses & send consolidated report</div>
                   <div style="margin-left: 40px; color: #7f8c8d;">✉️ Email report to stakeholders</div>
                 </div>
               </div>
-              <p style="margin-top: 15px;"><em>Note: All agents run independently on their schedules. The consolidated report aggregates results from all overnight executions.</em></p>
+              <p style="margin-top: 15px;"><em>Note: All tests and analyses run as part of this integrated workflow.</em></p>
             </div>
             
             <div class="section">
               <h2>📋 Executive Summary</h2>
               <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
-                <h3 style="margin: 0; color: white;">Overnight Automation Status</h3>
+                <h3 style="margin: 0; color: white;">Daily Automation Status</h3>
               </div>
           EOF
           
@@ -1166,7 +1150,7 @@ jobs:
           cat >> "$REPORT_HTML" << 'EOF'
             
             <div class="footer">
-              <p>Generated by Agent Release Tag Workflow</p>
+              <p>Generated by Agent evo_mw release Workflow</p>
               <p>For issues or questions, contact the DevOps team</p>
             </div>
           </body>
@@ -1316,17 +1300,14 @@ jobs:
             
             <div class="section">
               <h2>🔗 Workflow Run Links</h2>
+              <p>All tests and analyses are now integrated into this workflow.</p>
               <ul>
-                <li><a href="GITHUB_SERVER_URL/GITHUB_REPOSITORY/actions/runs/PR_RUN_ID">📝 PR Analysis Workflow</a></li>
-                <li><a href="GITHUB_SERVER_URL/GITHUB_REPOSITORY/actions/runs/DOC_RUN_ID">📚 Documentation Generation Workflow</a></li>
-                <li><a href="GITHUB_SERVER_URL/GITHUB_REPOSITORY/actions/runs/CODEQL_RUN_ID">🔒 CodeQL Security Analysis Workflow</a></li>
-                <li><a href="GITHUB_SERVER_URL/GITHUB_REPOSITORY/actions/runs/L3_RUN_ID">🧪 L3 Daily Test Run Workflow</a></li>
-                <li><a href="GITHUB_SERVER_URL/GITHUB_REPOSITORY/actions/runs/L3_REPORT_RUN_ID">📈 L3 Failure Analysis Workflow</a></li>
+                <li><a href="GITHUB_SERVER_URL/GITHUB_REPOSITORY/actions/runs/CURRENT_RUN_ID">🚀 Current Workflow Run (All Tests & Analysis)</a></li>
               </ul>
             </div>
             
             <div class="section" style="background: #ecf0f1; text-align: center; padding: 15px;">
-              <p>Generated by Agent Release Tag Workflow</p>
+              <p>Generated by Agent evo_mw release Workflow</p>
               <p>For issues or questions, contact the DevOps team</p>
             </div>
           </body>
@@ -1338,11 +1319,7 @@ jobs:
           sed -i "s/REPORT_DATE_PLACEHOLDER/$REPORT_DATE/g" "$REPORT_HTML"
           sed -i "s|GITHUB_SERVER_URL|${{ github.server_url }}|g" "$REPORT_HTML"
           sed -i "s|GITHUB_REPOSITORY|${{ github.repository }}|g" "$REPORT_HTML"
-          sed -i "s/PR_RUN_ID/${{ needs.collect_workflow_info.outputs.pr_analysis_run_id }}/g" "$REPORT_HTML"
-          sed -i "s/DOC_RUN_ID/${{ needs.collect_workflow_info.outputs.doc_gen_run_id }}/g" "$REPORT_HTML"
-          sed -i "s/CODEQL_RUN_ID/${{ needs.collect_workflow_info.outputs.codeql_run_id }}/g" "$REPORT_HTML"
-          sed -i "s/L3_RUN_ID/${{ needs.collect_workflow_info.outputs.l3_run_id }}/g" "$REPORT_HTML"
-          sed -i "s/L3_REPORT_RUN_ID/${{ needs.collect_workflow_info.outputs.l3_report_run_id }}/g" "$REPORT_HTML"
+          sed -i "s/CURRENT_RUN_ID/${{ github.run_id }}/g" "$REPORT_HTML"
           
           echo "Generated email report: $REPORT_HTML"
           
@@ -1374,7 +1351,7 @@ jobs:
           fi
       
       - name: Upload report artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
         if: always()
         with:
           name: daily-agent-summary
@@ -1382,3 +1359,4 @@ jobs:
             consolidated_report_*.html
             summaries/*.json
           retention-days: 30
+          if-no-files-found: warn

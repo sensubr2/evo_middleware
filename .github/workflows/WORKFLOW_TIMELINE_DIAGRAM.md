@@ -98,7 +98,7 @@ This diagram shows the execution flow of all automated agents running overnight,
          │
          │ All complete, data available
          ▼
-  Agent Release Tag (6:00 AM)
+  Agent evo_mw release (6:00 AM)
          │
          │ Collects & reports
          ▼
@@ -117,7 +117,7 @@ BEFORE (Single Workflow):
 
 AFTER (Split Workflows):
   • Agent Create Release Tag: 11:00 PM IST (~1 min)
-  • Agent Release Tag: 6:00 AM IST (~5-10 min)
+  • Agent evo_mw release: 6:00 AM IST (~5-10 min)
   • No waiting - workflows run independently
   • Predictable report delivery at 6:00 AM IST
 

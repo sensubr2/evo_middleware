@@ -28,7 +28,7 @@ The daily release tag and reporting workflow has been split into two independent
 - Tag available for L3_DailyRun (starts 30 min later)
 - Can be manually triggered independently
 
-### 2. Updated Workflow: Agent Release Tag
+### 2. Updated Workflow: Agent evo_mw release
 
 **File:** `.github/workflows/agent_release_tag_report.yml`
 
@@ -54,7 +54,7 @@ The daily release tag and reporting workflow has been split into two independent
    - 3:30 AM IST: agent_codeQL_alert
    - 4:00 AM IST: agent_pr_analysis
    - 4:30 AM IST: agent_evpl3_reportcheck
-   - 6:00 AM IST: Agent Release Tag (report generation)
+   - 6:00 AM IST: Agent evo_mw release (report generation)
 
 2. **Executive Summary** - Intelligent summary including:
    - Overall status (total workflows, success/failure counts)
@@ -91,7 +91,7 @@ Total duration: ~8 hours
 11:00 PM IST - Agent Create Release Tag (~1 min)
 11:30 PM IST - L3_DailyRun starts (automatic)
 [Overnight processing]
-6:00 AM IST - Agent Release Tag (~5-10 min)
+6:00 AM IST - Agent evo_mw release (~5-10 min)
 Total wait eliminated: Workflows run independently
 ```
 
@@ -149,7 +149,7 @@ Total wait eliminated: Workflows run independently
 1. **Manual Dispatch Testing:**
    - Trigger "Agent Create Release Tag" manually
    - Verify tag creation succeeds
-   - Trigger "Agent Release Tag" manually
+   - Trigger "Agent evo_mw release" manually
    - Verify report generation and email delivery
 
 2. **Schedule Verification:**
