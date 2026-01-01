@@ -25,16 +25,27 @@ The script provides:
 - Track which specific tests are failing continuously vs intermittently
 - Provide drill-down details for each failed job
 
+### Visual Charts and Graphs
+- **Project Summary Bar Chart**: Visual representation of pass/fail test counts by project and day using matplotlib
+  - Color-coded bars (Green=Pass, Red=Fail) for easy trend identification
+  - Grouped by project with daily breakdowns
+  - Exported as PNG file for inclusion in reports and emails
+- **Project Failure Trends**: ASCII bar charts showing daily failure counts by project
+
 ### Structured Reporting
 - **Executive Summary**: Overview of all failures at job and test levels
 - **Project-based grouping**: Tataplay, Bein, Beinc, Airtel
 - **Target Type grouping**: HW (hardware) vs vSTB (virtual set-top box)
 - **Hierarchical view**: Project → Target Type → Job → Tests
+- **Project Summary Table**: Consolidated view of total tests, passes, and failures by project
 
 ## Requirements
 
 - Python 3.6+
 - `requests` library (install with `pip install requests`)
+- `matplotlib` library (optional, for bar chart generation - install with `pip install matplotlib`)
+  - If matplotlib is not available, the script will skip chart generation and display a warning
+  - Charts enhance visualization but are not required for core analysis functionality
 
 **Authentication:**
 - When running inside a GitHub Actions workflow, the default `GITHUB_TOKEN` already has the required `actions:read` scope—no additional configuration is needed.
@@ -85,8 +96,22 @@ The script generates a comprehensive markdown report with:
 - Total jobs with failures (continuous and intermittent)
 - Total tests with failures (continuous and intermittent)
 - High-level statistics
+- **Project Summary Table**: Aggregated view of all projects with total tests, passes, failures, and breakdown by type (new, continuous, intermittent)
 
-### 2. Project-Level Analysis
+### 2. Project Summary Bar Chart (NEW!)
+When matplotlib is available, the script generates a visual bar chart showing:
+- Daily pass/fail test counts by project
+- Color-coded bars (Green=Pass, Red=Fail)
+- Multiple subplots, one for each project
+- Saved as `project_summary_bar_chart_<report_name>.png`
+- Automatically embedded in HTML email reports using base64 encoding
+
+**Integration with Workflow:**
+- The PNG file is uploaded to GitHub Actions artifacts along with the markdown report
+- The `parse_agent_reports.py` script automatically detects and embeds the chart in HTML emails
+- Images are encoded as base64 data URIs for inline embedding (no external dependencies)
+
+### 3. Project-Level Analysis
 For each project (Tataplay, Bein, Beinc, Airtel):
 
 #### Summary by Target Type

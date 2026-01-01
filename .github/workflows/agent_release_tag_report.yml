@@ -759,7 +759,9 @@ jobs:
         uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
         with:
           name: l3-failure-analysis
-          path: l3_failure_report_*.md
+          path: |
+            l3_failure_report_*.md
+            project_summary_bar_chart_*.png
           retention-days: 7
           if-no-files-found: warn
 
@@ -1264,9 +1266,9 @@ jobs:
             --smtp-port "$SMTP_PORT" \
             --username "$SMTP_USERNAME" \
             --password "$SMTP_PASSWORD" \
-            --from-email "${FROM_EMAIL:-$SMTP_USERNAME}" \
-          && echo "email_sent=true" >> $GITHUB_OUTPUT \
-          || echo "email_sent=false" >> $GITHUB_OUTPUT
+            --from-email "${FROM_EMAIL:-$SMTP_USERNAME}" &&
+          echo "email_sent=true" >> $GITHUB_OUTPUT ||
+          echo "email_sent=false" >> $GITHUB_OUTPUT
       
       - name: Email notification status
         if: always()

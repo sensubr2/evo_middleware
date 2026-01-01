@@ -11,6 +11,7 @@ import os
 import json
 import re
 import sys
+import base64
 from pathlib import Path
 
 # Import shared L3 CSV utilities
@@ -31,7 +32,7 @@ def parse_pr_analysis_report():
         
         # Extract summary statistics
         html = '<div class="workflow-item">'
-        html += '<p><strong>Workflow:</strong> agent_pr_analysis</p>'
+        html += '<p><strong>Workflow:</strong> Agent evo_mw release (PR Analysis)</p>'
         
         # Extract time period
         period_match = re.search(r'\*\*Analysis Period:\*\*\s*(.+)', content)
@@ -91,7 +92,7 @@ def parse_codeql_report():
             content = f.read()
         
         html = '<div class="workflow-item">'
-        html += '<p><strong>Workflow:</strong> agent_codeQL_alert</p>'
+        html += '<p><strong>Workflow:</strong> Agent evo_mw release (CodeQL Analysis)</p>'
         
         # Extract alert counts by severity
         severity_pattern = r'\*\*(\w+):\*\*\s*(\d+)'
@@ -178,7 +179,7 @@ def parse_l3_failure_report():
             escaped_content = html_escape.escape(status_content)
             
             html = '<div class="workflow-item">'
-            html += '<p><strong>Workflow:</strong> agent_evpl3_reportcheck</p>'
+            html += '<p><strong>Workflow:</strong> Agent evo_mw release (L3 Failure Analysis)</p>'
             html += '<h4 style="color: #f39c12;">⚠️ L3 Failure Analysis Not Available</h4>'
             html += '<div style="background: #fff3cd; border: 1px solid #ffc107; padding: 15px; border-radius: 5px; margin: 10px 0;">'
             html += '<pre style="margin: 0; white-space: pre-wrap; font-family: monospace;">'
@@ -196,12 +197,12 @@ def parse_l3_failure_report():
     l3_files = list(Path('agent_reports/l3_report').glob('**/l3_failure_report_*.md'))
     if not l3_files:
         html = '<div class="workflow-item">'
-        html += '<p><strong>Workflow:</strong> agent_evpl3_reportcheck</p>'
+        html += '<p><strong>Workflow:</strong> Agent evo_mw release (L3 Failure Analysis)</p>'
         html += '<h4 style="color: #e74c3c;">❌ No L3 Failure Analysis Results</h4>'
         html += '<p>No L3 failure analysis report found. This may indicate:</p>'
         html += '<ul>'
-        html += '<li>agent_evpl3_reportcheck workflow has not run yet</li>'
-        html += '<li>agent_evpl3_reportcheck workflow failed before generating artifacts</li>'
+        html += '<li>L3 failure analysis step has not run yet</li>'
+        html += '<li>L3 failure analysis step failed before generating artifacts</li>'
         html += '<li>Artifacts expired or were not uploaded</li>'
         html += '</ul>'
         html += '</div>'
@@ -214,7 +215,7 @@ def parse_l3_failure_report():
             content = f.read()
         
         html = '<div class="workflow-item">'
-        html += '<p><strong>Workflow:</strong> agent_evpl3_reportcheck</p>'
+        html += '<p><strong>Workflow:</strong> Agent evo_mw release (L3 Failure Analysis)</p>'
         
         # Extract failure counts
         continuous_match = re.search(r'Continuous Failures:\*\*\s*(\d+)', content)
@@ -227,6 +228,32 @@ def parse_l3_failure_report():
             if intermittent_match:
                 html += f'<tr><td>Intermittent Failures</td><td class="status-pending">{intermittent_match.group(1)}</td></tr>'
             html += '</tbody></table>'
+        
+        # Look for Project Summary bar chart PNG file
+        png_files = list(Path('agent_reports/l3_report').glob('**/project_summary_bar_chart_*.png'))
+        if png_files:
+            # Use the most recent PNG file
+            png_file = max(png_files, key=os.path.getmtime)
+            try:
+                # Read PNG file and encode as base64 for inline embedding
+                with open(png_file, 'rb') as img_file:
+                    img_data = img_file.read()
+                    img_base64 = base64.b64encode(img_data).decode('utf-8')
+                
+                # Embed the image inline in HTML
+                html += '<h4>Project Summary Bar Chart:</h4>'
+                html += '<div style="margin: 20px 0; text-align: center;">'
+                html += (
+                    f'<img src="data:image/png;base64,{img_base64}" '
+                    'alt="Project Summary Bar Chart" '
+                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                )
+                html += '</div>'
+                print(f"Successfully embedded Project Summary bar chart from {png_file.name}", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: Failed to embed Project Summary bar chart: {e}", file=sys.stderr)
+        else:
+            print("Info: No Project Summary bar chart PNG file found in artifacts", file=sys.stderr)
         
         # Extract test failure details if available
         test_failures = re.findall(r'\|\s*([^|]+)\s*\|\s*(\d+)/(\d+)\s*\|', content)
