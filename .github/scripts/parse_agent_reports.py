@@ -407,13 +407,6 @@ if __name__ == '__main__':
     </div>
     
     <div class="section">
-      <h2>📚 Documentation Verification</h2>
-''')
-    print(parse_doc_verification_report())
-    print('''
-    </div>
-    
-    <div class="section">
       <h2>🔒 CodeQL Security Alerts</h2>
 ''')
     print(parse_codeql_report())

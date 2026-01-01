@@ -188,63 +188,6 @@ jobs:
           retention-days: 1
           if-no-files-found: warn
 
-  # Run Documentation Verification as separate job
-  doc_verification:
-    name: Documentation Verification (1 day)
-    runs-on:
-      group: CICD
-    timeout-minutes: 20  # Reasonable timeout for doc verification
-    needs: [collect_workflow_info]
-    if: always()
-    
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
-        with:
-          fetch-depth: 0
-          token: ${{ secrets.GEN_PAT }}
-      
-      - name: Cache Python dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('.github/scripts/requirements.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-          
-      - name: Install dependencies
-        run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install -r .github/scripts/requirements.txt
-
-      - name: Run Documentation Verification
-        continue-on-error: true  # Doc verification is informational, don't fail the workflow
-        env:
-          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          
-          echo "::group::Documentation Verification"
-          echo "Starting at: $(date)"
-          
-          # Run Doc Agent verification for 1 day period (default for daily run)
-          python3 .github/scripts/analyze_merged_prs.py --period "1day"
-          
-          echo "Completed at: $(date)"
-          echo "::endgroup::"
-
-      # Documentation summary display removed - report is available in artifacts
-
-      - name: Upload Documentation Report
-        if: always()
-        uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
-        with:
-          name: doc-generation-report
-          path: .github/nightly_analysis/
-          retention-days: 1
-          if-no-files-found: warn
-
   # Run CodeQL Report Generation as separate job
   codeql_report_generation:
     name: CodeQL Report Generation (1 day)
@@ -823,7 +766,7 @@ jobs:
   # Consolidated report generation and email sending
   release_tag_report:
     name: Release Tag Report
-    needs: [collect_workflow_info, pr_analysis, doc_verification, codeql_report_generation, l3_daily_summary, l3_failure_analysis, check_codeql_changes]
+    needs: [collect_workflow_info, pr_analysis, codeql_report_generation, l3_daily_summary, l3_failure_analysis, check_codeql_changes]
     runs-on:
       group: CICD
     timeout-minutes: 30  # Report generation and email sending
@@ -865,11 +808,6 @@ jobs:
           if [ -d "agent_reports/codeql-report" ]; then
             mkdir -p agent_reports/codeql
             cp -r agent_reports/codeql-report/* agent_reports/codeql/ 2>/dev/null || true
-          fi
-          
-          if [ -d "agent_reports/doc-generation-report" ]; then
-            mkdir -p agent_reports/doc_generation
-            cp -r agent_reports/doc-generation-report/* agent_reports/doc_generation/ 2>/dev/null || true
           fi
           
           # L3 Daily Run artifacts now contain CSV files from actual test runs
@@ -1053,7 +991,6 @@ jobs:
                 </div>
                 <div style="margin: 10px 0;">
                   <span class="workflow-box box-agent">L3 Tests<br/>11:30 PM</span>
-                  <span class="workflow-box box-agent">Docs<br/>3:00 AM</span>
                   <span class="workflow-box box-agent">CodeQL<br/>3:30 AM</span>
                   <span class="workflow-box box-agent">PR Analysis<br/>4:00 AM</span>
                   <span class="workflow-box box-agent">L3 Report<br/>4:30 AM</span>
@@ -1100,11 +1037,6 @@ jobs:
                 
                 <div style="margin: 20px 0; text-align: center; color: #95a5a6;">
                   ⏰ Overnight Processing ⏰
-                </div>
-                
-                <div style="margin: 10px 0;">
-                  <strong style="color: #3498db;">11:00 PM IST (17:30 UTC)</strong> → 📚 agent_doc_generation
-                  <div style="margin-left: 40px; color: #7f8c8d;">↓ Documentation verification & generation</div>
                 </div>
                 
                 <div style="margin: 10px 0;">
