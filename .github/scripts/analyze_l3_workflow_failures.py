@@ -1240,7 +1240,8 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
                                     save_to_file: str = None,
                                     title: str = "Test Failure Types - New, Continuous, and Intermittent") -> Optional[str]:
     """
-    Generate a bar chart showing New, Continuous, and Intermittent test failures by project.
+    Generate a STACKED bar chart showing New, Continuous, and Intermittent test failures by project.
+    Each project has ONE bar with three colored segments stacked on top of each other.
     
     Args:
         test_analysis: Test analysis dictionary from analyze_failures()
@@ -1308,7 +1309,7 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
         # Sort projects alphabetically
         sorted_projects = sorted(project_failure_types.keys())
         
-        # Prepare data for plotting
+        # Prepare data for STACKED plotting
         new_counts = [project_failure_types[p]['new'] for p in sorted_projects]
         continuous_counts = [project_failure_types[p]['continuous'] for p in sorted_projects]
         intermittent_counts = [project_failure_types[p]['intermittent'] for p in sorted_projects]
@@ -1318,25 +1319,48 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
         
         # Set up bar positions
         x = range(len(sorted_projects))
-        width = 0.25
+        width = 0.6  # Wider bars for better visibility
         
-        # Create grouped bars
-        bars1 = ax.bar([i - width for i in x], new_counts, width, label='New', color='#ff9500')
-        bars2 = ax.bar(x, continuous_counts, width, label='Continuous', color='#dc3545')
-        bars3 = ax.bar([i + width for i in x], intermittent_counts, width, label='Intermittent', color='#ffc107')
+        # Create STACKED bars (bottom to top: New, Continuous, Intermittent)
+        bars_new = ax.bar(x, new_counts, width, label='New', color='#ff9500')
+        bars_continuous = ax.bar(x, continuous_counts, width, bottom=new_counts, 
+                                label='Continuous', color='#dc3545')
+        # Calculate bottom for intermittent (new + continuous)
+        intermittent_bottom = [new_counts[i] + continuous_counts[i] for i in range(len(sorted_projects))]
+        bars_intermittent = ax.bar(x, intermittent_counts, width, bottom=intermittent_bottom,
+                                  label='Intermittent', color='#ffc107')
         
-        # Add value labels on bars
-        def add_value_labels(bars):
-            for bar in bars:
-                height = bar.get_height()
-                if height > 0:
-                    ax.text(bar.get_x() + bar.get_width()/2., height,
-                           f'{int(height)}',
-                           ha='center', va='bottom', fontsize=9, fontweight='bold')
+        # Add value labels on each segment
+        # New segment (bottom)
+        for i, bar in enumerate(bars_new):
+            height = bar.get_height()
+            if height > 0:
+                ax.text(bar.get_x() + bar.get_width()/2., height/2,
+                       f'{int(height)}',
+                       ha='center', va='center', fontsize=9, fontweight='bold', color='white')
         
-        add_value_labels(bars1)
-        add_value_labels(bars2)
-        add_value_labels(bars3)
+        # Continuous segment (middle)
+        for i in x:
+            height = continuous_counts[i]
+            if height > 0:
+                y_position = new_counts[i] + (height / 2)
+                ax.text(i, y_position, f'{int(height)}',
+                       ha='center', va='center', fontsize=9, fontweight='bold', color='white')
+        
+        # Intermittent segment (top)
+        for i in x:
+            height = intermittent_counts[i]
+            if height > 0:
+                y_position = new_counts[i] + continuous_counts[i] + (height / 2)
+                ax.text(i, y_position, f'{int(height)}',
+                       ha='center', va='center', fontsize=9, fontweight='bold', color='black')
+        
+        # Add total count on top of each bar
+        for i in x:
+            total = new_counts[i] + continuous_counts[i] + intermittent_counts[i]
+            if total > 0:
+                ax.text(i, total, f'Total: {int(total)}',
+                       ha='center', va='bottom', fontsize=9, fontweight='bold')
         
         # Format x-axis
         ax.set_xticks(x)
@@ -1359,7 +1383,7 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
         # Save to file
         if save_to_file:
             plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
-            print(f"  → Saved Failure Type bar chart to: {save_to_file}", file=sys.stderr)
+            print(f"  → Saved Failure Type bar chart (STACKED) to: {save_to_file}", file=sys.stderr)
         
         plt.close(fig)
         
@@ -1367,6 +1391,189 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
         
     except Exception as e:
         print(f"Error generating failure type chart: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        return None
+
+
+def generate_test_failure_ranking_chart(test_analysis: Dict,
+                                        start_date: str,
+                                        end_date: str,
+                                        save_to_file: str = None,
+                                        title: str = "Test Failure Ranking - By Total Failure Count",
+                                        top_n: int = 20) -> Optional[str]:
+    """
+    Generate a stacked bar chart showing test failures ranked by total count (highest to lowest).
+    Each bar represents one test, with stacked segments showing failure count per project.
+    
+    Example: If "Test_Playback_Basic" failed 10 times in Bein and 15 times in Tataplay,
+    it will show as one bar with two colored segments (Bein: 10, Tataplay: 15) for a total of 25.
+    
+    Args:
+        test_analysis: Test analysis dictionary from analyze_failures()
+        start_date: Start date of the period (YYYY-MM-DD)
+        end_date: End date of the period (YYYY-MM-DD)
+        save_to_file: Optional file path to save the graph image
+        title: Chart title
+        top_n: Number of top failing tests to show (default: 20)
+    
+    Returns:
+        Filename of the saved graph, or None if matplotlib is not available
+    """
+    if not MATPLOTLIB_AVAILABLE:
+        print("Warning: matplotlib not available, skipping test failure ranking chart generation", file=sys.stderr)
+        return None
+    
+    if not test_analysis:
+        print("Warning: No test analysis data available for test failure ranking chart", file=sys.stderr)
+        return None
+    
+    try:
+        # Collect test failures across all projects
+        # Structure: test_name -> {project -> failure_count}
+        test_failures_by_project = defaultdict(lambda: defaultdict(int))
+        
+        for project, targets in test_analysis.items():
+            if project and project != "Unknown":
+                for target_name, tests in targets.items():
+                    for test_name, test_info in tests.items():
+                        # Only count tests with actual failures
+                        failure_count = test_info.get('failure_count', 0)
+                        if failure_count > 0:
+                            test_failures_by_project[test_name][project] += failure_count
+        
+        if not test_failures_by_project:
+            print("Warning: No test failure data to chart", file=sys.stderr)
+            return None
+        
+        # Calculate total failures per test and sort by total (highest to lowest)
+        test_totals = []
+        for test_name, project_counts in test_failures_by_project.items():
+            total_failures = sum(project_counts.values())
+            test_totals.append((test_name, total_failures, project_counts))
+        
+        # Sort by total failures (descending) and take top N
+        test_totals.sort(key=lambda x: x[1], reverse=True)
+        top_tests = test_totals[:top_n]
+        
+        if not top_tests:
+            print("Warning: No test failures found for ranking chart", file=sys.stderr)
+            return None
+        
+        # Prepare data for stacked bar chart
+        test_names = [test[0] for test in top_tests]
+        
+        # Get all unique projects
+        all_projects = set()
+        for _, _, project_counts in top_tests:
+            all_projects.update(project_counts.keys())
+        sorted_projects = sorted(all_projects)
+        
+        # Define colors for projects (use a colormap for variety)
+        project_colors = {
+            'Tataplay': '#1f77b4',
+            'Bein': '#ff7f0e',
+            'Beinc': '#2ca02c',
+            'Airtel': '#d62728',
+        }
+        # Fallback colors for any additional projects
+        fallback_colors = ['#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf']
+        for idx, proj in enumerate(sorted_projects):
+            if proj not in project_colors:
+                project_colors[proj] = fallback_colors[idx % len(fallback_colors)]
+        
+        # Constants for chart layout
+        HEIGHT_PER_TEST = 0.4  # Height allocation per test in the chart
+        MIN_CHART_HEIGHT = 8   # Minimum chart height in inches
+        MAX_TEST_NAME_LENGTH = 50  # Maximum test name length before truncation
+        KEEP_LAST_PARTS = 3    # Number of test name parts to keep when truncating
+        
+        # Create figure with appropriate height based on number of tests
+        fig_height = max(MIN_CHART_HEIGHT, len(test_names) * HEIGHT_PER_TEST)
+        fig, ax = plt.subplots(figsize=(14, fig_height))
+        
+        # Set up bar positions (horizontal bars)
+        y = range(len(test_names))
+        height = 0.7
+        
+        # Create stacked horizontal bars
+        # Track the left edge for stacking
+        left_edges = [0] * len(test_names)
+        
+        for project in sorted_projects:
+            widths = []
+            for test_name, _, project_counts in top_tests:
+                widths.append(project_counts.get(project, 0))
+            
+            bars = ax.barh(y, widths, height, left=left_edges,
+                          label=project, color=project_colors[project])
+            
+            # Add count labels on each segment (only if width > 0)
+            for i, (bar, width) in enumerate(zip(bars, widths)):
+                if width > 0:
+                    # Position text in center of segment
+                    x_position = left_edges[i] + (width / 2)
+                    ax.text(x_position, bar.get_y() + bar.get_height()/2,
+                           f'{int(width)}',
+                           ha='center', va='center', fontsize=8,
+                           fontweight='bold', color='white')
+            
+            # Update left edges for next project
+            left_edges = [left_edges[i] + widths[i] for i in range(len(widths))]
+        
+        # Add total count at the end of each bar
+        for i, (test_name, total_failures, _) in enumerate(top_tests):
+            ax.text(left_edges[i], i, f' {int(total_failures)}',
+                   ha='left', va='center', fontsize=9, fontweight='bold')
+        
+        # Shorten test names if too long (keep last part after last underscore if long)
+        display_names = []
+        for name in test_names:
+            if len(name) > MAX_TEST_NAME_LENGTH:
+                # Try to show the most meaningful part
+                parts = name.split('_')
+                if len(parts) > 1:
+                    display_name = '...' + '_'.join(parts[-KEEP_LAST_PARTS:])
+                else:
+                    # Truncate and add ellipsis
+                    truncate_length = MAX_TEST_NAME_LENGTH - 3  # Account for '...'
+                    display_name = name[:truncate_length] + '...'
+            else:
+                display_name = name
+            display_names.append(display_name)
+        
+        # Format y-axis
+        ax.set_yticks(y)
+        ax.set_yticklabels(display_names, fontsize=9)
+        
+        # Labels and title
+        ax.set_xlabel('Total Failure Count', fontsize=12, fontweight='bold')
+        ax.set_ylabel('Test Name', fontsize=12, fontweight='bold')
+        ax.set_title(title, fontsize=14, fontweight='bold', pad=20)
+        ax.legend(loc='lower right', fontsize=10, title='Project')
+        ax.grid(True, alpha=0.3, axis='x')
+        
+        # Invert y-axis so highest failures are at top
+        ax.invert_yaxis()
+        
+        # Add analysis period info
+        period_text = f"Analysis Period: {start_date} to {end_date} | Top {len(top_tests)} failing tests"
+        fig.text(0.5, 0.01, period_text, ha='center', fontsize=9, style='italic')
+        
+        # Tight layout
+        plt.tight_layout(rect=[0, 0.02, 1, 1])
+        
+        # Save to file
+        if save_to_file:
+            plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
+            print(f"  → Saved Test Failure Ranking chart to: {save_to_file}", file=sys.stderr)
+        
+        plt.close(fig)
+        
+        return save_to_file
+        
+    except Exception as e:
+        print(f"Error generating test failure ranking chart: {e}", file=sys.stderr)
         import traceback
         traceback.print_exc()
         return None
@@ -1571,6 +1778,43 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             if saved_failure_file:
                 # Reference the image in markdown
                 report_lines.append(f"![Failure Type Bar Chart]({os.path.basename(saved_failure_file)})")
+                report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # Add test failure ranking chart (test-wise highest failure count to lowest)
+        if test_analysis:
+            report_lines.append("### 📊 Test Failure Ranking Chart")
+            report_lines.append("")
+            report_lines.append("Tests ranked by total failure count (highest to lowest), with failures broken down by project. "
+                              "Each bar shows one test with stacked segments representing failures per project.")
+            report_lines.append("")
+            
+            # Determine the graph file path
+            if output_file:
+                # Save graph in same directory as the report
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                ranking_graph_file = f"{report_dir}/test_failure_ranking_chart_{report_basename}.png"
+            else:
+                # Default to current directory
+                report_date = datetime.now().strftime('%Y%m%d')
+                ranking_graph_file = f"test_failure_ranking_chart_{report_date}.png"
+            
+            # Generate the test failure ranking chart
+            saved_ranking_file = generate_test_failure_ranking_chart(
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=ranking_graph_file,
+                title="Test Failure Ranking - By Total Failure Count",
+                top_n=20  # Show top 20 failing tests
+            )
+            
+            if saved_ranking_file:
+                # Reference the image in markdown
+                report_lines.append(f"![Test Failure Ranking Chart]({os.path.basename(saved_ranking_file)})")
                 report_lines.append("")
             else:
                 report_lines.append("_Graph generation failed or matplotlib not available_")

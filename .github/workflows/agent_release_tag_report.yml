@@ -763,6 +763,7 @@ jobs:
             l3_failure_report_*.md
             project_summary_bar_chart_*.png
             failure_type_bar_chart_*.png
+            test_failure_ranking_chart_*.png
           retention-days: 7
           if-no-files-found: warn
 
