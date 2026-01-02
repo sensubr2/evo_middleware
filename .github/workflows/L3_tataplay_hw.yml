@@ -192,6 +192,7 @@ jobs:
           else
             echo "DroidStreamFile.xml missing or empty — marking Test job as failed"
             echo "TEST_FAILED" > test_status.txt
+            echo "DroidStreamFile.xml not generated" > failure_details.txt
             exit 1
           fi
 
@@ -235,8 +236,16 @@ jobs:
             test_total="$total_case"
             test_pass="$total_pass"
             test_fail="$total_fail"
+            # Read failure details if there are any failures
+            if [ "$test_fail" != "-" ] && [ "$test_fail" -gt 0 ] && [ -f failure_details.txt ]; then
+              failure_details=$(cat failure_details.txt)
+            fi
           elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
             test_status="❌ Failed"
+            # Read failure details if file exists
+            if [ -f failure_details.txt ]; then
+              failure_details=$(cat failure_details.txt)
+            fi
           elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
             read _ total_case total_fail total_error < test_status.txt
             test_status="⚠️ Unstable"

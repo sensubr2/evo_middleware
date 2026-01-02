@@ -326,13 +326,45 @@ jobs:
             if [ "$total_fail" -gt 0 ] || [ "$total_error" -gt 0 ]; then
               echo "Testcases failed inside test job => TEST_UNSTABLE"
               echo "TEST_UNSTABLE $total_case $total_fail $total_error" > test_status.txt
+              # Extract failure details
+              awk '
+                /<TestCase name=/ {
+                  in_test_case=1
+                  tc_name=$0
+                  sub(/.*name="/, "", tc_name)
+                  sub(/".*/, "", tc_name)
+                  failed_sequences=""
+                  is_failed=0
+                }
+ 
+                # Match <Result>Fail (possibly with spaces/newlines)
+                in_test_case && /<Result>[[:space:]]*Fail[[:space:]]*/ { is_failed=1 }
+ 
+                # Match <Sequence ... result=" Fail" or result="fail"
+                in_test_case && /<Sequence/ && /result=/ {
+                  if ($0 ~ /result=["'\''][[:space:]]*[Ff]ail["'\'']/) {
+                    seq_name=$0
+                    sub(/.*name="/, "", seq_name)
+                    sub(/".*/, "", seq_name)
+                    failed_sequences = (failed_sequences == "" ? seq_name : failed_sequences ", " seq_name)
+                  }
+                }
+ 
+                /<\/TestCase>/ {
+                  if (is_failed) { print "• " tc_name " : " failed_sequences }
+                  in_test_case=0
+                }
+              ' "$REPORT_FILE" | tr '\n' ';' > failure_details.txt
               exit 1
             else
               echo "TEST_PASSED $total_pass" > test_status.txt
+              # Create an empty failure details file for passed tests
+              echo "N/A" > failure_details.txt
             fi
           else
             echo "DroidStreamFile.xml missing or empty - marking Test job as failed"
             echo "TEST_FAILED" > test_status.txt
+            echo "DroidStreamFile.xml not generated" > failure_details.txt
             exit 1
           fi
       - name: Write job summary
@@ -364,9 +396,17 @@ jobs:
               test_pass=$(grep -oP 'TotalPassCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
               test_fail=$(grep -oP 'TotalFailCount="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "-")
               test_duration=$(grep -oP 'TotalExecutionTime="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "0")
+              # Read failure details if there are any failures
+              if [ "$test_fail" != "-" ] && [ "$test_fail" -gt 0 ] && [ -f failure_details.txt ]; then
+                failure_details=$(cat failure_details.txt)
+              fi
             fi
           elif grep -q "TEST_FAILED" test_status.txt 2>/dev/null; then
             test_status="❌ Failed"
+            # Read failure details if file exists
+            if [ -f failure_details.txt ]; then
+              failure_details=$(cat failure_details.txt)
+            fi
           elif grep -q "TEST_UNSTABLE" test_status.txt 2>/dev/null; then
             read _ total_case total_fail total_error < test_status.txt
             test_status="⚠️ Unstable"
@@ -377,6 +417,10 @@ jobs:
             # Extract duration if XML exists
             if [ -f "$BUILD_ID/DroidStreamFile.xml" ]; then
               test_duration=$(grep -oP 'TotalExecutionTime="\K[0-9]+' "$BUILD_ID/DroidStreamFile.xml" || echo "0")
+            fi
+            # Read failure details if file exists
+            if [ -f failure_details.txt ]; then
+              failure_details=$(cat failure_details.txt)
             fi
           fi
           # Handle job failure - if build failed or job failed before tests, clear test results

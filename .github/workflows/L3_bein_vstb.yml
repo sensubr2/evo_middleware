@@ -216,6 +216,7 @@ jobs:
           else
             echo "DroidStreamFile.xml missing or empty — marking Test job as failed"
             echo "TEST_FAILED" > test_status.txt
+            echo "DroidStreamFile.xml not generated" > failure_details.txt
             exit 1
           fi
 
@@ -530,6 +531,7 @@ jobs:
           else
             echo "DroidStreamFile.xml missing or empty — marking Test job as failed"
             echo "TEST_FAILED" > test_status.txt
+            echo "DroidStreamFile.xml not generated" > failure_details.txt
             exit 1
           fi
 
