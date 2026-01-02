@@ -1106,7 +1106,9 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
                                        save_to_file: str = None,
                                        title: str = "Project Summary - Pass/Fail by Day") -> Optional[str]:
     """
-    Generate a grouped bar chart showing pass/fail counts for each project over time using matplotlib.
+    Generate a stacked bar chart showing pass/fail counts for each project over time using matplotlib.
+    Each bar represents total tests with Pass (green) at bottom and Fail (red) stacked on top.
+    Shows Total, Pass, and Fail counts on each bar.
     
     Args:
         project_daily_passes: Dictionary mapping project -> date -> pass_count
@@ -1162,25 +1164,42 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
             passes_data = [project_daily_passes.get(project, {}).get(date_str, 0) for date_str in date_strings]
             failures_data = [project_daily_failures.get(project, {}).get(date_str, 0) for date_str in date_strings]
             
+            # Calculate total for each day
+            totals_data = [passes_data[i] + failures_data[i] for i in range(len(dates))]
+            
             # Set up bar positions
             x = range(len(dates))
-            width = 0.35
+            width = 0.6  # Wider bars for better visibility
             
-            # Create bars
-            bars1 = ax.bar([i - width/2 for i in x], passes_data, width, label='Pass', color='#28a745')
-            bars2 = ax.bar([i + width/2 for i in x], failures_data, width, label='Fail', color='#dc3545')
+            # Create stacked bars - Pass at bottom, Fail on top
+            bars_pass = ax.bar(x, passes_data, width, label='Pass', color='#28a745')
+            bars_fail = ax.bar(x, failures_data, width, bottom=passes_data, label='Fail', color='#dc3545')
             
             # Add value labels on bars
-            def add_value_labels(bars):
-                for bar in bars:
-                    height = bar.get_height()
-                    if height > 0:
-                        ax.text(bar.get_x() + bar.get_width()/2., height,
-                               f'{int(height)}',
-                               ha='center', va='bottom', fontsize=8)
+            # Total count on top of bar
+            for i in x:
+                total = totals_data[i]
+                if total > 0:
+                    ax.text(i, total, f'Total: {total}',
+                           ha='center', va='bottom', fontsize=8, fontweight='bold')
             
-            add_value_labels(bars1)
-            add_value_labels(bars2)
+            # Pass count in the pass section (green)
+            for i, bar in enumerate(bars_pass):
+                height = bar.get_height()
+                if height > 0:
+                    ax.text(bar.get_x() + bar.get_width()/2., height/2,
+                           f'Pass: {int(height)}',
+                           ha='center', va='center', fontsize=7, color='white', fontweight='bold')
+            
+            # Fail count in the fail section (red)
+            for i in x:
+                fail_count = failures_data[i]
+                pass_count = passes_data[i]
+                if fail_count > 0:
+                    # Position text in the middle of the fail section
+                    y_position = pass_count + (fail_count / 2)
+                    ax.text(i, y_position, f'Fail: {fail_count}',
+                           ha='center', va='center', fontsize=7, color='white', fontweight='bold')
             
             # Format x-axis
             ax.set_xticks(x)
@@ -1189,7 +1208,7 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
             # Labels and title
             ax.set_xlabel('Date (MM-DD)', fontsize=10, fontweight='bold')
             ax.set_ylabel('Test Count', fontsize=10, fontweight='bold')
-            ax.set_title(f'{project} - Daily Test Results', fontsize=12, fontweight='bold')
+            ax.set_title(f'{project} - Daily Test Results (Stacked)', fontsize=12, fontweight='bold')
             ax.legend(loc='upper right', fontsize=9)
             ax.grid(True, alpha=0.3, axis='y')
         
@@ -1210,6 +1229,144 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
         
     except Exception as e:
         print(f"Error generating bar chart: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        return None
+
+
+def generate_failure_type_bar_chart(test_analysis: Dict, 
+                                    start_date: str, 
+                                    end_date: str,
+                                    save_to_file: str = None,
+                                    title: str = "Test Failure Types - New, Continuous, and Intermittent") -> Optional[str]:
+    """
+    Generate a bar chart showing New, Continuous, and Intermittent test failures by project.
+    
+    Args:
+        test_analysis: Test analysis dictionary from analyze_failures()
+        start_date: Start date of the period (YYYY-MM-DD)
+        end_date: End date of the period (YYYY-MM-DD)
+        save_to_file: Optional file path to save the graph image
+        title: Chart title
+    
+    Returns:
+        Filename of the saved graph, or None if matplotlib is not available
+    """
+    if not MATPLOTLIB_AVAILABLE:
+        print("Warning: matplotlib not available, skipping failure type chart generation", file=sys.stderr)
+        return None
+    
+    if not test_analysis:
+        print("Warning: No test analysis data available for failure type chart", file=sys.stderr)
+        return None
+    
+    try:
+        # Collect failure type counts by project
+        project_failure_types = {}
+        
+        for project, targets in test_analysis.items():
+            if project and project != "Unknown":
+                new_count = 0
+                continuous_count = 0
+                intermittent_count = 0
+                
+                for target_name, tests in targets.items():
+                    for test_name, test_info in tests.items():
+                        # Validate that this is actually a failure record with required fields
+                        # test_info structure from analyze_failures():
+                        # {
+                        #   "failure_count": int,     # Number of times this test failed
+                        #   "total_runs": int,        # Total runs where this test executed
+                        #   "failure_rate": float,    # Percentage of failures
+                        #   "is_continuous": bool,    # True if ≥3 consecutive or ≥80% rate
+                        #   "is_new_failure": bool,   # True if failed in latest run only
+                        #   ...
+                        # }
+                        # Only count tests with actual failures (failure_count > 0)
+                        if not test_info or test_info.get('failure_count', 0) == 0:
+                            continue
+                        
+                        if test_info.get("is_new_failure", False):
+                            new_count += 1
+                        elif test_info.get("is_continuous", False):
+                            continuous_count += 1
+                        else:
+                            # Only count as intermittent if it's a genuine failure
+                            intermittent_count += 1
+                
+                if new_count > 0 or continuous_count > 0 or intermittent_count > 0:
+                    project_failure_types[project] = {
+                        'new': new_count,
+                        'continuous': continuous_count,
+                        'intermittent': intermittent_count
+                    }
+        
+        if not project_failure_types:
+            print("Warning: No failure type data to chart", file=sys.stderr)
+            return None
+        
+        # Sort projects alphabetically
+        sorted_projects = sorted(project_failure_types.keys())
+        
+        # Prepare data for plotting
+        new_counts = [project_failure_types[p]['new'] for p in sorted_projects]
+        continuous_counts = [project_failure_types[p]['continuous'] for p in sorted_projects]
+        intermittent_counts = [project_failure_types[p]['intermittent'] for p in sorted_projects]
+        
+        # Create figure
+        fig, ax = plt.subplots(figsize=(12, 6))
+        
+        # Set up bar positions
+        x = range(len(sorted_projects))
+        width = 0.25
+        
+        # Create grouped bars
+        bars1 = ax.bar([i - width for i in x], new_counts, width, label='New', color='#ff9500')
+        bars2 = ax.bar(x, continuous_counts, width, label='Continuous', color='#dc3545')
+        bars3 = ax.bar([i + width for i in x], intermittent_counts, width, label='Intermittent', color='#ffc107')
+        
+        # Add value labels on bars
+        def add_value_labels(bars):
+            for bar in bars:
+                height = bar.get_height()
+                if height > 0:
+                    ax.text(bar.get_x() + bar.get_width()/2., height,
+                           f'{int(height)}',
+                           ha='center', va='bottom', fontsize=9, fontweight='bold')
+        
+        add_value_labels(bars1)
+        add_value_labels(bars2)
+        add_value_labels(bars3)
+        
+        # Format x-axis
+        ax.set_xticks(x)
+        ax.set_xticklabels(sorted_projects, fontsize=11, fontweight='bold')
+        
+        # Labels and title
+        ax.set_xlabel('Project', fontsize=12, fontweight='bold')
+        ax.set_ylabel('Number of Test Failures', fontsize=12, fontweight='bold')
+        ax.set_title(title, fontsize=14, fontweight='bold')
+        ax.legend(loc='upper right', fontsize=10)
+        ax.grid(True, alpha=0.3, axis='y')
+        
+        # Add analysis period info
+        period_text = f"Analysis Period: {start_date} to {end_date}"
+        fig.text(0.5, 0.02, period_text, ha='center', fontsize=9, style='italic')
+        
+        # Tight layout
+        plt.tight_layout(rect=[0, 0.05, 1, 1])
+        
+        # Save to file
+        if save_to_file:
+            plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
+            print(f"  → Saved Failure Type bar chart to: {save_to_file}", file=sys.stderr)
+        
+        plt.close(fig)
+        
+        return save_to_file
+        
+    except Exception as e:
+        print(f"Error generating failure type chart: {e}", file=sys.stderr)
         import traceback
         traceback.print_exc()
         return None
@@ -1379,6 +1536,41 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             if saved_file:
                 # Reference the image in markdown
                 report_lines.append(f"![Project Summary Bar Chart]({os.path.basename(saved_file)})")
+                report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # Add failure type bar chart (Intermittent vs Continuous)
+        if test_analysis:
+            report_lines.append("### 📊 Failure Type Analysis Bar Chart")
+            report_lines.append("")
+            report_lines.append("Test failures categorized by type: New (first occurrence), Continuous (≥3 consecutive or ≥80% rate), and Intermittent (other).")
+            report_lines.append("")
+            
+            # Determine the graph file path
+            if output_file:
+                # Save graph in same directory as the report
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                failure_graph_file = f"{report_dir}/failure_type_bar_chart_{report_basename}.png"
+            else:
+                # Default to current directory
+                report_date = datetime.now().strftime('%Y%m%d')
+                failure_graph_file = f"failure_type_bar_chart_{report_date}.png"
+            
+            # Generate the failure type chart
+            saved_failure_file = generate_failure_type_bar_chart(
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=failure_graph_file,
+                title="Test Failure Types - New, Continuous, and Intermittent"
+            )
+            
+            if saved_failure_file:
+                # Reference the image in markdown
+                report_lines.append(f"![Failure Type Bar Chart]({os.path.basename(saved_failure_file)})")
                 report_lines.append("")
             else:
                 report_lines.append("_Graph generation failed or matplotlib not available_")

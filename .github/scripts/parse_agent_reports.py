@@ -233,7 +233,8 @@ def parse_l3_failure_report():
         png_files = list(Path('agent_reports/l3_report').glob('**/project_summary_bar_chart_*.png'))
         if png_files:
             # Use the most recent PNG file
-            png_file = max(png_files, key=os.path.getmtime)
+            # Pre-compute stat to avoid multiple stat() calls during max() comparison
+            png_file = max(png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
             try:
                 # Read PNG file and encode as base64 for inline embedding
                 with open(png_file, 'rb') as img_file:
@@ -254,6 +255,33 @@ def parse_l3_failure_report():
                 print(f"Warning: Failed to embed Project Summary bar chart: {e}", file=sys.stderr)
         else:
             print("Info: No Project Summary bar chart PNG file found in artifacts", file=sys.stderr)
+        
+        # Look for Failure Type bar chart PNG file
+        failure_type_png_files = list(Path('agent_reports/l3_report').glob('**/failure_type_bar_chart_*.png'))
+        if failure_type_png_files:
+            # Use the most recent PNG file
+            # Pre-compute stat to avoid multiple stat() calls during max() comparison
+            failure_png_file = max(failure_type_png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
+            try:
+                # Read PNG file and encode as base64 for inline embedding
+                with open(failure_png_file, 'rb') as img_file:
+                    img_data = img_file.read()
+                    img_base64 = base64.b64encode(img_data).decode('utf-8')
+                
+                # Embed the image inline in HTML
+                html += '<h4>Failure Type Analysis Bar Chart:</h4>'
+                html += '<div style="margin: 20px 0; text-align: center;">'
+                html += (
+                    f'<img src="data:image/png;base64,{img_base64}" '
+                    'alt="Failure Type Bar Chart" '
+                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                )
+                html += '</div>'
+                print(f"Successfully embedded Failure Type bar chart from {failure_png_file.name}", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: Failed to embed Failure Type bar chart: {e}", file=sys.stderr)
+        else:
+            print("Info: No Failure Type bar chart PNG file found in artifacts", file=sys.stderr)
         
         # Extract test failure details if available
         test_failures = re.findall(r'\|\s*([^|]+)\s*\|\s*(\d+)/(\d+)\s*\|', content)
@@ -423,6 +451,104 @@ def parse_l3_daily_results():
     html += '</div>'
     return html
 
+
+def generate_workflow_execution_summary():
+    """Generate HTML summary of Agent evo_mw release workflow execution flow"""
+    html = '<div class="section">'
+    html += '<h2>🔄 Agent evo_mw Release Workflow Execution</h2>'
+    html += '<p>This workflow orchestrates a comprehensive daily quality and release process.</p>'
+    
+    # Add workflow architecture diagram
+    html += '<div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 15px 0;">'
+    html += '<h3 style="margin-top: 0;">Workflow Architecture</h3>'
+    html += '<div style="font-family: monospace; line-height: 2.0;">'
+    
+    # Step 1: Collection
+    html += '<div style="margin: 10px 0; padding: 10px; background: #e3f2fd; border-left: 4px solid #2196f3;">'
+    html += '<strong style="color: #1976d2;">Step 1: Collect Workflow Information</strong><br/>'
+    html += '<span style="color: #666;">↳ Validate trigger context<br/>'
+    html += '↳ Get or create release tag (daily-YYYY-MM-DD)</span>'
+    html += '</div>'
+    
+    # Step 2: PR Analysis
+    html += '<div style="margin: 10px 0; padding: 10px; background: #fff3e0; border-left: 4px solid #ff9800;">'
+    html += '<strong style="color: #f57c00;">Step 2: PR Analysis (1 day)</strong><br/>'
+    html += '<span style="color: #666;">↳ Analyze merged PRs from last 24 hours<br/>'
+    html += '↳ Generate PR analysis report<br/>'
+    html += '↳ Upload artifacts</span>'
+    html += '</div>'
+    
+    # Step 3: CodeQL
+    html += '<div style="margin: 10px 0; padding: 10px; background: #fce4ec; border-left: 4px solid #e91e63;">'
+    html += '<strong style="color: #c2185b;">Step 3: CodeQL Security Analysis</strong><br/>'
+    html += '<span style="color: #666;">↳ Check for source code changes<br/>'
+    html += '↳ Run CodeQL analysis (if changes detected)<br/>'
+    html += '↳ Generate security alert report</span>'
+    html += '</div>'
+    
+    # Step 4: L3 Tests
+    html += '<div style="margin: 10px 0; padding: 10px; background: #e8f5e9; border-left: 4px solid #4caf50;">'
+    html += '<strong style="color: #388e3c;">Step 4: L3 Daily Test Runs</strong><br/>'
+    html += '<span style="color: #666;">↳ L3_Tataplay (HW and vSTB targets)<br/>'
+    html += '↳ L3_Bein (vSTB targets)<br/>'
+    html += '↳ L3_Beinc (vSTB targets)<br/>'
+    html += '↳ L3_Airtel (vSTB targets)<br/>'
+    html += '↳ Generate consolidated summary</span>'
+    html += '</div>'
+    
+    # Step 5: L3 Failure Analysis
+    html += '<div style="margin: 10px 0; padding: 10px; background: #f3e5f5; border-left: 4px solid #9c27b0;">'
+    html += '<strong style="color: #7b1fa2;">Step 5: L3 Failure Trend Analysis</strong><br/>'
+    html += '<span style="color: #666;">↳ Analyze last 7 days of L3 test results<br/>'
+    html += '↳ Classify failures (New, Continuous, Intermittent)<br/>'
+    html += '↳ Generate Project Summary bar chart (stacked)<br/>'
+    html += '↳ Generate Failure Type bar chart<br/>'
+    html += '↳ Upload PNG graphs and markdown report</span>'
+    html += '</div>'
+    
+    # Step 6: Report Generation
+    html += '<div style="margin: 10px 0; padding: 10px; background: #e0f2f1; border-left: 4px solid #009688;">'
+    html += '<strong style="color: #00796b;">Step 6: Release Tag Report Generation</strong><br/>'
+    html += '<span style="color: #666;">↳ Download all artifacts<br/>'
+    html += '↳ Parse and consolidate reports<br/>'
+    html += '↳ Embed PNG graphs in HTML<br/>'
+    html += '↳ Generate comprehensive HTML report<br/>'
+    html += '↳ Send email notification</span>'
+    html += '</div>'
+    
+    html += '</div>'
+    html += '</div>'
+    
+    # Add jobs summary
+    html += '<div style="margin-top: 20px;">'
+    html += '<h3>Jobs Executed</h3>'
+    html += '<table><thead><tr><th>Job Name</th><th>Description</th><th>Dependencies</th></tr></thead><tbody>'
+    
+    jobs = [
+        ('Collect Workflow Information', 'Get/create release tag and validate context', 'None'),
+        ('PR Analysis (1 day)', 'Analyze merged PRs', 'collect_workflow_info'),
+        ('Check for Source Code Changes', 'Detect source code changes for CodeQL', 'collect_workflow_info'),
+        ('CodeQL Report Generation (1 day)', 'Generate security alert report', 'collect_workflow_info, check_codeql_changes'),
+        ('CodeQL Security Analysis', 'Run CodeQL scan if source changes detected', 'collect_workflow_info, check_codeql_changes'),
+        ('L3_Tataplay', 'Run L3 tests for Tataplay', 'collect_workflow_info'),
+        ('L3_Bein', 'Run L3 tests for Bein', 'L3_Tataplay'),
+        ('L3_Beinc', 'Run L3 tests for Beinc', 'L3_Tataplay'),
+        ('L3_Airtel', 'Run L3 tests for Airtel', 'L3_Bein, L3_Beinc'),
+        ('Generate L3 Daily Summary', 'Consolidate L3 test results', 'L3_Tataplay, L3_Bein, L3_Beinc, L3_Airtel'),
+        ('L3 Failure Trend Analysis', 'Analyze 7-day failure trends + generate graphs', 'collect_workflow_info, l3_daily_summary'),
+        ('Release Tag Report', 'Generate consolidated HTML report and send email', 'All above jobs')
+    ]
+    
+    for job_name, description, dependencies in jobs:
+        html += f'<tr><td><strong>{job_name}</strong></td><td>{description}</td><td style="font-size: 0.9em;">{dependencies}</td></tr>'
+    
+    html += '</tbody></table>'
+    html += '</div>'
+    
+    html += '</div>'
+    return html
+
+
 if __name__ == '__main__':
     # Generate sections for each agent
     print('''
@@ -454,3 +580,5 @@ if __name__ == '__main__':
     print('''
     </div>
 ''')
+    # Add workflow execution summary at the end
+    print(generate_workflow_execution_summary())
