@@ -36,14 +36,6 @@ on:
         description: 'Tag name to use (default: daily-YYYY-MM-DD)'
         required: false
         type: string
-  push:
-    branches:
-      - 'dev/**'
-      - 'dev-*'
-      - 'feature/**'
-      - 'feature-*'
-      - 'copilot/**'
-      - 'copilot-*'
 
 permissions:
   contents: read
@@ -58,7 +50,6 @@ jobs:
     timeout-minutes: 10  # Prevent indefinite hanging
     outputs:
       tag_name: ${{ steps.get_tag.outputs.tag_name }}
-      is_dev_branch: ${{ steps.validate_trigger.outputs.is_dev_branch }}
     
     steps:
       - name: Validate workflow trigger context
@@ -68,29 +59,12 @@ jobs:
           echo "Branch: ${{ github.ref }}"
           echo "Repository: ${{ github.repository }}"
           
-          # Check if this is a dev branch push (for testing)
-          IS_DEV_BRANCH="false"
-          if [[ "${{ github.event_name }}" == "push" ]]; then
-            BRANCH_NAME="${{ github.ref }}"
-            if [[ "$BRANCH_NAME" == refs/heads/dev/* ]] || \
-               [[ "$BRANCH_NAME" == refs/heads/dev-* ]] || \
-               [[ "$BRANCH_NAME" == refs/heads/feature/* ]] || \
-               [[ "$BRANCH_NAME" == refs/heads/feature-* ]] || \
-               [[ "$BRANCH_NAME" == refs/heads/copilot/* ]] || \
-               [[ "$BRANCH_NAME" == refs/heads/copilot-* ]]; then
-              IS_DEV_BRANCH="true"
-              echo "⚠️ Dev/Feature/Copilot branch push detected - running in validation mode"
-              echo "📝 This is a test run to validate workflow changes"
-              echo "💡 All analyses will run as part of this workflow"
-            fi
-          elif [[ "${{ github.event_name }}" == "schedule" ]]; then
+          if [[ "${{ github.event_name }}" == "schedule" ]]; then
             echo "✅ Scheduled run - normal execution mode"
             echo "📊 Will run all tests, analyses and generate consolidated report"
           elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             echo "🔧 Manual trigger - running all tests and analyses"
           fi
-          
-          echo "is_dev_branch=$IS_DEV_BRANCH" >> $GITHUB_OUTPUT
       
       - name: Get or create release tag
         id: get_tag
@@ -499,7 +473,7 @@ jobs:
 
   L3_Bein:
     name: L3_Bein
-    needs: [L3_Tataplay]
+    needs: [collect_workflow_info]
     if: always()
     permissions: {}
     uses: ./.github/workflows/L3_bein_daily.yml
@@ -509,7 +483,7 @@ jobs:
 
   L3_Beinc:
     name: L3_Beinc
-    needs: [L3_Tataplay]
+    needs: [collect_workflow_info]
     if: always()
     permissions: {}
     uses: ./.github/workflows/L3_beinc_daily.yml
@@ -519,7 +493,7 @@ jobs:
 
   L3_Airtel:
     name: L3_Airtel
-    needs: [L3_Bein, L3_Beinc]
+    needs: [collect_workflow_info]
     if: always()
     permissions: {}
     uses: ./.github/workflows/L3_airtel_daily.yml
@@ -836,25 +810,8 @@ jobs:
           TAG_NAME: ${{ needs.collect_workflow_info.outputs.tag_name }}
           GITHUB_SERVER_URL: ${{ github.server_url }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          IS_DEV_BRANCH: ${{ needs.collect_workflow_info.outputs.is_dev_branch }}
           GH_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
-          # Add dev branch validation notice if applicable
-          if [[ "$IS_DEV_BRANCH" == "true" ]]; then
-            cat >> $GITHUB_STEP_SUMMARY << 'DEV_NOTICE'
-          ## ⚠️ Dev Branch Validation Mode
-          
-          This workflow was triggered by a push to a dev/feature branch.
-          
-          **Purpose:** Validate workflow changes before scheduled production runs
-          
-          **Note:** This workflow now runs agent analyses directly instead of collecting from overnight runs.
-          
-          ---
-          
-          DEV_NOTICE
-          fi
-          
           # Use the comprehensive summary generator script
           python3 .github/scripts/generate_workflow_summary.py >> $GITHUB_STEP_SUMMARY
       
@@ -1120,8 +1077,6 @@ jobs:
       - name: Send consolidated email report
         id: send_email
         continue-on-error: true
-        # Skip email sending for dev branch pushes (validation mode only)
-        if: needs.collect_workflow_info.outputs.is_dev_branch != 'true'
         env:
           SMTP_SERVER: ${{ secrets.MAIL_SERVER || 'smtp.gmail.com' }}
           SMTP_PORT: ${{ secrets.MAIL_PORT || '587' }}
@@ -1275,11 +1230,7 @@ jobs:
       - name: Email notification status
         if: always()
         run: |
-          # Check if this was a dev branch run
-          if [[ "${{ needs.collect_workflow_info.outputs.is_dev_branch }}" == "true" ]]; then
-            echo "📧 Email notification skipped - dev branch validation mode"
-            echo "Report is available in artifacts for review"
-          elif [ "${{ steps.send_email.outputs.email_sent }}" = "true" ]; then
+          if [ "${{ steps.send_email.outputs.email_sent }}" = "true" ]; then
             echo "✅ Email notification sent successfully"
           else
             echo "⚠️ Email notification was not sent"

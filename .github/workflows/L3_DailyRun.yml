@@ -38,7 +38,6 @@ jobs:
 
   L3_Bein:
     name: L3_Bein
-    needs: [L3_Tataplay]
     if: always()
     permissions: {}
     uses: ./.github/workflows/L3_bein_daily.yml
@@ -48,7 +47,6 @@ jobs:
 
   L3_Beinc:
     name: L3_Beinc
-    needs: [L3_Tataplay]
     if: always()
     permissions: {}
     uses: ./.github/workflows/L3_beinc_daily.yml
@@ -58,7 +56,6 @@ jobs:
 
   L3_Airtel:
     name: L3_Airtel
-    needs: [L3_Bein, L3_Beinc]
     if: always()
     permissions: {}
     uses: ./.github/workflows/L3_airtel_daily.yml
