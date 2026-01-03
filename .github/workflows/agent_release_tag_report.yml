@@ -699,10 +699,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
         run: |
-          # Default to 1 week for daily runs
-          DAYS=7
+          # Default to 10 days for daily runs (including current day as latest)
+          DAYS=10
           
-          echo "Analyzing period: 1week (${DAYS} days) on master branch"
+          echo "Analyzing period: 10 days (${DAYS} days) on master branch"
           
           python3 .github/scripts/analyze_l3_workflow_failures.py \
             --days $DAYS \
@@ -1016,7 +1016,7 @@ jobs:
                 
                 <div style="margin: 10px 0;">
                   <strong style="color: #3498db;">4:30 AM IST (23:00 UTC)</strong> → 📈 agent_evpl3_reportcheck
-                  <div style="margin-left: 40px; color: #7f8c8d;">↓ L3 failure trend analysis (6-day)</div>
+                  <div style="margin-left: 40px; color: #7f8c8d;">↓ L3 failure trend analysis (10-day)</div>
                 </div>
                 
                 <div style="margin: 20px 0; text-align: center; color: #95a5a6;">

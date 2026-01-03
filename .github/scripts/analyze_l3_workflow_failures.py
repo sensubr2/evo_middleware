@@ -92,35 +92,16 @@ def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days:
         "X-GitHub-Api-Version": "2022-11-28"
     }
     
-    # First, get the most recent run to use as the end date
-    url = f"https://api.github.com/repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs"
-    params = {
-        "per_page": 1,
-        "status": "completed"
-    }
-    
-    # Add branch filter if specified
-    if branch:
-        params["branch"] = branch
-    
-    response = requests.get(url, headers=headers, params=params)
-    response.raise_for_status()
-    data = response.json()
-    
-    if data.get("workflow_runs"):
-        # Use the latest run's date as the end date
-        latest_run_date = datetime.fromisoformat(data["workflow_runs"][0]["created_at"].replace("Z", "+00:00"))
-        end_date = latest_run_date.replace(hour=23, minute=59, second=59)
-        print(f"Using latest run date as end date: {end_date.strftime('%Y-%m-%d')}", file=sys.stderr)
-    else:
-        # Fallback to current date if no runs found
-        end_date = datetime.now()
-        print(f"No runs found, using current date as end date: {end_date.strftime('%Y-%m-%d')}", file=sys.stderr)
+    # Use current date as the end date to ensure we always analyze the last N days
+    # from today, including the current day's run if it exists
+    end_date = datetime.now(timezone.utc).replace(hour=23, minute=59, second=59)
+    print(f"Using current date as end date: {end_date.strftime('%Y-%m-%d')}", file=sys.stderr)
     
     # Calculate start date based on the end date
     start_date = end_date - timedelta(days=days-1)  # -1 because end date is inclusive
     
     # Fetch all runs in the date range
+    url = f"https://api.github.com/repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs"
     params = {
         "per_page": 100,
         "created": f">={start_date.isoformat()}"
@@ -1997,8 +1978,8 @@ def main():
     parser.add_argument(
         "--days",
         type=int,
-        default=7,
-        help="Number of days to analyze (default: 7 - for meaningful test failure trends)"
+        default=10,
+        help="Number of days to analyze (default: 10 - for meaningful test failure trends)"
     )
     parser.add_argument(
         "--branch",

@@ -53,7 +53,7 @@ This diagram shows the execution flow of all automated agents running overnight,
   4:30 AM IST (23:00 UTC)
        │
        ├──► 📈 agent_evpl3_reportcheck
-       │        ├─ L3 failure trend analysis (6-day)
+       │        ├─ L3 failure trend analysis (10-day)
        │        └─ Duration: ~30 minutes
        │
        ▼
@@ -154,7 +154,7 @@ The consolidated email report (sent at 6:00 AM IST) includes:
 5. 🧪 L3 Test Results
    └─ Nightly integration test summary
 
-6. 📈 L3 Failure Analysis (6-Day Trend)
+6. 📈 L3 Failure Analysis (10-Day Trend)
    └─ Continuous and intermittent failure tracking
 
 7. 📝 PR Analysis Summary

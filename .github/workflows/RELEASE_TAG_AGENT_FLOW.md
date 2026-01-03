@@ -95,7 +95,7 @@ Multiple tests and analyses run in parallel for efficiency:
 
 #### 2. **L3 Failure Trend Analysis**
 - **Depends on**: L3 test completion
-- **Purpose**: Analyze L3 test failures over 7-day trend
+- **Purpose**: Analyze L3 test failures over 10-day trend
 - **Process**: Identify continuous and intermittent failures
 - **Output**: L3 failure analysis markdown report
 
@@ -123,7 +123,7 @@ Multiple tests and analyses run in parallel for efficiency:
 3. **Build HTML Report**: Create comprehensive HTML report with:
    - Release tag information
    - L3 test results summary with enablement matrix
-   - L3 failure analysis (7-day trend)
+   - L3 failure analysis (10-day trend)
    - PR analysis summary
    - CodeQL security alerts
    - Documentation verification status

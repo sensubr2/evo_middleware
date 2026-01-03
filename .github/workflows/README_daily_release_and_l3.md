@@ -102,7 +102,7 @@ The consolidated report includes results from:
 | **agent_doc_generation** | 3:00 AM / 21:30 | Documentation verification |
 | **agent_codeQL_alert** | 3:30 AM / 22:00 | Security vulnerability scanning |
 | **agent_pr_analysis** | 4:00 AM / 22:30 | Merged PR analysis (24hr) |
-| **agent_evpl3_reportcheck** | 4:30 AM / 23:00 | L3 failure trend analysis (6-day) |
+| **agent_evpl3_reportcheck** | 4:30 AM / 23:00 | L3 failure trend analysis (10-day) |
 
 ## Report Contents
 
@@ -122,7 +122,7 @@ Visual representation of all agent execution times and dependencies
 
 ### 4. Detailed Sections
 - L3 Test Results
-- L3 Failure Analysis (6-Day Trend)
+- L3 Failure Analysis (10-Day Trend)
 - PR Analysis Summary
 - CodeQL Security Alerts
 - Documentation Generation Status
@@ -271,7 +271,7 @@ The consolidated email report includes:
    - Nightly integration test results
    - Link to detailed L3_DailyRun workflow
 
-6. **L3 Failure Analysis (6-Day Trend):**
+6. **L3 Failure Analysis (10-Day Trend):**
    - Continuous failures (≥80% failure rate)
    - Intermittent failures (<80% failure rate)
    - Trend analysis from agent_evpl3_reportcheck
