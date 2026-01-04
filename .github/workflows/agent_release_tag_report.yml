@@ -738,6 +738,8 @@ jobs:
             project_summary_bar_chart_*.png
             failure_type_bar_chart_*.png
             test_failure_ranking_chart_*.png
+            target_summary_bar_chart_*.png
+            target_failure_type_bar_chart_*.png
           retention-days: 7
           if-no-files-found: warn
 
@@ -940,38 +942,33 @@ jobs:
               <h2 style="margin-top: 0;">📊 Workflow Execution Flow</h2>
               <div style="text-align: center; padding: 15px;">
                 <div style="margin: 10px 0;">
-                  <span class="workflow-box box-tag">1. Create Release Tag<br/>(11:00 PM IST)</span>
-                  <span class="arrow">→</span>
-                  <span class="workflow-box box-tag">2. Wait for Agents<br/>(until 5:00 AM IST)</span>
+                  <span class="workflow-box box-tag">Agent evo_mw release (12:00 AM IST)</span>
                 </div>
                 <div style="margin: 20px 0;">
                   <span class="arrow">↓</span>
                 </div>
                 <div style="margin: 10px 0;">
-                  <strong>Overnight Agent Workflows:</strong>
+                  <strong>All jobs run within this workflow:</strong>
                 </div>
                 <div style="margin: 10px 0;">
-                  <span class="workflow-box box-agent">L3 Tests<br/>11:30 PM</span>
-                  <span class="workflow-box box-agent">CodeQL<br/>3:30 AM</span>
-                  <span class="workflow-box box-agent">PR Analysis<br/>4:00 AM</span>
-                  <span class="workflow-box box-agent">L3 Report<br/>4:30 AM</span>
+                  <span class="workflow-box box-agent">L3 Tests</span>
+                  <span class="workflow-box box-agent">CodeQL Analysis</span>
+                  <span class="workflow-box box-agent">PR Analysis</span>
+                  <span class="workflow-box box-agent">L3 Failure Report</span>
                 </div>
                 <div style="margin: 20px 0;">
                   <span class="arrow">↓</span>
                 </div>
                 <div style="margin: 10px 0;">
-                  <span class="workflow-box box-collect">3. Collect Results</span>
+                  <span class="workflow-box box-collect">Collect Results</span>
                   <span class="arrow">→</span>
-                  <span class="workflow-box box-report">4. Build Report</span>
+                  <span class="workflow-box box-report">Build Report</span>
                   <span class="arrow">→</span>
-                  <span class="workflow-box box-email">5. Send Email</span>
+                  <span class="workflow-box box-email">Send Email</span>
                 </div>
               </div>
               <p style="text-align: center; font-size: 12px; color: #7f8c8d; margin-top: 15px;">
-                For detailed flow diagram, see: 
-                <a href="https://github.com/${{ github.repository }}/blob/master/.github/workflows/RELEASE_TAG_AGENT_FLOW.md" target="_blank">
-                  RELEASE_TAG_AGENT_FLOW.md
-                </a>
+                <em>Note: All tests and analyses run as integrated jobs within Agent evo_mw release workflow</em>
               </p>
             </div>
           EOF
@@ -979,65 +976,8 @@ jobs:
           # Use parse_agent_reports.py to add agent report sections
           python3 .github/scripts/parse_agent_reports.py >> "$REPORT_HTML"
           
-          # Add Agent Workflow Flow Diagram
+          # Close the HTML document
           cat >> "$REPORT_HTML" << 'EOF'
-            
-            <div class="section">
-              <h2>🔄 Agent Workflow Execution Flow</h2>
-              <p><strong>Daily Automated Agent Workflow Schedule (IST / UTC)</strong></p>
-              <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; font-family: 'Courier New', monospace; line-height: 2;">
-                <div style="margin: 10px 0;">
-                  <strong style="color: #3498db;">11:00 PM IST (17:30 UTC)</strong> → 🏷️ Agent Create Release Tag
-                  <div style="margin-left: 40px; color: #7f8c8d;">↓ Creates daily-YYYY-MM-DD tag</div>
-                </div>
-                
-                <div style="margin: 10px 0;">
-                  <strong style="color: #3498db;">11:30 PM IST (18:00 UTC)</strong> → 🧪 L3_DailyRun
-                  <div style="margin-left: 40px; color: #7f8c8d;">↓ Nightly integration tests (uses release tag)</div>
-                </div>
-                
-                <div style="margin: 20px 0; text-align: center; color: #95a5a6;">
-                  ⏰ Overnight Processing ⏰
-                </div>
-                
-                <div style="margin: 10px 0;">
-                  <strong style="color: #3498db;">11:00 PM IST (17:30 UTC)</strong> → 📝 agent_pr_analysis
-                  <div style="margin-left: 40px; color: #7f8c8d;">↓ Merged PR analysis (last 24 hours: 11 PM to 11 PM IST)</div>
-                </div>
-                
-                <div style="margin: 20px 0; text-align: center; color: #95a5a6;">
-                  ⏰ Overnight Processing ⏰
-                </div>
-                
-                <div style="margin: 10px 0;">
-                  <strong style="color: #3498db;">3:30 AM IST (22:00 UTC)</strong> → 🔒 agent_codeQL_alert
-                  <div style="margin-left: 40px; color: #7f8c8d;">↓ Security vulnerability scanning</div>
-                </div>
-                
-                <div style="margin: 10px 0;">
-                  <strong style="color: #3498db;">4:30 AM IST (23:00 UTC)</strong> → 📈 agent_evpl3_reportcheck
-                  <div style="margin-left: 40px; color: #7f8c8d;">↓ L3 failure trend analysis (10-day)</div>
-                </div>
-                
-                <div style="margin: 20px 0; text-align: center; color: #95a5a6;">
-                  ⏰ All Agents Complete ⏰
-                </div>
-                
-                <div style="margin: 10px 0;">
-                  <strong style="color: #27ae60;">12:00 AM IST (18:30 UTC)</strong> → 📊 Agent evo_mw release
-                  <div style="margin-left: 40px; color: #7f8c8d;">↓ Run tests, analyses & send consolidated report</div>
-                  <div style="margin-left: 40px; color: #7f8c8d;">✉️ Email report to stakeholders</div>
-                </div>
-              </div>
-              <p style="margin-top: 15px;"><em>Note: All tests and analyses run as part of this integrated workflow.</em></p>
-            </div>
-            
-            <div class="section">
-              <h2>📋 Executive Summary</h2>
-              <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
-                <h3 style="margin: 0; color: white;">Daily Automation Status</h3>
-              </div>
-          EOF
           
           # Close the HTML document
           cat >> "$REPORT_HTML" << 'EOF'

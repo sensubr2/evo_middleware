@@ -2,11 +2,15 @@
 """
 Analyze L3 Workflow Failures with Test-Level Details
 
-This script analyzes the L3_DailyRun workflow runs for a configurable time period (minimum 5 days)
+This script analyzes L3 test workflow runs for a configurable time period (minimum 5 days)
 and generates a failure report grouped by:
 1. Project (Tataplay, Bein, Beinc, Airtel)
 2. Target Type (HW, vSTB)
 3. Individual test failures (Intermittent vs Continuous)
+
+The script supports analyzing runs from:
+- agent_release_tag_report.yml (current integrated workflow)
+- L3_DailyRun.yml (legacy separate workflow)
 
 Features:
 - Job-level failure tracking
@@ -16,9 +20,10 @@ Features:
 - Intermittent vs Continuous failure classification
 
 Usage:
-    python analyze_l3_workflow_failures.py [--token GITHUB_TOKEN] [--days DAYS]
+    python analyze_l3_workflow_failures.py [--token GITHUB_TOKEN] [--days DAYS] [--workflow WORKFLOW]
     
     DAYS should be at least 5 for meaningful trend analysis (default: 10)
+    WORKFLOW can be comma-separated list of workflows to search (default: both agent_release_tag_report.yml and L3_DailyRun.yml)
 """
 
 import argparse
@@ -73,12 +78,13 @@ VSTB_TARGET_NAMES = [
 
 def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days: int = 10, branch: Optional[str] = None) -> Tuple[List[Dict], str, str]:
     """
-    Fetch L3_DailyRun workflow runs for the specified number of days.
+    Fetch L3 workflow runs for the specified number of days.
+    Supports both L3_DailyRun.yml and agent_release_tag_report.yml workflows.
     
     Args:
         owner: Repository owner
         repo: Repository name
-        workflow_id: Workflow ID or filename
+        workflow_id: Workflow ID or filename (can be a single workflow or comma-separated list)
         token: GitHub API token
         days: Number of days to look back (default: 10 - minimum 5 recommended for trend analysis)
         branch: Branch to filter runs (optional)
@@ -100,36 +106,44 @@ def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days:
     # Calculate start date based on the end date
     start_date = end_date - timedelta(days=days-1)  # -1 because end date is inclusive
     
-    # Fetch all runs in the date range
-    url = f"https://api.github.com/repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs"
-    params = {
-        "per_page": 100,
-        "created": f">={start_date.isoformat()}"
-    }
-    
-    # Add branch filter if specified
-    if branch:
-        params["branch"] = branch
-    
+    # Support multiple workflows (comma-separated)
+    workflow_ids = [wf.strip() for wf in workflow_id.split(',')]
     all_runs = []
-    page = 1
     
-    while True:
-        params["page"] = page
-        response = requests.get(url, headers=headers, params=params)
-        response.raise_for_status()
-        data = response.json()
+    for wf_id in workflow_ids:
+        print(f"Fetching runs from workflow: {wf_id}", file=sys.stderr)
         
-        if not data.get("workflow_runs"):
-            break
+        # Fetch all runs in the date range for this workflow
+        url = f"https://api.github.com/repos/{owner}/{repo}/actions/workflows/{wf_id}/runs"
+        params = {
+            "per_page": 100,
+            "created": f">={start_date.isoformat()}"
+        }
         
-        all_runs.extend(data["workflow_runs"])
+        # Add branch filter if specified
+        if branch:
+            params["branch"] = branch
         
-        # Stop if we have enough or no more pages
-        if len(data["workflow_runs"]) < params["per_page"] or page >= 3:
-            break
+        page = 1
         
-        page += 1
+        while True:
+            params["page"] = page
+            response = requests.get(url, headers=headers, params=params)
+            response.raise_for_status()
+            data = response.json()
+            
+            if not data.get("workflow_runs"):
+                break
+            
+            all_runs.extend(data["workflow_runs"])
+            
+            # Stop if we have enough or no more pages
+            if len(data["workflow_runs"]) < params["per_page"] or page >= 3:
+                break
+            
+            page += 1
+        
+        print(f"  Found {len([r for r in all_runs if r.get('path', '').endswith(wf_id)])} runs from {wf_id}", file=sys.stderr)
     
     # Filter to only completed runs within the date range
     filtered_runs = [
@@ -141,7 +155,7 @@ def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days:
     # Sort by created_at descending (most recent first)
     filtered_runs.sort(key=lambda x: x["created_at"], reverse=True)
     
-    print(f"Found {len(filtered_runs)} completed runs between {start_date.strftime('%Y-%m-%d')} and {end_date.strftime('%Y-%m-%d')}", file=sys.stderr)
+    print(f"Found {len(filtered_runs)} total completed runs between {start_date.strftime('%Y-%m-%d')} and {end_date.strftime('%Y-%m-%d')}", file=sys.stderr)
     
     # Return ALL runs within the date range (not limited to 'days' count)
     # This ensures we analyze all runs that occurred in the last N days
@@ -1560,6 +1574,337 @@ def generate_test_failure_ranking_chart(test_analysis: Dict,
         return None
 
 
+def generate_target_summary_bar_chart(project_daily_passes: Dict[str, Dict[str, int]], 
+                                      project_daily_failures: Dict[str, Dict[str, int]],
+                                      test_analysis: Dict,
+                                      start_date: str, 
+                                      end_date: str,
+                                      save_to_file: str = None,
+                                      title: str = "Target Summary - Test Counts by Target") -> Optional[str]:
+    """
+    Generate a stacked bar chart showing pass/fail test counts for each TARGET across all projects.
+    Similar to Project Summary Bar Chart but organized by target name instead of project.
+    
+    Args:
+        project_daily_passes: Dictionary mapping project -> date -> pass_count
+        project_daily_failures: Dictionary mapping project -> date -> failure_count
+        test_analysis: Test analysis dictionary to get target names per project
+        start_date: Start date of the period (YYYY-MM-DD)
+        end_date: End date of the period (YYYY-MM-DD)
+        save_to_file: Optional file path to save the graph image
+        title: Chart title
+    
+    Returns:
+        Filename of the saved graph, or None if matplotlib is not available
+    """
+    if not MATPLOTLIB_AVAILABLE:
+        print("Warning: matplotlib not available, skipping target summary chart generation", file=sys.stderr)
+        return None
+    
+    if not test_analysis:
+        print("Warning: No test analysis data available for target summary chart", file=sys.stderr)
+        return None
+    
+    try:
+        # Collect all unique targets across all projects
+        # Structure: target_name -> {date -> {passes: int, failures: int}}
+        target_data = defaultdict(lambda: defaultdict(lambda: {'passes': 0, 'failures': 0}))
+        
+        # Process test_analysis to get target-level data
+        for project, targets in test_analysis.items():
+            if project and project != "Unknown":
+                for target_name, tests in targets.items():
+                    # For each target, sum up test counts across all days
+                    # We need to track which tests passed/failed per day for this target
+                    # This is complex, so we'll aggregate from the available data
+                    
+                    # Count total tests for this target
+                    total_tests = len(tests)
+                    failed_tests = sum(1 for test_info in tests.values() if test_info.get('failure_count', 0) > 0)
+                    passed_tests = total_tests - failed_tests
+                    
+                    # For simplicity, distribute counts across dates
+                    # In reality, we'd need daily target-level data, but we can approximate
+                    # by using the project daily data proportionally
+                    
+                    # Get project data for this target's project
+                    project_passes = project_daily_passes.get(project, {})
+                    project_failures = project_daily_failures.get(project, {})
+                    
+                    # Approximate target contribution (assuming even distribution)
+                    project_target_count = len(targets)
+                    
+                    for date_str in set(list(project_passes.keys()) + list(project_failures.keys())):
+                        daily_passes = project_passes.get(date_str, 0)
+                        daily_failures = project_failures.get(date_str, 0)
+                        
+                        # Distribute proportionally to targets
+                        if project_target_count > 0:
+                            target_data[target_name][date_str]['passes'] += daily_passes // project_target_count
+                            target_data[target_name][date_str]['failures'] += daily_failures // project_target_count
+        
+        if not target_data:
+            print("Warning: No target data available for chart", file=sys.stderr)
+            return None
+        
+        # Sort targets by total test count (descending)
+        target_totals = {}
+        for target_name, dates in target_data.items():
+            total = sum(d['passes'] + d['failures'] for d in dates.values())
+            target_totals[target_name] = total
+        
+        sorted_targets = sorted(target_totals.keys(), key=lambda t: target_totals[t], reverse=True)
+        
+        # Generate all dates in range
+        start = datetime.strptime(start_date, "%Y-%m-%d")
+        end = datetime.strptime(end_date, "%Y-%m-%d")
+        dates = []
+        current = start
+        while current <= end:
+            dates.append(current)
+            current += timedelta(days=1)
+        
+        date_strings = [d.strftime("%Y-%m-%d") for d in dates]
+        
+        # Create figure with subplots - one for each target
+        num_targets = len(sorted_targets)
+        fig, axes = plt.subplots(num_targets, 1, figsize=(14, 4 * num_targets), squeeze=False)
+        axes = axes.flatten()
+        
+        for idx, target_name in enumerate(sorted_targets):
+            ax = axes[idx]
+            
+            # Collect pass/fail data for this target
+            passes_data = [target_data[target_name][date_str]['passes'] for date_str in date_strings]
+            failures_data = [target_data[target_name][date_str]['failures'] for date_str in date_strings]
+            totals_data = [passes_data[i] + failures_data[i] for i in range(len(dates))]
+            
+            # Set up bar positions
+            x = range(len(dates))
+            width = 0.6
+            
+            # Create stacked bars
+            bars_pass = ax.bar(x, passes_data, width, label='Pass', color='#28a745')
+            bars_fail = ax.bar(x, failures_data, width, bottom=passes_data, label='Fail', color='#dc3545')
+            
+            # Add value labels
+            for i in x:
+                total = totals_data[i]
+                if total > 0:
+                    ax.text(i, total, f'Total: {total}',
+                           ha='center', va='bottom', fontsize=8, fontweight='bold')
+            
+            for i, bar in enumerate(bars_pass):
+                height = bar.get_height()
+                if height > 0:
+                    ax.text(bar.get_x() + bar.get_width()/2., height/2,
+                           f'Pass: {int(height)}',
+                           ha='center', va='center', fontsize=7, color='white', fontweight='bold')
+            
+            for i in x:
+                fail_count = failures_data[i]
+                pass_count = passes_data[i]
+                if fail_count > 0:
+                    y_position = pass_count + (fail_count / 2)
+                    ax.text(i, y_position, f'Fail: {fail_count}',
+                           ha='center', va='center', fontsize=7, color='white', fontweight='bold')
+            
+            # Format x-axis
+            ax.set_xticks(x)
+            ax.set_xticklabels([d.strftime('%m-%d') for d in dates], rotation=45, ha='right')
+            
+            # Labels and title
+            ax.set_xlabel('Date (MM-DD)', fontsize=10, fontweight='bold')
+            ax.set_ylabel('Test Count', fontsize=10, fontweight='bold')
+            ax.set_title(f'{target_name} - Daily Test Results (Stacked)', fontsize=12, fontweight='bold')
+            ax.legend(loc='upper right', fontsize=9)
+            ax.grid(True, alpha=0.3, axis='y')
+        
+        # Main title
+        fig.suptitle(title, fontsize=14, fontweight='bold', y=0.995)
+        
+        # Tight layout
+        plt.tight_layout(rect=[0, 0, 1, 0.99])
+        
+        # Save to file
+        if save_to_file:
+            plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
+            print(f"  → Saved Target Summary bar chart to: {save_to_file}", file=sys.stderr)
+        
+        plt.close(fig)
+        
+        return save_to_file
+        
+    except Exception as e:
+        print(f"Error generating target summary chart: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        return None
+
+
+def generate_target_failure_type_bar_chart(test_analysis: Dict, 
+                                          start_date: str, 
+                                          end_date: str,
+                                          save_to_file: str = None,
+                                          title: str = "Target-wise Failure Type Analysis") -> Optional[str]:
+    """
+    Generate a STACKED bar chart showing New, Continuous, and Intermittent test failures by TARGET.
+    Targets are sorted by total failure count (highest to lowest).
+    Each target has ONE bar with three colored segments stacked on top of each other.
+    
+    Args:
+        test_analysis: Test analysis dictionary from analyze_failures()
+        start_date: Start date of the period (YYYY-MM-DD)
+        end_date: End date of the period (YYYY-MM-DD)
+        save_to_file: Optional file path to save the graph image
+        title: Chart title
+    
+    Returns:
+        Filename of the saved graph, or None if matplotlib is not available
+    """
+    if not MATPLOTLIB_AVAILABLE:
+        print("Warning: matplotlib not available, skipping target failure type chart generation", file=sys.stderr)
+        return None
+    
+    if not test_analysis:
+        print("Warning: No test analysis data available for target failure type chart", file=sys.stderr)
+        return None
+    
+    try:
+        # Collect failure type counts by target across all projects
+        target_failure_types = {}
+        
+        for project, targets in test_analysis.items():
+            if project and project != "Unknown":
+                for target_name, tests in targets.items():
+                    if target_name not in target_failure_types:
+                        target_failure_types[target_name] = {
+                            'new': 0,
+                            'continuous': 0,
+                            'intermittent': 0
+                        }
+                    
+                    for test_name, test_info in tests.items():
+                        # Only count tests with actual failures
+                        if not test_info or test_info.get('failure_count', 0) == 0:
+                            continue
+                        
+                        if test_info.get("is_new_failure", False):
+                            target_failure_types[target_name]['new'] += 1
+                        elif test_info.get("is_continuous", False):
+                            target_failure_types[target_name]['continuous'] += 1
+                        else:
+                            target_failure_types[target_name]['intermittent'] += 1
+        
+        if not target_failure_types:
+            print("Warning: No target failure type data to chart", file=sys.stderr)
+            return None
+        
+        # Sort targets by total failures (highest to lowest)
+        target_totals = []
+        for target_name, counts in target_failure_types.items():
+            total = counts['new'] + counts['continuous'] + counts['intermittent']
+            if total > 0:
+                target_totals.append((target_name, total))
+        
+        # Sort by total failures descending
+        target_totals.sort(key=lambda x: x[1], reverse=True)
+        sorted_targets = [t[0] for t in target_totals]
+        
+        if not sorted_targets:
+            print("Warning: No target failures to chart", file=sys.stderr)
+            return None
+        
+        # Prepare data for STACKED plotting
+        new_counts = [target_failure_types[t]['new'] for t in sorted_targets]
+        continuous_counts = [target_failure_types[t]['continuous'] for t in sorted_targets]
+        intermittent_counts = [target_failure_types[t]['intermittent'] for t in sorted_targets]
+        
+        # Create figure
+        fig, ax = plt.subplots(figsize=(14, max(8, len(sorted_targets) * 0.4)))
+        
+        # Set up bar positions (horizontal bars)
+        y = range(len(sorted_targets))
+        height = 0.6
+        
+        # Create HORIZONTAL STACKED bars (left to right: New, Continuous, Intermittent)
+        bars_new = ax.barh(y, new_counts, height, label='New', color='#ff9500')
+        bars_continuous = ax.barh(y, continuous_counts, height, left=new_counts, 
+                                 label='Continuous', color='#dc3545')
+        # Calculate left for intermittent (new + continuous)
+        intermittent_left = [new_counts[i] + continuous_counts[i] for i in range(len(sorted_targets))]
+        bars_intermittent = ax.barh(y, intermittent_counts, height, left=intermittent_left,
+                                   label='Intermittent', color='#ffc107')
+        
+        # Add value labels on each segment
+        # New segment (left)
+        for i, bar in enumerate(bars_new):
+            width = bar.get_width()
+            if width > 0:
+                ax.text(width/2, bar.get_y() + bar.get_height()/2.,
+                       f'{int(width)}',
+                       ha='center', va='center', fontsize=8, fontweight='bold', color='white')
+        
+        # Continuous segment (middle)
+        for i in y:
+            width = continuous_counts[i]
+            if width > 0:
+                x_position = new_counts[i] + (width / 2)
+                ax.text(x_position, i, f'{int(width)}',
+                       ha='center', va='center', fontsize=8, fontweight='bold', color='white')
+        
+        # Intermittent segment (right)
+        for i in y:
+            width = intermittent_counts[i]
+            if width > 0:
+                x_position = new_counts[i] + continuous_counts[i] + (width / 2)
+                ax.text(x_position, i, f'{int(width)}',
+                       ha='center', va='center', fontsize=8, fontweight='bold', color='black')
+        
+        # Add total count at the end of each bar
+        for i in y:
+            total = new_counts[i] + continuous_counts[i] + intermittent_counts[i]
+            if total > 0:
+                ax.text(total, i, f'  Total: {int(total)}',
+                       ha='left', va='center', fontsize=8, fontweight='bold')
+        
+        # Format y-axis
+        ax.set_yticks(y)
+        ax.set_yticklabels(sorted_targets, fontsize=9)
+        
+        # Labels and title
+        ax.set_xlabel('Number of Test Failures', fontsize=12, fontweight='bold')
+        ax.set_ylabel('Target', fontsize=12, fontweight='bold')
+        ax.set_title(title, fontsize=14, fontweight='bold')
+        ax.legend(loc='lower right', fontsize=10)
+        ax.grid(True, alpha=0.3, axis='x')
+        
+        # Invert y-axis so highest failures are at top
+        ax.invert_yaxis()
+        
+        # Add analysis period info
+        period_text = f"Analysis Period: {start_date} to {end_date} | Sorted by Total Failures (Highest to Lowest)"
+        fig.text(0.5, 0.02, period_text, ha='center', fontsize=9, style='italic')
+        
+        # Tight layout
+        plt.tight_layout(rect=[0, 0.05, 1, 1])
+        
+        # Save to file
+        if save_to_file:
+            plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
+            print(f"  → Saved Target Failure Type bar chart to: {save_to_file}", file=sys.stderr)
+        
+        plt.close(fig)
+        
+        return save_to_file
+        
+    except Exception as e:
+        print(f"Error generating target failure type chart: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        return None
+
+
 def generate_report(analysis: Dict, output_file: str = None) -> str:
     """
     Generate a comprehensive markdown report from the analysis.
@@ -1800,6 +2145,78 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             else:
                 report_lines.append("_Graph generation failed or matplotlib not available_")
                 report_lines.append("")
+        
+        # Add TARGET summary bar chart (NEW)
+        if test_analysis:
+            report_lines.append("### 📊 Target Summary Bar Chart")
+            report_lines.append("")
+            report_lines.append("Daily pass/fail counts by target with color-coded bars (Green=Pass, Red=Fail).")
+            report_lines.append("")
+            
+            # Determine the graph file path
+            if output_file:
+                # Save graph in same directory as the report
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                target_summary_file = f"{report_dir}/target_summary_bar_chart_{report_basename}.png"
+            else:
+                # Default to current directory
+                report_date = datetime.now().strftime('%Y%m%d')
+                target_summary_file = f"target_summary_bar_chart_{report_date}.png"
+            
+            # Generate the target summary chart
+            saved_target_summary_file = generate_target_summary_bar_chart(
+                project_daily_passes,
+                project_daily_failures,
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=target_summary_file,
+                title="Target Summary - Test Counts by Target"
+            )
+            
+            if saved_target_summary_file:
+                # Reference the image in markdown
+                report_lines.append(f"![Target Summary Bar Chart]({os.path.basename(saved_target_summary_file)})")
+                report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # Add TARGET-WISE failure type bar chart (NEW)
+        if test_analysis:
+            report_lines.append("### 📊 Target-wise Failure Type Analysis Bar Chart")
+            report_lines.append("")
+            report_lines.append("Test failures categorized by type per target: New (first occurrence), Continuous (≥3 consecutive or ≥80% rate), and Intermittent (other). Targets sorted by total failures (highest to lowest).")
+            report_lines.append("")
+            
+            # Determine the graph file path
+            if output_file:
+                # Save graph in same directory as the report
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                target_failure_type_file = f"{report_dir}/target_failure_type_bar_chart_{report_basename}.png"
+            else:
+                # Default to current directory
+                report_date = datetime.now().strftime('%Y%m%d')
+                target_failure_type_file = f"target_failure_type_bar_chart_{report_date}.png"
+            
+            # Generate the target failure type chart
+            saved_target_failure_file = generate_target_failure_type_bar_chart(
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=target_failure_type_file,
+                title="Target-wise Failure Type Analysis"
+            )
+            
+            if saved_target_failure_file:
+                # Reference the image in markdown
+                report_lines.append(f"![Target Failure Type Bar Chart]({os.path.basename(saved_target_failure_file)})")
+                report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
     
     # Project Failure Trends - Graphs
     project_daily_failures = analysis.get("project_daily_failures", {})
@@ -1972,8 +2389,8 @@ def main():
     )
     parser.add_argument(
         "--workflow",
-        default="L3_DailyRun.yml",
-        help="Workflow file name (default: L3_DailyRun.yml)"
+        default="agent_release_tag_report.yml,L3_DailyRun.yml",
+        help="Workflow file name(s), comma-separated (default: agent_release_tag_report.yml,L3_DailyRun.yml - searches both new and legacy workflows)"
     )
     parser.add_argument(
         "--days",

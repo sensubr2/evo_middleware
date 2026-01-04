@@ -222,7 +222,7 @@ def parse_l3_failure_report():
         intermittent_match = re.search(r'Intermittent Failures:\*\*\s*(\d+)', content)
         
         if continuous_match or intermittent_match:
-            html += '<h4>Failure Summary (6-Day Trend):</h4><table><thead><tr><th>Type</th><th>Count</th></tr></thead><tbody>'
+            html += '<h4>Failure Summary (10-Day Trend):</h4><table><thead><tr><th>Type</th><th>Count</th></tr></thead><tbody>'
             if continuous_match:
                 html += f'<tr><td>Continuous Failures</td><td class="status-failure">{continuous_match.group(1)}</td></tr>'
             if intermittent_match:
@@ -309,6 +309,58 @@ def parse_l3_failure_report():
                 print(f"Warning: Failed to embed Test Failure Ranking chart: {e}", file=sys.stderr)
         else:
             print("Info: No Test Failure Ranking chart PNG file found in artifacts", file=sys.stderr)
+        
+        # Look for Target Summary bar chart PNG file (NEW)
+        target_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_summary_bar_chart_*.png'))
+        if target_summary_png_files:
+            # Use the most recent PNG file
+            target_summary_png_file = max(target_summary_png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
+            try:
+                # Read PNG file and encode as base64 for inline embedding
+                with open(target_summary_png_file, 'rb') as img_file:
+                    img_data = img_file.read()
+                    img_base64 = base64.b64encode(img_data).decode('utf-8')
+                
+                # Embed the image inline in HTML
+                html += '<h4>Target Summary Bar Chart:</h4>'
+                html += '<div style="margin: 20px 0; text-align: center;">'
+                html += (
+                    f'<img src="data:image/png;base64,{img_base64}" '
+                    'alt="Target Summary Bar Chart" '
+                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                )
+                html += '</div>'
+                print(f"Successfully embedded Target Summary bar chart from {target_summary_png_file.name}", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: Failed to embed Target Summary bar chart: {e}", file=sys.stderr)
+        else:
+            print("Info: No Target Summary bar chart PNG file found in artifacts", file=sys.stderr)
+        
+        # Look for Target Failure Type bar chart PNG file (NEW)
+        target_failure_type_png_files = list(Path('agent_reports/l3_report').glob('**/target_failure_type_bar_chart_*.png'))
+        if target_failure_type_png_files:
+            # Use the most recent PNG file
+            target_failure_type_png_file = max(target_failure_type_png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
+            try:
+                # Read PNG file and encode as base64 for inline embedding
+                with open(target_failure_type_png_file, 'rb') as img_file:
+                    img_data = img_file.read()
+                    img_base64 = base64.b64encode(img_data).decode('utf-8')
+                
+                # Embed the image inline in HTML
+                html += '<h4>Target-wise Failure Type Analysis Bar Chart:</h4>'
+                html += '<div style="margin: 20px 0; text-align: center;">'
+                html += (
+                    f'<img src="data:image/png;base64,{img_base64}" '
+                    'alt="Target Failure Type Bar Chart" '
+                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                )
+                html += '</div>'
+                print(f"Successfully embedded Target Failure Type bar chart from {target_failure_type_png_file.name}", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: Failed to embed Target Failure Type bar chart: {e}", file=sys.stderr)
+        else:
+            print("Info: No Target Failure Type bar chart PNG file found in artifacts", file=sys.stderr)
         
         # Extract test failure details if available
         test_failures = re.findall(r'\|\s*([^|]+)\s*\|\s*(\d+)/(\d+)\s*\|', content)
@@ -594,7 +646,7 @@ if __name__ == '__main__':
     </div>
     
     <div class="section">
-      <h2>📈 L3 Failure Analysis (6-Day Trend)</h2>
+      <h2>📈 L3 Failure Analysis (10-Day Trend)</h2>
 ''')
     print(parse_l3_failure_report())
     print('''
