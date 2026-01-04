@@ -5,9 +5,9 @@
 The daily release tagging and reporting system is split into two independent workflows:
 
 1. **Agent Create Release Tag** - Creates the daily release tag at 11:00 PM IST
-2. **Agent evo_mw release** - Generates consolidated report at 6:00 AM IST
+2. **Agent evo_mw release** - Runs all tests and generates consolidated report at 11:15 PM IST
 
-This separation allows the tag creation to happen early (for overnight test runs) while the report generation happens after all overnight agents complete, eliminating long wait times.
+This separation with a 15-minute gap ensures the tag is created before the release workflow runs, guaranteeing consistency across all tests and analyses.
 
 ## Workflows
 
@@ -29,19 +29,23 @@ This separation allows the tag creation to happen early (for overnight test runs
 
 ### 2. Agent evo_mw release
 
-**Purpose:** Collect overnight agent results and send consolidated report
+**Purpose:** Run all tests and analyses using the release tag, send consolidated report
 
-- **Schedule:** 6:00 AM IST (00:30 UTC) daily
+- **Schedule:** 11:15 PM IST (17:45 UTC) daily
 - **Workflow File:** `.github/workflows/agent_release_tag_report.yml`
-- **Duration:** ~5-10 minutes
+- **Duration:** ~2-3 hours (includes L3 tests, CodeQL analysis, and reporting)
 - **Outputs:** Consolidated HTML report via email
 
 **Features:**
-- Collects results from all overnight agents
+- Uses the daily release tag for all code checkouts
+- Runs L3 tests directly (integrated from L3_DailyRun)
+- Runs CodeQL security analysis
+- Runs PR analysis
+- Runs L3 failure trend analysis
 - Generates flow diagram of agent execution
 - Creates executive summary
 - Sends comprehensive email report
-- No waiting - all agents complete by 6 AM
+- Supports manual dispatch with custom tag parameter for re-triggering previous releases
 
 ## Schedule
 
@@ -56,53 +60,28 @@ This separation allows the tag creation to happen early (for overnight test runs
             │
             ▼
 ┌─────────────────────────────────────┐
-│  11:30 PM IST (18:00 UTC)           │
-│  🧪 L3_DailyRun                     │
+│  11:15 PM IST (17:45 UTC)           │
+│  🚀 Agent evo_mw release            │
 │     Uses: daily-YYYY-MM-DD tag      │
+│     Runs: L3 tests, CodeQL, PR      │
+│           analysis, reporting       │
 └─────────────────────────────────────┘
 
-        [Overnight Processing]
-
-┌─────────────────────────────────────┐
-│  3:00 AM IST (21:30 UTC)            │
-│  📚 agent_doc_generation            │
-└─────────────────────────────────────┘
-
-┌─────────────────────────────────────┐
-│  3:30 AM IST (22:00 UTC)            │
-│  🔒 agent_codeQL_alert              │
-└─────────────────────────────────────┘
-
-┌─────────────────────────────────────┐
-│  4:00 AM IST (22:30 UTC)            │
-│  📝 agent_pr_analysis               │
-└─────────────────────────────────────┘
-
-┌─────────────────────────────────────┐
-│  4:30 AM IST (23:00 UTC)            │
-│  📈 agent_evpl3_reportcheck         │
-└─────────────────────────────────────┘
-
-        [All Agents Complete]
-
-┌─────────────────────────────────────┐
-│  6:00 AM IST (00:30 UTC)            │
-│  📊 Agent evo_mw release               │
-│     Collects results & sends report │
-└─────────────────────────────────────┘
+        [Tests and Analysis Complete]
+        [Report Sent via Email]
 ```
 
-## Monitored Agent Workflows
+## Integrated Jobs
 
-The consolidated report includes results from:
+The Agent evo_mw release workflow runs all tests and analyses as integrated jobs:
 
-| Workflow | Schedule (IST / UTC) | Purpose |
-|----------|---------------------|---------|
-| **L3_DailyRun** | 11:30 PM / 18:00 | Nightly integration testing |
-| **agent_doc_generation** | 3:00 AM / 21:30 | Documentation verification |
-| **agent_codeQL_alert** | 3:30 AM / 22:00 | Security vulnerability scanning |
-| **agent_pr_analysis** | 4:00 AM / 22:30 | Merged PR analysis (24hr) |
-| **agent_evpl3_reportcheck** | 4:30 AM / 23:00 | L3 failure trend analysis (10-day) |
+| Job | Purpose |
+|-----|---------|
+| **L3 Tests** | Integration testing (Tataplay, Bein, Beinc, Airtel) |
+| **L3 Failure Analysis** | 10-day failure trend analysis |
+| **PR Analysis** | Merged PR analysis (24hr) |
+| **CodeQL Analysis** | Security vulnerability scanning |
+| **Consolidated Reporting** | HTML report generation and email delivery |
 
 ## Report Contents
 
@@ -145,16 +124,17 @@ Both workflows support manual triggering:
 
 | Input | Description | Type | Default |
 |-------|-------------|------|---------|
-| `tag_name` | Tag name to use | string | daily-YYYY-MM-DD |
+| `tag_name` | Release tag to use (e.g., daily-2026-01-04) | string | daily-YYYY-MM-DD (today) |
 
 **Usage:**
 1. **Use Today's Tag (default):**
    - Leave `tag_name` empty
    - Will use `daily-YYYY-MM-DD` for current date
 
-2. **Use Specific Tag:**
-   - Set `tag_name`: daily-2025-11-15
-   - Will collect results for that tag's date
+2. **Re-trigger Analysis for Previous Release:**
+   - Set `tag_name`: e.g., daily-2026-01-03
+   - Will run all tests and analyses using that specific tag
+   - Useful for re-running failed analyses or generating reports for past releases
 
 ## Jobs
 
@@ -308,73 +288,43 @@ The consolidated email report includes:
 │  (11:00 PM IST / 17:30 UTC)         │
 └───────────┬─────────────────────────┘
             │
+            │ [15 minute delay]
+            │
             ▼
-┌─────────────────────────────────────┐
-│  L3_DailyRun Starts Automatically   │
-│  (11:30 PM IST / 18:00 UTC)         │
-│  Uses tag created 30 min earlier    │
-└─────────────────────────────────────┘
-
-            [Overnight - workflows run independently]
-
-┌─────────────────────────────────────┐
-│  agent_doc_generation               │
-│  (3:00 AM IST / 21:30 UTC)          │
-└─────────────────────────────────────┘
-
-┌─────────────────────────────────────┐
-│  agent_codeQL_alert                 │
-│  (3:30 AM IST / 22:00 UTC)          │
-└─────────────────────────────────────┘
-
-┌─────────────────────────────────────┐
-│  agent_pr_analysis                  │
-│  (4:00 AM IST / 22:30 UTC)          │
-└─────────────────────────────────────┘
-
-┌─────────────────────────────────────┐
-│  agent_evpl3_reportcheck            │
-│  (4:30 AM IST / 23:00 UTC)          │
-└─────────────────────────────────────┘
-
-            [All agents complete by ~5:30-5:45 AM IST]
-
 ┌─────────────────────────────────────┐
 │  Scheduled Trigger                  │
-│  (6:00 AM IST Daily)                │
+│  (11:15 PM IST Daily)               │
 └───────────┬─────────────────────────┘
             │
             ▼
 ┌─────────────────────────────────────┐
-│  Agent evo_mw release                  │
-│  (6:00 AM IST / 00:30 UTC)          │
+│  Agent evo_mw release               │
+│  (11:15 PM IST / 17:45 UTC)         │
+│  Uses: daily-YYYY-MM-DD tag         │
 └───────────┬─────────────────────────┘
             │
             ▼
 ┌─────────────────────────────────────┐
-│  Discover Workflow Run IDs          │
-│  (All 5 overnight workflows)        │
+│  Checkout Code at Release Tag       │
 └───────────┬─────────────────────────┘
             │
             ▼
 ┌─────────────────────────────────────┐
-│  Collect Workflow Summaries         │
-│  (Via GitHub API)                   │
+│  Run L3 Tests (All Targets)         │
+│  - Tataplay, Bein, Beinc, Airtel    │
 └───────────┬─────────────────────────┘
             │
             ▼
 ┌─────────────────────────────────────┐
-│  Generate Flow Diagram              │
+│  Run Parallel Analyses              │
+│  - CodeQL Security Scan             │
+│  - PR Analysis (24hr)               │
+│  - L3 Failure Trend (10-day)        │
 └───────────┬─────────────────────────┘
             │
             ▼
 ┌─────────────────────────────────────┐
-│  Generate Executive Summary         │
-└───────────┬─────────────────────────┘
-            │
-            ▼
-┌─────────────────────────────────────┐
-│  Create Consolidated HTML Report    │
+│  Generate Consolidated HTML Report  │
 └───────────┬─────────────────────────┘
             │
             ▼
@@ -387,30 +337,28 @@ The consolidated email report includes:
 ## Key Improvements in Current Design
 
 ### What Changed:
-1. **Workflow Split:** Single workflow split into two independent workflows:
+1. **Workflow Consolidation:** All tests and analyses now run in a single workflow at 11:15 PM IST
    - "Agent Create Release Tag" - Tag creation only (11:00 PM IST)
-   - "Agent evo_mw release" - Reporting only (6:00 AM IST)
-2. **No Waiting:** Removed 8-hour wait logic - report runs after agents complete naturally
-3. **Flow Diagram:** Added visual timeline of all agent executions
-4. **Executive Summary:** Added intelligent summary with highlights and recommended actions
-5. **Time Savings:** Tag creation workflow completes in ~1 minute (vs. 8+ hours previously)
-6. **Reporting Time:** Changed from variable (after 8-hour wait) to fixed 6:00 AM IST
-7. **Simplified Logic:** Removed complex waiting and polling mechanisms
+   - "Agent evo_mw release" - All tests, analyses, and reporting (11:15 PM IST)
+2. **Consistent Code Version:** All jobs use the same release tag for checkout
+3. **15-Minute Gap:** Ensures tag is created before workflow starts
+4. **Manual Re-trigger:** Can specify previous tags to re-run analyses
+5. **Time Savings:** Complete workflow runs overnight instead of waiting until morning
+6. **Integrated Testing:** L3 tests, CodeQL, PR analysis all run together
 
 ### What Stayed the Same:
 1. **Tag Creation Time:** Still 11:00 PM IST (17:30 UTC)
 2. **Tag Format:** Still `daily-YYYY-MM-DD`
 3. **Email Recipient:** Still latramai@synamedia.com
-4. **Monitored Workflows:** Same 5 overnight agent workflows
-5. **Report Content:** All original sections preserved + new sections added
-6. **Manual Dispatch:** Still supported for both workflows
+4. **Report Content:** All original sections preserved
+5. **Manual Dispatch:** Still supported for both workflows
 
 ### Benefits:
-1. **Faster Execution:** Tag creation completes immediately instead of waiting hours
-2. **Predictable Timing:** Report always sent at 6:00 AM IST (not variable)
-3. **Better Separation of Concerns:** Tag creation and reporting are independent
-4. **Easier Debugging:** Can manually trigger each workflow separately
-5. **Enhanced Reporting:** Flow diagram and executive summary provide better insights
+1. **Guaranteed Tag Availability:** 15-minute gap ensures tag exists before use
+2. **Consistent Results:** All analyses use identical code from tag
+3. **Easier Re-triggering:** Can re-run specific releases by tag name
+4. **Faster Feedback:** Results available overnight instead of next morning
+5. **Better Debugging:** Can manually trigger with any previous tag
 
 ## Troubleshooting
 
@@ -499,7 +447,7 @@ schedule:
 Edit in `agent_release_tag_report.yml`:
 ```yaml
 schedule:
-  - cron: '30 0 * * *'  # 6:00 AM IST = 00:30 UTC
+  - cron: '45 17 * * *'  # 11:15 PM IST = 17:45 UTC
 ```
 
 ### Updating Email Recipients
@@ -525,12 +473,8 @@ Report sections can be modified in the `create_report` step:
 ## Related Workflows
 
 - **agent_create_release_tag.yml:** Creates daily release tag (runs at 11:00 PM IST)
-- **agent_release_tag_report.yml:** Generates consolidated report (runs at 6:00 AM IST)
-- **L3_DailyRun.yml:** L3 integration testing (runs at 11:30 PM IST with release tag)
-- **agent_pr_analysis.yml:** PR analysis (runs at 4:00 AM IST)
-- **agent_codeQL_alert.yml:** Security analysis (runs at 3:30 AM IST)
-- **agent_doc_generation.yml:** Documentation verification (runs at 3:00 AM IST)
-- **agent_evpl3_reportcheck.yml:** L3 failure trend analysis (runs at 4:30 AM IST)
+- **agent_release_tag_report.yml:** Runs all tests and generates consolidated report (runs at 11:15 PM IST)
+  - Integrates: L3 tests, CodeQL analysis, PR analysis, L3 failure analysis, reporting
 
 ## Best Practices
 

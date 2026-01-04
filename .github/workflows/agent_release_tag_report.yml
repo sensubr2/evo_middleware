@@ -4,17 +4,19 @@ name: Agent evo_mw release
 # 
 # This workflow orchestrates a comprehensive daily quality and release process by:
 # 1. Fetching daily release tag created by "Agent Create Release Tag" workflow
-# 2. Running L3 tests directly (integrated from L3_DailyRun)
-# 3. Running L3 failure analysis (integrated from agent_evpl3_reportcheck)
-# 4. Running other agent workflows (PR analysis, CodeQL, docs)
-# 5. Generating consolidated HTML executive summary
-# 6. Sending email notifications with full report
+# 2. Checking out the code at that specific tag for all analyses and builds
+# 3. Running L3 tests directly (integrated from L3_DailyRun)
+# 4. Running L3 failure analysis (integrated from agent_evpl3_reportcheck)
+# 5. Running other agent workflows (PR analysis, CodeQL, docs)
+# 6. Generating consolidated HTML executive summary
+# 7. Sending email notifications with full report
 # 
 # For detailed workflow architecture and flow diagram, see:
 # .github/workflows/RELEASE_TAG_AGENT_FLOW.md
 #
 # Workflow Schedule (IST):
-# - 11:00 PM: Agent evo_mw release runs all tests and analysis, sends consolidated report
+# - 11:00 PM: Agent Create Release Tag creates daily release tag
+# - 11:15 PM: Agent evo_mw release runs all tests and analysis using the tag, sends consolidated report
 #
 # Dependencies:
 # - secrets.GEN_PAT: GitHub PAT with repo and workflow permissions
@@ -28,12 +30,13 @@ concurrency:
 
 on:
   schedule:
-    # Generate report at 11:00 PM IST (17:30 UTC) - daily run
-    - cron: '30 17 * * *'
+    # Generate report at 11:15 PM IST (17:45 UTC) - daily run
+    # Runs 15 minutes after tag creation to ensure tag exists
+    - cron: '45 17 * * *'
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Tag name to use (default: daily-YYYY-MM-DD)'
+        description: 'Release tag to use (e.g., daily-2026-01-04). Leave empty for today''s tag. Specify a previous tag to re-trigger analysis for that release.'
         required: false
         type: string
 
@@ -106,6 +109,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
         with:
+          ref: ${{ needs.collect_workflow_info.outputs.tag_name }}
           fetch-depth: 0
           token: ${{ secrets.GEN_PAT }}
       
@@ -175,6 +179,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
         with:
+          ref: ${{ needs.collect_workflow_info.outputs.tag_name }}
           fetch-depth: 0
           token: ${{ secrets.GEN_PAT }}
       
@@ -314,6 +319,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
         with:
+          ref: ${{ needs.collect_workflow_info.outputs.tag_name }}
           fetch-depth: 0
 
       - name: Check for source code changes in last 24 hours
@@ -382,6 +388,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
         with:
+          ref: ${{ needs.collect_workflow_info.outputs.tag_name }}
           fetch-depth: 0
 
       - name: Initialize CodeQL
@@ -517,6 +524,8 @@ jobs:
     steps:
       - name: Checkout code to access scripts
         uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+        with:
+          ref: ${{ needs.collect_workflow_info.outputs.tag_name }}
       
       - name: Cache Python dependencies
         uses: actions/cache@v4
@@ -676,6 +685,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+        with:
+          ref: ${{ needs.collect_workflow_info.outputs.tag_name }}
       
       - name: Set up Python
         uses: actions/setup-python@39cd14951b08e74b54015e9e001cdefcf80e669f  # v5.1.1
@@ -755,6 +766,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+        with:
+          ref: ${{ needs.collect_workflow_info.outputs.tag_name }}
       
       - name: Cache Python dependencies
         uses: actions/cache@v4
@@ -942,7 +955,7 @@ jobs:
               <h2 style="margin-top: 0;">📊 Workflow Execution Flow</h2>
               <div style="text-align: center; padding: 15px;">
                 <div style="margin: 10px 0;">
-                  <span class="workflow-box box-tag">Agent evo_mw release (11:00 PM IST)</span>
+                  <span class="workflow-box box-tag">Agent evo_mw release (11:15 PM IST)</span>
                 </div>
                 <div style="margin: 20px 0;">
                   <span class="arrow">↓</span>
