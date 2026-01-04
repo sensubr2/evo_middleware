@@ -536,6 +536,8 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
     project_daily_failures = defaultdict(lambda: defaultdict(int))  # project -> date -> failure_count
     # Track daily passes by project for stacked bar chart
     project_daily_passes = defaultdict(lambda: defaultdict(int))  # project -> date -> pass_count
+    # Track daily passes and failures by target for target-level daily charts
+    target_daily_data = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: {'passes': 0, 'failures': 0})))  # project -> target -> date -> {passes, failures}
     
     print(f"\nAnalyzing {len(runs)} workflow runs...")
     
@@ -659,6 +661,8 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                         })
                         # Track daily failures by project
                         project_daily_failures[project][run_date] += 1
+                    # Track target-level daily failures
+                    target_daily_data[project][target_name][run_date]['failures'] += len(test_info.get('failed_tests', []))
                 
                 # Track daily passes by project (passed tests = total - failed)
                 total_tests = test_info.get('total', 0)
@@ -666,6 +670,8 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                 passed_tests = total_tests - failed_tests
                 if passed_tests > 0:
                     project_daily_passes[project][run_date] += passed_tests
+                # Track target-level daily passes
+                target_daily_data[project][target_name][run_date]['passes'] += passed_tests
         
         print(f"    Processed {jobs_processed} jobs, skipped {jobs_skipped} summary/generate jobs")
     
@@ -1025,6 +1031,7 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
         "runs": runs,
         "project_daily_failures": dict(project_daily_failures),
         "project_daily_passes": dict(project_daily_passes),
+        "target_daily_data": dict(target_daily_data),
         "project_stats": project_stats
     }
 
@@ -1268,6 +1275,166 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
         
     except Exception as e:
         print(f"Error generating bar chart: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        return None
+
+
+def generate_project_target_daily_chart(target_daily_data: Dict, 
+                                        start_date: str, 
+                                        end_date: str,
+                                        save_to_file: str = None,
+                                        title: str = "Target Daily Summary") -> Optional[str]:
+    """
+    Generate daily pass/fail charts for each project showing all targets over time.
+    Creates ONE GRAPH PER PROJECT where:
+    - X-axis: Dates (10 days)
+    - Y-axis: Test counts
+    - One bar per target per day (grouped by date)
+    - Stacked bars: Pass (green) at bottom, Fail (red) on top
+    
+    Args:
+        target_daily_data: Dictionary mapping project -> target -> date -> {passes, failures}
+        start_date: Start date of the period (YYYY-MM-DD)
+        end_date: End date of the period (YYYY-MM-DD)
+        save_to_file: Optional file path to save the graph images (will be used as base name)
+        title: Base chart title
+    
+    Returns:
+        Filename of the first saved graph, or None if matplotlib is not available
+        Multiple files are created with naming pattern: {base}_{project}.png
+    """
+    if not MATPLOTLIB_AVAILABLE:
+        print("Warning: matplotlib not available, skipping target daily chart generation", file=sys.stderr)
+        return None
+    
+    if not target_daily_data:
+        print("Warning: No target daily data available for chart", file=sys.stderr)
+        return None
+    
+    try:
+        # Generate all dates in range
+        start = datetime.strptime(start_date, "%Y-%m-%d")
+        end = datetime.strptime(end_date, "%Y-%m-%d")
+        dates = []
+        current = start
+        while current <= end:
+            dates.append(current)
+            current += timedelta(days=1)
+        
+        date_strings = [d.strftime("%Y-%m-%d") for d in dates]
+        
+        saved_files = []
+        
+        # Create one graph per project
+        for project in sorted(target_daily_data.keys()):
+            if project == "Unknown":
+                continue
+                
+            targets_data = target_daily_data[project]
+            if not targets_data:
+                continue
+            
+            # Get all targets for this project
+            all_targets = sorted(targets_data.keys())
+            num_targets = len(all_targets)
+            
+            if num_targets == 0:
+                continue
+            
+            # Create figure - height scales with number of targets
+            fig_height = max(8, num_targets * 0.6)
+            fig, ax = plt.subplots(figsize=(14, fig_height))
+            
+            # Prepare data: for each date, collect all targets' pass/fail counts
+            # We'll create grouped bars by date, with one group per date containing bars for all targets
+            bar_width = 0.8 / num_targets  # Divide space among targets
+            
+            # Color palette for targets (cycling if more targets than colors)
+            target_colors_pass = []
+            target_colors_fail = []
+            base_colors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f']
+            
+            for i, target in enumerate(all_targets):
+                base_color = base_colors[i % len(base_colors)]
+                target_colors_pass.append(base_color)
+                # Darker shade for failures
+                target_colors_fail.append(base_color)
+            
+            x_positions = list(range(len(dates)))
+            
+            # Plot bars for each target
+            for target_idx, target in enumerate(all_targets):
+                target_data = targets_data[target]
+                
+                # Collect pass/fail data for this target across all dates
+                passes = [target_data.get(date_str, {}).get('passes', 0) for date_str in date_strings]
+                failures = [target_data.get(date_str, {}).get('failures', 0) for date_str in date_strings]
+                
+                # Calculate x positions for this target's bars (offset within each date group)
+                x_offset = target_idx * bar_width - (num_targets * bar_width / 2) + bar_width / 2
+                x_bars = [x + x_offset for x in x_positions]
+                
+                # Create stacked bars - Pass at bottom, Fail on top
+                bars_pass = ax.bar(x_bars, passes, bar_width * 0.9, 
+                                  label=f'{target} (Pass)' if target_idx == 0 else '',
+                                  color='#28a745', alpha=0.8)
+                bars_fail = ax.bar(x_bars, failures, bar_width * 0.9, bottom=passes,
+                                  label=f'{target} (Fail)' if target_idx == 0 else '',
+                                  color='#dc3545', alpha=0.8)
+                
+                # Add target name label on first bar for identification
+                if passes[0] > 0 or failures[0] > 0:
+                    total_first = passes[0] + failures[0]
+                    # Shortened target name for label
+                    short_name = target.split('_')[-1] if '_' in target else target
+                    if len(short_name) > 10:
+                        short_name = short_name[:8] + '..'
+                    ax.text(x_bars[0], total_first, short_name,
+                           ha='center', va='bottom', fontsize=7, rotation=90)
+            
+            # Format x-axis
+            ax.set_xticks(x_positions)
+            ax.set_xticklabels([d.strftime('%m-%d') for d in dates], rotation=45, ha='right')
+            
+            # Labels and title
+            ax.set_xlabel('Date (MM-DD)', fontsize=11, fontweight='bold')
+            ax.set_ylabel('Test Count', fontsize=11, fontweight='bold')
+            ax.set_title(f'{project} - Target Daily Summary (All Targets, 10 Days)', 
+                        fontsize=13, fontweight='bold')
+            
+            # Create custom legend
+            from matplotlib.patches import Patch
+            legend_elements = [
+                Patch(facecolor='#28a745', alpha=0.8, label='Pass'),
+                Patch(facecolor='#dc3545', alpha=0.8, label='Fail')
+            ]
+            ax.legend(handles=legend_elements, loc='upper right', fontsize=10)
+            ax.grid(True, alpha=0.3, axis='y')
+            
+            # Add period info
+            period_text = f"Analysis Period: {start_date} to {end_date} | {num_targets} targets"
+            fig.text(0.5, 0.02, period_text, ha='center', fontsize=9, style='italic')
+            
+            # Tight layout
+            plt.tight_layout(rect=[0, 0.05, 1, 1])
+            
+            # Save to file with sanitized project name
+            if save_to_file:
+                base_name, ext = os.path.splitext(save_to_file)
+                safe_project_name = sanitize_filename_component(project)
+                project_file = f"{base_name}_{safe_project_name}.png"
+                plt.savefig(project_file, format='png', dpi=100, bbox_inches='tight')
+                print(f"  → Saved Target Daily Summary chart for {project} to: {project_file}", file=sys.stderr)
+                saved_files.append(project_file)
+            
+            plt.close(fig)
+        
+        # Return the first saved file (or None if no files were saved)
+        return saved_files[0] if saved_files else None
+        
+    except Exception as e:
+        print(f"Error generating target daily chart: {e}", file=sys.stderr)
         import traceback
         traceback.print_exc()
         return None
@@ -1655,6 +1822,10 @@ def generate_target_summary_bar_chart(project_daily_passes: Dict[str, Dict[str, 
         # Structure: project -> target_name -> {passes: int, failures: int}
         project_target_data = defaultdict(lambda: defaultdict(lambda: {'passes': 0, 'failures': 0}))
         
+        # Get all projects that have test run data (from daily passes/failures)
+        all_projects_with_data = set(project_daily_passes.keys()) | set(project_daily_failures.keys())
+        all_projects_with_data = {p for p in all_projects_with_data if p and p != "Unknown"}
+        
         # Process test_analysis to get target-level data aggregated across all dates
         for project, targets in test_analysis.items():
             if project and project != "Unknown":
@@ -1693,6 +1864,30 @@ def generate_target_summary_bar_chart(project_daily_passes: Dict[str, Dict[str, 
                             project_target_data[project][target_name]['failures'] += 1
                         
                         target_idx += 1
+        
+        # Process projects that have test run data but are not in test_analysis
+        # These are projects where all test failures have recovered or had no failures
+        projects_in_test_analysis = set(test_analysis.keys())
+        projects_missing_from_test_analysis = all_projects_with_data - projects_in_test_analysis
+        
+        if projects_missing_from_test_analysis:
+            print(f"  Info: Adding projects with test data but no active failures to Target Summary chart: {sorted(projects_missing_from_test_analysis)}", file=sys.stderr)
+        
+        for project in projects_missing_from_test_analysis:
+            # Get project data
+            project_passes = project_daily_passes.get(project, {})
+            project_failures = project_daily_failures.get(project, {})
+            
+            # Calculate total passes and failures for this project across all dates
+            total_project_passes = sum(project_passes.values())
+            total_project_failures = sum(project_failures.values())
+            
+            # For projects without test_analysis data, create an aggregate target entry
+            # This ensures ALL projects with test data appear in the chart
+            if total_project_passes > 0 or total_project_failures > 0:
+                aggregate_target_name = f"{project}_All_Targets"
+                project_target_data[project][aggregate_target_name]['passes'] = total_project_passes
+                project_target_data[project][aggregate_target_name]['failures'] = total_project_failures
         
         if not project_target_data:
             print("Warning: No target data available for chart", file=sys.stderr)
@@ -2160,6 +2355,66 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 # Reference the image in markdown
                 report_lines.append(f"![Project Summary Bar Chart]({os.path.basename(saved_file)})")
                 report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # Add Target Daily Summary chart (one graph per project showing all targets over 10 days)
+        target_daily_data = analysis.get("target_daily_data", {})
+        if target_daily_data:
+            report_lines.append("### 📊 Target Daily Summary Charts")
+            report_lines.append("")
+            report_lines.append("Daily pass/fail counts for all targets in each project over the analysis period.")
+            report_lines.append("Each project has its own chart showing all targets with stacked bars (Green=Pass, Red=Fail).")
+            report_lines.append("")
+            
+            # Determine the graph file path base
+            if output_file:
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                target_daily_base = f"{report_dir}/target_daily_summary_{report_basename}"
+            else:
+                report_date = datetime.now().strftime('%Y%m%d')
+                target_daily_base = f"target_daily_summary_{report_date}"
+            
+            # Generate the charts (one per project)
+            first_file = generate_project_target_daily_chart(
+                target_daily_data,
+                start_date,
+                end_date,
+                save_to_file=f"{target_daily_base}.png",
+                title="Target Daily Summary"
+            )
+            
+            if first_file:
+                # Reference all generated images in markdown (one per project)
+                import glob
+                pattern = f"{target_daily_base}_*.png"
+                chart_files = sorted(glob.glob(pattern))
+                
+                if chart_files:
+                    for chart_file in chart_files:
+                        # Extract project name from filename
+                        basename = os.path.basename(chart_file)
+                        base_filename = os.path.basename(target_daily_base)
+                        
+                        # Use splitext for proper extension handling
+                        name_without_ext, ext = os.path.splitext(basename)
+                        
+                        if name_without_ext.startswith(base_filename + "_"):
+                            # Extract project name
+                            project_name = name_without_ext[len(base_filename)+1:]
+                        else:
+                            project_name = name_without_ext
+                        
+                        report_lines.append(f"#### {project_name}")
+                        report_lines.append("")
+                        report_lines.append(f"![{project_name} Target Daily Summary]({os.path.basename(chart_file)})")
+                        report_lines.append("")
+                else:
+                    # Fallback: just show the first file
+                    report_lines.append(f"![Target Daily Summary]({os.path.basename(first_file)})")
+                    report_lines.append("")
             else:
                 report_lines.append("_Graph generation failed or matplotlib not available_")
                 report_lines.append("")
