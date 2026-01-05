@@ -229,7 +229,7 @@ def parse_l3_failure_report():
                 html += f'<tr><td>Intermittent Failures</td><td class="status-pending">{intermittent_match.group(1)}</td></tr>'
             html += '</tbody></table>'
         
-        # CHART ORDER: Match the order from PR #1299 in analyze_l3_workflow_failures.py (lines 2324-2329)
+        # CHART ORDER: Match the order from analyze_l3_workflow_failures.py (lines 2355-2360)
         # 1. Test Failure Ranking Chart
         # 2. Target-wise Failure Type Analysis Bar Chart
         # 3. Failure Type Analysis Bar Chart
