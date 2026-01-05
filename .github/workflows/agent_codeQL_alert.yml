@@ -2,25 +2,22 @@ name: Agent CodeQL alert
 
 # This workflow performs CodeQL security analysis on the codebase.
 # Uses the same query configuration as codeql_checker tool in agent mode for consistency.
+# Runs nightly at 11:15 PM IST (17:45 UTC) on the daily release tag for complete source code analysis.
 # Can be triggered manually via workflow_dispatch (always runs regardless of recent code changes).
-# For automated daily runs, this is now integrated into agent_release_tag_report.yml workflow.
 # Generates a comprehensive alert report organized by severity.
+# Estimated total runtime: 20-30 minutes (Build: 10-15 min, CodeQL Analysis: 8-12 min, Report: 1-2 min)
 
 on:
+  schedule:
+    # Run nightly at 11:15 PM IST (17:45 UTC) - 15 minutes after daily release tag creation
+    - cron: '45 17 * * *'
   workflow_dispatch:  # Allow manual triggering
     inputs:
-      period:
-        description: 'Analysis time period'
+      release_tag:
+        description: 'Release tag to analyze (e.g., daily-2026-01-05). Leave empty to use current branch.'
         required: false
-        type: choice
-        options:
-          - '1day'
-          - '1week'
-          - '1month'
-          - '3months'
-          - '6months'
-          - '1year'
-        default: '1day'
+        type: string
+        default: ''
 
 permissions:
   contents: write  # Required to commit CodeQL reports to repository
@@ -39,17 +36,36 @@ jobs:
       all_changes: ${{ steps.check.outputs.all_changes }}
     
     steps:
+      - name: Set date for scheduled runs
+        if: github.event_name == 'schedule'
+        run: |
+          echo "RELEASE_TAG=daily-$(date +%Y-%m-%d)" >> $GITHUB_ENV
+
+      - name: Set release tag for manual runs
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        run: |
+          echo "RELEASE_TAG=${{ inputs.release_tag }}" >> $GITHUB_ENV
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0  # Need history to check changes
+          ref: ${{ env.RELEASE_TAG || github.ref }}
 
       - name: Check for source code changes based on period
         id: check
         run: |
-          # If manually triggered, always run the analysis
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "Workflow manually triggered - running CodeQL analysis"
+          # If scheduled or manually triggered, always run the analysis on complete source code
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "${{ github.event_name }}" = "schedule" ]; then
+              echo "Scheduled nightly run - analyzing complete source code from release tag ${RELEASE_TAG:-daily-$(date +%Y-%m-%d)}"
+            else
+              if [ -n "${{ inputs.release_tag }}" ]; then
+                echo "Workflow manually triggered - analyzing release tag ${{ inputs.release_tag }}"
+              else
+                echo "Workflow manually triggered - analyzing current branch"
+              fi
+            fi
             echo "should_run=true" >> $GITHUB_OUTPUT
             exit 0
           fi
@@ -135,10 +151,21 @@ jobs:
         language: [ 'cpp' ]
     
     steps:
+      - name: Set date for scheduled runs
+        if: github.event_name == 'schedule'
+        run: |
+          echo "RELEASE_TAG=daily-$(date +%Y-%m-%d)" >> $GITHUB_ENV
+
+      - name: Set release tag for manual runs
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        run: |
+          echo "RELEASE_TAG=${{ inputs.release_tag }}" >> $GITHUB_ENV
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ env.RELEASE_TAG || github.ref }}
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
@@ -156,6 +183,7 @@ jobs:
           echo "=== Building C/C++ code for CodeQL analysis ==="
           echo "Note: Using L1Tests build as a representative sample of the middleware codebase"
           echo "This compiles middleware components for security analysis (based on L4 workflow approach)"
+          echo "Estimated build time: 10-15 minutes depending on number of components"
           
           # Build L1Tests which tests the core middleware components
           # This approach is similar to L4 Tataplay build but adapted for ubuntu-latest
@@ -244,6 +272,7 @@ jobs:
           import requests
           from datetime import datetime
           import pytz
+          from collections import defaultdict
           
           # GitHub API setup
           repo = os.environ['GITHUB_REPOSITORY']
@@ -256,6 +285,24 @@ jobs:
               'Authorization': f'token {token}',
               'Accept': 'application/vnd.github.v3+json'
           }
+          
+          # Helper function to extract component from file path
+          def extract_component(file_path):
+              """Extract component name from file path"""
+              if not file_path:
+                  return 'unknown'
+              
+              # List of known components (top-level directories)
+              components = ['HAL', 'Iris', 'cmaf', 'core', 'engine', 'evo_tools', 
+                          'helper', 'metadata', 'network', 'player', 'security', 'system', 'xtv']
+              
+              parts = file_path.split('/')
+              if len(parts) > 0:
+                  first_part = parts[0]
+                  if first_part in components:
+                      return first_part
+              
+              return 'other'
           
           # Generate report
           report_dir = '.github/nightly_analysis'
@@ -328,6 +375,10 @@ jobs:
                       rule = alert.get('rule', {})
                       severity = rule.get('security_severity_level', rule.get('severity', 'unknown')).lower()
                       
+                      location = alert.get('most_recent_instance', {}).get('location', {})
+                      file_path = location.get('path', '')
+                      component = extract_component(file_path)
+                      
                       alert_info = {
                           'number': alert.get('number'),
                           'rule_id': rule.get('id'),
@@ -337,8 +388,10 @@ jobs:
                           'state': alert.get('state'),
                           'created_at': alert.get('created_at'),
                           'url': alert.get('html_url'),
-                          'location': alert.get('most_recent_instance', {}).get('location', {}),
-                          'message': alert.get('most_recent_instance', {}).get('message', {}).get('text', '')
+                          'location': location,
+                          'message': alert.get('most_recent_instance', {}).get('message', {}).get('text', ''),
+                          'component': component,
+                          'file_path': file_path
                       }
                       
                       if severity in severity_levels:
@@ -348,17 +401,20 @@ jobs:
                   
                   total_alerts = sum(len(alerts) for alerts in severity_levels.values())
                   
-                  f.write(f'## Summary\n\n')
-                  f.write(f'- **Total Alerts:** {total_alerts}\n')
-                  f.write(f'- 🔴 **Critical:** {len(severity_levels["critical"])}\n')
-                  f.write(f'- 🟠 **High:** {len(severity_levels["high"])}\n')
-                  f.write(f'- 🟡 **Medium:** {len(severity_levels["medium"])}\n')
-                  f.write(f'- 🟢 **Low:** {len(severity_levels["low"])}\n')
-                  f.write(f'- ⚠️  **Warning:** {len(severity_levels["warning"])}\n')
-                  f.write(f'- ℹ️  **Note:** {len(severity_levels["note"])}\n')
-                  f.write(f'- ❌ **Error:** {len(severity_levels["error"])}\n\n')
+                  # Summary Count Table
+                  f.write(f'## 📊 Summary Count\n\n')
+                  f.write(f'| Severity | Count |\n')
+                  f.write(f'|----------|-------|\n')
+                  f.write(f'| 🔴 **Critical** | {len(severity_levels["critical"])} |\n')
+                  f.write(f'| 🟠 **High** | {len(severity_levels["high"])} |\n')
+                  f.write(f'| 🟡 **Medium** | {len(severity_levels["medium"])} |\n')
+                  f.write(f'| 🟢 **Low** | {len(severity_levels["low"])} |\n')
+                  f.write(f'| ⚠️  **Warning** | {len(severity_levels["warning"])} |\n')
+                  f.write(f'| ℹ️  **Note** | {len(severity_levels["note"])} |\n')
+                  f.write(f'| ❌ **Error** | {len(severity_levels["error"])} |\n')
+                  f.write(f'| **Total** | **{total_alerts}** |\n\n')
                   
-                  # Detailed alerts by severity (Critical to Low)
+                  # Component-based tables by severity (High to Low impact)
                   severity_order = ['critical', 'high', 'medium', 'low', 'warning', 'note', 'error']
                   severity_icons = {
                       'critical': '🔴',
@@ -376,24 +432,37 @@ jobs:
                           icon = severity_icons.get(severity, '•')
                           f.write(f'\n## {icon} {severity.upper()} Severity Alerts ({len(alerts_list)})\n\n')
                           
-                          for idx, alert in enumerate(alerts_list, 1):
-                              f.write(f'### {idx}. {alert["rule_name"]}\n\n')
-                              f.write(f'- **Alert Number:** #{alert["number"]}\n')
-                              f.write(f'- **Rule ID:** `{alert["rule_id"]}`\n')
-                              f.write(f'- **Description:** {alert["description"]}\n')
-                              f.write(f'- **State:** {alert["state"]}\n')
-                              f.write(f'- **Created:** {alert["created_at"]}\n')
+                          # Group alerts by component
+                          component_alerts = defaultdict(list)
+                          for alert in alerts_list:
+                              component_alerts[alert['component']].append(alert)
+                          
+                          # Sort components alphabetically
+                          for component in sorted(component_alerts.keys()):
+                              component_alert_list = component_alerts[component]
+                              f.write(f'### Component: `{component}` ({len(component_alert_list)} alert{"s" if len(component_alert_list) > 1 else ""})\n\n')
                               
-                              location = alert['location']
-                              if location:
-                                  path = location.get('path', 'Unknown')
-                                  start_line = location.get('start_line', 'Unknown')
-                                  f.write(f'- **Location:** `{path}:{start_line}`\n')
+                              # Create table for alerts in this component
+                              f.write(f'| # | Alert | Rule ID | Location | Link |\n')
+                              f.write(f'|---|-------|---------|----------|------|\n')
                               
-                              if alert['message']:
-                                  f.write(f'- **Message:** {alert["message"]}\n')
+                              for alert in component_alert_list:
+                                  location = alert['location']
+                                  if location:
+                                      path = location.get('path', 'Unknown')
+                                      start_line = location.get('start_line', '')
+                                      loc_str = f"`{path}:{start_line}`" if start_line else f"`{path}`"
+                                  else:
+                                      loc_str = "Unknown"
+                                  
+                                  # Truncate rule name if too long
+                                  rule_name = alert['rule_name']
+                                  if len(rule_name) > 50:
+                                      rule_name = rule_name[:47] + '...'
+                                  
+                                  f.write(f'| #{alert["number"]} | {rule_name} | `{alert["rule_id"]}` | {loc_str} | [View]({alert["url"]}) |\n')
                               
-                              f.write(f'- **View Alert:** [{alert["url"]}]({alert["url"]})\n\n')
+                              f.write(f'\n')
                   
                   if total_alerts == 0:
                       f.write('\n## ✅ No Open Alerts\n\n')
