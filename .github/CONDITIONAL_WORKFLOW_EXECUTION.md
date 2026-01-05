@@ -6,7 +6,7 @@ The Pull Request Workflow now intelligently skips test executions based on the t
 
 ## Run Modes
 
-The workflow automatically detects file changes and selects one of four run modes:
+The workflow automatically detects file changes and selects one of twelve run modes:
 
 ### 1. **SKELETON Mode** (YAML or Documentation-only changes)
 **Triggered when:** 
@@ -23,18 +23,30 @@ The workflow automatically detects file changes and selects one of four run mode
 **Purpose:** Validates workflow syntax and job structure without running expensive test suites. Documentation changes don't affect code functionality. All jobs report as successful without execution.
 
 ### 2. **L1 ONLY Mode** (L1 test changes only)
-**Triggered when:** Only files in `evo_tools/L1Tests/` are modified
+**Triggered when:** Only files in `evo_tools/L1Tests/` or `.github/workflows/L1.yml` are modified
 
 **Behavior:**
 - ✅ PR checks - **Run**
 - ✅ L1 tests - **Run**
-- ✅ L2 tests - **Run** (L2 follows L1 behavior)
+- ⏭️ L2 tests - **Skipped** (pass-through)
 - ⏭️ L3 tests - **Skipped** (pass-through)
 - ⏭️ L4 tests - **Skipped** (pass-through)
 
-**Purpose:** Executes only unit and integration tests when test code changes don't affect system-level tests.
+**Purpose:** Executes only L1 unit tests when L1 test code changes don't affect other test levels.
 
-### 3. **L3 ONLY Mode** (L3 test changes only)
+### 3. **L2 ONLY Mode** (L2 test changes only)
+**Triggered when:** Only files in `evo_tools/L2Tests/` or `.github/workflows/L2.yml` are modified
+
+**Behavior:**
+- ✅ PR checks - **Run**
+- ⏭️ L1 tests - **Skipped** (pass-through)
+- ✅ L2 tests - **Run**
+- ⏭️ L3 tests - **Skipped** (pass-through)
+- ⏭️ L4 tests - **Skipped** (pass-through)
+
+**Purpose:** Executes only L2 integration tests when L2 test code changes don't affect other test levels.
+
+### 4. **L3 ONLY Mode** (L3 test changes only)
 **Triggered when:** Only L3-related files are modified:
 - `evo_tools/droid/` directory
 - `.github/scripts/` (trigger_jenkins, monitor_downstream, generate_summary, etc.)
@@ -45,11 +57,96 @@ The workflow automatically detects file changes and selects one of four run mode
 - ⏭️ L1 tests - **Skipped** (pass-through)
 - ⏭️ L2 tests - **Skipped** (pass-through)
 - ✅ L3 tests - **Run**
-- ✅ L4 tests - **Run** (L4 follows L3 behavior)
+- ⏭️ L4 tests - **Skipped** (pass-through)
 
 **Purpose:** Executes only system-level tests when changes affect test infrastructure without modifying core middleware code.
 
-### 4. **FULL Mode** (Mixed or core code changes)
+### 5. **L4 ONLY Mode** (L4 test changes only)
+**Triggered when:** Only L4 workflow files are modified:
+- `.github/workflows/L4*.yml`
+
+**Behavior:**
+- ✅ PR checks - **Run**
+- ⏭️ L1 tests - **Skipped** (pass-through)
+- ⏭️ L2 tests - **Skipped** (pass-through)
+- ⏭️ L3 tests - **Skipped** (pass-through)
+- ✅ L4 tests - **Run**
+
+**Purpose:** Executes only L4 workflow validation when L4 workflow files are modified without affecting other test levels.
+
+### 6. **L1 + L2 Mode** (L1 and L2 test changes)
+**Triggered when:** Only files in `evo_tools/L1Tests/`, `evo_tools/L2Tests/`, or their workflow files are modified
+
+**Behavior:**
+- ✅ PR checks - **Run**
+- ✅ L1 tests - **Run**
+- ✅ L2 tests - **Run**
+- ⏭️ L3 tests - **Skipped** (pass-through)
+- ⏭️ L4 tests - **Skipped** (pass-through)
+
+**Purpose:** Executes L1 and L2 tests when changes affect both test levels without impacting system-level tests.
+
+### 7. **L1 + L3 Mode** (L1 and L3 test changes)
+**Triggered when:** Only L1 and L3 test-related files are modified
+
+**Behavior:**
+- ✅ PR checks - **Run**
+- ✅ L1 tests - **Run**
+- ⏭️ L2 tests - **Skipped** (pass-through)
+- ✅ L3 tests - **Run**
+- ⏭️ L4 tests - **Skipped** (pass-through)
+
+**Purpose:** Executes L1 and L3 tests when changes affect both unit and system-level tests.
+
+### 8. **L1 + L4 Mode** (L1 and L4 test changes)
+**Triggered when:** Only L1 test files and L4 workflow files are modified
+
+**Behavior:**
+- ✅ PR checks - **Run**
+- ✅ L1 tests - **Run**
+- ⏭️ L2 tests - **Skipped** (pass-through)
+- ⏭️ L3 tests - **Skipped** (pass-through)
+- ✅ L4 tests - **Run**
+
+**Purpose:** Executes L1 and L4 tests when changes affect both unit tests and L4 workflows.
+
+### 9. **L2 + L3 Mode** (L2 and L3 test changes)
+**Triggered when:** Only L2 and L3 test-related files are modified
+
+**Behavior:**
+- ✅ PR checks - **Run**
+- ⏭️ L1 tests - **Skipped** (pass-through)
+- ✅ L2 tests - **Run**
+- ✅ L3 tests - **Run**
+- ⏭️ L4 tests - **Skipped** (pass-through)
+
+**Purpose:** Executes L2 and L3 tests when changes affect both integration and system-level tests.
+
+### 10. **L2 + L4 Mode** (L2 and L4 test changes)
+**Triggered when:** Only L2 test files and L4 workflow files are modified
+
+**Behavior:**
+- ✅ PR checks - **Run**
+- ⏭️ L1 tests - **Skipped** (pass-through)
+- ✅ L2 tests - **Run**
+- ⏭️ L3 tests - **Skipped** (pass-through)
+- ✅ L4 tests - **Run**
+
+**Purpose:** Executes L2 and L4 tests when changes affect both integration tests and L4 workflows.
+
+### 11. **L3 + L4 Mode** (L3 and L4 test changes)
+**Triggered when:** Only L3 and L4 test-related files are modified
+
+**Behavior:**
+- ✅ PR checks - **Run**
+- ⏭️ L1 tests - **Skipped** (pass-through)
+- ⏭️ L2 tests - **Skipped** (pass-through)
+- ✅ L3 tests - **Run**
+- ✅ L4 tests - **Run**
+
+**Purpose:** Executes L3 and L4 tests when changes affect both system-level tests and L4 workflows.
+
+### 12. **FULL Mode** (Mixed or core code changes)
 **Triggered when:** Any other combination of changes, including:
 - Core middleware code changes
 - Multiple test level changes
@@ -84,6 +181,12 @@ docs/architecture.md
 # L1 test changes → L1 ONLY mode
 evo_tools/L1Tests/tests/AppEngine/periodicrebootTest.cpp
 evo_tools/L1Tests/CMakeLists.txt
+.github/workflows/L1.yml
+
+# L2 test changes → L2 ONLY mode
+evo_tools/L2Tests/tests/ComponentTest.cpp
+evo_tools/L2Tests/CMakeLists.txt
+.github/workflows/L2.yml
 
 # L3 test changes → L3 ONLY mode
 evo_tools/droid/application/java/src/TestSuite.java
@@ -114,8 +217,11 @@ L3 tests skipped due to l1_only run mode
 1. **Reduced CI Time**
    - YAML-only changes: ~95% time savings
    - Documentation-only changes: ~95% time savings
-   - L1-only changes: ~70% time savings  
+   - L1-only changes: ~85% time savings
+   - L2-only changes: ~80% time savings
    - L3-only changes: ~50% time savings
+   - L4-only changes: ~70% time savings
+   - Combination modes: Proportional savings based on skipped tests
 
 2. **Cost Efficiency**
    - Fewer runner hours consumed
@@ -165,8 +271,17 @@ The run mode is displayed in the `detect_changes` job output:
 
 ```
 🎯 Run Mode: SKELETON - YAML-only changes detected
+🎯 Run Mode: SKELETON - Documentation-only changes detected
 🎯 Run Mode: L1 ONLY - Only L1 test changes detected
+🎯 Run Mode: L2 ONLY - Only L2 test changes detected
 🎯 Run Mode: L3 ONLY - Only L3 test changes detected
+🎯 Run Mode: L4 ONLY - Only L4 workflow changes detected
+🎯 Run Mode: L1 + L2 - L1 and L2 changes detected
+🎯 Run Mode: L1 + L3 - L1 and L3 changes detected
+🎯 Run Mode: L1 + L4 - L1 and L4 changes detected
+🎯 Run Mode: L2 + L3 - L2 and L3 changes detected
+🎯 Run Mode: L2 + L4 - L2 and L4 changes detected
+🎯 Run Mode: L3 + L4 - L3 and L4 changes detected
 🎯 Run Mode: FULL - Running all tests
 ```
 
@@ -186,6 +301,13 @@ Each validation job (L1, L2, L3, L4) logs its skip decision:
 
 ```
 L1 tests skipped due to skeleton run mode
+L1 tests skipped due to l2_only run mode
+L2 tests skipped due to skeleton run mode
+L2 tests skipped due to l1_only run mode
+L3 tests skipped due to skeleton run mode
+L3 tests skipped due to l1_only run mode
+L4 tests skipped due to skeleton run mode
+L4 tests skipped due to l1_only run mode
 ```
 
 ## Implementation Details
@@ -211,12 +333,56 @@ L1:
 
 ### Conditional Logic
 
+The workflow uses complex conditional logic to determine which tests to run:
+
 ```yaml
-# Example: L3 tests skip for L1-only changes
-if: |
-  !github.event.pull_request.draft && 
-  needs.detect_changes.outputs.run_mode != 'skeleton' && 
-  needs.detect_changes.outputs.run_mode != 'l1_only'
+# Example: L1 tests skip for specific modes
+l1_test:
+  if: |
+    !github.event.pull_request.draft && 
+    needs.detect_changes.outputs.run_mode != 'skeleton' && 
+    needs.detect_changes.outputs.run_mode != 'l2_only' &&
+    needs.detect_changes.outputs.run_mode != 'l3_only' &&
+    needs.detect_changes.outputs.run_mode != 'l4_only' &&
+    needs.detect_changes.outputs.run_mode != 'l2_l3' &&
+    needs.detect_changes.outputs.run_mode != 'l2_l4' &&
+    needs.detect_changes.outputs.run_mode != 'l3_l4'
+
+# Example: L2 tests skip for specific modes
+l2_test:
+  if: |
+    !github.event.pull_request.draft && 
+    needs.detect_changes.outputs.run_mode != 'skeleton' && 
+    needs.detect_changes.outputs.run_mode != 'l1_only' &&
+    needs.detect_changes.outputs.run_mode != 'l3_only' &&
+    needs.detect_changes.outputs.run_mode != 'l4_only' &&
+    needs.detect_changes.outputs.run_mode != 'l1_l3' &&
+    needs.detect_changes.outputs.run_mode != 'l1_l4' &&
+    needs.detect_changes.outputs.run_mode != 'l3_l4'
+
+# Example: L3 tests skip for specific modes
+L3_Tataplay:
+  if: |
+    !github.event.pull_request.draft && 
+    needs.detect_changes.outputs.run_mode != 'skeleton' && 
+    needs.detect_changes.outputs.run_mode != 'l1_only' &&
+    needs.detect_changes.outputs.run_mode != 'l2_only' &&
+    needs.detect_changes.outputs.run_mode != 'l4_only' &&
+    needs.detect_changes.outputs.run_mode != 'l1_l2' &&
+    needs.detect_changes.outputs.run_mode != 'l1_l4' &&
+    needs.detect_changes.outputs.run_mode != 'l2_l4'
+
+# Example: L4 tests skip for specific modes
+L4_Tataplay:
+  if: |
+    !github.event.pull_request.draft &&
+    needs.detect_changes.outputs.run_mode != 'skeleton' &&
+    needs.detect_changes.outputs.run_mode != 'l1_only' &&
+    needs.detect_changes.outputs.run_mode != 'l2_only' &&
+    needs.detect_changes.outputs.run_mode != 'l3_only' &&
+    needs.detect_changes.outputs.run_mode != 'l1_l2' &&
+    needs.detect_changes.outputs.run_mode != 'l1_l3' &&
+    needs.detect_changes.outputs.run_mode != 'l2_l3'
 ```
 
 ## Automatic Workflow Cancellation on PR Merge
