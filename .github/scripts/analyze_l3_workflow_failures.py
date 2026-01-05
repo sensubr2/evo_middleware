@@ -526,6 +526,37 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
     Returns:
         Dictionary containing comprehensive failure analysis
     """
+    # DEDUPLICATION: When same tag/commit is used for multiple runs (e.g., re-runs on same day),
+    # keep only the LATEST run per tag to avoid counting the same test results multiple times.
+    # This prevents inflated pass/fail counts in Project Summary and Target Summary bar charts.
+    print("Deduplicating runs by head_sha (tag/commit)...")
+    print(f"  Input: {len(runs)} workflow runs")
+    
+    # Group runs by head_sha (represents the release tag or commit)
+    runs_by_sha = defaultdict(list)
+    for run in runs:
+        head_sha = run.get('head_sha', 'unknown')
+        runs_by_sha[head_sha].append(run)
+    
+    # For each sha, keep only the most recent run (highest run_id, latest created_at)
+    deduplicated_runs = []
+    for head_sha, sha_runs in runs_by_sha.items():
+        # Sort by created_at descending (most recent first), then by run_id descending
+        sha_runs_sorted = sorted(sha_runs, key=lambda r: (r['created_at'], r['id']), reverse=True)
+        latest_run = sha_runs_sorted[0]
+        deduplicated_runs.append(latest_run)
+        
+        if len(sha_runs) > 1:
+            # Log when deduplication occurs
+            run_ids = [r['id'] for r in sha_runs]
+            print(f"  ⚠ Multiple runs found for sha {head_sha[:8]}: {run_ids}")
+            print(f"    → Keeping latest run {latest_run['id']} (created: {latest_run['created_at'][:10]})")
+    
+    # Replace the original runs list with deduplicated runs
+    runs = sorted(deduplicated_runs, key=lambda x: x["created_at"], reverse=True)
+    print(f"  Output: {len(runs)} deduplicated workflow runs (latest per tag)")
+    print()
+    
     # Track failures per job across runs
     job_failures = defaultdict(list)  # job_name -> [(run_id, run_date, conclusion, test_info)]
     
@@ -539,7 +570,7 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
     # Track daily passes and failures by target for target-level daily charts
     target_daily_data = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: {'passes': 0, 'failures': 0})))  # project -> target -> date -> {passes, failures}
     
-    print(f"\nAnalyzing {len(runs)} workflow runs...")
+    print(f"Analyzing {len(runs)} workflow runs...")
     
     for run in runs:
         run_id = run["id"]

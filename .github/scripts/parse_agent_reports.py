@@ -384,7 +384,15 @@ def parse_l3_failure_report():
         return f'<p>Error parsing L3 failure report: {str(e)}</p>'
 
 def parse_l3_daily_results():
-    """Extract key information from L3 daily run results"""
+    """
+    Extract key information from L3 daily run results.
+    This section should contain ALL tables present in the "Consolidated L3 Test Summary" section,
+    including:
+    1. Overall statistics
+    2. Summary by Project table
+    3. Summary by Target Type table
+    4. Detailed Results table
+    """
     # Check for status file first (indicates L3 results not available)
     status_file = Path('agent_reports/l3_daily/l3_status.txt')
     
@@ -431,108 +439,170 @@ def parse_l3_daily_results():
     
     html = '<div class="workflow-item">'
     html += '<p><strong>Workflow:</strong> L3_DailyRun</p>'
-    html += '<h4>Test Execution Summary:</h4>'
     
-    total_tests = 0
-    total_passed = 0
-    total_failed = 0
-    target_results = []
-    
-    # Try to extract summary info from CSV files
+    # Build comprehensive tables matching the Consolidated L3 Test Summary structure
     try:
         import csv
-        for csv_file in csv_files[:20]:  # Show up to 20 targets
+        from collections import defaultdict
+        
+        # Aggregate data structures (matching consolidate_reports.py logic)
+        all_rows = []
+        total_tests = 0
+        total_passed = 0
+        total_failed = 0
+        
+        # Read all CSV files and aggregate
+        for csv_file in csv_files:
             try:
                 with open(csv_file, 'r') as f:
                     reader = csv.DictReader(f)
                     rows = list(reader)
                     
-                    # Process each row in the CSV (each row is a target summary)
                     for row in rows:
-                        target_name = row.get('Target Name', csv_file.stem)
-                        
                         # Skip total rows or invalid rows
-                        if 'Total' in target_name or not target_name:
+                        if 'Total' in row.get('Target Name', '') or not row.get('Target Name'):
                             continue
                         
-                        # Read Total and Failed columns using safe_int from shared utils
+                        # Read columns using safe_int from shared utils
                         total = safe_int(row.get('Total', '0'))
                         failed = safe_int(row.get('Failed', '0'))
                         
-                        # Calculate passed (new format doesn't have Passed column)
+                        # Calculate passed
                         if 'Passed' in row:
-                            # Use the Passed column value if it exists (old format)
                             passed = safe_int(row.get('Passed', '0'))
                         else:
-                            # Calculate from Total - Failed (new format)
                             passed = max(0, total - failed)
-                        
-                        # Parse build status
-                        build_raw = row.get('Build', '-')
-                        build_status = parse_build_status(build_raw)
-                        
-                        # Determine overall status using shared utility
-                        if is_build_failed(build_status):
-                            status = '❌ Build Failed'
-                        elif total == 0:
-                            status = '⚪ Not Run'
-                        elif failed == 0:
-                            status = '✅ Pass'
-                        else:
-                            status = f'⚠️ {failed} Failed'
                         
                         if total > 0:
                             total_tests += total
                             total_passed += passed
                             total_failed += failed
                             
-                            target_results.append({
-                                'Target': target_name,
+                            all_rows.append({
+                                'Project': row.get('Project', 'Unknown'),
+                                'Target Type': row.get('Target Type', 'Unknown'),
+                                'Target Name': row.get('Target Name', ''),
+                                'Build': row.get('Build', '-'),
+                                'Test': row.get('Test', '-'),
                                 'Total': total,
                                 'Passed': passed,
                                 'Failed': failed,
-                                'Status': status
+                                'Failure Details': row.get('Failure Details', '-')
                             })
             except Exception as e:
-                # If CSV parsing fails, just count the file
-                target_name = csv_file.stem
-                target_results.append({
-                    'Target': target_name,
-                    'Total': '-',
-                    'Passed': '-',
-                    'Failed': '-',
-                    'Status': 'Completed'
-                })
-    except ImportError:
-        # If pandas/csv not available, show basic count
-        html += f'<p>Test targets executed: {len(csv_files)}</p>'
-    
-    # Display overall statistics
-    if total_tests > 0:
-        pass_rate = (total_passed / total_tests * 100) if total_tests > 0 else 0
-        html += f'<p><strong>Overall Statistics:</strong></p>'
+                print(f"Warning: Could not process CSV file {csv_file}: {e}", file=sys.stderr)
+        
+        if not all_rows:
+            html += '<p>No test data found in CSV files.</p></div>'
+            return html
+        
+        # Calculate aggregations by project
+        agg_by_project = defaultdict(lambda: {'targets': 0, 'Total': 0, 'Passed': 0, 'Failed': 0})
+        agg_by_project_type = defaultdict(lambda: defaultdict(lambda: {'targets': 0, 'Total': 0, 'Passed': 0, 'Failed': 0}))
+        
+        for row in all_rows:
+            project = row['Project']
+            target_type = row['Target Type']
+            
+            agg_by_project[project]['targets'] += 1
+            agg_by_project[project]['Total'] += row['Total']
+            agg_by_project[project]['Passed'] += row['Passed']
+            agg_by_project[project]['Failed'] += row['Failed']
+            
+            agg_by_project_type[project][target_type]['targets'] += 1
+            agg_by_project_type[project][target_type]['Total'] += row['Total']
+            agg_by_project_type[project][target_type]['Passed'] += row['Passed']
+            agg_by_project_type[project][target_type]['Failed'] += row['Failed']
+        
+        # Calculate overall pass rate
+        if total_tests > 0:
+            pass_rate = round((total_passed / total_tests) * 100)
+        else:
+            pass_rate = 0
+        
+        # Display overall statistics
+        html += '<h4>Overall Statistics:</h4>'
         html += '<table style="width: 60%; margin: 10px 0;"><tbody>'
         html += f'<tr><td><strong>Total Tests:</strong></td><td>{total_tests}</td></tr>'
         html += f'<tr><td><strong>Passed:</strong></td><td class="status-success">{total_passed}</td></tr>'
         html += f'<tr><td><strong>Failed:</strong></td><td class="status-failure">{total_failed}</td></tr>'
-        html += f'<tr><td><strong>Pass Rate:</strong></td><td>{pass_rate:.1f}%</td></tr>'
+        html += f'<tr><td><strong>Pass Rate:</strong></td><td>{pass_rate}%</td></tr>'
         html += '</tbody></table>'
-    
-    # Display per-target results
-    if target_results:
-        html += '<h4>Test Targets:</h4>'
-        html += '<table><thead><tr><th>Target</th><th>Total</th><th>Passed</th><th>Failed</th><th>Status</th></tr></thead><tbody>'
-        for result in target_results:
-            html += f"<tr><td>{result['Target']}</td><td>{result['Total']}</td>"
-            html += f"<td>{result['Passed']}</td><td>{result['Failed']}</td>"
-            html += f"<td>{result['Status']}</td></tr>"
+        
+        # Summary by Project (matching consolidate_reports.py output)
+        html += '<h4>📊 Summary by Project:</h4>'
+        html += '<table><thead><tr><th>Project</th><th>Pass %</th><th>Targets</th><th>Total Tests</th><th>Failed</th></tr></thead><tbody>'
+        
+        # Total row
+        total_targets = sum(data['targets'] for data in agg_by_project.values())
+        html += f'<tr><td><strong>Total</strong></td><td>{pass_rate}%</td><td>{total_targets}</td><td>{total_tests}</td><td>{total_failed}</td></tr>'
+        
+        # Individual projects
+        for project in sorted(agg_by_project.keys()):
+            data = agg_by_project[project]
+            proj_pass_pct = round((data['Passed'] / data['Total']) * 100) if data['Total'] > 0 else 0
+            html += f"<tr><td><strong>{project}</strong></td><td>{proj_pass_pct}%</td><td>{data['targets']}</td><td>{data['Total']}</td><td>{data['Failed']}</td></tr>"
+        
         html += '</tbody></table>'
-    elif csv_files:
+        
+        # Summary by Target Type (matching consolidate_reports.py output)
+        html += '<h4>🎯 Summary by Target Type:</h4>'
+        html += '<table><thead><tr><th>Project</th><th>Target Type</th><th>Pass %</th><th>Targets</th><th>Total Tests</th><th>Failed</th></tr></thead><tbody>'
+        
+        for project in sorted(agg_by_project_type.keys()):
+            for target_type in sorted(agg_by_project_type[project].keys()):
+                data = agg_by_project_type[project][target_type]
+                type_pass_pct = round((data['Passed'] / data['Total']) * 100) if data['Total'] > 0 else 0
+                html += f"<tr><td><strong>{project}</strong></td><td>{target_type}</td><td>{type_pass_pct}%</td><td>{data['targets']}</td><td>{data['Total']}</td><td>{data['Failed']}</td></tr>"
+        
+        html += '</tbody></table>'
+        
+        # Detailed Results (matching consolidate_reports.py output)
+        html += '<h4>📋 Detailed Results:</h4>'
+        html += '<table><thead><tr><th>Project</th><th>Target Type</th><th>Target Name</th><th>Build</th><th>Test</th><th>Total</th><th>Failed</th><th>Failure Details</th></tr></thead><tbody>'
+        
+        # Sort rows by Project, Target Type, Target Name
+        sorted_rows = sorted(all_rows, key=lambda r: (r['Project'], r['Target Type'], r['Target Name']))
+        
+        last_project, last_target_type = "", ""
+        for row in sorted_rows:
+            project = row['Project']
+            target_type = row['Target Type']
+            
+            # Only show project name when it changes
+            display_project = f"<strong>{project}</strong>" if project != last_project else ""
+            # Only show target type when it changes (or project changes)
+            display_target_type = target_type if (target_type != last_target_type or project != last_project) else ""
+            
+            # Format failure details (convert semicolon-separated to numbered list with line breaks)
+            failure_details = row.get('Failure Details', '-')
+            if failure_details and failure_details not in ['-', 'N/A', 'nan', 'Build failed', 'Cancelled']:
+                failures = [f.strip() for f in str(failure_details).split(';') if f.strip()]
+                if failures:
+                    formatted_failures = '<br>'.join([f"{i+1}. {f}" for i, f in enumerate(failures)])
+                else:
+                    formatted_failures = failure_details
+            else:
+                formatted_failures = failure_details
+            
+            html += f"<tr><td>{display_project}</td><td>{display_target_type}</td><td>{row['Target Name']}</td>"
+            html += f"<td>{row['Build']}</td><td>{row['Test']}</td><td>{row['Total']}</td><td>{row['Failed']}</td>"
+            html += f"<td>{formatted_failures}</td></tr>"
+            
+            last_project, last_target_type = project, target_type
+        
+        # Grand Total row
+        html += f'<tr><td><strong>Grand Total</strong></td><td></td><td></td><td></td><td></td><td><strong>{total_tests}</strong></td><td><strong>{total_failed}</strong></td><td></td></tr>'
+        html += '</tbody></table>'
+        
+    except ImportError as e:
+        # If required libraries not available, show basic summary
+        print(f"Warning: Could not generate comprehensive tables: {e}", file=sys.stderr)
+        html += '<p>CSV processing libraries not available. Showing basic summary.</p>'
         html += f'<p>Test targets executed: {len(csv_files)}</p>'
-    
-    # Check for markdown summary files
-    if md_files:
-        html += f'<p><em>Note: {len(md_files)} detailed markdown report(s) available</em></p>'
+    except Exception as e:
+        print(f"Error generating L3 daily results tables: {e}", file=sys.stderr)
+        html += f'<p>Error generating comprehensive tables: {str(e)}</p>'
     
     html += '</div>'
     return html
