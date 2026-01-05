@@ -253,7 +253,10 @@ jobs:
       - name: Auto-cancel pre-check
         run: |
           echo "Checking if workflow was cancelled..."
-          status=$(gh run view ${{ github.run_id }} --json status --jq .status || echo "unknown")
+          status=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" | \
+            jq -r '.status' || echo "unknown")
           if [ "$status" = "cancelled" ]; then
             echo "Workflow cancelled — exiting L1 early."
             exit 0
@@ -334,7 +337,10 @@ jobs:
       - name: Auto-cancel pre-check
         run: |
           echo "Checking if workflow was cancelled..."
-          status=$(gh run view ${{ github.run_id }} --json status --jq .status || echo "unknown")
+          status=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" | \
+            jq -r '.status' || echo "unknown")
           if [ "$status" = "cancelled" ]; then
             echo "Workflow cancelled — exiting L2 early."
             exit 0
@@ -476,7 +482,10 @@ jobs:
       - name: Auto-cancel pre-check
         run: |
           echo "Checking if workflow was cancelled..."
-          status=$(gh run view ${{ github.run_id }} --json status --jq .status || echo "unknown")
+          status=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" | \
+            jq -r '.status' || echo "unknown")
           if [ "$status" = "cancelled" ]; then
             echo "Workflow cancelled — exiting L3 early to save hardware resources."
             exit 0
@@ -669,7 +678,10 @@ jobs:
       - name: Auto-cancel pre-check
         run: |
           echo "Checking if workflow was cancelled..."
-          status=$(gh run view ${{ github.run_id }} --json status --jq .status || echo "unknown")
+          status=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" | \
+            jq -r '.status' || echo "unknown")
           if [ "$status" = "cancelled" ]; then
             echo "Workflow cancelled — exiting L4 early to save hardware resources."
             exit 0
