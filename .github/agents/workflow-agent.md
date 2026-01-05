@@ -47,8 +47,23 @@ The evo_middleware repository uses multiple workflow types:
 - **mcp2_compliance**: Compliance checking
 
 ### Analysis Workflows
-- **l3_failure_analysis**: Automated failure analysis
-- **Purpose**: Track and report workflow failures
+- **l3_failure_analysis**: Automated failure analysis with visualization
+- **Purpose**: Track and report workflow failures with charts and HTML reports
+- **Features**: 
+  - Chart generation (bar charts for pass/fail, failure types, rankings)
+  - HTML report generation with embedded base64 images
+  - Email notifications with consolidated reports
+  - Trend analysis over configurable time periods
+
+### Agent Release Workflow
+- **agent_release_tag_report**: Consolidated daily release and testing workflow
+- **Purpose**: Orchestrate comprehensive daily quality and release process
+- **Components**:
+  - L3 test execution across all projects
+  - L3 failure analysis with visualizations
+  - PR analysis and CodeQL security scanning
+  - HTML report generation with embedded charts
+  - Email notifications to stakeholders
 
 ## Core Responsibilities
 
@@ -400,6 +415,82 @@ jobs:
 5. Optimize dependencies
 6. Measure improvements
 7. Document optimizations
+
+### 5. L3 Failure Analysis with Visualizations
+
+**Overview:**
+The workflow agent supports advanced L3 failure analysis with chart generation and HTML report creation for comprehensive testing insights.
+
+**Chart Generation Capabilities:**
+
+1. **Test Failure Ranking Chart**
+   - Purpose: Rank tests by total failure count (highest to lowest)
+   - Format: Horizontal stacked bar chart with failures broken down by project
+   - Configuration: Bar width 0.35, top N failing tests displayed
+
+2. **Target-wise Failure Type Analysis Chart**
+   - Purpose: Categorize failures by type per target
+   - Types: New (first occurrence), Continuous (≥3 consecutive or ≥80% rate), Intermittent (other)
+   - Format: Horizontal stacked bar chart
+   - Colors: Purple (#9b59b6) for New, Red (#dc3545) for Continuous, Yellow (#ffc107) for Intermittent
+
+3. **Failure Type Analysis Bar Chart**
+   - Purpose: Show failure type distribution by project
+   - Format: Vertical stacked bar chart
+   - Configuration: Bar width 0.35, same color scheme as above
+
+4. **Project Summary Bar Chart**
+   - Purpose: Daily pass/fail counts by project
+   - Format: Vertical stacked bar chart (Green for Pass, Red for Fail)
+   - Labels: Numeric counts only (no "Pass:"/"Fail:" prefixes)
+   - Configuration: Bar width 0.35
+
+5. **Target Summary Bar Chart**
+   - Purpose: Show pass/fail distribution per target within each project
+   - Format: Vertical stacked bar chart, one graph per project
+   - Projects: Airtel, Bein, Tataplay, etc.
+   - Configuration: Bar width 0.35
+
+**Chart Order (PR #1299):**
+Charts appear in this order for optimal information flow (specific to general):
+1. Test Failure Ranking Chart
+2. Target-wise Failure Type Analysis Bar Chart
+3. Failure Type Analysis Bar Chart
+4. Project Summary Bar Chart
+5. Target Summary Bar Chart
+
+**HTML Report Generation:**
+
+**Script:** `.github/scripts/parse_agent_reports.py`
+- Converts markdown reports to HTML for email distribution
+- Embeds PNG charts as base64-encoded inline images
+- Maintains chart order from PR #1299
+- Includes workflow metadata and execution details
+
+**Process:**
+1. `analyze_l3_workflow_failures.py` generates markdown + PNG charts
+2. `parse_agent_reports.py` converts to HTML with embedded images
+3. `send_email_report.py` distributes HTML report via SMTP
+4. Charts are base64-encoded for inline display in emails
+
+**Configuration:**
+- Chart dimensions: Automatically sized for readability
+- Image format: PNG with base64 encoding
+- Retention: Artifacts retained for 7-30 days
+- Email: Supports HTML with inline images
+
+**Best Practices:**
+- Always update both markdown generation AND HTML conversion when changing chart order
+- Test chart generation locally before deploying to workflow
+- Verify base64 encoding works correctly for email clients
+- Keep chart file naming consistent (e.g., `*_bar_chart_*.png`)
+- Document any visualization changes in commit messages
+
+**Related Files:**
+- Chart generation: `.github/scripts/analyze_l3_workflow_failures.py`
+- HTML conversion: `.github/scripts/parse_agent_reports.py`
+- Email delivery: `.github/scripts/send_email_report.py`
+- Workflow orchestration: `.github/workflows/agent_release_tag_report.yml`
 
 ## Integration with Other Agents
 

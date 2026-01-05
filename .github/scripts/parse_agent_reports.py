@@ -229,61 +229,14 @@ def parse_l3_failure_report():
                 html += f'<tr><td>Intermittent Failures</td><td class="status-pending">{intermittent_match.group(1)}</td></tr>'
             html += '</tbody></table>'
         
-        # Look for Project Summary bar chart PNG file
-        png_files = list(Path('agent_reports/l3_report').glob('**/project_summary_bar_chart_*.png'))
-        if png_files:
-            # Use the most recent PNG file
-            # Pre-compute stat to avoid multiple stat() calls during max() comparison
-            png_file = max(png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
-            try:
-                # Read PNG file and encode as base64 for inline embedding
-                with open(png_file, 'rb') as img_file:
-                    img_data = img_file.read()
-                    img_base64 = base64.b64encode(img_data).decode('utf-8')
-                
-                # Embed the image inline in HTML
-                html += '<h4>Project Summary Bar Chart:</h4>'
-                html += '<div style="margin: 20px 0; text-align: center;">'
-                html += (
-                    f'<img src="data:image/png;base64,{img_base64}" '
-                    'alt="Project Summary Bar Chart" '
-                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
-                )
-                html += '</div>'
-                print(f"Successfully embedded Project Summary bar chart from {png_file.name}", file=sys.stderr)
-            except Exception as e:
-                print(f"Warning: Failed to embed Project Summary bar chart: {e}", file=sys.stderr)
-        else:
-            print("Info: No Project Summary bar chart PNG file found in artifacts", file=sys.stderr)
+        # CHART ORDER: Match the order from PR #1299 in analyze_l3_workflow_failures.py (lines 2324-2329)
+        # 1. Test Failure Ranking Chart
+        # 2. Target-wise Failure Type Analysis Bar Chart
+        # 3. Failure Type Analysis Bar Chart
+        # 4. Project Summary Bar Chart
+        # 5. Target Summary Bar Chart
         
-        # Look for Failure Type bar chart PNG file
-        failure_type_png_files = list(Path('agent_reports/l3_report').glob('**/failure_type_bar_chart_*.png'))
-        if failure_type_png_files:
-            # Use the most recent PNG file
-            # Pre-compute stat to avoid multiple stat() calls during max() comparison
-            failure_png_file = max(failure_type_png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
-            try:
-                # Read PNG file and encode as base64 for inline embedding
-                with open(failure_png_file, 'rb') as img_file:
-                    img_data = img_file.read()
-                    img_base64 = base64.b64encode(img_data).decode('utf-8')
-                
-                # Embed the image inline in HTML
-                html += '<h4>Failure Type Analysis Bar Chart:</h4>'
-                html += '<div style="margin: 20px 0; text-align: center;">'
-                html += (
-                    f'<img src="data:image/png;base64,{img_base64}" '
-                    'alt="Failure Type Bar Chart" '
-                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
-                )
-                html += '</div>'
-                print(f"Successfully embedded Failure Type bar chart from {failure_png_file.name}", file=sys.stderr)
-            except Exception as e:
-                print(f"Warning: Failed to embed Failure Type bar chart: {e}", file=sys.stderr)
-        else:
-            print("Info: No Failure Type bar chart PNG file found in artifacts", file=sys.stderr)
-        
-        # Look for Test Failure Ranking chart PNG file
+        # 1. Look for Test Failure Ranking chart PNG file
         ranking_png_files = list(Path('agent_reports/l3_report').glob('**/test_failure_ranking_chart_*.png'))
         if ranking_png_files:
             # Use the most recent PNG file
@@ -310,33 +263,7 @@ def parse_l3_failure_report():
         else:
             print("Info: No Test Failure Ranking chart PNG file found in artifacts", file=sys.stderr)
         
-        # Look for Target Summary bar chart PNG file (NEW)
-        target_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_summary_bar_chart_*.png'))
-        if target_summary_png_files:
-            # Use the most recent PNG file
-            target_summary_png_file = max(target_summary_png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
-            try:
-                # Read PNG file and encode as base64 for inline embedding
-                with open(target_summary_png_file, 'rb') as img_file:
-                    img_data = img_file.read()
-                    img_base64 = base64.b64encode(img_data).decode('utf-8')
-                
-                # Embed the image inline in HTML
-                html += '<h4>Target Summary Bar Chart:</h4>'
-                html += '<div style="margin: 20px 0; text-align: center;">'
-                html += (
-                    f'<img src="data:image/png;base64,{img_base64}" '
-                    'alt="Target Summary Bar Chart" '
-                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
-                )
-                html += '</div>'
-                print(f"Successfully embedded Target Summary bar chart from {target_summary_png_file.name}", file=sys.stderr)
-            except Exception as e:
-                print(f"Warning: Failed to embed Target Summary bar chart: {e}", file=sys.stderr)
-        else:
-            print("Info: No Target Summary bar chart PNG file found in artifacts", file=sys.stderr)
-        
-        # Look for Target Failure Type bar chart PNG file (NEW)
+        # 2. Look for Target Failure Type bar chart PNG file
         target_failure_type_png_files = list(Path('agent_reports/l3_report').glob('**/target_failure_type_bar_chart_*.png'))
         if target_failure_type_png_files:
             # Use the most recent PNG file
@@ -361,6 +288,86 @@ def parse_l3_failure_report():
                 print(f"Warning: Failed to embed Target Failure Type bar chart: {e}", file=sys.stderr)
         else:
             print("Info: No Target Failure Type bar chart PNG file found in artifacts", file=sys.stderr)
+        
+        # 3. Look for Failure Type bar chart PNG file
+        failure_type_png_files = list(Path('agent_reports/l3_report').glob('**/failure_type_bar_chart_*.png'))
+        if failure_type_png_files:
+            # Use the most recent PNG file
+            # Pre-compute stat to avoid multiple stat() calls during max() comparison
+            failure_png_file = max(failure_type_png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
+            try:
+                # Read PNG file and encode as base64 for inline embedding
+                with open(failure_png_file, 'rb') as img_file:
+                    img_data = img_file.read()
+                    img_base64 = base64.b64encode(img_data).decode('utf-8')
+                
+                # Embed the image inline in HTML
+                html += '<h4>Failure Type Analysis Bar Chart:</h4>'
+                html += '<div style="margin: 20px 0; text-align: center;">'
+                html += (
+                    f'<img src="data:image/png;base64,{img_base64}" '
+                    'alt="Failure Type Bar Chart" '
+                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                )
+                html += '</div>'
+                print(f"Successfully embedded Failure Type bar chart from {failure_png_file.name}", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: Failed to embed Failure Type bar chart: {e}", file=sys.stderr)
+        else:
+            print("Info: No Failure Type bar chart PNG file found in artifacts", file=sys.stderr)
+        
+        # 4. Look for Project Summary bar chart PNG file
+        png_files = list(Path('agent_reports/l3_report').glob('**/project_summary_bar_chart_*.png'))
+        if png_files:
+            # Use the most recent PNG file
+            # Pre-compute stat to avoid multiple stat() calls during max() comparison
+            png_file = max(png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
+            try:
+                # Read PNG file and encode as base64 for inline embedding
+                with open(png_file, 'rb') as img_file:
+                    img_data = img_file.read()
+                    img_base64 = base64.b64encode(img_data).decode('utf-8')
+                
+                # Embed the image inline in HTML
+                html += '<h4>Project Summary Bar Chart:</h4>'
+                html += '<div style="margin: 20px 0; text-align: center;">'
+                html += (
+                    f'<img src="data:image/png;base64,{img_base64}" '
+                    'alt="Project Summary Bar Chart" '
+                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                )
+                html += '</div>'
+                print(f"Successfully embedded Project Summary bar chart from {png_file.name}", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: Failed to embed Project Summary bar chart: {e}", file=sys.stderr)
+        else:
+            print("Info: No Project Summary bar chart PNG file found in artifacts", file=sys.stderr)
+        
+        # 5. Look for Target Summary bar chart PNG file
+        target_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_summary_bar_chart_*.png'))
+        if target_summary_png_files:
+            # Use the most recent PNG file
+            target_summary_png_file = max(target_summary_png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
+            try:
+                # Read PNG file and encode as base64 for inline embedding
+                with open(target_summary_png_file, 'rb') as img_file:
+                    img_data = img_file.read()
+                    img_base64 = base64.b64encode(img_data).decode('utf-8')
+                
+                # Embed the image inline in HTML
+                html += '<h4>Target Summary Bar Chart:</h4>'
+                html += '<div style="margin: 20px 0; text-align: center;">'
+                html += (
+                    f'<img src="data:image/png;base64,{img_base64}" '
+                    'alt="Target Summary Bar Chart" '
+                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                )
+                html += '</div>'
+                print(f"Successfully embedded Target Summary bar chart from {target_summary_png_file.name}", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: Failed to embed Target Summary bar chart: {e}", file=sys.stderr)
+        else:
+            print("Info: No Target Summary bar chart PNG file found in artifacts", file=sys.stderr)
         
         # Extract test failure details if available
         test_failures = re.findall(r'\|\s*([^|]+)\s*\|\s*(\d+)/(\d+)\s*\|', content)
