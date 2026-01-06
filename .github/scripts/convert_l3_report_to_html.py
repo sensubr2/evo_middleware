@@ -6,12 +6,16 @@ Convert markdown L3 analysis report to HTML for email
 import sys
 import re
 import os
+import base64
 
 def convert_md_to_html(md_file, tag_name, run_ids, num_runs, repo):
     """Convert markdown report to formatted HTML email"""
     
     with open(md_file, "r") as f:
         content = f.read()
+    
+    # Get the directory of the markdown file for resolving relative image paths
+    md_dir = os.path.dirname(os.path.abspath(md_file))
     
     # HTML header with inline CSS
     html = """<!DOCTYPE html>
@@ -29,6 +33,7 @@ td { border: 1px solid #ddd; padding: 10px 8px; }
 tr:nth-child(even) { background-color: #f6f8fa; }
 tr:hover { background-color: #e1e4e8; }
 .metadata { background-color: #f6f8fa; padding: 15px; margin: 20px 0; border-radius: 5px; }
+img { max-width: 100%; height: auto; margin: 15px 0; display: block; }
 a { color: #0366d6; text-decoration: none; }
 a:hover { text-decoration: underline; }
 </style>
@@ -47,6 +52,50 @@ a:hover { text-decoration: underline; }
 <p><strong>Repository:</strong> {repo}</p>
 </div>
 """
+    
+    # Convert markdown images to HTML img tags BEFORE converting links
+    # This handles both file references and data URIs
+    def convert_image(match):
+        alt_text = match.group(1)
+        img_src = match.group(2)
+        
+        # If it's already a data URI, use it directly
+        if img_src.startswith('data:'):
+            return f'<img src="{img_src}" alt="{alt_text}" />'
+        
+        # Otherwise, try to load the image file and convert to base64
+        # Look for the image in the same directory as the markdown file
+        img_path = os.path.join(md_dir, img_src)
+        
+        if os.path.exists(img_path):
+            try:
+                with open(img_path, 'rb') as img_file:
+                    img_data = img_file.read()
+                    img_base64 = base64.b64encode(img_data).decode('utf-8')
+                    
+                    # Detect MIME type from file extension
+                    _, ext = os.path.splitext(img_path.lower())
+                    mime_types = {
+                        '.png': 'image/png',
+                        '.jpg': 'image/jpeg',
+                        '.jpeg': 'image/jpeg',
+                        '.gif': 'image/gif',
+                        '.svg': 'image/svg+xml',
+                        '.webp': 'image/webp'
+                    }
+                    mime_type = mime_types.get(ext, 'image/png')  # Default to PNG for L3 test charts
+                    
+                    return f'<img src="data:{mime_type};base64,{img_base64}" alt="{alt_text}" />'
+            except (IOError, OSError, PermissionError) as e:
+                print(f"Warning: Could not read image file {img_path}: {e}. Using original path as fallback.", file=sys.stderr)
+                # Fallback to regular img tag with file path
+                return f'<img src="{img_src}" alt="{alt_text}" />'
+        else:
+            # Image file not found, use the path as-is
+            print(f"Warning: Image file not found: {img_path}", file=sys.stderr)
+            return f'<img src="{img_src}" alt="{alt_text}" />'
+    
+    content = re.sub(r'!\[([^\]]*)\]\(([^)]+)\)', convert_image, content)
     
     # Convert markdown to HTML
     content = re.sub(r'^# (.+)$', r'<h1>\1</h1>', content, flags=re.MULTILINE)
