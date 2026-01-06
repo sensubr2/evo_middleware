@@ -806,7 +806,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
         with:
-          ref: ${{ needs.collect_workflow_info.outputs.tag_name }}
+          # For scheduled runs: use the tag (all changes are already merged overnight)
+          # For manual triggers: use master to get latest parse scripts
+          # This ensures manual runs can benefit from latest script fixes without waiting for next tag
+          ref: ${{ github.event_name == 'schedule' && needs.collect_workflow_info.outputs.tag_name || 'master' }}
       
       - name: Cache Python dependencies
         uses: actions/cache@v4
