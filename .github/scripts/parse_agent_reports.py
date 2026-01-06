@@ -343,40 +343,53 @@ def parse_l3_failure_report():
         else:
             print("Info: No Project Summary bar chart PNG file found in artifacts", file=sys.stderr)
         
-        # 5. Look for Target Summary bar chart PNG file
+        # 5. Look for Target Summary bar chart PNG files (one per project)
         target_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_summary_bar_chart_*.png'))
         if target_summary_png_files:
-            # Use the most recent PNG file
-            target_summary_png_file = max(target_summary_png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
             try:
-                # Read PNG file and encode as base64 for inline embedding
-                with open(target_summary_png_file, 'rb') as img_file:
-                    img_data = img_file.read()
-                    img_base64 = base64.b64encode(img_data).decode('utf-8')
+                # Sort files by name for consistent ordering
+                target_summary_png_files.sort(key=lambda p: p.name)
                 
-                # Embed the image inline in HTML
                 html += '<h4>Target Summary Bar Chart:</h4>'
-                html += '<div style="margin: 20px 0; text-align: center;">'
-                html += (
-                    f'<img src="data:image/png;base64,{img_base64}" '
-                    'alt="Target Summary Bar Chart" '
-                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
-                )
-                html += '</div>'
-                print(f"Successfully embedded Target Summary bar chart from {target_summary_png_file.name}", file=sys.stderr)
+                html += '<p>Target-wise pass/fail test counts organized by project.</p>'
+                
+                # Embed all target summary charts (one per project)
+                for target_summary_png_file in target_summary_png_files:
+                    # Extract project name from filename
+                    # Expected format: target_summary_bar_chart_{report_basename}_{sanitized_project}.png
+                    # Project name is everything after the last underscore before .png
+                    # Note: Project names may contain underscores (e.g., Project_Name)
+                    filename = target_summary_png_file.stem  # Remove .png extension
+                    # Pattern: matches "target_summary_bar_chart_*_{project_name}" where project_name can contain anything
+                    match = re.search(r'target_summary_bar_chart_.*_(.+)$', filename)
+                    if match:
+                        project_name = match.group(1)
+                    else:
+                        # Fallback: use last part after underscore if pattern doesn't match
+                        parts = filename.split('_')
+                        project_name = parts[-1] if len(parts) > 1 else "Project"
+                    
+                    # Read PNG file and encode as base64 for inline embedding
+                    with open(target_summary_png_file, 'rb') as img_file:
+                        img_data = img_file.read()
+                        img_base64 = base64.b64encode(img_data).decode('utf-8')
+                    
+                    # Embed the image inline in HTML with project-specific heading
+                    html += f'<h5 style="margin-top: 20px;">{project_name}</h5>'
+                    html += '<div style="margin: 20px 0; text-align: center;">'
+                    html += (
+                        f'<img src="data:image/png;base64,{img_base64}" '
+                        f'alt="{project_name} Target Summary Bar Chart" '
+                        'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                    )
+                    html += '</div>'
+                
+                print(f"Successfully embedded {len(target_summary_png_files)} Target Summary bar charts", file=sys.stderr)
             except Exception as e:
-                print(f"Warning: Failed to embed Target Summary bar chart: {e}", file=sys.stderr)
+                print(f"Warning: Failed to embed Target Summary bar charts: {e}", file=sys.stderr)
         else:
-            print("Info: No Target Summary bar chart PNG file found in artifacts", file=sys.stderr)
+            print("Info: No Target Summary bar chart PNG files found in artifacts", file=sys.stderr)
         
-        # Extract test failure details if available
-        test_failures = re.findall(r'\|\s*([^|]+)\s*\|\s*(\d+)/(\d+)\s*\|', content)
-        if test_failures and len(test_failures) > 1:  # Skip header row
-            html += '<h4>Top Failing Tests:</h4><table><thead><tr><th>Test Name</th><th>Failures</th></tr></thead><tbody>'
-            for test_name, failures, _ in test_failures[:5]:  # Show top 5
-                if test_name.strip() and not test_name.strip().startswith('Test'):
-                    html += f'<tr><td>{test_name.strip()}</td><td>{failures}</td></tr>'
-            html += '</tbody></table>'
         
         html += '</div>'
         return html
@@ -520,18 +533,21 @@ def parse_l3_daily_results():
         else:
             pass_rate = 0
         
-        # Display overall statistics
+        # Display overall statistics with compact styling
+        html += '<div style="page-break-inside: avoid;">'
         html += '<h4>Overall Statistics:</h4>'
-        html += '<table style="width: 60%; margin: 10px 0;"><tbody>'
+        html += '<table style="width: 50%; margin: 5px 0; font-size: 0.9em;"><tbody>'
         html += f'<tr><td><strong>Total Tests:</strong></td><td>{total_tests}</td></tr>'
         html += f'<tr><td><strong>Passed:</strong></td><td class="status-success">{total_passed}</td></tr>'
         html += f'<tr><td><strong>Failed:</strong></td><td class="status-failure">{total_failed}</td></tr>'
         html += f'<tr><td><strong>Pass Rate:</strong></td><td>{pass_rate}%</td></tr>'
         html += '</tbody></table>'
+        html += '</div>'
         
-        # Summary by Project (matching consolidate_reports.py output)
+        # Summary by Project (matching consolidate_reports.py output) with compact styling
+        html += '<div style="page-break-inside: avoid;">'
         html += '<h4>📊 Summary by Project:</h4>'
-        html += '<table><thead><tr><th>Project</th><th>Pass %</th><th>Targets</th><th>Total Tests</th><th>Failed</th></tr></thead><tbody>'
+        html += '<table style="font-size: 0.85em;"><thead><tr><th>Project</th><th>Pass %</th><th>Targets</th><th>Total Tests</th><th>Failed</th></tr></thead><tbody>'
         
         # Total row
         total_targets = sum(data['targets'] for data in agg_by_project.values())
@@ -544,10 +560,12 @@ def parse_l3_daily_results():
             html += f"<tr><td><strong>{project}</strong></td><td>{proj_pass_pct}%</td><td>{data['targets']}</td><td>{data['Total']}</td><td>{data['Failed']}</td></tr>"
         
         html += '</tbody></table>'
+        html += '</div>'
         
-        # Summary by Target Type (matching consolidate_reports.py output)
+        # Summary by Target Type (matching consolidate_reports.py output) with compact styling
+        html += '<div style="page-break-inside: avoid;">'
         html += '<h4>🎯 Summary by Target Type:</h4>'
-        html += '<table><thead><tr><th>Project</th><th>Target Type</th><th>Pass %</th><th>Targets</th><th>Total Tests</th><th>Failed</th></tr></thead><tbody>'
+        html += '<table style="font-size: 0.85em;"><thead><tr><th>Project</th><th>Target Type</th><th>Pass %</th><th>Targets</th><th>Total Tests</th><th>Failed</th></tr></thead><tbody>'
         
         for project in sorted(agg_by_project_type.keys()):
             for target_type in sorted(agg_by_project_type[project].keys()):
@@ -556,10 +574,12 @@ def parse_l3_daily_results():
                 html += f"<tr><td><strong>{project}</strong></td><td>{target_type}</td><td>{type_pass_pct}%</td><td>{data['targets']}</td><td>{data['Total']}</td><td>{data['Failed']}</td></tr>"
         
         html += '</tbody></table>'
+        html += '</div>'
         
-        # Detailed Results (matching consolidate_reports.py output)
+        # Detailed Results (matching consolidate_reports.py output) with compact styling
+        html += '<div style="page-break-inside: avoid;">'
         html += '<h4>📋 Detailed Results:</h4>'
-        html += '<table><thead><tr><th>Project</th><th>Target Type</th><th>Target Name</th><th>Build</th><th>Test</th><th>Total</th><th>Failed</th><th>Failure Details</th></tr></thead><tbody>'
+        html += '<table style="font-size: 0.8em;"><thead><tr><th>Project</th><th>Target Type</th><th>Target Name</th><th>Build</th><th>Test</th><th>Total</th><th>Failed</th><th>Failure Details</th></tr></thead><tbody>'
         
         # Sort rows by Project, Target Type, Target Name
         sorted_rows = sorted(all_rows, key=lambda r: (r['Project'], r['Target Type'], r['Target Name']))
@@ -594,6 +614,7 @@ def parse_l3_daily_results():
         # Grand Total row
         html += f'<tr><td><strong>Grand Total</strong></td><td></td><td></td><td></td><td></td><td><strong>{total_tests}</strong></td><td><strong>{total_failed}</strong></td><td></td></tr>'
         html += '</tbody></table>'
+        html += '</div>'
         
     except ImportError as e:
         # If required libraries not available, show basic summary

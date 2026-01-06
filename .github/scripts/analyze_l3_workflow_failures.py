@@ -59,6 +59,7 @@ except ImportError:
 # Graph layout constants
 TARGET_BAR_WIDTH_MULTIPLIER = 0.8  # Width multiplier for target bars based on number of targets
 TARGET_MIN_FIGURE_WIDTH = 12  # Minimum figure width in inches
+DATE_LABEL_Y_OFFSET = 0.05  # Y-axis offset (5% below baseline) for date labels in Project Summary chart
 
 # Configuration: Target names that are classified as vSTB
 # Update this list when new vSTB targets are added to the test infrastructure
@@ -1176,12 +1177,45 @@ def generate_ascii_bar_chart(data: Dict[str, int], title: str, max_width: int = 
     return chart_lines
 
 
+def _extract_latest_project_data(project_daily_passes: Dict[str, Dict[str, int]],
+                                 project_daily_failures: Dict[str, Dict[str, int]]) -> Dict[str, Dict]:
+    """
+    Helper function to extract the latest run data for each project.
+    
+    Args:
+        project_daily_passes: Dictionary mapping project -> date -> pass_count
+        project_daily_failures: Dictionary mapping project -> date -> failure_count
+    
+    Returns:
+        Dictionary mapping project -> {date, passes, failures} for the latest run
+    """
+    latest_project_data = {}
+    
+    for project in set(project_daily_passes.keys()) | set(project_daily_failures.keys()):
+        if project and project != "Unknown":
+            # Get all dates with data for this project
+            dates_with_data = set(project_daily_passes.get(project, {}).keys()) | \
+                            set(project_daily_failures.get(project, {}).keys())
+            
+            if dates_with_data:
+                # Get the latest date (max)
+                latest_date = max(dates_with_data)
+                latest_project_data[project] = {
+                    'date': latest_date,
+                    'passes': project_daily_passes.get(project, {}).get(latest_date, 0),
+                    'failures': project_daily_failures.get(project, {}).get(latest_date, 0)
+                }
+    
+    return latest_project_data
+
+
 def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str, int]], 
                                        project_daily_failures: Dict[str, Dict[str, int]], 
                                        start_date: str, 
                                        end_date: str,
                                        save_to_file: str = None,
-                                       title: str = "Project Summary - Pass/Fail by Day") -> Optional[str]:
+                                       title: str = "Project Summary - Pass/Fail by Day",
+                                       latest_only: bool = True) -> Optional[str]:
     """
     Generate a stacked bar chart showing pass/fail counts for each project over time using matplotlib.
     Each bar represents total tests with Pass (green) at bottom and Fail (red) stacked on top.
@@ -1194,6 +1228,7 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
         end_date: End date of the period (YYYY-MM-DD)
         save_to_file: Optional file path to save the graph image
         title: Chart title
+        latest_only: If True, use only latest run's data per project (default: True)
     
     Returns:
         Filename of the saved graph, or None if matplotlib is not available
@@ -1215,6 +1250,96 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
         return None
     
     try:
+        # If latest_only is True, use only the latest date's data for each project
+        if latest_only:
+            # Extract latest run data for each project using helper function
+            latest_project_data = _extract_latest_project_data(project_daily_passes, project_daily_failures)
+            
+            if not latest_project_data:
+                print("Warning: No data available for bar chart", file=sys.stderr)
+                return None
+            
+            # Create a simple bar chart with one bar per project (latest data only)
+            all_projects = sorted(latest_project_data.keys())
+            
+            # Create figure
+            fig, ax = plt.subplots(figsize=(12, 6))
+            
+            # Prepare data
+            passes_data = [latest_project_data[p]['passes'] for p in all_projects]
+            failures_data = [latest_project_data[p]['failures'] for p in all_projects]
+            totals_data = [passes_data[i] + failures_data[i] for i in range(len(all_projects))]
+            dates_used = [latest_project_data[p]['date'] for p in all_projects]
+            
+            # Set up bar positions
+            x = range(len(all_projects))
+            width = 0.5
+            
+            # Create stacked bars - Pass at bottom, Fail on top
+            bars_pass = ax.bar(x, passes_data, width, label='Pass', color='#28a745')
+            _ = ax.bar(x, failures_data, width, bottom=passes_data, label='Fail', color='#dc3545')
+            
+            # Add value labels on bars
+            # Total count on top of bar
+            for i in x:
+                total = totals_data[i]
+                if total > 0:
+                    ax.text(i, total, f'Total: {total}',
+                           ha='center', va='bottom', fontsize=9, fontweight='bold')
+            
+            # Pass count in the pass section (green)
+            for i, bar in enumerate(bars_pass):
+                height = bar.get_height()
+                if height > 0:
+                    ax.text(bar.get_x() + bar.get_width()/2., height/2,
+                           f'{int(height)}',
+                           ha='center', va='center', fontsize=8, color='white', fontweight='bold')
+            
+            # Fail count in the fail section (red)
+            for i in x:
+                fail_count = failures_data[i]
+                pass_count = passes_data[i]
+                if fail_count > 0:
+                    # Position text in the middle of the fail section
+                    y_position = pass_count + (fail_count / 2)
+                    ax.text(i, y_position, f'{fail_count}',
+                           ha='center', va='center', fontsize=8, color='white', fontweight='bold')
+            
+            # Format x-axis with project names
+            ax.set_xticks(x)
+            ax.set_xticklabels(all_projects, fontsize=11, fontweight='bold')
+            
+            # Labels and title
+            ax.set_xlabel('Project', fontsize=12, fontweight='bold')
+            ax.set_ylabel('Test Count', fontsize=12, fontweight='bold')
+            ax.set_title(title + ' (Latest Run)', fontsize=14, fontweight='bold')
+            ax.legend(loc='upper right', fontsize=10)
+            ax.grid(True, alpha=0.3, axis='y')
+            
+            # Add dates info below x-axis labels (using module-level constant)
+            max_total = max(totals_data) if totals_data else 0
+            if max_total > 0:
+                date_label_y = -max_total * DATE_LABEL_Y_OFFSET
+            else:
+                # Fallback: avoid placing labels exactly on the x-axis when all totals are zero
+                date_label_y = -DATE_LABEL_Y_OFFSET
+
+            for i, (project, date) in enumerate(zip(all_projects, dates_used)):
+                ax.text(i, date_label_y, f'({date})',
+                       ha='center', va='top', fontsize=7, style='italic')
+            
+            # Tight layout
+            plt.tight_layout()
+            
+            # Save to file
+            if save_to_file:
+                plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
+                print(f"  → Saved Project Summary bar chart (latest run only) to: {save_to_file}", file=sys.stderr)
+            
+            plt.close(fig)
+            return save_to_file
+        
+        # Original behavior: show all dates (when latest_only=False)
         # Generate all dates in range as datetime objects
         start = datetime.strptime(start_date, "%Y-%m-%d")
         end = datetime.strptime(end_date, "%Y-%m-%d")
@@ -1250,7 +1375,7 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
             
             # Create stacked bars - Pass at bottom, Fail on top
             bars_pass = ax.bar(x, passes_data, width, label='Pass', color='#28a745')
-            bars_fail = ax.bar(x, failures_data, width, bottom=passes_data, label='Fail', color='#dc3545')
+            _ = ax.bar(x, failures_data, width, bottom=passes_data, label='Fail', color='#dc3545')
             
             # Add value labels on bars
             # Total count on top of bar
@@ -1410,7 +1535,7 @@ def generate_project_target_daily_chart(target_daily_data: Dict,
                 bars_pass = ax.bar(x_bars, passes, bar_width * 0.9, 
                                   label=f'{target} (Pass)' if target_idx == 0 else '',
                                   color='#28a745', alpha=0.8)
-                bars_fail = ax.bar(x_bars, failures, bar_width * 0.9, bottom=passes,
+                _ = ax.bar(x_bars, failures, bar_width * 0.9, bottom=passes,
                                   label=f'{target} (Fail)' if target_idx == 0 else '',
                                   color='#dc3545', alpha=0.8)
                 
@@ -1551,8 +1676,8 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
         continuous_counts = [project_failure_types[p]['continuous'] for p in sorted_projects]
         intermittent_counts = [project_failure_types[p]['intermittent'] for p in sorted_projects]
         
-        # Create figure
-        fig, ax = plt.subplots(figsize=(12, 6))
+        # Create figure with reduced size
+        fig, ax = plt.subplots(figsize=(10, 5))
         
         # Set up bar positions
         x = range(len(sorted_projects))
@@ -1638,7 +1763,7 @@ def generate_test_failure_ranking_chart(test_analysis: Dict,
                                         end_date: str,
                                         save_to_file: str = None,
                                         title: str = "Test Failure Ranking - By Total Failure Count",
-                                        top_n: int = 20) -> Optional[str]:
+                                        top_n: Optional[int] = 20) -> Optional[str]:
     """
     Generate a stacked bar chart showing test failures ranked by total count (highest to lowest).
     Each bar represents one test, with stacked segments showing failure count per project.
@@ -1652,7 +1777,7 @@ def generate_test_failure_ranking_chart(test_analysis: Dict,
         end_date: End date of the period (YYYY-MM-DD)
         save_to_file: Optional file path to save the graph image
         title: Chart title
-        top_n: Number of top failing tests to show (default: 20)
+        top_n: Number of top failing tests to show (default: 20, None: show all)
     
     Returns:
         Filename of the saved graph, or None if matplotlib is not available
@@ -1689,9 +1814,9 @@ def generate_test_failure_ranking_chart(test_analysis: Dict,
             total_failures = sum(project_counts.values())
             test_totals.append((test_name, total_failures, project_counts))
         
-        # Sort by total failures (descending) and take top N
+        # Sort by total failures (descending) and take top N (or all if top_n is None)
         test_totals.sort(key=lambda x: x[1], reverse=True)
-        top_tests = test_totals[:top_n]
+        top_tests = test_totals[:top_n] if top_n is not None else test_totals
         
         if not top_tests:
             print("Warning: No test failures found for ranking chart", file=sys.stderr)
@@ -1958,7 +2083,7 @@ def generate_target_summary_bar_chart(project_daily_passes: Dict[str, Dict[str, 
             
             # Create stacked bars - Pass at bottom, Fail on top
             bars_pass = ax.bar(x, passes_data, width, label='Pass', color='#28a745')
-            bars_fail = ax.bar(x, failures_data, width, bottom=passes_data, label='Fail', color='#dc3545')
+            _ = ax.bar(x, failures_data, width, bottom=passes_data, label='Fail', color='#dc3545')
             
             # Add value labels on bars
             # Total count on top of bar
@@ -2385,7 +2510,7 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 end_date,
                 save_to_file=ranking_graph_file,
                 title="Test Failure Ranking - By Total Failure Count",
-                top_n=20  # Show top 20 failing tests
+                top_n=None  # Show all failing tests
             )
             
             if saved_ranking_file:
@@ -2493,7 +2618,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 start_date, 
                 end_date,
                 save_to_file=graph_file,
-                title="Project Summary - Pass/Fail by Day"
+                title="Project Summary - Pass/Fail",
+                latest_only=True  # Use only latest run data per project
             )
             
             if saved_file:
