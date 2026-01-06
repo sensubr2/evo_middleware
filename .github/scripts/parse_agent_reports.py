@@ -17,6 +17,33 @@ from pathlib import Path
 # Import shared L3 CSV utilities
 from l3_csv_utils import parse_build_status, safe_int, is_build_failed
 
+def extract_project_name_from_chart_filename(filename_stem, chart_prefix):
+    """
+    Extract project name from chart filename.
+    
+    Args:
+        filename_stem: Filename without extension (e.g., 'target_summary_bar_chart_YYYYMMDD_ProjectName')
+        chart_prefix: Chart type prefix (e.g., 'target_summary_bar_chart', 'target_daily_summary')
+    
+    Returns:
+        Extracted project name
+    
+    Expected formats:
+        - {chart_prefix}_{report_basename}_{sanitized_project}.png
+        - Project name is everything after the last underscore before .png
+        - Project names may contain underscores (e.g., Project_Name)
+    """
+    # Pattern: matches "{chart_prefix}_*_{project_name}" where project_name can contain anything
+    pattern = f'{chart_prefix}_.*_(.+)$'
+    match = re.search(pattern, filename_stem)
+    if match:
+        return match.group(1)
+    else:
+        # Fallback: use last part after underscore if pattern doesn't match
+        parts = filename_stem.split('_')
+        return parts[-1] if len(parts) > 1 else "Project"
+
+
 def parse_pr_analysis_report():
     """Extract key information from PR analysis report"""
     pr_files = list(Path('agent_reports/pr_analysis').glob('**/*.md'))
@@ -343,52 +370,87 @@ def parse_l3_failure_report():
         else:
             print("Info: No Project Summary bar chart PNG file found in artifacts", file=sys.stderr)
         
-        # 5. Look for Target Summary bar chart PNG files (one per project)
+        # 5. Look for Target Summary bar chart PNG file (single combined chart)
         target_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_summary_bar_chart_*.png'))
         if target_summary_png_files:
             try:
-                # Sort files by name for consistent ordering
-                target_summary_png_files.sort(key=lambda p: p.name)
+                # Use the most recent PNG file (there should be only one now - combined chart)
+                target_summary_png_file = max(target_summary_png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
                 
                 html += '<h4>Target Summary Bar Chart:</h4>'
-                html += '<p>Target-wise pass/fail test counts organized by project.</p>'
+                html += '<p>Target-wise pass/fail test counts for all projects combined. Each bar represents one target with color-coded stacked segments (Green=Pass, Red=Fail).</p>'
                 
-                # Embed all target summary charts (one per project)
-                for target_summary_png_file in target_summary_png_files:
-                    # Extract project name from filename
-                    # Expected format: target_summary_bar_chart_{report_basename}_{sanitized_project}.png
-                    # Project name is everything after the last underscore before .png
-                    # Note: Project names may contain underscores (e.g., Project_Name)
-                    filename = target_summary_png_file.stem  # Remove .png extension
-                    # Pattern: matches "target_summary_bar_chart_*_{project_name}" where project_name can contain anything
-                    match = re.search(r'target_summary_bar_chart_.*_(.+)$', filename)
-                    if match:
-                        project_name = match.group(1)
-                    else:
-                        # Fallback: use last part after underscore if pattern doesn't match
-                        parts = filename.split('_')
-                        project_name = parts[-1] if len(parts) > 1 else "Project"
+                # Read PNG file and encode as base64 for inline embedding
+                with open(target_summary_png_file, 'rb') as img_file:
+                    img_data = img_file.read()
+                    img_base64 = base64.b64encode(img_data).decode('utf-8')
+                
+                # Embed the image inline in HTML
+                html += '<div style="margin: 20px 0; text-align: center;">'
+                html += (
+                    f'<img src="data:image/png;base64,{img_base64}" '
+                    'alt="Combined Target Summary Bar Chart" '
+                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                )
+                html += '</div>'
+                
+                print(f"Successfully embedded combined Target Summary bar chart from {target_summary_png_file.name}", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: Failed to embed Target Summary bar chart: {e}", file=sys.stderr)
+        else:
+            print("Info: No Target Summary bar chart PNG file found in artifacts", file=sys.stderr)
+        
+        # 6. Look for Target Daily Summary trend chart PNG files (one per project)
+        target_daily_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_daily_summary_*.png'))
+        print(f"Debug: Found {len(target_daily_summary_png_files)} target_daily_summary PNG files", file=sys.stderr)
+        if target_daily_summary_png_files:
+            print(f"Debug: Files found: {[f.name for f in target_daily_summary_png_files]}", file=sys.stderr)
+            try:
+                # Sort files by name for consistent ordering
+                target_daily_summary_png_files.sort(key=lambda p: p.name)
+                
+                html += '<h4>Target Daily Summary Trend Chart:</h4>'
+                html += '<p>Daily trend showing pass/fail counts over time for each target by project.</p>'
+                
+                # Embed all target daily summary charts (one per project)
+                for target_daily_summary_png_file in target_daily_summary_png_files:
+                    # Extract project name from filename using helper function
+                    project_name = extract_project_name_from_chart_filename(
+                        target_daily_summary_png_file.stem, 'target_daily_summary'
+                    )
+                    
+                    print(f"Debug: Processing {target_daily_summary_png_file.name} for project {project_name}", file=sys.stderr)
                     
                     # Read PNG file and encode as base64 for inline embedding
-                    with open(target_summary_png_file, 'rb') as img_file:
+                    with open(target_daily_summary_png_file, 'rb') as img_file:
                         img_data = img_file.read()
                         img_base64 = base64.b64encode(img_data).decode('utf-8')
+                    
+                    print(f"Debug: Successfully encoded {len(img_data)} bytes as base64 ({len(img_base64)} chars)", file=sys.stderr)
                     
                     # Embed the image inline in HTML with project-specific heading
                     html += f'<h5 style="margin-top: 20px;">{project_name}</h5>'
                     html += '<div style="margin: 20px 0; text-align: center;">'
                     html += (
                         f'<img src="data:image/png;base64,{img_base64}" '
-                        f'alt="{project_name} Target Summary Bar Chart" '
+                        f'alt="{project_name} Target Daily Summary Trend Chart" '
                         'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
                     )
                     html += '</div>'
                 
-                print(f"Successfully embedded {len(target_summary_png_files)} Target Summary bar charts", file=sys.stderr)
+                print(f"Successfully embedded {len(target_daily_summary_png_files)} Target Daily Summary trend charts", file=sys.stderr)
             except Exception as e:
-                print(f"Warning: Failed to embed Target Summary bar charts: {e}", file=sys.stderr)
+                print(f"Warning: Failed to embed Target Daily Summary trend charts: {e}", file=sys.stderr)
+                import traceback
+                traceback.print_exc(file=sys.stderr)
         else:
-            print("Info: No Target Summary bar chart PNG files found in artifacts", file=sys.stderr)
+            print("Info: No Target Daily Summary trend chart PNG files found in artifacts", file=sys.stderr)
+            # Add debug info about what files ARE present
+            try:
+                all_png_files = list(Path('agent_reports/l3_report').glob('**/*.png'))
+                print(f"Debug: All PNG files in l3_report: {[f.name for f in all_png_files]}", file=sys.stderr)
+            except Exception as e:
+                print(f"Debug: Failed to list PNG files: {e}", file=sys.stderr)
         
         
         html += '</div>'

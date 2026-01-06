@@ -39,11 +39,11 @@ on:
         description: 'Release tag to use (e.g., daily-2026-01-04). Leave empty to use the latest existing daily tag. Specify a previous tag to re-trigger analysis for that release.'
         required: false
         type: string
-      run_l3_tests:
-        description: 'Run L3 test jobs (true/false). Set to false to skip L3 tests and save time during manual testing.'
+      l3_test_run:
+        description: 'L3 test run - Set to true to run L3 tests. By default, L3 tests are skipped for manual triggers to save time.'
         required: false
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
@@ -494,10 +494,10 @@ jobs:
   L3_Tataplay:
     name: L3_Tataplay
     needs: [collect_workflow_info]
-    # Run if tag collection succeeds AND (scheduled run OR manual run with run_l3_tests not set to false)
+    # Run if tag collection succeeds AND (scheduled run OR manual run with l3_test_run explicitly set to true)
     if: |
       needs.collect_workflow_info.result == 'success' && 
-      (github.event_name == 'schedule' || inputs.run_l3_tests != false)
+      (github.event_name == 'schedule' || inputs.l3_test_run == true)
     permissions: {}
     uses: ./.github/workflows/L3_tataplay_daily.yml
     with:
@@ -507,10 +507,10 @@ jobs:
   L3_Bein:
     name: L3_Bein
     needs: [collect_workflow_info]
-    # Run if tag collection succeeds AND (scheduled run OR manual run with run_l3_tests not set to false)
+    # Run if tag collection succeeds AND (scheduled run OR manual run with l3_test_run explicitly set to true)
     if: |
       needs.collect_workflow_info.result == 'success' && 
-      (github.event_name == 'schedule' || inputs.run_l3_tests != false)
+      (github.event_name == 'schedule' || inputs.l3_test_run == true)
     permissions: {}
     uses: ./.github/workflows/L3_bein_daily.yml
     with:
@@ -520,10 +520,10 @@ jobs:
   L3_Beinc:
     name: L3_Beinc
     needs: [collect_workflow_info]
-    # Run if tag collection succeeds AND (scheduled run OR manual run with run_l3_tests not set to false)
+    # Run if tag collection succeeds AND (scheduled run OR manual run with l3_test_run explicitly set to true)
     if: |
       needs.collect_workflow_info.result == 'success' && 
-      (github.event_name == 'schedule' || inputs.run_l3_tests != false)
+      (github.event_name == 'schedule' || inputs.l3_test_run == true)
     permissions: {}
     uses: ./.github/workflows/L3_beinc_daily.yml
     with:
@@ -533,10 +533,10 @@ jobs:
   L3_Airtel:
     name: L3_Airtel
     needs: [collect_workflow_info]
-    # Run if tag collection succeeds AND (scheduled run OR manual run with run_l3_tests not set to false)
+    # Run if tag collection succeeds AND (scheduled run OR manual run with l3_test_run explicitly set to true)
     if: |
       needs.collect_workflow_info.result == 'success' && 
-      (github.event_name == 'schedule' || inputs.run_l3_tests != false)
+      (github.event_name == 'schedule' || inputs.l3_test_run == true)
     permissions: {}
     uses: ./.github/workflows/L3_airtel_daily.yml
     with:
@@ -856,7 +856,7 @@ jobs:
           
           echo "✅ Artifacts reorganized for parse script"
           echo "Available reports:"
-          find agent_reports -name "*.md" -o -name "*.csv" 2>/dev/null | head -30 || echo "No reports found"
+          find agent_reports -name "*.md" -o -name "*.csv" -o -name "*.png" 2>/dev/null | head -50 || echo "No reports found"
       
       - name: Display agent reports in workflow summary
         if: always()
