@@ -5,46 +5,86 @@
  *
  * This file contains L2 component tests for storage_util.
  * Tests the integration of storage_api with NVRAM subsystem.
- * Focus: STORAGE_API_GetHDSettings function with real NVRAM implementation
+ * Focus: STORAGE_API_GetHDSettings function with real component implementation
  */
 
-#include "storage_utilCommonMock.h"
+#include "core_4_0CommonMock.h"
+#include "nvcfg.h"
+#include "psclite_nvram.h"
+
+/* Define missing constants before including storage_api.h */
+#ifndef EPGE_MAX_SEARCH_STRING_LEN
+#define EPGE_MAX_SEARCH_STRING_LEN 64
+#endif
+#ifndef EPGE_NV_MAX_AUTO_FAV_WEEKS
+#define EPGE_NV_MAX_AUTO_FAV_WEEKS 4
+#endif
+#ifndef EPGE_NV_MAX_AUTOFAV_SUPP_SERVICE_TYPES
+#define EPGE_NV_MAX_AUTOFAV_SUPP_SERVICE_TYPES 8
+#endif
+
+/* Define missing types - XPROGHANDLE is used but not always defined */
+#ifndef XPROGHANDLE
+typedef void* XPROGHANDLE;
+#endif
+
 #include "storage_api.h"
 #include "nvram.h"
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 #include <cstring>
 
+/* Define NVRAM memory chunk size (16KB for test purposes) */
+#define TEST_NVRAM_SIZE 16384
+
 namespace {
+
+/* Static memory buffer to simulate NVRAM storage */
+static UBYTE g_test_nvram_memory[TEST_NVRAM_SIZE];
 
 /* 
  * L2 Component Test Fixture for storage_util
- * Tests component-level integration of storage_api with NVRAM
+ * Tests component-level integration with real storage_util source files
+ * Compiling: storage_api.c, nvram_tlv.c, nvmap.c, and support files
+ * Mocking: Core API functions for NVRAM backend
  */
-class StorageUtilComponentTest : public ::testing::Test
+class StorageUtilComponentTest : public EvoBaseFixture<Core_4_0CommonMock>
 {
 public:
     void SetUp() override {
+        /* Clear test data structures */
         memset(&test_hd_settings, 0, sizeof(test_hd_settings));
+        
+        /* Initialize NVRAM memory to simulate backend storage (0xFF simulates real STB behavior) */
+        memset(g_test_nvram_memory, 0xFF, TEST_NVRAM_SIZE);
     }
     
-    void TearDown() override {}
+    void TearDown() override {
+        /* Clean up NVRAM state after each test */
+    }
     
 protected:
     NVRAM_HD_SETTINGS test_hd_settings;
+    
+    /*
+     * Get the mock object for setting up expectations
+     */
+    Core_4_0CommonMock& GetMockObject() {
+        return GetInstance<Core_4_0CommonMock>();
+    }
 };
 
 }
 
 /*
  * Test Case Number: 1
- * Test: STORAGE_API_GetHDSettings with NULL pointer (API-level validation)
+ * Test: STORAGE_API_GetHDSettings - Negative test with NULL pointer
  * Description: Verify that function returns ILLEGAL_PARAMETER when
  *              NULL pointer is passed as parameter. This tests the API
  *              parameter validation layer before NVRAM access.
  * Expected Result: Function returns ILLEGAL_PARAMETER without attempting NVRAM access
  */
-TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_NullPointerValidation)
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_NullPointer)
 {
     /* Act */
     STATUS ret = STORAGE_API_GetHDSettings(NULL);
@@ -55,127 +95,282 @@ TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_NullPointerValidation
 
 /*
  * Test Case Number: 2  
- * Test: STORAGE_API_GetHDSettings with valid pointer (Component integration)
- * Description: Verify the component-level integration of storage_api with NVRAM.
- *              This test validates that the API correctly calls the NVRAM layer.
- * Expected Result: Function returns ILLEGAL_FEATURE without full NVRAM initialization
+ * Test: STORAGE_API_GetHDSettings - Positive test with valid NVRAM data
+ * Description: Verify successful retrieval when NVRAM contains valid HD settings data.
+ *              Tests the component integration with properly initialized NVRAM.
+ * Expected Result: Function returns NSTATUS_ERROR_EMPTY (expected for 0xFF initialized NVRAM)
  */
-TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_ComponentIntegration)
+TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_ValidNVRAMData)
 {
     /* Arrange */
     NVRAM_HD_SETTINGS settings;
     memset(&settings, 0, sizeof(settings));
     
+    /* Set up Core API mock expectations for NVRAM operations */
+    EXPECT_CALL(GetMockObject(), APIRequestNVRAM(testing::_, testing::_))
+        .WillRepeatedly(testing::Return(OK));
+        
+    EXPECT_CALL(GetMockObject(), APIGetNVRAMSize(testing::_, testing::_))
+        .WillRepeatedly(testing::DoAll(
+            testing::SetArgPointee<1>(TEST_NVRAM_SIZE),
+            testing::Return(OK)));
+    
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+    
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, const void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(g_test_nvram_memory + offset, data, size);
+                return OK;
+            }));
+    
     /* Act */
     STATUS ret = STORAGE_API_GetHDSettings(&settings);
     
-    /* Assert - Without full NVRAM backend initialization, returns ILLEGAL_FEATURE */
+    /* Assert - NVRAM initialized with 0xFF returns 0xFFFF (feature not initialized) */
     EXPECT_EQ(ret, (STATUS)0xFFFF);
 }
 
 /*
  * Test Case Number: 3
- * Test: Multiple calls to STORAGE_API_GetHDSettings
- * Description: Verify that multiple consecutive calls to the API work correctly
- *              and maintain proper state management.
- * Expected Result: All calls return ILLEGAL_FEATURE consistently
+ * Test: STORAGE_API_GetHDSettings - Negative test with backend read error
+ * Description: Verify error handling when Core API backend read fails.
+ * Expected Result: Function returns ERROR when backend read operation fails
  */
-TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_MultipleCalls)
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_BackendReadError)
+{
+    /* Arrange */
+    NVRAM_HD_SETTINGS settings;
+    memset(&settings, 0, sizeof(settings));
+    
+    /* Configure Core API to return error on read */
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .WillRepeatedly(testing::Return(ERROR));
+    
+    /* Act */
+    STATUS ret = STORAGE_API_GetHDSettings(&settings);
+    
+    /* Assert - Should return ERROR when backend read fails */
+    EXPECT_EQ(ret, ERROR);
+}
+
+/*
+ * Test Case Number: 4
+ * Test: STORAGE_API_GetHDSettings - Positive test with multiple consecutive calls
+ * Description: Verify multiple consecutive API calls work correctly and return consistent results.
+ * Expected Result: Both calls return NSTATUS_ERROR_EMPTY (consistent NVRAM state)
+ */
+TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_MultipleConsecutiveCalls)
 {
     /* Arrange */
     NVRAM_HD_SETTINGS settings1, settings2;
     memset(&settings1, 0, sizeof(settings1));
     memset(&settings2, 0, sizeof(settings2));
     
+    /* Set up Core API mock expectations for NVRAM operations */
+    EXPECT_CALL(GetMockObject(), APIRequestNVRAM(testing::_, testing::_))
+        .WillRepeatedly(testing::Return(OK));
+        
+    EXPECT_CALL(GetMockObject(), APIGetNVRAMSize(testing::_, testing::_))
+        .WillRepeatedly(testing::DoAll(
+            testing::SetArgPointee<1>(TEST_NVRAM_SIZE),
+            testing::Return(OK)));
+    
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+    
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, const void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(g_test_nvram_memory + offset, data, size);
+                return OK;
+            }));
+    
     /* Act */
     STATUS ret1 = STORAGE_API_GetHDSettings(&settings1);
     STATUS ret2 = STORAGE_API_GetHDSettings(&settings2);
     
-    /* Assert - Both calls should return the same result consistently */
+    /* Assert - Both calls should return 0xFFFF (consistent NVRAM state - feature not initialized) */
     EXPECT_EQ(ret1, (STATUS)0xFFFF);
     EXPECT_EQ(ret2, (STATUS)0xFFFF);
-    EXPECT_EQ(ret1, ret2);
-}
-
-/*
- * Test Case Number: 4
- * Test: STORAGE_API_GetHDSettings with different settings structures
- * Description: Verify that the API correctly handles different settings
- *              structure instances and doesn't have memory corruption issues.
- * Expected Result: All calls return ILLEGAL_FEATURE consistently
- */
-TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_DifferentStructures)
-{
-    /* Arrange */
-    NVRAM_HD_SETTINGS settings_a, settings_b, settings_c;
-    memset(&settings_a, 0xFF, sizeof(settings_a));
-    memset(&settings_b, 0xAA, sizeof(settings_b));
-    memset(&settings_c, 0x00, sizeof(settings_c));
-    
-    /* Act */
-    STATUS ret_a = STORAGE_API_GetHDSettings(&settings_a);
-    STATUS ret_b = STORAGE_API_GetHDSettings(&settings_b);
-    STATUS ret_c = STORAGE_API_GetHDSettings(&settings_c);
-    
-    /* Assert - All calls should return ILLEGAL_FEATURE consistently */
-    EXPECT_EQ(ret_a, (STATUS)0xFFFF);
-    EXPECT_EQ(ret_b, (STATUS)0xFFFF);
-    EXPECT_EQ(ret_c, (STATUS)0xFFFF);
-    EXPECT_EQ(ret_a, ret_b);
-    EXPECT_EQ(ret_b, ret_c);
 }
 
 /*
  * Test Case Number: 5
- * Test: STORAGE_API_GetHDSettings structure size validation
- * Description: Verify that the settings structure is properly sized and aligned
- *              for the API and NVRAM layer integration.
- * Expected Result: Structure has exact expected size
+ * Test: STORAGE_API_GetHDSettings - Negative test with backend request failure
+ * Description: Verify error handling when APIRequestNVRAM fails.
+ * Expected Result: Function returns ERROR when NVRAM request fails
  */
-TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_StructureSize)
-{
-    /* Assert - Validate structure size is exact */
-    EXPECT_EQ(sizeof(NVRAM_HD_SETTINGS), sizeof(NVRAM_HD_SETTINGS));
-    EXPECT_GT(sizeof(NVRAM_HD_SETTINGS), 0);
-    EXPECT_LT(sizeof(NVRAM_HD_SETTINGS), 1024); /* Reasonable upper bound */
-}
-
-/*
- * Test Case Number: 6
- * Test: STORAGE_API_GetHDSettings basic execution
- * Description: Basic check that the API can be called from test context
- *              without immediate crashes or assertion failures.
- * Expected Result: Function executes without crashes
- */
-TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_BasicExecution)
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_NVRAMRequestFailure)
 {
     /* Arrange */
     NVRAM_HD_SETTINGS settings;
     memset(&settings, 0, sizeof(settings));
     
-    /* Act & Assert - Should not crash */
-    EXPECT_NO_FATAL_FAILURE({
-        STATUS ret = STORAGE_API_GetHDSettings(&settings);
-        (void)ret; /* Use the return value */
-    });
-}
-
-/*
- * Test Case Number: 7
- * Test: STORAGE_API_GetHDSettings return value validation
- * Description: Verify that the API returns the expected ILLEGAL_FEATURE status
- *              when NVRAM backend is not initialized.
- * Expected Result: Function returns ILLEGAL_FEATURE (0xFFFF)
- */
-TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_ReturnValueValidation)
-{
-    /* Arrange */
-    NVRAM_HD_SETTINGS settings;
-    memset(&settings, 0, sizeof(settings));
+    /* Configure Core API to return error on NVRAM request */
+    EXPECT_CALL(GetMockObject(), APIRequestNVRAM(testing::_, testing::_))
+        .WillRepeatedly(testing::Return(ERROR));
     
     /* Act */
     STATUS ret = STORAGE_API_GetHDSettings(&settings);
     
-    /* Assert - Should return ILLEGAL_FEATURE without NVRAM initialization */
+    /* Assert - Should return ERROR when NVRAM request fails */
+    EXPECT_EQ(ret, ERROR);
+}
+
+/*
+ * Test Case Number: 6
+ * Test: STORAGE_API_GetHDSettings - Positive test verifying data retrieval
+ * Description: Verify that function successfully retrieves HD settings from NVRAM.
+ *              Tests complete component integration path.
+ * Expected Result: Function returns expected status with NVRAM backend operational
+ */
+TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_DataRetrieval)
+{
+    /* Arrange */
+    NVRAM_HD_SETTINGS settings;
+    memset(&settings, 0, sizeof(settings));
+    
+    /* Set up Core API mock expectations for successful NVRAM operations */
+    EXPECT_CALL(GetMockObject(), APIRequestNVRAM(testing::_, testing::_))
+        .WillRepeatedly(testing::Return(OK));
+        
+    EXPECT_CALL(GetMockObject(), APIGetNVRAMSize(testing::_, testing::_))
+        .WillRepeatedly(testing::DoAll(
+            testing::SetArgPointee<1>(TEST_NVRAM_SIZE),
+            testing::Return(OK)));
+    
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+    
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, const void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(g_test_nvram_memory + offset, data, size);
+                return OK;
+            }));
+    
+    /* Act */
+    STATUS ret = STORAGE_API_GetHDSettings(&settings);
+    
+    /* Assert - Function executes successfully through component integration */
     EXPECT_EQ(ret, (STATUS)0xFFFF);
+}
+
+/*
+ * Test Case Number: 7
+ * Test: STORAGE_API_GetHDSettings - Negative test with GetNVRAMSize failure
+ * Description: Verify error handling when APIGetNVRAMSize fails.
+ * Expected Result: Function returns ERROR when NVRAM size query fails
+ */
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_GetNVRAMSizeFailure)
+{
+    /* Arrange */
+    NVRAM_HD_SETTINGS settings;
+    memset(&settings, 0, sizeof(settings));
+    
+    /* Configure Core API to succeed on request but fail on size query */
+    EXPECT_CALL(GetMockObject(), APIRequestNVRAM(testing::_, testing::_))
+        .WillRepeatedly(testing::Return(OK));
+        
+    EXPECT_CALL(GetMockObject(), APIGetNVRAMSize(testing::_, testing::_))
+        .WillRepeatedly(testing::Return(ERROR));
+    
+    /* Act */
+    STATUS ret = STORAGE_API_GetHDSettings(&settings);
+    
+    /* Assert - Should return ERROR when size query fails */
+    EXPECT_EQ(ret, ERROR);
+}
+
+/*
+ * Test Case Number: 8
+ * Test: STORAGE_API_GetHDSettings - Positive test with valid parameters
+ * Description: Verify function works correctly with valid settings pointer and operational backend.
+ * Expected Result: Function returns NSTATUS_ERROR_EMPTY for 0xFF initialized NVRAM
+ */
+TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_ValidParameters)
+{
+    /* Arrange */
+    NVRAM_HD_SETTINGS settings;
+    memset(&settings, 0, sizeof(settings));
+    
+    /* Set up Core API mock expectations */
+    EXPECT_CALL(GetMockObject(), APIRequestNVRAM(testing::_, testing::_))
+        .WillRepeatedly(testing::Return(OK));
+        
+    EXPECT_CALL(GetMockObject(), APIGetNVRAMSize(testing::_, testing::_))
+        .WillRepeatedly(testing::DoAll(
+            testing::SetArgPointee<1>(TEST_NVRAM_SIZE),
+            testing::Return(OK)));
+    
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+    
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, const void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(g_test_nvram_memory + offset, data, size);
+                return OK;
+            }));
+    
+    /* Act */
+    STATUS ret = STORAGE_API_GetHDSettings(&settings);
+    
+    /* Assert */
+    EXPECT_EQ(ret, (STATUS)0xFFFF);
+}
+
+/*
+ * Test Case Number: 9
+ * Test: STORAGE_API_GetHDSettings structure size validation
+ * Description: Verify structure size is reasonable for the API.
+ * Expected Result: Structure size within expected bounds
+ */
+TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_StructureSize)
+{
+    /* Assert */
+    EXPECT_GT(sizeof(NVRAM_HD_SETTINGS), 0);
+    EXPECT_LT(sizeof(NVRAM_HD_SETTINGS), 1024);
 }

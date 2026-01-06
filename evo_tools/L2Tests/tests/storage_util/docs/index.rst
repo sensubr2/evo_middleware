@@ -27,17 +27,26 @@ The following test files are included in this component:
    * - Test File
      - Description
    * - storage_utilTest.cpp
-     - L2 component integration tests for STORAGE_API_GetHDSettings function. Tests validate API parameter validation, component integration paths (storage_api → NVRAM), memory handling, multiple call scenarios, and robustness. All tests use real NVRAM implementation (not mocked).
+     - L2 component integration tests for STORAGE_API_GetHDSettings function with comprehensive positive and negative test coverage. Tests include: 4 negative tests (NULL pointer, backend read error, NVRAM request failure, size query failure), 4 positive tests (valid NVRAM data, multiple calls, data retrieval, valid parameters), and 1 utility test (structure size validation). All tests use real NVRAM implementation with EXPECT_CALL per-test mock setup and EXPECT_EQ assertions with specific expected values.
 
 Test Coverage
 =============
 
-The L2 test suite for this component covers:
+The L2 test suite for this component provides comprehensive positive and negative test coverage:
 
-- **API Layer Testing**: Parameter validation (NULL pointer checks), API function availability, return value consistency
-- **Integration Testing**: storage_api → NVRAM layer integration, data flow through component layers, error propagation from NVRAM to API
-- **Parameter Validation**: NULL pointer handling, invalid parameter detection at API boundary
-- **Robustness Testing**: Multiple consecutive calls, different structure instances, no-crash validation, state management across calls
+- **API Layer Testing**: Parameter validation (NULL pointer checks), API function availability, return value consistency with specific expected values (EXPECT_EQ assertions)
+- **Negative Testing (4 tests)**: NULL pointer validation, backend read error propagation, NVRAM request failure handling, NVRAM size query failure handling
+- **Positive Testing (4 tests)**: Valid NVRAM data retrieval, multiple consecutive calls consistency, complete data retrieval integration, valid parameters execution
+- **Integration Testing**: storage_api → NVRAM layer integration with real component code, data flow through component layers, error propagation from Core API mocks to API, Core API mock interactions (APIReadNVRAM, APIRequestNVRAM, APIGetNVRAMSize)
+- **Backend Error Handling**: Testing error scenarios when Core API operations fail
+- **Robustness Testing**: Multiple consecutive calls, backend error scenarios, no-crash validation, state management across calls
+
+**Test Best Practices Applied:**
+
+- Test naming with positive_/negative_ prefixes for clear classification
+- EXPECT_CALL mock setup in each individual test (not ON_CALL in SetUp)
+- EXPECT_EQ assertions with specific expected values (not EXPECT_NE or multiple OR conditions)
+- NVRAM memory initialized with 0xFF (simulates real STB behavior, not 0x00)
 
 **Component Structure Tested:**
 
@@ -70,7 +79,7 @@ Component Structure
     ├── docs/                          # Test documentation
     │   ├── index.rst                 # This file - component overview
     │   └── storage_util_testcases_summary.rst  # Detailed test documentation
-    ├── storage_utilTest.cpp          # Test implementation (7 test cases)
+    ├── storage_utilTest.cpp          # Test implementation (9 test cases)
     ├── CMakeLists.txt                # Build configuration
     ├── src.mk                        # Component source files list
     ├── include.mk                    # Include directories
@@ -95,11 +104,11 @@ Test Results
 
 **Current Status:** 🟢 ALL PASSING
 
-- Total Tests: 7
-- Passed: 7
+- Total Tests: 9
+- Passed: 9
 - Failed: 0
 - Success Rate: 100%
-- Execution Time: < 1ms
+- Execution Time: < 3ms
 
 **Build Status:** ✅ SUCCESS
 

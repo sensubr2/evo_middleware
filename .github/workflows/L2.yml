@@ -88,6 +88,9 @@ jobs:
               exit 1
           fi
           
+          # Create artifacts directory for test results
+          mkdir -p "${{ github.workspace }}/artifacts"
+          
           # Read components from file into a comma-separated string
           test_components=$(grep -v '^$' "$COMPONENTS_FILE" | paste -sd,)
           echo "Components to test: $test_components"
@@ -102,7 +105,111 @@ jobs:
               echo "--- Building component: $t_component ---"
               cmake .. -DCOMPONENT="$t_component"
               cmake --build .
+              
+              echo "--- Running tests for component: $t_component ---"
+              # Find and run the test executable
+              TEST_EXEC=$(find . -name "Evo_${t_component}_Test" -type f -executable | head -1)
+              if [ -n "$TEST_EXEC" ]; then
+                  echo "Running test: $TEST_EXEC"
+                  # Run tests and capture XML output
+                  $TEST_EXEC --gtest_output=xml:"${{ github.workspace }}/artifacts/${t_component}.xml" || true
+              else
+                  echo "::warning:: Test executable not found for component: $t_component"
+              fi
           done
+
+      # Generate and display L2 test summary
+      - name: Generate L2 Component Summary Table
+        id: generate-summary
+        if: always()
+        run: |
+          ARTIFACT_DIR="${{ github.workspace }}/artifacts"
+          
+          TABLE_HTML="<h3>📊 L2 Component-wise Test Summary</h3><table><thead><tr><th>Component</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Total</th><th>Status</th></tr></thead><tbody>"
+          TABLE_MD="### 📊 L2 Component-wise Test Summary\n\n| Component | Passed | Failed | Skipped | Total | Status |\n|-----------|--------|--------|---------|-------|--------|\n"
+          
+          # Initialize totals
+          total_passed=0
+          total_failed=0
+          total_skipped=0
+          total_tests=0
+          
+          if [ -d "$ARTIFACT_DIR" ] && [ "$(ls -A $ARTIFACT_DIR/*.xml 2>/dev/null)" ]; then
+            for xml_file in ${ARTIFACT_DIR}/*.xml; do
+              component=$(basename "$xml_file" .xml)
+              passed=$(grep -c '<testcase' "$xml_file" 2>/dev/null | tr -d '\n\r' || echo "0")
+              failed=$(grep -c '<failure' "$xml_file" 2>/dev/null | tr -d '\n\r' || echo "0")
+              skipped=$(grep -c '<skipped' "$xml_file" 2>/dev/null | tr -d '\n\r' || echo "0")
+              total=$((passed + failed + skipped))
+              
+              # Accumulate test totals
+              total_passed=$((total_passed + passed))
+              total_failed=$((total_failed + failed))
+              total_skipped=$((total_skipped + skipped))
+              total_tests=$((total_tests + total))
+              
+              # Determine status
+              if [ $failed -gt 0 ]; then
+                status="❌ Failed"
+                status_emoji="❌"
+              elif [ $passed -gt 0 ]; then
+                status="✅ Passed"
+                status_emoji="✅"
+              else
+                status="⚠️ No Tests"
+                status_emoji="⚠️"
+              fi
+              
+              TABLE_HTML+="<tr><td>$component</td><td>$passed</td><td>$failed</td><td>$skipped</td><td>$total</td><td>$status</td></tr>"
+              TABLE_MD+="| $component | $passed | $failed | $skipped | $total | $status_emoji |\n"
+            done
+          else
+            TABLE_HTML+="<tr><td colspan='6' style='text-align: center;'>No test results found</td></tr>"
+            TABLE_MD+="| No test results found | - | - | - | - | - |\n"
+          fi
+          
+          # Add Total row
+          TABLE_HTML+="<tr style='font-weight: bold; background-color: #f0f0f0;'><td>Total</td><td>$total_passed</td><td>$total_failed</td><td>$total_skipped</td><td>$total_tests</td><td>"
+          if [ $total_failed -gt 0 ]; then
+            TABLE_HTML+="❌ Failed"
+            total_status="❌"
+          elif [ $total_passed -gt 0 ]; then
+            TABLE_HTML+="✅ Passed"
+            total_status="✅"
+          else
+            TABLE_HTML+="⚠️ No Tests"
+            total_status="⚠️"
+          fi
+          TABLE_HTML+="</td></tr>"
+          TABLE_MD+="| **Total** | **$total_passed** | **$total_failed** | **$total_skipped** | **$total_tests** | **$total_status** |\n"
+          
+          TABLE_HTML+="</tbody></table>"
+          
+          echo -e "$TABLE_HTML" >> $GITHUB_STEP_SUMMARY
+          echo -e "$TABLE_MD" > /tmp/l2_report.md
+
+      - name: Post L2 Test Report to PR
+        if: always() && inputs.pr_number != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
+        run: |
+          if [ -f /tmp/l2_report.md ]; then
+            COMMENT_BODY=$(cat /tmp/l2_report.md | jq -Rs .)
+            curl -X POST \
+              -H "Authorization: token ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github.v3+json" \
+              https://api.github.com/repos/${{ github.repository }}/issues/${{ inputs.pr_number }}/comments \
+              -d "{\"body\": ${COMMENT_BODY}}"
+          fi
+
+      # Upload test results as artifacts
+      - name: Upload L2 Test Results as Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l2-test-results
+          path: ${{ github.workspace }}/artifacts/*.xml
+          retention-days: 30
 
       - name: Clean the workspace post-run
         if: always()

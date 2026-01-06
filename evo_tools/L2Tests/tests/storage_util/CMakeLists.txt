@@ -129,6 +129,8 @@ errno_t memset_s(void *dest, rsize_t dmax, int ch, rsize_t count);
     include(src.mk)
 	
     set(MOCK_FILES
+	    # L2 testing: Include only external dependency mocks
+	    # storage_util source files are compiled directly (see src.mk)
 	    ${MOCK_FILE_OFFSET}/core_4_0/core_4_0CommonMock.cpp
 		${MOCK_FILE_OFFSET}/core_4_0/Client_CfgCommonMock.cpp
 		${MOCK_FILE_OFFSET}/AppEngine/AppEngineClientdefMock.cpp

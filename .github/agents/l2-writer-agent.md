@@ -147,20 +147,95 @@ protected:
 
 ### 1.5 Test Case Naming
 
-**Format:** `<APIFunction>_<TestScenario>`
+**Format:** `<positive|negative>_<APIFunction>_<TestScenario>`
+
+**Naming Convention:**
+- **positive_** prefix: Tests that validate successful execution paths, valid inputs, expected behavior
+- **negative_** prefix: Tests that validate error handling, invalid inputs, failure scenarios
+- No prefix: Utility tests (e.g., structure size validation) that don't fit positive/negative categories
 
 **Examples:**
 ```cpp
-TEST_F(ComponentTest, STORAGE_API_GetHDSettings_NullPointerValidation)
-TEST_F(ComponentTest, STORAGE_API_GetHDSettings_ComponentIntegration)
-TEST_F(ComponentTest, STORAGE_API_GetHDSettings_MultipleCalls)
-TEST_F(ComponentTest, STORAGE_API_GetHDSettings_DifferentStructures)
+// Negative tests (error cases)
+TEST_F(ComponentTest, negative_STORAGE_API_GetHDSettings_NullPointer)
+TEST_F(ComponentTest, negative_STORAGE_API_GetHDSettings_BackendReadError)
+TEST_F(ComponentTest, negative_STORAGE_API_GetHDSettings_NVRAMRequestFailure)
+
+// Positive tests (success cases)
+TEST_F(ComponentTest, positive_STORAGE_API_GetHDSettings_ValidNVRAMData)
+TEST_F(ComponentTest, positive_STORAGE_API_GetHDSettings_MultipleConsecutiveCalls)
+TEST_F(ComponentTest, positive_STORAGE_API_GetHDSettings_DataRetrieval)
+
+// Utility tests (no prefix)
 TEST_F(ComponentTest, STORAGE_API_GetHDSettings_StructureSize)
-TEST_F(ComponentTest, STORAGE_API_GetHDSettings_BasicExecution)
-TEST_F(ComponentTest, STORAGE_API_GetHDSettings_ReturnValueValidation)
 ```
 
-### 1.6 Build Configuration Files
+### 1.6 Mock Setup and Test Assertions Best Practices
+
+**Mock Setup Pattern:**
+- Use `EXPECT_CALL` (not `ON_CALL`) in each individual test case
+- Avoid helper functions like `SetupMocks()` in `SetUp()` method
+- Each test should explicitly define its own mock expectations for clarity and independence
+
+**Example (CORRECT):**
+```cpp
+TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_ValidNVRAMData)
+{
+    /* Arrange - Define mocks in the test itself */
+    EXPECT_CALL(*_core_4_0_mock, APIRequestNVRAM(_)).WillOnce(Return(OK));
+    EXPECT_CALL(*_core_4_0_mock, APIGetNVRAMSize(_)).WillOnce(Return(OK));
+    EXPECT_CALL(*_core_4_0_mock, APIReadNVRAM(_, _, _)).WillOnce(Return(OK));
+    
+    NVRAM_HD_SETTINGS settings;
+    memset(&settings, 0, sizeof(settings));
+    
+    /* Act */
+    STATUS ret = STORAGE_API_GetHDSettings(&settings);
+    
+    /* Assert - Use specific expected value */
+    EXPECT_EQ(ret, OK);
+}
+```
+
+**Example (INCORRECT - Avoid):**
+```cpp
+// DON'T DO THIS: SetUp() with ON_CALL
+void SetUp() override {
+    ON_CALL(*_core_4_0_mock, APIRequestNVRAM(_)).WillByDefault(Return(OK));
+    // ... more ON_CALLs
+}
+```
+
+**Test Assertion Best Practices:**
+1. **Use EXPECT_EQ with specific expected values** (not EXPECT_NE or multiple OR conditions)
+2. **Compare against exact return codes**, not against each other
+3. **Each assertion should validate a single expected outcome**
+
+**Examples (CORRECT):**
+```cpp
+// Good: Specific expected value
+EXPECT_EQ(ret, ILLEGAL_PARAMETER);
+EXPECT_EQ(ret, ERROR);
+EXPECT_EQ(ret, OK);
+
+// Good: Compare each against expected value
+EXPECT_EQ(ret1, OK);
+EXPECT_EQ(ret2, OK);
+```
+
+**Examples (INCORRECT - Avoid):**
+```cpp
+// Bad: Multiple OR conditions
+EXPECT_TRUE(ret == OK || ret == ERROR || ret == EMPTY);
+
+// Bad: Using EXPECT_NE
+EXPECT_NE(ret, OK);  // Should use EXPECT_EQ(ret, ERROR)
+
+// Bad: Comparing results against each other
+EXPECT_EQ(ret1, ret2);  // Should compare each against expected value
+```
+
+### 1.7 Build Configuration Files
 
 L2 tests require proper build configuration:
 
@@ -169,26 +244,59 @@ L2 tests require proper build configuration:
 **defines.mk:** Feature flags and compilation options
 **CMakeLists.txt:** May include runtime header generation for stubs
 
-### 1.7 Test Documentation
+**Critical Build Rules:**
+1. **NEVER check in build folders** - Add to .gitignore: `evo_tools/L2Tests/tests/<component>/build/`
+2. **Do NOT include component's own mock** in CMakeLists.txt when compiling real source files (causes multiple definition errors)
+3. **Include all component source files** in src.mk for true L2 component-level testing
+4. **Mock only external dependencies** (Core APIs, HAL, other components) in CMakeLists.txt
+
+**Example CMakeLists.txt (storage_util):**
+```cmake
+# CORRECT: Only external dependency mocks
+set(MOCK_FILES
+    ${MOCK_BASE}/core_4_0/core_4_0CommonMock.cpp
+    ${MOCK_BASE}/core_4_0/Client_CfgCommonMock.cpp
+    ${MOCK_BASE}/AppEngine/AppEngineClientdefMock.cpp
+)
+# Do NOT include: ${MOCK_BASE}/storage_util/storage_utilCommonMock.cpp
+```
+
+### 1.8 Component-Specific Considerations
+
+**NVRAM Initialization:**
+- Initialize NVRAM memory with `0xFF` (not `0x00`) to simulate real STB behavior
+- Example: `memset(g_test_nvram_memory, 0xFF, TEST_NVRAM_SIZE);`
+
+**Header Dependencies:**
+- Component headers may have complex project-specific dependencies
+- Define missing constants/types in test file before including component headers if needed
+- Example: Define `EPGE_*` constants, `XPROGHANDLE` typedef if not available in test environment
+
+### 1.9 Test Documentation
 
 **Header Description (Required):**
 Each test must have a comment block with:
-- Test case number
-- Test description
+- Test case number (sequential)
+- Test name/description
 - Purpose of the test
 - Expected result
+
+**Comment Format:**
+- Use C-style comments (`/* */`) for test case headers
+- Use inline comments (`/* Arrange */`, `/* Act */`, `/* Assert */`) for test structure
+- Number test cases sequentially (1, 2, 3, ...)
 
 **Example:**
 ```cpp
 /*
  * Test Case Number: 1
- * Test: STORAGE_API_GetHDSettings with NULL pointer (API-level validation)
+ * Test: negative_STORAGE_API_GetHDSettings_NullPointer
  * Description: Verify that function returns ILLEGAL_PARAMETER when
  *              NULL pointer is passed as parameter. This tests the API
- *              parameter validation layer before NVRAM access.
- * Expected Result: Function returns ILLEGAL_PARAMETER without attempting NVRAM access
+ *              parameter validation layer before attempting NVRAM access.
+ * Expected Result: Function returns ILLEGAL_PARAMETER without crash
  */
-TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_NullPointerValidation)
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_NullPointer)
 {
     /* Act */
     STATUS ret = STORAGE_API_GetHDSettings(NULL);
@@ -500,22 +608,48 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 - include.mk has all necessary paths
 - defines.mk has required feature flags
 - CMakeLists.txt runtime header generation (if needed)
-- .gitignore for runtime-generated headers
+- .gitignore for build folders (CRITICAL: NEVER check in build folders)
+- CMakeLists.txt must NOT include component's own mock when compiling real source files
 
 ### Feedback Structure
 
-- **Critical**: Must fix (missing integration tests, incorrect build config, mock misuse)
-- **Important**: Should fix (incomplete coverage, style issues, missing documentation)
+- **Critical**: Must fix (missing integration tests, incorrect build config, mock misuse, build folder checked in)
+- **Important**: Should fix (incomplete coverage, style issues, missing documentation, wrong test naming)
 - **Minor**: Nice-to-have (clarity, additional test scenarios)
 - **Question**: Needs clarification
 
 ### Common Issues
 
-**Test:** Mocking internals, missing src.mk files, wrong scope (unit vs component), missing integration paths
+**Test:** 
+- Mocking internals instead of external dependencies only
+- Missing src.mk files or incomplete source file list
+- Wrong scope (unit vs component testing)
+- Missing integration paths documentation
+- Using ON_CALL in SetUp() instead of EXPECT_CALL in each test
+- Wrong test naming (missing positive_/negative_ prefix)
+- Using EXPECT_NE or multiple OR conditions instead of EXPECT_EQ with specific values
+- Comparing test results against each other instead of against expected values
 
-**Documentation:** Count mismatches, RST errors, missing sections/updates, wrong locations, not emphasizing component integration
+**Documentation:** 
+- Count mismatches (test count doesn't match actual TEST_F count)
+- RST errors or incorrect table widths
+- Missing sections/updates in L2_testcases_summary.rst
+- Wrong file locations for detailed docs
+- Not emphasizing component integration
+- Missing numbered test case comments
 
-**Code Style:** Lines >80 chars, wrong indentation, C++ comments in C code
+**Build System:**
+- **CRITICAL**: Build folder checked into repository (must be in .gitignore)
+- Including component's own mock file in CMakeLists.txt (causes multiple definition errors)
+- Not including all component source files in src.mk
+- Wrong NVRAM initialization (using 0x00 instead of 0xFF)
+- Missing header dependencies or constant definitions
+
+**Code Style:** 
+- Lines >80 chars
+- Wrong indentation (should be 4 spaces)
+- C++ comments (`//`) in C code (should use `/* */`)
+- Inconsistent comment style
 
 ## 4. Quick Reference
 
@@ -524,5 +658,18 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 - View L2_testcases_summary.rst before changes
 - Update Component Summary Table at top
 - Test component integration (API → implementation → backend)
-- Mock only external dependencies
+- Mock only external dependencies (NOT internal component functions)
 - Update L2components.md for workflow execution
+
+**Critical Build Rules:**
+- **NEVER check in build folders** - Always add to .gitignore
+- Do NOT include component's own mock in CMakeLists.txt
+- Include ALL component source files in src.mk
+- Initialize NVRAM with 0xFF (not 0x00)
+
+**Test Best Practices:**
+- Use `positive_` / `negative_` prefixes in test names
+- Use EXPECT_CALL in each test (not ON_CALL in SetUp)
+- Use EXPECT_EQ with specific expected values (not EXPECT_NE or OR conditions)
+- Compare against expected values, not against other test results
+- Add numbered comment blocks for each test case
