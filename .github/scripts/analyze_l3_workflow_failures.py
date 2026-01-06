@@ -1507,15 +1507,21 @@ def generate_project_target_daily_chart(target_daily_data: Dict,
             bar_width = 0.35 / num_targets  # Smaller bars for better readability
             
             # Color palette for targets (cycling if more targets than colors)
+            # Define base color palette - 8 distinct colors
+            BASE_COLOR_PALETTE = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f']
+            
+            # Use distinct colors for pass bars, darker shades for fail sections
             target_colors_pass = []
             target_colors_fail = []
-            base_colors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f']
-            
             for i, target in enumerate(all_targets):
-                base_color = base_colors[i % len(base_colors)]
+                base_color = BASE_COLOR_PALETTE[i % len(BASE_COLOR_PALETTE)]
                 target_colors_pass.append(base_color)
-                # Darker shade for failures
-                target_colors_fail.append(base_color)
+                # Convert hex to RGB, darken it, and convert back for fail bars
+                # This creates a visually distinct darker shade of the same color
+                rgb = tuple(int(base_color[j:j+2], 16) for j in (1, 3, 5))
+                darker_rgb = tuple(int(c * 0.6) for c in rgb)  # 40% darker
+                darker_hex = '#' + ''.join(f'{c:02x}' for c in darker_rgb)
+                target_colors_fail.append(darker_hex)
             
             x_positions = list(range(len(dates)))
             
@@ -1531,23 +1537,22 @@ def generate_project_target_daily_chart(target_daily_data: Dict,
                 x_offset = target_idx * bar_width - (num_targets * bar_width / 2) + bar_width / 2
                 x_bars = [x + x_offset for x in x_positions]
                 
-                # Create stacked bars - Pass at bottom, Fail on top
-                bars_pass = ax.bar(x_bars, passes, bar_width * 0.9, 
-                                  label=f'{target} (Pass)' if target_idx == 0 else '',
-                                  color='#28a745', alpha=0.8)
-                _ = ax.bar(x_bars, failures, bar_width * 0.9, bottom=passes,
-                                  label=f'{target} (Fail)' if target_idx == 0 else '',
-                                  color='#dc3545', alpha=0.8)
+                # Shortened target name for legend
+                short_name = shorten_target_name(target)
+                if len(short_name) > 15:
+                    short_name = short_name[:12] + '..'
                 
-                # Add target name label on first bar for identification
-                if passes[0] > 0 or failures[0] > 0:
-                    total_first = passes[0] + failures[0]
-                    # Shortened target name for label
-                    short_name = target.split('_')[-1] if '_' in target else target
-                    if len(short_name) > 10:
-                        short_name = short_name[:8] + '..'
-                    ax.text(x_bars[0], total_first, short_name,
-                           ha='center', va='bottom', fontsize=7, rotation=90)
+                # Use unique color for each target for better identification
+                target_color_pass = target_colors_pass[target_idx]
+                target_color_fail = target_colors_fail[target_idx]
+                
+                # Create stacked bars - Pass at bottom (lighter), Fail on top (darker)
+                # Only add pass bars to legend, as the color already identifies the target
+                bars_pass = ax.bar(x_bars, passes, bar_width * 0.9, 
+                                  label=f'{short_name}',
+                                  color=target_color_pass, alpha=0.8, edgecolor='white', linewidth=0.3)
+                _ = ax.bar(x_bars, failures, bar_width * 0.9, bottom=passes,
+                                  color=target_color_fail, alpha=0.95, edgecolor='black', linewidth=0.3)
             
             # Format x-axis
             ax.set_xticks(x_positions)
@@ -1559,13 +1564,12 @@ def generate_project_target_daily_chart(target_daily_data: Dict,
             ax.set_title(f'{project} - Target Daily Summary (All Targets, 10 Days)', 
                         fontsize=13, fontweight='bold')
             
-            # Create custom legend
-            from matplotlib.patches import Patch
-            legend_elements = [
-                Patch(facecolor='#28a745', alpha=0.8, label='Pass'),
-                Patch(facecolor='#dc3545', alpha=0.8, label='Fail')
-            ]
-            ax.legend(handles=legend_elements, loc='upper right', fontsize=10)
+            # Create legend with target names - each target has unique color
+            # Note: Lighter shade represents Pass counts, darker shade represents Fail counts
+            ax.text(0.5, 0.98, 'Color Scheme: Lighter shade = Pass  |  Darker shade = Fail', 
+                   transform=ax.transAxes, ha='center', va='top', fontsize=9, 
+                   style='italic', bbox=dict(boxstyle='round,pad=0.5', facecolor='lightyellow', alpha=0.8))
+            ax.legend(title='Targets', loc='upper left', fontsize=8, ncol=2, framealpha=0.9)
             ax.grid(True, alpha=0.3, axis='y')
             
             # Add period info
@@ -1949,8 +1953,8 @@ def generate_target_summary_bar_chart(project_daily_passes: Dict[str, Dict[str, 
                                       save_to_file: str = None,
                                       title: str = "Target Summary - Test Counts by Target") -> Optional[str]:
     """
-    Generate stacked bar charts showing pass/fail test counts for each TARGET grouped by PROJECT.
-    Creates ONE GRAPH PER PROJECT where each bar represents one target with its test counts.
+    Generate a SINGLE stacked bar chart showing pass/fail test counts for ALL TARGETS across ALL PROJECTS.
+    All projects are consolidated into ONE PNG file with targets grouped by project.
     
     Args:
         project_daily_passes: Dictionary mapping project -> date -> pass_count
@@ -1958,12 +1962,12 @@ def generate_target_summary_bar_chart(project_daily_passes: Dict[str, Dict[str, 
         test_analysis: Test analysis dictionary to get target names per project
         start_date: Start date of the period (YYYY-MM-DD)
         end_date: End date of the period (YYYY-MM-DD)
-        save_to_file: Optional file path to save the graph images (will be used as base name)
-        title: Base chart title
+        save_to_file: Optional file path to save the graph image (single PNG file)
+        title: Chart title
     
     Returns:
-        Filename of the first saved graph, or None if matplotlib is not available or no graphs were generated.
-        Multiple files are created with naming pattern: {base}_{project}.png
+        Filename of the saved graph, or None if matplotlib is not available or no graph was generated.
+        Single PNG file containing all projects and their targets.
     """
     if not MATPLOTLIB_AVAILABLE:
         print("Warning: matplotlib not available, skipping target summary chart generation", file=sys.stderr)
@@ -2049,114 +2053,129 @@ def generate_target_summary_bar_chart(project_daily_passes: Dict[str, Dict[str, 
             print("Warning: No target data available for chart", file=sys.stderr)
             return None
         
-        # Create ONE GRAPH PER PROJECT with all targets for that project
-        saved_files = []
+        # Create ONE SINGLE CONSOLIDATED GRAPH with all projects and their targets
+        # Collect all targets across all projects with project labels
+        all_target_data = []  # List of (project, target, passes, failures) tuples
         
-        # Process each project separately
         for project in sorted(project_target_data.keys()):
             project_targets = project_target_data[project]
             
-            if not project_targets:
-                continue
-            
-            # Collect targets for this project
-            project_target_list = []  # List of (target, passes, failures) tuples
             for target_name, counts in project_targets.items():
                 total = counts['passes'] + counts['failures']
                 if total > 0:  # Only include targets with data
-                    project_target_list.append((target_name, counts['passes'], counts['failures']))
-            
-            if not project_target_list:
-                print(f"Warning: No target data for project {project}", file=sys.stderr)
-                continue
-            
-            # Sort targets by total test count (descending) for better visualization
-            project_target_list.sort(key=lambda x: x[1] + x[2], reverse=True)
-            
-            # Create a figure for this project
-            num_targets = len(project_target_list)
-            fig, ax = plt.subplots(figsize=(max(TARGET_MIN_FIGURE_WIDTH, num_targets * TARGET_BAR_WIDTH_MULTIPLIER), 8))
-            
-            # Prepare data for stacked bars
-            target_labels = []
-            passes_data = []
-            failures_data = []
-            
-            for target, passes, failures in project_target_list:
-                # Use shortened target name for better readability
-                short_target = shorten_target_name(target)
-                target_labels.append(short_target)
-                passes_data.append(passes)
-                failures_data.append(failures)
-            
-            totals_data = [passes_data[i] + failures_data[i] for i in range(num_targets)]
-            
-            # Set up bar positions
-            x = range(num_targets)
-            width = 0.6  # Bar width
-            
-            # Create stacked bars - Pass at bottom (green), Fail on top (red)
-            bars_pass = ax.bar(x, passes_data, width, label='Pass', color='#28a745', edgecolor='white', linewidth=0.5)
-            _ = ax.bar(x, failures_data, width, bottom=passes_data, label='Fail', color='#dc3545', edgecolor='white', linewidth=0.5)
-            
-            # Add value labels on bars
-            # Total count on top of bar (only for larger bars to avoid clutter)
-            for i in x:
-                total = totals_data[i]
-                if total > 10:  # Only show total for bars with enough height
-                    ax.text(i, total, f'{total}',
-                           ha='center', va='bottom', fontsize=7, fontweight='bold')
-            
-            # Pass count in the pass section (green) - only for visible bars
-            for i, bar in enumerate(bars_pass):
-                height = bar.get_height()
-                if height > 5:  # Only show if bar is tall enough
-                    ax.text(bar.get_x() + bar.get_width()/2., height/2,
-                           f'{int(height)}',
-                           ha='center', va='center', fontsize=7, color='white', fontweight='bold')
-            
-            # Fail count in the fail section (red) - only for visible bars
-            for i in x:
-                fail_count = failures_data[i]
-                pass_count = passes_data[i]
-                if fail_count > 3:  # Only show if fail count is significant
-                    # Position text in the middle of the fail section
-                    y_position = pass_count + (fail_count / 2)
-                    ax.text(i, y_position, f'{fail_count}',
-                           ha='center', va='center', fontsize=7, color='white', fontweight='bold')
-            
-            # Format x-axis with target names
-            ax.set_xticks(x)
-            ax.set_xticklabels(target_labels, rotation=45, ha='right', fontsize=8)
-            
-            # Labels and title with project name
-            ax.set_xlabel('Target', fontsize=12, fontweight='bold')
-            ax.set_ylabel('Test Count', fontsize=12, fontweight='bold')
-            ax.set_title(f'{project} - Target Summary (Pass/Fail by Target)', fontsize=14, fontweight='bold')
-            ax.legend(loc='upper right', fontsize=11)
-            ax.grid(True, alpha=0.3, axis='y')
-            
-            # Add analysis period info
-            period_text = f"Analysis Period: {start_date} to {end_date}"
-            fig.text(0.5, 0.02, period_text, ha='center', fontsize=10, style='italic')
-            
-            # Tight layout
-            plt.tight_layout(rect=[0, 0.05, 1, 1])
-            
-            # Save to file with project-specific name
-            if save_to_file:
-                # Create project-specific filename: {base}_{sanitized_project}.png
-                base_name, ext = os.path.splitext(save_to_file)
-                safe_project_name = sanitize_filename_component(project)
-                project_file = f"{base_name}_{safe_project_name}.png"
-                plt.savefig(project_file, format='png', dpi=100, bbox_inches='tight')
-                print(f"  → Saved Target Summary bar chart for {project} to: {project_file}", file=sys.stderr)
-                saved_files.append(project_file)
-            
-            plt.close(fig)
+                    all_target_data.append((project, target_name, counts['passes'], counts['failures']))
         
-        # Return the first saved file (or None if no files were saved)
-        return saved_files[0] if saved_files else None
+        if not all_target_data:
+            print("Warning: No target data to display in chart", file=sys.stderr)
+            return None
+        
+        # Sort by project first, then by total test count within project (descending)
+        all_target_data.sort(key=lambda x: (x[0], -(x[2] + x[3])))
+        
+        # Calculate figure size based on total number of targets
+        num_targets = len(all_target_data)
+        fig_width = max(16, num_targets * 0.5)  # Wider figure to accommodate all targets
+        fig, ax = plt.subplots(figsize=(fig_width, 10))
+        
+        # Prepare data for stacked bars
+        target_labels = []
+        passes_data = []
+        failures_data = []
+        project_boundaries = []  # Track where each project section ends
+        
+        current_project = None
+        for idx, (project, target, passes, failures) in enumerate(all_target_data):
+            # Track project boundaries for visual separators
+            if current_project != project:
+                if current_project is not None:
+                    project_boundaries.append(idx - 0.5)
+                current_project = project
+            
+            # Create label with project prefix for clarity, with length limit
+            short_target = shorten_target_name(target)
+            # Use abbreviated project name for label brevity
+            project_abbr = project[:4] if len(project) > 4 else project
+            label = f"{project_abbr}: {short_target}"
+            
+            # Further truncate if combined label is still too long (max 25 chars)
+            if len(label) > 25:
+                # Keep project prefix and shorten target further
+                max_target_len = 25 - len(project_abbr) - 2  # 2 for ": "
+                if len(short_target) > max_target_len:
+                    short_target = short_target[:max_target_len-2] + '..'
+                label = f"{project_abbr}: {short_target}"
+            
+            target_labels.append(label)
+            passes_data.append(passes)
+            failures_data.append(failures)
+        
+        totals_data = [passes_data[i] + failures_data[i] for i in range(num_targets)]
+        
+        # Set up bar positions
+        x = range(num_targets)
+        width = 0.7  # Bar width
+        
+        # Create stacked bars - Pass at bottom (green), Fail on top (red)
+        bars_pass = ax.bar(x, passes_data, width, label='Pass', color='#28a745', edgecolor='white', linewidth=0.5)
+        _ = ax.bar(x, failures_data, width, bottom=passes_data, label='Fail', color='#dc3545', edgecolor='white', linewidth=0.5)
+        
+        # Add value labels on bars (only for significant values to avoid clutter)
+        # Total count on top of bar
+        for i in x:
+            total = totals_data[i]
+            if total > 10:  # Only show total for bars with enough height
+                ax.text(i, total, f'{total}',
+                       ha='center', va='bottom', fontsize=6, fontweight='bold')
+        
+        # Pass count in the pass section (green) - only for visible bars
+        for i, bar in enumerate(bars_pass):
+            height = bar.get_height()
+            if height > 8:  # Only show if bar is tall enough
+                ax.text(bar.get_x() + bar.get_width()/2., height/2,
+                       f'{int(height)}',
+                       ha='center', va='center', fontsize=6, color='white', fontweight='bold')
+        
+        # Fail count in the fail section (red) - only for visible bars
+        for i in x:
+            fail_count = failures_data[i]
+            pass_count = passes_data[i]
+            if fail_count > 5:  # Only show if fail count is significant
+                # Position text in the middle of the fail section
+                y_position = pass_count + (fail_count / 2)
+                ax.text(i, y_position, f'{fail_count}',
+                       ha='center', va='center', fontsize=6, color='white', fontweight='bold')
+        
+        # Add vertical separators between projects
+        for boundary in project_boundaries:
+            ax.axvline(x=boundary, color='gray', linestyle='--', linewidth=1.5, alpha=0.5)
+        
+        # Format x-axis with target names
+        ax.set_xticks(x)
+        ax.set_xticklabels(target_labels, rotation=90, ha='right', fontsize=7)
+        
+        # Labels and title
+        ax.set_xlabel('Target (grouped by Project)', fontsize=13, fontweight='bold')
+        ax.set_ylabel('Test Count', fontsize=13, fontweight='bold')
+        ax.set_title('Target Summary - All Projects (Pass/Fail by Target)', fontsize=15, fontweight='bold')
+        ax.legend(loc='upper right', fontsize=12)
+        ax.grid(True, alpha=0.3, axis='y')
+        
+        # Add analysis period info
+        period_text = f"Analysis Period: {start_date} to {end_date} | {len(project_target_data)} projects, {num_targets} targets"
+        fig.text(0.5, 0.02, period_text, ha='center', fontsize=10, style='italic')
+        
+        # Tight layout
+        plt.tight_layout(rect=[0, 0.04, 1, 1])
+        
+        # Save to single file
+        if save_to_file:
+            plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
+            print(f"  → Saved consolidated Target Summary bar chart (all projects) to: {save_to_file}", file=sys.stderr)
+            plt.close(fig)
+            return save_to_file
+        
+        plt.close(fig)
+        return None
         
     except Exception as e:
         print(f"Error generating target summary chart: {e}", file=sys.stderr)
@@ -2643,68 +2662,39 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 report_lines.append("_Graph generation failed or matplotlib not available_")
                 report_lines.append("")
         
-        # 5. Add TARGET summary bar chart (one graph per project)
+        # 5. Add TARGET summary bar chart (consolidated single image)
         if test_analysis:
             report_lines.append("### 📊 Target Summary Bar Chart")
             report_lines.append("")
-            report_lines.append("Target-wise pass/fail test counts organized by project. Each graph shows all targets for a project with color-coded stacked bars (Green=Pass, Red=Fail).")
+            report_lines.append("Target-wise pass/fail test counts for all projects consolidated into a single chart. Targets are grouped by project with color-coded stacked bars (Green=Pass, Red=Fail).")
             report_lines.append("")
             
-            # Determine the base graph file path
+            # Determine the graph file path
             if output_file:
                 # Save graph in same directory as the report
                 report_dir = os.path.dirname(output_file) or "."
                 report_basename = os.path.basename(output_file).replace('.md', '')
-                target_summary_base = f"{report_dir}/target_summary_bar_chart_{report_basename}"
+                target_summary_file = f"{report_dir}/target_summary_bar_chart_{report_basename}.png"
             else:
                 # Default to current directory
                 report_date = datetime.now().strftime('%Y%m%d')
-                target_summary_base = f"target_summary_bar_chart_{report_date}"
+                target_summary_file = f"target_summary_bar_chart_{report_date}.png"
             
-            # Generate the target summary charts (one per project)
-            # The function will create multiple files and return the first one
-            first_file = generate_target_summary_bar_chart(
+            # Generate the consolidated target summary chart (single PNG for all projects)
+            saved_file = generate_target_summary_bar_chart(
                 project_daily_passes,
                 project_daily_failures,
                 test_analysis,
                 start_date,
                 end_date,
-                save_to_file=f"{target_summary_base}.png",
+                save_to_file=target_summary_file,
                 title="Target Summary - Test Counts by Target"
             )
             
-            if first_file:
-                # Reference all generated images in markdown (one per project)
-                # The function creates files named: {base}_{sanitized_project}.png
-                pattern = f"{target_summary_base}_*.png"
-                chart_files = sorted(glob.glob(pattern))
-                
-                if chart_files:
-                    for chart_file in chart_files:
-                        # Extract project name from filename - robust extraction
-                        # Filename format: {base}_{sanitized_project}.png
-                        basename = os.path.basename(chart_file)
-                        base_filename = os.path.basename(target_summary_base)
-                        
-                        # Use splitext for proper extension handling
-                        name_without_ext, ext = os.path.splitext(basename)
-                        
-                        if name_without_ext.startswith(base_filename + "_"):
-                            # Extract everything after base_filename and underscore
-                            project_name = name_without_ext[len(base_filename)+1:]
-                        else:
-                            # Fallback: if pattern doesn't match, use whole filename without extension
-                            # This handles edge cases where base filename might not match expected pattern
-                            project_name = name_without_ext
-                        
-                        report_lines.append(f"#### {project_name}")
-                        report_lines.append("")
-                        report_lines.append(f"![{project_name} Target Summary]({os.path.basename(chart_file)})")
-                        report_lines.append("")
-                else:
-                    # Fallback: just show the first file
-                    report_lines.append(f"![Target Summary Bar Chart]({os.path.basename(first_file)})")
-                    report_lines.append("")
+            if saved_file:
+                # Reference the single consolidated image in markdown
+                report_lines.append(f"![Target Summary Bar Chart (All Projects)]({os.path.basename(saved_file)})")
+                report_lines.append("")
             else:
                 report_lines.append("_Graph generation failed or matplotlib not available_")
                 report_lines.append("")
