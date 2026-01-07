@@ -620,6 +620,19 @@ jobs:
           import os
           import sys
           import io
+          from collections import defaultdict
+
+          # Try to import matplotlib for visual heatmap generation
+          try:
+              import matplotlib
+              matplotlib.use('Agg')  # Use non-interactive backend
+              import matplotlib.pyplot as plt
+              import matplotlib.patches as mpatches
+              import numpy as np
+              MATPLOTLIB_AVAILABLE = True
+          except ImportError:
+              MATPLOTLIB_AVAILABLE = False
+              print("Warning: matplotlib not available, visual heatmap will not be generated", file=sys.stderr)
 
           def parse_test_csv(filepath):
               """
@@ -661,6 +674,204 @@ jobs:
               
               return pd.DataFrame(all_tests)
 
+          def generate_heatmap(combined_df, output_file='test_enablement_heatmap.png'):
+              """
+              Generate a visual heatmap showing test enablement across targets.
+              """
+              if not MATPLOTLIB_AVAILABLE:
+                  return None
+              
+              try:
+                  # Create pivot table
+                  summary_pivot = combined_df.pivot_table(
+                      index=['Suite', 'Test'],
+                      columns='Target',
+                      values='Status',
+                      aggfunc='first'
+                  ).fillna('❓')
+                  
+                  # Convert status symbols to numeric values for coloring
+                  status_map = {'✅': 1, '❌': 0, '❓': -1}
+                  numeric_data = summary_pivot.replace(status_map).fillna(-1)
+                  
+                  # Calculate figure size based on data dimensions
+                  num_tests = len(summary_pivot)
+                  num_targets = len(summary_pivot.columns)
+                  fig_width = max(12, num_targets * 1.5)
+                  fig_height = max(8, num_tests * 0.3)
+                  
+                  # Create figure and axis
+                  fig, ax = plt.subplots(figsize=(fig_width, fig_height))
+                  
+                  # Create custom colormap: green for enabled, red for disabled, gray for unknown
+                  colors = ['#d32f2f', '#888888', '#43a047']  # Red, Gray, Green
+                  cmap = matplotlib.colors.ListedColormap(colors)
+                  bounds = [-1.5, -0.5, 0.5, 1.5]
+                  norm = matplotlib.colors.BoundaryNorm(bounds, cmap.N)
+                  
+                  # Create heatmap
+                  im = ax.imshow(numeric_data.values, aspect='auto', cmap=cmap, norm=norm)
+                  
+                  # Set ticks and labels
+                  ax.set_xticks(np.arange(num_targets))
+                  ax.set_yticks(np.arange(num_tests))
+                  ax.set_xticklabels(summary_pivot.columns, rotation=45, ha='right')
+                  
+                  # Create y-axis labels with suite and test names
+                  # Truncate long names to prevent overlap (max 40 chars per line)
+                  def truncate_label(text, max_len=40):
+                      return text if len(text) <= max_len else text[:max_len-3] + '...'
+                  
+                  y_labels = [f"{truncate_label(suite)}\n{truncate_label(test)}" for suite, test in summary_pivot.index]
+                  ax.set_yticklabels(y_labels, fontsize=8)
+                  
+                  # Add grid
+                  ax.set_xticks(np.arange(num_targets + 1) - 0.5, minor=True)
+                  ax.set_yticks(np.arange(num_tests + 1) - 0.5, minor=True)
+                  ax.grid(which='minor', color='white', linestyle='-', linewidth=2)
+                  
+                  # Add status symbols in each cell
+                  for i in range(num_tests):
+                      for j in range(num_targets):
+                          ax.text(j, i, summary_pivot.iloc[i, j],
+                                       ha="center", va="center", color="white", fontsize=10, weight='bold')
+                  
+                  # Add title and labels
+                  ax.set_title('Test Enablement Matrix - Status per Target', fontsize=16, pad=20, weight='bold')
+                  ax.set_xlabel('Target', fontsize=12, weight='bold')
+                  ax.set_ylabel('Test Suite / Test Name', fontsize=12, weight='bold')
+                  
+                  # Add legend
+                  legend_elements = [
+                      mpatches.Patch(facecolor='#43a047', label='Enabled ✅'),
+                      mpatches.Patch(facecolor='#d32f2f', label='Disabled ❌'),
+                      mpatches.Patch(facecolor='#888888', label='Unknown ❓')
+                  ]
+                  ax.legend(handles=legend_elements, loc='upper right', bbox_to_anchor=(1.15, 1))
+                  
+                  # Adjust layout to prevent label cutoff
+                  plt.tight_layout()
+                  
+                  # Save figure
+                  plt.savefig(output_file, dpi=150, bbox_inches='tight')
+                  plt.close()
+                  
+                  print(f"Generated heatmap: {output_file}")
+                  return output_file
+                  
+              except Exception as e:
+                  print(f"Error generating heatmap: {e}", file=sys.stderr)
+                  return None
+
+          def generate_summary_stats(combined_df):
+              """
+              Generate summary statistics for test enablement.
+              """
+              stats = {}
+              
+              # Overall statistics
+              total_tests = len(combined_df[['Suite', 'Test']].drop_duplicates())
+              stats['total_unique_tests'] = total_tests
+              
+              # Per-target statistics
+              target_stats = {}
+              for target in combined_df['Target'].unique():
+                  target_data = combined_df[combined_df['Target'] == target]
+                  enabled = len(target_data[target_data['Status'] == '✅'])
+                  disabled = len(target_data[target_data['Status'] == '❌'])
+                  total = enabled + disabled
+                  
+                  target_stats[target] = {
+                      'enabled': enabled,
+                      'disabled': disabled,
+                      'total': total,
+                      'enabled_pct': round(enabled / total * 100, 1) if total > 0 else 0
+                  }
+              
+              stats['targets'] = target_stats
+              
+              # Per-suite statistics
+              suite_stats = {}
+              for suite in combined_df['Suite'].unique():
+                  suite_data = combined_df[combined_df['Suite'] == suite]
+                  unique_tests = len(suite_data[['Test']].drop_duplicates())
+                  suite_stats[suite] = {'test_count': unique_tests}
+              
+              stats['suites'] = suite_stats
+              
+              return stats
+
+          def write_enhanced_summary(combined_df, summary_file, heatmap_file=None):
+              """
+              Write enhanced summary with statistics and visualizations.
+              """
+              summary_file.write("\n\n---\n\n")
+              summary_file.write("## 🔬 Test Enablement Matrix\n\n")
+              
+              # Calculate summary statistics
+              stats = generate_summary_stats(combined_df)
+              
+              # Write overview section
+              summary_file.write("### 📊 Overview\n\n")
+              summary_file.write(f"**Total Unique Tests:** {stats['total_unique_tests']}\n\n")
+              summary_file.write(f"**Test Suites:** {len(stats['suites'])}\n\n")
+              summary_file.write(f"**Targets:** {len(stats['targets'])}\n\n")
+              
+              # Write target summary statistics
+              summary_file.write("### 🎯 Target Summary\n\n")
+              summary_file.write("| Target | Enabled | Disabled | Total | Enablement % |\n")
+              summary_file.write("|--------|---------|----------|-------|-------------|\n")
+              
+              for target, target_data in sorted(stats['targets'].items()):
+                  summary_file.write(
+                      f"| {target} | "
+                      f"{target_data['enabled']} ✅ | "
+                      f"{target_data['disabled']} ❌ | "
+                      f"{target_data['total']} | "
+                      f"{target_data['enabled_pct']}% |\n"
+                  )
+              summary_file.write("\n")
+              
+              # Write suite summary
+              summary_file.write("### 📚 Suite Summary\n\n")
+              summary_file.write("| Test Suite | Number of Tests |\n")
+              summary_file.write("|------------|----------------|\n")
+              
+              for suite, suite_data in sorted(stats['suites'].items()):
+                  summary_file.write(f"| {suite} | {suite_data['test_count']} |\n")
+              summary_file.write("\n")
+              
+              # Add heatmap if available
+              if heatmap_file and os.path.exists(heatmap_file):
+                  summary_file.write("### 🗺️ Visual Heatmap\n\n")
+                  summary_file.write(f"![Test Enablement Heatmap]({heatmap_file})\n\n")
+                  summary_file.write("*Color Legend: 🟢 Green = Enabled, 🔴 Red = Disabled, ⚫ Gray = Unknown*\n\n")
+              
+              # Write detailed matrix grouped by suite
+              summary_file.write("### 📋 Detailed Matrix by Suite\n\n")
+              
+              # Group tests by suite
+              suites = combined_df['Suite'].unique()
+              
+              for suite in sorted(suites):
+                  suite_data = combined_df[combined_df['Suite'] == suite]
+                  
+                  # Create pivot for this suite
+                  suite_pivot = suite_data.pivot_table(
+                      index='Test',
+                      columns='Target',
+                      values='Status',
+                      aggfunc='first'
+                  ).fillna('❓')
+                  
+                  summary_file.write(f"<details>\n")
+                  summary_file.write(f"<summary><b>{suite}</b> ({len(suite_pivot)} tests)</summary>\n\n")
+                  summary_file.write(suite_pivot.to_markdown())
+                  summary_file.write("\n\n</details>\n\n")
+              
+              summary_file.write("\n")
+              summary_file.write("*Legend: ✅ = Enabled, ❌ = Disabled, ❓ = Unknown*\n\n")
+
           # --- Main script ---
           base_path = os.path.join(os.environ['NFS_PATH'], "summaries", "TestSuiteDetails")
           csv_pattern = os.path.join(base_path, "test_list_*.csv")
@@ -687,25 +898,15 @@ jobs:
                   print("Could not read data from any CSV file.", file=sys.stderr)
               else:
                   combined_df = pd.concat(all_data, ignore_index=True)
-
-                  summary_pivot = combined_df.pivot_table(
-                      index=['Suite', 'Test'],
-                      columns='Target',
-                      values='Status',
-                      aggfunc='first'
-                  ).fillna('❓')
-
-                  summary_pivot.sort_index(level=['Suite', 'Test'], inplace=True)
-                  markdown_table = summary_pivot.to_markdown()
-
+                  
+                  # Generate visual heatmap
+                  heatmap_file = generate_heatmap(combined_df)
+                  
+                  # Write enhanced summary
                   with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary_file:
-                      summary_file.write("\n\n---\n\n")
-                      summary_file.write("### 🔬 Test Enablement Matrix\n\n")
-                      summary_file.write("This table shows which tests are enabled (✅) or disabled (❌) for each target.\n\n")
-                      summary_file.write(markdown_table)
-                      summary_file.write("\n")
+                      write_enhanced_summary(combined_df, summary_file, heatmap_file)
 
-                  print("Successfully generated and appended the test enablement summary table.")
+                  print("Successfully generated enhanced test enablement summary.")
           EOF
         env:
           NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
