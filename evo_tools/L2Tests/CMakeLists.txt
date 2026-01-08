@@ -30,6 +30,9 @@ cmake_minimum_required(VERSION 3.8)
    message("Current source directory IS: ${CMAKE_CURRENT_SOURCE_DIR}")
 
    set(BASEDIR ${CMAKE_CURRENT_SOURCE_DIR}/headers)
+   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fprofile-arcs -ftest-coverage")
+   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")
+   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fprofile-arcs -ftest-coverage")
    set(EMPTY_HEADERS_DIRS
         ${BASEDIR}
         ${BASEDIR}/projects/
@@ -68,3 +71,5 @@ cmake_minimum_required(VERSION 3.8)
 # Now include subdirectory of docs and tests for matched "COMPONENT" string value.
     message("${COMPONENT} build is in progress...")
     add_subdirectory(tests/${COMPONENT})
+# No Need to generate html from rst file.
+#    add_subdirectory(docs)

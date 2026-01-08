@@ -118,21 +118,59 @@ jobs:
               fi
           done
 
+      # Generate GCOV coverage reports
+      - name: Generate GCOV Coverage Reports
+        if: always()
+        run: |
+          set -e
+          TEST_DIR="${{ github.workspace }}/code/evo_middleware/evo_tools/L2Tests/"
+          
+          # Check if build directory exists
+          if [ ! -d "$TEST_DIR/build" ]; then
+              echo "::warning:: Build directory not found, skipping coverage generation"
+              exit 0
+          fi
+          
+          # Run GCOV collection and reporting scripts directly (similar to L1)
+          echo "Generating GCOV coverage reports..."
+          bash "$TEST_DIR/utils/scripts/gcov_collect_and_report.sh"
+          bash "$TEST_DIR/utils/scripts/Consolidated_Script_Final.sh"
+          
+          # Create directory for coverage summary
+          mkdir -p "${{ github.workspace }}/artifacts/coverage"
+          
+          # Copy coverage HTML reports if they exist
+          if [ -d "$TEST_DIR/utils/comp_wise_html" ]; then
+              cp -r "$TEST_DIR/utils/comp_wise_html" "${{ github.workspace }}/artifacts/coverage/" || true
+          fi
+          
+          # Copy Consolidated_Final.csv if it exists
+          if [ -f "$TEST_DIR/utils/Consolidated_Final.csv" ]; then
+              cp "$TEST_DIR/utils/Consolidated_Final.csv" "${{ github.workspace }}/artifacts/coverage/" || true
+          fi
+          
+          echo "Coverage report generation complete"
+
       # Generate and display L2 test summary
       - name: Generate L2 Component Summary Table
         id: generate-summary
         if: always()
         run: |
           ARTIFACT_DIR="${{ github.workspace }}/artifacts"
+          COVERAGE_CSV="${{ github.workspace }}/code/evo_middleware/evo_tools/L2Tests/utils/Consolidated_Final.csv"
           
-          TABLE_HTML="<h3>📊 L2 Component-wise Test Summary</h3><table><thead><tr><th>Component</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Total</th><th>Status</th></tr></thead><tbody>"
-          TABLE_MD="### 📊 L2 Component-wise Test Summary\n\n| Component | Passed | Failed | Skipped | Total | Status |\n|-----------|--------|--------|---------|-------|--------|\n"
+          TABLE_HTML="<h3>📊 L2 Component-wise Test Summary</h3><table><thead><tr><th>Component</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Total</th><th>Total Lines</th><th>Covered Lines</th><th>Coverage %</th><th>Total Functions</th><th>Covered Functions</th><th>Functions Coverage %</th><th>Status</th></tr></thead><tbody>"
+          TABLE_MD="### 📊 L2 Component-wise Test Summary\n\n| Component | Passed | Failed | Skipped | Total | Total Lines | Covered Lines | Coverage % | Total Functions | Covered Functions | Functions Coverage % | Status |\n|-----------|--------|--------|---------|-------|-------------|---------------|------------|-----------------|-------------------|----------------------|--------|\n"
           
           # Initialize totals
           total_passed=0
           total_failed=0
           total_skipped=0
           total_tests=0
+          total_loc_sum=0
+          total_lines_covered_sum=0
+          total_functions_sum=0
+          total_functions_covered_sum=0
           
           if [ -d "$ARTIFACT_DIR" ] && [ "$(ls -A $ARTIFACT_DIR/*.xml 2>/dev/null)" ]; then
             for xml_file in ${ARTIFACT_DIR}/*.xml; do
@@ -148,6 +186,57 @@ jobs:
               total_skipped=$((total_skipped + skipped))
               total_tests=$((total_tests + total))
               
+              # Get coverage data from CSV file
+              total_lines="N/A"
+              covered_lines="N/A"
+              coverage_pct="N/A"
+              total_functions="N/A"
+              covered_functions="N/A"
+              functions_coverage_pct="N/A"
+              
+              if [[ -f "$COVERAGE_CSV" ]]; then
+                # CSV format: Component, Total Lines (Code+Comment), Total C/C++ Code Lines, Total Functions, Covered Functions, Total Lines Covered, L2 Test Coverage %, Functions Coverage %
+                # We want: Total C/C++ Code Lines (column 3), Total Functions (column 4), Covered Functions (column 5), Total Lines Covered (column 6), L2 Test Coverage % (column 7), Functions Coverage % (column 8)
+                match_line=$(awk -F',' -v comp_lc="$(echo "$component" | tr '[:upper:]' '[:lower:]')" 'NR > 1 && tolower($1) == comp_lc {print $0}' "$COVERAGE_CSV")
+                if [[ -n "$match_line" ]]; then
+                  # Extract columns
+                  total_lines=$(echo "$match_line" | awk -F',' '{print $3}' | tr -d ' ')
+                  total_functions=$(echo "$match_line" | awk -F',' '{print $4}' | tr -d ' ')
+                  covered_functions=$(echo "$match_line" | awk -F',' '{print $5}' | tr -d ' ')
+                  covered_lines=$(echo "$match_line" | awk -F',' '{print $6}' | tr -d ' ')
+                  coverage_pct_raw=$(echo "$match_line" | awk -F',' '{print $7}' | tr -d ' ')
+                  functions_coverage_pct_raw=$(echo "$match_line" | awk -F',' '{print $8}' | tr -d ' ')
+                  
+                  # Format line coverage percentage
+                  if [[ "$coverage_pct_raw" =~ ^[0-9.]+$ ]]; then
+                    coverage_pct=$(printf "%.1f%%" "$coverage_pct_raw")
+                  else
+                    coverage_pct="$coverage_pct_raw"
+                  fi
+                  
+                  # Format functions coverage percentage
+                  if [[ "$functions_coverage_pct_raw" =~ ^[0-9.]+$ ]]; then
+                    functions_coverage_pct=$(printf "%.1f%%" "$functions_coverage_pct_raw")
+                  else
+                    functions_coverage_pct="$functions_coverage_pct_raw"
+                  fi
+                  
+                  # Accumulate coverage totals (only if numeric)
+                  if [[ "$total_lines" =~ ^[0-9]+$ ]]; then
+                    total_loc_sum=$((total_loc_sum + total_lines))
+                  fi
+                  if [[ "$covered_lines" =~ ^[0-9]+$ ]]; then
+                    total_lines_covered_sum=$((total_lines_covered_sum + covered_lines))
+                  fi
+                  if [[ "$total_functions" =~ ^[0-9]+$ ]]; then
+                    total_functions_sum=$((total_functions_sum + total_functions))
+                  fi
+                  if [[ "$covered_functions" =~ ^[0-9]+$ ]]; then
+                    total_functions_covered_sum=$((total_functions_covered_sum + covered_functions))
+                  fi
+                fi
+              fi
+              
               # Determine status
               if [ $failed -gt 0 ]; then
                 status="❌ Failed"
@@ -160,16 +249,27 @@ jobs:
                 status_emoji="⚠️"
               fi
               
-              TABLE_HTML+="<tr><td>$component</td><td>$passed</td><td>$failed</td><td>$skipped</td><td>$total</td><td>$status</td></tr>"
-              TABLE_MD+="| $component | $passed | $failed | $skipped | $total | $status_emoji |\n"
+              TABLE_HTML+="<tr><td>$component</td><td>$passed</td><td>$failed</td><td>$skipped</td><td>$total</td><td>$total_lines</td><td>$covered_lines</td><td>$coverage_pct</td><td>$total_functions</td><td>$covered_functions</td><td>$functions_coverage_pct</td><td>$status</td></tr>"
+              TABLE_MD+="| $component | $passed | $failed | $skipped | $total | $total_lines | $covered_lines | $coverage_pct | $total_functions | $covered_functions | $functions_coverage_pct | $status_emoji |\n"
             done
           else
-            TABLE_HTML+="<tr><td colspan='6' style='text-align: center;'>No test results found</td></tr>"
-            TABLE_MD+="| No test results found | - | - | - | - | - |\n"
+            TABLE_HTML+="<tr><td colspan='12' style='text-align: center;'>No test results found</td></tr>"
+            TABLE_MD+="| No test results found | - | - | - | - | - | - | - | - | - | - | - |\n"
+          fi
+          
+          # Calculate overall coverage percentages
+          overall_coverage_pct="-"
+          if [ $total_loc_sum -gt 0 ]; then
+            overall_coverage_pct=$(awk "BEGIN {printf \"%.1f%%\", ($total_lines_covered_sum / $total_loc_sum) * 100}")
+          fi
+          
+          overall_functions_coverage_pct="-"
+          if [ $total_functions_sum -gt 0 ]; then
+            overall_functions_coverage_pct=$(awk "BEGIN {printf \"%.1f%%\", ($total_functions_covered_sum / $total_functions_sum) * 100}")
           fi
           
           # Add Total row
-          TABLE_HTML+="<tr style='font-weight: bold; background-color: #f0f0f0;'><td>Total</td><td>$total_passed</td><td>$total_failed</td><td>$total_skipped</td><td>$total_tests</td><td>"
+          TABLE_HTML+="<tr style='font-weight: bold; background-color: #f0f0f0;'><td>Total</td><td>$total_passed</td><td>$total_failed</td><td>$total_skipped</td><td>$total_tests</td><td>$total_loc_sum</td><td>$total_lines_covered_sum</td><td>$overall_coverage_pct</td><td>$total_functions_sum</td><td>$total_functions_covered_sum</td><td>$overall_functions_coverage_pct</td><td>"
           if [ $total_failed -gt 0 ]; then
             TABLE_HTML+="❌ Failed"
             total_status="❌"
@@ -181,9 +281,16 @@ jobs:
             total_status="⚠️"
           fi
           TABLE_HTML+="</td></tr>"
-          TABLE_MD+="| **Total** | **$total_passed** | **$total_failed** | **$total_skipped** | **$total_tests** | **$total_status** |\n"
+          TABLE_MD+="| **Total** | **$total_passed** | **$total_failed** | **$total_skipped** | **$total_tests** | **$total_loc_sum** | **$total_lines_covered_sum** | **$overall_coverage_pct** | **$total_functions_sum** | **$total_functions_covered_sum** | **$overall_functions_coverage_pct** | **$total_status** |\n"
           
           TABLE_HTML+="</tbody></table>"
+          
+          # Add coverage report link if coverage data exists
+          if [[ -f "$COVERAGE_CSV" ]]; then
+            COVERAGE_LINK="\n\n📈 **[View Detailed Coverage Report](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}#artifacts)** - Download the \`l2-coverage-reports\` artifact and open \`comp_wise_html/coverage_summary.html\` for detailed code coverage analysis."
+            TABLE_HTML+="<p style='margin-top: 10px;'>📈 <strong><a href='https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}#artifacts'>View Detailed Coverage Report</a></strong> - Download the <code>l2-coverage-reports</code> artifact and open <code>comp_wise_html/coverage_summary.html</code> for detailed code coverage analysis.</p>"
+            TABLE_MD+="$COVERAGE_LINK"
+          fi
           
           echo -e "$TABLE_HTML" >> $GITHUB_STEP_SUMMARY
           echo -e "$TABLE_MD" > /tmp/l2_report.md
@@ -209,6 +316,15 @@ jobs:
         with:
           name: l2-test-results
           path: ${{ github.workspace }}/artifacts/*.xml
+          retention-days: 30
+
+      # Upload GCOV coverage reports as artifacts
+      - name: Upload L2 Coverage Reports as Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l2-coverage-reports
+          path: ${{ github.workspace }}/artifacts/coverage/
           retention-days: 30
 
       - name: Clean the workspace post-run

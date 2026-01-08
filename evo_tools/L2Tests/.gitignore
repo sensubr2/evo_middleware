@@ -1,0 +1,10 @@
+build/
+utils/consolidated_gcda/
+utils/comp_wise_html/
+utils/Consolidated_Final.csv
+utils/html_extract_data.csv
+utils/Component-wise_Coverage_Summary.html
+tests/*/Consolidated_Data.csv
+*.gcda
+*.gcno
+*.gcov

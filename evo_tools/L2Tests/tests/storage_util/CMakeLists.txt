@@ -31,6 +31,9 @@ cmake_minimum_required(VERSION 3.8)
 
    set(CMAKE_C_STANDARD 99)
    set(CMAKE_CXX_STANDARD 14)
+   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fprofile-arcs -ftest-coverage")
+   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")
+   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fprofile-arcs -ftest-coverage")
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
    set(SRC_FILE_OFFSET ../../../../../../evo_middleware/engine)
@@ -153,6 +156,7 @@ errno_t memset_s(void *dest, rsize_t dmax, int ch, rsize_t count);
     gtest_main
     pthread
     gmock_main
-    gmock)
+    gmock
+    gcov)
 
     enable_testing()
