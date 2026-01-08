@@ -1504,7 +1504,7 @@ def generate_project_target_daily_chart(target_daily_data: Dict,
             
             # Prepare data: for each date, collect all targets' pass/fail counts
             # We'll create grouped bars by date, with one group per date containing bars for all targets
-            bar_width = 0.35 / num_targets  # Smaller bars for better readability
+            bar_width = 0.6 / num_targets  # Increased from 0.35 to 0.6 for better visibility
             
             # Color palette for targets (cycling if more targets than colors)
             # Define base color palette - 8 distinct colors
@@ -1551,8 +1551,25 @@ def generate_project_target_daily_chart(target_daily_data: Dict,
                 bars_pass = ax.bar(x_bars, passes, bar_width * 0.9, 
                                   label=f'{short_name}',
                                   color=target_color_pass, alpha=0.8, edgecolor='white', linewidth=0.3)
-                _ = ax.bar(x_bars, failures, bar_width * 0.9, bottom=passes,
+                bars_fail = ax.bar(x_bars, failures, bar_width * 0.9, bottom=passes,
                                   color=target_color_fail, alpha=0.95, edgecolor='black', linewidth=0.3)
+                
+                # Add pass/fail count labels on top of bars
+                for i, (x_bar, pass_count, fail_count) in enumerate(zip(x_bars, passes, failures)):
+                    total = pass_count + fail_count
+                    if total > 0:  # Only add labels if there are tests
+                        # Position label on top of the bar
+                        y_position = total
+                        # Format label: "P:X\nF:Y" (multiline) or "P:X" if no failures
+                        if fail_count > 0:
+                            label_text = f"P:{pass_count}\nF:{fail_count}"
+                        else:
+                            label_text = f"P:{pass_count}"
+                        # Add text label with white background for better visibility
+                        ax.text(x_bar, y_position, label_text, 
+                               ha='center', va='bottom', fontsize=7, fontweight='bold',
+                               bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
+                                        edgecolor='gray', alpha=0.8, linewidth=0.5))
             
             # Format x-axis
             ax.set_xticks(x_positions)
