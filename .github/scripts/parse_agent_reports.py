@@ -344,8 +344,8 @@ def parse_l3_failure_report():
         else:
             print("Info: No Failure Type bar chart PNG file found in artifacts", file=sys.stderr)
         
-        # 4. Look for Project Summary bar chart PNG file
-        png_files = list(Path('agent_reports/l3_report').glob('**/project_summary_bar_chart_*.png'))
+        # 4. Look for Project Summary line chart PNG file
+        png_files = list(Path('agent_reports/l3_report').glob('**/project_summary_line_chart_*.png'))
         if png_files:
             # Use the most recent PNG file
             # Pre-compute stat to avoid multiple stat() calls during max() comparison
@@ -357,19 +357,19 @@ def parse_l3_failure_report():
                     img_base64 = base64.b64encode(img_data).decode('utf-8')
                 
                 # Embed the image inline in HTML
-                html += '<h4>Project Summary Bar Chart:</h4>'
+                html += '<h4>Project Summary Line Chart:</h4>'
                 html += '<div style="margin: 20px 0; text-align: center;">'
                 html += (
                     f'<img src="data:image/png;base64,{img_base64}" '
-                    'alt="Project Summary Bar Chart" '
+                    'alt="Project Summary Line Chart" '
                     'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
                 )
                 html += '</div>'
-                print(f"Successfully embedded Project Summary bar chart from {png_file.name}", file=sys.stderr)
+                print(f"Successfully embedded Project Summary line chart from {png_file.name}", file=sys.stderr)
             except Exception as e:
-                print(f"Warning: Failed to embed Project Summary bar chart: {e}", file=sys.stderr)
+                print(f"Warning: Failed to embed Project Summary line chart: {e}", file=sys.stderr)
         else:
-            print("Info: No Project Summary bar chart PNG file found in artifacts", file=sys.stderr)
+            print("Info: No Project Summary line chart PNG file found in artifacts", file=sys.stderr)
         
         # 5. Look for Target Summary bar chart PNG files (one per project)
         target_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_summary_bar_chart_*.png'))
@@ -476,6 +476,53 @@ def parse_l3_failure_report():
                 print(f"Debug: Total PNG files found: {len(all_png_files)}", file=sys.stderr)
             except Exception as e:
                 print(f"Debug: Failed to list PNG files: {e}", file=sys.stderr)
+        
+        # 7. Look for Target Pass Count Line Chart PNG files (one per project) - NEW
+        target_pass_count_png_files = list(Path('agent_reports/l3_report').glob('**/target_pass_count_line_chart_*.png'))
+        print(f"Debug: Searching for Target Pass Count Line charts with pattern: '**/target_pass_count_line_chart_*.png'", file=sys.stderr)
+        print(f"Debug: Found {len(target_pass_count_png_files)} target_pass_count_line_chart PNG files", file=sys.stderr)
+        if target_pass_count_png_files:
+            print(f"Debug: Target Pass Count Line Chart files found: {[f.name for f in target_pass_count_png_files]}", file=sys.stderr)
+            try:
+                # Sort files by name for consistent ordering
+                target_pass_count_png_files.sort(key=lambda p: p.name)
+                
+                html += '<h4>Target Pass Count Trend Line Charts:</h4>'
+                html += '<p>Daily pass count trends for all targets in each project. Each line chart shows one line per target displaying pass counts only (no fail data).</p>'
+                
+                # Embed all target pass count line charts (one per project)
+                for target_pass_count_png_file in target_pass_count_png_files:
+                    # Extract project name from filename using helper function
+                    project_name = extract_project_name_from_chart_filename(
+                        target_pass_count_png_file.stem, 'target_pass_count_line_chart'
+                    )
+                    
+                    print(f"Debug: Processing {target_pass_count_png_file.name} for project {project_name}", file=sys.stderr)
+                    
+                    # Read PNG file and encode as base64 for inline embedding
+                    with open(target_pass_count_png_file, 'rb') as img_file:
+                        img_data = img_file.read()
+                        img_base64 = base64.b64encode(img_data).decode('utf-8')
+                    
+                    print(f"Debug: Successfully encoded {len(img_data)} bytes as base64 ({len(img_base64)} chars)", file=sys.stderr)
+                    
+                    # Embed the image inline in HTML with project-specific heading
+                    html += f'<h5 style="margin-top: 20px;">{project_name}</h5>'
+                    html += '<div style="margin: 20px 0; text-align: center;">'
+                    html += (
+                        f'<img src="data:image/png;base64,{img_base64}" '
+                        f'alt="{project_name} Target Pass Count Trend Line Chart" '
+                        'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                    )
+                    html += '</div>'
+                
+                print(f"✅ Successfully embedded {len(target_pass_count_png_files)} Target Pass Count Line charts", file=sys.stderr)
+            except Exception as e:
+                print(f"❌ Warning: Failed to embed Target Pass Count Line charts: {e}", file=sys.stderr)
+                import traceback
+                traceback.print_exc(file=sys.stderr)
+        else:
+            print("⚠️ Info: No Target Pass Count Line Chart PNG files found in artifacts", file=sys.stderr)
         
         
         html += '</div>'

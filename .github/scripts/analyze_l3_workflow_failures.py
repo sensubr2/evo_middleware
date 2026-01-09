@@ -1217,9 +1217,9 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
                                        title: str = "Project Summary - Pass/Fail by Day",
                                        latest_only: bool = True) -> Optional[str]:
     """
-    Generate a stacked bar chart showing pass/fail counts for each project over time using matplotlib.
-    Each bar represents total tests with Pass (green) at bottom and Fail (red) stacked on top.
-    Shows Total, Pass, and Fail counts on each bar.
+    Generate a line chart showing pass/fail counts for each project over time using matplotlib.
+    Each line represents Total, Pass, and Fail trends over the analysis period.
+    Shows Total (blue solid), Pass (green dashed), and Fail (red dotted) lines with data point labels.
     
     Args:
         project_daily_passes: Dictionary mapping project -> date -> pass_count
@@ -1234,11 +1234,11 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
         Filename of the saved graph, or None if matplotlib is not available
     """
     if not MATPLOTLIB_AVAILABLE:
-        print("Warning: matplotlib not available, skipping bar chart generation", file=sys.stderr)
+        print("Warning: matplotlib not available, skipping line chart generation", file=sys.stderr)
         return None
     
     if not project_daily_passes and not project_daily_failures:
-        print("Warning: No data available for bar chart", file=sys.stderr)
+        print("Warning: No data available for line chart", file=sys.stderr)
         return None
     
     # Get all unique projects
@@ -1369,39 +1369,42 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
             # Calculate total for each day
             totals_data = [passes_data[i] + failures_data[i] for i in range(len(dates))]
             
-            # Set up bar positions
+            # Set up x positions for line plot
             x = range(len(dates))
-            width = 0.35  # Smaller bars for better readability
             
-            # Create stacked bars - Pass at bottom, Fail on top
-            bars_pass = ax.bar(x, passes_data, width, label='Pass', color='#28a745')
-            _ = ax.bar(x, failures_data, width, bottom=passes_data, label='Fail', color='#dc3545')
+            # Create line plots - Total, Pass, and Fail (all solid lines)
+            ax.plot(x, totals_data, marker='o', linewidth=2.5, markersize=7, 
+                   label='Total', color='#007bff', linestyle='-')
+            ax.plot(x, passes_data, marker='s', linewidth=2.5, markersize=6, 
+                   label='Pass', color='#28a745', linestyle='-')
+            ax.plot(x, failures_data, marker='^', linewidth=2.5, markersize=6, 
+                   label='Fail', color='#dc3545', linestyle='-')
             
-            # Add value labels on bars
-            # Total count on top of bar
+            # Add value labels on data points for Total
             for i in x:
                 total = totals_data[i]
                 if total > 0:
-                    ax.text(i, total, f'Total: {total}',
-                           ha='center', va='bottom', fontsize=8, fontweight='bold')
+                    ax.text(i, total, f'{total}',
+                           ha='center', va='bottom', fontsize=10, fontweight='bold',
+                           bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor='#007bff', alpha=0.7))
             
-            # Pass count in the pass section (green)
-            for i, bar in enumerate(bars_pass):
-                height = bar.get_height()
-                if height > 0:
-                    ax.text(bar.get_x() + bar.get_width()/2., height/2,
-                           f'{int(height)}',
-                           ha='center', va='center', fontsize=7, color='white', fontweight='bold')
+            # Add value labels on data points for Pass (offset to avoid overlap)
+            for i in x:
+                pass_count = passes_data[i]
+                if pass_count > 0:
+                    # Offset label slightly to the left to avoid overlap with Total
+                    ax.text(i - 0.15, pass_count, f'{pass_count}',
+                           ha='center', va='center', fontsize=9, color='#28a745', fontweight='bold',
+                           bbox=dict(boxstyle='round,pad=0.2', facecolor='white', edgecolor='#28a745', alpha=0.6))
             
-            # Fail count in the fail section (red)
+            # Add value labels on data points for Fail (offset to avoid overlap)
             for i in x:
                 fail_count = failures_data[i]
-                pass_count = passes_data[i]
                 if fail_count > 0:
-                    # Position text in the middle of the fail section
-                    y_position = pass_count + (fail_count / 2)
-                    ax.text(i, y_position, f'{fail_count}',
-                           ha='center', va='center', fontsize=7, color='white', fontweight='bold')
+                    # Offset label slightly to the right to avoid overlap
+                    ax.text(i + 0.15, fail_count, f'{fail_count}',
+                           ha='center', va='center', fontsize=9, color='#dc3545', fontweight='bold',
+                           bbox=dict(boxstyle='round,pad=0.2', facecolor='white', edgecolor='#dc3545', alpha=0.6))
             
             # Format x-axis
             ax.set_xticks(x)
@@ -1410,9 +1413,9 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
             # Labels and title
             ax.set_xlabel('Date (MM-DD)', fontsize=10, fontweight='bold')
             ax.set_ylabel('Test Count', fontsize=10, fontweight='bold')
-            ax.set_title(f'{project} - Daily Test Results (Stacked)', fontsize=12, fontweight='bold')
-            ax.legend(loc='upper right', fontsize=9)
-            ax.grid(True, alpha=0.3, axis='y')
+            ax.set_title(f'{project} - Daily Test Results (Line Graph)', fontsize=12, fontweight='bold')
+            ax.legend(loc='upper left', fontsize=9)
+            ax.grid(True, alpha=0.3, axis='both', linestyle='--')
         
         # Main title
         fig.suptitle(title, fontsize=14, fontweight='bold', y=0.995)
@@ -1423,7 +1426,7 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
         # Save to file
         if save_to_file:
             plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
-            print(f"  → Saved Project Summary bar chart to: {save_to_file}", file=sys.stderr)
+            print(f"  → Saved Project Summary line chart to: {save_to_file}", file=sys.stderr)
         
         plt.close(fig)
         
@@ -1612,6 +1615,148 @@ def generate_project_target_daily_chart(target_daily_data: Dict,
         
     except Exception as e:
         print(f"Error generating target daily chart: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        return None
+
+
+def generate_target_pass_count_line_chart(target_daily_data: Dict, 
+                                          start_date: str, 
+                                          end_date: str,
+                                          save_to_file: str = None) -> Optional[str]:
+    """
+    Generate line charts showing pass count trends for each target per project.
+    Creates ONE GRAPH PER PROJECT where:
+    - X-axis: Dates
+    - Y-axis: Pass count
+    - One line per target showing daily pass counts
+    - All lines are solid format with different colors and markers
+    
+    Args:
+        target_daily_data: Dictionary mapping project -> target -> date -> {passes, failures}
+        start_date: Start date of the period (YYYY-MM-DD)
+        end_date: End date of the period (YYYY-MM-DD)
+        save_to_file: Optional file path to save the graph images (will be used as base name)
+    
+    Returns:
+        Filename of the first saved graph, or None if matplotlib is not available
+        Multiple files are created with naming pattern: {base}_{project}.png
+    """
+    if not MATPLOTLIB_AVAILABLE:
+        print("Warning: matplotlib not available, skipping target pass count line chart generation", file=sys.stderr)
+        return None
+    
+    if not target_daily_data:
+        print("Warning: No target daily data available for pass count line chart", file=sys.stderr)
+        return None
+    
+    try:
+        # Generate all dates in range
+        start = datetime.strptime(start_date, "%Y-%m-%d")
+        end = datetime.strptime(end_date, "%Y-%m-%d")
+        dates = []
+        current = start
+        while current <= end:
+            dates.append(current)
+            current += timedelta(days=1)
+        
+        date_strings = [d.strftime("%Y-%m-%d") for d in dates]
+        
+        saved_files = []
+        
+        # Define color palette and marker styles for targets
+        COLOR_PALETTE = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', 
+                        '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf']
+        MARKER_STYLES = ['o', 's', '^', 'D', 'v', '<', '>', 'p', '*', 'h']
+        
+        # Create one graph per project
+        for project in sorted(target_daily_data.keys()):
+            if project == "Unknown":
+                continue
+                
+            targets_data = target_daily_data[project]
+            if not targets_data:
+                continue
+            
+            # Get all targets for this project
+            all_targets = sorted(targets_data.keys())
+            num_targets = len(all_targets)
+            
+            if num_targets == 0:
+                continue
+            
+            # Create figure
+            fig_height = max(8, num_targets * 0.5)
+            fig, ax = plt.subplots(figsize=(14, fig_height))
+            
+            x_positions = list(range(len(dates)))
+            
+            # Plot line for each target
+            for target_idx, target in enumerate(all_targets):
+                target_data = targets_data[target]
+                
+                # Collect pass data for this target across all dates
+                passes = [target_data.get(date_str, {}).get('passes', 0) for date_str in date_strings]
+                
+                # Get color and marker for this target
+                color = COLOR_PALETTE[target_idx % len(COLOR_PALETTE)]
+                marker = MARKER_STYLES[target_idx % len(MARKER_STYLES)]
+                
+                # Shortened target name for legend
+                short_name = shorten_target_name(target)
+                if len(short_name) > 20:
+                    short_name = short_name[:17] + '...'
+                
+                # Plot line with markers
+                ax.plot(x_positions, passes, marker=marker, linewidth=2.5, markersize=7,
+                       label=short_name, color=color, linestyle='-', alpha=0.9)
+                
+                # Add value labels on data points with background boxes
+                for i, pass_count in enumerate(passes):
+                    if pass_count > 0:  # Only label non-zero values
+                        ax.text(x_positions[i], pass_count, f'{pass_count}',
+                               ha='center', va='bottom', fontsize=9, fontweight='bold',
+                               color=color,
+                               bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
+                                       edgecolor=color, alpha=0.7, linewidth=1.5))
+            
+            # Format x-axis
+            ax.set_xticks(x_positions)
+            ax.set_xticklabels([d.strftime('%m-%d') for d in dates], rotation=45, ha='right')
+            
+            # Labels and title
+            ax.set_xlabel('Date (MM-DD)', fontsize=11, fontweight='bold')
+            ax.set_ylabel('Pass Count', fontsize=11, fontweight='bold')
+            ax.set_title(f'{project} - Target Pass Count Trends (Line Graph)', 
+                        fontsize=13, fontweight='bold')
+            
+            # Create legend with target names
+            ax.legend(title='Targets', loc='upper left', fontsize=9, ncol=2, framealpha=0.9)
+            ax.grid(True, alpha=0.3, axis='both', linestyle='--')
+            
+            # Add period info
+            period_text = f"Analysis Period: {start_date} to {end_date} | {num_targets} targets | Pass Counts Only"
+            fig.text(0.5, 0.02, period_text, ha='center', fontsize=9, style='italic')
+            
+            # Tight layout
+            plt.tight_layout(rect=[0, 0.05, 1, 1])
+            
+            # Save to file with sanitized project name
+            if save_to_file:
+                base_name, ext = os.path.splitext(save_to_file)
+                safe_project_name = sanitize_filename_component(project)
+                project_file = f"{base_name}_{safe_project_name}.png"
+                plt.savefig(project_file, format='png', dpi=100, bbox_inches='tight')
+                print(f"  → Saved Target Pass Count line chart for {project} to: {project_file}", file=sys.stderr)
+                saved_files.append(project_file)
+            
+            plt.close(fig)
+        
+        # Return the first saved file (or None if no files were saved)
+        return saved_files[0] if saved_files else None
+        
+    except Exception as e:
+        print(f"Error generating target pass count line chart: {e}", file=sys.stderr)
         import traceback
         traceback.print_exc()
         return None
@@ -2530,7 +2675,7 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         # 1. Test Failure Ranking Chart (moved from later)
         # 2. Target-wise Failure Type Analysis Bar Chart (moved from later)
         # 3. Failure Type Analysis Bar Chart (moved from later)
-        # 4. Project Summary Bar Chart
+        # 4. Project Summary Line Chart
         # 5. Target Summary Bar Chart (moved from later)
         
         # 1. Add test failure ranking chart (test-wise highest failure count to lowest)
@@ -2644,9 +2789,9 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         project_daily_passes = analysis.get("project_daily_passes", {})
         project_daily_failures = analysis.get("project_daily_failures", {})
         if project_daily_passes or project_daily_failures:
-            report_lines.append("### 📊 Project Summary Bar Chart")
+            report_lines.append("### 📊 Project Summary Line Chart")
             report_lines.append("")
-            report_lines.append("Daily pass/fail counts by project with color-coded bars (Green=Pass, Red=Fail).")
+            report_lines.append("Daily pass/fail trends by project with line graphs (Blue=Total, Green=Pass, Red=Fail).")
             report_lines.append("")
             
             # Determine the graph file path
@@ -2654,11 +2799,11 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 # Save graph in same directory as the report
                 report_dir = os.path.dirname(output_file) or "."
                 report_basename = os.path.basename(output_file).replace('.md', '')
-                graph_file = f"{report_dir}/project_summary_bar_chart_{report_basename}.png"
+                graph_file = f"{report_dir}/project_summary_line_chart_{report_basename}.png"
             else:
                 # Default to current directory
                 report_date = datetime.now().strftime('%Y%m%d')
-                graph_file = f"project_summary_bar_chart_{report_date}.png"
+                graph_file = f"project_summary_line_chart_{report_date}.png"
             
             # Generate the chart
             saved_file = generate_project_summary_bar_chart(
@@ -2668,12 +2813,12 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 end_date,
                 save_to_file=graph_file,
                 title="Project Summary - Pass/Fail",
-                latest_only=True  # Use only latest run data per project
+                latest_only=False  # Show all days data for all projects
             )
             
             if saved_file:
                 # Reference the image in markdown
-                report_lines.append(f"![Project Summary Bar Chart]({os.path.basename(saved_file)})")
+                report_lines.append(f"![Project Summary Line Chart]({os.path.basename(saved_file)})")
                 report_lines.append("")
             else:
                 report_lines.append("_Graph generation failed or matplotlib not available_")
@@ -2770,6 +2915,63 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 else:
                     # Fallback: just show the first file
                     report_lines.append(f"![Target Daily Summary]({os.path.basename(first_file)})")
+                    report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # Add Target Pass Count Line Charts (NEW: one line per target showing pass counts only)
+        if target_daily_data:
+            report_lines.append("### 📊 Target Pass Count Trend Line Charts")
+            report_lines.append("")
+            report_lines.append("Daily pass count trends for all targets in each project over the analysis period.")
+            report_lines.append("Each project has its own line chart showing one line per target with pass counts only.")
+            report_lines.append("")
+            
+            # Determine the graph file path base
+            if output_file:
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                target_pass_line_base = f"{report_dir}/target_pass_count_line_chart_{report_basename}"
+            else:
+                report_date = datetime.now().strftime('%Y%m%d')
+                target_pass_line_base = f"target_pass_count_line_chart_{report_date}"
+            
+            # Generate the charts (one per project)
+            first_pass_file = generate_target_pass_count_line_chart(
+                target_daily_data,
+                start_date,
+                end_date,
+                save_to_file=f"{target_pass_line_base}.png"
+            )
+            
+            if first_pass_file:
+                # Reference all generated images in markdown (one per project)
+                pattern = f"{target_pass_line_base}_*.png"
+                chart_files = sorted(glob.glob(pattern))
+                
+                if chart_files:
+                    for chart_file in chart_files:
+                        # Extract project name from filename
+                        basename = os.path.basename(chart_file)
+                        base_filename = os.path.basename(target_pass_line_base)
+                        
+                        # Use splitext for proper extension handling
+                        name_without_ext, ext = os.path.splitext(basename)
+                        
+                        if name_without_ext.startswith(base_filename + "_"):
+                            # Extract project name
+                            project_name = name_without_ext[len(base_filename)+1:]
+                        else:
+                            project_name = name_without_ext
+                        
+                        report_lines.append(f"#### {project_name}")
+                        report_lines.append("")
+                        report_lines.append(f"![{project_name} Target Pass Count Trends]({os.path.basename(chart_file)})")
+                        report_lines.append("")
+                else:
+                    # Fallback: just show the first file
+                    report_lines.append(f"![Target Pass Count Trends]({os.path.basename(first_pass_file)})")
                     report_lines.append("")
             else:
                 report_lines.append("_Graph generation failed or matplotlib not available_")
