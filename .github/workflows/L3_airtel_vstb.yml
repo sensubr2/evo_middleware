@@ -391,7 +391,6 @@ jobs:
           FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
 
           sudo -u evogen mkdir -p "$FILE_PATH"
-          sudo -u evogen mkdir -p "$FILE_PATH/CI"
 
           FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
 
@@ -403,7 +402,6 @@ jobs:
             SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
           fi
           sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$SRC_DIR" .
-          sudo -u evogen cp -frv $SRC_DIR/bin/CI/*  "$FILE_PATH/CI/"
 
       - name: Test ${{ matrix.name }}
         working-directory: ${{ matrix.name }}
