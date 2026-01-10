@@ -1,0 +1,124 @@
+name: Artifact Cleanup
+
+# This workflow automatically cleans up old GitHub Actions artifacts
+# to save storage costs. It deletes artifacts older than 21 days.
+
+on:
+  schedule:
+    # Run daily at 2:00 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  cleanup-artifacts:
+    name: Delete Old Artifacts
+    runs-on:
+      group: CICD
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Delete artifacts older than 21 days
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            
+            // Calculate cutoff date (21 days ago)
+            const cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() - 21);
+            
+            console.log(`Deleting artifacts older than: ${cutoffDate.toISOString()}`);
+            console.log('');
+            
+            let page = 1;
+            let totalDeleted = 0;
+            let totalSize = 0;
+            const perPage = 100;
+            
+            while (true) {
+              // Fetch artifacts
+              const { data: artifacts } = await github.rest.actions.listArtifactsForRepo({
+                owner,
+                repo,
+                per_page: perPage,
+                page: page
+              });
+              
+              if (artifacts.artifacts.length === 0) {
+                break;
+              }
+              
+              // Process each artifact
+              for (const artifact of artifacts.artifacts) {
+                const createdAt = new Date(artifact.created_at);
+                
+                if (createdAt < cutoffDate) {
+                  console.log(`Deleting artifact: ${artifact.name} (ID: ${artifact.id})`);
+                  console.log(`  Created: ${artifact.created_at}`);
+                  console.log(`  Size: ${(artifact.size_in_bytes / 1024 / 1024).toFixed(2)} MB`);
+                  
+                  try {
+                    await github.rest.actions.deleteArtifact({
+                      owner,
+                      repo,
+                      artifact_id: artifact.id
+                    });
+                    
+                    totalDeleted++;
+                    totalSize += artifact.size_in_bytes;
+                    console.log('  ✓ Deleted successfully');
+                  } catch (error) {
+                    console.log(`  ✗ Failed to delete: ${error.message}`);
+                  }
+                  console.log('');
+                }
+              }
+              
+              page++;
+            }
+            
+            // Summary
+            const totalSizeMB = (totalSize / 1024 / 1024).toFixed(2);
+            const totalSizeGB = (totalSize / 1024 / 1024 / 1024).toFixed(2);
+            
+            console.log('='.repeat(60));
+            console.log('CLEANUP SUMMARY');
+            console.log('='.repeat(60));
+            console.log(`Total artifacts deleted: ${totalDeleted}`);
+            console.log(`Total space freed: ${totalSizeMB} MB (${totalSizeGB} GB)`);
+            console.log(`Cutoff date: ${cutoffDate.toISOString()}`);
+            console.log('='.repeat(60));
+            
+            // Add to job summary
+            core.summary
+              .addHeading('Artifact Cleanup Report', 2)
+              .addRaw(`**Generated:** ${new Date().toISOString()}`, true)
+              .addEOL()
+              .addHeading('Results', 3)
+              .addList([
+                `**Artifacts deleted:** ${totalDeleted}`,
+                `**Space freed:** ${totalSizeMB} MB (${totalSizeGB} GB)`,
+                `**Cutoff date:** ${cutoffDate.toISOString()} (21 days ago)`
+              ])
+              .addEOL();
+            
+            if (totalDeleted > 0) {
+              core.summary.addRaw('✅ Successfully cleaned up old artifacts to save storage costs.', true);
+            } else {
+              core.summary.addRaw('ℹ️ No artifacts older than 21 days found.', true);
+            }
+            
+            await core.summary.write();
+      
+      - name: Report completion
+        if: always()
+        run: |
+          echo "Artifact cleanup job completed at $(date)"
+          echo "Check the job summary for detailed results"
