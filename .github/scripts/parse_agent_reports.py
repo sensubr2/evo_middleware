@@ -22,8 +22,8 @@ def extract_project_name_from_chart_filename(filename_stem, chart_prefix):
     Extract project name from chart filename.
     
     Args:
-        filename_stem: Filename without extension (e.g., 'target_summary_bar_chart_YYYYMMDD_ProjectName')
-        chart_prefix: Chart type prefix (e.g., 'target_summary_bar_chart', 'target_daily_summary')
+        filename_stem: Filename without extension (e.g., 'target_summary_line_chart_YYYYMMDD_ProjectName')
+        chart_prefix: Chart type prefix (e.g., 'target_summary_line_chart', 'target_daily_summary')
     
     Returns:
         Extracted project name
@@ -261,7 +261,7 @@ def parse_l3_failure_report():
         # 2. Target-wise Failure Type Analysis Bar Chart
         # 3. Failure Type Analysis Bar Chart
         # 4. Project Summary Bar Chart
-        # 5. Target Summary Bar Chart (one per project)
+        # 5. Target Summary Line Charts (one per project)
         # 6. Target Daily Summary Chart (one per project)
         
         # 1. Look for Test Failure Ranking chart PNG file
@@ -371,23 +371,23 @@ def parse_l3_failure_report():
         else:
             print("Info: No Project Summary line chart PNG file found in artifacts", file=sys.stderr)
         
-        # 5. Look for Target Summary bar chart PNG files (one per project)
-        target_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_summary_bar_chart_*.png'))
-        print(f"Debug: Found {len(target_summary_png_files)} target_summary_bar_chart PNG files", file=sys.stderr)
+        # 5. Look for Target Summary line chart PNG files (one per project)
+        target_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_summary_line_chart_*.png'))
+        print(f"Debug: Found {len(target_summary_png_files)} target_summary_line_chart PNG files", file=sys.stderr)
         if target_summary_png_files:
             print(f"Debug: Files found: {[f.name for f in target_summary_png_files]}", file=sys.stderr)
             try:
                 # Sort files by name for consistent ordering
                 target_summary_png_files.sort(key=lambda p: p.name)
                 
-                html += '<h4>Target Summary Bar Chart:</h4>'
-                html += '<p>Target-wise pass/fail test counts organized by project. Each graph shows all targets for a project with color-coded stacked bars (Green=Pass, Red=Fail).</p>'
+                html += '<h4>Target Summary Line Charts:</h4>'
+                html += '<p>Daily test count trends for each project showing Total, Pass, and Fail counts over the analysis period. Each graph shows three lines (Blue=Total, Green=Pass, Red=Fail).</p>'
                 
                 # Embed all target summary charts (one per project)
                 for target_summary_png_file in target_summary_png_files:
                     # Extract project name from filename using helper function
                     project_name = extract_project_name_from_chart_filename(
-                        target_summary_png_file.stem, 'target_summary_bar_chart'
+                        target_summary_png_file.stem, 'target_summary_line_chart'
                     )
                     
                     print(f"Debug: Processing {target_summary_png_file.name} for project {project_name}", file=sys.stderr)
@@ -404,18 +404,18 @@ def parse_l3_failure_report():
                     html += '<div style="margin: 20px 0; text-align: center;">'
                     html += (
                         f'<img src="data:image/png;base64,{img_base64}" '
-                        f'alt="{project_name} Target Summary Bar Chart" '
+                        f'alt="{project_name} Target Summary Line Chart" '
                         'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
                     )
                     html += '</div>'
                 
-                print(f"Successfully embedded {len(target_summary_png_files)} Target Summary bar charts", file=sys.stderr)
+                print(f"Successfully embedded {len(target_summary_png_files)} Target Summary line charts", file=sys.stderr)
             except Exception as e:
-                print(f"Warning: Failed to embed Target Summary bar charts: {e}", file=sys.stderr)
+                print(f"Warning: Failed to embed Target Summary line charts: {e}", file=sys.stderr)
                 import traceback
                 traceback.print_exc(file=sys.stderr)
         else:
-            print("Info: No Target Summary bar chart PNG files found in artifacts", file=sys.stderr)
+            print("Info: No Target Summary line chart PNG files found in artifacts", file=sys.stderr)
             # Add debug info about what files ARE present
             try:
                 all_png_files = list(Path('agent_reports/l3_report').glob('**/*.png'))

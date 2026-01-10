@@ -992,7 +992,7 @@ jobs:
             project_summary_bar_chart_*.png
             failure_type_bar_chart_*.png
             test_failure_ranking_chart_*.png
-            target_summary_bar_chart_*.png
+            target_summary_line_chart_*.png
             target_failure_type_bar_chart_*.png
             target_daily_summary_*.png
             target_pass_count_line_chart_*.png
