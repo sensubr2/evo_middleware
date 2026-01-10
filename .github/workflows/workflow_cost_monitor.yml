@@ -1,0 +1,230 @@
+name: Workflow Cost Monitor
+
+# This workflow monitors GitHub Actions usage to prevent unexpected costs
+# It checks for GitHub-hosted runner usage and reports on workflow efficiency
+
+on:
+  schedule:
+    # Run weekly on Monday at 9:00 AM IST (03:30 UTC)
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  check_runner_usage:
+    name: Check for GitHub-Hosted Runners
+    runs-on:
+      group: CICD
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Scan workflows for GitHub-hosted runners
+        id: scan
+        run: |
+          echo "Scanning for GitHub-hosted runners..."
+          
+          # Create output file
+          REPORT_FILE="/tmp/runner_usage_report.md"
+          echo "# GitHub Actions Runner Usage Report" > "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          echo "**Generated:** $(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          # Find workflows using GitHub-hosted runners
+          GITHUB_HOSTED_FOUND=false
+          GITHUB_HOSTED_WORKFLOWS=""
+          
+          echo "## Runner Usage Analysis" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          # Search for ubuntu-latest, macos-latest, windows-latest
+          for pattern in "ubuntu-latest" "ubuntu-" "macos-latest" "macos-" "windows-latest" "windows-"; do
+            files=$(grep -l "runs-on.*$pattern" .github/workflows/*.yml 2>/dev/null || true)
+            if [ -n "$files" ]; then
+              GITHUB_HOSTED_FOUND=true
+              for file in $files; do
+                filename=$(basename "$file")
+                if ! echo "$GITHUB_HOSTED_WORKFLOWS" | grep -q "$filename"; then
+                  GITHUB_HOSTED_WORKFLOWS="$GITHUB_HOSTED_WORKFLOWS$filename "
+                fi
+              done
+            fi
+          done
+          
+          if [ "$GITHUB_HOSTED_FOUND" = true ]; then
+            echo "### ⚠️ GitHub-Hosted Runners Found (COSTS MONEY)" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            echo "The following workflows use GitHub-hosted runners:" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            
+            for workflow in $GITHUB_HOSTED_WORKFLOWS; do
+              echo "- **$workflow**" >> "$REPORT_FILE"
+              # Show which runners are used
+              grep -n "runs-on.*\(ubuntu\|macos\|windows\)" ".github/workflows/$workflow" | head -5 >> "$REPORT_FILE" || true
+              echo "" >> "$REPORT_FILE"
+            done
+            
+            echo "" >> "$REPORT_FILE"
+            echo "**Action Required:** These workflows should be migrated to self-hosted runners to avoid costs." >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            echo "has_github_hosted=true" >> $GITHUB_OUTPUT
+          else
+            echo "### ✅ No GitHub-Hosted Runners Detected" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            echo "All workflows are using self-hosted runners. Current cost: **\$0/month**" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            echo "has_github_hosted=false" >> $GITHUB_OUTPUT
+          fi
+          
+          # Count workflows by runner type
+          echo "### Runner Type Distribution" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          TOTAL_WORKFLOWS=$(ls -1 .github/workflows/*.yml 2>/dev/null | wc -l)
+          SELF_HOSTED_COUNT=$(grep -l "group:\|runs-on.*EngIT" .github/workflows/*.yml 2>/dev/null | wc -l)
+          
+          echo "- **Total Workflows:** $TOTAL_WORKFLOWS" >> "$REPORT_FILE"
+          echo "- **Self-Hosted Runners:** $SELF_HOSTED_COUNT (FREE)" >> "$REPORT_FILE"
+          echo "- **GitHub-Hosted Runners:** $(echo "$GITHUB_HOSTED_WORKFLOWS" | wc -w) (COSTS MONEY)" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          # List self-hosted runner groups
+          echo "### Self-Hosted Runner Groups" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          CICD_COUNT=$(grep -l "group: CICD" .github/workflows/*.yml 2>/dev/null | wc -l)
+          CICD_HW_COUNT=$(grep -l "group: CICD_HW" .github/workflows/*.yml 2>/dev/null | wc -l)
+          ENGIT_COUNT=$(grep -l "runs-on: EngIT" .github/workflows/*.yml 2>/dev/null | wc -l)
+          
+          echo "- **CICD group:** $CICD_COUNT workflows" >> "$REPORT_FILE"
+          echo "- **CICD_HW group:** $CICD_HW_COUNT workflows" >> "$REPORT_FILE"
+          echo "- **EngIT runner:** $ENGIT_COUNT workflows" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          # Add recommendations
+          echo "## Recommendations" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          if [ "$GITHUB_HOSTED_FOUND" = true ]; then
+            echo "1. **Migrate GitHub-hosted runners to self-hosted**" >> "$REPORT_FILE"
+            echo "   - Change \`runs-on: ubuntu-latest\` to \`runs-on: { group: CICD }\` or \`runs-on: EngIT\`" >> "$REPORT_FILE"
+            echo "   - Ensure self-hosted runners have required tools installed" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            echo "2. **Estimated cost savings:** \$5-20/month" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+          else
+            echo "1. **Maintain current setup** - All workflows use self-hosted runners ✓" >> "$REPORT_FILE"
+            echo "2. **Continue monitoring** - Run this workflow weekly to catch any regressions" >> "$REPORT_FILE"
+            echo "3. **Document runner infrastructure** - Ensure team knows how to maintain self-hosted runners" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+          fi
+          
+          # Save report
+          cat "$REPORT_FILE" > runner_usage_report.md
+          cat "$REPORT_FILE"
+      
+      - name: Display report in summary
+        if: always()
+        run: |
+          if [ -f runner_usage_report.md ]; then
+            cat runner_usage_report.md >> $GITHUB_STEP_SUMMARY
+          fi
+      
+      - name: Comment on PR if GitHub-hosted runners found
+        if: github.event_name == 'pull_request' && steps.scan.outputs.has_github_hosted == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = fs.readFileSync('runner_usage_report.md', 'utf8');
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## ⚠️ GitHub-Hosted Runner Usage Detected\n\n${report}\n\n---\n*This PR modifies workflows that use GitHub-hosted runners, which incur costs. Please consider using self-hosted runners instead.*`
+            });
+      
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-usage-report
+          path: runner_usage_report.md
+          retention-days: 90
+      
+      - name: Fail if GitHub-hosted runners found in PR
+        if: github.event_name == 'pull_request' && steps.scan.outputs.has_github_hosted == 'true'
+        run: |
+          echo "::error::This PR introduces or modifies workflows that use GitHub-hosted runners."
+          echo "::error::Please use self-hosted runners (group: CICD, group: CICD_HW, or runs-on: EngIT) to avoid costs."
+          exit 1
+
+  scheduled_workflows_analysis:
+    name: Analyze Scheduled Workflows
+    runs-on:
+      group: CICD
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Analyze scheduled workflows
+        run: |
+          echo "## Scheduled Workflows Analysis" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Generated:** $(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Find all workflows with schedule triggers
+          echo "### Active Scheduled Workflows" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          SCHEDULED_COUNT=0
+          for workflow in .github/workflows/*.yml; do
+            if grep -q "^[[:space:]]*schedule:" "$workflow" 2>/dev/null; then
+              # Check if it's not commented out
+              if ! grep -B1 "^[[:space:]]*schedule:" "$workflow" | grep -q "^[[:space:]]*#"; then
+                SCHEDULED_COUNT=$((SCHEDULED_COUNT + 1))
+                filename=$(basename "$workflow")
+                
+                echo "#### $filename" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                
+                # Extract cron schedule
+                cron=$(grep -A1 "^[[:space:]]*schedule:" "$workflow" | grep "cron:" | head -1 || echo "Unknown schedule")
+                echo "- **Schedule:** \`$cron\`" >> $GITHUB_STEP_SUMMARY
+                
+                # Check runner type
+                if grep -q "ubuntu-latest\|macos-latest\|windows-latest" "$workflow"; then
+                  echo "- **Runner:** ⚠️ GitHub-hosted (COSTS MONEY)" >> $GITHUB_STEP_SUMMARY
+                else
+                  echo "- **Runner:** ✓ Self-hosted (FREE)" >> $GITHUB_STEP_SUMMARY
+                fi
+                
+                echo "" >> $GITHUB_STEP_SUMMARY
+              fi
+            fi
+          done
+          
+          echo "**Total Active Scheduled Workflows:** $SCHEDULED_COUNT" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Cost estimate
+          echo "### Cost Estimate" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "With all workflows using self-hosted runners:" >> $GITHUB_STEP_SUMMARY
+          echo "- **Current Monthly Cost:** \$0" >> $GITHUB_STEP_SUMMARY
+          echo "- **Annual Cost:** \$0" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ **Excellent cost optimization!**" >> $GITHUB_STEP_SUMMARY

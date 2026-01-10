@@ -15,7 +15,8 @@ on:
 jobs:
   codeql_analysis:
     name: CodeQL Analysis
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     permissions:
       contents: read
       security-events: write
@@ -115,7 +116,8 @@ jobs:
     name: Generate and Post PR Comment
     needs: codeql_analysis
     if: always()
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     permissions:
       pull-requests: write
     
