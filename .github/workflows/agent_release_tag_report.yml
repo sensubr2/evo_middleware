@@ -36,7 +36,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release tag to use (e.g., daily-2026-01-04). Leave empty to use the latest existing daily tag. Specify a previous tag to re-trigger analysis for that release.'
+        description: 'Release tag to use (e.g., daily-2026-01-04). Leave empty to use master branch with latest changes. Specify a tag to re-trigger analysis for that specific release.'
         required: false
         type: string
       l3_test_run:
@@ -83,12 +83,17 @@ jobs:
       - name: Get or create release tag
         id: get_tag
         run: |
-          # Use input tag if provided, otherwise get the latest existing daily tag
+          # Use input tag if provided, otherwise use master for manual triggers or latest tag for scheduled runs
           if [ -n "${{ inputs.tag_name }}" ]; then
             TAG_NAME="${{ inputs.tag_name }}"
             echo "Using provided tag: $TAG_NAME"
+          elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            # For manual triggers without a tag, use master to get latest changes
+            TAG_NAME="master"
+            echo "Manual trigger without tag - using master branch"
+            echo "✅ Using master to include all latest merged changes"
           else
-            # Fetch the latest daily tag from the repository
+            # For scheduled runs, fetch the latest daily tag from the repository
             # This ensures we use an existing tag (typically from yesterday before 11 PM IST,
             # or today's tag after 11 PM IST when the tag creation workflow has run)
             echo "Fetching latest daily tag from repository..."
@@ -990,6 +995,7 @@ jobs:
             target_summary_bar_chart_*.png
             target_failure_type_bar_chart_*.png
             target_daily_summary_*.png
+            target_pass_count_line_chart_*.png
           retention-days: 7
           if-no-files-found: warn
 
@@ -1007,10 +1013,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
         with:
-          # For scheduled runs: use the tag (all changes are already merged overnight)
-          # For manual triggers: use master to get latest parse scripts
-          # This ensures manual runs can benefit from latest script fixes without waiting for next tag
-          ref: ${{ github.event_name == 'schedule' && needs.collect_workflow_info.outputs.tag_name || 'master' }}
+          # Use the tag_name from collect_workflow_info which is set to:
+          # - Provided tag for manual trigger with tag input
+          # - master for manual trigger without tag input (to get latest changes)
+          # - Latest daily tag for scheduled runs
+          ref: ${{ needs.collect_workflow_info.outputs.tag_name }}
       
       - name: Cache Python dependencies
         uses: actions/cache@v4
