@@ -1,26 +1,22 @@
 name: CodeQL Security Scan
 
 on:
-  workflow_call:
-    inputs:
-      base_ref:
-        description: 'The base branch of the pull request'
-        required: true
-        type: string
-      pr_number:
-        description: 'The PR number'
-        required: true
-        type: number
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+    branches: [master, dev]
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: write
 
 jobs:
   codeql_analysis:
     name: CodeQL Analysis
+    # Skip for draft PRs
+    if: ${{ !github.event.pull_request.draft }}
     runs-on:
       group: CICD
-    permissions:
-      contents: read
-      security-events: write
-      pull-requests: write
     
     strategy:
       fail-fast: false
@@ -32,11 +28,16 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # Checkout the PR head by default (actions/checkout handles this automatically)
+          # This ensures CodeQL analyzes the full codebase including all changes
 
       - name: Fetch base branch
         run: |
-          echo "Fetching base branch: ${{ inputs.base_ref }}"
-          git fetch origin ${{ inputs.base_ref }} --depth=1
+          echo "Fetching base branch: ${{ github.base_ref }}"
+          git fetch origin ${{ github.base_ref }} --depth=1
+          echo "Current branch: $(git branch --show-current)"
+          echo "Current commit: $(git rev-parse HEAD)"
+          echo "Repository root: $(pwd)"
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
@@ -53,7 +54,20 @@ jobs:
           
           echo "=== Building C/C++ code for CodeQL analysis ==="
           echo "Note: Using L1Tests build as a representative sample of the middleware codebase"
-          echo "This compiles middleware components for security analysis (based on L4 workflow approach)"
+          echo "This compiles middleware components for security analysis"
+          echo ""
+          echo "Build Approach:"
+          echo "- L4 Tataplay uses hardware-specific build commands (./make_evo with target tsppb2)"
+          echo "- For CodeQL analysis in GitHub Actions, we use L1Tests CMake build"
+          echo "- This approach compiles the same middleware components in a CI-friendly way"
+          echo "- CodeQL captures compilation information for comprehensive security analysis"
+          echo ""
+          
+          # Verify we have the codebase
+          echo "Verifying codebase:"
+          echo "Repository root: $(pwd)"
+          echo "Available directories:"
+          ls -la
           
           # Build L1Tests which tests the core middleware components
           # This approach is similar to L4 Tataplay build but adapted for ubuntu-latest
@@ -61,11 +75,16 @@ jobs:
           
           # Get list of components
           if [ -f "../components.md" ]; then
-            echo "Available components:"
+            echo ""
+            echo "Available components for building:"
             cat ../components.md
+            echo ""
             
             # Build multiple components to maximize code coverage for CodeQL
             BASE_DIR=$(pwd)
+            COMPONENT_COUNT=0
+            SUCCESS_COUNT=0
+            
             while IFS= read -r COMPONENT; do
               # Skip empty lines and whitespace-only lines
               if [[ "$COMPONENT" =~ ^[[:space:]]*$ ]]; then
@@ -74,23 +93,38 @@ jobs:
               
               # Trim leading/trailing whitespace
               COMPONENT=$(echo "$COMPONENT" | xargs)
+              ((COMPONENT_COUNT++))
               
               echo ""
-              echo "=== Building component: $COMPONENT ==="
+              echo "=== [$COMPONENT_COUNT] Building component: $COMPONENT ==="
               mkdir -p "build_$COMPONENT"
               cd "build_$COMPONENT" || { echo "Failed to enter build directory"; continue; }
               
               # Configure and build (allow failures as some dependencies may be missing)
-              if cmake .. -DCOMPONENT="$COMPONENT"; then
-                echo "CMake configuration successful for $COMPONENT"
-                cmake --build . || echo "Build completed with some errors (expected for missing dependencies)"
+              if cmake .. -DCOMPONENT="$COMPONENT" 2>&1; then
+                echo "✓ CMake configuration successful for $COMPONENT"
+                if cmake --build . 2>&1; then
+                  echo "✓ Build successful for $COMPONENT"
+                  ((SUCCESS_COUNT++))
+                else
+                  echo "⚠ Build completed with errors for $COMPONENT (expected for missing dependencies)"
+                fi
               else
-                echo "CMake configuration had warnings/errors for $COMPONENT (continuing)"
+                echo "⚠ CMake configuration had warnings/errors for $COMPONENT (continuing)"
               fi
               
               # Return to base directory for next iteration
               cd "$BASE_DIR" || { echo "Error: Failed to return to base directory"; exit 1; }
             done < ../components.md
+            
+            echo ""
+            echo "=== Build Summary ==="
+            echo "Total components attempted: $COMPONENT_COUNT"
+            echo "Successful builds: $SUCCESS_COUNT"
+          else
+            echo "Warning: components.md not found at ../components.md"
+            echo "Current directory: $(pwd)"
+            ls -la ..
           fi
           
           echo ""
@@ -154,7 +188,7 @@ jobs:
       - name: Fetch and Report CodeQL Alerts
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ inputs.pr_number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           python3 - <<'EOF'
