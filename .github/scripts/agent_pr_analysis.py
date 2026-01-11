@@ -25,6 +25,30 @@ try:
     MATPLOTLIB_AVAILABLE = True
 except ImportError:
     MATPLOTLIB_AVAILABLE = False
+import traceback
+from html import escape as html_escape
+
+
+def encode_image_to_base64(image_path: str) -> str:
+    """
+    Encode an image file to base64 string.
+    
+    Args:
+        image_path: Path to the image file
+        
+    Returns:
+        str: Base64-encoded image data, or empty string on error
+    """
+    if not image_path or not os.path.exists(image_path):
+        return ""
+    
+    try:
+        with open(image_path, 'rb') as img_file:
+            img_data = img_file.read()
+            return base64.b64encode(img_data).decode('utf-8')
+    except Exception as e:
+        print(f"Warning: Could not encode image {image_path}: {e}")
+        return ""
 
 
 class PRAnalysisAgent:
@@ -1322,6 +1346,181 @@ class PRAnalysisAgent:
         
         return image_base64
     
+    def generate_combined_summary_graph(self, analysis: Dict, period: str, save_to_file: str = None) -> str:
+        """
+        Generate a combined visualization showing both Summary Statistics and Changes Summary.
+        This creates a 2x2 subplot layout:
+        - Top-left: Pie chart for Creator Type distribution
+        - Top-right: Bar chart for File Changes by Type
+        - Bottom-left: Table showing PR counts and percentages
+        - Bottom-right: Table showing file counts and percentages
+        
+        Args:
+            analysis: Analysis results dictionary with keys: pr_by_creator, change_stats, total_prs, total_files
+            period: Analysis period (e.g., '1week', '1month')
+            save_to_file: Optional file path to save the graph image
+            
+        Returns:
+            str: Base64-encoded PNG image string for embedding in markdown.
+                 Returns empty string if matplotlib is not available.
+                 
+        Example:
+            >>> analysis = {'total_prs': 10, 'total_files': 50, ...}
+            >>> img_base64 = agent.generate_combined_summary_graph(analysis, '1week', 'output.png')
+            >>> # img_base64 can be embedded in markdown or HTML: <img src="data:image/png;base64,{img_base64}">
+        """
+        if not MATPLOTLIB_AVAILABLE:
+            return ""
+        
+        pr_by_creator = analysis['pr_by_creator']
+        change_stats = analysis['change_stats']
+        total_prs = analysis['total_prs']
+        total_files = analysis['total_files']
+        
+        # Create figure with 2x2 subplots
+        fig = plt.figure(figsize=(16, 12))
+        gs = fig.add_gridspec(2, 2, hspace=0.3, wspace=0.3)
+        
+        # Top-left: Pie chart for Creator Type distribution
+        ax1 = fig.add_subplot(gs[0, 0])
+        creator_counts = [
+            len(pr_by_creator['copilot_agent']),
+            len(pr_by_creator['user_created']),
+            len(pr_by_creator['copilot_conversed'])
+        ]
+        creator_labels = ['Copilot Agent', 'User Created', 'Copilot Conversed']
+        colors = ['#0366d6', '#28a745', '#ffd33d']
+        
+        # Only create pie chart if there are PRs
+        if sum(creator_counts) > 0:
+            wedges, texts, autotexts = ax1.pie(creator_counts, labels=creator_labels, colors=colors,
+                                                autopct='%1.1f%%', startangle=90, textprops={'fontsize': 10})
+            for autotext in autotexts:
+                autotext.set_color('white')
+                autotext.set_fontweight('bold')
+        ax1.set_title('PR Creator Type Distribution', fontsize=12, fontweight='bold', pad=10)
+        
+        # Top-right: Bar chart for File Changes by Type
+        ax2 = fig.add_subplot(gs[0, 1])
+        change_types = ['Test', 'Source', 'Docs', 'YAML']
+        change_counts = [
+            change_stats['test'],
+            change_stats['source'],
+            change_stats['docs'],
+            change_stats['yml']
+        ]
+        change_colors = ['#6f42c1', '#28a745', '#ffc107', '#dc3545']
+        
+        bars = ax2.bar(change_types, change_counts, color=change_colors, alpha=0.8)
+        ax2.set_ylabel('Number of Files Changed', fontsize=11, fontweight='bold')
+        ax2.set_title('File Changes by Type', fontsize=12, fontweight='bold', pad=10)
+        ax2.grid(True, alpha=0.3, axis='y')
+        
+        # Add value labels on bars
+        for bar in bars:
+            height = bar.get_height()
+            if height > 0:
+                ax2.text(bar.get_x() + bar.get_width()/2., height,
+                        f'{int(height)}',
+                        ha='center', va='bottom', fontsize=10, fontweight='bold')
+        
+        # Bottom-left: Table showing PR counts and percentages
+        ax3 = fig.add_subplot(gs[1, 0])
+        ax3.axis('off')
+        
+        table_data = [
+            ['Creator Type', 'PR Count', 'Percentage'],
+            ['Copilot Agent', str(len(pr_by_creator['copilot_agent'])), 
+             f"{(len(pr_by_creator['copilot_agent']) / total_prs * 100) if total_prs > 0 else 0:.1f}%"],
+            ['User Created', str(len(pr_by_creator['user_created'])), 
+             f"{(len(pr_by_creator['user_created']) / total_prs * 100) if total_prs > 0 else 0:.1f}%"],
+            ['Copilot Conversed', str(len(pr_by_creator['copilot_conversed'])), 
+             f"{(len(pr_by_creator['copilot_conversed']) / total_prs * 100) if total_prs > 0 else 0:.1f}%"],
+            ['Total', str(total_prs), '100.0%']
+        ]
+        
+        table = ax3.table(cellText=table_data, cellLoc='center', loc='center',
+                         colWidths=[0.5, 0.25, 0.25])
+        table.auto_set_font_size(False)
+        table.set_fontsize(10)
+        table.scale(1, 2)
+        
+        # Style header row
+        for i in range(3):
+            table[(0, i)].set_facecolor('#0366d6')
+            table[(0, i)].set_text_props(weight='bold', color='white')
+        
+        # Style total row
+        for i in range(3):
+            table[(4, i)].set_facecolor('#e1e4e8')
+            table[(4, i)].set_text_props(weight='bold')
+        
+        # Alternate row colors
+        for i in range(1, 4):
+            for j in range(3):
+                if i % 2 == 0:
+                    table[(i, j)].set_facecolor('#f6f8fa')
+        
+        ax3.set_title('Summary Statistics - PR Distribution', fontsize=12, fontweight='bold', pad=20)
+        
+        # Bottom-right: Table showing file counts and percentages
+        ax4 = fig.add_subplot(gs[1, 1])
+        ax4.axis('off')
+        
+        table_data2 = [
+            ['Change Type', 'File Count', 'Percentage'],
+            ['Test Files', str(change_stats['test']), 
+             f"{(change_stats['test'] / total_files * 100) if total_files > 0 else 0:.1f}%"],
+            ['Source Code', str(change_stats['source']), 
+             f"{(change_stats['source'] / total_files * 100) if total_files > 0 else 0:.1f}%"],
+            ['Documentation', str(change_stats['docs']), 
+             f"{(change_stats['docs'] / total_files * 100) if total_files > 0 else 0:.1f}%"],
+            ['YAML/Config', str(change_stats['yml']), 
+             f"{(change_stats['yml'] / total_files * 100) if total_files > 0 else 0:.1f}%"],
+            ['Total', str(total_files), '100.0%']
+        ]
+        
+        table2 = ax4.table(cellText=table_data2, cellLoc='center', loc='center',
+                          colWidths=[0.5, 0.25, 0.25])
+        table2.auto_set_font_size(False)
+        table2.set_fontsize(10)
+        table2.scale(1, 2)
+        
+        # Style header row
+        for i in range(3):
+            table2[(0, i)].set_facecolor('#0366d6')
+            table2[(0, i)].set_text_props(weight='bold', color='white')
+        
+        # Style total row
+        for i in range(3):
+            table2[(5, i)].set_facecolor('#e1e4e8')
+            table2[(5, i)].set_text_props(weight='bold')
+        
+        # Alternate row colors
+        for i in range(1, 5):
+            for j in range(3):
+                if i % 2 == 0:
+                    table2[(i, j)].set_facecolor('#f6f8fa')
+        
+        ax4.set_title('Changes Summary - File Distribution', fontsize=12, fontweight='bold', pad=20)
+        
+        # Add overall title
+        fig.suptitle(f'PR Analysis Summary - {period}', fontsize=16, fontweight='bold', y=0.98)
+        
+        # Save to file if path provided
+        if save_to_file:
+            plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
+            print(f"  → Saved Combined Summary graph to: {save_to_file}")
+        
+        # Save to buffer
+        buffer = BytesIO()
+        plt.savefig(buffer, format='png', dpi=100, bbox_inches='tight')
+        buffer.seek(0)
+        image_base64 = base64.b64encode(buffer.read()).decode()
+        plt.close(fig)
+        
+        return image_base64
+    
     def generate_lines_by_creator_area_graph(self, daily_data: Dict, period: str, save_to_file: str = None) -> str:
         """
         Generate a grouped bar chart showing lines changed by creator for each area.
@@ -1873,6 +2072,211 @@ For the complete list, download the full report from workflow artifacts.
         
         return report
     
+    def generate_html_report(self, analysis: Dict, start_time: datetime, end_time: datetime, period: str,
+                            combined_summary_graph: str = None, creator_graph_file: str = None, 
+                            change_graph_file: str = None) -> str:
+        """
+        Generate HTML report with comprehensive PR analysis including graphs and detailed PR list.
+        
+        Args:
+            analysis: Analysis results dictionary
+            start_time: Analysis start time
+            end_time: Analysis end time
+            period: Analysis period
+            combined_summary_graph: Path to combined summary graph PNG file
+            creator_graph_file: Path to creator type graph PNG file
+            change_graph_file: Path to change type graph PNG file
+        
+        Returns:
+            HTML content as string
+        """
+        pr_by_creator = analysis['pr_by_creator']
+        change_stats = analysis['change_stats']
+        total_files = analysis['total_files']
+        total_prs = analysis['total_prs']
+        
+        # Read and encode images as base64
+        combined_graph_b64 = encode_image_to_base64(combined_summary_graph)
+        creator_graph_b64 = encode_image_to_base64(creator_graph_file)
+        change_graph_b64 = encode_image_to_base64(change_graph_file)
+        
+        # HTML header with inline CSS
+        html = """<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 1400px; margin: 0 auto; padding: 20px; background-color: #f6f8fa; }
+.container { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+h1 { color: #0366d6; border-bottom: 3px solid #0366d6; padding-bottom: 10px; font-size: 28px; }
+h2 { color: #0366d6; border-bottom: 2px solid #e1e4e8; padding-bottom: 5px; margin-top: 30px; font-size: 22px; }
+h3 { color: #24292e; margin-top: 20px; font-size: 18px; }
+.metadata { background-color: #f6f8fa; padding: 20px; margin: 20px 0; border-radius: 5px; border-left: 4px solid #0366d6; }
+.metadata p { margin: 8px 0; }
+.graph-container { text-align: center; margin: 30px 0; padding: 20px; background-color: #fafbfc; border-radius: 5px; }
+.graph-container img { max-width: 100%; height: auto; border: 1px solid #e1e4e8; border-radius: 5px; }
+table { border-collapse: collapse; width: 100%; margin: 20px 0; font-size: 13px; }
+th { background-color: #0366d6; color: white; padding: 12px 8px; text-align: left; font-weight: bold; position: sticky; top: 0; }
+td { border: 1px solid #ddd; padding: 10px 8px; vertical-align: top; }
+tr:nth-child(even) { background-color: #f6f8fa; }
+tr:hover { background-color: #e1e4e8; }
+a { color: #0366d6; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.pr-number { font-weight: bold; color: #0366d6; }
+.creator-type { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 11px; font-weight: bold; }
+.creator-agent { background-color: #0366d6; color: white; }
+.creator-user { background-color: #28a745; color: white; }
+.creator-conversed { background-color: #ffc107; color: #333; }
+.file-count { text-align: center; font-weight: bold; }
+.section-divider { margin: 40px 0; border-top: 2px solid #e1e4e8; }
+</style>
+</head>
+<body>
+<div class="container">
+"""
+        
+        # Add header and metadata
+        html += f"""
+<h1>PR Analysis - Executive Summary</h1>
+
+<div class="metadata">
+<p><strong>Analysis Period:</strong> {period}</p>
+<p><strong>Start Date:</strong> {start_time.strftime('%Y-%m-%d %H:%M IST')}</p>
+<p><strong>End Date:</strong> {end_time.strftime('%Y-%m-%d %H:%M IST')}</p>
+<p><strong>Generated:</strong> {datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%Y-%m-%d %H:%M:%S IST')}</p>
+<p><strong>Total PRs Analyzed:</strong> {total_prs}</p>
+<p><strong>Total Files Changed:</strong> {total_files}</p>
+</div>
+"""
+        
+        # Add combined summary graph
+        if combined_graph_b64:
+            html += """
+<h2>Summary Statistics and Changes Summary</h2>
+<div class="graph-container">
+<img src="data:image/png;base64,""" + combined_graph_b64 + """" alt="PR Analysis Summary" />
+<p style="font-size: 12px; color: #666; margin-top: 10px;"><em>Combined visualization showing PR creator distribution and file change breakdown</em></p>
+</div>
+"""
+        
+        # Add day-wise graphs if available
+        if creator_graph_b64 or change_graph_b64:
+            html += """
+<div class="section-divider"></div>
+<h2>Day-wise Analysis Trends</h2>
+"""
+            if creator_graph_b64:
+                html += """
+<h3>Creator Type Distribution (Day-wise)</h3>
+<div class="graph-container">
+<img src="data:image/png;base64,""" + creator_graph_b64 + """" alt="Creator Type Distribution" />
+</div>
+"""
+            if change_graph_b64:
+                html += """
+<h3>Change Type Distribution (Day-wise)</h3>
+<div class="graph-container">
+<img src="data:image/png;base64,""" + change_graph_b64 + """" alt="Change Type Distribution" />
+</div>
+"""
+        
+        # Add detailed PR list
+        html += """
+<div class="section-divider"></div>
+<h2>Detailed PR List</h2>
+<p>Complete list of all PRs analyzed during this period, with detailed breakdown of changes.</p>
+
+<table>
+<thead>
+<tr>
+<th style="width: 3%;">#</th>
+<th style="width: 5%;">PR</th>
+<th style="width: 30%;">Title</th>
+<th style="width: 10%;">Author</th>
+<th style="width: 12%;">Creator Type</th>
+<th style="width: 10%;">Merged Date</th>
+<th style="width: 5%;">Test</th>
+<th style="width: 5%;">Source</th>
+<th style="width: 5%;">Docs</th>
+<th style="width: 5%;">YAML</th>
+<th style="width: 10%;">Total Files</th>
+</tr>
+</thead>
+<tbody>
+"""
+        
+        # Create a comprehensive table with all PR details
+        all_prs = pr_by_creator['copilot_agent'] + pr_by_creator['user_created'] + pr_by_creator['copilot_conversed']
+        if all_prs:
+            # Sort by merge date (latest to oldest)
+            sorted_prs = sorted(all_prs, key=lambda x: x['pr'].get('merged_at', ''), reverse=True)
+            
+            for idx, pr_data in enumerate(sorted_prs, 1):
+                pr = pr_data['pr']
+                file_cats = pr_data['file_categories']
+                creator_type = pr_data['creator_type']
+                
+                # Format creator type for display
+                creator_display_map = {
+                    'copilot_agent': '<span class="creator-type creator-agent">Copilot Agent</span>',
+                    'copilot_conversed': '<span class="creator-type creator-conversed">Copilot Conv.</span>',
+                    'user_created': '<span class="creator-type creator-user">User</span>'
+                }
+                creator_display = creator_display_map.get(creator_type, creator_type)
+                
+                # Parse merged date to display format
+                merged_date = pr.get('merged_at', 'N/A')
+                if merged_date != 'N/A':
+                    try:
+                        dt = datetime.strptime(merged_date, "%Y-%m-%dT%H:%M:%SZ")
+                        merged_date = dt.strftime("%Y-%m-%d")
+                    except (ValueError, TypeError):
+                        pass
+                
+                # Escape HTML special characters in title
+                title = html_escape(pr['title'])
+                
+                # Calculate total files
+                total_pr_files = file_cats['test'] + file_cats['source'] + file_cats['docs'] + file_cats['yml']
+                
+                html += f"""
+<tr>
+<td>{idx}</td>
+<td><a href="{pr['html_url']}" class="pr-number">#{pr['number']}</a></td>
+<td>{title}</td>
+<td>@{pr['user']['login']}</td>
+<td>{creator_display}</td>
+<td>{merged_date}</td>
+<td class="file-count">{file_cats['test']}</td>
+<td class="file-count">{file_cats['source']}</td>
+<td class="file-count">{file_cats['docs']}</td>
+<td class="file-count">{file_cats['yml']}</td>
+<td class="file-count"><strong>{total_pr_files}</strong></td>
+</tr>
+"""
+        else:
+            html += """
+<tr>
+<td colspan="11" style="text-align: center; padding: 20px;">No PRs found in the specified period</td>
+</tr>
+"""
+        
+        html += """
+</tbody>
+</table>
+
+<div class="section-divider"></div>
+<p style="text-align: center; color: #666; font-size: 12px; margin-top: 30px;">
+<em>This executive summary provides a comprehensive analysis of all PRs merged during the specified period.</em>
+</p>
+
+</div>
+</body>
+</html>
+"""
+        
+        return html
+    
     def run_analysis(self, period: str, output_file: str = None):
         """Main analysis workflow"""
         try:
@@ -1905,10 +2309,28 @@ For the complete list, download the full report from workflow artifacts.
             else:
                 analysis = self.analyze_prs(prs)
             
-            # Generate graphs if daily data was collected
+            # Generate graphs if daily data was collected OR always generate combined summary graph
             creator_graph_file = None
             change_graph_file = None
             creator_area_graph_file = None
+            combined_summary_graph_file = None
+            
+            # Create output directory for graphs and reports
+            report_dir = ".github/pr_analysis"
+            os.makedirs(report_dir, exist_ok=True)
+            timestamp = datetime.now(pytz.UTC).strftime("%Y%m%d_%H%M%S")
+            
+            # Always generate combined summary graph (requirement 1)
+            if MATPLOTLIB_AVAILABLE:
+                try:
+                    print("Generating Combined Summary graph (Summary Statistics + Changes Summary)...")
+                    combined_summary_graph_file = f"{report_dir}/combined_summary_graph_{period}_{timestamp}.png"
+                    self.generate_combined_summary_graph(
+                        analysis, period, save_to_file=combined_summary_graph_file
+                    )
+                except Exception as e:
+                    print(f"Warning: Failed to generate combined summary graph: {e}")
+                    traceback.print_exc()
             
             if collect_daily and 'daily_data' in analysis:
                 if MATPLOTLIB_AVAILABLE:
@@ -1917,11 +2339,6 @@ For the complete list, download the full report from workflow artifacts.
                         
                         # Print debug information for day-wise data
                         self._print_daily_data_debug(daily_data, period)
-                        
-                        # Create output directory for graphs
-                        report_dir = ".github/pr_analysis"
-                        os.makedirs(report_dir, exist_ok=True)
-                        timestamp = datetime.now(pytz.UTC).strftime("%Y%m%d_%H%M%S")
                         
                         # Export day-wise data as markdown for GitHub summary
                         debug_markdown_file = f"{report_dir}/daywise_details_{period}_{timestamp}.md"
@@ -1959,7 +2376,6 @@ For the complete list, download the full report from workflow artifacts.
                         print("Graphs generated successfully!")
                     except Exception as e:
                         print(f"Warning: Failed to generate graphs: {e}")
-                        import traceback
                         traceback.print_exc()
                 else:
                     print("Warning: matplotlib not available, skipping graph generation")
@@ -1981,6 +2397,20 @@ For the complete list, download the full report from workflow artifacts.
             
             print(f"Report saved to: {output_file}")
             
+            # Generate HTML report (requirement 2)
+            print("\nGenerating HTML report...")
+            html_report = self.generate_html_report(
+                analysis, start_time, end_time, period,
+                combined_summary_graph_file, creator_graph_file, change_graph_file
+            )
+            
+            # Save HTML report
+            html_output_file = output_file.replace('.md', '.html')
+            with open(html_output_file, "w") as f:
+                f.write(html_report)
+            
+            print(f"HTML report saved to: {html_output_file}")
+            
             # Print summary
             print(f"\n{'='*60}")
             print("Analysis Complete")
@@ -1994,11 +2424,15 @@ For the complete list, download the full report from workflow artifacts.
             print(f"  - Source: {analysis['change_stats']['source']}")
             print(f"  - Docs: {analysis['change_stats']['docs']}")
             print(f"  - YAML: {analysis['change_stats']['yml']}")
+            print(f"\nReports generated:")
+            print(f"  - Markdown: {output_file}")
+            print(f"  - HTML: {html_output_file}")
+            if combined_summary_graph_file:
+                print(f"  - Combined Summary Graph: {combined_summary_graph_file}")
             print("="*60)
             
         except Exception as e:
             print(f"Fatal error in analysis: {e}")
-            import traceback
             traceback.print_exc()
             sys.exit(1)
 

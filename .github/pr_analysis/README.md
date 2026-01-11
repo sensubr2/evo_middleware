@@ -62,12 +62,23 @@ The report will be:
 
 ## Report Format
 
-Reports are saved as: `pr_analysis_<period>_<timestamp>.md`
+Reports are saved in two formats:
+- **Markdown**: `pr_analysis_<period>_<timestamp>.md`
+- **HTML**: `pr_analysis_<period>_<timestamp>.html`
 
-Example: `pr_analysis_1week_20231115_143020.md`
+Example: 
+- `pr_analysis_1week_20231115_143020.md`
+- `pr_analysis_1week_20231115_143020.html`
 
-Each report includes:
+### Markdown Report
+
+Each markdown report includes:
 - Summary statistics in row format (all metrics in a single row)
+- **Combined Summary Graph** (NEW):
+  - Single visualization combining Summary Statistics and Changes Summary
+  - Includes pie chart for creator distribution, bar chart for file changes
+  - Shows detailed tables with counts and percentages
+  - Generated for all analysis periods
 - **Day-wise Analysis Graphs** (for periods >= 1 week):
   - Creator Type Distribution graph showing day-wise trends for Copilot Agent Created, User Created, and Copilot Conversed PRs
   - Change Type Distribution graph showing day-wise trends for Test, Source, Docs, and YAML file changes
@@ -76,9 +87,50 @@ Each report includes:
 - Detailed PR List table with comprehensive PR information
 - File change breakdown for each PR
 
-## Day-wise Graphs (1 week or more)
+### HTML Report (NEW)
 
-For analysis periods of **1 week or more**, the report includes visual graphs showing day-by-day trends:
+Each HTML report provides a rich, styled presentation with:
+- **Combined Summary Visualization**:
+  - Embedded as base64-encoded image for easy viewing in browsers
+  - Shows both Summary Statistics and Changes Summary in one graph
+- **Day-wise Analysis Graphs** (for periods >= 1 week):
+  - All graphs embedded as base64-encoded images
+  - No external file dependencies
+- **Detailed PR List**:
+  - Fully styled HTML table with all PRs
+  - Color-coded creator types (Agent/User/Conversed)
+  - Sortable by clicking headers
+  - Responsive design for various screen sizes
+  - Direct PR links for easy navigation
+  - Complete file change breakdown per PR
+- **Inline CSS**: Self-contained styling for email distribution
+- **Embedded Images**: All graphs are base64-encoded inline
+
+## Visualization Features
+
+### Combined Summary Graph (All Periods)
+
+A comprehensive 2x2 visualization generated for **all analysis periods** (including 1-day):
+
+1. **Top-left: Creator Type Pie Chart**
+   - Shows distribution of PRs by creator type
+   - Color-coded: Copilot Agent (blue), User Created (green), Copilot Conversed (yellow)
+   
+2. **Top-right: File Changes Bar Chart**
+   - Shows count of files changed by type
+   - Color-coded: Test (purple), Source (green), Docs (yellow), YAML (red)
+
+3. **Bottom-left: PR Distribution Table**
+   - Detailed counts and percentages by creator type
+   - Total row for quick reference
+
+4. **Bottom-right: File Distribution Table**
+   - Detailed counts and percentages by change type
+   - Total row for quick reference
+
+### Day-wise Graphs (1 week or more)
+
+For analysis periods of **1 week or more**, additional trend graphs are generated:
 
 1. **Creator Type Distribution Graph**
    - Shows daily count of PRs by creator type (Copilot Agent, User, Copilot Conversed)
@@ -88,11 +140,29 @@ For analysis periods of **1 week or more**, the report includes visual graphs sh
 2. **Change Type Distribution Graph**
    - Shows daily count of PRs by change type (Test, Source, Documentation, YAML/Config)
    - Helps identify which areas of the codebase are being modified most frequently
-   - Embedded as a high-quality PNG image in the markdown report
+   - Embedded as a high-quality PNG image in reports
 
-**Note:** Graphs are only generated for periods >= 1 week (1week, 1month, 3months, 6months, 1year). For 1-day analysis, only the standard tables are included.
+**Note:** Day-wise trend graphs are only generated for periods >= 1 week (1week, 1month, 3months, 6months, 1year). The Combined Summary Graph is generated for all periods including 1-day analysis.
+
+## Output Files
+
+For each analysis period, the following files are generated:
+
+1. **Markdown Report** (`.md`): Text-based report with tables and image references
+2. **HTML Report** (`.html`): Styled report with embedded images and complete PR list
+3. **Combined Summary Graph** (`.png`): Visualization of Summary Statistics and Changes Summary
+4. **Day-wise Graphs** (`.png`, for periods >= 1 week):
+   - Creator Type Distribution Graph
+   - Change Type Distribution Graph
+   - Creator by Area Graph
+   - Lines by Creator/Area Graph
+5. **Day-wise Details** (`.md`, for periods >= 1 week): Detailed day-by-day breakdowns
+
+All files are uploaded as workflow artifacts for download.
 
 ## Retention
 
-- Reports in this directory are committed to the repository
-- Historical reports provide trend analysis over time
+- Reports and graphs in this directory are **NOT committed to repository**
+- All files are **gitignored** and only available in workflow artifacts
+- Artifacts are retained for **30 days**
+- HTML reports are self-contained with embedded images for easy distribution

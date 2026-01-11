@@ -164,7 +164,12 @@ jobs:
           echo "  2. Workflow artifacts (pr-analysis-report)"
           echo ""
           echo "Reports and graphs are NOT committed to repository."
-          echo "PNG files and markdown reports are gitignored and only stored in artifacts."
+          echo "PNG files, markdown reports, and HTML reports are gitignored and only stored in artifacts."
+          echo ""
+          echo "Reports generated:"
+          echo "  - Markdown (.md) - text-based report with tables"
+          echo "  - HTML (.html) - styled report with embedded graphs and detailed PR list"
+          echo "  - Combined Summary Graph (.png) - visualization of Summary Statistics and Changes Summary"
           echo ""
           echo "Periods analyzed: ${{ steps.determine_periods.outputs.periods }}"
 
@@ -194,6 +199,20 @@ jobs:
                 print
                 if (/^---$/) exit
               }' "$REPORT_FILE" >> $GITHUB_STEP_SUMMARY
+              
+              # Add combined summary graph if available (NEW - requirement 1)
+              COMBINED_GRAPH=$(ls -t .github/pr_analysis/combined_summary_graph_${PERIOD}_*.png 2>/dev/null | head -1)
+              if [ -f "$COMBINED_GRAPH" ]; then
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "---" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "## 📊 Combined Summary Visualization" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "Combined view of Summary Statistics and Changes Summary:" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $COMBINED_GRAPH)\" alt=\"Combined Summary Statistics and Changes\" width=\"100%\" />" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+              fi
               
               # Add day-wise details if available (for 1week or more) - moved here to appear after Summary Statistics
               DAYWISE_FILE=$(ls -t .github/pr_analysis/daywise_details_${PERIOD}_*.md 2>/dev/null | head -1)

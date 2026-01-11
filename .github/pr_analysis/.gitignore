@@ -1,6 +1,10 @@
 # Ignore individual report files (keep README.md)
 pr_analysis_*.md
 
+# Ignore HTML report files (uploaded to artifacts only, contain large embedded images)
+pr_analysis_*.html
+*.html
+
 # Ignore graph PNG files (uploaded to artifacts only)
 *.png
 
