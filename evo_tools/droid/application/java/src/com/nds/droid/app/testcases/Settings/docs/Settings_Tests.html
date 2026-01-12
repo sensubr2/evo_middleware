@@ -42,6 +42,8 @@
           <li><a href="#tc-5">4.5 S21_T5_ReminderPopUpSettingsTest</a></li>
           <li><a href="#tc-6">4.6 S21_T6_HDPortSettingsTest</a></li>
           <li><a href="#tc-7">4.7 S21_T7_AudioControlSettingsTest</a></li>
+          <li><a href="#tc-8">4.8 S21_T8_ScreenSaverSettings</a></li>
+          <li><a href="#tc-9">4.9 S21_T9_ParentalControlSettings</a></li>
         </ul>
       </li>
     </ul>
@@ -80,8 +82,8 @@
       <tbody>
         <tr>
           <td>Test Components</td>
-          <td>7</td>
-          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl</td>
+          <td>9</td>
+          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl</td>
         </tr>
         <tr>
           <td>Configuration File</td>
@@ -114,6 +116,8 @@
       <tr><td><a href="#tc-5">S21_T5_ReminderPopUpSettingsTest</a></td><td>S21_T5_ReminderPopUpSettingsTest.java</td><td>Validates auto tune and event reminder settings.</td></tr>
       <tr><td><a href="#tc-6">S21_T6_HDPortSettingsTest</a></td><td>S21_T6_HDPortSettingsTest.java</td><td>Validates HDPort functionality and settings.</td></tr>
       <tr><td><a href="#tc-7">S21_T7_AudioControlSettingsTest</a></td><td>S21_T7_AudioControlSettingsTest.java</td><td>Validates audio control settings operations and audio management.</td></tr>
+      <tr><td><a href="#tc-8">S21_T8_ScreenSaverSettings</a></td><td>S21_T8_ScreenSaverSettings.java</td><td>Validates EPG buffer settings using PersistentStoreManager.</td></tr>
+      <tr><td><a href="#tc-9">S21_T9_ParentalControlSettings</a></td><td>S21_T9_ParentalControlSettings.java</td><td>Validates parental control settings using VideoGuardControl.</td></tr>
     </tbody>
   </table>
 
@@ -318,6 +322,88 @@
         <li>Audio settings validation errors</li>
         <li>Audio device mode failures</li>
         <li>Settings restoration issues</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-8">
+    <h3>4.8 S21_T8_ScreenSaverSettings</h3>
+    <h4>Scope</h4>
+    <p>Validates EPG buffer settings using PersistentStoreManager API for reading and writing buffer data.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Read original EPG buffer data</li>
+      <li>Write and validate multiple EPG buffer values</li>
+      <li>Verify buffer data persistence</li>
+      <li>Restore original buffer settings</li>
+    </ul>
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize PersistentStoreManager</li>
+      <li>Read configuration for EPG buffer parameters (start index, length, values)</li>
+      <li>Get original buffer data from persistent store</li>
+      <li>Loop through all EPG buffer values from configuration</li>
+      <li>Write each buffer value and validate by reading back</li>
+      <li>Restore original buffer data after all tests</li>
+    </ol>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>PersistentStoreManager initialized successfully</li>
+        <li>All EPG buffer values written and validated correctly</li>
+        <li>Buffer data persists correctly</li>
+        <li>Original settings restored successfully</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>PersistentStoreManager initialization fails</li>
+        <li>Buffer read/write operations fail</li>
+        <li>Data validation errors</li>
+        <li>Original settings restoration issues</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-9">
+    <h3>4.9 S21_T9_ParentalControlSettings</h3>
+    <h4>Scope</h4>
+    <p>Validates parental control settings using VideoGuardControl API for setting and getting parental ratings.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Get current parental rating</li>
+      <li>Set and validate multiple parental rating values</li>
+      <li>Commit parental rating changes to system</li>
+      <li>Verify rating persistence after commit</li>
+      <li>Restore original parental rating</li>
+    </ul>
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize VideoGuardControl from SystemManager</li>
+      <li>Read parental rating values from configuration</li>
+      <li>Get and store original parental rating</li>
+      <li>Loop through all parental rating values from configuration</li>
+      <li>For each rating: set value, commit to SystemManager, retrieve committed instance, validate rating matches</li>
+      <li>Restore original parental rating and commit</li>
+    </ol>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>VideoGuardControl retrieved successfully</li>
+        <li>All parental ratings set and validated correctly</li>
+        <li>Rating changes committed and persisted successfully</li>
+        <li>Original rating restored successfully</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>VideoGuardControl initialization fails</li>
+        <li>Parental rating operations fail</li>
+        <li>Rating validation errors</li>
+        <li>Commit or persistence issues</li>
+        <li>Original rating restoration fails</li>
       </ul>
     </div>
   </div>

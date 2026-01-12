@@ -29,7 +29,7 @@ Suite Configuration
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Suite Number      | 21                      |                                                                  |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| Test Components   | 7                       | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl |
+| Test Components   | 9                       | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl |
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Configuration File| droid.cfg               | Contains all settings parameters                                 |
 +-------------------+-------------------------+------------------------------------------------------------------+
@@ -54,7 +54,11 @@ Suite Configuration
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 | S21_T6_HDPortSettingsTest                     | S21_T6_HDPortSettingsTest.java           | Validates HDPort functionality and settings.                  |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
-| S21_T7_AudioControlSettingsTest               | S21_T7_AudioControlSettingsTest.java     | Validates audio control functionality and settings            |
+| S21_T7_AudioControlSettingsTest               | S21_T7_AudioControlSettingsTest.java     | Validates audio control functionality and settings.           |
++-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
+| S21_T8_ScreenSaverSettings                    | S21_T8_ScreenSaverSettings.java          | Validates EPG buffer settings using PersistentStoreManager.   |
++-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
+| S21_T9_ParentalControlSettings                | S21_T9_ParentalControlSettings.java      | Validates parental control settings using VideoGuardControl.  |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
@@ -87,6 +91,14 @@ Suite Configuration
 4.7 S21_T7_AudioControlSettingsTest
 ----------------------------
 .. include:: S21_T7_AudioControlSettingsTest.rst
+
+4.8 S21_T8_ScreenSaverSettings
+------------------------------
+.. include:: S21_T8_ScreenSaverSettings.rst
+
+4.9 S21_T9_ParentalControlSettings
+----------------------------------
+.. include:: S21_T9_ParentalControlSettings.rst
 
 5. Pass Criteria
 ================
