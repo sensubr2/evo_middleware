@@ -1,4 +1,6 @@
 import sys
+import os
+import json
 import pandas as pd
 from pathlib import Path
 from collections import defaultdict
@@ -155,6 +157,20 @@ def main(artifacts_dir):
     """Finds all summary CSVs, consolidates them, and prints a new markdown table."""
     all_dfs = []
     
+    # Load test enablement stats if available
+    test_enablement_stats = None
+    try:
+        # Try to load test enablement stats from the NFS path
+        nfs_path = os.environ.get('NFS_PATH', '')
+        if nfs_path:
+            stats_file = Path(nfs_path) / "summaries" / "test_enablement_stats.json"
+            if stats_file.exists():
+                with open(stats_file, 'r') as f:
+                    test_enablement_stats = json.load(f)
+                print(f"Loaded test enablement stats from {stats_file}", file=sys.stderr)
+    except Exception as e:
+        print(f"Warning: Could not load test enablement stats: {e}", file=sys.stderr)
+    
     # Find and parse all summary CSV files
     for csv_file in Path(artifacts_dir).rglob('*.csv'):
         try:
@@ -196,6 +212,49 @@ def main(artifacts_dir):
     # Check if Build column exists, if not add it with default value
     if 'Build' not in combined_df.columns:
         combined_df['Build'] = '-'
+    
+    # Add Enabled and Disabled columns from test enablement stats if available
+    if test_enablement_stats and 'targets' in test_enablement_stats:
+        def get_enabled_count(target_name):
+            # Try to find matching target in stats
+            # The target name in L3 results may not exactly match the target name in enablement matrix
+            # So we'll try different matching strategies
+            for target_key, target_data in test_enablement_stats['targets'].items():
+                # Direct match
+                if target_key == target_name:
+                    return target_data['enabled']
+                # Case insensitive match
+                if target_key.lower() == target_name.lower():
+                    return target_data['enabled']
+                # Partial match (target name contains the key or vice versa)
+                if target_key.lower() in target_name.lower() or target_name.lower() in target_key.lower():
+                    return target_data['enabled']
+            # No match found
+            return '-'
+        
+        def get_disabled_count(target_name):
+            # Try to find matching target in stats
+            # The target name in L3 results may not exactly match the target name in enablement matrix
+            # So we'll try different matching strategies
+            for target_key, target_data in test_enablement_stats['targets'].items():
+                # Direct match
+                if target_key == target_name:
+                    return target_data['disabled']
+                # Case insensitive match
+                if target_key.lower() == target_name.lower():
+                    return target_data['disabled']
+                # Partial match (target name contains the key or vice versa)
+                if target_key.lower() in target_name.lower() or target_name.lower() in target_key.lower():
+                    return target_data['disabled']
+            # No match found
+            return '-'
+        
+        combined_df['Disabled'] = combined_df['Target Name'].apply(get_disabled_count)
+        combined_df['Enabled'] = combined_df['Target Name'].apply(get_enabled_count)
+    else:
+        # If no test enablement stats available, set to '-'
+        combined_df['Disabled'] = '-'
+        combined_df['Enabled'] = '-'
 
     # Sort the data for grouped display
     combined_df.sort_values(by=['Project', 'Target Type', 'Target Name'], inplace=True)
@@ -304,8 +363,8 @@ def main(artifacts_dir):
     markdown_lines.extend([
         "#### 📋 Detailed Results",
         "",
-        "| Project | Target Type | Target Name | Build | Test | Total | Failed | Failure Details |",
-        "|:---|:---|:---|:---|:---|---:|---:|:---|"
+        "| Project | Target Type | Target Name | Build | Test | Disabled | Enabled | Total | Failed | Failure Details |",
+        "|:---|:---|:---|:---|:---|---:|---:|---:|---:|:---|"
     ])
     
     last_project, last_target_type = "", ""
@@ -317,18 +376,20 @@ def main(artifacts_dir):
         
         build_state = row.get('Build', '-')
         test_info = row.get('Test', '-')
+        disabled_count = row.get('Disabled', '-')
+        enabled_count = row.get('Enabled', '-')
         failure_details = row.get('Failure Details', '-')
         formatted_failure_details = format_failure_details(failure_details)
 
         line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
-                f"{test_info} | {row['Total']} | {row['Failed']} | "
+                f"{test_info} | {disabled_count} | {enabled_count} | {row['Total']} | {row['Failed']} | "
                 f"{formatted_failure_details} |")
         markdown_lines.append(line)
         
         last_project, last_target_type = project, target_type
 
     # Add Grand Total row
-    total_line = (f"| **Grand Total** | | | | | **{grand_total['Total']}** | "
+    total_line = (f"| **Grand Total** | | | | | | | **{grand_total['Total']}** | "
                   f"**{grand_total['Failed']}** | |")
     markdown_lines.append(total_line)
 

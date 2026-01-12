@@ -907,6 +907,17 @@ jobs:
                   # Generate visual heatmap
                   heatmap_file = generate_heatmap(combined_df)
                   
+                  # Calculate and save stats for use in L3 test results
+                  stats = generate_summary_stats(combined_df)
+                  
+                  # Save stats to JSON file for consolidate_reports.py to use
+                  import json
+                  stats_file = os.path.join(os.environ['NFS_PATH'], "summaries", "test_enablement_stats.json")
+                  os.makedirs(os.path.dirname(stats_file), exist_ok=True)
+                  with open(stats_file, 'w') as f:
+                      json.dump(stats, f, indent=2)
+                  print(f"Saved test enablement stats to {stats_file}")
+                  
                   # Write enhanced summary
                   with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary_file:
                       write_enhanced_summary(combined_df, summary_file, heatmap_file)
