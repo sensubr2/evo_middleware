@@ -18,13 +18,14 @@ GitHub wikis are stored in a separate Git repository. To update the wiki:
 # Clone the wiki repository
 git clone https://github.com/synamedia-evo-sw/evo_middleware.wiki.git
 
-# Copy the wiki page
+# Copy the wiki pages
 cp .github/wiki/CodeQL-Report.md evo_middleware.wiki/CodeQL-Report.md
+cp .github/wiki/evo_mw-matrics-L3.md evo_middleware.wiki/evo_mw-matrics-L3.md
 
 # Commit and push
 cd evo_middleware.wiki
-git add CodeQL-Report.md
-git commit -m "Add CodeQL Report documentation"
+git add .
+git commit -m "Add wiki documentation"
 git push
 ```
 
@@ -34,6 +35,16 @@ git push
 - **File:** `CodeQL-Report.md`
 - **Wiki URL:** https://github.com/synamedia-evo-sw/evo_middleware/wiki/CodeQL-Report
 - **Description:** Complete documentation for CodeQL security analysis reports, triggers, and access methods
+
+### evo_mw L3 Metrics
+- **File:** `evo_mw-matrics-L3.md`
+- **Wiki URL:** https://github.com/synamedia-evo-sw/evo_middleware/wiki/evo_mw-matrics-L3
+- **Description:** Comprehensive L3 testing metrics and visualizations including:
+  - Daily test reports and failure analysis
+  - Sanity Test Matrix (line graph visualization)
+  - Test failure ranking and categorization
+  - Project and target-level trends
+  - Historical data access and troubleshooting
 
 ## How to Add to GitHub Wiki
 

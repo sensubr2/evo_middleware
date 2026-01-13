@@ -539,7 +539,7 @@ def parse_l3_failure_report():
                 html += '<h4>📊 Sanity Test Matrix:</h4>'
                 html += '<p><strong>Sanity Requirement:</strong> Each target should have 277 sanity tests enabled.</p>'
                 html += '<p>The charts below show the relationship between the sanity requirement (277 tests) and the actual tests enabled for each target.</p>'
-                html += '<p>Each project has its own chart showing all targets with stacked bars (Green=Enabled, Red=Disabled).</p>'
+                html += '<p>Each project has its own line chart showing Sanity (277) as a blue line, Tests Enabled as a green line, and Failed Count as red dots (larger size).</p>'
                 
                 # Embed all sanity matrix charts (one per project)
                 for sanity_matrix_png_file in sanity_matrix_png_files:

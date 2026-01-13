@@ -2711,18 +2711,20 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
 def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                                  project_daily_failures: Dict[str, Dict[str, int]],
                                  test_analysis: Dict,
+                                 target_daily_data: Dict,
                                  start_date: str,
                                  end_date: str,
                                  save_to_file: str = None,
                                  title: str = "Sanity Test Matrix - Tests Enabled vs Sanity Total (277)") -> Optional[str]:
     """
-    Generate stacked bar charts showing sanity_total (277) vs tests enabled for each target.
-    Creates separate charts for each project (Tataplay, Bein, Beinc, Airtel).
+    Generate line graphs showing sanity_total (277) as blue line, tests enabled as green line,
+    and failed test count as red dots for each target. Creates separate charts for each project.
     
     Args:
         project_daily_passes: Dictionary mapping project -> date -> pass_count
         project_daily_failures: Dictionary mapping project -> date -> failure_count
         test_analysis: Test analysis dictionary to get target names per project
+        target_daily_data: Dictionary mapping project -> target -> date -> {passes, failures}
         start_date: Start date of the period (YYYY-MM-DD)
         end_date: End date of the period (YYYY-MM-DD)
         save_to_file: Optional file path base to save the graph images
@@ -2743,158 +2745,102 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
         # Sanity requirement per target
         SANITY_TOTAL = 277
         
-        # Collect target data grouped by project
-        # Structure: project -> target_name -> {tests_enabled: int, sanity_total: int}
-        project_target_data = defaultdict(lambda: defaultdict(lambda: {'tests_enabled': 0, 'sanity_total': SANITY_TOTAL}))
-        
         # Get all projects that have test run data
         all_projects_with_data = set(project_daily_passes.keys()) | set(project_daily_failures.keys())
         all_projects_with_data = {p for p in all_projects_with_data if p and p != "Unknown"}
         
-        # Process test_analysis to get target-level data
-        for project, targets in test_analysis.items():
-            if project and project != "Unknown":
-                # Get project data
-                project_passes = project_daily_passes.get(project, {})
-                project_failures = project_daily_failures.get(project, {})
-                
-                # Calculate total tests for this project across all dates (latest data)
-                # Get the latest date's data
-                if project_passes:
-                    latest_date = max(project_passes.keys())
-                    latest_passes = project_passes[latest_date]
-                else:
-                    latest_passes = 0
-                
-                if project_failures:
-                    latest_date = max(project_failures.keys())
-                    latest_failures = project_failures[latest_date]
-                else:
-                    latest_failures = 0
-                
-                # Total enabled tests for project = passes + failures in latest run
-                total_enabled_tests = latest_passes + latest_failures
-                
-                # Distribute tests among targets (equal distribution as approximation)
-                project_target_count = len(targets)
-                
-                if project_target_count > 0 and total_enabled_tests > 0:
-                    # Equal distribution with remainder handling
-                    base_tests, remainder = divmod(total_enabled_tests, project_target_count)
-                    
-                    # Distribute base amounts to all targets, then add remainder to first N targets
-                    for target_idx, target_name in enumerate(targets.keys()):
-                        tests_for_target = base_tests
-                        # Add remainder to first N targets to preserve total counts
-                        if target_idx < remainder:
-                            tests_for_target += 1
-                        
-                        project_target_data[project][target_name]['tests_enabled'] = tests_for_target
-                        project_target_data[project][target_name]['sanity_total'] = SANITY_TOTAL
-        
-        # Process projects that have test run data but are not in test_analysis
-        projects_in_test_analysis = set(test_analysis.keys())
-        projects_missing_from_test_analysis = all_projects_with_data - projects_in_test_analysis
-        
-        for project in projects_missing_from_test_analysis:
-            # Get project data
-            project_passes = project_daily_passes.get(project, {})
-            project_failures = project_daily_failures.get(project, {})
-            
-            # Get latest run data
-            if project_passes:
-                latest_date = max(project_passes.keys())
-                latest_passes = project_passes[latest_date]
-            else:
-                latest_passes = 0
-            
-            if project_failures:
-                latest_date = max(project_failures.keys())
-                latest_failures = project_failures[latest_date]
-            else:
-                latest_failures = 0
-            
-            total_enabled_tests = latest_passes + latest_failures
-            
-            # Create aggregate target entry for projects without detailed data
-            if total_enabled_tests > 0:
-                aggregate_target_name = f"{project}_All_Targets"
-                project_target_data[project][aggregate_target_name]['tests_enabled'] = total_enabled_tests
-                project_target_data[project][aggregate_target_name]['sanity_total'] = SANITY_TOTAL
-        
-        if not project_target_data:
-            print("Warning: No target data available for sanity matrix", file=sys.stderr)
+        if not all_projects_with_data:
+            print("Warning: No project data available for sanity matrix", file=sys.stderr)
             return None
         
         # Generate one chart per project
         saved_files = []
         
-        for project in sorted(project_target_data.keys()):
-            project_targets = project_target_data[project]
+        for project in sorted(all_projects_with_data):
+            # Get target data for this project
+            project_targets = test_analysis.get(project, {})
+            project_target_daily = target_daily_data.get(project, {})
             
-            if not project_targets:
+            if not project_targets and not project_target_daily:
                 continue
             
-            # Prepare data for this project
-            target_names = sorted(project_targets.keys())
-            tests_enabled = [project_targets[t]['tests_enabled'] for t in target_names]
-            sanity_totals = [project_targets[t]['sanity_total'] for t in target_names]
-            tests_disabled = [max(0, sanity_totals[i] - tests_enabled[i]) for i in range(len(target_names))]
+            # Get all target names for this project
+            all_target_names = set(project_targets.keys()) | set(project_target_daily.keys())
+            if not all_target_names:
+                continue
             
             # Calculate figure size based on number of targets
-            num_targets = len(target_names)
-            fig_width = max(12, num_targets * 0.8)
+            num_targets = len(all_target_names)
+            fig_width = max(12, num_targets * 1.2)
             fig, ax = plt.subplots(figsize=(fig_width, 8))
             
-            # Set up bar positions
-            x = range(num_targets)
-            width = 0.6
+            # Set up target positions on x-axis
+            target_names = sorted(all_target_names)
+            x = range(len(target_names))
             
-            # Create stacked bars - Tests Enabled at bottom, Tests Disabled on top
-            bars_enabled = ax.bar(x, tests_enabled, width, label='Tests Enabled', color='#28a745')
-            bars_disabled = ax.bar(x, tests_disabled, width, bottom=tests_enabled, label='Tests Disabled', color='#dc3545')
+            # Prepare data arrays
+            sanity_values = [SANITY_TOTAL] * len(target_names)
+            tests_enabled = []
+            failed_counts = []
             
-            # Add value labels on bars
-            # Sanity total (277) on top of bar
-            for i in x:
-                sanity_total = sanity_totals[i]
-                ax.text(i, sanity_total, f'Sanity: {sanity_total}',
-                       ha='center', va='bottom', fontsize=9, fontweight='bold')
+            # Get the latest date's data for each target
+            for target_name in target_names:
+                # Get target's daily data
+                target_dates_data = project_target_daily.get(target_name, {})
+                
+                if target_dates_data:
+                    # Get the latest date's data
+                    latest_date = max(target_dates_data.keys())
+                    latest_data = target_dates_data[latest_date]
+                    
+                    # Tests enabled = passes + failures
+                    passes = latest_data.get('passes', 0)
+                    failures = latest_data.get('failures', 0)
+                    tests_enabled.append(passes + failures)
+                    failed_counts.append(failures)
+                else:
+                    # No data for this target, use 0
+                    tests_enabled.append(0)
+                    failed_counts.append(0)
             
-            # Tests enabled count in the enabled section (green)
-            for i, bar in enumerate(bars_enabled):
-                height = bar.get_height()
-                if height > 0:
-                    ax.text(bar.get_x() + bar.get_width()/2., height/2,
-                           f'{int(height)}',
-                           ha='center', va='center', fontsize=8, color='white', fontweight='bold')
+            # Plot Sanity (277) as blue line
+            ax.plot(x, sanity_values, color='#0066cc', linewidth=2.5, marker='o', 
+                   markersize=6, label='Sanity (277)', zorder=3)
             
-            # Tests disabled count in the disabled section (red)
-            for i in x:
-                disabled_count = tests_disabled[i]
-                enabled_count = tests_enabled[i]
-                if disabled_count > 0:
-                    # Position text in the middle of the disabled section
-                    y_position = enabled_count + (disabled_count / 2)
-                    ax.text(i, y_position, f'{disabled_count}',
-                           ha='center', va='center', fontsize=8, color='white', fontweight='bold')
+            # Plot Tests Enabled as green line
+            ax.plot(x, tests_enabled, color='#28a745', linewidth=2.5, marker='s', 
+                   markersize=6, label='Tests Enabled', zorder=4)
+            
+            # Plot Failed count as red dots (larger size) - only for targets with test runs
+            failed_x = []
+            failed_y = []
+            for i, (target_idx, failed_count) in enumerate(zip(x, failed_counts)):
+                if failed_count > 0:
+                    failed_x.append(target_idx)
+                    failed_y.append(failed_count)
+            
+            if failed_x:
+                ax.scatter(failed_x, failed_y, color='#dc3545', s=150, marker='o', 
+                          label='Failed Count', zorder=5, edgecolors='darkred', linewidths=1.5)
             
             # Format x-axis with target names
             ax.set_xticks(x)
-            ax.set_xticklabels(target_names, fontsize=10, rotation=45, ha='right')
+            ax.set_xticklabels(target_names, fontsize=9, rotation=45, ha='right')
             
             # Labels and title
             ax.set_xlabel('Target', fontsize=12, fontweight='bold')
             ax.set_ylabel('Test Count', fontsize=12, fontweight='bold')
             ax.set_title(f'{title}\n{project}', fontsize=14, fontweight='bold')
-            ax.grid(True, alpha=0.3, axis='y')
+            ax.grid(True, alpha=0.3, linestyle='--', linewidth=0.5)
             
-            # Add horizontal line at 277 for reference
-            ax.axhline(y=SANITY_TOTAL, color='#ffc107', linestyle='--', linewidth=2, 
-                      label=f'Sanity Requirement ({SANITY_TOTAL})')
+            # Set y-axis to start from 0 and have some margin at top
+            max_value = max(max(sanity_values), max(tests_enabled) if tests_enabled else 0)
+            if failed_counts:
+                max_value = max(max_value, max(failed_counts))
+            ax.set_ylim(0, max_value * 1.1)
             
-            # Add legend with all items (bars + reference line)
-            ax.legend(loc='upper right', fontsize=10)
+            # Add legend
+            ax.legend(loc='upper right', fontsize=10, framealpha=0.9)
             
             # Tight layout
             plt.tight_layout()
@@ -3266,13 +3212,16 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 report_lines.append("")
         
         # Add Sanity Test Matrix charts (one per project)
+        # Extract target_daily_data early for use in Sanity Test Matrix
+        target_daily_data = analysis.get("target_daily_data", {})
+        
         if project_daily_passes or project_daily_failures:
             report_lines.append("### 📊 Sanity Test Matrix")
             report_lines.append("")
             report_lines.append("**Sanity Requirement:** Each target should have 277 sanity tests enabled.")
             report_lines.append("")
             report_lines.append("The charts below show the relationship between the sanity requirement (277 tests) and the actual tests enabled for each target.")
-            report_lines.append("Each project has its own chart showing all targets with stacked bars (Green=Enabled, Red=Disabled).")
+            report_lines.append("Each project has its own line chart showing Sanity (277) as a blue line, Tests Enabled as a green line, and Failed Count as red dots (larger size).")
             report_lines.append("")
             
             # Determine the graph file path base
@@ -3289,6 +3238,7 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 project_daily_passes,
                 project_daily_failures,
                 test_analysis,
+                target_daily_data,
                 start_date,
                 end_date,
                 save_to_file=f"{sanity_matrix_base}.png"
@@ -3326,7 +3276,7 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 report_lines.append("")
         
         # Add Target Daily Summary chart (one graph per project showing all targets over 10 days)
-        target_daily_data = analysis.get("target_daily_data", {})
+        # Note: target_daily_data is already extracted earlier for Sanity Test Matrix
         if target_daily_data:
             report_lines.append("### 📊 Target Daily Summary Charts")
             report_lines.append("")
