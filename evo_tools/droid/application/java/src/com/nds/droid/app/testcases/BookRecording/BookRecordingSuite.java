@@ -57,27 +57,6 @@ public class BookRecordingSuite extends Suite {
 		/* read booking specific cfg params from droid.cfg file */
 		readDroidCfgParam();
 
-		try {
-			/* Get the pseudo channel number or logical channel number from suite param*/
-			pseudoNumberService1 = ParameterExtractor.getIntParamValue(param, "Service1");
-			pseudoNumberService2 = ParameterExtractor.getIntParamValue(param, "Service2");
-			pseudoNumberService3 = ParameterExtractor.getIntParamValue(param, "Service3");
-			pseudoNumberService4 = ParameterExtractor.getIntParamValue(param, "Service4");
-
-			TestLog.debug("[BookRecordingSuite][init()] pseudoNumberService1 = "
-					+pseudoNumberService1);
-			TestLog.debug("[BookRecordingSuite][init()] pseudoNumberService2 = "
-					+pseudoNumberService2);
-			TestLog.debug("[BookRecordingSuite][init()] pseudoNumberService3 = "
-					+pseudoNumberService3);
-			TestLog.debug("[BookRecordingSuite][init()] pseudoNumberService4 = "
-					+pseudoNumberService4);
-
-		} catch (IllegalArgumentException e) {
-			TestLog.debug("[BookRecordingSuite][init()] Exception Caught:IllegalArgumentException "
-					+e.getMessage());
-		}
-
 //[FEATURE_XTV_TWO_STEP_INIT_START]//
 		/* Get the current system Mode and move into PVR mode only if we are not still in PVR mode */
 		try {
@@ -150,6 +129,28 @@ public class BookRecordingSuite extends Suite {
             waitTimeInSecsForPVRMode = droidCfg.getInteger("BOOKING", "PVR_MODE_STALL_TIME_IN_SECS");
             TestLog.debug("[BookRecordingSuite][readDroidCfgParam()] waitTimeInSecsForPVRMode = "
 			     +waitTimeInSecsForPVRMode);
+
+            /* Get the pseudo channel number or logical channel number from droid.cfg */
+            try {
+                pseudoNumberService1 = droidCfg.getInteger("RECORDING_SERVICE_NUMBERS", "REC_SERVICE_NON_SERIES_1");
+                pseudoNumberService2 = droidCfg.getInteger("RECORDING_SERVICE_NUMBERS", "REC_SERVICE_NON_SERIES_2");
+                pseudoNumberService3 = droidCfg.getInteger("RECORDING_SERVICE_NUMBERS", "REC_SERVICE_SERIES");
+                pseudoNumberService4 = droidCfg.getInteger("RECORDING_SERVICE_NUMBERS", "REC_SERVICE_NON_SERIES_FTA");
+
+                TestLog.debug("[BookRecordingSuite][readDroidCfgParam()] pseudoNumberService1 = "
+                         +pseudoNumberService1);
+                TestLog.debug("[BookRecordingSuite][readDroidCfgParam()] pseudoNumberService2 = "
+                         +pseudoNumberService2);
+                TestLog.debug("[BookRecordingSuite][readDroidCfgParam()] pseudoNumberService3 = "
+                         +pseudoNumberService3);
+                TestLog.debug("[BookRecordingSuite][readDroidCfgParam()] pseudoNumberService4 = "
+                         +pseudoNumberService4);
+            } catch (IllegalArgumentException e) {
+                TestLog.debug("[BookRecordingSuite][readDroidCfgParam()] IllegalArgumentException while reading RECORDING_SERVICE_NUMBERS: "
+                                + e.getMessage());
+                e.printStackTrace();
+            }
+
             status = droidCfg.closeFile();
             TestLog.debug("[BookRecordingSuite][readDroidCfgParam()] status while file closing is = " + status);
         } catch (IOException e) {
