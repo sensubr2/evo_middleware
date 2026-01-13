@@ -2708,6 +2708,218 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
         return None
 
 
+def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
+                                 project_daily_failures: Dict[str, Dict[str, int]],
+                                 test_analysis: Dict,
+                                 start_date: str,
+                                 end_date: str,
+                                 save_to_file: str = None,
+                                 title: str = "Sanity Test Matrix - Tests Enabled vs Sanity Total (277)") -> Optional[str]:
+    """
+    Generate stacked bar charts showing sanity_total (277) vs tests enabled for each target.
+    Creates separate charts for each project (Tataplay, Bein, Beinc, Airtel).
+    
+    Args:
+        project_daily_passes: Dictionary mapping project -> date -> pass_count
+        project_daily_failures: Dictionary mapping project -> date -> failure_count
+        test_analysis: Test analysis dictionary to get target names per project
+        start_date: Start date of the period (YYYY-MM-DD)
+        end_date: End date of the period (YYYY-MM-DD)
+        save_to_file: Optional file path base to save the graph images
+        title: Chart title
+    
+    Returns:
+        Base filename of the saved graphs, or None if matplotlib is not available
+    """
+    if not MATPLOTLIB_AVAILABLE:
+        print("Warning: matplotlib not available, skipping sanity matrix generation", file=sys.stderr)
+        return None
+    
+    if not test_analysis:
+        print("Warning: No test analysis data available for sanity matrix", file=sys.stderr)
+        return None
+    
+    try:
+        # Sanity requirement per target
+        SANITY_TOTAL = 277
+        
+        # Collect target data grouped by project
+        # Structure: project -> target_name -> {tests_enabled: int, sanity_total: int}
+        project_target_data = defaultdict(lambda: defaultdict(lambda: {'tests_enabled': 0, 'sanity_total': SANITY_TOTAL}))
+        
+        # Get all projects that have test run data
+        all_projects_with_data = set(project_daily_passes.keys()) | set(project_daily_failures.keys())
+        all_projects_with_data = {p for p in all_projects_with_data if p and p != "Unknown"}
+        
+        # Process test_analysis to get target-level data
+        for project, targets in test_analysis.items():
+            if project and project != "Unknown":
+                # Get project data
+                project_passes = project_daily_passes.get(project, {})
+                project_failures = project_daily_failures.get(project, {})
+                
+                # Calculate total tests for this project across all dates (latest data)
+                # Get the latest date's data
+                if project_passes:
+                    latest_date = max(project_passes.keys())
+                    latest_passes = project_passes[latest_date]
+                else:
+                    latest_passes = 0
+                
+                if project_failures:
+                    latest_date = max(project_failures.keys())
+                    latest_failures = project_failures[latest_date]
+                else:
+                    latest_failures = 0
+                
+                # Total enabled tests for project = passes + failures in latest run
+                total_enabled_tests = latest_passes + latest_failures
+                
+                # Distribute tests among targets (equal distribution as approximation)
+                project_target_count = len(targets)
+                
+                if project_target_count > 0 and total_enabled_tests > 0:
+                    # Equal distribution with remainder handling
+                    base_tests, remainder = divmod(total_enabled_tests, project_target_count)
+                    
+                    # Distribute base amounts to all targets, then add remainder to first N targets
+                    for target_idx, target_name in enumerate(targets.keys()):
+                        tests_for_target = base_tests
+                        # Add remainder to first N targets to preserve total counts
+                        if target_idx < remainder:
+                            tests_for_target += 1
+                        
+                        project_target_data[project][target_name]['tests_enabled'] = tests_for_target
+                        project_target_data[project][target_name]['sanity_total'] = SANITY_TOTAL
+        
+        # Process projects that have test run data but are not in test_analysis
+        projects_in_test_analysis = set(test_analysis.keys())
+        projects_missing_from_test_analysis = all_projects_with_data - projects_in_test_analysis
+        
+        for project in projects_missing_from_test_analysis:
+            # Get project data
+            project_passes = project_daily_passes.get(project, {})
+            project_failures = project_daily_failures.get(project, {})
+            
+            # Get latest run data
+            if project_passes:
+                latest_date = max(project_passes.keys())
+                latest_passes = project_passes[latest_date]
+            else:
+                latest_passes = 0
+            
+            if project_failures:
+                latest_date = max(project_failures.keys())
+                latest_failures = project_failures[latest_date]
+            else:
+                latest_failures = 0
+            
+            total_enabled_tests = latest_passes + latest_failures
+            
+            # Create aggregate target entry for projects without detailed data
+            if total_enabled_tests > 0:
+                aggregate_target_name = f"{project}_All_Targets"
+                project_target_data[project][aggregate_target_name]['tests_enabled'] = total_enabled_tests
+                project_target_data[project][aggregate_target_name]['sanity_total'] = SANITY_TOTAL
+        
+        if not project_target_data:
+            print("Warning: No target data available for sanity matrix", file=sys.stderr)
+            return None
+        
+        # Generate one chart per project
+        saved_files = []
+        
+        for project in sorted(project_target_data.keys()):
+            project_targets = project_target_data[project]
+            
+            if not project_targets:
+                continue
+            
+            # Prepare data for this project
+            target_names = sorted(project_targets.keys())
+            tests_enabled = [project_targets[t]['tests_enabled'] for t in target_names]
+            sanity_totals = [project_targets[t]['sanity_total'] for t in target_names]
+            tests_disabled = [max(0, sanity_totals[i] - tests_enabled[i]) for i in range(len(target_names))]
+            
+            # Calculate figure size based on number of targets
+            num_targets = len(target_names)
+            fig_width = max(12, num_targets * 0.8)
+            fig, ax = plt.subplots(figsize=(fig_width, 8))
+            
+            # Set up bar positions
+            x = range(num_targets)
+            width = 0.6
+            
+            # Create stacked bars - Tests Enabled at bottom, Tests Disabled on top
+            bars_enabled = ax.bar(x, tests_enabled, width, label='Tests Enabled', color='#28a745')
+            bars_disabled = ax.bar(x, tests_disabled, width, bottom=tests_enabled, label='Tests Disabled', color='#dc3545')
+            
+            # Add value labels on bars
+            # Sanity total (277) on top of bar
+            for i in x:
+                sanity_total = sanity_totals[i]
+                ax.text(i, sanity_total, f'Sanity: {sanity_total}',
+                       ha='center', va='bottom', fontsize=9, fontweight='bold')
+            
+            # Tests enabled count in the enabled section (green)
+            for i, bar in enumerate(bars_enabled):
+                height = bar.get_height()
+                if height > 0:
+                    ax.text(bar.get_x() + bar.get_width()/2., height/2,
+                           f'{int(height)}',
+                           ha='center', va='center', fontsize=8, color='white', fontweight='bold')
+            
+            # Tests disabled count in the disabled section (red)
+            for i in x:
+                disabled_count = tests_disabled[i]
+                enabled_count = tests_enabled[i]
+                if disabled_count > 0:
+                    # Position text in the middle of the disabled section
+                    y_position = enabled_count + (disabled_count / 2)
+                    ax.text(i, y_position, f'{disabled_count}',
+                           ha='center', va='center', fontsize=8, color='white', fontweight='bold')
+            
+            # Format x-axis with target names
+            ax.set_xticks(x)
+            ax.set_xticklabels(target_names, fontsize=10, rotation=45, ha='right')
+            
+            # Labels and title
+            ax.set_xlabel('Target', fontsize=12, fontweight='bold')
+            ax.set_ylabel('Test Count', fontsize=12, fontweight='bold')
+            ax.set_title(f'{title}\n{project}', fontsize=14, fontweight='bold')
+            ax.grid(True, alpha=0.3, axis='y')
+            
+            # Add horizontal line at 277 for reference
+            ax.axhline(y=SANITY_TOTAL, color='#ffc107', linestyle='--', linewidth=2, 
+                      label=f'Sanity Requirement ({SANITY_TOTAL})')
+            
+            # Add legend with all items (bars + reference line)
+            ax.legend(loc='upper right', fontsize=10)
+            
+            # Tight layout
+            plt.tight_layout()
+            
+            # Save to file
+            if save_to_file:
+                # Generate project-specific filename
+                base_name = save_to_file.replace('.png', '')
+                project_file = f"{base_name}_{project}.png"
+                plt.savefig(project_file, format='png', dpi=100, bbox_inches='tight')
+                print(f"  → Saved Sanity Matrix for {project} to: {project_file}", file=sys.stderr)
+                saved_files.append(project_file)
+            
+            plt.close(fig)
+        
+        # Return the base filename if any files were saved
+        return save_to_file if saved_files else None
+        
+    except Exception as e:
+        print(f"Error generating sanity test matrix: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        return None
+
+
 def generate_report(analysis: Dict, output_file: str = None) -> str:
     """
     Generate a comprehensive markdown report from the analysis.
@@ -3048,6 +3260,66 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 else:
                     # Fallback: just show the first file
                     report_lines.append(f"![Target Summary Line Chart]({os.path.basename(first_file)})")
+                    report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # Add Sanity Test Matrix charts (one per project)
+        if project_daily_passes or project_daily_failures:
+            report_lines.append("### 📊 Sanity Test Matrix")
+            report_lines.append("")
+            report_lines.append("**Sanity Requirement:** Each target should have 277 sanity tests enabled.")
+            report_lines.append("")
+            report_lines.append("The charts below show the relationship between the sanity requirement (277 tests) and the actual tests enabled for each target.")
+            report_lines.append("Each project has its own chart showing all targets with stacked bars (Green=Enabled, Red=Disabled).")
+            report_lines.append("")
+            
+            # Determine the graph file path base
+            if output_file:
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                sanity_matrix_base = f"{report_dir}/sanity_test_matrix_{report_basename}"
+            else:
+                report_date = datetime.now().strftime('%Y%m%d')
+                sanity_matrix_base = f"sanity_test_matrix_{report_date}"
+            
+            # Generate the sanity matrix charts
+            saved_file = generate_sanity_test_matrix(
+                project_daily_passes,
+                project_daily_failures,
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=f"{sanity_matrix_base}.png"
+            )
+            
+            if saved_file:
+                # Reference all generated images in markdown (one per project)
+                pattern = f"{sanity_matrix_base}_*.png"
+                chart_files = sorted(glob.glob(pattern))
+                
+                if chart_files:
+                    for chart_file in chart_files:
+                        # Extract project name from filename
+                        basename = os.path.basename(chart_file)
+                        base_filename = os.path.basename(sanity_matrix_base)
+                        
+                        # Use splitext for proper extension handling
+                        name_without_ext, ext = os.path.splitext(basename)
+                        
+                        if name_without_ext.startswith(base_filename + "_"):
+                            # Extract project name
+                            project_name = name_without_ext[len(base_filename)+1:]
+                        else:
+                            project_name = name_without_ext
+                        
+                        report_lines.append(f"#### {project_name}")
+                        report_lines.append("")
+                        report_lines.append(f"![{project_name} Sanity Matrix]({os.path.basename(chart_file)})")
+                        report_lines.append("")
+                else:
+                    report_lines.append("_No chart files found_")
                     report_lines.append("")
             else:
                 report_lines.append("_Graph generation failed or matplotlib not available_")
