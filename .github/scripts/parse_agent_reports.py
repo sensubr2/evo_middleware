@@ -263,6 +263,8 @@ def parse_l3_failure_report():
         # 4. Project Summary Bar Chart
         # 5. Target Summary Line Charts (one per project)
         # 6. Target Daily Summary Chart (one per project)
+        # 7. Target Pass Count Line Charts (one per project)
+        # 8. Sanity Test Matrix (one per project)
         
         # 1. Look for Test Failure Ranking chart PNG file
         ranking_png_files = list(Path('agent_reports/l3_report').glob('**/test_failure_ranking_chart_*.png'))
@@ -523,6 +525,55 @@ def parse_l3_failure_report():
                 traceback.print_exc(file=sys.stderr)
         else:
             print("⚠️ Info: No Target Pass Count Line Chart PNG files found in artifacts", file=sys.stderr)
+        
+        # 8. Look for Sanity Test Matrix PNG files (one per project)
+        sanity_matrix_png_files = list(Path('agent_reports/l3_report').glob('**/sanity_test_matrix_*.png'))
+        print(f"Debug: Searching for Sanity Test Matrix charts with pattern: '**/sanity_test_matrix_*.png'", file=sys.stderr)
+        print(f"Debug: Found {len(sanity_matrix_png_files)} sanity_test_matrix PNG files", file=sys.stderr)
+        if sanity_matrix_png_files:
+            print(f"Debug: Sanity Test Matrix files found: {[f.name for f in sanity_matrix_png_files]}", file=sys.stderr)
+            try:
+                # Sort files by name for consistent ordering
+                sanity_matrix_png_files.sort(key=lambda p: p.name)
+                
+                html += '<h4>📊 Sanity Test Matrix:</h4>'
+                html += '<p><strong>Sanity Requirement:</strong> Each target should have 277 sanity tests enabled.</p>'
+                html += '<p>The charts below show the relationship between the sanity requirement (277 tests) and the actual tests enabled for each target.</p>'
+                html += '<p>Each project has its own chart showing all targets with stacked bars (Green=Enabled, Red=Disabled).</p>'
+                
+                # Embed all sanity matrix charts (one per project)
+                for sanity_matrix_png_file in sanity_matrix_png_files:
+                    # Extract project name from filename using helper function
+                    project_name = extract_project_name_from_chart_filename(
+                        sanity_matrix_png_file.stem, 'sanity_test_matrix'
+                    )
+                    
+                    print(f"Debug: Processing {sanity_matrix_png_file.name} for project {project_name}", file=sys.stderr)
+                    
+                    # Read PNG file and encode as base64 for inline embedding
+                    with open(sanity_matrix_png_file, 'rb') as img_file:
+                        img_data = img_file.read()
+                        img_base64 = base64.b64encode(img_data).decode('utf-8')
+                    
+                    print(f"Debug: Successfully encoded {len(img_data)} bytes as base64 ({len(img_base64)} chars)", file=sys.stderr)
+                    
+                    # Embed the image inline in HTML with project-specific heading
+                    html += f'<h5 style="margin-top: 20px;">{project_name}</h5>'
+                    html += '<div style="margin: 20px 0; text-align: center;">'
+                    html += (
+                        f'<img src="data:image/png;base64,{img_base64}" '
+                        f'alt="{project_name} Sanity Test Matrix" '
+                        'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                    )
+                    html += '</div>'
+                
+                print(f"✅ Successfully embedded {len(sanity_matrix_png_files)} Sanity Test Matrix charts", file=sys.stderr)
+            except Exception as e:
+                print(f"❌ Warning: Failed to embed Sanity Test Matrix charts: {e}", file=sys.stderr)
+                import traceback
+                traceback.print_exc(file=sys.stderr)
+        else:
+            print("⚠️ Info: No Sanity Test Matrix PNG files found in artifacts", file=sys.stderr)
         
         
         html += '</div>'

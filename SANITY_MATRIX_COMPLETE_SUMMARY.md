@@ -36,7 +36,7 @@ Generated separate charts for all required projects:
 - ✅ Airtel
 
 ### 4. Integration ✅
-- **HTML Report:** Automatically included in daily L3 reports
+- **HTML Report:** Automatically included in daily L3 reports via `parse_agent_reports.py`
 - **Email Report:** Charts embedded as base64 images via `convert_l3_report_to_html.py`
 - **Workflow Integration:** Integrated into `agent_release_tag_report.yml`
 - **Report Section:** New "📊 Sanity Test Matrix" section added
@@ -75,9 +75,11 @@ PNG Charts (one per project)
     ↓
 Embedded in Markdown Report
     ↓
-convert_l3_report_to_html.py
+Two parallel paths for HTML generation:
+  1. parse_agent_reports.py (GitHub Actions HTML artifacts)
+  2. convert_l3_report_to_html.py (Email HTML reports)
     ↓
-HTML Email with base64 images
+HTML Reports with base64-embedded images
 ```
 
 ### Calculation Logic
