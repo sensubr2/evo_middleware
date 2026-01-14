@@ -2353,11 +2353,11 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                                        end_date: str,
                                        save_to_file: str = None) -> Optional[str]:
     """
-    Generate line charts showing Total, Pass, and Fail test count trends for each project.
+    Generate line charts showing Total, Pass, Fail, and Test Enabled count trends for each project.
     Creates ONE GRAPH PER PROJECT where:
     - X-axis: Dates
     - Y-axis: Test count
-    - Three lines per project: Total (blue), Pass (green), Fail (red)
+    - Four lines per project: Total (blue), Pass (green), Fail (red), Test Enabled (yellow)
     
     Args:
         project_daily_passes: Dictionary mapping project -> date -> pass_count
@@ -2430,7 +2430,7 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             
             x_positions = list(range(len(dates)))
             
-            # Plot three lines: Total, Pass, Fail
+            # Plot four lines: Total, Pass, Fail, Test Enabled
             # Total line (blue)
             ax.plot(x_positions, totals_data, marker='o', linewidth=2.5, markersize=7,
                    label='Total', color='#1f77b4', linestyle='-', alpha=0.9)
@@ -2442,6 +2442,10 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             # Fail line (red)
             ax.plot(x_positions, failures_data, marker='^', linewidth=2.5, markersize=7,
                    label='Fail', color='#dc3545', linestyle='-', alpha=0.9)
+            
+            # Test Enabled line (yellow) - same as Total (pass + fail)
+            ax.plot(x_positions, totals_data, marker='D', linewidth=2.5, markersize=6,
+                   label='Test Enabled', color='#ffc107', linestyle='--', alpha=0.9)
             
             # Add value labels on data points with background boxes
             for i in x_positions:
@@ -2479,7 +2483,7 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             # Labels and title
             ax.set_xlabel('Date (MM-DD)', fontsize=11, fontweight='bold')
             ax.set_ylabel('Test Count', fontsize=11, fontweight='bold')
-            ax.set_title(f'{project} - Target Summary (Total/Pass/Fail Trends)', 
+            ax.set_title(f'{project} - Target Summary (Total/Pass/Fail/Test Enabled Trends)', 
                         fontsize=13, fontweight='bold')
             
             # Create legend
@@ -3154,8 +3158,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         if project_daily_passes or project_daily_failures:
             report_lines.append("### 📊 Target Summary Line Charts")
             report_lines.append("")
-            report_lines.append("Daily test count trends for each project showing Total, Pass, and Fail counts over the analysis period.")
-            report_lines.append("Each project has its own line chart with three lines (Blue=Total, Green=Pass, Red=Fail).")
+            report_lines.append("Daily test count trends for each project showing Total, Pass, Fail, and Test Enabled counts over the analysis period.")
+            report_lines.append("Each project has its own line chart with four lines (Blue=Total, Green=Pass, Red=Fail, Yellow=Test Enabled).")
             report_lines.append("")
             
             # Determine the graph file path base
@@ -3270,65 +3274,6 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                         report_lines.append("")
                 else:
                     report_lines.append("_No chart files found_")
-                    report_lines.append("")
-            else:
-                report_lines.append("_Graph generation failed or matplotlib not available_")
-                report_lines.append("")
-        
-        # Add Target Daily Summary chart (one graph per project showing all targets over 10 days)
-        # Note: target_daily_data is already extracted earlier for Sanity Test Matrix
-        if target_daily_data:
-            report_lines.append("### 📊 Target Daily Summary Charts")
-            report_lines.append("")
-            report_lines.append("Daily pass/fail counts for all targets in each project over the analysis period.")
-            report_lines.append("Each project has its own chart showing all targets with stacked bars (Green=Pass, Red=Fail).")
-            report_lines.append("")
-            
-            # Determine the graph file path base
-            if output_file:
-                report_dir = os.path.dirname(output_file) or "."
-                report_basename = os.path.basename(output_file).replace('.md', '')
-                target_daily_base = f"{report_dir}/target_daily_summary_{report_basename}"
-            else:
-                report_date = datetime.now().strftime('%Y%m%d')
-                target_daily_base = f"target_daily_summary_{report_date}"
-            
-            # Generate the charts (one per project)
-            first_file = generate_project_target_daily_chart(
-                target_daily_data,
-                start_date,
-                end_date,
-                save_to_file=f"{target_daily_base}.png",
-                title="Target Daily Summary"
-            )
-            
-            if first_file:
-                # Reference all generated images in markdown (one per project)
-                pattern = f"{target_daily_base}_*.png"
-                chart_files = sorted(glob.glob(pattern))
-                
-                if chart_files:
-                    for chart_file in chart_files:
-                        # Extract project name from filename
-                        basename = os.path.basename(chart_file)
-                        base_filename = os.path.basename(target_daily_base)
-                        
-                        # Use splitext for proper extension handling
-                        name_without_ext, ext = os.path.splitext(basename)
-                        
-                        if name_without_ext.startswith(base_filename + "_"):
-                            # Extract project name
-                            project_name = name_without_ext[len(base_filename)+1:]
-                        else:
-                            project_name = name_without_ext
-                        
-                        report_lines.append(f"#### {project_name}")
-                        report_lines.append("")
-                        report_lines.append(f"![{project_name} Target Daily Summary]({os.path.basename(chart_file)})")
-                        report_lines.append("")
-                else:
-                    # Fallback: just show the first file
-                    report_lines.append(f"![Target Daily Summary]({os.path.basename(first_file)})")
                     report_lines.append("")
             else:
                 report_lines.append("_Graph generation failed or matplotlib not available_")
