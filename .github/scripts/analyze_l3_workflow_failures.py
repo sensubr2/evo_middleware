@@ -2719,7 +2719,8 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                                  start_date: str,
                                  end_date: str,
                                  save_to_file: str = None,
-                                 title: str = "Sanity Test Matrix - Tests Enabled vs Sanity Total (277)") -> Optional[str]:
+                                 title: str = "Sanity Test Matrix - Tests Enabled vs Sanity Total (277)",
+                                 test_enablement_stats: Optional[Dict] = None) -> Optional[str]:
     """
     Generate line graphs showing sanity_total (277) as blue line, tests enabled as green line,
     and failed test count as red dots for each target. Creates separate charts for each project.
@@ -2733,6 +2734,9 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
         end_date: End date of the period (YYYY-MM-DD)
         save_to_file: Optional file path base to save the graph images
         title: Chart title
+        test_enablement_stats: Optional dictionary with test enablement data from test_list CSV files.
+                               If provided, uses enabled count from test matrix instead of L3 run data.
+                               Format: {'targets': {target_name: {'enabled': int, 'disabled': int, ...}}}
     
     Returns:
         Base filename of the saved graphs, or None if matplotlib is not available
@@ -2789,7 +2793,27 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             
             # Get the latest date's data for each target
             for target_name in target_names:
-                # Get target's daily data
+                # Try to get tests enabled from test_enablement_stats (test matrix) first
+                # This shows which tests are enabled in the test configuration, not just executed
+                if test_enablement_stats and 'targets' in test_enablement_stats:
+                    target_stats = test_enablement_stats['targets'].get(target_name)
+                    if target_stats and 'enabled' in target_stats:
+                        # Use enabled count from test matrix
+                        tests_enabled.append(target_stats['enabled'])
+                        print(f"  Using test matrix data for {target_name}: {target_stats['enabled']} tests enabled", file=sys.stderr)
+                        
+                        # Get failure count from L3 run data
+                        target_dates_data = project_target_daily.get(target_name, {})
+                        if target_dates_data:
+                            latest_date = max(target_dates_data.keys())
+                            latest_data = target_dates_data[latest_date]
+                            failures = latest_data.get('failures', 0)
+                            failed_counts.append(failures)
+                        else:
+                            failed_counts.append(0)
+                        continue
+                
+                # Fallback: Get target's daily data from L3 runs
                 target_dates_data = project_target_daily.get(target_name, {})
                 
                 if target_dates_data:
@@ -2797,23 +2821,25 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                     latest_date = max(target_dates_data.keys())
                     latest_data = target_dates_data[latest_date]
                     
-                    # Tests enabled = passes + failures
+                    # Tests enabled = passes + failures (from L3 run)
                     passes = latest_data.get('passes', 0)
                     failures = latest_data.get('failures', 0)
                     tests_enabled.append(passes + failures)
                     failed_counts.append(failures)
+                    print(f"  Using L3 run data for {target_name}: {passes + failures} tests executed", file=sys.stderr)
                 else:
                     # No data for this target, use 0
                     tests_enabled.append(0)
                     failed_counts.append(0)
+                    print(f"  No data for {target_name}", file=sys.stderr)
             
             # Plot Sanity (277) as blue line
-            ax.plot(x, sanity_values, color='#0066cc', linewidth=2.5, marker='o', 
-                   markersize=6, label='Sanity (277)', zorder=3)
+            ax.plot(x, sanity_values, color='#0066cc', linewidth=3.5, marker='o', 
+                   markersize=8, label='Sanity (277)', zorder=3)
             
             # Plot Tests Enabled as green line
-            ax.plot(x, tests_enabled, color='#28a745', linewidth=2.5, marker='s', 
-                   markersize=6, label='Tests Enabled', zorder=4)
+            ax.plot(x, tests_enabled, color='#28a745', linewidth=3.5, marker='s', 
+                   markersize=8, label='Tests Enabled', zorder=4)
             
             # Plot Failed count as red dots (larger size) - only for targets with test runs
             failed_x = []
@@ -2824,27 +2850,53 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                     failed_y.append(failed_count)
             
             if failed_x:
-                ax.scatter(failed_x, failed_y, color='#dc3545', s=150, marker='o', 
-                          label='Failed Count', zorder=5, edgecolors='darkred', linewidths=1.5)
+                ax.scatter(failed_x, failed_y, color='#dc3545', s=200, marker='o', 
+                          label='Failed Count', zorder=5, edgecolors='darkred', linewidths=2)
             
-            # Format x-axis with target names
+            # Format x-axis with target names (increased font size)
             ax.set_xticks(x)
-            ax.set_xticklabels(target_names, fontsize=9, rotation=45, ha='right')
+            ax.set_xticklabels(target_names, fontsize=11, rotation=45, ha='right', fontweight='bold')
             
-            # Labels and title
-            ax.set_xlabel('Target', fontsize=12, fontweight='bold')
-            ax.set_ylabel('Test Count', fontsize=12, fontweight='bold')
-            ax.set_title(f'{title}\n{project}', fontsize=14, fontweight='bold')
+            # Labels and title (increased font sizes)
+            ax.set_xlabel('Target', fontsize=14, fontweight='bold')
+            ax.set_ylabel('Test Count', fontsize=14, fontweight='bold')
+            ax.set_title(f'{title}\n{project}', fontsize=16, fontweight='bold', pad=20)
             ax.grid(True, alpha=0.3, linestyle='--', linewidth=0.5)
             
             # Set y-axis to start from 0 and have some margin at top
             max_value = max(max(sanity_values), max(tests_enabled) if tests_enabled else 0)
             if failed_counts:
                 max_value = max(max_value, max(failed_counts))
-            ax.set_ylim(0, max_value * 1.1)
+            ax.set_ylim(0, max_value * 1.15)
             
-            # Add legend
-            ax.legend(loc='upper right', fontsize=10, framealpha=0.9)
+            # Increase y-axis tick label font size
+            ax.tick_params(axis='y', labelsize=11)
+            
+            # Add data labels with bold font for Tests Enabled (green line)
+            for i, (xi, yi) in enumerate(zip(x, tests_enabled)):
+                if yi > 0:  # Only show labels for targets with data
+                    ax.text(xi, yi, str(yi), 
+                           fontsize=10, fontweight='bold', 
+                           ha='center', va='bottom',
+                           color='#1e7e34',  # Darker green for better visibility
+                           bbox=dict(boxstyle='round,pad=0.3', 
+                                   facecolor='white', 
+                                   edgecolor='#28a745', 
+                                   alpha=0.8))
+            
+            # Add data labels with bold font for Failed Count (red dots)
+            for xi, yi in zip(failed_x, failed_y):
+                ax.text(xi, yi, str(yi), 
+                       fontsize=11, fontweight='bold', 
+                       ha='center', va='bottom',
+                       color='#a71d2a',  # Darker red for better visibility
+                       bbox=dict(boxstyle='round,pad=0.3', 
+                               facecolor='white', 
+                               edgecolor='#dc3545', 
+                               alpha=0.9))
+            
+            # Add legend with larger font
+            ax.legend(loc='upper right', fontsize=12, framealpha=0.9, edgecolor='black')
             
             # Tight layout
             plt.tight_layout()
@@ -2854,7 +2906,7 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                 # Generate project-specific filename
                 base_name = save_to_file.replace('.png', '')
                 project_file = f"{base_name}_{project}.png"
-                plt.savefig(project_file, format='png', dpi=100, bbox_inches='tight')
+                plt.savefig(project_file, format='png', dpi=150, bbox_inches='tight')
                 print(f"  → Saved Sanity Matrix for {project} to: {project_file}", file=sys.stderr)
                 saved_files.append(project_file)
             
@@ -3228,6 +3280,29 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             report_lines.append("Each project has its own line chart showing Sanity (277) as a blue line, Tests Enabled as a green line, and Failed Count as red dots (larger size).")
             report_lines.append("")
             
+            # Try to load test enablement stats from NFS_PATH (test matrix data)
+            # This shows which tests are enabled in the test configuration, independent of L3 runs
+            test_enablement_stats = None
+            nfs_path = os.environ.get('NFS_PATH', '')
+            if nfs_path:
+                # The test_enablement_stats.json is created by l3_daily_summary job
+                # Check if NFS_PATH contains the run_id or if we need to find it
+                import json
+                from pathlib import Path
+                
+                # Try current run first
+                stats_file = Path(nfs_path) / "summaries" / "test_enablement_stats.json"
+                if stats_file.exists():
+                    try:
+                        with open(stats_file, 'r') as f:
+                            test_enablement_stats = json.load(f)
+                        print(f"  Loaded test enablement stats from {stats_file}", file=sys.stderr)
+                        print(f"  Found {len(test_enablement_stats.get('targets', {}))} targets in test matrix", file=sys.stderr)
+                    except Exception as e:
+                        print(f"  Warning: Failed to load test enablement stats: {e}", file=sys.stderr)
+                else:
+                    print(f"  Info: Test enablement stats not found at {stats_file}", file=sys.stderr)
+            
             # Determine the graph file path base
             if output_file:
                 report_dir = os.path.dirname(output_file) or "."
@@ -3245,7 +3320,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 target_daily_data,
                 start_date,
                 end_date,
-                save_to_file=f"{sanity_matrix_base}.png"
+                save_to_file=f"{sanity_matrix_base}.png",
+                test_enablement_stats=test_enablement_stats
             )
             
             if saved_file:

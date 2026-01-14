@@ -963,6 +963,7 @@ jobs:
       - name: Run L3 Failure Analysis
         env:
           GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
+          NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/${{ github.run_id }}
         run: |
           # Default to 10 days for daily runs (including current day as latest)
           DAYS=10

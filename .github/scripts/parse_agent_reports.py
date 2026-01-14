@@ -929,7 +929,7 @@ if __name__ == '__main__':
     </div>
     
     <div class="section">
-      <h2>📈 L3 Failure Analysis (10-Day Trend)</h2>
+      <h2>📈 begin of L3 Failure Analysis (10-Day Trend)</h2>
 ''')
     print(parse_l3_failure_report())
     print('''
