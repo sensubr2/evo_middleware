@@ -1010,6 +1010,103 @@ jobs:
             sanity_test_matrix_*.png
           retention-days: 7
           if-no-files-found: warn
+      
+      - name: Upload PNG Graphs to Wiki
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
+        run: |
+          echo "=== Uploading L3 Metrics Graphs to Wiki ==="
+          
+          # Check if PNG files exist
+          PNG_FILES=$(ls -1 *.png 2>/dev/null || echo "")
+          if [ -z "$PNG_FILES" ]; then
+            echo "⚠️ No PNG files found to upload to wiki"
+            exit 0
+          fi
+          
+          echo "Found PNG files:"
+          ls -lh *.png
+          
+          # Configure git
+          git config --global user.name "GitHub Actions Bot"
+          git config --global user.email "actions@github.com"
+          
+          # Clone the wiki repository
+          WIKI_REPO="https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.wiki.git"
+          WIKI_DIR="wiki_repo"
+          
+          echo "Cloning wiki repository..."
+          if ! git clone "$WIKI_REPO" "$WIKI_DIR" 2>/dev/null; then
+            echo "⚠️ Unable to clone wiki repository. Wiki may not be initialized yet."
+            echo "To initialize the wiki, please visit: https://github.com/${{ github.repository }}/wiki"
+            exit 0
+          fi
+          
+          cd "$WIKI_DIR"
+          
+          # Create directory for L3 metrics images
+          IMAGES_DIR="images/l3-metrics"
+          mkdir -p "$IMAGES_DIR"
+          
+          # Get current date for organization
+          REPORT_DATE=$(date +%Y-%m-%d)
+          
+          # Create a date-specific subdirectory
+          DATE_DIR="$IMAGES_DIR/$REPORT_DATE"
+          mkdir -p "$DATE_DIR"
+          
+          # Also create a "latest" directory for easy reference
+          LATEST_DIR="$IMAGES_DIR/latest"
+          mkdir -p "$LATEST_DIR"
+          
+          # Copy all PNG files to both directories
+          echo "Copying PNG files to wiki..."
+          for png_file in ../*.png; do
+            if [ -f "$png_file" ]; then
+              cp "$png_file" "$DATE_DIR/" && echo "  ✓ Copied $(basename "$png_file") to $DATE_DIR/"
+              cp "$png_file" "$LATEST_DIR/" && echo "  ✓ Copied $(basename "$png_file") to $LATEST_DIR/"
+            fi
+          done
+          
+          # Update wiki page with new section for this run
+          echo "Updating wiki page with daily section..."
+          if [ -f "../.github/scripts/update_wiki_page.py" ]; then
+            python3 ../.github/scripts/update_wiki_page.py "$REPORT_DATE" "${{ github.run_id }}" "$DATE_DIR"
+          else
+            echo "⚠️ Wiki update script not found, skipping page update"
+          fi
+          
+          # Check if there are changes to commit
+          if [ -n "$(git status --porcelain)" ]; then
+            git add .
+            git commit -m "Update L3 metrics graphs - $REPORT_DATE (Run #${{ github.run_id }})"
+            
+            echo "Pushing changes to wiki..."
+            # Try pushing to HEAD (current branch), which works for both master and main
+            if git push origin HEAD 2>/dev/null; then
+              echo "✅ Successfully uploaded PNG graphs to wiki"
+              echo "📊 Graphs available at: https://github.com/${{ github.repository }}/wiki"
+              echo ""
+              echo "Uploaded files:"
+              ls -1 "$DATE_DIR"/*.png 2>/dev/null | xargs -n1 basename || echo "No files found"
+            else
+              echo "⚠️ Failed to push changes to wiki"
+              echo "This may be due to permissions or network issues"
+              echo "Graphs are still available in workflow artifacts"
+            fi
+          else
+            echo "ℹ️ No changes to commit - PNG files may already be up to date"
+          fi
+          
+          cd ..
+          
+          echo ""
+          echo "=== Wiki Upload Complete ==="
+          echo "Images stored in:"
+          echo "  - Date-specific: $DATE_DIR/"
+          echo "  - Latest: $LATEST_DIR/"
 
   # Consolidated report generation and email sending
   release_tag_report:

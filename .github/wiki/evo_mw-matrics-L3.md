@@ -6,6 +6,20 @@ This page provides comprehensive L3 testing metrics and visualizations for the e
 
 The L3 testing framework runs daily automated tests across multiple projects and targets. This page consolidates key metrics, failure analysis, and sanity test status to provide visibility into the health of the middleware.
 
+## 📊 Automated Graph Updates
+
+**NEW: All visualization graphs are automatically uploaded to this wiki!**
+
+Every time the **Agent evo_mw release** workflow runs, the generated PNG graphs are automatically pushed to the wiki repository. You can find them in:
+
+- **Latest graphs**: `images/l3-metrics/latest/` - Always contains the most recent graphs
+- **Historical graphs**: `images/l3-metrics/YYYY-MM-DD/` - Date-specific archives for historical analysis
+
+**How to view graphs:**
+1. Navigate to the wiki's [images/l3-metrics/latest](images/l3-metrics/latest) directory
+2. Or browse historical data by date in `images/l3-metrics/YYYY-MM-DD/`
+3. Graphs are automatically updated every time the workflow runs (daily at 11:15 PM IST)
+
 ## Daily L3 Test Reports
 
 Daily L3 test reports are generated automatically by the **Agent evo_mw release** workflow and include:
@@ -15,8 +29,14 @@ Daily L3 test reports are generated automatically by the **Agent evo_mw release*
 - Sanity Test Matrix visualizations
 - Target-level pass/fail trends
 - Email notifications with consolidated HTML reports
+- **Automatic upload of all PNG graphs to wiki**
 
 ### Accessing Reports
+
+**Wiki Graphs (Recommended):**
+- View latest graphs directly in wiki: [images/l3-metrics/latest](images/l3-metrics/latest)
+- Browse historical graphs by date: `images/l3-metrics/YYYY-MM-DD/`
+- Automatically updated with every workflow run
 
 **Workflow Runs:**
 - Navigate to [Actions → Agent evo_mw release](../../actions/workflows/agent_release_tag_report.yml)
@@ -29,7 +49,7 @@ Daily L3 test reports are generated automatically by the **Agent evo_mw release*
 **Artifacts:**
 - Test CSV files
 - Failure analysis markdown reports
-- Chart images (PNG format)
+- Chart images (PNG format) - **Also uploaded to wiki**
 - Consolidated HTML summary
 
 ## Key Visualizations
@@ -179,6 +199,12 @@ The **Agent evo_mw release** workflow runs:
    - `consolidated-html-report` - HTML email report
    - `l3-daily-run-reports` - CSV test results
 
+### Via Wiki (NEW)
+1. Navigate to [images/l3-metrics/](images/l3-metrics/)
+2. Browse historical data by date: `images/l3-metrics/YYYY-MM-DD/`
+3. View latest graphs: [images/l3-metrics/latest](images/l3-metrics/latest)
+4. All PNG charts are automatically uploaded here with every workflow run
+
 ### Via Email
 - Daily HTML reports are sent automatically
 - Reports include all charts embedded inline
@@ -186,16 +212,19 @@ The **Agent evo_mw release** workflow runs:
 
 ## Chart Files
 
-All charts are generated as PNG images and included in workflow artifacts:
+All charts are generated as PNG images and are available in:
+- **Wiki repository**: Automatically uploaded to `images/l3-metrics/` (persistent)
+- **Workflow artifacts**: Available for 7 days in GitHub Actions artifacts
 
-| Chart Type | Filename Pattern | Format |
-|-----------|------------------|---------|
-| Test Failure Ranking | `test_failure_ranking_chart_*.png` | PNG |
-| Target-wise Failure Type | `target_failure_type_bar_chart_*.png` | PNG |
-| Failure Type Analysis | `failure_type_bar_chart_*.png` | PNG |
-| Project Summary | `project_summary_bar_chart_*.png` | PNG |
-| Target Summary Line | `target_summary_line_chart_<project>.png` | PNG |
-| **Sanity Test Matrix** | `sanity_test_matrix_<project>.png` | PNG |
+| Chart Type | Filename Pattern | Format | Wiki Location |
+|-----------|------------------|---------|---------------|
+| Test Failure Ranking | `test_failure_ranking_chart_*.png` | PNG | ✅ Auto-uploaded |
+| Target-wise Failure Type | `target_failure_type_bar_chart_*.png` | PNG | ✅ Auto-uploaded |
+| Failure Type Analysis | `failure_type_bar_chart_*.png` | PNG | ✅ Auto-uploaded |
+| Project Summary | `project_summary_bar_chart_*.png` | PNG | ✅ Auto-uploaded |
+| Target Summary Line | `target_summary_line_chart_<project>.png` | PNG | ✅ Auto-uploaded |
+| Target Pass Count Line | `target_pass_count_line_chart_<project>.png` | PNG | ✅ Auto-uploaded |
+| **Sanity Test Matrix** | `sanity_test_matrix_<project>.png` | PNG | ✅ Auto-uploaded |
 
 ## Configuration
 
@@ -215,7 +244,28 @@ The L3 failure analysis can be configured via workflow inputs:
 - **Coverage**: All HW and vSTB targets across all projects
 - **Validation**: Daily automated checks via Sanity Test Matrix
 
+### Wiki Upload Configuration
+
+- **Automatic Upload**: Enabled by default for all workflow runs
+- **Upload Location**: `images/l3-metrics/` in wiki repository
+- **Authentication**: Uses `GEN_PAT` secret for wiki repository access
+- **Retry Policy**: `continue-on-error: true` - workflow continues even if wiki upload fails
+
 ## Troubleshooting
+
+### Graphs Not in Wiki
+
+**Possible Causes:**
+1. Wiki repository not initialized (visit wiki page to initialize)
+2. `GEN_PAT` secret missing or lacks permissions
+3. Wiki upload step failed silently (`continue-on-error: true`)
+4. No PNG files generated during workflow run
+
+**Solutions:**
+1. Initialize wiki by visiting: https://github.com/synamedia-evo-sw/evo_middleware/wiki
+2. Verify `GEN_PAT` secret has `repo` scope and wiki access
+3. Check workflow logs for "Upload PNG Graphs to Wiki" step
+4. Verify L3 Failure Analysis step completed successfully
 
 ### No Sanity Test Matrix Charts
 
