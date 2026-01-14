@@ -48,8 +48,14 @@ jobs:
           echo "" >> "$REPORT_FILE"
           
           # Search for ubuntu-latest, macos-latest, windows-latest
+          # Exclude false positives: lines with echo, comments, or string literals
           for pattern in "ubuntu-latest" "ubuntu-" "macos-latest" "macos-" "windows-latest" "windows-"; do
-            files=$(grep -l "runs-on.*$pattern" .github/workflows/*.yml 2>/dev/null || true)
+            files=$(grep -l "runs-on.*$pattern" .github/workflows/*.yml 2>/dev/null | while read file; do
+              # Check if any non-comment, non-echo line contains the pattern
+              if grep "runs-on.*$pattern" "$file" | grep -v "echo\|#.*runs-on\|\`" | grep -q .; then
+                echo "$file"
+              fi
+            done || true)
             if [ -n "$files" ]; then
               GITHUB_HOSTED_FOUND=true
               for file in $files; do
@@ -205,8 +211,8 @@ jobs:
                 cron=$(grep -A1 "^[[:space:]]*schedule:" "$workflow" | grep "cron:" | head -1 || echo "Unknown schedule")
                 echo "- **Schedule:** \`$cron\`" >> $GITHUB_STEP_SUMMARY
                 
-                # Check runner type
-                if grep -q "ubuntu-latest\|macos-latest\|windows-latest" "$workflow"; then
+                # Check runner type (exclude false positives from comments and echo statements)
+                if grep "runs-on.*\(ubuntu-latest\|macos-latest\|windows-latest\)" "$workflow" | grep -v "echo\|#.*runs-on\|\`" | grep -q .; then
                   echo "- **Runner:** ⚠️ GitHub-hosted (COSTS MONEY)" >> $GITHUB_STEP_SUMMARY
                 else
                   echo "- **Runner:** ✓ Self-hosted (FREE)" >> $GITHUB_STEP_SUMMARY
