@@ -6,6 +6,7 @@ without running the full L3 workflow analysis.
 This creates sample data and generates the line graph visualization
 to verify matplotlib is working correctly and the chart has the right format:
 - Blue line for Sanity (277)
+- Yellow line for Can_automate (157)
 - Green line for Tests Enabled
 - Red dots (larger size) for Failed Count
 
@@ -207,7 +208,7 @@ def main():
         start_date,
         end_date,
         save_to_file=output_file,
-        title="Sanity Test Matrix - Tests Enabled vs Sanity Total (277)"
+        title="Sanity Test Matrix - Tests Enabled vs Sanity (277) and Can_automate (157)"
     )
     
     if saved_file:
@@ -224,6 +225,7 @@ def main():
         print()
         print("Expected chart features:")
         print("  ✓ Blue line: Sanity (277) - horizontal reference line")
+        print("  ✓ Yellow line: Can_automate (157) - horizontal reference line")
         print("  ✓ Green line: Tests Enabled - shows actual enabled tests per target")
         print("  ✓ Red dots: Failed Count - larger dots for targets with failures")
         print()

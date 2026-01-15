@@ -257,16 +257,66 @@ def parse_l3_failure_report():
             html += '</tbody></table>'
         
         # CHART ORDER: Match the order from analyze_l3_workflow_failures.py
-        # 1. Test Failure Ranking Chart
-        # 2. Target-wise Failure Type Analysis Bar Chart
-        # 3. Failure Type Analysis Bar Chart
-        # 4. Project Summary Bar Chart
-        # 5. Target Summary Line Charts (one per project)
-        # 6. Target Daily Summary Chart (one per project)
-        # 7. Target Pass Count Line Charts (one per project)
-        # 8. Sanity Test Matrix (one per project)
+        # 1. Sanity Test Matrix (one per project) - MOVED TO TOP
+        # 2. Test Failure Ranking Chart
+        # 3. Target-wise Failure Type Analysis Bar Chart
+        # 4. Failure Type Analysis Bar Chart
+        # 5. Project Summary Bar Chart
+        # 6. Target Summary Line Charts (one per project)
+        # 7. Target Daily Summary Chart (one per project)
+        # 8. Target Pass Count Line Charts (one per project)
         
-        # 1. Look for Test Failure Ranking chart PNG file
+        # 1. Look for Sanity Test Matrix PNG files (one per project)
+        sanity_matrix_png_files = list(Path('agent_reports/l3_report').glob('**/sanity_test_matrix_*.png'))
+        print(f"Debug: Searching for Sanity Test Matrix charts with pattern: '**/sanity_test_matrix_*.png'", file=sys.stderr)
+        print(f"Debug: Found {len(sanity_matrix_png_files)} sanity_test_matrix PNG files", file=sys.stderr)
+        if sanity_matrix_png_files:
+            print(f"Debug: Sanity Test Matrix files found: {[f.name for f in sanity_matrix_png_files]}", file=sys.stderr)
+            try:
+                # Sort files by name for consistent ordering
+                sanity_matrix_png_files.sort(key=lambda p: p.name)
+                
+                html += '<h4>📊 Sanity Test Matrix:</h4>'
+                html += '<p><strong>Sanity Requirement:</strong> Each target should have 277 sanity tests enabled.</p>'
+                html += '<p><strong>Can_automate Requirement:</strong> Each target should have 157 tests that can be automated.</p>'
+                html += '<p>The charts below show the relationship between the sanity requirement (277 tests), can_automate count (157 tests), and the actual tests enabled for each target.</p>'
+                html += '<p>Each project has its own line chart showing Sanity (277) as a blue line, Can_automate (157) as a yellow line, Tests Enabled as a green line, and Failed Count as red dots (larger size).</p>'
+                
+                # Embed all sanity matrix charts (one per project)
+                for sanity_matrix_png_file in sanity_matrix_png_files:
+                    # Extract project name from filename using helper function
+                    project_name = extract_project_name_from_chart_filename(
+                        sanity_matrix_png_file.stem, 'sanity_test_matrix'
+                    )
+                    
+                    print(f"Debug: Processing {sanity_matrix_png_file.name} for project {project_name}", file=sys.stderr)
+                    
+                    # Read PNG file and encode as base64 for inline embedding
+                    with open(sanity_matrix_png_file, 'rb') as img_file:
+                        img_data = img_file.read()
+                        img_base64 = base64.b64encode(img_data).decode('utf-8')
+                    
+                    print(f"Debug: Successfully encoded {len(img_data)} bytes as base64 ({len(img_base64)} chars)", file=sys.stderr)
+                    
+                    # Embed the image inline in HTML with project-specific heading
+                    html += f'<h5 style="margin-top: 20px;">{project_name}</h5>'
+                    html += '<div style="margin: 20px 0; text-align: center;">'
+                    html += (
+                        f'<img src="data:image/png;base64,{img_base64}" '
+                        f'alt="{project_name} Sanity Test Matrix" '
+                        'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                    )
+                    html += '</div>'
+                
+                print(f"✅ Successfully embedded {len(sanity_matrix_png_files)} Sanity Test Matrix charts", file=sys.stderr)
+            except Exception as e:
+                print(f"❌ Warning: Failed to embed Sanity Test Matrix charts: {e}", file=sys.stderr)
+                import traceback
+                traceback.print_exc(file=sys.stderr)
+        else:
+            print("⚠️ Info: No Sanity Test Matrix PNG files found in artifacts", file=sys.stderr)
+        
+        # 2. Look for Test Failure Ranking chart PNG file
         ranking_png_files = list(Path('agent_reports/l3_report').glob('**/test_failure_ranking_chart_*.png'))
         if ranking_png_files:
             # Use the most recent PNG file
@@ -293,7 +343,7 @@ def parse_l3_failure_report():
         else:
             print("Info: No Test Failure Ranking chart PNG file found in artifacts", file=sys.stderr)
         
-        # 2. Look for Target Failure Type bar chart PNG file
+        # 3. Look for Target Failure Type bar chart PNG file
         target_failure_type_png_files = list(Path('agent_reports/l3_report').glob('**/target_failure_type_bar_chart_*.png'))
         if target_failure_type_png_files:
             # Use the most recent PNG file
@@ -319,7 +369,7 @@ def parse_l3_failure_report():
         else:
             print("Info: No Target Failure Type bar chart PNG file found in artifacts", file=sys.stderr)
         
-        # 3. Look for Failure Type bar chart PNG file
+        # 4. Look for Failure Type bar chart PNG file
         failure_type_png_files = list(Path('agent_reports/l3_report').glob('**/failure_type_bar_chart_*.png'))
         if failure_type_png_files:
             # Use the most recent PNG file
@@ -346,7 +396,7 @@ def parse_l3_failure_report():
         else:
             print("Info: No Failure Type bar chart PNG file found in artifacts", file=sys.stderr)
         
-        # 4. Look for Project Summary line chart PNG file
+        # 5. Look for Project Summary line chart PNG file
         png_files = list(Path('agent_reports/l3_report').glob('**/project_summary_line_chart_*.png'))
         if png_files:
             # Use the most recent PNG file
@@ -373,7 +423,7 @@ def parse_l3_failure_report():
         else:
             print("Info: No Project Summary line chart PNG file found in artifacts", file=sys.stderr)
         
-        # 5. Look for Target Summary line chart PNG files (one per project)
+        # 6. Look for Target Summary line chart PNG files (one per project)
         target_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_summary_line_chart_*.png'))
         print(f"Debug: Found {len(target_summary_png_files)} target_summary_line_chart PNG files", file=sys.stderr)
         if target_summary_png_files:
@@ -425,7 +475,7 @@ def parse_l3_failure_report():
             except Exception as e:
                 print(f"Debug: Failed to list PNG files: {e}", file=sys.stderr)
         
-        # 6. Look for Target Daily Summary trend chart PNG files (one per project)
+        # 7. Look for Target Daily Summary trend chart PNG files (one per project)
         target_daily_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_daily_summary_*.png'))
         print(f"Debug: Searching for Target Daily Summary charts with pattern: '**/target_daily_summary_*.png'", file=sys.stderr)
         print(f"Debug: Found {len(target_daily_summary_png_files)} target_daily_summary PNG files", file=sys.stderr)
@@ -479,7 +529,7 @@ def parse_l3_failure_report():
             except Exception as e:
                 print(f"Debug: Failed to list PNG files: {e}", file=sys.stderr)
         
-        # 7. Look for Target Pass Count Line Chart PNG files (one per project) - NEW
+        # 8. Look for Target Pass Count Line Chart PNG files (one per project) - NEW
         target_pass_count_png_files = list(Path('agent_reports/l3_report').glob('**/target_pass_count_line_chart_*.png'))
         print(f"Debug: Searching for Target Pass Count Line charts with pattern: '**/target_pass_count_line_chart_*.png'", file=sys.stderr)
         print(f"Debug: Found {len(target_pass_count_png_files)} target_pass_count_line_chart PNG files", file=sys.stderr)
@@ -525,55 +575,6 @@ def parse_l3_failure_report():
                 traceback.print_exc(file=sys.stderr)
         else:
             print("⚠️ Info: No Target Pass Count Line Chart PNG files found in artifacts", file=sys.stderr)
-        
-        # 8. Look for Sanity Test Matrix PNG files (one per project)
-        sanity_matrix_png_files = list(Path('agent_reports/l3_report').glob('**/sanity_test_matrix_*.png'))
-        print(f"Debug: Searching for Sanity Test Matrix charts with pattern: '**/sanity_test_matrix_*.png'", file=sys.stderr)
-        print(f"Debug: Found {len(sanity_matrix_png_files)} sanity_test_matrix PNG files", file=sys.stderr)
-        if sanity_matrix_png_files:
-            print(f"Debug: Sanity Test Matrix files found: {[f.name for f in sanity_matrix_png_files]}", file=sys.stderr)
-            try:
-                # Sort files by name for consistent ordering
-                sanity_matrix_png_files.sort(key=lambda p: p.name)
-                
-                html += '<h4>📊 Sanity Test Matrix:</h4>'
-                html += '<p><strong>Sanity Requirement:</strong> Each target should have 277 sanity tests enabled.</p>'
-                html += '<p>The charts below show the relationship between the sanity requirement (277 tests) and the actual tests enabled for each target.</p>'
-                html += '<p>Each project has its own line chart showing Sanity (277) as a blue line, Tests Enabled as a green line, and Failed Count as red dots (larger size).</p>'
-                
-                # Embed all sanity matrix charts (one per project)
-                for sanity_matrix_png_file in sanity_matrix_png_files:
-                    # Extract project name from filename using helper function
-                    project_name = extract_project_name_from_chart_filename(
-                        sanity_matrix_png_file.stem, 'sanity_test_matrix'
-                    )
-                    
-                    print(f"Debug: Processing {sanity_matrix_png_file.name} for project {project_name}", file=sys.stderr)
-                    
-                    # Read PNG file and encode as base64 for inline embedding
-                    with open(sanity_matrix_png_file, 'rb') as img_file:
-                        img_data = img_file.read()
-                        img_base64 = base64.b64encode(img_data).decode('utf-8')
-                    
-                    print(f"Debug: Successfully encoded {len(img_data)} bytes as base64 ({len(img_base64)} chars)", file=sys.stderr)
-                    
-                    # Embed the image inline in HTML with project-specific heading
-                    html += f'<h5 style="margin-top: 20px;">{project_name}</h5>'
-                    html += '<div style="margin: 20px 0; text-align: center;">'
-                    html += (
-                        f'<img src="data:image/png;base64,{img_base64}" '
-                        f'alt="{project_name} Sanity Test Matrix" '
-                        'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
-                    )
-                    html += '</div>'
-                
-                print(f"✅ Successfully embedded {len(sanity_matrix_png_files)} Sanity Test Matrix charts", file=sys.stderr)
-            except Exception as e:
-                print(f"❌ Warning: Failed to embed Sanity Test Matrix charts: {e}", file=sys.stderr)
-                import traceback
-                traceback.print_exc(file=sys.stderr)
-        else:
-            print("⚠️ Info: No Sanity Test Matrix PNG files found in artifacts", file=sys.stderr)
         
         
         html += '</div>'

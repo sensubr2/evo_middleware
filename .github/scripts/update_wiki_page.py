@@ -44,6 +44,27 @@ def update_wiki_page(report_date, run_id, image_dir):
 
 _Last Updated: {RUN_TIME}_
 
+#### Sanity Test Matrices
+
+**Chart Legend:**
+- Blue line (○): Sanity requirement = 277 tests
+- Yellow line (△): Can_automate requirement = 157 tests  
+- Green line (□): Tests Enabled (actual count per target)
+- Red dots (●): Failed test count
+
+'''
+    
+    # Add sanity test matrices FIRST (moved to top as per requirements)
+    if os.path.exists(image_dir):
+        sanity_charts = sorted([f for f in os.listdir(image_dir) 
+                               if f.startswith('sanity_test_matrix_') and f.endswith('.png')])
+        for chart_file in sanity_charts:
+            project_name = chart_file.replace('sanity_test_matrix_', '').replace('.png', '')
+            section_content += f'**{project_name}:**  \n'
+            section_content += f'![Sanity Matrix - {project_name}]({DATE_DIR}/{chart_file})\n\n'
+    
+    # Continue with other charts
+    section_content += f'''
 #### Test Failure Ranking
 ![Test Failure Ranking]({DATE_DIR}/test_failure_ranking_chart_{REPORT_BASENAME}.png)
 
@@ -67,16 +88,6 @@ _Last Updated: {RUN_TIME}_
             project_name = chart_file.replace('target_summary_line_chart_', '').replace('.png', '')
             section_content += f'**{project_name}:**  \n'
             section_content += f'![Target Summary - {project_name}]({DATE_DIR}/{chart_file})\n\n'
-    
-    # Add sanity test matrices
-    section_content += '\n#### Sanity Test Matrices\n'
-    if os.path.exists(image_dir):
-        sanity_charts = sorted([f for f in os.listdir(image_dir) 
-                               if f.startswith('sanity_test_matrix_') and f.endswith('.png')])
-        for chart_file in sanity_charts:
-            project_name = chart_file.replace('sanity_test_matrix_', '').replace('.png', '')
-            section_content += f'**{project_name}:**  \n'
-            section_content += f'![Sanity Matrix - {project_name}]({DATE_DIR}/{chart_file})\n\n'
     
     section_content += '\n---\n\n'
     

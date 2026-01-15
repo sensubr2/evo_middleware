@@ -2719,11 +2719,11 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                                  start_date: str,
                                  end_date: str,
                                  save_to_file: str = None,
-                                 title: str = "Sanity Test Matrix - Tests Enabled vs Sanity Total (277)",
+                                 title: str = "Sanity Test Matrix - Tests Enabled vs Sanity (277) and Can_automate (157)",
                                  test_enablement_stats: Optional[Dict] = None) -> Optional[str]:
     """
-    Generate line graphs showing sanity_total (277) as blue line, tests enabled as green line,
-    and failed test count as red dots for each target. Creates separate charts for each project.
+    Generate line graphs showing sanity_total (277) as blue line, can_automate (157) as yellow line,
+    tests enabled as green line, and failed test count as red dots for each target. Creates separate charts for each project.
     
     Args:
         project_daily_passes: Dictionary mapping project -> date -> pass_count
@@ -2752,6 +2752,7 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
     try:
         # Sanity requirement per target
         SANITY_TOTAL = 277
+        CAN_AUTOMATE_TOTAL = 157
         
         # Get all projects that have test run data
         all_projects_with_data = set(project_daily_passes.keys()) | set(project_daily_failures.keys())
@@ -2788,6 +2789,7 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             
             # Prepare data arrays
             sanity_values = [SANITY_TOTAL] * len(target_names)
+            can_automate_values = [CAN_AUTOMATE_TOTAL] * len(target_names)
             tests_enabled = []
             failed_counts = []
             
@@ -2836,6 +2838,10 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             # Plot Sanity (277) as blue line
             ax.plot(x, sanity_values, color='#0066cc', linewidth=3.5, marker='o', 
                    markersize=8, label='Sanity (277)', zorder=3)
+            
+            # Plot Can_automate (157) as yellow line
+            ax.plot(x, can_automate_values, color='#ffc107', linewidth=3.5, marker='^', 
+                   markersize=8, label='Can_automate (157)', zorder=3)
             
             # Plot Tests Enabled as green line
             ax.plot(x, tests_enabled, color='#28a745', linewidth=3.5, marker='s', 
@@ -3054,220 +3060,14 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         report_lines.append("")
         
         # REORDERED CHARTS SECTION - As per requirements
-        # 1. Test Failure Ranking Chart (moved from later)
-        # 2. Target-wise Failure Type Analysis Bar Chart (moved from later)
-        # 3. Failure Type Analysis Bar Chart (moved from later)
-        # 4. Project Summary Line Chart
-        # 5. Target Summary Line Charts (one per project)
+        # 1. Sanity Test Matrix (one per project) - MOVED TO TOP
+        # 2. Test Failure Ranking Chart
+        # 3. Target-wise Failure Type Analysis Bar Chart
+        # 4. Failure Type Analysis Bar Chart
+        # 5. Project Summary Line Chart
+        # 6. Target Summary Line Charts (one per project)
         
-        # 1. Add test failure ranking chart (test-wise highest failure count to lowest)
-        if test_analysis:
-            report_lines.append("### 📊 Test Failure Ranking Chart")
-            report_lines.append("")
-            report_lines.append("Tests ranked by total failure count (highest to lowest), with failures broken down by project. "
-                              "Each bar shows one test with stacked segments representing failures per project.")
-            report_lines.append("")
-            
-            # Determine the graph file path
-            if output_file:
-                # Save graph in same directory as the report
-                report_dir = os.path.dirname(output_file) or "."
-                report_basename = os.path.basename(output_file).replace('.md', '')
-                ranking_graph_file = f"{report_dir}/test_failure_ranking_chart_{report_basename}.png"
-            else:
-                # Default to current directory
-                report_date = datetime.now().strftime('%Y%m%d')
-                ranking_graph_file = f"test_failure_ranking_chart_{report_date}.png"
-            
-            # Generate the test failure ranking chart
-            saved_ranking_file = generate_test_failure_ranking_chart(
-                test_analysis,
-                start_date,
-                end_date,
-                save_to_file=ranking_graph_file,
-                title="Test Failure Ranking - By Total Failure Count",
-                top_n=None  # Show all failing tests
-            )
-            
-            if saved_ranking_file:
-                # Reference the image in markdown
-                report_lines.append(f"![Test Failure Ranking Chart]({os.path.basename(saved_ranking_file)})")
-                report_lines.append("")
-            else:
-                report_lines.append("_Graph generation failed or matplotlib not available_")
-                report_lines.append("")
-        
-        # 2. Add TARGET-WISE failure type bar chart
-        if test_analysis:
-            report_lines.append("### 📊 Target-wise Failure Type Analysis Bar Chart")
-            report_lines.append("")
-            report_lines.append("Test failures categorized by type per target: New (first occurrence), Continuous (≥3 consecutive or ≥80% rate), and Intermittent (other). Targets sorted by total failures (highest to lowest).")
-            report_lines.append("")
-            
-            # Determine the graph file path
-            if output_file:
-                # Save graph in same directory as the report
-                report_dir = os.path.dirname(output_file) or "."
-                report_basename = os.path.basename(output_file).replace('.md', '')
-                target_failure_type_file = f"{report_dir}/target_failure_type_bar_chart_{report_basename}.png"
-            else:
-                # Default to current directory
-                report_date = datetime.now().strftime('%Y%m%d')
-                target_failure_type_file = f"target_failure_type_bar_chart_{report_date}.png"
-            
-            # Generate the target failure type chart
-            saved_target_failure_file = generate_target_failure_type_bar_chart(
-                test_analysis,
-                start_date,
-                end_date,
-                save_to_file=target_failure_type_file,
-                title="Target-wise Failure Type Analysis"
-            )
-            
-            if saved_target_failure_file:
-                # Reference the image in markdown
-                report_lines.append(f"![Target Failure Type Bar Chart]({os.path.basename(saved_target_failure_file)})")
-                report_lines.append("")
-            else:
-                report_lines.append("_Graph generation failed or matplotlib not available_")
-                report_lines.append("")
-        
-        # 3. Add failure type bar chart (Intermittent vs Continuous)
-        if test_analysis:
-            report_lines.append("### 📊 Failure Type Analysis Bar Chart")
-            report_lines.append("")
-            report_lines.append("Test failures categorized by type: New (first occurrence), Continuous (≥3 consecutive or ≥80% rate), and Intermittent (other).")
-            report_lines.append("")
-            
-            # Determine the graph file path
-            if output_file:
-                # Save graph in same directory as the report
-                report_dir = os.path.dirname(output_file) or "."
-                report_basename = os.path.basename(output_file).replace('.md', '')
-                failure_graph_file = f"{report_dir}/failure_type_bar_chart_{report_basename}.png"
-            else:
-                # Default to current directory
-                report_date = datetime.now().strftime('%Y%m%d')
-                failure_graph_file = f"failure_type_bar_chart_{report_date}.png"
-            
-            # Generate the failure type chart
-            saved_failure_file = generate_failure_type_bar_chart(
-                test_analysis,
-                start_date,
-                end_date,
-                save_to_file=failure_graph_file,
-                title="Test Failure Types - New, Continuous, and Intermittent"
-            )
-            
-            if saved_failure_file:
-                # Reference the image in markdown
-                report_lines.append(f"![Failure Type Bar Chart]({os.path.basename(saved_failure_file)})")
-                report_lines.append("")
-            else:
-                report_lines.append("_Graph generation failed or matplotlib not available_")
-                report_lines.append("")
-        
-        # 4. Add bar chart visualization for Project Summary
-        project_daily_passes = analysis.get("project_daily_passes", {})
-        project_daily_failures = analysis.get("project_daily_failures", {})
-        if project_daily_passes or project_daily_failures:
-            report_lines.append("### 📊 Project Summary Line Chart")
-            report_lines.append("")
-            report_lines.append("Daily pass/fail trends by project with line graphs (Blue=Total, Green=Pass, Red=Fail).")
-            report_lines.append("")
-            
-            # Determine the graph file path
-            if output_file:
-                # Save graph in same directory as the report
-                report_dir = os.path.dirname(output_file) or "."
-                report_basename = os.path.basename(output_file).replace('.md', '')
-                graph_file = f"{report_dir}/project_summary_line_chart_{report_basename}.png"
-            else:
-                # Default to current directory
-                report_date = datetime.now().strftime('%Y%m%d')
-                graph_file = f"project_summary_line_chart_{report_date}.png"
-            
-            # Generate the chart
-            saved_file = generate_project_summary_bar_chart(
-                project_daily_passes, 
-                project_daily_failures, 
-                start_date, 
-                end_date,
-                save_to_file=graph_file,
-                title="Project Summary - Pass/Fail",
-                latest_only=False  # Show all days data for all projects
-            )
-            
-            if saved_file:
-                # Reference the image in markdown
-                report_lines.append(f"![Project Summary Line Chart]({os.path.basename(saved_file)})")
-                report_lines.append("")
-            else:
-                report_lines.append("_Graph generation failed or matplotlib not available_")
-                report_lines.append("")
-        
-        # 5. Add TARGET summary line charts (one graph per project showing Total/Pass/Fail trends)
-        if project_daily_passes or project_daily_failures:
-            report_lines.append("### 📊 Target Summary Line Charts")
-            report_lines.append("")
-            report_lines.append("Daily test count trends for each project showing Total, Pass, Fail, and Test Enabled counts over the analysis period.")
-            report_lines.append("Each project has its own line chart with four lines (Blue=Total, Green=Pass, Red=Fail, Yellow=Test Enabled).")
-            report_lines.append("")
-            
-            # Determine the graph file path base
-            if output_file:
-                # Save graph in same directory as the report
-                report_dir = os.path.dirname(output_file) or "."
-                report_basename = os.path.basename(output_file).replace('.md', '')
-                target_summary_line_base = f"{report_dir}/target_summary_line_chart_{report_basename}"
-            else:
-                # Default to current directory
-                report_date = datetime.now().strftime('%Y%m%d')
-                target_summary_line_base = f"target_summary_line_chart_{report_date}"
-            
-            # Generate the line charts (one per project)
-            first_file = generate_target_summary_line_chart(
-                project_daily_passes,
-                project_daily_failures,
-                test_analysis,
-                start_date,
-                end_date,
-                save_to_file=f"{target_summary_line_base}.png"
-            )
-            
-            if first_file:
-                # Reference all generated images in markdown (one per project)
-                pattern = f"{target_summary_line_base}_*.png"
-                chart_files = sorted(glob.glob(pattern))
-                
-                if chart_files:
-                    for chart_file in chart_files:
-                        # Extract project name from filename
-                        basename = os.path.basename(chart_file)
-                        base_filename = os.path.basename(target_summary_line_base)
-                        
-                        # Use splitext for proper extension handling
-                        name_without_ext, ext = os.path.splitext(basename)
-                        
-                        if name_without_ext.startswith(base_filename + "_"):
-                            # Extract project name
-                            project_name = name_without_ext[len(base_filename)+1:]
-                        else:
-                            project_name = name_without_ext
-                        
-                        report_lines.append(f"#### {project_name}")
-                        report_lines.append("")
-                        report_lines.append(f"![{project_name} Target Summary]({os.path.basename(chart_file)})")
-                        report_lines.append("")
-                else:
-                    # Fallback: just show the first file
-                    report_lines.append(f"![Target Summary Line Chart]({os.path.basename(first_file)})")
-                    report_lines.append("")
-            else:
-                report_lines.append("_Graph generation failed or matplotlib not available_")
-                report_lines.append("")
-        
-        # Add Sanity Test Matrix charts (one per project)
+        # 1. Add Sanity Test Matrix charts (one per project) - MOVED TO TOP
         # Extract target_daily_data early for use in Sanity Test Matrix
         target_daily_data = analysis.get("target_daily_data", {})
         
@@ -3276,8 +3076,10 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             report_lines.append("")
             report_lines.append("**Sanity Requirement:** Each target should have 277 sanity tests enabled.")
             report_lines.append("")
-            report_lines.append("The charts below show the relationship between the sanity requirement (277 tests) and the actual tests enabled for each target.")
-            report_lines.append("Each project has its own line chart showing Sanity (277) as a blue line, Tests Enabled as a green line, and Failed Count as red dots (larger size).")
+            report_lines.append("**Can_automate Requirement:** Each target should have 157 tests that can be automated.")
+            report_lines.append("")
+            report_lines.append("The charts below show the relationship between the sanity requirement (277 tests), can_automate count (157 tests), and the actual tests enabled for each target.")
+            report_lines.append("Each project has its own line chart showing Sanity (277) as a blue line, Can_automate (157) as a yellow line, Tests Enabled as a green line, and Failed Count as red dots (larger size).")
             report_lines.append("")
             
             # Try to load test enablement stats from NFS_PATH (test matrix data)
@@ -3349,7 +3151,215 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                         report_lines.append(f"![{project_name} Sanity Matrix]({os.path.basename(chart_file)})")
                         report_lines.append("")
                 else:
-                    report_lines.append("_No chart files found_")
+                    # Fallback: just show the first file
+                    report_lines.append(f"![Sanity Test Matrix]({os.path.basename(saved_file)})")
+                    report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # 2. Add test failure ranking chart (test-wise highest failure count to lowest)
+        if test_analysis:
+            report_lines.append("### 📊 Test Failure Ranking Chart")
+            report_lines.append("")
+            report_lines.append("Tests ranked by total failure count (highest to lowest), with failures broken down by project. "
+                              "Each bar shows one test with stacked segments representing failures per project.")
+            report_lines.append("")
+            
+            # Determine the graph file path
+            if output_file:
+                # Save graph in same directory as the report
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                ranking_graph_file = f"{report_dir}/test_failure_ranking_chart_{report_basename}.png"
+            else:
+                # Default to current directory
+                report_date = datetime.now().strftime('%Y%m%d')
+                ranking_graph_file = f"test_failure_ranking_chart_{report_date}.png"
+            
+            # Generate the test failure ranking chart
+            saved_ranking_file = generate_test_failure_ranking_chart(
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=ranking_graph_file,
+                title="Test Failure Ranking - By Total Failure Count",
+                top_n=None  # Show all failing tests
+            )
+            
+            if saved_ranking_file:
+                # Reference the image in markdown
+                report_lines.append(f"![Test Failure Ranking Chart]({os.path.basename(saved_ranking_file)})")
+                report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # 3. Add TARGET-WISE failure type bar chart
+        if test_analysis:
+            report_lines.append("### 📊 Target-wise Failure Type Analysis Bar Chart")
+            report_lines.append("")
+            report_lines.append("Test failures categorized by type per target: New (first occurrence), Continuous (≥3 consecutive or ≥80% rate), and Intermittent (other). Targets sorted by total failures (highest to lowest).")
+            report_lines.append("")
+            
+            # Determine the graph file path
+            if output_file:
+                # Save graph in same directory as the report
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                target_failure_type_file = f"{report_dir}/target_failure_type_bar_chart_{report_basename}.png"
+            else:
+                # Default to current directory
+                report_date = datetime.now().strftime('%Y%m%d')
+                target_failure_type_file = f"target_failure_type_bar_chart_{report_date}.png"
+            
+            # Generate the target failure type chart
+            saved_target_failure_file = generate_target_failure_type_bar_chart(
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=target_failure_type_file,
+                title="Target-wise Failure Type Analysis"
+            )
+            
+            if saved_target_failure_file:
+                # Reference the image in markdown
+                report_lines.append(f"![Target Failure Type Bar Chart]({os.path.basename(saved_target_failure_file)})")
+                report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # 4. Add failure type bar chart (Intermittent vs Continuous)
+        if test_analysis:
+            report_lines.append("### 📊 Failure Type Analysis Bar Chart")
+            report_lines.append("")
+            report_lines.append("Test failures categorized by type: New (first occurrence), Continuous (≥3 consecutive or ≥80% rate), and Intermittent (other).")
+            report_lines.append("")
+            
+            # Determine the graph file path
+            if output_file:
+                # Save graph in same directory as the report
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                failure_graph_file = f"{report_dir}/failure_type_bar_chart_{report_basename}.png"
+            else:
+                # Default to current directory
+                report_date = datetime.now().strftime('%Y%m%d')
+                failure_graph_file = f"failure_type_bar_chart_{report_date}.png"
+            
+            # Generate the failure type chart
+            saved_failure_file = generate_failure_type_bar_chart(
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=failure_graph_file,
+                title="Test Failure Types - New, Continuous, and Intermittent"
+            )
+            
+            if saved_failure_file:
+                # Reference the image in markdown
+                report_lines.append(f"![Failure Type Bar Chart]({os.path.basename(saved_failure_file)})")
+                report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # 5. Add bar chart visualization for Project Summary
+        project_daily_passes = analysis.get("project_daily_passes", {})
+        project_daily_failures = analysis.get("project_daily_failures", {})
+        if project_daily_passes or project_daily_failures:
+            report_lines.append("### 📊 Project Summary Line Chart")
+            report_lines.append("")
+            report_lines.append("Daily pass/fail trends by project with line graphs (Blue=Total, Green=Pass, Red=Fail).")
+            report_lines.append("")
+            
+            # Determine the graph file path
+            if output_file:
+                # Save graph in same directory as the report
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                graph_file = f"{report_dir}/project_summary_line_chart_{report_basename}.png"
+            else:
+                # Default to current directory
+                report_date = datetime.now().strftime('%Y%m%d')
+                graph_file = f"project_summary_line_chart_{report_date}.png"
+            
+            # Generate the chart
+            saved_file = generate_project_summary_bar_chart(
+                project_daily_passes, 
+                project_daily_failures, 
+                start_date, 
+                end_date,
+                save_to_file=graph_file,
+                title="Project Summary - Pass/Fail",
+                latest_only=False  # Show all days data for all projects
+            )
+            
+            if saved_file:
+                # Reference the image in markdown
+                report_lines.append(f"![Project Summary Line Chart]({os.path.basename(saved_file)})")
+                report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # 6. Add TARGET summary line charts (one graph per project showing Total/Pass/Fail trends)
+        if project_daily_passes or project_daily_failures:
+            report_lines.append("### 📊 Target Summary Line Charts")
+            report_lines.append("")
+            report_lines.append("Daily test count trends for each project showing Total, Pass, Fail, and Test Enabled counts over the analysis period.")
+            report_lines.append("Each project has its own line chart with four lines (Blue=Total, Green=Pass, Red=Fail, Yellow=Test Enabled).")
+            report_lines.append("")
+            
+            # Determine the graph file path base
+            if output_file:
+                # Save graph in same directory as the report
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                target_summary_line_base = f"{report_dir}/target_summary_line_chart_{report_basename}"
+            else:
+                # Default to current directory
+                report_date = datetime.now().strftime('%Y%m%d')
+                target_summary_line_base = f"target_summary_line_chart_{report_date}"
+            
+            # Generate the line charts (one per project)
+            first_file = generate_target_summary_line_chart(
+                project_daily_passes,
+                project_daily_failures,
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=f"{target_summary_line_base}.png"
+            )
+            
+            if first_file:
+                # Reference all generated images in markdown (one per project)
+                pattern = f"{target_summary_line_base}_*.png"
+                chart_files = sorted(glob.glob(pattern))
+                
+                if chart_files:
+                    for chart_file in chart_files:
+                        # Extract project name from filename
+                        basename = os.path.basename(chart_file)
+                        base_filename = os.path.basename(target_summary_line_base)
+                        
+                        # Use splitext for proper extension handling
+                        name_without_ext, ext = os.path.splitext(basename)
+                        
+                        if name_without_ext.startswith(base_filename + "_"):
+                            # Extract project name
+                            project_name = name_without_ext[len(base_filename)+1:]
+                        else:
+                            project_name = name_without_ext
+                        
+                        report_lines.append(f"#### {project_name}")
+                        report_lines.append("")
+                        report_lines.append(f"![{project_name} Target Summary]({os.path.basename(chart_file)})")
+                        report_lines.append("")
+                else:
+                    # Fallback: just show the first file
+                    report_lines.append(f"![Target Summary Line Chart]({os.path.basename(first_file)})")
                     report_lines.append("")
             else:
                 report_lines.append("_Graph generation failed or matplotlib not available_")
