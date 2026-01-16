@@ -1350,10 +1350,10 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
             
             # Create table at the bottom of the figure with improved spacing and larger font
             table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                            bbox=[0.0, -0.4, 1.0, 0.35])  # Adjusted bbox for better spacing
+                            bbox=[0.0, -0.50, 1.0, 0.45])  # Further increased height from 0.40 to 0.45, moved down to -0.50
             table.auto_set_font_size(False)
-            table.set_fontsize(10)  # Increased from 8 to 10 for better readability
-            table.scale(1, 1.8)  # Increased from 1.5 to 1.8 for better cell spacing
+            table.set_fontsize(11)  # Increased from 10 to 11 for better readability
+            table.scale(1, 2.4)  # Significantly increased from 2.0 to 2.4 for much more vertical spacing
             
             # Style the header row
             for j in range(len(table_data[0])):
@@ -1361,8 +1361,8 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
                 cell.set_facecolor(TABLE_HEADER_COLOR)
                 cell.set_text_props(weight='bold', color='white')
             
-            # Tight layout with more space for table
-            plt.tight_layout(rect=[0, 0.18, 1, 1])  # Adjusted from [0, 0.2, 1, 1]
+            # Tight layout with more space for much larger table
+            plt.tight_layout(rect=[0, 0.24, 1, 1])  # Increased bottom from 0.21 to 0.24 for much larger table
             
             # Save to file
             if save_to_file:
@@ -1718,8 +1718,8 @@ def generate_target_pass_count_line_chart(target_daily_data: Dict,
             if num_targets == 0:
                 continue
             
-            # Create figure
-            fig_height = max(8, num_targets * 0.5)
+            # Create figure with adequate height for proper spacing
+            fig_height = max(9, num_targets * 0.5 + 1)  # Added +1 inch to overall height for better spacing
             fig, ax = plt.subplots(figsize=(14, fig_height))
             
             x_positions = list(range(len(dates)))
@@ -1753,26 +1753,26 @@ def generate_target_pass_count_line_chart(target_daily_data: Dict,
                                bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
                                        edgecolor=color, alpha=0.7, linewidth=1.5))
             
-            # Format x-axis
+            # Format x-axis with adequate space for rotated labels
             ax.set_xticks(x_positions)
             ax.set_xticklabels([d.strftime('%m-%d') for d in dates], rotation=45, ha='right')
             
-            # Labels and title
-            ax.set_xlabel('Date (MM-DD)', fontsize=11, fontweight='bold')
+            # Labels and title with proper padding to prevent overlap
+            ax.set_xlabel('Date (MM-DD)', fontsize=11, fontweight='bold', labelpad=10)
             ax.set_ylabel('Pass Count', fontsize=11, fontweight='bold')
             ax.set_title(f'{project} - Target Pass Count Trends (Line Graph)', 
-                        fontsize=13, fontweight='bold')
+                        fontsize=13, fontweight='bold', pad=15)
             
             # Create legend with target names
             ax.legend(title='Targets', loc='upper left', fontsize=9, ncol=2, framealpha=0.9)
             ax.grid(True, alpha=0.3, axis='both', linestyle='--')
             
-            # Add period info
+            # Add period info at top to keep bottom clear for x-axis labels
             period_text = f"Analysis Period: {start_date} to {end_date} | {num_targets} targets | Pass Counts Only"
-            fig.text(0.5, 0.02, period_text, ha='center', fontsize=9, style='italic')
+            fig.text(0.5, 0.97, period_text, ha='center', fontsize=9, style='italic')
             
-            # Tight layout
-            plt.tight_layout(rect=[0, 0.05, 1, 1])
+            # Tight layout with more bottom space for x-axis labels
+            plt.tight_layout(rect=[0, 0.08, 1, 0.96])  # Increased bottom from 0.05 to 0.08, added top margin
             
             # Save to file with sanitized project name
             if save_to_file:
@@ -1952,10 +1952,10 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
         
         # Create table at the bottom of the figure with improved spacing and larger font
         table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                        bbox=[0.0, -0.35, 1.0, 0.3])  # Adjusted bbox for better spacing
+                        bbox=[0.0, -0.45, 1.0, 0.40])  # Further increased height from 0.35 to 0.40, moved down to -0.45
         table.auto_set_font_size(False)
-        table.set_fontsize(10)  # Increased from 9 to 10 for better readability
-        table.scale(1, 1.8)  # Increased from 1.5 to 1.8 for better cell spacing
+        table.set_fontsize(11)  # Increased from 10 to 11 for better readability
+        table.scale(1, 2.4)  # Significantly increased from 2.0 to 2.4 for much more vertical spacing
         
         # Style the header row
         for i in range(len(table_data[0])):
@@ -1963,8 +1963,8 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
             cell.set_facecolor(TABLE_HEADER_COLOR)
             cell.set_text_props(weight='bold', color='white')
         
-        # Tight layout with more space for table
-        plt.tight_layout(rect=[0, 0.14, 1, 1])  # Adjusted from [0, 0.15, 1, 1]
+        # Tight layout with more space for much larger table
+        plt.tight_layout(rect=[0, 0.20, 1, 1])  # Increased bottom from 0.17 to 0.20 for much larger table
         
         # Save to file
         if save_to_file:
@@ -2506,8 +2506,8 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 continue
             
             # Create figure
-            # Create figure with increased height for table space
-            fig, ax = plt.subplots(figsize=(14, 10))  # Increased height from 8 to 10
+            # Create figure with increased height for table space to prevent overlap
+            fig, ax = plt.subplots(figsize=(14, 11))  # Increased height from 10 to 11 for better spacing
             
             x_positions = list(range(len(dates)))
             
@@ -2557,23 +2557,23 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                            bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
                                    edgecolor='#dc3545', alpha=0.7, linewidth=1.2))
             
-            # Format x-axis
+            # Format x-axis with adequate space for rotated labels
             ax.set_xticks(x_positions)
             ax.set_xticklabels([d.strftime('%m-%d') for d in dates], rotation=45, ha='right')
             
             # Labels and title
-            ax.set_xlabel('Date (MM-DD)', fontsize=11, fontweight='bold')
+            ax.set_xlabel('Date (MM-DD)', fontsize=11, fontweight='bold', labelpad=10)
             ax.set_ylabel('Test Count', fontsize=11, fontweight='bold')
             ax.set_title(f'{project} - Target Summary (Total/Pass/Fail/Test Enabled Trends)', 
-                        fontsize=13, fontweight='bold')
+                        fontsize=13, fontweight='bold', pad=15)
             
             # Create legend
             ax.legend(title='Test Results', loc='upper left', fontsize=10, framealpha=0.9)
             ax.grid(True, alpha=0.3, axis='both', linestyle='--')
             
-            # Add period info
+            # Add period info at top to avoid overlap with table
             period_text = f"Analysis Period: {start_date} to {end_date}"
-            fig.text(0.5, 0.02, period_text, ha='center', fontsize=9, style='italic')
+            fig.text(0.5, 0.96, period_text, ha='center', fontsize=9, style='italic')
             
             # Add data table below the chart - show summary statistics
             table_data = []
@@ -2591,12 +2591,14 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             if len(table_data) > 11:  # 10 data rows + 1 header
                 table_data = [table_data[0]] + table_data[-10:]
             
-            # Create table at the bottom of the figure with improved spacing and larger font
+            # Create table at the bottom of the figure with improved spacing
+            # Moved table further down to prevent overlap with x-axis labels
+            # Increased height and spacing significantly to show numbers more clearly
             table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                            bbox=[0.0, -0.42, 1.0, 0.38])  # Adjusted bbox for better spacing
+                            bbox=[0.0, -0.62, 1.0, 0.52])  # Further increased height from 0.45 to 0.52, moved down to -0.62
             table.auto_set_font_size(False)
-            table.set_fontsize(9)  # Increased from 7 to 9 for better readability
-            table.scale(1, 1.6)  # Increased from 1.4 to 1.6 for better cell spacing
+            table.set_fontsize(11)  # Increased from 10 to 11 for even better readability
+            table.scale(1, 2.4)  # Significantly increased from 2.0 to 2.4 for much more vertical spacing
             
             # Style the header row
             for j in range(len(table_data[0])):
@@ -2604,8 +2606,8 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 cell.set_facecolor(TABLE_HEADER_COLOR)
                 cell.set_text_props(weight='bold', color='white')
             
-            # Tight layout with more space for table
-            plt.tight_layout(rect=[0, 0.20, 1, 1])  # Adjusted from [0, 0.25, 1, 1]
+            # Tight layout with more space for table - increased bottom margin to accommodate much larger table
+            plt.tight_layout(rect=[0, 0.32, 1, 0.95])  # Increased bottom from 0.28 to 0.32 for much larger table
             
             # Save to file with sanitized project name
             if save_to_file:
@@ -3060,10 +3062,10 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             
             # Create table at the bottom of the figure with improved spacing and larger font
             table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                            bbox=[0.0, -0.55, 1.0, 0.45])  # Moved further down to avoid overlap with x-axis labels
+                            bbox=[0.0, -0.68, 1.0, 0.58])  # Further increased height from 0.50 to 0.58, moved down to -0.68
             table.auto_set_font_size(False)
-            table.set_fontsize(10)  # Increased from 8 to 10 for better readability
-            table.scale(1, 1.8)  # Increased from 1.4 to 1.8 for better cell spacing
+            table.set_fontsize(11)  # Increased from 10 to 11 for better readability
+            table.scale(1, 2.4)  # Significantly increased from 2.0 to 2.4 for much more vertical spacing
             
             # Style the header row
             for j in range(len(table_data[0])):
@@ -3071,8 +3073,8 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                 cell.set_facecolor(TABLE_HEADER_COLOR)
                 cell.set_text_props(weight='bold', color='white')
             
-            # Tight layout with more space for table
-            plt.tight_layout(rect=[0, 0.28, 1, 1])  # Increased bottom margin to 0.28 for better spacing
+            # Tight layout with more space for much larger table
+            plt.tight_layout(rect=[0, 0.35, 1, 1])  # Increased bottom margin from 0.31 to 0.35 for much larger table
             
             # Save to file
             if save_to_file:
