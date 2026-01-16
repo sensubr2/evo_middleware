@@ -61,6 +61,14 @@ TARGET_BAR_WIDTH_MULTIPLIER = 0.8  # Width multiplier for target bars based on n
 TARGET_MIN_FIGURE_WIDTH = 12  # Minimum figure width in inches
 DATE_LABEL_Y_OFFSET = 0.05  # Y-axis offset (5% below baseline) for date labels in Project Summary chart
 
+# Data table styling constants
+TABLE_HEADER_COLOR = '#3498db'  # Consistent header color for all data tables in graphs
+TABLE_FONT_SIZE = 8  # Default/recommended font size for table text (tables may adjust based on content and space)
+
+# Sanity test requirements (constant values for reference)
+SANITY_TOTAL_REQUIREMENT = 277  # Required number of sanity tests per target
+CAN_AUTOMATE_REQUIREMENT = 157  # Required number of automatable tests per target
+
 # Configuration: Target names that are classified as vSTB
 # Update this list when new vSTB targets are added to the test infrastructure
 # Tataplay vSTB targets: zap, pvr, leo, nova, phoenix, panna, jupiter, jade
@@ -1328,13 +1336,38 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
                 ax.text(i, date_label_y, f'({date})',
                        ha='center', va='top', fontsize=7, style='italic')
             
-            # Tight layout
-            plt.tight_layout()
+            # Add data table below the chart
+            table_data = []
+            table_data.append(['Project', 'Pass', 'Fail', 'Total', 'Date'])
+            for i, project in enumerate(all_projects):
+                table_data.append([
+                    project,
+                    str(passes_data[i]),
+                    str(failures_data[i]),
+                    str(totals_data[i]),
+                    dates_used[i]
+                ])
+            
+            # Create table at the bottom of the figure
+            table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
+                            bbox=[0.0, -0.5, 1.0, 0.4])
+            table.auto_set_font_size(False)
+            table.set_fontsize(8)
+            table.scale(1, 1.5)
+            
+            # Style the header row
+            for j in range(len(table_data[0])):
+                cell = table[(0, j)]
+                cell.set_facecolor(TABLE_HEADER_COLOR)
+                cell.set_text_props(weight='bold', color='white')
+            
+            # Tight layout with space for table
+            plt.tight_layout(rect=[0, 0.2, 1, 1])
             
             # Save to file
             if save_to_file:
                 plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
-                print(f"  → Saved Project Summary bar chart (latest run only) to: {save_to_file}", file=sys.stderr)
+                print(f"  → Saved Project Summary bar chart (latest run only) with data table to: {save_to_file}", file=sys.stderr)
             
             plt.close(fig)
             return save_to_file
@@ -1905,13 +1938,37 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
         period_text = f"Analysis Period: {start_date} to {end_date}"
         fig.text(0.5, 0.02, period_text, ha='center', fontsize=9, style='italic')
         
-        # Tight layout
-        plt.tight_layout(rect=[0, 0.05, 1, 1])
+        # Add data table below the chart
+        # Prepare table data
+        table_data = []
+        table_data.append(['Project', 'New', 'Continuous', 'Intermittent', 'Total'])
+        for project in sorted_projects:
+            new = project_failure_types[project]['new']
+            cont = project_failure_types[project]['continuous']
+            inter = project_failure_types[project]['intermittent']
+            total = new + cont + inter
+            table_data.append([project, str(new), str(cont), str(inter), str(total)])
+        
+        # Create table at the bottom of the figure
+        table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
+                        bbox=[0.0, -0.4, 1.0, 0.35])
+        table.auto_set_font_size(False)
+        table.set_fontsize(9)
+        table.scale(1, 1.5)
+        
+        # Style the header row
+        for i in range(len(table_data[0])):
+            cell = table[(0, i)]
+            cell.set_facecolor(TABLE_HEADER_COLOR)
+            cell.set_text_props(weight='bold', color='white')
+        
+        # Tight layout with space for table
+        plt.tight_layout(rect=[0, 0.15, 1, 1])
         
         # Save to file
         if save_to_file:
             plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
-            print(f"  → Saved Failure Type bar chart (STACKED) to: {save_to_file}", file=sys.stderr)
+            print(f"  → Saved Failure Type bar chart (STACKED) with data table to: {save_to_file}", file=sys.stderr)
         
         plt.close(fig)
         
@@ -2088,13 +2145,35 @@ def generate_test_failure_ranking_chart(test_analysis: Dict,
         period_text = f"Analysis Period: {start_date} to {end_date} | Top {len(top_tests)} failing tests"
         fig.text(0.5, 0.01, period_text, ha='center', fontsize=9, style='italic')
         
-        # Tight layout
-        plt.tight_layout(rect=[0, 0.02, 1, 1])
+        # Add data table to the right of the chart - top 20 tests
+        table_data = []
+        table_data.append(['Test', 'Failures'])
+        num_tests_to_show = min(20, len(top_tests))
+        for i in range(num_tests_to_show):
+            test_name, total_failures, _ = top_tests[i]
+            short_name = test_name[:20] + '..' if len(test_name) > 20 else test_name
+            table_data.append([short_name, str(int(total_failures))])
+        
+        # Create table on the right side
+        table = ax.table(cellText=table_data, cellLoc='center', loc='right',
+                        bbox=[1.02, 0.0, 0.25, 1.0])
+        table.auto_set_font_size(False)
+        table.set_fontsize(7)
+        table.scale(1, 1.1)
+        
+        # Style the header row
+        for j in range(len(table_data[0])):
+            cell = table[(0, j)]
+            cell.set_facecolor(TABLE_HEADER_COLOR)
+            cell.set_text_props(weight='bold', color='white')
+        
+        # Tight layout with space for table
+        plt.tight_layout(rect=[0, 0.02, 0.78, 1])
         
         # Save to file
         if save_to_file:
             plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
-            print(f"  → Saved Test Failure Ranking chart to: {save_to_file}", file=sys.stderr)
+            print(f"  → Saved Test Failure Ranking chart with data table to: {save_to_file}", file=sys.stderr)
         
         plt.close(fig)
         
@@ -2494,8 +2573,37 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             period_text = f"Analysis Period: {start_date} to {end_date}"
             fig.text(0.5, 0.02, period_text, ha='center', fontsize=9, style='italic')
             
-            # Tight layout
-            plt.tight_layout(rect=[0, 0.05, 1, 1])
+            # Add data table below the chart - show summary statistics
+            table_data = []
+            table_data.append(['Date', 'Total', 'Pass', 'Fail'])
+            for i, date_str in enumerate(date_strings):
+                if totals_data[i] > 0:  # Only include dates with data
+                    table_data.append([
+                        date_str[5:],  # MM-DD format
+                        str(totals_data[i]),
+                        str(passes_data[i]),
+                        str(failures_data[i])
+                    ])
+            
+            # Limit table to last 10 dates if more data available
+            if len(table_data) > 11:  # 10 data rows + 1 header
+                table_data = [table_data[0]] + table_data[-10:]
+            
+            # Create table at the bottom of the figure
+            table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
+                            bbox=[0.0, -0.55, 1.0, 0.45])
+            table.auto_set_font_size(False)
+            table.set_fontsize(7)
+            table.scale(1, 1.4)
+            
+            # Style the header row
+            for j in range(len(table_data[0])):
+                cell = table[(0, j)]
+                cell.set_facecolor(TABLE_HEADER_COLOR)
+                cell.set_text_props(weight='bold', color='white')
+            
+            # Tight layout with space for table
+            plt.tight_layout(rect=[0, 0.25, 1, 1])
             
             # Save to file with sanitized project name
             if save_to_file:
@@ -2503,7 +2611,7 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 safe_project_name = sanitize_filename_component(project)
                 project_file = f"{base_name}_{safe_project_name}.png"
                 plt.savefig(project_file, format='png', dpi=100, bbox_inches='tight')
-                print(f"  → Saved Target Summary line chart for {project} to: {project_file}", file=sys.stderr)
+                print(f"  → Saved Target Summary line chart with data table for {project} to: {project_file}", file=sys.stderr)
                 saved_files.append(project_file)
             
             plt.close(fig)
@@ -2693,13 +2801,43 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
         period_text = f"Analysis Period: {start_date} to {end_date} | Grouped by Project (Airtel → Bein → Tataplay), Sorted by Failures"
         fig.text(0.5, 0.02, period_text, ha='center', fontsize=9, style='italic')
         
-        # Tight layout
-        plt.tight_layout(rect=[0, 0.05, 1, 1])
+        # Add data table to the right of the chart
+        # Prepare table data - limit to top 15 targets to keep readable
+        table_data = []
+        table_data.append(['Target', 'New', 'Cont', 'Inter', 'Total'])
+        num_targets_to_show = min(15, len(sorted_targets))
+        for i in range(num_targets_to_show):
+            idx = sorted_targets_indices[i]
+            target = sorted_targets[i]
+            short_target = shorten_target_name(target)[:12]
+            table_data.append([
+                short_target,
+                str(new_counts[idx]),
+                str(continuous_counts[idx]),
+                str(intermittent_counts[idx]),
+                str(new_counts[idx] + continuous_counts[idx] + intermittent_counts[idx])
+            ])
+        
+        # Create table on the right side
+        table = ax.table(cellText=table_data, cellLoc='center', loc='right',
+                        bbox=[1.02, 0.0, 0.35, 1.0])
+        table.auto_set_font_size(False)
+        table.set_fontsize(7)
+        table.scale(1, 1.2)
+        
+        # Style the header row
+        for j in range(len(table_data[0])):
+            cell = table[(0, j)]
+            cell.set_facecolor(TABLE_HEADER_COLOR)
+            cell.set_text_props(weight='bold', color='white')
+        
+        # Tight layout with space for table
+        plt.tight_layout(rect=[0, 0.05, 0.75, 1])
         
         # Save to file
         if save_to_file:
             plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
-            print(f"  → Saved Target Failure Type bar chart to: {save_to_file}", file=sys.stderr)
+            print(f"  → Saved Target Failure Type bar chart with data table to: {save_to_file}", file=sys.stderr)
         
         plt.close(fig)
         
@@ -2750,9 +2888,9 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
         return None
     
     try:
-        # Sanity requirement per target
-        SANITY_TOTAL = 277
-        CAN_AUTOMATE_TOTAL = 157
+        # Use constants for sanity requirements
+        SANITY_TOTAL = SANITY_TOTAL_REQUIREMENT
+        CAN_AUTOMATE_TOTAL = CAN_AUTOMATE_REQUIREMENT
         
         # Get all projects that have test run data
         all_projects_with_data = set(project_daily_passes.keys()) | set(project_daily_failures.keys())
@@ -2904,8 +3042,33 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             # Add legend with larger font
             ax.legend(loc='upper right', fontsize=12, framealpha=0.9, edgecolor='black')
             
-            # Tight layout
-            plt.tight_layout()
+            # Add data table below the chart
+            table_data = []
+            table_data.append(['Target', 'Sanity', 'Can_automate', 'Tests Enabled', 'Failed'])
+            for i, target in enumerate(target_names):
+                table_data.append([
+                    target[:15] + '..' if len(target) > 15 else target,  # Truncate long names
+                    str(SANITY_TOTAL_REQUIREMENT),
+                    str(CAN_AUTOMATE_REQUIREMENT),
+                    str(tests_enabled[i]),
+                    str(failed_counts[i])
+                ])
+            
+            # Create table at the bottom of the figure
+            table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
+                            bbox=[0.0, -0.6, 1.0, 0.5])
+            table.auto_set_font_size(False)
+            table.set_fontsize(8)
+            table.scale(1, 1.4)
+            
+            # Style the header row
+            for j in range(len(table_data[0])):
+                cell = table[(0, j)]
+                cell.set_facecolor(TABLE_HEADER_COLOR)
+                cell.set_text_props(weight='bold', color='white')
+            
+            # Tight layout with space for table
+            plt.tight_layout(rect=[0, 0.3, 1, 1])
             
             # Save to file
             if save_to_file:
@@ -2913,7 +3076,7 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                 base_name = save_to_file.replace('.png', '')
                 project_file = f"{base_name}_{project}.png"
                 plt.savefig(project_file, format='png', dpi=150, bbox_inches='tight')
-                print(f"  → Saved Sanity Matrix for {project} to: {project_file}", file=sys.stderr)
+                print(f"  → Saved Sanity Matrix with data table for {project} to: {project_file}", file=sys.stderr)
                 saved_files.append(project_file)
             
             plt.close(fig)
@@ -2964,6 +3127,9 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     start_date = analysis["start_date"]
     end_date = analysis["end_date"]
     project_stats = analysis.get("project_stats", {})
+    # Extract project_daily_passes and project_daily_failures early to avoid reference before assignment
+    project_daily_passes = analysis.get("project_daily_passes", {})
+    project_daily_failures = analysis.get("project_daily_failures", {})
     
     # Calculate test-level statistics with three categories: New, Continuous, Intermittent
     total_tests_with_failures = sum(
@@ -3266,8 +3432,7 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 report_lines.append("")
         
         # 5. Add bar chart visualization for Project Summary
-        project_daily_passes = analysis.get("project_daily_passes", {})
-        project_daily_failures = analysis.get("project_daily_failures", {})
+        # project_daily_passes and project_daily_failures already extracted at the beginning of function
         if project_daily_passes or project_daily_failures:
             report_lines.append("### 📊 Project Summary Line Chart")
             report_lines.append("")
