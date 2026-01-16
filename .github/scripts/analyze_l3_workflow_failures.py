@@ -1270,8 +1270,8 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
             # Create a simple bar chart with one bar per project (latest data only)
             all_projects = sorted(latest_project_data.keys())
             
-            # Create figure with increased height for table space
-            fig, ax = plt.subplots(figsize=(12, 8))  # Increased height from 6 to 8
+            # Create figure with reduced height due to more compact table spacing
+            fig, ax = plt.subplots(figsize=(12, 7))  # Reduced height from 8 to 7 due to smaller table
             
             # Prepare data
             passes_data = [latest_project_data[p]['passes'] for p in all_projects]
@@ -1348,12 +1348,12 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
                     dates_used[i]
                 ])
             
-            # Create table at the bottom of the figure with improved spacing and larger font
+            # Create table at the bottom of the figure with proper gap to avoid overlapping x-axis labels
             table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                            bbox=[0.0, -0.50, 1.0, 0.45])  # Further increased height from 0.40 to 0.45, moved down to -0.50
+                            bbox=[0.0, -0.45, 1.0, 0.30])  # Increased gap to -0.45 to prevent overlap with x-axis labels
             table.auto_set_font_size(False)
-            table.set_fontsize(11)  # Increased from 10 to 11 for better readability
-            table.scale(1, 2.4)  # Significantly increased from 2.0 to 2.4 for much more vertical spacing
+            table.set_fontsize(11)
+            table.scale(1, 1.5)  # Reduced from 2.0 to 1.5 to minimize cell spacing
             
             # Style the header row
             for j in range(len(table_data[0])):
@@ -1361,8 +1361,21 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
                 cell.set_facecolor(TABLE_HEADER_COLOR)
                 cell.set_text_props(weight='bold', color='white')
             
-            # Tight layout with more space for much larger table
-            plt.tight_layout(rect=[0, 0.24, 1, 1])  # Increased bottom from 0.21 to 0.24 for much larger table
+            # Auto-size columns to fit content (not uniform width)
+            for i in range(len(table_data)):
+                for j in range(len(table_data[0])):
+                    cell = table[(i, j)]
+                    # Calculate width based on content length
+                    text_len = len(str(table_data[i][j]))
+                    # Set relative width: shorter for numbers, wider for text
+                    if j in [1, 2, 3]:  # Pass, Fail, Total columns (numeric)
+                        cell_width = max(0.06, text_len * 0.012)
+                    else:  # Project and Date columns (text)
+                        cell_width = max(0.10, text_len * 0.015)
+                    cell.set_width(cell_width)
+            
+            # Tight layout with proper spacing to avoid overlap
+            plt.tight_layout(rect=[0, 0.22, 1, 1])  # Increased bottom margin to 0.22 to accommodate table with proper gap
             
             # Save to file
             if save_to_file:
@@ -1875,9 +1888,8 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
         continuous_counts = [project_failure_types[p]['continuous'] for p in sorted_projects]
         intermittent_counts = [project_failure_types[p]['intermittent'] for p in sorted_projects]
         
-        # Create figure with reduced size
-        # Create figure with increased height for table space
-        fig, ax = plt.subplots(figsize=(10, 7))  # Increased height from 5 to 7
+        # Create figure with reduced height due to more compact table spacing
+        fig, ax = plt.subplots(figsize=(10, 6))  # Reduced height from 7 to 6 due to smaller table
         
         # Set up bar positions
         x = range(len(sorted_projects))
@@ -1950,12 +1962,12 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
             total = new + cont + inter
             table_data.append([project, str(new), str(cont), str(inter), str(total)])
         
-        # Create table at the bottom of the figure with improved spacing and larger font
+        # Create table at the bottom of the figure with proper gap to avoid overlapping x-axis labels
         table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                        bbox=[0.0, -0.45, 1.0, 0.40])  # Further increased height from 0.35 to 0.40, moved down to -0.45
+                        bbox=[0.0, -0.40, 1.0, 0.28])  # Increased gap to -0.40 to prevent overlap with x-axis labels
         table.auto_set_font_size(False)
-        table.set_fontsize(11)  # Increased from 10 to 11 for better readability
-        table.scale(1, 2.4)  # Significantly increased from 2.0 to 2.4 for much more vertical spacing
+        table.set_fontsize(11)
+        table.scale(1, 1.4)  # Reduced from 1.8 to 1.4 to minimize cell spacing
         
         # Style the header row
         for i in range(len(table_data[0])):
@@ -1963,8 +1975,21 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
             cell.set_facecolor(TABLE_HEADER_COLOR)
             cell.set_text_props(weight='bold', color='white')
         
-        # Tight layout with more space for much larger table
-        plt.tight_layout(rect=[0, 0.20, 1, 1])  # Increased bottom from 0.17 to 0.20 for much larger table
+        # Auto-size columns to fit content (not uniform width)
+        for i in range(len(table_data)):
+            for j in range(len(table_data[0])):
+                cell = table[(i, j)]
+                # Calculate width based on content length
+                text_len = len(str(table_data[i][j]))
+                # Set relative width: shorter for numbers, wider for text
+                if j == 0:  # Project column (text)
+                    cell_width = max(0.12, text_len * 0.015)
+                else:  # Numeric columns
+                    cell_width = max(0.08, text_len * 0.012)
+                cell.set_width(cell_width)
+        
+        # Tight layout with proper spacing to avoid overlap
+        plt.tight_layout(rect=[0, 0.19, 1, 1])  # Increased bottom margin to 0.19 to accommodate table with proper gap
         
         # Save to file
         if save_to_file:
@@ -2155,12 +2180,12 @@ def generate_test_failure_ranking_chart(test_analysis: Dict,
             short_name = test_name[:20] + '..' if len(test_name) > 20 else test_name
             table_data.append([short_name, str(int(total_failures))])
         
-        # Create table on the right side with improved spacing and larger font
+        # Create table on the right side with minimized cell spacing
         table = ax.table(cellText=table_data, cellLoc='center', loc='right',
-                        bbox=[1.02, 0.0, 0.28, 1.0])  # Increased width from 0.25 to 0.28
+                        bbox=[1.02, 0.0, 0.25, 1.0])  # Width optimized to fit content
         table.auto_set_font_size(False)
-        table.set_fontsize(9)  # Increased from 7 to 9 for better readability
-        table.scale(1, 1.3)  # Increased from 1.1 to 1.3 for better cell spacing
+        table.set_fontsize(9)
+        table.scale(1, 1.1)  # Reduced from 1.2 to 1.1 to minimize cell spacing
         
         # Style the header row
         for j in range(len(table_data[0])):
@@ -2168,8 +2193,20 @@ def generate_test_failure_ranking_chart(test_analysis: Dict,
             cell.set_facecolor(TABLE_HEADER_COLOR)
             cell.set_text_props(weight='bold', color='white')
         
-        # Tight layout with more space for table
-        plt.tight_layout(rect=[0, 0.02, 0.76, 1])  # Adjusted from [0, 0.02, 0.78, 1] to give more space to table
+        # Auto-size columns to fit content (not uniform width)
+        for i in range(len(table_data)):
+            for j in range(len(table_data[0])):
+                cell = table[(i, j)]
+                # Calculate width based on content
+                text_len = len(str(table_data[i][j]))
+                if j == 0:  # Test name column
+                    cell_width = max(0.15, text_len * 0.008)
+                else:  # Failures column (numeric)
+                    cell_width = max(0.05, text_len * 0.010)
+                cell.set_width(cell_width)
+        
+        # Tight layout with adjusted spacing for smaller table
+        plt.tight_layout(rect=[0, 0.02, 0.78, 1])  # Increased right from 0.76 to 0.78 for smaller table width
         
         # Save to file
         if save_to_file:
@@ -2506,8 +2543,8 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 continue
             
             # Create figure
-            # Create figure with increased height for table space to prevent overlap
-            fig, ax = plt.subplots(figsize=(14, 11))  # Increased height from 10 to 11 for better spacing
+            # Create figure with reduced height due to more compact table spacing
+            fig, ax = plt.subplots(figsize=(14, 9))  # Reduced height from 11 to 9 due to smaller table
             
             x_positions = list(range(len(dates)))
             
@@ -2528,30 +2565,35 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             ax.plot(x_positions, totals_data, marker='D', linewidth=2.5, markersize=6,
                    label='Test Enabled', color='#ffc107', linestyle='--', alpha=0.9)
             
-            # Add value labels on data points with background boxes
+            # Add value labels on data points with background boxes and proper spacing
+            # Calculate y-axis range for better label positioning
+            all_values = [v for v in totals_data + passes_data + failures_data if v > 0]
+            y_range = max(all_values) - min(all_values) if all_values else 1
+            label_offset = max(3, y_range * 0.03)  # Dynamic offset based on data range, minimum 3 units
+            
             for i in x_positions:
-                # Total count label
+                # Total count label - place above the point with offset
                 total = totals_data[i]
                 if total > 0:
-                    ax.text(x_positions[i], total, f'{total}',
+                    ax.text(x_positions[i], total + label_offset, f'{total}',
                            ha='center', va='bottom', fontsize=8, fontweight='bold',
                            color='#1f77b4',
                            bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
                                    edgecolor='#1f77b4', alpha=0.7, linewidth=1.5))
                 
-                # Pass count label
+                # Pass count label - place above the point with offset
                 pass_count = passes_data[i]
                 if pass_count > 0:
-                    ax.text(x_positions[i], pass_count, f'{pass_count}',
+                    ax.text(x_positions[i], pass_count + label_offset * 0.7, f'{pass_count}',
                            ha='center', va='bottom', fontsize=7, fontweight='bold',
                            color='#28a745',
                            bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
                                    edgecolor='#28a745', alpha=0.7, linewidth=1.2))
                 
-                # Fail count label
+                # Fail count label - place below the point with offset
                 fail_count = failures_data[i]
                 if fail_count > 0:
-                    ax.text(x_positions[i], fail_count, f'{fail_count}',
+                    ax.text(x_positions[i], fail_count - label_offset * 0.5, f'{fail_count}',
                            ha='center', va='top', fontsize=7, fontweight='bold',
                            color='#dc3545',
                            bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
@@ -2591,14 +2633,12 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             if len(table_data) > 11:  # 10 data rows + 1 header
                 table_data = [table_data[0]] + table_data[-10:]
             
-            # Create table at the bottom of the figure with improved spacing
-            # Moved table further down to prevent overlap with x-axis labels
-            # Increased height and spacing significantly to show numbers more clearly
+            # Create table at the bottom of the figure with proper gap to avoid overlapping x-axis labels
             table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                            bbox=[0.0, -0.62, 1.0, 0.52])  # Further increased height from 0.45 to 0.52, moved down to -0.62
+                            bbox=[0.0, -0.52, 1.0, 0.38])  # Increased gap to -0.52 to prevent overlap with rotated x-axis labels
             table.auto_set_font_size(False)
-            table.set_fontsize(11)  # Increased from 10 to 11 for even better readability
-            table.scale(1, 2.4)  # Significantly increased from 2.0 to 2.4 for much more vertical spacing
+            table.set_fontsize(11)
+            table.scale(1, 1.4)  # Reduced from 1.8 to 1.4 to minimize cell spacing
             
             # Style the header row
             for j in range(len(table_data[0])):
@@ -2606,8 +2646,21 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 cell.set_facecolor(TABLE_HEADER_COLOR)
                 cell.set_text_props(weight='bold', color='white')
             
-            # Tight layout with more space for table - increased bottom margin to accommodate much larger table
-            plt.tight_layout(rect=[0, 0.32, 1, 0.95])  # Increased bottom from 0.28 to 0.32 for much larger table
+            # Auto-size columns to fit content (not uniform width)
+            for i in range(len(table_data)):
+                for j in range(len(table_data[0])):
+                    cell = table[(i, j)]
+                    # Calculate width based on content length
+                    text_len = len(str(table_data[i][j]))
+                    # Set relative width: shorter for numbers, wider for dates
+                    if j == 0:  # Date column
+                        cell_width = max(0.08, text_len * 0.015)
+                    else:  # Numeric columns
+                        cell_width = max(0.06, text_len * 0.012)
+                    cell.set_width(cell_width)
+            
+            # Tight layout with proper spacing to avoid overlap
+            plt.tight_layout(rect=[0, 0.27, 1, 0.95])  # Increased bottom margin to 0.27 to accommodate table with proper gap
             
             # Save to file with sanitized project name
             if save_to_file:
@@ -2811,23 +2864,22 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
         table_data.append(['Target', 'New', 'Cont', 'Inter', 'Total'])
         num_targets_to_show = min(15, len(sorted_targets))
         for i in range(num_targets_to_show):
-            idx = sorted_targets_indices[i]
             target = sorted_targets[i]
             short_target = shorten_target_name(target)[:12]
             table_data.append([
                 short_target,
-                str(new_counts[idx]),
-                str(continuous_counts[idx]),
-                str(intermittent_counts[idx]),
-                str(new_counts[idx] + continuous_counts[idx] + intermittent_counts[idx])
+                str(new_counts[i]),
+                str(continuous_counts[i]),
+                str(intermittent_counts[i]),
+                str(new_counts[i] + continuous_counts[i] + intermittent_counts[i])
             ])
         
-        # Create table on the right side with improved spacing and larger font
+        # Create table on the right side with minimized cell spacing
         table = ax.table(cellText=table_data, cellLoc='center', loc='right',
-                        bbox=[1.02, 0.0, 0.38, 1.0])  # Increased width from 0.35 to 0.38
+                        bbox=[1.02, 0.0, 0.32, 1.0])  # Width optimized to fit content
         table.auto_set_font_size(False)
-        table.set_fontsize(9)  # Increased from 7 to 9 for better readability
-        table.scale(1, 1.4)  # Increased from 1.2 to 1.4 for better cell spacing
+        table.set_fontsize(9)
+        table.scale(1, 1.1)  # Reduced from 1.2 to 1.1 to minimize cell spacing
         
         # Style the header row
         for j in range(len(table_data[0])):
@@ -2835,8 +2887,20 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
             cell.set_facecolor(TABLE_HEADER_COLOR)
             cell.set_text_props(weight='bold', color='white')
         
-        # Tight layout with more space for table
-        plt.tight_layout(rect=[0, 0.05, 0.73, 1])  # Adjusted from [0, 0.05, 0.75, 1] to give more space to table
+        # Auto-size columns to fit content (not uniform width)
+        for i in range(len(table_data)):
+            for j in range(len(table_data[0])):
+                cell = table[(i, j)]
+                # Calculate width based on content
+                text_len = len(str(table_data[i][j]))
+                if j == 0:  # Target name column
+                    cell_width = max(0.10, text_len * 0.010)
+                else:  # Numeric columns
+                    cell_width = max(0.05, text_len * 0.010)
+                cell.set_width(cell_width)
+        
+        # Tight layout with adjusted spacing for smaller table
+        plt.tight_layout(rect=[0, 0.05, 0.76, 1])  # Increased right from 0.73 to 0.76 for smaller table width
         
         # Save to file
         if save_to_file:
@@ -2921,10 +2985,10 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                 continue
             
             # Calculate figure size based on number of targets
-            # Increased height to accommodate data table below the chart
+            # Reduced height due to more compact table spacing
             num_targets = len(all_target_names)
             fig_width = max(12, num_targets * 1.2)
-            fig_height = max(12, 8 + len(all_target_names) * 0.4)  # Increased base height for more table space
+            fig_height = max(10, 8 + len(all_target_names) * 0.3)  # Reduced multiplier from 0.4 to 0.3 for more compact layout
             fig, ax = plt.subplots(figsize=(fig_width, fig_height))
             
             # Set up target positions on x-axis
@@ -3060,12 +3124,12 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                     str(failed_counts[i])
                 ])
             
-            # Create table at the bottom of the figure with improved spacing and larger font
+            # Create table at the bottom of the figure with proper gap to avoid overlapping x-axis labels
             table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                            bbox=[0.0, -0.68, 1.0, 0.58])  # Further increased height from 0.50 to 0.58, moved down to -0.68
+                            bbox=[0.0, -0.58, 1.0, 0.42])  # Increased gap to -0.58 to prevent overlap with x-axis labels
             table.auto_set_font_size(False)
-            table.set_fontsize(11)  # Increased from 10 to 11 for better readability
-            table.scale(1, 2.4)  # Significantly increased from 2.0 to 2.4 for much more vertical spacing
+            table.set_fontsize(11)
+            table.scale(1, 1.4)  # Reduced from 1.8 to 1.4 to minimize cell spacing
             
             # Style the header row
             for j in range(len(table_data[0])):
@@ -3073,8 +3137,21 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                 cell.set_facecolor(TABLE_HEADER_COLOR)
                 cell.set_text_props(weight='bold', color='white')
             
-            # Tight layout with more space for much larger table
-            plt.tight_layout(rect=[0, 0.35, 1, 1])  # Increased bottom margin from 0.31 to 0.35 for much larger table
+            # Auto-size columns to fit content (not uniform width)
+            for i in range(len(table_data)):
+                for j in range(len(table_data[0])):
+                    cell = table[(i, j)]
+                    # Calculate width based on content length
+                    text_len = len(str(table_data[i][j]))
+                    # Set relative width: shorter for numbers, wider for target names
+                    if j == 0:  # Target column
+                        cell_width = max(0.12, text_len * 0.012)
+                    else:  # Numeric columns
+                        cell_width = max(0.08, text_len * 0.010)
+                    cell.set_width(cell_width)
+            
+            # Tight layout with proper spacing to avoid overlap
+            plt.tight_layout(rect=[0, 0.29, 1, 1])  # Increased bottom margin to 0.29 to accommodate table with proper gap
             
             # Save to file
             if save_to_file:
