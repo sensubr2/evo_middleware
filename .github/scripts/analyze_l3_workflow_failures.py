@@ -1270,8 +1270,8 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
             # Create a simple bar chart with one bar per project (latest data only)
             all_projects = sorted(latest_project_data.keys())
             
-            # Create figure
-            fig, ax = plt.subplots(figsize=(12, 6))
+            # Create figure with increased height for table space
+            fig, ax = plt.subplots(figsize=(12, 8))  # Increased height from 6 to 8
             
             # Prepare data
             passes_data = [latest_project_data[p]['passes'] for p in all_projects]
@@ -1348,12 +1348,12 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
                     dates_used[i]
                 ])
             
-            # Create table at the bottom of the figure
+            # Create table at the bottom of the figure with improved spacing and larger font
             table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                            bbox=[0.0, -0.5, 1.0, 0.4])
+                            bbox=[0.0, -0.4, 1.0, 0.35])  # Adjusted bbox for better spacing
             table.auto_set_font_size(False)
-            table.set_fontsize(8)
-            table.scale(1, 1.5)
+            table.set_fontsize(10)  # Increased from 8 to 10 for better readability
+            table.scale(1, 1.8)  # Increased from 1.5 to 1.8 for better cell spacing
             
             # Style the header row
             for j in range(len(table_data[0])):
@@ -1361,8 +1361,8 @@ def generate_project_summary_bar_chart(project_daily_passes: Dict[str, Dict[str,
                 cell.set_facecolor(TABLE_HEADER_COLOR)
                 cell.set_text_props(weight='bold', color='white')
             
-            # Tight layout with space for table
-            plt.tight_layout(rect=[0, 0.2, 1, 1])
+            # Tight layout with more space for table
+            plt.tight_layout(rect=[0, 0.18, 1, 1])  # Adjusted from [0, 0.2, 1, 1]
             
             # Save to file
             if save_to_file:
@@ -1876,7 +1876,8 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
         intermittent_counts = [project_failure_types[p]['intermittent'] for p in sorted_projects]
         
         # Create figure with reduced size
-        fig, ax = plt.subplots(figsize=(10, 5))
+        # Create figure with increased height for table space
+        fig, ax = plt.subplots(figsize=(10, 7))  # Increased height from 5 to 7
         
         # Set up bar positions
         x = range(len(sorted_projects))
@@ -1949,12 +1950,12 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
             total = new + cont + inter
             table_data.append([project, str(new), str(cont), str(inter), str(total)])
         
-        # Create table at the bottom of the figure
+        # Create table at the bottom of the figure with improved spacing and larger font
         table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                        bbox=[0.0, -0.4, 1.0, 0.35])
+                        bbox=[0.0, -0.35, 1.0, 0.3])  # Adjusted bbox for better spacing
         table.auto_set_font_size(False)
-        table.set_fontsize(9)
-        table.scale(1, 1.5)
+        table.set_fontsize(10)  # Increased from 9 to 10 for better readability
+        table.scale(1, 1.8)  # Increased from 1.5 to 1.8 for better cell spacing
         
         # Style the header row
         for i in range(len(table_data[0])):
@@ -1962,8 +1963,8 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
             cell.set_facecolor(TABLE_HEADER_COLOR)
             cell.set_text_props(weight='bold', color='white')
         
-        # Tight layout with space for table
-        plt.tight_layout(rect=[0, 0.15, 1, 1])
+        # Tight layout with more space for table
+        plt.tight_layout(rect=[0, 0.14, 1, 1])  # Adjusted from [0, 0.15, 1, 1]
         
         # Save to file
         if save_to_file:
@@ -2154,12 +2155,12 @@ def generate_test_failure_ranking_chart(test_analysis: Dict,
             short_name = test_name[:20] + '..' if len(test_name) > 20 else test_name
             table_data.append([short_name, str(int(total_failures))])
         
-        # Create table on the right side
+        # Create table on the right side with improved spacing and larger font
         table = ax.table(cellText=table_data, cellLoc='center', loc='right',
-                        bbox=[1.02, 0.0, 0.25, 1.0])
+                        bbox=[1.02, 0.0, 0.28, 1.0])  # Increased width from 0.25 to 0.28
         table.auto_set_font_size(False)
-        table.set_fontsize(7)
-        table.scale(1, 1.1)
+        table.set_fontsize(9)  # Increased from 7 to 9 for better readability
+        table.scale(1, 1.3)  # Increased from 1.1 to 1.3 for better cell spacing
         
         # Style the header row
         for j in range(len(table_data[0])):
@@ -2167,8 +2168,8 @@ def generate_test_failure_ranking_chart(test_analysis: Dict,
             cell.set_facecolor(TABLE_HEADER_COLOR)
             cell.set_text_props(weight='bold', color='white')
         
-        # Tight layout with space for table
-        plt.tight_layout(rect=[0, 0.02, 0.78, 1])
+        # Tight layout with more space for table
+        plt.tight_layout(rect=[0, 0.02, 0.76, 1])  # Adjusted from [0, 0.02, 0.78, 1] to give more space to table
         
         # Save to file
         if save_to_file:
@@ -2505,7 +2506,8 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 continue
             
             # Create figure
-            fig, ax = plt.subplots(figsize=(14, 8))
+            # Create figure with increased height for table space
+            fig, ax = plt.subplots(figsize=(14, 10))  # Increased height from 8 to 10
             
             x_positions = list(range(len(dates)))
             
@@ -2589,12 +2591,12 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             if len(table_data) > 11:  # 10 data rows + 1 header
                 table_data = [table_data[0]] + table_data[-10:]
             
-            # Create table at the bottom of the figure
+            # Create table at the bottom of the figure with improved spacing and larger font
             table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                            bbox=[0.0, -0.55, 1.0, 0.45])
+                            bbox=[0.0, -0.42, 1.0, 0.38])  # Adjusted bbox for better spacing
             table.auto_set_font_size(False)
-            table.set_fontsize(7)
-            table.scale(1, 1.4)
+            table.set_fontsize(9)  # Increased from 7 to 9 for better readability
+            table.scale(1, 1.6)  # Increased from 1.4 to 1.6 for better cell spacing
             
             # Style the header row
             for j in range(len(table_data[0])):
@@ -2602,8 +2604,8 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 cell.set_facecolor(TABLE_HEADER_COLOR)
                 cell.set_text_props(weight='bold', color='white')
             
-            # Tight layout with space for table
-            plt.tight_layout(rect=[0, 0.25, 1, 1])
+            # Tight layout with more space for table
+            plt.tight_layout(rect=[0, 0.20, 1, 1])  # Adjusted from [0, 0.25, 1, 1]
             
             # Save to file with sanitized project name
             if save_to_file:
@@ -2719,8 +2721,8 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
         continuous_counts = [target_failure_types[t]['continuous'] for t in sorted_targets]
         intermittent_counts = [target_failure_types[t]['intermittent'] for t in sorted_targets]
         
-        # Create figure
-        fig, ax = plt.subplots(figsize=(14, max(8, len(sorted_targets) * 0.4)))
+        # Create figure with wider width for table space on the right
+        fig, ax = plt.subplots(figsize=(16, max(8, len(sorted_targets) * 0.4)))  # Increased width from 14 to 16
         
         # Set up bar positions (horizontal bars)
         y = range(len(sorted_targets))
@@ -2818,12 +2820,12 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
                 str(new_counts[idx] + continuous_counts[idx] + intermittent_counts[idx])
             ])
         
-        # Create table on the right side
+        # Create table on the right side with improved spacing and larger font
         table = ax.table(cellText=table_data, cellLoc='center', loc='right',
-                        bbox=[1.02, 0.0, 0.35, 1.0])
+                        bbox=[1.02, 0.0, 0.38, 1.0])  # Increased width from 0.35 to 0.38
         table.auto_set_font_size(False)
-        table.set_fontsize(7)
-        table.scale(1, 1.2)
+        table.set_fontsize(9)  # Increased from 7 to 9 for better readability
+        table.scale(1, 1.4)  # Increased from 1.2 to 1.4 for better cell spacing
         
         # Style the header row
         for j in range(len(table_data[0])):
@@ -2831,8 +2833,8 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
             cell.set_facecolor(TABLE_HEADER_COLOR)
             cell.set_text_props(weight='bold', color='white')
         
-        # Tight layout with space for table
-        plt.tight_layout(rect=[0, 0.05, 0.75, 1])
+        # Tight layout with more space for table
+        plt.tight_layout(rect=[0, 0.05, 0.73, 1])  # Adjusted from [0, 0.05, 0.75, 1] to give more space to table
         
         # Save to file
         if save_to_file:
@@ -2917,9 +2919,11 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                 continue
             
             # Calculate figure size based on number of targets
+            # Increased height to accommodate data table below the chart
             num_targets = len(all_target_names)
             fig_width = max(12, num_targets * 1.2)
-            fig, ax = plt.subplots(figsize=(fig_width, 8))
+            fig_height = max(12, 8 + len(all_target_names) * 0.4)  # Increased base height for more table space
+            fig, ax = plt.subplots(figsize=(fig_width, fig_height))
             
             # Set up target positions on x-axis
             target_names = sorted(all_target_names)
@@ -3054,12 +3058,12 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                     str(failed_counts[i])
                 ])
             
-            # Create table at the bottom of the figure
+            # Create table at the bottom of the figure with improved spacing and larger font
             table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                            bbox=[0.0, -0.6, 1.0, 0.5])
+                            bbox=[0.0, -0.55, 1.0, 0.45])  # Moved further down to avoid overlap with x-axis labels
             table.auto_set_font_size(False)
-            table.set_fontsize(8)
-            table.scale(1, 1.4)
+            table.set_fontsize(10)  # Increased from 8 to 10 for better readability
+            table.scale(1, 1.8)  # Increased from 1.4 to 1.8 for better cell spacing
             
             # Style the header row
             for j in range(len(table_data[0])):
@@ -3067,8 +3071,8 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                 cell.set_facecolor(TABLE_HEADER_COLOR)
                 cell.set_text_props(weight='bold', color='white')
             
-            # Tight layout with space for table
-            plt.tight_layout(rect=[0, 0.3, 1, 1])
+            # Tight layout with more space for table
+            plt.tight_layout(rect=[0, 0.28, 1, 1])  # Increased bottom margin to 0.28 for better spacing
             
             # Save to file
             if save_to_file:
