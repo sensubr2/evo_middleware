@@ -40,7 +40,7 @@ on:
         required: false
         type: string
       l3_test_run:
-        description: 'L3 test run - Set to true to run L3 tests. By default, L3 tests are skipped for manual triggers to save time.'
+        description: 'L3 test run - Set to true to run L3 tests, PR analysis, and CodeQL checks. By default, these are skipped for manual triggers to save time.'
         required: false
         type: boolean
         default: false
@@ -130,7 +130,10 @@ jobs:
       group: CICD
     timeout-minutes: 20  # Reasonable timeout for PR analysis
     needs: [collect_workflow_info]
-    if: needs.collect_workflow_info.result == 'success'
+    # Run if tag collection succeeds AND (scheduled run OR manual run with l3_test_run explicitly set to true)
+    if: |
+      needs.collect_workflow_info.result == 'success' &&
+      (github.event_name == 'schedule' || inputs.l3_test_run == true)
     
     steps:
       - name: Checkout repository
@@ -200,7 +203,10 @@ jobs:
       group: CICD
     timeout-minutes: 15  # Report generation should be quick
     needs: [collect_workflow_info, check_codeql_changes]
-    if: needs.collect_workflow_info.result == 'success'
+    # Run if tag collection succeeds AND (scheduled run OR manual run with l3_test_run explicitly set to true)
+    if: |
+      needs.collect_workflow_info.result == 'success' &&
+      (github.event_name == 'schedule' || inputs.l3_test_run == true)
     
     steps:
       - name: Checkout repository
@@ -336,7 +342,10 @@ jobs:
       group: CICD
     timeout-minutes: 10  # Quick check for changed files
     needs: [collect_workflow_info]
-    if: needs.collect_workflow_info.result == 'success'
+    # Run if tag collection succeeds AND (scheduled run OR manual run with l3_test_run explicitly set to true)
+    if: |
+      needs.collect_workflow_info.result == 'success' &&
+      (github.event_name == 'schedule' || inputs.l3_test_run == true)
     outputs:
       should_run: ${{ steps.check.outputs.should_run }}
       changed_files: ${{ steps.check.outputs.changed_files }}
@@ -399,7 +408,10 @@ jobs:
   codeql_analysis:
     name: CodeQL Security Analysis
     needs: [collect_workflow_info, check_codeql_changes]
-    if: needs.check_codeql_changes.outputs.should_run == 'true'
+    # Run if source code changes detected AND (scheduled run OR manual run with l3_test_run explicitly set to true)
+    if: |
+      needs.check_codeql_changes.outputs.should_run == 'true' &&
+      (github.event_name == 'schedule' || inputs.l3_test_run == true)
     runs-on:
       group: CICD
     timeout-minutes: 60  # CodeQL analysis can take time
