@@ -80,22 +80,12 @@ HEALTH_CONTINUOUS_FAILURES_MAX = 5  # Maximum continuous failures for conditiona
 # Configuration: Target names that are classified as vSTB
 # Update this list when new vSTB targets are added to the test infrastructure
 # Tataplay vSTB targets: zap, pvr, leo, nova, phoenix, panna, jupiter, jade
-# Airtel vSTB targets (11): bizskm1_v, bizdim1_v, bizthm1_v, bizmys1_v, bizkb1_v, bizhwb1_v, bizhwb2_v, bizths1_v, bizskb2_v, bizskb1_v, biphb1_v
+# Airtel vSTB targets (1): bizkb1_v (Kaon 7325 only)
 VSTB_TARGET_NAMES = [
     # Tataplay vSTB
     "zap", "pvr", "leo", "nova", "phoenix", "panna", "jupiter", "jade",
-    # Airtel vSTB (11 targets from L3_airtel_vstb_daily.yml)
-    "bizskm1_v",  # vSTB_Skyworth_Mstar_HEVC
-    "bizdim1_v",  # vSTB_Dixon_MT5711
-    "bizthm1_v",  # vSTB_TCH_MStar_K5SN
-    "bizmys1_v",  # vSTB_MyBox
+    # Airtel vSTB (1 target - Kaon 7325 only)
     "bizkb1_v",   # vSTB_Kaon_7325
-    "bizhwb1_v",  # vSTB_Huawei_7325
-    "bizhwb2_v",  # vSTB_Huawei_7358
-    "bizths1_v",  # vSTB_TCH_ST7111
-    "bizskb2_v",  # vSTB_Skyworth_BCM73625
-    "bizskb1_v",  # vSTB_Skyworth_7301
-    "biphb1_v"    # vSTB_HomeCast_HDPVR
 ]
 
 

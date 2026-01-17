@@ -25,17 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: vSTB_Skyworth_Mstar_HEVC, runner_group: CICD, project: Airtel, type: DVRLite, repo_branch: bharti, command: "./make_evo", target: bizskm1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
-          - { name: vSTB_Dixon_MT5711, runner_group: CICD, project: Airtel, type: DVRLite, repo_branch: bharti, command: "./make_evo", target: bizdim1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
-          - { name: vSTB_TCH_MStar_K5SN, runner_group: CICD, project: Airtel, type: DVRLite, repo_branch: bharti, command: "./make_evo", target: bizthm1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
-          - { name: vSTB_MyBox, runner_group: CICD, project: Airtel, type: DVRLite, repo_branch: bharti, command: "./make_evo", target: bizmys1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_Kaon_7325, runner_group: CICD, project: Airtel, type: DVRLite, repo_branch: bharti, command: "./make_evo", target: bizkb1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
-          - { name: vSTB_Huawei_7325, runner_group: CICD, project: Airtel, type: DVRLite, repo_branch: bharti, command: "./make_evo", target: bizhwb1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
-          - { name: vSTB_Huawei_7358, runner_group: CICD, project: Airtel, type: DVRLite, repo_branch: bharti, command: "./make_evo", target: bizhwb2_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
-          - { name: vSTB_TCH_ST7111, runner_group: CICD, project: Airtel, type: DVRLite, repo_branch: bharti, command: "./make_mor", target: bizths1_v, extra_params: "MAKE=/usr/bin/make APP=droid TEST_LEVEL=DAILY_RUN" }
-          - { name: vSTB_Skyworth_BCM73625, runner_group: CICD, project: Airtel, type: DVRLite, repo_branch: bharti, command: "./make_evo", target: bizskb2_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
-          - { name: vSTB_Skyworth_7301, runner_group: CICD, project: Airtel, type: DVRLite, repo_branch: bharti, command: "./make_evo", target: bizskb1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
-          - { name: vSTB_HomeCast_HDPVR, runner_group: CICD, project: Airtel, type: HDPVR, repo_branch: bharti, command: "./make_evo", target: biphb1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
 
     steps:
       - name: Prepare Project

@@ -151,7 +151,7 @@ Interpretation:
 The following projects are monitored in L3 testing:
 
 - **Tataplay**: Hardware (HW) and virtual STB (vSTB) targets
-- **Airtel**: Hardware and vSTB targets (11 vSTB variants)
+- **Airtel**: Single vSTB target (Kaon 7325 only)
 - **Bein**: Hardware targets
 - **Beinc**: Hardware targets
 

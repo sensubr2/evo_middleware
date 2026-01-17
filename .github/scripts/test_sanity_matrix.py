@@ -67,10 +67,7 @@ def create_sample_data(start_date: str, num_days: int = 7) -> tuple:
             'vSTB_Pvr': {}
         },
         'Airtel': {
-            'HW_Kaon_7325': {},
-            'HW_Huawei_7325': {},
-            'vSTB_Skyworth_Mstar': {},
-            'vSTB_Dixon_MT5711': {}
+            'HW_Kaon_7325': {}
         }
     }
     
@@ -84,10 +81,7 @@ def create_sample_data(start_date: str, num_days: int = 7) -> tuple:
             'vSTB_Pvr': {}
         },
         'Airtel': {
-            'HW_Kaon_7325': {},
-            'HW_Huawei_7325': {},
-            'vSTB_Skyworth_Mstar': {},
-            'vSTB_Dixon_MT5711': {}
+            'HW_Kaon_7325': {}
         }
     }
     
@@ -105,11 +99,8 @@ def create_sample_data(start_date: str, num_days: int = 7) -> tuple:
         target_daily_data['Tataplay']['vSTB_Zap'][date_str] = {'passes': 270, 'failures': 5}
         target_daily_data['Tataplay']['vSTB_Pvr'][date_str] = {'passes': 265, 'failures': 10}
         
-        # Airtel targets
+        # Airtel targets (only Kaon 7325)
         target_daily_data['Airtel']['HW_Kaon_7325'][date_str] = {'passes': 255, 'failures': 12}
-        target_daily_data['Airtel']['HW_Huawei_7325'][date_str] = {'passes': 260, 'failures': 7}
-        target_daily_data['Airtel']['vSTB_Skyworth_Mstar'][date_str] = {'passes': 270, 'failures': 3}
-        target_daily_data['Airtel']['vSTB_Dixon_MT5711'][date_str] = {'passes': 250, 'failures': 18}
         
         # Calculate project-level totals
         project_daily_passes['Tataplay'][date_str] = sum([
