@@ -27,12 +27,20 @@ body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width:
 h1 { color: #0366d6; border-bottom: 3px solid #0366d6; padding-bottom: 10px; }
 h2 { color: #0366d6; border-bottom: 2px solid #e1e4e8; padding-bottom: 5px; margin-top: 30px; }
 h3 { color: #24292e; margin-top: 20px; }
+h4 { color: #0366d6; margin-top: 15px; margin-bottom: 10px; }
 table { border-collapse: collapse; width: 100%; margin: 15px 0; font-size: 14px; }
 th { background-color: #0366d6; color: white; padding: 12px 8px; text-align: left; font-weight: bold; }
 td { border: 1px solid #ddd; padding: 10px 8px; }
 tr:nth-child(even) { background-color: #f6f8fa; }
 tr:hover { background-color: #e1e4e8; }
 .metadata { background-color: #f6f8fa; padding: 15px; margin: 20px 0; border-radius: 5px; }
+.executive-summary { background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 15px 0; border-radius: 5px; }
+.project-section { margin: 20px 0; padding: 20px; border-radius: 8px; }
+.project-tataplay { background-color: #e3f2fd; }
+.project-airtel { background-color: #f3e5f5; }
+.project-bein { background-color: #fff9c4; }
+.project-beinc { background-color: #e0f2f1; }
+.project-default { background-color: #f5f5f5; }
 img { max-width: 100%; height: auto; margin: 15px 0; display: block; }
 a { color: #0366d6; text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -101,6 +109,7 @@ a:hover { text-decoration: underline; }
     content = re.sub(r'^# (.+)$', r'<h1>\1</h1>', content, flags=re.MULTILINE)
     content = re.sub(r'^## (.+)$', r'<h2>\1</h2>', content, flags=re.MULTILINE)
     content = re.sub(r'^### (.+)$', r'<h3>\1</h3>', content, flags=re.MULTILINE)
+    content = re.sub(r'^#### (.+)$', r'<h4>\1</h4>', content, flags=re.MULTILINE)
     content = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', content)
     content = re.sub(r'\[(.+?)\]\((.+?)\)', r'<a href="\2">\1</a>', content)
     
@@ -139,7 +148,52 @@ a:hover { text-decoration: underline; }
     if in_table:
         result_lines.append('</tbody></table>')
     
-    html += '\n'.join(result_lines)
+    # Join the lines first
+    html_content = '\n'.join(result_lines)
+    
+    # Wrap h4 project sections in colored divs
+    # Projects: Tataplay, Airtel, Bein, Beinc (case-insensitive matching)
+    project_names = ['tataplay', 'airtel', 'bein', 'beinc']
+    
+    # Split by h4 tags and wrap project sections
+    lines_with_sections = html_content.split('\n')
+    final_lines = []
+    in_project_section = False
+    current_project = None
+    
+    for i, line in enumerate(lines_with_sections):
+        # Check if this is an h4 tag with a project name
+        if '<h4>' in line:
+            # Extract project name
+            h4_match = re.search(r'<h4>([^<]+)</h4>', line)
+            if h4_match:
+                project_text = h4_match.group(1).strip().lower()
+                # Check if it's a known project (case-insensitive)
+                for proj in project_names:
+                    if proj in project_text:
+                        # Close previous project section if open
+                        if in_project_section:
+                            final_lines.append('</div>')
+                        # Start new project section
+                        project_class = f"project-{proj}"
+                        final_lines.append(f'<div class="project-section {project_class}">')
+                        in_project_section = True
+                        current_project = proj
+                        break
+        
+        # Check if we should close the section (next h3 or h2 that's not within the project)
+        if in_project_section and ('<h2>' in line or ('<h3>' in line and '📊' in line)):
+            final_lines.append('</div>')
+            in_project_section = False
+            current_project = None
+        
+        final_lines.append(line)
+    
+    # Close any open project section
+    if in_project_section:
+        final_lines.append('</div>')
+    
+    html += '\n'.join(final_lines)
     html += "\n</body>\n</html>"
     
     return html

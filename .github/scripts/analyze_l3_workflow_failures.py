@@ -65,9 +65,17 @@ DATE_LABEL_Y_OFFSET = 0.05  # Y-axis offset (5% below baseline) for date labels 
 TABLE_HEADER_COLOR = '#3498db'  # Consistent header color for all data tables in graphs
 TABLE_FONT_SIZE = 8  # Default/recommended font size for table text (tables may adjust based on content and space)
 
+# Chart color constants
+COLOR_PINK = '#e91e63'  # Pink color for expected test enablement line in Sanity Test Matrix
+
 # Sanity test requirements (constant values for reference)
 SANITY_TOTAL_REQUIREMENT = 277  # Required number of sanity tests per target
 CAN_AUTOMATE_REQUIREMENT = 157  # Required number of automatable tests per target
+
+# Project health assessment thresholds
+HEALTH_PASS_RATE_EXCELLENT = 95.0  # Pass rate threshold for healthy status (%)
+HEALTH_PASS_RATE_GOOD = 90.0  # Pass rate threshold for moderate status (%)
+HEALTH_CONTINUOUS_FAILURES_MAX = 5  # Maximum continuous failures for conditional approval
 
 # Configuration: Target names that are classified as vSTB
 # Update this list when new vSTB targets are added to the test infrastructure
@@ -2543,7 +2551,8 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                                        test_analysis: Dict,
                                        start_date: str, 
                                        end_date: str,
-                                       save_to_file: str = None) -> Optional[str]:
+                                       save_to_file: str = None,
+                                       test_enablement_stats: Optional[Dict] = None) -> Optional[str]:
     """
     Generate line charts showing Total, Pass, Fail, and Test Enabled count trends for each project.
     Creates ONE GRAPH PER PROJECT where:
@@ -2558,6 +2567,9 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
         start_date: Start date of the period (YYYY-MM-DD)
         end_date: End date of the period (YYYY-MM-DD)
         save_to_file: Optional file path to save the graph images (will be used as base name)
+        test_enablement_stats: Optional dictionary with test enablement data from test configuration.
+                               If provided, uses expected test count from codebase instead of actual run data.
+                               Format: {'targets': {target_name: {'enabled': int, ...}}, 'projects': {project: total_enabled}}
     
     Returns:
         Filename of the first saved graph, or None if matplotlib is not available
@@ -2613,6 +2625,31 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 failures_data.append(fail_count)
                 totals_data.append(total_count)
             
+            # Calculate expected test count from test_enablement_stats if available
+            expected_test_count = None
+            if test_enablement_stats and 'projects' in test_enablement_stats:
+                expected_test_count = test_enablement_stats['projects'].get(project, 0)
+                print(f"  Using expected test count for {project}: {expected_test_count}", file=sys.stderr)
+            elif test_enablement_stats and 'targets' in test_enablement_stats:
+                # Calculate expected count by summing all targets for this project
+                expected_test_count = 0
+                for target_name, target_stats in test_enablement_stats['targets'].items():
+                    # Check if this target belongs to this project
+                    if project in test_analysis and target_name in test_analysis[project]:
+                        expected_test_count += target_stats.get('enabled', 0)
+                if expected_test_count > 0:
+                    print(f"  Calculated expected test count for {project}: {expected_test_count} (from targets)", file=sys.stderr)
+                else:
+                    expected_test_count = None
+            
+            # Create test_enabled_data based on expected or actual
+            if expected_test_count and expected_test_count > 0:
+                # Use expected test count as flat line (from codebase configuration)
+                test_enabled_data = [expected_test_count] * len(dates)
+            else:
+                # Fallback: use actual total (pass + fail) from runs
+                test_enabled_data = totals_data
+            
             # Skip if no data for this project
             if sum(totals_data) == 0:
                 continue
@@ -2636,9 +2673,10 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             ax.plot(x_positions, failures_data, marker='^', linewidth=2.5, markersize=7,
                    label='Fail', color='#dc3545', linestyle='-', alpha=0.9)
             
-            # Test Enabled line (yellow) - same as Total (pass + fail)
-            ax.plot(x_positions, totals_data, marker='D', linewidth=2.5, markersize=6,
-                   label='Test Enabled', color='#ffc107', linestyle='--', alpha=0.9)
+            # Test Enabled line (yellow) - from codebase config if available, otherwise same as Total
+            ax.plot(x_positions, test_enabled_data, marker='D', linewidth=2.5, markersize=6,
+                   label='Test Enabled (Expected)' if expected_test_count else 'Test Enabled', 
+                   color='#ffc107', linestyle='--', alpha=0.9)
             
             # Add value labels on data points with background boxes and proper spacing
             # Calculate y-axis range for better label positioning
@@ -2926,8 +2964,13 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                                  title: str = "Sanity Test Matrix - Tests Enabled vs Sanity (277) and Can_automate (157)",
                                  test_enablement_stats: Optional[Dict] = None) -> Optional[str]:
     """
-    Generate line graphs showing sanity_total (277) as blue line, can_automate (157) as yellow line,
-    tests enabled as green line, and failed test count as red dots for each target. Creates separate charts for each project.
+    Generate line graphs showing:
+    - Sanity total (277) as blue line
+    - Can_automate (157) as yellow line
+    - Tests enabled (actual executed) as green line
+    - Expected test enabled (from codebase config) as pink dashed line
+    - Failed test count as red dots
+    Creates separate charts for each project.
     
     Args:
         project_daily_passes: Dictionary mapping project -> date -> pass_count
@@ -2939,7 +2982,7 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
         save_to_file: Optional file path base to save the graph images
         title: Chart title
         test_enablement_stats: Optional dictionary with test enablement data from test_list CSV files.
-                               If provided, uses enabled count from test matrix instead of L3 run data.
+                               If provided, shows expected enabled tests as pink line from codebase configuration.
                                Format: {'targets': {target_name: {'enabled': int, 'disabled': int, ...}}}
     
     Returns:
@@ -2996,32 +3039,22 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             # Prepare data arrays
             sanity_values = [SANITY_TOTAL] * len(target_names)
             can_automate_values = [CAN_AUTOMATE_TOTAL] * len(target_names)
-            tests_enabled = []
+            tests_enabled = []  # Actual tests executed from L3 runs (green line)
+            expected_tests_enabled = []  # Expected tests from codebase configuration (pink line)
             failed_counts = []
             
             # Get the latest date's data for each target
             for target_name in target_names:
-                # Try to get tests enabled from test_enablement_stats (test matrix) first
-                # This shows which tests are enabled in the test configuration, not just executed
+                # Get expected tests enabled from test_enablement_stats (test matrix/codebase)
+                # This shows which tests are configured to be enabled in daily_run
+                expected_count = None
                 if test_enablement_stats and 'targets' in test_enablement_stats:
                     target_stats = test_enablement_stats['targets'].get(target_name)
                     if target_stats and 'enabled' in target_stats:
-                        # Use enabled count from test matrix
-                        tests_enabled.append(target_stats['enabled'])
-                        print(f"  Using test matrix data for {target_name}: {target_stats['enabled']} tests enabled", file=sys.stderr)
-                        
-                        # Get failure count from L3 run data
-                        target_dates_data = project_target_daily.get(target_name, {})
-                        if target_dates_data:
-                            latest_date = max(target_dates_data.keys())
-                            latest_data = target_dates_data[latest_date]
-                            failures = latest_data.get('failures', 0)
-                            failed_counts.append(failures)
-                        else:
-                            failed_counts.append(0)
-                        continue
+                        expected_count = target_stats['enabled']
+                        print(f"  Using test matrix data for {target_name}: {expected_count} tests expected", file=sys.stderr)
                 
-                # Fallback: Get target's daily data from L3 runs
+                # Get target's daily data from L3 runs (actual execution)
                 target_dates_data = project_target_daily.get(target_name, {})
                 
                 if target_dates_data:
@@ -3029,17 +3062,20 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                     latest_date = max(target_dates_data.keys())
                     latest_data = target_dates_data[latest_date]
                     
-                    # Tests enabled = passes + failures (from L3 run)
+                    # Tests enabled = passes + failures (from L3 run - actual execution)
                     passes = latest_data.get('passes', 0)
                     failures = latest_data.get('failures', 0)
                     tests_enabled.append(passes + failures)
                     failed_counts.append(failures)
                     print(f"  Using L3 run data for {target_name}: {passes + failures} tests executed", file=sys.stderr)
                 else:
-                    # No data for this target, use 0
+                    # No L3 run data for this target
                     tests_enabled.append(0)
                     failed_counts.append(0)
-                    print(f"  No data for {target_name}", file=sys.stderr)
+                    print(f"  No L3 run data for {target_name}", file=sys.stderr)
+                
+                # Add expected count (from codebase) or 0 if not available
+                expected_tests_enabled.append(expected_count if expected_count is not None else 0)
             
             # Plot Sanity (277) as blue line
             ax.plot(x, sanity_values, color='#0066cc', linewidth=3.5, marker='o', 
@@ -3049,9 +3085,15 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             ax.plot(x, can_automate_values, color='#ffc107', linewidth=3.5, marker='^', 
                    markersize=8, label='Can_automate (157)', zorder=3)
             
-            # Plot Tests Enabled as green line
+            # Plot Tests Enabled (actual from L3 runs) as green line
             ax.plot(x, tests_enabled, color='#28a745', linewidth=3.5, marker='s', 
-                   markersize=8, label='Tests Enabled', zorder=4)
+                   markersize=8, label='Tests Enabled (Executed)', zorder=4)
+            
+            # Plot Expected Tests Enabled (from codebase config) as pink line
+            # Only plot if we have data from test_enablement_stats
+            if any(count > 0 for count in expected_tests_enabled):
+                ax.plot(x, expected_tests_enabled, color=COLOR_PINK, linewidth=3.5, marker='D', 
+                       markersize=8, label='Test Enabled (Expected)', zorder=4, linestyle='--')
             
             # Plot Failed count as red dots (larger size) - only for targets with test runs
             failed_x = []
@@ -3077,6 +3119,8 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             
             # Set y-axis to start from 0 and have some margin at top
             max_value = max(max(sanity_values), max(tests_enabled) if tests_enabled else 0)
+            if expected_tests_enabled:
+                max_value = max(max_value, max(expected_tests_enabled))
             if failed_counts:
                 max_value = max(max_value, max(failed_counts))
             ax.set_ylim(0, max_value * 1.15)
@@ -3084,7 +3128,7 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             # Increase y-axis tick label font size
             ax.tick_params(axis='y', labelsize=11)
             
-            # Add data labels with bold font for Tests Enabled (green line)
+            # Add data labels with bold font for Tests Enabled (green line - actual executed)
             for i, (xi, yi) in enumerate(zip(x, tests_enabled)):
                 if yi > 0:  # Only show labels for targets with data
                     ax.text(xi, yi, str(yi), 
@@ -3094,6 +3138,18 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                            bbox=dict(boxstyle='round,pad=0.3', 
                                    facecolor='white', 
                                    edgecolor='#28a745', 
+                                   alpha=0.8))
+            
+            # Add data labels for Expected Tests Enabled (pink line - from codebase config)
+            for i, (xi, yi) in enumerate(zip(x, expected_tests_enabled)):
+                if yi > 0:  # Only show labels for targets with expected data
+                    ax.text(xi, yi, str(yi), 
+                           fontsize=10, fontweight='bold', 
+                           ha='center', va='top',
+                           color='#880e4f',  # Darker pink for better visibility
+                           bbox=dict(boxstyle='round,pad=0.3', 
+                                   facecolor='white', 
+                                   edgecolor=COLOR_PINK, 
                                    alpha=0.8))
             
             # Add data labels with bold font for Failed Count (red dots)
@@ -3110,46 +3166,11 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             # Add legend with larger font
             ax.legend(loc='upper right', fontsize=12, framealpha=0.9, edgecolor='black')
             
-            # Add data table below the chart
-            table_data = []
-            table_data.append(['Target', 'Sanity', 'Can_automate', 'Tests Enabled', 'Failed'])
-            for i, target in enumerate(target_names):
-                table_data.append([
-                    target[:15] + '..' if len(target) > 15 else target,  # Truncate long names
-                    str(SANITY_TOTAL_REQUIREMENT),
-                    str(CAN_AUTOMATE_REQUIREMENT),
-                    str(tests_enabled[i]),
-                    str(failed_counts[i])
-                ])
+            # Data table removed as per requirements (improves graph visibility)
+            # Table data can be viewed in console output or in the detailed test report
             
-            # Create table at the bottom of the figure with proper gap to avoid overlapping x-axis labels
-            table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                            bbox=[0.0, -0.58, 1.0, 0.42])  # Increased gap to -0.58 to prevent overlap with x-axis labels
-            table.auto_set_font_size(False)
-            table.set_fontsize(11)
-            table.scale(1, 1.4)  # Reduced from 1.8 to 1.4 to minimize cell spacing
-            
-            # Style the header row
-            for j in range(len(table_data[0])):
-                cell = table[(0, j)]
-                cell.set_facecolor(TABLE_HEADER_COLOR)
-                cell.set_text_props(weight='bold', color='white')
-            
-            # Auto-size columns to fit content (not uniform width)
-            for i in range(len(table_data)):
-                for j in range(len(table_data[0])):
-                    cell = table[(i, j)]
-                    # Calculate width based on content length
-                    text_len = len(str(table_data[i][j]))
-                    # Set relative width: shorter for numbers, wider for target names
-                    if j == 0:  # Target column
-                        cell_width = max(0.12, text_len * 0.012)
-                    else:  # Numeric columns
-                        cell_width = max(0.08, text_len * 0.010)
-                    cell.set_width(cell_width)
-            
-            # Tight layout with proper spacing to avoid overlap
-            plt.tight_layout(rect=[0, 0.29, 1, 1])  # Increased bottom margin to 0.29 to accommodate table with proper gap
+            # Tight layout without extra bottom margin (no table)
+            plt.tight_layout()
             
             # Save to file
             if save_to_file:
@@ -3157,7 +3178,7 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                 base_name = save_to_file.replace('.png', '')
                 project_file = f"{base_name}_{project}.png"
                 plt.savefig(project_file, format='png', dpi=150, bbox_inches='tight')
-                print(f"  → Saved Sanity Matrix with data table for {project} to: {project_file}", file=sys.stderr)
+                print(f"  → Saved Sanity Matrix for {project} to: {project_file}", file=sys.stderr)
                 saved_files.append(project_file)
             
             plt.close(fig)
@@ -3170,6 +3191,108 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
         import traceback
         traceback.print_exc()
         return None
+
+
+def generate_project_health_summary(project: str, test_analysis: Dict, project_stats: Dict, 
+                                    target_daily_data: Dict, project_daily_passes: Dict, 
+                                    project_daily_failures: Dict) -> str:
+    """
+    Generate executive summary for a project's health status and release recommendation.
+    
+    Args:
+        project: Project name (Tataplay, Airtel, Bein, Beinc)
+        test_analysis: Test analysis dictionary
+        project_stats: Project-level statistics
+        target_daily_data: Target daily pass/fail data
+        project_daily_passes: Project daily passes
+        project_daily_failures: Project daily failures
+    
+    Returns:
+        Markdown formatted executive summary string
+    """
+    summary_lines = []
+    summary_lines.append(f"**Executive Summary - {project} Project Health**")
+    summary_lines.append("")
+    
+    # Get project-level stats
+    proj_total = project_stats.get(project, {}).get('total', 0)
+    proj_passed = project_stats.get(project, {}).get('passed', 0)
+    proj_failed = proj_total - proj_passed
+    
+    # Calculate pass rate
+    pass_rate = (proj_passed / proj_total * 100) if proj_total > 0 else 0
+    
+    # Count failures by type
+    project_targets = test_analysis.get(project, {})
+    project_new = sum(
+        1 for tests in project_targets.values()
+        for test_info in tests.values() if test_info.get("is_new_failure", False)
+    )
+    project_continuous = sum(
+        1 for tests in project_targets.values()
+        for test_info in tests.values() 
+        if test_info["is_continuous"] and not test_info.get("is_new_failure", False)
+    )
+    project_intermittent = sum(len(tests) for tests in project_targets.values()) - project_new - project_continuous
+    
+    # Overall health assessment using configurable thresholds
+    if pass_rate >= HEALTH_PASS_RATE_EXCELLENT and project_continuous == 0:
+        health_status = "🟢 **HEALTHY**"
+        recommendation = "✅ **RECOMMENDED FOR RELEASE** - All targets are performing well with minimal issues."
+    elif pass_rate >= HEALTH_PASS_RATE_GOOD and project_continuous < HEALTH_CONTINUOUS_FAILURES_MAX:
+        health_status = "🟡 **MODERATE**"
+        recommendation = "⚠️ **CONDITIONAL APPROVAL** - Consider investigating continuous failures before release."
+    else:
+        health_status = "🔴 **NEEDS ATTENTION**"
+        recommendation = "❌ **NOT RECOMMENDED FOR RELEASE** - Significant failures require resolution."
+    
+    summary_lines.append(f"**Overall Status:** {health_status}")
+    summary_lines.append(f"**Pass Rate:** {pass_rate:.1f}% ({proj_passed}/{proj_total} tests)")
+    summary_lines.append(f"**Failure Breakdown:** New: {project_new}, Continuous: {project_continuous}, Intermittent: {project_intermittent}")
+    summary_lines.append("")
+    summary_lines.append(f"**Release Recommendation:** {recommendation}")
+    summary_lines.append("")
+    
+    # Target-level recommendations
+    if project_targets:
+        summary_lines.append("**Target-Level Assessment:**")
+        summary_lines.append("")
+        
+        project_target_daily = target_daily_data.get(project, {})
+        for target_name in sorted(project_targets.keys()):
+            target_tests = project_targets[target_name]
+            target_failures = len(target_tests)
+            target_continuous = sum(1 for t in target_tests.values() if t["is_continuous"])
+            
+            # Get latest pass/fail data
+            target_dates_data = project_target_daily.get(target_name, {})
+            if target_dates_data:
+                latest_date = max(target_dates_data.keys())
+                latest_data = target_dates_data[latest_date]
+                passes = latest_data.get('passes', 0)
+                failures = latest_data.get('failures', 0)
+                total = passes + failures
+                target_pass_rate = (passes / total * 100) if total > 0 else 0
+            else:
+                target_pass_rate = 0
+                total = 0
+            
+            # Target recommendation using configurable thresholds
+            if target_pass_rate >= HEALTH_PASS_RATE_EXCELLENT and target_continuous == 0:
+                status_icon = "✅"
+                rec = "Ready for release"
+            elif target_pass_rate >= HEALTH_PASS_RATE_GOOD:
+                status_icon = "⚠️"
+                rec = "Acceptable with monitoring"
+            else:
+                status_icon = "❌"
+                rec = "Requires fixes"
+            
+            summary_lines.append(f"- **{target_name}:** {status_icon} {target_pass_rate:.1f}% pass rate - {rec}")
+        
+        summary_lines.append("")
+    
+    return '\n'.join(summary_lines)
 
 
 def generate_report(analysis: Dict, output_file: str = None) -> str:
@@ -3325,8 +3448,13 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             report_lines.append("")
             report_lines.append("**Can_automate Requirement:** Each target should have 157 tests that can be automated.")
             report_lines.append("")
-            report_lines.append("The charts below show the relationship between the sanity requirement (277 tests), can_automate count (157 tests), and the actual tests enabled for each target.")
-            report_lines.append("Each project has its own line chart showing Sanity (277) as a blue line, Can_automate (157) as a yellow line, Tests Enabled as a green line, and Failed Count as red dots (larger size).")
+            report_lines.append("The charts below show the relationship between the sanity requirement (277 tests), can_automate count (157 tests), and the test enablement status for each target.")
+            report_lines.append("Each project has its own line chart showing:")
+            report_lines.append("- **Blue line:** Sanity (277) - Required sanity tests")
+            report_lines.append("- **Yellow line:** Can_automate (157) - Tests that can be automated")
+            report_lines.append("- **Green line:** Tests Enabled (Executed) - Actual tests executed in L3 runs")
+            report_lines.append("- **Pink dashed line:** Test Enabled (Expected) - Expected tests from codebase configuration")
+            report_lines.append("- **Red dots:** Failed Count - Tests that failed (larger size)")
             report_lines.append("")
             
             # Try to load test enablement stats from NFS_PATH (test matrix data)
@@ -3395,6 +3523,15 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                         
                         report_lines.append(f"#### {project_name}")
                         report_lines.append("")
+                        
+                        # Add executive summary for this project
+                        project_summary = generate_project_health_summary(
+                            project_name, test_analysis, project_stats,
+                            target_daily_data, project_daily_passes, project_daily_failures
+                        )
+                        report_lines.append(project_summary)
+                        report_lines.append("")
+                        
                         report_lines.append(f"![{project_name} Sanity Matrix]({os.path.basename(chart_file)})")
                         report_lines.append("")
                 else:
@@ -3555,7 +3692,11 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             report_lines.append("### 📊 Target Summary Line Charts")
             report_lines.append("")
             report_lines.append("Daily test count trends for each project showing Total, Pass, Fail, and Test Enabled counts over the analysis period.")
-            report_lines.append("Each project has its own line chart with four lines (Blue=Total, Green=Pass, Red=Fail, Yellow=Test Enabled).")
+            report_lines.append("Each project has its own line chart with:")
+            report_lines.append("- **Blue line:** Total tests executed")
+            report_lines.append("- **Green line:** Passed tests")
+            report_lines.append("- **Red line:** Failed tests")
+            report_lines.append("- **Yellow dashed line:** Test Enabled (Expected) - From codebase configuration when available, otherwise same as Total")
             report_lines.append("")
             
             # Determine the graph file path base
@@ -3576,7 +3717,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 test_analysis,
                 start_date,
                 end_date,
-                save_to_file=f"{target_summary_line_base}.png"
+                save_to_file=f"{target_summary_line_base}.png",
+                test_enablement_stats=test_enablement_stats
             )
             
             if first_file:
