@@ -256,67 +256,56 @@ def parse_l3_failure_report():
                 html += f'<tr><td>Intermittent Failures</td><td class="status-pending">{intermittent_match.group(1)}</td></tr>'
             html += '</tbody></table>'
         
-        # CHART ORDER: Match the order from analyze_l3_workflow_failures.py
-        # 1. Sanity Test Matrix (one per project) - MOVED TO TOP
-        # 2. Test Failure Ranking Chart
-        # 3. Target-wise Failure Type Analysis Bar Chart
-        # 4. Failure Type Analysis Bar Chart
-        # 5. Project Summary Bar Chart
-        # 6. Target Summary Line Charts (one per project)
-        # 7. Target Daily Summary Chart (one per project)
-        # 8. Target Pass Count Line Charts (one per project)
+        # CHART ORDER: Updated based on requirements
+        # First: Summary charts (not project-specific)
+        # 1. Test Failure Ranking Chart
+        # 2. Target-wise Failure Type Analysis Bar Chart
+        # 3. Failure Type Analysis Bar Chart
+        # Then: Project-specific sections (Tataplay, Bein, Airtel, Bein-c)
+        # Each project section contains:
+        #   - Sanity Test Matrix
+        #   - Target Summary Line Chart
+        #   - Target Pass Count Trend Line Chart
         
-        # 1. Look for Sanity Test Matrix PNG files (one per project)
+        # First, collect all chart files by type
         sanity_matrix_png_files = list(Path('agent_reports/l3_report').glob('**/sanity_test_matrix_*.png'))
-        print(f"Debug: Searching for Sanity Test Matrix charts with pattern: '**/sanity_test_matrix_*.png'", file=sys.stderr)
-        print(f"Debug: Found {len(sanity_matrix_png_files)} sanity_test_matrix PNG files", file=sys.stderr)
-        if sanity_matrix_png_files:
-            print(f"Debug: Sanity Test Matrix files found: {[f.name for f in sanity_matrix_png_files]}", file=sys.stderr)
-            try:
-                # Sort files by name for consistent ordering
-                sanity_matrix_png_files.sort(key=lambda p: p.name)
-                
-                html += '<h4>📊 Sanity Test Matrix:</h4>'
-                html += '<p><strong>Sanity Requirement:</strong> Each target should have 277 sanity tests enabled.</p>'
-                html += '<p><strong>Can_automate Requirement:</strong> Each target should have 157 tests that can be automated.</p>'
-                html += '<p>The charts below show the relationship between the sanity requirement (277 tests), can_automate count (157 tests), and the actual tests enabled for each target.</p>'
-                html += '<p>Each project has its own line chart showing Sanity (277) as a blue line, Can_automate (157) as a yellow line, Tests Enabled as a green line, and Failed Count as red dots (larger size).</p>'
-                
-                # Embed all sanity matrix charts (one per project)
-                for sanity_matrix_png_file in sanity_matrix_png_files:
-                    # Extract project name from filename using helper function
-                    project_name = extract_project_name_from_chart_filename(
-                        sanity_matrix_png_file.stem, 'sanity_test_matrix'
-                    )
-                    
-                    print(f"Debug: Processing {sanity_matrix_png_file.name} for project {project_name}", file=sys.stderr)
-                    
-                    # Read PNG file and encode as base64 for inline embedding
-                    with open(sanity_matrix_png_file, 'rb') as img_file:
-                        img_data = img_file.read()
-                        img_base64 = base64.b64encode(img_data).decode('utf-8')
-                    
-                    print(f"Debug: Successfully encoded {len(img_data)} bytes as base64 ({len(img_base64)} chars)", file=sys.stderr)
-                    
-                    # Embed the image inline in HTML with project-specific heading
-                    html += f'<h5 style="margin-top: 20px;">{project_name}</h5>'
-                    html += '<div style="margin: 20px 0; text-align: center;">'
-                    html += (
-                        f'<img src="data:image/png;base64,{img_base64}" '
-                        f'alt="{project_name} Sanity Test Matrix" '
-                        'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
-                    )
-                    html += '</div>'
-                
-                print(f"✅ Successfully embedded {len(sanity_matrix_png_files)} Sanity Test Matrix charts", file=sys.stderr)
-            except Exception as e:
-                print(f"❌ Warning: Failed to embed Sanity Test Matrix charts: {e}", file=sys.stderr)
-                import traceback
-                traceback.print_exc(file=sys.stderr)
-        else:
-            print("⚠️ Info: No Sanity Test Matrix PNG files found in artifacts", file=sys.stderr)
+        target_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_summary_line_chart_*.png'))
+        target_pass_count_png_files = list(Path('agent_reports/l3_report').glob('**/target_pass_count_line_chart_*.png'))
         
-        # 2. Look for Test Failure Ranking chart PNG file
+        # Build a dictionary mapping project names to their chart files
+        project_charts = {}
+        
+        # Process sanity matrix files
+        for sanity_file in sanity_matrix_png_files:
+            project_name = extract_project_name_from_chart_filename(
+                sanity_file.stem, 'sanity_test_matrix'
+            )
+            if project_name not in project_charts:
+                project_charts[project_name] = {}
+            project_charts[project_name]['sanity_matrix'] = sanity_file
+        
+        # Process target summary files
+        for target_summary_file in target_summary_png_files:
+            project_name = extract_project_name_from_chart_filename(
+                target_summary_file.stem, 'target_summary_line_chart'
+            )
+            if project_name not in project_charts:
+                project_charts[project_name] = {}
+            project_charts[project_name]['target_summary'] = target_summary_file
+        
+        # Process target pass count files
+        for target_pass_count_file in target_pass_count_png_files:
+            project_name = extract_project_name_from_chart_filename(
+                target_pass_count_file.stem, 'target_pass_count_line_chart'
+            )
+            if project_name not in project_charts:
+                project_charts[project_name] = {}
+            project_charts[project_name]['target_pass_count'] = target_pass_count_file
+        
+        print(f"Debug: Found project charts for: {list(project_charts.keys())}", file=sys.stderr)
+        
+        # Step 1: Display summary charts (not project-specific)
+        # 1. Test Failure Ranking chart PNG file
         ranking_png_files = list(Path('agent_reports/l3_report').glob('**/test_failure_ranking_chart_*.png'))
         if ranking_png_files:
             # Use the most recent PNG file
@@ -343,7 +332,7 @@ def parse_l3_failure_report():
         else:
             print("Info: No Test Failure Ranking chart PNG file found in artifacts", file=sys.stderr)
         
-        # 3. Look for Target Failure Type bar chart PNG file
+        # 2. Target Failure Type bar chart PNG file
         target_failure_type_png_files = list(Path('agent_reports/l3_report').glob('**/target_failure_type_bar_chart_*.png'))
         if target_failure_type_png_files:
             # Use the most recent PNG file
@@ -369,7 +358,7 @@ def parse_l3_failure_report():
         else:
             print("Info: No Target Failure Type bar chart PNG file found in artifacts", file=sys.stderr)
         
-        # 4. Look for Failure Type bar chart PNG file
+        # 3. Failure Type bar chart PNG file
         failure_type_png_files = list(Path('agent_reports/l3_report').glob('**/failure_type_bar_chart_*.png'))
         if failure_type_png_files:
             # Use the most recent PNG file
@@ -396,187 +385,134 @@ def parse_l3_failure_report():
         else:
             print("Info: No Failure Type bar chart PNG file found in artifacts", file=sys.stderr)
         
-        # 5. Look for Project Summary line chart PNG file
-        png_files = list(Path('agent_reports/l3_report').glob('**/project_summary_line_chart_*.png'))
-        if png_files:
-            # Use the most recent PNG file
-            # Pre-compute stat to avoid multiple stat() calls during max() comparison
-            png_file = max(png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
+        # Step 2: Display project-specific sections
+        # Projects should be displayed in order: Tataplay, Bein, Airtel, Bein-c
+        project_order = ['Tataplay', 'Bein', 'Airtel', 'Bein-c']
+        
+        # Helper function to embed a chart image
+        def embed_chart_image(png_file, project_name, chart_type, alt_text, style_override=None):
+            """Embed a chart image with base64 encoding"""
             try:
-                # Read PNG file and encode as base64 for inline embedding
                 with open(png_file, 'rb') as img_file:
                     img_data = img_file.read()
                     img_base64 = base64.b64encode(img_data).decode('utf-8')
                 
-                # Embed the image inline in HTML
-                html += '<h4>Project Summary Line Chart:</h4>'
-                html += '<div style="margin: 20px 0; text-align: center;">'
-                html += (
+                img_style = style_override if style_override else 'max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;'
+                
+                chart_html = '<div style="margin: 20px 0; text-align: center; page-break-inside: avoid;">'
+                chart_html += (
                     f'<img src="data:image/png;base64,{img_base64}" '
-                    'alt="Project Summary Line Chart" '
-                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                    f'alt="{alt_text}" '
+                    f'style="{img_style}" />'
                 )
+                chart_html += '</div>'
+                return chart_html
+            except Exception as e:
+                print(f"Warning: Failed to embed {chart_type} chart for {project_name}: {e}", file=sys.stderr)
+                return f'<p style="color: red;">Failed to load {chart_type} chart</p>'
+        
+        # Process each project in order
+        for project_name in project_order:
+            if project_name in project_charts:
+                charts = project_charts[project_name]
+                
+                # Add project section header with page break before
+                html += f'<div style="page-break-before: always; margin-top: 40px;">'
+                html += f'<h3 style="color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px;">📊 {project_name} Project</h3>'
+                
+                # 1. Sanity Test Matrix
+                if 'sanity_matrix' in charts:
+                    html += '<h4 style="margin-top: 30px;">Sanity Test Matrix</h4>'
+                    html += '<p><strong>Sanity Requirement:</strong> 277 tests | <strong>Can_automate:</strong> 157 tests</p>'
+                    html += '<p>This chart shows the relationship between sanity requirements (blue line), can_automate count (yellow line), tests enabled (green line), and failed count (red dots).</p>'
+                    html += embed_chart_image(
+                        charts['sanity_matrix'], 
+                        project_name, 
+                        'Sanity Test Matrix',
+                        f'{project_name} Sanity Test Matrix'
+                    )
+                    print(f"✅ Embedded Sanity Test Matrix for {project_name}", file=sys.stderr)
+                
+                # 2. Target Summary Line Chart (with page break for full width)
+                if 'target_summary' in charts:
+                    html += '<div style="page-break-before: always;">'
+                    html += '<h4 style="margin-top: 30px;">Target Summary Line Chart</h4>'
+                    html += '<p>Daily test count trends showing Total (blue), Pass (green), and Fail (red) counts over the analysis period.</p>'
+                    html += embed_chart_image(
+                        charts['target_summary'], 
+                        project_name, 
+                        'Target Summary Line Chart',
+                        f'{project_name} Target Summary Line Chart',
+                        'width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;'
+                    )
+                    html += '</div>'
+                    print(f"✅ Embedded Target Summary Line Chart for {project_name}", file=sys.stderr)
+                
+                # 3. Target Pass Count Trend Line Chart
+                if 'target_pass_count' in charts:
+                    html += '<div style="page-break-before: always;">'
+                    html += '<h4 style="margin-top: 30px;">Target Pass Count Trend Line Chart</h4>'
+                    html += '<p>Daily pass count trends for all targets. Each line represents one target showing pass counts only.</p>'
+                    html += embed_chart_image(
+                        charts['target_pass_count'], 
+                        project_name, 
+                        'Target Pass Count Trend Line Chart',
+                        f'{project_name} Target Pass Count Trend Line Chart',
+                        'width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;'
+                    )
+                    html += '</div>'
+                    print(f"✅ Embedded Target Pass Count Line Chart for {project_name}", file=sys.stderr)
+                
+                html += '</div>'  # Close project section
+            else:
+                print(f"⚠️ Warning: No charts found for project {project_name}", file=sys.stderr)
+        
+        # Check for any projects not in the standard order
+        for project_name in sorted(project_charts.keys()):
+            if project_name not in project_order:
+                print(f"⚠️ Warning: Found charts for unlisted project: {project_name}", file=sys.stderr)
+                charts = project_charts[project_name]
+                
+                # Add project section for unlisted project
+                html += f'<div style="page-break-before: always; margin-top: 40px;">'
+                html += f'<h3 style="color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px;">📊 {project_name} Project</h3>'
+                
+                if 'sanity_matrix' in charts:
+                    html += '<h4 style="margin-top: 30px;">Sanity Test Matrix</h4>'
+                    html += embed_chart_image(
+                        charts['sanity_matrix'], 
+                        project_name, 
+                        'Sanity Test Matrix',
+                        f'{project_name} Sanity Test Matrix'
+                    )
+                
+                if 'target_summary' in charts:
+                    html += '<div style="page-break-before: always;">'
+                    html += '<h4 style="margin-top: 30px;">Target Summary Line Chart</h4>'
+                    html += embed_chart_image(
+                        charts['target_summary'], 
+                        project_name, 
+                        'Target Summary Line Chart',
+                        f'{project_name} Target Summary Line Chart',
+                        'width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;'
+                    )
+                    html += '</div>'
+                
+                if 'target_pass_count' in charts:
+                    html += '<div style="page-break-before: always;">'
+                    html += '<h4 style="margin-top: 30px;">Target Pass Count Trend Line Chart</h4>'
+                    html += embed_chart_image(
+                        charts['target_pass_count'], 
+                        project_name, 
+                        'Target Pass Count Trend Line Chart',
+                        f'{project_name} Target Pass Count Trend Line Chart',
+                        'width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;'
+                    )
+                    html += '</div>'
+                
                 html += '</div>'
-                print(f"Successfully embedded Project Summary line chart from {png_file.name}", file=sys.stderr)
-            except Exception as e:
-                print(f"Warning: Failed to embed Project Summary line chart: {e}", file=sys.stderr)
-        else:
-            print("Info: No Project Summary line chart PNG file found in artifacts", file=sys.stderr)
         
-        # 6. Look for Target Summary line chart PNG files (one per project)
-        target_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_summary_line_chart_*.png'))
-        print(f"Debug: Found {len(target_summary_png_files)} target_summary_line_chart PNG files", file=sys.stderr)
-        if target_summary_png_files:
-            print(f"Debug: Files found: {[f.name for f in target_summary_png_files]}", file=sys.stderr)
-            try:
-                # Sort files by name for consistent ordering
-                target_summary_png_files.sort(key=lambda p: p.name)
-                
-                html += '<h4>Target Summary Line Charts:</h4>'
-                html += '<p>Daily test count trends for each project showing Total, Pass, and Fail counts over the analysis period. Each graph shows three lines (Blue=Total, Green=Pass, Red=Fail).</p>'
-                
-                # Embed all target summary charts (one per project)
-                for target_summary_png_file in target_summary_png_files:
-                    # Extract project name from filename using helper function
-                    project_name = extract_project_name_from_chart_filename(
-                        target_summary_png_file.stem, 'target_summary_line_chart'
-                    )
-                    
-                    print(f"Debug: Processing {target_summary_png_file.name} for project {project_name}", file=sys.stderr)
-                    
-                    # Read PNG file and encode as base64 for inline embedding
-                    with open(target_summary_png_file, 'rb') as img_file:
-                        img_data = img_file.read()
-                        img_base64 = base64.b64encode(img_data).decode('utf-8')
-                    
-                    print(f"Debug: Successfully encoded {len(img_data)} bytes as base64 ({len(img_base64)} chars)", file=sys.stderr)
-                    
-                    # Embed the image inline in HTML with project-specific heading
-                    html += f'<h5 style="margin-top: 20px;">{project_name}</h5>'
-                    html += '<div style="margin: 20px 0; text-align: center;">'
-                    html += (
-                        f'<img src="data:image/png;base64,{img_base64}" '
-                        f'alt="{project_name} Target Summary Line Chart" '
-                        'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
-                    )
-                    html += '</div>'
-                
-                print(f"Successfully embedded {len(target_summary_png_files)} Target Summary line charts", file=sys.stderr)
-            except Exception as e:
-                print(f"Warning: Failed to embed Target Summary line charts: {e}", file=sys.stderr)
-                import traceback
-                traceback.print_exc(file=sys.stderr)
-        else:
-            print("Info: No Target Summary line chart PNG files found in artifacts", file=sys.stderr)
-            # Add debug info about what files ARE present
-            try:
-                all_png_files = list(Path('agent_reports/l3_report').glob('**/*.png'))
-                print(f"Debug: All PNG files in l3_report: {[f.name for f in all_png_files]}", file=sys.stderr)
-            except Exception as e:
-                print(f"Debug: Failed to list PNG files: {e}", file=sys.stderr)
-        
-        # 7. Look for Target Daily Summary trend chart PNG files (one per project)
-        target_daily_summary_png_files = list(Path('agent_reports/l3_report').glob('**/target_daily_summary_*.png'))
-        print(f"Debug: Searching for Target Daily Summary charts with pattern: '**/target_daily_summary_*.png'", file=sys.stderr)
-        print(f"Debug: Found {len(target_daily_summary_png_files)} target_daily_summary PNG files", file=sys.stderr)
-        if target_daily_summary_png_files:
-            print(f"Debug: Target Daily Summary files found: {[f.name for f in target_daily_summary_png_files]}", file=sys.stderr)
-            try:
-                # Sort files by name for consistent ordering
-                target_daily_summary_png_files.sort(key=lambda p: p.name)
-                
-                html += '<h4>Target Daily Summary Trend Chart:</h4>'
-                html += '<p>Daily trend showing pass/fail counts over time for each target by project.</p>'
-                
-                # Embed all target daily summary charts (one per project)
-                for target_daily_summary_png_file in target_daily_summary_png_files:
-                    # Extract project name from filename using helper function
-                    project_name = extract_project_name_from_chart_filename(
-                        target_daily_summary_png_file.stem, 'target_daily_summary'
-                    )
-                    
-                    print(f"Debug: Processing Target Daily Summary for {target_daily_summary_png_file.name} -> project: {project_name}", file=sys.stderr)
-                    
-                    # Read PNG file and encode as base64 for inline embedding
-                    with open(target_daily_summary_png_file, 'rb') as img_file:
-                        img_data = img_file.read()
-                        img_base64 = base64.b64encode(img_data).decode('utf-8')
-                    
-                    print(f"Debug: Successfully encoded {len(img_data)} bytes as base64 for {project_name}", file=sys.stderr)
-                    
-                    # Embed the image inline in HTML with project-specific heading
-                    html += f'<h5 style="margin-top: 20px;">{project_name}</h5>'
-                    html += '<div style="margin: 20px 0; text-align: center;">'
-                    html += (
-                        f'<img src="data:image/png;base64,{img_base64}" '
-                        f'alt="{project_name} Target Daily Summary Trend Chart" '
-                        'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
-                    )
-                    html += '</div>'
-                
-                print(f"✅ Successfully embedded {len(target_daily_summary_png_files)} Target Daily Summary trend charts", file=sys.stderr)
-            except Exception as e:
-                print(f"❌ Warning: Failed to embed Target Daily Summary trend charts: {e}", file=sys.stderr)
-                import traceback
-                traceback.print_exc(file=sys.stderr)
-        else:
-            print("⚠️ Info: No Target Daily Summary trend chart PNG files found in artifacts", file=sys.stderr)
-            # Add debug info about what files ARE present
-            try:
-                all_png_files = list(Path('agent_reports/l3_report').glob('**/*.png'))
-                print(f"Debug: All PNG files in l3_report directory: {[f.name for f in all_png_files]}", file=sys.stderr)
-                print(f"Debug: Total PNG files found: {len(all_png_files)}", file=sys.stderr)
-            except Exception as e:
-                print(f"Debug: Failed to list PNG files: {e}", file=sys.stderr)
-        
-        # 8. Look for Target Pass Count Line Chart PNG files (one per project) - NEW
-        target_pass_count_png_files = list(Path('agent_reports/l3_report').glob('**/target_pass_count_line_chart_*.png'))
-        print(f"Debug: Searching for Target Pass Count Line charts with pattern: '**/target_pass_count_line_chart_*.png'", file=sys.stderr)
-        print(f"Debug: Found {len(target_pass_count_png_files)} target_pass_count_line_chart PNG files", file=sys.stderr)
-        if target_pass_count_png_files:
-            print(f"Debug: Target Pass Count Line Chart files found: {[f.name for f in target_pass_count_png_files]}", file=sys.stderr)
-            try:
-                # Sort files by name for consistent ordering
-                target_pass_count_png_files.sort(key=lambda p: p.name)
-                
-                html += '<h4>Target Pass Count Trend Line Charts:</h4>'
-                html += '<p>Daily pass count trends for all targets in each project. Each line chart shows one line per target displaying pass counts only (no fail data).</p>'
-                
-                # Embed all target pass count line charts (one per project)
-                for target_pass_count_png_file in target_pass_count_png_files:
-                    # Extract project name from filename using helper function
-                    project_name = extract_project_name_from_chart_filename(
-                        target_pass_count_png_file.stem, 'target_pass_count_line_chart'
-                    )
-                    
-                    print(f"Debug: Processing {target_pass_count_png_file.name} for project {project_name}", file=sys.stderr)
-                    
-                    # Read PNG file and encode as base64 for inline embedding
-                    with open(target_pass_count_png_file, 'rb') as img_file:
-                        img_data = img_file.read()
-                        img_base64 = base64.b64encode(img_data).decode('utf-8')
-                    
-                    print(f"Debug: Successfully encoded {len(img_data)} bytes as base64 ({len(img_base64)} chars)", file=sys.stderr)
-                    
-                    # Embed the image inline in HTML with project-specific heading
-                    html += f'<h5 style="margin-top: 20px;">{project_name}</h5>'
-                    html += '<div style="margin: 20px 0; text-align: center;">'
-                    html += (
-                        f'<img src="data:image/png;base64,{img_base64}" '
-                        f'alt="{project_name} Target Pass Count Trend Line Chart" '
-                        'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
-                    )
-                    html += '</div>'
-                
-                print(f"✅ Successfully embedded {len(target_pass_count_png_files)} Target Pass Count Line charts", file=sys.stderr)
-            except Exception as e:
-                print(f"❌ Warning: Failed to embed Target Pass Count Line charts: {e}", file=sys.stderr)
-                import traceback
-                traceback.print_exc(file=sys.stderr)
-        else:
-            print("⚠️ Info: No Target Pass Count Line Chart PNG files found in artifacts", file=sys.stderr)
-        
-        
+
         html += '</div>'
         return html
     except Exception as e:

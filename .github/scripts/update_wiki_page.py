@@ -44,50 +44,81 @@ def update_wiki_page(report_date, run_id, image_dir):
 
 _Last Updated: {RUN_TIME}_
 
-#### Sanity Test Matrices
-
-**Chart Legend:**
-- Blue line (○): Sanity requirement = 277 tests
-- Yellow line (△): Can_automate requirement = 157 tests  
-- Green line (□): Tests Enabled (actual count per target)
-- Red dots (●): Failed test count
-
 '''
     
-    # Add sanity test matrices FIRST (moved to top as per requirements)
+    # Collect all chart files by project
+    project_charts = {}
     if os.path.exists(image_dir):
-        sanity_charts = sorted([f for f in os.listdir(image_dir) 
-                               if f.startswith('sanity_test_matrix_') and f.endswith('.png')])
-        for chart_file in sanity_charts:
-            project_name = chart_file.replace('sanity_test_matrix_', '').replace('.png', '')
-            section_content += f'**{project_name}:**  \n'
-            section_content += f'![Sanity Matrix - {project_name}]({DATE_DIR}/{chart_file})\n\n'
+        all_files = os.listdir(image_dir)
+        
+        # Collect sanity test matrices by project
+        for chart_file in all_files:
+            if chart_file.startswith('sanity_test_matrix_') and chart_file.endswith('.png'):
+                project_name = chart_file.replace('sanity_test_matrix_', '').replace('.png', '')
+                if project_name not in project_charts:
+                    project_charts[project_name] = {}
+                project_charts[project_name]['sanity'] = chart_file
+        
+        # Collect target summary line charts by project
+        for chart_file in all_files:
+            if chart_file.startswith('target_summary_line_chart_') and chart_file.endswith('.png'):
+                project_name = chart_file.replace('target_summary_line_chart_', '').replace('.png', '')
+                if project_name not in project_charts:
+                    project_charts[project_name] = {}
+                project_charts[project_name]['target_summary'] = chart_file
+        
+        # Collect target pass count line charts by project
+        for chart_file in all_files:
+            if chart_file.startswith('target_pass_count_line_chart_') and chart_file.endswith('.png'):
+                project_name = chart_file.replace('target_pass_count_line_chart_', '').replace('.png', '')
+                if project_name not in project_charts:
+                    project_charts[project_name] = {}
+                project_charts[project_name]['target_pass_count'] = chart_file
     
-    # Continue with other charts
-    section_content += f'''
-#### Test Failure Ranking
-![Test Failure Ranking]({DATE_DIR}/test_failure_ranking_chart_{REPORT_BASENAME}.png)
-
-#### Target-wise Failure Type Analysis
-![Target Failure Type]({DATE_DIR}/target_failure_type_bar_chart_{REPORT_BASENAME}.png)
-
-#### Failure Type Analysis
-![Failure Type Analysis]({DATE_DIR}/failure_type_bar_chart_{REPORT_BASENAME}.png)
-
-#### Project Summary
-![Project Summary]({DATE_DIR}/project_summary_bar_chart_{REPORT_BASENAME}.png)
-
-#### Target Summary Line Charts
-'''
+    # Project-specific sections with all their charts
+    # Project order: Tataplay, Bein, Airtel, Bein-c
+    project_order = ['Tataplay', 'Bein', 'Airtel', 'Bein-c']
     
-    # Add target summary line charts (multiple files)
-    if os.path.exists(image_dir):
-        target_charts = sorted([f for f in os.listdir(image_dir) 
-                               if f.startswith('target_summary_line_chart_') and f.endswith('.png')])
-        for chart_file in target_charts:
-            project_name = chart_file.replace('target_summary_line_chart_', '').replace('.png', '')
-            section_content += f'**{project_name}:**  \n'
-            section_content += f'![Target Summary - {project_name}]({DATE_DIR}/{chart_file})\n\n'
+    for project_name in project_order:
+        if project_name in project_charts:
+            charts = project_charts[project_name]
+            
+            # Add project section header
+            section_content += f'\n#### 📊 {project_name} Project\n\n'
+            
+            # Add Sanity Test Matrix
+            if 'sanity' in charts:
+                section_content += f'**Sanity Test Matrix:**  \n'
+                section_content += f'![Sanity Matrix - {project_name}]({DATE_DIR}/{charts["sanity"]})\n\n'
+            
+            # Add Target Summary Line Chart (one per page for better visibility)
+            if 'target_summary' in charts:
+                section_content += f'**Target Summary Line Chart:**  \n'
+                section_content += f'![Target Summary - {project_name}]({DATE_DIR}/{charts["target_summary"]})\n\n'
+            
+            # Add Target Pass Count Trend Line Chart
+            if 'target_pass_count' in charts:
+                section_content += f'**Target Pass Count Trend Line Chart:**  \n'
+                section_content += f'![Target Pass Count - {project_name}]({DATE_DIR}/{charts["target_pass_count"]})\n\n'
+    
+    # Handle any projects not in the standard order
+    for project_name in sorted(project_charts.keys()):
+        if project_name not in project_order:
+            charts = project_charts[project_name]
+            
+            section_content += f'\n#### 📊 {project_name} Project\n\n'
+            
+            if 'sanity' in charts:
+                section_content += f'**Sanity Test Matrix:**  \n'
+                section_content += f'![Sanity Matrix - {project_name}]({DATE_DIR}/{charts["sanity"]})\n\n'
+            
+            if 'target_summary' in charts:
+                section_content += f'**Target Summary Line Chart:**  \n'
+                section_content += f'![Target Summary - {project_name}]({DATE_DIR}/{charts["target_summary"]})\n\n'
+            
+            if 'target_pass_count' in charts:
+                section_content += f'**Target Pass Count Trend Line Chart:**  \n'
+                section_content += f'![Target Pass Count - {project_name}]({DATE_DIR}/{charts["target_pass_count"]})\n\n'
     
     section_content += '\n---\n\n'
     
