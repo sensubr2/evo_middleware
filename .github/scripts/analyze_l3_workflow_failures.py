@@ -1060,6 +1060,146 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
         print(f"{'-'*125}")
         print(f"{'TOTAL':<20} {all_projects_total_tests:<15} {all_projects_total_pass:<15} {all_projects_total_fail:<15} {total_new_tests:<15} {total_continuous_tests:<15} {total_intermittent_tests:<15}")
         print(f"{'='*125}")
+        
+        # Add FAILURE TYPE ANALYSIS TABLE (console output)
+        print(f"\n{'='*80}")
+        print("FAILURE TYPE ANALYSIS TABLE")
+        print(f"{'='*80}")
+        print(f"{'Project':<20} {'New':<15} {'Continuous':<15} {'Intermittent':<15} {'Total':<15}")
+        print(f"{'-'*80}")
+        for project in sorted(test_analysis.keys()):
+            project_test_count = sum(len(tests) for tests in test_analysis[project].values())
+            if project_test_count > 0:
+                project_new = sum(
+                    1 for tests in test_analysis[project].values()
+                    for test_info in tests.values() if test_info.get("is_new_failure", False)
+                )
+                project_continuous = sum(
+                    1 for tests in test_analysis[project].values()
+                    for test_info in tests.values() 
+                    if test_info["is_continuous"] and not test_info.get("is_new_failure", False)
+                )
+                project_intermittent = project_test_count - project_new - project_continuous
+                print(f"{project:<20} {project_new:<15} {project_continuous:<15} {project_intermittent:<15} {project_test_count:<15}")
+        print(f"{'-'*80}")
+        print(f"{'TOTAL':<20} {total_new_tests:<15} {total_continuous_tests:<15} {total_intermittent_tests:<15} {total_tests_tracked:<15}")
+        print(f"{'='*80}")
+        
+        # Add TEST FAILURE RANKING TABLE (console output - top 20)
+        print(f"\n{'='*80}")
+        print("TEST FAILURE RANKING TABLE (Top 20)")
+        print(f"{'='*80}")
+        print(f"{'Rank':<6} {'Test Name':<50} {'Failures':<15}")
+        print(f"{'-'*80}")
+        
+        # Collect and rank all tests by total failure count
+        test_failure_counts = {}
+        for project, targets in test_analysis.items():
+            for target_name, tests in targets.items():
+                for test_name, test_info in tests.items():
+                    if test_name not in test_failure_counts:
+                        test_failure_counts[test_name] = 0
+                    test_failure_counts[test_name] += test_info.get("failure_count", 0)
+        
+        # Sort by failure count descending
+        ranked_tests = sorted(test_failure_counts.items(), key=lambda x: x[1], reverse=True)
+        
+        # Show top 20
+        for rank, (test_name, count) in enumerate(ranked_tests[:20], 1):
+            # Truncate long test names
+            display_name = test_name[:47] + "..." if len(test_name) > 50 else test_name
+            print(f"{rank:<6} {display_name:<50} {count:<15}")
+        print(f"{'='*80}")
+        
+        # Add TARGET-WISE FAILURE TYPE TABLE (console output - top 15)
+        print(f"\n{'='*100}")
+        print("TARGET-WISE FAILURE TYPE ANALYSIS TABLE (Top 15 by Total Failures)")
+        print(f"{'='*100}")
+        print(f"{'Rank':<6} {'Target':<35} {'New':<10} {'Continuous':<12} {'Intermittent':<12} {'Total':<10}")
+        print(f"{'-'*100}")
+        
+        # Collect target-level failure type counts
+        target_failure_types = {}
+        for project, targets in test_analysis.items():
+            for target_name, tests in targets.items():
+                if target_name not in target_failure_types:
+                    target_failure_types[target_name] = {'new': 0, 'continuous': 0, 'intermittent': 0}
+                
+                for test_name, test_info in tests.items():
+                    if test_info.get("is_new_failure", False):
+                        target_failure_types[target_name]['new'] += 1
+                    elif test_info.get("is_continuous", False):
+                        target_failure_types[target_name]['continuous'] += 1
+                    else:
+                        target_failure_types[target_name]['intermittent'] += 1
+        
+        # Sort targets by total failures descending
+        ranked_targets = sorted(
+            target_failure_types.items(),
+            key=lambda x: x[1]['new'] + x[1]['continuous'] + x[1]['intermittent'],
+            reverse=True
+        )
+        
+        # Show top 15
+        for rank, (target_name, counts) in enumerate(ranked_targets[:15], 1):
+            total = counts['new'] + counts['continuous'] + counts['intermittent']
+            # Truncate long target names
+            display_name = target_name[:32] + "..." if len(target_name) > 35 else target_name
+            print(f"{rank:<6} {display_name:<35} {counts['new']:<10} {counts['continuous']:<12} {counts['intermittent']:<12} {total:<10}")
+        print(f"{'='*100}")
+        
+        # Add TARGET SUMMARY TABLE (console output - showing latest run data per target)
+        print(f"\n{'='*110}")
+        print("TARGET SUMMARY TABLE (Latest Run Data per Target)")
+        print(f"{'='*110}")
+        print(f"{'Project':<15} {'Target':<30} {'Total Tests':<13} {'Pass':<10} {'Fail':<10} {'Pass %':<10}")
+        print(f"{'-'*110}")
+        
+        # Collect target-level data from target_daily_data (latest run per target)
+        for project in sorted(target_daily_data.keys()):
+            if project and project != "Unknown":
+                project_targets = target_daily_data[project]
+                for target_name in sorted(project_targets.keys()):
+                    target_dates = project_targets[target_name]
+                    if target_dates:
+                        # Get latest date's data
+                        latest_date = max(target_dates.keys())
+                        latest_data = target_dates[latest_date]
+                        passes = latest_data.get('passes', 0)
+                        failures = latest_data.get('failures', 0)
+                        total = passes + failures
+                        pass_pct = (passes / total * 100) if total > 0 else 0
+                        
+                        # Truncate long target names
+                        display_name = target_name[:27] + "..." if len(target_name) > 30 else target_name
+                        print(f"{project:<15} {display_name:<30} {total:<13} {passes:<10} {failures:<10} {pass_pct:<10.1f}")
+        print(f"{'='*110}")
+        
+        # Add SANITY TEST MATRIX TABLE (console output - showing tests enabled vs requirements)
+        print(f"\n{'='*110}")
+        print("SANITY TEST MATRIX TABLE (Tests Enabled vs Sanity Requirements)")
+        print(f"{'='*110}")
+        print(f"{'Project':<15} {'Target':<30} {'Sanity Req':<12} {'Can Auto':<12} {'Enabled':<10} {'Failed':<10}")
+        print(f"{'-'*110}")
+        
+        # Show data per target (latest run)
+        for project in sorted(target_daily_data.keys()):
+            if project and project != "Unknown":
+                project_targets = target_daily_data[project]
+                for target_name in sorted(project_targets.keys()):
+                    target_dates = project_targets[target_name]
+                    if target_dates:
+                        # Get latest date's data
+                        latest_date = max(target_dates.keys())
+                        latest_data = target_dates[latest_date]
+                        passes = latest_data.get('passes', 0)
+                        failures = latest_data.get('failures', 0)
+                        enabled = passes + failures
+                        
+                        # Truncate long target names
+                        display_name = target_name[:27] + "..." if len(target_name) > 30 else target_name
+                        print(f"{project:<15} {display_name:<30} {SANITY_TOTAL_REQUIREMENT:<12} {CAN_AUTOMATE_REQUIREMENT:<12} {enabled:<10} {failures:<10}")
+        print(f"{'='*110}")
     print(f"\n")
     
     return {
@@ -1951,50 +2091,16 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
         period_text = f"Analysis Period: {start_date} to {end_date}"
         fig.text(0.5, 0.97, period_text, ha='center', fontsize=10, style='italic')
         
-        # Add data table below the chart
-        # Prepare table data
-        table_data = []
-        table_data.append(['Project', 'New', 'Continuous', 'Intermittent', 'Total'])
-        for project in sorted_projects:
-            new = project_failure_types[project]['new']
-            cont = project_failure_types[project]['continuous']
-            inter = project_failure_types[project]['intermittent']
-            total = new + cont + inter
-            table_data.append([project, str(new), str(cont), str(inter), str(total)])
+        # Data table removed from PNG as per requirements (table alignment issues)
+        # Table data is shown in console output instead
         
-        # Create table much further below the chart to prevent overlap with x-axis labels
-        table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                        bbox=[0.0, -0.55, 1.0, 0.36])  # Moved much further down to -0.55 to prevent overlap
-        table.auto_set_font_size(False)
-        table.set_fontsize(11)
-        table.scale(1, 1.7)  # Increased vertical spacing for better readability
-        
-        # Style the header row
-        for i in range(len(table_data[0])):
-            cell = table[(0, i)]
-            cell.set_facecolor(TABLE_HEADER_COLOR)
-            cell.set_text_props(weight='bold', color='white')
-        
-        # Auto-size columns to fit content (not uniform width)
-        for i in range(len(table_data)):
-            for j in range(len(table_data[0])):
-                cell = table[(i, j)]
-                # Calculate width based on content length
-                text_len = len(str(table_data[i][j]))
-                # Set relative width: shorter for numbers, wider for text
-                if j == 0:  # Project column (text)
-                    cell_width = max(0.12, text_len * 0.015)
-                else:  # Numeric columns
-                    cell_width = max(0.08, text_len * 0.012)
-                cell.set_width(cell_width)
-        
-        # Tight layout with increased bottom margin to accommodate table positioned further down
-        plt.tight_layout(rect=[0, 0.28, 1, 0.96])  # Increased bottom margin to 0.28, added top margin at 0.96
+        # Tight layout without bottom margin for table
+        plt.tight_layout(rect=[0, 0.05, 1, 0.96])
         
         # Save to file
         if save_to_file:
             plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
-            print(f"  → Saved Failure Type bar chart (STACKED) with data table to: {save_to_file}", file=sys.stderr)
+            print(f"  → Saved Failure Type bar chart (STACKED) to: {save_to_file}", file=sys.stderr)
         
         plt.close(fig)
         
@@ -2171,47 +2277,16 @@ def generate_test_failure_ranking_chart(test_analysis: Dict,
         period_text = f"Analysis Period: {start_date} to {end_date} | Top {len(top_tests)} failing tests"
         fig.text(0.5, 0.01, period_text, ha='center', fontsize=9, style='italic')
         
-        # Add data table to the right of the chart - top 20 tests
-        table_data = []
-        table_data.append(['Test', 'Failures'])
-        num_tests_to_show = min(20, len(top_tests))
-        for i in range(num_tests_to_show):
-            test_name, total_failures, _ = top_tests[i]
-            short_name = test_name[:20] + '..' if len(test_name) > 20 else test_name
-            table_data.append([short_name, str(int(total_failures))])
+        # Data table removed from PNG as per requirements (table alignment issues)
+        # Table data is shown in console output instead
         
-        # Create table on the right side with minimized cell spacing
-        table = ax.table(cellText=table_data, cellLoc='center', loc='right',
-                        bbox=[1.02, 0.0, 0.25, 1.0])  # Width optimized to fit content
-        table.auto_set_font_size(False)
-        table.set_fontsize(9)
-        table.scale(1, 1.1)  # Reduced from 1.2 to 1.1 to minimize cell spacing
-        
-        # Style the header row
-        for j in range(len(table_data[0])):
-            cell = table[(0, j)]
-            cell.set_facecolor(TABLE_HEADER_COLOR)
-            cell.set_text_props(weight='bold', color='white')
-        
-        # Auto-size columns to fit content (not uniform width)
-        for i in range(len(table_data)):
-            for j in range(len(table_data[0])):
-                cell = table[(i, j)]
-                # Calculate width based on content
-                text_len = len(str(table_data[i][j]))
-                if j == 0:  # Test name column
-                    cell_width = max(0.15, text_len * 0.008)
-                else:  # Failures column (numeric)
-                    cell_width = max(0.05, text_len * 0.010)
-                cell.set_width(cell_width)
-        
-        # Tight layout with adjusted spacing for smaller table
-        plt.tight_layout(rect=[0, 0.02, 0.78, 1])  # Increased right from 0.76 to 0.78 for smaller table width
+        # Tight layout without table spacing
+        plt.tight_layout(rect=[0, 0.02, 1, 1])
         
         # Save to file
         if save_to_file:
             plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
-            print(f"  → Saved Test Failure Ranking chart with data table to: {save_to_file}", file=sys.stderr)
+            print(f"  → Saved Test Failure Ranking chart to: {save_to_file}", file=sys.stderr)
         
         plt.close(fig)
         
@@ -2617,50 +2692,11 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             period_text = f"Analysis Period: {start_date} to {end_date}"
             fig.text(0.5, 0.96, period_text, ha='center', fontsize=9, style='italic')
             
-            # Add data table below the chart - show summary statistics
-            table_data = []
-            table_data.append(['Date', 'Total', 'Pass', 'Fail'])
-            for i, date_str in enumerate(date_strings):
-                if totals_data[i] > 0:  # Only include dates with data
-                    table_data.append([
-                        date_str[5:],  # MM-DD format
-                        str(totals_data[i]),
-                        str(passes_data[i]),
-                        str(failures_data[i])
-                    ])
+            # Data table removed from PNG as per requirements (table alignment issues)
+            # Table data is shown in console output instead
             
-            # Limit table to last 10 dates if more data available
-            if len(table_data) > 11:  # 10 data rows + 1 header
-                table_data = [table_data[0]] + table_data[-10:]
-            
-            # Create table much further below the chart to prevent overlap with x-axis labels
-            table = ax.table(cellText=table_data, cellLoc='center', loc='bottom',
-                            bbox=[0.0, -0.70, 1.0, 0.42])  # Moved much further down to -0.70 to prevent overlap
-            table.auto_set_font_size(False)
-            table.set_fontsize(11)
-            table.scale(1, 1.6)  # Increased vertical spacing for better readability
-            
-            # Style the header row
-            for j in range(len(table_data[0])):
-                cell = table[(0, j)]
-                cell.set_facecolor(TABLE_HEADER_COLOR)
-                cell.set_text_props(weight='bold', color='white')
-            
-            # Auto-size columns to fit content (not uniform width)
-            for i in range(len(table_data)):
-                for j in range(len(table_data[0])):
-                    cell = table[(i, j)]
-                    # Calculate width based on content length
-                    text_len = len(str(table_data[i][j]))
-                    # Set relative width: shorter for numbers, wider for dates
-                    if j == 0:  # Date column
-                        cell_width = max(0.08, text_len * 0.015)
-                    else:  # Numeric columns
-                        cell_width = max(0.06, text_len * 0.012)
-                    cell.set_width(cell_width)
-            
-            # Tight layout with increased bottom margin to accommodate table positioned further down
-            plt.tight_layout(rect=[0, 0.35, 1, 0.96])  # Increased bottom margin to 0.35 for proper spacing
+            # Tight layout without bottom margin for table
+            plt.tight_layout(rect=[0, 0.05, 1, 0.96])
             
             # Save to file with sanitized project name
             if save_to_file:
@@ -2668,7 +2704,7 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 safe_project_name = sanitize_filename_component(project)
                 project_file = f"{base_name}_{safe_project_name}.png"
                 plt.savefig(project_file, format='png', dpi=100, bbox_inches='tight')
-                print(f"  → Saved Target Summary line chart with data table for {project} to: {project_file}", file=sys.stderr)
+                print(f"  → Saved Target Summary line chart for {project} to: {project_file}", file=sys.stderr)
                 saved_files.append(project_file)
             
             plt.close(fig)
@@ -2858,54 +2894,16 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
         period_text = f"Analysis Period: {start_date} to {end_date} | Grouped by Project (Airtel → Bein → Tataplay), Sorted by Failures"
         fig.text(0.5, 0.02, period_text, ha='center', fontsize=9, style='italic')
         
-        # Add data table to the right of the chart
-        # Prepare table data - limit to top 15 targets to keep readable
-        table_data = []
-        table_data.append(['Target', 'New', 'Cont', 'Inter', 'Total'])
-        num_targets_to_show = min(15, len(sorted_targets))
-        for i in range(num_targets_to_show):
-            target = sorted_targets[i]
-            short_target = shorten_target_name(target)[:12]
-            table_data.append([
-                short_target,
-                str(new_counts[i]),
-                str(continuous_counts[i]),
-                str(intermittent_counts[i]),
-                str(new_counts[i] + continuous_counts[i] + intermittent_counts[i])
-            ])
+        # Data table removed from PNG as per requirements (table alignment issues)
+        # Table data is shown in console output instead
         
-        # Create table on the right side with minimized cell spacing
-        table = ax.table(cellText=table_data, cellLoc='center', loc='right',
-                        bbox=[1.02, 0.0, 0.32, 1.0])  # Width optimized to fit content
-        table.auto_set_font_size(False)
-        table.set_fontsize(9)
-        table.scale(1, 1.1)  # Reduced from 1.2 to 1.1 to minimize cell spacing
-        
-        # Style the header row
-        for j in range(len(table_data[0])):
-            cell = table[(0, j)]
-            cell.set_facecolor(TABLE_HEADER_COLOR)
-            cell.set_text_props(weight='bold', color='white')
-        
-        # Auto-size columns to fit content (not uniform width)
-        for i in range(len(table_data)):
-            for j in range(len(table_data[0])):
-                cell = table[(i, j)]
-                # Calculate width based on content
-                text_len = len(str(table_data[i][j]))
-                if j == 0:  # Target name column
-                    cell_width = max(0.10, text_len * 0.010)
-                else:  # Numeric columns
-                    cell_width = max(0.05, text_len * 0.010)
-                cell.set_width(cell_width)
-        
-        # Tight layout with adjusted spacing for smaller table
-        plt.tight_layout(rect=[0, 0.05, 0.76, 1])  # Increased right from 0.73 to 0.76 for smaller table width
+        # Tight layout without table spacing
+        plt.tight_layout(rect=[0, 0.05, 1, 1])
         
         # Save to file
         if save_to_file:
             plt.savefig(save_to_file, format='png', dpi=100, bbox_inches='tight')
-            print(f"  → Saved Target Failure Type bar chart with data table to: {save_to_file}", file=sys.stderr)
+            print(f"  → Saved Target Failure Type bar chart to: {save_to_file}", file=sys.stderr)
         
         plt.close(fig)
         
@@ -3670,29 +3668,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 report_lines.append("_Graph generation failed or matplotlib not available_")
                 report_lines.append("")
     
-    # Project Failure Trends - Graphs
-    project_daily_failures = analysis.get("project_daily_failures", {})
-    if project_daily_failures:
-        report_lines.append("## 📈 Project Failure Trends")
-        report_lines.append("")
-        report_lines.append("Daily test failure counts by project over the analysis period.")
-        report_lines.append("")
-        
-        # Generate a graph for each project
-        for project in sorted(project_daily_failures.keys()):
-            if project and project != "Unknown":
-                project_data = project_daily_failures[project]
-                report_lines.append(f"### {project}")
-                report_lines.append("")
-                report_lines.append("```")
-                # Pass start_date and end_date to ensure all dates in the period are shown
-                chart = generate_ascii_bar_chart(project_data, f"{project} Failures", 
-                                                 max_width=30, 
-                                                 start_date=start_date, 
-                                                 end_date=end_date)
-                report_lines.extend(chart)
-                report_lines.append("```")
-                report_lines.append("")
+    # Project Failure Trends section removed as per requirements
+    # All details are already shown in PNG graphs
     
     # Test-Level Failure Summary Table (if test failures exist)
     if test_analysis:
