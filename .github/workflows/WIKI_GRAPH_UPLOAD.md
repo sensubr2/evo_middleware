@@ -2,19 +2,25 @@
 
 ## Overview
 
-This document describes the automatic upload of L3 metrics PNG graphs to the GitHub wiki, implemented as part of the `agent_release_tag_report.yml` workflow.
+This document describes the automatic upload of L3 metrics PNG graphs to the GitHub wiki and the creation of daily child pages, implemented as part of the `agent_release_tag_report.yml` workflow.
 
 ## Problem Statement
 
-Previously, PNG graphs generated during L3 failure analysis were only available as workflow artifacts with a 7-day retention period. This made it difficult to:
+Previously, PNG graphs generated during L3 failure analysis were only available as workflow artifacts with a 7-day retention period. Additionally, all daily reports were added as sections to a single wiki page, making it difficult to:
 - Access historical graphs after the retention period
 - Share graphs with team members who don't have GitHub Actions access
 - Compare trends over longer time periods
 - Maintain a persistent visual record of test metrics
+- Navigate through multiple days of reports on a single page
 
 ## Solution
 
-Added automatic wiki upload functionality that runs every time the **Agent evo_mw release** workflow executes. All generated PNG graphs are automatically pushed to the wiki repository for persistent storage and easy access.
+Added automatic wiki upload functionality that runs every time the **Agent evo_mw release** workflow executes:
+1. All generated PNG graphs are automatically pushed to the wiki repository for persistent storage
+2. A new child page is created for each day with the date as the wiki page name
+3. The main wiki page is updated with a link to each day's child page
+
+This creates a more organized, scalable structure for daily reports.
 
 ## Implementation Details
 
@@ -43,9 +49,17 @@ Added new step "Upload PNG Graphs to Wiki" in the `l3_failure_analysis` job:
 
 ### Directory Structure
 
-Graphs are organized in the wiki repository as follows:
+Graphs and wiki pages are organized in the wiki repository as follows:
 
 ```
+# Wiki Pages
+evo_mw-matrics-L3.md                      # Main metrics page with links to daily pages
+evo_mw-matrics-L3-2026-01-14.md          # Child page for 2026-01-14
+evo_mw-matrics-L3-2026-01-15.md          # Child page for 2026-01-15
+evo_mw-matrics-L3-2026-01-17.md          # Child page for 2026-01-17
+...
+
+# Images Directory
 images/
 └── l3-metrics/
     ├── latest/                          # Always contains most recent graphs
@@ -62,6 +76,19 @@ images/
     │   └── [same PNG files]
     └── ...
 ```
+
+### Wiki Page Structure
+
+**Main Page (`evo_mw-matrics-L3.md`):**
+- Contains overview, documentation, and configuration information
+- Has a "Daily Test Run Results" section with links to child pages
+- Each link includes the date, run ID, and last updated timestamp
+
+**Child Pages (`evo_mw-matrics-L3-YYYY-MM-DD.md`):**
+- One page per day with date in YYYY-MM-DD format
+- Contains all charts and metrics for that specific day
+- Includes navigation links back to main page
+- Shows run ID and workflow run details
 
 ### Generated PNG Files
 
@@ -81,25 +108,36 @@ The following PNG files are automatically uploaded:
 
 ## Key Features
 
-### 1. Graceful Failure Handling
+### 1. Daily Child Pages
+
+- **Separate Page Per Day**: Each day's test results are stored in a dedicated child page
+- **Clean Navigation**: Main page provides an organized index of all daily reports
+- **Date-Based Naming**: Child pages use format `evo_mw-matrics-L3-YYYY-MM-DD.md`
+- **Automatic Creation**: Script creates new child page and updates main page automatically
+- **Update Support**: Running the same date twice updates the existing child page
+
+### 2. Graceful Failure Handling
 
 - Uses `continue-on-error: true` to prevent wiki upload failures from blocking the workflow
 - Provides helpful error messages if the wiki is not initialized
 - Exits gracefully if no PNG files are generated
 
-### 2. Historical Archive
+### 3. Historical Archive
 
 - Creates date-specific directories for each workflow run
 - Maintains historical data indefinitely (not subject to artifact retention limits)
 - Enables long-term trend analysis
+- Child pages provide easy access to any day's complete report
 
-### 3. Easy Access
+### 4. Easy Access
 
+- Main page provides index of all daily reports with clickable links
 - `latest/` directory always points to the most recent graphs
+- Child pages have navigation links back to main page
 - No need to search through workflow runs to find graphs
 - Accessible to anyone with wiki read permissions
 
-### 4. Automatic Updates
+### 5. Automatic Updates
 
 - Runs on every workflow execution (scheduled and manual)
 - No manual intervention required

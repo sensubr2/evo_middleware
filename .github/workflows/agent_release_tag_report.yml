@@ -44,6 +44,11 @@ on:
         required: false
         type: boolean
         default: false
+      update_wiki:
+        description: 'Update wiki - Set to true to update wiki with test results and graphs. By default, wiki is only updated for scheduled runs.'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -1024,7 +1029,7 @@ jobs:
           if-no-files-found: warn
       
       - name: Upload PNG Graphs to Wiki
-        if: always()
+        if: always() && (github.event_name == 'schedule' || inputs.update_wiki == true)
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
@@ -1083,9 +1088,11 @@ jobs:
           done
           
           # Update wiki page with new section for this run
-          echo "Updating wiki page with daily section..."
+          echo "Updating wiki page with daily section and weekly summaries..."
           if [ -f "../.github/scripts/update_wiki_page.py" ]; then
-            python3 ../.github/scripts/update_wiki_page.py "$REPORT_DATE" "${{ github.run_id }}" "$DATE_DIR"
+            # Pass NFS path for weekly summary generation
+            NFS_RUN_PATH="/auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/${{ github.run_id }}"
+            python3 ../.github/scripts/update_wiki_page.py "$REPORT_DATE" "${{ github.run_id }}" "$DATE_DIR" "$NFS_RUN_PATH"
           else
             echo "⚠️ Wiki update script not found, skipping page update"
           fi
