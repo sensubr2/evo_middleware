@@ -5,10 +5,16 @@ without running the full L3 workflow analysis.
 
 This creates sample data and generates the line graph visualization
 to verify matplotlib is working correctly and the chart has the right format:
-- Blue line for Sanity (277)
+- Blue line for Total (277) - constant reference
+- Purple dashed line for Total Enabled (Config) - dynamic per target from DAILY_RUN_Link.xml
 - Yellow line for Can_automate (157)
-- Green line for Tests Enabled
+- Green line for Tests Enabled (Executed)
 - Red dots (larger size) for Failed Count
+
+Tests the dynamic test counting feature where each target has its own
+enabled test count read from DAILY_RUN_Link.xml configuration in
+evo_tools/droid/application/java/bin/asset/config/TestRuns/, while keeping
+the total (277) as a constant reference line.
 
 Usage:
     python test_sanity_matrix.py [--output-dir DIR]
@@ -38,6 +44,61 @@ except ImportError:
 
 # Import the sanity matrix function from the main script
 from analyze_l3_workflow_failures import generate_sanity_test_matrix
+
+
+def create_sample_test_enablement_stats() -> Dict:
+    """
+    Create sample test enablement stats to test dynamic test counting.
+    
+    Returns:
+        Dictionary mimicking test_enablement_stats.json format
+    """
+    return {
+        "total_unique_tests": 300,
+        "targets": {
+            "HW_PVRHD_Leo": {
+                "enabled": 250,
+                "disabled": 30,
+                "total": 280,
+                "enabled_pct": 89.3
+            },
+            "HW_PVRHD_Nova": {
+                "enabled": 260,
+                "disabled": 25,
+                "total": 285,
+                "enabled_pct": 91.2
+            },
+            "HW_PVRHD_Phoenix": {
+                "enabled": 240,
+                "disabled": 35,
+                "total": 275,
+                "enabled_pct": 87.3
+            },
+            "vSTB_Zap": {
+                "enabled": 270,
+                "disabled": 15,
+                "total": 285,
+                "enabled_pct": 94.7
+            },
+            "vSTB_Pvr": {
+                "enabled": 265,
+                "disabled": 20,
+                "total": 285,
+                "enabled_pct": 93.0
+            },
+            "HW_Kaon_7325": {
+                "enabled": 200,
+                "disabled": 50,
+                "total": 250,
+                "enabled_pct": 80.0
+            }
+        },
+        "suites": {
+            "ChannelZapping": {"test_count": 10},
+            "SignalLock": {"test_count": 15},
+            "Graphics": {"test_count": 8}
+        }
+    }
 
 
 def create_sample_data(start_date: str, num_days: int = 7) -> tuple:
@@ -169,8 +230,18 @@ def main():
         args.start_date, args.days
     )
     
+    # Create sample test enablement stats (for dynamic test counting)
+    print("Creating sample test enablement stats...")
+    test_enablement_stats = create_sample_test_enablement_stats()
+    
     print(f"  Start date: {start_date}")
     print(f"  End date: {end_date}")
+    print()
+    
+    # Display test enablement stats
+    print("Test enablement stats (dynamic test counts):")
+    for target_name, stats in sorted(test_enablement_stats['targets'].items()):
+        print(f"  {target_name:25s}: Total={stats['total']:3d}, Enabled={stats['enabled']:3d}, Disabled={stats['disabled']:3d}")
     print()
     
     # Display sample data summary
@@ -190,7 +261,7 @@ def main():
     # Generate the sanity matrix line graph
     output_file = os.path.join(args.output_dir, f"test_sanity_matrix_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png")
     
-    print(f"Generating sanity matrix line graphs: {output_file}")
+    print(f"Generating sanity matrix line graphs with dynamic test counts: {output_file}")
     saved_file = generate_sanity_test_matrix(
         project_daily_passes,
         project_daily_failures,
@@ -199,7 +270,8 @@ def main():
         start_date,
         end_date,
         save_to_file=output_file,
-        title="Sanity Test Matrix - Tests Enabled vs Sanity (277) and Can_automate (157)"
+        title="Sanity Test Matrix - Total vs Total Enabled vs Executed",
+        test_enablement_stats=test_enablement_stats
     )
     
     if saved_file:
@@ -215,10 +287,19 @@ def main():
         
         print()
         print("Expected chart features:")
-        print("  ✓ Blue line: Sanity (277) - horizontal reference line")
+        print("  ✓ Blue line: Total (277) - horizontal reference line (constant)")
+        print("  ✓ Purple dashed line: Total Enabled (Config) - varies per target (dynamic from DAILY_RUN_Link.xml)")
         print("  ✓ Yellow line: Can_automate (157) - horizontal reference line")
-        print("  ✓ Green line: Tests Enabled - shows actual enabled tests per target")
+        print("  ✓ Green line: Tests Enabled (Executed) - shows actual tests executed per target")
         print("  ✓ Red dots: Failed Count - larger dots for targets with failures")
+        print()
+        print("Dynamic enabled test counts per target (from config):")
+        print("  - HW_PVRHD_Leo: 250 enabled tests")
+        print("  - HW_PVRHD_Nova: 260 enabled tests")
+        print("  - HW_PVRHD_Phoenix: 240 enabled tests")
+        print("  - vSTB_Zap: 270 enabled tests")
+        print("  - vSTB_Pvr: 265 enabled tests")
+        print("  - HW_Kaon_7325: 200 enabled tests")
         print()
         print("To view the charts:")
         print(f"  - Open files listed above")
