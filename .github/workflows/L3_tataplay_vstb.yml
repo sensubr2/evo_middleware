@@ -232,6 +232,12 @@ jobs:
             exit 1
           fi
 
+      - name: Checkout for scripts
+        if: always()
+        uses: actions/checkout@v4
+        with:
+          path: evo_mw_repo
+          
       - name: Write job summary
         working-directory: ${{ matrix.name }}
         if: always()
@@ -309,6 +315,26 @@ jobs:
                 failure_details=$(cat build_failure_details.txt | tr '\n' ' ' | sed 's/  */ /g')
               else
                 failure_details="Build failed"
+              fi
+            fi
+          fi
+
+          # Get expected test count from Suite XMLs when test_total is not set
+          # This ensures accurate total count even when DroidStreamFile.xml is not generated
+          if [ "$test_total" = "-" ] && [ "$build_result" = "✅ Passed" ]; then
+            # Determine SRC_DIR based on build parameters
+            if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+              SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+            else
+              SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+            fi
+            
+            # Count test cases from Suite XMLs if build directory exists
+            if [ -d "$SRC_DIR" ]; then
+              suite_total=$(python3 ../evo_mw_repo/.github/scripts/count_suite_tests.py "$SRC_DIR" 2>/dev/null || echo "0")
+              if [ "$suite_total" -gt 0 ]; then
+                test_total="$suite_total"
+                echo "Using Suite XML count: $test_total tests expected" >&2
               fi
             fi
           fi
@@ -561,6 +587,12 @@ jobs:
             exit 1
           fi
 
+      - name: Checkout for scripts
+        if: always()
+        uses: actions/checkout@v4
+        with:
+          path: evo_mw_repo
+          
       - name: Write job summary
         working-directory: ${{ matrix.name }}
         if: always()
@@ -638,6 +670,26 @@ jobs:
                 failure_details=$(cat build_failure_details.txt | tr '\n' ' ' | sed 's/  */ /g')
               else
                 failure_details="Build failed"
+              fi
+            fi
+          fi
+
+          # Get expected test count from Suite XMLs when test_total is not set
+          # This ensures accurate total count even when DroidStreamFile.xml is not generated
+          if [ "$test_total" = "-" ] && [ "$build_result" = "✅ Passed" ]; then
+            # Determine SRC_DIR based on build parameters
+            if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+              SRC_DIR="build/${{ matrix.target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+            else
+              SRC_DIR="build/${{ matrix.target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+            fi
+            
+            # Count test cases from Suite XMLs if build directory exists
+            if [ -d "$SRC_DIR" ]; then
+              suite_total=$(python3 ../evo_mw_repo/.github/scripts/count_suite_tests.py "$SRC_DIR" 2>/dev/null || echo "0")
+              if [ "$suite_total" -gt 0 ]; then
+                test_total="$suite_total"
+                echo "Using Suite XML count: $test_total tests expected" >&2
               fi
             fi
           fi

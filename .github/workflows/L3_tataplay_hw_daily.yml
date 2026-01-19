@@ -367,6 +367,12 @@ jobs:
             echo "DroidStreamFile.xml not generated" > failure_details.txt
             exit 1
           fi
+      - name: Checkout for scripts
+        if: always()
+        uses: actions/checkout@v4
+        with:
+          path: evo_mw_repo
+          
       - name: Write job summary
         working-directory: ${{ matrix.name }}
         if: always()
@@ -423,6 +429,49 @@ jobs:
               failure_details=$(cat failure_details.txt)
             fi
           fi
+          
+          # Get expected test count from Suite XMLs when test_total is not set
+          # This ensures accurate total count even when DroidStreamFile.xml is not generated
+          if [ "$test_total" = "-" ] && [ "$build_result" = "✅ Passed" ]; then
+            # Map hardware to TP_BASE (same logic as in Upload Build Image step)
+            name=$(echo "${{ matrix.name }}" | tr -cd '[:print:]' | xargs)
+            case "$name" in
+              HW_PVRHD_Leo)
+                TP_BASE="PACE_BCM_MIPS4K_LNUX_TSKY_02"
+                ;;
+              HW_ZapHDHEVC_Phoenix3)
+                TP_BASE="TSKY_SKYWORTH_MSTAR_MIPS4K_LNUX_03"
+                ;;
+              HW_ZapHD_Nova)
+                TP_BASE="TSKY_TECHNICOLOR_STM_ST40_LNUX_02"
+                ;;
+              HW_ZapHDHEVC_IVY)
+                TP_BASE="TSKY_SKYWORTH_MSTAR_MIPS4K_LNUX_04"
+                ;;
+              *)
+                TP_BASE=""
+                ;;
+            esac
+            
+            if [ -n "$TP_BASE" ]; then
+              # Determine SRC_DIR based on build parameters
+              if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+                TP_SRC_DIR="build/${{ matrix.target }}/droid/release/${TP_BASE}/fs/NDS"
+              else
+                TP_SRC_DIR="build/${{ matrix.target }}/multiprocess/release/${TP_BASE}/fs/NDS"
+              fi
+              
+              # Count test cases from Suite XMLs if build directory exists
+              if [ -d "$TP_SRC_DIR" ]; then
+                suite_total=$(python3 ../evo_mw_repo/.github/scripts/count_suite_tests.py "$TP_SRC_DIR" 2>/dev/null || echo "0")
+                if [ "$suite_total" -gt 0 ]; then
+                  test_total="$suite_total"
+                  echo "Using Suite XML count: $test_total tests expected" >&2
+                fi
+              fi
+            fi
+          fi
+          
           # Handle job failure - if build failed or job failed before tests, clear test results
           if [ "$JOB_STATUS" = "failure" ]; then
             if [ "$build_result" = "❌ Failed" ] || [ "$build_result" = "❓ Unknown" ]; then

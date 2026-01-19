@@ -143,6 +143,12 @@ jobs:
             exit 1
           fi
 
+      - name: Checkout for scripts
+        if: always()
+        uses: actions/checkout@v4
+        with:
+          path: evo_mw_repo
+          
       - name: Write job summary
         if: always()
         working-directory: ${{ matrix.name }}
@@ -166,6 +172,27 @@ jobs:
             read _ total_case total_fail total_error < test_status.txt
             test_result="⚠️ Unstable (Total: $total_case, Fail: $total_fail, Error: $total_error)"
           fi
+          
+          # Get expected test count from Suite XMLs if test didn't run but build passed
+          # This provides total count info even when DroidStreamFile.xml is not generated
+          if grep -q "TEST_FAILED" test_status.txt 2>/dev/null && [ "$build_result" = "✅ Passed" ]; then
+            # Determine SRC_DIR based on build parameters
+            if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
+              SRC_DIR="build/${{ matrix.vstb_target }}/droid/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+            else
+              SRC_DIR="build/${{ matrix.vstb_target }}/multiprocess/release/VSTB_X86_32BIT_LINUX_01/fs/NDS"
+            fi
+            
+            # Count test cases from Suite XMLs if build directory exists
+            if [ -d "$SRC_DIR" ]; then
+              suite_total=$(python3 ../evo_mw_repo/.github/scripts/count_suite_tests.py "$SRC_DIR" 2>/dev/null || echo "0")
+              if [ "$suite_total" -gt 0 ]; then
+                test_result="❌ Failed (Expected: $suite_total tests)"
+                echo "Using Suite XML count: $suite_total tests expected" >&2
+              fi
+            fi
+          fi
+          
           if [ "$JOB_STATUS" = "cancelled" ]; then
             build_result="🟡 Cancelled"
             test_result="🟡 Cancelled"
