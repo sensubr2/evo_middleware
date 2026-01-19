@@ -2652,7 +2652,8 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             
             # Create figure
             # Increased figure height for better clarity and to prevent overlap
-            fig, ax = plt.subplots(figsize=(16, 11))  # Increased width to 16 and height to 11 for better clarity
+            # Further increased to 20x14 for even better visibility of all data points
+            fig, ax = plt.subplots(figsize=(20, 14))  # Increased width to 20 and height to 14 for better clarity
             
             x_positions = list(range(len(dates)))
             
@@ -2685,7 +2686,7 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 total = totals_data[i]
                 if total > 0:
                     ax.text(x_positions[i], total + label_offset, f'{total}',
-                           ha='center', va='bottom', fontsize=8, fontweight='bold',
+                           ha='center', va='bottom', fontsize=9, fontweight='bold',
                            color='#1f77b4',
                            bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
                                    edgecolor='#1f77b4', alpha=0.7, linewidth=1.5))
@@ -2694,7 +2695,7 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 pass_count = passes_data[i]
                 if pass_count > 0:
                     ax.text(x_positions[i], pass_count + label_offset * 0.7, f'{pass_count}',
-                           ha='center', va='bottom', fontsize=7, fontweight='bold',
+                           ha='center', va='bottom', fontsize=8, fontweight='bold',
                            color='#28a745',
                            bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
                                    edgecolor='#28a745', alpha=0.7, linewidth=1.2))
@@ -2703,23 +2704,23 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 fail_count = failures_data[i]
                 if fail_count > 0:
                     ax.text(x_positions[i], fail_count - label_offset * 0.5, f'{fail_count}',
-                           ha='center', va='top', fontsize=7, fontweight='bold',
+                           ha='center', va='top', fontsize=8, fontweight='bold',
                            color='#dc3545',
                            bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
                                    edgecolor='#dc3545', alpha=0.7, linewidth=1.2))
             
             # Format x-axis with adequate space for rotated labels
             ax.set_xticks(x_positions)
-            ax.set_xticklabels([d.strftime('%m-%d') for d in dates], rotation=45, ha='right')
+            ax.set_xticklabels([d.strftime('%m-%d') for d in dates], rotation=45, ha='right', fontsize=9)
             
             # Labels and title with increased padding to avoid overlap
-            ax.set_xlabel('Date (MM-DD)', fontsize=12, fontweight='bold', labelpad=20)
-            ax.set_ylabel('Test Count', fontsize=12, fontweight='bold')
+            ax.set_xlabel('Date (MM-DD)', fontsize=14, fontweight='bold', labelpad=20)
+            ax.set_ylabel('Test Count', fontsize=14, fontweight='bold')
             ax.set_title(f'{project} - Target Summary (Total/Pass/Fail/Test Enabled Trends)', 
-                        fontsize=14, fontweight='bold', pad=20)
+                        fontsize=16, fontweight='bold', pad=20)
             
             # Create legend
-            ax.legend(title='Test Results', loc='upper left', fontsize=10, framealpha=0.9)
+            ax.legend(title='Test Results', loc='upper left', fontsize=12, framealpha=0.9)
             ax.grid(True, alpha=0.3, axis='both', linestyle='--')
             
             # Set y-axis limits to ensure proper scaling and prevent compression
@@ -2739,7 +2740,7 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             
             # Add period info at top to avoid overlap with table
             period_text = f"Analysis Period: {start_date} to {end_date}"
-            fig.text(0.5, 0.96, period_text, ha='center', fontsize=9, style='italic')
+            fig.text(0.5, 0.96, period_text, ha='center', fontsize=11, style='italic')
             
             # Data table removed from PNG as per requirements (table alignment issues)
             # Table data is shown in console output instead
