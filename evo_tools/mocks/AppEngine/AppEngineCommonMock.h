@@ -495,6 +495,10 @@ public:
 #endif
     MOCK_METHOD(STATUS, FAVOURITES_CheckAndUpdateList, (), ());
     MOCK_METHOD(STATUS, FAVOURITES_GetServiceRefList, (USHORT userID, SERVICE_REF *srv_ref_list, ULONG *num_of_services), ());
+    
+    /* STORAGE API mocks */
+    MOCK_METHOD(int, STORAGE_GetGeneralSettings, (void* p), ());
+    MOCK_METHOD(int, STORAGE_GetSATCRIndexbyDeviceId, (uint8_t dev_id, uint8_t* idx), ());
 };
 
 #endif /* APPENGINE_MOCK_HEADER */

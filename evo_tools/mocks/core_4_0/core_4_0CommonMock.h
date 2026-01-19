@@ -241,8 +241,9 @@ public:
     MOCK_METHOD(STATUS, APIBouquetServiceRef,(UBYTE service_type, USHORT bouquet_id, USHORT service_number, SERVICE_REF *service_ref), ());
     MOCK_METHOD(GCA_STATUS, APICaCancelContentEnquiry,(const DVB_EVENT_REF* event_ref), ());
     MOCK_METHOD(GCA_STATUS, APICaChainCard,(), ());
-	MOCK_METHOD(GCA_STATUS, APICaContentEnquiry, (TAG xconnection, const DVB_EVENT_REF* event_ref, UBYTE* purchase_bundle), ());
+    MOCK_METHOD(GCA_STATUS, APICaContentEnquiry, (TAG xconnection, const DVB_EVENT_REF* event_ref, UBYTE* purchase_bundle), ());
     MOCK_METHOD(void, APICaControlClearModePermission, (CA_CONTROL_CLEAR_MODE_VIEWING state), ());
+    MOCK_METHOD(GCA_STATUS, APICaLanguageSetCurrent, (CA_ISO639 *ca_ird_language), ());
     MOCK_METHOD(STATUS, XCGetCoreConnection, (XCONNECTION xconnection, CORE_CONNECTION **pccon), ());
     MOCK_METHOD(XC_DECODER_CONSUMER *, XCGetDecoderConsumer, (CORE_CONNECTION), ());
     MOCK_METHOD(BOOLEAN, GetCurrentServiceId, (CORE_CONNECTION *, USHORT *), ());

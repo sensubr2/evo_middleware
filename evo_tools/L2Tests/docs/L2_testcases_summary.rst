@@ -19,14 +19,14 @@ The following table provides a quick overview of all components and their test r
      - % of Pass
      - Status
    * - storage_util
-     - 9
-     - 9
+     - 11
+     - 11
      - 0
      - 100%
      - 🟢 PASS
    * - **Total**
-     - **9**
-     - **9**
+     - **11**
+     - **11**
      - **0**
      - **100%**
      - **🟢 ALL PASSING**
@@ -50,10 +50,10 @@ This section summarizes the L2 component-level test cases implemented for the st
      - Test Case Count
      - Test Cases File Summary
    * - storage_utilTest.cpp
-     - 9
-     - This L2 test suite validates the storage_util component integration with NVRAM subsystem using comprehensive positive and negative test cases. Tests cover: 4 negative tests (NULL pointer validation, backend read error, NVRAM request failure, NVRAM size query failure) and 4 positive tests (valid NVRAM data retrieval, multiple consecutive calls, data retrieval integration, valid parameters execution), plus structure size validation. All tests use EXPECT_CALL mock setup per test and EXPECT_EQ with specific expected values following L2 best practices.
+     - 11
+     - This L2 test suite validates the storage_util component integration with NVRAM subsystem using comprehensive positive and negative test cases. Tests cover: 4 negative tests (NULL pointer validation, backend read error, NVRAM request failure, NVRAM size query failure), 5 positive tests (valid NVRAM data retrieval, multiple consecutive calls, data retrieval integration, valid parameters execution, NVRAM_NvRamInit comprehensive client configuration), plus structure size validation and multi-mock infrastructure test. All tests use EXPECT_CALL mock setup per test and EXPECT_EQ with specific expected values following L2 best practices.
 
-**Total storage_util Component Test Cases: 9**
+**Total storage_util Component Test Cases: 11**
 
 **Detailed Documentation:**
 

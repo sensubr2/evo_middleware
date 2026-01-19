@@ -1757,4 +1757,15 @@ STATUS FAVOURITES_GetServiceRefList(USHORT userID, SERVICE_REF *srv_ref_list, UL
     return (GetInstance<appEngineCommonMock>().FAVOURITES_GetServiceRefList(userID, srv_ref_list, num_of_services));
 }
 
+/* STORAGE API implementations */
+int STORAGE_GetGeneralSettings(void* p)
+{
+    return (GetInstance<appEngineCommonMock>().STORAGE_GetGeneralSettings(p));
+}
+
+int STORAGE_GetSATCRIndexbyDeviceId(uint8_t dev_id, uint8_t* idx)
+{
+    return (GetInstance<appEngineCommonMock>().STORAGE_GetSATCRIndexbyDeviceId(dev_id, idx));
+}
+
 }

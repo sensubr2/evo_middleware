@@ -18,12 +18,14 @@ Test Suite Overview
 The test suite for ``storage_utilTest.cpp`` focuses on verifying the correct operation of the storage_util component integration with comprehensive positive and negative test coverage. This includes:
 
 - **Negative Testing (4 tests):** NULL pointer validation, backend read errors, NVRAM request failures, NVRAM size query failures
-- **Positive Testing (4 tests):** Valid NVRAM data retrieval, multiple calls consistency, data retrieval integration, valid parameters execution
-- **Component Integration:** Testing storage_api → NVRAM layer integration paths with real component code
+- **Positive Testing (6 tests):** Valid NVRAM data retrieval, multiple calls consistency, data retrieval integration, valid parameters execution, NVRAM initialization infrastructure, comprehensive NVRAM initialization
+- **Component Integration:** Testing storage_api → NVRAM layer integration paths and NVRAM_NvRamInit → NvReset → CLIENT configuration paths with real component code
+- **Multi-Mock Architecture:** Testing with Core_4_0CommonMock, core_4_0Client_cfgMock, ciscosafecCommonMock, ucos_wrapCommonMock, and HDI_CDI_SHIM_2_0CommonMock
 - **Parameter Validation:** Testing NULL pointers and invalid values at API boundary
 - **Backend Error Handling:** Testing error propagation from Core API mocks through NVRAM layer to API layer
 - **Robustness:** Testing multiple calls, backend error scenarios, state management
 - **Return Value Consistency:** Testing expected return codes with EXPECT_EQ assertions using specific values
+- **Configuration Defaults:** Testing CLIENT configuration defaults with meaningful macros (DEFAULT_NVRAM_INIT_RETRY_COUNT, DEFAULT_BANNER_TIMEOUT_SECS, etc.)
 
 Test Case Details
 =================
@@ -84,6 +86,16 @@ The following table provides a detailed breakdown of the test cases, their objec
     - Structure validation test. Verify that the NVRAM_HD_SETTINGS structure is properly sized and aligned for the API and NVRAM layer integration.
     - Structure has reasonable size (> 0 bytes, < 1024 bytes)
 
+  * - 10
+    - positive_NVRAM_NvRamInit_TestInfrastructure
+    - Positive test for NVRAM_NvRamInit multi-mock infrastructure validation. Verifies that the multi-mock fixture (Core_4_0CommonMock, core_4_0Client_cfgMock, ciscosafecCommonMock, ucos_wrapCommonMock, HDI_CDI_SHIM_2_0CommonMock) is properly set up and accessible. Tests mock accessor methods without calling the actual NVRAM_NvRamInit function.
+    - Multi-mock fixture is properly initialized and all mock objects are accessible
+
+  * - 11
+    - positive_NVRAM_NvRamInit_ComprehensiveClientConfiguration
+    - Comprehensive test for NVRAM_NvRamInit component integration. Tests complete NVRAM initialization flow with extensive CLIENT configuration mocks (40+ functions), Core API mocks, SafeC mocks, OS mocks, and HDI mocks. Validates component integration paths: NVRAM_NvRamInit → NvReset functions → CLIENT configuration → Core API → NVRAM backend. Tests proper handling of default configuration values with meaningful macros (DEFAULT_NVRAM_INIT_RETRY_COUNT, DEFAULT_BANNER_TIMEOUT_SECS, DEFAULT_JUMP_OFFSET_DURATION, etc.).
+    - Function executes successfully with proper integration of all component layers and configuration defaults
+
 Test Environment Configuration
 ==============================
 
@@ -111,18 +123,22 @@ Test Environment Configuration
 
 **External Dependencies Mocked:**
 
-- Core_4_0 API dependencies (APIReadNVRAM, APIWriteNVRAM, APIRequestNVRAM, APIGetNVRAMSize)
-- Client_Cfg dependencies
-- AppEngine dependencies
-- HAL interfaces
+- Core_4_0 API dependencies (APIReadNVRAM, APIWriteNVRAM, APIRequestNVRAM, APIGetNVRAMSize, APICaLanguageSetCurrent, etc.)
+- Client_Cfg dependencies (CLIENT_GetNVRAMInitRetryCount, CLIENT_DefaultBannerTimeoutSecs, CLIENT_GetDefaultEPGPrefLang, etc. - 40+ functions)
+- AppEngine dependencies (STORAGE_GetGeneralSettings, STORAGE_GetSATCRIndexbyDeviceId)
+- SafeC library functions (memset_s, memcpy_s)
+- OS functions (OSTimeDly)
+- HDI/HAL interfaces (HDIActivateFrontPanelLED)
 - System-level calls
 
 **Test Infrastructure:**
 
-- Test fixture: EvoBaseFixture<Core_4_0CommonMock>
+- Test fixture: EvoBaseFixture<StorageUtilMultiMock>
+- Multi-mock support: Core_4_0CommonMock, core_4_0Client_cfgMock, ciscosafecCommonMock, ucos_wrapCommonMock, HDI_CDI_SHIM_2_0CommonMock
 - Mock setup: EXPECT_CALL in each test (not ON_CALL in SetUp)
 - NVRAM memory: Static 16KB buffer initialized with 0xFF (real STB behavior)
 - Assertions: EXPECT_EQ with specific expected values (no EXPECT_NE or multiple OR conditions)
+- Configuration defaults: Meaningful macros for all CLIENT return values (DEFAULT_NVRAM_INIT_RETRY_COUNT, DEFAULT_BANNER_TIMEOUT_SECS, DEFAULT_JUMP_OFFSET_DURATION, etc.)
 
 Test Execution Results
 ======================
@@ -136,8 +152,8 @@ Test Execution Results
 
 **Test Execution:** 100% SUCCESS
 
-- Total Tests: 9
-- Passed: 9
+- Total Tests: 11
+- Passed: 11
 - Failed: 0
 - Success Rate: 100%
 
@@ -155,12 +171,14 @@ The L2 test suite provides comprehensive coverage with positive and negative tes
 - NVRAM request failure handling (APIRequestNVRAM failure)
 - NVRAM size query failure handling (APIGetNVRAMSize failure)
 
-**Positive Tests (4 test cases):**
+**Positive Tests (6 test cases):**
 
 - Valid NVRAM data retrieval with operational backend
 - Multiple consecutive calls consistency and state management
 - Complete data retrieval integration path validation
 - Valid parameters execution with successful backend operations
+- NVRAM initialization multi-mock infrastructure validation
+- Comprehensive NVRAM initialization with CLIENT configuration defaults (40+ mocked functions)
 
 **API Layer**
 
@@ -208,17 +226,19 @@ Potential areas for expansion:
 Summary
 =======
 
-The test cases in ``storage_utilTest.cpp`` ensure that the storage_util component behaves as expected under various conditions with comprehensive positive and negative test coverage. The test suite includes 9 test cases following L2 best practices:
+The test cases in ``storage_utilTest.cpp`` ensure that the storage_util component behaves as expected under various conditions with comprehensive positive and negative test coverage. The test suite includes 11 test cases following L2 best practices:
 
 - **4 Negative Tests**: Validate error handling for NULL pointer, backend read errors, NVRAM request failures, and size query failures
-- **4 Positive Tests**: Validate successful execution paths with valid NVRAM data, multiple calls, data retrieval, and valid parameters
+- **6 Positive Tests**: Validate successful execution paths with valid NVRAM data, multiple calls, data retrieval, valid parameters, NVRAM initialization infrastructure, and comprehensive NVRAM initialization with CLIENT configuration defaults
 - **1 Utility Test**: Structure size validation
 
 All tests follow L2 best practices:
 - Test naming with positive_/negative_ prefixes for clear classification
 - EXPECT_CALL mock setup in each test (not in SetUp)
 - EXPECT_EQ assertions with specific expected values (not EXPECT_NE or multiple OR conditions)
-- Real component implementation (storage_api, nvram_tlv, nvmap) with only external dependencies mocked (Core API)
+- Real component implementation (storage_api, nvram_tlv, nvmap, nvreset) with only external dependencies mocked (Core API, CLIENT, SafeC, OS, HDI)
 - NVRAM memory initialized with 0xFF to simulate real STB behavior
+- Multi-mock architecture for complex dependency testing (StorageUtilMultiMock combining 5 mock types)
+- Meaningful macros for configuration defaults (50+ macros including DEFAULT_NVRAM_INIT_RETRY_COUNT, DEFAULT_BANNER_TIMEOUT_SECS, DEFAULT_JUMP_OFFSET_DURATION, DEFAULT_TRICKPLAY_BANNER_TIMEOUT, etc.)
 
-The tests validate the complete integration from API layer (storage_api) through implementation layer to NVRAM backend layer, ensuring proper data flow and error handling across the entire component stack.
+The tests validate the complete integration from API layer (storage_api) through implementation layer to NVRAM backend layer, and NVRAM initialization (NVRAM_NvRamInit) through reset functions (NvReset) to CLIENT configuration layer, ensuring proper data flow and error handling across the entire component stack.

@@ -2148,4 +2148,35 @@ STATUS CLIENT_GetDefaultBTAdapterFriendlyName(UBYTE *friendly_name)
     return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetDefaultBTAdapterFriendlyName(friendly_name));
 }
 
+/* Additional CLIENT configuration functions */
+UBYTE CLIENT_EnableNonStdTablePID(void)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_EnableNonStdTablePID());
+}
+
+UBYTE CLIENT_GetCountryCodeFromBouquetID(USHORT bouquet_id)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetCountryCodeFromBouquetID(bouquet_id));
+}
+
+USHORT CLIENT_GetDefaultCardBouquetID(void)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetDefaultCardBouquetID());
+}
+
+int CLIENT_GetMaxTablePidInfo(void* p)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetMaxTablePidInfo(p));
+}
+
+int CLIENT_GetTablePidData(int idx, void* p)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetTablePidData(idx, p));
+}
+
+UBYTE CLIENT_EnableWifiDeviceOnBootUp(void)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_EnableWifiDeviceOnBootUp());
+}
+
 } // extern "C"

@@ -573,6 +573,14 @@ public:
 	MOCK_METHOD(UBYTE, CLIENT_GetDefaultAdultFiteringSetting, (), ());
 	MOCK_METHOD(BOOLEAN, CLIENT_GetDefaultBTAutoConnectStatus, (), ());
 	MOCK_METHOD(STATUS, CLIENT_GetDefaultBTAdapterFriendlyName, (UBYTE *friendly_name), ());
+	
+	/* Additional CLIENT configuration functions */
+	MOCK_METHOD(UBYTE, CLIENT_EnableNonStdTablePID, (), ());
+	MOCK_METHOD(UBYTE, CLIENT_GetCountryCodeFromBouquetID, (USHORT bouquet_id), ());
+	MOCK_METHOD(USHORT, CLIENT_GetDefaultCardBouquetID, (), ());
+	MOCK_METHOD(int, CLIENT_GetMaxTablePidInfo, (void* p), ());
+	MOCK_METHOD(int, CLIENT_GetTablePidData, (int idx, void* p), ());
+	MOCK_METHOD(UBYTE, CLIENT_EnableWifiDeviceOnBootUp, (), ());
 };
 
 #endif /* CLIENT_CFG_MOCK_HEADER */

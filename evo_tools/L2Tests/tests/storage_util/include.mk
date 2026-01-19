@@ -45,6 +45,9 @@
         ${INC_FILE_OFFSET}/evo_middleware/security/casm/internal/inc
 	${MOCK_FILE_OFFSET}/storage_util/
 	${MOCK_FILE_OFFSET}/core_4_0/
+	${MOCK_FILE_OFFSET}/ciscosafec/
+	${MOCK_FILE_OFFSET}/ucos_wrap/
+	${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/
         ${MOCK_FILE_OFFSET}
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
 	${EMPTY_HEADERS_INC_OFFSET}/storage_util/

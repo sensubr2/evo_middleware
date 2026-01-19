@@ -127,6 +127,7 @@ errno_t memset_s(void *dest, rsize_t dmax, int ch, rsize_t count);
 
     set(TEST_FILES
 	    storage_utilTest.cpp
+	    global_vars.cpp
        )
 
     include(src.mk)
@@ -136,7 +137,11 @@ errno_t memset_s(void *dest, rsize_t dmax, int ch, rsize_t count);
 	    # storage_util source files are compiled directly (see src.mk)
 	    ${MOCK_FILE_OFFSET}/core_4_0/core_4_0CommonMock.cpp
 		${MOCK_FILE_OFFSET}/core_4_0/Client_CfgCommonMock.cpp
-		${MOCK_FILE_OFFSET}/AppEngine/AppEngineClientdefMock.cpp
+		${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecCommonMock.cpp
+		${MOCK_FILE_OFFSET}/ucos_wrap/ucos_wrapCommonMock.cpp
+		${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/HDI_CDI_SHIM_2_0CommonMock.cpp
+		# Note: AppEngineCommonMock has heavy dependencies (natdata.h, etc.) and cannot be included
+		# STORAGE functions are provided as simple stubs in global_vars.cpp
 		#${MOCK_FILE_OFFSET}/casm/casmCommonMock.cpp
        )
 

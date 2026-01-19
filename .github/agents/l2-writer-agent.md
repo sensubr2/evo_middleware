@@ -314,6 +314,18 @@ Generate test documentation that:
 - Documents component integration paths and coverage
 - Updates the central L2_testcases_summary.rst file
 - Helps developers and reviewers understand component test coverage
+- **AUTOMATICALLY updates component-specific .rst documentation whenever test cases are modified** (test names, descriptions, counts, etc.)
+
+**Critical Rule: Automatic Documentation Updates**
+- **ALWAYS** update the corresponding component .rst file (`evo_tools/L2Tests/tests/<component>/docs/<component>_testcases_summary.rst`) when:
+  - Test case names are changed or renamed
+  - New test cases are added
+  - Test case descriptions are modified
+  - Test counts change
+  - Test purposes or expected results are updated
+- This update must happen **automatically** as part of any test modification commit
+- Do NOT wait for explicit requests to update documentation
+- Documentation must stay synchronized with test code at all times
 
 ## Documentation Workflow Structure
 
