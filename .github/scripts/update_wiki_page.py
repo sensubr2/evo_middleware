@@ -144,19 +144,69 @@ def update_main_wiki_page(report_date, run_id, child_page):
         child_page: Filename of the child page
     """
     WIKI_PAGE = "evo_mw-matrics-L3.md"
+    SUMMARY_MARKER = "<!-- AUTO-GENERATED WEEKLY SUMMARY - DO NOT EDIT BELOW THIS LINE -->"
     SECTION_MARKER = "<!-- AUTO-GENERATED DAILY RUNS - DO NOT EDIT BELOW THIS LINE -->"
     RUN_TIME = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
     
-    # Initialize the wiki page if it doesn't exist or doesn't have the marker
+    # Initialize the wiki page if it doesn't exist
     if not os.path.exists(WIKI_PAGE):
-        print(f"⚠️ Wiki page {WIKI_PAGE} does not exist")
-        return False
+        print(f"Creating new wiki page: {WIKI_PAGE}")
+        # Create a new wiki page with the proper structure
+        content = f'''# evo_mw matrics L3
+
+This page tracks L3 test metrics and provides links to daily test run results.
+
+## Overview
+
+This page provides:
+- **Weekly Test Increment Summary**: Track test count growth across projects (Tataplay, Bein, Bein-c, Airtel)
+- **Daily Test Run Links**: Access detailed results for each day's test execution
+
+---
+
+{SUMMARY_MARKER}
+
+---
+
+## 📅 Daily Test Run Results
+
+Daily test results are organized as child pages. Click on a date below to view detailed results for that day.
+
+{SECTION_MARKER}
+
+'''
+        with open(WIKI_PAGE, 'w') as f:
+            f.write(content)
     
     with open(WIKI_PAGE, 'r') as f:
         content = f.read()
     
+    # Ensure markers exist in correct order
+    if SUMMARY_MARKER not in content:
+        # Add summary marker before daily runs section
+        if SECTION_MARKER in content:
+            parts = content.split(SECTION_MARKER, 1)
+            new_section = (
+                f'\n{SUMMARY_MARKER}\n\n---\n\n'
+                f'## 📅 Daily Test Run Results\n\n'
+                f'Daily test results are organized as child pages. '
+                f'Click on a date below to view detailed results for that day.\n\n'
+                f'{SECTION_MARKER}'
+            )
+            content = parts[0] + new_section + parts[1]
+        else:
+            # Add both markers
+            new_section = (
+                f'\n\n---\n\n{SUMMARY_MARKER}\n\n---\n\n'
+                f'## 📅 Daily Test Run Results\n\n'
+                f'Daily test results are organized as child pages. '
+                f'Click on a date below to view detailed results for that day.\n\n'
+                f'{SECTION_MARKER}\n\n'
+            )
+            content += new_section
+    
     if SECTION_MARKER not in content:
-        print("Initializing wiki page with auto-update section...")
+        print("Initializing wiki page with daily runs section...")
         content += '\n\n---\n\n'
         content += '## 📅 Daily Test Run Results\n\n'
         content += 'Daily test results are now organized as child pages. Click on a date below to view detailed results.\n\n'

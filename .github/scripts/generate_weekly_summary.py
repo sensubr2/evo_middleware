@@ -7,9 +7,18 @@ This script creates summary tables showing test count increments on a weekly bas
 import os
 import json
 import sys
+import glob
 from datetime import datetime, timezone, timedelta
 from typing import Dict, List, Tuple, Optional
 from collections import defaultdict
+
+# Try to import pandas for CSV processing
+try:
+    import pandas as pd
+    PANDAS_AVAILABLE = True
+except ImportError:
+    PANDAS_AVAILABLE = False
+    print("⚠️ pandas not available, test results will not be loaded")
 
 # Constants
 SANITY_COUNT = 277
@@ -39,6 +48,68 @@ def load_test_enablement_data(nfs_path: str) -> Optional[Dict]:
             return json.load(f)
     except Exception as e:
         print(f"❌ Error loading test enablement stats: {e}")
+        return None
+
+def load_test_results_data(nfs_path: str) -> Optional[Dict]:
+    """
+    Load test results (pass/fail) from CSV files.
+    
+    Returns:
+        Dict with structure: {
+            'Tataplay': {'passed': X, 'failed': Y, 'total': Z},
+            'Bein': {...},
+            ...
+        }
+    """
+    if not PANDAS_AVAILABLE:
+        print("⚠️ pandas not available, cannot load test results")
+        return None
+    
+    csv_dir = os.path.join(nfs_path, "summaries", "csv_summaries")
+    if not os.path.exists(csv_dir):
+        print(f"⚠️ CSV summaries directory not found: {csv_dir}")
+        return None
+    
+    try:
+        # Find all CSV files
+        csv_files = glob.glob(os.path.join(csv_dir, "*.csv"))
+        if not csv_files:
+            print(f"⚠️ No CSV files found in {csv_dir}")
+            return None
+        
+        project_results = {}
+        
+        for csv_file in csv_files:
+            try:
+                df = pd.read_csv(csv_file)
+                
+                # Check if required columns exist
+                if 'Project' not in df.columns or 'Passed' not in df.columns or 'Failed' not in df.columns:
+                    continue
+                
+                # Aggregate by project
+                for project in df['Project'].unique():
+                    project_df = df[df['Project'] == project]
+                    
+                    passed = int(project_df['Passed'].sum())
+                    failed = int(project_df['Failed'].sum())
+                    total = int(project_df['Total'].sum()) if 'Total' in project_df.columns else passed + failed
+                    
+                    if project not in project_results:
+                        project_results[project] = {'passed': 0, 'failed': 0, 'total': 0}
+                    
+                    project_results[project]['passed'] += passed
+                    project_results[project]['failed'] += failed
+                    project_results[project]['total'] += total
+            
+            except Exception as e:
+                print(f"⚠️ Error reading CSV file {csv_file}: {e}")
+                continue
+        
+        return project_results if project_results else None
+    
+    except Exception as e:
+        print(f"❌ Error loading test results: {e}")
         return None
 
 def load_historical_data(wiki_dir: str) -> Dict[str, Dict[str, Dict[str, int]]]:
@@ -105,7 +176,7 @@ def calculate_coverage_percentage(enabled: int, sanity_count: int) -> float:
     # Coverage is the percentage of sanity requirement met by enabled tests
     return min(100.0, (enabled / sanity_count) * 100)
 
-def generate_project_summary_table(stats: Dict, report_date: str, historical_data: Dict) -> str:
+def generate_project_summary_table(stats: Dict, report_date: str, historical_data: Dict, test_results: Optional[Dict] = None) -> str:
     """
     Generate Table 1: Project-level test increment summary.
     
@@ -121,50 +192,58 @@ def generate_project_summary_table(stats: Dict, report_date: str, historical_dat
     prev_week_date = (datetime.strptime(week_start, '%Y-%m-%d') - timedelta(days=7)).strftime('%Y-%m-%d')
     prev_week_data = historical_data.get('weekly', {}).get(prev_week_date, {})
     
-    table = f'''## 📈 Project Test Increment Summary - {month_year}
+    table = f'''## 📈 L3 Metrics Summary - {month_year}
 
 **Week Starting:** {week_start}  
 **Report Date:** {report_date}
 
-| Project | Enabled Tests | Targets | Increment (Week) | Sanity Target | Coverage % | Can Automate | Auto Coverage % |
-|---------|--------------|---------|------------------|---------------|------------|--------------|----------------|
+| Project | Sanity Target | Can Automate | Enabled Tests | Targets | Pass | Fail | Total Executed | Pass % |
+|---------|--------------|--------------|---------------|---------|------|------|----------------|--------|
 '''
     
     # Project order
     projects = ['Tataplay', 'Bein', 'Airtel', 'Bein-c']
     
     for project in projects:
+        # Get enabled tests count
+        enabled = 0
+        targets = 0
         if project in current_week_data:
             data = current_week_data[project]
             enabled = data.get('enabled', 0)
             targets = data.get('total_targets', 0)
-            
-            # Calculate increment from previous week
-            increment = 0
-            if project in prev_week_data:
-                prev_enabled = prev_week_data[project].get('enabled', 0)
-                increment = enabled - prev_enabled
-            
-            # Calculate coverage percentages
-            sanity_coverage = calculate_coverage_percentage(enabled, SANITY_COUNT)
-            auto_coverage = calculate_coverage_percentage(enabled, CAN_AUTOMATE)
-            
-            increment_str = f"+{increment}" if increment > 0 else str(increment) if increment < 0 else "0"
-            
-            table += f"| {project} | {enabled} | {targets} | {increment_str} | {SANITY_COUNT} | {sanity_coverage:.1f}% | {CAN_AUTOMATE} | {auto_coverage:.1f}% |\n"
-        else:
-            # No data available for this project
-            table += f"| {project} | - | - | - | {SANITY_COUNT} | - | {CAN_AUTOMATE} | - |\n"
+        
+        # Get pass/fail counts from test results
+        passed = 0
+        failed = 0
+        total_executed = 0
+        pass_pct = 0
+        
+        if test_results and project in test_results:
+            passed = test_results[project].get('passed', 0)
+            failed = test_results[project].get('failed', 0)
+            total_executed = test_results[project].get('total', passed + failed)
+            if total_executed > 0:
+                pass_pct = round((passed / total_executed) * 100, 1)
+        
+        # Format values
+        enabled_str = str(enabled) if enabled > 0 else "-"
+        targets_str = str(targets) if targets > 0 else "-"
+        passed_str = str(passed) if passed > 0 else "-"
+        failed_str = str(failed) if failed > 0 else "-"
+        total_str = str(total_executed) if total_executed > 0 else "-"
+        pass_pct_str = f"{pass_pct}%" if total_executed > 0 else "-"
+        
+        table += f"| {project} | {SANITY_COUNT} | {CAN_AUTOMATE} | {enabled_str} | {targets_str} | {passed_str} | {failed_str} | {total_str} | {pass_pct_str} |\n"
     
     table += '\n'
     table += f'**Legend:**\n'
-    table += f'- **Enabled Tests**: Number of tests currently enabled for the project\n'
-    table += f'- **Targets**: Number of targets in the project\n'
-    table += f'- **Increment**: Change in enabled tests from previous week\n'
     table += f'- **Sanity Target**: Required sanity test count per target ({SANITY_COUNT})\n'
-    table += f'- **Coverage %**: Percentage of sanity requirement met\n'
     table += f'- **Can Automate**: Maximum automatable tests ({CAN_AUTOMATE})\n'
-    table += f'- **Auto Coverage %**: Percentage of automation target met\n\n'
+    table += f'- **Enabled Tests**: Number of tests currently enabled across all targets in the project\n'
+    table += f'- **Targets**: Number of targets in the project\n'
+    table += f'- **Pass/Fail/Total Executed**: Test execution results from latest run\n'
+    table += f'- **Pass %**: Percentage of tests that passed in latest run\n\n'
     
     return table
 
@@ -280,6 +359,11 @@ def generate_weekly_summary_tables(nfs_path: str, wiki_dir: str, report_date: st
     if not stats:
         return "⚠️ Unable to generate weekly summary tables - test enablement data not available.\n\n"
     
+    # Load test results (pass/fail)
+    test_results = load_test_results_data(nfs_path)
+    if not test_results:
+        print("⚠️ Test results data not available, will show only enablement metrics")
+    
     # Load historical data
     historical_data = load_historical_data(wiki_dir)
     
@@ -291,7 +375,7 @@ def generate_weekly_summary_tables(nfs_path: str, wiki_dir: str, report_date: st
     
     # Generate tables
     output = "---\n\n"
-    output += generate_project_summary_table(stats, report_date, historical_data)
+    output += generate_project_summary_table(stats, report_date, historical_data, test_results)
     output += generate_target_level_tables(stats, report_date, historical_data)
     
     return output
