@@ -68,6 +68,12 @@ TABLE_FONT_SIZE = 8  # Default/recommended font size for table text (tables may 
 # Chart color constants
 COLOR_PINK = '#e91e63'  # Pink color for expected test enablement line in Sanity Test Matrix
 
+# Chart scaling and label positioning constants
+MIN_Y_RANGE_THRESHOLD = 20  # Minimum y-axis range threshold for detecting compressed data
+MIN_PADDING = 20  # Minimum padding in units when expanding compressed y-axis
+PADDING_PERCENTAGE = 0.2  # Padding percentage (20%) of max value for y-axis expansion
+LABEL_OFFSET_PERCENTAGE = 0.05  # Label offset percentage (5%) for creating gap between labels and lines
+
 # Sanity test requirements (constant values for reference)
 SANITY_TOTAL_REQUIREMENT = 277  # Required number of sanity tests per target
 CAN_AUTOMATE_REQUIREMENT = 157  # Required number of automatable tests per target
@@ -2716,6 +2722,21 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             ax.legend(title='Test Results', loc='upper left', fontsize=10, framealpha=0.9)
             ax.grid(True, alpha=0.3, axis='both', linestyle='--')
             
+            # Set y-axis limits to ensure proper scaling and prevent compression
+            # This prevents the chart from being too compressed when data values are close together
+            if all_values:
+                min_val = min(all_values)
+                max_val = max(all_values)
+                # Ensure reasonable range even when data is clustered
+                y_range_val = max_val - min_val
+                if y_range_val < MIN_Y_RANGE_THRESHOLD:  # If range is too small, expand it
+                    # Add padding to show data clearly
+                    padding = max(MIN_PADDING, max_val * PADDING_PERCENTAGE)
+                    ax.set_ylim(max(0, min_val - padding), max_val + padding)
+                else:
+                    # Normal case: add 15% margin above and start from 0
+                    ax.set_ylim(0, max_val * 1.15)
+            
             # Add period info at top to avoid overlap with table
             period_text = f"Analysis Period: {start_date} to {end_date}"
             fig.text(0.5, 0.96, period_text, ha='center', fontsize=9, style='italic')
@@ -3118,10 +3139,15 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             # Increase y-axis tick label font size
             ax.tick_params(axis='y', labelsize=11)
             
+            # Calculate label offset to create clear gap between numbers and lines
+            # Use a percentage of the y-axis range to make offset proportional to data scale
+            label_offset = max_value * LABEL_OFFSET_PERCENTAGE
+            
             # Add data labels with bold font for Tests Enabled (green line - actual executed)
+            # Labels are placed ABOVE the line with clear gap
             for i, (xi, yi) in enumerate(zip(x, tests_enabled)):
                 if yi > 0:  # Only show labels for targets with data
-                    ax.text(xi, yi, str(yi), 
+                    ax.text(xi, yi + label_offset, str(yi), 
                            fontsize=10, fontweight='bold', 
                            ha='center', va='bottom',
                            color='#1e7e34',  # Darker green for better visibility
@@ -3131,9 +3157,10 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                                    alpha=0.8))
             
             # Add data labels for Expected Tests Enabled (pink line - from codebase config)
+            # Labels are placed BELOW the line with clear gap
             for i, (xi, yi) in enumerate(zip(x, expected_tests_enabled)):
                 if yi > 0:  # Only show labels for targets with expected data
-                    ax.text(xi, yi, str(yi), 
+                    ax.text(xi, yi - label_offset, str(yi), 
                            fontsize=10, fontweight='bold', 
                            ha='center', va='top',
                            color='#880e4f',  # Darker pink for better visibility
@@ -3143,8 +3170,9 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                                    alpha=0.8))
             
             # Add data labels with bold font for Failed Count (red dots)
+            # Labels are placed ABOVE the dots with clear gap
             for xi, yi in zip(failed_x, failed_y):
-                ax.text(xi, yi, str(yi), 
+                ax.text(xi, yi + label_offset, str(yi), 
                        fontsize=11, fontweight='bold', 
                        ha='center', va='bottom',
                        color='#a71d2a',  # Darker red for better visibility
