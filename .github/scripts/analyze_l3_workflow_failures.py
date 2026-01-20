@@ -41,8 +41,20 @@ from datetime import timezone
 
 import requests
 
+# Standard library imports for data handling
+import json
+from pathlib import Path
+
 # Import shared L3 CSV utilities
 from l3_csv_utils import parse_build_status, safe_int, is_build_failed
+
+# Try to import xml.etree.ElementTree for XML parsing
+try:
+    import xml.etree.ElementTree as ET
+    XML_AVAILABLE = True
+except ImportError:
+    XML_AVAILABLE = False
+    print("Warning: xml.etree.ElementTree not available for XML parsing", file=sys.stderr)
 
 # Try to import matplotlib for graph generation
 try:
@@ -92,6 +104,86 @@ VSTB_TARGET_NAMES = [
     # Airtel vSTB (1 target - Kaon 7325 only)
     "bizkb1_v",   # vSTB_Kaon_7325
 ]
+
+
+def parse_config_xml_for_enabled_tests(config_link_file: str, base_config_path: str) -> int:
+    """
+    Parse a main configuration XML file (e.g., Master_RUN_LINK.xml or DAILY_RUN_Link.xml)
+    to extract and count all enabled tests from TestRuns XML files.
+    
+    This function:
+    1. Parses all <link> entries from the main configuration XML
+    2. For each link with enable="true" that references config/TestRuns/*.xml:
+       - Opens the referenced XML file
+       - Counts enabled testcases (enable="true") within enabled suites (enable="true")
+    
+    Args:
+        config_link_file: Path to the main configuration XML file (e.g., Master_RUN_LINK.xml)
+        base_config_path: Base path to resolve relative config file paths 
+                         (e.g., /path/to/evo_tools/droid/application/java/bin/asset/)
+    
+    Returns:
+        Total count of enabled tests across all enabled TestRuns XML files
+    """
+    if not XML_AVAILABLE:
+        return 0
+    
+    if not os.path.exists(config_link_file):
+        print(f"Warning: Config link file not found: {config_link_file}", file=sys.stderr)
+        return 0
+    
+    total_enabled_tests = 0
+    
+    try:
+        # Parse the main config link file
+        tree = ET.parse(config_link_file)
+        root = tree.getroot()
+        
+        # Find all <link> elements with enable="true" and name containing "config/TestRuns"
+        for link in root.findall('.//link'):
+            link_name = link.get('name', '')
+            link_enabled = link.get('enable', 'false').lower() == 'true'
+            
+            # Only process enabled links that reference TestRuns
+            if link_enabled and 'config/TestRuns' in link_name:
+                # Construct full path to the test XML file
+                test_xml_path = os.path.join(base_config_path, link_name)
+                
+                if not os.path.exists(test_xml_path):
+                    print(f"  Warning: TestRun XML not found: {test_xml_path}", file=sys.stderr)
+                    continue
+                
+                # Parse the test XML file to count enabled tests
+                try:
+                    test_tree = ET.parse(test_xml_path)
+                    test_root = test_tree.getroot()
+                    
+                    # Count enabled tests in this file
+                    file_test_count = 0
+                    
+                    # Find all enabled test cases within enabled suites
+                    for suite in test_root.findall('.//suite'):
+                        suite_enabled = suite.get('enable', 'false').lower() == 'true'
+                        
+                        if suite_enabled:
+                            # Use './testcase' to find only direct children, not nested testcases
+                            for testcase in suite.findall('./testcase'):
+                                testcase_enabled = testcase.get('enable', 'false').lower() == 'true'
+                                if testcase_enabled:
+                                    file_test_count += 1
+                    
+                    if file_test_count > 0:
+                        total_enabled_tests += file_test_count
+                        print(f"  Parsed {os.path.basename(test_xml_path)}: found {file_test_count} enabled tests", file=sys.stderr)
+                    
+                except Exception as e:
+                    print(f"  Warning: Failed to parse {test_xml_path}: {e}", file=sys.stderr)
+        
+        return total_enabled_tests
+        
+    except Exception as e:
+        print(f"Warning: Failed to parse config link file {config_link_file}: {e}", file=sys.stderr)
+        return 0
 
 
 def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days: int = 10, branch: Optional[str] = None) -> Tuple[List[Dict], str, str]:
@@ -2976,10 +3068,9 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                                  test_enablement_stats: Optional[Dict] = None) -> Optional[str]:
     """
     Generate line graphs showing:
-    - Total (277) as blue line (constant reference)
-    - Total Enabled from configuration (dynamic per target from DAILY_RUN_Link.xml) as purple dashed line
-    - Can_automate (157) as yellow line (reference)
-    - Tests enabled (actual executed) as green line
+    - Total Possible (277) as yellow horizontal line (constant reference for all targets)
+    - Total Enabled from configuration (dynamic per target parsed from DAILY_RUN_Link.xml) as blue horizontal line
+    - Tests Executed (actual from L3 runs) as green line
     - Failed test count as red dots
     Creates separate charts for each project.
     
@@ -3050,7 +3141,6 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             # Prepare data arrays
             sanity_total_values = [SANITY_TOTAL] * len(target_names)  # Total available tests (277) - constant
             enabled_config_values = []  # Enabled tests from config - varies per target
-            can_automate_values = [CAN_AUTOMATE_TOTAL] * len(target_names)
             tests_enabled = []  # Actual tests executed from L3 runs (green line)
             failed_counts = []
             
@@ -3089,23 +3179,20 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                     failed_counts.append(0)
                     print(f"  No L3 run data for {target_name}", file=sys.stderr)
             
-            # Plot Total (277) as blue line - constant reference
-            ax.plot(x, sanity_total_values, color='#0066cc', linewidth=3.5, marker='o', 
-                   markersize=8, label='Total (277)', zorder=3)
+            # Plot Total (277) as yellow horizontal line - constant reference for total possible tests
+            ax.plot(x, sanity_total_values, color='#ffc107', linewidth=3.5, marker='o', 
+                   markersize=8, label='Total Possible (277)', zorder=3)
             
-            # Plot Total Enabled (from configuration) as purple line - varies per target
+            # Plot Total Enabled (from configuration) as blue horizontal line - varies per target
+            # This is the dynamic count parsed from XML configuration files
             # Only plot if we have data from test_enablement_stats
             if any(count > 0 for count in enabled_config_values):
-                ax.plot(x, enabled_config_values, color='#9c27b0', linewidth=3.5, marker='D', 
-                       markersize=8, label='Total Enabled (Config)', zorder=3, linestyle='--')
-            
-            # Plot Can_automate (157) as yellow line
-            ax.plot(x, can_automate_values, color='#ffc107', linewidth=3.5, marker='^', 
-                   markersize=8, label='Can_automate (157)', zorder=3)
+                ax.plot(x, enabled_config_values, color='#0066cc', linewidth=3.5, marker='D', 
+                       markersize=8, label='Total Enabled (Config)', zorder=3, linestyle='-')
             
             # Plot Tests Enabled (actual from L3 runs) as green line
             ax.plot(x, tests_enabled, color='#28a745', linewidth=3.5, marker='s', 
-                   markersize=8, label='Tests Enabled (Executed)', zorder=4)
+                   markersize=8, label='Tests Executed', zorder=4)
             
             # Plot Failed count as red dots (larger size) - only for targets with test runs
             failed_x = []
@@ -3130,9 +3217,9 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             ax.grid(True, alpha=0.3, linestyle='--', linewidth=0.5)
             
             # Set y-axis to start from 0 and have some margin at top
-            max_value = max(max(sanity_values), max(tests_enabled) if tests_enabled else 0)
-            if expected_tests_enabled:
-                max_value = max(max_value, max(expected_tests_enabled))
+            max_value = max(max(sanity_total_values), max(tests_enabled) if tests_enabled else 0)
+            if enabled_config_values and any(count > 0 for count in enabled_config_values):
+                max_value = max(max_value, max(enabled_config_values))
             if failed_counts:
                 max_value = max(max_value, max(failed_counts))
             ax.set_ylim(0, max_value * 1.15)
@@ -3450,43 +3537,102 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         if project_daily_passes or project_daily_failures:
             report_lines.append("### 📊 Sanity Test Matrix")
             report_lines.append("")
-            report_lines.append("**Total (277):** The total number of sanity tests available across all targets (constant reference).")
+            report_lines.append("**Total Possible (277):** The total number of sanity tests available across all targets (constant reference - yellow line).")
             report_lines.append("")
-            report_lines.append("**Total Enabled (Config):** Each target has a specific number of tests enabled in its DAILY_RUN_Link.xml configuration. This count is read dynamically from the test configuration files in `evo_tools/droid/application/java/bin/asset/config/TestRuns/` and varies per target.")
+            report_lines.append("**Total Enabled (Config):** Each target has a specific number of tests enabled in its configuration. This count is read dynamically from the main configuration XML (e.g., Master_RUN_LINK.xml or DAILY_RUN_Link.xml) by parsing all <link> entries that reference `config/TestRuns/*.xml` with enable=\"true\". For each such link, the script counts enabled testcases within enabled suites. This count varies per target and is shown as a blue horizontal line.")
             report_lines.append("")
-            report_lines.append("**Can_automate (157):** Reference value for tests that can be automated.")
-            report_lines.append("")
-            report_lines.append("The charts below show the relationship between the total available tests, tests enabled in configuration, and the actual tests executed in L3 runs for each target.")
+            report_lines.append("The charts below show the relationship between the total possible tests, tests enabled in configuration, and the actual tests executed in L3 runs for each target.")
             report_lines.append("Each project has its own line chart showing:")
-            report_lines.append("- **Blue line:** Total (277) - Total sanity tests available (constant)")
-            report_lines.append("- **Purple dashed line:** Total Enabled (Config) - Tests enabled per target from DAILY_RUN_Link.xml configuration (varies)")
-            report_lines.append("- **Yellow line:** Can_automate (157) - Tests that can be automated (reference)")
-            report_lines.append("- **Green line:** Tests Enabled (Executed) - Actual tests executed in L3 runs")
+            report_lines.append("- **Yellow line:** Total Possible (277) - Total sanity tests available (constant for all targets)")
+            report_lines.append("- **Blue line:** Total Enabled (Config) - Tests enabled per target from configuration XML (parsed from TestRuns, varies per target)")
+            report_lines.append("- **Green line:** Tests Executed - Actual tests executed in L3 runs")
             report_lines.append("- **Red dots:** Failed Count - Tests that failed (larger size)")
             report_lines.append("")
             
-            # Try to load test enablement stats from NFS_PATH (test matrix data)
-            # This shows which tests are enabled in the test configuration, independent of L3 runs
+            # Try to load or parse test enablement stats
+            # These stats show which tests are enabled in the configuration, independent of L3 runs
             test_enablement_stats = None
             nfs_path = os.environ.get('NFS_PATH', '')
-            if nfs_path:
-                # The test_enablement_stats.json is created by l3_daily_summary job
-                # Check if NFS_PATH contains the run_id or if we need to find it
-                import json
-                from pathlib import Path
+            
+            # First, try to parse XML configuration files directly if available
+            # This gives us the most accurate representation of configuration
+            xml_base_path = os.path.join(os.path.dirname(__file__), '..', '..', 
+                                         'evo_tools', 'droid', 'application', 'java', 'bin', 'asset')
+            xml_config_dir = os.path.join(xml_base_path, 'config')
+            
+            # Check if we can access the XML configuration
+            if os.path.exists(xml_config_dir):
+                print(f"  Found XML configuration directory: {xml_config_dir}", file=sys.stderr)
+                test_enablement_stats = {'targets': {}}
                 
-                # Try current run first
-                stats_file = Path(nfs_path) / "summaries" / "test_enablement_stats.json"
-                if stats_file.exists():
-                    try:
-                        with open(stats_file, 'r') as f:
-                            test_enablement_stats = json.load(f)
-                        print(f"  Loaded test enablement stats from {stats_file}", file=sys.stderr)
-                        print(f"  Found {len(test_enablement_stats.get('targets', {}))} targets in test matrix", file=sys.stderr)
-                    except Exception as e:
-                        print(f"  Warning: Failed to load test enablement stats: {e}", file=sys.stderr)
-                else:
-                    print(f"  Info: Test enablement stats not found at {stats_file}", file=sys.stderr)
+                # Look for target-specific configuration files (DAILY_RUN_Link.xml or Master_RUN_LINK.xml)
+                # These would be in CI subdirectories per target or in the main config directory
+                
+                # First, check for Master_RUN_LINK.xml in build directory (if available)
+                # This provides a default count that can be used for targets without specific configs
+                master_enabled_count = 0
+                master_link_candidates = [
+                    os.path.join(os.path.dirname(xml_config_dir), '..', 'build', 'Master_RUN_LINK.xml'),
+                    os.path.join(xml_config_dir, 'Master_RUN_LINK.xml'),
+                ]
+                
+                for master_link_file in master_link_candidates:
+                    if os.path.exists(master_link_file):
+                        print(f"  Parsing master config: {master_link_file}", file=sys.stderr)
+                        master_enabled_count = parse_config_xml_for_enabled_tests(master_link_file, xml_base_path)
+                        if master_enabled_count > 0:
+                            print(f"  Found {master_enabled_count} enabled tests in master configuration", file=sys.stderr)
+                            print(f"  This will be used as default for targets without specific configurations", file=sys.stderr)
+                        break
+                
+                # Look for target-specific configurations in Archived/asset/config/CI/<target>/DAILY_RUN_Link.xml
+                archived_ci_dir = os.path.join(os.path.dirname(xml_config_dir), 'Archived', 'asset', 'config', 'CI')
+                if os.path.exists(archived_ci_dir):
+                    print(f"  Scanning for target-specific configs in: {archived_ci_dir}", file=sys.stderr)
+                    for target_dir in os.listdir(archived_ci_dir):
+                        target_path = os.path.join(archived_ci_dir, target_dir)
+                        if os.path.isdir(target_path):
+                            daily_run_link = os.path.join(target_path, 'DAILY_RUN_Link.xml')
+                            if os.path.exists(daily_run_link):
+                                print(f"  Parsing config for target {target_dir}: {daily_run_link}", file=sys.stderr)
+                                target_enabled_count = parse_config_xml_for_enabled_tests(daily_run_link, 
+                                                                                   os.path.join(os.path.dirname(xml_config_dir), 'Archived', 'asset'))
+                                if target_enabled_count > 0:
+                                    # Use target-specific count
+                                    test_enablement_stats['targets'][target_dir] = {
+                                        'enabled': target_enabled_count,
+                                        'disabled': 0,  # Not calculating disabled count from XML
+                                        'total': target_enabled_count
+                                    }
+                                    print(f"  Target {target_dir}: {target_enabled_count} enabled tests", file=sys.stderr)
+                                elif master_enabled_count > 0:
+                                    # Fall back to master config count if target-specific parsing failed
+                                    test_enablement_stats['targets'][target_dir] = {
+                                        'enabled': master_enabled_count,
+                                        'disabled': 0,
+                                        'total': master_enabled_count
+                                    }
+                                    print(f"  Target {target_dir}: using master config count ({master_enabled_count} tests)", file=sys.stderr)
+            
+            # If XML parsing didn't work or found no data, try loading from JSON (fallback)
+            if not test_enablement_stats or not test_enablement_stats.get('targets'):
+                print("  XML parsing did not provide stats, trying JSON file as fallback", file=sys.stderr)
+                if nfs_path:
+                    # The test_enablement_stats.json is created by l3_daily_summary job
+                    # Try current run first
+                    stats_file = Path(nfs_path) / "summaries" / "test_enablement_stats.json"
+                    if stats_file.exists():
+                        try:
+                            with open(stats_file, 'r') as f:
+                                test_enablement_stats = json.load(f)
+                            print(f"  Loaded test enablement stats from {stats_file}", file=sys.stderr)
+                            print(f"  Found {len(test_enablement_stats.get('targets', {}))} targets in test matrix", file=sys.stderr)
+                        except Exception as e:
+                            print(f"  Warning: Failed to load test enablement stats: {e}", file=sys.stderr)
+                    else:
+                        print(f"  Info: Test enablement stats not found at {stats_file}", file=sys.stderr)
+            else:
+                print(f"  Successfully parsed XML config for {len(test_enablement_stats.get('targets', {}))} targets", file=sys.stderr)
             
             # Determine the graph file path base
             if output_file:

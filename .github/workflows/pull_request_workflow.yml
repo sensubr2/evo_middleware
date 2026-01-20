@@ -64,7 +64,7 @@ jobs:
           l2_changes=$(grep -E '(evo_tools/L2Tests/|\.github/workflows/L2\.yml)' changed_files.txt | wc -l)
           
           # Check for L3 test-related changes (including scripts, configs, and L3 workflow files)
-          l3_changes=$(grep -E '(evo_tools/droid|\.github/scripts/(trigger_jenkins|monitor_downstream|generate_summary|parse_daily_run|vstb_test|target_build)\.py|\.github/workflows/L3.*\.yml)' changed_files.txt | wc -l)
+          l3_changes=$(grep -E '(evo_tools/droid|\.github/scripts/(trigger_jenkins|monitor_downstream|generate_summary|parse_daily_run|vstb_test|target_build|analyze_l3_workflow_failures)\.py|\.github/workflows/L3.*\.yml)' changed_files.txt | wc -l)
           
           # Check for L4 test-related changes (including L4 workflow files)
           l4_changes=$(grep -E '\.github/workflows/L4.*\.yml' changed_files.txt | wc -l)
