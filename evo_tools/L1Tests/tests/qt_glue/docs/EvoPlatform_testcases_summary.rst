@@ -20,6 +20,7 @@ The test suite for `EvoPlatform` focuses on verifying the correct operation of t
 * `PLATFORM_acquireAudioResources`: Acquires audio resources for the platform.
 * `PLATFORM_releaseAudioResources`: Releases audio resources for the platform.
 * `PLATFORM_registerForNotifications`: Registers or unregisters for battery status notifications in the system.
+* `PLATFORM_clearBroadcasterNetworkTuneTimer`: Clears the broadcaster network tune timer.
 
 This includes:
 *   **Positive Scenarios:** Testing the functions' ability to handle valid inputs and return success.
@@ -160,3 +161,11 @@ The following table provides a detailed breakdown of the test cases, their objec
      - ``PLATFORM_registerForNotifications_InvalidInputNegativeTest``
      - Verify that `PLATFORM_registerForNotifications` handles invalid input values for `enable` gracefully.
      - `ePlatformSystem_Error`
+   * - 31
+     - ``PLATFORM_clearBroadcasterNetworkTuneTimer_SuccessTest``
+     - Verify that `PLATFORM_clearBroadcasterNetworkTuneTimer` successfully calls `ENGAPIDvbSimClearBroadcasterNetworkTuneTimer` once.
+     - Function executes successfully
+   * - 32
+     - ``PLATFORM_clearBroadcasterNetworkTuneTimer_MultipleCallsTest``
+     - Verify that `PLATFORM_clearBroadcasterNetworkTuneTimer` can be called multiple times successfully.
+     - Function executes successfully for all calls

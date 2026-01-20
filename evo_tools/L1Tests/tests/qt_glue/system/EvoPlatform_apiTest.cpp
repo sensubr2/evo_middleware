@@ -22,8 +22,8 @@
  *
  *@brief This file contains the Test case implementation for EvoPlatform.c file.
  * It has UNIT test cases for PLATFORM_setSTBHouseholdId, PLATFORM_getCommercialIconInfo,
- * PLATFORM_registerForVwsEventNotifications, PLATFORM_acquireAudioResources, PLATFORM_releaseAudioResources
- * and PLATFORM_registerForNotifications function.
+ * PLATFORM_registerForVwsEventNotifications, PLATFORM_acquireAudioResources, PLATFORM_releaseAudioResources,
+ * PLATFORM_registerForNotifications and PLATFORM_clearBroadcasterNetworkTuneTimer functions.
  */
 
 #include <gtest/gtest.h>
@@ -762,5 +762,43 @@ TEST_F(Qt_GlueEvoPlatformTest, PLATFORM_registerForNotifications_InvalidInputNeg
         .WillOnce(Return(ERROR));
 
     EXPECT_EQ(ePlatformSystem_Error, PLATFORM_registerForNotifications((bool)123));
+}
+
+/**************************************************************************************************
+ * Unit Test functions for PLATFORM_clearBroadcasterNetworkTuneTimer in EvoPlatform.c.
+ * PLATFORM_clearBroadcasterNetworkTuneTimer:
+ *           Clears the network tune timer.
+ *           @return void
+ **************************************************************************************************/
+/**
+ * @Test Case Number: 31
+ * @brief : PLATFORM_clearBroadcasterNetworkTuneTimer function validation.
+ *          Test that ENGAPIDvbSimClearBroadcasterNetworkTuneTimer is called once.
+ * @param[in]    : None
+ * @return       : void
+ */
+TEST_F(Qt_GlueEvoPlatformTest, PLATFORM_clearBroadcasterNetworkTuneTimer_SuccessTest) {
+    EXPECT_CALL(GetInstance<qt_glueEvoPlatformMock>(),
+         ENGAPIDvbSimClearBroadcasterNetworkTuneTimer())
+        .Times(1);
+
+    PLATFORM_clearBroadcasterNetworkTuneTimer();
+}
+
+/**
+ * @Test Case Number: 32
+ * @brief : PLATFORM_clearBroadcasterNetworkTuneTimer function validation.
+ *          Test that ENGAPIDvbSimClearBroadcasterNetworkTuneTimer is called multiple times.
+ * @param[in]    : None
+ * @return       : void
+ */
+TEST_F(Qt_GlueEvoPlatformTest, PLATFORM_clearBroadcasterNetworkTuneTimer_MultipleCallsTest) {
+    EXPECT_CALL(GetInstance<qt_glueEvoPlatformMock>(),
+         ENGAPIDvbSimClearBroadcasterNetworkTuneTimer())
+        .Times(3);
+
+    PLATFORM_clearBroadcasterNetworkTuneTimer();
+    PLATFORM_clearBroadcasterNetworkTuneTimer();
+    PLATFORM_clearBroadcasterNetworkTuneTimer();
 }
 

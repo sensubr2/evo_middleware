@@ -73,6 +73,7 @@ extern "C" {
 #include "appbase.h"
 #include "parental.h"
 #include "videoguard.h"
+#include "dvbsim.h"
 #ifdef FEATURE_PRE_INTEGRATED_OTT_APPS
 #include "preintottapp.h"
 #endif /* FEATURE_PRE_INTEGRATED_OTT_APPS */
@@ -138,6 +139,7 @@ public:
     MOCK_METHOD(errno_t, memcpy_s, (void *dest, size_t destMax, const void *src, size_t count), ());
     MOCK_METHOD(STATUS, ENGAPISystemGetCommercialIconInfo, (SYSTEM_COMMERCIAL_ICON_INFO *commercial_icon_info), ());
     MOCK_METHOD(STATUS, ENGAPIVideoguardReadCARegionBlockEx, (UBYTE region_id, UBYTE *data, UBYTE region_size), ());
+    MOCK_METHOD(void, ENGAPIDvbSimClearBroadcasterNetworkTuneTimer, (), ());
 };
 
 #endif /* EVOPLATFORM_MOCK_HEADER */

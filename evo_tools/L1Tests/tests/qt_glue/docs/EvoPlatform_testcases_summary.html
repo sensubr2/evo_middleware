@@ -52,7 +52,8 @@
 * <cite>PLATFORM_registerForVwsEventNotifications</cite>: Registers or unregisters for VWS event notifications in the system.
 * <cite>PLATFORM_acquireAudioResources</cite>: Acquires audio resources for the platform.
 * <cite>PLATFORM_releaseAudioResources</cite>: Releases audio resources for the platform.
-* <cite>PLATFORM_registerForNotifications</cite>: Registers or unregisters for battery status notifications in the system.</p>
+* <cite>PLATFORM_registerForNotifications</cite>: Registers or unregisters for battery status notifications in the system.
+* <cite>PLATFORM_clearBroadcasterNetworkTuneTimer</cite>: Clears the broadcaster network tune timer.</p>
 <p>This includes:
 *   <strong>Positive Scenarios:</strong> Testing the functions’ ability to handle valid inputs and return success.
 *   <strong>Negative Scenarios:</strong> Validating the functions’ behavior when invalid inputs are provided or errors occur.
@@ -226,6 +227,16 @@
 <td><p><code class="docutils literal notranslate"><span class="pre">PLATFORM_registerForNotifications_InvalidInputNegativeTest</span></code></p></td>
 <td><p>Verify that <cite>PLATFORM_registerForNotifications</cite> handles invalid input values for <cite>enable</cite> gracefully.</p></td>
 <td><p><cite>ePlatformSystem_Error</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>31</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PLATFORM_clearBroadcasterNetworkTuneTimer_SuccessTest</span></code></p></td>
+<td><p>Verify that <cite>PLATFORM_clearBroadcasterNetworkTuneTimer</cite> successfully calls <cite>ENGAPIDvbSimClearBroadcasterNetworkTuneTimer</cite> once.</p></td>
+<td><p>Function executes successfully</p></td>
+</tr>
+<tr class="row-odd"><td><p>32</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PLATFORM_clearBroadcasterNetworkTuneTimer_MultipleCallsTest</span></code></p></td>
+<td><p>Verify that <cite>PLATFORM_clearBroadcasterNetworkTuneTimer</cite> can be called multiple times successfully.</p></td>
+<td><p>Function executes successfully for all calls</p></td>
 </tr>
 </tbody>
 </table>
