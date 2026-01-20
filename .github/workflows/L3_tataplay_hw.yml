@@ -200,6 +200,7 @@ jobs:
         if: always()
         uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.commit_sha || github.sha }}
           path: evo_mw_repo
           
       - name: Write job summary
@@ -316,7 +317,7 @@ jobs:
             fi
           fi
 
-
+
           if [ "$JOB_STATUS" = "cancelled" ]; then
             build_result="🟡 Cancelled"
             test_status="🟡 Cancelled"

@@ -237,6 +237,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: evo_mw_repo
+          ref: ${{ inputs.commit_sha || github.sha }}
           
       - name: Write job summary
         working-directory: ${{ matrix.name }}
@@ -592,6 +593,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: evo_mw_repo
+          ref: ${{ inputs.commit_sha || github.sha }}
           
       - name: Write job summary
         working-directory: ${{ matrix.name }}
