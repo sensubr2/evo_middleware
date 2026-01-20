@@ -91,6 +91,16 @@ LABEL_OFFSET_PERCENTAGE = 0.05  # Label offset percentage (5%) for creating gap 
 SANITY_TOTAL_REQUIREMENT = 277  # Fallback: Required number of sanity tests per target
 CAN_AUTOMATE_REQUIREMENT = 157  # Fallback: Required number of automatable tests per target
 
+# Console table formatting constants
+MAX_TARGET_NAME_LENGTH = 45  # Maximum length for target name display in console tables
+TARGET_NAME_TRUNCATE_LENGTH = 42  # Length at which to truncate target names (3 chars for "...")
+
+# Project ordering for consistent display
+# This order is used throughout the script for console tables and reports
+# Projects in this list are shown first in the specified order, then any additional
+# projects are shown alphabetically. The order is: Airtel → Bein → Beinc → Tataplay → Others
+PREFERRED_PROJECT_ORDER = ['Airtel', 'Bein', 'Beinc', 'Tataplay']
+
 # Project health assessment thresholds
 HEALTH_PASS_RATE_EXCELLENT = 95.0  # Pass rate threshold for healthy status (%)
 HEALTH_PASS_RATE_GOOD = 90.0  # Pass rate threshold for moderate status (%)
@@ -824,6 +834,32 @@ def parse_test_failures_from_csv(csv_data: List[Dict[str, str]]) -> Dict[str, Di
     return test_info
 
 
+def get_ordered_projects(project_dict: Dict) -> List[str]:
+    """
+    Get projects in preferred display order: Airtel, Bein, Beinc, Tataplay first,
+    then remaining projects alphabetically.
+    
+    The ordering is defined by the module-level constant PREFERRED_PROJECT_ORDER.
+    
+    Note: 'Unknown' projects are excluded from the ordering. The calling code should explicitly
+    check for 'Unknown' projects if they need special handling.
+    
+    Args:
+        project_dict: Dictionary with project keys
+    
+    Returns:
+        List of project names in the preferred order, excluding 'Unknown'
+    """
+    # Filter out 'Unknown' projects once at the beginning
+    all_projects = [p for p in sorted(project_dict.keys()) if p != "Unknown"]
+    # Order projects: preferred order first, then remaining alphabetically
+    projects_ordered = (
+        [p for p in PREFERRED_PROJECT_ORDER if p in all_projects] +
+        [p for p in all_projects if p not in PREFERRED_PROJECT_ORDER]
+    )
+    return projects_ordered
+
+
 def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_date: str, end_date: str) -> Dict:
     """
     Analyze failures across workflow runs with test-level details.
@@ -1453,57 +1489,83 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
         print(f"{'='*100}")
         
         # Add TARGET SUMMARY TABLE (console output - showing latest run data per target)
+        # Separate by project for better readability
         print(f"\n{'='*110}")
         print("TARGET SUMMARY TABLE (Latest Run Data per Target)")
         print(f"{'='*110}")
-        print(f"{'Project':<15} {'Target':<30} {'Total Tests':<13} {'Pass':<10} {'Fail':<10} {'Pass %':<10}")
-        print(f"{'-'*110}")
         
-        # Collect target-level data from target_daily_data (latest run per target)
-        for project in sorted(target_daily_data.keys()):
-            if project and project != "Unknown":
-                project_targets = target_daily_data[project]
-                for target_name in sorted(project_targets.keys()):
-                    target_dates = project_targets[target_name]
-                    if target_dates:
-                        # Get latest date's data
-                        latest_date = max(target_dates.keys())
-                        latest_data = target_dates[latest_date]
-                        passes = latest_data.get('passes', 0)
-                        failures = latest_data.get('failures', 0)
-                        total = passes + failures
-                        pass_pct = (passes / total * 100) if total > 0 else 0
-                        
-                        # Truncate long target names
-                        display_name = target_name[:27] + "..." if len(target_name) > 30 else target_name
-                        print(f"{project:<15} {display_name:<30} {total:<13} {passes:<10} {failures:<10} {pass_pct:<10.1f}")
-        print(f"{'='*110}")
+        # Get projects in preferred order (excludes 'Unknown' projects) - reuse for both tables
+        projects_ordered = get_ordered_projects(target_daily_data)
+        
+        # Print each project's section separately
+        for project in projects_ordered:
+            project_targets = target_daily_data.get(project, {})
+            if not project_targets:
+                continue
+            
+            # Print project header
+            print(f"\n{'='*110}")
+            print(f"Project: {project}")
+            print(f"{'='*110}")
+            print(f"{'Target':<{MAX_TARGET_NAME_LENGTH}} {'Total Tests':<13} {'Pass':<10} {'Fail':<10} {'Pass %':<10}")
+            print(f"{'-'*110}")
+            
+            for target_name in sorted(project_targets.keys()):
+                target_dates = project_targets[target_name]
+                if target_dates:
+                    # Get latest date's data
+                    latest_date = max(target_dates.keys())
+                    latest_data = target_dates[latest_date]
+                    passes = latest_data.get('passes', 0)
+                    failures = latest_data.get('failures', 0)
+                    total = passes + failures
+                    pass_pct = (passes / total * 100) if total > 0 else 0
+                    
+                    # Truncate long target names using module-level constants
+                    display_name = target_name[:TARGET_NAME_TRUNCATE_LENGTH] + "..." if len(target_name) > MAX_TARGET_NAME_LENGTH else target_name
+                    print(f"{display_name:<{MAX_TARGET_NAME_LENGTH}} {total:<13} {passes:<10} {failures:<10} {pass_pct:<10.1f}")
+            
+            print(f"{'='*110}")
+        
+        print()
         
         # Add SANITY TEST MATRIX TABLE (console output - showing tests enabled vs requirements)
+        # Separate by project for better readability
         print(f"\n{'='*110}")
         print("SANITY TEST MATRIX TABLE (Tests Enabled vs Sanity Requirements)")
         print(f"{'='*110}")
-        print(f"{'Project':<15} {'Target':<30} {'Sanity Req':<12} {'Can Auto':<12} {'Enabled':<10} {'Failed':<10}")
-        print(f"{'-'*110}")
         
-        # Show data per target (latest run)
-        for project in sorted(target_daily_data.keys()):
-            if project and project != "Unknown":
-                project_targets = target_daily_data[project]
-                for target_name in sorted(project_targets.keys()):
-                    target_dates = project_targets[target_name]
-                    if target_dates:
-                        # Get latest date's data
-                        latest_date = max(target_dates.keys())
-                        latest_data = target_dates[latest_date]
-                        passes = latest_data.get('passes', 0)
-                        failures = latest_data.get('failures', 0)
-                        enabled = passes + failures
-                        
-                        # Truncate long target names
-                        display_name = target_name[:27] + "..." if len(target_name) > 30 else target_name
-                        print(f"{project:<15} {display_name:<30} {SANITY_TOTAL_REQUIREMENT:<12} {CAN_AUTOMATE_REQUIREMENT:<12} {enabled:<10} {failures:<10}")
-        print(f"{'='*110}")
+        # Reuse projects_ordered from above for consistent ordering
+        # Print each project's section separately
+        for project in projects_ordered:
+            project_targets = target_daily_data.get(project, {})
+            if not project_targets:
+                continue
+            
+            # Print project header
+            print(f"\n{'='*110}")
+            print(f"Project: {project}")
+            print(f"{'='*110}")
+            print(f"{'Target':<{MAX_TARGET_NAME_LENGTH}} {'Sanity Req':<12} {'Can Auto':<12} {'Enabled':<10} {'Failed':<10}")
+            print(f"{'-'*110}")
+            
+            for target_name in sorted(project_targets.keys()):
+                target_dates = project_targets[target_name]
+                if target_dates:
+                    # Get latest date's data
+                    latest_date = max(target_dates.keys())
+                    latest_data = target_dates[latest_date]
+                    passes = latest_data.get('passes', 0)
+                    failures = latest_data.get('failures', 0)
+                    enabled = passes + failures
+                    
+                    # Truncate long target names using module-level constants
+                    display_name = target_name[:TARGET_NAME_TRUNCATE_LENGTH] + "..." if len(target_name) > MAX_TARGET_NAME_LENGTH else target_name
+                    print(f"{display_name:<{MAX_TARGET_NAME_LENGTH}} {SANITY_TOTAL_REQUIREMENT:<12} {CAN_AUTOMATE_REQUIREMENT:<12} {enabled:<10} {failures:<10}")
+            
+            print(f"{'='*110}")
+        
+        print()
     print(f"\n")
     
     return {
@@ -3839,11 +3901,11 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             report_lines.append("_Graph generation failed or matplotlib not available_")
             report_lines.append("")
     
-    # NOW ORGANIZE BY PROJECT: Tataplay, Bein, Beinc, Airtel
+    # NOW ORGANIZE BY PROJECT: Use preferred order (Airtel, Bein, Beinc, Tataplay), then others alphabetically
     # For each project, show: Sanity Test Matrix, Target Summary Line Charts, Target Pass Count Trend Line Charts
     
-    # Define project order as per requirements
-    project_order = ['Tataplay', 'Bein', 'Beinc', 'Airtel']
+    # Define project order using module-level constant for consistency
+    project_order = PREFERRED_PROJECT_ORDER
     
     # Get all projects that have data
     projects_with_data = set(test_analysis.keys()) | set(project_daily_passes.keys()) | set(project_daily_failures.keys())
