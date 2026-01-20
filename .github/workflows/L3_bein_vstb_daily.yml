@@ -195,13 +195,7 @@ jobs:
             exit 1
           fi
 
-      - name: Checkout for scripts
-        if: always()
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.commit_sha || github.sha }}
-          path: evo_mw_repo
-          
+
       - name: Write job summary
         working-directory: ${{ matrix.name }}
         if: always()
@@ -279,7 +273,7 @@ jobs:
             
             # Count test cases from Suite XMLs if build directory exists
             if [ -d "$SRC_DIR" ]; then
-              suite_total=$(python3 ../evo_mw_repo/.github/scripts/count_suite_tests.py "$SRC_DIR" 2>/dev/null || echo "0")
+              suite_total=$(python3 code/evo_middleware/.github/scripts/count_suite_tests.py "$SRC_DIR" 2>/dev/null || echo "0")
               if [ "$suite_total" -gt 0 ]; then
                 test_total="$suite_total"
                 echo "Using Suite XML count: $test_total tests expected" >&2
