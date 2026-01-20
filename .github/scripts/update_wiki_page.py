@@ -8,7 +8,6 @@ and updates the main page with links to daily child pages.
 import os
 import re
 import sys
-import subprocess
 from datetime import datetime, timezone
 
 def create_child_page(report_date, run_id, image_dir):
@@ -73,8 +72,8 @@ This page contains the L3 test metrics and visualizations for {report_date}.
                 project_charts[project_name]['target_pass_count'] = chart_file
     
     # Project-specific sections with all their charts
-    # Project order: Tataplay, Bein, Airtel, Bein-c
-    project_order = ['Tataplay', 'Bein', 'Airtel', 'Bein-c']
+    # Project order: Tataplay, Bein, Bein-c, Airtel (as per requirements)
+    project_order = ['Tataplay', 'Bein', 'Bein-c', 'Airtel']
     
     for project_name in project_order:
         if project_name in project_charts:
@@ -144,33 +143,15 @@ def update_main_wiki_page(report_date, run_id, child_page):
         child_page: Filename of the child page
     """
     WIKI_PAGE = "evo_mw-matrics-L3.md"
-    SUMMARY_MARKER = "<!-- AUTO-GENERATED WEEKLY SUMMARY - DO NOT EDIT BELOW THIS LINE -->"
     SECTION_MARKER = "<!-- AUTO-GENERATED DAILY RUNS - DO NOT EDIT BELOW THIS LINE -->"
-    RUN_TIME = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
     
     # Initialize the wiki page if it doesn't exist
     if not os.path.exists(WIKI_PAGE):
         print(f"Creating new wiki page: {WIKI_PAGE}")
-        # Create a new wiki page with the proper structure
+        # Create a new wiki page with the proper structure - only date links as per requirements
         content = f'''# evo_mw matrics L3
 
-This page tracks L3 test metrics and provides links to daily test run results.
-
-## Overview
-
-This page provides:
-- **Weekly Test Increment Summary**: Track test count growth across projects (Tataplay, Bein, Bein-c, Airtel)
-- **Daily Test Run Links**: Access detailed results for each day's test execution
-
----
-
-{SUMMARY_MARKER}
-
----
-
 ## 📅 Daily Test Run Results
-
-Daily test results are organized as child pages. Click on a date below to view detailed results for that day.
 
 {SECTION_MARKER}
 
@@ -181,55 +162,32 @@ Daily test results are organized as child pages. Click on a date below to view d
     with open(WIKI_PAGE, 'r') as f:
         content = f.read()
     
-    # Ensure markers exist in correct order
-    if SUMMARY_MARKER not in content:
-        # Add summary marker before daily runs section
-        if SECTION_MARKER in content:
-            parts = content.split(SECTION_MARKER, 1)
-            new_section = (
-                f'\n{SUMMARY_MARKER}\n\n---\n\n'
-                f'## 📅 Daily Test Run Results\n\n'
-                f'Daily test results are organized as child pages. '
-                f'Click on a date below to view detailed results for that day.\n\n'
-                f'{SECTION_MARKER}'
-            )
-            content = parts[0] + new_section + parts[1]
-        else:
-            # Add both markers
-            new_section = (
-                f'\n\n---\n\n{SUMMARY_MARKER}\n\n---\n\n'
-                f'## 📅 Daily Test Run Results\n\n'
-                f'Daily test results are organized as child pages. '
-                f'Click on a date below to view detailed results for that day.\n\n'
-                f'{SECTION_MARKER}\n\n'
-            )
-            content += new_section
-    
+    # Ensure section marker exists for daily runs
     if SECTION_MARKER not in content:
         print("Initializing wiki page with daily runs section...")
-        content += '\n\n---\n\n'
-        content += '## 📅 Daily Test Run Results\n\n'
-        content += 'Daily test results are now organized as child pages. Click on a date below to view detailed results.\n\n'
-        content += f'{SECTION_MARKER}\n\n'
+        # Replace all content with minimal structure - only date links
+        content = f'''# evo_mw matrics L3
+
+## 📅 Daily Test Run Results
+
+{SECTION_MARKER}
+
+'''
     
-    # Create link entry for this date
+    # Create link entry for this date - minimal format with just date link
     child_page_name = child_page.replace('.md', '')
-    link_entry = f'''### [{report_date}]({child_page_name}) - Run #{run_id}
-
-_Last Updated: {RUN_TIME}_
-
-View detailed test results, metrics, and visualizations for {report_date}.
+    link_entry = f'''### [{report_date}]({child_page_name})
 
 ---
 
 '''
     
     # Check if link for this date already exists
-    date_pattern = f'### \\[{re.escape(report_date)}\\]\\({re.escape(child_page_name)}\\) - Run #\\d+'
+    date_pattern = f'### \\[{re.escape(report_date)}\\]\\({re.escape(child_page_name)}\\)'
     if re.search(date_pattern, content):
         print(f"  → Updating existing link for {report_date}")
         # Remove old link for this date (from ### [date] to next --- or end)
-        pattern = f'### \\[{re.escape(report_date)}\\]\\({re.escape(child_page_name)}\\) - Run #\\d+.*?(?=---\\n\\n|### \\[|$)'
+        pattern = f'### \\[{re.escape(report_date)}\\]\\({re.escape(child_page_name)}\\).*?(?=---\\n\\n|### \\[|$)'
         content = re.sub(pattern, '', content, flags=re.DOTALL)
     else:
         print(f"  → Adding new link for {report_date}")
@@ -247,91 +205,6 @@ View detailed test results, metrics, and visualizations for {report_date}.
     print(f"✅ Main wiki page updated with link to {child_page}")
     return True
 
-def update_weekly_summary_tables(report_date, nfs_path=None):
-    """
-    Update the main wiki page with weekly summary tables.
-    
-    Args:
-        report_date: Date in YYYY-MM-DD format
-        nfs_path: Path to NFS directory with test enablement stats (optional)
-    
-    Returns:
-        True if successful, False otherwise
-    """
-    WIKI_PAGE = "evo_mw-matrics-L3.md"
-    SUMMARY_MARKER = "<!-- AUTO-GENERATED WEEKLY SUMMARY - DO NOT EDIT BELOW THIS LINE -->"
-    
-    if not os.path.exists(WIKI_PAGE):
-        print(f"⚠️ Wiki page {WIKI_PAGE} does not exist")
-        return False
-    
-    # Try to generate weekly summary tables
-    weekly_summary = ""
-    if nfs_path and os.path.exists(nfs_path):
-        try:
-            # Call the weekly summary generator script
-            script_path = os.path.join(os.path.dirname(__file__), 'generate_weekly_summary.py')
-            wiki_dir = os.getcwd()  # Current directory should be wiki repo
-            
-            result = subprocess.run(
-                ['python3', script_path, nfs_path, wiki_dir, report_date],
-                capture_output=True,
-                text=True,
-                timeout=30
-            )
-            
-            if result.returncode == 0:
-                weekly_summary = result.stdout
-                print("✅ Generated weekly summary tables")
-            else:
-                print(f"⚠️ Failed to generate weekly summary: {result.stderr}")
-                return True  # Don't fail the whole update
-        except Exception as e:
-            print(f"⚠️ Error generating weekly summary: {e}")
-            return True  # Don't fail the whole update
-    else:
-        print("ℹ️ NFS path not provided or doesn't exist, skipping weekly summary update")
-        return True
-    
-    if not weekly_summary:
-        return True  # Nothing to update
-    
-    # Read current wiki page content
-    with open(WIKI_PAGE, 'r') as f:
-        content = f.read()
-    
-    # Check if marker exists
-    if SUMMARY_MARKER not in content:
-        # Add marker section before daily runs section
-        daily_marker = "<!-- AUTO-GENERATED DAILY RUNS - DO NOT EDIT BELOW THIS LINE -->"
-        if daily_marker in content:
-            # Insert weekly summary section before daily runs
-            parts = content.split(daily_marker, 1)
-            content = parts[0] + f'{SUMMARY_MARKER}\n\n' + daily_marker + parts[1]
-        else:
-            # Add at the end
-            content += f'\n\n{SUMMARY_MARKER}\n\n'
-    
-    # Replace content between marker and daily runs marker
-    daily_marker = "<!-- AUTO-GENERATED DAILY RUNS - DO NOT EDIT BELOW THIS LINE -->"
-    if daily_marker in content and SUMMARY_MARKER in content:
-        # Find the section between weekly summary marker and daily runs marker
-        pattern = f'{re.escape(SUMMARY_MARKER)}.*?(?={re.escape(daily_marker)})'
-        replacement = f'{SUMMARY_MARKER}\n\n{weekly_summary}\n\n'
-        content = re.sub(pattern, replacement, content, flags=re.DOTALL)
-    else:
-        # Just append after marker
-        parts = content.split(SUMMARY_MARKER, 1)
-        if len(parts) == 2:
-            content = parts[0] + SUMMARY_MARKER + '\n\n' + weekly_summary + '\n\n' + parts[1]
-    
-    # Write updated content
-    with open(WIKI_PAGE, 'w') as f:
-        f.write(content)
-    
-    print(f"✅ Main wiki page updated with weekly summary tables")
-    return True
-
 def update_wiki_page(report_date, run_id, image_dir, nfs_path=None):
     """
     Main function that creates a child page and updates the main wiki page.
@@ -340,7 +213,7 @@ def update_wiki_page(report_date, run_id, image_dir, nfs_path=None):
         report_date: Date in YYYY-MM-DD format
         run_id: GitHub Actions run ID
         image_dir: Directory containing the PNG images
-        nfs_path: Path to NFS directory with test enablement stats (optional)
+        nfs_path: Path to NFS directory with test enablement stats (optional, not used)
     
     Returns:
         True if successful, False otherwise
@@ -356,10 +229,6 @@ def update_wiki_page(report_date, run_id, image_dir, nfs_path=None):
     if not success:
         print(f"❌ Failed to update main wiki page")
         return False
-    
-    # Step 3: Update weekly summary tables if NFS path is provided
-    if nfs_path:
-        update_weekly_summary_tables(report_date, nfs_path)
     
     print(f"✅ Wiki pages updated successfully")
     print(f"   - Child page: {child_page}")
