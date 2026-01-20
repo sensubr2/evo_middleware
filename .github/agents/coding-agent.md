@@ -508,6 +508,46 @@ Fail Criteria
 3. **Update L1 unit tests** to match refactored code
 4. **Update test documentation** accordingly
 
+### Adding RPC Client-Server Flow
+When adding new RPC (Remote Procedure Call) functionality to AppEngine:
+
+1. **RPC Function ID Naming**
+   - Follow the standard `EPGE_RPC_FUNC_ID_XXXX` prefix pattern
+   - Example: `EPGE_RPC_FUNC_ID_CLEAR_BROADCASTER_NETWORK_TUNE_TIMER`
+   - Check existing function IDs in `appengrpc.h` for consistency
+   - Update the macro in all locations: header, client, and server dispatch table
+
+2. **Debug Macros**
+   - Use `EPGE_ENTRY_DBG()` for function entry (NOT `EPGE_DBG` with "START")
+   - Use `EPGE_EXIT_DBG()` for function exit (NOT `EPGE_DBG` with "END")
+   - Example:
+     ```c
+     void MyFunction(void)
+     {
+         EPGE_ENTRY_DBG(("MyFunction"));
+         /* function body */
+         EPGE_EXIT_DBG(("MyFunction"));
+     }
+     ```
+
+3. **Error Handling for IPC Calls**
+   - Always check return status from `APPENGRPCCLIENT_SendMsgToServer()`
+   - Use `EPGE_ERROR_DBG()` to log failures
+   - Example:
+     ```c
+     status = APPENGRPCCLIENT_SendMsgToServer(IPC_MSG_TYPE_SYNC, &msg);
+     if (OK != status)
+     {
+         EPGE_ERROR_DBG(("MyFunction: SendMsgToServer Failed status[%d]", status));
+     }
+     ```
+
+4. **RPC Implementation Pattern**
+   - Client function in `appengrpc/client/` - handles message serialization
+   - Server stub in `appengrpc/server/` - deserializes and calls implementation
+   - Register stub in dispatch table in `appengrpcserver.c`
+   - Add RPC function ID to enum in `appengrpc.h`
+
 ### Generating L1 Unit Tests
 1. Identify all public (non-static) functions
 2. Create comprehensive test cases: positive, negative, boundary conditions
@@ -591,6 +631,13 @@ The coding agent handles basic C/C++ code and test generation but should delegat
 - [ ] Variable names lowercase, proper function spacing
 - [ ] Typedef structs follow naming conventions
 - [ ] Code is secure with proper error handling and memory management
+
+**RPC Implementation (AppEngine):**
+- [ ] RPC function ID follows `EPGE_RPC_FUNC_ID_XXXX` naming pattern
+- [ ] Uses `EPGE_ENTRY_DBG()` and `EPGE_EXIT_DBG()` for function entry/exit
+- [ ] Checks return status from `APPENGRPCCLIENT_SendMsgToServer()` and logs errors
+- [ ] RPC function ID registered in dispatch table (appengrpcserver.c)
+- [ ] Client, server stub, and dispatch table all use same RPC function ID macro
 
 **L1 Unit Tests:**
 - [ ] All public functions have test cases (positive, negative, edge cases)

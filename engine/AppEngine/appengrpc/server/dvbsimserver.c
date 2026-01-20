@@ -449,3 +449,20 @@ static void NotifyServiceListUpdateToClient(USHORT source, USHORT status, USHORT
     IPCUtil_FreeMessage(&msg);
 }
 
+SYSTEM_STATUS ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub(
+    uint32_t msg_id,
+    uint8_t *pl,
+    uint32_t pl_sz,
+    IPCUtil_Message *msg)
+{
+    SYSTEM_STATUS status = SERIALIZE_FAILURE;
+
+    EPGE_ENTRY_DBG(("ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub"));
+
+    ENGAPIDvbSimClearBroadcasterNetworkTuneTimer();
+    status = APPENGRPC_FillReturnStatus(msg, OK);
+
+    EPGE_EXIT_DBG(("ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub"));
+    return status;
+}
+

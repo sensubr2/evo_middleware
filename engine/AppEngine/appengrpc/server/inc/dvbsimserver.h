@@ -165,5 +165,22 @@ SYSTEM_STATUS ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub(
                                              uint32_t pl_sz,
                                              IPCUtil_Message *msg);
 
+/******************************************************************************
+Function    :  ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub
+
+Description :  Clears the timer for broadcaster network tune
+
+Parameters  :  _in_ uint32_t msg_id - Message ID
+               _in_ uint8_t *pl - payload
+               _in_ uint32_t pl_sz - payload size
+               _in_ IPCUtil_Message *msg
+Returns     :  SYSTEM_STATUS_OK on success, Other STATUS value if an sending failed
+*******************************************************************************/
+SYSTEM_STATUS ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub(
+    uint32_t msg_id,
+    uint8_t *pl,
+    uint32_t pl_sz,
+    IPCUtil_Message *msg);
+
 #endif /*_DVBSIM_SERVER_H_*/
 

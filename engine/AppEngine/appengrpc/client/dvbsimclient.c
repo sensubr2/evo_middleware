@@ -400,3 +400,25 @@ void DVBSIMCLIENT_ServiceListUpdateHandlerStub(void *payload, void* clbk)
     ((ServiceListUpdateClBk)clbk)(source, status, table_mask);
 }
 
+void ENGAPIDvbSimClearBroadcasterNetworkTuneTimer(void)
+{
+    IPCUtil_Message msg = {0};
+    STATUS status = ERROR;
+
+    EPGE_ENTRY_DBG(("ENGAPIDvbSimClearBroadcasterNetworkTuneTimer"));
+
+    IPCUtil_AllocateMessage(&msg, 0, 0);
+    *(msg.msg_id) = EPGE_RPC_FUNC_ID_CLEAR_BROADCASTER_NETWORK_TUNE_TIMER;
+
+    status = APPENGRPCCLIENT_SendMsgToServer(IPC_MSG_TYPE_SYNC, &msg);
+
+    if (OK != status)
+    {
+        EPGE_ERROR_DBG(("ENGAPIDvbSimClearBroadcasterNetworkTuneTimer: SendMsgToServer Failed status[%d]", status));
+    }
+
+    IPCUtil_FreeMessage(&msg);
+    EPGE_EXIT_DBG(("ENGAPIDvbSimClearBroadcasterNetworkTuneTimer"));
+    return;
+}
+
