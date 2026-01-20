@@ -52,6 +52,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/xtvser_inc_comp/mor/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/sdbm/include/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/nds_include/mor/
         ${INC_FILE_OFFSET}/evo_middleware/security/casm/inc/
         ${INC_FILE_OFFSET}/ciscosafec/include/

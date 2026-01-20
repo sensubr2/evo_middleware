@@ -33,7 +33,7 @@ cmake_minimum_required(VERSION 3.8)
    set(CMAKE_CXX_STANDARD 14)
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../../../..)
+   set(SRC_FILE_OFFSET ../../../../../evo_middleware/system/)
    set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
 
@@ -76,7 +76,7 @@ cmake_minimum_required(VERSION 3.8)
         nsclient_process/mainTest.cpp)
 
     set(SOURCE_FILES
-        ${SRC_FILE_OFFSET}/code/Processes/nsclient_process/main.cpp)
+        ${SRC_FILE_OFFSET}/Processes/nsclient_process/main.cpp)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/Processes/nsclient_process/main.cpp)

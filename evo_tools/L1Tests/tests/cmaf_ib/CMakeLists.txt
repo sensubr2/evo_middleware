@@ -74,7 +74,7 @@ set(QT_LIBS_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../qt_x86-64_libs/lib)
         # Then original include directories
         ${INC_FILE_OFFSET}/code/evo_middleware/cmaf/logging_service/src
         ${INC_FILE_OFFSET}/code/ciscosafec/include/
-        ${INC_FILE_OFFSET}/code/Processes/common)
+        ${INC_FILE_OFFSET}/code/evo_middleware/system/Processes/common)
 
     set(TEST_FILES
         services/logging_service/IVPALoggingProxyTest.cpp)
