@@ -15,6 +15,7 @@ env:
   WF_NAME_SAFE: "L3_Tataplay_HW"
   COMMIT_SHA: ${{ inputs.commit_sha }}          
   RUN_NUMBER: "${{ github.run_number }}_${{ github.run_attempt }}"
+  PYTHONDONTWRITEBYTECODE: 1  # Prevent Python from creating .pyc files to avoid permission issues during cleanup
 
 jobs:
   build-test:

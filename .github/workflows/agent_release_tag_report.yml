@@ -140,6 +140,9 @@ jobs:
       needs.collect_workflow_info.result == 'success' &&
       (github.event_name == 'schedule' || inputs.l3_test_run == true)
     
+    env:
+      PYTHONDONTWRITEBYTECODE: 1  # Prevent Python from creating .pyc files to avoid permission issues during cleanup
+    
     steps:
       - name: Checkout repository
         uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
@@ -212,6 +215,9 @@ jobs:
     if: |
       needs.collect_workflow_info.result == 'success' &&
       (github.event_name == 'schedule' || inputs.l3_test_run == true)
+    
+    env:
+      PYTHONDONTWRITEBYTECODE: 1  # Prevent Python from creating .pyc files to avoid permission issues during cleanup
     
     steps:
       - name: Checkout repository
@@ -578,6 +584,7 @@ jobs:
     
     env:
       NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
+      PYTHONDONTWRITEBYTECODE: 1  # Prevent Python from creating .pyc files to avoid permission issues during cleanup
     
     steps:
       - name: Checkout code to access scripts
@@ -953,6 +960,9 @@ jobs:
     # Use always() here so analysis can run even if some L3 jobs fail
     if: always() && needs.collect_workflow_info.result == 'success'
     
+    env:
+      PYTHONDONTWRITEBYTECODE: 1  # Prevent Python from creating .pyc files to avoid permission issues during cleanup
+    
     steps:
       - name: Checkout repository
         uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
@@ -1136,6 +1146,9 @@ jobs:
     timeout-minutes: 30  # Report generation and email sending
     # Use always() here so report can be generated even if some jobs fail
     if: always() && needs.collect_workflow_info.result == 'success'
+    
+    env:
+      PYTHONDONTWRITEBYTECODE: 1  # Prevent Python from creating .pyc files to avoid permission issues during cleanup
     
     steps:
       - name: Checkout repository
