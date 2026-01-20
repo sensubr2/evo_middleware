@@ -3522,31 +3522,374 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         report_lines.append(f"| **TOTAL** | **{all_projects_total_tests}** | **{all_projects_total_pass}** | **{all_projects_total_fail}** | **{total_new_tests}** | **{total_continuous_tests}** | **{total_intermittent_tests}** |")
         report_lines.append("")
         
-        # REORDERED CHARTS SECTION - As per requirements
-        # 1. Sanity Test Matrix (one per project) - MOVED TO TOP
-        # 2. Test Failure Ranking Chart
-        # 3. Target-wise Failure Type Analysis Bar Chart
-        # 4. Failure Type Analysis Bar Chart
-        # 5. Project Summary Line Chart
-        # 6. Target Summary Line Charts (one per project)
+        # REORDERED CHARTS SECTION - As per requirements (Problem Statement)
+        # START OF SECTION (in order):
+        # 1. Test Failure Ranking Chart
+        # 2. Target-wise Failure Type Analysis Bar Chart  
+        # 3. Failure Type Analysis Bar Chart
+        # 4. Failure Type Bar Chart (appears to be same as #3, will include both)
+        #
+        # THEN BY PROJECT (Tataplay, Bein, Beinc, Airtel) with graphs in order:
+        # - Sanity Test Matrix
+        # - Target Summary Line Charts
+        # - Target Pass Count Trend Line Charts
         
-        # 1. Add Sanity Test Matrix charts (one per project) - MOVED TO TOP
-        # Extract target_daily_data early for use in Sanity Test Matrix
+        # Extract target_daily_data early for use throughout
         target_daily_data = analysis.get("target_daily_data", {})
         
+        # Try to load or parse test enablement stats (needed for multiple charts)
+        # These stats show which tests are enabled in the configuration, independent of L3 runs
+        test_enablement_stats = None
+        nfs_path = os.environ.get('NFS_PATH', '')
+        
+        # First, try to parse XML configuration files directly if available
+        # This gives us the most accurate representation of configuration
+        xml_base_path = os.path.join(os.path.dirname(__file__), '..', '..', 
+                                     'evo_tools', 'droid', 'application', 'java', 'bin', 'asset')
+        xml_config_dir = os.path.join(xml_base_path, 'config')
+        
+        # Check if we can access the XML configuration
+        if os.path.exists(xml_config_dir):
+            print(f"  Found XML configuration directory: {xml_config_dir}", file=sys.stderr)
+            test_enablement_stats = {'targets': {}}
+            
+            # Look for target-specific configuration files (DAILY_RUN_Link.xml or Master_RUN_LINK.xml)
+            # These would be in CI subdirectories per target or in the main config directory
+            
+            # First, check for Master_RUN_LINK.xml in build directory (if available)
+            # This provides a default count that can be used for targets without specific configs
+            master_enabled_count = 0
+            master_link_candidates = [
+                os.path.join(os.path.dirname(xml_config_dir), '..', 'build', 'Master_RUN_LINK.xml'),
+                os.path.join(xml_config_dir, 'Master_RUN_LINK.xml'),
+            ]
+            
+            for master_link_file in master_link_candidates:
+                if os.path.exists(master_link_file):
+                    print(f"  Parsing master config: {master_link_file}", file=sys.stderr)
+                    master_enabled_count = parse_config_xml_for_enabled_tests(master_link_file, xml_base_path)
+                    if master_enabled_count > 0:
+                        print(f"  Found {master_enabled_count} enabled tests in master configuration", file=sys.stderr)
+                        print(f"  This will be used as default for targets without specific configurations", file=sys.stderr)
+                    break
+            
+            # Look for target-specific configurations in Archived/asset/config/CI/<target>/DAILY_RUN_Link.xml
+            archived_ci_dir = os.path.join(os.path.dirname(xml_config_dir), 'Archived', 'asset', 'config', 'CI')
+            if os.path.exists(archived_ci_dir):
+                print(f"  Scanning for target-specific configs in: {archived_ci_dir}", file=sys.stderr)
+                for target_dir in os.listdir(archived_ci_dir):
+                    target_path = os.path.join(archived_ci_dir, target_dir)
+                    if os.path.isdir(target_path):
+                        daily_run_link = os.path.join(target_path, 'DAILY_RUN_Link.xml')
+                        if os.path.exists(daily_run_link):
+                            print(f"  Parsing config for target {target_dir}: {daily_run_link}", file=sys.stderr)
+                            target_enabled_count = parse_config_xml_for_enabled_tests(daily_run_link, 
+                                                                               os.path.join(os.path.dirname(xml_config_dir), 'Archived', 'asset'))
+                            if target_enabled_count > 0:
+                                # Use target-specific count
+                                test_enablement_stats['targets'][target_dir] = {
+                                    'enabled': target_enabled_count,
+                                    'disabled': 0,  # Not calculating disabled count from XML
+                                    'total': target_enabled_count
+                                }
+                                print(f"  Target {target_dir}: {target_enabled_count} enabled tests", file=sys.stderr)
+                            elif master_enabled_count > 0:
+                                # Fall back to master config count if target-specific parsing failed
+                                test_enablement_stats['targets'][target_dir] = {
+                                    'enabled': master_enabled_count,
+                                    'disabled': 0,
+                                    'total': master_enabled_count
+                                }
+                                print(f"  Target {target_dir}: using master config count ({master_enabled_count} tests)", file=sys.stderr)
+        
+        # If XML parsing didn't work or found no data, try loading from JSON (fallback)
+        if not test_enablement_stats or not test_enablement_stats.get('targets'):
+            print("  XML parsing did not provide stats, trying JSON file as fallback", file=sys.stderr)
+            if nfs_path:
+                # The test_enablement_stats.json is created by l3_daily_summary job
+                # Try current run first
+                stats_file = Path(nfs_path) / "summaries" / "test_enablement_stats.json"
+                if stats_file.exists():
+                    try:
+                        with open(stats_file, 'r') as f:
+                            test_enablement_stats = json.load(f)
+                        print(f"  Loaded test enablement stats from {stats_file}", file=sys.stderr)
+                        print(f"  Found {len(test_enablement_stats.get('targets', {}))} targets in test matrix", file=sys.stderr)
+                    except Exception as e:
+                        print(f"  Warning: Failed to load test enablement stats: {e}", file=sys.stderr)
+                else:
+                    print(f"  Info: Test enablement stats not found at {stats_file}", file=sys.stderr)
+        else:
+            print(f"  Successfully parsed XML config for {len(test_enablement_stats.get('targets', {}))} targets", file=sys.stderr)
+        
+        # 1. Add test failure ranking chart (test-wise highest failure count to lowest)
+        if test_analysis:
+            report_lines.append("### 📊 Test Failure Ranking Chart")
+            report_lines.append("")
+            
+            # Determine the graph file path
+            if output_file:
+                # Save graph in same directory as the report
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                ranking_graph_file = f"{report_dir}/test_failure_ranking_chart_{report_basename}.png"
+            else:
+                # Default to current directory
+                report_date = datetime.now().strftime('%Y%m%d')
+                ranking_graph_file = f"test_failure_ranking_chart_{report_date}.png"
+            
+            # Generate the test failure ranking chart
+            saved_ranking_file = generate_test_failure_ranking_chart(
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=ranking_graph_file,
+                title="Test Failure Ranking - By Total Failure Count",
+                top_n=None  # Show all failing tests
+            )
+            
+            if saved_ranking_file:
+                # Reference the image in markdown
+                report_lines.append(f"![Test Failure Ranking Chart]({os.path.basename(saved_ranking_file)})")
+                report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # 2. Add TARGET-WISE failure type bar chart
+        if test_analysis:
+            report_lines.append("### 📊 Target-wise Failure Type Analysis Bar Chart")
+            report_lines.append("")
+            
+            # Determine the graph file path
+            if output_file:
+                # Save graph in same directory as the report
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                target_failure_type_file = f"{report_dir}/target_failure_type_bar_chart_{report_basename}.png"
+            else:
+                # Default to current directory
+                report_date = datetime.now().strftime('%Y%m%d')
+                target_failure_type_file = f"target_failure_type_bar_chart_{report_date}.png"
+            
+            # Generate the target failure type chart
+            saved_target_failure_file = generate_target_failure_type_bar_chart(
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=target_failure_type_file,
+                title="Target-wise Failure Type Analysis"
+            )
+            
+            if saved_target_failure_file:
+                # Reference the image in markdown
+                report_lines.append(f"![Target Failure Type Bar Chart]({os.path.basename(saved_target_failure_file)})")
+                report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # 3. Add failure type bar chart (Intermittent vs Continuous)
+        if test_analysis:
+            report_lines.append("### 📊 Failure Type Analysis Bar Chart")
+            report_lines.append("")
+            
+            # Determine the graph file path
+            if output_file:
+                # Save graph in same directory as the report
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                failure_graph_file = f"{report_dir}/failure_type_bar_chart_{report_basename}.png"
+            else:
+                # Default to current directory
+                report_date = datetime.now().strftime('%Y%m%d')
+                failure_graph_file = f"failure_type_bar_chart_{report_date}.png"
+            
+            # Generate the failure type chart
+            saved_failure_file = generate_failure_type_bar_chart(
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=failure_graph_file,
+                title="Test Failure Types - New, Continuous, and Intermittent"
+            )
+            
+            if saved_failure_file:
+                # Reference the image in markdown
+                report_lines.append(f"![Failure Type Bar Chart]({os.path.basename(saved_failure_file)})")
+                report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # 4. Add failure type bar chart (same as #3 but included per requirements)
+        # This appears to be a duplicate in the requirements but including for completeness
+        if test_analysis:
+            report_lines.append("### 📊 Failure Type Bar Chart")
+            report_lines.append("")
+            report_lines.append("Test failures by type showing distribution across projects.")
+            report_lines.append("")
+            # Reuse the same graph from #3
+            if saved_failure_file:
+                report_lines.append(f"![Failure Type Bar Chart]({os.path.basename(saved_failure_file)})")
+                report_lines.append("")
+            else:
+                report_lines.append("_Graph generation failed or matplotlib not available_")
+                report_lines.append("")
+        
+        # NOW ORGANIZE BY PROJECT: Tataplay, Bein, Beinc, Airtel
+        # For each project, show: Sanity Test Matrix, Target Summary Line Charts, Target Pass Count Trend Line Charts
+        
+        # Define project order as per requirements
+        project_order = ['Tataplay', 'Bein', 'Beinc', 'Airtel']
+        
+        # Get all projects that have data
+        projects_with_data = set(test_analysis.keys()) | set(project_daily_passes.keys()) | set(project_daily_failures.keys())
+        projects_with_data = {p for p in projects_with_data if p and p != "Unknown"}
+        
+        # Sort projects according to the specified order, then alphabetically for any extras
+        def project_sort_key(proj):
+            proj_lower = proj.lower()
+            # Map to canonical names for ordering
+            for idx, ordered_proj in enumerate(project_order):
+                if ordered_proj.lower() in proj_lower or proj_lower in ordered_proj.lower():
+                    return (0, idx, proj)
+            # Unknown projects go last
+            return (1, 0, proj)
+        
+        sorted_projects = sorted(projects_with_data, key=project_sort_key)
+        
+        for project in sorted_projects:
+            # Add project header
+            report_lines.append(f"## 📊 {project} Project Analysis")
+            report_lines.append("")
+            
+            # Add executive summary for this project
+            if project in test_analysis and (project in project_daily_passes or project in project_daily_failures):
+                project_summary = generate_project_health_summary(
+                    project, test_analysis, project_stats,
+                    target_daily_data, project_daily_passes, project_daily_failures
+                )
+                report_lines.append(project_summary)
+                report_lines.append("")
+            
+            # A. Sanity Test Matrix for this project
+            if project_daily_passes or project_daily_failures:
+                report_lines.append(f"### 📊 {project} - Sanity Test Matrix")
+                report_lines.append("")
+                
+                # Determine the graph file path base
+                if output_file:
+                    report_dir = os.path.dirname(output_file) or "."
+                    report_basename = os.path.basename(output_file).replace('.md', '')
+                    sanity_matrix_file = f"{report_dir}/sanity_test_matrix_{report_basename}_{project}.png"
+                else:
+                    report_date = datetime.now().strftime('%Y%m%d')
+                    sanity_matrix_file = f"sanity_test_matrix_{report_date}_{project}.png"
+                
+                # Check if chart exists (would have been generated earlier)
+                if os.path.exists(sanity_matrix_file):
+                    report_lines.append(f"![{project} Sanity Matrix]({os.path.basename(sanity_matrix_file)})")
+                    report_lines.append("")
+                else:
+                    report_lines.append(f"_Sanity matrix chart for {project} not available_")
+                    report_lines.append("")
+            
+            # B. Target Summary Line Chart for this project
+            if project_daily_passes or project_daily_failures:
+                report_lines.append(f"### 📊 {project} - Target Summary Line Charts")
+                report_lines.append("")
+                
+                # Determine the graph file path
+                if output_file:
+                    report_dir = os.path.dirname(output_file) or "."
+                    report_basename = os.path.basename(output_file).replace('.md', '')
+                    target_summary_file = f"{report_dir}/target_summary_line_chart_{report_basename}_{project}.png"
+                else:
+                    report_date = datetime.now().strftime('%Y%m%d')
+                    target_summary_file = f"target_summary_line_chart_{report_date}_{project}.png"
+                
+                # Check if chart exists (would have been generated earlier)
+                if os.path.exists(target_summary_file):
+                    report_lines.append(f"![{project} Target Summary]({os.path.basename(target_summary_file)})")
+                    report_lines.append("")
+                else:
+                    report_lines.append(f"_Target summary chart for {project} not available_")
+                    report_lines.append("")
+            
+            # C. Target Pass Count Trend Line Chart for this project
+            if target_daily_data and project in target_daily_data:
+                report_lines.append(f"### 📊 {project} - Target Pass Count Trend Line Charts")
+                report_lines.append("")
+                
+                # Determine the graph file path
+                if output_file:
+                    report_dir = os.path.dirname(output_file) or "."
+                    report_basename = os.path.basename(output_file).replace('.md', '')
+                    pass_count_file = f"{report_dir}/target_pass_count_line_chart_{report_basename}_{project}.png"
+                else:
+                    report_date = datetime.now().strftime('%Y%m%d')
+                    pass_count_file = f"target_pass_count_line_chart_{report_date}_{project}.png"
+                
+                # Check if chart exists (would have been generated earlier)
+                if os.path.exists(pass_count_file):
+                    report_lines.append(f"![{project} Target Pass Count Trends]({os.path.basename(pass_count_file)})")
+                    report_lines.append("")
+                else:
+                    report_lines.append(f"_Pass count trend chart for {project} not available_")
+                    report_lines.append("")
+        
+        # Generate all charts that haven't been generated yet
+        # (Since we changed the report structure, we need to generate charts for all projects)
         if project_daily_passes or project_daily_failures:
+            # Determine base paths for chart generation
+            if output_file:
+                report_dir = os.path.dirname(output_file) or "."
+                report_basename = os.path.basename(output_file).replace('.md', '')
+                sanity_matrix_base = f"{report_dir}/sanity_test_matrix_{report_basename}"
+                target_summary_base = f"{report_dir}/target_summary_line_chart_{report_basename}"
+                pass_count_base = f"{report_dir}/target_pass_count_line_chart_{report_basename}"
+            else:
+                report_date = datetime.now().strftime('%Y%m%d')
+                sanity_matrix_base = f"sanity_test_matrix_{report_date}"
+                target_summary_base = f"target_summary_line_chart_{report_date}"
+                pass_count_base = f"target_pass_count_line_chart_{report_date}"
+            
+            # Generate Sanity Test Matrix charts (one per project)
+            generate_sanity_test_matrix(
+                project_daily_passes,
+                project_daily_failures,
+                test_analysis,
+                target_daily_data,
+                start_date,
+                end_date,
+                save_to_file=f"{sanity_matrix_base}.png",
+                test_enablement_stats=test_enablement_stats
+            )
+            
+            # Generate Target Summary Line charts (one per project)
+            generate_target_summary_line_chart(
+                project_daily_passes,
+                project_daily_failures,
+                test_analysis,
+                start_date,
+                end_date,
+                save_to_file=f"{target_summary_base}.png",
+                test_enablement_stats=test_enablement_stats
+            )
+            
+            # Generate Target Pass Count Line charts (one per project)
+            if target_daily_data:
+                generate_target_pass_count_line_chart(
+                    target_daily_data,
+                    start_date,
+                    end_date,
+                    save_to_file=f"{pass_count_base}.png"
+                )
+    
+    # Project Failure Trends section removed as per previous requirements
+    # All details are already shown in PNG graphs
             report_lines.append("### 📊 Sanity Test Matrix")
-            report_lines.append("")
-            report_lines.append("**Total Possible (277):** The total number of sanity tests available across all targets (constant reference - yellow line).")
-            report_lines.append("")
-            report_lines.append("**Total Enabled (Config):** Each target has a specific number of tests enabled in its configuration. This count is read dynamically from the main configuration XML (e.g., Master_RUN_LINK.xml or DAILY_RUN_Link.xml) by parsing all <link> entries that reference `config/TestRuns/*.xml` with enable=\"true\". For each such link, the script counts enabled testcases within enabled suites. This count varies per target and is shown as a blue horizontal line.")
-            report_lines.append("")
-            report_lines.append("The charts below show the relationship between the total possible tests, tests enabled in configuration, and the actual tests executed in L3 runs for each target.")
-            report_lines.append("Each project has its own line chart showing:")
-            report_lines.append("- **Yellow line:** Total Possible (277) - Total sanity tests available (constant for all targets)")
-            report_lines.append("- **Blue line:** Total Enabled (Config) - Tests enabled per target from configuration XML (parsed from TestRuns, varies per target)")
-            report_lines.append("- **Green line:** Tests Executed - Actual tests executed in L3 runs")
-            report_lines.append("- **Red dots:** Failed Count - Tests that failed (larger size)")
             report_lines.append("")
             
             # Try to load or parse test enablement stats
@@ -3700,9 +4043,6 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         if test_analysis:
             report_lines.append("### 📊 Test Failure Ranking Chart")
             report_lines.append("")
-            report_lines.append("Tests ranked by total failure count (highest to lowest), with failures broken down by project. "
-                              "Each bar shows one test with stacked segments representing failures per project.")
-            report_lines.append("")
             
             # Determine the graph file path
             if output_file:
@@ -3737,8 +4077,6 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         if test_analysis:
             report_lines.append("### 📊 Target-wise Failure Type Analysis Bar Chart")
             report_lines.append("")
-            report_lines.append("Test failures categorized by type per target: New (first occurrence), Continuous (≥3 consecutive or ≥80% rate), and Intermittent (other). Targets sorted by total failures (highest to lowest).")
-            report_lines.append("")
             
             # Determine the graph file path
             if output_file:
@@ -3771,8 +4109,6 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         # 4. Add failure type bar chart (Intermittent vs Continuous)
         if test_analysis:
             report_lines.append("### 📊 Failure Type Analysis Bar Chart")
-            report_lines.append("")
-            report_lines.append("Test failures categorized by type: New (first occurrence), Continuous (≥3 consecutive or ≥80% rate), and Intermittent (other).")
             report_lines.append("")
             
             # Determine the graph file path
@@ -3808,8 +4144,6 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         if project_daily_passes or project_daily_failures:
             report_lines.append("### 📊 Project Summary Line Chart")
             report_lines.append("")
-            report_lines.append("Daily pass/fail trends by project with line graphs (Blue=Total, Green=Pass, Red=Fail).")
-            report_lines.append("")
             
             # Determine the graph file path
             if output_file:
@@ -3844,13 +4178,6 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         # 6. Add TARGET summary line charts (one graph per project showing Total/Pass/Fail trends)
         if project_daily_passes or project_daily_failures:
             report_lines.append("### 📊 Target Summary Line Charts")
-            report_lines.append("")
-            report_lines.append("Daily test count trends for each project showing Total, Pass, Fail, and Test Enabled counts over the analysis period.")
-            report_lines.append("Each project has its own line chart with:")
-            report_lines.append("- **Blue line:** Total tests executed")
-            report_lines.append("- **Green line:** Passed tests")
-            report_lines.append("- **Red line:** Failed tests")
-            report_lines.append("- **Yellow dashed line:** Test Enabled (Expected) - From codebase configuration when available, otherwise same as Total")
             report_lines.append("")
             
             # Determine the graph file path base
@@ -3910,9 +4237,6 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         # Add Target Pass Count Line Charts (NEW: one line per target showing pass counts only)
         if target_daily_data:
             report_lines.append("### 📊 Target Pass Count Trend Line Charts")
-            report_lines.append("")
-            report_lines.append("Daily pass count trends for all targets in each project over the analysis period.")
-            report_lines.append("Each project has its own line chart showing one line per target with pass counts only.")
             report_lines.append("")
             
             # Determine the graph file path base
@@ -4066,22 +4390,7 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         report_lines.append("✅ No test-level failures detected in the analyzed period.")
         report_lines.append("")
     
-    # Add legend
-    report_lines.append("## Legend")
-    report_lines.append("")
-    report_lines.append("### Test-Level Failure Summary")
-    report_lines.append("")
-    report_lines.append("The test-level summary shows individual test failures with rows grouped by test name:")
-    report_lines.append("- **Test Name**: Name of the specific test that failed (shown once per test, formatted with line breaks for readability)")
-    report_lines.append("- **Total Failures**: Sum of all failures across all targets for this test")
-    report_lines.append("- **Target**: Full target identifier (e.g., L3_Bein / vSTB / vSTB_PVRHD_Leo)")
-    report_lines.append("- **Failure Count**: Format `FailureCount/TotalRuns` showing how many times this test failed on this target out of total runs")
-    report_lines.append("- **Failure Rate**: Percentage of runs where this test failed on this target")
-    report_lines.append("- **New**: Indicator showing 🆕 if the test failed in the latest run but not in any previous runs (new failure)")
-    report_lines.append("- **Run Columns (MM-DD - Run #ID)**: Each column represents a specific workflow run. Shows 🔴 for fail, 🟢 for pass. Multiple runs on the same day are shown as separate columns (ordered from latest to oldest)")
-    report_lines.append("")
-    report_lines.append("**Note:** Tests are sorted by total failure count (highest to lowest). Target rows for each test are grouped together.")
-    report_lines.append("")
+
     
     report = "\n".join(report_lines)
     
