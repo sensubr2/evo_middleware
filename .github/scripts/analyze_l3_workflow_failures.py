@@ -495,11 +495,35 @@ def parse_test_list_csv_for_test_counts(csv_file_path: str) -> Tuple[int, int]:
     total_enabled = 0
     try:
         with open(csv_file_path, 'r', encoding='utf-8') as f:
-            reader = csv.DictReader(f)
+            # Skip any leading section marker lines (e.g., "Suite Summary" as first line)
+            # The actual CSV header should have columns like "Suite Name", "Total Tests", "Enabled"
+            first_line = f.readline().strip()
+            
+            # If first line is a section marker (no tabs/commas indicating it's not a header row),
+            # the next line should be the actual header
+            if '\t' not in first_line and ',' not in first_line:
+                # First line was a section marker, continue reading from next line
+                header_line = f.readline()
+            else:
+                # First line was the actual header
+                header_line = first_line + '\n'
+            
+            # Auto-detect delimiter from header line (could be tab or comma)
+            # Common delimiters are tab and comma
+            delimiter = '\t' if '\t' in header_line else ','
+            
+            # Reset to read from the header line
+            f.seek(0)
+            if '\t' not in first_line and ',' not in first_line:
+                # Skip section marker again
+                f.readline()
+            
+            reader = csv.DictReader(f, delimiter=delimiter)
             
             # Check if required columns exist
             if 'Enabled' not in reader.fieldnames or 'Total Tests' not in reader.fieldnames:
                 print(f"  Warning: Required columns not found in {csv_file_path}", file=sys.stderr)
+                print(f"  Found columns: {reader.fieldnames}", file=sys.stderr)
                 return 0, 0
             
             for row in reader:
@@ -546,16 +570,32 @@ def load_test_enablement_from_csv_files(base_path: str, run_number: str = None) 
             # Look in specific run directory
             test_suite_dir = os.path.join(base_path, 'RUNNER_JOBS', run_number, 
                                          'summaries', 'TestSuiteDetails')
+            # Check if directory exists and is accessible
+            try:
+                if not os.path.isdir(test_suite_dir):
+                    print(f"  Info: TestSuiteDetails directory not found: {test_suite_dir}", file=sys.stderr)
+                    return test_enablement_stats
+            except (OSError, PermissionError) as e:
+                print(f"  Info: Cannot access TestSuiteDetails directory: {test_suite_dir}: {e}", file=sys.stderr)
+                return test_enablement_stats
         else:
             # Scan RUNNER_JOBS for the most recent run directories
             runner_jobs_dir = os.path.join(base_path, 'RUNNER_JOBS')
-            if not os.path.exists(runner_jobs_dir):
-                print(f"  Info: RUNNER_JOBS directory not found: {runner_jobs_dir}", file=sys.stderr)
+            try:
+                if not os.path.isdir(runner_jobs_dir):
+                    print(f"  Info: RUNNER_JOBS directory not found: {runner_jobs_dir}", file=sys.stderr)
+                    return test_enablement_stats
+            except (OSError, PermissionError) as e:
+                print(f"  Info: Cannot access RUNNER_JOBS directory: {runner_jobs_dir}: {e}", file=sys.stderr)
                 return test_enablement_stats
             
             # Get all run directories (should be numeric)
-            run_dirs = [d for d in os.listdir(runner_jobs_dir) 
-                       if os.path.isdir(os.path.join(runner_jobs_dir, d)) and d.isdigit()]
+            try:
+                run_dirs = [d for d in os.listdir(runner_jobs_dir) 
+                           if os.path.isdir(os.path.join(runner_jobs_dir, d)) and d.isdigit()]
+            except (OSError, PermissionError) as e:
+                print(f"  Info: Cannot list RUNNER_JOBS directory: {runner_jobs_dir}: {e}", file=sys.stderr)
+                return test_enablement_stats
             
             if not run_dirs:
                 print(f"  Info: No run directories found in {runner_jobs_dir}", file=sys.stderr)
@@ -565,21 +605,23 @@ def load_test_enablement_from_csv_files(base_path: str, run_number: str = None) 
             run_dirs.sort(reverse=True)
             
             # Try the most recent runs (up to 5) until we find test_list CSV files
+            test_suite_dir = None
             for run_dir in run_dirs[:5]:
-                test_suite_dir = os.path.join(runner_jobs_dir, run_dir, 
+                candidate_dir = os.path.join(runner_jobs_dir, run_dir, 
                                              'summaries', 'TestSuiteDetails')
-                if os.path.exists(test_suite_dir):
-                    csv_files = glob.glob(os.path.join(test_suite_dir, 'test_list_*.csv'))
-                    if csv_files:
-                        print(f"  Found test_list CSV files in run {run_dir}", file=sys.stderr)
-                        break
-            else:
+                try:
+                    if os.path.isdir(candidate_dir):
+                        csv_files = glob.glob(os.path.join(candidate_dir, 'test_list_*.csv'))
+                        if csv_files:
+                            print(f"  Found test_list CSV files in run {run_dir}", file=sys.stderr)
+                            test_suite_dir = candidate_dir
+                            break
+                except (OSError, PermissionError) as e:
+                    print(f"  Info: Cannot access directory for run {run_dir}: {e}", file=sys.stderr)
+            
+            if not test_suite_dir:
                 print(f"  Info: No test_list CSV files found in recent runs", file=sys.stderr)
                 return test_enablement_stats
-        
-        if not os.path.exists(test_suite_dir):
-            print(f"  Info: TestSuiteDetails directory not found: {test_suite_dir}", file=sys.stderr)
-            return test_enablement_stats
         
         # Find all test_list_*.csv files
         csv_pattern = os.path.join(test_suite_dir, 'test_list_*.csv')
