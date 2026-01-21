@@ -33,6 +33,11 @@ on:
     # Generate report at 11:15 PM IST (17:45 UTC) - daily run
     # Runs 15 minutes after tag creation to ensure tag exists
     - cron: '45 17 * * *'
+  push:
+    # Trigger on push to branches when test reference data is updated
+    branches:
+      - 'master'
+      - 'copilot/add-xls-reference-data'
   workflow_dispatch:
     inputs:
       tag_name:
@@ -77,6 +82,9 @@ jobs:
             echo "📊 Will run all tests, analyses and generate consolidated report"
           elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             echo "🔧 Manual trigger - running all tests and analyses"
+          elif [[ "${{ github.event_name }}" == "push" ]]; then
+            echo "📝 Push trigger - testing changes from push event"
+            echo "🔍 Will use current commit SHA for testing"
           fi
       
       - name: Checkout repository for tag lookup
@@ -97,6 +105,11 @@ jobs:
             TAG_NAME="master"
             echo "Manual trigger without tag - using master branch"
             echo "✅ Using master to include all latest merged changes"
+          elif [[ "${{ github.event_name }}" == "push" ]]; then
+            # For push triggers, use the current commit SHA to get the latest changes from the push
+            TAG_NAME="${{ github.sha }}"
+            echo "Push trigger - using current commit SHA: $TAG_NAME"
+            echo "✅ Using pushed commit to include all latest changes"
           else
             # For scheduled runs, fetch the latest daily tag from the repository
             # This ensures we use an existing tag (typically from yesterday before 11 PM IST,
@@ -639,6 +652,51 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Generate Test Enablement Baseline JSON
+        id: generate_baseline_json
+        if: always()
+        run: |
+          echo "📊 Generating test enablement baseline JSON from reference data..."
+          python3 .github/scripts/generate_test_enablement_json.py
+          
+          # Display the generated JSON statistics
+          if [ -f .github/scripts/test_enablement_baseline.json ]; then
+            echo "✅ Baseline JSON generated successfully"
+            echo "DEBUG: File size: $(wc -c < .github/scripts/test_enablement_baseline.json) bytes"
+            echo "DEBUG: First 200 chars: $(head -c 200 .github/scripts/test_enablement_baseline.json)"
+            
+            # Copy to NFS TestEnablement directory for workflow integration and L3 failure trend analysis
+            if [ -n "$NFS_PATH" ]; then
+              echo "DEBUG: NFS_PATH is set to: $NFS_PATH"
+              mkdir -p "$NFS_PATH/TestEnablement"
+              cp -v .github/scripts/test_enablement_baseline.json "$NFS_PATH/TestEnablement/"
+              
+              # Verify the copy succeeded
+              if [ -f "$NFS_PATH/TestEnablement/test_enablement_baseline.json" ]; then
+                echo "✅ Baseline JSON copied and verified at $NFS_PATH/TestEnablement/"
+                echo "DEBUG: Copied file size: $(wc -c < $NFS_PATH/TestEnablement/test_enablement_baseline.json) bytes"
+                ls -lh "$NFS_PATH/TestEnablement/test_enablement_baseline.json"
+              else
+                echo "❌ ERROR: File not found after copy to $NFS_PATH/TestEnablement/"
+              fi
+            else
+              echo "⚠️  Warning: NFS_PATH is not set"
+            fi
+          else
+            echo "⚠️  Warning: Baseline JSON was not generated"
+          fi
+        env:
+          PYTHONDONTWRITEBYTECODE: 1
+      
+      - name: Upload Test Enablement Baseline JSON as artifact
+        if: always()
+        uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
+        with:
+          name: test-enablement-baseline
+          path: .github/scripts/test_enablement_baseline.json
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Generate Test Enablement Summary Table
         id: generate_enablement_table
         if: always()
@@ -969,6 +1027,39 @@ jobs:
         with:
           ref: ${{ needs.collect_workflow_info.outputs.tag_name }}
       
+      - name: Download Test Enablement Baseline JSON artifact
+        uses: actions/download-artifact@c850b930e6ba138125429b7e5c93fc707a7f8427  # v4.1.4
+        with:
+          name: test-enablement-baseline
+          path: /tmp/test-enablement-baseline
+        continue-on-error: true
+      
+      - name: Setup Test Enablement Baseline JSON for L3 Analysis
+        run: |
+          echo "📋 Setting up test enablement baseline JSON..."
+          
+          # Create TestEnablement directory in workspace (writable location)
+          mkdir -p $GITHUB_WORKSPACE/TestEnablement
+          
+          # Check if artifact was downloaded
+          if [ -f /tmp/test-enablement-baseline/test_enablement_baseline.json ]; then
+            echo "✅ Downloaded baseline JSON from artifact"
+            cp /tmp/test-enablement-baseline/test_enablement_baseline.json $GITHUB_WORKSPACE/TestEnablement/
+            echo "✅ Copied baseline JSON to $GITHUB_WORKSPACE/TestEnablement/"
+            
+            # Verify the file exists
+            if [ -f $GITHUB_WORKSPACE/TestEnablement/test_enablement_baseline.json ]; then
+              echo "✅ Baseline JSON is ready for L3 analysis"
+              ls -lh $GITHUB_WORKSPACE/TestEnablement/test_enablement_baseline.json
+              cat $GITHUB_WORKSPACE/TestEnablement/test_enablement_baseline.json | head -c 200
+            else
+              echo "⚠️  Warning: Failed to copy baseline JSON"
+            fi
+          else
+            echo "⚠️  Warning: Baseline JSON artifact not found at /tmp/test-enablement-baseline/test_enablement_baseline.json"
+            echo "L3 analysis will continue without baseline data (will use XML fallback)"
+          fi
+      
       - name: Set up Python
         uses: actions/setup-python@39cd14951b08e74b54015e9e001cdefcf80e669f  # v5.1.1
         with:
@@ -990,12 +1081,13 @@ jobs:
       - name: Run L3 Failure Analysis
         env:
           GITHUB_TOKEN: ${{ secrets.GEN_PAT }}
-          NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/${{ github.run_id }}
+          NFS_PATH: ${{ github.workspace }}
         run: |
           # Default to 10 days for daily runs (including current day as latest)
           DAYS=10
           
           echo "Analyzing period: 10 days (${DAYS} days) on master branch"
+          echo "Using NFS_PATH: $NFS_PATH"
           
           python3 .github/scripts/analyze_l3_workflow_failures.py \
             --days $DAYS \
