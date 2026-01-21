@@ -860,6 +860,74 @@ def get_ordered_projects(project_dict: Dict) -> List[str]:
     return projects_ordered
 
 
+def calculate_project_summary_data(test_analysis: Dict, project_stats: Dict, 
+                                   total_new_tests: int, total_continuous_tests: int, 
+                                   total_intermittent_tests: int) -> Dict:
+    """
+    Calculate project summary data for both console and report output.
+    
+    Args:
+        test_analysis: Dictionary of test analysis data by project
+        project_stats: Dictionary of project statistics (total and passed tests)
+        total_new_tests: Total count of new test failures
+        total_continuous_tests: Total count of continuous test failures
+        total_intermittent_tests: Total count of intermittent test failures
+    
+    Returns:
+        Dictionary with 'projects' (list of project data) and 'totals' (overall totals)
+    """
+    projects_data = []
+    all_projects_total_tests = 0
+    all_projects_total_pass = 0
+    all_projects_total_fail = 0
+    
+    for project in sorted(test_analysis.keys()):
+        project_test_count = sum(len(tests) for tests in test_analysis[project].values())
+        if project_test_count > 0:
+            project_new = sum(
+                1 for tests in test_analysis[project].values()
+                for test_info in tests.values() if test_info.get("is_new_failure", False)
+            )
+            project_continuous = sum(
+                1 for tests in test_analysis[project].values()
+                for test_info in tests.values() 
+                if test_info["is_continuous"] and not test_info.get("is_new_failure", False)
+            )
+            project_intermittent = project_test_count - project_new - project_continuous
+            
+            # Get total tests and passed tests for this project
+            proj_total = project_stats.get(project, {}).get('total', 0)
+            proj_passed = project_stats.get(project, {}).get('passed', 0)
+            # Calculate total failures as: Total Tests - Total Pass
+            proj_failed = proj_total - proj_passed
+            
+            all_projects_total_tests += proj_total
+            all_projects_total_pass += proj_passed
+            all_projects_total_fail += proj_failed
+            
+            projects_data.append({
+                'name': project,
+                'total': proj_total,
+                'passed': proj_passed,
+                'failed': proj_failed,
+                'new': project_new,
+                'continuous': project_continuous,
+                'intermittent': project_intermittent
+            })
+    
+    return {
+        'projects': projects_data,
+        'totals': {
+            'total': all_projects_total_tests,
+            'passed': all_projects_total_pass,
+            'failed': all_projects_total_fail,
+            'new': total_new_tests,
+            'continuous': total_continuous_tests,
+            'intermittent': total_intermittent_tests
+        }
+    }
+
+
 def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_date: str, end_date: str) -> Dict:
     """
     Analyze failures across workflow runs with test-level details.
@@ -1367,38 +1435,20 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
         print(f"{'Project':<20} {'Total Tests':<15} {'Total Pass':<15} {'Total Failures':<15} {'New':<15} {'Continuous':<15} {'Intermittent':<15}")
         print(f"{'-'*125}")
         
-        # Calculate totals across all projects
-        all_projects_total_tests = 0
-        all_projects_total_pass = 0
-        all_projects_total_fail = 0
+        # Use helper function to calculate project summary data
+        summary_data = calculate_project_summary_data(
+            test_analysis, project_stats, 
+            total_new_tests, total_continuous_tests, total_intermittent_tests
+        )
         
-        for project in sorted(test_analysis.keys()):
-            project_test_count = sum(len(tests) for tests in test_analysis[project].values())
-            if project_test_count > 0:
-                project_new = sum(
-                    1 for tests in test_analysis[project].values()
-                    for test_info in tests.values() if test_info.get("is_new_failure", False)
-                )
-                project_continuous = sum(
-                    1 for tests in test_analysis[project].values()
-                    for test_info in tests.values() 
-                    if test_info["is_continuous"] and not test_info.get("is_new_failure", False)
-                )
-                project_intermittent = project_test_count - project_new - project_continuous
-                
-                # Get total tests and passed tests for this project
-                proj_total = project_stats.get(project, {}).get('total', 0)
-                proj_passed = project_stats.get(project, {}).get('passed', 0)
-                # Calculate total failures as: Total Tests - Total Pass
-                proj_failed = proj_total - proj_passed
-                
-                all_projects_total_tests += proj_total
-                all_projects_total_pass += proj_passed
-                all_projects_total_fail += proj_failed
-                
-                print(f"{project:<20} {proj_total:<15} {proj_passed:<15} {proj_failed:<15} {project_new:<15} {project_continuous:<15} {project_intermittent:<15}")
+        # Print project rows
+        for project_data in summary_data['projects']:
+            print(f"{project_data['name']:<20} {project_data['total']:<15} {project_data['passed']:<15} {project_data['failed']:<15} {project_data['new']:<15} {project_data['continuous']:<15} {project_data['intermittent']:<15}")
+        
+        # Print totals row
+        totals = summary_data['totals']
         print(f"{'-'*125}")
-        print(f"{'TOTAL':<20} {all_projects_total_tests:<15} {all_projects_total_pass:<15} {all_projects_total_fail:<15} {total_new_tests:<15} {total_continuous_tests:<15} {total_intermittent_tests:<15}")
+        print(f"{'TOTAL':<20} {totals['total']:<15} {totals['passed']:<15} {totals['failed']:<15} {totals['new']:<15} {totals['continuous']:<15} {totals['intermittent']:<15}")
         print(f"{'='*125}")
         
         # Add FAILURE TYPE ANALYSIS TABLE (console output)
@@ -3711,6 +3761,28 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         for tests in targets.values()
     )
     total_intermittent_tests = total_tests_with_failures - total_new_tests - total_continuous_tests
+    
+    # Add PROJECT SUMMARY TABLE to report
+    report_lines.append("## PROJECT SUMMARY TABLE")
+    report_lines.append("")
+    report_lines.append("| Project | Total Tests | Total Pass | Total Failures | New | Continuous | Intermittent |")
+    report_lines.append("|---------|-------------|------------|----------------|-----|------------|--------------|")
+    
+    # Use helper function to calculate project summary data
+    summary_data = calculate_project_summary_data(
+        test_analysis, project_stats, 
+        total_new_tests, total_continuous_tests, total_intermittent_tests
+    )
+    
+    # Generate rows for each project
+    for project_data in summary_data['projects']:
+        report_lines.append(f"| {project_data['name']} | {project_data['total']} | {project_data['passed']} | {project_data['failed']} | {project_data['new']} | {project_data['continuous']} | {project_data['intermittent']} |")
+    
+    # Add TOTAL row
+    totals = summary_data['totals']
+    report_lines.append(f"| **TOTAL** | **{totals['total']}** | **{totals['passed']}** | **{totals['failed']}** | **{totals['new']}** | **{totals['continuous']}** | **{totals['intermittent']}** |")
+    report_lines.append("")
+    
     # Helper functions to generate markdown tables for chart data
     def generate_test_failure_ranking_table(test_analysis):
         """Generate markdown table for test failure ranking data"""
@@ -3910,8 +3982,9 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     # START OF SECTION (in order):
     # 1. Test Failure Ranking Chart
     # 2. Target-wise Failure Type Analysis Bar Chart  
-    # 3. Failure Type Analysis Bar Chart
-    # 4. Failure Type Bar Chart (appears to be same as #3, will include both)
+    # 2a. TARGET-WISE FAILURE TYPE ANALYSIS TABLE
+    # 3. Failure Type Bar Chart
+    # 4. Project-Specific Charts (Sanity Matrix, Target Summary, Target Pass Count)
     #
     # THEN BY PROJECT (Tataplay, Bein, Beinc, Airtel) with graphs in order:
     # - Sanity Test Matrix
@@ -4082,9 +4155,21 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             report_lines.append("_Graph generation failed or matplotlib not available_")
             report_lines.append("")
     
+    # 2a. Add TARGET-WISE FAILURE TYPE ANALYSIS TABLE as a standalone section
+    if test_analysis:
+        report_lines.append("### 📊 TARGET-WISE FAILURE TYPE ANALYSIS TABLE")
+        report_lines.append("")
+        report_lines.append("Target-wise breakdown of test failure types (Top 15 by Total Failures).")
+        report_lines.append("")
+        # Add collapsible data table
+        report_lines.extend(generate_target_failure_type_table(test_analysis))
+    
+    
     # 3. Add failure type bar chart (Intermittent vs Continuous)
     if test_analysis:
-        report_lines.append("### 📊 Failure Type Analysis Bar Chart")
+        report_lines.append("### 📊 Failure Type Bar Chart")
+        report_lines.append("")
+        report_lines.append("Test failures by type showing distribution across projects.")
         report_lines.append("")
         
         # Determine the graph file path
@@ -4117,23 +4202,6 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             report_lines.append("_Graph generation failed or matplotlib not available_")
             report_lines.append("")
     
-    # 4. Add failure type bar chart (same as #3 but included per requirements)
-    # This appears to be a duplicate in the requirements but including for completeness
-    if test_analysis:
-        report_lines.append("### 📊 Failure Type Bar Chart")
-        report_lines.append("")
-        report_lines.append("Test failures by type showing distribution across projects.")
-        report_lines.append("")
-        # Reuse the same graph from #3
-        if saved_failure_file:
-            report_lines.append(f"![Failure Type Bar Chart]({os.path.basename(saved_failure_file)})")
-            report_lines.append("")
-            # Add collapsible data table (same as #3)
-            report_lines.extend(generate_failure_type_by_project_table(test_analysis))
-        else:
-            report_lines.append("_Graph generation failed or matplotlib not available_")
-            report_lines.append("")
-    
     # NOW ORGANIZE BY PROJECT: Use preferred order (Airtel, Bein, Beinc, Tataplay), then others alphabetically
     # For each project, show: Sanity Test Matrix, Target Summary Line Charts, Target Pass Count Trend Line Charts
     
@@ -4155,6 +4223,97 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         return (1, 0, proj)
     
     sorted_projects = sorted(projects_with_data, key=project_sort_key)
+    
+    # 4. Add Project-Specific Charts in Summary Section (with collapsible view)
+    # Generate all charts that will be referenced later
+    if project_daily_passes or project_daily_failures:
+        # Determine base paths for chart generation
+        if output_file:
+            report_dir = os.path.dirname(output_file) or "."
+            report_basename = os.path.basename(output_file).replace('.md', '')
+            sanity_matrix_base = f"{report_dir}/sanity_test_matrix_{report_basename}"
+            target_summary_base = f"{report_dir}/target_summary_line_chart_{report_basename}"
+            pass_count_base = f"{report_dir}/target_pass_count_line_chart_{report_basename}"
+        else:
+            report_date = datetime.now().strftime('%Y%m%d')
+            sanity_matrix_base = f"sanity_test_matrix_{report_date}"
+            target_summary_base = f"target_summary_line_chart_{report_date}"
+            pass_count_base = f"target_pass_count_line_chart_{report_date}"
+        
+        # Generate Sanity Test Matrix charts (one per project)
+        generate_sanity_test_matrix(
+            project_daily_passes,
+            project_daily_failures,
+            test_analysis,
+            target_daily_data,
+            start_date,
+            end_date,
+            save_to_file=f"{sanity_matrix_base}.png",
+            test_enablement_stats=test_enablement_stats
+        )
+        
+        # Generate Target Summary Line charts (one per project)
+        generate_target_summary_line_chart(
+            project_daily_passes,
+            project_daily_failures,
+            test_analysis,
+            start_date,
+            end_date,
+            save_to_file=f"{target_summary_base}.png",
+            test_enablement_stats=test_enablement_stats,
+            target_daily_data=target_daily_data
+        )
+        
+        # Generate Target Pass Count Line charts (one per project)
+        if target_daily_data:
+            generate_target_pass_count_line_chart(
+                target_daily_data,
+                start_date,
+                end_date,
+                save_to_file=f"{pass_count_base}.png"
+            )
+        
+        # Add section for project-specific charts in collapsible view
+        report_lines.append("### 📊 Project-Specific Charts")
+        report_lines.append("")
+        report_lines.append("<details>")
+        report_lines.append("<summary><strong>📋 Show/Hide Project-Specific Charts (Sanity Matrix, Target Summary, Target Pass Count)</strong></summary>")
+        report_lines.append("")
+        
+        # Use the already-sorted projects list
+        for project in sorted_projects:
+            report_lines.append(f"#### {project} Project Charts")
+            report_lines.append("")
+            
+            # Sanity Matrix
+            sanity_matrix_file = f"{sanity_matrix_base}_{project}.png"
+            if os.path.exists(sanity_matrix_file):
+                report_lines.append(f"**Sanity Test Matrix:**")
+                report_lines.append("")
+                report_lines.append(f"![{project} Sanity Matrix]({os.path.basename(sanity_matrix_file)})")
+                report_lines.append("")
+            
+            # Target Summary
+            target_summary_file = f"{target_summary_base}_{project}.png"
+            if os.path.exists(target_summary_file):
+                report_lines.append(f"**Target Summary Line Chart:**")
+                report_lines.append("")
+                report_lines.append(f"![{project} Target Summary]({os.path.basename(target_summary_file)})")
+                report_lines.append("")
+            
+            # Target Pass Count
+            if target_daily_data and project in target_daily_data:
+                pass_count_file = f"{pass_count_base}_{project}.png"
+                if os.path.exists(pass_count_file):
+                    report_lines.append(f"**Target Pass Count Trend:**")
+                    report_lines.append("")
+                    report_lines.append(f"![{project} Target Pass Count Trends]({os.path.basename(pass_count_file)})")
+                    report_lines.append("")
+        
+        report_lines.append("</details>")
+        report_lines.append("")
+    
+    # Per-project detailed analysis sections
     
     for project in sorted_projects:
         # Add project header
@@ -4236,57 +4395,6 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 report_lines.append(f"_Pass count trend chart for {project} not available_")
                 report_lines.append("")
     
-    # Generate all charts that haven't been generated yet
-    # (Since we changed the report structure, we need to generate charts for all projects)
-    if project_daily_passes or project_daily_failures:
-        # Determine base paths for chart generation
-        if output_file:
-            report_dir = os.path.dirname(output_file) or "."
-            report_basename = os.path.basename(output_file).replace('.md', '')
-            sanity_matrix_base = f"{report_dir}/sanity_test_matrix_{report_basename}"
-            target_summary_base = f"{report_dir}/target_summary_line_chart_{report_basename}"
-            pass_count_base = f"{report_dir}/target_pass_count_line_chart_{report_basename}"
-        else:
-            report_date = datetime.now().strftime('%Y%m%d')
-            sanity_matrix_base = f"sanity_test_matrix_{report_date}"
-            target_summary_base = f"target_summary_line_chart_{report_date}"
-            pass_count_base = f"target_pass_count_line_chart_{report_date}"
-        
-        # Generate Sanity Test Matrix charts (one per project)
-        generate_sanity_test_matrix(
-            project_daily_passes,
-            project_daily_failures,
-            test_analysis,
-            target_daily_data,
-            start_date,
-            end_date,
-            save_to_file=f"{sanity_matrix_base}.png",
-            test_enablement_stats=test_enablement_stats
-        )
-        
-        # Generate Target Summary Line charts (one per project)
-        generate_target_summary_line_chart(
-            project_daily_passes,
-            project_daily_failures,
-            test_analysis,
-            start_date,
-            end_date,
-            save_to_file=f"{target_summary_base}.png",
-            test_enablement_stats=test_enablement_stats,
-            target_daily_data=target_daily_data
-        )
-        
-        # Generate Target Pass Count Line charts (one per project)
-        if target_daily_data:
-            generate_target_pass_count_line_chart(
-                target_daily_data,
-                start_date,
-                end_date,
-                save_to_file=f"{pass_count_base}.png"
-            )
-    
-    # Project Failure Trends section removed as per previous requirements
-    # All details are already shown in PNG graphs
     # Test-Level Failure Summary Table (if test failures exist)
     if test_analysis:
         report_lines.append("## Test-Level Failure Summary")
