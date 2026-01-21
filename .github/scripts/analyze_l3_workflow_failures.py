@@ -3783,46 +3783,68 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     report_lines.append(f"| **TOTAL** | **{totals['total']}** | **{totals['passed']}** | **{totals['failed']}** | **{totals['new']}** | **{totals['continuous']}** | **{totals['intermittent']}** |")
     report_lines.append("")
     
-    # Add Test Failure trend for projects chart (moved to be right after PROJECT SUMMARY TABLE)
-    # This chart shows New, Continuous, and Intermittent test failures by project
-    if test_analysis:
-        # Determine the graph file path
-        if output_file:
-            # Save graph in same directory as the report
-            report_dir = os.path.dirname(output_file) or "."
-            report_basename = os.path.basename(output_file).replace('.md', '')
-            failure_graph_file = f"{report_dir}/failure_type_bar_chart_{report_basename}.png"
-        else:
-            # Default to current directory
-            report_date = datetime.now().strftime('%Y%m%d')
-            failure_graph_file = f"failure_type_bar_chart_{report_date}.png"
-        
-        # Generate the failure type chart
-        saved_failure_file = generate_failure_type_bar_chart(
-            test_analysis,
-            start_date,
-            end_date,
-            save_to_file=failure_graph_file,
-            title="Test Failure trend for projects"
-        )
-        
-        if saved_failure_file:
-            report_lines.append("### 📊 Test Failure trend for projects")
-            report_lines.append("")
-            report_lines.append("Test failures by type showing distribution across projects.")
-            report_lines.append("")
-            # Reference the image in markdown
-            report_lines.append(f"![Test Failure trend for projects]({os.path.basename(saved_failure_file)})")
-            report_lines.append("")
-            # Add data table (visible by default)
-            report_lines.extend(generate_failure_type_by_project_table(test_analysis))
-        else:
-            report_lines.append("### 📊 Test Failure trend for projects")
-            report_lines.append("")
-            report_lines.append("_Graph generation failed or matplotlib not available_")
-            report_lines.append("")
-    
     # Helper functions to generate markdown tables for chart data
+    # Define these before they are used in the report
+    def generate_failure_type_by_project_table(test_analysis):
+        """Generate markdown table for failure type by project data"""
+        # Collect failure type counts by project
+        project_failure_types = {}
+        
+        for project, targets in test_analysis.items():
+            if project and project != "Unknown":
+                new_count = 0
+                continuous_count = 0
+                intermittent_count = 0
+                
+                for target_name, tests in targets.items():
+                    for test_name, test_info in tests.items():
+                        if not test_info or test_info.get('failure_count', 0) == 0:
+                            continue
+                        
+                        if test_info.get("is_new_failure", False):
+                            new_count += 1
+                        elif test_info.get("is_continuous", False):
+                            continuous_count += 1
+                        else:
+                            intermittent_count += 1
+                
+                if new_count > 0 or continuous_count > 0 or intermittent_count > 0:
+                    project_failure_types[project] = {
+                        'new': new_count,
+                        'continuous': continuous_count,
+                        'intermittent': intermittent_count
+                    }
+        
+        if not project_failure_types:
+            return []
+        
+        # Sort projects alphabetically
+        sorted_projects = sorted(project_failure_types.keys())
+        
+        # Generate table (visible by default, no expand/collapse)
+        table_lines = []
+        
+        # Header
+        table_lines.append("| Project | New | Continuous | Intermittent | Total |")
+        table_lines.append("|---|---|---|---|---|")
+        
+        # Rows
+        for project in sorted_projects:
+            counts = project_failure_types[project]
+            total = counts['new'] + counts['continuous'] + counts['intermittent']
+            row = [
+                project,
+                str(counts['new']),
+                str(counts['continuous']),
+                str(counts['intermittent']),
+                str(total)
+            ]
+            table_lines.append("| " + " | ".join(row) + " |")
+        
+        table_lines.append("")
+        
+        return table_lines
+    
     def generate_test_failure_ranking_table(test_analysis):
         """Generate markdown table for test failure ranking data"""
         # Collect test failures across all projects
@@ -3952,65 +3974,44 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         
         return table_lines
     
-    def generate_failure_type_by_project_table(test_analysis):
-        """Generate markdown table for failure type by project data"""
-        # Collect failure type counts by project
-        project_failure_types = {}
+    # Add Test Failure trend for projects chart (moved to be right after PROJECT SUMMARY TABLE)
+    # This chart shows New, Continuous, and Intermittent test failures by project
+    if test_analysis:
+        # Determine the graph file path
+        if output_file:
+            # Save graph in same directory as the report
+            report_dir = os.path.dirname(output_file) or "."
+            report_basename = os.path.basename(output_file).replace('.md', '')
+            failure_graph_file = f"{report_dir}/failure_type_bar_chart_{report_basename}.png"
+        else:
+            # Default to current directory
+            report_date = datetime.now().strftime('%Y%m%d')
+            failure_graph_file = f"failure_type_bar_chart_{report_date}.png"
         
-        for project, targets in test_analysis.items():
-            if project and project != "Unknown":
-                new_count = 0
-                continuous_count = 0
-                intermittent_count = 0
-                
-                for target_name, tests in targets.items():
-                    for test_name, test_info in tests.items():
-                        if not test_info or test_info.get('failure_count', 0) == 0:
-                            continue
-                        
-                        if test_info.get("is_new_failure", False):
-                            new_count += 1
-                        elif test_info.get("is_continuous", False):
-                            continuous_count += 1
-                        else:
-                            intermittent_count += 1
-                
-                if new_count > 0 or continuous_count > 0 or intermittent_count > 0:
-                    project_failure_types[project] = {
-                        'new': new_count,
-                        'continuous': continuous_count,
-                        'intermittent': intermittent_count
-                    }
+        # Generate the failure type chart
+        saved_failure_file = generate_failure_type_bar_chart(
+            test_analysis,
+            start_date,
+            end_date,
+            save_to_file=failure_graph_file,
+            title="Test Failure trend for projects"
+        )
         
-        if not project_failure_types:
-            return []
-        
-        # Sort projects alphabetically
-        sorted_projects = sorted(project_failure_types.keys())
-        
-        # Generate table (visible by default, no expand/collapse)
-        table_lines = []
-        
-        # Header
-        table_lines.append("| Project | New | Continuous | Intermittent | Total |")
-        table_lines.append("|---|---|---|---|---|")
-        
-        # Rows
-        for project in sorted_projects:
-            counts = project_failure_types[project]
-            total = counts['new'] + counts['continuous'] + counts['intermittent']
-            row = [
-                project,
-                str(counts['new']),
-                str(counts['continuous']),
-                str(counts['intermittent']),
-                str(total)
-            ]
-            table_lines.append("| " + " | ".join(row) + " |")
-        
-        table_lines.append("")
-        
-        return table_lines
+        if saved_failure_file:
+            report_lines.append("### 📊 Test Failure trend for projects")
+            report_lines.append("")
+            report_lines.append("Test failures by type showing distribution across projects.")
+            report_lines.append("")
+            # Reference the image in markdown
+            report_lines.append(f"![Test Failure trend for projects]({os.path.basename(saved_failure_file)})")
+            report_lines.append("")
+            # Add data table (visible by default)
+            report_lines.extend(generate_failure_type_by_project_table(test_analysis))
+        else:
+            report_lines.append("### 📊 Test Failure trend for projects")
+            report_lines.append("")
+            report_lines.append("_Graph generation failed or matplotlib not available_")
+            report_lines.append("")
     
     # REORDERED CHARTS SECTION - As per requirements (Problem Statement)
     # START OF SECTION (in order):
