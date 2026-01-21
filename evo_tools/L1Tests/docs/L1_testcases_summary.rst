@@ -16,6 +16,8 @@ The following table provides a quick overview of all components and their test c
      - Test Case Count
    * - AppEngine
      - 182
+   * - AppEngineRPC
+     - 6
    * - Core_4_0
      - 164
    * - Data_Provider
@@ -33,7 +35,7 @@ The following table provides a quick overview of all components and their test c
    * - qt_plugins
      - 28
    * - **Total**
-     - **577**
+     - **583**
 
 .. contents::
    :depth: 2
@@ -76,6 +78,26 @@ This section summarizes the test cases implemented in the AppEngine component.
      - This test suite covers the EPG advertisements module, including initialization, ad data processing, NVRAM operations, error handling, callback mechanisms, timer management, and integration with various platform APIs for ad content management and delivery.
 
 **Total AppEngine Component Test Cases: 182**
+
+.. _appenginerpc_component_l1_testcases_summary:
+
+AppEngineRPC Component L1 Test cases Summary 
+-------------------------------------------------------
+
+This section summarizes the test cases implemented in the AppEngineRPC component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - AppEngineRPCTest.cpp
+     - 6
+     - This test suite validates the AppEngine RPC Client, covering NULL pointer handling, IPC serialization failures, server communication errors, successful VOD service group ID retrieval, and boundary value testing (minimum and maximum values).
+
+**Total AppEngineRPC Component Test Cases: 6**
 
 .. _core_4_0_component_l1_testcases_summary:
 

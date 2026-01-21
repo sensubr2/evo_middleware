@@ -1,0 +1,172 @@
+#############################################################################
+#Copyright (c) Synamedia Limited 2025
+#
+#  P R O P R I E T A R Y    &    C O N F I D E N T I A L
+#
+#  The copyright of this document is vested in NDS Ltd. without
+#  whose prior written permission its contents must not be published,adapted
+#  or reproduced in any form or disclosed or issued to any third party.
+##############################################################################
+##############################################################################
+#
+#  File Name    :  CMakeList.txt
+#  Version      :
+#  Type of file :  CMakefile
+#  Description  :  Script to compile L1Test component CPP sources
+#                  and libraries into an executable for AppEngineRPC.
+#
+##############################################################################
+#
+#  Modification History
+#  --------------------
+#
+# Preliminary version.
+#
+##############################################################################
+cmake_minimum_required(VERSION 3.8)
+
+   set(This Evo_AppEngineRPC_Test)
+
+   project(${This} C CXX)
+
+   set(CMAKE_C_STANDARD 99)
+   set(CMAKE_CXX_STANDARD 14)
+   set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
+   set(TEST_FILE_OFFSET ./)
+   set(SRC_FILE_OFFSET ../../../../../evo_middleware/engine/)
+   set(INC_FILE_OFFSET ../../../../..)
+   set(MOCK_FILE_OFFSET ../../../mocks)
+   set(EMPTY_HEADERS_INC_OFFSET ../../headers)
+   set(BASEDIR ${CMAKE_CURRENT_SOURCE_DIR}/${EMPTY_HEADERS_INC_OFFSET})
+
+   message("Current source directory IS: ${CMAKE_CURRENT_SOURCE_DIR}")
+
+   set(EMPTY_HEADERS_DIRS
+        ${BASEDIR}/projects/)
+
+   set(EMPTY_HEADERS
+        ${BASEDIR}/projects/nvcfg_project.h
+        ${BASEDIR}/projects/memcfg_project.h)
+
+   file(MAKE_DIRECTORY ${EMPTY_HEADERS_DIRS})
+
+   file(GLOB_RECURSE EMPTY_HEADERS_AVAILABLE "${BASEDIR}/*")
+
+   if (EMPTY_HEADERS_AVAILABLE)
+       message("Skip already generated headers to avoid rebuild")
+       list(REMOVE_ITEM EMPTY_HEADERS ${EMPTY_HEADERS_AVAILABLE})
+   endif ()
+   if (EMPTY_HEADERS)
+       file(TOUCH ${EMPTY_HEADERS})
+   endif ()
+
+   if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${EMPTY_HEADERS_INC_OFFSET})
+      message(FATAL_ERROR "${EMPTY_HEADERS_INC_OFFSET} do not exist")
+   else()
+   if (EMPTY_HEADERS)
+       file(TOUCH ${EMPTY_HEADERS})
+   endif ()
+   endif()
+
+   add_definitions(
+        -DLINT_ERRORS_ONLY=;
+        -DLINT_RESTORE=;
+        -DFEATURE_EPGE_NVRAM_TLV_FORMAT
+        -DEPGE_NVRAM_UPDATE_VERSION=1
+        -DFEATURE_AMS
+        -DFEATURE_XTV_TWO_STEP_INIT
+        -DFEATURE_OPEN_APP_SUPPORT
+        -DENABLE_REF_API_SUPPORT
+        -DSAFEC_LIB_SUPPORT
+        -DFEATURE_HDSUPPORT
+        -DEPGE_NV_MAX_CS_APPLICABLE_PROFILES=10
+        -DFEATURE_OPTIMIZED_SERVICE_LIST
+        -DFEATURE_NGBH_SUPPORT
+        -DEPGENGINE_CONFIG_STATISTIC_ENGINE)
+
+   include_directories(
+        ${EMPTY_HEADERS_INC_OFFSET}/projects/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
+        ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/security/casm/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/xtvser_inc_comp/mor/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/ucos_wrap/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/interactiveheaders/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/sdbm/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/LPS/include/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/nds_include/mor/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
+        ${INC_FILE_OFFSET}/ciscosafec/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/appengrpc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/appengrpc/client/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/ipc_fw/ipcutil/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/ipc_fw/ipc/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/ipc_fw/ipc_client/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/ipc_fw/ipc_server/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/ipc_fw/ipc_common/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/system_utils/system_itc/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/system_utils/system_util_thread/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/mhc_http_wrapper/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/sqlite/3_8_11/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/MHC_PARAMBAG/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/cmcf_evolution/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/nds/
+        ${INC_FILE_OFFSET}/evo_middleware/network/service_provider/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/common/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/core/proxy/src/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/core/proxy/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/evo/server/src/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/core/nwm/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/db/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/src/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/db/service/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/metadata/data_provider/packer/native/service/inc/
+        ${INC_FILE_OFFSET}/ciscosafec/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/storage/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/channelsegmentation/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/recommendations/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/StatEngine/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/StatEngine/code/hp/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/StatEngine/code/seservices/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/navigator/inc
+        ${INC_FILE_OFFSET}/evo_middleware/core/parambag/inc
+        ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc
+        ${INC_FILE_OFFSET}/evo_middleware/engine/DynamicLite/include
+        ${MOCK_FILE_OFFSET}/AppEngineRPC/
+        ${MOCK_FILE_OFFSET})
+
+    set(TEST_FILES
+        AppEngineRPCTest.cpp)
+
+    set(SOURCE_FILES
+        ${SRC_FILE_OFFSET}/AppEngine/appengrpc/client/dvbsimclient.c)
+
+    set(MOCK_FILES
+        ${MOCK_FILE_OFFSET}/AppEngineRPC/AppEngineRPCMock.cpp)
+
+    include(FetchContent)
+
+    FetchContent_Declare(googletest
+        URL https://github.com/google/googletest/archive/609281088cfefc76f9d0ce82e1ff6c30cc3591e5.zip)
+
+    FetchContent_MakeAvailable(googletest)
+
+    add_executable(${This}
+    ${TEST_FILES}
+    ${SOURCE_FILES}
+    ${MOCK_FILES})
+
+    target_link_libraries(${This} PUBLIC
+    gtest_main
+    pthread
+    gmock_main
+    gmock)
+
+    enable_testing()
