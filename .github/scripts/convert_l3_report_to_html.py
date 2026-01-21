@@ -51,6 +51,13 @@ def convert_md_to_html(md_file, tag_name, run_ids, num_runs, repo):
     # Get the directory of the markdown file for resolving relative image paths
     md_dir = os.path.dirname(os.path.abspath(md_file))
     
+    # Remove <details> and <summary> tags from markdown (for Test-Level Failure Summary)
+    # These will be replaced with JavaScript-based collapsible for better email client support
+    # Pattern: <details>\n<summary>...</summary>\n -> (empty)
+    # Pattern: </details> -> (empty)
+    content = re.sub(r'<details>\s*\n\s*<summary>.*?</summary>\s*\n', '', content, flags=re.DOTALL)
+    content = re.sub(r'</details>', '', content)
+    
     # HTML header with inline CSS
     html = """<!DOCTYPE html>
 <html>

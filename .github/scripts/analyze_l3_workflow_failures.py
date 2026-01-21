@@ -2927,7 +2927,8 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                                        start_date: str, 
                                        end_date: str,
                                        save_to_file: str = None,
-                                       test_enablement_stats: Optional[Dict] = None) -> Optional[str]:
+                                       test_enablement_stats: Optional[Dict] = None,
+                                       target_daily_data: Optional[Dict] = None) -> Optional[str]:
     """
     Generate line charts showing Total, Pass, Fail, and Test Enabled count trends for each project.
     Creates ONE GRAPH PER PROJECT where:
@@ -2945,6 +2946,9 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
         test_enablement_stats: Optional dictionary with test enablement data from test configuration.
                                If provided, uses expected test count from codebase instead of actual run data.
                                Format: {'targets': {target_name: {'enabled': int, ...}}, 'projects': {project: total_enabled}}
+        target_daily_data: Optional dictionary mapping project -> target -> date -> {passes, failures}.
+                          Used to determine which targets belong to which projects, especially for projects
+                          without active failures. If not provided, only targets with failures are considered.
     
     Returns:
         Filename of the first saved graph, or None if matplotlib is not available
@@ -2996,7 +3000,17 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 expected_total_count = 0  # Sum of total tests
                 for target_name, target_stats in test_enablement_stats['targets'].items():
                     # Check if this target belongs to this project
+                    # A target belongs to this project if:
+                    # 1. It's in test_analysis[project] (has failures), OR
+                    # 2. It's in target_daily_data[project] (has test run data, even without failures)
+                    belongs_to_project = False
                     if project in test_analysis and target_name in test_analysis[project]:
+                        belongs_to_project = True
+                    # Also check target_daily_data to include targets that ran without failures
+                    if target_daily_data and project in target_daily_data and target_name in target_daily_data[project]:
+                        belongs_to_project = True
+                    
+                    if belongs_to_project:
                         expected_test_count += target_stats.get('enabled', 0)
                         expected_total_count += target_stats.get('total', 0)
                 
@@ -4258,7 +4272,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             start_date,
             end_date,
             save_to_file=f"{target_summary_base}.png",
-            test_enablement_stats=test_enablement_stats
+            test_enablement_stats=test_enablement_stats,
+            target_daily_data=target_daily_data
         )
         
         # Generate Target Pass Count Line charts (one per project)
@@ -4277,6 +4292,9 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         report_lines.append("## Test-Level Failure Summary")
         report_lines.append("")
         report_lines.append("Individual test failures consolidated across all targets, sorted by total failure count.")
+        report_lines.append("")
+        report_lines.append("<details>")
+        report_lines.append("<summary><strong>📋 Click to expand Test-Level Failure Summary table</strong></summary>")
         report_lines.append("")
         
         # Build a list of all test-target combinations for the table
@@ -4364,6 +4382,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 
                 report_lines.append("| " + " | ".join(row_data) + " |")
             
+            report_lines.append("")
+            report_lines.append("</details>")
             report_lines.append("")
     else:
         report_lines.append("## Test-Level Failure Summary")
