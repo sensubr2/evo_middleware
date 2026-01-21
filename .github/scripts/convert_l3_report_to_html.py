@@ -8,6 +8,40 @@ import re
 import os
 import base64
 
+def make_test_level_summary_collapsible(html_content):
+    """
+    Make the 'Test-Level Failure Summary' section collapsible.
+    The section starts with <h2>Test-Level Failure Summary</h2> and ends before the next <h2> tag.
+    By default, the section is collapsed (hidden).
+    """
+    lines = html_content.split('\n')
+    result_lines = []
+    in_test_level_section = False
+    
+    for line in lines:
+        # Check if this is the Test-Level Failure Summary h2 tag
+        if '<h2>Test-Level Failure Summary</h2>' in line:
+            in_test_level_section = True
+            # Add the h2 with collapsible class and onclick handler
+            result_lines.append('<h2 class="collapsible-header collapsed" onclick="toggleCollapsible(this)">Test-Level Failure Summary</h2>')
+            result_lines.append('<div class="collapsible-content collapsed">')
+            continue
+        
+        # If we're in the section and encounter the next h2, close the collapsible div
+        if in_test_level_section and '<h2>' in line:
+            result_lines.append('</div>')
+            in_test_level_section = False
+            result_lines.append(line)
+            continue
+        
+        result_lines.append(line)
+    
+    # If the section was still open at the end, close it
+    if in_test_level_section:
+        result_lines.append('</div>')
+    
+    return '\n'.join(result_lines)
+
 def convert_md_to_html(md_file, tag_name, run_ids, num_runs, repo):
     """Convert markdown report to formatted HTML email"""
     
@@ -44,7 +78,21 @@ tr:hover { background-color: #e1e4e8; }
 img { max-width: 100%; height: auto; margin: 15px 0; display: block; }
 a { color: #0366d6; text-decoration: none; }
 a:hover { text-decoration: underline; }
+.collapsible-header { cursor: pointer; user-select: none; display: flex; align-items: center; }
+.collapsible-header::before { content: '▼'; display: inline-block; margin-right: 10px; transition: transform 0.3s; }
+.collapsible-header.collapsed::before { transform: rotate(-90deg); }
+.collapsible-content { max-height: 5000px; overflow: hidden; transition: max-height 0.3s ease-out; }
+.collapsible-content.collapsed { max-height: 0; }
 </style>
+<script>
+function toggleCollapsible(element) {
+  element.classList.toggle('collapsed');
+  const content = element.nextElementSibling;
+  if (content && content.classList.contains('collapsible-content')) {
+    content.classList.toggle('collapsed');
+  }
+}
+</script>
 </head>
 <body>
 """
@@ -150,6 +198,9 @@ a:hover { text-decoration: underline; }
     
     # Join the lines first
     html_content = '\n'.join(result_lines)
+    
+    # Make "Test-Level Failure Summary" section collapsible (collapsed by default)
+    html_content = make_test_level_summary_collapsible(html_content)
     
     # Wrap h4 project sections in colored divs
     # Projects: Tataplay, Airtel, Bein, Beinc (case-insensitive matching)

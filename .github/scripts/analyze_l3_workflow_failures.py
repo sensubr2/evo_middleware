@@ -3697,6 +3697,200 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         for tests in targets.values()
     )
     total_intermittent_tests = total_tests_with_failures - total_new_tests - total_continuous_tests
+    # Helper functions to generate markdown tables for chart data
+    def generate_test_failure_ranking_table(test_analysis):
+        """Generate markdown table for test failure ranking data"""
+        # Collect test failures across all projects
+        test_failures_by_project = defaultdict(lambda: defaultdict(int))
+        
+        for project, targets in test_analysis.items():
+            if project and project != "Unknown":
+                for target_name, tests in targets.items():
+                    for test_name, test_info in tests.items():
+                        failure_count = test_info.get('failure_count', 0)
+                        if failure_count > 0:
+                            test_failures_by_project[test_name][project] += failure_count
+        
+        if not test_failures_by_project:
+            return []
+        
+        # Calculate total failures per test and sort
+        test_totals = []
+        for test_name, project_counts in test_failures_by_project.items():
+            total_failures = sum(project_counts.values())
+            test_totals.append((test_name, total_failures, project_counts))
+        
+        test_totals.sort(key=lambda x: x[1], reverse=True)
+        
+        # Get all unique projects
+        all_projects = set()
+        for _, _, project_counts in test_totals:
+            all_projects.update(project_counts.keys())
+        sorted_projects = sorted(all_projects)
+        
+        # Generate table
+        table_lines = []
+        table_lines.append("<details>")
+        table_lines.append("<summary><strong>📋 Show/Hide Data Table</strong></summary>")
+        table_lines.append("")
+        
+        # Header
+        header = ["Test Name", "Total Failures"] + sorted_projects
+        table_lines.append("| " + " | ".join(header) + " |")
+        table_lines.append("|" + "|".join(["---"] * len(header)) + "|")
+        
+        # Rows
+        for test_name, total_failures, project_counts in test_totals:
+            row = [test_name, str(total_failures)]
+            for project in sorted_projects:
+                row.append(str(project_counts.get(project, 0)))
+            table_lines.append("| " + " | ".join(row) + " |")
+        
+        table_lines.append("")
+        table_lines.append("</details>")
+        table_lines.append("")
+        
+        return table_lines
+    
+    def generate_target_failure_type_table(test_analysis):
+        """Generate markdown table for target-wise failure type data"""
+        # Collect failure type counts by target with project mapping
+        target_failure_types = {}
+        target_to_project = {}
+        
+        for project, targets in test_analysis.items():
+            if project and project != "Unknown":
+                for target_name, tests in targets.items():
+                    if target_name not in target_failure_types:
+                        target_failure_types[target_name] = {
+                            'new': 0,
+                            'continuous': 0,
+                            'intermittent': 0
+                        }
+                        target_to_project[target_name] = project
+                    
+                    for test_name, test_info in tests.items():
+                        if not test_info or test_info.get('failure_count', 0) == 0:
+                            continue
+                        
+                        if test_info.get("is_new_failure", False):
+                            target_failure_types[target_name]['new'] += 1
+                        elif test_info.get("is_continuous", False):
+                            target_failure_types[target_name]['continuous'] += 1
+                        else:
+                            target_failure_types[target_name]['intermittent'] += 1
+        
+        if not target_failure_types:
+            return []
+        
+        # Group targets by project and sort
+        project_targets = defaultdict(list)
+        for target_name, counts in target_failure_types.items():
+            total = counts['new'] + counts['continuous'] + counts['intermittent']
+            if total > 0:
+                project = target_to_project[target_name]
+                project_targets[project].append((target_name, total, counts))
+        
+        for project in project_targets:
+            project_targets[project].sort(key=lambda x: x[1], reverse=True)
+        
+        # Generate table
+        table_lines = []
+        table_lines.append("<details>")
+        table_lines.append("<summary><strong>📋 Show/Hide Data Table</strong></summary>")
+        table_lines.append("")
+        
+        # Header
+        table_lines.append("| Project | Target | New | Continuous | Intermittent | Total |")
+        table_lines.append("|---|---|---|---|---|---|")
+        
+        # Rows grouped by project
+        project_order = ['Airtel', 'Bein', 'Tataplay']
+        other_projects = sorted([p for p in project_targets.keys() if p not in project_order])
+        ordered_projects = [p for p in project_order if p in project_targets] + other_projects
+        
+        for project in ordered_projects:
+            for target_name, total, counts in project_targets[project]:
+                row = [
+                    project,
+                    target_name,
+                    str(counts['new']),
+                    str(counts['continuous']),
+                    str(counts['intermittent']),
+                    str(total)
+                ]
+                table_lines.append("| " + " | ".join(row) + " |")
+        
+        table_lines.append("")
+        table_lines.append("</details>")
+        table_lines.append("")
+        
+        return table_lines
+    
+    def generate_failure_type_by_project_table(test_analysis):
+        """Generate markdown table for failure type by project data"""
+        # Collect failure type counts by project
+        project_failure_types = {}
+        
+        for project, targets in test_analysis.items():
+            if project and project != "Unknown":
+                new_count = 0
+                continuous_count = 0
+                intermittent_count = 0
+                
+                for target_name, tests in targets.items():
+                    for test_name, test_info in tests.items():
+                        if not test_info or test_info.get('failure_count', 0) == 0:
+                            continue
+                        
+                        if test_info.get("is_new_failure", False):
+                            new_count += 1
+                        elif test_info.get("is_continuous", False):
+                            continuous_count += 1
+                        else:
+                            intermittent_count += 1
+                
+                if new_count > 0 or continuous_count > 0 or intermittent_count > 0:
+                    project_failure_types[project] = {
+                        'new': new_count,
+                        'continuous': continuous_count,
+                        'intermittent': intermittent_count
+                    }
+        
+        if not project_failure_types:
+            return []
+        
+        # Sort projects alphabetically
+        sorted_projects = sorted(project_failure_types.keys())
+        
+        # Generate table
+        table_lines = []
+        table_lines.append("<details>")
+        table_lines.append("<summary><strong>📋 Show/Hide Data Table</strong></summary>")
+        table_lines.append("")
+        
+        # Header
+        table_lines.append("| Project | New | Continuous | Intermittent | Total |")
+        table_lines.append("|---|---|---|---|---|")
+        
+        # Rows
+        for project in sorted_projects:
+            counts = project_failure_types[project]
+            total = counts['new'] + counts['continuous'] + counts['intermittent']
+            row = [
+                project,
+                str(counts['new']),
+                str(counts['continuous']),
+                str(counts['intermittent']),
+                str(total)
+            ]
+            table_lines.append("| " + " | ".join(row) + " |")
+        
+        table_lines.append("")
+        table_lines.append("</details>")
+        table_lines.append("")
+        
+        return table_lines
     
     # REORDERED CHARTS SECTION - As per requirements (Problem Statement)
     # START OF SECTION (in order):
@@ -3833,6 +4027,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             # Reference the image in markdown
             report_lines.append(f"![Test Failure Ranking Chart]({os.path.basename(saved_ranking_file)})")
             report_lines.append("")
+            # Add collapsible data table
+            report_lines.extend(generate_test_failure_ranking_table(test_analysis))
         else:
             report_lines.append("_Graph generation failed or matplotlib not available_")
             report_lines.append("")
@@ -3866,6 +4062,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             # Reference the image in markdown
             report_lines.append(f"![Target Failure Type Bar Chart]({os.path.basename(saved_target_failure_file)})")
             report_lines.append("")
+            # Add collapsible data table
+            report_lines.extend(generate_target_failure_type_table(test_analysis))
         else:
             report_lines.append("_Graph generation failed or matplotlib not available_")
             report_lines.append("")
@@ -3899,6 +4097,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             # Reference the image in markdown
             report_lines.append(f"![Failure Type Bar Chart]({os.path.basename(saved_failure_file)})")
             report_lines.append("")
+            # Add collapsible data table
+            report_lines.extend(generate_failure_type_by_project_table(test_analysis))
         else:
             report_lines.append("_Graph generation failed or matplotlib not available_")
             report_lines.append("")
@@ -3914,6 +4114,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         if saved_failure_file:
             report_lines.append(f"![Failure Type Bar Chart]({os.path.basename(saved_failure_file)})")
             report_lines.append("")
+            # Add collapsible data table (same as #3)
+            report_lines.extend(generate_failure_type_by_project_table(test_analysis))
         else:
             report_lines.append("_Graph generation failed or matplotlib not available_")
             report_lines.append("")
