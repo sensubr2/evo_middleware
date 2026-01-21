@@ -256,11 +256,45 @@ def parse_l3_failure_report():
                 html += f'<tr><td>Intermittent Failures</td><td class="status-pending">{intermittent_match.group(1)}</td></tr>'
             html += '</tbody></table>'
         
+        # Extract and display PROJECT SUMMARY TABLE
+        project_summary_match = re.search(
+            r'## PROJECT SUMMARY TABLE\s*\n\s*\n(.*?)\n\s*\n',
+            content,
+            re.DOTALL
+        )
+        if project_summary_match:
+            table_content = project_summary_match.group(1)
+            # Parse markdown table and convert to HTML
+            lines = [line.strip() for line in table_content.split('\n') if line.strip()]
+            if len(lines) >= 2:
+                html += '<h4>PROJECT SUMMARY TABLE:</h4>'
+                html += '<table><thead>'
+                # Parse header
+                header = lines[0].split('|')[1:-1]  # Skip first and last empty elements
+                html += '<tr>'
+                for col in header:
+                    html += f'<th>{col.strip()}</th>'
+                html += '</tr></thead><tbody>'
+                # Skip separator line (lines[1]) and parse data rows
+                for row_line in lines[2:]:
+                    cells = row_line.split('|')[1:-1]  # Skip first and last empty elements
+                    html += '<tr>'
+                    for cell in cells:
+                        cell_text = cell.strip()
+                        # Check if cell contains bold markers
+                        if cell_text.startswith('**') and cell_text.endswith('**'):
+                            html += f'<td><strong>{cell_text[2:-2]}</strong></td>'
+                        else:
+                            html += f'<td>{cell_text}</td>'
+                    html += '</tr>'
+                html += '</tbody></table>'
+        
         # CHART ORDER: Updated based on requirements
-        # First: Summary charts (not project-specific)
-        # 1. Test Failure Ranking Chart
-        # 2. Target-wise Failure Type Analysis Bar Chart
-        # 3. Failure Type Analysis Bar Chart
+        # After workflow details, show:
+        # 1. PROJECT SUMMARY TABLE (extracted above)
+        # 2. Test Failure trend for projects (renamed from "Failure Type Bar Chart")
+        # 3. Test Failure Ranking Chart
+        # 4. Target-wise Failure Type Analysis Bar Chart
         # Then: Project-specific sections (Tataplay, Bein, Airtel, Bein-c)
         # Each project section contains:
         #   - Sanity Test Matrix
@@ -305,7 +339,36 @@ def parse_l3_failure_report():
         print(f"Debug: Found project charts for: {list(project_charts.keys())}", file=sys.stderr)
         
         # Step 1: Display summary charts (not project-specific)
-        # 1. Test Failure Ranking chart PNG file
+        # Display in order: 1. Test Failure trend for projects, 2. Test Failure Ranking Chart, 3. Target-wise Failure Type Analysis
+        
+        # 1. Test Failure trend for projects (renamed from "Failure Type Bar Chart")
+        failure_type_png_files = list(Path('agent_reports/l3_report').glob('**/failure_type_bar_chart_*.png'))
+        if failure_type_png_files:
+            # Use the most recent PNG file
+            # Pre-compute stat to avoid multiple stat() calls during max() comparison
+            failure_png_file = max(failure_type_png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
+            try:
+                # Read PNG file and encode as base64 for inline embedding
+                with open(failure_png_file, 'rb') as img_file:
+                    img_data = img_file.read()
+                    img_base64 = base64.b64encode(img_data).decode('utf-8')
+                
+                # Embed the image inline in HTML
+                html += '<h4>Test Failure trend for projects:</h4>'
+                html += '<div style="margin: 20px 0; text-align: center;">'
+                html += (
+                    f'<img src="data:image/png;base64,{img_base64}" '
+                    'alt="Test Failure trend for projects" '
+                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
+                )
+                html += '</div>'
+                print(f"Successfully embedded Test Failure trend for projects chart from {failure_png_file.name}", file=sys.stderr)
+            except Exception as e:
+                print(f"Warning: Failed to embed Test Failure trend for projects chart: {e}", file=sys.stderr)
+        else:
+            print("Info: No Test Failure trend for projects chart PNG file found in artifacts", file=sys.stderr)
+        
+        # 2. Test Failure Ranking chart PNG file
         ranking_png_files = list(Path('agent_reports/l3_report').glob('**/test_failure_ranking_chart_*.png'))
         if ranking_png_files:
             # Use the most recent PNG file
@@ -332,7 +395,7 @@ def parse_l3_failure_report():
         else:
             print("Info: No Test Failure Ranking chart PNG file found in artifacts", file=sys.stderr)
         
-        # 2. Target Failure Type bar chart PNG file
+        # 3. Target Failure Type bar chart PNG file
         target_failure_type_png_files = list(Path('agent_reports/l3_report').glob('**/target_failure_type_bar_chart_*.png'))
         if target_failure_type_png_files:
             # Use the most recent PNG file
@@ -357,33 +420,6 @@ def parse_l3_failure_report():
                 print(f"Warning: Failed to embed Target Failure Type bar chart: {e}", file=sys.stderr)
         else:
             print("Info: No Target Failure Type bar chart PNG file found in artifacts", file=sys.stderr)
-        
-        # 3. Failure Type bar chart PNG file
-        failure_type_png_files = list(Path('agent_reports/l3_report').glob('**/failure_type_bar_chart_*.png'))
-        if failure_type_png_files:
-            # Use the most recent PNG file
-            # Pre-compute stat to avoid multiple stat() calls during max() comparison
-            failure_png_file = max(failure_type_png_files, key=lambda p: p.stat().st_mtime if p.exists() else 0)
-            try:
-                # Read PNG file and encode as base64 for inline embedding
-                with open(failure_png_file, 'rb') as img_file:
-                    img_data = img_file.read()
-                    img_base64 = base64.b64encode(img_data).decode('utf-8')
-                
-                # Embed the image inline in HTML
-                html += '<h4>Failure Type Analysis Bar Chart:</h4>'
-                html += '<div style="margin: 20px 0; text-align: center;">'
-                html += (
-                    f'<img src="data:image/png;base64,{img_base64}" '
-                    'alt="Failure Type Bar Chart" '
-                    'style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; padding: 5px;" />'
-                )
-                html += '</div>'
-                print(f"Successfully embedded Failure Type bar chart from {failure_png_file.name}", file=sys.stderr)
-            except Exception as e:
-                print(f"Warning: Failed to embed Failure Type bar chart: {e}", file=sys.stderr)
-        else:
-            print("Info: No Failure Type bar chart PNG file found in artifacts", file=sys.stderr)
         
         # Step 2: Display project-specific sections
         # Projects should be displayed in order: Tataplay, Bein, Airtel, Bein-c

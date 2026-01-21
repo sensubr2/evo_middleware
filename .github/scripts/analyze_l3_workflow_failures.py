@@ -2385,7 +2385,7 @@ def generate_failure_type_bar_chart(test_analysis: Dict,
                                     start_date: str, 
                                     end_date: str,
                                     save_to_file: str = None,
-                                    title: str = "Test Failure Types - New, Continuous, and Intermittent") -> Optional[str]:
+                                    title: str = "Test Failure trend for projects") -> Optional[str]:
     """
     Generate a STACKED bar chart showing New, Continuous, and Intermittent test failures by project.
     Each project has ONE bar with three colored segments stacked on top of each other.
@@ -3783,6 +3783,45 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     report_lines.append(f"| **TOTAL** | **{totals['total']}** | **{totals['passed']}** | **{totals['failed']}** | **{totals['new']}** | **{totals['continuous']}** | **{totals['intermittent']}** |")
     report_lines.append("")
     
+    # Add Test Failure trend for projects chart (moved to be right after PROJECT SUMMARY TABLE)
+    # This chart shows New, Continuous, and Intermittent test failures by project
+    if test_analysis:
+        # Determine the graph file path
+        if output_file:
+            # Save graph in same directory as the report
+            report_dir = os.path.dirname(output_file) or "."
+            report_basename = os.path.basename(output_file).replace('.md', '')
+            failure_graph_file = f"{report_dir}/failure_type_bar_chart_{report_basename}.png"
+        else:
+            # Default to current directory
+            report_date = datetime.now().strftime('%Y%m%d')
+            failure_graph_file = f"failure_type_bar_chart_{report_date}.png"
+        
+        # Generate the failure type chart
+        saved_failure_file = generate_failure_type_bar_chart(
+            test_analysis,
+            start_date,
+            end_date,
+            save_to_file=failure_graph_file,
+            title="Test Failure trend for projects"
+        )
+        
+        if saved_failure_file:
+            report_lines.append("### 📊 Test Failure trend for projects")
+            report_lines.append("")
+            report_lines.append("Test failures by type showing distribution across projects.")
+            report_lines.append("")
+            # Reference the image in markdown
+            report_lines.append(f"![Test Failure trend for projects]({os.path.basename(saved_failure_file)})")
+            report_lines.append("")
+            # Add data table (visible by default)
+            report_lines.extend(generate_failure_type_by_project_table(test_analysis))
+        else:
+            report_lines.append("### 📊 Test Failure trend for projects")
+            report_lines.append("")
+            report_lines.append("_Graph generation failed or matplotlib not available_")
+            report_lines.append("")
+    
     # Helper functions to generate markdown tables for chart data
     def generate_test_failure_ranking_table(test_analysis):
         """Generate markdown table for test failure ranking data"""
@@ -3949,11 +3988,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         # Sort projects alphabetically
         sorted_projects = sorted(project_failure_types.keys())
         
-        # Generate table
+        # Generate table (visible by default, no expand/collapse)
         table_lines = []
-        table_lines.append("<details>")
-        table_lines.append("<summary><strong>📋 Show/Hide Data Table</strong></summary>")
-        table_lines.append("")
         
         # Header
         table_lines.append("| Project | New | Continuous | Intermittent | Total |")
@@ -3972,8 +4008,6 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             ]
             table_lines.append("| " + " | ".join(row) + " |")
         
-        table_lines.append("")
-        table_lines.append("</details>")
         table_lines.append("")
         
         return table_lines
@@ -4149,44 +4183,6 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
             report_lines.append("")
             # Add collapsible data table
             report_lines.extend(generate_target_failure_type_table(test_analysis))
-        else:
-            report_lines.append("_Graph generation failed or matplotlib not available_")
-            report_lines.append("")
-
-    
-    # 3. Add failure type bar chart (Intermittent vs Continuous)
-    if test_analysis:
-        report_lines.append("### 📊 Failure Type Bar Chart")
-        report_lines.append("")
-        report_lines.append("Test failures by type showing distribution across projects.")
-        report_lines.append("")
-        
-        # Determine the graph file path
-        if output_file:
-            # Save graph in same directory as the report
-            report_dir = os.path.dirname(output_file) or "."
-            report_basename = os.path.basename(output_file).replace('.md', '')
-            failure_graph_file = f"{report_dir}/failure_type_bar_chart_{report_basename}.png"
-        else:
-            # Default to current directory
-            report_date = datetime.now().strftime('%Y%m%d')
-            failure_graph_file = f"failure_type_bar_chart_{report_date}.png"
-        
-        # Generate the failure type chart
-        saved_failure_file = generate_failure_type_bar_chart(
-            test_analysis,
-            start_date,
-            end_date,
-            save_to_file=failure_graph_file,
-            title="Test Failure Types - New, Continuous, and Intermittent"
-        )
-        
-        if saved_failure_file:
-            # Reference the image in markdown
-            report_lines.append(f"![Failure Type Bar Chart]({os.path.basename(saved_failure_file)})")
-            report_lines.append("")
-            # Add collapsible data table
-            report_lines.extend(generate_failure_type_by_project_table(test_analysis))
         else:
             report_lines.append("_Graph generation failed or matplotlib not available_")
             report_lines.append("")
