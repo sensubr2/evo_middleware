@@ -3981,10 +3981,8 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     # REORDERED CHARTS SECTION - As per requirements (Problem Statement)
     # START OF SECTION (in order):
     # 1. Test Failure Ranking Chart
-    # 2. Target-wise Failure Type Analysis Bar Chart  
-    # 2a. TARGET-WISE FAILURE TYPE ANALYSIS TABLE
+    # 2. Target-wise Failure Type Analysis Bar Chart (includes data table)
     # 3. Failure Type Bar Chart
-    # 4. Project-Specific Charts (Sanity Matrix, Target Summary, Target Pass Count)
     #
     # THEN BY PROJECT (Tataplay, Bein, Beinc, Airtel) with graphs in order:
     # - Sanity Test Matrix
@@ -4154,16 +4152,7 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         else:
             report_lines.append("_Graph generation failed or matplotlib not available_")
             report_lines.append("")
-    
-    # 2a. Add TARGET-WISE FAILURE TYPE ANALYSIS TABLE as a standalone section
-    if test_analysis:
-        report_lines.append("### 📊 TARGET-WISE FAILURE TYPE ANALYSIS TABLE")
-        report_lines.append("")
-        report_lines.append("Target-wise breakdown of test failure types (Top 15 by Total Failures).")
-        report_lines.append("")
-        # Add collapsible data table
-        report_lines.extend(generate_target_failure_type_table(test_analysis))
-    
+
     
     # 3. Add failure type bar chart (Intermittent vs Continuous)
     if test_analysis:
@@ -4273,46 +4262,6 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 save_to_file=f"{pass_count_base}.png"
             )
         
-        # Add section for project-specific charts in collapsible view
-        report_lines.append("### 📊 Project-Specific Charts")
-        report_lines.append("")
-        report_lines.append("<details>")
-        report_lines.append("<summary><strong>📋 Show/Hide Project-Specific Charts (Sanity Matrix, Target Summary, Target Pass Count)</strong></summary>")
-        report_lines.append("")
-        
-        # Use the already-sorted projects list
-        for project in sorted_projects:
-            report_lines.append(f"#### {project} Project Charts")
-            report_lines.append("")
-            
-            # Sanity Matrix
-            sanity_matrix_file = f"{sanity_matrix_base}_{project}.png"
-            if os.path.exists(sanity_matrix_file):
-                report_lines.append(f"**Sanity Test Matrix:**")
-                report_lines.append("")
-                report_lines.append(f"![{project} Sanity Matrix]({os.path.basename(sanity_matrix_file)})")
-                report_lines.append("")
-            
-            # Target Summary
-            target_summary_file = f"{target_summary_base}_{project}.png"
-            if os.path.exists(target_summary_file):
-                report_lines.append(f"**Target Summary Line Chart:**")
-                report_lines.append("")
-                report_lines.append(f"![{project} Target Summary]({os.path.basename(target_summary_file)})")
-                report_lines.append("")
-            
-            # Target Pass Count
-            if target_daily_data and project in target_daily_data:
-                pass_count_file = f"{pass_count_base}_{project}.png"
-                if os.path.exists(pass_count_file):
-                    report_lines.append(f"**Target Pass Count Trend:**")
-                    report_lines.append("")
-                    report_lines.append(f"![{project} Target Pass Count Trends]({os.path.basename(pass_count_file)})")
-                    report_lines.append("")
-        
-        report_lines.append("</details>")
-        report_lines.append("")
-    
     # Per-project detailed analysis sections
     
     for project in sorted_projects:
