@@ -33,6 +33,7 @@ on:
     # Generate report at 11:15 PM IST (17:45 UTC) - daily run
     # Runs 15 minutes after tag creation to ensure tag exists
     - cron: '45 17 * * *'
+
   workflow_dispatch:
     inputs:
       tag_name:

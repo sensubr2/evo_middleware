@@ -55,14 +55,6 @@ This page contains the L3 test metrics and visualizations for {report_date}.
                     project_charts[project_name] = {}
                 project_charts[project_name]['sanity'] = chart_file
         
-        # Collect target summary line charts by project
-        for chart_file in all_files:
-            if chart_file.startswith('target_summary_line_chart_') and chart_file.endswith('.png'):
-                project_name = chart_file.replace('target_summary_line_chart_', '').replace('.png', '')
-                if project_name not in project_charts:
-                    project_charts[project_name] = {}
-                project_charts[project_name]['target_summary'] = chart_file
-        
         # Collect target pass count line charts by project
         for chart_file in all_files:
             if chart_file.startswith('target_pass_count_line_chart_') and chart_file.endswith('.png'):
@@ -87,11 +79,6 @@ This page contains the L3 test metrics and visualizations for {report_date}.
                 page_content += f'**Sanity Test Matrix:**  \n'
                 page_content += f'![Sanity Matrix - {project_name}]({DATE_DIR}/{charts["sanity"]})\n\n'
             
-            # Add Target Summary Line Chart (one per page for better visibility)
-            if 'target_summary' in charts:
-                page_content += f'**Target Summary Line Chart:**  \n'
-                page_content += f'![Target Summary - {project_name}]({DATE_DIR}/{charts["target_summary"]})\n\n'
-            
             # Add Target Pass Count Trend Line Chart
             if 'target_pass_count' in charts:
                 page_content += f'**Target Pass Count Trend Line Chart:**  \n'
@@ -107,10 +94,6 @@ This page contains the L3 test metrics and visualizations for {report_date}.
             if 'sanity' in charts:
                 page_content += f'**Sanity Test Matrix:**  \n'
                 page_content += f'![Sanity Matrix - {project_name}]({DATE_DIR}/{charts["sanity"]})\n\n'
-            
-            if 'target_summary' in charts:
-                page_content += f'**Target Summary Line Chart:**  \n'
-                page_content += f'![Target Summary - {project_name}]({DATE_DIR}/{charts["target_summary"]})\n\n'
             
             if 'target_pass_count' in charts:
                 page_content += f'**Target Pass Count Trend Line Chart:**  \n'
