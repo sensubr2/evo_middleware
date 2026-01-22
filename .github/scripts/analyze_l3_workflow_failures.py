@@ -4769,7 +4769,7 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
         else:
             report_date = datetime.now().strftime('%Y%m%d')
             sanity_matrix_base = f"sanity_test_matrix_{report_date}"
-            target_summary_base = f"target_summary_line_chart_{report_date}"
+            target_summary_base = f"target_summary_line_chart_l3_failure_report_{report_date}"
             pass_count_base = f"target_pass_count_line_chart_{report_date}"
         
         # Generate Sanity Test Matrix charts (one per project)
@@ -4855,7 +4855,7 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 target_summary_file = f"{report_dir}/target_summary_line_chart_{report_basename}_{project}.png"
             else:
                 report_date = datetime.now().strftime('%Y%m%d')
-                target_summary_file = f"target_summary_line_chart_{report_date}_{project}.png"
+                target_summary_file = f"target_summary_line_chart_l3_failure_report_{report_date}_{project}.png"
             
             # Check if chart exists (would have been generated earlier)
             if os.path.exists(target_summary_file):

@@ -10,6 +10,39 @@ import re
 import sys
 from datetime import datetime, timezone
 
+def extract_project_name_from_filename(chart_file, chart_prefix):
+    """
+    Extract project name from chart filename using regex pattern.
+    Consistent with parse_agent_reports.py extraction logic.
+    
+    Args:
+        chart_file: Chart filename (e.g., 'target_summary_line_chart_l3_failure_report_20260122_Tataplay.png')
+        chart_prefix: Chart type prefix (e.g., 'target_summary_line_chart', 'sanity_test_matrix')
+    
+    Returns:
+        Extracted project name (e.g., 'Tataplay')
+    
+    Expected formats:
+        - {chart_prefix}_{report_basename}_{project}.png
+        - Project name is everything after the chart prefix and middle component(s)
+    
+    Note: Function name differs from parse_agent_reports.py (extract_project_name_from_chart_filename)
+          to avoid confusion about input format (full filename with extension vs stem without extension).
+          Logic and fallback behavior are consistent.
+    """
+    if chart_file.endswith('.png'):
+        filename_stem = chart_file.replace('.png', '')
+        # Pattern: matches "{chart_prefix}_*_{project_name}" where project_name can contain anything
+        pattern = f'{chart_prefix}_.*_(.+)$'
+        match = re.search(pattern, filename_stem)
+        if match:
+            return match.group(1)
+        else:
+            # Fallback: use last part after underscore if pattern doesn't match
+            parts = filename_stem.split('_')
+            return parts[-1] if len(parts) > 1 else 'Unknown'
+    return 'Unknown'
+
 def create_child_page(report_date, run_id, image_dir):
     """
     Create a child page for the given date with all daily content.
@@ -50,15 +83,23 @@ This page contains the L3 test metrics and visualizations for {report_date}.
         # Collect sanity test matrices by project
         for chart_file in all_files:
             if chart_file.startswith('sanity_test_matrix_') and chart_file.endswith('.png'):
-                project_name = chart_file.replace('sanity_test_matrix_', '').replace('.png', '')
+                project_name = extract_project_name_from_filename(chart_file, 'sanity_test_matrix')
                 if project_name not in project_charts:
                     project_charts[project_name] = {}
                 project_charts[project_name]['sanity'] = chart_file
         
+        # Collect target summary line charts by project
+        for chart_file in all_files:
+            if chart_file.startswith('target_summary_line_chart_') and chart_file.endswith('.png'):
+                project_name = extract_project_name_from_filename(chart_file, 'target_summary_line_chart')
+                if project_name not in project_charts:
+                    project_charts[project_name] = {}
+                project_charts[project_name]['target_summary'] = chart_file
+        
         # Collect target pass count line charts by project
         for chart_file in all_files:
             if chart_file.startswith('target_pass_count_line_chart_') and chart_file.endswith('.png'):
-                project_name = chart_file.replace('target_pass_count_line_chart_', '').replace('.png', '')
+                project_name = extract_project_name_from_filename(chart_file, 'target_pass_count_line_chart')
                 if project_name not in project_charts:
                     project_charts[project_name] = {}
                 project_charts[project_name]['target_pass_count'] = chart_file
@@ -79,6 +120,11 @@ This page contains the L3 test metrics and visualizations for {report_date}.
                 page_content += f'**Sanity Test Matrix:**  \n'
                 page_content += f'![Sanity Matrix - {project_name}]({DATE_DIR}/{charts["sanity"]})\n\n'
             
+            # Add Target Summary Line Chart (one per page for better visibility)
+            if 'target_summary' in charts:
+                page_content += f'**Target Summary Line Chart:**  \n'
+                page_content += f'![Target Summary - {project_name}]({DATE_DIR}/{charts["target_summary"]})\n\n'
+            
             # Add Target Pass Count Trend Line Chart
             if 'target_pass_count' in charts:
                 page_content += f'**Target Pass Count Trend Line Chart:**  \n'
@@ -94,6 +140,10 @@ This page contains the L3 test metrics and visualizations for {report_date}.
             if 'sanity' in charts:
                 page_content += f'**Sanity Test Matrix:**  \n'
                 page_content += f'![Sanity Matrix - {project_name}]({DATE_DIR}/{charts["sanity"]})\n\n'
+            
+            if 'target_summary' in charts:
+                page_content += f'**Target Summary Line Chart:**  \n'
+                page_content += f'![Target Summary - {project_name}]({DATE_DIR}/{charts["target_summary"]})\n\n'
             
             if 'target_pass_count' in charts:
                 page_content += f'**Target Pass Count Trend Line Chart:**  \n'
