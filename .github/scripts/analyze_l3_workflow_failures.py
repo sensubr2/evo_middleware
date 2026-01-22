@@ -82,6 +82,11 @@ MIN_Y_RANGE_THRESHOLD = 20  # Minimum y-axis range threshold for detecting compr
 MIN_PADDING = 20  # Minimum padding in units when expanding compressed y-axis
 PADDING_PERCENTAGE = 0.2  # Padding percentage (20%) of max value for y-axis expansion
 LABEL_OFFSET_PERCENTAGE = 0.05  # Label offset percentage (5%) for creating gap between labels and lines
+HIGH_RANGE_THRESHOLD = 0.5  # Threshold (50%) for determining if data is in high range (min > 50% of max)
+HIGH_RANGE_PADDING_BELOW = 0.1  # Padding below (10%) for high-range data
+HIGH_RANGE_PADDING_ABOVE = 0.15  # Padding above (15%) for high-range data
+WIDE_RANGE_PADDING = 0.15  # Padding (15%) for wide-range data
+WIDE_RANGE_PADDING_BELOW_FACTOR = 0.3  # Factor (30%) for padding below in wide-range data
 
 # Sanity test requirements (constant values for reference - fallback when dynamic count unavailable)
 # NOTE: These are fallback values. The actual test count should be read from:
@@ -3240,11 +3245,16 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                                        test_enablement_stats: Optional[Dict] = None,
                                        target_daily_data: Optional[Dict] = None) -> Optional[str]:
     """
-    Generate line charts showing Total, Pass, Fail, and Test Enabled count trends for each project.
+    Generate line charts showing Total, Can Automate, Test Enabled, Pass, and Fail count trends for each project.
     Creates ONE GRAPH PER PROJECT where:
     - X-axis: Dates
     - Y-axis: Test count
-    - Four lines per project: Total (blue), Pass (green), Fail (red), Test Enabled (yellow)
+    - Five lines per project: 
+      * Total (blue) - number of targets × 277 (FIXED for all days)
+      * Can Automate (purple) - sum of can automate for all targets (PVR: 153, Zap: 113) (FIXED for all days)
+      * Test Enabled (yellow) - sum of enabled from baseline for all targets (FIXED for all days)
+      * Pass (green) - actual pass count per day (VARIES per day)
+      * Fail (red) - actual fail count per day (VARIES per day)
     
     Args:
         project_daily_passes: Dictionary mapping project -> date -> pass_count
@@ -3302,12 +3312,16 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             
             # Calculate expected test count and total from test_enablement_stats if available
             expected_test_count = None  # For "Test Enabled" line
-            expected_total_count = None  # For "Total" line
+            expected_total_count = None  # For "Total" line  
+            expected_can_automate = None  # For "Can Automate" line
             
             if test_enablement_stats and 'targets' in test_enablement_stats:
                 # Calculate expected counts by summing all targets for this project
                 expected_test_count = 0  # Sum of enabled tests
-                expected_total_count = 0  # Sum of total tests
+                expected_total_count = 0  # Sum of total tests (277 per target)
+                expected_can_automate = 0  # Sum of can automate tests (153 for PVR, 113 for Zap)
+                num_targets_in_project = 0
+                
                 for target_name, target_stats in test_enablement_stats['targets'].items():
                     # Check if this target belongs to this project
                     # A target belongs to this project if:
@@ -3321,41 +3335,70 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                         belongs_to_project = True
                     
                     if belongs_to_project:
+                        num_targets_in_project += 1
                         expected_test_count += target_stats.get('enabled', 0)
-                        expected_total_count += target_stats.get('total', 0)
+                        # Total is always num_targets × 277 (SANITY_TOTAL_REQUIREMENT)
+                        # Don't sum target_stats.get('total') as it may not be reliable
+                        # Can automate based on target type (PVR: 153, Zap: 113)
+                        if is_pvr_target(target_name):
+                            expected_can_automate += CAN_AUTOMATE_REQUIREMENT_PVR
+                        else:
+                            expected_can_automate += CAN_AUTOMATE_REQUIREMENT_ZAP
+                
+                # Calculate total as num_targets × 277 (SANITY_TOTAL_REQUIREMENT constant)
+                expected_total_count = num_targets_in_project * SANITY_TOTAL_REQUIREMENT
                 
                 if expected_test_count > 0 or expected_total_count > 0:
-                    print(f"  Calculated test counts for {project}: enabled={expected_test_count}, total={expected_total_count} (from baseline JSON)", file=sys.stderr)
+                    print(f"  Calculated test counts for {project}: targets={num_targets_in_project}, total={expected_total_count}, can_automate={expected_can_automate}, enabled={expected_test_count} (from baseline JSON)", file=sys.stderr)
                 else:
                     expected_test_count = None
                     expected_total_count = None
+                    expected_can_automate = None
             
             # Collect data for each date
             passes_data = []
             failures_data = []
             totals_data = []
+            test_enabled_data_list = []
+            can_automate_data_list = []
             
             for date_str in date_strings:
                 pass_count = project_passes.get(date_str, 0)
                 fail_count = project_failures.get(date_str, 0)
                 
-                # Use baseline JSON total if available, otherwise calculate from pass+fail
+                # FIXED VALUES PER DAY (same for all days - represent project capacity):
+                # 1. Total = number of targets in project × 277
+                # 2. Can Automate = sum of can_automate for all targets (PVR: 153, Zap: 113)
+                # 3. Test Enabled = sum of enabled from baseline for all targets
+                
+                # Use expected values if available (these are FIXED for all days)
                 if expected_total_count and expected_total_count > 0:
-                    total_count = expected_total_count
+                    total_count_for_date = expected_total_count
                 else:
-                    total_count = pass_count + fail_count
+                    # Fallback: use pass + fail count
+                    total_count_for_date = pass_count + fail_count
+                
+                if expected_can_automate and expected_can_automate > 0:
+                    can_automate_for_date = expected_can_automate
+                else:
+                    # Fallback: use 0 or same as total
+                    can_automate_for_date = 0
+                
+                if expected_test_count and expected_test_count > 0:
+                    test_enabled_for_date = expected_test_count
+                else:
+                    # Fallback: use 0 or same as total
+                    test_enabled_for_date = 0
                 
                 passes_data.append(pass_count)
                 failures_data.append(fail_count)
-                totals_data.append(total_count)
+                totals_data.append(total_count_for_date)
+                test_enabled_data_list.append(test_enabled_for_date)
+                can_automate_data_list.append(can_automate_for_date)
             
-            # Create test_enabled_data based on expected test count
-            if expected_test_count and expected_test_count > 0:
-                # Use expected test count as flat line (from baseline JSON)
-                test_enabled_data = [expected_test_count] * len(dates)
-            else:
-                # Fallback: use actual total (pass + fail) from runs
-                test_enabled_data = totals_data
+            # Use the calculated lists
+            test_enabled_data = test_enabled_data_list
+            can_automate_data = can_automate_data_list
             
             # Skip if no data for this project
             if sum(totals_data) == 0:
@@ -3386,9 +3429,14 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                    label='Test Enabled (Expected)' if expected_test_count else 'Test Enabled', 
                    color='#ffc107', linestyle='--', alpha=0.9)
             
+            # Can Automate line (purple) - sum of can automate for all targets (PVR: 153, Zap: 113)
+            ax.plot(x_positions, can_automate_data, marker='v', linewidth=2.5, markersize=6,
+                   label='Can Automate', color='#9c27b0', linestyle='--', alpha=0.9)
+            
             # Add value labels on data points with background boxes and proper spacing
             # Calculate y-axis range for better label positioning
-            all_values = [v for v in totals_data + passes_data + failures_data if v > 0]
+            # Include all data lines in all_values for proper y-axis scaling
+            all_values = [v for v in totals_data + passes_data + failures_data + test_enabled_data + can_automate_data if v > 0]
             y_range = max(all_values) - min(all_values) if all_values else 1
             label_offset = max(3, y_range * 0.03)  # Dynamic offset based on data range, minimum 3 units
             
@@ -3419,6 +3467,24 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                            color='#dc3545',
                            bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
                                    edgecolor='#dc3545', alpha=0.7, linewidth=1.2))
+                
+                # Test Enabled label (yellow line) - place above the point with offset
+                test_enabled = test_enabled_data[i]
+                if test_enabled > 0:
+                    ax.text(x_positions[i], test_enabled + label_offset * 0.5, f'{test_enabled}',
+                           ha='center', va='bottom', fontsize=8, fontweight='bold',
+                           color='#ffc107',
+                           bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
+                                   edgecolor='#ffc107', alpha=0.7, linewidth=1.2))
+                
+                # Can Automate label (purple line) - place above the point with offset
+                can_automate = can_automate_data[i]
+                if can_automate > 0:
+                    ax.text(x_positions[i], can_automate + label_offset * 0.4, f'{can_automate}',
+                           ha='center', va='bottom', fontsize=8, fontweight='bold',
+                           color='#9c27b0',
+                           bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
+                                   edgecolor='#9c27b0', alpha=0.7, linewidth=1.2))
             
             # Format x-axis with adequate space for rotated labels
             ax.set_xticks(x_positions)
@@ -3435,19 +3501,51 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             ax.grid(True, alpha=0.3, axis='both', linestyle='--')
             
             # Set y-axis limits to ensure proper scaling and prevent compression
-            # This prevents the chart from being too compressed when data values are close together
+            # Focus on the dominant data (Total and Pass) to avoid small failure counts from skewing the scale
             if all_values:
-                min_val = min(all_values)
                 max_val = max(all_values)
-                # Ensure reasonable range even when data is clustered
-                y_range_val = max_val - min_val
-                if y_range_val < MIN_Y_RANGE_THRESHOLD:  # If range is too small, expand it
-                    # Add padding to show data clearly
-                    padding = max(MIN_PADDING, max_val * PADDING_PERCENTAGE)
-                    ax.set_ylim(max(0, min_val - padding), max_val + padding)
+                min_all_val = min(all_values)
+                
+                # Debug logging to diagnose y-axis issues
+                print(f"  [{project}] Y-axis calculation:", file=sys.stderr)
+                print(f"    all_values range: {min_all_val} to {max_val}", file=sys.stderr)
+                print(f"    totals_data: {totals_data}", file=sys.stderr)
+                print(f"    passes_data: {passes_data}", file=sys.stderr)
+                print(f"    failures_data: {failures_data}", file=sys.stderr)
+                print(f"    test_enabled_data: {test_enabled_data}", file=sys.stderr)
+                
+                # For y-axis minimum, use the minimum of Total and Pass data (ignore small Fail values)
+                # This prevents the axis from being pulled down to 0 by small failure counts
+                main_data_values = [v for v in totals_data + passes_data if v > 0]
+                if main_data_values:
+                    min_main_val = min(main_data_values)
+                    print(f"    main_data_values range: {min_main_val} to {max(main_data_values)}", file=sys.stderr)
+                    # If minimum is > 50% of maximum, data is in high range - don't start from 0
+                    if min_main_val > max_val * HIGH_RANGE_THRESHOLD:
+                        # High-range data: use actual minimum with padding below
+                        min_val = min_main_val
+                        padding_below = max(MIN_PADDING, max_val * HIGH_RANGE_PADDING_BELOW)
+                        padding_above = max(MIN_PADDING, max_val * HIGH_RANGE_PADDING_ABOVE)
+                        y_min = max(0, min_val - padding_below)
+                        y_max = max_val + padding_above
+                        print(f"    HIGH RANGE: y_axis will be [{y_min}, {y_max}]", file=sys.stderr)
+                        ax.set_ylim(y_min, y_max)
+                    else:
+                        # Data spans wide range: start from 0 or near 0 with padding above
+                        min_val = min(all_values)
+                        padding = max(MIN_PADDING, max_val * WIDE_RANGE_PADDING)
+                        y_min = max(0, min_val - padding * WIDE_RANGE_PADDING_BELOW_FACTOR)
+                        y_max = max_val + padding
+                        print(f"    WIDE RANGE: y_axis will be [{y_min}, {y_max}]", file=sys.stderr)
+                        ax.set_ylim(y_min, y_max)
                 else:
-                    # Normal case: add 15% margin above and start from 0
-                    ax.set_ylim(0, max_val * 1.15)
+                    # Fallback: use all values
+                    min_val = min(all_values)
+                    padding = max(MIN_PADDING, max_val * PADDING_PERCENTAGE)
+                    y_min = max(0, min_val - padding)
+                    y_max = max_val + padding
+                    print(f"    FALLBACK: y_axis will be [{y_min}, {y_max}]", file=sys.stderr)
+                    ax.set_ylim(y_min, y_max)
             
             # Add period info at top to avoid overlap with table
             period_text = f"Analysis Period: {start_date} to {end_date}"

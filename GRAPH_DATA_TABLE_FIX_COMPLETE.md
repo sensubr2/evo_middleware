@@ -238,7 +238,7 @@ From problem statement:
 ## Files in PR
 
 1. `.github/scripts/analyze_l3_workflow_failures.py` - Main changes
-2. `target_summary_line_chart_Airtel.png` - Sample output (line chart)
+2. `target_summary_line_chart_{date}_Airtel.png` - Sample output (line chart with date/basename)
 3. `project_summary_bar_chart.png` - Sample output (bar chart)
 4. `failure_type_bar_chart.png` - Sample output (failure type chart)
 

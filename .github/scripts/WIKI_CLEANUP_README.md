@@ -174,7 +174,7 @@ wiki_repo/
     └── l3-metrics/
         ├── latest/                           # Always keep (latest charts)
         │   ├── sanity_test_matrix_Tataplay.png
-        │   ├── target_summary_line_chart_Tataplay.png
+        │   ├── target_summary_line_chart_{date}_Tataplay.png
         │   └── ...
         ├── 2026-01-19/                       # Date-specific directory
         │   ├── sanity_test_matrix_Tataplay.png

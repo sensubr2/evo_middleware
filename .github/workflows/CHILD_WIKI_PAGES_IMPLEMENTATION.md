@@ -134,7 +134,7 @@ This page contains the L3 test metrics and visualizations for 2026-01-17.
 ![Sanity Matrix - Tataplay](images/l3-metrics/2026-01-17/sanity_test_matrix_Tataplay.png)
 
 **Target Summary Line Chart:**  
-![Target Summary - Tataplay](images/l3-metrics/2026-01-17/target_summary_line_chart_Tataplay.png)
+![Target Summary - Tataplay](images/l3-metrics/2026-01-17/target_summary_line_chart_20260117_Tataplay.png)
 
 ... (more charts and projects)
 

@@ -182,7 +182,7 @@ re-check rethink and correct them
 ### Files in PR
 1. `.github/scripts/analyze_l3_workflow_failures.py` - Main changes
 2. `GRAPH_DATA_TABLE_FIX_COMPLETE.md` - Detailed documentation
-3. `target_summary_line_chart_Airtel.png` - Sample line chart
+3. `target_summary_line_chart_{date}_Airtel.png` - Sample line chart (with date/basename)
 4. `project_summary_bar_chart.png` - Sample bar chart
 5. `failure_type_bar_chart.png` - Sample failure chart
 
