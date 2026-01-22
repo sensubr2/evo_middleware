@@ -95,16 +95,87 @@ CAN_AUTOMATE_REQUIREMENT_ZAP = 113  # Required number of automatable tests for Z
 # Console table formatting constants
 MAX_TARGET_NAME_LENGTH = 45  # Maximum length for target name display in console tables
 
+def get_target_type_category(target_name: str) -> str:
+    """
+    Categorize a target into one of three categories: PVR, DVRLite, or ZAP.
+    
+    Categories:
+    - PVR: Full-featured PVR targets with recording capabilities
+      * PVRHD* (PVRHD_Leo, PVRHD_Pace, PVRHD_Tch, etc.)
+      * Kaon* (Kaon_7325)
+      * HomeCast_HDPVR
+      * Manufacturer STBs: Skyworth*, Huawei*, Dixon*, TCH*, MyBox
+    - DVRLite: DVRLite targets with limited recording
+      * Dvrlite* (DvrliteType1.5HD, DvrliteType2HD, etc.)
+    - ZAP: Zapper targets without recording
+      * ZapHD* (ZapHD_Jade, ZapHD_Jupiter, etc.)
+      * ZapHDHEVC* (ZapHDHEVC_IVY, etc.)
+    
+    Args:
+        target_name: The name of the target
+        
+    Returns:
+        One of 'PVR', 'DVRLite', or 'ZAP'
+    """
+    target_upper = target_name.upper()
+    
+    # Check for DVRLite targets first (most specific)
+    if 'DVRLITE' in target_upper:
+        return 'DVRLite'
+    
+    # Check for Zap targets (specific patterns to avoid false positives)
+    # ZapHD and ZapHDHEVC are zapper targets without recording
+    if 'ZAPHD' in target_upper or 'ZAPHDHEVC' in target_upper:
+        return 'ZAP'
+    
+    # Check for PVR targets - includes multiple patterns
+    # 1. Traditional PVR targets
+    if 'PVRHD' in target_upper or 'KAON' in target_upper:
+        return 'PVR'
+    
+    # 2. HomeCast HDPVR
+    if 'HOMECAST' in target_upper and 'HDPVR' in target_upper:
+        return 'PVR'
+    
+    # 3. Manufacturer STB targets (treated as PVR by default)
+    # These are full-featured set-top boxes from various manufacturers
+    # Using word boundary checks to avoid false positives
+    manufacturer_patterns = [
+        'SKYWORTH',   # Skyworth_Mstar_HEVC, Skyworth_BCM73625, Skyworth_7301
+        'HUAWEI',     # Huawei_7325, Huawei_7358
+        'DIXON',      # Dixon_MT5711
+        'MYBOX',      # MyBox
+    ]
+    
+    for pattern in manufacturer_patterns:
+        if pattern in target_upper:
+            return 'PVR'
+    
+    # TCH targets need special handling - check at word start to avoid false positives
+    # TCH_ST7111, TCH_MStar_K5SN (but not WATCH, KITCHEN, etc.)
+    # Only match if TCH is at the beginning or after an underscore
+    if target_upper.startswith('TCH_') or '_TCH_' in target_upper or '_TCH' in target_upper:
+        return 'PVR'
+    
+    # If no pattern matches, log warning and default to PVR
+    # This maintains backward compatibility while alerting about new target types
+    print(f"Warning: Target '{target_name}' does not match known patterns, defaulting to PVR category", file=sys.stderr)
+    return 'PVR'
+
+
 def is_pvr_target(target_name: str) -> bool:
     """
-    Determine if a target is a PVR target or Zap target.
+    Determine if a target has PVR-level recording/automation capabilities (PVR or DVRLite) vs Zap.
     
-    PVR targets include:
-    - Dvrlite* (DvrliteType1.5HD, DvrliteType2HD, etc.)
-    - PVRHD* (PVRHD_Leo, PVRHD_Pace, PVRHD_Tch, etc.)
-    - Kaon_7325
+    Used to determine the "Can Automate" test count requirement:
+    - PVR and DVRLite targets: 153 automatable tests (CAN_AUTOMATE_REQUIREMENT_PVR)
+    - ZAP targets: 113 automatable tests (CAN_AUTOMATE_REQUIREMENT_ZAP)
     
-    Zap targets include:
+    Targets with recording capabilities (returns True):
+    - PVR: PVRHD*, Kaon*, Manufacturer STBs (Skyworth*, Huawei*, Dixon*, TCH*, MyBox, HomeCast*)
+    - DVRLite: Dvrlite* (separate category but similar automation capabilities)
+    
+    Zap targets without recording (returns False):
     - ZapHD* (ZapHD_Jade, ZapHD_Jupiter, etc.)
     - ZapHDHEVC* (ZapHDHEVC_IVY, etc.)
     
@@ -112,20 +183,14 @@ def is_pvr_target(target_name: str) -> bool:
         target_name: The name of the target
         
     Returns:
-        True if target is PVR, False if target is Zap
+        True if target has PVR-level capabilities (PVR or DVRLite), False if Zap
     """
-    target_upper = target_name.upper()
+    # Use get_target_type_category for consistent categorization
+    category = get_target_type_category(target_name)
     
-    # Check for PVR targets
-    if 'DVRLITE' in target_upper or 'PVRHD' in target_upper or 'KAON' in target_upper:
-        return True
-    
-    # Check for Zap targets
-    if 'ZAPHD' in target_upper or 'ZAPHDHEVC' in target_upper:
-        return False
-    
-    # Default to PVR if uncertain
-    return True
+    # PVR and DVRLite both have recording/automation capabilities (return True)
+    # ZAP targets do not have recording (return False)
+    return category in ['PVR', 'DVRLite']
 TARGET_NAME_TRUNCATE_LENGTH = 42  # Length at which to truncate target names (3 chars for "...")
 
 # Project ordering for consistent display
@@ -756,6 +821,161 @@ def extract_project_and_target(job_name: str) -> Tuple[str, str]:
             target_type = "Unknown"
     
     return project, target_type
+
+
+def sort_targets_by_category(target_names: list) -> list:
+    """
+    Sort and deduplicate target names by HW/vSTB type first, then by category (PVR, DVRLite, ZAP).
+    
+    The order is:
+    1. HW targets:
+       a. HW PVR targets (HW_PVRHD*, HW_Kaon*, etc.) - alphabetically
+       b. HW DVRLite targets (HW_Dvrlite*) - alphabetically
+       c. HW ZAP targets (HW_ZapHD*, HW_ZapHDHEVC*) - alphabetically
+    2. vSTB targets:
+       a. vSTB PVR targets (vSTB_PVRHD*, vSTB_Kaon*, etc.) - alphabetically
+       b. vSTB DVRLite targets (vSTB_Dvrlite*) - alphabetically
+       c. vSTB ZAP targets (vSTB_ZapHD*, vSTB_ZapHDHEVC*) - alphabetically
+    3. Other targets (no HW_/vSTB_ prefix):
+       a. PVR targets - alphabetically
+       b. DVRLite targets - alphabetically
+       c. ZAP targets - alphabetically
+    
+    Duplicates are removed based on shortened target names (removes path but keeps HW_/vSTB_ prefix).
+    This means "HW_PVRHD_Leo" and "vSTB_PVRHD_Leo" are kept as separate targets.
+    
+    Args:
+        target_names: List of target names to sort
+        
+    Returns:
+        Sorted and deduplicated list of target names, grouped by HW/vSTB and category
+    """
+    # Deduplicate based on shortened names (keeps HW_/vSTB_ prefix for differentiation)
+    # Keep the first occurrence of each unique target (maintains original format)
+    seen_shortened = {}
+    unique_targets = []
+    
+    for target in target_names:
+        shortened = shorten_target_name(target)
+        if shortened not in seen_shortened:
+            seen_shortened[shortened] = target
+            unique_targets.append(target)
+    
+    # Group targets by HW/vSTB type and category
+    hw_pvr = []
+    hw_dvrlite = []
+    hw_zap = []
+    vstb_pvr = []
+    vstb_dvrlite = []
+    vstb_zap = []
+    other_pvr = []
+    other_dvrlite = []
+    other_zap = []
+    
+    for target in unique_targets:
+        shortened = shorten_target_name(target)
+        category = get_target_type_category(target)
+        
+        # Determine if it's HW, vSTB, or other
+        if shortened.startswith('HW_'):
+            if category == 'PVR':
+                hw_pvr.append(target)
+            elif category == 'DVRLite':
+                hw_dvrlite.append(target)
+            else:  # ZAP
+                hw_zap.append(target)
+        elif shortened.startswith('vSTB_'):
+            if category == 'PVR':
+                vstb_pvr.append(target)
+            elif category == 'DVRLite':
+                vstb_dvrlite.append(target)
+            else:  # ZAP
+                vstb_zap.append(target)
+        else:
+            # No HW_ or vSTB_ prefix
+            if category == 'PVR':
+                other_pvr.append(target)
+            elif category == 'DVRLite':
+                other_dvrlite.append(target)
+            else:  # ZAP
+                other_zap.append(target)
+    
+    # Sort each group alphabetically
+    hw_pvr.sort()
+    hw_dvrlite.sort()
+    hw_zap.sort()
+    vstb_pvr.sort()
+    vstb_dvrlite.sort()
+    vstb_zap.sort()
+    other_pvr.sort()
+    other_dvrlite.sort()
+    other_zap.sort()
+    
+    # Combine in the desired order: HW (PVR, DVRLite, ZAP), then vSTB (PVR, DVRLite, ZAP), then others
+    return (hw_pvr + hw_dvrlite + hw_zap + 
+            vstb_pvr + vstb_dvrlite + vstb_zap + 
+            other_pvr + other_dvrlite + other_zap)
+
+
+def normalize_target_name(target_name: str) -> str:
+    """
+    Normalize a target name to a canonical form for deduplication.
+    Removes prefixes like "HW_", "vSTB_", and extracts the core target identifier.
+    
+    Examples:
+        "HW_PVRHD_Leo" -> "PVRHD_Leo"
+        "vSTB_PVRHD_Leo" -> "PVRHD_Leo"
+        "PVRHD_Leo" -> "PVRHD_Leo"
+        "L3_Tataplay / HW / HW_PVRHD_Leo" -> "PVRHD_Leo"
+    
+    Args:
+        target_name: Full or partial target name
+    
+    Returns:
+        Normalized target name for comparison and deduplication.
+        Returns empty string for invalid input (None, empty, or whitespace-only).
+    """
+    # Handle invalid input - return empty string and log warning
+    if not target_name:
+        print(f"Warning: normalize_target_name called with None or empty value", file=sys.stderr)
+        return ""
+    
+    if not isinstance(target_name, str):
+        print(f"Warning: normalize_target_name called with non-string value: {type(target_name)}", file=sys.stderr)
+        return ""
+    
+    # Handle whitespace-only strings
+    if not target_name.strip():
+        print(f"Warning: normalize_target_name called with whitespace-only value", file=sys.stderr)
+        return ""
+    
+    # First, extract the last part after '/' if present (job name format)
+    # Handle multiple consecutive slashes and strip whitespace
+    name = target_name
+    if '/' in target_name:
+        parts = [p.strip() for p in target_name.split('/') if p.strip()]
+        # If all parts are empty after stripping, fall back to original
+        if parts:
+            name = parts[-1]
+        else:
+            # Edge case: input was all slashes/whitespace like "/// "
+            print(f"Warning: normalize_target_name could not extract valid name from: {repr(target_name)}", file=sys.stderr)
+            return ""
+    
+    # Remove common prefixes: HW_, vSTB_, etc.
+    # Be careful to only remove these if they are actual prefixes
+    if name.startswith('HW_'):
+        name = name[3:]  # Remove "HW_"
+    elif name.startswith('vSTB_'):
+        name = name[5:]  # Remove "vSTB_"
+    
+    result = name.strip()
+    
+    # Final validation - if result is empty after processing, log warning
+    if not result:
+        print(f"Warning: normalize_target_name produced empty result from input: {repr(target_name)}", file=sys.stderr)
+    
+    return result
 
 
 def shorten_target_name(target_name: str) -> str:
@@ -3291,19 +3511,29 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
     
     try:
         # Collect failure type counts by target with project mapping
+        # Use normalized target names to avoid duplicates
         target_failure_types = {}
         target_to_project = {}  # Track which project each target belongs to
+        normalized_to_display = {}  # Map normalized name to display name (first occurrence)
         
         for project, targets in test_analysis.items():
             if project and project != "Unknown":
                 for target_name, tests in targets.items():
-                    if target_name not in target_failure_types:
-                        target_failure_types[target_name] = {
+                    # Normalize target name for deduplication
+                    normalized_name = normalize_target_name(target_name)
+                    
+                    # Track the first occurrence's display name
+                    if normalized_name not in normalized_to_display:
+                        normalized_to_display[normalized_name] = target_name
+                    
+                    # Use normalized name as key to avoid duplicates
+                    if normalized_name not in target_failure_types:
+                        target_failure_types[normalized_name] = {
                             'new': 0,
                             'continuous': 0,
                             'intermittent': 0
                         }
-                        target_to_project[target_name] = project
+                        target_to_project[normalized_name] = project
                     
                     for test_name, test_info in tests.items():
                         # Only count tests with actual failures
@@ -3311,17 +3541,18 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
                             continue
                         
                         if test_info.get("is_new_failure", False):
-                            target_failure_types[target_name]['new'] += 1
+                            target_failure_types[normalized_name]['new'] += 1
                         elif test_info.get("is_continuous", False):
-                            target_failure_types[target_name]['continuous'] += 1
+                            target_failure_types[normalized_name]['continuous'] += 1
                         else:
-                            target_failure_types[target_name]['intermittent'] += 1
+                            target_failure_types[normalized_name]['intermittent'] += 1
         
         if not target_failure_types:
             print("Warning: No target failure type data to chart", file=sys.stderr)
             return None
         
-        # Group targets by project and sort within each project by total failures
+        # Group targets by project and sort within each project by target category (PVR, DVRLite, ZAP)
+        # then by total failures within each category
         project_targets = defaultdict(list)
         for target_name, counts in target_failure_types.items():
             total = counts['new'] + counts['continuous'] + counts['intermittent']
@@ -3329,9 +3560,32 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
                 project = target_to_project[target_name]
                 project_targets[project].append((target_name, total))
         
-        # Sort targets within each project by total failures (highest to lowest)
+        # Sort targets within each project by category first, then by total failures within category
         for project in project_targets:
-            project_targets[project].sort(key=lambda x: x[1], reverse=True)
+            # Get all targets for this project
+            targets_list = project_targets[project]
+            
+            # Group by category
+            pvr_targets = []
+            dvrlite_targets = []
+            zap_targets = []
+            
+            for target_name, total in targets_list:
+                category = get_target_type_category(target_name)
+                if category == 'PVR':
+                    pvr_targets.append((target_name, total))
+                elif category == 'DVRLite':
+                    dvrlite_targets.append((target_name, total))
+                else:  # ZAP
+                    zap_targets.append((target_name, total))
+            
+            # Sort each category by total failures (highest to lowest)
+            pvr_targets.sort(key=lambda x: x[1], reverse=True)
+            dvrlite_targets.sort(key=lambda x: x[1], reverse=True)
+            zap_targets.sort(key=lambda x: x[1], reverse=True)
+            
+            # Combine in desired order: PVR, DVRLite, ZAP
+            project_targets[project] = pvr_targets + dvrlite_targets + zap_targets
         
         # Define project display order: Airtel first, then Bein, then Tataplay, then others
         project_order = ['Airtel', 'Bein', 'Tataplay']
@@ -3407,8 +3661,10 @@ def generate_target_failure_type_bar_chart(test_analysis: Dict,
         y_labels = []
         for target in sorted_targets:
             project = target_to_project[target]
+            # Use the display name (first occurrence) instead of normalized name
+            display_name = normalized_to_display.get(target, target)
             # Shorten target name if it contains project info already
-            short_target = shorten_target_name(target)
+            short_target = shorten_target_name(display_name)
             y_labels.append(f"{project}: {short_target}")
         ax.set_yticklabels(y_labels, fontsize=9)
         
@@ -3519,6 +3775,14 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             project_targets = test_analysis.get(project, {})
             project_target_daily = target_daily_data.get(project, {})
             
+            # Debug: Show baseline availability for this project
+            print(f"\n  Processing project: {project}", file=sys.stderr)
+            if test_enablement_stats and 'targets' in test_enablement_stats:
+                baseline_target_count = len(test_enablement_stats['targets'])
+                print(f"  Baseline data available: {baseline_target_count} targets in total", file=sys.stderr)
+            else:
+                print(f"  WARNING: No baseline data available (test_enablement_stats is None or empty)", file=sys.stderr)
+            
             if not project_targets and not project_target_daily:
                 continue
             
@@ -3541,7 +3805,8 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             fig, ax = plt.subplots(figsize=(fig_width, fig_height))
             
             # Set up target positions on x-axis
-            target_names = sorted(all_target_names)
+            # Sort and deduplicate targets by category: PVR, DVRLite, ZAP
+            target_names = sort_targets_by_category(list(all_target_names))
             x = range(len(target_names))
             
             # Prepare data arrays
@@ -3561,15 +3826,68 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                 
                 # Get enabled tests count from test_enablement_stats (test matrix/codebase)
                 # This shows which tests are configured to be enabled in DAILY_RUN_Link.xml
+                # The baseline data should be shown regardless of whether L3 tests ran or not
                 enabled_test_count = None  # Will be None if not available
                 
                 if test_enablement_stats and 'targets' in test_enablement_stats:
-                    target_stats = test_enablement_stats['targets'].get(target_name)
+                    # Try multiple strategies to find the target in baseline
+                    target_stats = None
+                    matched_key = None
+                    
+                    # Strategy 1: Try original name first (full path name)
+                    if target_name in test_enablement_stats['targets']:
+                        target_stats = test_enablement_stats['targets'][target_name]
+                        matched_key = target_name
+                    
+                    # Strategy 2: Try shortened name (removes path but keeps HW_/vSTB_ prefix)
+                    if not target_stats:
+                        shortened = shorten_target_name(target_name)
+                        if shortened and shortened in test_enablement_stats['targets']:
+                            target_stats = test_enablement_stats['targets'][shortened]
+                            matched_key = shortened
+                    
+                    # Strategy 3: Try normalized name (without HW_/vSTB_ prefix)
+                    if not target_stats:
+                        normalized = normalize_target_name(target_name)
+                        if normalized and normalized in test_enablement_stats['targets']:
+                            target_stats = test_enablement_stats['targets'][normalized]
+                            matched_key = normalized
+                    
+                    # Strategy 4: Try case-insensitive partial match
+                    # Some baselines might have variations in casing or slightly different names
+                    if not target_stats:
+                        target_upper = target_name.upper()
+                        shortened_upper = shorten_target_name(target_name).upper() if target_name else ""
+                        normalized_upper = normalize_target_name(target_name).upper() if target_name else ""
+                        
+                        for baseline_key in test_enablement_stats['targets'].keys():
+                            baseline_upper = baseline_key.upper()
+                            # Check if any variation matches (case-insensitive)
+                            if (baseline_upper == target_upper or 
+                                baseline_upper == shortened_upper or
+                                baseline_upper == normalized_upper or
+                                (normalized_upper and normalized_upper in baseline_upper) or
+                                (baseline_upper and baseline_upper in normalized_upper)):
+                                target_stats = test_enablement_stats['targets'][baseline_key]
+                                matched_key = baseline_key
+                                print(f"  Found {target_name} in baseline via fuzzy match: {baseline_key}", file=sys.stderr)
+                                break
+                    
                     if target_stats and 'enabled' in target_stats:
                         enabled_test_count = target_stats['enabled']
-                        print(f"  Using test matrix data for {target_name}: {enabled_test_count} tests enabled in config", file=sys.stderr)
+                        if matched_key and matched_key != target_name:
+                            print(f"  Using test matrix data for {target_name} (matched as {matched_key}): {enabled_test_count} tests enabled in config", file=sys.stderr)
+                        else:
+                            print(f"  Using test matrix data for {target_name}: {enabled_test_count} tests enabled in config", file=sys.stderr)
+                    else:
+                        # Target not found in baseline - log available keys for debugging
+                        print(f"  Warning: Target {target_name} not found in baseline data", file=sys.stderr)
+                        if test_enablement_stats and 'targets' in test_enablement_stats:
+                            available_targets = list(test_enablement_stats['targets'].keys())[:10]  # First 10 for brevity
+                            print(f"  Available baseline targets (sample): {available_targets}", file=sys.stderr)
                 
                 # Add the enabled config value (or 0 if not available)
+                # Keep 0 for targets not in baseline to maintain graph structure
                 enabled_config_values.append(enabled_test_count if enabled_test_count is not None else 0)
                 
                 # Get target's daily data from L3 runs (actual execution)
@@ -3602,10 +3920,20 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             
             # Plot Test Enabled (from baseline JSON) as blue line - varies per target
             # This is the dynamic count from test_reference_baseline.xlsx
-            # Only plot if we have data from test_enablement_stats
-            if any(count > 0 for count in enabled_config_values):
+            # Plot this line if we have test_enablement_stats, regardless of whether targets ran or not
+            # This shows the expected/configured test count even when tests didn't execute
+            if test_enablement_stats and 'targets' in test_enablement_stats:
+                # Log the values we're plotting for debugging
+                non_zero_count = sum(1 for v in enabled_config_values if v > 0)
+                print(f"  Plotting Test Enabled line for {project}: {non_zero_count}/{len(enabled_config_values)} targets have baseline data", file=sys.stderr)
+                if non_zero_count == 0:
+                    print(f"  WARNING: All enabled_config_values are 0! Test Enabled line will be at zero.", file=sys.stderr)
+                    print(f"  This means no targets were matched with baseline data.", file=sys.stderr)
+                
                 ax.plot(x, enabled_config_values, color='#0066cc', linewidth=3.5, marker='D', 
                        markersize=8, label='Test Enabled (from baseline)', zorder=3, linestyle='-')
+            else:
+                print(f"  WARNING: test_enablement_stats not available for {project}, skipping Test Enabled line", file=sys.stderr)
             
             # Plot Tests Enabled (actual from L3 runs) as green line
             ax.plot(x, tests_enabled, color='#28a745', linewidth=3.5, marker='s', 
@@ -3623,9 +3951,13 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                 ax.scatter(failed_x, failed_y, color='#dc3545', s=200, marker='o', 
                           label='Failed Count', zorder=5, edgecolors='darkred', linewidths=2)
             
+            
             # Format x-axis with target names (increased font size)
+            # Use shortened target names that keep HW_/vSTB_ prefix for differentiation
+            # but remove the long path prefix (L3_Project / category / part)
+            display_names = [shorten_target_name(name) if name else name for name in target_names]
             ax.set_xticks(x)
-            ax.set_xticklabels(target_names, fontsize=11, rotation=45, ha='right', fontweight='bold')
+            ax.set_xticklabels(display_names, fontsize=11, rotation=45, ha='right', fontweight='bold')
             
             # Labels and title (increased font sizes)
             ax.set_xlabel('Target', fontsize=14, fontweight='bold')
@@ -3647,6 +3979,44 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             # Calculate label offset to create clear gap between numbers and lines
             # Use a percentage of the y-axis range to make offset proportional to data scale
             label_offset = max_value * LABEL_OFFSET_PERCENTAGE
+            
+            # Add data labels with bold font for Total (yellow line - constant reference)
+            # Labels are placed ABOVE the line with clear gap
+            for i, (xi, yi) in enumerate(zip(x, sanity_total_values)):
+                ax.text(xi, yi + label_offset, str(yi), 
+                       fontsize=10, fontweight='bold', 
+                       ha='center', va='bottom',
+                       color='#b8860b',  # Darker yellow/gold for better visibility
+                       bbox=dict(boxstyle='round,pad=0.3', 
+                               facecolor='white', 
+                               edgecolor='#ffc107', 
+                               alpha=0.8))
+            
+            # Add data labels with bold font for Can Automate (purple line - varies by target type)
+            # Labels are placed ABOVE the line with clear gap
+            for i, (xi, yi) in enumerate(zip(x, can_automate_values)):
+                ax.text(xi, yi + label_offset, str(yi), 
+                       fontsize=10, fontweight='bold', 
+                       ha='center', va='bottom',
+                       color='#6a1b9a',  # Darker purple for better visibility
+                       bbox=dict(boxstyle='round,pad=0.3', 
+                               facecolor='white', 
+                               edgecolor='#9c27b0', 
+                               alpha=0.8))
+            
+            # Add data labels with bold font for Test Enabled (blue line - from baseline)
+            # Labels are placed ABOVE the line with clear gap
+            # Only show labels for targets with baseline data (non-zero values)
+            for i, (xi, yi) in enumerate(zip(x, enabled_config_values)):
+                if yi > 0:  # Only show labels for targets with baseline data
+                    ax.text(xi, yi + label_offset, str(yi), 
+                           fontsize=10, fontweight='bold', 
+                           ha='center', va='bottom',
+                           color='#004080',  # Darker blue for better visibility
+                           bbox=dict(boxstyle='round,pad=0.3', 
+                                   facecolor='white', 
+                                   edgecolor='#0066cc', 
+                                   alpha=0.8))
             
             # Add data labels with bold font for Tests Enabled (green line - actual executed)
             # Labels are placed ABOVE the line with clear gap
