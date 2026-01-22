@@ -16,7 +16,7 @@ The following table provides a quick overview of all components and their test c
      - Test Case Count
    * - AppEngine
      - 182
-   * - AppEngineRPC
+   * - AppEngServer
      - 6
    * - Core_4_0
      - 164
@@ -79,12 +79,12 @@ This section summarizes the test cases implemented in the AppEngine component.
 
 **Total AppEngine Component Test Cases: 182**
 
-.. _appenginerpc_component_l1_testcases_summary:
+.. _appengserver_component_l1_testcases_summary:
 
-AppEngineRPC Component L1 Test cases Summary 
--------------------------------------------------------
+AppEngServer Component L1 Test cases Summary
+--------------------------------------------------------
 
-This section summarizes the test cases implemented in the AppEngineRPC component.
+This section summarizes the test cases implemented in the AppEngServer component.
 
 .. list-table::
    :widths: 30 15 55
@@ -93,11 +93,11 @@ This section summarizes the test cases implemented in the AppEngineRPC component
    * - Testcase File Name
      - Test Case Count
      - Test Cases File Summary
-   * - AppEngineRPCTest.cpp
+   * - dvbsimserverTest.cpp
      - 6
-     - This test suite validates the AppEngine RPC Client, covering NULL pointer handling, IPC serialization failures, server communication errors, successful VOD service group ID retrieval, and boundary value testing (minimum and maximum values).
+     - This test suite validates the ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub function, covering positive test scenarios with valid inputs, negative scenarios with API errors and serialization failures, boundary conditions with zero and maximum group IDs, and edge cases with allocation failures.
 
-**Total AppEngineRPC Component Test Cases: 6**
+**Total AppEngServer Component Test Cases: 6**
 
 .. _core_4_0_component_l1_testcases_summary:
 

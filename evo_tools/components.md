@@ -1,4 +1,5 @@
 AppEngine
+AppEngServer
 core_4_0
 epgengine
 data_provider
@@ -9,4 +10,3 @@ HDI_CDI_SHIM_2_0
 Processes
 cmaf_ib
 player
-AppEngineRPC
