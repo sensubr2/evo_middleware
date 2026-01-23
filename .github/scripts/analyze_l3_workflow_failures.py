@@ -1359,6 +1359,12 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
             
             # Track individual test failures and passes
             if test_info:
+                # Track daily passes and failures by project
+                total_tests = test_info.get('total', 0)
+                failed_tests = test_info.get('failed', 0)
+                passed_tests = total_tests - failed_tests
+                
+                # Track individual failed test names if available
                 if test_info.get('failed_tests'):
                     for test_name in test_info['failed_tests']:
                         test_failures[project][job_name].append({
@@ -1368,17 +1374,20 @@ def analyze_failures(runs: List[Dict], owner: str, repo: str, token: str, start_
                         })
                         # Track daily failures by project
                         project_daily_failures[project][run_date] += 1
-                    # Track target-level daily failures
-                    target_daily_data[project][target_name][run_date]['failures'] += len(test_info.get('failed_tests', []))
                 
-                # Track daily passes by project (passed tests = total - failed)
-                total_tests = test_info.get('total', 0)
-                failed_tests = test_info.get('failed', 0)
-                passed_tests = total_tests - failed_tests
+                # Track target-level daily failures using the 'failed' count (not 'failed_tests' list)
+                # This ensures HW targets and vSTB targets are handled consistently
+                if failed_tests > 0:
+                    target_daily_data[project][target_name][run_date]['failures'] += failed_tests
+                
+                # Track target-level daily passes
                 if passed_tests > 0:
                     project_daily_passes[project][run_date] += passed_tests
-                # Track target-level daily passes
                 target_daily_data[project][target_name][run_date]['passes'] += passed_tests
+                
+                # Debug logging for HW targets during data collection
+                if target_name.startswith('HW_'):
+                    print(f"    DEBUG HW data collection: {target_name} on {run_date}: total={total_tests}, failed={failed_tests}, passed={passed_tests}", file=sys.stderr)
         
         print(f"    Processed {jobs_processed} jobs, skipped {jobs_skipped} summary/generate jobs")
     
@@ -3888,6 +3897,11 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             # Start with targets from run data
             all_target_names = set(project_targets.keys()) | set(project_target_daily.keys())
             
+            # Debug: Show what targets we found
+            print(f"  Found {len(all_target_names)} total targets for {project}", file=sys.stderr)
+            print(f"    - From test_analysis (project_targets): {len(project_targets)} targets", file=sys.stderr)
+            print(f"    - From target_daily_data (project_target_daily): {len(project_target_daily)} targets", file=sys.stderr)
+            
             # Note: Baseline targets that don't have run data are not included in project-specific graphs
             # This is because we can't reliably determine which project they belong to without run data
             # The baseline targets that DID run are already included in all_target_names above
@@ -3911,8 +3925,8 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             sanity_total_values = [SANITY_TOTAL] * len(target_names)  # Total available tests (277) - constant - Yellow line
             can_automate_values = []  # Can automate tests (PVR: 153, Zap: 113) - Purple line
             enabled_config_values = []  # Enabled tests from config - varies per target - Blue line
-            tests_enabled = []  # Actual tests executed from L3 runs (green line)
-            failed_counts = []
+            passed_counts = []  # Passed tests from L3 runs - Green line
+            failed_counts = []  # Failed tests from L3 runs - Red line
             
             # Get the latest date's data for each target
             for target_name in target_names:
@@ -3989,24 +4003,70 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                 enabled_config_values.append(enabled_test_count if enabled_test_count is not None else 0)
                 
                 # Get target's daily data from L3 runs (actual execution)
-                target_dates_data = project_target_daily.get(target_name, {})
+                # Try multiple strategies to find the target in project_target_daily
+                target_dates_data = None
+                matched_daily_key = None
+                
+                # Strategy 1: Try the full target name first
+                if target_name in project_target_daily:
+                    target_dates_data = project_target_daily[target_name]
+                    matched_daily_key = target_name
+                
+                # Strategy 2: Try the shortened name (removes path prefix like "L3_Tataplay / vSTB /")
+                if not target_dates_data:
+                    shortened = shorten_target_name(target_name)
+                    if shortened and shortened in project_target_daily:
+                        target_dates_data = project_target_daily[shortened]
+                        matched_daily_key = shortened
                 
                 if target_dates_data:
                     # Get the latest date's data
                     latest_date = max(target_dates_data.keys())
                     latest_data = target_dates_data[latest_date]
                     
-                    # Tests enabled = passes + failures (from L3 run - actual execution)
+                    # Get passes and failures separately for the graph
                     passes = latest_data.get('passes', 0)
                     failures = latest_data.get('failures', 0)
-                    tests_enabled.append(passes + failures)
-                    failed_counts.append(failures)
-                    print(f"  Using L3 run data for {target_name}: {passes + failures} tests executed", file=sys.stderr)
+                    
+                    # Enhanced debug logging for HW targets
+                    if target_name.startswith('HW_'):
+                        print(f"  DEBUG HW Target: {target_name}", file=sys.stderr)
+                        print(f"    Matched via: {matched_daily_key}", file=sys.stderr)
+                        print(f"    Latest date: {latest_date}", file=sys.stderr)
+                        print(f"    Raw data: passes={passes}, failures={failures}", file=sys.stderr)
+                        print(f"    Latest data dict: {latest_data}", file=sys.stderr)
+                    
+                    # Check if this target actually ran or just had a setup failure
+                    # If passes=0 and failures<=1, it likely didn't actually run (e.g., DroidStreamFile.xml not generated)
+                    # In this case, show 0 for both green and red lines to avoid misleading visualization
+                    if passes == 0 and failures <= 1:
+                        # Target didn't actually run tests - treat as no data
+                        passed_counts.append(0)
+                        failed_counts.append(0)
+                        if matched_daily_key != target_name:
+                            print(f"  Target {target_name} (matched as {matched_daily_key}) appears to have not run (0 passed, {failures} failed) - showing as 0,0", file=sys.stderr)
+                        else:
+                            print(f"  Target {target_name} appears to have not run (0 passed, {failures} failed) - showing as 0,0", file=sys.stderr)
+                    else:
+                        # Target actually ran tests - use actual pass/fail counts
+                        passed_counts.append(passes)
+                        failed_counts.append(failures)
+                        if matched_daily_key != target_name:
+                            print(f"  Using L3 run data for {target_name} (matched as {matched_daily_key}): {passes} passed, {failures} failed", file=sys.stderr)
+                        else:
+                            print(f"  Using L3 run data for {target_name}: {passes} passed, {failures} failed", file=sys.stderr)
                 else:
                     # No L3 run data for this target
-                    tests_enabled.append(0)
+                    passed_counts.append(0)
                     failed_counts.append(0)
-                    print(f"  No L3 run data for {target_name}", file=sys.stderr)
+                    print(f"  WARNING: No L3 run data for {target_name} - target in test_analysis but not in target_daily_data", file=sys.stderr)
+                    # Debug: Show sample of available targets in project_target_daily
+                    if project_target_daily:
+                        sample_targets = list(project_target_daily.keys())[:5]
+                        print(f"    Sample targets in project_target_daily: {sample_targets}", file=sys.stderr)
+                        # Also show what we tried
+                        shortened = shorten_target_name(target_name)
+                        print(f"    Tried: full='{target_name}', shortened='{shortened}'", file=sys.stderr)
             
             # Plot Total (277) as yellow horizontal line - constant reference for total possible tests
             ax.plot(x, sanity_total_values, color='#ffc107', linewidth=3.5, marker='o', 
@@ -4029,25 +4089,17 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                     print(f"  This means no targets were matched with baseline data.", file=sys.stderr)
                 
                 ax.plot(x, enabled_config_values, color='#0066cc', linewidth=3.5, marker='D', 
-                       markersize=8, label='Test Enabled (from baseline)', zorder=3, linestyle='-')
+                       markersize=8, label='Total Enabled (from baseline)', zorder=3, linestyle='-')
             else:
                 print(f"  WARNING: test_enablement_stats not available for {project}, skipping Test Enabled line", file=sys.stderr)
             
-            # Plot Tests Enabled (actual from L3 runs) as green line
-            ax.plot(x, tests_enabled, color='#28a745', linewidth=3.5, marker='s', 
-                   markersize=8, label='Tests Executed', zorder=4)
+            # Plot Passed count (from L3 runs on that day) as green line
+            ax.plot(x, passed_counts, color='#28a745', linewidth=3.5, marker='s', 
+                   markersize=8, label='Passed (Latest Run)', zorder=4)
             
-            # Plot Failed count as red dots (larger size) - only for targets with test runs
-            failed_x = []
-            failed_y = []
-            for i, (target_idx, failed_count) in enumerate(zip(x, failed_counts)):
-                if failed_count > 0:
-                    failed_x.append(target_idx)
-                    failed_y.append(failed_count)
-            
-            if failed_x:
-                ax.scatter(failed_x, failed_y, color='#dc3545', s=200, marker='o', 
-                          label='Failed Count', zorder=5, edgecolors='darkred', linewidths=2)
+            # Plot Failed count as red line (not just dots)
+            ax.plot(x, failed_counts, color='#dc3545', linewidth=3.5, marker='o', 
+                   markersize=8, label='Failed (Latest Run)', zorder=4)
             
             
             # Format x-axis with target names (increased font size)
@@ -4064,7 +4116,7 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
             ax.grid(True, alpha=0.3, linestyle='--', linewidth=0.5)
             
             # Set y-axis to start from 0 and have some margin at top
-            max_value = max(max(sanity_total_values), max(can_automate_values), max(tests_enabled) if tests_enabled else 0)
+            max_value = max(max(sanity_total_values), max(can_automate_values), max(passed_counts) if passed_counts else 0)
             if enabled_config_values and any(count > 0 for count in enabled_config_values):
                 max_value = max(max_value, max(enabled_config_values))
             if failed_counts:
@@ -4116,9 +4168,9 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                                    edgecolor='#0066cc', 
                                    alpha=0.8))
             
-            # Add data labels with bold font for Tests Enabled (green line - actual executed)
+            # Add data labels with bold font for Passed Count (green line)
             # Labels are placed ABOVE the line with clear gap
-            for i, (xi, yi) in enumerate(zip(x, tests_enabled)):
+            for i, (xi, yi) in enumerate(zip(x, passed_counts)):
                 if yi > 0:  # Only show labels for targets with data
                     ax.text(xi, yi + label_offset, str(yi), 
                            fontsize=10, fontweight='bold', 
@@ -4129,17 +4181,18 @@ def generate_sanity_test_matrix(project_daily_passes: Dict[str, Dict[str, int]],
                                    edgecolor='#28a745', 
                                    alpha=0.8))
             
-            # Add data labels with bold font for Failed Count (red dots)
-            # Labels are placed ABOVE the dots with clear gap
-            for xi, yi in zip(failed_x, failed_y):
-                ax.text(xi, yi + label_offset, str(yi), 
-                       fontsize=11, fontweight='bold', 
-                       ha='center', va='bottom',
-                       color='#a71d2a',  # Darker red for better visibility
-                       bbox=dict(boxstyle='round,pad=0.3', 
-                               facecolor='white', 
-                               edgecolor='#dc3545', 
-                               alpha=0.9))
+            # Add data labels with bold font for Failed Count (red line)
+            # Labels are placed ABOVE the line with clear gap
+            for i, (xi, yi) in enumerate(zip(x, failed_counts)):
+                if yi > 0:  # Only show labels for targets with failures
+                    ax.text(xi, yi + label_offset, str(yi), 
+                           fontsize=11, fontweight='bold', 
+                           ha='center', va='bottom',
+                           color='#a71d2a',  # Darker red for better visibility
+                           bbox=dict(boxstyle='round,pad=0.3', 
+                                   facecolor='white', 
+                                   edgecolor='#dc3545', 
+                                   alpha=0.9))
             
             # Add legend with larger font
             ax.legend(loc='upper right', fontsize=12, framealpha=0.9, edgecolor='black')

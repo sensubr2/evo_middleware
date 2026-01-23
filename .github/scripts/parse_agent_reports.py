@@ -460,7 +460,7 @@ def parse_l3_failure_report():
                 if 'sanity_matrix' in charts:
                     html += '<h4 style="margin-top: 30px;">Sanity Test Matrix</h4>'
                     html += '<p><strong>Sanity Requirement:</strong> 277 tests | <strong>Can_automate:</strong> 157 tests</p>'
-                    html += '<p>This chart shows the relationship between sanity requirements (blue line), can_automate count (yellow line), tests enabled (green line), and failed count (red dots).</p>'
+                    html += '<p>This chart shows the relationship between sanity requirements (yellow line), can_automate count (purple line), total enabled from baseline (blue line), passed tests on that day (green line), and failed tests on that day (red line).</p>'
                     html += embed_chart_image(
                         charts['sanity_matrix'], 
                         project_name, 
@@ -473,7 +473,7 @@ def parse_l3_failure_report():
                 if 'target_summary' in charts:
                     html += '<div style="page-break-before: always;">'
                     html += '<h4 style="margin-top: 30px;">Target Summary Line Chart</h4>'
-                    html += '<p>Daily test count trends showing Total (blue), Pass (green), and Fail (red) counts over the analysis period.</p>'
+                    html += '<p>Daily test count trends showing Total (blue), Can Automate (purple), Test Enabled (yellow), Pass (green), and Fail (red) counts over the analysis period.</p>'
                     html += embed_chart_image(
                         charts['target_summary'], 
                         project_name, 
