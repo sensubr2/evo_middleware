@@ -72,6 +72,7 @@ set(QT_LIBS_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../qt_x86-64_libs/lib)
         qtsystem-plugin/src/ott_bundle_infoTest.cpp
         qtsystem-plugin/src/standbyTest.cpp
         qtsystem-plugin/src/signalqualityTest.cpp
+        qtsystem-plugin/src/broadcaster_network_tune_timerTest.cpp
         qt_notifications/interface/notificationTest.cpp
         qt_notifications/adaptor/transient_signalstatus_notifier_implTest.cpp)
 
@@ -80,6 +81,7 @@ set(QT_LIBS_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../qt_x86-64_libs/lib)
         ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/ott_bundle_info.cpp
         ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/standby.cpp
         ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/signalquality.cpp
+        ${SRC_FILE_OFFSET}/code/qt_plugins/qtsystem-plugin/src/broadcaster_network_tune_timer.cpp
         ${SRC_FILE_OFFSET}/code/qt_plugins/qt_notifications/interface/notification.cpp
         ${SRC_FILE_OFFSET}/code/qt_plugins/qt_notifications/adaptor/transient_signalstatus_notifier_impl.cpp)
 
@@ -89,6 +91,7 @@ set(QT_LIBS_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../qt_x86-64_libs/lib)
         ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/ott_bundle_infoMock.cpp
         ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/standbyMock.cpp
         ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/signalqualityMock.cpp
+        ${MOCK_FILE_OFFSET}/qt_plugins/qtsystem-plugin/src/broadcaster_network_tune_timerMock.cpp
         # notification_interface.cpp, moc_notification.cpp, moc_notification_interface.cpp files
         # are auto generated during target build and are available at
         # build\aophysb3_IVP\CMAF\release\components\qt_plugins\qt_notifications\interface

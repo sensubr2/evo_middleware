@@ -79,6 +79,12 @@ extern "C" {
         return (GetInstance<Qt_PluginsSystemPlatformApiMock>(). PLATFORM_getStandby());
     }
 
+    void PLATFORM_clearBroadcasterNetworkTuneTimer()
+    {
+        (GetInstance<Qt_PluginsSystemPlatformApiMock>().
+            PLATFORM_clearBroadcasterNetworkTuneTimer());
+    }
+
 #ifdef __cplusplus
     }
 #endif

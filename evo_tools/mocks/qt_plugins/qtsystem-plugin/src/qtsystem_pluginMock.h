@@ -20,6 +20,7 @@ extern "C" {
 #include "ott_bundle_info.h"
 #include "standby.h"
 #include "signalquality.h"
+#include "broadcaster_network_tune_timer.h"
 #include "EvoMockBase.h"
 
 using namespace ::testing;
@@ -72,6 +73,7 @@ public:
         unsigned char warningPeriod),());
     MOCK_METHOD(void ,PLATFORM_setStandby,(int powerState),());
     MOCK_METHOD(int ,PLATFORM_getStandby,(),());
+    MOCK_METHOD(void, PLATFORM_clearBroadcasterNetworkTuneTimer,(),());
 };
 
 #endif // QTSYSTEM_PLUGIN_MOCK_H

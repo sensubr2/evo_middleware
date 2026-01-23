@@ -33,9 +33,9 @@ The following table provides a quick overview of all components and their test c
    * - qt_glue
      - 30
    * - qt_plugins
-     - 28
+     - 31
    * - **Total**
-     - **583**
+     - **586**
 
 .. contents::
    :depth: 2
@@ -277,9 +277,12 @@ This section summarizes the test cases implemented in the qt_plugins component.
    * - standbyTest.cpp
      - 12
      - This test suite validates standby functionality, autostandby settings retrieval/setting, power state management, error handling, and boundary conditions.
+   * - broadcaster_network_tune_timerTest.cpp
+     - 3
+     - This test suite validates the BroadcasterNetworkTuneTimer clearTimer() function, verifying successful platform API invocation, multiple consecutive calls handling, and robustness/no-crash scenarios.
 
-**Total qt_plugins Component Test Cases: 28**
+**Total qt_plugins Component Test Cases: 31**
 
 Total Test Case Count
 ---------------------
-Total test case count is 577.
+Total test case count is 580.
