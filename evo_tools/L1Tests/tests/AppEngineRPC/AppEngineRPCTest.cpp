@@ -497,3 +497,101 @@ TEST_F(AppEngineRPCTest,
     /* Verify the service group ID was properly set */
     EXPECT_EQ(expected_srv_group_id, srv_group_id);
 }
+
+/*****************************************************************************
+* Unit Test functions for ENGAPIDvbSimClearBroadcasterNetworkTuneTimer
+*
+* ENGAPIDvbSimClearBroadcasterNetworkTuneTimer:
+*       This function clears the broadcaster network tune timer by sending 
+*       an IPC message to the server.
+******************************************************************************/
+
+/**
+* @Test Case Number: 7
+* @brief: Test ENGAPIDvbSimClearBroadcasterNetworkTuneTimer with 
+*         successful operation
+* @details: Verify that when all operations succeed, the function 
+*          completes successfully.
+* @param[in]    :  None
+* @return       :  void
+**/
+TEST_F(AppEngineRPCTest, 
+       ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_SuccessTestPositive)
+{
+    IPCUtil_Message mock_msg = {0};
+    uint32_t mock_msg_id = 0;
+    mock_msg.msg_id = &mock_msg_id;
+
+    /* Mock message allocation */
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimclientMock>(), 
+                IPCUtil_AllocateMessage(testing::_, 0, 0))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(mock_msg),
+            testing::Return(OK)));
+
+    /* Mock successful server send */
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimclientMock>(), 
+                APPENGRPCCLIENT_SendMsgToServer(IPC_MSG_TYPE_SYNC, 
+                                               testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+
+    /* Mock message cleanup */
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimclientMock>(), 
+                IPCUtil_FreeMessage(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+
+    /* The function under test is invoked */
+    ENGAPIDvbSimClearBroadcasterNetworkTuneTimer();
+
+    /* Verify that msg_id was set correctly */
+    EXPECT_EQ(mock_msg_id, 
+              EPGE_RPC_FUNC_ID_CLEAR_BROADCASTER_NETWORK_TUNE_TIMER);
+}
+
+/**
+* @Test Case Number: 8
+* @brief: Test ENGAPIDvbSimClearBroadcasterNetworkTuneTimer with 
+*         server send failure
+* @details: Verify that when APPENGRPCCLIENT_SendMsgToServer fails, 
+*          the function handles the error and cleans up properly.
+* @param[in]    :  None
+* @return       :  void
+**/
+TEST_F(AppEngineRPCTest, 
+       ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_SendFailureTestNegative)
+{
+    IPCUtil_Message mock_msg = {0};
+    uint32_t mock_msg_id = 0;
+    mock_msg.msg_id = &mock_msg_id;
+
+    /* Mock message allocation */
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimclientMock>(), 
+                IPCUtil_AllocateMessage(testing::_, 0, 0))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(mock_msg),
+            testing::Return(OK)));
+
+    /* Mock server send to fail */
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimclientMock>(), 
+                APPENGRPCCLIENT_SendMsgToServer(IPC_MSG_TYPE_SYNC, 
+                                               testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(ERROR));
+
+    /* Mock message cleanup */
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimclientMock>(), 
+                IPCUtil_FreeMessage(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+
+    /* The function under test is invoked */
+    ENGAPIDvbSimClearBroadcasterNetworkTuneTimer();
+
+    /* Verify that msg_id was set correctly */
+    EXPECT_EQ(mock_msg_id, 
+              EPGE_RPC_FUNC_ID_CLEAR_BROADCASTER_NETWORK_TUNE_TIMER);
+}

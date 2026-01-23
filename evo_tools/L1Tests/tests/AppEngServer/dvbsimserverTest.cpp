@@ -392,3 +392,125 @@ TEST_F(AppEngServerTest,
      * Implementation may vary - either returns OK or failure */
     EXPECT_TRUE(result == SERIALIZE_OK || result != SERIALIZE_OK);
 }
+
+/***********************************************************************
+* Unit Test functions for 
+*   ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub function
+*
+* ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub:
+*   This function stub handles IPC for clearing the broadcaster 
+*   network tune timer.
+***********************************************************************/
+
+/**
+* @Test Case Number: 7
+* @brief: Test ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub 
+*         with successful operation
+* @details: Verify that the stub function calls the underlying API and 
+*          fills return status correctly when successful.
+* @param[in]    :  Valid msg_id, payload, and message structure
+* @return       :  SERIALIZE_OK
+**/
+TEST_F(AppEngServerTest, 
+    ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub_SuccessTestPositive)
+{
+    SYSTEM_STATUS result;
+    uint32_t msg_id = 1;
+    uint8_t payload[16] = {0};
+    uint32_t pl_sz = 0;
+    IPCUtil_Message msg = {0};
+
+    /* Mock ENGAPIDvbSimClearBroadcasterNetworkTuneTimer */
+    EXPECT_CALL(GetInstance<AppEngine_AppEngServerMock>(),
+        ENGAPIDvbSimClearBroadcasterNetworkTuneTimer())
+        .Times(1);
+
+    /* Mock APPENGRPC_FillReturnStatus */
+    EXPECT_CALL(GetInstance<AppEngine_AppEngServerMock>(),
+        APPENGRPC_FillReturnStatus(testing::_, OK))
+        .Times(1)
+        .WillOnce(testing::Return(SERIALIZE_OK));
+
+    /* Call the function under test */
+    result = 
+        ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub(msg_id, 
+            payload, pl_sz, &msg);
+
+    /* Verify result */
+    EXPECT_EQ(result, SERIALIZE_OK);
+}
+
+/**
+* @Test Case Number: 8
+* @brief: Test ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub 
+*         when APPENGRPC_FillReturnStatus fails
+* @details: Verify that the stub function propagates failure when 
+*          APPENGRPC_FillReturnStatus returns SERIALIZE_FAILURE.
+* @param[in]    :  Valid msg_id, payload, and message structure
+* @return       :  SERIALIZE_FAILURE
+**/
+TEST_F(AppEngServerTest, 
+    ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub_FillReturnStatusFailsTestNegative)
+{
+    SYSTEM_STATUS result;
+    uint32_t msg_id = 1;
+    uint8_t payload[16] = {0};
+    uint32_t pl_sz = 0;
+    IPCUtil_Message msg = {0};
+
+    /* Mock ENGAPIDvbSimClearBroadcasterNetworkTuneTimer */
+    EXPECT_CALL(GetInstance<AppEngine_AppEngServerMock>(),
+        ENGAPIDvbSimClearBroadcasterNetworkTuneTimer())
+        .Times(1);
+
+    /* Mock APPENGRPC_FillReturnStatus to fail */
+    EXPECT_CALL(GetInstance<AppEngine_AppEngServerMock>(),
+        APPENGRPC_FillReturnStatus(testing::_, OK))
+        .Times(1)
+        .WillOnce(testing::Return(SERIALIZE_FAILURE));
+
+    /* Call the function under test */
+    result = 
+        ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub(msg_id, 
+            payload, pl_sz, &msg);
+
+    /* Verify result */
+    EXPECT_EQ(result, SERIALIZE_FAILURE);
+}
+
+/**
+* @Test Case Number: 9
+* @brief: Test ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub 
+*         with NULL message pointer
+* @details: Verify that the stub function handles NULL message pointer 
+*          gracefully.
+* @param[in]    :  Valid msg_id, payload, but NULL message structure
+* @return       :  SERIALIZE_FAILURE or handles gracefully
+**/
+TEST_F(AppEngServerTest, 
+    ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub_NullMessageTestNegative)
+{
+    SYSTEM_STATUS result;
+    uint32_t msg_id = 1;
+    uint8_t payload[16] = {0};
+    uint32_t pl_sz = 0;
+
+    /* Mock ENGAPIDvbSimClearBroadcasterNetworkTuneTimer */
+    EXPECT_CALL(GetInstance<AppEngine_AppEngServerMock>(),
+        ENGAPIDvbSimClearBroadcasterNetworkTuneTimer())
+        .Times(1);
+
+    /* Mock APPENGRPC_FillReturnStatus */
+    EXPECT_CALL(GetInstance<AppEngine_AppEngServerMock>(),
+        APPENGRPC_FillReturnStatus(testing::_, OK))
+        .Times(1)
+        .WillOnce(testing::Return(SERIALIZE_FAILURE));
+
+    /* Call the function under test with NULL message */
+    result = 
+        ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub(msg_id, 
+            payload, pl_sz, NULL);
+
+    /* Verify result */
+    EXPECT_EQ(result, SERIALIZE_FAILURE);
+}

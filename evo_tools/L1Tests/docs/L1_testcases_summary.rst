@@ -16,8 +16,10 @@ The following table provides a quick overview of all components and their test c
      - Test Case Count
    * - AppEngine
      - 182
+   * - AppEngineRPC
+     - 8
    * - AppEngServer
-     - 6
+     - 9
    * - Core_4_0
      - 164
    * - Data_Provider
@@ -79,6 +81,26 @@ This section summarizes the test cases implemented in the AppEngine component.
 
 **Total AppEngine Component Test Cases: 182**
 
+.. _appengrpc_component_l1_testcases_summary:
+
+AppEngineRPC Component L1 Test cases Summary
+--------------------------------------------------------
+
+This section summarizes the test cases implemented in the AppEngineRPC component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - AppEngineRPCTest.cpp
+     - 8
+     - This test suite validates the ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID and ENGAPIDvbSimClearBroadcasterNetworkTuneTimer functions from the AppEngine RPC Client module, covering NULL pointer handling, IPC serialization, server communication, success scenarios, boundary conditions, error handling, and timer management functionality.
+
+**Total AppEngineRPC Component Test Cases: 8**
+
 .. _appengserver_component_l1_testcases_summary:
 
 AppEngServer Component L1 Test cases Summary
@@ -94,10 +116,10 @@ This section summarizes the test cases implemented in the AppEngServer component
      - Test Case Count
      - Test Cases File Summary
    * - dvbsimserverTest.cpp
-     - 6
-     - This test suite validates the ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub function, covering positive test scenarios with valid inputs, negative scenarios with API errors and serialization failures, boundary conditions with zero and maximum group IDs, and edge cases with allocation failures.
+     - 9
+     - This test suite validates the ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub and ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub functions, covering positive test scenarios with valid inputs, negative scenarios with API errors and serialization failures, boundary conditions with zero and maximum group IDs, edge cases with allocation failures and NULL message pointers, and broadcaster network tune timer clearing functionality.
 
-**Total AppEngServer Component Test Cases: 6**
+**Total AppEngServer Component Test Cases: 9**
 
 .. _core_4_0_component_l1_testcases_summary:
 

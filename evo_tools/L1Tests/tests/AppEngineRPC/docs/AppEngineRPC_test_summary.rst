@@ -18,9 +18,10 @@ The test suite for the AppEngine RPC Client module validates:
 * **NULL Pointer Handling:** Ensures correct behavior when invalid parameters are passed.
 * **IPC Serialization:** Verifies proper handling of serialization failures.
 * **Server Communication:** Checks robustness against server communication failures.
-* **Success Scenarios:** Validates successful VOD service group ID retrieval.
+* **Success Scenarios:** Validates successful VOD service group ID retrieval and timer clearing.
 * **Boundary Conditions:** Tests minimum and maximum boundary values.
 * **Error Handling:** Confirms proper error handling and cleanup in failure scenarios.
+* **Timer Management:** Validates broadcaster network tune timer clearing functionality.
 
 Test Case Details
 -----------------
@@ -57,15 +58,30 @@ Test Case Details
      - ``ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_BoundaryMaxValueTestPositive``
      - group_id_ref.group_id set to maximum value (UINT32_MAX).
      - Returns OK, handles maximum boundary correctly.
+   * - 7
+     - ``ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_SuccessTestPositive``
+     - All IPC operations succeed for clearing broadcaster network tune timer.
+     - Function completes successfully, all mocks called correctly.
+   * - 8
+     - ``ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_SendFailureTestNegative``
+     - APPENGRPCCLIENT_SendMsgToServer returns ERROR when clearing timer.
+     - Function handles error gracefully, message cleanup performed.
 
 Summary
 -------
 
-**Total Test Cases:** 6
+**Total Test Cases:** 8
 
-This test suite provides comprehensive coverage for the ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID function, including:
+This test suite provides comprehensive coverage for the AppEngine RPC Client module functions:
 
-* 3 negative test cases covering NULL pointers, serialization failures, and server communication errors
-* 3 positive test cases covering successful operation and boundary value testing (minimum and maximum)
+* **ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID:**
+  
+  * 3 negative test cases covering NULL pointers, serialization failures, and server communication errors
+  * 3 positive test cases covering successful operation and boundary value testing (minimum and maximum)
+
+* **ENGAPIDvbSimClearBroadcasterNetworkTuneTimer:**
+  
+  * 1 positive test case for successful timer clearing
+  * 1 negative test case for server communication failure
 
 All tests validate proper IPC message lifecycle management, error handling, and resource cleanup.

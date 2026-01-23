@@ -12,11 +12,15 @@ Component Under Test
 Test Suite Overview
 -------------------
 
-This test suite provides comprehensive unit testing for the 
-``ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub`` function from the 
-DVB SIM server module. The function acts as an IPC stub that handles 
-deserialization of input parameters, calls the underlying DVB SIM API, and 
-serializes the results for transmission back to the client.
+This test suite provides comprehensive unit testing for the DVB SIM server 
+stub functions from the DVB SIM server module. The functions act as IPC stubs 
+that handle deserialization of input parameters, call the underlying DVB SIM 
+APIs, and serialize the results for transmission back to the client.
+
+The test suite covers:
+
+* ``ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub`` - Retrieves VOD service group ID
+* ``ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub`` - Clears broadcaster network tune timer
 
 Purpose
 -------
@@ -27,12 +31,13 @@ The primary objectives of this test suite are to:
 * Validate proper error handling when the underlying API returns error status
 * Test serialization failure scenarios
 * Ensure boundary conditions are handled correctly (zero and maximum values)
-* Validate edge cases such as allocation failures
+* Validate edge cases such as allocation failures and NULL message pointers
+* Confirm broadcaster network tune timer clearing functionality
 
 Test Cases Summary
 ------------------
 
-The test suite includes **6 test cases** covering various scenarios:
+The test suite includes **9 test cases** covering various scenarios:
 
 .. table::
    :widths: 10 40 30 15 15
@@ -74,34 +79,50 @@ The test suite includes **6 test cases** covering various scenarios:
    |       | Negative                                   | case when message allocation   | allocation       |               |
    |       |                                            | fails                          | failure handled  |               |
    +-------+--------------------------------------------+--------------------------------+------------------+---------------+
+   | 7     | ENGAPIDvbSimClearBroadcasterNetworkTune    | Valid inputs with successful   | SERIALIZE_OK     | Standard      |
+   |       | Timer_Stub_SuccessTestPositive             | operation. Tests normal timer  | returned, timer  | (Positive)    |
+   |       |                                            | clearing path                  | cleared          |               |
+   +-------+--------------------------------------------+--------------------------------+------------------+---------------+
+   | 8     | ENGAPIDvbSimClearBroadcasterNetworkTune    | APPENGRPC_FillReturnStatus     | SERIALIZE_       | Standard      |
+   |       | Timer_Stub_FillReturnStatusFailsTest       | returns SERIALIZE_FAILURE.     | FAILURE          | (Negative)    |
+   |       | Negative                                   | Tests return status fill error | returned         |               |
+   +-------+--------------------------------------------+--------------------------------+------------------+---------------+
+   | 9     | ENGAPIDvbSimClearBroadcasterNetworkTune    | Message pointer is NULL. Tests | Function handles | Standard      |
+   |       | Timer_Stub_NullMessageTestNegative         | edge case with NULL message    | gracefully       | (Negative)    |
+   +-------+--------------------------------------------+--------------------------------+------------------+---------------+
 
-**Total Test Cases: 6**
+**Total Test Cases: 9**
 
 Test Coverage Summary
 ---------------------
 
 The test suite provides comprehensive coverage of:
 
-**Positive Scenarios (3 test cases):**
+**Positive Scenarios (4 test cases):**
 
-* Normal operation with valid inputs
+* Normal operation with valid inputs for VOD service group ID retrieval
 * Boundary condition: zero group_id
 * Boundary condition: maximum group_id (0xFFFFFFFF)
+* Successful broadcaster network tune timer clearing
 
-**Negative Scenarios (3 test cases):**
+**Negative Scenarios (5 test cases):**
 
 * API error handling
 * Serialization failure handling
 * Message allocation failure handling
+* Return status fill failure for timer clearing
+* NULL message pointer handling
 
 **Key Functions Mocked:**
 
 * ``ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID`` - Core DVB SIM API
+* ``ENGAPIDvbSimClearBroadcasterNetworkTuneTimer`` - Timer clearing API
 * ``IPCUtil_AllocateMessage`` - IPC message allocation
 * ``IPCUtil_SerializeUint32`` - Integer serialization
 * ``IPCUtil_SerializeData`` - Data serialization
 * ``IPCUtil_DeSerializeData`` - Data deserialization
 * ``IPCUtil_FreeMessage`` - IPC message cleanup
+* ``APPENGRPC_FillReturnStatus`` - Return status filling
 
 Test Execution
 --------------
@@ -127,9 +148,9 @@ Test Execution
 
 .. code-block:: text
 
-   [==========] Running 6 tests from 1 test suite.
+   [==========] Running 9 tests from 1 test suite.
    [----------] Global test environment set-up.
-   [----------] 6 tests from AppEngServerTest
+   [----------] 9 tests from AppEngServerTest
    [ RUN      ] AppEngServerTest.ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub_ValidInputsTestPositive
    [       OK ] AppEngServerTest.ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub_ValidInputsTestPositive (0 ms)
    [ RUN      ] AppEngServerTest.ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub_APIReturnsErrorTestNegative
@@ -142,11 +163,17 @@ Test Execution
    [       OK ] AppEngServerTest.ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub_MaxGroupIdTestPositive (0 ms)
    [ RUN      ] AppEngServerTest.ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub_AllocationFailsTestNegative
    [       OK ] AppEngServerTest.ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub_AllocationFailsTestNegative (1 ms)
-   [----------] 6 tests from AppEngServerTest (1 ms total)
+   [ RUN      ] AppEngServerTest.ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub_SuccessTestPositive
+   [       OK ] AppEngServerTest.ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub_SuccessTestPositive (0 ms)
+   [ RUN      ] AppEngServerTest.ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub_FillReturnStatusFailsTestNegative
+   [       OK ] AppEngServerTest.ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub_FillReturnStatusFailsTestNegative (0 ms)
+   [ RUN      ] AppEngServerTest.ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub_NullMessageTestNegative
+   [       OK ] AppEngServerTest.ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub_NullMessageTestNegative (0 ms)
+   [----------] 9 tests from AppEngServerTest (1 ms total)
 
    [----------] Global test environment tear-down
-   [==========] 6 tests from 1 test suite ran. (1 ms total)
-   [  PASSED  ] 6 tests.
+   [==========] 9 tests from 1 test suite ran. (1 ms total)
+   [  PASSED  ] 9 tests.
 
 Notes
 -----
