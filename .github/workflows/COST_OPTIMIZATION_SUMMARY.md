@@ -93,13 +93,13 @@ This repository has been analyzed and optimized for GitHub Actions costs. The gr
 All scheduled workflows use **self-hosted runners** (FREE):
 
 1. **agent_create_release_tag.yml**
-   - Schedule: Daily at 11:00 PM IST (17:30 UTC)
+   - Schedule: Daily at 12:15 AM IST (18:45 UTC)
    - Runner: CICD group (self-hosted)
    - Purpose: Creates daily release tags
    - Cost: $0
 
 2. **agent_release_tag_report.yml**
-   - Schedule: Daily at 11:15 PM IST (17:45 UTC)
+   - Schedule: Daily at 12:30 AM IST (19:00 UTC)
    - Runner: CICD group + EngIT (self-hosted)
    - Purpose: Comprehensive daily testing, analysis, and reporting
    - Includes: L3 tests, CodeQL, PR analysis, failure analysis

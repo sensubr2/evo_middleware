@@ -4,8 +4,8 @@
 
 The daily release tagging and reporting system is split into two independent workflows:
 
-1. **Agent Create Release Tag** - Creates the daily release tag at 11:00 PM IST
-2. **Agent evo_mw release** - Runs all tests and generates consolidated report at 11:15 PM IST
+1. **Agent Create Release Tag** - Creates the daily release tag at 12:15 AM IST
+2. **Agent evo_mw release** - Runs all tests and generates consolidated report at 12:30 AM IST
 
 This separation with a 15-minute gap ensures the tag is created before the release workflow runs, guaranteeing consistency across all tests and analyses.
 
@@ -15,7 +15,7 @@ This separation with a 15-minute gap ensures the tag is created before the relea
 
 **Purpose:** Create daily release tag for nightly test runs
 
-- **Schedule:** 11:00 PM IST (17:30 UTC) daily
+- **Schedule:** 12:15 AM IST (18:45 UTC) daily
 - **Workflow File:** `.github/workflows/agent_create_release_tag.yml`
 - **Duration:** ~1 minute
 - **Outputs:** Creates `daily-YYYY-MM-DD` tag
@@ -31,7 +31,7 @@ This separation with a 15-minute gap ensures the tag is created before the relea
 
 **Purpose:** Run all tests and analyses using the release tag, send consolidated report
 
-- **Schedule:** 11:15 PM IST (17:45 UTC) daily
+- **Schedule:** 12:30 AM IST (19:00 UTC) daily
 - **Workflow File:** `.github/workflows/agent_release_tag_report.yml`
 - **Duration:** ~2-3 hours (includes L3 tests, CodeQL analysis, and reporting)
 - **Outputs:** Consolidated HTML report via email
@@ -53,14 +53,14 @@ This separation with a 15-minute gap ensures the tag is created before the relea
 
 ```
 ┌─────────────────────────────────────┐
-│  11:00 PM IST (17:30 UTC)           │
+│  12:15 AM IST (18:45 UTC)           │
 │  🏷️  Agent Create Release Tag       │
 │     Creates: daily-YYYY-MM-DD       │
 └───────────┬─────────────────────────┘
             │
             ▼
 ┌─────────────────────────────────────┐
-│  11:15 PM IST (17:45 UTC)           │
+│  12:30 AM IST (19:00 UTC)           │
 │  🚀 Agent evo_mw release            │
 │     Uses: daily-YYYY-MM-DD tag      │
 │     Runs: L3 tests, CodeQL, PR      │
@@ -278,14 +278,14 @@ The consolidated email report includes:
 ```
 ┌─────────────────────────────────────┐
 │  Scheduled Trigger                  │
-│  (11:00 PM IST Daily)               │
+│  (12:15 AM IST Daily)               │
 └───────────┬─────────────────────────┘
             │
             ▼
 ┌─────────────────────────────────────┐
 │  Agent Create Release Tag           │
 │  Creates: daily-YYYY-MM-DD          │
-│  (11:00 PM IST / 17:30 UTC)         │
+│  (12:15 AM IST / 18:45 UTC)         │
 └───────────┬─────────────────────────┘
             │
             │ [15 minute delay]
@@ -293,13 +293,13 @@ The consolidated email report includes:
             ▼
 ┌─────────────────────────────────────┐
 │  Scheduled Trigger                  │
-│  (11:15 PM IST Daily)               │
+│  (12:30 AM IST Daily)               │
 └───────────┬─────────────────────────┘
             │
             ▼
 ┌─────────────────────────────────────┐
 │  Agent evo_mw release               │
-│  (11:15 PM IST / 17:45 UTC)         │
+│  (12:30 AM IST / 19:00 UTC)         │
 │  Uses: daily-YYYY-MM-DD tag         │
 └───────────┬─────────────────────────┘
             │
@@ -337,9 +337,9 @@ The consolidated email report includes:
 ## Key Improvements in Current Design
 
 ### What Changed:
-1. **Workflow Consolidation:** All tests and analyses now run in a single workflow at 11:15 PM IST
-   - "Agent Create Release Tag" - Tag creation only (11:00 PM IST)
-   - "Agent evo_mw release" - All tests, analyses, and reporting (11:15 PM IST)
+1. **Workflow Consolidation:** All tests and analyses now run in a single workflow at 12:30 AM IST
+   - "Agent Create Release Tag" - Tag creation only (12:15 AM IST)
+   - "Agent evo_mw release" - All tests, analyses, and reporting (12:30 AM IST)
 2. **Consistent Code Version:** All jobs use the same release tag for checkout
 3. **15-Minute Gap:** Ensures tag is created before workflow starts
 4. **Manual Re-trigger:** Can specify previous tags to re-run analyses
@@ -347,7 +347,7 @@ The consolidated email report includes:
 6. **Integrated Testing:** L3 tests, CodeQL, PR analysis all run together
 
 ### What Stayed the Same:
-1. **Tag Creation Time:** Still 11:00 PM IST (17:30 UTC)
+1. **Tag Creation Time:** Still 12:15 AM IST (18:45 UTC)
 2. **Tag Format:** Still `daily-YYYY-MM-DD`
 3. **Email Recipient:** Still latramai@synamedia.com
 4. **Report Content:** All original sections preserved
@@ -440,14 +440,14 @@ The consolidated email report includes:
 Edit in `agent_create_release_tag.yml`:
 ```yaml
 schedule:
-  - cron: '30 17 * * *'  # 11:00 PM IST = 17:30 UTC
+  - cron: '45 18 * * *'  # 12:15 AM IST = 18:45 UTC
 ```
 
 #### Change Report Generation Time
 Edit in `agent_release_tag_report.yml`:
 ```yaml
 schedule:
-  - cron: '45 17 * * *'  # 11:15 PM IST = 17:45 UTC
+  - cron: '0 19 * * *'  # 12:30 AM IST = 19:00 UTC
 ```
 
 ### Updating Email Recipients
@@ -472,8 +472,8 @@ Report sections can be modified in the `create_report` step:
 
 ## Related Workflows
 
-- **agent_create_release_tag.yml:** Creates daily release tag (runs at 11:00 PM IST)
-- **agent_release_tag_report.yml:** Runs all tests and generates consolidated report (runs at 11:15 PM IST)
+- **agent_create_release_tag.yml:** Creates daily release tag (runs at 12:15 AM IST)
+- **agent_release_tag_report.yml:** Runs all tests and generates consolidated report (runs at 12:30 AM IST)
   - Integrates: L3 tests, CodeQL analysis, PR analysis, L3 failure analysis, reporting
 
 ## Best Practices

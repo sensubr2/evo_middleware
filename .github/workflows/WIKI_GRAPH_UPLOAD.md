@@ -256,7 +256,7 @@ To embed graphs in a wiki page:
 ## Workflow Behavior
 
 ### Scheduled Runs
-- **Time**: 11:15 PM IST (17:45 UTC) daily
+- **Time**: 12:30 AM IST (19:00 UTC) daily
 - **Trigger**: Automatic after daily release tag creation
 - **Wiki Upload**: Enabled (always runs)
 

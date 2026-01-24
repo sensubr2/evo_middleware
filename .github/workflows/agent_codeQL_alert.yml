@@ -2,15 +2,15 @@ name: Agent CodeQL alert
 
 # This workflow performs CodeQL security analysis on the codebase.
 # Uses the same query configuration as codeql_checker tool in agent mode for consistency.
-# Runs nightly at 11:15 PM IST (17:45 UTC) on the daily release tag for complete source code analysis.
+# Runs nightly at 12:30 AM IST (19:00 UTC) on the daily release tag for complete source code analysis.
 # Can be triggered manually via workflow_dispatch (always runs regardless of recent code changes).
 # Generates a comprehensive alert report organized by severity.
 # Estimated total runtime: 20-30 minutes (Build: 10-15 min, CodeQL Analysis: 8-12 min, Report: 1-2 min)
 
 on:
   schedule:
-    # Run nightly at 11:15 PM IST (17:45 UTC) - 15 minutes after daily release tag creation
-    - cron: '45 17 * * *'
+    # Run nightly at 12:30 AM IST (19:00 UTC) - 15 minutes after daily release tag creation
+    - cron: '0 19 * * *'
   workflow_dispatch:  # Allow manual triggering
     inputs:
       release_tag:

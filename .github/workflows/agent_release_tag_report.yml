@@ -15,8 +15,8 @@ name: Agent evo_mw release
 # .github/workflows/RELEASE_TAG_AGENT_FLOW.md
 #
 # Workflow Schedule (IST):
-# - 11:00 PM: Agent Create Release Tag creates daily release tag
-# - 11:15 PM: Agent evo_mw release runs all tests and analysis using the tag, sends consolidated report
+# - 12:15 AM: Agent Create Release Tag creates daily release tag
+# - 12:30 AM: Agent evo_mw release runs all tests and analysis using the tag, sends consolidated report
 #
 # Dependencies:
 # - secrets.GEN_PAT: GitHub PAT with repo and workflow permissions
@@ -30,9 +30,9 @@ concurrency:
 
 on:
   schedule:
-    # Generate report at 11:15 PM IST (17:45 UTC) - daily run
+    # Generate report at 12:30 AM IST (19:00 UTC) - daily run
     # Runs 15 minutes after tag creation to ensure tag exists
-    - cron: '45 17 * * *'
+    - cron: '0 19 * * *'
   workflow_dispatch:
     inputs:
       tag_name:
@@ -1450,7 +1450,7 @@ jobs:
               <h2 style="margin-top: 0;">📊 Workflow Execution Flow</h2>
               <div style="text-align: center; padding: 15px;">
                 <div style="margin: 10px 0;">
-                  <span class="workflow-box box-tag">Agent evo_mw release (11:15 PM IST)</span>
+                  <span class="workflow-box box-tag">Agent evo_mw release (12:30 AM IST)</span>
                 </div>
                 <div style="margin: 20px 0;">
                   <span class="arrow">↓</span>

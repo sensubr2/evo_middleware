@@ -5,10 +5,10 @@ name: Agent PR Analysis
 # 
 # NOTE: Scheduled runs are DISABLED as PR analysis is now integrated into
 # the "Agent evo_mw release" workflow (agent_release_tag_report.yml) which
-# runs at 12:00 AM IST (18:30 UTC) daily and includes PR analysis.
+# runs at 12:30 AM IST (19:00 UTC) daily and includes PR analysis.
 # This avoids duplicate nightly runs.
 #
-# Schedule (DISABLED - previously at 11:00 PM IST = 17:30 UTC):
+# Schedule (DISABLED - previously at 12:15 AM IST = 18:45 UTC):
 # - Daily: 1day analysis
 # - Weekly (Sundays): 1week analysis
 # - Monthly (last day of month): 1month analysis
@@ -31,8 +31,8 @@ name: Agent PR Analysis
 on:
   # Scheduled runs disabled - PR analysis now integrated into agent_release_tag_report.yml
   # schedule:
-  #   # Daily at 11PM IST (17:30 UTC) - runs every day for 1day analysis
-  #   - cron: '30 17 * * *'
+  #   # Daily at 12:15 AM IST (18:45 UTC) - runs every day for 1day analysis
+  #   - cron: '45 18 * * *'
   workflow_dispatch:
     inputs:
       period:

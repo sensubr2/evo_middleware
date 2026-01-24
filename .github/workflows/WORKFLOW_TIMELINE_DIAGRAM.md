@@ -8,7 +8,7 @@ This diagram shows the execution flow of all automated agents running overnight,
 │                         (IST / UTC Times)                              │
 └────────────────────────────────────────────────────────────────────────┘
 
-  11:00 PM IST (17:30 UTC)
+  12:15 AM IST (18:45 UTC)
        │
        ├──► 🏷️  AGENT CREATE RELEASE TAG
        │        ├─ Creates: daily-YYYY-MM-DD
@@ -80,7 +80,7 @@ This diagram shows the execution flow of all automated agents running overnight,
 │                        WORKFLOW DEPENDENCIES                           │
 └────────────────────────────────────────────────────────────────────────┘
 
-  Agent Create Release Tag (11:00 PM)
+  Agent Create Release Tag (12:15 AM)
          │
          │ Creates tag
          ▼
@@ -110,13 +110,13 @@ This diagram shows the execution flow of all automated agents running overnight,
 └────────────────────────────────────────────────────────────────────────┘
 
 BEFORE (Single Workflow):
-  • Start: 11:00 PM IST
+  • Start: 12:15 AM IST
   • Create tag + wait for all agents (8+ hours)
   • Report sent: ~7:00 AM IST (variable)
   • Total duration: 8+ hours
 
 AFTER (Split Workflows):
-  • Agent Create Release Tag: 11:00 PM IST (~1 min)
+  • Agent Create Release Tag: 12:15 AM IST (~1 min)
   • Agent evo_mw release: 6:00 AM IST (~5-10 min)
   • No waiting - workflows run independently
   • Predictable report delivery at 6:00 AM IST

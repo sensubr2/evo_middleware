@@ -187,7 +187,7 @@ python3 ../.github/scripts/update_wiki_page.py "$REPORT_DATE" "${{ github.run_id
 
 ### Automatic (Scheduled Runs)
 
-**When**: Every day at 11:15 PM IST (17:45 UTC)
+**When**: Every day at 12:30 AM IST (19:00 UTC)
 **What happens**:
 1. L3 tests run and generate test_enablement_stats.json
 2. Wiki is automatically updated with:

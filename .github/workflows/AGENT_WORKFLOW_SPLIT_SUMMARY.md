@@ -10,9 +10,9 @@ The daily release tag and reporting workflow has been split into two independent
 
 **File:** `.github/workflows/agent_create_release_tag.yml`
 
-**Purpose:** Create the daily release tag at 11:00 PM IST
+**Purpose:** Create the daily release tag at 12:15 AM IST
 
-**Schedule:** Daily at 11:00 PM IST (17:30 UTC)
+**Schedule:** Daily at 12:15 AM IST (18:45 UTC)
 
 **Duration:** ~1 minute
 
@@ -41,14 +41,14 @@ The daily release tag and reporting workflow has been split into two independent
 **Key Changes:**
 - **Removed:** Tag creation job
 - **Removed:** 8-hour wait logic and polling
-- **Changed:** Schedule from 11:00 PM to 6:00 AM IST
+- **Changed:** Schedule from 12:15 AM to 6:00 AM IST
 - **Added:** Flow diagram of agent execution timeline
 - **Added:** Executive summary with highlights and recommendations
 - **Simplified:** Workflow runs when agents are already complete
 
 **New Report Sections:**
 1. **Agent Workflow Flow Diagram** - Visual timeline showing:
-   - 11:00 PM IST: Agent Create Release Tag
+   - 12:15 AM IST: Agent Create Release Tag
    - 11:30 PM IST: L3_DailyRun
    - 3:00 AM IST: agent_doc_generation
    - 3:30 AM IST: agent_codeQL_alert
@@ -77,8 +77,8 @@ The daily release tag and reporting workflow has been split into two independent
 
 ### Before (Single Workflow)
 ```
-11:00 PM IST - Start workflow
-11:00 PM IST - Create tag
+12:15 AM IST - Start workflow
+12:15 AM IST - Create tag
 11:30 PM IST - L3_DailyRun starts (automatic)
 [Wait until 5:00 AM IST]
 [Poll for 8 hours max]
@@ -88,7 +88,7 @@ Total duration: ~8 hours
 
 ### After (Split Workflows)
 ```
-11:00 PM IST - Agent Create Release Tag (~1 min)
+12:15 AM IST - Agent Create Release Tag (~1 min)
 11:30 PM IST - L3_DailyRun starts (automatic)
 [Overnight processing]
 6:00 AM IST - Agent evo_mw release (~5-10 min)
@@ -137,7 +137,7 @@ Total wait eliminated: Workflows run independently
 
 - [x] YAML syntax validated
 - [x] Workflow structure verified
-- [x] Schedules confirmed (11:00 PM and 6:00 AM IST)
+- [x] Schedules confirmed (12:15 AM and 6:00 AM IST)
 - [x] Flow diagram included
 - [x] Executive summary included
 - [x] Documentation updated
