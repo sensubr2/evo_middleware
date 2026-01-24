@@ -703,7 +703,6 @@ jobs:
           import sys
           import io
           import json
-          import tempfile
           import subprocess
           from collections import defaultdict
 
@@ -991,36 +990,27 @@ jobs:
                   stats = generate_summary_stats(combined_df)
                   
                   # Save stats to JSON file for consolidate_reports.py to use
-                  # Write to temporary file first
-                  temp_stats_file = tempfile.NamedTemporaryFile(mode='w', delete=False, suffix='.json')
+                  # Write directly using sudo -u evogen to avoid permission issues
+                  stats_file = os.path.join(os.environ['NFS_PATH'], "summaries", "test_enablement_stats.json")
+                  stats_dir = os.path.dirname(stats_file)
+                  
+                  # Create NFS directory with proper permissions
                   try:
-                      json.dump(stats, temp_stats_file, indent=2)
-                      temp_stats_file.close()
-                      
-                      # Use sudo to copy to NFS with proper permissions
-                      stats_file = os.path.join(os.environ['NFS_PATH'], "summaries", "test_enablement_stats.json")
-                      stats_dir = os.path.dirname(stats_file)
-                      
-                      # Create NFS directory with proper permissions
-                      try:
-                          subprocess.run(['sudo', '-u', 'evogen', 'mkdir', '-p', stats_dir], 
-                                        capture_output=True, text=True, check=True)
-                      except subprocess.CalledProcessError as e:
-                          print(f"Error creating NFS directory {stats_dir}: {e.stderr or str(e)}", file=sys.stderr)
-                          raise
-                      
-                      # Copy file to NFS with proper permissions
-                      try:
-                          subprocess.run(['sudo', '-u', 'evogen', 'cp', temp_stats_file.name, stats_file], 
-                                        capture_output=True, text=True, check=True)
-                          print(f"Saved test enablement stats to {stats_file}")
-                      except subprocess.CalledProcessError as e:
-                          print(f"Error copying file to NFS {stats_file}: {e.stderr or str(e)}", file=sys.stderr)
-                          raise
-                  finally:
-                      # Clean up temporary file
-                      if os.path.exists(temp_stats_file.name):
-                          os.unlink(temp_stats_file.name)
+                      subprocess.run(['sudo', '-u', 'evogen', 'mkdir', '-p', stats_dir], 
+                                    capture_output=True, text=True, check=True)
+                  except subprocess.CalledProcessError as e:
+                      print(f"Error creating NFS directory {stats_dir}: {e.stderr or str(e)}", file=sys.stderr)
+                      raise
+                  
+                  # Write JSON content directly using tee to avoid temp file permission issues
+                  try:
+                      json_content = json.dumps(stats, indent=2)
+                      proc = subprocess.run(['sudo', '-u', 'evogen', 'tee', stats_file], 
+                                          input=json_content, capture_output=True, text=True, check=True)
+                      print(f"Saved test enablement stats to {stats_file}")
+                  except subprocess.CalledProcessError as e:
+                      print(f"Error writing file to NFS {stats_file}: {e.stderr or str(e)}", file=sys.stderr)
+                      raise
                   
                   # Write enhanced summary
                   with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary_file:
