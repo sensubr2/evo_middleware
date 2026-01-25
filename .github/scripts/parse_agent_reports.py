@@ -191,6 +191,104 @@ def parse_doc_verification_report():
     except Exception as e:
         return f'<p>Error parsing documentation report: {str(e)}</p>'
 
+def parse_l1_summary():
+    """Extract L1 test summary from artifacts"""
+    l1_files = list(Path('agent_reports/l1_summary').glob('**/*.md'))
+    
+    if not l1_files:
+        return '<p>No L1 test results found in artifacts.</p>'
+    
+    try:
+        report_file = max(l1_files, key=os.path.getmtime)
+        with open(report_file, 'r') as f:
+            content = f.read()
+        
+        # Extract the table from the markdown summary
+        # Convert markdown table to HTML
+        html = '<div class="test-summary">\n'
+        
+        # Look for the component table
+        table_match = re.search(r'\| Component \| Passed \| Failed \| Skipped \| Total LoC \| Lines Covered \| Coverage % \|(.+?)(?=\n\n|$)', content, re.DOTALL)
+        if table_match:
+            html += '<table>\n'
+            html += '<thead>\n'
+            html += '<tr><th>Component</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Total LoC</th><th>Lines Covered</th><th>Coverage %</th></tr>\n'
+            html += '</thead>\n<tbody>\n'
+            
+            # Parse table rows
+            rows = table_match.group(1).strip().split('\n')
+            for row in rows:
+                if '|' in row and not row.strip().startswith('|---'):
+                    cells = [cell.strip() for cell in row.split('|')[1:-1]]
+                    if len(cells) >= 7:
+                        # Check if this is the Total row
+                        if '**Total**' in cells[0] or '**' in cells[0]:
+                            html += '<tr style="font-weight: bold; background-color: #f0f0f0;">\n'
+                            cells = [cell.replace('**', '') for cell in cells]
+                        else:
+                            html += '<tr>\n'
+                        for cell in cells:
+                            html += f'<td>{cell}</td>'
+                        html += '</tr>\n'
+            
+            html += '</tbody>\n</table>\n'
+        else:
+            html += '<p>L1 tests executed. Check workflow artifacts for detailed results.</p>\n'
+        
+        html += '</div>\n'
+        return html
+    except Exception as e:
+        return f'<p>Error parsing L1 summary: {str(e)}</p>'
+
+def parse_l2_summary():
+    """Extract L2 test summary from artifacts"""
+    l2_files = list(Path('agent_reports/l2_summary').glob('**/*.md'))
+    
+    if not l2_files:
+        return '<p>No L2 test results found in artifacts.</p>'
+    
+    try:
+        report_file = max(l2_files, key=os.path.getmtime)
+        with open(report_file, 'r') as f:
+            content = f.read()
+        
+        # Extract the table from the markdown summary
+        # Convert markdown table to HTML
+        html = '<div class="test-summary">\n'
+        
+        # Look for the component table
+        table_match = re.search(r'\| Component \| Passed \| Failed \| Skipped \| Total \| Total Lines \| Covered Lines \| Coverage % \| Status \|(.+?)(?=\n\n|$)', content, re.DOTALL)
+        if table_match:
+            html += '<table>\n'
+            html += '<thead>\n'
+            html += '<tr><th>Component</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Total</th><th>Total Lines</th><th>Covered Lines</th><th>Coverage %</th><th>Status</th></tr>\n'
+            html += '</thead>\n<tbody>\n'
+            
+            # Parse table rows
+            rows = table_match.group(1).strip().split('\n')
+            for row in rows:
+                if '|' in row and not row.strip().startswith('|---'):
+                    cells = [cell.strip() for cell in row.split('|')[1:-1]]
+                    if len(cells) >= 9:
+                        # Check if this is the Total row
+                        if '**Total**' in cells[0] or '**' in cells[0]:
+                            html += '<tr style="font-weight: bold; background-color: #f0f0f0;">\n'
+                            cells = [cell.replace('**', '') for cell in cells]
+                        else:
+                            html += '<tr>\n'
+                        for cell in cells:
+                            html += f'<td>{cell}</td>'
+                        html += '</tr>\n'
+            
+            html += '</tbody>\n</table>\n'
+        else:
+            html += '<p>L2 tests executed. Check workflow artifacts for detailed results.</p>\n'
+        
+        html += '</div>\n'
+        return html
+    except Exception as e:
+        return f'<p>Error parsing L2 summary: {str(e)}</p>'
+
 def parse_l3_failure_report():
     """Extract key information from L3 failure analysis"""
     # Check for status file first (indicates L3 failure analysis not available)
@@ -898,6 +996,20 @@ if __name__ == '__main__':
       <h2>🔒 CodeQL Security Alerts</h2>
 ''')
     print(parse_codeql_report())
+    print('''
+    </div>
+    
+    <div class="section">
+      <h2>🧪 L1 Test Results</h2>
+''')
+    print(parse_l1_summary())
+    print('''
+    </div>
+    
+    <div class="section">
+      <h2>🧪 L2 Test Results</h2>
+''')
+    print(parse_l2_summary())
     print('''
     </div>
     

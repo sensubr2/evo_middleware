@@ -638,6 +638,50 @@ def parse_doc_generation_summary():
     except Exception as e:
         return "Documentation verification and generation completed\n\n"
 
+def parse_l1_summary_markdown():
+    """Extract L1 test summary as Markdown"""
+    l1_files = list(Path('agent_reports/l1_summary').glob('**/*.md'))
+    
+    if not l1_files:
+        return "No L1 test results found in artifacts.\n\n"
+    
+    try:
+        report_file = max(l1_files, key=os.path.getmtime)
+        with open(report_file, 'r') as f:
+            content = f.read()
+        
+        # Extract the table from the summary
+        # Look for the component table
+        table_match = re.search(r'(### 📊 L1 Test Summary.*?)(?=###|$)', content, re.DOTALL)
+        if table_match:
+            return table_match.group(1) + "\n"
+        
+        return "L1 tests executed. Check workflow artifacts for detailed results.\n\n"
+    except Exception as e:
+        return f"Error parsing L1 summary: {str(e)}\n\n"
+
+def parse_l2_summary_markdown():
+    """Extract L2 test summary as Markdown"""
+    l2_files = list(Path('agent_reports/l2_summary').glob('**/*.md'))
+    
+    if not l2_files:
+        return "No L2 test results found in artifacts.\n\n"
+    
+    try:
+        report_file = max(l2_files, key=os.path.getmtime)
+        with open(report_file, 'r') as f:
+            content = f.read()
+        
+        # Extract the table from the summary
+        # Look for the component table
+        table_match = re.search(r'(### 📊 L2 Test Summary.*?)(?=###|$)', content, re.DOTALL)
+        if table_match:
+            return table_match.group(1) + "\n"
+        
+        return "L2 tests executed. Check workflow artifacts for detailed results.\n\n"
+    except Exception as e:
+        return f"Error parsing L2 summary: {str(e)}\n\n"
+
 if __name__ == '__main__':
     import sys
     
@@ -656,6 +700,14 @@ if __name__ == '__main__':
     print(f"**Release Tag:** {tag_name}\n")
     print(f"**Date:** {datetime.now().strftime('%Y-%m-%d')}\n")
     print("\n---\n")
+    
+    # Display L1 Test Summary
+    print("## 🧪 L1 Test Results\n")
+    print(parse_l1_summary_markdown())
+    
+    # Display L2 Test Summary
+    print("## 🧪 L2 Test Results\n")
+    print(parse_l2_summary_markdown())
     
     # Note: L3 sections removed as they are displayed in separate jobs
     # - L3 Failure Analysis (6-Day Trend) - displayed in l3_failure_analysis job

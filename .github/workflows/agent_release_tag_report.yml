@@ -40,7 +40,7 @@ on:
         required: false
         type: string
       l3_test_run:
-        description: 'L3 test run - Set to true to run L3 tests, PR analysis, and CodeQL checks. By default, these are skipped for manual triggers to save time.'
+        description: 'Test run - Set to true to run L1, L2, L3 tests, PR analysis, and CodeQL checks. By default, these are skipped for manual triggers to save time.'
         required: false
         type: boolean
         default: false
@@ -525,6 +525,34 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
+
+  # L1 Test Run
+  L1_test_run:
+    name: L1 Tests
+    needs: [collect_workflow_info]
+    # Run if tag collection succeeds AND (scheduled run OR manual run with test run flag set to true)
+    if: |
+      needs.collect_workflow_info.result == 'success' && 
+      (github.event_name == 'schedule' || inputs.l3_test_run == true)
+    permissions: {}
+    uses: ./.github/workflows/L1.yml
+    with:
+      commit_sha: ${{ needs.collect_workflow_info.outputs.tag_name }}
+    secrets: inherit
+
+  # L2 Test Run
+  L2_test_run:
+    name: L2 Tests
+    needs: [collect_workflow_info]
+    # Run if tag collection succeeds AND (scheduled run OR manual run with test run flag set to true)
+    if: |
+      needs.collect_workflow_info.result == 'success' && 
+      (github.event_name == 'schedule' || inputs.l3_test_run == true)
+    permissions: {}
+    uses: ./.github/workflows/L2.yml
+    with:
+      commit_sha: ${{ needs.collect_workflow_info.outputs.tag_name }}
+    secrets: inherit
 
   # L3 Daily Run - Integrated from L3_DailyRun.yml
   L3_Tataplay:
@@ -1021,6 +1049,258 @@ jobs:
         env:
           NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
 
+  # L1 Test Summary
+  l1_test_summary:
+    name: Generate L1 Test Summary
+    needs: [collect_workflow_info, L1_test_run]
+    runs-on:
+      group: CICD
+    timeout-minutes: 10  # Summary generation should be quick
+    # Use always() here so summary can run even if L1 job fails
+    if: always() && needs.collect_workflow_info.result == 'success'
+    permissions:
+      contents: read
+    
+    env:
+      PYTHONDONTWRITEBYTECODE: 1  # Prevent Python from creating .pyc files to avoid permission issues during cleanup
+    
+    steps:
+      - name: Checkout code to access scripts
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+        with:
+          ref: ${{ needs.collect_workflow_info.outputs.tag_name }}
+      
+      - name: Download L1 Test Results
+        uses: actions/download-artifact@c850b930e6ba138125429b7e5c93fc707a7f8427  # v4.1.4
+        with:
+          pattern: test-and-coverage-reports-*
+          path: l1_artifacts
+          merge-multiple: true
+        continue-on-error: true
+      
+      - name: Generate L1 Summary Table
+        run: |
+          echo "### 📊 L1 Test Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          ARTIFACT_DIR="l1_artifacts/artifacts"
+          COVERAGE_CSV="l1_artifacts/code/evo_middleware/evo_tools/L1Tests/utils/Consolidated_Final.csv"
+          
+          # Find XML files using find command
+          xml_files=$(find "$ARTIFACT_DIR" -name "*.xml" 2>/dev/null || echo "")
+          
+          if [ -z "$xml_files" ]; then
+            echo "No L1 test results found in artifacts." >> $GITHUB_STEP_SUMMARY
+            echo "| Status | Message |" >> $GITHUB_STEP_SUMMARY
+            echo "|--------|---------|" >> $GITHUB_STEP_SUMMARY
+            echo "| ⚠️ | L1 tests may have been skipped or failed to upload artifacts |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| Component | Passed | Failed | Skipped | Total LoC | Lines Covered | Coverage % |" >> $GITHUB_STEP_SUMMARY
+            echo "|-----------|--------|--------|---------|-----------|---------------|------------|" >> $GITHUB_STEP_SUMMARY
+            
+            total_passed=0
+            total_failed=0
+            total_skipped=0
+            total_loc_sum=0
+            total_lines_covered_sum=0
+            
+            for xml_file in $xml_files; do
+              component=$(basename "$xml_file" .xml)
+              passed=$(grep -c '<testcase' "$xml_file" 2>/dev/null || echo "0")
+              failed=$(grep -c '<failure' "$xml_file" 2>/dev/null || echo "0")
+              skipped=$(grep -c '<skipped' "$xml_file" 2>/dev/null || echo "0")
+              
+              total_passed=$((total_passed + passed))
+              total_failed=$((total_failed + failed))
+              total_skipped=$((total_skipped + skipped))
+              
+              lines_covered="N/A"
+              coverage_pct="N/A"
+              total_loc="N/A"
+              
+              if [[ -f "$COVERAGE_CSV" ]]; then
+                match_line=$(awk -F',' -v comp_lc="$(echo "$component" | tr '[:upper:]' '[:lower:]')" 'NR > 1 && tolower($1) == comp_lc {print $0}' "$COVERAGE_CSV")
+                if [[ -n "$match_line" ]]; then
+                  total_loc=$(echo "$match_line" | awk -F',' '{print $(NF-2)}')
+                  lines_covered=$(echo "$match_line" | awk -F',' '{print $(NF-1)}')
+                  coverage_pct=$(echo "$match_line" | awk -F',' '{printf "%.2f%%", $NF}')
+                  
+                  if [[ "$total_loc" =~ ^[0-9]+$ ]]; then
+                    total_loc_sum=$((total_loc_sum + total_loc))
+                  fi
+                  if [[ "$lines_covered" =~ ^[0-9]+$ ]]; then
+                    total_lines_covered_sum=$((total_lines_covered_sum + lines_covered))
+                  fi
+                fi
+              fi
+              
+              echo "| $component | $passed | $failed | $skipped | $total_loc | $lines_covered | $coverage_pct |" >> $GITHUB_STEP_SUMMARY
+            done
+            
+            # Calculate total coverage percentage
+            if [[ $total_loc_sum -gt 0 ]]; then
+              total_coverage_pct=$(awk "BEGIN {printf \"%.2f%%\", ($total_lines_covered_sum / $total_loc_sum) * 100}")
+            else
+              total_coverage_pct="N/A"
+            fi
+            
+            echo "| **Total** | **$total_passed** | **$total_failed** | **$total_skipped** | **$total_loc_sum** | **$total_lines_covered_sum** | **$total_coverage_pct** |" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          echo "" >> $GITHUB_STEP_SUMMARY
+      
+      - name: Save L1 Summary for Report
+        run: |
+          mkdir -p l1_summary
+          cp $GITHUB_STEP_SUMMARY l1_summary/l1_summary.md 2>/dev/null || echo "No summary to save"
+      
+      - name: Upload L1 Summary as Artifact
+        uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
+        if: always()
+        with:
+          name: l1-test-summary
+          path: l1_summary/l1_summary.md
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # L2 Test Summary
+  l2_test_summary:
+    name: Generate L2 Test Summary
+    needs: [collect_workflow_info, L2_test_run]
+    runs-on:
+      group: CICD
+    timeout-minutes: 10  # Summary generation should be quick
+    # Use always() here so summary can run even if L2 job fails
+    if: always() && needs.collect_workflow_info.result == 'success'
+    permissions:
+      contents: read
+    
+    env:
+      PYTHONDONTWRITEBYTECODE: 1  # Prevent Python from creating .pyc files to avoid permission issues during cleanup
+    
+    steps:
+      - name: Checkout code to access scripts
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+        with:
+          ref: ${{ needs.collect_workflow_info.outputs.tag_name }}
+      
+      - name: Download L2 Test Results
+        uses: actions/download-artifact@c850b930e6ba138125429b7e5c93fc707a7f8427  # v4.1.4
+        with:
+          pattern: l2-*
+          path: l2_artifacts
+          merge-multiple: true
+        continue-on-error: true
+      
+      - name: Generate L2 Summary Table
+        run: |
+          echo "### 📊 L2 Test Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # L2 artifacts are in l2_artifacts/l2-test-results and l2_artifacts/l2-coverage-reports
+          ARTIFACT_DIR="l2_artifacts"
+          COVERAGE_CSV="l2_artifacts/coverage/Consolidated_Final.csv"
+          
+          # Find XML files in the artifacts directory
+          xml_files=$(find "$ARTIFACT_DIR" -name "*.xml" 2>/dev/null || echo "")
+          
+          if [ -z "$xml_files" ]; then
+            echo "No L2 test results found in artifacts." >> $GITHUB_STEP_SUMMARY
+            echo "| Status | Message |" >> $GITHUB_STEP_SUMMARY
+            echo "|--------|---------|" >> $GITHUB_STEP_SUMMARY
+            echo "| ⚠️ | L2 tests may have been skipped or failed to upload artifacts |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| Component | Passed | Failed | Skipped | Total | Total Lines | Covered Lines | Coverage % | Status |" >> $GITHUB_STEP_SUMMARY
+            echo "|-----------|--------|--------|---------|-------|-------------|---------------|------------|--------|" >> $GITHUB_STEP_SUMMARY
+            
+            total_passed=0
+            total_failed=0
+            total_skipped=0
+            total_tests=0
+            total_loc_sum=0
+            total_lines_covered_sum=0
+            
+            for xml_file in $xml_files; do
+              component=$(basename "$xml_file" .xml)
+              passed=$(grep -c '<testcase' "$xml_file" 2>/dev/null || echo "0")
+              failed=$(grep -c '<failure' "$xml_file" 2>/dev/null || echo "0")
+              skipped=$(grep -c '<skipped' "$xml_file" 2>/dev/null || echo "0")
+              total=$((passed + failed + skipped))
+              
+              total_passed=$((total_passed + passed))
+              total_failed=$((total_failed + failed))
+              total_skipped=$((total_skipped + skipped))
+              total_tests=$((total_tests + total))
+              
+              total_lines="N/A"
+              covered_lines="N/A"
+              coverage_pct="N/A"
+              
+              if [[ -f "$COVERAGE_CSV" ]]; then
+                match_line=$(awk -F',' -v comp_lc="$(echo "$component" | tr '[:upper:]' '[:lower:]')" 'NR > 1 && tolower($1) == comp_lc {print $0}' "$COVERAGE_CSV")
+                if [[ -n "$match_line" ]]; then
+                  total_lines=$(echo "$match_line" | awk -F',' '{print $3}' | tr -d ' ')
+                  covered_lines=$(echo "$match_line" | awk -F',' '{print $6}' | tr -d ' ')
+                  coverage_pct_raw=$(echo "$match_line" | awk -F',' '{print $7}' | tr -d ' ')
+                  
+                  if [[ "$coverage_pct_raw" =~ ^[0-9.]+$ ]]; then
+                    coverage_pct=$(printf "%.1f%%" "$coverage_pct_raw")
+                  fi
+                  
+                  if [[ "$total_lines" =~ ^[0-9]+$ ]]; then
+                    total_loc_sum=$((total_loc_sum + total_lines))
+                  fi
+                  if [[ "$covered_lines" =~ ^[0-9]+$ ]]; then
+                    total_lines_covered_sum=$((total_lines_covered_sum + covered_lines))
+                  fi
+                fi
+              fi
+              
+              if [ $failed -gt 0 ]; then
+                status="❌"
+              elif [ $passed -gt 0 ]; then
+                status="✅"
+              else
+                status="⚠️"
+              fi
+              
+              echo "| $component | $passed | $failed | $skipped | $total | $total_lines | $covered_lines | $coverage_pct | $status |" >> $GITHUB_STEP_SUMMARY
+            done
+            
+            # Calculate overall coverage percentage
+            if [ $total_loc_sum -gt 0 ]; then
+              overall_coverage_pct=$(awk "BEGIN {printf \"%.1f%%\", ($total_lines_covered_sum / $total_loc_sum) * 100}")
+            else
+              overall_coverage_pct="N/A"
+            fi
+            
+            if [ $total_failed -gt 0 ]; then
+              total_status="❌"
+            elif [ $total_passed -gt 0 ]; then
+              total_status="✅"
+            else
+              total_status="⚠️"
+            fi
+            
+            echo "| **Total** | **$total_passed** | **$total_failed** | **$total_skipped** | **$total_tests** | **$total_loc_sum** | **$total_lines_covered_sum** | **$overall_coverage_pct** | **$total_status** |" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          echo "" >> $GITHUB_STEP_SUMMARY
+      
+      - name: Save L2 Summary for Report
+        run: |
+          mkdir -p l2_summary
+          cp $GITHUB_STEP_SUMMARY l2_summary/l2_summary.md 2>/dev/null || echo "No summary to save"
+      
+      - name: Upload L2 Summary as Artifact
+        uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
+        if: always()
+        with:
+          name: l2-test-summary
+          path: l2_summary/l2_summary.md
+          if-no-files-found: ignore
+          retention-days: 7
+
   # L3 Failure Trend Analysis - Integrated from agent_evpl3_reportcheck.yml
   l3_failure_analysis:
     name: L3 Failure Trend Analysis
@@ -1244,7 +1524,7 @@ jobs:
   # Consolidated report generation and email sending
   release_tag_report:
     name: Release Tag Report
-    needs: [collect_workflow_info, pr_analysis, codeql_report_generation, l3_daily_summary, l3_failure_analysis, check_codeql_changes]
+    needs: [collect_workflow_info, pr_analysis, codeql_report_generation, l1_test_summary, l2_test_summary, l3_daily_summary, l3_failure_analysis, check_codeql_changes]
     runs-on:
       group: CICD
     timeout-minutes: 30  # Report generation and email sending
@@ -1296,6 +1576,18 @@ jobs:
           if [ -d "agent_reports/codeql-report" ]; then
             mkdir -p agent_reports/codeql
             cp -r agent_reports/codeql-report/* agent_reports/codeql/ 2>/dev/null || true
+          fi
+          
+          # L1 Test Summary artifacts
+          if [ -d "agent_reports/l1-test-summary" ]; then
+            mkdir -p agent_reports/l1_summary
+            cp -r agent_reports/l1-test-summary/* agent_reports/l1_summary/ 2>/dev/null || true
+          fi
+          
+          # L2 Test Summary artifacts
+          if [ -d "agent_reports/l2-test-summary" ]; then
+            mkdir -p agent_reports/l2_summary
+            cp -r agent_reports/l2-test-summary/* agent_reports/l2_summary/ 2>/dev/null || true
           fi
           
           # L3 Daily Run artifacts now contain CSV files from actual test runs
