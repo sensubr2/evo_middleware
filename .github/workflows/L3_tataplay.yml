@@ -32,4 +32,6 @@ jobs:
     with:
       pr_number: ${{ inputs.pr_number }}
       commit_sha: ${{ inputs.commit_sha }}
+
     secrets: inherit
+

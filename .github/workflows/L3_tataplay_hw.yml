@@ -88,8 +88,9 @@ jobs:
       - name: Upload Build Image
         working-directory: ${{ matrix.name }}
         run: |
-          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
+          FILE_PATH="$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID"
           sudo -u evogen mkdir -p "$FILE_PATH"
+          sudo -u evogen mkdir -p "$FILE_PATH/CI"
           FULL_BUILD_PATH="$FILE_PATH/${{ matrix.name }}.tar.gz"
           sudo chown -R evogen:eng "$FILE_PATH"
           if [[ "${{ matrix.extra_params }}" == *"APP=droid"* ]]; then
@@ -98,6 +99,7 @@ jobs:
             TP_SRC_DIR="build/${{ matrix.target }}/multiprocess/release/PACE_BCM_MIPS4K_LNUX_TSKY_02/fs/NDS"
           fi
           sudo -u evogen tar -cvpf "$FULL_BUILD_PATH" -C "$TP_SRC_DIR" .
+          sudo -u evogen cp -frv $TP_SRC_DIR/bin/CI/*  "$FILE_PATH/CI/"
           
       - name: Test ${{ matrix.name }}
         working-directory: ${{ matrix.name }}
@@ -138,7 +140,7 @@ jobs:
           chmod 777 /home/${{ matrix.name }}/DroidStreamFile.xml
           chown synauser:synauser /home/${{ matrix.name }}/DroidStreamFile.xml
           
-          FILE_PATH="$NFS_PATH/${{ matrix.name }}/$BUILD_ID"
+          FILE_PATH="$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID"
           REPORT_FILE="/home/${{ matrix.name }}/DroidStreamFile.xml"
 
           if [ -s "$REPORT_FILE" ]; then
