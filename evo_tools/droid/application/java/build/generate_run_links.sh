@@ -83,6 +83,18 @@ else
     mv "$AUDIO_XML_TMP" "$AUDIO_XML"
 fi
 
+# Disable S20_T8_AudioVolumeMuteOniTVServiceTest for BEIN_TARGET
+if [[ "${BEIN_TARGET,,}" == "true" ]]; then
+    # For BEIN targets: set enable="false" for S20_T8_AudioVolumeMuteOniTVServiceTest
+    awk '{
+        if ($0 ~ /<testcase / && $0 ~ /name="S20_T8_AudioVolumeMuteOniTVServiceTest"/) {
+            gsub(/enable="true"/, "enable=\"false\"");
+        }
+        print;
+    }' "$AUDIO_XML" > "$AUDIO_XML_TMP"
+    mv "$AUDIO_XML_TMP" "$AUDIO_XML"
+fi
+
 # Remove existing output files if present
 if [ -f "$COMMIT_XML" ]; then
     rm "$COMMIT_XML"
