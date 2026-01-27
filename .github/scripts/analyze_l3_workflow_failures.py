@@ -3254,14 +3254,14 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                                        test_enablement_stats: Optional[Dict] = None,
                                        target_daily_data: Optional[Dict] = None) -> Optional[str]:
     """
-    Generate line charts showing Total, Can Automate, Test Enabled, Pass, and Fail count trends for each project.
+    Generate line charts showing Sanity, Can Automate, Test Enabled, Pass, and Fail count trends for each project.
     Creates ONE GRAPH PER PROJECT where:
     - X-axis: Dates
     - Y-axis: Test count
     - Five lines per project: 
-      * Total (blue) - number of targets × 277 (FIXED for all days)
+      * Sanity (yellow) - number of targets × 277 (FIXED for all days)
       * Can Automate (purple) - sum of can automate for all targets (PVR: 153, Zap: 113) (FIXED for all days)
-      * Test Enabled (yellow) - sum of enabled from baseline for all targets (FIXED for all days)
+      * Test Enabled (blue) - sum of enabled from baseline for all targets (FIXED for all days)
       * Pass (green) - actual pass count per day (VARIES per day)
       * Fail (red) - actual fail count per day (VARIES per day)
     
@@ -3346,7 +3346,7 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                     if belongs_to_project:
                         num_targets_in_project += 1
                         expected_test_count += target_stats.get('enabled', 0)
-                        # Total is always num_targets × 277 (SANITY_TOTAL_REQUIREMENT)
+                        # Sanity is always num_targets × 277 (SANITY_TOTAL_REQUIREMENT)
                         # Don't sum target_stats.get('total') as it may not be reliable
                         # Can automate based on target type (PVR: 153, Zap: 113)
                         if is_pvr_target(target_name):
@@ -3354,7 +3354,7 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                         else:
                             expected_can_automate += CAN_AUTOMATE_REQUIREMENT_ZAP
                 
-                # Calculate total as num_targets × 277 (SANITY_TOTAL_REQUIREMENT constant)
+                # Calculate Sanity as num_targets × 277 (SANITY_TOTAL_REQUIREMENT constant)
                 expected_total_count = num_targets_in_project * SANITY_TOTAL_REQUIREMENT
                 
                 if expected_test_count > 0 or expected_total_count > 0:
@@ -3376,7 +3376,7 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                 fail_count = project_failures.get(date_str, 0)
                 
                 # FIXED VALUES PER DAY (same for all days - represent project capacity):
-                # 1. Total = number of targets in project × 277
+                # 1. Sanity = number of targets in project × 277
                 # 2. Can Automate = sum of can_automate for all targets (PVR: 153, Zap: 113)
                 # 3. Test Enabled = sum of enabled from baseline for all targets
                 
@@ -3420,10 +3420,10 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             
             x_positions = list(range(len(dates)))
             
-            # Plot four lines: Total, Pass, Fail, Test Enabled
-            # Total line (blue)
+            # Plot four lines: Sanity, Pass, Fail, Test Enabled
+            # Sanity line (yellow) - renamed from "Total"
             ax.plot(x_positions, totals_data, marker='o', linewidth=2.5, markersize=7,
-                   label='Total', color='#1f77b4', linestyle='-', alpha=0.9)
+                   label='Sanity', color='#ffc107', linestyle='-', alpha=0.9)
             
             # Pass line (green)
             ax.plot(x_positions, passes_data, marker='s', linewidth=2.5, markersize=7,
@@ -3433,14 +3433,14 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             ax.plot(x_positions, failures_data, marker='^', linewidth=2.5, markersize=7,
                    label='Fail', color='#dc3545', linestyle='-', alpha=0.9)
             
-            # Test Enabled line (yellow) - from codebase config if available, otherwise same as Total
+            # Test Enabled line (blue) - from codebase config
             ax.plot(x_positions, test_enabled_data, marker='D', linewidth=2.5, markersize=6,
-                   label='Test Enabled (Expected)' if expected_test_count else 'Test Enabled', 
-                   color='#ffc107', linestyle='--', alpha=0.9)
+                   label='Test Enabled', 
+                   color='#0066cc', linestyle='-', alpha=0.9)
             
             # Can Automate line (purple) - sum of can automate for all targets (PVR: 153, Zap: 113)
             ax.plot(x_positions, can_automate_data, marker='v', linewidth=2.5, markersize=6,
-                   label='Can Automate', color='#9c27b0', linestyle='--', alpha=0.9)
+                   label='Can Automate', color='#9c27b0', linestyle='-', alpha=0.9)
             
             # Add value labels on data points with background boxes and proper spacing
             # Calculate y-axis range for better label positioning
@@ -3450,14 +3450,14 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             label_offset = max(3, y_range * 0.03)  # Dynamic offset based on data range, minimum 3 units
             
             for i in x_positions:
-                # Total count label - place above the point with offset
+                # Sanity count label (yellow line) - place above the point with offset
                 total = totals_data[i]
                 if total > 0:
                     ax.text(x_positions[i], total + label_offset, f'{total}',
                            ha='center', va='bottom', fontsize=9, fontweight='bold',
-                           color='#1f77b4',
+                           color='#b8860b',
                            bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
-                                   edgecolor='#1f77b4', alpha=0.7, linewidth=1.5))
+                                   edgecolor='#ffc107', alpha=0.7, linewidth=1.5))
                 
                 # Pass count label - place above the point with offset
                 pass_count = passes_data[i]
@@ -3477,14 +3477,14 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
                            bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
                                    edgecolor='#dc3545', alpha=0.7, linewidth=1.2))
                 
-                # Test Enabled label (yellow line) - place above the point with offset
+                # Test Enabled label (blue line) - place above the point with offset
                 test_enabled = test_enabled_data[i]
                 if test_enabled > 0:
                     ax.text(x_positions[i], test_enabled + label_offset * 0.5, f'{test_enabled}',
                            ha='center', va='bottom', fontsize=8, fontweight='bold',
-                           color='#ffc107',
+                           color='#004080',
                            bbox=dict(boxstyle='round,pad=0.3', facecolor='white', 
-                                   edgecolor='#ffc107', alpha=0.7, linewidth=1.2))
+                                   edgecolor='#0066cc', alpha=0.7, linewidth=1.2))
                 
                 # Can Automate label (purple line) - place above the point with offset
                 can_automate = can_automate_data[i]
@@ -3502,7 +3502,7 @@ def generate_target_summary_line_chart(project_daily_passes: Dict[str, Dict[str,
             # Labels and title with increased padding to avoid overlap
             ax.set_xlabel('Date (MM-DD)', fontsize=14, fontweight='bold', labelpad=20)
             ax.set_ylabel('Test Count', fontsize=14, fontweight='bold')
-            ax.set_title(f'{project} - Target Summary (Total/Pass/Fail/Test Enabled Trends)', 
+            ax.set_title(f'{project} - Target Summary (Sanity/Pass/Fail/Test Enabled Trends)', 
                         fontsize=16, fontweight='bold', pad=20)
             
             # Create legend
