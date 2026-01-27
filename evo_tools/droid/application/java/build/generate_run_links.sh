@@ -193,6 +193,8 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$TATAPLAY_TARGET"
 		elif [ "$cond2" = "HEVC_ON" ]; then
                     cond_value="$HEVC_ON"
+                elif [ "$cond2" = "IP_SUITE_ENABLE" ]; then
+                    cond_value="$IP_SUITE_ENABLE"
                 fi
                 if [ "$cond_value" != "true" ]; then
                     include_link=false

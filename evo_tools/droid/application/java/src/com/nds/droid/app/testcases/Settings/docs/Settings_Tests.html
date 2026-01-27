@@ -44,6 +44,8 @@
           <li><a href="#tc-7">4.7 S21_T7_AudioControlSettingsTest</a></li>
           <li><a href="#tc-8">4.8 S21_T8_ScreenSaverSettings</a></li>
           <li><a href="#tc-9">4.9 S21_T9_ParentalControlSettings</a></li>
+          <li><a href="#tc-10">4.10 S21_T10_NetworkPreferenceSettings</a></li>
+          <li><a href="#tc-11">4.11 S21_T11_IP_Settings</a></li>
         </ul>
       </li>
     </ul>
@@ -82,8 +84,8 @@
       <tbody>
         <tr>
           <td>Test Components</td>
-          <td>9</td>
-          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl</td>
+          <td>11</td>
+          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP</td>
         </tr>
         <tr>
           <td>Configuration File</td>
@@ -118,6 +120,8 @@
       <tr><td><a href="#tc-7">S21_T7_AudioControlSettingsTest</a></td><td>S21_T7_AudioControlSettingsTest.java</td><td>Validates audio control settings operations and audio management.</td></tr>
       <tr><td><a href="#tc-8">S21_T8_ScreenSaverSettings</a></td><td>S21_T8_ScreenSaverSettings.java</td><td>Validates EPG buffer settings using PersistentStoreManager.</td></tr>
       <tr><td><a href="#tc-9">S21_T9_ParentalControlSettings</a></td><td>S21_T9_ParentalControlSettings.java</td><td>Validates parental control settings using VideoGuardControl.</td></tr>
+      <tr><td><a href="#tc-10">S21_T10_NetworkPreferenceSettings</a></td><td>S21_T10_NetworkPreferenceSettings.java</td><td>Validates network preference settings and connectivity options.</td></tr>
+      <tr><td><a href="#tc-11">S21_T11_IP_Settings</a></td><td>S21_T11_IP_Settings.java</td><td>Validates IP configuration settings and network parameters.</td></tr>
     </tbody>
   </table>
 
@@ -404,6 +408,98 @@
         <li>Rating validation errors</li>
         <li>Commit or persistence issues</li>
         <li>Original rating restoration fails</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-10">
+    <h3>4.10 S21_T10_NetworkPreferenceSettings</h3>
+    <h4>Scope</h4>
+    <p>Validates network preference settings and connectivity options using network management APIs for configuration of network preferences and connection parameters.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Get current network preference settings</li>
+      <li>Set and validate network preference values</li>
+      <li>Test network connectivity options</li>
+      <li>Verify network configuration persistence</li>
+      <li>Restore original network settings</li>
+    </ul>
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize network management system</li>
+      <li>Read network preference configuration parameters</li>
+      <li>Get and store original network preference settings</li>
+      <li>Loop through all network preference values from configuration</li>
+      <li>Set each preference value and validate by reading back</li>
+      <li>Test network connectivity with new settings</li>
+      <li>Restore original network preference settings</li>
+    </ol>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Network management system initialized successfully</li>
+        <li>All network preference settings applied and validated correctly</li>
+        <li>Network connectivity functions properly with new settings</li>
+        <li>Settings persist correctly across system operations</li>
+        <li>Original settings restored successfully</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Network management initialization fails</li>
+        <li>Network preference operations fail</li>
+        <li>Settings validation errors</li>
+        <li>Network connectivity issues</li>
+        <li>Settings restoration problems</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-11">
+    <h3>4.11 S21_T11_IP_Settings</h3>
+    <h4>Scope</h4>
+    <p>Validates IP configuration settings and network parameters using IP management APIs for configuration of IP addresses, subnet masks, gateways, and DNS settings.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Get current IP configuration settings</li>
+      <li>Set and validate IP address parameters</li>
+      <li>Test subnet mask and gateway configurations</li>
+      <li>Verify DNS settings functionality</li>
+      <li>Validate DHCP and static IP configurations</li>
+      <li>Restore original IP settings</li>
+    </ul>
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize IP configuration management system</li>
+      <li>Read IP configuration parameters from configuration file</li>
+      <li>Get and store original IP configuration settings</li>
+      <li>Test static IP configuration: set IP address, subnet mask, gateway</li>
+      <li>Validate each IP parameter by reading back and testing connectivity</li>
+      <li>Test DHCP configuration if supported</li>
+      <li>Configure and validate DNS settings</li>
+      <li>Restore original IP configuration settings</li>
+    </ol>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>IP configuration system initialized successfully</li>
+        <li>All IP settings applied and validated correctly</li>
+        <li>Network connectivity functions with new IP configurations</li>
+        <li>DNS resolution works properly</li>
+        <li>Both static and DHCP modes function correctly</li>
+        <li>Original IP settings restored successfully</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>IP configuration system initialization fails</li>
+        <li>IP settings operations fail</li>
+        <li>Network connectivity lost with new settings</li>
+        <li>DNS resolution failures</li>
+        <li>DHCP/Static mode switching issues</li>
+        <li>Original settings restoration fails</li>
       </ul>
     </div>
   </div>

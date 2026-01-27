@@ -122,6 +122,7 @@ jobs:
           sleep 15
           
           echo "Running test script"
+          #chmod +x $SCRIPT_DIR/L3Test_Evo_Tataplay_HW_PVRHD_Leo.exp
           $SCRIPT_DIR/L3Test_Evo_Tataplay_HW_PVRHD_Leo.exp
           
           # Capture test end time

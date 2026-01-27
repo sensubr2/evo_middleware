@@ -29,7 +29,7 @@ Suite Configuration
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Suite Number      | 21                      |                                                                  |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| Test Components   | 9                       | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl |
+| Test Components   | 11                      | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP |
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Configuration File| droid.cfg               | Contains all settings parameters                                 |
 +-------------------+-------------------------+------------------------------------------------------------------+
@@ -59,6 +59,10 @@ Suite Configuration
 | S21_T8_ScreenSaverSettings                    | S21_T8_ScreenSaverSettings.java          | Validates EPG buffer settings using PersistentStoreManager.   |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 | S21_T9_ParentalControlSettings                | S21_T9_ParentalControlSettings.java      | Validates parental control settings using VideoGuardControl.  |
++-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
+| S21_T10_NetworkPreferenceSettings             | S21_T10_NetworkPreferenceSettings.java   | Validates network preference settings and connectivity options. |
++-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
+| S21_T11_IP_Settings                           | S21_T11_IP_Settings.java                 | Validates IP configuration settings and network parameters.   |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
@@ -99,6 +103,14 @@ Suite Configuration
 4.9 S21_T9_ParentalControlSettings
 ----------------------------------
 .. include:: S21_T9_ParentalControlSettings.rst
+
+4.10 S21_T10_NetworkPreferenceSettings
+--------------------------------------
+.. include:: S21_T10_NetworkPreferenceSettings.rst
+
+4.11 S21_T11_IP_Settings
+------------------------
+.. include:: S21_T11_IP_Settings.rst
 
 5. Pass Criteria
 ================
