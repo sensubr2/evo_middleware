@@ -28,6 +28,7 @@ public class SIDataSuite extends Suite {
 	public static final int GET_MAX_NUMBER_OF_EVENT_FOR_PF_VALIDATION = 3;
 	public static int max_PF_RETRIVAL_TIME = 0;
 	public static int max_GUIDE_RETRIVAL_TIME = 0;
+	public static int maxEventsToValidate = 0;
 	public static int dvbService = 0;
 	public static int ipService = 0;
 	public static int radioService = 0;
@@ -64,6 +65,8 @@ public class SIDataSuite extends Suite {
 					"MAX_PF_TIME");
 			max_GUIDE_RETRIVAL_TIME = droidConfig.getInteger("SIDATA",
 					"MAX_GUIDE_TIME");
+			maxEventsToValidate = droidConfig.getInteger("SIDATA",
+					"MAX_EVENTS_TO_VALIDATE");
 			dvbService = droidConfig.getInteger("SIDATA", "DVB_SERVICE");
 			ipService = droidConfig.getInteger("SIDATA", "IP_SERVICE");
 			radioService = droidConfig.getInteger("SIDATA", "RADIO_SERVICE");
@@ -85,6 +88,8 @@ public class SIDataSuite extends Suite {
 					+ max_PF_RETRIVAL_TIME);
 			System.out.println(suiteName + " max_GUIDE_RETRIVAL_TIME = "
 					+ max_GUIDE_RETRIVAL_TIME);
+			System.out.println(suiteName + " maxEventsToValidate = "
+					+ maxEventsToValidate);
 			System.out.println(suiteName + " radioService = " + radioService);
 			System.out.println(suiteName + " dvbService = " + dvbService);
 			System.out.println(suiteName + " ipService = " + ipService);

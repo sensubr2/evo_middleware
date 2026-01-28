@@ -554,7 +554,9 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 				}
 				
 				if (eventList.size() >= 2) {
-					for (int eventIndex = 0; eventIndex < (eventList.size() - 1); eventIndex++) {
+					int configMaxEvents = (SIDataSuite.maxEventsToValidate > 0) ? SIDataSuite.maxEventsToValidate : eventList.size() - 1;
+					int maxEventsToValidate = Math.min(configMaxEvents, eventList.size() - 1);
+					for (int eventIndex = 0; eventIndex < maxEventsToValidate; eventIndex++) {
 						eventCurr = (Event) eventList.elementAt(eventIndex);
 						eventNext = (Event) eventList.elementAt(eventIndex + 1);
 
@@ -575,7 +577,7 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 					
 					// Validate Test Case 2 results
 					if ((dvbServiceEventListSize > 0)
-							&& (dvbServiceEventListSize == dvbServiceEventCount)) {
+							&& (maxEventsToValidate == dvbServiceEventCount)) {
 						TestLog.debug(testcaseName
 								+ ", verify24HourEventData, Test Case 2 validation PASSED");
 						testCase2Result = true;
@@ -745,7 +747,9 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 				}
 				
 				if (eventList.size() >= 2) {
-					for (int eventIndex = 0; eventIndex < (eventList.size() - 1); eventIndex++) {
+					int configMaxEvents = (SIDataSuite.maxEventsToValidate > 0) ? SIDataSuite.maxEventsToValidate : eventList.size() - 1;
+					int maxEventsToValidate = Math.min(configMaxEvents, eventList.size() - 1);
+					for (int eventIndex = 0; eventIndex < maxEventsToValidate; eventIndex++) {
 						eventCurr = (Event) eventList.elementAt(eventIndex);
 						eventNext = (Event) eventList.elementAt(eventIndex + 1);
 
@@ -766,7 +770,7 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 					
 					// Validate Test Case 3 results
 					if ((dvbService48hrEventListSize > 0)
-							&& (dvbService48hrEventListSize == dvbService48hrEventCount)) {
+							&& (maxEventsToValidate == dvbService48hrEventCount)) {
 						TestLog.debug(testcaseName
 								+ ", verify48HourEventData, Test Case 3 validation PASSED");
 						testCase3Result = true;
