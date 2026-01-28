@@ -878,38 +878,57 @@ jobs:
           def generate_summary_stats(combined_df):
               """
               Generate summary statistics for test enablement.
+              Format matches test_enablement_baseline.json structure.
               """
-              stats = {}
-              
-              # Overall statistics
-              total_tests = len(combined_df[['Suite', 'Test']].drop_duplicates())
-              stats['total_unique_tests'] = total_tests
+              from datetime import datetime, timezone
               
               # Per-target statistics
               target_stats = {}
+              total_enabled = 0
+              total_disabled = 0
+              total_tests_sum = 0
+              
               for target in combined_df['Target'].unique():
                   target_data = combined_df[combined_df['Target'] == target]
                   enabled = len(target_data[target_data['Status'] == '✅'])
                   disabled = len(target_data[target_data['Status'] == '❌'])
                   total = enabled + disabled
                   
+                  # Match baseline format with 'enabled_percentage' field name
                   target_stats[target] = {
                       'enabled': enabled,
                       'disabled': disabled,
                       'total': total,
-                      'enabled_pct': round(enabled / total * 100, 1) if total > 0 else 0
+                      'enabled_percentage': round(enabled / total * 100, 1) if total > 0 else 0.0
                   }
+                  
+                  total_enabled += enabled
+                  total_disabled += disabled
+                  total_tests_sum += total
               
-              stats['targets'] = target_stats
+              # Count HW and vSTB targets
+              hw_targets = [name for name in target_stats.keys() if name.startswith("HW_")]
+              vstb_targets = [name for name in target_stats.keys() if name.startswith("vSTB_")]
               
-              # Per-suite statistics
-              suite_stats = {}
-              for suite in combined_df['Suite'].unique():
-                  suite_data = combined_df[combined_df['Suite'] == suite]
-                  unique_tests = len(suite_data[['Test']].drop_duplicates())
-                  suite_stats[suite] = {'test_count': unique_tests}
-              
-              stats['suites'] = suite_stats
+              # Create structure matching test_enablement_baseline.json
+              stats = {
+                  'metadata': {
+                      'generated_at': datetime.now(timezone.utc).isoformat(),
+                      'source_file': 'test_list_*.csv',
+                      'description': 'Test enablement statistics generated from L3 test results'
+                  },
+                  'statistics': {
+                      'total_targets': len(target_stats),
+                      'total_tests': total_tests_sum,
+                      'total_enabled': total_enabled,
+                      'total_disabled': total_disabled,
+                      'overall_enabled_percentage': round(total_enabled / total_tests_sum * 100, 1) if total_tests_sum > 0 else 0.0,
+                      'hw_targets_count': len(hw_targets),
+                      'vstb_targets_count': len(vstb_targets),
+                      'targets_with_zero_tests': [name for name, data in target_stats.items() if data['total'] == 0]
+                  },
+                  'targets': target_stats
+              }
               
               return stats
 
@@ -925,9 +944,10 @@ jobs:
               
               # Write overview section
               summary_file.write("### 📊 Overview\n\n")
-              summary_file.write(f"**Total Unique Tests:** {stats['total_unique_tests']}\n\n")
-              summary_file.write(f"**Test Suites:** {len(stats['suites'])}\n\n")
-              summary_file.write(f"**Targets:** {len(stats['targets'])}\n\n")
+              summary_file.write(f"**Total Tests:** {stats['statistics']['total_tests']}\n\n")
+              summary_file.write(f"**Total Enabled:** {stats['statistics']['total_enabled']} ({stats['statistics']['overall_enabled_percentage']}%)\n\n")
+              summary_file.write(f"**Total Disabled:** {stats['statistics']['total_disabled']}\n\n")
+              summary_file.write(f"**Targets:** {stats['statistics']['total_targets']} (HW: {stats['statistics']['hw_targets_count']}, vSTB: {stats['statistics']['vstb_targets_count']})\n\n")
               
               # Write target summary statistics
               summary_file.write("### 🎯 Target Summary\n\n")
@@ -940,17 +960,8 @@ jobs:
                       f"{target_data['enabled']} ✅ | "
                       f"{target_data['disabled']} ❌ | "
                       f"{target_data['total']} | "
-                      f"{target_data['enabled_pct']}% |\n"
+                      f"{target_data['enabled_percentage']}% |\n"
                   )
-              summary_file.write("\n")
-              
-              # Write suite summary
-              summary_file.write("### 📚 Suite Summary\n\n")
-              summary_file.write("| Test Suite | Number of Tests |\n")
-              summary_file.write("|------------|----------------|\n")
-              
-              for suite, suite_data in sorted(stats['suites'].items()):
-                  summary_file.write(f"| {suite} | {suite_data['test_count']} |\n")
               summary_file.write("\n")
               
               # Add heatmap if available
@@ -994,6 +1005,7 @@ jobs:
 
           if not csv_files:
               print("No test list CSV files found. Skipping enablement summary table generation.", file=sys.stderr)
+              print(f"STATS_FILE_CREATED=false")
           else:
               all_data = []
               for f in csv_files:
@@ -1008,6 +1020,7 @@ jobs:
 
               if not all_data:
                   print("Could not read data from any CSV file.", file=sys.stderr)
+                  print(f"STATS_FILE_CREATED=false")
               else:
                   combined_df = pd.concat(all_data, ignore_index=True)
                   
@@ -1040,6 +1053,24 @@ jobs:
                       print(f"Error writing file to NFS {stats_file}: {e.stderr or str(e)}", file=sys.stderr)
                       raise
                   
+                  # Also save stats to local workspace for artifact upload
+                  local_stats_file = 'test_enablement_stats.json'
+                  local_stats_created = False
+                  try:
+                      with open(local_stats_file, 'w', encoding='utf-8') as f:
+                          json.dump(stats, f, indent=2, ensure_ascii=False)
+                      print(f"✅ Saved local copy to {local_stats_file} for artifact upload")
+                      print(f"   Total targets: {stats['statistics']['total_targets']}")
+                      print(f"   Total tests: {stats['statistics']['total_tests']}")
+                      print(f"   Total enabled: {stats['statistics']['total_enabled']} ({stats['statistics']['overall_enabled_percentage']}%)")
+                      local_stats_created = True
+                      # Set output for next step
+                      print(f"STATS_FILE_CREATED=true")
+                  except Exception as e:
+                      print(f"Error writing local stats file: {e}", file=sys.stderr)
+                      print(f"STATS_FILE_CREATED=false")
+                      # Don't fail workflow if local copy fails, NFS copy is critical
+                  
                   # Write enhanced summary
                   with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary_file:
                       write_enhanced_summary(combined_df, summary_file, heatmap_file)
@@ -1048,6 +1079,27 @@ jobs:
           EOF
         env:
           NFS_PATH: ${{ env.NFS_PATH }}/${{ github.run_id }}
+      
+      - name: Check if stats file was created
+        id: check_stats_file
+        if: always()
+        run: |
+          if [ -f test_enablement_stats.json ]; then
+            echo "Stats file exists, will upload as artifact"
+            echo "file_exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "Stats file does not exist, skipping artifact upload"
+            echo "file_exists=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Upload Test Enablement Stats JSON as artifact
+        if: always() && steps.check_stats_file.outputs.file_exists == 'true'
+        uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3  # v4.3.1
+        with:
+          name: test-enablement-stats
+          path: test_enablement_stats.json
+          if-no-files-found: error
+          retention-days: 7
 
   # L1 Test Summary
   l1_test_summary:
@@ -1326,14 +1378,40 @@ jobs:
           path: /tmp/test-enablement-baseline
         continue-on-error: true
       
-      - name: Setup Test Enablement Baseline JSON for L3 Analysis
+      - name: Download Test Enablement Stats JSON artifact
+        uses: actions/download-artifact@c850b930e6ba138125429b7e5c93fc707a7f8427  # v4.1.4
+        with:
+          name: test-enablement-stats
+          path: /tmp/test-enablement-stats
+        continue-on-error: true
+      
+      - name: Setup Test Enablement JSON files for L3 Analysis
         run: |
-          echo "📋 Setting up test enablement baseline JSON..."
+          echo "📋 Setting up test enablement JSON files..."
           
-          # Create TestEnablement directory in workspace (writable location)
+          # Create directories in workspace (writable location)
           mkdir -p $GITHUB_WORKSPACE/TestEnablement
+          mkdir -p $GITHUB_WORKSPACE/summaries
           
-          # Check if artifact was downloaded
+          # First priority: Setup test_enablement_stats.json (from actual test runs)
+          if [ -f /tmp/test-enablement-stats/test_enablement_stats.json ]; then
+            echo "✅ Downloaded stats JSON from artifact"
+            cp /tmp/test-enablement-stats/test_enablement_stats.json $GITHUB_WORKSPACE/summaries/
+            echo "✅ Copied stats JSON to $GITHUB_WORKSPACE/summaries/"
+            
+            # Verify the file exists
+            if [ -f $GITHUB_WORKSPACE/summaries/test_enablement_stats.json ]; then
+              echo "✅ Stats JSON is ready for L3 analysis (primary source)"
+              ls -lh $GITHUB_WORKSPACE/summaries/test_enablement_stats.json
+              cat $GITHUB_WORKSPACE/summaries/test_enablement_stats.json | head -c 200
+            else
+              echo "⚠️  Warning: Failed to copy stats JSON"
+            fi
+          else
+            echo "⚠️  Warning: Stats JSON artifact not found at /tmp/test-enablement-stats/test_enablement_stats.json"
+          fi
+          
+          # Second priority: Setup test_enablement_baseline.json (as fallback)
           if [ -f /tmp/test-enablement-baseline/test_enablement_baseline.json ]; then
             echo "✅ Downloaded baseline JSON from artifact"
             cp /tmp/test-enablement-baseline/test_enablement_baseline.json $GITHUB_WORKSPACE/TestEnablement/
@@ -1341,7 +1419,7 @@ jobs:
             
             # Verify the file exists
             if [ -f $GITHUB_WORKSPACE/TestEnablement/test_enablement_baseline.json ]; then
-              echo "✅ Baseline JSON is ready for L3 analysis"
+              echo "✅ Baseline JSON is ready for L3 analysis (fallback source)"
               ls -lh $GITHUB_WORKSPACE/TestEnablement/test_enablement_baseline.json
               cat $GITHUB_WORKSPACE/TestEnablement/test_enablement_baseline.json | head -c 200
             else
@@ -1349,7 +1427,15 @@ jobs:
             fi
           else
             echo "⚠️  Warning: Baseline JSON artifact not found at /tmp/test-enablement-baseline/test_enablement_baseline.json"
-            echo "L3 analysis will continue without baseline data (will use XML fallback)"
+          fi
+          
+          # Summary
+          if [ -f $GITHUB_WORKSPACE/summaries/test_enablement_stats.json ]; then
+            echo "✅ L3 analysis will use test_enablement_stats.json (primary)"
+          elif [ -f $GITHUB_WORKSPACE/TestEnablement/test_enablement_baseline.json ]; then
+            echo "✅ L3 analysis will use test_enablement_baseline.json (fallback)"
+          else
+            echo "⚠️  L3 analysis will use XML configuration (fallback)"
           fi
       
       - name: Set up Python

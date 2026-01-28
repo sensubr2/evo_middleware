@@ -4610,26 +4610,14 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
     test_enablement_stats = None
     nfs_path = os.environ.get('NFS_PATH', '')
     
-    # FIRST PRIORITY: Try loading from JSON baseline (authoritative source)
-    # The test_enablement_baseline.json is the reference baseline created by generate_test_enablement_json.py
-    # This is the authoritative source for test enablement data
+    # FIRST PRIORITY: Try loading from test_enablement_stats.json (actual test results)
+    # This is the most up-to-date data generated from actual test runs
     if nfs_path:
-        stats_file = Path(nfs_path) / "TestEnablement" / "test_enablement_baseline.json"
+        stats_file = Path(nfs_path) / "summaries" / "test_enablement_stats.json"
         print(f"  DEBUG: nfs_path = {nfs_path}", file=sys.stderr)
         print(f"  DEBUG: Looking for test enablement stats at: {stats_file}", file=sys.stderr)
         print(f"  DEBUG: stats_file.exists() = {stats_file.exists()}", file=sys.stderr)
         print(f"  DEBUG: stats_file.is_file() = {stats_file.is_file() if stats_file.exists() else 'N/A'}", file=sys.stderr)
-        
-        # Check parent directory
-        parent_dir = stats_file.parent
-        print(f"  DEBUG: Parent directory: {parent_dir}", file=sys.stderr)
-        print(f"  DEBUG: Parent directory exists: {parent_dir.exists()}", file=sys.stderr)
-        if parent_dir.exists():
-            try:
-                files_in_dir = list(parent_dir.glob('*'))
-                print(f"  DEBUG: Files in {parent_dir}: {[f.name for f in files_in_dir]}", file=sys.stderr)
-            except Exception as e:
-                print(f"  DEBUG: Error listing directory: {e}", file=sys.stderr)
         
         if stats_file.exists():
             try:
@@ -4641,13 +4629,44 @@ def generate_report(analysis: Dict, output_file: str = None) -> str:
                 print(f"  Warning: Failed to load test enablement stats: {e}", file=sys.stderr)
         else:
             print(f"  Info: Test enablement stats not found at {stats_file}", file=sys.stderr)
-    else:
+    
+    # SECOND PRIORITY: Try loading from JSON baseline (authoritative source)
+    # The test_enablement_baseline.json is the reference baseline created by generate_test_enablement_json.py
+    # This is used as a fallback if stats.json is not available
+    if (not test_enablement_stats or not test_enablement_stats.get('targets')) and nfs_path:
+        baseline_file = Path(nfs_path) / "TestEnablement" / "test_enablement_baseline.json"
+        print(f"  DEBUG: Looking for test enablement baseline at: {baseline_file}", file=sys.stderr)
+        print(f"  DEBUG: baseline_file.exists() = {baseline_file.exists()}", file=sys.stderr)
+        
+        # Check parent directory
+        parent_dir = baseline_file.parent
+        print(f"  DEBUG: Parent directory: {parent_dir}", file=sys.stderr)
+        print(f"  DEBUG: Parent directory exists: {parent_dir.exists()}", file=sys.stderr)
+        if parent_dir.exists():
+            try:
+                files_in_dir = list(parent_dir.glob('*'))
+                print(f"  DEBUG: Files in {parent_dir}: {[f.name for f in files_in_dir]}", file=sys.stderr)
+            except Exception as e:
+                print(f"  DEBUG: Error listing directory: {e}", file=sys.stderr)
+        
+        if baseline_file.exists():
+            try:
+                with open(baseline_file, 'r') as f:
+                    test_enablement_stats = json.load(f)
+                print(f"  ✓ Loaded test enablement baseline from {baseline_file}", file=sys.stderr)
+                print(f"  ✓ Found {len(test_enablement_stats.get('targets', {}))} targets in test matrix", file=sys.stderr)
+            except Exception as e:
+                print(f"  Warning: Failed to load test enablement baseline: {e}", file=sys.stderr)
+        else:
+            print(f"  Info: Test enablement baseline not found at {baseline_file}", file=sys.stderr)
+    
+    if not nfs_path:
         print(f"  DEBUG: nfs_path is not set (None or empty)", file=sys.stderr)
     
-    # FALLBACK: Try to parse XML configuration files if JSON baseline wasn't loaded
-    # This gives us a fallback if the baseline JSON is not available
+    # FALLBACK: Try to parse XML configuration files if JSON files weren't loaded
+    # This gives us a fallback if both JSON files are not available
     if not test_enablement_stats or not test_enablement_stats.get('targets'):
-        print("  JSON baseline not available, trying XML configuration as fallback", file=sys.stderr)
+        print("  JSON files not available, trying XML configuration as fallback", file=sys.stderr)
         xml_base_path = os.path.join(os.path.dirname(__file__), '..', '..', 
                                      'evo_tools', 'droid', 'application', 'java', 'bin', 'asset')
         xml_config_dir = os.path.join(xml_base_path, 'config')
@@ -5133,10 +5152,10 @@ def main():
         test_enablement_stats = None
         nfs_path = os.environ.get('NFS_PATH', '')
         
-        # Try loading from JSON baseline (authoritative source)
+        # FIRST PRIORITY: Try loading from test_enablement_stats.json (actual test results)
         if nfs_path:
-            stats_file = Path(nfs_path) / "TestEnablement" / "test_enablement_baseline.json"
-            print(f"  DEBUG: Looking for test enablement baseline at: {stats_file}", file=sys.stderr)
+            stats_file = Path(nfs_path) / "summaries" / "test_enablement_stats.json"
+            print(f"  DEBUG: Looking for test enablement stats at: {stats_file}", file=sys.stderr)
             
             if stats_file.exists():
                 try:
@@ -5147,7 +5166,23 @@ def main():
                 except Exception as e:
                     print(f"  Warning: Failed to load test enablement stats: {e}", file=sys.stderr)
             else:
-                print(f"  Info: Test enablement baseline not found at {stats_file}", file=sys.stderr)
+                print(f"  Info: Test enablement stats not found at {stats_file}", file=sys.stderr)
+        
+        # SECOND PRIORITY: Try loading from JSON baseline (authoritative source) as fallback
+        if (not test_enablement_stats or not test_enablement_stats.get('targets')) and nfs_path:
+            baseline_file = Path(nfs_path) / "TestEnablement" / "test_enablement_baseline.json"
+            print(f"  DEBUG: Looking for test enablement baseline at: {baseline_file}", file=sys.stderr)
+            
+            if baseline_file.exists():
+                try:
+                    with open(baseline_file, 'r') as f:
+                        test_enablement_stats = json.load(f)
+                    print(f"  ✓ Loaded test enablement baseline from {baseline_file}", file=sys.stderr)
+                    print(f"  ✓ Found {len(test_enablement_stats.get('targets', {}))} targets in test matrix", file=sys.stderr)
+                except Exception as e:
+                    print(f"  Warning: Failed to load test enablement baseline: {e}", file=sys.stderr)
+            else:
+                print(f"  Info: Test enablement baseline not found at {baseline_file}", file=sys.stderr)
         
         analysis = analyze_failures(runs, args.owner, args.repo, args.token, start_date, end_date, test_enablement_stats)
         
