@@ -91,6 +91,7 @@ Use in test cases:
 - `STANDBY_SUITE_ENABLE` - Standby tests
 - `FEATURE_HD_OSD_ON` - HD OSD support
 - `AUDIO_SUITE_ENABLE` - Audio tests
+- `IP_SUITE_ENABLE` - IP suite functionality (TataPlay targets)
 
 ## File Locations
 

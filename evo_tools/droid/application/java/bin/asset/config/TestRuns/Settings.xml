@@ -10,7 +10,7 @@
                 <testcase name="S21_T7_AudioControlSettingsTest" enable="true"  desc=" Sound Settings scenarioes" />
                 <testcase name="S21_T8_ScreenSaverSettings" enable="true"  desc=" Screen Saver Settings scenarioes" />
                 <testcase name="S21_T9_ParentalControlSettings" enable="true"  desc=" Parental Control Settings scenarioes" />
-                <testcase name="S21_T10_NetworkPreferenceSettings" enable="true"  desc=" Network Preference Settings scenarioes" />
-                <testcase name="S21_T11_IP_Settings" enable="true"  desc=" IP Settings scenarioes" />
+                <testcase name="S21_T10_NetworkPreferenceSettings" enable="true"  desc=" Network Preference Settings scenarioes" if="IP_SUITE_ENABLE" />
+                <testcase name="S21_T11_IP_Settings" enable="true"  desc=" IP Settings scenarioes" if="IP_SUITE_ENABLE" />
        </suite>
 </project>
