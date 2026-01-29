@@ -71,6 +71,82 @@ def format_github_check_output(job_display_name, build_url, status_keyword, erro
 
     return "\n".join(summary_parts)
 
+# --- Helper Function to Fetch PR Information ---
+def get_pr_info():
+    """
+    Fetches PR information including user and co-authors from GitHub API.
+    
+    Returns:
+        dict: A dictionary with the following keys:
+            - 'user' (str): PR creator's GitHub username, or 'unknown' on error
+            - 'co_authors' (str): Comma-separated list of co-author usernames, or 'none'
+            - 'is_bot' (bool): True if PR creator is a bot/agent, False otherwise
+    """
+    if not PR_NUMBER or not GITHUB_TOKEN or not GITHUB_REPOSITORY:
+        print("Warning: Missing PR_NUMBER, GITHUB_TOKEN, or GITHUB_REPOSITORY. Cannot fetch PR info.")
+        return {'user': 'unknown', 'co_authors': 'none', 'is_bot': False}
+    
+    headers = {
+        "Authorization": f"token {GITHUB_TOKEN}",
+        "Accept": "application/vnd.github.v3+json",
+    }
+    
+    # Fetch PR details
+    pr_url = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/pulls/{PR_NUMBER}"
+    try:
+        print(f"Fetching PR information from: {pr_url}")
+        sys.stdout.flush()
+        response = requests.get(pr_url, headers=headers, timeout=30)
+        response.raise_for_status()
+        pr_data = response.json()
+        
+        # Get PR creator/user
+        pr_user = pr_data.get('user', {}).get('login', 'unknown')
+        print(f"PR User (creator): {pr_user}")
+        sys.stdout.flush()
+        
+        # Check if the PR user is a bot/agent (ends with '[bot]' is the standard GitHub bot pattern)
+        is_bot = pr_user.lower().endswith('[bot]')
+        
+        # Fetch commits to get co-authors
+        commits_url = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/pulls/{PR_NUMBER}/commits"
+        print(f"Fetching PR commits from: {commits_url}")
+        sys.stdout.flush()
+        commits_response = requests.get(commits_url, headers=headers, timeout=30)
+        commits_response.raise_for_status()
+        commits = commits_response.json()
+        
+        # Extract co-authors from commits
+        co_authors = set()
+        for commit in commits:
+            # Get commit author (exclude PR creator and bots)
+            if commit.get('author') and commit['author'].get('login'):
+                author_login = commit['author']['login']
+                # Exclude PR creator and bots from co-authors
+                if author_login != pr_user and not author_login.lower().endswith('[bot]'):
+                    co_authors.add(author_login)
+            
+            # Also check commit committer (exclude PR creator and bots)
+            if commit.get('committer') and commit['committer'].get('login'):
+                committer_login = commit['committer']['login']
+                if committer_login != pr_user and not committer_login.lower().endswith('[bot]'):
+                    co_authors.add(committer_login)
+        
+        co_authors_str = ','.join(sorted(co_authors)) if co_authors else 'none'
+        print(f"PR Co-authors: {co_authors_str}")
+        sys.stdout.flush()
+        
+        return {
+            'user': pr_user,
+            'co_authors': co_authors_str,
+            'is_bot': is_bot
+        }
+        
+    except requests.exceptions.RequestException as e:
+        print(f"Error fetching PR information: {e}")
+        sys.stdout.flush()
+        return {'user': 'unknown', 'co_authors': 'none', 'is_bot': False}
+
 # --- Helper Function to Create/Update GitHub Check Run ---
 def create_or_update_github_check_run(status, conclusion=None, output_title_override=None, output_summary=None, details_url=None):
     global CHECK_RUN_ID
@@ -158,11 +234,39 @@ def main():
         print(trigger_message)
         sys.stdout.flush()
 
+        # Get PR information (user and co-authors)
+        pr_info = get_pr_info() if PR_NUMBER else None
+        
         build_params = {'GIT_COMMIT_SHA': COMMIT_SHA, 'BRANCH_NAME': BRANCH_NAME}
         if PR_NUMBER:
             build_params['PR_NUMBER'] = PR_NUMBER
         
         build_params['GITHUB_REPOSITORY'] = GITHUB_REPOSITORY
+        
+        # Add PR user and co-authors to build params
+        if PR_NUMBER and pr_info:
+            # Determine parameter names based on whether creator is a bot/agent
+            if pr_info.get('is_bot'):
+                build_params['PR_CO_AUTH'] = pr_info.get('user', 'unknown')
+                print(f"PR created by agent/bot: {pr_info.get('user', 'unknown')}")
+            else:
+                build_params['PR_USER'] = pr_info.get('user', 'unknown')
+                print(f"PR created by user: {pr_info.get('user', 'unknown')}")
+            
+            # Add co-authors if any exist (check for both 'none' and 'unknown')
+            co_authors = pr_info.get('co_authors', 'none')
+            if co_authors not in ('none', 'unknown'):
+                build_params['PR_CO_AUTHORS'] = co_authors
+                print(f"PR Co-authors: {co_authors}")
+        
+        sys.stdout.flush()
+        
+        # Print all build parameters once before attempting to trigger
+        print(f"\n=== BUILD PARAMETERS ===")
+        for key, value in sorted(build_params.items()):
+            print(f"  {key}: {value}")
+        print(f"========================\n")
+        sys.stdout.flush()
         
         build_number = None
         job_started = False
@@ -171,7 +275,7 @@ def main():
             print(f"\n--- Attempt {attempt + 1} of {MAX_TRIGGER_ATTEMPTS} to trigger and start Jenkins job ---")
             sys.stdout.flush()
 
-            print(f"Triggering job '{JENKINS_JOB_NAME}' with parameters: {build_params}")
+            print(f"Triggering job '{JENKINS_JOB_NAME}' with parameters...")
             sys.stdout.flush()
             queue_item_number = server.build_job(JENKINS_JOB_NAME, parameters=build_params)
 
