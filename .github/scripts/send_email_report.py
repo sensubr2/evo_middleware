@@ -6,6 +6,7 @@ Uses SMTP to send consolidated daily agent workflow summaries
 
 import os
 import sys
+import socket
 import smtplib
 import argparse
 from email.mime.text import MIMEText
@@ -19,8 +20,8 @@ def send_email_report(
     recipients,
     smtp_server,
     smtp_port,
-    username,
-    password,
+    username=None,
+    password=None,
     from_email=None
 ):
     """
@@ -32,9 +33,9 @@ def send_email_report(
         recipients: Comma-separated list of email addresses
         smtp_server: SMTP server address
         smtp_port: SMTP server port
-        username: SMTP username for authentication
-        password: SMTP password for authentication
-        from_email: Sender email address (defaults to username)
+        username: SMTP username for authentication (optional)
+        password: SMTP password for authentication (optional)
+        from_email: Sender email address (defaults to username or 'noreply@synamedia.com')
     
     Returns:
         bool: True if email sent successfully, False otherwise
@@ -48,7 +49,7 @@ def send_email_report(
     
     # Set from email
     if not from_email:
-        from_email = username
+        from_email = username if username else 'noreply@synamedia.com'
     
     # Read HTML content
     try:
@@ -72,12 +73,29 @@ def send_email_report(
     try:
         print(f"Connecting to SMTP server {smtp_server}:{smtp_port}...")
         
+        # Check if authentication is required
+        # Validate partial credentials - both or neither should be provided
+        # Note: Empty strings or None values are treated as no authentication
+        has_username = bool(username)
+        has_password = bool(password)
+        
+        if has_username != has_password:
+            print("⚠️ Warning: Partial SMTP credentials provided (only username or password)", file=sys.stderr)
+            print("Both username and password are required for authentication", file=sys.stderr)
+            print("Proceeding without authentication...", file=sys.stderr)
+            use_auth = False
+        else:
+            use_auth = has_username and has_password
+        
         # Use STARTTLS for port 587, SSL for port 465, plain for others
         if smtp_port == 465:
             # Use SSL
             with smtplib.SMTP_SSL(smtp_server, smtp_port, timeout=30) as server:
-                print("Logging in...")
-                server.login(username, password)
+                if use_auth:
+                    print("Logging in...")
+                    server.login(username, password)
+                else:
+                    print("Sending without authentication...")
                 print(f"Sending email to {', '.join(recipient_list)}...")
                 server.send_message(msg)
         else:
@@ -88,8 +106,11 @@ def send_email_report(
                     print("Starting TLS...")
                     server.starttls()
                     server.ehlo()
-                print("Logging in...")
-                server.login(username, password)
+                if use_auth:
+                    print("Logging in...")
+                    server.login(username, password)
+                else:
+                    print("Sending without authentication...")
                 print(f"Sending email to {', '.join(recipient_list)}...")
                 server.send_message(msg)
         
@@ -103,8 +124,23 @@ def send_email_report(
     except smtplib.SMTPException as e:
         print(f"❌ SMTP error: {e}", file=sys.stderr)
         return False
+    except ConnectionRefusedError as e:
+        print(f"❌ Connection refused to {smtp_server}:{smtp_port}", file=sys.stderr)
+        print("This SMTP server is not accepting connections.", file=sys.stderr)
+        print("To fix: Configure MAIL_SERVER and MAIL_PORT secrets with the correct SMTP server.", file=sys.stderr)
+        return False
+    except socket.gaierror as e:
+        print(f"❌ Cannot resolve hostname {smtp_server}: {e}", file=sys.stderr)
+        print("The SMTP server hostname could not be found.", file=sys.stderr)
+        print("To fix: Configure MAIL_SERVER secret with a valid SMTP server hostname.", file=sys.stderr)
+        return False
+    except socket.timeout as e:
+        print(f"❌ Connection timeout to {smtp_server}:{smtp_port}", file=sys.stderr)
+        print("The SMTP server is not responding.", file=sys.stderr)
+        return False
     except Exception as e:
         print(f"❌ Error sending email: {e}", file=sys.stderr)
+        print(f"SMTP Server: {smtp_server}:{smtp_port}", file=sys.stderr)
         return False
 
 
@@ -129,28 +165,28 @@ def main():
     )
     parser.add_argument(
         '--smtp-server',
-        default='smtp.gmail.com',
-        help='SMTP server address (default: smtp.gmail.com)'
+        default='smtp.office365.com',
+        help='SMTP server address (default: smtp.office365.com for Office 365)'
     )
     parser.add_argument(
         '--smtp-port',
         type=int,
         default=587,
-        help='SMTP server port (default: 587)'
+        help='SMTP server port (default: 587 for Office 365 with STARTTLS)'
     )
     parser.add_argument(
         '--username',
-        required=True,
-        help='SMTP username for authentication'
+        required=False,
+        help='SMTP username for authentication (required for Office 365)'
     )
     parser.add_argument(
         '--password',
-        required=True,
-        help='SMTP password for authentication'
+        required=False,
+        help='SMTP password for authentication (required for Office 365)'
     )
     parser.add_argument(
         '--from-email',
-        help='Sender email address (defaults to username)'
+        help='Sender email address (defaults to username or noreply@synamedia.com if no username provided)'
     )
     
     args = parser.parse_args()

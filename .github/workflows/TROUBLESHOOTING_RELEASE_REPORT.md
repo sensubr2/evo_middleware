@@ -43,23 +43,36 @@ gh run view <run-id> --repo <org>/<repo>
 **Check Secrets Configuration:**
 ```bash
 # Required secrets:
-MAIL_USERNAME=<smtp-username>
-MAIL_PASSWORD=<smtp-password>
+SMTP_USER=<office365-email>
+SMTP_USER_TOKEN=<office365-password-or-app-token>
 
-# Optional secrets (with defaults):
-MAIL_SERVER=smtp.gmail.com  # default
-MAIL_PORT=587               # default
-MAIL_FROM=<from-email>      # defaults to MAIL_USERNAME
+# Optional secrets (use defaults or override):
+MAIL_SERVER=smtp.office365.com  # default (Office 365 SMTP)
+MAIL_PORT=587                    # default (Office 365 with STARTTLS)
+MAIL_FROM=<from-email>           # defaults to SMTP_USER
+MAIL_RECIPIENTS=<emails>         # defaults to evoplatformteam@synamedia.com
 ```
 
 **Verify SMTP Server Settings:**
-- Gmail: `smtp.gmail.com:587` (requires App Password if 2FA enabled)
-- Office365: `smtp.office365.com:587`
+- Office 365 (default): `smtp.office365.com:587` (requires SMTP_USER/SMTP_USER_TOKEN authentication)
+- Gmail: `smtp.gmail.com:587` (requires authentication and App Password if 2FA enabled)
+- Internal relay: `mail.synamedia.com:25` (may work without authentication, contact IT)
 - Custom: Verify with your IT department
 
-**Test SMTP Credentials:**
+**Test Office 365 SMTP Credentials:**
 ```python
 import smtplib
+server = smtplib.SMTP('smtp.office365.com', 587)
+server.starttls()
+server.login('your-email@domain.com', 'your-password-or-token')
+server.quit()
+print("✅ Office 365 SMTP credentials valid")
+```
+
+**Test Other SMTP Servers:**
+```python
+import smtplib
+# For authenticated servers
 server = smtplib.SMTP('smtp.gmail.com', 587)
 server.starttls()
 server.login('username', 'password')

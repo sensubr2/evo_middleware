@@ -162,14 +162,15 @@ The consolidated report provides a complete quality snapshot:
 ### Required Secrets
 
 - `GEN_PAT`: GitHub Personal Access Token (for API access and tag operations)
-- `MAIL_USERNAME`: SMTP username (optional for email)
-- `MAIL_PASSWORD`: SMTP password (optional for email)
+- `SMTP_USER`: SMTP username for Office 365 authentication
+- `SMTP_USER_TOKEN`: SMTP password for Office 365 authentication
 
 ### Optional Secrets
 
-- `MAIL_SERVER`: SMTP server address (default: smtp.gmail.com)
-- `MAIL_PORT`: SMTP port (default: 587)
-- `MAIL_FROM`: From email address (default: MAIL_USERNAME)
+- `MAIL_SERVER`: SMTP server address (default: smtp.office365.com)
+- `MAIL_PORT`: SMTP port (default: 587 for Office 365 with STARTTLS)
+- `MAIL_FROM`: From email address (default: SMTP_USER)
+- `MAIL_RECIPIENTS`: Comma-separated email recipients (default: evoplatformteam@synamedia.com)
 
 ## Manual Trigger Options
 

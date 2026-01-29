@@ -194,10 +194,11 @@ The workflow requires the following GitHub Secrets to be configured:
 | Secret | Description | Used For |
 |--------|-------------|----------|
 | `GEN_PAT` | GitHub Personal Access Token | Tag creation and API access |
-| `MAIL_SERVER` | SMTP server address | Email sending (default: smtp.gmail.com) |
-| `MAIL_PORT` | SMTP server port | Email sending (default: 587) |
-| `MAIL_USERNAME` | SMTP username/email | Email authentication |
-| `MAIL_PASSWORD` | SMTP password/app password | Email authentication |
+| `SMTP_USER` | SMTP username/email | Email authentication (Office 365) |
+| `SMTP_USER_TOKEN` | SMTP password/app password | Email authentication (Office 365) |
+| `MAIL_SERVER` | SMTP server address | Email sending (optional, default: smtp.office365.com) |
+| `MAIL_PORT` | SMTP server port | Email sending (optional, default: 587) |
+| `MAIL_RECIPIENTS` | Comma-separated email addresses | Email recipients (optional, default: evoplatformteam@synamedia.com) |
 
 ### Setting Up Secrets
 
@@ -205,10 +206,17 @@ The workflow requires the following GitHub Secrets to be configured:
    - Already exists in the repository
    - Must have `repo` and `actions: read` scopes
 
-2. **Email Secrets:**
-   - Navigate to: Settings → Secrets and variables → Actions
-   - Click "New repository secret"
-   - Add each email secret with appropriate values
+2. **Email Secrets (Required for Office 365):**
+   - The workflow uses Office 365 SMTP by default (`smtp.office365.com:587`)
+   - Required secrets:
+     - Navigate to: Settings → Secrets and variables → Actions
+     - Click "New repository secret"
+     - Add: `SMTP_USER` (Office 365 email address)
+     - Add: `SMTP_USER_TOKEN` (Office 365 password or app-specific password)
+   - Optional overrides:
+     - `MAIL_SERVER` - To use a different SMTP server
+     - `MAIL_PORT` - To use a different port
+     - `MAIL_RECIPIENTS` - To change email recipients
 
 ## Artifacts
 
