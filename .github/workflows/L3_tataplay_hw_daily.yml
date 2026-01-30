@@ -131,7 +131,7 @@ jobs:
                 mkdir -p /home/${{ matrix.name }}
                 
                 echo "[INFO] Copying tar file locally"
-                cp "$NFS_PATH/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" /home/${{ matrix.name }}
+                cp "$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" /home/${{ matrix.name }}
                 
                 echo "[INFO] Untarring image"
                 tar -xvf /home/${{ matrix.name }}/${{ matrix.name }}.tar.gz -C /home/${{ matrix.name }}
@@ -169,7 +169,7 @@ jobs:
                 sshpass -p "${{ secrets.PI_PASSWORD }}" ssh -o StrictHostKeyChecking=no "${PI_USER}@${PI_IP}" "rm -f ${PI_DEST}/../full_console_log.txt"
  
                 echo "[INFO] rsync image to PI"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" rsync -avz "$NFS_PATH/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" "${PI_USER}@${PI_IP}:${PI_DEST}/"
+                sshpass -p "${{ secrets.PI_PASSWORD }}" rsync -avz "$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" "${PI_USER}@${PI_IP}:${PI_DEST}/"
                 
                 echo "[INFO] Untarring on PI"
                 sshpass -p "${{ secrets.PI_PASSWORD }}" ssh "${PI_USER}@${PI_IP}" "tar -xvf ${PI_DEST}/${{ matrix.name }}.tar.gz -C ${PI_DEST}"
@@ -219,7 +219,7 @@ jobs:
                 sshpass -p "${{ secrets.PI_PASSWORD }}" ssh -o StrictHostKeyChecking=no "${PI_USER}@${PI_IP}" "rm -f ${PI_DEST}/../full_console_log.txt"
                 
                 echo "[INFO] rsync image to PI"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" rsync -avz "$NFS_PATH/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" "${PI_USER}@${PI_IP}:${PI_DEST}/"
+                sshpass -p "${{ secrets.PI_PASSWORD }}" rsync -avz "$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" "${PI_USER}@${PI_IP}:${PI_DEST}/"
                 
                 echo "[INFO] Untarring on PI"
                 sshpass -p "${{ secrets.PI_PASSWORD }}" ssh "${PI_USER}@${PI_IP}" "tar -xvf ${PI_DEST}/${{ matrix.name }}.tar.gz -C ${PI_DEST}"
@@ -270,7 +270,7 @@ jobs:
                 sshpass -p "${{ secrets.PI_PASSWORD }}" ssh -o StrictHostKeyChecking=no "${PI_USER}@${PI_IP}" "rm -f ${PI_DEST}/../full_console_log.txt"
                 
                 echo "[INFO] rsync image to PI"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" rsync -avz "$NFS_PATH/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" "${PI_USER}@${PI_IP}:${PI_DEST}/"
+                sshpass -p "${{ secrets.PI_PASSWORD }}" rsync -avz "$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" "${PI_USER}@${PI_IP}:${PI_DEST}/"
                 
                 echo "[INFO] Untarring on PI"
                 sshpass -p "${{ secrets.PI_PASSWORD }}" ssh "${PI_USER}@${PI_IP}" "tar -xvf ${PI_DEST}/${{ matrix.name }}.tar.gz -C ${PI_DEST}"
