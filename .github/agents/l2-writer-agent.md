@@ -245,10 +245,11 @@ L2 tests require proper build configuration:
 **CMakeLists.txt:** May include runtime header generation for stubs
 
 **Critical Build Rules:**
-1. **NEVER check in build folders** - Add to .gitignore: `evo_tools/L2Tests/tests/<component>/build/`
-2. **Do NOT include component's own mock** in CMakeLists.txt when compiling real source files (causes multiple definition errors)
-3. **Include all component source files** in src.mk for true L2 component-level testing
-4. **Mock only external dependencies** (Core APIs, HAL, other components) in CMakeLists.txt
+1. **NEVER check in build folders** - Build folders are automatically ignored by repository-level .gitignore
+2. **Do NOT create/check in .gitignore files in component test directories** - These are not needed and should not be committed
+3. **Do NOT include component's own mock** in CMakeLists.txt when compiling real source files (causes multiple definition errors)
+4. **Include all component source files** in src.mk for true L2 component-level testing
+5. **Mock only external dependencies** (Core APIs, HAL, other components) in CMakeLists.txt
 
 **Example CMakeLists.txt (storage_util):**
 ```cmake
@@ -275,33 +276,123 @@ set(MOCK_FILES
 ### 1.9 Test Documentation
 
 **Header Description (Required):**
-Each test must have a comment block with:
-- Test case number (sequential)
-- Test name/description
-- Purpose of the test
-- Expected result
+Each test must have a Doxygen-style comment block with:
+- `@Test Case Number`: Sequential test case number
+- `@Test Case Name`: Descriptive name following naming convention (e.g., APIFunction_ScenarioTestPositive/Negative)
+- `@brief`: One-line summary of what the test validates
+- `@details`: Detailed description of the test purpose and what it verifies
+- `@param[in]`: Input parameters being tested (or "None")
+- `@param[out]`: Expected output/side effects (or "None")
+- `@return`: Expected return value
 
 **Comment Format:**
-- Use C-style comments (`/* */`) for test case headers
+- Use Doxygen-style comments (`/** */`) for test case headers
 - Use inline comments (`/* Arrange */`, `/* Act */`, `/* Assert */`) for test structure
 - Number test cases sequentially (1, 2, 3, ...)
+- **CRITICAL**: All variable declarations must be at the beginning of the test function
 
-**Example:**
+**Example (Doxygen-style format):**
 ```cpp
-/*
- * Test Case Number: 1
- * Test: negative_STORAGE_API_GetHDSettings_NullPointer
- * Description: Verify that function returns ILLEGAL_PARAMETER when
- *              NULL pointer is passed as parameter. This tests the API
- *              parameter validation layer before attempting NVRAM access.
- * Expected Result: Function returns ILLEGAL_PARAMETER without crash
- */
+/**
+ * @Test Case Number: 1
+ * @Test Case Name: STORAGE_API_GetHDSettings_NullPointerTestNegative
+ * @brief: Test STORAGE_API_GetHDSettings with NULL pointer parameter
+ * @details: Verify that function returns ILLEGAL_PARAMETER when
+ *           NULL pointer is passed as parameter. This tests the API
+ *           parameter validation layer before attempting NVRAM access.
+ * @param[in]    : NULL pointer for settings parameter
+ * @param[out]   : None
+ * @return       : ILLEGAL_PARAMETER
+ **/
 TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_NullPointer)
 {
+    STATUS ret;
+    
+    /* Arrange - Ensure no NVRAM read is attempted for ILLEGAL_PARAMETER cases */
+    EXPECT_CALL(GetCoreMock(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+    
     /* Act */
-    STATUS ret = STORAGE_API_GetHDSettings(NULL);
+    ret = STORAGE_API_GetHDSettings(NULL);
     
     /* Assert */
+    EXPECT_EQ(ret, ILLEGAL_PARAMETER);
+}
+```
+
+**IMPORTANT Guidelines from PR Reviews:**
+1. **Variable Declarations**: ALL variable declarations (including `STATUS ret`) must be at the beginning of the test function, not in the Act section
+2. **ILLEGAL_PARAMETER Tests**: For all tests expecting ILLEGAL_PARAMETER, add `EXPECT_CALL(...).Times(0)` to verify no backend operations are attempted
+3. **Consistent Format**: Apply Doxygen-style headers to ALL test cases in the file for consistency
+
+### 1.10 Critical L2 Test Requirements - PR Review Learnings
+
+**These requirements are derived from actual PR reviews and MUST be followed to avoid rework:**
+
+#### Code Style Requirements:
+1. **Doxygen-Style Headers (MANDATORY):**
+   - ALL test cases must use Doxygen-style comment headers (`/** */`)
+   - Include all required fields: `@Test Case Number`, `@Test Case Name`, `@brief`, `@details`, `@param[in]`, `@param[out]`, `@return`
+   - Apply to both new AND existing test cases when modifying a test file
+   - Test Case Name should follow format: `<APIFunction>_<Scenario>Test<Positive|Negative>`
+
+2. **Variable Declaration Placement (CRITICAL):**
+   - Declare ALL variables at the beginning of the test function
+   - NEVER declare variables in Act or Assert sections
+   - Example: Declare `STATUS ret;` at the top, then assign `ret = function()` in Act section
+
+3. **ILLEGAL_PARAMETER Test Verification:**
+   - For ALL tests that expect `ILLEGAL_PARAMETER` return value, add verification that no backend operations occur
+   - Add `EXPECT_CALL(GetCoreMock(), APIReadNVRAM(...)).Times(0)` before calling the API
+   - This validates that parameter validation happens before any backend access
+
+#### File Management Requirements:
+4. **Do NOT Check In .gitignore Files:**
+   - Build directories are already ignored by repository-level .gitignore
+   - Do NOT create or commit `.gitignore` files in component test directories (e.g., `evo_tools/L2Tests/tests/<component>/.gitignore`)
+   - If accidentally created, remove them before final commit
+
+5. **Build Directory Handling:**
+   - Build directories will be automatically ignored
+   - No need to add local `.gitignore` files
+   - Clean build directories before committing if accidentally staged
+
+#### Review Process Requirements:
+6. **Address Review Comments Systematically:**
+   - When updating test headers, update ALL test cases (1 through N) for consistency
+   - Don't leave some test cases with old format and others with new format
+   - Apply all style requirements uniformly across the entire test file
+
+7. **Documentation Synchronization:**
+   - Update `.rst` documentation files whenever test cases are added or modified
+   - Ensure test counts in documentation match actual TEST_F count in code
+   - Update both summary sections and detailed test case descriptions
+
+**Example of Complete Test Following All Requirements:**
+```cpp
+/**
+ * @Test Case Number: 14
+ * @Test Case Name: STORAGE_API_GetVersionInfo_BothParametersNullTestNegative
+ * @brief: Test STORAGE_API_GetVersionInfo with both output parameters NULL
+ * @details: Verify that STORAGE_API_GetVersionInfo returns ILLEGAL_PARAMETER
+ *           when both output parameters are NULL. This tests the API
+ *           parameter validation layer before attempting NVRAM access.
+ * @param[in]    : NULL pointers for both prev_nv_hdr and current_nv_hdr
+ * @param[out]   : None
+ * @return       : ILLEGAL_PARAMETER
+ **/
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetVersionInfo_BothParametersNull)
+{
+    STATUS ret;
+    
+    /* Arrange - Ensure no NVRAM read is attempted */
+    EXPECT_CALL(GetCoreMock(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+    
+    /* Act - Call with both NULL parameters */
+    ret = STORAGE_API_GetVersionInfo(NULL, NULL);
+    
+    /* Assert - Function should return ILLEGAL_PARAMETER */
     EXPECT_EQ(ret, ILLEGAL_PARAMETER);
 }
 ```

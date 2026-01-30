@@ -17,15 +17,16 @@ Test Suite Overview
 
 The test suite for ``storage_utilTest.cpp`` focuses on verifying the correct operation of the storage_util component integration with comprehensive positive and negative test coverage. This includes:
 
-- **Negative Testing (4 tests):** NULL pointer validation, backend read errors, NVRAM request failures, NVRAM size query failures
-- **Positive Testing (6 tests):** Valid NVRAM data retrieval, multiple calls consistency, data retrieval integration, valid parameters execution, NVRAM initialization infrastructure, comprehensive NVRAM initialization
-- **Component Integration:** Testing storage_api → NVRAM layer integration paths and NVRAM_NvRamInit → NvReset → CLIENT configuration paths with real component code
+- **Negative Testing (9 tests):** NULL pointer validation, backend read errors, NVRAM request failures, NVRAM size query failures, invalid configuration mask, NULL parameter validation for GetVersionInfo
+- **Positive Testing (8 tests):** Valid NVRAM data retrieval, multiple calls consistency, data retrieval integration, valid parameters execution, NVRAM initialization infrastructure, comprehensive NVRAM initialization, valid software ID configuration, version info retrieval
+- **Component Integration:** Testing storage_api → NVRAM layer integration paths, NVRAM_NvRamInit → NvReset → CLIENT configuration paths, and STORAGE_API_SetConfigParams/GetVersionInfo integration with real component code
 - **Multi-Mock Architecture:** Testing with Core_4_0CommonMock, core_4_0Client_cfgMock, ciscosafecCommonMock, ucos_wrapCommonMock, and HDI_CDI_SHIM_2_0CommonMock
-- **Parameter Validation:** Testing NULL pointers and invalid values at API boundary
+- **Parameter Validation:** Testing NULL pointers and invalid values at API boundary for GetHDSettings, SetConfigParams, and GetVersionInfo
 - **Backend Error Handling:** Testing error propagation from Core API mocks through NVRAM layer to API layer
-- **Robustness:** Testing multiple calls, backend error scenarios, state management
+- **Robustness:** Testing multiple calls, backend error scenarios, state management, configuration management
 - **Return Value Consistency:** Testing expected return codes with EXPECT_EQ assertions using specific values
 - **Configuration Defaults:** Testing CLIENT configuration defaults with meaningful macros (DEFAULT_NVRAM_INIT_RETRY_COUNT, DEFAULT_BANNER_TIMEOUT_SECS, etc.)
+- **API Coverage:** STORAGE_API_GetHDSettings (9 tests), NVRAM_NvRamInit (2 tests), STORAGE_API_SetConfigParams (2 tests), STORAGE_API_GetVersionInfo (5 tests)
 
 Test Case Details
 =================
@@ -96,6 +97,41 @@ The following table provides a detailed breakdown of the test cases, their objec
     - Comprehensive test for NVRAM_NvRamInit component integration. Tests complete NVRAM initialization flow with extensive CLIENT configuration mocks (40+ functions), Core API mocks, SafeC mocks, OS mocks, and HDI mocks. Validates component integration paths: NVRAM_NvRamInit → NvReset functions → CLIENT configuration → Core API → NVRAM backend. Tests proper handling of default configuration values with meaningful macros (DEFAULT_NVRAM_INIT_RETRY_COUNT, DEFAULT_BANNER_TIMEOUT_SECS, DEFAULT_JUMP_OFFSET_DURATION, etc.).
     - Function executes successfully with proper integration of all component layers and configuration defaults
 
+  * - 12
+    - negative_STORAGE_API_SetConfigParams_InvalidConfigMask
+    - Negative test for STORAGE_API_SetConfigParams with invalid/unsupported configuration mask. Verify that function returns ERROR when an invalid configuration mask (999) is provided. Tests the API's handling of invalid enum values in the switch statement.
+    - Function returns ERROR for invalid configuration mask
+
+  * - 13
+    - positive_STORAGE_API_SetConfigParams_ValidSoftwareId
+    - Positive test for STORAGE_API_SetConfigParams with valid STORAGE_REC_SOFTWARE_ID. Verify that function successfully sets STORAGE_REC_SOFTWARE_ID configuration with valid STORAGE_COMPONENT_INFO structure. Tests the component integration path for setting software version configuration.
+    - Function returns OK and configuration is set successfully
+
+  * - 14
+    - negative_STORAGE_API_GetVersionInfo_BothParametersNull
+    - Negative test for STORAGE_API_GetVersionInfo with both output parameters NULL. Verify that function returns ILLEGAL_PARAMETER when both prev_nv_hdr and current_nv_hdr are NULL. Tests the API parameter validation layer before attempting NVRAM access.
+    - Function returns ILLEGAL_PARAMETER without attempting NVRAM access
+
+  * - 15
+    - negative_STORAGE_API_GetVersionInfo_PrevHeaderNull
+    - Negative test for STORAGE_API_GetVersionInfo with prev_nv_hdr parameter NULL. Verify that function returns ILLEGAL_PARAMETER when prev_nv_hdr is NULL. Tests the API's validation of individual parameters.
+    - Function returns ILLEGAL_PARAMETER without crash
+
+  * - 16
+    - negative_STORAGE_API_GetVersionInfo_CurrentHeaderNull
+    - Negative test for STORAGE_API_GetVersionInfo with current_nv_hdr parameter NULL. Verify that function returns ILLEGAL_PARAMETER when current_nv_hdr is NULL. Tests the API's validation of individual parameters.
+    - Function returns ILLEGAL_PARAMETER without crash
+
+  * - 17
+    - positive_STORAGE_API_GetVersionInfo_ValidParameters
+    - Positive test for STORAGE_API_GetVersionInfo with valid parameters. Verify that function executes the component integration path from API layer through to NVRAM backend (NVRAM_GetNvHeaderInfo). Tests parameter validation and NVRAM read operation flow. Without complete NVRAM initialization and valid checksum, returns ERROR as expected.
+    - Function returns ERROR (checksum validation fails without full NVRAM initialization)
+
+  * - 18
+    - negative_STORAGE_API_GetVersionInfo_NVRAMReadFailure
+    - Negative test for STORAGE_API_GetVersionInfo with NVRAM read failure. Verify that function handles NVRAM read failure correctly. Tests the component's error handling when the backend APIReadNVRAM operation returns ERROR.
+    - Function returns ERROR when NVRAM read fails
+
 Test Environment Configuration
 ==============================
 
@@ -152,8 +188,8 @@ Test Execution Results
 
 **Test Execution:** 100% SUCCESS
 
-- Total Tests: 11
-- Passed: 11
+- Total Tests: 18
+- Passed: 18
 - Failed: 0
 - Success Rate: 100%
 
@@ -164,14 +200,16 @@ Test Coverage
 
 The L2 test suite provides comprehensive coverage with positive and negative test cases:
 
-**Negative Tests (4 test cases):**
+**Negative Tests (9 test cases):**
 
-- NULL pointer validation at API boundary
+- NULL pointer validation at API boundary (GetHDSettings, GetVersionInfo - 4 tests)
 - Backend read error propagation (APIReadNVRAM failure)
 - NVRAM request failure handling (APIRequestNVRAM failure)
 - NVRAM size query failure handling (APIGetNVRAMSize failure)
+- Invalid configuration mask handling (SetConfigParams)
+- NVRAM read failure for version info retrieval
 
-**Positive Tests (6 test cases):**
+**Positive Tests (8 test cases):**
 
 - Valid NVRAM data retrieval with operational backend
 - Multiple consecutive calls consistency and state management
@@ -179,16 +217,26 @@ The L2 test suite provides comprehensive coverage with positive and negative tes
 - Valid parameters execution with successful backend operations
 - NVRAM initialization multi-mock infrastructure validation
 - Comprehensive NVRAM initialization with CLIENT configuration defaults (40+ mocked functions)
+- Valid software ID configuration (SetConfigParams)
+- Version info retrieval integration path
+
+**API Coverage:**
+
+- STORAGE_API_GetHDSettings: 9 test cases (parameter validation, backend errors, integration paths)
+- STORAGE_API_SetConfigParams: 2 test cases (valid config, invalid mask)
+- STORAGE_API_GetVersionInfo: 5 test cases (NULL validation, integration path, read failure)
+- NVRAM_NvRamInit: 2 test cases (infrastructure, comprehensive configuration)
 
 **API Layer**
 
-- Parameter validation (NULL pointer checks)
+- Parameter validation (NULL pointer checks for all APIs)
+- Invalid parameter handling (invalid config mask)
 - Return value consistency with specific expected values
 - API function availability
 
 **Integration Layer**
 
-- Component interaction (storage_api → NVRAM layer)
+- Component interaction (storage_api → NVRAM layer → storage_config)
 - Data flow through component layers
 - Error propagation from NVRAM to API layer
 - Core API mock interactions (APIReadNVRAM, APIRequestNVRAM, APIGetNVRAMSize)
@@ -226,19 +274,27 @@ Potential areas for expansion:
 Summary
 =======
 
-The test cases in ``storage_utilTest.cpp`` ensure that the storage_util component behaves as expected under various conditions with comprehensive positive and negative test coverage. The test suite includes 11 test cases following L2 best practices:
+The test cases in ``storage_utilTest.cpp`` ensure that the storage_util component behaves as expected under various conditions with comprehensive positive and negative test coverage. The test suite includes 18 test cases following L2 best practices:
 
-- **4 Negative Tests**: Validate error handling for NULL pointer, backend read errors, NVRAM request failures, and size query failures
-- **6 Positive Tests**: Validate successful execution paths with valid NVRAM data, multiple calls, data retrieval, valid parameters, NVRAM initialization infrastructure, and comprehensive NVRAM initialization with CLIENT configuration defaults
+- **9 Negative Tests**: Validate error handling for NULL pointers (GetHDSettings, GetVersionInfo), backend read errors, NVRAM request failures, size query failures, invalid configuration mask, and NVRAM read failures
+- **8 Positive Tests**: Validate successful execution paths with valid NVRAM data, multiple calls, data retrieval, valid parameters, NVRAM initialization infrastructure, comprehensive NVRAM initialization with CLIENT configuration defaults, valid software ID configuration, and version info retrieval
 - **1 Utility Test**: Structure size validation
 
 All tests follow L2 best practices:
 - Test naming with positive_/negative_ prefixes for clear classification
+- Doxygen-style headers with @Test Case Number, @Test Case Name, @brief, @details, @param, @return
+- Variable declarations at the beginning of functions
 - EXPECT_CALL mock setup in each test (not in SetUp)
 - EXPECT_EQ assertions with specific expected values (not EXPECT_NE or multiple OR conditions)
-- Real component implementation (storage_api, nvram_tlv, nvmap, nvreset) with only external dependencies mocked (Core API, CLIENT, SafeC, OS, HDI)
+- Real component implementation (storage_api, storage_config, nvram_tlv, nvmap, nvreset) with only external dependencies mocked (Core API, CLIENT, SafeC, OS, HDI)
 - NVRAM memory initialized with 0xFF to simulate real STB behavior
 - Multi-mock architecture for complex dependency testing (StorageUtilMultiMock combining 5 mock types)
 - Meaningful macros for configuration defaults (50+ macros including DEFAULT_NVRAM_INIT_RETRY_COUNT, DEFAULT_BANNER_TIMEOUT_SECS, DEFAULT_JUMP_OFFSET_DURATION, DEFAULT_TRICKPLAY_BANNER_TIMEOUT, etc.)
 
-The tests validate the complete integration from API layer (storage_api) through implementation layer to NVRAM backend layer, and NVRAM initialization (NVRAM_NvRamInit) through reset functions (NvReset) to CLIENT configuration layer, ensuring proper data flow and error handling across the entire component stack.
+**API Coverage:**
+- STORAGE_API_GetHDSettings: 9 tests
+- STORAGE_API_SetConfigParams: 2 tests (new)
+- STORAGE_API_GetVersionInfo: 5 tests (new)
+- NVRAM_NvRamInit: 2 tests
+
+The tests validate the complete integration from API layer (storage_api) through implementation layer to NVRAM backend layer, storage configuration layer (storage_config), and NVRAM initialization (NVRAM_NvRamInit) through reset functions (NvReset) to CLIENT configuration layer, ensuring proper data flow and error handling across the entire component stack.

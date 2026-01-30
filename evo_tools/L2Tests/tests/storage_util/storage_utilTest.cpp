@@ -67,34 +67,48 @@ HDI_CDI_SHIM_2_0CommonMock& StorageUtilComponentTest::GetHDIMock() {
     return GetInstance<StorageUtilMultiMock>();
 }
 
-/*
- * Test Case Number: 1
- * Test: STORAGE_API_GetHDSettings - Negative test with NULL pointer
- * Description: Verify that function returns ILLEGAL_PARAMETER when
- *              NULL pointer is passed as parameter. This tests the API
- *              parameter validation layer before NVRAM access.
- * Expected Result: Function returns ILLEGAL_PARAMETER without attempting NVRAM access
- */
+/**
+ * @Test Case Number: 1
+ * @Test Case Name: STORAGE_API_GetHDSettings_NullPointerTestNegative
+ * @brief: Test STORAGE_API_GetHDSettings with NULL pointer parameter
+ * @details: Verify that function returns ILLEGAL_PARAMETER when
+ *           NULL pointer is passed as parameter. This tests the API
+ *           parameter validation layer before NVRAM access.
+ * @param[in]    : NULL pointer for settings parameter
+ * @param[out]   : None
+ * @return       : ILLEGAL_PARAMETER
+ **/
 TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_NullPointer)
 {
+    STATUS ret;
+    
+    /* Arrange - Ensure no NVRAM read is attempted */
+    EXPECT_CALL(GetCoreMock(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+    
     /* Act */
-    STATUS ret = STORAGE_API_GetHDSettings(NULL);
+    ret = STORAGE_API_GetHDSettings(NULL);
     
     /* Assert */
     EXPECT_EQ(ret, ILLEGAL_PARAMETER);
 }
 
-/*
- * Test Case Number: 2  
- * Test: STORAGE_API_GetHDSettings - Positive test with valid NVRAM data
- * Description: Verify successful retrieval when NVRAM contains valid HD settings data.
- *              Tests the component integration with properly initialized NVRAM.
- * Expected Result: Function returns NSTATUS_ERROR_EMPTY (expected for 0xFF initialized NVRAM)
- */
+/**
+ * @Test Case Number: 2
+ * @Test Case Name: STORAGE_API_GetHDSettings_ValidNVRAMDataTestPositive
+ * @brief: Test STORAGE_API_GetHDSettings with valid NVRAM data
+ * @details: Verify successful retrieval when NVRAM contains valid HD settings data.
+ *           Tests the component integration with properly initialized NVRAM.
+ * @param[in]    : Valid pointer to NVRAM_HD_SETTINGS structure
+ * @param[out]   : Settings populated from NVRAM
+ * @return       : NSTATUS_ERROR_EMPTY (expected for 0xFF initialized NVRAM)
+ **/
 TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_ValidNVRAMData)
 {
-    /* Arrange */
     NVRAM_HD_SETTINGS settings;
+    STATUS ret;
+    
+    /* Arrange */
     memset(&settings, 0, sizeof(settings));
     
     /* Set up Core API mock expectations for NVRAM operations */
@@ -127,22 +141,27 @@ TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_ValidNVRAMDa
             }));
     
     /* Act */
-    STATUS ret = STORAGE_API_GetHDSettings(&settings);
+    ret = STORAGE_API_GetHDSettings(&settings);
     
     /* Assert - NVRAM initialized with 0xFF returns 0xFFFF (feature not initialized) */
     EXPECT_EQ(ret, (STATUS)0xFFFF);
 }
 
-/*
- * Test Case Number: 3
- * Test: STORAGE_API_GetHDSettings - Negative test with backend read error
- * Description: Verify error handling when Core API backend read fails.
- * Expected Result: Function returns ERROR when backend read operation fails
- */
+/**
+ * @Test Case Number: 3
+ * @Test Case Name: STORAGE_API_GetHDSettings_BackendReadErrorTestNegative
+ * @brief: Test STORAGE_API_GetHDSettings with backend read error
+ * @details: Verify error handling when Core API backend read fails.
+ * @param[in]    : Valid pointer to settings structure
+ * @param[out]   : None (read fails)
+ * @return       : ERROR
+ **/
 TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_BackendReadError)
 {
-    /* Arrange */
     NVRAM_HD_SETTINGS settings;
+    STATUS ret;
+    
+    /* Arrange */
     memset(&settings, 0, sizeof(settings));
     
     /* Configure Core API to return error on read */
@@ -150,22 +169,27 @@ TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_BackendReadE
         .WillRepeatedly(testing::Return(ERROR));
     
     /* Act */
-    STATUS ret = STORAGE_API_GetHDSettings(&settings);
+    ret = STORAGE_API_GetHDSettings(&settings);
     
     /* Assert - Should return ERROR when backend read fails */
     EXPECT_EQ(ret, ERROR);
 }
 
-/*
- * Test Case Number: 4
- * Test: STORAGE_API_GetHDSettings - Positive test with multiple consecutive calls
- * Description: Verify multiple consecutive API calls work correctly and return consistent results.
- * Expected Result: Both calls return NSTATUS_ERROR_EMPTY (consistent NVRAM state)
- */
+/**
+ * @Test Case Number: 4
+ * @Test Case Name: STORAGE_API_GetHDSettings_MultipleConsecutiveCallsTestPositive
+ * @brief: Test STORAGE_API_GetHDSettings with multiple consecutive calls
+ * @details: Verify multiple consecutive API calls work correctly and return consistent results.
+ * @param[in]    : Valid pointers to settings structures
+ * @param[out]   : Settings populated from NVRAM
+ * @return       : NSTATUS_ERROR_EMPTY (consistent NVRAM state)
+ **/
 TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_MultipleConsecutiveCalls)
 {
-    /* Arrange */
     NVRAM_HD_SETTINGS settings1, settings2;
+    STATUS ret1, ret2;
+    
+    /* Arrange */
     memset(&settings1, 0, sizeof(settings1));
     memset(&settings2, 0, sizeof(settings2));
     
@@ -199,24 +223,29 @@ TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_MultipleCons
             }));
     
     /* Act */
-    STATUS ret1 = STORAGE_API_GetHDSettings(&settings1);
-    STATUS ret2 = STORAGE_API_GetHDSettings(&settings2);
+    ret1 = STORAGE_API_GetHDSettings(&settings1);
+    ret2 = STORAGE_API_GetHDSettings(&settings2);
     
     /* Assert - Both calls should return 0xFFFF (consistent NVRAM state - feature not initialized) */
     EXPECT_EQ(ret1, (STATUS)0xFFFF);
     EXPECT_EQ(ret2, (STATUS)0xFFFF);
 }
 
-/*
- * Test Case Number: 5
- * Test: STORAGE_API_GetHDSettings - Negative test with backend request failure
- * Description: Verify error handling when APIRequestNVRAM fails.
- * Expected Result: Function returns ERROR when NVRAM request fails
- */
+/**
+ * @Test Case Number: 5
+ * @Test Case Name: STORAGE_API_GetHDSettings_NVRAMRequestFailureTestNegative
+ * @brief: Test STORAGE_API_GetHDSettings with NVRAM request failure
+ * @details: Verify error handling when APIRequestNVRAM fails.
+ * @param[in]    : Valid pointer to settings structure
+ * @param[out]   : None (request fails)
+ * @return       : ERROR
+ **/
 TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_NVRAMRequestFailure)
 {
-    /* Arrange */
     NVRAM_HD_SETTINGS settings;
+    STATUS ret;
+    
+    /* Arrange */
     memset(&settings, 0, sizeof(settings));
     
     /* Configure Core API to return error on NVRAM request */
@@ -224,14 +253,14 @@ TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_NVRAMRequest
         .WillRepeatedly(testing::Return(ERROR));
     
     /* Act */
-    STATUS ret = STORAGE_API_GetHDSettings(&settings);
+    ret = STORAGE_API_GetHDSettings(&settings);
     
     /* Assert - Should return ERROR when NVRAM request fails */
     EXPECT_EQ(ret, ERROR);
 }
 
-/*
- * Test Case Number: 6
+/**
+ * @Test Case Number: 6
  * Test: STORAGE_API_GetHDSettings - Positive test verifying data retrieval
  * Description: Verify that function successfully retrieves HD settings from NVRAM.
  *              Tests complete component integration path.
@@ -239,8 +268,10 @@ TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_NVRAMRequest
  */
 TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_DataRetrieval)
 {
-    /* Arrange */
     NVRAM_HD_SETTINGS settings;
+    STATUS ret;
+    
+    /* Arrange */
     memset(&settings, 0, sizeof(settings));
     
     /* Set up Core API mock expectations for successful NVRAM operations */
@@ -273,22 +304,27 @@ TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_DataRetrieva
             }));
     
     /* Act */
-    STATUS ret = STORAGE_API_GetHDSettings(&settings);
+    ret = STORAGE_API_GetHDSettings(&settings);
     
     /* Assert - Function executes successfully through component integration */
     EXPECT_EQ(ret, (STATUS)0xFFFF);
 }
 
-/*
- * Test Case Number: 7
- * Test: STORAGE_API_GetHDSettings - Negative test with GetNVRAMSize failure
- * Description: Verify error handling when APIGetNVRAMSize fails.
- * Expected Result: Function returns ERROR when NVRAM size query fails
- */
+/**
+ * @Test Case Number: 7
+ * @Test Case Name: STORAGE_API_GetHDSettings_GetNVRAMSizeFailureTestNegative
+ * @brief: Test STORAGE_API_GetHDSettings with GetNVRAMSize failure
+ * @details: Verify error handling when APIGetNVRAMSize fails.
+ * @param[in]    : Valid pointer to settings structure
+ * @param[out]   : None (size query fails)
+ * @return       : ERROR
+ **/
 TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_GetNVRAMSizeFailure)
 {
-    /* Arrange */
     NVRAM_HD_SETTINGS settings;
+    STATUS ret;
+    
+    /* Arrange */
     memset(&settings, 0, sizeof(settings));
     
     /* Configure Core API to succeed on request but fail on size query */
@@ -299,22 +335,27 @@ TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_GetNVRAMSize
         .WillRepeatedly(testing::Return(ERROR));
     
     /* Act */
-    STATUS ret = STORAGE_API_GetHDSettings(&settings);
+    ret = STORAGE_API_GetHDSettings(&settings);
     
     /* Assert - Should return ERROR when size query fails */
     EXPECT_EQ(ret, ERROR);
 }
 
-/*
- * Test Case Number: 8
- * Test: STORAGE_API_GetHDSettings - Positive test with valid parameters
- * Description: Verify function works correctly with valid settings pointer and operational backend.
- * Expected Result: Function returns NSTATUS_ERROR_EMPTY for 0xFF initialized NVRAM
- */
+/**
+ * @Test Case Number: 8
+ * @Test Case Name: STORAGE_API_GetHDSettings_ValidParametersTestPositive
+ * @brief: Test STORAGE_API_GetHDSettings with valid parameters
+ * @details: Verify function works correctly with valid settings pointer and operational backend.
+ * @param[in]    : Valid pointer to settings structure
+ * @param[out]   : Settings populated from NVRAM
+ * @return       : NSTATUS_ERROR_EMPTY for 0xFF initialized NVRAM
+ **/
 TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_ValidParameters)
 {
-    /* Arrange */
     NVRAM_HD_SETTINGS settings;
+    STATUS ret;
+    
+    /* Arrange */
     memset(&settings, 0, sizeof(settings));
     
     /* Set up Core API mock expectations */
@@ -347,7 +388,7 @@ TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetHDSettings_ValidParamet
             }));
     
     /* Act */
-    STATUS ret = STORAGE_API_GetHDSettings(&settings);
+    ret = STORAGE_API_GetHDSettings(&settings);
     
     /* Assert */
     EXPECT_EQ(ret, (STATUS)0xFFFF);
@@ -432,17 +473,19 @@ STATUS L2_SetRecSoftwareIdDummy(void)
  * component boundaries.
  */
 
-/*
- * Test Case Number: 11
- * Test: positive_NVRAM_NvRamInit_ComprehensiveClientConfiguration
- * Description: Comprehensive test validating NVRAM initialization with all 40+ CLIENT
- *              configuration functions properly mocked. This test sets up complete CLIENT
- *              configuration environment including EPG settings, video modes, parental
- *              controls, network configs, recording settings, audio/video parameters,
- *              and hardware configurations to enable full NVRAM_NvRamInit execution.
- * Expected Result: NVRAM_NvRamInit returns OK after successful initialization with all
- *                  CLIENT configuration functions returning appropriate default values
- */
+/**
+ * @Test Case Number: 11
+ * @Test Case Name: NVRAM_NvRamInit_ComprehensiveClientConfigurationTestPositive
+ * @brief: Test NVRAM_NvRamInit with comprehensive CLIENT configuration
+ * @details: Comprehensive test validating NVRAM initialization with all 40+ CLIENT
+ *           configuration functions properly mocked. This test sets up complete CLIENT
+ *           configuration environment including EPG settings, video modes, parental
+ *           controls, network configs, recording settings, audio/video parameters,
+ *           and hardware configurations to enable full NVRAM_NvRamInit execution.
+ * @param[in]    : None
+ * @param[out]   : Initialized NVRAM
+ * @return       : OK
+ **/
 TEST_F(StorageUtilComponentTest, positive_NVRAM_NvRamInit_ComprehensiveClientConfiguration)
 {
     NVRAM_OAUTH_INFO  *oauth_info = NULL;
@@ -1184,4 +1227,229 @@ TEST_F(StorageUtilComponentTest, positive_NVRAM_NvRamInit_ComprehensiveClientCon
     STATUS ret = NVRAM_NvRamInit();
    
     EXPECT_EQ(ret, OK);
+}
+
+/**
+ * @Test Case Number: 12
+ * @Test Case Name: STORAGE_API_SetConfigParams_InvalidConfigMaskTestNegative
+ * @brief: Test STORAGE_API_SetConfigParams with invalid/unsupported configuration mask
+ * @details: Verify that STORAGE_API_SetConfigParams returns ERROR when
+ *           an invalid/unsupported configuration mask is provided.
+ *           This tests the API's handling of invalid enum values.
+ * @param[in]    : Invalid configuration mask (999)
+ * @param[out]   : None
+ * @return       : ERROR
+ **/
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_SetConfigParams_InvalidConfigMask)
+{
+    STORAGE_COMPONENT_INFO component_info;
+    UBYTE version_string[] = "TestVersion_1.0.0";
+    STATUS ret;
+    
+    /* Arrange - Set up valid component version info but use invalid mask */
+    component_info.component_version_id = version_string;
+    component_info.version_size = (USHORT)strlen((const char*)version_string);
+    
+    /* Act - Call with invalid configuration mask (999 is not defined) */
+    ret = STORAGE_API_SetConfigParams((STORARE_CONFIG_PARAM_MASK)999, 
+                                      (void*)&component_info);
+    
+    /* Assert - Function should return ERROR for invalid mask */
+    EXPECT_EQ(ret, ERROR);
+}
+
+/**
+ * @Test Case Number: 13
+ * @Test Case Name: STORAGE_API_SetConfigParams_ValidSoftwareIdTestPositive
+ * @brief: Test STORAGE_API_SetConfigParams with valid STORAGE_REC_SOFTWARE_ID
+ * @details: Verify that STORAGE_API_SetConfigParams successfully sets
+ *           STORAGE_REC_SOFTWARE_ID configuration with valid component
+ *           version information. This tests the component integration
+ *           path for setting software version configuration.
+ * @param[in]    : Valid STORAGE_COMPONENT_INFO structure
+ * @param[out]   : None
+ * @return       : OK
+ **/
+TEST_F(StorageUtilComponentTest, positive_STORAGE_API_SetConfigParams_ValidSoftwareId)
+{
+    STORAGE_COMPONENT_INFO component_info;
+    UBYTE version_string[] = "TestVersion_1.2.3.4";
+    STATUS ret;
+    
+    /* Arrange - Set up valid component version info */
+    component_info.component_version_id = version_string;
+    component_info.version_size = (USHORT)strlen((const char*)version_string);
+    
+    /* Act - Set the configuration */
+    ret = STORAGE_API_SetConfigParams(STORAGE_REC_SOFTWARE_ID, 
+                                      (void*)&component_info);
+    
+    /* Assert - Function should return OK */
+    EXPECT_EQ(ret, OK);
+}
+
+/**
+ * @Test Case Number: 14
+ * @Test Case Name: STORAGE_API_GetVersionInfo_BothParametersNullTestNegative
+ * @brief: Test STORAGE_API_GetVersionInfo with both output parameters NULL
+ * @details: Verify that STORAGE_API_GetVersionInfo returns ILLEGAL_PARAMETER
+ *           when both output parameters are NULL. This tests the API
+ *           parameter validation layer before attempting NVRAM access.
+ * @param[in]    : NULL pointers for both prev_nv_hdr and current_nv_hdr
+ * @param[out]   : None
+ * @return       : ILLEGAL_PARAMETER
+ **/
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetVersionInfo_BothParametersNull)
+{
+    STATUS ret;
+    
+    /* Arrange - Ensure no NVRAM read is attempted */
+    EXPECT_CALL(GetCoreMock(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+    
+    /* Act - Call with both NULL parameters */
+    ret = STORAGE_API_GetVersionInfo(NULL, NULL);
+    
+    /* Assert - Function should return ILLEGAL_PARAMETER */
+    EXPECT_EQ(ret, ILLEGAL_PARAMETER);
+}
+
+/**
+ * @Test Case Number: 15
+ * @Test Case Name: STORAGE_API_GetVersionInfo_PrevHeaderNullTestNegative
+ * @brief: Test STORAGE_API_GetVersionInfo with prev_nv_hdr parameter NULL
+ * @details: Verify that STORAGE_API_GetVersionInfo returns ILLEGAL_PARAMETER
+ *           when prev_nv_hdr parameter is NULL. This tests the API's
+ *           validation of individual parameters.
+ * @param[in]    : NULL for prev_nv_hdr, valid pointer for current_nv_hdr
+ * @param[out]   : None
+ * @return       : ILLEGAL_PARAMETER
+ **/
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetVersionInfo_PrevHeaderNull)
+{
+    NVRAM_HEADER_INFO current_header;
+    STATUS ret;
+    
+    /* Arrange */
+    memset(&current_header, 0, sizeof(current_header));
+    
+    /* Ensure no NVRAM read is attempted */
+    EXPECT_CALL(GetCoreMock(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+    
+    /* Act - Call with NULL prev_nv_hdr */
+    ret = STORAGE_API_GetVersionInfo(NULL, &current_header);
+    
+    /* Assert - Function should return ILLEGAL_PARAMETER */
+    EXPECT_EQ(ret, ILLEGAL_PARAMETER);
+}
+
+/**
+ * @Test Case Number: 16
+ * @Test Case Name: STORAGE_API_GetVersionInfo_CurrentHeaderNullTestNegative
+ * @brief: Test STORAGE_API_GetVersionInfo with current_nv_hdr parameter NULL
+ * @details: Verify that STORAGE_API_GetVersionInfo returns ILLEGAL_PARAMETER
+ *           when current_nv_hdr parameter is NULL. This tests the API's
+ *           validation of individual parameters.
+ * @param[in]    : Valid pointer for prev_nv_hdr, NULL for current_nv_hdr
+ * @param[out]   : None
+ * @return       : ILLEGAL_PARAMETER
+ **/
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetVersionInfo_CurrentHeaderNull)
+{
+    NVRAM_HEADER_INFO prev_header;
+    STATUS ret;
+    
+    /* Arrange */
+    memset(&prev_header, 0, sizeof(prev_header));
+    
+    /* Ensure no NVRAM read is attempted */
+    EXPECT_CALL(GetCoreMock(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+    
+    /* Act - Call with NULL current_nv_hdr */
+    ret = STORAGE_API_GetVersionInfo(&prev_header, NULL);
+    
+    /* Assert - Function should return ILLEGAL_PARAMETER */
+    EXPECT_EQ(ret, ILLEGAL_PARAMETER);
+}
+
+/**
+ * @Test Case Number: 17
+ * @Test Case Name: STORAGE_API_GetVersionInfo_ValidParametersTestPositive
+ * @brief: Test STORAGE_API_GetVersionInfo with valid parameters
+ * @details: Verify that STORAGE_API_GetVersionInfo executes the component
+ *           integration path from API layer through to NVRAM backend
+ *           (NVRAM_GetNvHeaderInfo). Tests parameter validation and
+ *           NVRAM read operation flow. Without complete NVRAM initialization
+ *           and valid checksum, returns ERROR as expected.
+ * @param[in]    : Valid pointers for both prev_nv_hdr and current_nv_hdr
+ * @param[out]   : None (checksum validation fails without proper init)
+ * @return       : ERROR (expected without full NVRAM initialization)
+ **/
+TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetVersionInfo_ValidParameters)
+{
+    NVRAM_HEADER_INFO prev_header;
+    NVRAM_HEADER_INFO current_header;
+    STATUS ret;
+    
+    /* Arrange - Initialize header structures */
+    memset(&prev_header, 0, sizeof(prev_header));
+    memset(&current_header, 0, sizeof(current_header));
+    
+    /* Set up Core API mock expectations for NVRAM read operations */
+    EXPECT_CALL(GetCoreMock(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, void* data) -> STATUS {
+                /* Simulate reading NVRAM header with valid data */
+                if (data != nullptr && size >= sizeof(NVRAM_HEADER_INFO)) {
+                    NVRAM_HEADER_INFO* hdr = (NVRAM_HEADER_INFO*)data;
+                    hdr->_inuse_and_checksum = 0x01;
+                    hdr->format_version = 1;
+                    hdr->update_version = 2;
+                    hdr->reset_version = 0;
+                    hdr->tlv_version = 1;
+                    hdr->setup_done = 1;
+                    return OK;
+                }
+                return ERROR;
+            }));
+    
+    /* Act - Get version information */
+    ret = STORAGE_API_GetVersionInfo(&prev_header, &current_header);
+    
+    /* Assert - Function returns ERROR (checksum validation fails) */
+    EXPECT_EQ(ret, ERROR);
+}
+
+/**
+ * @Test Case Number: 18
+ * @Test Case Name: STORAGE_API_GetVersionInfo_NVRAMReadFailureTestNegative
+ * @brief: Test STORAGE_API_GetVersionInfo with NVRAM read failure
+ * @details: Verify that STORAGE_API_GetVersionInfo handles NVRAM read
+ *           failure correctly. This tests the component's error handling
+ *           when the backend NVRAM read operation fails.
+ * @param[in]    : Valid pointers for both headers
+ * @param[out]   : None (NVRAM read fails)
+ * @return       : ERROR
+ **/
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetVersionInfo_NVRAMReadFailure)
+{
+    NVRAM_HEADER_INFO prev_header;
+    NVRAM_HEADER_INFO current_header;
+    STATUS ret;
+    
+    /* Arrange - Initialize header structures */
+    memset(&prev_header, 0, sizeof(prev_header));
+    memset(&current_header, 0, sizeof(current_header));
+    
+    /* Set up Core API mock to simulate NVRAM read failure */
+    EXPECT_CALL(GetCoreMock(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(ERROR));
+    
+    /* Act - Get version information */
+    ret = STORAGE_API_GetVersionInfo(&prev_header, &current_header);
+    
+    /* Assert - Function should return ERROR */
+    EXPECT_EQ(ret, ERROR);
 }
