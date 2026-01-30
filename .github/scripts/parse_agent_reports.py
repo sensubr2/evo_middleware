@@ -423,7 +423,17 @@ def parse_l3_failure_report():
             )
             if project_name not in project_charts:
                 project_charts[project_name] = {}
-            project_charts[project_name]['target_summary'] = target_summary_file
+            # If there's already a file for this project, keep the newer one (by modification time)
+            if 'target_summary' in project_charts[project_name]:
+                existing_file = project_charts[project_name]['target_summary']
+                try:
+                    if os.path.getmtime(target_summary_file) > os.path.getmtime(existing_file):
+                        project_charts[project_name]['target_summary'] = target_summary_file
+                except OSError as e:
+                    print(f"⚠️  Warning: Could not compare file times for {target_summary_file.name}: {e}", file=sys.stderr)
+                    # Keep the existing file if we can't compare times
+            else:
+                project_charts[project_name]['target_summary'] = target_summary_file
         
         # Process target pass count files
         for target_pass_count_file in target_pass_count_png_files:
