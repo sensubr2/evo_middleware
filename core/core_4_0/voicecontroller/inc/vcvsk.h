@@ -29,8 +29,10 @@
 #define HTTP_STATUS_CODE_200            (200)
 #define VC_VSK_MAX_NO_OF_HEADER         (4)
 #define VC_VSK_MAX_STR_LEN              (256)
-#define VC_VSK_MAX_VWS_SPECIFIC_STR_LEN (2048)
-#define VSK_ACESSKEY_STR_MAX_LENGTH 512
+/* [IPDTH-58114] Increased to accommodate JSON payloads with 2048-byte tokens plus overhead */
+#define VC_VSK_MAX_VWS_SPECIFIC_STR_LEN (4096)
+/* [IPDTH-58114] As per the spec access length max can be 2048 to fix Alexa login failure */
+#define VSK_ACESSKEY_STR_MAX_LENGTH 2048
 
 
 #define VC_VSK_HTTP_LOCALHOST           "http://127.0.0.1"
@@ -90,7 +92,7 @@ typedef struct _VC_VSK_SESSION
     char *access_token;
     char *redirect_uri;
 /*    char *sdk_auth_token; // need to revist and check for the crash (dynamic allocation) */
-    char sdk_auth_token[VSK_ACESSKEY_STR_MAX_LENGTH];
+    char sdk_auth_token[VSK_ACESSKEY_STR_MAX_LENGTH + 1];
     char *verification_code;
 }VC_VSK_SESSION;
 

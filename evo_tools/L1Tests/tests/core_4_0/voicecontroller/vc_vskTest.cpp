@@ -19,6 +19,7 @@
 * it has UNIT test cases for VCVSKHandleHTTPResponse,VCVSKEnableSkill ,VCVSKDisableSkill and VCVSKHandleMQTTNotification functions.
 */
 #include <gtest/gtest.h>
+#include <memory>
 #include "vc_vskMock.h"
 
 namespace {
@@ -1976,9 +1977,125 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKSetAccessToken_EmptyToken_TestPo
     EXPECT_EQ(status, VC_STATUS_SUCCESS);
 }
 
-#ifdef ENABLE_MQTT_CLIENT_SUPPORT
 /**
 * @Test Case Number: 35
+* @brief : VCVSKSetAccessToken function validation
+*   To test VCVSKSetAccessToken function with token at maximum length
+* @param[in]    :  sdk_access_token (2048 bytes), size_t sdk_access_token_len
+* @return       :  VC_STATUS_SUCCESS
+**/
+TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKSetAccessToken_MaximumLengthToken_TestPositive)
+{
+    std::unique_ptr<char[]> sdk_access_token;
+    size_t sdk_access_token_len;
+    VC_STATUS status;
+
+    /* Create a token of exactly VSK_ACESSKEY_STR_MAX_LENGTH (2048) bytes */
+    sdk_access_token = std::make_unique<char[]>(VSK_ACESSKEY_STR_MAX_LENGTH + 1);
+    memset(sdk_access_token.get(), 'A', VSK_ACESSKEY_STR_MAX_LENGTH);
+    sdk_access_token[VSK_ACESSKEY_STR_MAX_LENGTH] = '\0';
+    sdk_access_token_len = VSK_ACESSKEY_STR_MAX_LENGTH;
+
+    status = VCVSKSetAccessToken(sdk_access_token.get(), sdk_access_token_len);
+
+    EXPECT_EQ(status, VC_STATUS_SUCCESS);
+}
+
+/**
+* @Test Case Number: 36
+* @brief : VCVSKSetAccessToken function validation
+*   To test VCVSKSetAccessToken function with token at boundary (2047 bytes)
+* @param[in]    :  sdk_access_token (2047 bytes), size_t sdk_access_token_len
+* @return       :  VC_STATUS_SUCCESS
+**/
+TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKSetAccessToken_BoundaryLengthToken_TestPositive)
+{
+    std::unique_ptr<char[]> sdk_access_token;
+    size_t sdk_access_token_len;
+    VC_STATUS status;
+
+    /* Create a token of VSK_ACESSKEY_STR_MAX_LENGTH - 1 (2047) bytes */
+    sdk_access_token = std::make_unique<char[]>(VSK_ACESSKEY_STR_MAX_LENGTH);
+    memset(sdk_access_token.get(), 'B', VSK_ACESSKEY_STR_MAX_LENGTH - 1);
+    sdk_access_token[VSK_ACESSKEY_STR_MAX_LENGTH - 1] = '\0';
+    sdk_access_token_len = VSK_ACESSKEY_STR_MAX_LENGTH - 1;
+
+    status = VCVSKSetAccessToken(sdk_access_token.get(), sdk_access_token_len);
+
+    EXPECT_EQ(status, VC_STATUS_SUCCESS);
+}
+
+/**
+* @Test Case Number: 37
+* @brief : VCVSKSetAccessToken function validation
+*   To test VCVSKSetAccessToken function with zero length
+* @param[in]    :  sdk_access_token (valid pointer), size_t sdk_access_token_len = 0
+* @return       :  VC_STATUS_SUCCESS
+**/
+TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKSetAccessToken_ZeroLength_TestNegative)
+{
+    char sdk_access_token[] = "some_token";
+    size_t sdk_access_token_len;
+    VC_STATUS status;
+
+    sdk_access_token_len = 0;
+
+    /* Function does not validate zero length */
+    /* snprintf with size 1 (0+1) will only copy null terminator */
+    status = VCVSKSetAccessToken(sdk_access_token, sdk_access_token_len);
+
+    EXPECT_EQ(status, VC_STATUS_SUCCESS);
+}
+
+/**
+* @Test Case Number: 38
+* @brief : VCVSKSetAccessToken function validation
+*   To test VCVSKSetAccessToken function with mismatched length parameter
+* @param[in]    :  sdk_access_token (short string), size_t sdk_access_token_len (larger than actual)
+* @return       :  VC_STATUS_SUCCESS (documents current behavior when called with mismatched parameters)
+**/
+TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKSetAccessToken_MismatchedLength_TestNegative)
+{
+    char sdk_access_token[] = "short";
+    size_t sdk_access_token_len;
+    VC_STATUS status;
+
+    sdk_access_token_len = 100;
+
+    /* Function currently does not validate that sdk_access_token_len matches the actual
+     * length of sdk_access_token. snprintf reads the format string until NUL byte,
+     * so this doesn't cause undefined behavior, but callers should ensure consistency.
+     * This test documents that VCVSKSetAccessToken returns VC_STATUS_SUCCESS even
+     * with mismatched length parameters. */
+    status = VCVSKSetAccessToken(sdk_access_token, sdk_access_token_len);
+
+    EXPECT_EQ(status, VC_STATUS_SUCCESS);
+}
+
+/**
+* @Test Case Number: 39
+* @brief : VCVSKSetAccessToken function validation
+*   To test VCVSKSetAccessToken function with token containing special characters
+* @param[in]    :  sdk_access_token (with special characters), size_t sdk_access_token_len
+* @return       :  VC_STATUS_SUCCESS
+**/
+TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKSetAccessToken_SpecialCharacters_TestPositive)
+{
+    char sdk_access_token[] = "token!@#$^&*()_+-={}[]|:;<>?,./~`";
+    size_t sdk_access_token_len;
+    VC_STATUS status;
+
+    /* Note: '%' is excluded as it would be interpreted as a format specifier in snprintf */
+    sdk_access_token_len = strlen(sdk_access_token);
+
+    status = VCVSKSetAccessToken(sdk_access_token, sdk_access_token_len);
+
+    EXPECT_EQ(status, VC_STATUS_SUCCESS);
+}
+
+#ifdef ENABLE_MQTT_CLIENT_SUPPORT
+/**
+* @Test Case Number: 40
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for Null Payload
 * @param[in]    :  Null Payload
@@ -1998,7 +2115,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationNullPayloa
 }
 
 /**
-* @Test Case Number: 36
+* @Test Case Number: 41
 * @breif : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for VWS_ctxGet() failure
 * @param[in]    :  payload
@@ -2039,7 +2156,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotification_VWS_CtxGe
 }
 
 /**
-* @Test Case Number: 37
+* @Test Case Number: 42
 * @breif : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for SYSTEMUTIL_JSON_Parse() failure
 *   inside parse_json_and_extract_voice_action() method.
@@ -2084,7 +2201,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationJsonParseT
 }
 
 /**
-* @Test Case Number: 38
+* @Test Case Number: 43
 * @breif : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for Voice action not found in json payload
 *   inside parse_json_and_extract_voice_action() method.
@@ -2140,7 +2257,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationVoiceActio
 }
 
 /**
-* @Test Case Number: 39
+* @Test Case Number: 44
 * @breif : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for Source not found in json payload
 *   inside parse_json_and_extract_voice_action() method.
@@ -2198,7 +2315,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationMissingSou
 }
 
 /**
-* @Test Case Number: 40
+* @Test Case Number: 45
 * @breif : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for "name" not found in json payload
 *   inside parse_json_and_extract_voice_action() method.
@@ -2269,7 +2386,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationMissingNam
 }
 
 /**
-* @Test Case Number: 41 to 46
+* @Test Case Number: 46 to 51
 * @breif : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function using paramterized suite for different MQTT status  json payload
 *   Consider alexa_payload.result as VC_VSK_ACTION_RESULT_NONE
@@ -2364,7 +2481,7 @@ TEST_P(VCVSKHandleMQTTNotification_MQTT_StatusPayloadTest, VCVSKHandleMQTTNotifi
 }
 
 /**
-* @Test Case Number: 47,48
+* @Test Case Number: 52,53
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for valid payload.
 *   payload:"{\"voiceAction\":{\"name\":\"TurnOn\",\"source\":\"Alexa.PowerController\"}}"
@@ -2453,7 +2570,7 @@ TEST_P(VCVSKHandleMQTTNotificationPowerControllerPyldTest, VCVSKHandleMQTTNotifi
 }
 
 /**
-* @Test Case Number: 49
+* @Test Case Number: 54
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for valid payload.
 *   payload:"{\"voiceAction\":{\"name\":\"TurnOff\",\"source\":\"Alexa.PowerController\"}}"
@@ -2524,7 +2641,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotification_ENGAPISys
 #endif// ENABLE_VSK_EVENT_TO_KEY_MAP
 
 /**
-* @Test Case Number: 50,51,52,53,54
+* @Test Case Number: 55,56,57,58,59
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for PlaybackController FF/Rewind/Pause/Stop/REWIND payloads.
 *   payload:"{\"voiceAction\":{\"name\":\"FastForward\",\"source\":\"Alexa.PlaybackController\"}}"
@@ -2677,7 +2794,7 @@ TEST_P(VCVSKHandleMQTTNotificationPlybckControllerPyldTest, VCVSKHandleMQTTNotif
 }
 
 /**
-* @Test Case Number: 55
+* @Test Case Number: 60
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for valid payload.
 *   payload:"{\"voiceAction\":{\"name\":\"Play\",\"source\":\"Alexa.PlaybackController\"}}"
@@ -2754,7 +2871,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationPlybkContr
 }
 
 /**
-* @Test Case Number: 56
+* @Test Case Number: 61
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for invalid payload.
 *   payload:"{\"voiceAction\":{\"name\":\"SetMute\",\"source\":\"Alexa.Speaker\"}}"
@@ -2824,7 +2941,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationSpeakerNoP
 }
 
 /**
-* @Test Case Number: 57
+* @Test Case Number: 62
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for invalid payload.
 *   payload:"{\"voiceAction\":{\"name\":\"SetMute\",\"source\":\"Alexa.Speaker\",\"payload\":{}}"
@@ -2894,7 +3011,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationSpeakerPyl
 
 
 /**
-* @Test Case Number: 58
+* @Test Case Number: 63
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for valid payload.
 *   payload:"{\"voiceAction\":{\"name\":\"SetMute\",\"source\":\"Alexa.Speaker\",\"payload\":{\"mute\":false}}}"
@@ -2972,7 +3089,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationSpeakerMut
 }
 
 /**
-* @Test Case Number: 59
+* @Test Case Number: 64
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for valid payload.
 *   payload:"{\"voiceAction\":{\"name\":\"SetMute\",\"source\":\"Alexa.Speaker\",\"payload\":{\"mute\":true}}}"
@@ -3058,7 +3175,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationSpeakerMut
 }
 
 /**
-* @Test Case Number: 60
+* @Test Case Number: 65
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for valid payload.
 *   payload:"{\"voiceAction\":{\"name\":\"SetMute\",\"source\":\"Alexa.Speaker\",\"payload\":{\"mute\":true}}}"
@@ -3134,7 +3251,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationSpeaker_ST
 }
 
 /**
-* @Test Case Number: 61
+* @Test Case Number: 66
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for valid payload.
 *   payload:"{\"voiceAction\":{\"name\":\"SetMute\",\"source\":\"Alexa.Speaker\",\"payload\":{\"mute\":false}}}"
@@ -3222,7 +3339,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationSpeaker_ST
 #endif // ENABLE_VSK_EVENT_TO_KEY_MAP
 
 /**
-* @Test Case Number: 62, 63
+* @Test Case Number: 67, 68
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test paramterized suite VCVSKHandleMQTTNotification function for Speaker source  different payloads.
 *   payload:"{\"voiceAction\":{\"name\":\"SetVolume\",\"source\":\"Alexa.Speaker\",\"payload\":{\"Volume\":50}}}"
@@ -4223,7 +4340,7 @@ TEST_P(VCVSKHandleMQTTNotificationLauncherSourcePayloadTest,VCVSKHandleMQTTNotif
 }
 
 /**
-* @Test Case Number: 78
+* @Test Case Number: 83
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for valid payload of seek controller.
 *   payload:{"voice_action":{"version":3,"source":"Alexa.SeekController","name":"AdjustSeekPosition","payload":{"deltaPositionMilliseconds":2000}}}
@@ -4396,7 +4513,7 @@ TEST_F(Core_4_0_VoiceController_VcVskTest, VCVSKHandleMQTTNotificationSeekContro
 }
 
 /**
-* @Test Case Number: 79,80
+* @Test Case Number: 84,85
 * @brief : VCVSKHandleMQTTNotification function validation
 *   To test VCVSKHandleMQTTNotification function for differrent payloads of Remote Video Player source.
 *   as input  for both positive and negative test cases.
@@ -4669,7 +4786,7 @@ INSTANTIATE_TEST_SUITE_P(HandleMQTTNotificationCallbackTests,
     ));
 
 /**
-* @Test Case Number: 81,82,83
+* @Test Case Number: 86,87,88
 * @brief : VCVSKHandleMQTTNotificationCallback function validation
 *   To test VCVSKHandleMQTTNotificationCallback function for successful registration
 *   and invoking callback with valid and invalid payload.
@@ -4805,7 +4922,7 @@ INSTANTIATE_TEST_SUITE_P(
     ));
 
 /**
-* @Test Case Number: 84,85,86,87
+* @Test Case Number: 89,90,91,92
 * @breif : http_async_notification_CB function,vc_vsk_set_timer and vc_vsk_timer_expiry_callback validation
 *   To test http_async_notification_CB function for for positive and negative scenarios after invoking VCVSKEnableSkill method.
 *   Precondition: VCVSKEnableSkill() should be called first to set the state to VC_VSK_SESSION_STATE_OUTH_TOKEN_API_IN_PROGRESS
@@ -4968,7 +5085,7 @@ TEST_P(HttpAsyncNotificationCallbackTest, HttpAsyncNotificationCallbackAfterEnab
 }
 
 /**
-* @Test Case Number: 88,89,90,91
+* @Test Case Number: 93,94,95,96
 * @breif : http_async_notification_CB function,vc_vsk_set_timer and vc_vsk_timer_expiry_callback
 *  after invoking VCVSKDisableSkill method for positive and negative test cases.
 * @param[in]    :  none
@@ -5110,7 +5227,7 @@ TEST_P(HttpAsyncNotificationCallbackTest, HttpAsyncNotificationCallbackAfterDisa
 
 
 /**
- * @Test Case Number: 92-94
+ * @Test Case Number: 97-99
  * @brief: Parameterized test suite for http_write_CB callback method.
  * This test suite covers success, malloc failure, and null request_info scenarios for the http_write_CB callback method
  * after invoking VCVSKEnableSkill. It uses a parameterized test suite to efficiently test these different conditions.

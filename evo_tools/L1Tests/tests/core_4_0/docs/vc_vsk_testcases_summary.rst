@@ -207,131 +207,156 @@ The following table provides a detailed breakdown of the test cases, their objec
        An empty access token is provided.
      - `VC_STATUS_SUCCESS`
    * - 35
+     - ``VCVSKSetAccessToken_MaximumLengthToken_TestPositive``
+     - Verify setting an access token at maximum length (2048 bytes).
+       A token of exactly VSK_ACESSKEY_STR_MAX_LENGTH (2048) bytes is provided.
+     - `VC_STATUS_SUCCESS`
+   * - 36
+     - ``VCVSKSetAccessToken_BoundaryLengthToken_TestPositive``
+     - Verify setting an access token at boundary length (2047 bytes).
+       A token of VSK_ACESSKEY_STR_MAX_LENGTH - 1 (2047) bytes is provided.
+     - `VC_STATUS_SUCCESS`
+   * - 37
+     - ``VCVSKSetAccessToken_ZeroLength_TestNegative``
+     - Verify handling of zero length parameter.
+       Valid token pointer with zero length parameter is provided.
+     - `VC_STATUS_SUCCESS` (function does not validate zero length)
+   * - 38
+     - ``VCVSKSetAccessToken_MismatchedLength_TestNegative``
+     - Verify handling of mismatched length parameter.
+       Short token with larger length parameter is provided.
+     - `VC_STATUS_SUCCESS` (documents current behavior with mismatched parameters)
+   * - 39
+     - ``VCVSKSetAccessToken_SpecialCharacters_TestPositive``
+     - Verify setting a token containing special characters (excluding '%').
+       Token with special characters (excluding format specifiers) is provided.
+     - `VC_STATUS_SUCCESS`
+   * - 40
      - ``VCVSKHandleMQTTNotificationNullPayloadTestPositive``
      - Verify handling of a `NULL` MQTT notification payload.
        `NULL` payload is received.
      - No specific return value (void function), but internal state should reflect success.
-   * - 36
+   * - 41
      - ``VCVSKHandleMQTTNotification_VWS_CtxGetTestNegative``
      - Verify handling of `VWS_ctxGet()` failure.
        `VWS_ctxGet()` returns `NULL`.
      - No specific return value (void function), but internal state should reflect failure.
-   * - 37
+   * - 42
      - ``VCVSKHandleMQTTNotificationJsonParseTestNegative``
      - Verify handling of JSON parsing failure in MQTT notifications.
        `SYSTEMUTIL_JSON_Parse()` returns `NOT_OK`.
      - No specific return value (void function), but internal state should reflect failure.
-   * - 38
+   * - 43
      - ``VCVSKHandleMQTTNotificationVoiceActionNotFoundInPayloadTestNegative``
      - Verify handling of missing voice action in the MQTT payload.
        Voice action is not found in the JSON payload.
      - No specific return value (void function), but internal state should reflect failure.
-   * - 39
+   * - 44
      - ``VCVSKHandleMQTTNotificationMissingSourceInPyldTestNegative``
      - Verify handling of missing source in the MQTT payload.
        Source is not found in the JSON payload.
      - No specific return value (void function), but internal state should reflect failure.
-   * - 40
+   * - 45
      - ``VCVSKHandleMQTTNotificationMissingNameInPyloadTestNegative``
      - Verify handling of missing "name" in the MQTT payload.
        "name" is not found in the JSON payload.
      - No specific return value (void function), but internal state should reflect failure.
-   * - 41-46
+   * - 46-51
      - ``VCVSKHandleMQTTNotification_MQTTStatusPayloadTest`` (Parameterized)
      - Verify handling of various MQTT status payloads.
        Different status payloads are received.
      - Various return values and state changes depending on the payload.
-   * - 47-48
+   * - 52-53
      - ``VCVSKHandleMQTTNotificationPowerControllerSourcePyldTest`` (Parameterized)
      - Verify handling of PowerController payloads (TurnOn, TurnOff).
        TurnOn and TurnOff commands are received.
      - No specific return value (void function), but internal state and HDI key events should be correct.
-   * - 49
+   * - 54
      - ``VCVSKHandleMQTTNotification_ENGAPISysGetSTBOpertingModeFailTestNegative``
      - Verify handling of `ENGAPISystemGetSTBOpertingMode()` failure.
        `ENGAPISystemGetSTBOpertingMode()` returns `NOT_OK`.
      - No specific return value (void function), but internal state should reflect failure.
-   * - 50-54
+   * - 55-59
      - ``VCVSKHandleMQTTNotificationPlybckControllerSourcePyldTestPositive`` (Parameterized)
      - Verify handling of PlaybackController payloads (FF, Rewind, Pause, Stop, REWIND).
        Different playback commands are received.
      - No specific return value (void function), but internal state and HDI key events should be correct.
-   * - 55
+   * - 60
      - ``VCVSKHandleMQTTNotificationPlybkControllerPlayPyldTestPositive``
      - Verify handling of PlaybackController Play payload.
        Play command is received.
      - No specific return value (void function), but internal state and HDI key events should be correct.
-   * - 56
+   * - 61
      - ``VCVSKHandleMQTTNotificationSpeakerNoPyldObjectTestNegative``
      - Verify handling of missing payload object for Alexa.Speaker.
        Payload object for Alexa.Speaker is missing.
      - No specific return value (void function), but internal state should reflect failure.
-   * - 57
+   * - 62
      - ``VCVSKHandleMQTTNotificationSpeakerPyldObjectEmptyTestNegative``
      - Verify handling of an empty payload object for Alexa.Speaker.
        Payload object for Alexa.Speaker is empty.
      - No specific return value (void function), but internal state should reflect failure.
-   * - 58
+   * - 63
      - ``VCVSKHandleMQTTNotificationSpeakerMuteFalsePyldTestPositive``
      - Verify handling of SetMute with `mute=false`.
        SetMute command with `mute=false` is received.
      - No specific return value (void function), but internal state should reflect success.
-   * - 59
+   * - 64
      - ``VCVSKHandleMQTTNotificationSpeakerMuteTruePyldTestPositive``
      - Verify handling of SetMute with `mute=true`.
        SetMute command with `mute=true` is received.
      - No specific return value (void function), but internal state and HDI key events should be correct.
-   * - 60
+   * - 65
      - ``VCVSKHandleMQTTNotificationSpeaker_STBMuteTruePlydTest_2_Positive``
      - Verify handling of SetMute with `mute=true` when STB is already muted.
        SetMute command with `mute=true` is received, and STB is already muted.
      - No specific return value (void function), but internal state should reflect success.
-   * - 61-62
+   * - 66-67
      - ``VCVSKHandleMQTTNotificationSpeakerPyldTestPositive`` (Parameterized)
      - Verify handling of Speaker payloads (SetVolume, AdjustVolume).
        SetVolume and AdjustVolume commands are received.
      - No specific return value (void function), but internal state and JSON output should be correct.
-   * - 63-71
+   * - 68-76
      - ``VCVSKHandleMQTTNotificationKeypdControllerPyldTestPositive`` (Parameterized)
      - Verify handling of KeypadController payloads (various keystrokes).
        Different keystroke commands are received.
      - No specific return value (void function), but internal state and HDI key events should be correct.
-   * - 72-73
+   * - 77-78
      - ``VCVSKHandleMQTTNotificationChannelControllerPyldTestsSuite`` (Parameterized)
      - Verify handling of ChannelController payloads (handling empty `channelMetadata`).
        ChannelController commands with and without `channelMetadata` are received.
      - No specific return value (void function), but JSON output should reflect correct handling of empty `channelMetadata`.
-   * - 74-77
+   * - 79-82
      - ``VCVSKHandleMQTTNotificationLauncherSourcePayloadTestSuite`` (Parameterized)
      - Verify handling of LauncherTarget payloads (Settings, Youtube, error handling).
        Different LauncherTarget commands are received, including error scenarios.
      - No specific return value (void function), but JSON output should be correct, and error scenarios should be handled appropriately.
-   * - 78
+   * - 83
      - ``VCVSKHandleMQTTNotificationSeekControllerPyldTestPositive``
      - Verify handling of a SeekController payload.
        Seek command is received.
      - No specific return value (void function), but internal state and JSON output should be correct.
-   * - 79-80
+   * - 84-85
      - ``VCVSKHandleMQTTNotificationRemoteVideoSourcePlyrPyldTestSuite`` (Parameterized)
      - Verify handling of RemoteVideoPlayer payloads (handling entities and externalIds).
        RemoteVideoPlayer commands with and without entities and externalIds are received.
      - No specific return value (void function), but JSON output should reflect correct handling of entities and externalIds.
-   * - 81-83
+   * - 86-88
      - ``HandleMQTTNotificationCallback_TestSuite`` (Parameterized)
      - Verify `VCVSKHandleMQTTNotificationCallback` for different scenarios.
        Success, malloc failure, `VC_PostMsgToVCTask` failure.
      - No specific return value (void function), but internal state should reflect success or failure based on the scenario.
-   * - 84-87
+   * - 89-92
      - ``HttpAsyncNotificationCallbackAfterEnableSkillTestSuite`` (Parameterized)
      - Verify `http_async_notification_CB` and `vc_vsk_timer_expiry_callback` after `VCVSKEnableSkill`.
        Success, HTTP failure, `HTTP_API_GetInfo` failure, invalid HTTP response code.
      - Various return values and state changes depending on the scenario.
-   * - 88-91
+   * - 93-96
      - ``HttpAsyncNotificationCallbackAfterDisableSkillTestSuite`` (Parameterized)
      - Verify `http_async_notification_CB` and `vc_vsk_timer_expiry_callback` after `VCVSKDisableSkill`.
        Success, HTTP failure, `HTTP_API_GetInfo` failure, invalid HTTP response code.
      - Various return values and state changes depending on the scenario.
-   * - 92-94
+   * - 97-99
      - ``HttpWriteCallbackAfterEnableSkillTestSuite`` (Parameterized)
      - Verify `http_write_CB` callback method.
        Success, malloc failure, null request_info.
