@@ -117,13 +117,13 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 	private boolean dvbServiceFound = false;
 	private int dvbServiceIndex = -1;
 	private int dvbServiceEventListSize = 0;
-	private int dvbServiceEventCount = 1;
+	private int dvbServiceEventCount = 0;
 	
 	// Test case 3 (48hr) variables
 	private boolean testCase3Result = false;
 	private boolean testCase3Complete = false;
 	private int dvbService48hrEventListSize = 0;
-	private int dvbService48hrEventCount = 1;
+	private int dvbService48hrEventCount = 0;
 	
 	// Test case 4 (PF Time Measurement) variables
 	private boolean testCase4Result = false;
@@ -563,11 +563,11 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 						if ((eventCurr.getEventStartTime() + eventCurr
 								.getEventDuration() / 1000) == eventNext
 								.getEventStartTime()) {
+							dvbServiceEventCount++;
 							TestLog.debug(testcaseName
 									+ ", verify24HourEventData, match eventIndex = "
 									+ eventIndex + ", dvbServiceEventCount = "
 									+ dvbServiceEventCount);
-							dvbServiceEventCount++;
 						} else {
 							TestLog.debug(testcaseName
 									+ ", verify24HourEventData, fail eventIndex = "
@@ -756,11 +756,11 @@ public class S7_T1_SIData extends TestCase implements SIQueryListener {
 						if ((eventCurr.getEventStartTime() + eventCurr
 								.getEventDuration() / 1000) == eventNext
 								.getEventStartTime()) {
+							dvbService48hrEventCount++;
 							TestLog.debug(testcaseName
 									+ ", verify48HourEventData, match eventIndex = "
 									+ eventIndex + ", dvbService48hrEventCount = "
 									+ dvbService48hrEventCount);
-							dvbService48hrEventCount++;
 						} else {
 							TestLog.debug(testcaseName
 									+ ", verify48HourEventData, fail eventIndex = "
