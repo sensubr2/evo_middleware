@@ -29,11 +29,11 @@ Suite Configuration
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Suite Number      | 21                      |                                                                  |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| Test Components   | 11                      | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP |
+| Test Components   | 12                      | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics |
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Configuration File| droid.cfg               | Contains all settings parameters                                 |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| API Coverage      | VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector |
+| API Coverage      | VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics |
 +-------------------+-------------------------+------------------------------------------------------------------+
 
 3. Test Cases Summary
@@ -63,6 +63,8 @@ Suite Configuration
 | S21_T10_NetworkPreferenceSettings             | S21_T10_NetworkPreferenceSettings.java   | Validates network preference settings and connectivity options. |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 | S21_T11_IP_Settings                           | S21_T11_IP_Settings.java                 | Validates IP configuration settings and network parameters.   |
++-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
+| S21_T12_IPDiagnostics                         | S21_T12_IPDiagnostics.java               | Validates IP diagnostics APIs for network information retrieval. |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
@@ -111,6 +113,67 @@ Suite Configuration
 4.11 S21_T11_IP_Settings
 ------------------------
 .. include:: S21_T11_IP_Settings.rst
+
+4.12 S21_T12_IPDiagnostics
+--------------------------
+
+**Scope**
+
+Validates IP diagnostics functionality using IPDiagnostics APIs for retrieving comprehensive network information including default gateway, connection status, network interface details, MAC address, DHCP server, DNS servers, and multicast addresses.
+
+**Test Use Cases**
+
+* Get default gateway address
+* Get IP connection status (UNKNOWN, ACQUIRING, SUCCESS, FAILED)
+* Get network interface information (WiFi SSID, security type, signal strength)
+* Get MAC address
+* Get DHCP server (with static/dynamic IP detection)
+* Get DNS server list
+* Get multicast address list (SI Multicast & EMM Multicast GRP)
+
+**Test Steps**
+
+1. Initialize IPManager and retrieve IPDiagnostics instance
+2. Test getDefaultGateway() API - retrieve and validate default gateway address
+3. Test getIPConnectionStatus() API - retrieve and validate connection status
+4. Test getNetworkInterfaceInfo() API - retrieve WiFi network name, security type, and signal strength
+5. Test getMACAddress() API - retrieve and validate MAC address
+6. Test getDHCPServer() API:
+   
+   * Check if connection is using static or dynamic IP
+   * For static IP: Skip DHCP validation (test passes - DHCP not applicable)
+   * For dynamic IP: Validate DHCP server address (must be non-null)
+
+7. Test getDNSServer() API - retrieve and validate DNS server list
+8. Test getMulticastAddressList() API - retrieve SI Multicast and EMM Multicast group addresses
+9. Validate all API responses and handle exceptions appropriately
+10. Clean up resources in unInit()
+
+**Pass Criteria**
+
+* IPManager and IPDiagnostics retrieved successfully
+* Default gateway address retrieved (null or valid address)
+* IP connection status retrieved successfully
+* Network interface information retrieved successfully
+* MAC address retrieved and formatted correctly
+* DHCP server validation:
+  
+  * For static IP: Test passes without DHCP validation
+  * For dynamic IP: DHCP server address must be valid and non-null
+
+* DNS server list retrieved successfully (null or valid list)
+* Multicast address list retrieved successfully (null or valid list)
+* All exceptions handled appropriately
+* Resources cleaned up properly
+
+**Fail Criteria**
+
+* IPManager or IPDiagnostics initialization fails
+* API calls throw unexpected exceptions
+* DHCP validation fails for dynamic IP connections (null DHCP server)
+* Invalid MAC address format
+* Resources not released properly
+* Critical exceptions during test execution
 
 5. Pass Criteria
 ================

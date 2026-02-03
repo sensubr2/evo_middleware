@@ -46,6 +46,7 @@
           <li><a href="#tc-9">4.9 S21_T9_ParentalControlSettings</a></li>
           <li><a href="#tc-10">4.10 S21_T10_NetworkPreferenceSettings</a></li>
           <li><a href="#tc-11">4.11 S21_T11_IP_Settings</a></li>
+          <li><a href="#tc-12">4.12 S21_T12_IPDiagnostics</a></li>
         </ul>
       </li>
     </ul>
@@ -84,8 +85,8 @@
       <tbody>
         <tr>
           <td>Test Components</td>
-          <td>11</td>
-          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP</td>
+          <td>12</td>
+          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics</td>
         </tr>
         <tr>
           <td>Configuration File</td>
@@ -94,7 +95,7 @@
         </tr>
         <tr>
           <td>API Coverage</td>
-          <td>VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector</td>
+          <td>VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics</td>
           <td>All relevant APIs for settings</td>
         </tr>
       </tbody>
@@ -122,6 +123,7 @@
       <tr><td><a href="#tc-9">S21_T9_ParentalControlSettings</a></td><td>S21_T9_ParentalControlSettings.java</td><td>Validates parental control settings using VideoGuardControl.</td></tr>
       <tr><td><a href="#tc-10">S21_T10_NetworkPreferenceSettings</a></td><td>S21_T10_NetworkPreferenceSettings.java</td><td>Validates network preference settings and connectivity options.</td></tr>
       <tr><td><a href="#tc-11">S21_T11_IP_Settings</a></td><td>S21_T11_IP_Settings.java</td><td>Validates IP configuration settings and network parameters.</td></tr>
+      <tr><td><a href="#tc-12">S21_T12_IPDiagnostics</a></td><td>S21_T12_IPDiagnostics.java</td><td>Validates IP diagnostics APIs for network information retrieval.</td></tr>
     </tbody>
   </table>
 
@@ -500,6 +502,72 @@
         <li>DNS resolution failures</li>
         <li>DHCP/Static mode switching issues</li>
         <li>Original settings restoration fails</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-12">
+    <h3>4.12 S21_T12_IPDiagnostics</h3>
+    <h4>Scope</h4>
+    <p>Validates IP diagnostics functionality using IPDiagnostics APIs for retrieving comprehensive network information including default gateway, connection status, network interface details, MAC address, DHCP server, DNS servers, and multicast addresses.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Get default gateway address</li>
+      <li>Get IP connection status (UNKNOWN, ACQUIRING, SUCCESS, FAILED)</li>
+      <li>Get network interface information (WiFi SSID, security type, signal strength)</li>
+      <li>Get MAC address</li>
+      <li>Get DHCP server (with static/dynamic IP detection)</li>
+      <li>Get DNS server list</li>
+      <li>Get multicast address list (SI Multicast & EMM Multicast GRP)</li>
+    </ul>
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize IPManager and retrieve IPDiagnostics instance</li>
+      <li>Test getDefaultGateway() API - retrieve and validate default gateway address</li>
+      <li>Test getIPConnectionStatus() API - retrieve and validate connection status</li>
+      <li>Test getNetworkInterfaceInfo() API - retrieve WiFi network name, security type, and signal strength</li>
+      <li>Test getMACAddress() API - retrieve and validate MAC address</li>
+      <li>Test getDHCPServer() API:
+        <ul>
+          <li>Check if connection is using static or dynamic IP</li>
+          <li>For static IP: Skip DHCP validation (test passes - DHCP not applicable)</li>
+          <li>For dynamic IP: Validate DHCP server address (must be non-null)</li>
+        </ul>
+      </li>
+      <li>Test getDNSServer() API - retrieve and validate DNS server list</li>
+      <li>Test getMulticastAddressList() API - retrieve SI Multicast and EMM Multicast group addresses</li>
+      <li>Validate all API responses and handle exceptions appropriately</li>
+      <li>Clean up resources in unInit()</li>
+    </ol>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>IPManager and IPDiagnostics retrieved successfully</li>
+        <li>Default gateway address retrieved (null or valid address)</li>
+        <li>IP connection status retrieved successfully</li>
+        <li>Network interface information retrieved successfully</li>
+        <li>MAC address retrieved and formatted correctly</li>
+        <li>DHCP server validation:
+          <ul>
+            <li>For static IP: Test passes without DHCP validation</li>
+            <li>For dynamic IP: DHCP server address must be valid and non-null</li>
+          </ul>
+        </li>
+        <li>DNS server list retrieved successfully (null or valid list)</li>
+        <li>Multicast address list retrieved successfully (null or valid list)</li>
+        <li>All exceptions handled appropriately</li>
+        <li>Resources cleaned up properly</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>IPManager or IPDiagnostics initialization fails</li>
+        <li>API calls throw unexpected exceptions</li>
+        <li>DHCP validation fails for dynamic IP connections (null DHCP server)</li>
+        <li>Invalid MAC address format</li>
+        <li>Resources not released properly</li>
+        <li>Critical exceptions during test execution</li>
       </ul>
     </div>
   </div>
