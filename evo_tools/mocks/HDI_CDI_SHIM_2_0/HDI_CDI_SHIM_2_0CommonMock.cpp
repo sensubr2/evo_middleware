@@ -34,4 +34,14 @@ int HDIActivateFrontPanelLED(int type, uint8_t status)
     return GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIActivateFrontPanelLED(type, status);
 }
 
+HDI_STATUS HDIResetSTB()
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIResetSTB());
+}
+
+char* GetHDI2CDI_ShimRcsId()
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().GetHDI2CDI_ShimRcsId());
+}
+
 } /* extern "C" */

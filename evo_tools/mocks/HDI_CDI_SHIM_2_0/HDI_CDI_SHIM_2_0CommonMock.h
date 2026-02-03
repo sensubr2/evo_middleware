@@ -35,6 +35,13 @@
 extern "C" {
 #endif
 
+/* General includes */
+#include "type.h"
+#include "xtvtypes.h"
+#include "ucos.h"
+
+#include "hditype.h"
+
 #ifdef __cplusplus
 }
 #endif
@@ -50,6 +57,8 @@ public:
 
     /* Mock API for HDI functions */
     MOCK_METHOD(int, HDIActivateFrontPanelLED, (int type, uint8_t status), ());
+    MOCK_METHOD(HDI_STATUS, HDIResetSTB, (), ());
+    MOCK_METHOD(char*, GetHDI2CDI_ShimRcsId, (), ());
 };
 
 #endif // HDI_CDI_SHIM_2_0_MOCK_HEADER

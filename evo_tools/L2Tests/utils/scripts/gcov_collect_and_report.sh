@@ -60,16 +60,18 @@ echo "All .gcda and .gcno files consolidated in $CONSOLIDATED_DIR (with structur
 # Generate component-wise HTML coverage reports
 ###############################################################################
 for comp in "${COMPONENTS[@]}"; do
+    echo "Processing component: '$comp'"
     HTML_OUT="$COMP_WISE_HTML_DIR/${comp}_coverage_html"
     mkdir -p "$HTML_OUT"
 
     # The build root contains all .gcda/.gcno and source files in correct structure
-    SRC_ROOT="$BUILD_ROOT/$comp"
+    SRC_ROOT="$BUILD_ROOT/tests/$comp"
     if [ ! -d "$SRC_ROOT" ]; then
         # fallback: try to find the component anywhere under build
         SRC_ROOT=$(find "$BUILD_ROOT" -type d -name "$comp" | head -1)
-        [ -z "$SRC_ROOT" ] && echo "Component build dir not found: $comp" && continue
+        [ -z "$SRC_ROOT" ] && echo "Component build dir not found: $comp (searched in $BUILD_ROOT)" && continue
     fi
+    echo "Using SRC_ROOT: $SRC_ROOT for component $comp"
 
     if command -v lcov >/dev/null 2>&1 && command -v genhtml >/dev/null 2>&1; then
         lcov --capture --directory "$SRC_ROOT" --output-file "$HTML_OUT/${comp}_all.info"
@@ -185,14 +187,15 @@ for comp in "${COMPONENTS[@]}"; do
             COVERAGE_PCT=$(grep -m1 -oE 'lines:[^0-9]*[0-9]+\.[0-9]+%' "$HTML_INDEX" | \
                            sed -E 's/.*([0-9]+\.[0-9]+%).*/\1/')
         elif grep -qi 'LCOV - code coverage report' "$HTML_INDEX"; then
-            # genhtml (LCOV) HTML: look for a summary like "Lines: XX.YY%"
-            COVERAGE_PCT=$(grep -m1 -oE 'Lines:[^0-9]*[0-9]+\.[0-9]+%' "$HTML_INDEX" | \
-                           sed -E 's/.*([0-9]+\.[0-9]+%).*/\1/')
+            # genhtml (LCOV) HTML: Look for the line after "headerItem">Lines:</td>"
+            # The percentage is in a headerCovTableEntry* cell a few lines after
+            COVERAGE_PCT=$(grep -A 3 'headerItem">Lines:</td>' "$HTML_INDEX" | \
+                           grep -oE '[0-9]+\.[0-9]+ %' | head -1 | tr -d ' ')
         fi
 
         # Fallback: use the first percentage in the report if tool-specific parsing failed
         if [ -z "$COVERAGE_PCT" ]; then
-            COVERAGE_PCT=$(grep -m1 -oE '[0-9]+\.[0-9]+%' "$HTML_INDEX" | head -1)
+            COVERAGE_PCT=$(grep -m1 -oE '[0-9]+\.[0-9]+ *%' "$HTML_INDEX" | head -1 | tr -d ' ')
         fi
         [ -z "$COVERAGE_PCT" ] && COVERAGE_PCT="N/A"
         echo "        <tr><td>$comp</td><td>$COVERAGE_PCT</td><td><a class=\"viewlink\" href=\"$HTML_OUT/index.html\">View Coverage</a></td></tr>" >> "$SUMMARY_HTML"

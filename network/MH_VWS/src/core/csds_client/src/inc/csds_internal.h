@@ -77,7 +77,7 @@ typedef struct _csds_http_download_notify_payload
 typedef struct _csds_endpoint_url
 {
     char *url;
-    struct CSDS_ENDPOINT_URL *next;
+    struct _csds_endpoint_url *next;
 }CSDS_ENDPOINT_URL;
 
 /* CSDS Endpoint */
@@ -87,7 +87,7 @@ typedef struct _csds_endpoint
     CSDS_ENDPOINT_URL *head_url;
     /* uint32_t number_of_url; */
     CSDS_ENDPOINT_URL *current_url;
-    struct CSDS_ENDPOINT *next;
+    struct _csds_endpoint *next;
 }CSDS_ENDPOINT;
 
 /* CSDS Service */

@@ -26,6 +26,8 @@
 #ifndef _SDBMADAPTER_H_
 #define _SDBMADAPTER_H_
 
+#include "sdbm_ex.h"
+
 /**********************************************************************************************
 *
 * Function Name		:	SDBMAdapter_init(void)

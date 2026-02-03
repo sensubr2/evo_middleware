@@ -40,14 +40,25 @@
         ${INC_FILE_OFFSET}/evo_middleware/metadata/gsa/inc
         ${INC_FILE_OFFSET}/evo_middleware/HAL/navigator/inc
         ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MCHAI_VMENGINE/mchai/code/native/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/appbase/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/dc_utils/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/core/si/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/servicequery/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/code/metadata/include/
         ${INC_FILE_OFFSET}/VGV/inc
         ${INC_FILE_OFFSET}/evo_middleware/security/casm/app/code
         ${INC_FILE_OFFSET}/evo_middleware/security/casm/internal/inc
+        ${INC_FILE_OFFSET}/build_system/components/DRMA/include/
 	${MOCK_FILE_OFFSET}/storage_util/
 	${MOCK_FILE_OFFSET}/core_4_0/
 	${MOCK_FILE_OFFSET}/ciscosafec/
 	${MOCK_FILE_OFFSET}/ucos_wrap/
 	${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/
+        ${MOCK_FILE_OFFSET}/casm/
+        ${MOCK_FILE_OFFSET}/AppEngine/
         ${MOCK_FILE_OFFSET}
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
 	${EMPTY_HEADERS_INC_OFFSET}/storage_util/

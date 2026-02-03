@@ -103,6 +103,8 @@ extern "C" {
 #include "lpsapi_signup.h"
 #include "lpsapi_list.h"
 #include "lpsapi_book.h"
+#include "lpsapi_remotebook.h"
+#include "lpsapi_xclient.h"
 #include "lpsapi_series.h"
 #include "lpsapi_rcm.h"
 #include "lpsapi_event.h"
@@ -267,6 +269,7 @@ public:
     /* Mocks for lpsapi_list.h file*/
     MOCK_METHOD(XSTATUS, LPS_API_GetEventList, (XTV_EVENT_FILTER *xtv_evt_filter, XTV_EVENT_LIST *xtv_evt_list), ());
     MOCK_METHOD(STATUS, LPS_API_GetCurrentXTVEventInfo, (LOCATOR *xtv_event_loc, BOOLEAN *event_scheduled, ULONG *duration_to_start, ULONG *event_duration), ());
+    MOCK_METHOD(XSTATUS, LPS_API_GetContentOffsetInfo, (LOCATOR *event_locator, CONTENT_OFFSET_INFO_LIST *offset_info_list), ());
     MOCK_METHOD(STATUS, LPS_API_GetNextXTVEventInfo, (XTV_EVENT_FILTER *xtv_filter, BOOLEAN *event_scheduled, ULONG *duration_to_start), ());
     MOCK_METHOD(XSTATUS, LPS_API_TotalBookedXTVEventInfo, (XULONG *total_booked_event), ());
     MOCK_METHOD(XSTATUS, LPS_API_createHistoryInfoList, (HISTORY_INFO_FILTER *history_info_list_filter, PPV_HISTORY_INFO_LIST *ppv_history_info_list), ());
@@ -481,6 +484,9 @@ public:
     /* Mocks for src/include/lps_book.h file*/
     MOCK_METHOD(XSTATUS, LPS_API_GetNumOfContentOffsets, (LOCATOR *event_locator, USHORT *num_of_offsets), ());
     MOCK_METHOD(XSTATUS, LPS_API_SetContentOffsetInfo, (LOCATOR *event_locator, CONTENT_OFFSET_INFO_LIST *offset_info_list), ());
+
+    /* Mocks for Reminder Event Management */
+    MOCK_METHOD(void, UpdateNextReminderEvent, (), ());
 
 };
 #endif /* LPS_API_COMMON_MOCK_HEADER */

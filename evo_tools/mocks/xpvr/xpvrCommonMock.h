@@ -38,7 +38,27 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+#include "xtv1_037.h"
+#include "xt_t048.h"
 
+#include "type.h"
+#include "apitype.h"
+#include "device.h"
+#include "apisvm.h"
+#include "apiinit.h"
+#include "apimodem.h"
+#include "apisienq.h"
+#include "apigui.h"
+#include "apiofs.h"
+#include "apiprov.h"
+#include "appmgr.h"
+#include "apidld.h"
+#include "apicontext.h"
+#include "api_ffs.h"
+#include "locator.h"
+
+#include "xtvsim.h"
+#include "xtvcontrol.h"
 #include "x37_pvr.h"
 
 #ifdef __cplusplus

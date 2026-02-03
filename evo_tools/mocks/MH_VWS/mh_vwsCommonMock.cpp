@@ -116,57 +116,93 @@ void VWS_NWM_UpdateOAUTHStatus(VWSC_NWM_OAUTH_STATUS oauth_status)
 
 SYSTEM_STATUS VWS_Init(void)
 {
-    return (GetInstance<MH_VWS_vwsc_apiMock>().VWS_Init());
+    return (GetInstance<mh_vwsCommonMock>().VWS_Init());
 }
 
 SYSTEM_STATUS VWS_Term(void)
 {
-    return (GetInstance<MH_VWS_vwsc_apiMock>().VWS_Term());
+    return (GetInstance<mh_vwsCommonMock>().VWS_Term());
 }
 
 SYSTEM_STATUS VWSC_API_Init(void)
 {
-    return (GetInstance<MH_VWS_vwsc_apiMock>().VWSC_API_Init());
+    return (GetInstance<mh_vwsCommonMock>().VWSC_API_Init());
 }
 
 SYSTEM_STATUS VWSC_API_Terminate(void)
 {
-    return (GetInstance<MH_VWS_vwsc_apiMock>().VWSC_API_Terminate());
+    return (GetInstance<mh_vwsCommonMock>().VWSC_API_Terminate());
 }
 
 SYSTEM_STATUS VWSC_API_Register_HTTP_Server_Alias(const char *url_path, const char *physical_path)
 {
-    return (GetInstance<MH_VWS_vwsc_apiMock>().VWSC_API_Register_HTTP_Server_Alias(url_path, physical_path));
+    return (GetInstance<mh_vwsCommonMock>().VWSC_API_Register_HTTP_Server_Alias(url_path, physical_path));
 }
 
 void VWSC_API_RegisterEventStatus(bool vws_event_status)
 {
-    GetInstance<MH_VWS_vwsc_apiMock>().VWSC_API_RegisterEventStatus(vws_event_status);
+    GetInstance<mh_vwsCommonMock>().VWSC_API_RegisterEventStatus(vws_event_status);
 }
 
 SYSTEM_STATUS VWSC_API_RegisterTMSEventStatusHandler(VWSCEventStatusHandler handler)
 {
-    return (GetInstance<MH_VWS_vwsc_apiMock>().VWSC_API_RegisterTMSEventStatusHandler(handler));
+    return (GetInstance<mh_vwsCommonMock>().VWSC_API_RegisterTMSEventStatusHandler(handler));
 }
 
 void VWSS_API_Disable_RequestsBlock()
 {
-    GetInstance<MH_VWS_vwsc_apiMock>().VWSS_API_Disable_RequestsBlock();
+    GetInstance<mh_vwsCommonMock>().VWSS_API_Disable_RequestsBlock();
 }
 
 void VWSS_API_Enable_RequestsBlock()
 {
-    GetInstance<MH_VWS_vwsc_apiMock>().VWSS_API_Enable_RequestsBlock();
+    GetInstance<mh_vwsCommonMock>().VWSS_API_Enable_RequestsBlock();
 }
 
-SYSTEM_STATUS VWSS_formatUtcTime(ULONG utc_time, uint8_t *time_str)
+SYSTEM_STATUS VWSS_formatUtcTime(SYSTEMTIME_TIMEDATE timedate, DOMString str_buf)
 {
-    return (GetInstance<MH_VWS_vwsc_apiMock>().VWSS_formatUtcTime(utc_time, time_str));
+    return (GetInstance<mh_vwsCommonMock>().VWSS_formatUtcTime(timedate, str_buf));
 }
 
 void VWSS_SP_REF_REMOTEACTIONNotifyResponse(REMOTE_ACTION_RESPONSE_EVENT *response_event)
 {
-    GetInstance<MH_VWS_vwsc_apiMock>().VWSS_SP_REF_REMOTEACTIONNotifyResponse(response_event);
+    GetInstance<mh_vwsCommonMock>().VWSS_SP_REF_REMOTEACTIONNotifyResponse(response_event);
+}
+
+SYSTEMUTIL_JSON_Item VWSS_UTIL_InitSystemUtilJson(SYSTEMUTIL_CTX_Context *sysutil_ctx, const char *payload)
+{
+    return (GetInstance<mh_vwsCommonMock>().VWSS_UTIL_InitSystemUtilJson(sysutil_ctx, payload));
+}
+
+SYSTEM_STATUS VWSS_UTIL_GetStringValueFromJSON(SYSTEMUTIL_JSON_Item json_payload, const char *get_item, char *destination, size_t dest_size)
+{
+    return (GetInstance<mh_vwsCommonMock>().VWSS_UTIL_GetStringValueFromJSON(json_payload, get_item, destination, dest_size));
+}
+
+SYSTEM_STATUS VWSS_UTIL_GetItemValueFromJSON(SYSTEMUTIL_JSON_Item json_payload, const char *get_item, void *destination)
+{
+    return (GetInstance<mh_vwsCommonMock>().VWSS_UTIL_GetItemValueFromJSON(json_payload, get_item, destination));
+}
+
+void VWSS_UTIL_TermSystemUtilJson(SYSTEMUTIL_CTX_Context *sysutil_ctx)
+{
+    GetInstance<mh_vwsCommonMock>().VWSS_UTIL_TermSystemUtilJson(sysutil_ctx);
+}
+
+/* Mock Function Implementation - CSDSC and VWSC UHE Functions */
+SYSTEM_STATUS CSDSC_RegisterUrl_Callback(CSDSC_SERVICE_TYPE service_type, SERVICE_URL_CB service_url_cb_func, uint32_t *cb_handle)
+{
+    return (GetInstance<mh_vwsCommonMock>().CSDSC_RegisterUrl_Callback(service_type, service_url_cb_func, cb_handle));
+}
+
+USHORT VWSC_UHE_GetDctapReqFailedCounter()
+{
+    return (GetInstance<mh_vwsCommonMock>().VWSC_UHE_GetDctapReqFailedCounter());
+}
+
+SYSTEM_STATUS VWSC_UHE_UpdateTimeZone(const char *time_zone, uint32_t len)
+{
+    return (GetInstance<mh_vwsCommonMock>().VWSC_UHE_UpdateTimeZone(time_zone, len));
 }
 
 }

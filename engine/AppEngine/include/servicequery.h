@@ -42,6 +42,7 @@
 #endif
 
 #include "service_common.h"
+#include "skippedservice.h"
 
 /*******************External Functions Exposed************************/
 /* A array of service lists will be maintained in servicelist.c. This will contain default (invalid values) on
@@ -705,8 +706,8 @@ STATUS ENGAPIServiceQueryGetEPGServiceInfoFromChannelNumber(_in_ SERVICE_CHANNEL
 /*                                                                   */
 /* Description : Method gets service info based on client config	 */
 /*				 i.e., if the service is Hybrid	and If this switch   */
-/*				 is enabled with “SI_PREFERENCE_CURRENT_DECODING	 */
-/*			     _SERVICE” then service reference of current source	 */
+/*				 is enabled with ï¿½SI_PREFERENCE_CURRENT_DECODING	 */
+/*			     _SERVICEï¿½ then service reference of current source	 */
 /*			     will be returned. If "SI_PREFERENCE_IP_OVER_SAT"	 */
 /*				 is enabled then method returns service info of		 */
 /*				 alternate service (of the current service) if the	 */

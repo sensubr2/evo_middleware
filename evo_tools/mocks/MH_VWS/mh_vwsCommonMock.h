@@ -35,9 +35,58 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+#include"type.h"
 
+
+
+#include "device.h"
+#include "xtv1_037.h"
+#include "suppress.h"
+
+#include "apitype.h"
+#include "apirtc.h"
+#include "netutils.h"
+//#include "nwtype.h"
+//#include "nwapi.h"
+#include <http_libcurl.h>
+#include <http_api_async.h>
+
+#include "apisvm.h"
+#include "apisienq.h"
+#include "apicagen.h"
+#include "apicaprv.h"
+#include "apirtc.h"
+#include "apimodem.h"
+#include "apidev.h"
+#include "api_upnp.h"
+#include "apicontext.h"
+#include "apiinit.h"
+#include "apiofs.h"
+#include "apiprov.h"
+#include "apigui.h"
+#include "api_ffs.h"
+#include "locator.h"
+
+#include "memcfg.h"
+#include "appbase.h"
+#include "appevent.h"
+#include "states.h"
+#include "dvbsim.h"
+#include "streamstate.h"
+
+#include "systemutil_json.h"
+#include "systemutil_xml_private.h"
+#include "systemconfig_common.h"
+#include "system_common.h"
+#include "vwss_conv.h"
 #include "nwm.h"
 #include "vwsc_api.h"
+#include "csdsc.h"
+#include "csds_internal.h"
+
+#include "remoteaction.h"
+
+
 
 #ifdef __cplusplus
 }
@@ -80,6 +129,21 @@ public:
     MOCK_METHOD(SYSTEM_STATUS, VWSC_API_Register_HTTP_Server_Alias, (const char *url_path, const char *physical_path), ());
     MOCK_METHOD(void, VWSC_API_RegisterEventStatus, (bool vws_event_status), ());
     MOCK_METHOD(SYSTEM_STATUS, VWSC_API_RegisterTMSEventStatusHandler, (VWSCEventStatusHandler handler), ());
+    MOCK_METHOD(void, VWSS_API_Enable_RequestsBlock, (), ());
+    MOCK_METHOD(void, VWSS_API_Disable_RequestsBlock, (), ());
+    MOCK_METHOD(SYSTEM_STATUS, VWSS_formatUtcTime, (SYSTEMTIME_TIMEDATE timedate, DOMString str_buf), ());
+    MOCK_METHOD(void, VWSS_SP_REF_REMOTEACTIONNotifyResponse, (REMOTE_ACTION_RESPONSE_EVENT *response_event), ());
+
+    // Mock APIs for systemutil_json.h public functions
+    MOCK_METHOD(SYSTEMUTIL_JSON_Item, VWSS_UTIL_InitSystemUtilJson, (SYSTEMUTIL_CTX_Context *sysutil_ctx, const char *payload), ());
+    MOCK_METHOD(SYSTEM_STATUS, VWSS_UTIL_GetStringValueFromJSON, (SYSTEMUTIL_JSON_Item json_payload, const char *get_item, char *destination, size_t dest_size), ());
+    MOCK_METHOD(SYSTEM_STATUS, VWSS_UTIL_GetItemValueFromJSON, (SYSTEMUTIL_JSON_Item json_payload, const char *get_item, void *destination), ());
+    MOCK_METHOD(void, VWSS_UTIL_TermSystemUtilJson, (SYSTEMUTIL_CTX_Context *sysutil_ctx), ());
+    
+    // Mock APIs for CSDSC and VWSC UHE functions
+    MOCK_METHOD(SYSTEM_STATUS, CSDSC_RegisterUrl_Callback, (CSDSC_SERVICE_TYPE service_type, SERVICE_URL_CB service_url_cb_func, uint32_t *cb_handle), ());
+    MOCK_METHOD(USHORT, VWSC_UHE_GetDctapReqFailedCounter, (), ());
+    MOCK_METHOD(SYSTEM_STATUS, VWSC_UHE_UpdateTimeZone, (const char *time_zone, uint32_t len), ());
 };
 
 #endif /* MH_VWS_MOCK_HEADER */

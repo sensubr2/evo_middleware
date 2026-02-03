@@ -36,6 +36,11 @@
 extern "C" {
 #endif
 
+#include "type.h"
+#include "apitype.h"
+#include "system_common.h"
+
+
 #include "cloudsync.h"
 
 #ifdef __cplusplus
@@ -51,7 +56,7 @@ using namespace ::testing;
 class cloud_syncCommonMock : public EvoModuleMock
 {
 public:
-    virtual ~cloud_sync_cloudsyncMock(){}
+    virtual ~cloud_syncCommonMock(){}
 
     // Mock APIs for cloudsync.h public functions
     MOCK_METHOD(SYSTEM_STATUS, CLOUD_SYNC_Init, (), ());

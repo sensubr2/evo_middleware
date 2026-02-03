@@ -433,6 +433,9 @@ void Test_CHL_FreeXmlDocument(void);
 void Test_CleanAllDB( );
 #endif /* MDM_MOCK_ENABLED */
 
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* __INC_MDM_CHL_CM_CLIENT__ */
 

@@ -2784,4 +2784,10 @@ STATUS STORAGE_API_PutChannelSegmentationInfo(STORAGE_CHANNEL_SEGMENTATION_INFO 
     return (GetInstance<storage_utilCommonMock>().STORAGE_API_PutChannelSegmentationInfo(channel_seg_info));
 }
 
+/* Mock Function Implementation - STORAGECONFIG functions */
+STATUS STORAGECONFIG_GetUserConfig(USHORT client_index, NVRAM_USER *nv_user)
+{
+    return (GetInstance<storage_utilCommonMock>().STORAGECONFIG_GetUserConfig(client_index, nv_user));
+}
+
 } /* extern "C" */

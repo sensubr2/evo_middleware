@@ -1281,5 +1281,9 @@ uint32_t MDM_CM_GetFileState(
                             MDM_CM_SESSION_HANDLE session_handle);
 #endif /* MDM_MOCK_ENABLED */
 
+#ifdef __cplusplus
+}
+#endif
+
 #endif /* __INC_MDM_CACHE_MANAGER__ */
 

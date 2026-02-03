@@ -76,7 +76,7 @@ PPM_API_STATUS PPM_API_PostExtEvent(uint32_t event, const void *payload, uint32_
 
 PPM_API_STATUS PPM_HELPER_Execute(PPM_HELPER_PARAMS *ppm_helper_params, PPM_API_REQUEST_HANDLE *request_handle)
 {
-    return (GetInstance<PPM_ppm_helperMock>().PPM_HELPER_Execute(ppm_helper_params, request_handle));
+    return (GetInstance<ppmCommonMock>().PPM_HELPER_Execute(ppm_helper_params, request_handle));
 }
 
 }

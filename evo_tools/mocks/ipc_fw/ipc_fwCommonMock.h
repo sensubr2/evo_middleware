@@ -40,6 +40,18 @@ extern "C" {
 #include <stdlib.h>
 #include <stdint.h>
 #include "nds/xstd.h"
+#include "type.h"
+#include "device.h"
+#include "hditype.h"
+#if API >= 40
+#include "xtvtypes.h"
+#endif
+#include "xtv1_037.h"
+#include "apitype.h"
+
+#include "systemconfig_common.h"
+#include "system_common.h"
+#include "systemconfig.h"
 #include "ipcutil_msg.h"
 
 #ifdef __cplusplus

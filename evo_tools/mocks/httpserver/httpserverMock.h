@@ -39,6 +39,10 @@ extern "C" {
 #include <stdbool.h>
 #include <stdint.h>
 #include <sys/types.h>
+
+#include "type.h"
+#include "apitype.h"
+
 #include "system_common.h"
 #include "httpserver.h"
 #include "httpserver_types.h"
@@ -56,8 +60,8 @@ public:
     virtual ~HttpserverApiMock(){}
 
     /* Mock APIs for HTTPSERVER_API functions */
-    MOCK_METHOD(SYSTEM_STATUS, HTTPSERVER_API_Init, (void), ());
-    MOCK_METHOD(SYSTEM_STATUS, HTTPSERVER_API_Term, (void), ());
+    MOCK_METHOD(SYSTEM_STATUS, HTTPSERVER_API_Init, (), ());
+    MOCK_METHOD(SYSTEM_STATUS, HTTPSERVER_API_Term, (), ());
     MOCK_METHOD(SYSTEM_STATUS, HTTPSERVER_API_PBAG_Create, (HTTPSERVER_API_PBag_t * pbag), ());
     MOCK_METHOD(SYSTEM_STATUS, HTTPSERVER_API_PBAG_Destroy, (HTTPSERVER_API_PBag_t pbag), ());
     MOCK_METHOD(SYSTEM_STATUS, HTTPSERVER_API_PBAG_SetParam_UriCb, (HTTPSERVER_API_PBag_t pbag, HTTPSERVER_API_Uri_CB_t uri_callback), ());

@@ -200,11 +200,11 @@ extern "C" {
 
 #include "systemconfig.h"
 
-
-DIGITAL_AUDIO_OUTPUT_FORMAT f_iec958Support = DIGITAL_AUDIO_FORMAT_NO_SUPPORT;
-DIGITAL_AUDIO_OUTPUT_FORMAT f_hdmiSupport = DIGITAL_AUDIO_FORMAT_NO_SUPPORT;
-OPMODE_SUPPORT f_opModeSwitching = OPMODE_SWITCHABLE_NONE;
-BOOLEAN f_isDolbyDecoderPresent = (BOOLEAN) FALSE;
+/* Global variables - extern declarations only (definitions in global_vars.cpp) */
+extern DIGITAL_AUDIO_OUTPUT_FORMAT f_iec958Support;
+extern DIGITAL_AUDIO_OUTPUT_FORMAT f_hdmiSupport;
+extern OPMODE_SUPPORT f_opModeSwitching;
+extern BOOLEAN f_isDolbyDecoderPresent;
 
 #ifdef __cplusplus
 }
@@ -595,15 +595,10 @@ public:
 #endif
     MOCK_METHOD(STATUS, CLIENT_GetMinPosterDownloadPercentageForOWR, (USHORT *min_percentage), ());
     MOCK_METHOD(STATUS, CLIENT_ExtractSeasonAndEpisodeNumber, (void* evt_ext_info, ULONG *season_num, ULONG *episode_num), ());
-    MOCK_METHOD(STATUS, CLIENT_getDefaultDCSSReProgramTuningData, (USHORT entry_point_index, DELIVERY_DESC *delivery_desc), ());
-    MOCK_METHOD(ULONG, CLIENT_GetTimeInStandbyToStartDCSS, (), ());
-    MOCK_METHOD(ULONG, CLIENT_GetRandomTimeInStandbyToStartDCSS, (), ());
-    MOCK_METHOD(STATUS, CLIENT_GetDCSSReprogramData, (DCSS_VENDOR_TYPE vendor_type, DCSS_PROGRAM_DATA **reprogram_data), ());
     MOCK_METHOD(BOOLEAN, CLIENT_PureInteractiveExitExtension, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsITVSameServiceTuningEnabled, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsMultiUserStatisticsEngineSupported, (), ());
     MOCK_METHOD(STATUS, CLIENT_GetCEMSNITLinkage, (UBYTE *nit_linkage), ());
-    MOCK_METHOD(STATUS, CLIENT_GetDcssReprogrammingConfiguration, (DCSS_REPROGRAMMING_CONFIGURATION *dcss_reprogramming_config), ());
     MOCK_METHOD(STATUS, CLIENT_GetAppLaunchValidationList, (UBYTE *num_criteria, APP_LAUNCH_CRITERIA_TYPE *launch_criteria), ());
     MOCK_METHOD(STATUS, CLIENT_GetNetworkMappingInfo, (void *nw_map_config), ());
     MOCK_METHOD(STATUS, CLIENT_GetPeriodicTimeIntervalForSatelliteSettingsAMSLogging, (ULONG *time_interval), ());
@@ -614,17 +609,8 @@ public:
     MOCK_METHOD(STATUS, CLIENT_GetSystemKeyActionConfig, (SYSTEM_KEY_ACTION_CONFIG **key_action_list, USHORT *num_config), ());
     MOCK_METHOD(STATUS, CLIENT_GetCSProfileMHCAppInfo, (void *app_info), ());
     MOCK_METHOD(STATUS, CLIENT_GetCSCampaignMHCAppInfo, (void *app_info), ());
-	
-	
-	
-	// Need to move to respective component Mocked external APIs
-    MOCK_METHOD(GCA_STATUS, APICaLanguageSetCurrent, (CA_ISO639 *ca_ird_language), ());
-    MOCK_METHOD(HDI_STATUS, HDIActivateFrontPanelLED, (LED_TYPE led, BOOLEAN  state), ());
-    MOCK_METHOD(errno_t, memcpy_s, (void * __restrict__ dest, rsize_t dmax, const void * __restrict__ src, rsize_t n), ());
-    MOCK_METHOD(errno_t, memset_s, (void *s, rsize_t smax, int c, rsize_t n), ());
-    MOCK_METHOD(void, OSTimeDly, (USHORT ticks), ());
-    MOCK_METHOD(STATUS, STORAGE_GetGeneralSettings, (NVRAM_GENERAL_SETTINGS* general_settings), ());
-    MOCK_METHOD(STATUS, STORAGE_GetSATCRIndexbyDeviceId, (UBYTE satcr_device,_in_ UBYTE *satcr_index), ());
+    MOCK_METHOD(STATUS, CLIENT_GetCountryCodeMapperData, (USHORT client_index, COUNTRY_CODE **mapper_table), ());
+    MOCK_METHOD(STATUS, CLIENT_GetDefaultConnectionManagerConfig, (CONNECTION_MANAGER_CONFIG* config), ());
 };
 
 #endif /* CLIENTDEF_MOCK_HEADER */

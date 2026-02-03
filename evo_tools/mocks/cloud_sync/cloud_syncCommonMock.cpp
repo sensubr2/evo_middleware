@@ -24,16 +24,16 @@
     for cloudsync.h file. It uses Unique class object to handle C to CPP call transition.
  */
 
-#include "cloudsyncMock.h"
+#include "cloud_syncCommonMock.h"
 
 extern "C" {
 
 /* Mock Function Implementation */
-SYSTEM_STATUS CLOUD_SYNC_Init(void)
+SYSTEM_STATUS CLOUD_SYNC_Init()
 {
     return (GetInstance<cloud_syncCommonMock>().CLOUD_SYNC_Init());
 }
-void CLOUD_SYNC_Term(void)
+void CLOUD_SYNC_Term()
 {
     GetInstance<cloud_syncCommonMock>().CLOUD_SYNC_Term();
 }
@@ -41,13 +41,13 @@ void CLOUD_SYNC_PvrModeChanged(uint32_t new_mode)
 {
     GetInstance<cloud_syncCommonMock>().CLOUD_SYNC_PvrModeChanged(new_mode);
 }
-void CLOUD_SYNC_NotifyFTIDone(void)
+void CLOUD_SYNC_NotifyFTIDone()
 {
     GetInstance<cloud_syncCommonMock>().CLOUD_SYNC_NotifyFTIDone();
 }
-void CLOUD_SYNC_DeploymentModeSynced(void)
+void CLOUD_SYNC_DeploymentModeSynced()
 {
-    GetInstance<cloud_sync_cloudsyncMock>().CLOUD_SYNC_DeploymentModeSynced();
+    GetInstance<cloud_syncCommonMock>().CLOUD_SYNC_DeploymentModeSynced();
 }
 
 }

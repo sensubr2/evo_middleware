@@ -35,6 +35,9 @@
 extern "C" {
 #endif
 
+#include "type.h"
+#include "ucos.h"
+
 #ifdef __cplusplus
 }
 #endif
@@ -49,7 +52,18 @@ public:
     virtual ~ucos_wrapCommonMock(){}
 
     /* Mock API for OS functions */
-    MOCK_METHOD(void, OSTimeDly, (uint32_t ticks), ());
+    MOCK_METHOD(void, OSTimeDly, (USHORT ticks), ());
+    MOCK_METHOD(ULONG, OSTimeGet, (), ());
+    MOCK_METHOD(OS_STATUS, OSAddTask, (void (*task)(void *pd), UBYTE priority, ULONG *stack_start, USHORT stack_size), ());
+    
+    /* Mock API for semaphore functions */
+    MOCK_METHOD(OS_EVENT*, OSSemCreate, (USHORT value), ());
+    MOCK_METHOD(OS_STATUS, OSSemDestroy, (OS_EVENT *pEvent), ());
+    MOCK_METHOD(OS_STATUS, OSSemPost, (OS_EVENT *pevent), ());
+    MOCK_METHOD(void, OSSemPend, (OS_EVENT *pevent, USHORT timeout, UBYTE *err), ());
+    
+    /* Mock API for timezone functions */
+    MOCK_METHOD(OS_STATUS, OSSetTimeZone, (const char *softLinkPath, const char *timeZone), ());
 };
 
 #endif // UCOS_WRAP_MOCK_HEADER

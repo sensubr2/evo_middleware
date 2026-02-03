@@ -45,13 +45,13 @@ extern "C" {
 using namespace ::testing;
 
 /**
- * @class xclient_x37_clientMock
+ * @class xclientCommonMock
  * @brief Mock class for all public APIs in x37_client.h
  */
-class xclient_x37_clientMock : public EvoModuleMock
+class xclientCommonMock : public EvoModuleMock
 {
 public:
-    virtual ~xclient_x37_clientMock(){}
+    virtual ~xclientCommonMock(){}
 
     // Mock APIs for x37_client.h public functions
     MOCK_METHOD(XSTATUS, XCLIENT_RegisterBroadcast, (XUCHAR *client_name, XCLIENT_NOTIFY_TYPE notify_type, XCLIENT_notifyFUNC func), ());

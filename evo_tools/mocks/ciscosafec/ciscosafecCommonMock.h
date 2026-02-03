@@ -51,6 +51,26 @@ public:
     /* Mock API for SafeC library functions */
     MOCK_METHOD(int, memset_s, (void *dest, size_t dmax, int c, size_t n), ());
     MOCK_METHOD(int, memcpy_s, (void *dest, size_t dmax, const void *src, size_t slen), ());
+    
+    /* Memory operations */
+    MOCK_METHOD(int, smemzero_s, (void *s, size_t smax, size_t n), ());
+    MOCK_METHOD(int, memcmp_s, (const void *s1, size_t s1max, const void *s2, size_t n, int *diff), ());
+    
+    /* String copy operations */
+    MOCK_METHOD(int, strcpy_s, (char *dest, size_t dmax, const char *src), ());
+    MOCK_METHOD(int, strncpy_s, (char *dest, size_t dmax, const char *src, size_t n), ());
+    MOCK_METHOD(int, strcat_s, (char *dest, size_t dmax, const char *src), ());
+    
+    /* String comparison operations */
+    MOCK_METHOD(int, strcmp_s, (const char *s1, size_t s1max, const char *s2, int *indicator), ());
+    MOCK_METHOD(int, strncmp_s, (const char *s1, size_t s1max, const char *s2, size_t n, int *indicator), ());
+    
+    /* String search operations */
+    MOCK_METHOD(int, strstr_s, (char *s1, size_t s1max, const char *s2, size_t s2max, char **substring), ());
+    MOCK_METHOD(size_t, strnlen_s, (const char *s, size_t maxsize), ());
+    
+    /* String tokenization */
+    MOCK_METHOD(char *, strtok_s, (char *s1, size_t *s1max, const char *s2, char **ptr), ());
 };
 
 #endif // CISCOSAFEC_MOCK_HEADER

@@ -328,7 +328,7 @@ XSTATUS XINIT_RemoveDevice(XDEVMAN_PHYSICAL_DEVICE_HANDLE hPDevice)
     return (GetInstance<mspCommonMock>().XINIT_RemoveDevice(hPDevice));
 }
 
-XSTATUS XINIT_XTV_Shutdown(void)
+XSTATUS XINIT_XTV_Shutdown()
 {
     return (GetInstance<mspCommonMock>().XINIT_XTV_Shutdown());
 }
@@ -338,13 +338,13 @@ XSTATUS XINIT_EnableMode(XINIT_MODE_BITMASK mode, XBOOL enable)
     return (GetInstance<mspCommonMock>().XINIT_EnableMode(mode, enable));
 }
 
-XSTATUS XINIT_EnablePvrMode(void)
+XSTATUS XINIT_EnablePvrMode()
 {
     return (GetInstance<mspCommonMock>().XINIT_EnablePvrMode());
 }
 
 /* Mock Function Implementation for XTV Services Initialization and Shutdown */
-XSTATUS X48_XTVServicesMWInit(void)
+XSTATUS X48_XTVServicesMWInit()
 {
     return (GetInstance<mspCommonMock>().X48_XTVServicesMWInit());
 }

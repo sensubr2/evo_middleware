@@ -24,8 +24,8 @@
     for casm Interfaces it uses Unique class object to handle C to CPP call transition.
  */
 
-#ifndef CORE_4_0_MOCK_HEADER
-#define CORE_4_0_MOCK_HEADER
+#ifndef CASM_COMMON_MOCK_HEADER
+#define CASM_COMMON_MOCK_HEADER
 
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
@@ -40,7 +40,8 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
+#include "type.h"
+#include "apitype.h"
 /* API includes */
 #include "apicagen.h"
 #include "apicaprv.h"
@@ -54,11 +55,22 @@ extern "C" {
 #include "caemail.h"
 #include "caerr.h"
 #include "cautil.h"
+#include "apicaprv.h"
+#include "capurchase.h"
+
+#include "vgc_drm.h"
+#include "vg_common.h"
+#include "sac_support.h"
+#include "vg_drm.h"
 #include "vg_dsam.h"
+
+#include "dverkcm.h"
+#include "dvernpnc.h"
 
 #ifdef __cplusplus
 }
 #endif
+
 #include "EvoMockBase.h"
 
 using namespace ::testing;
@@ -69,7 +81,6 @@ public:
     virtual ~casmCommonMock(){}
 
     /* Mocks of casm apicaprv.h */
-    MOCK_METHOD(typedef, void, (*CA_EVENT_CALLBACK)(CA_EVENT_INFO *payload), ());
     MOCK_METHOD(GCA_STATUS, APICaRegisterCallback, (CA_EVENT_CALLBACK callback), ());
     MOCK_METHOD(GCA_STATUS, APICaUnRegisterCallback, (CA_EVENT_CALLBACK callback), ());
     MOCK_METHOD(GCA_STATUS, APIGetCardInfo, (CA_EVENT_INFO_CARD_INFO *card_info), ());
@@ -85,24 +96,20 @@ public:
     MOCK_METHOD(GCA_STATUS, APICaDiagnosticGetData, (UBYTE *diag_data, USHORT *card_sw_version), ());
     MOCK_METHOD(GCA_STATUS, APICaProximityDiagnosticGetData, (PROXIMITY_DIAGNOSTICS_DATA* diag_data), ());
     MOCK_METHOD(GCA_STATUS, APICaGetMasterCardIDAndCheckDigit, (ULONG * masterCardID, USHORT * checkdigit), ());
-    MOCK_METHOD(GCA_STATUS, APICaEmailLockDB, (void), ());
-    MOCK_METHOD(GCA_STATUS, APICaEmailUnlockDB, (void), ());
+    MOCK_METHOD(GCA_STATUS, APICaEmailLockDB, (), ());
+    MOCK_METHOD(GCA_STATUS, APICaEmailUnlockDB, (), ());
     MOCK_METHOD(GCA_STATUS, APICaEmailGetNumMsgs, (UBYTE *num_unread_email, UBYTE *total_num_email), ());
     MOCK_METHOD(GCA_STATUS, APICaEmailGetProperties, (UBYTE message_index, CA_EMAIL_RECORD *email_record), ());
     MOCK_METHOD(GCA_STATUS, APICaEmailDelete, (USHORT email_id), ());
     MOCK_METHOD(GCA_STATUS, APICaEmailMarkAsRead, (USHORT email_id), ());
-    MOCK_METHOD(GCA_STATUS, APICaChainCard, (void), ());
+    MOCK_METHOD(GCA_STATUS, APICaChainCard, (), ());
     MOCK_METHOD(GCA_STATUS, APICaKeepAliveResponse, (ULONG request_id), ());
     MOCK_METHOD(GCA_STATUS, APIVGVDiagnosticGetData, (ULONG *diagStrlen, UBYTE *diagStr,ULONG vgv_diag_prop), ());
-    MOCK_METHOD(GCA_STATUS, APICaEmailGetText, (USHORT email_id, ULONG text_offset, ULONG text_length, UBYTE *email_text) ());
+    MOCK_METHOD(GCA_STATUS, APICaEmailGetText, (USHORT email_id, ULONG text_offset, ULONG text_length, UBYTE *email_text), ());
 
     /* Mocks of casm apicagen.h */
-    MOCK_METHOD(typedef, GCA_STATUS, (*CASM_API_AUTHORIZATION_RESPONSE_LISTENER) (CASM_REQUEST_TAG request_tag, CASM_USER_TAG user_tag, CASM_CHECK_AUTHORIZATION_RESPONSE *response), ());
-    MOCK_METHOD(typedef, GCA_STATUS, (*CASM_API_MAKE_PURCHASE_RESPONSE_LISTENER)(CASM_REQUEST_TAG request_tag,CASM_USER_TAG user_tag,CASM_PURCHASE_RESPONSE *response), ());
-    MOCK_METHOD(typedef, GCA_STATUS, (*CASM_API_VIEWED_REPORT_RESPONSE_LISTENER)(CASM_REQUEST_TAG request_tag,CASM_USER_TAG user_tag,CASM_VIEW_REPORT_RESPONSE *response), ());
-    MOCK_METHOD(typedef, GCA_STATUS, (*CASM_API_PULLEMM_RESPONSE_LISTENER)(CASM_USER_TAG user_tag,CASM_PULLEMM_RESPONSE *response), ());
-    MOCK_METHOD(GCA_STATUS, APICaEventStatusDisable, (void), ());
-    MOCK_METHOD(GCA_STATUS, APICaEventStatusEnable, (void), ());
+    MOCK_METHOD(GCA_STATUS, APICaEventStatusDisable, (), ());
+    MOCK_METHOD(GCA_STATUS, APICaEventStatusEnable, (), ());
     MOCK_METHOD(GCA_STATUS, APICaEventFreezePurchaseOffer, (const DVB_EVENT_REF *event_ref, BOOLEAN freeze), ());
     MOCK_METHOD(GCA_STATUS, APICaEventEnquiry, (const DVB_EVENT_REF *event_ref), ());
     MOCK_METHOD(GCA_STATUS, APICaContentEnquiry, (TAG xconnection, const DVB_EVENT_REF* event_ref, UBYTE* purchase_bundle), ());
@@ -121,12 +128,12 @@ public:
     MOCK_METHOD(GCA_STATUS, APICaReadCardSlot, (UBYTE account_slot_type, TAG account_tag, void *account_slot_data, UBYTE extra_info_type, void *extra_info), ());
     MOCK_METHOD(GCA_STATUS, APICaUserGetNumberSupported, (UBYTE *number_users), ());
     MOCK_METHOD(GCA_STATUS, APICaUserLogOn, (UBYTE user_id, UBYTE *password, UBYTE password_length), ());
-    MOCK_METHOD(GCA_STATUS, APICaUserLogOff, (void), ());
+    MOCK_METHOD(GCA_STATUS, APICaUserLogOff, (), ());
     MOCK_METHOD(GCA_STATUS, APICaUserSetPassword, (UBYTE user_id, UBYTE *password, UBYTE password_length), ());
     MOCK_METHOD(GCA_STATUS, APICaUserSetPasswordWithMasterPin, (UBYTE user_id, UBYTE *password, UBYTE password_length, UBYTE *magic_pin, UBYTE magic_pin_len), ());
     MOCK_METHOD(GCA_STATUS, APICaUserVerifyPassword, (UBYTE user_id, UBYTE *password, UBYTE password_length), ());
-    MOCK_METHOD(GCA_STATUS, APICaUserEnableRestrictions, (void), ());
-    MOCK_METHOD(GCA_STATUS, APICaUserDisableRestrictionWithMasterPin, (void), ());
+    MOCK_METHOD(GCA_STATUS, APICaUserEnableRestrictions, (), ());
+    MOCK_METHOD(GCA_STATUS, APICaUserDisableRestrictionWithMasterPin, (), ());
     MOCK_METHOD(GCA_STATUS, APICaUserRequestRestrictionsStatus, (UBYTE *restriction_status), ());
     MOCK_METHOD(GCA_STATUS, APICaUserSetParentalRating, (UBYTE user_id, UBYTE param_value), ());
     MOCK_METHOD(GCA_STATUS, APICaUserGetPriceDisplayFormat, (CA_PRICE_DISPLAY *price_display), ());
@@ -136,6 +143,7 @@ public:
     MOCK_METHOD(GCA_STATUS, APICaIsCurrentServiceScrambled, (ULONG *scrambledStreams), ());
     MOCK_METHOD(GCA_STATUS, APICaGetPriceString, (ULONG token_price, CA_DATA *price_string), ());
     MOCK_METHOD(GCA_STATUS, APICaGetCaSTBIDEx, (CA_STB_IDENTITY_EX *ca_stb_identity_ex), ());
+    MOCK_METHOD(GCA_STATUS, APICaGetCaSTBID, (CA_STB_IDENTITY *ca_stb_identity), ());
     MOCK_METHOD(GCA_STATUS, APICAGetSTBIdentity, (CA_STB_IDENTITY_INFO *ca_stb_identity_info), ());
     MOCK_METHOD(GCA_STATUS, APICaGetInformation, (CA_INFO *ca_info), ());
     MOCK_METHOD(GCA_STATUS, APICaRegisterOvertFingerprintCLUT, (const OSDYUVCOLOUR *overt_fp_clut, UBYTE fp_clut_color_depth), ());
@@ -156,7 +164,7 @@ public:
     MOCK_METHOD(GCA_STATUS, APICASetContentViewStatus, (ULONG offer_id, UBYTE no_of_params, HEP_METADATA_TAG_VALUE *pHep_metadata_info), ());
     MOCK_METHOD(GCA_STATUS, APIDRMGetDRMAStatus, (VGDRM_DRMA_STATUS *drma_status), ());
     MOCK_METHOD(GCA_STATUS, APIDRMGetActiveServices, (VGDRM_ACTIVE_SERVICE *active_services), ());
-    MOCK_METHOD(GCA_STATUS, APIDRMTriggerSACConnection, (void), ());
+    MOCK_METHOD(GCA_STATUS, APIDRMTriggerSACConnection, (), ());
     MOCK_METHOD(GCA_STATUS, APIDRMGetDomainId, (UBYTE *domain_id, USHORT *domain_id_len), ());
     MOCK_METHOD(GCA_STATUS, APIDRMGetDRMDeviceId, (UBYTE *device_id, USHORT *device_id_len), ());
     MOCK_METHOD(GCA_STATUS, APIDRMPerformOperation, (CA_DSAM_OPERATION_TYPE dsam_operation), ());
@@ -164,7 +172,7 @@ public:
     MOCK_METHOD(GCA_STATUS, APICasmGetAuthorizationStatus, (const CASM_REQUEST_TAG request_tag, const CASM_OFFERID_LIST_REQUEST_TYPE type, const OFFER_ID_LIST *req_list, CASM_GET_AUTHORIZATION_STATUS *authorize_status), ());
     MOCK_METHOD(GCA_STATUS, APICasmDestoryAuthorizationStatus, (const CASM_REQUEST_TAG request_tag), ());
     MOCK_METHOD(GCA_STATUS, APICasmDoPurchase, (const CASM_PURCHASE_REQ_BUY *pur_req_info, CASM_API_MAKE_PURCHASE_RESPONSE_LISTENER call_back, CASM_REQUEST_TAG *request_tag), ());
-    MOCK_METHOD(GCA_STATUS, CaResetECMSet, (void), ());
+    MOCK_METHOD(GCA_STATUS, CaResetECMSet, (), ());
     MOCK_METHOD(GCA_STATUS, APICaSetHEPHostHeader, (UBYTE *host_hdr), ());
     MOCK_METHOD(GCA_STATUS, APICasmRequestPullEmm, (ULONG offer_id , CASM_API_PULLEMM_RESPONSE_LISTENER callback), ());
     MOCK_METHOD(void, ApiCaSetTempClearmodeViewingPermission, (TEMP_CLEAR_MODE_VIEWING_PERMISSION clear_mode_view_permission), ());
@@ -177,10 +185,10 @@ public:
     MOCK_METHOD(GCA_STATUS, APIDRMGetReceptionData, (uint32_t *type, uint32_t *timedate), ());
     MOCK_METHOD(GCA_STATUS, APIGetServiceBitmapRecords, (USHORT *number_of_service_bitmap_blocks, USHORT *service_bitmap_block_record_length), ());
     MOCK_METHOD(GCA_STATUS, APICaSetDeploymentMode, (CA_DEPLOYMENT_MODE deployment_mode), ());
-    MOCK_METHOD(void, APICAUpdateInputResolution, (void), ());
-    MOCK_METHOD(void, APICAHandleResolutionUpdateForScrollFP, (void), ());
+    MOCK_METHOD(void, APICAUpdateInputResolution, (), ());
+    MOCK_METHOD(void, APICAHandleResolutionUpdateForScrollFP, (), ());
     MOCK_METHOD(GCA_STATUS, APICaGetCaApiVersion, (USHORT *ca_version), ());
-    MOCK_METHOD(GCA_STATUS, APICaUserDisableRestrictions, (void), ());
+    MOCK_METHOD(GCA_STATUS, APICaUserDisableRestrictions, (), ());
     MOCK_METHOD(GCA_STATUS, APICaUserGetParentalRating,(UBYTE user_id, UBYTE *param_value), ());
     MOCK_METHOD(GCA_STATUS, APISetFPAnimProperties, (FP_ANIM_PROPS *fp_anim_props), ());
 	// Mock APIs for vg_dsam.h public functions
@@ -202,6 +210,26 @@ public:
     MOCK_METHOD(STATUS, VGDRM_Support_CheckWidevineDRMHardeningService, (), ());
 #endif
     MOCK_METHOD(STATUS, VGDRM_Support_GetLastReceptionData, (uint32_t *type, uint32_t *timedate), ());
+    
+    /* Mock APIs for VGC DRM Maintenance */
+    MOCK_METHOD(VGC_DRM_STATUS, VGC_DRM_Maintenance_GetVersionString, (VGC_DRM_HANDLE obj_handle, uint8_t version_string[VGC_DRM_VERSION_STRING_SIZE_MAX], uint8_t timestamp_string[VGC_DRM_TIMESTAMP_STRING_SIZE_MAX]), ());
+    MOCK_METHOD(VGC_DRM_STATUS, VGC_DRM_Maintenance_CreateObject, (OUT VGC_DRM_HANDLE *obj_handle), ());
+    MOCK_METHOD(VGC_DRM_STATUS, VGC_DRM_Maintenance_DestroyObject, (VGC_DRM_HANDLE obj_handle), ());
+    
+    /* Mock APIs for SHA Hash Calculation */
+    MOCK_METHOD(NDS_STATUS, CalculateSHAHash, (NDS_BYTE *data, NDS_ULONG data_len, NDS_BYTE *result, ALGORITHM_ID algorithm_type), ());
+    
+    /* Mock APIs for Currency Code */
+    MOCK_METHOD(void, CA_GetCurrencyCode, (USHORT *currency_code), ());
+    
+    /* Mock APIs for VGC User Profile */
+    MOCK_METHOD(int, iVG_GetUserProfileURI, (char *app_id_desc, unsigned char *application_permission, unsigned char *uri, int *property_value_length, unsigned char *property_value), ());
+    
+    /* Mock APIs for Native Client Registration */
+    MOCK_METHOD(int, NPRegisterNativeClient, (int client_id, NP_NATIVE_CLIENT *func, unsigned char usage_group, unsigned short min_name, unsigned short max_name), ());
+    
+    /* Mock APIs for VGC CA Properties */
+    MOCK_METHOD(int, iVG_GetCaProperties, (unsigned long request_handle, int property_id, int *property_value_length, unsigned char *property_value), ());
+    
 };
-
-#endif /* CORE_4_0_MOCK_HEADER */
+#endif /* CASM_COMMON_MOCK_HEADER */

@@ -57,6 +57,8 @@ extern "C" {
 #include "apicc.h"
 #include "apiusrio.h"
 #include "api_upnp.h"
+// Undefine ACTION_FAILED macro to prevent conflicts with enum definitions in other headers
+#undef ACTION_FAILED
 #include "apidev.h"
 #include "apicagen.h"
 #include "apicaprv.h"
@@ -243,7 +245,6 @@ public:
     MOCK_METHOD(STATUS, CLIENT_GetReturnpathAvailabilityDetails, (RETURN_PATH_CFG_STRUCT *cfg), ());
     MOCK_METHOD(ULONG, CLIENT_GetDefaultTtxtSubtitleTransparency, (), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsUpdateAudioControlSettingsRequired, (), ());
-    MOCK_METHOD(STATUS, CLIENT_GetCountryCodeMapperData, (USHORT client_index, COUNTRY_CODE **mapper_table), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsAutoScanOnStartupEnabled, (), ());
     MOCK_METHOD(ULONG, CLIENT_GetDefaultExpirationTime, (), ());
     MOCK_METHOD(ULONG, CLIENT_GetDefaultPPVPushExpirationTime, (), ());
@@ -474,7 +475,6 @@ public:
     MOCK_METHOD(BOOLEAN, CLIENT_IsPPVHistoryAllowedForSeriesId, (USHORT series_id), ());
     MOCK_METHOD(BOOLEAN, CLIENT_GetIsReadDeviceDescSuffixFromBCA, (), ());
     MOCK_METHOD(STATUS, CLIENT_GetLinearEventsExpiryDateTypesSupported, (ULONG *expiry_dates_types), ());
-    MOCK_METHOD(STATUS, CLIENT_GetDefaultConnectionManagerConfig, (CONNECTION_MANAGER_CONFIG* config), ());
     MOCK_METHOD(STATUS, CLIENT_GetNVRAMAreaTypeRemoveList, (USHORT *no_of_items, void **remove_list), ());
     MOCK_METHOD(UBYTE, CLIENT_GetDefaultParentalRating, (), ());
     MOCK_METHOD(STATUS, CLIENT_GetSATCRActualUserBandSequence, (ULONG *actualUBSequence), ());
@@ -573,14 +573,17 @@ public:
 	MOCK_METHOD(UBYTE, CLIENT_GetDefaultAdultFiteringSetting, (), ());
 	MOCK_METHOD(BOOLEAN, CLIENT_GetDefaultBTAutoConnectStatus, (), ());
 	MOCK_METHOD(STATUS, CLIENT_GetDefaultBTAdapterFriendlyName, (UBYTE *friendly_name), ());
+	MOCK_METHOD(STATUS, CLIENT_GetDcssReprogrammingConfiguration, (_out_ DCSS_REPROGRAMMING_CONFIGURATION *dcss_reprogramming_config), ());
+	MOCK_METHOD(STATUS, CLIENT_GetUSBWhiteListDeviceList, (_in_out_ CLIENT_DEVICE_INFORMATION** device_info), ());
+	MOCK_METHOD(ULONG, CLIENT_GetUserDefinedDcssSwitchPoint, (), ());
+	MOCK_METHOD(BOOLEAN, CLIENT_IsTransientSignalLockStatusEnabled, (), ());
+	MOCK_METHOD(ULONG, CLIENT_GetTimeInStandbyToStartDCSS, (), ());
+	MOCK_METHOD(ULONG, CLIENT_GetRandomTimeInStandbyToStartDCSS, (), ());
+	MOCK_METHOD(STATUS, CLIENT_GetDCSSReprogramData, (_in_ DCSS_VENDOR_TYPE vendor_type, _out_ DCSS_PROGRAM_DATA **reprogram_data), ());
+	MOCK_METHOD(STATUS, CLIENT_getDCSSReProgramLnbOrder, (UBYTE * lnb_count, ULONG * lnb_order), ());
+	MOCK_METHOD(STATUS, CLIENT_getDefaultDCSSReProgramTuningData, (USHORT entry_point_index, DELIVERY_DESC *delivery_desc), ());
 	
-	/* Additional CLIENT configuration functions */
-	MOCK_METHOD(UBYTE, CLIENT_EnableNonStdTablePID, (), ());
-	MOCK_METHOD(UBYTE, CLIENT_GetCountryCodeFromBouquetID, (USHORT bouquet_id), ());
-	MOCK_METHOD(USHORT, CLIENT_GetDefaultCardBouquetID, (), ());
-	MOCK_METHOD(int, CLIENT_GetMaxTablePidInfo, (void* p), ());
-	MOCK_METHOD(int, CLIENT_GetTablePidData, (int idx, void* p), ());
-	MOCK_METHOD(UBYTE, CLIENT_EnableWifiDeviceOnBootUp, (), ());
+
 };
 
 #endif /* CLIENT_CFG_MOCK_HEADER */

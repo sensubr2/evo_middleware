@@ -29,9 +29,46 @@
 extern "C"
 {
 
-void OSTimeDly(uint32_t ticks)
+void OSTimeDly(USHORT ticks)
 {
     GetInstance<ucos_wrapCommonMock>().OSTimeDly(ticks);
+}
+
+ULONG OSTimeGet()
+{
+    return GetInstance<ucos_wrapCommonMock>().OSTimeGet();
+}
+
+OS_STATUS OSAddTask(void (*task)(void *pd), UBYTE priority, ULONG *stack_start, USHORT stack_size)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSAddTask(task, priority, stack_start, stack_size);
+}
+
+/* Mock Function Implementation - Semaphore Functions */
+OS_EVENT *OSSemCreate(USHORT value)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSSemCreate(value);
+}
+
+OS_STATUS OSSemDestroy(OS_EVENT *pEvent)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSSemDestroy(pEvent);
+}
+
+OS_STATUS OSSemPost(OS_EVENT *pevent)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSSemPost(pevent);
+}
+
+void OSSemPend(OS_EVENT *pevent, USHORT timeout, UBYTE *err)
+{
+    GetInstance<ucos_wrapCommonMock>().OSSemPend(pevent, timeout, err);
+}
+
+/* Mock Function Implementation - Timezone Functions */
+OS_STATUS OSSetTimeZone(const char *softLinkPath, const char *timeZone)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSSetTimeZone(softLinkPath, timeZone);
 }
 
 } /* extern "C" */

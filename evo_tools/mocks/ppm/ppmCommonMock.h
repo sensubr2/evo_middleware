@@ -35,6 +35,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+#include "type.h"
 
 #include "apippm.h"
 #include "ppm_helper.h"

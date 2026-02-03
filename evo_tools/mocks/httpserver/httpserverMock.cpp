@@ -24,17 +24,17 @@
     for HTTPSERVER_API external calls. it uses Unique class object to handle C to CPP call transition.
  */
 
-#include "httpserverApiMock.h"
+#include "httpserverMock.h"
 
 extern "C" {
 
 /* Mock Function Implementation */
-SYSTEM_STATUS HTTPSERVER_API_Init(void)
+SYSTEM_STATUS HTTPSERVER_API_Init()
 {
     return (GetInstance<HttpserverApiMock>().HTTPSERVER_API_Init());
 }
 
-SYSTEM_STATUS HTTPSERVER_API_Term(void)
+SYSTEM_STATUS HTTPSERVER_API_Term()
 {
     return (GetInstance<HttpserverApiMock>().HTTPSERVER_API_Term());
 }

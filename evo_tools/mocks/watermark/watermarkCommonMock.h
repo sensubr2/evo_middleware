@@ -35,7 +35,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
+#include "type.h"
 #include "wm_api.h"
 
 #ifdef __cplusplus

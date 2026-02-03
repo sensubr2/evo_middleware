@@ -134,7 +134,8 @@ XSTATUS LPS_API_XRCMCommitResolution(_in_ XRCM_CONFLICT_HANDLE conflict_handle, 
 
 XSTATUS LPS_API_XRCMAddItemToResolution(_in_ XRCM_CONFLICT_HANDLE conflict_handle, _in_ XRCM_SESSION_HANDLE session_handle, _in_ LOCATOR *xtv_event_locator)
 {
-    return (GetInstance<LPS_API_CommonMock>().LPS_API_XRCMAddItemToResolution(conflict_handle,
+    return (GetInstance<LPS_API_CommonMock>().LPS_API_XRCMAddItemToResolution(conflict_handle, session_handle, xtv_event_locator));
+}
 
 /* Mocks for lpsapi_common.h file*/
 STATUS LPS_API_SetConfigParams(LPS_CONFIG_PARAMS lps_config_param, void *value)
@@ -444,11 +445,14 @@ XSTATUS LPS_API_XSignupGetTranscodeProfiles(_in_ XSIGNUP_ID signup_id, _in_ XTV_
 {
     return (GetInstance<LPS_API_CommonMock>().LPS_API_XSignupGetTranscodeProfiles(signup_id, collection_type, transcode_profileIDs, no_of_profiles));
 }
+#endif
 
 #ifdef FEATURE_SERIES_TRANSCODE_SUPPORT
 XSTATUS LPS_API_GetSeriesTranscodeSignupId(_in_ XULONG transcode_id, _out_ XSIGNUP_ID *trans_signup_id)
 {
-    return (GetInstance<LPS_API_CommonMock>().LPS_API_GetSeriesTranscodeSignupId(transcode_id,
+    return (GetInstance<LPS_API_CommonMock>().LPS_API_GetSeriesTranscodeSignupId(transcode_id, trans_signup_id));
+}
+#endif
 
 /* Mocks for lpsapi_init.h file*/
 STATUS LPS_API_Init(void)
@@ -505,6 +509,11 @@ STATUS LPS_API_GetCurrentXTVEventInfo(_in_ LOCATOR *xtv_event_loc, _out_ BOOLEAN
 {
     return (GetInstance<LPS_API_CommonMock>().LPS_API_GetCurrentXTVEventInfo(xtv_event_loc, event_scheduled, 
                                                                            duration_to_start, event_duration));
+}
+
+XSTATUS LPS_API_GetContentOffsetInfo(_in_ LOCATOR *event_locator, _out_ CONTENT_OFFSET_INFO_LIST *offset_info_list)
+{
+    return (GetInstance<LPS_API_CommonMock>().LPS_API_GetContentOffsetInfo(event_locator, offset_info_list));
 }
 
 STATUS LPS_API_GetNextXTVEventInfo(_in_ XTV_EVENT_FILTER *xtv_filter, _out_ BOOLEAN *event_scheduled, 
@@ -1399,4 +1408,9 @@ XSTATUS LPS_API_SetContentOffsetInfo(LOCATOR *event_locator, CONTENT_OFFSET_INFO
     return (GetInstance<LPS_API_CommonMock>().LPS_API_SetContentOffsetInfo(event_locator, offset_info_list));
 }
 
+/* Mocks for Reminder Event Management */
+void UpdateNextReminderEvent()
+{
+    GetInstance<LPS_API_CommonMock>().UpdateNextReminderEvent();
+}
 }

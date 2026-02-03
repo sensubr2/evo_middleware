@@ -47,7 +47,7 @@ extern "C" {
 #include "systemutil_thread.h"
 #include "http_api.h"
 #include "http_api_async.h"
-
+#include "curl/curl.h"
 #ifdef __cplusplus
 }
 #endif
@@ -60,13 +60,13 @@ public:
     virtual ~mhc_http_wrapperMock(){}
 
     /* Mock APIs for HTTP_API functions */
-    MOCK_METHOD(SYSTEM_STATUS, HTTP_API_Init, (void), ());
-    MOCK_METHOD(SYSTEM_STATUS, HTTP_API_Term, (void), ());
-    MOCK_METHOD(HTTP_API_Handle_t*, HTTP_API_SessionCreate, (void), ());
+    MOCK_METHOD(SYSTEM_STATUS, HTTP_API_Init, (), ());
+    MOCK_METHOD(SYSTEM_STATUS, HTTP_API_Term, (), ());
+    MOCK_METHOD(HTTP_API_Handle_t*, HTTP_API_SessionCreate, (), ());
     MOCK_METHOD(void, HTTP_API_SessionDestroy, (HTTP_API_Handle_t * handle), ());
-    MOCK_METHOD(SYSTEM_STATUS, HTTP_API_Setopt, (HTTP_API_Handle_t * handle, HTTP_API_Option_t option, ...), ());
+    MOCK_METHOD(SYSTEM_STATUS, HTTP_API_Setopt, (HTTP_API_Handle_t * handle, HTTP_API_Option_t option), ());
     MOCK_METHOD(void, HTTP_API_Reset, (HTTP_API_Handle_t * handle), ());
-    MOCK_METHOD(SYSTEM_STATUS, HTTP_API_GetInfo, (HTTP_API_Handle_t * handle, HTTP_API_Info_t info, ...), ());
+    MOCK_METHOD(SYSTEM_STATUS, HTTP_API_GetInfo, (HTTP_API_Handle_t * handle, HTTP_API_Info_t info), ());
     MOCK_METHOD(SYSTEM_STATUS, HTTP_API_Perform, (HTTP_API_Handle_t * handle), ());
     MOCK_METHOD(char*, HTTP_API_Escape, (const char *url, int length), ());
     MOCK_METHOD(char*, HTTP_API_Unescape, (const char *url, int length), ());
@@ -80,16 +80,19 @@ public:
     MOCK_METHOD(SYSTEM_STATUS, HTTP_API_TriggerWriteCallback, (HTTP_API_Handle_t * handle, int trigger_value), ());
     MOCK_METHOD(void, HTTP_API_FormFree, (struct HTTP_API_Httppost *http_post), ());
     MOCK_METHOD(SYSTEM_STATUS, HTTP_API_SessionResume, (HTTP_API_Handle_t *handle), ());
-	MOCK_METHOD(SYSTEM_STATUS, HTTP_API_ASYNC_Init, (void), ());
+	MOCK_METHOD(SYSTEM_STATUS, HTTP_API_ASYNC_Init, (), ());
     MOCK_METHOD(HTTP_API_ASYNC_Handle_t*, HTTP_API_ASYNC_CreateQueue, (uint32_t priority, uint32_t *maxDlNb), ());
     MOCK_METHOD(SYSTEM_STATUS, HTTP_API_ASYNC_Perform, (HTTP_API_ASYNC_Handle_t *queueHandle, HTTP_API_Handle_t *sessionHandle, HTTP_API_ASYNC_NotificationCB_t httpAsyncCB, void *userData), ());
     MOCK_METHOD(SYSTEM_STATUS, HTTP_API_ASYNC_CancelDownload, (HTTP_API_ASYNC_Handle_t *queueHandle, HTTP_API_Handle_t *sessionHandle), ());
     MOCK_METHOD(SYSTEM_STATUS, HTTP_API_ASYNC_DestroyQueue, (HTTP_API_ASYNC_Handle_t *queueHandle), ());
-    MOCK_METHOD(SYSTEM_STATUS, HTTP_API_ASYNC_Term, (void), ());
+    MOCK_METHOD(SYSTEM_STATUS, HTTP_API_ASYNC_Term, (), ());
     MOCK_METHOD(SYSTEM_STATUS, HTTP_API_ASYNC_ResetQueue, (HTTP_API_ASYNC_Handle_t *queueHandle), ());
-    MOCK_METHOD(SYSTEM_STATUS, HTTP_API_ASYNC_Setopt, (HTTP_API_Handle_t * queue, HTTP_API_ASYNC_Option_t option, ...), ());
+    MOCK_METHOD(SYSTEM_STATUS, HTTP_API_ASYNC_Setopt, (HTTP_API_Handle_t * queue, HTTP_API_ASYNC_Option_t option), ());
     MOCK_METHOD(SYSTEM_STATUS, HTTP_API_ASYNC_SetQueueActiveState, (HTTP_API_ASYNC_Handle_t *queueHandle, int state), ());
     MOCK_METHOD(SYSTEM_STATUS, HTTP_API_ASYNC_Set_Inactivity_Timeout, (HTTP_API_ASYNC_Handle_t *queueHandle, uint32_t inactivity_timer_value), ());
+    
+    /* Mock APIs for CURL library functions */
+    MOCK_METHOD(curl_version_info_data*, curl_version_info, (CURLversion), ());
 };
 
 #endif /* MHC_HTTP_WRAPPER_MOCK_HEADER */

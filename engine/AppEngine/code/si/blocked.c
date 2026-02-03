@@ -100,7 +100,7 @@
 #include "clientdef.h"
 #include "context.h"
 #include "timebasedblock.h"
-
+#include "sdbm.h"
 #ifdef FEATURE_AMS
 #include "amsdata.h"
 #endif

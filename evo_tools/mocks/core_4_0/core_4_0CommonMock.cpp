@@ -68,29 +68,9 @@ STATUS APIBouquetServiceRef(UBYTE service_type, USHORT bouquet_id, USHORT servic
     return GetInstance<Core_4_0CommonMock>().APIBouquetServiceRef(service_type, bouquet_id, service_number, service_ref);
 }
 
-GCA_STATUS APICaCancelContentEnquiry(const DVB_EVENT_REF* event_ref)
+STATUS APIClearTimerCallback(ULONG timer_id)
 {
-    return GetInstance<Core_4_0CommonMock>().APICaCancelContentEnquiry(event_ref);
-}
-
-GCA_STATUS APICaChainCard(void)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaChainCard();
-}
-
-GCA_STATUS APICaContentEnquiry(TAG xconnection, const DVB_EVENT_REF* event_ref, UBYTE* purchase_bundle)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaContentEnquiry(xconnection, event_ref, purchase_bundle);
-}
-
-void APICaControlClearModePermission (CA_CONTROL_CLEAR_MODE_VIEWING state)
-{
-    GetInstance<Core_4_0CommonMock>().APICaControlClearModePermission(state);
-}
-
-GCA_STATUS APICaLanguageSetCurrent(CA_ISO639 *ca_ird_language)
-{
-    return GetInstance<Core_4_0CommonMock>().APICaLanguageSetCurrent(ca_ird_language);
+    return(GetInstance<Core_4_0CommonMock>().APIClearTimerCallback(timer_id));
 }
 
 STATUS XCGetCoreConnection (XCONNECTION xconnection, CORE_CONNECTION **pccon)
@@ -757,6 +737,11 @@ STATUS APIEnquireDriverVersion(const UBYTE **driver_version)
 STATUS APIEnquireSTBIdentity(STB_IDENTITY *identity)
 {
     return (GetInstance<Core_4_0CommonMock>().APIEnquireSTBIdentity(identity));
+}
+
+STATUS APIEnquireSTBIdentityEx(STB_IDENTITY_EX *identity_ex)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIEnquireSTBIdentityEx(identity_ex));
 }
 
 STATUS APIEnquireVideoParameters(VIDEO_CONFIG *vc, XCONNECTION xconnection)
@@ -1624,6 +1609,11 @@ STATUS APIResetFrontEndInfoBySourceConnectionType(SOURCE_CONNECTION_TYPE source_
     return (GetInstance<Core_4_0CommonMock>().APIResetFrontEndInfoBySourceConnectionType(source_connection));
 }
 
+void APIResetSTB()
+{
+    GetInstance<Core_4_0CommonMock>().APIResetSTB();
+}
+
 STATUS APISchEventDescription(const DVB_EVENT_REF *dvb_event_ref, NDS_TIME *date_time, UBYTE *event_description, UBYTE *max_size, BOOLEAN time_search)
 {
     return (GetInstance<Core_4_0CommonMock>().APISchEventDescription(dvb_event_ref, date_time, event_description, max_size, time_search));
@@ -1677,6 +1667,11 @@ STATUS APISelectOverrideLanguageInAdvanceEx(XCONNECTION xconnection, COMPONENT_O
 STATUS APISendMsgToClient(IPC_CONNECTED_CLIENT *client, IPCUtil_Message *msg, IPC_MSG_TYPE msg_type)
 {
     return (GetInstance<Core_4_0CommonMock>().APISendMsgToClient(client, msg, msg_type));
+}
+
+STATUS APISendSelfEvent(ULONG event, void *payload, int payload_length)
+{
+    return (GetInstance<Core_4_0CommonMock>().APISendSelfEvent(event, payload, payload_length));
 }
 
 STATUS APIServiceInfo(const SERVICE_REF *service_ref, SERV_INFO *service_info)
@@ -2079,6 +2074,11 @@ STATUS APISetTSBufferInputThreshold(XCONNECTION xconnection, ULONG high_threshol
     return (GetInstance<Core_4_0CommonMock>().APISetTSBufferInputThreshold(xconnection, high_threshold, low_threshold));
 }
 
+STATUS APISetTimerCallback(ULONG delay, TAG user_data, API_TIMER_CALLBACK timer_callback, ULONG *timer_id)
+{
+    return (GetInstance<Core_4_0CommonMock>().APISetTimerCallback(delay, user_data, timer_callback, timer_id));
+}
+
 STATUS APISetVolume(BYTE left_level,BYTE right_level)
 {
     return (GetInstance<Core_4_0CommonMock>().APISetVolume(left_level, right_level));
@@ -2147,6 +2147,16 @@ STATUS APIStrCmp(const UBYTE *string1, const UBYTE *string2, BOOLEAN *same)
 STATUS APIStrCpy(UBYTE *dest, const UBYTE *src)
 {
     return (GetInstance<Core_4_0CommonMock>().APIStrCpy(dest, src));
+}
+
+STATUS APIStrnCpy(UBYTE *dest, const UBYTE *src, USHORT count)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIStrnCpy(dest, src, count));
+}
+
+STATUS APIStrLen(const UBYTE *string, USHORT *length)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIStrLen(string, length));
 }
 
 STATUS APISwapContextComponents(CONTEXT_ID context_a, CONTEXT_ID context_b)
@@ -2453,4 +2463,241 @@ STATUS APIGetLineStandard(BOOLEAN *allowed_625, BOOLEAN *allowed_525)
     return (GetInstance<Core_4_0CommonMock>().APIGetLineStandard(allowed_625, allowed_525));
 }
 
+/* Mock Function Implementation - Bit Processing/Section Retrieval */
+UBYTE RetrieveByteFromSection(UBYTE *inbytes, USHORT *bits_processed)
+{
+    return (GetInstance<Core_4_0CommonMock>().RetrieveByteFromSection(inbytes, bits_processed));
+}
+
+USHORT RetrieveShortFromSection(UBYTE *inbytes, USHORT *bits_processed)
+{
+    return (GetInstance<Core_4_0CommonMock>().RetrieveShortFromSection(inbytes, bits_processed));
+}
+
+/* Mock Function Implementation - Provision Management */
+PROVISION_STATUS PROVISION_ManualTrigger(uint8_t* app_name)
+{
+    return (GetInstance<Core_4_0CommonMock>().PROVISION_ManualTrigger(app_name));
+}
+
+void Provision_RegisterClient(uint8_t* client_name, PROVSTAT_NOTIFICATION_CB call_back)
+{
+    GetInstance<Core_4_0CommonMock>().Provision_RegisterClient(client_name, call_back);
+}
+
+/* Mock Function Implementation - RCS ID Retrieval */
+char* GetMHCoreiEngineRcsId()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetMHCoreiEngineRcsId());
+}
+
+char* GetMHCoreVMEngineRcsId()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetMHCoreVMEngineRcsId());
+}
+
+char* GetMHCoreBrowserRcsId()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetMHCoreBrowserRcsId());
+}
+
+char* GetMHCoreAppmgrRcsId()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetMHCoreAppmgrRcsId());
+}
+
+char* GetMHCoreApplicationRcsId()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetMHCoreApplicationRcsId());
+}
+
+char* GetMHCoreCASMRcsId()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetMHCoreCASMRcsId());
+}
+
+char* GetMHCoreAppEngineRcsId()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetMHCoreAppEngineRcsId());
+}
+
+char* GetMHCoreRcsId()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetMHCoreRcsId());
+}
+
+char* GetReceiverSwVersion()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetReceiverSwVersion());
+}
+
+char* GetMHCoreGraphicsInfrRcsId()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetMHCoreGraphicsInfrRcsId());
+}
+
+char* GetMHCoreXtvserRcsId()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetMHCoreXtvserRcsId());
+}
+
+char* GetMHCoreEPGEngineRcsId()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetMHCoreEPGEngineRcsId());
+}
+
+char* GetMhcAcmRcsId()
+{
+    return (GetInstance<Core_4_0CommonMock>().GetMhcAcmRcsId());
+}
+
+/* Mock Function Implementation - PF Event Enquiry */
+STATUS APIPfCommenceEventPFEnquiry()
+{
+    return (GetInstance<Core_4_0CommonMock>().APIPfCommenceEventPFEnquiry());
+}
+
+STATUS APIPfFinishEventPFEnquiry()
+{
+    return (GetInstance<Core_4_0CommonMock>().APIPfFinishEventPFEnquiry());
+}
+
+STATUS APIPfEvent(const SERVICE_REF *service_ref, UBYTE present_following, NDS_TIME *nds_time, ULONG *duration, USHORT *event_id)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIPfEvent(service_ref, present_following, nds_time, duration, event_id));
+}
+
+STATUS APIPfEventRating(const DVB_EVENT_REF *dvb_event_ref, UBYTE *parental_rating)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIPfEventRating(dvb_event_ref, parental_rating));
+}
+
+STATUS APIPfEventContent(const DVB_EVENT_REF *dvb_event_ref, UBYTE *content, UBYTE *user)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIPfEventContent(dvb_event_ref, content, user));
+}
+
+/* Mock Function Implementation - Schedule Grid Window Events */
+STATUS APISchGridWindowEventsRequest(UBYTE flag, GRID_WINDOW_REQ *grid_req, TAG *request_handle, GRID_WINDOW_RESP *grid_resp)
+{
+    return (GetInstance<Core_4_0CommonMock>().APISchGridWindowEventsRequest(flag, grid_req, request_handle, grid_resp));
+}
+
+STATUS APISchCancelGridWindowEventsRequest(UBYTE flag, TAG *request_handle)
+{
+    return (GetInstance<Core_4_0CommonMock>().APISchCancelGridWindowEventsRequest(flag, request_handle));
+}
+
+/* Mock Function Implementation - Event Property */
+STATUS APIRequestEventProperty(const EVENT_PROPERTY_REQUEST *request, EVENT_PROPERTY_RESPONSE *response, ULONG *request_handle)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIRequestEventProperty(request, response, request_handle));
+}
+
+STATUS APICancelEventPropertyRequest(ULONG request_handle)
+{
+    return (GetInstance<Core_4_0CommonMock>().APICancelEventPropertyRequest(request_handle));
+}
+
+STATUS APIGetEventPropertySync(DVB_EVENT_REF event, EVENT_PROPERTY *event_property, UBYTE *num_properties)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetEventPropertySync(event, event_property, num_properties));
+}
+
+/* Mock Function Implementation - Series CRID and Event Info */
+STATUS APISchGetSeriesCridInfo(DVB_EVENT_REF event_ref, CRID_INFO *crid_info)
+{
+    return (GetInstance<Core_4_0CommonMock>().APISchGetSeriesCridInfo(event_ref, crid_info));
+}
+
+STATUS APISchGetEventInfoByEventId(const DVB_EVENT_REF *dvb_event_ref, GENRE_SCH_GRID_EVENT *event_info, UBYTE max_size)
+{
+    return (GetInstance<Core_4_0CommonMock>().APISchGetEventInfoByEventId(dvb_event_ref, event_info, max_size));
+}
+
+STATUS APISchGetEventInfoByTime(const SERVICE_REF *service_ref, UBYTE present_following, UBYTE max_size, GENRE_SCH_GRID_EVENT *grid_event)
+{
+    return (GetInstance<Core_4_0CommonMock>().APISchGetEventInfoByTime(service_ref, present_following, max_size, grid_event));
+}
+
+/* Mock Function Implementation - Extended Event Info */
+STATUS APIGetExtendedEventInfo(SERVICE_REF *service_reference, USHORT event_id, EXTENDED_EVENT_INFO *event_info)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetExtendedEventInfo(service_reference, event_id, event_info));
+}
+
+STATUS APIRetrieveExtendedEventInfo(const DVB_EVENT_REF *dvb_event_ref, NDS_TIME *date_time, UBYTE *event_description, USHORT *max_size, BOOLEAN time_search)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIRetrieveExtendedEventInfo(dvb_event_ref, date_time, event_description, max_size, time_search));
+}
+
+STATUS APIGetEventRepeatInfo(const DVB_EVENT_REF *event_reference, UBYTE *num_repeat_info, EVENT_REPEAT_INFO *event_repeat_info)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetEventRepeatInfo(event_reference, num_repeat_info, event_repeat_info));
+}
+
+
+/* Mock Function Implementation for File Manager */
+STATUS FMInit(const FAT *flash_files)
+{
+    return (GetInstance<Core_4_0CommonMock>().FMInit(flash_files));
+}
+
+/* Mock Function Implementation - DNS Hostname Resolution */
+int gethostbynameex(char *name, int dns_query_flag, ASYNC_DNS_QUERY * async_dns_query, PFHOSTENT *p_host)
+{
+    return (GetInstance<Core_4_0CommonMock>().gethostbynameex(name, dns_query_flag, async_dns_query, p_host));
+}
+
+/* Mock Function Implementation - Time Conversion */
+TIME_STAMP ConvertNdsTimeToTimeStamp(const NDS_TIME *p_ndsTime)
+{
+    return (GetInstance<Core_4_0CommonMock>().ConvertNdsTimeToTimeStamp(p_ndsTime));
+}
+
+/* Mock Function Implementation - Key Press Tracking */
+STATUS APIGetTicksSinceLastKeyPress(ULONG *num_ticks)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetTicksSinceLastKeyPress(num_ticks));
+}
+
+/* Mock Function Implementation - Schedule EPG Information */
+STATUS APIGetSchEpgInformation(SERVICE_REF service_reference, USHORT event_id, UBYTE *epg_info, UBYTE epg_info_length)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetSchEpgInformation(service_reference, event_id, epg_info, epg_info_length));
+}
+
+/* Mock Function Implementation - Record/Replay Access Info */
+STATUS APIPfGetRecordReplayAccessInfo(DESC_INPUT_DATA desc_input, UBYTE *access_info, UBYTE num_bytes)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIPfGetRecordReplayAccessInfo(desc_input, access_info, num_bytes));
+}
+
+STATUS APIGetRecordReplayAccessInfoEx(TABLE_TYPE table_type, DESC_INPUT_DATA desc_input, UBYTE *access_info, UBYTE num_bytes)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetRecordReplayAccessInfoEx(table_type, desc_input, access_info, num_bytes));
+}
+
+/* Mock Function Implementation - SDT and EIT Initialization */
+STATUS InitSdtMode(TABLE_TYPE mode)
+{
+    return (GetInstance<Core_4_0CommonMock>().InitSdtMode(mode));
+}
+
+STATUS InitEitServices(ULONG num_services, UBYTE *num_days)
+{
+    return (GetInstance<Core_4_0CommonMock>().InitEitServices(num_services, num_days));
+}
+
+/* Mock Function Implementation - Restart Catchup Capabilities */
+STATUS APIGetRestartCatchupCapabilities(RESTART_CATCHUP_PROPERTY req_type, void* req_obj, void* resp_obj)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIGetRestartCatchupCapabilities(req_type, req_obj, resp_obj));
+}
+
+/* Mock Function Implementation - NCI NVRAM Erase */
+void NCIEraseNdsNvram(UBYTE value)
+{
+    GetInstance<Core_4_0CommonMock>().NCIEraseNdsNvram(value);
+}
 }

@@ -40,4 +40,59 @@ int memcpy_s(void *dest, size_t dmax, const void *src, size_t slen)
     return GetInstance<ciscosafecCommonMock>().memcpy_s(dest, dmax, src, slen);
 }
 
+/* Memory operations */
+int smemzero_s(void *s, size_t smax, size_t n)
+{
+    return GetInstance<ciscosafecCommonMock>().smemzero_s(s, smax, n);
+}
+
+int memcmp_s(const void *s1, size_t s1max, const void *s2, size_t n, int *diff)
+{
+    return GetInstance<ciscosafecCommonMock>().memcmp_s(s1, s1max, s2, n, diff);
+}
+
+/* String copy operations */
+int strcpy_s(char *dest, size_t dmax, const char *src)
+{
+    return GetInstance<ciscosafecCommonMock>().strcpy_s(dest, dmax, src);
+}
+
+int strncpy_s(char *dest, size_t dmax, const char *src, size_t n)
+{
+    return GetInstance<ciscosafecCommonMock>().strncpy_s(dest, dmax, src, n);
+}
+
+int strcat_s(char *dest, size_t dmax, const char *src)
+{
+    return GetInstance<ciscosafecCommonMock>().strcat_s(dest, dmax, src);
+}
+
+/* String comparison operations */
+int strcmp_s(const char *s1, size_t s1max, const char *s2, int *indicator)
+{
+    return GetInstance<ciscosafecCommonMock>().strcmp_s(s1, s1max, s2, indicator);
+}
+
+int strncmp_s(const char *s1, size_t s1max, const char *s2, size_t n, int *indicator)
+{
+    return GetInstance<ciscosafecCommonMock>().strncmp_s(s1, s1max, s2, n, indicator);
+}
+
+/* String search operations */
+int strstr_s(char *s1, size_t s1max, const char *s2, size_t s2max, char **substring)
+{
+    return GetInstance<ciscosafecCommonMock>().strstr_s(s1, s1max, s2, s2max, substring);
+}
+
+size_t strnlen_s(const char *s, size_t maxsize)
+{
+    return GetInstance<ciscosafecCommonMock>().strnlen_s(s, maxsize);
+}
+
+/* String tokenization */
+char *strtok_s(char *s1, size_t *s1max, const char *s2, char **ptr)
+{
+    return GetInstance<ciscosafecCommonMock>().strtok_s(s1, s1max, s2, ptr);
+}
+
 } /* extern "C" */

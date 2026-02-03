@@ -102,9 +102,10 @@
 #include "onstore_new.h"
 #include "sdbmadapter.h"
 #include "clientdef.h"
-
+#include "sdbm.h"
 /*For Logger*/
 #include "applog.h"
+
 
 #if (defined _DEBUG  || defined WIN32)
     #define EPGE_DBG(x)  EPGE_ONSIM_DBG(x)

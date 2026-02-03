@@ -514,11 +514,6 @@ BOOLEAN CLIENT_IsUpdateAudioControlSettingsRequired(void)
     return (GetInstance<core_4_0Client_cfgMock>().CLIENT_IsUpdateAudioControlSettingsRequired());
 }
 
-STATUS CLIENT_GetCountryCodeMapperData(USHORT client_index, COUNTRY_CODE **mapper_table)
-{
-    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetCountryCodeMapperData(client_index, mapper_table));
-}
-
 BOOLEAN CLIENT_IsAutoScanOnStartupEnabled(void)
 {
     return (GetInstance<core_4_0Client_cfgMock>().CLIENT_IsAutoScanOnStartupEnabled());
@@ -1661,11 +1656,6 @@ STATUS CLIENT_GetLinearEventsExpiryDateTypesSupported(ULONG *expiry_dates_types)
     return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetLinearEventsExpiryDateTypesSupported(expiry_dates_types));
 }
 
-STATUS CLIENT_GetDefaultConnectionManagerConfig(CONNECTION_MANAGER_CONFIG* config)
-{
-    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetDefaultConnectionManagerConfig(config));
-}
-
 STATUS CLIENT_GetNVRAMAreaTypeRemoveList(USHORT *no_of_items, void **remove_list)
 {
     return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetNVRAMAreaTypeRemoveList(no_of_items, remove_list));
@@ -2148,35 +2138,49 @@ STATUS CLIENT_GetDefaultBTAdapterFriendlyName(UBYTE *friendly_name)
     return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetDefaultBTAdapterFriendlyName(friendly_name));
 }
 
-/* Additional CLIENT configuration functions */
-UBYTE CLIENT_EnableNonStdTablePID(void)
+
+STATUS CLIENT_GetDcssReprogrammingConfiguration(_out_ DCSS_REPROGRAMMING_CONFIGURATION *dcss_reprogramming_config)
 {
-    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_EnableNonStdTablePID());
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetDcssReprogrammingConfiguration(dcss_reprogramming_config));
 }
 
-UBYTE CLIENT_GetCountryCodeFromBouquetID(USHORT bouquet_id)
+STATUS CLIENT_GetUSBWhiteListDeviceList(_in_out_ CLIENT_DEVICE_INFORMATION** device_info)
 {
-    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetCountryCodeFromBouquetID(bouquet_id));
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetUSBWhiteListDeviceList(device_info));
 }
 
-USHORT CLIENT_GetDefaultCardBouquetID(void)
+ULONG CLIENT_GetUserDefinedDcssSwitchPoint()
 {
-    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetDefaultCardBouquetID());
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetUserDefinedDcssSwitchPoint());
 }
 
-int CLIENT_GetMaxTablePidInfo(void* p)
+BOOLEAN CLIENT_IsTransientSignalLockStatusEnabled()
 {
-    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetMaxTablePidInfo(p));
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_IsTransientSignalLockStatusEnabled());
 }
 
-int CLIENT_GetTablePidData(int idx, void* p)
+ULONG CLIENT_GetTimeInStandbyToStartDCSS()
 {
-    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetTablePidData(idx, p));
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetTimeInStandbyToStartDCSS());
 }
 
-UBYTE CLIENT_EnableWifiDeviceOnBootUp(void)
+ULONG CLIENT_GetRandomTimeInStandbyToStartDCSS()
 {
-    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_EnableWifiDeviceOnBootUp());
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetRandomTimeInStandbyToStartDCSS());
 }
 
+STATUS CLIENT_GetDCSSReprogramData(_in_ DCSS_VENDOR_TYPE vendor_type, _out_ DCSS_PROGRAM_DATA **reprogram_data)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetDCSSReprogramData(vendor_type, reprogram_data));
+}
+
+STATUS CLIENT_getDCSSReProgramLnbOrder(UBYTE * lnb_count, ULONG * lnb_order)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_getDCSSReProgramLnbOrder(lnb_count, lnb_order));
+}
+
+STATUS CLIENT_getDefaultDCSSReProgramTuningData(USHORT entry_point_index, DELIVERY_DESC *delivery_desc)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_getDefaultDCSSReProgramTuningData(entry_point_index, delivery_desc));
+}
 } // extern "C"

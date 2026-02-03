@@ -31,16 +31,29 @@ cmake_minimum_required(VERSION 3.8)
 
    set(CMAKE_C_STANDARD 99)
    set(CMAKE_CXX_STANDARD 14)
+   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fprofile-arcs -ftest-coverage")
+   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")
+   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fprofile-arcs -ftest-coverage")
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../../../..)
+   set(SRC_FILE_OFFSET ../../../../../../evo_middleware/engine)
    set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
+   set(BASEDIR ${CMAKE_CURRENT_SOURCE_DIR}/../../headers)
+
+    set(EMPTY_HEADERS_DIRS
+         ${BASEDIR}/projects/)
 
    set(EMPTY_HEADERS
-#        New dummy headers will get added here
+       ${BASEDIR}/projects/memcfg_project.h
+       ${BASEDIR}/projects/nvcfg_project.h
+       ${BASEDIR}/projects/stubs.h
+       ${BASEDIR}/mspif.h
+       ${BASEDIR}/msptypes.h
    )
+
+   file(MAKE_DIRECTORY ${EMPTY_HEADERS_DIRS})
 
    if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${EMPTY_HEADERS_INC_OFFSET})
       message(FATAL_ERROR "${EMPTY_HEADERS_INC_OFFSET} do not exist")
@@ -55,16 +68,61 @@ cmake_minimum_required(VERSION 3.8)
     include(include.mk)
 
     set(TEST_FILES
-        periodicrebootTest.cpp
-        commercialiconTest.cpp)
+        global_vars.cpp
+        AppEngineTest.cpp)
 
     include(src.mk)
 	
     set(MOCK_FILES
-        ${MOCK_FILE_OFFSET}/AppEngine/periodicreboot.cpp
-        ${MOCK_FILE_OFFSET}/AppEngine/commercialicon.cpp
-        ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csprofile.cpp
-        ${MOCK_FILE_OFFSET}/AppEngine/recommendations/owrparser.cpp)
+        # L2 testing: Include only external dependency mocks
+        # AppEngine source files are compiled directly (see src.mk)
+        ${MOCK_FILE_OFFSET}/ipc_fw/ipc_fwCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/core_4_0/core_4_0CommonMock.cpp
+        ${MOCK_FILE_OFFSET}/core_4_0/Client_CfgCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/storage_util/storage_utilCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/cmcf_evolution/cmcf_evolutionMock.cpp
+        ${MOCK_FILE_OFFSET}/urcm/urcmCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/casm/casmCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/LPS/lpsapi_CommonMock.cpp
+        ${MOCK_FILE_OFFSET}/xpvr/xpvrCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/ucos_wrap/ucos_wrapCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/HDI_CDI_SHIM_2_0CommonMock.cpp
+        ${MOCK_FILE_OFFSET}/MH_VWS/mh_vwsCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/msp/mspCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/deviceman/devicemanMock.cpp
+        ${MOCK_FILE_OFFSET}/data_provider/data_providerCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/mhc_http_wrapper/mhc_http_wrapperCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/httpserver/httpserverMock.cpp
+        ${MOCK_FILE_OFFSET}/xsetup/xsetupCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/mhc/mhcApiMock.cpp
+        ${MOCK_FILE_OFFSET}/xpsched/xpschedCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/evo_mdm/evo_mdmCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/Graphics/GraphicsCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/AppManager/AppManagerCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/player/uplayerCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/logging_client/logging_clientCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/MH_NOTIFICATION_SERVICESCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/mhsi/mhsiCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/MHC_ACM/MHC_ACMCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/common_utils/common_utilsCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/epgengine/epgengineCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/browser/browserCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/ppm/ppmCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/GIRGIT_MANAGER/GIRGIT_MANAGERCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/GIRGIT_RP/GIRGIT_RPCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/iEngine/iEngineCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/StatEngine/StatEngineCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/mhc_sdlm_client/mhc_sdlm_clientCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/AVCU/AVCUCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/watermark/watermarkCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/xclient/xclientCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/cloudlogger/cloudloggerCommontMock.cpp
+        ${MOCK_FILE_OFFSET}/cloud_sync/cloud_syncCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/sdbm/sdbmCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/DynamicLite/DynamicLiteCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/MHC_STATISTICS_ENGINE/MHC_STATISTICS_ENGINECommonMock.cpp
+        ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecCommonMock.cpp
+       )
 
     include(FetchContent)
 
@@ -75,13 +133,16 @@ cmake_minimum_required(VERSION 3.8)
 
     add_executable(${This}
     ${SOURCE_FILES}
-    ${TEST_FILES}
-    ${MOCK_FILES})
+    ${MOCK_FILES}
+    ${TEST_FILES})
 
     target_link_libraries(${This} PUBLIC
     gtest_main
     pthread
     gmock_main
-    gmock)
+    gmock
+    rt
+    ssl
+    crypto)
 
     enable_testing()

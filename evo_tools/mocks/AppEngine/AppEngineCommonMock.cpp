@@ -1758,12 +1758,12 @@ STATUS FAVOURITES_GetServiceRefList(USHORT userID, SERVICE_REF *srv_ref_list, UL
 }
 
 /* STORAGE API implementations */
-int STORAGE_GetGeneralSettings(void* p)
+STATUS STORAGE_GetGeneralSettings(NVRAM_GENERAL_SETTINGS* settings)
 {
-    return (GetInstance<appEngineCommonMock>().STORAGE_GetGeneralSettings(p));
+    return (GetInstance<appEngineCommonMock>().STORAGE_GetGeneralSettings(settings));
 }
 
-int STORAGE_GetSATCRIndexbyDeviceId(uint8_t dev_id, uint8_t* idx)
+STATUS STORAGE_GetSATCRIndexbyDeviceId(UBYTE dev_id, UBYTE* idx)
 {
     return (GetInstance<appEngineCommonMock>().STORAGE_GetSATCRIndexbyDeviceId(dev_id, idx));
 }

@@ -76,6 +76,16 @@ jobs:
           echo "Successfully checked out commit. Current status:"
           git log -5 --oneline
 
+      - name: Update Git Submodules
+        run: |
+          set -e
+          cd ${{ github.workspace }}/code/evo_middleware
+          
+          echo "Updating git submodule player/abr..."
+          git submodule update --init player/abr
+          
+          echo "Submodule update complete"
+
       # =======================================================
       # COMMON BUILD AND TEST STEP
       # =======================================================
@@ -95,27 +105,45 @@ jobs:
           test_components=$(grep -v '^$' "$COMPONENTS_FILE" | paste -sd,)
           echo "Components to test: $test_components"
           
-          TEST_DIR="${{ github.workspace }}/code/evo_middleware/evo_tools/L2Tests/"
+          TEST_DIR="${{ github.workspace }}/code/evo_middleware/evo_tools/L2Tests"
           cd "$TEST_DIR"
-          mkdir -p build
-          cd build
           
           IFS=','
           for t_component in $test_components; do
+              # Trim whitespace and newlines from component name
+              t_component=$(echo "$t_component" | tr -d '\n\r' | xargs)
               echo "--- Building component: $t_component ---"
-              cmake .. -DCOMPONENT="$t_component"
-              cmake --build .
+              # Use separate build directory for each component to avoid conflicts
+              BUILD_DIR="${TEST_DIR}/build_${t_component}"
+              rm -rf "${BUILD_DIR}"
+              mkdir -p "${BUILD_DIR}"
+              
+              # Configure and build using cmake with explicit source and build directories
+              # Use . for source since we're already in TEST_DIR
+              cmake -S . -B "${BUILD_DIR}" -DCOMPONENT="$t_component"
+              cmake --build "${BUILD_DIR}"
+              
+              # Change to build directory for test execution
+              cd "${BUILD_DIR}"
               
               echo "--- Running tests for component: $t_component ---"
-              # Find and run the test executable
-              TEST_EXEC=$(find . -name "Evo_${t_component}_Test" -type f -executable | head -1)
-              if [ -n "$TEST_EXEC" ]; then
+              # Look for test executable in the tests subdirectory
+              TEST_EXEC="./tests/${t_component}/Evo_${t_component}_Test"
+              if [ -f "$TEST_EXEC" ] && [ -x "$TEST_EXEC" ]; then
                   echo "Running test: $TEST_EXEC"
                   # Run tests and capture XML output
                   $TEST_EXEC --gtest_output=xml:"${{ github.workspace }}/artifacts/${t_component}.xml" || true
               else
                   echo "::warning:: Test executable not found for component: $t_component"
+                  echo "Current directory: $(pwd)"
+                  echo "Directory contents of tests/$t_component:"
+                  ls -la "tests/$t_component/" 2>/dev/null || echo "tests/$t_component/ not found"
+                  echo "Searching for executable in build directory:"
+                  find . -name "Evo_${t_component}_Test" -type f || echo "Not found"
               fi
+              
+              # Go back to TEST_DIR for next component
+              cd "$TEST_DIR"
           done
 
       # Generate GCOV coverage reports
@@ -123,13 +151,40 @@ jobs:
         if: always()
         run: |
           set -e
-          TEST_DIR="${{ github.workspace }}/code/evo_middleware/evo_tools/L2Tests/"
+          TEST_DIR="${{ github.workspace }}/code/evo_middleware/evo_tools/L2Tests"
+          COMPONENTS_FILE="${{ github.workspace }}/code/evo_middleware/evo_tools/L2components.md"
           
-          # Check if build directory exists
-          if [ ! -d "$TEST_DIR/build" ]; then
-              echo "::warning:: Build directory not found, skipping coverage generation"
-              exit 0
-          fi
+          # Consolidate all build directories into a single build directory for coverage processing
+          # This creates a unified build directory structure expected by the gcov scripts
+          UNIFIED_BUILD="$TEST_DIR/build"
+          rm -rf "$UNIFIED_BUILD"
+          mkdir -p "$UNIFIED_BUILD"
+          
+          # Read components and copy their build artifacts to unified build directory
+          test_components=$(grep -v '^$' "$COMPONENTS_FILE" | paste -sd,)
+          IFS=','
+          for t_component in $test_components; do
+              # Trim whitespace and newlines from component name
+              t_component=$(echo "$t_component" | tr -d '\n\r' | xargs)
+              COMPONENT_BUILD="$TEST_DIR/build_${t_component}"
+              if [ -d "$COMPONENT_BUILD" ]; then
+                  echo "Copying build artifacts from $t_component to unified build directory..."
+                  # Use rsync or cp with merge to avoid overwriting
+                  # Copy tests directory for this specific component
+                  if [ -d "$COMPONENT_BUILD/tests/$t_component" ]; then
+                      mkdir -p "$UNIFIED_BUILD/tests"
+                      cp -r "$COMPONENT_BUILD/tests/$t_component" "$UNIFIED_BUILD/tests/" 2>/dev/null || true
+                  fi
+                  # Copy other build artifacts (libs, CMakeFiles, etc.) that don't conflict
+                  for item in "$COMPONENT_BUILD"/*; do
+                      item_name=$(basename "$item")
+                      # Skip tests directory as we handled it specially above
+                      if [ "$item_name" != "tests" ]; then
+                          cp -r "$item" "$UNIFIED_BUILD/" 2>/dev/null || true
+                      fi
+                  done
+              fi
+          done
           
           # Run GCOV collection and reporting scripts directly (similar to L1)
           echo "Generating GCOV coverage reports..."
@@ -158,6 +213,7 @@ jobs:
         run: |
           ARTIFACT_DIR="${{ github.workspace }}/artifacts"
           COVERAGE_CSV="${{ github.workspace }}/code/evo_middleware/evo_tools/L2Tests/utils/Consolidated_Final.csv"
+          COMPONENTS_FILE="${{ github.workspace }}/code/evo_middleware/evo_tools/L2components.md"
           
           TABLE_HTML="<h3>📊 L2 Component-wise Test Summary</h3><table><thead><tr><th>Component</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Total</th><th>Total Lines</th><th>Covered Lines</th><th>Coverage %</th><th>Total Functions</th><th>Covered Functions</th><th>Functions Coverage %</th><th>Status</th></tr></thead><tbody>"
           TABLE_MD="### 📊 L2 Component-wise Test Summary\n\n| Component | Passed | Failed | Skipped | Total | Total Lines | Covered Lines | Coverage % | Total Functions | Covered Functions | Functions Coverage % | Status |\n|-----------|--------|--------|---------|-------|-------------|---------------|------------|-----------------|-------------------|----------------------|--------|\n"
@@ -172,13 +228,33 @@ jobs:
           total_functions_sum=0
           total_functions_covered_sum=0
           
-          if [ -d "$ARTIFACT_DIR" ] && [ "$(ls -A $ARTIFACT_DIR/*.xml 2>/dev/null)" ]; then
-            for xml_file in ${ARTIFACT_DIR}/*.xml; do
-              component=$(basename "$xml_file" .xml)
-              passed=$(grep -c '<testcase' "$xml_file" 2>/dev/null | tr -d '\n\r' || echo "0")
-              failed=$(grep -c '<failure' "$xml_file" 2>/dev/null | tr -d '\n\r' || echo "0")
-              skipped=$(grep -c '<skipped' "$xml_file" 2>/dev/null | tr -d '\n\r' || echo "0")
-              total=$((passed + failed + skipped))
+          # Read all components from L2components.md
+          if [ -f "$COMPONENTS_FILE" ]; then
+            ALL_COMPONENTS=$(grep -v '^$' "$COMPONENTS_FILE" | sed 's/^[0-9]*\. //' | tr -d '\r')
+          else
+            ALL_COMPONENTS=""
+          fi
+          
+          # Process each component from L2components.md
+          if [ -n "$ALL_COMPONENTS" ]; then
+            for component in $ALL_COMPONENTS; do
+              # Trim whitespace and newlines from component name
+              component=$(echo "$component" | tr -d '\n\r' | xargs)
+              xml_file="$ARTIFACT_DIR/${component}.xml"
+              
+              # Get test results if XML exists
+              if [ -f "$xml_file" ]; then
+                passed=$(grep -c '<testcase' "$xml_file" 2>/dev/null | tr -d '\n\r' || echo "0")
+                failed=$(grep -c '<failure' "$xml_file" 2>/dev/null | tr -d '\n\r' || echo "0")
+                skipped=$(grep -c '<skipped' "$xml_file" 2>/dev/null | tr -d '\n\r' || echo "0")
+                total=$((passed + failed + skipped))
+              else
+                # No test results found for this component
+                passed=0
+                failed=0
+                skipped=0
+                total=0
+              fi
               
               # Accumulate test totals
               total_passed=$((total_passed + passed))

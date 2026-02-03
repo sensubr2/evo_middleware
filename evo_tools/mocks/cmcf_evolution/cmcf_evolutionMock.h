@@ -56,7 +56,7 @@ extern "C" {
 #include "systemutil_dlist.h"
 #include "systemutil_json.h"
 
-
+#include "dbengine_api.h"
 
 #ifdef __cplusplus
 }
@@ -264,7 +264,42 @@ public:
     MOCK_METHOD(SYSTEM_STATUS, SYSTEMUTIL_JSON_Array_AddItem, (SYSTEMUTIL_JSON_Item array, SYSTEMUTIL_JSON_Item item), ());
     MOCK_METHOD(SYSTEM_STATUS, SYSTEMUTIL_JSON_Array_ReplaceItem, (SYSTEMUTIL_JSON_Item array, uint32_t index, SYSTEMUTIL_JSON_Item newitem), ());
     MOCK_METHOD(SYSTEM_STATUS, SYSTEMUTIL_JSON_Array_RemoveItem, (SYSTEMUTIL_JSON_Item array, uint32_t index), ());
-	
+    
+    /* Mock APIs for DBENGINE public functions */
+    MOCK_METHOD(SYSTEM_STATUS, DBENGINE_API_Open, (const char* db_name, DBENGINE_API_DbContext** pDbContext), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBENGINE_API_Prepare, (DBENGINE_API_DbContext *pDbContext, char *in_sql, int32_t in_len, DBENGINE_API_Stmt **pStmt, const char **pzTail), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBENGINE_API_BindInt, (DBENGINE_API_Stmt *pPrepStmt, int32_t element, int32_t value), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBENGINE_API_CountColumns, (DBENGINE_API_Stmt* stmt, uint32_t *nCol), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBENGINE_API_ColumnType, (DBENGINE_API_Stmt* stmt, int iCol, DBENGINE_API_ColType *colType), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBENGINE_API_ColumnInt, (DBENGINE_API_Stmt* stmt, int iCol, int32_t *ivalue), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBENGINE_API_Step, (DBENGINE_API_Stmt* stmt), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBENGINE_API_Exec, (DBENGINE_API_DbContext* pDbContext, const char* query_string, DBENGINE_API_Callback callback, void *pArg, char **pErrMsg), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBENGINE_API_Reset, (DBENGINE_API_Stmt *pPrepStmt), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBENGINE_API_Finalize, (DBENGINE_API_Stmt *pPrepStmt), ());
+    MOCK_METHOD(SYSTEM_STATUS, DBENGINE_API_Close, (DBENGINE_API_DbContext *pDbContext), ());
+    
+    /* Mock APIs for XZ Compression Operations */
+    MOCK_METHOD(SYSTEM_STATUS, XZ_API_UncompressFile, (uint8_t *input_file, int8_t *output_file), ());
 };
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Mock Global Constants for SYSTEMLANG_ISO639 */
+extern const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_any;
+extern const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_none;
+extern const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_english;
+extern const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_french;
+extern const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_german;
+extern const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_hebrew;
+extern const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_korean;
+extern const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_portuguese;
+extern const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_russian;
+extern const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_spanish;
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* SYSTEMCONFIG_MOCK_HEADER */

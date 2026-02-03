@@ -138,9 +138,9 @@ public:
 
     /* Mock APIs for Device and System Management */
     MOCK_METHOD(XSTATUS, XINIT_RemoveDevice, (XDEVMAN_PHYSICAL_DEVICE_HANDLE hPDevice), ());
-    MOCK_METHOD(XSTATUS, XINIT_XTV_Shutdown, (void), ());
+    MOCK_METHOD(XSTATUS, XINIT_XTV_Shutdown, (), ());
     MOCK_METHOD(XSTATUS, XINIT_EnableMode, (XINIT_MODE_BITMASK mode, XBOOL enable), ());
-    MOCK_METHOD(XSTATUS, XINIT_EnablePvrMode, (void), ());
+    MOCK_METHOD(XSTATUS, XINIT_EnablePvrMode, (), ());
 	
 	/* Mock APIs for XTV Services Initialization and Shutdown */
     MOCK_METHOD(XSTATUS, X48_XTVServicesMWInit, (), ());

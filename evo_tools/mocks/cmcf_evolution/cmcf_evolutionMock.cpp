@@ -24,7 +24,7 @@
     for systemconfig_common.h file. It uses Unique class object to handle C to CPP call transition.
  */
 
-#include "systemconfigMock.h"
+#include "cmcf_evolutionMock.h"
 
 extern "C" {
 
@@ -503,7 +503,7 @@ SYSTEM_STATUS SYSTEMTIME_GetClockTimeStr(int32_t size, char* timeBuffer)
 
 SYSTEM_STATUS SYSTEMUTIL_GetVersionString(char *pStaticVersionString)
 {
-    return (GetInstance<AppEngine_systemutilMock>().SYSTEMUTIL_GetVersionString(pStaticVersionString));
+    return (GetInstance<cmcf_evolutionMock>().SYSTEMUTIL_GetVersionString(pStaticVersionString));
 }
 
 /* Mock Function Implementation */
@@ -758,4 +758,86 @@ SYSTEM_STATUS SYSTEMUTIL_JSON_Array_RemoveItem(SYSTEMUTIL_JSON_Item array, uint3
     return (GetInstance<cmcf_evolutionMock>().SYSTEMUTIL_JSON_Array_RemoveItem(array, index));
 }
 
+/* Mock Function Implementation for DBENGINE Interface */
+SYSTEM_STATUS DBENGINE_API_Open(const char* db_name, DBENGINE_API_DbContext** pDbContext)
+{
+    return (GetInstance<cmcf_evolutionMock>().DBENGINE_API_Open(db_name, pDbContext));
 }
+
+SYSTEM_STATUS DBENGINE_API_Prepare(DBENGINE_API_DbContext *pDbContext, char *in_sql, int32_t in_len, DBENGINE_API_Stmt **pStmt, const char **pzTail)
+{
+    return (GetInstance<cmcf_evolutionMock>().DBENGINE_API_Prepare(pDbContext, in_sql, in_len, pStmt, pzTail));
+}
+
+SYSTEM_STATUS DBENGINE_API_BindInt(DBENGINE_API_Stmt *pPrepStmt, int32_t element, int32_t value)
+{
+    return (GetInstance<cmcf_evolutionMock>().DBENGINE_API_BindInt(pPrepStmt, element, value));
+}
+
+SYSTEM_STATUS DBENGINE_API_CountColumns(DBENGINE_API_Stmt* stmt, uint32_t *nCol)
+{
+    return (GetInstance<cmcf_evolutionMock>().DBENGINE_API_CountColumns(stmt, nCol));
+}
+
+SYSTEM_STATUS DBENGINE_API_ColumnType(DBENGINE_API_Stmt* stmt, int iCol, DBENGINE_API_ColType *colType)
+{
+    return (GetInstance<cmcf_evolutionMock>().DBENGINE_API_ColumnType(stmt, iCol, colType));
+}
+
+SYSTEM_STATUS DBENGINE_API_ColumnInt(DBENGINE_API_Stmt* stmt, int iCol, int32_t *ivalue)
+{
+    return (GetInstance<cmcf_evolutionMock>().DBENGINE_API_ColumnInt(stmt, iCol, ivalue));
+}
+
+SYSTEM_STATUS DBENGINE_API_Step(DBENGINE_API_Stmt* stmt)
+{
+    return (GetInstance<cmcf_evolutionMock>().DBENGINE_API_Step(stmt));
+}
+
+SYSTEM_STATUS DBENGINE_API_Exec(DBENGINE_API_DbContext* pDbContext, const char* query_string, DBENGINE_API_Callback callback, void *pArg, char **pErrMsg)
+{
+    return (GetInstance<cmcf_evolutionMock>().DBENGINE_API_Exec(pDbContext, query_string, callback, pArg, pErrMsg));
+}
+
+SYSTEM_STATUS DBENGINE_API_Reset(DBENGINE_API_Stmt *pPrepStmt)
+{
+    return (GetInstance<cmcf_evolutionMock>().DBENGINE_API_Reset(pPrepStmt));
+}
+
+SYSTEM_STATUS DBENGINE_API_Finalize(DBENGINE_API_Stmt *pPrepStmt)
+{
+    return (GetInstance<cmcf_evolutionMock>().DBENGINE_API_Finalize(pPrepStmt));
+}
+
+SYSTEM_STATUS DBENGINE_API_Close(DBENGINE_API_DbContext *pDbContext)
+{
+    return (GetInstance<cmcf_evolutionMock>().DBENGINE_API_Close(pDbContext));
+}
+
+/* Mock Function Implementation for XZ Compression Operations */
+SYSTEM_STATUS XZ_API_UncompressFile(uint8_t *input_file, int8_t *output_file)
+{
+    return (GetInstance<cmcf_evolutionMock>().XZ_API_UncompressFile(input_file, output_file));
+}
+
+}
+
+/* Mock Global Constants for SYSTEMLANG_ISO639 */
+#define SYSTEMLANG_TO_NUMBER(char1, char2, char3) \
+    ((uint16_t)(((uint8_t)(char1) - (uint8_t)'a') | \
+                (((uint8_t)(char2) - (uint8_t)'a') << 5) | \
+                (((uint8_t)(char3) - (uint8_t)'a') << 10)))
+
+#define SYSTEMLANG_ANY   0xFFFF
+#define SYSTEMLANG_NONE  0x0000
+
+const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_any = SYSTEMLANG_ANY;
+const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_none = SYSTEMLANG_NONE;
+const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_english = SYSTEMLANG_TO_NUMBER('e', 'n', 'g');
+const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_french = SYSTEMLANG_TO_NUMBER('f', 'r', 'e');
+const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_german = SYSTEMLANG_TO_NUMBER('g', 'e', 'r');
+const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_hebrew = SYSTEMLANG_TO_NUMBER('h', 'e', 'b');
+const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_korean = SYSTEMLANG_TO_NUMBER('k', 'o', 'r');
+const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_portuguese = SYSTEMLANG_TO_NUMBER('p', 'o', 'r');
+const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_russian = SYSTEMLANG_TO_NUMBER('r', 'u', 's');
+const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_spanish = SYSTEMLANG_TO_NUMBER('s', 'p', 'a');

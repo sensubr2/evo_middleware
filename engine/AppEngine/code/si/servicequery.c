@@ -92,7 +92,7 @@
 #include "amsdata.h"
 #endif
 #include "clientdef.h"
-
+#include "sdbm.h"
 /* For Logger */
 #include "applog.h"
 

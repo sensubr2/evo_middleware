@@ -16,6 +16,8 @@
 #include "ciscosafecCommonMock.h"
 #include "ucos_wrapCommonMock.h"
 #include "HDI_CDI_SHIM_2_0CommonMock.h"
+#include "casmCommonMock.h"
+#include "AppEngineClientdefMock.h"
 #include "nvcfg.h"
 #include "psclite_nvram.h"
 
@@ -100,14 +102,16 @@ extern "C" {
 
 /* 
  * Multi-mock class combining all required mocks for storage_util component testing
- * This enables testing functions that require Core, Client, SafeC, OS, and HDI mocks
+ * This enables testing functions that require Core, Client, SafeC, OS, HDI, CASM, and AppEngine mocks
  * Note: STORAGE functions are accessed via wrapper stubs in global_vars.cpp → AppEngineCommonMock
  */
 class StorageUtilMultiMock : public Core_4_0CommonMock, 
                               public core_4_0Client_cfgMock,
                               public ciscosafecCommonMock,
                               public ucos_wrapCommonMock,
-                              public HDI_CDI_SHIM_2_0CommonMock
+                              public HDI_CDI_SHIM_2_0CommonMock,
+                              public casmCommonMock,
+                              public AppEngineClientdefMock
 {
 public:
     StorageUtilMultiMock();
@@ -159,6 +163,16 @@ protected:
      * Get the HDI mock object for setting up expectations
      */
     HDI_CDI_SHIM_2_0CommonMock& GetHDIMock();
+    
+    /*
+     * Get the CASM mock object for setting up expectations
+     */
+    casmCommonMock& GetCasmMock();
+    
+    /*
+     * Get the AppEngine clientdef mock object for setting up expectations
+     */
+    AppEngineClientdefMock& GetClientdefMock();
 };
 
 #endif /* STORAGE_UTIL_TEST_H */

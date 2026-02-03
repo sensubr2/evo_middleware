@@ -374,6 +374,8 @@ void Test_TNL_CleanProcess( void);
 
 #endif
 
-
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* __INC_MDM_TNL_CLIENT__ */

@@ -92,6 +92,7 @@
 #include "epgads.h"
 #include "dlna.h"
 #include "sdbmadapter.h"
+#include "sdbm.h"
 
 /* For Logging */
 #include "appenglog.h"

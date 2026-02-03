@@ -126,8 +126,8 @@ errno_t memset_s(void *dest, rsize_t dmax, int ch, rsize_t count);
     include(include.mk)
 
     set(TEST_FILES
-	    storage_utilTest.cpp
 	    global_vars.cpp
+       storage_utilTest.cpp
        )
 
     include(src.mk)
@@ -140,6 +140,8 @@ errno_t memset_s(void *dest, rsize_t dmax, int ch, rsize_t count);
 		${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecCommonMock.cpp
 		${MOCK_FILE_OFFSET}/ucos_wrap/ucos_wrapCommonMock.cpp
 		${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/HDI_CDI_SHIM_2_0CommonMock.cpp
+      ${MOCK_FILE_OFFSET}/casm/casmCommonMock.cpp
+      ${MOCK_FILE_OFFSET}/AppEngine/AppEngineClientdefMock.cpp
 		# Note: AppEngineCommonMock has heavy dependencies (natdata.h, etc.) and cannot be included
 		# STORAGE functions are provided as simple stubs in global_vars.cpp
 		#${MOCK_FILE_OFFSET}/casm/casmCommonMock.cpp
@@ -154,8 +156,8 @@ errno_t memset_s(void *dest, rsize_t dmax, int ch, rsize_t count);
 
     add_executable(${This}
     ${SOURCE_FILES}
-    ${TEST_FILES}
-    ${MOCK_FILES})
+    ${MOCK_FILES}
+    ${TEST_FILES})
 
     target_link_libraries(${This} PUBLIC
     gtest_main

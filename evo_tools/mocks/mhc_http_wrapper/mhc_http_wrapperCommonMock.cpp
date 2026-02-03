@@ -29,17 +29,17 @@
 extern "C" {
 
 /* Mock Function Implementation */
-SYSTEM_STATUS HTTP_API_Init(void)
+SYSTEM_STATUS HTTP_API_Init()
 {
     return (GetInstance<mhc_http_wrapperMock>().HTTP_API_Init());
 }
 
-SYSTEM_STATUS HTTP_API_Term(void)
+SYSTEM_STATUS HTTP_API_Term()
 {
     return (GetInstance<mhc_http_wrapperMock>().HTTP_API_Term());
 }
 
-HTTP_API_Handle_t* HTTP_API_SessionCreate(void)
+HTTP_API_Handle_t* HTTP_API_SessionCreate()
 {
     return (GetInstance<mhc_http_wrapperMock>().HTTP_API_SessionCreate());
 }
@@ -130,7 +130,7 @@ SYSTEM_STATUS HTTP_API_SessionResume(HTTP_API_Handle_t *handle)
 }
 
 /* Mock Function Implementation */
-SYSTEM_STATUS HTTP_API_ASYNC_Init(void)
+SYSTEM_STATUS HTTP_API_ASYNC_Init()
 {
     return (GetInstance<mhc_http_wrapperMock>().HTTP_API_ASYNC_Init());
 }
@@ -159,7 +159,7 @@ SYSTEM_STATUS HTTP_API_ASYNC_DestroyQueue(HTTP_API_ASYNC_Handle_t *queueHandle)
     return (GetInstance<mhc_http_wrapperMock>().HTTP_API_ASYNC_DestroyQueue(queueHandle));
 }
 
-SYSTEM_STATUS HTTP_API_ASYNC_Term(void)
+SYSTEM_STATUS HTTP_API_ASYNC_Term()
 {
     return (GetInstance<mhc_http_wrapperMock>().HTTP_API_ASYNC_Term());
 }
@@ -182,6 +182,12 @@ SYSTEM_STATUS HTTP_API_ASYNC_SetQueueActiveState(HTTP_API_ASYNC_Handle_t *queueH
 SYSTEM_STATUS HTTP_API_ASYNC_Set_Inactivity_Timeout(HTTP_API_ASYNC_Handle_t *queueHandle, uint32_t inactivity_timer_value)
 {
     return (GetInstance<mhc_http_wrapperMock>().HTTP_API_ASYNC_Set_Inactivity_Timeout(queueHandle, inactivity_timer_value));
+}
+
+/* Mock Function Implementation - CURL Library */
+curl_version_info_data* curl_version_info(CURLversion type)
+{
+    return (GetInstance<mhc_http_wrapperMock>().curl_version_info(type));
 }
 
 } /* extern "C" */

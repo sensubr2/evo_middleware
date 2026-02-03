@@ -497,8 +497,8 @@ public:
     MOCK_METHOD(STATUS, FAVOURITES_GetServiceRefList, (USHORT userID, SERVICE_REF *srv_ref_list, ULONG *num_of_services), ());
     
     /* STORAGE API mocks */
-    MOCK_METHOD(int, STORAGE_GetGeneralSettings, (void* p), ());
-    MOCK_METHOD(int, STORAGE_GetSATCRIndexbyDeviceId, (uint8_t dev_id, uint8_t* idx), ());
+    MOCK_METHOD(STATUS, STORAGE_GetGeneralSettings, (NVRAM_GENERAL_SETTINGS* settings), ());
+    MOCK_METHOD(STATUS, STORAGE_GetSATCRIndexbyDeviceId, (UBYTE dev_id, UBYTE* idx), ());
 };
 
 #endif /* APPENGINE_MOCK_HEADER */

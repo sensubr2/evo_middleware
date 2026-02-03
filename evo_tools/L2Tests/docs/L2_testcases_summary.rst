@@ -18,6 +18,12 @@ The following table provides a quick overview of all components and their test r
      - Failed
      - % of Pass
      - Status
+   * - AppEngine
+     - 15
+     - 15
+     - 0
+     - 100%
+     - 🟢 PASS
    * - storage_util
      - 11
      - 11
@@ -25,8 +31,8 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - **Total**
-     - **11**
-     - **11**
+     - **26**
+     - **26**
      - **0**
      - **100%**
      - **🟢 ALL PASSING**
@@ -34,6 +40,33 @@ The following table provides a quick overview of all components and their test r
 .. contents::
    :depth: 2
    :local:
+
+.. _appengine_component_l2_testcases_summary:
+
+AppEngine Component L2 Test cases Summary 
+-------------------------------------------------------
+
+This section summarizes the L2 component-level test cases implemented for the AppEngine component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - AppEngineTest.cpp
+     - 15
+     - This L2 test suite validates the AppEngine URCM (Unified Resource Conflict Manager) component integration with comprehensive positive and negative test cases. Tests cover: 3 module initialization tests (successful init, URCM_Init failure, URCM_RegisterImmConflictListener failure), 5 conflict checking tests (NULL parameter validation, valid parameters, backend failure, memory allocation failure), 5 conflict resolution tests (NULL parameter validation, valid parameters, backend failure, memory allocation failure), and 2 callback registration tests. All tests use EXPECT_CALL mock setup per test and EXPECT_EQ with specific expected values following L2 best practices.
+
+**Total AppEngine Component Test Cases: 15**
+
+**Detailed Documentation:**
+
+For detailed test case information, build configuration, test execution results, and coverage analysis, see:
+
+- Component Overview: ``evo_tools/L2Tests/tests/AppEngine/docs/index.rst``
+- Detailed Test Cases: ``evo_tools/L2Tests/tests/AppEngine/docs/AppEngine_testcases_summary.rst``
 
 .. _storage_util_component_l2_testcases_summary:
 

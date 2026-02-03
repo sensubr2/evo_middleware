@@ -26,7 +26,9 @@ StorageUtilMultiMock::StorageUtilMultiMock() : Core_4_0CommonMock(),
                          core_4_0Client_cfgMock(),
                          ciscosafecCommonMock(),
                          ucos_wrapCommonMock(),
-                         HDI_CDI_SHIM_2_0CommonMock() {}
+                         HDI_CDI_SHIM_2_0CommonMock(),
+                         casmCommonMock(),
+                         AppEngineClientdefMock() {}
 
 StorageUtilMultiMock::~StorageUtilMultiMock() {}
 
@@ -67,17 +69,22 @@ HDI_CDI_SHIM_2_0CommonMock& StorageUtilComponentTest::GetHDIMock() {
     return GetInstance<StorageUtilMultiMock>();
 }
 
-/**
- * @Test Case Number: 1
- * @Test Case Name: STORAGE_API_GetHDSettings_NullPointerTestNegative
- * @brief: Test STORAGE_API_GetHDSettings with NULL pointer parameter
- * @details: Verify that function returns ILLEGAL_PARAMETER when
- *           NULL pointer is passed as parameter. This tests the API
- *           parameter validation layer before NVRAM access.
- * @param[in]    : NULL pointer for settings parameter
- * @param[out]   : None
- * @return       : ILLEGAL_PARAMETER
- **/
+casmCommonMock& StorageUtilComponentTest::GetCasmMock() {
+    return GetInstance<StorageUtilMultiMock>();
+}
+
+AppEngineClientdefMock& StorageUtilComponentTest::GetClientdefMock() {
+    return GetInstance<StorageUtilMultiMock>();
+}
+
+/*
+ * Test Case Number: 1
+ * Test: STORAGE_API_GetHDSettings - Negative test with NULL pointer
+ * Description: Verify that function returns ILLEGAL_PARAMETER when
+ *              NULL pointer is passed as parameter. This tests the API
+ *              parameter validation layer before NVRAM access.
+ * Expected Result: Function returns ILLEGAL_PARAMETER without attempting NVRAM access
+ */
 TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_NullPointer)
 {
     STATUS ret;
@@ -620,7 +627,7 @@ TEST_F(StorageUtilComponentTest, positive_NVRAM_NvRamInit_ComprehensiveClientCon
         .Times(1)
         .WillOnce(testing::Return(OK));
 
-    EXPECT_CALL(GetCoreMock(), APICaLanguageSetCurrent(testing::_))
+    EXPECT_CALL(GetCasmMock(), APICaLanguageSetCurrent(testing::_))
         .Times(1)
         .WillOnce(testing::Return(OK));
 
@@ -1206,9 +1213,9 @@ TEST_F(StorageUtilComponentTest, positive_NVRAM_NvRamInit_ComprehensiveClientCon
             }
         }));
     /* Mock for CLIENT_EnableNonStdTablePID - returns BOOLEAN */
-    EXPECT_CALL(GetClientMock(), CLIENT_EnableNonStdTablePID())
+    EXPECT_CALL(GetClientdefMock(), CLIENT_EnableNonStdTablePID())
         .Times(1)
-        .WillOnce(Return(BOOLEAN(FALSE)));
+        .WillOnce(testing::Return(BOOLEAN(FALSE)));
 
     /* Mock for CLIENT_GetDefaultOnScreenLangEnable - returns STATUS, takes UBYTE* parameter */
     EXPECT_CALL(GetClientMock(), CLIENT_GetDefaultOnScreenLangEnable(testing::_))

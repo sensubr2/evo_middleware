@@ -29,11 +29,6 @@
 extern "C"
 {
 /* Mocks of casm apicaprv.h file*/
-typedef void(*CA_EVENT_CALLBACK)(CA_EVENT_INFO *payload)
-{
-    return (GetInstance<casmCommonMock>().void(payload));
-}
-
 GCA_STATUS APICaRegisterCallback(CA_EVENT_CALLBACK callback)
 {
     return (GetInstance<casmCommonMock>().APICaRegisterCallback(callback));
@@ -155,26 +150,6 @@ GCA_STATUS APIVGVDiagnosticGetData(ULONG *diagStrlen, UBYTE *diagStr,ULONG vgv_d
 }
 
 /* Mocks of casm apicagen.h file*/
-typedef GCA_STATUS(*CASM_API_AUTHORIZATION_RESPONSE_LISTENER) (CASM_REQUEST_TAG request_tag, CASM_USER_TAG user_tag, CASM_CHECK_AUTHORIZATION_RESPONSE *response)
-{
-    return (GetInstance<casmCommonMock>().GCA_STATUS(request_tag, user_tag, response));
-}
-
-typedef GCA_STATUS(*CASM_API_MAKE_PURCHASE_RESPONSE_LISTENER)(CASM_REQUEST_TAG request_tag,CASM_USER_TAG user_tag,CASM_PURCHASE_RESPONSE *response)
-{
-    return (GetInstance<casmCommonMock>().GCA_STATUS(request_tag, user_tag, response));
-}
-
-typedef GCA_STATUS(*CASM_API_VIEWED_REPORT_RESPONSE_LISTENER)(CASM_REQUEST_TAG request_tag,CASM_USER_TAG user_tag,CASM_VIEW_REPORT_RESPONSE *response)
-{
-    return (GetInstance<casmCommonMock>().GCA_STATUS(request_tag, user_tag, response));
-}
-
-typedef GCA_STATUS(*CASM_API_PULLEMM_RESPONSE_LISTENER)(CASM_USER_TAG user_tag,CASM_PULLEMM_RESPONSE *response)
-{
-    return (GetInstance<casmCommonMock>().GCA_STATUS(user_tag, response));
-}
-
 GCA_STATUS APICaEventStatusDisable(void)
 {
     return (GetInstance<casmCommonMock>().APICaEventStatusDisable());
@@ -230,14 +205,14 @@ GCA_STATUS APICaEventPurchase(const DVB_EVENT_REF *event_ref, TAG option_tag, TA
     return (GetInstance<casmCommonMock>().APICaEventPurchase(event_ref, option_tag, account_tag, problem, extra_info));
 }
 
-GCA_STATUS APICaGetCaApiVersion(USHORT *ca_version);
+GCA_STATUS APICaGetCaApiVersion(USHORT *ca_version)
 {
     return (GetInstance<casmCommonMock>().APICaGetCaApiVersion(ca_version));
 }
 
 GCA_STATUS APICaUserDisableRestrictions(void)
 {
-    return (GetInstance<casmCommonMock>().APICaUserDisableRestrictions(void));
+    return (GetInstance<casmCommonMock>().APICaUserDisableRestrictions());
 }
 
 GCA_STATUS APICaUserGetParentalRating(UBYTE user_id, UBYTE *param_value)
@@ -365,6 +340,11 @@ GCA_STATUS APICaGetCaSTBIDEx(CA_STB_IDENTITY_EX *ca_stb_identity_ex)
     return (GetInstance<casmCommonMock>().APICaGetCaSTBIDEx(ca_stb_identity_ex));
 }
 
+GCA_STATUS APICaGetCaSTBID(CA_STB_IDENTITY *ca_stb_identity)
+{
+    return (GetInstance<casmCommonMock>().APICaGetCaSTBID(ca_stb_identity));
+}
+
 GCA_STATUS APICAGetSTBIdentity(CA_STB_IDENTITY_INFO *ca_stb_identity_info)
 {
     return (GetInstance<casmCommonMock>().APICAGetSTBIdentity(ca_stb_identity_info));
@@ -450,7 +430,7 @@ GCA_STATUS APICaDrmGetDiagnosticParam(CADRM_DIAGNOSTIC_TYPE diagnostic_type, CAD
     return (GetInstance<casmCommonMock>().APICaDrmGetDiagnosticParam(diagnostic_type, diagnostic_parameter));
 }
 
-GCA_STATUS APICaEmailGetText(USHORT email_id, ULONG text_offset, ULONG text_length, UBYTE *email_text);
+GCA_STATUS APICaEmailGetText(USHORT email_id, ULONG text_offset, ULONG text_length, UBYTE *email_text)
 {
     return (GetInstance<casmCommonMock>().APICaEmailGetText(email_id, text_offset, text_length, email_text));
 }
@@ -670,6 +650,52 @@ STATUS VGDRM_Support_CheckWidevineDRMHardeningService(void)
 STATUS VGDRM_Support_GetLastReceptionData(uint32_t *type, uint32_t *timedate)
 {
     return (GetInstance<casmCommonMock>().VGDRM_Support_GetLastReceptionData(type, timedate));
+}
+
+/* Mock Function Implementation - VGC DRM Maintenance */
+VGC_DRM_STATUS VGC_DRM_Maintenance_GetVersionString(VGC_DRM_HANDLE obj_handle, uint8_t version_string[VGC_DRM_VERSION_STRING_SIZE_MAX], uint8_t timestamp_string[VGC_DRM_TIMESTAMP_STRING_SIZE_MAX])
+{
+    return (GetInstance<casmCommonMock>().VGC_DRM_Maintenance_GetVersionString(obj_handle, version_string, timestamp_string));
+}
+
+VGC_DRM_STATUS VGC_DRM_Maintenance_CreateObject(OUT VGC_DRM_HANDLE *obj_handle)
+{
+    return (GetInstance<casmCommonMock>().VGC_DRM_Maintenance_CreateObject(obj_handle));
+}
+
+VGC_DRM_STATUS VGC_DRM_Maintenance_DestroyObject(VGC_DRM_HANDLE obj_handle)
+{
+    return (GetInstance<casmCommonMock>().VGC_DRM_Maintenance_DestroyObject(obj_handle));
+}
+
+/* Mock Function Implementation - SHA Hash Calculation */
+NDS_STATUS CalculateSHAHash(NDS_BYTE *data, NDS_ULONG data_len, NDS_BYTE *result, ALGORITHM_ID algorithm_type)
+{
+    return (GetInstance<casmCommonMock>().CalculateSHAHash(data, data_len, result, algorithm_type));
+}
+
+/* Mock Function Implementation - Currency Code */
+void CA_GetCurrencyCode(USHORT *currency_code)
+{
+    GetInstance<casmCommonMock>().CA_GetCurrencyCode(currency_code);
+}
+
+/* Mock Function Implementation - VGC User Profile */
+int iVG_GetUserProfileURI(char *app_id_desc, unsigned char *application_permission, unsigned char *uri, int *property_value_length, unsigned char *property_value)
+{
+    return (GetInstance<casmCommonMock>().iVG_GetUserProfileURI(app_id_desc, application_permission, uri, property_value_length, property_value));
+}
+
+/* Mock Function Implementation - Native Client Registration */
+int NPRegisterNativeClient(int client_id, NP_NATIVE_CLIENT *func, unsigned char usage_group, unsigned short min_name, unsigned short max_name)
+{
+    return (GetInstance<casmCommonMock>().NPRegisterNativeClient(client_id, func, usage_group, min_name, max_name));
+}
+
+/* Mock Function Implementation - VGC CA Properties */
+int iVG_GetCaProperties(unsigned long request_handle, int property_id, int *property_value_length, unsigned char *property_value)
+{
+    return (GetInstance<casmCommonMock>().iVG_GetCaProperties(request_handle, property_id, property_value_length, property_value));
 }
 
 }

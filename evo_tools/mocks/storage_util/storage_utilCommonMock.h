@@ -531,8 +531,10 @@ public:
     MOCK_METHOD(STATUS, STORAGE_API_GetSearchHistory, (NVRAM_SEARCH_HISTORY* search_history, USHORT nvram_index), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutSubscriptionExpirationInfo, (NVRAM_SUBSCRIPTION_EXPIRATION_INFO *exp_info), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetSubscriptionExpirationInfo, (NVRAM_SUBSCRIPTION_EXPIRATION_INFO *exp_info), ());
+#ifdef EPGE_NV_ENABLE_ACCOUNT_BALANCE_EX
     MOCK_METHOD(STATUS, STORAGE_API_PutAccountBalanceInfoEx, (STORAGE_ACCOUNT_BALANCE_INFO_EX *balance_info), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetAccountBalanceInfoEx, (STORAGE_ACCOUNT_BALANCE_INFO_EX *balance_info), ());
+#endif
     MOCK_METHOD(STATUS, STORAGE_API_PutAccountBalanceInfo, (NVRAM_ACCOUNT_BALANCE_INFO *balance_info), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetAccountBalanceInfo, (NVRAM_ACCOUNT_BALANCE_INFO *balance_info), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutLowBalanceInfo, (NVRAM_LOW_BALANCE_INFO *low_balance_info), ());
@@ -580,8 +582,10 @@ public:
     MOCK_METHOD(STATUS, STORAGE_API_SetNetworkConnectionPath, (NVRAM_NETWORK_CONNECTION_PATH *nv_config, USHORT nv_index), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutServerURL, (NVRAM_SERVER_URL_INFO *nv_url_info, USHORT client_index), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetServerURL, (NVRAM_SERVER_URL_INFO *nv_url_info, USHORT client_index), ());
+#ifdef FEATURE_GENERIC_QR_CODE_SUPPORT
     MOCK_METHOD(STATUS, STORAGE_API_GetQrcodeURL, (NVRAM_QRCODE_URL_INFO *nv_url_info), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutQrcodeURL, (NVRAM_QRCODE_URL_INFO *nv_url_info), ());
+#endif
     MOCK_METHOD(STATUS, STORAGE_API_GetCustomOSDSettings, (NVRAM_CUSTOM_OSD_SETTINGS *OSDSettings), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutCustomOSDSettings, (NVRAM_CUSTOM_OSD_SETTINGS *OSDSettings), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetAppMenuBlockConfig, (NVRAM_APP_MENU_BLOCK_CONFIG *block_config), ());
@@ -592,14 +596,18 @@ public:
     MOCK_METHOD(STATUS, STORAGE_API_PutPlaybackControlSettings, (NVRAM_PLAYBACK_CONTROL_SETTINGS *playback_control_settings), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetSystemSettings, (NVRAM_SYSTEM_SETTINGS *nvram_system_settings), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutSystemSettings, (NVRAM_SYSTEM_SETTINGS *nvram_system_settings), ());
+#ifdef ENGINE_PVR_TO_DVRLITE_STACK_MIGRATION
     MOCK_METHOD(STATUS, STORAGE_API_GetPVRToDVRLITEMapperBit, (BOOLEAN *bit_value), ());
     MOCK_METHOD(STATUS, STORAGE_API_SetPVRToDVRLITEMapperBit, (), ());
+#endif
     MOCK_METHOD(STATUS, STORAGE_API_GetCustomServiceList, (CUSTOM_SERVICE *custom_serv), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutCustomServiceList, (CUSTOM_SERVICE *custom_serv), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetBoxPurchaseMode, (UBYTE *box_mode), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutBoxPurchaseMode, (UBYTE box_mode), ());
+#ifdef FEATURE_TIME_BASED_BLOCK
     MOCK_METHOD(STATUS, STORAGE_API_GetTimeBasedBlockConfig, (STORAGE_TIME_BASED_BLOCK_CONFIG *time_based_block_config, USHORT slot_index), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutTimeBasedBlockConfig, (STORAGE_TIME_BASED_BLOCK_CONFIG *time_based_block_config, USHORT slot_index), ());
+#endif
     MOCK_METHOD(FFS_ERROR, STORAGE_API_GetFileSize, (ULONG file_id, ULONG* file_size), ());
     MOCK_METHOD(FFS_ERROR, STORAGE_API_GetFileInfo, (UBYTE *file_name, ULONG *file_id, ULONG *file_size), ());
     MOCK_METHOD(FFS_ERROR, STORAGE_API_ReadFile, (ULONG file_id, ULONG offset, UBYTE *data, ULONG* size), ());
@@ -620,14 +628,18 @@ public:
     MOCK_METHOD(STATUS, STORAGE_API_GetSDOSDSafeArea, (STORAGE_SD_OSD_SAFE_AREA *osd_area), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetPPVConfiguration, (STORAGE_PPV_CONFIGURATION *ppv_config), ());
     MOCK_METHOD(STATUS, STORAGE_API_SetPPVConfiguration, (STORAGE_PPV_CONFIGURATION *ppv_config), ());
+#ifdef FEATURE_SKIPPED_SERVICE
     MOCK_METHOD(STATUS, STORAGE_API_GetSkippedChannelList, (SKIPPED_CHANNEL *skipped_channel_list), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutSkippedChannelList, (const SKIPPED_CHANNEL *skipped_channel_list), ());
+#endif
     MOCK_METHOD(STATUS, STORAGE_API_GetDynamicFontDownlaodCfg, (STORAGE_DYNAMIC_FONT_DOWNLOAD_CONFIG *font_download_cfg), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutDynamicFontDownlaodCfg, (STORAGE_DYNAMIC_FONT_DOWNLOAD_CONFIG *font_download_cfg), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutCriticalError, (CRITICAL_ERROR *critical_error_msg, USHORT slot_index), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetCriticalError, (CRITICAL_ERROR *critical_error_msg, USHORT slot_index), ());
+#if defined (FEATURE_MEDIA_GATEWAY_CLIENT) || defined (FEATURE_MRDVR_SRS_CLIENT)
     MOCK_METHOD(STATUS, STORAGE_API_PutMediaServerSettings, (MEDIASERVER_SETTINGS* mediaserver_settings), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetMediaServerSettings, (MEDIASERVER_SETTINGS* mediaserver_settings), ());
+#endif
     MOCK_METHOD(STATUS, STORAGE_API_GetEEDIDConfig, (STORAGE_EDID_CONFIG *edid_settings), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutEEDIDConfig, (STORAGE_EDID_CONFIG *edid_settings), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetWishListEx, (NVRAM_WISH_LIST_EX_ITEM* wish_list_item), ());
@@ -688,7 +700,11 @@ public:
     MOCK_METHOD(STATUS, STORAGE_API_GetNoSignalDescData, (STORAGE_NOSIGNAL_DESC_DATA *nosignal_desc_data), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutNoSignalDescData, (STORAGE_NOSIGNAL_DESC_DATA *nosignal_desc_data), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetChannelSegmentationInfo, (STORAGE_CHANNEL_SEGMENTATION_INFO *channel_seg_info), ());
-    MOCK_METHOD(STATUS, STORAGE_API_PutChannelSegmentationInfo, (STORAGE_CHANNEL_SEGMENTATION_INFO *channel_seg_info), ());	
+    MOCK_METHOD(STATUS, STORAGE_API_PutChannelSegmentationInfo, (STORAGE_CHANNEL_SEGMENTATION_INFO *channel_seg_info), ());
+    
+    /* Mock APIs for STORAGECONFIG functions */
+    MOCK_METHOD(STATUS, STORAGECONFIG_GetUserConfig, (USHORT client_index, NVRAM_USER *nv_user), ());
+    
 };
 
 #endif /* STORAGE_UTIL_MOCK_HEADER */

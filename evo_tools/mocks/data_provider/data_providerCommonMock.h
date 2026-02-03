@@ -40,10 +40,56 @@
 extern "C" {
 #endif
 
-#include "db_client_api.h"
-#include "sqlite3.h"
+#if 1
 #include "type.h"
+
+#include "apitype.h"
+#include "apiinit.h"
+#include "apiofs.h"
+#include "apiprov.h"
+#include "apigui.h"
+
+/* CMCF Includes */
+#include "system_common.h"
+
+/* Service includes */
+#include "dp_common.h"
+#include "dp_api.h"
+#include "db_client_api.h"
 #include "dp_db_planner.h"
+#include "dp_internal.h"
+#include "dp_query.h"
+
+#include "service_internal.h"
+#include "service_db_cfg.h"
+#include "service_db.h"
+
+#include "blocked.h"
+#include "client_cfg.h"
+#include "appbase.h"
+#include "transportstream.h"
+#include "onsim.h"
+#include "favourites.h"
+#include "dvbsim.h"
+#include "locator.h"
+#include "storage.h"
+#include "autofav.h"
+#include "profile.h"
+#include "servicequery.h"
+#include "service_query.h"
+#include "dbutil.h"
+#else
+#include "type.h"
+
+
+#include "blocked.h"
+#include "client_cfg.h"
+#include "appbase.h"
+#include "transportstream.h"
+#include "onsim.h"
+#include "favourites.h"
+#include "dvbsim.h"
+
 #include "locator.h"
 #include "dbsadapter.h"
 #include "service_api.h"
@@ -52,12 +98,25 @@ extern "C" {
 #include "apitype.h"
 #include "apisvm.h"
 #include "apidbm.h"
-#include "dbutil.h"
+#include "servicequery.h"
+
+
+#include "system_common.h"
 #include "dp_common.h"
 #include "dp_api.h"
+#include "db_client_api.h"
+#include "service_internal.h"
+#include "sqlite3.h"
+
+//#include "service_query.h"
+#include "dbutil.h"
+
 #include "dp_internal.h"
+#include "dp_db_planner.h"
 #include "service_db_cfg.h"
 #include "service_query.h"
+#endif
+
 
 
 #ifdef __cplusplus
@@ -73,6 +132,10 @@ public:
 
     /* Mock APIs for Database Client Initialization */
     MOCK_METHOD(SYSTEM_STATUS, DBC_Init, (), ());
+
+    /* Mock APIs for Data Provider RMD Initialization */
+    MOCK_METHOD(void, DP_RMD_Init, (), ());
+    MOCK_METHOD(void, DP_RMD_InitGlobals, (), ());
 
     /* Mock APIs for Client Registration and Management */
     MOCK_METHOD(SYSTEM_STATUS, DBC_RegisterClient, (DBC_CLIENT_INFO *client_info, DBC_CLIENT_HANDLE *client_handle), ());
@@ -324,6 +387,17 @@ public:
     /* Mock APIs for Service List Creation and Copy */
     MOCK_METHOD(STATUS, DBUTIL_CreateServiceList, (DVB_SERVICE_FILTER *serv_list_filter, DVB_SERVICE_REF *serv_ref_list, USHORT *serv_ref_list_size), ());
     MOCK_METHOD(USHORT, DBUTIL_CopyEPGServiceList, (UBYTE dst_list_id, UBYTE src_list_id, USHORT oper_mask), ());
+    
+    /* Mock APIs for DP_API Configuration */
+    MOCK_METHOD(SYSTEM_STATUS, DP_API_SetConfigParams, (DP_API_CONFIG_PARAMS config_params, void *value), ());
+    
+    /* Mock APIs for DPPService Configuration */
+    MOCK_METHOD(SYSTEM_STATUS, DPPService_API_GetLCNCount, (int32_t* count), ());
+    MOCK_METHOD(SYSTEM_STATUS, DPPService_API_GetLCNByServiceKey, (char* service_id, USHORT *pseudo_ch), ());
+    
+    /* Mock APIs for Blocked Channel Handling */
+    MOCK_METHOD(STATUS, ENGAPIBlockedHandleCurrentChannel, (USHORT lcn), ());
+
 };
 
 #endif /* DATA_PROVIDER_MOCK_HEADER */
