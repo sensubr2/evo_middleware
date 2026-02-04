@@ -13,6 +13,10 @@
         ${INC_FILE_OFFSET}/evo_middleware/xtv/xtv/include/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/xtv/xtvser/inc/
         ${INC_FILE_OFFSET}/evo_middleware/security/casm/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/xstubs_CA/export/
+        ${INC_FILE_OFFSET}/evo_middleware/security/verifier_api_comp/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/migration_fusion_playback/fusion_wrapper/inc/my_inc/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/msp/Dep/HeaderFiles/xtv/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include
