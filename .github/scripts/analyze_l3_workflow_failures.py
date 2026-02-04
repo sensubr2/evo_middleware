@@ -306,6 +306,9 @@ def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days:
     Fetch L3 workflow runs for the specified number of days.
     Supports both L3_DailyRun.yml and agent_release_tag_report.yml workflows.
     
+    Filters to only include SCHEDULED runs (event == "schedule"), excluding manual triggers.
+    If multiple scheduled runs exist on the same date, only the most recent one is kept.
+    
     Args:
         owner: Repository owner
         repo: Repository name
@@ -371,16 +374,41 @@ def get_workflow_runs(owner: str, repo: str, workflow_id: str, token: str, days:
         print(f"  Found {len([r for r in all_runs if r.get('path', '').endswith(wf_id)])} runs from {wf_id}", file=sys.stderr)
     
     # Filter to only completed runs within the date range
+    # IMPORTANT: Only include SCHEDULED runs (event == "schedule"), not manual triggers (workflow_dispatch)
     filtered_runs = [
         run for run in all_runs
         if run["status"] == "completed" and 
+           run.get("event") == "schedule" and
            datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")) >= start_date.replace(tzinfo=timezone.utc)
     ]
     
-    # Sort by created_at descending (most recent first)
-    filtered_runs.sort(key=lambda x: x["created_at"], reverse=True)
+    print(f"Found {len(filtered_runs)} total completed SCHEDULED runs between {start_date.strftime('%Y-%m-%d')} and {end_date.strftime('%Y-%m-%d')}", file=sys.stderr)
     
-    print(f"Found {len(filtered_runs)} total completed runs between {start_date.strftime('%Y-%m-%d')} and {end_date.strftime('%Y-%m-%d')}", file=sys.stderr)
+    # If multiple scheduled runs exist on the same date, keep only the most recent one per date
+    # Group runs by date (YYYY-MM-DD)
+    runs_by_date = defaultdict(list)
+    for run in filtered_runs:
+        run_date = datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")).strftime("%Y-%m-%d")
+        runs_by_date[run_date].append(run)
+    
+    # For each date, keep only the most recent scheduled run
+    deduplicated_runs = []
+    for run_date, date_runs in runs_by_date.items():
+        # Sort by created_at descending (most recent first)
+        date_runs_sorted = sorted(date_runs, key=lambda r: r['created_at'], reverse=True)
+        latest_run = date_runs_sorted[0]
+        deduplicated_runs.append(latest_run)
+        
+        if len(date_runs) > 1:
+            # Log when deduplication occurs
+            run_ids = [r['id'] for r in date_runs]
+            print(f"  ⚠ Multiple scheduled runs found on {run_date}: {run_ids}", file=sys.stderr)
+            print(f"    → Keeping latest run {latest_run['id']} (created: {latest_run['created_at']})", file=sys.stderr)
+    
+    # Sort by created_at descending (most recent first)
+    filtered_runs = sorted(deduplicated_runs, key=lambda x: x["created_at"], reverse=True)
+    
+    print(f"After date deduplication: {len(filtered_runs)} runs (one scheduled run per date)", file=sys.stderr)
     
     # Return ALL runs within the date range (not limited to 'days' count)
     # This ensures we analyze all runs that occurred in the last N days
