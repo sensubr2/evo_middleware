@@ -178,6 +178,35 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 ---
 
+### 🔍 code-analyser.md
+**Purpose:** Crash analysis, defect detection, and log analysis
+
+**Expertise:**
+- Crash dump and stack trace analysis
+- Defect detection (memory leaks, logic errors, resource management)
+- Log file parsing and pattern recognition
+- Root cause analysis
+- Error correlation and trend identification
+- Integration with CodeQL and Cppcheck
+- Performance issue identification
+- Systematic debugging methodology
+
+**Use When:** 
+- Analyzing application crashes or core dumps
+- Investigating memory leaks or resource issues
+- Parsing and analyzing log files for patterns
+- Detecting code defects and vulnerabilities
+- Troubleshooting intermittent failures
+- Analyzing performance degradation
+- Reviewing static analysis reports (CodeQL, Cppcheck)
+- Investigating L3 test failures and workflow issues
+
+**Note:** Focuses on analysis and diagnosis rather than implementation of fixes. Provides detailed reports with evidence-based recommendations that can be acted upon by other agents or developers.
+
+**Integration:** Works with coding-agent for code context, l1/l2/l3-writer-agents for test analysis, and workflow-agent for CI/CD failure investigation.
+
+---
+
 ## How to Use These Agents
 
 ### With GitHub Copilot
@@ -199,6 +228,10 @@ When working in the repository, GitHub Copilot will automatically detect and use
 - "Review L3 test changes including code, docs, and workflow" → Invokes l3-writer-agent
 - "Create a new CI workflow" → Invokes workflow-agent
 - "Assign labels to this PR" → Invokes pr-label-agent
+- "Analyze this crash dump" → Invokes code-analyser
+- "Find the root cause of this memory leak" → Invokes code-analyser
+- "Parse these log files for errors" → Invokes code-analyser
+- "Investigate this intermittent failure" → Invokes code-analyser
 
 ### Agent Selection
 
@@ -289,10 +322,11 @@ If you find ways to improve these agents:
 
 ---
 
-**Version:** 5.0  
+**Version:** 5.1  
 **Created:** Oct 2024  
-**Last Updated:** December 2024  
+**Last Updated:** February 2025  
 **Major Changes:** 
+- v5.1: Added code-analyser agent for crash analysis, defect detection, and log analysis. Provides systematic debugging methodology and evidence-based root cause analysis capabilities.
 - v5.0: Added l2-writer-agent for component-level integration test development. Updated coding-agent and story-writer-agent with L2 test generation capabilities. L2 tests focus on component integration (API → implementation → backend) with real component implementation and minimal mocking of external dependencies.
 - v4.0: Security protection via CODEOWNERS
 - v3.0: Integrated comprehensive code review capabilities into specialized agents
