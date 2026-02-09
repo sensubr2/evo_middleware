@@ -29,7 +29,7 @@ Suite Configuration
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Suite Number      | 21                      |                                                                  |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| Test Components   | 12                      | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics |
+| Test Components   | 13                      | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, FactoryReset |
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Configuration File| droid.cfg               | Contains all settings parameters                                 |
 +-------------------+-------------------------+------------------------------------------------------------------+
@@ -65,6 +65,8 @@ Suite Configuration
 | S21_T11_IP_Settings                           | S21_T11_IP_Settings.java                 | Validates IP configuration settings and network parameters.   |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 | S21_T12_IPDiagnostics                         | S21_T12_IPDiagnostics.java               | Validates IP diagnostics APIs for network information retrieval. |
++-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
+| S21_T15_FactoryReset                          | S21_T15_FactoryReset.java                | Validates factory reset functionality and default settings restoration. |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
@@ -116,63 +118,55 @@ Suite Configuration
 
 4.12 S21_T12_IPDiagnostics
 --------------------------
+.. include:: S21_T12_IPDiagnostics.rst
+
+4.13 S21_T15_FactoryReset
+-------------------------
 
 **Scope**
 
-Validates IP diagnostics functionality using IPDiagnostics APIs for retrieving comprehensive network information including default gateway, connection status, network interface details, MAC address, DHCP server, DNS servers, and multicast addresses.
+Validates factory reset functionality using PersistentStoreManager to restore all NVRAM settings to their default values as defined in client.h CLIENT_* functions. This test ensures factory reset correctly restores default settings for Entry Point, LNB Mode, and Display Language.
 
 **Test Use Cases**
 
-* Get default gateway address
-* Get IP connection status (UNKNOWN, ACQUIRING, SUCCESS, FAILED)
-* Get network interface information (WiFi SSID, security type, signal strength)
-* Get MAC address
-* Get DHCP server (with static/dynamic IP detection)
-* Get DNS server list
-* Get multicast address list (SI Multicast & EMM Multicast GRP)
+* Perform factory reset using NV_ALL_ITEM parameter
+* Validate Entry Point default value (CLIENT_GetEntryPoint)
+* Validate LNB Mode default value (CLIENT_GetLnbMode)
+* Validate Display Language default value (CLIENT_GetXtvDefaultSystemSettingsData)
 
 **Test Steps**
 
-1. Initialize IPManager and retrieve IPDiagnostics instance
-2. Test getDefaultGateway() API - retrieve and validate default gateway address
-3. Test getIPConnectionStatus() API - retrieve and validate connection status
-4. Test getNetworkInterfaceInfo() API - retrieve WiFi network name, security type, and signal strength
-5. Test getMACAddress() API - retrieve and validate MAC address
-6. Test getDHCPServer() API:
-   
-   * Check if connection is using static or dynamic IP
-   * For static IP: Skip DHCP validation (test passes - DHCP not applicable)
-   * For dynamic IP: Validate DHCP server address (must be non-null)
-
-7. Test getDNSServer() API - retrieve and validate DNS server list
-8. Test getMulticastAddressList() API - retrieve SI Multicast and EMM Multicast group addresses
-9. Validate all API responses and handle exceptions appropriately
-10. Clean up resources in unInit()
+1. Initialize SystemManager, PersistentStoreManager, and TimerManager
+2. Load expected default values from droid.cfg [FACTORY_RESET_DEFAULTS] section
+3. Perform factory reset using PersistentStoreManager.resetSettings(NV_ALL_ITEM)
+4. Call SystemManager.setupDone(true) to complete reset process
+5. Wait for post-reset delay (configurable, default 1000ms)
+6. Validate Entry Point against expected default (CLIENT_GetEntryPoint)
+7. Validate LNB Mode against expected default (CLIENT_GetLnbMode)
+8. Validate Display Language against expected default (CLIENT_GetXtvDefaultSystemSettingsData)
+9. Report validation summary with total checks, passed, and failed counts
+10. Clean up resources in unInit() - box remains in factory default state
 
 **Pass Criteria**
 
-* IPManager and IPDiagnostics retrieved successfully
-* Default gateway address retrieved (null or valid address)
-* IP connection status retrieved successfully
-* Network interface information retrieved successfully
-* MAC address retrieved and formatted correctly
-* DHCP server validation:
-  
-  * For static IP: Test passes without DHCP validation
-  * For dynamic IP: DHCP server address must be valid and non-null
-
-* DNS server list retrieved successfully (null or valid list)
-* Multicast address list retrieved successfully (null or valid list)
-* All exceptions handled appropriately
+* SystemManager, PersistentStoreManager, and TimerManager initialized successfully
+* Expected default values loaded from droid.cfg configuration
+* Factory reset (NV_ALL_ITEM) completed without exceptions
+* Entry Point matches expected default value from CLIENT_GetEntryPoint
+* LNB Mode matches expected default value from CLIENT_GetLnbMode
+* Display Language matches expected default value from CLIENT_GetXtvDefaultSystemSettingsData
+* All three validation checks pass successfully
 * Resources cleaned up properly
 
 **Fail Criteria**
 
-* IPManager or IPDiagnostics initialization fails
-* API calls throw unexpected exceptions
-* DHCP validation fails for dynamic IP connections (null DHCP server)
-* Invalid MAC address format
-* Resources not released properly
+* Manager initialization fails (SystemManager, PersistentStoreManager, or TimerManager)
+* Configuration loading fails or required default values are missing
+* Factory reset operation throws PersistentStoreException
+* Entry Point does not match expected default value
+* LNB Mode does not match expected default value
+* Display Language does not match expected default value
+* Any validation check fails
 * Critical exceptions during test execution
 
 5. Pass Criteria

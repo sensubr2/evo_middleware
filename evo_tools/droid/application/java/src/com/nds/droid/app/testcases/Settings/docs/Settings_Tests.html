@@ -47,6 +47,7 @@
           <li><a href="#tc-10">4.10 S21_T10_NetworkPreferenceSettings</a></li>
           <li><a href="#tc-11">4.11 S21_T11_IP_Settings</a></li>
           <li><a href="#tc-12">4.12 S21_T12_IPDiagnostics</a></li>
+          <li><a href="#tc-13">4.13 S21_T15_FactoryReset</a></li>
         </ul>
       </li>
     </ul>
@@ -85,8 +86,8 @@
       <tbody>
         <tr>
           <td>Test Components</td>
-          <td>12</td>
-          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics</td>
+          <td>13</td>
+          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, FactoryReset</td>
         </tr>
         <tr>
           <td>Configuration File</td>
@@ -124,6 +125,7 @@
       <tr><td><a href="#tc-10">S21_T10_NetworkPreferenceSettings</a></td><td>S21_T10_NetworkPreferenceSettings.java</td><td>Validates network preference settings and connectivity options.</td></tr>
       <tr><td><a href="#tc-11">S21_T11_IP_Settings</a></td><td>S21_T11_IP_Settings.java</td><td>Validates IP configuration settings and network parameters.</td></tr>
       <tr><td><a href="#tc-12">S21_T12_IPDiagnostics</a></td><td>S21_T12_IPDiagnostics.java</td><td>Validates IP diagnostics APIs for network information retrieval.</td></tr>
+      <tr><td><a href="#tc-13">S21_T15_FactoryReset</a></td><td>S21_T15_FactoryReset.java</td><td>Validates factory reset functionality and default settings restoration.</td></tr>
     </tbody>
   </table>
 
@@ -567,6 +569,58 @@
         <li>DHCP validation fails for dynamic IP connections (null DHCP server)</li>
         <li>Invalid MAC address format</li>
         <li>Resources not released properly</li>
+        <li>Critical exceptions during test execution</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-13">
+    <h3>4.13 S21_T15_FactoryReset</h3>
+    <h4>Scope</h4>
+    <p>Validates factory reset functionality using PersistentStoreManager to restore all NVRAM settings to their default values as defined in client.h CLIENT_* functions. This test ensures factory reset correctly restores default settings for Entry Point, LNB Mode, and Display Language.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Perform factory reset using NV_ALL_ITEM parameter</li>
+      <li>Validate Entry Point default value (CLIENT_GetEntryPoint)</li>
+      <li>Validate LNB Mode default value (CLIENT_GetLnbMode)</li>
+      <li>Validate Display Language default value (CLIENT_GetXtvDefaultSystemSettingsData)</li>
+    </ul>
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize SystemManager, PersistentStoreManager, and TimerManager</li>
+      <li>Load expected default values from droid.cfg [FACTORY_RESET_DEFAULTS] section</li>
+      <li>Perform factory reset using PersistentStoreManager.resetSettings(NV_ALL_ITEM)</li>
+      <li>Call SystemManager.setupDone(true) to complete reset process</li>
+      <li>Wait for post-reset delay (configurable, default 1000ms)</li>
+      <li>Validate Entry Point against expected default (CLIENT_GetEntryPoint)</li>
+      <li>Validate LNB Mode against expected default (CLIENT_GetLnbMode)</li>
+      <li>Validate Display Language against expected default (CLIENT_GetXtvDefaultSystemSettingsData)</li>
+      <li>Report validation summary with total checks, passed, and failed counts</li>
+      <li>Clean up resources in unInit() - box remains in factory default state</li>
+    </ol>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>SystemManager, PersistentStoreManager, and TimerManager initialized successfully</li>
+        <li>Expected default values loaded from droid.cfg configuration</li>
+        <li>Factory reset (NV_ALL_ITEM) completed without exceptions</li>
+        <li>Entry Point matches expected default value from CLIENT_GetEntryPoint</li>
+        <li>LNB Mode matches expected default value from CLIENT_GetLnbMode</li>
+        <li>Display Language matches expected default value from CLIENT_GetXtvDefaultSystemSettingsData</li>
+        <li>All three validation checks pass successfully</li>
+        <li>Resources cleaned up properly</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Manager initialization fails (SystemManager, PersistentStoreManager, or TimerManager)</li>
+        <li>Configuration loading fails or required default values are missing</li>
+        <li>Factory reset operation throws PersistentStoreException</li>
+        <li>Entry Point does not match expected default value</li>
+        <li>LNB Mode does not match expected default value</li>
+        <li>Display Language does not match expected default value</li>
+        <li>Any validation check fails</li>
         <li>Critical exceptions during test execution</li>
       </ul>
     </div>
