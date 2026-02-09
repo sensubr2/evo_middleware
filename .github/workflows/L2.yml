@@ -121,7 +121,29 @@ jobs:
               # Configure and build using cmake with explicit source and build directories
               # Use . for source since we're already in TEST_DIR
               cmake -S . -B "${BUILD_DIR}" -DCOMPONENT="$t_component"
-              cmake --build "${BUILD_DIR}"
+              
+              # Prevent CI timeout during long compilations by emitting periodic output
+              # Start a background process that prints a message every 20 seconds
+              (
+                while true; do
+                  sleep 20
+                  echo "⏳ Build in progress... ($(date '+%H:%M:%S'))"
+                done
+              ) &
+              KEEPALIVE_PID=$!
+              
+              # Build with verbose output
+              cmake --build "${BUILD_DIR}" -- VERBOSE=1
+              BUILD_STATUS=$?
+              
+              # Stop the keepalive process
+              kill $KEEPALIVE_PID 2>/dev/null || true
+              
+              # Exit with build status
+              if [ $BUILD_STATUS -ne 0 ]; then
+                echo "::error:: Build failed for component: $t_component"
+                exit $BUILD_STATUS
+              fi
               
               # Change to build directory for test execution
               cd "${BUILD_DIR}"
