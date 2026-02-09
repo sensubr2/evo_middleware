@@ -47,14 +47,18 @@
           <li><a href="#tc-10">4.10 S21_T10_NetworkPreferenceSettings</a></li>
           <li><a href="#tc-11">4.11 S21_T11_IP_Settings</a></li>
           <li><a href="#tc-12">4.12 S21_T12_IPDiagnostics</a></li>
+<<<<<<< HEAD
+          <li><a href="#tc-13">4.13 S21_T16_EPOnFactoryReset</a></li>
+=======
           <li><a href="#tc-13">4.13 S21_T15_FactoryReset</a></li>
+>>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
         </ul>
       </li>
     </ul>
   </div>
 
   <h2 id="overview">1. Overview</h2>
-  <p>This document describes the Evo Platform L3 Settings module test cases with structured details for scope, use cases, steps, and criteria. It covers Picture Settings, Language Setting, Preferred Audio Language, Banner Settings, Reminder PopUp Settings, HDPort Settings, and Audio Control Settings.</p>
+  <p>This document describes the Evo Platform L3 Settings module test cases with structured details for scope, use cases, steps, and criteria. It covers Picture Settings, Language Setting, Preferred Audio Language, Banner Settings, Reminder PopUp Settings, HDPort Settings, Audio Control Settings, and Entry Point Factory Reset validation.</p>
 
   <h2 id="suite-setup">2. Test Suite Details</h2>
   <div class="test-case">
@@ -87,7 +91,11 @@
         <tr>
           <td>Test Components</td>
           <td>13</td>
+<<<<<<< HEAD
+          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, EPOnFactoryReset</td>
+=======
           <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, FactoryReset</td>
+>>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
         </tr>
         <tr>
           <td>Configuration File</td>
@@ -96,7 +104,7 @@
         </tr>
         <tr>
           <td>API Coverage</td>
-          <td>VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics</td>
+          <td>VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics, PersistentStoreManager, TransportStreamManager</td>
           <td>All relevant APIs for settings</td>
         </tr>
       </tbody>
@@ -125,7 +133,11 @@
       <tr><td><a href="#tc-10">S21_T10_NetworkPreferenceSettings</a></td><td>S21_T10_NetworkPreferenceSettings.java</td><td>Validates network preference settings and connectivity options.</td></tr>
       <tr><td><a href="#tc-11">S21_T11_IP_Settings</a></td><td>S21_T11_IP_Settings.java</td><td>Validates IP configuration settings and network parameters.</td></tr>
       <tr><td><a href="#tc-12">S21_T12_IPDiagnostics</a></td><td>S21_T12_IPDiagnostics.java</td><td>Validates IP diagnostics APIs for network information retrieval.</td></tr>
+<<<<<<< HEAD
+      <tr><td><a href="#tc-13">S21_T16_EPOnFactoryReset</a></td><td>S21_T16_EPOnFactoryReset.java</td><td>Validates entry point defaults after factory reset operation.</td></tr>
+=======
       <tr><td><a href="#tc-13">S21_T15_FactoryReset</a></td><td>S21_T15_FactoryReset.java</td><td>Validates factory reset functionality and default settings restoration.</td></tr>
+>>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
     </tbody>
   </table>
 
@@ -575,6 +587,36 @@
   </div>
 
   <div class="test-case" id="tc-13">
+<<<<<<< HEAD
+    <h3>4.13 S21_T16_EPOnFactoryReset</h3>
+    <h4>Scope</h4>
+    <p>Validates that entry point values are correctly reset to predefined defaults after a factory reset (NVRAM clear). The test performs a factory reset operation and validates that the resulting entry point configuration matches the expected defaults defined in CLIENT_DEFAULT_SATELLITE_TUNING_DATA from client.h.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Perform factory reset using PersistentStoreManager</li>
+      <li>Validate default entry point index matches CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX</li>
+      <li>Validate each entry point's key satellite tuning parameters (frequency, symbol rate, FEC inner)</li>
+      <li>Ensure factory reset properly initializes all entry point data structures</li>
+    </ul>
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize required managers (SystemManager, PersistentStoreManager, TransportStreamManager, TimerManager)</li>
+      <li>Load expected entry point defaults from droid.cfg [EP_FACTORY_RESET_DEFAULTS] section</li>
+      <li>Perform factory reset by calling resetSettings() with NV_ALL_ITEM</li>
+      <li>Wait for post-reset delay (configurable, default 5000ms) to allow system stabilization</li>
+      <li>Retrieve actual entry point count from TransportStreamList</li>
+      <li>Validate default entry point index from NVRAM matches expected value</li>
+      <li>For each entry point, validate the following key tuning parameters:
+        <ul>
+          <li>Frequency (in Hz)</li>
+          <li>Symbol rate (in symbols/sec)</li>
+          <li>FEC inner code rate</li>
+        </ul>
+      </li>
+      <li>Compare each actual value against expected defaults from CLIENT_DEFAULT_SATELLITE_TUNING_DATA</li>
+      <li>Log detailed validation results for each entry point parameter</li>
+      <li>Set overall test result based on validation outcome</li>
+=======
     <h3>4.13 S21_T15_FactoryReset</h3>
     <h4>Scope</h4>
     <p>Validates factory reset functionality using PersistentStoreManager to restore all NVRAM settings to their default values as defined in client.h CLIENT_* functions. This test ensures factory reset correctly restores default settings for Entry Point, LNB Mode, and Display Language.</p>
@@ -597,10 +639,25 @@
       <li>Validate Display Language against expected default (CLIENT_GetXtvDefaultSystemSettingsData)</li>
       <li>Report validation summary with total checks, passed, and failed counts</li>
       <li>Clean up resources in unInit() - box remains in factory default state</li>
+>>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
     </ol>
     <h4>Pass Criteria</h4>
     <div class="criteria-pass">
       <ul>
+<<<<<<< HEAD
+        <li>Factory reset completes successfully without exceptions</li>
+        <li>Number of entry points matches expected count from configuration</li>
+        <li>Default entry point index matches CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX</li>
+        <li>All validated entry point tuning parameters match CLIENT_DEFAULT_SATELLITE_TUNING_DATA values:
+          <ul>
+            <li>Frequency values match expected defaults</li>
+            <li>Symbol rate values match expected defaults</li>
+            <li>FEC inner values match expected defaults</li>
+          </ul>
+        </li>
+        <li>No critical exceptions during test execution</li>
+        <li>Resources cleaned up properly in unInit()</li>
+=======
         <li>SystemManager, PersistentStoreManager, and TimerManager initialized successfully</li>
         <li>Expected default values loaded from droid.cfg configuration</li>
         <li>Factory reset (NV_ALL_ITEM) completed without exceptions</li>
@@ -609,11 +666,27 @@
         <li>Display Language matches expected default value from CLIENT_GetXtvDefaultSystemSettingsData</li>
         <li>All three validation checks pass successfully</li>
         <li>Resources cleaned up properly</li>
+>>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
       </ul>
     </div>
     <h4>Fail Criteria</h4>
     <div class="criteria-fail">
       <ul>
+<<<<<<< HEAD
+        <li>Factory reset operation fails</li>
+        <li>Required configuration keys missing from droid.cfg</li>
+        <li>Number of entry points does not match expected count</li>
+        <li>Default entry point index does not match expected value</li>
+        <li>Any validated entry point tuning parameter does not match expected default:
+          <ul>
+            <li>Frequency mismatch</li>
+            <li>Symbol rate mismatch</li>
+            <li>FEC inner mismatch</li>
+          </ul>
+        </li>
+        <li>Critical exceptions during initialization or execution</li>
+        <li>Resources not released properly</li>
+=======
         <li>Manager initialization fails (SystemManager, PersistentStoreManager, or TimerManager)</li>
         <li>Configuration loading fails or required default values are missing</li>
         <li>Factory reset operation throws PersistentStoreException</li>
@@ -622,6 +695,7 @@
         <li>Display Language does not match expected default value</li>
         <li>Any validation check fails</li>
         <li>Critical exceptions during test execution</li>
+>>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
       </ul>
     </div>
   </div>

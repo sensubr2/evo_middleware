@@ -268,9 +268,25 @@
     <copy file="${src}/../TestApp.java" tofile="${src}/TestApp.java"/>
   </target>
 
+  <!-- Rename EP_FACTORY_RESET_DEFAULTS section containing TARGET name -->
+  <target name="rename-ep-config">
+    <property name="config.dir" location="${build}/../config/${CUSTOMER}" />
+    
+    <!-- Check for common_v directory first, then fall back to common -->
+    <condition property="droid.cfg.path" value="${config.dir}/common_v/droid.cfg">
+      <available file="${config.dir}/common_v/droid.cfg" />
+    </condition>
+    <property name="droid.cfg.path" location="${config.dir}/common/droid.cfg" />
+    
+    <!-- Rename section containing target name to EP_FACTORY_RESET_DEFAULTS -->
+    <replaceregexp file="${droid.cfg.path}" 
+                   match="\[EP_FACTORY_RESET_DEFAULTS[^\]]*${buildenvironment.TARGET}[^\]]*\]" 
+                   replace="[EP_FACTORY_RESET_DEFAULTS]" />
+  </target>
+
   <!-- Main build target: compiles, packages, and prepares output -->
   <target name="build"
-    depends="clean, generate-run-links, init, copyTestApp, preprocess">
+    depends="clean, generate-run-links, init, copyTestApp, preprocess, rename-ep-config">
 
     <!-- Compile Java sources, including testcases and always-needed files -->
   <!-- Compile from the preprocessed copy so original sources are not modified by preprocessing -->

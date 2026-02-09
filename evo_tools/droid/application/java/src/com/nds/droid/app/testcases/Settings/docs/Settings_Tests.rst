@@ -9,7 +9,7 @@ Settings Test Cases
 1. Overview
 ===========
 
-This document describes the Evo Platform L3 Settings module test cases with structured details for scope, use cases, steps, and criteria. It covers Picture Settings, Language Setting, Preferred Audio Language, Banner Settings, Reminder PopUp Settings, HDPort Settings, and Audio Control Settings.
+This document describes the Evo Platform L3 Settings module test cases with structured details for scope, use cases, steps, and criteria. It covers Picture Settings, Language Setting, Preferred Audio Language, Banner Settings, Reminder PopUp Settings, HDPort Settings, Audio Control Settings, and Entry Point Factory Reset validation.
 
 2. Test Suite Details
 ======================
@@ -29,11 +29,15 @@ Suite Configuration
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Suite Number      | 21                      |                                                                  |
 +-------------------+-------------------------+------------------------------------------------------------------+
+<<<<<<< HEAD
+| Test Components   | 13                      | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, EPOnFactoryReset |
+=======
 | Test Components   | 13                      | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, FactoryReset |
+>>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Configuration File| droid.cfg               | Contains all settings parameters                                 |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| API Coverage      | VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics |
+| API Coverage      | VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics, PersistentStoreManager, TransportStreamManager |
 +-------------------+-------------------------+------------------------------------------------------------------+
 
 3. Test Cases Summary
@@ -66,7 +70,11 @@ Suite Configuration
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 | S21_T12_IPDiagnostics                         | S21_T12_IPDiagnostics.java               | Validates IP diagnostics APIs for network information retrieval. |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
+<<<<<<< HEAD
+| S21_T16_EPOnFactoryReset                      | S21_T16_EPOnFactoryReset.java            | Validates entry point defaults after factory reset operation.  |
+=======
 | S21_T15_FactoryReset                          | S21_T15_FactoryReset.java                | Validates factory reset functionality and default settings restoration. |
+>>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
@@ -168,6 +176,10 @@ Validates factory reset functionality using PersistentStoreManager to restore al
 * Display Language does not match expected default value
 * Any validation check fails
 * Critical exceptions during test execution
+
+4.13 S21_T16_EPOnFactoryReset
+-----------------------------
+.. include:: S21_T16_EPOnFactoryReset.rst
 
 5. Pass Criteria
 ================
