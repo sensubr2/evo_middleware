@@ -47,11 +47,9 @@
           <li><a href="#tc-10">4.10 S21_T10_NetworkPreferenceSettings</a></li>
           <li><a href="#tc-11">4.11 S21_T11_IP_Settings</a></li>
           <li><a href="#tc-12">4.12 S21_T12_IPDiagnostics</a></li>
-<<<<<<< HEAD
-          <li><a href="#tc-13">4.13 S21_T16_EPOnFactoryReset</a></li>
-=======
+          <li><a href="#tc-13">4.13 S21_T17_PVRSettings</a></li>
           <li><a href="#tc-13">4.13 S21_T15_FactoryReset</a></li>
->>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
+          <li><a href="#tc-13">4.13 S21_T16_EPOnFactoryReset</a></li>
         </ul>
       </li>
     </ul>
@@ -90,12 +88,9 @@
       <tbody>
         <tr>
           <td>Test Components</td>
-          <td>13</td>
-<<<<<<< HEAD
-          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, EPOnFactoryReset</td>
-=======
-          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, FactoryReset</td>
->>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
+          <td>15</td>
+          <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl,
+              NetworkPreference, IP, IPDiagnostics, EPOnFactoryReset, PVRSettings, FactoryReset </td>
         </tr>
         <tr>
           <td>Configuration File</td>
@@ -104,7 +99,8 @@
         </tr>
         <tr>
           <td>API Coverage</td>
-          <td>VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics, PersistentStoreManager, TransportStreamManager</td>
+          <td>VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics,
+              PersistentStoreManager, TransportStreamManager PVRControl</td>
           <td>All relevant APIs for settings</td>
         </tr>
       </tbody>
@@ -133,11 +129,9 @@
       <tr><td><a href="#tc-10">S21_T10_NetworkPreferenceSettings</a></td><td>S21_T10_NetworkPreferenceSettings.java</td><td>Validates network preference settings and connectivity options.</td></tr>
       <tr><td><a href="#tc-11">S21_T11_IP_Settings</a></td><td>S21_T11_IP_Settings.java</td><td>Validates IP configuration settings and network parameters.</td></tr>
       <tr><td><a href="#tc-12">S21_T12_IPDiagnostics</a></td><td>S21_T12_IPDiagnostics.java</td><td>Validates IP diagnostics APIs for network information retrieval.</td></tr>
-<<<<<<< HEAD
       <tr><td><a href="#tc-13">S21_T16_EPOnFactoryReset</a></td><td>S21_T16_EPOnFactoryReset.java</td><td>Validates entry point defaults after factory reset operation.</td></tr>
-=======
+      <tr><td><a href="#tc-13">S21_T17_PVRSettings</a></td><td>S21_T17_PVRSettings.java</td><td>Validates PVR control settings for RB depth and guard times.</td></tr>
       <tr><td><a href="#tc-13">S21_T15_FactoryReset</a></td><td>S21_T15_FactoryReset.java</td><td>Validates factory reset functionality and default settings restoration.</td></tr>
->>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
     </tbody>
   </table>
 
@@ -587,7 +581,6 @@
   </div>
 
   <div class="test-case" id="tc-13">
-<<<<<<< HEAD
     <h3>4.13 S21_T16_EPOnFactoryReset</h3>
     <h4>Scope</h4>
     <p>Validates that entry point values are correctly reset to predefined defaults after a factory reset (NVRAM clear). The test performs a factory reset operation and validates that the resulting entry point configuration matches the expected defaults defined in CLIENT_DEFAULT_SATELLITE_TUNING_DATA from client.h.</p>
@@ -616,7 +609,60 @@
       <li>Compare each actual value against expected defaults from CLIENT_DEFAULT_SATELLITE_TUNING_DATA</li>
       <li>Log detailed validation results for each entry point parameter</li>
       <li>Set overall test result based on validation outcome</li>
-=======
+    <h3>4.13 S21_T17_PVRSettings</h3>
+    <h4>Scope</h4>
+    <p>Validates PVR (Personal Video Recorder) control settings including Review Buffer (RB) depth, Start Guard Time (SGT), and End Guard Time (EGT) using PVRControl APIs. Ensures that PVR settings can be properly configured, persisted, and retrieved from the system.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Get and validate default PVR control settings (guard times and RB duration)</li>
+      <li>Set and validate Start Guard Time (SGT) with multiple test values</li>
+      <li>Set and validate End Guard Time (EGT) with multiple test values</li>
+      <li>Set and validate Review Buffer (RB) duration with multiple test values</li>
+      <li>Verify settings persistence across system commits</li>
+      <li>Restore original PVR settings after testing</li>
+    </ul>
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize SystemManager and retrieve PVRControl instance</li>
+      <li>Read PVR settings configuration from droid.cfg (guard time test values, RB duration test values, and default expected values)</li>
+      <li>Step 1: Get current PVR settings and validate against expected defaults from configuration:
+        <ul>
+          <li>Get Start Guard Time using getRecordGuardTime(GUARD_TIME_TYPE_START)</li>
+          <li>Get End Guard Time using getRecordGuardTime(GUARD_TIME_TYPE_END)</li>
+          <li>Get RB Duration using getRBDuration()</li>
+          <li>Validate each value matches expected defaults from droid.cfg (fail immediately on mismatch)</li>
+          <li>Store original values for restoration</li>
+        </ul>
+      </li>
+      <li>Step 2: Test setting and validating guard times in loop:
+        <ul>
+          <li>For each guard time test value from configuration:</li>
+          <li>Set Start Guard Time using setRecordGuardTime(value, GUARD_TIME_TYPE_START)</li>
+          <li>Set End Guard Time using setRecordGuardTime(value, GUARD_TIME_TYPE_END)</li>
+          <li>Commit changes to persistent store using setXTVControl()</li>
+          <li>Re-read PVRControl to verify persistence</li>
+          <li>Validate both guard times match the set values (fail fast on mismatch)</li>
+        </ul>
+      </li>
+      <li>Step 3: Test setting and validating RB duration in loop:
+        <ul>
+          <li>For each RB duration test value from configuration:</li>
+          <li>Set RB Duration using setRBDuration(value, true)</li>
+          <li>Commit changes to persistent store using setXTVControl()</li>
+          <li>Re-read PVRControl to verify persistence</li>
+          <li>Validate RB duration matches the set value (fail fast on mismatch)</li>
+        </ul>
+      </li>
+      <li>Step 4: Restore original values:
+        <ul>
+          <li>Restore Start Guard Time to original value</li>
+          <li>Restore End Guard Time to original value</li>
+          <li>Restore RB Duration to original value</li>
+          <li>Commit changes to persist restoration</li>
+        </ul>
+      </li>
+      <li>Handle all PersistentStoreException and InvalidParameterException appropriately</li>
+      <li>Clean up resources in unInit()</li>
     <h3>4.13 S21_T15_FactoryReset</h3>
     <h4>Scope</h4>
     <p>Validates factory reset functionality using PersistentStoreManager to restore all NVRAM settings to their default values as defined in client.h CLIENT_* functions. This test ensures factory reset correctly restores default settings for Entry Point, LNB Mode, and Display Language.</p>
@@ -639,12 +685,10 @@
       <li>Validate Display Language against expected default (CLIENT_GetXtvDefaultSystemSettingsData)</li>
       <li>Report validation summary with total checks, passed, and failed counts</li>
       <li>Clean up resources in unInit() - box remains in factory default state</li>
->>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
     </ol>
     <h4>Pass Criteria</h4>
     <div class="criteria-pass">
       <ul>
-<<<<<<< HEAD
         <li>Factory reset completes successfully without exceptions</li>
         <li>Number of entry points matches expected count from configuration</li>
         <li>Default entry point index matches CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX</li>
@@ -657,7 +701,15 @@
         </li>
         <li>No critical exceptions during test execution</li>
         <li>Resources cleaned up properly in unInit()</li>
-=======
+        <li>SystemManager and PVRControl retrieved successfully</li>
+        <li>Configuration parameters loaded from droid.cfg successfully</li>
+        <li>Default PVR values match expected values from configuration</li>
+        <li>All Start Guard Time test values set, committed, and validated successfully</li>
+        <li>All End Guard Time test values set, committed, and validated successfully</li>
+        <li>All RB Duration test values set, committed, and validated successfully</li>
+        <li>Settings persist correctly after each commit operation</li>
+        <li>Original PVR settings restored successfully after all tests</li>
+        <li>All exceptions handled appropriately</li>
         <li>SystemManager, PersistentStoreManager, and TimerManager initialized successfully</li>
         <li>Expected default values loaded from droid.cfg configuration</li>
         <li>Factory reset (NV_ALL_ITEM) completed without exceptions</li>
@@ -666,13 +718,11 @@
         <li>Display Language matches expected default value from CLIENT_GetXtvDefaultSystemSettingsData</li>
         <li>All three validation checks pass successfully</li>
         <li>Resources cleaned up properly</li>
->>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
       </ul>
     </div>
     <h4>Fail Criteria</h4>
     <div class="criteria-fail">
       <ul>
-<<<<<<< HEAD
         <li>Factory reset operation fails</li>
         <li>Required configuration keys missing from droid.cfg</li>
         <li>Number of entry points does not match expected count</li>
@@ -686,7 +736,14 @@
         </li>
         <li>Critical exceptions during initialization or execution</li>
         <li>Resources not released properly</li>
-=======
+        <li>SystemManager or PVRControl initialization fails</li>
+        <li>Configuration parameters missing from droid.cfg</li>
+        <li>Default PVR values do not match expected values from configuration</li>
+        <li>Any guard time or RB duration set operation fails</li>
+        <li>Values do not persist correctly after commit</li>
+        <li>Read-back values do not match set values</li>
+        <li>PersistentStoreException or InvalidParameterException occurs</li>
+        <li>Original settings restoration fails</li>
         <li>Manager initialization fails (SystemManager, PersistentStoreManager, or TimerManager)</li>
         <li>Configuration loading fails or required default values are missing</li>
         <li>Factory reset operation throws PersistentStoreException</li>
@@ -695,7 +752,6 @@
         <li>Display Language does not match expected default value</li>
         <li>Any validation check fails</li>
         <li>Critical exceptions during test execution</li>
->>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
       </ul>
     </div>
   </div>

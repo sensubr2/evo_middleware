@@ -43,6 +43,9 @@ filter_xml_testcases() {
                         if [ "$cond2" = "IP_SUITE_ENABLE" ]; then
                             cond_value="$IP_SUITE_ENABLE"
                         fi
+                        if [ "$cond2" = "PVR_TARGETS" ]; then
+                            cond_value="$PVR_TARGETS"
+                        fi
                         if [ "$cond_value" != "true" ]; then
                             include_testcase=false
                         fi
@@ -205,9 +208,9 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$STANDBY_SUITE_ENABLE"
                 elif [ "$cond2" = "FEATURE_HD_OSD_ON" ]; then
                     cond_value="$FEATURE_HD_OSD_ON"
-		elif [ "$cond2" = "TATAPLAY_TARGET" ]; then
+                elif [ "$cond2" = "TATAPLAY_TARGET" ]; then
                     cond_value="$TATAPLAY_TARGET"
-		elif [ "$cond2" = "HEVC_ON" ]; then
+                elif [ "$cond2" = "HEVC_ON" ]; then
                     cond_value="$HEVC_ON"
                 fi
                 if [ "$cond_value" != "true" ]; then

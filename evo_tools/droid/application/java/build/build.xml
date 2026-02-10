@@ -170,6 +170,17 @@
       </or>
     </condition>
 
+    <condition property="PVR_TARGETS">
+      <or>
+      <equals arg1="${buildenvironment.TARGET}" arg2="tsppb2" casesensitive="false" trim="true" />
+      <equals arg1="${buildenvironment.TARGET}" arg2="tsppb2_v" casesensitive="false" trim="true" />
+      <equals arg1="${buildenvironment.TARGET}" arg2="tsppb1" casesensitive="false" trim="true" />
+      <equals arg1="${buildenvironment.TARGET}" arg2="tsppb1_v" casesensitive="false" trim="true" />
+      <equals arg1="${buildenvironment.TARGET}" arg2="biphb1_v" casesensitive="false" trim="true" />
+      <equals arg1="${buildenvironment.TARGET}" arg2="biphb1" casesensitive="false" trim="true" />
+      </or>
+    </condition>
+
     <!-- Enable suite only for hardware platforms and not for vSTB -->
     <condition property="STANDBY_SUITE_ENABLE">
       <or>
@@ -258,6 +269,7 @@
     <env key="BEIN_TARGET" value="${BEIN_TARGET}" />
     <env key="FEATURE_GENERIC_QR_CODE_SUPPORT" value="${buildenvironment.JAVA_FEATURE_GENERIC_QR_CODE_SUPPORT}" />
     <env key="IP_SUITE_ENABLE" value="${IP_SUITE_ENABLE}" />
+    <env key="PVR_TARGETS" value="${PVR_TARGETS}" />
 
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>

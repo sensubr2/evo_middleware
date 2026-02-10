@@ -29,15 +29,11 @@ Suite Configuration
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Suite Number      | 21                      |                                                                  |
 +-------------------+-------------------------+------------------------------------------------------------------+
-<<<<<<< HEAD
-| Test Components   | 13                      | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, EPOnFactoryReset |
-=======
-| Test Components   | 13                      | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, FactoryReset |
->>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
+| Test Components   | 15                      | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, EPOnFactoryReset PVRSettings FactoryReset |
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Configuration File| droid.cfg               | Contains all settings parameters                                 |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| API Coverage      | VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics, PersistentStoreManager, TransportStreamManager |
+| API Coverage      | VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics, PersistentStoreManager, TransportStreamManager, PVRControl |
 +-------------------+-------------------------+------------------------------------------------------------------+
 
 3. Test Cases Summary
@@ -70,11 +66,11 @@ Suite Configuration
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 | S21_T12_IPDiagnostics                         | S21_T12_IPDiagnostics.java               | Validates IP diagnostics APIs for network information retrieval. |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
-<<<<<<< HEAD
-| S21_T16_EPOnFactoryReset                      | S21_T16_EPOnFactoryReset.java            | Validates entry point defaults after factory reset operation.  |
-=======
+| S21_T17_PVRSettings                           | S21_T17_PVRSettings.java                 | Validates PVR control settings for RB depth and guard times. |
++-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 | S21_T15_FactoryReset                          | S21_T15_FactoryReset.java                | Validates factory reset functionality and default settings restoration. |
->>>>>>> fdcbed7d7670562c68a2d8de3cff380f3eef2618
++-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
+| S21_T16_EPOnFactoryReset                      | S21_T16_EPOnFactoryReset.java            | Validates entry point defaults after factory reset operation.  |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
@@ -180,6 +176,85 @@ Validates factory reset functionality using PersistentStoreManager to restore al
 4.13 S21_T16_EPOnFactoryReset
 -----------------------------
 .. include:: S21_T16_EPOnFactoryReset.rst
+4.13 S21_T17_PVRSettings
+------------------------
+
+**Scope**
+
+Validates PVR (Personal Video Recorder) control settings including Review Buffer (RB) depth, Start Guard Time (SGT), and End Guard Time (EGT) using PVRControl APIs. Ensures that PVR settings can be properly configured, persisted, and retrieved from the system.
+
+**Test Use Cases**
+
+* Get and validate default PVR control settings (guard times and RB duration)
+* Set and validate Start Guard Time (SGT) with multiple test values
+* Set and validate End Guard Time (EGT) with multiple test values
+* Set and validate Review Buffer (RB) duration with multiple test values
+* Verify settings persistence across system commits
+* Restore original PVR settings after testing
+
+**Test Steps**
+
+1. Initialize SystemManager and retrieve PVRControl instance
+2. Read PVR settings configuration from droid.cfg (guard time test values, RB duration test values, and default expected values)
+3. Step 1: Get current PVR settings and validate against expected defaults from configuration:
+   
+   * Get Start Guard Time using getRecordGuardTime(GUARD_TIME_TYPE_START)
+   * Get End Guard Time using getRecordGuardTime(GUARD_TIME_TYPE_END)
+   * Get RB Duration using getRBDuration()
+   * Validate each value matches expected defaults from droid.cfg (fail immediately on mismatch)
+   * Store original values for restoration
+
+4. Step 2: Test setting and validating guard times in loop:
+   
+   * For each guard time test value from configuration:
+   * Set Start Guard Time using setRecordGuardTime(value, GUARD_TIME_TYPE_START)
+   * Set End Guard Time using setRecordGuardTime(value, GUARD_TIME_TYPE_END)
+   * Commit changes to persistent store using setXTVControl()
+   * Re-read PVRControl to verify persistence
+   * Validate both guard times match the set values (fail fast on mismatch)
+
+5. Step 3: Test setting and validating RB duration in loop:
+   
+   * For each RB duration test value from configuration:
+   * Set RB Duration using setRBDuration(value, true)
+   * Commit changes to persistent store using setXTVControl()
+   * Re-read PVRControl to verify persistence
+   * Validate RB duration matches the set value (fail fast on mismatch)
+
+6. Step 4: Restore original values:
+   
+   * Restore Start Guard Time to original value
+   * Restore End Guard Time to original value
+   * Restore RB Duration to original value
+   * Commit changes to persist restoration
+
+7. Handle all PersistentStoreException and InvalidParameterException appropriately
+8. Clean up resources in unInit()
+
+**Pass Criteria**
+
+* SystemManager and PVRControl retrieved successfully
+* Configuration parameters loaded from droid.cfg successfully
+* Default PVR values match expected values from configuration
+* All Start Guard Time test values set, committed, and validated successfully
+* All End Guard Time test values set, committed, and validated successfully
+* All RB Duration test values set, committed, and validated successfully
+* Settings persist correctly after each commit operation
+* Original PVR settings restored successfully after all tests
+* All exceptions handled appropriately
+* Resources cleaned up properly
+
+**Fail Criteria**
+
+* SystemManager or PVRControl initialization fails
+* Configuration parameters missing from droid.cfg
+* Default PVR values do not match expected values from configuration
+* Any guard time or RB duration set operation fails
+* Values do not persist correctly after commit
+* Read-back values do not match set values
+* PersistentStoreException or InvalidParameterException occurs
+* Original settings restoration fails
+* Critical exceptions during test execution
 
 5. Pass Criteria
 ================
