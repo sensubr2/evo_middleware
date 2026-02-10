@@ -164,16 +164,16 @@ sslSharedLib:
 	-@echo "+++++++++ Notification Service MAKE FILE Compiling SSL++++++++++++++"
 	# @$(COMMANDS_CP) -vf $(VOB_ROOT)/MHC_SSL/openssl/crypto/obj_mac.num $(VOB_ROOT)/MHC_SSL/openssl/crypto/objects
 	# @chmod 777 $(VOB_ROOT)/MHC_SSL/openssl/crypto/objects/obj_mac.num
-	$(NDS_MAKE) build_libs CC=$(strip $(LOCAL_PLATFORM_CC)) -C $(VOB_ROOT)/MHC_SSL/openssl
+	$(NDS_MAKE) build_libs CC=$(strip $(LOCAL_PLATFORM_CC)) -C $(VOB_ROOT)/$(LIBRARIES_SRCDIR_MHC_SSL)/openssl
 
 $(warning " LIB PATH1 :: = $(COMPONENT_SHARED_LIBRARIES)")
-SSL_LIBS:=$(VOB_ROOT)/MHC_SSL/openssl
+SSL_LIBS:=$(VOB_ROOT)/$(LIBRARIES_SRCDIR_MHC_SSL)/openssl
 COMPONENT_SHARED_LIBRARIES += $(SSL_LIBS)/libcrypto.so
 COMPONENT_SHARED_LIBRARIES += $(SSL_LIBS)/libssl.so
 $(warning " LIB PATH2 :: = $(COMPONENT_SHARED_LIBRARIES)")
 else
 $(warning " PREBUILT LIB PATH1 :: = $(COMPONENT_SHARED_LIBRARIES)")
-SSL_LIBS:=$(VOB_ROOT)/MHC_SSL/libs/$(SSL_VERSION)/out/$(NDS_PLATFORM)
+SSL_LIBS:=$(VOB_ROOT)/$(LIBRARIES_SRCDIR_MHC_SSL)/libs/$(SSL_VERSION)/out/$(NDS_PLATFORM)
 COMPONENT_SHARED_LIBRARIES += $(SSL_LIBS)/libcrypto.so
 COMPONENT_SHARED_LIBRARIES += $(SSL_LIBS)/libssl.so
 $(warning " PREBUILT LIB PATH2 :: = $(COMPONENT_SHARED_LIBRARIES)")
