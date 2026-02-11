@@ -107,6 +107,41 @@ For each component API function, create test cases covering:
   - Doxygen-style documentation headers
   - Critical PR review learnings
 
+#### 1.3.1 MANDATORY Mock and Assertion Rules
+
+**These rules are CRITICAL and NON-NEGOTIABLE based on PR #1492 learnings:**
+
+**Mock Expectations (EXPECT_CALL):**
+- ✅ **ALWAYS** use `.Times(n)` with exact call counts based on actual component behavior
+- ❌ **NEVER** use `testing::AnyNumber()` - this defeats the purpose of integration testing
+- ❌ **NEVER** use `testing::AtLeast(n)` - tests must verify exact integration behavior
+- ⚠️ Analyze the actual component code paths to determine exact mock call counts
+- ⚠️ Account for component initialization state (e.g., tests after NVRAM_NvRamInit may have different call patterns)
+
+**Test Assertions (EXPECT_EQ, EXPECT_NE):**
+- ✅ **ALWAYS** use `EXPECT_EQ(result, SPECIFIC_VALUE)` with a single expected value
+- ❌ **NEVER** use multiple values with OR conditions (e.g., `EXPECT_EQ(result, OK || ERROR)`)
+- ❌ **NEVER** use `EXPECT_NE` unless specifically testing for inequality
+- ✅ Use proper status macros instead of magic numbers (e.g., `OK`, `ERROR`, `NSTATUS_ERROR_CSUM`)
+- ✅ Each test should have ONE specific expected outcome based on the test scenario
+
+**Rationale:**
+L2 tests validate component integration paths. Using imprecise mock expectations or assertions masks integration issues and defeats the purpose of component-level testing. Exact expectations ensure tests accurately reflect real component behavior.
+
+**Example - WRONG:**
+```cpp
+EXPECT_CALL(mock, APIReadNVRAM(_, _, _))
+    .Times(testing::AnyNumber());  // ❌ Wrong - too permissive
+EXPECT_EQ(result, 0 || 3);         // ❌ Wrong - ambiguous expectation
+```
+
+**Example - CORRECT:**
+```cpp
+EXPECT_CALL(mock, APIReadNVRAM(_, _, _))
+    .Times(1);                      // ✅ Correct - exact count
+EXPECT_EQ(result, OK);              // ✅ Correct - specific value
+```
+
 ### 1.4 Build Configuration
 
 **For build configuration details, mocking strategy, and component-specific considerations, see:**
@@ -116,6 +151,45 @@ For each component API function, create test cases covering:
   - Mocking strategy (what to mock vs what to compile as real code)
   - Component-specific considerations (NVRAM initialization, header dependencies)
   - Common build issues and solutions
+
+#### 1.4.1 Build and Test Execution (PR #1492 Requirement)
+
+**MANDATORY**: Build and execute all test cases following the workflow defined in `.github/workflows/L2.yml`:
+
+**Build and Test Process:**
+1. **Follow the "COMMON BUILD AND TEST STEP" section** in L2.yml file
+2. **Prevent CI timeout during long compilations** by:
+   - Starting a background process that prints a message every 20 seconds
+   - This keepalive process prevents workflow timeout during lengthy builds
+   - Reference: Lines 126-140 in `.github/workflows/L2.yml`
+3. **Build with verbose output** to capture detailed compilation information
+4. **Execute tests** and verify all pass successfully
+5. **Fix any build or run failures** before finalizing the PR
+
+**Example keepalive pattern from L2.yml:**
+```bash
+# Start a background process that prints a message every 20 seconds
+(
+  while true; do
+    sleep 20
+    echo "⏳ Build in progress... ($(date '+%H:%M:%S'))"
+  done
+) &
+KEEPALIVE_PID=$!
+
+# Build with verbose output
+cmake --build "${BUILD_DIR}" -- VERBOSE=1
+BUILD_STATUS=$?
+
+# Stop the keepalive process
+kill $KEEPALIVE_PID 2>/dev/null || true
+```
+
+**Critical Requirements:**
+- All tests must build successfully without errors
+- All tests must execute and pass
+- Any build or runtime failures must be investigated and resolved
+- Follow the exact build process defined in L2.yml for consistency
 
 ## 2. L2 Documentation Generation
 
@@ -191,8 +265,12 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 - Missing integration paths documentation
 - Using ON_CALL in SetUp() instead of EXPECT_CALL in each test
 - Wrong test naming (missing positive_/negative_ prefix)
-- Using EXPECT_NE or multiple OR conditions instead of EXPECT_EQ with specific values
+- **CRITICAL**: Using `testing::AnyNumber()` or `testing::AtLeast()` instead of exact `.Times(n)` (PR #1492)
+- **CRITICAL**: Using multiple values with OR in assertions instead of single `EXPECT_EQ` with specific value (PR #1492)
+- Using EXPECT_NE without clear justification instead of EXPECT_EQ with expected value
 - Comparing test results against each other instead of against expected values
+- Not analyzing actual component behavior to determine exact mock call counts
+- Magic numbers instead of proper status macros (use OK, ERROR, NSTATUS_ERROR_CSUM, etc.)
 
 **Documentation:** 
 - Count mismatches (test count doesn't match actual TEST_F count)
@@ -238,7 +316,15 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 
 **Test Best Practices:**
 - Use `positive_` / `negative_` prefixes in test names
+- **MANDATORY**: Use exact `.Times(n)` on ALL EXPECT_CALL statements
+  - ❌ NEVER: `testing::AnyNumber()` or `testing::AtLeast()`
+  - ✅ ALWAYS: Exact count based on component behavior analysis
+- **MANDATORY**: Use `EXPECT_EQ(result, SPECIFIC_VALUE)` with single expected values
+  - ❌ NEVER: Multiple values with OR conditions
+  - ✅ ALWAYS: One specific expected value per test
 - Use EXPECT_CALL in each test (not ON_CALL in SetUp)
-- Use EXPECT_EQ with specific expected values (not EXPECT_NE or OR conditions)
 - Compare against expected values, not against other test results
 - Add numbered comment blocks for each test case
+- Analyze actual component code to determine exact mock call counts
+- Use proper status macros instead of magic numbers (OK, ERROR, NSTATUS_ERROR_CSUM, etc.)
+- Account for component initialization dependencies when determining call patterns
