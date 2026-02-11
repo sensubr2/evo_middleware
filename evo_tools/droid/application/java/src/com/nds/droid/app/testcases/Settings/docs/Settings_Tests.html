@@ -47,9 +47,11 @@
           <li><a href="#tc-10">4.10 S21_T10_NetworkPreferenceSettings</a></li>
           <li><a href="#tc-11">4.11 S21_T11_IP_Settings</a></li>
           <li><a href="#tc-12">4.12 S21_T12_IPDiagnostics</a></li>
-          <li><a href="#tc-13">4.13 S21_T17_PVRSettings</a></li>
+          <li><a href="#tc-13">4.13 S21_T13_SetTimeSettings</a></li>
+          <li><a href="#tc-14">4.14 S21_T14_ClearLockSettings</a></li>
           <li><a href="#tc-13">4.13 S21_T15_FactoryReset</a></li>
           <li><a href="#tc-13">4.13 S21_T16_EPOnFactoryReset</a></li>
+          <li><a href="#tc-13">4.13 S21_T17_PVRSettings</a></li>
         </ul>
       </li>
     </ul>
@@ -88,9 +90,9 @@
       <tbody>
         <tr>
           <td>Test Components</td>
-          <td>15</td>
+          <td>17</td>
           <td>Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl,
-              NetworkPreference, IP, IPDiagnostics, EPOnFactoryReset, PVRSettings, FactoryReset </td>
+              NetworkPreference, IP, IPDiagnostics, SetTime, ClearLock, EPOnFactoryReset, PVRSettings, FactoryReset </td>
         </tr>
         <tr>
           <td>Configuration File</td>
@@ -100,7 +102,7 @@
         <tr>
           <td>API Coverage</td>
           <td>VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics,
-              PersistentStoreManager, TransportStreamManager PVRControl</td>
+              VideoGuardControl, TimeBasedBlockConfig, PersistentStoreManager, TransportStreamManager PVRControl</td>
           <td>All relevant APIs for settings</td>
         </tr>
       </tbody>
@@ -129,9 +131,11 @@
       <tr><td><a href="#tc-10">S21_T10_NetworkPreferenceSettings</a></td><td>S21_T10_NetworkPreferenceSettings.java</td><td>Validates network preference settings and connectivity options.</td></tr>
       <tr><td><a href="#tc-11">S21_T11_IP_Settings</a></td><td>S21_T11_IP_Settings.java</td><td>Validates IP configuration settings and network parameters.</td></tr>
       <tr><td><a href="#tc-12">S21_T12_IPDiagnostics</a></td><td>S21_T12_IPDiagnostics.java</td><td>Validates IP diagnostics APIs for network information retrieval.</td></tr>
+      <tr><td><a href="#tc-13">S21_T13_SetTimeSettings</a></td><td>S21_T13_SetTimeSettings.java</td><td>Validates time-based block settings using TimeBasedBlockConfig APIs.</td></tr>
+      <tr><td><a href="#tc-14">S21_T14_ClearLockSettings</a></td><td>S21_T14_ClearLockSettings.java</td><td>Validates clear lock settings and block mode configuration.</td></tr>
+      <tr><td><a href="#tc-13">S21_T15_FactoryReset</a></td><td>S21_T15_FactoryReset.java</td><td>Validates factory reset functionality and default settings restoration.</td></tr>
       <tr><td><a href="#tc-13">S21_T16_EPOnFactoryReset</a></td><td>S21_T16_EPOnFactoryReset.java</td><td>Validates entry point defaults after factory reset operation.</td></tr>
       <tr><td><a href="#tc-13">S21_T17_PVRSettings</a></td><td>S21_T17_PVRSettings.java</td><td>Validates PVR control settings for RB depth and guard times.</td></tr>
-      <tr><td><a href="#tc-13">S21_T15_FactoryReset</a></td><td>S21_T15_FactoryReset.java</td><td>Validates factory reset functionality and default settings restoration.</td></tr>
     </tbody>
   </table>
 
@@ -664,27 +668,101 @@
       <li>Handle all PersistentStoreException and InvalidParameterException appropriately</li>
       <li>Clean up resources in unInit()</li>
     <h3>4.13 S21_T15_FactoryReset</h3>
+    <h3>4.13 S21_T13_SetTimeSettings</h3>
     <h4>Scope</h4>
-    <p>Validates factory reset functionality using PersistentStoreManager to restore all NVRAM settings to their default values as defined in client.h CLIENT_* functions. This test ensures factory reset correctly restores default settings for Entry Point, LNB Mode, and Display Language.</p>
+    <p>Validates time-based block settings using TimeBasedBlockConfig APIs for configuring start time, end time, recurrence mode, and repeat days for time-based content blocking functionality.</p>
     <h4>Test Use Cases</h4>
     <ul>
-      <li>Perform factory reset using NV_ALL_ITEM parameter</li>
-      <li>Validate Entry Point default value (CLIENT_GetEntryPoint)</li>
-      <li>Validate LNB Mode default value (CLIENT_GetLnbMode)</li>
-      <li>Validate Display Language default value (CLIENT_GetXtvDefaultSystemSettingsData)</li>
+      <li>Get and validate default time-based block settings</li>
+      <li>Set and verify start time (seconds from midnight)</li>
+      <li>Set and verify end time (seconds from midnight)</li>
+      <li>Set and verify recurrence mode (REPEAT or ONCE)</li>
+      <li>Set and verify repeat days (bitmask for days of week)</li>
+      <li>Persist settings using SystemManager</li>
+      <li>Restore original settings after test</li>
     </ul>
     <h4>Test Steps</h4>
     <ol>
-      <li>Initialize SystemManager, PersistentStoreManager, and TimerManager</li>
-      <li>Load expected default values from droid.cfg [FACTORY_RESET_DEFAULTS] section</li>
-      <li>Perform factory reset using PersistentStoreManager.resetSettings(NV_ALL_ITEM)</li>
-      <li>Call SystemManager.setupDone(true) to complete reset process</li>
-      <li>Wait for post-reset delay (configurable, default 1000ms)</li>
-      <li>Validate Entry Point against expected default (CLIENT_GetEntryPoint)</li>
-      <li>Validate LNB Mode against expected default (CLIENT_GetLnbMode)</li>
-      <li>Validate Display Language against expected default (CLIENT_GetXtvDefaultSystemSettingsData)</li>
-      <li>Report validation summary with total checks, passed, and failed counts</li>
-      <li>Clean up resources in unInit() - box remains in factory default state</li>
+      <li>Initialize VideoGuardControl and retrieve TimeBasedBlockConfig instance</li>
+      <li>Read test configuration parameters from droid.cfg:
+        <ul>
+          <li>SET_TIME_START_TIME (seconds from midnight)</li>
+          <li>SET_TIME_END_TIME (seconds from midnight)</li>
+          <li>SET_TIME_RECURRENCE_MODE (0=REPEAT, 1=ONCE)</li>
+          <li>SET_TIME_REPEAT_DAYS (bitmask: SUN=0x01, MON=0x02, TUE=0x04, WED=0x08, THU=0x10, FRI=0x20, SAT=0x40)</li>
+        </ul>
+      </li>
+      <li>Get and store original time settings (start time, end time, recurrence mode, repeat days)</li>
+      <li>Validate default values in Set Time screen</li>
+      <li>Set start time using setStartTime() API and validate</li>
+      <li>Set end time using setEndTime() API and validate</li>
+      <li>Set recurrence mode using setRecurrenceMode() API and validate</li>
+      <li>Set repeat days using setRepeatDays() API and validate</li>
+      <li>Persist all settings using SystemManager.setVideoGuardControl()</li>
+      <li>Verify all settings from same TimeBasedBlockConfig instance</li>
+      <li>Restore original time settings</li>
+      <li>Clean up resources in unInit()</li>
+    </ol>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>VideoGuardControl and TimeBasedBlockConfig retrieved successfully</li>
+        <li>All test configuration parameters loaded from droid.cfg</li>
+        <li>Original time settings retrieved and stored successfully</li>
+        <li>All time settings (start time, end time, recurrence mode, repeat days) set and validated successfully</li>
+        <li>Settings persisted correctly via SystemManager</li>
+        <li>Original settings restored successfully after test</li>
+        <li>No exceptions or errors during test execution</li>
+        <li>Resources cleaned up properly</li>
+      </ul>
+    </div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>VideoGuardControl or TimeBasedBlockConfig initialization fails</li>
+        <li>Configuration parameters missing or invalid in droid.cfg</li>
+        <li>Any time setting fails to apply or validate</li>
+        <li>Settings persistence fails via SystemManager</li>
+        <li>Original settings not restored correctly</li>
+        <li>API calls throw unexpected exceptions</li>
+        <li>Resources not released properly</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-14">
+    <h3>4.14 S21_T14_ClearLockSettings</h3>
+    <h4>Scope</h4>
+    <p>Validates clear lock settings functionality using TimeBasedBlockConfig APIs for managing block mode configuration (SERVICE_LOCK vs MASTER_LOCK) and enabled status of time-based content blocking.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Get current block mode (SERVICE_LOCK or MASTER_LOCK)</li>
+      <li>Get and set enabled status for time-based blocking</li>
+      <li>Set and validate block mode changes</li>
+      <li>Toggle between SERVICE_LOCK and MASTER_LOCK modes</li>
+      <li>Persist settings using SystemManager</li>
+      <li>Restore original settings after test</li>
+    </ul>
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize VideoGuardControl and retrieve TimeBasedBlockConfig instance</li>
+      <li>Read test configuration from droid.cfg (optional):
+        <ul>
+          <li>SET_BLOCK_MODE (1=SERVICE_LOCK, 2=MASTER_LOCK)</li>
+          <li>If not configured, use toggle logic based on current mode</li>
+        </ul>
+      </li>
+      <li>Get and log current block mode using getBlockMode() API</li>
+      <li>Store original block mode and enabled status</li>
+      <li>Check enabled status using isEnabled() API</li>
+      <li>If not enabled, enable using enable(true) API and validate</li>
+      <li>Persist enabled status via SystemManager.setVideoGuardControl()</li>
+      <li>Set new block mode using setBlockMode() API</li>
+      <li>Persist block mode changes via SystemManager</li>
+      <li>Verify block mode from same TimeBasedBlockConfig instance</li>
+      <li>Restore original block mode and enabled status</li>
+      <li>Verify restoration of original settings</li>
+      <li>Clean up resources in unInit()</li>
     </ol>
     <h4>Pass Criteria</h4>
     <div class="criteria-pass">
@@ -717,6 +795,14 @@
         <li>LNB Mode matches expected default value from CLIENT_GetLnbMode</li>
         <li>Display Language matches expected default value from CLIENT_GetXtvDefaultSystemSettingsData</li>
         <li>All three validation checks pass successfully</li>
+        <li>VideoGuardControl and TimeBasedBlockConfig retrieved successfully</li>
+        <li>Current block mode retrieved successfully</li>
+        <li>Enabled status checked and set correctly (if needed)</li>
+        <li>Block mode set and validated successfully</li>
+        <li>All settings persisted correctly via SystemManager</li>
+        <li>Original settings restored and verified successfully</li>
+        <li>Block mode values are valid (1=SERVICE_LOCK or 2=MASTER_LOCK)</li>
+        <li>No exceptions or errors during test execution</li>
         <li>Resources cleaned up properly</li>
       </ul>
     </div>
@@ -744,6 +830,15 @@
         <li>Read-back values do not match set values</li>
         <li>PersistentStoreException or InvalidParameterException occurs</li>
         <li>Original settings restoration fails</li>
+        <li>VideoGuardControl or TimeBasedBlockConfig initialization fails</li>
+        <li>Invalid block mode value from configuration (must be 1 or 2)</li>
+        <li>Block mode setting fails to apply or validate</li>
+        <li>Enabled status setting fails to apply or validate</li>
+        <li>Settings persistence fails via SystemManager</li>
+        <li>Original settings not restored correctly</li>
+        <li>Block mode mismatch after setting</li>
+        <li>API calls throw unexpected exceptions</li>
+        <li>Resources not released properly</li>
         <li>Manager initialization fails (SystemManager, PersistentStoreManager, or TimerManager)</li>
         <li>Configuration loading fails or required default values are missing</li>
         <li>Factory reset operation throws PersistentStoreException</li>

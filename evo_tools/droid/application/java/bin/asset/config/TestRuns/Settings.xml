@@ -13,8 +13,11 @@
                 <testcase name="S21_T10_NetworkPreferenceSettings" enable="true"  desc=" Network Preference Settings scenarioes" if="IP_SUITE_ENABLE" />
                 <testcase name="S21_T11_IP_Settings" enable="true"  desc=" IP Settings scenarioes" if="IP_SUITE_ENABLE" />
                 <testcase name="S21_T12_IPDiagnostics" enable="true"  desc=" IP Diagnostics scenarioes" if="IP_SUITE_ENABLE" />
+                <testcase name="S21_T13_SetTimeSettings" enable="true" if="FEATURE_TIME_BASED_BLOCK" desc=" Set Time Settings scenarioes" />
+                <testcase name="S21_T14_ClearLockSettings" enable="true" if="FEATURE_TIME_BASED_BLOCK" desc=" Clear Time Settings scenarioes" />
                 <testcase name="S21_T15_FactoryReset" enable="true"  desc=" Factory Reset validation test" />
                 <testcase name="S21_T16_EPOnFactoryReset" enable="true"  desc=" Entry Points Factory Reset validation test" />
                 <testcase name="S21_T17_PVRSettings" enable="true" if="PVR_TARGETS" desc=" PVR Settings scenarioes" />
        </suite>
 </project>
+

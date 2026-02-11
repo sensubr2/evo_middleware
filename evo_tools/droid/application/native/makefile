@@ -434,6 +434,12 @@ else
 	export JAVA_FEATURE_GENERIC_QR_CODE_SUPPORT:=off
 endif
 
+ifeq ($(FEATURE_TIME_BASED_BLOCK), used)
+	export JAVA_FEATURE_TIME_BASED_BLOCK:=on
+else
+	export JAVA_FEATURE_TIME_BASED_BLOCK:=off
+endif
+
 # Set FEATURE_SD_PORT_SUPPORT based on TARGET
 # When used: code between markers is INCLUDED (has SD/composite ports)
 # When unused: code between markers is EXCLUDED (HD ports only, no SD/composite)
@@ -482,6 +488,12 @@ else
 	DROID_FEATURE_DEFINES += FEATURE_SD_PORT_SUPPORT:=unused
 endif
 
+ifeq ($(FEATURE_TIME_BASED_BLOCK), used)
+	DROID_FEATURE_DEFINES += FEATURE_TIME_BASED_BLOCK:=used
+else
+	DROID_FEATURE_DEFINES += FEATURE_TIME_BASED_BLOCK:=unused
+endif
+
 export DROID_FEATURE_DEFINES
 
 # Export build environment variables for Ant build.xml
@@ -501,4 +513,5 @@ include $(NDS_ROOT)/library.mk
 ###################
 # End of makefile #
 ###################
+
 

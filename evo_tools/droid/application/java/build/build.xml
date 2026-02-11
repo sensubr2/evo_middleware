@@ -270,6 +270,7 @@
     <env key="FEATURE_GENERIC_QR_CODE_SUPPORT" value="${buildenvironment.JAVA_FEATURE_GENERIC_QR_CODE_SUPPORT}" />
     <env key="IP_SUITE_ENABLE" value="${IP_SUITE_ENABLE}" />
     <env key="PVR_TARGETS" value="${PVR_TARGETS}" />
+    <env key="FEATURE_TIME_BASED_BLOCK" value="${buildenvironment.JAVA_FEATURE_TIME_BASED_BLOCK}" />
 
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>

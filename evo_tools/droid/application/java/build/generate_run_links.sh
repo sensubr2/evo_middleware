@@ -46,6 +46,10 @@ filter_xml_testcases() {
                         if [ "$cond2" = "PVR_TARGETS" ]; then
                             cond_value="$PVR_TARGETS"
                         fi
+                        if [ "$cond2" = "FEATURE_TIME_BASED_BLOCK" ]; then
+                            cond_value="$FEATURE_TIME_BASED_BLOCK"
+                        fi
+
                         if [ "$cond_value" != "true" ]; then
                             include_testcase=false
                         fi
@@ -150,6 +154,11 @@ else
     HEVC_ON=false
 fi
 
+if [[ "${FEATURE_TIME_BASED_BLOCK,,}" == "on" ]]; then
+    FEATURE_TIME_BASED_BLOCK=true
+else
+    FEATURE_TIME_BASED_BLOCK=false
+fi
 # Apply conditional filtering to test case XML files
 # This will filter individual testcases based on their if conditions
 # NOTE: Must be called AFTER HEVC_ON and other variables are initialized

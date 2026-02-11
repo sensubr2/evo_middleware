@@ -29,11 +29,11 @@ Suite Configuration
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Suite Number      | 21                      |                                                                  |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| Test Components   | 15                      | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, EPOnFactoryReset PVRSettings FactoryReset |
+| Test Components   | 17                      | Picture, Language, Audio, Banner, Reminder, HDPort, AudioControl, ScreenSaver, ParentalControl, NetworkPreference, IP, IPDiagnostics, SetTime, ClearLock, EPOnFactoryReset, PVRSettings, FactoryReset |
 +-------------------+-------------------------+------------------------------------------------------------------+
 | Configuration File| droid.cfg               | Contains all settings parameters                                 |
 +-------------------+-------------------------+------------------------------------------------------------------+
-| API Coverage      | VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics, PersistentStoreManager, TransportStreamManager, PVRControl |
+| API Coverage      | VideoControl, DisplayControl, AudioControl, HDPort, ServiceSelector, IPManager, IPDiagnostics, PersistentStoreManager, TimeBasedBlockConfig, TransportStreamManager, PVRControl |
 +-------------------+-------------------------+------------------------------------------------------------------+
 
 3. Test Cases Summary
@@ -69,6 +69,9 @@ Suite Configuration
 | S21_T17_PVRSettings                           | S21_T17_PVRSettings.java                 | Validates PVR control settings for RB depth and guard times. |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 | S21_T15_FactoryReset                          | S21_T15_FactoryReset.java                | Validates factory reset functionality and default settings restoration. |
+| S21_T13_SetTimeSettings                       | S21_T13_SetTimeSettings.java             | Validates time-based block settings using TimeBasedBlockConfig APIs. |
++-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
+| S21_T14_ClearLockSettings                     | S21_T14_ClearLockSettings.java           | Validates clear lock settings and block mode configuration.   |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
 | S21_T16_EPOnFactoryReset                      | S21_T16_EPOnFactoryReset.java            | Validates entry point defaults after factory reset operation.  |
 +-----------------------------------------------+------------------------------------------+---------------------------------------------------------------+
@@ -242,6 +245,111 @@ Validates PVR (Personal Video Recorder) control settings including Review Buffer
 * Settings persist correctly after each commit operation
 * Original PVR settings restored successfully after all tests
 * All exceptions handled appropriately
+4.13 S21_T13_SetTimeSettings
+----------------------------
+
+**Scope**
+
+Validates time-based block settings using TimeBasedBlockConfig APIs for configuring start time, end time, recurrence mode, and repeat days for time-based content blocking functionality.
+
+**Test Use Cases**
+
+* Get and validate default time-based block settings
+* Set and verify start time (seconds from midnight)
+* Set and verify end time (seconds from midnight)
+* Set and verify recurrence mode (REPEAT or ONCE)
+* Set and verify repeat days (bitmask for days of week)
+* Persist settings using SystemManager
+* Restore original settings after test
+
+**Test Steps**
+
+1. Initialize VideoGuardControl and retrieve TimeBasedBlockConfig instance
+2. Read test configuration parameters from droid.cfg:
+   
+   * SET_TIME_START_TIME (seconds from midnight)
+   * SET_TIME_END_TIME (seconds from midnight)
+   * SET_TIME_RECURRENCE_MODE (0=REPEAT, 1=ONCE)
+   * SET_TIME_REPEAT_DAYS (bitmask: SUN=0x01, MON=0x02, TUE=0x04, WED=0x08, THU=0x10, FRI=0x20, SAT=0x40)
+
+3. Get and store original time settings (start time, end time, recurrence mode, repeat days)
+4. Validate default values in Set Time screen
+5. Set start time using setStartTime() API and validate
+6. Set end time using setEndTime() API and validate
+7. Set recurrence mode using setRecurrenceMode() API and validate
+8. Set repeat days using setRepeatDays() API and validate
+9. Persist all settings using SystemManager.setVideoGuardControl()
+10. Verify all settings from same TimeBasedBlockConfig instance
+11. Restore original time settings
+12. Clean up resources in unInit()
+
+**Pass Criteria**
+
+* VideoGuardControl and TimeBasedBlockConfig retrieved successfully
+* All test configuration parameters loaded from droid.cfg
+* Original time settings retrieved and stored successfully
+* All time settings (start time, end time, recurrence mode, repeat days) set and validated successfully
+* Settings persisted correctly via SystemManager
+* Original settings restored successfully after test
+* No exceptions or errors during test execution
+* Resources cleaned up properly
+
+**Fail Criteria**
+
+* VideoGuardControl or TimeBasedBlockConfig initialization fails
+* Configuration parameters missing or invalid in droid.cfg
+* Any time setting fails to apply or validate
+* Settings persistence fails via SystemManager
+* Original settings not restored correctly
+* API calls throw unexpected exceptions
+* Resources not released properly
+
+4.14 S21_T14_ClearLockSettings
+------------------------------
+
+**Scope**
+
+Validates clear lock settings functionality using TimeBasedBlockConfig APIs for managing block mode configuration (SERVICE_LOCK vs MASTER_LOCK) and enabled status of time-based content blocking.
+
+**Test Use Cases**
+
+* Get current block mode (SERVICE_LOCK or MASTER_LOCK)
+* Get and set enabled status for time-based blocking
+* Set and validate block mode changes
+* Toggle between SERVICE_LOCK and MASTER_LOCK modes
+* Persist settings using SystemManager
+* Restore original settings after test
+
+**Test Steps**
+
+1. Initialize VideoGuardControl and retrieve TimeBasedBlockConfig instance
+2. Read test configuration from droid.cfg (optional):
+   
+   * SET_BLOCK_MODE (1=SERVICE_LOCK, 2=MASTER_LOCK)
+   * If not configured, use toggle logic based on current mode
+
+3. Get and log current block mode using getBlockMode() API
+4. Store original block mode and enabled status
+5. Check enabled status using isEnabled() API
+6. If not enabled, enable using enable(true) API and validate
+7. Persist enabled status via SystemManager.setVideoGuardControl()
+8. Set new block mode using setBlockMode() API
+9. Persist block mode changes via SystemManager
+10. Verify block mode from same TimeBasedBlockConfig instance
+11. Restore original block mode and enabled status
+12. Verify restoration of original settings
+13. Clean up resources in unInit()
+
+**Pass Criteria**
+
+* VideoGuardControl and TimeBasedBlockConfig retrieved successfully
+* Current block mode retrieved successfully
+* Enabled status checked and set correctly (if needed)
+* Block mode set and validated successfully
+* All settings persisted correctly via SystemManager
+* Original settings restored and verified successfully
+* Block mode values are valid (1=SERVICE_LOCK or 2=MASTER_LOCK)
+* No exceptions or errors during test execution
 * Resources cleaned up properly
 
 **Fail Criteria**
@@ -255,6 +363,15 @@ Validates PVR (Personal Video Recorder) control settings including Review Buffer
 * PersistentStoreException or InvalidParameterException occurs
 * Original settings restoration fails
 * Critical exceptions during test execution
+* VideoGuardControl or TimeBasedBlockConfig initialization fails
+* Invalid block mode value from configuration (must be 1 or 2)
+* Block mode setting fails to apply or validate
+* Enabled status setting fails to apply or validate
+* Settings persistence fails via SystemManager
+* Original settings not restored correctly
+* Block mode mismatch after setting
+* API calls throw unexpected exceptions
+* Resources not released properly
 
 5. Pass Criteria
 ================
