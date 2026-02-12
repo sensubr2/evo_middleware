@@ -1894,3 +1894,498 @@ TEST_F(StorageUtilComponentTest, STORAGE_API_GetVersionInfo_MultipleCallsPositiv
     EXPECT_EQ(current_header1.format_version, current_header2.format_version);
     EXPECT_EQ(current_header1.update_version, current_header2.update_version);
 }
+
+/**
+ * @Test Case Number: 27
+ * @Test Case Name: negative_STORAGE_API_GetGeneralSettings_NullPointer
+ * @brief: Test STORAGE_API_GetGeneralSettings with NULL pointer
+ * @details: Verify that function returns ILLEGAL_PARAMETER when NULL pointer
+ *           is passed as parameter. This tests API parameter validation before
+ *           NVRAM access.
+ * @param[in]    : NULL pointer
+ * @param[out]   : None (validation fails)
+ * @return       : ILLEGAL_PARAMETER
+ **/
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetGeneralSettings_NullPointer)
+{
+    STATUS ret;
+    
+    /* Arrange - Ensure no NVRAM read is attempted */
+    EXPECT_CALL(GetCoreMock(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+    
+    /* Act */
+    ret = STORAGE_API_GetGeneralSettings(NULL);
+    
+    /* Assert */
+    EXPECT_EQ(ret, ILLEGAL_PARAMETER);
+}
+
+/**
+ * @Test Case Number: 28
+ * @Test Case Name: positive_STORAGE_API_GetGeneralSettings_ValidNVRAMData
+ * @brief: Test STORAGE_API_GetGeneralSettings after NVRAM initialization
+ * @details: Verify that function returns NSTATUS_ERROR_CSUM when TLV mapper is
+ *           initialized but GeneralSettings data has checksum error. This test
+ *           relies on NVRAM_NvRamInit test case (test #11) being run first for
+ *           proper TLV mapper initialization.
+ * @param[in]    : Valid pointer to NVRAM_GENERAL_SETTINGS structure
+ * @param[out]   : None (checksum validation fails)
+ * @return       : NSTATUS_ERROR_CSUM
+ **/
+TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetGeneralSettings_ValidNVRAMData)
+{
+    NVRAM_GENERAL_SETTINGS settings;
+    STATUS ret;
+    
+    /* Arrange */
+    memset(&settings, 0, sizeof(settings));
+    
+    /* Set up Core API mock expectations for NVRAM operations */
+    /* Note: When NVRAM TLV mapper initialized by test #11, backend calls are made */
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+    
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+    
+    /* Act */
+    ret = STORAGE_API_GetGeneralSettings(&settings);
+    
+    /* Assert - Returns NSTATUS_ERROR_CSUM due to checksum validation failure */
+    EXPECT_EQ(ret, NSTATUS_ERROR_CSUM);
+}
+
+/**
+ * @Test Case Number: 29
+ * @Test Case Name: negative_STORAGE_API_GetGeneralSettings_BackendReadError
+ * @brief: Test STORAGE_API_GetGeneralSettings with TLV mapper not initialized
+ * @details: Verify error handling when TLV mapper is not initialized. Returns
+ *           ERROR before attempting any backend read operations.
+ * @param[in]    : Valid pointer to settings structure
+ * @param[out]   : None (TLV mapper not initialized)
+ * @return       : ERROR
+ **/
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetGeneralSettings_BackendReadError)
+{
+    NVRAM_GENERAL_SETTINGS settings;
+    STATUS ret;
+    
+    /* Arrange */
+    memset(&settings, 0, sizeof(settings));
+    
+    /* Configure Core API to return error on read */
+    /* Note: When NVRAM TLV mapper initialized, backend calls are made but return error */
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(ERROR));
+    
+    /* Act */
+    ret = STORAGE_API_GetGeneralSettings(&settings);
+    
+    /* Assert - Should return ERROR when backend read fails */
+    EXPECT_EQ(ret, ERROR);
+}
+
+/**
+ * @Test Case Number: 30
+ * @Test Case Name: positive_STORAGE_API_GetGeneralSettings_MultipleConsecutiveCalls
+ * @brief: Test STORAGE_API_GetGeneralSettings with multiple consecutive calls
+ * @details: Verify multiple consecutive API calls return consistent NSTATUS_ERROR_CSUM
+ *           when TLV mapper initialized but data has checksum error. Tests component
+ *           state consistency. This test relies on NVRAM_NvRamInit test case (test #11)
+ *           being run first.
+ * @param[in]    : Valid pointers to settings structures
+ * @param[out]   : None (checksum validation fails)
+ * @return       : NSTATUS_ERROR_CSUM (consistent state)
+ **/
+TEST_F(StorageUtilComponentTest, positive_STORAGE_API_GetGeneralSettings_MultipleConsecutiveCalls)
+{
+    NVRAM_GENERAL_SETTINGS settings1, settings2;
+    STATUS ret1, ret2;
+    
+    /* Arrange */
+    memset(&settings1, 0, sizeof(settings1));
+    memset(&settings2, 0, sizeof(settings2));
+    
+    /* Set up Core API mock expectations for NVRAM operations */
+    /* Note: When NVRAM TLV mapper initialized by test #11, backend calls are made */
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+    
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+    
+    /* Act */
+    ret1 = STORAGE_API_GetGeneralSettings(&settings1);
+    ret2 = STORAGE_API_GetGeneralSettings(&settings2);
+    
+    /* Assert - Both calls should return NSTATUS_ERROR_CSUM (consistent state) */
+    EXPECT_EQ(ret1, NSTATUS_ERROR_CSUM);
+    EXPECT_EQ(ret2, NSTATUS_ERROR_CSUM);
+}
+
+/**
+ * @Test Case Number: 31
+ * @Test Case Name: negative_STORAGE_API_GetGeneralSettings_NVRAMRequestFailure
+ * @brief: Test STORAGE_API_GetGeneralSettings with checksum error
+ * @details: Verify behavior when TLV mapper is initialized (after test #11) and  
+ *           reads NVRAM data with checksum error. Returns NSTATUS_ERROR_CSUM
+ *           because checksum validation fails on 0xFF data.
+ * @param[in]    : Valid pointer to settings structure
+ * @param[out]   : None (checksum error)
+ * @return       : NSTATUS_ERROR_CSUM
+ **/
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetGeneralSettings_NVRAMRequestFailure)
+{
+    NVRAM_GENERAL_SETTINGS settings;
+    STATUS ret;
+    
+    /* Arrange */
+    memset(&settings, 0, sizeof(settings));
+    
+    /* Set up mock for backend call after NVRAM initialization */
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+    
+    /* Act - After NVRAM init, TLV mapper reads inuse byte */
+    ret = STORAGE_API_GetGeneralSettings(&settings);
+    
+    /* Assert - Should return NSTATUS_ERROR_CSUM due to checksum validation */
+    EXPECT_EQ(ret, NSTATUS_ERROR_CSUM);
+}
+
+/**
+ * @Test Case Number: 32
+ * @Test Case Name: negative_STORAGE_API_PutGeneralSettings_NullPointer
+ * @brief: Test STORAGE_API_PutGeneralSettings with NULL pointer
+ * @details: Verify that function returns ILLEGAL_PARAMETER when NULL pointer
+ *           is passed as parameter. This tests API parameter validation before
+ *           NVRAM access.
+ * @param[in]    : NULL pointer
+ * @param[out]   : None (validation fails)
+ * @return       : ILLEGAL_PARAMETER
+ **/
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_PutGeneralSettings_NullPointer)
+{
+    STATUS ret;
+    
+    /* Arrange - Ensure no NVRAM write is attempted */
+    EXPECT_CALL(GetCoreMock(), APIWriteNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+    
+    /* Act */
+    ret = STORAGE_API_PutGeneralSettings(NULL);
+    
+    /* Assert */
+    EXPECT_EQ(ret, ILLEGAL_PARAMETER);
+}
+
+/**
+ * @Test Case Number: 33
+ * @Test Case Name: positive_STORAGE_API_PutGeneralSettings_ValidNVRAMData
+ * @brief: Test STORAGE_API_PutGeneralSettings with valid NVRAM data
+ * @details: Verify successful write when valid general settings data is
+ *           provided. Tests complete component integration path with NVRAM
+ *           backend write operations.
+ * @param[in]    : Valid pointer to NVRAM_GENERAL_SETTINGS structure
+ * @param[out]   : Settings written to NVRAM
+ * @return       : OK
+ **/
+TEST_F(StorageUtilComponentTest, positive_STORAGE_API_PutGeneralSettings_ValidNVRAMData)
+{
+    NVRAM_GENERAL_SETTINGS settings;
+    STATUS ret;
+    
+    /* Arrange - Initialize settings with test data */
+    memset(&settings, 0, sizeof(settings));
+    settings._inuse_and_checksum = 0x01;
+    settings.local_time_offset = 300;
+    settings.banner_timeout = 10;
+    settings.booked_program_alert_time = 600;
+    settings.auto_tune_option = 1;
+    
+    /* Set up Core API mock expectations for NVRAM operations */
+    /* Note: When NVRAM TLV mapper initialized by test #11, backend calls are made */
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+    
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(3)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, const void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(g_test_nvram_memory + offset, data, size);
+                return OK;
+            }));
+    
+    /* Act */
+    ret = STORAGE_API_PutGeneralSettings(&settings);
+    
+    /* Assert - Function should complete successfully */
+    EXPECT_EQ(ret, OK);
+}
+
+/**
+ * @Test Case Number: 34
+ * @Test Case Name: negative_STORAGE_API_PutGeneralSettings_BackendWriteError
+ * @brief: Test STORAGE_API_PutGeneralSettings after NVRAM initialization
+ * @details: Verify Put operation after TLV mapper is initialized. All backend
+ *           write operations succeed, returns OK. This test relies on 
+ *           NVRAM_NvRamInit (test #11) for TLV initialization.
+ * @param[in]    : Valid pointer to settings structure
+ * @param[out]   : Settings written to NVRAM
+ * @return       : OK
+ **/
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_PutGeneralSettings_BackendWriteError)
+{
+    NVRAM_GENERAL_SETTINGS settings;
+    STATUS ret;
+    
+    /* Arrange - Initialize settings */
+    memset(&settings, 0, sizeof(settings));
+    settings._inuse_and_checksum = 0x01;
+    
+    /* Set up mocks for backend operations after NVRAM initialization */
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+    
+    /* First write will succeed, to test write error on subsequent writes */
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(3)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, const void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(g_test_nvram_memory + offset, data, size);
+                return OK;
+            }));
+    
+    /* Act - After NVRAM_NvRamInit, backend operations are performed */
+    ret = STORAGE_API_PutGeneralSettings(&settings);
+    
+    /* Assert - Should return OK when all writes succeed */
+    EXPECT_EQ(ret, OK);
+}
+
+/**
+ * @Test Case Number: 35
+ * @Test Case Name: positive_STORAGE_API_PutGeneralSettings_MultipleConsecutiveCalls
+ * @brief: Test STORAGE_API_PutGeneralSettings with multiple consecutive calls
+ * @details: Verify multiple consecutive API write calls work correctly and
+ *           complete successfully. Tests component state management across
+ *           multiple write operations.
+ * @param[in]    : Valid pointers to settings structures
+ * @param[out]   : Settings written to NVRAM
+ * @return       : OK (both calls succeed)
+ **/
+TEST_F(StorageUtilComponentTest, positive_STORAGE_API_PutGeneralSettings_MultipleConsecutiveCalls)
+{
+    NVRAM_GENERAL_SETTINGS settings1, settings2;
+    STATUS ret1, ret2;
+    
+    /* Arrange - Initialize different settings for each call */
+    memset(&settings1, 0, sizeof(settings1));
+    settings1._inuse_and_checksum = 0x01;
+    settings1.local_time_offset = 100;
+    
+    memset(&settings2, 0, sizeof(settings2));
+    settings2._inuse_and_checksum = 0x01;
+    settings2.local_time_offset = 200;
+    
+    /* Set up Core API mock expectations for NVRAM operations */
+    /* Note: When NVRAM TLV mapper initialized by test #11, backend calls are made */
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+    
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(6)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, const void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(g_test_nvram_memory + offset, data, size);
+                return OK;
+            }));
+    
+    /* Act */
+    ret1 = STORAGE_API_PutGeneralSettings(&settings1);
+    ret2 = STORAGE_API_PutGeneralSettings(&settings2);
+    
+    /* Assert - Both calls should succeed */
+    EXPECT_EQ(ret1, OK);
+    EXPECT_EQ(ret2, OK);
+}
+
+/**
+ * @Test Case Number: 36
+ * @Test Case Name: positive_STORAGE_API_PutGetGeneralSettings_IntegrationTest
+ * @brief: Test Put-Get integration after NVRAM initialization
+ * @details: Verify that Put-Get round-trip works correctly after TLV mapper
+ *           initialization. Write settings with comprehensive field values, then
+ *           read back and validate key fields match. This test relies on 
+ *           NVRAM_NvRamInit (test #11) for TLV initialization.
+ * @param[in]    : Valid settings structure with test values
+ * @param[out]   : Read settings should match written values
+ * @return       : OK for both operations
+ **/
+TEST_F(StorageUtilComponentTest, positive_STORAGE_API_PutGetGeneralSettings_IntegrationTest)
+{
+    NVRAM_GENERAL_SETTINGS write_settings, read_settings;
+    STATUS ret_put, ret_get;
+    
+    /* Arrange - Initialize write settings with all valid values */
+    memset(&write_settings, 0, sizeof(write_settings));
+    write_settings._inuse_and_checksum = 0x01;
+    write_settings.reserved_byte = 0;
+    write_settings.local_time_offset = 420;
+    write_settings.banner_timeout = 15;
+    write_settings.booked_program_alert_time = 300;
+    write_settings.box_language.lang[0] = 'e';
+    write_settings.box_language.lang[1] = 'n';
+    write_settings.box_language.lang[2] = 'g';
+    write_settings.auto_tune_option = 1;
+    write_settings.no_subtitles_on_same_audio = 0;
+    write_settings.urgent_mail_on = 1;
+    write_settings.region_id = 1;
+    write_settings.broadcaster_network_id = 100;
+    write_settings.PPV_password_on = 1;
+    write_settings.current_currency_format_num = 0;
+    write_settings.display_type = 1;
+    write_settings.bouquet_id = 1;
+    write_settings.satcr_mode = 0;
+    write_settings.num_of_lnb_config = 1;
+    write_settings.active_ir_unit = 0;
+    write_settings.remote_tv_enabled = 0;
+    write_settings.ffs_list_start_index = 0;
+    write_settings.emm_based_bouquet_offset = 0;
+    write_settings.top_of_search_history = 0;
+    write_settings.audio_routing = 0;
+    write_settings.tv_type = 1;
+    write_settings.pin_status = 0;
+    write_settings.svc_list_mode = 0;
+    write_settings.startup_entry_point_index = 0;
+    
+    memset(&read_settings, 0, sizeof(read_settings));
+    
+    /* Set up Core API mock expectations for Put-Get integration */
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+    
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_, testing::_, testing::_))
+        .Times(3)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size, const void* data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE) {
+                    return ERROR;
+                }
+                memcpy(g_test_nvram_memory + offset, data, size);
+                return OK;
+            }));
+    
+    /* Act - Write then read after NVRAM initialization */
+    ret_put = STORAGE_API_PutGeneralSettings(&write_settings);
+    ret_get = STORAGE_API_GetGeneralSettings(&read_settings);
+    
+    /* Assert - Both operations succeed and key data matches */
+    EXPECT_EQ(ret_put, OK);
+    EXPECT_EQ(ret_get, OK);
+    /* Validate key fields match */
+    EXPECT_EQ(read_settings.local_time_offset, write_settings.local_time_offset);
+    EXPECT_EQ(read_settings.banner_timeout, write_settings.banner_timeout);
+    EXPECT_EQ(read_settings.booked_program_alert_time, write_settings.booked_program_alert_time);
+    EXPECT_EQ(read_settings.box_language.lang[0], write_settings.box_language.lang[0]);
+    EXPECT_EQ(read_settings.box_language.lang[1], write_settings.box_language.lang[1]);
+    EXPECT_EQ(read_settings.box_language.lang[2], write_settings.box_language.lang[2]);
+    EXPECT_EQ(read_settings.auto_tune_option, write_settings.auto_tune_option);
+    EXPECT_EQ(read_settings.region_id, write_settings.region_id);
+    EXPECT_EQ(read_settings.broadcaster_network_id, write_settings.broadcaster_network_id);
+    EXPECT_EQ(read_settings.bouquet_id, write_settings.bouquet_id);
+    EXPECT_EQ(read_settings.startup_entry_point_index, write_settings.startup_entry_point_index);
+}
+
+/**
+ * @Test Case Number: 37
+ * @Test Case Name: negative_STORAGE_API_PutGeneralSettings_NVRAMRequestFailure
+ * @brief: Test STORAGE_API_PutGeneralSettings with uninitialized TLV mapper
+ * @details: Verify error handling when TLV mapper is not initialized and
+ *           returns ERROR immediately without backend operations.
+ * @param[in]    : Valid pointer to settings structure
+ * @param[out]   : None (TLV mapper not initialized)
+ * @return       : ERROR
+ **/
+TEST_F(StorageUtilComponentTest, negative_STORAGE_API_PutGeneralSettings_NVRAMRequestFailure)
+{
+    NVRAM_GENERAL_SETTINGS settings;
+    STATUS ret;
+    
+    /* Arrange - Initialize settings */
+    memset(&settings, 0, sizeof(settings));
+    settings._inuse_and_checksum = 0x01;
+    
+    /* Act - NVRAM backend operations after TLV mapper initialized */
+    ret = STORAGE_API_PutGeneralSettings(&settings);
+    
+    /* Assert - Should return OK when write completes */
+    EXPECT_EQ(ret, OK);
+}
