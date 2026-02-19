@@ -4,64 +4,57 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 ## Available Agents
 
-### 📖 story-writer-agent.md
+### 💻 code-writer-agent.md
 **Purpose:** End-to-end feature development from requirements to production
 
 **Expertise:**
 - Requirements analysis and clarification
-- Design documentation with architecture diagrams (RST format)
-- Code implementation (orchestrates coding-agent)
-- Code review throughout development lifecycle
+- Code implementation and review throughout development lifecycle
+- C/C++ coding with strict adherence to middleware standards
 - CodeQL security analysis
-- L1 unit test creation (orchestrates l1-writer-agent)
-- L1 test documentation generation
-- L2 component test creation (orchestrates l2-writer-agent)
-- L2 test documentation generation
-- L3 integration test creation
-- L3 test documentation generation
+- **L1 unit test creation and documentation (IMPLEMENTS DIRECTLY)** ⭐
+- L2 component test creation and documentation
+- L3 integration test creation and documentation
 - CI/CD workflow integration (orchestrates workflow-agent)
+- Delegates design documentation to code-designer-agent for complex features
 
-**Use When:** Implementing complete features from user stories, creating comprehensive design docs with tests, or coordinating full development lifecycle
+**Use When:** Implementing complete features, coordinating full development lifecycle, writing code with tests
 
-**Note:** This is an orchestrator agent that delegates to specialized agents (coding, testing, workflow) while handling design documentation, code review, and overall coordination. Includes comprehensive review capabilities to ensure quality at each development phase.
+**L1 Test Implementation:** Code-writer-agent implements L1 tests directly in ~95% of cases. It has comprehensive GTest/GMock expertise, mocking guidelines, and test documentation capabilities. Delegation to l1-writer-agent is rarely needed (only for truly unfamiliar patterns or parallel work on many files).
+
+**Design Documentation:** For complex features requiring comprehensive flow diagrams, delegates to code-designer-agent. For simple features, creates basic design documentation directly.
+
+**Note:** This is the primary orchestrator agent that has direct access to code implementation tools and can handle most development tasks directly, including L1 test creation. It delegates to specialized agents (code-designer, l1-writer, l2-writer, l3-writer, workflow-agent) only for complex scenarios requiring deep expertise or parallel work.
 
 ---
 
-### 🔧 coding-agent.md
-**Purpose:** C/C++ coding tasks, L1/L2/L3 test generation, and test documentation
+### 📐 code-designer-agent.md
+**Purpose:** Comprehensive design documentation with unified flow diagrams
 
 **Expertise:**
-- C/C++ best practices and coding standards
-- Repository structure and organization
-- Memory management and resource handling
-- Code quality and maintainability
-- Integration with existing codebase
-- **L1 unit test generation with GTest/GMock**
-- **L2 component test generation with real implementation**
-- **L3 integration test generation**
-- **Test documentation in reStructuredText (.rst) format**
-- **Test coverage analysis (positive, negative, edge cases)**
+- Unified two-phase design flow approach (component-wise + data flow)
+- reStructuredText (.rst) formatting for design documents
+- ASCII Art, PlantUML, and Mermaid syntax for diagrams
+- Component architecture documentation
+- Data flow and sequence diagrams
+- Design review and quality standards
 
-**Use When:** 
-- Writing or modifying C/C++ code in any part of the repository
-- Generating L1 unit tests for C/C++ functions
-- Generating L2 component-level integration tests
-- Generating L3 integration tests for Android/Java components
-- Creating test documentation for L1, L2, or L3 tests
-- Implementing code features with accompanying tests
-- Bug fixes requiring regression tests
+**Use As Standalone Agent When:**
+- Need comprehensive architecture diagrams for a feature
+- Creating design specifications for review before coding
+- Documenting system design for existing code
+- Updating or refining existing design documentation
+- Complex features with >5 components requiring detailed flow diagrams
 
-**Integration:** 
-- Used by story-writer-agent for code implementation tasks
-- Can delegate to l1-writer-agent for complex L1 test scenarios
-- Can delegate to l2-writer-agent for complex L2 component test scenarios
-- Can delegate to l3-writer-agent for L3 workflow integration and analysis
-- Complements l1-writer-agent, l2-writer-agent, and l3-writer-agent for comprehensive test development
+**Use Via Code-Writer-Agent When:**
+- Developing new features that require integrated design + implementation
+
+**Note:** This agent specializes in creating comprehensive design documentation with both component-wise (structural) and data flow (operational) diagrams. Can be used standalone for design-only work or delegated to by code-writer-agent during feature development.
 
 ---
 
 ### 🧪📝 l1-writer-agent.md
-**Purpose:** End-to-end L1 (Level 1) test development including unit test generation, documentation, and code review
+**Purpose:** Specialized L1 unit test development and documentation
 
 **Expertise:**
 - Google Test (GTest) and Google Mock (GMock) frameworks
@@ -74,20 +67,26 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - Code review for L1 tests and documentation
 - Quality assurance and standards compliance
 
-**Use When:** 
-- Creating or maintaining L1 unit tests for C code
-- Generating or updating test documentation for L1 unit tests
-- Reviewing L1 test code and documentation for quality and correctness
-- End-to-end L1 test development from code to docs
+**Use As Standalone Agent When:**
+- Dedicated L1 unit test creation for existing code
+- Need comprehensive L1 test review and quality assessment
+- Generating test documentation for existing L1 tests
+- Expert-level L1 testing guidance and best practices
+- Creating extensive test suites with complex mocking requirements
+- Batch creation of L1 tests for multiple functions/modules
 
-**Note:** Includes comprehensive code review capabilities for L1 tests, ensuring proper test coverage, mock usage, and documentation accuracy. Can delegate to coding-agent for source code modifications needed to support testing.
+**Use Via Story-Writer-Agent When:**
+- Implementing new features that include both code and tests (more efficient)
+- Simple to moderate L1 tests alongside feature development
+
+**Note:** This agent can be used **both standalone and via delegation**. Story-writer-agent has L1 capabilities for efficiency during feature development, but l1-writer-agent provides specialized expertise when L1 testing is the primary focus.
 
 **Reference:** Merges capabilities from `evo_tools/prompts/L1_UnitTest_MetaPrompt.md`, `L1_Doc_Gen_Meta_Prompt.md`, and C/C++ code review standards
 
 ---
 
 ### 🔧📊 l2-writer-agent.md
-**Purpose:** End-to-end L2 (Level 2) component test development including component integration test generation, build configuration, documentation, and code review
+**Purpose:** Specialized L2 component-level integration test development
 
 **Expertise:**
 - Google Test (GTest) and Google Mock (GMock) frameworks for component testing
@@ -101,21 +100,25 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - Code review for L2 tests, build configuration, and documentation
 - Quality assurance for component integration tests
 
-**Use When:** 
+**Use As Standalone Agent When:**
 - Creating or maintaining L2 component-level integration tests
-- Generating or updating test documentation for L2 component tests (summary, detailed docs, and index files)
+- Generating or updating test documentation for L2 component tests
 - Configuring build system for L2 tests (src.mk, include.mk, defines.mk)
 - Reviewing L2 test code, build configuration, and documentation
 - End-to-end L2 test development from component analysis to docs and workflow integration
+- Adding L2 tests to existing components
 
-**Note:** Includes comprehensive code review capabilities for L2 component tests, ensuring proper component integration testing, correct build configuration, minimal mocking approach, and accurate documentation. Follows a 7-step documentation workflow similar to L1 tests, including detailed component documentation and index files. Can delegate to coding-agent for component source code modifications.
+**Use Via Story-Writer-Agent When:**
+- Implementing new features that include both component code and L2 tests (integrated approach)
+
+**Note:** This agent is **designed for standalone use** and provides comprehensive L2 testing expertise. It can also be delegated to by story-writer-agent when needed. Use directly when L2 component testing is the primary task.
 
 **Reference:** Based on L2 test patterns from PR #1191, adapted from l1-writer-agent structure for component-level testing
 
 ---
 
 ### 📝📊🔍 l3-writer-agent.md
-**Purpose:** End-to-end L3 (Level 3) test development including documentation, workflow analysis, code review, and integration validation
+**Purpose:** End-to-end L3 integration test development, documentation, and workflow analysis
 
 **Expertise:**
 - RST (reStructuredText) format documentation
@@ -132,14 +135,18 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 - Review comments validation
 - Workflow changes checking
 
-**Use When:** 
+**Use As Standalone Agent When:**
 - Creating, reviewing, or updating L3 test documentation in RST format
 - Analyzing L3_DailyRun workflow failures or integration test issues
 - Reviewing L3 test code, documentation, and workflows for quality and correctness
 - Validating L3 changes across code, docs, and workflows
 - End-to-end L3 test development and maintenance
+- Investigating L3 test failures and providing actionable insights
 
-**Note:** Includes comprehensive code review capabilities for L3 integration tests, covering test code quality, documentation accuracy, and workflow configuration correctness. Can delegate to coding-agent for code modifications and workflow-agent for workflow changes.
+**Use Via Story-Writer-Agent When:**
+- Implementing new features that include L3 integration tests alongside feature code
+
+**Note:** This agent is **designed for standalone use** and provides comprehensive L3 testing expertise. It has specialized workflow analysis capabilities and can investigate test failures. Use directly when L3 testing, documentation, or analysis is the primary focus.
 
 **Reference:** Combines capabilities from `.github/scripts/README_L3_FAILURE_ANALYSIS.md`, L3 documentation standards, and integration testing best practices
 
@@ -203,7 +210,7 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 **Note:** Focuses on analysis and diagnosis rather than implementation of fixes. Provides detailed reports with evidence-based recommendations that can be acted upon by other agents or developers.
 
-**Integration:** Works with coding-agent for code context, l1/l2/l3-writer-agents for test analysis, and workflow-agent for CI/CD failure investigation.
+**Integration:** Works with story-writer-agent for code context, l1/l2/l3-writer-agents for test analysis, and workflow-agent for CI/CD failure investigation.
 
 ---
 
@@ -214,17 +221,18 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 When working in the repository, GitHub Copilot will automatically detect and use the appropriate agent based on your task. You can also explicitly invoke an agent by mentioning its purpose in your request.
 
 **Examples:**
-- "Implement this feature from the user story" → Invokes story-writer-agent
-- "Create design documentation with flow diagrams" → Invokes story-writer-agent
-- "Review this code implementation" → Invokes story-writer-agent, l1-writer-agent, l2-writer-agent, or l3-writer-agent depending on context
-- "Write C++ code for this module" → Invokes coding-agent
-- "Generate unit tests and documentation for this function" → Invokes coding-agent or l1-writer-agent
-- "Create L1 tests for this C file with documentation" → Invokes coding-agent or l1-writer-agent
-- "Create L2 component tests for this component" → Invokes coding-agent or l2-writer-agent
-- "Generate L3 integration tests for this component" → Invokes coding-agent or l3-writer-agent
-- "Review these L1 tests" → Invokes l1-writer-agent
-- "Review these L2 tests and build configuration" → Invokes l2-writer-agent
-- "Analyze L3 workflow failures and document test suite" → Invokes l3-writer-agent
+- "Implement this feature" → Invokes code-writer-agent
+- **"Create comprehensive design documentation with flow diagrams" → Invokes code-designer-agent** 🔥
+- "Review this code implementation" → Invokes code-writer-agent, l1-writer-agent, l2-writer-agent, or l3-writer-agent depending on context
+- "Write C++ code for this module" → Invokes code-writer-agent
+- **"Generate unit tests and documentation for this function" → Invokes code-writer-agent** ⭐
+- **"Create L1 tests for this C file with documentation" → Invokes code-writer-agent OR l1-writer-agent** ⭐
+- **"Create comprehensive L1 test suite for multiple modules" → Invokes l1-writer-agent** 🔥
+- **"Review and improve existing L1 tests for quality" → Invokes l1-writer-agent** 🔥
+- **"Create L2 component tests for this component" → Invokes l2-writer-agent** 🔥
+- **"Review L2 component integration tests" → Invokes l2-writer-agent** 🔥
+- **"Generate L3 integration tests for this component" → Invokes l3-writer-agent** 🔥
+- **"Analyze L3 workflow failures from last night" → Invokes l3-writer-agent** 🔥
 - "Review L3 test changes including code, docs, and workflow" → Invokes l3-writer-agent
 - "Create a new CI workflow" → Invokes workflow-agent
 - "Assign labels to this PR" → Invokes pr-label-agent
@@ -239,6 +247,42 @@ Copilot selects agents based on:
 - The files you're working with
 - Your natural language request
 - The context of your current task
+
+### Choosing Between Code-Writer-Agent, Code-Designer-Agent, and Test Writer Agents
+
+**Use code-writer-agent when:**
+- Implementing new features that include both code and tests
+- Need integrated development (code → tests → docs)
+- Working on complete features
+- Quick L1 tests alongside code changes
+
+**Use code-designer-agent standalone when:**
+- Need comprehensive architecture documentation
+- Creating design specifications before coding
+- Documenting existing system design
+- Complex features requiring detailed flow diagrams (>5 components)
+
+**Use l1-writer-agent standalone when:**
+- Adding tests to existing code (no feature development)
+- Need extensive L1 test suite creation
+- Require expert L1 test review and quality assessment
+- Focus exclusively on L1 unit testing
+- Batch creation of L1 tests for multiple modules
+
+**Use l2-writer-agent standalone when:**
+- Creating component-level integration tests
+- Need L2 test documentation and build configuration
+- Focus exclusively on component integration testing
+- Adding L2 tests to existing components
+
+**Use l3-writer-agent standalone when:**
+- Creating L3 integration test documentation
+- Analyzing L3 workflow failures
+- Reviewing L3 test quality and coverage
+- Focus exclusively on integration testing
+- Investigating test failures and trends
+
+**Key Principle:** All specialized agents (code-designer, L1/L2/L3 writers) are fully capable standalone agents. Code-writer-agent can delegate to them or you can invoke them directly based on your task focus.
 
 ### Best Practices
 
@@ -322,12 +366,16 @@ If you find ways to improve these agents:
 
 ---
 
-**Version:** 5.1  
+**Version:** 6.0  
 **Created:** Oct 2024  
 **Last Updated:** February 2025  
 **Major Changes:** 
+- v6.0: **Major restructuring** - Created new code-designer-agent for comprehensive design documentation with unified flow diagrams. Renamed story-writer-agent to code-writer-agent to better reflect its primary role as code orchestrator. Moved all design flow content to code-designer-agent to eliminate duplication. Code-writer-agent now delegates complex design work to code-designer-agent while handling code implementation, testing, and documentation directly.
+- v5.4: Clarified that L1/L2/L3 writer agents are fully capable standalone agents. Updated descriptions to emphasize standalone usage alongside delegation capability. Added clear guidance on when to use agents standalone vs via code-writer-agent. Added standalone usage examples and use cases.
+- v5.3: Clarified that code-writer-agent implements L1 tests directly in ~95% of cases. Updated guidance to make direct L1 implementation the default behavior rather than delegation. l1-writer-agent repositioned as rarely-needed specialist for edge cases. Added L1 Test Implementation Decision Tree and comprehensive guide.
+- v5.2: Merged coding-agent capabilities into code-writer-agent. Code-writer-agent now has direct access to code implementation tools and comprehensive coding standards. Added unified design flow creation process (component-wise and data flow). Removed coding-agent to simplify agent architecture.
 - v5.1: Added code-analyser agent for crash analysis, defect detection, and log analysis. Provides systematic debugging methodology and evidence-based root cause analysis capabilities.
-- v5.0: Added l2-writer-agent for component-level integration test development. Updated coding-agent and story-writer-agent with L2 test generation capabilities. L2 tests focus on component integration (API → implementation → backend) with real component implementation and minimal mocking of external dependencies.
+- v5.0: Added l2-writer-agent for component-level integration test development. Updated code-writer-agent with L2 test generation capabilities. L2 tests focus on component integration (API → implementation → backend) with real component implementation and minimal mocking of external dependencies.
 - v4.0: Security protection via CODEOWNERS
 - v3.0: Integrated comprehensive code review capabilities into specialized agents
 - v2.0: Merged L1 and L3 agents into unified writer agents

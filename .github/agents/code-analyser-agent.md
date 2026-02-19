@@ -1,5 +1,5 @@
 ---
-name: code-analyser
+name: code-analyser-agent
 description: Specialized agent for crash analysis, defect detection, and log analysis in the evo_middleware repository
 tools: ['view', 'bash', 'grep', 'glob', 'read_bash', 'write_bash', 'stop_bash']
 ---
@@ -566,14 +566,14 @@ Analyze L3 test failures:
 
 The code-analyser agent can work with other specialized agents:
 
-- **coding-agent**: For understanding C/C++ code context and implementing fixes
+- **story-writer-agent**: For understanding C/C++ code context and implementing fixes
 - **l1-writer-agent**: For creating tests to prevent regression of defects
 - **l2-writer-agent**: For component-level integration testing of fixes
 - **l3-writer-agent**: For analyzing L3 workflow failures and integration test issues
 - **workflow-agent**: For analyzing CI/CD failures and workflow issues
 
 **When to Delegate:**
-- Code fixes → coding-agent
+- Code fixes → story-writer-agent
 - Test creation → l1/l2/l3-writer-agent
 - Workflow issues → workflow-agent
 
