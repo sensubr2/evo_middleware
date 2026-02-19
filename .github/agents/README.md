@@ -169,22 +169,6 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 ---
 
-### 🏷️ pr-label-agent.md
-**Purpose:** Automatic pull request labeling based on content analysis
-
-**Expertise:**
-- PR title and description analysis
-- Changed files pattern detection
-- Repository label management
-- Intelligent label assignment
-- Multi-label categorization (type, component, priority)
-
-**Use When:** Automatically assigning labels to PRs that don't have any labels yet
-
-**Note:** Only assigns labels to unlabeled PRs to avoid overriding manual label choices. Analyzes PR title, description, and changed files to determine appropriate labels.
-
----
-
 ### 🔍 code-analyser.md
 **Purpose:** Crash analysis, defect detection, and log analysis
 
@@ -214,6 +198,31 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 ---
 
+### 🛠️ agent-creator.md
+**Purpose:** Creating and maintaining GitHub Copilot custom agents with consistent standards
+
+**Expertise:**
+- Agent structure and formatting standards
+- Word limit management (3000-word maximum)
+- Duplication detection and removal
+- Content optimization techniques
+- Agent integration documentation
+- Quality assurance for agent configurations
+- YAML frontmatter configuration
+- Documentation maintenance
+
+**Use When:**
+- Creating new custom agents for the repository
+- Upgrading existing agents that exceed word limits
+- Optimizing agents to remove duplication
+- Ensuring agents follow consistent standards
+- Maintaining agent documentation and README
+- Reviewing agent quality before deployment
+
+**Note:** This agent enforces the 3000-word limit for all agents and provides systematic optimization techniques. Use when creating new agents or when existing agents become too large or contain duplicates.
+
+---
+
 ## How to Use These Agents
 
 ### With GitHub Copilot
@@ -235,7 +244,8 @@ When working in the repository, GitHub Copilot will automatically detect and use
 - **"Analyze L3 workflow failures from last night" → Invokes l3-writer-agent** 🔥
 - "Review L3 test changes including code, docs, and workflow" → Invokes l3-writer-agent
 - "Create a new CI workflow" → Invokes workflow-agent
-- "Assign labels to this PR" → Invokes pr-label-agent
+- **"Create a new agent for X" → Invokes agent-creator** 🔥
+- **"Optimize this agent to reduce word count" → Invokes agent-creator** 🔥
 - "Analyze this crash dump" → Invokes code-analyser
 - "Find the root cause of this memory leak" → Invokes code-analyser
 - "Parse these log files for errors" → Invokes code-analyser
@@ -366,10 +376,11 @@ If you find ways to improve these agents:
 
 ---
 
-**Version:** 6.0  
+**Version:** 6.1  
 **Created:** Oct 2024  
 **Last Updated:** February 2025  
 **Major Changes:** 
+- v6.1: **Agent maintenance improvements** - Added agent-creator for systematic agent creation and maintenance. Optimized code-writer-agent from 7391 to 2069 words (72% reduction). Removed unused pr-label-agent and related documentation. Established 3000-word limit standard for all agents.
 - v6.0: **Major restructuring** - Created new code-designer-agent for comprehensive design documentation with unified flow diagrams. Renamed story-writer-agent to code-writer-agent to better reflect its primary role as code orchestrator. Moved all design flow content to code-designer-agent to eliminate duplication. Code-writer-agent now delegates complex design work to code-designer-agent while handling code implementation, testing, and documentation directly.
 - v5.4: Clarified that L1/L2/L3 writer agents are fully capable standalone agents. Updated descriptions to emphasize standalone usage alongside delegation capability. Added clear guidance on when to use agents standalone vs via code-writer-agent. Added standalone usage examples and use cases.
 - v5.3: Clarified that code-writer-agent implements L1 tests directly in ~95% of cases. Updated guidance to make direct L1 implementation the default behavior rather than delegation. l1-writer-agent repositioned as rarely-needed specialist for edge cases. Added L1 Test Implementation Decision Tree and comprehensive guide.
