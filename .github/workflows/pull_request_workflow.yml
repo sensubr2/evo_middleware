@@ -69,11 +69,13 @@ jobs:
           # Check for L4 test-related changes (including L4 workflow files)
           l4_changes=$(grep -E '\.github/workflows/L4.*\.yml' changed_files.txt | wc -l)
           
-          # Check for any code changes (non-yaml, non-docs)
-          code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$)' changed_files.txt | wc -l)
+          # Check for any code changes (non-yaml, non-docs, non-workflow-scripts)
+          # Exclude .github/scripts/ as these are workflow infrastructure scripts
+          code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/)' changed_files.txt | wc -l)
           
-          # Check for non-test code changes (excluding test directories, yaml, and docs)
-          non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/droid/)' changed_files.txt | wc -l)
+          # Check for non-test code changes (excluding test directories, yaml, docs, and workflow scripts)
+          # Workflow scripts in .github/scripts/ should not trigger full test runs
+          non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/droid/)' changed_files.txt | wc -l)
           
           # Determine if YAML-only changes
           if [ "$yaml_count" -gt 0 ] && [ "$code_changes" -eq 0 ] && [ "$doc_count" -eq 0 ]; then

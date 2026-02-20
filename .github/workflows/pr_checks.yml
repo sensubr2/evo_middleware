@@ -24,6 +24,11 @@ jobs:
       pr_title: ${{ inputs.pr_title }}
     secrets: inherit
 
+  workflow-yaml-validation:
+    name: Workflow YAML Validation
+    uses: ./.github/workflows/workflow_yaml_validation.yml
+    secrets: inherit
+
   cppcheck:
     name: Cppcheck
     if: ${{ !inputs.is_draft }}

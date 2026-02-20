@@ -45,6 +45,7 @@ The evo_middleware repository uses multiple workflow types:
 
 ### Quality Workflows
 - **pr_checks**: Pull request validation
+- **workflow_yaml_validation**: Automated workflow YAML validation
 - **Cppcheck**: Static code analysis
 - **mcp2_compliance**: Compliance checking
 
@@ -198,6 +199,71 @@ The evo_middleware repository uses multiple workflow types:
 - Local testing with `act`, test in feature branches, use workflow_dispatch
 - Validate YAML syntax, action references, triggers, matrix configs
 - Staged rollout: test in dev, monitor, rollback if needed
+
+### 7. Workflow YAML Validation
+
+**Automated Validation System:**
+
+The repository includes an automated workflow validation system to prevent parsing errors and ensure workflow quality:
+
+**Validation Script:** `.github/scripts/validate_workflows.py`
+- Validates YAML syntax for all workflow files
+- Checks for required fields (name, on/triggers, jobs)
+- Ensures at least one job is defined (prevents empty jobs section)
+- Validates job structure and trigger configuration
+- Reports warnings for potential issues
+
+**Validation Workflow:** `.github/workflows/workflow_yaml_validation.yml`
+- Automatically runs on PR changes to workflow files
+- Integrated into `pr_checks.yml` for all PRs
+- Runs on push to main/develop branches
+- Can be triggered manually via workflow_dispatch
+
+**Common Issues Detected:**
+1. **Empty Jobs Section**: All jobs commented out but `jobs:` key present
+   - **Solution**: Add a placeholder job or remove workflow file
+   - **Example Fix**:
+   ```yaml
+   jobs:
+     placeholder:
+       name: Workflow Placeholder
+       runs-on: ubuntu-latest
+       steps:
+         - name: Placeholder step
+           run: echo "Jobs currently disabled"
+   ```
+
+2. **Invalid YAML Syntax**: Indentation errors, invalid characters
+   - **Solution**: Use YAML linter or validator before committing
+   - Test locally: `python3 -c "import yaml; yaml.safe_load(open('file.yml'))"`
+
+3. **Missing Required Fields**: Missing name, on, or jobs sections
+   - **Solution**: Ensure all three required fields are present
+
+**Usage:**
+
+```bash
+# Validate all workflow files
+python3 .github/scripts/validate_workflows.py
+
+# Validate specific pattern (e.g., L4 workflows)
+python3 .github/scripts/validate_workflows.py --pattern "L4*.yml"
+
+# Validate single file
+python3 .github/scripts/validate_workflows.py --file .github/workflows/my_workflow.yml
+```
+
+**Best Practices:**
+- Always validate workflow changes locally before pushing
+- Fix validation errors immediately - they will block PR merges
+- Use placeholder jobs for temporarily disabled workflows
+- Document why workflows are disabled in comments
+- Remove disabled workflows if no longer needed
+
+**Integration Points:**
+- `pr_checks.yml`: Runs validation for all PRs
+- `workflow_yaml_validation.yml`: Standalone validation workflow
+- CI/CD pipeline: Blocks merges on validation failures
 
 ## Workflow Patterns
 
@@ -408,20 +474,26 @@ The evo_middleware repository uses intelligent file change detection to optimize
    - Only `*.md` files changed (README, docs/, etc.)
    - No code or workflow changes
 
-3. **Component source code changes** → `full` mode (run ALL tests: L1, L2, L3, L4)
+3. **Workflow infrastructure changes** → `skeleton` mode (skip tests)
+   - **NEW RULE**: Changes to `.github/scripts/*.py` (validation/test/utility scripts) + yml + md
+   - These are workflow infrastructure files, not component code
+   - Should only trigger workflow validation (pr_checks), not L1/L2/L3/L4 tests
+   - Examples: `validate_workflows.py`, test utility scripts
+
+4. **Component source code changes** → `full` mode (run ALL tests: L1, L2, L3, L4)
    - **KEY RULE**: Any changes to component directories (HAL, Iris, cmaf, core, engine, helper, metadata, network, player, security, system, xtv, etc.)
    - Changes to non-test code paths
    - **This takes priority over test-specific optimizations below**
    - Ensures all test levels validate component changes
 
-4. **Test-specific changes only** → Optimized mode (run only affected tests)
+5. **Test-specific changes only** → Optimized mode (run only affected tests)
    - `l1_only`: Only `evo_tools/L1Tests/` or `.github/workflows/L1.yml` changed
    - `l2_only`: Only `evo_tools/L2Tests/` or `.github/workflows/L2.yml` changed
    - `l3_only`: Only `evo_tools/droid/` or L3 scripts/workflows changed
    - `l4_only`: Only `.github/workflows/L4*.yml` changed
    - Combined modes: `l1_l2`, `l1_l3`, `l2_l3`, etc.
 
-5. **Fallback** → `full` mode (run all tests)
+6. **Fallback** → `full` mode (run all tests)
    - Any other combination of changes
 
 **Implementation Pattern:**
@@ -429,8 +501,9 @@ The evo_middleware repository uses intelligent file change detection to optimize
 - name: Detect changed files
   id: filter
   run: |
-    # Calculate non_test_code_changes (excludes test dirs, yaml, docs)
-    non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/droid/)' changed_files.txt | wc -l)
+    # Calculate non_test_code_changes (excludes test dirs, yaml, docs, workflow scripts)
+    # Workflow scripts in .github/scripts/ should not trigger full test runs
+    non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/droid/)' changed_files.txt | wc -l)
     
     if [ "$non_test_code_changes" -eq 0 ]; then
       echo "test_doc_yml_only=true" >> $GITHUB_OUTPUT
@@ -456,13 +529,14 @@ The evo_middleware repository uses intelligent file change detection to optimize
 **Benefits:**
 - **Safety**: Component changes always trigger full validation
 - **Efficiency**: Test-only changes run optimized subset
-- **Cost savings**: Skip tests for docs/yaml-only PRs
+- **Cost savings**: Skip tests for docs/yaml/workflow-script-only PRs
 - **Consistency**: Predictable behavior based on change type
 
 **When to Update:**
 - Adding new component directories: Update `non_test_code_changes` pattern
 - New test levels (L5, etc.): Add to detection and run mode logic
 - Special optimization needs: Add before test-specific checks
+- New workflow infrastructure paths: Add to exclusion pattern (e.g., `.github/scripts/`)
 
 ## Trend Analysis and Failure Classification
 

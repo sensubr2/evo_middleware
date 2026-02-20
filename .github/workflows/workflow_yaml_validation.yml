@@ -1,0 +1,72 @@
+name: Workflow YAML Validation
+
+on:
+  workflow_call:
+  pull_request:
+    paths:
+      - '.github/workflows/**/*.yml'
+      - '.github/scripts/validate_workflows.py'
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - '.github/workflows/**/*.yml'
+      - '.github/scripts/validate_workflows.py'
+  workflow_dispatch:
+
+jobs:
+  validate-workflows:
+    name: Validate Workflow YAML Files
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install PyYAML
+      
+      - name: Validate all workflow files
+        run: |
+          echo "🔍 Validating GitHub Actions workflow files..."
+          python3 .github/scripts/validate_workflows.py --workflow-dir .github/workflows
+      
+      - name: Validate specific L4 workflows
+        run: |
+          echo ""
+          echo "🔍 Extra validation for L4 workflows..."
+          python3 .github/scripts/validate_workflows.py --workflow-dir .github/workflows --pattern "L4*.yml"
+      
+      - name: Summary
+        if: success()
+        run: |
+          echo "✅ All workflow YAML files are valid!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "This validation ensures:" >> $GITHUB_STEP_SUMMARY
+          echo "- Valid YAML syntax" >> $GITHUB_STEP_SUMMARY
+          echo "- Required fields present (name, on, jobs)" >> $GITHUB_STEP_SUMMARY
+          echo "- At least one job defined in jobs section" >> $GITHUB_STEP_SUMMARY
+          echo "- Valid trigger configuration" >> $GITHUB_STEP_SUMMARY
+          echo "- Proper job structure" >> $GITHUB_STEP_SUMMARY
+      
+      - name: Failure summary
+        if: failure()
+        run: |
+          echo "❌ Workflow YAML validation failed!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Please check the logs above for details on which files failed validation." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Common issues:" >> $GITHUB_STEP_SUMMARY
+          echo "- Empty jobs section (all jobs commented out)" >> $GITHUB_STEP_SUMMARY
+          echo "- Invalid YAML syntax" >> $GITHUB_STEP_SUMMARY
+          echo "- Missing required fields" >> $GITHUB_STEP_SUMMARY

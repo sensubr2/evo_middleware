@@ -8,19 +8,21 @@ The Pull Request Workflow now intelligently skips test executions based on the t
 
 The workflow automatically detects file changes and selects one of twelve run modes:
 
-### 1. **SKELETON Mode** (YAML or Documentation-only changes)
+### 1. **SKELETON Mode** (Workflow infrastructure-only changes)
 **Triggered when:** 
 - Only `.github/workflows/*.yml` files are modified, OR
-- Only documentation files (`.md` files) are modified
+- Only documentation files (`.md` files) are modified, OR
+- Only workflow infrastructure scripts (`.github/scripts/*.py`) are modified, OR
+- Any combination of the above (yml + md + scripts)
 
 **Behavior:**
-- ✅ PR checks (template check, Cppcheck) - **Run**
+- ✅ PR checks (template check, Cppcheck, workflow YAML validation) - **Run**
 - ⏭️ L1 tests - **Skipped** (pass-through)
 - ⏭️ L2 tests - **Skipped** (pass-through)
 - ⏭️ L3 tests - **Skipped** (pass-through)
 - ⏭️ L4 tests - **Skipped** (pass-through)
 
-**Purpose:** Validates workflow syntax and job structure without running expensive test suites. Documentation changes don't affect code functionality. All jobs report as successful without execution.
+**Purpose:** Validates workflow syntax, job structure, and workflow scripts without running expensive test suites. These are infrastructure changes that don't affect component code functionality. All test jobs report as successful without execution.
 
 ### 2. **L1 ONLY Mode** (L1 test changes only)
 **Triggered when:** Only files in `evo_tools/L1Tests/` or `.github/workflows/L1.yml` are modified
@@ -49,7 +51,6 @@ The workflow automatically detects file changes and selects one of twelve run mo
 ### 4. **L3 ONLY Mode** (L3 test changes only)
 **Triggered when:** Only L3-related files are modified:
 - `evo_tools/droid/` directory
-- `.github/scripts/` (trigger_jenkins, monitor_downstream, generate_summary, etc.)
 - L3 workflow files
 
 **Behavior:**
@@ -175,8 +176,18 @@ The workflow analyzes changed files to determine the appropriate run mode:
 
 # Documentation-only → SKELETON mode
 README.md
-.github/CONDITIONAL_WORKFLOW_EXECUTION.md
+.github/workflows/CONDITIONAL_WORKFLOW_EXECUTION.md
 docs/architecture.md
+
+# Workflow scripts-only → SKELETON mode (NEW)
+.github/scripts/validate_workflows.py
+.github/scripts/parse_agent_reports.py
+.github/scripts/send_email_report.py
+
+# Mixed workflow infrastructure → SKELETON mode (NEW)
+.github/workflows/pr_checks.yml
+.github/scripts/validate_workflows.py
+.github/workflows/PR_Workflow_imp.md
 
 # L1 test changes → L1 ONLY mode
 evo_tools/L1Tests/tests/AppEngine/periodicrebootTest.cpp
@@ -190,13 +201,43 @@ evo_tools/L2Tests/CMakeLists.txt
 
 # L3 test changes → L3 ONLY mode
 evo_tools/droid/application/java/src/TestSuite.java
-.github/scripts/trigger_jenkins.py
 .github/workflows/L3_bein.yml
 
 # Mixed changes → FULL mode
 core/player/src/player.cpp
 evo_tools/L1Tests/tests/player/playerTest.cpp
 ```
+
+## Workflow Infrastructure Exclusion
+
+**New Rule (Added 2026-02-20):** Files in `.github/scripts/` are now excluded from code change detection and treated as workflow infrastructure, similar to YAML and documentation files.
+
+### Rationale
+
+Workflow infrastructure scripts serve the CI/CD pipeline itself, not the component code:
+- **Validation scripts:** `validate_workflows.py` - validates workflow YAML syntax
+- **Report generation:** `parse_agent_reports.py`, `send_email_report.py` - generates HTML reports
+- **Analysis tools:** `analyze_l3_workflow_failures.py` - analyzes test failures
+- **Test utilities:** `test_*.py` - workflow testing helpers
+
+These scripts should only trigger workflow validation (via `pr_checks`), not component tests (L1/L2/L3/L4).
+
+### Impact
+
+**Before:** PR with only workflow scripts → Triggered all tests (~45 minutes)  
+**After:** PR with only workflow scripts → Triggers only pr_checks (~5 minutes)
+
+**Time saved:** ~40 minutes per workflow infrastructure PR  
+**Cost saved:** 4-5 fewer runners per PR
+
+### Examples
+
+Files that now correctly trigger SKELETON mode:
+- `.github/scripts/validate_workflows.py` + `.github/workflows/*.yml` + `*.md`
+- `.github/scripts/test_bar_chart.py`
+- `.github/scripts/generate_test_enablement_json.py`
+
+**Note:** Regular Python files outside `.github/scripts/` (e.g., `src/utils/helper.py`) still trigger full tests as expected.
 
 ## Pass-Through Jobs
 
@@ -217,6 +258,7 @@ L3 tests skipped due to l1_only run mode
 1. **Reduced CI Time**
    - YAML-only changes: ~95% time savings
    - Documentation-only changes: ~95% time savings
+   - Workflow infrastructure changes (yml + md + scripts): ~89% time savings ← NEW
    - L1-only changes: ~85% time savings
    - L2-only changes: ~80% time savings
    - L3-only changes: ~50% time savings

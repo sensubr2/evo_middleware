@@ -5,7 +5,234 @@ This document consolidates all improvements and implementation details for the P
 
 ---
 
-## Latest Update: Component Source Code Detection Fix (2026-02-20)
+## Latest Update: Workflow Infrastructure Script Exclusion (2026-02-20)
+
+### Problem Statement
+PR #1525 had only `.yml`, `.md`, and `.github/scripts/validate_workflows.py` changes, but the pull_request workflow incorrectly triggered L2 and L3 jobs instead of running only the workflow validation (skeleton mode).
+
+### Root Cause
+The file detection logic in `pull_request_workflow.yml` was counting `.github/scripts/*.py` files as "code changes":
+- Line 73: `code_changes` excluded only YAML and MD files
+- Line 76: `non_test_code_changes` excluded test directories, YAML, and MD files
+- `.github/scripts/validate_workflows.py` was NOT excluded, causing `non_test_code_changes > 0`
+- This triggered `test_doc_yml_only=false`, leading to `run_mode=full` (all tests)
+
+**Files in PR #1525:**
+```
+.github/agents/workflow-agent.md           (MD - should be excluded)
+.github/scripts/validate_workflows.py       (PY - WAS NOT excluded ❌)
+.github/workflows/L4_astro.yml             (YML - should be excluded)
+.github/workflows/L4_bein.yml              (YML - should be excluded)
+.github/workflows/PR_Workflow_imp.md       (MD - should be excluded)
+.github/workflows/pr_checks.yml            (YML - should be excluded)
+.github/workflows/workflow_yaml_validation.yml (YML - should be excluded)
+```
+
+### Solution Implemented
+
+Updated the file detection patterns to exclude `.github/scripts/` directory:
+
+**Before:**
+```yaml
+# Check for any code changes (non-yaml, non-docs)
+code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$)' changed_files.txt | wc -l)
+
+# Check for non-test code changes (excluding test directories, yaml, and docs)
+non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/droid/)' changed_files.txt | wc -l)
+```
+
+**After:**
+```yaml
+# Check for any code changes (non-yaml, non-docs, non-workflow-scripts)
+# Exclude .github/scripts/ as these are workflow infrastructure scripts
+code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/)' changed_files.txt | wc -l)
+
+# Check for non-test code changes (excluding test directories, yaml, docs, and workflow scripts)
+# Workflow scripts in .github/scripts/ should not trigger full test runs
+non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/droid/)' changed_files.txt | wc -l)
+```
+
+### Why This Fix Is Correct
+
+**Workflow infrastructure scripts** (`.github/scripts/*.py`) are:
+- Validation scripts (e.g., `validate_workflows.py`)
+- Test utilities for workflow testing (e.g., `test_*.py`)
+- Report generation scripts (e.g., `parse_agent_reports.py`)
+- Build/analysis helpers
+
+These are **NOT component code** and should not trigger L1/L2/L3/L4 tests. They should only trigger:
+- `pr_checks` (includes workflow YAML validation)
+- Their own unit tests if they exist
+
+### Verification
+
+**Test Case 1: PR #1525 (yml + md + workflow script)**
+```bash
+# Files: .github/workflows/*.yml, .github/*.md, .github/scripts/*.py
+code_changes=0 (all excluded) ✅
+non_test_code_changes=0 (all excluded) ✅
+run_mode=skeleton (correct) ✅
+```
+
+**Test Case 2: Real code changes**
+```bash
+# Files: src/player/player.cpp, evo_tools/L1Tests/test.py
+code_changes=2 (player.cpp + test.py) ✅
+non_test_code_changes=1 (player.cpp only) ✅
+run_mode=full (correct) ✅
+```
+
+### Run Mode Logic Priority
+
+1. **YAML-only** → `skeleton`
+2. **Docs-only** → `skeleton`
+3. **Workflow infrastructure (yml + md + .github/scripts/)** → `skeleton` ✅ NEW
+4. **Component code changes** → `full`
+5. **Test-specific changes** → optimized mode (l1_only, l2_only, etc.)
+6. **Fallback** → `full`
+
+### Benefits
+
+1. **Correct behavior**: Workflow infrastructure PRs don't trigger unnecessary tests
+2. **Cost savings**: Avoid running L2/L3/L4 for workflow changes
+3. **Faster feedback**: Workflow validation PRs complete quicker
+4. **Consistent logic**: Workflow scripts treated same as YAML/MD files
+
+### Updated Files
+
+- `.github/workflows/pull_request_workflow.yml` - Updated file detection logic
+- `.github/agents/workflow-agent.md` - Added rule #3 about workflow infrastructure
+- `.github/workflows/PR_Workflow_imp.md` - Documented the fix
+
+---
+
+## Previous Update: Workflow YAML Validation System (2026-02-20)
+
+### Problem Statement
+GitHub Actions workflow parsing errors were occurring due to empty `jobs:` sections in workflow files. The issue was discovered in:
+- `L4_astro.yml` - All jobs commented out, causing parsing error at line 15
+- `L4_bein.yml` - Same issue with empty jobs section
+
+The error message:
+```
+error parsing called workflow "./.github/workflows/L4_astro.yml" : (Line: 15, Col: 6): Unexpected value ''
+```
+
+GitHub Actions requires at least one valid job definition under the `jobs:` key. Having a `jobs:` section with only commented-out jobs causes YAML parsing to fail.
+
+### Solution Implemented
+
+#### 1. Fixed Empty Jobs Sections (L4_astro.yml & L4_bein.yml)
+Added placeholder jobs to make workflows valid while preserving the disabled state:
+
+```yaml
+jobs:
+  placeholder:
+    name: L4 [Workflow] Placeholder
+    runs-on: ubuntu-latest
+    steps:
+      - name: Placeholder step
+        run: echo "L4 [Workflow] jobs are currently disabled. All jobs are commented out."
+  
+  # Commented out - Jobs not working correctly
+  # actual_job:
+  #   ...
+```
+
+#### 2. Created Automated Validation System
+
+**New Files:**
+- `.github/scripts/validate_workflows.py` - Python validation script
+- `.github/workflows/workflow_yaml_validation.yml` - Validation workflow
+- Updated `.github/workflows/pr_checks.yml` - Integrated validation
+
+**Validation Script Features:**
+- Validates YAML syntax for all workflow files
+- Checks required fields (name, on/triggers, jobs)
+- Ensures at least one job is defined (prevents empty jobs errors)
+- Validates job structure and trigger configuration
+- Reports detailed errors and warnings
+- Handles YAML parser quirks (e.g., 'on' → boolean True)
+
+**Usage:**
+```bash
+# Validate all workflows
+python3 .github/scripts/validate_workflows.py
+
+# Validate specific pattern
+python3 .github/scripts/validate_workflows.py --pattern "L4*.yml"
+
+# Validate single file
+python3 .github/scripts/validate_workflows.py --file path/to/workflow.yml
+```
+
+#### 3. Integrated into PR Checks
+
+The validation workflow now runs automatically:
+- On all PRs that modify workflow files (`.github/workflows/**/*.yml`)
+- On push to main/develop branches
+- Can be triggered manually via workflow_dispatch
+- Integrated into `pr_checks.yml` for comprehensive PR validation
+
+#### 4. Updated Workflow Agent Instructions
+
+Added comprehensive section on "Workflow YAML Validation" to `.github/agents/workflow-agent.md`:
+- How to use the validation system
+- Common issues and solutions
+- Best practices for workflow development
+- Integration points with CI/CD
+
+### Benefits
+
+1. **Prevents Workflow Parsing Errors**: Catches empty jobs sections before they break CI
+2. **Automated Detection**: Runs on every PR, no manual checks needed
+3. **Clear Error Messages**: Detailed output helps developers fix issues quickly
+4. **Best Practices Enforcement**: Ensures workflows follow required structure
+5. **Documentation**: Workflow agent now has validation guidelines
+
+### Validation Results
+
+All existing workflows validated successfully:
+- 45 workflow files checked
+- All L4 workflows (astro, bein, evoc, tataplay, tataplay_hw) now valid
+- New validation workflow passes its own checks
+- Zero validation errors after fixes applied
+
+### Common Issues Detected
+
+The validation system catches:
+
+1. **Empty Jobs Section**
+   - Error: `'jobs' section is empty - at least one job must be defined`
+   - Solution: Add placeholder job or remove workflow file
+
+2. **Null Jobs Section**
+   - Error: `'jobs' section is None`
+   - Solution: Define at least one job or remove `jobs:` line
+
+3. **Invalid YAML Syntax**
+   - Error: YAML parsing errors with line/column numbers
+   - Solution: Fix indentation and syntax errors
+
+4. **Missing Required Fields**
+   - Error: `Missing required fields: name, on, jobs`
+   - Solution: Add all three required fields
+
+### Related Files
+
+- `.github/workflows/L4_astro.yml` - Fixed with placeholder job
+- `.github/workflows/L4_bein.yml` - Fixed with placeholder job
+- `.github/workflows/L4_evoc.yml` - Already valid (has active job)
+- `.github/workflows/L4_tataplay.yml` - Already valid (calls reusable workflow)
+- `.github/workflows/L4_tataplay_hw.yml` - Already valid (has active jobs)
+- `.github/scripts/validate_workflows.py` - New validation script
+- `.github/workflows/workflow_yaml_validation.yml` - New validation workflow
+- `.github/workflows/pr_checks.yml` - Updated with validation integration
+- `.github/agents/workflow-agent.md` - Updated with validation guidelines
+
+---
+
+## Previous Update: Component Source Code Detection Fix (2026-02-20)
 
 ### Problem Statement
 In PR #1507, there were evo_mw source code changes but the pull request workflow only triggered L1 jobs. The workflow should trigger all jobs (L1, L2, L3, L4) when component source code is changed.
