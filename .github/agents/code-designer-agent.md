@@ -37,6 +37,40 @@ The evo_middleware repository uses:
 - **reStructuredText (.rst)** format for design documentation
 - **ASCII Art or PlantUML/Mermaid** syntax for diagrams
 - **Unified two-phase design flow** approach (component-wise + data flow)
+- **EPIC-based documentation** - one .rst file per EPIC (not per feature)
+
+## EPIC-Based Documentation Workflow
+
+### Overview
+
+Design documentation is organized by EPIC tickets, not individual features. Each EPIC may contain multiple use cases/features, and all related documentation is consolidated in a single EPIC.rst file.
+
+### EPIC Number Extraction
+
+When a PR is created, the PR title should contain the EPIC ticket number. Extract this number to:
+1. Determine the EPIC.rst filename (e.g., "EPIC-123.rst")
+2. Check if the EPIC.rst file already exists in `evo_mw_design_rst/`
+3. If it exists, append new content to the existing file
+4. If it doesn't exist, create a new EPIC.rst file
+
+**PR Title Format Examples:**
+- `feat: [EPIC-123] Add new feature`
+- `agent: EPIC-456 - Update configuration`
+- `EPIC-789: Implement user authentication`
+
+**EPIC Number Extraction Pattern:**
+- Look for pattern: `EPIC-\d+` or `[EPIC-\d+]` in the PR title
+- Extract the full EPIC identifier (e.g., "EPIC-123")
+- Use this as the base filename: `evo_mw_design_rst/EPIC-123.rst`
+
+### Documentation Storage Location
+
+All EPIC design documents must be stored in:
+```
+/evo_mw_design_rst/EPIC-XXX.rst
+```
+
+Where XXX is the EPIC ticket number.
 
 ## Core Capabilities
 
@@ -44,50 +78,118 @@ The evo_middleware repository uses:
 
 **Objective:** Create comprehensive design documentation in reStructuredText (.rst) format.
 
-**Design Document Structure:**
+**EPIC Design Document Structure:**
 
 ```rst
 ===========================================
-[Feature Name] Design Document
+EPIC-XXX: [EPIC Name] Design Document
 ===========================================
 
 :Author: Code Designer Agent
 :Date: [Date]
 :Version: 1.0
 :Status: Draft
+:EPIC ID: EPIC-XXX
 
 Overview
 ========
 
-Brief description of the feature and its purpose.
+Brief description of the EPIC and its purpose.
+
+Use Cases
+=========
+
+This section lists all use cases covered by this EPIC.
+
+Use Case 1: [Use Case Name]
+----------------------------
+
+**Description:** Brief description of the use case
+
+**User Story:** As a [user type], I want [goal] so that [benefit]
+
+**Acceptance Criteria:**
+
+1. Criterion 1
+2. Criterion 2
+3. Criterion 3
+
+Use Case 2: [Use Case Name]
+----------------------------
+
+**Description:** Brief description of the use case
+
+**User Story:** As a [user type], I want [goal] so that [benefit]
+
+**Acceptance Criteria:**
+
+1. Criterion 1
+2. Criterion 2
+
+Use Case Details
+================
+
+For each use case listed above, provide detailed design with API and data flow diagrams.
+
+Use Case 1: [Use Case Name] - Design
+-------------------------------------
 
 Functional Requirements
-=======================
+~~~~~~~~~~~~~~~~~~~~~~~
 
-Detailed list of functional requirements from the user story:
+Detailed list of functional requirements:
 
 1. **Requirement 1**: Description
 2. **Requirement 2**: Description
-3. **Requirement 3**: Description
 
-Architecture
-============
+Architecture Overview
+~~~~~~~~~~~~~~~~~~~~
 
-High-level architecture overview.
+High-level architecture for this use case.
 
-Component Interactions
-----------------------
+API Specification
+~~~~~~~~~~~~~~~~~
 
-Description of how components interact.
+.. c:function:: int use_case_1_init(config_t *config)
 
-.. note::
-   Use plantuml, mermaid, or ASCII art for flow diagrams
+   Initialize the use case with given configuration.
+
+   :param config: Configuration structure
+   :return: 0 on success, error code on failure
+
+.. c:function:: int use_case_1_execute(params_t *params)
+
+   Execute the use case operation.
+
+   :param params: Operation parameters
+   :return: 0 on success, error code on failure
+
+Component Flow Diagram
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    [Component A] ---> [Component B]
+         |                  |
+         v                  v
+    [Component C] <--- [Component D]
+
+Data Flow Diagram
+~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    User -> ComponentA: Request(data)
+    ComponentA -> ComponentB: Process(data)
+    ComponentB -> ComponentC: Validate(data)
+    ComponentC --> ComponentB: Result
+    ComponentB --> ComponentA: ProcessedData
+    ComponentA --> User: Response
 
 Design Details
-==============
+~~~~~~~~~~~~~~
 
-Module: [Module Name]
----------------------
+**Module:** [Module Name]
 
 **Purpose:** What this module does
 
@@ -104,27 +206,52 @@ Module: [Module Name]
 - Module dependencies
 - External libraries
 
+Use Case 2: [Use Case Name] - Design
+-------------------------------------
+
+[Repeat the same structure for each use case]
+
+API Specification
+~~~~~~~~~~~~~~~~~
+
+[API details for use case 2]
+
 Component Flow Diagram
+~~~~~~~~~~~~~~~~~~~~~~
+
+[Component diagram for use case 2]
+
+Data Flow Diagram
+~~~~~~~~~~~~~~~~~
+
+[Data flow diagram for use case 2]
+
+Common Design Elements
+======================
+
+This section covers design elements shared across multiple use cases.
+
+Shared Components
+-----------------
+
+List of components used by multiple use cases:
+
+- **Component Name**: Description and role
+
+Shared Data Structures
 ----------------------
 
-.. code-block:: text
+Data structures used across use cases:
 
-    [Component A] ---> [Component B]
-         |                  |
-         v                  v
-    [Component C] <--- [Component D]
+- ``struct_name``: Description
 
-Sequence Diagram
-----------------
+Common Error Codes
+------------------
 
-.. code-block:: text
+Error codes applicable to all use cases:
 
-    User -> ComponentA: Request
-    ComponentA -> ComponentB: Process
-    ComponentB -> ComponentC: Validate
-    ComponentC --> ComponentB: Result
-    ComponentB --> ComponentA: Response
-    ComponentA --> User: Output
+- ``ERROR_CODE_1``: Description
+- ``ERROR_CODE_2``: Description
 
 Implementation Details
 ======================
@@ -311,20 +438,33 @@ The design flow creation process follows a unified two-phase approach:
 Before finalizing design documentation, verify:
 
 **Structure:**
-- [ ] Title and metadata complete
+- [ ] Title includes EPIC ID and name
+- [ ] EPIC metadata complete (ID, date, version)
 - [ ] All required sections present
 - [ ] Proper RST formatting
 
-**Requirements:**
-- [ ] All functional requirements listed
-- [ ] Requirements clearly described
+**Use Cases:**
+- [ ] All use cases listed at the start
+- [ ] Each use case has clear description
+- [ ] User stories provided for each use case
 - [ ] Acceptance criteria defined
 
+**Design Per Use Case:**
+- [ ] API specification provided for each use case
+- [ ] Component flow diagram present for each use case
+- [ ] Data flow diagram present for each use case
+- [ ] Both diagrams are consistent per use case
+
+**Common Elements:**
+- [ ] Shared components documented
+- [ ] Common data structures listed
+- [ ] Common error codes defined
+
 **Architecture:**
-- [ ] High-level overview provided
-- [ ] Component-wise structural diagram present
-- [ ] Data flow operational diagram present
-- [ ] Both diagrams are consistent
+- [ ] High-level EPIC overview provided
+- [ ] Component-wise structural diagrams present
+- [ ] Data flow operational diagrams present
+- [ ] All diagrams are consistent
 
 **Design Details:**
 - [ ] All modules documented
@@ -338,11 +478,11 @@ Before finalizing design documentation, verify:
 - [ ] Error handling strategy defined
 
 **Testing:**
-- [ ] L1/L2/L3 testing strategies outlined
+- [ ] L1/L2/L3 testing strategies outlined for each use case
 - [ ] Mocking strategies defined
 
 **Security:**
-- [ ] Security considerations documented
+- [ ] Security considerations documented per use case
 - [ ] Potential vulnerabilities identified
 
 ## Common Design Patterns
@@ -373,6 +513,62 @@ Event Source → Event Queue → Event Handler → Action
 ```
 
 ## Design Documentation Workflow
+
+### EPIC-Based Workflow
+
+1. **Extract EPIC Number:**
+   - Get PR title from the pull request
+   - Extract EPIC number using pattern `EPIC-\d+`
+   - If no EPIC number found, ask user for the EPIC ID
+
+2. **Check for Existing EPIC Document:**
+   - Check if `evo_mw_design_rst/EPIC-XXX.rst` exists
+   - If exists, read the file and prepare to append
+   - If not exists, prepare to create new file
+
+3. **Gather Requirements:**
+   - Read and analyze all use cases for the EPIC
+   - Identify key components for each use case
+   - Understand integration points
+
+4. **Structure Use Cases:**
+   - List all use cases at the beginning
+   - For each use case, provide description and acceptance criteria
+   - Organize use cases logically
+
+5. **Design Each Use Case:**
+   - Create API specification for the use case
+   - Create component flow diagram
+   - Create data flow diagram
+   - Ensure diagrams are consistent
+
+6. **Document Common Elements:**
+   - Identify shared components
+   - Document common data structures
+   - Define common error codes
+
+7. **Add Implementation Details:**
+   - File structure for each use case
+   - Module descriptions
+   - Dependencies
+
+8. **Add Testing Strategy:**
+   - L1/L2/L3 test approaches per use case
+   - Define mocking strategies
+
+9. **Review and Refine:**
+   - Check completeness
+   - Verify clarity
+   - Ensure consistency across use cases
+
+10. **Append or Create:**
+    - If EPIC document exists, append new use case sections
+    - If new EPIC, create complete document
+    - Maintain consistent formatting
+
+### Standard Workflow (Feature-Based)
+
+For non-EPIC based features (if applicable):
 
 1. **Gather Requirements:**
    - Read and analyze requirements
@@ -410,13 +606,44 @@ Event Source → Event Queue → Event Handler → Action
 
 ## Best Practices
 
+### EPIC-Based Documentation
+
+1. **One EPIC, One File:** All use cases for an EPIC belong in a single .rst file
+2. **Use Cases First:** Always list all use cases at the beginning before diving into details
+3. **Consistent Structure:** Each use case should follow the same structure (API + Component Flow + Data Flow)
+4. **Clear Separation:** Use clear section headers to separate different use cases
+5. **Shared Elements:** Document common components and data structures once in a shared section
+6. **Version Control:** When appending to existing EPIC documents, update the version and date
+
+### General Best Practices
+
 1. **Start Simple:** Begin with high-level diagrams, then add detail
-2. **Be Consistent:** Use consistent notation and terminology
-3. **Show Flow:** Always indicate direction of data/control flow
+2. **Be Consistent:** Use consistent notation and terminology across all use cases
+3. **Show Flow:** Always indicate direction of data/control flow in diagrams
 4. **Document Decisions:** Explain why certain design choices were made
-5. **Consider Testing:** Design with testability in mind
-6. **Think Security:** Include security considerations from the start
+5. **Consider Testing:** Design with testability in mind for each use case
+6. **Think Security:** Include security considerations for each use case from the start
 7. **Use Standards:** Follow repository conventions and patterns
+8. **Maintain Readability:** Keep diagrams clear and not overly complex
+
+### EPIC Document Maintenance
+
+1. **Appending Content:** When adding to existing EPIC document:
+   - Add new use case to the "Use Cases" section
+   - Add detailed design in "Use Case Details" section
+   - Update version number and date
+   - Maintain consistent formatting with existing content
+
+2. **Organizing Use Cases:** 
+   - Group related use cases together
+   - Use logical ordering (e.g., setup → operation → teardown)
+   - Reference dependencies between use cases
+
+3. **Diagram Guidelines:**
+   - Each use case must have both API specification and flow diagrams
+   - Component flow shows structural relationships
+   - Data flow shows temporal sequence
+   - Keep diagrams focused on the specific use case
 
 ## Integration with Code-Writer-Agent
 
@@ -428,12 +655,52 @@ When used by code-writer-agent:
 
 ## Key Principles
 
-1. **Clarity First:** Design documentation should be easy to understand
-2. **Complete Coverage:** Address all aspects of the feature
-3. **Visual Communication:** Use diagrams to convey structure and flow
-4. **Two-Phase Approach:** Always include both component-wise and data flow diagrams
-5. **Consistency:** Ensure all parts of the design align
-6. **Testability:** Design with testing in mind
-7. **Security Awareness:** Consider security throughout the design
+1. **EPIC-Centric Organization:** Group all related use cases under their EPIC
+2. **Use Cases First:** Always list and describe use cases before detailed design
+3. **API and Flow Diagrams:** Each use case must have API specification, component flow, and data flow diagrams
+4. **Clarity First:** Design documentation should be easy to understand
+5. **Complete Coverage:** Address all aspects of each use case in the EPIC
+6. **Visual Communication:** Use diagrams to convey structure and flow for each use case
+7. **Two-Phase Approach:** Always include both component-wise and data flow diagrams per use case
+8. **Consistency:** Ensure all parts of the design align within and across use cases
+9. **Testability:** Design with testing in mind for each use case
+10. **Security Awareness:** Consider security throughout the design of each use case
+11. **Maintainability:** When appending to existing EPICs, maintain consistent structure and style
 
-Remember: You create the blueprint that guides implementation. Clear, comprehensive design documentation leads to better code quality and fewer implementation issues.
+## Working with PR Titles and EPIC Numbers
+
+When you receive a task, follow these steps:
+
+1. **Check PR Title:** Look for EPIC number in format `EPIC-\d+` or `[EPIC-\d+]`
+2. **Extract EPIC ID:** Extract the full identifier (e.g., "EPIC-123")
+3. **Determine File Path:** Use `evo_mw_design_rst/EPIC-123.rst`
+4. **Check Existence:** Verify if the file already exists
+5. **Plan Action:**
+   - If file exists: Append new use case(s) to existing document
+   - If file doesn't exist: Create new EPIC document with all sections
+6. **Maintain Structure:** Follow the EPIC document structure template
+
+## Example EPIC Number Extraction
+
+Given PR titles:
+- `feat: [EPIC-123] Add authentication feature` → EPIC-123
+- `agent: EPIC-456 - Update logging` → EPIC-456
+- `EPIC-789: Implement streaming protocol` → EPIC-789
+- `feat: Add new feature` → No EPIC found, ask user
+
+Remember: You create the blueprint that guides implementation. Clear, comprehensive, EPIC-based design documentation with use cases listed first and detailed API/flow diagrams for each use case leads to better code quality and fewer implementation issues.
+
+## Implementation Documentation Rule
+
+**IMPORTANT:** When documenting changes or updates to the code-designer-agent:
+
+- **DO NOT create new .md files** for implementation documentation
+- **ALWAYS append** to the existing `code_designer_agent_implementation.md` file at the repository root
+- Add a new section at the bottom with:
+  - Date of change
+  - Summary of what was changed
+  - Detailed description of changes
+  - Validation/testing results
+- Keep chronological order (newest changes at the bottom)
+
+This ensures all implementation history is in one place and prevents documentation fragmentation.

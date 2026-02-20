@@ -236,7 +236,8 @@ Create and maintain high-quality GitHub Copilot agents that:
 **After Creating/Updating Agent:**
 
 - [ ] Update `.github/agents/README.md` with agent entry
-- [ ] Document agent in appropriate summary files
+- [ ] Document changes in agent's implementation file (e.g., `agent-name_implementation.md`)
+- [ ] **DO NOT create new root-level .md files** for implementation docs
 - [ ] Test agent invocation works correctly
 - [ ] Verify character count: `wc -c .github/agents/agent-name.md` (<30,000)
 - [ ] Check for broken references
@@ -275,6 +276,25 @@ Add entry following this template:
 - Agent configuration file: `.github/agents/agent-name.md`
 - Summary/guide (optional): `.github/AGENT_NAME_SUMMARY.md`
 - Quick reference (optional): `.github/QUICKSTART_AGENT_NAME.md`
+
+**Implementation Documentation Rule:**
+
+**CRITICAL:** When documenting changes or updates to any agent:
+- **DO NOT create new .md files** for implementation documentation at the repository root
+- **ALWAYS append** to the agent's existing implementation file (e.g., `<agent-name>_implementation.md`)
+- If no implementation file exists for an agent, create one following this naming: `<agent-name>_implementation.md`
+- Add new sections at the bottom with:
+  - Date of change
+  - Summary of what was changed
+  - Detailed description of changes
+  - Validation/testing results
+- Keep chronological order (newest changes at the bottom)
+- This prevents documentation fragmentation and keeps all implementation history consolidated
+
+**Example:**
+- For code-designer-agent: `code_designer_agent_implementation.md`
+- For workflow-agent: `workflow_agent_implementation.md`
+- For l1-writer-agent: `l1_writer_agent_implementation.md`
 
 **General Documentation:**
 - All agents listed in: `.github/agents/README.md`
