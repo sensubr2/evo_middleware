@@ -1,0 +1,407 @@
+==================================================================================
+Auto Standby CE Box Support - Disable for Commercial, Enable for Residential
+==================================================================================
+
+:Author: Code Designer Agent
+:Date: 2026-02-20
+:Version: 1.2
+:Status: Completed
+:JIRA ID: IPDTH-58667
+:PR: https://github.com/synamedia-evo-sw/evo_middleware/pull/1509
+:PR Title: feat: [IPDTH-58667][Astro-C] Auto Standby CE box support - disable for commercial, enable for residential
+:Filename: IPDTH-58667.rst
+
+Overview
+========
+
+This design document describes the implementation of Auto Standby mode enhancement for CE (Commercial Equipment) boxes. The feature automatically adjusts Auto Standby behavior based on the smart card's CE bit (CA_PERSONAL_PROPERTY_IS_COMMERICAL). Commercial Equipment requires always-on operation, so Auto Standby is disabled when CE bit indicates commercial mode, and enabled for residential mode.
+
+The implementation includes optimization to avoid duplicate processing by tracking the CE bit value and only reinitializing when the value actually changes. Code has been refactored to eliminate duplication by extracting common CE bit reading logic into a dedicated helper function.
+
+Use Cases
+=========
+
+This section lists the use case covered by this CR.
+
+Use Case 1: Internal Function Parameter Validation Optimization
+----------------------------------------------------------------
+
+**Description:** Remove redundant NULL pointer validation from static ReadCEBitValue function
+
+**User Story:** As a developer, I want to eliminate unnecessary parameter validation in static internal functions so that code is more efficient and maintainable
+
+**Acceptance Criteria:**
+
+1. Remove NULL check for ce_bit_value parameter in ReadCEBitValue function
+2. Ensure all callers of ReadCEBitValue properly validate parameters before calling
+3. Function behavior remains unchanged for valid inputs
+4. No impact on system functionality or reliability
+5. Code maintainability is improved by reducing redundant checks
+
+Use Case Details
+================
+
+Use Case 1: Internal Function Parameter Validation Optimization - Design
+-------------------------------------------------------------------------
+
+Functional Requirements
+~~~~~~~~~~~~~~~~~~~~~~~
+
+1. **Remove Redundant Validation**: Eliminate NULL pointer check for ce_bit_value parameter in static ReadCEBitValue function
+2. **Maintain Function Behavior**: Ensure function logic remains unchanged for all valid inputs
+3. **Caller Responsibility**: All callers must validate parameters before invoking ReadCEBitValue
+4. **Code Quality**: Improve code maintainability by following best practices for static function design
+5. **Zero Functional Impact**: No change to system behavior or functionality
+
+Architecture Overview
+~~~~~~~~~~~~~~~~~~~~~
+
+The Auto Standby module is part of the AppEngine component responsible for managing automatic standby functionality for set-top boxes. The ReadCEBitValue function is an internal static function used to read CE (Conditional Access) bit values from the smartcard.
+
+**Module Structure:**
+
+- Auto Standby State Machine
+- CE Bit Reading (ReadCEBitValue - internal static function)
+- Card Status Management
+- Configuration Management
+
+API Specification
+~~~~~~~~~~~~~~~~~
+
+.. c:function:: static STATUS ReadCEBitValue(_out_ UBYTE *ce_bit_value)
+
+   Read CE bit value from the conditional access card (internal static function).
+   
+   **Note**: This is a static function and is only called internally within autostandby.c.
+   Callers are responsible for parameter validation before calling this function.
+
+   :param ce_bit_value: Output parameter to receive the CE bit value
+   :return: OK on success, ERROR on failure
+   
+   **Preconditions:**
+   
+   - ce_bit_value must be a valid non-NULL pointer (caller's responsibility)
+   - Card must be initialized and accessible
+   
+   **Postconditions:**
+   
+   - On success: ce_bit_value contains the read CE bit value
+   - On failure: ERROR is returned
+
+**Change Summary:**
+
+Before refactoring:
+
+.. code-block:: c
+
+   static STATUS ReadCEBitValue(_out_ UBYTE *ce_bit_value)
+   {
+       EPGE_ENTRY_DBG(("ReadCEBitValue"));
+       
+       if (ce_bit_value == NULL)
+       {
+           EPGE_ERROR_DBG(("ReadCEBitValue: Invalid parameter"));
+           return ERROR;
+       }
+       
+       /* Check card status and read CE bit value */
+       ...
+   }
+
+After refactoring:
+
+.. code-block:: c
+
+   static STATUS ReadCEBitValue(_out_ UBYTE *ce_bit_value)
+   {
+       EPGE_ENTRY_DBG(("ReadCEBitValue"));
+       
+       /* Check card status and read CE bit value */
+       /* Caller is responsible for parameter validation */
+       ...
+   }
+
+Component Flow Diagram
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    +-----------------------+
+    | Auto Standby Module   |
+    | (Public Interface)    |
+    +-----------+-----------+
+                |
+                | Calls with validated parameters
+                v
+    +-----------------------+
+    | ReadCEBitValue()      |
+    | (Static Internal Fn)  |
+    +-----------+-----------+
+                |
+                | 1. Check card status
+                v
+    +-----------------------+
+    | ENGAPIVideoguardGet   |
+    | CardStatus()          |
+    +-----------+-----------+
+                |
+                | 2. If card ready
+                v
+    +-----------------------+
+    | EVIDEOGUARDGetBit()   |
+    | (Read CE bit)         |
+    +-----------+-----------+
+                |
+                | 3. Return CE bit value
+                v
+    +-----------------------+
+    | Caller receives value |
+    +-----------------------+
+
+Data Flow Diagram
+~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    AutoStandbyPublicAPI -> ReadCEBitValue: Call with valid ce_bit_value pointer
+    Note: Caller validates parameter before calling
+    
+    ReadCEBitValue -> ENGAPIVideoguardGetCardStatus: Check card status
+    ENGAPIVideoguardGetCardStatus --> ReadCEBitValue: card_status
+    
+    alt Card Ready
+        ReadCEBitValue -> EVIDEOGUARDGetBit: Read CE bit value
+        EVIDEOGUARDGetBit --> ReadCEBitValue: CE bit value
+        ReadCEBitValue -> ReadCEBitValue: Store in *ce_bit_value
+        ReadCEBitValue --> AutoStandbyPublicAPI: OK with ce_bit_value set
+    else Card Not Ready
+        ReadCEBitValue -> ReadCEBitValue: Set *ce_bit_value = 0
+        ReadCEBitValue --> AutoStandbyPublicAPI: ERROR
+    end
+
+Design Details
+~~~~~~~~~~~~~~
+
+**Module:** Auto Standby (``engine/AppEngine/code/autostandby.c``)
+
+**Purpose:** Manages automatic standby functionality including CE bit reading for conditional access
+
+**Key Changes:**
+
+1. **Removed Code:**
+   
+   .. code-block:: c
+   
+      if (ce_bit_value == NULL)
+      {
+          EPGE_ERROR_DBG(("ReadCEBitValue: Invalid parameter"));
+          return ERROR;
+      }
+
+2. **Rationale:**
+   - ReadCEBitValue is a static function (internal to autostandby.c)
+   - All callers are within the same module and controlled
+   - Parameter validation should be done at public API boundaries, not internal static functions
+   - Reduces code complexity and improves maintainability
+
+**Function Responsibilities:**
+
+- ``ReadCEBitValue()`` - Reads CE bit value from conditional access card (static internal)
+  - Checks card status
+  - Reads CE bit if card is ready
+  - Returns status and CE bit value through output parameter
+
+**Caller Responsibilities:**
+
+- All functions calling ReadCEBitValue must:
+  - Validate ce_bit_value parameter is not NULL before calling
+  - Handle returned ERROR status appropriately
+  - Ensure ce_bit_value pointer is valid and points to writable memory
+
+**Dependencies:**
+
+- Videoguard CA API (ENGAPIVideoguardGetCardStatus, EVIDEOGUARDGetBit)
+- AppEngine debugging macros (EPGE_ENTRY_DBG, EPGE_ERROR_DBG, EPGE_DBG)
+
+Common Design Elements
+======================
+
+Shared Components
+-----------------
+
+- **Auto Standby State Machine**: Manages standby states and transitions
+- **CA Interface**: Provides conditional access functionality
+- **Debug Logging**: EPGE debug macros for tracing and debugging
+
+Shared Data Structures
+-----------------------
+
+- ``UBYTE``: Unsigned byte type for CE bit value
+- ``STATUS``: Return status (OK or ERROR)
+- ``CA_CARD_STATUS``: Card status enumeration
+
+Common Error Codes
+------------------
+
+- ``OK``: Operation successful
+- ``ERROR``: Operation failed
+
+Implementation Details
+======================
+
+File Structure
+--------------
+
+- ``engine/AppEngine/code/autostandby.c`` - Auto Standby implementation including ReadCEBitValue function
+
+Changes Made
+------------
+
+**File**: ``engine/AppEngine/code/autostandby.c``
+
+**Function**: ``ReadCEBitValue()`` (static)
+
+**Lines Removed**: 6 lines (NULL check and error logging)
+
+.. code-block:: diff
+
+   -    if (ce_bit_value == NULL)
+   -    {
+   -        EPGE_ERROR_DBG(("ReadCEBitValue: Invalid parameter"));
+   -        return ERROR;
+   -    }
+
+**Impact**: 
+- Reduced lines of code: -6 lines
+- Improved code maintainability
+- No functional impact on system behavior
+- All existing callers already validate parameters
+
+Error Handling
+--------------
+
+Error handling strategy:
+
+1. Public API functions perform parameter validation
+2. Static internal functions assume valid parameters (caller's responsibility)
+3. Function-level errors (card status, read failures) are still handled and returned
+4. Consistent error code usage (OK/ERROR)
+
+Testing Strategy
+================
+
+L1 Unit Testing
+---------------
+
+**Test Coverage Areas:**
+
+- ReadCEBitValue function behavior with valid parameters
+- Card status check handling
+- CE bit reading success/failure scenarios
+- Return status validation
+
+**Key Test Scenarios:**
+
+1. **Valid Call with Card Ready**: 
+   - Call ReadCEBitValue with valid pointer
+   - Card status returns CA_CARD_READY
+   - Verify CE bit is read successfully
+   - Verify return status is OK
+
+2. **Valid Call with Card Not Ready**:
+   - Call ReadCEBitValue with valid pointer
+   - Card status returns not ready
+   - Verify return status is ERROR
+   - Verify ce_bit_value is set to 0
+
+3. **Integration with Callers**:
+   - Verify all callers validate ce_bit_value before calling
+   - Verify callers handle ERROR return status
+
+**Mocking Strategy:**
+
+- Mock ENGAPIVideoguardGetCardStatus for card status simulation
+- Mock EVIDEOGUARDGetBit for CE bit read simulation
+
+L2 Component Testing
+--------------------
+
+**Component Integration Scenarios:**
+
+- Auto Standby module integration with CA (Conditional Access) layer
+- State machine transitions based on CE bit values
+- Error propagation from CA layer to Auto Standby
+
+**External Dependency Mocking:**
+
+- Mock CA card hardware interface
+- Mock Videoguard CA functions
+
+**Build Configuration:**
+
+- Standard AppEngine build configuration
+- Enable debug logging for validation
+
+L3 Integration Testing
+----------------------
+
+**End-to-End Scenarios:**
+
+1. Complete auto standby flow with CE bit reading
+2. Card insertion/removal scenarios
+3. Multiple CE bit read requests during standby operations
+4. Error recovery and retry mechanisms
+
+**Validation:**
+
+- No regression in auto standby functionality
+- CE bit reading continues to work as expected
+- Error handling remains robust
+- System stability under various card states
+
+Security Considerations
+=======================
+
+**Parameter Validation Strategy:**
+
+- Public APIs: Must validate all input parameters
+- Static internal functions: Assume valid parameters (caller validates)
+- This approach is secure as long as public API boundaries are properly protected
+
+**Memory Safety:**
+
+- Caller must ensure ce_bit_value pointer is valid
+- No risk of NULL pointer dereference as callers are controlled
+- All callers within the same module are reviewed
+
+**Potential Issues:**
+
+- None identified - this is a refactoring change with no functional impact
+- All callers already validate parameters before calling ReadCEBitValue
+- Static function scope prevents external misuse
+
+Dependencies
+============
+
+Build Dependencies
+------------------
+
+- AppEngine component build environment
+- Videoguard CA library
+- Standard C compiler (gcc/clang)
+
+Runtime Dependencies
+--------------------
+
+- Conditional Access (CA) card and driver
+- Videoguard CA system
+- Auto Standby configuration
+
+References
+==========
+
+- Auto Standby Module Design Documentation
+- AppEngine API Specification
+- Videoguard CA API Documentation
+- Coding Standards for Static Function Design
+- PR #1509: https://github.com/synamedia-evo-sw/evo_middleware/pull/1509

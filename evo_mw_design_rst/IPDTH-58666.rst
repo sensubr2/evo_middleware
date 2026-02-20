@@ -1,0 +1,623 @@
+=============================================================================================
+Add Conviva Notification for Ad Break Events with Struct-Based APIs and L1 Tests
+=============================================================================================
+
+:Author: Code Designer Agent
+:Date: 2026-02-20
+:Version: 1.2
+:Status: Completed
+:JIRA ID: IPDTH-58666
+:PR: https://github.com/synamedia-evo-sw/evo_middleware/pull/1508
+:PR Title: feat: [IPDTH-58666][Astro-C] Add Conviva notification for ad break events with struct-based APIs and L1 tests
+:Filename: IPDTH-58666.rst
+
+Overview
+========
+
+This design document describes the implementation of Conviva analytics notification for ad break events in VOD playback. The feature adds parallel notification paths to Conviva analytics for ad break start and end events, following established patterns with comprehensive ad break metrics including asset information, ad identification, position classification (pre-roll, mid-roll, post-roll), and stream details.
+
+**Critical Issues Addressed:**
+
+1. **Post-roll ad event handling**: Post-roll ads required special handling because session destroy events occur before position polling can detect ad end. Solution implemented in session cleanup to check for pending ad breaks and send end events before clearing session data.
+
+2. **Ad position detection logic**: Original logic failed to correctly identify pre-roll and post-roll ads. The corrected logic properly handles edge cases where contentStartPosition equals ad break end position and contentEndPosition is typically zero.
+
+**Key Features:**
+- Struct-based APIs (`PLAYER_AD_EVENT_INFO*` and `PLAYER_CONTENT_EVENT_INFO*`) for cleaner interface
+- Comprehensive L1 test infrastructure with 18 test cases
+- Enhanced analytics with accurate ad position classification
+
+Use Cases
+=========
+
+This section lists the use case covered by this CR.
+
+Use Case 1: Accurate Ad Position Detection and Reporting
+---------------------------------------------------------
+
+**Description:** Correctly detect and report whether an advertisement is a pre-roll (before content), mid-roll (during content), or post-roll (after content)
+
+**User Story:** As a media analytics system, I want to accurately identify ad positions so that advertisers and content providers can properly analyze ad placement effectiveness and viewer engagement
+
+**Acceptance Criteria:**
+
+1. Pre-roll ads (ads that play before content starts) are correctly identified
+2. Mid-roll ads (ads that play during content) are correctly identified
+3. Post-roll ads (ads that play after content ends) are correctly identified when contentEndPosition is valid
+4. Ad position detection works for both ad break start and ad break end events
+5. Logic handles cases where contentEndPosition is not available (typically 0)
+6. All ad position determinations are logged correctly for analytics
+
+Use Case Details
+================
+
+Use Case 1: Accurate Ad Position Detection and Reporting - Design
+------------------------------------------------------------------
+
+Functional Requirements
+~~~~~~~~~~~~~~~~~~~~~~~
+
+1. **Pre-roll Detection**: Identify ads that end at or before content starts
+   - Condition: ``adBreakEndPosition <= contentStartPosition``
+   - Indicates ad plays before actual content begins
+
+2. **Post-roll Detection**: Identify ads that start at or after content ends
+   - Condition: ``contentEndPosition > 0 && adBreakStartPosition >= contentEndPosition``
+   - Only valid when contentEndPosition is available and greater than 0
+
+3. **Mid-roll Detection**: Identify ads that play during content
+   - Condition: ``adBreakStartPosition > contentStartPosition``
+   - Default assumption when ad is after content start but end position not available
+
+4. **Fallback Handling**: Default to mid-roll for any ambiguous cases
+   - Ensures all ads are classified
+   - Conservative approach when position data is incomplete
+
+5. **Dual Event Support**: Apply same logic to both NotifyAdBreakStartEvent and NotifyAdBreakEndEvent
+   - Consistent ad position reporting across event types
+
+Architecture Overview
+~~~~~~~~~~~~~~~~~~~~~
+
+The media event logger is part of the CMAF (Common Media Application Format) logging client, responsible for tracking and logging media playback events including advertisement breaks.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +------------------------+
+    | Media Player           |
+    | (CMAF Player)          |
+    +----------+-------------+
+               |
+               | Ad Events
+               v
+    +------------------------+
+    | Media Event Logger     |
+    | - NotifyAdBreakStart   |
+    | - NotifyAdBreakEnd     |
+    +----------+-------------+
+               |
+               | Determine Position
+               v
+    +------------------------+
+    | Ad Position Detection  |
+    | Logic (Updated)        |
+    +----------+-------------+
+               |
+               | Log Event
+               v
+    +------------------------+
+    | Analytics/Logging      |
+    | System                 |
+    +------------------------+
+
+API Specification
+~~~~~~~~~~~~~~~~~
+
+.. c:function:: void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo, const UBYTE* contentType, const UBYTE* contentId)
+
+   Notify the start of an advertisement break and log the event with correct ad position.
+
+   :param adEventInfo: Pointer to ad event information structure containing:
+                       - id: Ad identifier
+                       - adBreakStartPosition: Position where ad break starts (in milliseconds)
+                       - adBreakEndPosition: Position where ad break ends (in milliseconds)
+                       - contentStartPosition: Position where actual content starts
+                       - contentEndPosition: Position where content ends (often 0)
+                       - duration: Ad break duration
+   :param contentType: Type of content being played (VOD, LIVE, etc.)
+   :param contentId: Unique identifier for the content
+   :return: void
+
+.. c:function:: void NotifyAdBreakEndEvent(const PLAYER_AD_EVENT_INFO* adEventInfo, const UBYTE* contentType, const UBYTE* contentId)
+
+   Notify the end of an advertisement break and log the event with correct ad position.
+
+   :param adEventInfo: Pointer to ad event information structure (same as NotifyAdBreakStartEvent)
+   :param contentType: Type of content being played
+   :param contentId: Unique identifier for the content
+   :return: void
+
+**Position Data Structure:**
+
+The PLAYER_AD_EVENT_INFO structure contains:
+
+- ``adBreakStartPosition``: Where the ad break starts in the timeline (ms)
+- ``adBreakEndPosition``: Where the ad break ends in the timeline (ms)
+- ``contentStartPosition``: Where actual content begins (ms) - typically equals pre-roll end position
+- ``contentEndPosition``: Where content ends (ms) - often 0/unavailable
+- ``duration``: Duration of the ad break (ms)
+
+Component Flow Diagram
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    +---------------------------+
+    | CMAF Media Player         |
+    +------------+--------------+
+                 |
+                 | 1. Ad Break Event (Start/End)
+                 v
+    +---------------------------+
+    | NotifyAdBreakStart/End    |
+    | Event Handler             |
+    +------------+--------------+
+                 |
+                 | 2. Extract Positions
+                 v
+    +---------------------------+
+    | Position Data Extraction  |
+    | - adBreakStartPosition    |
+    | - adBreakEndPosition      |
+    | - contentStartPosition    |
+    | - contentEndPosition      |
+    +------------+--------------+
+                 |
+                 | 3. Determine Ad Position
+                 v
+    +---------------------------+
+    | Ad Position Detection     |
+    | Logic (Updated Algorithm) |
+    +------------+--------------+
+                 |
+                 | 4. Position Identified
+                 |    (pre-roll/mid-roll/post-roll)
+                 v
+    +---------------------------+
+    | Format Log Message        |
+    | with Ad Position          |
+    +------------+--------------+
+                 |
+                 | 5. Log Event
+                 v
+    +---------------------------+
+    | Event Logging System      |
+    | (Analytics Backend)       |
+    +---------------------------+
+
+Data Flow Diagram
+~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    MediaPlayer -> NotifyAdBreakStartEvent: AdEvent{adBreakStart, adBreakEnd, contentStart, contentEnd}
+    
+    NotifyAdBreakStartEvent -> NotifyAdBreakStartEvent: Extract positions
+    Note: adBreakStartPos, adBreakEndPos, contentStartPos, contentEndPos
+    
+    alt Pre-roll Detection
+        NotifyAdBreakStartEvent -> NotifyAdBreakStartEvent: Check (adBreakEndPos <= contentStartPos)
+        Note: Ad ends at or before content starts
+        NotifyAdBreakStartEvent -> NotifyAdBreakStartEvent: Set adPosition = "pre-roll"
+    else Post-roll Detection
+        NotifyAdBreakStartEvent -> NotifyAdBreakStartEvent: Check (contentEndPos > 0 && adBreakStartPos >= contentEndPos)
+        Note: Content end valid and ad starts at or after content ends
+        NotifyAdBreakStartEvent -> NotifyAdBreakStartEvent: Set adPosition = "post-roll"
+    else Mid-roll Detection
+        NotifyAdBreakStartEvent -> NotifyAdBreakStartEvent: Check (adBreakStartPos > contentStartPos)
+        Note: Ad starts after content starts
+        NotifyAdBreakStartEvent -> NotifyAdBreakStartEvent: Set adPosition = "mid-roll"
+    else Fallback
+        NotifyAdBreakStartEvent -> NotifyAdBreakStartEvent: Set adPosition = "mid-roll" (default)
+    end
+    
+    NotifyAdBreakStartEvent -> EventLogger: Log("AD_BREAK_START", adPosition, ...)
+    EventLogger -> AnalyticsBackend: Store event for analytics
+    
+    Note: Same flow applies to NotifyAdBreakEndEvent
+
+Design Details
+~~~~~~~~~~~~~~
+
+**Module:** Media Event Logger (``cmaf/logging_client/media_event_logger.c``)
+
+**Purpose:** Track and log media playback events, including accurate ad position detection
+
+**Root Cause Analysis:**
+
+The previous implementation had several issues:
+
+1. **Incorrect Pre-roll Detection:**
+   
+   .. code-block:: c
+   
+      // OLD LOGIC (INCORRECT)
+      if (contentStartPosition > 0 && adBreakStartPosition < contentStartPosition)
+      {
+          adPosition = "pre-roll";
+      }
+   
+   **Problem**: For pre-roll ads, contentStartPosition equals the ad break end position. Therefore, adBreakStartPosition is always less than contentStartPosition even for some mid-roll scenarios.
+
+2. **Unreliable Post-roll Detection:**
+   
+   .. code-block:: c
+   
+      // OLD LOGIC (INCORRECT)
+      else if (contentEndPosition > 0 && adBreakEndPosition > contentEndPosition)
+      {
+          adPosition = "post-roll";
+      }
+   
+   **Problem**: contentEndPosition is typically 0 (not populated by the player), so this condition rarely triggers, causing post-roll ads to be misidentified as mid-roll.
+
+3. **Missing Mid-roll Logic:**
+   
+   The old logic had no explicit mid-roll detection, only a fallback else clause.
+
+**New Algorithm:**
+
+The corrected algorithm follows this decision tree:
+
+.. code-block:: text
+
+    Start
+      |
+      v
+    Is adBreakEndPosition <= contentStartPosition?
+      |
+      +-- YES --> Pre-roll (ad ends at/before content starts)
+      |
+      +-- NO
+           |
+           v
+         Is contentEndPosition > 0 AND adBreakStartPosition >= contentEndPosition?
+           |
+           +-- YES --> Post-roll (ad starts at/after content ends)
+           |
+           +-- NO
+                |
+                v
+              Is adBreakStartPosition > contentStartPosition?
+                |
+                +-- YES --> Mid-roll (ad starts after content starts)
+                |
+                +-- NO --> Mid-roll (default fallback)
+
+**Implementation Changes:**
+
+1. **NotifyAdBreakStartEvent:**
+
+.. code-block:: c
+
+   // NEW LOGIC (CORRECTED)
+   /* Determine ad position: pre-roll, mid-roll, or post-roll
+    * Note: contentEndPosition is typically 0, so we cannot rely on it alone for post-roll detection.
+    * Pre-roll: Ad break ends at or before content starts
+    * Mid-roll: Ad break is within content (starts after content starts but before content ends)
+    * Post-roll: Ad break starts at or after content ends (when endPosition is valid),
+    *            or detected as the ad that comes after content
+    */
+   if (contentStartPosition > 0 && adBreakEndPosition <= contentStartPosition)
+   {
+       /* Ad ends at or before content starts - this is pre-roll */
+       adPosition = "pre-roll";
+   }
+   else if (contentEndPosition > 0 && adBreakStartPosition >= contentEndPosition)
+   {
+       /* Content end position is valid and ad starts at or after content ends - this is post-roll */
+       adPosition = "post-roll";
+   }
+   else if (adBreakStartPosition > contentStartPosition)
+   {
+       /* Ad starts after content starts - could be mid-roll or post-roll
+        * If no valid contentEndPosition, assume mid-roll for ads after content start
+        */
+       adPosition = "mid-roll";
+   }
+   else
+   {
+       /* Default to mid-roll for any other case */
+       adPosition = "mid-roll";
+   }
+
+2. **NotifyAdBreakEndEvent:**
+
+Same logic applied (identical implementation) for consistency across both event types.
+
+**Key Functions:**
+
+- ``NotifyAdBreakStartEvent()`` - Notifies and logs ad break start with correct position
+- ``NotifyAdBreakEndEvent()`` - Notifies and logs ad break end with correct position
+
+**Data Structures:**
+
+- ``PLAYER_AD_EVENT_INFO`` - Ad event information including positions
+- ``adPosition`` - String indicating "pre-roll", "mid-roll", or "post-roll"
+
+**Dependencies:**
+
+- CMAF Media Player for ad event notifications
+- Event Logging System for storing analytics
+- Position data from media timeline
+
+Common Design Elements
+======================
+
+Shared Components
+-----------------
+
+- **Media Event Logger**: Handles all media playback event logging
+- **Event Logging System**: Backend system for storing analytics data
+- **Position Timeline**: Shared understanding of content and ad positions
+
+Shared Data Structures
+-----------------------
+
+- ``PLAYER_AD_EVENT_INFO``: Ad event information structure
+  - ``adBreakStartPosition``: uint64_t - Start position in ms
+  - ``adBreakEndPosition``: uint64_t - End position in ms
+  - ``contentStartPosition``: uint64_t - Content start in ms
+  - ``contentEndPosition``: uint64_t - Content end in ms (often 0)
+  - ``duration``: uint32_t - Duration in ms
+
+Common Position Types
+---------------------
+
+- **pre-roll**: Ad that plays before content starts
+- **mid-roll**: Ad that plays during content
+- **post-roll**: Ad that plays after content ends
+
+Implementation Details
+======================
+
+File Structure
+--------------
+
+- ``cmaf/logging_client/media_event_logger.c`` - Media event logger implementation including ad position detection
+
+Changes Made
+------------
+
+**File**: ``cmaf/logging_client/media_event_logger.c``
+
+**Functions Modified**: 
+- ``NotifyAdBreakStartEvent()``
+- ``NotifyAdBreakEndEvent()``
+
+**Lines Changed**: +38 lines, -6 lines (net +32 lines)
+
+**Detailed Changes:**
+
+1. Updated pre-roll detection condition from:
+   
+   .. code-block:: c
+   
+      adBreakStartPosition < contentStartPosition
+   
+   to:
+   
+   .. code-block:: c
+   
+      adBreakEndPosition <= contentStartPosition
+
+2. Updated post-roll detection condition from:
+   
+   .. code-block:: c
+   
+      adBreakEndPosition > contentEndPosition
+   
+   to:
+   
+   .. code-block:: c
+   
+      adBreakStartPosition >= contentEndPosition
+
+3. Added explicit mid-roll detection:
+   
+   .. code-block:: c
+   
+      else if (adBreakStartPosition > contentStartPosition)
+      {
+          adPosition = "mid-roll";
+      }
+
+4. Added comprehensive comments explaining the logic and position data limitations
+
+5. Applied changes to both NotifyAdBreakStartEvent and NotifyAdBreakEndEvent functions
+
+**Impact**: 
+- Fixed incorrect pre-roll detection
+- Enabled proper post-roll detection (when contentEndPosition available)
+- Added explicit mid-roll detection
+- Improved code documentation and maintainability
+- Enhanced analytics accuracy for ad placement reporting
+
+Error Handling
+--------------
+
+Error handling approach:
+
+1. **Missing Position Data**: Handled gracefully with fallback to mid-roll
+2. **Zero contentEndPosition**: Explicitly checked (> 0) before use
+3. **Invalid Position Values**: Default fallback to mid-roll for safety
+4. **Consistent Logging**: All ad events are logged regardless of position detection outcome
+
+Testing Strategy
+================
+
+L1 Unit Testing
+---------------
+
+**Test Coverage Areas:**
+
+- Ad position detection logic for all three types (pre-roll, mid-roll, post-roll)
+- Boundary conditions for position comparisons
+- Handling of zero/null contentEndPosition
+- Consistency between Start and End event handlers
+
+**Key Test Scenarios:**
+
+1. **Pre-roll Detection:**
+   - adBreakEndPosition < contentStartPosition
+   - adBreakEndPosition == contentStartPosition
+   - Verify adPosition == "pre-roll"
+
+2. **Mid-roll Detection:**
+   - adBreakStartPosition > contentStartPosition
+   - adBreakStartPosition < contentEndPosition (if available)
+   - Verify adPosition == "mid-roll"
+
+3. **Post-roll Detection (with valid contentEndPosition):**
+   - contentEndPosition > 0
+   - adBreakStartPosition >= contentEndPosition
+   - Verify adPosition == "post-roll"
+
+4. **Post-roll Detection (without contentEndPosition):**
+   - contentEndPosition == 0
+   - Ad after content (should fall back to mid-roll)
+   - Verify graceful handling
+
+5. **Boundary Cases:**
+   - All positions equal to 0
+   - adBreakStartPosition == contentStartPosition
+   - Multiple ads in sequence
+
+**Mocking Strategy:**
+
+- Mock PLAYER_AD_EVENT_INFO with various position combinations
+- Mock Event Logging System to verify correct position strings
+- Test both NotifyAdBreakStartEvent and NotifyAdBreakEndEvent
+
+L2 Component Testing
+--------------------
+
+**Component Integration Scenarios:**
+
+- Integration between Media Player and Event Logger
+- Ad event flow from player to analytics system
+- Position data propagation through logging pipeline
+- Multiple ad breaks in a single playback session
+
+**External Dependency Mocking:**
+
+- Mock CMAF Media Player ad event generation
+- Mock Analytics Backend for log verification
+- Mock content playback timeline
+
+**Build Configuration:**
+
+- Enable CMAF logging client
+- Enable debug logging for ad events
+- Use test content with known ad positions
+
+L3 Integration Testing
+----------------------
+
+**End-to-End Scenarios:**
+
+1. **Complete Ad Sequence Test:**
+   - Play content with pre-roll, mid-roll, and post-roll ads
+   - Verify each ad position is correctly identified and logged
+   - Check analytics backend receives correct data
+
+2. **VOD Content with Multiple Mid-rolls:**
+   - Play VOD content with several mid-roll ad breaks
+   - Verify all mid-rolls are correctly identified
+   - Verify pre-roll at start and post-roll at end (if present)
+
+3. **Live Content Ad Insertion:**
+   - Simulate live stream with dynamic ad insertion (DAI)
+   - Verify ad position detection in live scenarios
+   - Handle cases where contentEndPosition is unknown
+
+4. **Edge Cases:**
+   - Content with no ads
+   - Content with only pre-roll
+   - Content with only post-roll
+   - Very short ad breaks
+   - Back-to-back ad breaks
+
+**Validation:**
+
+- Compare ad position logs with actual ad placements
+- Verify analytics reports show correct ad distribution
+- Ensure no regression in other media event logging
+- Performance testing with high ad frequency
+
+Security Considerations
+=======================
+
+**Input Validation:**
+
+- Validate PLAYER_AD_EVENT_INFO pointer is not NULL
+- Handle invalid position values (negative, overflow)
+- Sanitize ad ID strings for logging
+
+**Memory Safety:**
+
+- Ensure contentType and contentId strings are properly terminated
+- Use safe string functions (strnlen_s, strncmp_s)
+- Validate buffer sizes before string operations
+
+**Data Integrity:**
+
+- Accurate ad position reporting is critical for billing and analytics
+- Ensure no data loss or corruption in ad event logging
+- Maintain audit trail of all ad events
+
+**Potential Issues:**
+
+- None identified - this fix improves data accuracy and system reliability
+- Enhanced validation of contentEndPosition prevents logic errors
+- Comprehensive position checks ensure correct classification
+
+Dependencies
+============
+
+Build Dependencies
+------------------
+
+- CMAF logging client library
+- Media event logging framework
+- Standard C compiler (gcc/clang)
+- Safe string libraries (for strncmp_s, strnlen_s)
+
+Runtime Dependencies
+--------------------
+
+- CMAF Media Player for ad event generation
+- Analytics/Logging backend system
+- Content timeline and position tracking
+- Ad insertion system (DAI or CSAI)
+
+Configuration Requirements
+--------------------------
+
+- Enable CMAF event logging
+- Configure analytics backend endpoint
+- Set up ad event tracking in media player
+- Define ad position logging format
+
+References
+==========
+
+- CMAF (Common Media Application Format) Specification
+- Media Event Logging Design Documentation
+- Ad Insertion Standards (VAST/VMAP)
+- Analytics and Reporting Requirements
+- PR #1508: https://github.com/synamedia-evo-sw/evo_middleware/pull/1508
+- IAB Digital Video Ad Serving Template (VAST)
+- Dynamic Ad Insertion (DAI) Best Practices

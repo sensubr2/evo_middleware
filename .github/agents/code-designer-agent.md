@@ -45,32 +45,56 @@ The evo_middleware repository uses:
 
 Design documentation is organized by EPIC tickets, not individual features. Each EPIC may contain multiple use cases/features, and all related documentation is consolidated in a single EPIC.rst file.
 
-### EPIC Number Extraction
+### Filename Derivation from PR Title - JIRA ID Based
 
-When a PR is created, the PR title should contain the EPIC ticket number. Extract this number to:
-1. Determine the EPIC.rst filename (e.g., "EPIC-123.rst")
-2. Check if the EPIC.rst file already exists in `evo_mw_design_rst/`
-3. If it exists, append new content to the existing file
-4. If it doesn't exist, create a new EPIC.rst file
+**IMPORTANT: Design document filenames MUST use the JIRA ID from the PR title.**
 
-**PR Title Format Examples:**
-- `feat: [EPIC-123] Add new feature`
-- `agent: EPIC-456 - Update configuration`
-- `EPIC-789: Implement user authentication`
+When creating design documentation, follow these rules for filename generation:
 
-**EPIC Number Extraction Pattern:**
-- Look for pattern: `EPIC-\d+` or `[EPIC-\d+]` in the PR title
-- Extract the full EPIC identifier (e.g., "EPIC-123")
-- Use this as the base filename: `evo_mw_design_rst/EPIC-123.rst`
+1. **Extract JIRA ID from PR title**:
+   - Look for JIRA ticket patterns: `[IPDTH-12345]`, `[EPIC-123]`, `JIRA-456`, etc.
+   - Common patterns: `[A-Z]+-\d+` within brackets or standalone
+   - Extract the ticket ID (e.g., "IPDTH-58667", "EPIC-123")
+   - Use this as the filename: `<JIRA-ID>.rst`
+
+2. **Filename format**:
+   - Keep the JIRA ID exactly as it appears (preserve case and format)
+   - Add `.rst` extension
+   - Example: `IPDTH-58667.rst`, `EPIC-123.rst`
+
+3. **Examples**:
+   - PR: `feat: [IPDTH-58667][Astro-C] Auto Standby CE box support - disable for commercial, enable for residential`
+     - Filename: `IPDTH-58667.rst`
+   
+   - PR: `feat: [IPDTH-58666][Astro-C] Add Conviva notification for ad break events with struct-based APIs and L1 tests`
+     - Filename: `IPDTH-58666.rst`
+   
+   - PR: `fix: [EPIC-123] User authentication token validation`
+     - Filename: `EPIC-123.rst`
+   
+   - PR: `refactor: JIRA-456 - Code cleanup`
+     - Filename: `JIRA-456.rst`
+
+4. **If no JIRA ID present**:
+   - Use PR number as fallback: `PR-<number>.rst`
+   - Example: For PR #1234, use `PR-1234.rst`
+
+### EPIC-Based Documentation (Consolidation)
+
+When multiple PRs share the same EPIC ticket number:
+- All related PRs use the same EPIC-based filename
+- Example: Multiple PRs with `[EPIC-123]` all use `EPIC-123.rst`
+- Append new use cases to the existing file rather than creating separate files
+- This consolidates related features under a single design document
 
 ### Documentation Storage Location
 
-All EPIC design documents must be stored in:
+All design documents must be stored in:
 ```
-/evo_mw_design_rst/EPIC-XXX.rst
+/evo_mw_design_rst/<JIRA-ID>.rst
 ```
 
-Where XXX is the EPIC ticket number.
+Where `<JIRA-ID>` is the ticket identifier extracted from the PR title (e.g., `IPDTH-58667.rst`, `EPIC-123.rst`).
 
 ## Core Capabilities
 
@@ -95,6 +119,34 @@ Overview
 ========
 
 Brief description of the EPIC and its purpose.
+```
+
+**Standard Design Document Structure (JIRA ID-Based):**
+
+```rst
+========================================================================
+[Descriptive Title from PR - Feature Name]
+========================================================================
+
+:Author: Code Designer Agent
+:Date: [Date]
+:Version: 1.0
+:Status: Draft/Completed
+:JIRA ID: JIRA-12345
+:PR: https://github.com/synamedia-evo-sw/evo_middleware/pull/XXXX
+:PR Title: [Full PR title including prefixes and JIRA IDs]
+:Filename: JIRA-12345.rst
+
+Overview
+========
+
+Brief description of the feature/change and its purpose.
+```
+
+**Note on Filename:**
+- The actual filename is `<JIRA-ID>.rst` (e.g., `IPDTH-58667.rst`)
+- The document title inside can be descriptive (human-readable feature name)
+- The `:Filename:` field documents the JIRA ID-based filename for reference
 
 Use Cases
 =========
