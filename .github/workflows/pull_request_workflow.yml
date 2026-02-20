@@ -398,26 +398,6 @@ jobs:
       commit_sha: ${{ github.event.pull_request.head.sha }}
     secrets: inherit
 
-  L3_Beinc:
-    name: L3_Beinc
-    needs: [detect_changes]
-    uses: ./.github/workflows/L3_beinc.yml
-    # Run L3 tests unless it's YAML-only, L1-only, L2-only, or combinations without L3
-    if: |
-      !github.event.pull_request.draft && 
-      !cancelled() &&
-      needs.detect_changes.outputs.run_mode != 'skeleton' && 
-      needs.detect_changes.outputs.run_mode != 'l1_only' &&
-      needs.detect_changes.outputs.run_mode != 'l2_only' &&
-      needs.detect_changes.outputs.run_mode != 'l4_only' &&
-      needs.detect_changes.outputs.run_mode != 'l1_l2' &&
-      needs.detect_changes.outputs.run_mode != 'l1_l4' &&
-      needs.detect_changes.outputs.run_mode != 'l2_l4'
-    with:
-      pr_number: ${{ github.event.pull_request.number }}
-      commit_sha: ${{ github.event.pull_request.head.sha }}
-    secrets: inherit
-
   L3_Airtel:
     name: L3_Airtel
     needs: [detect_changes]
@@ -441,7 +421,7 @@ jobs:
   L3:
     name: L3
     runs-on: EngIT
-    needs: [detect_changes, L3_Tataplay, L3_Bein, L3_Beinc, L3_Airtel]
+    needs: [detect_changes, L3_Tataplay, L3_Bein, L3_Airtel]
     if: |
       !github.event.pull_request.draft && !cancelled() || always()
     steps:

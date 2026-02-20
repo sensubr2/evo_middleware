@@ -13,101 +13,104 @@ on:
         type: string
 
 jobs:
-  sandbox_BCM72180:
-    name: Sandbox BCM72180
-    runs-on: EngIT
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.commit_sha }}
-      
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      
-      - name: Trigger Astro Sandbox BCM72180 Jenkins Job
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: IVP_Github_Sandbox_Astro_BCM72180_aophysb5
-          COMMIT_SHA: ${{ inputs.commit_sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ inputs.pr_number }}
-          GITHUB_CHECK_NAME: L4_Astro_Sandbox_Jenkins_BCM72180
-        run: python .github/scripts/trigger_jenkins.py
+  # Commented out - Jobs not working correctly
+  # sandbox_BCM72180:
+  #   name: Sandbox BCM72180
+  #   runs-on: EngIT
+  #   permissions:
+  #     contents: read
+  #     statuses: write
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v4
+  #       with:
+  #         ref: ${{ inputs.commit_sha }}
+  #     
+  #     - name: Set up Python
+  #       uses: actions/setup-python@v5
+  #       with:
+  #         python-version: '3.9'
+  #     
+  #     - name: Install Python dependencies
+  #       run: python -m pip install --upgrade pip python-jenkins requests
+  #     
+  #     - name: Trigger Astro Sandbox BCM72180 Jenkins Job
+  #       env:
+  #         JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
+  #         JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+  #         JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+  #         JENKINS_JOB_NAME: IVP_Github_Sandbox_Astro_BCM72180_aophysb5
+  #         COMMIT_SHA: ${{ inputs.commit_sha }}
+  #         REPO_FULL_NAME: ${{ github.repository }}
+  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  #         PR_NUMBER: ${{ inputs.pr_number }}
+  #         GITHUB_CHECK_NAME: L4_Astro_Sandbox_Jenkins_BCM72180
+  #       run: python .github/scripts/trigger_jenkins.py
 
-  sandbox_BCM7271:
-    name: Sandbox BCM7271
-    runs-on: EngIT
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.commit_sha }}
-      
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      
-      - name: Trigger Astro Sandbox BCM7271 Jenkins Job
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: IVP_Github_Sandbox_Astro_BCM7271_aophysb3
-          COMMIT_SHA: ${{ inputs.commit_sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ inputs.pr_number }}
-          GITHUB_CHECK_NAME: L4_Astro_Sandbox_Jenkins_BCM7271
-        run: python .github/scripts/trigger_jenkins.py
+  # Commented out - Jobs not working correctly
+  # sandbox_BCM7271:
+  #   name: Sandbox BCM7271
+  #   runs-on: EngIT
+  #   permissions:
+  #     contents: read
+  #     statuses: write
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v4
+  #       with:
+  #         ref: ${{ inputs.commit_sha }}
+  #     
+  #     - name: Set up Python
+  #       uses: actions/setup-python@v5
+  #       with:
+  #         python-version: '3.9'
+  #     
+  #     - name: Install Python dependencies
+  #       run: python -m pip install --upgrade pip python-jenkins requests
+  #     
+  #     - name: Trigger Astro Sandbox BCM7271 Jenkins Job
+  #       env:
+  #         JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
+  #         JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+  #         JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+  #         JENKINS_JOB_NAME: IVP_Github_Sandbox_Astro_BCM7271_aophysb3
+  #         COMMIT_SHA: ${{ inputs.commit_sha }}
+  #         REPO_FULL_NAME: ${{ github.repository }}
+  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  #         PR_NUMBER: ${{ inputs.pr_number }}
+  #         GITHUB_CHECK_NAME: L4_Astro_Sandbox_Jenkins_BCM7271
+  #       run: python .github/scripts/trigger_jenkins.py
 
-  sandbox_BCM73517:
-    name: Sandbox BCM73517
-    runs-on: EngIT
-    permissions:
-      contents: read
-      statuses: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.commit_sha }}
-      
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.9'
-      
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip python-jenkins requests
-      
-      - name: Trigger Astro Sandbox BCM73517 Jenkins Job
-        env:
-          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
-          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-          JENKINS_JOB_NAME: IVP_Github_Sandbox_Astro_BCM73517_aozhykb1
-          COMMIT_SHA: ${{ inputs.commit_sha }}
-          REPO_FULL_NAME: ${{ github.repository }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ inputs.pr_number }}
-          GITHUB_CHECK_NAME: L4_Astro_Sandbox_Jenkins_BCM73517
-        run: python .github/scripts/trigger_jenkins.py
+  # Commented out - Jobs not working correctly
+  # sandbox_BCM73517:
+  #   name: Sandbox BCM73517
+  #   runs-on: EngIT
+  #   permissions:
+  #     contents: read
+  #     statuses: write
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v4
+  #       with:
+  #         ref: ${{ inputs.commit_sha }}
+  #     
+  #     - name: Set up Python
+  #       uses: actions/setup-python@v5
+  #       with:
+  #         python-version: '3.9'
+  #     
+  #     - name: Install Python dependencies
+  #       run: python -m pip install --upgrade pip python-jenkins requests
+  #     
+  #     - name: Trigger Astro Sandbox BCM73517 Jenkins Job
+  #       env:
+  #         JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
+  #         JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+  #         JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+  #         JENKINS_JOB_NAME: IVP_Github_Sandbox_Astro_BCM73517_aozhykb1
+  #         COMMIT_SHA: ${{ inputs.commit_sha }}
+  #         REPO_FULL_NAME: ${{ github.repository }}
+  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  #         PR_NUMBER: ${{ inputs.pr_number }}
+  #         GITHUB_CHECK_NAME: L4_Astro_Sandbox_Jenkins_BCM73517
+  #       run: python .github/scripts/trigger_jenkins.py

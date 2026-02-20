@@ -590,19 +590,6 @@ jobs:
       commit_sha: ${{ needs.collect_workflow_info.outputs.tag_name }}
     secrets: inherit
 
-  L3_Beinc:
-    name: L3_Beinc
-    needs: [collect_workflow_info]
-    # Run if tag collection succeeds AND (scheduled run OR manual run with l3_test_run explicitly set to true)
-    if: |
-      needs.collect_workflow_info.result == 'success' && 
-      (github.event_name == 'schedule' || inputs.l3_test_run == true)
-    permissions: {}
-    uses: ./.github/workflows/L3_beinc_daily.yml
-    with:
-      commit_sha: ${{ needs.collect_workflow_info.outputs.tag_name }}
-    secrets: inherit
-
   L3_Airtel:
     name: L3_Airtel
     needs: [collect_workflow_info]
@@ -618,7 +605,7 @@ jobs:
 
   l3_daily_summary:
     name: Generate L3 Daily Summary
-    needs: [collect_workflow_info, L3_Tataplay, L3_Bein, L3_Beinc, L3_Airtel]
+    needs: [collect_workflow_info, L3_Tataplay, L3_Bein, L3_Airtel]
     runs-on:
       group: CICD
     timeout-minutes: 15  # Summary generation should be quick

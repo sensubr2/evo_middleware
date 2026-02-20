@@ -934,7 +934,6 @@ def generate_workflow_execution_summary():
     html += '<strong style="color: #388e3c;">Step 4: L3 Daily Test Runs</strong><br/>'
     html += '<span style="color: #666;">↳ L3_Tataplay (HW and vSTB targets)<br/>'
     html += '↳ L3_Bein (vSTB targets)<br/>'
-    html += '↳ L3_Beinc (vSTB targets)<br/>'
     html += '↳ L3_Airtel (vSTB targets)<br/>'
     html += '↳ Generate consolidated summary</span>'
     html += '</div>'
@@ -975,9 +974,8 @@ def generate_workflow_execution_summary():
         ('CodeQL Security Analysis', 'Run CodeQL scan if source changes detected', 'collect_workflow_info, check_codeql_changes'),
         ('L3_Tataplay', 'Run L3 tests for Tataplay', 'collect_workflow_info'),
         ('L3_Bein', 'Run L3 tests for Bein', 'L3_Tataplay'),
-        ('L3_Beinc', 'Run L3 tests for Beinc', 'L3_Tataplay'),
-        ('L3_Airtel', 'Run L3 tests for Airtel', 'L3_Bein, L3_Beinc'),
-        ('Generate L3 Daily Summary', 'Consolidate L3 test results', 'L3_Tataplay, L3_Bein, L3_Beinc, L3_Airtel'),
+        ('L3_Airtel', 'Run L3 tests for Airtel', 'L3_Bein'),
+        ('Generate L3 Daily Summary', 'Consolidate L3 test results', 'L3_Tataplay, L3_Bein, L3_Airtel'),
         ('L3 Failure Trend Analysis', 'Analyze 7-day failure trends + generate graphs', 'collect_workflow_info, l3_daily_summary'),
         ('Release Tag Report', 'Generate consolidated HTML report and send email', 'All above jobs')
     ]

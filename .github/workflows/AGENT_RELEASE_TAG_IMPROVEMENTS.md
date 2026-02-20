@@ -112,7 +112,6 @@ jobs:
 **Current:**
 ```yaml
 L3_Tataplay → L3_Bein → L3_Airtel
-             → L3_Beinc → L3_Airtel
 ```
 **Recommendation:** Keep current structure as it likely reflects test dependencies, but document why
 
@@ -153,7 +152,6 @@ L3_Tataplay → L3_Bein → L3_Airtel
     # Track which L3 tests passed/failed
     echo "tataplay_status=${{ needs.L3_Tataplay.result }}" >> $GITHUB_OUTPUT
     echo "bein_status=${{ needs.L3_Bein.result }}" >> $GITHUB_OUTPUT
-    echo "beinc_status=${{ needs.L3_Beinc.result }}" >> $GITHUB_OUTPUT
     echo "airtel_status=${{ needs.L3_Airtel.result }}" >> $GITHUB_OUTPUT
 ```
 
@@ -429,18 +427,18 @@ collect_workflow_info
   │     ├─> codeql_analysis
   │     └─> codeql_report_generation
   └─> L3_Tataplay
-        ├─> L3_Bein ──┐
-        └─> L3_Beinc ─┴─> L3_Airtel
-              └─> l3_daily_summary
-                    └─> l3_failure_analysis
-                          └─> release_tag_report
+        └─> L3_Bein
+              └─> L3_Airtel
+                    └─> l3_daily_summary
+                          └─> l3_failure_analysis
+                                └─> release_tag_report
 ```
 
 ### 6.2 Optimization Opportunities
 
 **Already Optimal:**
 - ✅ PR analysis, doc verification, CodeQL run in parallel
-- ✅ L3_Bein and L3_Beinc run in parallel after L3_Tataplay
+- ✅ L3 tests run sequentially (Tataplay → Bein → Airtel)
 - ✅ Final report waits for everything with `needs: [...]`
 
 **Minor Enhancement:**
@@ -545,7 +543,6 @@ on:
       "jobs": {
         "l3_tataplay": "${{ needs.L3_Tataplay.result }}",
         "l3_bein": "${{ needs.L3_Bein.result }}",
-        "l3_beinc": "${{ needs.L3_Beinc.result }}",
         "l3_airtel": "${{ needs.L3_Airtel.result }}",
         "pr_analysis": "${{ needs.pr_analysis.result }}",
         "doc_verification": "${{ needs.doc_verification.result }}",

@@ -15,7 +15,6 @@ graph TB
     subgraph "Integrated Test & Analysis Jobs"
         L3_Tataplay[L3 Tataplay Tests<br/>Integration Testing]
         L3_Bein[L3 Bein Tests<br/>Integration Testing]
-        L3_Beinc[L3 Beinc Tests<br/>Integration Testing]
         L3_Airtel[L3 Airtel Tests<br/>Integration Testing]
         PR[PR Analysis<br/>Last 24 hours]
         Doc[Documentation Verification<br/>Recent Changes]
@@ -24,9 +23,7 @@ graph TB
     
     Parallel --> L3_Tataplay
     L3_Tataplay --> L3_Bein
-    L3_Tataplay --> L3_Beinc
     L3_Bein --> L3_Airtel
-    L3_Beinc --> L3_Airtel
     
     Parallel --> PR
     Parallel --> Doc
@@ -65,7 +62,6 @@ graph TB
     
     style L3_Tataplay fill:#e6f3ff
     style L3_Bein fill:#e6f3ff
-    style L3_Beinc fill:#e6f3ff
     style L3_Airtel fill:#e6f3ff
     style L3Summary fill:#e6f3ff
     style L3Failure fill:#e6f3ff
@@ -87,9 +83,9 @@ graph TB
 Multiple tests and analyses run in parallel for efficiency:
 
 #### 1. **L3 Integration Tests**
-- **Tests**: L3_Tataplay → L3_Bein/L3_Beinc (parallel) → L3_Airtel
+- **Tests**: L3_Tataplay → L3_Bein → L3_Airtel
 - **Purpose**: Execute comprehensive L3 integration tests
-- **Targets**: Tataplay, Bein, Beinc, Airtel
+- **Targets**: Tataplay, Bein, Airtel
 - **Output**: Test execution results and CSV summaries
 - **Summary**: Consolidated L3 test results with enablement matrix
 
