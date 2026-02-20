@@ -712,48 +712,54 @@ For each workflow document: Purpose, Triggers, Jobs, Artifacts, Secrets, Notific
 
 **IMPORTANT**: When creating or updating workflow documentation:
 
-1. **Use Single Implementation Files**: For each workflow or feature, maintain ONE consolidated `*_imp.md` file
+1. **Use Existing Implementation Files First**: Check for existing `*_imp.md` or `*_IMPROVEMENTS*.md` files
+   - Example: `WORKFLOW_IMPROVEMENTS_SUMMARY.md` for general workflow fixes and improvements
    - Example: `PR_Workflow_imp.md` for all PR workflow improvements
-   - Example: `L3_Workflow_imp.md` for L3 workflow changes
-   - Example: `Release_Workflow_imp.md` for release process updates
+   - Example: `AGENT_RELEASE_TAG_IMPROVEMENTS.md` for release workflow changes
+   - **Always append to existing files rather than creating new ones**
 
-2. **Append New Changes**: Always ADD new implementation details to the existing `*_imp.md` file
-   - Include date and summary of change at the top
+2. **Append New Changes with Date Header**: Always ADD new implementation details to the existing file
+   - Add "Latest Update: [Feature/Fix] (YYYY-MM-DD)" section at the end
+   - Include concise summary of changes
    - Preserve historical context for future reference
    - Keep a chronological record of improvements
 
-3. **Do NOT Create Multiple Files**: Avoid creating separate documentation files like:
+3. **Do NOT Create New Documentation Files**: Avoid creating separate documentation files like:
+   - ❌ `PYTHON_VERSION_FIX.md` - Should append to `WORKFLOW_IMPROVEMENTS_SUMMARY.md`
    - ❌ `FEATURE_FIX_SUMMARY.md`
    - ❌ `FEATURE_DECISION_TREE.md`
    - ❌ `FEATURE_BEFORE_AFTER.md`
-   - ✅ Instead: Consolidate into `FEATURE_Workflow_imp.md`
+   - ✅ Instead: Consolidate into existing `*_imp.md` or `*_IMPROVEMENTS*.md` files
 
-4. **Structure of Implementation Files**:
+4. **Structure for Updates in Existing Files**:
    ```markdown
-   # [Workflow Name] Implementation Guide
-   
-   ## Overview
-   [Purpose and scope]
+   ---
    
    ## Latest Update: [Feature/Fix] (YYYY-MM-DD)
-   [Most recent changes]
    
-   ## [Previous Update]: [Feature/Fix] (YYYY-MM-DD)
-   [Earlier changes]
+   ### Issue: [Brief description]
    
-   ## Core Implementation Details
-   [Main logic, decision flows, examples]
+   **Problem:** [What failed or needed improvement]
    
-   ## Related Documentation
-   [Links to workflows, scripts, other files]
+   **Root Cause:** [Why it happened]
+   
+   ### Changes Applied
+   - [Change 1 with brief explanation]
+   - [Change 2 with brief explanation]
+   
+   ### Best Practices / Standards
+   [Key takeaways and recommendations]
+   
+   ---
    ```
 
 5. **Benefits**:
-   - Single source of truth for each workflow
+   - Single source of truth for workflow improvements
    - Complete history in one place
    - Easier to maintain and search
    - Reduces documentation sprawl
    - Clear chronological evolution
+   - Neat, to-the-point documentation
 
 ## Best Practices
 

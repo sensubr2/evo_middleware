@@ -222,6 +222,64 @@ The changes are minimal and surgical, focusing on high-impact improvements that 
 
 ---
 
+## Latest Update: Python Version and Action Upgrades (2026-02-20)
+
+### Issue: Python 3.10 Not Available on Self-Hosted Runners
+
+**Problem:** `agent_usage_tracking.yml` workflow failed with:
+```
+The version '3.10' with architecture 'x64' was not found for this operating system.
+```
+[Failed workflow run](https://github.com/synamedia-evo-sw/evo_middleware/actions/runs/22235146883)
+
+**Root Cause:** Python 3.10 not available on custom CICD self-hosted runner group.
+
+### Changes Applied
+
+#### 1. Python Version Upgrades (3.10/3.9 → 3.12)
+- **agent_usage_tracking.yml**: Python 3.10 → 3.12, setup-python@v4 → @v5
+- **agent_evpl3_reportcheck.yml**: Python 3.9 → 3.12, setup-python@v4 → @v5
+- **Rationale**: Python 3.12 widely supported, better performance, modern features
+
+#### 2. Deprecated Action Upgrades
+- **Cppcheck.yml**: checkout@v2 → @v4 (v2 deprecated since 2022)
+
+#### 3. Validation
+✅ All 47 workflows validated successfully with `validate_workflows.py`
+
+### Python Version Standards
+
+| Python Version | Action Version | Workflows | Status |
+|---------------|----------------|-----------|---------|
+| 3.12 | v5 | agent_usage_tracking, agent_evpl3_reportcheck | ✅ Recommended |
+| 3.9 | v5 / v5.1.1 SHA | agent_release_tag_report, pull_request_workflow, workflow_yaml_validation, L4_evoc | ✅ Stable |
+
+### Best Practices for Future Workflows
+
+1. **New workflows**: Use Python 3.12 with setup-python@v5
+2. **Self-hosted runners**: Test Python version availability with workflow_dispatch before scheduling
+3. **Action versions**: Use @v5 or SHA-pinned for security
+4. **Testing custom runners**:
+   ```yaml
+   - name: Test Python Version
+     uses: actions/setup-python@v5
+     with:
+       python-version: '3.12'
+   ```
+
+### Common Issues and Solutions
+
+**Issue: Python version not found**
+- Solution: Upgrade to Python 3.12, upgrade setup-python to v5, test runner compatibility
+
+**Issue: Script incompatibility**
+- Solution: Update syntax, pin dependencies in requirements.txt, test locally with CI Python version
+
+**Issue: Inconsistent behavior across runners**
+- Solution: Always use setup-python action, pin versions, standardize across runners
+
+---
+
 **Prepared by:** Workflow Agent
-**Date:** 2024-12-31
-**Version:** 1.0
+**Date:** 2024-12-31 | **Updated:** 2026-02-20
+**Version:** 1.1
