@@ -280,6 +280,67 @@ The version '3.10' with architecture 'x64' was not found for this operating syst
 
 ---
 
+## Latest Update: Python 3.12 Not Available on CICD Runner Group (2026-02-20)
+
+### Issue: agent_usage_tracking Workflow Failing with Python 3.12
+
+**Problem:** The `agent_usage_tracking.yml` workflow was failing with:
+```
+The version '3.12' with architecture 'x64' was not found for this operating system.
+The list of all available versions can be found here: https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json
+```
+
+**Root Cause:** Python 3.12 is not available on the self-hosted `CICD` runner group. Different runner groups have different Python versions available:
+- **CICD runner group**: Python 3.9 available ✅
+- **EngIT runner**: Python 3.12 available ✅
+
+### Changes Applied
+
+#### 1. Python Version Fix for agent_usage_tracking.yml
+- **Changed**: Python version from 3.12 → 3.9
+- **File**: `.github/workflows/agent_usage_tracking.yml` (line 61)
+- **Rationale**: Python 3.9 is the standard version available on CICD runner group
+- **Validation**: Confirmed other workflows on CICD runner (agent_release_tag_report, pull_request_workflow, workflow_yaml_validation) successfully use Python 3.9
+
+#### 2. Runner-Specific Python Version Standards
+
+| Runner Group | Available Python | Recommended Version | Workflows Using This |
+|--------------|------------------|---------------------|---------------------|
+| **CICD** (self-hosted) | 3.9 | 3.9 | agent_usage_tracking, agent_release_tag_report, pull_request_workflow, workflow_yaml_validation, L4_evoc |
+| **EngIT** (self-hosted) | 3.9, 3.12 | 3.9 or 3.12 | agent_evpl3_reportcheck (3.12), detect_changes in PR workflows (3.9) |
+| **ubuntu-latest** (GitHub-hosted) | 3.9, 3.10, 3.11, 3.12 | 3.9+ | workflow_yaml_validation |
+
+### Best Practices for Python Version Selection
+
+1. **Match runner capabilities**: Always verify Python version availability for your runner group
+2. **Cross-check existing workflows**: Look at other workflows using the same runner before choosing a version
+3. **Test before scheduling**: Use `workflow_dispatch` to test Python setup on the target runner
+4. **Document runner requirements**: Add comments in workflow files about runner-specific requirements
+
+### Verification Commands
+
+```bash
+# Find all workflows using specific Python version
+grep -r "python-version: '3.12'" .github/workflows/*.yml
+
+# Check which runner a workflow uses
+grep -A3 "runs-on:" .github/workflows/agent_usage_tracking.yml
+
+# Validate workflow syntax after changes
+python3 .github/scripts/validate_workflows.py --file .github/workflows/agent_usage_tracking.yml
+```
+
+### Key Takeaway
+
+**Always match Python version to runner capabilities**:
+- CICD runner group → Use Python 3.9
+- EngIT runner → Can use Python 3.9 or 3.12
+- GitHub-hosted runners → Use any modern Python version (3.9+)
+
+This ensures workflows run successfully without version availability errors.
+
+---
+
 **Prepared by:** Workflow Agent
 **Date:** 2024-12-31 | **Updated:** 2026-02-20
-**Version:** 1.1
+**Version:** 1.2
