@@ -394,6 +394,76 @@ jobs:
         run: echo "Failed!"
 ```
 
+### 5. PR Workflow Optimization Rules
+
+The evo_middleware repository uses intelligent file change detection to optimize PR workflow execution:
+
+**Run Mode Decision Logic (Priority Order):**
+
+1. **YAML-only changes** → `skeleton` mode (skip tests)
+   - Only `.github/workflows/*.yml` files changed
+   - No code or documentation changes
+
+2. **Documentation-only changes** → `skeleton` mode (skip tests)
+   - Only `*.md` files changed (README, docs/, etc.)
+   - No code or workflow changes
+
+3. **Component source code changes** → `full` mode (run ALL tests: L1, L2, L3, L4)
+   - **KEY RULE**: Any changes to component directories (HAL, Iris, cmaf, core, engine, helper, metadata, network, player, security, system, xtv, etc.)
+   - Changes to non-test code paths
+   - **This takes priority over test-specific optimizations below**
+   - Ensures all test levels validate component changes
+
+4. **Test-specific changes only** → Optimized mode (run only affected tests)
+   - `l1_only`: Only `evo_tools/L1Tests/` or `.github/workflows/L1.yml` changed
+   - `l2_only`: Only `evo_tools/L2Tests/` or `.github/workflows/L2.yml` changed
+   - `l3_only`: Only `evo_tools/droid/` or L3 scripts/workflows changed
+   - `l4_only`: Only `.github/workflows/L4*.yml` changed
+   - Combined modes: `l1_l2`, `l1_l3`, `l2_l3`, etc.
+
+5. **Fallback** → `full` mode (run all tests)
+   - Any other combination of changes
+
+**Implementation Pattern:**
+```yaml
+- name: Detect changed files
+  id: filter
+  run: |
+    # Calculate non_test_code_changes (excludes test dirs, yaml, docs)
+    non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/droid/)' changed_files.txt | wc -l)
+    
+    if [ "$non_test_code_changes" -eq 0 ]; then
+      echo "test_doc_yml_only=true" >> $GITHUB_OUTPUT
+    else
+      echo "test_doc_yml_only=false" >> $GITHUB_OUTPUT
+    fi
+
+- name: Determine run mode
+  id: determine_mode
+  run: |
+    if [ "${{ steps.filter.outputs.yaml_only }}" = "true" ]; then
+      echo "run_mode=skeleton" >> $GITHUB_OUTPUT
+    elif [ "${{ steps.filter.outputs.docs_only }}" = "true" ]; then
+      echo "run_mode=skeleton" >> $GITHUB_OUTPUT
+    elif [ "${{ steps.filter.outputs.test_doc_yml_only }}" = "false" ]; then
+      # Component source code changed - run ALL tests
+      echo "run_mode=full" >> $GITHUB_OUTPUT
+    elif [ ... ]; then
+      # Test-specific optimizations
+    fi
+```
+
+**Benefits:**
+- **Safety**: Component changes always trigger full validation
+- **Efficiency**: Test-only changes run optimized subset
+- **Cost savings**: Skip tests for docs/yaml-only PRs
+- **Consistency**: Predictable behavior based on change type
+
+**When to Update:**
+- Adding new component directories: Update `non_test_code_changes` pattern
+- New test levels (L5, etc.): Add to detection and run mode logic
+- Special optimization needs: Add before test-specific checks
+
 ## Trend Analysis and Failure Classification
 
 ### Overview
@@ -563,6 +633,53 @@ Supports TLS (587) / SSL (465), uses GitHub Secrets for credentials, graceful de
 ## Workflow Documentation
 
 For each workflow document: Purpose, Triggers, Jobs, Artifacts, Secrets, Notifications, Maintenance
+
+### Documentation Consolidation Rule
+
+**IMPORTANT**: When creating or updating workflow documentation:
+
+1. **Use Single Implementation Files**: For each workflow or feature, maintain ONE consolidated `*_imp.md` file
+   - Example: `PR_Workflow_imp.md` for all PR workflow improvements
+   - Example: `L3_Workflow_imp.md` for L3 workflow changes
+   - Example: `Release_Workflow_imp.md` for release process updates
+
+2. **Append New Changes**: Always ADD new implementation details to the existing `*_imp.md` file
+   - Include date and summary of change at the top
+   - Preserve historical context for future reference
+   - Keep a chronological record of improvements
+
+3. **Do NOT Create Multiple Files**: Avoid creating separate documentation files like:
+   - ❌ `FEATURE_FIX_SUMMARY.md`
+   - ❌ `FEATURE_DECISION_TREE.md`
+   - ❌ `FEATURE_BEFORE_AFTER.md`
+   - ✅ Instead: Consolidate into `FEATURE_Workflow_imp.md`
+
+4. **Structure of Implementation Files**:
+   ```markdown
+   # [Workflow Name] Implementation Guide
+   
+   ## Overview
+   [Purpose and scope]
+   
+   ## Latest Update: [Feature/Fix] (YYYY-MM-DD)
+   [Most recent changes]
+   
+   ## [Previous Update]: [Feature/Fix] (YYYY-MM-DD)
+   [Earlier changes]
+   
+   ## Core Implementation Details
+   [Main logic, decision flows, examples]
+   
+   ## Related Documentation
+   [Links to workflows, scripts, other files]
+   ```
+
+5. **Benefits**:
+   - Single source of truth for each workflow
+   - Complete history in one place
+   - Easier to maintain and search
+   - Reduces documentation sprawl
+   - Clear chronological evolution
 
 ## Best Practices
 

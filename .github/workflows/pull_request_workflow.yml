@@ -138,6 +138,10 @@ jobs:
           elif [ "${{ steps.filter.outputs.docs_only }}" = "true" ]; then
             echo "run_mode=skeleton" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: SKELETON - Documentation-only changes detected"
+          elif [ "${{ steps.filter.outputs.test_doc_yml_only }}" = "false" ]; then
+            # Component source code changed - run all tests
+            echo "run_mode=full" >> $GITHUB_OUTPUT
+            echo "🎯 Run Mode: FULL - Component source code changes detected, running all tests"
           elif [ "${{ steps.filter.outputs.has_l1_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l2_changes }}" = "false" ] && [ "${{ steps.filter.outputs.has_l3_changes }}" = "false" ] && [ "${{ steps.filter.outputs.has_l4_changes }}" = "false" ]; then
             echo "run_mode=l1_only" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: L1 ONLY - Only L1 test changes detected"
@@ -172,44 +176,6 @@ jobs:
             echo "run_mode=full" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: FULL - Running all tests"
           fi
-
-  auto_label:
-    name: Assign PR Labels
-    runs-on:
-      group: CICD
-    # Only run on opened, reopened, or ready_for_review events
-    if: contains(fromJSON('["opened", "reopened", "ready_for_review"]'), github.event.action)
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install dependencies
-        run: |
-          python3 -m pip install --upgrade pip
-          pip install requests
-
-      - name: Run PR Label Agent
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: |
-          python .github/scripts/pr_label_agent.py \
-            --pr-number ${{ github.event.pull_request.number }}
-
-      - name: Display Summary
-        if: always()
-        run: |
-          echo "## PR Label Assignment Complete" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**PR Number:** #${{ github.event.pull_request.number }}" >> $GITHUB_STEP_SUMMARY
-          echo "**PR Title:** ${{ github.event.pull_request.title }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Labels have been automatically assigned based on:" >> $GITHUB_STEP_SUMMARY
-          echo "- PR title keywords" >> $GITHUB_STEP_SUMMARY
-          echo "- PR description content" >> $GITHUB_STEP_SUMMARY
-          echo "- Changed file paths and types" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "See logs above for detailed analysis." >> $GITHUB_STEP_SUMMARY
 
   pr_checks:
     name: PR Checks
