@@ -10,3 +10,6 @@ evo_tools/L2Tests/build_*/
 evo_tools/L2Tests/tests/storage_util/build/
 evo_tools/L1Tests/tests/AppEngine/build/
 evo_tools/L1Tests/tests/AppEngineRPC/build/
+
+# Agent analysis reports (generated, not committed)
+.github/agent_usage/

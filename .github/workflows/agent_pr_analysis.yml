@@ -3,25 +3,9 @@ name: Agent PR Analysis
 # This workflow analyzes PR check-ins over specified time periods
 # and generates comprehensive reports with categorization and statistics.
 # 
-# NOTE: Scheduled runs are DISABLED as PR analysis is now integrated into
-# the "Agent evo_mw release" workflow (agent_release_tag_report.yml) which
-# runs at 12:30 AM IST (19:00 UTC) daily and includes PR analysis.
-# This avoids duplicate nightly runs.
-#
-# Schedule (DISABLED - previously at 12:15 AM IST = 18:45 UTC):
-# - Daily: 1day analysis
-# - Weekly (Sundays): 1week analysis
-# - Monthly (last day of month): 1month analysis
-# - Quarterly (last day of Mar/Jun/Sep/Dec): 3months analysis
-# 
-# For scheduled runs (DISABLED):
-# - Automatically determines which period to analyze based on the date
-# - Daily run: 1day only
-# - Sunday run: 1day + 1week
-# - End of month (if not Sunday): 1day + 1month
-# - End of month (if Sunday): 1day + 1week + 1month
-# - End of quarter (if not Sunday): 1day + 1month + 3months
-# - End of quarter (if Sunday): 1day + 1week + 1month + 3months
+# Scheduled runs:
+# - Every Friday at 11:45 PM IST (18:15 UTC) - runs 1week analysis
+# - Every month end at 11:45 PM IST (18:15 UTC) - runs 1month analysis
 #
 # For manual runs:
 # - Can select a specific period or "all" to analyze all periods
@@ -29,10 +13,12 @@ name: Agent PR Analysis
 # - Manual runs are independent of schedule logic
 
 on:
-  # Scheduled runs disabled - PR analysis now integrated into agent_release_tag_report.yml
-  # schedule:
-  #   # Daily at 12:15 AM IST (18:45 UTC) - runs every day for 1day analysis
-  #   - cron: '45 18 * * *'
+  schedule:
+    # Every Friday at 11:45 PM IST (18:15 UTC = 23:45 IST - 5:30 offset)
+    - cron: '15 18 * * 5'
+    # Every month end at 11:45 PM IST (18:15 UTC)
+    # Note: Runs on last day of every month
+    - cron: '15 18 28-31 * *'
   workflow_dispatch:
     inputs:
       period:
@@ -85,14 +71,12 @@ jobs:
               echo "Manual run - analyzing all periods: $PERIODS"
             fi
           else
-            # Scheduled run - determine periods based on date
-            echo "Scheduled run - determining periods based on date..."
+            # Scheduled run - determine period based on date
+            echo "Scheduled run - determining period based on date..."
             
             # Get current date in IST
             CURRENT_DATE=$(TZ='Asia/Kolkata' date +%Y-%m-%d)
             DAY_OF_WEEK=$(TZ='Asia/Kolkata' date +%u)  # 1=Monday, 7=Sunday
-            DAY_OF_MONTH=$(TZ='Asia/Kolkata' date +%d)
-            MONTH=$(TZ='Asia/Kolkata' date +%m)
             
             # Check if tomorrow is a new month (today is last day of month)
             TOMORROW=$(TZ='Asia/Kolkata' date -d '+1 day' +%d)
@@ -101,41 +85,20 @@ jobs:
               IS_LAST_DAY_OF_MONTH=true
             fi
             
-            # Check if this is end of quarter (last day of Mar/Jun/Sep/Dec)
-            IS_END_OF_QUARTER=false
-            if [ "$IS_LAST_DAY_OF_MONTH" == "true" ] && { [ "$MONTH" == "03" ] || [ "$MONTH" == "06" ] || [ "$MONTH" == "09" ] || [ "$MONTH" == "12" ]; }; then
-              IS_END_OF_QUARTER=true
-            fi
-            
             echo "Current date: $CURRENT_DATE"
-            echo "Day of week: $DAY_OF_WEEK (7=Sunday)"
-            echo "Day of month: $DAY_OF_MONTH"
-            echo "Month: $MONTH"
+            echo "Day of week: $DAY_OF_WEEK (5=Friday)"
             echo "Is last day of month: $IS_LAST_DAY_OF_MONTH"
-            echo "Is end of quarter: $IS_END_OF_QUARTER"
             
-            # Start with daily analysis (always runs)
-            PERIODS="1day"
+            # Default to 1week for Friday runs
+            PERIODS="1week"
             
-            # Add weekly if it's Sunday
-            if [ "$DAY_OF_WEEK" == "7" ]; then
-              PERIODS="$PERIODS 1week"
-              echo "Sunday detected - adding 1week analysis"
-            fi
-            
-            # Add monthly if it's last day of month
+            # Override with 1month if it's last day of month
             if [ "$IS_LAST_DAY_OF_MONTH" == "true" ]; then
-              PERIODS="$PERIODS 1month"
-              echo "Last day of month detected - adding 1month analysis"
+              PERIODS="1month"
+              echo "Last day of month detected - analyzing 1month period"
+            else
+              echo "Friday scheduled run - analyzing 1week period"
             fi
-            
-            # Add quarterly if it's end of quarter
-            if [ "$IS_END_OF_QUARTER" == "true" ]; then
-              PERIODS="$PERIODS 3months"
-              echo "End of quarter detected - adding 3months analysis"
-            fi
-            
-            echo "Scheduled run - analyzing periods: $PERIODS"
           fi
           
           echo "periods=$PERIODS" >> $GITHUB_OUTPUT

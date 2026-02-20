@@ -1,0 +1,192 @@
+name: Agent Usage Tracking
+
+# This workflow tracks agent usage in PRs over configurable time periods
+# and generates comprehensive reports with usage matrix and visualizations.
+#
+# Features:
+# - Tracks agent usage across different time periods (1day, 1week, 1month, 3months, 6months)
+# - Generates usage matrix showing total PRs and PRs with agent involvement
+# - Categorizes agents by type (coding, workflow, doc, review, test)
+# - Creates visualizations (pie charts, bar charts) showing usage patterns
+# - Generates both markdown and HTML reports with embedded graphs
+# - Provides PR links for each category
+# - Shows conversation count, tokens used, PR dates, and merge duration
+#
+# Scheduled runs:
+# - Every Friday at 11:45 PM IST (18:15 UTC) - runs 1week analysis
+# - Every month end at 11:45 PM IST (18:15 UTC) - runs 1month analysis
+#
+# Manual trigger - select specific time period to analyze
+
+on:
+  schedule:
+    # Every Friday at 11:45 PM IST (18:15 UTC = 23:45 IST - 5:30 offset)
+    - cron: '15 18 * * 5'
+    # Every month end at 11:45 PM IST (18:15 UTC)
+    # Note: Runs on last day of every month
+    - cron: '15 18 28-31 * *'
+  workflow_dispatch:
+    inputs:
+      period:
+        description: 'Analysis time period'
+        required: true
+        type: choice
+        options:
+          - '1day'
+          - '1week'
+          - '1month'
+          - '3months'
+          - '6months'
+        default: '1week'
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  agent_usage_analysis:
+    name: Agent Usage Analysis
+    runs-on:
+      group: CICD
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install requests pytz matplotlib
+
+      - name: Determine Analysis Period
+        id: determine_period
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            # Manual run - use input
+            PERIOD="${{ inputs.period }}"
+            echo "Manual run - analyzing period: $PERIOD"
+          else
+            # Scheduled run - determine period based on date
+            echo "Scheduled run - determining period based on date..."
+            
+            # Get current date in IST
+            CURRENT_DATE=$(TZ='Asia/Kolkata' date +%Y-%m-%d)
+            DAY_OF_WEEK=$(TZ='Asia/Kolkata' date +%u)  # 1=Monday, 7=Sunday, but we use 5=Friday
+            
+            # Check if tomorrow is a new month (today is last day of month)
+            TOMORROW=$(TZ='Asia/Kolkata' date -d '+1 day' +%d)
+            IS_LAST_DAY_OF_MONTH=false
+            if [ "$TOMORROW" == "01" ]; then
+              IS_LAST_DAY_OF_MONTH=true
+            fi
+            
+            echo "Current date: $CURRENT_DATE"
+            echo "Day of week: $DAY_OF_WEEK (5=Friday)"
+            echo "Is last day of month: $IS_LAST_DAY_OF_MONTH"
+            
+            # Default to 1week for Friday runs
+            PERIOD="1week"
+            
+            # Override with 1month if it's last day of month
+            if [ "$IS_LAST_DAY_OF_MONTH" == "true" ]; then
+              PERIOD="1month"
+              echo "Last day of month detected - analyzing 1month period"
+            else
+              echo "Friday scheduled run - analyzing 1week period"
+            fi
+          fi
+          
+          echo "period=$PERIOD" >> $GITHUB_OUTPUT
+
+      - name: Run Agent Usage Analysis
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          echo "=========================================="
+          echo "Analyzing agent usage for period: ${{ steps.determine_period.outputs.period }}"
+          echo "=========================================="
+          
+          python3 .github/scripts/agent_usage_analysis.py \
+            --period "${{ steps.determine_period.outputs.period }}"
+
+      - name: Display Summary in Workflow
+        run: |
+          echo "## Agent Usage Analysis Complete" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Period Analyzed:** ${{ steps.determine_period.outputs.period }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Find the most recent markdown report
+          REPORT_FILE=$(ls -t .github/agent_usage/agent_usage_report_${{ steps.determine_period.outputs.period }}_*.md 2>/dev/null | head -1)
+          
+          if [ -f "$REPORT_FILE" ]; then
+            echo "---" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            
+            # Add the markdown report content
+            cat "$REPORT_FILE" >> $GITHUB_STEP_SUMMARY
+            
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "---" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            
+            # Add graphs if available
+            PIE_CHART=$(ls -t .github/agent_usage/agent_usage_pie_${{ steps.determine_period.outputs.period }}_*.png 2>/dev/null | head -1)
+            BAR_CHART=$(ls -t .github/agent_usage/agent_type_distribution_${{ steps.determine_period.outputs.period }}_*.png 2>/dev/null | head -1)
+            
+            if [ -f "$PIE_CHART" ] || [ -f "$BAR_CHART" ]; then
+              echo "## Visualizations" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              
+              if [ -f "$PIE_CHART" ]; then
+                echo "### Agent Usage Distribution" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $PIE_CHART)\" alt=\"Agent Usage Pie Chart\" width=\"80%\" />" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+              fi
+              
+              if [ -f "$BAR_CHART" ]; then
+                echo "### Agent Type Distribution" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $BAR_CHART)\" alt=\"Agent Type Distribution\" width=\"80%\" />" >> $GITHUB_STEP_SUMMARY
+                echo "" >> $GITHUB_STEP_SUMMARY
+              fi
+            fi
+          else
+            echo "Report file not found for period: ${{ steps.determine_period.outputs.period }}" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload Agent Usage Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-usage-report-${{ steps.determine_period.outputs.period }}
+          path: .github/agent_usage/
+          retention-days: 90
+
+      - name: Analysis Complete
+        run: |
+          echo ""
+          echo "=========================================="
+          echo "Agent Usage Analysis Complete"
+          echo "=========================================="
+          echo ""
+          echo "Reports available in:"
+          echo "  1. GitHub workflow summary (above)"
+          echo "  2. Workflow artifacts (agent-usage-report-${{ steps.determine_period.outputs.period }})"
+          echo ""
+          echo "Report types generated:"
+          echo "  - Markdown (.md) - text report with tables"
+          echo "  - HTML (.html) - styled report with embedded graphs"
+          echo "  - PNG graphs - visualizations"
+          echo ""
+          echo "Retention: 90 days"
+          echo "=========================================="

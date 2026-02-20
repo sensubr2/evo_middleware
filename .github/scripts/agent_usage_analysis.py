@@ -1,0 +1,677 @@
+#!/usr/bin/env python3
+"""
+Agent Usage Analysis Script
+Analyzes PRs to track agent usage patterns over configurable time periods.
+Generates tables and graphs showing:
+- Total PRs and agent-assisted PRs
+- Agent types used (coding, workflow, doc, review, etc.)
+- PR links and metadata
+- Visualizations of usage patterns
+"""
+
+import os
+import sys
+import argparse
+import requests
+from datetime import datetime, timedelta
+import pytz
+from typing import List, Dict, Tuple
+from collections import defaultdict
+import json
+import re
+
+try:
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import matplotlib.dates as mdates
+    MATPLOTLIB_AVAILABLE = True
+except ImportError:
+    MATPLOTLIB_AVAILABLE = False
+    print("Warning: matplotlib not available, graphs will be skipped")
+
+
+class AgentUsageAnalyzer:
+    """Analyzes agent usage in PRs over specified time periods"""
+    
+    # Agent types we track
+    AGENT_TYPES = {
+        'coding': ['coding agent', 'code agent', 'copilot coding', '@copilot'],
+        'workflow': ['workflow agent', 'ci/cd agent', 'pipeline agent'],
+        'doc': ['doc agent', 'documentation agent', 'docagent'],
+        'review': ['review agent', 'code review', 'pr review agent'],
+        'test': ['test agent', 'testing agent', 'l1 agent', 'l2 agent', 'l3 agent'],
+        'other': ['agent', 'copilot', 'bot']
+    }
+    
+    def __init__(self, repo_owner: str, repo_name: str, github_token: str):
+        self.repo_owner = repo_owner
+        self.repo_name = repo_name
+        self.github_token = github_token
+        self.api_base = "https://api.github.com"
+        self.headers = {
+            "Authorization": f"token {github_token}",
+            "Accept": "application/vnd.github.v3+json"
+        }
+        self.reports_dir = ".github/agent_usage"
+        os.makedirs(self.reports_dir, exist_ok=True)
+    
+    def parse_time_period(self, period: str) -> timedelta:
+        """Convert period string to timedelta"""
+        period_map = {
+            "1day": timedelta(days=1),
+            "1week": timedelta(days=7),
+            "1month": timedelta(days=30),
+            "3months": timedelta(days=90),
+            "6months": timedelta(days=180),
+        }
+        
+        period_key = period.replace(" ", "").lower()
+        if period_key not in period_map:
+            raise ValueError(f"Invalid period: {period}. Use: 1day, 1week, 1month, 3months, or 6months")
+        
+        return period_map[period_key]
+    
+    def get_time_range(self, period: str) -> Tuple[datetime, datetime]:
+        """Get time range for analysis"""
+        ist = pytz.timezone('Asia/Kolkata')
+        now = datetime.now(ist)
+        delta = self.parse_time_period(period)
+        
+        # Align to midnight
+        end_time = now.replace(hour=23, minute=59, second=59, microsecond=999999)
+        start_time = end_time - delta
+        
+        return start_time, end_time
+    
+    def fetch_merged_prs(self, start_time: datetime, end_time: datetime) -> List[Dict]:
+        """Fetch all merged PRs in the time range"""
+        all_prs = []
+        url = f"{self.api_base}/search/issues"
+        
+        start_str = start_time.strftime("%Y-%m-%d")
+        end_str = end_time.strftime("%Y-%m-%d")
+        query = (
+            f"repo:{self.repo_owner}/{self.repo_name} "
+            f"is:pr is:merged "
+            f"merged:{start_str}..{end_str}"
+        )
+        
+        params = {
+            "q": query,
+            "sort": "updated",
+            "order": "desc",
+            "per_page": 100,
+        }
+        
+        page = 1
+        while page <= 10:  # Safety limit
+            try:
+                params["page"] = page
+                response = requests.get(url, headers=self.headers, params=params, timeout=30)
+                response.raise_for_status()
+                data = response.json()
+                items = data.get("items", [])
+                
+                if not items:
+                    break
+                
+                for item in items:
+                    pr_number = item["number"]
+                    # Get full PR details
+                    pr_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/pulls/{pr_number}"
+                    try:
+                        pr_resp = requests.get(pr_url, headers=self.headers, timeout=30)
+                        pr_resp.raise_for_status()
+                        pr = pr_resp.json()
+                        all_prs.append(pr)
+                    except Exception as e:
+                        print(f"Error fetching PR #{pr_number}: {e}")
+                        # Use search API data as fallback
+                        all_prs.append(item)
+                
+                if len(items) < params["per_page"]:
+                    break
+                page += 1
+                
+            except Exception as e:
+                print(f"Error fetching PRs (page {page}): {e}")
+                break
+        
+        return all_prs
+    
+    def get_pr_review_comments(self, pr_number: int) -> List[Dict]:
+        """Get all review comments on a PR"""
+        url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/pulls/{pr_number}/comments"
+        
+        try:
+            response = requests.get(url, headers=self.headers, timeout=30)
+            response.raise_for_status()
+            return response.json()
+        except Exception as e:
+            print(f"Error fetching review comments for PR #{pr_number}: {e}")
+            return []
+    
+    def extract_conversation_metrics(self, pr: Dict, pr_number: int) -> Dict:
+        """
+        Extract conversation metrics from a PR including:
+        - Conversation count (total comments + review comments)
+        - Token count (estimated from comment lengths or extracted from metadata)
+        """
+        metrics = {
+            'conversation_count': 0,
+            'tokens_used': 0,
+            'comment_count': 0,
+            'review_comment_count': 0
+        }
+        
+        # Get issue comments
+        comments = self.get_pr_comments(pr_number)
+        metrics['comment_count'] = len(comments)
+        
+        # Get review comments
+        review_comments = self.get_pr_review_comments(pr_number)
+        metrics['review_comment_count'] = len(review_comments)
+        
+        # Total conversation count
+        metrics['conversation_count'] = metrics['comment_count'] + metrics['review_comment_count']
+        
+        # Estimate tokens used (rough estimate: ~4 chars per token)
+        # This includes PR body, comments, and review comments
+        total_text_length = 0
+        
+        # PR body
+        pr_body = pr.get('body', '') or ''
+        total_text_length += len(pr_body)
+        
+        # Comments
+        for comment in comments:
+            comment_body = comment.get('body', '') or ''
+            total_text_length += len(comment_body)
+        
+        # Review comments
+        for review_comment in review_comments:
+            comment_body = review_comment.get('body', '') or ''
+            total_text_length += len(comment_body)
+        
+        # Rough token estimation (1 token ≈ 4 characters)
+        metrics['tokens_used'] = total_text_length // 4
+        
+        return metrics
+    
+    def calculate_days_to_merge(self, created_at: str, merged_at: str) -> float:
+        """Calculate days between PR creation and merge"""
+        try:
+            if not created_at or not merged_at:
+                return 0.0
+            
+            created = datetime.strptime(created_at, "%Y-%m-%dT%H:%M:%SZ")
+            merged = datetime.strptime(merged_at, "%Y-%m-%dT%H:%M:%SZ")
+            
+            delta = merged - created
+            return round(delta.total_seconds() / 86400, 2)  # Convert to days
+        except Exception as e:
+            print(f"Error calculating days to merge: {e}")
+            return 0.0
+    
+    def get_pr_comments(self, pr_number: int) -> List[Dict]:
+        """Get all comments on a PR"""
+        url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/issues/{pr_number}/comments"
+        
+        try:
+            response = requests.get(url, headers=self.headers, timeout=30)
+            response.raise_for_status()
+            return response.json()
+        except Exception as e:
+            print(f"Error fetching comments for PR #{pr_number}: {e}")
+            return []
+    
+    def detect_agent_usage(self, pr: Dict) -> Dict[str, bool]:
+        """
+        Detect which agents were used in a PR by analyzing:
+        - PR title and body
+        - PR labels
+        - Comments
+        - Branch name
+        """
+        agent_usage = {agent_type: False for agent_type in self.AGENT_TYPES.keys()}
+        
+        # Collect all text to search
+        search_text = ""
+        
+        # PR title and body
+        search_text += (pr.get('title', '') + " " + pr.get('body', '') or '').lower()
+        
+        # Branch name
+        branch = pr.get('head', {}).get('ref', '').lower()
+        search_text += " " + branch
+        
+        # Labels
+        labels = [label.get('name', '').lower() for label in pr.get('labels', [])]
+        search_text += " " + " ".join(labels)
+        
+        # Get comments
+        pr_number = pr.get('number')
+        if pr_number:
+            comments = self.get_pr_comments(pr_number)
+            for comment in comments:
+                search_text += " " + (comment.get('body', '') or '').lower()
+        
+        # Check for each agent type
+        for agent_type, keywords in self.AGENT_TYPES.items():
+            for keyword in keywords:
+                if keyword.lower() in search_text:
+                    agent_usage[agent_type] = True
+                    break
+        
+        # If no specific agent type found but 'other' found, it means generic agent usage
+        if agent_usage['other'] and not any(agent_usage[k] for k in agent_usage if k != 'other'):
+            # Keep it as 'other'
+            pass
+        elif agent_usage['other'] and any(agent_usage[k] for k in agent_usage if k != 'other'):
+            # If we found specific types, remove 'other'
+            agent_usage['other'] = False
+        
+        return agent_usage
+    
+    def analyze_prs(self, prs: List[Dict]) -> Dict:
+        """Analyze PRs for agent usage"""
+        results = {
+            'total_prs': len(prs),
+            'agent_prs': 0,
+            'non_agent_prs': 0,
+            'agent_types': defaultdict(int),
+            'prs_by_agent_type': defaultdict(list),
+            'all_prs': [],
+            'agent_assisted_prs': [],
+            'non_agent_prs_list': [],
+            'total_conversations': 0,
+            'total_tokens': 0,
+            'avg_days_to_merge': 0.0
+        }
+        
+        total_days_to_merge = 0.0
+        
+        for pr in prs:
+            pr_number = pr.get('number')
+            pr_title = pr.get('title', '')
+            pr_url = pr.get('html_url', '')
+            pr_user = pr.get('user', {}).get('login', 'unknown')
+            merged_at = pr.get('merged_at', pr.get('closed_at', ''))
+            created_at = pr.get('created_at', '')
+            
+            # Calculate days to merge
+            days_to_merge = self.calculate_days_to_merge(created_at, merged_at)
+            total_days_to_merge += days_to_merge
+            
+            # Get conversation metrics
+            conversation_metrics = self.extract_conversation_metrics(pr, pr_number)
+            results['total_conversations'] += conversation_metrics['conversation_count']
+            results['total_tokens'] += conversation_metrics['tokens_used']
+            
+            pr_info = {
+                'number': pr_number,
+                'title': pr_title,
+                'url': pr_url,
+                'user': pr_user,
+                'created_at': created_at,
+                'merged_at': merged_at,
+                'days_to_merge': days_to_merge,
+                'conversation_count': conversation_metrics['conversation_count'],
+                'tokens_used': conversation_metrics['tokens_used'],
+                'agents_used': []
+            }
+            
+            # Detect agent usage
+            agent_usage = self.detect_agent_usage(pr)
+            
+            has_agent = any(agent_usage.values())
+            
+            if has_agent:
+                results['agent_prs'] += 1
+                for agent_type, used in agent_usage.items():
+                    if used:
+                        results['agent_types'][agent_type] += 1
+                        results['prs_by_agent_type'][agent_type].append(pr_info)
+                        pr_info['agents_used'].append(agent_type)
+                results['agent_assisted_prs'].append(pr_info)
+            else:
+                results['non_agent_prs'] += 1
+                results['non_agent_prs_list'].append(pr_info)
+            
+            results['all_prs'].append(pr_info)
+        
+        # Calculate average days to merge
+        if results['total_prs'] > 0:
+            results['avg_days_to_merge'] = round(total_days_to_merge / results['total_prs'], 2)
+        
+        return results
+    
+    def generate_markdown_report(self, results: Dict, period: str, start_time: datetime, end_time: datetime) -> str:
+        """Generate markdown report"""
+        report = []
+        
+        report.append(f"# Agent Usage Analysis Report")
+        report.append(f"\n**Period:** {period}")
+        report.append(f"**Time Range:** {start_time.strftime('%Y-%m-%d %H:%M')} to {end_time.strftime('%Y-%m-%d %H:%M')} IST")
+        report.append(f"**Generated:** {datetime.now(pytz.timezone('Asia/Kolkata')).strftime('%Y-%m-%d %H:%M:%S IST')}\n")
+        
+        # Summary Statistics
+        report.append("## Summary Statistics\n")
+        total = results['total_prs']
+        agent_prs = results['agent_prs']
+        non_agent = results['non_agent_prs']
+        
+        agent_pct = (agent_prs / total * 100) if total > 0 else 0
+        non_agent_pct = (non_agent / total * 100) if total > 0 else 0
+        
+        report.append(f"| Metric | Count | Percentage |")
+        report.append(f"|--------|-------|------------|")
+        report.append(f"| **Total PRs** | {total} | 100.0% |")
+        report.append(f"| **Agent-Assisted PRs** | {agent_prs} | {agent_pct:.1f}% |")
+        report.append(f"| **Non-Agent PRs** | {non_agent} | {non_agent_pct:.1f}% |")
+        
+        # New Conversation and Token Metrics
+        report.append("\n## Conversation & Token Metrics\n")
+        report.append(f"| Metric | Value |")
+        report.append(f"|--------|-------|")
+        report.append(f"| **Total Conversations** | {results['total_conversations']} |")
+        report.append(f"| **Total Tokens Used (Est.)** | {results['total_tokens']:,} |")
+        report.append(f"| **Avg Conversations per PR** | {results['total_conversations'] / total if total > 0 else 0:.1f} |")
+        report.append(f"| **Avg Tokens per PR (Est.)** | {results['total_tokens'] / total if total > 0 else 0:,.0f} |")
+        report.append(f"| **Avg Days to Merge** | {results['avg_days_to_merge']:.2f} days |")
+        
+        # Agent Type Distribution
+        report.append("\n## Agent Type Distribution\n")
+        report.append("| Agent Type | Count | Percentage of Total PRs | Percentage of Agent PRs |")
+        report.append("|------------|-------|-------------------------|-------------------------|")
+        
+        for agent_type in ['coding', 'workflow', 'doc', 'review', 'test', 'other']:
+            count = results['agent_types'].get(agent_type, 0)
+            pct_total = (count / total * 100) if total > 0 else 0
+            pct_agent = (count / agent_prs * 100) if agent_prs > 0 else 0
+            report.append(f"| {agent_type.title()} | {count} | {pct_total:.1f}% | {pct_agent:.1f}% |")
+        
+        # PRs by Agent Type
+        report.append("\n## PRs by Agent Type\n")
+        
+        for agent_type in ['coding', 'workflow', 'doc', 'review', 'test', 'other']:
+            prs = results['prs_by_agent_type'].get(agent_type, [])
+            if prs:
+                report.append(f"\n### {agent_type.title()} Agent ({len(prs)} PRs)\n")
+                report.append("| PR # | Title | Merged By | Link |")
+                report.append("|------|-------|-----------|------|")
+                
+                for pr in prs[:50]:  # Limit to 50 PRs per type
+                    title = pr['title'][:60] + "..." if len(pr['title']) > 60 else pr['title']
+                    title = title.replace('|', '\\|')  # Escape pipes in markdown
+                    report.append(f"| #{pr['number']} | {title} | @{pr['user']} | [Link]({pr['url']}) |")
+                
+                if len(prs) > 50:
+                    report.append(f"\n*... and {len(prs) - 50} more PRs*\n")
+        
+        # All Agent-Assisted PRs with Extended Metrics
+        report.append("\n## All Agent-Assisted PRs (with Extended Metrics)\n")
+        report.append("| PR # | Title | Agents | Created | Merged | Days | Conv | Tokens | User | Link |")
+        report.append("|------|-------|--------|---------|--------|------|------|--------|------|------|")
+        
+        for pr in results['agent_assisted_prs'][:100]:
+            title = pr['title'][:40] + "..." if len(pr['title']) > 40 else pr['title']
+            title = title.replace('|', '\\|')
+            agents = ', '.join([a[:3] for a in pr['agents_used']])  # Abbreviate agent names
+            created_date = pr['created_at'][:10] if pr.get('created_at') else 'N/A'
+            merged_date = pr['merged_at'][:10] if pr.get('merged_at') else 'N/A'
+            days = f"{pr.get('days_to_merge', 0):.1f}"
+            conv = pr.get('conversation_count', 0)
+            tokens = pr.get('tokens_used', 0)
+            report.append(f"| #{pr['number']} | {title} | {agents} | {created_date} | {merged_date} | {days} | {conv} | {tokens:,} | @{pr['user']} | [Link]({pr['url']}) |")
+        
+        if len(results['agent_assisted_prs']) > 100:
+            report.append(f"\n*... and {len(results['agent_assisted_prs']) - 100} more PRs*\n")
+        
+        return "\n".join(report)
+    
+    def generate_graphs(self, results: Dict, period: str, timestamp: str):
+        """Generate visualization graphs"""
+        if not MATPLOTLIB_AVAILABLE:
+            print("Matplotlib not available, skipping graph generation")
+            return []
+        
+        generated_graphs = []
+        
+        # 1. Agent vs Non-Agent PRs Pie Chart
+        try:
+            fig, ax = plt.subplots(figsize=(10, 6))
+            
+            labels = ['Agent-Assisted PRs', 'Non-Agent PRs']
+            sizes = [results['agent_prs'], results['non_agent_prs']]
+            colors = ['#2ecc71', '#95a5a6']
+            explode = (0.1, 0)
+            
+            ax.pie(sizes, explode=explode, labels=labels, colors=colors, autopct='%1.1f%%',
+                   shadow=True, startangle=90)
+            ax.axis('equal')
+            
+            plt.title(f'Agent Usage in PRs - {period}', fontsize=14, fontweight='bold', pad=20)
+            
+            filename = f"{self.reports_dir}/agent_usage_pie_{period}_{timestamp}.png"
+            plt.savefig(filename, dpi=150, bbox_inches='tight')
+            plt.close()
+            generated_graphs.append(filename)
+            print(f"Generated: {filename}")
+            
+        except Exception as e:
+            print(f"Error generating pie chart: {e}")
+        
+        # 2. Agent Type Distribution Bar Chart
+        try:
+            fig, ax = plt.subplots(figsize=(12, 7))
+            
+            agent_types = []
+            counts = []
+            for agent_type in ['coding', 'workflow', 'doc', 'review', 'test', 'other']:
+                count = results['agent_types'].get(agent_type, 0)
+                if count > 0:
+                    agent_types.append(agent_type.title())
+                    counts.append(count)
+            
+            if agent_types:
+                colors = ['#3498db', '#9b59b6', '#f39c12', '#e74c3c', '#1abc9c', '#95a5a6']
+                bars = ax.bar(agent_types, counts, color=colors[:len(agent_types)])
+                
+                # Add value labels on bars
+                for bar in bars:
+                    height = bar.get_height()
+                    ax.text(bar.get_x() + bar.get_width()/2., height,
+                           f'{int(height)}',
+                           ha='center', va='bottom', fontweight='bold')
+                
+                ax.set_xlabel('Agent Type', fontsize=12, fontweight='bold')
+                ax.set_ylabel('Number of PRs', fontsize=12, fontweight='bold')
+                ax.set_title(f'Agent Type Distribution - {period}', fontsize=14, fontweight='bold', pad=20)
+                ax.grid(axis='y', alpha=0.3)
+                
+                filename = f"{self.reports_dir}/agent_type_distribution_{period}_{timestamp}.png"
+                plt.savefig(filename, dpi=150, bbox_inches='tight')
+                plt.close()
+                generated_graphs.append(filename)
+                print(f"Generated: {filename}")
+            
+        except Exception as e:
+            print(f"Error generating bar chart: {e}")
+        
+        return generated_graphs
+    
+    def generate_html_report(self, markdown_report: str, graphs: List[str], period: str, timestamp: str) -> str:
+        """Generate HTML report with embedded graphs"""
+        import base64
+        
+        html = []
+        html.append("<!DOCTYPE html>")
+        html.append("<html><head>")
+        html.append("<meta charset='UTF-8'>")
+        html.append("<title>Agent Usage Analysis Report</title>")
+        html.append("<style>")
+        html.append("body { font-family: Arial, sans-serif; margin: 40px; background-color: #f5f5f5; }")
+        html.append("h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px; }")
+        html.append("h2 { color: #34495e; margin-top: 30px; border-bottom: 2px solid #95a5a6; padding-bottom: 5px; }")
+        html.append("h3 { color: #7f8c8d; }")
+        html.append("table { border-collapse: collapse; width: 100%; margin: 20px 0; background-color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }")
+        html.append("th { background-color: #3498db; color: white; padding: 12px; text-align: left; }")
+        html.append("td { padding: 10px; border-bottom: 1px solid #ecf0f1; }")
+        html.append("tr:hover { background-color: #f8f9fa; }")
+        html.append("img { max-width: 100%; margin: 20px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }")
+        html.append(".summary { background-color: #ecf0f1; padding: 20px; border-radius: 8px; margin: 20px 0; }")
+        html.append("a { color: #3498db; text-decoration: none; }")
+        html.append("a:hover { text-decoration: underline; }")
+        html.append("</style>")
+        html.append("</head><body>")
+        
+        # Convert markdown to HTML (simple conversion)
+        lines = markdown_report.split('\n')
+        in_table = False
+        
+        for line in lines:
+            if line.startswith('# '):
+                html.append(f"<h1>{line[2:]}</h1>")
+            elif line.startswith('## '):
+                html.append(f"<h2>{line[3:]}</h2>")
+            elif line.startswith('### '):
+                html.append(f"<h3>{line[4:]}</h3>")
+            elif line.startswith('| '):
+                if not in_table:
+                    html.append("<table>")
+                    in_table = True
+                
+                if '|---' in line:
+                    continue
+                
+                cells = [c.strip() for c in line.split('|')[1:-1]]
+                
+                if line.startswith('| **') or line.startswith('| PR #') or line.startswith('| Metric') or line.startswith('| Agent Type'):
+                    html.append("<tr>" + "".join([f"<th>{c}</th>" for c in cells]) + "</tr>")
+                else:
+                    html.append("<tr>" + "".join([f"<td>{c}</td>" for c in cells]) + "</tr>")
+            else:
+                if in_table:
+                    html.append("</table>")
+                    in_table = False
+                
+                if line.strip().startswith('**'):
+                    html.append(f"<p><strong>{line.strip()}</strong></p>")
+                elif line.strip():
+                    html.append(f"<p>{line}</p>")
+        
+        if in_table:
+            html.append("</table>")
+        
+        # Embed graphs
+        if graphs:
+            html.append("<h2>Visualizations</h2>")
+            for graph_path in graphs:
+                if os.path.exists(graph_path):
+                    try:
+                        with open(graph_path, 'rb') as f:
+                            img_data = base64.b64encode(f.read()).decode('utf-8')
+                            html.append(f"<img src='data:image/png;base64,{img_data}' alt='Graph' />")
+                    except Exception as e:
+                        print(f"Error embedding graph {graph_path}: {e}")
+        
+        html.append("</body></html>")
+        
+        html_content = "\n".join(html)
+        html_file = f"{self.reports_dir}/agent_usage_report_{period}_{timestamp}.html"
+        
+        with open(html_file, 'w') as f:
+            f.write(html_content)
+        
+        return html_file
+    
+    def run_analysis(self, period: str):
+        """Run complete analysis for a time period"""
+        print(f"\n{'='*60}")
+        print(f"Agent Usage Analysis - {period}")
+        print(f"{'='*60}\n")
+        
+        # Get time range
+        start_time, end_time = self.get_time_range(period)
+        print(f"Time Range: {start_time.strftime('%Y-%m-%d %H:%M')} to {end_time.strftime('%Y-%m-%d %H:%M')} IST")
+        
+        # Fetch PRs
+        print(f"Fetching merged PRs...")
+        prs = self.fetch_merged_prs(start_time, end_time)
+        print(f"Found {len(prs)} merged PRs")
+        
+        # Analyze PRs
+        print(f"Analyzing PRs for agent usage and metrics...")
+        results = self.analyze_prs(prs)
+        
+        # Generate timestamp
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        
+        # Generate reports
+        print(f"\nGenerating reports...")
+        
+        # Markdown report
+        markdown_report = self.generate_markdown_report(results, period, start_time, end_time)
+        md_file = f"{self.reports_dir}/agent_usage_report_{period}_{timestamp}.md"
+        with open(md_file, 'w') as f:
+            f.write(markdown_report)
+        print(f"Generated markdown report: {md_file}")
+        
+        # Graphs
+        graphs = self.generate_graphs(results, period, timestamp)
+        
+        # HTML report
+        html_file = self.generate_html_report(markdown_report, graphs, period, timestamp)
+        print(f"Generated HTML report: {html_file}")
+        
+        # Summary with new metrics
+        print(f"\n{'='*60}")
+        print(f"Analysis Complete - {period}")
+        print(f"{'='*60}")
+        print(f"Total PRs: {results['total_prs']}")
+        print(f"Agent-Assisted: {results['agent_prs']} ({results['agent_prs']/results['total_prs']*100:.1f}%)")
+        print(f"Non-Agent: {results['non_agent_prs']} ({results['non_agent_prs']/results['total_prs']*100:.1f}%)")
+        print(f"\nConversation Metrics:")
+        print(f"  Total Conversations: {results['total_conversations']}")
+        print(f"  Total Tokens (Est.): {results['total_tokens']:,}")
+        print(f"  Avg Conversations/PR: {results['total_conversations']/results['total_prs'] if results['total_prs'] > 0 else 0:.1f}")
+        print(f"  Avg Tokens/PR (Est.): {results['total_tokens']/results['total_prs'] if results['total_prs'] > 0 else 0:,.0f}")
+        print(f"\nMerge Time:")
+        print(f"  Avg Days to Merge: {results['avg_days_to_merge']:.2f} days")
+        print(f"\nReports saved to: {self.reports_dir}/")
+        print(f"{'='*60}\n")
+        
+        return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Analyze agent usage in PRs")
+    parser.add_argument("--period", required=True, 
+                       choices=["1day", "1week", "1month", "3months", "6months"],
+                       help="Time period to analyze")
+    
+    args = parser.parse_args()
+    
+    # Get environment variables
+    github_token = os.environ.get("GITHUB_TOKEN")
+    if not github_token:
+        print("Error: GITHUB_TOKEN environment variable not set")
+        sys.exit(1)
+    
+    repo = os.environ.get("GITHUB_REPOSITORY", "synamedia-evo-sw/evo_middleware")
+    repo_parts = repo.split("/")
+    if len(repo_parts) != 2:
+        print(f"Error: Invalid repository format: {repo}")
+        sys.exit(1)
+    
+    repo_owner, repo_name = repo_parts
+    
+    # Run analysis
+    analyzer = AgentUsageAnalyzer(repo_owner, repo_name, github_token)
+    analyzer.run_analysis(args.period)
+
+
+if __name__ == "__main__":
+    main()
