@@ -73,13 +73,15 @@ Generated reports include:
 - Percentage of agent-assisted PRs
 
 #### User Metrics (NEW)
-User-focused metrics grouped by contributor:
-- Total PRs merged per user
+User-focused metrics grouped by PR assignees:
+- Total PRs merged per assignee
 - Agent-assisted PRs count
 - Self-merged PRs count
-- List of agents used by each user
-- Premium requests per user
-- Token usage per user
+- List of agents used by each assignee
+- Premium requests per assignee
+- Token usage per assignee
+- **Grouped by**: PR Assign (assignees) - supports multiple assignees per PR
+- **Fallback**: Uses PR creator if no assignees exist
 - **Sorted by**: Highest token usage (descending)
 
 #### All Agent-Assisted PRs (with Extended Metrics)
@@ -93,8 +95,7 @@ Enhanced table with all agent-assisted PRs:
 - Conversation count
 - Premium requests (estimated from agent interactions)
 - Token usage
-- PR assignees
-- Contributors
+- PR Assign (assignees)
 - **Sorted by**: Premium requests (descending), then tokens (descending)
 
 ### 5. Visualizations

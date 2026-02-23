@@ -526,7 +526,7 @@ class AgentUsageAnalyzer:
         # User Metrics
         report.append("\n## User Metrics\n")
         
-        # Calculate user metrics from all PRs
+        # Calculate user metrics from all PRs, grouped by PR Assign (assignees)
         user_metrics = defaultdict(lambda: {
             'total_prs': 0,
             'agent_assisted': 0,
@@ -538,19 +538,25 @@ class AgentUsageAnalyzer:
         
         # Process all PRs to collect user metrics
         for pr in results['all_prs']:
-            user = pr['user']
-            user_metrics[user]['total_prs'] += 1
-            user_metrics[user]['premium_requests'] += pr.get('premium_requests', 0)
-            user_metrics[user]['tokens_used'] += pr.get('tokens_used', 0)
+            # Group by assignees (PR Assign) instead of user (PR creator)
+            assignees = pr.get('assignees', [])
+            if not assignees:
+                assignees = [pr['user']]  # Fallback to PR creator if no assignees
             
-            # Check if PR is agent-assisted
-            if pr['agents_used']:
-                user_metrics[user]['agent_assisted'] += 1
-                # Add agents used
-                for agent in pr['agents_used']:
-                    user_metrics[user]['agents_used'].add(agent)
-            else:
-                user_metrics[user]['self_merged'] += 1
+            # Count metrics for each assignee
+            for assignee in assignees:
+                user_metrics[assignee]['total_prs'] += 1
+                user_metrics[assignee]['premium_requests'] += pr.get('premium_requests', 0)
+                user_metrics[assignee]['tokens_used'] += pr.get('tokens_used', 0)
+                
+                # Check if PR is agent-assisted
+                if pr['agents_used']:
+                    user_metrics[assignee]['agent_assisted'] += 1
+                    # Add agents used
+                    for agent in pr['agents_used']:
+                        user_metrics[assignee]['agents_used'].add(agent)
+                else:
+                    user_metrics[assignee]['self_merged'] += 1
         
         # Sort users by premium tokens used (descending)
         sorted_users = sorted(
@@ -560,8 +566,8 @@ class AgentUsageAnalyzer:
         )
         
         # Create User Metrics table
-        report.append("| User | Total PRs Merged | Agent-Assisted PRs | Self-Merged PRs | Agents Used | Premium Requests | Tokens Used |")
-        report.append("|------|------------------|--------------------|--------------------|-------------|------------------|-------------|")
+        report.append("| PR Assign | Total PRs Merged | Agent-Assisted PRs | Self-Merged PRs | Agents Used | Premium Requests | Tokens Used |")
+        report.append("|-----------|------------------|--------------------|--------------------|-------------|------------------|-------------|")
         
         for user, metrics in sorted_users:
             agents_list = ', '.join(sorted(metrics['agents_used'])) if metrics['agents_used'] else 'None'
@@ -570,7 +576,7 @@ class AgentUsageAnalyzer:
                 f"{metrics['self_merged']} | {agents_list} | {metrics['premium_requests']} | {metrics['tokens_used']:,} |"
             )
         
-        report.append(f"\n*Note: Sorted by highest tokens used. Total users: {len(user_metrics)}*\n")
+        report.append(f"\n*Note: Sorted by highest tokens used. Metrics grouped by PR Assign (assignees). Total assignees: {len(user_metrics)}*\n")
         
         # All Agent-Assisted PRs with Extended Metrics
         report.append("\n## All Agent-Assisted PRs (with Extended Metrics)\n")
@@ -590,8 +596,8 @@ class AgentUsageAnalyzer:
         )
         
         # Create a single table with all PRs grouped by agent combination
-        report.append("| Agent Combination | PR # | Title | LLM Used | PR Dates | Days | Conv | Premium Requests | Tokens | PR Assign | Contributors |")
-        report.append("|-------------------|------|-------|----------|----------|------|------|------------------|--------|-----------|--------------|")
+        report.append("| Agent Combination | PR # | Title | LLM Used | PR Dates | Days | Conv | Premium Requests | Tokens | PR Assign |")
+        report.append("|-------------------|------|-------|----------|----------|------|------|------------------|--------|-----------|")
         
         total_displayed = 0
         max_display = 100
@@ -635,14 +641,10 @@ class AgentUsageAnalyzer:
                 assignees = pr.get('assignees', [])
                 assignees_str = ', '.join([f"@{assignee}" for assignee in assignees]) if assignees else 'N/A'
                 
-                # Format Contributors with @ prefix
-                contributors = pr.get('contributors', [])
-                contributors_str = ', '.join([f"@{contributor}" for contributor in contributors]) if contributors else 'N/A'
-                
                 # Make PR # a link
                 pr_link = f"[#{pr['number']}]({pr['url']})"
                 
-                report.append(f"| {combo_cell} | {pr_link} | {title} | {llm_used} | {pr_dates} | {days} | {conv} | {premium_reqs} | {tokens:,} | {assignees_str} | {contributors_str} |")
+                report.append(f"| {combo_cell} | {pr_link} | {title} | {llm_used} | {pr_dates} | {days} | {conv} | {premium_reqs} | {tokens:,} | {assignees_str} |")
                 
                 total_displayed += 1
 
@@ -772,7 +774,7 @@ class AgentUsageAnalyzer:
                 
                 cells = [c.strip() for c in line.split('|')[1:-1]]
                 
-                if line.startswith('| **') or line.startswith('| PR #') or line.startswith('| Metric') or line.startswith('| Agent Type'):
+                if line.startswith('| **') or line.startswith('| PR #') or line.startswith('| Metric') or line.startswith('| Agent Type') or line.startswith('| PR Assign') or line.startswith('| Agent Combination'):
                     html.append("<tr>" + "".join([f"<th>{c}</th>" for c in cells]) + "</tr>")
                 else:
                     html.append("<tr>" + "".join([f"<td>{c}</td>" for c in cells]) + "</tr>")

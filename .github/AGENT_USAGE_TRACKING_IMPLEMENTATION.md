@@ -122,12 +122,14 @@ The script searches for agent keywords in:
 - Percentage of agent-assisted PRs
 
 ### 3. User Metrics (NEW)
-User-focused metrics grouped by contributor:
-- Total PRs merged per user
+User-focused metrics grouped by PR assignees:
+- Total PRs merged per assignee
 - Agent-assisted vs self-merged PRs
-- List of agents used by each user
-- Premium requests per user
-- Token usage per user
+- List of agents used by each assignee
+- Premium requests per assignee
+- Token usage per assignee
+- **Grouped by**: PR Assign (assignees) - supports multiple assignees per PR
+- **Fallback**: Uses PR creator if no assignees exist
 - Sorted by highest token usage (descending)
 
 ### 4. All Agent-Assisted PRs (with Extended Metrics)
@@ -141,8 +143,7 @@ Enhanced table with comprehensive PR details:
 - Conversation count
 - Premium requests
 - Token usage
-- PR assignees
-- Contributors
+- PR Assign (assignees)
 - Sorted by premium requests (descending), then tokens (descending)
 - Up to 100 PR entries displayed
 
@@ -338,6 +339,20 @@ For issues or questions:
 4. Contact workflow team or create repository issue
 
 ## Change Log
+
+### 2026-02-23 - User Metrics Grouping by Assignees and Contributors Removal
+- **CHANGED: User Metrics Grouping**: User Metrics section now groups by PR Assign (assignees) instead of PR creator
+  - Column header changed from "User" to "PR Assign"
+  - Metrics aggregated per assignee (people assigned to PRs)
+  - Supports multiple assignees per PR - each gets proper metrics
+  - Fallback to PR creator if no assignees exist
+  - Better reflects who is responsible for the work
+  - Maintains consistency with "PR Assign" column in "All Agent-Assisted PRs" section
+- **REMOVED: Contributors Column**: Removed "Contributors" column from "All Agent-Assisted PRs" table
+  - Simplified table structure (removed redundant information)
+  - Table now ends with "PR Assign" column
+  - Cleaner, more focused report
+- **Benefits**: Improved accuracy, better consistency, cleaner tables, proper multi-assignee support
 
 ### 2026-02-23 - Enhanced User Metrics and Table Improvements
 - **NEW: User Metrics Table**: Added dedicated section showing metrics grouped by user
