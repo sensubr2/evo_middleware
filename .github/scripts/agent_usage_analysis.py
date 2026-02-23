@@ -35,14 +35,40 @@ class AgentUsageAnalyzer:
     """Analyzes agent usage in PRs over specified time periods"""
     
     # Agent types we track
+    # Custom agents present in this repo + GitHub Copilot provided agents
     AGENT_TYPES = {
-        'coding': ['coding agent', 'code agent', 'copilot coding', '@copilot'],
-        'workflow': ['workflow agent', 'ci/cd agent', 'pipeline agent'],
-        'doc': ['doc agent', 'documentation agent', 'docagent'],
-        'review': ['review agent', 'code review', 'pr review agent'],
-        'test': ['test agent', 'testing agent', 'l1 agent', 'l2 agent', 'l3 agent'],
-        'other': ['agent', 'copilot', 'bot']
+        'coding': ['code-writer-agent', 'code-writer'],
+        'workflow': ['workflow-agent', 'workflow agent'],
+        'review': ['@copilot'],  # GitHub Copilot for PR reviews
+        'analyser': ['code-analyser-agent', 'code-analyser'],  # For defect debug, memory analysis, code flow analysis
+        'design': ['code-designer-agent', 'code-designer'],
+        'test': ['l1-writer-agent', 'l2-writer-agent', 'l3-writer-agent', 'l1-writer', 'l2-writer', 'l3-writer'],
+        'creator': ['agent-creator'],
+        'build': ['build-config']
     }
+    
+    # Mapping of agent types to full agent names
+    AGENT_FULL_NAMES = {
+        'coding': 'code-writer-agent',
+        'workflow': 'workflow-agent',
+        'review': '@copilot',
+        'analyser': 'code-analyser-agent',
+        'design': 'code-designer-agent',
+        'test': 'test-writer-agent',
+        'creator': 'agent-creator',
+        'build': 'build-config'
+    }
+    
+    # LLM models to detect
+    LLM_MODELS = [
+        'claude sonnet 3.5',
+        'claude-3.5-sonnet',
+        'claude 3.5',
+        'sonnet 3.5',
+        'claude sonnet',
+        'gpt-4',
+        'gpt-3.5'
+    ]
     
     def __init__(self, repo_owner: str, repo_name: str, github_token: str):
         self.repo_owner = repo_owner
@@ -226,6 +252,63 @@ class AgentUsageAnalyzer:
             print(f"Error fetching comments for PR #{pr_number}: {e}")
             return []
     
+    def detect_llm_model(self, pr: Dict, pr_number: int) -> str:
+        """
+        Detect LLM model used in the PR from comments/body
+        Returns detected model name or 'N/A'
+        """
+        search_text = ""
+        
+        # PR body
+        pr_body = (pr.get('body', '') or '').lower()
+        search_text += pr_body + " "
+        
+        # Get comments
+        if pr_number:
+            comments = self.get_pr_comments(pr_number)
+            for comment in comments:
+                comment_body = (comment.get('body', '') or '').lower()
+                search_text += comment_body + " "
+        
+        # Check for each LLM model
+        for model in self.LLM_MODELS:
+            if model.lower() in search_text:
+                # Format the model name nicely
+                if 'claude' in model.lower() and 'sonnet' in model.lower():
+                    if '3.5' in model or '3-5' in model:
+                        return 'Claude Sonnet 3.5'
+                    return 'Claude Sonnet'
+                elif 'gpt-4' in model.lower():
+                    return 'GPT-4'
+                elif 'gpt-3.5' in model.lower():
+                    return 'GPT-3.5'
+        
+        return 'N/A'
+    
+    def count_premium_requests(self, pr: Dict, pr_number: int) -> int:
+        """
+        Count premium requests in a PR
+        This is estimated from the number of agent-related comments/interactions
+        """
+        premium_count = 0
+        
+        # Get comments
+        if pr_number:
+            comments = self.get_pr_comments(pr_number)
+            for comment in comments:
+                comment_body = (comment.get('body', '') or '').lower()
+                # Count comments mentioning agent, copilot, or having code blocks
+                # as potential premium requests
+                if any(keyword in comment_body for keyword in ['@copilot', 'agent', 'github-actions', '```']):
+                    premium_count += 1
+        
+        # Also count PR body if it has agent mentions
+        pr_body = (pr.get('body', '') or '').lower()
+        if any(keyword in pr_body for keyword in ['@copilot', 'agent', 'github-actions']):
+            premium_count += 1
+        
+        return premium_count
+    
     def detect_agent_usage(self, pr: Dict) -> Dict[str, bool]:
         """
         Detect which agents were used in a PR by analyzing:
@@ -264,14 +347,6 @@ class AgentUsageAnalyzer:
                     agent_usage[agent_type] = True
                     break
         
-        # If no specific agent type found but 'other' found, it means generic agent usage
-        if agent_usage['other'] and not any(agent_usage[k] for k in agent_usage if k != 'other'):
-            # Keep it as 'other'
-            pass
-        elif agent_usage['other'] and any(agent_usage[k] for k in agent_usage if k != 'other'):
-            # If we found specific types, remove 'other'
-            agent_usage['other'] = False
-        
         return agent_usage
     
     def analyze_prs(self, prs: List[Dict]) -> Dict:
@@ -309,6 +384,17 @@ class AgentUsageAnalyzer:
             results['total_conversations'] += conversation_metrics['conversation_count']
             results['total_tokens'] += conversation_metrics['tokens_used']
             
+            # Detect agent usage first
+            agent_usage = self.detect_agent_usage(pr)
+            has_agent = any(agent_usage.values())
+            
+            # For agent-assisted PRs, detect LLM model and premium requests
+            llm_used = 'N/A'
+            premium_requests = 0
+            if has_agent:
+                llm_used = self.detect_llm_model(pr, pr_number)
+                premium_requests = self.count_premium_requests(pr, pr_number)
+            
             pr_info = {
                 'number': pr_number,
                 'title': pr_title,
@@ -319,13 +405,10 @@ class AgentUsageAnalyzer:
                 'days_to_merge': days_to_merge,
                 'conversation_count': conversation_metrics['conversation_count'],
                 'tokens_used': conversation_metrics['tokens_used'],
-                'agents_used': []
+                'agents_used': [],
+                'llm_used': llm_used,
+                'premium_requests': premium_requests
             }
-            
-            # Detect agent usage
-            agent_usage = self.detect_agent_usage(pr)
-            
-            has_agent = any(agent_usage.values())
             
             if has_agent:
                 results['agent_prs'] += 1
@@ -386,7 +469,7 @@ class AgentUsageAnalyzer:
         report.append("| Agent Type | Count | Percentage of Total PRs | Percentage of Agent PRs |")
         report.append("|------------|-------|-------------------------|-------------------------|")
         
-        for agent_type in ['coding', 'workflow', 'doc', 'review', 'test', 'other']:
+        for agent_type in ['coding', 'workflow', 'review', 'analyser', 'design', 'test', 'creator', 'build']:
             count = results['agent_types'].get(agent_type, 0)
             pct_total = (count / total * 100) if total > 0 else 0
             pct_agent = (count / agent_prs * 100) if agent_prs > 0 else 0
@@ -395,7 +478,7 @@ class AgentUsageAnalyzer:
         # PRs by Agent Type
         report.append("\n## PRs by Agent Type\n")
         
-        for agent_type in ['coding', 'workflow', 'doc', 'review', 'test', 'other']:
+        for agent_type in ['coding', 'workflow', 'review', 'analyser', 'design', 'test', 'creator', 'build']:
             prs = results['prs_by_agent_type'].get(agent_type, [])
             if prs:
                 report.append(f"\n### {agent_type.title()} Agent ({len(prs)} PRs)\n")
@@ -412,19 +495,29 @@ class AgentUsageAnalyzer:
         
         # All Agent-Assisted PRs with Extended Metrics
         report.append("\n## All Agent-Assisted PRs (with Extended Metrics)\n")
-        report.append("| PR # | Title | Agents | Created | Merged | Days | Conv | Tokens | User | Link |")
-        report.append("|------|-------|--------|---------|--------|------|------|--------|------|------|")
+        report.append("| PR # | Title | Agents | LLM Used | Created | Merged | Days | Conv | Premium Requests | Tokens | User | Link |")
+        report.append("|------|-------|--------|----------|---------|--------|------|------|------------------|--------|------|------|")
         
-        for pr in results['agent_assisted_prs'][:100]:
+        # Sort by premium_requests (descending), then by tokens_used (descending)
+        sorted_prs = sorted(
+            results['agent_assisted_prs'],
+            key=lambda x: (x.get('premium_requests', 0), x.get('tokens_used', 0)),
+            reverse=True
+        )
+        
+        for pr in sorted_prs[:100]:
             title = pr['title'][:40] + "..." if len(pr['title']) > 40 else pr['title']
             title = title.replace('|', '\\|')
-            agents = ', '.join([a[:3] for a in pr['agents_used']])  # Abbreviate agent names
+            # Use full agent names instead of abbreviations
+            agents = ', '.join([self.AGENT_FULL_NAMES.get(a, a) for a in pr['agents_used']])
+            llm_used = pr.get('llm_used', 'N/A')
             created_date = pr['created_at'][:10] if pr.get('created_at') else 'N/A'
             merged_date = pr['merged_at'][:10] if pr.get('merged_at') else 'N/A'
             days = f"{pr.get('days_to_merge', 0):.1f}"
             conv = pr.get('conversation_count', 0)
+            premium_reqs = pr.get('premium_requests', 0)
             tokens = pr.get('tokens_used', 0)
-            report.append(f"| #{pr['number']} | {title} | {agents} | {created_date} | {merged_date} | {days} | {conv} | {tokens:,} | @{pr['user']} | [Link]({pr['url']}) |")
+            report.append(f"| #{pr['number']} | {title} | {agents} | {llm_used} | {created_date} | {merged_date} | {days} | {conv} | {premium_reqs} | {tokens:,} | @{pr['user']} | [Link]({pr['url']}) |")
         
         if len(results['agent_assisted_prs']) > 100:
             report.append(f"\n*... and {len(results['agent_assisted_prs']) - 100} more PRs*\n")
@@ -469,14 +562,14 @@ class AgentUsageAnalyzer:
             
             agent_types = []
             counts = []
-            for agent_type in ['coding', 'workflow', 'doc', 'review', 'test', 'other']:
+            for agent_type in ['coding', 'workflow', 'review', 'analyser', 'design', 'test', 'creator', 'build']:
                 count = results['agent_types'].get(agent_type, 0)
                 if count > 0:
                     agent_types.append(agent_type.title())
                     counts.append(count)
             
             if agent_types:
-                colors = ['#3498db', '#9b59b6', '#f39c12', '#e74c3c', '#1abc9c', '#95a5a6']
+                colors = ['#3498db', '#9b59b6', '#f39c12', '#e74c3c', '#1abc9c', '#95a5a6', '#34495e', '#16a085']
                 bars = ax.bar(agent_types, counts, color=colors[:len(agent_types)])
                 
                 # Add value labels on bars

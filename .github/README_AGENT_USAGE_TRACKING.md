@@ -81,13 +81,16 @@ Generated reports include:
 #### Extended PR Metrics (NEW)
 All agent-assisted PRs with:
 - PR number and title
-- Agents used
+- Agents used (full agent names like agent-code-writer, agent-workflow)
+- LLM model used (detected from PR comments/body)
 - Created and merged dates
 - Days to merge
 - Conversation count
+- Premium requests (estimated from agent interactions)
 - Token usage
 - PR author
 - Direct link
+- **Sorted by**: Premium requests (descending), then tokens (descending)
 
 ### 5. Visualizations
 - **Pie Chart**: Agent vs Non-Agent PR distribution
@@ -170,12 +173,42 @@ Each report contains the following sections:
 
 The system looks for specific keywords in PR metadata:
 
-- **Coding Agent**: "coding agent", "code agent", "copilot coding", "@copilot"
-- **Workflow Agent**: "workflow agent", "ci/cd agent", "pipeline agent"
-- **Doc Agent**: "doc agent", "documentation agent", "docagent"
-- **Review Agent**: "review agent", "code review", "pr review agent"
-- **Test Agent**: "test agent", "testing agent", "l1 agent", "l2 agent", "l3 agent"
-- **Other**: Generic "agent", "copilot", "bot" references
+- **Coding Agent**: "code-writer-agent", "code-writer"
+- **Workflow Agent**: "workflow-agent", "workflow agent"
+- **Review Agent**: "@copilot" (GitHub Copilot for PR reviews)
+- **Analyser Agent**: "code-analyser-agent", "code-analyser" (for defect debug, memory analysis, code flow analysis)
+- **Design Agent**: "code-designer-agent", "code-designer"
+- **Test Agent**: "l1-writer-agent", "l2-writer-agent", "l3-writer-agent", "l1-writer", "l2-writer", "l3-writer" (handles .rst test documentation)
+- **Creator Agent**: "agent-creator"
+- **Build Agent**: "build-config"
+
+### Agent Name Mapping
+
+The report uses full agent names for clarity:
+- `coding` → `code-writer-agent`
+- `workflow` → `workflow-agent`
+- `review` → `@copilot`
+- `analyser` → `code-analyser-agent`
+- `design` → `code-designer-agent`
+- `test` → `test-writer-agent`
+- `creator` → `agent-creator`
+- `build` → `build-config`
+
+### LLM Model Detection
+
+The system automatically detects LLM models mentioned in PR body or comments:
+- Supported models: Claude Sonnet 3.5, Claude Sonnet, GPT-4, GPT-3.5
+- Detection is case-insensitive
+- Shows "N/A" if no model is detected
+
+### Premium Requests Estimation
+
+Premium requests are estimated by counting:
+- Comments mentioning `@copilot`, `agent`, or `github-actions`
+- Comments containing code blocks (```)
+- PR body with agent mentions
+
+This provides an estimate of agent interaction intensity.
 
 ### Interpreting Results
 
@@ -184,6 +217,8 @@ The system looks for specific keywords in PR metadata:
 **Low agent usage percentage (<20%)**: Opportunity to increase agent adoption
 
 **Dominant agent types**: Indicates primary use cases (e.g., high coding agent usage means development work, high test agent means test automation)
+
+**High premium requests**: Indicates heavy agent interaction and iteration
 
 ### Use Cases
 
@@ -304,6 +339,19 @@ For issues or questions:
 4. Create an issue in the repository
 
 ## Changelog
+
+### 2026-02-23 - Agent Type Cleanup and Corrections
+- **Removed 'doc' agent type**: Test/code agents handle .rst documentation themselves
+- **Corrected 'analyser' categorization**: Changed from 'review' to 'analyser' - code-analyser-agent is for defect debug, memory analysis, and code flow analysis
+- **Added 'review' for @copilot**: GitHub Copilot is used for PR reviews
+- **Moved @copilot**: Removed from 'coding' category to 'review' category where it belongs
+
+### 2026-02-23 - Enhanced PR Metrics
+- **Enhanced Agent Names**: Display full agent names (e.g., agent-code-writer, agent-workflow) instead of abbreviations
+- **LLM Detection**: Added automatic detection of LLM models used (Claude Sonnet 3.5, GPT-4, etc.)
+- **Premium Requests Tracking**: Added estimation of premium requests based on agent interactions in PR comments
+- **Smart Sorting**: Table now sorted by premium requests (descending), then by tokens (descending)
+- **Improved Detection**: Enhanced agent type detection with more keywords (code-writer, doc-gen, l1-writer, etc.)
 
 ### 2026-02-20 - Initial Release
 - Created agent usage tracking workflow
