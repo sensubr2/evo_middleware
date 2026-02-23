@@ -122,9 +122,11 @@ The script searches for agent keywords in:
 - Percentage of agent-assisted PRs
 
 ### 3. PRs by Agent Type
-- Separate tables for each agent type
+- Combined table showing all agent-assisted PRs
+- Agent Type column for easy identification
 - PR number, title, author, link
-- Up to 50 PRs shown per type
+- Up to 100 PRs shown total (increased from 50 per type)
+- Sorted by PR number (descending)
 
 ### 4. All Agent-Assisted PRs
 - Complete list of PRs with agent usage
@@ -323,6 +325,13 @@ For issues or questions:
 4. Contact workflow team or create repository issue
 
 ## Change Log
+
+### 2026-02-23 - Combined Agent Type Tables
+- **Consolidated PRs Display**: Changed from separate tables per agent type to a single combined table
+- **Added Agent Type Column**: New column makes it easy to identify which agent was used
+- **Increased Capacity**: Now shows up to 100 PRs total (vs. 50 per type previously)
+- **Improved UX**: Easier to scan all agent activity at a glance
+- **Better Sorting**: Table sorted by PR number in descending order
 
 ### 2026-02-20 - Initial Implementation
 - Created workflow file with manual trigger

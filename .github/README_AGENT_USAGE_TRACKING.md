@@ -72,11 +72,12 @@ Generated reports include:
 - Percentage of total PRs
 - Percentage of agent-assisted PRs
 
-#### PR Lists by Agent Type
-- Detailed tables with PR numbers
-- PR titles
-- Merged by information
+#### PRs by Agent Type
+- Combined table showing all agent-assisted PRs
+- Agent Type column for easy filtering
+- PR numbers, titles, and authors
 - Direct links to PRs
+- Sorted by PR number (descending)
 
 #### Extended PR Metrics (NEW)
 All agent-assisted PRs with:
@@ -154,9 +155,11 @@ Each report contains the following sections:
    - Multiple percentage views
 
 3. **PRs by Agent Type**
-   - Separate sections for each agent type
-   - Up to 50 PRs shown per type
+   - Combined table with all agent-assisted PRs
+   - Agent Type column for filtering
+   - Up to 100 PRs shown (increased from 50 per type)
    - Includes PR number, title, author, and link
+   - Sorted by PR number (descending)
 
 4. **All Agent-Assisted PRs**
    - Complete list of all PRs with agent usage
@@ -339,6 +342,13 @@ For issues or questions:
 4. Create an issue in the repository
 
 ## Changelog
+
+### 2026-02-23 - Combined Agent Type Tables
+- **Combined PRs by Agent Type Table**: All agent-assisted PRs now displayed in a single consolidated table instead of separate tables per agent type
+- **Agent Type Column**: Added "Agent Type" column to easily identify which agent was used
+- **Increased Display Limit**: Shows up to 100 PRs total (previously 50 per type)
+- **Improved Sorting**: Table sorted by PR number in descending order for better readability
+- **Benefits**: Easier to scan all agent activity at a glance, better for reporting and analysis
 
 ### 2026-02-23 - Agent Type Cleanup and Corrections
 - **Removed 'doc' agent type**: Test/code agents handle .rst documentation themselves

@@ -475,23 +475,45 @@ class AgentUsageAnalyzer:
             pct_agent = (count / agent_prs * 100) if agent_prs > 0 else 0
             report.append(f"| {agent_type.title()} | {count} | {pct_total:.1f}% | {pct_agent:.1f}% |")
         
-        # PRs by Agent Type
+        # PRs by Agent Type - Combined Table
         report.append("\n## PRs by Agent Type\n")
         
+        # Collect all PRs with their agent types
+        all_agent_prs = []
         for agent_type in ['coding', 'workflow', 'review', 'analyser', 'design', 'test', 'creator', 'build']:
             prs = results['prs_by_agent_type'].get(agent_type, [])
-            if prs:
-                report.append(f"\n### {agent_type.title()} Agent ({len(prs)} PRs)\n")
-                report.append("| PR # | Title | Merged By | Link |")
-                report.append("|------|-------|-----------|------|")
-                
-                for pr in prs[:50]:  # Limit to 50 PRs per type
-                    title = pr['title'][:60] + "..." if len(pr['title']) > 60 else pr['title']
-                    title = title.replace('|', '\\|')  # Escape pipes in markdown
-                    report.append(f"| #{pr['number']} | {title} | @{pr['user']} | [Link]({pr['url']}) |")
-                
-                if len(prs) > 50:
-                    report.append(f"\n*... and {len(prs) - 50} more PRs*\n")
+            for pr in prs:
+                all_agent_prs.append({
+                    'pr': pr,
+                    'agent_type': agent_type
+                })
+        
+        if all_agent_prs:
+            # Sort by PR number (descending)
+            all_agent_prs.sort(key=lambda x: x['pr']['number'], reverse=True)
+            
+            report.append("| Agent Type | PR # | Title | Merged By | Link |")
+            report.append("|------------|------|-------|-----------|------|")
+            
+            # Display all PRs in a single table
+            display_count = 0
+            max_display = 100  # Limit to 100 PRs total
+            
+            for item in all_agent_prs:
+                if display_count >= max_display:
+                    break
+                    
+                pr = item['pr']
+                agent_type = item['agent_type']
+                title = pr['title'][:50] + "..." if len(pr['title']) > 50 else pr['title']
+                title = title.replace('|', '\\|')  # Escape pipes in markdown
+                report.append(f"| {agent_type.title()} | #{pr['number']} | {title} | @{pr['user']} | [Link]({pr['url']}) |")
+                display_count += 1
+            
+            if len(all_agent_prs) > max_display:
+                report.append(f"\n*... and {len(all_agent_prs) - max_display} more PRs*\n")
+        else:
+            report.append("\n*No agent-assisted PRs found in this period.*\n")
         
         # All Agent-Assisted PRs with Extended Metrics
         report.append("\n## All Agent-Assisted PRs (with Extended Metrics)\n")
