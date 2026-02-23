@@ -212,6 +212,8 @@
 #define BOX_WAIT_TIME_IN_USER_STANDBY       "WAIT_TIME_IN_USER_STANDBY"
 #define MINIMUM_STB_RUN_TIME_TO_REBOOT      "MINIMUM_STB_RUN_TIME"
 #define MINIMUM_STANDBY_REBOOT_GUARD_TIME   "MINIMUM_REBOOT_GUARD_TIME"
+#define MINIMUM_STB_RUN_TIME_CE             "MINIMUM_STB_RUN_TIME_CE"
+#define REBOOT_CONFIRMATION_TIMEOUT         "REBOOT_CONFIRMATION_TIMEOUT"
 
 #define AUTO_STANDBY_SECTION_NAME    "AUTO_STANDBY_CONFIG"
 #define DEFAULT_TIME_OFFSET_VALUE    "CLIENT_DEFAULT_TIME_OFFSET_MINS"
@@ -3935,11 +3937,27 @@ static STATUS GetAutoStandbyRebootConfigFromClientcfg(AUTO_STANDBY_REBOOT_CONFIG
             break;
         }
 
+        /* MINIMUM_STB_RUN_TIME_CE is optional */
+       SYSTEMCONFIG_GetIntegerValue(
+                	file_handle,
+                    AUTO_STANDBY_REBOOT_SECTION_NAME,
+                    MINIMUM_STB_RUN_TIME_CE,
+                    &(auto_standby_reboot_config->min_stb_run_time_CE));
+
+        /* REBOOT_CONFIRMATION_TIMEOUT is optional */
+       SYSTEMCONFIG_GetIntegerValue(
+                    file_handle,
+                    AUTO_STANDBY_REBOOT_SECTION_NAME,
+                    REBOOT_CONFIRMATION_TIMEOUT,
+                    &(auto_standby_reboot_config->reboot_confirmation_timeout));
+
         CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"GetAutoStandbyRebootConfigFromClientcfg",
-                        "cfg read value in secs. user_standby:%u stb time reboot:%u reboot guard time:%u",
+                        "cfg read value in secs. user_standby:%u stb time reboot:%u reboot guard time:%u CE reboot time:%u reboot confirm timeout:%u",
                         auto_standby_reboot_config->min_wait_time_in_user_standby,
                         auto_standby_reboot_config->min_stb_run_time,
-                        auto_standby_reboot_config->min_guard_time_in_standby_reboot));
+                        auto_standby_reboot_config->min_guard_time_in_standby_reboot,
+                        auto_standby_reboot_config->min_stb_run_time_CE,
+                        auto_standby_reboot_config->reboot_confirmation_timeout));
 
         /* mark return value as true if all cfg read success */
         ret_val = OK;

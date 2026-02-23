@@ -112,7 +112,7 @@ jobs:
           
           echo "Copying tar file to /home/${{ matrix.name }}"
           echo "$BUILD_ID"
-          cp "$NFS_PATH/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" /home/${{ matrix.name }}
+          cp "$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" /home/${{ matrix.name }}
           
           echo "Untarring the file"
           tar -xvf /home/${{ matrix.name }}/${{ matrix.name }}.tar.gz -C /home/${{ matrix.name }}

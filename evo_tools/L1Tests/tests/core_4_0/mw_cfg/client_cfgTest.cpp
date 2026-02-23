@@ -46,6 +46,18 @@ using ::testing::NotNull;
 using ::testing::SetArgPointee;
 using ::testing::DoAll;
 
+/* Define AUTO_STANDBY_REBOOT_CONFIG structure to avoid header dependency issues */
+typedef struct AUTO_STANDBY_REBOOT_CONFIG_
+{
+    ULONG   min_stb_run_time;
+    ULONG   min_wait_time_in_user_standby;
+    ULONG   min_guard_time_in_standby_reboot;
+    ULONG   min_stb_run_time_CE;
+    ULONG   reboot_confirmation_timeout;
+}AUTO_STANDBY_REBOOT_CONFIG;
+
+/* Declare function being tested - must use extern "C" for C functions called from C++ */
+extern "C" STATUS Client_AutoStandRebootConfig(AUTO_STANDBY_REBOOT_CONFIG *standbyConfigInfo);
 
 namespace {
 
@@ -237,5 +249,213 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest, positive_CLIENT_IsTransientSignalLockStat
     // Assertion 2: Verify caching works correctly
     EXPECT_TRUE(cached_result);              // Cached result should be TRUE
     EXPECT_EQ(result, cached_result);        // Both calls should return identical results
+}
+
+/**************************************************************************************************
+* Test Name: positive_Client_AutoStandRebootConfig_AllFieldsRead
+*
+* Purpose: Verify that Client_AutoStandRebootConfig successfully reads all configuration fields
+*          including the new optional fields MINIMUM_STB_RUN_TIME_CE and REBOOT_CONFIRMATION_TIMEOUT.
+*
+* Test Strategy:
+* 1. Setup: Mock SYSTEMCONFIG_* functions to return success for all field reads
+* 2. Execute: Call Client_AutoStandRebootConfig with valid buffer
+* 3. Verify: Check that all fields are correctly populated including new optional fields
+*
+* Verification:
+* - Function returns OK
+* - All five configuration fields are populated correctly
+* - New optional fields (min_stb_run_time_CE and reboot_confirmation_timeout) are set
+**************************************************************************************************/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest, positive_Client_AutoStandRebootConfig_AllFieldsRead)
+{
+    /* ====================
+    * SETUP
+    * ==================== */
+    
+    AUTO_STANDBY_REBOOT_CONFIG config = {0};
+    
+    /* Mock OSTimeGet for handle lifecycle management */
+    EXPECT_CALL(GetMock(), OSTimeGet())
+        .Times(1)
+        .WillOnce(Return(1000UL));
+    
+    /* Mock reading WAIT_TIME_IN_USER_STANDBY - use _ for handle to match any cached handle */
+    EXPECT_CALL(GetMock(), SYSTEMCONFIG_GetIntegerValue(_, StrEq("AUTO_STANDBY_REBOOT_CONFIG"), 
+                StrEq("WAIT_TIME_IN_USER_STANDBY"), _))
+        .Times(1)
+        .WillOnce(DoAll(
+            SetArgPointee<3>(300), /* 5 minutes */
+            Return(SYSTEMCONFIG_STATUS_OK)
+        ));
+    
+    /* Mock reading MINIMUM_STB_RUN_TIME */
+    EXPECT_CALL(GetMock(), SYSTEMCONFIG_GetIntegerValue(_, StrEq("AUTO_STANDBY_REBOOT_CONFIG"), 
+                StrEq("MINIMUM_STB_RUN_TIME"), _))
+        .Times(1)
+        .WillOnce(DoAll(
+            SetArgPointee<3>(36000), /* 10 hours */
+            Return(SYSTEMCONFIG_STATUS_OK)
+        ));
+    
+    /* Mock reading MINIMUM_REBOOT_GUARD_TIME */
+    EXPECT_CALL(GetMock(), SYSTEMCONFIG_GetIntegerValue(_, StrEq("AUTO_STANDBY_REBOOT_CONFIG"), 
+                StrEq("MINIMUM_REBOOT_GUARD_TIME"), _))
+        .Times(1)
+        .WillOnce(DoAll(
+            SetArgPointee<3>(600), /* 10 minutes */
+            Return(SYSTEMCONFIG_STATUS_OK)
+        ));
+    
+    /* Mock reading MINIMUM_STB_RUN_TIME_CE (OPTIONAL FIELD) */
+    EXPECT_CALL(GetMock(), SYSTEMCONFIG_GetIntegerValue(_, StrEq("AUTO_STANDBY_REBOOT_CONFIG"), 
+                StrEq("MINIMUM_STB_RUN_TIME_CE"), _))
+        .Times(1)
+        .WillOnce(DoAll(
+            SetArgPointee<3>(259200), /* 72 hours */
+            Return(SYSTEMCONFIG_STATUS_OK)
+        ));
+    
+    /* Mock reading REBOOT_CONFIRMATION_TIMEOUT (OPTIONAL FIELD) */
+    EXPECT_CALL(GetMock(), SYSTEMCONFIG_GetIntegerValue(_, StrEq("AUTO_STANDBY_REBOOT_CONFIG"), 
+                StrEq("REBOOT_CONFIRMATION_TIMEOUT"), _))
+        .Times(1)
+        .WillOnce(DoAll(
+            SetArgPointee<3>(60), /* 1 minute */
+            Return(SYSTEMCONFIG_STATUS_OK)
+        ));
+    
+    /* ====================
+    * EXECUTE
+    * ==================== */
+    
+    STATUS result = Client_AutoStandRebootConfig(&config);
+    
+    /* ====================
+    * VERIFY
+    * ==================== */
+    
+    /* Verify function returns OK */
+    EXPECT_EQ(OK, result);
+    
+    /* Verify existing mandatory fields are populated correctly */
+    EXPECT_EQ(300u, config.min_wait_time_in_user_standby);
+    EXPECT_EQ(36000u, config.min_stb_run_time);
+    EXPECT_EQ(600u, config.min_guard_time_in_standby_reboot);
+    
+    /* Verify new optional fields are populated correctly */
+    EXPECT_EQ(259200u, config.min_stb_run_time_CE);
+    EXPECT_EQ(60u, config.reboot_confirmation_timeout);
+}
+
+/**************************************************************************************************
+* Test Name: positive_Client_AutoStandRebootConfig_OptionalFieldsMissing
+*
+* Purpose: Verify that Client_AutoStandRebootConfig handles missing optional fields gracefully.
+*          Since the optional fields are read without checking return value, they will remain 
+*          at their initialized value (0) when not present in config.
+*
+* Test Strategy:
+* 1. Setup: Mock SYSTEMCONFIG_* to succeed for mandatory fields, fail for optional fields
+* 2. Execute: Call Client_AutoStandRebootConfig with valid buffer
+* 3. Verify: Function returns OK and optional fields remain at default value 0
+*
+* Verification:
+* - Function returns OK (does not fail on missing optional fields)
+* - Mandatory fields are populated from config
+* - Optional fields remain at initialized value 0
+**************************************************************************************************/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest, positive_Client_AutoStandRebootConfig_OptionalFieldsMissing)
+{
+    /* ====================
+    * SETUP
+    * ==================== */
+    
+    AUTO_STANDBY_REBOOT_CONFIG config = {0};
+    
+    /* Mock OSTimeGet for handle lifecycle management */
+    EXPECT_CALL(GetMock(), OSTimeGet())
+        .Times(1)
+        .WillOnce(Return(2000UL));
+    
+    /* Mock reading WAIT_TIME_IN_USER_STANDBY - mandatory field succeeds - use _ for handle */
+    EXPECT_CALL(GetMock(), SYSTEMCONFIG_GetIntegerValue(_, StrEq("AUTO_STANDBY_REBOOT_CONFIG"), 
+                StrEq("WAIT_TIME_IN_USER_STANDBY"), _))
+        .Times(1)
+        .WillOnce(DoAll(
+            SetArgPointee<3>(300), /* 5 minutes */
+            Return(SYSTEMCONFIG_STATUS_OK)
+        ));
+    
+    /* Mock reading MINIMUM_STB_RUN_TIME - mandatory field succeeds */
+    EXPECT_CALL(GetMock(), SYSTEMCONFIG_GetIntegerValue(_, StrEq("AUTO_STANDBY_REBOOT_CONFIG"), 
+                StrEq("MINIMUM_STB_RUN_TIME"), _))
+        .Times(1)
+        .WillOnce(DoAll(
+            SetArgPointee<3>(36000), /* 10 hours */
+            Return(SYSTEMCONFIG_STATUS_OK)
+        ));
+    
+    /* Mock reading MINIMUM_REBOOT_GUARD_TIME - mandatory field succeeds */
+    EXPECT_CALL(GetMock(), SYSTEMCONFIG_GetIntegerValue(_, StrEq("AUTO_STANDBY_REBOOT_CONFIG"), 
+                StrEq("MINIMUM_REBOOT_GUARD_TIME"), _))
+        .Times(1)
+        .WillOnce(DoAll(
+            SetArgPointee<3>(600), /* 10 minutes */
+            Return(SYSTEMCONFIG_STATUS_OK)
+        ));
+    
+    /* Mock reading MINIMUM_STB_RUN_TIME_CE - optional field fails (missing) */
+    EXPECT_CALL(GetMock(), SYSTEMCONFIG_GetIntegerValue(_, StrEq("AUTO_STANDBY_REBOOT_CONFIG"), 
+                StrEq("MINIMUM_STB_RUN_TIME_CE"), _))
+        .Times(1)
+        .WillOnce(Return(1)); /* Return error - field not found */
+    
+    /* Mock reading REBOOT_CONFIRMATION_TIMEOUT - optional field fails (missing) */
+    EXPECT_CALL(GetMock(), SYSTEMCONFIG_GetIntegerValue(_, StrEq("AUTO_STANDBY_REBOOT_CONFIG"), 
+                StrEq("REBOOT_CONFIRMATION_TIMEOUT"), _))
+        .Times(1)
+        .WillOnce(Return(1)); /* Return error - field not found */
+    
+    /* ====================
+    * EXECUTE
+    * ==================== */
+    
+    STATUS result = Client_AutoStandRebootConfig(&config);
+    
+    /* ====================
+    * VERIFY
+    * ==================== */
+    
+    /* Verify function returns OK even when optional fields are missing */
+    EXPECT_EQ(OK, result);
+    
+    /* Verify mandatory fields are populated correctly from config */
+    EXPECT_EQ(300u, config.min_wait_time_in_user_standby);
+    EXPECT_EQ(36000u, config.min_stb_run_time);
+    EXPECT_EQ(600u, config.min_guard_time_in_standby_reboot);
+    
+    /* Verify optional fields remain at initialized value 0 when missing from config */
+    EXPECT_EQ(0u, config.min_stb_run_time_CE);
+    EXPECT_EQ(0u, config.reboot_confirmation_timeout);
+}
+
+/**************************************************************************************************
+* Test Name: negative_Client_AutoStandRebootConfig_NullPointer
+*
+* Purpose: Verify that Client_AutoStandRebootConfig handles NULL pointer gracefully
+*
+* Test Strategy:
+* 1. Execute: Call Client_AutoStandRebootConfig with NULL pointer
+* 2. Verify: Function returns ERROR
+**************************************************************************************************/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest, negative_Client_AutoStandRebootConfig_NullPointer)
+{
+    /* ====================
+    * EXECUTE & VERIFY
+    * ==================== */
+    
+    STATUS result = Client_AutoStandRebootConfig(NULL);
+    EXPECT_EQ(ERROR, result);
 }
 

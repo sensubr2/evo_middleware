@@ -180,7 +180,7 @@ extern BOOLEAN cpu_thermal_shutdown_standby_flag;
 #define STANDBY_REBOOT_RANDOM_VALUE_IN_SEC  (15*60) /* time should be generated within 15 mins */
 #define TICKS_PER_SECOND        (100)
 
-static AUTO_STANDBY_REBOOT_CONFIG f_auto_standy_reboot_config = {0,0,0};
+static AUTO_STANDBY_REBOOT_CONFIG f_auto_standy_reboot_config = {0,0,0,0,0};
 static TIMEUTIL_TIMER f_standby_reboot_timer = {0, NULL, NULL};;
 #endif
 

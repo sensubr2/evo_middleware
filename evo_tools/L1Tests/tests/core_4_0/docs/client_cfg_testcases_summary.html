@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLIENT_CFG Test Cases Documentation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+            border-bottom: 2px solid #bdc3c7;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #7f8c8d;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        tr:hover {
+            background-color: #e8f4f8;
+        }
+        code {
+            background-color: #ecf0f1;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        pre {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        pre code {
+            background-color: transparent;
+            color: #ecf0f1;
+            padding: 0;
+        }
+        .info-box {
+            background-color: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        ul {
+            line-height: 1.8;
+        }
+        .status-ok {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .status-error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>CLIENT_CFG Test Cases Documentation</h1>
+    
+    <p>This document provides detailed documentation for the test cases implemented in <code>client_cfgTest.cpp</code>. It includes descriptions of the test scenarios, use cases, and the expected results for each test case. This documentation covers the AUTO_STANDBY_REBOOT_CONFIG functionality tests.</p>
+    
+    <h2>Component Under Test</h2>
+    <ul>
+        <li><strong>Component:</strong> CLIENT_CFG (Client Configuration)</li>
+        <li><strong>Source File:</strong> <code>client_cfg.c</code></li>
+        <li><strong>Test File:</strong> <code>client_cfgTest.cpp</code></li>
+        <li><strong>Module:</strong> core_4_0/mw_cfg</li>
+    </ul>
+    
+    <h2>Test Suite Overview</h2>
+    <p>The test suite for <code>client_cfg</code> focuses on verifying the correct operation of the AUTO_STANDBY_REBOOT_CONFIG functionality within the core_4_0/mw_cfg module. This includes:</p>
+    <ul>
+        <li><strong>Configuration Reading:</strong> Testing the <code>Client_AutoStandRebootConfig</code> function's ability to correctly read configuration values from the config file.</li>
+        <li><strong>Optional Field Handling:</strong> Validating that optional fields (MINIMUM_STB_RUN_TIME_CE and REBOOT_CONFIRMATION_TIMEOUT) are handled gracefully when missing from configuration.</li>
+        <li><strong>Backward Compatibility:</strong> Ensuring existing configurations without new optional fields continue to work.</li>
+        <li><strong>Error Handling:</strong> Verifying proper error handling for NULL pointer inputs.</li>
+        <li><strong>Configuration Structure Integrity:</strong> Checking that all mandatory and optional fields are populated correctly from configuration.</li>
+    </ul>
+    
+    <h2>Test Case Details</h2>
+    <p>The following table provides a detailed breakdown of the test cases, their objectives, scenarios covered, and expected outcomes.</p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 5%;">Sr.No.</th>
+                <th style="width: 30%;">Test Case Name</th>
+                <th style="width: 50%;">Scenarios Covered</th>
+                <th style="width: 15%;">Expected Result</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1</td>
+                <td><code>positive_Client_AutoStandRebootConfig_AllFieldsRead</code></td>
+                <td>
+                    <strong>Purpose:</strong> Verify <code>Client_AutoStandRebootConfig</code> reads all fields (3 mandatory + 2 optional) correctly when present in configuration file.
+                    <br><br>
+                    <strong>Setup:</strong>
+                    <ul>
+                        <li>Mock SYSTEMCONFIG_GetIntegerValue to return success for all fields</li>
+                        <li>WAIT_TIME_IN_USER_STANDBY = 300 (5 minutes)</li>
+                        <li>MINIMUM_STB_RUN_TIME = 36000 (10 hours)</li>
+                        <li>MINIMUM_REBOOT_GUARD_TIME = 600 (10 minutes)</li>
+                        <li>MINIMUM_STB_RUN_TIME_CE = 259200 (72 hours) - <em>OPTIONAL</em></li>
+                        <li>REBOOT_CONFIRMATION_TIMEOUT = 60 (1 minute) - <em>OPTIONAL</em></li>
+                    </ul>
+                    <strong>Execute:</strong> Call Client_AutoStandRebootConfig with valid config pointer
+                    <br><br>
+                    <strong>Verify:</strong>
+                    <ul>
+                        <li>Function returns OK</li>
+                        <li>All mandatory fields populated correctly</li>
+                        <li>All optional fields populated correctly</li>
+                    </ul>
+                </td>
+                <td><span class="status-ok">OK</span><br><br>All fields populated with expected values</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td><code>positive_Client_AutoStandRebootConfig_OptionalFieldsMissing</code></td>
+                <td>
+                    <strong>Purpose:</strong> Verify <code>Client_AutoStandRebootConfig</code> handles missing optional fields gracefully and maintains backward compatibility.
+                    <br><br>
+                    <strong>Setup:</strong>
+                    <ul>
+                        <li>Mock SYSTEMCONFIG_GetIntegerValue to return success for mandatory fields</li>
+                        <li>Mock SYSTEMCONFIG_GetIntegerValue to return error for optional fields</li>
+                        <li>WAIT_TIME_IN_USER_STANDBY = 300</li>
+                        <li>MINIMUM_STB_RUN_TIME = 36000</li>
+                        <li>MINIMUM_REBOOT_GUARD_TIME = 600</li>
+                    </ul>
+                    <strong>Execute:</strong> Call Client_AutoStandRebootConfig with valid config pointer
+                    <br><br>
+                    <strong>Verify:</strong>
+                    <ul>
+                        <li>Function returns OK (does not fail on missing optional fields)</li>
+                        <li>Mandatory fields populated correctly</li>
+                        <li>Optional fields remain at initialized value 0</li>
+                    </ul>
+                </td>
+                <td><span class="status-ok">OK</span><br><br>Mandatory fields populated, optional fields = 0</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td><code>negative_Client_AutoStandRebootConfig_NullPointer</code></td>
+                <td>
+                    <strong>Purpose:</strong> Verify <code>Client_AutoStandRebootConfig</code> handles NULL pointer input correctly.
+                    <br><br>
+                    <strong>Setup:</strong> No mocks needed
+                    <br><br>
+                    <strong>Execute:</strong> Call Client_AutoStandRebootConfig with NULL pointer
+                    <br><br>
+                    <strong>Verify:</strong> Function returns ERROR
+                </td>
+                <td><span class="status-error">ERROR</span></td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <h2>Configuration Structure</h2>
+    <h3>AUTO_STANDBY_REBOOT_CONFIG Structure Definition:</h3>
+    <pre><code>typedef struct AUTO_STANDBY_REBOOT_CONFIG_ {
+    ULONG min_stb_run_time;                  /* Mandatory - Minimum STB runtime */
+    ULONG min_wait_time_in_user_standby;     /* Mandatory - Wait time in user standby */
+    ULONG min_guard_time_in_standby_reboot;  /* Mandatory - Guard time for reboot */
+    ULONG min_stb_run_time_CE;               /* Optional - Minimum STB runtime in CE mode */
+    ULONG reboot_confirmation_timeout;       /* Optional - Reboot confirmation timeout */
+} AUTO_STANDBY_REBOOT_CONFIG;</code></pre>
+    
+    <h3>Configuration File Format:</h3>
+    <pre><code>[AUTO_STANDBY_REBOOT_CONFIG]
+WAIT_TIME_IN_USER_STANDBY=300
+MINIMUM_STB_RUN_TIME=36000
+MINIMUM_REBOOT_GUARD_TIME=600
+# Optional fields - can be added if needed
+MINIMUM_STB_RUN_TIME_CE=259200
+REBOOT_CONFIRMATION_TIMEOUT=60</code></pre>
+    
+    <h2>Test Implementation Notes</h2>
+    <div class="info-box">
+        <ul>
+            <li><strong>Wildcard Handle Matching:</strong> Tests use <code>_</code> (wildcard) matcher for the handle parameter in <code>SYSTEMCONFIG_GetIntegerValue</code> mocks to accommodate file handle caching.</li>
+            <li><strong>Simplified Mocking:</strong> Tests focus on the function behavior and avoid mocking internal initialization details like <code>OSSemCreate</code>, <code>SYSTEMCONFIG_Init</code>, and <code>SYSTEMCONFIG_OpenFile</code>.</li>
+            <li><strong>Return Value Handling:</strong> Tests use <code>SYSTEMCONFIG_STATUS_OK</code> macro instead of literal 0 to match the API's composite status type.</li>
+            <li><strong>Structure Definition:</strong> The <code>AUTO_STANDBY_REBOOT_CONFIG</code> structure is defined directly in the test file with <code>extern "C"</code> linkage to avoid complex header dependencies.</li>
+        </ul>
+    </div>
+    
+    <h2>Backward Compatibility</h2>
+    <div class="info-box">
+        <ul>
+            <li><strong>Full backward compatibility maintained:</strong> Existing configuration files without optional fields will continue to work.</li>
+            <li><strong>No mandatory updates required:</strong> Optional fields default to 0 if not present in configuration.</li>
+            <li><strong>Graceful degradation:</strong> System functions normally with or without optional field values.</li>
+        </ul>
+    </div>
+    
+    <h2>Coverage Summary</h2>
+    <table style="width: 60%;">
+        <tr>
+            <th>Metric</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>Total Test Cases</td>
+            <td>3</td>
+        </tr>
+        <tr>
+            <td>Positive Test Cases</td>
+            <td>2</td>
+        </tr>
+        <tr>
+            <td>Negative Test Cases</td>
+            <td>1</td>
+        </tr>
+        <tr>
+            <td>Code Coverage</td>
+            <td>Configuration reading logic for AUTO_STANDBY_REBOOT_CONFIG</td>
+        </tr>
+        <tr>
+            <td>Feature Coverage</td>
+            <td>Mandatory fields, optional fields, NULL pointer handling, backward compatibility</td>
+        </tr>
+    </table>
+    
+    <footer style="margin-top: 50px; padding-top: 20px; border-top: 1px solid #bdc3c7; color: #7f8c8d; text-align: center;">
+        <p>Generated for evo_middleware L1 Tests - core_4_0/mw_cfg module</p>
+    </footer>
+</body>
+</html>

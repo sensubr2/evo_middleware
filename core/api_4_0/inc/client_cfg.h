@@ -802,6 +802,20 @@ typedef struct AUTO_STANDBY_REBOOT_CONFIG_
                 If starts, box will not reboot and it wait for download/recording completion.
     */
     ULONG   min_guard_time_in_standby_reboot;      /* in sec */
+
+    /* min_stb_run_time_CE: this variable config specifies the time in seconds after which STB should reboot in CE mode
+            This variable value says, After how many hours of STB run in CE mode, we need to reboot STB.
+            example: defined as 72 hours (259200 seconds) means, STB will try to reboot after 72 hours when it goes to standby in CE mode
+            Default: 72 hours = 259200 seconds
+    */
+    ULONG   min_stb_run_time_CE;                   /* in sec */
+
+    /* reboot_confirmation_timeout: this variable config specifies the timeout in seconds for reboot confirmation
+            This timeout value is used to wait for reboot confirmation from the system.
+            If confirmation is not received within this timeout, the reboot process will proceed.
+            Default: 1 minute = 60 seconds
+    */
+    ULONG   reboot_confirmation_timeout;           /* in sec */
 }AUTO_STANDBY_REBOOT_CONFIG;
 
 typedef struct CLIENT_CURRENCY_CODE_
