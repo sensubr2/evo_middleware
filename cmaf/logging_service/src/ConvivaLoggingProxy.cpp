@@ -943,6 +943,8 @@ void ConvivaLoggingProxy::createConvivaSession(QString msg)
     QMap<QString, QString> contentInfoMap;
     QString contentInstanceType;
 
+    //Calling parseHDMISmartcardIdAndNetworkInfo to get the smart card info
+    parseHDMISmartcardIdAndNetworkInfo();
     QString contentPlaybackType = getFieldValue(msg, "contentType");
     if (contentPlaybackType.isEmpty()) {
         qDebug() << Q_FUNC_INFO << "contentPlaybackType is invalid!";
@@ -1066,7 +1068,7 @@ void ConvivaLoggingProxy::createConvivaSession(QString msg)
         /* uses /ctap/r1.3.0/contentInstances/ API to get asset details for TSTV-RESTART, CDVR */
         parseAdditionalContentMetadata(contentInstanceId, contentInstanceType);
     }
-    parseHDMISmartcardIdAndNetworkInfo();
+
 }
 
 void ConvivaLoggingProxy::updateConvivaSession(QString msg)
