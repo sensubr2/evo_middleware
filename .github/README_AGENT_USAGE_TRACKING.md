@@ -161,10 +161,12 @@ Each report contains the following sections:
    - Includes PR number, title, author, and link
    - Sorted by PR number (descending)
 
-4. **All Agent-Assisted PRs**
-   - Complete list of all PRs with agent usage
+4. **All Agent-Assisted PRs (Grouped by Agent Type)**
+   - PRs grouped by agent type (coding, workflow, review, etc.)
+   - Agent types sorted by PR count (highest first)
+   - Within each group, PRs sorted by premium requests and tokens
    - Shows which agents were used per PR
-   - Up to 100 PRs displayed
+   - Up to 100 PR entries displayed across all groups
 
 5. **Visualizations**
    - Pie chart showing agent adoption rate
@@ -342,6 +344,14 @@ For issues or questions:
 4. Create an issue in the repository
 
 ## Changelog
+
+### 2026-02-23 - Grouped Agent View with PR Count Sorting
+- **NEW: Agent Type Grouping**: "All Agent-Assisted PRs" section now groups PRs by agent type with dedicated sub-sections
+- **NEW: Smart Sorting**: Agent type groups sorted by PR count (highest first) - easily see which agents are most used
+- **Enhanced Headers**: Each agent type shows PR count (e.g., "### code-writer-agent (15 PRs)")
+- **Maintained Sorting**: Within each group, PRs still sorted by premium requests and tokens for priority visibility
+- **Multi-Agent Support**: PRs using multiple agents appear in each relevant agent's section
+- **Benefits**: Better organization, quick insights into agent popularity, easier to scan specific agent usage
 
 ### 2026-02-23 - Combined Agent Type Tables
 - **Combined PRs by Agent Type Table**: All agent-assisted PRs now displayed in a single consolidated table instead of separate tables per agent type

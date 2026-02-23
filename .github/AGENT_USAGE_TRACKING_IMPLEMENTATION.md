@@ -128,10 +128,13 @@ The script searches for agent keywords in:
 - Up to 100 PRs shown total (increased from 50 per type)
 - Sorted by PR number (descending)
 
-### 4. All Agent-Assisted PRs
-- Complete list of PRs with agent usage
-- Shows which agents were used
-- Up to 100 PRs displayed
+### 4. All Agent-Assisted PRs (Grouped by Agent Type)
+- PRs grouped by agent type with dedicated sub-sections
+- Agent type groups sorted by PR count (highest usage first)
+- Each group header shows agent name and count (e.g., "code-writer-agent (15 PRs)")
+- Within each group, PRs sorted by premium requests and tokens
+- PRs using multiple agents appear in each relevant group
+- Up to 100 PR entries displayed across all groups
 
 ### 5. Visualizations
 - **Pie Chart**: Agent vs Non-Agent distribution
@@ -325,6 +328,14 @@ For issues or questions:
 4. Contact workflow team or create repository issue
 
 ## Change Log
+
+### 2026-02-23 - Agent Type Grouping with PR Count Sorting
+- **NEW: Grouped Display**: "All Agent-Assisted PRs" section now groups PRs by agent type
+- **NEW: Smart Sorting**: Agent type groups sorted by PR count (highest first)
+- **Enhanced Organization**: Each agent type has its own sub-section with header showing count
+- **Multi-Agent Handling**: PRs using multiple agents appear in each relevant group
+- **Maintained Prioritization**: Within each group, PRs still sorted by premium requests and tokens
+- **Better Insights**: Immediately see which agents are most popular and their associated PRs
 
 ### 2026-02-23 - Combined Agent Type Tables
 - **Consolidated PRs Display**: Changed from separate tables per agent type to a single combined table

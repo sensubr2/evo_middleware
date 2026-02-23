@@ -375,12 +375,14 @@ class AgentUsageAnalyzer:
             merged_at = pr.get('merged_at', pr.get('closed_at', ''))
             created_at = pr.get('created_at', '')
             
-            # Extract assignee (first assignee or PR creator if no assignee)
+            # Extract all assignees (include PR creator if no assignees)
             assignees = pr.get('assignees', [])
             if assignees and len(assignees) > 0:
-                pr_assignee = assignees[0].get('login', pr_user)
+                # Get all assignee logins
+                pr_assignees = [assignee.get('login', '') for assignee in assignees if assignee.get('login')]
             else:
-                pr_assignee = pr_user
+                # If no assignees, use PR creator
+                pr_assignees = [pr_user]
             
             # Calculate days to merge
             days_to_merge = self.calculate_days_to_merge(created_at, merged_at)
@@ -407,7 +409,7 @@ class AgentUsageAnalyzer:
                 'title': pr_title,
                 'url': pr_url,
                 'user': pr_user,
-                'assignee': pr_assignee,
+                'assignees': pr_assignees,
                 'created_at': created_at,
                 'merged_at': merged_at,
                 'days_to_merge': days_to_merge,
@@ -517,7 +519,10 @@ class AgentUsageAnalyzer:
                     count_display = len(prs) if idx == 0 else ""
                     agent_display = agent_type.title() if idx == 0 else ""
                     
-                    report.append(f"| {agent_display} | {count_display} | #{pr['number']} | {title} | @{pr['user']} | @{pr['assignee']} | [Link]({pr['url']}) |")
+                    # Format all assignees with @ prefix
+                    assignees_str = ', '.join([f"@{assignee}" for assignee in pr['assignees']])
+                    
+                    report.append(f"| {agent_display} | {count_display} | #{pr['number']} | {title} | @{pr['user']} | {assignees_str} | [Link]({pr['url']}) |")
                 
                 if len(prs) > max_prs_per_agent:
                     report.append(f"\n*... and {len(prs) - max_prs_per_agent} more {agent_type.title()} PRs*\n")
@@ -526,32 +531,65 @@ class AgentUsageAnalyzer:
         
         # All Agent-Assisted PRs with Extended Metrics
         report.append("\n## All Agent-Assisted PRs (with Extended Metrics)\n")
-        report.append("| PR # | Title | Agents | LLM Used | Created | Merged | Days | Conv | Premium Requests | Tokens | User | Link |")
-        report.append("|------|-------|--------|----------|---------|--------|------|------|------------------|--------|------|------|")
         
-        # Sort by premium_requests (descending), then by tokens_used (descending)
-        sorted_prs = sorted(
-            results['agent_assisted_prs'],
-            key=lambda x: (x.get('premium_requests', 0), x.get('tokens_used', 0)),
+        # Group PRs by agent type
+        prs_by_agent = defaultdict(list)
+        for pr in results['agent_assisted_prs']:
+            # Each PR can have multiple agents, add it to each agent's list
+            for agent_type in pr['agents_used']:
+                prs_by_agent[agent_type].append(pr)
+        
+        # Sort agent types by PR count (descending)
+        sorted_agent_types = sorted(
+            prs_by_agent.keys(),
+            key=lambda agent_type: len(prs_by_agent[agent_type]),
             reverse=True
         )
         
-        for pr in sorted_prs[:100]:
-            title = pr['title'][:40] + "..." if len(pr['title']) > 40 else pr['title']
-            title = title.replace('|', '\\|')
-            # Use full agent names instead of abbreviations
-            agents = ', '.join([self.AGENT_FULL_NAMES.get(a, a) for a in pr['agents_used']])
-            llm_used = pr.get('llm_used', 'N/A')
-            created_date = pr['created_at'][:10] if pr.get('created_at') else 'N/A'
-            merged_date = pr['merged_at'][:10] if pr.get('merged_at') else 'N/A'
-            days = f"{pr.get('days_to_merge', 0):.1f}"
-            conv = pr.get('conversation_count', 0)
-            premium_reqs = pr.get('premium_requests', 0)
-            tokens = pr.get('tokens_used', 0)
-            report.append(f"| #{pr['number']} | {title} | {agents} | {llm_used} | {created_date} | {merged_date} | {days} | {conv} | {premium_reqs} | {tokens:,} | @{pr['user']} | [Link]({pr['url']}) |")
+        total_displayed = 0
+        max_display = 100
         
-        if len(results['agent_assisted_prs']) > 100:
-            report.append(f"\n*... and {len(results['agent_assisted_prs']) - 100} more PRs*\n")
+        for agent_type in sorted_agent_types:
+            if total_displayed >= max_display:
+                break
+            
+            agent_prs = prs_by_agent[agent_type]
+            agent_display_name = self.AGENT_FULL_NAMES.get(agent_type, agent_type.title())
+            
+            # Add agent type header
+            report.append(f"\n### {agent_display_name} ({len(agent_prs)} PRs)\n")
+            report.append("| PR # | Title | Agents | LLM Used | Created | Merged | Days | Conv | Premium Requests | Tokens | User | Link |")
+            report.append("|------|-------|--------|----------|---------|--------|------|------|------------------|--------|------|------|")
+            
+            # Sort PRs within this agent type by premium_requests (descending), then by tokens_used (descending)
+            sorted_prs = sorted(
+                agent_prs,
+                key=lambda x: (x.get('premium_requests', 0), x.get('tokens_used', 0)),
+                reverse=True
+            )
+            
+            for pr in sorted_prs:
+                if total_displayed >= max_display:
+                    break
+                
+                title = pr['title'][:40] + "..." if len(pr['title']) > 40 else pr['title']
+                title = title.replace('|', '\\|')
+                # Use full agent names instead of abbreviations
+                agents = ', '.join([self.AGENT_FULL_NAMES.get(a, a) for a in pr['agents_used']])
+                llm_used = pr.get('llm_used', 'N/A')
+                created_date = pr['created_at'][:10] if pr.get('created_at') else 'N/A'
+                merged_date = pr['merged_at'][:10] if pr.get('merged_at') else 'N/A'
+                days = f"{pr.get('days_to_merge', 0):.1f}"
+                conv = pr.get('conversation_count', 0)
+                premium_reqs = pr.get('premium_requests', 0)
+                tokens = pr.get('tokens_used', 0)
+                report.append(f"| #{pr['number']} | {title} | {agents} | {llm_used} | {created_date} | {merged_date} | {days} | {conv} | {premium_reqs} | {tokens:,} | @{pr['user']} | [Link]({pr['url']}) |")
+                
+                total_displayed += 1
+        
+        # Note: Since PRs can appear in multiple agent groups, we count unique PRs for the summary
+        if len(results['agent_assisted_prs']) > max_display:
+            report.append(f"\n*Note: Showing up to {max_display} PR entries grouped by agent type. Total unique PRs: {len(results['agent_assisted_prs'])}*\n")
         
         return "\n".join(report)
     
