@@ -383,6 +383,39 @@ class AgentUsageAnalyzer:
         
         return agent_usage
     
+    def categorize_pr_type(self, pr: Dict) -> str:
+        """Categorize PR type based on labels and title patterns"""
+        pr_title = pr.get('title', '').lower()
+        labels = [label.get('name', '').lower() for label in pr.get('labels', [])]
+        
+        # Check labels first (more reliable)
+        for label in labels:
+            if 'test' in label or 'l1' in label or 'l2' in label or 'l3' in label or 'l4' in label:
+                return 'test'
+            elif 'workflow' in label or 'ci' in label or 'cd' in label:
+                return 'workflow'
+            elif 'doc' in label or 'documentation' in label:
+                return 'doc'
+        
+        # Check title patterns
+        if pr_title.startswith('test:') or pr_title.startswith('l1:') or pr_title.startswith('l2:') or pr_title.startswith('l3:') or pr_title.startswith('l4:'):
+            return 'test'
+        elif pr_title.startswith('workflow:') or pr_title.startswith('ci:') or pr_title.startswith('cd:'):
+            return 'workflow'
+        elif pr_title.startswith('doc:') or pr_title.startswith('docs:'):
+            return 'doc'
+        
+        # Check for common patterns in title
+        if any(keyword in pr_title for keyword in ['test', 'unit test', 'integration test', 'l1_', 'l2_', 'l3_', 'l4_']):
+            return 'test'
+        elif any(keyword in pr_title for keyword in ['workflow', 'github action', 'ci/cd', 'pipeline']):
+            return 'workflow'
+        elif any(keyword in pr_title for keyword in ['readme', 'documentation', 'doc update', 'update doc']):
+            return 'doc'
+        
+        # Default to source code
+        return 'source'
+    
     def analyze_prs(self, prs: List[Dict]) -> Dict:
         """Analyze PRs for agent usage"""
         results = {
@@ -396,7 +429,14 @@ class AgentUsageAnalyzer:
             'non_agent_prs_list': [],
             'total_conversations': 0,
             'total_tokens': 0,
-            'avg_days_to_merge': 0.0
+            'avg_days_to_merge': 0.0,
+            # PR type specific metrics
+            'pr_types': defaultdict(int),
+            'days_by_type': defaultdict(float),
+            'avg_days_to_merge_source': 0.0,
+            'avg_days_to_merge_test': 0.0,
+            'avg_days_to_merge_workflow': 0.0,
+            'avg_days_to_merge_doc': 0.0
         }
         
         total_days_to_merge = 0.0
@@ -421,6 +461,11 @@ class AgentUsageAnalyzer:
             # Calculate days to merge
             days_to_merge = self.calculate_days_to_merge(created_at, merged_at)
             total_days_to_merge += days_to_merge
+            
+            # Categorize PR type
+            pr_type = self.categorize_pr_type(pr)
+            results['pr_types'][pr_type] += 1
+            results['days_by_type'][pr_type] += days_to_merge
             
             # Get conversation metrics
             conversation_metrics = self.extract_conversation_metrics(pr, pr_number)
@@ -476,6 +521,15 @@ class AgentUsageAnalyzer:
         if results['total_prs'] > 0:
             results['avg_days_to_merge'] = round(total_days_to_merge / results['total_prs'], 2)
         
+        # Calculate average days to merge by PR type
+        for pr_type in ['source', 'test', 'workflow', 'doc']:
+            count = results['pr_types'].get(pr_type, 0)
+            if count > 0:
+                avg_days = results['days_by_type'].get(pr_type, 0.0) / count
+                results[f'avg_days_to_merge_{pr_type}'] = round(avg_days, 2)
+            else:
+                results[f'avg_days_to_merge_{pr_type}'] = 0.0
+        
         return results
     
     def generate_markdown_report(self, results: Dict, period: str, start_time: datetime, end_time: datetime) -> str:
@@ -501,37 +555,26 @@ class AgentUsageAnalyzer:
         report.append(f"| **Total PRs** | {total} | 100.0% |")
         report.append(f"| **Agent-Assisted PRs** | {agent_prs} | {agent_pct:.1f}% |")
         report.append(f"| **Non-Agent PRs** | {non_agent} | {non_agent_pct:.1f}% |")
-        
-        # New Conversation and Token Metrics
-        report.append("\n## Conversation & Token Metrics\n")
-        report.append(f"| Metric | Value |")
-        report.append(f"|--------|-------|")
-        report.append(f"| **Total Conversations** | {results['total_conversations']} |")
-        report.append(f"| **Total Tokens Used (Est.)** | {results['total_tokens']:,} |")
-        report.append(f"| **Avg Conversations per PR** | {results['total_conversations'] / total if total > 0 else 0:.1f} |")
-        report.append(f"| **Avg Tokens per PR (Est.)** | {results['total_tokens'] / total if total > 0 else 0:,.0f} |")
-        report.append(f"| **Avg Days to Merge** | {results['avg_days_to_merge']:.2f} days |")
-        
-        # Agent Type Distribution
-        report.append("\n## Agent Type Distribution\n")
-        report.append("| Agent Type | Count | Percentage of Total PRs | Percentage of Agent PRs |")
-        report.append("|------------|-------|-------------------------|-------------------------|")
-        
-        for agent_type in ['coding', 'workflow', 'review', 'analyser', 'design', 'test', 'creator', 'build']:
-            count = results['agent_types'].get(agent_type, 0)
-            pct_total = (count / total * 100) if total > 0 else 0
-            pct_agent = (count / agent_prs * 100) if agent_prs > 0 else 0
-            report.append(f"| {agent_type.title()} | {count} | {pct_total:.1f}% | {pct_agent:.1f}% |")
+        report.append(f"| **Total Conversations** | {results['total_conversations']} | - |")
+        report.append(f"| **Total Tokens Used (Est.)** | {results['total_tokens']:,} | - |")
+        report.append(f"| **Avg Conversations per PR** | {results['total_conversations'] / total if total > 0 else 0:.1f} | - |")
+        report.append(f"| **Avg Tokens per PR (Est.)** | {results['total_tokens'] / total if total > 0 else 0:,.0f} | - |")
+        report.append(f"| **Avg Days to Merge (Overall)** | {results['avg_days_to_merge']:.2f} days | - |")
+        report.append(f"| **Avg Days to Merge Source Code PR** | {results['avg_days_to_merge_source']:.2f} days ({results['pr_types'].get('source', 0)} PRs) | - |")
+        report.append(f"| **Avg Days to Merge Test PR** | {results['avg_days_to_merge_test']:.2f} days ({results['pr_types'].get('test', 0)} PRs) | - |")
+        report.append(f"| **Avg Days to Merge Workflow PR** | {results['avg_days_to_merge_workflow']:.2f} days ({results['pr_types'].get('workflow', 0)} PRs) | - |")
+        report.append(f"| **Avg Days to Merge Doc PR** | {results['avg_days_to_merge_doc']:.2f} days ({results['pr_types'].get('doc', 0)} PRs) | - |")
         
         # User Metrics
         report.append("\n## User Metrics\n")
         
         # Calculate user metrics from all PRs, grouped by PR Assign (assignees)
+        # Now tracking agent usage per user with PR links
         user_metrics = defaultdict(lambda: {
             'total_prs': 0,
             'agent_assisted': 0,
             'self_merged': 0,
-            'agents_used': set(),
+            'agents_used': defaultdict(list),  # Changed to track PRs per agent
             'premium_requests': 0,
             'tokens_used': 0
         })
@@ -552,9 +595,9 @@ class AgentUsageAnalyzer:
                 # Check if PR is agent-assisted
                 if pr['agents_used']:
                     user_metrics[assignee]['agent_assisted'] += 1
-                    # Add agents used
+                    # Track which PRs used which agents
                     for agent in pr['agents_used']:
-                        user_metrics[assignee]['agents_used'].add(agent)
+                        user_metrics[assignee]['agents_used'][agent].append(pr)
                 else:
                     user_metrics[assignee]['self_merged'] += 1
         
@@ -565,16 +608,37 @@ class AgentUsageAnalyzer:
             reverse=True
         )
         
-        # Create User Metrics table
-        report.append("| PR Assign | Total PRs Merged | Agent-Assisted PRs | Self-Merged PRs | Agents Used | Premium Requests | Tokens Used |")
-        report.append("|-----------|------------------|--------------------|--------------------|-------------|------------------|-------------|")
+        # Create User Metrics table with agents listed separately
+        report.append("| PR Assign | Total PRs Merged | Agent-Assisted PRs | Self-Merged PRs | Agent Used | PR Links | Premium Requests | Tokens Used |")
+        report.append("|-----------|------------------|--------------------|--------------------|------------|----------|------------------|-------------|")
         
         for user, metrics in sorted_users:
-            agents_list = ', '.join(sorted(metrics['agents_used'])) if metrics['agents_used'] else 'None'
-            report.append(
-                f"| @{user} | {metrics['total_prs']} | {metrics['agent_assisted']} | "
-                f"{metrics['self_merged']} | {agents_list} | {metrics['premium_requests']} | {metrics['tokens_used']:,} |"
-            )
+            if metrics['agents_used']:
+                # Sort agents alphabetically
+                sorted_agents = sorted(metrics['agents_used'].keys())
+                
+                for idx, agent in enumerate(sorted_agents):
+                    prs_with_agent = metrics['agents_used'][agent]
+                    # Create PR links
+                    pr_links = ', '.join([f"[#{pr['number']}]({pr['url']})" for pr in prs_with_agent])
+                    
+                    # Show user info only on first row
+                    if idx == 0:
+                        report.append(
+                            f"| @{user} | {metrics['total_prs']} | {metrics['agent_assisted']} | "
+                            f"{metrics['self_merged']} | {agent} | {pr_links} | {metrics['premium_requests']} | {metrics['tokens_used']:,} |"
+                        )
+                    else:
+                        # Empty cells for merged rows
+                        report.append(
+                            f"| | | | | {agent} | {pr_links} | | |"
+                        )
+            else:
+                # No agents used
+                report.append(
+                    f"| @{user} | {metrics['total_prs']} | {metrics['agent_assisted']} | "
+                    f"{metrics['self_merged']} | None | - | {metrics['premium_requests']} | {metrics['tokens_used']:,} |"
+                )
         
         report.append(f"\n*Note: Sorted by highest tokens used. Metrics grouped by PR Assign (assignees). Total assignees: {len(user_metrics)}*\n")
         
@@ -596,8 +660,8 @@ class AgentUsageAnalyzer:
         )
         
         # Create a single table with all PRs grouped by agent combination
-        report.append("| Agent Combination | PR # | Title | LLM Used | PR Dates | Days | Conv | Premium Requests | Tokens | PR Assign |")
-        report.append("|-------------------|------|-------|----------|----------|------|------|------------------|--------|-----------|")
+        report.append("| Agent Combination | PR # & Title | LLM Used | PR Dates | Days | Conv | Premium Requests | Tokens | PR Assign |")
+        report.append("|-------------------|--------------|----------|----------|------|------|------------------|--------|-----------|")
         
         total_displayed = 0
         max_display = 100
@@ -621,9 +685,6 @@ class AgentUsageAnalyzer:
                 if total_displayed >= max_display:
                     break
                 
-                title = pr['title'][:40] + "..." if len(pr['title']) > 40 else pr['title']
-                title = title.replace('|', '\\|')
-                
                 # Show combo display name only on first row of each group
                 combo_cell = f"{combo_display} ({len(combo_prs)})" if idx == 0 else ""
                 
@@ -641,10 +702,12 @@ class AgentUsageAnalyzer:
                 assignees = pr.get('assignees', [])
                 assignees_str = ', '.join([f"@{assignee}" for assignee in assignees]) if assignees else 'N/A'
                 
-                # Make PR # a link
-                pr_link = f"[#{pr['number']}]({pr['url']})"
+                # Make PR # a link and combine with title
+                title = pr['title'][:60] + "..." if len(pr['title']) > 60 else pr['title']
+                title = title.replace('|', '\\|')
+                pr_with_title = f"[#{pr['number']}]({pr['url']}) {title}"
                 
-                report.append(f"| {combo_cell} | {pr_link} | {title} | {llm_used} | {pr_dates} | {days} | {conv} | {premium_reqs} | {tokens:,} | {assignees_str} |")
+                report.append(f"| {combo_cell} | {pr_with_title} | {llm_used} | {pr_dates} | {days} | {conv} | {premium_reqs} | {tokens:,} | {assignees_str} |")
                 
                 total_displayed += 1
 
@@ -689,42 +752,313 @@ class AgentUsageAnalyzer:
         except Exception as e:
             print(f"Error generating pie chart: {e}")
         
-        # 2. Agent Type Distribution Bar Chart
+        # 2. User Metrics - Tokens Used per User (Horizontal Bar Chart)
         try:
-            fig, ax = plt.subplots(figsize=(12, 7))
+            # Calculate user metrics from all PRs
+            user_metrics = defaultdict(lambda: {
+                'total_prs': 0,
+                'agent_assisted': 0,
+                'self_merged': 0,
+                'agents_used': set(),
+                'premium_requests': 0,
+                'tokens_used': 0
+            })
             
-            agent_types = []
-            counts = []
-            for agent_type in ['coding', 'workflow', 'review', 'analyser', 'design', 'test', 'creator', 'build']:
-                count = results['agent_types'].get(agent_type, 0)
-                if count > 0:
-                    agent_types.append(agent_type.title())
-                    counts.append(count)
+            for pr in results['all_prs']:
+                assignees = pr.get('assignees', [])
+                if not assignees:
+                    assignees = [pr['user']]
+                
+                for assignee in assignees:
+                    user_metrics[assignee]['total_prs'] += 1
+                    user_metrics[assignee]['premium_requests'] += pr.get('premium_requests', 0)
+                    user_metrics[assignee]['tokens_used'] += pr.get('tokens_used', 0)
+                    
+                    if pr['agents_used']:
+                        user_metrics[assignee]['agent_assisted'] += 1
+                        for agent in pr['agents_used']:
+                            user_metrics[assignee]['agents_used'].add(agent)
+                    else:
+                        user_metrics[assignee]['self_merged'] += 1
             
-            if agent_types:
-                colors = ['#3498db', '#9b59b6', '#f39c12', '#e74c3c', '#1abc9c', '#95a5a6', '#34495e', '#16a085']
-                bars = ax.bar(agent_types, counts, color=colors[:len(agent_types)])
+            # Sort by tokens used and get top 15 users
+            sorted_users = sorted(
+                user_metrics.items(),
+                key=lambda x: x[1]['tokens_used'],
+                reverse=True
+            )[:15]
+            
+            if sorted_users:
+                fig, ax = plt.subplots(figsize=(12, 8))
                 
-                # Add value labels on bars
-                for bar in bars:
-                    height = bar.get_height()
-                    ax.text(bar.get_x() + bar.get_width()/2., height,
-                           f'{int(height)}',
-                           ha='center', va='bottom', fontweight='bold')
+                users = [f"@{user}" for user, _ in sorted_users]
+                tokens = [metrics['tokens_used'] for _, metrics in sorted_users]
                 
-                ax.set_xlabel('Agent Type', fontsize=12, fontweight='bold')
-                ax.set_ylabel('Number of PRs', fontsize=12, fontweight='bold')
-                ax.set_title(f'Agent Type Distribution - {period}', fontsize=14, fontweight='bold', pad=20)
-                ax.grid(axis='y', alpha=0.3)
+                bars = ax.barh(users, tokens, color='#3498db')
                 
-                filename = f"{self.reports_dir}/agent_type_distribution_{period}_{timestamp}.png"
+                # Add value labels
+                for i, (bar, token) in enumerate(zip(bars, tokens)):
+                    width = bar.get_width()
+                    ax.text(width, bar.get_y() + bar.get_height()/2,
+                           f' {token:,}',
+                           ha='left', va='center', fontweight='bold', fontsize=9)
+                
+                ax.set_xlabel('Tokens Used (Est.)', fontsize=12, fontweight='bold')
+                ax.set_ylabel('User', fontsize=12, fontweight='bold')
+                ax.set_title(f'Top 15 Users by Tokens Used - {period}', fontsize=14, fontweight='bold', pad=20)
+                ax.grid(axis='x', alpha=0.3)
+                
+                plt.tight_layout()
+                filename = f"{self.reports_dir}/user_tokens_{period}_{timestamp}.png"
                 plt.savefig(filename, dpi=150, bbox_inches='tight')
                 plt.close()
                 generated_graphs.append(filename)
                 print(f"Generated: {filename}")
-            
+                
         except Exception as e:
-            print(f"Error generating bar chart: {e}")
+            print(f"Error generating user tokens chart: {e}")
+        
+        # 3. User Metrics - Stacked Bar Chart: Agent-Assisted vs Self-Merged PRs
+        try:
+            if sorted_users:
+                fig, ax = plt.subplots(figsize=(12, 8))
+                
+                users = [f"@{user}" for user, _ in sorted_users]
+                agent_assisted = [metrics['agent_assisted'] for _, metrics in sorted_users]
+                self_merged = [metrics['self_merged'] for _, metrics in sorted_users]
+                
+                # Create stacked bar chart
+                bar_height = 0.6
+                y_pos = range(len(users))
+                
+                bars1 = ax.barh(y_pos, agent_assisted, bar_height, label='Agent-Assisted', color='#2ecc71')
+                bars2 = ax.barh(y_pos, self_merged, bar_height, left=agent_assisted, label='Self-Merged', color='#e74c3c')
+                
+                # Add value labels
+                for i, (b1, b2, aa, sm) in enumerate(zip(bars1, bars2, agent_assisted, self_merged)):
+                    if aa > 0:
+                        ax.text(aa/2, b1.get_y() + b1.get_height()/2,
+                               str(aa), ha='center', va='center', fontweight='bold', color='white', fontsize=9)
+                    if sm > 0:
+                        ax.text(aa + sm/2, b2.get_y() + b2.get_height()/2,
+                               str(sm), ha='center', va='center', fontweight='bold', color='white', fontsize=9)
+                
+                ax.set_yticks(y_pos)
+                ax.set_yticklabels(users)
+                ax.set_xlabel('Number of PRs', fontsize=12, fontweight='bold')
+                ax.set_ylabel('User', fontsize=12, fontweight='bold')
+                ax.set_title(f'Agent-Assisted vs Self-Merged PRs by User - {period}', fontsize=14, fontweight='bold', pad=20)
+                ax.legend(loc='lower right')
+                ax.grid(axis='x', alpha=0.3)
+                
+                plt.tight_layout()
+                filename = f"{self.reports_dir}/user_pr_types_{period}_{timestamp}.png"
+                plt.savefig(filename, dpi=150, bbox_inches='tight')
+                plt.close()
+                generated_graphs.append(filename)
+                print(f"Generated: {filename}")
+                
+        except Exception as e:
+            print(f"Error generating user PR types chart: {e}")
+        
+        # 4. User Metrics - Agent Usage Distribution per User
+        try:
+            if sorted_users:
+                fig, ax = plt.subplots(figsize=(14, 8))
+                
+                # Prepare data for grouped bar chart
+                users = [f"@{user}" for user, _ in sorted_users]
+                agent_types = ['coding', 'workflow', 'review', 'test', 'analyser', 'design']
+                
+                # Count agent usage per user
+                user_agent_counts = []
+                for user, metrics in sorted_users:
+                    agent_counts = {agent: 0 for agent in agent_types}
+                    for agent in metrics['agents_used']:
+                        if agent in agent_types:
+                            agent_counts[agent] += 1
+                    user_agent_counts.append(agent_counts)
+                
+                # Create grouped bar chart
+                x = range(len(users))
+                width = 0.12
+                colors_map = {
+                    'coding': '#3498db',
+                    'workflow': '#9b59b6',
+                    'review': '#f39c12',
+                    'test': '#2ecc71',
+                    'analyser': '#e74c3c',
+                    'design': '#1abc9c'
+                }
+                
+                for i, agent in enumerate(agent_types):
+                    counts = [user_agent_counts[j][agent] for j in range(len(users))]
+                    offset = width * (i - len(agent_types)/2 + 0.5)
+                    ax.bar([pos + offset for pos in x], counts, width, 
+                          label=agent.title(), color=colors_map[agent])
+                
+                ax.set_xticks(x)
+                ax.set_xticklabels(users, rotation=45, ha='right')
+                ax.set_xlabel('User', fontsize=12, fontweight='bold')
+                ax.set_ylabel('Number of Agents Used', fontsize=12, fontweight='bold')
+                ax.set_title(f'Agent Usage Distribution by User - {period}', fontsize=14, fontweight='bold', pad=20)
+                ax.legend(loc='upper right', ncol=2)
+                ax.grid(axis='y', alpha=0.3)
+                
+                plt.tight_layout()
+                filename = f"{self.reports_dir}/user_agent_distribution_{period}_{timestamp}.png"
+                plt.savefig(filename, dpi=150, bbox_inches='tight')
+                plt.close()
+                generated_graphs.append(filename)
+                print(f"Generated: {filename}")
+                
+        except Exception as e:
+            print(f"Error generating user agent distribution chart: {e}")
+        
+        # 5. Agent-Assisted PRs - Agent Combination Frequency
+        try:
+            # Group PRs by agent combination
+            prs_by_combination = defaultdict(list)
+            for pr in results['agent_assisted_prs']:
+                agent_combo = tuple(sorted(pr['agents_used']))
+                prs_by_combination[agent_combo].append(pr)
+            
+            # Get top 10 combinations
+            sorted_combinations = sorted(
+                prs_by_combination.items(),
+                key=lambda x: len(x[1]),
+                reverse=True
+            )[:10]
+            
+            if sorted_combinations:
+                fig, ax = plt.subplots(figsize=(12, 8))
+                
+                combo_labels = []
+                combo_counts = []
+                for combo, prs in sorted_combinations:
+                    combo_display = ', '.join([self.AGENT_FULL_NAMES.get(a, a) for a in combo])
+                    combo_labels.append(combo_display[:40] + '...' if len(combo_display) > 40 else combo_display)
+                    combo_counts.append(len(prs))
+                
+                bars = ax.barh(combo_labels, combo_counts, color='#9b59b6')
+                
+                # Add value labels
+                for bar, count in zip(bars, combo_counts):
+                    width = bar.get_width()
+                    ax.text(width, bar.get_y() + bar.get_height()/2,
+                           f' {count}',
+                           ha='left', va='center', fontweight='bold', fontsize=10)
+                
+                ax.set_xlabel('Number of PRs', fontsize=12, fontweight='bold')
+                ax.set_ylabel('Agent Combination', fontsize=12, fontweight='bold')
+                ax.set_title(f'Top 10 Agent Combinations - {period}', fontsize=14, fontweight='bold', pad=20)
+                ax.grid(axis='x', alpha=0.3)
+                
+                plt.tight_layout()
+                filename = f"{self.reports_dir}/agent_combinations_{period}_{timestamp}.png"
+                plt.savefig(filename, dpi=150, bbox_inches='tight')
+                plt.close()
+                generated_graphs.append(filename)
+                print(f"Generated: {filename}")
+                
+        except Exception as e:
+            print(f"Error generating agent combinations chart: {e}")
+        
+        # 6. Agent-Assisted PRs - Tokens vs Days to Merge (Scatter Plot)
+        try:
+            if results['agent_assisted_prs']:
+                fig, ax = plt.subplots(figsize=(12, 8))
+                
+                tokens_data = []
+                days_data = []
+                colors_data = []
+                sizes_data = []
+                
+                for pr in results['agent_assisted_prs']:
+                    tokens = pr.get('tokens_used', 0)
+                    days = pr.get('days_to_merge', 0)
+                    conversations = pr.get('conversation_count', 0)
+                    
+                    if tokens > 0 and days > 0:
+                        tokens_data.append(tokens)
+                        days_data.append(days)
+                        # Color by number of agents
+                        num_agents = len(pr['agents_used'])
+                        colors_data.append(num_agents)
+                        # Size by conversations
+                        sizes_data.append(max(20, conversations * 10))
+                
+                if tokens_data and days_data:
+                    scatter = ax.scatter(tokens_data, days_data, c=colors_data, s=sizes_data, 
+                                       alpha=0.6, cmap='viridis', edgecolors='black', linewidth=0.5)
+                    
+                    # Add colorbar
+                    cbar = plt.colorbar(scatter, ax=ax)
+                    cbar.set_label('Number of Agents Used', fontsize=10, fontweight='bold')
+                    
+                    ax.set_xlabel('Tokens Used (Est.)', fontsize=12, fontweight='bold')
+                    ax.set_ylabel('Days to Merge', fontsize=12, fontweight='bold')
+                    ax.set_title(f'Tokens vs Merge Time (size = conversations) - {period}', 
+                               fontsize=14, fontweight='bold', pad=20)
+                    ax.grid(True, alpha=0.3)
+                    
+                    # Add logarithmic scale if tokens vary widely
+                    if max(tokens_data) / min(tokens_data) > 100:
+                        ax.set_xscale('log')
+                    
+                    plt.tight_layout()
+                    filename = f"{self.reports_dir}/tokens_vs_days_{period}_{timestamp}.png"
+                    plt.savefig(filename, dpi=150, bbox_inches='tight')
+                    plt.close()
+                    generated_graphs.append(filename)
+                    print(f"Generated: {filename}")
+                
+        except Exception as e:
+            print(f"Error generating tokens vs days scatter plot: {e}")
+        
+        # 7. Agent-Assisted PRs - Top PRs by Tokens Used
+        try:
+            if results['agent_assisted_prs']:
+                # Get top 15 PRs by tokens used
+                sorted_prs = sorted(
+                    results['agent_assisted_prs'],
+                    key=lambda x: x.get('tokens_used', 0),
+                    reverse=True
+                )[:15]
+                
+                fig, ax = plt.subplots(figsize=(12, 8))
+                
+                pr_labels = []
+                token_values = []
+                
+                for pr in sorted_prs:
+                    pr_label = f"#{pr['number']}: {pr['title'][:30]}..."
+                    pr_labels.append(pr_label)
+                    token_values.append(pr.get('tokens_used', 0))
+                
+                bars = ax.barh(pr_labels, token_values, color='#e74c3c')
+                
+                # Add value labels
+                for bar, tokens in zip(bars, token_values):
+                    width = bar.get_width()
+                    ax.text(width, bar.get_y() + bar.get_height()/2,
+                           f' {tokens:,}',
+                           ha='left', va='center', fontweight='bold', fontsize=9)
+                
+                ax.set_xlabel('Tokens Used (Est.)', fontsize=12, fontweight='bold')
+                ax.set_ylabel('PR', fontsize=12, fontweight='bold')
+                ax.set_title(f'Top 15 PRs by Tokens Used - {period}', fontsize=14, fontweight='bold', pad=20)
+                ax.grid(axis='x', alpha=0.3)
+                
+                plt.tight_layout()
+                filename = f"{self.reports_dir}/top_prs_tokens_{period}_{timestamp}.png"
+                plt.savefig(filename, dpi=150, bbox_inches='tight')
+                plt.close()
+                generated_graphs.append(filename)
+                print(f"Generated: {filename}")
+                
+        except Exception as e:
+            print(f"Error generating top PRs chart: {e}")
         
         return generated_graphs
     
@@ -748,6 +1082,8 @@ class AgentUsageAnalyzer:
         html.append("tr:hover { background-color: #f8f9fa; }")
         html.append("img { max-width: 100%; margin: 20px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }")
         html.append(".summary { background-color: #ecf0f1; padding: 20px; border-radius: 8px; margin: 20px 0; }")
+        html.append(".graph-section { background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }")
+        html.append(".graph-title { color: #2c3e50; font-size: 18px; font-weight: bold; margin-bottom: 15px; border-bottom: 2px solid #3498db; padding-bottom: 8px; }")
         html.append("a { color: #3498db; text-decoration: none; }")
         html.append("a:hover { text-decoration: underline; }")
         html.append("</style>")
@@ -756,12 +1092,53 @@ class AgentUsageAnalyzer:
         # Convert markdown to HTML (simple conversion)
         lines = markdown_report.split('\n')
         in_table = False
+        current_section = None
         
         for line in lines:
             if line.startswith('# '):
                 html.append(f"<h1>{line[2:]}</h1>")
             elif line.startswith('## '):
-                html.append(f"<h2>{line[3:]}</h2>")
+                section_title = line[3:]
+                current_section = section_title
+                html.append(f"<h2>{section_title}</h2>")
+                
+                # Add graphs after specific sections
+                if section_title == "User Metrics":
+                    # Add User Metrics graphs
+                    user_graphs = [g for g in graphs if any(x in g for x in ['user_tokens', 'user_pr_types', 'user_agent_distribution'])]
+                    if user_graphs:
+                        html.append("<div class='graph-section'>")
+                        html.append("<div class='graph-title'>User Metrics Visualizations</div>")
+                        for graph_path in user_graphs:
+                            if os.path.exists(graph_path):
+                                try:
+                                    with open(graph_path, 'rb') as f:
+                                        img_data = base64.b64encode(f.read()).decode('utf-8')
+                                        graph_name = os.path.basename(graph_path).replace('.png', '').replace('_', ' ').title()
+                                        html.append(f"<h4>{graph_name}</h4>")
+                                        html.append(f"<img src='data:image/png;base64,{img_data}' alt='{graph_name}' />")
+                                except Exception as e:
+                                    print(f"Error embedding graph {graph_path}: {e}")
+                        html.append("</div>")
+                
+                elif section_title == "All Agent-Assisted PRs (with Extended Metrics)":
+                    # Add Agent-Assisted PRs graphs
+                    pr_graphs = [g for g in graphs if any(x in g for x in ['agent_combinations', 'tokens_vs_days', 'top_prs_tokens'])]
+                    if pr_graphs:
+                        html.append("<div class='graph-section'>")
+                        html.append("<div class='graph-title'>Agent-Assisted PRs Visualizations</div>")
+                        for graph_path in pr_graphs:
+                            if os.path.exists(graph_path):
+                                try:
+                                    with open(graph_path, 'rb') as f:
+                                        img_data = base64.b64encode(f.read()).decode('utf-8')
+                                        graph_name = os.path.basename(graph_path).replace('.png', '').replace('_', ' ').title()
+                                        html.append(f"<h4>{graph_name}</h4>")
+                                        html.append(f"<img src='data:image/png;base64,{img_data}' alt='{graph_name}' />")
+                                except Exception as e:
+                                    print(f"Error embedding graph {graph_path}: {e}")
+                        html.append("</div>")
+                        
             elif line.startswith('### '):
                 html.append(f"<h3>{line[4:]}</h3>")
             elif line.startswith('| '):
@@ -791,17 +1168,20 @@ class AgentUsageAnalyzer:
         if in_table:
             html.append("</table>")
         
-        # Embed graphs
-        if graphs:
-            html.append("<h2>Visualizations</h2>")
-            for graph_path in graphs:
+        # Embed remaining graphs (like pie chart) at the end
+        remaining_graphs = [g for g in graphs if 'agent_usage_pie' in g]
+        if remaining_graphs:
+            html.append("<div class='graph-section'>")
+            html.append("<div class='graph-title'>Overall Agent Usage</div>")
+            for graph_path in remaining_graphs:
                 if os.path.exists(graph_path):
                     try:
                         with open(graph_path, 'rb') as f:
                             img_data = base64.b64encode(f.read()).decode('utf-8')
-                            html.append(f"<img src='data:image/png;base64,{img_data}' alt='Graph' />")
+                            html.append(f"<img src='data:image/png;base64,{img_data}' alt='Agent Usage Pie Chart' />")
                     except Exception as e:
                         print(f"Error embedding graph {graph_path}: {e}")
+            html.append("</div>")
         
         html.append("</body></html>")
         
@@ -865,7 +1245,11 @@ class AgentUsageAnalyzer:
         print(f"  Avg Conversations/PR: {results['total_conversations']/results['total_prs'] if results['total_prs'] > 0 else 0:.1f}")
         print(f"  Avg Tokens/PR (Est.): {results['total_tokens']/results['total_prs'] if results['total_prs'] > 0 else 0:,.0f}")
         print(f"\nMerge Time:")
-        print(f"  Avg Days to Merge: {results['avg_days_to_merge']:.2f} days")
+        print(f"  Avg Days to Merge (Overall): {results['avg_days_to_merge']:.2f} days")
+        print(f"  Avg Days to Merge Source Code PR: {results['avg_days_to_merge_source']:.2f} days ({results['pr_types'].get('source', 0)} PRs)")
+        print(f"  Avg Days to Merge Test PR: {results['avg_days_to_merge_test']:.2f} days ({results['pr_types'].get('test', 0)} PRs)")
+        print(f"  Avg Days to Merge Workflow PR: {results['avg_days_to_merge_workflow']:.2f} days ({results['pr_types'].get('workflow', 0)} PRs)")
+        print(f"  Avg Days to Merge Doc PR: {results['avg_days_to_merge_doc']:.2f} days ({results['pr_types'].get('doc', 0)} PRs)")
         print(f"\nReports saved to: {self.reports_dir}/")
         print(f"{'='*60}\n")
         

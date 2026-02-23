@@ -135,25 +135,15 @@ jobs:
             
             # Add graphs if available
             PIE_CHART=$(ls -t .github/agent_usage/agent_usage_pie_${{ steps.determine_period.outputs.period }}_*.png 2>/dev/null | head -1)
-            BAR_CHART=$(ls -t .github/agent_usage/agent_type_distribution_${{ steps.determine_period.outputs.period }}_*.png 2>/dev/null | head -1)
             
-            if [ -f "$PIE_CHART" ] || [ -f "$BAR_CHART" ]; then
+            if [ -f "$PIE_CHART" ]; then
               echo "## Visualizations" >> $GITHUB_STEP_SUMMARY
               echo "" >> $GITHUB_STEP_SUMMARY
               
-              if [ -f "$PIE_CHART" ]; then
-                echo "### Agent Usage Distribution" >> $GITHUB_STEP_SUMMARY
-                echo "" >> $GITHUB_STEP_SUMMARY
-                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $PIE_CHART)\" alt=\"Agent Usage Pie Chart\" width=\"80%\" />" >> $GITHUB_STEP_SUMMARY
-                echo "" >> $GITHUB_STEP_SUMMARY
-              fi
-              
-              if [ -f "$BAR_CHART" ]; then
-                echo "### Agent Type Distribution" >> $GITHUB_STEP_SUMMARY
-                echo "" >> $GITHUB_STEP_SUMMARY
-                echo "<img src=\"data:image/png;base64,$(base64 -w 0 $BAR_CHART)\" alt=\"Agent Type Distribution\" width=\"80%\" />" >> $GITHUB_STEP_SUMMARY
-                echo "" >> $GITHUB_STEP_SUMMARY
-              fi
+              echo "### Agent Usage Distribution" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "<img src=\"data:image/png;base64,$(base64 -w 0 $PIE_CHART)\" alt=\"Agent Usage Pie Chart\" width=\"80%\" />" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
             fi
           else
             echo "Report file not found for period: ${{ steps.determine_period.outputs.period }}" >> $GITHUB_STEP_SUMMARY
