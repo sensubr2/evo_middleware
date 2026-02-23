@@ -252,6 +252,40 @@ class AgentUsageAnalyzer:
             print(f"Error fetching comments for PR #{pr_number}: {e}")
             return []
     
+    def get_pr_contributors(self, pr_number: int) -> List[str]:
+        """Get all contributors (reviewers + commenters) for a PR"""
+        contributors = set()
+        
+        try:
+            # Get reviews
+            reviews_url = f"{self.api_base}/repos/{self.repo_owner}/{self.repo_name}/pulls/{pr_number}/reviews"
+            response = requests.get(reviews_url, headers=self.headers, timeout=30)
+            response.raise_for_status()
+            reviews = response.json()
+            for review in reviews:
+                user = review.get('user', {})
+                if user and user.get('login'):
+                    contributors.add(user['login'])
+            
+            # Get comments
+            comments = self.get_pr_comments(pr_number)
+            for comment in comments:
+                user = comment.get('user', {})
+                if user and user.get('login'):
+                    contributors.add(user['login'])
+            
+            # Get review comments
+            review_comments = self.get_pr_review_comments(pr_number)
+            for comment in review_comments:
+                user = comment.get('user', {})
+                if user and user.get('login'):
+                    contributors.add(user['login'])
+            
+        except Exception as e:
+            print(f"Error fetching contributors for PR #{pr_number}: {e}")
+        
+        return sorted(list(contributors))
+    
     def detect_llm_model(self, pr: Dict, pr_number: int) -> str:
         """
         Detect LLM model used in the PR from comments/body
@@ -400,9 +434,12 @@ class AgentUsageAnalyzer:
             # For agent-assisted PRs, detect LLM model and premium requests
             llm_used = 'N/A'
             premium_requests = 0
+            contributors = []
             if has_agent:
                 llm_used = self.detect_llm_model(pr, pr_number)
                 premium_requests = self.count_premium_requests(pr, pr_number)
+                # Get contributors for agent-assisted PRs
+                contributors = self.get_pr_contributors(pr_number)
             
             pr_info = {
                 'number': pr_number,
@@ -410,6 +447,7 @@ class AgentUsageAnalyzer:
                 'url': pr_url,
                 'user': pr_user,
                 'assignees': pr_assignees,
+                'contributors': contributors,
                 'created_at': created_at,
                 'merged_at': merged_at,
                 'days_to_merge': days_to_merge,
@@ -532,50 +570,52 @@ class AgentUsageAnalyzer:
         # All Agent-Assisted PRs with Extended Metrics
         report.append("\n## All Agent-Assisted PRs (with Extended Metrics)\n")
         
-        # Group PRs by agent type
-        prs_by_agent = defaultdict(list)
+        # Group PRs by agent combination (sorted tuple of agents)
+        prs_by_combination = defaultdict(list)
         for pr in results['agent_assisted_prs']:
-            # Each PR can have multiple agents, add it to each agent's list
-            for agent_type in pr['agents_used']:
-                prs_by_agent[agent_type].append(pr)
+            # Create a sorted tuple of agent types to group by combinations
+            agent_combo = tuple(sorted(pr['agents_used']))
+            prs_by_combination[agent_combo].append(pr)
         
-        # Sort agent types by PR count (descending)
-        sorted_agent_types = sorted(
-            prs_by_agent.keys(),
-            key=lambda agent_type: len(prs_by_agent[agent_type]),
+        # Sort combinations by PR count (descending)
+        sorted_combinations = sorted(
+            prs_by_combination.keys(),
+            key=lambda combo: len(prs_by_combination[combo]),
             reverse=True
         )
+        
+        # Create a single table with all PRs grouped by agent combination
+        report.append("| Agent Combination | PR # | Title | LLM Used | Created | Merged | Days | Conv | Premium Requests | Tokens | PR Assign | Contributors | Link |")
+        report.append("|-------------------|------|-------|----------|---------|--------|------|------|------------------|--------|-----------|--------------|------|")
         
         total_displayed = 0
         max_display = 100
         
-        for agent_type in sorted_agent_types:
+        for combo in sorted_combinations:
             if total_displayed >= max_display:
                 break
             
-            agent_prs = prs_by_agent[agent_type]
-            agent_display_name = self.AGENT_FULL_NAMES.get(agent_type, agent_type.title())
+            combo_prs = prs_by_combination[combo]
+            # Create agent combination display name using full names
+            combo_display = ', '.join([self.AGENT_FULL_NAMES.get(a, a) for a in combo])
             
-            # Add agent type header
-            report.append(f"\n### {agent_display_name} ({len(agent_prs)} PRs)\n")
-            report.append("| PR # | Title | Agents | LLM Used | Created | Merged | Days | Conv | Premium Requests | Tokens | User | Link |")
-            report.append("|------|-------|--------|----------|---------|--------|------|------|------------------|--------|------|------|")
-            
-            # Sort PRs within this agent type by premium_requests (descending), then by tokens_used (descending)
+            # Sort PRs within this combination by premium_requests (descending), then by tokens_used (descending)
             sorted_prs = sorted(
-                agent_prs,
+                combo_prs,
                 key=lambda x: (x.get('premium_requests', 0), x.get('tokens_used', 0)),
                 reverse=True
             )
             
-            for pr in sorted_prs:
+            for idx, pr in enumerate(sorted_prs):
                 if total_displayed >= max_display:
                     break
                 
                 title = pr['title'][:40] + "..." if len(pr['title']) > 40 else pr['title']
                 title = title.replace('|', '\\|')
-                # Use full agent names instead of abbreviations
-                agents = ', '.join([self.AGENT_FULL_NAMES.get(a, a) for a in pr['agents_used']])
+                
+                # Show combo display name only on first row of each group
+                combo_cell = f"{combo_display} ({len(combo_prs)})" if idx == 0 else ""
+                
                 llm_used = pr.get('llm_used', 'N/A')
                 created_date = pr['created_at'][:10] if pr.get('created_at') else 'N/A'
                 merged_date = pr['merged_at'][:10] if pr.get('merged_at') else 'N/A'
@@ -583,13 +623,25 @@ class AgentUsageAnalyzer:
                 conv = pr.get('conversation_count', 0)
                 premium_reqs = pr.get('premium_requests', 0)
                 tokens = pr.get('tokens_used', 0)
-                report.append(f"| #{pr['number']} | {title} | {agents} | {llm_used} | {created_date} | {merged_date} | {days} | {conv} | {premium_reqs} | {tokens:,} | @{pr['user']} | [Link]({pr['url']}) |")
+                
+                # Format PR Assign (assignees) with @ prefix
+                assignees = pr.get('assignees', [])
+                assignees_str = ', '.join([f"@{assignee}" for assignee in assignees]) if assignees else 'N/A'
+                
+                # Format Contributors with @ prefix
+                contributors = pr.get('contributors', [])
+                contributors_str = ', '.join([f"@{contributor}" for contributor in contributors]) if contributors else 'N/A'
+                
+                report.append(f"| {combo_cell} | #{pr['number']} | {title} | {llm_used} | {created_date} | {merged_date} | {days} | {conv} | {premium_reqs} | {tokens:,} | {assignees_str} | {contributors_str} | [Link]({pr['url']}) |")
                 
                 total_displayed += 1
+
         
-        # Note: Since PRs can appear in multiple agent groups, we count unique PRs for the summary
+        # Note: Show total unique PRs
         if len(results['agent_assisted_prs']) > max_display:
-            report.append(f"\n*Note: Showing up to {max_display} PR entries grouped by agent type. Total unique PRs: {len(results['agent_assisted_prs'])}*\n")
+            report.append(f"\n*Note: Showing up to {max_display} PR entries grouped by agent combination. Total unique PRs: {len(results['agent_assisted_prs'])}*\n")
+        else:
+            report.append(f"\n*Total unique PRs: {len(results['agent_assisted_prs'])}*\n")
         
         return "\n".join(report)
     
