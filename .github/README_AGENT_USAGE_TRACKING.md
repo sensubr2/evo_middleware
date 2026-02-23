@@ -350,6 +350,23 @@ For issues or questions:
 
 ## Changelog
 
+### 2026-02-23 - User Metrics Table Reordering and Graph Size Optimization
+- **User Metrics Table Column Reordering**: Improved table readability by moving numerical metrics together
+  - "Premium Requests" and "Tokens Used" columns now appear before "Agent Used" column
+  - Better visual hierarchy: User → PR Counts → Metrics → Agent Details → Links
+  - Easier to scan and compare user performance metrics
+- **Graph Size Reduction**: All visualizations reduced to 75% of original size
+  - Pie Chart: 10"×6" → 7.5"×4.5"
+  - Bar Charts: 12"×8" → 9"×6", 14"×8" → 10.5"×6"
+  - Results in ~44% smaller graph area for more compact reports
+- **Bar Width Optimization**: Reduced bar thickness by 25% for better visual density
+  - Stacked bars: 0.6 → 0.45 height
+  - Grouped bars: 0.12 → 0.09 width
+- **HTML Display Constraint**: Images constrained to 75% width in HTML reports
+  - Prevents oversized graphs in email and web displays
+  - Maintains readability while improving page layout
+- **Benefits**: More compact and professional reports, faster loading, better metric visibility
+
 ### 2026-02-23 - Enhanced User Metrics and Table Improvements
 - **NEW: User Metrics Table**: Added dedicated table showing metrics grouped by user
   - Tracks total PRs merged, agent-assisted vs self-merged PRs per user

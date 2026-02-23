@@ -609,8 +609,8 @@ class AgentUsageAnalyzer:
         )
         
         # Create User Metrics table with agents listed separately
-        report.append("| PR Assign | Total PRs Merged | Agent-Assisted PRs | Self-Merged PRs | Agent Used | PR Links | Premium Requests | Tokens Used |")
-        report.append("|-----------|------------------|--------------------|--------------------|------------|----------|------------------|-------------|")
+        report.append("| PR Assign | Total PRs Merged | Agent-Assisted PRs | Self-Merged PRs | Premium Requests | Tokens Used | Agent Used | PR Links |")
+        report.append("|-----------|------------------|--------------------|--------------------|------------------|-------------|------------|----------|")
         
         for user, metrics in sorted_users:
             if metrics['agents_used']:
@@ -626,18 +626,18 @@ class AgentUsageAnalyzer:
                     if idx == 0:
                         report.append(
                             f"| @{user} | {metrics['total_prs']} | {metrics['agent_assisted']} | "
-                            f"{metrics['self_merged']} | {agent} | {pr_links} | {metrics['premium_requests']} | {metrics['tokens_used']:,} |"
+                            f"{metrics['self_merged']} | {metrics['premium_requests']} | {metrics['tokens_used']:,} | {agent} | {pr_links} |"
                         )
                     else:
                         # Empty cells for merged rows
                         report.append(
-                            f"| | | | | {agent} | {pr_links} | | |"
+                            f"| | | | | | | {agent} | {pr_links} |"
                         )
             else:
                 # No agents used
                 report.append(
                     f"| @{user} | {metrics['total_prs']} | {metrics['agent_assisted']} | "
-                    f"{metrics['self_merged']} | None | - | {metrics['premium_requests']} | {metrics['tokens_used']:,} |"
+                    f"{metrics['self_merged']} | {metrics['premium_requests']} | {metrics['tokens_used']:,} | None | - |"
                 )
         
         report.append(f"\n*Note: Sorted by highest tokens used. Metrics grouped by PR Assign (assignees). Total assignees: {len(user_metrics)}*\n")
@@ -730,7 +730,7 @@ class AgentUsageAnalyzer:
         
         # 1. Agent vs Non-Agent PRs Pie Chart
         try:
-            fig, ax = plt.subplots(figsize=(10, 6))
+            fig, ax = plt.subplots(figsize=(7.5, 4.5))
             
             labels = ['Agent-Assisted PRs', 'Non-Agent PRs']
             sizes = [results['agent_prs'], results['non_agent_prs']]
@@ -789,7 +789,7 @@ class AgentUsageAnalyzer:
             )[:15]
             
             if sorted_users:
-                fig, ax = plt.subplots(figsize=(12, 8))
+                fig, ax = plt.subplots(figsize=(9, 6))
                 
                 users = [f"@{user}" for user, _ in sorted_users]
                 tokens = [metrics['tokens_used'] for _, metrics in sorted_users]
@@ -821,14 +821,14 @@ class AgentUsageAnalyzer:
         # 3. User Metrics - Stacked Bar Chart: Agent-Assisted vs Self-Merged PRs
         try:
             if sorted_users:
-                fig, ax = plt.subplots(figsize=(12, 8))
+                fig, ax = plt.subplots(figsize=(9, 6))
                 
                 users = [f"@{user}" for user, _ in sorted_users]
                 agent_assisted = [metrics['agent_assisted'] for _, metrics in sorted_users]
                 self_merged = [metrics['self_merged'] for _, metrics in sorted_users]
                 
                 # Create stacked bar chart
-                bar_height = 0.6
+                bar_height = 0.45
                 y_pos = range(len(users))
                 
                 bars1 = ax.barh(y_pos, agent_assisted, bar_height, label='Agent-Assisted', color='#2ecc71')
@@ -864,7 +864,7 @@ class AgentUsageAnalyzer:
         # 4. User Metrics - Agent Usage Distribution per User
         try:
             if sorted_users:
-                fig, ax = plt.subplots(figsize=(14, 8))
+                fig, ax = plt.subplots(figsize=(10.5, 6))
                 
                 # Prepare data for grouped bar chart
                 users = [f"@{user}" for user, _ in sorted_users]
@@ -881,7 +881,7 @@ class AgentUsageAnalyzer:
                 
                 # Create grouped bar chart
                 x = range(len(users))
-                width = 0.12
+                width = 0.09
                 colors_map = {
                     'coding': '#3498db',
                     'workflow': '#9b59b6',
@@ -931,7 +931,7 @@ class AgentUsageAnalyzer:
             )[:10]
             
             if sorted_combinations:
-                fig, ax = plt.subplots(figsize=(12, 8))
+                fig, ax = plt.subplots(figsize=(9, 6))
                 
                 combo_labels = []
                 combo_counts = []
@@ -967,7 +967,7 @@ class AgentUsageAnalyzer:
         # 6. Agent-Assisted PRs - Tokens vs Days to Merge (Scatter Plot)
         try:
             if results['agent_assisted_prs']:
-                fig, ax = plt.subplots(figsize=(12, 8))
+                fig, ax = plt.subplots(figsize=(9, 6))
                 
                 tokens_data = []
                 days_data = []
@@ -1026,7 +1026,7 @@ class AgentUsageAnalyzer:
                     reverse=True
                 )[:15]
                 
-                fig, ax = plt.subplots(figsize=(12, 8))
+                fig, ax = plt.subplots(figsize=(9, 6))
                 
                 pr_labels = []
                 token_values = []
@@ -1080,7 +1080,7 @@ class AgentUsageAnalyzer:
         html.append("th { background-color: #3498db; color: white; padding: 12px; text-align: left; }")
         html.append("td { padding: 10px; border-bottom: 1px solid #ecf0f1; }")
         html.append("tr:hover { background-color: #f8f9fa; }")
-        html.append("img { max-width: 100%; margin: 20px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }")
+        html.append("img { max-width: 75%; margin: 20px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }")
         html.append(".summary { background-color: #ecf0f1; padding: 20px; border-radius: 8px; margin: 20px 0; }")
         html.append(".graph-section { background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }")
         html.append(".graph-title { color: #2c3e50; font-size: 18px; font-weight: bold; margin-bottom: 15px; border-bottom: 2px solid #3498db; padding-bottom: 8px; }")
