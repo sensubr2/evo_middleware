@@ -2097,3 +2097,11 @@ jobs:
             summaries/*.json
           retention-days: 30
           if-no-files-found: warn
+
+  check_runner_cost:
+    name: Check Runner Cost
+    needs: [release_tag_report]
+    uses: ./.github/workflows/check_runner_cost.yml
+    if: always() && needs.release_tag_report.result != 'cancelled'
+    secrets: inherit
+

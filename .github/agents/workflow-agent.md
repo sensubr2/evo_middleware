@@ -303,6 +303,82 @@ python3 .github/scripts/validate_workflows.py --file .github/workflows/my_workfl
 - `workflow_yaml_validation.yml`: Standalone validation workflow
 - CI/CD pipeline: Blocks merges on validation failures
 
+### 8. GitHub Actions Runner Cost Monitoring
+
+**Purpose:** Prevent unexpected costs by ensuring all workflows use self-hosted runners instead of GitHub-hosted runners (ubuntu-latest, macos-latest, windows-latest).
+
+**Reference:** PR #1507, RUNNER_COST_MONITORING.md
+
+**Three-Layer Monitoring:**
+
+1. **PR-Time Checks** - Blocks cost-incurring changes before merge
+   - Integrated in `pull_request_workflow.yml`
+   - Runs on every PR
+   - **Fails PR if GitHub-hosted runners detected**
+
+2. **Daily Monitoring** - Alerts on production workflow costs
+   - Integrated in `agent_release_tag_report.yml`
+   - Runs after daily report generation
+   - **Fails workflow if cost issues found**
+
+3. **Weekly Analysis** - Comprehensive cost reporting
+   - Standalone `workflow_cost_monitor.yml`
+   - Runs Monday 9:00 AM IST
+   - Provides trend analysis
+
+**Reusable Workflow:** `.github/workflows/check_runner_cost.yml`
+
+**Usage in any workflow:**
+```yaml
+check_runner_cost:
+  name: Check Runner Cost
+  uses: ./.github/workflows/check_runner_cost.yml
+  secrets: inherit
+```
+
+**Detection Logic:**
+- Scans all workflows for GitHub-hosted runner patterns
+- Excludes false positives (comments, echo statements)
+- Reports affected workflows with line numbers
+- **Fails with exit code 1 if any GitHub-hosted runners found**
+
+**Self-Hosted Runner Options:**
+```yaml
+# Option 1: Runner group (preferred)
+runs-on:
+  group: CICD
+
+# Option 2: Hardware runner group
+runs-on:
+  group: CICD_HW
+
+# Option 3: Named runner
+runs-on: EngIT
+```
+
+**Cost Check Behavior:**
+- ✅ **Success:** All self-hosted → Monthly cost $0 → Job passes
+- ❌ **Failure:** GitHub-hosted found → Incurs cost → **Job fails, workflow fails**
+
+**Report Contents:**
+- Runner usage analysis (workflows using GitHub-hosted)
+- Runner type distribution (self-hosted vs GitHub-hosted counts)
+- Self-hosted runner group breakdown (CICD, CICD_HW, EngIT)
+- Cost impact (current status, estimated monthly cost)
+- Artifact: `runner-cost-report-<run_id>.md` (90-day retention)
+
+**Best Practices:**
+- Always use self-hosted runners in new workflows
+- Add cost check to critical workflows (PR, daily, release)
+- Fix cost issues immediately when detected
+- Document legitimate exceptions (if any)
+- Review weekly cost reports for trends
+
+**Related Files:**
+- `.github/workflows/check_runner_cost.yml` - Reusable cost check workflow
+- `.github/workflows/RUNNER_COST_MONITORING.md` - Complete documentation
+- `.github/workflows/workflow_cost_monitor.yml` - Weekly monitoring
+
 ## Workflow Patterns
 
 ### Pull Request Validation

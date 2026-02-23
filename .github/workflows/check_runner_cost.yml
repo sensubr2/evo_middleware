@@ -1,0 +1,177 @@
+name: Check Runner Cost
+
+# Reusable workflow to check for GitHub-hosted runner usage
+# This workflow scans all workflow files for GitHub-hosted runners (ubuntu-latest, macos-latest, windows-latest)
+# and fails if any are found to prevent unexpected costs.
+
+on:
+  workflow_call:
+    outputs:
+      has_github_hosted:
+        description: 'Whether GitHub-hosted runners were found'
+        value: ${{ jobs.check_runner_usage.outputs.has_github_hosted }}
+      cost_status:
+        description: 'Cost status: pass (no cost) or fail (has cost)'
+        value: ${{ jobs.check_runner_usage.outputs.cost_status }}
+
+permissions:
+  contents: read
+
+jobs:
+  check_runner_usage:
+    name: Check Runner Cost
+    runs-on:
+      group: CICD
+    timeout-minutes: 5
+    outputs:
+      has_github_hosted: ${{ steps.scan.outputs.has_github_hosted }}
+      cost_status: ${{ steps.scan.outputs.cost_status }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Scan workflows for GitHub-hosted runners
+        id: scan
+        run: |
+          echo "🔍 Scanning for GitHub-hosted runners..."
+          
+          # Create output file
+          REPORT_FILE="/tmp/runner_usage_report.md"
+          echo "# GitHub Actions Runner Usage Report" > "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          echo "**Generated:** $(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> "$REPORT_FILE"
+          echo "**Workflow:** ${{ github.workflow }}" >> "$REPORT_FILE"
+          echo "**Run:** ${{ github.run_number }}" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          # Find workflows using GitHub-hosted runners
+          GITHUB_HOSTED_FOUND=false
+          GITHUB_HOSTED_WORKFLOWS=""
+          
+          echo "## Runner Usage Analysis" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          # Search for ubuntu-latest, macos-latest, windows-latest
+          # Exclude false positives: lines with echo, comments, or string literals
+          for pattern in "ubuntu-latest" "ubuntu-" "macos-latest" "macos-" "windows-latest" "windows-"; do
+            files=$(grep -l "runs-on.*$pattern" .github/workflows/*.yml 2>/dev/null | while read file; do
+              # Check if any non-comment, non-echo line contains the pattern
+              if grep "runs-on.*$pattern" "$file" | grep -v "echo\|#.*runs-on\|\`" | grep -q .; then
+                echo "$file"
+              fi
+            done || true)
+            if [ -n "$files" ]; then
+              GITHUB_HOSTED_FOUND=true
+              for file in $files; do
+                filename=$(basename "$file")
+                if ! echo "$GITHUB_HOSTED_WORKFLOWS" | grep -q "$filename"; then
+                  GITHUB_HOSTED_WORKFLOWS="$GITHUB_HOSTED_WORKFLOWS$filename "
+                fi
+              done
+            fi
+          done
+          
+          if [ "$GITHUB_HOSTED_FOUND" = true ]; then
+            echo "### ⚠️ GitHub-Hosted Runners Found (COSTS MONEY)" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            echo "The following workflows use GitHub-hosted runners that incur costs:" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            
+            for workflow in $GITHUB_HOSTED_WORKFLOWS; do
+              echo "- **$workflow**" >> "$REPORT_FILE"
+              # Show which runners are used
+              grep -n "runs-on.*\(ubuntu\|macos\|windows\)" ".github/workflows/$workflow" | grep -v "echo\|#.*runs-on\|\`" | head -5 >> "$REPORT_FILE" || true
+              echo "" >> "$REPORT_FILE"
+            done
+            
+            echo "" >> "$REPORT_FILE"
+            echo "**Action Required:** These workflows should be migrated to self-hosted runners to avoid costs." >> "$REPORT_FILE"
+            echo "- Change \`runs-on: ubuntu-latest\` to \`runs-on: { group: CICD }\` or \`runs-on: EngIT\`" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            
+            echo "has_github_hosted=true" >> $GITHUB_OUTPUT
+            echo "cost_status=fail" >> $GITHUB_OUTPUT
+          else
+            echo "### ✅ No GitHub-Hosted Runners Detected" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            echo "All workflows are using self-hosted runners. Current cost: **\$0/month**" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            
+            echo "has_github_hosted=false" >> $GITHUB_OUTPUT
+            echo "cost_status=pass" >> $GITHUB_OUTPUT
+          fi
+          
+          # Count workflows by runner type
+          echo "### Runner Type Distribution" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          TOTAL_WORKFLOWS=$(ls -1 .github/workflows/*.yml 2>/dev/null | wc -l)
+          SELF_HOSTED_COUNT=$(grep -l "group:\|runs-on.*EngIT" .github/workflows/*.yml 2>/dev/null | wc -l)
+          GITHUB_HOSTED_COUNT=$(echo "$GITHUB_HOSTED_WORKFLOWS" | wc -w)
+          
+          echo "- **Total Workflows:** $TOTAL_WORKFLOWS" >> "$REPORT_FILE"
+          echo "- **Self-Hosted Runners:** $SELF_HOSTED_COUNT (FREE ✓)" >> "$REPORT_FILE"
+          echo "- **GitHub-Hosted Runners:** $GITHUB_HOSTED_COUNT (COSTS MONEY ⚠️)" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          # List self-hosted runner groups
+          echo "### Self-Hosted Runner Groups" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          CICD_COUNT=$(grep -l "group: CICD" .github/workflows/*.yml 2>/dev/null | wc -l)
+          CICD_HW_COUNT=$(grep -l "group: CICD_HW" .github/workflows/*.yml 2>/dev/null | wc -l)
+          ENGIT_COUNT=$(grep -l "runs-on: EngIT" .github/workflows/*.yml 2>/dev/null | wc -l)
+          
+          echo "- **CICD group:** $CICD_COUNT workflows" >> "$REPORT_FILE"
+          echo "- **CICD_HW group:** $CICD_HW_COUNT workflows" >> "$REPORT_FILE"
+          echo "- **EngIT runner:** $ENGIT_COUNT workflows" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          # Add cost estimate
+          echo "## Cost Impact" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          
+          if [ "$GITHUB_HOSTED_FOUND" = true ]; then
+            echo "❌ **CURRENT STATUS: INCURRING COSTS**" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            echo "- Estimated cost: \$5-20/month per workflow" >> "$REPORT_FILE"
+            echo "- Total workflows with cost: $GITHUB_HOSTED_COUNT" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            echo "**Recommendation:** Migrate all workflows to self-hosted runners to eliminate costs." >> "$REPORT_FILE"
+          else
+            echo "✅ **CURRENT STATUS: ZERO COST**" >> "$REPORT_FILE"
+            echo "" >> "$REPORT_FILE"
+            echo "All workflows use self-hosted runners. Monthly cost: **\$0**" >> "$REPORT_FILE"
+          fi
+          
+          # Save report
+          cat "$REPORT_FILE" > runner_usage_report.md
+          cat "$REPORT_FILE"
+      
+      - name: Display report in job summary
+        if: always()
+        run: |
+          if [ -f runner_usage_report.md ]; then
+            cat runner_usage_report.md >> $GITHUB_STEP_SUMMARY
+          fi
+      
+      - name: Upload cost report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-cost-report-${{ github.run_id }}
+          path: runner_usage_report.md
+          retention-days: 90
+      
+      - name: Fail if GitHub-hosted runners found
+        if: steps.scan.outputs.has_github_hosted == 'true'
+        run: |
+          echo "::error::❌ GitHub-hosted runners detected in workflows!"
+          echo "::error::This workflow incurs costs. Please use self-hosted runners instead."
+          echo "::error::See the runner cost report artifact for details."
+          echo ""
+          echo "To fix: Change 'runs-on: ubuntu-latest' to 'runs-on: { group: CICD }' or 'runs-on: EngIT'"
+          exit 1

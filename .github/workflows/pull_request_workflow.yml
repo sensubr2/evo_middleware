@@ -188,6 +188,11 @@ jobs:
       is_draft: ${{ github.event.pull_request.draft }}
     secrets: inherit
 
+  check_runner_cost:
+    name: Check Runner Cost
+    uses: ./.github/workflows/check_runner_cost.yml
+    secrets: inherit
+
   l1_test:
     name: L1_Test
     needs: [detect_changes]

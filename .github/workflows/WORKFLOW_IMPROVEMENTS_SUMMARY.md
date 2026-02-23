@@ -341,6 +341,161 @@ This ensures workflows run successfully without version availability errors.
 
 ---
 
+## Latest Update: GitHub Actions Runner Cost Monitoring Integration (2026-02-23)
+
+### Issue: Add cost monitoring to PR and Daily workflows
+
+**Problem:** Need to track GitHub Actions runner usage to prevent unexpected costs and ensure all workflows use self-hosted runners. Requirement from management to have cost consciousness in all workflows.
+
+**Root Cause:** While we have a standalone `workflow_cost_monitor.yml` that runs weekly, we need real-time cost checking in:
+1. Pull Request workflow - to catch cost issues before merge
+2. Daily workflow - to monitor production workflow costs
+
+### Changes Applied
+
+#### 1. Created Reusable Cost Check Workflow
+
+**File:** `.github/workflows/check_runner_cost.yml`
+
+**Features:**
+- Reusable workflow that can be called from any workflow
+- Scans all workflow files for GitHub-hosted runners (ubuntu-latest, macos-latest, windows-latest)
+- Generates detailed cost report with:
+  - List of workflows using GitHub-hosted runners
+  - Runner type distribution (self-hosted vs GitHub-hosted)
+  - Cost impact analysis
+- **Fails the job if GitHub-hosted runners are found**
+- Uploads cost report as artifact (90-day retention)
+- Displays report in GitHub Step Summary
+
+**Key Logic:**
+```yaml
+on:
+  workflow_call:
+    outputs:
+      has_github_hosted: 'true' if GitHub-hosted runners found
+      cost_status: 'pass' or 'fail'
+
+jobs:
+  check_runner_usage:
+    - Scans workflows with grep patterns
+    - Excludes false positives (comments, echo statements)
+    - Generates markdown report
+    - Fails if has_github_hosted == 'true'
+```
+
+#### 2. Integrated Cost Check into PR Workflow
+
+**File:** `.github/workflows/pull_request_workflow.yml`
+
+**Added job:**
+```yaml
+check_runner_cost:
+  name: Check Runner Cost
+  uses: ./.github/workflows/check_runner_cost.yml
+  secrets: inherit
+```
+
+**Position:** After `pr_checks` job (early in workflow)
+**Behavior:** 
+- Runs on all PRs
+- Fails PR if GitHub-hosted runners detected
+- Forces developers to use self-hosted runners
+- Provides clear error message with fix instructions
+
+#### 3. Integrated Cost Check into Daily Workflow
+
+**File:** `.github/workflows/agent_release_tag_report.yml`
+
+**Added job:**
+```yaml
+check_runner_cost:
+  name: Check Runner Cost
+  needs: [release_tag_report]
+  uses: ./.github/workflows/check_runner_cost.yml
+  if: always() && needs.release_tag_report.result != 'cancelled'
+  secrets: inherit
+```
+
+**Position:** After `release_tag_report` job (end of workflow)
+**Behavior:**
+- Runs after all other jobs complete (uses `always()`)
+- Fails daily workflow if cost issues detected
+- Alerts team to cost problems in production workflows
+- Doesn't block the report generation
+
+### Best Practices / Standards
+
+#### Cost Monitoring Strategy
+
+1. **Three-Layer Approach:**
+   - **PR-time:** Catch cost issues before merge (`pull_request_workflow.yml`)
+   - **Daily:** Monitor production workflows (`agent_release_tag_report.yml`)
+   - **Weekly:** Deep analysis and reporting (`workflow_cost_monitor.yml`)
+
+2. **Fail Fast on Cost Issues:**
+   - PR workflow fails immediately if GitHub-hosted runners detected
+   - Forces remediation before merge
+   - Prevents cost issues from reaching production
+
+3. **Self-Hosted Runner Usage:**
+   - Preferred: `runs-on: { group: CICD }` or `runs-on: { group: CICD_HW }`
+   - Alternative: `runs-on: EngIT`
+   - **Never** use: `ubuntu-latest`, `macos-latest`, `windows-latest`
+
+4. **Cost Report Artifacts:**
+   - 90-day retention for cost reports
+   - Available for audit and trend analysis
+   - Includes detailed runner usage breakdown
+
+#### When to Exclude Cost Checks
+
+Cost checks should **not** be excluded. However, if a workflow legitimately needs GitHub-hosted runners:
+1. Document the business justification
+2. Get approval from cost owner
+3. Update the detection logic to allow specific exceptions
+4. Add cost tracking to monitor usage
+
+#### Workflow Integration Pattern
+
+For any new workflow that should have cost checking:
+
+```yaml
+jobs:
+  # ... other jobs ...
+  
+  check_runner_cost:
+    name: Check Runner Cost
+    needs: [previous_jobs]  # Optional: make it depend on key jobs
+    uses: ./.github/workflows/check_runner_cost.yml
+    if: always()  # Run even if other jobs fail
+    secrets: inherit
+```
+
+### Benefits
+
+1. **Cost Prevention:** Catch GitHub-hosted runner usage before it incurs costs
+2. **Automated Enforcement:** No manual review needed - workflow fails automatically
+3. **Clear Feedback:** Developers get immediate actionable error messages
+4. **Audit Trail:** Cost reports preserved for 90 days
+5. **Zero Cost Target:** Reinforces goal of 100% self-hosted runner usage
+
+### Testing
+
+All workflows validated successfully:
+```bash
+python3 .github/scripts/validate_workflows.py --file .github/workflows/check_runner_cost.yml
+python3 .github/scripts/validate_workflows.py --file .github/workflows/pull_request_workflow.yml
+python3 .github/scripts/validate_workflows.py --file .github/workflows/agent_release_tag_report.yml
+```
+
+### Related Files
+
+- `.github/workflows/check_runner_cost.yml` - New reusable cost check workflow
+- `.github/workflows/pull_request_workflow.yml` - Added cost check job
+- `.github/workflows/agent_release_tag_report.yml` - Added cost check job
+- `.github/workflows/workflow_cost_monitor.yml` - Existing weekly cost monitor
+- `.github/workflows/WORKFLOW_IMPROVEMENTS_SUMMARY.md` - This document
 ## Latest Update: GitHub-Hosted Runner Migration (2026-02-23)
 
 ### Issue: Cost Concerns from GitHub-Hosted Runners
