@@ -121,20 +121,30 @@ The script searches for agent keywords in:
 - Percentage of total PRs
 - Percentage of agent-assisted PRs
 
-### 3. PRs by Agent Type
-- Combined table showing all agent-assisted PRs
-- Agent Type column for easy identification
-- PR number, title, author, link
-- Up to 100 PRs shown total (increased from 50 per type)
-- Sorted by PR number (descending)
+### 3. User Metrics (NEW)
+User-focused metrics grouped by contributor:
+- Total PRs merged per user
+- Agent-assisted vs self-merged PRs
+- List of agents used by each user
+- Premium requests per user
+- Token usage per user
+- Sorted by highest token usage (descending)
 
-### 4. All Agent-Assisted PRs (Grouped by Agent Type)
-- PRs grouped by agent type with dedicated sub-sections
-- Agent type groups sorted by PR count (highest usage first)
-- Each group header shows agent name and count (e.g., "code-writer-agent (15 PRs)")
-- Within each group, PRs sorted by premium requests and tokens
-- PRs using multiple agents appear in each relevant group
-- Up to 100 PR entries displayed across all groups
+### 4. All Agent-Assisted PRs (with Extended Metrics)
+Enhanced table with comprehensive PR details:
+- Agent combination used (grouped by agent type combinations)
+- Clickable PR number with direct link (no separate Link column)
+- PR title
+- LLM model used (Claude Sonnet 3.5, GPT-4, etc.)
+- PR Dates in combined format (Created → Merged)
+- Days to merge
+- Conversation count
+- Premium requests
+- Token usage
+- PR assignees
+- Contributors
+- Sorted by premium requests (descending), then tokens (descending)
+- Up to 100 PR entries displayed
 
 ### 5. Visualizations
 - **Pie Chart**: Agent vs Non-Agent distribution
@@ -328,6 +338,19 @@ For issues or questions:
 4. Contact workflow team or create repository issue
 
 ## Change Log
+
+### 2026-02-23 - Enhanced User Metrics and Table Improvements
+- **NEW: User Metrics Table**: Added dedicated section showing metrics grouped by user
+  - Tracks total PRs merged, agent-assisted vs self-merged PRs per user
+  - Shows which agents each user has used
+  - Displays premium requests and token usage per user
+  - Sorted by highest token usage for power user identification
+- **Enhanced PR Table**: Improved "All Agent-Assisted PRs" table
+  - PR number now clickable (link embedded directly in PR # column)
+  - Removed separate "Link" column for cleaner layout
+  - Merged "Created" and "Merged" into single "PR Dates" column (format: YYYY-MM-DD → YYYY-MM-DD)
+- **Removed Duplicate Section**: Removed "PRs by Agent Type" section (redundant with "All Agent-Assisted PRs")
+- **Benefits**: Better user-level insights, cleaner table design, reduced duplication
 
 ### 2026-02-23 - Agent Type Grouping with PR Count Sorting
 - **NEW: Grouped Display**: "All Agent-Assisted PRs" section now groups PRs by agent type

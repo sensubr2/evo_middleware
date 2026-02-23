@@ -72,25 +72,29 @@ Generated reports include:
 - Percentage of total PRs
 - Percentage of agent-assisted PRs
 
-#### PRs by Agent Type
-- Combined table showing all agent-assisted PRs
-- Agent Type column for easy filtering
-- PR numbers, titles, and authors
-- Direct links to PRs
-- Sorted by PR number (descending)
+#### User Metrics (NEW)
+User-focused metrics grouped by contributor:
+- Total PRs merged per user
+- Agent-assisted PRs count
+- Self-merged PRs count
+- List of agents used by each user
+- Premium requests per user
+- Token usage per user
+- **Sorted by**: Highest token usage (descending)
 
-#### Extended PR Metrics (NEW)
-All agent-assisted PRs with:
-- PR number and title
-- Agents used (full agent names like agent-code-writer, agent-workflow)
+#### All Agent-Assisted PRs (with Extended Metrics)
+Enhanced table with all agent-assisted PRs:
+- Agent combination used (grouped by agent type combinations)
+- Clickable PR number with direct link
+- PR title
 - LLM model used (detected from PR comments/body)
-- Created and merged dates
+- PR Dates (combined Created → Merged format)
 - Days to merge
 - Conversation count
 - Premium requests (estimated from agent interactions)
 - Token usage
-- PR author
-- Direct link
+- PR assignees
+- Contributors
 - **Sorted by**: Premium requests (descending), then tokens (descending)
 
 ### 5. Visualizations
@@ -344,6 +348,19 @@ For issues or questions:
 4. Create an issue in the repository
 
 ## Changelog
+
+### 2026-02-23 - Enhanced User Metrics and Table Improvements
+- **NEW: User Metrics Table**: Added dedicated table showing metrics grouped by user
+  - Tracks total PRs merged, agent-assisted vs self-merged PRs per user
+  - Shows which agents each user has used
+  - Displays premium requests and token usage per user
+  - Sorted by highest token usage for easy identification of power users
+- **Enhanced PR Table**: "All Agent-Assisted PRs" table improvements
+  - PR number now clickable (includes link directly in PR # column)
+  - Removed separate "Link" column for cleaner table
+  - Merged "Created" and "Merged" columns into single "PR Dates" column (format: YYYY-MM-DD → YYYY-MM-DD)
+- **Removed Duplicate Section**: Removed "PRs by Agent Type" section as it was redundant with "All Agent-Assisted PRs"
+- **Benefits**: Better user-level insights, cleaner table layout, reduced redundancy
 
 ### 2026-02-23 - Grouped Agent View with PR Count Sorting
 - **NEW: Agent Type Grouping**: "All Agent-Assisted PRs" section now groups PRs by agent type with dedicated sub-sections

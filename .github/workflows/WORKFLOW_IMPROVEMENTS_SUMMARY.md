@@ -676,3 +676,173 @@ else:
 **Prepared by:** Workflow Agent  
 **Date:** 2026-02-23  
 **Version:** 1.4
+
+---
+
+## Latest Update: Enhanced User Metrics and Table Improvements (2026-02-23)
+
+### Issue: Need User-Level Insights and Cleaner Table Design
+
+**Problem:** The agent tracking report needed:
+1. User-level metrics to identify power users and track individual agent adoption
+2. Cleaner table design with clickable PR numbers
+3. More compact date display
+4. Removal of redundant "PRs by Agent Type" section
+
+**Root Cause:** 
+- No user-grouped metrics existed in the report
+- Separate columns for PR link, Created, and Merged dates consumed excessive horizontal space
+- "PRs by Agent Type" section duplicated information already in "All Agent-Assisted PRs"
+
+### Changes Applied
+
+**File Modified:** `.github/scripts/agent_usage_analysis.py`
+
+#### 1. Removed Duplicate "PRs by Agent Type" Section (Lines 526-568)
+Eliminated the entire section that displayed PRs grouped by agent type with separate tables, as this information is redundant with the "All Agent-Assisted PRs" table.
+
+#### 2. Added New "User Metrics" Table (Lines 527-573)
+
+**Logic:**
+```python
+# Calculate user metrics from all PRs
+user_metrics = defaultdict(lambda: {
+    'total_prs': 0,
+    'agent_assisted': 0,
+    'self_merged': 0,
+    'agents_used': set(),
+    'premium_requests': 0,
+    'tokens_used': 0
+})
+
+# Process all PRs to collect user metrics
+for pr in results['all_prs']:
+    user = pr['user']
+    user_metrics[user]['total_prs'] += 1
+    user_metrics[user]['premium_requests'] += pr.get('premium_requests', 0)
+    user_metrics[user]['tokens_used'] += pr.get('tokens_used', 0)
+    
+    if pr['agents_used']:
+        user_metrics[user]['agent_assisted'] += 1
+        for agent in pr['agents_used']:
+            user_metrics[user]['agents_used'].add(agent)
+    else:
+        user_metrics[user]['self_merged'] += 1
+
+# Sort users by premium tokens used (descending)
+sorted_users = sorted(
+    user_metrics.items(),
+    key=lambda x: (x[1]['tokens_used'], x[1]['premium_requests']),
+    reverse=True
+)
+```
+
+**Table Format:**
+```markdown
+| User | Total PRs Merged | Agent-Assisted PRs | Self-Merged PRs | Agents Used | Premium Requests | Tokens Used |
+|------|------------------|--------------------|--------------------|-------------|------------------|-------------|
+| @developer2 | 2 | 1 | 1 | workflow | 5 | 2,100 |
+| @latrami | 3 | 2 | 1 | coding, workflow | 5 | 1,500 |
+```
+
+#### 3. Enhanced "All Agent-Assisted PRs" Table (Lines 587-641)
+
+**Changes:**
+- Made PR # clickable: `pr_link = f"[#{pr['number']}]({pr['url']})"`
+- Combined Created and Merged dates: `pr_dates = f"{created_date} → {merged_date}"`
+- Removed separate "Link" column
+- Updated table header from 13 to 11 columns
+
+**Before:**
+```markdown
+| Agent Combination | PR # | Title | LLM Used | Created | Merged | Days | Conv | Premium Requests | Tokens | PR Assign | Contributors | Link |
+```
+
+**After:**
+```markdown
+| Agent Combination | PR # | Title | LLM Used | PR Dates | Days | Conv | Premium Requests | Tokens | PR Assign | Contributors |
+```
+
+#### 4. Updated Documentation Files
+
+**Files Modified:**
+- `.github/README_AGENT_USAGE_TRACKING.md` - Updated report structure and changelog
+- `.github/AGENT_USAGE_TRACKING_IMPLEMENTATION.md` - Updated sections and changelog
+
+### Best Practices / Standards
+
+**User Metrics Pattern:**
+- Group metrics by user (PR author/creator)
+- Aggregate all PR activity per user
+- Track both agent-assisted and manual PRs
+- Sort by resource usage (tokens) to identify power users
+- Show set of unique agents used by each user
+
+**Table Consolidation:**
+- Embed links in relevant columns (PR # with link)
+- Combine related date fields (Created → Merged)
+- Remove duplicate columns (separate Link column)
+- Maintain readability while reducing width
+
+**Report Structure:**
+1. Summary Statistics
+2. Conversation & Token Metrics
+3. Agent Type Distribution
+4. **User Metrics** (NEW)
+5. All Agent-Assisted PRs (Enhanced)
+
+### Testing
+
+Test script validated the logic:
+```python
+User Metrics Table:
+| User | Total PRs Merged | Agent-Assisted PRs | Self-Merged PRs | Agents Used | Premium Requests | Tokens Used |
+| @developer2 | 2 | 1 | 1 | workflow | 5 | 2,100 |
+| @latrami | 3 | 2 | 1 | coding, workflow | 5 | 1,500 |
+
+PR Dates Format: 2024-01-01 → 2024-01-02
+PR Link Format: [#1](https://github.com/test/repo/pull/1)
+✅ All tests passed!
+```
+
+### Benefits
+
+1. **User-Level Insights:** 
+   - Track individual agent adoption patterns
+   - Identify power users by token usage
+   - See which agents each user prefers
+   - Compare agent-assisted vs manual workflow per user
+
+2. **Cleaner Table Design:**
+   - Clickable PR numbers reduce visual clutter
+   - Combined date column saves horizontal space
+   - Removed redundant Link column
+   - More scannable and readable layout
+
+3. **Reduced Redundancy:**
+   - Eliminated duplicate "PRs by Agent Type" section
+   - Single source of truth for PR listings
+   - Easier to maintain
+
+4. **Better Reporting:**
+   - Management can track user engagement with agents
+   - Teams can identify users who might need agent training
+   - Resource usage (tokens) is clearly attributable to users
+
+### Impact
+
+**Workflows Affected:**
+- `agent_usage_tracking.yml` - Main workflow that generates agent usage reports
+- All scheduled and manual runs will show the new User Metrics table and improved All Agent-Assisted PRs table
+
+**Report Improvements:**
+- NEW: User Metrics section for user-level insights
+- Enhanced: Cleaner, more compact PR table
+- Removed: Redundant "PRs by Agent Type" section
+- Better: Overall report readability and usability
+
+---
+
+**Prepared by:** Workflow Agent  
+**Date:** 2026-02-23  
+**Version:** 1.5
