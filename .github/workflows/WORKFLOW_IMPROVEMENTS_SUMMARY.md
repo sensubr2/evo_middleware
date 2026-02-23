@@ -565,3 +565,114 @@ runs-on:
 **Prepared by:** Workflow Agent
 **Date:** 2024-12-31 | **Updated:** 2026-02-23
 **Version:** 1.3
+
+---
+
+## Latest Update: Agent Tracking Table Enhancement (2026-02-23)
+
+### Issue: PRs by Agent Type Table Lacks Grouping and Assignee Information
+
+**Problem:** The agent tracking report's "PRs by Agent Type" table showed all PRs in a single flat table without clear grouping, making it difficult to see:
+- How many PRs used each agent type
+- Who initiated the agent request for PR creation (assignee)
+
+**Root Cause:** The table generation in `agent_usage_analysis.py` collected all PRs and displayed them in a single table sorted by PR number, without grouping by agent type or showing assignee information.
+
+### Changes Applied
+
+**File Modified:** `.github/scripts/agent_usage_analysis.py`
+
+#### 1. Added PR Assignee Extraction (Lines 378-383)
+```python
+# Extract assignee (first assignee or PR creator if no assignee)
+assignees = pr.get('assignees', [])
+if assignees and len(assignees) > 0:
+    pr_assignee = assignees[0].get('login', pr_user)
+else:
+    pr_assignee = pr_user
+```
+- Extracts the first assignee from PR's `assignees` field
+- Falls back to PR creator if no assignee is set
+- Added to `pr_info` dictionary (line 410)
+
+#### 2. Restructured Table Generation (Lines 486-525)
+
+**Before:**
+- Single table with all PRs mixed together
+- Columns: Agent Type | PR # | Title | Merged By | Link
+- Hard to identify which PRs belong to which agent type
+
+**After:**
+- Grouped by agent type with subsections
+- Section header: `### {Agent Type} Agent ({Count} PRs)`
+- New columns: Agent Type | Count | PR # | Title | Merged By | **PR Assign** | Link
+- Count shows only in first row per agent type for clean presentation
+- Agent type name shows only in first row per group
+
+**Table Format Example:**
+```markdown
+### Coding Agent (15 PRs)
+
+| Agent Type | Count | PR # | Title | Merged By | PR Assign | Link |
+|------------|-------|------|-------|-----------|-----------|------|
+| Coding     | 15    | #123 | Fix... | @user1    | @user2    | Link |
+|            |       | #122 | Add... | @user3    | @user3    | Link |
+...
+```
+
+#### 3. Improved Presentation
+- PRs within each agent type sorted by PR number (descending)
+- Limit of 100 PRs per agent type (prevents excessive output)
+- Clear visual separation between agent types
+- Count display makes it easy to see agent usage distribution
+
+### Best Practices / Standards
+
+**Table Grouping Pattern:**
+- Group related data with subsection headers
+- Show aggregates (count) in section header
+- Display count column for first row only (cleaner presentation)
+- Maintain consistent column alignment
+
+**PR Assignee Handling:**
+- Use first assignee from `assignees` array
+- Fallback to PR creator if no explicit assignee
+- Always provide a value (never null/empty)
+
+**Output Formatting:**
+- Escape special characters (`|` → `\\|`) in markdown tables
+- Truncate long titles (50 chars) for readability
+- Use subsections for logical grouping
+- Add overflow indicators ("...and N more PRs")
+
+### Benefits
+
+1. **Better Organization:** PRs grouped by agent type for easier analysis
+2. **Count Visibility:** Immediate visibility of PRs per agent type
+3. **Assignee Tracking:** New "PR Assign" column shows who initiated the agent request
+4. **Cleaner Presentation:** Count/agent type only in first row reduces visual clutter
+5. **Scalability:** 100 PR limit per agent type prevents overwhelming output
+
+### Testing
+
+- ✅ Syntax validation passed (`python3 -m py_compile`)
+- ✅ Script structure validated
+- ⏳ Full workflow execution pending (requires GitHub workflow run)
+
+### Impact
+
+**Workflows Affected:**
+- `agent_usage_tracking.yml` - Main workflow that generates agent usage reports
+- All scheduled and manual runs will now show the improved table format
+
+**Report Improvements:**
+- Easier to identify most-used agent types
+- Better understanding of who requests agent assistance
+- Cleaner, more scannable table format
+- Maintains backward compatibility (same data, better presentation)
+
+---
+
+**Prepared by:** Workflow Agent  
+**Date:** 2026-02-23  
+**Version:** 1.4

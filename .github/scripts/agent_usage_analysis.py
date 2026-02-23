@@ -375,6 +375,13 @@ class AgentUsageAnalyzer:
             merged_at = pr.get('merged_at', pr.get('closed_at', ''))
             created_at = pr.get('created_at', '')
             
+            # Extract assignee (first assignee or PR creator if no assignee)
+            assignees = pr.get('assignees', [])
+            if assignees and len(assignees) > 0:
+                pr_assignee = assignees[0].get('login', pr_user)
+            else:
+                pr_assignee = pr_user
+            
             # Calculate days to merge
             days_to_merge = self.calculate_days_to_merge(created_at, merged_at)
             total_days_to_merge += days_to_merge
@@ -400,6 +407,7 @@ class AgentUsageAnalyzer:
                 'title': pr_title,
                 'url': pr_url,
                 'user': pr_user,
+                'assignee': pr_assignee,
                 'created_at': created_at,
                 'merged_at': merged_at,
                 'days_to_merge': days_to_merge,
@@ -475,43 +483,44 @@ class AgentUsageAnalyzer:
             pct_agent = (count / agent_prs * 100) if agent_prs > 0 else 0
             report.append(f"| {agent_type.title()} | {count} | {pct_total:.1f}% | {pct_agent:.1f}% |")
         
-        # PRs by Agent Type - Combined Table
+        # PRs by Agent Type - Grouped Table with Count
         report.append("\n## PRs by Agent Type\n")
         
-        # Collect all PRs with their agent types
-        all_agent_prs = []
+        # Group PRs by agent type
+        grouped_prs = {}
         for agent_type in ['coding', 'workflow', 'review', 'analyser', 'design', 'test', 'creator', 'build']:
             prs = results['prs_by_agent_type'].get(agent_type, [])
-            for pr in prs:
-                all_agent_prs.append({
-                    'pr': pr,
-                    'agent_type': agent_type
-                })
+            if prs:
+                grouped_prs[agent_type] = sorted(prs, key=lambda x: x['number'], reverse=True)
         
-        if all_agent_prs:
-            # Sort by PR number (descending)
-            all_agent_prs.sort(key=lambda x: x['pr']['number'], reverse=True)
+        if grouped_prs:
+            max_prs_per_agent = 100  # Limit PRs displayed per agent type
             
-            report.append("| Agent Type | PR # | Title | Merged By | Link |")
-            report.append("|------------|------|-------|-----------|------|")
-            
-            # Display all PRs in a single table
-            display_count = 0
-            max_display = 100  # Limit to 100 PRs total
-            
-            for item in all_agent_prs:
-                if display_count >= max_display:
-                    break
+            for agent_type in ['coding', 'workflow', 'review', 'analyser', 'design', 'test', 'creator', 'build']:
+                prs = grouped_prs.get(agent_type, [])
+                if not prs:
+                    continue
+                
+                # Section header with agent type and count
+                report.append(f"\n### {agent_type.title()} Agent ({len(prs)} PRs)\n")
+                
+                # Table header with new columns: Count after Agent Type, PR Assign after Merged By
+                report.append("| Agent Type | Count | PR # | Title | Merged By | PR Assign | Link |")
+                report.append("|------------|-------|------|-------|-----------|-----------|------|")
+                
+                # Display PRs for this agent type
+                for idx, pr in enumerate(prs[:max_prs_per_agent]):
+                    title = pr['title'][:50] + "..." if len(pr['title']) > 50 else pr['title']
+                    title = title.replace('|', '\\|')  # Escape pipes in markdown
                     
-                pr = item['pr']
-                agent_type = item['agent_type']
-                title = pr['title'][:50] + "..." if len(pr['title']) > 50 else pr['title']
-                title = title.replace('|', '\\|')  # Escape pipes in markdown
-                report.append(f"| {agent_type.title()} | #{pr['number']} | {title} | @{pr['user']} | [Link]({pr['url']}) |")
-                display_count += 1
-            
-            if len(all_agent_prs) > max_display:
-                report.append(f"\n*... and {len(all_agent_prs) - max_display} more PRs*\n")
+                    # Show count only in first row for this agent type
+                    count_display = len(prs) if idx == 0 else ""
+                    agent_display = agent_type.title() if idx == 0 else ""
+                    
+                    report.append(f"| {agent_display} | {count_display} | #{pr['number']} | {title} | @{pr['user']} | @{pr['assignee']} | [Link]({pr['url']}) |")
+                
+                if len(prs) > max_prs_per_agent:
+                    report.append(f"\n*... and {len(prs) - max_prs_per_agent} more {agent_type.title()} PRs*\n")
         else:
             report.append("\n*No agent-assisted PRs found in this period.*\n")
         
