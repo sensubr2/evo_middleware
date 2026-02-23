@@ -15,7 +15,7 @@ on:
 jobs:
   placeholder:
     name: L4 Astro Placeholder
-    runs-on: ubuntu-latest
+    runs-on: EngIT
     steps:
       - name: Placeholder step
         run: echo "L4 Astro jobs are currently disabled. All jobs are commented out."

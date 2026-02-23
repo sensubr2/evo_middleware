@@ -335,12 +335,78 @@ python3 .github/scripts/validate_workflows.py --file .github/workflows/agent_usa
 **Always match Python version to runner capabilities**:
 - CICD runner group → Use Python 3.9
 - EngIT runner → Can use Python 3.9 or 3.12
-- GitHub-hosted runners → Use any modern Python version (3.9+)
+- GitHub-hosted runners → **NEVER USE** (forbidden due to costs)
 
 This ensures workflows run successfully without version availability errors.
 
 ---
 
+## Latest Update: GitHub-Hosted Runner Migration (2026-02-23)
+
+### Issue: Cost Concerns from GitHub-Hosted Runners
+
+**Problem:** Three workflows were using GitHub-hosted runners (`ubuntu-latest`), which incur significant costs:
+- L4_astro.yml (line 18)
+- L4_bein.yml (line 18)  
+- workflow_yaml_validation.yml (line 21)
+
+**Root Cause:** Placeholder jobs and validation jobs were using default GitHub-hosted runners instead of self-hosted alternatives.
+
+### Changes Applied
+
+#### Workflow File Updates
+1. **L4_astro.yml**: Changed `runs-on: ubuntu-latest` → `runs-on: EngIT`
+2. **L4_bein.yml**: Changed `runs-on: ubuntu-latest` → `runs-on: EngIT`
+3. **workflow_yaml_validation.yml**: Changed `runs-on: ubuntu-latest` → `runs-on: EngIT`
+
+All three workflows now use the `EngIT` self-hosted runner, appropriate for:
+- Simple placeholder jobs (L4 workflows with commented-out jobs)
+- Python validation scripts (workflow YAML validation)
+
+#### Workflow Agent Instructions Update
+
+Added **MANDATORY RULE** section in `/home/runner/work/evo_middleware/evo_middleware/.github/agents/workflow-agent.md`:
+
+**Key Points:**
+- ⚠️ GitHub-hosted runners (ubuntu-latest, windows-latest, macos-latest) are **FORBIDDEN**
+- ✅ Use `EngIT` for simple jobs (validation, analysis, placeholders)
+- ✅ Use `group: CICD` for complex build/test jobs
+- 🔍 `workflow_cost_monitor.yml` automatically detects violations
+
+**All code examples updated** to demonstrate self-hosted runner usage:
+- Workflow structure template
+- Matrix strategy example
+- Placeholder job example  
+- PR validation pattern
+- Scheduled analysis pattern
+- Deployment workflow pattern
+
+### Best Practices / Standards
+
+**Runner Selection Guidelines:**
+```yaml
+# Simple jobs - use EngIT
+runs-on: EngIT
+# Examples: validation, linting, placeholder jobs, simple scripts
+
+# Complex jobs - use CICD group  
+runs-on:
+  group: CICD
+# Examples: builds, L1/L2/L3 tests, integration tests
+```
+
+**Enforcement:**
+- Workflow cost monitor actively scans for GitHub-hosted runner usage
+- PRs with violations will be flagged
+- Agent instructions explicitly forbid GitHub-hosted runners
+
+**Cost Impact:**
+- Eliminates ongoing costs from three workflows
+- Prevents future accidental usage through agent education
+- Aligns with repository cost optimization strategy
+
+---
+
 **Prepared by:** Workflow Agent
-**Date:** 2024-12-31 | **Updated:** 2026-02-20
-**Version:** 1.2
+**Date:** 2024-12-31 | **Updated:** 2026-02-23
+**Version:** 1.3

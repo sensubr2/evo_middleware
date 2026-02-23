@@ -18,7 +18,7 @@ on:
 jobs:
   validate-workflows:
     name: Validate Workflow YAML Files
-    runs-on: ubuntu-latest
+    runs-on: EngIT
     permissions:
       contents: read
     

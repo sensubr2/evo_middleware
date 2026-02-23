@@ -70,6 +70,44 @@ The evo_middleware repository uses multiple workflow types:
 
 ## Core Responsibilities
 
+## ⚠️ MANDATORY RULE: Self-Hosted Runners Only
+
+**CRITICAL**: GitHub-hosted runners (ubuntu-latest, windows-latest, macos-latest) are **FORBIDDEN** in all workflows as they incur significant costs.
+
+**REQUIRED**: All workflows MUST use self-hosted runners:
+- **EngIT**: For simple jobs (validation, analysis, placeholder jobs)
+- **group: CICD**: For complex build/test jobs requiring specific dependencies
+
+**Examples of CORRECT runner configuration:**
+```yaml
+# Simple jobs - use EngIT
+jobs:
+  validate:
+    runs-on: EngIT
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate
+        run: python validate.py
+
+# Complex build/test jobs - use CICD group
+jobs:
+  build:
+    runs-on:
+      group: CICD
+    steps:
+      - name: Build
+        run: make build
+```
+
+**NEVER use:**
+- ❌ `runs-on: ubuntu-latest`
+- ❌ `runs-on: windows-latest`
+- ❌ `runs-on: macos-latest`
+
+**Enforcement:**
+- The `workflow_cost_monitor.yml` workflow automatically detects and reports GitHub-hosted runner usage
+- All PRs with GitHub-hosted runners will be flagged and must be fixed before merge
+
 ### 1. Workflow Design and Creation
 
 **Best Practices:**
@@ -87,7 +125,7 @@ The evo_middleware repository uses multiple workflow types:
    
    jobs:
      job_name:
-       runs-on: ubuntu-latest
+       runs-on: EngIT  # Use self-hosted runner (EngIT or group: CICD)
        steps:
          - uses: actions/checkout@v4
          - name: Clear step description
@@ -125,7 +163,7 @@ The evo_middleware repository uses multiple workflow types:
    ```yaml
    strategy:
      matrix:
-       os: [ubuntu-latest, macos-latest]
+       runner: [EngIT]  # Use self-hosted runners
        version: [3.8, 3.9, 3.10]
      fail-fast: false  # Continue other jobs on failure
    ```
@@ -227,7 +265,7 @@ The repository includes an automated workflow validation system to prevent parsi
    jobs:
      placeholder:
        name: Workflow Placeholder
-       runs-on: ubuntu-latest
+       runs-on: EngIT  # Use self-hosted runner
        steps:
          - name: Placeholder step
            run: echo "Jobs currently disabled"
@@ -278,7 +316,7 @@ on:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: EngIT  # Use self-hosted runner
     steps:
       - uses: actions/checkout@v4
       
@@ -314,7 +352,7 @@ on:
 
 jobs:
   analyze:
-    runs-on: ubuntu-latest
+    runs-on: EngIT  # Use self-hosted runner
     steps:
       - uses: actions/checkout@v4
       
@@ -341,7 +379,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: EngIT  # Use self-hosted runner
     environment: production
     steps:
       - uses: actions/checkout@v4
