@@ -70,22 +70,23 @@ Generated reports include:
 #### Agent Type Distribution
 - Count of PRs per agent type
 - Percentage of total PRs
-- Percentage of agent-assisted PRs
+- Percentage of agent PRs
 
 #### User Metrics (NEW)
 User-focused metrics grouped by PR assignees:
 - Total PRs merged per assignee
-- Agent-assisted PRs count
-- Self-merged PRs count
-- List of agents used by each assignee
-- Premium requests per assignee
-- Token usage per assignee
+- Agent PRs count
+- Self-merged PRs count (human-only PRs with no agent involvement)
+- List of agents used by each assignee (shown with full agent names)
+- **Total Premium Requests**: Sum across all agents for the user
+- **Total Tokens Used**: Sum across all agents for the user
+- **Per-Agent Metrics**: Individual Premium Requests and Tokens Used for each agent
 - **Grouped by**: PR Assign (assignees) - supports multiple assignees per PR
 - **Fallback**: Uses PR creator if no assignees exist
 - **Sorted by**: Highest token usage (descending)
 
-#### All Agent-Assisted PRs (with Extended Metrics)
-Enhanced table with all agent-assisted PRs:
+#### All Agent PRs (with Extended Metrics)
+Enhanced table with all agent PRs:
 - Agent combination used (grouped by agent type combinations)
 - Clickable PR number with direct link
 - PR title
@@ -160,13 +161,13 @@ Each report contains the following sections:
    - Multiple percentage views
 
 3. **PRs by Agent Type**
-   - Combined table with all agent-assisted PRs
+   - Combined table with all agent PRs
    - Agent Type column for filtering
    - Up to 100 PRs shown (increased from 50 per type)
    - Includes PR number, title, author, and link
    - Sorted by PR number (descending)
 
-4. **All Agent-Assisted PRs (Grouped by Agent Type)**
+4. **All Agent PRs (Grouped by Agent Type)**
    - PRs grouped by agent type (coding, workflow, review, etc.)
    - Agent types sorted by PR count (highest first)
    - Within each group, PRs sorted by premium requests and tokens
@@ -178,6 +179,30 @@ Each report contains the following sections:
    - Bar chart showing agent type distribution
 
 ## Understanding the Reports
+
+### PR Classification Logic
+
+The system classifies PRs into two categories:
+
+#### Agent PRs
+PRs that show evidence of agent involvement. The system searches for agent-related keywords in:
+- PR title and description
+- PR labels
+- Branch name
+- All comments on the PR
+
+If **any** agent keyword is found, the PR is classified as an "Agent PR".
+
+#### Self-Merged PRs
+PRs that were created, developed, and merged entirely by humans without any agent assistance. These are identified by the **absence** of any agent keywords in the PR metadata and comments.
+
+**Key characteristics of Self-Merged PRs:**
+- Raised by a human GitHub user
+- All code changes made manually by humans
+- No agent keywords in title, body, branch, labels, or comments
+- Merged by a human
+
+This classification ensures clear distinction between human-only work and agent-assisted development.
 
 ### Agent Detection Logic
 
@@ -194,15 +219,15 @@ The system looks for specific keywords in PR metadata:
 
 ### Agent Name Mapping
 
-The report uses full agent names for clarity:
-- `coding` → `code-writer-agent`
-- `workflow` → `workflow-agent`
-- `review` → `@copilot`
-- `analyser` → `code-analyser-agent`
-- `design` → `code-designer-agent`
-- `test` → `test-writer-agent`
+The report uses full agent names in "agent-X" format for clarity:
+- `coding` → `agent-code-writer`
+- `workflow` → `agent-workflow`
+- `review` → `agent-copilot`
+- `analyser` → `agent-code-analyser`
+- `design` → `agent-code-designer`
+- `test` → `agent-test-writer`
 - `creator` → `agent-creator`
-- `build` → `build-config`
+- `build` → `agent-build-config`
 
 ### LLM Model Detection
 
@@ -273,7 +298,7 @@ Track before/after metrics when promoting agent usage
 Summary Statistics
 ------------------
 Total PRs: 45
-Agent-Assisted PRs: 32 (71.1%)
+Agent PRs: 32 (71.1%)
 Non-Agent PRs: 13 (28.9%)
 
 Agent Type Distribution
@@ -350,6 +375,32 @@ For issues or questions:
 
 ## Changelog
 
+### 2026-02-24 - Terminology Update: Agent-Assisted PRs → Agent PRs
+- **Terminology Simplification**: Renamed "Agent-Assisted PRs" to "Agent PRs" throughout the system
+  - Updated all table headers, section titles, and chart labels
+  - Simplified terminology for better clarity and brevity
+  - Internal variable names kept unchanged for code stability
+- **Self-Merged PRs Clarification**: Documented the meaning and detection logic
+  - **Definition**: Self-Merged PRs are PRs created, developed, and merged entirely by humans without any agent involvement
+  - **Detection**: PRs with no agent keywords found in title, body, branch name, labels, or comments
+  - **Agent PRs**: All other PRs that show any sign of agent involvement (keywords in PR metadata or comments)
+- **Benefits**: Clearer terminology, better understanding of PR classification, consistent naming across reports
+
+### 2026-02-24 - Enhanced Per-Agent Metrics Tracking
+- **User Metrics Table Enhancement**: Improved agent tracking with per-agent breakdown
+  - Renamed columns: "Premium Requests" → "Total Premium Requests", "Tokens Used" → "Total Tokens Used"
+  - Added new columns: "Premium Requests" and "Tokens Used" to show split counts per agent
+  - Total columns now show aggregate across all agents for the user
+  - Per-agent columns show individual metrics for each agent used
+- **Agent Name Display**: Updated to show full agent names in "agent-X" format
+  - Examples: `agent-code-writer`, `agent-workflow`, `agent-copilot`
+  - Consistent "agent-" prefix for all agent types
+  - More readable and professional display
+- **Enhanced Data Tracking**: Modified internal data structure to track per-agent premium requests and tokens
+  - Each agent's contribution is now individually tracked
+  - Enables better analysis of which agents consume more resources
+- **Benefits**: Better visibility into per-agent resource usage, clearer distinction between total and per-agent metrics, improved agent name consistency
+
 ### 2026-02-23 - User Metrics Table Reordering and Graph Size Optimization
 - **User Metrics Table Column Reordering**: Improved table readability by moving numerical metrics together
   - "Premium Requests" and "Tokens Used" columns now appear before "Agent Used" column
@@ -369,19 +420,19 @@ For issues or questions:
 
 ### 2026-02-23 - Enhanced User Metrics and Table Improvements
 - **NEW: User Metrics Table**: Added dedicated table showing metrics grouped by user
-  - Tracks total PRs merged, agent-assisted vs self-merged PRs per user
+  - Tracks total PRs merged, agent PRs vs self-merged PRs per user
   - Shows which agents each user has used
   - Displays premium requests and token usage per user
   - Sorted by highest token usage for easy identification of power users
-- **Enhanced PR Table**: "All Agent-Assisted PRs" table improvements
+- **Enhanced PR Table**: "All Agent PRs" table improvements
   - PR number now clickable (includes link directly in PR # column)
   - Removed separate "Link" column for cleaner table
   - Merged "Created" and "Merged" columns into single "PR Dates" column (format: YYYY-MM-DD → YYYY-MM-DD)
-- **Removed Duplicate Section**: Removed "PRs by Agent Type" section as it was redundant with "All Agent-Assisted PRs"
+- **Removed Duplicate Section**: Removed "PRs by Agent Type" section as it was redundant with "All Agent PRs"
 - **Benefits**: Better user-level insights, cleaner table layout, reduced redundancy
 
 ### 2026-02-23 - Grouped Agent View with PR Count Sorting
-- **NEW: Agent Type Grouping**: "All Agent-Assisted PRs" section now groups PRs by agent type with dedicated sub-sections
+- **NEW: Agent Type Grouping**: "All Agent PRs" section now groups PRs by agent type with dedicated sub-sections
 - **NEW: Smart Sorting**: Agent type groups sorted by PR count (highest first) - easily see which agents are most used
 - **Enhanced Headers**: Each agent type shows PR count (e.g., "### code-writer-agent (15 PRs)")
 - **Maintained Sorting**: Within each group, PRs still sorted by premium requests and tokens for priority visibility
@@ -389,7 +440,7 @@ For issues or questions:
 - **Benefits**: Better organization, quick insights into agent popularity, easier to scan specific agent usage
 
 ### 2026-02-23 - Combined Agent Type Tables
-- **Combined PRs by Agent Type Table**: All agent-assisted PRs now displayed in a single consolidated table instead of separate tables per agent type
+- **Combined PRs by Agent Type Table**: All agent PRs now displayed in a single consolidated table instead of separate tables per agent type
 - **Agent Type Column**: Added "Agent Type" column to easily identify which agent was used
 - **Increased Display Limit**: Shows up to 100 PRs total (previously 50 per type)
 - **Improved Sorting**: Table sorted by PR number in descending order for better readability
