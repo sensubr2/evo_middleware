@@ -449,14 +449,15 @@ class AgentUsageAnalyzer:
             merged_at = pr.get('merged_at', pr.get('closed_at', ''))
             created_at = pr.get('created_at', '')
             
-            # Extract all assignees (include PR creator if no assignees)
+            # Extract all assignees (do not fallback to PR creator)
             assignees = pr.get('assignees', [])
             if assignees and len(assignees) > 0:
                 # Get all assignee logins
                 pr_assignees = [assignee.get('login', '') for assignee in assignees if assignee.get('login')]
             else:
-                # If no assignees, use PR creator
-                pr_assignees = [pr_user]
+                # If no assignees, keep empty list (do not use PR creator)
+                # This prevents bot-created PRs from being attributed to bots
+                pr_assignees = []
             
             # Calculate days to merge
             days_to_merge = self.calculate_days_to_merge(created_at, merged_at)
@@ -582,9 +583,11 @@ class AgentUsageAnalyzer:
         # Process all PRs to collect user metrics
         for pr in results['all_prs']:
             # Group by assignees (PR Assign) instead of user (PR creator)
+            # Only count PRs that have assignees - do not fallback to PR creator
+            # This prevents @Copilot from appearing as separate user in metrics
             assignees = pr.get('assignees', [])
             if not assignees:
-                assignees = [pr['user']]  # Fallback to PR creator if no assignees
+                continue  # Skip PRs without assignees (same logic as All Agent PRs section)
             
             # Count metrics for each assignee
             for assignee in assignees:
@@ -603,10 +606,10 @@ class AgentUsageAnalyzer:
                 else:
                     user_metrics[assignee]['self_merged'] += 1
         
-        # Sort users by premium tokens used (descending)
+        # Sort users by premium requests (descending), then by tokens used
         sorted_users = sorted(
             user_metrics.items(),
-            key=lambda x: (x[1]['tokens_used'], x[1]['premium_requests']),
+            key=lambda x: (x[1]['premium_requests'], x[1]['tokens_used']),
             reverse=True
         )
         
@@ -649,7 +652,7 @@ class AgentUsageAnalyzer:
                     f"{metrics['self_merged']} | {metrics['premium_requests']} | {metrics['tokens_used']:,} | None | - | - | - |"
                 )
         
-        report.append(f"\n*Note: Sorted by highest tokens used. Metrics grouped by PR Assign (assignees). Total assignees: {len(user_metrics)}*\n")
+        report.append(f"\n*Note: Sorted by highest premium requests. Metrics grouped by PR Assign (assignees). PRs without assignees are excluded. Total assignees: {len(user_metrics)}*\n")
         
         # All Agent PRs with Extended Metrics
         report.append("\n## All Agent PRs (with Extended Metrics)\n")
@@ -776,7 +779,7 @@ class AgentUsageAnalyzer:
             for pr in results['all_prs']:
                 assignees = pr.get('assignees', [])
                 if not assignees:
-                    assignees = [pr['user']]
+                    continue  # Skip PRs without assignees (consistent with User Metrics table)
                 
                 for assignee in assignees:
                     user_metrics[assignee]['total_prs'] += 1

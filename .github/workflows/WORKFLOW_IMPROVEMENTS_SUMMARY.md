@@ -843,6 +843,83 @@ PR Link Format: [#1](https://github.com/test/repo/pull/1)
 
 ---
 
+## Latest Update: User Metrics PR Assign Logic Fix (2026-02-24)
+
+### Issue: Incorrect PR attribution in User Metrics section
+
+**Problem:** 
+1. In User Metrics section, PRs without assignees were being attributed to `pr['user']` (PR creator), which caused @Copilot to appear as a separate user in metrics when human users asked Copilot to create PRs
+2. Sorting was by tokens_used instead of premium_requests, making it harder to identify users with highest premium usage
+
+**Root Cause:**
+- Line 587 in `agent_usage_analysis.py` had a fallback: `assignees = [pr['user']]` when no assignees were present
+- This conflicted with the "All Agent PRs" section which correctly only shows assignees (or N/A)
+- Sorting logic prioritized tokens_used over premium_requests
+
+### Changes Applied
+
+**File Modified:** `.github/scripts/agent_usage_analysis.py`
+
+1. **Removed PR Creator Fallback (Lines 585-589)**
+   ```python
+   # Before:
+   assignees = pr.get('assignees', [])
+   if not assignees:
+       assignees = [pr['user']]  # Fallback to PR creator
+   
+   # After:
+   assignees = pr.get('assignees', [])
+   if not assignees:
+       continue  # Skip PRs without assignees
+   ```
+   - Now uses same logic as "All Agent PRs" section
+   - @Copilot no longer appears as separate user
+   - PRs without assignees are excluded from User Metrics
+
+2. **Updated Sorting Logic (Lines 608-613)**
+   ```python
+   # Before:
+   sorted_users = sorted(
+       user_metrics.items(),
+       key=lambda x: (x[1]['tokens_used'], x[1]['premium_requests']),
+       reverse=True
+   )
+   
+   # After:
+   sorted_users = sorted(
+       user_metrics.items(),
+       key=lambda x: (x[1]['premium_requests'], x[1]['tokens_used']),
+       reverse=True
+   )
+   ```
+   - Primary sort: Premium Requests (highest first)
+   - Secondary sort: Tokens Used
+
+3. **Updated Report Note (Line 654)**
+   ```markdown
+   # Before:
+   *Note: Sorted by highest tokens used. Metrics grouped by PR Assign (assignees).*
+   
+   # After:
+   *Note: Sorted by highest premium requests. Metrics grouped by PR Assign (assignees). PRs without assignees are excluded.*
+   ```
+
+### Best Practices / Standards
+
+1. **Consistent Logic Across Sections**: PR Assign column should use identical logic in all report sections
+2. **Clear Attribution**: Only count metrics for actual assignees, not automated/bot PR creators
+3. **Priority-Based Sorting**: Sort by business priority metric (premium_requests = cost) rather than technical metric (tokens_used)
+4. **Transparent Documentation**: Note clearly states exclusion criteria and sorting logic
+
+### Benefits
+
+- ✅ Accurate user attribution (excludes bot-created PRs without human assignees)
+- ✅ Premium cost visibility (highest cost users appear first)
+- ✅ Consistent logic between "User Metrics" and "All Agent PRs" sections
+- ✅ Clear documentation of behavior
+
+---
+
 **Prepared by:** Workflow Agent  
-**Date:** 2026-02-23  
-**Version:** 1.5
+**Date:** 2026-02-24  
+**Version:** 1.6
