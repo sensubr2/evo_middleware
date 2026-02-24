@@ -213,8 +213,8 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$FEATURE_XTV_TWO_STEP_INIT_ON"
                 elif [ "$cond2" = "EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON" ]; then
                     cond_value="$EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"
-                elif [ "$cond2" = "STANDBY_SUITE_ENABLE" ]; then
-                    cond_value="$STANDBY_SUITE_ENABLE"
+                elif [ "$cond2" = "HARDWARE_TARGETS" ]; then
+                    cond_value="$HARDWARE_TARGETS"
                 elif [ "$cond2" = "FEATURE_HD_OSD_ON" ]; then
                     cond_value="$FEATURE_HD_OSD_ON"
                 elif [ "$cond2" = "TATAPLAY_TARGET" ]; then

@@ -1,0 +1,6 @@
+<!-- PinManager.xml: Test run configuration for PIN Manager test cases -->
+<project name="EPG Engine">  
+       <suite  name="PinManager" desc="Test cases for PIN Manager operations" enable="true">
+                <testcase name="S22_T1_ParentalPin" enable="true" desc="Parental PIN change and verification test - verify current PIN, change to new PIN, verify new PIN, confirm old PIN fails, revert PIN" />
+       </suite>
+</project>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S22_T1_ParentalPin Test Case Details &mdash; EVP_L3 Test Plan 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+
+  
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            EVP_L3 Test Plan
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <!-- Local TOC -->
+              <div class="local-toc"><ul>
+<li><a class="reference internal" href="#">S22_T1_ParentalPin Test Case Details</a><ul>
+<li><a class="reference internal" href="#test-case-s22-t1-parental-pin">Test Case: S22_T1_ParentalPin</a></li>
+<li><a class="reference internal" href="#test-scope">Test Scope</a></li>
+<li><a class="reference internal" href="#test-steps-and-descriptions">Test Steps and Descriptions</a></li>
+<li><a class="reference internal" href="#test-parameters">Test Parameters</a></li>
+<li><a class="reference internal" href="#pin-manager-operations">PIN Manager Operations</a></li>
+<li><a class="reference internal" href="#error-handling">Error Handling</a></li>
+<li><a class="reference internal" href="#configuration-example">Configuration Example</a></li>
+</ul>
+</li>
+</ul>
+</div>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">EVP_L3 Test Plan</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">S22_T1_ParentalPin Test Case Details</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/S22_T1_ParentalPin.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="s22-t1-parental-pin-test-case-details">
+<span id="s22-t1-parental-pin-test-details"></span><h1>S22_T1_ParentalPin Test Case Details<a class="headerlink" href="#s22-t1-parental-pin-test-case-details" title="Permalink to this heading"></a></h1>
+<p>This document provides a comprehensive overview of the <code class="docutils literal notranslate"><span class="pre">S22_T1_ParentalPin</span></code> test case, including its scope, test steps, and detailed descriptions.</p>
+<section id="test-case-s22-t1-parental-pin">
+<h2>Test Case: S22_T1_ParentalPin<a class="headerlink" href="#test-case-s22-t1-parental-pin" title="Permalink to this heading"></a></h2>
+</section>
+<section id="test-scope">
+<h2>Test Scope<a class="headerlink" href="#test-scope" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 75%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Test Objectives</p></td>
+<td><ul class="simple">
+<li><p>To test parental PIN change operations via EPG.</p></li>
+<li><p>Validate verification of current PIN.</p></li>
+<li><p>Validate changing PIN to a new value.</p></li>
+<li><p>Validate that the new PIN works correctly.</p></li>
+<li><p>Validate that the old PIN is rejected after change.</p></li>
+<li><p>Validate reverting PIN back to original value.</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Service Types Covered</p></td>
+<td><ul class="simple">
+<li><p>PIN Manager operations</p></li>
+<li><p>Parental Control PIN (Type 0) or CARD PIN (Type 1) depending on configuration</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>Dependencies</p></td>
+<td><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">PinManager</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DroidConfig</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestCase</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TestCaseParam</span></code></p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Assumptions</p></td>
+<td><ul class="simple">
+<li><p>The system supports PIN management functionality.</p></li>
+<li><p>PIN type is correctly configured in droid.cfg under [PARENTAL_PIN_TEST] section.</p></li>
+<li><p>Current PIN is set correctly in the system.</p></li>
+<li><p>The system allows PIN changes and verification operations.</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p>Pass/Fail Criteria</p></td>
+<td><ul class="simple">
+<li><p><strong>Pass:</strong> All 5 steps complete successfully:</p>
+<ol class="arabic simple">
+<li><p>Current PIN verification succeeds</p></li>
+<li><p>PIN change to new value succeeds</p></li>
+<li><p>New PIN verification succeeds</p></li>
+<li><p>Old PIN is correctly rejected</p></li>
+<li><p>PIN revert to original value succeeds and is verified</p></li>
+</ol>
+</li>
+<li><p><strong>Fail:</strong> Any step fails, an exception is caught during execution, or PIN state cannot be properly restored.</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-steps-and-descriptions">
+<h2>Test Steps and Descriptions<a class="headerlink" href="#test-steps-and-descriptions" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 77%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Test Step</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Initialization</p></td>
+<td><ol class="arabic simple">
+<li><p>Get the <code class="docutils literal notranslate"><span class="pre">PinManager</span></code> instance.</p></li>
+<li><p>Load configuration from droid.cfg file under [PARENTAL_PIN_TEST] section.</p></li>
+<li><p>Read PIN_TYPE, CURRENT_PIN (4 digits), and NEW_PIN (4 digits) from configuration.</p></li>
+<li><p>Validate that all required configuration values are present and valid.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Step 1: Verify Current PIN</p></td>
+<td><ol class="arabic simple">
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">PinManager.verify()</span></code> with current PIN bytes and PIN type.</p></li>
+<li><p>Use enableLock=true to decrement remaining tries on failure.</p></li>
+<li><p>Verify that the current PIN is accepted by the system.</p></li>
+<li><p>Log success or failure of the verification.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Step 2: Change PIN to New Value</p></td>
+<td><ol class="arabic simple">
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">PinManager.change()</span></code> with new PIN bytes and PIN type.</p></li>
+<li><p>Execute the PIN change command.</p></li>
+<li><p>Log the result of the change operation.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Step 3: Verify New PIN</p></td>
+<td><ol class="arabic simple">
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">PinManager.verify()</span></code> with new PIN bytes and PIN type.</p></li>
+<li><p>Use enableLock=true to decrement remaining tries on failure.</p></li>
+<li><p>Verify that the new PIN is accepted by the system.</p></li>
+<li><p>Log success or failure of the verification.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Step 4: Verify Old PIN Fails</p></td>
+<td><ol class="arabic simple">
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">PinManager.verify()</span></code> with old (current) PIN bytes and PIN type.</p></li>
+<li><p>Use enableLock=false to avoid decrementing tries on expected failure.</p></li>
+<li><p>Verify that the old PIN is rejected (expected to return false).</p></li>
+<li><p>Log success (old PIN rejected as expected) or failure (old PIN still works).</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Step 5: Revert PIN to Original Value</p></td>
+<td><ol class="arabic simple">
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">PinManager.change()</span></code> with original (current) PIN bytes and PIN type.</p></li>
+<li><p>Execute the PIN revert command.</p></li>
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">PinManager.verify()</span></code> to confirm the revert worked.</p></li>
+<li><p>Log success or failure of the revert operation.</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-even"><td><p>Cleanup and Error Handling</p></td>
+<td><ol class="arabic simple">
+<li><p>In the finally block, check if PIN was changed (step2Passed) but not reverted (step5Passed).</p></li>
+<li><p>If PIN needs cleanup, attempt to revert it to original value.</p></li>
+<li><p>Log any errors during cleanup.</p></li>
+<li><p>Ensure test result is set appropriately (PASS or FAIL).</p></li>
+</ol>
+</td>
+</tr>
+<tr class="row-odd"><td><p>Uninitialization</p></td>
+<td><ol class="arabic simple">
+<li><p>Log summary of all 5 steps with their pass/fail status.</p></li>
+<li><p>Clean up objects by setting PinManager and configuration to null.</p></li>
+<li><p>Log cleanup completion.</p></li>
+</ol>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="test-parameters">
+<h2>Test Parameters<a class="headerlink" href="#test-parameters" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 70%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter Name</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PIN_TYPE</span></code></p></td>
+<td><p>The type of PIN to test. Configured in droid.cfg under [PARENTAL_PIN_TEST].</p>
+<ul class="simple">
+<li><p>0 = Parental Control PIN</p></li>
+<li><p>1 = CARD PIN</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CURRENT_PIN</span></code></p></td>
+<td><p>The current 4-digit PIN set in the system (e.g., "0000").
+Must be exactly 4 digits as a string.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NEW_PIN</span></code></p></td>
+<td><p>The new 4-digit PIN to test PIN change operation (e.g., "1234").
+Must be exactly 4 digits as a string.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="pin-manager-operations">
+<h2>PIN Manager Operations<a class="headerlink" href="#pin-manager-operations" title="Permalink to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 70%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Operation</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PinManager.getInstance()</span></code></p></td>
+<td><p>Gets the singleton instance of PinManager for PIN operations.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PinManager.verify(byte[] pin, int pinType, boolean enableLock)</span></code></p></td>
+<td><ul class="simple">
+<li><p>Returns true if PIN matches, false otherwise.</p></li>
+<li><p>enableLock=true decrements remaining tries on failure.</p></li>
+<li><p>enableLock=false does not decrement tries (for negative tests).</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PinManager.change(byte[] newPin, int pinType)</span></code></p></td>
+<td><ul class="simple">
+<li><p>newPin must be exactly 4 bytes.</p></li>
+<li><p>pinType determines which PIN category to change.</p></li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="error-handling">
+<h2>Error Handling<a class="headerlink" href="#error-handling" title="Permalink to this heading"></a></h2>
+<p>The test case implements comprehensive error handling:</p>
+<ul class="simple">
+<li><p><strong>PinException Handling:</strong> All PIN operations are wrapped in try-catch blocks to handle PinException with appropriate error message logging.</p></li>
+<li><p><strong>General Exception Handling:</strong> Catches and logs all general exceptions with stack traces for debugging.</p></li>
+<li><p><strong>Configuration Validation:</strong> Validates that all required configuration values are present and in correct format (4 digits for PINs).</p></li>
+<li><p><strong>Cleanup Guarantee:</strong> Uses finally block to ensure PIN is reverted if test fails after changing it, preventing device state corruption.</p></li>
+<li><p><strong>State Tracking:</strong> Tracks completion of each step (step1Passed through step5Passed) to enable proper cleanup and reporting.</p></li>
+<li><p><strong>Graceful Failure:</strong> Failed steps are logged with detailed error messages, and test execution stops at first failure while attempting cleanup.</p></li>
+</ul>
+</section>
+<section id="configuration-example">
+<h2>Configuration Example<a class="headerlink" href="#configuration-example" title="Permalink to this heading"></a></h2>
+<p>Example droid.cfg configuration for this test:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>[PARENTAL_PIN_TEST]
+# PIN type (0 = Parental Control PIN, 1 = CARD PIN)
+PIN_TYPE = 1
+
+# Current PIN (4-digit string, e.g., &quot;0000&quot;)
+CURRENT_PIN = &quot;0000&quot;
+
+# New PIN for testing (4-digit string, e.g., &quot;1234&quot;)
+NEW_PIN = &quot;1234&quot;
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Synamedia Ltd.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
