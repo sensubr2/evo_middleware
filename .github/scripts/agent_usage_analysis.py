@@ -613,17 +613,78 @@ class AgentUsageAnalyzer:
             reverse=True
         )
         
-        # Create User Metrics table with agents listed separately
+        # Separate @Copilot from other users
+        # Using case-insensitive match to handle any variation (copilot, Copilot, COPILOT)
+        copilot_data = None
+        regular_users = []
+        
+        for user, metrics in sorted_users:
+            if user.lower() == 'copilot':
+                copilot_data = (user, metrics)
+            else:
+                regular_users.append((user, metrics))
+        
+        # Create @Copilot table if it exists (combined data of all usage)
+        if copilot_data:
+            report.append("\n### @Copilot Combined Usage\n")
+            report.append("| PR Assign | Total PRs Merged | Agent PRs | Self-Merged PRs | Total Premium Requests | Total Tokens Used | Agent Used | Premium Requests | Tokens Used | PR Links |")
+            report.append("|-----------|------------------|--------------------|--------------------|------------------------|-------------------|------------|------------------|-------------|----------|")
+            
+            user, metrics = copilot_data
+            if metrics['agents_used']:
+                # Sort agents by premium requests (descending), then by tokens used
+                sorted_agents = sorted(
+                    metrics['agents_used'].items(),
+                    key=lambda x: (x[1]['premium_requests'], x[1]['tokens_used']),
+                    reverse=True
+                )
+                
+                for idx, (agent_type, agent_data) in enumerate(sorted_agents):
+                    prs_with_agent = agent_data['prs']
+                    agent_premium = agent_data['premium_requests']
+                    agent_tokens = agent_data['tokens_used']
+                    
+                    # Get full agent name instead of type key
+                    agent_full_name = self.AGENT_FULL_NAMES.get(agent_type, agent_type)
+                    
+                    # Create PR links
+                    pr_links = ', '.join([f"[#{pr['number']}]({pr['url']})" for pr in prs_with_agent])
+                    
+                    # Show user info only on first row
+                    if idx == 0:
+                        report.append(
+                            f"| @{user} | {metrics['total_prs']} | {metrics['agent_assisted']} | "
+                            f"{metrics['self_merged']} | {metrics['premium_requests']} | {metrics['tokens_used']:,} | {agent_full_name} | {agent_premium} | {agent_tokens:,} | {pr_links} |"
+                        )
+                    else:
+                        # Empty cells for merged rows
+                        report.append(
+                            f"| | | | | | | {agent_full_name} | {agent_premium} | {agent_tokens:,} | {pr_links} |"
+                        )
+            else:
+                # No agents used
+                report.append(
+                    f"| @{user} | {metrics['total_prs']} | {metrics['agent_assisted']} | "
+                    f"{metrics['self_merged']} | {metrics['premium_requests']} | {metrics['tokens_used']:,} | None | - | - | - |"
+                )
+            
+            report.append(f"\n*Note: This shows combined usage data for PRs assigned to @Copilot (case-insensitive match). Agent rows sorted by Premium Requests (descending).*\n")
+        
+        # Create User Metrics table for regular users (excluding @Copilot)
+        report.append("\n### User Metrics\n")
         report.append("| PR Assign | Total PRs Merged | Agent PRs | Self-Merged PRs | Total Premium Requests | Total Tokens Used | Agent Used | Premium Requests | Tokens Used | PR Links |")
         report.append("|-----------|------------------|--------------------|--------------------|------------------------|-------------------|------------|------------------|-------------|----------|")
         
-        for user, metrics in sorted_users:
+        for user, metrics in regular_users:
             if metrics['agents_used']:
-                # Sort agents alphabetically
-                sorted_agents = sorted(metrics['agents_used'].keys())
+                # Sort agents by premium requests (descending), then by tokens used
+                sorted_agents = sorted(
+                    metrics['agents_used'].items(),
+                    key=lambda x: (x[1]['premium_requests'], x[1]['tokens_used']),
+                    reverse=True
+                )
                 
-                for idx, agent_type in enumerate(sorted_agents):
-                    agent_data = metrics['agents_used'][agent_type]
+                for idx, (agent_type, agent_data) in enumerate(sorted_agents):
                     prs_with_agent = agent_data['prs']
                     agent_premium = agent_data['premium_requests']
                     agent_tokens = agent_data['tokens_used']
@@ -652,7 +713,7 @@ class AgentUsageAnalyzer:
                     f"{metrics['self_merged']} | {metrics['premium_requests']} | {metrics['tokens_used']:,} | None | - | - | - |"
                 )
         
-        report.append(f"\n*Note: Sorted by highest premium requests. Metrics grouped by PR Assign (assignees). PRs without assignees are excluded. Total assignees: {len(user_metrics)}*\n")
+        report.append(f"\n*Note: Users sorted by Total Premium Requests (descending). Agent rows per user sorted by Premium Requests (descending). PRs without assignees are excluded. Total users: {len(regular_users)}*\n")
         
         # All Agent PRs with Extended Metrics
         report.append("\n## All Agent PRs (with Extended Metrics)\n")
