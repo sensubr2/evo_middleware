@@ -71,6 +71,9 @@
 #include "onsim.h"
 #include "autostandby.h"
 #include "applog.h"
+#include "parental.h"
+
+#include "videoguard.h"
 
 #ifdef FEATURE_CMAF_2_0
 #include "apigfx.h"
@@ -161,6 +164,12 @@ static void AutoStandbyGetTicksSinceLastKeyPress(ULONG * num_ticks);
 static void AutoStandby_gfxGetTicksSinceLastKeyPress(ULONG *num_ticks);
 #endif
 
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+static void ReadCEBitValue(_out_ UBYTE *ce_bit_value);
+static void CheckCEBitAndSetAutoStandbyMode(void);
+static BOOLEAN IsActiveStandbyModeApplicable(void);
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
+
 /* Auto standby control structure */
 static AUTO_STANDBY_CONTROL f_auto_standby_control = {
                                                 AUTO_STANDBY_DISABLED,
@@ -187,6 +196,11 @@ static BOOLEAN f_auto_standby_init_flag = FALSE;
 
 /* Project specific Auto standby random duration */
 static ULONG f_auto_standby_random_dur = 0;
+
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+/* Last known CE bit value to detect changes */
+static UBYTE f_last_ce_bit_value = 0; /* 0 = Residential mode (default) */
+#endif
 
 /*
  * Note: Below is the array of state handlers, the order of these handlers should be
@@ -273,6 +287,9 @@ STATUS ENGAPIAutoStandbyInit(void)
 {
     STATUS      status = ERROR;
     uint32_t    client_config_delay_duration = 0;
+#ifdef FEATURE_AUTO_STANDBY_REBOOT        
+    AUTO_STANDBY_REBOOT_CONFIG reboot_config = {0};
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */        
 
     EPGE_ENTRY_DBG(("ENGAPIAutoStandbyInit"));
 
@@ -283,6 +300,16 @@ STATUS ENGAPIAutoStandbyInit(void)
             f_auto_standby_control.previous_state =
                 f_auto_standby_control.current_state = AUTO_STANDBY_INVALID_STATE;
 
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+            /* Check CE bit and set AutoStandby mode accordingly
+             * Note: This flow is required only for periodic reboot in active mode for CE boxes.
+             * It should be called only if min_stb_run_time_CE has value > 0.
+             */
+             if (IsActiveStandbyModeApplicable())
+             {
+                CheckCEBitAndSetAutoStandbyMode();
+             }
+#endif
             EPGE_DBG(("ENGAPIAutoStandbyInit: going to AUTO_STANDBY_INIT_STATE"));
             status = ChangeAutoStandbyState(AUTO_STANDBY_INIT_STATE);
             f_auto_standby_init_flag = TRUE;
@@ -567,6 +594,105 @@ void AUTOSTANDBY_ActionOnStandbyKeyPress(void)
 }
 
 /*****************Static functions***********************/
+
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+/******************************************************************************
+*   Function        :   ReadCEBitValue
+*
+*   Description :   Reads CE bit value from card if card is ready.
+*                   If card is not ready or read fails, treats box as residential.
+*                   CE bit = 1 is Commercial mode
+*                   CE bit = 0 is Residential mode
+*
+* Parameters        :   ce_bit_value - Output parameter to store CE bit value
+*
+*   Returns     :   None (always sets ce_bit_value, defaults to 0/residential on error)
+******************************************************************************/
+static void ReadCEBitValue(_out_ UBYTE *ce_bit_value)
+{
+    STATUS status = ERROR;
+    UBYTE card_status = 0;
+
+    /* Default to residential mode */
+    *ce_bit_value = 0;
+
+    /* Check card status first */
+    status = ENGAPIVideoguardGetCardStatus(&card_status);
+    if (status == OK && card_status == CA_CARD_READY)
+    {
+        /* Card is ready, read CE bit */
+        /* ce_bit_value = 1 is Commercial mode, ce_bit_value = 0 is Residential mode */
+        status = ENGAPIVideoguardReadCaPersonalProperty(
+            CA_PERSONAL_PROPERTY_IS_COMMERICAL, ce_bit_value);
+        if (status != OK)
+        {
+            EPGE_ERROR_DBG(("ReadCEBitValue: Failed to read CE bit, treating as residential, status: 0x%x", status));
+            *ce_bit_value = 0; /* Default to residential on error */
+        }
+    }
+    else
+    {
+        EPGE_ERROR_DBG(("ReadCEBitValue: Card not ready or failed to get card status, treating as residential"));
+        *ce_bit_value = 0; /* Default to residential if card not ready */
+    }
+}
+
+/******************************************************************************
+*   Function        :   CheckCEBitAndSetAutoStandbyMode
+*
+*   Description :   Checks CE bit status and sets AutoStandby mode accordingly
+*                   CE bit = 1 is Commercial mode (AutoStandby disabled)
+*                   CE bit = 0 is Residential mode (AutoStandby enabled)
+*
+* Parameters        :   None
+*
+*   Returns     :   None
+******************************************************************************/
+static void CheckCEBitAndSetAutoStandbyMode(void)
+{
+    UBYTE ce_bit_value = 0;
+
+    /* Read CE bit status */
+    ReadCEBitValue(&ce_bit_value);
+    
+    if (ce_bit_value != 0)
+    {
+        /* CE bit is set - Commercial Equipment, disable AutoStandby */
+        /* Only set mode if value has changed to avoid override for platforms where CE bit is not applicable */
+        if (f_last_ce_bit_value != ce_bit_value)
+        {
+            EPGE_DBG(("CheckCEBitAndSetAutoStandbyMode: CE bit set, disabling AutoStandby"));
+            f_auto_standby_control.auto_standby_mode = AUTO_STANDBY_DISABLED;
+        }
+    }
+    else if (f_last_ce_bit_value != ce_bit_value)
+    {
+        /* CE bit is unset - Residential Equipment, enable AutoStandby */
+        /* Only set mode if value has changed to avoid override for platforms where CE bit is not applicable */
+        EPGE_DBG(("CheckCEBitAndSetAutoStandbyMode: CE bit unset, enabling AutoStandby"));
+        f_auto_standby_control.auto_standby_mode = AUTO_STANDBY_ENABLED;
+    }
+    
+    /* Store the CE bit value for change detection (after if-else block) */
+    f_last_ce_bit_value = ce_bit_value;
+
+}
+
+static BOOLEAN IsActiveStandbyModeApplicable(void)
+{
+    BOOLEAN applicable = FALSE;
+
+    if (IsAutoStandbyEnabled() == FALSE)
+    {
+        if ((Client_AutoStandRebootConfig(&reboot_config) == OK) &&
+            (reboot_config.min_stb_run_time_CE > 0))
+        {
+            applicable = TRUE;
+        }
+    }
+    return applicable;
+}
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
 /* Changes the Auto standby state */
 static STATUS ChangeAutoStandbyState(AUTO_STANDBY_STATES new_state)
@@ -1418,5 +1544,45 @@ BOOLEAN AutoStandby_IsRandomTimeWithinOperatingPeriod(_in_ ULONG random_wait_tim
     return in_range;
 }
 
-#endif
-
+/******************************************************************************
+*   Function        :   AUTOSTANDBY_HandleCAEvents
+*
+*   Description :   Public API to handle CA events from videoguard. This
+*                   function reinitializes AutoStandby to adjust mode based
+*                   on CE bit status. Only proceeds if CE bit value has changed.
+*
+* Parameters        :   None
+*
+*   Returns     :   None
+******************************************************************************/
+void AUTOSTANDBY_HandleCAEvents(void)
+{
+    AUTO_STANDBY_REBOOT_CONFIG reboot_config = {0};
+    UBYTE ce_bit_value = 0;
+    
+    EPGE_ENTRY_DBG(("AUTOSTANDBY_HandleCAEvents"));
+    
+    /* Check if CE bit value has changed to avoid duplicate effort */
+    ReadCEBitValue(&ce_bit_value);
+    
+    /* Only proceed if CE bit value has changed */
+    if (f_last_ce_bit_value != ce_bit_value)
+    {
+        EPGE_DBG(("AUTOSTANDBY_HandleCAEvents: CE bit changed from %u to %u", 
+                  f_last_ce_bit_value, ce_bit_value));
+        
+        /* Reset init flag to allow re-initialization */
+        f_auto_standby_init_flag = FALSE;
+        
+        /* Re-initialize AutoStandby which will check CE bit and set mode */
+        ENGAPIAutoStandbyInit();
+    }
+    else
+    {
+        EPGE_DBG(("AUTOSTANDBY_HandleCAEvents: CE bit unchanged (%u), skipping reinit", 
+                  ce_bit_value));
+    }
+    
+    EPGE_EXIT_DBG(("AUTOSTANDBY_HandleCAEvents"));
+}
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */

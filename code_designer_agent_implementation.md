@@ -364,3 +364,205 @@ All EPIC design documentation is now located in the `evo_mw_design_rst/` directo
 
 ---
 ```
+
+---
+
+## Update: 2026-02-24 - IPDTH-58667 Comprehensive Design Documentation
+
+### Summary
+Updated design documentation for IPDTH-58667 (Auto Standby CE Box Support) from a minimal refactoring document to comprehensive feature design documentation covering all aspects of the implementation.
+
+### Changes Made
+
+**1. Document Upgrade (v1.2 → v2.0)**
+   - Expanded from 408 lines to 2,070 lines
+   - Transformed from single-use-case to complete 4-use-case design
+   - Added comprehensive architecture and flow diagrams
+
+**2. New Use Cases Documented**
+   - **Use Case 1**: Commercial Equipment Auto Standby Disable
+     - CE bit = 1 detection and Auto Standby disable logic
+     - Complete API specs and flow diagrams
+   
+   - **Use Case 2**: Residential Equipment Auto Standby Enable  
+     - CE bit = 0 detection and Auto Standby enable logic
+     - Backward compatibility considerations
+   
+   - **Use Case 3**: Boot-up CE Bit Initialization
+     - Early CE bit check during system boot
+     - Integration with AppEngine initialization
+   
+   - **Use Case 4**: Runtime CE Bit Change Detection
+     - New AUTOSTANDBY_HandleCAEvents() public API
+     - Change detection optimization
+     - Dynamic reinitialization without reboot
+
+**3. Architecture Documentation**
+   - Component architecture diagrams for all use cases
+   - Data flow diagrams showing temporal sequences
+   - Integration points with Videoguard CA module
+   - State machine interactions
+
+**4. API Specification**
+   - **Public APIs**:
+     - `AUTOSTANDBY_HandleCAEvents()` - CA event handler (new)
+     - `ENGAPIAutoStandbyInit()` - Enhanced initialization
+   
+   - **Internal APIs**:
+     - `ReadCEBitValue()` - CE bit reading helper
+     - `CheckCEBitAndSetAutoStandbyMode()` - Mode selection logic
+
+**5. Implementation Details**
+   - Complete pseudo-code for all functions
+   - Error handling strategy with safe defaults
+   - Feature flag and configuration gating logic
+   - Videoguard integration code examples
+
+**6. Feature Flags and Configuration**
+   - **FEATURE_AUTO_STANDBY_REBOOT**: Build-time flag
+   - **min_stb_run_time_CE**: Runtime configuration
+   - Dual-gating approach for backward compatibility
+
+**7. Testing Strategy**
+   - **L1 Unit Testing**: 7 detailed test scenarios with mocking strategy
+   - **L2 Component Testing**: 4 end-to-end integration scenarios
+   - **L3 Integration Testing**: 5 production deployment scenarios
+   - Performance validation criteria
+   - Field testing requirements
+
+**8. Security Analysis**
+   - Input validation strategy
+   - Memory safety analysis
+   - 5 threat scenarios analyzed with mitigations
+   - Secure coding practices checklist
+   - Privacy and compliance considerations
+
+**9. Dependencies Documentation**
+   - Build dependencies with compiler flags
+   - Runtime dependencies with initialization order
+   - Dependency graph visualization
+   - Version compatibility requirements
+   - Platform variations
+
+**10. Comprehensive References**
+   - Design documentation links
+   - API documentation
+   - Standards and specifications
+   - PR and JIRA references
+   - Glossary of terms
+
+### Document Structure
+```
+IPDTH-58667.rst (2,070 lines)
+├── Overview with key features and business value
+├── Use Cases (4 use cases with acceptance criteria)
+├── Use Case Details
+│   ├── Use Case 1: Commercial Equipment Design
+│   │   ├── Functional Requirements
+│   │   ├── Architecture Overview
+│   │   ├── API Specification
+│   │   ├── Component Flow Diagram
+│   │   ├── Data Flow Diagram
+│   │   └── Design Details
+│   ├── Use Case 2: Residential Equipment Design
+│   ├── Use Case 3: Boot-up Initialization Design
+│   └── Use Case 4: Runtime Change Detection Design
+├── Common Design Elements
+│   ├── Shared Components
+│   ├── Shared Data Structures
+│   └── Common Error Codes
+├── Feature Flags and Configuration
+│   ├── FEATURE_AUTO_STANDBY_REBOOT
+│   ├── min_stb_run_time_CE
+│   └── Combined Gating Logic
+├── Implementation Details
+│   ├── File Structure (3 modified files)
+│   ├── API Specification
+│   ├── Implementation Logic with code examples
+│   ├── Videoguard Integration
+│   └── Error Handling
+├── Testing Strategy
+│   ├── L1 Unit Testing (7 scenarios)
+│   ├── L2 Component Testing (4 scenarios)
+│   └── L3 Integration Testing (5 scenarios)
+├── Security Considerations
+│   ├── Input Validation
+│   ├── Memory Safety
+│   ├── Access Control
+│   ├── Data Integrity
+│   ├── Vulnerability Analysis (5 threats)
+│   └── Secure Coding Practices
+├── Dependencies
+│   ├── Build Dependencies
+│   ├── Runtime Dependencies
+│   ├── Initialization Order
+│   └── Version Dependencies
+└── References
+    ├── Design Documentation
+    ├── API Documentation
+    ├── Standards
+    ├── Related Work
+    ├── PR/JIRA Links
+    └── Glossary
+```
+
+### Key Design Principles Applied
+
+1. **Unified Two-Phase Flow Approach**:
+   - Component-wise structural diagrams for each use case
+   - Data flow operational diagrams for each use case
+   - Consistent notation across all diagrams
+
+2. **Use-Case Driven Design**:
+   - Clear separation of concerns
+   - Each use case has complete design coverage
+   - API + Component Flow + Data Flow for each
+
+3. **Comprehensive Coverage**:
+   - All functional requirements addressed
+   - Security considerations integrated
+   - Testing strategy at all levels (L1/L2/L3)
+
+4. **Implementation Ready**:
+   - Detailed pseudo-code provided
+   - Integration points clearly defined
+   - Error handling fully specified
+
+### Validation
+
+- ✅ Document follows RST format standards
+- ✅ All diagrams use ASCII art for clarity
+- ✅ API specifications include parameters and return values
+- ✅ Component and data flow diagrams present for each use case
+- ✅ Security considerations documented
+- ✅ Testing strategy covers L1/L2/L3
+- ✅ Dependencies fully specified
+- ✅ Feature flags and configuration documented
+- ✅ References and glossary included
+
+### Files Modified
+
+1. `/home/runner/work/evo_middleware/evo_middleware/evo_mw_design_rst/IPDTH-58667.rst`
+   - Updated from v1.2 to v2.0
+   - Expanded from 408 to 2,070 lines
+   - Complete feature design documentation
+
+### Impact
+
+This comprehensive design documentation provides:
+- Clear blueprint for implementation review
+- Complete testing strategy for QA teams
+- Security analysis for security review
+- Integration guidelines for other teams
+- Reference documentation for maintenance
+
+The document is now production-ready and can serve as the authoritative design specification for the Auto Standby CE Box Support feature.
+
+### Next Steps
+
+- Design review by architecture team
+- Security review using documented threat analysis
+- Test team to develop test cases from L1/L2/L3 strategies
+- Implementation team to validate against design specs
+- Documentation team to update operator guides
+

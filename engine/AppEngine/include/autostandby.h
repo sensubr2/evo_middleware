@@ -235,7 +235,19 @@ ULONG AutoStandby_GetAutoStandbyTimeDiff(void);
 *
 * Returns     :   reutns TRUE if given time is between operation window. else FALSE will be returned
 ********************************************************************************/
+
 BOOLEAN AutoStandby_IsRandomTimeWithinOperatingPeriod(_in_ ULONG random_wait_time);
+/*********************************************************************/
+/* Function: AUTOSTANDBY_HandleCAEvents                              */
+/*                                                                   */
+/* Description: Handles CA events from videoguard                    */
+/*              Reinitializes AutoStandby to adjust based on CE bit  */
+/*                                                                   */
+/* Returns:    void                                                  */
+/*                                                                   */
+/* Parameters: void                                                  */
+/*********************************************************************/
+void AUTOSTANDBY_HandleCAEvents(void);
 
 #endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
@@ -249,5 +261,6 @@ BOOLEAN AutoStandby_IsRandomTimeWithinOperatingPeriod(_in_ ULONG random_wait_tim
 /* Parameters: _in_ void                                             */
 /*********************************************************************/
 STATUS AutoStandby_GfxKeyEvent(void);
+
 #endif /* _AUTOSTANDBY_H_ */
 

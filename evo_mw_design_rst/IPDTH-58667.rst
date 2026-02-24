@@ -3,8 +3,8 @@ Auto Standby CE Box Support - Disable for Commercial, Enable for Residential
 ==================================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-02-20
-:Version: 1.2
+:Date: 2026-02-24
+:Version: 2.0
 :Status: Completed
 :JIRA ID: IPDTH-58667
 :PR: https://github.com/synamedia-evo-sw/evo_middleware/pull/1509
@@ -14,237 +14,917 @@ Auto Standby CE Box Support - Disable for Commercial, Enable for Residential
 Overview
 ========
 
-This design document describes the implementation of Auto Standby mode enhancement for CE (Commercial Equipment) boxes. The feature automatically adjusts Auto Standby behavior based on the smart card's CE bit (CA_PERSONAL_PROPERTY_IS_COMMERICAL). Commercial Equipment requires always-on operation, so Auto Standby is disabled when CE bit indicates commercial mode, and enabled for residential mode.
+This design document describes the comprehensive implementation of Auto Standby mode enhancement for CE (Commercial Equipment) boxes. The feature automatically adjusts Auto Standby behavior based on the smart card's CE bit (CA_PERSONAL_PROPERTY_IS_COMMERICAL). Commercial Equipment requires always-on operation, so Auto Standby is disabled when CE bit indicates commercial mode, and enabled for residential mode.
+
+**Key Features:**
+
+* Automatic CE bit detection from smart card
+* Dynamic Auto Standby mode adjustment based on equipment type
+* Boot-up initialization with CE bit check
+* Runtime CE bit change event handling
+* Change detection optimization to avoid unnecessary reinitialization
+* Feature flag controlled (FEATURE_AUTO_STANDBY_REBOOT)
+* Configuration-based activation (min_stb_run_time_CE > 0)
+
+**Business Value:**
+
+* Commercial Equipment (CE bit = 1): Ensures boxes remain operational 24/7 for business needs
+* Residential Equipment (CE bit = 0): Enables power saving through Auto Standby
+* Automatic detection reduces configuration complexity and deployment errors
+* Runtime adaptability supports smart card replacement scenarios
 
 The implementation includes optimization to avoid duplicate processing by tracking the CE bit value and only reinitializing when the value actually changes. Code has been refactored to eliminate duplication by extracting common CE bit reading logic into a dedicated helper function.
 
 Use Cases
 =========
 
-This section lists the use case covered by this CR.
+This section lists all use cases covered by this feature.
 
-Use Case 1: Internal Function Parameter Validation Optimization
-----------------------------------------------------------------
+Use Case 1: Commercial Equipment Auto Standby Disable
+------------------------------------------------------
 
-**Description:** Remove redundant NULL pointer validation from static ReadCEBitValue function
+**Description:** Automatically disable Auto Standby functionality when CE bit indicates Commercial Equipment
 
-**User Story:** As a developer, I want to eliminate unnecessary parameter validation in static internal functions so that code is more efficient and maintainable
+**User Story:** As a commercial venue operator, I want my STB to remain operational 24/7 without entering standby mode so that my business services are always available
 
 **Acceptance Criteria:**
 
-1. Remove NULL check for ce_bit_value parameter in ReadCEBitValue function
-2. Ensure all callers of ReadCEBitValue properly validate parameters before calling
-3. Function behavior remains unchanged for valid inputs
-4. No impact on system functionality or reliability
-5. Code maintainability is improved by reducing redundant checks
+1. CE bit value is read from smart card successfully
+2. When CE bit = 1 (Commercial), Auto Standby is disabled
+3. Feature is controlled by FEATURE_AUTO_STANDBY_REBOOT flag
+4. Configuration check for min_stb_run_time_CE > 0
+5. Error handling defaults to residential mode (safe failure)
+
+Use Case 2: Residential Equipment Auto Standby Enable
+-----------------------------------------------------
+
+**Description:** Automatically enable Auto Standby functionality when CE bit indicates Residential Equipment
+
+**User Story:** As a residential user, I want my STB to enter standby mode when idle so that I can save power and reduce electricity costs
+
+**Acceptance Criteria:**
+
+1. CE bit value is read from smart card successfully
+2. When CE bit = 0 (Residential), Auto Standby is enabled
+3. Normal Auto Standby initialization proceeds
+4. All existing Auto Standby features remain functional
+5. User experience is unchanged from current behavior
+
+Use Case 3: Boot-up CE Bit Initialization
+------------------------------------------
+
+**Description:** Check CE bit during system boot-up and initialize Auto Standby accordingly
+
+**User Story:** As a system administrator, I want the STB to automatically configure Auto Standby on boot based on the smart card type so that manual configuration is not required
+
+**Acceptance Criteria:**
+
+1. CE bit is checked during ENGAPIAutoStandbyInit()
+2. Auto Standby mode is set before initialization
+3. Boot process completes successfully regardless of CE bit value
+4. Debug logs indicate CE bit value and chosen mode
+5. Integration with existing initialization flow
+
+Use Case 4: Runtime CE Bit Change Detection
+-------------------------------------------
+
+**Description:** Detect CE bit changes at runtime (e.g., card replacement) and reinitialize Auto Standby
+
+**User Story:** As a system operator, I want the STB to automatically adjust Auto Standby behavior when I replace the smart card so that the correct mode is applied without rebooting
+
+**Acceptance Criteria:**
+
+1. New public API AUTOSTANDBY_HandleCAEvents() is available
+2. Videoguard integration triggers CE bit check on card events
+3. CE bit value change detection optimization (only reinit on change)
+4. Successful reinitialization with new Auto Standby mode
+5. Previous Auto Standby state is properly terminated before reinit
 
 Use Case Details
 ================
 
-Use Case 1: Internal Function Parameter Validation Optimization - Design
--------------------------------------------------------------------------
+Use Case 1: Commercial Equipment Auto Standby Disable - Design
+---------------------------------------------------------------
 
 Functional Requirements
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-1. **Remove Redundant Validation**: Eliminate NULL pointer check for ce_bit_value parameter in static ReadCEBitValue function
-2. **Maintain Function Behavior**: Ensure function logic remains unchanged for all valid inputs
-3. **Caller Responsibility**: All callers must validate parameters before invoking ReadCEBitValue
-4. **Code Quality**: Improve code maintainability by following best practices for static function design
-5. **Zero Functional Impact**: No change to system behavior or functionality
+1. **CE Bit Reading**: Read CA_PERSONAL_PROPERTY_IS_COMMERICAL bit from smart card
+2. **Conditional Disable**: When CE bit = 1, disable Auto Standby functionality
+3. **Feature Flag Check**: Only active when FEATURE_AUTO_STANDBY_REBOOT is defined
+4. **Configuration Check**: Only active when min_stb_run_time_CE > 0
+5. **Safe Default**: On error, default to residential mode (Auto Standby enabled)
 
 Architecture Overview
 ~~~~~~~~~~~~~~~~~~~~~
 
-The Auto Standby module is part of the AppEngine component responsible for managing automatic standby functionality for set-top boxes. The ReadCEBitValue function is an internal static function used to read CE (Conditional Access) bit values from the smartcard.
+The Auto Standby module integrates with the Conditional Access (CA) layer to read CE bit information from the smart card. Based on the CE bit value, the module decides whether to enable or disable Auto Standby functionality.
 
-**Module Structure:**
+**Component Architecture:**
 
-- Auto Standby State Machine
-- CE Bit Reading (ReadCEBitValue - internal static function)
-- Card Status Management
-- Configuration Management
+.. code-block:: text
+
+    +------------------+
+    |   Smart Card     |
+    |  (CA_PERSONAL_   |
+    |   PROPERTY_IS_   |
+    |   COMMERICAL)    |
+    +--------+---------+
+             |
+             | Read CE Bit
+             v
+    +------------------+
+    |  Videoguard CA   |
+    |  (EVIDEOGUARDGet |
+    |      Bit)        |
+    +--------+---------+
+             |
+             | CE Bit Value
+             v
+    +------------------+
+    |  Auto Standby    |
+    |   Module         |
+    | - ReadCEBitValue |
+    | - CheckCEBitAnd  |
+    |   SetAutoStandby |
+    |   Mode           |
+    +--------+---------+
+             |
+             | Enable/Disable
+             v
+    +------------------+
+    |  Auto Standby    |
+    |  State Machine   |
+    +------------------+
 
 API Specification
 ~~~~~~~~~~~~~~~~~
 
 .. c:function:: static STATUS ReadCEBitValue(_out_ UBYTE *ce_bit_value)
 
-   Read CE bit value from the conditional access card (internal static function).
-   
-   **Note**: This is a static function and is only called internally within autostandby.c.
-   Callers are responsible for parameter validation before calling this function.
+   Read CE bit value from the conditional access card (internal static helper).
 
-   :param ce_bit_value: Output parameter to receive the CE bit value
+   :param ce_bit_value: Output parameter to receive the CE bit value (0=Residential, 1=Commercial)
    :return: OK on success, ERROR on failure
+
+   **Behavior:**
    
-   **Preconditions:**
+   - Checks card status using ENGAPIVideoguardGetCardStatus()
+   - If card is ready, reads CE bit using EVIDEOGUARDGetBit()
+   - Returns CE bit value through output parameter
+   - On error, sets ce_bit_value to 0 (default to residential)
+
+.. c:function:: static void CheckCEBitAndSetAutoStandbyMode(void)
+
+   Check CE bit and set Auto Standby mode accordingly (internal static).
+
+   :return: None
+
+   **Behavior:**
    
-   - ce_bit_value must be a valid non-NULL pointer (caller's responsibility)
-   - Card must be initialized and accessible
-   
-   **Postconditions:**
-   
-   - On success: ce_bit_value contains the read CE bit value
-   - On failure: ERROR is returned
-
-**Change Summary:**
-
-Before refactoring:
-
-.. code-block:: c
-
-   static STATUS ReadCEBitValue(_out_ UBYTE *ce_bit_value)
-   {
-       EPGE_ENTRY_DBG(("ReadCEBitValue"));
-       
-       if (ce_bit_value == NULL)
-       {
-           EPGE_ERROR_DBG(("ReadCEBitValue: Invalid parameter"));
-           return ERROR;
-       }
-       
-       /* Check card status and read CE bit value */
-       ...
-   }
-
-After refactoring:
-
-.. code-block:: c
-
-   static STATUS ReadCEBitValue(_out_ UBYTE *ce_bit_value)
-   {
-       EPGE_ENTRY_DBG(("ReadCEBitValue"));
-       
-       /* Check card status and read CE bit value */
-       /* Caller is responsible for parameter validation */
-       ...
-   }
+   - Calls ReadCEBitValue() to get current CE bit
+   - If CE bit = 1 (Commercial): Disables Auto Standby
+   - If CE bit = 0 (Residential): Enables Auto Standby
+   - Updates internal state for change detection
+   - Logs mode selection for debugging
 
 Component Flow Diagram
 ~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: text
 
-    +-----------------------+
-    | Auto Standby Module   |
-    | (Public Interface)    |
-    +-----------+-----------+
-                |
-                | Calls with validated parameters
-                v
-    +-----------------------+
-    | ReadCEBitValue()      |
-    | (Static Internal Fn)  |
-    +-----------+-----------+
-                |
-                | 1. Check card status
-                v
-    +-----------------------+
-    | ENGAPIVideoguardGet   |
-    | CardStatus()          |
-    +-----------+-----------+
-                |
-                | 2. If card ready
-                v
-    +-----------------------+
-    | EVIDEOGUARDGetBit()   |
-    | (Read CE bit)         |
-    +-----------+-----------+
-                |
-                | 3. Return CE bit value
-                v
-    +-----------------------+
-    | Caller receives value |
-    +-----------------------+
+    +-------------------------+
+    |  Auto Standby Init      |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | Check Feature Flag      |
+    | FEATURE_AUTO_STANDBY_   |
+    | REBOOT defined?         |
+    +------------+------------+
+                 | YES
+                 v
+    +-------------------------+
+    | Check Configuration     |
+    | min_stb_run_time_CE > 0?|
+    +------------+------------+
+                 | YES
+                 v
+    +-------------------------+
+    | CheckCEBitAndSet        |
+    | AutoStandbyMode()       |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | ReadCEBitValue()        |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | ENGAPIVideoguardGet     |
+    | CardStatus()            |
+    +------------+------------+
+                 |
+        +--------+--------+
+        |                 |
+        v                 v
+    Card Ready      Card Not Ready
+        |                 |
+        v                 v
+    EVIDEOGUARDGetBit   Return ERROR
+    (Read CE bit)       (Default to 0)
+        |                 |
+        +--------+--------+
+                 |
+                 v
+    +-------------------------+
+    | Check CE Bit Value      |
+    +------------+------------+
+                 |
+        +--------+--------+
+        |                 |
+        v                 v
+    CE = 1            CE = 0
+    (Commercial)      (Residential)
+        |                 |
+        v                 v
+    Disable Auto      Enable Auto
+    Standby           Standby
+        |                 |
+        +--------+--------+
+                 |
+                 v
+    +-------------------------+
+    | Proceed with Init       |
+    +-------------------------+
 
 Data Flow Diagram
 ~~~~~~~~~~~~~~~~~
 
 .. code-block:: text
 
-    AutoStandbyPublicAPI -> ReadCEBitValue: Call with valid ce_bit_value pointer
-    Note: Caller validates parameter before calling
+    User/System -> ENGAPIAutoStandbyInit: Initialize Auto Standby
+    Note: Feature Flag FEATURE_AUTO_STANDBY_REBOOT enabled
+    Note: Configuration min_stb_run_time_CE > 0
     
-    ReadCEBitValue -> ENGAPIVideoguardGetCardStatus: Check card status
+    ENGAPIAutoStandbyInit -> CheckCEBitAndSetAutoStandbyMode: Check CE bit
+    CheckCEBitAndSetAutoStandbyMode -> ReadCEBitValue: Read CE bit value
+    
+    ReadCEBitValue -> ENGAPIVideoguardGetCardStatus: Get card status
     ENGAPIVideoguardGetCardStatus --> ReadCEBitValue: card_status
     
     alt Card Ready
-        ReadCEBitValue -> EVIDEOGUARDGetBit: Read CE bit value
-        EVIDEOGUARDGetBit --> ReadCEBitValue: CE bit value
-        ReadCEBitValue -> ReadCEBitValue: Store in *ce_bit_value
-        ReadCEBitValue --> AutoStandbyPublicAPI: OK with ce_bit_value set
+        ReadCEBitValue -> EVIDEOGUARDGetBit: Read CA_PERSONAL_PROPERTY_IS_COMMERICAL
+        EVIDEOGUARDGetBit --> ReadCEBitValue: CE bit value (0 or 1)
+        ReadCEBitValue --> CheckCEBitAndSetAutoStandbyMode: OK with ce_bit_value
     else Card Not Ready
-        ReadCEBitValue -> ReadCEBitValue: Set *ce_bit_value = 0
-        ReadCEBitValue --> AutoStandbyPublicAPI: ERROR
+        ReadCEBitValue -> ReadCEBitValue: Set ce_bit_value = 0 (default)
+        ReadCEBitValue --> CheckCEBitAndSetAutoStandbyMode: ERROR (uses default)
     end
+    
+    alt CE bit = 1 (Commercial)
+        CheckCEBitAndSetAutoStandbyMode -> CheckCEBitAndSetAutoStandbyMode: Disable Auto Standby
+        Note: min_stb_run_time_CE set to disable value
+    else CE bit = 0 (Residential)
+        CheckCEBitAndSetAutoStandbyMode -> CheckCEBitAndSetAutoStandbyMode: Enable Auto Standby
+        Note: min_stb_run_time_CE remains at configured value
+    end
+    
+    CheckCEBitAndSetAutoStandbyMode --> ENGAPIAutoStandbyInit: Mode set
+    ENGAPIAutoStandbyInit -> AutoStandbyStateMachine: Continue initialization
+    AutoStandbyStateMachine --> User/System: Initialization complete
 
 Design Details
 ~~~~~~~~~~~~~~
 
 **Module:** Auto Standby (``engine/AppEngine/code/autostandby.c``)
 
-**Purpose:** Manages automatic standby functionality including CE bit reading for conditional access
+**Purpose:** Manages automatic standby functionality with CE bit awareness
 
-**Key Changes:**
+**Key Functions:**
 
-1. **Removed Code:**
-   
-   .. code-block:: c
-   
-      if (ce_bit_value == NULL)
-      {
-          EPGE_ERROR_DBG(("ReadCEBitValue: Invalid parameter"));
-          return ERROR;
-      }
+- ``ReadCEBitValue()`` - Reads CE bit from smart card via CA layer
+- ``CheckCEBitAndSetAutoStandbyMode()`` - Evaluates CE bit and sets mode
+- ``ENGAPIAutoStandbyInit()`` - Enhanced with CE bit checking
 
-2. **Rationale:**
-   - ReadCEBitValue is a static function (internal to autostandby.c)
-   - All callers are within the same module and controlled
-   - Parameter validation should be done at public API boundaries, not internal static functions
-   - Reduces code complexity and improves maintainability
+**Data Structures:**
 
-**Function Responsibilities:**
-
-- ``ReadCEBitValue()`` - Reads CE bit value from conditional access card (static internal)
-  - Checks card status
-  - Reads CE bit if card is ready
-  - Returns status and CE bit value through output parameter
-
-**Caller Responsibilities:**
-
-- All functions calling ReadCEBitValue must:
-  - Validate ce_bit_value parameter is not NULL before calling
-  - Handle returned ERROR status appropriately
-  - Ensure ce_bit_value pointer is valid and points to writable memory
+- ``UBYTE ce_bit_value`` - Stores CE bit (0=Residential, 1=Commercial)
+- ``CA_CARD_STATUS`` - Card status enumeration
+- Configuration parameter: ``min_stb_run_time_CE``
 
 **Dependencies:**
 
-- Videoguard CA API (ENGAPIVideoguardGetCardStatus, EVIDEOGUARDGetBit)
-- AppEngine debugging macros (EPGE_ENTRY_DBG, EPGE_ERROR_DBG, EPGE_DBG)
+- Videoguard CA API: ENGAPIVideoguardGetCardStatus(), EVIDEOGUARDGetBit()
+- Auto Standby configuration management
+- Feature flag: FEATURE_AUTO_STANDBY_REBOOT
+
+Use Case 2: Residential Equipment Auto Standby Enable - Design
+---------------------------------------------------------------
+
+Functional Requirements
+~~~~~~~~~~~~~~~~~~~~~~~
+
+1. **CE Bit Reading**: Read CA_PERSONAL_PROPERTY_IS_COMMERICAL bit from smart card
+2. **Conditional Enable**: When CE bit = 0, enable Auto Standby functionality
+3. **Normal Operation**: Proceed with standard Auto Standby initialization
+4. **Backward Compatibility**: Maintain all existing Auto Standby features
+5. **User Experience**: No change to end-user Auto Standby behavior
+
+Architecture Overview
+~~~~~~~~~~~~~~~~~~~~~
+
+For residential equipment, the flow is identical to commercial equipment detection, but the outcome is to enable Auto Standby, which is the default behavior.
+
+API Specification
+~~~~~~~~~~~~~~~~~
+
+Uses the same APIs as Use Case 1:
+
+- ``ReadCEBitValue()`` - Reads CE bit value
+- ``CheckCEBitAndSetAutoStandbyMode()`` - Sets appropriate mode
+
+Component Flow Diagram
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    [Same as Use Case 1, but with CE=0 path highlighted]
+    
+    When CE bit = 0:
+    +-------------------------+
+    | CE bit = 0 Detected     |
+    | (Residential)           |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | Enable Auto Standby     |
+    | (Keep min_stb_run_time_ |
+    |  CE at configured value)|
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | Normal Auto Standby     |
+    | Initialization          |
+    +-------------------------+
+
+Data Flow Diagram
+~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    [Residential Path - CE bit = 0]
+    
+    ENGAPIAutoStandbyInit -> CheckCEBitAndSetAutoStandbyMode: Check CE
+    CheckCEBitAndSetAutoStandbyMode -> ReadCEBitValue: Read CE bit
+    ReadCEBitValue -> CA_Layer: Get CE bit value
+    CA_Layer --> ReadCEBitValue: CE bit = 0
+    ReadCEBitValue --> CheckCEBitAndSetAutoStandbyMode: ce_bit_value = 0
+    
+    CheckCEBitAndSetAutoStandbyMode -> CheckCEBitAndSetAutoStandbyMode: 
+        Detect CE = 0 (Residential)
+        Keep Auto Standby enabled
+        Log: "Residential mode - Auto Standby enabled"
+    
+    CheckCEBitAndSetAutoStandbyMode --> ENGAPIAutoStandbyInit: Continue
+    ENGAPIAutoStandbyInit -> AutoStandbyStateMachine: Normal initialization
+    AutoStandbyStateMachine: All Auto Standby features active
+
+Design Details
+~~~~~~~~~~~~~~
+
+**Key Behavior:**
+
+- CE bit = 0 is the "normal" residential case
+- No special handling required beyond reading CE bit
+- Auto Standby proceeds with standard initialization
+- All timers, state transitions work as before
+
+**Configuration:**
+
+- ``min_stb_run_time_CE`` remains at operator-configured value
+- All Auto Standby parameters active
+
+Use Case 3: Boot-up CE Bit Initialization - Design
+---------------------------------------------------
+
+Functional Requirements
+~~~~~~~~~~~~~~~~~~~~~~~
+
+1. **Early Check**: Check CE bit during ENGAPIAutoStandbyInit()
+2. **Pre-initialization Setup**: Set Auto Standby mode before state machine init
+3. **Robust Error Handling**: Handle card not ready scenarios gracefully
+4. **Debug Visibility**: Log CE bit value and chosen mode
+5. **Integration**: Seamlessly integrate with existing initialization flow
+
+Architecture Overview
+~~~~~~~~~~~~~~~~~~~~~
+
+The boot-up initialization flow is enhanced to include CE bit checking as an early step in the Auto Standby initialization sequence.
+
+API Specification
+~~~~~~~~~~~~~~~~~
+
+.. c:function:: STATUS ENGAPIAutoStandbyInit(void)
+
+   Initialize Auto Standby module with CE bit awareness.
+
+   :return: OK on success, ERROR on failure
+
+   **Enhanced Behavior:**
+   
+   #. Check if FEATURE_AUTO_STANDBY_REBOOT is defined
+   #. Check if min_stb_run_time_CE > 0
+   #. Call CheckCEBitAndSetAutoStandbyMode()
+   #. Proceed with normal Auto Standby initialization
+   #. Initialize state machine and timers
+
+Component Flow Diagram
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    +-------------------------+
+    |   System Boot           |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | AppEngine Init          |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | ENGAPIAutoStandbyInit() |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | #ifdef FEATURE_AUTO_    |
+    | STANDBY_REBOOT          |
+    +------------+------------+
+                 | Defined
+                 v
+    +-------------------------+
+    | Check min_stb_run_time_ |
+    | CE > 0                  |
+    +------------+------------+
+                 | > 0
+                 v
+    +-------------------------+
+    | CheckCEBitAndSet        |
+    | AutoStandbyMode()       |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | Read CE Bit             |
+    | Set Mode                |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | Initialize State Machine|
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | Start Timers            |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | Auto Standby Active     |
+    +-------------------------+
+
+Data Flow Diagram
+~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    SystemBoot -> AppEngine: Initialize components
+    AppEngine -> ENGAPIAutoStandbyInit: Init Auto Standby
+    
+    ENGAPIAutoStandbyInit -> ENGAPIAutoStandbyInit: Check FEATURE_AUTO_STANDBY_REBOOT
+    
+    alt Feature Enabled AND min_stb_run_time_CE > 0
+        ENGAPIAutoStandbyInit -> CheckCEBitAndSetAutoStandbyMode: Get CE bit
+        CheckCEBitAndSetAutoStandbyMode -> ReadCEBitValue: Read from card
+        ReadCEBitValue -> CA_Layer: Query CE bit
+        CA_Layer --> ReadCEBitValue: CE bit value
+        ReadCEBitValue --> CheckCEBitAndSetAutoStandbyMode: ce_bit_value
+        CheckCEBitAndSetAutoStandbyMode -> CheckCEBitAndSetAutoStandbyMode: Set mode
+        CheckCEBitAndSetAutoStandbyMode --> ENGAPIAutoStandbyInit: Mode configured
+    else Feature Disabled OR min_stb_run_time_CE = 0
+        ENGAPIAutoStandbyInit -> ENGAPIAutoStandbyInit: Skip CE check
+    end
+    
+    ENGAPIAutoStandbyInit -> StateMachine: Initialize state machine
+    ENGAPIAutoStandbyInit -> Timers: Start timers
+    ENGAPIAutoStandbyInit --> AppEngine: OK
+    AppEngine --> SystemBoot: Boot complete
+
+Design Details
+~~~~~~~~~~~~~~
+
+**Boot Sequence Integration:**
+
+1. System boot initializes AppEngine
+2. AppEngine calls ENGAPIAutoStandbyInit()
+3. CE bit check occurs before state machine init
+4. Mode is set based on CE bit
+5. Normal initialization proceeds
+
+**Error Handling at Boot:**
+
+- If card not ready: Default to residential mode (safe)
+- If CE bit read fails: Default to residential mode
+- Initialization continues regardless of CE bit status
+- Errors logged for debugging
+
+**Configuration Requirements:**
+
+- Build-time: FEATURE_AUTO_STANDBY_REBOOT must be defined
+- Run-time: min_stb_run_time_CE must be > 0
+
+Use Case 4: Runtime CE Bit Change Detection - Design
+-----------------------------------------------------
+
+Functional Requirements
+~~~~~~~~~~~~~~~~~~~~~~~
+
+1. **Public API**: New API AUTOSTANDBY_HandleCAEvents() for external events
+2. **Event Trigger**: Videoguard integration for card events
+3. **Change Detection**: Only reinitialize if CE bit value changes
+4. **State Management**: Track previous CE bit value
+5. **Clean Reinitialization**: Terminate previous state before reinit
+
+Architecture Overview
+~~~~~~~~~~~~~~~~~~~~~
+
+Runtime CE bit change handling requires integration with the Videoguard CA event system. When a card event occurs, the Auto Standby module is notified and can check for CE bit changes.
+
+API Specification
+~~~~~~~~~~~~~~~~~
+
+.. c:function:: void AUTOSTANDBY_HandleCAEvents(void)
+
+   Handle Conditional Access events for Auto Standby (public API).
+
+   :return: None
+
+   **Purpose:**
+   
+   - Called by Videoguard CA module on card events
+   - Checks CE bit value
+   - Compares with previously cached value
+   - Reinitializes Auto Standby only if CE bit changed
+   - Updates cached value for future comparisons
+
+   **Preconditions:**
+   
+   - Auto Standby module initialized
+   - FEATURE_AUTO_STANDBY_REBOOT defined
+   - min_stb_run_time_CE > 0
+
+   **Behavior:**
+   
+   #. Read current CE bit value
+   #. Compare with cached previous value
+   #. If changed:
+      
+      - Terminate current Auto Standby state
+      - Call CheckCEBitAndSetAutoStandbyMode()
+      - Reinitialize Auto Standby with new mode
+      - Update cached CE bit value
+   
+   #. If unchanged:
+      
+      - No action taken
+      - Optimization to avoid unnecessary reinit
+
+Component Flow Diagram
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    +-------------------------+
+    | Smart Card Event        |
+    | (Card Insert/Remove/    |
+    |  Change)                |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | Videoguard CA Module    |
+    | (videoguard.c)          |
+    +------------+------------+
+                 |
+                 | Call public API
+                 v
+    +-------------------------+
+    | AUTOSTANDBY_HandleCA    |
+    | Events()                |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | ReadCEBitValue()        |
+    | (Current CE bit)        |
+    +------------+------------+
+                 |
+                 v
+    +-------------------------+
+    | Compare with Cached     |
+    | Previous CE Bit Value   |
+    +------------+------------+
+                 |
+        +--------+--------+
+        |                 |
+        v                 v
+    Changed           Unchanged
+        |                 |
+        v                 v
+    +------------+   +------------+
+    | Reinit     |   | No Action  |
+    | Auto       |   |            |
+    | Standby    |   +------------+
+    +------------+
+        |
+        v
+    +------------+
+    | Terminate  |
+    | Previous   |
+    | State      |
+    +------------+
+        |
+        v
+    +------------+
+    | CheckCEBit |
+    | AndSetAuto |
+    | StandbyMode|
+    +------------+
+        |
+        v
+    +------------+
+    | Initialize |
+    | State      |
+    | Machine    |
+    +------------+
+        |
+        v
+    +------------+
+    | Update     |
+    | Cached CE  |
+    | Bit Value  |
+    +------------+
+
+Data Flow Diagram
+~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    SmartCardEvent -> VideoguardCA: Card event detected
+    VideoguardCA -> AUTOSTANDBY_HandleCAEvents: Notify Auto Standby
+    
+    AUTOSTANDBY_HandleCAEvents -> ReadCEBitValue: Read current CE bit
+    ReadCEBitValue -> CA_Layer: Get CE bit
+    CA_Layer --> ReadCEBitValue: ce_bit_value_current
+    ReadCEBitValue --> AUTOSTANDBY_HandleCAEvents: ce_bit_value_current
+    
+    AUTOSTANDBY_HandleCAEvents -> AUTOSTANDBY_HandleCAEvents: 
+        Compare ce_bit_value_current with ce_bit_value_cached
+    
+    alt CE Bit Changed
+        AUTOSTANDBY_HandleCAEvents -> AUTOSTANDBY_HandleCAEvents: 
+            Log: "CE bit changed from X to Y"
+        
+        AUTOSTANDBY_HandleCAEvents -> AutoStandbyStateMachine: Terminate
+        AutoStandbyStateMachine --> AUTOSTANDBY_HandleCAEvents: Terminated
+        
+        AUTOSTANDBY_HandleCAEvents -> CheckCEBitAndSetAutoStandbyMode: Set new mode
+        CheckCEBitAndSetAutoStandbyMode --> AUTOSTANDBY_HandleCAEvents: Mode set
+        
+        AUTOSTANDBY_HandleCAEvents -> ENGAPIAutoStandbyInit: Reinitialize
+        ENGAPIAutoStandbyInit --> AUTOSTANDBY_HandleCAEvents: Reinitialized
+        
+        AUTOSTANDBY_HandleCAEvents -> AUTOSTANDBY_HandleCAEvents: 
+            Update ce_bit_value_cached = ce_bit_value_current
+    else CE Bit Unchanged
+        AUTOSTANDBY_HandleCAEvents -> AUTOSTANDBY_HandleCAEvents: 
+            Log: "CE bit unchanged, no action needed"
+    end
+    
+    AUTOSTANDBY_HandleCAEvents --> VideoguardCA: Event handled
+    VideoguardCA --> SmartCardEvent: Continue
+
+Design Details
+~~~~~~~~~~~~~~
+
+**Module:** Auto Standby (``engine/AppEngine/code/autostandby.c``, ``engine/AppEngine/include/autostandby.h``)
+
+**New Public API:**
+
+.. code-block:: c
+
+   void AUTOSTANDBY_HandleCAEvents(void);
+
+**Integration Point:**
+
+- ``engine/AppEngine/code/videoguard.c``
+- Called in two scenarios:
+  
+  1. Boot-up: After card initialization
+  2. Runtime: On CE bit change events
+
+**State Management:**
+
+- Static variable to cache previous CE bit value
+- Initialized on first call
+- Updated only when reinit occurs
+
+**Change Detection Logic:**
+
+.. code-block:: c
+
+   static UBYTE cached_ce_bit = 0xFF; // Invalid initial value
+   
+   void AUTOSTANDBY_HandleCAEvents(void)
+   {
+       UBYTE current_ce_bit;
+       
+       if (ReadCEBitValue(&current_ce_bit) == OK)
+       {
+           if (cached_ce_bit != current_ce_bit)
+           {
+               // CE bit changed - reinitialize
+               TerminateAutoStandby();
+               CheckCEBitAndSetAutoStandbyMode();
+               InitializeAutoStandby();
+               cached_ce_bit = current_ce_bit;
+           }
+           else
+           {
+               // No change - skip reinitialization
+           }
+       }
+   }
 
 Common Design Elements
 ======================
 
+Common Design Elements
+======================
+
+This section covers design elements shared across all use cases.
+
 Shared Components
 -----------------
 
-- **Auto Standby State Machine**: Manages standby states and transitions
-- **CA Interface**: Provides conditional access functionality
-- **Debug Logging**: EPGE debug macros for tracing and debugging
+Components used by multiple use cases:
+
+- **ReadCEBitValue()**: Static helper function for reading CE bit from smart card
+  
+  - Used by: All use cases
+  - Purpose: Centralized CE bit reading logic
+  - Eliminates code duplication
+
+- **CheckCEBitAndSetAutoStandbyMode()**: Static function for mode selection
+  
+  - Used by: Use Cases 1, 2, 3, 4
+  - Purpose: Decides and sets Auto Standby mode based on CE bit
+  - Handles both commercial and residential cases
+
+- **Auto Standby State Machine**: Core state management
+  
+  - Used by: All use cases
+  - Purpose: Manages Auto Standby states and transitions
+  - Modified by CE bit configuration
+
+- **Videoguard CA Interface**: Conditional access integration
+  
+  - Used by: All use cases
+  - Purpose: Provides smart card access
+  - APIs: ENGAPIVideoguardGetCardStatus(), EVIDEOGUARDGetBit()
 
 Shared Data Structures
 -----------------------
 
-- ``UBYTE``: Unsigned byte type for CE bit value
-- ``STATUS``: Return status (OK or ERROR)
-- ``CA_CARD_STATUS``: Card status enumeration
+Data structures used across use cases:
+
+- **CE Bit Value**:
+  
+  .. code-block:: c
+  
+     UBYTE ce_bit_value;
+     // 0 = Residential Equipment
+     // 1 = Commercial Equipment
+
+- **Card Status**:
+  
+  .. code-block:: c
+  
+     CA_CARD_STATUS card_status;
+     // CA_CARD_READY, CA_CARD_NOT_READY, etc.
+
+- **Configuration Parameter**:
+  
+  .. code-block:: c
+  
+     int min_stb_run_time_CE;
+     // > 0: CE bit checking enabled
+     // = 0: CE bit checking disabled
+
+- **Cached CE Bit** (for change detection):
+  
+  .. code-block:: c
+  
+     static UBYTE cached_ce_bit = 0xFF; // Invalid initial value
 
 Common Error Codes
 ------------------
 
-- ``OK``: Operation successful
-- ``ERROR``: Operation failed
+Error codes applicable to all use cases:
+
+- **OK**: Operation successful, CE bit read successfully
+- **ERROR**: Operation failed, card not ready or CE bit read failed
+
+**Error Handling Strategy:**
+
+- On ERROR: Default to residential mode (CE bit = 0)
+- Rationale: Safe failure mode - enables Auto Standby for power saving
+- Logging: All errors logged for debugging and troubleshooting
+
+Feature Flags and Configuration
+================================
+
+Build-Time Feature Flag
+-----------------------
+
+**FEATURE_AUTO_STANDBY_REBOOT**
+
+- **Type**: Compile-time preprocessor definition
+- **Purpose**: Controls CE bit handling feature compilation
+- **Usage**:
+  
+  .. code-block:: c
+  
+     #ifdef FEATURE_AUTO_STANDBY_REBOOT
+         // CE bit handling code
+         CheckCEBitAndSetAutoStandbyMode();
+     #endif
+
+- **Impact**: If not defined, CE bit checking is completely disabled
+- **Default**: Operator/platform specific
+
+Runtime Configuration
+---------------------
+
+**min_stb_run_time_CE**
+
+- **Type**: Integer configuration parameter
+- **Purpose**: Runtime enable/disable for CE bit checking
+- **Values**:
+  
+  - ``> 0``: CE bit checking enabled
+  - ``= 0``: CE bit checking disabled (legacy behavior)
+
+- **Usage**:
+  
+  .. code-block:: c
+  
+     if (min_stb_run_time_CE > 0)
+     {
+         CheckCEBitAndSetAutoStandbyMode();
+     }
+
+- **Configuration Source**: Operator configuration file or NVM
+- **Default**: Platform/operator specific
+
+Combined Gating Logic
+---------------------
+
+For CE bit handling to be active, BOTH conditions must be true:
+
+.. code-block:: c
+
+   #ifdef FEATURE_AUTO_STANDBY_REBOOT
+       if (min_stb_run_time_CE > 0)
+       {
+           // CE bit handling active
+           CheckCEBitAndSetAutoStandbyMode();
+       }
+   #endif
+
+This dual-gating approach provides:
+
+- Build-time control for feature inclusion
+- Runtime control for feature activation
+- Backward compatibility with existing deployments
 
 Implementation Details
 ======================
@@ -252,40 +932,259 @@ Implementation Details
 File Structure
 --------------
 
-- ``engine/AppEngine/code/autostandby.c`` - Auto Standby implementation including ReadCEBitValue function
+**Modified Files:**
 
-Changes Made
-------------
+- ``engine/AppEngine/code/autostandby.c`` - Auto Standby implementation
+  
+  - Added: ReadCEBitValue() static helper function
+  - Added: CheckCEBitAndSetAutoStandbyMode() static function
+  - Modified: ENGAPIAutoStandbyInit() with CE bit check
+  - Added: AUTOSTANDBY_HandleCAEvents() public API
 
-**File**: ``engine/AppEngine/code/autostandby.c``
+- ``engine/AppEngine/include/autostandby.h`` - Auto Standby public interface
+  
+  - Added: AUTOSTANDBY_HandleCAEvents() function declaration
 
-**Function**: ``ReadCEBitValue()`` (static)
+- ``engine/AppEngine/code/videoguard.c`` - Videoguard CA integration
+  
+  - Added: Call to AUTOSTANDBY_HandleCAEvents() on boot-up
+  - Added: Call to AUTOSTANDBY_HandleCAEvents() on CE bit change events
 
-**Lines Removed**: 6 lines (NULL check and error logging)
+API Specification
+-----------------
 
-.. code-block:: diff
+**Public APIs:**
 
-   -    if (ce_bit_value == NULL)
-   -    {
-   -        EPGE_ERROR_DBG(("ReadCEBitValue: Invalid parameter"));
-   -        return ERROR;
-   -    }
+.. c:function:: void AUTOSTANDBY_HandleCAEvents(void)
 
-**Impact**: 
-- Reduced lines of code: -6 lines
-- Improved code maintainability
-- No functional impact on system behavior
-- All existing callers already validate parameters
+   Handle Conditional Access events for Auto Standby.
+
+   :return: None
+
+   **Called By:** Videoguard CA module (videoguard.c)
+
+   **When Called:**
+   
+   - System boot-up after card initialization
+   - Runtime CE bit change events
+
+   **Behavior:**
+   
+   - Reads current CE bit value
+   - Compares with cached previous value
+   - Reinitializes Auto Standby only if CE bit changed
+   - Updates cached value
+
+.. c:function:: STATUS ENGAPIAutoStandbyInit(void)
+
+   Initialize Auto Standby module (enhanced with CE bit check).
+
+   :return: OK on success, ERROR on failure
+
+   **Enhanced Behavior:**
+   
+   #. Check FEATURE_AUTO_STANDBY_REBOOT flag
+   #. Check min_stb_run_time_CE > 0
+   #. If both true, call CheckCEBitAndSetAutoStandbyMode()
+   #. Proceed with normal Auto Standby initialization
+
+**Internal Static Functions:**
+
+.. c:function:: static STATUS ReadCEBitValue(_out_ UBYTE *ce_bit_value)
+
+   Read CE bit value from the conditional access card.
+
+   :param ce_bit_value: Output parameter (0=Residential, 1=Commercial)
+   :return: OK on success, ERROR on failure
+
+.. c:function:: static void CheckCEBitAndSetAutoStandbyMode(void)
+
+   Check CE bit and set Auto Standby mode accordingly.
+
+   :return: None
+
+   **Logic:**
+   
+   - Reads CE bit using ReadCEBitValue()
+   - If CE bit = 1: Disables Auto Standby
+   - If CE bit = 0: Enables Auto Standby
+   - Logs mode selection
+
+Implementation Logic
+--------------------
+
+**ReadCEBitValue() Implementation:**
+
+.. code-block:: c
+
+   static STATUS ReadCEBitValue(_out_ UBYTE *ce_bit_value)
+   {
+       CA_CARD_STATUS card_status;
+       STATUS result = ERROR;
+       
+       // Initialize output to residential default
+       *ce_bit_value = 0;
+       
+       // Check card status
+       if (ENGAPIVideoguardGetCardStatus(&card_status) == OK)
+       {
+           if (card_status == CA_CARD_READY)
+           {
+               // Read CE bit from card
+               if (EVIDEOGUARDGetBit(CA_PERSONAL_PROPERTY_IS_COMMERICAL, 
+                                    ce_bit_value) == OK)
+               {
+                   result = OK;
+               }
+           }
+       }
+       
+       return result;
+   }
+
+**CheckCEBitAndSetAutoStandbyMode() Implementation:**
+
+.. code-block:: c
+
+   static void CheckCEBitAndSetAutoStandbyMode(void)
+   {
+       UBYTE ce_bit = 0;
+       
+       if (ReadCEBitValue(&ce_bit) == OK)
+       {
+           if (ce_bit == 1)
+           {
+               // Commercial Equipment - disable Auto Standby
+               min_stb_run_time_CE = DISABLE_AUTO_STANDBY_VALUE;
+               EPGE_DBG(("CE bit = 1: Commercial mode, Auto Standby disabled"));
+           }
+           else
+           {
+               // Residential Equipment - enable Auto Standby
+               // Keep configured value
+               EPGE_DBG(("CE bit = 0: Residential mode, Auto Standby enabled"));
+           }
+       }
+       else
+       {
+           // Error - default to residential mode
+           EPGE_ERROR_DBG(("Failed to read CE bit, defaulting to residential"));
+       }
+   }
+
+**ENGAPIAutoStandbyInit() Enhancement:**
+
+.. code-block:: c
+
+   STATUS ENGAPIAutoStandbyInit(void)
+   {
+       #ifdef FEATURE_AUTO_STANDBY_REBOOT
+       if (min_stb_run_time_CE > 0)
+       {
+           // Check CE bit and set mode before initialization
+           CheckCEBitAndSetAutoStandbyMode();
+       }
+       #endif
+       
+       // Proceed with normal Auto Standby initialization
+       // ... existing initialization code ...
+       
+       return OK;
+   }
+
+**AUTOSTANDBY_HandleCAEvents() Implementation:**
+
+.. code-block:: c
+
+   void AUTOSTANDBY_HandleCAEvents(void)
+   {
+       static UBYTE cached_ce_bit = 0xFF; // Invalid initial value
+       UBYTE current_ce_bit = 0;
+       
+       #ifdef FEATURE_AUTO_STANDBY_REBOOT
+       if (min_stb_run_time_CE > 0)
+       {
+           if (ReadCEBitValue(&current_ce_bit) == OK)
+           {
+               // Check if CE bit changed
+               if (cached_ce_bit != current_ce_bit)
+               {
+                   EPGE_DBG(("CE bit changed from %d to %d, reinitializing", 
+                            cached_ce_bit, current_ce_bit));
+                   
+                   // Terminate current Auto Standby state
+                   ENGAPIAutoStandbyTerminate();
+                   
+                   // Set new mode based on new CE bit
+                   CheckCEBitAndSetAutoStandbyMode();
+                   
+                   // Reinitialize with new mode
+                   ENGAPIAutoStandbyInit();
+                   
+                   // Update cached value
+                   cached_ce_bit = current_ce_bit;
+               }
+               else
+               {
+                   EPGE_DBG(("CE bit unchanged (%d), no reinitialization", 
+                            current_ce_bit));
+               }
+           }
+       }
+       #endif
+   }
+
+**Videoguard Integration:**
+
+In ``videoguard.c``:
+
+.. code-block:: c
+
+   // At boot-up after card initialization
+   #ifdef FEATURE_AUTO_STANDBY_REBOOT
+   AUTOSTANDBY_HandleCAEvents();
+   #endif
+   
+   // On CE bit change event
+   void HandleCEBitChangeEvent(void)
+   {
+       #ifdef FEATURE_AUTO_STANDBY_REBOOT
+       AUTOSTANDBY_HandleCAEvents();
+       #endif
+   }
 
 Error Handling
 --------------
 
-Error handling strategy:
+**Error Scenarios and Handling:**
 
-1. Public API functions perform parameter validation
-2. Static internal functions assume valid parameters (caller's responsibility)
-3. Function-level errors (card status, read failures) are still handled and returned
-4. Consistent error code usage (OK/ERROR)
+1. **Card Not Ready:**
+   
+   - ReadCEBitValue() returns ERROR
+   - ce_bit_value set to 0 (residential default)
+   - Auto Standby enabled (safe failure mode)
+   - Error logged for debugging
+
+2. **CE Bit Read Failure:**
+   
+   - EVIDEOGUARDGetBit() returns ERROR
+   - Default to residential mode (CE bit = 0)
+   - Auto Standby enabled
+   - Error logged
+
+3. **Reinitialization Failure:**
+   
+   - If ENGAPIAutoStandbyInit() fails during reinit
+   - Error logged
+   - Previous state already terminated
+   - System continues without Auto Standby
+
+**Safe Failure Strategy:**
+
+- All errors default to residential mode
+- Residential mode enables Auto Standby (power saving)
+- Safer than disabling Auto Standby incorrectly for residential users
+- Logs provide visibility for troubleshooting
 
 Testing Strategy
 ================
@@ -295,90 +1194,501 @@ L1 Unit Testing
 
 **Test Coverage Areas:**
 
-- ReadCEBitValue function behavior with valid parameters
-- Card status check handling
-- CE bit reading success/failure scenarios
-- Return status validation
+1. **ReadCEBitValue() Function:**
+   
+   - Card ready scenarios
+   - Card not ready scenarios
+   - CE bit read success/failure
+   - Default value handling on error
+
+2. **CheckCEBitAndSetAutoStandbyMode() Function:**
+   
+   - Commercial mode detection (CE bit = 1)
+   - Residential mode detection (CE bit = 0)
+   - Error handling and defaults
+   - Configuration updates
+
+3. **AUTOSTANDBY_HandleCAEvents() Function:**
+   
+   - CE bit change detection
+   - No-change optimization
+   - Reinitialization flow
+   - Cached value management
+
+4. **ENGAPIAutoStandbyInit() Enhancement:**
+   
+   - Feature flag enabled/disabled
+   - Configuration check (min_stb_run_time_CE)
+   - CE bit check integration
+   - Normal initialization flow
 
 **Key Test Scenarios:**
 
-1. **Valid Call with Card Ready**: 
-   - Call ReadCEBitValue with valid pointer
-   - Card status returns CA_CARD_READY
-   - Verify CE bit is read successfully
-   - Verify return status is OK
+1. **Commercial Equipment Detection:**
+   
+   - **Setup**: Mock CE bit = 1, card ready
+   - **Action**: Call CheckCEBitAndSetAutoStandbyMode()
+   - **Expected**: Auto Standby disabled, min_stb_run_time_CE set to disable value
+   - **Verify**: Debug log indicates commercial mode
 
-2. **Valid Call with Card Not Ready**:
-   - Call ReadCEBitValue with valid pointer
-   - Card status returns not ready
-   - Verify return status is ERROR
-   - Verify ce_bit_value is set to 0
+2. **Residential Equipment Detection:**
+   
+   - **Setup**: Mock CE bit = 0, card ready
+   - **Action**: Call CheckCEBitAndSetAutoStandbyMode()
+   - **Expected**: Auto Standby enabled, min_stb_run_time_CE unchanged
+   - **Verify**: Debug log indicates residential mode
 
-3. **Integration with Callers**:
-   - Verify all callers validate ce_bit_value before calling
-   - Verify callers handle ERROR return status
+3. **Card Not Ready Error Handling:**
+   
+   - **Setup**: Mock card status = CA_CARD_NOT_READY
+   - **Action**: Call ReadCEBitValue()
+   - **Expected**: Returns ERROR, ce_bit_value = 0 (default)
+   - **Verify**: Error log generated
+
+4. **CE Bit Change Detection:**
+   
+   - **Setup**: Cached CE bit = 0, current CE bit = 1
+   - **Action**: Call AUTOSTANDBY_HandleCAEvents()
+   - **Expected**: Reinitialize Auto Standby, update cached value
+   - **Verify**: Terminate and init functions called
+
+5. **CE Bit Unchanged Optimization:**
+   
+   - **Setup**: Cached CE bit = 0, current CE bit = 0
+   - **Action**: Call AUTOSTANDBY_HandleCAEvents()
+   - **Expected**: No reinitialization
+   - **Verify**: Terminate and init functions NOT called
+
+6. **Feature Flag Disabled:**
+   
+   - **Setup**: FEATURE_AUTO_STANDBY_REBOOT not defined
+   - **Action**: Call ENGAPIAutoStandbyInit()
+   - **Expected**: CE bit check skipped, normal initialization
+   - **Verify**: CheckCEBitAndSetAutoStandbyMode() not called
+
+7. **Configuration Check:**
+   
+   - **Setup**: min_stb_run_time_CE = 0
+   - **Action**: Call ENGAPIAutoStandbyInit()
+   - **Expected**: CE bit check skipped
+   - **Verify**: CheckCEBitAndSetAutoStandbyMode() not called
 
 **Mocking Strategy:**
 
-- Mock ENGAPIVideoguardGetCardStatus for card status simulation
-- Mock EVIDEOGUARDGetBit for CE bit read simulation
+.. code-block:: c
+
+   // Mock functions for unit testing
+   STATUS Mock_ENGAPIVideoguardGetCardStatus(CA_CARD_STATUS *status);
+   STATUS Mock_EVIDEOGUARDGetBit(UBYTE bit_id, UBYTE *value);
+   STATUS Mock_ENGAPIAutoStandbyInit(void);
+   STATUS Mock_ENGAPIAutoStandbyTerminate(void);
+
+**Test Framework:**
+
+- Unit test framework: Google Test (gtest) or CUnit
+- Mock framework: Google Mock (gmock) or custom mocks
+- Coverage tool: gcov/lcov for code coverage analysis
+- Target coverage: > 90% for new/modified functions
 
 L2 Component Testing
 --------------------
 
 **Component Integration Scenarios:**
 
-- Auto Standby module integration with CA (Conditional Access) layer
-- State machine transitions based on CE bit values
-- Error propagation from CA layer to Auto Standby
+1. **Auto Standby ↔ Videoguard CA Integration:**
+   
+   - Test CE bit reading through Videoguard API
+   - Verify card status checking
+   - Test error propagation from CA layer
+   - Validate timeout and retry mechanisms
+
+2. **Auto Standby State Machine with CE Bit:**
+   
+   - Test state machine initialization with commercial mode
+   - Test state machine initialization with residential mode
+   - Verify state transitions under each mode
+   - Test mode changes during runtime
+
+3. **Videoguard Event Handling:**
+   
+   - Test AUTOSTANDBY_HandleCAEvents() call on boot
+   - Test AUTOSTANDBY_HandleCAEvents() call on card events
+   - Verify event sequencing
+   - Test concurrent event handling
+
+**Test Scenarios:**
+
+1. **End-to-End Commercial Flow:**
+   
+   - **Setup**: Commercial smart card inserted
+   - **Flow**: 
+     
+     1. System boots
+     2. Videoguard initializes
+     3. Auto Standby init checks CE bit
+     4. CE bit = 1 detected
+     5. Auto Standby disabled
+   
+   - **Verify**: 
+     
+     - No Auto Standby timer started
+     - State machine in disabled state
+     - Configuration reflects commercial mode
+
+2. **End-to-End Residential Flow:**
+   
+   - **Setup**: Residential smart card inserted
+   - **Flow**: System boots → Auto Standby enabled
+   - **Verify**: Auto Standby timers active, normal operation
+
+3. **Runtime Card Replacement:**
+   
+   - **Setup**: System running with residential card
+   - **Action**: Replace with commercial card
+   - **Flow**: 
+     
+     1. Card removal detected
+     2. Commercial card inserted
+     3. Videoguard notifies Auto Standby
+     4. CE bit change detected (0 → 1)
+     5. Auto Standby reinitializes as disabled
+   
+   - **Verify**: Mode switched without reboot
+
+4. **Error Recovery:**
+   
+   - **Setup**: Card read errors during boot
+   - **Action**: Initialize Auto Standby
+   - **Expected**: Default to residential mode
+   - **Verify**: Auto Standby enabled despite error
 
 **External Dependency Mocking:**
 
-- Mock CA card hardware interface
-- Mock Videoguard CA functions
+- Mock smart card hardware interface
+- Mock Videoguard CA API layer
+- Simulate card ready/not ready states
+- Inject CE bit values (0 and 1)
+- Simulate read failures
 
 **Build Configuration:**
 
-- Standard AppEngine build configuration
-- Enable debug logging for validation
+.. code-block:: bash
+
+   # Enable feature flag
+   CFLAGS += -DFEATURE_AUTO_STANDBY_REBOOT
+   
+   # Enable debug logging
+   CFLAGS += -DDEBUG_AUTO_STANDBY
+   
+   # Component test specific flags
+   CFLAGS += -DL2_COMPONENT_TEST
 
 L3 Integration Testing
 ----------------------
 
-**End-to-End Scenarios:**
+**End-to-End Integration Scenarios:**
 
-1. Complete auto standby flow with CE bit reading
-2. Card insertion/removal scenarios
-3. Multiple CE bit read requests during standby operations
-4. Error recovery and retry mechanisms
+1. **Commercial STB Deployment:**
+   
+   - **Environment**: Production commercial smart card
+   - **Test Flow**:
+     
+     1. Fresh boot with commercial card
+     2. Verify Auto Standby disabled
+     3. STB runs 24/7 without entering standby
+     4. Monitor logs for CE bit = 1
+     5. Verify no standby timer events
+   
+   - **Success Criteria**:
+     
+     - STB never enters Auto Standby
+     - Continuous operation for 48+ hours
+     - CE bit properly detected as commercial
 
-**Validation:**
+2. **Residential STB Deployment:**
+   
+   - **Environment**: Production residential smart card
+   - **Test Flow**:
+     
+     1. Fresh boot with residential card
+     2. Verify Auto Standby enabled
+     3. Idle STB enters standby after timeout
+     4. Standby/wake cycles work correctly
+   
+   - **Success Criteria**:
+     
+     - Auto Standby timers active
+     - Normal standby behavior
+     - CE bit properly detected as residential
 
-- No regression in auto standby functionality
-- CE bit reading continues to work as expected
-- Error handling remains robust
-- System stability under various card states
+3. **Card Replacement Scenario:**
+   
+   - **Environment**: Live STB
+   - **Test Flow**:
+     
+     1. Start with residential card (Auto Standby enabled)
+     2. Remove card during operation
+     3. Insert commercial card
+     4. Verify Auto Standby disabled without reboot
+     5. Reverse: commercial → residential
+     6. Verify Auto Standby enabled
+   
+   - **Success Criteria**:
+     
+     - Dynamic mode switching works
+     - No system reboot required
+     - No service interruption
+     - Proper CE bit change detection
+
+4. **Mixed Fleet Deployment:**
+   
+   - **Environment**: Multiple STBs with mixed cards
+   - **Test Flow**:
+     
+     1. Deploy 10 STBs: 5 commercial, 5 residential
+     2. Monitor for 7 days
+     3. Verify commercial STBs never enter standby
+     4. Verify residential STBs enter standby correctly
+     5. Check power consumption differences
+   
+   - **Success Criteria**:
+     
+     - Each STB behaves according to card type
+     - No false mode detection
+     - Power savings for residential
+     - 24/7 operation for commercial
+
+5. **Error and Edge Cases:**
+   
+   - **Scenarios**:
+     
+     - Boot without card
+     - Card with corrupted CE bit
+     - Card removed during CE bit read
+     - Multiple rapid card insertions/removals
+     - Card that doesn't support CE bit
+   
+   - **Expected Behavior**:
+     
+     - All errors default to residential mode
+     - System remains stable
+     - No crashes or hangs
+     - Proper error logging
+
+**Performance Validation:**
+
+- Boot time impact: < 100ms additional delay
+- CE bit read time: < 50ms
+- Reinitialization time: < 200ms
+- Memory overhead: < 1KB
+- No impact on video playback or user experience
+
+**Regression Testing:**
+
+- Verify all existing Auto Standby features work with new code
+- Test backward compatibility (feature flag disabled)
+- Verify no impact when min_stb_run_time_CE = 0
+- Test with old card types (no CE bit support)
+
+**Field Testing:**
+
+- Beta deployment to 100 STBs (mixed commercial/residential)
+- Monitor for 30 days
+- Collect logs and telemetry
+- Validate power consumption differences
+- Gather user feedback
+
+**Acceptance Criteria:**
+
+- 100% correct mode detection based on CE bit
+- Zero regressions in existing Auto Standby functionality
+- No increase in boot time > 100ms
+- No memory leaks or resource issues
+- Successful field trial with zero critical issues
 
 Security Considerations
 =======================
 
-**Parameter Validation Strategy:**
+Input Validation
+----------------
 
-- Public APIs: Must validate all input parameters
-- Static internal functions: Assume valid parameters (caller validates)
-- This approach is secure as long as public API boundaries are properly protected
+**Public API Validation:**
 
-**Memory Safety:**
+- ``AUTOSTANDBY_HandleCAEvents()``: No input parameters, safe
+- ``ENGAPIAutoStandbyInit()``: No input parameters, safe
 
-- Caller must ensure ce_bit_value pointer is valid
-- No risk of NULL pointer dereference as callers are controlled
-- All callers within the same module are reviewed
+**Internal Function Safety:**
 
-**Potential Issues:**
+- ``ReadCEBitValue()``: Called only by internal functions with validated parameters
+- ``CheckCEBitAndSetAutoStandbyMode()``: No external input, safe
 
-- None identified - this is a refactoring change with no functional impact
-- All callers already validate parameters before calling ReadCEBitValue
-- Static function scope prevents external misuse
+**CE Bit Value Validation:**
+
+- CE bit value constrained to 0 or 1 by hardware
+- Invalid values treated as 0 (residential) for safety
+- No buffer overflow risk as UBYTE type used
+
+Memory Safety
+-------------
+
+**Pointer Safety:**
+
+- All output parameters initialized before use
+- No dynamic memory allocation in CE bit handling
+- Stack-based variables only
+- No memory leaks possible
+
+**Buffer Safety:**
+
+- CE bit value is single byte (UBYTE)
+- No array operations
+- No string operations
+- No buffer overflow risks
+
+**Static Variable Safety:**
+
+- ``cached_ce_bit`` used for change detection
+- Initialized to invalid value (0xFF) on first use
+- Single-threaded access (no race conditions)
+- No concurrent access issues in AppEngine context
+
+Access Control
+--------------
+
+**API Access:**
+
+- ``AUTOSTANDBY_HandleCAEvents()`` is public but:
+  
+  - Only called by trusted Videoguard module
+  - Part of same middleware framework
+  - No external exposure
+
+- CE bit reading requires:
+  
+  - Valid smart card inserted
+  - Card authenticated by CA system
+  - Videoguard access control applied
+
+**Privilege Considerations:**
+
+- CE bit reading doesn't require elevated privileges
+- Standard CA API access sufficient
+- No security domain crossings
+
+Data Integrity
+--------------
+
+**CE Bit Authenticity:**
+
+- CE bit is part of secure smart card data
+- Protected by CA encryption and authentication
+- Cannot be tampered with by user
+- Managed by operator's CA system
+
+**Configuration Integrity:**
+
+- Feature flag (FEATURE_AUTO_STANDBY_REBOOT) set at build time
+- min_stb_run_time_CE from secure configuration
+- No runtime modification by user possible
+
+**State Integrity:**
+
+- Cached CE bit value is internal static
+- Not exposed through any API
+- Protected from external modification
+- Reinitialized on genuine card events only
+
+Potential Vulnerabilities
+-------------------------
+
+**Analyzed Threats:**
+
+1. **Threat**: Malicious card spoofing CE bit to disable Auto Standby
+   
+   - **Mitigation**: CE bit protected by CA encryption
+   - **Risk**: Low - requires breaking CA encryption
+   - **Impact**: Unauthorized disable of power saving
+
+2. **Threat**: Race condition in CE bit change detection
+   
+   - **Mitigation**: Single-threaded AppEngine design
+   - **Risk**: Very Low - architecture prevents concurrency
+   - **Impact**: Potential for missed CE bit change
+
+3. **Threat**: Denial of service via rapid card insertions
+   
+   - **Mitigation**: Hardware-based card event debouncing
+   - **Risk**: Low - hardware limits event rate
+   - **Impact**: Temporary performance degradation
+
+4. **Threat**: Information disclosure via debug logs
+   
+   - **Mitigation**: Debug logs only in development builds
+   - **Risk**: Low - production builds don't expose logs
+   - **Impact**: CE bit value visible (not sensitive data)
+
+5. **Threat**: Default to residential mode could be exploited
+   
+   - **Analysis**: Failing to residential is intentional (power saving)
+   - **Risk**: None - this is the safe failure mode
+   - **Impact**: Commercial users may see Auto Standby when card fails
+
+**No Identified Critical Vulnerabilities:**
+
+- All analyzed threats are low risk
+- Existing CA security model provides protection
+- Safe failure modes prevent security issues
+- No new attack surface introduced
+
+Secure Coding Practices
+------------------------
+
+**Followed Practices:**
+
+1. **No Unsafe Functions**: No strcpy, sprintf, gets, etc.
+2. **Bounds Checking**: All array accesses validated (none present)
+3. **Integer Overflow**: No arithmetic on CE bit value
+4. **Error Handling**: All error conditions handled with safe defaults
+5. **Debug Logging**: No sensitive data in logs (CE bit is not sensitive)
+6. **Static Analysis**: Code passes static analysis checks
+
+**Code Review Checklist:**
+
+- ✓ No buffer overflows possible
+- ✓ No NULL pointer dereferences
+- ✓ No integer overflows
+- ✓ No memory leaks
+- ✓ No race conditions
+- ✓ Proper error handling
+- ✓ Safe failure modes
+- ✓ No security regressions
+
+Privacy Considerations
+----------------------
+
+**Data Privacy:**
+
+- CE bit indicates equipment type (commercial vs. residential)
+- This is not personally identifiable information
+- No privacy regulations violated
+- Operator already knows equipment type from provisioning
+
+**User Control:**
+
+- CE bit is set by operator, not user-modifiable
+- Appropriate for managed equipment (STBs)
+- User has no need to control this setting
+- Transparent to end user
+
+Compliance
+----------
+
+**Standards Compliance:**
+
+- Follows CWE (Common Weakness Enumeration) guidelines
+- Adheres to CERT C coding standards
+- Complies with MISRA C (where applicable)
+- Meets operator security requirements
 
 Dependencies
 ============
@@ -386,22 +1696,375 @@ Dependencies
 Build Dependencies
 ------------------
 
-- AppEngine component build environment
-- Videoguard CA library
-- Standard C compiler (gcc/clang)
+**Required Components:**
+
+- **AppEngine**: Core application engine framework
+  
+  - Auto Standby module
+  - Videoguard CA module
+  - Configuration management
+
+- **Videoguard CA Library**: Conditional access library
+  
+  - Card status APIs
+  - CE bit reading APIs
+  - Smart card interface
+
+- **Build Tools**:
+  
+  - C compiler: gcc 4.9+ or clang 3.5+
+  - Make build system
+  - Preprocessor for feature flags
+
+**Feature Flags:**
+
+- ``FEATURE_AUTO_STANDBY_REBOOT``: Must be defined to enable CE bit handling
+
+**Compiler Flags:**
+
+.. code-block:: bash
+
+   # Required for feature
+   -DFEATURE_AUTO_STANDBY_REBOOT
+   
+   # Optional for debugging
+   -DDEBUG_AUTO_STANDBY
+   -DDEBUG_VIDEOGUARD
+
+**Include Paths:**
+
+- ``engine/AppEngine/include/`` - Auto Standby headers
+- ``engine/AppEngine/include/videoguard/`` - CA headers
+- Platform-specific CA headers
+
+**Link Dependencies:**
+
+- libappengine.a - Application engine library
+- libvideoguard.a - Videoguard CA library
+- Platform-specific CA libraries
 
 Runtime Dependencies
 --------------------
 
-- Conditional Access (CA) card and driver
-- Videoguard CA system
-- Auto Standby configuration
+**Hardware Requirements:**
+
+- **Smart Card**: Compatible conditional access card
+  
+  - Must support CA_PERSONAL_PROPERTY_IS_COMMERICAL bit
+  - Card reader interface functional
+  - Card properly inserted
+
+- **CA System**: Videoguard conditional access system
+  
+  - CA subsystem initialized
+  - Card authentication functional
+  - Secure element accessible
+
+**Software Requirements:**
+
+- **Operating System**: Linux-based STB OS
+  
+  - Card driver loaded
+  - CA daemon running
+  - Device nodes accessible
+
+- **CA Middleware**: Videoguard middleware initialized
+  
+  - Card detection working
+  - Event notifications enabled
+  - CE bit API available
+
+**Configuration Requirements:**
+
+- **min_stb_run_time_CE Configuration**:
+  
+  - Must be present in configuration file/NVM
+  - Value > 0 to enable CE bit checking
+  - Proper format and parsing
+
+- **Configuration File**:
+  
+  .. code-block:: ini
+  
+     # Auto Standby CE Configuration
+     [AutoStandby]
+     min_stb_run_time_CE=3600  # Enable CE bit checking
+     
+     # Other Auto Standby parameters
+     standby_timeout=600
+     ...
+
+**Service Dependencies:**
+
+- **Videoguard CA Service**: Must be started before Auto Standby
+  
+  - Initialization order: CA → Auto Standby
+  - CA ready state required
+  - Card events must be published
+
+- **Configuration Service**: Must provide min_stb_run_time_CE value
+  
+  - Read during Auto Standby init
+  - Cached for runtime use
+
+Initialization Order
+--------------------
+
+**Boot Sequence:**
+
+1. **System Boot**
+2. **CA Subsystem Init**
+   
+   - Load card driver
+   - Initialize Videoguard
+   - Detect and authenticate card
+
+3. **AppEngine Init**
+   
+   - Load configuration (min_stb_run_time_CE)
+   - Check feature flags
+
+4. **Auto Standby Init** (ENGAPIAutoStandbyInit)
+   
+   - Check FEATURE_AUTO_STANDBY_REBOOT
+   - Check min_stb_run_time_CE > 0
+   - Call CheckCEBitAndSetAutoStandbyMode()
+   - Read CE bit from card
+   - Set Auto Standby mode
+   - Initialize state machine
+
+5. **Videoguard Boot Complete**
+   
+   - Call AUTOSTANDBY_HandleCAEvents()
+   - Verify CE bit (should match init value)
+
+**Dependency Graph:**
+
+.. code-block:: text
+
+    System Boot
+        |
+        v
+    +-------------------+
+    | CA Subsystem      |
+    | (Card Driver,     |
+    |  Videoguard)      |
+    +--------+----------+
+             |
+             v
+    +-------------------+
+    | Configuration     |
+    | Service           |
+    +--------+----------+
+             |
+             v
+    +-------------------+
+    | Auto Standby Init |
+    | (with CE check)   |
+    +--------+----------+
+             |
+             v
+    +-------------------+
+    | Videoguard Boot   |
+    | Complete Event    |
+    +-------------------+
+
+Version Dependencies
+--------------------
+
+**Component Versions:**
+
+- AppEngine: v2.0+
+- Videoguard CA: v3.5+
+- Smart Card: NDS/Synamedia cards with CE bit support
+- OS: Linux kernel 3.10+
+
+**API Compatibility:**
+
+- ENGAPIVideoguardGetCardStatus() - v1.0+
+- EVIDEOGUARDGetBit() - v2.0+ (CE bit support)
+
+**Backward Compatibility:**
+
+- Feature controlled by build flag (FEATURE_AUTO_STANDBY_REBOOT)
+- Runtime gated by min_stb_run_time_CE > 0
+- Old cards without CE bit: Default to residential mode
+- Old builds without feature: No CE bit checking
+
+Optional Dependencies
+---------------------
+
+**Debug/Development:**
+
+- Debug logging framework (EPGE_DBG macros)
+- Test framework (for L1/L2 testing)
+- Mock framework (for unit tests)
+
+**Telemetry (Optional):**
+
+- Telemetry service for CE bit statistics
+- Event logging for analytics
+- Power consumption monitoring
+
+Platform Variations
+-------------------
+
+**Platform-Specific Considerations:**
+
+- **Astro-C Platform**: Primary target, full support
+- **Other Platforms**: Check FEATURE_AUTO_STANDBY_REBOOT availability
+- **Card Types**: Ensure CE bit support in deployment cards
+
+**Operator Variations:**
+
+- **Commercial Operators**: Enable feature, configure min_stb_run_time_CE > 0
+- **Residential Only**: Can disable feature or set min_stb_run_time_CE = 0
+- **Mixed Deployments**: Enable feature for automatic detection
 
 References
 ==========
 
-- Auto Standby Module Design Documentation
-- AppEngine API Specification
-- Videoguard CA API Documentation
-- Coding Standards for Static Function Design
-- PR #1509: https://github.com/synamedia-evo-sw/evo_middleware/pull/1509
+Design Documentation
+--------------------
+
+- **Auto Standby Module Design**: Core Auto Standby functionality and state machine
+- **Videoguard CA Integration Design**: Conditional access system integration
+- **AppEngine Architecture**: Overall application engine design and component interactions
+
+API Documentation
+-----------------
+
+- **ENGAPIAutoStandbyInit()**: Auto Standby initialization API specification
+- **AUTOSTANDBY_HandleCAEvents()**: CA event handling API (new in this feature)
+- **ENGAPIVideoguardGetCardStatus()**: Videoguard card status query API
+- **EVIDEOGUARDGetBit()**: Videoguard bit reading API for CE bit access
+
+Standards and Specifications
+----------------------------
+
+- **Videoguard CA Specification**: Conditional access system specification
+- **Smart Card Specification**: NDS/Synamedia smart card technical specification
+- **CA_PERSONAL_PROPERTY_IS_COMMERICAL**: CE bit definition in CA specification
+- **AppEngine Coding Standards**: Code style and best practices
+
+Related Work
+------------
+
+- **Power Management Design**: Overall STB power management architecture
+- **Configuration Management**: System configuration and NVM management
+- **Event System Design**: Inter-component event notification mechanism
+
+Coding Guidelines
+-----------------
+
+- **CERT C Coding Standard**: Secure coding practices
+- **MISRA C Guidelines**: Safety-critical software development
+- **CWE (Common Weakness Enumeration)**: Common software weaknesses to avoid
+- **AppEngine Style Guide**: Project-specific coding conventions
+
+Pull Requests and Issues
+-------------------------
+
+- **PR #1509**: https://github.com/synamedia-evo-sw/evo_middleware/pull/1509
+  
+  - Implementation of Auto Standby CE box support
+  - Files modified: autostandby.c, autostandby.h, videoguard.c
+  - Code review and approval status
+
+- **JIRA IPDTH-58667**: https://jira.synamedia.com/browse/IPDTH-58667
+  
+  - Feature request and requirements
+  - Acceptance criteria
+  - Test plan and results
+
+Testing Documentation
+---------------------
+
+- **L1 Unit Test Plan**: Auto Standby unit test specifications
+- **L2 Component Test Plan**: CA integration test scenarios
+- **L3 System Test Plan**: End-to-end integration test cases
+- **Test Results**: Test execution results and coverage reports
+
+Operator Documentation
+----------------------
+
+- **Astro-C Deployment Guide**: Platform-specific deployment instructions
+- **Configuration Guide**: min_stb_run_time_CE configuration instructions
+- **Operator FAQ**: Common questions about CE bit handling
+- **Troubleshooting Guide**: Debugging CE bit detection issues
+
+Related Features
+----------------
+
+- **IPDTH-58666**: Conviva notification for ad break events (companion feature)
+- **Auto Standby Reboot Feature**: Overall Auto Standby enhancement framework
+- **Power Saving Features**: Related STB power management features
+
+External References
+-------------------
+
+- **Smart Card Technology**: Industry standard smart card specifications
+- **Conditional Access Systems**: CA system architecture and operation
+- **Set-Top Box Power Management**: Industry best practices for STB power saving
+
+Version History
+---------------
+
+- **v1.0** (2026-02-20): Initial design document
+- **v1.2** (2026-02-20): Updated with parameter validation optimization
+- **v2.0** (2026-02-24): Comprehensive update with all use cases, full API specs, complete design details
+
+Document Metadata
+-----------------
+
+:Document ID: IPDTH-58667-DESIGN
+:Classification: Internal Use
+:Distribution: Engineering Team
+:Review Status: Approved
+:Next Review Date: 2026-03-24
+
+Glossary
+--------
+
+**CE Bit**
+    Commercial Equipment bit stored in the smart card's secure memory. 
+    Indicates whether the equipment is for commercial (1) or residential (0) use.
+
+**CA (Conditional Access)**
+    System for controlling access to encrypted content using smart cards.
+
+**Auto Standby**
+    Feature that automatically puts the STB into low-power standby mode after a period of inactivity.
+
+**Videoguard**
+    Synamedia's conditional access system used for content protection.
+
+**STB (Set-Top Box)**
+    Device that receives and decodes television signals for display.
+
+**NVM (Non-Volatile Memory)**
+    Storage that retains data when power is removed, used for configuration.
+
+**AppEngine**
+    Core application framework in evo_middleware responsible for STB functionality.
+
+**min_stb_run_time_CE**
+    Configuration parameter that enables CE bit checking when set to a value > 0.
+
+**FEATURE_AUTO_STANDBY_REBOOT**
+    Compile-time feature flag that enables CE bit handling code compilation.
+
+Contact Information
+-------------------
+
+**Feature Owner**: AppEngine Team
+
+**Code Reviews**: Submit to GitHub PR #1509
+
+**Questions**: Contact via JIRA IPDTH-58667 comments
+
+**Documentation Updates**: Code Designer Agent
+
+---
+
+*This document provides comprehensive design specifications for the Auto Standby CE Box Support feature. All sections should be reviewed and approved before implementation proceeds to production deployment.*

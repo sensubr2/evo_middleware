@@ -7701,7 +7701,11 @@ static STATUS HandleCAStatus_CA_CARD_STATUS(_in_ PL_CA_CARD_STATUS* payload, _in
                 EPGE_DBG(("HandleCAStatus_CA_CARD_STATUS: Card Ready, retrieve commercial icon info"));
                 COMMERCIAL_ICON_HandleCAEvents();
             }
-#endif
+#endif /* ALIGN_WITH_OVP */
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+            /* Handle CE bit change for AutoStandby on boot-up and card ready */
+            AUTOSTANDBY_HandleCAEvents();
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
         }
 
         for (list_index = 0; list_index < EPGE_MAX_NUMBER_OF_CONTEXTS; list_index++)
@@ -9959,6 +9963,11 @@ static STATUS
 
         EPGE_DBG(("HandleCASystem_CA_PERSONAL_BIT_MODIFIED: retrieve commercial icon info"));
         COMMERCIAL_ICON_HandleCAEvents();
+
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+        /* Handle CE bit change for AutoStandby */
+        AUTOSTANDBY_HandleCAEvents();
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
         EPGE_DBG(("HandleCASystem_CA_PERSONAL_BIT_MODIFIED: return status = OK"));
         return status;
