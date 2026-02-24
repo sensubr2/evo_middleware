@@ -681,6 +681,7 @@ static void CheckCEBitAndSetAutoStandbyMode(void)
 static BOOLEAN IsActiveStandbyModeApplicable(void)
 {
     BOOLEAN applicable = FALSE;
+    AUTO_STANDBY_REBOOT_CONFIG reboot_config = {0};
 
     if (IsAutoStandbyEnabled() == FALSE)
     {
