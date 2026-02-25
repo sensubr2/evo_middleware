@@ -81,7 +81,7 @@ public class S5_T1_StreamStatePlaybackTransition extends TestCase implements
 		try {
 			streamManager.registerListener(StreamListener.STREAM_STATE_LISTENER, this);
 			TestLog.debug("register");
-			serviceList = serviceSelector.createServiceList(DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK);
+			serviceList = serviceSelector.createServiceList(streamStateSuite.serviceFilterMask);
 			TestLog.debug("service list");
 			TestLog.debug("serviceList size is : " + serviceList.size());
 
@@ -109,9 +109,9 @@ public class S5_T1_StreamStatePlaybackTransition extends TestCase implements
 
 				if (serviceList.size() > 0) {
 					// FIRST Tune to service A
-					serviceSelector.tuneToChannelByIndex(0);
+					serviceSelector.tuneToChannelByIndex(streamStateSuite.indexOfRec1Service);
 					channelNoOne = serviceSelector.getCurrentChannelNumber();
-					TestLog.debug("FIRST TUNE TRIGGERED >> Tuned to channel at index zero >> " + channelNoOne);
+					TestLog.debug("FIRST TUNE TRIGGERED >> Tuned to channel at index : " + streamStateSuite.indexOfRec1Service + " >> " + channelNoOne);
 					stall(EventListHelper.WAIT_FOR_CHANGE);
 					TestLog.debug("Stall for 15 sec");
 				}
@@ -331,10 +331,10 @@ public class S5_T1_StreamStatePlaybackTransition extends TestCase implements
 					firstPBStarted =  true;
 					if (serviceList.size() > 1) {
 						// SECOND Tune to service B
-						serviceSelector.tuneToChannelByIndex(1);
+						serviceSelector.tuneToChannelByIndex(streamStateSuite.indexOfRec2Service);
 						secondtunedCalled = true;
 						channelNoTwo = serviceSelector.getCurrentChannelNumber();
-						TestLog.debug("SECOND TUNE TRIGGERED >> Tuned to channel at index 1 >> " + channelNoTwo );
+						TestLog.debug("SECOND TUNE TRIGGERED >> Tuned to channel at index: " + streamStateSuite.indexOfRec2Service + " >> " + channelNoTwo );
 					}
 					firstPBTriggered = false;
 				}
@@ -350,10 +350,10 @@ public class S5_T1_StreamStatePlaybackTransition extends TestCase implements
 					thirdPBStarted =  true;
 					if (serviceList.size() > 1) {
 						// THIRD Tune to service B
-						serviceSelector.tuneToChannelByIndex(1);
+						serviceSelector.tuneToChannelByIndex(streamStateSuite.indexOfRec2Service);
 						thirdtunedCalled = true;
 						channelNoThree = serviceSelector.getCurrentChannelNumber();
-						TestLog.debug("THIRD TUNE TRIGGERED >> Tuned to channel at index 1 >> " + channelNoThree );
+						TestLog.debug("THIRD TUNE TRIGGERED >> Tuned to channel at index " + streamStateSuite.indexOfRec2Service + " >> " + channelNoThree );
 					}
 					thirdPBTriggered = false;
 				}
@@ -364,10 +364,10 @@ public class S5_T1_StreamStatePlaybackTransition extends TestCase implements
 
 					if (serviceList.size() > 1) {
 						// FOURTH Tune to service A
-						serviceSelector.tuneToChannelByIndex(0);
+						serviceSelector.tuneToChannelByIndex(streamStateSuite.indexOfRec1Service);
 						fourthtunedCalled = true;
 						channelNoFour = serviceSelector.getCurrentChannelNumber();
-						TestLog.debug("FOURT TUNE TRIGGERED >> Tuned to channel at index 0 >> " + channelNoFour );
+						TestLog.debug("FOURT TUNE TRIGGERED >> Tuned to channel at index: " + streamStateSuite.indexOfRec1Service + " >> " + channelNoFour );
 					}
 					fourthPBTriggered = false;
 				}

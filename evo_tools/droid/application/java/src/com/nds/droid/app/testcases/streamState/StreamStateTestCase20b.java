@@ -44,16 +44,16 @@ public class StreamStateTestCase20b extends TestCase implements
 					StreamListener.STREAM_STATE_LISTENER, this);
 
 			serviceList = serviceSelector
-					.createServiceList(DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK);
+					.createServiceList(streamStateSuite.serviceFilterMask);
 
 			TestLog.debug("serviceList size is : " + serviceList.size());
 
 			if (serviceList.size() > 0) {
 
 				// tune to service A
-				serviceSelector.tuneToChannelByIndex(0);
+				serviceSelector.tuneToChannelByIndex(streamStateSuite.indexOfRec1Service);
 				channelNoOne = serviceSelector.getCurrentChannelNumber();
-				TestLog.debug("Tuned to channel at index zero");
+				TestLog.debug("Tuned to channel at index : " + streamStateSuite.indexOfRec1Service);
 				stall(15000);
 				TestLog.debug("Stall for 15 sec");
 			} else {
@@ -85,8 +85,8 @@ public class StreamStateTestCase20b extends TestCase implements
 
 				if (serviceList.size() > 1) {
 					// tune to service B
-					serviceSelector.tuneToChannelByIndex(1);
-					TestLog.debug("Tuned to channel at index 2");
+					serviceSelector.tuneToChannelByIndex(streamStateSuite.indexOfRec2Service);
+					TestLog.debug("Tuned to channel at index : " + streamStateSuite.indexOfRec2Service);
 
 					// call stream stop
 					streamManager.getStream().stop();

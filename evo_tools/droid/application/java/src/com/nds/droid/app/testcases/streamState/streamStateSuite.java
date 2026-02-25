@@ -28,6 +28,12 @@ import com.nds.droid.framework.testapp.TestCaseParam;
 import com.nds.droid.framework.util.TestLog;
 import com.nds.epg.appbase.EPGTime;
 import com.nds.epg.appbase.InvalidParameterException;
+
+import com.nds.epg.stream.StreamException;
+import com.nds.epg.appbase.InvalidLocatorException;
+import com.nds.epg.si.service.ServiceNotFoundException;
+import com.nds.epg.si.service.Service;
+
 import com.nds.epg.si.event.DVBEvent;
 import com.nds.epg.si.event.DVBEventFilter;
 import com.nds.epg.si.event.DVBEventList;
@@ -57,6 +63,10 @@ import com.nds.epg.xtvsi.XTVSortType;
 import com.nds.epg.xtvsi.rcm.ConflictException;
 import com.nds.epg.system.PVRException;
 import com.nds.droid.app.helper.TwoStepPVRInitHelper;
+import com.nds.epg.droid.DroidConfig;
+import java.io.IOException;
+
+
 
 /**
  * </strong> <Strong><h1>Test Suite for Stream State to record 3 events</h1>
@@ -101,10 +111,29 @@ public class streamStateSuite extends Suite implements TimerListener,
 	public static final int STALL_30_MIN = 30 * 60 * 1000;
 	public static final int STALL_20_MIN = 20 * 60 * 1000;
 	public static final int FILTER_DURATION = 6 * 60 * 60;
+	ServiceList servList = null;
+	private Service service = null;
+	public static int indexOfRec1Service = 0;
+	public static int indexOfRec2Service = 0;
+	public static int indexOfRec3Service = 0;
+
+	public static int streamStateService_SI = 0;
+	public static int streamStateService_Rec1 = 0;
+	public static int streamStateService_Rec2 = 0;
+	public static int streamStateService_Rec3 = 0;
+	public static int serviceFilterMask = 0;
+
+	int indexOfService = 0;
+
 
 	public void init(TestCaseParam param) {
 
 		TestLog.info("SUITE->Inside init");
+
+
+	/* read streamState specific cfg params from droid.cfg file */
+	readDroidCfgParam();
+
 
 //[FEATURE_XTV_TWO_STEP_INIT_START]//
 		try {
@@ -133,6 +162,24 @@ public class streamStateSuite extends Suite implements TimerListener,
 					+ e.getMessageId());
 		}
 
+		/* tune to a service to ensure EIT is acquired */
+		ServiceSelector serviceSelector = new ServiceSelector();
+		servList = serviceSelector.getServiceList();
+		try {
+			serviceSelector.tuneToChannel(streamStateService_SI);
+		} catch (IllegalArgumentException e) {
+			 TestLog.debug(" [streamStateSuite][init()] Exception Caught:IllegalArgumentException"
+			    		+ e.getMessage());
+		} catch (ServiceNotFoundException e) {
+			 TestLog.debug(" [streamStateSuite][init()] Exception Caught:ServiceNotFoundException"
+			    		+ e.getMessage());
+		} catch (InvalidLocatorException e) {
+			 TestLog.debug(" [streamStateSuite][init()] Exception Caught:InvalidLocatorException"
+			    		+ e.getMessage());
+		} catch (StreamException e) {
+			 TestLog.debug(" [streamStateSuite][init()] Exception Caught:StreamException"
+			    		+ e.getMessage());
+		}
 		try {
 			timerManager.registerTimerListener(this);
 		} catch (InvalidParameterException e) {
@@ -156,7 +203,7 @@ public class streamStateSuite extends Suite implements TimerListener,
 
 			try {
 				serviceList = serviceSelector
-						.createServiceList(DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK);
+						.createServiceList(serviceFilterMask);
 			} catch (FeatureNotSupportedException e) {
 				e.printStackTrace();
 			} catch (InvalidParameterException e) {
@@ -173,6 +220,27 @@ public class streamStateSuite extends Suite implements TimerListener,
 		}
 		TestLog.info("SUITE OUTSIDE ->serviceList size is : "
 				+ serviceList.size());
+	try {
+
+		indexOfRec1Service = serviceList.findService(streamStateService_Rec1);
+		indexOfRec2Service = serviceList.findService(streamStateService_Rec2);
+		indexOfRec3Service = serviceList.findService(streamStateService_Rec3);
+		TestLog.debug("[streamStateSuite][init()] indexOfRec1Service = " + indexOfRec1Service);
+		TestLog.debug("[streamStateSuite][init()] indexOfRec2Service = " + indexOfRec2Service);
+		TestLog.debug("[streamStateSuite][init()] indexOfRec3Service = " + indexOfRec3Service);
+		indexOfService = serviceList.findService(streamStateService_SI);
+		service = (Service) serviceList.elementAt(indexOfService);
+		
+		TestLog.debug("[streamStateSuite][init()] indexOfService for SI= " + indexOfService);
+		TestLog.debug(" [streamStateSuite][init()] Service name = " + service.getServiceName());
+	} catch (IllegalArgumentException e) {
+		 TestLog.debug(" [streamStateSuite][init()] Exception Caught:IllegalArgumentException" + e.getMessage());
+	} catch (ServiceNotFoundException e) {
+		 TestLog.debug(" [streamStateSuite][init()] Exception Caught:ServiceNotFoundException" + e.getMessage());
+    }
+	  catch (InvalidServiceException e) {
+		 TestLog.debug(" [streamStateSuite][init()] Exception Caught:InvalidServiceException" + e.getMessage());
+	}
 		firstRecordHelper = new RecordHelper();
 		try {
 			firstRecordHelper.registerRecordListener(this, null);
@@ -185,15 +253,15 @@ public class streamStateSuite extends Suite implements TimerListener,
 		switch (checkCondition) {
 		case 0:
 			TestLog.info("SUITE-> 1st recordings");
-			doRecording(0);
+			doRecording(indexOfRec1Service);
 			break;
 		case 1:
 			TestLog.info("SUITE-> 2nd recordings");
-			doRecording(1);
+			doRecording(indexOfRec2Service);
 			break;
 		case 2:
 			TestLog.info("SUITE-> 3rd recordings");
-			doRecording(2);
+			doRecording(indexOfRec3Service);
 			break;
 
 		case 3:
@@ -393,5 +461,55 @@ public class streamStateSuite extends Suite implements TimerListener,
 		pvrControl = null;
 
 	}
+
+
+	private void readDroidCfgParam() {
+		int status = 0;
+		DroidConfig droidCfg = new DroidConfig();
+	
+			TestLog.debug(" [streamStateSuite][readDroidCfgParam()] start");
+			try {
+				status = droidCfg.openDroidCfgFile();
+				TestLog.debug("[streamStateSuite][readDroidCfgParam()] status while file opening is = " + status);
+	
+				/* Get the streamState test values from droid.cfg */
+				try {
+					streamStateService_SI = droidCfg.getInteger("STREAMSTATE", "STREAMSTATE_SERVICE_SI");
+					streamStateService_Rec1 = droidCfg.getInteger("STREAMSTATE", "STREAMSTATE_SERVICE_REC1");
+					streamStateService_Rec2 = droidCfg.getInteger("STREAMSTATE", "STREAMSTATE_SERVICE_REC2");
+					streamStateService_Rec3 = droidCfg.getInteger("STREAMSTATE", "STREAMSTATE_SERVICE_REC3");
+					serviceFilterMask = droidCfg.getInteger("STREAMSTATE", "STREAMSTATE_TEST_SERV_FILTER_MASK");
+
+	
+					TestLog.debug("[streamStateSuite][readDroidCfgParam()] streamStateService_SI = "
+							 +streamStateService_SI);
+					TestLog.debug("[streamStateSuite][readDroidCfgParam()] streamStateService_Rec1 = "
+							 +streamStateService_Rec1);
+					TestLog.debug("[streamStateSuite][readDroidCfgParam()] streamStateService_Rec2 = "
+							 +streamStateService_Rec2);
+					TestLog.debug("[streamStateSuite][readDroidCfgParam()] streamStateService_Rec3 = "
+							 +streamStateService_Rec3);
+					TestLog.debug("[streamStateSuite][readDroidCfgParam()] serviceFilterMask = "
+							 +serviceFilterMask);
+				} catch (IllegalArgumentException e) {
+					TestLog.debug("[streamStateSuite][readDroidCfgParam()] IllegalArgumentException while reading STREAMSTATE: "
+									+ e.getMessage());
+					e.printStackTrace();
+				}
+	
+				status = droidCfg.closeFile();
+				TestLog.debug("[streamStateSuite][readDroidCfgParam()] status while file closing is = " + status);
+			} catch (IOException e) {
+				TestLog.debug("[streamStateSuite][readDroidCfgParam()] IOException while openDroidCfgFile or closeFile call "
+								+ e.getMessage());
+				e.printStackTrace();
+			} catch (InvalidParameterException e1) {
+				TestLog.debug("[streamStateSuite][readDroidCfgParam()] InvalidParameterException while openDroidCfgFile or closeFile call "
+								+ e1.getMessage());
+				e1.printStackTrace();
+			}
+			TestLog.debug(" [streamStateSuite][readDroidCfgParam()] end");
+		}
+
 
 }

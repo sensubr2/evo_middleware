@@ -61,12 +61,12 @@ public class S3_T3_StreamStateRBplaybackWithTrickModeCases extends TestCase impl
 
 	     try {
 	             streamManager.registerListener(StreamListener.STREAM_STATE_LISTENER, this);
-	             serviceList = serviceSelector.createServiceList(DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK);
+	             serviceList = serviceSelector.createServiceList(streamStateSuite.serviceFilterMask);
 	             TestLog.debug("serviceList size is : " + serviceList.size());
 
 	             if (serviceList.size() > 0) {
-	                  serviceSelector.tuneToChannelByIndex(0);
-	                  TestLog.debug("Tuned to channel at index zero. Stalling for 15s for live stream to start.");
+	                  serviceSelector.tuneToChannelByIndex(streamStateSuite.indexOfRec1Service);
+	                  TestLog.debug("Tuned to channel at index " + streamStateSuite.indexOfRec1Service +  ". Stalling for 15s for live stream to start.");
 	                  stall(EventListHelper.WAIT_FOR_CHANGE);
 	             } else {
 	                 TestLog.debug("No services found. Cannot proceed.");
@@ -157,7 +157,7 @@ public class S3_T3_StreamStateRBplaybackWithTrickModeCases extends TestCase impl
 	   {
 	       if (streamType == StreamType.RB_PLAYBACK  && newState == StreamStateListener.STREAM_STOPPED) {
 	                 try {
-	                        serviceSelector.tuneToChannelByIndex(1);
+	                        serviceSelector.tuneToChannelByIndex(streamStateSuite.indexOfRec2Service);
 	                        stall(EventListHelper.WAIT_FOR_CHANGE);
 	                  } catch (StreamException e) {
 	                        TestLog.debug("StreamException : " + e.getMessage());

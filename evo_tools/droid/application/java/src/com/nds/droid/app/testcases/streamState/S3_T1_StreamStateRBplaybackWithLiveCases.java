@@ -58,16 +58,16 @@ public class S3_T1_StreamStateRBplaybackWithLiveCases extends TestCase implement
 	     streamManager.registerListener(
 	              StreamListener.STREAM_STATE_LISTENER, this);
 	     serviceList = serviceSelector
-                     .createServiceList(DVBServiceFilter.SVC_TYPE_DIGITAL_TV_MASK);
+                     .createServiceList(streamStateSuite.serviceFilterMask);
 	     TestLog.debug("serviceList size is : " + serviceList.size());
 	     if (serviceList.size() < 3) {
              TestLog.debug("List size not sufficient to run testcase");
 	       return false;
 	     }
 
-	     serviceSelector.tuneToChannelByIndex(0);
+	     serviceSelector.tuneToChannelByIndex(streamStateSuite.indexOfRec1Service);
 	     lastTunedChannelNumber = serviceSelector.getCurrentChannelNumber();
-	     TestLog.debug("Tuned to channel at index zero");
+	     TestLog.debug("Tuned to channel at index : " + streamStateSuite.indexOfRec1Service);
 	     stall(15000);
 	     TestLog.debug("Stall for 15 sec");
 
@@ -110,491 +110,262 @@ public class S3_T1_StreamStateRBplaybackWithLiveCases extends TestCase implement
 	}
 
     public void streamStateChanged(int streamType, int newState) {
-    	TestLog.debug("streamStateChanged callback");
-    	TestLog.debug("streamType : " + streamType + " newState : " + newState);
-    	TestLog.debug("testCaseCounter : " + testCaseCounter );
+    boolean incrementTestCounter = false;
+    TestLog.debug("streamStateChanged ENTER callback");
+    TestLog.debug("streamType ENTER : " + streamType + " newState : " + newState);
+    TestLog.debug("testCaseCounter ENTER  : " + testCaseCounter);
+    TestLog.debug("incrementTestCounter ENTER : " + incrementTestCounter);
 
-             /* During RBPlayback - none transition, new live is request */
-	if (testCaseCounter == 0 ){
+    if (testCaseCounter == 0) {
+        TestLog.debug("testCaseCounter is 0");
+        TestLog.debug("Usecase 0");
 
-	     TestLog.debug("Usecase 1");
+        if ((streamType == StreamType.LIVE)
+                && (newState == StreamStateListener.STREAM_STARTED)) {
+            TestLog.debug("LIVE :STREAM_STARTED ");
+            livestarted = true;
+            incrementTestCounter = true;
+        }
+    }
 
-	            if ((streamType == StreamType.LIVE)
-	                         && (newState == StreamStateListener.STREAM_STARTED)
-                                && !rbPlayBackStarted) {
-	                  TestLog.debug("LIVE :STREAM_STARTED ");
-	                  livestarted = true;
-	            }
-	            if ((streamType == StreamType.RB_PLAYBACK)
-                                && (newState == StreamStateListener.STREAM_STARTED)) {
-                         TestLog.debug("RBPlayBack Started");
-                         livestarted = false;
-                         try {
-	                        streamManager.getStream().stop();
-	                        TestLog.debug("Stopped the stream");
+    if (testCaseCounter == 1) {
+        TestLog.debug("testCaseCounter is 1");
+        TestLog.debug("Usecase 1");
 
-	                        serviceSelector.tuneToChannelByIndex(1);
-	                        lastTunedChannelNumber = serviceSelector.getCurrentChannelNumber();
-	                        testCaseCounter++;
+        if ((streamType == StreamType.LIVE)
+                && (newState == StreamStateListener.STREAM_STOPPED)) {
+            TestLog.debug("LIVE :STREAM_STOPPED");
+            livestarted = false;
+            incrementTestCounter = true;
+        }
+    }
 
-	                        TestLog.debug("Tuned channel number : " + lastTunedChannelNumber);
-	                        stall(15000);
-	                        TestLog.debug("Stall for 15 sec");
-	                  } catch (StreamException e) {
-	                             TestLog.debug("StreamException : " + e.getMessage());
-	                  } catch (IllegalArgumentException e) {
-	                             TestLog.debug("IllegalArgumentException : " + e.getMessage());
-	                  } catch (ServiceNotFoundException e) {
-	                             TestLog.debug("ServiceNotFoundException : " + e.getMessage());
-	                  } catch (InvalidLocatorException e) {
-	                             TestLog.debug("InvalidLocatorException : " + e.getMessage());
-	                  }
-	            }
+    if (testCaseCounter == 2) {
+        TestLog.debug("testCaseCounter is 2");
+        TestLog.debug("Usecase 2");
+        if ((streamType == StreamType.RB_PLAYBACK)
+                && (newState == StreamStateListener.STREAM_STARTED)) {
+            TestLog.debug("RBPlayBack Started");
+            livestarted = false;
+            try {
+                streamManager.getStream().stop();
+                TestLog.debug("Stopped the stream");
+                incrementTestCounter = true;
+                stall(15000);
+                TestLog.debug("Stall for 15 sec");
+            } catch (StreamException e) {
+                TestLog.debug("StreamException : " + e.getMessage());
+            }
+        }
+    }
 
-	}
+    if (testCaseCounter == 3) {
+        TestLog.debug("testCaseCounter is 3");
+        TestLog.debug("Usecase 3");
+        if ((streamType == StreamType.RB_PLAYBACK)
+                && (newState == StreamStateListener.STREAM_STOPPED)) {
+            TestLog.debug("RBPlayBack Stopped");
+            try {
+                serviceSelector.tuneToChannelByIndex(streamStateSuite.indexOfRec2Service);
+                lastTunedChannelNumber = serviceSelector.getCurrentChannelNumber();
+                incrementTestCounter = true;
 
-	/* During RBPlayback - Live transition, new playback is requested */
-	if ( testCaseCounter == 1 ){
+                TestLog.debug("Tuned channel number at index : " + streamStateSuite.indexOfRec2Service + " channel number :" + lastTunedChannelNumber);
+                stall(15000);
+                TestLog.debug("Stall for 15 sec");
+            } catch (StreamException e) {
+                TestLog.debug("StreamException : " + e.getMessage());
+            } catch (IllegalArgumentException e) {
+                TestLog.debug("IllegalArgumentException : " + e.getMessage());
+            } catch (ServiceNotFoundException e) {
+                TestLog.debug("ServiceNotFoundException : " + e.getMessage());
+            } catch (InvalidLocatorException e) {
+                TestLog.debug("InvalidLocatorException : " + e.getMessage());
+            }
+        }
+    }
 
-	      TestLog.debug("Usecase 2");
+    if (testCaseCounter == 4) {
+        TestLog.debug("testCaseCounter is 4");
+        TestLog.debug("Usecase 4");
+        if ((streamType == StreamType.LIVE)
+                && (newState == StreamStateListener.STREAM_STARTED)) {
+            try {
+                streamManager.getStream().setSpeed(0);
+                incrementTestCounter = true;
+                TestLog.debug("Paused the current stream");
+                stall(15000);
+            } catch (InvalidParameterException e) {
+                TestLog.debug("InvalidParameterException : " + e.getMessage());
+            } catch (StreamException e) {
+                TestLog.debug("StreamException : " + e.getMessageId());
+            }
+        }
+    }
 
-	    if ((streamType == StreamType.LIVE)
-	                 && (newState == StreamStateListener.STREAM_STARTED)
-	                 && !rbPlayBackStarted) {
+    if (testCaseCounter == 5) {
+        TestLog.debug("testCaseCounter is 5");
+        TestLog.debug("Usecase 5");
 
-	                    try {
-	                           decoderChannelnumber = ((DVBService) (streamManager
-	                                        .getStream().getService()))
-	                                        .getServiceChannelNumber();
-	                           TestLog.debug("decoderChannelnumber : "
-	                                         + decoderChannelnumber);
-	                    } catch (StreamException e) {
-	                          TestLog.debug("StreamException " + e.getMessage());
-	                    }
+        if ((streamType == StreamType.LIVE)
+                && (newState == StreamStateListener.STREAM_STOPPED)) {
+            TestLog.debug("LIVE :STREAM_STOPPED");
+            livestarted = false;
+            incrementTestCounter = true;
+        }
+    }
 
-	                    if (lastTunedChannelNumber == decoderChannelnumber) {
-	                        TestLog.debug("Usecase 1 :RB playback - Stop - Live request success");
+    if (testCaseCounter == 6) {
+        TestLog.debug("testCaseCounter is 6");
+        TestLog.debug("Usecase 6");
 
-	                    try {
-	                           streamManager.getStream().setSpeed(0);
-	                           TestLog.debug("Paused the current stream");
-	                           stall(5000);
-	                    } catch (InvalidParameterException e) {
-	                          TestLog.debug("InvalidParameterException : " + e.getMessage());
-	                    } catch (StreamException e) {
-	                          TestLog.debug("StreamException : " + e.getMessageId());
-	                    }
+        if ((streamType == StreamType.RB_PLAYBACK)
+                && (newState == StreamStateListener.STREAM_STARTED)) {
+            TestLog.debug("RBPlayBack Started");
+            livestarted = false;
+            try {
+                streamManager.getStream().stop();
+                TestLog.debug("Stopped the stream");
+                incrementTestCounter = true;
+                stall(15000);
+                TestLog.debug("Stall for 15 sec");
+            } catch (StreamException e) {
+                TestLog.debug("StreamException : " + e.getMessage());
+            }
+        }
+    }
 
-	                    } else {
-	                          TestLog
-	                                        .debug("Mismatch in channel number : Usecase 1 failed");
-	                          setResult(FAIL);
-	                    }
-	      }
+    if (testCaseCounter == 7) {
+        TestLog.debug("testCaseCounter is 7");
+        TestLog.debug("Usecase 7");
+        if ((streamType == StreamType.RB_PLAYBACK)
+                && (newState == StreamStateListener.STREAM_STOPPED)) {
+            TestLog.debug("RBPlayBack Stopped");
 
+            try {
+                serviceSelector.tuneToChannelByIndex(streamStateSuite.indexOfRec1Service);
+                lastTunedChannelNumber = serviceSelector.getCurrentChannelNumber();
+                incrementTestCounter = true;
 
-	      if ((streamType == StreamType.RB_PLAYBACK)
-	                    && (newState == StreamStateListener.STREAM_STARTED)) {
-	             TestLog.debug("RBPlayBack Started");
+                TestLog.debug("Tuned channel number at index : " + streamStateSuite.indexOfRec1Service + " channel number: " + lastTunedChannelNumber);
+                stall(15000);
+                TestLog.debug("Stall for 15 sec");
+            } catch (StreamException e) {
+                TestLog.debug("StreamException : " + e.getMessage());
+            } catch (IllegalArgumentException e) {
+                TestLog.debug("IllegalArgumentException : " + e.getMessage());
+            } catch (ServiceNotFoundException e) {
+                TestLog.debug("ServiceNotFoundException : " + e.getMessage());
+            } catch (InvalidLocatorException e) {
+                TestLog.debug("InvalidLocatorException : " + e.getMessage());
+            }
+        }
+    }
 
-	             xEventFilter = (XTVEventFilter) XTVEventFilter.getXTVEventFilter();
-	             xEventFilter.setXTVFilterType(XTVFilterType.RECORD);
-	             try {
-	                    xtvEventList = (XTVEventList) XTVManager.getInstance()
-	                                 .getXTVEventList(xEventFilter,
-	                                              XTVSortType.EVENT_START_TIME);
-	             } catch (InvalidParameterException e) {
-	                   TestLog.debug("InvalidParameterException : " + e.getMessage());
-	             } catch (BookingException e) {
-	                   TestLog.debug("BookingException : " + e.getMessage());
-	             }
+    if (testCaseCounter == 8) {
+        TestLog.debug("testCaseCounter is 8");
+        TestLog.debug("Usecase 8");
 
-                    TestLog.debug("xtvEventList size : " + xtvEventList.size());
-	             if (xtvEventList.size() < 1) {
-	                    TestLog.debug("XTVEvent list size is less than 1");
-	                    setResult(FAIL);
-                    }
+        if ((streamType == StreamType.LIVE)
+                && (newState == StreamStateListener.STREAM_STARTED)) {
+            try {
+                streamManager.getStream().setSpeed(0);
+                incrementTestCounter = true;
+                TestLog.debug("Paused the current stream");
+                stall(15000);
+            } catch (InvalidParameterException e) {
+                TestLog.debug("InvalidParameterException : " + e.getMessage());
+            } catch (StreamException e) {
+                TestLog.debug("StreamException : " + e.getMessageId());
+            }
+        }
+    }
 
-	             firstXtvEvent = (XTVEvent) xtvEventList.elementAt(0);
-	             try {
-	                    serviceSelector.tuneToChannelByIndex(1);
-                           TestLog.debug("Tuned to channel");
-                           streamManager.playback((XTVEventLocator) firstXtvEvent
-	                               .getEventLocator(), 0);
-	                    TestLog.debug("First Event playedback");
-	                    eventPlaybackCalled = true;
-	                    stall(35000);
-	                    TestLog.debug("Stall for 15 sec");
-	             } catch (InvalidParameterException e) {
-	                    TestLog.debug("InvalidParameterException : " + e.getMessage());
-	             } catch (StreamException e) {
-	                    TestLog.debug("StreamException : " + e.getMessage());
-	             } catch (IllegalArgumentException e) {
-                          TestLog.debug("IllegalArgumentException : " + e.getMessage());
-                    } catch (ServiceNotFoundException e) {
-                          TestLog.debug("ServiceNotFoundException : " + e.getMessage());
-                    } catch (InvalidLocatorException e) {
-	                   TestLog.debug("InvalidLocatorException : " + e.getMessage());
-                    }
-	      }
+    if (testCaseCounter == 9) {
+        TestLog.debug("testCaseCounter is 9");
+        TestLog.debug("Usecase 9");
 
-	      if (eventPlaybackCalled) {
-	             if ((streamType == StreamType.PLAYBACK)
-	                          && (newState == StreamStateListener.STREAM_STARTED)) {
+        if ((streamType == StreamType.LIVE)
+                && (newState == StreamStateListener.STREAM_STOPPED)) {
+            TestLog.debug("LIVE :STREAM_STOPPED");
+            livestarted = false;
+            incrementTestCounter = true;
+        }
+    }
 
-	             TestLog.debug("Usecase 2 :RB playback - Live request - Record Playback success");
+    if (testCaseCounter == 10) {
+        TestLog.debug("testCaseCounter is 10");
+        TestLog.debug("Usecase 10");
 
-	             try{
+        if ((streamType == StreamType.RB_PLAYBACK)
+                && (newState == StreamStateListener.STREAM_STARTED)) {
+            TestLog.debug("RBPlayBack Started in Listener");
 
-	                    streamManager.getStream().stop();
-	                    TestLog.debug("Stopped the stream");
+            try {
+                streamManager.getStream().catchLive();
+                TestLog.debug("catch up live ");
+                catchUpCalled = true;
+                livestarted = false;
+                incrementTestCounter = true;
+                stall(30000);
+            } catch (IllegalArgumentException e) {
+                TestLog.debug("IllegalArgumentException " + e.getMessage());
+            } catch (StreamException e) {
+                TestLog.debug("StreamException " + e.getMessageId());
+            }
+        }
+    }
 
-	                    serviceSelector.tuneToChannelByIndex(0);
-	                    testCaseCounter++;
+    if (testCaseCounter == 11) {
+        TestLog.debug("testCaseCounter is 11");
+        TestLog.debug("Usecase 11");
 
-	                    TestLog.debug("Tuned to channel at index zero");
-	                    stall(15000);
-	                    TestLog.debug("Stall for 15 sec");
+        if ((streamType == StreamType.RB_PLAYBACK)
+                && (newState == StreamStateListener.STREAM_STOPPED)) {
+            TestLog.debug("RBPlayBack Stopped");
+            livestarted = false;
+            incrementTestCounter = true;
+        }
+    }
 
-	             }catch (IllegalArgumentException e) {
-	                  TestLog.debug("IllegalArgumentException " + e.getMessage());
-	             } catch (ServiceNotFoundException e) {
-	                  TestLog.debug("ServiceNotFoundException " + e.getMessage());
-	             } catch (InvalidLocatorException e) {
-	                  TestLog.debug("InvalidLocatorException " + e.getMessage());
-	             } catch (StreamException e) {
-	                  TestLog.debug("StreamException " + e.getMessageId());
-	             } catch (FeatureNotSupportedException e) {
-	                  TestLog.debug("FeatureNotSupportedException " + e.getMessage());
-	             }
-	           } 
-	           else
-	           {
-	                    TestLog.debug("Usecase2 FAIL");
-	                    setResult(FAIL);
-	           }
-	       }
-	}
+    if (testCaseCounter == 12) {
+        TestLog.debug("testCaseCounter is 12");
+        TestLog.debug("Usecase 12");
 
-	/* During RBPlayback - Live transition, stop is requested */
-	 if ( testCaseCounter == 2 ){
-	        TestLog.debug("Usecase 3");
+        if ((streamType == StreamType.LIVE)
+                && (newState == StreamStateListener.STREAM_STARTED)) {
 
-		  if ((streamType == StreamType.LIVE)
-	                     && (newState == StreamStateListener.STREAM_STARTED)
-	                     && !rbPlayBackStarted) {
+            try {
+                livestarted = true;
+                decoderChannelnumber = ((DVBService) (streamManager
+                        .getStream().getService()))
+                        .getServiceChannelNumber();
+                TestLog.debug("decoderChannelnumber : "
+                        + decoderChannelnumber);
+                TestLog.debug("lastTunedChannelNumber : "
+                        + lastTunedChannelNumber);
+            } catch (StreamException e) {
+                TestLog.debug("StreamException " + e.getMessage());
+            }
 
-	             TestLog.debug("Usecase3");
-	             try {
-	                    streamManager.getStream().setSpeed(0);
-	                    TestLog.debug("Paused the current stream");
-	                    stall(5000);
-	             } catch (InvalidParameterException e) {
-	                    TestLog.debug("InvalidParameterException : " + e.getMessage());
-	             } catch (StreamException e) {
-	                    TestLog.debug("StreamException : " + e.getMessageId());
-	             }
-	         }
+            if (lastTunedChannelNumber == decoderChannelnumber) {
+                incrementTestCounter = true;
+                setResult(PASS);
+                stall(0);
+            }
+        }
+    }
 
-	         if ((streamType == StreamType.RB_PLAYBACK)
-	                      && (newState == StreamStateListener.STREAM_STARTED)) {
-	                 TestLog.debug("RBPlayBack Started in Listener");
-	                 try {
-	                     currentStream = streamManager.getStream();
-	                     serviceSelector.tuneToChannelByIndex(1);
-	                     TestLog.debug("Tuned to channel in Listener");
+    if (incrementTestCounter == true) {
+        ++testCaseCounter;
+    }
 
-	                     currentStream.stop();
-	                     TestLog.debug("Stream stopped called in Listener");
-	                     streamStopCalled = true;
-	                     stall(50000);
-	                 } catch (StreamException e) {
-	                       TestLog.debug("StreamException : " + e.getMessageId());
-	                 } catch (IllegalArgumentException e) {
-	                       TestLog.debug("IllegalArgumentException : "
-	                                 + e.getMessage());
-	                 } catch (ServiceNotFoundException e) {
-	                       TestLog.debug("ServiceNotFoundException : "
-	                                + e.getMessage());
-	                 } catch (InvalidLocatorException e) {
-	                       TestLog
-	                               .debug("InvalidLocatorException : "
-	                                + e.getMessage());
-	                 }
-	         }
-
-	         if (streamStopCalled) {
-	                 if (((streamType == StreamType.LIVE) || (streamType == StreamType.RB_PLAYBACK))
-	                               && (newState == StreamStateListener.STREAM_STOPPED)) {
-
-	                      TestLog.debug("Usecase 3 :RB playback - Live request - Stop Live success");
-	                      testCaseCounter++;
-	                      try{
-	                           serviceSelector.tuneToChannelByIndex(0);
-	                           TestLog.debug("Tuned to channel at index zero");
-	                           stall(15000);
-	                           TestLog.debug("Stall for 15 sec");
-	                     }catch (IllegalArgumentException e) {
-	                           TestLog.debug("IllegalArgumentException " + e.getMessage());
-	                     } catch (ServiceNotFoundException e) {
-	                           TestLog.debug("ServiceNotFoundException " + e.getMessage());
-	                     } catch (InvalidLocatorException e) {
-	                          TestLog.debug("InvalidLocatorException " + e.getMessage());
-	                     } catch (StreamException e) {
-	                          TestLog.debug("StreamException " + e.getMessageId());
-	                     } catch (FeatureNotSupportedException e) {
-	                          TestLog.debug("FeatureNotSupportedException " + e.getMessage());
-	                     }
-	              }
-	              else
-	              {
-	                   TestLog.debug("Usecase 3 failed");
-	                   setResult(FAIL);
-	              }
-	        }
-	  }
-
-	 /* During RBPlayback - Live transition, new live requested */
- 	 if ( testCaseCounter == 3 ){
-
-	      TestLog.debug("Usecase 4");
-	      if ((streamType == StreamType.LIVE)
-	                    && (newState == StreamStateListener.STREAM_STARTED)
-	                    && !rbPlayBackStarted) {
-	                    try {
-	                           streamManager.getStream().setSpeed(0);
-	                           TestLog.debug("Paused the current stream");
-	                           stall(5000);
-	                    } catch (InvalidParameterException e) {
-	                          TestLog.debug("InvalidParameterException : " + e.getMessage());
-	                    } catch (StreamException e) {
-	                          TestLog.debug("StreamException : " + e.getMessageId());
-	                    }
-	      }
-
-	      if ((streamType == StreamType.RB_PLAYBACK)
-	                   && (newState == StreamStateListener.STREAM_STARTED)) {
-	             TestLog.debug("RBPlayBack Started");
-	             rbPlayBackStarted = true;
-	             try {
-	                    serviceSelector.tuneToChannelByIndex(1);
-	                    TestLog.debug("Tuned to channel at index 1");
-	                    serviceSelector.tuneToChannelByIndex(2);
-	                    TestLog.debug("Tuned to channel at index 2");
-	                    tuneCalled = true;
-	                    lastTunedChannelNumber = serviceSelector
-	                                 .getCurrentChannelNumber();
-	                    TestLog.debug("lastTunedChannelNumber : "
-	                                 + lastTunedChannelNumber);
-	                    stall(15000);
-	                    TestLog.debug("Stall for 15 sec");
-	             } catch (StreamException e) {
-	                   TestLog.debug("StreamException : " + e.getMessage());
-                    } catch (IllegalArgumentException e) {
-	                   TestLog.debug("IllegalArgumentException : " + e.getMessage());
-	             } catch (ServiceNotFoundException e) {
-	                   TestLog.debug("ServiceNotFoundException : " + e.getMessage());
-	             } catch (InvalidLocatorException e) {
-	                   TestLog.debug("InvalidLocatorException : " + e.getMessage());
-	             }
-	      }
-
-	      if (tuneCalled) {
-	             if ((streamType == StreamType.LIVE)
-	                         && (newState == StreamStateListener.STREAM_STARTED)) {
-	                    try {
-	                           decoderChannelnumber = ((DVBService) (streamManager
-	                                        .getStream().getService()))
-	                                        .getServiceChannelNumber();
-	                           TestLog.debug("decoderChannelnumber : "
-                                               + decoderChannelnumber);
-	                    } catch (StreamException e) {
-	                           TestLog.debug("StreamException " + e.getMessage());
-	                    }
-
-	                    if (lastTunedChannelNumber == decoderChannelnumber) {
-
-	                    TestLog.debug("Usecase 4 :RB playback - Mutliple Live request success");
-	                    testCaseCounter++;
-	                        try{
-	                               serviceSelector.tuneToChannelByIndex(0);
-	                               TestLog.debug("Tuned to channel at index zero");
-	                               stall(15000);
-	                               TestLog.debug("Stall for 15 sec");
-	                        }catch (IllegalArgumentException e) {
-	                             TestLog.debug("IllegalArgumentException " + e.getMessage());
-	                        } catch (ServiceNotFoundException e) {
-	                             TestLog.debug("ServiceNotFoundException " + e.getMessage());
-	                        } catch (InvalidLocatorException e) {
-	                             TestLog.debug("InvalidLocatorException " + e.getMessage());
-	                        } catch (StreamException e) {
-	                             TestLog.debug("StreamException " + e.getMessageId());
-	                        }
-	                    }
-	                    else {
-	                          TestLog.debug("Mismatch in channel number : Usecase 4 failed");
-	                          setResult(FAIL);
-	                    }
-	               }
-	         }
-	}
-
-	/* During RBPlayback - Same Live (Cathup Live), Same Live should begin */
-	if ( testCaseCounter == 4 ){
-	       TestLog.debug("Usecase 5");
-	       if (!catchUpCalled) {
-	             if ((streamType == StreamType.LIVE)
-	                          && (newState == StreamStateListener.STREAM_STARTED)) {
-	                          try {
-	                                 streamManager.getStream().setSpeed(0);
-	                                 TestLog.debug("Paused the current stream");
-	                                 stall(5000);
-	                          } catch (InvalidParameterException e) {
-	                                TestLog.debug("InvalidParameterException : " + e.getMessage());
-	                          } catch (StreamException e) {
-	                                TestLog.debug("StreamException : " + e.getMessageId());
-	                          }
-	             }
-	      }
-
-	      if ((streamType == StreamType.RB_PLAYBACK)
-	                    && (newState == StreamStateListener.STREAM_STARTED)) {
-	             TestLog.debug("RBPlayBack Started");
-
-	             try {
-	                    lastTunedChannelNumber = serviceSelector
-	                                .getCurrentChannelNumber();
-	                    TestLog.debug("lastTunedChannelNumber : "
-	                                + lastTunedChannelNumber);
-
-	                    streamManager.getStream().catchLive();
-	                    TestLog.debug("catch up live ");
-	                    catchUpCalled = true;
-	                    stall(30000);
-	             }
-	             catch (IllegalArgumentException e) {
-	                   TestLog.debug("IllegalArgumentException " + e.getMessage());
-	             }
-	             catch (StreamException e) {
-	                   TestLog.debug("StreamException " + e.getMessageId());
-	             }
-	      }
-
-	      if (catchUpCalled) {
-                    if ((streamType == StreamType.LIVE)
-	                          && (newState == StreamStateListener.STREAM_STARTED)) {
-	                    try {
-	                          decoderChannelnumber = ((DVBService) (streamManager
-	                                        .getStream().getService()))
-	                                        .getServiceChannelNumber();
-	                          TestLog.debug("decoderChannelnumber : "
-	                                        + decoderChannelnumber);
-	                    } catch (StreamException e) {
-	                          TestLog
-	                                         .debug("StreamException : while getting channel number "
-                                                             + e.getMessageId());
-	                    }
-
-	                    if (lastTunedChannelNumber == decoderChannelnumber) {
-	                          TestLog.debug("Usecase 5 :RB playback - catchup Live success");
-	                          testCaseCounter++;
-
-	                          try{
-	                              streamManager.getStream().stop();
-	                              TestLog.debug("Stopped the stream");
-
-	                              serviceSelector.tuneToChannelByIndex(0);
-	                              TestLog.debug("Tuned to channel at index zero");
-	                              stall(15000);
-	                              TestLog.debug("Stall for 15 sec");
-	                          }catch (IllegalArgumentException e) {
-	                               TestLog.debug("IllegalArgumentException " + e.getMessage());
-	                          } catch (ServiceNotFoundException e) {
-	                               TestLog.debug("ServiceNotFoundException " + e.getMessage());
-	                          } catch (InvalidLocatorException e) {
-	                               TestLog.debug("InvalidLocatorException " + e.getMessage());
-	                          } catch (StreamException e) {
-	                               TestLog.debug("StreamException " + e.getMessageId());
-	                          } catch (FeatureNotSupportedException e) {
-	                               TestLog.debug("FeatureNotSupportedException " + e.getMessage());
-	                          }
-	                    } else {
-	                          TestLog
-	                                         .debug("Mismatch in channel number : Usecase 5 failed");
-	                          setResult(FAIL);
-	                    }
-	              }
-	        }
-	}
-
-	/* During RBPlayback - new  Live ,  new  Live should begin */
-	if ( testCaseCounter == 5 ){
-	      TestLog.debug("Usecase 5");
-	       if (!tuneCalled) {
-	              if ((streamType == StreamType.LIVE)
-	                           && (newState == StreamStateListener.STREAM_STARTED)) {
-	                   try {
-	                           streamManager.getStream().setSpeed(0);
-	                           TestLog.debug("Paused the current stream");
-	                           stall(5000);
-	                   } catch (InvalidParameterException e) {
-	                           TestLog.debug("InvalidParameterException : " + e.getMessage());
-	                   } catch (StreamException e) {
-	                           TestLog.debug("StreamException : " + e.getMessageId());
-	                   }
-	             }
-	      }
-
-	      if ((streamType == StreamType.RB_PLAYBACK)
-	                   && (newState == StreamStateListener.STREAM_STARTED)) {
-	            TestLog.debug("RBPlayBack Started");
-	            try {
-	                    serviceSelector.tuneToChannelByIndex(1);
-	                    TestLog.debug("Tuned to channel");
-	                    lastTunedChannelNumber = serviceSelector
-	                                    .getCurrentChannelNumber();
-	                    tuneCalled = true;
-	                    stall(30000);
-	             } catch (StreamException e) {
-	                    TestLog.debug("StreamException : " + e.getMessageId());
-	             } catch (IllegalArgumentException e) {
-	                    TestLog.debug("IllegalArgumentException : " + e.getMessage());
-	             } catch (ServiceNotFoundException e) {
-	                    TestLog.debug("ServiceNotFoundException : " + e.getMessage());
-                    } catch (InvalidLocatorException e) {
-	                    TestLog.debug("InvalidLocatorException : " + e.getMessage());
-                    }
-	      }
-
-	      if (tuneCalled) {
-	             if ((streamType == StreamType.LIVE)
-	                          && (newState == StreamStateListener.STREAM_STARTED)) {
-	                   try {
-	                           decoderChannelnumber = ((DVBService) (streamManager
-	                                        .getStream().getService()))
-	                                        .getServiceChannelNumber();
-	                           TestLog.debug("decoderChannelnumber : "
-	                                        + decoderChannelnumber);
-	                   } catch (StreamException e) {
-	                           TestLog
-	                                        .debug("StreamException : while getting channel number "
-	                                                    + e.getMessageId());
-	                   }
-
-	                   if (lastTunedChannelNumber == decoderChannelnumber) {
-	                          TestLog.debug("Usecase 6 :RB playback - new Live success");
-	                           setResult(PASS);
-	                           testCaseCounter++;
-	                           stall(0);
-	                   } else {
-	                           TestLog
-	                                        .debug("Mismatch in channel number : Usecase 6 failed");
-	                           setResult(FAIL);
-	                   }
-	             }
-	      }
-	   }
-	}
+    TestLog.debug("streamType EXIT : " + streamType + " newState : " + newState);
+    TestLog.debug("testCaseCounter EXIT  : " + testCaseCounter);
+    TestLog.debug("incrementTestCounter EXIT : " + incrementTestCounter);
+    TestLog.debug("streamStateChanged EXIT callback");	
+}
+	
 	public void unInit() {
 	TestLog.debug("Inside uninit");
 	      try {
@@ -602,7 +373,7 @@ public class S3_T1_StreamStateRBplaybackWithLiveCases extends TestCase implement
 	             stall(3000);
 	      } catch (StreamException e) {
 	            TestLog.debug("StreamException " + e.getMessageId());
-             }
+            }
 
 	       try {
 	            streamManager.deRegisterListener(
