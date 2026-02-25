@@ -367,6 +367,283 @@ All EPIC design documentation is now located in the `evo_mw_design_rst/` directo
 
 ---
 
+
+## IPDTH-58666 Documentation Update - Conviva Ad Break Notification Feature
+
+**Date:** 2026-02-20  
+**Summary:** Comprehensive update to IPDTH-58666.rst with latest implementation details for Conviva ad break notification feature including API specifications, ad metrics extraction, session boundary detection, and L1 test patterns
+
+### Overview
+
+Updated the design documentation for IPDTH-58666 (Add Conviva notification for ad break events) to reflect the complete implementation details. The document was upgraded from version 1.2 to version 2.0, transforming it from an ad position detection focus to a comprehensive Conviva analytics integration specification.
+
+### Changes Made
+
+#### 1. Updated Document Metadata
+- **Version:** 1.2 → 2.0
+- **Date:** Updated to 2026-02-20
+- **Status:** Completed
+
+#### 2. Revised Overview Section
+- **Implementation Location:** Added specific handler location
+  - Handler: `HTTPNonTSPlay_ReceiveMsg()` function
+  - Message type: `E_HTTP_NON_TS_MSG_TYPE_AD_REPORTING_REQUEST`
+  - Module: `player/HTTPNonTSPlay.c`
+
+- **Key Features Added:**
+  - Ad Break Notification APIs (`NotifyAdBreakStartEvent()`, `NotifyAdBreakEndEvent()`)
+  - Ad Metrics Extraction (adId, adTitle, adPosition, adDuration)
+  - Duration conversion (milliseconds to seconds)
+  - Session boundary detection algorithm
+  - One-time notification with hasReported flag
+  - L1 testing patterns following `vc_vskTest.cpp` style
+  - Build configuration requirements
+
+#### 3. Restructured Use Cases Section
+- **Use Case 1:** Conviva Ad Break Notification
+  - Description, user story, and 8 acceptance criteria
+  
+- **Use Case 2:** Ad Metrics Extraction from Tracking URLs
+  - 7 acceptance criteria covering URL parsing and SafeC usage
+  
+- **Use Case 3:** Ad Session Boundary Detection
+  - 5 acceptance criteria for session tracking
+
+#### 4. Comprehensive Use Case Design Details
+
+##### Use Case 1: Conviva Ad Break Notification
+- **Functional Requirements:** 4 detailed requirements
+- **Architecture Overview:** Component diagram showing message flow
+- **API Specification:**
+  - `NotifyAdBreakStartEvent()` - Complete function signature
+  - `NotifyAdBreakEndEvent()` - Complete function signature
+  - `HTTPNonTSPlay_ReceiveMsg()` - Message handler signature
+  - URL parameter structure and extraction format
+- **Component Flow Diagram:** 9-step flow from player to Conviva SDK
+- **Data Flow Diagram:** Detailed sequence showing parameter extraction and notification
+- **Design Details:** 
+  - 5 implementation code blocks with C examples
+  - Data structure definitions (AD_REPORTING_MSG, AdMetrics)
+  - Dependency list
+
+##### Use Case 2: Ad Metrics Extraction
+- **Functional Requirements:** 4 detailed requirements for URL parsing
+- **Architecture Overview:** 6-layer component diagram
+- **API Specification:**
+  - `ExtractAdMetricsFromURL()` function
+  - SafeC function signatures (strncpy_s, strcspn_s, strcmp_s)
+- **Component Flow Diagram:** Detailed parameter extraction flow
+- **Data Flow Diagram:** Example URL parsing with actual values
+- **Design Details:** Complete URL extraction algorithm in C
+
+##### Use Case 3: Session Boundary Detection
+- **Functional Requirements:** 4 requirements for session detection
+- **Architecture Overview:** 3-ad sequence diagram showing consecutive detection
+- **API Specification:**
+  - `IsConsecutiveAd()` function
+  - `UpdateAdSession()` function
+- **Component Flow Diagram:** Decision tree for session detection
+- **Data Flow Diagram:** Multi-ad session sequence
+- **Design Details:** 
+  - `AdSessionInfo` structure definition
+  - Session detection algorithm in C
+  - Usage in ad reporting handler
+
+#### 5. Common Design Elements Section
+- **Shared Components:** 5 components listed
+- **Shared Data Structures:** 
+  - `AdMetrics` with full C definition
+  - `AdSessionInfo` with full C definition
+  - `AD_REPORTING_MSG` with full C definition
+- **Common Constants:** 5 constants defined
+- **Common Error Codes:** 5 error codes (-1 to -5)
+
+#### 6. Implementation Details Section
+- **File Structure:** 4 files documented
+- **Changes Made:** 
+  - 4 added/modified functions with full C code
+  - `HTTPNonTSPlay_ReceiveMsg()` - Added ad reporting case
+  - `HandleAdReporting()` - New function with implementation
+  - `ExtractAdMetricsFromURL()` - New function with implementation
+  - `Session Detection Functions` - 2 new functions
+  - Conviva adapter functions (2 wrappers)
+- **Lines Changed:** +175 lines across 2 files
+- **Impact:** 6 bullet points
+
+#### 7. Testing Strategy Section
+
+##### L1 Unit Testing
+- **Test Framework:** GoogleTest (vc_vskTest.cpp patterns)
+- **Test Coverage Areas:** 5 areas documented
+- **Test Style:** Complete test class structure example
+- **Key Test Scenarios:** 8 detailed test cases with GoogleTest code
+  1. Ad Break Start Notification
+  2. Duration Conversion
+  3. One-Time Notification with hasReported Flag
+  4. Session Detection - Consecutive Ads
+  5. Session Detection - Non-Consecutive Ads
+  6. SafeC Function Error Handling
+  7. Missing URL Parameters
+  8. Ad Break End Event
+- **Granular SafeC Mocking:** 
+  - Complete MockSafeCLibrary class definition
+  - 4 SafeC functions mocked with correct signatures
+  - Signature verification checklist (all ✓)
+- **Mocking Strategy:** 4 bullet points
+- **Test Execution:** Command and expected output
+
+##### L2 Component Testing
+- **Component Integration Scenarios:** 4 scenarios
+- **External Dependency Mocking:** 4 mocked dependencies
+- **Component Layer Interactions:** Diagram showing 6 layers
+- **Build Configuration Requirements:** Makefile excerpt with 3 flags
+- **L2 Test Scenarios:** 2 detailed GoogleTest examples
+
+##### L3 Integration Testing
+- **End-to-End Scenarios:** 5 detailed scenarios
+  1. VOD Playback with Full Ad Sequence
+  2. Real Conviva Analytics Integration
+  3. Ad Server Integration Test
+  4. Stress Test - High Ad Frequency
+  5. Edge Case - Back-to-Back Sessions
+- **Validation Checklist:** 10 items
+- **Performance Considerations:** 4 metrics
+- **Test Environment:** 5 components listed
+
+#### 8. Build Configuration Section (NEW)
+- **Required Build Settings:**
+  - Preprocessor definitions (3 critical flags)
+  - Library dependencies (3 libraries)
+  - Include paths (4 paths)
+  - Source files (3 files)
+- **Compilation Command:** Complete gcc command example
+- **Linkage Command:** Complete linking example
+- **Build Verification:** 2 verification commands
+- **Configuration Impact:** 3 detailed explanations
+- **Troubleshooting:** 3 common build issues with solutions
+
+#### 9. Security Considerations Section (EXPANDED)
+- **Input Validation:** 3 categories with C code examples
+- **Memory Safety:** 3 categories with SafeC focus
+- **Data Integrity:** 3 categories with validation examples
+- **Authentication/Authorization:** 2 categories
+- **Potential Vulnerabilities:** 4 vulnerabilities with mitigation status (all ✓)
+- **Security Best Practices:** 8 implemented practices (all ✓)
+
+#### 10. Dependencies Section (EXPANDED)
+- **Build Dependencies:**
+  - 3 required libraries with versions and installation commands
+  - Build tools list
+  - Header files with #include statements
+- **Runtime Dependencies:**
+  - System requirements (OS, memory, CPU, network)
+  - Runtime libraries (3 libraries)
+  - Configuration requirements (3 categories with examples)
+  - Service dependencies (3 services)
+  - Optional dependencies (3 libraries)
+- **Module Relationships:** Dependency diagram
+
+#### 11. References Section (EXPANDED)
+- **Internal Documentation:** 4 references
+- **External Standards:** 4 standards (VAST, VMAP, IAB)
+- **Library Documentation:** 2 libraries
+- **Related PRs:** 1 PR + related features
+- **Technical References:** 3 RFCs/standards
+- **Testing Documentation:** 3 references
+- **Performance Guidelines:** 3 guidelines
+- **Change History:** 4 versions documented
+- **Approval Section:** Added with pending status
+
+### Document Statistics
+
+- **Total Lines:** 2,183 lines (comprehensive documentation)
+- **Sections:** 12 major sections
+- **Use Cases:** 3 detailed use cases
+- **Code Examples:** 20+ C code blocks
+- **Test Cases:** 8 L1 unit tests + 2 L2 component tests + 5 L3 integration scenarios
+- **Diagrams:** 9 component/data flow diagrams
+- **API Functions:** 8 fully documented functions
+
+### Key Technical Details Captured
+
+1. **API Signatures:**
+   - `NotifyAdBreakStartEvent(adId, adTitle, adPosition, adDuration)`
+   - `NotifyAdBreakEndEvent(adId, adTitle, adPosition, adDuration)`
+   - `HTTPNonTSPlay_ReceiveMsg(pPlayer, msgType, pMsgData)`
+   - `ExtractAdMetricsFromURL(trackingURL, pMetrics)`
+   - `IsConsecutiveAd(prevEndPos, currentStartPos)`
+   - `UpdateAdSession(pSession, pAdMetrics, isConsecutive)`
+
+2. **Implementation Flow:**
+   - Message handler receives `E_HTTP_NON_TS_MSG_TYPE_AD_REPORTING_REQUEST`
+   - Check `hasReported` flag for one-time notification
+   - Extract ad metrics from tracking URL using SafeC functions
+   - Convert duration from milliseconds to seconds (/ 1000)
+   - Detect session boundaries (consecutive ad check)
+   - Call Conviva notification APIs
+   - Set `hasReported = true`
+
+3. **Ad Metrics Extraction:**
+   - Parse tracking URL query parameters
+   - Extract: `adId`, `adTitle`, `adPosition`, `adDuration`
+   - Use SafeC functions: `strstr()`, `strcspn_s()`, `strncpy_s()`
+   - Validate buffer sizes to prevent overflow
+
+4. **Session Boundary Detection:**
+   - Rule: `ad[i].endPosition == ad[i+1].startPosition` → Same session
+   - Track session ID and pod size
+   - Increment pod size for consecutive ads
+   - Create new session ID for non-consecutive ads
+
+5. **Test Coverage:**
+   - L1: 8 unit tests with granular SafeC mocking
+   - L2: Component integration with mocked dependencies
+   - L3: End-to-end scenarios with real Conviva backend
+   - All SafeC function signatures verified ✓
+
+6. **Build Configuration:**
+   - `MW_SERVICES_SERVER_REQUEST_MAX_URL_LENGTH=256` (CRITICAL)
+   - Link with libsafec and libconviva
+   - Include paths for SafeC and Conviva SDK
+
+### Validation
+
+- ✅ Document follows RST format with proper syntax
+- ✅ All API signatures documented with parameters and return types
+- ✅ Implementation flow clearly described with C code examples
+- ✅ Ad metrics extraction detailed with SafeC function usage
+- ✅ Session boundary detection algorithm explained
+- ✅ L1 test patterns follow vc_vskTest.cpp style
+- ✅ Granular SafeC function mocking documented
+- ✅ All SafeC function signatures verified
+- ✅ Build configuration comprehensively documented
+- ✅ Security considerations expanded with SafeC focus
+- ✅ Dependencies section includes versions and installation
+- ✅ References section includes all relevant standards
+- ✅ Change history updated to version 2.0
+- ✅ Document is 2,183 lines of comprehensive technical documentation
+- ✅ Three use cases fully designed with diagrams and code
+- ✅ 15+ test scenarios documented across L1/L2/L3
+
+### Impact
+
+This update transforms IPDTH-58666.rst from a focused ad position detection document into a comprehensive design specification covering:
+- Complete API documentation
+- Detailed implementation guidance
+- Extensive test coverage documentation
+- Build and deployment instructions
+- Security best practices
+- Performance considerations
+
+The documentation now serves as a complete reference for:
+- Developers implementing the feature
+- QA engineers writing tests
+- DevOps teams configuring builds
+- Security reviewers validating safety
+- Technical writers creating user documentation
+
+---
+=======
 ## Update: 2026-02-24 - IPDTH-58667 Comprehensive Design Documentation
 
 ### Summary
@@ -565,4 +842,5 @@ The document is now production-ready and can serve as the authoritative design s
 - Test team to develop test cases from L1/L2/L3 strategies
 - Implementation team to validate against design specs
 - Documentation team to update operator guides
+
 

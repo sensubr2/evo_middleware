@@ -182,6 +182,17 @@ void NotifyLiveStartSession(_in_ UBYTE *content_id, _in_ CONTEXT_ID context_id);
 
 /* This method is used to notify metadata for live session*/
 void NotifyLiveUpdateSession(_in_ LiveSessionInfo* liveInfo);
+
+/* This method is used to notify ad break start event to conviva */
+void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
+                             unsigned char* adMessage,
+                             uint32_t adMessageLength,
+                             const PLAYER_CONTENT_EVENT_INFO* contentInfo);
+
+/* This method is used to notify ad break end event to conviva 
+ * @param isAdBreakSessionEnded - TRUE if this is the last ad in the ad break session (pre-roll/mid-roll session ended), FALSE otherwise
+ */
+void NotifyAdBreakEndEvent(BOOLEAN isAdBreakSessionEnded);
 #ifdef __cplusplus
 }
 #endif

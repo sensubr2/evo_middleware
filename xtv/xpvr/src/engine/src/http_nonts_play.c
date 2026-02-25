@@ -31,6 +31,18 @@
 #include "http_api_async.h"
 #endif
 #include "system_common.h"
+#ifdef FEATURE_ANALYTICS_LOGGER
+#include "device.h"
+#include "apitype.h"
+#include "apierror.h"
+#include "apisienq.h"
+#include "apisvm.h"
+#include "locator.h"
+#include "service_common.h"
+#include "nwm.h"
+#include "mediaplayer.h"
+#include "event_logger.h"
+#endif
 #ifdef FEATURE_VOD_DLD_SUPPORT
 /* data provider */
 #include "dp_api.h"
@@ -4605,6 +4617,10 @@ PUBFUNC XSTATUS HTTPNonTSPlay_ReceiveMsg(_in_ XMSG* msg)
             AD_REPORTING_MSG *p_sub_msg = msg->info.vfp[1];
             AD_REPORTING_MSG sub_msg;
             ULONG timescale = 1000; /* ms in one second */
+#ifdef FEATURE_ANALYTICS_LOGGER
+            uint32_t breakingEventIndex;
+            uint32_t adbreaksEventCount = 0;
+#endif
             if (p_sub_msg) {
                 sub_msg = *p_sub_msg;
                 APIFree(p_sub_msg);
@@ -4663,6 +4679,34 @@ PUBFUNC XSTATUS HTTPNonTSPlay_ReceiveMsg(_in_ XMSG* msg)
                             XDEBUG_LOW_REPORT_4(0u,"Reporting ad success for trackingEventId=[%s], index=[%d] and EventPostion=[%u], http_handle=0x%08x",
                                                 adEvent->id, i, adEvent->startPosition, http_handle);
                             adEvent->hasReported = XTRUE;
+                            /* Notify Conviva ad break start event ONCE per ad when reporting succeeds */
+#ifdef FEATURE_ANALYTICS_LOGGER
+                            adbreaksEventCount = player_data[playing_index].http_nts_asset_details.adbreaksList.adEventCount;
+                            /* Find matching ad break event for this tracking event */
+                            for (breakingEventIndex = 0; breakingEventIndex < adbreaksEventCount; breakingEventIndex++)
+                            {
+                                PLAYER_AD_EVENT_INFO *adBreakEvent = &player_data[playing_index].http_nts_asset_details.adbreaksList.adEvent[breakingEventIndex];
+                                
+                                /* Check if this ad break matches current tracking event and needs Conviva notification */
+                                if (adBreakEvent->startPosition == adEvent->startPosition &&
+                                    adBreakEvent->hasAdStarted == XTRUE &&
+                                    adBreakEvent->hasReported == XFALSE)
+                                {
+                                    XDEBUG_LOW_REPORT_3(0u, "Notifying Conviva ad break start: ad break index=%d, tracking event index=%d, position=%llu",
+                                                        breakingEventIndex, i, adBreakEvent->startPosition);
+                                    /* Notify Conviva with ad metadata from current tracking event */
+                                    NotifyAdBreakStartEvent(
+                                        adBreakEvent,
+                                        adEvent->message,
+                                        adEvent->messageLength,
+                                        &player_data[playing_index].http_nts_asset_details.adbreaksList.contentInfo);
+                                    
+                                    /* Mark ad break as reported to Conviva so we don't notify again */
+                                    adBreakEvent->hasReported = XTRUE;
+                                    break;
+                                }
+                            }
+#endif
                         }
                     }
                     else{
@@ -5474,6 +5518,9 @@ PUBFUNC STATUS HTTPNonTSPlay_GetPosition(_in_ PLAYER_SESSION_HANDLE play_handle,
     uint32_t trackEventCount = 0,adbreaksEventCount = 0;
     uint32_t breakingEventIndex = 0,trackingEventIndex = 0,j =0;
     XLONG previous_play_position = player_data[index].last_play_position;
+#ifdef FEATURE_ANALYTICS_LOGGER
+    BOOLEAN isAdBreakSessionEnded = FALSE;
+#endif
 
     XDEBUG_LOW_REPORT_1(0u,"HTTPNonTSPlay_GetPosition Request came for : [%d] \n", play_handle);
 
@@ -5554,6 +5601,8 @@ PUBFUNC STATUS HTTPNonTSPlay_GetPosition(_in_ PLAYER_SESSION_HANDLE play_handle,
                                   ,event_payload->httpplyr_ad_started_info.duration,*position);
 
                                 XTV_SendMessage(&admsg);
+
+
                             }
                             else
                             {
@@ -5571,6 +5620,22 @@ PUBFUNC STATUS HTTPNonTSPlay_GetPosition(_in_ PLAYER_SESSION_HANDLE play_handle,
                               ,player_data[index].http_nts_asset_details.adbreaksList.adEvent[breakingEventIndex].endPosition,*position);
 
                             player_data[index].http_nts_asset_details.adbreaksList.adEvent[breakingEventIndex].hasAdStarted = FALSE;
+
+#ifdef FEATURE_ANALYTICS_LOGGER
+                            /* Check if this is the last ad in an ad break session */
+                            /* An ad ends a session if it's the last ad OR next ad doesn't start immediately (has gap) */
+                            isAdBreakSessionEnded = TRUE;
+                            if (breakingEventIndex + 1 < adbreaksEventCount) {
+                                /* Check if next ad starts exactly where this ad ends (consecutive ads in same session) */
+                                if (player_data[index].http_nts_asset_details.adbreaksList.adEvent[breakingEventIndex].endPosition == 
+                                    player_data[index].http_nts_asset_details.adbreaksList.adEvent[breakingEventIndex + 1].startPosition) {
+                                    isAdBreakSessionEnded = FALSE;
+                                }
+                            }
+                            
+                            /* Notify ad break end event to Conviva for EVERY ad, with session end flag */
+                            NotifyAdBreakEndEvent(isAdBreakSessionEnded);
+#endif
 
                             XDEBUG_LOW_REPORT_3(0u,"total trackEventCount = %d & adbreaksEventCount = %d breakingEventIndex = %d ",
                                                     trackEventCount, adbreaksEventCount, breakingEventIndex);

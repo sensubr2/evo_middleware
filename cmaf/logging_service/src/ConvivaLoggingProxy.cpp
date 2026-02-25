@@ -145,6 +145,8 @@ void ConvivaLoggingProxy::create(void) {
     m_QStringToEnum.insert("EOF", Event::ENDOFFILE);
     m_QStringToEnum.insert("STOP", Event::STOP);
     m_QStringToEnum.insert("ERROR", Event::ERROR);
+    m_QStringToEnum.insert("ADBREAK_START", Event::ADBREAK_START);
+    m_QStringToEnum.insert("ADBREAK_END", Event::ADBREAK_END);
 
     /* Create a map of the VOD type received from logging_client and the type
      * to be provided for the contentInstances query.
@@ -928,6 +930,22 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
             {
                 sendCustomEvent("subtitleTrack", language);
             }
+        }
+        break;
+
+        /* ADBREAK events are placeholders for Conviva ad monitoring sequence.
+         * These maintain the ad break lifecycle (start/end) required by Conviva.
+         * TODO: Replace qDebug with sendCustomEvent once Conviva ad event API is integrated.
+         */
+        case ADBREAK_START:
+        {
+            qDebug() << Q_FUNC_INFO << "msg::" << msg;
+        }
+        break;
+
+        case ADBREAK_END:
+        {
+            qDebug() << Q_FUNC_INFO << "msg::" << msg;
         }
         break;
 

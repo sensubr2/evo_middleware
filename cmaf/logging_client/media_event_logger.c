@@ -51,6 +51,9 @@
 
 #include "logger_debug.h"
 
+/* Static function prototype */
+static STATUS ExtractUrlParameter(const char* url, size_t urlLength, const char* paramName, char* output, size_t outputSize);
+
 // To store content instance id of assets played back over HTTP.
 #define MEDIAPLAYER_MAX_CONTENT_INSTANCE_ID_LENGTH 512
 
@@ -71,6 +74,21 @@
 
 // Typical length for "yyyy-MM-dd'T'hh:mm:ss.fffZ" date format.
 #define UTC_DATE_FORMAT_LENGTH 25
+
+// Maximum length for URL parameter names (e.g., "adId=", "adType=")
+#define MAX_URL_PARAM_NAME_LENGTH 64
+
+// Maximum length for ad ID buffer
+#define MAX_AD_ID_LENGTH 256
+
+// Maximum length for ad position buffer (e.g., "pre-roll", "mid-roll", "post-roll")
+#define MAX_AD_POSITION_LENGTH 64
+
+// Maximum length for ad asset name buffer
+#define MAX_AD_ASSET_NAME_LENGTH 256
+
+// Maximum length for ad duration string buffer
+#define MAX_AD_DURATION_STRING_LENGTH 64
 
 /* MAX_RECORD_TIME_INFO_MSG_LENGTH must hold start time, end time, duration
  * along with the relevant fields.
@@ -1407,6 +1425,307 @@ void NotifyPlaybackFailureReason(_in_ const char *failureReason)
     LOGGER_EXIT_DBG();
 }
 
+/****************....ADBREAK EVENT related logging BEGIN....****************/
+
+/*
+ * ExtractUrlParameter: Helper function to extract parameter value from URL
+ * 
+ * @param url: URL string to parse
+ * @param urlLength: Length of the URL string
+ * @param paramName: Parameter name to search for (e.g., "adId=")
+ * @param output: Buffer to store the extracted value
+ * @param outputSize: Size of the output buffer
+ * @return: OK on success, ERROR on failure
+ */
+static STATUS ExtractUrlParameter(const char* url,
+                                  size_t urlLength,
+                                  const char* paramName,
+                                  char* output,
+                                  size_t outputSize)
+{
+    char* paramStart = NULL;
+    size_t paramNameLen = 0;
+    size_t valueLen = 0;
+    const char* valueStart = NULL;
+    const char* valueEnd = NULL;
+    errno_t status = EOK;
+
+    /* Validate input parameters */
+    if (url == NULL || paramName == NULL || output == NULL || outputSize == 0)
+    {
+        LOGGER_ERROR_DBG(("Invalid input parameters: url=%p, paramName=%p, output=%p, outputSize=%zu",
+                         url, paramName, output, outputSize));
+        return ERROR;
+    }
+
+    /* Initialize output buffer */
+    memset_s(output, outputSize, 0, outputSize);
+
+    /* Get parameter name length */
+    paramNameLen = strnlen_s(paramName, MAX_URL_PARAM_NAME_LENGTH);
+    if (paramNameLen == 0 || paramNameLen >= MAX_URL_PARAM_NAME_LENGTH)
+    {
+        LOGGER_ERROR_DBG(("Invalid parameter name length: %zu", paramNameLen));
+        return ERROR;
+    }
+
+    /* Find parameter in URL using strstr_s */
+    status = strstr_s((char*)url, urlLength, paramName, paramNameLen, &paramStart);
+    if (status != EOK || paramStart == NULL)
+    {
+        LOGGER_ERROR_DBG(("Parameter '%s' not found in URL", paramName));
+        return ERROR;
+    }
+
+    /* Move to the start of the value (after paramName) */
+    valueStart = paramStart + paramNameLen;
+
+    /* Find the end of the value (next '&' or end of string) */
+    valueEnd = valueStart;
+    while (valueEnd < (url + urlLength) && *valueEnd != '\0' && *valueEnd != '&')
+    {
+        valueEnd++;
+    }
+
+    /* Calculate value length */
+    valueLen = valueEnd - valueStart;
+    if (valueLen == 0 || valueLen >= outputSize)
+    {
+        LOGGER_ERROR_DBG(("Invalid value length: %zu (outputSize=%zu)", valueLen, outputSize));
+        return ERROR;
+    }
+
+    /* Copy the value to output buffer */
+    status = strncpy_s(output, outputSize, valueStart, valueLen);
+    if (ERR_IS_NOTOK(status))
+    {
+        LOGGER_ERROR_DBG(("strncpy_s failed with status: %d", status));
+        return ERROR;
+    }
+
+    /* Ensure null termination */
+    output[valueLen] = '\0';
+
+    return OK;
+}
+
+void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
+                             unsigned char* adMessage,
+                             uint32_t adMessageLength,
+                             const PLAYER_CONTENT_EVENT_INFO* contentInfo)
+{
+    LOGGER_ENTRY_DBG();
+
+    char msg[MEDIAPLAYER_MAX_BLOB_LENGTH] = {0};
+    const char* adPosition = "mid-roll";
+    const char* assetName = "Astro_Ad";
+    unsigned long long adBreakEndPosition = 0;
+    unsigned long long contentStartPosition = 0;
+    const char* adId = "";
+    char extractedAdId[MAX_AD_ID_LENGTH] = {0};
+    char extractedAdPosition[MAX_AD_POSITION_LENGTH] = {0};
+    char extractedAssetName[MAX_AD_ASSET_NAME_LENGTH] = {0};
+    char extractedAdDuration[MAX_AD_DURATION_STRING_LENGTH] = {0};
+    unsigned long long adDuration = 0;
+    STATUS extractionResult = ERROR;
+    const char* streamUrl = "";
+    const char* contentType = "";
+
+    /* Validate input parameters */
+    if (adEventInfo == NULL || contentInfo == NULL)
+    {
+        LOGGER_ERROR_DBG(("Invalid parameters: adEventInfo or contentInfo is NULL"));
+        LOGGER_EXIT_DBG();
+        return;
+    }
+
+    /* Extract values from structs */
+    adBreakEndPosition = adEventInfo->endPosition;
+    contentStartPosition = contentInfo->startPosition;
+
+    /* Get streamUrl and contentType from sessionInfo[CURRENT] */
+    if (strnlen_s((char*)sessionInfo[CURRENT].url, MEDIAPLAYER_MAX_URL_LENGTH) > 0)
+    {
+        streamUrl = (const char*)sessionInfo[CURRENT].url;
+    }
+    else
+    {
+        LOGGER_ERROR_DBG(("streamUrl is empty in sessionInfo[CURRENT]"));
+    }
+
+    if (strnlen_s((char*)sessionInfo[CURRENT].contentType, CONTENT_TYPE_LENGTH) > 0)
+    {
+        contentType = (const char*)sessionInfo[CURRENT].contentType;
+    }
+    else
+    {
+        LOGGER_ERROR_DBG(("contentType is empty in sessionInfo[CURRENT]"));
+    }
+
+    /* Try to extract ad parameters from URL in message field */
+    if (adMessage != NULL && adMessageLength > 0)
+    {
+        LOGGER_DBG(("Attempting to extract ad parameters from URL message"));
+
+        /* Extract adId from URL */
+        extractionResult = ExtractUrlParameter((const char*)adMessage,
+                                              adMessageLength,
+                                              "adId=",
+                                              extractedAdId,
+                                              sizeof(extractedAdId));
+        if (extractionResult == OK && strnlen_s(extractedAdId, sizeof(extractedAdId)) > 0)
+        {
+            adId = extractedAdId;
+            LOGGER_DBG(("Extracted adId from URL: %s", adId));
+        }
+        else if (adEventInfo->id != NULL && adEventInfo->idLength > 0)
+        {
+            /* Fallback to id field if URL extraction failed */
+            LOGGER_ERROR_DBG(("Failed to extract adId from URL, using fallback from id field"));
+            adId = (const char*)adEventInfo->id;
+            LOGGER_DBG(("Using adId from id field: %s", adId));
+        }
+        else
+        {
+            LOGGER_ERROR_DBG(("Failed to extract adId from URL and no fallback id available, using empty string"));
+        }
+
+        /* Extract adPosition from URL (was adType in URL parameter name) */
+        extractionResult = ExtractUrlParameter((const char*)adMessage,
+                                              adMessageLength,
+                                              "adType=",
+                                              extractedAdPosition,
+                                              sizeof(extractedAdPosition));
+        if (extractionResult == OK && strnlen_s(extractedAdPosition, sizeof(extractedAdPosition)) > 0)
+        {
+            adPosition = extractedAdPosition;
+            LOGGER_DBG(("Extracted adPosition from URL: %s", adPosition));
+        }
+        else
+        {
+            LOGGER_ERROR_DBG(("Failed to extract adPosition from URL, will use fallback calculation"));
+        }
+
+        /* Extract assetName from adTitle in URL */
+        extractionResult = ExtractUrlParameter((const char*)adMessage,
+                                              adMessageLength,
+                                              "adTitle=",
+                                              extractedAssetName,
+                                              sizeof(extractedAssetName));
+        if (extractionResult == OK && strnlen_s(extractedAssetName, sizeof(extractedAssetName)) > 0)
+        {
+            assetName = extractedAssetName;
+            LOGGER_DBG(("Extracted assetName from URL adTitle: %s", assetName));
+        }
+        else
+        {
+            /* Fallback to "Astro_Ad" if adTitle not found */
+            LOGGER_ERROR_DBG(("Failed to extract assetName from URL adTitle, using fallback: Astro_Ad"));
+            assetName = "Astro_Ad";
+            LOGGER_DBG(("adTitle not found in URL, using fallback assetName: %s", assetName));
+        }
+
+        /* Extract adDuration from URL if available */
+        extractionResult = ExtractUrlParameter((const char*)adMessage,
+                                              adMessageLength,
+                                              "adDuration=",
+                                              extractedAdDuration,
+                                              sizeof(extractedAdDuration));
+        if (strnlen_s(extractedAdDuration, sizeof(extractedAdDuration)) > 0)
+        {
+            /* Convert extracted string to number */
+            adDuration = strtoull(extractedAdDuration, NULL, 10);
+            LOGGER_DBG(("Extracted adDuration from URL: %llu", adDuration));
+        }
+        else
+        {
+            LOGGER_ERROR_DBG(("Failed to extract adDuration from URL, will calculate from positions"));
+        }
+    }
+    else if (adEventInfo->id != NULL && adEventInfo->idLength > 0)
+    {
+        /* Fallback to id field if message is not available */
+        LOGGER_ERROR_DBG(("adMessage not available, using fallback adId from id field"));
+        adId = (const char*)adEventInfo->id;
+        LOGGER_DBG(("No URL message available, using adId from id field: %s", adId));
+    }
+    else
+    {
+        LOGGER_ERROR_DBG(("No adMessage and no id field available for adId"));
+    }
+
+    /* Fallback ad position calculation (only pre-roll or mid-roll)
+     * This is used if URL extraction did not provide adPosition
+     */
+    if (strnlen_s(extractedAdPosition, sizeof(extractedAdPosition)) == 0)
+    {
+        if (contentStartPosition > 0 && adBreakEndPosition <= contentStartPosition)
+        {
+            /* Ad ends at or before content starts - this is pre-roll */
+            adPosition = "pre-roll";
+        }
+        else
+        {
+            /* Default to mid-roll for all other cases */
+            adPosition = "mid-roll";
+        }
+    }
+
+    /* Calculate adDuration if not extracted from URL */
+    if (adDuration == 0 && adEventInfo->endPosition >= adEventInfo->startPosition)
+    {
+        adDuration = adEventInfo->endPosition - adEventInfo->startPosition;
+        LOGGER_DBG(("Calculated adDuration from positions (ms): %llu", adDuration));
+         /* Convert adDuration from milliseconds to seconds */
+        if (adDuration > 0)
+        {
+            adDuration = adDuration / 1000;
+            LOGGER_DBG(("Converted adDuration to seconds: %llu", adDuration));
+        }
+    }
+    else if (adDuration == 0)
+    {
+        LOGGER_ERROR_DBG(("Cannot calculate adDuration: endPosition=%llu < startPosition=%llu",
+                         adEventInfo->endPosition, adEventInfo->startPosition));
+    }
+
+    /* Log ad break parameters for debugging */
+    LOGGER_DBG(("NotifyAdBreakStartEvent: contentType=[%s]", contentType));
+    LOGGER_DBG(("NotifyAdBreakStartEvent: assetName=[%s]", assetName));
+    LOGGER_DBG(("NotifyAdBreakStartEvent: adId=[%s]", adId));
+    LOGGER_DBG(("NotifyAdBreakStartEvent: adPosition=[%s]", adPosition));
+    LOGGER_DBG(("NotifyAdBreakStartEvent: adDuration(seconds)=[%llu]", adDuration));
+    LOGGER_DBG(("NotifyAdBreakStartEvent: streamUrl=[%s]", streamUrl));
+
+    snprintf((char*)msg, MEDIAPLAYER_MAX_BLOB_LENGTH, "%s%s%s%s%s%s%s%s%s%s%s%llu",
+                    "#contentType=", contentType,
+                    "#assetName=", assetName,
+                    "#streamUrl=", streamUrl,
+                    "#adId=", adId,
+                    "#adPosition=", adPosition,
+                    "#adDuration=", adDuration);
+
+    NotifyLoggingEvent("MEDIA_PLAYBACK", "ADBREAK_START", INFO, msg);
+
+    LOGGER_EXIT_DBG();
+}
+
+void NotifyAdBreakEndEvent(BOOLEAN isAdBreakSessionEnded)
+{
+    LOGGER_ENTRY_DBG();
+
+    char msg[MEDIAPLAYER_MAX_BLOB_LENGTH] = {0};
+    
+    /* Include session end flag in the message */
+    snprintf(msg, sizeof(msg), "#adBreakSessionEnded=%s", isAdBreakSessionEnded ? "true" : "false");
+    
+    /* Notify the ad break end event with session end flag */
+    NotifyLoggingEvent("MEDIA_PLAYBACK", "ADBREAK_END", INFO, msg);
+
+    LOGGER_EXIT_DBG();
+}
+/****************....ADBREAK EVENT related logging END....****************/
+
 static void UpdateStateChange(MEDIAPLAYER_NOTIFY_PAYLOAD payload,
                          UBYTE* contentType, UBYTE* contentId)
 {
@@ -1596,7 +1915,7 @@ static void UpdateStateChange(MEDIAPLAYER_NOTIFY_PAYLOAD payload,
                                 serviceInfo, contentIdInfoMsg, "#speed=", speedInfo,
                                 "#position=", position, langInfo, subLangInfo);
 
-            /* IPDTH-14461: Reporting "Buffer Start" & Buffer End” event to IVP-A
+            /* IPDTH-14461: Reporting "Buffer Start" & Buffer Endï¿½ event to IVP-A
                Setting "BUFFERING_START" event type for MEDIAPLAYER_STATE_BUFFERING */
             sizeN = strnlen_s("BUFFERING_START", PLAYBACK_EVENT_LENGTH);
             strncpy_s((char*)type, PLAYBACK_EVENT_LENGTH, "BUFFERING_START", sizeN);
@@ -1698,7 +2017,7 @@ static void UpdateStateChange(MEDIAPLAYER_NOTIFY_PAYLOAD payload,
             position = position/1000;
             LOGGER_DBG((" position[%d]", position));
 
-            /* IPDTH-14461: Reporting "Buffer Start" & Buffer End” event to IVP-A
+            /* IPDTH-14461: Reporting "Buffer Start" & Buffer Endï¿½ event to IVP-A
                Setting BUFFERING_END event type for MEDIAPLAYER_STATE_HAS_ENOUGH_DATA */
             if (state.play_state == MEDIAPLAYER_STATE_HAS_ENOUGH_DATA)
             {

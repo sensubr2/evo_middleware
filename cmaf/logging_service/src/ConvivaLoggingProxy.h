@@ -84,7 +84,9 @@ public:
             STOP,
             SUBTITLELANGUAGE_CHANGED,
             TRICKMODE,
-            UPDATE_CONVIVA_SESSION
+            UPDATE_CONVIVA_SESSION,
+            ADBREAK_START,
+            ADBREAK_END
         };
 
 public slots:

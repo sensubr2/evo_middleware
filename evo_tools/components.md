@@ -9,5 +9,6 @@ qt_plugins
 HDI_CDI_SHIM_2_0
 Processes
 cmaf_ib
+logging_client
 player
 AppEngineRPC
