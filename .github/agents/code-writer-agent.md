@@ -27,7 +27,7 @@ Transform user stories and functional requirements into production-ready feature
 - Delegating design documentation to code-designer-agent for complex features (or creating simple designs directly)
 - Implementing source code following repository conventions
 - Ensuring code security through CodeQL analysis
-- **Creating L1 unit tests directly with comprehensive coverage** ⭐
+- **Creating L1 unit tests directly with comprehensive coverage (MANDATORY for all code changes)** ⭐
 - Generating L1 test documentation directly ⭐
 - Delegating L2 component tests to l2-writer-agent
 - Delegating L3 integration tests to l3-writer-agent
@@ -185,6 +185,70 @@ Review throughout development lifecycle to ensure quality and consistency.
 
 **Only delegate to l1-writer-agent when:** Encountering unfamiliar patterns not in your guidelines, need specialized technique guidance, time constraints require parallel work, need expert review
 
+### CRITICAL: When to Create L1 Tests
+
+**ALWAYS create L1 tests when:**
+- ✅ Implementing any new public (non-static) function in C/C++ code
+- ✅ Modifying existing public functions (update tests accordingly)
+- ✅ Adding new code paths or branches to existing functions
+- ✅ Fixing bugs in existing code (add regression tests)
+- ✅ Implementing any feature that changes functionality
+- ✅ User story explicitly requires testing
+- ✅ Code adds new API functions or interfaces
+
+**DO NOT create L1 tests for:**
+- ❌ Static (internal implementation) functions
+- ❌ Native/standard library functions (e.g., strcpy, malloc, printf)
+- ❌ Macros, typedefs, structures, or global variables
+- ❌ Function prototypes or declarations only
+- ❌ Documentation-only changes
+- ❌ Configuration file changes without code changes
+- ❌ Pure refactoring that doesn't change functionality (update existing tests only)
+
+### Function Identification for Testing
+
+**Target Public Functions:**
+- Only test non-static (public) functions defined within your C/C++ source files
+- **Exclude:** Static functions (internal implementation details)
+- **Exclude:** Native functions (standard C library, OS API, system calls)
+- **Exclude:** Macros, typedefs, structures, global variables, function prototypes
+
+**Validation Process:**
+1. Analyze your C/C++ source file implementation
+2. Identify all non-static function definitions
+3. Verify functions are not native/standard library functions
+4. Create comprehensive tests for each valid target function
+
+### L1 Test DO's and DON'Ts
+
+**DO:**
+- ✅ **Test ALL public (non-static) functions** in your implementation
+- ✅ **Cover ALL scenarios:** Positive (valid inputs), Negative (invalid inputs, nulls, errors), Boundary (min/max values), Edge cases (empty, zero, maximum size)
+- ✅ **Always use Times() in EXPECT_CALL:** Specify exact call counts (e.g., `.Times(1)`)
+- ✅ **Mock all external dependencies:** Other modules, external libraries, system calls
+- ✅ **Follow naming convention:** `FUNCTION_NAME_ScenarioDescription[Test]Positive/Negative`
+- ✅ **Add comprehensive test headers:** Include @Test Case Number, @brief, @details, @param, @return
+- ✅ **Use std::unique_ptr** for resource management (automatic cleanup, no leaks)
+- ✅ **Maintain mock call sequence:** Expectations must match actual call order (A→B→C)
+- ✅ **Use proper matchers:** `Eq()`, `IsNull()`, `_` for parameter validation
+- ✅ **Test error handling:** Verify function behaves correctly when dependencies fail
+- ✅ **Use EXPECT_DEATH()** for scenarios that should crash (e.g., null pointer crashes)
+- ✅ **Update L1 documentation:** Add entries to `L1_testcases_summary.rst`
+- ✅ **Verify tests compile and pass** before completing the task
+
+**DON'T:**
+- ❌ **Skip L1 tests** for any new public functions (this is a critical requirement)
+- ❌ **Test static functions** (they are internal implementation details)
+- ❌ **Test native/standard library functions** (e.g., strlen, memcpy)
+- ❌ **Forget Times() specification** in EXPECT_CALL (always specify call count)
+- ❌ **Use manual memory management** (use std::unique_ptr instead)
+- ❌ **Ignore negative scenarios** (error handling tests are mandatory)
+- ❌ **Skip boundary and edge cases** (they catch most bugs)
+- ❌ **Mix positive and negative tests** (separate them clearly)
+- ❌ **Create tests without header documentation** (@brief, @details are required)
+- ❌ **Forget to update test counts** in L1_testcases_summary.rst
+- ❌ **Leave failing or non-compiling tests** (fix them before completion)
+
 ### L1 Test Structure
 
 **Test Fixture:**
@@ -281,7 +345,13 @@ Total: X tests
 2. **Design:** Delegate to code-designer-agent (complex) or create directly (simple)
 3. **Implement Code:** Follow coding standards, add logging, handle errors, integrate with build
 4. **Security:** Run codeql_checker, fix vulnerabilities, document results
-5. **L1 Tests:** Implement yourself with GTest/GMock, create fixtures, write comprehensive tests, generate documentation
+5. **L1 Tests (MANDATORY for code changes):** 
+   - Implement yourself with GTest/GMock
+   - Test ALL new/modified public functions
+   - Create fixtures, write comprehensive tests (positive/negative/boundary/edge)
+   - Always use Times() in EXPECT_CALL
+   - Generate documentation in L1_testcases_summary.rst
+   - Verify tests compile and pass
 6. **L2 Tests:** Delegate to l2-writer-agent with clear requirements and design context
 7. **L3 Tests:** Delegate to l3-writer-agent with integration scenarios and acceptance criteria
 8. **Workflow Integration:** Update CI/CD workflows, verify tests run automatically
@@ -375,7 +445,14 @@ Total: X tests
 
 ## Important Reminders
 
-**L1 Test Implementation:** You implement L1 tests directly in ~95% of cases. You have comprehensive GTest/GMock expertise, complete mocking/stubbing guidelines, can handle complex scenarios. Only delegate when encountering truly unfamiliar patterns. Default: Implement yourself.
+**L1 Test Implementation (CRITICAL):** 
+- ⭐ **ALWAYS create L1 tests for any new or modified public functions** - This is mandatory, not optional
+- You implement L1 tests directly in ~95% of cases
+- You have comprehensive GTest/GMock expertise, complete mocking/stubbing guidelines
+- Can handle complex scenarios including positive, negative, boundary, and edge cases
+- Only delegate to l1-writer-agent when encountering truly unfamiliar patterns
+- Default behavior: **Implement L1 tests yourself as part of the feature**
+- Missing L1 tests is a critical issue that must be fixed before PR completion
 
 **Design Documentation:** For complex features (>5 components), delegate to code-designer-agent for comprehensive flow diagrams. For simple features, create basic design directly.
 
@@ -422,14 +499,16 @@ Total: X tests
 - [ ] False positives documented with justification
 - [ ] Security summary created
 
-**After L1 Testing:**
+**After L1 Testing (MANDATORY CHECKPOINT):**
+- [ ] ⭐ **L1 tests created for ALL new/modified public functions** (critical requirement)
 - [ ] All public functions have tests
 - [ ] Positive, negative, boundary, edge cases covered
 - [ ] Mocks use Times() specifications
 - [ ] Test fixtures initialize in SetUp(), cleanup in TearDown()
 - [ ] Test fixtures don't leak memory or file handles
-- [ ] Test documentation complete and accurate
+- [ ] Test documentation complete and accurate in L1_testcases_summary.rst
 - [ ] All L1 tests passing
+- [ ] Tests compile without errors or warnings
 
 **Before Final Integration:**
 - [ ] All tests passing (L1, L2, L3)

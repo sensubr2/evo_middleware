@@ -373,3 +373,87 @@ The Story Writer Agent is a comprehensive, production-ready orchestrator agent t
 **Files Modified:** 3  
 **Lines Added:** 1,190+  
 **Status:** ✅ Complete and Ready for Use
+
+---
+
+## Update: Enhanced L1 Test Guidelines (February 26, 2026)
+
+### Problem Identified
+PR #1553 used code-writer-agent but did not include L1 tests, despite the agent claiming to implement L1 tests directly. The agent lacked explicit DO's and DON'Ts for L1 test creation, making it unclear when L1 tests are mandatory.
+
+### Changes Made
+
+**File Updated:** `.github/agents/code-writer-agent.md`
+
+**Additions:**
+
+1. **CRITICAL: When to Create L1 Tests Section**
+   - Added explicit ✅ checklist: 7 scenarios when L1 tests are ALWAYS required
+   - Added explicit ❌ checklist: 7 scenarios when L1 tests are NOT needed
+   - Made it crystal clear that L1 tests are mandatory for any code changes
+
+2. **Function Identification for Testing Section**
+   - Clarified which functions to test (public non-static only)
+   - Explicit exclusions: static functions, native/standard library functions, macros, etc.
+   - Added validation process for identifying test targets
+
+3. **L1 Test DO's and DON'Ts Section**
+   - **13 DO's:** Comprehensive checklist of best practices
+     - Test ALL public functions
+     - Cover ALL scenarios (positive, negative, boundary, edge)
+     - Always use Times() in EXPECT_CALL
+     - Mock all external dependencies
+     - Follow naming conventions
+     - Add comprehensive test headers
+     - Use std::unique_ptr for resource management
+     - And more...
+   - **11 DON'Ts:** Clear anti-patterns to avoid
+     - Don't skip L1 tests (critical requirement)
+     - Don't test static functions
+     - Don't forget Times() specification
+     - Don't use manual memory management
+     - Don't ignore negative scenarios
+     - And more...
+
+4. **Updated Key Sections**
+   - **Purpose:** Emphasized L1 tests are MANDATORY for all code changes
+   - **Complete Workflow Example:** Detailed L1 test requirements in step 5
+   - **Important Reminders:** Added CRITICAL emphasis on L1 test implementation
+   - **After L1 Testing Checkpoint:** Made it a MANDATORY CHECKPOINT with ⭐ emphasis
+
+### Impact
+
+**Character Count:**
+- Before: 20,890 characters
+- After: 25,248 characters
+- Added: ~4,400 characters
+- Still well under 30,000 character limit (GitHub Copilot hard limit)
+
+**Key Improvements:**
+- ⭐ Made L1 test requirement explicit and impossible to miss
+- ⭐ Provided actionable DO's and DON'Ts for L1 test creation
+- ⭐ Clarified which functions should be tested
+- ⭐ Referenced l1-writer-agent guidelines for consistency
+- ⭐ Emphasized documentation requirements (L1_testcases_summary.rst)
+
+### Expected Outcome
+
+With these enhancements, code-writer-agent will:
+1. Never skip L1 tests for code changes (explicitly mandatory)
+2. Know exactly which functions to test (public non-static only)
+3. Follow best practices consistently (13 DO's)
+4. Avoid common mistakes (11 DON'Ts)
+5. Provide complete L1 test coverage every time
+
+### Validation
+
+- ✅ All guidelines align with l1-writer-agent
+- ✅ Character count under limit (25,248 < 30,000)
+- ✅ No duplicate sections
+- ✅ Clear, actionable guidance
+- ✅ Backward compatible with existing functionality
+
+**Update Date:** February 26, 2026  
+**Files Modified:** 1  
+**Lines Added:** 84  
+**Status:** ✅ Complete and Deployed
