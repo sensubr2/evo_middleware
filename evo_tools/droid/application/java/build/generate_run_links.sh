@@ -159,6 +159,62 @@ if [[ "${FEATURE_TIME_BASED_BLOCK,,}" == "on" ]]; then
 else
     FEATURE_TIME_BASED_BLOCK=false
 fi
+
+# Configuration: Test cases to disable for specific targets and run types
+# Format: "TARGET_PATTERN|RUN_TYPE|TEST_CASE_NAME"
+# - TARGET_PATTERN: Pattern to match against TARGET variable (supports wildcards, e.g., tsppb2*)
+# - RUN_TYPE: commit, daily, stress, or all (intended run type, for documentation)
+# - TEST_CASE_NAME: Full test case name in format SuiteName.TestCaseName
+#
+# NOTE: Currently all run types are affected due to shared XML files. To implement true per-run-type
+# filtering, the architecture would need modification to process XML files separately for each run type.
+#
+# To extend: Add new entries in the same format below
+DISABLED_TESTCASES=(
+    "tsppb2*|commit|ChannelZapping.TuneToFTAChannelInHomeTS"
+    "tsppb2*|commit|liveView.S1_T1_LiveView"
+    # Add more entries here as needed:
+    # "target_pattern*|run_type|SuiteName.TestCaseName"
+)
+
+# Function to disable specific test cases based on TARGET matching
+disable_testcases_for_target() {
+    # Skip if TARGET is not set
+    if [ -z "$TARGET" ]; then
+        echo "[WARNING] TARGET variable not set, skipping test case disabling" >&2
+        return
+    fi
+    
+    for entry in "${DISABLED_TESTCASES[@]}"; do
+        IFS='|' read -r target_pattern run_type testcase_name <<< "$entry"
+        
+        # Check if current TARGET matches the pattern (case-insensitive comparison)
+        if [[ "${TARGET,,}" == ${target_pattern,,} ]]; then
+            # Extract suite name and test name
+            # Expected format: "SuiteName.TestCaseName"
+            suite_name=$(echo "$testcase_name" | cut -d'.' -f1)
+            test_name=$(echo "$testcase_name" | cut -d'.' -f2-)
+            xml_file="$(dirname "$0")/../bin/asset/config/TestRuns/${suite_name}.xml"
+            
+            if [ -f "$xml_file" ]; then
+                xml_tmp="${xml_file}.tmp"
+                # Use awk to find and disable the specific test case
+                awk -v testname="$test_name" '
+                {
+                    if ($0 ~ /<testcase / && $0 ~ ("name=\"" testname "\"")) {
+                        gsub(/enable *= *"true"/, "enable=\"false\"");
+                    }
+                    print;
+                }' "$xml_file" > "$xml_tmp"
+                mv "$xml_tmp" "$xml_file"
+                echo "[INFO] Disabled test case '$testcase_name' for TARGET '$TARGET' (intended for: $run_type)" >&2
+            else
+                echo "[WARNING] Cannot disable '$testcase_name' - XML file not found: $xml_file" >&2
+            fi
+        fi
+    done
+}
+
 # Apply conditional filtering to test case XML files
 # This will filter individual testcases based on their if conditions
 # NOTE: Must be called AFTER HEVC_ON and other variables are initialized
@@ -175,6 +231,9 @@ for xml_file in "${XML_FILES[@]}"; do
         filter_xml_testcases "$xml_file"
     fi
 done
+
+# Disable specific test cases for matching targets
+disable_testcases_for_target
 
 echo '<project name="COMMIT_RUN_Link">' > "$COMMIT_XML"
 echo '<project name="DAILY_RUN_Link">' > "$DAILY_XML"

@@ -154,7 +154,16 @@ public class S22_T1_ParentalPin extends TestCase {
             e.printStackTrace();
             return false;
         } finally {
-            droidConfig.closeFile();
+            if (droidConfig != null) {
+                try {
+                    int status = droidConfig.closeFile();
+                    TestLog.debug(TEST_NAME + " closeFile status: " + status);
+                } catch (Exception e) {
+                    TestLog.debug(TEST_NAME + " WARNING: Error closing config file: " + 
+                        (e.getMessage() != null ? e.getMessage() : e.getClass().getName()));
+                }
+                
+            }
         }
     }
     
