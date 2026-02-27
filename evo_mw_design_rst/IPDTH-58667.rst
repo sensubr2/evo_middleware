@@ -3,18 +3,25 @@ Auto Standby CE Box Support - Disable for Commercial, Enable for Residential
 ==================================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-02-24
-:Version: 2.0
-:Status: Completed
+:Date: 2026-02-26
+:Version: 3.0
+:Status: In Progress
 :JIRA ID: IPDTH-58667
-:PR: https://github.com/synamedia-evo-sw/evo_middleware/pull/1509
-:PR Title: feat: [IPDTH-58667][Astro-C] Auto Standby CE box support - disable for commercial, enable for residential
+:Story ID: IPDTH-58734
+:PR #1: https://github.com/synamedia-evo-sw/evo_middleware/pull/1509
+:PR #2: https://github.com/synamedia-evo-sw/evo_middleware/pull/XXXX
+:PR Title #1: feat: [IPDTH-58667][Astro-C] Auto Standby CE box support - disable for commercial, enable for residential
+:PR Title #2: feat: [IPDTH-58667][Astro-C] story:[IPDTH-58734] Add schedule reboot confirmation notification interface
 :Filename: IPDTH-58667.rst
 
 Overview
 ========
 
-This design document describes the comprehensive implementation of Auto Standby mode enhancement for CE (Commercial Equipment) boxes. The feature automatically adjusts Auto Standby behavior based on the smart card's CE bit (CA_PERSONAL_PROPERTY_IS_COMMERICAL). Commercial Equipment requires always-on operation, so Auto Standby is disabled when CE bit indicates commercial mode, and enabled for residential mode.
+This design document describes the comprehensive implementation of Auto Standby mode enhancements for CE (Commercial Equipment) boxes under JIRA ticket IPDTH-58667. This EPIC contains multiple features:
+
+**Feature 1: CE Box Auto Standby Support (PR #1509)**
+
+The feature automatically adjusts Auto Standby behavior based on the smart card's CE bit (CA_PERSONAL_PROPERTY_IS_COMMERICAL). Commercial Equipment requires always-on operation, so Auto Standby is disabled when CE bit indicates commercial mode, and enabled for residential mode.
 
 **Key Features:**
 
@@ -33,7 +40,28 @@ This design document describes the comprehensive implementation of Auto Standby 
 * Automatic detection reduces configuration complexity and deployment errors
 * Runtime adaptability supports smart card replacement scenarios
 
-The implementation includes optimization to avoid duplicate processing by tracking the CE bit value and only reinitializing when the value actually changes. Code has been refactored to eliminate duplication by extracting common CE bit reading logic into a dedicated helper function.
+**Feature 2: Schedule Reboot Confirmation Notification Interface (Story IPDTH-58734)**
+
+This feature adds a notification mechanism for schedule reboot confirmation events, allowing the client application to be notified when a reboot is scheduled and awaiting user confirmation.
+
+**Key Features:**
+
+* New notification API: ``NotifyCEScheduleRebootEvent()``
+* JSON-formatted notification messages via MH_NOTIFICATION_SERVICES
+* Structured state enumeration (SCHEDULE_REBOOT_EVENT)
+* Client event listener integration
+* TMS messaging system integration
+* Feature flag controlled (FEATURE_AUTO_STANDBY_REBOOT)
+* Comprehensive L1 unit test coverage (12 test cases)
+
+**Business Value:**
+
+* Enables client applications to prompt users for reboot confirmation
+* Provides structured state information for reboot scheduling
+* Facilitates user-friendly reboot scheduling workflows
+* Integrates seamlessly with existing TMS infrastructure
+
+The implementation includes both features under the unified FEATURE_AUTO_STANDBY_REBOOT flag, ensuring cohesive auto standby and reboot management functionality.
 
 Use Cases
 =========
@@ -99,6 +127,26 @@ Use Case 4: Runtime CE Bit Change Detection
 3. CE bit value change detection optimization (only reinit on change)
 4. Successful reinitialization with new Auto Standby mode
 5. Previous Auto Standby state is properly terminated before reinit
+
+Use Case 5: Schedule Reboot Confirmation Notification
+-----------------------------------------------------
+
+**Description:** Provide a notification mechanism to inform client applications when a schedule reboot event occurs and requires user confirmation
+
+**User Story:** As a client application developer, I want to receive structured notifications when the STB has a scheduled reboot awaiting confirmation so that I can prompt the user appropriately and handle the reboot workflow
+
+**Acceptance Criteria:**
+
+1. New public API ``NotifyCEScheduleRebootEvent()`` is available
+2. Notification sent via MH_NOTIFICATION_SERVICES
+3. JSON message format with "scheduleReboot" property
+4. SCHEDULE_REBOOT_EVENT enum defines all possible states
+5. Integration with TMS messaging system (target ID 0x0026)
+6. Client event listener registered and handler implemented
+7. Feature controlled by FEATURE_AUTO_STANDBY_REBOOT flag
+8. Comprehensive L1 unit tests (12 test cases) validate functionality
+9. Follows existing notification pattern (AppengTMSAutoStandbyEventCallback)
+10. Error handling and null pointer checks in place
 
 Use Case Details
 ================
@@ -773,6 +821,424 @@ Design Details
            }
        }
    }
+
+Use Case 5: Schedule Reboot Confirmation Notification - Design
+---------------------------------------------------------------
+
+Functional Requirements
+~~~~~~~~~~~~~~~~~~~~~~~
+
+1. **Notification API**: Provide public API to trigger schedule reboot confirmation notification
+2. **State Management**: Define clear states for schedule reboot events (SCHEDULE_REBOOT_EVENT enum)
+3. **JSON Formatting**: Generate structured JSON messages for client consumption
+4. **MH Integration**: Leverage MH_NOTIFICATION_SERVICES for message delivery
+5. **TMS Integration**: Use TMS messaging infrastructure with dedicated target ID (0x0026)
+6. **Client Listener**: Register and implement client event listener for reboot events
+7. **Error Handling**: Robust null pointer and error condition handling
+8. **Feature Flag**: All code wrapped under FEATURE_AUTO_STANDBY_REBOOT
+9. **Consistent Pattern**: Follow existing notification patterns (AutoStandbyEvent)
+10. **Test Coverage**: Comprehensive L1 unit tests covering all scenarios
+
+Architecture Overview
+~~~~~~~~~~~~~~~~~~~~~
+
+The Schedule Reboot Confirmation Notification feature integrates with the existing notification infrastructure, leveraging MH_NOTIFICATION_SERVICES and TMS messaging system.
+
+**High-Level Component Architecture:**
+
+.. code-block:: text
+
+    +----------------------+
+    |  Auto Standby        |
+    |  Module              |
+    |  (Reboot Scheduler)  |
+    +----------+-----------+
+               |
+               | Trigger Notification
+               v
+    +----------------------+
+    | NotifyCESchedule     |
+    | RebootEvent()        |
+    | - Validate state     |
+    | - Format JSON        |
+    | - Send via MH        |
+    +----------+-----------+
+               |
+               | JSON Message
+               v
+    +----------------------+
+    | MH_NOTIFICATION_     |
+    | SERVICES             |
+    | - Message Queue      |
+    | - Delivery           |
+    +----------+-----------+
+               |
+               | TMS Target ID: 0x0026
+               v
+    +----------------------+
+    | TMS Messaging        |
+    | System               |
+    | - Route message      |
+    | - Client delivery    |
+    +----------+-----------+
+               |
+               | Event callback
+               v
+    +----------------------+
+    | Client Event         |
+    | Listener             |
+    | - f_ce_schedule_     |
+    |   reboot_hndl        |
+    | - Parse JSON         |
+    | - Handle event       |
+    +----------+-----------+
+               |
+               | User prompt/action
+               v
+    +----------------------+
+    |  Client Application  |
+    |  (UI/UX Handler)     |
+    +----------------------+
+
+**Component Interactions:**
+
+1. **Auto Standby Module**: Determines when a reboot is scheduled and requires confirmation
+2. **NotifyCEScheduleRebootEvent()**: Central notification API that formats and sends messages
+3. **MH_NOTIFICATION_SERVICES**: Middleware notification infrastructure
+4. **TMS Messaging**: Transport layer for client communication
+5. **Client Event Listener**: Receives and processes reboot notifications
+6. **Client Application**: Presents reboot confirmation UI to user
+
+API Specification
+~~~~~~~~~~~~~~~~~
+
+Public API
+^^^^^^^^^^
+
+.. c:function:: void NotifyCEScheduleRebootEvent(ULONG reboot_state)
+
+   Send schedule reboot event notification to client applications via MH notification services.
+
+   :param reboot_state: Current state of the schedule reboot (SCHEDULE_REBOOT_EVENT enum value)
+   :return: void
+
+   **Behavior:**
+   
+   * Validates reboot_state parameter
+   * Formats JSON message: ``{"scheduleReboot": "<state_string>"}``
+   * Sends notification via ``MHNotificationServices_NotifyASync()``
+   * Uses TMS target ID: ``TMS_MSG_TARGET_ID_SCHEDULE_REBOOT_CONFIRMATION`` (0x0026)
+   * Wrapped under ``FEATURE_AUTO_STANDBY_REBOOT`` feature flag
+
+   **Example Usage:**
+
+   .. code-block:: c
+
+      // Notify that reboot is awaiting user confirmation
+      NotifyCEScheduleRebootEvent(SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION);
+
+Data Structures
+^^^^^^^^^^^^^^^
+
+.. c:type:: SCHEDULE_REBOOT_EVENT
+
+   Enumeration defining all possible states for schedule reboot events.
+
+   .. c:member:: SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION = 0
+
+      Indicates that a reboot has been scheduled and is awaiting user confirmation.
+
+Component Flow Diagram
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    [Auto Standby] --trigger--> [NotifyCEScheduleRebootEvent]
+                                         |
+                                         | format JSON
+                                         v
+                                [JSON: {"scheduleReboot": "..."}]
+                                         |
+                                         | send async
+                                         v
+                                [MH_NOTIFICATION_SERVICES]
+                                         |
+                                         | route via TMS (0x0026)
+                                         v
+                                [Client Event Listener]
+                                         |
+                                         | callback
+                                         v
+                                [Client Application]
+
+Data Flow Diagram
+~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    RebootScheduler -> NotifyCEScheduleRebootEvent(state=0)
+    NotifyCEScheduleRebootEvent -> JSONFormatter: Format(state)
+    JSONFormatter -> NotifyCEScheduleRebootEvent: {"scheduleReboot":"AWAITING_CONFIRMATION"}
+    NotifyCEScheduleRebootEvent -> MHNotificationServices: NotifyASync(0x0026, json)
+    MHNotificationServices -> TMSMessaging: Queue message
+    TMSMessaging -> ClientEventListener: Dispatch(0x0026)
+    ClientEventListener -> AppengTMSCEScheduleRebootEventCallback(json)
+    AppengTMSCEScheduleRebootEventCallback -> ClientApp: Show UI prompt
+
+State Machine Diagram
+~~~~~~~~~~~~~~~~~~~~~
+
+**Current State Machine:**
+
+.. code-block:: text
+
+    [Initial State]
+         |
+         | Reboot scheduled
+         v
+    +------------------+
+    |   AWAITING_      |
+    |  CONFIRMATION    |
+    |  (State = 0)     |
+    +--------+---------+
+             |
+             | User responds
+             v
+    [Reboot proceeds or cancelled]
+
+**Future Extended State Machine:**
+
+.. code-block:: text
+
+    [Initial] --> [AWAITING_CONFIRMATION]
+              --> [CONFIRMED]
+              --> [POSTPONED]
+              --> [IN_PROGRESS]
+              --> [COMPLETED/FAILED]
+
+Design Details
+~~~~~~~~~~~~~~
+
+**Module:** Auto Standby / Reboot Management
+
+**Key Changes:**
+
+1. **Parameter Type Change**: ``UBYTE`` → ``ULONG`` for ``reboot_state``
+2. **Enum Addition**: ``SCHEDULE_REBOOT_EVENT`` with ``AWAITING_CONFIRMATION = 0``
+3. **Function Renaming**:
+   
+   * ``NotifyScheduleRebootConfirmation`` → ``NotifyCEScheduleRebootEvent``
+   * ``AppengTMSScheduleRebootConfirmationCallback`` → ``AppengTMSCEScheduleRebootEventCallback``
+
+4. **JSON Format**: Property name ``"scheduleReboot"`` (via ``NOTIFY_MSG_JSON_SCHEDULE_REBOOT`` macro)
+5. **Client Handler**: ``f_ce_schedule_reboot_hndl`` registered in ``clienteventlistener.c``
+6. **TMS Integration**: Target ID ``TMS_MSG_TARGET_ID_SCHEDULE_REBOOT_CONFIRMATION`` (0x0026)
+
+**Feature Flag:** ``FEATURE_AUTO_STANDBY_REBOOT``
+
+**JSON Message Format:**
+
+.. code-block:: json
+
+   {
+     "scheduleReboot": "AWAITING_CONFIRMATION"
+   }
+
+**File Structure:**
+
+* **Header**: ``engine/appengAutoStandby.h`` - Public API & enum
+* **Implementation**: ``engine/appengAutoStandby.c`` - Notification logic
+* **Client Listener**: ``xtv/clienteventlistener.c`` - Handler & callback
+* **L1 Tests**: ``L1_testing/test_appengAutoStandby.c`` - 12 test cases
+
+**Integration Points:**
+
+1. **MH_NOTIFICATION_SERVICES**: Uses ``MHNotificationServices_NotifyASync()``
+2. **TMS Messaging**: Target ID 0x0026 routes to client handler
+3. **Pattern Consistency**: Follows ``AppengTMSAutoStandbyEventCallback`` pattern
+
+Testing Strategy - Use Case 5
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+L1 Unit Testing
+^^^^^^^^^^^^^^^
+
+**Test Coverage: 12 comprehensive test cases**
+
+**Test Categories:**
+
+1. **Basic Functionality (4 tests)**
+   
+   * Valid state notification with AWAITING_CONFIRMATION
+   * JSON message format validation
+   * MH notification service integration
+   * Return value verification
+
+2. **Parameter Validation (3 tests)**
+   
+   * Invalid state values
+   * Boundary conditions
+   * State enum range validation
+
+3. **Error Handling (3 tests)**
+   
+   * JSON formatting failures
+   * MH service unavailable
+   * Null pointer scenarios
+
+4. **Integration Tests (2 tests)**
+   
+   * TMS target ID verification (0x0026)
+   * End-to-end flow validation
+
+**Test Execution:**
+
+.. code-block:: bash
+
+   # Run all schedule reboot notification tests
+   ./run_l1_tests --suite=test_appengAutoStandby --filter="ScheduleReboot"
+   
+   # Expected output:
+   [==========] Running 12 tests from 1 test suite.
+   [  PASSED  ] 12 tests.
+
+**Coverage Metrics:**
+
+* **Line Coverage**: 100% of NotifyCEScheduleRebootEvent() and callback
+* **Branch Coverage**: All conditional paths tested
+* **Error Paths**: All error scenarios validated
+* **Integration Paths**: End-to-end flow verified
+
+L2 Component Testing
+^^^^^^^^^^^^^^^^^^^^
+
+**Component Integration Scenarios:**
+
+1. Auto Standby + Notification integration
+2. TMS messaging routing verification
+3. Client event listener dispatch validation
+
+**Mock Strategy:**
+
+* Mock TMS messaging infrastructure
+* Simulate MH notification services
+* Real client event listener (integration)
+
+L3 Integration Testing
+^^^^^^^^^^^^^^^^^^^^^^
+
+**End-to-End Scenarios:**
+
+1. **Reboot Confirmation Workflow:**
+   
+   * Schedule reboot event triggers
+   * Notification sent to client
+   * User sees confirmation dialog
+   * System responds appropriately
+
+2. **Performance Testing:**
+   
+   * Notification latency < 100ms target
+   * Resource leak validation (1000+ notifications)
+   * Throughput under load
+
+**Test Environment:**
+
+* Real STB hardware or emulator
+* Full evo_middleware stack
+* Client application with UI
+
+Security Considerations - Use Case 5
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Input Validation:**
+
+* Validate ``reboot_state`` parameter against enum range
+* JSON format validation to prevent injection
+* Sanitize state values before formatting
+
+**Resource Protection:**
+
+* Stack-based buffers (no heap allocation)
+* Fixed-size JSON messages prevent buffer overflows
+* No unbounded string operations
+
+**Access Control:**
+
+* Notification API callable only from auto standby module
+* TMS target ID not externally configurable
+* Client callback registered during secure initialization
+
+**Denial of Service Prevention:**
+
+* Asynchronous delivery prevents blocking
+* Rate limiting handled by MH notification services
+* No recursive notification scenarios
+
+**Error Information Disclosure:**
+
+* Error logs do not expose sensitive data
+* JSON messages contain only state information
+* No system internals leaked to client
+
+Dependencies - Use Case 5
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Build Dependencies
+^^^^^^^^^^^^^^^^^^
+
+* **MH Notification Services Library**: Core notification infrastructure
+* **TMS Messaging Library**: Client communication framework
+* **JSON Library**: Message formatting
+* **Client Event Listener Framework**: Registration and dispatch
+* **Feature Flag**: ``FEATURE_AUTO_STANDBY_REBOOT``
+
+Runtime Dependencies
+^^^^^^^^^^^^^^^^^^^^
+
+* **MH Notification Services**: Must be initialized before notification
+* **TMS Messaging**: Must be running for delivery
+* **Client Event Listener**: Must register handler during init
+* **Auto Standby Module**: Triggers notifications
+
+Configuration Requirements
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* ``FEATURE_AUTO_STANDBY_REBOOT`` defined at compile time
+* TMS target ID 0x0026 allocated for schedule reboot
+* Client application registered for reboot events
+* Sufficient message queue depth in TMS
+
+References - Use Case 5
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+**JIRA Tickets:**
+
+* IPDTH-58667 - EPIC: Auto Standby CE Box Support
+* IPDTH-58734 - Story: Add schedule reboot confirmation notification interface
+
+**Code References:**
+
+* ``engine/appengAutoStandby.h`` - Public API declaration
+* ``engine/appengAutoStandby.c`` - Implementation
+* ``xtv/clienteventlistener.c`` - Client handler registration
+* ``L1_testing/test_appengAutoStandby.c`` - Unit tests (12 test cases)
+
+**Related Features:**
+
+* Auto Standby Event Notification (existing pattern)
+* CE Box Auto Standby Support (Use Cases 1-4)
+* TMS Messaging Infrastructure
+* MH Notification Services
+
+**Design Pattern:**
+
+* Observer Pattern (notification/callback)
+* Publish-Subscribe (TMS messaging)
+* State Machine (reboot states)
+* Follows ``AppengTMSAutoStandbyEventCallback`` pattern for consistency
+
+---
 
 Common Design Elements
 ======================

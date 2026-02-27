@@ -23,6 +23,14 @@
 
 #define EPGE_HDD_POWER_REQ_TIMEOUT_DURAION_IN_SEC   (5*60)
 
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+typedef enum _CE_SCHEDULE_REBOOT_EVENT
+{
+    CE_SCHEDULE_REBOOT_EVENT_NONE = 0,
+    CE_SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION,
+}CE_SCHEDULE_REBOOT_EVENT;
+#endif
+
 typedef STATUS (*HDD_POWER_STATE_CALLBACK) (ENGINE_HDD_STATE);
 
 typedef enum
@@ -126,6 +134,10 @@ typedef STATUS (*PmmNotificationHandler)();
 
 typedef void (*PassiveStandbyStateHandler)(OPERATING_MODES mode);
 
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+typedef STATUS (*CEScheduleRebootHandler)(_in_ CE_SCHEDULE_REBOOT_EVENT reboot_state);
+#endif
+
 /*******************************************************************************
  *  Function Name : ENGAPIPMMRegisterPmmNotificationHandler
  *
@@ -149,6 +161,21 @@ STATUS ENGAPIPMMRegisterPmmNotificationHandler(PmmNotificationHandler handler );
  *
  *******************************************************************************/
 void ENGAPIPMMRegisterPSSNotificationHandler(PassiveStandbyStateHandler handler);
+
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+/*******************************************************************************
+ *  Function Name : ENGAPIPMMRegisterCEScheduleRebootHandler
+ *
+ *  Description   : API to register the schedule reboot confirmation notification
+ *                  callback.
+ *
+ *  Arguments In  : callback function pointer
+ *
+ *  Returns       : void
+ *
+ *******************************************************************************/
+void ENGAPIPMMRegisterCEScheduleRebootHandler(_in_ CEScheduleRebootHandler handler);
+#endif
 
 /*******************************************************************************
  *  Function Name : ENGAPIPMMSetState

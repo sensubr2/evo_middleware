@@ -131,6 +131,9 @@ static NS_MSG_EVENT_LISTENER_H nwm_state_update_hndl = {0};
 #endif
 
 static NS_MSG_EVENT_LISTENER_H auto_standby_hndl = {0};
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+static NS_MSG_EVENT_LISTENER_H f_ce_schedule_reboot_hndl = {0};
+#endif
 static NS_MSG_EVENT_LISTENER_H bluetooth_pairing_status_hndl = {0};
 static NS_MSG_EVENT_LISTENER_H bluetooth_device_discovery_update_hndl = {0};
 static NS_MSG_EVENT_LISTENER_H bluetooth_scanning_status_hndl = {0};
@@ -578,6 +581,23 @@ void RegisterForNSNotifications(void)
         NS_DBG_ERROR(("APINSRegsiterEventListener failed for AUTO_STANDBY_EVENTS, status = 0x%X",
                             status));
     }
+
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+    status = APINSRegsiterEventListener(TMS_MSG_TARGET_ID_CE_SCHEDULE_REBOOT_CONFIRMATION,
+                                        NSEventsListener_CB,
+                                        0x00,
+                                        &f_ce_schedule_reboot_hndl);
+    if(NS_STATUS_OK == status)
+    {
+        NS_DBG_INFO(("CE_SCHEDULE_REBOOT_CONFIRMATION event listener registered, f_ce_schedule_reboot_hndl = 0x%X",
+                           f_ce_schedule_reboot_hndl));
+    }
+    else
+    {
+        NS_DBG_ERROR(("APINSRegsiterEventListener failed for CE_SCHEDULE_REBOOT_CONFIRMATION, status = 0x%X",
+                            status));
+    }
+#endif
 
     status = APINSRegsiterEventListener(TMS_MSG_TARGET_ID_DOWNLOAD_SNOOZE_STATUS,
                                         NSEventsListener_CB,

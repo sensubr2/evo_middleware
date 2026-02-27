@@ -88,6 +88,10 @@
 #include "autostandby.h"
 #endif /* FEATURE_AUTO_STANDBY && FEATURE_INFINITE_UX_SUPPORT */
 
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+#include "pmm.h"
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
+
 #if defined(FEATURE_BLUETOOTH)
 #include "bluetooth.h"
 #endif /* FEATURE_BLUETOOTH */
@@ -217,6 +221,12 @@
 #define NOTIFY_MSG_JSON_APPEARANCE_TYPE          "appearance"
 #define NOTIFY_MSG_JSON_RCU_OTA_DOWNLOAD_PERCENT   "percent"
 #define NOTIFY_MSG_JSON_RCU_OTA_STATUS             "status"
+#endif
+
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+#define NOTIFY_MSG_JSON_CE_SCHEDULE_REBOOT                    "ceScheduleReboot"
+#define NOTIFY_MSG_JSON_STR_CE_SCHEDULE_REBOOT_AWAITING_CONFIRMATION   "awaitingConfirmation"
+#define NOTIFY_MSG_JSON_STR_CE_SCHEDULE_REBOOT_UNKNOWN        "unknown"
 #endif
 
 #ifdef FEATURE_MEDIA_GATEWAY_CLIENT
@@ -480,6 +490,11 @@ static STATUS AppengTMSInteractiveStatusCallback(_in_ uint8_t* app_url);
 static STATUS AppengTMSAutoStandbyEventCallback(UBYTE auto_stand_by_action);
 #endif /* FEATURE_AUTO_STANDBY && FEATURE_INFINITE_UX_SUPPORT */
 
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+/* Schedule reboot confirmation notification TMS handler */
+static STATUS AppengTMSCEScheduleRebootEventCallback(CE_SCHEDULE_REBOOT_EVENT reboot_state);
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
+
 /* Software download EMM persistence snooze timer status notification */
 static STATUS AppengTMSDownloadSnoozeStatusCallback(UBYTE *snooze_status);
 
@@ -697,6 +712,11 @@ SYSTEM_STATUS APPENGINE_TMS_Init(APPENG_TMS_LISTENER handler, uint32_t usertag)
     /* Register handler for AutoStandby Events */
     ENGAPIAutoStandbyRegisterTMSAutoStandbyHandler(AppengTMSAutoStandbyEventCallback);
 #endif /* FEATURE_AUTO_STANDBY && FEATURE_INFINITE_UX_SUPPORT */
+
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+    /* Register handler for Schedule Reboot Confirmation */
+    ENGAPIPMMRegisterCEScheduleRebootHandler(AppengTMSCEScheduleRebootEventCallback);
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
     APIRegisterDownloadSnoozeStatusHandler(AppengTMSDownloadSnoozeStatusCallback);
 
@@ -2737,6 +2757,97 @@ static STATUS AppengTMSAutoStandbyEventCallback(UBYTE auto_stand_by_action)
     return status;
 }
 #endif /* FEATURE_AUTO_STANDBY && FEATURE_INFINITE_UX_SUPPORT */
+
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+/*********************************************************************
+ *
+ *  Function Name : AppengTMSCEScheduleRebootEventCallback
+ *
+ *  Description   : Callback function to handle schedule reboot confirmation
+ *                  notification and send TMS event
+ *
+ *  Parameters    : reboot_state - Current state of reboot process
+ *
+ *  Returns       : STATUS - OK on success, ERROR on failure
+ ********************************************************************/
+static STATUS AppengTMSCEScheduleRebootEventCallback(CE_SCHEDULE_REBOOT_EVENT reboot_state)
+{
+    VWS_JSON_Context_t json_resp = {0};
+    SYSTEM_STATUS ret_status = VWS_STATUS_OK;
+    STATUS status = OK;
+    const char *reboot_state_str = NULL;
+
+    EPGE_ENTRY_DBG(("AppengTMSCEScheduleRebootEventCallback"));
+
+    do
+    {
+        ret_status = VWS_JSON_Context_Init(&json_resp);
+        if (ret_status != VWS_STATUS_OK)
+        {
+            EPGE_DBG(("VWS_JSON_Context_Init -> Failed"));
+            break;
+        }
+
+        ret_status = VWS_JSON_StartObject(&json_resp);
+        if (ret_status != VWS_STATUS_OK)
+        {
+            EPGE_DBG(("VWS_JSON_StartObject -> Failed"));
+            break;
+        }
+
+        /* Convert reboot_state to string */
+        if (reboot_state == CE_SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION)
+        {
+            reboot_state_str = NOTIFY_MSG_JSON_STR_CE_SCHEDULE_REBOOT_AWAITING_CONFIRMATION;
+        }
+        else
+        {
+            reboot_state_str = NOTIFY_MSG_JSON_STR_CE_SCHEDULE_REBOOT_UNKNOWN;
+        }
+
+        /* Add CEScheduleReboot to JSON */
+        ret_status = VWS_Format_String_Property_To_JSON(&json_resp, 
+                                          NOTIFY_MSG_JSON_CE_SCHEDULE_REBOOT, 
+                                          reboot_state_str);
+        if (ret_status != VWS_STATUS_OK)
+        {
+            EPGE_DBG(("VWS_Format_String_Property_To_JSON -> Failed"));
+            break;
+        }
+
+        ret_status = VWS_JSON_EndObject(&json_resp);
+        if (ret_status != VWS_STATUS_OK)
+        {
+            EPGE_DBG(("VWS_JSON_EndObject -> Failed"));
+            break;
+        }
+
+        EPGE_DBG(("AppengTMSCEScheduleRebootEventCallback: JSON => [%s]",
+                  json_resp.buffer));
+
+        status = SendTMSEvent(TMS_MSG_TARGET_ID_CE_SCHEDULE_REBOOT_CONFIRMATION,
+                    (uint8_t *)json_resp.buffer, json_resp.offset);
+        if (status != OK)
+        {
+            EPGE_DBG(("SendTMSEvent -> Failed"));
+        }
+
+    } while (0);
+
+    if(VWS_STATUS_OK != VWS_JSON_Context_Term(&json_resp))
+    {
+        EPGE_ERROR_DBG(("VWS_JSON_Context_Term Failed"));
+    }
+
+    if (ret_status != VWS_STATUS_OK)
+    {
+        status = ERROR;
+    }
+
+    EPGE_EXIT_DBG(("AppengTMSCEScheduleRebootEventCallback"));
+    return status;
+}
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
 static STATUS AppengTMSDownloadSnoozeStatusCallback(UBYTE *snooze_status)
 {

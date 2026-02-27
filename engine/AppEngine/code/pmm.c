@@ -182,6 +182,7 @@ extern BOOLEAN cpu_thermal_shutdown_standby_flag;
 
 static AUTO_STANDBY_REBOOT_CONFIG f_auto_standy_reboot_config = {0,0,0,0,0};
 static TIMEUTIL_TIMER f_standby_reboot_timer = {0, NULL, NULL};;
+static CEScheduleRebootHandler f_schedule_reboot_handler = NULL;
 #endif
 
 #if defined(FEATURE_AUTO_STANDBY_REBOOT) || defined (FEATURE_DCSS_REPROGRAMMING)
@@ -288,6 +289,7 @@ static void AutoStandbyWindowDurationTimerCallback(void);
 static STATUS RegisterTimerForAutoStandbyWindowDuration(void);
 static ULONG CalculateAutoStandbyRebootTime(void);
 static void RestoreLastTuneChannelIfPresent(void);
+static STATUS NotifyCEScheduleRebootEvent(_in_ CE_SCHEDULE_REBOOT_EVENT reboot_state);
 static void SaveLastTunedChannelAndReboot(void);
 #endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
@@ -324,6 +326,26 @@ void ENGAPIPMMRegisterPSSNotificationHandler(PassiveStandbyStateHandler handler)
     f_pss_notification_handler = handler;
     EPGE_EXIT_DBG(("ENGAPIPMMRegisterPSSNotificationHandler"));
 }
+
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+/*******************************************************************************
+ *  Function Name : ENGAPIPMMRegisterCEScheduleRebootHandler
+ *
+ *  Description   : API to register the schedule reboot confirmation notification
+ *                  callback.
+ *
+ *  Arguments In  : callback function pointer
+ *
+ *  Returns       : void
+ *
+ *******************************************************************************/
+void ENGAPIPMMRegisterCEScheduleRebootHandler(CEScheduleRebootHandler handler)
+{
+    EPGE_ENTRY_DBG(("ENGAPIPMMRegisterCEScheduleRebootHandler"));
+    f_schedule_reboot_handler = handler;
+    EPGE_EXIT_DBG(("ENGAPIPMMRegisterCEScheduleRebootHandler"));
+}
+#endif
 
 /*******************************************************************************
  *  Function Name : ENGAPIPMMSetState
@@ -3038,6 +3060,36 @@ static ULONG CalculateAutoStandbyRebootTime(void)
     EPGE_DBG(("Exit CalculateAutoStandbyRebootTime"));
 
     return(total_wait_time);
+}
+
+/*********************************************************************
+ *
+ *  Function Name : NotifyCEScheduleRebootEvent
+ *
+ *  Description   : Notify the registered handler about schedule reboot 
+ *                  confirmation request with the current reboot state
+ *
+ *  Parameters    : reboot_state - Current state of reboot process
+ *
+ *  Returns       : STATUS - OK if handler executed successfully, ERROR otherwise
+ ********************************************************************/
+static STATUS NotifyCEScheduleRebootEvent(_in_ CE_SCHEDULE_REBOOT_EVENT reboot_state)
+{
+    STATUS status = OK;
+    
+    if (NULL != f_schedule_reboot_handler)
+    {
+        EPGE_DBG(("Notifying schedule reboot handler with state: %u", 
+                  reboot_state));
+        status = f_schedule_reboot_handler(reboot_state);
+    }
+    else
+    {
+        EPGE_DBG(("Schedule reboot handler not registered"));
+        status = ERROR;
+    }
+    
+    return status;
 }
 
 #endif

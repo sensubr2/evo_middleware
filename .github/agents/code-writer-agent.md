@@ -149,7 +149,7 @@ Transform user stories and functional requirements into production-ready feature
 ### RPC Implementation (AppEngine)
 
 1. **Function ID:** Follow `EPGE_RPC_FUNC_ID_XXXX` pattern, check `appengrpc.h` for consistency
-2. **Debug Macros:** Use `EPGE_ENTRY_DBG()` for entry, `EPGE_EXIT_DBG()` for exit (NOT `EPGE_DBG`)
+2. **Debug Macros:** Use `EPGE_ENTRY_DBG()` for entry, `EPGE_EXIT_DBG()` for exit — **non-static functions only** (see Static Function Debug Logging in Review-Driven Code Generation Patterns)
 3. **Error Handling:** Check `APPENGRPCCLIENT_SendMsgToServer()` status, log with `EPGE_ERROR_DBG()`
 4. **Pattern:** Client in `appengrpc/client/`, server stub in `appengrpc/server/`, register in dispatch table
 
@@ -178,6 +178,61 @@ Review throughout development lifecycle to ensure quality and consistency.
 - **Documentation:** Accurate and complete design docs, test summaries updated, counts accurate, RST syntax correct
 
 **Common Issues:** Unchecked nulls, memory leaks, buffer overflows, off-by-one errors, missing error checks, lines >80 chars, tab characters, C++ comments, incorrect brackets, missing test coverage, missing Times() in mocks, inaccurate test counts
+
+## Review-Driven Code Generation Patterns
+
+Proactive patterns consolidated from CE schedule reboot notification interface review feedback. Apply these during code generation to prevent common review issues.
+
+### Naming Conventions
+- **Consistent Prefix:** Use a consistent prefix across all related API names, enums, macros, and TMS target IDs for a given feature
+  - e.g., if the feature prefix is `CE_SCHEDULE_REBOOT`, use it in enums (`CE_SCHEDULE_REBOOT_EVENT`), APIs (`ENGAPIPMMRegisterCEScheduleRebootHandler`), and TMS IDs (`TMS_MSG_TARGET_ID_CE_SCHEDULE_REBOOT_CONFIRMATION`)
+- **JSON Properties:** camelCase with lowercase first letter (`"ceScheduleReboot"`, NOT `"CEScheduleReboot"`)
+- **JSON Values:** camelCase strings (`"awaitingConfirmation"`, NOT `"AWAITING_CONFIRMATION"`)
+
+### Enum Design Standards
+- First value MUST be `_NONE = 0` (e.g., `MY_FEATURE_EVENT_NONE = 0`)
+- Typedef pattern: `typedef enum _XXX_EVENT { ... } XXX_EVENT;`
+- Place in header files (.h) ONLY — after `#define` sections, before `typedef` declarations
+- Never place enum definitions in .c files unless explicitly instructed
+
+### Function Signature Requirements
+- **Direction Annotations:** Add appropriate direction annotations to ALL function parameters in both declarations and implementations
+  - `_in_` for input-only parameters that are read but not modified
+  - `_out_` for output-only parameters that are written to by the function
+  - `_in_out_` for parameters that are both read and modified by the function
+  - e.g., `STATUS NotifyEvent(_in_ CE_SCHEDULE_REBOOT_EVENT reboot_state);`
+  - e.g., `STATUS GetValue(_out_ ULONG *value);`
+  - e.g., `STATUS UpdateConfig(_in_out_ CONFIG_T *config);`
+- **Return Types:** Use `STATUS` (not void) for ALL handlers and callbacks — return `OK`/`ERROR`
+  - e.g., `typedef STATUS (*CEScheduleRebootHandler)(_in_ CE_SCHEDULE_REBOOT_EVENT reboot_state);`
+
+### Static Function Debug Logging
+- **NO** `EPGE_ENTRY_DBG`/`EPGE_EXIT_DBG` for static functions
+- Entry/exit debug logs are ONLY for non-static (public/external) functions
+- Static functions may use `EPGE_DBG` for internal logging
+
+### JSON String Macro Standards
+- Define macros for ALL JSON string values using `NOTIFY_MSG_JSON_STR_*` pattern
+- Property name macro: `NOTIFY_MSG_JSON_CE_SCHEDULE_REBOOT "ceScheduleReboot"`
+- Value macros: `NOTIFY_MSG_JSON_STR_CE_SCHEDULE_REBOOT_AWAITING_CONFIRMATION "awaitingConfirmation"`
+- **Never** use raw string literals in JSON formatting functions
+
+### VWS API Error Handling Pattern
+- Check return values of ALL VWS API calls (`VWS_JSON_Context_Init`, `VWS_JSON_StartObject`, `VWS_Format_String_Property_To_JSON`, `VWS_JSON_EndObject`)
+- Use `do { ... } while(0)` with `break` on error for VWS API call sequences
+- `VWS_JSON_Context_Term` MUST be called **outside** the do-while loop with its own error check
+- Propagate `SendTMSEvent` return value as OK/ERROR status
+
+### Feature Flag Wrapping
+- ALL changes MUST be wrapped under the appropriate feature define (e.g., `FEATURE_AUTO_STANDBY_REBOOT`)
+- Applies to: `#include`s, macro definitions, enum definitions, typedefs, function declarations, implementations, and event registrations
+- No code related to a feature should exist outside its feature flag guard
+
+### TMS Integration Pattern
+- Follow `AppengTMSAutoStandbyEventCallback` pattern for TMS callback implementation
+- Register callbacks in `APPENGINE_TMS_Init()` with feature flag wrapping
+- Add event listener handler in `clienteventlistener.c` using `f_` prefix naming convention
+- Add TMS message target IDs in `tms_msg_target_ids.h`
 
 ## L1 Test Implementation
 
