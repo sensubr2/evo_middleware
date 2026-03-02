@@ -547,11 +547,11 @@ static int OpenFifo( char *filename,int *read_fd, int *write_fd)
 HDI_STATUS OSW_wifi_notify(void)
 {
 
-    OSW_PNP_DEV_INFO pnp_dev_info;
-    OSWIfName wifiInterfaceName;
+    OSW_PNP_DEV_INFO pnp_dev_info = {0};
+    OSWIfName wifiInterfaceName = {0};
 
-    HDI_STATUS res;
-    int dev_count;
+    HDI_STATUS res = OK;
+    int dev_count = 0;
     UBYTE dev_no = 101;
     BOOLEAN corenotify=false;
 
