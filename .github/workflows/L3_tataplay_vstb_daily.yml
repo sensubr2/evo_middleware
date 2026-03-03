@@ -8,8 +8,7 @@ on:
         description: 'Optional commit SHA to run against (defaults to latest master)'
         required: false
         type: string
-    
-
+        
 env:
   SCRIPT_DIR: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS/scripts
   NFS_PATH: /auto/spvss-evo-astro/IB_CI/RUNNER_JOBS
@@ -38,6 +37,8 @@ jobs:
           - { name: vSTB_ZapHD_Zoran, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_mor", target: tszsz1_v, extra_params: "APP=droid MAKE=/usr/bin/make SOFTWARE_VERSION=3.0.5.001 TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_ZapHD_Kaon, runner_group: CICD, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_mor", target: tszkb1_v, extra_params: "APP=droid MAKE=/usr/bin/make SOFTWARE_VERSION=3.0.5.001 TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_PVRHD_Leo, runner_group: CICD, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2_v, extra_params: "NDS_BLD_DEP=ON MAKE=/usr/bin/make SOFTWARE_VERSION=Leo0212 PROCESS_LINK=OFF TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_PVRHD_Aslan, runner_group: CICD, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_mor", target: tsppb1_v, extra_params: "APP=droid NDS_BLD_DEP=ON MAKE=/usr/bin/make SOFTWARE_VERSION=Aslan0212 PROCESS_LINK=OFF TEST_LEVEL=DAILY_RUN" }
+
 
     steps:
       - name: Prepare Project

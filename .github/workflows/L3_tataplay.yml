@@ -11,6 +11,11 @@ on:
         description: 'The commit SHA of the PR head'
         required: true
         type: string
+      run_mode:
+        description: 'Run mode from detect_changes (used for pass-through when L3 Tataplay is not applicable)'
+        required: false
+        type: string
+        default: ''
     secrets:
       JENKINS_USER:
         required: true
@@ -20,6 +25,11 @@ on:
 jobs:
   vstb:
     name: vSTB
+    # Run actual tests when L3 is applicable; otherwise pass-through to avoid blocking PR on "skipped" required-check
+    if: |
+      inputs.run_mode == '' ||
+      inputs.run_mode == 'full' ||
+      contains(inputs.run_mode, 'l3')
     uses: ./.github/workflows/L3_tataplay_vstb.yml
     with:
       pr_number: ${{ inputs.pr_number }}
@@ -28,6 +38,11 @@ jobs:
 
   hw:
     name: HW
+    # Run actual tests when L3 is applicable; otherwise pass-through to avoid blocking PR on "skipped" required-check
+    if: |
+      inputs.run_mode == '' ||
+      inputs.run_mode == 'full' ||
+      contains(inputs.run_mode, 'l3')
     uses: ./.github/workflows/L3_tataplay_hw.yml
     with:
       pr_number: ${{ inputs.pr_number }}
