@@ -126,6 +126,7 @@ set( SOURCE_FILES
     ${SRC_FILE_OFFSET}/AppEngine/appengrpc/server/appbaseserver.c
     ${SRC_FILE_OFFSET}/AppEngine/appengrpc/server/appengrpcserver.c
     ${SRC_FILE_OFFSET}/AppEngine/appengrpc/server/autostandbyserver.c
+    ${SRC_FILE_OFFSET}/AppEngine/appengrpc/server/pmmserver.c
     ${SRC_FILE_OFFSET}/AppEngine/appengrpc/server/dvbeimserver.c
     ${SRC_FILE_OFFSET}/AppEngine/appengrpc/server/dvbsimserver.c
     ${SRC_FILE_OFFSET}/AppEngine/appengrpc/server/hidefserver.c

@@ -44,6 +44,7 @@ ifeq ($(strip $(FEATURE_AUTO_STANDBY)), used)
 COMPONENT_C_FILES+=appengrpc/server/autostandbyserver.c
 endif /* FEATURE_AUTO_STANDBY */
 endif /* FEATURE_CMAF_2_0 */
+COMPONENT_C_FILES+=appengrpc/server/pmmserver.c
 COMPONENT_C_FILES+=appengrpc/server/dvbeimserver.c
 COMPONENT_C_FILES+=appengrpc/server/dvbsimserver.c
 COMPONENT_C_FILES+=appengrpc/server/hidefserver.c
@@ -123,6 +124,7 @@ ifeq ($(strip $(FEATURE_AUTO_STANDBY)), used)
 COMPONENT_C_FILES+=appengrpc/client/autostandbyclient.c
 endif /* FEATURE_AUTO_STANDBY */
 endif /* FEATURE_CMAF_2_0 */
+COMPONENT_C_FILES+=appengrpc/client/pmmclient.c
 COMPONENT_C_FILES+=appengrpc/client/dvbeimclient.c
 COMPONENT_C_FILES+=appengrpc/client/dvbsimclient.c
 COMPONENT_C_FILES+=appengrpc/client/hidefclient.c

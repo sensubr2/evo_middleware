@@ -29,7 +29,14 @@ typedef enum _CE_SCHEDULE_REBOOT_EVENT
     CE_SCHEDULE_REBOOT_EVENT_NONE = 0,
     CE_SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION,
 }CE_SCHEDULE_REBOOT_EVENT;
-#endif
+
+typedef enum _CE_SCHEDULE_REBOOT
+{
+    CE_SCHEDULE_REBOOT_INVALID = 0,
+    CE_SCHEDULE_REBOOT_NOW,
+    CE_SCHEDULE_REBOOT_POSTPONE
+}CE_SCHEDULE_REBOOT;
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
 typedef STATUS (*HDD_POWER_STATE_CALLBACK) (ENGINE_HDD_STATE);
 
@@ -125,7 +132,6 @@ typedef enum _STANDBY_REBOOT_TYPE_
 
 #endif /* FEATURE_AUTO_STANDBY_REBOOT || FEATURE_DCSS_REPROGRAMMING*/
 
-
 /*Await 30 secs after XTV completes recording to give buffer time for XTV to
 * update internal activities such as updating properties of the recorded content*/
 #define PMM_XTV_JOB_FINISH_GUARD_TIME 30
@@ -175,6 +181,19 @@ void ENGAPIPMMRegisterPSSNotificationHandler(PassiveStandbyStateHandler handler)
  *
  *******************************************************************************/
 void ENGAPIPMMRegisterCEScheduleRebootHandler(_in_ CEScheduleRebootHandler handler);
+
+/*******************************************************************************
+ *  Function Name : ENGAPIPMMControlCEScheduleReboot
+ *
+ *  Description   : API to control the CE schedule reboot, which PMM
+ *                  uses to either proceed with reboot or postpone it.
+ *
+ *  Arguments In  : _in_ CE_SCHEDULE_REBOOT reboot_action
+ *
+ *  Returns       : STATUS
+ *
+ *******************************************************************************/
+STATUS ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action);
 #endif
 
 /*******************************************************************************

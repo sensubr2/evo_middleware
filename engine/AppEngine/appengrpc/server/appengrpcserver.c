@@ -74,6 +74,7 @@
 #include "networksearchserver.h"
 #include "storageserver.h"
 #include "autostandbyserver.h"
+#include "pmmserver.h"
 #include "streamstateserver.h"
 #include "systemserver.h"
 #include "transportstreamserver.h"
@@ -214,6 +215,10 @@ static APPENGRPC_CLIENT_RPC_TABLE_MAP f_appeng_func_map [ ] = {
 {ENGAPIAutoStandbySetAutoStandbyControl_Stub,EPGE_RPC_FUNC_ID_SET_AUTO_STANDBY_CONTROL},
 {ENGAPIAutoStandbyGetAutoStandbyControl_Stub,EPGE_RPC_FUNC_ID_GET_AUTO_STANDBY_CONTROL},
 #endif /* FEATURE_AUTO_STANDBY & FEATURE_CMAF_2_0 */
+
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+{ENGAPIPMMControlCEScheduleReboot_Stub,EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT},
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
 #ifdef FEATURE_CHINESE_INPUT_METHOD
 {ENGAPIPinyinIMEInitPinyin_Stub,EPGE_RPC_FUNC_ID_PINYIN_IME_INIT},

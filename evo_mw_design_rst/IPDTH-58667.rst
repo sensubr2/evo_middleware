@@ -2534,3 +2534,408 @@ Contact Information
 ---
 
 *This document provides comprehensive design specifications for the Auto Standby CE Box Support feature. All sections should be reviewed and approved before implementation proceeds to production deployment.*
+
+========================================================================
+Schedule Reboot Status API (IPDTH-58735)
+========================================================================
+
+:JIRA ID: IPDTH-58735
+:Added: 2026-02-25
+:Status: Completed
+
+Overview
+========
+
+This section documents the ``ENGAPIPMMControlCEScheduleReboot`` API, a new interface
+added to the Power Management Module (PMM) to handle "popup CTA" (Call To Action)
+interactions for scheduled reboots. The API provides a mechanism for the Qt
+presentation layer to communicate the user's response — either **reboot now** or
+**postpone** — back to the middleware PMM layer.
+
+The implementation follows the established AppEngine IPC/RPC pattern used by other
+cross-process PMM APIs (e.g., ``ENGAPISystemGetCommercialIconInfo``). The call crosses
+the process boundary between the Qt rendering process (``QT_PROCESS``) and the
+middleware process (``MW_PROCESS``) via the ``appengrpc`` subsystem.
+
+**Key Design Points:**
+
+* New ``CE_SCHEDULE_REBOOT`` enum models the two possible user responses.
+* Client stub (``pmmclient.c``) lives in ``QT_PROCESS`` and marshals the call over IPC.
+* Server stub (``pmmserver.c``) lives in ``MW_PROCESS``, receives the IPC message,
+  and dispatches to the actual ``ENGAPIPMMControlCEScheduleReboot`` implementation.
+* The public header is mirrored in ``metadata/data_provider/pccompile/includes/appengine/pmm.h``
+  so that out-of-tree consumers can also compile against the new API.
+
+Use Cases
+=========
+
+Use Case 1: User Selects "Reboot Now" from Scheduled Reboot Popup
+------------------------------------------------------------------
+
+**Description:** When the scheduled-reboot notification popup is displayed, the
+user presses the "Reboot Now" CTA. Qt notifies the middleware so the reboot can
+be executed immediately.
+
+**User Story:** As a residential subscriber, I want to approve a pending scheduled
+reboot immediately from the on-screen notification so that my device is updated
+without delay.
+
+**Acceptance Criteria:**
+
+1. Qt layer calls ``ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW)``
+2. The IPC message is sent with function ID ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT``
+3. ``pmmserver.c`` receives the message and invokes the real implementation
+4. ``pmm.c`` processes the ``CE_SCHEDULE_REBOOT_NOW`` command and initiates the reboot
+5. Function returns ``STATUS_OK`` on success
+
+Use Case 2: User Selects "Postpone" from Scheduled Reboot Popup
+----------------------------------------------------------------
+
+**Description:** When the scheduled-reboot notification popup is displayed, the
+user dismisses it with "Postpone". Qt notifies the middleware so the reboot
+can be deferred.
+
+**User Story:** As a residential subscriber, I want to postpone a pending scheduled
+reboot so that I can continue watching without interruption.
+
+**Acceptance Criteria:**
+
+1. Qt layer calls ``ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE)``
+2. The IPC message is sent with function ID ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT``
+3. ``pmmserver.c`` receives the message and invokes the real implementation
+4. ``pmm.c`` processes the ``CE_SCHEDULE_REBOOT_POSTPONE`` command and defers the reboot
+5. Function returns ``STATUS_OK`` on success
+
+Use Case Details
+================
+
+Use Case 1 & 2: ENGAPIPMMControlCEScheduleReboot — Design
+----------------------------------------------------------
+
+Both use cases share a single API entry point; the ``CE_SCHEDULE_REBOOT``
+parameter distinguishes behaviour. The design is therefore documented together.
+
+Functional Requirements
+~~~~~~~~~~~~~~~~~~~~~~~
+
+1. **New Enum Type**: Define ``CE_SCHEDULE_REBOOT`` with three values:
+   ``CE_SCHEDULE_REBOOT_INVALID`` (0), ``CE_SCHEDULE_REBOOT_NOW`` (1), and ``CE_SCHEDULE_REBOOT_POSTPONE`` (2).
+2. **New Public API**: Expose ``ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action)``
+   in ``engine/AppEngine/include/pmm.h`` and its mirror in
+   ``metadata/data_provider/pccompile/includes/appengine/pmm.h``.
+3. **New RPC Function ID**: Register ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT``
+   in ``engine/AppEngine/appengrpc/appengrpc.h``.
+4. **IPC Client Stub**: Implement ``pmmclient.c`` in
+   ``engine/AppEngine/appengrpc/client/`` following the pattern of
+   ``ENGAPISystemGetCommercialIconInfo``.
+5. **IPC Server Stub**: Implement ``pmmserver.c`` and ``pmmserver.h`` in
+   ``engine/AppEngine/appengrpc/server/`` and register the stub in
+   ``appengrpcserver.c``.
+6. **Build Integration**: Add ``pmmclient.c`` and ``pmmserver.c`` to
+   ``engine/AppEngine/appengrpc/src.mk``.
+7. **Implementation Logic**: Provide the real business logic in
+   ``engine/AppEngine/code/pmm.c``.
+
+Architecture Overview
+~~~~~~~~~~~~~~~~~~~~~
+
+The API crosses a process boundary. The Qt UI process holds the client side; the
+middleware process holds the server side and the real implementation.
+
+.. code-block:: text
+
+    +-----------------------+          +--------------------------+
+    |     QT_PROCESS        |          |       MW_PROCESS         |
+    |                       |  IPC/RPC |                          |
+    |  Qt Presentation      |          |  AppEngine PMM Module    |
+    |  Layer                |          |                          |
+    |  (popup CTA handler)  |          |  pmm.c                   |
+    |          |            |          |  ENGAPIPMMControlCE      |
+    |          v            |          |  ScheduleReboot()        |
+    |  pmmclient.c          +--------->+  (real implementation)   |
+    |  ENGAPIPMMControlCE   | RPC msg  |          ^               |
+    |  ScheduleReboot()     |          |  pmmserver.c             |
+    |  (client stub)        |          |  _Stub()                 |
+    +-----------------------+          +--------------------------+
+
+API Specification
+~~~~~~~~~~~~~~~~~
+
+**New Enum:**
+
+.. code-block:: c
+
+    typedef enum _CE_SCHEDULE_REBOOT
+    {
+        CE_SCHEDULE_REBOOT_INVALID   = 0,  /* Invalid / unset */
+        CE_SCHEDULE_REBOOT_NOW,            /* Execute reboot immediately */
+        CE_SCHEDULE_REBOOT_POSTPONE        /* Defer the scheduled reboot */
+    } CE_SCHEDULE_REBOOT;
+
+**New Function Declaration:**
+
+.. c:function:: STATUS ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action)
+
+   Communicate the user's response to a scheduled reboot notification popup.
+
+   :param reboot_action: User's selection — ``CE_SCHEDULE_REBOOT_NOW`` to reboot
+                         immediately or ``CE_SCHEDULE_REBOOT_POSTPONE`` to defer.
+   :return: ``STATUS_OK`` on success, error status code on failure.
+
+   **Behaviour:**
+
+   - In ``QT_PROCESS``: the client stub in ``pmmclient.c`` marshals the enum value
+     into an IPC message and sends it using the appengrpc framework with function
+     ID ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT``.
+   - In ``MW_PROCESS``: the server stub in ``pmmserver.c`` receives the message,
+     unmarshals the enum value, and calls the real implementation in ``pmm.c``.
+   - ``pmm.c`` acts on the command: initiate reboot or schedule postponement.
+
+**New RPC Function ID:**
+
+.. code-block:: c
+
+    /* engine/AppEngine/appengrpc/appengrpc.h */
+    EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT
+
+**Server Stub Registration:**
+
+.. code-block:: c
+
+    /* engine/AppEngine/appengrpc/server/appengrpcserver.c */
+    { ENGAPIPMMControlCEScheduleReboot_Stub,
+      EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT }
+
+Component Flow Diagram
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    +---------------------------+
+    | Qt Popup CTA Handler      |
+    | (Reboot Now / Postpone)   |
+    +-------------+-------------+
+                  |
+                  | calls
+                  v
+    +---------------------------+
+    | pmmclient.c               |
+    | ENGAPIPMMSetSchedule      |
+    | RebootStatus()            |
+    | (QT_PROCESS client stub)  |
+    +-------------+-------------+
+                  |
+                  | appengrpc IPC message
+                  | EPGE_RPC_FUNC_ID_PMM_SET_
+                  | SCHEDULE_REBOOT_STATUS
+                  v
+    +---------------------------+
+    | appengrpc Transport Layer |
+    | (IPC / socket channel)    |
+    +-------------+-------------+
+                  |
+                  | dispatched to registered stub
+                  v
+    +---------------------------+
+    | pmmserver.c               |
+    | ENGAPIPMMSetSchedule      |
+    | RebootStatus_Stub()       |
+    | (MW_PROCESS server stub)  |
+    +-------------+-------------+
+                  |
+                  | unmarshals & calls real API
+                  v
+    +---------------------------+
+    | pmm.c                     |
+    | ENGAPIPMMSetSchedule      |
+    | RebootStatus()            |
+    | (actual implementation)   |
+    +-------------+-------------+
+                  |
+          +-------+-------+
+          |               |
+          v               v
+    CONTROL_REBOOT   CONTROL_POSTPONE
+    (Initiate        (Defer reboot
+     reboot)          scheduling)
+
+Data Flow Diagram
+~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    QtCTAHandler -> pmmclient: ENGAPIPMMControlCEScheduleReboot(CONTROL_REBOOT
+                               or CONTROL_POSTPONE)
+    
+    pmmclient -> appengrpc: Send RPC message
+                            func_id=EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT
+                            payload=CE_SCHEDULE_REBOOT value
+    
+    appengrpc -> pmmserver: Dispatch to registered stub
+    
+    pmmserver -> pmm: ENGAPIPMMControlCEScheduleReboot(reboot_action)
+    
+    alt reboot_action == CE_SCHEDULE_REBOOT_NOW
+        pmm -> pmm: Initiate scheduled reboot sequence
+        Note: Triggers system reboot via PMM state machine
+    else reboot_action == CE_SCHEDULE_REBOOT_POSTPONE
+        pmm -> pmm: Defer scheduled reboot
+        Note: Updates PMM timer / schedule for next reboot window
+    end
+    
+    pmm --> pmmserver: STATUS_OK / error code
+    pmmserver --> appengrpc: RPC response with status
+    appengrpc --> pmmclient: Forward response
+    pmmclient --> QtCTAHandler: Return STATUS_OK / error code
+
+Design Details
+~~~~~~~~~~~~~~
+
+**New Header Files:**
+
+- ``engine/AppEngine/include/pmm.h`` — Public API and enum declaration
+- ``metadata/data_provider/pccompile/includes/appengine/pmm.h`` — Mirrored declaration
+  for out-of-tree compile-time consumers
+- ``engine/AppEngine/appengrpc/appengrpc.h`` — New RPC function ID constant
+- ``engine/AppEngine/appengrpc/server/inc/pmmserver.h`` — Server stub declaration
+
+**Implementation Files:**
+
+- ``engine/AppEngine/code/pmm.c`` — Real business logic
+- ``engine/AppEngine/appengrpc/client/pmmclient.c`` — IPC client stub
+- ``engine/AppEngine/appengrpc/server/pmmserver.c`` — IPC server stub
+- ``engine/AppEngine/appengrpc/server/appengrpcserver.c`` — Stub registration
+- ``engine/AppEngine/appengrpc/src.mk`` — Build rule additions
+
+**Key Data Structures:**
+
+.. code-block:: c
+
+    /* New enum — pmm.h */
+    typedef enum _CE_SCHEDULE_REBOOT
+    {
+        CE_SCHEDULE_REBOOT_INVALID = 0,
+        CE_SCHEDULE_REBOOT_NOW,
+        CE_SCHEDULE_REBOOT_POSTPONE
+    } CE_SCHEDULE_REBOOT;
+
+**IPC Pattern (mirrors ENGAPISystemGetCommercialIconInfo):**
+
+.. code-block:: c
+
+    /* pmmclient.c — QT_PROCESS side */
+    STATUS ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action)
+    {
+        /* Marshal reboot_action into RPC payload and send via appengrpc */
+        return AppEngRpcCall(EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT,
+                             &reboot_action, sizeof(reboot_action));
+    }
+
+    /* pmmserver.c — MW_PROCESS side */
+    void ENGAPIPMMControlCEScheduleReboot_Stub(void *payload, UINT32 length)
+    {
+        CE_SCHEDULE_REBOOT reboot_action;
+        /* Unmarshal payload */
+        memcpy(&reboot_action, payload, sizeof(reboot_action));
+        /* Call real implementation */
+        ENGAPIPMMControlCEScheduleReboot(reboot_action);
+    }
+
+**Dependencies:**
+
+- ``appengrpc`` IPC/RPC subsystem (existing infrastructure)
+- PMM module state machine (``pmm.c``)
+- ``STATUS`` and ``CE_SCHEDULE_REBOOT`` types
+
+File Structure Changes
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: text
+
+    engine/
+    └── AppEngine/
+        ├── include/
+        │   └── pmm.h                          [MODIFIED] Added enum + declaration
+        ├── code/
+        │   └── pmm.c                          [MODIFIED] Added implementation
+        └── appengrpc/
+            ├── appengrpc.h                    [MODIFIED] Added RPC func ID
+            ├── src.mk                         [MODIFIED] Added pmmclient.c, pmmserver.c
+            ├── client/
+            │   └── pmmclient.c                [NEW]      IPC client stub
+            └── server/
+                ├── inc/
+                │   └── pmmserver.h            [NEW]      Server stub header
+                ├── pmmserver.c                [NEW]      IPC server stub
+                └── appengrpcserver.c          [MODIFIED] Registered new stub
+
+    metadata/
+    └── data_provider/
+        └── pccompile/
+            └── includes/
+                └── appengine/
+                    └── pmm.h                  [MODIFIED] Mirrored enum + declaration
+
+Testing Strategy
+~~~~~~~~~~~~~~~~
+
+**L1 Unit Testing:**
+
+- Test ``ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW)``
+  triggers the correct reboot path in ``pmm.c``
+- Test ``ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE)``
+  triggers the correct postpone path in ``pmm.c``
+- Test invalid/out-of-range enum values are handled gracefully (error returned)
+- Mock appengrpc transport layer to isolate PMM logic
+
+**L2 Component Testing:**
+
+- Validate full IPC round-trip: client stub → appengrpc → server stub → pmm.c
+- Verify correct function ID ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT``
+  is used in the IPC message
+- Verify server stub registration in ``appengrpcserver.c`` is invoked correctly
+- Test both enum values end-to-end across process boundary
+
+**L3 Integration Testing:**
+
+- Simulate the Qt popup CTA interaction with a live middleware instance
+- Validate reboot sequence is initiated when ``CONTROL_REBOOT`` is sent
+- Validate reboot is deferred when ``CONTROL_POSTPONE`` is sent
+- Verify no regression in existing PMM functionality
+
+Security Considerations
+~~~~~~~~~~~~~~~~~~~~~~~
+
+**Input Validation:**
+
+- Server stub must validate the unmarshalled ``CE_SCHEDULE_REBOOT`` value
+  is within the defined enum range before passing it to ``pmm.c``
+- Out-of-range values should return an error without triggering any PMM action
+
+**IPC Trust Model:**
+
+- The IPC channel is internal to the middleware framework
+- Only ``QT_PROCESS`` is authorised to call this API; no external callers
+- The appengrpc framework's existing access-control model applies
+
+**Reboot Authority:**
+
+- Initiating a reboot (``CONTROL_REBOOT``) is a privileged operation; the
+  underlying PMM state machine must verify preconditions before proceeding
+- ``CONTROL_POSTPONE`` is low-risk and does not require additional checks
+
+**Memory Safety:**
+
+- Fixed-size enum payload — no buffer overflow risk in marshal/unmarshal path
+- No dynamic memory allocation in client or server stubs
+
+Version History Update
+~~~~~~~~~~~~~~~~~~~~~~
+
+- **v2.1** (2026-02-25): Appended IPDTH-58735 — ``ENGAPIPMMControlCEScheduleReboot``
+  API documentation including ``CE_SCHEDULE_REBOOT`` enum, IPC/RPC architecture,
+  component flow, data flow, and testing strategy.
+
+---
+
+*This document provides comprehensive design specifications for the Auto Standby CE Box Support feature. All sections should be reviewed and approved before implementation proceeds to production deployment.*

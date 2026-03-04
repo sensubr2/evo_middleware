@@ -94,6 +94,12 @@ typedef enum _PMM_STATE
     PMM_WAIT_TO_START_ACTIVITY_CHECK = 9
 }PMM_STATE;
 
+typedef enum _CE_SCHEDULE_REBOOT
+{
+    CE_SCHEDULE_REBOOT_INVALID = 0,
+    CE_SCHEDULE_REBOOT_NOW,
+    CE_SCHEDULE_REBOOT_POSTPONE
+}CE_SCHEDULE_REBOOT;
 
 /*Await 30 secs after XTV completes recording to give buffer time for XTV to
 * update internal activities such as updating properties of the recorded content*/
@@ -123,6 +129,19 @@ STATUS ENGAPIPMMRegisterPmmNotificationHandler(PmmNotificationHandler handler );
  *
  *******************************************************************************/
 STATUS ENGAPIPMMSetState(_in_ UBYTE state);
+
+/*******************************************************************************
+ *  Function Name : ENGAPIPMMControlCEScheduleReboot
+ *
+ *  Description   : API to control the CE schedule reboot, which PMM
+ *                  uses to either proceed with reboot or postpone it.
+ *
+ *  Arguments In  : _in_ CE_SCHEDULE_REBOOT reboot_action
+ *
+ *  Returns       : STATUS
+ *
+ *******************************************************************************/
+STATUS ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action);
 
 /*******************************************************************************
  *  Function Name : PMM_Init

@@ -345,6 +345,40 @@ void ENGAPIPMMRegisterCEScheduleRebootHandler(CEScheduleRebootHandler handler)
     f_schedule_reboot_handler = handler;
     EPGE_EXIT_DBG(("ENGAPIPMMRegisterCEScheduleRebootHandler"));
 }
+
+/*******************************************************************************
+ *  Function Name : ENGAPIPMMControlCEScheduleReboot
+ *
+ *  Description   : API to control the CE schedule reboot, which PMM
+ *                  uses to either proceed with reboot or postpone it.
+ *
+ *  Arguments In  : _in_ CE_SCHEDULE_REBOOT reboot_action
+ *
+ *  Returns       : STATUS
+ *
+ *******************************************************************************/
+STATUS ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action)
+{
+    STATUS status = OK;
+
+    EPGE_ENTRY_DBG(("ENGAPIPMMControlCEScheduleReboot"));
+
+    if (reboot_action == CE_SCHEDULE_REBOOT_NOW)
+    {
+        /* TODO: Add implementation */
+    }
+    else if (reboot_action == CE_SCHEDULE_REBOOT_POSTPONE)
+    {
+    }
+    else
+    {
+        EPGE_ERROR_DBG(("ENGAPIPMMControlCEScheduleReboot: Invalid Request"));
+        status = ERROR;
+    }
+
+    EPGE_EXIT_DBG(("ENGAPIPMMControlCEScheduleReboot"));
+    return status;
+}
 #endif
 
 /*******************************************************************************
