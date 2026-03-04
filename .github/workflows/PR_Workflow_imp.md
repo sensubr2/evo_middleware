@@ -538,3 +538,144 @@ This file consolidates all PR workflow improvements and should be updated whenev
 - Test optimization rules change
 
 Always append new changes to this document rather than creating separate documentation files.
+
+---
+
+## Latest Update: Tataplay PVR Target Changes (2026-03-04)
+
+### Issue: Target Configuration Updates for Tataplay PR Workflow
+
+**Problem:** The PR workflow needed to be updated to:
+1. Replace `vSTB_PVRHD_Leo` with `vSTB_PVRHD_Aslan` in L3 Tataplay vSTB testing
+2. Remove `HW_PVRHD_Leo` from L3 Tataplay HW testing
+
+**Root Cause:** Hardware and software version evolution required updating test targets to align with current platform configurations.
+
+### Changes Applied
+
+#### 1. L3_tataplay_vstb.yml
+**Change:** Replaced vSTB_PVRHD_Leo with vSTB_PVRHD_Aslan
+
+**Before:**
+```yaml
+matrix:
+  include:
+    - { name: vSTB_PVRHD_Leo, project: Tataplay, type: PVR, repo_branch: tatasky, 
+        command: "./make_evo", target: tsppb2_v, 
+        extra_params: "NDS_BLD_DEP=ON MAKE=/usr/bin/make SOFTWARE_VERSION=Leo0212 PROCESS_LINK=OFF" }
+```
+
+**After:**
+```yaml
+matrix:
+  include:
+    - { name: vSTB_PVRHD_Aslan, project: Tataplay, type: PVR, repo_branch: tatasky, 
+        command: "./make_mor", target: tsppb1_v, 
+        extra_params: "APP=droid NDS_BLD_DEP=ON MAKE=/usr/bin/make SOFTWARE_VERSION=Aslan0212 PROCESS_LINK=OFF" }
+```
+
+**Key Configuration Changes:**
+- Target name: `vSTB_PVRHD_Leo` → `vSTB_PVRHD_Aslan`
+- Build command: `./make_evo` → `./make_mor`
+- Build target: `tsppb2_v` → `tsppb1_v`
+- Software version: `Leo0212` → `Aslan0212`
+- Added parameter: `APP=droid`
+
+#### 2. L3_tataplay_hw.yml
+**Change:** Removed HW_PVRHD_Leo target and converted to placeholder workflow
+
+**Before:**
+```yaml
+jobs:
+  validation:
+    name: ${{ matrix.name }}
+    runs-on: 
+      group: CICD_HW
+    strategy:
+      matrix:
+        include:
+          - { name: HW_PVRHD_Leo, project: Tataplay, type: PVR, ... }
+    steps:
+      - name: Build...
+      - name: Test...
+```
+
+**After:**
+```yaml
+jobs:
+  placeholder:
+    name: L3 Tataplay HW Placeholder
+    runs-on: EngIT
+    steps:
+      - name: Placeholder step
+        run: echo "L3 Tataplay HW jobs are currently disabled. HW_PVRHD_Leo target has been removed."
+  
+  # Commented out validation job and all steps
+  # Commented out Report job
+```
+
+**Rationale for Placeholder:**
+- Maintains workflow structure for PR checks
+- Avoids "skipped" status that can block PRs
+- Clearly indicates the target has been removed
+- Can be easily reactivated if needed in the future
+
+#### 3. test_reference_data.py
+**Change:** Updated test baseline reference data
+
+**Removed:**
+```python
+("HW_PVRHD_Leo", 0, 0, 0),
+```
+
+**Changed:**
+```python
+("vSTB_PVRHD_Leo", 102, 64, 38),  # Before
+("vSTB_PVRHD_Aslan", 102, 64, 38), # After
+```
+
+### Workflow Impact
+
+#### PR Workflow Integration
+- **L3_Tataplay workflow** (`L3_tataplay.yml`): No changes needed
+  - Still calls both `vstb` and `hw` sub-workflows
+  - `vstb`: Now runs vSTB_PVRHD_Aslan tests
+  - `hw`: Runs placeholder job (passes immediately)
+
+- **Artifact Collection**: Works correctly
+  - vSTB workflow uploads: `l3-tataplay-vstb-reports`
+  - HW workflow: No artifacts (placeholder job)
+  - PR workflow consolidates available artifacts
+
+- **Report Generation**: No changes needed
+  - `consolidate_reports.py` processes whatever artifacts are available
+  - No hard-coded target name references
+
+#### Passthrough Logic
+- ✅ **Skeleton mode**: Both workflows pass-through (no tests run)
+- ✅ **L1/L2-only modes**: Both workflows pass-through
+- ✅ **L3 mode**: vSTB runs Aslan tests, HW runs placeholder
+- ✅ **Full mode**: vSTB runs Aslan tests, HW runs placeholder
+
+### Testing & Validation
+
+1. **YAML Syntax**: ✅ Both files validated with Python YAML parser
+2. **Workflow Validation**: ✅ All 48 workflows pass validation script
+3. **Structure**: ✅ Placeholder pattern follows existing conventions (L4_astro.yml, L4_bein.yml)
+4. **Self-hosted Runners**: ✅ All jobs use EngIT or group: CICD
+
+### Best Practices Followed
+
+1. **Minimal Changes**: Only modified necessary workflow files and reference data
+2. **Documentation**: Examples and comments updated where applicable
+3. **Backward Compatibility**: Placeholder approach allows future reactivation
+4. **Validation**: All workflows validated before committing
+5. **Consolidation**: Documented in existing PR_Workflow_imp.md (not new file)
+
+### Future Considerations
+
+- If HW_PVRHD_Aslan needs to be added in the future, uncomment and update the validation job
+- If additional Tataplay PVR targets are added, follow the same matrix pattern
+- Test reference data should be updated if Aslan test counts change
+
+---

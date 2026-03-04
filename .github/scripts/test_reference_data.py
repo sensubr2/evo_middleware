@@ -32,14 +32,13 @@ from openpyxl.utils import get_column_letter
 # Format: (target_name, total_tests, total_enabled, total_disabled)
 # Note: Hardware targets (HW_*) currently have no tests defined
 TEST_REFERENCE_DATA = [
-    ("HW_PVRHD_Leo", 0, 0, 0),
     ("HW_ZapHD_Nova", 0, 0, 0),
     ("HW_ZapHDHEVC_IVY", 0, 0, 0),
     ("vSTB_DvrliteType1.5HD_Humax", 103, 65, 38),
     ("vSTB_DvrliteType1.5HD_Tch", 103, 65, 38),
     ("vSTB_DvrliteType2HD_Tch", 103, 65, 38),
     ("vSTB_Kaon_7325", 100, 62, 38),
-    ("vSTB_PVRHD_Leo", 102, 64, 38),
+    ("vSTB_PVRHD_Aslan", 102, 64, 38),
     ("vSTB_PVRHD_Pace", 103, 65, 38),
     ("vSTB_PVRHD_Tch", 103, 65, 38),
     ("vSTB_ZapHD_Jade", 59, 53, 6),
