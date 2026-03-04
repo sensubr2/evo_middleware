@@ -1,5 +1,2 @@
-# This revert is due to the commit 6a63c2dabe4e25956ffadd75b4e65526171e1ddd
-
-# Revert of changes in .github/workflows/L3_tataplay_hw.yml
-
-# Include content from previous accurately.
+name: L3 Tataplay HW\n\n# This workflow is for the L3 Tataplay HW job.\n\n# Uncomment the validation part to enable validation\n# jobs:\n#   validation_job:\n#     runs-on: ubuntu-latest\n#     steps:\n#       - name: Validate workflow\n#         run: echo 'Validating...'
+\njobs:\n  tataplay_hw:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v2\n      - name: Run Tataplay HW\n        run: echo 'Running Tataplay HW'
