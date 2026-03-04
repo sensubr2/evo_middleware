@@ -1,4 +1,31 @@
-# Workflows for the L3 tata play
+# Workflow for L3_tataplay_hw
 
-# This is a placeholder for L3 tata play workflows.
-# Add your jobs and steps here as needed.
+name: L3_tataplay_hw
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+
+      # Validation Job
+      - name: Test on HW_PVRHD_Leo
+        run: echo "Running tests on HW_PVRHD_Leo"
+
+      - name: Test Report
+        run: echo "Generating test report"
+
+  # Add other hardware targets as necessary
+  # - name: Test on HW_TGT_2
+  #   run: echo "Running tests on HW_TGT_2"
+
+  # - name: Test on HW_TGT_3
+  #   run: echo "Running tests on HW_TGT_3"
+
+  # Add corresponding test reporting steps for hardware targets.
