@@ -1,2 +1,4 @@
-name: L3 Tataplay HW\n\n# This workflow is for the L3 Tataplay HW job.\n\n# Uncomment the validation part to enable validation\n# jobs:\n#   validation_job:\n#     runs-on: ubuntu-latest\n#     steps:\n#       - name: Validate workflow\n#         run: echo 'Validating...'
-\njobs:\n  tataplay_hw:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v2\n      - name: Run Tataplay HW\n        run: echo 'Running Tataplay HW'
+# Workflows for the L3 tata play
+
+# This is a placeholder for L3 tata play workflows.
+# Add your jobs and steps here as needed.
