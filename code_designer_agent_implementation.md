@@ -843,4 +843,119 @@ The document is now production-ready and can serve as the authoritative design s
 - Implementation team to validate against design specs
 - Documentation team to update operator guides
 
+---
+
+## IPDTH-58666 Design Document Update – Conviva Ad Tracking Implementation Complete
+
+**Date:** 2026-02-20
+**Summary:** Updated `evo_mw_design_rst/IPDTH-58666.rst` from v2.0 to v3.0 to reflect the
+actual delivered implementation of the Conviva ad break tracking feature across three JIRA
+tickets: IPDTH-58666, IPDTH-58669, and IPDTH-58670.
+
+### Overview
+
+The existing IPDTH-58666.rst design document (v2.0) described a design based on
+`player/HTTPNonTSPlay.c` with VAST URL parameter extraction.  The actual implementation
+diverged significantly from that design.  This update brings the document into alignment
+with the code as delivered.
+
+### Changes Made to IPDTH-58666.rst
+
+#### 1. Header Metadata
+
+- **Version**: 2.0 → 3.0
+- **Status**: "Completed" → "Implementation Complete"
+- **JIRA ID**: `IPDTH-58666` → `IPDTH-58666 / IPDTH-58669 / IPDTH-58670`
+
+#### 2. Overview Section
+
+Replaced the original overview (which referenced `HTTPNonTSPlay.c`) with an accurate
+description of the three tickets, actual file locations, and all seven key features:
+
+- Ad list retrieval via `GetAdList()` at `MEDIAPLAYER_STATE_ABR_ASSET_INFO`
+- Pre-roll detection via `PreRollAdPresent()` using `start_position == 0`
+- `NotifyAdBreakStartEvent()` with `adType` URL parameter extraction and `strncasecmp` mapping
+- `NotifyAdBreakEndEvent()` carrying `#adBreakSessionEnded` and `#contentType`
+- Full `ConvivaLoggingProxy` session lifecycle (`createAdConvivaSession`, `destroyAdSession(bool)`,
+  `attachConvivaSession`, updated `createAdContentInfo`, deferred `attachSession`)
+- Updated `notifyConviva()` event routing
+- L1 test file location: `evo_tools/L1Tests/tests/logging_client/media_event_loggerTest.cpp`
+
+#### 3. Implementation Details Section (Full Replacement)
+
+Replaced the entire section with accurate, implementation-complete content:
+
+- **Note block** explaining the v3.0 divergence from earlier design
+- **File Structure (Actual)** – correct paths for all three files changed
+- **Changes in `media_event_logger.c`** – full code snippets for:
+  - `GetAdList()` static helper
+  - `PreRollAdPresent()` static helper
+  - `NotifyAdBreakStartEvent()` with `adType` extraction and `strncasecmp` mapping
+  - `NotifyAdBreakEndEvent()`
+  - `UpdateStateChange()` MEDIAPLAYER_STATE_ABR_ASSET_INFO case
+- **Changes in `ConvivaLoggingProxy.cpp`** – full code snippets for:
+  - `createAdConvivaSession()`
+  - `destroyAdSession(bool endAdBreak)`
+  - `attachConvivaSession()`
+  - `createAdContentInfo()` with safe defaults and NULL guards
+  - `createConvivaSession()` with deferred `attachSession` note
+  - `notifyConviva()` updated event routing (with removed-bypass note)
+- **Key Design Decisions** table (7 entries)
+- **Actual Component Architecture** ASCII diagram
+- **Actual Data Flow** ASCII sequence diagram
+- **API Specification** for all new/updated functions
+- **Error Handling** section reflecting actual implementation strategies
+
+#### 4. Testing Strategy Section (Full Replacement)
+
+Replaced with comprehensive actual test coverage:
+
+- Test file: `evo_tools/L1Tests/tests/logging_client/media_event_loggerTest.cpp`
+- Two test classes: `MediaEventLoggerAdTest` and `ConvivaLoggingProxyAdTest`
+- Detailed coverage matrix for 9 functional areas
+- Representative GoogleTest code snippets (GetAdList, PreRollAdPresent,
+  NotifyAdBreakStartEvent, destroyAdSession, createAdContentInfo)
+- Updated mocking strategy (MockMediaPlayer, MockCclApi, MockConvivaLoggingProxy)
+- Updated L2 component integration scenarios
+- Updated L3 integration scenarios and validation checklist
+
+#### 5. Build Configuration Section (Full Replacement)
+
+Replaced stale `HTTPNonTSPlay.c`-based build config with actual:
+
+- Single flag: `-DENABLE_CONVIVA_ANALYTICS`
+- Correct source files: `cmaf/logging_client/media_event_logger.c`,
+  `cmaf/logging_service/src/ConvivaLoggingProxy.cpp`
+- Correct include paths under `cmaf/`
+- Correct library: `-lccl` (Conviva C SDK)
+
+#### 6. Dependencies Section (Full Replacement)
+
+Replaced SafeC/libconviva dependencies with actual:
+
+- Conviva C SDK (`libccl`) with actual APIs listed
+- Standard C library functions actually used (`strncasecmp`, `strcspn`, etc.)
+- Module relationship diagram updated to reflect actual files
+
+#### 7. References Section (Full Replacement)
+
+Updated to reference:
+
+- Correct internal source files
+- All three JIRA tickets
+- Removed obsolete VAST/VMAP/IAB/SafeC library references
+
+#### 8. Change History
+
+Added v3.0 entry with comprehensive summary of all changes documented.
+
+### Validation
+
+- All 7 key function names from the implementation brief verified present in document
+- Both ASCII architecture and data flow diagrams consistent with actual code flow
+- Key Design Decisions table covers all 7 decisions from implementation brief
+- Test coverage matrix addresses all 9 functional areas
+- Document line count: 2,183 (original) → 2,284 (updated)
+- All section headers well-formed RST
+
 

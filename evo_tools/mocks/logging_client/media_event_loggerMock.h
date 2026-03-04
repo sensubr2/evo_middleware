@@ -153,6 +153,7 @@ public:
     MOCK_METHOD(size_t, strnlen_s, (const char*, size_t), ());
     MOCK_METHOD(errno_t, strncpy_s, (char*, rsize_t, const char*, rsize_t), ());
     MOCK_METHOD(errno_t, strncmp_s, (const char*, rsize_t, const char*, rsize_t, int*), ());
+    MOCK_METHOD(errno_t, strncasecmp_s, (const char*, rsize_t, const char*, rsize_t, int*), ());
     MOCK_METHOD(errno_t, memset_s, (void*, rsize_t, int, rsize_t), ());
     MOCK_METHOD(errno_t, strstr_s, (char*, rsize_t, const char*, rsize_t, char**), ());
     MOCK_METHOD(errno_t, memcmp_s, (const void*, rsize_t, const void*, rsize_t, int*), ());
@@ -201,6 +202,10 @@ public:
     MOCK_METHOD(STATUS, ENGAPIMEDIAPLAYERDeRegisterClient, (MEDIAPLAYER_CLIENT_HANDLE), ());
     MOCK_METHOD(STATUS, CLIENT_GetNumOfAlternateLanguageCodes, (UBYTE*), ());
     MOCK_METHOD(STATUS, CLIENT_GetAlternateLanguageCodes, (ALTERNATE_LANG_CODES*), ());
+    MOCK_METHOD(STATUS, ENGAPIMEDIAPLAYERGetAdListCount,
+                (MEDIAPLAYER_SESSION_HANDLE, USHORT*), ());
+    MOCK_METHOD(STATUS, ENGAPIMEDIAPLAYERGetAdList,
+                (MEDIAPLAYER_SESSION_HANDLE, MEDIAPLAYER_AD_LIST*), ());
 };
 
 #endif /* MEDIA_EVENT_LOGGER_MOCK_HEADER */

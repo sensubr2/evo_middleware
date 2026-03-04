@@ -45,8 +45,9 @@ struct _CclLib
 typedef struct _PlayerData PlayerData;
 struct _PlayerData
 {
-    CclLib *ccl;
-    bool   isSessionCreated;
+    CclLib         *ccl;
+    bool           isSessionCreated;
+    ccl_session_t  *adSession;
 };
 
 class ConvivaLoggingProxy : public QObject{
@@ -85,6 +86,7 @@ public:
             SUBTITLELANGUAGE_CHANGED,
             TRICKMODE,
             UPDATE_CONVIVA_SESSION,
+            ATTACH_CONVIVA_SESSION,
             ADBREAK_START,
             ADBREAK_END
         };
@@ -186,6 +188,27 @@ private:
     void destroyContentInfo(ccl_content_info_t *info);
 
     /**
+     * Creates Conviva content info for an ad from message metadata.
+     */
+    ccl_content_info_t *createAdContentInfo(const QString &msg);
+
+    /**
+     * Creates or updates the Conviva ad session for an ad break.
+     */
+    void createAdConvivaSession(QString msg);
+
+    /**
+     * Destroys the ad session.
+     * @param endAdBreak If true, signals end of the entire ad break.
+     */
+    void destroyAdSession(bool endAdBreak);
+
+    /**
+     * Attaches the main content session player when no pre-roll ad is present.
+     */
+    void attachConvivaSession(QString msg);
+
+    /**
      * Sends the DRM-related error message.
      */
     void setSessionError(QString errorStr, int isFatal);
@@ -257,6 +280,7 @@ private:
     CiscoIbLoggerInterface *m_convivaDBusInterface;
     PlayerData m_playerData;
     Event m_event;
+    bool m_isAdbreakStartEventCreated;
 
     QMap<QString, Event> m_QStringToEnum;
     QMap<QString, QString> m_contentInstanceTypeMap;

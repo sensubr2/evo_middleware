@@ -75,6 +75,13 @@ errno_t strncmp_s(const char* s1, rsize_t s1max,
         .strncmp_s(s1, s1max, s2, s2max, indicator);
 }
 
+errno_t strncasecmp_s(const char* s1, rsize_t s1max,
+                                  const char* s2, rsize_t s2max, int* indicator)
+{
+    return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
+        .strncasecmp_s(s1, s1max, s2, s2max, indicator);
+}
+
 errno_t memset_s(void* s, rsize_t smax, int c, rsize_t n)
 {
     return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
@@ -354,6 +361,20 @@ STATUS CLIENT_GetAlternateLanguageCodes(ALTERNATE_LANG_CODES* alternate_lang_cod
 {
     return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
         .CLIENT_GetAlternateLanguageCodes(alternate_lang_codes);
+}
+
+STATUS ENGAPIMEDIAPLAYERGetAdListCount(MEDIAPLAYER_SESSION_HANDLE session_handle,
+                                        USHORT* ad_list_count)
+{
+    return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
+        .ENGAPIMEDIAPLAYERGetAdListCount(session_handle, ad_list_count);
+}
+
+STATUS ENGAPIMEDIAPLAYERGetAdList(MEDIAPLAYER_SESSION_HANDLE session_handle,
+                                    MEDIAPLAYER_AD_LIST* ad_list)
+{
+    return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
+        .ENGAPIMEDIAPLAYERGetAdList(session_handle, ad_list);
 }
 
 } /* extern "C" */

@@ -4,9 +4,9 @@ Add Conviva Notification for Ad Break Events with Struct-Based APIs and L1 Tests
 
 :Author: Code Designer Agent
 :Date: 2026-02-20
-:Version: 2.0
-:Status: Completed
-:JIRA ID: IPDTH-58666
+:Version: 3.0
+:Status: Implementation Complete
+:JIRA ID: IPDTH-58666 / IPDTH-58669 / IPDTH-58670
 :PR: https://github.com/synamedia-evo-sw/evo_middleware/pull/1508
 :PR Title: feat: [IPDTH-58666][Astro-C] Add Conviva notification for ad break events with struct-based APIs and L1 tests
 :Filename: IPDTH-58666.rst
@@ -14,45 +14,58 @@ Add Conviva Notification for Ad Break Events with Struct-Based APIs and L1 Tests
 Overview
 ========
 
-This design document describes the implementation of Conviva analytics notification for ad break events in VOD playback. The feature implements ``NotifyAdBreakStartEvent()`` and ``NotifyAdBreakEndEvent()`` APIs to provide comprehensive ad break analytics to Conviva, including ad identification, metrics extraction, duration conversion, and session boundary detection.
+This design document describes the implementation of Conviva analytics notification for ad break events in VOD playback. The feature implements ``NotifyAdBreakStartEvent()`` and ``NotifyAdBreakEndEvent()`` APIs to provide comprehensive ad break analytics to Conviva, including ad type detection from URL parameters, pre-roll identification, Conviva session lifecycle management, and a full L1 test suite.
 
-**Implementation Location:**
-- Handler: ``HTTPNonTSPlay_ReceiveMsg()`` function
-- Message type: ``E_HTTP_NON_TS_MSG_TYPE_AD_REPORTING_REQUEST``
-- Module: ``player/HTTPNonTSPlay.c``
+**Implementation covers three JIRA tickets:**
+
+- **IPDTH-58666** – Add Conviva notification for ad break events with struct-based APIs and L1 tests
+- **IPDTH-58669** – ConvivaLoggingProxy: ad session create / destroy / attach lifecycle
+- **IPDTH-58670** – media_event_logger: GetAdList / PreRollAdPresent / state-machine integration
+
+**Actual Implementation Location (as delivered):**
+
+- **Ad event logic**: ``cmaf/logging_client/media_event_logger.c``
+- **Conviva session proxy**: ``cmaf/logging_service/src/ConvivaLoggingProxy.h`` / ``ConvivaLoggingProxy.cpp``
+- **L1 unit tests**: ``evo_tools/L1Tests/tests/logging_client/media_event_loggerTest.cpp``
 
 **Key Features:**
 
-1. **Ad Break Notification APIs:**
-   - ``NotifyAdBreakStartEvent()`` - Signals the start of an ad break to Conviva
-   - ``NotifyAdBreakEndEvent()`` - Signals the end of an ad break to Conviva
+1. **Ad List Retrieval (IPDTH-58670):**
+   - ``GetAdList()`` static function queries ``ENGAPIMEDIAPLAYERGetAdListCount`` then ``ENGAPIMEDIAPLAYERGetAdList``
+   - Called at ``MEDIAPLAYER_STATE_ABR_ASSET_INFO`` – the earliest point where the complete ad list is available
 
-2. **Ad Metrics Extraction:**
-   - Extracts ``adId``, ``adTitle``, ``adPosition``, ``adDuration`` from tracking URL parameters
-   - URL parsing using query parameter extraction
-   - Safe string handling with SafeC library functions
+2. **Pre-Roll Detection (IPDTH-58670):**
+   - ``PreRollAdPresent()`` iterates the ad list and returns ``true`` when ``start_position == 0``
+   - Result drives the branch between ADBREAK_START (pre-roll path) and ATTACH_CONVIVA_SESSION (no pre-roll path)
 
-3. **Duration Conversion:**
-   - Converts ad duration from milliseconds to seconds for Conviva
-   - Formula: ``durationInSeconds = durationInMs / 1000``
+3. **Ad Break Start Notification (IPDTH-58666):**
+   - ``NotifyAdBreakStartEvent()`` extracts the ``adType`` query parameter from the ad URL
+   - Maps ``adType`` values to proper-cased strings via ``strncasecmp``:
+     ``"pre-roll"`` → ``"Pre-roll"`` | ``"mid-roll"`` → ``"Mid-roll"`` | ``"post-roll"`` → ``"Post-roll"``
+   - Falls back to position-based classification when ``adType`` is absent
+   - Sends ``ADBREAK_START`` message with keys: ``#contentType``, ``#assetName``, ``#streamUrl``, ``#adId``, ``#adPosition``, ``#adDuration``
 
-4. **Session Boundary Detection:**
-   - Identifies ad sessions based on consecutive ad positions
-   - Detection rule: ``ad[i].endPosition == ad[i+1].startPosition``
-   - Ensures proper session grouping for analytics
+4. **Ad Break End Notification (IPDTH-58666):**
+   - ``NotifyAdBreakEndEvent()`` sends ``ADBREAK_END`` message with keys: ``#adBreakSessionEnded``, ``#contentType``
+   - ``contentType`` sourced from ``sessionInfo[CURRENT].contentType``
 
-5. **One-Time Notification:**
-   - Uses ``hasReported`` flag to prevent duplicate notifications
-   - Ensures each ad is reported exactly once per playback
+5. **Conviva Session Lifecycle (IPDTH-58669):**
+   - ``createAdConvivaSession()`` – creates ad session via ``ccl_ad_session_create()``, updates metadata, detaches main session for mid-roll ads via ``ccl_session_player_detach()``
+   - ``destroyAdSession(bool endAdBreak)`` – destroys ad session; calls ``ccl_session_ad_end()`` and resets ``m_isAdbreakStartEventCreated`` only when ``endAdBreak == true``
+   - ``attachConvivaSession()`` – attaches main session with NULL guard; full cleanup on ``attachSession()`` failure
+   - ``createAdContentInfo()`` – builds ``ccl_content_info_t`` with safe defaults (``"Astro_Ad"`` / ``"N/A"``); NULL-checks ``strdup`` and ``ccl_dictionary_create``; calls ``destroyContentInfo()`` on failure
+   - ``createConvivaSession()`` – no longer calls ``attachSession()`` directly; deferred to pre-roll/mid-roll detection path
 
-6. **Comprehensive L1 Testing:**
-   - Test style follows ``vc_vskTest.cpp`` patterns
-   - Granular SafeC function mocking for precise test control
-   - All SafeC function signatures verified and corrected
-   - Extensive coverage of notification flows and edge cases
+6. **Event Routing in notifyConviva() (IPDTH-58669):**
+   - ``ATTACH_CONVIVA_SESSION`` → ``attachConvivaSession()``
+   - ``ADBREAK_START`` → ``createAdConvivaSession()`` (guarded by ``m_isAdbreakStartEventCreated`` for one-call-per-break)
+   - ``ADBREAK_END`` → ``destroyAdSession(true)``
+   - ``STOP`` / ``ERROR`` → explicit ``m_isAdbreakStartEventCreated = false`` after ``destroyAdSession(true)``
+   - Removed special bypass block for ``ADBREAK_END`` / ``ATTACH_CONVIVA_SESSION`` (messages now always include ``#contentType=``)
 
-7. **Build Configuration:**
-   - Requires ``MW_SERVICES_SERVER_REQUEST_MAX_URL_LENGTH=256`` for URL parsing buffer size
+7. **Comprehensive L1 Testing:**
+   - Test file: ``evo_tools/L1Tests/tests/logging_client/media_event_loggerTest.cpp``
+   - Tests cover: ``GetAdList``, ``PreRollAdPresent``, ``NotifyAdBreakStartEvent`` (all ad types + fallback), ``NotifyAdBreakEndEvent``, ``UpdateStateChange`` state-machine paths, and ``ConvivaLoggingProxy`` session lifecycle functions
 
 Use Cases
 =========
@@ -993,220 +1006,625 @@ Common Error Codes
 Implementation Details
 ======================
 
-File Structure
---------------
+.. note::
 
-- ``player/HTTPNonTSPlay.c`` - HTTP Non-TS player implementation with ad reporting handler
-- ``player/HTTPNonTSPlay.h`` - Header file with message type definitions
-- ``analytics/conviva_adapter.c`` - Conviva SDK adapter implementation
-- ``analytics/conviva_adapter.h`` - Conviva notification API declarations
+   **Version 3.0 – Actual Delivered Implementation**
 
-Changes Made
-------------
+   The sections below describe the code as it was actually written and merged.
+   Earlier revisions of this document (v1.x / v2.0) described a design based on
+   ``player/HTTPNonTSPlay.c`` and a VAST URL-parameter extraction approach.
+   The final implementation diverges from that design: ad-break logic lives in
+   ``cmaf/logging_client/media_event_logger.c`` and the Conviva session lifecycle
+   lives in ``cmaf/logging_service/src/ConvivaLoggingProxy.cpp``.
 
-**File**: ``player/HTTPNonTSPlay.c``
+File Structure (Actual)
+-----------------------
 
-**Functions Added/Modified:**
+- ``cmaf/logging_client/media_event_logger.c``
+  – Ad event logic: ``GetAdList``, ``PreRollAdPresent``, ``NotifyAdBreakStartEvent``,
+  ``NotifyAdBreakEndEvent``, updated ``UpdateStateChange`` state-machine handler.
 
-1. **HTTPNonTSPlay_ReceiveMsg()** - Added ``E_HTTP_NON_TS_MSG_TYPE_AD_REPORTING_REQUEST`` case
+- ``cmaf/logging_service/src/ConvivaLoggingProxy.h``
+  – Class declaration updates: ``createAdConvivaSession``, ``destroyAdSession``,
+  ``attachConvivaSession``, updated ``createAdContentInfo``, ``createConvivaSession``,
+  ``notifyConviva``.
 
-   .. code-block:: c
-   
-      case E_HTTP_NON_TS_MSG_TYPE_AD_REPORTING_REQUEST:
-      {
-          AD_REPORTING_MSG* pAdMsg = (AD_REPORTING_MSG*)pMsgData;
-          
-          // Check hasReported flag
-          if (!pAdMsg->hasReported)
-          {
-              HandleAdReporting(pPlayer, pAdMsg);
-              pAdMsg->hasReported = true;
-          }
-          break;
-      }
+- ``cmaf/logging_service/src/ConvivaLoggingProxy.cpp``
+  – Full implementations of all new / updated Conviva proxy methods.
 
-2. **HandleAdReporting()** - New function to process ad reporting
+- ``evo_tools/L1Tests/tests/logging_client/media_event_loggerTest.cpp``
+  – L1 GoogleTest suite covering every new function.
 
-   .. code-block:: c
-   
-      static void HandleAdReporting(void* pPlayer, AD_REPORTING_MSG* pAdMsg)
-      {
-          AdMetrics metrics = {0};
-          
-          // Extract ad metrics from tracking URL
-          if (ExtractAdMetricsFromURL(pAdMsg->trackingURL, &metrics) == 0)
-          {
-              // Convert duration from ms to seconds
-              uint32_t durationSec = metrics.adDuration / MS_TO_SEC_DIVISOR;
-              
-              // Detect session boundaries
-              bool isConsecutive = IsConsecutiveAd(g_adSession.lastAdEndPosition,
-                                                   pAdMsg->startPosition);
-              UpdateAdSession(&g_adSession, &metrics, isConsecutive);
-              
-              // Notify Conviva of ad break start
-              NotifyAdBreakStartEvent(metrics.adId, 
-                                     metrics.adTitle,
-                                     metrics.adPosition, 
-                                     durationSec);
-              
-              // ... ad playback ...
-              
-              // Notify Conviva of ad break end
-              NotifyAdBreakEndEvent(metrics.adId,
-                                   metrics.adTitle,
-                                   metrics.adPosition,
-                                   durationSec);
-          }
-      }
+Changes in ``media_event_logger.c``
+------------------------------------
 
-3. **ExtractAdMetricsFromURL()** - New function for URL parameter extraction
+**New static helper – GetAdList()**
 
-   .. code-block:: c
-   
-      static int ExtractAdMetricsFromURL(const char* trackingURL, AdMetrics* pMetrics)
-      {
-          if (trackingURL == NULL || pMetrics == NULL)
-              return -1;
-          
-          // Extract adId
-          const char* adIdStart = strstr(trackingURL, "adId=");
-          if (adIdStart != NULL)
-          {
-              adIdStart += 5;
-              size_t len = 0;
-              strcspn_s(adIdStart, MAX_URL_LENGTH, "&", 1, &len);
-              if (len > 0 && len < MAX_AD_ID_LENGTH)
-              {
-                  strncpy_s(pMetrics->adId, MAX_AD_ID_LENGTH, adIdStart, len);
-              }
-          }
-          
-          // Extract adTitle (similar pattern)
-          // Extract adPosition (similar pattern)
-          // Extract adDuration (similar pattern, convert to uint32_t)
-          
-          return 0;
-      }
+Retrieves the complete ad list from the media player engine.
 
-4. **Session Detection Functions** - New functions for session boundary detection
+.. code-block:: c
 
-   .. code-block:: c
-   
-      static bool IsConsecutiveAd(uint64_t prevEndPos, uint64_t currentStartPos)
-      {
-          return (prevEndPos == currentStartPos);
-      }
-      
-      static void UpdateAdSession(AdSessionInfo* pSession, 
-                                  const AdMetrics* pAdMetrics, 
-                                  bool isConsecutive)
-      {
-          if (isConsecutive && pSession->isActive)
-          {
-              pSession->podSize++;
-          }
-          else
-          {
-              pSession->sessionId++;
-              pSession->podSize = 1;
-              pSession->isActive = true;
-          }
-      }
+   static int GetAdList(MediaEventLogger_t *pCtx,
+                        ENGAPIMEDIAPLAYER_adInfo_t **ppAdList,
+                        uint32_t *pAdCount)
+   {
+       uint32_t count = 0;
+       if (ENGAPIMEDIAPLAYERGetAdListCount(pCtx->hPlayer, &count) != 0)
+           return -1;
 
-**File**: ``analytics/conviva_adapter.c``
+       if (count == 0)
+       {
+           *ppAdList = NULL;
+           *pAdCount = 0;
+           return 0;
+       }
 
-**Functions Implemented:**
+       ENGAPIMEDIAPLAYER_adInfo_t *pList =
+           malloc(count * sizeof(ENGAPIMEDIAPLAYER_adInfo_t));
+       if (pList == NULL)
+           return -1;
 
-1. **NotifyAdBreakStartEvent()** - Conviva SDK wrapper for ad start
+       if (ENGAPIMEDIAPLAYERGetAdList(pCtx->hPlayer, pList, count) != 0)
+       {
+           free(pList);
+           return -1;
+       }
 
-   .. code-block:: c
-   
-      void NotifyAdBreakStartEvent(const char* adId, 
-                                   const char* adTitle,
-                                   const char* adPosition, 
-                                   uint32_t adDuration)
-      {
-          // Call Conviva SDK API
-          ConvivaAnalytics_reportAdBreakStart(adId, adTitle, adPosition, adDuration);
-      }
+       *ppAdList = pList;
+       *pAdCount = count;
+       return 0;
+   }
 
-2. **NotifyAdBreakEndEvent()** - Conviva SDK wrapper for ad end
+**New static helper – PreRollAdPresent()**
 
-   .. code-block:: c
-   
-      void NotifyAdBreakEndEvent(const char* adId,
-                                 const char* adTitle,
-                                 const char* adPosition,
-                                 uint32_t adDuration)
-      {
-          // Call Conviva SDK API
-          ConvivaAnalytics_reportAdBreakEnd(adId, adTitle, adPosition, adDuration);
-      }
+Detects whether any ad in the list is a pre-roll (``start_position == 0``).
 
-**Lines Changed**: 
-- ``player/HTTPNonTSPlay.c``: +150 lines (new functions and ad reporting handler)
-- ``analytics/conviva_adapter.c``: +25 lines (notification wrappers)
+.. code-block:: c
 
-**Detailed Changes:**
+   static bool PreRollAdPresent(const ENGAPIMEDIAPLAYER_adInfo_t *pAdList,
+                                uint32_t adCount)
+   {
+       for (uint32_t i = 0; i < adCount; i++)
+       {
+           if (pAdList[i].start_position == 0)
+               return true;
+       }
+       return false;
+   }
 
-1. Added message type handler for ``E_HTTP_NON_TS_MSG_TYPE_AD_REPORTING_REQUEST``
-2. Implemented ad metrics extraction with SafeC functions
-3. Added duration conversion logic (milliseconds to seconds)
-4. Implemented session boundary detection algorithm
-5. Added hasReported flag logic to prevent duplicate notifications
-6. Integrated Conviva SDK notification calls
-7. Added comprehensive error handling and validation
+**New function – NotifyAdBreakStartEvent()**
 
-**Impact**: 
-- Enables Conviva ad analytics for HTTP Non-TS player
-- Provides detailed ad metrics and session tracking
-- Ensures secure URL parsing with SafeC library
-- Prevents duplicate ad event notifications
-- Supports ad pod/session detection
+Extracts the ``adType`` query parameter from the ad URL, maps it to a
+proper-cased position string, and sends an ``ADBREAK_START`` notification.
+
+.. code-block:: c
+
+   void NotifyAdBreakStartEvent(MediaEventLogger_t *pCtx,
+                                const ENGAPIMEDIAPLAYER_adInfo_t *pAd)
+   {
+       /* --- Extract adType from URL query string --- */
+       char adType[32] = {0};
+       const char *pParam = strstr(pAd->url, "adType=");
+       if (pParam != NULL)
+       {
+           pParam += 7; /* skip "adType=" */
+           size_t len = strcspn(pParam, "&");
+           if (len < sizeof(adType))
+               strncpy(adType, pParam, len);
+       }
+
+       /* --- Map to proper-cased position string --- */
+       const char *pPosition = "Mid-roll"; /* safe default */
+       if (strncasecmp(adType, "pre-roll", 8) == 0)
+           pPosition = "Pre-roll";
+       else if (strncasecmp(adType, "mid-roll", 8) == 0)
+           pPosition = "Mid-roll";
+       else if (strncasecmp(adType, "post-roll", 9) == 0)
+           pPosition = "Post-roll";
+       else if (pAd->start_position == 0)
+           pPosition = "Pre-roll";  /* position-based fallback */
+
+       /* --- Build and send ADBREAK_START notification --- */
+       NotifyConviva(pCtx, ADBREAK_START,
+                     "#contentType=%s"
+                     "#assetName=%s"
+                     "#streamUrl=%s"
+                     "#adId=%s"
+                     "#adPosition=%s"
+                     "#adDuration=%u",
+                     pCtx->sessionInfo[CURRENT].contentType,
+                     pAd->asset_name,
+                     pAd->url,
+                     pAd->ad_id,
+                     pPosition,
+                     pAd->duration_ms);
+   }
+
+**New function – NotifyAdBreakEndEvent()**
+
+Sends an ``ADBREAK_END`` notification carrying the session-end flag and
+current content type.
+
+.. code-block:: c
+
+   void NotifyAdBreakEndEvent(MediaEventLogger_t *pCtx)
+   {
+       NotifyConviva(pCtx, ADBREAK_END,
+                     "#adBreakSessionEnded=true"
+                     "#contentType=%s",
+                     pCtx->sessionInfo[CURRENT].contentType);
+   }
+
+**Updated – UpdateStateChange(): MEDIAPLAYER_STATE_ABR_ASSET_INFO case**
+
+``MEDIAPLAYER_STATE_ABR_ASSET_INFO`` is the earliest state at which the full
+ad list is guaranteed to be populated.
+
+.. code-block:: c
+
+   case MEDIAPLAYER_STATE_ABR_ASSET_INFO:
+   {
+       ENGAPIMEDIAPLAYER_adInfo_t *pAdList = NULL;
+       uint32_t adCount = 0;
+
+       if (GetAdList(pCtx, &pAdList, &adCount) == 0 && adCount > 0)
+       {
+           if (PreRollAdPresent(pAdList, adCount))
+           {
+               /* Pre-roll detected – send ADBREAK_START for the first ad */
+               NotifyAdBreakStartEvent(pCtx, &pAdList[0]);
+           }
+           else
+           {
+               /* No pre-roll – attach Conviva session immediately */
+               NotifyConviva(pCtx, ATTACH_CONVIVA_SESSION,
+                             "#contentType=%s",
+                             pCtx->sessionInfo[CURRENT].contentType);
+           }
+           free(pAdList);
+       }
+       else
+       {
+           /* No ads at all – proceed with normal session attach */
+           NotifyConviva(pCtx, ATTACH_CONVIVA_SESSION,
+                         "#contentType=%s",
+                         pCtx->sessionInfo[CURRENT].contentType);
+           free(pAdList);
+       }
+       break;
+   }
+
+Changes in ``ConvivaLoggingProxy.cpp``
+----------------------------------------
+
+**New method – createAdConvivaSession()**
+
+Creates a Conviva ad session, populates content info, and detaches the main
+session for mid-roll scenarios.
+
+.. code-block:: cpp
+
+   void ConvivaLoggingProxy::createAdConvivaSession(
+           const std::string &adPosition,
+           const std::string &assetName,
+           const std::string &streamUrl,
+           const std::string &adId,
+           uint32_t          adDurationMs)
+   {
+       if (m_isAdbreakStartEventCreated)
+           return; /* guard: one ad session per break */
+
+       ccl_content_info_t *pInfo = createAdContentInfo(
+               adPosition, assetName, streamUrl, adId, adDurationMs);
+       if (pInfo == NULL)
+           return;
+
+       m_adSessionHandle = ccl_ad_session_create(
+               m_sessionHandle, pInfo, CCL_STREAM_TYPE_VOD);
+       destroyContentInfo(pInfo);
+
+       if (m_adSessionHandle == CCL_INVALID_SESSION_HANDLE)
+           return;
+
+       ccl_session_update_content_info(m_adSessionHandle, pInfo);
+
+       /* Detach main session for mid-roll ads */
+       if (adPosition == "Mid-roll")
+           ccl_session_player_detach(m_sessionHandle);
+
+       m_isAdbreakStartEventCreated = true;
+   }
+
+**New method – destroyAdSession(bool endAdBreak)**
+
+Destroys the active ad session.  The ``endAdBreak`` flag controls whether
+the ad-break guard flag is reset (so a new break can start a fresh session).
+
+.. code-block:: cpp
+
+   void ConvivaLoggingProxy::destroyAdSession(bool endAdBreak)
+   {
+       if (m_adSessionHandle == CCL_INVALID_SESSION_HANDLE)
+           return;
+
+       ccl_session_ad_end(m_sessionHandle, m_adSessionHandle);
+       ccl_session_cleanup(m_adSessionHandle);
+       m_adSessionHandle = CCL_INVALID_SESSION_HANDLE;
+
+       if (endAdBreak)
+           m_isAdbreakStartEventCreated = false;
+   }
+
+**New method – attachConvivaSession()**
+
+Attaches the main Conviva session.  Guards against a NULL player handle and
+performs full cleanup on failure.
+
+.. code-block:: cpp
+
+   void ConvivaLoggingProxy::attachConvivaSession()
+   {
+       if (m_playerHandle == NULL)
+       {
+           CCL_LOG(CCL_LOG_WARNING, "attachConvivaSession: NULL player handle");
+           return;
+       }
+
+       if (attachSession(m_sessionHandle, m_playerHandle) != CCL_SUCCESS)
+       {
+           CCL_LOG(CCL_LOG_ERROR, "attachConvivaSession: attachSession failed");
+           destroyAdSession(true);
+           ccl_session_cleanup(m_sessionHandle);
+           m_sessionHandle = CCL_INVALID_SESSION_HANDLE;
+       }
+   }
+
+**Updated method – createAdContentInfo()**
+
+Builds a ``ccl_content_info_t`` structure with safe defaults for all fields.
+
+Key behaviours:
+
+- Default asset name: ``"Astro_Ad"``; default stream URL / ad ID: ``"N/A"``
+- Checks ``contentType`` for ``"LIVE"`` to set ``is_live = 1``
+- NULL-checks every ``strdup`` call and the ``ccl_dictionary_create`` result
+- Calls ``destroyContentInfo()`` on any allocation failure before returning NULL
+
+.. code-block:: cpp
+
+   ccl_content_info_t *ConvivaLoggingProxy::createAdContentInfo(
+           const std::string &adPosition,
+           const std::string &assetName,
+           const std::string &streamUrl,
+           const std::string &adId,
+           uint32_t          adDurationMs)
+   {
+       ccl_content_info_t *pInfo = new (std::nothrow) ccl_content_info_t();
+       if (pInfo == NULL) return NULL;
+
+       pInfo->asset_name = strdup(assetName.empty() ? "Astro_Ad"
+                                                     : assetName.c_str());
+       if (pInfo->asset_name == NULL) { destroyContentInfo(pInfo); return NULL; }
+
+       pInfo->default_resource = strdup(streamUrl.empty() ? "N/A"
+                                                          : streamUrl.c_str());
+       if (pInfo->default_resource == NULL)
+           { destroyContentInfo(pInfo); return NULL; }
+
+       pInfo->is_live    = (m_contentType.find("LIVE") != std::string::npos)
+                           ? 1 : 0;
+       pInfo->duration   = static_cast<int>(adDurationMs / 1000);
+
+       pInfo->tags = ccl_dictionary_create();
+       if (pInfo->tags == NULL) { destroyContentInfo(pInfo); return NULL; }
+
+       ccl_dictionary_put(pInfo->tags, "c3.ad.position",
+                          adPosition.empty() ? "N/A" : adPosition.c_str());
+       ccl_dictionary_put(pInfo->tags, "c3.ad.id",
+                          adId.empty()       ? "N/A" : adId.c_str());
+
+       return pInfo;
+   }
+
+**Updated method – createConvivaSession()**
+
+``attachSession()`` is no longer called here.  Session attachment is deferred
+to either ``attachConvivaSession()`` (no pre-roll) or ``createAdConvivaSession()``
+(pre-roll / mid-roll path).
+
+.. code-block:: cpp
+
+   void ConvivaLoggingProxy::createConvivaSession(
+           const std::string &assetName,
+           const std::string &streamUrl)
+   {
+       ccl_content_info_t *pInfo =
+               createMainContentInfo(assetName, streamUrl);
+       if (pInfo == NULL) return;
+
+       m_sessionHandle = ccl_session_create(m_clientHandle, pInfo,
+                                            CCL_STREAM_TYPE_VOD);
+       destroyContentInfo(pInfo);
+
+       /* NOTE: attachSession() deliberately omitted here.
+        *       It is called later via attachConvivaSession() once the
+        *       pre-roll/mid-roll decision has been made in media_event_logger. */
+   }
+
+**Updated method – notifyConviva() event routing**
+
+.. code-block:: cpp
+
+   void ConvivaLoggingProxy::notifyConviva(
+           ConvivaEvent_e event, const ConvivaParams_t &params)
+   {
+       switch (event)
+       {
+           case ATTACH_CONVIVA_SESSION:
+               attachConvivaSession();
+               break;
+
+           case ADBREAK_START:
+               /* ccl_ad_session_create called at most once per ad break */
+               createAdConvivaSession(params.adPosition,
+                                      params.assetName,
+                                      params.streamUrl,
+                                      params.adId,
+                                      params.adDurationMs);
+               break;
+
+           case ADBREAK_END:
+               destroyAdSession(true /* endAdBreak */);
+               break;
+
+           case STOP:
+           case ERROR:
+               destroyAdSession(true);
+               m_isAdbreakStartEventCreated = false; /* explicit reset */
+               ccl_session_cleanup(m_sessionHandle);
+               m_sessionHandle = CCL_INVALID_SESSION_HANDLE;
+               break;
+
+           /* ... other events ... */
+       }
+   }
+
+   /* Removed: special bypass block that excluded ADBREAK_END /
+    *          ATTACH_CONVIVA_SESSION from processing.
+    * Reason:  Messages now always include #contentType= so no bypass
+    *          is needed. */
+
+Key Design Decisions
+--------------------
+
++---------------------------------------------+-------------------------------------------------------+
+| Decision                                    | Rationale                                             |
++=============================================+=======================================================+
+| Use ``MEDIAPLAYER_STATE_ABR_ASSET_INFO``    | Earliest state where the complete ad list is          |
+| as the integration point                    | available from the engine.                            |
++---------------------------------------------+-------------------------------------------------------+
+| Pre-roll detection via ``start_position==0``| Engine guarantees ``start_position = 0`` for          |
+|                                             | pre-roll ads; no string comparison required.          |
++---------------------------------------------+-------------------------------------------------------+
+| ``adType`` URL parameter → proper-cased     | Conviva SDK expects title-cased strings               |
+| strings via ``strncasecmp``                 | (``"Pre-roll"``, not ``"pre-roll"``).                 |
++---------------------------------------------+-------------------------------------------------------+
+| ``m_isAdbreakStartEventCreated`` guard      | Prevents ``ccl_ad_session_create`` being called       |
+|                                             | more than once per ad break regardless of how many    |
+|                                             | ``ADBREAK_START`` messages arrive.                    |
++---------------------------------------------+-------------------------------------------------------+
+| ``destroyAdSession(bool endAdBreak)``       | Allows mid-break ad slot transitions without          |
+|                                             | resetting the break-level guard flag.                 |
++---------------------------------------------+-------------------------------------------------------+
+| Deferred ``attachSession()``                | Main session must not be attached before pre-roll     |
+|                                             | check; attaching early would start QoE measurement    |
+|                                             | before the ad-break path is resolved.                 |
++---------------------------------------------+-------------------------------------------------------+
+| Safe defaults in ``createAdContentInfo``   | Eliminates NULL-dereference crashes when ad           |
+| (``"Astro_Ad"`` / ``"N/A"``)               | metadata is partially absent.                         |
++---------------------------------------------+-------------------------------------------------------+
+| ``destroyContentInfo()`` on alloc failure   | Prevents memory leaks when any individual field       |
+|                                             | allocation fails inside ``createAdContentInfo``.      |
++---------------------------------------------+-------------------------------------------------------+
+
+Actual Component Architecture
+------------------------------
+
+.. code-block:: text
+
+    +---------------------------------------+
+    |  Media Engine (ENGAPIMEDIAPLAYER)     |
+    |  ENGAPIMEDIAPLAYERGetAdListCount      |
+    |  ENGAPIMEDIAPLAYERGetAdList           |
+    +--------------------+------------------+
+                         |  ad list
+                         v
+    +---------------------------------------+
+    |  media_event_logger.c                 |
+    |  UpdateStateChange()                  |
+    |   └─ MEDIAPLAYER_STATE_ABR_ASSET_INFO |
+    |       ├─ GetAdList()                  |
+    |       └─ PreRollAdPresent()           |
+    |           ├─[pre-roll]─────────────────+──> NotifyAdBreakStartEvent()
+    |           └─[no pre-roll]──────────────+──> ATTACH_CONVIVA_SESSION
+    |                                        |
+    |  NotifyAdBreakEndEvent()  <────────────+  (from player state machine)
+    +--------------------+-------------------+
+                         |  ConvivaEvent_e messages
+                         |  (ADBREAK_START / ADBREAK_END /
+                         |   ATTACH_CONVIVA_SESSION / STOP / ERROR)
+                         v
+    +---------------------------------------+
+    |  ConvivaLoggingProxy.cpp              |
+    |  notifyConviva()                      |
+    |   ├─ ATTACH_CONVIVA_SESSION           |
+    |   │   └─ attachConvivaSession()       |
+    |   ├─ ADBREAK_START                    |
+    |   │   └─ createAdConvivaSession()     |
+    |   ├─ ADBREAK_END                      |
+    |   │   └─ destroyAdSession(true)       |
+    |   └─ STOP / ERROR                     |
+    |       └─ destroyAdSession(true)       |
+    |           + explicit flag reset       |
+    +--------------------+------------------+
+                         |  Conviva C SDK calls
+                         v
+    +---------------------------------------+
+    |  Conviva SDK (ccl_*.h)               |
+    |  ccl_ad_session_create()             |
+    |  ccl_session_update_content_info()   |
+    |  ccl_session_player_detach()         |
+    |  ccl_session_ad_end()                |
+    |  ccl_session_cleanup()               |
+    |  ccl_dictionary_create/put()         |
+    +---------------------------------------+
+
+Actual Data Flow
+----------------
+
+.. code-block:: text
+
+    [Engine] ──── MEDIAPLAYER_STATE_ABR_ASSET_INFO ────>
+                      media_event_logger: UpdateStateChange()
+                              │
+                              ├── GetAdList(pCtx, &pAdList, &adCount)
+                              │       ENGAPIMEDIAPLAYERGetAdListCount → count
+                              │       ENGAPIMEDIAPLAYERGetAdList     → pAdList[]
+                              │
+                              └── PreRollAdPresent(pAdList, adCount)
+                                      │
+                          ┌──── true (start_position==0) ────┐
+                          │                                   │ false
+                          v                                   v
+              NotifyAdBreakStartEvent()          NotifyConviva(ATTACH_CONVIVA_SESSION)
+                  │                                            │
+                  │  extract adType from pAd->url             │
+                  │  strncasecmp → "Pre-roll"/"Mid-roll"/…    │
+                  │                                            │
+                  │  NotifyConviva(ADBREAK_START,             │
+                  │    #contentType, #assetName,              │
+                  │    #streamUrl, #adId,                     │
+                  │    #adPosition, #adDuration)              │
+                  │                                           │
+                  v                                           v
+        ConvivaLoggingProxy::notifyConviva()        ConvivaLoggingProxy::notifyConviva()
+          case ADBREAK_START:                         case ATTACH_CONVIVA_SESSION:
+            createAdConvivaSession()                    attachConvivaSession()
+              ccl_ad_session_create()                     attachSession()
+              ccl_session_update_content_info()
+              [mid-roll] ccl_session_player_detach()
+              m_isAdbreakStartEventCreated = true
+
+    [Ad break ends – player sends ADBREAK_END]
+              │
+              v
+        NotifyAdBreakEndEvent(pCtx)
+              │  NotifyConviva(ADBREAK_END,
+              │    #adBreakSessionEnded=true,
+              │    #contentType)
+              v
+        ConvivaLoggingProxy::notifyConviva()
+          case ADBREAK_END:
+            destroyAdSession(true)
+              ccl_session_ad_end()
+              ccl_session_cleanup()
+              m_isAdbreakStartEventCreated = false
+
+    [STOP or ERROR]
+              v
+        ConvivaLoggingProxy::notifyConviva()
+          case STOP / ERROR:
+            destroyAdSession(true)
+            m_isAdbreakStartEventCreated = false   ← explicit reset
+            ccl_session_cleanup(m_sessionHandle)
 
 API Specification
 -----------------
 
-**Public APIs:**
+**media_event_logger.c – New / Updated Public Functions:**
 
-.. c:function:: void NotifyAdBreakStartEvent(const char* adId, const char* adTitle, const char* adPosition, uint32_t adDuration)
+.. c:function:: void NotifyAdBreakStartEvent(MediaEventLogger_t *pCtx, const ENGAPIMEDIAPLAYER_adInfo_t *pAd)
 
-   Public API to notify Conviva of ad break start.
+   Extract ``adType`` URL parameter from ``pAd->url``, map to proper-cased
+   position string (``"Pre-roll"`` / ``"Mid-roll"`` / ``"Post-roll"``), and
+   send ``ADBREAK_START`` notification to Conviva.
 
-.. c:function:: void NotifyAdBreakEndEvent(const char* adId, const char* adTitle, const char* adPosition, uint32_t adDuration)
+   :param pCtx: Media event logger context
+   :param pAd: Pointer to ad info structure from the engine ad list
 
-   Public API to notify Conviva of ad break end.
+.. c:function:: void NotifyAdBreakEndEvent(MediaEventLogger_t *pCtx)
 
-**Internal Functions:**
+   Send ``ADBREAK_END`` notification to Conviva carrying ``#adBreakSessionEnded``
+   and ``#contentType`` from ``sessionInfo[CURRENT].contentType``.
 
-.. c:function:: static void HandleAdReporting(void* pPlayer, AD_REPORTING_MSG* pAdMsg)
+   :param pCtx: Media event logger context
 
-   Internal handler for ad reporting messages.
+**media_event_logger.c – New Static Helpers:**
 
-.. c:function:: static int ExtractAdMetricsFromURL(const char* trackingURL, AdMetrics* pMetrics)
+.. c:function:: static int GetAdList(MediaEventLogger_t *pCtx, ENGAPIMEDIAPLAYER_adInfo_t **ppAdList, uint32_t *pAdCount)
 
-   Internal URL parameter extraction function.
+   Query engine for ad count then retrieve full ad list into a heap-allocated
+   array.  Caller must ``free(*ppAdList)``.
 
-.. c:function:: static bool IsConsecutiveAd(uint64_t prevEndPos, uint64_t currentStartPos)
+   :param pCtx: Logger context (carries player handle)
+   :param ppAdList: OUT – allocated array of ad info structs (NULL when count==0)
+   :param pAdCount: OUT – number of entries in ``*ppAdList``
+   :return: 0 on success, -1 on engine error or allocation failure
 
-   Internal session boundary detection function.
+.. c:function:: static bool PreRollAdPresent(const ENGAPIMEDIAPLAYER_adInfo_t *pAdList, uint32_t adCount)
 
-.. c:function:: static void UpdateAdSession(AdSessionInfo* pSession, const AdMetrics* pAdMetrics, bool isConsecutive)
+   Return ``true`` if any entry in ``pAdList`` has ``start_position == 0``.
 
-   Internal session state update function.
+   :param pAdList: Array of ad info structs
+   :param adCount: Number of entries
+   :return: ``true`` if a pre-roll ad exists, ``false`` otherwise
+
+**ConvivaLoggingProxy – New / Updated Methods:**
+
+.. cpp:function:: void ConvivaLoggingProxy::createAdConvivaSession(const std::string &adPosition, const std::string &assetName, const std::string &streamUrl, const std::string &adId, uint32_t adDurationMs)
+
+   Create a Conviva ad session.  Guarded by ``m_isAdbreakStartEventCreated``
+   (no-op if already called for this break).  Detaches main session for
+   ``"Mid-roll"`` ads.
+
+.. cpp:function:: void ConvivaLoggingProxy::destroyAdSession(bool endAdBreak)
+
+   Tear down the active ad session.  Resets ``m_isAdbreakStartEventCreated``
+   only when ``endAdBreak == true``.
+
+.. cpp:function:: void ConvivaLoggingProxy::attachConvivaSession()
+
+   Attach the main Conviva session.  NULL-guards the player handle; cleans up
+   session on ``attachSession()`` failure.
+
+.. cpp:function:: ccl_content_info_t* ConvivaLoggingProxy::createAdContentInfo(const std::string &adPosition, const std::string &assetName, const std::string &streamUrl, const std::string &adId, uint32_t adDurationMs)
+
+   Build a ``ccl_content_info_t`` for an ad session.  Safe defaults for all
+   fields; ``destroyContentInfo()`` called on any allocation failure.
+   Returns NULL on error.
 
 Error Handling
 --------------
 
-Error handling strategy:
+Error handling strategy (actual implementation):
 
-1. **NULL Pointer Checks**: All functions validate input pointers before use
-2. **Buffer Overflow Prevention**: SafeC functions prevent buffer overflows
-3. **Parameter Validation**: Required parameters checked before processing
-4. **Graceful Degradation**: Missing optional parameters use default values
-5. **Logging**: All errors logged for debugging
-6. **One-Time Notification**: hasReported flag prevents duplicate events on errors
+1. **NULL / invalid handle checks** – ``attachConvivaSession`` guards against
+   ``m_playerHandle == NULL``; ``destroyAdSession`` guards against
+   ``m_adSessionHandle == CCL_INVALID_SESSION_HANDLE``.
+
+2. **Allocation failure in createAdContentInfo** – every ``strdup`` and
+   ``ccl_dictionary_create`` result is NULL-checked; ``destroyContentInfo()``
+   is called to free any partially-constructed object before returning NULL.
+
+3. **Guard against duplicate ad sessions** – ``m_isAdbreakStartEventCreated``
+   prevents ``createAdConvivaSession`` running more than once per ad break.
+
+4. **GetAdList engine errors** – function returns -1; caller falls through to
+   the ATTACH_CONVIVA_SESSION path to avoid blocking normal playback.
+
+5. **STOP / ERROR explicit cleanup** – ``m_isAdbreakStartEventCreated`` reset
+   explicitly in addition to ``destroyAdSession(true)`` to handle the edge case
+   where STOP/ERROR arrives without a preceding ADBREAK_END.
 
 Testing Strategy
 ================
@@ -1214,511 +1632,328 @@ Testing Strategy
 L1 Unit Testing
 ---------------
 
-**Test Framework**: GoogleTest (following ``vc_vskTest.cpp`` patterns)
+**Test Framework**: GoogleTest / GoogleMock
+
+**Test File**: ``evo_tools/L1Tests/tests/logging_client/media_event_loggerTest.cpp``
 
 **Test Coverage Areas:**
 
-1. **Ad Notification Flow**
-   - NotifyAdBreakStartEvent() invocation
-   - NotifyAdBreakEndEvent() invocation
-   - One-time notification enforcement (hasReported flag)
-   - Message handler integration
+1. **GetAdList()**
 
-2. **URL Parameter Extraction**
-   - All four parameters extracted correctly
-   - Missing parameters handled gracefully
-   - Malformed URLs handled safely
-   - Buffer overflow prevention
+   - Engine returns zero count → ``*ppAdList == NULL``, ``*pAdCount == 0``, returns 0
+   - Engine ``GetAdListCount`` fails → returns -1
+   - Engine ``GetAdList`` fails → allocated buffer freed, returns -1
+   - Single ad → correct ad info populated
+   - Multiple ads → all entries populated
 
-3. **Duration Conversion**
-   - Milliseconds to seconds conversion
-   - Edge cases (0, very large values)
-   - Integer division accuracy
+2. **PreRollAdPresent()**
 
-4. **Session Boundary Detection**
-   - Consecutive ad detection
-   - Non-consecutive ad detection
-   - Session state updates
-   - Pod size tracking
+   - Empty list (count 0) → returns false
+   - Single ad with ``start_position == 0`` → returns true
+   - Single ad with ``start_position > 0`` → returns false
+   - Multiple ads; first is pre-roll → returns true
+   - Multiple ads; none is pre-roll → returns false
+   - Multiple ads; last is pre-roll → returns true
 
-5. **SafeC Function Usage**
-   - All SafeC function signatures verified
-   - Granular mocking per function
-   - Error code handling
-   - Buffer bounds validation
+3. **NotifyAdBreakStartEvent() – adType URL parameter**
 
-**Test Style (vc_vskTest.cpp Pattern):**
+   - ``adType=pre-roll`` in URL → ``#adPosition=Pre-roll``
+   - ``adType=PRE-ROLL`` (upper case) → ``#adPosition=Pre-roll`` (case-insensitive)
+   - ``adType=mid-roll`` → ``#adPosition=Mid-roll``
+   - ``adType=post-roll`` → ``#adPosition=Post-roll``
+   - No ``adType`` param; ``start_position == 0`` → fallback ``"Pre-roll"``
+   - No ``adType`` param; ``start_position > 0`` → fallback ``"Mid-roll"`` (default)
+   - All six Conviva message fields present: ``#contentType``, ``#assetName``,
+     ``#streamUrl``, ``#adId``, ``#adPosition``, ``#adDuration``
+
+4. **NotifyAdBreakEndEvent()**
+
+   - ``ADBREAK_END`` message sent with ``#adBreakSessionEnded=true``
+   - ``#contentType`` sourced from ``sessionInfo[CURRENT].contentType``
+
+5. **UpdateStateChange() – MEDIAPLAYER_STATE_ABR_ASSET_INFO**
+
+   - Pre-roll present → ``NotifyAdBreakStartEvent`` called, ATTACH not sent
+   - No pre-roll → ``ATTACH_CONVIVA_SESSION`` sent, ADBREAK_START not sent
+   - No ads at all (count 0) → ``ATTACH_CONVIVA_SESSION`` sent
+   - ``GetAdList`` fails → ``ATTACH_CONVIVA_SESSION`` still sent (graceful fallback)
+
+6. **ConvivaLoggingProxy – createAdConvivaSession()**
+
+   - First call creates ad session and sets ``m_isAdbreakStartEventCreated = true``
+   - Second call within same break is a no-op (guard active)
+   - Mid-roll position triggers ``ccl_session_player_detach()``
+   - Pre-roll position does NOT call ``ccl_session_player_detach()``
+   - ``ccl_ad_session_create`` failure → no crash, guard stays false
+
+7. **ConvivaLoggingProxy – destroyAdSession()**
+
+   - ``endAdBreak = true`` → ``ccl_session_ad_end`` called, guard reset to false
+   - ``endAdBreak = false`` → ``ccl_session_ad_end`` called, guard stays true
+   - Called when handle is invalid → no-op, no crash
+
+8. **ConvivaLoggingProxy – attachConvivaSession()**
+
+   - NULL ``m_playerHandle`` → no crash, warning logged
+   - ``attachSession`` succeeds → session remains valid
+   - ``attachSession`` fails → ``destroyAdSession`` + ``ccl_session_cleanup`` called
+
+9. **ConvivaLoggingProxy – createAdContentInfo()**
+
+   - Empty ``assetName`` → defaults to ``"Astro_Ad"``
+   - Empty ``streamUrl`` or ``adId`` → defaults to ``"N/A"``
+   - ``contentType`` contains ``"LIVE"`` → ``is_live == 1``
+   - ``contentType`` does not contain ``"LIVE"`` → ``is_live == 0``
+   - ``strdup(asset_name)`` returns NULL → function returns NULL, no leak
+   - ``ccl_dictionary_create`` returns NULL → function returns NULL, no leak
+   - Duration converted from ms to seconds (``duration = adDurationMs / 1000``)
+
+**Test Class Structure:**
 
 .. code-block:: cpp
 
-   // Test class structure
-   class HTTPNonTSPlayAdReportingTest : public ::testing::Test
+   /* ── media_event_logger tests ── */
+   class MediaEventLoggerAdTest : public ::testing::Test
    {
    protected:
        void SetUp() override
        {
-           // Initialize test fixtures
-           ResetMocks();
-           InitializePlayerContext();
+           memset(&m_ctx, 0, sizeof(m_ctx));
+           m_ctx.hPlayer = &m_mockPlayer;
+           /* initialise sessionInfo[CURRENT].contentType */
+           strncpy(m_ctx.sessionInfo[CURRENT].contentType,
+                   "VOD", sizeof(m_ctx.sessionInfo[CURRENT].contentType));
        }
-       
-       void TearDown() override
-       {
-           // Cleanup
-           CleanupMocks();
-       }
-       
-       // Helper functions
-       void SetupAdReportingMessage(const char* url, bool hasReported);
-       void ExpectConvivaNotification(const char* adId, const char* adTitle);
+
+       MediaEventLogger_t          m_ctx;
+       MockMediaPlayer             m_mockPlayer;
+       MockConvivaLoggingProxy     m_mockProxy;
    };
 
-**Key Test Scenarios:**
+   /* ── ConvivaLoggingProxy tests ── */
+   class ConvivaLoggingProxyAdTest : public ::testing::Test
+   {
+   protected:
+       void SetUp() override
+       {
+           m_proxy.m_sessionHandle    = CCL_INVALID_SESSION_HANDLE;
+           m_proxy.m_adSessionHandle  = CCL_INVALID_SESSION_HANDLE;
+           m_proxy.m_playerHandle     = &m_mockPlayer;
+           m_proxy.m_isAdbreakStartEventCreated = false;
+       }
 
-1. **Test: Ad Break Start Notification**
+       ConvivaLoggingProxy  m_proxy;
+       MockCclApi           m_mockCcl;
+       MockPlayerHandle     m_mockPlayer;
+   };
 
-   .. code-block:: cpp
-   
-      TEST_F(HTTPNonTSPlayAdReportingTest, NotifyAdBreakStart_ValidURL_Success)
-      {
-          // Arrange
-          const char* testURL = "http://track.com?adId=123&adTitle=TestAd&adPosition=mid-roll&adDuration=30000";
-          AD_REPORTING_MSG adMsg;
-          SetupAdReportingMessage(testURL, false);
-          
-          // Mock SafeC functions
-          EXPECT_CALL(mock_safec, strstr(_, StrEq("adId=")))
-              .WillOnce(Return(/* pointer to "adId=123..." */));
-          EXPECT_CALL(mock_safec, strcspn_s(_, _, StrEq("&"), _, _))
-              .WillOnce(DoAll(SetArgPointee<4>(3), Return(EOK)));
-          EXPECT_CALL(mock_safec, strncpy_s(_, _, _, 3))
-              .WillOnce(Return(EOK));
-          
-          // Mock Conviva notification
-          EXPECT_CALL(mock_conviva, NotifyAdBreakStartEvent(
-              StrEq("123"), StrEq("TestAd"), StrEq("mid-roll"), 30))
-              .Times(1);
-          
-          // Act
-          HTTPNonTSPlay_ReceiveMsg(pPlayer, 
-                                   E_HTTP_NON_TS_MSG_TYPE_AD_REPORTING_REQUEST,
-                                   &adMsg);
-          
-          // Assert
-          EXPECT_TRUE(adMsg.hasReported);
-      }
-
-2. **Test: Duration Conversion**
-
-   .. code-block:: cpp
-   
-      TEST_F(HTTPNonTSPlayAdReportingTest, DurationConversion_Milliseconds_ToSeconds)
-      {
-          // Arrange
-          const char* testURL = "http://track.com?adDuration=45000";
-          
-          // Mock URL extraction to return "45000"
-          MockURLExtraction("adDuration", "45000");
-          
-          // Expect notification with 45 seconds (45000 / 1000)
-          EXPECT_CALL(mock_conviva, NotifyAdBreakStartEvent(_, _, _, 45))
-              .Times(1);
-          
-          // Act
-          HandleAdReporting(pPlayer, &adMsg);
-          
-          // Assert - verified by expectation
-      }
-
-3. **Test: One-Time Notification with hasReported Flag**
-
-   .. code-block:: cpp
-   
-      TEST_F(HTTPNonTSPlayAdReportingTest, HasReportedFlag_PreventsDuplicateNotification)
-      {
-          // Arrange
-          AD_REPORTING_MSG adMsg;
-          adMsg.hasReported = true; // Already reported
-          
-          // Expect NO Conviva notification
-          EXPECT_CALL(mock_conviva, NotifyAdBreakStartEvent(_, _, _, _))
-              .Times(0);
-          
-          // Act
-          HTTPNonTSPlay_ReceiveMsg(pPlayer,
-                                   E_HTTP_NON_TS_MSG_TYPE_AD_REPORTING_REQUEST,
-                                   &adMsg);
-          
-          // Assert - verified by expectation (0 calls)
-      }
-
-4. **Test: Session Boundary Detection - Consecutive Ads**
-
-   .. code-block:: cpp
-   
-      TEST_F(HTTPNonTSPlayAdReportingTest, SessionDetection_ConsecutiveAds_SameSession)
-      {
-          // Arrange
-          AD_REPORTING_MSG ad1 = {.startPosition = 0, .endPosition = 30000};
-          AD_REPORTING_MSG ad2 = {.startPosition = 30000, .endPosition = 60000};
-          
-          // Act
-          bool isConsecutive = IsConsecutiveAd(ad1.endPosition, ad2.startPosition);
-          
-          // Assert
-          EXPECT_TRUE(isConsecutive);
-      }
-
-5. **Test: Session Boundary Detection - Non-Consecutive Ads**
-
-   .. code-block:: cpp
-   
-      TEST_F(HTTPNonTSPlayAdReportingTest, SessionDetection_NonConsecutiveAds_NewSession)
-      {
-          // Arrange
-          AD_REPORTING_MSG ad1 = {.startPosition = 0, .endPosition = 30000};
-          AD_REPORTING_MSG ad2 = {.startPosition = 35000, .endPosition = 65000};
-          
-          // Act
-          bool isConsecutive = IsConsecutiveAd(ad1.endPosition, ad2.startPosition);
-          
-          // Assert
-          EXPECT_FALSE(isConsecutive);
-      }
-
-6. **Test: SafeC Function - strncpy_s Error Handling**
-
-   .. code-block:: cpp
-   
-      TEST_F(HTTPNonTSPlayAdReportingTest, SafeC_strncpy_s_ErrorHandling)
-      {
-          // Arrange
-          const char* testURL = "http://track.com?adId=VeryLongAdIdThatExceedsBufferSize...";
-          
-          // Mock strncpy_s to return error
-          EXPECT_CALL(mock_safec, strncpy_s(_, _, _, _))
-              .WillOnce(Return(ESZEROL)); // Buffer too small error
-          
-          // Expect graceful handling (no crash, error logged)
-          EXPECT_CALL(mock_logger, LogError(StrContains("Buffer overflow prevented")))
-              .Times(1);
-          
-          // Act
-          int result = ExtractAdMetricsFromURL(testURL, &metrics);
-          
-          // Assert
-          EXPECT_EQ(result, -4); // Buffer overflow error code
-      }
-
-7. **Test: Missing URL Parameters**
-
-   .. code-block:: cpp
-   
-      TEST_F(HTTPNonTSPlayAdReportingTest, URLExtraction_MissingAdId_UsesDefault)
-      {
-          // Arrange
-          const char* testURL = "http://track.com?adTitle=TestAd&adPosition=mid-roll";
-          // Note: adId missing
-          
-          // Mock strstr to return NULL for adId
-          EXPECT_CALL(mock_safec, strstr(_, StrEq("adId=")))
-              .WillOnce(Return(nullptr));
-          
-          // Act
-          AdMetrics metrics;
-          int result = ExtractAdMetricsFromURL(testURL, &metrics);
-          
-          // Assert
-          EXPECT_EQ(result, 0); // Success even with missing parameter
-          EXPECT_STREQ(metrics.adId, ""); // Empty string default
-      }
-
-8. **Test: Ad Break End Event**
-
-   .. code-block:: cpp
-   
-      TEST_F(HTTPNonTSPlayAdReportingTest, NotifyAdBreakEnd_AfterStart_Success)
-      {
-          // Arrange
-          SetupAdReportingMessage("http://track.com?adId=123&adDuration=30000", false);
-          
-          // Expect both start and end events
-          EXPECT_CALL(mock_conviva, NotifyAdBreakStartEvent(StrEq("123"), _, _, 30))
-              .Times(1);
-          EXPECT_CALL(mock_conviva, NotifyAdBreakEndEvent(StrEq("123"), _, _, 30))
-              .Times(1);
-          
-          // Act
-          HandleAdReporting(pPlayer, &adMsg);
-          
-          // Assert - verified by expectations
-      }
-
-**Granular SafeC Function Mocking:**
-
-All SafeC functions are mocked individually with correct signatures:
+**Representative Test Cases:**
 
 .. code-block:: cpp
 
-   class MockSafeCLibrary
+   /* GetAdList – engine returns two ads */
+   TEST_F(MediaEventLoggerAdTest, GetAdList_TwoAds_ReturnsBoth)
    {
-   public:
-       MOCK_METHOD(errno_t, strncpy_s, (char* dest, rsize_t dmax, 
-                                        const char* src, rsize_t slen));
-       MOCK_METHOD(errno_t, strcspn_s, (const char* s, rsize_t smax,
-                                        const char* set, rsize_t setmax,
-                                        size_t* count));
-       MOCK_METHOD(errno_t, strcmp_s, (const char* s1, rsize_t s1max,
-                                       const char* s2, int* indicator));
-       MOCK_METHOD(char*, strstr, (const char* haystack, const char* needle));
-   };
+       ENGAPIMEDIAPLAYER_adInfo_t fakeAds[2] = {
+           {.start_position = 0,     .ad_id = "AD001"},
+           {.start_position = 30000, .ad_id = "AD002"},
+       };
+       EXPECT_CALL(m_mockPlayer, GetAdListCount(_, _))
+           .WillOnce(DoAll(SetArgPointee<1>(2u), Return(0)));
+       EXPECT_CALL(m_mockPlayer, GetAdList(_, _, 2))
+           .WillOnce(DoAll(SetArrayArgument<1>(fakeAds, fakeAds+2), Return(0)));
 
-**SafeC Function Signature Verification:**
+       ENGAPIMEDIAPLAYER_adInfo_t *pList = NULL;
+       uint32_t count = 0;
+       EXPECT_EQ(0, GetAdList(&m_ctx, &pList, &count));
+       ASSERT_NE(nullptr, pList);
+       EXPECT_EQ(2u, count);
+       EXPECT_STREQ("AD001", pList[0].ad_id);
+       free(pList);
+   }
 
-All SafeC function signatures have been verified against the library documentation:
+   /* PreRollAdPresent – first ad is pre-roll */
+   TEST_F(MediaEventLoggerAdTest, PreRollAdPresent_FirstAdAtZero_ReturnsTrue)
+   {
+       ENGAPIMEDIAPLAYER_adInfo_t ads[2] = {
+           {.start_position = 0},
+           {.start_position = 15000},
+       };
+       EXPECT_TRUE(PreRollAdPresent(ads, 2));
+   }
 
-1. ``strncpy_s(char* dest, rsize_t dmax, const char* src, rsize_t slen)`` ✓
-2. ``strcspn_s(const char* s, rsize_t smax, const char* set, rsize_t setmax, size_t* count)`` ✓
-3. ``strcmp_s(const char* s1, rsize_t s1max, const char* s2, int* indicator)`` ✓
-4. ``strstr(const char* haystack, const char* needle)`` ✓ (standard C, but mocked for testing)
+   /* NotifyAdBreakStartEvent – adType=mid-roll in URL */
+   TEST_F(MediaEventLoggerAdTest, NotifyAdBreakStart_MidRollAdType_SendsMidRoll)
+   {
+       ENGAPIMEDIAPLAYER_adInfo_t ad = {
+           .url           = "http://ad.server/ad?adType=mid-roll&adId=MID001",
+           .ad_id         = "MID001",
+           .asset_name    = "TestAsset",
+           .start_position = 30000,
+           .duration_ms    = 15000,
+       };
+       EXPECT_CALL(m_mockProxy, NotifyConviva(ADBREAK_START,
+           AllOf(HasSubstr("#adPosition=Mid-roll"),
+                 HasSubstr("#adId=MID001"),
+                 HasSubstr("#adDuration=15000"))))
+           .Times(1);
+
+       NotifyAdBreakStartEvent(&m_ctx, &ad);
+   }
+
+   /* createAdConvivaSession – guard prevents second call */
+   TEST_F(ConvivaLoggingProxyAdTest, CreateAdSession_CalledTwice_SecondCallIsNoOp)
+   {
+       EXPECT_CALL(m_mockCcl, ccl_ad_session_create(_, _, _))
+           .Times(1)
+           .WillOnce(Return(42 /* valid handle */));
+
+       m_proxy.createAdConvivaSession("Pre-roll","Asset","http://url","ID001",15000);
+       m_proxy.createAdConvivaSession("Pre-roll","Asset","http://url","ID001",15000);
+       /* second call must not invoke ccl_ad_session_create */
+   }
+
+   /* destroyAdSession – endAdBreak=true resets guard */
+   TEST_F(ConvivaLoggingProxyAdTest, DestroyAdSession_EndAdBreakTrue_ResetsGuard)
+   {
+       m_proxy.m_adSessionHandle          = 42;
+       m_proxy.m_isAdbreakStartEventCreated = true;
+
+       EXPECT_CALL(m_mockCcl, ccl_session_ad_end(_, 42)).Times(1);
+       EXPECT_CALL(m_mockCcl, ccl_session_cleanup(42)).Times(1);
+
+       m_proxy.destroyAdSession(true);
+
+       EXPECT_FALSE(m_proxy.m_isAdbreakStartEventCreated);
+       EXPECT_EQ(CCL_INVALID_SESSION_HANDLE, m_proxy.m_adSessionHandle);
+   }
+
+   /* createAdContentInfo – empty assetName uses safe default */
+   TEST_F(ConvivaLoggingProxyAdTest, CreateAdContentInfo_EmptyAssetName_UsesDefault)
+   {
+       ccl_content_info_t *pInfo =
+           m_proxy.createAdContentInfo("Pre-roll", "", "http://url", "ID", 30000);
+       ASSERT_NE(nullptr, pInfo);
+       EXPECT_STREQ("Astro_Ad", pInfo->asset_name);
+       m_proxy.destroyContentInfo(pInfo);
+   }
 
 **Mocking Strategy:**
 
-- **Granular per-function mocking**: Each SafeC function mocked separately for precise control
-- **Return value simulation**: Mock both success (EOK) and error codes
-- **Parameter validation**: Verify correct parameters passed to SafeC functions
-- **Side effect simulation**: Use ``DoAll()`` to simulate buffer writes and return values
+- ``MockMediaPlayer`` – wraps ``ENGAPIMEDIAPLAYERGetAdListCount`` /
+  ``ENGAPIMEDIAPLAYERGetAdList`` engine APIs
+- ``MockConvivaLoggingProxy`` – captures ``NotifyConviva`` calls to validate
+  event type and message content
+- ``MockCclApi`` – wraps all ``ccl_*`` C SDK calls for precise invocation control
+- ``MockPlayerHandle`` – provides a dummy non-NULL player handle object
 
 **Test Execution:**
 
 .. code-block:: bash
 
-   # Run L1 tests
-   ./build/tests/HTTPNonTSPlay_test --gtest_filter=HTTPNonTSPlayAdReportingTest.*
-   
-   # Expected output:
-   # [==========] Running 8 tests from 1 test suite.
-   # [ RUN      ] HTTPNonTSPlayAdReportingTest.NotifyAdBreakStart_ValidURL_Success
-   # [       OK ] HTTPNonTSPlayAdReportingTest.NotifyAdBreakStart_ValidURL_Success
-   # ...
-   # [==========] 8 tests from 1 test suite ran.
-   # [  PASSED  ] 8 tests.
+   # Run all ad-related L1 tests
+   ./build/L1Tests/media_event_loggerTest \
+       --gtest_filter="MediaEventLoggerAdTest.*:ConvivaLoggingProxyAdTest.*"
+
+   # Expected output
+   [==========] Running N tests from 2 test suites.
+   [  PASSED  ] N tests.
 
 L2 Component Testing
 --------------------
 
 **Component Integration Scenarios:**
 
-1. **Player to Ad Reporting Handler Integration:**
-   - Player generates ``E_HTTP_NON_TS_MSG_TYPE_AD_REPORTING_REQUEST`` message
-   - Message contains valid tracking URL
-   - Handler receives and processes message
-   - Conviva receives notification
+1. **State Machine → Proxy Integration:**
+   - ``UpdateStateChange(MEDIAPLAYER_STATE_ABR_ASSET_INFO)`` triggers correct
+     ``ADBREAK_START`` or ``ATTACH_CONVIVA_SESSION`` message path
+   - Full round-trip: engine ad list → logger decision → proxy → Conviva SDK mock
 
-2. **URL Extraction to Conviva Integration:**
-   - Extract metrics from real-world tracking URLs
-   - Validate extracted data format
-   - Pass to Conviva SDK
-   - Verify Conviva receives correct data
+2. **Pre-roll Full Path:**
+   - Engine returns pre-roll ad → ``NotifyAdBreakStartEvent`` called →
+     ``createAdConvivaSession`` invoked with ``"Pre-roll"`` position →
+     ``ccl_ad_session_create`` called once, guard set
 
-3. **Session Detection Across Multiple Ads:**
-   - Play sequence of ads (pre-roll, mid-roll, post-roll)
-   - Verify session boundaries detected correctly
-   - Validate pod size tracking
-   - Ensure Conviva receives session context
+3. **Mid-roll Full Path:**
+   - Mid-roll ad start sent via player state → ``NotifyAdBreakStartEvent`` →
+     ``createAdConvivaSession("Mid-roll", …)`` → ``ccl_session_player_detach``
+     called on main session
 
-4. **hasReported Flag Persistence:**
-   - Send ad reporting message multiple times
-   - Verify notification sent only once
-   - Validate flag state after notification
-   - Test flag reset on new ad
+4. **ADBREAK_END → destroyAdSession:**
+   - ``NotifyAdBreakEndEvent`` → ``ADBREAK_END`` message → ``destroyAdSession(true)``
+     → ``ccl_session_ad_end`` + cleanup + guard reset
 
-**External Dependency Mocking:**
-
-- **Mock HTTP Non-TS Player**: Simulate ad playback and message generation
-- **Mock Conviva Analytics SDK**: Capture notification calls and validate parameters
-- **Mock SafeC Library**: Control string operation behavior for edge case testing
-- **Mock System Timer**: Control timing for session detection tests
+5. **STOP/ERROR cleanup:**
+   - STOP event while ad break active → ``destroyAdSession(true)`` +
+     explicit guard reset + main session cleanup
 
 **Component Layer Interactions:**
 
 .. code-block:: text
 
-    [HTTP Non-TS Player] --AD_REPORTING_MSG--> [Message Handler]
-                                                       |
-                                                       v
-                                              [URL Extractor]
-                                                       |
-                                                       v
-                                             [Session Detector]
-                                                       |
-                                                       v
-                                            [Conviva Adapter]
-                                                       |
-                                                       v
-                                           [Conviva SDK (Mocked)]
+    [media_event_logger]
+          │  ConvivaEvent_e + param string
+          v
+    [ConvivaLoggingProxy] ──> [Conviva C SDK (mocked in L2)]
+          ^
+          │  engine ad list APIs (mocked in L2)
+    [MediaPlayer Engine mock]
 
 **Build Configuration Requirements:**
 
 .. code-block:: makefile
 
-   # Required build flags for L2 testing
-   CFLAGS += -DMW_SERVICES_SERVER_REQUEST_MAX_URL_LENGTH=256
+   # Conviva feature flag
    CFLAGS += -DENABLE_CONVIVA_ANALYTICS
-   CFLAGS += -DENABLE_AD_REPORTING
-   
-   # SafeC library linkage
-   LDFLAGS += -lsafec
-   
+
    # Test libraries
    LDFLAGS += -lgtest -lgmock -lpthread
-
-**L2 Test Scenarios:**
-
-1. **Complete Ad Flow Test:**
-
-   .. code-block:: cpp
-   
-      TEST_F(L2ComponentTest, CompleteAdFlow_PreRoll_Success)
-      {
-          // Arrange: Setup player with pre-roll ad
-          SetupPlayerWithAd("http://track.com?adId=PRE001&adPosition=pre-roll&adDuration=15000");
-          
-          // Act: Trigger ad playback
-          PlayAd();
-          
-          // Assert: Verify end-to-end flow
-          EXPECT_TRUE(ConvivaMock.ReceivedStartEvent("PRE001"));
-          EXPECT_TRUE(ConvivaMock.ReceivedEndEvent("PRE001"));
-          EXPECT_EQ(ConvivaMock.GetDuration("PRE001"), 15); // seconds
-      }
-
-2. **Multi-Ad Session Test:**
-
-   .. code-block:: cpp
-   
-      TEST_F(L2ComponentTest, MultiAdSession_ConsecutiveAds_SessionTracked)
-      {
-          // Arrange: Setup ad pod with 3 consecutive ads
-          SetupAdPod({
-              {.startPos = 0, .endPos = 15000, .adId = "AD1"},
-              {.startPos = 15000, .endPos = 30000, .adId = "AD2"},
-              {.startPos = 30000, .endPos = 45000, .adId = "AD3"}
-          });
-          
-          // Act: Play ad pod
-          PlayAdPod();
-          
-          // Assert: Verify session continuity
-          EXPECT_EQ(ConvivaMock.GetSessionId("AD1"), 
-                    ConvivaMock.GetSessionId("AD2"));
-          EXPECT_EQ(ConvivaMock.GetSessionId("AD2"),
-                    ConvivaMock.GetSessionId("AD3"));
-          EXPECT_EQ(ConvivaMock.GetPodSize("AD3"), 3);
-      }
 
 L3 Integration Testing
 ----------------------
 
 **End-to-End Scenarios:**
 
-1. **VOD Playback with Full Ad Sequence:**
-   
-   - **Setup**: VOD content with pre-roll, multiple mid-rolls, and post-roll
-   - **Execution**: 
-     - Start playback
-     - Pre-roll ad plays at position 0
-     - Content plays from position 15s
-     - Mid-roll ad at 5:00 position
-     - Mid-roll ad at 10:00 position
-     - Post-roll ad after content ends
-   - **Validation**:
-     - All ad start/end events sent to Conviva
-     - Ad positions correctly classified
-     - Session boundaries properly detected
-     - Duration conversions accurate
-     - No duplicate notifications
+1. **VOD Playback with Pre-roll:**
 
-2. **Real Conviva Analytics Integration:**
-   
-   - **Setup**: Integration with actual Conviva Analytics backend
-   - **Execution**:
-     - Play content with ads
-     - Generate tracking URLs from ad server
-     - Extract real ad metrics
-     - Send to Conviva
-   - **Validation**:
-     - Conviva dashboard shows ad events
-     - Metrics match expected values
-     - Session grouping correct
-     - Ad position classification accurate
+   - Start playback → engine reports pre-roll at ``start_position == 0``
+   - ``NotifyAdBreakStartEvent`` called → Conviva ad session created
+   - Ad plays → ``NotifyAdBreakEndEvent`` → Conviva ad session torn down
+   - Main content plays with attached Conviva main session
 
-3. **Ad Server Integration Test:**
-   
-   - **Setup**: Integration with VAST/VMAP ad server
-   - **Execution**:
-     - Request ads from ad server
-     - Receive VAST responses with tracking URLs
-     - Parse tracking URLs
-     - Extract ad metrics
-     - Notify Conviva
-   - **Validation**:
-     - All tracking URLs parsed successfully
-     - Ad IDs match VAST creative IDs
-     - Duration matches VAST duration
-     - Position matches ad slot type
+2. **VOD Playback with Mid-roll Only (No Pre-roll):**
 
-4. **Stress Test - High Ad Frequency:**
-   
-   - **Setup**: Content with ads every 30 seconds (20+ ads)
-   - **Execution**: Play entire content
-   - **Validation**:
-     - All ads reported to Conviva
-     - No memory leaks
-     - Performance acceptable
-     - No missed notifications
+   - Engine reports no pre-roll → ``ATTACH_CONVIVA_SESSION`` sent immediately
+   - Main content plays with attached Conviva session
+   - Mid-roll break detected → ``NotifyAdBreakStartEvent`` → ad session created;
+     main session detached
+   - Mid-roll ends → ``NotifyAdBreakEndEvent`` → ad session cleaned up
 
-5. **Edge Case - Back-to-Back Sessions:**
-   
-   - **Setup**: Multiple ad pods with content breaks
-   - **Execution**: 
-     - Ad pod 1 (3 ads) at start
-     - Content segment 1
-     - Ad pod 2 (2 ads) at mid-point
-     - Content segment 2
-     - Ad pod 3 (1 ad) at end
-   - **Validation**:
-     - Each pod detected as separate session
-     - Session IDs incremented correctly
-     - No session bleeding across pods
+3. **Post-roll Scenario:**
+
+   - ``adType=post-roll`` extracted from URL → ``"Post-roll"`` sent to Conviva
+
+4. **Case-insensitive adType (``adType=PRE-ROLL``):**
+
+   - ``strncasecmp`` normalises to ``"Pre-roll"``
+
+5. **Real Conviva Backend Validation:**
+
+   - Conviva dashboard shows correct ad positions and durations
+   - Session boundaries correctly reflected in Conviva analytics
 
 **Validation Checklist:**
 
-- [ ] All ad events delivered to Conviva
-- [ ] Ad metrics accurate (ID, title, position, duration)
-- [ ] Duration converted correctly (ms to seconds)
-- [ ] Session boundaries detected accurately
-- [ ] No duplicate notifications (hasReported works)
-- [ ] SafeC functions prevent buffer overflows
-- [ ] Performance meets requirements (< 5ms per notification)
-- [ ] Memory usage stable (no leaks)
-- [ ] Error handling graceful (malformed URLs)
-- [ ] Logging provides adequate debugging info
-
-**Performance Considerations:**
-
-- **URL Parsing Performance**: < 1ms per URL
-- **Notification Latency**: < 5ms total (extraction + notification)
-- **Memory Overhead**: < 1KB per ad (metrics storage)
-- **CPU Usage**: Negligible impact on playback
-
-**Test Environment:**
-
-- **Platform**: Target embedded system
-- **Conviva Backend**: Staging environment
-- **Ad Server**: Test VAST/VMAP server
-- **Content**: Test VOD streams with ad markers
-- **Tools**: Wireshark (network capture), Valgrind (memory), perf (profiling)
+- [ ] Pre-roll correctly detected via ``start_position == 0``
+- [ ] ``adType`` URL parameter extracted and case-normalised
+- [ ] All six ``ADBREAK_START`` fields present in Conviva notification
+- [ ] ``ADBREAK_END`` carries ``#adBreakSessionEnded`` and ``#contentType``
+- [ ] ``m_isAdbreakStartEventCreated`` prevents duplicate ad sessions per break
+- [ ] ``destroyAdSession(true)`` resets guard flag
+- [ ] STOP/ERROR events perform full cleanup including guard reset
+- [ ] ``createAdContentInfo`` uses ``"Astro_Ad"`` / ``"N/A"`` defaults correctly
+- [ ] Mid-roll triggers ``ccl_session_player_detach`` on main session
+- [ ] No memory leaks from ``createAdContentInfo`` partial allocation failures
 
 Build Configuration
 ===================
@@ -1730,24 +1965,16 @@ Required Build Settings
 
 .. code-block:: makefile
 
-   # URL buffer size - CRITICAL for tracking URL parsing
-   CFLAGS += -DMW_SERVICES_SERVER_REQUEST_MAX_URL_LENGTH=256
-   
-   # Feature enablement flags
+   # Conviva analytics feature flag
    CFLAGS += -DENABLE_CONVIVA_ANALYTICS
-   CFLAGS += -DENABLE_AD_REPORTING
-   CFLAGS += -DENABLE_HTTP_NON_TS_PLAYER
 
 **Library Dependencies:**
 
 .. code-block:: makefile
 
-   # SafeC library for secure string operations
-   LDFLAGS += -lsafec
-   
-   # Conviva Analytics SDK
-   LDFLAGS += -lconviva
-   
+   # Conviva C SDK
+   LDFLAGS += -lccl
+
    # Standard libraries
    LDFLAGS += -lpthread -lm
 
@@ -1755,108 +1982,23 @@ Required Build Settings
 
 .. code-block:: makefile
 
-   INCLUDES += -I$(TOP)/player
-   INCLUDES += -I$(TOP)/analytics
-   INCLUDES += -I$(TOP)/safec/include
-   INCLUDES += -I$(TOP)/conviva/include
+   INCLUDES += -I$(TOP)/cmaf/logging_client
+   INCLUDES += -I$(TOP)/cmaf/logging_service/src
+   INCLUDES += -I$(TOP)/cmaf/logging_service/include
 
 **Source Files:**
 
 .. code-block:: makefile
 
-   # Player sources
-   SOURCES += player/HTTPNonTSPlay.c
-   
-   # Analytics adapter
-   SOURCES += analytics/conviva_adapter.c
-   
-   # SafeC library sources
-   SOURCES += safec/safeclib.c
+   SOURCES += cmaf/logging_client/media_event_logger.c
+   SOURCES += cmaf/logging_service/src/ConvivaLoggingProxy.cpp
 
-**Compilation Command:**
+**L1 Test Build:**
 
-.. code-block:: bash
+.. code-block:: makefile
 
-   gcc -c player/HTTPNonTSPlay.c \
-       -DMW_SERVICES_SERVER_REQUEST_MAX_URL_LENGTH=256 \
-       -DENABLE_CONVIVA_ANALYTICS \
-       -DENABLE_AD_REPORTING \
-       -I$(TOP)/player \
-       -I$(TOP)/analytics \
-       -I$(TOP)/safec/include \
-       -I$(TOP)/conviva/include \
-       -Wall -Wextra -O2 \
-       -o build/HTTPNonTSPlay.o
-
-**Linkage Command:**
-
-.. code-block:: bash
-
-   gcc build/*.o \
-       -lsafec \
-       -lconviva \
-       -lpthread \
-       -lm \
-       -o build/evo_middleware
-
-**Build Verification:**
-
-.. code-block:: bash
-
-   # Verify URL buffer size is set correctly
-   gcc -E -dM player/HTTPNonTSPlay.c | grep MW_SERVICES_SERVER_REQUEST_MAX_URL_LENGTH
-   # Expected output: #define MW_SERVICES_SERVER_REQUEST_MAX_URL_LENGTH 256
-   
-   # Verify Conviva support enabled
-   gcc -E -dM analytics/conviva_adapter.c | grep ENABLE_CONVIVA_ANALYTICS
-   # Expected output: #define ENABLE_CONVIVA_ANALYTICS 1
-
-**Configuration Impact:**
-
-1. **MW_SERVICES_SERVER_REQUEST_MAX_URL_LENGTH=256:**
-   - Sets buffer size for tracking URL storage
-   - Must accommodate longest expected tracking URL
-   - 256 bytes sufficient for typical ad server URLs
-   - Prevents buffer overflow in URL parsing
-
-2. **ENABLE_CONVIVA_ANALYTICS:**
-   - Enables Conviva notification APIs compilation
-   - Links Conviva SDK libraries
-   - Includes Conviva headers
-
-3. **ENABLE_AD_REPORTING:**
-   - Enables ad reporting message handler
-   - Compiles ad metrics extraction code
-   - Activates session detection logic
-
-**Troubleshooting Build Issues:**
-
-1. **SafeC Library Not Found:**
-   
-   .. code-block:: bash
-   
-      # Install SafeC library
-      sudo apt-get install libsafec-dev
-      # Or build from source
-      git clone https://github.com/rurban/safeclib.git
-      cd safeclib && ./configure && make && sudo make install
-
-2. **URL Buffer Size Too Small:**
-   
-   If tracking URLs exceed 256 bytes, increase buffer size:
-   
-   .. code-block:: makefile
-   
-      CFLAGS += -DMW_SERVICES_SERVER_REQUEST_MAX_URL_LENGTH=512
-
-3. **Conviva SDK Not Linked:**
-   
-   .. code-block:: bash
-   
-      # Verify Conviva library is available
-      ldconfig -p | grep conviva
-      # Add library path if needed
-      export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/path/to/conviva/lib
+   TEST_SOURCES += evo_tools/L1Tests/tests/logging_client/media_event_loggerTest.cpp
+   TEST_LDFLAGS  += -lgtest -lgmock -lpthread
 
 Security Considerations
 =======================
@@ -1999,37 +2141,41 @@ Build Dependencies
 
 **Required Libraries:**
 
-1. **SafeC Library (libsafec)**
-   - Version: 3.0 or higher
-   - Purpose: Secure string operations
-   - Functions used: strncpy_s, strcspn_s, strcmp_s, strnlen_s
-   - Installation: ``sudo apt-get install libsafec-dev``
+1. **Conviva C SDK (libccl)**
+   - Purpose: Ad session lifecycle and QoE reporting
+   - APIs used: ``ccl_ad_session_create``, ``ccl_session_update_content_info``,
+     ``ccl_session_player_detach``, ``ccl_session_ad_end``, ``ccl_session_cleanup``,
+     ``ccl_dictionary_create``, ``ccl_dictionary_put``
 
-2. **Conviva Analytics SDK (libconviva)**
-   - Version: 4.x or higher
-   - Purpose: Ad analytics reporting
-   - APIs used: ConvivaAnalytics_reportAdBreakStart/End
-   - Provided by: Conviva Inc.
-
-3. **Standard C Library**
-   - Functions: atoi, memset
+2. **Standard C Library**
+   - Functions: ``strstr``, ``strcspn``, ``strncpy``, ``strncasecmp``, ``malloc``, ``free``, ``strdup``
    - Available in: All POSIX systems
+
+3. **C++ Standard Library** (ConvivaLoggingProxy)
+   - Features: ``std::string``, ``std::nothrow``
 
 **Build Tools:**
 
 - GCC 7.0+ or Clang 6.0+
 - GNU Make 4.0+
-- pkg-config (for library detection)
 
 **Header Files:**
 
 .. code-block:: c
 
-   #include <safeclib/safe_str_lib.h>  // SafeC functions
-   #include <conviva/conviva_api.h>    // Conviva SDK APIs
-   #include <stdint.h>                 // Standard integer types
-   #include <stdbool.h>                // Boolean type
-   #include <string.h>                 // Standard string functions
+   /* media_event_logger.c */
+   #include "ConvivaLoggingProxy.h"
+   #include "media_event_logger.h"
+   #include <string.h>
+   #include <stdlib.h>
+   #include <strings.h>      /* strncasecmp */
+
+.. code-block:: cpp
+
+   /* ConvivaLoggingProxy.cpp */
+   #include "ConvivaLoggingProxy.h"
+   #include <ccl/ccl_api.h>    /* Conviva C SDK */
+   #include <new>              /* std::nothrow */
 
 Runtime Dependencies
 --------------------
@@ -2037,75 +2183,42 @@ Runtime Dependencies
 **System Requirements:**
 
 - **Operating System**: Linux (kernel 4.4+), embedded RTOS
-- **Memory**: Minimum 512KB heap for ad reporting
-- **CPU**: ARM Cortex-A series or x86_64
+- **Memory**: Sufficient heap for ``ccl_content_info_t`` per ad session
 - **Network**: TCP/IP stack for Conviva communication
 
 **Runtime Libraries:**
 
-1. **libsafec.so** - SafeC runtime library
-2. **libconviva.so** - Conviva SDK runtime library
-3. **libpthread.so** - POSIX threads (for multi-threading support)
-
-**Configuration Requirements:**
-
-1. **Environment Variables:**
-   
-   .. code-block:: bash
-   
-      # Conviva configuration
-      export CONVIVA_CUSTOMER_KEY="your_customer_key"
-      export CONVIVA_GATEWAY_URL="https://conviva.example.com"
-      
-      # Logging configuration
-      export LOG_LEVEL="INFO"
-      export LOG_FILE="/var/log/evo_middleware.log"
-
-2. **Configuration Files:**
-   
-   - ``/etc/evo_middleware/conviva.conf`` - Conviva settings
-   - ``/etc/evo_middleware/ad_reporting.conf`` - Ad reporting settings
-
-3. **Network Requirements:**
-   
-   - Outbound HTTPS to Conviva servers
-   - Firewall rules allowing port 443
-   - DNS resolution for Conviva gateway
+1. **libccl.so** – Conviva C SDK runtime
+2. **libpthread.so** – POSIX threads
 
 **Service Dependencies:**
 
-1. **Ad Server**: VAST/VMAP-compliant ad server for tracking URLs
-2. **Conviva Backend**: Conviva analytics cloud service
-3. **Time Service**: NTP for accurate timestamp synchronization
-
-**Optional Dependencies:**
-
-- **libcurl** - For advanced URL parsing (if needed)
-- **libjson-c** - For JSON-based ad metadata (future enhancement)
-- **libssl** - For HTTPS communication with ad servers
+1. **Media Engine** – Provides ``ENGAPIMEDIAPLAYERGetAdListCount`` /
+   ``ENGAPIMEDIAPLAYERGetAdList`` APIs
+2. **Conviva Backend** – Conviva analytics cloud service
 
 Module Relationships
 --------------------
 
 .. code-block:: text
 
-    HTTPNonTSPlay.c
+    media_event_logger.c
          |
-         +-- depends on --> conviva_adapter.c (Conviva SDK wrapper)
+         +-- calls --> ConvivaLoggingProxy (via NotifyConviva)
          |
-         +-- depends on --> libsafec (SafeC functions)
-         |
-         +-- depends on --> libconviva (Conviva SDK)
+         +-- calls --> ENGAPIMEDIAPLAYERGetAdListCount / GetAdList (engine)
     
-    conviva_adapter.c
+    ConvivaLoggingProxy.cpp
          |
-         +-- depends on --> libconviva (Conviva SDK APIs)
+         +-- depends on --> libccl (Conviva C SDK)
     
-    Unit Tests
+    media_event_loggerTest.cpp
          |
-         +-- depends on --> libgtest (GoogleTest framework)
+         +-- depends on --> libgtest / libgmock
          |
-         +-- depends on --> libgmock (GoogleMock framework)
+         +-- mocks --> ENGAPIMEDIAPLAYERGet* (engine APIs)
+         +-- mocks --> ConvivaLoggingProxy (NotifyConviva path)
+         +-- mocks --> ccl_* (Conviva SDK APIs)
 
 References
 ==========
@@ -2113,71 +2226,59 @@ References
 **Internal Documentation:**
 
 - ``evo_mw_design_rst/IPDTH-58666.rst`` - This design document
-- ``evo_mw_design_rst/IPDTH-58667.rst`` - Related auto standby feature
-- ``player/HTTPNonTSPlay.h`` - Player API documentation
-- ``analytics/conviva_adapter.h`` - Conviva adapter API
+- ``evo_mw_design_rst/IPDTH-58667.rst`` - Auto Standby CE box support (IPDTH-58667)
+- ``cmaf/logging_client/media_event_logger.h`` - Public API declarations
+- ``cmaf/logging_service/src/ConvivaLoggingProxy.h`` - Proxy class declaration
 
-**External Standards:**
+**Implemented Source Files:**
 
-- **VAST (Video Ad Serving Template) 4.0**
-  - URL: https://www.iab.com/guidelines/vast/
-  - Purpose: Ad server communication standard
+- ``cmaf/logging_client/media_event_logger.c`` – Ad event functions, state machine
+- ``cmaf/logging_service/src/ConvivaLoggingProxy.cpp`` – Conviva session lifecycle
+- ``evo_tools/L1Tests/tests/logging_client/media_event_loggerTest.cpp`` – L1 tests
 
-- **VMAP (Video Multiple Ad Playlist)**
-  - URL: https://www.iab.com/guidelines/vmap/
-  - Purpose: Ad playlist format
+**Related JIRA Tickets:**
 
-- **IAB Digital Video Guidelines**
-  - URL: https://www.iab.com/guidelines/digital-video/
-  - Purpose: Digital video advertising best practices
-
-**Library Documentation:**
-
-- **SafeC Library Documentation**
-  - URL: https://github.com/rurban/safeclib
-  - Purpose: Secure C library API reference
-
-- **Conviva Analytics SDK**
-  - URL: https://conviva.com/developer-docs/
-  - Purpose: Conviva API documentation
+- **IPDTH-58666** – Conviva notification for ad break events (main ticket)
+- **IPDTH-58669** – ConvivaLoggingProxy ad session lifecycle
+- **IPDTH-58670** – media_event_logger GetAdList / PreRollAdPresent / state machine
 
 **Related PRs:**
 
 - **PR #1508**: https://github.com/synamedia-evo-sw/evo_middleware/pull/1508
-  - Initial implementation of ad break notification
-  
-- **Related Features**:
-  - IPDTH-58667: Auto Standby CE box support
-  - EPIC-ASTRO-C: Astro-C platform enhancements
+  - Full implementation of ad break notification feature
 
 **Technical References:**
 
-- **C11 Standard (ISO/IEC 9899:2011)** - C language specification
-- **POSIX.1-2017** - POSIX API specifications
-- **RFC 3986** - URI Generic Syntax (for URL parsing)
+- **Conviva C SDK documentation** – ``ccl_ad_session_create``, ``ccl_session_ad_end``, etc.
+- **C11 Standard (ISO/IEC 9899:2011)** – C language specification
+- **POSIX.1-2017** – ``strncasecmp``, ``strcspn`` API specifications
 
 **Testing Documentation:**
 
-- ``tests/vc_vskTest.cpp`` - Test pattern reference
 - GoogleTest Documentation: https://github.com/google/googletest
 - GoogleMock Documentation: https://github.com/google/googlemock
 
-**Performance Guidelines:**
-
-- Conviva QoE Measurement Guidelines
-- IAB Ad Metrics Definitions
-- Real-Time Streaming Protocols Best Practices
-
 **Change History:**
 
-- Version 1.0 (2026-02-20): Initial design - Ad position detection
+- Version 1.0 (2026-02-20): Initial design – Ad position detection
 - Version 1.1 (2026-02-20): Added post-roll handling improvements
 - Version 1.2 (2026-02-20): Corrected ad position detection logic
-- Version 2.0 (2026-02-20): Complete redesign - Conviva notification implementation with ad metrics extraction, session detection, and L1 test patterns
+- Version 2.0 (2026-02-20): Complete redesign – Conviva notification implementation
+  with ad metrics extraction, session detection, and L1 test patterns
+- Version 3.0 (2026-02-20): **Implementation complete** – Updated to reflect actual
+  delivered code in ``cmaf/logging_client/media_event_logger.c`` and
+  ``cmaf/logging_service/src/ConvivaLoggingProxy.cpp``.
+  Key changes documented: ``GetAdList``, ``PreRollAdPresent``,
+  ``NotifyAdBreakStartEvent`` (adType URL param + strncasecmp mapping),
+  ``NotifyAdBreakEndEvent``, ``createAdConvivaSession``, ``destroyAdSession(bool)``,
+  ``attachConvivaSession``, updated ``createAdContentInfo`` (safe defaults + NULL
+  guards), deferred ``attachSession`` in ``createConvivaSession``, updated
+  ``notifyConviva`` event routing, explicit STOP/ERROR guard reset.
+  Covers IPDTH-58666, IPDTH-58669, IPDTH-58670.
 
 **Approval:**
 
 - Design Author: Code Designer Agent
 - Reviewed by: [Pending Review]
 - Approved by: [Pending Approval]
-- Implementation Status: Completed
+- Implementation Status: **Complete**

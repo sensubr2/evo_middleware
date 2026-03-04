@@ -53,6 +53,8 @@
 
 /* Static function prototype */
 static STATUS ExtractUrlParameter(const char* url, size_t urlLength, const char* paramName, char* output, size_t outputSize);
+static BOOLEAN PreRollAdPresent(MEDIAPLAYER_AD_LIST *ad_list);
+static STATUS GetAdList(MEDIAPLAYER_SESSION_HANDLE sessionHandle, MEDIAPLAYER_AD_LIST *ad_list);
 
 // To store content instance id of assets played back over HTTP.
 #define MEDIAPLAYER_MAX_CONTENT_INSTANCE_ID_LENGTH 512
@@ -107,6 +109,17 @@ static STATUS ExtractUrlParameter(const char* url, size_t urlLength, const char*
 #define AUDIO_DOLBY       "dolby"
 #define AUDIO_DOLBY_PLUS  "dolby-plus"
 #define AUDIO_MPEG        "mpeg"
+
+/* Ad position string constants and their lengths (excluding null terminator) */
+#define AD_POSITION_PRE_ROLL        "Pre-roll"
+#define AD_POSITION_MID_ROLL        "Mid-roll"
+#define AD_POSITION_POST_ROLL       "Post-roll"
+#define AD_POSITION_PRE_ROLL_LEN    (sizeof(AD_POSITION_PRE_ROLL) - 1)
+#define AD_POSITION_MID_ROLL_LEN    (sizeof(AD_POSITION_MID_ROLL) - 1)
+#define AD_POSITION_POST_ROLL_LEN   (sizeof(AD_POSITION_POST_ROLL) - 1)
+
+/* Milliseconds to seconds conversion */
+#define MILLISECONDS_PER_SECOND 1000U
 
 static UBYTE f_vodContentId[MEDIAPLAYER_MAX_URL_LENGTH] = {0};
 
@@ -1509,6 +1522,96 @@ static STATUS ExtractUrlParameter(const char* url,
     return OK;
 }
 
+static STATUS GetAdList(MEDIAPLAYER_SESSION_HANDLE sessionHandle,
+                        MEDIAPLAYER_AD_LIST *ad_list)
+{
+    USHORT ad_count = 0;
+    STATUS status = ERROR;
+    unsigned int ad_index = 0;
+
+    do
+    {
+        status = ENGAPIMEDIAPLAYERGetAdListCount(sessionHandle, &ad_count);
+        if (OK != status)
+        {
+            LOGGER_ERROR_DBG(("ENGAPIMEDIAPLAYERGetAdListCount failed! " \
+                             "Unable to get ad count"));
+            ad_list->ad_count = 0;
+            break;
+        }
+
+        LOGGER_DBG(("Ad count retrieved: %u", ad_count));
+
+        if (ad_count == 0)
+        {
+            LOGGER_DBG(("No ads available in the content"));
+            ad_list->ad_info = NULL;
+            status = OK;
+            break;
+        }
+
+        ad_list->ad_info = (MEDIAPLAYER_AD_INFO *)APIMalloc(
+                               ad_count * sizeof(MEDIAPLAYER_AD_INFO));
+        if (ad_list->ad_info == NULL)
+        {
+            LOGGER_ERROR_DBG(("APIMalloc failed for ad_info"));
+            break;
+        }
+        memset_s(ad_list->ad_info, ad_count * sizeof(MEDIAPLAYER_AD_INFO),
+                 0, ad_count * sizeof(MEDIAPLAYER_AD_INFO));
+
+        ad_list->ad_count = ad_count;
+
+        status = ENGAPIMEDIAPLAYERGetAdList(sessionHandle, ad_list);
+        if (OK != status)
+        {
+            LOGGER_ERROR_DBG(("ENGAPIMEDIAPLAYERGetAdList failed"));
+            APIFree(ad_list->ad_info);
+            ad_list->ad_info = NULL;
+            ad_list->ad_count = 0;
+            break;
+        }
+
+        LOGGER_DBG(("Ad list retrieved successfully - ad_count[%u], content start[%lu], content end[%lu]",
+                ad_list->ad_count, ad_list->content_info.start_position,
+                ad_list->content_info.end_position));
+
+        /* Log individual ad information */
+        for (ad_index = 0; ad_index < ad_list->ad_count; ad_index++)
+        {
+            LOGGER_DBG(("Ad[%u]: start_position[%lu], end_position[%lu], iframe_count[%u]",
+                        ad_index, ad_list->ad_info[ad_index].start_position,
+                        ad_list->ad_info[ad_index].end_position,
+                        ad_list->ad_info[ad_index].iframe_count));
+        }
+    } while (false);
+
+    return status;
+}
+
+/*
+ * PreRollAdPresent: Check if pre-roll ad is present in the ad list
+ *
+ * @param ad_list: Pointer to MEDIAPLAYER_AD_LIST structure
+ * @return: TRUE if pre-roll ad is present (start_position == 0), FALSE otherwise
+ */
+static BOOLEAN PreRollAdPresent(MEDIAPLAYER_AD_LIST *ad_list)
+{
+    unsigned int ad_index = 0;
+
+    for (ad_index = 0; ad_index < ad_list->ad_count; ad_index++)
+    {
+        if (ad_list->ad_info[ad_index].start_position == 0)
+        {
+            LOGGER_DBG(("PreRollAdPresent: Pre-roll ad found at index %u", ad_index));
+            return TRUE;
+        }
+    }
+
+    LOGGER_DBG(("PreRollAdPresent: No pre-roll ad found"));
+    return FALSE;
+}
+
 void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
                              unsigned char* adMessage,
                              uint32_t adMessageLength,
@@ -1517,7 +1620,7 @@ void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
     LOGGER_ENTRY_DBG();
 
     char msg[MEDIAPLAYER_MAX_BLOB_LENGTH] = {0};
-    const char* adPosition = "mid-roll";
+    const char* adPosition = AD_POSITION_MID_ROLL;
     const char* assetName = "Astro_Ad";
     unsigned long long adBreakEndPosition = 0;
     unsigned long long contentStartPosition = 0;
@@ -1530,6 +1633,7 @@ void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
     STATUS extractionResult = ERROR;
     const char* streamUrl = "";
     const char* contentType = "";
+    int adPosIndicator = 0;
 
     /* Validate input parameters */
     if (adEventInfo == NULL || contentInfo == NULL)
@@ -1598,7 +1702,35 @@ void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
                                               sizeof(extractedAdPosition));
         if (extractionResult == OK && strnlen_s(extractedAdPosition, sizeof(extractedAdPosition)) > 0)
         {
-            adPosition = extractedAdPosition;
+            /* Map adType URL parameter to proper-cased display string */
+            if (ERR_IS_OK(strncasecmp_s(extractedAdPosition,
+                                        sizeof(extractedAdPosition),
+                                        AD_POSITION_PRE_ROLL, AD_POSITION_PRE_ROLL_LEN,
+                                        &adPosIndicator)) &&
+                (adPosIndicator == 0))
+            {
+                adPosition = AD_POSITION_PRE_ROLL;
+            }
+            else if (ERR_IS_OK(strncasecmp_s(extractedAdPosition,
+                                             sizeof(extractedAdPosition),
+                                             AD_POSITION_MID_ROLL, AD_POSITION_MID_ROLL_LEN,
+                                             &adPosIndicator)) &&
+                     (adPosIndicator == 0))
+            {
+                adPosition = AD_POSITION_MID_ROLL;
+            }
+            else if (ERR_IS_OK(strncasecmp_s(extractedAdPosition,
+                                             sizeof(extractedAdPosition),
+                                             AD_POSITION_POST_ROLL, AD_POSITION_POST_ROLL_LEN,
+                                             &adPosIndicator)) &&
+                     (adPosIndicator == 0))
+            {
+                adPosition = AD_POSITION_POST_ROLL;
+            }
+            else
+            {
+                adPosition = extractedAdPosition;
+            }
             LOGGER_DBG(("Extracted adPosition from URL: %s", adPosition));
         }
         else
@@ -1662,12 +1794,12 @@ void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
         if (contentStartPosition > 0 && adBreakEndPosition <= contentStartPosition)
         {
             /* Ad ends at or before content starts - this is pre-roll */
-            adPosition = "pre-roll";
+            adPosition = AD_POSITION_PRE_ROLL;
         }
         else
         {
             /* Default to mid-roll for all other cases */
-            adPosition = "mid-roll";
+            adPosition = AD_POSITION_MID_ROLL;
         }
     }
 
@@ -1679,7 +1811,7 @@ void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
          /* Convert adDuration from milliseconds to seconds */
         if (adDuration > 0)
         {
-            adDuration = adDuration / 1000;
+            adDuration = adDuration / MILLISECONDS_PER_SECOND;
             LOGGER_DBG(("Converted adDuration to seconds: %llu", adDuration));
         }
     }
@@ -1715,10 +1847,18 @@ void NotifyAdBreakEndEvent(BOOLEAN isAdBreakSessionEnded)
     LOGGER_ENTRY_DBG();
 
     char msg[MEDIAPLAYER_MAX_BLOB_LENGTH] = {0};
-    
-    /* Include session end flag in the message */
-    snprintf(msg, sizeof(msg), "#adBreakSessionEnded=%s", isAdBreakSessionEnded ? "true" : "false");
-    
+    const char* contentType = "";
+
+    /* Get contentType from sessionInfo[CURRENT] */
+    if (strnlen_s((char*)sessionInfo[CURRENT].contentType, CONTENT_TYPE_LENGTH) > 0)
+    {
+        contentType = (const char*)sessionInfo[CURRENT].contentType;
+    }
+
+    /* Include session end flag and content type in the message */
+    snprintf(msg, sizeof(msg), "#adBreakSessionEnded=%s#contentType=%s",
+             isAdBreakSessionEnded ? "true" : "false", contentType);
+
     /* Notify the ad break end event with session end flag */
     NotifyLoggingEvent("MEDIA_PLAYBACK", "ADBREAK_END", INFO, msg);
 
@@ -1760,6 +1900,12 @@ static void UpdateStateChange(MEDIAPLAYER_NOTIFY_PAYLOAD payload,
     MEDIAPLAYER_STATE_PLAY_START_DATA playStartData = {0};
     MEDIAPLAYER_STATE_PLAY_STOP_DATA playStopData = {0};
     MEDIAPLAYER_STATE_PLAY_PAUSE_DATA playPauseData = {0};
+    unsigned long long adDuration = 0;
+    const char *adPosition = NULL;
+    const char *adId = NULL;
+    MEDIAPLAYER_AD_LIST ad_list = {0};
+    const char *contentType_str = NULL;
+    const char *streamUrl_str = NULL;
 
     msgEx = APIMalloc(MEDIAPLAYER_MAX_BLOB_LENGTH);
     if(!msgEx)
@@ -2069,6 +2215,68 @@ static void UpdateStateChange(MEDIAPLAYER_NOTIFY_PAYLOAD payload,
                 strncpy_s((char*)type, PLAYBACK_EVENT_LENGTH, "PLAY_START_EX", sizeN);
             }
             break;
+        case MEDIAPLAYER_STATE_ABR_ASSET_INFO:
+        {
+            contentType_str = (const char *)contentType;
+            streamUrl_str = (const char *)sessionInfo[CURRENT].url;
+
+            LOGGER_DBG(("STATE::MEDIAPLAYER_STATE_ABR_ASSET_INFO"));
+
+            if (OK == GetAdList(sessionHandle, &ad_list))
+            {
+                if (PreRollAdPresent(&ad_list))
+                {
+                    LOGGER_DBG(("Pre-roll ads present, sending ADBREAK_START"));
+                    adPosition = AD_POSITION_PRE_ROLL;
+                    adId = "";
+
+                    if (ad_list.ad_info != NULL && ad_list.ad_count > 0)
+                    {
+                        if (ad_list.ad_info[0].end_position >=
+                            ad_list.ad_info[0].start_position)
+                        {
+                            adDuration = (ad_list.ad_info[0].end_position -
+                                          ad_list.ad_info[0].start_position) /
+                                         MILLISECONDS_PER_SECOND;
+                        }
+                    }
+
+                    snprintf((char *)msg, MEDIAPLAYER_MAX_BLOB_LENGTH,
+                             "%s%s%s%s%s%s%s%s%s%s%s%llu",
+                             "#contentType=", contentType_str,
+                             "#assetName=", "Astro_Ad",
+                             "#streamUrl=", streamUrl_str,
+                             "#adId=", adId,
+                             "#adPosition=", adPosition,
+                             "#adDuration=", adDuration);
+
+                    NotifyLoggingEvent("MEDIA_PLAYBACK", "ADBREAK_START", INFO,
+                                       msg);
+                }
+                else
+                {
+                    LOGGER_DBG(("No pre-roll ads, sending ATTACH_CONVIVA_SESSION"));
+                    snprintf((char *)msg, MEDIAPLAYER_MAX_BLOB_LENGTH,
+                             "%s%s%s",
+                             "#contentType=", contentType_str,
+                             (char *)sessionIdInfoMsg);
+                    NotifyLoggingEvent("MEDIA_PLAYBACK", "ATTACH_CONVIVA_SESSION",
+                                       INFO, msg);
+                }
+            }
+            else
+            {
+                LOGGER_ERROR_DBG(("GetAdList failed"));
+            }
+
+            if (ad_list.ad_info != NULL)
+            {
+                APIFree(ad_list.ad_info);
+                ad_list.ad_info = NULL;
+                LOGGER_DBG(("Freed ad_list.ad_info memory"));
+            }
+        }
+        break;
         default:
             LOGGER_DBG(("Unknown STATE"));
             break;

@@ -41,6 +41,12 @@ extern "C"
 #include "safec_mem_lib.h"
 }
 
+/* Ad position string constant */
+#define AD_POSITION_MID_ROLL "Mid-roll"
+
+/* Content type string length */
+#define CONTENT_TYPE_LIVE_LEN 4
+
 ConvivaLoggingProxy* ConvivaLoggingProxy::GetInstance(QObject *parent)
 {
    static ConvivaLoggingProxy* m_pInstance;
@@ -87,12 +93,14 @@ ConvivaLoggingProxy::ConvivaLoggingProxy(QObject *parent) :
 
     memset(&m_playerData, 0, sizeof(PlayerData));
 
+    m_isAdbreakStartEventCreated = false;
     m_event = Event::_DEFAULT;
 #ifdef TEST_ENABLED
     m_writeToFile = 0;
 
     QString writeToFile = getenv("LOGGER_ENABLE_WRITE_TO_TMPFS");
-    if (!writeToFile.isEmpty() && (writeToFile.toInt() == 1)) {
+    if (!writeToFile.isEmpty() && (writeToFile.toInt() == 1))
+    {
         m_writeToFile = 1;
     }
 #endif
@@ -108,12 +116,14 @@ void ConvivaLoggingProxy::processProxyConfiguration(QJsonObject& loggingConfigur
     qDebug() << Q_FUNC_INFO;
 
     QJsonValue convivaConfigVal = loggingConfigurationsObj.value("Conviva");
-    if (!convivaConfigVal.isObject()) {
+    if (!convivaConfigVal.isObject())
+    {
         qDebug() << Q_FUNC_INFO << "Conviva config object has wrong schema!";
         return;
     }
     QJsonObject convivaConfigObj = convivaConfigVal.toObject();
-    if (convivaConfigObj.isEmpty()) {
+    if (convivaConfigObj.isEmpty())
+    {
         qDebug() << Q_FUNC_INFO << "Conviva config object is empty!";
         return;
     }
@@ -122,7 +132,8 @@ void ConvivaLoggingProxy::processProxyConfiguration(QJsonObject& loggingConfigur
     QVariantMap convivaConfigMap = convivaConfigObj.toVariantMap();
 
     m_eventList = convivaConfigMap["eventList"].toStringList();
-    if (m_eventList.isEmpty()) {
+    if (m_eventList.isEmpty())
+    {
         qDebug() << Q_FUNC_INFO << "Event List is empty!";
     }
     qDebug() << Q_FUNC_INFO << "Event List :" << m_eventList;
@@ -145,6 +156,7 @@ void ConvivaLoggingProxy::create(void) {
     m_QStringToEnum.insert("EOF", Event::ENDOFFILE);
     m_QStringToEnum.insert("STOP", Event::STOP);
     m_QStringToEnum.insert("ERROR", Event::ERROR);
+    m_QStringToEnum.insert("ATTACH_CONVIVA_SESSION", Event::ATTACH_CONVIVA_SESSION);
     m_QStringToEnum.insert("ADBREAK_START", Event::ADBREAK_START);
     m_QStringToEnum.insert("ADBREAK_END", Event::ADBREAK_END);
 
@@ -202,14 +214,16 @@ void ConvivaLoggingProxy::processDeviceInfoJson(const QByteArray& deviceInfoJson
 
     // Parse and store deviceId.
     deviceId = deviceInfoObj["deviceId"];
-    if (!deviceId.isNull() && deviceId.isString()) {
+    if (!deviceId.isNull() && deviceId.isString())
+    {
        m_deviceId = deviceId.toString();
        qDebug() << Q_FUNC_INFO << "DeviceId parsed! " << m_deviceId;
     }
 
     // Parse and store driverVersion.
     driverVersion = deviceInfoObj["driverVersion"];
-    if (!driverVersion.isNull() && driverVersion.isString()) {
+    if (!driverVersion.isNull() && driverVersion.isString())
+    {
        m_driverVersion = driverVersion.toString();
        qDebug() << Q_FUNC_INFO << "Driver version parsed! " << m_driverVersion;
     }
@@ -237,7 +251,8 @@ void ConvivaLoggingProxy::logReceivedSlot(const QString &category,
     Q_UNUSED(category);
     Q_UNUSED(level);
 
-    if (!m_eventList.contains(event)) {
+    if (!m_eventList.contains(event))
+    {
         qDebug() << Q_FUNC_INFO << event << "is not relevant for Conviva! Skipping.";
         return;
     }
@@ -371,7 +386,8 @@ QString ConvivaLoggingProxy::getFieldValue(QString logLine, QString fieldName)
     for (const auto& i : fieldList)
     {
         QStringList keyValuePair = i.split('=');
-        if (keyValuePair[0] == fieldName) {
+        if (keyValuePair[0] == fieldName)
+        {
             qDebug() << Q_FUNC_INFO << fieldName << " found! [" << keyValuePair[1] << "]";
             return  keyValuePair[1];
         }
@@ -463,12 +479,15 @@ void ConvivaLoggingProxy::destroyContentInfo(ccl_content_info_t *info)
             qDebug() << Q_FUNC_INFO <<"ccl_session_create failed";
 
         destroyContentInfo(info);
-    } else {
+    }
+    else
+    {
         qDebug() << Q_FUNC_INFO <<"malloc failed";
     }
 
 #ifdef TEST_ENABLED
-    if (m_writeToFile == 1) {
+    if (m_writeToFile == 1)
+    {
         m_platformInstance->startByteUploadMonitor();
     }
 #endif
@@ -482,8 +501,18 @@ void ConvivaLoggingProxy::destroyContentInfo(ccl_content_info_t *info)
 void ConvivaLoggingProxy::destroySession(void)
 {
     qDebug() << Q_FUNC_INFO;
-    if (m_playerData.ccl) {
-        if (m_playerData.ccl->session) {
+
+    if (m_playerData.adSession)
+    {
+        ccl_session_destroy(m_playerData.adSession);
+        m_playerData.adSession = NULL;
+    }
+    m_isAdbreakStartEventCreated = false;
+
+    if (m_playerData.ccl)
+    {
+        if (m_playerData.ccl->session)
+        {
             ccl_session_player_detach(m_playerData.ccl->session);
             ccl_session_destroy(m_playerData.ccl->session);
         }
@@ -492,7 +521,8 @@ void ConvivaLoggingProxy::destroySession(void)
     }
 
 #ifdef TEST_ENABLED
-    if (m_writeToFile == 1) {
+    if (m_writeToFile == 1)
+    {
         m_platformInstance->stopByteUploadMonitor();
     }
 #endif
@@ -662,11 +692,285 @@ void ConvivaLoggingProxy::setNotifierSeek(ccl_seek_action_t action, int seekToPo
                                          action, seekToPosition);
 }
 
+ccl_content_info_t *ConvivaLoggingProxy::createAdContentInfo(const QString &msg)
+{
+    qDebug() << Q_FUNC_INFO;
+
+    ccl_content_info_t *ad_content_info = NULL;
+    int contentTypeDiff = 0;
+
+    do
+    {
+        ad_content_info = ccl_content_info_create();
+        if (NULL == ad_content_info)
+        {
+            qDebug() << Q_FUNC_INFO << "ccl_content_info_create failed";
+            break;
+        }
+
+        QString assetName = getFieldValue(msg, "assetName");
+        if (assetName.isEmpty())
+        {
+            qDebug() << Q_FUNC_INFO << "assetName is empty, using default: Astro_Ad";
+            assetName = "Astro_Ad";
+        }
+        else
+        {
+            qDebug() << Q_FUNC_INFO << "assetName retrieved:" << assetName;
+        }
+
+        QString adDurationStr = getFieldValue(msg, "adDuration");
+        if (adDurationStr.isEmpty())
+        {
+            qDebug() << Q_FUNC_INFO << "adDuration is empty, using default: 0";
+            adDurationStr = "0";
+        }
+        else
+        {
+            qDebug() << Q_FUNC_INFO << "adDuration retrieved:" << adDurationStr;
+        }
+
+        QString streamUrl = getFieldValue(msg, "streamUrl");
+        if (streamUrl.isEmpty())
+        {
+            qDebug() << Q_FUNC_INFO << "streamUrl is empty, using default: N/A";
+            streamUrl = "N/A";
+        }
+        else
+        {
+            qDebug() << Q_FUNC_INFO << "streamUrl retrieved:" << streamUrl;
+        }
+
+        QString adId = getFieldValue(msg, "adId");
+        if (adId.isEmpty())
+        {
+            qDebug() << Q_FUNC_INFO << "adId is empty, using default: N/A";
+            adId = "N/A";
+        }
+        else
+        {
+            qDebug() << Q_FUNC_INFO << "adId retrieved:" << adId;
+        }
+
+        QString adPosition = getFieldValue(msg, "adPosition");
+        if (adPosition.isEmpty())
+        {
+            qDebug() << Q_FUNC_INFO << "adPosition is empty, using default: N/A";
+            adPosition = "N/A";
+        }
+        else
+        {
+            qDebug() << Q_FUNC_INFO << "adPosition retrieved:" << adPosition;
+        }
+
+        QString appVersion = m_platformInstance->getAppVersion();
+        if (appVersion.isEmpty())
+        {
+            qDebug() << Q_FUNC_INFO << "appVersion is empty, using default: N/A";
+            appVersion = "N/A";
+        }
+        else
+        {
+            qDebug() << Q_FUNC_INFO << "appVersion retrieved:" << appVersion;
+        }
+
+        QString contentType = getFieldValue(msg, "contentType");
+        if (contentType.isEmpty())
+        {
+            qDebug() << Q_FUNC_INFO << "contentType is empty, using default: N/A";
+            contentType = "N/A";
+        }
+        else
+        {
+            qDebug() << Q_FUNC_INFO << "contentType retrieved:" << contentType;
+        }
+
+        ad_content_info->asset_name = strdup(assetName.toUtf8().constData());
+        if (NULL == ad_content_info->asset_name)
+        {
+            qDebug() << Q_FUNC_INFO << "strdup failed for asset_name";
+            destroyContentInfo(ad_content_info);
+            ad_content_info = NULL;
+            break;
+        }
+
+        ad_content_info->stream_url = strdup(streamUrl.toUtf8().constData());
+        if (NULL == ad_content_info->stream_url)
+        {
+            qDebug() << Q_FUNC_INFO << "strdup failed for stream_url";
+            destroyContentInfo(ad_content_info);
+            ad_content_info = NULL;
+            break;
+        }
+
+        ad_content_info->duration = adDurationStr.toInt();
+
+        QByteArray contentTypeUtf8 = contentType.toUtf8();
+        ad_content_info->is_live = (ERR_IS_OK(strncmp_s(
+                                        contentTypeUtf8.constData(),
+                                        contentTypeUtf8.size(),
+                                        "LIVE", CONTENT_TYPE_LIVE_LEN,
+                                        &contentTypeDiff)) &&
+                                    (contentTypeDiff == 0)) ? 1 : 0;
+
+        ad_content_info->tags = ccl_dictionary_create();
+        if (NULL == ad_content_info->tags)
+        {
+            qDebug() << Q_FUNC_INFO << "ccl_dictionary_create failed";
+            destroyContentInfo(ad_content_info);
+            ad_content_info = NULL;
+            break;
+        }
+
+        if (CCL_SUCCESS != ccl_dictionary_put(ad_content_info->tags,
+                                              "c3.ad.id",
+                                              adId.toUtf8().constData()))
+        {
+            qDebug() << Q_FUNC_INFO << "ccl_dictionary_put failed for c3.ad.id";
+        }
+
+        if (CCL_SUCCESS != ccl_dictionary_put(ad_content_info->tags,
+                                              "c3.app.version",
+                                              appVersion.toUtf8().constData()))
+        {
+            qDebug() << Q_FUNC_INFO << "ccl_dictionary_put failed for c3.app.version";
+        }
+
+        if (CCL_SUCCESS != ccl_dictionary_put(ad_content_info->tags,
+                                              "c3.ad.position",
+                                              adPosition.toUtf8().constData()))
+        {
+            qDebug() << Q_FUNC_INFO << "ccl_dictionary_put failed for c3.ad.position";
+        }
+
+        if (CCL_SUCCESS != ccl_dictionary_put(ad_content_info->tags,
+                                              "c3.ad.technology",
+                                              "Server Side"))
+        {
+            qDebug() << Q_FUNC_INFO << "ccl_dictionary_put failed for c3.ad.technology";
+        }
+
+        qDebug() << Q_FUNC_INFO << "Ad content info created - assetName:" << assetName
+                 << "adId:" << adId << "adPosition:" << adPosition
+                 << "duration:" << ad_content_info->duration;
+
+    } while (false);
+
+    return ad_content_info;
+}
+
+void ConvivaLoggingProxy::createAdConvivaSession(QString msg)
+{
+    qDebug() << Q_FUNC_INFO;
+
+    if (NULL == m_playerData.ccl || NULL == m_playerData.ccl->session)
+    {
+        qDebug() << Q_FUNC_INFO << "Main session not available";
+        return;
+    }
+
+    QString adPosition = getFieldValue(msg, "adPosition");
+
+    if (!adPosition.isEmpty() && adPosition.compare(AD_POSITION_MID_ROLL, Qt::CaseInsensitive) == 0)
+    {
+        qDebug() << Q_FUNC_INFO << "Mid-roll: detaching main video session";
+        ccl_session_player_detach(m_playerData.ccl->session);
+    }
+
+    if (!m_isAdbreakStartEventCreated)
+    {
+        qDebug() << Q_FUNC_INFO << "Calling ccl_session_ad_start";
+        if (CCL_SUCCESS == ccl_session_ad_start(m_playerData.ccl->session))
+        {
+            m_isAdbreakStartEventCreated = true;
+        }
+        else
+        {
+            qDebug() << Q_FUNC_INFO << "ccl_session_ad_start failed";
+        }
+    }
+
+    ccl_content_info_t *adInfo = createAdContentInfo(msg);
+    if (NULL == adInfo)
+    {
+        qDebug() << Q_FUNC_INFO << "createAdContentInfo returned NULL";
+        return;
+    }
+
+    if (NULL != m_playerData.adSession)
+    {
+        qDebug() << Q_FUNC_INFO << "Updating existing ad session metadata";
+        ccl_session_update_content_info(m_playerData.adSession, adInfo);
+    }
+    else
+    {
+        qDebug() << Q_FUNC_INFO << "Creating new ad session";
+        m_playerData.adSession = ccl_ad_session_create(
+                                     m_playerData.ccl->session, adInfo);
+        if (NULL == m_playerData.adSession)
+        {
+            qDebug() << Q_FUNC_INFO << "ccl_ad_session_create failed";
+        }
+    }
+
+    destroyContentInfo(adInfo);
+}
+
+void ConvivaLoggingProxy::destroyAdSession(bool endAdBreak)
+{
+    qDebug() << Q_FUNC_INFO << "endAdBreak:" << endAdBreak;
+
+    if (NULL != m_playerData.adSession)
+    {
+        ccl_session_destroy(m_playerData.adSession);
+        m_playerData.adSession = NULL;
+    }
+
+    if (endAdBreak)
+    {
+        if (NULL != m_playerData.ccl && NULL != m_playerData.ccl->session)
+        {
+            ccl_session_ad_end(m_playerData.ccl->session);
+        }
+
+        // Reset ad break tracking flags
+        m_isAdbreakStartEventCreated = false;
+    }
+}
+
+void ConvivaLoggingProxy::attachConvivaSession(QString msg)
+{
+    qDebug() << Q_FUNC_INFO;
+    Q_UNUSED(msg);
+
+    if (NULL == m_playerData.ccl || NULL == m_playerData.ccl->session)
+    {
+        qDebug() << Q_FUNC_INFO << "ccl or ccl->session is NULL";
+        return;
+    }
+
+    if (false == attachSession())
+    {
+        qDebug() << Q_FUNC_INFO << "attachSession failed";
+        ccl_session_destroy(m_playerData.ccl->session);
+        m_playerData.ccl->session = NULL;
+        if (m_playerData.ccl)
+        {
+            free(m_playerData.ccl);
+            m_playerData.ccl = NULL;
+        }
+        m_playerData.isSessionCreated = false;
+        m_sessionId = QString();
+    }
+}
+
 void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg)
 {
     static bool isSeeking = false;
     static bool isBuffering = false;
     static int pausePos = 0;
+    QString adBreakSessionEndedStr = QString();
+    bool isAdBreakSessionEnded = false;
 
     // Check if ccl is already initialised.
     if (!m_platformInstance->isCCLInitialised())
@@ -683,12 +987,15 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
 
     if ((!sessionId.isEmpty()) && (!m_sessionId.isEmpty())
         && (m_sessionId != sessionId)) {
-        if (m_event == CREATE_CONVIVA_SESSION) {
+        if (m_event == CREATE_CONVIVA_SESSION)
+        {
            setNotifierPlayState(CCL_PLAYER_STATE_STOPPED);
            destroySession();
            m_playerData.isSessionCreated = false;
            m_sessionId = QString();
-        } else {
+        }
+        else
+        {
             qDebug() << Q_FUNC_INFO << "Event received after session close!"
                 << "Mismatched event received:" << m_event;
             return;
@@ -701,7 +1008,8 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
          */
         case CREATE_CONVIVA_SESSION:
         {
-            if (!m_playerData.isSessionCreated) {
+            if (!m_playerData.isSessionCreated)
+            {
                 qDebug() << Q_FUNC_INFO << "Creating the session with Conviva...";
                 createConvivaSession(msg);
                 setNotifierPlayState(CCL_PLAYER_STATE_BUFFERING);
@@ -721,19 +1029,24 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
         case RESUME:
         case BUFFERING_END:
         {
-            if (NULL != m_playerData.ccl) {
-                if (isSeeking) {
+            if (NULL != m_playerData.ccl)
+            {
+                if (isSeeking)
+                {
                     QString speed = getFieldValue(msg, "speed");
-                    if (speed.isEmpty()) {
+                    if (speed.isEmpty())
+                    {
                         speed = "X1";
                     }
                     qDebug() << Q_FUNC_INFO << " speed = " << speed;
 
                     /* Setting Seek End only in case of Normal PLAY(skipping for Trickmode PLAY) */
-                    if (speed == "X1") {
+                    if (speed == "X1")
+                    {
                         int position = 0;
                         QString str = getFieldValue(msg, "position");
-                        if (!str.isEmpty()) {
+                        if (!str.isEmpty())
+                        {
                             position = str.toInt();
                             setNotifierSeek(CCL_PLAYER_SEEK_END, position);
                             isSeeking = false;
@@ -748,14 +1061,16 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
                        when there is a difference in play position b/w pause initiated via
                        launching Thumbnail Timeline & resume playback via selecting Thumbnail,
                        along with existing events for states Paused & Playing. */
-                    if (!str.isEmpty() && pausePos!= str.toInt() && pausePos != 0) {
+                    if (!str.isEmpty() && pausePos!= str.toInt() && pausePos != 0)
+                    {
                         setNotifierSeek(CCL_PLAYER_SEEK_END, str.toInt());
                     }
                 }
 
                 /* To avoid setting PLAY state during Trick mode for the
                    event sequence play BUFFERING->PLAY(HAS_ENOUGH_DATA)->Trick mode.*/
-                if (isBuffering) {
+                if (isBuffering)
+                {
                    isBuffering = false;
                 }
                 setNotifierPlayState(CCL_PLAYER_STATE_PLAYING);
@@ -765,13 +1080,16 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
 
         case PAUSE:
         {
-            if (NULL != m_playerData.ccl) {
+            if (NULL != m_playerData.ccl)
+            {
                 pausePos = 0;
                 QString str = getFieldValue(msg, "position");
-                if (!str.isEmpty()) {
+                if (!str.isEmpty())
+                {
                     int position = str.toInt();
                     qDebug() << Q_FUNC_INFO << " position = " << position;
-                    if (isSeeking) {
+                    if (isSeeking)
+                    {
                         setNotifierSeek(CCL_PLAYER_SEEK_END, position);
                         isSeeking = false;
                     }
@@ -786,19 +1104,22 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
 
         case TRICKMODE:
         {
-            if (NULL != m_playerData.ccl && !isSeeking) {
+            if (NULL != m_playerData.ccl && !isSeeking)
+            {
                 int position = 0;
 
                 /* IPDTH-21671 Fix: When Trick mode starts during play BUFFERING,
                    Middleware sends Trick mode event and discards next expected
                    event HAS_ENOUGH_DATA. So in this case need to change the Conviva
                    state from BUFFERING to PLAY and then continue with Trick mode.*/
-                if (isBuffering == true) {
+                if (isBuffering == true)
+                {
                     setNotifierPlayState(CCL_PLAYER_STATE_PLAYING);
                     isBuffering = false;
                 }
                 QString str = getFieldValue(msg, "position");
-                if (!str.isEmpty()) {
+                if (!str.isEmpty())
+                {
                     position = str.toInt();
                     setNotifierSeek(CCL_PLAYER_SEEK_START, position);
                     isSeeking = true;
@@ -811,13 +1132,15 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
         {
             setNotifierPlayState(CCL_PLAYER_STATE_BUFFERING);
             QString speed = getFieldValue(msg, "speed");
-            if (speed.isEmpty()) {
+            if (speed.isEmpty())
+            {
                 speed = "X1";
             }
             qDebug() << Q_FUNC_INFO << " speed = " << speed;
 
             /* Setting isBuffering true only in case buffering during Normal PLAY */
-            if (speed == "X1") {
+            if (speed == "X1")
+            {
                 isBuffering = true;
             }
         }
@@ -838,8 +1161,10 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
                      << "Conviva session will be closed with STOP event.";
 
             /* [IPDTH-7153]-[Conviva]:Seek end cleanup, if isSeeking is true. */
-            if (isSeeking) {
-                if (NULL != m_playerData.ccl) {
+            if (isSeeking)
+            {
+                if (NULL != m_playerData.ccl)
+                {
                     /* Setting Seek End string and Ignores putting position value
                      * in CCL Dictionary(by setting position = -1),
                      *  becuase End of File is reached. */
@@ -853,8 +1178,11 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
 
         case STOP:
         {
-            if (NULL != m_playerData.ccl) {
-                if (isSeeking) {
+            if (NULL != m_playerData.ccl)
+            {
+                if (isSeeking)
+                   
+                {
                     int position = 0;
                     QString str = getFieldValue(msg, "position");
                     if (!str.isEmpty()) {
@@ -864,8 +1192,10 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
                     }
                 }
 
-                if (sessionId == m_sessionId) {
+                if (sessionId == m_sessionId)
+                {
                     setNotifierPlayState(CCL_PLAYER_STATE_STOPPED);
+                    destroyAdSession(true);
                     destroySession();
                     m_playerData.isSessionCreated = false;
                     m_sessionId = QString();
@@ -881,21 +1211,27 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
             int isDRMError = getFieldValue(msg, "isDRMError").toInt();
             int isFatal = getFieldValue(msg, "isFatal").toInt();
 
-            if (!errorStr.isEmpty()) {
-                if (isDRMError) {
+            if (!errorStr.isEmpty())
+            {
+                if (isDRMError)
+                {
                     qDebug() << Q_FUNC_INFO << "Setting DRM error : ["
                              << errorStr << "]";
                     setSessionError(errorStr, isFatal);
-                } else {
+                }
+                else
+                {
                     qDebug() << Q_FUNC_INFO << "Setting player error : ["
                              << errorStr << "]";
                     setError(errorStr, isFatal);
                 }
 
                 // Destroy the session if fatal errors are seen.
-                if (isFatal && (NULL != m_playerData.ccl)) {
+                if (isFatal && (NULL != m_playerData.ccl))
+                {
                     qDebug() << Q_FUNC_INFO << "Fatal error seen! Stopping the session...";
                     setNotifierPlayState(CCL_PLAYER_STATE_STOPPED);
+                    destroyAdSession(true);
                     destroySession();
                     m_playerData.isSessionCreated = false;
                     m_sessionId = QString();
@@ -933,19 +1269,47 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
         }
         break;
 
-        /* ADBREAK events are placeholders for Conviva ad monitoring sequence.
-         * These maintain the ad break lifecycle (start/end) required by Conviva.
-         * TODO: Replace qDebug with sendCustomEvent once Conviva ad event API is integrated.
-         */
+        case ATTACH_CONVIVA_SESSION:
+        {
+            qDebug() << Q_FUNC_INFO << "ATTACH_CONVIVA_SESSION msg::" << msg;
+            attachConvivaSession(msg);
+        }
+        break;
+
         case ADBREAK_START:
         {
-            qDebug() << Q_FUNC_INFO << "msg::" << msg;
+            qDebug() << Q_FUNC_INFO << "ADBREAK_START msg::" << msg;
+            createAdConvivaSession(msg);
         }
         break;
 
         case ADBREAK_END:
         {
-            qDebug() << Q_FUNC_INFO << "msg::" << msg;
+            qDebug() << Q_FUNC_INFO << "ADBREAK_END msg::" << msg;
+            adBreakSessionEndedStr = getFieldValue(msg, "adBreakSessionEnded");
+            isAdBreakSessionEnded = (adBreakSessionEndedStr == "true");
+            destroyAdSession(isAdBreakSessionEnded);
+
+            if (isAdBreakSessionEnded &&
+                NULL != m_playerData.ccl &&
+                NULL != m_playerData.ccl->session)
+            {
+                qDebug() << Q_FUNC_INFO
+                         << "Re-attaching main video session after ad break";
+                if (false == attachSession())
+                {
+                   
+                    qDebug() << Q_FUNC_INFO << "attachSession failed";
+                    ccl_session_destroy(m_playerData.ccl->session);
+                    m_playerData.ccl->session = NULL;
+                    if (m_playerData.ccl) {
+                        free(m_playerData.ccl);
+                        m_playerData.ccl = NULL;
+                    }
+                    m_playerData.isSessionCreated = false;
+                    m_sessionId = QString();
+                }
+            }
         }
         break;
 
@@ -964,15 +1328,18 @@ void ConvivaLoggingProxy::createConvivaSession(QString msg)
     //Calling parseHDMISmartcardIdAndNetworkInfo to get the smart card info
     parseHDMISmartcardIdAndNetworkInfo();
     QString contentPlaybackType = getFieldValue(msg, "contentType");
-    if (contentPlaybackType.isEmpty()) {
+    if (contentPlaybackType.isEmpty())
+    {
         qDebug() << Q_FUNC_INFO << "contentPlaybackType is invalid!";
         return;
     }
 
     QString streamUrl = getFieldValue(msg, "streamUrl");
-    if (streamUrl.isEmpty()) {
+    if (streamUrl.isEmpty())
+    {
         // Ideally, this would never happen.
-        qDebug() << Q_FUNC_INFO << "streamUrl is empty! Setting to default value";
+        qDebug() << Q_FUNC_INFO
+    << "streamUrl is empty! Setting to default value";
         streamUrl = "N/A";
     }
 
@@ -984,7 +1351,8 @@ void ConvivaLoggingProxy::createConvivaSession(QString msg)
     qDebug() << Q_FUNC_INFO << "contentPlaybackType:" << contentPlaybackType;
 
     /* contentInstanceType is not required for LIVE */
-    if ("LIVE" != contentPlaybackType) {
+    if ("LIVE" != contentPlaybackType)
+    {
         contentInstanceType = m_contentInstanceTypeMap[contentPlaybackType];
         qDebug() << Q_FUNC_INFO << "contentInstanceType:" << contentInstanceType;
     }
@@ -993,19 +1361,9 @@ void ConvivaLoggingProxy::createConvivaSession(QString msg)
                             (const char*)contentPlaybackType.toUtf8().data(),
                             (const char*)streamUrl.toUtf8().data()));
 
-    if (NULL == m_playerData.ccl) {
-        qDebug() << Q_FUNC_INFO << "createSession failed returned NULL pointer";
-        return;
-    }
-
-    if (false == attachSession())
+    if (NULL == m_playerData.ccl)
     {
-        qDebug() << Q_FUNC_INFO << "attachSession failed returned NULL pointer";
-        ccl_session_destroy(m_playerData.ccl->session);
-        if (m_playerData.ccl) {
-            free(m_playerData.ccl);
-            m_playerData.ccl = NULL;
-        }
+        qDebug() << Q_FUNC_INFO << "createSession failed returned NULL pointer";
         return;
     }
 
@@ -1019,23 +1377,27 @@ void ConvivaLoggingProxy::createConvivaSession(QString msg)
     qDebug() << Q_FUNC_INFO <<"updated m_sessionId  with " << sessionId;
     qDebug() << Q_FUNC_INFO << "isSessionCreated made true";
 
-    if (!contentInstanceId.isEmpty()) {
+    if (!contentInstanceId.isEmpty()) 
+    {
         qDebug() << Q_FUNC_INFO << "contentInstanceId:" << contentInstanceId;
         // Insert "contentId" custom tag.
         contentInfoMap.insert("contentId", contentInstanceId);
         m_contentID = contentInstanceId;
     }
-    if (!contentPlaybackType.isEmpty()) {
+    if (!contentPlaybackType.isEmpty()) 
+    {
         qDebug() << Q_FUNC_INFO << "contentPlaybackType:" << contentPlaybackType;
         // Insert "contentPlaybackType" custom tag.
         contentInfoMap.insert("contentPlaybackType", contentPlaybackType);
     }
-    if (!m_deviceId.isEmpty()) {
+    if (!m_deviceId.isEmpty()) 
+    {
         qDebug() << Q_FUNC_INFO << "deviceId:" << m_deviceId;
         // Insert "deviceId" custom tag.
         contentInfoMap.insert("deviceId", m_deviceId);
     }
-    if (!sessionId.isEmpty()) {
+    if (!sessionId.isEmpty()) 
+    {
         qDebug() << Q_FUNC_INFO << "sessionId:" << sessionId;
         // Insert "sessionId" custom tag.
         contentInfoMap.insert("sessionId", sessionId);
@@ -1046,13 +1408,15 @@ void ConvivaLoggingProxy::createConvivaSession(QString msg)
         contentInfoMap.insert("ivpAppVersion", appVersion);
     }
 
-    if (!tvModelName.isEmpty()) {
+    if (!tvModelName.isEmpty()) 
+    {
         qDebug() << Q_FUNC_INFO << "tvModelName:" << tvModelName;
         // Insert "tvModelName" custom tag.
         contentInfoMap.insert("tvModelName", tvModelName);
     }
 
-    if (!m_driverVersion.isEmpty()) {
+    if (!m_driverVersion.isEmpty()) 
+    {
         qDebug() << Q_FUNC_INFO << "stbDriverVersion:" << m_driverVersion;
         // Insert "stbDriverVersion" custom tag.
         contentInfoMap.insert("stbDriverVersion", m_driverVersion);
@@ -1077,9 +1441,12 @@ void ConvivaLoggingProxy::createConvivaSession(QString msg)
     }
 
     // Parse Live Content Metadata for ABR Linear
-    if ("LIVE" == contentPlaybackType) {
+    if ("LIVE" == contentPlaybackType)
+    {
         parseLiveContentMetadata(msg);
-    } else if(("VOD" == contentPlaybackType || "VOD-PREVIEW" == contentPlaybackType) && (!m_clientToken.isEmpty())) {
+    }
+    else if(("VOD" == contentPlaybackType || "VOD-PREVIEW" == contentPlaybackType) && (!m_clientToken.isEmpty()))
+    {
         /* uses /ctap/r1.6.0/shared/asset/ API to get asset details */
         parseVodAssetMetadata(contentInstanceId, contentInstanceType);
     } else {
@@ -1133,16 +1500,19 @@ void ConvivaLoggingProxy::parseLiveContentMetadata(QString msg)
     qDebug() << Q_FUNC_INFO << msg;
     QMap<QString, QString> contentInfoMap;
 
+   
     QString channelName = getFieldValue(msg, "channelName");
     QString eventName = getFieldValue(msg, "eventName");
 
-    if (!channelName.isEmpty()) {
+    if (!channelName.isEmpty())
+    {
         qDebug() << Q_FUNC_INFO << "channelName:" << channelName;
         // Insert "channel" custom tag.
         contentInfoMap.insert("channel", channelName);
     }
 
-    if (!eventName.isEmpty()) {
+    if (!eventName.isEmpty())
+    {
         qDebug() << Q_FUNC_INFO << "eventName:" << eventName;
         // Insert eventName for "show" custom tag.
         contentInfoMap.insert("show", eventName);
@@ -1217,9 +1587,11 @@ void ConvivaLoggingProxy::parseVodAssetMetadata(QString contentInstanceId,
     }
 }
 
+       
 void ConvivaLoggingProxy::fetchClientToken(void)
 {
     qDebug() << Q_FUNC_INFO;
+
     if (m_clientToken.isEmpty())
     {
         // Get clientToken over dbus call
@@ -1227,10 +1599,13 @@ void ConvivaLoggingProxy::fetchClientToken(void)
              ConvivaLoggingProxy::GetInstance()->m_convivaDBusInterface->getClientToken();
         clientTokenReply.waitForFinished();
 
-        if (clientTokenReply.isError()) {
+        if (clientTokenReply.isError())
+        {
             qDebug() << Q_FUNC_INFO
                      << "clientTokenReply is in error! Method call failed!";
-        } else if (clientTokenReply.isFinished()) {
+        }
+        else if (clientTokenReply.isFinished())
+        {
             m_clientToken = clientTokenReply.value();
         }
     }
@@ -1912,4 +2287,3 @@ void ConvivaLoggingProxy::onCrashEventTimerExpired()
         qDebug() << Q_FUNC_INFO << "Conviva tracker stopped successfully";
     }
 }
-
