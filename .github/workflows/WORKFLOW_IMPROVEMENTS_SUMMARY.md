@@ -923,3 +923,229 @@ PR Link Format: [#1](https://github.com/test/repo/pull/1)
 **Prepared by:** Workflow Agent  
 **Date:** 2026-02-24  
 **Version:** 1.6
+
+---
+
+## Latest Update: L3_tataplay_hw.yml Workflow Call Fix (2026-03-05)
+
+### Issue: Missing workflow_call Trigger
+
+**Problem:** PR workflow failed with error:
+```
+Invalid workflow file: .github/workflows/pull_request_workflow.yml#L371
+error parsing called workflow ".github/workflows/pull_request_workflow.yml"
+-> "./.github/workflows/L3_tataplay.yml"
+   "./.github/workflows/L3_tataplay.yml"
+--> "./.github/workflows/L3_tataplay_hw.yml"
+: workflow is not reusable as it is missing a `on.workflow_call` trigger
+```
+
+**Root Cause:** `L3_tataplay_hw.yml` was being called as a reusable workflow from `L3_tataplay.yml`, but only had an `on.push` trigger without the required `on.workflow_call` trigger.
+
+### Changes Applied
+
+**File:** `.github/workflows/L3_tataplay_hw.yml`
+
+1. **Added workflow_call trigger** with required inputs:
+   ```yaml
+   on:
+     workflow_call:
+       inputs:
+         pr_number:
+           description: 'The PR number'
+           required: true
+           type: string
+         commit_sha:
+           description: 'The commit SHA of the PR head'
+           required: true
+           type: string
+     push:
+       branches:
+         - master
+   ```
+
+2. **Changed runner from GitHub-hosted to self-hosted**:
+   - Changed: `runs-on: ubuntu-latest`
+   - To: `runs-on: EngIT`
+   - Reason: Compliance with cost optimization mandate (no GitHub-hosted runners)
+
+3. **Updated placeholder steps** to use workflow inputs:
+   ```yaml
+   - name: Test on HW_PVRHD_Leo
+     run: echo "Running tests on HW_PVRHD_Leo for PR ${{ inputs.pr_number || 'N/A' }} with commit ${{ inputs.commit_sha || github.sha }}"
+   ```
+
+### Validation
+
+- ✅ YAML syntax validation passed
+- ✅ Workflow validation script passed
+- ✅ All L3 Tataplay workflows validated successfully
+- ✅ Self-hosted runner check passed (no cost issues)
+
+### Best Practices / Standards
+
+1. **Reusable Workflow Requirements**: Any workflow called via `uses:` must have `on.workflow_call` trigger
+2. **Input Consistency**: Inputs should match what parent workflows provide
+3. **Self-Hosted Runners**: Always use `EngIT` or `group: CICD` runners, never GitHub-hosted runners
+4. **Fallback Values**: Use `|| 'N/A'` or `|| github.sha` for inputs that may not be available in all trigger contexts
+
+### Benefits
+
+- ✅ Fixes workflow call chain error
+- ✅ Enables PR workflow to call L3 Tataplay HW tests
+- ✅ Maintains cost optimization (self-hosted runner)
+- ✅ Supports both PR-triggered and push-triggered execution
+
+---
+
+**Prepared by:** Workflow Agent  
+**Date:** 2026-03-05  
+**Version:** 1.7
+
+---
+
+## Latest Update: Mandatory CICD Group Runner Standard (2026-03-05)
+
+### Issue: EngIT Runner Should Not Be Default
+
+**Problem:** The workflow-agent.md instructions suggested using `EngIT` runner for simple jobs and `group: CICD` for complex jobs. This created ambiguity and inconsistency in runner selection. The repository needs a clear, mandatory standard.
+
+**Root Cause:** 
+- Previous guidance allowed flexibility between EngIT and CICD runners
+- No clear mandate on which runner type to use for new workflows
+- Inconsistent runner usage across workflow files
+
+### Changes Applied
+
+**Files Updated:**
+1. `.github/agents/workflow-agent.md` - Agent instructions
+2. `.github/workflows/L3_tataplay_hw.yml` - Example workflow
+
+#### 1. Updated Runner Mandate (workflow-agent.md)
+
+**Before:**
+```yaml
+**REQUIRED**: All workflows MUST use self-hosted runners:
+- **EngIT**: For simple jobs (validation, analysis, placeholder jobs)
+- **group: CICD**: For complex build/test jobs requiring specific dependencies
+```
+
+**After:**
+```yaml
+**REQUIRED**: All workflows MUST use self-hosted runners with **CICD group as the mandatory standard**:
+- **group: CICD**: **MANDATORY** for ALL jobs (validation, analysis, build, test, placeholder jobs)
+- **group: CICD_HW**: For hardware-specific testing jobs
+- **EngIT**: Legacy option, but **CICD group is preferred and mandatory for new workflows**
+```
+
+#### 2. Updated All Example Code Snippets
+
+Changed ALL workflow examples in the agent instructions to use:
+```yaml
+runs-on:
+  group: CICD  # MANDATORY: Use CICD group for all workflows
+```
+
+Instead of:
+```yaml
+runs-on: EngIT  # Use self-hosted runner
+```
+
+Updated examples include:
+- Workflow structure template
+- Pull Request validation pattern
+- Scheduled analysis pattern
+- Deployment workflow pattern
+- Matrix strategy example
+- Placeholder job example
+
+#### 3. Updated L3_tataplay_hw.yml Workflow
+
+**Before:**
+```yaml
+jobs:
+  placeholder:
+    runs-on: EngIT
+```
+
+**After:**
+```yaml
+jobs:
+  placeholder:
+    runs-on:
+      group: CICD
+```
+
+#### 4. Added CICD_HW Example
+
+Added hardware testing example to agent instructions:
+```yaml
+# Hardware testing - use CICD_HW group
+jobs:
+  hw_test:
+    runs-on:
+      group: CICD_HW
+    steps:
+      - name: Test on hardware
+        run: ./run_hw_tests.sh
+```
+
+### Validation
+
+- ✅ YAML syntax validation passed
+- ✅ Workflow validation script passed
+- ✅ All L3 Tataplay workflows validated successfully
+- ✅ Agent instructions updated consistently across all examples
+
+### Runner Selection Guide
+
+**For New Workflows:**
+- **MANDATORY**: Use `group: CICD` for all standard jobs
+- **Hardware Testing Only**: Use `group: CICD_HW` for hardware-specific tests
+- **AVOID**: Do not use `EngIT` for new workflows
+
+**For Existing Workflows:**
+- `EngIT` is acceptable as legacy configuration
+- Gradually migrate to `group: CICD` when updating workflows
+- Document reason if EngIT must be retained
+
+**NEVER Use:**
+- ❌ `ubuntu-latest`, `windows-latest`, `macos-latest` (GitHub-hosted runners incur costs)
+
+### Best Practices / Standards
+
+1. **Consistency**: All new workflows must use `group: CICD` runner format
+2. **Clarity**: Use explicit runner group declaration, not shorthand
+3. **Documentation**: Always add comment explaining runner choice: `# MANDATORY: Use CICD group`
+4. **Migration**: When updating legacy workflows, migrate from EngIT to CICD group
+5. **Hardware Tests**: Only use CICD_HW for actual hardware-dependent testing
+6. **Cost Prevention**: Runner cost monitoring enforces self-hosted usage automatically
+
+### Benefits
+
+- ✅ Clear, unambiguous mandate for runner selection
+- ✅ Consistent runner usage across all new workflows
+- ✅ Improved scalability with runner groups over named runners
+- ✅ Better resource management and load balancing
+- ✅ Simplified decision-making for workflow authors
+- ✅ Maintains zero-cost operation (no GitHub-hosted runners)
+
+### Migration Path
+
+**For Workflow Authors:**
+1. All new workflows: Use `group: CICD`
+2. Updating existing workflow: Migrate EngIT → CICD group
+3. Hardware testing: Use `group: CICD_HW` only when needed
+4. Document exceptions: If EngIT required, explain why in comments
+
+**For Reviewers:**
+1. Check new workflows use `group: CICD`
+2. Flag any EngIT usage in new code
+3. Ensure cost monitoring passes
+4. Verify runner justification if not using CICD
+
+---
+
+**Prepared by:** Workflow Agent  
+**Date:** 2026-03-05  
+**Version:** 1.8

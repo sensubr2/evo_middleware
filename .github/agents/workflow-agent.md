@@ -74,22 +74,24 @@ The evo_middleware repository uses multiple workflow types:
 
 **CRITICAL**: GitHub-hosted runners (ubuntu-latest, windows-latest, macos-latest) are **FORBIDDEN** in all workflows as they incur significant costs.
 
-**REQUIRED**: All workflows MUST use self-hosted runners:
-- **EngIT**: For simple jobs (validation, analysis, placeholder jobs)
-- **group: CICD**: For complex build/test jobs requiring specific dependencies
+**REQUIRED**: All workflows MUST use self-hosted runners with **CICD group as the mandatory standard**:
+- **group: CICD**: **MANDATORY** for ALL jobs (validation, analysis, build, test, placeholder jobs)
+- **group: CICD_HW**: For hardware-specific testing jobs
+- **EngIT**: Legacy option, but **CICD group is preferred and mandatory for new workflows**
 
 **Examples of CORRECT runner configuration:**
 ```yaml
-# Simple jobs - use EngIT
+# Standard jobs - MANDATORY: use CICD group
 jobs:
   validate:
-    runs-on: EngIT
+    runs-on:
+      group: CICD
     steps:
       - uses: actions/checkout@v4
       - name: Validate
         run: python validate.py
 
-# Complex build/test jobs - use CICD group
+# Build/test jobs - MANDATORY: use CICD group
 jobs:
   build:
     runs-on:
@@ -97,12 +99,22 @@ jobs:
     steps:
       - name: Build
         run: make build
+
+# Hardware testing - use CICD_HW group
+jobs:
+  hw_test:
+    runs-on:
+      group: CICD_HW
+    steps:
+      - name: Test on hardware
+        run: ./run_hw_tests.sh
 ```
 
 **NEVER use:**
 - ❌ `runs-on: ubuntu-latest`
 - ❌ `runs-on: windows-latest`
 - ❌ `runs-on: macos-latest`
+- ⚠️ `runs-on: EngIT` (legacy, use `group: CICD` instead for new workflows)
 
 **Enforcement:**
 - The `workflow_cost_monitor.yml` workflow automatically detects and reports GitHub-hosted runner usage
@@ -125,7 +137,8 @@ jobs:
    
    jobs:
      job_name:
-       runs-on: EngIT  # Use self-hosted runner (EngIT or group: CICD)
+       runs-on:
+         group: CICD  # MANDATORY: Use CICD group for all workflows
        steps:
          - uses: actions/checkout@v4
          - name: Clear step description
@@ -163,9 +176,14 @@ jobs:
    ```yaml
    strategy:
      matrix:
-       runner: [EngIT]  # Use self-hosted runners
+       runner_group: [CICD]  # Use CICD group for self-hosted runners
        version: [3.8, 3.9, 3.10]
      fail-fast: false  # Continue other jobs on failure
+   
+   jobs:
+     test:
+       runs-on:
+         group: ${{ matrix.runner_group }}
    ```
 
 4. **Resource Management**
@@ -265,7 +283,8 @@ The repository includes an automated workflow validation system to prevent parsi
    jobs:
      placeholder:
        name: Workflow Placeholder
-       runs-on: EngIT  # Use self-hosted runner
+       runs-on:
+         group: CICD  # MANDATORY: Use CICD group
        steps:
          - name: Placeholder step
            run: echo "Jobs currently disabled"
@@ -344,15 +363,15 @@ check_runner_cost:
 
 **Self-Hosted Runner Options:**
 ```yaml
-# Option 1: Runner group (preferred)
+# Option 1: Runner group (MANDATORY - preferred for all new workflows)
 runs-on:
   group: CICD
 
-# Option 2: Hardware runner group
+# Option 2: Hardware runner group (for hardware-specific testing)
 runs-on:
   group: CICD_HW
 
-# Option 3: Named runner
+# Option 3: Named runner (LEGACY - avoid for new workflows)
 runs-on: EngIT
 ```
 
@@ -392,7 +411,8 @@ on:
 
 jobs:
   validate:
-    runs-on: EngIT  # Use self-hosted runner
+    runs-on:
+      group: CICD  # MANDATORY: Use CICD group
     steps:
       - uses: actions/checkout@v4
       
@@ -428,7 +448,8 @@ on:
 
 jobs:
   analyze:
-    runs-on: EngIT  # Use self-hosted runner
+    runs-on:
+      group: CICD  # MANDATORY: Use CICD group
     steps:
       - uses: actions/checkout@v4
       
@@ -455,7 +476,8 @@ on:
 
 jobs:
   deploy:
-    runs-on: EngIT  # Use self-hosted runner
+    runs-on:
+      group: CICD  # MANDATORY: Use CICD group
     environment: production
     steps:
       - uses: actions/checkout@v4

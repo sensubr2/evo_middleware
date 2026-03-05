@@ -3,20 +3,31 @@
 name: L3_tataplay_hw
 
 on:
+  workflow_call:
+    inputs:
+      pr_number:
+        description: 'The PR number'
+        required: true
+        type: string
+      commit_sha:
+        description: 'The commit SHA of the PR head'
+        required: true
+        type: string
   push:
     branches:
       - master
 
 jobs:
   placeholder:
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     steps:
       - name: Checkout
         uses: actions/checkout@v2
 
       # Validation Job
       - name: Test on HW_PVRHD_Leo
-        run: echo "Running tests on HW_PVRHD_Leo"
+        run: echo "Running tests on HW_PVRHD_Leo for PR ${{ inputs.pr_number || 'N/A' }} with commit ${{ inputs.commit_sha || github.sha }}"
 
       - name: Test Report
         run: echo "Generating test report"
