@@ -39,6 +39,7 @@
 #include "apitype.h"
 #include "apisvm.h"
 #include "api_ffs.h"
+#include "apiipc.h"
 #include "apiofs.h"
 #include "apiprov.h"
 #include "apigui.h"
