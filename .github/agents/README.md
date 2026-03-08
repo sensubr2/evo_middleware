@@ -2,6 +2,8 @@
 
 This directory contains custom GitHub Copilot agent configurations for the evo_middleware repository. These agents provide specialized expertise for different aspects of development and maintenance.
 
+> **📚 For implementation details, improvements, and best practices, see [agents_impl.md](agents_impl.md)**
+
 ## Available Agents
 
 ### 💻 code-writer-agent.md
