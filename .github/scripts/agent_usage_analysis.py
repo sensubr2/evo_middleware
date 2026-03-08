@@ -1133,6 +1133,221 @@ class AgentUsageAnalyzer:
         except Exception as e:
             print(f"Error generating top PRs chart: {e}")
         
+        # 8. Agent-wise Stacked Bar: PRs Created + Tokens Used + Time
+        try:
+            # Collect agent-wise metrics
+            agent_metrics = defaultdict(lambda: {
+                'prs_count': 0,
+                'tokens_used': 0,
+                'total_days': 0.0,
+                'avg_days': 0.0
+            })
+            
+            for pr in results['agent_assisted_prs']:
+                for agent_type in pr['agents_used']:
+                    agent_metrics[agent_type]['prs_count'] += 1
+                    agent_metrics[agent_type]['tokens_used'] += pr.get('tokens_used', 0)
+                    agent_metrics[agent_type]['total_days'] += pr.get('days_to_merge', 0)
+            
+            # Calculate average days to merge per agent
+            for agent_type in agent_metrics:
+                prs_count = agent_metrics[agent_type]['prs_count']
+                if prs_count > 0:
+                    agent_metrics[agent_type]['avg_days'] = agent_metrics[agent_type]['total_days'] / prs_count
+            
+            # Sort by PRs count (descending)
+            sorted_agents = sorted(
+                agent_metrics.items(),
+                key=lambda x: x[1]['prs_count'],
+                reverse=True
+            )
+            
+            if sorted_agents:
+                # Create figure with 3 subplots
+                fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(18, 6))
+                
+                agent_labels = [self.AGENT_FULL_NAMES.get(agent, agent) for agent, _ in sorted_agents]
+                prs_counts = [metrics['prs_count'] for _, metrics in sorted_agents]
+                tokens_list = [metrics['tokens_used'] for _, metrics in sorted_agents]
+                avg_days_list = [metrics['avg_days'] for _, metrics in sorted_agents]
+                
+                colors_map = {
+                    'coding': '#3498db',
+                    'workflow': '#9b59b6',
+                    'review': '#f39c12',
+                    'test': '#2ecc71',
+                    'analyser': '#e74c3c',
+                    'design': '#1abc9c',
+                    'creator': '#34495e',
+                    'build': '#95a5a6'
+                }
+                colors = [colors_map.get(agent, '#7f8c8d') for agent, _ in sorted_agents]
+                
+                # Subplot 1: PRs Created per Agent
+                bars1 = ax1.bar(range(len(agent_labels)), prs_counts, color=colors, alpha=0.8)
+                ax1.set_xticks(range(len(agent_labels)))
+                ax1.set_xticklabels(agent_labels, rotation=45, ha='right')
+                ax1.set_ylabel('Number of PRs', fontsize=12, fontweight='bold')
+                ax1.set_title('PRs Created per Agent', fontsize=13, fontweight='bold', pad=15)
+                ax1.grid(axis='y', alpha=0.3)
+                
+                # Add value labels on bars
+                for bar, count in zip(bars1, prs_counts):
+                    height = bar.get_height()
+                    ax1.text(bar.get_x() + bar.get_width()/2, height,
+                           f'{count}',
+                           ha='center', va='bottom', fontweight='bold', fontsize=10)
+                
+                # Subplot 2: Tokens Used per Agent
+                bars2 = ax2.bar(range(len(agent_labels)), tokens_list, color=colors, alpha=0.8)
+                ax2.set_xticks(range(len(agent_labels)))
+                ax2.set_xticklabels(agent_labels, rotation=45, ha='right')
+                ax2.set_ylabel('Tokens Used (Est.)', fontsize=12, fontweight='bold')
+                ax2.set_title('Tokens Used per Agent', fontsize=13, fontweight='bold', pad=15)
+                ax2.grid(axis='y', alpha=0.3)
+                
+                # Add value labels on bars
+                for bar, tokens in zip(bars2, tokens_list):
+                    height = bar.get_height()
+                    ax2.text(bar.get_x() + bar.get_width()/2, height,
+                           f'{tokens:,}' if tokens > 0 else '0',
+                           ha='center', va='bottom', fontweight='bold', fontsize=9)
+                
+                # Subplot 3: Average Days to Merge per Agent
+                bars3 = ax3.bar(range(len(agent_labels)), avg_days_list, color=colors, alpha=0.8)
+                ax3.set_xticks(range(len(agent_labels)))
+                ax3.set_xticklabels(agent_labels, rotation=45, ha='right')
+                ax3.set_ylabel('Avg Days to Merge', fontsize=12, fontweight='bold')
+                ax3.set_title('Avg Merge Time per Agent', fontsize=13, fontweight='bold', pad=15)
+                ax3.grid(axis='y', alpha=0.3)
+                
+                # Add value labels on bars
+                for bar, days in zip(bars3, avg_days_list):
+                    height = bar.get_height()
+                    ax3.text(bar.get_x() + bar.get_width()/2, height,
+                           f'{days:.1f}d',
+                           ha='center', va='bottom', fontweight='bold', fontsize=9)
+                
+                plt.suptitle(f'Agent-wise Metrics Analysis - {period}', 
+                           fontsize=16, fontweight='bold', y=1.02)
+                plt.tight_layout()
+                
+                filename = f"{self.reports_dir}/agent_wise_metrics_{period}_{timestamp}.png"
+                plt.savefig(filename, dpi=150, bbox_inches='tight')
+                plt.close()
+                generated_graphs.append(filename)
+                print(f"Generated: {filename}")
+                
+        except Exception as e:
+            print(f"Error generating agent-wise metrics chart: {e}")
+        
+        # 9. Agent-wise Stacked Bar: Comprehensive View
+        try:
+            if sorted_agents:
+                fig, ax = plt.subplots(figsize=(12, 8))
+                
+                agent_labels = [self.AGENT_FULL_NAMES.get(agent, agent) for agent, _ in sorted_agents]
+                prs_counts = [metrics['prs_count'] for _, metrics in sorted_agents]
+                
+                # Normalize tokens to a similar scale as PRs for better visualization
+                # Use tokens / 1000 to bring it to a reasonable scale
+                tokens_normalized = [metrics['tokens_used'] / 1000 for _, metrics in sorted_agents]
+                avg_days_list = [metrics['avg_days'] for _, metrics in sorted_agents]
+                
+                x = range(len(agent_labels))
+                width = 0.25
+                
+                # Create bars
+                bars1 = ax.bar([i - width for i in x], prs_counts, width, 
+                             label='PRs Created', color='#3498db', alpha=0.9)
+                bars2 = ax.bar(x, tokens_normalized, width,
+                             label='Tokens Used (K)', color='#e74c3c', alpha=0.9)
+                bars3 = ax.bar([i + width for i in x], avg_days_list, width,
+                             label='Avg Days to Merge', color='#2ecc71', alpha=0.9)
+                
+                # Add value labels
+                for bars, values, is_tokens in [(bars1, prs_counts, False), 
+                                                 (bars2, tokens_normalized, True),
+                                                 (bars3, avg_days_list, False)]:
+                    for bar, val in zip(bars, values):
+                        height = bar.get_height()
+                        if height > 0:
+                            if is_tokens:
+                                label_text = f'{val:.0f}K'
+                            elif val > 10:
+                                label_text = f'{val:.0f}'
+                            else:
+                                label_text = f'{val:.1f}'
+                            ax.text(bar.get_x() + bar.get_width()/2, height,
+                                   label_text,
+                                   ha='center', va='bottom', fontweight='bold', fontsize=8)
+                
+                ax.set_xticks(x)
+                ax.set_xticklabels(agent_labels, rotation=45, ha='right')
+                ax.set_ylabel('Value', fontsize=12, fontweight='bold')
+                ax.set_title(f'Agent-wise Usage: PRs, Tokens (K), and Merge Time - {period}', 
+                           fontsize=14, fontweight='bold', pad=20)
+                ax.legend(loc='upper right', fontsize=10)
+                ax.grid(axis='y', alpha=0.3)
+                
+                plt.tight_layout()
+                filename = f"{self.reports_dir}/agent_usage_stacked_{period}_{timestamp}.png"
+                plt.savefig(filename, dpi=150, bbox_inches='tight')
+                plt.close()
+                generated_graphs.append(filename)
+                print(f"Generated: {filename}")
+                
+        except Exception as e:
+            print(f"Error generating agent usage stacked chart: {e}")
+        
+        # 10. Agent Type Distribution - Improved Pie Chart
+        try:
+            if results['agent_types']:
+                fig, ax = plt.subplots(figsize=(10, 7))
+                
+                # Sort agent types by count
+                sorted_agent_types = sorted(
+                    results['agent_types'].items(),
+                    key=lambda x: x[1],
+                    reverse=True
+                )
+                
+                labels = [self.AGENT_FULL_NAMES.get(agent, agent) for agent, _ in sorted_agent_types]
+                sizes = [count for _, count in sorted_agent_types]
+                
+                colors = ['#3498db', '#9b59b6', '#f39c12', '#2ecc71', '#e74c3c', '#1abc9c', '#34495e', '#95a5a6']
+                
+                # Create pie chart with better styling
+                wedges, texts, autotexts = ax.pie(sizes, labels=labels, colors=colors,
+                                                   autopct='%1.1f%%',
+                                                   startangle=90,
+                                                   pctdistance=0.85,
+                                                   textprops={'fontsize': 11, 'weight': 'bold'})
+                
+                # Enhance text readability
+                for autotext in autotexts:
+                    autotext.set_color('white')
+                    autotext.set_fontsize(10)
+                
+                # Add count labels
+                for i, (label, size) in enumerate(zip(labels, sizes)):
+                    texts[i].set_text(f'{label}\n({size} PRs)')
+                    texts[i].set_fontsize(10)
+                
+                ax.axis('equal')
+                plt.title(f'Agent Type Distribution - {period}', 
+                         fontsize=14, fontweight='bold', pad=20)
+                
+                plt.tight_layout()
+                filename = f"{self.reports_dir}/agent_type_distribution_{period}_{timestamp}.png"
+                plt.savefig(filename, dpi=150, bbox_inches='tight')
+                plt.close()
+                generated_graphs.append(filename)
+                print(f"Generated: {filename}")
+                
+        except Exception as e:
+            print(f"Error generating agent type distribution chart: {e}")
+        
         return generated_graphs
     
     def generate_html_report(self, markdown_report: str, graphs: List[str], period: str, timestamp: str) -> str:
@@ -1176,7 +1391,32 @@ class AgentUsageAnalyzer:
                 html.append(f"<h2>{section_title}</h2>")
                 
                 # Add graphs after specific sections
-                if section_title == "User Metrics":
+                # Add Agent-wise graphs right after Summary Statistics (most impactful)
+                if section_title == "Summary Statistics":
+                    # Add Agent-wise analysis graphs - MOST IMPORTANT
+                    agent_graphs = [g for g in graphs if any(x in g for x in ['agent_wise_metrics', 'agent_usage_stacked', 'agent_type_distribution'])]
+                    if agent_graphs:
+                        html.append("<div class='graph-section'>")
+                        html.append("<div class='graph-title'>🎯 Agent-wise Analysis (Key Metrics)</div>")
+                        # Sort to ensure agent_wise_metrics comes first (most comprehensive)
+                        agent_graphs_sorted = sorted(agent_graphs, key=lambda x: (
+                            0 if 'agent_wise_metrics' in x else 
+                            1 if 'agent_usage_stacked' in x else 
+                            2
+                        ))
+                        for graph_path in agent_graphs_sorted:
+                            if os.path.exists(graph_path):
+                                try:
+                                    with open(graph_path, 'rb') as f:
+                                        img_data = base64.b64encode(f.read()).decode('utf-8')
+                                        graph_name = os.path.basename(graph_path).replace('.png', '').replace('_', ' ').title()
+                                        html.append(f"<h4>{graph_name}</h4>")
+                                        html.append(f"<img src='data:image/png;base64,{img_data}' alt='{graph_name}' style='max-width: 100%;' />")
+                                except Exception as e:
+                                    print(f"Error embedding graph {graph_path}: {e}")
+                        html.append("</div>")
+                
+                elif section_title == "User Metrics":
                     # Add User Metrics graphs
                     user_graphs = [g for g in graphs if any(x in g for x in ['user_tokens', 'user_pr_types', 'user_agent_distribution'])]
                     if user_graphs:

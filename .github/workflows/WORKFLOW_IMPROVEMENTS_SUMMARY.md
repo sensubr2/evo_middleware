@@ -1146,6 +1146,203 @@ jobs:
 
 ---
 
+## Latest Update: Agent-wise Impactful Graphs (2026-03-06)
+
+### Issue: Agent Track Graphs Need More Impactful Visualization
+
+**Problem:** Existing agent usage analysis graphs lacked comprehensive agent-wise metrics visualization. Users needed:
+1. More impactful graphs for agent-wise understanding
+2. Stacked/grouped bar graphs showing:
+   - Agent usage (PRs created)
+   - Tokens used per agent
+   - Time taken per agent (avg days to merge)
+
+**Root Cause:** Previous implementation focused on user-centric metrics and overall distribution. Agent-wise metrics were scattered across different sections without comprehensive visualization.
+
+**GitHub Actions Run:** [#22750906295](https://github.com/synamedia-evo-sw/evo_middleware/actions/runs/22750906295)
+
+### Changes Applied
+
+#### New Agent-wise Visualizations (3 Charts)
+
+**File:** `.github/scripts/agent_usage_analysis.py`
+
+**1. Agent-wise Metrics (Triple Subplot Chart)** - `agent_wise_metrics_*.png`
+- **Size:** 18x6 inches (wide format for detailed comparison)
+- **Layout:** 3 subplots side-by-side
+  - Subplot 1: PRs Created per Agent (vertical bar)
+  - Subplot 2: Tokens Used per Agent (vertical bar)  
+  - Subplot 3: Avg Days to Merge per Agent (vertical bar)
+- **Features:**
+  - Color-coded by agent type (coding=blue, workflow=purple, test=green, etc.)
+  - Value labels on each bar for easy reading
+  - Consistent styling across all subplots
+  - Grid lines for better value estimation
+- **Purpose:** Comprehensive side-by-side comparison of all agent metrics
+
+**2. Agent Usage Stacked Bar Chart** - `agent_usage_stacked_*.png`
+- **Size:** 12x8 inches
+- **Layout:** Grouped bar chart with 3 metric groups per agent
+- **Metrics:**
+  - PRs Created (blue bars)
+  - Tokens Used in Thousands (red bars) - normalized to K scale
+  - Avg Days to Merge (green bars)
+- **Features:**
+  - Three bars per agent for direct comparison
+  - Value labels on each bar (formatted: K for tokens, decimals for days)
+  - Legend for metric identification
+  - Rotated agent labels (45°) for readability
+- **Purpose:** Single comprehensive view showing all agent metrics together
+
+**3. Enhanced Agent Type Distribution** - `agent_type_distribution_*.png`
+- **Size:** 10x7 inches
+- **Layout:** Enhanced pie chart
+- **Features:**
+  - Shows both percentage and absolute PR count
+  - Sorted by usage (descending)
+  - Better label positioning and styling
+  - Color-coded matching agent types
+  - White percentage text for visibility
+- **Purpose:** Quick overview of agent usage distribution
+
+#### Implementation Details
+
+**Agent Metrics Calculation:**
+```python
+agent_metrics = {
+    'prs_count': 0,          # Total PRs using this agent
+    'tokens_used': 0,        # Sum of tokens across all PRs
+    'total_days': 0.0,       # Sum of days to merge
+    'avg_days': 0.0          # Average days to merge (total_days / prs_count)
+}
+```
+
+**Sorting Strategy:**
+- Primary: By PRs count (descending) - most impactful agents first
+- Ensures most-used agents appear first in visualizations
+
+**Color Mapping:**
+```python
+{
+    'coding': '#3498db',     # Blue
+    'workflow': '#9b59b6',   # Purple
+    'review': '#f39c12',     # Orange
+    'test': '#2ecc71',       # Green
+    'analyser': '#e74c3c',   # Red
+    'design': '#1abc9c',     # Teal
+    'creator': '#34495e',    # Dark gray
+    'build': '#95a5a6'       # Gray
+}
+```
+
+#### HTML Report Integration
+
+**Position:** Right after "Summary Statistics" section (most prominent)
+**Section Title:** "🎯 Agent-wise Analysis (Key Metrics)"
+**Display:** Full width (100%) for maximum visibility
+**Graph Order:**
+1. Agent-wise Metrics (triple chart) - Most comprehensive, shown first
+2. Agent Usage Stacked - Alternative view
+3. Agent Type Distribution - Quick overview
+
+**Implementation:**
+```python
+if section_title == "Summary Statistics":
+    agent_graphs = [g for g in graphs if any(x in g for x in 
+        ['agent_wise_metrics', 'agent_usage_stacked', 'agent_type_distribution'])]
+    # Sort to ensure priority ordering
+    agent_graphs_sorted = sorted(agent_graphs, key=lambda x: (
+        0 if 'agent_wise_metrics' in x else 
+        1 if 'agent_usage_stacked' in x else 2
+    ))
+```
+
+### Benefits
+
+**1. Agent-wise Understanding:**
+- Clear visibility into which agents are most used
+- Easy comparison of agent effectiveness
+- Tokens-to-PRs ratio analysis
+- Merge time performance by agent
+
+**2. Resource Planning:**
+- Identify high-token agents for cost management
+- See which agents add most value (PRs vs time)
+- Track agent adoption trends
+
+**3. Performance Analysis:**
+- Compare merge times across agent types
+- Identify bottlenecks (high time, low PRs)
+- Optimize agent selection strategies
+
+**4. Stakeholder Communication:**
+- Executive-friendly visualizations
+- Single-glance understanding
+- Professional presentation quality
+
+### Testing
+
+**Syntax Validation:**
+```bash
+✓ Python syntax check passed
+✓ Metrics calculation logic validated
+✓ Test data processing successful
+```
+
+**Test Results:**
+```
+Agent-wise Metrics:
+====================================================================
+Agent           PRs        Tokens          Avg Days       
+====================================================================
+coding          2          8,000           2.00           
+workflow        2          13,000          3.25           
+test            1          8,000           4.00           
+review          1          2,000           1.00           
+====================================================================
+```
+
+### Best Practices / Standards
+
+**1. Chart Design Principles:**
+- Use consistent color schemes across all visualizations
+- Always include value labels on bars
+- Sort data by impact (descending PR count)
+- Use appropriate chart types for metrics
+
+**2. Agent Metrics Priority:**
+- PRs Created: Most important - shows usage volume
+- Tokens Used: Cost indicator - resource consumption  
+- Avg Days to Merge: Efficiency indicator - time impact
+
+**3. HTML Integration:**
+- Place most important graphs first (after summary)
+- Use emoji icons (🎯) for visual emphasis
+- Full-width display for complex charts
+- Consistent styling with existing reports
+
+**4. Scalability:**
+- Handles any number of agents dynamically
+- Automatic color assignment for new agent types
+- Responsive layouts for different screen sizes
+
+### Related Files
+
+- `.github/scripts/agent_usage_analysis.py` - Chart generation logic
+- `.github/workflows/agent_usage_tracking.yml` - Workflow that generates reports
+- `.github/workflows/WORKFLOW_IMPROVEMENTS_SUMMARY.md` - This documentation
+
+### Future Enhancements
+
+**Potential Additions:**
+1. Time-series tracking (agent usage over weeks/months)
+2. Agent combination effectiveness analysis
+3. Cost per PR metric (tokens per PR by agent)
+4. Interactive HTML charts with drill-down
+5. Agent performance benchmarking
+
+---
+
 **Prepared by:** Workflow Agent  
-**Date:** 2026-03-05  
-**Version:** 1.8
+**Date:** 2026-03-06  
+**Version:** 1.9
