@@ -28,8 +28,6 @@ jobs:
       matrix:
         include:
           - { name: HW_PVRHD_Leo, runner_group: CICD_HW, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2, extra_params: "MAGIC_KEY_LANG_CHANGE=off JEPG_FTST_4=on MULTI_LANG=on NDS_MEM_MAP=YES MHSI=on NDS_BLD_DEP=ON MAKE=/usr/bin/make SSL=on SOFTWARE_VERSION=Leo0212 EXT2=on WARM_REBOOT=off WEBKIT=on NONTS=on DISABLE_JAILING_ONOFF=OFF PROCESS_LINK=ON QT_EXTRACT=off OVERLAY=on" }
-          - { name: HW_ZapHDHEVC_IVY, runner_group: CICD_HW, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tszskm4, extra_params: "SOFTWARE_VERSION=E.0.3.001_CR850_HEVC_off PROCESS_LINK=ON HEVC=on" }
-          - { name: HW_ZapHD_Nova, runner_group: CICD_HW, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tszths3 , extra_params: "DVRLITE=off MAKE=/usr/bin/make SOFTWARE_VERSION=D.0.3.001_CR850" }
           
     steps:
       - name: Prepare Project
@@ -92,12 +90,6 @@ jobs:
             HW_ZapHDHEVC_Phoenix3)
               TP_BASE="TSKY_SKYWORTH_MSTAR_MIPS4K_LNUX_03"
               ;;
-            HW_ZapHD_Nova)
-              TP_BASE="TSKY_TECHNICOLOR_STM_ST40_LNUX_02"
-              ;;
-            HW_ZapHDHEVC_IVY)
-              TP_BASE="TSKY_SKYWORTH_MSTAR_MIPS4K_LNUX_04"
-              ;;
             *)
               echo "❌ Unknown hardware target: [$name]"
               exit 1
@@ -150,105 +142,6 @@ jobs:
                 chmod 644 /home/${{ matrix.name }}/DroidStreamFile.xml
                 mkdir -p "${{ matrix.name }}"/"$BUILD_ID"
                 cp /home/${{ matrix.name }}/DroidStreamFile.xml "${{ matrix.name }}"/$BUILD_ID/
-                ;;
-            
-            ###############################################################
-            #  HW_ZapHD_Nova (PI: 10.1.151.61, user=Pi)
-            ###############################################################
-            HW_ZapHD_Nova)
-                PI_IP="10.1.151.61"
-                PI_USER="Pi"
-                PI_DEST="/home/Pi/Nova"
-                echo "[INFO] Checking PI reachability..."
-                ping -c 2 "$PI_IP"
-                echo "[INFO] Validating SSH access and cleaning PI_DEST"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" ssh -o StrictHostKeyChecking=no "${PI_USER}@${PI_IP}"
-                
-                echo "[INFO] Removing contents of ${PI_DEST}"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" ssh -o StrictHostKeyChecking=no "${PI_USER}@${PI_IP}" "rm -rf ${PI_DEST}/*"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" ssh -o StrictHostKeyChecking=no "${PI_USER}@${PI_IP}" "rm -f ${PI_DEST}/../full_console_log.txt"
- 
-                echo "[INFO] rsync image to PI"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" rsync -avz "$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" "${PI_USER}@${PI_IP}:${PI_DEST}/"
-                
-                echo "[INFO] Untarring on PI"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" ssh "${PI_USER}@${PI_IP}" "tar -xvf ${PI_DEST}/${{ matrix.name }}.tar.gz -C ${PI_DEST}"
-
-                echo "[INFO] Remove Tar file"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" ssh -o StrictHostKeyChecking=no "${PI_USER}@${PI_IP}" "rm -rf ${PI_DEST}/${{ matrix.name }}.tar.gz"
-
-                echo "[INFO] Reboot STB before mounting NDS"
-                if ! $SCRIPT_DIR/power_off.sh "${PI_IP}" "${PI_USER}"; then
-                    echo "[ERROR] power_off.sh script failed. Exiting..."
-                    exit 1
-                fi
-                
-                sleep 20
-                echo "[INFO] Mount NDS on PI"
-                $SCRIPT_DIR/Pi.sh "$PI_IP" "$PI_USER" "$PI_DEST" /mnt/usb
-                
-                sleep 15 
-                echo "[INFO] Run DROID on STB"
-                $SCRIPT_DIR/Run_STB.sh "$PI_IP" "$PI_USER"
-                
-                echo "[INFO] Extract DroidStreamFile.xml from logs"
-                $SCRIPT_DIR/extract_testsummary.sh full_console_log.txt DroidStreamFile.xml
-                
-                mkdir -p "${{ matrix.name }}"/"$BUILD_ID"
-                cp DroidStreamFile.xml "${{ matrix.name }}"/"$BUILD_ID"/
-                
-                echo "[INFO] ${{ matrix.name }} completed successfully"
-                ;;
-
-            ###############################################################
-            #  HW_ZapHDHEVC_IVY (PI: 10.1.151.150, user=pi)
-            ###############################################################
-            HW_ZapHDHEVC_IVY)
-                PI_IP="10.1.151.150"
-                PI_USER="pi"
-                PI_DEST="/home/pi/IVY"
-
-                echo "[INFO] Checking PI reachability..."
-                ping -c 2 "$PI_IP"
-                
-                echo "[INFO] Validating SSH access and cleaning PI_DEST"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" ssh -o StrictHostKeyChecking=no "${PI_USER}@${PI_IP}"
-                
-                echo "[INFO] Removing contents of ${PI_DEST}"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" ssh -o StrictHostKeyChecking=no "${PI_USER}@${PI_IP}" "rm -rf ${PI_DEST}/*"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" ssh -o StrictHostKeyChecking=no "${PI_USER}@${PI_IP}" "rm -f ${PI_DEST}/../full_console_log.txt"
-                
-                echo "[INFO] rsync image to PI"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" rsync -avz "$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}/$BUILD_ID/${{ matrix.name }}.tar.gz" "${PI_USER}@${PI_IP}:${PI_DEST}/"
-                
-                echo "[INFO] Untarring on PI"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" ssh "${PI_USER}@${PI_IP}" "tar -xvf ${PI_DEST}/${{ matrix.name }}.tar.gz -C ${PI_DEST}"
-
-                echo "[INFO] Remove Tar file"
-                sshpass -p "${{ secrets.PI_PASSWORD }}" ssh -o StrictHostKeyChecking=no "${PI_USER}@${PI_IP}" "rm -rf ${PI_DEST}/${{ matrix.name }}.tar.gz"
-
-                echo "[INFO] Reboot STB before mounting NDS"
-                if ! $SCRIPT_DIR/power_off.sh "${PI_IP}" "${PI_USER}"; then
-                    echo "[ERROR] power_off.sh script failed. Exiting..."
-                    exit 1
-                fi
-
-                sleep 20
-                echo "[INFO] Mount NDS on PI"
-                $SCRIPT_DIR/Pi.sh "$PI_IP" "$PI_USER" "$PI_DEST" /mnt/usb
-
-                sleep 15
-                echo "[INFO] Run DROID on STB"
-                $SCRIPT_DIR/Run_STB.sh "$PI_IP" "$PI_USER"
-                
-                echo "[INFO] Extract DroidStreamFile.xml from logs"
-                $SCRIPT_DIR/extract_testsummary.sh full_console_log.txt DroidStreamFile.xml
-
-                echo "[INFO] Copying DroidStreamFile.xml"
-                mkdir -p "${{ matrix.name }}"/"$BUILD_ID"
-                cp DroidStreamFile.xml "${{ matrix.name }}"/"$BUILD_ID"/
-                
-                echo "[INFO] ${{ matrix.name }} completed successfully"
                 ;;
 
             ###############################################################
@@ -439,12 +332,6 @@ jobs:
                 ;;
               HW_ZapHDHEVC_Phoenix3)
                 TP_BASE="TSKY_SKYWORTH_MSTAR_MIPS4K_LNUX_03"
-                ;;
-              HW_ZapHD_Nova)
-                TP_BASE="TSKY_TECHNICOLOR_STM_ST40_LNUX_02"
-                ;;
-              HW_ZapHDHEVC_IVY)
-                TP_BASE="TSKY_SKYWORTH_MSTAR_MIPS4K_LNUX_04"
                 ;;
               *)
                 TP_BASE=""
