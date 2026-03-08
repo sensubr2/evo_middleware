@@ -846,56 +846,156 @@ For each workflow document: Purpose, Triggers, Jobs, Artifacts, Secrets, Notific
 
 ### Documentation Consolidation Rule
 
-**IMPORTANT**: When creating or updating workflow documentation:
+**IMPORTANT**: When creating or updating workflow/agent documentation:
 
-1. **Use Existing Implementation Files First**: Check for existing `*_imp.md` or `*_IMPROVEMENTS*.md` files
-   - Example: `WORKFLOW_IMPROVEMENTS_SUMMARY.md` for general workflow fixes and improvements
-   - Example: `PR_Workflow_imp.md` for all PR workflow improvements
-   - Example: `AGENT_RELEASE_TAG_IMPROVEMENTS.md` for release workflow changes
-   - **Always append to existing files rather than creating new ones**
+#### 1. **Identify the Correct Area for Documentation**
 
-2. **Append New Changes with Date Header**: Always ADD new implementation details to the existing file
-   - Add "Latest Update: [Feature/Fix] (YYYY-MM-DD)" section at the end
-   - Include concise summary of changes
-   - Preserve historical context for future reference
-   - Keep a chronological record of improvements
+Before making changes, determine which area your changes belong to:
 
-3. **Do NOT Create New Documentation Files**: Avoid creating separate documentation files like:
-   - ❌ `PYTHON_VERSION_FIX.md` - Should append to `WORKFLOW_IMPROVEMENTS_SUMMARY.md`
-   - ❌ `FEATURE_FIX_SUMMARY.md`
-   - ❌ `FEATURE_DECISION_TREE.md`
-   - ❌ `FEATURE_BEFORE_AFTER.md`
-   - ✅ Instead: Consolidate into existing `*_imp.md` or `*_IMPROVEMENTS*.md` files
+**Area Categories:**
+- **Workflows** → `.github/workflows/workflows_impl.md` or specific workflow impl files
+- **Agents** → `.github/agents/agents_impl.md` or specific agent impl files
+- **Scripts** → `.github/scripts/scripts_impl.md`
 
-4. **Structure for Updates in Existing Files**:
-   ```markdown
-   ---
-   
-   ## Latest Update: [Feature/Fix] (YYYY-MM-DD)
-   
-   ### Issue: [Brief description]
-   
-   **Problem:** [What failed or needed improvement]
-   
-   **Root Cause:** [Why it happened]
-   
-   ### Changes Applied
-   - [Change 1 with brief explanation]
-   - [Change 2 with brief explanation]
-   
-   ### Best Practices / Standards
-   [Key takeaways and recommendations]
-   
-   ---
-   ```
+**Key Principle:** Always upgrade the existing impl.md file for the area you're working in.
 
-5. **Benefits**:
-   - Single source of truth for workflow improvements
-   - Complete history in one place
-   - Easier to maintain and search
-   - Reduces documentation sprawl
-   - Clear chronological evolution
-   - Neat, to-the-point documentation
+#### 2. **Use Existing Implementation Files First**
+
+Check for existing `*_impl.md` or `*_IMPROVEMENTS*.md` files in the appropriate area:
+
+**Workflow Area Examples:**
+- `WORKFLOW_IMPROVEMENTS_SUMMARY.md` - General workflow fixes and improvements
+- `PR_Workflow_imp.md` - PR workflow improvements
+- `AGENT_RELEASE_TAG_IMPROVEMENTS.md` - Release workflow changes
+- `TEST_ENABLEMENT_MATRIX_IMPROVEMENTS.md` - Test enablement changes
+- `workflows_impl.md` - General workflow implementations
+
+**Agent Area Examples:**
+- `agents_impl.md` - General agent implementations and consolidated history
+- `code_designer_agent_implementation.md` - Specific to Code Designer Agent (extensive)
+- Individual agent files may have their own impl files if they contain extensive implementation details
+
+**Script Area Examples:**
+- `scripts_impl.md` - Script implementations and utilities
+
+**Rule:** Always append to existing files rather than creating new ones, unless creating a new area-specific impl file (see rule #4).
+
+#### 3. **Append New Changes with Date Header**
+
+Always ADD new implementation details to the existing file:
+- Add "Latest Update: [Feature/Fix] (YYYY-MM-DD)" section at the end
+- Include concise summary of changes
+- Preserve historical context for future reference
+- Keep a chronological record of improvements
+
+#### 4. **When to Create New Area-Specific impl.md Files**
+
+Create a NEW impl.md file **ONLY** when:
+
+**Scenario A: New Agent with Extensive Implementation**
+- A specific agent has extensive implementation history (500+ lines)
+- The implementation is complex enough to warrant its own file
+- Example: `code_designer_agent_implementation.md` (961 lines)
+- **Naming:** `<agent-name>_implementation.md` in `.github/agents/`
+- Still maintain a summary reference in `agents_impl.md`
+
+**Scenario B: New Workflow Category**
+- A new workflow category requires its own tracking
+- The workflow has significant implementation details that don't fit existing categories
+- Example: If creating a new security scanning workflow category
+- **Naming:** `<category>_impl.md` or `<category>_IMPROVEMENTS.md` in `.github/workflows/`
+- Still maintain a summary reference in `workflows_impl.md`
+
+**Scenario C: New Main Area**
+- Creating a completely new main area (like a new `.github/monitoring/` directory)
+- **Naming:** `<area>_impl.md` in the new directory
+- Document the new area in the main README
+
+**DO NOT create new files for:**
+- ❌ Minor fixes or improvements → Append to existing impl file
+- ❌ Single feature additions → Append to existing impl file
+- ❌ Bug fixes → Append to existing impl file
+- ❌ Temporary documentation → Append to existing impl file
+
+#### 5. **Structure for Updates in Existing Files**
+
+```markdown
+---
+
+## Latest Update: [Feature/Fix] (YYYY-MM-DD)
+
+### Issue: [Brief description]
+
+**Problem:** [What failed or needed improvement]
+
+**Root Cause:** [Why it happened]
+
+### Changes Applied
+- [Change 1 with brief explanation]
+- [Change 2 with brief explanation]
+
+### Best Practices / Standards
+[Key takeaways and recommendations]
+
+---
+```
+
+#### 6. **Examples of Correct Usage**
+
+**Example 1: Workflow Change**
+```
+Task: Fix Python version in L3 workflows
+Action: Append to `.github/workflows/WORKFLOW_IMPROVEMENTS_SUMMARY.md`
+✅ CORRECT: Add section "Latest Update: Python Version Fix (2026-03-08)"
+```
+
+**Example 2: Agent Enhancement**
+```
+Task: Update code-writer-agent with new capabilities
+Action: Append to `.github/agents/agents_impl.md`
+✅ CORRECT: Add section under "Code Writer Agent" or at end with date header
+```
+
+**Example 3: New Agent with Extensive Implementation**
+```
+Task: Create new "database-agent" with 800 lines of implementation history
+Action: Create `.github/agents/database_agent_implementation.md`
+✅ CORRECT: New file warranted + Add summary in `agents_impl.md` with reference
+```
+
+**Example 4: Script Update**
+```
+Task: Improve report generation script
+Action: Append to `.github/scripts/scripts_impl.md`
+✅ CORRECT: Add section "Latest Update: Report Script Enhancement (2026-03-08)"
+```
+
+#### 7. **Area-Specific Rules**
+
+**For Workflow Changes:**
+- Always update `workflows_impl.md` or appropriate workflow-specific impl file
+- If creating a new workflow type (e.g., security, deployment), consider if it needs its own impl file
+- Threshold: Create new file if >500 lines of implementation detail specific to that workflow type
+
+**For Agent Changes:**
+- Always update `agents_impl.md` for general agent changes
+- If a specific agent has extensive implementation (>500 lines), create `<agent>_implementation.md`
+- Keep a reference/summary in `agents_impl.md` pointing to the detailed file
+
+**For Script Changes:**
+- Always update `scripts_impl.md`
+- Scripts rarely need separate impl files unless they're complex systems (>500 lines of documentation)
+
+#### 8. **Benefits of This Approach**
+
+- ✅ Single source of truth per area
+- ✅ Complete history in appropriate location
+- ✅ Easier to maintain and search
+- ✅ Reduces documentation sprawl
+- ✅ Clear area boundaries (workflows vs agents vs scripts)
+- ✅ Flexibility for extensive implementations
+- ✅ Chronological evolution tracking
+- ✅ Neat, to-the-point documentation
 
 ## Best Practices
 
