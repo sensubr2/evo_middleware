@@ -72,53 +72,22 @@ The evo_middleware repository uses multiple workflow types:
 
 ## ⚠️ MANDATORY RULE: Self-Hosted Runners Only
 
-**CRITICAL**: GitHub-hosted runners (ubuntu-latest, windows-latest, macos-latest) are **FORBIDDEN** in all workflows as they incur significant costs.
+**CRITICAL**: GitHub-hosted runners (ubuntu-latest, windows-latest, macos-latest) are **FORBIDDEN** - they incur significant costs.
 
-**REQUIRED**: All workflows MUST use self-hosted runners with **CICD group as the mandatory standard**:
-- **group: CICD**: **MANDATORY** for ALL jobs (validation, analysis, build, test, placeholder jobs)
-- **group: CICD_HW**: For hardware-specific testing jobs
-- **EngIT**: Legacy option, but **CICD group is preferred and mandatory for new workflows**
+**REQUIRED Runner Configuration:**
+- **group: CICD**: Mandatory for ALL jobs (validation, analysis, build, test, placeholder)
+- **group: CICD_HW**: Hardware-specific testing only
+- **EngIT**: Legacy (avoid for new workflows)
 
-**Examples of CORRECT runner configuration:**
 ```yaml
-# Standard jobs - MANDATORY: use CICD group
-jobs:
-  validate:
-    runs-on:
-      group: CICD
-    steps:
-      - uses: actions/checkout@v4
-      - name: Validate
-        run: python validate.py
-
-# Build/test jobs - MANDATORY: use CICD group
-jobs:
-  build:
-    runs-on:
-      group: CICD
-    steps:
-      - name: Build
-        run: make build
-
-# Hardware testing - use CICD_HW group
-jobs:
-  hw_test:
-    runs-on:
-      group: CICD_HW
-    steps:
-      - name: Test on hardware
-        run: ./run_hw_tests.sh
+runs-on:
+  group: CICD  # Standard for all jobs
+# OR
+runs-on:
+  group: CICD_HW  # Hardware testing only
 ```
 
-**NEVER use:**
-- ❌ `runs-on: ubuntu-latest`
-- ❌ `runs-on: windows-latest`
-- ❌ `runs-on: macos-latest`
-- ⚠️ `runs-on: EngIT` (legacy, use `group: CICD` instead for new workflows)
-
-**Enforcement:**
-- The `workflow_cost_monitor.yml` workflow automatically detects and reports GitHub-hosted runner usage
-- All PRs with GitHub-hosted runners will be flagged and must be fixed before merge
+**Enforcement:** `workflow_cost_monitor.yml` detects and blocks GitHub-hosted runners in PRs.
 
 ### 1. Workflow Design and Creation
 
@@ -258,145 +227,37 @@ jobs:
 
 ### 7. Workflow YAML Validation
 
-**Automated Validation System:**
+**Validation System:** `.github/scripts/validate_workflows.py` + `.github/workflows/workflow_yaml_validation.yml`
 
-The repository includes an automated workflow validation system to prevent parsing errors and ensure workflow quality:
+**Features:**
+- Validates YAML syntax, required fields (name/on/jobs), job structure
+- Runs on PR changes, integrates with `pr_checks.yml`
+- Detects empty jobs, invalid syntax, missing fields
 
-**Validation Script:** `.github/scripts/validate_workflows.py`
-- Validates YAML syntax for all workflow files
-- Checks for required fields (name, on/triggers, jobs)
-- Ensures at least one job is defined (prevents empty jobs section)
-- Validates job structure and trigger configuration
-- Reports warnings for potential issues
+**Common Fixes:**
+1. **Empty jobs**: Add placeholder job with `group: CICD`
+2. **Invalid syntax**: Use YAML linter: `python3 -c "import yaml; yaml.safe_load(open('file.yml'))"`
+3. **Missing fields**: Ensure name, on, and jobs present
 
-**Validation Workflow:** `.github/workflows/workflow_yaml_validation.yml`
-- Automatically runs on PR changes to workflow files
-- Integrated into `pr_checks.yml` for all PRs
-- Runs on push to main/develop branches
-- Can be triggered manually via workflow_dispatch
+**Usage:** `python3 .github/scripts/validate_workflows.py [--pattern "L4*.yml"] [--file path.yml]`
 
-**Common Issues Detected:**
-1. **Empty Jobs Section**: All jobs commented out but `jobs:` key present
-   - **Solution**: Add a placeholder job or remove workflow file
-   - **Example Fix**:
-   ```yaml
-   jobs:
-     placeholder:
-       name: Workflow Placeholder
-       runs-on:
-         group: CICD  # MANDATORY: Use CICD group
-       steps:
-         - name: Placeholder step
-           run: echo "Jobs currently disabled"
-   ```
+### 8. Runner Cost Monitoring
 
-2. **Invalid YAML Syntax**: Indentation errors, invalid characters
-   - **Solution**: Use YAML linter or validator before committing
-   - Test locally: `python3 -c "import yaml; yaml.safe_load(open('file.yml'))"`
+**Purpose:** Prevent costs by enforcing self-hosted runners (Reference: PR #1507, RUNNER_COST_MONITORING.md)
 
-3. **Missing Required Fields**: Missing name, on, or jobs sections
-   - **Solution**: Ensure all three required fields are present
+**Three-Layer System:**
+1. **PR-Time**: Blocks PRs with GitHub-hosted runners (`pull_request_workflow.yml`)
+2. **Daily**: Monitors production (`agent_release_tag_report.yml`)
+3. **Weekly**: Trend analysis (`workflow_cost_monitor.yml`, Monday 9 AM IST)
 
-**Usage:**
-
-```bash
-# Validate all workflow files
-python3 .github/scripts/validate_workflows.py
-
-# Validate specific pattern (e.g., L4 workflows)
-python3 .github/scripts/validate_workflows.py --pattern "L4*.yml"
-
-# Validate single file
-python3 .github/scripts/validate_workflows.py --file .github/workflows/my_workflow.yml
-```
-
-**Best Practices:**
-- Always validate workflow changes locally before pushing
-- Fix validation errors immediately - they will block PR merges
-- Use placeholder jobs for temporarily disabled workflows
-- Document why workflows are disabled in comments
-- Remove disabled workflows if no longer needed
-
-**Integration Points:**
-- `pr_checks.yml`: Runs validation for all PRs
-- `workflow_yaml_validation.yml`: Standalone validation workflow
-- CI/CD pipeline: Blocks merges on validation failures
-
-### 8. GitHub Actions Runner Cost Monitoring
-
-**Purpose:** Prevent unexpected costs by ensuring all workflows use self-hosted runners instead of GitHub-hosted runners (ubuntu-latest, macos-latest, windows-latest).
-
-**Reference:** PR #1507, RUNNER_COST_MONITORING.md
-
-**Three-Layer Monitoring:**
-
-1. **PR-Time Checks** - Blocks cost-incurring changes before merge
-   - Integrated in `pull_request_workflow.yml`
-   - Runs on every PR
-   - **Fails PR if GitHub-hosted runners detected**
-
-2. **Daily Monitoring** - Alerts on production workflow costs
-   - Integrated in `agent_release_tag_report.yml`
-   - Runs after daily report generation
-   - **Fails workflow if cost issues found**
-
-3. **Weekly Analysis** - Comprehensive cost reporting
-   - Standalone `workflow_cost_monitor.yml`
-   - Runs Monday 9:00 AM IST
-   - Provides trend analysis
-
-**Reusable Workflow:** `.github/workflows/check_runner_cost.yml`
-
-**Usage in any workflow:**
+**Reusable Check:** `.github/workflows/check_runner_cost.yml`
 ```yaml
 check_runner_cost:
-  name: Check Runner Cost
   uses: ./.github/workflows/check_runner_cost.yml
   secrets: inherit
 ```
 
-**Detection Logic:**
-- Scans all workflows for GitHub-hosted runner patterns
-- Excludes false positives (comments, echo statements)
-- Reports affected workflows with line numbers
-- **Fails with exit code 1 if any GitHub-hosted runners found**
-
-**Self-Hosted Runner Options:**
-```yaml
-# Option 1: Runner group (MANDATORY - preferred for all new workflows)
-runs-on:
-  group: CICD
-
-# Option 2: Hardware runner group (for hardware-specific testing)
-runs-on:
-  group: CICD_HW
-
-# Option 3: Named runner (LEGACY - avoid for new workflows)
-runs-on: EngIT
-```
-
-**Cost Check Behavior:**
-- ✅ **Success:** All self-hosted → Monthly cost $0 → Job passes
-- ❌ **Failure:** GitHub-hosted found → Incurs cost → **Job fails, workflow fails**
-
-**Report Contents:**
-- Runner usage analysis (workflows using GitHub-hosted)
-- Runner type distribution (self-hosted vs GitHub-hosted counts)
-- Self-hosted runner group breakdown (CICD, CICD_HW, EngIT)
-- Cost impact (current status, estimated monthly cost)
-- Artifact: `runner-cost-report-<run_id>.md` (90-day retention)
-
-**Best Practices:**
-- Always use self-hosted runners in new workflows
-- Add cost check to critical workflows (PR, daily, release)
-- Fix cost issues immediately when detected
-- Document legitimate exceptions (if any)
-- Review weekly cost reports for trends
-
-**Related Files:**
-- `.github/workflows/check_runner_cost.yml` - Reusable cost check workflow
-- `.github/workflows/RUNNER_COST_MONITORING.md` - Complete documentation
-- `.github/workflows/workflow_cost_monitor.yml` - Weekly monitoring
+**Behavior:** Fails if GitHub-hosted runners detected. Generates report artifact (90-day retention).
 
 ## Workflow Patterns
 
@@ -404,7 +265,6 @@ runs-on: EngIT
 
 ```yaml
 name: PR Checks
-
 on:
   pull_request:
     branches: [main, develop]
@@ -412,22 +272,17 @@ on:
 jobs:
   validate:
     runs-on:
-      group: CICD  # MANDATORY: Use CICD group
+      group: CICD
     steps:
       - uses: actions/checkout@v4
-      
       - name: Setup
         run: ./setup.sh
-      
       - name: Lint
         run: make lint
-      
       - name: Build
         run: make build
-      
       - name: Test
         run: make test
-      
       - name: Upload Results
         if: always()
         uses: actions/upload-artifact@v3
@@ -440,7 +295,6 @@ jobs:
 
 ```yaml
 name: Daily Analysis
-
 on:
   schedule:
     - cron: '0 6 * * *'  # Daily at 6 AM UTC
@@ -449,13 +303,11 @@ on:
 jobs:
   analyze:
     runs-on:
-      group: CICD  # MANDATORY: Use CICD group
+      group: CICD
     steps:
       - uses: actions/checkout@v4
-      
       - name: Run Analysis
         run: python3 scripts/analyze.py
-      
       - name: Upload Report
         uses: actions/upload-artifact@v3
         with:
@@ -468,7 +320,6 @@ jobs:
 
 ```yaml
 name: Deploy
-
 on:
   push:
     branches: [main]
@@ -477,17 +328,14 @@ on:
 jobs:
   deploy:
     runs-on:
-      group: CICD  # MANDATORY: Use CICD group
+      group: CICD
     environment: production
     steps:
       - uses: actions/checkout@v4
-      
       - name: Build
         run: make build
-      
       - name: Test
         run: make test
-      
       - name: Deploy
         if: startsWith(github.ref, 'refs/tags/')
         run: ./deploy.sh
@@ -511,31 +359,29 @@ Identify slow workflows, analyze time, implement caching, parallelize, optimize 
 
 ### 5. L3 Failure Analysis with Visualizations
 
-**Chart Types:**
+**Chart Generation & Reporting:**
+
+**Chart Types & Order** (PR #1299):
 1. **Test Failure Ranking**: Horizontal stacked bar, top N failing tests by project
-2. **Target-wise Failure Type**: Horizontal stacked bar, categories: New (purple), Continuous (red ≥3 consecutive or ≥80%), Intermittent (yellow)
-3. **Failure Type by Project**: Vertical stacked bar, same color scheme
-4. **Project Summary**: Vertical stacked bar, Pass (green) / Fail (red), numeric labels only
-5. **Target Summary**: Vertical stacked bar per project (Airtel, Bein, Tataplay, etc.)
+2. **Target-wise Failure Type**: Horizontal stacked bar
+3. **Failure Type by Project**: Vertical stacked bar
+4. **Project Summary**: Vertical stacked bar, Pass (green) / Fail (red)
+5. **Target Summary**: Vertical stacked per project
+6. **Target Line Chart**: Multi-line trends over time
 
-**Chart Order (PR #1299)**: 1→2→3→4→5 for optimal info flow
+**Failure Classification:**
+- **New** (Purple #9b59b6): First occurrence in period - High priority
+- **Continuous** (Red #dc3545): ≥3 consecutive failures OR ≥80% failure rate - Critical
+- **Intermittent** (Yellow #ffc107): All other failures - Medium priority
 
-**HTML Report Generation:**
-- Script: `.github/scripts/parse_agent_reports.py`
-- Converts markdown to HTML, embeds PNG charts as base64
-- Process: `analyze_l3_workflow_failures.py` → `parse_agent_reports.py` → `send_email_report.py`
-- Config: PNG base64 encoding, 7-30 day retention
+**Three-Stage Pipeline:**
+1. `analyze_l3_workflow_failures.py` - Analyzes data, generates markdown + PNG charts
+2. `parse_agent_reports.py` - Converts to HTML, embeds PNG as base64
+3. `send_email_report.py` - Delivers via SMTP with TLS/SSL
 
-**Best Practices:**
-- Update both markdown generation AND HTML conversion for chart order changes
-- Test locally before deploying
-- Consistent naming: `*_bar_chart_*.png`
+**Usage:** `python3 analyze_l3_workflow_failures.py --days 7 --top-tests 20`
 
-**Related Files:**
-- `.github/scripts/analyze_l3_workflow_failures.py`
-- `.github/scripts/parse_agent_reports.py`
-- `.github/scripts/send_email_report.py`
-- `.github/workflows/agent_release_tag_report.yml`
+**Configuration:** Charts use matplotlib, base64 PNG embedding, 7-30 day retention
 
 ## Workflow Triggers and Scheduling
 
@@ -676,139 +522,19 @@ The evo_middleware repository uses intelligent file change detection to optimize
 
 ## Trend Analysis and Failure Classification
 
-### Overview
-Track workflow failures over 5-10 days (default 7) with three-tier classification:
+Track workflow failures over 5-10 days (default 7) with three-tier classification system.
 
-### Failure Classification
-1. **New**: First occurrence (Purple #9b59b6) - High priority
-   - Test failed in latest run, no previous failures in period
-2. **Continuous**: Persistent issues (Red #dc3545) - Critical priority
-   - ≥3 consecutive failures OR ≥80% failure rate
-3. **Intermittent**: All other failures (Yellow #ffc107) - Medium priority
-   - Flaky tests, environment issues, non-systematic problems
+**Failure Types:**
+- **New** (Purple): Latest fail + all previous pass - High priority, investigate recent changes
+- **Continuous** (Red): ≥3 consecutive failures OR ≥80% rate - Critical, create tickets, block releases
+- **Intermittent** (Yellow): All others - Medium priority, analyze race conditions/timeouts
 
-**Classification Logic:**
-- Minimum 3 runs required
-- New: Latest fail + all previous pass
-- Continuous: ≥3 consecutive fails OR ≥80% failure rate
-- Intermittent: All others
+**Analysis Levels:** Executive summary → Project-level → Target-level with run history
 
-**Configuration:**
-```bash
-python3 analyze_l3_workflow_failures.py --days 7 --workflow L3_DailyRun.yml
-```
-
-**Analysis Levels:**
-1. Executive Summary: Total runs, continuous/intermittent counts, time period
-2. Project-Level: Failures per project (Tataplay, Bein, Airtel), breakdown by type
-3. Target-Level: Individual test details with history
-- Test-level failure details
-- Failure classification per test
-- Run-by-run history
-
-### Visualization and Reporting
-
-**Console Output:**
-- ASCII tables with color coding
-- Failure rate percentages
-- Visual history indicators (F→P→F)
-- Truncated test names for readability
-
-**Charts Generated:**
-1. Test Failure Ranking Chart
-2. Target-wise Failure Type Analysis
-3. Failure Type Bar Chart (by project)
-4. Project Summary Chart (pass/fail over time)
-5. Target Summary Charts (per-project breakdown)
-
-**Report Formats:**
-- Markdown (`.md`) - For GitHub, documentation
-- HTML (`.html`) - For email distribution
-- PNG Charts - Embedded in reports
-
-### Best Practices for Trend Analysis
-
-**1. Choose Appropriate Time Periods:**
-- Too short (<5 days): Insufficient data, noise dominates
-- Optimal (7-10 days): Good balance of recent trends and statistical significance
-- Too long (>30 days): May include outdated failures, slower to detect new issues
-
-**2. Prioritize Continuous Failures:**
-- Address 100% failure rate first (complete blockers)
-- Then 80-99% failures (critical issues)
-- Document intermittent failures for pattern analysis
-
-**3. Track Failure Trends:**
-- Compare week-over-week failure counts
-- Monitor if continuous failures are increasing
-- Track resolution time for failures
-
-**4. Use Classification for Action Planning:**
-```
-New Failures (Purple):
-→ Investigate recent changes
-→ Check if introduced by specific PR/commit
-→ Immediate rollback if critical
-
-Continuous Failures (Red):
-→ Create high-priority bug tickets
-→ Assign to relevant team
-→ Block releases if necessary
-
-Intermittent Failures (Yellow):
-→ Analyze for race conditions
-→ Review timeouts and retries
-→ Consider test stability improvements
-```
-
-**5. Regular Review Cadence:**
-- Daily: Check for new failures
-- Weekly: Review continuous failures trend
-- Monthly: Analyze long-term patterns and improvements
-
-## Advanced Chart Generation
-
-Charts use matplotlib, saved as PNG for embedding in reports.
-
-### Chart Types
-1. **Project Summary**: Vertical stacked bar, Green pass/Red fail
-2. **Test Failure Ranking**: Horizontal stacked, top failing tests by project
-3. **Failure Type**: Vertical grouped, New (purple)/Continuous (red)/Intermittent (yellow)
-4. **Target-wise Failure Type**: Horizontal stacked per target
-5. **Target Summary**: Vertical stacked per project, one chart per project
-6. **Target Line Chart**: Multi-line trends (Total/Pass/Fail over time)
-
-### Configuration
-```python
-# Standard bar width: 0.35
-# Colors: Pass #28a745, Fail #dc3545, New #9b59b6, Continuous #dc3545, Intermittent #ffc107
-# Usage: python3 analyze_l3_workflow_failures.py --days 7 --top-tests 20
-```
-
-### Chart Order (PR #1299)
-1. Test Failure Ranking → 2. Target-wise Failure Type → 3. Failure Type → 4. Project Summary → 5. Target Summary → 6. Target Line
-Must match in `analyze_l3_workflow_failures.py` and `parse_agent_reports.py`
-
-### Sanity Test Matrix
-Shows enabled vs disabled tests per target with 277 test requirement
-- Green: Enabled, Red: Disabled, Yellow line: Requirement
-- Usage: `--sanity-matrix --sanity-requirement 277`
-
-## HTML Report Generation and Email Delivery
-
-**Three-Stage Pipeline:**
-1. **Markdown Generation** (`analyze_l3_workflow_failures.py`): Analyzes data, generates markdown + PNG charts
-2. **HTML Conversion** (`parse_agent_reports.py`): Converts markdown to HTML, embeds PNG charts as base64
-3. **Email Delivery** (`send_email_report.py`): Sends HTML via SMTP with TLS/SSL
-
-**Chart Embedding:** PNG files → base64 encoding → inline `<img src="data:image/png;base64,...">`
-**Benefits:** Works in all email clients, no external hosting needed, displays offline
-
-**Email Delivery** (`send_email_report.py`):
-```bash
-python3 send_email_report.py --html-file report.html --subject "L3 Analysis" --recipients "team@example.com" --smtp-server smtp.gmail.com --smtp-port 587
-```
-Supports TLS (587) / SSL (465), uses GitHub Secrets for credentials, graceful degradation on failure
+**Best Practices:**
+- **Time periods**: 5-10 days optimal (7 default), <5 too noisy, >30 includes outdated failures
+- **Prioritization**: Address 100% failure rate first, then 80-99%, document intermittent
+- **Review cadence**: Daily (new failures), Weekly (continuous trend), Monthly (long-term patterns)
 
 ## Integration with Other Agents
 
@@ -842,160 +568,43 @@ Supports TLS (587) / SSL (465), uses GitHub Secrets for credentials, graceful de
 
 ## Workflow Documentation
 
-For each workflow document: Purpose, Triggers, Jobs, Artifacts, Secrets, Notifications, Maintenance
+Document for each workflow: Purpose, Triggers, Jobs, Artifacts, Secrets, Notifications, Maintenance
 
 ### Documentation Consolidation Rule
 
-**IMPORTANT**: When creating or updating workflow/agent documentation:
-
-#### 1. **Identify the Correct Area for Documentation**
-
-Before making changes, determine which area your changes belong to:
+**Key Principle:** Always upgrade existing implementation files in the correct area.
 
 **Area Categories:**
 - **Workflows** → `.github/workflows/workflows_impl.md` or specific workflow impl files
 - **Agents** → `.github/agents/agents_impl.md` or specific agent impl files
 - **Scripts** → `.github/scripts/scripts_impl.md`
 
-**Key Principle:** Always upgrade the existing impl.md file for the area you're working in.
+**When to Append vs Create:**
 
-#### 2. **Use Existing Implementation Files First**
+**Append to existing files** (default):
+- Minor fixes, improvements, bug fixes, feature additions
+- Add "Latest Update: [Feature/Fix] (YYYY-MM-DD)" section at end
+- Preserve chronological history
 
-Check for existing `*_impl.md` or `*_IMPROVEMENTS*.md` files in the appropriate area:
+**Create new impl file** (only when):
+- Agent/workflow has extensive implementation (>500 lines)
+- New main area needs separate tracking
+- Examples: `code_designer_agent_implementation.md`, `AGENT_RELEASE_TAG_IMPROVEMENTS.md`
 
-**Workflow Area Examples:**
-- `WORKFLOW_IMPROVEMENTS_SUMMARY.md` - General workflow fixes and improvements
-- `PR_Workflow_imp.md` - PR workflow improvements
-- `AGENT_RELEASE_TAG_IMPROVEMENTS.md` - Release workflow changes
-- `TEST_ENABLEMENT_MATRIX_IMPROVEMENTS.md` - Test enablement changes
-- `workflows_impl.md` - General workflow implementations
-
-**Agent Area Examples:**
-- `agents_impl.md` - General agent implementations and consolidated history
-- `code_designer_agent_implementation.md` - Specific to Code Designer Agent (extensive)
-- Individual agent files may have their own impl files if they contain extensive implementation details
-
-**Script Area Examples:**
-- `scripts_impl.md` - Script implementations and utilities
-
-**Rule:** Always append to existing files rather than creating new ones, unless creating a new area-specific impl file (see rule #4).
-
-#### 3. **Append New Changes with Date Header**
-
-Always ADD new implementation details to the existing file:
-- Add "Latest Update: [Feature/Fix] (YYYY-MM-DD)" section at the end
-- Include concise summary of changes
-- Preserve historical context for future reference
-- Keep a chronological record of improvements
-
-#### 4. **When to Create New Area-Specific impl.md Files**
-
-Create a NEW impl.md file **ONLY** when:
-
-**Scenario A: New Agent with Extensive Implementation**
-- A specific agent has extensive implementation history (500+ lines)
-- The implementation is complex enough to warrant its own file
-- Example: `code_designer_agent_implementation.md` (961 lines)
-- **Naming:** `<agent-name>_implementation.md` in `.github/agents/`
-- Still maintain a summary reference in `agents_impl.md`
-
-**Scenario B: New Workflow Category**
-- A new workflow category requires its own tracking
-- The workflow has significant implementation details that don't fit existing categories
-- Example: If creating a new security scanning workflow category
-- **Naming:** `<category>_impl.md` or `<category>_IMPROVEMENTS.md` in `.github/workflows/`
-- Still maintain a summary reference in `workflows_impl.md`
-
-**Scenario C: New Main Area**
-- Creating a completely new main area (like a new `.github/monitoring/` directory)
-- **Naming:** `<area>_impl.md` in the new directory
-- Document the new area in the main README
-
-**DO NOT create new files for:**
-- ❌ Minor fixes or improvements → Append to existing impl file
-- ❌ Single feature additions → Append to existing impl file
-- ❌ Bug fixes → Append to existing impl file
-- ❌ Temporary documentation → Append to existing impl file
-
-#### 5. **Structure for Updates in Existing Files**
-
+**Structure for updates:**
 ```markdown
----
-
 ## Latest Update: [Feature/Fix] (YYYY-MM-DD)
-
 ### Issue: [Brief description]
-
-**Problem:** [What failed or needed improvement]
-
+**Problem:** [What failed]
 **Root Cause:** [Why it happened]
-
 ### Changes Applied
-- [Change 1 with brief explanation]
-- [Change 2 with brief explanation]
-
-### Best Practices / Standards
-[Key takeaways and recommendations]
-
----
+- [Change 1]
+- [Change 2]
+### Best Practices
+[Key takeaways]
 ```
 
-#### 6. **Examples of Correct Usage**
-
-**Example 1: Workflow Change**
-```
-Task: Fix Python version in L3 workflows
-Action: Append to `.github/workflows/WORKFLOW_IMPROVEMENTS_SUMMARY.md`
-✅ CORRECT: Add section "Latest Update: Python Version Fix (2026-03-08)"
-```
-
-**Example 2: Agent Enhancement**
-```
-Task: Update code-writer-agent with new capabilities
-Action: Append to `.github/agents/agents_impl.md`
-✅ CORRECT: Add section under "Code Writer Agent" or at end with date header
-```
-
-**Example 3: New Agent with Extensive Implementation**
-```
-Task: Create new "database-agent" with 800 lines of implementation history
-Action: Create `.github/agents/database_agent_implementation.md`
-✅ CORRECT: New file warranted + Add summary in `agents_impl.md` with reference
-```
-
-**Example 4: Script Update**
-```
-Task: Improve report generation script
-Action: Append to `.github/scripts/scripts_impl.md`
-✅ CORRECT: Add section "Latest Update: Report Script Enhancement (2026-03-08)"
-```
-
-#### 7. **Area-Specific Rules**
-
-**For Workflow Changes:**
-- Always update `workflows_impl.md` or appropriate workflow-specific impl file
-- If creating a new workflow type (e.g., security, deployment), consider if it needs its own impl file
-- Threshold: Create new file if >500 lines of implementation detail specific to that workflow type
-
-**For Agent Changes:**
-- Always update `agents_impl.md` for general agent changes
-- If a specific agent has extensive implementation (>500 lines), create `<agent>_implementation.md`
-- Keep a reference/summary in `agents_impl.md` pointing to the detailed file
-
-**For Script Changes:**
-- Always update `scripts_impl.md`
-- Scripts rarely need separate impl files unless they're complex systems (>500 lines of documentation)
-
-#### 8. **Benefits of This Approach**
-
-- ✅ Single source of truth per area
-- ✅ Complete history in appropriate location
-- ✅ Easier to maintain and search
-- ✅ Reduces documentation sprawl
-- ✅ Clear area boundaries (workflows vs agents vs scripts)
-- ✅ Flexibility for extensive implementations
-- ✅ Chronological evolution tracking
-- ✅ Neat, to-the-point documentation
+**Benefits:** Single source of truth, complete history, easier maintenance, reduced sprawl
 
 ## Best Practices
 
