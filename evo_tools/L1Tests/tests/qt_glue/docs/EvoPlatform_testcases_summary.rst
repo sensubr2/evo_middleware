@@ -21,6 +21,7 @@ The test suite for `EvoPlatform` focuses on verifying the correct operation of t
 * `PLATFORM_releaseAudioResources`: Releases audio resources for the platform.
 * `PLATFORM_registerForNotifications`: Registers or unregisters for battery status notifications in the system.
 * `PLATFORM_clearBroadcasterNetworkTuneTimer`: Clears the broadcaster network tune timer.
+* `PLATFORM_controlCEScheduleReboot`: Controls the CE schedule reboot action (available when ``FEATURE_AUTO_STANDBY_REBOOT`` is enabled).
 
 This includes:
 *   **Positive Scenarios:** Testing the functions' ability to handle valid inputs and return success.
@@ -169,3 +170,19 @@ The following table provides a detailed breakdown of the test cases, their objec
      - ``PLATFORM_clearBroadcasterNetworkTuneTimer_MultipleCallsTest``
      - Verify that `PLATFORM_clearBroadcasterNetworkTuneTimer` can be called multiple times successfully.
      - Function executes successfully for all calls
+   * - 33
+     - ``PLATFORM_controlCEScheduleReboot_NowSuccessTestPositive`` *(FEATURE_AUTO_STANDBY_REBOOT)*
+     - Verify that `PLATFORM_controlCEScheduleReboot` returns `ePlatformSystem_OK` when `ENGAPIPMMControlCEScheduleReboot` returns `OK` for `CE_SCHEDULE_REBOOT_NOW`.
+     - `ePlatformSystem_OK`
+   * - 34
+     - ``PLATFORM_controlCEScheduleReboot_PostponeSuccessTestPositive`` *(FEATURE_AUTO_STANDBY_REBOOT)*
+     - Verify that `PLATFORM_controlCEScheduleReboot` returns `ePlatformSystem_OK` when `ENGAPIPMMControlCEScheduleReboot` returns `OK` for `CE_SCHEDULE_REBOOT_POSTPONE`.
+     - `ePlatformSystem_OK`
+   * - 35
+     - ``PLATFORM_controlCEScheduleReboot_FailureTestNegative`` *(FEATURE_AUTO_STANDBY_REBOOT)*
+     - Verify that `PLATFORM_controlCEScheduleReboot` returns `ePlatformSystem_Error` when `ENGAPIPMMControlCEScheduleReboot` returns `ERROR` for `CE_SCHEDULE_REBOOT_NOW`.
+     - `ePlatformSystem_Error`
+   * - 36
+     - ``PLATFORM_controlCEScheduleReboot_InvalidActionTestNegative`` *(FEATURE_AUTO_STANDBY_REBOOT)*
+     - Verify that `PLATFORM_controlCEScheduleReboot` returns `ePlatformSystem_Error` when `CE_SCHEDULE_REBOOT_INVALID` is passed as the reboot action.
+     - `ePlatformSystem_Error`

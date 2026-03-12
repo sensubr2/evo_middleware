@@ -9,7 +9,7 @@
  * of the licence that you have entered into with Synamedia Limited.
  * Use of this material without an express license from Synamedia Limited
  * shall be an infringement of copyright and any other intellectual
- * property rights that may be incorporated with this material.
+ * property rights that may be incorporated with this material. 
  */
 
 /**
@@ -23,7 +23,8 @@
  *@brief This file contains the Test case implementation for EvoPlatform.c file.
  * It has UNIT test cases for PLATFORM_setSTBHouseholdId, PLATFORM_getCommercialIconInfo,
  * PLATFORM_registerForVwsEventNotifications, PLATFORM_acquireAudioResources, PLATFORM_releaseAudioResources,
- * PLATFORM_registerForNotifications and PLATFORM_clearBroadcasterNetworkTuneTimer functions.
+ * PLATFORM_registerForNotifications, PLATFORM_clearBroadcasterNetworkTuneTimer and
+ * PLATFORM_controlCEScheduleReboot functions.
  */
 
 #include <gtest/gtest.h>
@@ -801,4 +802,81 @@ TEST_F(Qt_GlueEvoPlatformTest, PLATFORM_clearBroadcasterNetworkTuneTimer_Multipl
     PLATFORM_clearBroadcasterNetworkTuneTimer();
     PLATFORM_clearBroadcasterNetworkTuneTimer();
 }
+
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+/**************************************************************************************************
+ * Unit Test functions for PLATFORM_controlCEScheduleReboot in EvoPlatform.c.
+ * PLATFORM_controlCEScheduleReboot:
+ *           Controls the CE schedule reboot action.
+ *           @param[in] reboot_action - The reboot action to perform.
+ *           @return ePlatformSystem_Status indicating success or failure.
+ **************************************************************************************************/
+/**
+ * @Test Case Number: 33
+ * @brief : PLATFORM_controlCEScheduleReboot function validation.
+ *          Test when ENGAPIPMMControlCEScheduleReboot returns OK with CE_SCHEDULE_REBOOT_NOW.
+ * @param[in]    : reboot_action - CE_SCHEDULE_REBOOT_NOW.
+ * @return       : ePlatformSystem_OK
+ */
+TEST_F(Qt_GlueEvoPlatformTest, PLATFORM_controlCEScheduleReboot_NowSuccessTestPositive) {
+    EXPECT_CALL(GetInstance<qt_glueEvoPlatformMock>(),
+         ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_EQ(ePlatformSystem_OK,
+              PLATFORM_controlCEScheduleReboot((ePlatformCEScheduleReboot)CE_SCHEDULE_REBOOT_NOW));
+}
+
+/**
+ * @Test Case Number: 34
+ * @brief : PLATFORM_controlCEScheduleReboot function validation.
+ *          Test when ENGAPIPMMControlCEScheduleReboot returns OK with CE_SCHEDULE_REBOOT_POSTPONE.
+ * @param[in]    : reboot_action - CE_SCHEDULE_REBOOT_POSTPONE.
+ * @return       : ePlatformSystem_OK
+ */
+TEST_F(Qt_GlueEvoPlatformTest, PLATFORM_controlCEScheduleReboot_PostponeSuccessTestPositive) {
+    EXPECT_CALL(GetInstance<qt_glueEvoPlatformMock>(),
+         ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_EQ(ePlatformSystem_OK,
+              PLATFORM_controlCEScheduleReboot((ePlatformCEScheduleReboot)CE_SCHEDULE_REBOOT_POSTPONE));
+}
+
+/**
+ * @Test Case Number: 35
+ * @brief : PLATFORM_controlCEScheduleReboot function validation.
+ *          Test when ENGAPIPMMControlCEScheduleReboot returns ERROR.
+ * @param[in]    : reboot_action - CE_SCHEDULE_REBOOT_NOW.
+ * @return       : ePlatformSystem_Error
+ */
+TEST_F(Qt_GlueEvoPlatformTest, PLATFORM_controlCEScheduleReboot_FailureTestNegative) {
+    EXPECT_CALL(GetInstance<qt_glueEvoPlatformMock>(),
+         ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_EQ(ePlatformSystem_Error,
+              PLATFORM_controlCEScheduleReboot((ePlatformCEScheduleReboot)CE_SCHEDULE_REBOOT_NOW));
+}
+
+/**
+ * @Test Case Number: 36
+ * @brief : PLATFORM_controlCEScheduleReboot function validation.
+ *          Test when CE_SCHEDULE_REBOOT_INVALID is passed as the reboot action.
+ * @param[in]    : reboot_action - CE_SCHEDULE_REBOOT_INVALID.
+ * @return       : ePlatformSystem_Error
+ */
+TEST_F(Qt_GlueEvoPlatformTest, PLATFORM_controlCEScheduleReboot_InvalidActionTestNegative) {
+    EXPECT_CALL(GetInstance<qt_glueEvoPlatformMock>(),
+         ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_INVALID))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_EQ(ePlatformSystem_Error,
+              PLATFORM_controlCEScheduleReboot((ePlatformCEScheduleReboot)CE_SCHEDULE_REBOOT_INVALID));
+}
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
 

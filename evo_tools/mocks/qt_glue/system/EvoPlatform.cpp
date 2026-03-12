@@ -183,4 +183,10 @@ void ENGAPIDvbSimClearBroadcasterNetworkTuneTimer()
 {
     GetInstance<qt_glueEvoPlatformMock>().ENGAPIDvbSimClearBroadcasterNetworkTuneTimer();
 }
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+STATUS ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT reboot_action)
+{
+    return GetInstance<qt_glueEvoPlatformMock>().ENGAPIPMMControlCEScheduleReboot(reboot_action);
+}
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
 }

@@ -40,7 +40,8 @@ cmake_minimum_required(VERSION 3.8)
 
    add_definitions(
         -DFEATURE_EPGE_NVRAM_TLV_FORMAT
-        -DEPGE_NVRAM_UPDATE_VERSION=1)
+        -DEPGE_NVRAM_UPDATE_VERSION=1
+        -DFEATURE_AUTO_STANDBY_REBOOT)
 
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/

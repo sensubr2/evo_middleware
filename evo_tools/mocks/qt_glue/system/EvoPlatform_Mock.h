@@ -68,6 +68,7 @@ extern "C" {
 #include "diagnostics.h"
 #include "system.h"
 #include "autostandby.h"
+#include "pmm.h"
 #include "locator.h"
 #include "apicagen.h"
 #include "appbase.h"
@@ -140,6 +141,9 @@ public:
     MOCK_METHOD(STATUS, ENGAPISystemGetCommercialIconInfo, (SYSTEM_COMMERCIAL_ICON_INFO *commercial_icon_info), ());
     MOCK_METHOD(STATUS, ENGAPIVideoguardReadCARegionBlockEx, (UBYTE region_id, UBYTE *data, UBYTE region_size), ());
     MOCK_METHOD(void, ENGAPIDvbSimClearBroadcasterNetworkTuneTimer, (), ());
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+    MOCK_METHOD(STATUS, ENGAPIPMMControlCEScheduleReboot, (CE_SCHEDULE_REBOOT reboot_action), ());
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
 };
 
 #endif /* EVOPLATFORM_MOCK_HEADER */

@@ -185,6 +185,26 @@ Q_SIGNALS: // SIGNALS
 };
 
 /*
+ * Proxy class for interface notification.CEScheduleRebootNotifier
+ */
+class NotificationCEScheduleRebootNotifierInterface: public QDBusAbstractInterface
+{
+    Q_OBJECT
+public:
+    static inline const char *staticInterfaceName()
+    { return "notification.CEScheduleRebootNotifier"; }
+
+public:
+    NotificationCEScheduleRebootNotifierInterface(const QString &service, const QString &path, const QDBusConnection &connection, QObject *parent = 0);
+
+    ~NotificationCEScheduleRebootNotifierInterface();
+
+public Q_SLOTS: // METHODS
+Q_SIGNALS: // SIGNALS
+    void ceScheduleRebootStatusChanged(const QString &state);
+};
+
+/*
  * Proxy class for interface notification.CommercialIconInfo
  */
 class NotificationCommercialIconInfoInterface: public QDBusAbstractInterface
@@ -875,6 +895,7 @@ namespace notification {
   typedef ::NotificationBroadcastDataNotifierInterface BroadcastDataNotifier;
   typedef ::NotificationCANotifierInterface CANotifier;
   typedef ::NotificationCASystemNotifierInterface CASystemNotifier;
+  typedef ::NotificationCEScheduleRebootNotifierInterface CEScheduleRebootNotifier;
   typedef ::NotificationCommercialIconInfoInterface CommercialIconInfo;
   typedef ::NotificationConflictNotifierInterface ConflictNotifier;
   typedef ::NotificationCustomerInfoNotifierInterface CustomerInfoNotifier;
