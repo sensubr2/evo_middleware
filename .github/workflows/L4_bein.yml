@@ -13,43 +13,35 @@ on:
         type: string
 
 jobs:
-  placeholder:
-    name: L4 Bein Placeholder
+  sandbox_BCM72180:
+    name: Sandbox_BeinIVP_BCM72180
     runs-on: EngIT
+    permissions:
+      contents: read
+      statuses: write
     steps:
-      - name: Placeholder step
-        run: echo "L4 Bein jobs are currently disabled. All jobs are commented out."
-  
-  # Commented out - Job not working correctly
-  # sandbox_BCM72180:
-  #   name: Sandbox BCM72180
-  #   runs-on: EngIT
-  #   permissions:
-  #     contents: read
-  #     statuses: write
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v4
-  #       with:
-  #         ref: ${{ inputs.commit_sha }}
-  #     
-  #     - name: Set up Python
-  #       uses: actions/setup-python@v5
-  #       with:
-  #         python-version: '3.9'
-  #     
-  #     - name: Install Python dependencies
-  #       run: python -m pip install --upgrade pip python-jenkins requests
-  #     
-  #     - name: Trigger Bein Sandbox BCM72180 Jenkins Job
-  #       env:
-  #         JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
-  #         JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-  #         JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-  #         JENKINS_JOB_NAME: IVP_Github_Sandbox_Bein_BCM72180_bnphykb1
-  #         COMMIT_SHA: ${{ inputs.commit_sha }}
-  #         REPO_FULL_NAME: ${{ github.repository }}
-  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  #         PR_NUMBER: ${{ inputs.pr_number }}
-  #         GITHUB_CHECK_NAME: L4_Bein_Sandbox_Jenkins_BCM72180
-  #       run: python .github/scripts/trigger_jenkins.py
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha }}
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      
+      - name: Trigger Bein Sandbox BCM72180 Jenkins Job
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: IVP_Github_Sandbox_Bein_BCM72180_bnphykb1_Backup
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GITHUB_CHECK_NAME: L4_Bein_Sandbox_Jenkins_BCM72180
+        run: python .github/scripts/trigger_jenkins.py
