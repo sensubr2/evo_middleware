@@ -584,10 +584,30 @@ jobs:
       commit_sha: ${{ github.event.pull_request.head.sha }}
     secrets: inherit
 
+  L4_EvoC:
+    name: L4_EvoC
+    needs: [detect_changes]
+    uses: ./.github/workflows/L4_evoc.yml
+    # Run L4 tests unless it's skeleton, L1-only, L2-only, L3-only, or combinations without L4
+    if: |
+      !github.event.pull_request.draft &&
+      !cancelled() &&
+      needs.detect_changes.outputs.run_mode != 'skeleton' &&
+      needs.detect_changes.outputs.run_mode != 'l1_only' &&
+      needs.detect_changes.outputs.run_mode != 'l2_only' &&
+      needs.detect_changes.outputs.run_mode != 'l3_only' &&
+      needs.detect_changes.outputs.run_mode != 'l1_l2' &&
+      needs.detect_changes.outputs.run_mode != 'l1_l3' &&
+      needs.detect_changes.outputs.run_mode != 'l2_l3'
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      commit_sha: ${{ github.event.pull_request.head.sha }}
+    secrets: inherit
+
   L4:
     name: L4
     runs-on: EngIT
-    needs: [detect_changes, L4_Tataplay, L4_Bein, L4_Astro]
+    needs: [detect_changes, L4_Tataplay, L4_Bein, L4_Astro, L4_EvoC]
     if: always() && !github.event.pull_request.draft && !cancelled()
     steps:
       - name: Auto-cancel pre-check
