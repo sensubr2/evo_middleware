@@ -49,6 +49,12 @@ typedef enum _AUTO_STANDBY_ERROR
     AUTOSTANDBY_INACTIVITY_AND_WARNING_PERIOD_CONFLICT
 }AUTOSTANDBY_ERROR;
 
+typedef enum _AUTO_STANDBY_MODE
+{
+    AUTO_STANDBY_DISABLED,
+    AUTO_STANDBY_ENABLED
+}AUTO_STANDBY_MODE;
+
 typedef    STATUS (*AutoStandbyHandler)(UBYTE stand_by_mode) ;
 /*****************************************************************************
 *

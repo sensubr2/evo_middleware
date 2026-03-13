@@ -179,6 +179,7 @@ extern BOOLEAN cpu_thermal_shutdown_standby_flag;
 #ifdef FEATURE_AUTO_STANDBY_REBOOT
 #define STANDBY_REBOOT_RANDOM_VALUE_IN_SEC  (15*60) /* time should be generated within 15 mins */
 #define TICKS_PER_SECOND        (100)
+#define CE_REBOOT_WAIT_EXTRA_TIME_SECS      (60)    /* 1 minute extra after recording/reminder */
 
 static AUTO_STANDBY_REBOOT_CONFIG f_auto_standy_reboot_config = {0,0,0,0,0};
 static TIMEUTIL_TIMER f_standby_reboot_timer = {0, NULL, NULL};;
@@ -196,6 +197,11 @@ static BOOLEAN f_scan_call_from_middleware = FALSE;
 static BOOLEAN f_box_ran_for_minimum_up_time = FALSE;
 static BOOLEAN f_random_reboot_timer_expired = FALSE;
 static SERVICE_CHANNEL_NUM f_pseudo_tuned_channel = ILLEGAL_CHANNEL_NUMBER;
+static BOOLEAN f_ce_schedule_reboot_enabled = FALSE;
+static TIMEUTIL_TIMER f_ce_schedule_reboot_timer = {0, NULL, NULL};
+static ULONG f_ce_reboot_window_timer_id = INVALID_TIMER_ID;
+static ULONG f_ce_reboot_confirm_timer_id = INVALID_TIMER_ID;
+static ULONG f_ce_recording_wait_timer_id = INVALID_TIMER_ID;
 #endif
 
 #ifdef FEATURE_DCSS_REPROGRAMMING
@@ -289,8 +295,22 @@ static void AutoStandbyWindowDurationTimerCallback(void);
 static STATUS RegisterTimerForAutoStandbyWindowDuration(void);
 static ULONG CalculateAutoStandbyRebootTime(void);
 static void RestoreLastTuneChannelIfPresent(void);
-static STATUS NotifyCEScheduleRebootEvent(_in_ CE_SCHEDULE_REBOOT_EVENT reboot_state);
+static STATUS NotifyCEScheduleRebootEvent(
+    _in_ CE_SCHEDULE_REBOOT_EVENT reboot_state);
 static void SaveLastTunedChannelAndReboot(void);
+static void StartCEScheduleRebootTimer(void);
+static STATUS CEScheduleRebootTimerCallback(
+    _in_ TIMEUTIL_TIMER *timer);
+static void HandleCEScheduleRebootCheck(void);
+static void CERebootWindowTimerCallback(void);
+static void RegisterTimerForCERebootWindowDuration(void);
+static void CheckAndNotifyCEScheduleReboot(void);
+static STATUS CEScheduleRebootConfirmTimerCallback(
+    _in_ TAG user_data);
+static STATUS CERecordingWaitTimerCallback(_in_ TAG user_data);
+static void CERandomDelayTimerCallback(void);
+static BOOLEAN CheckForCEReminderConflict(_out_ PMM_JOB_INFO *job_info);
+static void UpdateCEScheduleRebootEnabled(void);
 #endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
 
@@ -360,15 +380,47 @@ void ENGAPIPMMRegisterCEScheduleRebootHandler(CEScheduleRebootHandler handler)
 STATUS ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action)
 {
     STATUS status = OK;
+    ULONG time_diff = 0;
 
     EPGE_ENTRY_DBG(("ENGAPIPMMControlCEScheduleReboot"));
 
     if (reboot_action == CE_SCHEDULE_REBOOT_NOW)
     {
-        /* TODO: Add implementation */
+        /* Cancel confirmation timeout timer if running */
+        if (f_ce_reboot_confirm_timer_id != INVALID_TIMER_ID)
+        {
+            TIMERUTIL_StopTimer(f_ce_reboot_confirm_timer_id);
+            f_ce_reboot_confirm_timer_id = INVALID_TIMER_ID;
+            EPGE_DBG(("ENGAPIPMMControlCEScheduleReboot: "
+                "Cancelled confirmation timer"));
+        }
+        SaveLastTunedChannelAndReboot();
     }
     else if (reboot_action == CE_SCHEDULE_REBOOT_POSTPONE)
     {
+        /* Stop confirmation timer and wait for next reboot window */
+        if (f_ce_reboot_confirm_timer_id != INVALID_TIMER_ID)
+        {
+            TIMERUTIL_StopTimer(f_ce_reboot_confirm_timer_id);
+            f_ce_reboot_confirm_timer_id = INVALID_TIMER_ID;
+            EPGE_DBG(("ENGAPIPMMControlCEScheduleReboot: "
+                "Stopped confirmation timer for postpone"));
+        }
+
+        /* Start timer for next day reboot window period */
+        if (f_ce_reboot_window_timer_id != INVALID_TIMER_ID)
+        {
+            TIMERUTIL_StopTimer(f_ce_reboot_window_timer_id);
+            f_ce_reboot_window_timer_id = INVALID_TIMER_ID;
+        }
+        time_diff = (ULONG)f_auto_standy_reboot_config.min_stb_run_time_CE;
+        EPGE_DBG(("ENGAPIPMMControlCEScheduleReboot: Postponed. "
+            "Next reboot in %lu sec", time_diff));
+        TIMERUTIL_StartTimer(
+            &f_ce_reboot_window_timer_id,
+            (time_diff * NUMBER_OF_MILLISECONDS_PER_SEC),
+            (TIMER_CALLBACK)CERebootWindowTimerCallback,
+            NULL);
     }
     else
     {
@@ -954,6 +1006,62 @@ void PMM_SetScanFromMiddlewareStatus(BOOLEAN scan_from_middleware)
     EPGE_DBG(("Exit PMM_SetScanFromMiddlewareStatus"));
 #endif
  }
+
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+/*********************************************************************
+ *
+ *  Function Name : PMMSetCEScheduleRebootEnabled
+ *
+ *  Description   : Sets the CE schedule reboot enabled flag.
+ *                  When enabled, calls AutoStandbyRebootInit() which
+ *                  starts the CE minimum run time timer.
+ *                  When disabled, stops all CE schedule reboot timers
+ *                  and calls AutoStandbyRebootInit() to start the
+ *                  regular standby reboot timer.
+ *
+ *  Parameters    : enabled - TRUE to enable CE schedule reboot,
+ *                            FALSE to disable
+ *
+ *  Returns       : void
+ *
+ ********************************************************************/
+void PMMSetCEScheduleRebootEnabled(_in_ BOOLEAN enabled)
+{
+    EPGE_ENTRY_DBG(("PMMSetCEScheduleRebootEnabled"));
+
+    f_ce_schedule_reboot_enabled = enabled;
+    EPGE_DBG(("CE schedule reboot enabled: %u", enabled));
+
+    if (enabled == FALSE)
+    {
+        /* Stop all CE schedule reboot timers */
+        if (TIMEUTIL_IsTimerRunning(&f_ce_schedule_reboot_timer))
+        {
+            TIMEUTIL_ClearTimer(&f_ce_schedule_reboot_timer);
+        }
+        if (f_ce_reboot_window_timer_id != INVALID_TIMER_ID)
+        {
+            TIMERUTIL_StopTimer(f_ce_reboot_window_timer_id);
+            f_ce_reboot_window_timer_id = INVALID_TIMER_ID;
+        }
+        if (f_ce_reboot_confirm_timer_id != INVALID_TIMER_ID)
+        {
+            TIMERUTIL_StopTimer(f_ce_reboot_confirm_timer_id);
+            f_ce_reboot_confirm_timer_id = INVALID_TIMER_ID;
+        }
+        if (f_ce_recording_wait_timer_id != INVALID_TIMER_ID)
+        {
+            TIMERUTIL_StopTimer(f_ce_recording_wait_timer_id);
+            f_ce_recording_wait_timer_id = INVALID_TIMER_ID;
+        }
+    }
+
+    /* Call AutoStandbyRebootInit to start the appropriate timer */
+    AutoStandbyRebootInit();
+
+    EPGE_EXIT_DBG(("PMMSetCEScheduleRebootEnabled"));
+}
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
 /*********************Static functions*****************************************/
 
@@ -2737,6 +2845,96 @@ static void SaveLastTunedChannelAndReboot(void)
 
     EPGE_DBG(("Exit SaveLastTunedChannelAndReboot"));
 }
+
+/*********************************************************************
+ *
+ *  Function Name : UpdateCEScheduleRebootEnabled
+ *
+ *  Description   : Reads the CE bit from the CA card and the current
+ *                  autostandby mode from persistent storage, then sets
+ *                  f_ce_schedule_reboot_enabled accordingly.
+ *                  CE schedule reboot is enabled only when:
+ *                    - min_stb_run_time_CE is configured (> 0)
+ *                    - CE bit is set (commercial box)
+ *                    - autostandby mode is disabled
+ *                  In all other cases the flag is cleared.
+ *
+ *                  Must be called after f_auto_standy_reboot_config has
+ *                  been populated by Client_AutoStandRebootConfig().
+ *
+ *  Parameters    : void
+ *
+ *  Returns       : void
+ *
+ ********************************************************************/
+static void UpdateCEScheduleRebootEnabled(void)
+{
+    UBYTE ce_bit_value = 0;
+    UBYTE card_status = 0;
+    STATUS status = ERROR;
+    PERSISTENT_AUTO_STANDBY_CONTROL auto_standby_settings = {0};
+
+    if (f_auto_standy_reboot_config.min_stb_run_time_CE > 0)
+    {
+        status = ENGAPIVideoguardGetCardStatus(&card_status);
+        if ((status == OK) && (card_status == CA_CARD_READY))
+        {
+            status = ENGAPIVideoguardReadCaPersonalProperty(
+                CA_PERSONAL_PROPERTY_IS_COMMERICAL, &ce_bit_value);
+            if (status != OK)
+            {
+                EPGE_ERROR_DBG(("UpdateCEScheduleRebootEnabled: Failed to read"
+                    " CE bit, defaulting to residential"));
+                ce_bit_value = 0;
+            }
+        }
+        else
+        {
+            EPGE_DBG(("UpdateCEScheduleRebootEnabled: Card not ready,"
+                " defaulting to residential"));
+            ce_bit_value = 0;
+        }
+
+        if (ce_bit_value != 0)
+        {
+            if (ENGAPIAutoStandbyGetAutoStandbyControl(&auto_standby_settings)
+                    == OK)
+            {
+                if (auto_standby_settings.autoStandbyMode == AUTO_STANDBY_DISABLED)
+                {
+                    EPGE_DBG(("UpdateCEScheduleRebootEnabled: CE bit set,"
+                        " autostandby disabled. Enabling CE schedule reboot"));
+                    f_ce_schedule_reboot_enabled = TRUE;
+                }
+                else
+                {
+                    EPGE_DBG(("UpdateCEScheduleRebootEnabled: CE bit set,"
+                        " autostandby enabled. Disabling CE schedule reboot"));
+                    f_ce_schedule_reboot_enabled = FALSE;
+                }
+            }
+            else
+            {
+                EPGE_ERROR_DBG(("UpdateCEScheduleRebootEnabled: Failed to read"
+                    " autostandby settings, disabling CE reboot"));
+                f_ce_schedule_reboot_enabled = FALSE;
+            }
+        }
+        else
+        {
+            EPGE_DBG(("UpdateCEScheduleRebootEnabled: CE bit not set"
+                " (residential). Disabling CE schedule reboot"));
+            f_ce_schedule_reboot_enabled = FALSE;
+        }
+    }
+    else
+    {
+        EPGE_DBG(("UpdateCEScheduleRebootEnabled: min_stb_run_time_CE not set."
+            " Disabling CE schedule reboot"));
+        f_ce_schedule_reboot_enabled = FALSE;
+    }
+}
+
 /*********************************************************************
  *
  *  Function Name : AutoStandbyRebootInit
@@ -2763,10 +2961,35 @@ static STATUS AutoStandbyRebootInit(void)
         ret_val = Client_AutoStandRebootConfig(&f_auto_standy_reboot_config);
         if(OK == ret_val)
         {
-            f_standby_reboot_timer.delay        = (ULONG)f_auto_standy_reboot_config.min_stb_run_time;
-            f_standby_reboot_timer.timer_proc   = MinimumBoxUpRunTimeTimerCallback;
-            EPGE_DBG(("Standby reboot timer set for [%d] sec", f_standby_reboot_timer.delay));
-            TIMEUTIL_SetTimer(&f_standby_reboot_timer);
+            /* Populate f_ce_schedule_reboot_enabled from hardware only when the
+             * flag has not already been set by the caller (e.g. via
+             * PMMSetCEScheduleRebootEnabled(TRUE)). On first boot the flag is
+             * FALSE because PMMSetCEScheduleRebootEnabled() has not run yet, so
+             * we read the CE bit and autostandby mode directly from hardware.
+             */
+            if (f_ce_schedule_reboot_enabled == FALSE)
+            {
+                UpdateCEScheduleRebootEnabled();
+            }
+
+            if (f_ce_schedule_reboot_enabled == TRUE)
+            {
+                /* CE conditions met: start CE schedule reboot timer */
+                EPGE_DBG(("AutoStandbyRebootInit: CE mode, starting CE schedule reboot timer for [%lu] sec",
+                    f_auto_standy_reboot_config.min_stb_run_time_CE));
+                StartCEScheduleRebootTimer();
+            }
+            else
+            {
+                /* Regular autostandby reboot flow */
+                f_standby_reboot_timer.delay =
+                    (ULONG)f_auto_standy_reboot_config.min_stb_run_time;
+                f_standby_reboot_timer.timer_proc =
+                    MinimumBoxUpRunTimeTimerCallback;
+                EPGE_DBG(("Standby reboot timer set for [%d] sec",
+                    f_standby_reboot_timer.delay));
+                TIMEUTIL_SetTimer(&f_standby_reboot_timer);
+            }
         }
         else
         {
@@ -3110,10 +3333,10 @@ static ULONG CalculateAutoStandbyRebootTime(void)
 static STATUS NotifyCEScheduleRebootEvent(_in_ CE_SCHEDULE_REBOOT_EVENT reboot_state)
 {
     STATUS status = OK;
-    
+
     if (NULL != f_schedule_reboot_handler)
     {
-        EPGE_DBG(("Notifying schedule reboot handler with state: %u", 
+        EPGE_DBG(("Notifying schedule reboot handler with state: %u",
                   reboot_state));
         status = f_schedule_reboot_handler(reboot_state);
     }
@@ -3122,8 +3345,441 @@ static STATUS NotifyCEScheduleRebootEvent(_in_ CE_SCHEDULE_REBOOT_EVENT reboot_s
         EPGE_DBG(("Schedule reboot handler not registered"));
         status = ERROR;
     }
-    
+
     return status;
+}
+
+/*********************************************************************
+ *
+ *  Function Name : CERecordingWaitTimerCallback
+ *
+ *  Description   : Called when the recording/reminder wait timer expires.
+ *                  Re-checks recordings and reminders then notifies or
+ *                  waits again.
+ *
+ *  Parameters    : user_data - Timer user data
+ *
+ *  Returns       : STATUS
+ *
+ ********************************************************************/
+static STATUS CERecordingWaitTimerCallback(_in_ TAG user_data)
+{
+    f_ce_recording_wait_timer_id = INVALID_TIMER_ID;
+
+    CheckAndNotifyCEScheduleReboot();
+
+    return OK;
+}
+
+/*********************************************************************
+ *
+ *  Function Name : CheckForCEReminderConflict
+ *
+ *  Description   : Checks for pending reminder events that would
+ *                  conflict with a CE schedule reboot. Combines the
+ *                  logic of CheckForUserReminder() with the alert-time
+ *                  window check from IsReminderConflictExist() in
+ *                  periodicreboot.c. A conflict is detected if a
+ *                  reminder exists and either the reminder is imminent
+ *                  (time_to_start <= reminder_alert_time) or it has
+ *                  not yet started.
+ *
+ *  Parameters    : job_info - Output PMM_JOB_INFO populated with
+ *                             reminder time_to_start and duration
+ *
+ *  Returns       : TRUE if a reminder conflict exists, FALSE otherwise
+ *
+ ********************************************************************/
+static BOOLEAN CheckForCEReminderConflict(_out_ PMM_JOB_INFO *job_info)
+{
+    BOOLEAN is_valid = FALSE;
+    XTV_EVENT_FILTER xtv_filter = {0};
+    STATUS status = ERROR;
+    USHORT reminder_alert_time = 0;
+
+    xtv_filter.xtv_evt_filter_mask = XTV_EVENT_FILTER_XFILTER_MASK |
+                                     XTV_EVENT_FILTER_XSORT_MASK;
+    xtv_filter.xtv_evt_filter_xfilter_type = XTV_EVENT_XFILTER_TYPE_REMIND;
+    xtv_filter.xtv_evt_filter_xsort_type   = XTV_EVENT_XSORT_TYPE_START_TIME;
+
+    status = XTVEIM_GetCurrentXTVEventInfo(&xtv_filter, &is_valid,
+                            &(job_info->job_data.time_to_start),
+                            &(job_info->job_data.duration));
+
+    if ((status == OK) && (is_valid == TRUE))
+    {
+        /* Apply reminder_alert_time check: a conflict exists only when
+         * we are within the alert window (time_to_start <= reminder_alert_time),
+         * meaning the reminder is imminent. If outside the alert window the
+         * CE reboot may proceed.
+         */
+        if (ENGAPIStorageGetBookedProgramAlertTime(&reminder_alert_time) == OK)
+        {
+            EPGE_DBG(("CheckForCEReminderConflict: time_to_start=%lu"
+                " duration=%lu reminder_alert_time=%u",
+                job_info->job_data.time_to_start,
+                job_info->job_data.duration,
+                reminder_alert_time));
+
+            if (job_info->job_data.time_to_start <= (ULONG)reminder_alert_time)
+            {
+                /* Within alert window - imminent reminder, conflict */
+                EPGE_DBG(("CheckForCEReminderConflict:"
+                    " within alert window, conflict"));
+            }
+            else
+            {
+                /* Outside alert window - not yet imminent, no conflict */
+                EPGE_DBG(("CheckForCEReminderConflict:"
+                    " outside alert window, no conflict"));
+                is_valid = FALSE;
+            }
+        }
+        else
+        {
+            /* Cannot read alert time - treat as no conflict to allow reboot */
+            EPGE_ERROR_DBG(("CheckForCEReminderConflict:"
+                " failed to read alert time, treating as no conflict"));
+            is_valid = FALSE;
+        }
+    }
+    else
+    {
+        is_valid = FALSE;
+    }
+
+    EPGE_DBG(("CheckForCEReminderConflict: is_valid=%d", is_valid));
+    return is_valid;
+}
+
+/*********************************************************************
+ *
+ *  Function Name : CheckAndNotifyCEScheduleReboot
+ *
+ *  Description   : Checks for pending user recordings and reminders.
+ *                  If none are found, notifies the application with
+ *                  CE_SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION and
+ *                  starts the reboot confirmation timeout timer.
+ *                  If recordings or reminders are found, starts a wait
+ *                  timer for time_to_start + 1 minute, then retries.
+ *
+ *  Parameters    : void
+ *
+ *  Returns       : void
+ *
+ ********************************************************************/
+static void CheckAndNotifyCEScheduleReboot(void)
+{
+    PMM_JOB_INFO recording_info = {{0}};
+    PMM_JOB_INFO reminder_info = {{0}};
+    BOOLEAN has_recording = FALSE;
+    BOOLEAN has_reminder = FALSE;
+    ULONG wait_time = 0;
+    ULONG reminder_wait = 0;
+#ifdef FEATURE_PRE_INTEGRATED_OTT_APPS
+    UBYTE is_ott_app_active = FALSE;
+    ULONG time_diff = 0;
+#endif
+
+#ifdef FEATURE_PRE_INTEGRATED_OTT_APPS
+    if ((OK == ENGAPIPREINTOTTAPPGetOTTAppActiveStatus(&is_ott_app_active)) &&
+        (is_ott_app_active == TRUE))
+    {
+        /* OTT app is active: postpone reboot to next CE schedule reboot period */
+        time_diff = (ULONG)f_auto_standy_reboot_config.min_stb_run_time_CE;
+        EPGE_DBG(("CE reboot: OTT app active, postponing for %lu sec",
+            time_diff));
+
+        if (f_ce_reboot_window_timer_id != INVALID_TIMER_ID)
+        {
+            TIMERUTIL_StopTimer(f_ce_reboot_window_timer_id);
+            f_ce_reboot_window_timer_id = INVALID_TIMER_ID;
+        }
+        TIMERUTIL_StartTimer(
+            &f_ce_reboot_window_timer_id,
+            (time_diff * NUMBER_OF_MILLISECONDS_PER_SEC),
+            (TIMER_CALLBACK)CERebootWindowTimerCallback,
+            NULL);
+    }
+    else
+#endif /* FEATURE_PRE_INTEGRATED_OTT_APPS */
+    {
+        has_recording = CheckForUserRecording(&recording_info);
+        has_reminder = CheckForCEReminderConflict(&reminder_info);
+
+        if ((!has_recording) && (!has_reminder))
+        {
+            EPGE_DBG(("No recordings or reminders. Notifying CE schedule reboot"));
+            NotifyCEScheduleRebootEvent(
+                CE_SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION);
+
+            if (f_ce_reboot_confirm_timer_id != INVALID_TIMER_ID)
+            {
+                TIMERUTIL_StopTimer(f_ce_reboot_confirm_timer_id);
+                f_ce_reboot_confirm_timer_id = INVALID_TIMER_ID;
+            }
+            TIMERUTIL_StartTimer(
+                &f_ce_reboot_confirm_timer_id,
+                (f_auto_standy_reboot_config.reboot_confirmation_timeout *
+                    NUMBER_OF_MILLISECONDS_PER_SEC),
+                (TIMER_CALLBACK)CEScheduleRebootConfirmTimerCallback,
+                NULL);
+            EPGE_DBG(("CE reboot confirmation timer started for [%lu] sec",
+                f_auto_standy_reboot_config.reboot_confirmation_timeout));
+        }
+        else
+        {
+            /* Recording or reminder pending - wait for time_to_start + 1 min,
+             * then retry. Use the maximum wait time to cover all pending jobs.
+             */
+            if (has_recording)
+            {
+                wait_time = recording_info.job_data.time_to_start +
+                    (ULONG)CE_REBOOT_WAIT_EXTRA_TIME_SECS;
+            }
+            if (has_reminder)
+            {
+                reminder_wait = reminder_info.job_data.time_to_start +
+                    (ULONG)CE_REBOOT_WAIT_EXTRA_TIME_SECS;
+                if (reminder_wait > wait_time)
+                {
+                    wait_time = reminder_wait;
+                }
+            }
+            EPGE_DBG(("Recording/reminder pending. Waiting %lu sec", wait_time));
+
+            if (f_ce_recording_wait_timer_id != INVALID_TIMER_ID)
+            {
+                TIMERUTIL_StopTimer(f_ce_recording_wait_timer_id);
+                f_ce_recording_wait_timer_id = INVALID_TIMER_ID;
+            }
+            TIMERUTIL_StartTimer(
+                &f_ce_recording_wait_timer_id,
+                (wait_time * NUMBER_OF_MILLISECONDS_PER_SEC),
+                (TIMER_CALLBACK)CERecordingWaitTimerCallback,
+                NULL);
+        }
+    }
+}
+
+/*********************************************************************
+ *
+ *  Function Name : CEScheduleRebootConfirmTimerCallback
+ *
+ *  Description   : Called when the reboot confirmation timeout expires.
+ *                  The application did not respond within the timeout,
+ *                  so proceed with the reboot.
+ *
+ *  Parameters    : user_data - Timer user data
+ *
+ *  Returns       : STATUS
+ *
+ ********************************************************************/
+static STATUS CEScheduleRebootConfirmTimerCallback(_in_ TAG user_data)
+{
+    f_ce_reboot_confirm_timer_id = INVALID_TIMER_ID;
+
+    EPGE_DBG(("CE reboot confirmation timeout expired. Rebooting..."));
+    SaveLastTunedChannelAndReboot();
+
+    return OK;
+}
+
+/*********************************************************************
+ *
+ *  Function Name : RegisterTimerForCERebootWindowDuration
+ *
+ *  Description   : Registers a timer to fire at the start of the next
+ *                  CE reboot operating window. Mirrors
+ *                  RegisterTimerForAutoStandbyWindowDuration() but uses
+ *                  the CE-specific timer handle and callback.
+ *
+ *  Parameters    : void
+ *
+ *  Returns       : void
+ *
+ ********************************************************************/
+static void RegisterTimerForCERebootWindowDuration(void)
+{
+    ULONG time_diff = 0;
+
+    if (f_ce_reboot_window_timer_id != INVALID_TIMER_ID)
+    {
+        TIMERUTIL_StopTimer(f_ce_reboot_window_timer_id);
+        f_ce_reboot_window_timer_id = INVALID_TIMER_ID;
+    }
+
+    /* CE reboot uses the same operating-period boundary as auto standby to
+     * determine the start of the next reboot window. */
+    time_diff = AutoStandby_GetAutoStandbyTimeDiff();
+
+    EPGE_DBG(("CE reboot: Total time registered for next window: %lu sec",
+        time_diff));
+
+    TIMERUTIL_StartTimer(
+        &f_ce_reboot_window_timer_id,
+        (time_diff * NUMBER_OF_MILLISECONDS_PER_SEC),
+        (TIMER_CALLBACK)CERebootWindowTimerCallback,
+        NULL);
+}
+
+/*********************************************************************
+ *
+ *  Function Name : HandleCEScheduleRebootCheck
+ *
+ *  Description   : Core logic for the CE schedule reboot window check.
+ *                  If the box is in NORMAL_MODE and in the reboot window,
+ *                  checks recordings/reminders and notifies. If not in
+ *                  window, starts a timer for the next window start.
+ *                  Used by both the CE minimum run time timer callback
+ *                  and the reboot window start timer callback.
+ *
+ *  Parameters    : void
+ *
+ *  Returns       : void
+ *
+ ********************************************************************/
+static void HandleCEScheduleRebootCheck(void)
+{
+    OPERATING_MODES mode = NORMAL_MODE;
+    BOOLEAN in_range = FALSE;
+    STATUS status = ERROR;
+    ULONG total_wait_time = 0;
+
+    APIGetSTBOperatingMode(&mode);
+
+    if (mode == NORMAL_MODE)
+    {
+        status = ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod(&in_range);
+        EPGE_DBG(("HandleCEScheduleRebootCheck: in_range=%d status=%d",
+            in_range, status));
+
+        if ((status == OK) && (in_range == FALSE))
+        {
+            /* Not in reboot window - start timer for start of window */
+            RegisterTimerForCERebootWindowDuration();
+        }
+        else if ((status == OK) && (in_range == TRUE))
+        {
+            /* In reboot window - add a random delay before checking recordings
+             * and notifying, same as the auto standby reboot random timer
+             * logic in EnterPowerSaveMode(). Guard time is not considered to
+             * keep the CE reboot delay short and avoid missing the window.
+             */
+            if (f_ce_reboot_window_timer_id != INVALID_TIMER_ID)
+            {
+                TIMERUTIL_StopTimer(f_ce_reboot_window_timer_id);
+                f_ce_reboot_window_timer_id = INVALID_TIMER_ID;
+            }
+
+            total_wait_time = CalculateAutoStandbyRebootTime();
+            EPGE_DBG(("CE reboot: in window, random wait %lu sec",
+                total_wait_time));
+
+            if (TRUE == AutoStandby_IsRandomTimeWithinOperatingPeriod(
+                    total_wait_time))
+            {
+                TIMERUTIL_StartTimer(
+                    &f_ce_reboot_window_timer_id,
+                    (total_wait_time * NUMBER_OF_MILLISECONDS_PER_SEC),
+                    (TIMER_CALLBACK)CERandomDelayTimerCallback,
+                    NULL);
+            }
+            else
+            {
+                /* Random time extends beyond window - register for next window */
+                EPGE_DBG(("CE reboot: Registering timer for next CE reboot window"));
+                RegisterTimerForCERebootWindowDuration();
+            }
+        }
+        else
+        {
+            EPGE_ERROR_DBG(("HandleCEScheduleRebootCheck: "
+                "IsCurrentTimeInOperatingPeriod failed, status=%d", status));
+        }
+    }
+    else
+    {
+        EPGE_DBG(("HandleCEScheduleRebootCheck: Box not in NORMAL_MODE [%u]",
+            mode));
+    }
+}
+
+/*********************************************************************
+ *
+ *  Function Name : CERandomDelayTimerCallback
+ *
+ *  Description   : Called after the random delay within the CE reboot
+ *                  window expires. Proceeds to check recordings and
+ *                  reminders before notifying the application.
+ *
+ *  Parameters    : void
+ *
+ *  Returns       : void
+ *
+ ********************************************************************/
+static void CERandomDelayTimerCallback(void)
+{
+    f_ce_reboot_window_timer_id = INVALID_TIMER_ID;
+    CheckAndNotifyCEScheduleReboot();
+}
+
+/*********************************************************************
+ *
+ *  Function Name : CERebootWindowTimerCallback
+ *
+ *  Description   : Called when the reboot window start timer expires.
+ *                  Delegates to HandleCEScheduleRebootCheck.
+ *
+ *  Parameters    : void
+ *
+ *  Returns       : void
+ *
+ ********************************************************************/
+static void CERebootWindowTimerCallback(void)
+{
+    f_ce_reboot_window_timer_id = INVALID_TIMER_ID;
+    HandleCEScheduleRebootCheck();
+}
+
+/*********************************************************************
+ *
+ *  Function Name : CEScheduleRebootTimerCallback
+ *
+ *  Description   : Called when the CE minimum run time timer expires.
+ *                  Delegates to HandleCEScheduleRebootCheck.
+ *
+ *  Parameters    : timer - TIMEUTIL_TIMER structure
+ *
+ *  Returns       : STATUS
+ *
+ ********************************************************************/
+static STATUS CEScheduleRebootTimerCallback(_in_ TIMEUTIL_TIMER *timer)
+{
+    HandleCEScheduleRebootCheck();
+    return OK;
+}
+
+/*********************************************************************
+ *
+ *  Function Name : StartCEScheduleRebootTimer
+ *
+ *  Description   : Starts the CE schedule reboot timer using the
+ *                  already-read f_auto_standy_reboot_config.
+ *
+ *  Parameters    : void
+ *
+ *  Returns       : void
+ *
+ ********************************************************************/
+static void StartCEScheduleRebootTimer(void)
+{
+    f_ce_schedule_reboot_timer.delay =
+        (ULONG)f_auto_standy_reboot_config.min_stb_run_time_CE;
+    f_ce_schedule_reboot_timer.timer_proc = CEScheduleRebootTimerCallback;
+    TIMEUTIL_SetTimer(&f_ce_schedule_reboot_timer);
+    EPGE_DBG(("CE schedule reboot timer started for [%lu] sec",
+        f_ce_schedule_reboot_timer.delay));
 }
 
 #endif

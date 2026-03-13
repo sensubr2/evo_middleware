@@ -194,6 +194,20 @@ void ENGAPIPMMRegisterCEScheduleRebootHandler(_in_ CEScheduleRebootHandler handl
  *
  *******************************************************************************/
 STATUS ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action);
+
+/*******************************************************************************
+ *  Function Name : PMMSetCEScheduleRebootEnabled
+ *
+ *  Description   : Set CE schedule reboot enabled or disabled. When enabled,
+ *                  starts the CE minimum run time timer. Called from the
+ *                  autostandby init flow based on CE bit and autostandby mode.
+ *
+ *  Arguments In  : _in_ BOOLEAN enabled - TRUE to enable, FALSE to disable
+ *
+ *  Returns       : void
+ *
+ *******************************************************************************/
+void PMMSetCEScheduleRebootEnabled(_in_ BOOLEAN enabled);
 #endif
 
 /*******************************************************************************

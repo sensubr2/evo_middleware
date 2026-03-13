@@ -4,14 +4,16 @@ Auto Standby CE Box Support - Disable for Commercial, Enable for Residential
 
 :Author: Code Designer Agent
 :Date: 2026-02-26
-:Version: 3.0
+:Version: 4.0
 :Status: In Progress
 :JIRA ID: IPDTH-58667
-:Story ID: IPDTH-58734
+:Story IDs: IPDTH-58734, IPDTH-58731
 :PR #1: https://github.com/synamedia-evo-sw/evo_middleware/pull/1509
 :PR #2: https://github.com/synamedia-evo-sw/evo_middleware/pull/XXXX
+:PR #3: https://github.com/synamedia-evo-sw/evo_middleware/pull/1567
 :PR Title #1: feat: [IPDTH-58667][Astro-C] Auto Standby CE box support - disable for commercial, enable for residential
 :PR Title #2: feat: [IPDTH-58667][Astro-C] story:[IPDTH-58734] Add schedule reboot confirmation notification interface
+:PR Title #3: feat: [IPDTH-58667][Astro-C] story:[IPDTH-58731] CE schedule reboot init flow and timer implementation
 :Filename: IPDTH-58667.rst
 
 Overview
@@ -2935,6 +2937,473 @@ Version History Update
 - **v2.1** (2026-02-25): Appended IPDTH-58735 — ``ENGAPIPMMControlCEScheduleReboot``
   API documentation including ``CE_SCHEDULE_REBOOT`` enum, IPC/RPC architecture,
   component flow, data flow, and testing strategy.
+
+---
+
+Story IPDTH-58731: Handle Periodic Reboot in Window Duration in Active Mode
+===========================================================================
+
+Overview
+--------
+
+This story implements the CE schedule reboot initialization flow and timer
+mechanism. The feature enables automatic periodic reboot for CE (Commercial
+Equipment) boxes during a configured operating window, after the box has run
+for a minimum time (``min_stb_run_time_CE``). A random delay within the window
+prevents all CE boxes from rebooting simultaneously. All changes are under
+``FEATURE_AUTO_STANDBY_REBOOT``.
+
+Use Cases
+---------
+
+Use Case 1: CE Box with AutoStandby Enabled
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** When ``min_stb_run_time_CE`` is configured, CE bit is set
+(commercial mode), and autostandby is currently enabled, disable autostandby
+and mark CE schedule reboot as disabled.
+
+**Acceptance Criteria:**
+
+1. ``f_auto_standby_control.auto_standby_mode`` set to ``AUTO_STANDBY_DISABLED``
+2. ``PMMSetCEScheduleRebootEnabled(FALSE)`` is called
+3. CE schedule reboot timer is NOT started
+
+Use Case 2: CE Box with AutoStandby Disabled
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** When ``min_stb_run_time_CE`` is configured, CE bit is set
+(commercial mode), and autostandby is already disabled, enable CE schedule
+reboot.
+
+**Acceptance Criteria:**
+
+1. ``PMMSetCEScheduleRebootEnabled(TRUE)`` is called
+2. CE schedule reboot timer starts for ``min_stb_run_time_CE`` seconds
+
+Use Case 3: Non-CE Box (CE bit not set)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** When ``min_stb_run_time_CE`` is configured but CE bit is not
+set (residential mode), disable CE schedule reboot and continue normal
+autostandby flow.
+
+**Acceptance Criteria:**
+
+1. ``PMMSetCEScheduleRebootEnabled(FALSE)`` is called
+2. Normal autostandby flow continues unmodified
+
+Use Case 4: min_stb_run_time_CE Not Configured
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** When ``min_stb_run_time_CE`` is not set (zero), the current
+autostandby flow continues and CE schedule reboot is disabled.
+
+**Acceptance Criteria:**
+
+1. ``PMMSetCEScheduleRebootEnabled(FALSE)`` is called
+2. Current autostandby mode is not modified
+
+Use Case 5: CE Schedule Reboot Timer Expiry – Not in Window
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** On expiry of the CE schedule reboot timer, the box is in
+``NORMAL_MODE`` but the current time is NOT within the configured reboot
+window.
+
+**Acceptance Criteria:**
+
+1. ``RegisterTimerForCERebootWindowDuration()`` is called to start a timer
+   for the remaining time until the window opens.
+2. On window start, ``CERebootWindowTimerCallback`` triggers
+   ``HandleCEScheduleRebootCheck()`` again.
+
+Use Case 6: CE Schedule Reboot Timer Expiry – In Window, Random Delay Fits
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** On expiry of the CE schedule reboot timer, the box is in
+``NORMAL_MODE`` and the current time IS within the reboot window. A random
+delay computed by ``CalculateAutoStandbyRebootTime()`` fits within the
+remaining window duration.
+
+**Acceptance Criteria:**
+
+1. ``CalculateAutoStandbyRebootTime()`` returns a ``total_wait_time`` value.
+2. ``AutoStandby_IsRandomTimeWithinOperatingPeriod(total_wait_time)`` returns
+   TRUE.
+3. ``CERandomDelayTimerCallback`` is started for ``total_wait_time`` seconds.
+4. On expiry of the random delay timer, ``CheckAndNotifyCEScheduleReboot()``
+   is invoked.
+
+Use Case 7: CE Schedule Reboot Timer Expiry – In Window, Random Delay Exceeds Window
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** On expiry of the CE schedule reboot timer, the box is in
+``NORMAL_MODE`` and within the reboot window, but the computed random delay
+extends beyond the window end.
+
+**Acceptance Criteria:**
+
+1. ``AutoStandby_IsRandomTimeWithinOperatingPeriod(total_wait_time)`` returns
+   FALSE.
+2. ``RegisterTimerForCERebootWindowDuration()`` defers reboot to the next
+   window period.
+
+Use Case 8: Check and Notify CE Schedule Reboot – No Conflicts
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** ``CheckAndNotifyCEScheduleReboot()`` is called with no
+active recordings, no imminent reminders, and no OTT app active.
+
+**Acceptance Criteria:**
+
+1. ``CheckForUserRecording()`` returns no conflict.
+2. ``CheckForCEReminderConflict()`` returns no conflict.
+3. ``NotifyCEScheduleRebootEvent(CE_SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION)``
+   is called.
+4. Confirmation timeout timer (``f_ce_reboot_confirm_timer_id``) is started for
+   ``reboot_confirmation_timeout`` seconds.
+
+Use Case 9: Check and Notify CE Schedule Reboot – Recording Pending
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** ``CheckAndNotifyCEScheduleReboot()`` finds an active
+recording scheduled to start within the reboot window.
+
+**Acceptance Criteria:**
+
+1. ``CheckForUserRecording()`` returns a conflict with ``time_to_start`` seconds
+   until the next recording.
+2. A wait timer is started for ``time_to_start + CE_REBOOT_WAIT_EXTRA_TIME_SECS``
+   (60 s; defined as ``#define CE_REBOOT_WAIT_EXTRA_TIME_SECS 60``).
+3. On expiry, ``CheckAndNotifyCEScheduleReboot()`` is retried.
+
+Use Case 10: Check and Notify CE Schedule Reboot – Reminder Imminent
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** ``CheckAndNotifyCEScheduleReboot()`` finds an imminent
+reminder within the ``reminder_alert_time`` window.
+
+**Acceptance Criteria:**
+
+1. ``CheckForCEReminderConflict()`` detects reminder conflict; returns
+   ``time_to_start`` seconds until the reminder.
+2. Both a recording conflict and a reminder conflict can occur simultaneously.
+   The wait timer is started for
+   ``max(recording_wait, reminder_wait) + CE_REBOOT_WAIT_EXTRA_TIME_SECS``
+   (60 s), where ``recording_wait`` is 0 if no recording conflict exists and
+   ``reminder_wait`` is 0 if no reminder conflict exists.
+3. On expiry, ``CheckAndNotifyCEScheduleReboot()`` is retried.
+
+Use Case 11: Check and Notify CE Schedule Reboot – OTT App Active
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** ``CheckAndNotifyCEScheduleReboot()`` detects that an OTT
+integrated app is currently active (``FEATURE_PRE_INTEGRATED_OTT_APPS``).
+
+**Acceptance Criteria:**
+
+1. Reboot notification is postponed.
+2. A wait timer is started for ``min_stb_run_time_CE`` seconds.
+3. On expiry, ``CheckAndNotifyCEScheduleReboot()`` is retried.
+
+Use Case 12: Application Confirms Reboot (CE_SCHEDULE_REBOOT_NOW)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** Within the reboot confirmation timeout, the application calls
+``ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW)`` to initiate
+reboot immediately.
+
+**Acceptance Criteria:**
+
+1. Confirmation timeout timer is cancelled.
+2. ``SaveLastTunedChannelAndReboot()`` is called.
+
+Use Case 13: Application Postpones Reboot (CE_SCHEDULE_REBOOT_POSTPONE)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** Within the reboot confirmation timeout, the application calls
+``ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE)`` to defer
+the reboot.
+
+**Acceptance Criteria:**
+
+1. Confirmation timeout timer is stopped.
+2. A new timer is started for ``min_stb_run_time_CE`` seconds.
+3. On expiry, ``NotifyCEScheduleRebootEvent(CE_SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION)``
+   is sent again and the confirmation timeout restarts.
+
+Use Case 14: Confirmation Timeout Expiry (No Application Response)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** The application does not respond within the confirmation
+timeout window.
+
+**Acceptance Criteria:**
+
+1. ``CEScheduleRebootConfirmTimerCallback`` fires.
+2. ``SaveLastTunedChannelAndReboot()`` is called automatically.
+
+Use Case 15: CE Schedule Reboot Disabled at Runtime
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Description:** ``PMMSetCEScheduleRebootEnabled(FALSE)`` is called at runtime
+(e.g., card removed or autostandby re-enabled).
+
+**Acceptance Criteria:**
+
+1. All active CE schedule reboot timers are stopped.
+2. ``AutoStandbyRebootInit()`` is called to restart the regular
+   ``f_standby_reboot_timer``.
+
+Design
+------
+
+Component Overview
+~~~~~~~~~~~~~~~~~~
+
+The following components are modified:
+
+- ``engine/AppEngine/code/autostandby.c``: Init flow updated to implement the
+  three-case CE mode detection logic and call ``PMMSetCEScheduleRebootEnabled``
+- ``engine/AppEngine/code/pmm.c``: New CE schedule reboot timer functions and
+  ``PMMSetCEScheduleRebootEnabled`` implementation
+- ``engine/AppEngine/include/pmm.h``: ``PMMSetCEScheduleRebootEnabled``
+  declaration added
+
+New Functions in ``pmm.c``
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``PMMSetCEScheduleRebootEnabled(_in_ BOOLEAN enabled)``
+  Public function called from autostandby init. Sets
+  ``f_ce_schedule_reboot_enabled`` flag. When *enabled* is TRUE, calls
+  ``StartCEScheduleRebootTimer()``. When FALSE, stops all CE timers and
+  calls ``AutoStandbyRebootInit()`` to resume regular standby reboot flow.
+
+``UpdateCEScheduleRebootEnabled(void)``
+  Static. Invoked by ``AutoStandbyRebootInit()`` only when
+  ``f_ce_schedule_reboot_enabled == FALSE``. Reads the CE bit via
+  ``ENGAPIVideoguardGetCardStatus`` / ``ENGAPIVideoguardReadCaPersonalProperty``
+  and the autostandby mode via ``ENGAPIAutoStandbyGetAutoStandbyControl``,
+  then sets ``f_ce_schedule_reboot_enabled`` accordingly. Avoids re-reading
+  hardware on the normal post-boot path (when the flag is already TRUE).
+
+``StartCEScheduleRebootTimer(void)``
+  Static. Reads ``min_stb_run_time_CE`` via ``Client_AutoStandRebootConfig()``
+  and starts a ``TIMEUTIL_SetTimer`` for that duration with
+  ``CEScheduleRebootTimerCallback`` as the callback.
+
+``CEScheduleRebootTimerCallback(_in_ TIMEUTIL_TIMER *timer)``
+  Static. Called on expiry of the CE minimum run time timer. Checks operating
+  mode via ``APIGetSTBOperatingMode``. If in ``NORMAL_MODE``, calls
+  ``HandleCEScheduleRebootCheck()``. If not in ``NORMAL_MODE``, silently
+  ignores.
+
+``HandleCEScheduleRebootCheck(void)``
+  Static. Checks whether the current time is within the reboot operating
+  window via ``ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod``.
+
+  - **Not in window**: calls ``RegisterTimerForCERebootWindowDuration()`` to
+    wait until the window opens.
+  - **In window**: calls ``CalculateAutoStandbyRebootTime()`` to compute a
+    random ``total_wait_time``. If
+    ``AutoStandby_IsRandomTimeWithinOperatingPeriod(total_wait_time)`` is TRUE,
+    starts ``CERandomDelayTimerCallback`` for ``total_wait_time`` seconds.
+    Otherwise, calls ``RegisterTimerForCERebootWindowDuration()`` to defer to
+    the next window.
+
+``RegisterTimerForCERebootWindowDuration(void)``
+  Static helper mirroring ``RegisterTimerForAutoStandbyWindowDuration()``.
+  Reads ``AutoStandby_GetAutoStandbyTimeDiff()`` and starts
+  ``f_ce_reboot_window_timer_id`` via ``TIMERUTIL_StartTimer`` with
+  ``CERebootWindowTimerCallback``.
+
+``CERandomDelayTimerCallback(_in_ TAG user_data)``
+  Static. Called after the random delay within the reboot window expires.
+  Directly calls ``CheckAndNotifyCEScheduleReboot()``.
+
+``CERebootWindowTimerCallback(void)``
+  Static. Called when the window start timer fires. If box is in
+  ``NORMAL_MODE``, calls ``HandleCEScheduleRebootCheck()`` to re-evaluate
+  the window and random delay.
+
+``CheckForCEReminderConflict(_out_ ULONG *p_time_to_start)``
+  Static. Combines the XTV reminder filter from ``CheckForUserReminder()``
+  with the ``reminder_alert_time`` window check from
+  ``IsReminderConflictExist()``. Returns TRUE if an imminent reminder is
+  detected and sets ``*p_time_to_start`` to seconds until the reminder.
+
+``CheckAndNotifyCEScheduleReboot(void)``
+  Static. Checks ``CheckForUserRecording()`` and
+  ``CheckForCEReminderConflict()``.
+
+  - If either returns a conflict, starts a wait timer for
+    ``max(recording_wait, reminder_wait) + CE_REBOOT_WAIT_EXTRA_TIME_SECS``
+    (60 s) and retries on expiry via ``CERecordingWaitTimerCallback``.
+  - If OTT app is active (``FEATURE_PRE_INTEGRATED_OTT_APPS``), starts a
+    postpone timer for ``min_stb_run_time_CE`` seconds and retries.
+  - If no conflict, calls
+    ``NotifyCEScheduleRebootEvent(CE_SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION)``
+    and starts ``f_ce_reboot_confirm_timer_id`` for
+    ``reboot_confirmation_timeout`` seconds with
+    ``CEScheduleRebootConfirmTimerCallback``.
+
+``CERecordingWaitTimerCallback(_in_ TAG user_data)``
+  Static. Called when the recording / reminder wait timer expires (handles
+  both recording and reminder conflict scenarios). Calls
+  ``CheckAndNotifyCEScheduleReboot()`` again.
+
+``CEScheduleRebootConfirmTimerCallback(_in_ TAG user_data)``
+  Static. Called when the confirmation timeout expires (no application
+  response). Calls ``SaveLastTunedChannelAndReboot()`` automatically.
+
+Data Flow
+~~~~~~~~~
+
+::
+
+  ENGAPIAutoStandbyInit()
+        |
+        |-- min_stb_run_time_CE > 0?
+        |       |
+        |       YES -- CE bit set?
+        |       |       |
+        |       |       YES -- AutoStandby ENABLED?
+        |       |       |           |
+        |       |       |           YES -> disable autostandby
+        |       |       |                  PMMSetCEScheduleRebootEnabled(FALSE)
+        |       |       |           |
+        |       |       |           NO  -> PMMSetCEScheduleRebootEnabled(TRUE)
+        |       |       |                  StartCEScheduleRebootTimer()
+        |       |       |                        |
+        |       |       |                  CEScheduleRebootTimerCallback
+        |       |       |                        |
+        |       |       |                  HandleCEScheduleRebootCheck()
+        |       |       |                        |
+        |       |       |             in reboot window?
+        |       |       |                  NO  -> RegisterTimerForCERebootWindowDuration()
+        |       |       |                              |
+        |       |       |                         CERebootWindowTimerCallback
+        |       |       |                              |
+        |       |       |                         HandleCEScheduleRebootCheck()  [loop]
+        |       |       |                  YES -> CalculateAutoStandbyRebootTime()
+        |       |       |                              |
+        |       |       |               random fits in window?
+        |       |       |                  NO  -> RegisterTimerForCERebootWindowDuration()
+        |       |       |                  YES -> CERandomDelayTimerCallback(total_wait_time)
+        |       |       |                              |
+        |       |       |                    CheckAndNotifyCEScheduleReboot()
+        |       |       |                              |
+        |       |       |              OTT app active? -> postpone min_stb_run_time_CE [retry]
+        |       |       |              recording/reminder? -> wait time_to_start+60s [retry]
+        |       |       |              no conflict?
+        |       |       |                   -> NotifyCEScheduleRebootEvent(AWAITING_CONFIRMATION)
+        |       |       |                      start f_ce_reboot_confirm_timer_id
+        |       |       |                              |
+        |       |       |              app responds NOW? -> cancel timer, reboot
+        |       |       |              app responds POSTPONE? -> restart min_stb_run_time_CE timer
+        |       |       |              timeout?  -> SaveLastTunedChannelAndReboot()
+        |       |       |
+        |       |       NO  -> PMMSetCEScheduleRebootEnabled(FALSE)
+        |       |
+        |       NO  -> PMMSetCEScheduleRebootEnabled(FALSE)
+
+New Static Variables in ``pmm.c``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
++-----------------------------------+-------------------+-------------------------------+
+| Variable                          | Type              | Purpose                       |
++-----------------------------------+-------------------+-------------------------------+
+| ``f_ce_schedule_reboot_enabled``  | ``BOOLEAN``       | Flag: CE reboot enabled       |
++-----------------------------------+-------------------+-------------------------------+
+| ``f_ce_schedule_reboot_timer``    | ``TIMEUTIL_TIMER``| Min run time timer            |
++-----------------------------------+-------------------+-------------------------------+
+| ``f_ce_reboot_window_timer_id``   | ``ULONG``         | Reboot window start timer ID  |
++-----------------------------------+-------------------+-------------------------------+
+| ``f_ce_reboot_confirm_timer_id``  | ``ULONG``         | Confirmation timeout timer ID |
++-----------------------------------+-------------------+-------------------------------+
+
+L1 Test Coverage
+~~~~~~~~~~~~~~~~
+
+The following mocks and stubs support L1 unit testing for this story.
+
+**Mocks added / updated:**
+
+* ``evo_tools/mocks/qt_glue/system/EvoPlatform_Mock.h`` — ``MOCK_METHOD`` for
+  ``ENGAPIPMMControlCEScheduleReboot`` (guarded by
+  ``FEATURE_AUTO_STANDBY_REBOOT``); ``#include "pmm.h"`` added.
+* ``evo_tools/mocks/qt_glue/system/EvoPlatform.cpp`` — C stub for
+  ``ENGAPIPMMControlCEScheduleReboot`` (guarded by
+  ``FEATURE_AUTO_STANDBY_REBOOT``) to resolve linker errors in
+  ``PLATFORM_controlCEScheduleReboot``.
+* ``evo_tools/mocks/qt_plugins/qt_notifications/interface/notification_interface.h``
+  — ``NotificationCEScheduleRebootNotifierInterface`` proxy class with
+  ``ceScheduleRebootStatusChanged(const QString &state)`` signal and
+  ``CEScheduleRebootNotifier`` typedef, resolving the
+  ``notification.h:122`` compilation error.
+* ``evo_tools/mocks/qt_plugins/qt_notifications/interface/notification_interface.cpp``
+  — Constructor / destructor implementation for the above proxy class.
+* ``evo_tools/mocks/qt_plugins/qt_notifications/interface/moc_notification_interface.cpp``
+  — Qt MOC metadata block for the above proxy class.
+
+**Build definition:**
+
+* ``evo_tools/L1Tests/tests/qt_glue/CMakeLists.txt`` — ``-DFEATURE_AUTO_STANDBY_REBOOT``
+  added to ``add_definitions``.
+
+L4 Test Scenarios
+~~~~~~~~~~~~~~~~~
+
+.. list-table:: Scheduled Reboot – L4 Test Scenarios
+   :header-rows: 1
+   :widths: 8 20 30 42
+
+   * - Test ID
+     - Pre-Condition
+     - Scenario
+     - Expected Result
+   * - SR_T01
+     - Commercial bit not set
+     - Boot the box
+     - Box enters existing autostandby reboot flow
+   * - SR_T02
+     - Commercial bit set
+     - Boot the box; after minimum run time, box is within reboot window
+     - Notify EPG; on EPG OK → reboot immediately
+   * - SR_T03
+     - Commercial bit set
+     - Boot the box; after minimum run time, box is within reboot window
+     - Notify EPG; on EPG postpone → postpone reboot to next minimum run time
+       for scheduled reboot
+   * - SR_T04
+     - Commercial bit set
+     - Boot the box; after minimum run time, box is within reboot window
+     - Notify EPG; on configured timeout → reboot the box
+   * - SR_T05
+     - Commercial bit set
+     - Boot the box; after minimum run time, box is within reboot window;
+       OTT apps active
+     - Do not notify EPG; postpone reboot to next minimum run time for
+       scheduled reboot
+   * - SR_T06
+     - Commercial bit set
+     - Boot the box; after minimum run time, reboot window period elapsed
+     - Reboot in next window period
+   * - SR_T07
+     - Commercial bit set
+     - Smart card removed and re-inserted during operation
+     - Restart minimum run time for scheduled reboot timer
+
+Version History
+~~~~~~~~~~~~~~~
+
+- **v4.0** (2026-03-05): Added IPDTH-58731 — CE schedule reboot init flow
+  and timer implementation in ``autostandby.c`` and ``pmm.c``; added random
+  window delay via ``HandleCEScheduleRebootCheck()`` /
+  ``RegisterTimerForCERebootWindowDuration()``; added reminder conflict check
+  via ``CheckForCEReminderConflict()``; updated L1 test mocks and L4 test
+  scenarios table.
 
 ---
 

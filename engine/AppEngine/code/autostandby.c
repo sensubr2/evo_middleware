@@ -72,8 +72,8 @@
 #include "autostandby.h"
 #include "applog.h"
 #include "parental.h"
-
 #include "videoguard.h"
+#include "pmm.h"
 
 #ifdef FEATURE_CMAF_2_0
 #include "apigfx.h"
@@ -107,12 +107,6 @@ typedef enum _AUTO_STANDBY_STATES
     AUTO_STANDBY_DISABLED_STATE,
     AUTO_STANDBY_INVALID_STATE
 }AUTO_STANDBY_STATES;
-
-typedef enum _AUTO_STANDBY_MODE
-{
-    AUTO_STANDBY_DISABLED,
-    AUTO_STANDBY_ENABLED
-}AUTO_STANDBY_MODE;
 
 typedef STATUS (*STATE_CHANGE_EVENT_HANDLER)(void);
 
@@ -166,8 +160,6 @@ static void AutoStandby_gfxGetTicksSinceLastKeyPress(ULONG *num_ticks);
 
 #ifdef FEATURE_AUTO_STANDBY_REBOOT
 static void ReadCEBitValue(_out_ UBYTE *ce_bit_value);
-static void CheckCEBitAndSetAutoStandbyMode(void);
-static BOOLEAN IsActiveStandbyModeApplicable(void);
 #endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
 /* Auto standby control structure */
@@ -287,9 +279,10 @@ STATUS ENGAPIAutoStandbyInit(void)
 {
     STATUS      status = ERROR;
     uint32_t    client_config_delay_duration = 0;
-#ifdef FEATURE_AUTO_STANDBY_REBOOT        
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
     AUTO_STANDBY_REBOOT_CONFIG reboot_config = {0};
-#endif /* FEATURE_AUTO_STANDBY_REBOOT */        
+    UBYTE ce_bit_value = 0;
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
     EPGE_ENTRY_DBG(("ENGAPIAutoStandbyInit"));
 
@@ -301,15 +294,79 @@ STATUS ENGAPIAutoStandbyInit(void)
                 f_auto_standby_control.current_state = AUTO_STANDBY_INVALID_STATE;
 
 #ifdef FEATURE_AUTO_STANDBY_REBOOT
-            /* Check CE bit and set AutoStandby mode accordingly
-             * Note: This flow is required only for periodic reboot in active mode for CE boxes.
-             * It should be called only if min_stb_run_time_CE has value > 0.
+/*
+ * Auto-standby (NVRAM Value) Behaviour Table
+ * CE bit is set:
+ * +---------------------+---------------------------+-----------------+---------------------+--------------+-----------------------+
+ * | Auto-standby        | NVRAM Value to String     | Standby Reboot  | Active Mode Reboot  | Auto Standby | Auto Standby Reboot   |
+ * | (NVRAM Value)       | Mapping in UI             |                 |                     |              |                       |
+ * +---------------------+---------------------------+-----------------+---------------------+--------------+-----------------------+
+ * | "ON"  (SET)         | "DISABLE"                 | NO              | NO                  | NO           | NO                    |
+ * | "OFF" (NOT-SET)     | "ENABLE"                  | YES             | YES                 | NO           | NO                    |
+ * +---------------------+---------------------------+-----------------+---------------------+--------------+-----------------------+
+ *
+ * CE-Bit is not set:
+ * +---------------------+---------------------------+-----------------+---------------------+--------------+-----------------------+
+ * | Auto-standby        | NVRAM Value to String     | Standby Reboot  | Active Mode Reboot  | Auto Standby | Auto Standby Reboot   |
+ * | (NVRAM Value)       | Mapping in UI             |                 |                     |              |                       |
+ * +---------------------+---------------------------+-----------------+---------------------+--------------+-----------------------+
+ * | "ON"  (SET)         | "ENABLE"                  | YES             | NO                  | YES          | YES                   |
+ * | "OFF" (NOT-SET)     | "DISABLE"                 | YES             | NO                  | NO           | NO                    |
+ * +---------------------+---------------------------+-----------------+---------------------+--------------+-----------------------+
+ */
+            /* Determine CE schedule reboot based on min_stb_run_time_CE,
+             * CE bit value, and current autostandby mode.
              */
-             if (IsActiveStandbyModeApplicable())
-             {
-                CheckCEBitAndSetAutoStandbyMode();
-             }
-#endif
+            if ((Client_AutoStandRebootConfig(&reboot_config) == OK) &&
+                (reboot_config.min_stb_run_time_CE > 0))
+            {
+                ReadCEBitValue(&ce_bit_value);
+                f_last_ce_bit_value = ce_bit_value;
+
+                if (ce_bit_value != 0)
+                {
+                    if (f_auto_standby_control.auto_standby_mode ==
+                        AUTO_STANDBY_ENABLED)
+                    {
+                        /* For CE bit enabled customer, Auto standby enable NVRAM filed is mapped for Auto reboot disable.
+                         * CE bit set, autostandby enabled: disable autostandby
+                         * and disable CE schedule reboot
+                         */
+                        EPGE_DBG(("ENGAPIAutoStandbyInit: CE mode, disabling"
+                            " autostandby"));
+                        f_auto_standby_control.auto_standby_mode =
+                            AUTO_STANDBY_DISABLED;
+                        PMMSetCEScheduleRebootEnabled(FALSE);
+                    }
+                    else
+                    {
+                        /* CE bit set, autostandby disabled: enable CE schedule
+                         * reboot
+                         */
+                        EPGE_DBG(("ENGAPIAutoStandbyInit: CE mode, enabling"
+                            " CE schedule reboot"));
+                        PMMSetCEScheduleRebootEnabled(TRUE);
+                    }
+                }
+                else
+                {
+                    /* CE bit not set (residential): disable CE schedule reboot
+                     */
+                    EPGE_DBG(("ENGAPIAutoStandbyInit: Residential mode,"
+                        " disabling CE schedule reboot"));
+                    PMMSetCEScheduleRebootEnabled(FALSE);
+                }
+            }
+            else
+            {
+                /* min_stb_run_time_CE not set: current autostandby flow and
+                 * disable CE schedule reboot
+                 */
+                EPGE_DBG(("ENGAPIAutoStandbyInit: min_stb_run_time_CE not set,"
+                    " disabling CE schedule reboot"));
+                PMMSetCEScheduleRebootEnabled(FALSE);
+            }
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
             EPGE_DBG(("ENGAPIAutoStandbyInit: going to AUTO_STANDBY_INIT_STATE"));
             status = ChangeAutoStandbyState(AUTO_STANDBY_INIT_STATE);
             f_auto_standby_init_flag = TRUE;
@@ -620,78 +677,21 @@ static void ReadCEBitValue(_out_ UBYTE *ce_bit_value)
     status = ENGAPIVideoguardGetCardStatus(&card_status);
     if (status == OK && card_status == CA_CARD_READY)
     {
-        /* Card is ready, read CE bit */
-        /* ce_bit_value = 1 is Commercial mode, ce_bit_value = 0 is Residential mode */
         status = ENGAPIVideoguardReadCaPersonalProperty(
             CA_PERSONAL_PROPERTY_IS_COMMERICAL, ce_bit_value);
         if (status != OK)
         {
-            EPGE_ERROR_DBG(("ReadCEBitValue: Failed to read CE bit, treating as residential, status: 0x%x", status));
-            *ce_bit_value = 0; /* Default to residential on error */
+            EPGE_ERROR_DBG(("ReadCEBitValue: Failed to read CE bit,"
+                " treating as residential, status: 0x%x", status));
+            *ce_bit_value = 0;
         }
     }
     else
     {
-        EPGE_ERROR_DBG(("ReadCEBitValue: Card not ready or failed to get card status, treating as residential"));
-        *ce_bit_value = 0; /* Default to residential if card not ready */
+        EPGE_ERROR_DBG(("ReadCEBitValue: Card not ready or failed to get"
+            " card status, treating as residential"));
+        *ce_bit_value = 0;
     }
-}
-
-/******************************************************************************
-*   Function        :   CheckCEBitAndSetAutoStandbyMode
-*
-*   Description :   Checks CE bit status and sets AutoStandby mode accordingly
-*                   CE bit = 1 is Commercial mode (AutoStandby disabled)
-*                   CE bit = 0 is Residential mode (AutoStandby enabled)
-*
-* Parameters        :   None
-*
-*   Returns     :   None
-******************************************************************************/
-static void CheckCEBitAndSetAutoStandbyMode(void)
-{
-    UBYTE ce_bit_value = 0;
-
-    /* Read CE bit status */
-    ReadCEBitValue(&ce_bit_value);
-    
-    if (ce_bit_value != 0)
-    {
-        /* CE bit is set - Commercial Equipment, disable AutoStandby */
-        /* Only set mode if value has changed to avoid override for platforms where CE bit is not applicable */
-        if (f_last_ce_bit_value != ce_bit_value)
-        {
-            EPGE_DBG(("CheckCEBitAndSetAutoStandbyMode: CE bit set, disabling AutoStandby"));
-            f_auto_standby_control.auto_standby_mode = AUTO_STANDBY_DISABLED;
-        }
-    }
-    else if (f_last_ce_bit_value != ce_bit_value)
-    {
-        /* CE bit is unset - Residential Equipment, enable AutoStandby */
-        /* Only set mode if value has changed to avoid override for platforms where CE bit is not applicable */
-        EPGE_DBG(("CheckCEBitAndSetAutoStandbyMode: CE bit unset, enabling AutoStandby"));
-        f_auto_standby_control.auto_standby_mode = AUTO_STANDBY_ENABLED;
-    }
-    
-    /* Store the CE bit value for change detection (after if-else block) */
-    f_last_ce_bit_value = ce_bit_value;
-
-}
-
-static BOOLEAN IsActiveStandbyModeApplicable(void)
-{
-    BOOLEAN applicable = FALSE;
-    AUTO_STANDBY_REBOOT_CONFIG reboot_config = {0};
-
-    if (IsAutoStandbyEnabled() == FALSE)
-    {
-        if ((Client_AutoStandRebootConfig(&reboot_config) == OK) &&
-            (reboot_config.min_stb_run_time_CE > 0))
-        {
-            applicable = TRUE;
-        }
-    }
-    return applicable;
 }
 #endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
