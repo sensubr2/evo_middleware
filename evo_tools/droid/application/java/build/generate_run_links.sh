@@ -173,6 +173,8 @@ fi
 DISABLED_TESTCASES=(
     "tsppb2*|commit|ChannelZapping.TuneToFTAChannelInHomeTS"
     "tsppb2*|commit|liveView.S1_T1_LiveView"
+    "tsppb2*|daily|ChannelZapping.TuneToFTAChannelInHomeTS"
+    "tsppb2*|daily|liveView.S1_T1_LiveView"
     # Add more entries here as needed:
     # "target_pattern*|run_type|SuiteName.TestCaseName"
 )

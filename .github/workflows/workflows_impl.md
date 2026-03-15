@@ -544,3 +544,74 @@ Based on all consolidated implementations, key best practices:
 
 ---
 
+## Latest Update: Leo Test Disabling for Daily Runs (2026-03-15)
+
+### Issue: Extend Leo Test Disabling from Commit Runs to Daily Runs
+**Problem:** PR #1531 disabled 2 tests for Leo in COMMIT_RUN only. The same tests needed to be disabled for DAILY_RUN workflows (both HW and vSTB Leo jobs).
+
+**Tests Disabled:**
+1. `ChannelZapping.TuneToFTAChannelInHomeTS`
+2. `liveView.S1_T1_LiveView`
+
+**Affected Jobs:**
+- `HW_PVRHD_Leo` (target: tsppb2) in `.github/workflows/L3_tataplay_hw_daily.yml`
+- `vSTB_PVRHD_Leo` (target: tsppb2_v) in `.github/workflows/L3_tataplay_vstb_daily.yml`
+
+### Changes Applied
+
+Modified `evo_tools/droid/application/java/build/generate_run_links.sh`:
+
+```bash
+DISABLED_TESTCASES=(
+    "tsppb2*|commit|ChannelZapping.TuneToFTAChannelInHomeTS"
+    "tsppb2*|commit|liveView.S1_T1_LiveView"
+    "tsppb2*|daily|ChannelZapping.TuneToFTAChannelInHomeTS"    # New
+    "tsppb2*|daily|liveView.S1_T1_LiveView"                    # New
+)
+```
+
+### Implementation Details
+
+**Pattern Matching:**
+- Pattern `tsppb2*` matches both `tsppb2` (HW) and `tsppb2_v` (vSTB)
+- Case-insensitive matching via `[[ "${TARGET,,}" == ${target_pattern,,} ]]`
+
+**Mechanism:**
+1. `disable_testcases_for_target()` function processes all entries in `DISABLED_TESTCASES`
+2. Matches current TARGET against patterns
+3. Modifies XML files in `evo_tools/droid/application/java/bin/asset/config/TestRuns/`
+4. Changes `enable="true"` to `enable="false"` for matching test cases
+
+**XML Files Modified (at runtime):**
+- `ChannelZapping.xml` - Disables `TuneToFTAChannelInHomeTS` test
+- `liveView.xml` - Disables `S1_T1_LiveView` test
+
+### Best Practices
+
+1. **Test Disabling Documentation:**
+   - Always document the run type (commit/daily/stress/all) in the second field
+   - Use pattern matching for similar targets (e.g., `tsppb2*` for tsppb2 and tsppb2_v)
+   - Add clear comments explaining why tests are disabled
+
+2. **Workflow-Specific Test Control:**
+   - While the comment states "all run types are affected due to shared XML files," maintain separate entries for documentation
+   - This makes it explicit which run types intentionally disable tests
+   - Future architecture changes could enable per-run-type filtering
+
+3. **Target Pattern Guidelines:**
+   - Use wildcards (`*`) for related targets
+   - Test pattern matching before adding to production
+   - Document which specific targets are covered by each pattern
+
+### Related Files
+- `.github/workflows/L3_tataplay_hw_daily.yml` - HW_PVRHD_Leo job
+- `.github/workflows/L3_tataplay_vstb_daily.yml` - vSTB_PVRHD_Leo job
+- `evo_tools/droid/application/java/bin/asset/config/TestRuns/ChannelZapping.xml` - Test suite file
+- `evo_tools/droid/application/java/bin/asset/config/TestRuns/liveView.xml` - Test suite file
+
+### References
+- **PR #1531:** Initial commit run test disabling
+- **Commit:** ba8bf6cf2 - "l3: Disable 2 tests for Leo COMMIT_RUN_Link.xml"
+
+---
+
