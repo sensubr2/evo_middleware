@@ -20,6 +20,8 @@ The following table provides a quick overview of all components and their test c
      - 8
    * - AppEngServer
      - 9
+   * - cmaf_ib
+     - 17
    * - Core_4_0
      - 164
    * - Data_Provider
@@ -28,8 +30,12 @@ The following table provides a quick overview of all components and their test c
      - 36
    * - HDI_CDI_SHIM_2_0
      - 27
+   * - logging_client
+     - 12
    * - MH_NOTIFICATION_SERVICES
      - 39
+   * - player
+     - 3
    * - Processes
      - 61
    * - qt_glue
@@ -37,7 +43,7 @@ The following table provides a quick overview of all components and their test c
    * - qt_plugins
      - 31
    * - **Total**
-     - **586**
+     - **629**
 
 .. contents::
    :depth: 2
@@ -120,6 +126,29 @@ This section summarizes the test cases implemented in the AppEngServer component
      - This test suite validates the ENGAPIDvbSimGetVODServiceGroupIDFromVODBarkerTSID_Stub and ENGAPIDvbSimClearBroadcasterNetworkTuneTimer_Stub functions, covering positive test scenarios with valid inputs, negative scenarios with API errors and serialization failures, boundary conditions with zero and maximum group IDs, edge cases with allocation failures and NULL message pointers, and broadcaster network tune timer clearing functionality.
 
 **Total AppEngServer Component Test Cases: 9**
+
+.. _cmaf_ib_component_l1_testcases_summary:
+
+cmaf_ib Component L1 Test cases Summary
+--------------------------------------------------------
+
+This section summarizes the test cases implemented in the cmaf_ib component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - ConvivaPlatformIntegrationTest.cpp
+     - 14
+     - This comprehensive test suite validates ConvivaPlatform timer lifecycle management (createTimer and destroyTimer methods), focusing on multi-session heartbeat timer support for concurrent video and ad sessions. Tests cover valid parameter scenarios, multiple concurrent sessions, zero init delay, large interval values, callback invocation verification, NULL parameter handling, timer destruction, callback cessation, and full lifecycle validation. Includes Qt event loop integration with QCoreApplication initialization and uses L1_TEST_BUILD macro for test access to private methods.
+   * - IVPALoggingProxyTest.cpp
+     - 3
+     - This test suite validates IVPALoggingProxy crash event processing functionality through indirect testing via upload flow. Tests cover crash event processing with STANDBY state filtering, STB process validation (VERIFIER, MW, NSCLIENT vs CMAF_APP), latest crash temporal selection, multiple crash scenarios with different device states, and crashEvent() signal emission verification using QSignalSpy. Validates crash log file I/O, crashInfo structure parsing, and Qt signal/slot integration for analytics reporting.
+
+**Total cmaf_ib Component Test Cases: 17**
 
 .. _core_4_0_component_l1_testcases_summary:
 
@@ -210,6 +239,26 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
 
 **Total HDI_CDI_SHIM_2_0 Component Test Cases: 27**
 
+.. _logging_client_component_l1_testcases_summary:
+
+logging_client Component L1 Test cases Summary
+--------------------------------------------------------
+
+This section summarizes the test cases implemented in the logging_client component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - media_event_loggerTest.cpp
+     - 12
+     - This test suite validates ad break event notification functions for Conviva analytics integration. Tests cover NotifyAdBreakStartEvent with various ad position types (pre-roll, mid-roll, post-roll) extracted from URL adType parameters, case-insensitive mapping, fallback logic based on start_position, NotifyAdBreakEndEvent with session termination flags, message field validation, NULL pointer handling, empty parameter scenarios, and integration with streaming session context. Includes comprehensive validation of ad metadata extraction, proper-case position mapping, and safe default handling.
+
+**Total logging_client Component Test Cases: 12**
+
 .. _mh_notification_services_component_l1_testcases_summary:
 
 MH_NOTIFICATION_SERVICES Component L1 Test cases Summary
@@ -232,6 +281,26 @@ This section summarizes the test cases implemented in the MH_NOTIFICATION_SERVIC
      - This test suite validates event listener registration, handling of registration failures, parameter validation, and specific target ID scenarios.
 
 **Total MH_NOTIFICATION_SERVICES Component Test Cases: 39**
+
+.. _player_component_l1_testcases_summary:
+
+player Component L1 Test cases Summary
+--------------------------------------------------------
+
+This section summarizes the test cases implemented in the player component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - uplayerTest.cpp
+     - 3
+     - This test suite validates the PLAYER_StartSession function, focusing on basic parameter validation and error condition handling. Tests cover NULL handle pointer scenarios, empty content ID handling, and various context ID validation including boundary conditions. The test fixture initializes the unified player structure to simulate PLAYER_Init() state and configures plugin information for HDDPLAY session type.
+
+**Total player Component Test Cases: 3**
 
 .. _processes_component_l1_testcases_summary:
 
@@ -307,4 +376,7 @@ This section summarizes the test cases implemented in the qt_plugins component.
 
 Total Test Case Count
 ---------------------
-Total test case count is 580.
+Total test case count is **629**.
+
+.. note::
+   This includes test cases from all components: AppEngine (182), AppEngineRPC (8), AppEngServer (9), cmaf_ib (17), Core_4_0 (164), Data_Provider (10), EpgEngine (36), HDI_CDI_SHIM_2_0 (27), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (3), Processes (61), qt_glue (30), and qt_plugins (31).

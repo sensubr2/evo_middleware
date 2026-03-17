@@ -57,13 +57,7 @@ ConvivaPlatform::ConvivaPlatform(void)
     qDebug() << Q_FUNC_INFO;
 
     m_isCCLInitialised = false;
-    m_heartBeatTimer = NULL;
-    m_convivaHeartBeatSession = NULL;
-    m_heartBeatFuncPtr = NULL;
-    m_interval = 0;
     m_networkManager = NULL;
-
-    m_heartBeatTimer = new QTimer(this);
 
 #ifdef TEST_ENABLED
     m_numBytesUploaded = 0;
@@ -85,11 +79,26 @@ ConvivaPlatform::~ConvivaPlatform()
         m_networkManager = NULL;
     }
 
-    if (m_heartBeatTimer)
+    // Clean up all session timers
+    QMapIterator<QTimer*, ConvivaHeartBeatSessionTimerData*> iter(m_heartBeatSessionTimersMap);
+    while (iter.hasNext())
     {
-        delete m_heartBeatTimer;
-        m_heartBeatTimer = NULL;
+        iter.next();
+        QTimer *timer = iter.key();
+        ConvivaHeartBeatSessionTimerData *timerData = iter.value();
+        
+        if (timer)
+        {
+            timer->stop();
+            timer->disconnect();
+            delete timer;
+        }
+        if (timerData)
+        {
+            delete timerData;
+        }
     }
+    m_heartBeatSessionTimersMap.clear();
 
 #ifdef TEST_ENABLED
     if (m_byteUploadTimer)
@@ -464,39 +473,89 @@ void ConvivaPlatform::httpPostRequest(const char *url, const char *contentType,
 }
 
 /**
- * Creates a new timer, starts it after the initial time from the
- * current time, and periodically runs it every specified interval.
- */
+* Creates a new timer, starts it after the initial time from the
+* current time, and periodically runs it every specified interval.
+* Allocates unique ConvivaHeartBeatSessionTimerData per session.
+* Stores callback, session, and interval
+* Returns unique pointer for each session
+* Supports unlimited concurrent video + ad sessions
+*/
 void * ConvivaPlatform::createTimer(ccl_timer_callback func, void *arg,
                            unsigned int init, unsigned int interval)
 {
+    /* Multi-session support: Each video/ad session needs its own independent
+     * heartbeat timer. A QMap stores per-session timer data so concurrent
+     * sessions (e.g., video + ad) each receive heartbeats independently. */
+    ConvivaPlatform *instance = ConvivaPlatform::GetInstance();
+    ConvivaHeartBeatSessionTimerData *timerData = new ConvivaHeartBeatSessionTimerData();
+
     qDebug() << Q_FUNC_INFO << " initial time to wait for the actual timer to start:"<<init;
     qDebug() << Q_FUNC_INFO << ": actual interval:"<<interval;
+    qDebug() << Q_FUNC_INFO << ": session:"<<arg;
 
-    ConvivaPlatform *instance = ConvivaPlatform::GetInstance();
+    if (!timerData) {
+        qCritical() << Q_FUNC_INFO << "Failed to allocate ConvivaHeartBeatSessionTimerData";
+        return NULL;
+    }
 
-    instance->m_convivaHeartBeatSession = (ccl_session_t *) arg;
-    instance->m_heartBeatFuncPtr = func;
-    instance->m_interval = interval;
+    timerData->session = (ccl_session_t *) arg;   // Store session pointer
+    timerData->callback = func;                    // Store callback function
+    timerData->interval = interval;                // Store interval
+    timerData->timer = new QTimer(instance);       // Create unique Qt timer
 
-    instance->m_heartBeatTimer->setSingleShot(true);
-    connect(instance->m_heartBeatTimer, SIGNAL(timeout()), instance, SLOT(initTimeOutSlot()));
-    instance->m_heartBeatTimer->start(init);
+    // Store in map for multi-session support
+    instance->m_heartBeatSessionTimersMap.insert(timerData->timer, timerData);
 
-    return (void *)instance->m_heartBeatTimer;
+    timerData->timer->setSingleShot(true);
+
+    // Pass timerData to callback (CRITICAL: ensures each timer knows its session)
+    QObject::connect(timerData->timer, &QTimer::timeout, instance, [instance, timerData]() {
+        instance->initTimeOutSlot(timerData);
+    });
+
+    timerData->timer->start(init);
+
+    qDebug() << Q_FUNC_INFO << "Created timer for session:" << timerData->session 
+             << "Total active timers:" << instance->m_heartBeatSessionTimersMap.size();
+    return (void *)timerData->timer;  // Return unique timer pointer
 }
 
 /**
- * Destroys the timer.
+ * Destroys a specific timer without affecting other concurrent sessions.
  */
 void ConvivaPlatform::destroyTimer(void *ptimer)
 {
-    qDebug() <<Q_FUNC_INFO <<QDateTime::currentDateTime();
-    ConvivaPlatform::GetInstance()->m_interval = 0;
+    ConvivaPlatform *instance = ConvivaPlatform::GetInstance();
+    QTimer *timer = (QTimer*)ptimer;
+    ConvivaHeartBeatSessionTimerData *timerData = NULL;
 
-    ((QTimer*)ptimer)->stop();
-    disconnect(ConvivaPlatform::GetInstance()->m_heartBeatTimer, SIGNAL(timeout()),
-                            ConvivaPlatform::GetInstance(), SLOT(heartBeatTimeOutSlot()));
+    qDebug() <<Q_FUNC_INFO <<QDateTime::currentDateTime();
+
+    if (!ptimer)
+    {
+        qDebug() << Q_FUNC_INFO <<" ptimer is NULL";
+        return;
+    }
+
+    // Find and remove only this specific timer from map
+    if (instance->m_heartBeatSessionTimersMap.contains(timer))
+    {
+        timerData = instance->m_heartBeatSessionTimersMap.value(timer);
+        qDebug() << Q_FUNC_INFO << "Destroying timer for session:" << timerData->session;
+        
+        timer->stop();
+        timer->disconnect();
+        instance->m_heartBeatSessionTimersMap.remove(timer);
+
+        delete timerData;  // Free the structure
+        delete timer;
+
+        qDebug() << Q_FUNC_INFO << "Timer destroyed, remaining active timers:" << instance->m_heartBeatSessionTimersMap.size();
+    }
+    else
+    {
+        qDebug() << Q_FUNC_INFO << "Timer not found in session timer map";
+    }
 }
 
 /**
@@ -574,7 +633,9 @@ void ConvivaPlatform::rwLockDestroy(void *rwlock)
 void * ConvivaPlatform::memAlloc(size_t size)
 {
     if(size > 0)
+    {
         return malloc(size);
+    }
 
     return NULL;
 }
@@ -582,30 +643,52 @@ void * ConvivaPlatform::memAlloc(size_t size)
 void ConvivaPlatform::memFree(void *memory)
 {
     if(NULL != memory)
+    {
         free(memory);
+    }
 }
 
-void ConvivaPlatform::heartBeatTimeOutSlot(void)
+void ConvivaPlatform::heartBeatTimeOutSlot(ConvivaHeartBeatSessionTimerData *timerData)
 {
-    qDebug() << Q_FUNC_INFO <<QDateTime::currentDateTime() ;
-    m_heartBeatFuncPtr(m_convivaHeartBeatSession);
+    qDebug() << Q_FUNC_INFO <<QDateTime::currentDateTime();
+    if (timerData && timerData->callback && timerData->session)
+    {
+        qDebug() << Q_FUNC_INFO << "Calling heartbeat for session:" << timerData->session;
+        timerData->callback(timerData->session);  // Call with correct session
+    }
+    else
+    {
+        qDebug() << Q_FUNC_INFO << "Invalid timerData";
+    }
 }
 
-void ConvivaPlatform::initTimeOutSlot(void)
+void ConvivaPlatform::initTimeOutSlot(ConvivaHeartBeatSessionTimerData *timerData)
 {
     qDebug() << Q_FUNC_INFO << QDateTime::currentDateTime();
+
+    if (!timerData || !timerData->timer)
+    {
+        qDebug() << Q_FUNC_INFO << "Invalid timerData or timer";
+        return;
+    }
+
     ConvivaPlatform *instance = ConvivaPlatform::GetInstance();
 
-    if(instance->m_heartBeatTimer->isSingleShot())
-         instance->m_heartBeatTimer->setSingleShot(false);
+    if(timerData->timer->isSingleShot())
+    {
+         timerData->timer->setSingleShot(false);
+    }
 
-    disconnect(instance->m_heartBeatTimer, SIGNAL(timeout()),
-                    instance, SLOT(initTimeOutSlot()));
-    connect(instance->m_heartBeatTimer, SIGNAL(timeout()),
-                    instance, SLOT(heartBeatTimeOutSlot()));
-    qDebug() << Q_FUNC_INFO << "Platform::GetInstance()->mInterval"
-             << instance->m_interval;
-    instance->m_heartBeatTimer->start(instance->m_interval);
+    timerData->timer->disconnect();
+    
+    // Pass timerData to heartbeat callback (ensures correct session)
+    QObject::connect(timerData->timer, &QTimer::timeout, instance, [instance, timerData]() {
+        instance->heartBeatTimeOutSlot(timerData);
+    });
+
+    qDebug() << Q_FUNC_INFO << "Starting heartbeat timer with interval:" << timerData->interval
+             << "for session:" << timerData->session;
+    timerData->timer->start(timerData->interval);
 }
 
 #ifdef TEST_ENABLED

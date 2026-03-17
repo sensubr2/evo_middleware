@@ -41,9 +41,6 @@ extern "C"
 #include "safec_mem_lib.h"
 }
 
-/* Ad position string constant */
-#define AD_POSITION_MID_ROLL "Mid-roll"
-
 /* Content type string length */
 #define CONTENT_TYPE_LIVE_LEN 4
 
@@ -92,6 +89,7 @@ ConvivaLoggingProxy::ConvivaLoggingProxy(QObject *parent) :
     m_platformInstance->setIgnoredSslErrorList(serviceObj->getIgnoredSSLErrorList());
 
     memset(&m_playerData, 0, sizeof(PlayerData));
+    memset(&m_adBreakPlayerData, 0, sizeof(PlayerData));
 
     m_isAdbreakStartEventCreated = false;
     m_event = Event::_DEFAULT;
@@ -156,7 +154,6 @@ void ConvivaLoggingProxy::create(void) {
     m_QStringToEnum.insert("EOF", Event::ENDOFFILE);
     m_QStringToEnum.insert("STOP", Event::STOP);
     m_QStringToEnum.insert("ERROR", Event::ERROR);
-    m_QStringToEnum.insert("ATTACH_CONVIVA_SESSION", Event::ATTACH_CONVIVA_SESSION);
     m_QStringToEnum.insert("ADBREAK_START", Event::ADBREAK_START);
     m_QStringToEnum.insert("ADBREAK_END", Event::ADBREAK_END);
 
@@ -502,10 +499,15 @@ void ConvivaLoggingProxy::destroySession(void)
 {
     qDebug() << Q_FUNC_INFO;
 
-    if (m_playerData.adSession)
+    if (m_adBreakPlayerData.ccl)
     {
-        ccl_session_destroy(m_playerData.adSession);
-        m_playerData.adSession = NULL;
+        if (m_adBreakPlayerData.ccl->session)
+        {
+            ccl_session_destroy(m_adBreakPlayerData.ccl->session);
+            m_adBreakPlayerData.ccl->session = NULL;
+        }
+        free(m_adBreakPlayerData.ccl);
+        m_adBreakPlayerData.ccl = NULL;
     }
     m_isAdbreakStartEventCreated = false;
 
@@ -529,19 +531,22 @@ void ConvivaLoggingProxy::destroySession(void)
 }
 
 /**
- * Attaches to the session.
+ * Attaches a session to the player.
+ * Used for both the main video session and the ad session.
  */
-bool ConvivaLoggingProxy::attachSession(void)
+bool ConvivaLoggingProxy::attachSession(ccl_session_t *session)
 {
     qDebug() << Q_FUNC_INFO;
-    static ccl_player_t playerif;
+    static ccl_player_t playerif = {0}; // Static - shared function pointers for all sessions
+    PlayerData* playerData = NULL;
 
-    if (NULL == m_playerData.ccl || NULL == m_playerData.ccl->session)
+    if (NULL == session)
     {
-        qDebug() << Q_FUNC_INFO <<" ccl or ccl->session or data is NULL";
+        qDebug() << Q_FUNC_INFO <<" session is NULL";
         return false;
     }
 
+    // Initialize player interface once (same for both video and ad sessions)
     playerif.start_monitoring =ConvivaLoggingProxy::startMonitoring;
     playerif.stop_monitoring = ConvivaLoggingProxy::stopMonitoring;
     playerif.get_playhead_time = ConvivaLoggingProxy::getPlayheadTime;
@@ -551,8 +556,26 @@ bool ConvivaLoggingProxy::attachSession(void)
     playerif.get_player_type = ConvivaLoggingProxy::getPlayerType;
     playerif.get_player_version = ConvivaLoggingProxy::getPlayerVersion;
 
-    if (CCL_SUCCESS == ccl_session_player_attach(m_playerData.ccl->session,
-                                                 &playerif, &m_playerData))
+    // Determine which player data context to use based on session type
+    if (m_adBreakPlayerData.ccl && session == m_adBreakPlayerData.ccl->session)
+    {
+        // This is an ad session - use separate ad player data
+        playerData = &m_adBreakPlayerData;
+        qDebug() << Q_FUNC_INFO << "Attaching ad session with separate player data";
+    }
+    else if (m_playerData.ccl && session == m_playerData.ccl->session)
+    {
+        // This is the main video session
+        playerData = &m_playerData;
+        qDebug() << Q_FUNC_INFO << "Attaching video session with main player data";
+    }
+    else
+    {
+        qDebug() << Q_FUNC_INFO << "Error: session does not match any known session";
+        return false;
+    }
+
+    if (CCL_SUCCESS == ccl_session_player_attach(session, &playerif, playerData))
     {
         qDebug() << Q_FUNC_INFO <<" ccl_session_player_attach succeeded";
         return true;
@@ -655,27 +678,49 @@ void ConvivaLoggingProxy::setError(QString errorStr, int isFatal)
  */
 void ConvivaLoggingProxy::setNotifierBitrate(uint64_t bitrate)
 {
-    if (NULL == m_playerData.ccl || NULL == m_playerData.ccl->notifier)
+    if (m_playerData.ccl == NULL || m_playerData.ccl->notifier == NULL)
     {
-        qDebug() << Q_FUNC_INFO << " ccl or ccl->notifier or data is NULL";
+        qDebug() << Q_FUNC_INFO << " Either video session data or ccl->notifier is NULL";
         return;
     }
 
+    // Report to video session
     qDebug() << Q_FUNC_INFO << bitrate;
     m_playerData.ccl->notifier->set_stream(m_playerData.ccl->notifier_context,
-                                           bitrate, NULL, NULL);
+                                       bitrate, NULL, NULL);
+
+    if (m_adBreakPlayerData.ccl == NULL || m_adBreakPlayerData.ccl->notifier == NULL)
+    {
+        qDebug() << Q_FUNC_INFO << " ad session ccl or ccl->notifier or data is NULL";
+        return;
+    }
+
+    // Report to adbreak session
+    qDebug() << Q_FUNC_INFO << bitrate;
+    m_adBreakPlayerData.ccl->notifier->set_stream(m_adBreakPlayerData.ccl->notifier_context,
+                                       bitrate, NULL, NULL);
 }
 
 void ConvivaLoggingProxy::setNotifierPlayState(ccl_player_state_t state)
 {
     if (NULL == m_playerData.ccl || NULL == m_playerData.ccl->notifier)
     {
-        qDebug() << Q_FUNC_INFO << " ccl or ccl->notifier or data is NULL";
+        qDebug() << Q_FUNC_INFO << " video session ccl or ccl->notifier or data is NULL";
         return;
     }
-
+    // Report to video session
     qDebug() << Q_FUNC_INFO << "state " << state;
     m_playerData.ccl->notifier->set_state(m_playerData.ccl->notifier_context, state);
+    // For adBreak session
+    if (m_adBreakPlayerData.ccl == NULL || m_adBreakPlayerData.ccl->notifier == NULL)
+    {
+        qDebug() << Q_FUNC_INFO << " ad session ccl or ccl->notifier or data is NULL";
+        return;
+    }
+    // Report to adbreak session
+    qDebug() << Q_FUNC_INFO << "Reporting play state to ad session"<< state;
+    m_adBreakPlayerData.ccl->notifier->set_state(m_adBreakPlayerData.ccl->notifier_context, state);
+
 }
 
 void ConvivaLoggingProxy::setNotifierSeek(ccl_seek_action_t action, int seekToPosition)
@@ -869,24 +914,27 @@ void ConvivaLoggingProxy::createAdConvivaSession(QString msg)
         return;
     }
 
-    QString adPosition = getFieldValue(msg, "adPosition");
-
-    if (!adPosition.isEmpty() && adPosition.compare(AD_POSITION_MID_ROLL, Qt::CaseInsensitive) == 0)
-    {
-        qDebug() << Q_FUNC_INFO << "Mid-roll: detaching main video session";
-        ccl_session_player_detach(m_playerData.ccl->session);
-    }
-
     if (!m_isAdbreakStartEventCreated)
     {
-        qDebug() << Q_FUNC_INFO << "Calling ccl_session_ad_start";
-        if (CCL_SUCCESS == ccl_session_ad_start(m_playerData.ccl->session))
+        qDebug() << Q_FUNC_INFO << "Sending Conviva.PodStart event";
+        ccl_dictionary_t *attr = ccl_dictionary_create();
+        if (NULL == attr)
         {
-            m_isAdbreakStartEventCreated = true;
+            qDebug() << Q_FUNC_INFO << "ccl_dictionary_create failed for PodStart";
         }
         else
         {
-            qDebug() << Q_FUNC_INFO << "ccl_session_ad_start failed";
+            ccl_dictionary_put(attr, "adType", "Server Side");
+            if (CCL_SUCCESS == ccl_session_send_event(m_playerData.ccl->session,
+                                                      "Conviva.PodStart", attr))
+            {
+                m_isAdbreakStartEventCreated = true;
+            }
+            else
+            {
+                qDebug() << Q_FUNC_INFO << "ccl_session_send_event PodStart failed";
+            }
+            ccl_dictionary_destroy(attr);
         }
     }
 
@@ -897,19 +945,48 @@ void ConvivaLoggingProxy::createAdConvivaSession(QString msg)
         return;
     }
 
-    if (NULL != m_playerData.adSession)
-    {
-        qDebug() << Q_FUNC_INFO << "Updating existing ad session metadata";
-        ccl_session_update_content_info(m_playerData.adSession, adInfo);
-    }
-    else
+    if (NULL == m_adBreakPlayerData.ccl)
     {
         qDebug() << Q_FUNC_INFO << "Creating new ad session";
-        m_playerData.adSession = ccl_ad_session_create(
-                                     m_playerData.ccl->session, adInfo);
-        if (NULL == m_playerData.adSession)
+        // Allocate separate CclLib structure for ad session in m_adBreakPlayerData
+        m_adBreakPlayerData.ccl = (CclLib *)calloc(1, sizeof(CclLib));
+        if (NULL == m_adBreakPlayerData.ccl)
         {
-            qDebug() << Q_FUNC_INFO << "ccl_ad_session_create failed";
+            qDebug() << Q_FUNC_INFO << "Failed to allocate m_adBreakPlayerData.ccl structure";
+        }
+        else
+        {
+            m_adBreakPlayerData.ccl->session = ccl_ad_session_create(
+                                         m_playerData.ccl->session, adInfo);
+            if (NULL == m_adBreakPlayerData.ccl->session)
+            {
+                qDebug() << Q_FUNC_INFO << "ccl_ad_session_create failed";
+                free(m_adBreakPlayerData.ccl);
+                m_adBreakPlayerData.ccl = NULL;
+            }
+            else
+            {
+                // Attach ad session with separate player data context
+                if (false == attachSession(m_adBreakPlayerData.ccl->session))
+                {
+                    qDebug() << Q_FUNC_INFO << "attachSession for ad session failed";
+                    ccl_session_destroy(m_adBreakPlayerData.ccl->session);
+                    free(m_adBreakPlayerData.ccl);
+                    m_adBreakPlayerData.ccl = NULL;
+                }
+                else
+                {
+                    // After successful attach, startMonitoring has been called and notifier is ready
+                    // Since this is server-side ad (continuous stream), player is already playing
+                    // Set initial state to ad session immediately
+                    qDebug() << Q_FUNC_INFO << "Ad session attached, setting initial PLAYING state";
+                    if (m_adBreakPlayerData.ccl->notifier != NULL)
+                    {
+                        m_adBreakPlayerData.ccl->notifier->set_state(
+                            m_adBreakPlayerData.ccl->notifier_context, CCL_PLAYER_STATE_PLAYING);
+                    }
+                }
+            }
         }
     }
 
@@ -920,47 +997,41 @@ void ConvivaLoggingProxy::destroyAdSession(bool endAdBreak)
 {
     qDebug() << Q_FUNC_INFO << "endAdBreak:" << endAdBreak;
 
-    if (NULL != m_playerData.adSession)
+    if (NULL != m_adBreakPlayerData.ccl)
     {
-        ccl_session_destroy(m_playerData.adSession);
-        m_playerData.adSession = NULL;
+        if (NULL != m_adBreakPlayerData.ccl->session)
+        {
+            ccl_session_destroy(m_adBreakPlayerData.ccl->session);
+            m_adBreakPlayerData.ccl->session = NULL;
+        }
+        free(m_adBreakPlayerData.ccl);
+        m_adBreakPlayerData.ccl = NULL;
     }
 
     if (endAdBreak)
     {
         if (NULL != m_playerData.ccl && NULL != m_playerData.ccl->session)
         {
-            ccl_session_ad_end(m_playerData.ccl->session);
+            qDebug() << Q_FUNC_INFO << "Sending Conviva.PodEnd event";
+            ccl_dictionary_t *attr = ccl_dictionary_create();
+            if (NULL == attr)
+            {
+                qDebug() << Q_FUNC_INFO << "ccl_dictionary_create failed for PodEnd";
+            }
+            else
+            {
+                ccl_dictionary_put(attr, "adType", "Server Side");
+                if (CCL_SUCCESS != ccl_session_send_event(m_playerData.ccl->session,
+                                                          "Conviva.PodEnd", attr))
+                {
+                    qDebug() << Q_FUNC_INFO << "ccl_session_send_event PodEnd failed";
+                }
+                ccl_dictionary_destroy(attr);
+            }
         }
 
-        // Reset ad break tracking flags
+        /* Reset ad break tracking flags */
         m_isAdbreakStartEventCreated = false;
-    }
-}
-
-void ConvivaLoggingProxy::attachConvivaSession(QString msg)
-{
-    qDebug() << Q_FUNC_INFO;
-    Q_UNUSED(msg);
-
-    if (NULL == m_playerData.ccl || NULL == m_playerData.ccl->session)
-    {
-        qDebug() << Q_FUNC_INFO << "ccl or ccl->session is NULL";
-        return;
-    }
-
-    if (false == attachSession())
-    {
-        qDebug() << Q_FUNC_INFO << "attachSession failed";
-        ccl_session_destroy(m_playerData.ccl->session);
-        m_playerData.ccl->session = NULL;
-        if (m_playerData.ccl)
-        {
-            free(m_playerData.ccl);
-            m_playerData.ccl = NULL;
-        }
-        m_playerData.isSessionCreated = false;
-        m_sessionId = QString();
     }
 }
 
@@ -1195,7 +1266,11 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
                 if (sessionId == m_sessionId)
                 {
                     setNotifierPlayState(CCL_PLAYER_STATE_STOPPED);
-                    destroyAdSession(true);
+                    if (m_isAdbreakStartEventCreated)
+                    {
+                        destroyAdSession(false);
+                        m_isAdbreakStartEventCreated = false;
+                    }
                     destroySession();
                     m_playerData.isSessionCreated = false;
                     m_sessionId = QString();
@@ -1231,7 +1306,11 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
                 {
                     qDebug() << Q_FUNC_INFO << "Fatal error seen! Stopping the session...";
                     setNotifierPlayState(CCL_PLAYER_STATE_STOPPED);
-                    destroyAdSession(true);
+                    if (m_isAdbreakStartEventCreated)
+                    {
+                        destroyAdSession(false);
+                        m_isAdbreakStartEventCreated = false;
+                    }
                     destroySession();
                     m_playerData.isSessionCreated = false;
                     m_sessionId = QString();
@@ -1269,13 +1348,6 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
         }
         break;
 
-        case ATTACH_CONVIVA_SESSION:
-        {
-            qDebug() << Q_FUNC_INFO << "ATTACH_CONVIVA_SESSION msg::" << msg;
-            attachConvivaSession(msg);
-        }
-        break;
-
         case ADBREAK_START:
         {
             qDebug() << Q_FUNC_INFO << "ADBREAK_START msg::" << msg;
@@ -1289,27 +1361,6 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
             adBreakSessionEndedStr = getFieldValue(msg, "adBreakSessionEnded");
             isAdBreakSessionEnded = (adBreakSessionEndedStr == "true");
             destroyAdSession(isAdBreakSessionEnded);
-
-            if (isAdBreakSessionEnded &&
-                NULL != m_playerData.ccl &&
-                NULL != m_playerData.ccl->session)
-            {
-                qDebug() << Q_FUNC_INFO
-                         << "Re-attaching main video session after ad break";
-                if (false == attachSession())
-                {
-                   
-                    qDebug() << Q_FUNC_INFO << "attachSession failed";
-                    ccl_session_destroy(m_playerData.ccl->session);
-                    m_playerData.ccl->session = NULL;
-                    if (m_playerData.ccl) {
-                        free(m_playerData.ccl);
-                        m_playerData.ccl = NULL;
-                    }
-                    m_playerData.isSessionCreated = false;
-                    m_sessionId = QString();
-                }
-            }
         }
         break;
 
@@ -1364,6 +1415,21 @@ void ConvivaLoggingProxy::createConvivaSession(QString msg)
     if (NULL == m_playerData.ccl)
     {
         qDebug() << Q_FUNC_INFO << "createSession failed returned NULL pointer";
+        return;
+    }
+
+    if (false == attachSession(m_playerData.ccl->session))
+    {
+        qDebug() << Q_FUNC_INFO << "attachSession failed";
+        ccl_session_destroy(m_playerData.ccl->session);
+        m_playerData.ccl->session = NULL;
+        if (NULL != m_playerData.ccl)
+        {
+            free(m_playerData.ccl);
+            m_playerData.ccl = NULL;
+        }
+        m_playerData.isSessionCreated = false;
+        m_sessionId = QString();
         return;
     }
 
@@ -2143,8 +2209,13 @@ void ConvivaLoggingProxy::updateContentInfo(QMap<QString, QString> contentInfoMa
 {
     qDebug() << Q_FUNC_INFO;
     PlayerData *playerdata = (PlayerData *) data;
-    playerdata->ccl->notifier = notifier;
-    playerdata->ccl->notifier_context = context;
+    
+    // Store notifier in the ccl context of whichever PlayerData instance this is
+    if (playerdata->ccl != NULL)
+    {
+        playerdata->ccl->notifier = notifier;
+        playerdata->ccl->notifier_context = context;
+    }
 }
 
 /**
@@ -2154,8 +2225,12 @@ void ConvivaLoggingProxy::stopMonitoring(void *data)
 {
     qDebug() << Q_FUNC_INFO;
     PlayerData *playerdata = (PlayerData *) data;
-    playerdata->ccl->notifier = NULL;
-    playerdata->ccl->notifier_context = NULL;
+    
+    if (playerdata->ccl != NULL)
+    {
+        playerdata->ccl->notifier = NULL;
+        playerdata->ccl->notifier_context = NULL;
+    }
 }
 
 /**

@@ -54,6 +54,7 @@ set(QT_LIBS_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../qt_x86-64_libs/lib)
     -DDISABLE_CMAF_LOGS
     -DL1_TEST_BUILD
     -DSAFEC_LIB_SUPPORT
+    -DENABLE_CONVIVA
     -DPLATFORM_ANALYTICS_LOGGER_CRASH_REPORT_STORAGE_PATH="/tmp/crashinfo.txt")
 
     # Force compiler to prioritize mock headers over real ones
@@ -65,31 +66,43 @@ set(QT_LIBS_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../qt_x86-64_libs/lib)
         ${QT_INCLUDE_DIR}/QtCore/
         ${QT_INCLUDE_DIR}/QtNetwork/
         ${QT_INCLUDE_DIR}/QtTest/
-        # Mock directories to override real headers
+        # Test-specific headers to override production headers
         BEFORE SYSTEM
+        ${TEST_FILE_OFFSET}/services/logging_service/include/
+        # Mock directories to override real headers
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/
         ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/
+        ${MOCK_FILE_OFFSET}/ciscosafec/
         ${MOCK_FILE_OFFSET}
         ${MOCK_FILE_OFFSET}/Processes/common/
         # Then original include directories
         ${INC_FILE_OFFSET}/code/evo_middleware/cmaf/logging_service/src
+        ${INC_FILE_OFFSET}/code/evo_middleware/cmaf/logging_service/third_party/conviva/src/include
         ${INC_FILE_OFFSET}/code/ciscosafec/include/
         ${INC_FILE_OFFSET}/code/evo_middleware/system/Processes/common)
 
     set(TEST_FILES
-        services/logging_service/IVPALoggingProxyTest.cpp)
+        services/logging_service/IVPALoggingProxyTest.cpp
+        services/logging_service/ConvivaPlatformIntegrationTest.cpp)
 
     set(SOURCE_FILES
-        ${SRC_FILE_OFFSET}/code/evo_middleware/cmaf/logging_service/src/IVPALoggingProxy.cpp)
+        ${SRC_FILE_OFFSET}/code/evo_middleware/cmaf/logging_service/src/IVPALoggingProxy.cpp
+        ${SRC_FILE_OFFSET}/code/evo_middleware/cmaf/logging_service/src/ConvivaPlatformIntegration.cpp)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/IVPALoggingProxyMoc.cpp
+        ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/ConvivaPlatformIntegrationMoc.cpp
+        ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/ConvivaNetworkReplyHandlerMoc.cpp
+        ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/ConvivaCCLMock.cpp
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/ServiceMock.cpp
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/ServiceMockMoc.cpp
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/Service.cpp
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/ServiceMoc.cpp
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/LoggingServiceMock.cpp
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/LoggingServiceMockMoc.cpp
+
+        # SafeC library mocks
+        ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecCommonMock.cpp
 
         # generated mock classes for QtDBus with Q_OBJECT
         ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/QDBusConnection.cpp

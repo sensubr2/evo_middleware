@@ -22,6 +22,7 @@
 #define CONVIVAPLATFORMINTEGRATION_H_
 
 #include <QJsonObject>
+#include <QMap>
 #include <QObject>
 #include <QNetworkReply>
 #include <QTimer>
@@ -51,6 +52,13 @@ extern "C" {
 #define NOT_AVAILABLE "N/A"
 
 #define APP_NAME "Synamedia App"
+
+typedef struct _ConvivaHeartBeatSessionTimerData {
+    QTimer *timer;                  // Qt timer object
+    ccl_session_t *session;         // Session this timer belongs to
+    ccl_timer_callback callback;    // Heartbeat callback function
+    unsigned int interval;          // Heartbeat interval
+} ConvivaHeartBeatSessionTimerData;
 
 class ConvivaPlatform : public QObject{
 
@@ -109,13 +117,17 @@ public slots:
     /**
     *This signal is emitted when the heart beat timer expires and will be used
     *to send a heartbeat to the server.
+    *@param timerData Per-session timer data containing the session, callback,
+    *       and interval for multi-session heartbeat support (video + ad sessions)
     */
-    void heartBeatTimeOutSlot(void);
+    void heartBeatTimeOutSlot(ConvivaHeartBeatSessionTimerData *timerData);
     /**
     *This signal is emitted when the inital timer expires.and will be used
     *to start the actual heart beat timer.
+    *@param timerData Per-session timer data containing the session, callback,
+    *       and interval for multi-session heartbeat support (video + ad sessions)
     */
-    void initTimeOutSlot(void);
+    void initTimeOutSlot(ConvivaHeartBeatSessionTimerData *timerData);
 
 #ifdef TEST_ENABLED
     /**
@@ -243,18 +255,17 @@ private:
     bool m_isCCLInitialised;
     QNetworkAccessManager *m_networkManager;
     QList<QSslError> m_ignoreSslErrors;
-    QTimer *m_heartBeatTimer;
-    ccl_session_t *m_convivaHeartBeatSession;
-    ccl_timer_callback m_heartBeatFuncPtr;
-    unsigned int m_interval;
+    // Support multiple concurrent sessions (video + multiple ads)
+    QMap<QTimer*, ConvivaHeartBeatSessionTimerData*> m_heartBeatSessionTimersMap;
+    
     QJsonObject m_deviceInfo;
     QString m_deviceBrand;
     QString m_ivpAppVersion;
     QString m_configStoragePath;
 #ifdef TEST_ENABLED
-    quint64 m_numBytesUploaded; // to monitor the number of bytes uploaded by Conviva.
-    quint64 m_sessionDurationInMins; // minutes lapsed in the current playback session.
-    QTimer *m_byteUploadTimer; // a timer of 1 min to print num. of bytes uploaded.
+    quint64 m_numBytesUploaded; /* to monitor the number of bytes uploaded */
+    quint64 m_sessionDurationInMins; /* minutes lapsed in the current session */
+    QTimer *m_byteUploadTimer; /* a timer of 1 min to print num. of bytes */
 #endif
 };
 

@@ -23,6 +23,7 @@
 
 #include <QObject>
 #include <QTimer>
+#include <QEventLoop>
 #include "ConvivaPlatformIntegration.h"
 #include "logger_interface.h"
 
@@ -47,7 +48,6 @@ struct _PlayerData
 {
     CclLib         *ccl;
     bool           isSessionCreated;
-    ccl_session_t  *adSession;
 };
 
 class ConvivaLoggingProxy : public QObject{
@@ -86,7 +86,6 @@ public:
             SUBTITLELANGUAGE_CHANGED,
             TRICKMODE,
             UPDATE_CONVIVA_SESSION,
-            ATTACH_CONVIVA_SESSION,
             ADBREAK_START,
             ADBREAK_END
         };
@@ -166,9 +165,10 @@ private:
     void destroySession(void);
 
     /**
-     * Attaches to the session.
+     * Attaches a session to the player.
+     * Used for both the main video session and the ad session.
      */
-    bool attachSession(void);
+    bool attachSession(ccl_session_t *session);
 
     void sendCustomEvent(QString name, QString value);
 
@@ -202,11 +202,6 @@ private:
      * @param endAdBreak If true, signals end of the entire ad break.
      */
     void destroyAdSession(bool endAdBreak);
-
-    /**
-     * Attaches the main content session player when no pre-roll ad is present.
-     */
-    void attachConvivaSession(QString msg);
 
     /**
      * Sends the DRM-related error message.
@@ -279,6 +274,7 @@ private:
     ConvivaPlatform *m_platformInstance;
     CiscoIbLoggerInterface *m_convivaDBusInterface;
     PlayerData m_playerData;
+    PlayerData m_adBreakPlayerData;  // Separate player data for ad session
     Event m_event;
     bool m_isAdbreakStartEventCreated;
 
