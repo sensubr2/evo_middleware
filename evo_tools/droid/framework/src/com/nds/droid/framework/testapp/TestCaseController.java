@@ -482,7 +482,7 @@ public class TestCaseController extends AsyncController {
         SequenceInfo sequenceVector = getSequence();
         if(sequenceVector != null){
             sequenceName = null;
-            if(idInfo.getNativeID() != -1){
+            if(idInfo != null && idInfo.getNativeID() != -1){
                 testCase = ObjectGenerator.getTestCase("nativeTestCases.NativeTestCaseExecute");
             }else{  
                 testCase = ObjectGenerator.getTestCase(testID);

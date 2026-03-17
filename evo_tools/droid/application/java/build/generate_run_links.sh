@@ -210,6 +210,33 @@ disable_testcases_for_target() {
                 }' "$xml_file" > "$xml_tmp"
                 mv "$xml_tmp" "$xml_file"
                 echo "[INFO] Disabled test case '$testcase_name' for TARGET '$TARGET' (intended for: $run_type)" >&2
+                # If all test cases in the suite are disabled, disable the suite itself
+                enabled_count=$(awk -v suite="$suite_name" '
+                BEGIN { in_suite = 0; count = 0 }
+                {
+                    if ($0 ~ /<suite / && $0 ~ ("name=\"" suite "\"")) {
+                        in_suite = 1
+                    }
+                    if (in_suite && $0 ~ /<\/suite>/) {
+                        in_suite = 0
+                    }
+                    if (in_suite && $0 ~ /<testcase / && $0 ~ /enable *= *"true"/) {
+                        count++
+                    }
+                }
+                END { print count }
+                ' "$xml_file")
+                if [ "$enabled_count" -eq 0 ]; then
+                    awk -v suite="$suite_name" '
+                    {
+                        if ($0 ~ /<suite / && $0 ~ ("name=\"" suite "\"")) {
+                            gsub(/enable *= *"true"/, "enable=\"false\"");
+                        }
+                        print;
+                    }' "$xml_file" > "$xml_tmp"
+                    mv "$xml_tmp" "$xml_file"
+                    echo "[INFO] Disabled suite '$suite_name' for TARGET '$TARGET' as all test cases are disabled" >&2
+                fi
             else
                 echo "[WARNING] Cannot disable '$testcase_name' - XML file not found: $xml_file" >&2
             fi
