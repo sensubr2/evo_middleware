@@ -13,111 +13,80 @@ on:
         type: string
 
 jobs:
-  placeholder:
-    name: L4 Astro Placeholder
-    runs-on: EngIT
+  build:
+    name: ${{ matrix.name }}
+    runs-on:
+      group: CICD
+    permissions:
+      contents: read
+    concurrency:
+      group: L4-Astro-${{ inputs.pr_number || github.ref }}-${{ matrix.name }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Astro_C_UltraV1_BCM7271, target: aophysb3_IVP, driver_folder: SAM_BCM_AARCH64_LNUX_ASTRO_08, stb_hardware_id: 9E40DB, dvrlite: "on" }
+          - { name: Astro_C_UltraV2_BCM72180, target: aophysb5_IVP, driver_folder: SAM_BCM72180_AARCH64_LNUX_ASTRO_09, stb_hardware_id: 9560EE, dvrlite: "on" }
+          - { name: Astro_C_Ulti_73571, target: aozhykb1_IVP, driver_folder: KAON_BCM73571_AARCH64_LNUX_ASTRO_01, stb_hardware_id: 4D50ED, dvrlite: "" }
+
     steps:
-      - name: Placeholder step
-        run: echo "L4 Astro jobs are currently disabled. All jobs are commented out."
-  
-  # Commented out - Jobs not working correctly
-  # sandbox_BCM72180:
-  #   name: Sandbox BCM72180
-  #   runs-on: EngIT
-  #   permissions:
-  #     contents: read
-  #     statuses: write
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v4
-  #       with:
-  #         ref: ${{ inputs.commit_sha }}
-  #     
-  #     - name: Set up Python
-  #       uses: actions/setup-python@v5
-  #       with:
-  #         python-version: '3.9'
-  #     
-  #     - name: Install Python dependencies
-  #       run: python -m pip install --upgrade pip python-jenkins requests
-  #     
-  #     - name: Trigger Astro Sandbox BCM72180 Jenkins Job
-  #       env:
-  #         JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
-  #         JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-  #         JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-  #         JENKINS_JOB_NAME: IVP_Github_Sandbox_Astro_BCM72180_aophysb5
-  #         COMMIT_SHA: ${{ inputs.commit_sha }}
-  #         REPO_FULL_NAME: ${{ github.repository }}
-  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  #         PR_NUMBER: ${{ inputs.pr_number }}
-  #         GITHUB_CHECK_NAME: L4_Astro_Sandbox_Jenkins_BCM72180
-  #       run: python .github/scripts/trigger_jenkins.py
+      # Clean workspace
+      - name: Clean the workspace
+        run: |
+          if [ -n "$GITHUB_WORKSPACE" ] && [ "$GITHUB_WORKSPACE" != "/" ]; then
+            rm -rf "$GITHUB_WORKSPACE"/* "$GITHUB_WORKSPACE"/.[!.]*
+          else
+            echo "Refusing to clean: invalid GITHUB_WORKSPACE='$GITHUB_WORKSPACE'" >&2
+            exit 1
+          fi
 
-  # Commented out - Jobs not working correctly
-  # sandbox_BCM7271:
-  #   name: Sandbox BCM7271
-  #   runs-on: EngIT
-  #   permissions:
-  #     contents: read
-  #     statuses: write
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v4
-  #       with:
-  #         ref: ${{ inputs.commit_sha }}
-  #     
-  #     - name: Set up Python
-  #       uses: actions/setup-python@v5
-  #       with:
-  #         python-version: '3.9'
-  #     
-  #     - name: Install Python dependencies
-  #       run: python -m pip install --upgrade pip python-jenkins requests
-  #     
-  #     - name: Trigger Astro Sandbox BCM7271 Jenkins Job
-  #       env:
-  #         JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
-  #         JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-  #         JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-  #         JENKINS_JOB_NAME: IVP_Github_Sandbox_Astro_BCM7271_aophysb3
-  #         COMMIT_SHA: ${{ inputs.commit_sha }}
-  #         REPO_FULL_NAME: ${{ github.repository }}
-  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  #         PR_NUMBER: ${{ inputs.pr_number }}
-  #         GITHUB_CHECK_NAME: L4_Astro_Sandbox_Jenkins_BCM7271
-  #       run: python .github/scripts/trigger_jenkins.py
+      # Sync all source repositories using the repo tool
+      - name: Initialize and Sync Repo Workspace
+        run: |
+          repo init -u ssh://gerrit-bgl01.synamedia.com:29418/manifest -b ivp_astro -m default.xml
+          repo sync -d -c -q --force-sync
+          repo forall -c "git reset --hard"
+          repo forall -c "git clean -fdx"
 
-  # Commented out - Jobs not working correctly
-  # sandbox_BCM73517:
-  #   name: Sandbox BCM73517
-  #   runs-on: EngIT
-  #   permissions:
-  #     contents: read
-  #     statuses: write
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v4
-  #       with:
-  #         ref: ${{ inputs.commit_sha }}
-  #     
-  #     - name: Set up Python
-  #       uses: actions/setup-python@v5
-  #       with:
-  #         python-version: '3.9'
-  #     
-  #     - name: Install Python dependencies
-  #       run: python -m pip install --upgrade pip python-jenkins requests
-  #     
-  #     - name: Trigger Astro Sandbox BCM73517 Jenkins Job
-  #       env:
-  #         JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
-  #         JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
-  #         JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
-  #         JENKINS_JOB_NAME: IVP_Github_Sandbox_Astro_BCM73517_aozhykb1
-  #         COMMIT_SHA: ${{ inputs.commit_sha }}
-  #         REPO_FULL_NAME: ${{ github.repository }}
-  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  #         PR_NUMBER: ${{ inputs.pr_number }}
-  #         GITHUB_CHECK_NAME: L4_Astro_Sandbox_Jenkins_BCM73517
-  #       run: python .github/scripts/trigger_jenkins.py
+      # Checkout evo_middleware at the PR commit SHA and initialise submodules
+      - name: Checkout evo_middleware at PR commit
+        run: |
+          cd ${{ github.workspace }}/code/evo_middleware
+          git submodule update --init player/abr
+
+      # Build the target using make_evo
+      - name: Build ${{ matrix.name }}
+        run: |
+          cd ${{ github.workspace }}/code/build_system
+
+          export USE_EMAKE=NO
+          export STB_IVP_PROFILE=Astro
+          export CUE_PLUGIN_VERSION=latest
+          export HEART_BEAT=ON
+          export CLOUD_LOGGER=on
+          [ -n "${{ matrix.dvrlite }}" ] && export DVRLITE=${{ matrix.dvrlite }}
+          export BUILD_TYPE_LABEL=P
+          export AUTOMATION_ENABLE=FALSE
+          export STB_HARDWARE_ID=${{ matrix.stb_hardware_id }}
+          export STB_DRIVER_FODLER=${{ matrix.driver_folder }}
+          export OVP_TENANT=NARMADA
+          export 'STB_BUILD_LABEL=26.1.3.latest(SFH1)'
+          export STB_SOFTWARE_VERSION=26.1.3.latest.NV
+          ./make_evo release ${{ matrix.target }} MAKE=/usr/bin/make STB_IVP_PROFILE=Astro SOFTWARE_VERSION=${STB_BUILD_LABEL}#${STB_SOFTWARE_VERSION}.CTAP.${CUE_PLUGIN_VERSION}.${BUILD_TYPE_LABEL}#${OVP_TENANT}
+
+      # Package the NDS build output
+      - name: Package NDS Build Artifacts
+        run: |
+          cd ${{ github.workspace }}/build/${{ matrix.target }}/multiprocess/release/${{ matrix.driver_folder }}/fs/NDS/bin
+          ./create_mwtar.sh
+          cd ../../
+          zip -r NDS_${{ matrix.name }}.zip NDS/
+
+      # Upload NDS zip as a workflow artifact
+      - name: Upload ${{ matrix.name }} Artifact
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: NDS_${{ matrix.name }}-${{ github.run_number }}
+          path: ${{ github.workspace }}/build/${{ matrix.target }}/multiprocess/release/${{ matrix.driver_folder }}/fs/NDS_${{ matrix.name }}.zip
