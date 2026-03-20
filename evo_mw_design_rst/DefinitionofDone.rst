@@ -15,15 +15,19 @@ This document defines the Definition of Done (DOD) for evo_middleware- a compreh
 * Enhanced Visualization: Flow diagram shows complete lifecycle
 * Accurate Stats: 7 phases, 70+ activities, 8 agents
 
-📊🤖  **DOD Lifecycle: Agent Integration (8 Specialized Agents)**
+📌 Key Points About This DOD (8 Specialized Agents):
 
-* Phase 1: Requirements & Planning
-* Phase 2: Design & Architecture (code-designer-agent)
-* Phase 3: Security (code-analyser-agent)
-* Phase 4: Development (code-writer-agent, l1-writer-agent, l2-writer-agent, l3-writer-agent)
-* Phase 5: PR Delivery (workflow-agent)
-* Phase 6: Acceptance & Closure
-* Phase 7: Daily Run & Regression Validation (workflow-agent, analyser-agents)
+* **Complete Lifecycle (7 Phases):** Comprehensive DOD from Requirements (Phase 1) to Daily Run Validation (Phase 7)
+* **Agent-Driven Development:** Each phase specifies which agent developers should use for optimal efficiency
+* **Phase 1:** Foundation with Requirements & Planning
+* **Phase 2:** Design & Architecture (using code-designer-agent)
+* **Phase 3:** Security-first approach with thread safety validation (using code-analyser-agent)
+* **Phase 4:** Development with HLD/LLD upgrade, integrated testing + documentation (using code-writer-agent, l1/l2/l3-writer-agents)
+* **Phase 5:** PR Delivery with comprehensive CI/CD validation and merge (using workflow-agent)
+* **Phase 6:** Acceptance validation and closure with PO sign-off
+* **Phase 7:** Continuous validation with daily runs, trend analysis, and regression detection (using workflow-agent, code-analyser-agent)
+* **Mandatory Testing:** L1, L2, L3 tests with documentation are mandatory; L4 required for performance-critical features
+* **Agent Integration:** Specialized agents streamline each phase ensuring consistency and quality
 
 DOD Table
 =========
@@ -40,13 +44,13 @@ DOD Table
          <th style="padding: 12px; border: 2px solid #ddd; text-align: center; width: 10%; background-color: #FFF8DC;">
            <strong>Phase</strong>
          </th>
-         <th style="padding: 12px; border: 2px solid #ddd; text-align: center; width: 35%; background-color: #e8f5e9;">
+         <th style="padding: 12px; border: 2px solid #ddd; text-align: center; width: 28%; background-color: #e8f5e9;">
            <strong>Key Activities</strong>
          </th>
-         <th style="padding: 12px; border: 2px solid #ddd; text-align: center; width: 25%; background-color: #FFE4B5;">
+         <th style="padding: 12px; border: 2px solid #ddd; text-align: center; width: 18%; background-color: #FFE4B5;">
            <strong>Agent to Use</strong>
          </th>
-         <th style="padding: 12px; border: 2px solid #ddd; text-align: center; width: 30%; background-color: #E0F2F1;">
+         <th style="padding: 12px; border: 2px solid #ddd; text-align: center; width: 44%; background-color: #E0F2F1;">
            <strong>Success Criteria</strong>
          </th>
        </tr>
@@ -60,26 +64,26 @@ DOD Table
            </div>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-           ✓ Epic definition <br>
-           ✓ Features breakdown with acceptance criteria<br>
-           ✓ User stories creation ("As a...I want...so that...")<br>
-           ✓ Story points estimation<br>
-           ✓ Dependencies identification<br>
-           ✓ Epic linked to JIRA<br>
-           ✓ Features with acceptance criteria<br>
-           ✓ User stories sized for sprint<br>
-           ✓ Dependencies documented
+           1. Epic definition <br>
+           2. Features breakdown with acceptance criteria<br>
+           3. User stories creation ("As a...I want...so that...")<br>
+           4. Story points estimation<br>
+           5. Dependencies identification<br>
+           6. Epic linked to JIRA<br>
+           7. Features with acceptance criteria<br>
+           8. User stories sized for sprint<br>
+           9. Dependencies documented
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px; text-align: center;">
            <strong>General Purpose</strong><br>
            (Planning & Analysis)
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-           ✓ Epic linked to JIRA<br>
-           ✓ Features defined<br>
-           ✓ Stories sprint-ready<br>
-           ✓ Dependencies tracked
-         </td>
+            ✅ Epic linked to JIRA<br>
+            ✅ Features defined<br>
+            ✅ Stories sprint-ready<br>
+            ✅ Dependencies tracked
+          </td>
        </tr>
        
        <!-- Phase 2: Design & Architecture -->
@@ -90,10 +94,10 @@ DOD Table
            </div>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-           ✓ HLD: Architecture diagrams, interfaces, data flow<br>
-           ✓ LLD: Class design, algorithms, error handling<br>
-           ✓ Design review <br>
-           ✓ EPIC RST updare evo_mw_design_rst: design, L3, L4 case
+           1. HLD: Architecture diagrams, interfaces, data flow<br>
+           2. LLD: Class design, algorithms, error handling<br>
+           3. Design review <br>
+           4. EPIC RST updare evo_mw_design_rst: design, L3, L4 case
 
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px; text-align: center;">
@@ -101,11 +105,11 @@ DOD Table
            (HLD/LLD Creation)
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-           ✓ HLD complete<br>
-           ✓ LLD approved<br>
-           ✓ Design reviewed<br>
-           ✓ RST documented
-         </td>
+            ✅ HLD complete<br>
+            ✅ LLD approved<br>
+            ✅ Design reviewed<br>
+            ✅ RST documented
+          </td>
        </tr>
        
        <!-- Phase 3: Security -->
@@ -116,22 +120,22 @@ DOD Table
            </div>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-           ✓ Cppcheck static analysis<br>
-           ✓ CodeQL security scan<br>
-           ✓ Input validation implementation<br>
-           ✓ Security vulnerabilities assessment<br>
-           ✓ Thread safety for multi-threaded code<br>
+           1. Cppcheck static analysis<br>
+           2. CodeQL security scan<br>
+           3. Input validation implementation<br>
+           4. Security vulnerabilities assessment<br>
+           5. Thread safety for multi-threaded code<br>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px; text-align: center;">
            <strong>code-analyser-agent</strong><br>
            (Security Analysis)
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-           ✓ Cppcheck passes<br>
-           ✓ CodeQL passes<br>
-           ✓ No vulnerabilities<br>
-           ✓ Thread-safe code
-         </td>
+            ✅ Cppcheck passes<br>
+            ✅ CodeQL passes<br>
+            ✅ No vulnerabilities<br>
+            ✅ Thread-safe code
+          </td>
        </tr>
        
        <!-- Phase 4: Development -->
@@ -143,19 +147,19 @@ DOD Table
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 12px;">
            <strong>⭐ Code Implementation:</strong><br>
-           ✓ Code implementation following guidelines<br>
-           ✓ HLD/LLD upgrade and alignment<br>
-           ✓ Memory safety & resource cleanup (RAII)<br>
-           ✓ No compiler warnings<br>
-           ✓ No memory leaks<br>
-           ✓ Error handling & logging<br>
-           ✓ Clear commit messages<br>
+           1. Code implementation following guidelines<br>
+           2. HLD/LLD upgrade and alignment<br>
+           3. Memory safety & resource cleanup (RAII)<br>
+           4. No compiler warnings<br>
+           5. No memory leaks<br>
+           6. Error handling & logging<br>
+           7. Clear commit messages<br>
            <strong style="color: #d32f2f; margin-top: 8px; display: block;">⭐ Testing & Documentation :</strong><br>
-           ✓ L1: Unit tests writing + L1 doc update<br>
-           ✓ L2: Component tests writing+ L2 doc update<br>
-           ✓ L3: Integration tests writing+ L3 doc update<br>
-           ✓ L4: Fullstack tests (if perf-critical) + L4 doc update<br>
-           ✓ EPIC RST upgrade wih PR in evo_mw_design_rst/<br>
+           8. L1: Unit tests writing + L1 doc update<br>
+           9. L2: Component tests writing+ L2 doc update<br>
+           10. L3: Integration tests writing+ L3 doc update<br>
+           11. L4: Fullstack tests (if perf-critical) + L4 doc update<br>
+           12. EPIC RST upgrade wih PR in evo_mw_design_rst/<br>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px; text-align: center;">
            <strong>code-writer-agent</strong><br>
@@ -168,14 +172,14 @@ DOD Table
            (L3 Tests + Docs)
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 12px;">
-           ✓ Code complete<br>
-           ✓ HLD/LLD updated<br>
-           ✓ L1 tests + docs ✅<br>
-           ✓ L2 tests + docs ✅<br>
-           ✓ L3 tests + docs ✅<br>
-           ✓ L4 (if required)<br>
-           ✓ No regressions
-         </td>
+            ✅ Code complete<br>
+            ✅ HLD/LLD updated<br>
+            ✅ L1 tests + docs<br>
+            ✅ L2 tests + docs<br>
+            ✅ L3 tests + docs<br>
+            ✅ L4 (if required)<br>
+            ✅ No regressions
+          </td>
        </tr>
        
        <!-- Phase 5: PR Delivery -->
@@ -187,28 +191,32 @@ DOD Table
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 12px;">
            <strong>Pull Request, Code Review & Quality Gates:</strong><br>
-           ✓ PR created with proper title/description<br>
-           ✓ PR linked to JIRA story<br>
-           ✓ Self-review by author<br>
-           ✓ All comments addressed<br>
-           ✓ 2+ approvals obtained<br>
-           ✓ Code complexity acceptable<br>
-           ✓ Cppcheck validation passes<br>
-           ✓ L1, L2, L3, L4 workflows pass<br>
-           ✓ YAML validation passes<br>
-           ✓ All mandatory checks pass<br>
-           ✓ Merge completed successfully<br>
-           ✓ Feature PR merge to master
+           1. PR created with proper title/description<br>
+           2. PR linked to JIRA story<br>
+           3. Self-review by author<br>
+           4. All comments addressed<br>
+           5. 2+ approvals obtained<br>
+           6. Code complexity acceptable<br>
+           7. Cppcheck validation passes<br>
+           8. L1, L2, L3, L4 workflows pass<br>
+           9. YAML validation passes<br>
+           10. All mandatory checks pass<br>
+           11. Merge completed successfully<br>
+           12. Feature PR merge to master
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px; text-align: center;">
            <strong>workflow-agent</strong><br>
            (CI/CD Management)
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 12px;">
-           ✓ 2+ approvals<br>
-           ✓ All workflows pass<br>
-           ✓ PR merged<br>
-         </td>
+            ✅ 2+ approvals<br>
+            ✅ <strong>L1 </strong> ~629 tests pass<br>
+            ✅ <strong>L2 </strong> ~52 tests pass<br>
+            ✅ <strong>L3 </strong> ~498 test pass<br>  
+            ✅ <strong>L4 </strong> Builds <br>
+            ✅ <strong> Mandatory All workflows pass</strong><br>
+            ✅ PR merged<br>    
+          </td>
        </tr>
        
        <!-- Phase 6: Acceptance & Closure -->
@@ -219,22 +227,22 @@ DOD Table
            </div>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-           ✓ Acceptance criteria validation<br>
-           ✓ Product Owner acceptance obtained<br>
-           ✓ JIRA story marked "Done"<br>
-           ✓ Demo prepared for sprint review<br>
-           ✓ Release notes prepared<br>
+           1. Acceptance criteria validation<br>
+           2. Product Owner acceptance obtained<br>
+           3. JIRA story marked "Done"<br>
+           4. Demo prepared for sprint review<br>
+           5. Release notes prepared<br>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px; text-align: center;">
            <strong>General Purpose</strong><br>
            (Review & Closure)
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-           ✓ Criteria met<br>
-           ✓ PO accepted<br>
-           ✓ JIRA updated<br>
-           ✓ Release notes ready
-         </td>
+            ✅ Criteria met<br>
+            ✅ PO accepted<br>
+            ✅ JIRA updated<br>
+            ✅ Release notes ready
+          </td>
        </tr>
        
        <!-- Phase 7: Daily Run & Regression Validation -->
@@ -245,14 +253,14 @@ DOD Table
            </div>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-           ✓ Daily run validation for regression detection<br>
-           ✓ PR analysis and impact assessment<br>
-           ✓ L1 tests daily execution<br>
-           ✓ L2 tests daily execution<br>
-           ✓ L3 tests daily execution<br>
-           ✓ L3 trend analysis and reporting<br>
-           ✓ L4 tests execution<br>
-           ✓ L4 trend analysis and reporting<br>
+           1. Daily run validation for regression detection<br>
+           2. PR analysis and impact assessment<br>
+           3. L1 tests daily execution<br>
+           4. L2 tests daily execution<br>
+           5. L3 tests daily execution<br>
+           6. L3 trend analysis and reporting<br>
+           7. L4 tests execution<br>
+           8. L4 trend analysis and reporting<br>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px; text-align: center;">
            <strong>workflow-agent</strong><br>
@@ -261,12 +269,15 @@ DOD Table
            (Regression Analysis)
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-           ✓ Daily runs pass<br>
-           ✓ L1, L2, L3,L4 daily ✅<br>
-           ✓ L3 trend tracked<br>
-           ✓ L4 trend tracked<br>
-           ✓ No regressions
-         </td>
+            ✅ PR Analysis<br>
+            ✅ <strong>L1 Daily </strong> ~629 tests pass<br>
+            ✅ <strong>L2 Daily</strong> ~52 tests pass<br>
+            ✅ <strong>L3 Daily</strong> ~1120 test pass<br>  
+            ✅ <strong>L4 Daily</strong> Builds <br>
+            ✅ L3 trend tracked<br>
+            ✅ L4 trend tracked<br>
+            ✅ No regressions<br>   
+          </td>
        </tr>
        
        <!-- Success Banner -->
@@ -280,23 +291,6 @@ DOD Table
      </tbody>
    </table>
 
-   <div style="margin: 20px 0; padding: 15px; background-color: #fff9c4; border-left: 5px solid #FBC02D; border-radius: 3px;">
-     <strong>📌 Key Points About This DOD:</strong>
-     <ul style="margin: 10px 0; padding-left: 20px;">
-       <li><strong>Complete Lifecycle (7 Phases):</strong> Comprehensive DOD from Requirements (Phase 1) to Daily Run Validation (Phase 7)</li>
-       <li><strong>Agent-Driven Development:</strong> Each phase specifies which agent developers should use for optimal efficiency</li>
-       <li><strong>Phase 1:</strong> Foundation with Requirements & Planning </li>
-       <li><strong>Phase 2:</strong> Design & Architecture (using code-designer-agent)</li>
-       <li><strong>Phase 3:</strong> Security-first approach with thread safety validation (using code-analyser-agent)</li>
-       <li><strong>Phase 4:</strong> Development with HLD/LLD upgrade, integrated testing + documentation (using code-writer-agent, l1/l2/l3-writer-agents)</li>
-       <li><strong>Phase 5:</strong> PR Delivery with comprehensive CI/CD validation and merge (using workflow-agent)</li>
-       <li><strong>Phase 6:</strong> Acceptance validation and closure with PO sign-off</li>
-       <li><strong>Phase 7:</strong> Continuous validation with daily runs, trend analysis, and regression detection (using workflow-agent, code-analyser-agent)</li>
-       <li><strong>Mandatory Testing:</strong> L1, L2, L3 tests with documentation are mandatory; L4 required for performance-critical features</li>
-       <li><strong>Agent Integration:</strong> Specialized agents streamline each phase ensuring consistency and quality</li>
-     </ul>
-   </div>
-
 
 Flow
 ----
@@ -307,11 +301,10 @@ Flow
     
     ═══════════════════════════════════════════════════════════════════════════════════════
     Layer 1: Planning & Architecture
-    ═══════════════════════════════════════════════════════════════════════════════════════
-    
+    ═══════════════════════════════════════════════════════════════════════════════════════    
     ┌─────────────────────────────┐             ┌─────────────────────────────┐
     │  PHASE 1                    │             │  PHASE 2                    │
-    │  Requirements & Planning    │────────────▶│  Design & Architecture      │
+    │  Requirements & Planning    │───────────▶│  Design & Architecture      │
     │                             │             │                             │
     │  • Epic definition          │             │  • HLD creation             │
     │  • User stories             │             │  • LLD development          │
@@ -320,59 +313,58 @@ Flow
     │                             │             │                             │
     │  Agent: General Purpose     │             │  Agent: code-designer-agent │
     └─────────────────────────────┘             └─────────────────────────────┘
-                                                             │
-                                                             ▼
+              _________________________________________________│
+              │
+              ▼              
     ═══════════════════════════════════════════════════════════════════════════════════════
     Layer 2: Security & Development
-    ═══════════════════════════════════════════════════════════════════════════════════════
-    
+    ═══════════════════════════════════════════════════════════════════════════════════════    
     ┌─────────────────────────────┐             ┌─────────────────────────────┐
     │  PHASE 3                    │             │  PHASE 4                    │
-    │  Security                   │────────────▶│  Development                │
+    │  Security                   │───────────▶│  Development                │
     │                             │             │                             │
     │  • Cppcheck analysis        │             │  • Code implementation      │
     │  • CodeQL scan              │             │  • L1 tests + docs          │
     │  • Input validation         │             │  • L2 tests + docs          │
     │  • Thread safety            │             │  • L3 tests + docs          │
-    │  • OWASP practices          │             │  • HLD/LLD upgrade          │
+    │                             │             │  • HLD/LLD upgrade          │
     │                             │             │                             │
     │  Agent: code-analyser-agent │             │  Agents: code-writer-agent  │
     │                             │             │          l1-writer-agent    │
     │                             │             │          l2-writer-agent    │
     │                             │             │          l3-writer-agent    │
     └─────────────────────────────┘             └─────────────────────────────┘
-                                                             │
-                                                             ▼
+              _________________________________________________│
+              │
+              ▼                                            
     ═══════════════════════════════════════════════════════════════════════════════════════
     Layer 3: Delivery & Acceptance
-    ═══════════════════════════════════════════════════════════════════════════════════════
-    
+    ═══════════════════════════════════════════════════════════════════════════════════════    
     ┌─────────────────────────────┐             ┌─────────────────────────────┐
     │  PHASE 5                    │             │  PHASE 6                    │
-    │  PR Delivery                │────────────▶│  Acceptance & Closure       │
+    │  PR Delivery                │───────────▶│  Acceptance & Closure       │
     │                             │             │                             │
-    │  • PR creation              │             │  • Acceptance criteria      │
-    │  • Self-review              │             │  • PO acceptance            │
-    │  • Peer review              │             │  • JIRA closure             │
+    │  • Self-review              │             │  • Acceptance criteria      │
+    │  • Peer review              │             │  • PO acceptance            │
+    │  • Cppcheck                 │             │  • JIRA closure             │
     │  • L1/L2/L3/L4 tests        │             │  • Sprint demo              │
-    │  • Cppcheck                 │             │  • Release notes            │
-    │  • CodeQL                   │             │                             │
-    │  • Merge                    │             │  Agent: General Purpose     │
+    │  • CodeQL                   │             │  • Release notes            │
+    │  • Merge                    │             │                             │
     │                             │             │                             │
-    │  Agent: workflow-agent      │             │                             │
+    │  Agent: workflow-agent      │             │  Agent: General Purpose     │
     └─────────────────────────────┘             └─────────────────────────────┘
-                                                             │
-                                                             ▼
+               ______________________________________________│
+               │
+               ▼                                               
     ═══════════════════════════════════════════════════════════════════════════════════════
     Layer 4: Continuous Validation
     ═══════════════════════════════════════════════════════════════════════════════════════
-    
     ┌─────────────────────────────────────────────────────────────────┐
     │  PHASE 7                                                        │
     │  Daily Run & Regression Testing                                 │
     │                                                                 │
     │  • L1/L2/L3 daily execution                                     │
-    │  • L4 fullstack tests                                         │
+    │  • L4 fullstack tests                                           │
     │  • Trend analysis                                               │
     │  • PR impact assessment                                         │
     │  • Regression detection                                         │
@@ -403,7 +395,7 @@ Conduct design review with architect and select technology stack. Store design d
 Phase 3: Security
 -----------------
 
-Run Cppcheck static analysis and CodeQL security scan. Implement input validation and follow OWASP secure coding practices.
+Run Cppcheck static analysis and CodeQL security scan. Implement input validation and follow secure coding practices.
 Assess security vulnerabilities and ensure thread safety for multi-threaded code.
 
 **Agent:** Use **code-analyser-agent** for security analysis and thread safety validation.
@@ -614,7 +606,7 @@ Appendix D: Key File Locations
 
 **Design Documentation:**
 
-* ``evo_mw_design_rst/`` - Design RST files (CODE_DELIVERY_PROCESS.rst, EPIC-SAMPLE.rst, etc.)
+* ``evo_mw_design_rst/`` - Design RST files (DefinitionofDone.rst, EPIC-SAMPLE.rst, etc.)
 * ``evo_tools/L1Tests/docs/`` - L1 unit test documentation
 * ``evo_tools/L2Tests/docs/`` - L2 component test documentation
 * ``evo_tools/droid/docs/`` - L3 integration test documentation
