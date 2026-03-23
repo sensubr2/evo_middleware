@@ -2105,3 +2105,10 @@ jobs:
     if: always() && needs.release_tag_report.result != 'cancelled'
     secrets: inherit
 
+  check_storage_cost:
+    name: Check Storage Cost
+    needs: [release_tag_report]
+    uses: ./.github/workflows/check_storage_cost.yml
+    if: always() && needs.release_tag_report.result != 'cancelled'
+    secrets: inherit
+

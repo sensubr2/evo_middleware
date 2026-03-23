@@ -363,8 +363,8 @@ def main(artifacts_dir):
     markdown_lines.extend([
         "#### 📋 Detailed Results",
         "",
-        "| Project | Target Type | Target Name | Build | Test | Disabled | Enabled | Total | Failed | Failure Details |",
-        "|:---|:---|:---|:---|:---|---:|---:|---:|---:|:---|"
+        "| Project | Target Type | Target Name | Build | Test | Total | Failed | Failure Details |",
+        "|:---|:---|:---|:---|:---|---:|---:|:---|"
     ])
     
     last_project, last_target_type = "", ""
@@ -376,20 +376,18 @@ def main(artifacts_dir):
         
         build_state = row.get('Build', '-')
         test_info = row.get('Test', '-')
-        disabled_count = row.get('Disabled', '-')
-        enabled_count = row.get('Enabled', '-')
         failure_details = row.get('Failure Details', '-')
         formatted_failure_details = format_failure_details(failure_details)
 
         line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | "
-                f"{test_info} | {disabled_count} | {enabled_count} | {row['Total']} | {row['Failed']} | "
+                f"{test_info} | {row['Total']} | {row['Failed']} | "
                 f"{formatted_failure_details} |")
         markdown_lines.append(line)
         
         last_project, last_target_type = project, target_type
 
     # Add Grand Total row
-    total_line = (f"| **Grand Total** | | | | | | | **{grand_total['Total']}** | "
+    total_line = (f"| **Grand Total** | | | | | **{grand_total['Total']}** | "
                   f"**{grand_total['Failed']}** | |")
     markdown_lines.append(total_line)
 

@@ -191,6 +191,142 @@ def parse_doc_verification_report():
     except Exception as e:
         return f'<p>Error parsing documentation report: {str(e)}</p>'
 
+def parse_runner_cost_report():
+    """Extract runner cost information from report"""
+    try:
+        # Look for runner cost report artifact
+        report_files = list(Path('.').glob('**/runner_usage_report.md'))
+        if not report_files:
+            # Also check in agent_reports directory
+            report_files = list(Path('agent_reports').glob('**/runner_usage_report.md'))
+        
+        if not report_files:
+            return '<p>No runner cost report found</p>'
+        
+        report_file = max(report_files, key=os.path.getmtime)
+        with open(report_file, 'r') as f:
+            content = f.read()
+        
+        html = '<div class="workflow-item">'
+        
+        # Extract key statistics
+        has_github_hosted_match = re.search(r'GitHub-Hosted Runners Found', content)
+        no_github_hosted_match = re.search(r'No GitHub-Hosted Runners Detected', content)
+        
+        if has_github_hosted_match:
+            html += '<p><strong>Status:</strong> <span class="status-failure">⚠️ GitHub-hosted runners detected (costs money)</span></p>'
+        elif no_github_hosted_match:
+            html += '<p><strong>Status:</strong> <span class="status-success">✅ All self-hosted runners (zero cost)</span></p>'
+        
+        # Extract workflow counts
+        total_match = re.search(r'\*\*Total Workflows:\*\*\s*(\d+)', content)
+        self_hosted_match = re.search(r'\*\*Self-Hosted Runners:\*\*\s*(\d+)', content)
+        github_hosted_match = re.search(r'\*\*GitHub-Hosted Runners:\*\*\s*(\d+)', content)
+        
+        if total_match or self_hosted_match or github_hosted_match:
+            html += '<table><thead><tr><th>Metric</th><th>Count</th></tr></thead><tbody>'
+            if total_match:
+                html += f'<tr><td>Total Workflows</td><td>{total_match.group(1)}</td></tr>'
+            if self_hosted_match:
+                html += f'<tr><td>Self-Hosted Runners (FREE)</td><td class="status-success">{self_hosted_match.group(1)}</td></tr>'
+            if github_hosted_match:
+                count = int(github_hosted_match.group(1))
+                status_class = 'status-failure' if count > 0 else 'status-success'
+                html += f'<tr><td>GitHub-Hosted Runners</td><td class="{status_class}">{count}</td></tr>'
+            html += '</tbody></table>'
+        
+        # Extract runner group distribution
+        cicd_match = re.search(r'\*\*CICD group:\*\*\s*(\d+)\s*workflows', content)
+        cicd_hw_match = re.search(r'\*\*CICD_HW group:\*\*\s*(\d+)\s*workflows', content)
+        engit_match = re.search(r'\*\*EngIT runner:\*\*\s*(\d+)\s*workflows', content)
+        
+        if cicd_match or cicd_hw_match or engit_match:
+            html += '<h4>Self-Hosted Runner Groups:</h4>'
+            html += '<table><thead><tr><th>Runner Group</th><th>Workflows</th></tr></thead><tbody>'
+            if cicd_match:
+                html += f'<tr><td>CICD</td><td>{cicd_match.group(1)}</td></tr>'
+            if cicd_hw_match:
+                html += f'<tr><td>CICD_HW</td><td>{cicd_hw_match.group(1)}</td></tr>'
+            if engit_match:
+                html += f'<tr><td>EngIT</td><td>{engit_match.group(1)}</td></tr>'
+            html += '</tbody></table>'
+        
+        html += '</div>'
+        return html
+    except Exception as e:
+        return f'<p>Error parsing runner cost report: {str(e)}</p>'
+
+def parse_storage_cost_report():
+    """Extract storage cost information from report"""
+    try:
+        # Look for storage cost report artifact
+        report_files = list(Path('.').glob('**/storage_usage_report.md'))
+        if not report_files:
+            # Also check in agent_reports directory
+            report_files = list(Path('agent_reports').glob('**/storage_usage_report.md'))
+        
+        if not report_files:
+            return '<p>No storage cost report found</p>'
+        
+        report_file = max(report_files, key=os.path.getmtime)
+        with open(report_file, 'r') as f:
+            content = f.read()
+        
+        html = '<div class="workflow-item">'
+        
+        # Extract status
+        status_match = re.search(r'\*\*Status:\*\*\s*(\w+)', content)
+        if status_match:
+            status = status_match.group(1).upper()
+            if status == 'OK':
+                html += '<p><strong>Status:</strong> <span class="status-success">✅ Normal storage usage</span></p>'
+            elif status == 'WARNING':
+                html += '<p><strong>Status:</strong> <span class="status-pending">⚠️ Elevated storage usage</span></p>'
+            elif status == 'CRITICAL':
+                html += '<p><strong>Status:</strong> <span class="status-failure">🔴 Critical storage usage - cleanup needed</span></p>'
+        
+        # Extract key statistics
+        total_artifacts_match = re.search(r'\*\*Total Artifacts:\*\*\s*(\d+)', content)
+        total_storage_match = re.search(r'\*\*Total Storage:\*\*\s*([\d.]+)\s*MB\s*\(([\d.]+)\s*GB\)', content)
+        
+        if total_artifacts_match or total_storage_match:
+            html += '<table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody>'
+            if total_artifacts_match:
+                html += f'<tr><td>Total Artifacts</td><td>{total_artifacts_match.group(1)}</td></tr>'
+            if total_storage_match:
+                html += f'<tr><td>Total Storage</td><td>{total_storage_match.group(1)} MB ({total_storage_match.group(2)} GB)</td></tr>'
+            html += '</tbody></table>'
+        
+        # Extract cost estimates
+        monthly_cost_match = re.search(r'\*\*Estimated Monthly Cost:\*\*\s*\$([\d.]+)', content)
+        yearly_cost_match = re.search(r'\*\*Estimated Yearly Cost:\*\*\s*\$([\d.]+)', content)
+        
+        if monthly_cost_match or yearly_cost_match:
+            html += '<h4>Cost Estimates:</h4>'
+            html += '<table><thead><tr><th>Period</th><th>Estimated Cost</th></tr></thead><tbody>'
+            if monthly_cost_match:
+                html += f'<tr><td>Monthly</td><td>${monthly_cost_match.group(1)}</td></tr>'
+            if yearly_cost_match:
+                html += f'<tr><td>Yearly</td><td>${yearly_cost_match.group(1)}</td></tr>'
+            html += '</tbody></table>'
+        
+        # Extract age distribution
+        age_section = re.search(r'## Artifacts by Age\n\n\|.+?\n\|.+?\n((?:\|.+?\n)+)', content)
+        if age_section:
+            html += '<h4>Artifacts by Age:</h4>'
+            html += '<table><thead><tr><th>Age Range</th><th>Count</th><th>Size (GB)</th></tr></thead><tbody>'
+            
+            age_rows = re.findall(r'\|\s*(.+?)\s*\|\s*(\d+)\s*\|\s*[\d.]+\s*\|\s*([\d.]+)\s*\|', age_section.group(1))
+            for age_range, count, size_gb in age_rows:
+                html += f'<tr><td>{age_range}</td><td>{count}</td><td>{size_gb} GB</td></tr>'
+            
+            html += '</tbody></table>'
+        
+        html += '</div>'
+        return html
+    except Exception as e:
+        return f'<p>Error parsing storage cost report: {str(e)}</p>'
+
 def parse_l1_summary():
     """Extract L1 test summary from artifacts"""
     l1_files = list(Path('agent_reports/l1_summary').glob('**/*.md'))
@@ -977,7 +1113,9 @@ def generate_workflow_execution_summary():
         ('L3_Airtel', 'Run L3 tests for Airtel', 'L3_Bein'),
         ('Generate L3 Daily Summary', 'Consolidate L3 test results', 'L3_Tataplay, L3_Bein, L3_Airtel'),
         ('L3 Failure Trend Analysis', 'Analyze 7-day failure trends + generate graphs', 'collect_workflow_info, l3_daily_summary'),
-        ('Release Tag Report', 'Generate consolidated HTML report and send email', 'All above jobs')
+        ('Release Tag Report', 'Generate consolidated HTML report and send email', 'All above jobs'),
+        ('Check Runner Cost', 'Scan workflows for GitHub-hosted runners', 'release_tag_report'),
+        ('Check Storage Cost', 'Analyze artifact storage usage and costs', 'release_tag_report')
     ]
     
     for job_name, description, dependencies in jobs:
@@ -1032,6 +1170,20 @@ if __name__ == '__main__':
       <h2>🧪 L3 Test Results</h2>
 ''')
     print(parse_l3_daily_results())
+    print('''
+    </div>
+    
+    <div class="section">
+      <h2>💰 Runner Cost Analysis</h2>
+''')
+    print(parse_runner_cost_report())
+    print('''
+    </div>
+    
+    <div class="section">
+      <h2>💾 Storage Cost Analysis</h2>
+''')
+    print(parse_storage_cost_report())
     print('''
     </div>
 ''')

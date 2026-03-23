@@ -1,7 +1,9 @@
 name: Artifact Cleanup
 
 # This workflow automatically cleans up old GitHub Actions artifacts
-# to save storage costs. It deletes artifacts older than 21 days.
+# to save storage costs and comply with GitHub's retention standards.
+# GitHub standard: 90-day default retention period
+# This workflow enforces cleanup at 85 days (with 5-day safety buffer)
 
 on:
   schedule:
@@ -23,24 +25,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       
-      - name: Delete artifacts older than 21 days
+      - name: Delete artifacts based on GitHub retention standards
         uses: actions/github-script@v7
         with:
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
             
-            // Calculate cutoff date (21 days ago)
-            const cutoffDate = new Date();
-            cutoffDate.setDate(cutoffDate.getDate() - 21);
+            // GitHub standard retention policy: 90 days default
+            // Delete artifacts at 85 days to provide 5-day safety buffer
+            const GITHUB_RETENTION_STANDARD_DAYS = 90;
+            const SAFETY_BUFFER_DAYS = 5;
+            const CLEANUP_THRESHOLD_DAYS = GITHUB_RETENTION_STANDARD_DAYS - SAFETY_BUFFER_DAYS; // 85 days
             
+            // Calculate cutoff dates
+            const cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() - CLEANUP_THRESHOLD_DAYS);
+            
+            const warningDate = new Date();
+            warningDate.setDate(warningDate.getDate() - (CLEANUP_THRESHOLD_DAYS - 7)); // 78 days
+            
+            console.log('GitHub Artifact Retention Policy Enforcement');
+            console.log('============================================');
+            console.log(`GitHub Standard Retention: ${GITHUB_RETENTION_STANDARD_DAYS} days`);
+            console.log(`Cleanup Threshold: ${CLEANUP_THRESHOLD_DAYS} days (with ${SAFETY_BUFFER_DAYS}-day buffer)`);
+            console.log(`Warning Threshold: ${CLEANUP_THRESHOLD_DAYS - 7} days`);
             console.log(`Deleting artifacts older than: ${cutoffDate.toISOString()}`);
             console.log('');
             
             let page = 1;
             let totalDeleted = 0;
             let totalSize = 0;
+            let warningCount = 0;
+            let warningSize = 0;
             const perPage = 100;
+            const artifactsToWarn = [];
             
             while (true) {
               // Fetch artifacts
@@ -58,10 +77,13 @@ jobs:
               // Process each artifact
               for (const artifact of artifacts.artifacts) {
                 const createdAt = new Date(artifact.created_at);
+                const ageInDays = Math.floor((new Date() - createdAt) / (1000 * 60 * 60 * 24));
                 
+                // Delete artifacts older than cleanup threshold
                 if (createdAt < cutoffDate) {
                   console.log(`Deleting artifact: ${artifact.name} (ID: ${artifact.id})`);
                   console.log(`  Created: ${artifact.created_at}`);
+                  console.log(`  Age: ${ageInDays} days (exceeds ${CLEANUP_THRESHOLD_DAYS}-day threshold)`);
                   console.log(`  Size: ${(artifact.size_in_bytes / 1024 / 1024).toFixed(2)} MB`);
                   
                   try {
@@ -79,6 +101,16 @@ jobs:
                   }
                   console.log('');
                 }
+                // Warn about artifacts approaching the cleanup threshold
+                else if (createdAt < warningDate) {
+                  warningCount++;
+                  warningSize += artifact.size_in_bytes;
+                  artifactsToWarn.push({
+                    name: artifact.name,
+                    age: ageInDays,
+                    size: (artifact.size_in_bytes / 1024 / 1024).toFixed(2)
+                  });
+                }
               }
               
               page++;
@@ -87,13 +119,20 @@ jobs:
             // Summary
             const totalSizeMB = (totalSize / 1024 / 1024).toFixed(2);
             const totalSizeGB = (totalSize / 1024 / 1024 / 1024).toFixed(2);
+            const warningSizeMB = (warningSize / 1024 / 1024).toFixed(2);
+            const warningSizeGB = (warningSize / 1024 / 1024 / 1024).toFixed(2);
             
             console.log('='.repeat(60));
             console.log('CLEANUP SUMMARY');
             console.log('='.repeat(60));
+            console.log(`GitHub Standard Retention: ${GITHUB_RETENTION_STANDARD_DAYS} days`);
+            console.log(`Cleanup Threshold: ${CLEANUP_THRESHOLD_DAYS} days`);
             console.log(`Total artifacts deleted: ${totalDeleted}`);
             console.log(`Total space freed: ${totalSizeMB} MB (${totalSizeGB} GB)`);
             console.log(`Cutoff date: ${cutoffDate.toISOString()}`);
+            console.log('');
+            console.log(`Artifacts approaching threshold: ${warningCount}`);
+            console.log(`Size of artifacts approaching threshold: ${warningSizeMB} MB (${warningSizeGB} GB)`);
             console.log('='.repeat(60));
             
             // Add to job summary
@@ -101,18 +140,45 @@ jobs:
               .addHeading('Artifact Cleanup Report', 2)
               .addRaw(`**Generated:** ${new Date().toISOString()}`, true)
               .addEOL()
-              .addHeading('Results', 3)
+              .addHeading('GitHub Retention Policy', 3)
+              .addList([
+                `**GitHub Standard:** ${GITHUB_RETENTION_STANDARD_DAYS} days default retention`,
+                `**Cleanup Threshold:** ${CLEANUP_THRESHOLD_DAYS} days (with ${SAFETY_BUFFER_DAYS}-day safety buffer)`,
+                `**Warning Threshold:** ${CLEANUP_THRESHOLD_DAYS - 7} days`
+              ])
+              .addEOL()
+              .addHeading('Cleanup Results', 3)
               .addList([
                 `**Artifacts deleted:** ${totalDeleted}`,
                 `**Space freed:** ${totalSizeMB} MB (${totalSizeGB} GB)`,
-                `**Cutoff date:** ${cutoffDate.toISOString()} (21 days ago)`
+                `**Cutoff date:** ${cutoffDate.toISOString()}`
               ])
               .addEOL();
             
             if (totalDeleted > 0) {
-              core.summary.addRaw('✅ Successfully cleaned up old artifacts to save storage costs.', true);
+              core.summary.addRaw(`✅ Successfully cleaned up ${totalDeleted} artifacts that exceeded the ${CLEANUP_THRESHOLD_DAYS}-day threshold.`, true);
             } else {
-              core.summary.addRaw('ℹ️ No artifacts older than 21 days found.', true);
+              core.summary.addRaw(`ℹ️ No artifacts older than ${CLEANUP_THRESHOLD_DAYS} days found.`, true);
+            }
+            
+            // Add warning section if artifacts are approaching threshold
+            if (warningCount > 0) {
+              core.summary
+                .addEOL()
+                .addHeading('⚠️ Artifacts Approaching Retention Limit', 3)
+                .addRaw(`${warningCount} artifacts (${warningSizeMB} MB) are approaching the ${CLEANUP_THRESHOLD_DAYS}-day cleanup threshold.`, true)
+                .addEOL()
+                .addRaw('These artifacts will be deleted in the next cleanup cycle (within 7 days).', true);
+              
+              if (artifactsToWarn.length > 0) {
+                core.summary.addEOL().addHeading('Top Artifacts to Monitor', 4);
+                const topArtifacts = artifactsToWarn.slice(0, 10);
+                const tableData = [
+                  [{data: 'Artifact Name', header: true}, {data: 'Age (days)', header: true}, {data: 'Size (MB)', header: true}],
+                  ...topArtifacts.map(a => [a.name, `${a.age}`, a.size])
+                ];
+                core.summary.addTable(tableData);
+              }
             }
             
             await core.summary.write();
