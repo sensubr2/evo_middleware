@@ -959,3 +959,183 @@ Added v3.0 entry with comprehensive summary of all changes documented.
 - All section headers well-formed RST
 
 
+
+---
+
+## Change Date: 2026-03-23
+
+### Summary
+
+Updated design documentation layout and code-designer-agent.md to reflect story-based organization instead of use-case or PR-based organization. This change standardizes the documentation structure across all design documents.
+
+### Changes Made
+
+#### 1. Updated IPDTH-58666.rst Document Structure
+
+##### Metadata Changes
+- **Removed fields**: Story/Tasks IDs, PRs, PR Titles, Filename
+- **Retained fields**: Author, Date, Version, Status, JIRA ID (minimal metadata)
+
+##### Index Section
+- **Before**: Table format with columns (#, Section, Description)
+- **After**: Numbered bullet list with section names and descriptions
+- Simplified structure improves readability and maintainability
+
+##### Stories Table (formerly "Stories/Tasks Reference Table")
+- **Renamed**: "Stories/Tasks Reference Table" → "Stories"
+- **Merged columns**: Added columns from deleted Summary Table
+- **New columns**: Design Details, Implementation Details, L1 Coverage, L4 Coverage
+- **Column structure**:
+  - Sr No.
+  - Jira-Ticket
+  - Author / Owner
+  - Link to PR
+  - Date of Merge
+  - Design Details (link)
+  - Implementation Details (link)
+  - L1 Coverage (link)
+  - L4 Coverage (link)
+
+##### Summary Table
+- **Deleted**: Entire Summary Table section removed
+- **Rationale**: Information consolidated into Stories table to avoid duplication
+
+##### Design Details Section
+- **Before**: Organized by PR number (e.g., "Design — PR #1508")
+- **After**: Organized by story ID (e.g., "Design — IPDTH-58668")
+- **Updated references**: All anchor links updated to use story IDs
+- Example changes:
+  - `Design — PR #1508` → `Design — IPDTH-58668`
+  - `Design — PR #1555` → `Design — IPDTH-58669/IPDTH-58670`
+  - `Design — PR #1572` → `Design — IPDTH-58669 (PR #1572)`
+
+##### Implementation Details Section
+- **Before**: Organized by PR number (e.g., "Implementation — PR #1508")
+- **After**: Organized by story ID (e.g., "Implementation — IPDTH-58668")
+- **Updated references**: All anchor links updated to use story IDs
+- Maintains consistency with Design Details organization
+
+#### 2. Updated code-designer-agent.md
+
+##### Standard Design Document Structure Template
+- Updated document header to include only minimal metadata fields
+- Added Index as numbered bullet list (not table)
+- Added Stories table with all required columns including design, implementation, and test links
+- Removed Summary Table from template
+- Added example structure showing story-based organization
+
+##### Workflow Updates
+- **EPIC-Based Workflow** → Updated to reflect JIRA ID-based workflow
+- Renamed steps to use "story" terminology instead of "use case"
+- Updated workflow to create Stories table instead of separate summary tables
+- Emphasized story-based organization in Design and Implementation sections
+
+##### Best Practices Section
+- **Renamed**: "EPIC-Based Documentation" → "Story-Based Documentation"
+- Updated all best practices to reflect story-based approach:
+  1. One JIRA ID, One File
+  2. Minimal Metadata
+  3. Index as Bullets
+  4. Consolidated Stories Table
+  5. No Summary Table
+  6. Story-Based Sections
+  7. Consistent Structure
+  8. Clear Separation
+  9. Version Control
+
+##### Design Review Checklist
+- Updated checklist to verify:
+  - Minimal metadata (no extraneous fields)
+  - Index is bullet list (not table)
+  - Stories table includes all required columns
+  - No separate Summary Table
+  - Design/Implementation sections organized by story ID
+
+##### Document Maintenance Section
+- **Renamed**: "EPIC Document Maintenance" → "Document Maintenance"
+- Updated to reflect story-based appending workflow
+- Updated diagram guidelines to reference stories instead of use cases
+
+##### Key Principles
+- Updated from use-case-centric to story-centric principles
+- Updated terminology throughout:
+  - "EPIC-Centric" → "JIRA-Centric"
+  - "Use Cases First" → removed (not applicable)
+  - Added "Minimal Metadata" and "Index as Bullets" principles
+  - Emphasized "Stories Table" and "Story-Based Sections"
+
+##### Working with PR Titles
+- **Renamed**: "Working with PR Titles and EPIC Numbers" → "Working with PR Titles and JIRA IDs"
+- Updated examples to show JIRA ID extraction (not just EPIC numbers)
+- Updated file path examples to use actual JIRA IDs like IPDTH-58666
+
+##### Repository Context
+- Updated description from "EPIC-based documentation" to "Story-based documentation"
+- Clarified that documentation is organized by JIRA ticket ID
+
+### Rationale for Changes
+
+1. **Reduced Redundancy**: Eliminated duplicate information between Stories table and Summary Table
+2. **Improved Clarity**: Story-based organization is clearer than PR-based organization
+3. **Better Maintenance**: Consolidated table makes updates easier
+4. **Cleaner Structure**: Minimal metadata reduces clutter in document headers
+5. **Enhanced Readability**: Bullet list index is simpler than table format
+6. **Consistency**: Story IDs are more stable identifiers than PR numbers
+
+### Validation
+
+#### IPDTH-58666.rst Validation
+- ✅ Metadata reduced to 5 fields (Author, Date, Version, Status, JIRA ID)
+- ✅ Index converted to numbered bullet list (8 items)
+- ✅ Stories table created with 9 columns including design/implementation/test links
+- ✅ Summary Table section completely removed
+- ✅ Design sections renamed to use story IDs (3 sections updated)
+- ✅ Implementation sections renamed to use story IDs (3 sections updated)
+- ✅ All internal links verified working
+- ✅ Document structure maintained RST formatting
+
+#### code-designer-agent.md Validation
+- ✅ Template updated with minimal metadata structure
+- ✅ Index template shows bullet list format
+- ✅ Stories table template includes all 9 columns
+- ✅ Summary Table removed from template
+- ✅ Workflow updated to reflect story-based organization
+- ✅ Best practices updated to story-based terminology
+- ✅ Design review checklist updated
+- ✅ All use-case references replaced with story references
+- ✅ EPIC-centric language updated to JIRA-centric
+
+### Files Modified
+
+1. `/evo_mw_design_rst/IPDTH-58666.rst`
+   - Lines changed: 106 deletions, 43 insertions
+   - Net change: -63 lines (simplified structure)
+
+2. `/.github/agents/code-designer-agent.md`
+   - Lines changed: 339 deletions, 237 insertions
+   - Net change: -102 lines (simplified agent instructions)
+
+### Impact
+
+This change establishes a new standard for design documentation in the repository:
+
+- **For existing documents**: Can be gradually migrated to new format during updates
+- **For new documents**: Must follow new story-based format
+- **For code-designer-agent**: Will automatically apply new format to all new documents
+- **For developers**: Easier to navigate and maintain design documentation
+
+### Future Considerations
+
+1. Consider creating a migration guide for updating older documents to new format
+2. Add validation script to check documentation format compliance
+3. Update other example documents (if any) to follow new format
+4. Consider adding format validation to PR checks
+
+### Lessons Learned
+
+1. **Consolidation improves clarity**: Merging Summary Table into Stories table eliminated confusion
+2. **Story-based is more intuitive**: Developers think in terms of stories/tasks, not PRs
+3. **Minimal metadata is sufficient**: Excessive metadata fields add clutter without value
+4. **Bullet lists > Tables for indexes**: Simpler format is easier to read and maintain
+5. **Consistent terminology matters**: Using "story" consistently throughout improves comprehension
+

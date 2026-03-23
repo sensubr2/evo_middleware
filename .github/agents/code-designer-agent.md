@@ -37,13 +37,13 @@ The evo_middleware repository uses:
 - **reStructuredText (.rst)** format for design documentation
 - **ASCII Art or PlantUML/Mermaid** syntax for diagrams
 - **Unified two-phase design flow** approach (component-wise + data flow)
-- **EPIC-based documentation** - one .rst file per EPIC (not per feature)
+- **Story-based documentation** - organized by JIRA ticket ID
 
-## EPIC-Based Documentation Workflow
+## Documentation Workflow
 
 ### Overview
 
-Design documentation is organized by EPIC tickets, not individual features. Each EPIC may contain multiple use cases/features, and all related documentation is consolidated in a single EPIC.rst file.
+Design documentation is organized by JIRA tickets. Each JIRA ticket (e.g., IPDTH-58666, EPIC-123) may contain multiple stories/tasks, and all related documentation is consolidated in a single .rst file named after the JIRA ID.
 
 ### Filename Derivation from PR Title - JIRA ID Based
 
@@ -79,12 +79,12 @@ When creating design documentation, follow these rules for filename generation:
    - Use PR number as fallback: `PR-<number>.rst`
    - Example: For PR #1234, use `PR-1234.rst`
 
-### EPIC-Based Documentation (Consolidation)
+### Documentation Consolidation
 
-When multiple PRs share the same EPIC ticket number:
-- All related PRs use the same EPIC-based filename
-- Example: Multiple PRs with `[EPIC-123]` all use `EPIC-123.rst`
-- Append new use cases to the existing file rather than creating separate files
+When multiple PRs share the same JIRA ticket number:
+- All related PRs use the same JIRA-based filename
+- Example: Multiple PRs with `[IPDTH-58666]` all use `IPDTH-58666.rst`
+- Append new stories to the existing file rather than creating separate files
 - This consolidates related features under a single design document
 
 ### Documentation Storage Location
@@ -133,9 +133,54 @@ Brief description of the EPIC and its purpose.
 :Version: 1.0
 :Status: Draft/Completed
 :JIRA ID: JIRA-12345
-:PR: https://github.com/synamedia-evo-sw/evo_middleware/pull/XXXX
-:PR Title: [Full PR title including prefixes and JIRA IDs]
-:Filename: JIRA-12345.rst
+
+.. _index:
+
+Index
+=====
+
+1. `Stories`_ - Pull requests/stories associated with this EPIC, with authors, dates, and links
+2. `Overview`_ - Feature overview and key design decisions at a glance
+3. `Design Details`_ - Per-story design rationale, component architecture, and data flows
+4. `Implementation Details`_ - Per-story file changes and module descriptions
+5. `Story Sections`_ - Story-based sections with Design, Implementation, Threads, Memory, L1, and L3
+6. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
+7. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
+8. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases with Story column
+8. `Change History`_ - Version history of this design document
+
+----
+
+.. _Stories:
+
+Stories
+=======
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 10 10 20 8 12 12 12 12
+
+   * - Sr No.
+     - Jira-Ticket
+     - Author / Owner
+     - Link to PR
+     - Date of Merge
+     - Design Details
+     - Implementation Details
+     - Story Section
+   * - 1
+     - STORY-001
+     - Author / Owner
+     - `PR #XXXX <https://github.com/synamedia-evo-sw/evo_middleware/pull/XXXX>`_
+     - YYYY-MM-DD
+     - `Design — STORY-001`_
+     - `Implementation — STORY-001`_
+     - `L1 — Tests`_
+     - `L4 Validation Use Cases`_
+
+----
+
+.. _Overview:
 
 Overview
 ========
@@ -143,246 +188,102 @@ Overview
 Brief description of the feature/change and its purpose.
 ```
 
-**Note on Filename:**
+**Note on Document Structure:**
 - The actual filename is `<JIRA-ID>.rst` (e.g., `IPDTH-58667.rst`)
 - The document title inside can be descriptive (human-readable feature name)
-- The `:Filename:` field documents the JIRA ID-based filename for reference
+- Metadata should be minimal: Author, Date, Version, Status, JIRA ID only
+- Index should be a numbered bullet list with section links
+- Stories table consolidates all story information including links to design, implementation, and test sections
 
-Use Cases
-=========
+Design Details
+==============
 
-This section lists all use cases covered by this EPIC.
+.. _Design — STORY-001:
 
-Use Case 1: [Use Case Name]
-----------------------------
+Design — STORY-001: [Story Name/Description]
+---------------------------------------------
 
-**Description:** Brief description of the use case
+**Scope:** Brief description of what this story implements.
 
-**User Story:** As a [user type], I want [goal] so that [benefit]
-
-**Acceptance Criteria:**
-
-1. Criterion 1
-2. Criterion 2
-3. Criterion 3
-
-Use Case 2: [Use Case Name]
-----------------------------
-
-**Description:** Brief description of the use case
-
-**User Story:** As a [user type], I want [goal] so that [benefit]
-
-**Acceptance Criteria:**
-
-1. Criterion 1
-2. Criterion 2
-
-Use Case Details
-================
-
-For each use case listed above, provide detailed design with API and data flow diagrams.
-
-Use Case 1: [Use Case Name] - Design
--------------------------------------
-
-Functional Requirements
-~~~~~~~~~~~~~~~~~~~~~~~
-
-Detailed list of functional requirements:
-
-1. **Requirement 1**: Description
-2. **Requirement 2**: Description
-
-Architecture Overview
-~~~~~~~~~~~~~~~~~~~~
-
-High-level architecture for this use case.
-
-API Specification
-~~~~~~~~~~~~~~~~~
-
-.. c:function:: int use_case_1_init(config_t *config)
-
-   Initialize the use case with given configuration.
-
-   :param config: Configuration structure
-   :return: 0 on success, error code on failure
-
-.. c:function:: int use_case_1_execute(params_t *params)
-
-   Execute the use case operation.
-
-   :param params: Operation parameters
-   :return: 0 on success, error code on failure
-
-Component Flow Diagram
-~~~~~~~~~~~~~~~~~~~~~~
+**Component Architecture:**
 
 .. code-block:: text
 
-    [Component A] ---> [Component B]
-         |                  |
-         v                  v
-    [Component C] <--- [Component D]
+    +---------------------------------------+
+    | Component A                           |
+    +------------------+--------------------+
+                       |
+                       | interaction
+                       v
+    +---------------------------------------+
+    | Component B                           |
+    +---------------------------------------+
 
-Data Flow Diagram
-~~~~~~~~~~~~~~~~~
+**Data Flow:**
 
 .. code-block:: text
 
     User -> ComponentA: Request(data)
     ComponentA -> ComponentB: Process(data)
-    ComponentB -> ComponentC: Validate(data)
-    ComponentC --> ComponentB: Result
-    ComponentB --> ComponentA: ProcessedData
+    ComponentB --> ComponentA: Result
     ComponentA --> User: Response
 
-Design Details
-~~~~~~~~~~~~~~
+**Design Rationale:**
 
-**Module:** [Module Name]
-
-**Purpose:** What this module does
-
-**Key Functions:**
-
-- ``function_name()`` - Description
-
-**Data Structures:**
-
-- ``struct_name`` - Description
-
-**Dependencies:**
-
-- Module dependencies
-- External libraries
-
-Use Case 2: [Use Case Name] - Design
--------------------------------------
-
-[Repeat the same structure for each use case]
-
-API Specification
-~~~~~~~~~~~~~~~~~
-
-[API details for use case 2]
-
-Component Flow Diagram
-~~~~~~~~~~~~~~~~~~~~~~
-
-[Component diagram for use case 2]
-
-Data Flow Diagram
-~~~~~~~~~~~~~~~~~
-
-[Data flow diagram for use case 2]
-
-Common Design Elements
-======================
-
-This section covers design elements shared across multiple use cases.
-
-Shared Components
------------------
-
-List of components used by multiple use cases:
-
-- **Component Name**: Description and role
-
-Shared Data Structures
-----------------------
-
-Data structures used across use cases:
-
-- ``struct_name``: Description
-
-Common Error Codes
-------------------
-
-Error codes applicable to all use cases:
-
-- ``ERROR_CODE_1``: Description
-- ``ERROR_CODE_2``: Description
+Explain key design decisions and architectural choices for this story.
 
 Implementation Details
 ======================
 
-File Structure
---------------
+.. _Implementation — STORY-001:
 
-- ``path/to/header.h`` - Header file description
-- ``path/to/source.c`` - Implementation file description
+Implementation — STORY-001: [Story Name/Description]
+----------------------------------------------------
 
-API Specification
------------------
+**Files Changed:**
 
-.. c:function:: int feature_init(config_t *config)
+- ``path/to/file1.c`` — Description of changes
+- ``path/to/file2.h`` — Description of changes
 
-   Initialize the feature with given configuration.
+**Module Descriptions:**
 
-   :param config: Configuration structure
-   :return: 0 on success, error code on failure
+Detail the modules and components modified or added.
 
-Error Handling
---------------
-
-Error codes and handling strategy.
-
-Testing Strategy
+L1 Test Coverage
 ================
 
-L1 Unit Testing
----------------
+.. _L1 — Tests:
 
-- Test coverage areas
-- Key test scenarios
-- Mocking strategy
+L1 Test Coverage for Stories
+-----------------------------
 
-L2 Component Testing
---------------------
+List and describe L1 test suites covering the stories.
 
-- Component integration test scenarios
-- Component layer interactions to validate
-- External dependency mocking strategy
-- Build configuration requirements
+L4 Validation Summary
+=====================
 
-L3 Integration Testing
-----------------------
+Quick reference table of L4 validation test cases.
 
-- Integration test scenarios
-- End-to-end flows to validate
-- Performance considerations
+.. _L4 Validation Use Cases:
 
-Security Considerations
+L4 Validation Use Cases
 =======================
 
-- Input validation requirements
-- Memory safety concerns
-- Authentication/authorization needs
-- Potential vulnerabilities to address
+Detailed system-level validation scenarios.
 
-Dependencies
-============
+Change History
+==============
 
-Build Dependencies
-------------------
+.. list-table::
+   :header-rows: 1
+   :widths: 10 10 80
 
-- Required libraries
-- Build tools
-
-Runtime Dependencies
---------------------
-
-- System requirements
-- Configuration needs
-
-References
-==========
-
-- Related documentation
-- External references
-- Standards or protocols
+   * - Version
+     - Date
+     - Changes
+   * - 1.0
+     - YYYY-MM-DD
+     - Initial version
 ```
 
 ### 2. Unified Design Flow Process
@@ -490,52 +391,75 @@ The design flow creation process follows a unified two-phase approach:
 Before finalizing design documentation, verify:
 
 **Structure:**
-- [ ] Title includes EPIC ID and name
-- [ ] EPIC metadata complete (ID, date, version)
+- [ ] Title includes JIRA ID and descriptive name
+- [ ] Minimal metadata complete (Author, Date, Version, Status, JIRA ID only)
 - [ ] All required sections present
 - [ ] Proper RST formatting
 
-**Use Cases:**
-- [ ] All use cases listed at the start
-- [ ] Each use case has clear description
-- [ ] User stories provided for each use case
-- [ ] Acceptance criteria defined
+**Index:**
+- [ ] Index is numbered bullet list (not table)
+- [ ] All section links work correctly
 
-**Design Per Use Case:**
-- [ ] API specification provided for each use case
-- [ ] Component flow diagram present for each use case
-- [ ] Data flow diagram present for each use case
-- [ ] Both diagrams are consistent per use case
+**Stories Table:**
+- [ ] All stories/tasks listed in the Stories table
+- [ ] Table includes: Sr No, Jira-Ticket, Author/Owner, Link to PR, Date of Merge, Story Section
+- [ ] Story Section links should use proper anchors (e.g., #story-ipdth-58668)
+- [ ] No separate Summary Table (all info in Stories table)
+- [ ] Links to design and implementation sections are correct
 
-**Common Elements:**
-- [ ] Shared components documented
-- [ ] Common data structures listed
-- [ ] Common error codes defined
+**Story-Based Organization:**
+- [ ] Each story has its own section (e.g., Story: IPDTH-58668)
+- [ ] Story sections include subsections: Design, Implementation, Threads Involved, Memory Details
+- [ ] Do NOT include L1 Tests or L3 Integration Tests in story sections
+- [ ] NO duplicate headlines (e.g., no "Design — STORY-001:" - just "Design" subsection header)
+- [ ] No duplicate section names (e.g., no "Implementation" and "Implementation Details" together)
+- [ ] Proper anchor names using hyphens (e.g., .. _story-ipdth-58668:)
+- [ ] Story names consistent - no PR numbers in story section names
 
-**Architecture:**
-- [ ] High-level EPIC overview provided
-- [ ] Component-wise structural diagrams present
-- [ ] Data flow operational diagrams present
-- [ ] All diagrams are consistent
+**Design Subsections:**
+- [ ] Component architecture diagrams present
+- [ ] Data flow diagrams present
+- [ ] Design rationale explained
 
-**Design Details:**
-- [ ] All modules documented
-- [ ] Key functions listed
-- [ ] Data structures described
-- [ ] Dependencies identified
+**Implementation Subsections:**
+- [ ] Files changed are listed with descriptions
+- [ ] Module descriptions provided
 
-**Implementation:**
-- [ ] File structure outlined
-- [ ] API specifications provided
-- [ ] Error handling strategy defined
+**Threads Involved Subsections:**
+- [ ] Main thread execution context documented
+- [ ] Thread safety considerations explained
+
+**Memory Details Subsections:**
+- [ ] Memory allocation details documented
+- [ ] Memory management approach explained
 
 **Testing:**
-- [ ] L1/L2/L3 testing strategies outlined for each use case
-- [ ] Mocking strategies defined
+- [ ] L1 Test Coverage Summary table added before L4 section
+  - [ ] Includes Test Names column listing all test case names
+- [ ] L3 Integration Test Coverage Summary table added before L4 section
+- [ ] L4 Validation Use Cases table includes Story column as first column
+- [ ] ALL L4 test cases are in the table (none after the table)
+- [ ] L4 test cases grouped and renumbered sequentially by story
+  - [ ] Story A: L4-CONV-001, 002, 003, 004...
+  - [ ] Story B: L4-CONV-005, 006, 007, 008...
+  - [ ] Story C: L4-CONV-010, 011, 012...
+- [ ] Separator `----` appears after L4 table ends
+- [ ] Story names consistent in all tables (no PR numbers)
 
-**Security:**
-- [ ] Security considerations documented per use case
-- [ ] Potential vulnerabilities identified
+**Version Management:**
+- [ ] Version number updated in document header (:Version: field)
+- [ ] Change History section includes new version entry
+- [ ] Change History entry includes:
+  - [ ] Version number in bold
+  - [ ] Date in YYYY-MM-DD format
+  - [ ] Clear description of changes made
+  - [ ] Specific details (L4 consolidation, renumbering, agent rules, etc.)
+- [ ] Version increment appropriate (major for significant changes, minor for refinements)
+
+**General:**
+- [ ] All diagrams are consistent
+- [ ] Terminology used consistently throughout
+- [ ] Security considerations addressed where relevant
 
 ## Common Design Patterns
 
@@ -568,55 +492,69 @@ Event Source → Event Queue → Event Handler → Action
 
 ### EPIC-Based Workflow
 
-1. **Extract EPIC Number:**
+1. **Extract JIRA ID:**
    - Get PR title from the pull request
-   - Extract EPIC number using pattern `EPIC-\d+`
-   - If no EPIC number found, ask user for the EPIC ID
+   - Extract JIRA ID using pattern (e.g., `IPDTH-\d+`, `EPIC-\d+`)
+   - If no JIRA ID found, ask user for the ticket ID
 
-2. **Check for Existing EPIC Document:**
-   - Check if `evo_mw_design_rst/EPIC-XXX.rst` exists
+2. **Check for Existing Document:**
+   - Check if `evo_mw_design_rst/<JIRA-ID>.rst` exists
    - If exists, read the file and prepare to append
    - If not exists, prepare to create new file
 
 3. **Gather Requirements:**
-   - Read and analyze all use cases for the EPIC
-   - Identify key components for each use case
+   - Read and analyze all stories/tasks for the JIRA ticket
+   - Identify key components for each story
    - Understand integration points
 
-4. **Structure Use Cases:**
-   - List all use cases at the beginning
-   - For each use case, provide description and acceptance criteria
-   - Organize use cases logically
+4. **Create Document Structure:**
+   - Create minimal metadata (Author, Date, Version, Status, JIRA ID)
+   - Create Index as numbered bullet list
+   - Create Stories table with all necessary columns (Sr No, Jira-Ticket, Author, Link to PR, Date of Merge, Story Section)
+   - Add Overview section
 
-5. **Design Each Use Case:**
-   - Create API specification for the use case
-   - Create component flow diagram
-   - Create data flow diagram
-   - Ensure diagrams are consistent
+5. **Create Story Sections:**
+   - Create one section per story (e.g., Story: IPDTH-58668)
+   - Each story section contains subsections in this order:
+     * Design - Component architecture and data flow diagrams
+     * Implementation - Files changed and module descriptions
+     * Threads Involved - Thread execution context and safety
+     * Memory Details - Memory allocation and management
+   - Do NOT include L1 Tests or L3 Integration Tests subsections in story sections
+   - Test details go only in consolidated summary tables
 
-6. **Document Common Elements:**
-   - Identify shared components
-   - Document common data structures
-   - Define common error codes
+6. **Add Consolidated Test Tables:**
+   - Add L1 Test Coverage Summary table (before L4 section)
+     * Include columns: Story, Test Suite, Test Count, Test Names, Coverage Areas
+     * Test Names column lists all individual test case names
+   - Add L3 Integration Test Coverage Summary table (before L4 section)
+     * Include columns: Story, Integration Test Scenarios
+   - Add L4 Validation Use Cases with Story column as first column
+     * ALL test cases must be in the table (no test cases after the table)
+     * Add separator `----` after the table ends
+     * Group and renumber L4 test cases sequentially by story
+     * Example numbering: Story A (L4-CONV-001 to 004), Story B (L4-CONV-005 to 009), Story C (L4-CONV-010 to 012)
 
-7. **Add Implementation Details:**
-   - File structure for each use case
-   - Module descriptions
-   - Dependencies
-
-8. **Add Testing Strategy:**
-   - L1/L2/L3 test approaches per use case
-   - Define mocking strategies
-
-9. **Review and Refine:**
+8. **Review and Refine:**
    - Check completeness
    - Verify clarity
-   - Ensure consistency across use cases
+   - Ensure consistency across stories
 
-10. **Append or Create:**
-    - If EPIC document exists, append new use case sections
-    - If new EPIC, create complete document
-    - Maintain consistent formatting
+9. **Finalize and Version:**
+   - Update version number in header (:Version: field)
+   - Update date if significant time has passed
+   - Add comprehensive Change History entry with:
+     * Version number (bold)
+     * Date (YYYY-MM-DD format)
+     * Description of all changes made
+     * Specific improvements (table consolidation, renumbering, rule updates, etc.)
+   - Ensure all links work correctly
+   - Verify Index links point to correct anchors
+   - For documentation refinements like this PR:
+     * Document L4 table consolidation
+     * Document sequential renumbering by story
+     * Document agent rule additions
+     * Document any structural improvements
 
 ### Standard Workflow (Feature-Based)
 
@@ -627,75 +565,110 @@ For non-EPIC based features (if applicable):
    - Identify key components
    - Understand integration points
 
-2. **Create Component Diagram:**
+2. **Create Document with Stories Table:**
+   - Create minimal metadata
+   - Create Index as numbered bullet list
+   - Create Stories table linking to design and implementation sections
+
+3. **Create Component Diagram:**
    - Identify all components
    - Show relationships and dependencies
    - Document component responsibilities
 
-3. **Create Data Flow Diagram:**
+4. **Create Data Flow Diagram:**
    - Trace data through the system
    - Show transformations and validations
    - Document data formats
 
-4. **Verify Consistency:**
+5. **Verify Consistency:**
    - Ensure diagrams match
    - Check component interactions align
    - Validate data flow makes sense
 
-5. **Document Details:**
+6. **Document Details:**
    - Add module descriptions
    - Define APIs and interfaces
    - Specify error handling
 
-6. **Add Testing Strategy:**
-   - Outline L1/L2/L3 test approaches
-   - Define mocking strategies
+7. **Add Testing Strategy:**
+   - Outline L1/L4 test approaches
+   - Define test coverage
 
-7. **Review and Refine:**
+8. **Review and Refine:**
    - Check completeness
    - Verify clarity
    - Ensure consistency
 
 ## Best Practices
 
-### EPIC-Based Documentation
+### Story-Based Documentation
 
-1. **One EPIC, One File:** All use cases for an EPIC belong in a single .rst file
-2. **Use Cases First:** Always list all use cases at the beginning before diving into details
-3. **Consistent Structure:** Each use case should follow the same structure (API + Component Flow + Data Flow)
-4. **Clear Separation:** Use clear section headers to separate different use cases
-5. **Shared Elements:** Document common components and data structures once in a shared section
-6. **Version Control:** When appending to existing EPIC documents, update the version and date
+1. **One JIRA ID, One File:** All stories for a JIRA ticket belong in a single .rst file
+2. **Minimal Metadata:** Include only essential fields (Author, Date, Version, Status, JIRA ID)
+3. **Index as Bullets:** Use numbered bullet list for document index, not tables
+4. **Consolidated Stories Table:** Single table with all story information including design, implementation, and test links
+5. **No Summary Table:** All summary information is in the Stories table
+6. **Story-Based Sections:** Design Details and Implementation Details should be organized by story ID, not PR number
+7. **Consistent Structure:** Each story should follow the same structure (Design + Implementation)
+8. **Clear Separation:** Use clear section headers to separate different stories
+9. **Version Control:** When updating documents, increment version and update date
 
 ### General Best Practices
 
 1. **Start Simple:** Begin with high-level diagrams, then add detail
-2. **Be Consistent:** Use consistent notation and terminology across all use cases
+2. **Be Consistent:** Use consistent notation and terminology across all stories
 3. **Show Flow:** Always indicate direction of data/control flow in diagrams
 4. **Document Decisions:** Explain why certain design choices were made
-5. **Consider Testing:** Design with testability in mind for each use case
-6. **Think Security:** Include security considerations for each use case from the start
+5. **Consider Testing:** Design with testability in mind for each story
+6. **Think Security:** Include security considerations for each story from the start
 7. **Use Standards:** Follow repository conventions and patterns
 8. **Maintain Readability:** Keep diagrams clear and not overly complex
 
-### EPIC Document Maintenance
+### Document Maintenance
 
-1. **Appending Content:** When adding to existing EPIC document:
-   - Add new use case to the "Use Cases" section
-   - Add detailed design in "Use Case Details" section
+1. **Appending Content:** When adding to existing document:
+   - Add new story to the Stories table
+   - Add Design section for the new story
+   - Add Implementation section for the new story
    - Update version number and date
    - Maintain consistent formatting with existing content
 
-2. **Organizing Use Cases:** 
-   - Group related use cases together
-   - Use logical ordering (e.g., setup → operation → teardown)
-   - Reference dependencies between use cases
+2. **Organizing Stories:** 
+   - List stories in chronological or logical order
+   - Use clear section headers for each story
+   - Ensure story IDs match across table and sections
 
-3. **Diagram Guidelines:**
-   - Each use case must have both API specification and flow diagrams
-   - Component flow shows structural relationships
-   - Data flow shows temporal sequence
-   - Keep diagrams focused on the specific use case
+3. **Version Management and Change History:**
+   - **ALWAYS** increment version number when making changes to .rst documents
+   - **ALWAYS** add a Change History entry describing what changed
+   - Version numbering convention:
+     * Major version (X.0): Significant restructuring, new stories/features
+     * Minor version (X.Y): Refinements, corrections, clarifications
+   - Change History entry must include:
+     * Version number in bold (e.g., **Version 6.0**)
+     * Date in format (YYYY-MM-DD)
+     * Brief description highlighting key changes
+     * For this PR specifically, document:
+       - L4 test case consolidation (all cases in table)
+       - L4 sequential renumbering by story
+       - Index link verification
+       - Agent rule updates
+   - Update both:
+     * :Version: field in document header
+     * Change History section at end of document
+   - Example Change History entry format:
+     ```
+     - **Version 6.0** (2026-03-23): **L4 validation refinements** —
+       Consolidated all L4 test cases into single table structure (removed
+       orphaned test cases after table separator). Renumbered L4 test cases
+       sequentially by story. Verified all Index links. Updated agent rules.
+     ```
+
+4. **Diagram Guidelines:**
+   - Each story should have component architecture and data flow diagrams
+   - Component diagrams show structural relationships
+   - Data flow diagrams show temporal sequence
+   - Keep diagrams focused on the specific story
 
 ## Integration with Code-Writer-Agent
 
@@ -707,40 +680,42 @@ When used by code-writer-agent:
 
 ## Key Principles
 
-1. **EPIC-Centric Organization:** Group all related use cases under their EPIC
-2. **Use Cases First:** Always list and describe use cases before detailed design
-3. **API and Flow Diagrams:** Each use case must have API specification, component flow, and data flow diagrams
-4. **Clarity First:** Design documentation should be easy to understand
-5. **Complete Coverage:** Address all aspects of each use case in the EPIC
-6. **Visual Communication:** Use diagrams to convey structure and flow for each use case
-7. **Two-Phase Approach:** Always include both component-wise and data flow diagrams per use case
-8. **Consistency:** Ensure all parts of the design align within and across use cases
-9. **Testability:** Design with testing in mind for each use case
-10. **Security Awareness:** Consider security throughout the design of each use case
-11. **Maintainability:** When appending to existing EPICs, maintain consistent structure and style
+1. **JIRA-Centric Organization:** Group all related stories under their JIRA ticket
+2. **Minimal Metadata:** Include only essential metadata fields
+3. **Index as Bullets:** Use numbered bullet list for document index
+4. **Stories Table:** Single consolidated table with all story information and links
+5. **Story-Based Sections:** Organize design and implementation by story ID
+6. **Clarity First:** Design documentation should be easy to understand
+7. **Complete Coverage:** Address all aspects of each story
+8. **Visual Communication:** Use diagrams to convey structure and flow for each story
+9. **Two-Phase Approach:** Always include both component-wise and data flow diagrams per story
+10. **Consistency:** Ensure all parts of the design align within and across stories
+11. **Testability:** Design with testing in mind for each story
+12. **Security Awareness:** Consider security throughout the design of each story
+13. **Maintainability:** When appending to existing documents, maintain consistent structure and style
 
-## Working with PR Titles and EPIC Numbers
+## Working with PR Titles and JIRA IDs
 
 When you receive a task, follow these steps:
 
-1. **Check PR Title:** Look for EPIC number in format `EPIC-\d+` or `[EPIC-\d+]`
-2. **Extract EPIC ID:** Extract the full identifier (e.g., "EPIC-123")
-3. **Determine File Path:** Use `evo_mw_design_rst/EPIC-123.rst`
+1. **Check PR Title:** Look for JIRA ID in format `IPDTH-\d+`, `EPIC-\d+`, etc.
+2. **Extract JIRA ID:** Extract the full identifier (e.g., "IPDTH-58666", "EPIC-123")
+3. **Determine File Path:** Use `evo_mw_design_rst/<JIRA-ID>.rst`
 4. **Check Existence:** Verify if the file already exists
 5. **Plan Action:**
-   - If file exists: Append new use case(s) to existing document
-   - If file doesn't exist: Create new EPIC document with all sections
-6. **Maintain Structure:** Follow the EPIC document structure template
+   - If file exists: Append new story sections to existing document
+   - If file doesn't exist: Create new document with all sections
+6. **Maintain Structure:** Follow the standard document structure template
 
-## Example EPIC Number Extraction
+## Example JIRA ID Extraction
 
 Given PR titles:
-- `feat: [EPIC-123] Add authentication feature` → EPIC-123
-- `agent: EPIC-456 - Update logging` → EPIC-456
-- `EPIC-789: Implement streaming protocol` → EPIC-789
-- `feat: Add new feature` → No EPIC found, ask user
+- `feat: [IPDTH-58666] Add Conviva notification` → IPDTH-58666.rst
+- `agent: EPIC-123 - Update logging` → EPIC-123.rst
+- `fix: IPDTH-789 Implement streaming protocol` → IPDTH-789.rst
+- `feat: Add new feature` → No JIRA ID found, ask user
 
-Remember: You create the blueprint that guides implementation. Clear, comprehensive, EPIC-based design documentation with use cases listed first and detailed API/flow diagrams for each use case leads to better code quality and fewer implementation issues.
+Remember: You create the blueprint that guides implementation. Clear, comprehensive design documentation with story-based organization and detailed diagrams for each story leads to better code quality and fewer implementation issues.
 
 ## Implementation Documentation Rule
 

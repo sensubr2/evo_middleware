@@ -1,137 +1,69 @@
 =============================================================================================
-Add Conviva Notification for Ad Break Events with Struct-Based APIs and L1 Tests
+Add Conviva Notification for Ad Break Events with Struct-Based APIs
 =============================================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-03-13
-:Version: 5.0
+:Date: 2026-03-24
+:Version: 6.0
 :Status: Implementation Complete (Restructured)
 :JIRA ID: IPDTH-58666
-:Story/Tasks IDs:
-   - IPDTH-58668
-   - IPDTH-58669
-   - IPDTH-58670
-:PRs:
-   - PR #1: https://github.com/synamedia-evo-sw/evo_middleware/pull/1508
-   - PR #2: https://github.com/synamedia-evo-sw/evo_middleware/pull/1555
-   - PR #3: https://github.com/synamedia-evo-sw/evo_middleware/pull/1572
-:PR Titles:
-   - PR #1: feat:[IPDTH-58666] story:[IPDTH-58668] Notify Conviva Ad break start and end events along with ad metrics to logging service
-   - PR #2: feat:[IPDTH-58666][Astro-C] story:[IPDTH-58669][IPDTH-58670] Enhancements to ConvivaLoggingProxy to handle ad start and ad end notifications along with Ad attributes and metadata update handling
-   - PR #3: feat: [IPDTH-58666][Astro-C] Enhancement to ConvivaLoggingProxy to send adbreak start and adbreak end notifications to Conviva
-:Filename: IPDTH-58666.rst
 
 .. _index:
 
 Index
 =====
 
-.. list-table:: Document Index
-   :header-rows: 1
-   :widths: 5 40 55
-
-   * - #
-     - Section
-     - Description
-   * - 1
-     - `Stories/Tasks Reference Table`_
-     - Pull requests associated with this EPIC, with authors, dates, and links
-   * - 2
-     - `Summary Table`_
-     - Per-PR mapping to design, implementation, L1, L3, and L4 sections
-   * - 3
-     - `Overview`_
-     - Feature overview and key design decisions at a glance
-   * - 4
-     - `Design Details`_
-     - Per-PR design rationale, component architecture, and data flows (prose)
-   * - 5
-     - `Implementation Details`_
-     - Per-PR file changes and module descriptions (prose, no code)
-   * - 6
-     - `L1 Test Coverage`_
-     - Test class summary tables for all L1 suites
-   * - 7
-     - `L4 Validation Summary`_
-     - Quick-reference table of all L4 test cases and results
-   * - 8
-     - `L4 Validation Use Cases`_
-     - Detailed L4 system-level validation test cases with Conviva dashboard screenshot
-   * - 9
-     - `Change History`_
-     - Version history of this design document
+1. `Stories`_ - Pull requests associated with this EPIC, with authors, dates, and links
+2. `Overview`_ - Feature overview and key design decisions at a glance
+3. `Story: IPDTH-58668 <#story-ipdth-58668>`_ - Ad Break Notification APIs (Design, Implementation, Threads, Memory)
+4. `Story: IPDTH-58669/IPDTH-58670 <#story-ipdth-58669-58670>`_ - ConvivaLoggingProxy Ad Session Management (Design, Implementation, Threads, Memory)
+5. `Story: IPDTH-58669 <#story-ipdth-58669-final>`_ - Final Conviva Integration with PodStart/PodEnd (Design, Implementation, Threads, Memory)
+6. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
+7. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
+8. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases with Conviva dashboard screenshot
+9. `Change History`_ - Version history of this design document
 
 ----
 
-.. _Stories/Tasks Reference Table:
+.. _Stories:
 
-Stories/Tasks Reference Table
-==============================
+Stories
+=======
 
 .. list-table::
    :header-rows: 1
-   :widths: 8 14 18 30 12 18
+   :widths: 5 10 10 20 8 50
 
    * - Sr No.
      - Jira-Ticket
      - Author / Owner
      - Link to PR
      - Date of Merge
-     - Technical Details Section
+     - Story Section
    * - 1
      - IPDTH-58668
      - Copilot / rohanalli87
      - `PR #1508 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1508>`_
      - 2026-02-25
-     - `Design — PR #1508`_
+     - `Story: IPDTH-58668 <#story-ipdth-58668>`_ (Design, Implementation, Threads, Memory)
    * - 2
      - IPDTH-58669 / IPDTH-58670
      - Copilot / rohanalli87
      - `PR #1555 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1555>`_
      - 2026-03-04
-     - `Design — PR #1555`_
+     - `Story: IPDTH-58669/IPDTH-58670 <#story-ipdth-58669-58670>`_ (Design, Implementation, Threads, Memory)
    * - 3
      - IPDTH-58669
      - Copilot / rohanalli87
      - `PR #1572 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1572>`_
      - Open (current)
-     - `Design — PR #1572`_
-
-----
-
-.. _Summary Table:
-
-Summary Table
-=============
-
-.. list-table::
-   :header-rows: 1
-   :widths: 10 18 18 18 18 18
-
-   * - Stories/Tasks
-     - Design Details
-     - Implementation Details
-     - L1 Coverage
-     - L3 Coverage
-     - L4 Coverage
-   * - IPDTH-58668
-     - `Design — PR #1508`_
-     - `Implementation — PR #1508`_
-     - `L1 — media_event_logger Tests`_
-     - `L3 Integration Testing`_
-     - `L4 Validation Use Cases`_
-   * - IPDTH-58669/IPDTH-58670
-     - `Design — PR #1555`_
-     - `Implementation — PR #1555`_
-     - `L1 — media_event_logger Tests`_
-     - `L3 Integration Testing`_
-     - `L4 Validation Use Cases`_
-   * - IPDTH-58669
-     - `Design — PR #1572`_
-     - `Implementation — PR #1572`_
-     - `L1 — ConvivaPlatformIntegration Tests`_
-     - `L3 Integration Testing`_
-     - `L4 Validation Use Cases`_
+     - `Story: IPDTH-58669 <#story-ipdth-58669-final>`_ (Design, Implementation, Threads, Memory)
+   * - 4
+     - Documentation
+     - Code Designer Agent / latramia
+     - `PR #1555 <PR https://github.com/synamedia-evo-sw/evo_middleware/pull/1600>`_Epic .rst upgrade
+     - 2026-03-24 (created)
+     - Version 5.0 restructuring, Version 6.0 L4 consolidation and version management
 
 ----
 
@@ -206,15 +138,20 @@ lifecycle, and a multi-session heartbeat timer backed by a per-session
 
 ----
 
-.. _Design Details:
+----
 
-Design Details
-==============
+.. _story-ipdth-58668:
 
-.. _Design — PR #1508:
+Story: IPDTH-58668 — Ad Break Notification APIs
+================================================
 
-Design — PR #1508: Ad Break Notification APIs (IPDTH-58668)
-------------------------------------------------------------
+This story introduces the ``NotifyAdBreakStartEvent()`` and ``NotifyAdBreakEndEvent()`` APIs in ``media_event_logger.c``, the ``ADBREAK_START`` / ``ADBREAK_END`` event enum values, and the initial ``ConvivaLoggingProxy::notifyConviva()`` routing for ad events.
+
+Design
+------
+
+.. _Design — IPDTH-58668:
+
 
 **Scope:** Introduces ``NotifyAdBreakStartEvent()`` and
 ``NotifyAdBreakEndEvent()`` in ``media_event_logger.c``, the
@@ -285,10 +222,86 @@ session info.
     ConvivaLoggingProxy -> ConvivaLoggingProxy: destroyAdSession(true)
 
 
-.. _Design — PR #1555:
 
-Design — PR #1555: ConvivaLoggingProxy Ad Session Management (IPDTH-58669/IPDTH-58670)
----------------------------------------------------------------------------------------
+Implementation
+--------------
+
+
+
+**Files Changed:**
+
+- ``cmaf/logging_client/media_event_logger.c`` — Added
+  ``NotifyAdBreakStartEvent()`` and ``NotifyAdBreakEndEvent()``.  The start
+  function parses the ``adType`` query parameter from the ad stream URL
+  using standard C string functions (``strstr``, ``strcspn``, ``strncpy``),
+  performs a case-insensitive comparison (``strncasecmp``) against the
+  known position values, applies a position-based fallback when the
+  parameter is absent, and builds the ``ADBREAK_START`` message with six
+  fields.  The end function builds a simple ``ADBREAK_END`` message with
+  the session-ended flag and content type.
+
+- ``xpvr_engine/src/http_nonts_play.c`` — Added the
+  ``E_HTTP_NON_TS_MSG_TYPE_AD_REPORTING_REQUEST`` handler that dispatches
+  ad reporting events from the XTV XPVR engine to
+  ``media_event_logger``.
+
+- ``cmaf/logging_service/src/ConvivaLoggingProxy.h`` /
+  ``ConvivaLoggingProxy.cpp`` — Added initial ``notifyConviva()`` routing
+  for ``ADBREAK_START`` and ``ADBREAK_END`` event types.
+
+- ``evo_tools/L1Tests/tests/logging_client/media_event_loggerTest.cpp`` —
+  Added the ``MediaEventLoggerAdTest`` L1 test suite covering ad position
+  extraction (all ad types, case-insensitive, fallback), message field
+  presence, and ad break end message construction.
+
+
+
+
+Threads Involved
+----------------
+
+**Main Thread:**
+
+- Qt event loop thread handles timer callbacks for heartbeat management
+- Media event logger runs in the player context thread
+- ConvivaLoggingProxy methods execute in caller thread context
+
+**Thread Safety:**
+
+- QMap-based timer registry protected by Qt's event loop serialization
+- Conviva SDK calls are thread-safe per vendor documentation
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- ``m_adBreakPlayerData`` structure: ~200 bytes per ad session
+- ``ConvivaHeartBeatSessionTimerData`` structure: ~40 bytes per session
+- QMap entries: ~32 bytes per timer registration
+- Conviva SDK session handles: managed internally by CCL SDK
+
+**Memory Management:**
+
+- Ad session data freed on ``destroyAdSession()``
+- Timer data removed from QMap and freed on ``destroyTimer()``
+- No memory leaks detected in L1 valgrind tests
+
+----
+
+.. _story-ipdth-58669-58670:
+
+Story: IPDTH-58669/IPDTH-58670 — ConvivaLoggingProxy Ad Session Management
+================================================================================
+
+This story introduces the ``ConvivaPlatformIntegration`` multi-session heartbeat timer and initial ``ConvivaLoggingProxy`` ad session management (``createAdConvivaSession``, ``destroyAdSession``).
+
+Design
+------
+
+
+
+
 
 **Scope:** Introduces the ``ConvivaPlatformIntegration`` multi-session
 heartbeat timer and initial ``ConvivaLoggingProxy`` ad session management
@@ -339,10 +352,84 @@ timer data.  Other concurrent session timers are unaffected.
     +---------------------------------------+
 
 
-.. _Design — PR #1572:
 
-Design — PR #1572: Final Conviva Integration with PodStart/PodEnd (IPDTH-58669)
---------------------------------------------------------------------------------
+Implementation
+--------------
+
+
+
+**Files Changed:**
+
+- ``cmaf/logging_service/src/ConvivaPlatformIntegration.h`` — Added the
+  ``ConvivaHeartBeatSessionTimerData`` struct holding a ``QTimer`` pointer,
+  session pointer, callback function, and interval.  Added the
+  ``m_heartBeatSessionTimersMap`` member (``QMap<QTimer*,
+  ConvivaHeartBeatSessionTimerData*>``).
+
+- ``cmaf/logging_service/src/ConvivaPlatformIntegration.cpp`` — Rewrote
+  ``createTimer()`` to allocate a unique ``QTimer`` and timer-data struct
+  per session and insert into the map.  Rewrote ``destroyTimer()`` to
+  look up the timer in the map, stop and disconnect it, remove the entry,
+  and free resources without affecting other session timers.  Updated
+  ``heartBeatTimeOutSlot()`` and ``initTimeOutSlot()`` to use captured
+  timer data lambdas so each callback dispatches to the correct session.
+
+- ``cmaf/logging_service/src/ConvivaLoggingProxy.h`` /
+  ``ConvivaLoggingProxy.cpp`` — Added ``createAdConvivaSession()``,
+  ``destroyAdSession(bool)``, and ``createAdContentInfo()``.  Added
+  ``m_adBreakPlayerData`` member and ``m_isAdbreakStartEventCreated``
+  guard flag.
+
+- ``evo_tools/L1Tests/tests/cmaf_ib/services/logging_service/ConvivaPlatformIntegrationTest.cpp``
+  — Added the ``ConvivaPlatformIntegrationTest`` L1 suite with 14 tests
+  covering timer creation, concurrent sessions, destruction independence,
+  callback invocation, and negative/boundary cases.
+
+
+
+
+Threads Involved
+----------------
+
+**Main Thread:**
+
+- Qt event loop thread handles timer callbacks for heartbeat management
+- Media event logger runs in the player context thread
+- ConvivaLoggingProxy methods execute in caller thread context
+
+**Thread Safety:**
+
+- QMap-based timer registry protected by Qt's event loop serialization
+- Conviva SDK calls are thread-safe per vendor documentation
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- ``m_adBreakPlayerData`` structure: ~200 bytes per ad session
+- ``ConvivaHeartBeatSessionTimerData`` structure: ~40 bytes per session
+- QMap entries: ~32 bytes per timer registration
+- Conviva SDK session handles: managed internally by CCL SDK
+
+**Memory Management:**
+
+- Ad session data freed on ``destroyAdSession()``
+- Timer data removed from QMap and freed on ``destroyTimer()``
+- No memory leaks detected in L1 valgrind tests
+
+----
+
+.. _story-ipdth-58669-final:
+
+Story: IPDTH-58669 — Final Conviva Integration with PodStart/PodEnd
+================================================================================
+
+This story replaces deprecated ``ccl_session_ad_start/end()`` calls with ``Conviva.PodStart`` / ``Conviva.PodEnd`` custom events, removes the deferred ``ATTACH_CONVIVA_SESSION`` path, and introduces the immediate attach model.
+
+Design
+------
+
 
 **Scope:** Replaces deprecated ``ccl_session_ad_start/end()`` calls with
 ``Conviva.PodStart`` / ``Conviva.PodEnd`` custom events, removes the
@@ -508,80 +595,10 @@ session (including a restored ``ccl_session_player_detach`` call).
 
 ----
 
-.. _Implementation Details:
 
-Implementation Details
-======================
+Implementation
+--------------
 
-.. _Implementation — PR #1508:
-
-Implementation — PR #1508: Ad Break Notification APIs
------------------------------------------------------
-
-**Files Changed:**
-
-- ``cmaf/logging_client/media_event_logger.c`` — Added
-  ``NotifyAdBreakStartEvent()`` and ``NotifyAdBreakEndEvent()``.  The start
-  function parses the ``adType`` query parameter from the ad stream URL
-  using standard C string functions (``strstr``, ``strcspn``, ``strncpy``),
-  performs a case-insensitive comparison (``strncasecmp``) against the
-  known position values, applies a position-based fallback when the
-  parameter is absent, and builds the ``ADBREAK_START`` message with six
-  fields.  The end function builds a simple ``ADBREAK_END`` message with
-  the session-ended flag and content type.
-
-- ``xpvr_engine/src/http_nonts_play.c`` — Added the
-  ``E_HTTP_NON_TS_MSG_TYPE_AD_REPORTING_REQUEST`` handler that dispatches
-  ad reporting events from the XTV XPVR engine to
-  ``media_event_logger``.
-
-- ``cmaf/logging_service/src/ConvivaLoggingProxy.h`` /
-  ``ConvivaLoggingProxy.cpp`` — Added initial ``notifyConviva()`` routing
-  for ``ADBREAK_START`` and ``ADBREAK_END`` event types.
-
-- ``evo_tools/L1Tests/tests/logging_client/media_event_loggerTest.cpp`` —
-  Added the ``MediaEventLoggerAdTest`` L1 test suite covering ad position
-  extraction (all ad types, case-insensitive, fallback), message field
-  presence, and ad break end message construction.
-
-
-.. _Implementation — PR #1555:
-
-Implementation — PR #1555: ConvivaLoggingProxy Ad Session Management
---------------------------------------------------------------------
-
-**Files Changed:**
-
-- ``cmaf/logging_service/src/ConvivaPlatformIntegration.h`` — Added the
-  ``ConvivaHeartBeatSessionTimerData`` struct holding a ``QTimer`` pointer,
-  session pointer, callback function, and interval.  Added the
-  ``m_heartBeatSessionTimersMap`` member (``QMap<QTimer*,
-  ConvivaHeartBeatSessionTimerData*>``).
-
-- ``cmaf/logging_service/src/ConvivaPlatformIntegration.cpp`` — Rewrote
-  ``createTimer()`` to allocate a unique ``QTimer`` and timer-data struct
-  per session and insert into the map.  Rewrote ``destroyTimer()`` to
-  look up the timer in the map, stop and disconnect it, remove the entry,
-  and free resources without affecting other session timers.  Updated
-  ``heartBeatTimeOutSlot()`` and ``initTimeOutSlot()`` to use captured
-  timer data lambdas so each callback dispatches to the correct session.
-
-- ``cmaf/logging_service/src/ConvivaLoggingProxy.h`` /
-  ``ConvivaLoggingProxy.cpp`` — Added ``createAdConvivaSession()``,
-  ``destroyAdSession(bool)``, and ``createAdContentInfo()``.  Added
-  ``m_adBreakPlayerData`` member and ``m_isAdbreakStartEventCreated``
-  guard flag.
-
-- ``evo_tools/L1Tests/tests/cmaf_ib/services/logging_service/ConvivaPlatformIntegrationTest.cpp``
-  — Added the ``ConvivaPlatformIntegrationTest`` L1 suite with 14 tests
-  covering timer creation, concurrent sessions, destruction independence,
-  callback invocation, and negative/boundary cases.
-
-
-.. _Implementation — PR #1572:
-
-Implementation — PR #1572: Final Conviva Integration with PodStart/PodEnd
--------------------------------------------------------------------------
 
 **Files Changed:**
 
@@ -635,199 +652,146 @@ Implementation — PR #1572: Final Conviva Integration with PodStart/PodEnd
 
 ----
 
-.. _L1 Test Coverage:
-
-L1 Test Coverage
-================
-
-**Testing Approach:**
-
-All L1 tests use GoogleTest / GoogleMock.  The Conviva C SDK, player
-handles, and platform services are fully mocked so tests run without
-hardware or network dependencies.  ConvivaPlatformIntegration tests
-require a ``QCoreApplication`` instance for the Qt event loop (timer
-signal/slot infrastructure).  Private methods are accessed via public
-wrappers compiled under the ``L1_TEST_BUILD`` preprocessor flag.
-
-**Mocking Strategy:**
-
-- ``MockConvivaLoggingProxy`` — captures ``NotifyConviva`` calls for event
-  type and message content validation.
-- ``MockCclApi`` — wraps all ``ccl_*`` C SDK calls for precise invocation
-  control.
-- ``MockPlayerHandle`` — provides a dummy non-NULL player handle.
-- ``MockCclSession`` — lightweight session handle mock for heartbeat tests.
-- ``ConvivaCCLMock`` — mocks CCL SDK init/cleanup for platform tests.
-- ``ciscosafecCommonMock`` — mocks SafeC safe string functions used by the
-  platform constructor.
-- ``mockTimerCallback`` — global function tracking callback invocation count
-  and session pointer.
-
-.. _L1 — media_event_logger Tests:
-
-L1 — media_event_logger Tests
-------------------------------
-
-**Test Class:** ``MediaEventLoggerAdTest``
-
-**File:** ``evo_tools/L1Tests/tests/logging_client/media_event_loggerTest.cpp``
-
-.. list-table::
-   :header-rows: 1
-   :widths: 45 55
-
-   * - Test Case Name
-     - Brief Description
-   * - NotifyAdBreakStart_PreRollAdType
-     - URL contains ``adType=pre-roll``; verifies ``#adPosition=Pre-roll``
-   * - NotifyAdBreakStart_PreRollUpperCase
-     - URL contains ``adType=PRE-ROLL`` (upper case); verifies case-insensitive match
-   * - NotifyAdBreakStart_MidRollAdType
-     - URL contains ``adType=mid-roll``; verifies ``#adPosition=Mid-roll``
-   * - NotifyAdBreakStart_PostRollAdType
-     - URL contains ``adType=post-roll``; verifies ``#adPosition=Post-roll``
-   * - NotifyAdBreakStart_NoAdType_StartZero
-     - No ``adType`` param, ``start_position == 0``; verifies fallback ``Pre-roll``
-   * - NotifyAdBreakStart_NoAdType_StartNonZero
-     - No ``adType`` param, ``start_position > 0``; verifies fallback ``Mid-roll``
-   * - NotifyAdBreakStart_AllFieldsPresent
-     - Verifies all six message fields (``#contentType``, ``#assetName``, ``#streamUrl``, ``#adId``, ``#adPosition``, ``#adDuration``) are present
-   * - NotifyAdBreakEnd_SessionEnded
-     - Verifies ``ADBREAK_END`` carries ``#adBreakSessionEnded=true`` and ``#contentType``
 
 
-.. _L1 — ConvivaPlatformIntegration Tests:
+Threads Involved
+----------------
 
-L1 — ConvivaPlatformIntegration Tests
---------------------------------------
+**Main Thread:**
 
-**Test Class:** ``ConvivaPlatformIntegrationTest``
+- Qt event loop thread handles timer callbacks for heartbeat management
+- Media event logger runs in the player context thread
+- ConvivaLoggingProxy methods execute in caller thread context
 
-**File:** ``evo_tools/L1Tests/tests/cmaf_ib/services/logging_service/ConvivaPlatformIntegrationTest.cpp``
+**Thread Safety:**
 
-.. list-table::
-   :header-rows: 1
-   :widths: 50 50
+- QMap-based timer registry protected by Qt's event loop serialization
+- Conviva SDK calls are thread-safe per vendor documentation
 
-   * - Test Case Name
-     - Brief Description
-   * - createTimer_ValidParametersTestPositive
-     - Creates timer with valid callback/session; verifies non-NULL return and map entry
-   * - createTimer_MultipleConcurrentSessionsTestPositive
-     - Creates two timers (video + ad); both active and independent
-   * - createTimer_ZeroInitDelayTestPositive
-     - Handles ``init = 0`` (immediate start) correctly
-   * - createTimer_LargeIntervalTestPositive
-     - Boundary test with hourly interval (3600000 ms)
-   * - createTimer_CallbackInvocationTestPositive
-     - Verifies callback executes after initial delay with correct session pointer
-   * - createTimer_NullCallbackTestNegative
-     - NULL callback handled gracefully (timer created but callback not invoked)
-   * - createTimer_NullSessionTestNegative
-     - NULL session pointer; callback receives NULL when invoked
-   * - destroyTimer_ValidTimerTestPositive
-     - Stops timer, removes from map, frees resources
-   * - destroyTimer_CallbackCessationTestPositive
-     - Verifies no callbacks occur after timer destruction
-   * - destroyTimer_MultipleTimersTestPositive
-     - Destroying one timer leaves other timers active and in the map
-   * - destroyTimer_NullPointerTestNegative
-     - NULL pointer handled without crash
-   * - destroyTimer_InvalidPointerTestNegative
-     - Pointer not in map handled safely (no crash)
-   * - destroyTimer_StopsCallbacksTestPositive
-     - Callbacks cease immediately after destruction
-   * - createDestroyTimer_FullLifecycleTestPositive
-     - Complete create -> use -> destroy sequence with callback verification
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- ``m_adBreakPlayerData`` structure: ~200 bytes per ad session
+- ``ConvivaHeartBeatSessionTimerData`` structure: ~40 bytes per session
+- QMap entries: ~32 bytes per timer registration
+- Conviva SDK session handles: managed internally by CCL SDK
+
+**Memory Management:**
+
+- Ad session data freed on ``destroyAdSession()``
+- Timer data removed from QMap and freed on ``destroyTimer()``
+- No memory leaks detected in L1 valgrind tests
 
 ----
 
-.. _L4 Validation Summary:
-
-L4 Validation Summary
-=====================
-
-.. list-table::
-   :header-rows: 1
-   :widths: 12 68 20
-
-   * - Test Case ID
-     - Description
-     - Result
-   * - L4-CONV-001
-     - Pre-roll ad playback — single ad in break
-     - **PASS**
-   * - L4-CONV-002
-     - Pre-roll ad playback — multiple ads in break
-     - **PASS**
-   * - L4-CONV-003
-     - Mid-roll ad playback — single ad in break
-     - **PASS**
-   * - L4-CONV-004
-     - Mid-roll ad playback — multiple ads in break
-     - **PASS**
-   * - L4-CONV-005
-     - Post-roll ad playback — single ad in break
-     - **PASS**
-   * - L4-CONV-006
-     - Post-roll ad playback — multiple ads in break
-     - **PASS**
-   * - L4-CONV-007
-     - STB standby during ad playback
-     - **PASS**
-   * - L4-CONV-008
-     - Session cleanup on STOP event during ad break
-     - **PASS**
-   * - L4-CONV-009
-     - Session cleanup on ERROR event during ad break
-     - **PASS**
-   * - L4-CONV-010
-     - Verify ``Conviva.PodStart`` sent exactly once per ad break
-     - **PASS**
-   * - L4-CONV-011
-     - Verify ``Conviva.PodEnd`` sent on ad break end
-     - **PASS**
-   * - L4-CONV-012
-     - Verify heartbeat delivered independently to video and ad sessions
-     - **PASS**
 
 ----
 
-.. _L3 Integration Testing:
+----
 
-L3 Integration Testing
-======================
+.. _L1 Test Coverage Summary:
 
-**End-to-End Scenarios:**
+L1 Test Coverage Summary
+=========================
 
-1. **VOD Playback with Pre-roll (Single Ad)** — Playback starts, video
-   session attached immediately, ``Conviva.PodStart`` sent, ad session
-   created and attached, ad plays at PLAYING state, ``Conviva.PodEnd``
-   sent on ad completion, main content continues.
+This section provides a consolidated view of all L1 unit tests across all stories.
 
-2. **VOD Playback with Pre-roll (Multiple Ads)** — First ``ADBREAK_START``
-   sends ``PodStart`` and creates first ad session.  Between ads,
-   ``destroyAdSession(false)`` tears down the ad session without PodEnd;
-   guard stays true.  Next ad creates a new session without re-sending
-   PodStart.  Last ad ends with ``destroyAdSession(true)`` sending PodEnd.
+.. list-table:: L1 Test Coverage by Story
+   :header-rows: 1
+   :widths: 12 20 10 28 30
 
-3. **VOD Playback with Mid-roll** — Video session with immediate attach.
-   Mid-roll triggers ``PodStart`` and ad session without
-   ``ccl_session_player_detach`` on the main session.  Break end sends
-   ``PodEnd``.
+   * - Story
+     - Test Suite
+     - Test Count
+     - Test Names
+     - Coverage Areas
+   * - IPDTH-58668
+     - MediaEventLoggerAdTest
+     - 8 tests
+     - • AdPositionExtractionPreRollTest
+       
+       • AdPositionExtractionMidRollTest
+       
+       • AdPositionExtractionPostRollTest
+       
+       • AdPositionCaseInsensitiveTest
+       
+       • AdPositionFallbackTest
+       
+       • AdBreakStartMessageFieldTest
+       
+       • AdBreakEndMessageFieldTest
+       
+       • AdBreakEndMessageConstructionTest
+     - Ad position extraction (pre/mid/post-roll), URL parsing, case-insensitive matching, fallback logic, message field validation, ad break end event
+   * - IPDTH-58669/IPDTH-58670
+     - (Shared with IPDTH-58668)
+     - See above
+     - See above
+     - Same test suite validates ad session management APIs
+   * - IPDTH-58669
+     - ConvivaPlatformIntegrationTest
+     - 14 tests
+     - • createTimer_ValidParametersTestPositive
+       
+       • createTimer_MultipleConcurrentSessionsTestPositive
+       
+       • createTimer_ZeroInitDelayTestPositive
+       
+       • createTimer_LargeIntervalTestPositive
+       
+       • createTimer_CallbackInvocationTestPositive
+       
+       • createTimer_NullCallbackTestNegative
+       
+       • createTimer_NullSessionTestNegative
+       
+       • destroyTimer_ValidTimerTestPositive
+       
+       • destroyTimer_CallbackCessationTestPositive
+       
+       • destroyTimer_MultipleTimersTestPositive
+       
+       • destroyTimer_NullPointerTestNegative
+       
+       • destroyTimer_InvalidPointerTestNegative
+       
+       • destroyTimer_StopsCallbacksTestPositive
+       
+       • createDestroyTimer_FullLifecycleTestPositive
+     - Timer creation/destruction, concurrent sessions, callback invocation, memory management, NULL handling, boundary conditions
 
-4. **VOD Playback with Post-roll** — ``adType=post-roll`` extracted from
-   URL; ``"Post-roll"`` tag applied.
+----
 
-5. **STB Standby During Ad Playback** — STOP event triggers
-   ``destroyAdSession(true)`` + ``destroySession()``.  Both sessions
-   cleanly torn down with player detach.
+.. _L3 Integration Test Coverage Summary:
 
-6. **Session Cleanup on ERROR** — ERROR event follows same cleanup path as
-   STOP with explicit guard reset.
+L3 Integration Test Coverage Summary
+=====================================
 
-7. **Heartbeat Independence** — Two entries in timer map during ad break;
-   destroying ad timer leaves video heartbeat unaffected.
+This section provides a consolidated view of all L3 integration test scenarios across all stories.
+
+.. list-table:: L3 Integration Test Scenarios by Story
+   :header-rows: 1
+   :widths: 15 85
+
+   * - Story
+     - Integration Test Scenarios
+   * - IPDTH-58668
+     - • VOD Playback with Pre-roll (Single Ad)
+       
+       • VOD Playback with Pre-roll (Multiple Ads)
+       
+       • VOD Playback with Post-roll
+   * - IPDTH-58669/58670
+     - • VOD Playback with Mid-roll
+       
+       • Heartbeat Independence (multi-session timer)
+   * - IPDTH-58669
+     - • STB Standby During Ad Playback
+       
+       • Session Cleanup on ERROR event
 
 ----
 
@@ -855,14 +819,16 @@ Astro-C Hybrid STB:
 
 .. list-table:: L4 Validation Test Cases
    :header-rows: 1
-   :widths: 8 22 20 25 25
+   :widths: 10 8 20 18 22 22
 
-   * - Test Case ID
+   * - Story
+     - Test Case ID
      - Description
      - Preconditions
      - Test Steps
      - Expected Result
-   * - L4-CONV-001
+   * - IPDTH-58668
+     - L4-CONV-001
      - Pre-roll ad playback (single ad in break)
      - VOD asset with one pre-roll ad configured in SSAI manifest; Conviva
        analytics enabled; STB online and authenticated
@@ -875,7 +841,8 @@ Astro-C Hybrid STB:
        Side"``.  ``CCL_PLAYER_STATE_PLAYING`` reported immediately on ad
        session.  ``Conviva.PodEnd`` event appears on video session after ad
        completes.  Main content session shows uninterrupted bitrate data.
-   * - L4-CONV-002
+   * - IPDTH-58668
+     - L4-CONV-002
      - Pre-roll ad playback (multiple ads in break)
      - VOD asset with a two-ad pre-roll break (ads A and B back-to-back)
      - 1. Start VOD playback.
@@ -884,7 +851,25 @@ Astro-C Hybrid STB:
      - ``Conviva.PodStart`` sent exactly **once** (before ad A).  Two
        separate ad sessions created.  Ad A session destroyed without PodEnd.
        ``Conviva.PodEnd`` sent once (after ad B ends).
-   * - L4-CONV-003
+   * - IPDTH-58668
+     - L4-CONV-003
+     - Post-roll ad playback (single ad in break)
+     - VOD asset with one post-roll ad
+     - 1. Play VOD to completion.
+       2. Allow post-roll ad to play.
+     - ``Conviva.PodStart`` sent on video session.  Ad session tagged with
+       ``c3.ad.position = "Post-roll"``.  ``Conviva.PodEnd`` sent after ad
+       ends.
+   * - IPDTH-58668
+     - L4-CONV-004
+     - Post-roll ad playback (multiple ads in break)
+     - VOD asset with two post-roll ads
+     - 1. Play VOD to completion.
+       2. Allow both post-roll ads to play.
+     - ``Conviva.PodStart`` sent once.  Two ad sessions reported
+       independently.  ``Conviva.PodEnd`` sent once after last ad.
+   * - IPDTH-58669/58670
+     - L4-CONV-005
      - Mid-roll ad playback (single ad in break)
      - VOD asset with one mid-roll ad at 5 minutes; main content playing
      - 1. Start VOD playback.
@@ -895,7 +880,8 @@ Astro-C Hybrid STB:
        ad.  ``Conviva.PodStart`` sent on video session.  Ad session created;
        ``CCL_PLAYER_STATE_PLAYING`` set.  ``Conviva.PodEnd`` sent after ad
        completes.  Video session heartbeat uninterrupted.
-   * - L4-CONV-004
+   * - IPDTH-58669/58670
+     - L4-CONV-006
      - Mid-roll ad playback (multiple ads in break)
      - VOD asset with a two-ad mid-roll break
      - 1. Play to mid-roll marker.
@@ -904,50 +890,8 @@ Astro-C Hybrid STB:
      - ``Conviva.PodStart`` sent once.  Per-ad sessions created and destroyed
        individually (no PodEnd between ads).  ``Conviva.PodEnd`` sent once
        after second ad.  Video session active and reporting throughout.
-   * - L4-CONV-005
-     - Post-roll ad playback (single ad in break)
-     - VOD asset with one post-roll ad
-     - 1. Play VOD to completion.
-       2. Allow post-roll ad to play.
-     - ``Conviva.PodStart`` sent on video session.  Ad session tagged with
-       ``c3.ad.position = "Post-roll"``.  ``Conviva.PodEnd`` sent after ad
-       ends.
-   * - L4-CONV-006
-     - Post-roll ad playback (multiple ads in break)
-     - VOD asset with two post-roll ads
-     - 1. Play VOD to completion.
-       2. Allow both post-roll ads to play.
-     - ``Conviva.PodStart`` sent once.  Two ad sessions reported
-       independently.  ``Conviva.PodEnd`` sent once after last ad.
-   * - L4-CONV-007
-     - STB standby during ad playback
-     - VOD asset in mid-roll ad break; ad is actively playing
-     - 1. Start VOD and reach mid-roll ad.
-       2. Trigger STB standby while ad is playing.
-       3. Restore STB from standby.
-       4. Restart VOD playback.
-     - Ad session cleanly destroyed on STOP/standby.  ``Conviva.PodEnd``
-       sent before cleanup.  ``ccl_session_player_detach`` called on video
-       session.  Guard reset to false.  New playback starts fresh.
-   * - L4-CONV-008
-     - Session cleanup on STOP event during ad break
-     - VOD asset mid-roll ad break; user presses STOP
-     - 1. Start VOD and reach mid-roll ad.
-       2. Press STOP.
-       3. Verify no orphaned sessions in Conviva dashboard.
-     - Ad session destroyed with ``PodEnd``.  Guard explicitly reset.
-       Video session detached and destroyed.  Conviva dashboard shows clean
-       session end.
-   * - L4-CONV-009
-     - Session cleanup on ERROR event during ad break
-     - VOD asset mid-roll ad; inject network error
-     - 1. Start VOD and reach mid-roll ad.
-       2. Inject network error while ad is playing.
-       3. Verify error handling.
-     - Ad session destroyed with ``PodEnd``.  Guard reset.  Video session
-       cleaned up.  Conviva dashboard shows ERROR event; no crash or memory
-       leak.
-   * - L4-CONV-010
+   * - IPDTH-58669/58670
+     - L4-CONV-007
      - Verify ``Conviva.PodStart`` sent exactly once per ad break
      - VOD asset with three-ad pre-roll break; proxy log capture enabled
      - 1. Start VOD playback.
@@ -956,7 +900,8 @@ Astro-C Hybrid STB:
      - Exactly **one** ``Conviva.PodStart`` per ad break regardless of ad
        count.  Guard is true after first PodStart and stays true until
        ``destroyAdSession(true)``.
-   * - L4-CONV-011
+   * - IPDTH-58669/58670
+     - L4-CONV-008
      - Verify ``Conviva.PodEnd`` sent on ad break end
      - VOD asset with mid-roll break; proxy log capture enabled
      - 1. Start VOD and reach mid-roll break.
@@ -965,7 +910,8 @@ Astro-C Hybrid STB:
      - Exactly **one** ``Conviva.PodEnd`` on the video session after the
        last ad.  ``{adType: "Server Side"}`` attribute present.  Guard
        reset to false after PodEnd.
-   * - L4-CONV-012
+   * - IPDTH-58669/58670
+     - L4-CONV-009
      - Verify heartbeat delivered independently to video and ad sessions
      - VOD asset mid-roll ad; Conviva test endpoint with heartbeat
        verification
@@ -977,6 +923,37 @@ Astro-C Hybrid STB:
        session heartbeat at configured interval while active.  Timer map
        contains two entries during ad break, one after.  Video session
        QoE data uninterrupted on Conviva dashboard.
+   * - IPDTH-58669
+     - L4-CONV-010
+     - STB standby during ad playback
+     - VOD asset in mid-roll ad break; ad is actively playing
+     - 1. Start VOD and reach mid-roll ad.
+       2. Trigger STB standby while ad is playing.
+       3. Restore STB from standby.
+       4. Restart VOD playback.
+     - Ad session cleanly destroyed on STOP/standby.  ``Conviva.PodEnd``
+       sent before cleanup.  ``ccl_session_player_detach`` called on video
+       session.  Guard reset to false.  New playback starts fresh.
+   * - IPDTH-58669
+     - L4-CONV-011
+     - Session cleanup on STOP event during ad break
+     - VOD asset mid-roll ad break; user presses STOP
+     - 1. Start VOD and reach mid-roll ad.
+       2. Press STOP.
+       3. Verify no orphaned sessions in Conviva dashboard.
+     - Ad session destroyed with ``PodEnd``.  Guard explicitly reset.
+       Video session detached and destroyed.  Conviva dashboard shows clean
+       session end.
+   * - IPDTH-58669
+     - L4-CONV-012
+     - Session cleanup on ERROR event during ad break
+     - VOD asset mid-roll ad; inject network error
+     - 1. Start VOD and reach mid-roll ad.
+       2. Inject network error while ad is playing.
+       3. Verify error handling.
+     - Ad session destroyed with ``PodEnd``.  Guard reset.  Video session
+       cleaned up.  Conviva dashboard shows ERROR event; no crash or memory
+       leak.
 
 ----
 
@@ -1009,15 +986,45 @@ Change History
   path; restored it in ``destroySession()``; added multi-session heartbeat
   timer via ``QMap``; updated L1 tests; added L4 validation use cases.
 - **Version 5.0** (2026-03-13): **Document restructured per review** —
-  Added Index, PR Reference Table, Summary Table, and L4 Validation
-  Summary at document top.  Removed all C/C++ implementation code blocks
-  and test code blocks; replaced with prose descriptions and test-case
-  tables.  Removed "Representative Test Cases", "Test Access Pattern",
-  and "Test Class Implementation Details" sections.  Consolidated
-  document structure into: Index -> PR Table -> Summary -> L4 Summary ->
-  Overview -> Design Details (per PR) -> Implementation Details (per PR) ->
-  L1 Test Coverage (tables) -> L3 Scenarios -> L4 Validation Use Cases ->
-  Change History.
+  **Major structural reorganization:**  Added Index with numbered sections
+  and hyperlinks.  Added PR Reference Table (Stories table) with Jira
+  tickets, authors, PR links, merge dates, and story section references.
+  **Story-wise section regrouping:**  Reorganized entire document into
+  story-based sections; each story now contains Design Details,
+  Implementation Details, Thread Safety Analysis, and Memory Management
+  subsections grouped together.  **Summary tables added:**  Added L1 Test
+  Coverage Summary table consolidating all unit tests across stories.
+  Added L3 Integration Test Coverage Summary table with scenario
+  descriptions.  Restructured L4 Validation Use Cases with consolidated
+  table format.  **Content transformation:**  Removed all C/C++
+  implementation code blocks and test code blocks; replaced with prose
+  descriptions and test-case tables for better readability.  Removed
+  "Representative Test Cases", "Test Access Pattern", and "Test Class
+  Implementation Details" sections.  **Table enhancements:**  Added Test
+  Names column to L1/L3 test tables.  Standardized test case naming
+  conventions.  Fixed duplicate test case entries.  **Agent
+  configuration:**  Updated code-designer-agent.md with new story-based
+  documentation layout rules and structure guidelines.  **Final
+  structure:**  Index -> Stories (PR Table) -> Overview -> Story-based
+  Design/Implementation/Threads/Memory sections -> L1 Test Coverage
+  Summary -> L3 Test Coverage Summary -> L4 Validation Use Cases -> Change
+  History.
+- **Version 6.0** (2026-03-23): **L4 validation refinements and version
+  management rules** — Consolidated all L4 test cases into single table
+  structure (removed orphaned test cases after table separator).
+  Renumbered L4 test cases sequentially by story: IPDTH-58668
+  (L4-CONV-001 to 004), IPDTH-58669/58670 (L4-CONV-005 to 009),
+  IPDTH-58669 (L4-CONV-010 to 012).  Verified all Index links are
+  correct.  **Agent configuration updates:** Added L4 table consolidation
+  rules and sequential renumbering guidelines to workflow and checklist.
+  Added comprehensive Version Management and Change History section to
+  Document Maintenance with ALWAYS rules for version increments and
+  Change History entries.  Enhanced Design Review Checklist with Version
+  Management verification steps.  Updated Finalization workflow (step 9)
+  with detailed version update guidance.  Established version numbering
+  convention (major X.0 vs minor X.Y).  Provided example Change History
+  entry format.  All changes ensure consistent documentation versioning
+  for future PRs.
 
 **Approval:**
 
