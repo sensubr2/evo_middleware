@@ -120,9 +120,9 @@ DOD Table
            </div>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-           3. Input validation implementation<br>
-           4. Security vulnerabilities assessment<br>
-           5. Thread safety for multi-threaded code<br>
+           1. Input validation implementation<br>
+           2. Security vulnerabilities assessment<br>
+           3. Thread safety for multi-threaded code<br>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px; text-align: center;">
            <strong>code-analyser-agent</strong><br>
@@ -153,10 +153,10 @@ DOD Table
            8. Error handling & logging<br>
            9. Clear commit messages<br>
            <strong style="color: #d32f2f; margin-top: 8px; display: block;">⭐ Testing & Documentation :</strong><br>
-           1. L1: Unit tests writing + L1 doc update<br>
-           2. L2: Component tests writing+ L2 doc update<br>
-           3. L3: Integration tests writing+ L3 doc update<br>
-           4. L4: Fullstack tests (if perf-critical) + L4 doc update<br>
+           1. New L1: Unit tests writing + L1 doc update<br>
+           2. New L2: Component tests writing + L2 doc update<br>
+           3. New L3: Integration tests writing + L3 doc update<br>
+           4. New L4: Fullstack tests (if perf-critical) + L4 doc update<br>
            5. EPIC RST upgrade wih PR in evo_mw_design_rst/<br>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px; text-align: center;">
@@ -174,10 +174,10 @@ DOD Table
             ✅ Cppcheck <br>
             ✅ CodeQL <br>
             ✅ HLD/LLD updated<br>
-            ✅ L1 tests + docs<br>
-            ✅ L2 tests + docs<br>
-            ✅ L3 tests + docs<br>
-            ✅ L4 (if required)<br>
+             ✅ New L1 tests + docs<br>
+             ✅ New L2 tests + docs<br>
+             ✅ New L3 tests + docs<br>
+             ✅ New L4 (if required)<br>
             ✅ No regressions
           </td>
        </tr>
@@ -232,6 +232,7 @@ DOD Table
            3. JIRA story marked "Done"<br>
            4. Demo prepared for sprint review<br>
            5. Release notes prepared<br>
+           6. New tests L1, L2, L3 running in daily workflow<br>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px; text-align: center;">
            <strong>General Purpose</strong><br>
@@ -241,7 +242,8 @@ DOD Table
             ✅ Criteria met<br>
             ✅ PO accepted<br>
             ✅ JIRA updated<br>
-            ✅ Release notes ready
+            ✅ Release notes ready<br>
+             ✅ New L1, L2, L3 tests in daily workflow
           </td>
        </tr>
        
@@ -298,67 +300,51 @@ Flow
 .. code-block:: text
 
     DOD 7-Phase Lifecycle - Each Phase as Separate Component
-    
-    ═══════════════════════════════════════════════════════════════════════════════════════
-    Layer 1: Planning & Architecture
-    ═══════════════════════════════════════════════════════════════════════════════════════    
-    ┌─────────────────────────────┐             ┌─────────────────────────────┐
-    │  PHASE 1                    │             │  PHASE 2                    │
-    │  Requirements & Planning    │───────────▶│  Design & Architecture      │
-    │                             │             │                             │
-    │  • Epic definition          │             │  • HLD creation             │
-    │  • User stories             │             │  • LLD development          │
-    │  • Acceptance criteria      │             │  • Design review            │
-    │  • Story points             │             │  • Tech stack selection     │
-    │                             │             │                             │
-    │  Agent: General Purpose     │             │  Agent: code-designer-agent │
-    └─────────────────────────────┘             └─────────────────────────────┘
-              _________________________________________________│
+
+    ══════════════════════════════════════════════════════════════════════════════════════════════════════
+    Layer 1: Planning, Architecture & Security
+    ══════════════════════════════════════════════════════════════════════════════════════════════════════
+    ┌──────────────────────────┐         ┌──────────────────────────┐         ┌──────────────────────────┐
+    │  PHASE 1                 │         │  PHASE 2                 │         │  PHASE 3                 │
+    │  Requirements & Planning │────────▶│  Design & Architecture   │────────▶│  Security                │
+    │                          │         │                          │         │                          │
+    │  • Epic definition       │         │  • HLD creation          │         │  • Input validation      │
+    │  • User stories          │         │  • LLD development       │         │  • Thread safety         │
+    │  • Acceptance criteria   │         │  • Design review         │         │                          │
+    │  • Story points          │         │  • Tech stack selection  │         │                          │
+    │                          │         │                          │         │                          │
+    │  Agent: General Purpose  │         │  Agent: code-designer-   │         │  Agent: code-analyser-   │
+    │                          │         │         agent            │         │         agent            │
+    └──────────────────────────┘         └──────────────────────────┘         └──────────────────────────┘
+              ____________________________________________________________________________________│
               │
-              ▼              
-    ═══════════════════════════════════════════════════════════════════════════════════════
-    Layer 2: Security & Development
-    ═══════════════════════════════════════════════════════════════════════════════════════    
-    ┌─────────────────────────────┐             ┌─────────────────────────────┐
-    │  PHASE 3                    │             │  PHASE 4                    │
-    │  Security                   │───────────▶│  Development                │
-    │                             │             │                             │
-    │  • Cppcheck analysis        │             │  • Code implementation      │
-    │  • CodeQL scan              │             │  • L1 tests + docs          │
-    │  • Input validation         │             │  • L2 tests + docs          │
-    │  • Thread safety            │             │  • L3 tests + docs          │
-    │                             │             │  • HLD/LLD upgrade          │
-    │                             │             │                             │
-    │  Agent: code-analyser-agent │             │  Agents: code-writer-agent  │
-    │                             │             │          l1-writer-agent    │
-    │                             │             │          l2-writer-agent    │
-    │                             │             │          l3-writer-agent    │
-    └─────────────────────────────┘             └─────────────────────────────┘
-              _________________________________________________│
+              ▼
+    ══════════════════════════════════════════════════════════════════════════════════════════════════════
+    Layer 2: Development & Delivery
+    ══════════════════════════════════════════════════════════════════════════════════════════════════════
+    ┌──────────────────────────┐         ┌──────────────────────────┐         ┌──────────────────────────┐
+    │  PHASE 4                 │         │  PHASE 5                 │         │  PHASE 6                 │
+    │  Development             │────────▶│  PR Delivery             │────────▶│  Acceptance & Closure    │
+    │                          │         │                          │         │                          │
+    │  • Code implementation   │         │  • Self-review           │         │  • Acceptance criteria   │
+    │  • Cppcheck analysis     │         │  • Peer review           │         │  • PO acceptance         │
+    │  • CodeQL scan           │         │  • Cppcheck              │         │  • JIRA closure          │
+    │  • New L1 tests + docs   │         │  • L1/L2/L3/L4 tests     │         │  • Sprint demo           │
+    │  • New L2 tests + docs   │         │  • CodeQL                │         │  • Release notes         │
+    │  • New L3 tests + docs   │         │  • Merge                 │         │  • New L1,L2,L3 in daily │
+    │  • HLD/LLD upgrade       │         │                          │         │    workflow              │
+    │                          │         │  Agent: workflow-agent   │         │  Agent: General Purpose  │
+    │  Agents: code-writer-    │         │                          │         │                          │
+    │          l1-writer-agent │         │                          │         │                          │
+    │          l2-writer-agent │         │                          │         │                          │
+    │          l3-writer-agent │         │                          │         │                          │
+    └──────────────────────────┘         └──────────────────────────┘         └──────────────────────────┘
+              ____________________________________________________________________________________│
               │
-              ▼                                            
-    ═══════════════════════════════════════════════════════════════════════════════════════
-    Layer 3: Delivery & Acceptance
-    ═══════════════════════════════════════════════════════════════════════════════════════    
-    ┌─────────────────────────────┐             ┌─────────────────────────────┐
-    │  PHASE 5                    │             │  PHASE 6                    │
-    │  PR Delivery                │───────────▶│  Acceptance & Closure       │
-    │                             │             │                             │
-    │  • Self-review              │             │  • Acceptance criteria      │
-    │  • Peer review              │             │  • PO acceptance            │
-    │  • Cppcheck                 │             │  • JIRA closure             │
-    │  • L1/L2/L3/L4 tests        │             │  • Sprint demo              │
-    │  • CodeQL                   │             │  • Release notes            │
-    │  • Merge                    │             │                             │
-    │                             │             │                             │
-    │  Agent: workflow-agent      │             │  Agent: General Purpose     │
-    └─────────────────────────────┘             └─────────────────────────────┘
-               ______________________________________________│
-               │
-               ▼                                               
-    ═══════════════════════════════════════════════════════════════════════════════════════
-    Layer 4: Continuous Validation
-    ═══════════════════════════════════════════════════════════════════════════════════════
+              ▼
+    ══════════════════════════════════════════════════════════════════════════════════════════════════════
+    Layer 3: Continuous Validation
+    ══════════════════════════════════════════════════════════════════════════════════════════════════════
     ┌─────────────────────────────────────────────────────────────────┐
     │  PHASE 7                                                        │
     │  Daily Run & Regression Testing                                 │
@@ -404,12 +390,12 @@ Phase 4: Development
 --------------------
 
 Implement code following guidelines with HLD/LLD upgrade and alignment. Ensure memory safety with RAII, no compiler warnings, and branch up-to-date.
-**L1, L2, L3 test creation with documentation is MANDATORY** for any feature delivery. These tests must be included in the PR.
+**New L1, L2, L3 test creation with documentation is MANDATORY** for any feature delivery. These tests must be included in the PR.
 
-- **L1:** Unit tests + L1 doc update
-- **L2:** Component tests + L2 doc update  
-- **L3:** Integration tests + L3 doc update
-- **L4:** Full stack tests + L4 doc update
+- **New L1:** Unit tests + L1 doc update
+- **New L2:** Component tests + L2 doc update  
+- **New L3:** Integration tests + L3 doc update
+- **New L4:** Full stack tests + L4 doc update
 
 Update HLD/LLD documentation, API docs, and README/user guides.
 
@@ -434,6 +420,7 @@ Phase 6: Acceptance & Closure
 
 Validate acceptance criteria and obtain Product Owner acceptance. Mark JIRA story as "Done" and prepare demo for sprint review.
 Document lessons learned and prepare release notes with rollback plan if high-risk.
+Confirm new L1, L2, L3 tests added in the PR are running in the daily workflow.
 
 **Agent:** Use General Purpose agent for review and closure activities.
 
