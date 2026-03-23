@@ -120,8 +120,6 @@ DOD Table
            </div>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-           1. Cppcheck static analysis<br>
-           2. CodeQL security scan<br>
            3. Input validation implementation<br>
            4. Security vulnerabilities assessment<br>
            5. Thread safety for multi-threaded code<br>
@@ -131,8 +129,6 @@ DOD Table
            (Security Analysis)
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px;">
-            ✅ Cppcheck passes<br>
-            ✅ CodeQL passes<br>
             ✅ No vulnerabilities<br>
             ✅ Thread-safe code
           </td>
@@ -148,18 +144,20 @@ DOD Table
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 12px;">
            <strong>⭐ Code Implementation:</strong><br>
            1. Code implementation following guidelines<br>
-           2. HLD/LLD upgrade and alignment<br>
-           3. Memory safety & resource cleanup (RAII)<br>
-           4. No compiler warnings<br>
-           5. No memory leaks<br>
-           6. Error handling & logging<br>
-           7. Clear commit messages<br>
+           2. Cppcheck static analysis<br>
+           3. CodeQL security scan<br>
+           4. HLD/LLD upgrade and alignment<br>
+           5. Memory safety & resource cleanup (RAII)<br>
+           6. No compiler warnings<br>
+           7. No memory leaks<br>
+           8. Error handling & logging<br>
+           9. Clear commit messages<br>
            <strong style="color: #d32f2f; margin-top: 8px; display: block;">⭐ Testing & Documentation :</strong><br>
-           8. L1: Unit tests writing + L1 doc update<br>
-           9. L2: Component tests writing+ L2 doc update<br>
-           10. L3: Integration tests writing+ L3 doc update<br>
-           11. L4: Fullstack tests (if perf-critical) + L4 doc update<br>
-           12. EPIC RST upgrade wih PR in evo_mw_design_rst/<br>
+           1. L1: Unit tests writing + L1 doc update<br>
+           2. L2: Component tests writing+ L2 doc update<br>
+           3. L3: Integration tests writing+ L3 doc update<br>
+           4. L4: Fullstack tests (if perf-critical) + L4 doc update<br>
+           5. EPIC RST upgrade wih PR in evo_mw_design_rst/<br>
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 13px; text-align: center;">
            <strong>code-writer-agent</strong><br>
@@ -173,6 +171,8 @@ DOD Table
          </td>
          <td style="padding: 12px; border: 2px solid #ddd; vertical-align: top; font-size: 12px;">
             ✅ Code complete<br>
+            ✅ Cppcheck <br>
+            ✅ CodeQL <br>
             ✅ HLD/LLD updated<br>
             ✅ L1 tests + docs<br>
             ✅ L2 tests + docs<br>
