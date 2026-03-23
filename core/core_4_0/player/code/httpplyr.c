@@ -1254,13 +1254,14 @@ static STATUS HttpPlayerSetSessionParams(PLAYER_CLASS *player_object, PLAYER_SES
                                                           parameter_info->dash_wv_license_response.response_length);
             if(AVCU_CDM_API_STATUS_OK == sysloc_status)
             {
-               PLAYER_MSG((CORE_SEVERITY_NONE, INS_FILE_LINE, " HttpPlayerStartPlay()","AVCU_CDM_API_MediaKeyUpdate success"));
+               PLAYER_MSG((CORE_SEVERITY_NONE, INS_FILE_LINE, " HttpPlayerSetSessionParams()","AVCU_CDM_API_MediaKeyUpdate success"));
+               status = OK;
                /* License updated for Widevine */
                ((HTTP_PLAYER_SESSION *)(session_object))->drm_license_update_pending = FALSE;
             }
             else
             {
-               PLAYER_MSG((CORE_SEVERITY_NONE, INS_FILE_LINE, " HttpPlayerStartPlay()","AVCU_CDM_API_MediaKeyUpdate failed"));
+               PLAYER_MSG((CORE_SEVERITY_NONE, INS_FILE_LINE, " HttpPlayerSetSessionParams()","AVCU_CDM_API_MediaKeyUpdate failed"));
             }
         break;
 #endif
