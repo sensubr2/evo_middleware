@@ -321,50 +321,54 @@ STATUS ENGAPIAutoStandbyInit(void)
                 (reboot_config.min_stb_run_time_CE > 0))
             {
                 ReadCEBitValue(&ce_bit_value);
-                f_last_ce_bit_value = ce_bit_value;
 
-                if (ce_bit_value != 0)
+                if (f_last_ce_bit_value != ce_bit_value)
                 {
-                    if (f_auto_standby_control.auto_standby_mode ==
-                        AUTO_STANDBY_ENABLED)
+                    f_last_ce_bit_value = ce_bit_value;
+
+                    if (ce_bit_value != 0)
                     {
-                        /* For CE bit enabled customer, Auto standby enable NVRAM filed is mapped for Auto reboot disable.
-                         * CE bit set, autostandby enabled: disable autostandby
-                         * and disable CE schedule reboot
-                         */
-                        EPGE_DBG(("ENGAPIAutoStandbyInit: CE mode, disabling"
-                            " autostandby"));
-                        f_auto_standby_control.auto_standby_mode =
-                            AUTO_STANDBY_DISABLED;
-                        PMMSetCEScheduleRebootEnabled(FALSE);
+                        if (f_auto_standby_control.auto_standby_mode ==
+                            AUTO_STANDBY_ENABLED)
+                        {
+                            /* For CE bit enabled customer, Auto standby enable NVRAM field is mapped for Auto reboot disable.
+                             * CE bit set, autostandby enabled: disable autostandby
+                             * and disable CE schedule reboot
+                             */
+                            EPGE_DBG(("ENGAPIAutoStandbyInit: CE mode, disabling"
+                                " autostandby"));
+                            f_auto_standby_control.auto_standby_mode =
+                                AUTO_STANDBY_DISABLED;
+                            PMMSetCEScheduleRebootEnabled(FALSE);
+                        }
+                        else
+                        {
+                            /* CE bit set, autostandby disabled: enable CE schedule
+                             * reboot
+                             */
+                            EPGE_DBG(("ENGAPIAutoStandbyInit: CE mode, enabling"
+                                " CE schedule reboot"));
+                            PMMSetCEScheduleRebootEnabled(TRUE);
+                        }
                     }
                     else
                     {
-                        /* CE bit set, autostandby disabled: enable CE schedule
-                         * reboot
+                        /* CE bit not set (residential): restore autostandby mode
+                         * from NVRAM (may have been overridden in CE mode) and
+                         * disable CE schedule reboot.
                          */
-                        EPGE_DBG(("ENGAPIAutoStandbyInit: CE mode, enabling"
-                            " CE schedule reboot"));
-                        PMMSetCEScheduleRebootEnabled(TRUE);
+                        PERSISTENT_AUTO_STANDBY_CONTROL nvram_settings = {0};
+                        if (ENGAPIStorageGetAutoStandbyControl(&nvram_settings) == OK)
+                        {
+                            f_auto_standby_control.auto_standby_mode =
+                                (AUTO_STANDBY_MODE)nvram_settings.autoStandbyMode;
+                            EPGE_DBG(("ENGAPIAutoStandbyInit: Residential mode,"
+                                " restored autostandby mode from NVRAM: %u",
+                                f_auto_standby_control.auto_standby_mode));
+                        }
+                        PMMSetCEScheduleRebootEnabled(FALSE);
                     }
                 }
-                else
-                {
-                    /* CE bit not set (residential): disable CE schedule reboot
-                     */
-                    EPGE_DBG(("ENGAPIAutoStandbyInit: Residential mode,"
-                        " disabling CE schedule reboot"));
-                    PMMSetCEScheduleRebootEnabled(FALSE);
-                }
-            }
-            else
-            {
-                /* min_stb_run_time_CE not set: current autostandby flow and
-                 * disable CE schedule reboot
-                 */
-                EPGE_DBG(("ENGAPIAutoStandbyInit: min_stb_run_time_CE not set,"
-                    " disabling CE schedule reboot"));
-                PMMSetCEScheduleRebootEnabled(FALSE);
             }
 #endif /* FEATURE_AUTO_STANDBY_REBOOT */
             EPGE_DBG(("ENGAPIAutoStandbyInit: going to AUTO_STANDBY_INIT_STATE"));

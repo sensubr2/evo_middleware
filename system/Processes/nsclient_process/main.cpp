@@ -278,6 +278,12 @@ void NSEventsListener_CB(void        *event_msg,
             NSCLIENT_DBG_INFO(("TMS_MSG_TARGET_ID_AUTO_STANDBY_EVENTS Received "));
             Notify_AutoStandby_Status((char *)(event->buffer));
             break;
+#ifdef FEATURE_AUTO_STANDBY_REBOOT
+        case TMS_MSG_TARGET_ID_CE_SCHEDULE_REBOOT_CONFIRMATION:
+            NSCLIENT_DBG_INFO(("TMS_MSG_TARGET_ID_CE_SCHEDULE_REBOOT_CONFIRMATION Received: buffer[%s]", event->buffer));
+            Notify_CE_ScheduleReboot_Status((char *)(event->buffer));
+            break;
+#endif /* FEATURE_AUTO_STANDBY_REBOOT */
 
         case TMS_MSG_TARGET_ID_DOWNLOAD_SNOOZE_STATUS:
             NSCLIENT_DBG_INFO(("TMS_MSG_TARGET_ID_DOWNLOAD_SNOOZE_STATUS Received "));
