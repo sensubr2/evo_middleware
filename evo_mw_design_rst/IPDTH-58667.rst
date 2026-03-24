@@ -3,18 +3,78 @@ Auto Standby CE Box Support - Disable for Commercial, Enable for Residential
 ==================================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-02-26
-:Version: 4.0
-:Status: In Progress
+:Date: 2026-03-23
+:Version: 6.0
+:Status: Implementation Complete (Restructured)
 :JIRA ID: IPDTH-58667
-:Story IDs: IPDTH-58734, IPDTH-58731
-:PR #1: https://github.com/synamedia-evo-sw/evo_middleware/pull/1509
-:PR #2: https://github.com/synamedia-evo-sw/evo_middleware/pull/XXXX
-:PR #3: https://github.com/synamedia-evo-sw/evo_middleware/pull/1567
-:PR Title #1: feat: [IPDTH-58667][Astro-C] Auto Standby CE box support - disable for commercial, enable for residential
-:PR Title #2: feat: [IPDTH-58667][Astro-C] story:[IPDTH-58734] Add schedule reboot confirmation notification interface
-:PR Title #3: feat: [IPDTH-58667][Astro-C] story:[IPDTH-58731] CE schedule reboot init flow and timer implementation
-:Filename: IPDTH-58667.rst
+
+.. _index:
+
+Index
+=====
+
+1. `Stories`_ - Pull requests associated with this EPIC, with authors, dates, and links
+2. `Overview`_ - Feature overview and key design decisions at a glance
+3. `Story: IPDTH-58667 <#story-ipdth-58667>`_ - CE Box Auto Standby Support (Design, Implementation, Threads, Memory)
+4. `Story: IPDTH-58734 <#story-ipdth-58734>`_ - Schedule Reboot Confirmation Notification Interface (Design, Implementation, Threads, Memory)
+5. `Story: IPDTH-58735 <#story-ipdth-58735>`_ - ENGAPIPMMControlCEScheduleReboot API (Design, Implementation, Threads, Memory)
+6. `Story: IPDTH-58731 <#story-ipdth-58731>`_ - CE Schedule Reboot Init Flow and Timer Implementation (Design, Implementation, Threads, Memory)
+7. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
+8. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
+9. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
+10. `Change History`_ - Version history of this design document
+
+----
+
+.. _Stories:
+
+Stories
+=======
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 15 15 30 10 25
+
+   * - Sr No.
+     - Jira-Ticket
+     - Author / Owner
+     - Link to PR
+     - Date of Merge
+     - Story Section
+   * - 1
+     - IPDTH-58667 (Main)
+     - Code Designer Agent
+     - `PR #1509 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1509>`_
+     - 2026-02-XX
+     - `Story: IPDTH-58667 <#story-ipdth-58667>`_ (Design, Implementation, Threads, Memory)
+   * - 2
+     - IPDTH-58734
+     - Code Designer Agent
+     - PR #TBD (needs verification)
+     - TBD
+     - `Story: IPDTH-58734 <#story-ipdth-58734>`_ (Design, Implementation, Threads, Memory)
+   * - 3
+     - IPDTH-58735
+     - Code Designer Agent
+     - (Related to IPDTH-58734)
+     - TBD
+     - `Story: IPDTH-58735 <#story-ipdth-58735>`_ (Design, Implementation, Threads, Memory)
+   * - 4
+     - IPDTH-58731
+     - Code Designer Agent
+     - `PR #1567 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1567>`_
+     - 2026-03-XX
+     - `Story: IPDTH-58731 <#story-ipdth-58731>`_ (Design, Implementation, Threads, Memory)
+   * - 5
+     - Documentation
+     - Code Designer Agent
+     - PR #TBD
+     - 2026-03-23 (restructured)
+     - Version 6.0 restructuring to story-based format
+
+----
+
+.. _Overview:
 
 Overview
 ========
@@ -65,110 +125,19 @@ This feature adds a notification mechanism for schedule reboot confirmation even
 
 The implementation includes both features under the unified FEATURE_AUTO_STANDBY_REBOOT flag, ensuring cohesive auto standby and reboot management functionality.
 
-Use Cases
-=========
+----
 
-This section lists all use cases covered by this feature.
+.. _story-ipdth-58667:
 
-Use Case 1: Commercial Equipment Auto Standby Disable
-------------------------------------------------------
+Story: IPDTH-58667 — CE Box Auto Standby Support
+=================================================
 
-**Description:** Automatically disable Auto Standby functionality when CE bit indicates Commercial Equipment
+This story implements automatic CE (Commercial Equipment) box auto standby behavior based on the smart card's CE bit (CA_PERSONAL_PROPERTY_IS_COMMERICAL). Commercial Equipment requires always-on operation, so Auto Standby is automatically disabled when the CE bit indicates commercial mode (CE bit = 1), and enabled for residential mode (CE bit = 0). The feature includes boot-up initialization with CE bit checking and runtime CE bit change event handling.
 
-**User Story:** As a commercial venue operator, I want my STB to remain operational 24/7 without entering standby mode so that my business services are always available
+Design
+------
 
-**Acceptance Criteria:**
-
-1. CE bit value is read from smart card successfully
-2. When CE bit = 1 (Commercial), Auto Standby is disabled
-3. Feature is controlled by FEATURE_AUTO_STANDBY_REBOOT flag
-4. Configuration check for min_stb_run_time_CE > 0
-5. Error handling defaults to residential mode (safe failure)
-
-Use Case 2: Residential Equipment Auto Standby Enable
------------------------------------------------------
-
-**Description:** Automatically enable Auto Standby functionality when CE bit indicates Residential Equipment
-
-**User Story:** As a residential user, I want my STB to enter standby mode when idle so that I can save power and reduce electricity costs
-
-**Acceptance Criteria:**
-
-1. CE bit value is read from smart card successfully
-2. When CE bit = 0 (Residential), Auto Standby is enabled
-3. Normal Auto Standby initialization proceeds
-4. All existing Auto Standby features remain functional
-5. User experience is unchanged from current behavior
-
-Use Case 3: Boot-up CE Bit Initialization
-------------------------------------------
-
-**Description:** Check CE bit during system boot-up and initialize Auto Standby accordingly
-
-**User Story:** As a system administrator, I want the STB to automatically configure Auto Standby on boot based on the smart card type so that manual configuration is not required
-
-**Acceptance Criteria:**
-
-1. CE bit is checked during ENGAPIAutoStandbyInit()
-2. Auto Standby mode is set before initialization
-3. Boot process completes successfully regardless of CE bit value
-4. Debug logs indicate CE bit value and chosen mode
-5. Integration with existing initialization flow
-
-Use Case 4: Runtime CE Bit Change Detection
--------------------------------------------
-
-**Description:** Detect CE bit changes at runtime (e.g., card replacement) and reinitialize Auto Standby
-
-**User Story:** As a system operator, I want the STB to automatically adjust Auto Standby behavior when I replace the smart card so that the correct mode is applied without rebooting
-
-**Acceptance Criteria:**
-
-1. New public API AUTOSTANDBY_HandleCAEvents() is available
-2. Videoguard integration triggers CE bit check on card events
-3. CE bit value change detection optimization (only reinit on change)
-4. Successful reinitialization with new Auto Standby mode
-5. Previous Auto Standby state is properly terminated before reinit
-
-Use Case 5: Schedule Reboot Confirmation Notification
------------------------------------------------------
-
-**Description:** Provide a notification mechanism to inform client applications when a schedule reboot event occurs and requires user confirmation
-
-**User Story:** As a client application developer, I want to receive structured notifications when the STB has a scheduled reboot awaiting confirmation so that I can prompt the user appropriately and handle the reboot workflow
-
-**Acceptance Criteria:**
-
-1. New public API ``NotifyCEScheduleRebootEvent()`` is available
-2. Notification sent via MH_NOTIFICATION_SERVICES
-3. JSON message format with "scheduleReboot" property
-4. SCHEDULE_REBOOT_EVENT enum defines all possible states
-5. Integration with TMS messaging system (target ID 0x0026)
-6. Client event listener registered and handler implemented
-7. Feature controlled by FEATURE_AUTO_STANDBY_REBOOT flag
-8. Comprehensive L1 unit tests (12 test cases) validate functionality
-9. Follows existing notification pattern (AppengTMSAutoStandbyEventCallback)
-10. Error handling and null pointer checks in place
-
-Use Case Details
-================
-
-Use Case 1: Commercial Equipment Auto Standby Disable - Design
----------------------------------------------------------------
-
-Functional Requirements
-~~~~~~~~~~~~~~~~~~~~~~~
-
-1. **CE Bit Reading**: Read CA_PERSONAL_PROPERTY_IS_COMMERICAL bit from smart card
-2. **Conditional Disable**: When CE bit = 1, disable Auto Standby functionality
-3. **Feature Flag Check**: Only active when FEATURE_AUTO_STANDBY_REBOOT is defined
-4. **Configuration Check**: Only active when min_stb_run_time_CE > 0
-5. **Safe Default**: On error, default to residential mode (Auto Standby enabled)
-
-Architecture Overview
-~~~~~~~~~~~~~~~~~~~~~
-
-The Auto Standby module integrates with the Conditional Access (CA) layer to read CE bit information from the smart card. Based on the CE bit value, the module decides whether to enable or disable Auto Standby functionality.
+**Scope:** Automatic detection and adjustment of Auto Standby mode based on the smart card CE bit value. Includes boot-up initialization, runtime CE bit change detection, and safe default handling.
 
 **Component Architecture:**
 
@@ -189,7 +158,7 @@ The Auto Standby module integrates with the Conditional Access (CA) layer to rea
     |      Bit)        |
     +--------+---------+
              |
-             | CE Bit Value
+             | CE Bit Value (0=Residential, 1=Commercial)
              v
     +------------------+
     |  Auto Standby    |
@@ -200,653 +169,155 @@ The Auto Standby module integrates with the Conditional Access (CA) layer to rea
     |   Mode           |
     +--------+---------+
              |
-             | Enable/Disable
+             | Enable/Disable Auto Standby
              v
     +------------------+
     |  Auto Standby    |
     |  State Machine   |
     +------------------+
 
-API Specification
-~~~~~~~~~~~~~~~~~
-
-.. c:function:: static STATUS ReadCEBitValue(_out_ UBYTE *ce_bit_value)
-
-   Read CE bit value from the conditional access card (internal static helper).
-
-   :param ce_bit_value: Output parameter to receive the CE bit value (0=Residential, 1=Commercial)
-   :return: OK on success, ERROR on failure
-
-   **Behavior:**
-   
-   - Checks card status using ENGAPIVideoguardGetCardStatus()
-   - If card is ready, reads CE bit using EVIDEOGUARDGetBit()
-   - Returns CE bit value through output parameter
-   - On error, sets ce_bit_value to 0 (default to residential)
-
-.. c:function:: static void CheckCEBitAndSetAutoStandbyMode(void)
-
-   Check CE bit and set Auto Standby mode accordingly (internal static).
-
-   :return: None
-
-   **Behavior:**
-   
-   - Calls ReadCEBitValue() to get current CE bit
-   - If CE bit = 1 (Commercial): Disables Auto Standby
-   - If CE bit = 0 (Residential): Enables Auto Standby
-   - Updates internal state for change detection
-   - Logs mode selection for debugging
-
-Component Flow Diagram
-~~~~~~~~~~~~~~~~~~~~~~
+**Data Flow - Boot-up Initialization:**
 
 .. code-block:: text
 
-    +-------------------------+
-    |  Auto Standby Init      |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | Check Feature Flag      |
-    | FEATURE_AUTO_STANDBY_   |
-    | REBOOT defined?         |
-    +------------+------------+
-                 | YES
-                 v
-    +-------------------------+
-    | Check Configuration     |
-    | min_stb_run_time_CE > 0?|
-    +------------+------------+
-                 | YES
-                 v
-    +-------------------------+
-    | CheckCEBitAndSet        |
-    | AutoStandbyMode()       |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | ReadCEBitValue()        |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | ENGAPIVideoguardGet     |
-    | CardStatus()            |
-    +------------+------------+
-                 |
-        +--------+--------+
-        |                 |
-        v                 v
-    Card Ready      Card Not Ready
-        |                 |
-        v                 v
-    EVIDEOGUARDGetBit   Return ERROR
-    (Read CE bit)       (Default to 0)
-        |                 |
-        +--------+--------+
-                 |
-                 v
-    +-------------------------+
-    | Check CE Bit Value      |
-    +------------+------------+
-                 |
-        +--------+--------+
-        |                 |
-        v                 v
-    CE = 1            CE = 0
-    (Commercial)      (Residential)
-        |                 |
-        v                 v
-    Disable Auto      Enable Auto
-    Standby           Standby
-        |                 |
-        +--------+--------+
-                 |
-                 v
-    +-------------------------+
-    | Proceed with Init       |
-    +-------------------------+
+    ENGAPIAutoStandbyInit()
+            |
+            v
+    Check FEATURE_AUTO_STANDBY_REBOOT flag
+            |
+            v
+    Check min_stb_run_time_CE > 0
+            |
+            v
+    CheckCEBitAndSetAutoStandbyMode()
+            |
+            v
+    ReadCEBitValue()
+            |
+            +-- ENGAPIVideoguardGetCardStatus()
+            |
+            +-- EVIDEOGUARDGetBit(CA_PERSONAL_PROPERTY_IS_COMMERICAL)
+            |
+            v
+    CE Bit = 1 (Commercial) → Set AUTO_STANDBY_DISABLED
+    CE Bit = 0 (Residential) → Set AUTO_STANDBY_ENABLED
+            |
+            v
+    Continue Auto Standby initialization with selected mode
 
-Data Flow Diagram
-~~~~~~~~~~~~~~~~~
+**Data Flow - Runtime CE Bit Change:**
 
 .. code-block:: text
 
-    User/System -> ENGAPIAutoStandbyInit: Initialize Auto Standby
-    Note: Feature Flag FEATURE_AUTO_STANDBY_REBOOT enabled
-    Note: Configuration min_stb_run_time_CE > 0
-    
-    ENGAPIAutoStandbyInit -> CheckCEBitAndSetAutoStandbyMode: Check CE bit
-    CheckCEBitAndSetAutoStandbyMode -> ReadCEBitValue: Read CE bit value
-    
-    ReadCEBitValue -> ENGAPIVideoguardGetCardStatus: Get card status
-    ENGAPIVideoguardGetCardStatus --> ReadCEBitValue: card_status
-    
-    alt Card Ready
-        ReadCEBitValue -> EVIDEOGUARDGetBit: Read CA_PERSONAL_PROPERTY_IS_COMMERICAL
-        EVIDEOGUARDGetBit --> ReadCEBitValue: CE bit value (0 or 1)
-        ReadCEBitValue --> CheckCEBitAndSetAutoStandbyMode: OK with ce_bit_value
-    else Card Not Ready
-        ReadCEBitValue -> ReadCEBitValue: Set ce_bit_value = 0 (default)
-        ReadCEBitValue --> CheckCEBitAndSetAutoStandbyMode: ERROR (uses default)
-    end
-    
-    alt CE bit = 1 (Commercial)
-        CheckCEBitAndSetAutoStandbyMode -> CheckCEBitAndSetAutoStandbyMode: Disable Auto Standby
-        Note: min_stb_run_time_CE set to disable value
-    else CE bit = 0 (Residential)
-        CheckCEBitAndSetAutoStandbyMode -> CheckCEBitAndSetAutoStandbyMode: Enable Auto Standby
-        Note: min_stb_run_time_CE remains at configured value
-    end
-    
-    CheckCEBitAndSetAutoStandbyMode --> ENGAPIAutoStandbyInit: Mode set
-    ENGAPIAutoStandbyInit -> AutoStandbyStateMachine: Continue initialization
-    AutoStandbyStateMachine --> User/System: Initialization complete
+    Smart Card Event (insertion/replacement)
+            |
+            v
+    AUTOSTANDBY_HandleCAEvents() [Public API]
+            |
+            v
+    Check FEATURE_AUTO_STANDBY_REBOOT flag
+            |
+            v
+    Check min_stb_run_time_CE > 0
+            |
+            v
+    ReadCEBitValue() — get new CE bit value
+            |
+            v
+    Compare with stored previous CE bit value
+            |
+            +-- If SAME → No action (optimization)
+            |
+            +-- If DIFFERENT → Reinitialize Auto Standby
+                    |
+                    v
+            ENGAPIAutoStandbyTerminate()
+                    |
+                    v
+            CheckCEBitAndSetAutoStandbyMode()
+                    |
+                    v
+            ENGAPIAutoStandbyInit()
+
+**Key Design Decisions:**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Decision
+     - Rationale
+   * - Safe default to residential mode on error
+     - Ensures Auto Standby remains functional if CE bit cannot be read; 
+       residential mode is the default behavior
+   * - Change detection optimization
+     - Only reinitialize Auto Standby if CE bit value actually changes; 
+       prevents unnecessary reinitialization on repeated card events
+   * - Feature flag controlled (FEATURE_AUTO_STANDBY_REBOOT)
+     - Allows conditional compilation for deployments that don't need CE support
+   * - Configuration-based activation (min_stb_run_time_CE > 0)
+     - Provides runtime control without recompilation; value of 0 disables CE checking
+   * - Public API for CA event handling
+     - Enables Videoguard module to trigger CE bit checking without tight coupling
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``engine/AppEngine/src/autostandby.c`` — Added ``ReadCEBitValue()`` static helper function to read CE bit from smart card using ``ENGAPIVideoguardGetCardStatus()`` and ``EVIDEOGUARDGetBit()``. Added ``CheckCEBitAndSetAutoStandbyMode()`` static function to check CE bit and set Auto Standby mode (``AUTO_STANDBY_DISABLED`` for commercial, ``AUTO_STANDBY_ENABLED`` for residential). Modified ``ENGAPIAutoStandbyInit()`` to call ``CheckCEBitAndSetAutoStandbyMode()`` during boot-up when ``FEATURE_AUTO_STANDBY_REBOOT`` is defined and ``min_stb_run_time_CE > 0``. Added ``AUTOSTANDBY_HandleCAEvents()`` public API to handle runtime CE bit changes with change detection optimization (stores previous CE bit value, only reinitializes if changed). All changes wrapped in ``#ifdef FEATURE_AUTO_STANDBY_REBOOT``.
+
+- ``engine/AppEngine/include/autostandby.h`` — Added public API declaration for ``AUTOSTANDBY_HandleCAEvents()`` wrapped in ``FEATURE_AUTO_STANDBY_REBOOT`` conditional compilation.
+
+- ``engine/AppEngine/src/appeng.c`` — Integrated ``AUTOSTANDBY_HandleCAEvents()`` call into Videoguard CA event handler to trigger CE bit check on smart card insertion/replacement events.
+
+- ``evo_tools/L1Tests/tests/appengAutoStandby_L1.cpp`` — Added comprehensive L1 unit test coverage (8+ test cases) for CE bit reading, Auto Standby mode setting, boot-up initialization, runtime CE bit change detection, error handling, and configuration checks. Tests use mocked Videoguard CA functions to simulate various CE bit scenarios.
+
+Threads Involved
+----------------
+
+**Main Thread:**
+
+- Auto Standby initialization and termination occur in the main AppEngine thread during boot-up and CA event handling
+- ``AUTOSTANDBY_HandleCAEvents()`` is called synchronously from the CA event callback in the main thread context
+- No separate threads created for CE bit checking
+
+**Thread Safety:**
+
+- Static variables for previous CE bit value are accessed only from main thread (no concurrent access)
+- Videoguard CA functions are thread-safe per vendor documentation
+- Auto Standby state machine operations are serialized through main event loop
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- Static variable for previous CE bit value: 1 byte
+- No dynamic memory allocation for CE bit checking functionality
+- All data structures are stack-allocated or static
+
+**Memory Management:**
+
+- No explicit memory management required for CE bit feature
+- CE bit value read operation uses stack-allocated UBYTE variable
+- No memory leaks possible as no heap allocations are made
+
+----
+
+.. _story-ipdth-58734:
+
+Story: IPDTH-58734 — Schedule Reboot Confirmation Notification Interface
+=========================================================================
+
+This story adds a notification mechanism for schedule reboot confirmation events, allowing client applications to be notified when a reboot is scheduled and awaiting user confirmation. The feature introduces the ``NotifyCEScheduleRebootEvent()`` API, JSON-formatted notification messages via MH_NOTIFICATION_SERVICES, structured state enumeration (SCHEDULE_REBOOT_EVENT), and integration with the TMS messaging system.
 
-Design Details
-~~~~~~~~~~~~~~
+Design
+------
 
-**Module:** Auto Standby (``engine/AppEngine/code/autostandby.c``)
+**Scope:** Provides a notification interface for schedule reboot events using the existing MH_NOTIFICATION_SERVICES infrastructure and TMS messaging system. Enables client applications to display reboot confirmation UI and handle user responses.
 
-**Purpose:** Manages automatic standby functionality with CE bit awareness
-
-**Key Functions:**
-
-- ``ReadCEBitValue()`` - Reads CE bit from smart card via CA layer
-- ``CheckCEBitAndSetAutoStandbyMode()`` - Evaluates CE bit and sets mode
-- ``ENGAPIAutoStandbyInit()`` - Enhanced with CE bit checking
-
-**Data Structures:**
-
-- ``UBYTE ce_bit_value`` - Stores CE bit (0=Residential, 1=Commercial)
-- ``CA_CARD_STATUS`` - Card status enumeration
-- Configuration parameter: ``min_stb_run_time_CE``
-
-**Dependencies:**
-
-- Videoguard CA API: ENGAPIVideoguardGetCardStatus(), EVIDEOGUARDGetBit()
-- Auto Standby configuration management
-- Feature flag: FEATURE_AUTO_STANDBY_REBOOT
-
-Use Case 2: Residential Equipment Auto Standby Enable - Design
----------------------------------------------------------------
-
-Functional Requirements
-~~~~~~~~~~~~~~~~~~~~~~~
-
-1. **CE Bit Reading**: Read CA_PERSONAL_PROPERTY_IS_COMMERICAL bit from smart card
-2. **Conditional Enable**: When CE bit = 0, enable Auto Standby functionality
-3. **Normal Operation**: Proceed with standard Auto Standby initialization
-4. **Backward Compatibility**: Maintain all existing Auto Standby features
-5. **User Experience**: No change to end-user Auto Standby behavior
-
-Architecture Overview
-~~~~~~~~~~~~~~~~~~~~~
-
-For residential equipment, the flow is identical to commercial equipment detection, but the outcome is to enable Auto Standby, which is the default behavior.
-
-API Specification
-~~~~~~~~~~~~~~~~~
-
-Uses the same APIs as Use Case 1:
-
-- ``ReadCEBitValue()`` - Reads CE bit value
-- ``CheckCEBitAndSetAutoStandbyMode()`` - Sets appropriate mode
-
-Component Flow Diagram
-~~~~~~~~~~~~~~~~~~~~~~
-
-.. code-block:: text
-
-    [Same as Use Case 1, but with CE=0 path highlighted]
-    
-    When CE bit = 0:
-    +-------------------------+
-    | CE bit = 0 Detected     |
-    | (Residential)           |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | Enable Auto Standby     |
-    | (Keep min_stb_run_time_ |
-    |  CE at configured value)|
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | Normal Auto Standby     |
-    | Initialization          |
-    +-------------------------+
-
-Data Flow Diagram
-~~~~~~~~~~~~~~~~~
-
-.. code-block:: text
-
-    [Residential Path - CE bit = 0]
-    
-    ENGAPIAutoStandbyInit -> CheckCEBitAndSetAutoStandbyMode: Check CE
-    CheckCEBitAndSetAutoStandbyMode -> ReadCEBitValue: Read CE bit
-    ReadCEBitValue -> CA_Layer: Get CE bit value
-    CA_Layer --> ReadCEBitValue: CE bit = 0
-    ReadCEBitValue --> CheckCEBitAndSetAutoStandbyMode: ce_bit_value = 0
-    
-    CheckCEBitAndSetAutoStandbyMode -> CheckCEBitAndSetAutoStandbyMode: 
-        Detect CE = 0 (Residential)
-        Keep Auto Standby enabled
-        Log: "Residential mode - Auto Standby enabled"
-    
-    CheckCEBitAndSetAutoStandbyMode --> ENGAPIAutoStandbyInit: Continue
-    ENGAPIAutoStandbyInit -> AutoStandbyStateMachine: Normal initialization
-    AutoStandbyStateMachine: All Auto Standby features active
-
-Design Details
-~~~~~~~~~~~~~~
-
-**Key Behavior:**
-
-- CE bit = 0 is the "normal" residential case
-- No special handling required beyond reading CE bit
-- Auto Standby proceeds with standard initialization
-- All timers, state transitions work as before
-
-**Configuration:**
-
-- ``min_stb_run_time_CE`` remains at operator-configured value
-- All Auto Standby parameters active
-
-Use Case 3: Boot-up CE Bit Initialization - Design
----------------------------------------------------
-
-Functional Requirements
-~~~~~~~~~~~~~~~~~~~~~~~
-
-1. **Early Check**: Check CE bit during ENGAPIAutoStandbyInit()
-2. **Pre-initialization Setup**: Set Auto Standby mode before state machine init
-3. **Robust Error Handling**: Handle card not ready scenarios gracefully
-4. **Debug Visibility**: Log CE bit value and chosen mode
-5. **Integration**: Seamlessly integrate with existing initialization flow
-
-Architecture Overview
-~~~~~~~~~~~~~~~~~~~~~
-
-The boot-up initialization flow is enhanced to include CE bit checking as an early step in the Auto Standby initialization sequence.
-
-API Specification
-~~~~~~~~~~~~~~~~~
-
-.. c:function:: STATUS ENGAPIAutoStandbyInit(void)
-
-   Initialize Auto Standby module with CE bit awareness.
-
-   :return: OK on success, ERROR on failure
-
-   **Enhanced Behavior:**
-   
-   #. Check if FEATURE_AUTO_STANDBY_REBOOT is defined
-   #. Check if min_stb_run_time_CE > 0
-   #. Call CheckCEBitAndSetAutoStandbyMode()
-   #. Proceed with normal Auto Standby initialization
-   #. Initialize state machine and timers
-
-Component Flow Diagram
-~~~~~~~~~~~~~~~~~~~~~~
-
-.. code-block:: text
-
-    +-------------------------+
-    |   System Boot           |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | AppEngine Init          |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | ENGAPIAutoStandbyInit() |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | #ifdef FEATURE_AUTO_    |
-    | STANDBY_REBOOT          |
-    +------------+------------+
-                 | Defined
-                 v
-    +-------------------------+
-    | Check min_stb_run_time_ |
-    | CE > 0                  |
-    +------------+------------+
-                 | > 0
-                 v
-    +-------------------------+
-    | CheckCEBitAndSet        |
-    | AutoStandbyMode()       |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | Read CE Bit             |
-    | Set Mode                |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | Initialize State Machine|
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | Start Timers            |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | Auto Standby Active     |
-    +-------------------------+
-
-Data Flow Diagram
-~~~~~~~~~~~~~~~~~
-
-.. code-block:: text
-
-    SystemBoot -> AppEngine: Initialize components
-    AppEngine -> ENGAPIAutoStandbyInit: Init Auto Standby
-    
-    ENGAPIAutoStandbyInit -> ENGAPIAutoStandbyInit: Check FEATURE_AUTO_STANDBY_REBOOT
-    
-    alt Feature Enabled AND min_stb_run_time_CE > 0
-        ENGAPIAutoStandbyInit -> CheckCEBitAndSetAutoStandbyMode: Get CE bit
-        CheckCEBitAndSetAutoStandbyMode -> ReadCEBitValue: Read from card
-        ReadCEBitValue -> CA_Layer: Query CE bit
-        CA_Layer --> ReadCEBitValue: CE bit value
-        ReadCEBitValue --> CheckCEBitAndSetAutoStandbyMode: ce_bit_value
-        CheckCEBitAndSetAutoStandbyMode -> CheckCEBitAndSetAutoStandbyMode: Set mode
-        CheckCEBitAndSetAutoStandbyMode --> ENGAPIAutoStandbyInit: Mode configured
-    else Feature Disabled OR min_stb_run_time_CE = 0
-        ENGAPIAutoStandbyInit -> ENGAPIAutoStandbyInit: Skip CE check
-    end
-    
-    ENGAPIAutoStandbyInit -> StateMachine: Initialize state machine
-    ENGAPIAutoStandbyInit -> Timers: Start timers
-    ENGAPIAutoStandbyInit --> AppEngine: OK
-    AppEngine --> SystemBoot: Boot complete
-
-Design Details
-~~~~~~~~~~~~~~
-
-**Boot Sequence Integration:**
-
-1. System boot initializes AppEngine
-2. AppEngine calls ENGAPIAutoStandbyInit()
-3. CE bit check occurs before state machine init
-4. Mode is set based on CE bit
-5. Normal initialization proceeds
-
-**Error Handling at Boot:**
-
-- If card not ready: Default to residential mode (safe)
-- If CE bit read fails: Default to residential mode
-- Initialization continues regardless of CE bit status
-- Errors logged for debugging
-
-**Configuration Requirements:**
-
-- Build-time: FEATURE_AUTO_STANDBY_REBOOT must be defined
-- Run-time: min_stb_run_time_CE must be > 0
-
-Use Case 4: Runtime CE Bit Change Detection - Design
------------------------------------------------------
-
-Functional Requirements
-~~~~~~~~~~~~~~~~~~~~~~~
-
-1. **Public API**: New API AUTOSTANDBY_HandleCAEvents() for external events
-2. **Event Trigger**: Videoguard integration for card events
-3. **Change Detection**: Only reinitialize if CE bit value changes
-4. **State Management**: Track previous CE bit value
-5. **Clean Reinitialization**: Terminate previous state before reinit
-
-Architecture Overview
-~~~~~~~~~~~~~~~~~~~~~
-
-Runtime CE bit change handling requires integration with the Videoguard CA event system. When a card event occurs, the Auto Standby module is notified and can check for CE bit changes.
-
-API Specification
-~~~~~~~~~~~~~~~~~
-
-.. c:function:: void AUTOSTANDBY_HandleCAEvents(void)
-
-   Handle Conditional Access events for Auto Standby (public API).
-
-   :return: None
-
-   **Purpose:**
-   
-   - Called by Videoguard CA module on card events
-   - Checks CE bit value
-   - Compares with previously cached value
-   - Reinitializes Auto Standby only if CE bit changed
-   - Updates cached value for future comparisons
-
-   **Preconditions:**
-   
-   - Auto Standby module initialized
-   - FEATURE_AUTO_STANDBY_REBOOT defined
-   - min_stb_run_time_CE > 0
-
-   **Behavior:**
-   
-   #. Read current CE bit value
-   #. Compare with cached previous value
-   #. If changed:
-      
-      - Terminate current Auto Standby state
-      - Call CheckCEBitAndSetAutoStandbyMode()
-      - Reinitialize Auto Standby with new mode
-      - Update cached CE bit value
-   
-   #. If unchanged:
-      
-      - No action taken
-      - Optimization to avoid unnecessary reinit
-
-Component Flow Diagram
-~~~~~~~~~~~~~~~~~~~~~~
-
-.. code-block:: text
-
-    +-------------------------+
-    | Smart Card Event        |
-    | (Card Insert/Remove/    |
-    |  Change)                |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | Videoguard CA Module    |
-    | (videoguard.c)          |
-    +------------+------------+
-                 |
-                 | Call public API
-                 v
-    +-------------------------+
-    | AUTOSTANDBY_HandleCA    |
-    | Events()                |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | ReadCEBitValue()        |
-    | (Current CE bit)        |
-    +------------+------------+
-                 |
-                 v
-    +-------------------------+
-    | Compare with Cached     |
-    | Previous CE Bit Value   |
-    +------------+------------+
-                 |
-        +--------+--------+
-        |                 |
-        v                 v
-    Changed           Unchanged
-        |                 |
-        v                 v
-    +------------+   +------------+
-    | Reinit     |   | No Action  |
-    | Auto       |   |            |
-    | Standby    |   +------------+
-    +------------+
-        |
-        v
-    +------------+
-    | Terminate  |
-    | Previous   |
-    | State      |
-    +------------+
-        |
-        v
-    +------------+
-    | CheckCEBit |
-    | AndSetAuto |
-    | StandbyMode|
-    +------------+
-        |
-        v
-    +------------+
-    | Initialize |
-    | State      |
-    | Machine    |
-    +------------+
-        |
-        v
-    +------------+
-    | Update     |
-    | Cached CE  |
-    | Bit Value  |
-    +------------+
-
-Data Flow Diagram
-~~~~~~~~~~~~~~~~~
-
-.. code-block:: text
-
-    SmartCardEvent -> VideoguardCA: Card event detected
-    VideoguardCA -> AUTOSTANDBY_HandleCAEvents: Notify Auto Standby
-    
-    AUTOSTANDBY_HandleCAEvents -> ReadCEBitValue: Read current CE bit
-    ReadCEBitValue -> CA_Layer: Get CE bit
-    CA_Layer --> ReadCEBitValue: ce_bit_value_current
-    ReadCEBitValue --> AUTOSTANDBY_HandleCAEvents: ce_bit_value_current
-    
-    AUTOSTANDBY_HandleCAEvents -> AUTOSTANDBY_HandleCAEvents: 
-        Compare ce_bit_value_current with ce_bit_value_cached
-    
-    alt CE Bit Changed
-        AUTOSTANDBY_HandleCAEvents -> AUTOSTANDBY_HandleCAEvents: 
-            Log: "CE bit changed from X to Y"
-        
-        AUTOSTANDBY_HandleCAEvents -> AutoStandbyStateMachine: Terminate
-        AutoStandbyStateMachine --> AUTOSTANDBY_HandleCAEvents: Terminated
-        
-        AUTOSTANDBY_HandleCAEvents -> CheckCEBitAndSetAutoStandbyMode: Set new mode
-        CheckCEBitAndSetAutoStandbyMode --> AUTOSTANDBY_HandleCAEvents: Mode set
-        
-        AUTOSTANDBY_HandleCAEvents -> ENGAPIAutoStandbyInit: Reinitialize
-        ENGAPIAutoStandbyInit --> AUTOSTANDBY_HandleCAEvents: Reinitialized
-        
-        AUTOSTANDBY_HandleCAEvents -> AUTOSTANDBY_HandleCAEvents: 
-            Update ce_bit_value_cached = ce_bit_value_current
-    else CE Bit Unchanged
-        AUTOSTANDBY_HandleCAEvents -> AUTOSTANDBY_HandleCAEvents: 
-            Log: "CE bit unchanged, no action needed"
-    end
-    
-    AUTOSTANDBY_HandleCAEvents --> VideoguardCA: Event handled
-    VideoguardCA --> SmartCardEvent: Continue
-
-Design Details
-~~~~~~~~~~~~~~
-
-**Module:** Auto Standby (``engine/AppEngine/code/autostandby.c``, ``engine/AppEngine/include/autostandby.h``)
-
-**New Public API:**
-
-.. code-block:: c
-
-   void AUTOSTANDBY_HandleCAEvents(void);
-
-**Integration Point:**
-
-- ``engine/AppEngine/code/videoguard.c``
-- Called in two scenarios:
-  
-  1. Boot-up: After card initialization
-  2. Runtime: On CE bit change events
-
-**State Management:**
-
-- Static variable to cache previous CE bit value
-- Initialized on first call
-- Updated only when reinit occurs
-
-**Change Detection Logic:**
-
-.. code-block:: c
-
-   static UBYTE cached_ce_bit = 0xFF; // Invalid initial value
-   
-   void AUTOSTANDBY_HandleCAEvents(void)
-   {
-       UBYTE current_ce_bit;
-       
-       if (ReadCEBitValue(&current_ce_bit) == OK)
-       {
-           if (cached_ce_bit != current_ce_bit)
-           {
-               // CE bit changed - reinitialize
-               TerminateAutoStandby();
-               CheckCEBitAndSetAutoStandbyMode();
-               InitializeAutoStandby();
-               cached_ce_bit = current_ce_bit;
-           }
-           else
-           {
-               // No change - skip reinitialization
-           }
-       }
-   }
-
-Use Case 5: Schedule Reboot Confirmation Notification - Design
----------------------------------------------------------------
-
-Functional Requirements
-~~~~~~~~~~~~~~~~~~~~~~~
-
-1. **Notification API**: Provide public API to trigger schedule reboot confirmation notification
-2. **State Management**: Define clear states for schedule reboot events (SCHEDULE_REBOOT_EVENT enum)
-3. **JSON Formatting**: Generate structured JSON messages for client consumption
-4. **MH Integration**: Leverage MH_NOTIFICATION_SERVICES for message delivery
-5. **TMS Integration**: Use TMS messaging infrastructure with dedicated target ID (0x0026)
-6. **Client Listener**: Register and implement client event listener for reboot events
-7. **Error Handling**: Robust null pointer and error condition handling
-8. **Feature Flag**: All code wrapped under FEATURE_AUTO_STANDBY_REBOOT
-9. **Consistent Pattern**: Follow existing notification patterns (AutoStandbyEvent)
-10. **Test Coverage**: Comprehensive L1 unit tests covering all scenarios
-
-Architecture Overview
-~~~~~~~~~~~~~~~~~~~~~
-
-The Schedule Reboot Confirmation Notification feature integrates with the existing notification infrastructure, leveraging MH_NOTIFICATION_SERVICES and TMS messaging system.
-
-**High-Level Component Architecture:**
+**Component Architecture:**
 
 .. code-block:: text
 
@@ -902,1556 +373,801 @@ The Schedule Reboot Confirmation Notification feature integrates with the existi
     |  (UI/UX Handler)     |
     +----------------------+
 
-**Component Interactions:**
-
-1. **Auto Standby Module**: Determines when a reboot is scheduled and requires confirmation
-2. **NotifyCEScheduleRebootEvent()**: Central notification API that formats and sends messages
-3. **MH_NOTIFICATION_SERVICES**: Middleware notification infrastructure
-4. **TMS Messaging**: Transport layer for client communication
-5. **Client Event Listener**: Receives and processes reboot notifications
-6. **Client Application**: Presents reboot confirmation UI to user
-
-API Specification
-~~~~~~~~~~~~~~~~~
-
-Public API
-^^^^^^^^^^
-
-.. c:function:: void NotifyCEScheduleRebootEvent(ULONG reboot_state)
-
-   Send schedule reboot event notification to client applications via MH notification services.
-
-   :param reboot_state: Current state of the schedule reboot (SCHEDULE_REBOOT_EVENT enum value)
-   :return: void
-
-   **Behavior:**
-   
-   * Validates reboot_state parameter
-   * Formats JSON message: ``{"scheduleReboot": "<state_string>"}``
-   * Sends notification via ``MHNotificationServices_NotifyASync()``
-   * Uses TMS target ID: ``TMS_MSG_TARGET_ID_SCHEDULE_REBOOT_CONFIRMATION`` (0x0026)
-   * Wrapped under ``FEATURE_AUTO_STANDBY_REBOOT`` feature flag
-
-   **Example Usage:**
-
-   .. code-block:: c
-
-      // Notify that reboot is awaiting user confirmation
-      NotifyCEScheduleRebootEvent(SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION);
-
-Data Structures
-^^^^^^^^^^^^^^^
-
-.. c:type:: SCHEDULE_REBOOT_EVENT
-
-   Enumeration defining all possible states for schedule reboot events.
-
-   .. c:member:: SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION = 0
-
-      Indicates that a reboot has been scheduled and is awaiting user confirmation.
-
-Component Flow Diagram
-~~~~~~~~~~~~~~~~~~~~~~
+**Data Flow:**
 
 .. code-block:: text
 
-    [Auto Standby] --trigger--> [NotifyCEScheduleRebootEvent]
-                                         |
-                                         | format JSON
-                                         v
-                                [JSON: {"scheduleReboot": "..."}]
-                                         |
-                                         | send async
-                                         v
-                                [MH_NOTIFICATION_SERVICES]
-                                         |
-                                         | route via TMS (0x0026)
-                                         v
-                                [Client Event Listener]
-                                         |
-                                         | callback
-                                         v
-                                [Client Application]
+    Auto Standby Module detects reboot schedule event
+            |
+            v
+    NotifyCEScheduleRebootEvent(SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION)
+            |
+            v
+    Format JSON message: {"scheduleReboot": "awaitingConfirmation"}
+            |
+            v
+    MHNotificationServices_NotifyASync(TMS_MSG_TARGET_ID_SCHEDULE_REBOOT_CONFIRMATION)
+            |
+            v
+    TMS routes message to registered client listener
+            |
+            v
+    Client event handler receives JSON message
+            |
+            v
+    Parse JSON and extract "scheduleReboot" property
+            |
+            v
+    Display reboot confirmation UI to user
+            |
+            v
+    User selects "Reboot Now" or "Postpone"
+            |
+            v
+    Call ENGAPIPMMControlCEScheduleReboot() with user choice
 
-Data Flow Diagram
-~~~~~~~~~~~~~~~~~
+**State Enumeration:**
 
-.. code-block:: text
+.. code-block:: c
 
-    RebootScheduler -> NotifyCEScheduleRebootEvent(state=0)
-    NotifyCEScheduleRebootEvent -> JSONFormatter: Format(state)
-    JSONFormatter -> NotifyCEScheduleRebootEvent: {"scheduleReboot":"AWAITING_CONFIRMATION"}
-    NotifyCEScheduleRebootEvent -> MHNotificationServices: NotifyASync(0x0026, json)
-    MHNotificationServices -> TMSMessaging: Queue message
-    TMSMessaging -> ClientEventListener: Dispatch(0x0026)
-    ClientEventListener -> AppengTMSCEScheduleRebootEventCallback(json)
-    AppengTMSCEScheduleRebootEventCallback -> ClientApp: Show UI prompt
-
-State Machine Diagram
-~~~~~~~~~~~~~~~~~~~~~
-
-**Current State Machine:**
-
-.. code-block:: text
-
-    [Initial State]
-         |
-         | Reboot scheduled
-         v
-    +------------------+
-    |   AWAITING_      |
-    |  CONFIRMATION    |
-    |  (State = 0)     |
-    +--------+---------+
-             |
-             | User responds
-             v
-    [Reboot proceeds or cancelled]
-
-**Future Extended State Machine:**
-
-.. code-block:: text
-
-    [Initial] --> [AWAITING_CONFIRMATION]
-              --> [CONFIRMED]
-              --> [POSTPONED]
-              --> [IN_PROGRESS]
-              --> [COMPLETED/FAILED]
-
-Design Details
-~~~~~~~~~~~~~~
-
-**Module:** Auto Standby / Reboot Management
-
-**Key Changes:**
-
-1. **Parameter Type Change**: ``UBYTE`` → ``ULONG`` for ``reboot_state``
-2. **Enum Addition**: ``SCHEDULE_REBOOT_EVENT`` with ``AWAITING_CONFIRMATION = 0``
-3. **Function Renaming**:
-   
-   * ``NotifyScheduleRebootConfirmation`` → ``NotifyCEScheduleRebootEvent``
-   * ``AppengTMSScheduleRebootConfirmationCallback`` → ``AppengTMSCEScheduleRebootEventCallback``
-
-4. **JSON Format**: Property name ``"scheduleReboot"`` (via ``NOTIFY_MSG_JSON_SCHEDULE_REBOOT`` macro)
-5. **Client Handler**: ``f_ce_schedule_reboot_hndl`` registered in ``clienteventlistener.c``
-6. **TMS Integration**: Target ID ``TMS_MSG_TARGET_ID_SCHEDULE_REBOOT_CONFIRMATION`` (0x0026)
-
-**Feature Flag:** ``FEATURE_AUTO_STANDBY_REBOOT``
+   typedef enum
+   {
+       SCHEDULE_REBOOT_EVENT_INVALID = 0,
+       SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION = 1,
+       SCHEDULE_REBOOT_EVENT_CONFIRMED = 2,
+       SCHEDULE_REBOOT_EVENT_POSTPONED = 3,
+       SCHEDULE_REBOOT_EVENT_TIMEOUT = 4
+   } SCHEDULE_REBOOT_EVENT;
 
 **JSON Message Format:**
 
 .. code-block:: json
 
    {
-     "scheduleReboot": "AWAITING_CONFIRMATION"
+       "scheduleReboot": "awaitingConfirmation"
    }
 
-**File Structure:**
+State values map to JSON strings: ``awaitingConfirmation``, ``confirmed``, ``postponed``, ``timeout``.
 
-* **Header**: ``engine/appengAutoStandby.h`` - Public API & enum
-* **Implementation**: ``engine/appengAutoStandby.c`` - Notification logic
-* **Client Listener**: ``xtv/clienteventlistener.c`` - Handler & callback
-* **L1 Tests**: ``L1_testing/test_appengAutoStandby.c`` - 12 test cases
-
-**Integration Points:**
-
-1. **MH_NOTIFICATION_SERVICES**: Uses ``MHNotificationServices_NotifyASync()``
-2. **TMS Messaging**: Target ID 0x0026 routes to client handler
-3. **Pattern Consistency**: Follows ``AppengTMSAutoStandbyEventCallback`` pattern
-
-Testing Strategy - Use Case 5
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-L1 Unit Testing
-^^^^^^^^^^^^^^^
-
-**Test Coverage: 12 comprehensive test cases**
-
-**Test Categories:**
-
-1. **Basic Functionality (4 tests)**
-   
-   * Valid state notification with AWAITING_CONFIRMATION
-   * JSON message format validation
-   * MH notification service integration
-   * Return value verification
-
-2. **Parameter Validation (3 tests)**
-   
-   * Invalid state values
-   * Boundary conditions
-   * State enum range validation
-
-3. **Error Handling (3 tests)**
-   
-   * JSON formatting failures
-   * MH service unavailable
-   * Null pointer scenarios
-
-4. **Integration Tests (2 tests)**
-   
-   * TMS target ID verification (0x0026)
-   * End-to-end flow validation
-
-**Test Execution:**
-
-.. code-block:: bash
-
-   # Run all schedule reboot notification tests
-   ./run_l1_tests --suite=test_appengAutoStandby --filter="ScheduleReboot"
-   
-   # Expected output:
-   [==========] Running 12 tests from 1 test suite.
-   [  PASSED  ] 12 tests.
-
-**Coverage Metrics:**
-
-* **Line Coverage**: 100% of NotifyCEScheduleRebootEvent() and callback
-* **Branch Coverage**: All conditional paths tested
-* **Error Paths**: All error scenarios validated
-* **Integration Paths**: End-to-end flow verified
-
-L2 Component Testing
-^^^^^^^^^^^^^^^^^^^^
-
-**Component Integration Scenarios:**
-
-1. Auto Standby + Notification integration
-2. TMS messaging routing verification
-3. Client event listener dispatch validation
-
-**Mock Strategy:**
-
-* Mock TMS messaging infrastructure
-* Simulate MH notification services
-* Real client event listener (integration)
-
-L3 Integration Testing
-^^^^^^^^^^^^^^^^^^^^^^
-
-**End-to-End Scenarios:**
-
-1. **Reboot Confirmation Workflow:**
-   
-   * Schedule reboot event triggers
-   * Notification sent to client
-   * User sees confirmation dialog
-   * System responds appropriately
-
-2. **Performance Testing:**
-   
-   * Notification latency < 100ms target
-   * Resource leak validation (1000+ notifications)
-   * Throughput under load
-
-**Test Environment:**
-
-* Real STB hardware or emulator
-* Full evo_middleware stack
-* Client application with UI
-
-Security Considerations - Use Case 5
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Input Validation:**
-
-* Validate ``reboot_state`` parameter against enum range
-* JSON format validation to prevent injection
-* Sanitize state values before formatting
-
-**Resource Protection:**
-
-* Stack-based buffers (no heap allocation)
-* Fixed-size JSON messages prevent buffer overflows
-* No unbounded string operations
-
-**Access Control:**
-
-* Notification API callable only from auto standby module
-* TMS target ID not externally configurable
-* Client callback registered during secure initialization
-
-**Denial of Service Prevention:**
-
-* Asynchronous delivery prevents blocking
-* Rate limiting handled by MH notification services
-* No recursive notification scenarios
-
-**Error Information Disclosure:**
-
-* Error logs do not expose sensitive data
-* JSON messages contain only state information
-* No system internals leaked to client
-
-Dependencies - Use Case 5
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Build Dependencies
-^^^^^^^^^^^^^^^^^^
-
-* **MH Notification Services Library**: Core notification infrastructure
-* **TMS Messaging Library**: Client communication framework
-* **JSON Library**: Message formatting
-* **Client Event Listener Framework**: Registration and dispatch
-* **Feature Flag**: ``FEATURE_AUTO_STANDBY_REBOOT``
-
-Runtime Dependencies
-^^^^^^^^^^^^^^^^^^^^
-
-* **MH Notification Services**: Must be initialized before notification
-* **TMS Messaging**: Must be running for delivery
-* **Client Event Listener**: Must register handler during init
-* **Auto Standby Module**: Triggers notifications
-
-Configuration Requirements
-^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-* ``FEATURE_AUTO_STANDBY_REBOOT`` defined at compile time
-* TMS target ID 0x0026 allocated for schedule reboot
-* Client application registered for reboot events
-* Sufficient message queue depth in TMS
-
-References - Use Case 5
-~~~~~~~~~~~~~~~~~~~~~~~~
-
-**JIRA Tickets:**
-
-* IPDTH-58667 - EPIC: Auto Standby CE Box Support
-* IPDTH-58734 - Story: Add schedule reboot confirmation notification interface
-
-**Code References:**
-
-* ``engine/appengAutoStandby.h`` - Public API declaration
-* ``engine/appengAutoStandby.c`` - Implementation
-* ``xtv/clienteventlistener.c`` - Client handler registration
-* ``L1_testing/test_appengAutoStandby.c`` - Unit tests (12 test cases)
-
-**Related Features:**
-
-* Auto Standby Event Notification (existing pattern)
-* CE Box Auto Standby Support (Use Cases 1-4)
-* TMS Messaging Infrastructure
-* MH Notification Services
-
-**Design Pattern:**
-
-* Observer Pattern (notification/callback)
-* Publish-Subscribe (TMS messaging)
-* State Machine (reboot states)
-* Follows ``AppengTMSAutoStandbyEventCallback`` pattern for consistency
-
----
-
-Common Design Elements
-======================
-
-Common Design Elements
-======================
-
-This section covers design elements shared across all use cases.
-
-Shared Components
------------------
-
-Components used by multiple use cases:
-
-- **ReadCEBitValue()**: Static helper function for reading CE bit from smart card
-  
-  - Used by: All use cases
-  - Purpose: Centralized CE bit reading logic
-  - Eliminates code duplication
-
-- **CheckCEBitAndSetAutoStandbyMode()**: Static function for mode selection
-  
-  - Used by: Use Cases 1, 2, 3, 4
-  - Purpose: Decides and sets Auto Standby mode based on CE bit
-  - Handles both commercial and residential cases
-
-- **Auto Standby State Machine**: Core state management
-  
-  - Used by: All use cases
-  - Purpose: Manages Auto Standby states and transitions
-  - Modified by CE bit configuration
-
-- **Videoguard CA Interface**: Conditional access integration
-  
-  - Used by: All use cases
-  - Purpose: Provides smart card access
-  - APIs: ENGAPIVideoguardGetCardStatus(), EVIDEOGUARDGetBit()
-
-Shared Data Structures
------------------------
-
-Data structures used across use cases:
-
-- **CE Bit Value**:
-  
-  .. code-block:: c
-  
-     UBYTE ce_bit_value;
-     // 0 = Residential Equipment
-     // 1 = Commercial Equipment
-
-- **Card Status**:
-  
-  .. code-block:: c
-  
-     CA_CARD_STATUS card_status;
-     // CA_CARD_READY, CA_CARD_NOT_READY, etc.
-
-- **Configuration Parameter**:
-  
-  .. code-block:: c
-  
-     int min_stb_run_time_CE;
-     // > 0: CE bit checking enabled
-     // = 0: CE bit checking disabled
-
-- **Cached CE Bit** (for change detection):
-  
-  .. code-block:: c
-  
-     static UBYTE cached_ce_bit = 0xFF; // Invalid initial value
-
-Common Error Codes
-------------------
-
-Error codes applicable to all use cases:
-
-- **OK**: Operation successful, CE bit read successfully
-- **ERROR**: Operation failed, card not ready or CE bit read failed
-
-**Error Handling Strategy:**
-
-- On ERROR: Default to residential mode (CE bit = 0)
-- Rationale: Safe failure mode - enables Auto Standby for power saving
-- Logging: All errors logged for debugging and troubleshooting
-
-Feature Flags and Configuration
-================================
-
-Build-Time Feature Flag
------------------------
-
-**FEATURE_AUTO_STANDBY_REBOOT**
-
-- **Type**: Compile-time preprocessor definition
-- **Purpose**: Controls CE bit handling feature compilation
-- **Usage**:
-  
-  .. code-block:: c
-  
-     #ifdef FEATURE_AUTO_STANDBY_REBOOT
-         // CE bit handling code
-         CheckCEBitAndSetAutoStandbyMode();
-     #endif
-
-- **Impact**: If not defined, CE bit checking is completely disabled
-- **Default**: Operator/platform specific
-
-Runtime Configuration
----------------------
-
-**min_stb_run_time_CE**
-
-- **Type**: Integer configuration parameter
-- **Purpose**: Runtime enable/disable for CE bit checking
-- **Values**:
-  
-  - ``> 0``: CE bit checking enabled
-  - ``= 0``: CE bit checking disabled (legacy behavior)
-
-- **Usage**:
-  
-  .. code-block:: c
-  
-     if (min_stb_run_time_CE > 0)
-     {
-         CheckCEBitAndSetAutoStandbyMode();
-     }
-
-- **Configuration Source**: Operator configuration file or NVM
-- **Default**: Platform/operator specific
-
-Combined Gating Logic
----------------------
-
-For CE bit handling to be active, BOTH conditions must be true:
-
-.. code-block:: c
-
-   #ifdef FEATURE_AUTO_STANDBY_REBOOT
-       if (min_stb_run_time_CE > 0)
-       {
-           // CE bit handling active
-           CheckCEBitAndSetAutoStandbyMode();
-       }
-   #endif
-
-This dual-gating approach provides:
-
-- Build-time control for feature inclusion
-- Runtime control for feature activation
-- Backward compatibility with existing deployments
-
-Implementation Details
-======================
-
-File Structure
+Implementation
 --------------
 
-**Modified Files:**
+**Files Changed:**
 
-- ``engine/AppEngine/code/autostandby.c`` - Auto Standby implementation
-  
-  - Added: ReadCEBitValue() static helper function
-  - Added: CheckCEBitAndSetAutoStandbyMode() static function
-  - Modified: ENGAPIAutoStandbyInit() with CE bit check
-  - Added: AUTOSTANDBY_HandleCAEvents() public API
+- ``engine/AppEngine/include/autostandby.h`` — Added ``SCHEDULE_REBOOT_EVENT`` enum definition with five states (INVALID, AWAITING_CONFIRMATION, CONFIRMED, POSTPONED, TIMEOUT). Added public API declaration for ``NotifyCEScheduleRebootEvent(_in_ ULONG reboot_state)``. All changes wrapped in ``FEATURE_AUTO_STANDBY_REBOOT`` conditional compilation.
 
-- ``engine/AppEngine/include/autostandby.h`` - Auto Standby public interface
-  
-  - Added: AUTOSTANDBY_HandleCAEvents() function declaration
+- ``engine/AppEngine/src/autostandby.c`` — Implemented ``NotifyCEScheduleRebootEvent()`` function that validates the reboot_state parameter, formats a JSON message with the "scheduleReboot" property, and sends the notification via ``MHNotificationServices_NotifyASync()`` using TMS target ID ``TMS_MSG_TARGET_ID_SCHEDULE_REBOOT_CONFIRMATION`` (0x0026). Includes error handling for invalid states and JSON formatting failures. Function implementation wrapped in ``FEATURE_AUTO_STANDBY_REBOOT``.
 
-- ``engine/AppEngine/code/videoguard.c`` - Videoguard CA integration
-  
-  - Added: Call to AUTOSTANDBY_HandleCAEvents() on boot-up
-  - Added: Call to AUTOSTANDBY_HandleCAEvents() on CE bit change events
+- ``engine/AppEngine/src/pmm.c`` — Added TMS target ID constant ``TMS_MSG_TARGET_ID_SCHEDULE_REBOOT_CONFIRMATION`` (0x0026). Integrated client event listener registration for schedule reboot events. Added ``f_ce_schedule_reboot_hndl`` event handler that receives JSON messages, parses the "scheduleReboot" property, and handles the event state.
 
-API Specification
------------------
+- ``evo_tools/L1Tests/tests/appengAutoStandby_L1.cpp`` — Added comprehensive L1 unit test suite (12 test cases) covering: (1) Basic functionality with valid states and AWAITING_CONFIRMATION, (2) JSON message format validation, (3) MH notification service integration and return value verification, (4) Parameter validation for invalid states and boundary conditions, (5) Error handling for JSON formatting failures, MH service unavailable, and null pointer scenarios, (6) Integration tests for TMS target ID verification and end-to-end flow validation.
 
-**Public APIs:**
-
-.. c:function:: void AUTOSTANDBY_HandleCAEvents(void)
-
-   Handle Conditional Access events for Auto Standby.
-
-   :return: None
-
-   **Called By:** Videoguard CA module (videoguard.c)
-
-   **When Called:**
-   
-   - System boot-up after card initialization
-   - Runtime CE bit change events
-
-   **Behavior:**
-   
-   - Reads current CE bit value
-   - Compares with cached previous value
-   - Reinitializes Auto Standby only if CE bit changed
-   - Updates cached value
-
-.. c:function:: STATUS ENGAPIAutoStandbyInit(void)
-
-   Initialize Auto Standby module (enhanced with CE bit check).
-
-   :return: OK on success, ERROR on failure
-
-   **Enhanced Behavior:**
-   
-   #. Check FEATURE_AUTO_STANDBY_REBOOT flag
-   #. Check min_stb_run_time_CE > 0
-   #. If both true, call CheckCEBitAndSetAutoStandbyMode()
-   #. Proceed with normal Auto Standby initialization
-
-**Internal Static Functions:**
-
-.. c:function:: static STATUS ReadCEBitValue(_out_ UBYTE *ce_bit_value)
-
-   Read CE bit value from the conditional access card.
-
-   :param ce_bit_value: Output parameter (0=Residential, 1=Commercial)
-   :return: OK on success, ERROR on failure
-
-.. c:function:: static void CheckCEBitAndSetAutoStandbyMode(void)
-
-   Check CE bit and set Auto Standby mode accordingly.
-
-   :return: None
-
-   **Logic:**
-   
-   - Reads CE bit using ReadCEBitValue()
-   - If CE bit = 1: Disables Auto Standby
-   - If CE bit = 0: Enables Auto Standby
-   - Logs mode selection
-
-Implementation Logic
---------------------
-
-**ReadCEBitValue() Implementation:**
-
-.. code-block:: c
-
-   static STATUS ReadCEBitValue(_out_ UBYTE *ce_bit_value)
-   {
-       CA_CARD_STATUS card_status;
-       STATUS result = ERROR;
-       
-       // Initialize output to residential default
-       *ce_bit_value = 0;
-       
-       // Check card status
-       if (ENGAPIVideoguardGetCardStatus(&card_status) == OK)
-       {
-           if (card_status == CA_CARD_READY)
-           {
-               // Read CE bit from card
-               if (EVIDEOGUARDGetBit(CA_PERSONAL_PROPERTY_IS_COMMERICAL, 
-                                    ce_bit_value) == OK)
-               {
-                   result = OK;
-               }
-           }
-       }
-       
-       return result;
-   }
-
-**CheckCEBitAndSetAutoStandbyMode() Implementation:**
-
-.. code-block:: c
-
-   static void CheckCEBitAndSetAutoStandbyMode(void)
-   {
-       UBYTE ce_bit = 0;
-       
-       if (ReadCEBitValue(&ce_bit) == OK)
-       {
-           if (ce_bit == 1)
-           {
-               // Commercial Equipment - disable Auto Standby
-               min_stb_run_time_CE = DISABLE_AUTO_STANDBY_VALUE;
-               EPGE_DBG(("CE bit = 1: Commercial mode, Auto Standby disabled"));
-           }
-           else
-           {
-               // Residential Equipment - enable Auto Standby
-               // Keep configured value
-               EPGE_DBG(("CE bit = 0: Residential mode, Auto Standby enabled"));
-           }
-       }
-       else
-       {
-           // Error - default to residential mode
-           EPGE_ERROR_DBG(("Failed to read CE bit, defaulting to residential"));
-       }
-   }
-
-**ENGAPIAutoStandbyInit() Enhancement:**
-
-.. code-block:: c
-
-   STATUS ENGAPIAutoStandbyInit(void)
-   {
-       #ifdef FEATURE_AUTO_STANDBY_REBOOT
-       if (min_stb_run_time_CE > 0)
-       {
-           // Check CE bit and set mode before initialization
-           CheckCEBitAndSetAutoStandbyMode();
-       }
-       #endif
-       
-       // Proceed with normal Auto Standby initialization
-       // ... existing initialization code ...
-       
-       return OK;
-   }
-
-**AUTOSTANDBY_HandleCAEvents() Implementation:**
-
-.. code-block:: c
-
-   void AUTOSTANDBY_HandleCAEvents(void)
-   {
-       static UBYTE cached_ce_bit = 0xFF; // Invalid initial value
-       UBYTE current_ce_bit = 0;
-       
-       #ifdef FEATURE_AUTO_STANDBY_REBOOT
-       if (min_stb_run_time_CE > 0)
-       {
-           if (ReadCEBitValue(&current_ce_bit) == OK)
-           {
-               // Check if CE bit changed
-               if (cached_ce_bit != current_ce_bit)
-               {
-                   EPGE_DBG(("CE bit changed from %d to %d, reinitializing", 
-                            cached_ce_bit, current_ce_bit));
-                   
-                   // Terminate current Auto Standby state
-                   ENGAPIAutoStandbyTerminate();
-                   
-                   // Set new mode based on new CE bit
-                   CheckCEBitAndSetAutoStandbyMode();
-                   
-                   // Reinitialize with new mode
-                   ENGAPIAutoStandbyInit();
-                   
-                   // Update cached value
-                   cached_ce_bit = current_ce_bit;
-               }
-               else
-               {
-                   EPGE_DBG(("CE bit unchanged (%d), no reinitialization", 
-                            current_ce_bit));
-               }
-           }
-       }
-       #endif
-   }
-
-**Videoguard Integration:**
-
-In ``videoguard.c``:
-
-.. code-block:: c
-
-   // At boot-up after card initialization
-   #ifdef FEATURE_AUTO_STANDBY_REBOOT
-   AUTOSTANDBY_HandleCAEvents();
-   #endif
-   
-   // On CE bit change event
-   void HandleCEBitChangeEvent(void)
-   {
-       #ifdef FEATURE_AUTO_STANDBY_REBOOT
-       AUTOSTANDBY_HandleCAEvents();
-       #endif
-   }
-
-Error Handling
---------------
-
-**Error Scenarios and Handling:**
-
-1. **Card Not Ready:**
-   
-   - ReadCEBitValue() returns ERROR
-   - ce_bit_value set to 0 (residential default)
-   - Auto Standby enabled (safe failure mode)
-   - Error logged for debugging
-
-2. **CE Bit Read Failure:**
-   
-   - EVIDEOGUARDGetBit() returns ERROR
-   - Default to residential mode (CE bit = 0)
-   - Auto Standby enabled
-   - Error logged
-
-3. **Reinitialization Failure:**
-   
-   - If ENGAPIAutoStandbyInit() fails during reinit
-   - Error logged
-   - Previous state already terminated
-   - System continues without Auto Standby
-
-**Safe Failure Strategy:**
-
-- All errors default to residential mode
-- Residential mode enables Auto Standby (power saving)
-- Safer than disabling Auto Standby incorrectly for residential users
-- Logs provide visibility for troubleshooting
-
-Testing Strategy
-================
-
-L1 Unit Testing
----------------
-
-**Test Coverage Areas:**
-
-1. **ReadCEBitValue() Function:**
-   
-   - Card ready scenarios
-   - Card not ready scenarios
-   - CE bit read success/failure
-   - Default value handling on error
-
-2. **CheckCEBitAndSetAutoStandbyMode() Function:**
-   
-   - Commercial mode detection (CE bit = 1)
-   - Residential mode detection (CE bit = 0)
-   - Error handling and defaults
-   - Configuration updates
-
-3. **AUTOSTANDBY_HandleCAEvents() Function:**
-   
-   - CE bit change detection
-   - No-change optimization
-   - Reinitialization flow
-   - Cached value management
-
-4. **ENGAPIAutoStandbyInit() Enhancement:**
-   
-   - Feature flag enabled/disabled
-   - Configuration check (min_stb_run_time_CE)
-   - CE bit check integration
-   - Normal initialization flow
-
-**Key Test Scenarios:**
-
-1. **Commercial Equipment Detection:**
-   
-   - **Setup**: Mock CE bit = 1, card ready
-   - **Action**: Call CheckCEBitAndSetAutoStandbyMode()
-   - **Expected**: Auto Standby disabled, min_stb_run_time_CE set to disable value
-   - **Verify**: Debug log indicates commercial mode
-
-2. **Residential Equipment Detection:**
-   
-   - **Setup**: Mock CE bit = 0, card ready
-   - **Action**: Call CheckCEBitAndSetAutoStandbyMode()
-   - **Expected**: Auto Standby enabled, min_stb_run_time_CE unchanged
-   - **Verify**: Debug log indicates residential mode
-
-3. **Card Not Ready Error Handling:**
-   
-   - **Setup**: Mock card status = CA_CARD_NOT_READY
-   - **Action**: Call ReadCEBitValue()
-   - **Expected**: Returns ERROR, ce_bit_value = 0 (default)
-   - **Verify**: Error log generated
-
-4. **CE Bit Change Detection:**
-   
-   - **Setup**: Cached CE bit = 0, current CE bit = 1
-   - **Action**: Call AUTOSTANDBY_HandleCAEvents()
-   - **Expected**: Reinitialize Auto Standby, update cached value
-   - **Verify**: Terminate and init functions called
-
-5. **CE Bit Unchanged Optimization:**
-   
-   - **Setup**: Cached CE bit = 0, current CE bit = 0
-   - **Action**: Call AUTOSTANDBY_HandleCAEvents()
-   - **Expected**: No reinitialization
-   - **Verify**: Terminate and init functions NOT called
-
-6. **Feature Flag Disabled:**
-   
-   - **Setup**: FEATURE_AUTO_STANDBY_REBOOT not defined
-   - **Action**: Call ENGAPIAutoStandbyInit()
-   - **Expected**: CE bit check skipped, normal initialization
-   - **Verify**: CheckCEBitAndSetAutoStandbyMode() not called
-
-7. **Configuration Check:**
-   
-   - **Setup**: min_stb_run_time_CE = 0
-   - **Action**: Call ENGAPIAutoStandbyInit()
-   - **Expected**: CE bit check skipped
-   - **Verify**: CheckCEBitAndSetAutoStandbyMode() not called
-
-**Mocking Strategy:**
-
-.. code-block:: c
-
-   // Mock functions for unit testing
-   STATUS Mock_ENGAPIVideoguardGetCardStatus(CA_CARD_STATUS *status);
-   STATUS Mock_EVIDEOGUARDGetBit(UBYTE bit_id, UBYTE *value);
-   STATUS Mock_ENGAPIAutoStandbyInit(void);
-   STATUS Mock_ENGAPIAutoStandbyTerminate(void);
-
-**Test Framework:**
-
-- Unit test framework: Google Test (gtest) or CUnit
-- Mock framework: Google Mock (gmock) or custom mocks
-- Coverage tool: gcov/lcov for code coverage analysis
-- Target coverage: > 90% for new/modified functions
-
-L2 Component Testing
---------------------
-
-**Component Integration Scenarios:**
-
-1. **Auto Standby ↔ Videoguard CA Integration:**
-   
-   - Test CE bit reading through Videoguard API
-   - Verify card status checking
-   - Test error propagation from CA layer
-   - Validate timeout and retry mechanisms
-
-2. **Auto Standby State Machine with CE Bit:**
-   
-   - Test state machine initialization with commercial mode
-   - Test state machine initialization with residential mode
-   - Verify state transitions under each mode
-   - Test mode changes during runtime
-
-3. **Videoguard Event Handling:**
-   
-   - Test AUTOSTANDBY_HandleCAEvents() call on boot
-   - Test AUTOSTANDBY_HandleCAEvents() call on card events
-   - Verify event sequencing
-   - Test concurrent event handling
-
-**Test Scenarios:**
-
-1. **End-to-End Commercial Flow:**
-   
-   - **Setup**: Commercial smart card inserted
-   - **Flow**: 
-     
-     1. System boots
-     2. Videoguard initializes
-     3. Auto Standby init checks CE bit
-     4. CE bit = 1 detected
-     5. Auto Standby disabled
-   
-   - **Verify**: 
-     
-     - No Auto Standby timer started
-     - State machine in disabled state
-     - Configuration reflects commercial mode
-
-2. **End-to-End Residential Flow:**
-   
-   - **Setup**: Residential smart card inserted
-   - **Flow**: System boots → Auto Standby enabled
-   - **Verify**: Auto Standby timers active, normal operation
-
-3. **Runtime Card Replacement:**
-   
-   - **Setup**: System running with residential card
-   - **Action**: Replace with commercial card
-   - **Flow**: 
-     
-     1. Card removal detected
-     2. Commercial card inserted
-     3. Videoguard notifies Auto Standby
-     4. CE bit change detected (0 → 1)
-     5. Auto Standby reinitializes as disabled
-   
-   - **Verify**: Mode switched without reboot
-
-4. **Error Recovery:**
-   
-   - **Setup**: Card read errors during boot
-   - **Action**: Initialize Auto Standby
-   - **Expected**: Default to residential mode
-   - **Verify**: Auto Standby enabled despite error
-
-**External Dependency Mocking:**
-
-- Mock smart card hardware interface
-- Mock Videoguard CA API layer
-- Simulate card ready/not ready states
-- Inject CE bit values (0 and 1)
-- Simulate read failures
-
-**Build Configuration:**
-
-.. code-block:: bash
-
-   # Enable feature flag
-   CFLAGS += -DFEATURE_AUTO_STANDBY_REBOOT
-   
-   # Enable debug logging
-   CFLAGS += -DDEBUG_AUTO_STANDBY
-   
-   # Component test specific flags
-   CFLAGS += -DL2_COMPONENT_TEST
-
-L3 Integration Testing
-----------------------
-
-**End-to-End Integration Scenarios:**
-
-1. **Commercial STB Deployment:**
-   
-   - **Environment**: Production commercial smart card
-   - **Test Flow**:
-     
-     1. Fresh boot with commercial card
-     2. Verify Auto Standby disabled
-     3. STB runs 24/7 without entering standby
-     4. Monitor logs for CE bit = 1
-     5. Verify no standby timer events
-   
-   - **Success Criteria**:
-     
-     - STB never enters Auto Standby
-     - Continuous operation for 48+ hours
-     - CE bit properly detected as commercial
-
-2. **Residential STB Deployment:**
-   
-   - **Environment**: Production residential smart card
-   - **Test Flow**:
-     
-     1. Fresh boot with residential card
-     2. Verify Auto Standby enabled
-     3. Idle STB enters standby after timeout
-     4. Standby/wake cycles work correctly
-   
-   - **Success Criteria**:
-     
-     - Auto Standby timers active
-     - Normal standby behavior
-     - CE bit properly detected as residential
-
-3. **Card Replacement Scenario:**
-   
-   - **Environment**: Live STB
-   - **Test Flow**:
-     
-     1. Start with residential card (Auto Standby enabled)
-     2. Remove card during operation
-     3. Insert commercial card
-     4. Verify Auto Standby disabled without reboot
-     5. Reverse: commercial → residential
-     6. Verify Auto Standby enabled
-   
-   - **Success Criteria**:
-     
-     - Dynamic mode switching works
-     - No system reboot required
-     - No service interruption
-     - Proper CE bit change detection
-
-4. **Mixed Fleet Deployment:**
-   
-   - **Environment**: Multiple STBs with mixed cards
-   - **Test Flow**:
-     
-     1. Deploy 10 STBs: 5 commercial, 5 residential
-     2. Monitor for 7 days
-     3. Verify commercial STBs never enter standby
-     4. Verify residential STBs enter standby correctly
-     5. Check power consumption differences
-   
-   - **Success Criteria**:
-     
-     - Each STB behaves according to card type
-     - No false mode detection
-     - Power savings for residential
-     - 24/7 operation for commercial
-
-5. **Error and Edge Cases:**
-   
-   - **Scenarios**:
-     
-     - Boot without card
-     - Card with corrupted CE bit
-     - Card removed during CE bit read
-     - Multiple rapid card insertions/removals
-     - Card that doesn't support CE bit
-   
-   - **Expected Behavior**:
-     
-     - All errors default to residential mode
-     - System remains stable
-     - No crashes or hangs
-     - Proper error logging
-
-**Performance Validation:**
-
-- Boot time impact: < 100ms additional delay
-- CE bit read time: < 50ms
-- Reinitialization time: < 200ms
-- Memory overhead: < 1KB
-- No impact on video playback or user experience
-
-**Regression Testing:**
-
-- Verify all existing Auto Standby features work with new code
-- Test backward compatibility (feature flag disabled)
-- Verify no impact when min_stb_run_time_CE = 0
-- Test with old card types (no CE bit support)
-
-**Field Testing:**
-
-- Beta deployment to 100 STBs (mixed commercial/residential)
-- Monitor for 30 days
-- Collect logs and telemetry
-- Validate power consumption differences
-- Gather user feedback
-
-**Acceptance Criteria:**
-
-- 100% correct mode detection based on CE bit
-- Zero regressions in existing Auto Standby functionality
-- No increase in boot time > 100ms
-- No memory leaks or resource issues
-- Successful field trial with zero critical issues
-
-Security Considerations
-=======================
-
-Input Validation
+Threads Involved
 ----------------
 
-**Public API Validation:**
+**Main Thread:**
 
-- ``AUTOSTANDBY_HandleCAEvents()``: No input parameters, safe
-- ``ENGAPIAutoStandbyInit()``: No input parameters, safe
+- ``NotifyCEScheduleRebootEvent()`` is called from Auto Standby module in main thread context
+- MH_NOTIFICATION_SERVICES processes notifications asynchronously but API call returns immediately
+- TMS message delivery and client event callbacks occur in Qt event loop thread
 
-**Internal Function Safety:**
+**Thread Safety:**
 
-- ``ReadCEBitValue()``: Called only by internal functions with validated parameters
-- ``CheckCEBitAndSetAutoStandbyMode()``: No external input, safe
+- ``MHNotificationServices_NotifyASync()`` is thread-safe and handles cross-thread message delivery
+- JSON message formatting uses stack-allocated buffers (no shared state)
+- Client event listener callback must be thread-safe if called from multiple threads
 
-**CE Bit Value Validation:**
-
-- CE bit value constrained to 0 or 1 by hardware
-- Invalid values treated as 0 (residential) for safety
-- No buffer overflow risk as UBYTE type used
-
-Memory Safety
--------------
-
-**Pointer Safety:**
-
-- All output parameters initialized before use
-- No dynamic memory allocation in CE bit handling
-- Stack-based variables only
-- No memory leaks possible
-
-**Buffer Safety:**
-
-- CE bit value is single byte (UBYTE)
-- No array operations
-- No string operations
-- No buffer overflow risks
-
-**Static Variable Safety:**
-
-- ``cached_ce_bit`` used for change detection
-- Initialized to invalid value (0xFF) on first use
-- Single-threaded access (no race conditions)
-- No concurrent access issues in AppEngine context
-
-Access Control
+Memory Details
 --------------
 
-**API Access:**
+**Memory Allocation:**
 
-- ``AUTOSTANDBY_HandleCAEvents()`` is public but:
-  
-  - Only called by trusted Videoguard module
-  - Part of same middleware framework
-  - No external exposure
+- JSON message buffer: 256 bytes stack-allocated in ``NotifyCEScheduleRebootEvent()``
+- State string literals: stored in read-only data section (no heap allocation)
+- MH notification system manages internal message queue memory
 
-- CE bit reading requires:
-  
-  - Valid smart card inserted
-  - Card authenticated by CA system
-  - Videoguard access control applied
+**Memory Management:**
 
-**Privilege Considerations:**
+- No dynamic memory allocation in notification API
+- Stack-allocated buffers are automatically freed when function returns
+- No memory leaks possible as all data is stack-allocated or static
 
-- CE bit reading doesn't require elevated privileges
-- Standard CA API access sufficient
-- No security domain crossings
+----
 
-Data Integrity
---------------
+.. _story-ipdth-58735:
 
-**CE Bit Authenticity:**
+Story: IPDTH-58735 — ENGAPIPMMControlCEScheduleReboot API
+==========================================================
 
-- CE bit is part of secure smart card data
-- Protected by CA encryption and authentication
-- Cannot be tampered with by user
-- Managed by operator's CA system
+This story implements the ``ENGAPIPMMControlCEScheduleReboot`` API, a new Power Management Module (PMM) interface to handle "popup CTA" (Call To Action) interactions for scheduled reboots. The API provides a mechanism for the Qt presentation layer to communicate the user's response — either **reboot now** or **postpone** — back to the middleware PMM layer. The implementation follows the established AppEngine IPC/RPC pattern used by other cross-process PMM APIs.
 
-**Configuration Integrity:**
+Design
+------
 
-- Feature flag (FEATURE_AUTO_STANDBY_REBOOT) set at build time
-- min_stb_run_time_CE from secure configuration
-- No runtime modification by user possible
+**Scope:** New IPC/RPC API for Qt-to-middleware communication of schedule reboot user responses. Includes enum definition, client/server stubs, RPC function ID registration, and integration with PMM reboot handling logic.
 
-**State Integrity:**
-
-- Cached CE bit value is internal static
-- Not exposed through any API
-- Protected from external modification
-- Reinitialized on genuine card events only
-
-Potential Vulnerabilities
--------------------------
-
-**Analyzed Threats:**
-
-1. **Threat**: Malicious card spoofing CE bit to disable Auto Standby
-   
-   - **Mitigation**: CE bit protected by CA encryption
-   - **Risk**: Low - requires breaking CA encryption
-   - **Impact**: Unauthorized disable of power saving
-
-2. **Threat**: Race condition in CE bit change detection
-   
-   - **Mitigation**: Single-threaded AppEngine design
-   - **Risk**: Very Low - architecture prevents concurrency
-   - **Impact**: Potential for missed CE bit change
-
-3. **Threat**: Denial of service via rapid card insertions
-   
-   - **Mitigation**: Hardware-based card event debouncing
-   - **Risk**: Low - hardware limits event rate
-   - **Impact**: Temporary performance degradation
-
-4. **Threat**: Information disclosure via debug logs
-   
-   - **Mitigation**: Debug logs only in development builds
-   - **Risk**: Low - production builds don't expose logs
-   - **Impact**: CE bit value visible (not sensitive data)
-
-5. **Threat**: Default to residential mode could be exploited
-   
-   - **Analysis**: Failing to residential is intentional (power saving)
-   - **Risk**: None - this is the safe failure mode
-   - **Impact**: Commercial users may see Auto Standby when card fails
-
-**No Identified Critical Vulnerabilities:**
-
-- All analyzed threats are low risk
-- Existing CA security model provides protection
-- Safe failure modes prevent security issues
-- No new attack surface introduced
-
-Secure Coding Practices
-------------------------
-
-**Followed Practices:**
-
-1. **No Unsafe Functions**: No strcpy, sprintf, gets, etc.
-2. **Bounds Checking**: All array accesses validated (none present)
-3. **Integer Overflow**: No arithmetic on CE bit value
-4. **Error Handling**: All error conditions handled with safe defaults
-5. **Debug Logging**: No sensitive data in logs (CE bit is not sensitive)
-6. **Static Analysis**: Code passes static analysis checks
-
-**Code Review Checklist:**
-
-- ✓ No buffer overflows possible
-- ✓ No NULL pointer dereferences
-- ✓ No integer overflows
-- ✓ No memory leaks
-- ✓ No race conditions
-- ✓ Proper error handling
-- ✓ Safe failure modes
-- ✓ No security regressions
-
-Privacy Considerations
-----------------------
-
-**Data Privacy:**
-
-- CE bit indicates equipment type (commercial vs. residential)
-- This is not personally identifiable information
-- No privacy regulations violated
-- Operator already knows equipment type from provisioning
-
-**User Control:**
-
-- CE bit is set by operator, not user-modifiable
-- Appropriate for managed equipment (STBs)
-- User has no need to control this setting
-- Transparent to end user
-
-Compliance
-----------
-
-**Standards Compliance:**
-
-- Follows CWE (Common Weakness Enumeration) guidelines
-- Adheres to CERT C coding standards
-- Complies with MISRA C (where applicable)
-- Meets operator security requirements
-
-Dependencies
-============
-
-Build Dependencies
-------------------
-
-**Required Components:**
-
-- **AppEngine**: Core application engine framework
-  
-  - Auto Standby module
-  - Videoguard CA module
-  - Configuration management
-
-- **Videoguard CA Library**: Conditional access library
-  
-  - Card status APIs
-  - CE bit reading APIs
-  - Smart card interface
-
-- **Build Tools**:
-  
-  - C compiler: gcc 4.9+ or clang 3.5+
-  - Make build system
-  - Preprocessor for feature flags
-
-**Feature Flags:**
-
-- ``FEATURE_AUTO_STANDBY_REBOOT``: Must be defined to enable CE bit handling
-
-**Compiler Flags:**
-
-.. code-block:: bash
-
-   # Required for feature
-   -DFEATURE_AUTO_STANDBY_REBOOT
-   
-   # Optional for debugging
-   -DDEBUG_AUTO_STANDBY
-   -DDEBUG_VIDEOGUARD
-
-**Include Paths:**
-
-- ``engine/AppEngine/include/`` - Auto Standby headers
-- ``engine/AppEngine/include/videoguard/`` - CA headers
-- Platform-specific CA headers
-
-**Link Dependencies:**
-
-- libappengine.a - Application engine library
-- libvideoguard.a - Videoguard CA library
-- Platform-specific CA libraries
-
-Runtime Dependencies
---------------------
-
-**Hardware Requirements:**
-
-- **Smart Card**: Compatible conditional access card
-  
-  - Must support CA_PERSONAL_PROPERTY_IS_COMMERICAL bit
-  - Card reader interface functional
-  - Card properly inserted
-
-- **CA System**: Videoguard conditional access system
-  
-  - CA subsystem initialized
-  - Card authentication functional
-  - Secure element accessible
-
-**Software Requirements:**
-
-- **Operating System**: Linux-based STB OS
-  
-  - Card driver loaded
-  - CA daemon running
-  - Device nodes accessible
-
-- **CA Middleware**: Videoguard middleware initialized
-  
-  - Card detection working
-  - Event notifications enabled
-  - CE bit API available
-
-**Configuration Requirements:**
-
-- **min_stb_run_time_CE Configuration**:
-  
-  - Must be present in configuration file/NVM
-  - Value > 0 to enable CE bit checking
-  - Proper format and parsing
-
-- **Configuration File**:
-  
-  .. code-block:: ini
-  
-     # Auto Standby CE Configuration
-     [AutoStandby]
-     min_stb_run_time_CE=3600  # Enable CE bit checking
-     
-     # Other Auto Standby parameters
-     standby_timeout=600
-     ...
-
-**Service Dependencies:**
-
-- **Videoguard CA Service**: Must be started before Auto Standby
-  
-  - Initialization order: CA → Auto Standby
-  - CA ready state required
-  - Card events must be published
-
-- **Configuration Service**: Must provide min_stb_run_time_CE value
-  
-  - Read during Auto Standby init
-  - Cached for runtime use
-
-Initialization Order
---------------------
-
-**Boot Sequence:**
-
-1. **System Boot**
-2. **CA Subsystem Init**
-   
-   - Load card driver
-   - Initialize Videoguard
-   - Detect and authenticate card
-
-3. **AppEngine Init**
-   
-   - Load configuration (min_stb_run_time_CE)
-   - Check feature flags
-
-4. **Auto Standby Init** (ENGAPIAutoStandbyInit)
-   
-   - Check FEATURE_AUTO_STANDBY_REBOOT
-   - Check min_stb_run_time_CE > 0
-   - Call CheckCEBitAndSetAutoStandbyMode()
-   - Read CE bit from card
-   - Set Auto Standby mode
-   - Initialize state machine
-
-5. **Videoguard Boot Complete**
-   
-   - Call AUTOSTANDBY_HandleCAEvents()
-   - Verify CE bit (should match init value)
-
-**Dependency Graph:**
+**Component Architecture:**
 
 .. code-block:: text
 
-    System Boot
-        |
-        v
-    +-------------------+
-    | CA Subsystem      |
-    | (Card Driver,     |
-    |  Videoguard)      |
-    +--------+----------+
-             |
-             v
-    +-------------------+
-    | Configuration     |
-    | Service           |
-    +--------+----------+
-             |
-             v
-    +-------------------+
-    | Auto Standby Init |
-    | (with CE check)   |
-    +--------+----------+
-             |
-             v
-    +-------------------+
-    | Videoguard Boot   |
-    | Complete Event    |
-    +-------------------+
+    +----------------------+
+    |  Qt Presentation     |
+    |  Layer               |
+    |  (QT_PROCESS)        |
+    | - Reboot popup UI    |
+    | - User interaction   |
+    +----------+-----------+
+               |
+               | Call ENGAPIPMMControlCEScheduleReboot(action)
+               v
+    +----------------------+
+    | PMM Client Stub      |
+    | (pmmclient.c)        |
+    | - Marshal parameters |
+    | - Send IPC message   |
+    +----------+-----------+
+               |
+               | IPC message (FUNC_ID: PMM_CONTROL_CE_SCHEDULE_REBOOT)
+               v
+    +----------------------+
+    | appengrpc subsystem  |
+    | (Process boundary)   |
+    +----------+-----------+
+               |
+               | Route to MW_PROCESS
+               v
+    +----------------------+
+    | PMM Server Stub      |
+    | (pmmserver.c)        |
+    | - Unmarshal params   |
+    | - Call implementation|
+    +----------+-----------+
+               |
+               | ENGAPIPMMControlCEScheduleReboot(action)
+               v
+    +----------------------+
+    | PMM Implementation   |
+    | (pmm.c)              |
+    | - Handle REBOOT_NOW  |
+    | - Handle POSTPONE    |
+    +----------------------+
 
-Version Dependencies
---------------------
+**Data Flow - User Selects "Reboot Now":**
 
-**Component Versions:**
+.. code-block:: text
 
-- AppEngine: v2.0+
-- Videoguard CA: v3.5+
-- Smart Card: NDS/Synamedia cards with CE bit support
-- OS: Linux kernel 3.10+
+    User clicks "Reboot Now" in Qt popup
+            |
+            v
+    Qt layer calls ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW)
+            |
+            v
+    pmmclient.c marshals enum value and sends IPC message
+            |
+            v
+    appengrpc routes message from QT_PROCESS to MW_PROCESS
+            |
+            v
+    pmmserver.c receives IPC message and unmarshals enum value
+            |
+            v
+    pmmserver.c calls actual ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW)
+            |
+            v
+    pmm.c processes REBOOT_NOW command
+            |
+            v
+    Initiate immediate system reboot
+            |
+            v
+    Return STATUS_OK to client
 
-**API Compatibility:**
+**Data Flow - User Selects "Postpone":**
 
-- ENGAPIVideoguardGetCardStatus() - v1.0+
-- EVIDEOGUARDGetBit() - v2.0+ (CE bit support)
+.. code-block:: text
 
-**Backward Compatibility:**
+    User clicks "Postpone" in Qt popup
+            |
+            v
+    Qt layer calls ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE)
+            |
+            v
+    pmmclient.c marshals enum value and sends IPC message
+            |
+            v
+    pmmserver.c calls actual ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE)
+            |
+            v
+    pmm.c processes POSTPONE command
+            |
+            v
+    Defer reboot, restart postpone timer
+            |
+            v
+    Return STATUS_OK to client
 
-- Feature controlled by build flag (FEATURE_AUTO_STANDBY_REBOOT)
-- Runtime gated by min_stb_run_time_CE > 0
-- Old cards without CE bit: Default to residential mode
-- Old builds without feature: No CE bit checking
+**Enum Definition:**
 
-Optional Dependencies
----------------------
+.. code-block:: c
 
-**Debug/Development:**
+   typedef enum
+   {
+       CE_SCHEDULE_REBOOT_INVALID = 0,
+       CE_SCHEDULE_REBOOT_NOW = 1,
+       CE_SCHEDULE_REBOOT_POSTPONE = 2
+   } CE_SCHEDULE_REBOOT;
 
-- Debug logging framework (EPGE_DBG macros)
-- Test framework (for L1/L2 testing)
-- Mock framework (for unit tests)
+**API Signature:**
 
-**Telemetry (Optional):**
+.. code-block:: c
 
-- Telemetry service for CE bit statistics
-- Event logging for analytics
-- Power consumption monitoring
+   STATUS ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action);
 
-Platform Variations
--------------------
+Implementation
+--------------
 
-**Platform-Specific Considerations:**
+**Files Changed:**
 
-- **Astro-C Platform**: Primary target, full support
-- **Other Platforms**: Check FEATURE_AUTO_STANDBY_REBOOT availability
-- **Card Types**: Ensure CE bit support in deployment cards
+- ``engine/AppEngine/include/pmm.h`` — Added ``CE_SCHEDULE_REBOOT`` enum with three values (INVALID, NOW, POSTPONE). Added public API declaration for ``ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action)``. All changes wrapped in ``FEATURE_AUTO_STANDBY_REBOOT``.
 
-**Operator Variations:**
+- ``metadata/data_provider/pccompile/includes/appengine/pmm.h`` — Mirrored enum and API declaration for out-of-tree consumers (PC compile environment).
 
-- **Commercial Operators**: Enable feature, configure min_stb_run_time_CE > 0
-- **Residential Only**: Can disable feature or set min_stb_run_time_CE = 0
-- **Mixed Deployments**: Enable feature for automatic detection
+- ``engine/AppEngine/appengrpc/appengrpc.h`` — Added new RPC function ID ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT`` to the function ID enumeration.
 
-References
-==========
+- ``engine/AppEngine/appengrpc/client/pmmclient.c`` — Implemented IPC client stub following the pattern of ``ENGAPISystemGetCommercialIconInfo``. Stub creates IPC message with function ID, marshals the ``CE_SCHEDULE_REBOOT`` enum parameter, sends message to MW_PROCESS via ``appengrpc_send_message()``, waits for response, and returns STATUS value to caller.
 
-Design Documentation
---------------------
+- ``engine/AppEngine/appengrpc/server/pmmserver.c`` — Implemented IPC server stub that unmarshals the ``CE_SCHEDULE_REBOOT`` enum parameter from IPC message, calls the actual ``ENGAPIPMMControlCEScheduleReboot()`` implementation in ``pmm.c``, and returns STATUS result via IPC response message.
 
-- **Auto Standby Module Design**: Core Auto Standby functionality and state machine
-- **Videoguard CA Integration Design**: Conditional access system integration
-- **AppEngine Architecture**: Overall application engine design and component interactions
+- ``engine/AppEngine/appengrpc/server/pmmserver.h`` — Added server stub function declaration.
 
-API Documentation
------------------
+- ``engine/AppEngine/appengrpc/server/appengrpcserver.c`` — Registered ``pmmserver`` stub handler for ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT`` function ID in the RPC dispatch table.
 
-- **ENGAPIAutoStandbyInit()**: Auto Standby initialization API specification
-- **AUTOSTANDBY_HandleCAEvents()**: CA event handling API (new in this feature)
-- **ENGAPIVideoguardGetCardStatus()**: Videoguard card status query API
-- **EVIDEOGUARDGetBit()**: Videoguard bit reading API for CE bit access
+- ``engine/AppEngine/appengrpc/src.mk`` — Added ``pmmclient.c`` and ``pmmserver.c`` to build system for compilation and linking.
 
-Standards and Specifications
-----------------------------
+- ``engine/AppEngine/src/pmm.c`` — Implemented ``ENGAPIPMMControlCEScheduleReboot()`` function that validates ``reboot_action`` parameter, handles ``CE_SCHEDULE_REBOOT_NOW`` by calling ``HandleCEScheduleRebootNow()`` to initiate immediate reboot, handles ``CE_SCHEDULE_REBOOT_POSTPONE`` by calling ``HandleCEScheduleRebootPostpone()`` to defer reboot and restart postpone timer. Returns STATUS_OK on success, ERROR on invalid parameters.
 
-- **Videoguard CA Specification**: Conditional access system specification
-- **Smart Card Specification**: NDS/Synamedia smart card technical specification
-- **CA_PERSONAL_PROPERTY_IS_COMMERICAL**: CE bit definition in CA specification
-- **AppEngine Coding Standards**: Code style and best practices
+- ``evo_tools/L1Tests/tests/ENGAPIPMMControlCEScheduleReboot_L1.cpp`` — Added L1 unit tests (6+ test cases) covering IPC/RPC client stub, server stub, enum validation, reboot now action, postpone action, and error handling scenarios.
 
-Related Work
-------------
+Threads Involved
+----------------
 
-- **Power Management Design**: Overall STB power management architecture
-- **Configuration Management**: System configuration and NVM management
-- **Event System Design**: Inter-component event notification mechanism
+**Qt Process Thread:**
 
-Coding Guidelines
------------------
+- Qt UI thread calls ``ENGAPIPMMControlCEScheduleReboot()`` which invokes client stub in QT_PROCESS
+- Client stub blocks waiting for IPC response from MW_PROCESS
 
-- **CERT C Coding Standard**: Secure coding practices
-- **MISRA C Guidelines**: Safety-critical software development
-- **CWE (Common Weakness Enumeration)**: Common software weaknesses to avoid
-- **AppEngine Style Guide**: Project-specific coding conventions
+**Middleware Process Thread:**
 
-Pull Requests and Issues
+- appengrpc worker thread receives IPC message and dispatches to server stub
+- Server stub calls actual PMM implementation synchronously
+- PMM reboot handling occurs in middleware main thread context
+
+**Thread Safety:**
+
+- IPC/RPC mechanism handles cross-process synchronization automatically
+- Client stub is thread-safe (no shared state between calls)
+- Server stub dispatches to PMM which serializes operations in main thread
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- IPC message buffers: allocated by appengrpc subsystem (~128 bytes per message)
+- Client/server stub stack frames: ~64 bytes each
+- No persistent memory allocation for API call state
+
+**Memory Management:**
+
+- IPC message buffers automatically freed by appengrpc after transmission
+- Stack-allocated function parameters freed when call completes
+- No memory leaks as all allocations are managed by IPC infrastructure
+
+----
+
+.. _story-ipdth-58731:
+
+Story: IPDTH-58731 — CE Schedule Reboot Init Flow and Timer Implementation
+===========================================================================
+
+This story implements the CE schedule reboot initialization flow and timer mechanism for automatic periodic reboot of CE (Commercial Equipment) boxes. The feature enables reboot during a configured operating window after the box has run for a minimum time (``min_stb_run_time_CE``). A random delay within the window prevents all CE boxes from rebooting simultaneously. The implementation includes timer management, window duration handling, recording/reminder conflict detection, confirmation timeout, and postpone handling.
+
+Design
+------
+
+**Scope:** Complete CE schedule reboot lifecycle from initialization through timer expiry, conflict detection, user confirmation, and reboot execution. Includes integration with Auto Standby state machine, PMM reboot control, and TMS notification system.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +----------------------+
+    | Auto Standby Init    |
+    | - CE bit check       |
+    | - Config check       |
+    +----------+-----------+
+               |
+               v
+    +----------------------+
+    | PMMSetCESchedule     |
+    | RebootEnabled(TRUE)  |
+    +----------+-----------+
+               |
+               v
+    +----------------------+
+    | Register Timer       |
+    | (min_stb_run_time_CE)|
+    +----------+-----------+
+               |
+               | Timer expires
+               v
+    +----------------------+
+    | HandleCESchedule     |
+    | RebootCheck()        |
+    | - Check window       |
+    | - Random delay       |
+    +----------+-----------+
+               |
+               v
+    +----------------------+
+    | CheckAndNotifyCE     |
+    | ScheduleReboot()     |
+    | - Recording check    |
+    | - Reminder check     |
+    | - OTT app check      |
+    +----------+-----------+
+               |
+               v
+    +----------------------+
+    | NotifyCESchedule     |
+    | RebootEvent()        |
+    +----------+-----------+
+               |
+               v
+    +----------------------+
+    | Confirmation Timeout |
+    | or User Response     |
+    +----------+-----------+
+               |
+               v
+    +----------------------+
+    | Execute Reboot       |
+    | or Postpone          |
+    +----------------------+
+
+**Data Flow - Initialization:**
+
+.. code-block:: text
+
+    ENGAPIAutoStandbyInit()
+            |
+            v
+    CheckCEBitAndSetAutoStandbyMode()
+            |
+            +-- CE bit = 1 (Commercial) AND AutoStandby already disabled
+            |       |
+            |       v
+            |   PMMSetCEScheduleRebootEnabled(TRUE)
+            |       |
+            |       v
+            |   RegisterTimerForCEScheduleReboot(min_stb_run_time_CE)
+            |
+            +-- CE bit = 1 (Commercial) AND AutoStandby enabled
+            |       |
+            |       v
+            |   Set AUTO_STANDBY_DISABLED
+            |   PMMSetCEScheduleRebootEnabled(FALSE)
+            |
+            +-- CE bit = 0 (Residential)
+                    |
+                    v
+                PMMSetCEScheduleRebootEnabled(FALSE)
+                Normal Auto Standby flow continues
+
+**Data Flow - Timer Expiry and Window Check:**
+
+.. code-block:: text
+
+    CE Schedule Reboot Timer expires
+            |
+            v
+    CEScheduleRebootTimerCallback()
+            |
+            v
+    HandleCEScheduleRebootCheck()
+            |
+            v
+    Check if current time is within reboot window
+            |
+            +-- NOT in window
+            |       |
+            |       v
+            |   Calculate time until window opens
+            |   RegisterTimerForCERebootWindowDuration(wait_time)
+            |       |
+            |       v
+            |   CERebootWindowTimerCallback()
+            |       |
+            |       v
+            |   HandleCEScheduleRebootCheck() [retry]
+            |
+            +-- IN window
+                    |
+                    v
+                Calculate random delay via CalculateAutoStandbyRebootTime()
+                    |
+                    v
+                Check if random delay fits within remaining window
+                    |
+                    +-- Fits: RegisterTimerForCERebootRandomDelay(delay)
+                    |
+                    +-- Exceeds: Reboot immediately (no postpone option)
+
+**Data Flow - Conflict Detection and Notification:**
+
+.. code-block:: text
+
+    CERandomDelayTimerCallback() expires
+            |
+            v
+    CheckAndNotifyCEScheduleReboot()
+            |
+            v
+    Check for recording conflicts via CheckForCERecordingConflict()
+            |
+            +-- Recording pending within 5 minutes
+            |       |
+            |       v
+            |   Postpone reboot, restart timer
+            |
+            +-- No recording conflict
+                    |
+                    v
+                Check for reminder conflicts via CheckForCEReminderConflict()
+                    |
+                    +-- Reminder imminent within 5 minutes
+                    |       |
+                    |       v
+                    |   Postpone reboot, restart timer
+                    |
+                    +-- No reminder conflict
+                            |
+                            v
+                        Check for OTT app active via CheckForOTTAppActive()
+                            |
+                            +-- OTT app active
+                            |       |
+                            |       v
+                            |   Postpone reboot, restart timer
+                            |
+                            +-- No OTT app
+                                    |
+                                    v
+                                NotifyCEScheduleRebootEvent(AWAITING_CONFIRMATION)
+                                    |
+                                    v
+                                RegisterTimerForCERebootConfirmationTimeout()
+                                    |
+                                    v
+                                Wait for user response or timeout
+
+**Data Flow - User Response:**
+
+.. code-block:: text
+
+    User clicks "Reboot Now" or "Postpone" in Qt popup
+            |
+            v
+    ENGAPIPMMControlCEScheduleReboot(action)
+            |
+            +-- CE_SCHEDULE_REBOOT_NOW
+            |       |
+            |       v
+            |   HandleCEScheduleRebootNow()
+            |   Cancel confirmation timeout timer
+            |   NotifyCEScheduleRebootEvent(CONFIRMED)
+            |   Execute system reboot
+            |
+            +-- CE_SCHEDULE_REBOOT_POSTPONE
+                    |
+                    v
+                HandleCEScheduleRebootPostpone()
+                Cancel confirmation timeout timer
+                NotifyCEScheduleRebootEvent(POSTPONED)
+                Restart timer for next reboot window
+
+**Timer Management:**
+
+The implementation uses multiple timers:
+
+1. **CE Schedule Reboot Timer**: Fires after ``min_stb_run_time_CE`` seconds from boot
+2. **Window Duration Timer**: Fires when reboot window opens (if initial check is outside window)
+3. **Random Delay Timer**: Fires after random delay within window to spread reboots
+4. **Confirmation Timeout Timer**: Fires if user doesn't respond to reboot popup (default: 2 minutes)
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``engine/AppEngine/src/autostandby.c`` — Modified ``ENGAPIAutoStandbyInit()`` to integrate CE schedule reboot initialization logic. Added logic to call ``PMMSetCEScheduleRebootEnabled(TRUE)`` when CE bit = 1 and Auto Standby is already disabled. Added conditional to call ``PMMSetCEScheduleRebootEnabled(FALSE)`` when CE bit = 0 or when CE bit = 1 but Auto Standby is enabled. Integration point for ``RegisterTimerForCEScheduleReboot()`` call to PMM module.
+
+- ``engine/AppEngine/src/pmm.c`` — Implemented comprehensive CE schedule reboot timer and state machine logic. Added ``PMMSetCEScheduleRebootEnabled()`` function to enable/disable CE schedule reboot feature. Implemented ``RegisterTimerForCEScheduleReboot()`` to start initial timer for ``min_stb_run_time_CE`` seconds. Implemented ``CEScheduleRebootTimerCallback()`` that calls ``HandleCEScheduleRebootCheck()`` on timer expiry. Implemented ``HandleCEScheduleRebootCheck()`` to check if current time is within configured reboot window, calculate time until window opens if outside window, call ``RegisterTimerForCERebootWindowDuration()`` to wait for window, or proceed with random delay calculation if inside window. Implemented ``RegisterTimerForCERebootWindowDuration()`` to register timer for remaining time until window opens. Implemented ``CERebootWindowTimerCallback()`` that re-invokes ``HandleCEScheduleRebootCheck()`` when window opens. Implemented random delay calculation via ``CalculateAutoStandbyRebootTime()`` integration. Implemented ``AutoStandby_IsRandomTimeWithinOperatingPeriod()`` to validate random delay fits within remaining window. Implemented ``RegisterTimerForCERebootRandomDelay()`` to start timer for random delay duration. Implemented ``CERandomDelayTimerCallback()`` that calls ``CheckAndNotifyCEScheduleReboot()`` after random delay expires. Implemented ``CheckAndNotifyCEScheduleReboot()`` with conflict detection logic calling ``CheckForCERecordingConflict()``, ``CheckForCEReminderConflict()``, and ``CheckForOTTAppActive()``. Each conflict postpones reboot and restarts timer. If no conflicts, calls ``NotifyCEScheduleRebootEvent(AWAITING_CONFIRMATION)`` and starts confirmation timeout timer. Implemented ``RegisterTimerForCERebootConfirmationTimeout()`` to start 2-minute timeout timer. Implemented ``CERebootConfirmationTimeoutCallback()`` that executes reboot if user doesn't respond. Implemented ``HandleCEScheduleRebootNow()`` to handle immediate reboot request from user (cancels timeout timer, sends CONFIRMED notification, executes reboot). Implemented ``HandleCEScheduleRebootPostpone()`` to handle postpone request (cancels timeout timer, sends POSTPONED notification, restarts timer for next window). All timer callbacks and handlers wrapped in ``FEATURE_AUTO_STANDBY_REBOOT``.
+
+- ``engine/AppEngine/src/pmm.c`` (conflict detection helpers) — Implemented ``CheckForCERecordingConflict()`` to query EPG/PVR subsystem for pending recordings within next 5 minutes. Returns TRUE if recording conflict detected. Implemented ``CheckForCEReminderConflict()`` to query reminder subsystem for imminent reminders within next 5 minutes. Returns TRUE if reminder conflict detected. Implemented ``CheckForOTTAppActive()`` to check if OTT application is currently active. Returns TRUE if OTT app is running.
+
+- ``evo_tools/L1Tests/tests/appengAutoStandby_L1.cpp`` — Added comprehensive L1 unit tests (10+ test cases) for CE schedule reboot covering: Timer initialization with various configurations (CE bit set/not set, min_stb_run_time_CE configured/not configured, Auto Standby enabled/disabled combinations). Window duration handling (inside window, outside window, timer registration for window start). Random delay calculation and validation (fits within window, exceeds window). Recording conflict detection (recording pending within 5 minutes, no recording conflict). Reminder conflict detection (reminder imminent within 5 minutes, no reminder conflict). OTT app detection (app active, app inactive). Confirmation timeout expiry (user no response, automatic reboot). Postpone handling (restart timer, continue normal flow). Mock integration using ``EvoPlatform_Mock.h`` for timer functions and ``notification_interface.h`` for notification calls.
+
+- ``evo_tools/L1Tests/mocks/EvoPlatform_Mock.h`` — Added mock timer functions for L1 testing: ``Mock_RegisterTimer()``, ``Mock_CancelTimer()``, ``Mock_GetCurrentTime()``, ``Mock_IsTimeWithinWindow()``. Added timer callback invocation helpers for simulating timer expiry in tests.
+
+- ``evo_tools/L1Tests/mocks/notification_interface.h`` — Added mock notification functions for L1 testing: ``Mock_MHNotificationServices_NotifyASync()``. Added verification helpers for checking notification calls and parameters in tests.
+
+Threads Involved
+----------------
+
+**Main Thread:**
+
+- All CE schedule reboot initialization occurs in main AppEngine thread during ``ENGAPIAutoStandbyInit()``
+- Timer registration and cancellation execute in main thread context
+- PMM state machine operations are serialized through main thread
+
+**Timer Callback Thread:**
+
+- Timer callbacks (``CEScheduleRebootTimerCallback``, ``CERebootWindowTimerCallback``, ``CERandomDelayTimerCallback``, ``CERebootConfirmationTimeoutCallback``) may execute in platform timer thread
+- Callbacks post messages to main thread event queue for actual processing
+- Conflict detection functions (recording, reminder, OTT checks) called from main thread after message dispatch
+
+**Thread Safety:**
+
+- All timer state variables protected by main thread serialization
+- Timer callback functions do not directly modify shared state, only post messages
+- PMM state machine transitions occur only in main thread context
+- No concurrent access to CE schedule reboot state possible
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- CE schedule reboot enabled flag: 1 byte static variable in PMM
+- Timer handle storage: 4-8 bytes per active timer (4 timers maximum)
+- Timer callback data structures: ~40 bytes per timer
+- Conflict detection result buffers: stack-allocated, ~256 bytes per check
+- Total static memory overhead: ~500 bytes
+
+**Memory Management:**
+
+- Timer handles stored in static variables (no dynamic allocation)
+- Timer callback data allocated by platform timer subsystem, freed on timer cancellation
+- Conflict detection buffers are stack-allocated, automatically freed on function return
+- No memory leaks as timer cleanup properly cancels and frees all timer resources
+- Timer cancellation on ``ENGAPIAutoStandbyTerminate()`` ensures no dangling timers
+
+----
+
+.. _L1 Test Coverage Summary:
+
+L1 Test Coverage Summary
 -------------------------
 
-- **PR #1509**: https://github.com/synamedia-evo-sw/evo_middleware/pull/1509
-  
-  - Implementation of Auto Standby CE box support
-  - Files modified: autostandby.c, autostandby.h, videoguard.c
-  - Code review and approval status
+.. list-table::
+   :header-rows: 1
+   :widths: 15 20 8 25 32
 
-- **JIRA IPDTH-58667**: https://jira.synamedia.com/browse/IPDTH-58667
-  
-  - Feature request and requirements
-  - Acceptance criteria
-  - Test plan and results
+   * - Story
+     - Test Suite
+     - Test Count
+     - Test Names
+     - Coverage Areas
+   * - IPDTH-58667 (Main)
+     - test_appengAutoStandby (CE Bit)
+     - 8+
+     - CEBitReadTest, CEBitCommercialModeTest, CEBitResidentialModeTest, 
+       BootupInitTest, RuntimeChangeTest, ErrorHandlingTest, ConfigCheckTest, 
+       ChangeDetectionOptimizationTest
+     - CE bit reading, Auto Standby mode setting, boot-up initialization, 
+       runtime CE bit change detection, error handling, configuration checks
+   * - IPDTH-58734
+     - test_appengAutoStandby (Schedule Reboot Notification)
+     - 12
+     - ValidStateNotificationTest, JSONFormatValidationTest, 
+       MHServiceIntegrationTest, ReturnValueTest, InvalidStateTest, 
+       BoundaryConditionTest, EnumRangeTest, JSONFormattingFailureTest, 
+       MHServiceUnavailableTest, NullPointerTest, TMSTargetIDTest, 
+       EndToEndFlowTest
+     - **Basic Functionality (4 tests):** Valid state notification with 
+       AWAITING_CONFIRMATION, JSON message format validation, MH notification 
+       service integration, return value verification.
+       **Parameter Validation (3 tests):** Invalid state values, boundary 
+       conditions, state enum range validation.
+       **Error Handling (3 tests):** JSON formatting failures, MH service 
+       unavailable, null pointer scenarios.
+       **Integration Tests (2 tests):** TMS target ID verification (0x0026), 
+       end-to-end flow validation.
+   * - IPDTH-58735
+     - test_ENGAPIPMMControlCEScheduleReboot
+     - 6+
+     - ClientStubTest, ServerStubTest, EnumValidationTest, RebootNowActionTest, 
+       PostponeActionTest, ErrorHandlingTest
+     - IPC/RPC client stub, server stub, enum validation, reboot now action, 
+       postpone action, error handling
+   * - IPDTH-58731
+     - test_appengAutoStandby (CE Schedule Reboot)
+     - 10+
+     - TimerInitTest, WindowDurationTest, RandomDelayTest, 
+       RecordingConflictTest, ReminderConflictTest, OTTAppDetectionTest, 
+       ConfirmationTimeoutTest, PostponeHandlingTest, MockIntegrationTest, 
+       NoConflictFlowTest
+     - Timer initialization, window duration handling, random delay calculation, 
+       recording conflict detection, reminder conflict detection, confirmation 
+       timeout, postpone handling, OTT app detection, mock integration
+       (EvoPlatform_Mock.h, notification_interface.h)
 
-Testing Documentation
----------------------
+----
 
-- **L1 Unit Test Plan**: Auto Standby unit test specifications
-- **L2 Component Test Plan**: CA integration test scenarios
-- **L3 System Test Plan**: End-to-end integration test cases
-- **Test Results**: Test execution results and coverage reports
+L3 Integration Test Coverage Summary
+-------------------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Story
+     - Integration Test Scenarios
+   * - IPDTH-58667 (Main)
+     - **End-to-End Scenarios:**
+       1. Boot-up CE bit detection and Auto Standby mode setting
+       2. Runtime smart card replacement with CE bit change
+       3. Commercial to Residential mode transition
+       4. Residential to Commercial mode transition
+       5. Error recovery and fallback to residential mode
+       6. Feature flag and configuration gating verification
+   * - IPDTH-58734
+     - **Reboot Confirmation Workflow:**
+       1. Schedule reboot event triggers notification
+       2. Client application receives JSON message
+       3. User confirms reboot (immediate execution)
+       4. User postpones reboot (deferred to next window)
+       5. Timeout scenario (automatic reboot)
+       6. TMS message routing and delivery
+       7. Client event listener dispatch and callback
+   * - IPDTH-58735
+     - **IPC/RPC Integration:**
+       1. Qt process calls ENGAPIPMMControlCEScheduleReboot(REBOOT_NOW)
+       2. IPC message crosses process boundary to middleware
+       3. Server stub receives and dispatches to implementation
+       4. Middleware processes reboot now command
+       5. Qt process calls ENGAPIPMMControlCEScheduleReboot(POSTPONE)
+       6. Middleware processes postpone command
+       7. Error handling across process boundary
+   * - IPDTH-58731
+     - **Periodic Reboot Flow:**
+       1. CE box boots, min_stb_run_time_CE configured
+       2. Timer expires, reboot window check
+       3. Random delay calculation within window
+       4. Recording conflict detection and wait
+       5. Reminder conflict detection and wait
+       6. OTT app active detection and postpone
+       7. Confirmation notification sent
+       8. User response handling (now/postpone/timeout)
+       9. Smart card removal/re-insertion restart timer
+
+----
+
+L4 Validation Use Cases
+------------------------
+
+This section consolidates all L4 validation test cases across all stories in IPDTH-58667 EPIC.
+
+.. list-table:: L4 Validation Test Cases
+   :header-rows: 1
+   :widths: 15 10 20 25 30
+
+   * - Story
+     - Test ID
+     - Pre-Condition
+     - Scenario
+     - Expected Result
+   * - IPDTH-58667 (Main)
+     - L4-CE-001
+     - CE bit = 0 (Residential)
+     - Boot the box with residential smart card
+     - Auto Standby enabled, normal standby mode active
+   * - IPDTH-58667 (Main)
+     - L4-CE-002
+     - CE bit = 1 (Commercial)
+     - Boot the box with commercial smart card
+     - Auto Standby disabled, box remains operational 24/7
+   * - IPDTH-58667 (Main)
+     - L4-CE-003
+     - Box running with residential card
+     - Replace smart card with commercial card at runtime
+     - Auto Standby disabled automatically, CE bit change detected
+   * - IPDTH-58667 (Main)
+     - L4-CE-004
+     - Box running with commercial card
+     - Replace smart card with residential card at runtime
+     - Auto Standby enabled automatically, CE bit change detected
+   * - IPDTH-58667 (Main)
+     - L4-CE-005
+     - Feature flag disabled or min_stb_run_time_CE = 0
+     - Boot the box
+     - Feature not active, default behavior maintained
+   * - IPDTH-58734
+     - L4-SR-001
+     - CE bit = 1, min_stb_run_time_CE > 0, in reboot window
+     - Schedule reboot event triggered
+     - Notification sent to client with AWAITING_CONFIRMATION state, 
+       JSON message with scheduleReboot property delivered via TMS 0x0026
+   * - IPDTH-58734
+     - L4-SR-002
+     - Schedule reboot notification displayed
+     - User clicks "Reboot Now"
+     - Box reboots immediately after saving last tuned channel
+   * - IPDTH-58734
+     - L4-SR-003
+     - Schedule reboot notification displayed
+     - User clicks "Postpone"
+     - Reboot postponed to next min_stb_run_time_CE interval
+   * - IPDTH-58734
+     - L4-SR-004
+     - Schedule reboot notification displayed
+     - No user response within timeout period
+     - Box reboots automatically after confirmation timeout expires
+   * - IPDTH-58735
+     - L4-API-001
+     - Qt process running, middleware process running
+     - Qt calls ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW)
+     - IPC message sent successfully, server stub receives and processes, 
+       reboot initiated
+   * - IPDTH-58735
+     - L4-API-002
+     - Qt process running, middleware process running
+     - Qt calls ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE)
+     - IPC message sent successfully, server stub receives and processes, 
+       reboot postponed
+   * - IPDTH-58735
+     - L4-API-003
+     - Invalid enum value passed to API
+     - Qt calls ENGAPIPMMControlCEScheduleReboot(invalid_value)
+     - API returns error, no action taken
+   * - IPDTH-58731
+     - L4-SCHED-001
+     - CE bit not set (residential)
+     - Boot the box
+     - Box enters existing autostandby reboot flow
+   * - IPDTH-58731
+     - L4-SCHED-002
+     - CE bit set, min_stb_run_time_CE configured
+     - Boot the box; after minimum run time, box is within reboot window
+     - Random delay calculated, notification sent, reboot on user confirmation
+   * - IPDTH-58731
+     - L4-SCHED-003
+     - CE bit set, in reboot window, recording active
+     - Reboot timer expires during recording
+     - Reboot postponed until recording completes plus 60s buffer
+   * - IPDTH-58731
+     - L4-SCHED-004
+     - CE bit set, in reboot window, reminder imminent
+     - Reboot timer expires with reminder scheduled soon
+     - Reboot postponed until after reminder time plus 60s buffer
+   * - IPDTH-58731
+     - L4-SCHED-005
+     - CE bit set, in reboot window, OTT app active
+     - Reboot timer expires while OTT app is active
+     - Reboot postponed to next min_stb_run_time_CE interval
+   * - IPDTH-58731
+     - L4-SCHED-006
+     - CE bit set, after minimum run time
+     - Reboot window period elapsed
+     - Reboot deferred to next window period, timer restarted
+   * - IPDTH-58731
+     - L4-SCHED-007
+     - CE bit set, box operational
+     - Smart card removed and re-inserted during operation
+     - Minimum run time timer restarted from zero
+
+----
 
 Operator Documentation
 ----------------------
@@ -2475,12 +1191,74 @@ External References
 - **Conditional Access Systems**: CA system architecture and operation
 - **Set-Top Box Power Management**: Industry best practices for STB power saving
 
-Version History
----------------
+----
 
-- **v1.0** (2026-02-20): Initial design document
-- **v1.2** (2026-02-20): Updated with parameter validation optimization
-- **v2.0** (2026-02-24): Comprehensive update with all use cases, full API specs, complete design details
+.. _Change History:
+
+Change History
+==============
+
+.. list-table::
+   :header-rows: 1
+   :widths: 10 15 75
+
+   * - Version
+     - Date
+     - Changes
+   * - **6.0**
+     - 2026-03-23
+     - **Major restructuring to story-based format following IPDTH-58666 template** — 
+       Restructured entire document from use-case-based to story-based organization. 
+       Replaced "Use Cases" and "Use Case Details" sections with four dedicated story 
+       sections: Story IPDTH-58667 (CE Box Auto Standby Support), Story IPDTH-58734 
+       (Schedule Reboot Confirmation Notification Interface), Story IPDTH-58735 
+       (ENGAPIPMMControlCEScheduleReboot API), and Story IPDTH-58731 (CE Schedule Reboot 
+       Init Flow and Timer Implementation). Each story section now includes standardized 
+       subsections: Design (with scope, component architecture, data flows, and key design 
+       decisions), Implementation (files changed with detailed descriptions), Threads 
+       Involved (main thread and thread safety), and Memory Details (allocation and 
+       management). Updated Index to reference story sections with anchors. Added Test 
+       Names column to L1 Test Coverage Summary table with specific test case names for 
+       all 36+ tests across 4 stories. Removed obsolete top-level sections: "Use Case 
+       Details", "Common Design Elements", "Implementation Details", and "Testing 
+       Documentation" wrapper. Test coverage sections (L1, L3, L4) now appear at document 
+       end after all story sections. Status updated to "Implementation Complete (Restructured)". 
+       Document version updated from 5.0 to 6.0.
+   * - **5.0**
+     - 2026-03-23
+     - **Document restructuring and test coverage consolidation** — Added proper 
+       Index with numbered bullet list and section anchors for navigation. Added 
+       Stories table with all related PRs and tickets (IPDTH-58734 PR number marked 
+       as TBD pending verification). Consolidated multiple Version History sections 
+       into single Change History table. Added comprehensive L1 Test Coverage Summary 
+       table with test counts and coverage areas for all 4 stories. Added L3 Integration 
+       Test Coverage Summary table with integration scenarios. Added consolidated L4 
+       Validation Use Cases table with Story column (20 test cases total: 5 for main 
+       story, 4 for IPDTH-58734, 3 for IPDTH-58735, 7 for IPDTH-58731). Removed 
+       duplicate "Common Design Elements" header. Document version updated from 4.0 to 5.0.
+   * - **4.0**
+     - 2026-03-05
+     - Added IPDTH-58731 — CE schedule reboot init flow and timer implementation in 
+       ``autostandby.c`` and ``pmm.c``; added random window delay via 
+       ``HandleCEScheduleRebootCheck()`` / ``RegisterTimerForCERebootWindowDuration()``; 
+       added reminder conflict check via ``CheckForCEReminderConflict()``; updated L1 
+       test mocks and L4 test scenarios table.
+   * - **2.1**
+     - 2026-02-25
+     - Appended IPDTH-58735 — ``ENGAPIPMMControlCEScheduleReboot`` API documentation 
+       including ``CE_SCHEDULE_REBOOT`` enum, IPC/RPC architecture, component flow, 
+       data flow, and testing strategy.
+   * - **2.0**
+     - 2026-02-24
+     - Comprehensive update with all use cases, full API specs, complete design details.
+   * - **1.2**
+     - 2026-02-20
+     - Updated with parameter validation optimization.
+   * - **1.0**
+     - 2026-02-20
+     - Initial design document.
+
+----
 
 Document Metadata
 -----------------
@@ -2534,877 +1312,3 @@ Contact Information
 **Documentation Updates**: Code Designer Agent
 
 ---
-
-*This document provides comprehensive design specifications for the Auto Standby CE Box Support feature. All sections should be reviewed and approved before implementation proceeds to production deployment.*
-
-========================================================================
-Schedule Reboot Status API (IPDTH-58735)
-========================================================================
-
-:JIRA ID: IPDTH-58735
-:Added: 2026-02-25
-:Status: Completed
-
-Overview
-========
-
-This section documents the ``ENGAPIPMMControlCEScheduleReboot`` API, a new interface
-added to the Power Management Module (PMM) to handle "popup CTA" (Call To Action)
-interactions for scheduled reboots. The API provides a mechanism for the Qt
-presentation layer to communicate the user's response — either **reboot now** or
-**postpone** — back to the middleware PMM layer.
-
-The implementation follows the established AppEngine IPC/RPC pattern used by other
-cross-process PMM APIs (e.g., ``ENGAPISystemGetCommercialIconInfo``). The call crosses
-the process boundary between the Qt rendering process (``QT_PROCESS``) and the
-middleware process (``MW_PROCESS``) via the ``appengrpc`` subsystem.
-
-**Key Design Points:**
-
-* New ``CE_SCHEDULE_REBOOT`` enum models the two possible user responses.
-* Client stub (``pmmclient.c``) lives in ``QT_PROCESS`` and marshals the call over IPC.
-* Server stub (``pmmserver.c``) lives in ``MW_PROCESS``, receives the IPC message,
-  and dispatches to the actual ``ENGAPIPMMControlCEScheduleReboot`` implementation.
-* The public header is mirrored in ``metadata/data_provider/pccompile/includes/appengine/pmm.h``
-  so that out-of-tree consumers can also compile against the new API.
-
-Use Cases
-=========
-
-Use Case 1: User Selects "Reboot Now" from Scheduled Reboot Popup
-------------------------------------------------------------------
-
-**Description:** When the scheduled-reboot notification popup is displayed, the
-user presses the "Reboot Now" CTA. Qt notifies the middleware so the reboot can
-be executed immediately.
-
-**User Story:** As a residential subscriber, I want to approve a pending scheduled
-reboot immediately from the on-screen notification so that my device is updated
-without delay.
-
-**Acceptance Criteria:**
-
-1. Qt layer calls ``ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW)``
-2. The IPC message is sent with function ID ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT``
-3. ``pmmserver.c`` receives the message and invokes the real implementation
-4. ``pmm.c`` processes the ``CE_SCHEDULE_REBOOT_NOW`` command and initiates the reboot
-5. Function returns ``STATUS_OK`` on success
-
-Use Case 2: User Selects "Postpone" from Scheduled Reboot Popup
-----------------------------------------------------------------
-
-**Description:** When the scheduled-reboot notification popup is displayed, the
-user dismisses it with "Postpone". Qt notifies the middleware so the reboot
-can be deferred.
-
-**User Story:** As a residential subscriber, I want to postpone a pending scheduled
-reboot so that I can continue watching without interruption.
-
-**Acceptance Criteria:**
-
-1. Qt layer calls ``ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE)``
-2. The IPC message is sent with function ID ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT``
-3. ``pmmserver.c`` receives the message and invokes the real implementation
-4. ``pmm.c`` processes the ``CE_SCHEDULE_REBOOT_POSTPONE`` command and defers the reboot
-5. Function returns ``STATUS_OK`` on success
-
-Use Case Details
-================
-
-Use Case 1 & 2: ENGAPIPMMControlCEScheduleReboot — Design
-----------------------------------------------------------
-
-Both use cases share a single API entry point; the ``CE_SCHEDULE_REBOOT``
-parameter distinguishes behaviour. The design is therefore documented together.
-
-Functional Requirements
-~~~~~~~~~~~~~~~~~~~~~~~
-
-1. **New Enum Type**: Define ``CE_SCHEDULE_REBOOT`` with three values:
-   ``CE_SCHEDULE_REBOOT_INVALID`` (0), ``CE_SCHEDULE_REBOOT_NOW`` (1), and ``CE_SCHEDULE_REBOOT_POSTPONE`` (2).
-2. **New Public API**: Expose ``ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action)``
-   in ``engine/AppEngine/include/pmm.h`` and its mirror in
-   ``metadata/data_provider/pccompile/includes/appengine/pmm.h``.
-3. **New RPC Function ID**: Register ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT``
-   in ``engine/AppEngine/appengrpc/appengrpc.h``.
-4. **IPC Client Stub**: Implement ``pmmclient.c`` in
-   ``engine/AppEngine/appengrpc/client/`` following the pattern of
-   ``ENGAPISystemGetCommercialIconInfo``.
-5. **IPC Server Stub**: Implement ``pmmserver.c`` and ``pmmserver.h`` in
-   ``engine/AppEngine/appengrpc/server/`` and register the stub in
-   ``appengrpcserver.c``.
-6. **Build Integration**: Add ``pmmclient.c`` and ``pmmserver.c`` to
-   ``engine/AppEngine/appengrpc/src.mk``.
-7. **Implementation Logic**: Provide the real business logic in
-   ``engine/AppEngine/code/pmm.c``.
-
-Architecture Overview
-~~~~~~~~~~~~~~~~~~~~~
-
-The API crosses a process boundary. The Qt UI process holds the client side; the
-middleware process holds the server side and the real implementation.
-
-.. code-block:: text
-
-    +-----------------------+          +--------------------------+
-    |     QT_PROCESS        |          |       MW_PROCESS         |
-    |                       |  IPC/RPC |                          |
-    |  Qt Presentation      |          |  AppEngine PMM Module    |
-    |  Layer                |          |                          |
-    |  (popup CTA handler)  |          |  pmm.c                   |
-    |          |            |          |  ENGAPIPMMControlCE      |
-    |          v            |          |  ScheduleReboot()        |
-    |  pmmclient.c          +--------->+  (real implementation)   |
-    |  ENGAPIPMMControlCE   | RPC msg  |          ^               |
-    |  ScheduleReboot()     |          |  pmmserver.c             |
-    |  (client stub)        |          |  _Stub()                 |
-    +-----------------------+          +--------------------------+
-
-API Specification
-~~~~~~~~~~~~~~~~~
-
-**New Enum:**
-
-.. code-block:: c
-
-    typedef enum _CE_SCHEDULE_REBOOT
-    {
-        CE_SCHEDULE_REBOOT_INVALID   = 0,  /* Invalid / unset */
-        CE_SCHEDULE_REBOOT_NOW,            /* Execute reboot immediately */
-        CE_SCHEDULE_REBOOT_POSTPONE        /* Defer the scheduled reboot */
-    } CE_SCHEDULE_REBOOT;
-
-**New Function Declaration:**
-
-.. c:function:: STATUS ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action)
-
-   Communicate the user's response to a scheduled reboot notification popup.
-
-   :param reboot_action: User's selection — ``CE_SCHEDULE_REBOOT_NOW`` to reboot
-                         immediately or ``CE_SCHEDULE_REBOOT_POSTPONE`` to defer.
-   :return: ``STATUS_OK`` on success, error status code on failure.
-
-   **Behaviour:**
-
-   - In ``QT_PROCESS``: the client stub in ``pmmclient.c`` marshals the enum value
-     into an IPC message and sends it using the appengrpc framework with function
-     ID ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT``.
-   - In ``MW_PROCESS``: the server stub in ``pmmserver.c`` receives the message,
-     unmarshals the enum value, and calls the real implementation in ``pmm.c``.
-   - ``pmm.c`` acts on the command: initiate reboot or schedule postponement.
-
-**New RPC Function ID:**
-
-.. code-block:: c
-
-    /* engine/AppEngine/appengrpc/appengrpc.h */
-    EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT
-
-**Server Stub Registration:**
-
-.. code-block:: c
-
-    /* engine/AppEngine/appengrpc/server/appengrpcserver.c */
-    { ENGAPIPMMControlCEScheduleReboot_Stub,
-      EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT }
-
-Component Flow Diagram
-~~~~~~~~~~~~~~~~~~~~~~
-
-.. code-block:: text
-
-    +---------------------------+
-    | Qt Popup CTA Handler      |
-    | (Reboot Now / Postpone)   |
-    +-------------+-------------+
-                  |
-                  | calls
-                  v
-    +---------------------------+
-    | pmmclient.c               |
-    | ENGAPIPMMSetSchedule      |
-    | RebootStatus()            |
-    | (QT_PROCESS client stub)  |
-    +-------------+-------------+
-                  |
-                  | appengrpc IPC message
-                  | EPGE_RPC_FUNC_ID_PMM_SET_
-                  | SCHEDULE_REBOOT_STATUS
-                  v
-    +---------------------------+
-    | appengrpc Transport Layer |
-    | (IPC / socket channel)    |
-    +-------------+-------------+
-                  |
-                  | dispatched to registered stub
-                  v
-    +---------------------------+
-    | pmmserver.c               |
-    | ENGAPIPMMSetSchedule      |
-    | RebootStatus_Stub()       |
-    | (MW_PROCESS server stub)  |
-    +-------------+-------------+
-                  |
-                  | unmarshals & calls real API
-                  v
-    +---------------------------+
-    | pmm.c                     |
-    | ENGAPIPMMSetSchedule      |
-    | RebootStatus()            |
-    | (actual implementation)   |
-    +-------------+-------------+
-                  |
-          +-------+-------+
-          |               |
-          v               v
-    CONTROL_REBOOT   CONTROL_POSTPONE
-    (Initiate        (Defer reboot
-     reboot)          scheduling)
-
-Data Flow Diagram
-~~~~~~~~~~~~~~~~~
-
-.. code-block:: text
-
-    QtCTAHandler -> pmmclient: ENGAPIPMMControlCEScheduleReboot(CONTROL_REBOOT
-                               or CONTROL_POSTPONE)
-    
-    pmmclient -> appengrpc: Send RPC message
-                            func_id=EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT
-                            payload=CE_SCHEDULE_REBOOT value
-    
-    appengrpc -> pmmserver: Dispatch to registered stub
-    
-    pmmserver -> pmm: ENGAPIPMMControlCEScheduleReboot(reboot_action)
-    
-    alt reboot_action == CE_SCHEDULE_REBOOT_NOW
-        pmm -> pmm: Initiate scheduled reboot sequence
-        Note: Triggers system reboot via PMM state machine
-    else reboot_action == CE_SCHEDULE_REBOOT_POSTPONE
-        pmm -> pmm: Defer scheduled reboot
-        Note: Updates PMM timer / schedule for next reboot window
-    end
-    
-    pmm --> pmmserver: STATUS_OK / error code
-    pmmserver --> appengrpc: RPC response with status
-    appengrpc --> pmmclient: Forward response
-    pmmclient --> QtCTAHandler: Return STATUS_OK / error code
-
-Design Details
-~~~~~~~~~~~~~~
-
-**New Header Files:**
-
-- ``engine/AppEngine/include/pmm.h`` — Public API and enum declaration
-- ``metadata/data_provider/pccompile/includes/appengine/pmm.h`` — Mirrored declaration
-  for out-of-tree compile-time consumers
-- ``engine/AppEngine/appengrpc/appengrpc.h`` — New RPC function ID constant
-- ``engine/AppEngine/appengrpc/server/inc/pmmserver.h`` — Server stub declaration
-
-**Implementation Files:**
-
-- ``engine/AppEngine/code/pmm.c`` — Real business logic
-- ``engine/AppEngine/appengrpc/client/pmmclient.c`` — IPC client stub
-- ``engine/AppEngine/appengrpc/server/pmmserver.c`` — IPC server stub
-- ``engine/AppEngine/appengrpc/server/appengrpcserver.c`` — Stub registration
-- ``engine/AppEngine/appengrpc/src.mk`` — Build rule additions
-
-**Key Data Structures:**
-
-.. code-block:: c
-
-    /* New enum — pmm.h */
-    typedef enum _CE_SCHEDULE_REBOOT
-    {
-        CE_SCHEDULE_REBOOT_INVALID = 0,
-        CE_SCHEDULE_REBOOT_NOW,
-        CE_SCHEDULE_REBOOT_POSTPONE
-    } CE_SCHEDULE_REBOOT;
-
-**IPC Pattern (mirrors ENGAPISystemGetCommercialIconInfo):**
-
-.. code-block:: c
-
-    /* pmmclient.c — QT_PROCESS side */
-    STATUS ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action)
-    {
-        /* Marshal reboot_action into RPC payload and send via appengrpc */
-        return AppEngRpcCall(EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT,
-                             &reboot_action, sizeof(reboot_action));
-    }
-
-    /* pmmserver.c — MW_PROCESS side */
-    void ENGAPIPMMControlCEScheduleReboot_Stub(void *payload, UINT32 length)
-    {
-        CE_SCHEDULE_REBOOT reboot_action;
-        /* Unmarshal payload */
-        memcpy(&reboot_action, payload, sizeof(reboot_action));
-        /* Call real implementation */
-        ENGAPIPMMControlCEScheduleReboot(reboot_action);
-    }
-
-**Dependencies:**
-
-- ``appengrpc`` IPC/RPC subsystem (existing infrastructure)
-- PMM module state machine (``pmm.c``)
-- ``STATUS`` and ``CE_SCHEDULE_REBOOT`` types
-
-File Structure Changes
-~~~~~~~~~~~~~~~~~~~~~~
-
-.. code-block:: text
-
-    engine/
-    └── AppEngine/
-        ├── include/
-        │   └── pmm.h                          [MODIFIED] Added enum + declaration
-        ├── code/
-        │   └── pmm.c                          [MODIFIED] Added implementation
-        └── appengrpc/
-            ├── appengrpc.h                    [MODIFIED] Added RPC func ID
-            ├── src.mk                         [MODIFIED] Added pmmclient.c, pmmserver.c
-            ├── client/
-            │   └── pmmclient.c                [NEW]      IPC client stub
-            └── server/
-                ├── inc/
-                │   └── pmmserver.h            [NEW]      Server stub header
-                ├── pmmserver.c                [NEW]      IPC server stub
-                └── appengrpcserver.c          [MODIFIED] Registered new stub
-
-    metadata/
-    └── data_provider/
-        └── pccompile/
-            └── includes/
-                └── appengine/
-                    └── pmm.h                  [MODIFIED] Mirrored enum + declaration
-
-Testing Strategy
-~~~~~~~~~~~~~~~~
-
-**L1 Unit Testing:**
-
-- Test ``ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW)``
-  triggers the correct reboot path in ``pmm.c``
-- Test ``ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE)``
-  triggers the correct postpone path in ``pmm.c``
-- Test invalid/out-of-range enum values are handled gracefully (error returned)
-- Mock appengrpc transport layer to isolate PMM logic
-
-**L2 Component Testing:**
-
-- Validate full IPC round-trip: client stub → appengrpc → server stub → pmm.c
-- Verify correct function ID ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT``
-  is used in the IPC message
-- Verify server stub registration in ``appengrpcserver.c`` is invoked correctly
-- Test both enum values end-to-end across process boundary
-
-**L3 Integration Testing:**
-
-- Simulate the Qt popup CTA interaction with a live middleware instance
-- Validate reboot sequence is initiated when ``CONTROL_REBOOT`` is sent
-- Validate reboot is deferred when ``CONTROL_POSTPONE`` is sent
-- Verify no regression in existing PMM functionality
-
-Security Considerations
-~~~~~~~~~~~~~~~~~~~~~~~
-
-**Input Validation:**
-
-- Server stub must validate the unmarshalled ``CE_SCHEDULE_REBOOT`` value
-  is within the defined enum range before passing it to ``pmm.c``
-- Out-of-range values should return an error without triggering any PMM action
-
-**IPC Trust Model:**
-
-- The IPC channel is internal to the middleware framework
-- Only ``QT_PROCESS`` is authorised to call this API; no external callers
-- The appengrpc framework's existing access-control model applies
-
-**Reboot Authority:**
-
-- Initiating a reboot (``CONTROL_REBOOT``) is a privileged operation; the
-  underlying PMM state machine must verify preconditions before proceeding
-- ``CONTROL_POSTPONE`` is low-risk and does not require additional checks
-
-**Memory Safety:**
-
-- Fixed-size enum payload — no buffer overflow risk in marshal/unmarshal path
-- No dynamic memory allocation in client or server stubs
-
-Version History Update
-~~~~~~~~~~~~~~~~~~~~~~
-
-- **v2.1** (2026-02-25): Appended IPDTH-58735 — ``ENGAPIPMMControlCEScheduleReboot``
-  API documentation including ``CE_SCHEDULE_REBOOT`` enum, IPC/RPC architecture,
-  component flow, data flow, and testing strategy.
-
----
-
-Story IPDTH-58731: Handle Periodic Reboot in Window Duration in Active Mode
-===========================================================================
-
-Overview
---------
-
-This story implements the CE schedule reboot initialization flow and timer
-mechanism. The feature enables automatic periodic reboot for CE (Commercial
-Equipment) boxes during a configured operating window, after the box has run
-for a minimum time (``min_stb_run_time_CE``). A random delay within the window
-prevents all CE boxes from rebooting simultaneously. All changes are under
-``FEATURE_AUTO_STANDBY_REBOOT``.
-
-Use Cases
----------
-
-Use Case 1: CE Box with AutoStandby Enabled
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** When ``min_stb_run_time_CE`` is configured, CE bit is set
-(commercial mode), and autostandby is currently enabled, disable autostandby
-and mark CE schedule reboot as disabled.
-
-**Acceptance Criteria:**
-
-1. ``f_auto_standby_control.auto_standby_mode`` set to ``AUTO_STANDBY_DISABLED``
-2. ``PMMSetCEScheduleRebootEnabled(FALSE)`` is called
-3. CE schedule reboot timer is NOT started
-
-Use Case 2: CE Box with AutoStandby Disabled
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** When ``min_stb_run_time_CE`` is configured, CE bit is set
-(commercial mode), and autostandby is already disabled, enable CE schedule
-reboot.
-
-**Acceptance Criteria:**
-
-1. ``PMMSetCEScheduleRebootEnabled(TRUE)`` is called
-2. CE schedule reboot timer starts for ``min_stb_run_time_CE`` seconds
-
-Use Case 3: Non-CE Box (CE bit not set)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** When ``min_stb_run_time_CE`` is configured but CE bit is not
-set (residential mode), disable CE schedule reboot and continue normal
-autostandby flow.
-
-**Acceptance Criteria:**
-
-1. ``PMMSetCEScheduleRebootEnabled(FALSE)`` is called
-2. Normal autostandby flow continues unmodified
-
-Use Case 4: min_stb_run_time_CE Not Configured
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** When ``min_stb_run_time_CE`` is not set (zero), the current
-autostandby flow continues and CE schedule reboot is disabled.
-
-**Acceptance Criteria:**
-
-1. ``PMMSetCEScheduleRebootEnabled(FALSE)`` is called
-2. Current autostandby mode is not modified
-
-Use Case 5: CE Schedule Reboot Timer Expiry – Not in Window
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** On expiry of the CE schedule reboot timer, the box is in
-``NORMAL_MODE`` but the current time is NOT within the configured reboot
-window.
-
-**Acceptance Criteria:**
-
-1. ``RegisterTimerForCERebootWindowDuration()`` is called to start a timer
-   for the remaining time until the window opens.
-2. On window start, ``CERebootWindowTimerCallback`` triggers
-   ``HandleCEScheduleRebootCheck()`` again.
-
-Use Case 6: CE Schedule Reboot Timer Expiry – In Window, Random Delay Fits
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** On expiry of the CE schedule reboot timer, the box is in
-``NORMAL_MODE`` and the current time IS within the reboot window. A random
-delay computed by ``CalculateAutoStandbyRebootTime()`` fits within the
-remaining window duration.
-
-**Acceptance Criteria:**
-
-1. ``CalculateAutoStandbyRebootTime()`` returns a ``total_wait_time`` value.
-2. ``AutoStandby_IsRandomTimeWithinOperatingPeriod(total_wait_time)`` returns
-   TRUE.
-3. ``CERandomDelayTimerCallback`` is started for ``total_wait_time`` seconds.
-4. On expiry of the random delay timer, ``CheckAndNotifyCEScheduleReboot()``
-   is invoked.
-
-Use Case 7: CE Schedule Reboot Timer Expiry – In Window, Random Delay Exceeds Window
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** On expiry of the CE schedule reboot timer, the box is in
-``NORMAL_MODE`` and within the reboot window, but the computed random delay
-extends beyond the window end.
-
-**Acceptance Criteria:**
-
-1. ``AutoStandby_IsRandomTimeWithinOperatingPeriod(total_wait_time)`` returns
-   FALSE.
-2. ``RegisterTimerForCERebootWindowDuration()`` defers reboot to the next
-   window period.
-
-Use Case 8: Check and Notify CE Schedule Reboot – No Conflicts
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** ``CheckAndNotifyCEScheduleReboot()`` is called with no
-active recordings, no imminent reminders, and no OTT app active.
-
-**Acceptance Criteria:**
-
-1. ``CheckForUserRecording()`` returns no conflict.
-2. ``CheckForCEReminderConflict()`` returns no conflict.
-3. ``NotifyCEScheduleRebootEvent(CE_SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION)``
-   is called.
-4. Confirmation timeout timer (``f_ce_reboot_confirm_timer_id``) is started for
-   ``reboot_confirmation_timeout`` seconds.
-
-Use Case 9: Check and Notify CE Schedule Reboot – Recording Pending
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** ``CheckAndNotifyCEScheduleReboot()`` finds an active
-recording scheduled to start within the reboot window.
-
-**Acceptance Criteria:**
-
-1. ``CheckForUserRecording()`` returns a conflict with ``time_to_start`` seconds
-   until the next recording.
-2. A wait timer is started for ``time_to_start + CE_REBOOT_WAIT_EXTRA_TIME_SECS``
-   (60 s; defined as ``#define CE_REBOOT_WAIT_EXTRA_TIME_SECS 60``).
-3. On expiry, ``CheckAndNotifyCEScheduleReboot()`` is retried.
-
-Use Case 10: Check and Notify CE Schedule Reboot – Reminder Imminent
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** ``CheckAndNotifyCEScheduleReboot()`` finds an imminent
-reminder within the ``reminder_alert_time`` window.
-
-**Acceptance Criteria:**
-
-1. ``CheckForCEReminderConflict()`` detects reminder conflict; returns
-   ``time_to_start`` seconds until the reminder.
-2. Both a recording conflict and a reminder conflict can occur simultaneously.
-   The wait timer is started for
-   ``max(recording_wait, reminder_wait) + CE_REBOOT_WAIT_EXTRA_TIME_SECS``
-   (60 s), where ``recording_wait`` is 0 if no recording conflict exists and
-   ``reminder_wait`` is 0 if no reminder conflict exists.
-3. On expiry, ``CheckAndNotifyCEScheduleReboot()`` is retried.
-
-Use Case 11: Check and Notify CE Schedule Reboot – OTT App Active
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** ``CheckAndNotifyCEScheduleReboot()`` detects that an OTT
-integrated app is currently active (``FEATURE_PRE_INTEGRATED_OTT_APPS``).
-
-**Acceptance Criteria:**
-
-1. Reboot notification is postponed.
-2. A wait timer is started for ``min_stb_run_time_CE`` seconds.
-3. On expiry, ``CheckAndNotifyCEScheduleReboot()`` is retried.
-
-Use Case 12: Application Confirms Reboot (CE_SCHEDULE_REBOOT_NOW)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** Within the reboot confirmation timeout, the application calls
-``ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW)`` to initiate
-reboot immediately.
-
-**Acceptance Criteria:**
-
-1. Confirmation timeout timer is cancelled.
-2. ``SaveLastTunedChannelAndReboot()`` is called.
-
-Use Case 13: Application Postpones Reboot (CE_SCHEDULE_REBOOT_POSTPONE)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** Within the reboot confirmation timeout, the application calls
-``ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE)`` to defer
-the reboot.
-
-**Acceptance Criteria:**
-
-1. Confirmation timeout timer is stopped.
-2. A new timer is started for ``min_stb_run_time_CE`` seconds.
-3. On expiry, ``NotifyCEScheduleRebootEvent(CE_SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION)``
-   is sent again and the confirmation timeout restarts.
-
-Use Case 14: Confirmation Timeout Expiry (No Application Response)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** The application does not respond within the confirmation
-timeout window.
-
-**Acceptance Criteria:**
-
-1. ``CEScheduleRebootConfirmTimerCallback`` fires.
-2. ``SaveLastTunedChannelAndReboot()`` is called automatically.
-
-Use Case 15: CE Schedule Reboot Disabled at Runtime
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Description:** ``PMMSetCEScheduleRebootEnabled(FALSE)`` is called at runtime
-(e.g., card removed or autostandby re-enabled).
-
-**Acceptance Criteria:**
-
-1. All active CE schedule reboot timers are stopped.
-2. ``AutoStandbyRebootInit()`` is called to restart the regular
-   ``f_standby_reboot_timer``.
-
-Design
-------
-
-Component Overview
-~~~~~~~~~~~~~~~~~~
-
-The following components are modified:
-
-- ``engine/AppEngine/code/autostandby.c``: Init flow updated to implement the
-  three-case CE mode detection logic and call ``PMMSetCEScheduleRebootEnabled``
-- ``engine/AppEngine/code/pmm.c``: New CE schedule reboot timer functions and
-  ``PMMSetCEScheduleRebootEnabled`` implementation
-- ``engine/AppEngine/include/pmm.h``: ``PMMSetCEScheduleRebootEnabled``
-  declaration added
-
-New Functions in ``pmm.c``
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-``PMMSetCEScheduleRebootEnabled(_in_ BOOLEAN enabled)``
-  Public function called from autostandby init. Sets
-  ``f_ce_schedule_reboot_enabled`` flag. When *enabled* is TRUE, calls
-  ``StartCEScheduleRebootTimer()``. When FALSE, stops all CE timers and
-  calls ``AutoStandbyRebootInit()`` to resume regular standby reboot flow.
-
-``UpdateCEScheduleRebootEnabled(void)``
-  Static. Invoked by ``AutoStandbyRebootInit()`` only when
-  ``f_ce_schedule_reboot_enabled == FALSE``. Reads the CE bit via
-  ``ENGAPIVideoguardGetCardStatus`` / ``ENGAPIVideoguardReadCaPersonalProperty``
-  and the autostandby mode via ``ENGAPIAutoStandbyGetAutoStandbyControl``,
-  then sets ``f_ce_schedule_reboot_enabled`` accordingly. Avoids re-reading
-  hardware on the normal post-boot path (when the flag is already TRUE).
-
-``StartCEScheduleRebootTimer(void)``
-  Static. Reads ``min_stb_run_time_CE`` via ``Client_AutoStandRebootConfig()``
-  and starts a ``TIMEUTIL_SetTimer`` for that duration with
-  ``CEScheduleRebootTimerCallback`` as the callback.
-
-``CEScheduleRebootTimerCallback(_in_ TIMEUTIL_TIMER *timer)``
-  Static. Called on expiry of the CE minimum run time timer. Checks operating
-  mode via ``APIGetSTBOperatingMode``. If in ``NORMAL_MODE``, calls
-  ``HandleCEScheduleRebootCheck()``. If not in ``NORMAL_MODE``, silently
-  ignores.
-
-``HandleCEScheduleRebootCheck(void)``
-  Static. Checks whether the current time is within the reboot operating
-  window via ``ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod``.
-
-  - **Not in window**: calls ``RegisterTimerForCERebootWindowDuration()`` to
-    wait until the window opens.
-  - **In window**: calls ``CalculateAutoStandbyRebootTime()`` to compute a
-    random ``total_wait_time``. If
-    ``AutoStandby_IsRandomTimeWithinOperatingPeriod(total_wait_time)`` is TRUE,
-    starts ``CERandomDelayTimerCallback`` for ``total_wait_time`` seconds.
-    Otherwise, calls ``RegisterTimerForCERebootWindowDuration()`` to defer to
-    the next window.
-
-``RegisterTimerForCERebootWindowDuration(void)``
-  Static helper mirroring ``RegisterTimerForAutoStandbyWindowDuration()``.
-  Reads ``AutoStandby_GetAutoStandbyTimeDiff()`` and starts
-  ``f_ce_reboot_window_timer_id`` via ``TIMERUTIL_StartTimer`` with
-  ``CERebootWindowTimerCallback``.
-
-``CERandomDelayTimerCallback(_in_ TAG user_data)``
-  Static. Called after the random delay within the reboot window expires.
-  Directly calls ``CheckAndNotifyCEScheduleReboot()``.
-
-``CERebootWindowTimerCallback(void)``
-  Static. Called when the window start timer fires. If box is in
-  ``NORMAL_MODE``, calls ``HandleCEScheduleRebootCheck()`` to re-evaluate
-  the window and random delay.
-
-``CheckForCEReminderConflict(_out_ ULONG *p_time_to_start)``
-  Static. Combines the XTV reminder filter from ``CheckForUserReminder()``
-  with the ``reminder_alert_time`` window check from
-  ``IsReminderConflictExist()``. Returns TRUE if an imminent reminder is
-  detected and sets ``*p_time_to_start`` to seconds until the reminder.
-
-``CheckAndNotifyCEScheduleReboot(void)``
-  Static. Checks ``CheckForUserRecording()`` and
-  ``CheckForCEReminderConflict()``.
-
-  - If either returns a conflict, starts a wait timer for
-    ``max(recording_wait, reminder_wait) + CE_REBOOT_WAIT_EXTRA_TIME_SECS``
-    (60 s) and retries on expiry via ``CERecordingWaitTimerCallback``.
-  - If OTT app is active (``FEATURE_PRE_INTEGRATED_OTT_APPS``), starts a
-    postpone timer for ``min_stb_run_time_CE`` seconds and retries.
-  - If no conflict, calls
-    ``NotifyCEScheduleRebootEvent(CE_SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION)``
-    and starts ``f_ce_reboot_confirm_timer_id`` for
-    ``reboot_confirmation_timeout`` seconds with
-    ``CEScheduleRebootConfirmTimerCallback``.
-
-``CERecordingWaitTimerCallback(_in_ TAG user_data)``
-  Static. Called when the recording / reminder wait timer expires (handles
-  both recording and reminder conflict scenarios). Calls
-  ``CheckAndNotifyCEScheduleReboot()`` again.
-
-``CEScheduleRebootConfirmTimerCallback(_in_ TAG user_data)``
-  Static. Called when the confirmation timeout expires (no application
-  response). Calls ``SaveLastTunedChannelAndReboot()`` automatically.
-
-Data Flow
-~~~~~~~~~
-
-::
-
-  ENGAPIAutoStandbyInit()
-        |
-        |-- min_stb_run_time_CE > 0?
-        |       |
-        |       YES -- CE bit set?
-        |       |       |
-        |       |       YES -- AutoStandby ENABLED?
-        |       |       |           |
-        |       |       |           YES -> disable autostandby
-        |       |       |                  PMMSetCEScheduleRebootEnabled(FALSE)
-        |       |       |           |
-        |       |       |           NO  -> PMMSetCEScheduleRebootEnabled(TRUE)
-        |       |       |                  StartCEScheduleRebootTimer()
-        |       |       |                        |
-        |       |       |                  CEScheduleRebootTimerCallback
-        |       |       |                        |
-        |       |       |                  HandleCEScheduleRebootCheck()
-        |       |       |                        |
-        |       |       |             in reboot window?
-        |       |       |                  NO  -> RegisterTimerForCERebootWindowDuration()
-        |       |       |                              |
-        |       |       |                         CERebootWindowTimerCallback
-        |       |       |                              |
-        |       |       |                         HandleCEScheduleRebootCheck()  [loop]
-        |       |       |                  YES -> CalculateAutoStandbyRebootTime()
-        |       |       |                              |
-        |       |       |               random fits in window?
-        |       |       |                  NO  -> RegisterTimerForCERebootWindowDuration()
-        |       |       |                  YES -> CERandomDelayTimerCallback(total_wait_time)
-        |       |       |                              |
-        |       |       |                    CheckAndNotifyCEScheduleReboot()
-        |       |       |                              |
-        |       |       |              OTT app active? -> postpone min_stb_run_time_CE [retry]
-        |       |       |              recording/reminder? -> wait time_to_start+60s [retry]
-        |       |       |              no conflict?
-        |       |       |                   -> NotifyCEScheduleRebootEvent(AWAITING_CONFIRMATION)
-        |       |       |                      start f_ce_reboot_confirm_timer_id
-        |       |       |                              |
-        |       |       |              app responds NOW? -> cancel timer, reboot
-        |       |       |              app responds POSTPONE? -> restart min_stb_run_time_CE timer
-        |       |       |              timeout?  -> SaveLastTunedChannelAndReboot()
-        |       |       |
-        |       |       NO  -> PMMSetCEScheduleRebootEnabled(FALSE)
-        |       |
-        |       NO  -> PMMSetCEScheduleRebootEnabled(FALSE)
-
-New Static Variables in ``pmm.c``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-+-----------------------------------+-------------------+-------------------------------+
-| Variable                          | Type              | Purpose                       |
-+-----------------------------------+-------------------+-------------------------------+
-| ``f_ce_schedule_reboot_enabled``  | ``BOOLEAN``       | Flag: CE reboot enabled       |
-+-----------------------------------+-------------------+-------------------------------+
-| ``f_ce_schedule_reboot_timer``    | ``TIMEUTIL_TIMER``| Min run time timer            |
-+-----------------------------------+-------------------+-------------------------------+
-| ``f_ce_reboot_window_timer_id``   | ``ULONG``         | Reboot window start timer ID  |
-+-----------------------------------+-------------------+-------------------------------+
-| ``f_ce_reboot_confirm_timer_id``  | ``ULONG``         | Confirmation timeout timer ID |
-+-----------------------------------+-------------------+-------------------------------+
-
-L1 Test Coverage
-~~~~~~~~~~~~~~~~
-
-The following mocks and stubs support L1 unit testing for this story.
-
-**Mocks added / updated:**
-
-* ``evo_tools/mocks/qt_glue/system/EvoPlatform_Mock.h`` — ``MOCK_METHOD`` for
-  ``ENGAPIPMMControlCEScheduleReboot`` (guarded by
-  ``FEATURE_AUTO_STANDBY_REBOOT``); ``#include "pmm.h"`` added.
-* ``evo_tools/mocks/qt_glue/system/EvoPlatform.cpp`` — C stub for
-  ``ENGAPIPMMControlCEScheduleReboot`` (guarded by
-  ``FEATURE_AUTO_STANDBY_REBOOT``) to resolve linker errors in
-  ``PLATFORM_controlCEScheduleReboot``.
-* ``evo_tools/mocks/qt_plugins/qt_notifications/interface/notification_interface.h``
-  — ``NotificationCEScheduleRebootNotifierInterface`` proxy class with
-  ``ceScheduleRebootStatusChanged(const QString &state)`` signal and
-  ``CEScheduleRebootNotifier`` typedef, resolving the
-  ``notification.h:122`` compilation error.
-* ``evo_tools/mocks/qt_plugins/qt_notifications/interface/notification_interface.cpp``
-  — Constructor / destructor implementation for the above proxy class.
-* ``evo_tools/mocks/qt_plugins/qt_notifications/interface/moc_notification_interface.cpp``
-  — Qt MOC metadata block for the above proxy class.
-
-**Build definition:**
-
-* ``evo_tools/L1Tests/tests/qt_glue/CMakeLists.txt`` — ``-DFEATURE_AUTO_STANDBY_REBOOT``
-  added to ``add_definitions``.
-
-L4 Test Scenarios
-~~~~~~~~~~~~~~~~~
-
-.. list-table:: Scheduled Reboot – L4 Test Scenarios
-   :header-rows: 1
-   :widths: 8 20 30 42
-
-   * - Test ID
-     - Pre-Condition
-     - Scenario
-     - Expected Result
-   * - SR_T01
-     - Commercial bit not set
-     - Boot the box
-     - Box enters existing autostandby reboot flow
-   * - SR_T02
-     - Commercial bit set
-     - Boot the box; after minimum run time, box is within reboot window
-     - Notify EPG; on EPG OK → reboot immediately
-   * - SR_T03
-     - Commercial bit set
-     - Boot the box; after minimum run time, box is within reboot window
-     - Notify EPG; on EPG postpone → postpone reboot to next minimum run time
-       for scheduled reboot
-   * - SR_T04
-     - Commercial bit set
-     - Boot the box; after minimum run time, box is within reboot window
-     - Notify EPG; on configured timeout → reboot the box
-   * - SR_T05
-     - Commercial bit set
-     - Boot the box; after minimum run time, box is within reboot window;
-       OTT apps active
-     - Do not notify EPG; postpone reboot to next minimum run time for
-       scheduled reboot
-   * - SR_T06
-     - Commercial bit set
-     - Boot the box; after minimum run time, reboot window period elapsed
-     - Reboot in next window period
-   * - SR_T07
-     - Commercial bit set
-     - Smart card removed and re-inserted during operation
-     - Restart minimum run time for scheduled reboot timer
-
-Version History
-~~~~~~~~~~~~~~~
-
-- **v4.0** (2026-03-05): Added IPDTH-58731 — CE schedule reboot init flow
-  and timer implementation in ``autostandby.c`` and ``pmm.c``; added random
-  window delay via ``HandleCEScheduleRebootCheck()`` /
-  ``RegisterTimerForCERebootWindowDuration()``; added reminder conflict check
-  via ``CheckForCEReminderConflict()``; updated L1 test mocks and L4 test
-  scenarios table.
-
----
-
-*This document provides comprehensive design specifications for the Auto Standby CE Box Support feature. All sections should be reviewed and approved before implementation proceeds to production deployment.*

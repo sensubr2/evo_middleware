@@ -123,6 +123,8 @@ Brief description of the EPIC and its purpose.
 
 **Standard Design Document Structure (JIRA ID-Based):**
 
+**IMPORTANT:** Follow the exact structure from `evo_mw_design_rst/IPDTH-58666.rst` template.
+
 ```rst
 ========================================================================
 [Descriptive Title from PR - Feature Name]
@@ -141,13 +143,11 @@ Index
 
 1. `Stories`_ - Pull requests/stories associated with this EPIC, with authors, dates, and links
 2. `Overview`_ - Feature overview and key design decisions at a glance
-3. `Design Details`_ - Per-story design rationale, component architecture, and data flows
-4. `Implementation Details`_ - Per-story file changes and module descriptions
-5. `Story Sections`_ - Story-based sections with Design, Implementation, Threads, Memory, L1, and L3
-6. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
-7. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
-8. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases with Story column
-8. `Change History`_ - Version history of this design document
+3. Story sections (one per story, see structure below)
+4. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories (with Test Names column)
+5. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
+6. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases with Story column
+7. `Change History`_ - Version history of this design document
 
 ----
 
@@ -158,25 +158,20 @@ Stories
 
 .. list-table::
    :header-rows: 1
-   :widths: 5 10 10 20 8 12 12 12 12
+   :widths: 5 15 15 30 10 25
 
    * - Sr No.
      - Jira-Ticket
      - Author / Owner
      - Link to PR
      - Date of Merge
-     - Design Details
-     - Implementation Details
      - Story Section
    * - 1
      - STORY-001
      - Author / Owner
      - `PR #XXXX <https://github.com/synamedia-evo-sw/evo_middleware/pull/XXXX>`_
      - YYYY-MM-DD
-     - `Design — STORY-001`_
-     - `Implementation — STORY-001`_
-     - `L1 — Tests`_
-     - `L4 Validation Use Cases`_
+     - Story description or section reference
 
 ----
 
@@ -185,23 +180,19 @@ Stories
 Overview
 ========
 
-Brief description of the feature/change and its purpose.
-```
+Brief description of the feature/change and its purpose. List key features and business value.
 
-**Note on Document Structure:**
-- The actual filename is `<JIRA-ID>.rst` (e.g., `IPDTH-58667.rst`)
-- The document title inside can be descriptive (human-readable feature name)
-- Metadata should be minimal: Author, Date, Version, Status, JIRA ID only
-- Index should be a numbered bullet list with section links
-- Stories table consolidates all story information including links to design, implementation, and test sections
+----
 
-Design Details
-==============
+.. _story-story-001:
 
-.. _Design — STORY-001:
+Story: STORY-001 — Feature Name
+================================
 
-Design — STORY-001: [Story Name/Description]
----------------------------------------------
+Brief story description explaining what this story implements.
+
+Design
+------
 
 **Scope:** Brief description of what this story implements.
 
@@ -232,13 +223,8 @@ Design — STORY-001: [Story Name/Description]
 
 Explain key design decisions and architectural choices for this story.
 
-Implementation Details
-======================
-
-.. _Implementation — STORY-001:
-
-Implementation — STORY-001: [Story Name/Description]
-----------------------------------------------------
+Implementation
+--------------
 
 **Files Changed:**
 
@@ -249,34 +235,109 @@ Implementation — STORY-001: [Story Name/Description]
 
 Detail the modules and components modified or added.
 
-L1 Test Coverage
-================
+Threads Involved
+----------------
 
-.. _L1 — Tests:
+**Main Thread:**
 
-L1 Test Coverage for Stories
------------------------------
+- Describe main thread execution context
 
-List and describe L1 test suites covering the stories.
+**Thread Safety:**
 
-L4 Validation Summary
-=====================
+- Document thread safety considerations
+- Synchronization mechanisms used
 
-Quick reference table of L4 validation test cases.
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- Describe memory allocation approach
+- Structure sizes and allocation patterns
+
+**Memory Management:**
+
+- Memory lifecycle management
+- Cleanup and deallocation approach
+
+----
+
+[... More Story: STORY-XXX sections as needed ...]
+
+----
+
+.. _L1 Test Coverage Summary:
+
+L1 Test Coverage Summary
+=========================
+
+.. list-table:: L1 Test Coverage by Story
+   :header-rows: 1
+   :widths: 12 20 10 28 30
+
+   * - Story
+     - Test Suite
+     - Test Count
+     - Test Names
+     - Coverage Areas
+   * - STORY-001
+     - TestSuiteName
+     - X tests
+     - • TestName1
+       
+       • TestName2
+       
+       • TestName3
+     - Description of coverage areas
+
+----
+
+.. _L3 Integration Test Coverage Summary:
+
+L3 Integration Test Coverage Summary
+=====================================
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Story
+     - Integration Test Scenarios
+   * - STORY-001
+     - End-to-end integration scenarios description
+
+----
 
 .. _L4 Validation Use Cases:
 
 L4 Validation Use Cases
-=======================
+========================
 
-Detailed system-level validation scenarios.
+.. list-table:: L4 Validation Test Cases
+   :header-rows: 1
+   :widths: 15 10 20 25 30
+
+   * - Story
+     - Test ID
+     - Pre-Condition
+     - Scenario
+     - Expected Result
+   * - STORY-001
+     - L4-XXX-001
+     - Pre-condition
+     - Scenario description
+     - Expected result
+
+----
+
+.. _Change History:
 
 Change History
 ==============
 
 .. list-table::
    :header-rows: 1
-   :widths: 10 10 80
+   :widths: 10 15 75
 
    * - Version
      - Date
@@ -285,6 +346,25 @@ Change History
      - YYYY-MM-DD
      - Initial version
 ```
+
+**Critical Structure Rules:**
+
+1. **Story Sections**: Each story MUST be its own top-level section with:
+   - Story: [ID] — Title (main heading with anchor)
+   - Design (subsection)
+   - Implementation (subsection)
+   - Threads Involved (subsection)
+   - Memory Details (subsection)
+
+2. **NO "Design Details" or "Implementation Details" Top-Level Sections**
+
+3. **Test Tables at END**: All L1, L3, and L4 test tables MUST be placed AFTER all story sections
+
+4. **L1 Table MUST have "Test Names" column**: List individual test case names with bullet points
+
+5. **NO L1/L3 test subsections in story sections**: Tests are only documented in consolidated tables at end
+
+6. **Index References**: Index should list story sections, not obsolete "Design Details" sections
 
 ### 2. Unified Design Flow Process
 
@@ -606,12 +686,13 @@ For non-EPIC based features (if applicable):
 1. **One JIRA ID, One File:** All stories for a JIRA ticket belong in a single .rst file
 2. **Minimal Metadata:** Include only essential fields (Author, Date, Version, Status, JIRA ID)
 3. **Index as Bullets:** Use numbered bullet list for document index, not tables
-4. **Consolidated Stories Table:** Single table with all story information including design, implementation, and test links
+4. **Consolidated Stories Table:** Single table with all story information and PR links
 5. **No Summary Table:** All summary information is in the Stories table
-6. **Story-Based Sections:** Design Details and Implementation Details should be organized by story ID, not PR number
-7. **Consistent Structure:** Each story should follow the same structure (Design + Implementation)
-8. **Clear Separation:** Use clear section headers to separate different stories
+6. **Story-Based Top-Level Sections:** Each story gets its own top-level section (Story: [ID] — Title) with Design, Implementation, Threads Involved, and Memory Details as subsections
+7. **Consistent Structure:** Each story must follow the same structure: Design → Implementation → Threads Involved → Memory Details
+8. **Clear Separation:** Use clear section headers to separate different stories with separator lines (----)
 9. **Version Control:** When updating documents, increment version and update date
+10. **Test Tables at END:** All L1, L3, and L4 test tables must be placed AFTER all story sections
 
 ### General Best Practices
 
@@ -628,14 +709,19 @@ For non-EPIC based features (if applicable):
 
 1. **Appending Content:** When adding to existing document:
    - Add new story to the Stories table
-   - Add Design section for the new story
-   - Add Implementation section for the new story
+   - Add new Story: [ID] — Title section with all four subsections:
+     * Design (with component architecture, data flow, design rationale)
+     * Implementation (with files changed, module descriptions)
+     * Threads Involved (with main thread and thread safety)
+     * Memory Details (with allocation and management approach)
+   - Update test coverage tables at end (L1, L3, L4)
    - Update version number and date
    - Maintain consistent formatting with existing content
 
 2. **Organizing Stories:** 
    - List stories in chronological or logical order
-   - Use clear section headers for each story
+   - Use clear section headers for each story (Story: [ID] — Title)
+   - Each story must have: Design, Implementation, Threads Involved, Memory Details subsections
    - Ensure story IDs match across table and sections
 
 3. **Version Management and Change History:**
