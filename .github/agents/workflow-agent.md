@@ -606,6 +606,221 @@ Document for each workflow: Purpose, Triggers, Jobs, Artifacts, Secrets, Notific
 
 **Benefits:** Single source of truth, complete history, easier maintenance, reduced sprawl
 
+## Cost Monitoring and Reporting Patterns
+
+### Overview
+The repository has two main cost monitoring workflows that generate reports displayed in PRs and daily releases:
+
+1. **Runner Cost Monitoring** (`check_runner_cost.yml`) - Prevents GitHub-hosted runner usage
+2. **Storage Cost Monitoring** (`check_storage_cost.yml`) - Tracks artifact storage usage
+
+### Report Format Standards
+
+**Key Principle:** Use compact table format for all cost reports to maximize readability and scannability.
+
+#### Table Format Guidelines
+
+**DO:**
+- ✅ Use tables for all structured data (metrics, statistics, distributions)
+- ✅ Include emoji indicators for status (✅ success, ⚠️ warning, 🔴 critical)
+- ✅ Add percentage columns where relevant
+- ✅ Use section headers with emoji (📊 Summary, 💰 Cost Analysis, 🔄 Retention Policy)
+- ✅ Keep tables compact (3-5 columns max when possible)
+- ✅ Add italicized notes below tables for context
+
+**DON'T:**
+- ❌ Use verbose bullet-point lists for tabular data
+- ❌ Create long prose descriptions
+- ❌ Duplicate information across sections
+- ❌ Use multiple tables when one consolidated table suffices
+
+#### Runner Cost Report Structure
+
+```markdown
+## 📊 Runner Usage Summary
+
+**Status:** ✅ All Self-Hosted Runners (Zero Cost)
+
+### Workflow Distribution
+| Runner Type | Count | % | Cost Status |
+|:------------|------:|--:|:------------|
+| Self-Hosted | 43 | 100% | ✅ FREE |
+| GitHub-Hosted | 0 | 0% | ⚠️ COSTS MONEY |
+| **Total** | **43** | **100%** | - |
+
+### Self-Hosted Runner Groups
+| Runner Group | Workflows | Purpose |
+|:-------------|----------:|:--------|
+| CICD | 35 | Standard CI/CD jobs |
+| CICD_HW | 5 | Hardware testing |
+| EngIT | 3 | Legacy runner |
+
+## 💰 Cost Analysis
+| Metric | Value |
+|:-------|:------|
+| Status | ✅ ZERO COST |
+| Monthly cost | **$0** |
+| Self-hosted usage | **100%** |
+```
+
+#### Storage Cost Report Structure
+
+```markdown
+## 📊 Storage Summary
+
+✅ **Status:** OK
+
+| Metric | Value | Threshold |
+|:-------|:------|:----------|
+| Total Artifacts | 156 | - |
+| Total Storage | 12.5 GB | 40 GB max |
+| Warning Level | 24 GB | 60% of max |
+| Critical Level | 36 GB | 90% of max |
+
+✅ **NORMAL:** Storage usage is within acceptable limits.
+
+### Artifacts by Age
+| Age Range | Count | Size (GB) | % of Total |
+|:----------|------:|----------:|-----------:|
+| 0-7 days | 45 | 3.2 | 25.6% |
+| 8-14 days | 38 | 2.8 | 22.4% |
+| 15-30 days | 42 | 3.5 | 28.0% |
+| 31-90 days | 31 | 3.0 | 24.0% |
+| 90+ days | 0 | 0.0 | 0.0% |
+
+## 💰 Cost Analysis
+| Period | Estimated Cost |
+|:-------|:---------------|
+| Monthly | $3.13 |
+| Yearly | $37.50 |
+
+_Based on $0.008 per GB per day (~$0.25/GB/month)_
+
+## 🔄 Retention Policy
+| Policy | Days | Status |
+|:-------|-----:|:-------|
+| GitHub Standard | 90 | Default |
+| Cleanup Threshold | 85 | 5-day buffer |
+| Warning Threshold | 78 | 7-day notice |
+
+✅ All artifacts are within acceptable retention limits.
+
+## 📋 Recommendations
+- ✅ Storage management is effective
+- Continue regular monitoring
+
+_Automated cleanup runs daily at 2:00 AM UTC via `artifact_cleanup.yml`_
+```
+
+### Integration in Pull Request Workflow
+
+Both cost checks should be integrated as jobs in `pull_request_workflow.yml`:
+
+```yaml
+check_runner_cost:
+  name: Check Runner Cost
+  uses: ./.github/workflows/check_runner_cost.yml
+  secrets: inherit
+
+check_storage_cost:
+  name: Check Storage Cost
+  uses: ./.github/workflows/check_storage_cost.yml
+  secrets: inherit
+```
+
+### HTML Report Generation
+
+The `parse_agent_reports.py` script extracts data from markdown reports and generates HTML tables:
+
+**Functions:**
+- `parse_runner_cost_report()` - Parses runner usage tables
+- `parse_storage_cost_report()` - Parses storage usage tables
+
+**Parsing Pattern:**
+1. Use regex to extract table sections: `r'### Section\n\n\|.+?\n\|.+?\n((?:\|.+?\n)+)'`
+2. Parse table rows with regex: `r'\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|'`
+3. Generate HTML tables with proper styling classes
+4. Apply status classes: `status-success`, `status-warning`, `status-failure`
+
+### Testing Report Changes
+
+When modifying report formats:
+
+1. **Update the report generation** (in `.github/workflows/check_*.yml`)
+2. **Update the parsing function** (in `.github/scripts/parse_agent_reports.py`)
+3. **Test with sample data** to verify table parsing
+4. **Check HTML output** in consolidated reports
+5. **Validate in PR comments** to ensure proper rendering
+
+### Common Patterns for New Reports
+
+When creating new cost or monitoring reports:
+
+```markdown
+## 📊 [Report Type] Summary
+
+**Status:** ✅/⚠️/🔴 [Status description]
+
+| Metric | Value | Threshold/Target |
+|:-------|:------|:-----------------|
+| [Key metric 1] | [Value] | [Threshold] |
+| [Key metric 2] | [Value] | [Threshold] |
+
+[Brief status message]
+
+### [Detailed Section]
+| Category | Count/Size | % | Details |
+|:---------|:-----------|:--|:--------|
+| [Row 1] | [Data] | [%] | [Info] |
+| [Row 2] | [Data] | [%] | [Info] |
+
+## 💰 Cost/Impact Analysis
+| Metric | Value |
+|:-------|:------|
+| [Cost metric 1] | [Value] |
+| [Cost metric 2] | [Value] |
+
+_[Explanatory note about calculations]_
+
+## 📋 Recommendations
+- ✅/⚠️/🔴 [Recommendation 1]
+- [Recommendation 2]
+
+_[Automation or process note]_
+```
+
+### Documentation Requirements
+
+When adding or modifying cost reports:
+
+1. **Update workflow file** with new table format
+2. **Update parsing function** in `parse_agent_reports.py`
+3. **Document in workflows_impl.md** with:
+   - Purpose and integration points
+   - Report structure and format
+   - Threshold values and calculations
+   - Recommendations and actions
+4. **Update workflow-agent.md** (this file) with:
+   - Pattern examples
+   - Best practices learned
+   - Integration guidelines
+
+### Status Indicators
+
+Use consistent emoji indicators across all reports:
+
+| Status | Emoji | Use Case |
+|:-------|:------|:---------|
+| Success/OK | ✅ | Normal operation, passing checks |
+| Warning | ⚠️ | Elevated levels, approaching limits |
+| Critical/Failure | 🔴 | Exceeded thresholds, requires action |
+| Info | ℹ️ | Informational messages |
+| Cost | 💰 | Cost-related sections |
+| Storage | 💾 | Storage-related sections |
+| Analytics | 📊 | Summary/statistics sections |
+| Policy | 🔄 | Retention/policy sections |
+| Recommendations | 📋 | Action items and suggestions |
+
 ## Best Practices
 
 ✅ **DO:** Clear names, workflow_dispatch, timeouts, caching, pin versions, error handling, logs, documentation

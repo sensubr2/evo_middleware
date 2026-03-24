@@ -51,7 +51,7 @@ jobs:
           GITHUB_HOSTED_FOUND=false
           GITHUB_HOSTED_WORKFLOWS=""
           
-          echo "## Runner Usage Analysis" >> "$REPORT_FILE"
+          echo "## 📊 Runner Usage Summary" >> "$REPORT_FILE"
           echo "" >> "$REPORT_FILE"
           
           # Search for ubuntu-latest, macos-latest, windows-latest
@@ -75,29 +75,22 @@ jobs:
           done
           
           if [ "$GITHUB_HOSTED_FOUND" = true ]; then
-            echo "### ⚠️ GitHub-Hosted Runners Found (COSTS MONEY)" >> "$REPORT_FILE"
+            echo "**Status:** ⚠️ GitHub-Hosted Runners Found (COSTS MONEY)" >> "$REPORT_FILE"
             echo "" >> "$REPORT_FILE"
-            echo "The following workflows use GitHub-hosted runners that incur costs:" >> "$REPORT_FILE"
-            echo "" >> "$REPORT_FILE"
+            echo "| Workflow | Issue | Action Required |" >> "$REPORT_FILE"
+            echo "|:---------|:------|:----------------|" >> "$REPORT_FILE"
             
             for workflow in $GITHUB_HOSTED_WORKFLOWS; do
-              echo "- **$workflow**" >> "$REPORT_FILE"
-              # Show which runners are used
-              grep -n "runs-on.*\(ubuntu\|macos\|windows\)" ".github/workflows/$workflow" | grep -v "echo\|#.*runs-on\|\`" | head -5 >> "$REPORT_FILE" || true
-              echo "" >> "$REPORT_FILE"
+              runner_type=$(grep "runs-on.*\(ubuntu\|macos\|windows\)" ".github/workflows/$workflow" | grep -v "echo\|#.*runs-on\|\`" | head -1 | sed 's/.*runs-on.*:\s*//' | tr -d ' ')
+              echo "| $workflow | Uses GitHub-hosted runner | Change to \`runs-on: { group: CICD }\` |" >> "$REPORT_FILE"
             done
             
-            echo "" >> "$REPORT_FILE"
-            echo "**Action Required:** These workflows should be migrated to self-hosted runners to avoid costs." >> "$REPORT_FILE"
-            echo "- Change \`runs-on: ubuntu-latest\` to \`runs-on: { group: CICD }\` or \`runs-on: EngIT\`" >> "$REPORT_FILE"
             echo "" >> "$REPORT_FILE"
             
             echo "has_github_hosted=true" >> $GITHUB_OUTPUT
             echo "cost_status=fail" >> $GITHUB_OUTPUT
           else
-            echo "### ✅ No GitHub-Hosted Runners Detected" >> "$REPORT_FILE"
-            echo "" >> "$REPORT_FILE"
-            echo "All workflows are using self-hosted runners. Current cost: **\$0/month**" >> "$REPORT_FILE"
+            echo "**Status:** ✅ All Self-Hosted Runners (Zero Cost)" >> "$REPORT_FILE"
             echo "" >> "$REPORT_FILE"
             
             echo "has_github_hosted=false" >> $GITHUB_OUTPUT
@@ -105,46 +98,54 @@ jobs:
           fi
           
           # Count workflows by runner type
-          echo "### Runner Type Distribution" >> "$REPORT_FILE"
-          echo "" >> "$REPORT_FILE"
-          
           TOTAL_WORKFLOWS=$(ls -1 .github/workflows/*.yml 2>/dev/null | wc -l)
           SELF_HOSTED_COUNT=$(grep -l "group:\|runs-on.*EngIT" .github/workflows/*.yml 2>/dev/null | wc -l)
           GITHUB_HOSTED_COUNT=$(echo "$GITHUB_HOSTED_WORKFLOWS" | wc -w)
           
-          echo "- **Total Workflows:** $TOTAL_WORKFLOWS" >> "$REPORT_FILE"
-          echo "- **Self-Hosted Runners:** $SELF_HOSTED_COUNT (FREE ✓)" >> "$REPORT_FILE"
-          echo "- **GitHub-Hosted Runners:** $GITHUB_HOSTED_COUNT (COSTS MONEY ⚠️)" >> "$REPORT_FILE"
+          echo "### Workflow Distribution" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          echo "| Runner Type | Count | % | Cost Status |" >> "$REPORT_FILE"
+          echo "|:------------|------:|--:|:------------|" >> "$REPORT_FILE"
+          
+          SELF_HOSTED_PERCENT=$((SELF_HOSTED_COUNT * 100 / TOTAL_WORKFLOWS))
+          GITHUB_HOSTED_PERCENT=$((GITHUB_HOSTED_COUNT * 100 / TOTAL_WORKFLOWS))
+          
+          echo "| Self-Hosted | $SELF_HOSTED_COUNT | ${SELF_HOSTED_PERCENT}% | ✅ FREE |" >> "$REPORT_FILE"
+          echo "| GitHub-Hosted | $GITHUB_HOSTED_COUNT | ${GITHUB_HOSTED_PERCENT}% | ⚠️ COSTS MONEY |" >> "$REPORT_FILE"
+          echo "| **Total** | **$TOTAL_WORKFLOWS** | **100%** | - |" >> "$REPORT_FILE"
           echo "" >> "$REPORT_FILE"
           
           # List self-hosted runner groups
-          echo "### Self-Hosted Runner Groups" >> "$REPORT_FILE"
-          echo "" >> "$REPORT_FILE"
-          
           CICD_COUNT=$(grep -l "group: CICD" .github/workflows/*.yml 2>/dev/null | wc -l)
           CICD_HW_COUNT=$(grep -l "group: CICD_HW" .github/workflows/*.yml 2>/dev/null | wc -l)
           ENGIT_COUNT=$(grep -l "runs-on: EngIT" .github/workflows/*.yml 2>/dev/null | wc -l)
           
-          echo "- **CICD group:** $CICD_COUNT workflows" >> "$REPORT_FILE"
-          echo "- **CICD_HW group:** $CICD_HW_COUNT workflows" >> "$REPORT_FILE"
-          echo "- **EngIT runner:** $ENGIT_COUNT workflows" >> "$REPORT_FILE"
+          echo "### Self-Hosted Runner Groups" >> "$REPORT_FILE"
+          echo "" >> "$REPORT_FILE"
+          echo "| Runner Group | Workflows | Purpose |" >> "$REPORT_FILE"
+          echo "|:-------------|----------:|:--------|" >> "$REPORT_FILE"
+          echo "| CICD | $CICD_COUNT | Standard CI/CD jobs |" >> "$REPORT_FILE"
+          echo "| CICD_HW | $CICD_HW_COUNT | Hardware testing |" >> "$REPORT_FILE"
+          echo "| EngIT | $ENGIT_COUNT | Legacy runner |" >> "$REPORT_FILE"
           echo "" >> "$REPORT_FILE"
           
           # Add cost estimate
-          echo "## Cost Impact" >> "$REPORT_FILE"
+          echo "## 💰 Cost Analysis" >> "$REPORT_FILE"
           echo "" >> "$REPORT_FILE"
           
           if [ "$GITHUB_HOSTED_FOUND" = true ]; then
-            echo "❌ **CURRENT STATUS: INCURRING COSTS**" >> "$REPORT_FILE"
-            echo "" >> "$REPORT_FILE"
-            echo "- Estimated cost: \$5-20/month per workflow" >> "$REPORT_FILE"
-            echo "- Total workflows with cost: $GITHUB_HOSTED_COUNT" >> "$REPORT_FILE"
-            echo "" >> "$REPORT_FILE"
-            echo "**Recommendation:** Migrate all workflows to self-hosted runners to eliminate costs." >> "$REPORT_FILE"
+            echo "| Metric | Value |" >> "$REPORT_FILE"
+            echo "|:-------|:------|" >> "$REPORT_FILE"
+            echo "| Status | ❌ INCURRING COSTS |" >> "$REPORT_FILE"
+            echo "| Workflows with cost | $GITHUB_HOSTED_COUNT |" >> "$REPORT_FILE"
+            echo "| Est. cost per workflow | \$5-20/month |" >> "$REPORT_FILE"
+            echo "| **Recommendation** | **Migrate to self-hosted runners** |" >> "$REPORT_FILE"
           else
-            echo "✅ **CURRENT STATUS: ZERO COST**" >> "$REPORT_FILE"
-            echo "" >> "$REPORT_FILE"
-            echo "All workflows use self-hosted runners. Monthly cost: **\$0**" >> "$REPORT_FILE"
+            echo "| Metric | Value |" >> "$REPORT_FILE"
+            echo "|:-------|:------|" >> "$REPORT_FILE"
+            echo "| Status | ✅ ZERO COST |" >> "$REPORT_FILE"
+            echo "| Monthly cost | **\$0** |" >> "$REPORT_FILE"
+            echo "| Self-hosted usage | **100%** |" >> "$REPORT_FILE"
           fi
           
           # Save report

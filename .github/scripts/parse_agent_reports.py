@@ -209,47 +209,72 @@ def parse_runner_cost_report():
         
         html = '<div class="workflow-item">'
         
-        # Extract key statistics
-        has_github_hosted_match = re.search(r'GitHub-Hosted Runners Found', content)
-        no_github_hosted_match = re.search(r'No GitHub-Hosted Runners Detected', content)
+        # Extract status from new format
+        status_match = re.search(r'\*\*Status:\*\*\s*(.+)', content)
+        if status_match:
+            status_text = status_match.group(1).strip()
+            if 'All Self-Hosted Runners' in status_text or 'Zero Cost' in status_text:
+                html += '<p><strong>Status:</strong> <span class="status-success">✅ All self-hosted runners (zero cost)</span></p>'
+            else:
+                html += '<p><strong>Status:</strong> <span class="status-failure">⚠️ GitHub-hosted runners detected (costs money)</span></p>'
         
-        if has_github_hosted_match:
-            html += '<p><strong>Status:</strong> <span class="status-failure">⚠️ GitHub-hosted runners detected (costs money)</span></p>'
-        elif no_github_hosted_match:
-            html += '<p><strong>Status:</strong> <span class="status-success">✅ All self-hosted runners (zero cost)</span></p>'
+        # Extract workflow distribution table - more flexible regex
+        workflow_section = re.search(r'### Workflow Distribution(.+?)(?:###|##|$)', content, re.DOTALL)
+        if workflow_section:
+            # Extract all table rows
+            table_rows = re.findall(r'\|\s*([^|]+)\s*\|\s*(\d+)\s*\|\s*(\d+)%\s*\|\s*([^|]+)\s*\|', workflow_section.group(1))
+            if table_rows:
+                html += '<h4>Workflow Distribution:</h4>'
+                html += '<table><thead><tr><th>Runner Type</th><th>Count</th><th>%</th><th>Cost Status</th></tr></thead><tbody>'
+                
+                for runner_type, count, percent, cost_status in table_rows:
+                    runner_type = runner_type.strip()
+                    cost_status = cost_status.strip()
+                    if '**' in runner_type:  # Total row
+                        html += f'<tr style="font-weight: bold;"><td>{runner_type.replace("**", "")}</td><td>{count}</td><td>{percent}%</td><td>-</td></tr>'
+                    else:
+                        status_class = 'status-success' if '✅' in cost_status else 'status-failure'
+                        html += f'<tr><td>{runner_type}</td><td>{count}</td><td>{percent}%</td><td class="{status_class}">{cost_status}</td></tr>'
+                
+                html += '</tbody></table>'
         
-        # Extract workflow counts
-        total_match = re.search(r'\*\*Total Workflows:\*\*\s*(\d+)', content)
-        self_hosted_match = re.search(r'\*\*Self-Hosted Runners:\*\*\s*(\d+)', content)
-        github_hosted_match = re.search(r'\*\*GitHub-Hosted Runners:\*\*\s*(\d+)', content)
+        # Extract runner group distribution - more flexible regex
+        group_section = re.search(r'### Self-Hosted Runner Groups(.+?)(?:###|##|$)', content, re.DOTALL)
+        if group_section:
+            group_rows = re.findall(r'\|\s*([^|]+)\s*\|\s*(\d+)\s*\|\s*([^|]+)\s*\|', group_section.group(1))
+            # Filter out header row
+            group_rows = [(g, w, p) for g, w, p in group_rows if not ('Runner Group' in g or ':-' in g)]
+            if group_rows:
+                html += '<h4>Self-Hosted Runner Groups:</h4>'
+                html += '<table><thead><tr><th>Runner Group</th><th>Workflows</th><th>Purpose</th></tr></thead><tbody>'
+                
+                for group, workflows, purpose in group_rows:
+                    html += f'<tr><td>{group.strip()}</td><td>{workflows}</td><td>{purpose.strip()}</td></tr>'
+                
+                html += '</tbody></table>'
         
-        if total_match or self_hosted_match or github_hosted_match:
-            html += '<table><thead><tr><th>Metric</th><th>Count</th></tr></thead><tbody>'
-            if total_match:
-                html += f'<tr><td>Total Workflows</td><td>{total_match.group(1)}</td></tr>'
-            if self_hosted_match:
-                html += f'<tr><td>Self-Hosted Runners (FREE)</td><td class="status-success">{self_hosted_match.group(1)}</td></tr>'
-            if github_hosted_match:
-                count = int(github_hosted_match.group(1))
-                status_class = 'status-failure' if count > 0 else 'status-success'
-                html += f'<tr><td>GitHub-Hosted Runners</td><td class="{status_class}">{count}</td></tr>'
-            html += '</tbody></table>'
-        
-        # Extract runner group distribution
-        cicd_match = re.search(r'\*\*CICD group:\*\*\s*(\d+)\s*workflows', content)
-        cicd_hw_match = re.search(r'\*\*CICD_HW group:\*\*\s*(\d+)\s*workflows', content)
-        engit_match = re.search(r'\*\*EngIT runner:\*\*\s*(\d+)\s*workflows', content)
-        
-        if cicd_match or cicd_hw_match or engit_match:
-            html += '<h4>Self-Hosted Runner Groups:</h4>'
-            html += '<table><thead><tr><th>Runner Group</th><th>Workflows</th></tr></thead><tbody>'
-            if cicd_match:
-                html += f'<tr><td>CICD</td><td>{cicd_match.group(1)}</td></tr>'
-            if cicd_hw_match:
-                html += f'<tr><td>CICD_HW</td><td>{cicd_hw_match.group(1)}</td></tr>'
-            if engit_match:
-                html += f'<tr><td>EngIT</td><td>{engit_match.group(1)}</td></tr>'
-            html += '</tbody></table>'
+        # Extract cost analysis table - more flexible regex
+        cost_section = re.search(r'## 💰 Cost Analysis(.+?)(?:##|$)', content, re.DOTALL)
+        if cost_section:
+            cost_rows = re.findall(r'\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|', cost_section.group(1))
+            # Filter out header and separator rows
+            cost_rows = [(m, v) for m, v in cost_rows if not ('Metric' in m or ':-' in m)]
+            if cost_rows:
+                html += '<h4>Cost Analysis:</h4>'
+                html += '<table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody>'
+                
+                for metric, value in cost_rows:
+                    metric = metric.strip()
+                    value = value.strip()
+                    if 'Status' in metric:
+                        status_class = 'status-success' if '✅' in value else 'status-failure'
+                        html += f'<tr><td>{metric}</td><td class="{status_class}">{value}</td></tr>'
+                    elif '**' in metric or '**' in value:
+                        html += f'<tr style="font-weight: bold;"><td>{metric.replace("**", "")}</td><td>{value.replace("**", "")}</td></tr>'
+                    else:
+                        html += f'<tr><td>{metric}</td><td>{value}</td></tr>'
+                
+                html += '</tbody></table>'
         
         html += '</div>'
         return html
@@ -274,8 +299,8 @@ def parse_storage_cost_report():
         
         html = '<div class="workflow-item">'
         
-        # Extract status
-        status_match = re.search(r'\*\*Status:\*\*\s*(\w+)', content)
+        # Extract status from new format - more flexible regex
+        status_match = re.search(r'## 📊 Storage Summary.+?\*\*Status:\*\*\s*(\w+)', content, re.DOTALL)
         if status_match:
             status = status_match.group(1).upper()
             if status == 'OK':
@@ -285,42 +310,79 @@ def parse_storage_cost_report():
             elif status == 'CRITICAL':
                 html += '<p><strong>Status:</strong> <span class="status-failure">🔴 Critical storage usage - cleanup needed</span></p>'
         
-        # Extract key statistics
-        total_artifacts_match = re.search(r'\*\*Total Artifacts:\*\*\s*(\d+)', content)
-        total_storage_match = re.search(r'\*\*Total Storage:\*\*\s*([\d.]+)\s*MB\s*\(([\d.]+)\s*GB\)', content)
+        # Extract storage summary table - more flexible regex
+        summary_section = re.search(r'## 📊 Storage Summary(.+?)(?:###|##|$)', content, re.DOTALL)
+        if summary_section:
+            summary_rows = re.findall(r'\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|', summary_section.group(1))
+            # Filter out header and separator rows
+            summary_rows = [(m, v, t) for m, v, t in summary_rows if not ('Metric' in m or ':-' in m)]
+            if summary_rows:
+                html += '<h4>Storage Summary:</h4>'
+                html += '<table><thead><tr><th>Metric</th><th>Value</th><th>Threshold</th></tr></thead><tbody>'
+                
+                for metric, value, threshold in summary_rows:
+                    html += f'<tr><td>{metric.strip()}</td><td>{value.strip()}</td><td>{threshold.strip()}</td></tr>'
+                
+                html += '</tbody></table>'
         
-        if total_artifacts_match or total_storage_match:
-            html += '<table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody>'
-            if total_artifacts_match:
-                html += f'<tr><td>Total Artifacts</td><td>{total_artifacts_match.group(1)}</td></tr>'
-            if total_storage_match:
-                html += f'<tr><td>Total Storage</td><td>{total_storage_match.group(1)} MB ({total_storage_match.group(2)} GB)</td></tr>'
-            html += '</tbody></table>'
-        
-        # Extract cost estimates
-        monthly_cost_match = re.search(r'\*\*Estimated Monthly Cost:\*\*\s*\$([\d.]+)', content)
-        yearly_cost_match = re.search(r'\*\*Estimated Yearly Cost:\*\*\s*\$([\d.]+)', content)
-        
-        if monthly_cost_match or yearly_cost_match:
-            html += '<h4>Cost Estimates:</h4>'
-            html += '<table><thead><tr><th>Period</th><th>Estimated Cost</th></tr></thead><tbody>'
-            if monthly_cost_match:
-                html += f'<tr><td>Monthly</td><td>${monthly_cost_match.group(1)}</td></tr>'
-            if yearly_cost_match:
-                html += f'<tr><td>Yearly</td><td>${yearly_cost_match.group(1)}</td></tr>'
-            html += '</tbody></table>'
-        
-        # Extract age distribution
-        age_section = re.search(r'## Artifacts by Age\n\n\|.+?\n\|.+?\n((?:\|.+?\n)+)', content)
+        # Extract artifacts by age table - more flexible regex
+        age_section = re.search(r'### Artifacts by Age(.+?)(?:###|##|$)', content, re.DOTALL)
         if age_section:
-            html += '<h4>Artifacts by Age:</h4>'
-            html += '<table><thead><tr><th>Age Range</th><th>Count</th><th>Size (GB)</th></tr></thead><tbody>'
-            
-            age_rows = re.findall(r'\|\s*(.+?)\s*\|\s*(\d+)\s*\|\s*[\d.]+\s*\|\s*([\d.]+)\s*\|', age_section.group(1))
-            for age_range, count, size_gb in age_rows:
-                html += f'<tr><td>{age_range}</td><td>{count}</td><td>{size_gb} GB</td></tr>'
-            
-            html += '</tbody></table>'
+            age_rows = re.findall(r'\|\s*([^|]+)\s*\|\s*(\d+)\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)%\s*\|', age_section.group(1))
+            if age_rows:
+                html += '<h4>Artifacts by Age:</h4>'
+                html += '<table><thead><tr><th>Age Range</th><th>Count</th><th>Size (GB)</th><th>% of Total</th></tr></thead><tbody>'
+                
+                for age_range, count, size_gb, percent in age_rows:
+                    html += f'<tr><td>{age_range.strip()}</td><td>{count}</td><td>{size_gb} GB</td><td>{percent}%</td></tr>'
+                
+                html += '</tbody></table>'
+        
+        # Extract cost analysis table - more flexible regex
+        cost_section = re.search(r'## 💰 Cost Analysis(.+?)(?:_Based on|##|$)', content, re.DOTALL)
+        if cost_section:
+            cost_rows = re.findall(r'\|\s*([^|]+)\s*\|\s*\$?([\d.]+)\s*\|', cost_section.group(1))
+            # Filter out header and separator rows
+            cost_rows = [(p, c) for p, c in cost_rows if not ('Period' in p or ':-' in p)]
+            if cost_rows:
+                html += '<h4>Cost Estimates:</h4>'
+                html += '<table><thead><tr><th>Period</th><th>Estimated Cost</th></tr></thead><tbody>'
+                
+                for period, cost in cost_rows:
+                    html += f'<tr><td>{period.strip()}</td><td>${cost}</td></tr>'
+                
+                html += '</tbody></table>'
+                html += '<p style="font-size: 0.9em; color: #666;"><em>Based on $0.008 per GB per day (~$0.25/GB/month)</em></p>'
+        
+        # Extract retention policy table - more flexible regex
+        retention_section = re.search(r'## 🔄 Retention Policy(.+?)(?:✅|⚠️|🔴|##|$)', content, re.DOTALL)
+        if retention_section:
+            retention_rows = re.findall(r'\|\s*([^|]+)\s*\|\s*(\d+)\s*\|\s*([^|]+)\s*\|', retention_section.group(1))
+            # Filter out header and separator rows
+            retention_rows = [(p, d, s) for p, d, s in retention_rows if not ('Policy' in p or ':-' in p)]
+            if retention_rows:
+                html += '<h4>Retention Policy:</h4>'
+                html += '<table><thead><tr><th>Policy</th><th>Days</th><th>Status</th></tr></thead><tbody>'
+                
+                for policy, days, status in retention_rows:
+                    html += f'<tr><td>{policy.strip()}</td><td>{days}</td><td>{status.strip()}</td></tr>'
+                
+                html += '</tbody></table>'
+        
+        # Extract cleanup requirements if any - more flexible regex
+        cleanup_section = re.search(r'### 🔴 Cleanup Required(.+?)(?:###|##|$)', content, re.DOTALL)
+        if cleanup_section:
+            cleanup_rows = re.findall(r'\|\s*([^|]+)\s*\|\s*(\d+)\s*\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|', cleanup_section.group(1))
+            # Filter out header and separator rows
+            cleanup_rows = [(i, c, s, a) for i, c, s, a in cleanup_rows if not ('Issue' in i or ':-' in i)]
+            if cleanup_rows:
+                html += '<h4 style="color: #dc3545;">⚠️ Cleanup Required:</h4>'
+                html += '<table><thead><tr><th>Issue</th><th>Count</th><th>Size</th><th>Action</th></tr></thead><tbody>'
+                
+                for issue, count, size, action in cleanup_rows:
+                    html += f'<tr><td>{issue.strip()}</td><td>{count}</td><td>{size.strip()}</td><td>{action.strip()}</td></tr>'
+                
+                html += '</tbody></table>'
         
         html += '</div>'
         return html

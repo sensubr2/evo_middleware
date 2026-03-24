@@ -90,3 +90,35 @@ jobs:
         with:
           name: NDS_${{ matrix.name }}-${{ github.run_number }}
           path: ${{ github.workspace }}/build/${{ matrix.target }}/multiprocess/release/${{ matrix.driver_folder }}/fs/NDS_${{ matrix.name }}.zip
+      
+      # Generate CSV summary for consolidation
+      - name: Generate CSV summary
+        if: always()
+        run: |
+          mkdir -p /tmp/summary
+          
+          # Determine build status
+          if [ "${{ job.status }}" = "success" ]; then
+            build_status="✅ Passed"
+            passed=1
+            failed=0
+          else
+            build_status="❌ Failed"
+            passed=0
+            failed=1
+          fi
+          
+          # Create CSV in format expected by consolidate_l4_reports.py
+          cat > /tmp/summary/l4_astro_${{ matrix.name }}.csv << CSV_HEADER
+          Project,Target Type,Target Name,Build,Total,Passed,Failed
+          CSV_HEADER
+          
+          echo "Astro,IVP,${{ matrix.name }},$build_status,1,$passed,$failed" >> /tmp/summary/l4_astro_${{ matrix.name }}.csv
+      
+      - name: Upload CSV summary artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l4-astro-reports-${{ matrix.name }}
+          path: /tmp/summary/*.csv
+          if-no-files-found: ignore

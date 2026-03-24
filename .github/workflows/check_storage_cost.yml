@@ -161,115 +161,102 @@ jobs:
             report += `**Workflow:** ${{ github.workflow }}\n`;
             report += `**Run:** ${{ github.run_number }}\n\n`;
             
-            report += '## Storage Usage Summary\n\n';
+            report += '## 📊 Storage Summary\n\n';
             report += `${statusEmoji} **Status:** ${storageStatus.toUpperCase()}\n\n`;
-            report += `- **Total Artifacts:** ${totalCount}\n`;
-            report += `- **Total Storage:** ${totalSizeMB} MB (${totalSizeGB} GB)\n\n`;
             
-            // Add GitHub limits information
-            report += '### GitHub Storage Limits\n\n';
-            report += `- **GitHub Enterprise Limit:** ${GITHUB_ENTERPRISE_LIMIT_GB} GB per repository\n`;
-            report += `- **Safety Reduction (${SAFETY_REDUCTION_PERCENT * 100}%):** ${SAFE_MAX_GB} GB safe maximum\n`;
-            report += `- **Warning Threshold:** ${WARNING_THRESHOLD_GB} GB (60% of safe max)\n`;
-            report += `- **Critical Threshold:** ${CRITICAL_THRESHOLD_GB} GB (90% of safe max)\n\n`;
+            // Compact summary table
+            report += '| Metric | Value | Threshold |\n';
+            report += '|:-------|:------|:----------|\n';
+            report += `| Total Artifacts | ${totalCount} | - |\n`;
+            report += `| Total Storage | ${totalSizeGB} GB | ${SAFE_MAX_GB} GB max |\n`;
+            report += `| Warning Level | ${WARNING_THRESHOLD_GB} GB | 60% of max |\n`;
+            report += `| Critical Level | ${CRITICAL_THRESHOLD_GB} GB | 90% of max |\n\n`;
             
+            // Status message
             if (storageStatus === 'critical') {
-              report += '### ⚠️ CRITICAL: Storage Usage is High!\n\n';
-              report += `Storage has exceeded ${CRITICAL_THRESHOLD_GB} GB. Immediate cleanup recommended.\n\n`;
+              report += '⚠️ **CRITICAL:** Storage has exceeded ${CRITICAL_THRESHOLD_GB} GB. Immediate cleanup recommended.\n\n';
             } else if (storageStatus === 'warning') {
-              report += '### ⚠️ WARNING: Storage Usage is Elevated\n\n';
-              report += `Storage has exceeded ${WARNING_THRESHOLD_GB} GB. Consider cleanup soon.\n\n`;
+              report += '⚠️ **WARNING:** Storage has exceeded ${WARNING_THRESHOLD_GB} GB. Consider cleanup soon.\n\n';
             } else {
-              report += '### ✅ Storage Usage is Normal\n\n';
-              report += 'Current storage usage is within acceptable limits.\n\n';
+              report += '✅ **NORMAL:** Storage usage is within acceptable limits.\n\n';
             }
             
-            // Age distribution table
-            report += '## Artifacts by Age\n\n';
-            report += '| Age Range | Count | Size (MB) | Size (GB) |\n';
-            report += '|:----------|------:|----------:|----------:|\n';
+            // Age distribution table (more compact)
+            report += '### Artifacts by Age\n\n';
+            report += '| Age Range | Count | Size (GB) | % of Total |\n';
+            report += '|:----------|------:|----------:|-----------:|\n';
             
             for (const [ageRange, data] of Object.entries(artifactsByAge)) {
-              const sizeMB = (data.size / 1024 / 1024).toFixed(2);
               const sizeGB = (data.size / 1024 / 1024 / 1024).toFixed(2);
-              report += `| ${ageRange} | ${data.count} | ${sizeMB} | ${sizeGB} |\n`;
+              const percentage = totalSize > 0 ? ((data.size / totalSize) * 100).toFixed(1) : '0.0';
+              report += `| ${ageRange} | ${data.count} | ${sizeGB} | ${percentage}% |\n`;
             }
             report += '\n';
             
-            // Cost estimation
-            report += '## Cost Impact\n\n';
-            report += 'GitHub Actions storage is billed at **$0.008 per GB per day** (approximately $0.25/GB/month).\n\n';
+            // Cost estimation (compact table)
+            report += '## 💰 Cost Analysis\n\n';
+            report += '| Period | Estimated Cost |\n';
+            report += '|:-------|:---------------|\n';
             
             const estimatedMonthlyCost = (parseFloat(totalSizeGB) * 0.25).toFixed(2);
             const estimatedYearlyCost = (parseFloat(totalSizeGB) * 0.25 * 12).toFixed(2);
             
-            report += `- **Estimated Monthly Cost:** $${estimatedMonthlyCost}\n`;
-            report += `- **Estimated Yearly Cost:** $${estimatedYearlyCost}\n\n`;
+            report += `| Monthly | $${estimatedMonthlyCost} |\n`;
+            report += `| Yearly | $${estimatedYearlyCost} |\n\n`;
+            report += '_Based on $0.008 per GB per day (~$0.25/GB/month)_\n\n';
             
-            // Retention Policy Compliance
-            report += '## Retention Policy Compliance\n\n';
-            report += `GitHub standard retention policy: **${GITHUB_RETENTION_STANDARD_DAYS} days** default.\n\n`;
-            report += '### Policy Enforcement:\n\n';
-            report += `- **Cleanup Threshold:** ${CLEANUP_THRESHOLD_DAYS} days (with 5-day safety buffer)\n`;
-            report += `- **Warning Threshold:** ${WARNING_AGE_DAYS} days\n`;
-            report += `- **Automated Cleanup:** Daily at 2:00 AM UTC via \`artifact_cleanup.yml\`\n\n`;
+            // Retention Policy Compliance (compact)
+            report += '## 🔄 Retention Policy\n\n';
+            report += '| Policy | Days | Status |\n';
+            report += '|:-------|-----:|:-------|\n';
+            report += `| GitHub Standard | ${GITHUB_RETENTION_STANDARD_DAYS} | Default |\n`;
+            report += `| Cleanup Threshold | ${CLEANUP_THRESHOLD_DAYS} | 5-day buffer |\n`;
+            report += `| Warning Threshold | ${WARNING_AGE_DAYS} | 7-day notice |\n\n`;
             
             const exceededSizeGB = (retentionWarnings.exceeded.size / 1024 / 1024 / 1024).toFixed(2);
             const approachingSizeGB = (retentionWarnings.approaching.size / 1024 / 1024 / 1024).toFixed(2);
             
             if (retentionWarnings.exceeded.count > 0) {
-              report += `### 🔴 CRITICAL: Artifacts Exceeding Retention Threshold\n\n`;
-              report += `**${retentionWarnings.exceeded.count} artifacts** (${exceededSizeGB} GB) have exceeded the ${CLEANUP_THRESHOLD_DAYS}-day threshold and should be cleaned up immediately!\n\n`;
+              report += `### 🔴 Cleanup Required\n\n`;
+              report += `| Issue | Count | Size | Action |\n`;
+              report += `|:------|------:|:-----|:-------|\n`;
+              report += `| Exceeded threshold (${CLEANUP_THRESHOLD_DAYS}+ days) | ${retentionWarnings.exceeded.count} | ${exceededSizeGB} GB | Auto-delete next cycle |\n`;
               const exceededCost = (parseFloat(exceededSizeGB) * 0.25).toFixed(2);
-              report += `- **Cost impact:** $${exceededCost}/month\n`;
-              report += `- **Action:** These will be automatically deleted in the next cleanup cycle\n\n`;
+              report += `\n_Cost impact: $${exceededCost}/month_\n\n`;
             }
             
             if (retentionWarnings.approaching.count > 0) {
-              report += `### ⚠️ WARNING: Artifacts Approaching Retention Threshold\n\n`;
-              report += `**${retentionWarnings.approaching.count} artifacts** (${approachingSizeGB} GB) are between ${WARNING_AGE_DAYS}-${CLEANUP_THRESHOLD_DAYS - 1} days old.\n\n`;
-              report += `- These artifacts will be deleted within 7 days\n`;
-              report += `- Download any required artifacts before they are removed\n\n`;
+              report += `### ⚠️ Approaching Threshold\n\n`;
+              report += `| Issue | Count | Size | Action |\n`;
+              report += `|:------|------:|:-----|:-------|\n`;
+              report += `| ${WARNING_AGE_DAYS}-${CLEANUP_THRESHOLD_DAYS - 1} days old | ${retentionWarnings.approaching.count} | ${approachingSizeGB} GB | Delete within 7 days |\n\n`;
             }
             
             if (retentionWarnings.exceeded.count === 0 && retentionWarnings.approaching.count === 0) {
               report += '✅ All artifacts are within acceptable retention limits.\n\n';
             }
             
-            // Recommendations
-            report += '## Recommendations\n\n';
+            // Recommendations (compact)
+            report += '## 📋 Recommendations\n\n';
             
             const oldArtifactsSize = (artifactsByAge['31-90 days'].size + artifactsByAge['90+ days'].size) / 1024 / 1024 / 1024;
             const oldArtifactsCount = artifactsByAge['31-90 days'].count + artifactsByAge['90+ days'].count;
             
             if (oldArtifactsSize > 1) {
-              report += `- **Cleanup old artifacts:** ${oldArtifactsCount} artifacts (${oldArtifactsSize.toFixed(2)} GB) are older than 30 days\n`;
               const potentialSavings = (oldArtifactsSize * 0.25).toFixed(2);
-              report += `  - Potential monthly savings: $${potentialSavings}\n`;
+              report += `- **Cleanup ${oldArtifactsCount} old artifacts** (${oldArtifactsSize.toFixed(2)} GB) → Save $${potentialSavings}/month\n`;
             }
             
             if (storageStatus !== 'ok') {
-              report += '- **Reduce artifact retention:** Consider lowering retention-days for large artifacts\n';
-              report += '- **Optimize artifact size:** Compress artifacts before uploading\n';
-              report += '- **Remove unnecessary artifacts:** Only upload artifacts that are actually needed\n';
+              report += '- Reduce artifact retention periods for large files\n';
+              report += '- Compress artifacts before uploading\n';
+              report += '- Remove unnecessary artifacts\n';
             } else {
-              report += '- Current storage management is effective\n';
-              report += '- Continue monitoring storage usage regularly\n';
+              report += '- ✅ Storage management is effective\n';
+              report += '- Continue regular monitoring\n';
             }
             
-            report += '\n';
-            report += '## Automated Cleanup Policy\n\n';
-            report += 'The repository has an automated cleanup workflow (`artifact_cleanup.yml`) that:\n\n';
-            report += `- **Runs:** Daily at 2:00 AM UTC\n`;
-            report += `- **Retention Standard:** Based on GitHub's ${GITHUB_RETENTION_STANDARD_DAYS}-day default policy\n`;
-            report += `- **Cleanup Threshold:** ${CLEANUP_THRESHOLD_DAYS} days (${GITHUB_RETENTION_STANDARD_DAYS - CLEANUP_THRESHOLD_DAYS}-day safety buffer)\n`;
-            report += `- **Warning Threshold:** ${WARNING_AGE_DAYS} days\n`;
-            report += `- **Manual Trigger:** Available via workflow_dispatch\n\n`;
-            report += '**Why ' + CLEANUP_THRESHOLD_DAYS + ' days?**\n';
-            report += `GitHub's standard retention is ${GITHUB_RETENTION_STANDARD_DAYS} days. We enforce cleanup at ${CLEANUP_THRESHOLD_DAYS} days to:\n`;
-            report += '- Prevent hitting the hard 90-day limit and incurring costs\n';
-            report += '- Provide a 5-day buffer for manual intervention if needed\n';
-            report += '- Optimize storage costs by removing old artifacts proactively\n\n';
+            report += '\n_Automated cleanup runs daily at 2:00 AM UTC via `artifact_cleanup.yml`_\n';
             
             // Save report to file
             const fs = require('fs');

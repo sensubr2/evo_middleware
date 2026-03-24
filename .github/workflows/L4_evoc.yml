@@ -45,3 +45,35 @@ jobs:
           PR_NUMBER: ${{ inputs.pr_number }}
           GITHUB_CHECK_NAME: L4_EvoC_Sandbox_Jenkins
         run: python .github/scripts/trigger_jenkins.py
+      
+      # Generate CSV summary for consolidation
+      - name: Generate CSV summary
+        if: always()
+        run: |
+          mkdir -p /tmp/summary
+          
+          # Determine build status based on job status
+          if [ "${{ job.status }}" = "success" ]; then
+            build_status="✅ Passed"
+            passed=1
+            failed=0
+          else
+            build_status="❌ Failed"
+            passed=0
+            failed=1
+          fi
+          
+          # Create CSV in format expected by consolidate_l4_reports.py
+          cat > /tmp/summary/l4_evoc_sandbox.csv << CSV_HEADER
+          Project,Target Type,Target Name,Build,Total,Passed,Failed
+          CSV_HEADER
+          
+          echo "EvoC,Sandbox,Jenkins_SandBox,$build_status,1,$passed,$failed" >> /tmp/summary/l4_evoc_sandbox.csv
+      
+      - name: Upload CSV summary artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l4-evoc-reports
+          path: /tmp/summary/*.csv
+          if-no-files-found: ignore
