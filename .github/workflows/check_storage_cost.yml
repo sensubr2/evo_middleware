@@ -164,99 +164,69 @@ jobs:
             report += '## 📊 Storage Summary\n\n';
             report += `${statusEmoji} **Status:** ${storageStatus.toUpperCase()}\n\n`;
             
-            // Compact summary table
-            report += '| Metric | Value | Threshold |\n';
-            report += '|:-------|:------|:----------|\n';
-            report += `| Total Artifacts | ${totalCount} | - |\n`;
-            report += `| Total Storage | ${totalSizeGB} GB | ${SAFE_MAX_GB} GB max |\n`;
-            report += `| Warning Level | ${WARNING_THRESHOLD_GB} GB | 60% of max |\n`;
-            report += `| Critical Level | ${CRITICAL_THRESHOLD_GB} GB | 90% of max |\n\n`;
-            
-            // Status message
+            // Status message and next steps
             if (storageStatus === 'critical') {
-              report += '⚠️ **CRITICAL:** Storage has exceeded ${CRITICAL_THRESHOLD_GB} GB. Immediate cleanup recommended.\n\n';
+              report += `**Next Steps:** Immediate cleanup required. Storage has exceeded ${CRITICAL_THRESHOLD_GB} GB (90% of safe maximum).\n\n`;
             } else if (storageStatus === 'warning') {
-              report += '⚠️ **WARNING:** Storage has exceeded ${WARNING_THRESHOLD_GB} GB. Consider cleanup soon.\n\n';
+              report += `**Next Steps:** Consider cleanup soon. Storage has exceeded ${WARNING_THRESHOLD_GB} GB (60% of safe maximum).\n\n`;
             } else {
-              report += '✅ **NORMAL:** Storage usage is within acceptable limits.\n\n';
+              report += '**Next Steps:** Continue regular monitoring to maintain healthy storage levels.\n\n';
             }
             
-            // Age distribution table (more compact)
-            report += '### Artifacts by Age\n\n';
-            report += '| Age Range | Count | Size (GB) | % of Total |\n';
-            report += '|:----------|------:|----------:|-----------:|\n';
+            // Calculate age-based metrics
+            const exceededSizeGB = (retentionWarnings.exceeded.size / 1024 / 1024 / 1024).toFixed(2);
+            const approachingSizeGB = (retentionWarnings.approaching.size / 1024 / 1024 / 1024).toFixed(2);
+            const oldArtifactsSize = (artifactsByAge['31-90 days'].size + artifactsByAge['90+ days'].size) / 1024 / 1024 / 1024;
+            const oldArtifactsCount = artifactsByAge['31-90 days'].count + artifactsByAge['90+ days'].count;
+            const estimatedMonthlyCost = (parseFloat(totalSizeGB) * 0.25).toFixed(2);
+            const estimatedYearlyCost = (parseFloat(totalSizeGB) * 0.25 * 12).toFixed(2);
+            const potentialSavings = oldArtifactsSize > 1 ? (oldArtifactsSize * 0.25).toFixed(2) : '0.00';
             
+            // Single consolidated table with all metrics
+            report += '| Metric | Value | Details |\n';
+            report += '|:-------|:------|:--------|\n';
+            report += `| **Storage Status** | ${statusEmoji} ${storageStatus.toUpperCase()} | |\n`;
+            report += `| **Total Artifacts** | ${totalCount} | All artifacts in repository |\n`;
+            report += `| **Total Storage** | ${totalSizeGB} GB | Safe max: ${SAFE_MAX_GB} GB |\n`;
+            report += `| **Thresholds** | Warning: ${WARNING_THRESHOLD_GB} GB, Critical: ${CRITICAL_THRESHOLD_GB} GB | 60% and 90% of safe max |\n`;
+            
+            // Age breakdown
             for (const [ageRange, data] of Object.entries(artifactsByAge)) {
               const sizeGB = (data.size / 1024 / 1024 / 1024).toFixed(2);
               const percentage = totalSize > 0 ? ((data.size / totalSize) * 100).toFixed(1) : '0.0';
-              report += `| ${ageRange} | ${data.count} | ${sizeGB} | ${percentage}% |\n`;
+              report += `| - ${ageRange} | ${data.count} artifacts (${sizeGB} GB) | ${percentage}% of total |\n`;
             }
-            report += '\n';
             
-            // Cost estimation (compact table)
-            report += '## 💰 Cost Analysis\n\n';
-            report += '| Period | Estimated Cost |\n';
-            report += '|:-------|:---------------|\n';
-            
-            const estimatedMonthlyCost = (parseFloat(totalSizeGB) * 0.25).toFixed(2);
-            const estimatedYearlyCost = (parseFloat(totalSizeGB) * 0.25 * 12).toFixed(2);
-            
-            report += `| Monthly | $${estimatedMonthlyCost} |\n`;
-            report += `| Yearly | $${estimatedYearlyCost} |\n\n`;
-            report += '_Based on $0.008 per GB per day (~$0.25/GB/month)_\n\n';
-            
-            // Retention Policy Compliance (compact)
-            report += '## 🔄 Retention Policy\n\n';
-            report += '| Policy | Days | Status |\n';
-            report += '|:-------|-----:|:-------|\n';
-            report += `| GitHub Standard | ${GITHUB_RETENTION_STANDARD_DAYS} | Default |\n`;
-            report += `| Cleanup Threshold | ${CLEANUP_THRESHOLD_DAYS} | 5-day buffer |\n`;
-            report += `| Warning Threshold | ${WARNING_AGE_DAYS} | 7-day notice |\n\n`;
-            
-            const exceededSizeGB = (retentionWarnings.exceeded.size / 1024 / 1024 / 1024).toFixed(2);
-            const approachingSizeGB = (retentionWarnings.approaching.size / 1024 / 1024 / 1024).toFixed(2);
-            
+            // Retention warnings
             if (retentionWarnings.exceeded.count > 0) {
-              report += `### 🔴 Cleanup Required\n\n`;
-              report += `| Issue | Count | Size | Action |\n`;
-              report += `|:------|------:|:-----|:-------|\n`;
-              report += `| Exceeded threshold (${CLEANUP_THRESHOLD_DAYS}+ days) | ${retentionWarnings.exceeded.count} | ${exceededSizeGB} GB | Auto-delete next cycle |\n`;
               const exceededCost = (parseFloat(exceededSizeGB) * 0.25).toFixed(2);
-              report += `\n_Cost impact: $${exceededCost}/month_\n\n`;
+              report += `| **Cleanup Required** | 🔴 ${retentionWarnings.exceeded.count} artifacts (${exceededSizeGB} GB) | ${CLEANUP_THRESHOLD_DAYS}+ days old - Auto-delete next cycle (saves $${exceededCost}/month) |\n`;
             }
-            
             if (retentionWarnings.approaching.count > 0) {
-              report += `### ⚠️ Approaching Threshold\n\n`;
-              report += `| Issue | Count | Size | Action |\n`;
-              report += `|:------|------:|:-----|:-------|\n`;
-              report += `| ${WARNING_AGE_DAYS}-${CLEANUP_THRESHOLD_DAYS - 1} days old | ${retentionWarnings.approaching.count} | ${approachingSizeGB} GB | Delete within 7 days |\n\n`;
+              report += `| **Approaching Threshold** | ⚠️ ${retentionWarnings.approaching.count} artifacts (${approachingSizeGB} GB) | ${WARNING_AGE_DAYS}-${CLEANUP_THRESHOLD_DAYS - 1} days old - Delete within 7 days |\n`;
             }
-            
             if (retentionWarnings.exceeded.count === 0 && retentionWarnings.approaching.count === 0) {
-              report += '✅ All artifacts are within acceptable retention limits.\n\n';
+              report += `| **Retention Compliance** | ✅ All compliant | All artifacts within ${GITHUB_RETENTION_STANDARD_DAYS}-day policy |\n`;
             }
             
-            // Recommendations (compact)
-            report += '## 📋 Recommendations\n\n';
+            // Cost analysis
+            report += `| **Monthly Cost** | $${estimatedMonthlyCost} | Based on $0.008/GB/day (~$0.25/GB/month) |\n`;
+            report += `| **Yearly Cost** | $${estimatedYearlyCost} | Projected annual cost |\n`;
             
-            const oldArtifactsSize = (artifactsByAge['31-90 days'].size + artifactsByAge['90+ days'].size) / 1024 / 1024 / 1024;
-            const oldArtifactsCount = artifactsByAge['31-90 days'].count + artifactsByAge['90+ days'].count;
-            
+            // Potential savings
             if (oldArtifactsSize > 1) {
-              const potentialSavings = (oldArtifactsSize * 0.25).toFixed(2);
-              report += `- **Cleanup ${oldArtifactsCount} old artifacts** (${oldArtifactsSize.toFixed(2)} GB) → Save $${potentialSavings}/month\n`;
+              report += `| **Potential Savings** | $${potentialSavings}/month | By cleaning ${oldArtifactsCount} old artifacts (${oldArtifactsSize.toFixed(2)} GB) |\n`;
             }
             
+            // Recommendations
             if (storageStatus !== 'ok') {
-              report += '- Reduce artifact retention periods for large files\n';
-              report += '- Compress artifacts before uploading\n';
-              report += '- Remove unnecessary artifacts\n';
+              report += `| **Recommendations** | Reduce retention periods | Compress artifacts, remove unnecessary files |\n`;
             } else {
-              report += '- ✅ Storage management is effective\n';
-              report += '- Continue regular monitoring\n';
+              report += `| **Recommendations** | ✅ Storage management effective | Continue monitoring |\n`;
             }
             
-            report += '\n_Automated cleanup runs daily at 2:00 AM UTC via `artifact_cleanup.yml`_\n';
+            report += '\n';
+            report += '_Automated cleanup runs daily at 2:00 AM UTC via `artifact_cleanup.yml`_\n';
             
             // Save report to file
             const fs = require('fs');

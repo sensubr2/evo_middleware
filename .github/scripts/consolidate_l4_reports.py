@@ -202,15 +202,15 @@ def main(artifacts_dir):
     markdown_lines.extend([
         "#### 📊 Summary by Project",
         "",
-        "| Project | Pass % | Targets | Total Builds | Failed |",
-        "|:--------|-------:|--------:|-------------:|-------:|"
+        "| Project | Status | Pass % | Targets | Passed | Failed |",
+        "|:--------|:-------|-------:|--------:|-------:|-------:|"
     ])
     
     # Add Total row first
     total_targets = sum(data['targets'] for data in agg_by_project.values())
     total_emoji = get_status_emoji(pass_pct)
-    total_line = (f"| {total_emoji} **Total** | {pass_pct}% | {total_targets} | {grand_total['Total']} | "
-                  f"{grand_total['Failed']} |")
+    total_line = (f"| {total_emoji} **Total** | {pass_pct}% pass | {pass_pct}% | {total_targets} | "
+                  f"{grand_total['Passed']} | {grand_total['Failed']} |")
     markdown_lines.append(total_line)
     
     # Then add individual projects
@@ -218,8 +218,9 @@ def main(artifacts_dir):
         data = agg_by_project[project]
         proj_pass_pct = round((data['Passed'] / data['Total']) * 100) if data['Total'] > 0 else 0
         emoji = get_status_emoji(proj_pass_pct)
-        line = (f"| {emoji} **{project}** | {proj_pass_pct}% | {data['targets']} | {data['Total']} | "
-                f"{data['Failed']} |")
+        status_text = f"{proj_pass_pct}% pass" if data['Total'] > 0 else "No data"
+        line = (f"| {emoji} **{project}** | {status_text} | {proj_pass_pct}% | {data['targets']} | "
+                f"{data['Passed']} | {data['Failed']} |")
         markdown_lines.append(line)
     
     markdown_lines.append("")
@@ -228,8 +229,8 @@ def main(artifacts_dir):
     markdown_lines.extend([
         "#### 🎯 Summary by Target Type",
         "",
-        "| Project | Target Type | Pass % | Targets | Total Builds | Failed |",
-        "|:--------|:------------|-------:|--------:|-------------:|-------:|"
+        "| Project | Target Type | Status | Pass % | Targets | Passed | Failed |",
+        "|:--------|:------------|:-------|-------:|--------:|-------:|-------:|"
     ])
     
     for project in sorted(agg_by_project_type.keys()):
@@ -237,8 +238,9 @@ def main(artifacts_dir):
             data = agg_by_project_type[project][target_type]
             type_pass_pct = round((data['Passed'] / data['Total']) * 100) if data['Total'] > 0 else 0
             emoji = get_status_emoji(type_pass_pct)
-            line = (f"| **{project}** | {emoji} {target_type} | {type_pass_pct}% | {data['targets']} | {data['Total']} | "
-                    f"{data['Failed']} |")
+            status_text = f"{type_pass_pct}% pass" if data['Total'] > 0 else "No data"
+            line = (f"| **{project}** | {emoji} {target_type} | {status_text} | {type_pass_pct}% | {data['targets']} | "
+                    f"{data['Passed']} | {data['Failed']} |")
             markdown_lines.append(line)
     
     markdown_lines.extend(["", "---", ""])
@@ -247,8 +249,8 @@ def main(artifacts_dir):
     markdown_lines.extend([
         "#### 📋 Detailed Build Results",
         "",
-        "| Project | Target Type | Target Name | Build Status |",
-        "|:--------|:------------|:------------|:-------------|"
+        "| Project | Target Type | Target Name | Build Status | Result |",
+        "|:--------|:------------|:------------|:-------------|:-------|"
     ])
     
     last_project, last_target_type = "", ""
@@ -259,14 +261,24 @@ def main(artifacts_dir):
         display_target_type = target_type if (target_type != last_target_type or project != last_project) else ""
         
         build_state = row.get('Build', '-')
+        
+        # Determine result text based on build state
+        if 'Passed' in str(build_state):
+            result_text = "✅ Success"
+        elif 'Failed' in str(build_state):
+            result_text = "❌ Failure"
+        elif 'Cancelled' in str(build_state):
+            result_text = "🟡 Cancelled"
+        else:
+            result_text = "❓ Unknown"
 
-        line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} |")
+        line = (f"| {display_project} | {display_target_type} | {row['Target Name']} | {build_state} | {result_text} |")
         markdown_lines.append(line)
         
         last_project, last_target_type = project, target_type
 
     # Add Grand Total row
-    total_line = (f"| **Grand Total** | | | **{grand_total['Passed']}** Passed / **{grand_total['Failed']}** Failed |")
+    total_line = (f"| **Grand Total** | | | | **{grand_total['Passed']}** Passed / **{grand_total['Failed']}** Failed |")
     markdown_lines.append(total_line)
     
     markdown_lines.extend(["", "**Note:** L4 workflows run build validation only (no functional tests)", ""])
