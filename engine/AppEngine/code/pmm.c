@@ -1045,30 +1045,39 @@ void PMMSetCEScheduleRebootEnabled(_in_ BOOLEAN enabled)
 {
     EPGE_ENTRY_DBG(("PMMSetCEScheduleRebootEnabled"));
 
-    f_ce_schedule_reboot_enabled = enabled;
-    EPGE_DBG(("CE schedule reboot enabled: %u", enabled));
-
-    if (enabled == FALSE)
+    if (f_ce_schedule_reboot_enabled != enabled)
     {
-        /* Stop all CE schedule reboot timers */
-        if (TIMEUTIL_IsTimerRunning(&f_standby_reboot_timer))
-        {
-            TIMEUTIL_ClearTimer(&f_standby_reboot_timer);
-        }
-        if (f_ce_reboot_window_timer_id != INVALID_TIMER_ID)
-        {
-            TIMERUTIL_StopTimer(f_ce_reboot_window_timer_id);
-            f_ce_reboot_window_timer_id = INVALID_TIMER_ID;
-        }
-        if (f_ce_reboot_confirm_timer_id != INVALID_TIMER_ID)
-        {
-            TIMERUTIL_StopTimer(f_ce_reboot_confirm_timer_id);
-            f_ce_reboot_confirm_timer_id = INVALID_TIMER_ID;
-        }
-    }
+        f_ce_schedule_reboot_enabled = enabled;
+        f_ce_sw_dwld_pending = FALSE;
+        f_ce_awaiting_confirmation = FALSE;
+        EPGE_DBG(("CE schedule reboot enabled: %u", enabled));
 
-    /* Call AutoStandbyRebootInit to start the appropriate timer */
-    AutoStandbyRebootInit();
+        if (enabled == FALSE)
+        {
+            /* Stop all CE schedule reboot timers */
+            if (TIMEUTIL_IsTimerRunning(&f_standby_reboot_timer))
+            {
+                TIMEUTIL_ClearTimer(&f_standby_reboot_timer);
+            }
+            if (f_ce_reboot_window_timer_id != INVALID_TIMER_ID)
+            {
+                TIMERUTIL_StopTimer(f_ce_reboot_window_timer_id);
+                f_ce_reboot_window_timer_id = INVALID_TIMER_ID;
+            }
+            if (f_ce_reboot_confirm_timer_id != INVALID_TIMER_ID)
+            {
+                TIMERUTIL_StopTimer(f_ce_reboot_confirm_timer_id);
+                f_ce_reboot_confirm_timer_id = INVALID_TIMER_ID;
+            }
+        }
+
+        /* Call AutoStandbyRebootInit to start the appropriate timer */
+        AutoStandbyRebootInit();
+    }
+    else
+    {
+        EPGE_DBG(("CE schedule reboot enabled unchanged: %u", enabled));
+    }
 
     EPGE_EXIT_DBG(("PMMSetCEScheduleRebootEnabled"));
 }
