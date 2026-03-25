@@ -48,7 +48,12 @@ jobs:
       - name: Checkout evo_middleware at PR commit
         run: |
           cd ${{ github.workspace }}/code/evo_middleware
+          echo "Fetching PR ${{ inputs.pr_number }} with commit ${{ inputs.commit_sha }}"
+          git fetch evo_middleware '+refs/pull/*/head:refs/remotes/origin/pr/*'
+          git checkout ${{ inputs.commit_sha }}
           git submodule update --init player/abr
+          echo "Current commit: ${{ inputs.commit_sha }}"
+          git log -5 --oneline
 
       # Build the target using make_evo
       - name: Build ${{ matrix.name }}
