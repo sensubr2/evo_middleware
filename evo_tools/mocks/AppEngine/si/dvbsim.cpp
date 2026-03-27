@@ -481,11 +481,6 @@ void STORAGE_HandleTDTAndTOTNotification()
     GetInstance<AppEngine_dvbsimMock>().STORAGE_HandleTDTAndTOTNotification();
 }
 
-STATUS PMM_HandleTDTAcquired()
-{
-    return (GetInstance<AppEngine_dvbsimMock>().PMM_HandleTDTAcquired());
-}
-
 BOOLEAN TRANSPORTSTREAM_IsManualTunePerformed()
 {
     return (GetInstance<AppEngine_dvbsimMock>().TRANSPORTSTREAM_IsManualTunePerformed());

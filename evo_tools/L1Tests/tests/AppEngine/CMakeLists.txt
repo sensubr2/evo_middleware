@@ -72,7 +72,8 @@ cmake_minimum_required(VERSION 3.8)
         -DEPGE_NV_MAX_CS_APPLICABLE_PROFILES=10
         -DFEATURE_OPTIMIZED_SERVICE_LIST
         -DFEATURE_NGBH_SUPPORT
-        -DEPGENGINE_CONFIG_STATISTIC_ENGINE)
+        -DEPGENGINE_CONFIG_STATISTIC_ENGINE
+        -DFEATURE_AUTO_STANDBY_REBOOT)
 
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
@@ -120,6 +121,8 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/core/parambag/inc
         ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc
         ${INC_FILE_OFFSET}/evo_middleware/engine/DynamicLite/include
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/msp/msp_core/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/xtv/msp/Dep/HeaderFiles/common_utils/inc/
         ${MOCK_FILE_OFFSET}/AppEngine/
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/
@@ -134,6 +137,7 @@ cmake_minimum_required(VERSION 3.8)
         epgadsTest.cpp
         channelsegmentation/csprofileTest.cpp
         recommendations/owrparserTest.cpp
+        pmmTest.cpp
         ${DVB_SIM_TEST})
 
     set(SOURCE_FILES
@@ -142,6 +146,7 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/AppEngine/code/epgads.c
         ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/csprofile.c
         ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/owrparser.c
+        ${SRC_FILE_OFFSET}/AppEngine/code/pmm.c
         ${DVB_SIM_SOURCE})
 
     set(MOCK_FILES
@@ -150,6 +155,7 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/AppEngine/epgads.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csprofile.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/owrparser.cpp
+        ${MOCK_FILE_OFFSET}/AppEngine/pmm.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/si/dvbsim.cpp)
 
     include(FetchContent)
