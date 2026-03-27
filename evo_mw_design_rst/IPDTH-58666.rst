@@ -4,7 +4,7 @@ Add Conviva Notification for Ad Break Events with Struct-Based APIs
 
 :Author: Code Designer Agent
 :Date: 2026-03-24
-:Version: 6.0
+:Version: 7.0
 :Status: Implementation Complete (Restructured)
 :JIRA ID: IPDTH-58666
 
@@ -13,15 +13,16 @@ Add Conviva Notification for Ad Break Events with Struct-Based APIs
 Index
 =====
 
-1. `Stories`_ - Pull requests associated with this EPIC, with authors, dates, and links
-2. `Overview`_ - Feature overview and key design decisions at a glance
-3. `Story: IPDTH-58668 <#story-ipdth-58668>`_ - Ad Break Notification APIs (Design, Implementation, Threads, Memory)
-4. `Story: IPDTH-58669/IPDTH-58670 <#story-ipdth-58669-58670>`_ - ConvivaLoggingProxy Ad Session Management (Design, Implementation, Threads, Memory)
-5. `Story: IPDTH-58669 <#story-ipdth-58669-final>`_ - Final Conviva Integration with PodStart/PodEnd (Design, Implementation, Threads, Memory)
-6. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
-7. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
-8. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases with Conviva dashboard screenshot
-9. `Change History`_ - Version history of this design document
+1. `Stories <#stories>`_ - Pull requests associated with this EPIC, with authors, dates, and links
+2. `Overview <#overview>`_ - Feature overview and key design decisions at a glance
+3. `Story: IPDTH-58668 — Ad Break Notification APIs <#story-ipdth-58668--ad-break-notification-apis>`_ - Ad Break Notification APIs (Design, Implementation, Threads, Memory)
+4. `Story: IPDTH-58669/IPDTH-58670 — ConvivaLoggingProxy Ad Session Management <#story-ipdth-58669ipdth-58670--convivaloggingproxy-ad-session-management>`_ - ConvivaLoggingProxy Ad Session Management (Design, Implementation, Threads, Memory)
+5. `Story: IPDTH-58669 — Final Conviva Integration with PodStart/PodEnd <#story-ipdth-58669--final-conviva-integration-with-podstartpodend>`_ - Final Conviva Integration with PodStart/PodEnd (Design, Implementation, Threads, Memory)
+6. `Story: IPDTH-58875 — Adbreak v2 Event Stream Parsing and NotifyAdBreakStartEvent API Simplification <#story-ipdth-58875--adbreak-v2-event-stream-parsing-and-notifyadbreakstartevent-api-simplification>`_ - Adbreak v2 Event Stream Parsing and NotifyAdBreakStartEvent API Simplification (Design, Implementation, Threads, Memory)
+7. `L1 Test Coverage Summary <#l1-test-coverage-summary>`_ - Consolidated L1 unit test coverage across all stories
+8. `L3 Integration Test Coverage Summary <#l3-integration-test-coverage-summary>`_ - Consolidated L3 integration test scenarios across all stories
+9. `L4 Validation Use Cases <#l4-validation-use-cases>`_ - Detailed L4 system-level validation test cases with Conviva dashboard screenshot
+10. `Change History <#change-history>`_ - Version history of this design document
 
 ----
 
@@ -45,25 +46,31 @@ Stories
      - Copilot / rohanalli87
      - `PR #1508 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1508>`_
      - 2026-02-25
-     - `Story: IPDTH-58668 <#story-ipdth-58668>`_ (Design, Implementation, Threads, Memory)
+     - `Story: IPDTH-58668 — Ad Break Notification APIs <#story-ipdth-58668--ad-break-notification-apis>`_
    * - 2
      - IPDTH-58669 / IPDTH-58670
      - Copilot / rohanalli87
      - `PR #1555 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1555>`_
      - 2026-03-04
-     - `Story: IPDTH-58669/IPDTH-58670 <#story-ipdth-58669-58670>`_ (Design, Implementation, Threads, Memory)
+     - `Story: IPDTH-58669/IPDTH-58670 — ConvivaLoggingProxy Ad Session Management <#story-ipdth-58669ipdth-58670--convivaloggingproxy-ad-session-management>`_
    * - 3
      - IPDTH-58669
      - Copilot / rohanalli87
      - `PR #1572 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1572>`_
-     - Open (current)
-     - `Story: IPDTH-58669 <#story-ipdth-58669-final>`_ (Design, Implementation, Threads, Memory)
+     - 2026-03-17
+     - `Story: IPDTH-58669 — Final Conviva Integration with PodStart/PodEnd <#story-ipdth-58669--final-conviva-integration-with-podstartpodend>`_
    * - 4
      - Documentation
      - Code Designer Agent / latramia
      - `PR #1555 <PR https://github.com/synamedia-evo-sw/evo_middleware/pull/1600>`_Epic .rst upgrade
-     - 2026-03-24 (created)
+     - 2026-03-24 
      - Version 5.0 restructuring, Version 6.0 L4 consolidation and version management
+   * - 5
+     - IPDTH-58875
+     - Copilot / rohanalli87
+     - `PR #1602 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1602>`_
+     - 2026-03-27
+     - `Story: IPDTH-58875 — Adbreak v2 Event Stream Parsing and NotifyAdBreakStartEvent API Simplification <#story-ipdth-58875--adbreak-v2-event-stream-parsing-and-notifyadbreakstartevent-api-simplification>`_
 
 ----
 
@@ -84,17 +91,19 @@ lifecycle, and a multi-session heartbeat timer backed by a per-session
 .. note::
 
    **Version 5.0 supersedes Version 4.0.**  This revision restructures the
-   document per review feedback: all source code and test code blocks have
-   been removed in favour of prose descriptions; PR, summary, and L4
-   validation tables have been added at the top for quick reference.
+document per review feedback: all source code and test code blocks have
+been removed in favour of prose descriptions; PR, summary, and L4
+validation tables have been added at the top for quick reference.
 
-**Implementation covers three JIRA tickets across three PRs:**
+**Implementation covers four JIRA tickets across four PRs:**
 
 - **IPDTH-58668** — Ad break start/end notification APIs
   (``NotifyAdBreakStartEvent`` / ``NotifyAdBreakEndEvent``)
 - **IPDTH-58669** — ConvivaLoggingProxy: ad session create / destroy / attach
   lifecycle
 - **IPDTH-58670** — ConvivaPlatformIntegration: multi-session heartbeat timer
+- **IPDTH-58875** — Adbreak v2 event stream parsing and ``NotifyAdBreakStartEvent``
+  API simplification
 
 **Key Design Decisions:**
 
@@ -691,6 +700,320 @@ Memory Details
 
 ----
 
+
+.. _story-ipdth-58875-final:
+
+Story: IPDTH-58875 — Adbreak v2 Event Stream Parsing and NotifyAdBreakStartEvent API Simplification
+================================================================================
+
+This story introduces ``com.synamedia.dai.adbreak.v2`` event stream parsing
+in ``http_nonts_play.c``, populating ``PLAYER_AD_EVENT_INFO.message`` with
+the raw XML attribute blob, and simplifies ``NotifyAdBreakStartEvent()`` to
+read ad metadata directly from ``adEventInfo.message`` rather than accepting
+separate ``adMessage`` / ``adMessageLength`` parameters.
+
+Design
+------
+
+**Scope:**
+
+1. ``http_nonts_play.c`` — Add ``ParseAdEventMessage()`` routing and
+   ``CopyAdbreakV2XmlAttrValueToAdEventMessage()`` to detect
+   ``com.synamedia.dai.adbreak.v2`` events in the DASH event stream and
+   store the raw ``XmlData`` attribute value in ``PLAYER_AD_EVENT_INFO.message``.
+2. ``media_event_logger.c`` / ``event_logger.h`` — Simplify
+   ``NotifyAdBreakStartEvent()`` to read ``adEventInfo.message`` and extract
+   ``universalAdId`` and ``adType`` XML attributes via ``ExtractAdbreakParameter()``.
+
+**Adbreak v2 Event Stream Payload Format:**
+
+The DASH event stream delivers ``EXT-X-DATERANGE`` entries that are parsed into
+``PLAYER_DATE_RANGE_INFO`` structs.  A ``com.synamedia.dai.adbreak.v2``
+adbreak entry has the following characteristics:
+
+.. code-block:: text
+
+    classId      = urn:synamedia:dai:2023:measurement
+    id           = 15
+    classIdValue = com.synamedia.dai.adbreak.v2
+    startOffset  = 0 ms (0.000 seconds)
+    endOffset    = 10016 ms (10.016 seconds)
+    dateRangeParamsCount = 2
+    Param 0:
+      attrId    = XmlData
+      attrValue = <dai:AdBreak universalAdId="..." adType="Pre-roll" adTitle="..." duration="10" ... />
+
+The ``attrValue`` XML blob is an XML fragment beginning with ``<dai:AdBreak``
+and ending with ``/>`` that carries ``universalAdId``, ``adType``,
+``adTitle``, ``duration``, and other ad attributes as XML attributes.
+
+**ParseAdEventMessage — Routing Logic:**
+
+``ParseAdEventMessage(PLAYER_DATE_RANGE_INFO*, PLAYER_AD_EVENT_INFO*)``
+inspects the first ``dateRangeParams`` entry and routes to the appropriate
+parser based on ``attrId`` and ``classId`` / ``classIdValue``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 30 40
+
+   * - attrId
+     - classId / classIdValue
+     - Action
+   * - ``messageData``
+     - any
+     - Base64-decode ``attrValue`` → ``ad_event->message``
+   * - ``xmlData``
+     - ``urn:scte:scte35:2014:xml+bin`` or ``urn:scte:scte35:2014:xml+binary``
+     - Strip ``<scte35:Binary>`` wrapper, Base64-decode, optionally URL-encode
+       for tracking events
+   * - ``xmlData``
+     - ``urn:synamedia:dai:2023:measurement`` AND
+       ``com.synamedia.dai.adbreak.v2``
+     - Validate ``attrValue`` begins with ``<dai:AdBreak``, then call
+       ``CopyAdbreakV2XmlAttrValueToAdEventMessage()`` to copy the raw XML
+       blob directly into ``ad_event->message``
+
+**CopyAdbreakV2XmlAttrValueToAdEventMessage — Copy Logic:**
+
+``CopyAdbreakV2XmlAttrValueToAdEventMessage(attrValue, attrValueLength,
+&ad_event->message, &ad_event->messageLength)`` performs the following steps:
+
+1. Validates all input pointers are non-NULL.
+2. Allocates ``attrValueLength + 1`` bytes via ``APIMalloc`` and stores the
+   pointer in ``*ad_message``.
+3. Zero-initialises the allocated buffer (``memset_s`` / ``memset``).
+4. Copies ``attrValueLength`` bytes from ``attrValue`` into the buffer
+   (``memcpy_s`` / ``memcpy``).
+5. Null-terminates the buffer: ``(*ad_message)[attrValueLength] = '\0'``.
+6. Sets ``*messageLength = attrValueLength + 1``.
+
+The result is that ``PLAYER_AD_EVENT_INFO.message`` now holds a
+null-terminated copy of the raw ``<dai:AdBreak ... />`` XML fragment, and
+``PLAYER_AD_EVENT_INFO.messageLength`` holds its length including the
+null terminator.
+
+**ExtractAdbreakParameter — XML Attribute Extraction:**
+
+``ExtractAdbreakParameter(input, inputLength, paramName, output, outputSize)``
+is a unified helper in ``media_event_logger.c`` that supports both URL-style
+(``param=value&``) and XML attribute-style (``param="value"  ``) parameter
+extraction:
+
+1. Searches ``input`` for ``paramName`` using ``strstr_s``.
+2. Value starts immediately after ``paramName`` (e.g. after ``universalAdId="``).
+3. Value ends at the first ``'&'``, ``'"'``, ``' '``, or end of string.
+4. Result is copied into ``output`` via ``strncpy_s``.
+
+Used in ``NotifyAdBreakStartEvent()`` to extract:
+
+- ``"universalAdId=\""`` → ``adId``
+- ``"adType=\""`` → raw position string, then mapped via ``strncasecmp_s``
+  to ``"Pre-roll"`` / ``"Mid-roll"`` / ``"Post-roll"``
+
+**Old vs New API:**
+
+.. code-block:: text
+
+    /* Old signature (4 parameters) */
+    void NotifyAdBreakStartEvent(
+        const PLAYER_AD_EVENT_INFO* adEventInfo,
+        unsigned char* adMessage,
+        uint32_t adMessageLength,
+        const PLAYER_CONTENT_EVENT_INFO* contentInfo);
+
+    /* New signature (2 parameters) */
+    void NotifyAdBreakStartEvent(
+        const PLAYER_AD_EVENT_INFO adEventInfo,
+        const PLAYER_CONTENT_EVENT_INFO contentInfo);
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +-------------------------------------------+
+    | DASH Manifest / EXT-X-DATERANGE            |
+    | classId      = urn:synamedia:dai:2023:...  |
+    | classIdValue = com.synamedia.dai.adbreak.v2|
+    | attrId       = XmlData                     |
+    | attrValue    = <dai:AdBreak ... />         |
+    +------------------+------------------------+
+                       |
+                       | PopulateAdEventList()
+                       v
+    +-------------------------------------------+
+    | http_nonts_play.c                         |
+    | ParseAdEventMessage()                      |
+    |  +-- detects urn:synamedia:dai:2023:...   |
+    |  +-- detects com.synamedia.dai.adbreak.v2 |
+    |  +-- validates <dai:AdBreak prefix        |
+    |  +-- CopyAdbreakV2XmlAttrValueTo          |
+    |       AdEventMessage()                    |
+    |       → allocates & copies XML blob      |
+    |       → stores in ad_event->message       |
+    +------------------+------------------------+
+                       |
+                       | PLAYER_AD_EVENT_INFO.message
+                       | = <dai:AdBreak universalAdId="..."
+                       |    adType="Pre-roll" ... />
+                       v
+    +-------------------------------------------+
+    | http_nonts_play.c (call site)             |
+    | NotifyAdBreakStartEvent(adEvent, ci)       |
+    +------------------+------------------------+
+                       |
+                       v
+    +-------------------------------------------+
+    | media_event_logger.c                      |
+    | NotifyAdBreakStartEvent()                  |
+    |  +-- ExtractAdbreakParameter(             |
+    |  |     "universalAdId=\"") → adId         |
+    |  +-- ExtractAdbreakParameter(             |
+    |  |     "adType=\"") → adPosition          |
+    |  +-- fallback: adId="unknown" if NULL msg |
+    |  +-- fallback: position from startOffset  |
+    |  +-- adDuration = (end-start)/1000 secs   |
+    |  +-- NotifyLoggingEvent(ADBREAK_START)    |
+    +------------------+------------------------+
+                       |
+                       v
+    +-------------------------------------------+
+    | ConvivaLoggingProxy                       |
+    | createAdConvivaSession()                   |
+    +-------------------------------------------+
+
+**Full Data Flow — Adbreak v2:**
+
+.. code-block:: text
+
+    1. DASH player receives EXT-X-DATERANGE with:
+         CLASS-ID="urn:synamedia:dai:2023:measurement"
+         X-COM.SYNAMEDIA.DAI.ADBREAK.V2-XMLDATA="<dai:AdBreak
+             universalAdId="urn:adid:..." adType="Pre-roll" ... />"
+
+    2. ABR wrapper populates PLAYER_DATE_RANGE_INFO:
+         .classId         = "urn:synamedia:dai:2023:measurement"
+         .classIdValue    = "com.synamedia.dai.adbreak.v2"
+         .dateRangeParams[0].attrId    = "XmlData"
+         .dateRangeParams[0].attrValue = "<dai:AdBreak ... />"
+         .startOffset = 0, .endOffset = 10016
+
+    3. http_nonts_play.c / PopulateAdEventList() calls ParseAdEventMessage():
+         a. attrId == "XmlData" → enters XML branch
+         b. classId == "urn:synamedia:dai:2023:measurement"
+            AND classIdValue == "com.synamedia.dai.adbreak.v2" → adbreak.v2 branch
+         c. attrValue starts with "<dai:AdBreak" → format validated
+         d. CopyAdbreakV2XmlAttrValueToAdEventMessage() called:
+              – APIMalloc(attrValueLength + 1)
+              – memcpy attrValue bytes into buffer
+              – ad_event->message    = "<dai:AdBreak ... />\0"
+              – ad_event->messageLength = attrValueLength + 1
+
+    4. PLAYER_AD_EVENT_INFO stored in adbreaksList.adEvent[n]:
+         .id            = "15"
+         .startPosition = 0
+         .endPosition   = 10016
+         .message       = "<dai:AdBreak universalAdId="..." adType="Pre-roll" .../>"
+         .messageLength = (length of above string + 1)
+
+    5. Playback position crosses adEvent.startPosition →
+       NotifyAdBreakStartEvent(adEvent, contentInfo) called:
+         a. adEventInfo.message != NULL → extract XML attributes
+         b. ExtractAdbreakParameter(..., "universalAdId=\"", ...) → adId
+         c. ExtractAdbreakParameter(..., "adType=\"", ...) → adPosition
+         d. adDuration = (10016 - 0) / 1000 = 10 seconds
+         e. NotifyLoggingEvent(ADBREAK_START, msg) with:
+              #adId=<universalAdId>
+              #adPosition=Pre-roll
+              #adDuration=10
+              #assetName=Astro_Ad
+              ...
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``xtv/xpvr/src/engine/src/http_nonts_play.c`` — Three changes:
+
+  1. **New constant** ``CLASS_ID_VAL_ADBREAK = "com.synamedia.dai.adbreak.v2"`` (replaces ``"com.synamedia.dai.adbreak"``), plus ``CHECK_ADBREAK_V2_ATTRVALUE_BEGIN_STRING = "<dai:AdBreak"`` and ``STRING_CLASSID_VARIANT3 = "urn:synamedia:dai:2023:measurement"``.
+
+  2. **New helper** ``CopyAdbreakV2XmlAttrValueToAdEventMessage(attrValue, attrValueLength, &ad_message, &messageLength)`` — allocates a buffer, copies the raw ``<dai:AdBreak ... />`` XML blob, null-terminates, and sets ``messageLength = attrValueLength + 1``.  Uses ``memset_s`` / ``memcpy_s`` when ``SAFEC_LIB_SUPPORT`` is defined.
+
+  3. **Extended** ``ParseAdEventMessage()`` — in the ``xmlData`` attribute branch, added a new ``else if`` condition that triggers when ``classId == "urn:synamedia:dai:2023:measurement"`` AND ``classIdValue == "com.synamedia.dai.adbreak.v2"``.  Validates the ``attrValue`` starts with ``"<dai:AdBreak"`` and calls ``CopyAdbreakV2XmlAttrValueToAdEventMessage()``.
+
+  4. **Updated call site** — ``NotifyAdBreakStartEvent`` now receives ``adbreaksList.adEvent[n]`` (by value) and ``adbreaksList.contentInfo`` (by value) using the simplified 2-argument API.
+
+- ``cmaf/logging_client/event_logger.h`` — Updated ``NotifyAdBreakStartEvent``
+  declaration: removed ``unsigned char* adMessage`` and
+  ``uint32_t adMessageLength`` parameters.  New signature accepts
+  ``PLAYER_AD_EVENT_INFO`` and ``PLAYER_CONTENT_EVENT_INFO`` by value.
+
+- ``cmaf/logging_client/media_event_logger.c`` — Updated
+  ``NotifyAdBreakStartEvent`` implementation to match new signature.
+  The function now reads ``adEventInfo.message`` / ``adEventInfo.messageLength``
+  directly.  Uses ``ExtractAdbreakParameter("universalAdId=\"", ...)`` to
+  extract the ad ID from the ``<dai:AdBreak>`` XML blob and
+  ``ExtractAdbreakParameter("adType=\"", ...)`` to extract the ad position
+  type.  Falls back to ``adId = "unknown"`` when message is NULL and to
+  a start-position-based ``"Pre-roll"`` / ``"Mid-roll"`` calculation when
+  ``adType`` is absent.  ``adDuration`` is always derived from
+  ``endPosition - startPosition`` (converted to seconds).
+
+- ``evo_tools/L1Tests/tests/logging_client/media_event_loggerTest.cpp`` —
+  Updated all ``NotifyAdBreakStartEvent`` test call sites to the new
+  2-argument signature.  Tests that exercise ad metadata extraction now
+  populate ``adEvent.message`` and ``adEvent.messageLength`` on the
+  ``PLAYER_AD_EVENT_INFO`` struct (using XML-style ``<dai:AdBreak
+  universalAdId="..." adType="..." />`` fragments) before calling the
+  function.  Test for NULL message sets ``adEvent.message = NULL`` on the
+  struct and verifies the ``adId=unknown`` fallback.
+
+Threads Involved
+----------------
+
+**Main Thread:**
+
+- ``ParseAdEventMessage`` / ``CopyAdbreakV2XmlAttrValueToAdEventMessage``
+  execute in the player event-processing thread (same thread that calls
+  ``PopulateAdEventList``)
+- ``NotifyAdBreakStartEvent`` executes in the playback-position-check
+  callback thread
+- No new threads introduced by this story
+
+**Thread Safety:**
+
+- ``CopyAdbreakV2XmlAttrValueToAdEventMessage`` allocates a private buffer;
+  the allocated pointer is stored only in the per-event
+  ``PLAYER_AD_EVENT_INFO.message`` field which is not shared across threads
+- ``ExtractAdbreakParameter`` operates entirely on its stack-local output
+  buffer; no shared state
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- ``CopyAdbreakV2XmlAttrValueToAdEventMessage`` allocates
+  ``attrValueLength + 1`` bytes via ``APIMalloc`` for the XML blob copy.
+  Ownership of this allocation is transferred to
+  ``PLAYER_AD_EVENT_INFO.message``.
+
+**Memory Management:**
+
+- The existing ``FreeAdEventList()`` path that frees each
+  ``adEvent[i].message`` via ``APIFree`` covers this allocation — no new
+  leak paths are introduced.
+- ``CopyAdbreakV2XmlAttrValueToAdEventMessage`` frees the allocation on
+  ``memset_s`` / ``memcpy_s`` failure and returns ``X_ERROR`` to allow
+  ``ParseAdEventMessage`` → ``PopulateAdEventList`` to invoke
+  ``FreeAdEventList`` cleanly.
+- ``NotifyAdBreakStartEvent`` does **not** free or modify
+  ``adEventInfo.message``; it reads it as a const input.
+
+----
+
+
 .. _L1 Test Coverage Summary:
 
 L1 Test Coverage Summary
@@ -708,24 +1031,34 @@ This section provides a consolidated view of all L1 unit tests across all storie
      - Test Names
      - Coverage Areas
    * - IPDTH-58668
-     - MediaEventLoggerAdTest
-     - 8 tests
-     - • AdPositionExtractionPreRollTest
-       
-       • AdPositionExtractionMidRollTest
-       
-       • AdPositionExtractionPostRollTest
-       
-       • AdPositionCaseInsensitiveTest
-       
-       • AdPositionFallbackTest
-       
-       • AdBreakStartMessageFieldTest
-       
-       • AdBreakEndMessageFieldTest
-       
-       • AdBreakEndMessageConstructionTest
-     - Ad position extraction (pre/mid/post-roll), URL parsing, case-insensitive matching, fallback logic, message field validation, ad break end event
+     - Cmaf_logging_client_media_event_loggerTest
+     - 12 tests
+     - • NotifyAdBreakStartEvent_ValidMidRollAd_TestPositive
+
+       • NotifyAdBreakStartEvent_ValidPreRollAd_TestPositive
+
+       • NotifyAdBreakStartEvent_AdTypeExtractedFromURL_TestPositive
+
+       • NotifyAdBreakStartEvent_NullAdId_TestPositive
+
+       • NotifyAdBreakStartEvent_EmptyStreamUrl_TestPositive
+
+       • NotifyAdBreakStartEvent_NullAdMessage_TestPositive
+
+       • NotifyAdBreakStartEvent_NullAdEventInfo_TestNegative
+
+       • NotifyAdBreakStartEvent_NullContentInfo_TestNegative
+
+       • NotifyAdBreakEndEvent_SessionEndedTrue_TestPositive
+
+       • NotifyAdBreakEndEvent_SessionEndedFalse_TestPositive
+
+       • NotifyAdBreakEndEvent_NonZeroValue_TestPositive
+
+       • NotifyAdBreakEndEvent_ZeroValue_TestPositive
+     - Ad position extraction (pre/mid/post-roll), URL parsing, case-insensitive
+       matching, fallback logic, NULL message handling, negative/null parameter handling,
+       ad break end event (session ended true/false, boundary values)
    * - IPDTH-58669/IPDTH-58670
      - (Shared with IPDTH-58668)
      - See above
@@ -735,33 +1068,48 @@ This section provides a consolidated view of all L1 unit tests across all storie
      - ConvivaPlatformIntegrationTest
      - 14 tests
      - • createTimer_ValidParametersTestPositive
-       
+
        • createTimer_MultipleConcurrentSessionsTestPositive
-       
+
        • createTimer_ZeroInitDelayTestPositive
-       
+
        • createTimer_LargeIntervalTestPositive
-       
+
        • createTimer_CallbackInvocationTestPositive
-       
+
        • createTimer_NullCallbackTestNegative
-       
+
        • createTimer_NullSessionTestNegative
-       
+
        • destroyTimer_ValidTimerTestPositive
-       
+
        • destroyTimer_CallbackCessationTestPositive
-       
+
        • destroyTimer_MultipleTimersTestPositive
-       
+
        • destroyTimer_NullPointerTestNegative
-       
+
        • destroyTimer_InvalidPointerTestNegative
-       
+
        • destroyTimer_StopsCallbacksTestPositive
-       
+
        • createDestroyTimer_FullLifecycleTestPositive
      - Timer creation/destruction, concurrent sessions, callback invocation, memory management, NULL handling, boundary conditions
+   * - IPDTH-58670 (PR #1602)
+     - Cmaf_logging_client_media_event_loggerTest
+     - 12 tests (updated)
+     - All 12 tests above updated to use new 2-argument API signature.
+       Key changes per test:
+
+       • Tests 1–6 (NotifyAdBreakStartEvent_* positive/negative): now set
+         ``adEvent.message`` / ``adEvent.messageLength`` or NULL on struct before
+         calling ``NotifyAdBreakStartEvent(adEvent, contentInfo)``
+
+       • Tests 7–8 (NotifyAdBreakStartEvent_* negative): verify early return on NULL adEventInfo/contentInfo
+
+       • Tests 9–12 (NotifyAdBreakEndEvent_*): unchanged
+     - Updated call sites for simplified API; struct-based message passing;
+       NULL message fallback; negative/null parameter handling; ad break end event unchanged
 
 ----
 
@@ -1025,10 +1373,26 @@ Change History
   convention (major X.0 vs minor X.Y).  Provided example Change History
   entry format.  All changes ensure consistent documentation versioning
   for future PRs.
+- **Version 7.0** (2026-03-24): **Adbreak v2 event stream parsing and
+  NotifyAdBreakStartEvent API simplification (PR #1602)** — Added Story:
+  IPDTH-58670 section documenting: (1) new ``com.synamedia.dai.adbreak.v2``
+  event stream detection in ``http_nonts_play.c`` via ``ParseAdEventMessage()``
+  routing and ``CopyAdbreakV2XmlAttrValueToAdEventMessage()`` helper that
+  copies the raw ``<dai:AdBreak ... />`` XML blob into
+  ``PLAYER_AD_EVENT_INFO.message``; (2) ``ExtractAdbreakParameter()`` unified
+  helper that extracts ``universalAdId`` and ``adType`` XML attributes from the
+  stored message; (3) removal of separate ``adMessage`` / ``adMessageLength``
+  parameters from ``NotifyAdBreakStartEvent``; (4) complete data flow from DASH
+  event stream → ``ParseAdEventMessage`` → ``PLAYER_AD_EVENT_INFO.message`` →
+  ``NotifyAdBreakStartEvent`` → Conviva.  Updated Stories table with PR #1602
+  entry (row 5).  Updated Index entry 6 with expanded title.  Updated L1 Test
+  Coverage Summary: renamed test suite to
+  ``Cmaf_logging_client_media_event_loggerTest``, expanded count to 10 tests,
+  updated all test names, added IPDTH-58670 row.
 
 **Approval:**
 
 - Design Author: Code Designer Agent
 - Reviewed by: [Pending Review]
 - Approved by: [Pending Approval]
-- Implementation Status: **Complete (PR #1572)**
+- Implementation Status: **Complete (PR #1602)**

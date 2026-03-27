@@ -151,15 +151,15 @@ ULONG     OSTimeGet(void);
 #endif
 #define INVALID_TIMER_ID (0xFFFFFFFF)
 
-#define CLASS_ID_VAL_ADBREAK "com.synamedia.dai.adbreak"
+#define CLASS_ID_VAL_ADBREAK "com.synamedia.dai.adbreak.v2"
 #define CLASS_ID_VAL_TRACKING "com.synamedia.dai.tracking"
 #define STRING_XMLDATA "xmlData"
 #define STRING_MESSAGEDATA "messageData"
 #define STRING_CLASSID_VARIANT1 "urn:scte:scte35:2014:xml+bin"
 #define STRING_CLASSID_VARIANT2 "urn:scte:scte35:2014:xml+binary"
+#define STRING_CLASSID_VARIANT3 "urn:synamedia:dai:2023:measurement"
 #define BEGINNING_STRING_TO_REMOVE "<scte35:Binary>"
 #define END_STRING_TO_REMOVE "</scte35:Binary>"
-
 #define QUERY_PARAMETER_IDENTIFIER  "?"
 #define FRAGMENT_IDENTIFIER         "&"
 
@@ -469,6 +469,7 @@ PRVFUNC void FreeEventStream(PLAYER_EVENTSTREAM *eventstream);
 PRVFUNC int Base64Decode(char const *src, unsigned char *target, size_t targsize);
 PRVFUNC uint32_t CalculateBase64DecodeLength(const char* b64data, uint32_t b64data_len);
 PRVFUNC XSTATUS Base64decodeEventMessage(const char* b64data, uint32_t b64data_len, unsigned char** base64decoded_data, uint32_t *base64decode_length);
+PRVFUNC XSTATUS CopyAdbreakV2XmlAttrValueToAdEventMessage(unsigned char *attrValue, uint32_t attrValueLength,unsigned char **ad_message, uint32_t *messageLength);
 PRVFUNC XSTATUS ParseAdEventMessage(PLAYER_DATE_RANGE_INFO *daterange_info, PLAYER_AD_EVENT_INFO *ad_event);
 PRVFUNC bool nonDelimitedStrEqual(const char* lhs, uint32_t lhs_size, const char* rhs, uint32_t rhs_size);
 PRVFUNC bool nonDelimitedStrEqualWithCase(const char* lhs, uint32_t lhs_size, const char* rhs, uint32_t rhs_size);
@@ -2867,10 +2868,66 @@ PRVFUNC XSTATUS Base64decodeEventMessage(const char* b64data, uint32_t b64data_l
   return status;
 }
 
+/* Helper function to copy adbreak.v2 xmlData attrValue to ad event message */
+PRVFUNC XSTATUS CopyAdbreakV2XmlAttrValueToAdEventMessage(unsigned char *attrValue, uint32_t attrValueLength,
+                                                         unsigned char **ad_message, uint32_t *messageLength)
+{
+#ifdef SAFEC_LIB_SUPPORT
+    errno_t err_status = EOK;
+#endif
+
+    if ((NULL == attrValue) || (NULL == ad_message) || (NULL == messageLength))
+    {
+        XDEBUG_ERROR_0(0u, "ERROR: Invalid parameters to ProcessAdbreakV2Message");
+        return X_ERROR;
+    }
+
+    /* Initialize messageLength */
+    *messageLength = 0 ;
+
+    /* Allocate and copy message */
+    *ad_message = (unsigned char*) APIMalloc(attrValueLength + 1);
+    if (NULL == *ad_message)
+    {
+        XDEBUG_ERROR_0(0u, "ERROR: Unable to allocate memory for adbreak.v2 event message!");
+        return X_ERROR;
+    }
+
+#ifdef SAFEC_LIB_SUPPORT
+    err_status = memset_s(*ad_message, attrValueLength + 1, 0, attrValueLength + 1);
+    if (err_status != EOK)
+    {
+        XDEBUG_ERROR_1(0u, "ERROR: memset_s failed for adbreak.v2 event message! err=%d", err_status);
+        APIFree(*ad_message);
+        *ad_message = NULL;
+        return X_ERROR;
+    }
+
+    err_status = memcpy_s(*ad_message, attrValueLength + 1, attrValue, attrValueLength);
+    if (err_status != EOK)
+    {
+        XDEBUG_ERROR_1(0u, "ERROR: memcpy_s failed for adbreak.v2 event message! err=%d", err_status);
+        APIFree(*ad_message);
+        *ad_message = NULL;
+        return X_ERROR;
+    }
+#else
+    memset(*ad_message, 0, attrValueLength + 1);
+    memcpy(*ad_message, attrValue, attrValueLength);
+#endif
+
+    (*ad_message)[attrValueLength] = '\0';
+    *messageLength = attrValueLength + 1;
+
+    return X_OK;
+}
+
 PRVFUNC XSTATUS ParseAdEventMessage(PLAYER_DATE_RANGE_INFO *daterange_info, PLAYER_AD_EVENT_INFO *ad_event)
 {
   XSTATUS status = X_OK;
-  char *encodedText = NULL;
+#ifdef SAFEC_LIB_SUPPORT
+  int indicator = 0;
+#endif
 
   XDEBUG_DEFINE_FUNC("ParseAdEventMessage")
 
@@ -2939,6 +2996,32 @@ PRVFUNC XSTATUS ParseAdEventMessage(PLAYER_DATE_RANGE_INFO *daterange_info, PLAY
             {
               XDEBUG_ERROR_0(0u, "ERROR: xml+binary data in the eventstream is not in expected format!. <scte35:Binary> is not found in the beginning." );
               status = X_ERROR;
+            }
+        }
+        else if(((daterange_info->classIdLength == (sizeof(STRING_CLASSID_VARIANT3) -1) )
+#ifdef SAFEC_LIB_SUPPORT
+            && (EOK == strncasecmp_s((const char*)daterange_info->classId, (sizeof(STRING_CLASSID_VARIANT3) -1), STRING_CLASSID_VARIANT3, (sizeof(STRING_CLASSID_VARIANT3) -1), &indicator) && indicator == 0))
+#else
+            && (0 == strncasecmp((const char*)daterange_info->classId, STRING_CLASSID_VARIANT3, sizeof(STRING_CLASSID_VARIANT3) -1)))
+#endif
+            && ((daterange_info->classIdValueLength == (sizeof(CLASS_ID_VAL_ADBREAK) -1) )
+#ifdef SAFEC_LIB_SUPPORT
+            && (EOK == strncasecmp_s((const char*)daterange_info->classIdValue, (sizeof(CLASS_ID_VAL_ADBREAK) -1), CLASS_ID_VAL_ADBREAK, (sizeof(CLASS_ID_VAL_ADBREAK) -1), &indicator) && indicator == 0)))
+#else
+            && (0 == strncasecmp((const char*)daterange_info->classIdValue, CLASS_ID_VAL_ADBREAK, sizeof(CLASS_ID_VAL_ADBREAK) -1))))
+#endif
+        {
+            if(daterange_info->dateRangeParams[0].attrValueLength > 0)
+            {
+                status = CopyAdbreakV2XmlAttrValueToAdEventMessage(daterange_info->dateRangeParams[0].attrValue,
+                                                                    daterange_info->dateRangeParams[0].attrValueLength,
+                                                                    &(ad_event->message),
+                                                                    &(ad_event->messageLength));
+            }
+            else
+            {
+                XDEBUG_ERROR_0(0u, "ERROR: adbreak.v2 xmlData in eventstream is not in expected format!" );
+                status = X_ERROR;
             }
           }
         }
@@ -3589,7 +3672,7 @@ PRVFUNC void ParseEventStream(PLAYER_EVENTSTREAM *ad_eventstream, HTTP_NONTS_PLY
           }
           else
           {
-            XDEBUG_ERROR_0(0u, "Unknown Event! Not com.synamedia.dai.adbreak OR com.synamedia.dai.tracking." );
+            XDEBUG_ERROR_0(0u, "Unknown Event! Not com.synamedia.dai.adbreak.v2 OR com.synamedia.dai.tracking." );
           }
         }
         else
@@ -4617,10 +4700,7 @@ PUBFUNC XSTATUS HTTPNonTSPlay_ReceiveMsg(_in_ XMSG* msg)
             AD_REPORTING_MSG *p_sub_msg = msg->info.vfp[1];
             AD_REPORTING_MSG sub_msg;
             ULONG timescale = 1000; /* ms in one second */
-#ifdef FEATURE_ANALYTICS_LOGGER
-            uint32_t breakingEventIndex;
-            uint32_t adbreaksEventCount = 0;
-#endif
+
             if (p_sub_msg) {
                 sub_msg = *p_sub_msg;
                 APIFree(p_sub_msg);
@@ -4679,34 +4759,6 @@ PUBFUNC XSTATUS HTTPNonTSPlay_ReceiveMsg(_in_ XMSG* msg)
                             XDEBUG_LOW_REPORT_4(0u,"Reporting ad success for trackingEventId=[%s], index=[%d] and EventPostion=[%u], http_handle=0x%08x",
                                                 adEvent->id, i, adEvent->startPosition, http_handle);
                             adEvent->hasReported = XTRUE;
-                            /* Notify Conviva ad break start event ONCE per ad when reporting succeeds */
-#ifdef FEATURE_ANALYTICS_LOGGER
-                            adbreaksEventCount = player_data[playing_index].http_nts_asset_details.adbreaksList.adEventCount;
-                            /* Find matching ad break event for this tracking event */
-                            for (breakingEventIndex = 0; breakingEventIndex < adbreaksEventCount; breakingEventIndex++)
-                            {
-                                PLAYER_AD_EVENT_INFO *adBreakEvent = &player_data[playing_index].http_nts_asset_details.adbreaksList.adEvent[breakingEventIndex];
-                                
-                                /* Check if this ad break matches current tracking event and needs Conviva notification */
-                                if (adBreakEvent->startPosition == adEvent->startPosition &&
-                                    adBreakEvent->hasAdStarted == XTRUE &&
-                                    adBreakEvent->hasReported == XFALSE)
-                                {
-                                    XDEBUG_LOW_REPORT_3(0u, "Notifying Conviva ad break start: ad break index=%d, tracking event index=%d, position=%llu",
-                                                        breakingEventIndex, i, adBreakEvent->startPosition);
-                                    /* Notify Conviva with ad metadata from current tracking event */
-                                    NotifyAdBreakStartEvent(
-                                        adBreakEvent,
-                                        adEvent->message,
-                                        adEvent->messageLength,
-                                        &player_data[playing_index].http_nts_asset_details.adbreaksList.contentInfo);
-                                    
-                                    /* Mark ad break as reported to Conviva so we don't notify again */
-                                    adBreakEvent->hasReported = XTRUE;
-                                    break;
-                                }
-                            }
-#endif
                         }
                     }
                     else{
@@ -5601,8 +5653,11 @@ PUBFUNC STATUS HTTPNonTSPlay_GetPosition(_in_ PLAYER_SESSION_HANDLE play_handle,
                                   ,event_payload->httpplyr_ad_started_info.duration,*position);
 
                                 XTV_SendMessage(&admsg);
-
-
+#ifdef FEATURE_ANALYTICS_LOGGER
+                            /* Notify Conviva ad break start event ONCE per ad  */
+                            NotifyAdBreakStartEvent(&player_data[index].http_nts_asset_details.adbreaksList.adEvent[breakingEventIndex],
+                                                    &player_data[index].http_nts_asset_details.adbreaksList.contentInfo);
+#endif
                             }
                             else
                             {

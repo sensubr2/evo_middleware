@@ -42,11 +42,11 @@
 #define TEST_AD_END_POS_MIDROLL 115000ULL
 #define TEST_AD_START_POS_POSTROLL 300000ULL
 #define TEST_AD_END_POS_POSTROLL 315000ULL
-#define TEST_AD_ID "test_ad_12345"
-#define TEST_AD_ID_LENGTH 14
-#define TEST_AD_MESSAGE "http://www.streamurl.m3u8&adDuration=10&adTitle=ad_video&adId=GDFP_138417926925&adType=pre-roll"
-#define TEST_AD_MESSAGE_LENGTH 103
-#define TEST_AD_DURATION 15ULL  /* Duration in seconds (was 15000ms / 1000 = 15s) */
+#define TEST_AD_MESSAGE "<dai:AdBreak adType=\"pre-roll\" universalAdId=\"138417926925\" idRegistry=\"GDFP\" />"
+#define TEST_AD_MESSAGE_LENGTH (sizeof(TEST_AD_MESSAGE) - 1)
+#define TEST_AD_DURATION_PREROLL 15ULL  /* Duration in seconds (15000ms / 1000) */
+#define TEST_AD_DURATION_MIDROLL 15ULL  /* Duration in seconds (115000ms - 100000ms) / 1000) */
+#define TEST_AD_DURATION_POSTROLL 15ULL  /* Duration in seconds (315000ms - 300000ms) / 1000) */
 
 using ::testing::_;
 using ::testing::Return;
@@ -245,9 +245,8 @@ public:
 * @Test Case Number: 1
 * @brief : NotifyAdBreakStartEvent function validation
 *   To test NotifyAdBreakStartEvent function with valid mid-roll ad parameters.
-*   The function extracts ad parameters from URL message and sends notification.
-* @param[in]    : adEventInfo (startPosition=100000, endPosition=115000, id="test_ad_12345"),
-*                 admessage (contains adDuration, adTitle, adId, adType parameters),
+*   The function extracts ad parameters from XML message and sends notification.
+* @param[in]    : adEventInfo (startPosition=100000, endPosition=115000, message=XML with universalAdId, adType),
 *                 contentInfo (startPosition=15000, endPosition=0)
 * @return       : NotifyLoggingEvent called with "MEDIA_PLAYBACK", "ADBREAK_START", INFO, message
 **/
@@ -255,17 +254,17 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
        NotifyAdBreakStartEvent_ValidMidRollAd_TestPositive)
 {
     SetupSessionInfo("http://example.com/content.m3u8");
-    // Set up mock expectations based on NotifyAdBreakStartEvent() code flow:
-    // 1. strnlen_s called: 2 (sessionInfo url/contentType) + 4 (paramName in ExtractUrlParameter) + 4 (extracted value validation) + 1 (check extractedAdPosition before fallback) = 11 calls
+    // Set up mock expectations based on NotifyAdBreakStartEvent() code flow with XML parsing:
+    // 1. strnlen_s called: 2 (sessionInfo url/contentType) + 2 (paramName in ExtractParameter) + 2 (extracted value validation) + 1 (check extractedAdPosition before fallback) = 7 calls
     EXPECT_CALL(GetMock(), strnlen_s(_, _))
-        .Times(11)  // Exact count based on code flow analysis
+        .Times(7)  // Exact count: 2 sessionInfo + 2 param names + 2 values + 1 fallback check
         .WillRepeatedly(testing::Invoke([](const char *str, size_t maxsize) {
             if (str == nullptr) return (size_t)0;
             return strlen(str);
         }));
-    // 2. memset_s called in ExtractUrlParameter for output buffer (4 attempts - once per parameter)
+    // 2. memset_s called in ExtractParameter for output buffer (2 attempts - once per parameter: universalAdId, adType)
     EXPECT_CALL(GetMock(), memset_s(_, _, _, _))
-        .Times(4)
+        .Times(2)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t dmax, int c, rsize_t n) {
             if (dest && n <= dmax) {
                 memset(dest, c, n);
@@ -273,9 +272,9 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             }
             return -1;
         }));
-    // 3. strstr_s called in ExtractUrlParameter - 4 calls (once per parameter: adId, adType, adTitle, adDuration)
+    // 3. strstr_s called in ExtractParameter - 2 calls (universalAdId, adType)
     EXPECT_CALL(GetMock(), strstr_s(_, _, _, _, _))
-        .Times(4)  // Exact count: 4 ExtractUrlParameter calls
+        .Times(2)  // Exact count: 2 ExtractParameter calls
         .WillRepeatedly(testing::Invoke([](char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **substring) {
             if (s1 && s2 && substring) {
                 *substring = strstr(s1, s2);
@@ -283,9 +282,9 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             }
             return -1;
         }));
-    // 4. strncpy_s called for successfully extracted parameters - 4 calls (adId, adType, adTitle, adDuration all found in URL)
+    // 4. strncpy_s called for successfully extracted parameters - 2 calls (universalAdId, adType both found in XML)
     EXPECT_CALL(GetMock(), strncpy_s(_, _, _, _))
-        .Times(4)  // Exact count: all 4 parameters successfully extracted
+        .Times(2)  // Exact count: both parameters successfully extracted
         .WillRepeatedly(testing::Invoke([](char *dest, rsize_t dmax, const char *src, rsize_t slen) {
             if (dest && src && slen < dmax) {
                 strncpy(dest, src, slen);
@@ -306,33 +305,33 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             return -1;
         }));
     // 6. NotifyLoggingEvent called with actual behavior:
-    //    - adPosition=Pre-roll (successfully extracted from URL parameter adType=pre-roll, mapped to proper case)
-    //    - adDuration=10 (extracted as "10" from URL in seconds)
-    //    - adId=GDFP_138417926925 (successfully extracted from URL parameter adId=GDFP_138417926925)
-    //    - assetName=ad_video (successfully extracted from URL parameter adTitle=ad_video)
+    //    - adPosition=Pre-roll (successfully extracted from XML adType="pre-roll", mapped to proper case)
+    //    - adDuration=15 (calculated from positions: (115000-100000)/1000 = 15 seconds)
+    //    - adId=138417926925 (successfully extracted from XML universalAdId="138417926925")
+    //    - assetName=Astro_Ad (hardcoded in implementation)
     EXPECT_CALL(GetMock(), 
                 NotifyLoggingEvent(StrEq("MEDIA_PLAYBACK"), 
                                  StrEq("ADBREAK_START"),
                                  Eq(INFO),
                                  AllOf(HasSubstr("#contentType=VOD"),
                                        HasSubstr("#adPosition=Pre-roll"),
-                                       HasSubstr("#adDuration=10"),
-                                       HasSubstr("#adId=GDFP_138417926925"),
-                                       HasSubstr("#assetName=ad_video"))))
+                                       HasSubstr("#adDuration=15"),
+                                       HasSubstr("#adId=138417926925"),
+                                       HasSubstr("#assetName=Astro_Ad"))))
         .Times(1);
     PLAYER_AD_EVENT_INFO adEvent;
     memset(&adEvent, 0, sizeof(adEvent));
     adEvent.startPosition = TEST_AD_START_POS_MIDROLL;
     adEvent.endPosition = TEST_AD_END_POS_MIDROLL;
-    adEvent.id = (unsigned char*)TEST_AD_ID;
-    adEvent.idLength = TEST_AD_ID_LENGTH;
+    adEvent.message = (unsigned char*)TEST_AD_MESSAGE;
+    adEvent.messageLength = TEST_AD_MESSAGE_LENGTH;
     
     PLAYER_CONTENT_EVENT_INFO contentInfo;
     memset(&contentInfo, 0, sizeof(contentInfo));
     contentInfo.startPosition = TEST_CONTENT_START_POS;
     contentInfo.endPosition = TEST_CONTENT_END_POS;
     
-    NotifyAdBreakStartEvent(&adEvent, (unsigned char*)TEST_AD_MESSAGE, TEST_AD_MESSAGE_LENGTH, &contentInfo);
+    NotifyAdBreakStartEvent(&adEvent, &contentInfo);
     // Assert: Mock expectations verified automatically
 }
 
@@ -341,8 +340,7 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
 * @brief : NotifyAdBreakStartEvent function validation
 *   To test NotifyAdBreakStartEvent function with valid pre-roll ad parameters.
 *   Pre-roll ad is determined when ad ends at or before content starts.
-* @param[in]    : adEventInfo (startPosition=0, endPosition=15000, id="test_ad_12345"),
-*                 admessage (contains ad parameters including adId),
+* @param[in]    : adEventInfo (startPosition=0, endPosition=15000, message=XML with universalAdId, adType),
 *                 contentInfo (startPosition=15000, endPosition=0)
 * @return       : NotifyLoggingEvent called with message containing "#adPosition=Pre-roll"
 **/
@@ -352,13 +350,13 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
     SetupSessionInfo("http://example.com/content.m3u8");
     // Set up mock expectations based on code flow
     EXPECT_CALL(GetMock(), strnlen_s(_, _))
-        .Times(11)  // 2 (sessionInfo) + 4 (paramName) + 4 (extracted value validation) + 1 (check extractedAdPosition)
+        .Times(7)  // 2 (sessionInfo) + 2 (paramName) + 2 (extracted value validation) + 1 (check extractedAdPosition)
         .WillRepeatedly(testing::Invoke([](const char *str, size_t maxsize) {
             if (str == nullptr) return (size_t)0;
             return strlen(str);
         }));
     EXPECT_CALL(GetMock(), memset_s(_, _, _, _))
-        .Times(4)
+        .Times(2)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t dmax, int c, rsize_t n) {
             if (dest && n <= dmax) {
                 memset(dest, c, n);
@@ -367,7 +365,7 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             return -1;
         }));
     EXPECT_CALL(GetMock(), strstr_s(_, _, _, _, _))
-        .Times(4)  // 4 ExtractUrlParameter calls (adId, adType, adTitle, adDuration)
+        .Times(2)  // 2 ExtractParameter calls (universalAdId, adType)
         .WillRepeatedly(testing::Invoke([](char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **substring) {
             if (s1 && s2 && substring) {
                 *substring = strstr(s1, s2);
@@ -376,7 +374,7 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             return -1;
         }));
     EXPECT_CALL(GetMock(), strncpy_s(_, _, _, _))
-        .Times(4)  // All 4 parameters extracted from URL
+        .Times(2)  // Both parameters extracted from XML
         .WillRepeatedly(testing::Invoke([](char *dest, rsize_t dmax, const char *src, rsize_t slen) {
             if (dest && src && slen < dmax) {
                 strncpy(dest, src, slen);
@@ -394,41 +392,38 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             }
             return -1;
         }));
-    // For pre-roll: contentStartPosition=15000, adBreakEndPosition=15000
-    // Condition: contentStartPosition > 0 && adBreakEndPosition <= contentStartPosition
-    // evaluates to: 15000 > 0 && 15000 <= 15000 = TRUE, so adPosition=Pre-roll (proper case)
-    // adDuration extracted from URL as "10" in seconds
+    // For pre-roll: adDuration calculated from positions: (15000-0)/1000 = 15 seconds
     EXPECT_CALL(GetMock(), 
                 NotifyLoggingEvent(StrEq("MEDIA_PLAYBACK"), 
                                  StrEq("ADBREAK_START"),
                                  Eq(INFO),
                                  AllOf(HasSubstr("#adPosition=Pre-roll"),
-                                       HasSubstr("#adDuration=10"))))
+                                       HasSubstr("#adDuration=15"),
+                                       HasSubstr("#assetName=Astro_Ad"))))
         .Times(1);
     PLAYER_AD_EVENT_INFO adEvent;
     memset(&adEvent, 0, sizeof(adEvent));
     adEvent.startPosition = TEST_AD_START_POS_PREROLL;
     adEvent.endPosition = TEST_AD_END_POS_PREROLL;
-    adEvent.id = (unsigned char*)TEST_AD_ID;
-    adEvent.idLength = TEST_AD_ID_LENGTH;
+    adEvent.message = (unsigned char*)TEST_AD_MESSAGE;
+    adEvent.messageLength = TEST_AD_MESSAGE_LENGTH;
     
     PLAYER_CONTENT_EVENT_INFO contentInfo;
     memset(&contentInfo, 0, sizeof(contentInfo));
     contentInfo.startPosition = TEST_CONTENT_START_POS;  // Content starts after ad ends
     contentInfo.endPosition = TEST_CONTENT_END_POS;
     
-    NotifyAdBreakStartEvent(&adEvent, (unsigned char*)TEST_AD_MESSAGE, TEST_AD_MESSAGE_LENGTH, &contentInfo);
+    NotifyAdBreakStartEvent(&adEvent, &contentInfo);
 }
 
 /**
 * @Test Case Number: 3
 * @brief : NotifyAdBreakStartEvent function validation
-*   To test NotifyAdBreakStartEvent function with ad URL message containing adType parameter.
-*   The function extracts adType from URL which overrides position calculation.
-* @param[in]    : adEventInfo (startPosition=300000, endPosition=315000, id="test_ad_12345"),
-*                 admessage (contains "adType=pre-roll" and adId in URL),
+*   To test NotifyAdBreakStartEvent function with ad XML message containing adType parameter.
+*   The function extracts adType from XML which overrides position calculation.
+* @param[in]    : adEventInfo (startPosition=300000, endPosition=315000, message=XML with adType="pre-roll"),
 *                 contentInfo (startPosition=15000, endPosition=0)
-* @return       : NotifyLoggingEvent called with message containing extracted adPosition from URL
+* @return       : NotifyLoggingEvent called with message containing extracted adPosition from XML
 **/
 TEST_F(Cmaf_logging_client_media_event_loggerTest,
        NotifyAdBreakStartEvent_AdTypeExtractedFromURL_TestPositive)
@@ -436,13 +431,13 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
     SetupSessionInfo("http://example.com/content.m3u8");
     // Set up mock expectations based on code flow
     EXPECT_CALL(GetMock(), strnlen_s(_, _))
-        .Times(11)  // 2 (sessionInfo) + 4 (paramName) + 4 (extracted value validation) + 1 (check extractedAdPosition)
+        .Times(7)  // 2 (sessionInfo) + 2 (paramName) + 2 (extracted value validation) + 1 (check extractedAdPosition)
         .WillRepeatedly(testing::Invoke([](const char *str, size_t maxsize) {
             if (str == nullptr) return (size_t)0;
             return strlen(str);
         }));
     EXPECT_CALL(GetMock(), memset_s(_, _, _, _))
-        .Times(4)
+        .Times(2)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t dmax, int c, rsize_t n) {
             if (dest && n <= dmax) {
                 memset(dest, c, n);
@@ -451,7 +446,7 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             return -1;
         }));
     EXPECT_CALL(GetMock(), strstr_s(_, _, _, _, _))
-        .Times(4)  // 4 ExtractUrlParameter calls
+        .Times(2)  // 2 ExtractParameter calls
         .WillRepeatedly(testing::Invoke([](char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **substring) {
             if (s1 && s2 && substring) {
                 *substring = strstr(s1, s2);
@@ -460,7 +455,7 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             return -1;
         }));
     EXPECT_CALL(GetMock(), strncpy_s(_, _, _, _))
-        .Times(4)  // All 4 parameters extracted
+        .Times(2)  // Both parameters extracted
         .WillRepeatedly(testing::Invoke([](char *dest, rsize_t dmax, const char *src, rsize_t slen) {
             if (dest && src && slen < dmax) {
                 strncpy(dest, src, slen);
@@ -478,54 +473,54 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             }
             return -1;
         }));
-    // Note: adType=pre-roll is extracted from URL and mapped to proper case "Pre-roll" (not overridden by fallback)
-    // adDuration extracted from URL as "10" in seconds
+    // Note: adType=pre-roll is extracted from XML and mapped to proper case "Pre-roll" (not overridden by fallback)
+    // adDuration calculated from positions: (315000-300000)/1000 = 15 seconds
     EXPECT_CALL(GetMock(), 
                 NotifyLoggingEvent(StrEq("MEDIA_PLAYBACK"), 
                                  StrEq("ADBREAK_START"),
                                  Eq(INFO),
                                  AllOf(HasSubstr("#adPosition=Pre-roll"),
-                                       HasSubstr("#adDuration=10"))))
+                                       HasSubstr("#adDuration=15"),
+                                       HasSubstr("#assetName=Astro_Ad"))))
         .Times(1);
     
     PLAYER_AD_EVENT_INFO adEvent;
     memset(&adEvent, 0, sizeof(adEvent));
     adEvent.startPosition = TEST_AD_START_POS_POSTROLL;
     adEvent.endPosition = TEST_AD_END_POS_POSTROLL;
-    adEvent.id = (unsigned char*)TEST_AD_ID;
-    adEvent.idLength = TEST_AD_ID_LENGTH;
+    adEvent.message = (unsigned char*)TEST_AD_MESSAGE;
+    adEvent.messageLength = TEST_AD_MESSAGE_LENGTH;
     
     PLAYER_CONTENT_EVENT_INFO contentInfo;
     memset(&contentInfo, 0, sizeof(contentInfo));
     contentInfo.startPosition = TEST_CONTENT_START_POS;
     contentInfo.endPosition = TEST_CONTENT_END_POS;
     
-    NotifyAdBreakStartEvent(&adEvent, (unsigned char*)TEST_AD_MESSAGE, TEST_AD_MESSAGE_LENGTH, &contentInfo);
+    NotifyAdBreakStartEvent(&adEvent, &contentInfo);
 }
 
 /**
 * @Test Case Number: 4
 * @brief : NotifyAdBreakStartEvent function validation
-*   To test NotifyAdBreakStartEvent function with message containing adId in URL.
-*   Function should extract adId from URL message even when id field is NULL.
-* @param[in]    : adEventInfo (id=NULL, idLength=0),
-*                 admessage (contains adId=GDFP_138417926925 in URL),
+*   To test NotifyAdBreakStartEvent function with message containing universalAdId in XML.
+*   Function should extract universalAdId from XML message.
+* @param[in]    : adEventInfo (message=XML with universalAdId),
 *                 contentInfo (startPosition=15000, endPosition=0)
-* @return       : NotifyLoggingEvent called with "#adId=" (empty adId)
+* @return       : NotifyLoggingEvent called with "#adId=138417926925"
 **/
 TEST_F(Cmaf_logging_client_media_event_loggerTest,
        NotifyAdBreakStartEvent_NullAdId_TestPositive)
 {
     SetupSessionInfo("http://example.com/content.m3u8");
-    // Set up mock expectations - URL extraction succeeds for all parameters
+    // Set up mock expectations - XML extraction succeeds for both parameters
     EXPECT_CALL(GetMock(), strnlen_s(_, _))
-        .Times(11)  // 2 (sessionInfo) + 4 (paramName) + 4 (extracted value validation) + 1 (check extractedAdPosition)
+        .Times(7)  // 2 (sessionInfo) + 2 (paramName) + 2 (extracted value validation) + 1 (check extractedAdPosition)
         .WillRepeatedly(testing::Invoke([](const char *str, size_t maxsize) {
             if (str == nullptr) return (size_t)0;
             return strlen(str);
         }));
     EXPECT_CALL(GetMock(), memset_s(_, _, _, _))
-        .Times(4)
+        .Times(2)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t dmax, int c, rsize_t n) {
             if (dest && n <= dmax) {
                 memset(dest, c, n);
@@ -534,7 +529,7 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             return -1;
         }));
     EXPECT_CALL(GetMock(), strstr_s(_, _, _, _, _))
-        .Times(4)  // 4 ExtractUrlParameter calls
+        .Times(2)  // 2 ExtractParameter calls
         .WillRepeatedly(testing::Invoke([](char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **substring) {
             if (s1 && s2 && substring) {
                 *substring = strstr(s1, s2);
@@ -543,7 +538,7 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             return -1;
         }));
     EXPECT_CALL(GetMock(), strncpy_s(_, _, _, _))
-        .Times(4)  // All 4 parameters extracted
+        .Times(2)  // Both parameters extracted
         .WillRepeatedly(testing::Invoke([](char *dest, rsize_t dmax, const char *src, rsize_t slen) {
             if (dest && src && slen < dmax) {
                 strncpy(dest, src, slen);
@@ -561,32 +556,33 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             }
             return -1;
         }));
-    // When id field is NULL but adId is in URL, adId is extracted from URL
-    // URL extraction succeeds for adType=pre-roll (mapped to "Pre-roll"), adTitle=ad_video, adDuration=10, adId=GDFP_138417926925
-    // adPosition is Pre-roll from URL extraction (fallback calculation not used since extraction succeeds)
+    // universalAdId is extracted from XML message
+    // XML extraction succeeds for adType=pre-roll (mapped to "Pre-roll"), universalAdId=138417926925
+    // adPosition is Pre-roll from XML extraction (fallback calculation not used since extraction succeeds)
+    // adDuration calculated: (115000-100000)/1000 = 15 seconds
     EXPECT_CALL(GetMock(), 
                 NotifyLoggingEvent(StrEq("MEDIA_PLAYBACK"), 
                                  StrEq("ADBREAK_START"),
                                  Eq(INFO),
-                                 AllOf(HasSubstr("#adId=GDFP_138417926925"),
+                                 AllOf(HasSubstr("#adId=138417926925"),
                                        HasSubstr("#adPosition=Pre-roll"),
-                                       HasSubstr("#adDuration=10"),
-                                       HasSubstr("#assetName=ad_video"))))
+                                       HasSubstr("#adDuration=15"),
+                                       HasSubstr("#assetName=Astro_Ad"))))
         .Times(1);
     
     PLAYER_AD_EVENT_INFO adEvent;
     memset(&adEvent, 0, sizeof(adEvent));
     adEvent.startPosition = TEST_AD_START_POS_MIDROLL;
     adEvent.endPosition = TEST_AD_END_POS_MIDROLL;
-    adEvent.id = NULL;  // NULL adId
-    adEvent.idLength = 0;
+    adEvent.message = (unsigned char*)TEST_AD_MESSAGE;
+    adEvent.messageLength = TEST_AD_MESSAGE_LENGTH;
     
     PLAYER_CONTENT_EVENT_INFO contentInfo;
     memset(&contentInfo, 0, sizeof(contentInfo));
     contentInfo.startPosition = TEST_CONTENT_START_POS;
     contentInfo.endPosition = TEST_CONTENT_END_POS;
     
-    NotifyAdBreakStartEvent(&adEvent, (unsigned char*)TEST_AD_MESSAGE, TEST_AD_MESSAGE_LENGTH, &contentInfo);
+    NotifyAdBreakStartEvent(&adEvent, &contentInfo);
 }
 
 /**
@@ -594,8 +590,7 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
 * @brief : NotifyAdBreakStartEvent function validation
 *   To test NotifyAdBreakStartEvent function when sessionInfo[CURRENT].url is empty.
 *   Function should use empty string for streamUrl in notification.
-* @param[in]    : adEventInfo (valid ad positions),
-*                 admessage (valid ad message with adId),
+* @param[in]    : adEventInfo (valid ad positions, message=XML),
 *                 contentInfo (startPosition=15000, endPosition=0)
 *                 Precondition: sessionInfo[CURRENT].url is empty string
 * @return       : NotifyLoggingEvent called with "#streamUrl=" (empty streamUrl)
@@ -606,13 +601,13 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
     SetupSessionInfo("");
 
     EXPECT_CALL(GetMock(), strnlen_s(_, _))
-        .Times(11)  // 2 (sessionInfo) + 4 (paramName) + 4 (extracted value validation) + 1 (check extractedAdPosition)
+        .Times(7)  // 2 (sessionInfo) + 2 (paramName) + 2 (extracted value validation) + 1 (check extractedAdPosition)
         .WillRepeatedly(testing::Invoke([](const char *str, size_t maxsize) {
             if (str == nullptr) return (size_t)0;
             return strlen(str);
         }));
     EXPECT_CALL(GetMock(), memset_s(_, _, _, _))
-        .Times(4)
+        .Times(2)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t dmax, int c, rsize_t n) {
             if (dest && n <= dmax) {
                 memset(dest, c, n);
@@ -621,7 +616,7 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             return -1;
         }));
     EXPECT_CALL(GetMock(), strstr_s(_, _, _, _, _))
-        .Times(4)  // 4 ExtractUrlParameter calls
+        .Times(2)  // 2 ExtractParameter calls
         .WillRepeatedly(testing::Invoke([](char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **substring) {
             if (s1 && s2 && substring) {
                 *substring = strstr(s1, s2);
@@ -630,7 +625,7 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             return -1;
         }));
     EXPECT_CALL(GetMock(), strncpy_s(_, _, _, _))
-        .Times(4)  // All 4 parameters extracted
+        .Times(2)  // Both parameters extracted
         .WillRepeatedly(testing::Invoke([](char *dest, rsize_t dmax, const char *src, rsize_t slen) {
             if (dest && src && slen < dmax) {
                 strncpy(dest, src, slen);
@@ -649,7 +644,7 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
             return -1;
         }));
     // When streamUrl is empty, empty string is used in message
-    // adPosition is Pre-roll from URL extraction (mapped to proper case, not mid-roll from fallback)
+    // adPosition is Pre-roll from XML extraction (mapped to proper case)
     EXPECT_CALL(GetMock(), 
                 NotifyLoggingEvent(StrEq("MEDIA_PLAYBACK"), 
                                  StrEq("ADBREAK_START"),
@@ -662,21 +657,69 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
     memset(&adEvent, 0, sizeof(adEvent));
     adEvent.startPosition = TEST_AD_START_POS_MIDROLL;
     adEvent.endPosition = TEST_AD_END_POS_MIDROLL;
-    adEvent.id = (unsigned char*)TEST_AD_ID;
-    adEvent.idLength = TEST_AD_ID_LENGTH;
+    adEvent.message = (unsigned char*)TEST_AD_MESSAGE;
+    adEvent.messageLength = TEST_AD_MESSAGE_LENGTH;
     
     PLAYER_CONTENT_EVENT_INFO contentInfo;
     memset(&contentInfo, 0, sizeof(contentInfo));
     contentInfo.startPosition = TEST_CONTENT_START_POS;
     contentInfo.endPosition = TEST_CONTENT_END_POS;
     
-    NotifyAdBreakStartEvent(&adEvent, (unsigned char*)TEST_AD_MESSAGE, TEST_AD_MESSAGE_LENGTH, &contentInfo);
+    NotifyAdBreakStartEvent(&adEvent, &contentInfo);
 }
 
 /**
 * @Test Case Number: 6
 * @brief : NotifyAdBreakStartEvent function validation
-*   To test NotifyAdBreakStartEvent function with NULL adEventInfo parameter.
+*   To test NotifyAdBreakStartEvent function with NULL/empty XML message.
+*   Function should fallback to "unknown" for adId and use calculated ad position.
+* @param[in]    : adEventInfo (message=NULL), 
+*                 contentInfo (startPosition=15000, endPosition=0)
+* @return       : NotifyLoggingEvent called with adId="unknown" and calculated position
+**/
+TEST_F(Cmaf_logging_client_media_event_loggerTest,
+       NotifyAdBreakStartEvent_NullAdMessage_TestPositive)
+{
+    SetupSessionInfo("http://example.com/content.m3u8");
+    EXPECT_CALL(GetMock(), strnlen_s(_, _))
+        .Times(3)  // 2 (sessionInfo url/contentType) + 1 (fallback position calculation check for extractedAdPosition)
+        .WillRepeatedly(testing::Invoke([](const char *str, size_t maxsize) {
+            if (str == nullptr) return (size_t)0;
+            return strlen(str);
+        }));
+    // With contentEndPosition=0, the position calculation results in Mid-roll (proper case)
+    // because contentEndPosition=0 means no valid end position, so ad falls in the middle
+    // adId falls back to "unknown" since no XML message provided
+    // adDuration calculated: (115000-100000)/1000 = 15 seconds
+    EXPECT_CALL(GetMock(), 
+                NotifyLoggingEvent(StrEq("MEDIA_PLAYBACK"), 
+                                 StrEq("ADBREAK_START"),
+                                 Eq(INFO),
+                                 AllOf(HasSubstr("#adId=unknown"),
+                                       HasSubstr("#adPosition=Mid-roll"),
+                                       HasSubstr("#adDuration=15"),
+                                       HasSubstr("#assetName=Astro_Ad"))))
+        .Times(1);
+    PLAYER_AD_EVENT_INFO adEvent;
+    memset(&adEvent, 0, sizeof(adEvent));
+    adEvent.startPosition = TEST_AD_START_POS_MIDROLL;
+    adEvent.endPosition = TEST_AD_END_POS_MIDROLL;
+    adEvent.message = NULL;  // NULL message triggers fallback to "unknown" adId
+    adEvent.messageLength = 0;
+
+    PLAYER_CONTENT_EVENT_INFO contentInfo;
+    memset(&contentInfo, 0, sizeof(contentInfo));
+    contentInfo.startPosition = TEST_CONTENT_START_POS;
+    contentInfo.endPosition = TEST_CONTENT_END_POS;
+
+    NotifyAdBreakStartEvent(&adEvent, &contentInfo);
+}
+
+
+/**
+* @Test Case Number: 7
+* @brief : NotifyAdBreakStartEvent function validation
+*   To test NotifyAdBreakStartEvent function with NULL adEventInfo parameter.Expand commentComment on line L679
 *   Function validates input parameters and returns early if adEventInfo or contentInfo is NULL.
 * @param[in]    : adEventInfo=NULL, admessage (valid with adId), contentInfo (startPosition=15000, endPosition=0)
 * @return       : Function returns early, NotifyLoggingEvent not called
@@ -685,17 +728,16 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
        NotifyAdBreakStartEvent_NullAdEventInfo_TestNegative)
 {
     SetupSessionInfo("http://example.com/content.m3u8");
-    
     PLAYER_CONTENT_EVENT_INFO contentInfo;
     memset(&contentInfo, 0, sizeof(contentInfo));
     contentInfo.startPosition = TEST_CONTENT_START_POS;
     contentInfo.endPosition = TEST_CONTENT_END_POS;
-    
-    NotifyAdBreakStartEvent(NULL, (unsigned char*)TEST_AD_MESSAGE, TEST_AD_MESSAGE_LENGTH, &contentInfo);
+    // Call with NULL adEventInfo, valid contentInfo
+    NotifyAdBreakStartEvent(NULL, &contentInfo);
 }
 
 /**
-* @Test Case Number: 7
+* @Test Case Number: 8
 * @brief : NotifyAdBreakStartEvent function validation
 *   To test NotifyAdBreakStartEvent function with NULL contentInfo parameter.
 *   Function validates input parameters and returns early if contentInfo is NULL.
@@ -710,53 +752,9 @@ TEST_F(Cmaf_logging_client_media_event_loggerTest,
     memset(&adEvent, 0, sizeof(adEvent));
     adEvent.startPosition = TEST_AD_START_POS_MIDROLL;
     adEvent.endPosition = TEST_AD_END_POS_MIDROLL;
-    adEvent.id = (unsigned char*)TEST_AD_ID;
-    adEvent.idLength = TEST_AD_ID_LENGTH;
-    
-    NotifyAdBreakStartEvent(&adEvent, NULL, 0, NULL);
-}
-
-/**
-* @Test Case Number: 8
-* @brief : NotifyAdBreakStartEvent function validation
-*   To test NotifyAdBreakStartEvent function with NULL admessage parameter.
-*   Function should fallback to using adEventInfo->id field for adId and use calculated ad position.
-* @param[in]    : adEventInfo (with valid id), admessage=NULL, admessageLength=0,
-*                 contentInfo (startPosition=15000, endPosition=0)
-* @return       : NotifyLoggingEvent called with adId from adEventInfo->id field
-**/
-TEST_F(Cmaf_logging_client_media_event_loggerTest,
-       NotifyAdBreakStartEvent_NullAdMessage_TestPositive)
-{
-    SetupSessionInfo("http://example.com/content.m3u8");
-    EXPECT_CALL(GetMock(), strnlen_s(_, _))
-        .Times(3)  // 2 (sessionInfo url/contentType) + 1 (fallback position calculation check for extractedAdPosition)
-        .WillRepeatedly(testing::Invoke([](const char *str, size_t maxsize) {
-            if (str == nullptr) return (size_t)0;
-            return strlen(str);
-        }));
-    // With contentEndPosition=0, the position calculation results in Mid-roll (proper case)
-    // because contentEndPosition=0 means no valid end position, so ad falls in the middle
-    EXPECT_CALL(GetMock(), 
-                NotifyLoggingEvent(StrEq("MEDIA_PLAYBACK"), 
-                                 StrEq("ADBREAK_START"),
-                                 Eq(INFO),
-                                 AllOf(HasSubstr("#adId=test_ad_12345"),
-                                       HasSubstr("#adPosition=Mid-roll"))))
-        .Times(1);
-    PLAYER_AD_EVENT_INFO adEvent;
-    memset(&adEvent, 0, sizeof(adEvent));
-    adEvent.startPosition = TEST_AD_START_POS_MIDROLL;
-    adEvent.endPosition = TEST_AD_END_POS_MIDROLL;
-    adEvent.id = (unsigned char*)TEST_AD_ID;  // This will be used as adId
-    adEvent.idLength = TEST_AD_ID_LENGTH;
-    
-    PLAYER_CONTENT_EVENT_INFO contentInfo;
-    memset(&contentInfo, 0, sizeof(contentInfo));
-    contentInfo.startPosition = TEST_CONTENT_START_POS;
-    contentInfo.endPosition = TEST_CONTENT_END_POS;
-    
-    NotifyAdBreakStartEvent(&adEvent, NULL, 0, &contentInfo);
+    adEvent.message = (unsigned char*)TEST_AD_MESSAGE;
+    adEvent.messageLength = TEST_AD_MESSAGE_LENGTH;
+    NotifyAdBreakStartEvent(&adEvent, NULL);
 }
 
 /**

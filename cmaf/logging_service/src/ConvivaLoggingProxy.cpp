@@ -655,6 +655,16 @@ void ConvivaLoggingProxy::setError(QString errorStr, int isFatal)
 
     m_playerData.ccl->notifier->set_error(m_playerData.ccl->notifier_context,
                              (const char*)errorStr.toUtf8().data(), isFatal);
+    // For adBreak session
+    if (m_adBreakPlayerData.ccl == NULL || m_adBreakPlayerData.ccl->notifier == NULL)
+    {
+        qDebug() << Q_FUNC_INFO << " ad session ccl or ccl->notifier or data is NULL";
+        return;
+    }
+    // Report to adbreak session
+    qDebug() << Q_FUNC_INFO << "Reporting Error state to ad session"<< isFatal;
+    m_adBreakPlayerData.ccl->notifier->set_error(m_adBreakPlayerData.ccl->notifier_context,
+                                 (const char*)errorStr.toUtf8().data(), isFatal);
 }
 
 /**
@@ -1360,6 +1370,12 @@ void ConvivaLoggingProxy::notifyConviva(const QString &event, const QString &msg
             qDebug() << Q_FUNC_INFO << "ADBREAK_END msg::" << msg;
             adBreakSessionEndedStr = getFieldValue(msg, "adBreakSessionEnded");
             isAdBreakSessionEnded = (adBreakSessionEndedStr == "true");
+            /* Notifying play state as Stopped to ad sesion after Ad playback for each ad is ended */
+            if(m_adBreakPlayerData.ccl != NULL)
+            {
+                m_adBreakPlayerData.ccl->notifier->set_state(
+                            m_adBreakPlayerData.ccl->notifier_context, CCL_PLAYER_STATE_STOPPED);
+            }
             destroyAdSession(isAdBreakSessionEnded);
         }
         break;

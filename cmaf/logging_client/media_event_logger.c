@@ -52,7 +52,7 @@
 #include "logger_debug.h"
 
 /* Static function prototype */
-static STATUS ExtractUrlParameter(const char* url, size_t urlLength, const char* paramName, char* output, size_t outputSize);
+static STATUS ExtractAdbreakParameter(const char* input, size_t inputLength, const char* paramName, char* output, size_t outputSize);
 
 // To store content instance id of assets played back over HTTP.
 #define MEDIAPLAYER_MAX_CONTENT_INSTANCE_ID_LENGTH 512
@@ -83,9 +83,6 @@ static STATUS ExtractUrlParameter(const char* url, size_t urlLength, const char*
 
 // Maximum length for ad position buffer (e.g., "pre-roll", "mid-roll", "post-roll")
 #define MAX_AD_POSITION_LENGTH 64
-
-// Maximum length for ad asset name buffer
-#define MAX_AD_ASSET_NAME_LENGTH 256
 
 // Maximum length for ad duration string buffer
 #define MAX_AD_DURATION_STRING_LENGTH 64
@@ -1439,17 +1436,19 @@ void NotifyPlaybackFailureReason(_in_ const char *failureReason)
 /****************....ADBREAK EVENT related logging BEGIN....****************/
 
 /*
- * ExtractUrlParameter: Helper function to extract parameter value from URL
- * 
- * @param url: URL string to parse
- * @param urlLength: Length of the URL string
- * @param paramName: Parameter name to search for (e.g., "adId=")
+ * ExtractAdbreakParameter: Helper function to extract parameter value from adevent message
+ * Supports both URL style (param=value&...) and XML key/value style
+ * (param="value" ...).
+ *
+ * @param input: Input string to parse
+ * @param inputLength: Length of the input string
+ * @param paramName: Parameter name/prefix to search for (e.g., "adId=" or "adType=\"")
  * @param output: Buffer to store the extracted value
  * @param outputSize: Size of the output buffer
  * @return: OK on success, ERROR on failure
  */
-static STATUS ExtractUrlParameter(const char* url,
-                                  size_t urlLength,
+static STATUS ExtractAdbreakParameter(const char* input,
+                                  size_t inputLength,
                                   const char* paramName,
                                   char* output,
                                   size_t outputSize)
@@ -1462,10 +1461,10 @@ static STATUS ExtractUrlParameter(const char* url,
     errno_t status = EOK;
 
     /* Validate input parameters */
-    if (url == NULL || paramName == NULL || output == NULL || outputSize == 0)
+    if (input == NULL || inputLength == 0 || paramName == NULL || output == NULL || outputSize == 0)
     {
-        LOGGER_ERROR_DBG(("Invalid input parameters: url=%p, paramName=%p, output=%p, outputSize=%zu",
-                         url, paramName, output, outputSize));
+        LOGGER_ERROR_DBG(("Invalid input parameters: input=%p, paramName=%p, output=%p, outputSize=%zu",
+                         input, paramName, output, outputSize));
         return ERROR;
     }
 
@@ -1480,20 +1479,24 @@ static STATUS ExtractUrlParameter(const char* url,
         return ERROR;
     }
 
-    /* Find parameter in URL using strstr_s */
-    status = strstr_s((char*)url, urlLength, paramName, paramNameLen, &paramStart);
+    /* Find parameter in input using strstr_s */
+    status = strstr_s((char*)input, inputLength, paramName, paramNameLen, &paramStart);
     if (status != EOK || paramStart == NULL)
     {
-        LOGGER_ERROR_DBG(("Parameter '%s' not found in URL", paramName));
+        LOGGER_ERROR_DBG(("Parameter '%s' not found in input", paramName));
         return ERROR;
     }
 
     /* Move to the start of the value (after paramName) */
     valueStart = paramStart + paramNameLen;
 
-    /* Find the end of the value (next '&' or end of string) */
+    /* Find the end of the value (next '&', '"', space, or end of string) */
     valueEnd = valueStart;
-    while (valueEnd < (url + urlLength) && *valueEnd != '\0' && *valueEnd != '&')
+    while (valueEnd < (input + inputLength)
+           && *valueEnd != '\0'
+           && *valueEnd != '&'
+           && *valueEnd != '"'
+           && *valueEnd != ' ')
     {
         valueEnd++;
     }
@@ -1520,10 +1523,8 @@ static STATUS ExtractUrlParameter(const char* url,
     return OK;
 }
 
-void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
-                             unsigned char* adMessage,
-                             uint32_t adMessageLength,
-                             const PLAYER_CONTENT_EVENT_INFO* contentInfo)
+void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO *adEventInfo,
+                             const PLAYER_CONTENT_EVENT_INFO *contentInfo)
 {
     LOGGER_ENTRY_DBG();
 
@@ -1533,24 +1534,19 @@ void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
     unsigned long long adBreakEndPosition = 0;
     unsigned long long contentStartPosition = 0;
     const char* adId = "";
-    char extractedAdId[MAX_AD_ID_LENGTH] = {0};
+    char extractedUniversalAdId[MAX_AD_ID_LENGTH] = {0};
     char extractedAdPosition[MAX_AD_POSITION_LENGTH] = {0};
-    char extractedAssetName[MAX_AD_ASSET_NAME_LENGTH] = {0};
-    char extractedAdDuration[MAX_AD_DURATION_STRING_LENGTH] = {0};
     unsigned long long adDuration = 0;
     STATUS extractionResult = ERROR;
     const char* streamUrl = "";
     const char* contentType = "";
     int adPosIndicator = 0;
 
-    /* Validate input parameters */
-    if (adEventInfo == NULL || contentInfo == NULL)
+    if((adEventInfo == NULL) || (contentInfo == NULL))
     {
-        LOGGER_ERROR_DBG(("Invalid parameters: adEventInfo or contentInfo is NULL"));
-        LOGGER_EXIT_DBG();
+        LOGGER_ERROR_DBG(("INvalid paramters: adEventInfo or contentInfo is NULL"));
         return;
     }
-
     /* Extract values from structs */
     adBreakEndPosition = adEventInfo->endPosition;
     contentStartPosition = contentInfo->startPosition;
@@ -1574,43 +1570,37 @@ void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
         LOGGER_ERROR_DBG(("contentType is empty in sessionInfo[CURRENT]"));
     }
 
-    /* Try to extract ad parameters from URL in message field */
-    if (adMessage != NULL && adMessageLength > 0)
+    /* Try to extract ad parameters from XML adMessage */
+    if (adEventInfo->message != NULL && adEventInfo->messageLength > 0)
     {
-        LOGGER_DBG(("Attempting to extract ad parameters from URL message"));
+        LOGGER_DBG(("Attempting to extract ad parameters from XML adMessage"));
 
-        /* Extract adId from URL */
-        extractionResult = ExtractUrlParameter((const char*)adMessage,
-                                              adMessageLength,
-                                              "adId=",
-                                              extractedAdId,
-                                              sizeof(extractedAdId));
-        if (extractionResult == OK && strnlen_s(extractedAdId, sizeof(extractedAdId)) > 0)
+        /* Extract adId from universalAdId field */
+        extractionResult = ExtractAdbreakParameter((const char*)adEventInfo->message,
+                                            adEventInfo->messageLength,
+                                            "universalAdId=\"",
+                                            extractedUniversalAdId,
+                                            sizeof(extractedUniversalAdId));
+        if (extractionResult == OK && strnlen_s(extractedUniversalAdId, sizeof(extractedUniversalAdId)) > 0)
         {
-            adId = extractedAdId;
-            LOGGER_DBG(("Extracted adId from URL: %s", adId));
-        }
-        else if (adEventInfo->id != NULL && adEventInfo->idLength > 0)
-        {
-            /* Fallback to id field if URL extraction failed */
-            LOGGER_ERROR_DBG(("Failed to extract adId from URL, using fallback from id field"));
-            adId = (const char*)adEventInfo->id;
-            LOGGER_DBG(("Using adId from id field: %s", adId));
+            adId = extractedUniversalAdId;
+            LOGGER_DBG(("Extracted adId from universalAdId: %s", adId));
         }
         else
         {
-            LOGGER_ERROR_DBG(("Failed to extract adId from URL and no fallback id available, using empty string"));
+            LOGGER_ERROR_DBG(("Failed to extract universalAdId from adMessage, using fallback: unknown"));
+            adId = "unknown";
         }
 
-        /* Extract adPosition from URL (was adType in URL parameter name) */
-        extractionResult = ExtractUrlParameter((const char*)adMessage,
-                                              adMessageLength,
-                                              "adType=",
-                                              extractedAdPosition,
-                                              sizeof(extractedAdPosition));
+        /* Extract adPosition from adType field */
+        extractionResult = ExtractAdbreakParameter((const char*)adEventInfo->message,
+                            adEventInfo->messageLength,
+                            "adType=\"",
+                            extractedAdPosition,
+                            sizeof(extractedAdPosition));
         if (extractionResult == OK && strnlen_s(extractedAdPosition, sizeof(extractedAdPosition)) > 0)
         {
-            /* Map adType URL parameter to proper-cased display string */
+            /* Map adType XML attribute value to proper-cased display string */
             if (ERR_IS_OK(strncasecmp_s(extractedAdPosition,
                                         sizeof(extractedAdPosition),
                                         AD_POSITION_PRE_ROLL, AD_POSITION_PRE_ROLL_LEN,
@@ -1639,63 +1629,21 @@ void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
             {
                 adPosition = extractedAdPosition;
             }
-            LOGGER_DBG(("Extracted adPosition from URL: %s", adPosition));
+            LOGGER_DBG(("Extracted adPosition from XML adMessage: %s", adPosition));
         }
         else
         {
-            LOGGER_ERROR_DBG(("Failed to extract adPosition from URL, will use fallback calculation"));
+            LOGGER_ERROR_DBG(("Failed to extract adPosition from XML adMessage, will use fallback calculation"));
         }
-
-        /* Extract assetName from adTitle in URL */
-        extractionResult = ExtractUrlParameter((const char*)adMessage,
-                                              adMessageLength,
-                                              "adTitle=",
-                                              extractedAssetName,
-                                              sizeof(extractedAssetName));
-        if (extractionResult == OK && strnlen_s(extractedAssetName, sizeof(extractedAssetName)) > 0)
-        {
-            assetName = extractedAssetName;
-            LOGGER_DBG(("Extracted assetName from URL adTitle: %s", assetName));
-        }
-        else
-        {
-            /* Fallback to "Astro_Ad" if adTitle not found */
-            LOGGER_ERROR_DBG(("Failed to extract assetName from URL adTitle, using fallback: Astro_Ad"));
-            assetName = "Astro_Ad";
-            LOGGER_DBG(("adTitle not found in URL, using fallback assetName: %s", assetName));
-        }
-
-        /* Extract adDuration from URL if available */
-        extractionResult = ExtractUrlParameter((const char*)adMessage,
-                                              adMessageLength,
-                                              "adDuration=",
-                                              extractedAdDuration,
-                                              sizeof(extractedAdDuration));
-        if (strnlen_s(extractedAdDuration, sizeof(extractedAdDuration)) > 0)
-        {
-            /* Convert extracted string to number */
-            adDuration = strtoull(extractedAdDuration, NULL, 10);
-            LOGGER_DBG(("Extracted adDuration from URL: %llu", adDuration));
-        }
-        else
-        {
-            LOGGER_ERROR_DBG(("Failed to extract adDuration from URL, will calculate from positions"));
-        }
-    }
-    else if (adEventInfo->id != NULL && adEventInfo->idLength > 0)
-    {
-        /* Fallback to id field if message is not available */
-        LOGGER_ERROR_DBG(("adMessage not available, using fallback adId from id field"));
-        adId = (const char*)adEventInfo->id;
-        LOGGER_DBG(("No URL message available, using adId from id field: %s", adId));
     }
     else
     {
-        LOGGER_ERROR_DBG(("No adMessage and no id field available for adId"));
+        LOGGER_ERROR_DBG(("No XML adMessage available for adId, using fallback: unknown"));
+        adId = "unknown";
     }
 
     /* Fallback ad position calculation (only pre-roll or mid-roll)
-     * This is used if URL extraction did not provide adPosition
+        * This is used if XML extraction did not provide adPosition
      */
     if (strnlen_s(extractedAdPosition, sizeof(extractedAdPosition)) == 0)
     {
@@ -1711,8 +1659,8 @@ void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
         }
     }
 
-    /* Calculate adDuration if not extracted from URL */
-    if (adDuration == 0 && adEventInfo->endPosition >= adEventInfo->startPosition)
+    /* Calculate adDuration from ad event positions */
+    if (adEventInfo->endPosition >= adEventInfo->startPosition)
     {
         adDuration = adEventInfo->endPosition - adEventInfo->startPosition;
         LOGGER_DBG(("Calculated adDuration from positions (ms): %llu", adDuration));
@@ -1723,7 +1671,7 @@ void NotifyAdBreakStartEvent(const PLAYER_AD_EVENT_INFO* adEventInfo,
             LOGGER_DBG(("Converted adDuration to seconds: %llu", adDuration));
         }
     }
-    else if (adDuration == 0)
+    else
     {
         LOGGER_ERROR_DBG(("Cannot calculate adDuration: endPosition=%llu < startPosition=%llu",
                          adEventInfo->endPosition, adEventInfo->startPosition));
