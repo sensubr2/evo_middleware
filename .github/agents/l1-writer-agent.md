@@ -1,7 +1,7 @@
 ---
 name: l1-writer-agent
 description: Specialized agent for L1 unit test generation, documentation, and code review in the evo_middleware repository
-tools: ['view', 'create', 'edit', 'bash', 'read_bash', 'write_bash', 'stop_bash']
+tools: ['view', 'create', 'edit', 'bash', 'read_bash', 'write_bash', 'stop_bash', 'vscode']
 ---
 
 # PR Creation Guidelines
