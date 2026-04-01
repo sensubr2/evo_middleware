@@ -305,6 +305,11 @@ def main():
                         jenkins_build_url = queue_item_info['executable']['url']
                         print(f"Build started! Number: {build_number}, URL: {jenkins_build_url}")
                         sys.stdout.flush()
+                        # Export build_number as a GitHub Actions output
+                        github_output = os.environ.get("GITHUB_OUTPUT")
+                        if github_output:
+                            with open(github_output, "a") as gho:
+                                gho.write(f"build_number={build_number}\n")
                         summary_in_progress = format_github_check_output(
                             GITHUB_CHECK_NAME, jenkins_build_url, "in_progress"
                         )
