@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
     branches: [master, dev]
+    paths-ignore:
+      - 'evo_mw_design_rst/**'
 
 permissions:
   statuses: write        # For Jenkins jobs to report status.
@@ -55,8 +57,8 @@ jobs:
           yaml_count=$(grep -E '\.github/workflows/.*\.yml$' changed_files.txt | wc -l)
           total_count=$(wc -l < changed_files.txt)
           
-          # Check for documentation-only changes (README, .md files, docs/)
-          doc_count=$(grep -E '(README\.md|\.github/.*\.md|docs/.*\.md|.*\.md)$' changed_files.txt | wc -l)
+          # Check for documentation-only changes (README, .md files, docs/, evo_mw_design_rst/ .rst files)
+          doc_count=$(grep -E '(README\.md|\.github/.*\.md|docs/.*\.md|.*\.md|evo_mw_design_rst/.*\.rst)$' changed_files.txt | wc -l)
           
           # Check for L1 test changes (including L1.yml workflow file)
           l1_changes=$(grep -E '(evo_tools/L1Tests/|\.github/workflows/L1\.yml)' changed_files.txt | wc -l)
@@ -71,12 +73,12 @@ jobs:
           l4_changes=$(grep -E '\.github/workflows/L4.*\.yml' changed_files.txt | wc -l)
           
           # Check for any code changes (non-yaml, non-docs, non-workflow-scripts)
-          # Exclude .github/scripts/ as these are workflow infrastructure scripts
-          code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/)' changed_files.txt | wc -l)
+          # Exclude .github/scripts/ and evo_mw_design_rst/ as these are workflow infrastructure scripts and documentation
+          code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|evo_mw_design_rst/.*\.rst$)' changed_files.txt | wc -l)
           
-          # Check for non-test code changes (excluding test directories, yaml, docs, and workflow scripts)
+          # Check for non-test code changes (excluding test directories, yaml, docs, workflow scripts, and design docs)
           # Workflow scripts in .github/scripts/ should not trigger full test runs
-          non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/mocks/|evo_tools/droid/)' changed_files.txt | wc -l)
+          non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/mocks/|evo_tools/droid/|evo_mw_design_rst/.*\.rst$)' changed_files.txt | wc -l)
           
           # Determine if YAML-only changes
           if [ "$yaml_count" -gt 0 ] && [ "$code_changes" -eq 0 ] && [ "$doc_count" -eq 0 ]; then

@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
     branches: [master, dev]
+    paths-ignore:
+      - 'evo_mw_design_rst/**'
 
 permissions:
   contents: read

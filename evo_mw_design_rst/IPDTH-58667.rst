@@ -1,11 +1,11 @@
 ==================================================================================
-Auto Standby CE Box Support - Disable for Commercial, Enable for Residential
+IPDTH-58667 CTR-21745 Schedule Reboot Function in STB Settings
 ==================================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-03-23
-:Version: 6.0
-:Status: Implementation Complete (Restructured)
+:Date: 2026-03-31
+:Version: 7.2
+:Status: Implementation Complete (Updated)
 :JIRA ID: IPDTH-58667
 
 .. _index:
@@ -16,13 +16,14 @@ Index
 1. `Stories`_ - Pull requests associated with this EPIC, with authors, dates, and links
 2. `Overview`_ - Feature overview and key design decisions at a glance
 3. `Story: IPDTH-58667 <#story-ipdth-58667>`_ - CE Box Auto Standby Support (Design, Implementation, Threads, Memory)
-4. `Story: IPDTH-58734 <#story-ipdth-58734>`_ - Schedule Reboot Confirmation Notification Interface (Design, Implementation, Threads, Memory)
-5. `Story: IPDTH-58735 <#story-ipdth-58735>`_ - ENGAPIPMMControlCEScheduleReboot API (Design, Implementation, Threads, Memory)
+4. `Story: IPDTH-58730 <#story-ipdth-58730>`_ - PMM CE Schedule Reboot Control (Design, Implementation, Threads, Memory)
+5. `Story: IPDTH-58734 <#story-ipdth-58734>`_ - Schedule Reboot Notification Interface and IPC Control API (Design, Implementation, Threads, Memory)
 6. `Story: IPDTH-58731 <#story-ipdth-58731>`_ - CE Schedule Reboot Init Flow and Timer Implementation (Design, Implementation, Threads, Memory)
-7. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
-8. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
-9. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
-10. `Change History`_ - Version history of this design document
+7. `Story: IPDTH-58733 <#story-ipdth-58733>`_ - Qt Platform CE Schedule Reboot Control (Design, Implementation, Threads, Memory)
+8. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
+9. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
+10. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
+11. `Change History`_ - Version history of this design document
 
 ----
 
@@ -45,32 +46,35 @@ Stories
      - IPDTH-58667 (Main)
      - Code Designer Agent
      - `PR #1509 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1509>`_
-     - 2026-02-XX
-     - `Story: IPDTH-58667 <#story-ipdth-58667>`_ (Design, Implementation, Threads, Memory)
+     - 2026-02-24
+     - `Story: IPDTH-58667 <#story-ipdth-58667>`_
    * - 2
-     - IPDTH-58734
+     - IPDTH-58730
      - Code Designer Agent
-     - PR #TBD (needs verification)
-     - TBD
-     - `Story: IPDTH-58734 <#story-ipdth-58734>`_ (Design, Implementation, Threads, Memory)
+     - `PR #1507 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1507>`_ (impl),
+       `PR #1596 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1596>`_ (L1 tests)
+     - 2026-02-23 (#1507); TBD (#1596)
+     - `Story: IPDTH-58730 <#story-ipdth-58730>`_
    * - 3
-     - IPDTH-58735
-     - Code Designer Agent
-     - (Related to IPDTH-58734)
-     - TBD
-     - `Story: IPDTH-58735 <#story-ipdth-58735>`_ (Design, Implementation, Threads, Memory)
-   * - 4
      - IPDTH-58731
      - Code Designer Agent
      - `PR #1567 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1567>`_
-     - 2026-03-XX
-     - `Story: IPDTH-58731 <#story-ipdth-58731>`_ (Design, Implementation, Threads, Memory)
-   * - 5
-     - Documentation
+     - 2026-03-13
+     - `Story: IPDTH-58731 <#story-ipdth-58731>`_
+   * - 4
+     - IPDTH-58733
      - Code Designer Agent
-     - PR #TBD
-     - 2026-03-23 (restructured)
-     - Version 6.0 restructuring to story-based format
+     - `PR #1587 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1587>`_ (impl),
+       `PR #1588 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1588>`_ (L1 tests)
+     - TBD (#1587); 2026-03-27 (#1588)
+     - `Story: IPDTH-58733 <#story-ipdth-58733>`_
+   * - 5
+     - IPDTH-58734 (incl. IPDTH-58735)
+     - Code Designer Agent
+     - `PR #1589 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1589>`_,
+       `PR #1604 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1604>`_
+     - 2026-03-24
+     - `Story: IPDTH-58734 <#story-ipdth-58734>`_
 
 ----
 
@@ -79,7 +83,7 @@ Stories
 Overview
 ========
 
-This design document describes the comprehensive implementation of Auto Standby mode enhancements for CE (Commercial Equipment) boxes under JIRA ticket IPDTH-58667. This EPIC contains multiple features:
+This design document describes the comprehensive implementation of the Schedule Reboot Function in STB Settings for CE (Commercial Equipment) boxes under JIRA ticket IPDTH-58667 (CTR-21745). This EPIC contains multiple features:
 
 **Feature 1: CE Box Auto Standby Support (PR #1509)**
 
@@ -102,28 +106,23 @@ The feature automatically adjusts Auto Standby behavior based on the smart card'
 * Automatic detection reduces configuration complexity and deployment errors
 * Runtime adaptability supports smart card replacement scenarios
 
-**Feature 2: Schedule Reboot Confirmation Notification Interface (Story IPDTH-58734)**
+**Feature 2: PMM CE Schedule Reboot Control (Story IPDTH-58730)**
 
-This feature adds a notification mechanism for schedule reboot confirmation events, allowing the client application to be notified when a reboot is scheduled and awaiting user confirmation.
+This story implements the PMM (Power Management Module) CE schedule reboot control, including handler registration and the ENGAPIPMMControlCEScheduleReboot API for processing user responses (Reboot Now / Postpone).
 
-**Key Features:**
+**Feature 3: CE Schedule Reboot Init Flow and Timer (Story IPDTH-58731)**
 
-* New notification API: ``NotifyCEScheduleRebootEvent()``
-* JSON-formatted notification messages via MH_NOTIFICATION_SERVICES
-* Structured state enumeration (SCHEDULE_REBOOT_EVENT)
-* Client event listener integration
-* TMS messaging system integration
-* Feature flag controlled (FEATURE_AUTO_STANDBY_REBOOT)
-* Comprehensive L1 unit test coverage (12 test cases)
+This feature implements the CE schedule reboot initialization and timer mechanism — starting the minimum run time timer, checking the reboot window, calculating random delays, and detecting conflicts (recording, reminder, OTT app).
 
-**Business Value:**
+**Feature 4: Qt Platform CE Schedule Reboot Control (Story IPDTH-58733)**
 
-* Enables client applications to prompt users for reboot confirmation
-* Provides structured state information for reboot scheduling
-* Facilitates user-friendly reboot scheduling workflows
-* Integrates seamlessly with existing TMS infrastructure
+Implements PLATFORM_controlCEScheduleReboot in the Qt glue layer, bridging the Qt presentation layer to the middleware ENGAPIPMMControlCEScheduleReboot API.
 
-The implementation includes both features under the unified FEATURE_AUTO_STANDBY_REBOOT flag, ensuring cohesive auto standby and reboot management functionality.
+**Feature 5: Schedule Reboot Notification Interface and IPC Control API (Story IPDTH-58734)**
+
+Provides the notification mechanism (AppengTMSCEScheduleRebootEventCallback via TMS) and the IPC/RPC client-server stubs (pmmclient.c / pmmserver.c) for cross-process reboot control.
+
+The implementation spans multiple modules under the unified FEATURE_AUTO_STANDBY_REBOOT flag, ensuring cohesive auto standby and reboot management functionality.
 
 ----
 
@@ -305,363 +304,313 @@ Memory Details
 
 ----
 
-.. _story-ipdth-58734:
+.. _story-ipdth-58730:
 
-Story: IPDTH-58734 — Schedule Reboot Confirmation Notification Interface
-=========================================================================
+Story: IPDTH-58730 — PMM CE Schedule Reboot Control
+=====================================================
 
-This story adds a notification mechanism for schedule reboot confirmation events, allowing client applications to be notified when a reboot is scheduled and awaiting user confirmation. The feature introduces the ``NotifyCEScheduleRebootEvent()`` API, JSON-formatted notification messages via MH_NOTIFICATION_SERVICES, structured state enumeration (SCHEDULE_REBOOT_EVENT), and integration with the TMS messaging system.
+This story implements the PMM (Power Management Module) CE schedule reboot control functionality. It introduces the ``ENGAPIPMMRegisterCEScheduleRebootHandler`` API for registering a callback when the schedule reboot state changes, and the ``ENGAPIPMMControlCEScheduleReboot`` API for the user/Qt layer to communicate the reboot decision (Reboot Now or Postpone). The implementation also includes ``PMMSetCEScheduleRebootEnabled`` to enable/disable CE schedule reboot, and the ``AutoStandbyRebootInit`` integration point that sets up the CE reboot timer.
 
 Design
 ------
 
-**Scope:** Provides a notification interface for schedule reboot events using the existing MH_NOTIFICATION_SERVICES infrastructure and TMS messaging system. Enables client applications to display reboot confirmation UI and handle user responses.
+**Scope:** PMM server-side CE schedule reboot control: handler registration, user action processing (Reboot Now / Postpone), CE schedule reboot enable/disable, and PMM init flow integration with CE timer startup.
 
 **Component Architecture:**
 
 .. code-block:: text
 
     +----------------------+
-    |  Auto Standby        |
-    |  Module              |
-    |  (Reboot Scheduler)  |
+    | Auto Standby Init    |
+    | (ENGAPIAutoStandbyInit)
     +----------+-----------+
                |
-               | Trigger Notification
+               | PMMSetCEScheduleRebootEnabled(TRUE/FALSE)
                v
     +----------------------+
-    | NotifyCESchedule     |
-    | RebootEvent()        |
-    | - Validate state     |
-    | - Format JSON        |
-    | - Send via MH        |
-    +----------+-----------+
-               |
-               | JSON Message
-               v
-    +----------------------+
-    | MH_NOTIFICATION_     |
-    | SERVICES             |
-    | - Message Queue      |
-    | - Delivery           |
-    +----------+-----------+
-               |
-               | TMS Target ID: 0x0026
-               v
-    +----------------------+
-    | TMS Messaging        |
-    | System               |
-    | - Route message      |
-    | - Client delivery    |
-    +----------+-----------+
-               |
-               | Event callback
-               v
-    +----------------------+
-    | Client Event         |
-    | Listener             |
+    | PMM Module (pmm.c)   |
     | - f_ce_schedule_     |
-    |   reboot_hndl        |
-    | - Parse JSON         |
-    | - Handle event       |
+    |   reboot_enabled     |
+    | - AutoStandbyReboot  |
+    |   Init()             |
     +----------+-----------+
                |
-               | User prompt/action
+               | MinimumBoxUpRunTimeTimer
                v
     +----------------------+
-    |  Client Application  |
-    |  (UI/UX Handler)     |
+    | CE Schedule Reboot   |
+    | Handler              |
+    | (f_schedule_reboot_  |
+    |  handler)            |
+    +----------+-----------+
+               |
+               | ENGAPIPMMControlCEScheduleReboot()
+               v
+    +----------------------+
+    | User Decision        |
+    | REBOOT_NOW /         |
+    | POSTPONE             |
     +----------------------+
 
-**Data Flow:**
+**Data Flow - Handler Registration:**
 
 .. code-block:: text
 
-    Auto Standby Module detects reboot schedule event
+    appeng_tms.c calls
+    ENGAPIPMMRegisterCEScheduleRebootHandler(AppengTMSCEScheduleRebootEventCallback)
             |
             v
-    NotifyCEScheduleRebootEvent(SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION)
+    PMM stores handler in f_schedule_reboot_handler
             |
             v
-    Format JSON message: {"scheduleReboot": "awaitingConfirmation"}
-            |
-            v
-    MHNotificationServices_NotifyASync(TMS_MSG_TARGET_ID_SCHEDULE_REBOOT_CONFIRMATION)
-            |
-            v
-    TMS routes message to registered client listener
-            |
-            v
-    Client event handler receives JSON message
-            |
-            v
-    Parse JSON and extract "scheduleReboot" property
-            |
-            v
-    Display reboot confirmation UI to user
-            |
-            v
-    User selects "Reboot Now" or "Postpone"
-            |
-            v
-    Call ENGAPIPMMControlCEScheduleReboot() with user choice
+    Handler invoked when CE_SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION fires
 
-**State Enumeration:**
+**Data Flow - User Action Processing:**
 
-.. code-block:: c
+.. code-block:: text
 
-   typedef enum
-   {
-       SCHEDULE_REBOOT_EVENT_INVALID = 0,
-       SCHEDULE_REBOOT_EVENT_AWAITING_CONFIRMATION = 1,
-       SCHEDULE_REBOOT_EVENT_CONFIRMED = 2,
-       SCHEDULE_REBOOT_EVENT_POSTPONED = 3,
-       SCHEDULE_REBOOT_EVENT_TIMEOUT = 4
-   } SCHEDULE_REBOOT_EVENT;
+    Qt layer calls ENGAPIPMMControlCEScheduleReboot(action)
+            |
+            +-- f_ce_awaiting_confirmation == FALSE → return ERROR (guard)
+            |
+            +-- CE_SCHEDULE_REBOOT_NOW
+            |       |
+            |       v
+            |   Cancel confirmation timer
+            |   Invoke handler(CONFIRMED)
+            |   SaveLastTunedChannelAndReboot()
+            |
+            +-- CE_SCHEDULE_REBOOT_POSTPONE
+                    |
+                    v
+                Cancel confirmation timer
+                Invoke handler(POSTPONED)
+                Restart min_stb_run_time timer
 
-**JSON Message Format:**
+**Design Rationale:**
 
-.. code-block:: json
-
-   {
-       "scheduleReboot": "awaitingConfirmation"
-   }
-
-State values map to JSON strings: ``awaitingConfirmation``, ``confirmed``, ``postponed``, ``timeout``.
+- Confirmation guard (``f_ce_awaiting_confirmation``) prevents spurious actions outside the reboot confirmation window
+- Handler registration decouples PMM from TMS/notification layer
+- ``PMMSetCEScheduleRebootEnabled`` provides runtime control without recompilation
 
 Implementation
 --------------
 
 **Files Changed:**
 
-- ``engine/AppEngine/include/autostandby.h`` — Added ``SCHEDULE_REBOOT_EVENT`` enum definition with five states (INVALID, AWAITING_CONFIRMATION, CONFIRMED, POSTPONED, TIMEOUT). Added public API declaration for ``NotifyCEScheduleRebootEvent(_in_ ULONG reboot_state)``. All changes wrapped in ``FEATURE_AUTO_STANDBY_REBOOT`` conditional compilation.
+- ``engine/AppEngine/code/pmm.c`` — Implemented ``ENGAPIPMMRegisterCEScheduleRebootHandler()`` to store callback in ``f_schedule_reboot_handler``. Implemented ``ENGAPIPMMControlCEScheduleReboot()`` to validate the confirmation-pending flag, handle REBOOT_NOW (save channel + reboot) and POSTPONE (restart timer) actions. Implemented ``PMMSetCEScheduleRebootEnabled()`` to set/clear ``f_ce_schedule_reboot_enabled`` and call ``AutoStandbyRebootInit()``. Implemented ``AutoStandbyRebootInit()`` to start ``MinimumBoxUpRunTimeTimerCallback`` when CE schedule reboot is enabled. All functions wrapped in ``FEATURE_AUTO_STANDBY_REBOOT``.
 
-- ``engine/AppEngine/src/autostandby.c`` — Implemented ``NotifyCEScheduleRebootEvent()`` function that validates the reboot_state parameter, formats a JSON message with the "scheduleReboot" property, and sends the notification via ``MHNotificationServices_NotifyASync()`` using TMS target ID ``TMS_MSG_TARGET_ID_SCHEDULE_REBOOT_CONFIRMATION`` (0x0026). Includes error handling for invalid states and JSON formatting failures. Function implementation wrapped in ``FEATURE_AUTO_STANDBY_REBOOT``.
-
-- ``engine/AppEngine/src/pmm.c`` — Added TMS target ID constant ``TMS_MSG_TARGET_ID_SCHEDULE_REBOOT_CONFIRMATION`` (0x0026). Integrated client event listener registration for schedule reboot events. Added ``f_ce_schedule_reboot_hndl`` event handler that receives JSON messages, parses the "scheduleReboot" property, and handles the event state.
-
-- ``evo_tools/L1Tests/tests/appengAutoStandby_L1.cpp`` — Added comprehensive L1 unit test suite (12 test cases) covering: (1) Basic functionality with valid states and AWAITING_CONFIRMATION, (2) JSON message format validation, (3) MH notification service integration and return value verification, (4) Parameter validation for invalid states and boundary conditions, (5) Error handling for JSON formatting failures, MH service unavailable, and null pointer scenarios, (6) Integration tests for TMS target ID verification and end-to-end flow validation.
+- ``engine/AppEngine/include/pmm.h`` — Added ``CE_SCHEDULE_REBOOT`` enum (INVALID, NOW, POSTPONE), ``SCHEDULE_REBOOT_EVENT`` typedef, ``ENGAPIPMMRegisterCEScheduleRebootHandler()`` and ``ENGAPIPMMControlCEScheduleReboot()`` declarations, ``PMMSetCEScheduleRebootEnabled()`` declaration.
 
 Threads Involved
 ----------------
 
 **Main Thread:**
 
-- ``NotifyCEScheduleRebootEvent()`` is called from Auto Standby module in main thread context
-- MH_NOTIFICATION_SERVICES processes notifications asynchronously but API call returns immediately
-- TMS message delivery and client event callbacks occur in Qt event loop thread
+- ``ENGAPIPMMControlCEScheduleReboot()`` is called from Qt process via IPC, dispatched to main thread in MW_PROCESS
+- ``PMMSetCEScheduleRebootEnabled()`` is called from Auto Standby module in main thread
+- ``AutoStandbyRebootInit()`` runs in main thread during PMM_Init
 
 **Thread Safety:**
 
-- ``MHNotificationServices_NotifyASync()`` is thread-safe and handles cross-thread message delivery
-- JSON message formatting uses stack-allocated buffers (no shared state)
-- Client event listener callback must be thread-safe if called from multiple threads
+- ``f_ce_schedule_reboot_enabled`` and ``f_ce_awaiting_confirmation`` are accessed only from main thread
+- ``f_schedule_reboot_handler`` is set during initialization and invoked from main thread
 
 Memory Details
 --------------
 
 **Memory Allocation:**
 
-- JSON message buffer: 256 bytes stack-allocated in ``NotifyCEScheduleRebootEvent()``
-- State string literals: stored in read-only data section (no heap allocation)
-- MH notification system manages internal message queue memory
+- ``f_ce_schedule_reboot_enabled``: 1-byte BOOLEAN flag
+- ``f_ce_awaiting_confirmation``: 1-byte BOOLEAN flag
+- ``f_schedule_reboot_handler``: function pointer (4 or 8 bytes)
+- No dynamic memory allocation
 
 **Memory Management:**
 
-- No dynamic memory allocation in notification API
-- Stack-allocated buffers are automatically freed when function returns
-- No memory leaks possible as all data is stack-allocated or static
+- All state in static module variables; no heap allocations
+- Timer resources managed by platform timer subsystem
 
 ----
 
-.. _story-ipdth-58735:
+.. _story-ipdth-58734:
 
-Story: IPDTH-58735 — ENGAPIPMMControlCEScheduleReboot API
-==========================================================
+Story: IPDTH-58734 — Schedule Reboot Notification Interface and IPC Control API
+================================================================================
 
-This story implements the ``ENGAPIPMMControlCEScheduleReboot`` API, a new Power Management Module (PMM) interface to handle "popup CTA" (Call To Action) interactions for scheduled reboots. The API provides a mechanism for the Qt presentation layer to communicate the user's response — either **reboot now** or **postpone** — back to the middleware PMM layer. The implementation follows the established AppEngine IPC/RPC pattern used by other cross-process PMM APIs.
+This story (incorporating IPDTH-58735) delivers the full schedule reboot user-interaction pipeline:
+
+* **Notification interface (IPDTH-58734):** ``AppengTMSCEScheduleRebootEventCallback`` in ``appeng_tms.c`` subscribes to the PMM CE schedule reboot handler (via ``ENGAPIPMMRegisterCEScheduleRebootHandler``) and sends a JSON notification to the Qt client via TMS (target ID 0x0026). The NSClient side (``clienteventlistener.c``) registers the event listener so the Qt process receives the message.
+
+* **IPC Control API (IPDTH-58735):** ``ENGAPIPMMControlCEScheduleReboot`` IPC client stub (``pmmclient.c``) and server stub (``pmmserver.c``) enable the Qt process to send the user's reboot decision (Reboot Now / Postpone) across the process boundary to the middleware PMM.
 
 Design
 ------
 
-**Scope:** New IPC/RPC API for Qt-to-middleware communication of schedule reboot user responses. Includes enum definition, client/server stubs, RPC function ID registration, and integration with PMM reboot handling logic.
+**Scope:** Two complementary sub-features: (1) TMS-based JSON notification from PMM to Qt client when a reboot is awaiting confirmation, and (2) IPC/RPC mechanism for Qt to send the user's response back to PMM.
 
 **Component Architecture:**
 
 .. code-block:: text
 
     +----------------------+
-    |  Qt Presentation     |
-    |  Layer               |
-    |  (QT_PROCESS)        |
-    | - Reboot popup UI    |
-    | - User interaction   |
+    |  PMM Module          |
+    |  (Reboot Scheduler)  |
     +----------+-----------+
                |
-               | Call ENGAPIPMMControlCEScheduleReboot(action)
+               | ENGAPIPMMRegisterCEScheduleRebootHandler
+               | (AppengTMSCEScheduleRebootEventCallback)
+               v
+    +----------------------+
+    | appeng_tms.c         |
+    | AppengTMSCESchedule  |
+    | RebootEventCallback  |
+    | - Format JSON        |
+    | - SendTMSEvent       |
+    +----------+-----------+
+               |
+               | TMS 0x0026
+               v
+    +----------------------+
+    | TMS Messaging        |
+    | System               |
+    +----------+-----------+
+               |
+               v
+    +----------------------+
+    | clienteventlistener.c|
+    | (NSClient)           |
+    | f_ce_schedule_reboot |
+    | _hndl registered     |
+    +----------+-----------+
+               |
+               | JSON event delivered to Qt
+               v
+    +----------------------+
+    |  Qt Presentation     |
+    |  Layer               |
+    | - Show reboot popup  |
+    +----------+-----------+
+               |
+               | User action: Reboot Now / Postpone
                v
     +----------------------+
     | PMM Client Stub      |
     | (pmmclient.c)        |
-    | - Marshal parameters |
-    | - Send IPC message   |
+    | - Marshal action     |
+    | - Send IPC           |
     +----------+-----------+
                |
-               | IPC message (FUNC_ID: PMM_CONTROL_CE_SCHEDULE_REBOOT)
-               v
-    +----------------------+
-    | appengrpc subsystem  |
-    | (Process boundary)   |
-    +----------+-----------+
-               |
-               | Route to MW_PROCESS
+               | IPC (EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT)
                v
     +----------------------+
     | PMM Server Stub      |
     | (pmmserver.c)        |
-    | - Unmarshal params   |
-    | - Call implementation|
-    +----------+-----------+
-               |
-               | ENGAPIPMMControlCEScheduleReboot(action)
-               v
-    +----------------------+
-    | PMM Implementation   |
-    | (pmm.c)              |
-    | - Handle REBOOT_NOW  |
-    | - Handle POSTPONE    |
+    | - Unmarshal action   |
+    | - Call pmm.c         |
     +----------------------+
 
-**Data Flow - User Selects "Reboot Now":**
+**Data Flow - Notification (IPDTH-58734):**
 
 .. code-block:: text
 
-    User clicks "Reboot Now" in Qt popup
+    PMM CheckAndNotifyCEScheduleReboot() fires
             |
             v
-    Qt layer calls ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW)
+    Invokes registered handler: AppengTMSCEScheduleRebootEventCallback
             |
             v
-    pmmclient.c marshals enum value and sends IPC message
+    Formats JSON: {"ceScheduleReboot": "awaitingConfirmation"}
             |
             v
-    appengrpc routes message from QT_PROCESS to MW_PROCESS
+    SendTMSEvent(TMS_MSG_TARGET_ID_CE_SCHEDULE_REBOOT_CONFIRMATION = 0x0026)
             |
             v
-    pmmserver.c receives IPC message and unmarshals enum value
+    NSClient delivers event to registered Qt listener
             |
             v
-    pmmserver.c calls actual ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW)
-            |
-            v
-    pmm.c processes REBOOT_NOW command
-            |
-            v
-    Initiate immediate system reboot
-            |
-            v
-    Return STATUS_OK to client
+    Qt popup displayed to user
 
-**Data Flow - User Selects "Postpone":**
+**Data Flow - IPC Control (IPDTH-58735):**
 
 .. code-block:: text
 
-    User clicks "Postpone" in Qt popup
+    User clicks "Reboot Now" or "Postpone"
             |
             v
-    Qt layer calls ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE)
+    Qt calls ENGAPIPMMControlCEScheduleReboot(action) [via pmmclient.c]
             |
             v
-    pmmclient.c marshals enum value and sends IPC message
+    IPC serialized and sent to MW_PROCESS
             |
             v
-    pmmserver.c calls actual ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE)
+    pmmserver.c deserializes and calls pmm.c implementation
             |
             v
-    pmm.c processes POSTPONE command
-            |
-            v
-    Defer reboot, restart postpone timer
-            |
-            v
-    Return STATUS_OK to client
+    PMM handles REBOOT_NOW or POSTPONE
 
-**Enum Definition:**
+**JSON Message Format:**
 
-.. code-block:: c
+.. code-block:: json
 
-   typedef enum
    {
-       CE_SCHEDULE_REBOOT_INVALID = 0,
-       CE_SCHEDULE_REBOOT_NOW = 1,
-       CE_SCHEDULE_REBOOT_POSTPONE = 2
-   } CE_SCHEDULE_REBOOT;
-
-**API Signature:**
-
-.. code-block:: c
-
-   STATUS ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action);
+       "ceScheduleReboot": "awaitingConfirmation"
+   }
 
 Implementation
 --------------
 
 **Files Changed:**
 
-- ``engine/AppEngine/include/pmm.h`` — Added ``CE_SCHEDULE_REBOOT`` enum with three values (INVALID, NOW, POSTPONE). Added public API declaration for ``ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action)``. All changes wrapped in ``FEATURE_AUTO_STANDBY_REBOOT``.
+- ``engine/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/appeng_tms.c`` — Added ``AppengTMSCEScheduleRebootEventCallback`` static function registered via ``ENGAPIPMMRegisterCEScheduleRebootHandler()`` during TMS init. Formats JSON with ``ceScheduleReboot`` property (``awaitingConfirmation`` or ``unknown``) and sends via ``SendTMSEvent(TMS_MSG_TARGET_ID_CE_SCHEDULE_REBOOT_CONFIRMATION)``.
 
-- ``metadata/data_provider/pccompile/includes/appengine/pmm.h`` — Mirrored enum and API declaration for out-of-tree consumers (PC compile environment).
+- ``engine/MH_NOTIFICATION_SERVICES/NSClient/src/clienteventlistener.c`` — In ``RegisterForNSNotifications()``, added ``APINSRegsiterEventListener()`` call for ``TMS_MSG_TARGET_ID_CE_SCHEDULE_REBOOT_CONFIRMATION`` (0x0026) to register ``f_ce_schedule_reboot_hndl`` listener.
 
-- ``engine/AppEngine/appengrpc/appengrpc.h`` — Added new RPC function ID ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT`` to the function ID enumeration.
+- ``engine/MH_NOTIFICATION_SERVICES/RNC/inc/tms_msg_target_ids.h`` — Added ``TMS_MSG_TARGET_ID_CE_SCHEDULE_REBOOT_CONFIRMATION`` constant (0x0026).
 
-- ``engine/AppEngine/appengrpc/client/pmmclient.c`` — Implemented IPC client stub following the pattern of ``ENGAPISystemGetCommercialIconInfo``. Stub creates IPC message with function ID, marshals the ``CE_SCHEDULE_REBOOT`` enum parameter, sends message to MW_PROCESS via ``appengrpc_send_message()``, waits for response, and returns STATUS value to caller.
+- ``engine/AppEngine/appengrpc/appengrpc.h`` — Added ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT`` to the RPC function ID enumeration.
 
-- ``engine/AppEngine/appengrpc/server/pmmserver.c`` — Implemented IPC server stub that unmarshals the ``CE_SCHEDULE_REBOOT`` enum parameter from IPC message, calls the actual ``ENGAPIPMMControlCEScheduleReboot()`` implementation in ``pmm.c``, and returns STATUS result via IPC response message.
+- ``engine/AppEngine/appengrpc/client/pmmclient.c`` — Implemented ``ENGAPIPMMControlCEScheduleReboot()`` IPC client stub: serializes ``CE_SCHEDULE_REBOOT`` enum via ``IPCUtil_SerializeUint32()``, sends synchronous IPC message to MW_PROCESS, returns STATUS result.
+
+- ``engine/AppEngine/appengrpc/server/pmmserver.c`` — Implemented ``ENGAPIPMMControlCEScheduleReboot_Stub()``: deserializes enum value, calls ``ENGAPIPMMControlCEScheduleReboot()`` in pmm.c, returns IPCUTIL_STATUS_OK.
 
 - ``engine/AppEngine/appengrpc/server/pmmserver.h`` — Added server stub function declaration.
 
-- ``engine/AppEngine/appengrpc/server/appengrpcserver.c`` — Registered ``pmmserver`` stub handler for ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT`` function ID in the RPC dispatch table.
+- ``engine/AppEngine/appengrpc/server/appengrpcserver.c`` — Registered pmmserver stub for ``EPGE_RPC_FUNC_ID_PMM_CONTROL_CE_SCHEDULE_REBOOT`` in RPC dispatch table.
 
-- ``engine/AppEngine/appengrpc/src.mk`` — Added ``pmmclient.c`` and ``pmmserver.c`` to build system for compilation and linking.
-
-- ``engine/AppEngine/src/pmm.c`` — Implemented ``ENGAPIPMMControlCEScheduleReboot()`` function that validates ``reboot_action`` parameter, handles ``CE_SCHEDULE_REBOOT_NOW`` by calling ``HandleCEScheduleRebootNow()`` to initiate immediate reboot, handles ``CE_SCHEDULE_REBOOT_POSTPONE`` by calling ``HandleCEScheduleRebootPostpone()`` to defer reboot and restart postpone timer. Returns STATUS_OK on success, ERROR on invalid parameters.
-
-- ``evo_tools/L1Tests/tests/ENGAPIPMMControlCEScheduleReboot_L1.cpp`` — Added L1 unit tests (6+ test cases) covering IPC/RPC client stub, server stub, enum validation, reboot now action, postpone action, and error handling scenarios.
+- ``engine/AppEngine/appengrpc/src.mk`` — Added ``pmmclient.c`` and ``pmmserver.c`` to the build system.
 
 Threads Involved
 ----------------
 
+**Main Thread:**
+
+- ``AppengTMSCEScheduleRebootEventCallback`` is called from PMM in the main middleware thread
+- TMS delivers event asynchronously to Qt event loop thread
+
 **Qt Process Thread:**
 
-- Qt UI thread calls ``ENGAPIPMMControlCEScheduleReboot()`` which invokes client stub in QT_PROCESS
+- Qt UI thread calls ``ENGAPIPMMControlCEScheduleReboot()`` via pmmclient.c (synchronous IPC call)
 - Client stub blocks waiting for IPC response from MW_PROCESS
-
-**Middleware Process Thread:**
-
-- appengrpc worker thread receives IPC message and dispatches to server stub
-- Server stub calls actual PMM implementation synchronously
-- PMM reboot handling occurs in middleware main thread context
 
 **Thread Safety:**
 
+- ``MHNotificationServices_NotifyASync()`` / ``SendTMSEvent()`` are thread-safe
 - IPC/RPC mechanism handles cross-process synchronization automatically
-- Client stub is thread-safe (no shared state between calls)
-- Server stub dispatches to PMM which serializes operations in main thread
 
 Memory Details
 --------------
 
 **Memory Allocation:**
 
-- IPC message buffers: allocated by appengrpc subsystem (~128 bytes per message)
-- Client/server stub stack frames: ~64 bytes each
-- No persistent memory allocation for API call state
+- JSON message buffer: stack-allocated in ``AppengTMSCEScheduleRebootEventCallback``
+- IPC message buffers: ~128 bytes per IPC transaction, allocated by appengrpc subsystem
 
 **Memory Management:**
 
-- IPC message buffers automatically freed by appengrpc after transmission
-- Stack-allocated function parameters freed when call completes
-- No memory leaks as all allocations are managed by IPC infrastructure
+- JSON buffers automatically freed on function return (stack-allocated)
+- IPC message buffers freed by appengrpc after transmission
+- No heap allocations; no memory leaks possible
 
 ----
 
@@ -883,7 +832,7 @@ The implementation uses multiple timers:
 1. **CE Schedule Reboot Timer**: Fires after ``min_stb_run_time_CE`` seconds from boot
 2. **Window Duration Timer**: Fires when reboot window opens (if initial check is outside window)
 3. **Random Delay Timer**: Fires after random delay within window to spread reboots
-4. **Confirmation Timeout Timer**: Fires if user doesn't respond to reboot popup (default: 2 minutes)
+4. **Confirmation Timeout Timer**: Fires if user doesn't respond to reboot popup (default: 1 minute)
 
 Implementation
 --------------
@@ -892,7 +841,7 @@ Implementation
 
 - ``engine/AppEngine/src/autostandby.c`` — Modified ``ENGAPIAutoStandbyInit()`` to integrate CE schedule reboot initialization logic. Added logic to call ``PMMSetCEScheduleRebootEnabled(TRUE)`` when CE bit = 1 and Auto Standby is already disabled. Added conditional to call ``PMMSetCEScheduleRebootEnabled(FALSE)`` when CE bit = 0 or when CE bit = 1 but Auto Standby is enabled. Integration point for ``RegisterTimerForCEScheduleReboot()`` call to PMM module.
 
-- ``engine/AppEngine/src/pmm.c`` — Implemented comprehensive CE schedule reboot timer and state machine logic. Added ``PMMSetCEScheduleRebootEnabled()`` function to enable/disable CE schedule reboot feature. Implemented ``RegisterTimerForCEScheduleReboot()`` to start initial timer for ``min_stb_run_time_CE`` seconds. Implemented ``CEScheduleRebootTimerCallback()`` that calls ``HandleCEScheduleRebootCheck()`` on timer expiry. Implemented ``HandleCEScheduleRebootCheck()`` to check if current time is within configured reboot window, calculate time until window opens if outside window, call ``RegisterTimerForCERebootWindowDuration()`` to wait for window, or proceed with random delay calculation if inside window. Implemented ``RegisterTimerForCERebootWindowDuration()`` to register timer for remaining time until window opens. Implemented ``CERebootWindowTimerCallback()`` that re-invokes ``HandleCEScheduleRebootCheck()`` when window opens. Implemented random delay calculation via ``CalculateAutoStandbyRebootTime()`` integration. Implemented ``AutoStandby_IsRandomTimeWithinOperatingPeriod()`` to validate random delay fits within remaining window. Implemented ``RegisterTimerForCERebootRandomDelay()`` to start timer for random delay duration. Implemented ``CERandomDelayTimerCallback()`` that calls ``CheckAndNotifyCEScheduleReboot()`` after random delay expires. Implemented ``CheckAndNotifyCEScheduleReboot()`` with conflict detection logic calling ``CheckForCERecordingConflict()``, ``CheckForCEReminderConflict()``, and ``CheckForOTTAppActive()``. Each conflict postpones reboot and restarts timer. If no conflicts, calls ``NotifyCEScheduleRebootEvent(AWAITING_CONFIRMATION)`` and starts confirmation timeout timer. Implemented ``RegisterTimerForCERebootConfirmationTimeout()`` to start 2-minute timeout timer. Implemented ``CERebootConfirmationTimeoutCallback()`` that executes reboot if user doesn't respond. Implemented ``HandleCEScheduleRebootNow()`` to handle immediate reboot request from user (cancels timeout timer, sends CONFIRMED notification, executes reboot). Implemented ``HandleCEScheduleRebootPostpone()`` to handle postpone request (cancels timeout timer, sends POSTPONED notification, restarts timer for next window). All timer callbacks and handlers wrapped in ``FEATURE_AUTO_STANDBY_REBOOT``.
+- ``engine/AppEngine/src/pmm.c`` — Implemented comprehensive CE schedule reboot timer and state machine logic. Added ``PMMSetCEScheduleRebootEnabled()`` function to enable/disable CE schedule reboot feature. Implemented ``RegisterTimerForCEScheduleReboot()`` to start initial timer for ``min_stb_run_time_CE`` seconds. Implemented ``CEScheduleRebootTimerCallback()`` that calls ``HandleCEScheduleRebootCheck()`` on timer expiry. Implemented ``HandleCEScheduleRebootCheck()`` to check if current time is within configured reboot window, calculate time until window opens if outside window, call ``RegisterTimerForCERebootWindowDuration()`` to wait for window, or proceed with random delay calculation if inside window. Implemented ``RegisterTimerForCERebootWindowDuration()`` to register timer for remaining time until window opens. Implemented ``CERebootWindowTimerCallback()`` that re-invokes ``HandleCEScheduleRebootCheck()`` when window opens. Implemented random delay calculation via ``CalculateAutoStandbyRebootTime()`` integration. Implemented ``AutoStandby_IsRandomTimeWithinOperatingPeriod()`` to validate random delay fits within remaining window. Implemented ``RegisterTimerForCERebootRandomDelay()`` to start timer for random delay duration. Implemented ``CERandomDelayTimerCallback()`` that calls ``CheckAndNotifyCEScheduleReboot()`` after random delay expires. Implemented ``CheckAndNotifyCEScheduleReboot()`` with conflict detection logic calling ``CheckForCERecordingConflict()``, ``CheckForCEReminderConflict()``, and ``CheckForOTTAppActive()``. Each conflict postpones reboot and restarts timer. If no conflicts, calls ``NotifyCEScheduleRebootEvent(AWAITING_CONFIRMATION)`` and starts confirmation timeout timer. Implemented ``RegisterTimerForCERebootConfirmationTimeout()`` to start 1-minute timeout timer. Implemented ``CERebootConfirmationTimeoutCallback()`` that executes reboot if user doesn't respond. Implemented ``HandleCEScheduleRebootNow()`` to handle immediate reboot request from user (cancels timeout timer, sends CONFIRMED notification, executes reboot). Implemented ``HandleCEScheduleRebootPostpone()`` to handle postpone request (cancels timeout timer, sends POSTPONED notification, restarts timer for next window). All timer callbacks and handlers wrapped in ``FEATURE_AUTO_STANDBY_REBOOT``.
 
 - ``engine/AppEngine/src/pmm.c`` (conflict detection helpers) — Implemented ``CheckForCERecordingConflict()`` to query EPG/PVR subsystem for pending recordings within next 5 minutes. Returns TRUE if recording conflict detected. Implemented ``CheckForCEReminderConflict()`` to query reminder subsystem for imminent reminders within next 5 minutes. Returns TRUE if reminder conflict detected. Implemented ``CheckForOTTAppActive()`` to check if OTT application is currently active. Returns TRUE if OTT app is running.
 
@@ -945,68 +894,199 @@ Memory Details
 
 ----
 
+.. _story-ipdth-58733:
+
+Story: IPDTH-58733 — Qt Platform CE Schedule Reboot Control
+=============================================================
+
+This story implements ``PLATFORM_controlCEScheduleReboot()`` in the Qt glue layer (``EvoPlatform.c``). It provides a thin wrapper that maps the Qt-side ``ePlatformCEScheduleReboot`` enum to the middleware ``CE_SCHEDULE_REBOOT`` enum and forwards the call to ``ENGAPIPMMControlCEScheduleReboot()``. This bridges the Qt presentation layer to the middleware PMM control API.
+
+Design
+------
+
+**Scope:** Qt glue layer wrapper for CE schedule reboot control. Translates ``ePlatformCEScheduleReboot`` (Qt type) to ``CE_SCHEDULE_REBOOT`` (middleware type) and delegates to ``ENGAPIPMMControlCEScheduleReboot()``.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +----------------------+
+    |  Qt Presentation     |
+    |  Layer               |
+    | - Reboot popup UI    |
+    | - User interaction   |
+    +----------+-----------+
+               |
+               | PLATFORM_controlCEScheduleReboot(action)
+               v
+    +----------------------+
+    | EvoPlatform.c        |
+    | Qt Glue Layer        |
+    | - Type cast          |
+    | - Delegate to MW API |
+    +----------+-----------+
+               |
+               | ENGAPIPMMControlCEScheduleReboot(action)
+               v
+    +----------------------+
+    | pmmclient.c          |
+    | IPC Client Stub      |
+    | (cross-process)      |
+    +----------------------+
+
+**Data Flow:**
+
+.. code-block:: text
+
+    Qt UI layer calls PLATFORM_controlCEScheduleReboot(ePlatformCEScheduleReboot action)
+            |
+            v
+    Cast action to CE_SCHEDULE_REBOOT
+            |
+            v
+    Call ENGAPIPMMControlCEScheduleReboot(action)
+            |
+            +-- Returns OK  → return ePlatformSystem_OK
+            |
+            +-- Returns ERROR → return ePlatformSystem_Error
+
+**API Signature:**
+
+.. code-block:: c
+
+   ePlatformSystem_Status PLATFORM_controlCEScheduleReboot(
+       ePlatformCEScheduleReboot reboot_action);
+
+**Design Rationale:**
+
+- Thin wrapper preserves type safety between Qt-side and middleware-side enums
+- No additional logic in the glue layer; validation is done in PMM
+- Consistent with other PLATFORM_ functions in EvoPlatform.c
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``qt_glue/system/EvoPlatform.c`` — Implemented ``PLATFORM_controlCEScheduleReboot()`` function that casts the ``ePlatformCEScheduleReboot`` parameter to ``CE_SCHEDULE_REBOOT`` and calls ``ENGAPIPMMControlCEScheduleReboot()``. Returns ``ePlatformSystem_OK`` on success, ``ePlatformSystem_Error`` on failure. Wrapped in ``FEATURE_AUTO_STANDBY_REBOOT``.
+
+- ``evo_tools/mocks/qt_glue/system/EvoPlatform.cpp`` — Added mock forwarding function for ``ENGAPIPMMControlCEScheduleReboot()`` under ``FEATURE_AUTO_STANDBY_REBOOT`` guard (used by L1 tests).
+
+- ``evo_tools/L1Tests/tests/qt_glue/system/EvoPlatform_apiTest.cpp`` — Added 4 L1 test cases (tests 33–36) for ``PLATFORM_controlCEScheduleReboot``: NowSuccess, PostponeSuccess, Failure (ERROR returned), and InvalidAction.
+
+Threads Involved
+----------------
+
+**Main Thread:**
+
+- ``PLATFORM_controlCEScheduleReboot()`` is called from Qt UI thread
+- The underlying IPC call may block briefly while waiting for MW response
+
+**Thread Safety:**
+
+- ``PLATFORM_controlCEScheduleReboot()`` is stateless; no shared state introduced
+- Thread safety guaranteed by the underlying IPC mechanism
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- No additional memory allocation; stack-only function with a single enum parameter
+
+**Memory Management:**
+
+- No heap allocation; no cleanup needed
+
+----
+
 .. _L1 Test Coverage Summary:
 
 L1 Test Coverage Summary
--------------------------
+=========================
 
 .. list-table::
    :header-rows: 1
    :widths: 15 20 8 25 32
 
    * - Story
-     - Test Suite
+     - Test Suite / File
      - Test Count
      - Test Names
      - Coverage Areas
    * - IPDTH-58667 (Main)
-     - test_appengAutoStandby (CE Bit)
-     - 8+
-     - CEBitReadTest, CEBitCommercialModeTest, CEBitResidentialModeTest, 
-       BootupInitTest, RuntimeChangeTest, ErrorHandlingTest, ConfigCheckTest, 
-       ChangeDetectionOptimizationTest
-     - CE bit reading, Auto Standby mode setting, boot-up initialization, 
+     - (L1 tests TBD — see pmmTest.cpp for CE bit–related init paths)
+     - TBD
+     - TBD
+     - CE bit reading, Auto Standby mode setting, boot-up initialization,
        runtime CE bit change detection, error handling, configuration checks
-   * - IPDTH-58734
-     - test_appengAutoStandby (Schedule Reboot Notification)
-     - 12
-     - ValidStateNotificationTest, JSONFormatValidationTest, 
-       MHServiceIntegrationTest, ReturnValueTest, InvalidStateTest, 
-       BoundaryConditionTest, EnumRangeTest, JSONFormattingFailureTest, 
-       MHServiceUnavailableTest, NullPointerTest, TMSTargetIDTest, 
-       EndToEndFlowTest
-     - **Basic Functionality (4 tests):** Valid state notification with 
-       AWAITING_CONFIRMATION, JSON message format validation, MH notification 
-       service integration, return value verification.
-       **Parameter Validation (3 tests):** Invalid state values, boundary 
-       conditions, state enum range validation.
-       **Error Handling (3 tests):** JSON formatting failures, MH service 
-       unavailable, null pointer scenarios.
-       **Integration Tests (2 tests):** TMS target ID verification (0x0026), 
-       end-to-end flow validation.
-   * - IPDTH-58735
-     - test_ENGAPIPMMControlCEScheduleReboot
-     - 6+
-     - ClientStubTest, ServerStubTest, EnumValidationTest, RebootNowActionTest, 
-       PostponeActionTest, ErrorHandlingTest
-     - IPC/RPC client stub, server stub, enum validation, reboot now action, 
-       postpone action, error handling
+   * - IPDTH-58730
+     - ``pmmTest.cpp`` (AppEngine)
+     - 14
+     - ENGAPIPMMRegisterCEScheduleRebootHandler_ValidHandlerTestPositive,
+
+       ENGAPIPMMRegisterCEScheduleRebootHandler_NullHandlerTestPositive,
+
+       ENGAPIPMMControlCEScheduleReboot_NotAwaiting_RebootNowTestNegative,
+
+       ENGAPIPMMControlCEScheduleReboot_NotAwaiting_PostponeRebootTestNegative,
+
+       ENGAPIPMMControlCEScheduleReboot_InvalidActionTestNegative,
+
+       PMM_Init_AutoStandby_ClientConfigFailsTestNegative,
+
+       PMM_Init_AutoStandby_CECommercial_AutoStandbyDisabled_CETimerStartedTestPositive,
+
+       PMM_Init_AutoStandby_CECommercial_AutoStandbyEnabled_NoTimerTestPositive,
+
+       PMM_Init_AutoStandby_CEFlagPreEnabled_TimerSetDirectlyTestPositive,
+
+       PMM_Init_AutoStandby_RestoreChannelFromNVRAM_SuccessTestPositive,
+
+       MinimumBoxRunTimeCallback_NormalMode_CEDisabled_NoScheduleRebootCheckTestNegative,
+
+       MinimumBoxRunTimeCallback_NormalMode_CEEnabled_NotInRange_WindowTimerStartedTestPositive,
+
+       MinimumBoxRunTimeCallback_NormalMode_CEEnabled_InRange_RandomWithinWindowTestPositive,
+
+       MinimumBoxRunTimeCallback_NormalMode_CEEnabled_InRange_RandomOutsideWindowTestPositive
+     - Handler registration (valid/NULL), ENGAPIPMMControlCEScheduleReboot guard
+       (not-awaiting cases), invalid action. PMM_Init: client config failure,
+       CE commercial with AutoStandby disabled/enabled, pre-enabled flag path,
+       NVRAM channel restore. MinimumBoxRunTimeTimerCallback: CE disabled no-op,
+       CE enabled not-in-range (window timer), CE enabled in-range with random
+       delay within window, CE enabled in-range with random delay outside window.
    * - IPDTH-58731
-     - test_appengAutoStandby (CE Schedule Reboot)
-     - 10+
-     - TimerInitTest, WindowDurationTest, RandomDelayTest, 
-       RecordingConflictTest, ReminderConflictTest, OTTAppDetectionTest, 
-       ConfirmationTimeoutTest, PostponeHandlingTest, MockIntegrationTest, 
-       NoConflictFlowTest
-     - Timer initialization, window duration handling, random delay calculation, 
-       recording conflict detection, reminder conflict detection, confirmation 
-       timeout, postpone handling, OTT app detection, mock integration
-       (EvoPlatform_Mock.h, notification_interface.h)
+     - (see pmmTest.cpp tests 6–14 above, which cover AutoStandbyRebootInit
+       and MinimumBoxRunTimeTimerCallback as part of IPDTH-58730 L1 suite)
+     - —
+     - (covered in IPDTH-58730 row above)
+     - Timer init flow, window duration handling, random delay, PMM init
+   * - IPDTH-58733
+     - ``EvoPlatform_apiTest.cpp`` (qt_glue, tests 33–36)
+     - 4
+     - PLATFORM_controlCEScheduleReboot_NowSuccessTestPositive,
+
+       PLATFORM_controlCEScheduleReboot_PostponeSuccessTestPositive,
+
+       PLATFORM_controlCEScheduleReboot_FailureTestNegative,
+
+       PLATFORM_controlCEScheduleReboot_InvalidActionTestNegative
+     - PLATFORM_controlCEScheduleReboot: success with REBOOT_NOW,
+       success with POSTPONE, failure (ERROR from ENGAPIPMMControlCEScheduleReboot),
+       invalid action (CE_SCHEDULE_REBOOT_INVALID)
+   * - IPDTH-58734
+     - (L1 tests TBD — appeng_tms.c CE callback not yet in appengtmsTest.cpp)
+     - TBD
+     - TBD
+     - TMS notification, JSON formatting, IPC client/server stubs
 
 ----
 
+.. _L3 Integration Test Coverage Summary:
+
 L3 Integration Test Coverage Summary
--------------------------------------
+======================================
 
 .. list-table::
    :header-rows: 1
@@ -1014,48 +1094,23 @@ L3 Integration Test Coverage Summary
 
    * - Story
      - Integration Test Scenarios
-   * - IPDTH-58667 (Main)
-     - **End-to-End Scenarios:**
-       1. Boot-up CE bit detection and Auto Standby mode setting
-       2. Runtime smart card replacement with CE bit change
-       3. Commercial to Residential mode transition
-       4. Residential to Commercial mode transition
-       5. Error recovery and fallback to residential mode
-       6. Feature flag and configuration gating verification
-   * - IPDTH-58734
-     - **Reboot Confirmation Workflow:**
-       1. Schedule reboot event triggers notification
-       2. Client application receives JSON message
-       3. User confirms reboot (immediate execution)
-       4. User postpones reboot (deferred to next window)
-       5. Timeout scenario (automatic reboot)
-       6. TMS message routing and delivery
-       7. Client event listener dispatch and callback
-   * - IPDTH-58735
-     - **IPC/RPC Integration:**
-       1. Qt process calls ENGAPIPMMControlCEScheduleReboot(REBOOT_NOW)
-       2. IPC message crosses process boundary to middleware
-       3. Server stub receives and dispatches to implementation
-       4. Middleware processes reboot now command
-       5. Qt process calls ENGAPIPMMControlCEScheduleReboot(POSTPONE)
-       6. Middleware processes postpone command
-       7. Error handling across process boundary
+   * - IPDTH-58667
+     - N/A
+   * - IPDTH-58730
+     - N/A
    * - IPDTH-58731
-     - **Periodic Reboot Flow:**
-       1. CE box boots, min_stb_run_time_CE configured
-       2. Timer expires, reboot window check
-       3. Random delay calculation within window
-       4. Recording conflict detection and wait
-       5. Reminder conflict detection and wait
-       6. OTT app active detection and postpone
-       7. Confirmation notification sent
-       8. User response handling (now/postpone/timeout)
-       9. Smart card removal/re-insertion restart timer
+     - N/A
+   * - IPDTH-58733
+     - N/A
+   * - IPDTH-58734
+     - N/A
 
 ----
 
+.. _L4 Validation Use Cases:
+
 L4 Validation Use Cases
-------------------------
+========================
 
 This section consolidates all L4 validation test cases across all stories in IPDTH-58667 EPIC.
 
@@ -1097,8 +1152,8 @@ This section consolidates all L4 validation test cases across all stories in IPD
      - L4-SR-001
      - CE bit = 1, min_stb_run_time_CE > 0, in reboot window
      - Schedule reboot event triggered
-     - Notification sent to client with AWAITING_CONFIRMATION state, 
-       JSON message with scheduleReboot property delivered via TMS 0x0026
+     - Notification sent to client with AWAITING_CONFIRMATION state,
+       JSON message with ceScheduleReboot property delivered via TMS 0x0026
    * - IPDTH-58734
      - L4-SR-002
      - Schedule reboot notification displayed
@@ -1114,19 +1169,19 @@ This section consolidates all L4 validation test cases across all stories in IPD
      - Schedule reboot notification displayed
      - No user response within timeout period
      - Box reboots automatically after confirmation timeout expires
-   * - IPDTH-58735
+   * - IPDTH-58734
      - L4-API-001
      - Qt process running, middleware process running
      - Qt calls ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_NOW)
-     - IPC message sent successfully, server stub receives and processes, 
+     - IPC message sent successfully, server stub receives and processes,
        reboot initiated
-   * - IPDTH-58735
+   * - IPDTH-58734
      - L4-API-002
      - Qt process running, middleware process running
      - Qt calls ENGAPIPMMControlCEScheduleReboot(CE_SCHEDULE_REBOOT_POSTPONE)
-     - IPC message sent successfully, server stub receives and processes, 
+     - IPC message sent successfully, server stub receives and processes,
        reboot postponed
-   * - IPDTH-58735
+   * - IPDTH-58734
      - L4-API-003
      - Invalid enum value passed to API
      - Qt calls ENGAPIPMMControlCEScheduleReboot(invalid_value)
@@ -1166,6 +1221,24 @@ This section consolidates all L4 validation test cases across all stories in IPD
      - CE bit set, box operational
      - Smart card removed and re-inserted during operation
      - Minimum run time timer restarted from zero
+   * - IPDTH-58731
+     - L4-SCHED-008
+     - CE bit set, maintenance mode = OFF at boot
+     - Boot the box with maintenance mode OFF, then change maintenance mode to ON
+     - CE schedule reboot popup displayed and reboot executed as normal
+   * - IPDTH-58731
+     - L4-SCHED-009
+     - CE bit set, maintenance mode = ON at boot
+     - Boot the box with maintenance mode ON, then change maintenance mode to OFF
+     - CE schedule reboot disabled; periodic reboot does not happen
+   * - IPDTH-58731
+     - L4-SCHED-010
+     - CE bit set, maintenance mode = ON at boot,
+       MINIMUM_STB_RUN_TIME_CE timer not yet expired
+     - Boot the box with maintenance mode ON, change to OFF, then back to ON
+       before MINIMUM_STB_RUN_TIME_CE timer expires
+     - CE schedule reboot re-enabled; CE popup displayed and reboot happens
+       after timer expires
 
 ----
 
@@ -1205,6 +1278,48 @@ Change History
    * - Version
      - Date
      - Changes
+   * - **7.2**
+     - 2026-03-31
+     - **Review feedback: Stories table dates and hyperlinks, 1-minute timeout, L3 N/A** —
+       (1) Stories table: replaced all TBD dates with actual PR merge dates (2026-02-24 for #1509,
+       2026-02-23 for #1507, 2026-03-13 for #1567, 2026-03-27 for #1588, 2026-03-24 for #1589/#1604);
+       remaining unmerged PRs retain TBD.
+       (2) Removed "(Design, Implementation, Threads, Memory)" suffix from all Story Section links.
+       (3) Corrected Confirmation Timeout Timer default from 2 minutes to 1 minute in timer list and
+       implementation description.
+       (4) L3 Integration Test Coverage Summary: changed all TBD entries to N/A (Not Applicable).
+   * - **7.1**
+     - 2026-03-31
+     - **L4 additions: maintenance mode use cases (IPDTH-58731)** —
+       Added three new L4 validation use cases (L4-SCHED-008, L4-SCHED-009, L4-SCHED-010)
+       covering maintenance mode interaction with CE schedule reboot: (008) maintenance mode
+       OFF→ON triggers CE popup and reboot; (009) maintenance mode ON→OFF disables periodic
+       reboot; (010) maintenance mode ON→OFF→ON (before MINIMUM_STB_RUN_TIME_CE expires)
+       re-enables CE popup and reboot.
+   * - **7.0**
+     - 2026-03-31
+     - **Document update: new stories, merged IPDTH-58734/58735, L1 accuracy, L3 set to TBD** —
+       (1) Title updated to "IPDTH-58667 CTR-21745 Schedule Reboot Function in STB Settings".
+       (2) Stories table updated: TBD PR entries replaced with actual PR links (#1507, #1509, #1567,
+       #1587, #1588, #1589, #1596, #1604); IPDTH-58735 row removed and merged into IPDTH-58734 row
+       (PRs #1589 + #1604 both listed); added new rows for IPDTH-58730 (PRs #1507/#1596) and
+       IPDTH-58733 (PRs #1587/#1588); removed Documentation row.
+       (3) Index updated with new story anchors for IPDTH-58730 and IPDTH-58733; story count raised
+       to 5 stories.
+       (4) Added Story: IPDTH-58730 section — PMM CE schedule reboot control (handler registration,
+       ENGAPIPMMControlCEScheduleReboot, PMMSetCEScheduleRebootEnabled, AutoStandbyRebootInit).
+       (5) Story: IPDTH-58734 renamed to "Schedule Reboot Notification Interface and IPC Control API"
+       and rewritten to cover both notification (appeng_tms.c, clienteventlistener.c) and IPC stubs
+       (pmmclient.c, pmmserver.c); separate IPDTH-58735 story section removed.
+       (6) Added Story: IPDTH-58733 section — Qt glue layer PLATFORM_controlCEScheduleReboot.
+       (7) L1 Test Coverage Summary table updated: replaced non-existent planned test file names
+       with actual files (pmmTest.cpp for IPDTH-58730 with 14 real test case names;
+       EvoPlatform_apiTest.cpp tests 33–36 for IPDTH-58733).
+       (8) L3 Integration Test Coverage Summary changed from specific scenarios to TBD (L3 tests
+       not yet added).
+       (9) L4 table: IPDTH-58735 references replaced with IPDTH-58734; JSON property corrected
+       to ceScheduleReboot.
+       Document version updated from 6.0 to 7.0.
    * - **6.0**
      - 2026-03-23
      - **Major restructuring to story-based format following IPDTH-58666 template** — 
