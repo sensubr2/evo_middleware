@@ -177,6 +177,9 @@ jobs:
           elif [ "${{ steps.filter.outputs.has_l3_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l4_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l1_changes }}" = "false" ] && [ "${{ steps.filter.outputs.has_l2_changes }}" = "false" ]; then
             echo "run_mode=l3_l4" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: L3 + L4 - L3 and L4 changes detected"
+          elif [ "${{ steps.filter.outputs.has_l1_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l2_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l4_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l3_changes }}" = "false" ]; then
+            echo "run_mode=l1_l2_l4" >> $GITHUB_OUTPUT
+            echo "🎯 Run Mode: L1 + L2 + L4 - L1, L2 and L4 workflow changes detected"
           else
             echo "run_mode=full" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: FULL - Running all tests"
@@ -443,7 +446,7 @@ jobs:
         id: check_skip
         run: |
           run_mode="${{ needs.detect_changes.outputs.run_mode }}"
-          if [ "$run_mode" = "skeleton" ] || [ "$run_mode" = "l1_only" ] || [ "$run_mode" = "l2_only" ] || [ "$run_mode" = "l4_only" ] || [ "$run_mode" = "l1_l2" ] || [ "$run_mode" = "l1_l4" ] || [ "$run_mode" = "l2_l4" ]; then
+          if [ "$run_mode" = "skeleton" ] || [ "$run_mode" = "l1_only" ] || [ "$run_mode" = "l2_only" ] || [ "$run_mode" = "l4_only" ] || [ "$run_mode" = "l1_l2" ] || [ "$run_mode" = "l1_l4" ] || [ "$run_mode" = "l2_l4" ] || [ "$run_mode" = "l1_l2_l4" ]; then
             echo "L3 tests skipped due to $run_mode run mode"
             echo "skipped=true" >> $GITHUB_OUTPUT
           else
@@ -546,7 +549,8 @@ jobs:
       needs.detect_changes.outputs.run_mode != 'l3_only' &&
       needs.detect_changes.outputs.run_mode != 'l1_l2' &&
       needs.detect_changes.outputs.run_mode != 'l1_l3' &&
-      needs.detect_changes.outputs.run_mode != 'l2_l3'
+      needs.detect_changes.outputs.run_mode != 'l2_l3' &&
+      needs.detect_changes.outputs.run_mode != 'l1_l2_l4'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -566,7 +570,8 @@ jobs:
       needs.detect_changes.outputs.run_mode != 'l3_only' &&
       needs.detect_changes.outputs.run_mode != 'l1_l2' &&
       needs.detect_changes.outputs.run_mode != 'l1_l3' &&
-      needs.detect_changes.outputs.run_mode != 'l2_l3'
+      needs.detect_changes.outputs.run_mode != 'l2_l3' &&
+      needs.detect_changes.outputs.run_mode != 'l1_l2_l4'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -586,7 +591,8 @@ jobs:
       needs.detect_changes.outputs.run_mode != 'l3_only' &&
       needs.detect_changes.outputs.run_mode != 'l1_l2' &&
       needs.detect_changes.outputs.run_mode != 'l1_l3' &&
-      needs.detect_changes.outputs.run_mode != 'l2_l3'
+      needs.detect_changes.outputs.run_mode != 'l2_l3' &&
+      needs.detect_changes.outputs.run_mode != 'l1_l2_l4'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -606,7 +612,8 @@ jobs:
       needs.detect_changes.outputs.run_mode != 'l3_only' &&
       needs.detect_changes.outputs.run_mode != 'l1_l2' &&
       needs.detect_changes.outputs.run_mode != 'l1_l3' &&
-      needs.detect_changes.outputs.run_mode != 'l2_l3'
+      needs.detect_changes.outputs.run_mode != 'l2_l3' &&
+      needs.detect_changes.outputs.run_mode != 'l1_l2_l4'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -641,7 +648,7 @@ jobs:
         id: check_skip
         run: |
           run_mode="${{ needs.detect_changes.outputs.run_mode }}"
-          if [ "$run_mode" = "skeleton" ] || [ "$run_mode" = "l1_only" ] || [ "$run_mode" = "l2_only" ] || [ "$run_mode" = "l3_only" ] || [ "$run_mode" = "l1_l2" ] || [ "$run_mode" = "l1_l3" ] || [ "$run_mode" = "l2_l3" ]; then
+          if [ "$run_mode" = "skeleton" ] || [ "$run_mode" = "l1_only" ] || [ "$run_mode" = "l2_only" ] || [ "$run_mode" = "l3_only" ] || [ "$run_mode" = "l1_l2" ] || [ "$run_mode" = "l1_l3" ] || [ "$run_mode" = "l2_l3" ] || [ "$run_mode" = "l1_l2_l4" ]; then
             echo "L4 tests skipped due to $run_mode run mode"
             echo "skipped=true" >> $GITHUB_OUTPUT
           else

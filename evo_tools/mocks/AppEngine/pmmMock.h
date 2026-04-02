@@ -83,20 +83,6 @@ public:
     /* OS time mock */
     MOCK_METHOD(ULONG, OSTimeGet, (), ());
 
-    /* Auto standby reboot config mock */
-    MOCK_METHOD(STATUS, Client_AutoStandRebootConfig,
-        (AUTO_STANDBY_REBOOT_CONFIG *standby_config_info), ());
-
-    /* Auto standby mocks */
-    MOCK_METHOD(STATUS, ENGAPIAutoStandbyGetAutoStandbyControl,
-        (PERSISTENT_AUTO_STANDBY_CONTROL *settings), ());
-    MOCK_METHOD(STATUS, ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod,
-        (BOOLEAN *in_range), ());
-    MOCK_METHOD(BOOLEAN, AutoStandby_IsBoxInAutoStandby, (), ());
-    MOCK_METHOD(ULONG, AutoStandby_GetAutoStandbyTimeDiff, (), ());
-    MOCK_METHOD(BOOLEAN, AutoStandby_IsRandomTimeWithinOperatingPeriod,
-        (ULONG random_wait_time), ());
-
     /* Client config mocks */
     MOCK_METHOD(ULONG, CLIENT_GetThresholdTimeInStandbyToStartActivity,
         (), ());

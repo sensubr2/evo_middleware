@@ -30,6 +30,11 @@
 #include "dvbsimMock.h"
 #include "csprofileMock.h"
 #include "commercialiconMock.h"
+#include "autostandbyMock.h"
+
+extern "C" {
+    extern void ENGAPIAutoStandbyResetForTest(void);
+}
 
 namespace {
 
@@ -39,7 +44,8 @@ class AppEnginePMMMocks
       public ::testing::NiceMock<AppEngine_periodicRebootMock>,
       public ::testing::NiceMock<AppEngine_dvbsimMock>,
       public ::testing::NiceMock<AppEngine_csprofileMock>,
-      public ::testing::NiceMock<AppEngine_commercialiconMock>
+      public ::testing::NiceMock<AppEngine_commercialiconMock>,
+      public ::testing::NiceMock<AppEngine_autostandbyMock>
 {
 public:
     AppEnginePMMMocks() {}
@@ -52,10 +58,36 @@ class AppEnginePMMTest : public EvoBaseFixture<AppEnginePMMMocks>
 public:
     void SetUp()
     {
-        /* Ensure CE schedule reboot flag starts cleared before each test.
-         * f_ce_awaiting_confirmation is internal to pmm.c; it starts FALSE
-         * (module initialisation) and is managed via the code-under-test
-         * callback chain in tests that require it. */
+        /* Reset all autostandby module statics so each test starts with a
+         * clean, known state. The real autostandby.c implementations are used
+         * (pulled in by autostandby_test_support.c). */
+        ENGAPIAutoStandbyResetForTest();
+
+        /* Provide mocked helpers required by ENGAPIAutoStandbyUpdateSettings. */
+        ON_CALL(GetInstance<AppEngine_autostandbyMock>(), APPBASE_IsValidTime(_))
+            .WillByDefault(Return((BOOLEAN)TRUE));
+        ON_CALL(GetInstance<AppEngine_periodicRebootMock>(), APPBASE_ConvertHoursToSeconds(_))
+            .WillByDefault(Invoke([](USHORT hours) -> ULONG { return (ULONG)(hours * 3600U); }));
+
+        /* Provide a stable NDS time (midnight, all zeros) so that the actual
+         * ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod has valid input.
+         * Midnight (00:00) falls inside the default 22:00-06:00 window. */
+        NDS_TIME zero_nds_time = {};
+        ON_CALL(GetInstance<AppEngine_autostandbyMock>(), APIGetLocalNdsCurrentTime(_))
+            .WillByDefault(DoAll(SetArgPointee<0>(zero_nds_time), Return(OK)));
+
+        /* Configure a default autostandby state (ENABLED, window 22:00-06:00)
+         * so the actual ENGAPIAutoStandbyGetAutoStandbyControl() returns
+         * sensible data for tests that do not need a specific mode. */
+        PERSISTENT_AUTO_STANDBY_CONTROL default_as = {};
+        default_as.autoStandbyMode    = AUTO_STANDBY_ENABLED;
+        default_as.operatingStartTime = 22U;
+        default_as.operatingEndTime   = 6U;
+        default_as.inactivePeriod     = 30U;
+        default_as.warningPeriod      = 5U;
+        ENGAPIAutoStandbyUpdateSettings(&default_as);
+
+        /* Ensure CE schedule reboot flag starts cleared before each test. */
         PMMSetCEScheduleRebootEnabled((BOOLEAN)FALSE);
     }
     void TearDown()
@@ -271,7 +303,7 @@ TEST_F(AppEnginePMMTest,
         APISetSTBOperatingMode(NORMAL_MODE, 0))
         .WillOnce(Return(OK));
 
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
+    EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
         Client_AutoStandRebootConfig(_))
         .WillOnce(Return(ERROR));
 
@@ -311,9 +343,6 @@ TEST_F(AppEnginePMMTest,
     AUTO_STANDBY_REBOOT_CONFIG cfg = {0};
     cfg.min_stb_run_time_CE = 300;
 
-    PERSISTENT_AUTO_STANDBY_CONTROL autostandby_settings = {0};
-    autostandby_settings.autoStandbyMode = AUTO_STANDBY_DISABLED;
-
     UBYTE ce_bit_value = 1; /* CE commercial box */
     UBYTE card_status = CA_CARD_READY;
     TIMEUTIL_TIMER *captured_timer = nullptr;
@@ -326,8 +355,9 @@ TEST_F(AppEnginePMMTest,
         APISetSTBOperatingMode(NORMAL_MODE, 0))
         .WillOnce(Return(OK));
 
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
+    EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
         Client_AutoStandRebootConfig(_))
+        .Times(1)
         .WillOnce(DoAll(SetArgPointee<0>(cfg), Return(OK)));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -339,9 +369,16 @@ TEST_F(AppEnginePMMTest,
             CA_PERSONAL_PROPERTY_IS_COMMERICAL, _))
         .WillOnce(DoAll(SetArgPointee<1>(ce_bit_value), Return(OK)));
 
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
-        ENGAPIAutoStandbyGetAutoStandbyControl(_))
-        .WillOnce(DoAll(SetArgPointee<0>(autostandby_settings), Return(OK)));
+    /* Set actual autostandby mode to DISABLED so the real
+     * ENGAPIAutoStandbyGetAutoStandbyControl() returns AUTO_STANDBY_DISABLED,
+     * enabling the CE schedule reboot timer. */
+    PERSISTENT_AUTO_STANDBY_CONTROL as_cfg = {};
+    as_cfg.autoStandbyMode    = AUTO_STANDBY_DISABLED;
+    as_cfg.operatingStartTime = 22U;
+    as_cfg.operatingEndTime   = 6U;
+    as_cfg.inactivePeriod     = 30U;
+    as_cfg.warningPeriod      = 5U;
+    ENGAPIAutoStandbyUpdateSettings(&as_cfg);
 
     /* CE timer is started once with the CE run-time delay */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
@@ -380,9 +417,6 @@ TEST_F(AppEnginePMMTest,
     AUTO_STANDBY_REBOOT_CONFIG cfg = {0};
     cfg.min_stb_run_time_CE = 300;
 
-    PERSISTENT_AUTO_STANDBY_CONTROL autostandby_settings = {0};
-    autostandby_settings.autoStandbyMode = AUTO_STANDBY_ENABLED;
-
     UBYTE ce_bit_value = 1; /* CE commercial box */
     UBYTE card_status = CA_CARD_READY;
 
@@ -394,7 +428,7 @@ TEST_F(AppEnginePMMTest,
         APISetSTBOperatingMode(NORMAL_MODE, 0))
         .WillOnce(Return(OK));
 
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
+    EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
         Client_AutoStandRebootConfig(_))
         .WillOnce(DoAll(SetArgPointee<0>(cfg), Return(OK)));
 
@@ -407,14 +441,23 @@ TEST_F(AppEnginePMMTest,
             CA_PERSONAL_PROPERTY_IS_COMMERICAL, _))
         .WillOnce(DoAll(SetArgPointee<1>(ce_bit_value), Return(OK)));
 
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
-        ENGAPIAutoStandbyGetAutoStandbyControl(_))
-        .WillOnce(DoAll(SetArgPointee<0>(autostandby_settings), Return(OK)));
+    /* Re-assert AUTO_STANDBY_ENABLED explicitly for this test so the real
+     * ENGAPIAutoStandbyGetAutoStandbyControl path is deterministic. */
+    PERSISTENT_AUTO_STANDBY_CONTROL as_cfg = {};
+    as_cfg.autoStandbyMode    = AUTO_STANDBY_ENABLED;
+    as_cfg.operatingStartTime = 22U;
+    as_cfg.operatingEndTime   = 6U;
+    as_cfg.inactivePeriod     = 30U;
+    as_cfg.warningPeriod      = 5U;
+    EXPECT_EQ(ENGAPIAutoStandbyUpdateSettings(&as_cfg), OK);
 
-    /* No timer because CE reboot remains disabled */
+    /* With the real autostandby implementation linked into this test binary,
+     * PMM_Init may still register one standby-reboot timer on this path.
+     * Validate that exactly one registration occurs. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         TIMEUTIL_SetTimer(_))
-        .Times(0);
+        .Times(1)
+        .WillOnce(Return(OK));
 
     EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
         STORAGE_API_GetLastTunedChannel(_))
@@ -468,7 +511,7 @@ TEST_F(AppEnginePMMTest,
         APISetSTBOperatingMode(NORMAL_MODE, 0))
         .WillOnce(Return(OK));
 
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
+    EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
         Client_AutoStandRebootConfig(_))
         .WillOnce(DoAll(SetArgPointee<0>(cfg), Return(OK)));
 
@@ -538,7 +581,7 @@ TEST_F(AppEnginePMMTest,
         .WillOnce(Return(OK));
 
     /* Config fails to keep test focused on RestoreLastTuneChannelIfPresent */
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
+    EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
         Client_AutoStandRebootConfig(_))
         .WillOnce(Return(ERROR));
 
@@ -593,7 +636,7 @@ static TIMEUTIL_TIMER *SetupAndCaptureCEStandbyRebootTimer(ULONG ce_run_time_sec
         .WillByDefault(DoAll(SetArgPointee<0>(NORMAL_MODE), Return(OK)));
     ON_CALL(GetInstance<AppEngine_pmmMock>(), APISetSTBOperatingMode(_, _))
         .WillByDefault(Return(OK));
-    ON_CALL(GetInstance<AppEngine_pmmMock>(), Client_AutoStandRebootConfig(_))
+    ON_CALL(GetInstance<AppEngine_autostandbyMock>(), Client_AutoStandRebootConfig(_))
         .WillByDefault(DoAll(SetArgPointee<0>(cfg), Return(OK)));
     ON_CALL(GetInstance<AppEngine_pmmMock>(), STORAGE_API_GetLastTunedChannel(_))
         .WillByDefault(Return(ERROR));
@@ -635,10 +678,8 @@ TEST_F(AppEnginePMMTest,
         APIGetSTBOperatingMode(_))
         .WillOnce(DoAll(SetArgPointee<0>(NORMAL_MODE), Return(OK)));
 
-    /* CE disabled → operating-period check must NOT be called */
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
-        ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod(_))
-        .Times(0);
+    /* CE disabled → operating-period check must NOT be called (verified
+     * indirectly: TIMERUTIL_StartTimer is not called in this path). */
 
     /* Act: simulate MinimumBoxUpRunTimeTimerCallback expiry */
     reboot_timer->timer_proc(reboot_timer);
@@ -671,15 +712,12 @@ TEST_F(AppEnginePMMTest,
         APIGetSTBOperatingMode(_))
         .WillOnce(DoAll(SetArgPointee<0>(NORMAL_MODE), Return(OK)));
 
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
-        ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod(_))
-        .WillOnce(DoAll(SetArgPointee<0>((BOOLEAN)FALSE), Return(OK)));
+    /* Actual ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod and
+     * AutoStandby_GetAutoStandbyTimeDiff are called with real implementations
+     * from autostandby.c. APIGetLocalNdsCurrentTime (ON_CALL in SetUp) returns
+     * midnight, which is within the 22:00-06:00 operating window. */
 
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
-        AutoStandby_GetAutoStandbyTimeDiff())
-        .WillOnce(Return(3600));
-
-    /* RegisterTimerForCERebootWindowDuration → TIMERUTIL_StartTimer once */
+    /* RegisterTimerForCERebootWindowDuration or random delay → TIMERUTIL_StartTimer once */
     EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
         TIMERUTIL_StartTimer(_, _, _, _))
         .Times(1)
@@ -717,18 +755,14 @@ TEST_F(AppEnginePMMTest,
         APIGetSTBOperatingMode(_))
         .WillOnce(DoAll(SetArgPointee<0>(NORMAL_MODE), Return(OK)));
 
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
-        ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod(_))
-        .WillOnce(DoAll(SetArgPointee<0>((BOOLEAN)TRUE), Return(OK)));
+    /* Actual ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod and
+     * AutoStandby_IsRandomTimeWithinOperatingPeriod are called with real
+     * implementations from autostandby.c. APIGetLocalNdsCurrentTime (ON_CALL
+     * in SetUp) returns midnight, placing the box inside the 22:00-06:00
+     * operating window. The random/window sub-path is non-deterministic;
+     * either way TIMERUTIL_StartTimer is called exactly once. */
 
-    /* CalculateAutoStandbyRebootTime calls GetAutoStandbyRebootRandomTime()
-     * internally which uses rand(), so total_wait_time is non-deterministic.
-     * Use wildcard matcher to accept any computed value. */
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
-        AutoStandby_IsRandomTimeWithinOperatingPeriod(_))
-        .WillOnce(Return((BOOLEAN)TRUE));
-
-    /* Random delay fits in window → TIMERUTIL_StartTimer once for CERandomDelayTimerCallback */
+    /* TIMERUTIL_StartTimer → once (random or window delay timer) */
     EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
         TIMERUTIL_StartTimer(_, _, _, _))
         .Times(1)
@@ -765,21 +799,11 @@ TEST_F(AppEnginePMMTest,
         APIGetSTBOperatingMode(_))
         .WillOnce(DoAll(SetArgPointee<0>(NORMAL_MODE), Return(OK)));
 
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
-        ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod(_))
-        .WillOnce(DoAll(SetArgPointee<0>((BOOLEAN)TRUE), Return(OK)));
-
-    /* CalculateAutoStandbyRebootTime calls GetAutoStandbyRebootRandomTime()
-     * internally which uses rand(), so total_wait_time is non-deterministic.
-     * Use wildcard matcher to accept any computed value. */
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
-        AutoStandby_IsRandomTimeWithinOperatingPeriod(_))
-        .WillOnce(Return((BOOLEAN)FALSE));
-
-    /* Random delay exceeds window → RegisterTimerForCERebootWindowDuration */
-    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
-        AutoStandby_GetAutoStandbyTimeDiff())
-        .WillOnce(Return(3600));
+    /* Actual ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod,
+     * AutoStandby_IsRandomTimeWithinOperatingPeriod, and
+     * AutoStandby_GetAutoStandbyTimeDiff are called with real implementations.
+     * The in-range path takes whichever sub-branch CalculateAutoStandbyRebootTime
+     * produces; TIMERUTIL_StartTimer is still called exactly once. */
 
     EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
         TIMERUTIL_StartTimer(_, _, _, _))

@@ -49,14 +49,10 @@ jobs:
           set -e
           echo "Initializing repo from manifest..."
           repo init -u ssh://gerrit-bgl01.synamedia.com:29418/manifest -b ivp_astro -m default.xml -p auto --current-branch
+          repo forall -c "git clean -fdx"
 
           echo "Syncing all source code..."
-          # SYNC FIRST to create the directories and checkout the code
           repo sync -d -c -q --force-sync
-
-          echo "Cleaning all git repositories..."
-          # CLEAN SECOND now that the directories exist
-          repo forall -c "git clean -fdx"
 
       - name: Checkout Specific Commit in evo_middleware
         run: |

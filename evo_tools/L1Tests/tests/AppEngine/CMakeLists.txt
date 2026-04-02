@@ -135,6 +135,7 @@ cmake_minimum_required(VERSION 3.8)
         periodicrebootTest.cpp
         commercialiconTest.cpp
         epgadsTest.cpp
+        autostandbyTest.cpp
         channelsegmentation/csprofileTest.cpp
         recommendations/owrparserTest.cpp
         pmmTest.cpp
@@ -144,6 +145,7 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/AppEngine/code/periodicreboot.c
         ${SRC_FILE_OFFSET}/AppEngine/code/commercialicon.c
         ${SRC_FILE_OFFSET}/AppEngine/code/epgads.c
+        ${MOCK_FILE_OFFSET}/AppEngine/autostandby_test_support.c
         ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/csprofile.c
         ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/owrparser.c
         ${SRC_FILE_OFFSET}/AppEngine/code/pmm.c
@@ -153,6 +155,7 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/AppEngine/periodicreboot.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/commercialicon.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/epgads.cpp
+        ${MOCK_FILE_OFFSET}/AppEngine/autostandby.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csprofile.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/owrparser.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/pmm.cpp

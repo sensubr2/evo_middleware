@@ -96,45 +96,6 @@ ULONG OSTimeGet(void)
     return (GetInstance<AppEngine_pmmMock>().OSTimeGet());
 }
 
-STATUS Client_AutoStandRebootConfig(
-    AUTO_STANDBY_REBOOT_CONFIG *standby_config_info)
-{
-    return (GetInstance<AppEngine_pmmMock>().
-        Client_AutoStandRebootConfig(standby_config_info));
-}
-
-STATUS ENGAPIAutoStandbyGetAutoStandbyControl(
-    _out_ PERSISTENT_AUTO_STANDBY_CONTROL *settings)
-{
-    return (GetInstance<AppEngine_pmmMock>().
-        ENGAPIAutoStandbyGetAutoStandbyControl(settings));
-}
-
-STATUS ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod(
-    _out_ BOOLEAN *in_range)
-{
-    return (GetInstance<AppEngine_pmmMock>().
-        ENGAPIAutoStandbyIsCurrentTimeInOperatingPeriod(in_range));
-}
-
-BOOLEAN AutoStandby_IsBoxInAutoStandby(void)
-{
-    return (GetInstance<AppEngine_pmmMock>().AutoStandby_IsBoxInAutoStandby());
-}
-
-ULONG AutoStandby_GetAutoStandbyTimeDiff(void)
-{
-    return (GetInstance<AppEngine_pmmMock>().
-        AutoStandby_GetAutoStandbyTimeDiff());
-}
-
-BOOLEAN AutoStandby_IsRandomTimeWithinOperatingPeriod(
-    _in_ ULONG random_wait_time)
-{
-    return (GetInstance<AppEngine_pmmMock>().
-        AutoStandby_IsRandomTimeWithinOperatingPeriod(random_wait_time));
-}
-
 ULONG CLIENT_GetThresholdTimeInStandbyToStartActivity(void)
 {
     return (GetInstance<AppEngine_pmmMock>().

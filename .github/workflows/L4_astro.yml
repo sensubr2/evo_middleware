@@ -45,9 +45,9 @@ jobs:
       - name: Initialize and Sync Repo Workspace
         run: |
           repo init -u ssh://gerrit-bgl01.synamedia.com:29418/manifest -b ivp_astro -m default.xml
+          repo forall -c "git clean -fdx"
           repo sync -d -c -q --force-sync
           repo forall -c "git reset --hard"
-          repo forall -c "git clean -fdx"
 
       # Checkout evo_middleware at the PR commit SHA and initialise submodules
       - name: Checkout evo_middleware at PR commit
