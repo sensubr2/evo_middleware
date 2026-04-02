@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Search Test Cases</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+    .code-block { background: #f4f4f4; border: 1px solid #ddd; padding: 15px; border-radius: 4px; font-family: 'Courier New', monospace; margin: 10px 0; overflow-x: auto; }
+    .note { background: #d1ecf1; border-left: 4px solid #0c5460; padding: 10px; margin: 10px 0; }
+    .technical { background: #fff3cd; border-left: 4px solid #856404; padding: 10px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Global Search Test Cases</h1>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Cases</a>
+        <ul>
+          <li><a href="#tc-001">4.1 TC-001: S23_T01_BasicSearchTest</a></li>
+          <li><a href="#tc-002">4.2 TC-002: S23_T02_BroadcastSourceTest</a></li>
+        </ul>
+      </li>
+      <li><a href="#references">5. References</a></li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the Global Search (GSA) module test cases with structured details for scope, use cases, steps, and criteria. The test suite validates the GlobalSearch API by configuring search filters, starting searches, and validating results.</p>
+
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 400px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>GlobalSearchSuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>23</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Comprehensive test suite for Global Search (GSA) functionality covering basic search with a delayed start and broadcast-source-only search with result page retrieval and source validation.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Test Components</td>
+          <td>2 Components</td>
+          <td>Basic search and broadcast source search</td>
+        </tr>
+        <tr>
+          <td>GSA Feature Flag</td>
+          <td>FEATURE_GSA</td>
+          <td>Global Search API must be enabled in the build</td>
+        </tr>
+        <tr>
+          <td>Configuration File</td>
+          <td>droid.cfg</td>
+          <td>Sections: GLOBAL_SEARCH_BASIC, GLOBAL_SEARCH_BROADCAST</td>
+        </tr>
+        <tr>
+          <td>Config Parameters</td>
+          <td>SEARCH_STRING, SEARCH_SOURCE, SEARCH_TIMEOUT, MAX_RESULTS, SEARCH_TYPE, PAGE_SIZE</td>
+          <td>Per-section parameters used to configure GlobalSearchFilter</td>
+        </tr>
+        <tr>
+          <td>Start Delay (T01)</td>
+          <td>2 minutes (SEARCH_START_DELAY)</td>
+          <td>TimerManager delay before starting search in TC-001</td>
+        </tr>
+        <tr>
+          <td>Retrieval Buffer (T02)</td>
+          <td>10 000 ms</td>
+          <td>SEARCH_RETRIEVAL_BUFFER_STALL_TIME constant added to timeout in TC-002</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#tc-001">TC-001: S23_T01_BasicSearchTest</a></td>
+        <td>S23_T01_BasicSearchTest.java</td>
+        <td>Basic Global Search with delayed start via TimerManager.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-002">TC-002: S23_T02_BroadcastSourceTest</a></td>
+        <td>S23_T02_BroadcastSourceTest.java</td>
+        <td>Broadcast-source-only search with page retrieval and source validation.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <!-- TC-001 -->
+  <div class="test-case" id="tc-001">
+    <h3>4.1 TC-001: S23_T01_BasicSearchTest</h3>
+
+    <h4>Scope</h4>
+    <p>Validate the basic Global Search functionality by configuring a <code>GlobalSearchFilter</code> with valid parameters and starting a search after a 2-minute delay via <code>TimerManager</code>. The test verifies that a <code>SearchStatus.COMPLETED</code> notification is received from the <code>GlobalSearchListener</code>.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Read search configuration from <code>droid.cfg</code> (GLOBAL_SEARCH_BASIC section)</li>
+      <li>Validate search string is not null or empty</li>
+      <li>Obtain <code>GlobalSearchManager</code> instance and verify GSA context readiness</li>
+      <li>Configure <code>GlobalSearchFilter</code> with source, language, max results, time limit, content type (<code>ContentType.ALL</code>), and search string</li>
+      <li>Delay search start by 2 minutes using <code>TimerManager</code></li>
+      <li>Start search via <code>GlobalSearchProvider.startSearch()</code> on timer callback</li>
+      <li>Receive <code>SearchStatus.COMPLETED</code> notification</li>
+      <li>Fail fast on all critical error paths (null provider, null filter, exception)</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Open <code>droid.cfg</code> and read <code>GLOBAL_SEARCH_BASIC</code> section: <code>SEARCH_STRING</code>, <code>SEARCH_SOURCE</code>, <code>SEARCH_TIMEOUT</code>, <code>MAX_RESULTS</code>, <code>SEARCH_TYPE</code></li>
+      <li>Validate <code>SEARCH_STRING</code> is not null or empty; fail immediately if invalid</li>
+      <li>Obtain <code>GlobalSearchManager</code> instance</li>
+      <li>Wait 5 seconds for GSA context initialization</li>
+      <li>Verify GSA context readiness by attempting to create a <code>GlobalSearchFilter</code>; return <code>false</code> from <code>init()</code> if context is not ready</li>
+      <li>Obtain <code>GlobalSearchFilter</code> via <code>GlobalSearchFilter.getGlobalSearchFilter()</code>; set FAIL and return if null</li>
+      <li>Set search language to English (<code>SEARCH_LANGUAGE_EN</code>)</li>
+      <li>Set search field to <code>ALL_STRING_FIELDS</code></li>
+      <li>Set source from config (<code>SEARCH_SOURCE</code> value)</li>
+      <li>Set max results from config (<code>MAX_RESULTS</code> value)</li>
+      <li>Set time limit from config (<code>SEARCH_TIMEOUT</code> value)</li>
+      <li>Set content type to <code>ContentType.ALL</code></li>
+      <li>Set search string from config; set FAIL and return on <code>IllegalArgumentException</code></li>
+      <li>Create <code>SortCriteria</code> with ascending order and title sort type</li>
+      <li>Obtain <code>GlobalSearchProvider</code> via <code>GlobalSearchManager.getGlobalSearchProvider()</code>; set FAIL and return if null</li>
+      <li>Register as <code>TimerListener</code> with <code>TimerManager</code>; set timer delay to <code>SEARCH_START_DELAY</code> (2 minutes)</li>
+      <li>Block in <code>execute()</code> until stall is released by a callback or timeout expires</li>
+      <li><strong>On TimerManager callback</strong> <code>waitTimeComplete()</code>:
+        <ul>
+          <li>Verify <code>GlobalSearchProvider</code> is non-null; set FAIL and return if null</li>
+          <li>Call <code>GlobalSearchProvider.startSearch(gsFilter, sortCriteria, this)</code></li>
+          <li>On <code>GlobalSearchException</code>: set FAIL and release stall</li>
+        </ul>
+      </li>
+      <li><strong>On</strong> <code>onGlobalSearchStart()</code> <strong>callback:</strong>
+        <ul>
+          <li>If status == <code>SearchStatus.COMPLETED</code>: set PASS and release stall</li>
+          <li>If status == <code>SearchStatus.ERROR</code>: set FAIL and release stall</li>
+        </ul>
+      </li>
+      <li><strong>On</strong> <code>onGlobalSearchError()</code> <strong>callback:</strong> set FAIL and release stall</li>
+      <li><code>uninit()</code>: deregister <code>TimerListener</code>, call <code>GlobalSearchProvider.dispose()</code>, release all references</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li><code>droid.cfg</code> GLOBAL_SEARCH_BASIC section read successfully</li>
+        <li><code>SEARCH_STRING</code> is not null or empty</li>
+        <li><code>GlobalSearchManager</code> obtained successfully</li>
+        <li>GSA context verified (<code>GlobalSearchFilter</code> created in <code>init()</code>)</li>
+        <li><code>GlobalSearchFilter</code> created and all parameters set without exception</li>
+        <li><code>GlobalSearchProvider</code> obtained (non-null)</li>
+        <li>TimerManager callback fires after 2-minute delay</li>
+        <li><code>startSearch()</code> completes without <code>GlobalSearchException</code></li>
+        <li><code>onGlobalSearchStart()</code> received with <code>SearchStatus.COMPLETED</code></li>
+        <li>Test result set to PASS</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li><code>SEARCH_STRING</code> is null or empty</li>
+        <li><code>GlobalSearchFilter</code> creation returns null</li>
+        <li><code>setSearchString()</code> throws <code>IllegalArgumentException</code></li>
+        <li><code>GlobalSearchProvider</code> is null</li>
+        <li><code>startSearch()</code> throws <code>GlobalSearchException</code></li>
+        <li><code>onGlobalSearchStart()</code> received with <code>SearchStatus.ERROR</code></li>
+        <li><code>onGlobalSearchError()</code> callback received</li>
+        <li>Timeout expires without a PASS/FAIL result being set</li>
+        <li>Test result set to FAIL</li>
+      </ul>
+    </div>
+
+    <h4>Technical Details</h4>
+    <div class="technical">
+      <p><strong>APIs Used:</strong></p>
+      <ul>
+        <li><code>GlobalSearchManager.getInstance()</code></li>
+        <li><code>GlobalSearchFilter.getGlobalSearchFilter()</code></li>
+        <li><code>GlobalSearchFilter.setSearchLanguage()</code></li>
+        <li><code>GlobalSearchFilter.setSearchField()</code></li>
+        <li><code>GlobalSearchFilter.setSource()</code></li>
+        <li><code>GlobalSearchFilter.setMaxResults()</code></li>
+        <li><code>GlobalSearchFilter.setTimeLimit()</code></li>
+        <li><code>GlobalSearchFilter.setContentType()</code></li>
+        <li><code>GlobalSearchFilter.setSearchString()</code></li>
+        <li><code>GlobalSearchManager.getGlobalSearchProvider()</code></li>
+        <li><code>GlobalSearchProvider.startSearch(filter, sortCriteria, listener)</code></li>
+        <li><code>GlobalSearchProvider.dispose()</code></li>
+        <li><code>TimerManager.setWaitTime()</code></li>
+        <li><code>TimerManager.registerTimerListener()</code></li>
+        <li><code>TimerManager.unRegisterTimerListener()</code></li>
+      </ul>
+
+      <p><strong>Constants (GlobalSearchConstants):</strong></p>
+      <ul>
+        <li><code>SEARCH_START_DELAY</code> = 2 * 60 * 1000 ms</li>
+        <li><code>SEARCH_LANGUAGE_EN</code> – English language code</li>
+        <li><code>SEARCH_SOURCE_ALL</code> / <code>SEARCH_SOURCE_BROADCAST</code> – source type constants</li>
+        <li><code>SEARCH_SORT_ORDER_ASCENDING</code> – ascending sort order</li>
+        <li><code>SEARCH_SORT_TYPE_TITLE</code> – title-based sort</li>
+        <li><code>SEARCH_CLEANUP_STALL_TIME</code> – stall duration for dispose</li>
+      </ul>
+
+      <p><strong>Timeouts:</strong></p>
+      <ul>
+        <li>GSA context wait: 5 000 ms (in <code>init()</code>)</li>
+        <li>Search execution timeout: from <code>SEARCH_TIMEOUT</code> config parameter</li>
+        <li>Overall test stall: configurable via <code>SEARCH_TIMEOUT</code> + framework overhead</li>
+      </ul>
+    </div>
+
+    <h4>Dependencies</h4>
+    <div class="note">
+      <p><strong>Required Features:</strong></p>
+      <ul>
+        <li><code>FEATURE_GSA</code> – Global Search API must be enabled in build</li>
+      </ul>
+      <p><strong>droid.cfg Section:</strong></p>
+      <ul>
+        <li><code>[GLOBAL_SEARCH_BASIC]</code> with <code>SEARCH_STRING</code>, <code>SEARCH_SOURCE</code>, <code>SEARCH_TIMEOUT</code>, <code>MAX_RESULTS</code>, <code>SEARCH_TYPE</code></li>
+      </ul>
+    </div>
+
+    <h4>Known Limitations</h4>
+    <div class="technical">
+      <ul>
+        <li>Only <code>SearchStatus.COMPLETED</code> is treated as PASS; partial results (<code>IN_PROGRESS</code>) are not validated</li>
+        <li>No page retrieval is performed; only the completion status is checked</li>
+        <li>A single sort criterion (title, ascending) is always used regardless of config</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TC-002 -->
+  <div class="test-case" id="tc-002">
+    <h3>4.2 TC-002: S23_T02_BroadcastSourceTest</h3>
+
+    <h4>Scope</h4>
+    <p>Validate that Global Search returns results exclusively from the BROADCAST source. The test configures a <code>GlobalSearchFilter</code> restricted to <code>BROADCAST</code>, starts a search immediately (no timer delay), retrieves the first page of results, and validates that every <code>SearchResultItem</code> in the page originates from the BROADCAST source.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Read search configuration from <code>droid.cfg</code> (GLOBAL_SEARCH_BROADCAST section)</li>
+      <li>Configure <code>GlobalSearchFilter</code> with BROADCAST source restriction</li>
+      <li>Start search immediately via <code>GlobalSearchProvider.startSearch()</code></li>
+      <li>Retrieve first page of results when <code>IN_PROGRESS</code> or <code>COMPLETED</code></li>
+      <li>Validate that every result's source type matches BROADCAST</li>
+      <li>Treat "no results" as a test failure (BROADCAST search must find content)</li>
+      <li>Fail fast on null <code>SearchResultItem</code> during validation</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Open <code>droid.cfg</code> and read <code>GLOBAL_SEARCH_BROADCAST</code> section: <code>SEARCH_STRING</code>, <code>SEARCH_SOURCE</code>, <code>SEARCH_TIMEOUT</code>, <code>MAX_RESULTS</code>, <code>PAGE_SIZE</code></li>
+      <li>Validate <code>SEARCH_STRING</code> is not null or empty</li>
+      <li>Obtain <code>GlobalSearchManager</code> instance; wait 2 seconds for GSA context</li>
+      <li>Obtain <code>GlobalSearchFilter</code> via <code>GlobalSearchFilter.getGlobalSearchFilter()</code>; return <code>false</code> from <code>init()</code> if null</li>
+      <li>Set max results from config</li>
+      <li>Set search field to <code>ALL_STRING_FIELDS</code></li>
+      <li>Set language to English (<code>SEARCH_LANGUAGE_EN</code>)</li>
+      <li>Set source to BROADCAST (<code>SEARCH_SOURCE_BROADCAST</code>)</li>
+      <li>Set time limit from config</li>
+      <li>Set search string from config</li>
+      <li>Create <code>SortCriteria</code> with ascending order and title sort type</li>
+      <li>Obtain <code>GlobalSearchProvider</code>; return <code>false</code> if null</li>
+      <li>Call <code>GlobalSearchProvider.startSearch(gsFilter, sortCriteria, this)</code>; return <code>false</code> on <code>GlobalSearchException</code></li>
+      <li>Block for <code>SEARCH_TIMEOUT + SEARCH_RETRIEVAL_BUFFER_STALL_TIME</code> (10 000 ms) to allow search and retrieval</li>
+      <li><strong>On</strong> <code>onGlobalSearchStart()</code> <strong>with</strong> <code>IN_PROGRESS</code> <strong>or</strong> <code>COMPLETED</code>:
+        <ul>
+          <li>Call <code>retrieveFirstPage()</code> if not already initiated</li>
+          <li>Call <code>GlobalSearchProvider.getResultCount()</code></li>
+          <li>If result count &gt; 0: create <code>RetrievalConfig</code> with <code>RetrievalDirection.FIRST_PAGE</code> and page size, then call <code>GlobalSearchProvider.retrievePage()</code></li>
+          <li>If result count == 0 and <code>IN_PROGRESS</code>: wait for further callbacks</li>
+        </ul>
+      </li>
+      <li><strong>On</strong> <code>onGlobalSearchRetrieval()</code> <strong>callback:</strong>
+        <ul>
+          <li>Call <code>GlobalSearchProvider.getSearchResultList()</code></li>
+          <li>If list is null or empty: set <code>testPassed = false</code>, <code>resultsValidated = true</code></li>
+          <li>Otherwise iterate over each <code>SearchResultItem</code>:
+            <ul>
+              <li>If item is null: set <code>testPassed = false</code>, break</li>
+              <li>Call <code>resultItem.getContent().getSource()</code> and validate via <code>GlobalSearchHelper.isSourceAndResultSame(SEARCH_SOURCE_BROADCAST, resultSource)</code></li>
+              <li>If source mismatch: set <code>testPassed = false</code>, break</li>
+              <li>If all items pass: set <code>testPassed = true</code></li>
+            </ul>
+          </li>
+          <li>Set <code>resultsValidated = true</code></li>
+        </ul>
+      </li>
+      <li><strong>On</strong> <code>onGlobalSearchError()</code> <strong>callback:</strong> log error; <code>resultsValidated</code> remains <code>false</code></li>
+      <li><code>execute()</code>: after stall expires, set PASS if <code>resultsValidated == true &amp;&amp; testPassed == true</code>, else FAIL</li>
+      <li><code>uninit()</code>: call <code>GlobalSearchProvider.dispose()</code> with <code>SEARCH_CLEANUP_STALL_TIME</code>, release all references</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li><code>droid.cfg</code> GLOBAL_SEARCH_BROADCAST section read successfully</li>
+        <li><code>SEARCH_STRING</code> is not null or empty</li>
+        <li><code>GlobalSearchFilter</code> created and all parameters set without exception</li>
+        <li><code>GlobalSearchProvider</code> obtained (non-null)</li>
+        <li><code>startSearch()</code> completes without <code>GlobalSearchException</code></li>
+        <li><code>onGlobalSearchStart()</code> received with <code>IN_PROGRESS</code> or <code>COMPLETED</code></li>
+        <li>Page retrieval initiated and <code>onGlobalSearchRetrieval()</code> received</li>
+        <li>Result list is non-empty</li>
+        <li>All <code>SearchResultItem</code> objects are non-null</li>
+        <li>All result source types match BROADCAST (<code>GlobalSearchHelper.isSourceAndResultSame()</code> returns <code>true</code> for all)</li>
+        <li><code>resultsValidated == true &amp;&amp; testPassed == true</code></li>
+        <li>Test result set to PASS</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li><code>SEARCH_STRING</code> is null or empty</li>
+        <li><code>GlobalSearchFilter</code> creation returns null</li>
+        <li><code>GlobalSearchProvider</code> is null</li>
+        <li><code>startSearch()</code> throws <code>GlobalSearchException</code></li>
+        <li>Search result list is null or empty (no results from BROADCAST source is a failure)</li>
+        <li>Any <code>SearchResultItem</code> is null</li>
+        <li>Any result source type does not match BROADCAST</li>
+        <li><code>resultsValidated == false</code> after stall expires (no retrieval callback received)</li>
+        <li>Test result set to FAIL</li>
+      </ul>
+    </div>
+
+    <h4>Technical Details</h4>
+    <div class="technical">
+      <p><strong>APIs Used:</strong></p>
+      <ul>
+        <li><code>GlobalSearchManager.getInstance()</code></li>
+        <li><code>GlobalSearchFilter.getGlobalSearchFilter()</code></li>
+        <li><code>GlobalSearchFilter.setMaxResults()</code></li>
+        <li><code>GlobalSearchFilter.setSearchField()</code></li>
+        <li><code>GlobalSearchFilter.setSearchLanguage()</code></li>
+        <li><code>GlobalSearchFilter.setSource()</code></li>
+        <li><code>GlobalSearchFilter.setTimeLimit()</code></li>
+        <li><code>GlobalSearchFilter.setSearchString()</code></li>
+        <li><code>GlobalSearchManager.getGlobalSearchProvider()</code></li>
+        <li><code>GlobalSearchProvider.startSearch(filter, sortCriteria, listener)</code></li>
+        <li><code>GlobalSearchProvider.getResultCount()</code></li>
+        <li><code>GlobalSearchProvider.retrievePage(retrievalConfig)</code></li>
+        <li><code>GlobalSearchProvider.getSearchResultList()</code></li>
+        <li><code>GlobalSearchProvider.dispose()</code></li>
+        <li><code>SearchResultItem.getContent().getSource()</code></li>
+        <li><code>GlobalSearchHelper.isSourceAndResultSame(searchSource, resultSource)</code></li>
+        <li><code>GlobalSearchHelper.compareSourceType(resultSource, searchSource)</code></li>
+      </ul>
+
+      <p><strong>Constants (GlobalSearchConstants):</strong></p>
+      <ul>
+        <li><code>SEARCH_SOURCE_BROADCAST</code> – BROADCAST source type</li>
+        <li><code>SEARCH_LANGUAGE_EN</code> – English language code</li>
+        <li><code>SEARCH_SORT_ORDER_ASCENDING</code> – ascending sort order</li>
+        <li><code>SEARCH_SORT_TYPE_TITLE</code> – title-based sort</li>
+        <li><code>SEARCH_RETRIEVAL_BUFFER_STALL_TIME</code> = 10 000 ms – buffer added to SEARCH_TIMEOUT</li>
+        <li><code>SEARCH_PAGE_RETRIEVE_STALL_TIME</code> – stall between page retrieval attempts</li>
+        <li><code>SEARCH_CLEANUP_STALL_TIME</code> – stall duration for dispose</li>
+      </ul>
+
+      <p><strong>Timeouts:</strong></p>
+      <ul>
+        <li>Search + retrieval wait: <code>SEARCH_TIMEOUT + SEARCH_RETRIEVAL_BUFFER_STALL_TIME</code> ms</li>
+        <li>Dispose stall: <code>SEARCH_CLEANUP_STALL_TIME</code> ms</li>
+      </ul>
+    </div>
+
+    <h4>Dependencies</h4>
+    <div class="note">
+      <p><strong>Required Features:</strong></p>
+      <ul>
+        <li><code>FEATURE_GSA</code> – Global Search API must be enabled in build</li>
+      </ul>
+      <p><strong>droid.cfg Section:</strong></p>
+      <ul>
+        <li><code>[GLOBAL_SEARCH_BROADCAST]</code> with <code>SEARCH_STRING</code>, <code>SEARCH_SOURCE</code>, <code>SEARCH_TIMEOUT</code>, <code>MAX_RESULTS</code>, <code>PAGE_SIZE</code></li>
+      </ul>
+    </div>
+
+    <h4>Known Limitations</h4>
+    <div class="technical">
+      <ul>
+        <li>Only the first page of results is retrieved and validated; subsequent pages are not checked</li>
+        <li>A single sort criterion (title, ascending) is always used</li>
+        <li>"No results" is treated as a hard failure; there is no mechanism to skip the test on empty broadcast schedules</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="references">5. References</h2>
+
+  <div class="test-case">
+    <h4>Related Documentation</h4>
+    <ul>
+      <li>GlobalSearch Middleware Architecture Document</li>
+      <li>GlobalSearch API Guide</li>
+      <li>droid.cfg Configuration Reference</li>
+    </ul>
+
+    <h4>Code Files</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Location</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>GlobalSearchSuite.java</td>
+          <td>com/nds/droid/app/testcases/GlobalSearch/</td>
+          <td>Test suite orchestrator</td>
+        </tr>
+        <tr>
+          <td>S23_T01_BasicSearchTest.java</td>
+          <td>com/nds/droid/app/testcases/GlobalSearch/</td>
+          <td>Basic global search test case</td>
+        </tr>
+        <tr>
+          <td>S23_T02_BroadcastSourceTest.java</td>
+          <td>com/nds/droid/app/testcases/GlobalSearch/</td>
+          <td>Broadcast source search test case</td>
+        </tr>
+        <tr>
+          <td>GlobalSearchHelper.java</td>
+          <td>com/nds/droid/app/testcases/GlobalSearch/</td>
+          <td>Shared helper utilities</td>
+        </tr>
+        <tr>
+          <td>GlobalSearchConstants.java</td>
+          <td>com/nds/droid/app/testcases/GlobalSearch/</td>
+          <td>Shared constants</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Revision History</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Date</th>
+          <th>Author</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1.0</td>
+          <td>2026-04-01</td>
+          <td>amathapati-syn</td>
+          <td>Initial version – S23_T01 and S23_T02 test cases</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

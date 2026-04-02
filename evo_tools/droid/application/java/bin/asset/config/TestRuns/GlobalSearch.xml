@@ -1,0 +1,7 @@
+<!-- Search.xml: Test run configuration for Global Search test cases -->
+<project name="EPG Engine">  
+       <suite name="GlobalSearch" desc="Test cases for Global Search operations" enable="true">
+                <testcase name="S23_T01_BasicSearchTest" enable="true" desc="Event search" />
+				<testcase name="S23_T02_BroadcastSourceTest" enable="true" desc="Event search" />
+       </suite>
+</project>

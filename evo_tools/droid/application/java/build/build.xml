@@ -345,6 +345,8 @@
       <include name="**/testcases/booking/**"/>
       <include name="**/testcases/PinManager/**" if="HARDWARE_TARGETS"/>
 
+      <include name="**/testcases/GlobalSearch/**" if="FEATURE_GSA_ON" />
+
     </javac>
 
     <!-- Package compiled classes into a JAR -->

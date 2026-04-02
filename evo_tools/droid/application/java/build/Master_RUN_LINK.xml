@@ -53,6 +53,9 @@
   <link name="config/TestRuns/QRCode.xml" desc="QR Code test cases" enable="true" run="All" if="TATAPLAY_TARGET" />
 
   <link name="config/TestRuns/PinManager.xml" if="HARDWARE_TARGETS" desc="Parental pin test cases" enable="true" run="All"/>
+  
+  <link name="config/TestRuns/GlobalSearch.xml" desc="Global Search test cases" enable="true" run="All" if="FEATURE_GSA_ON"/>
+  
 </project>
 
 
