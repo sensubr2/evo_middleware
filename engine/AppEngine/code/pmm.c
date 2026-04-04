@@ -407,6 +407,10 @@ STATUS ENGAPIPMMControlCEScheduleReboot(_in_ CE_SCHEDULE_REBOOT reboot_action)
         }
         else if (reboot_action == CE_SCHEDULE_REBOOT_POSTPONE)
         {
+            /* Reset pending flags so the next reboot window starts clean */
+            f_ce_sw_dwld_pending = FALSE;
+            f_box_ran_for_minimum_up_time = FALSE;
+
             /* Stop confirmation timer and wait for next reboot window */
             if (f_ce_reboot_confirm_timer_id != INVALID_TIMER_ID)
             {
@@ -1045,30 +1049,27 @@ void PMMSetCEScheduleRebootEnabled(_in_ BOOLEAN enabled)
 {
     EPGE_ENTRY_DBG(("PMMSetCEScheduleRebootEnabled"));
 
-    if (f_ce_schedule_reboot_enabled != enabled)
+    EPGE_DBG(("PMMSetCEScheduleRebootEnabled CE schedule reboot enabled: %u", enabled));
+    if (f_ce_awaiting_confirmation != TRUE)
     {
         f_ce_schedule_reboot_enabled = enabled;
         f_ce_sw_dwld_pending = FALSE;
         f_ce_awaiting_confirmation = FALSE;
-        EPGE_DBG(("CE schedule reboot enabled: %u", enabled));
 
-        if (enabled == FALSE)
+        /* Stop all CE schedule reboot timers */
+        if (TIMEUTIL_IsTimerRunning(&f_standby_reboot_timer))
         {
-            /* Stop all CE schedule reboot timers */
-            if (TIMEUTIL_IsTimerRunning(&f_standby_reboot_timer))
-            {
-                TIMEUTIL_ClearTimer(&f_standby_reboot_timer);
-            }
-            if (f_ce_reboot_window_timer_id != INVALID_TIMER_ID)
-            {
-                TIMERUTIL_StopTimer(f_ce_reboot_window_timer_id);
-                f_ce_reboot_window_timer_id = INVALID_TIMER_ID;
-            }
-            if (f_ce_reboot_confirm_timer_id != INVALID_TIMER_ID)
-            {
-                TIMERUTIL_StopTimer(f_ce_reboot_confirm_timer_id);
-                f_ce_reboot_confirm_timer_id = INVALID_TIMER_ID;
-            }
+            TIMEUTIL_ClearTimer(&f_standby_reboot_timer);
+        }
+        if (f_ce_reboot_window_timer_id != INVALID_TIMER_ID)
+        {
+            TIMERUTIL_StopTimer(f_ce_reboot_window_timer_id);
+            f_ce_reboot_window_timer_id = INVALID_TIMER_ID;
+        }
+        if (f_ce_reboot_confirm_timer_id != INVALID_TIMER_ID)
+        {
+            TIMERUTIL_StopTimer(f_ce_reboot_confirm_timer_id);
+            f_ce_reboot_confirm_timer_id = INVALID_TIMER_ID;
         }
 
         /* Call AutoStandbyRebootInit to start the appropriate timer */
@@ -1076,7 +1077,7 @@ void PMMSetCEScheduleRebootEnabled(_in_ BOOLEAN enabled)
     }
     else
     {
-        EPGE_DBG(("CE schedule reboot enabled unchanged: %u", enabled));
+        EPGE_DBG(("PMMSetCEScheduleRebootEnabled CE schedule reboot awaiting for reboot confirmation "));
     }
 
     EPGE_EXIT_DBG(("PMMSetCEScheduleRebootEnabled"));
@@ -3077,11 +3078,24 @@ static void MinimumBoxUpRunTimeTimerCallback(_in_ TIMEUTIL_TIMER *timer)
             RegisterTimerForAutoStandbyWindowDuration();
         }
     }
-    else if ((mode == NORMAL_MODE) && (TRUE == f_ce_schedule_reboot_enabled))
+    /*
+     * CE SCHEDULE REBOOT: Mode-agnostic timer check
+     * 
+     * If CE schedule reboot is enabled, invoke HandleCEScheduleRebootCheck() immediately
+     * without checking the current operating mode. The mode check is deferred to
+     * CheckAndNotifyCEScheduleReboot(), which handles mode-specific logic.
+     * 
+     * RATIONALE: Handles the edge case where the box boots directly into STANDBY mode.
+     * If we skip the timer here, and the box later transitions to NORMAL mode, the
+     * reboot opportunity will be lost because this callback won't execute again.
+     * By checking unconditionally now, we ensure the reboot is triggered regardless
+     * of mode transitions.
+     */
+    if (TRUE == f_ce_schedule_reboot_enabled)
     {
-        /* CE schedule reboot timer expired while in normal mode and CE bit is set:
+        /* CE schedule reboot timer expired and CE bit is set:
          * run the CE schedule reboot check immediately. */
-        EPGE_DBG(("Minimum box run timer expired in normal mode. Checking CE schedule reboot"));
+        EPGE_DBG(("Minimum box run timer expired. Checking CE schedule reboot"));
         HandleCEScheduleRebootCheck();
     }
 
@@ -3479,6 +3493,28 @@ static void CheckAndNotifyCEScheduleReboot(void)
                 "started for [%lu] sec, status=%d",
                 f_auto_standy_reboot_config.reboot_confirmation_timeout,
                 status));
+        }
+    }
+    else if ((status == OK) && (mode == STANDBY_MODE))
+    {
+        /*
+        * EDGE CASE: Box boots directly into STANDBY mode with both CE reboot timers active.
+        * 
+        * When f_ce_reboot_window_timer_id expires while in STANDBY mode, this function
+        * (CheckAndNotifyCEScheduleReboot) is invoked. If f_random_or_next_window_timer
+        * is still running at this point, we must trigger the reboot here.
+        * 
+        * Without this logic, a race condition occurs:
+        * - If the box transitions to NORMAL mode before f_random_or_next_window_timer expires,
+        *   that timer gets cancelled in the NORMAL mode handler.
+        * - The scheduled reboot is then lost for the current power cycle.
+        * 
+        * By checking if f_random_or_next_window_timer is active, we ensure the reboot
+        * executes before the window closes, preventing the reboot from being skipped.
+        */
+        if (NULL != f_random_or_next_window_timer)
+        {
+            SaveLastTunedChannelAndReboot();
         }
     }
     else

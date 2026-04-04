@@ -356,10 +356,13 @@ TEST_F(AppEngineAutostandbyTest,
 
 /**
  * @Test Case Number: 5
- * @brief: ENGAPIAutoStandbyInit skips CE mode update when CE bit is unchanged
- * @details: When the current CE bit value equals f_last_ce_bit_value (initially 0),
- *           auto standby mode is not changed and PMMSetCEScheduleRebootEnabled
- *           is not called.
+ * @brief: ENGAPIAutoStandbyInit applies residential CE mode when card is not ready
+ * @details: When GetCardStatus returns ERROR (card not ready), ReadCEBitValue sets
+ *           f_last_ce_bit_value to 0. The residential path runs unconditionally:
+ *           ENGAPIStorageGetAutoStandbyControl is called to restore NVRAM mode and
+ *           PMMSetCEScheduleRebootEnabled(FALSE) is called.
+ *           PMMSetCEScheduleRebootEnabled triggers AutoStandbyRebootInit which calls
+ *           Client_AutoStandRebootConfig a second time (returns ERROR → early exit).
  * @param[in]  : None
  * @return     : None
  */
@@ -370,19 +373,37 @@ TEST_F(AppEngineAutostandbyTest,
     memset(&config, 0, sizeof(config));
     config.min_stb_run_time_CE = TEST_CE_MIN_RUN_TIME;
 
+    /* Client_AutoStandRebootConfig is called twice:
+     *   1st: inside ENGAPIAutoStandbyInit (CE block check)
+     *   2nd: inside AutoStandbyRebootInit (triggered by PMMSetCEScheduleRebootEnabled(FALSE));
+     *        returns ERROR so AutoStandbyRebootInit exits early */
     EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
         Client_AutoStandRebootConfig(testing::_))
-        .Times(1)
+        .Times(2)
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<0>(config),
-            testing::Return(OK)));
+            testing::Return(OK)))
+        .WillOnce(testing::Return(ERROR));
 
-    /* Card not ready → GetCardStatus returns ERROR → ce_bit_value stays 0
-     * which equals f_last_ce_bit_value (0) → no update */
+    /* Card not ready → GetCardStatus returns ERROR → f_last_ce_bit_value = 0
+     * → residential path runs unconditionally (no UpdateCEScheduleRebootEnabled
+     * since 2nd Client_AutoStandRebootConfig returns ERROR) */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         ENGAPIVideoguardGetCardStatus(testing::_))
         .Times(1)
         .WillOnce(testing::Return(ERROR));
+
+    /* Residential path: NVRAM mode restored to ENABLED so IsAutoStandbyEnabled()
+     * returns TRUE and the state-machine reaches ENGAPISystemGetSTBOpertingMode */
+    PERSISTENT_AUTO_STANDBY_CONTROL nvram_ce_settings;
+    memset(&nvram_ce_settings, 0, sizeof(nvram_ce_settings));
+    nvram_ce_settings.autoStandbyMode = AUTO_STANDBY_ENABLED;
+    EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
+        ENGAPIStorageGetAutoStandbyControl(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(nvram_ce_settings),
+            testing::Return(OK)));
 
     EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
         CLIENT_getActionDelayDuration(testing::_, testing::_))
@@ -435,12 +456,17 @@ TEST_F(AppEngineAutostandbyTest,
     memset(&config, 0, sizeof(config));
     config.min_stb_run_time_CE = TEST_CE_MIN_RUN_TIME;
 
+    /* Client_AutoStandRebootConfig is called twice:
+     *   1st: inside ENGAPIAutoStandbyInit (CE block check)
+     *   2nd: inside AutoStandbyRebootInit (triggered by PMMSetCEScheduleRebootEnabled(FALSE));
+     *        returns ERROR so AutoStandbyRebootInit exits early */
     EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
         Client_AutoStandRebootConfig(testing::_))
-        .Times(1)
+        .Times(2)
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<0>(config),
-            testing::Return(OK)));
+            testing::Return(OK)))
+        .WillOnce(testing::Return(ERROR));
 
     /* Card ready, CE bit = 1 → commercial box */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -593,14 +619,16 @@ TEST_F(AppEngineAutostandbyTest,
     memset(&config, 0, sizeof(config));
     config.min_stb_run_time_CE = TEST_CE_MIN_RUN_TIME;
 
-    /* Client_AutoStandRebootConfig is called three times:
+    /* Client_AutoStandRebootConfig is called four times:
      *   1st: inside ENGAPIAutoStandbyInit Phase 1 (CE block check)
      *   2nd: inside AutoStandbyRebootInit (triggered by PMMSetCEScheduleRebootEnabled(FALSE) in Phase 1)
-     *        — f_ce_schedule_reboot_enabled was TRUE (left by TC7), so it changes to FALSE here
-     *   3rd: inside ENGAPIAutoStandbyInit Phase 2 (residential CE block check) */
+     *        — f_ce_schedule_reboot_enabled changes to FALSE, UpdateCEScheduleRebootEnabled runs
+     *   3rd: inside ENGAPIAutoStandbyInit Phase 2 (residential CE block check)
+     *   4th: inside AutoStandbyRebootInit (triggered by PMMSetCEScheduleRebootEnabled(FALSE) in Phase 2);
+     *        returns ERROR so AutoStandbyRebootInit exits early */
     EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
         Client_AutoStandRebootConfig(testing::_))
-        .Times(3)
+        .Times(4)
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<0>(config),
             testing::Return(OK)))
@@ -609,7 +637,8 @@ TEST_F(AppEngineAutostandbyTest,
             testing::Return(OK)))
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<0>(config),
-            testing::Return(OK)));
+            testing::Return(OK)))
+        .WillOnce(testing::Return(ERROR));
 
     /* ENGAPIVideoguardGetCardStatus is called 4 times:
      *   1st: ReadCEBitValue in ENGAPIAutoStandbyInit (Phase 1)
@@ -845,18 +874,25 @@ TEST_F(AppEngineAutostandbyTest,
      * ENGAPIAutoStandbyInit which reads it a second time internally.
      * Both reads in Phase 1 must return COMMERCIAL so that
      * f_last_ce_bit_value is actually updated to 1 inside Init.
+     * PMMSetCEScheduleRebootEnabled(FALSE) → AutoStandbyRebootInit →
+     * UpdateCEScheduleRebootEnabled performs a 3rd CE bit read (returns RESIDENTIAL).
      *
      * CE bit read sequence:
      *  - 1st: AUTOSTANDBY_HandleCAEvents (Phase 1) → commercial (detects change 0→1)
      *  - 2nd: ENGAPIAutoStandbyInit (Phase 1, called by HandleCAEvents) → commercial
      *         (f_last_ce_bit_value updated 0→1)
-     *  - 3rd: AUTOSTANDBY_HandleCAEvents (Phase 2) → residential (detects change 1→0)
-     *  - 4th: ENGAPIAutoStandbyInit (Phase 2, re-called by HandleCAEvents) → residential
+     *  - 3rd: UpdateCEScheduleRebootEnabled (Phase 1, via AutoStandbyRebootInit) → residential
+     *         (f_ce_schedule_reboot_enabled stays FALSE)
+     *  - 4th: AUTOSTANDBY_HandleCAEvents (Phase 2) → residential (detects change 1→0)
+     *  - 5th: ENGAPIAutoStandbyInit (Phase 2, re-called by HandleCAEvents) → residential
      *         (f_last_ce_bit_value updated 1→0, NVRAM auto-standby mode restored)
      */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         ENGAPIVideoguardGetCardStatus(testing::_))
-        .Times(4)
+        .Times(5)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(1U),
+            testing::Return(OK)))
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<0>(1U),
             testing::Return(OK)))
@@ -872,7 +908,7 @@ TEST_F(AppEngineAutostandbyTest,
 
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
-        .Times(4)
+        .Times(5)
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<1>(CE_BIT_COMMERCIAL), /* 1st: HandleCAEvents (Phase 1) reads → commercial */
             testing::Return(OK)))
@@ -880,25 +916,38 @@ TEST_F(AppEngineAutostandbyTest,
             testing::SetArgPointee<1>(CE_BIT_COMMERCIAL), /* 2nd: ENGAPIAutoStandbyInit (Phase 1) re-reads → commercial (updates f_last_ce_bit_value to 1) */
             testing::Return(OK)))
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 3rd: Phase 2 HandleCAEvents detects change 1→0 */
+            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 3rd: UpdateCEScheduleRebootEnabled (Phase 1 AutoStandbyRebootInit) → residential */
             testing::Return(OK)))
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 4th: Phase 2 Init restores NVRAM */
+            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 4th: Phase 2 HandleCAEvents detects change 1→0 */
+            testing::Return(OK)))
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 5th: Phase 2 Init restores NVRAM */
             testing::Return(OK)));
 
     AUTO_STANDBY_REBOOT_CONFIG ce_reboot_config;
     memset(&ce_reboot_config, 0, sizeof(ce_reboot_config));
     ce_reboot_config.min_stb_run_time_CE = TEST_CE_MIN_RUN_TIME;
 
+    /* Client_AutoStandRebootConfig is called four times:
+     *   1st: ENGAPIAutoStandbyInit (Phase 1, called by HandleCAEvents)
+     *   2nd: AutoStandbyRebootInit (Phase 1, via PMMSetCEScheduleRebootEnabled(FALSE))
+     *   3rd: ENGAPIAutoStandbyInit (Phase 2, re-called by HandleCAEvents)
+     *   4th: AutoStandbyRebootInit (Phase 2, via PMMSetCEScheduleRebootEnabled(FALSE));
+     *        returns ERROR so AutoStandbyRebootInit exits early */
     EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
         Client_AutoStandRebootConfig(testing::_))
-        .Times(2)
+        .Times(4)
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<0>(ce_reboot_config),
             testing::Return(OK)))
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<0>(ce_reboot_config),
-            testing::Return(OK)));
+            testing::Return(OK)))
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(ce_reboot_config),
+            testing::Return(OK)))
+        .WillOnce(testing::Return(ERROR));
 
     PERSISTENT_AUTO_STANDBY_CONTROL nvram_settings;
     memset(&nvram_settings, 0, sizeof(nvram_settings));
