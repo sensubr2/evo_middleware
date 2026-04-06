@@ -210,6 +210,8 @@ Proactive patterns consolidated from CE schedule reboot notification interface r
 - **NO** `EPGE_ENTRY_DBG`/`EPGE_EXIT_DBG` for static functions
 - Entry/exit debug logs are ONLY for non-static (public/external) functions
 - Static functions may use `EPGE_DBG` for internal logging
+- **`EPGE_DBG` messages MUST start with the function name** followed by the log message
+  - e.g., `EPGE_DBG(("NotifyCEScheduleRebootEvent Schedule reboot handler not registered"));`
 
 ### JSON String Macro Standards
 - Define macros for ALL JSON string values using `NOTIFY_MSG_JSON_STR_*` pattern
