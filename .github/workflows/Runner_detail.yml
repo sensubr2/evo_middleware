@@ -21,23 +21,38 @@ jobs:
     steps:
       - name: Collect Runner Details
         run: |
-          echo "=============================="
-          echo "Label       : ${{ matrix.label }}"
-          echo "Runner Name : $RUNNER_NAME"
-          echo "Hostname    : $(hostname)"
-
           IP=$(hostname -I 2>/dev/null | awk '{print $1}')
           if [ -z "$IP" ]; then
             IP=$(ip -4 addr show | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | head -n1)
           fi
 
-          echo "IP Address  : $IP"
-          echo "=============================="
+          echo "${{ matrix.label }},$RUNNER_NAME,$(hostname),$IP" > runner_info.txt
 
-          echo "${{ matrix.label }},$RUNNER_NAME,$(hostname),$IP" > runner_info.csv
-
-      - name: Upload Artifact
+      - name: Upload Partial Result
         uses: actions/upload-artifact@v4
         with:
-          name: runner-info-${{ matrix.label }}
-          path: runner_info.csv
+          name: partial-${{ matrix.label }}
+          path: runner_info.txt
+
+
+  merge-results:
+    needs: runner-info
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+
+      - name: Merge all results
+        run: |
+          echo "Label,Runner,Hostname,IP" > final.csv
+          find . -name "runner_info.txt" -exec cat {} >> final.csv \;
+
+          echo "===== FINAL OUTPUT ====="
+          cat final.csv
+
+      - name: Upload Final CSV
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-runner-info
+          path: final.csv
