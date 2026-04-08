@@ -30,7 +30,8 @@ jobs:
           - evo-cirunner-150gb_1
           - evo_runner_debug
 
-    runs-on: [self-hosted, ${{ matrix.runner }}]
+    runs-on:
+      - ${{ matrix.runner }}
 
     steps:
       - name: Collect Details
