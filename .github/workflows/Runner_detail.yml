@@ -31,6 +31,7 @@ jobs:
           - evo_runner_debug
 
     runs-on:
+      - self-hosted
       - ${{ matrix.runner }}
 
     steps:
