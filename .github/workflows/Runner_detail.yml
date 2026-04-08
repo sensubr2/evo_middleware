@@ -40,32 +40,14 @@ jobs:
             IP=$(ip -4 addr show | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | head -n1)
           fi
 
-          echo "$RUNNER_NAME,$(hostname),$IP" > runner_info.txt
+          echo "Runner Name: $RUNNER_NAME"
+          echo "Hostname: $(hostname)"
+          echo "IP Address: $IP"
 
-      - name: Upload Partial Result
+          echo "$RUNNER_NAME,$(hostname),$IP" > runner_info.csv
+
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: partial-${{ matrix.runner }}
-          path: runner_info.txt
-
-
-  merge-results:
-    needs: runner-info
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
-
-      - name: Merge files
-        run: |
-          echo "Runner,Hostname,IP" > final.csv
-          find . -name "runner_info.txt" -exec cat {} >> final.csv \;
-
-          cat final.csv
-
-      - name: Upload Final CSV
-        uses: actions/upload-artifact@v4
-        with:
-          name: all-runner-info
-          path: final.csv
+          name: runner-info-${{ matrix.runner }}
+          path: runner_info.csv
