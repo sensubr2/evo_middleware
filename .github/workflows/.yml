@@ -1,0 +1,71 @@
+name: Get All Runner Details
+
+on:
+  workflow_dispatch:
+
+jobs:
+  runner-info:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - evo_runner_10_7
+          - evo_runner_10_8
+          - evo_runner_10_9
+          - evo_runner_10_10
+          - evo_runner_10_13
+          - evo_runner_10_14
+          - evo_runner_10_15
+          - evo_runner_10_16
+          - evo_runner_10_17
+          - evo_runner_10_19
+          - evo_runner_10_20
+          - evo_runner_10_21
+          - evo_runner_10_22
+          - evo_runner_50_1
+          - evo_runner_50_2
+          - evo_runner_50_3
+          - evo_runner_55_1
+          - evo_runner_60_1
+          - evo-cirunner-150gb_1
+          - evo_runner_debug
+
+    runs-on: [self-hosted, ${{ matrix.runner }}]
+
+    steps:
+      - name: Collect Details
+        run: |
+          IP=$(hostname -I 2>/dev/null | awk '{print $1}')
+          if [ -z "$IP" ]; then
+            IP=$(ip -4 addr show | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | head -n1)
+          fi
+
+          echo "$RUNNER_NAME,$(hostname),$IP" > runner_info.txt
+
+      - name: Upload Partial Result
+        uses: actions/upload-artifact@v4
+        with:
+          name: partial-${{ matrix.runner }}
+          path: runner_info.txt
+
+
+  merge-results:
+    needs: runner-info
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+
+      - name: Merge files
+        run: |
+          echo "Runner,Hostname,IP" > final.csv
+          find . -name "runner_info.txt" -exec cat {} >> final.csv \;
+
+          cat final.csv
+
+      - name: Upload Final CSV
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-runner-info
+          path: final.csv
