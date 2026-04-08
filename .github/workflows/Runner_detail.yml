@@ -1,4 +1,4 @@
-name: Get All Runner Details
+name: Get Runner Details (All Groups)
 
 on:
   workflow_dispatch:
@@ -8,48 +8,36 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner:
-          - evo_runner_10_7
-          - evo_runner_10_8
-          - evo_runner_10_9
-          - evo_runner_10_10
-          - evo_runner_10_13
-          - evo_runner_10_14
-          - evo_runner_10_15
-          - evo_runner_10_16
-          - evo_runner_10_17
-          - evo_runner_10_19
-          - evo_runner_10_20
-          - evo_runner_10_21
-          - evo_runner_10_22
-          - evo_runner_50_1
-          - evo_runner_50_2
-          - evo_runner_50_3
-          - evo_runner_55_1
-          - evo_runner_60_1
-          - evo-cirunner-150gb_1
-          - evo_runner_debug
+        label:
+          - cicd_daily
+          - debug
+          - evo-cirunner-150gb
+          - L1-runner-01
 
     runs-on:
       - self-hosted
-      - ${{ matrix.runner }}
+      - ${{ matrix.label }}
 
     steps:
-      - name: Collect Details
+      - name: Collect Runner Details
         run: |
+          echo "=============================="
+          echo "Label       : ${{ matrix.label }}"
+          echo "Runner Name : $RUNNER_NAME"
+          echo "Hostname    : $(hostname)"
+
           IP=$(hostname -I 2>/dev/null | awk '{print $1}')
           if [ -z "$IP" ]; then
             IP=$(ip -4 addr show | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | head -n1)
           fi
 
-          echo "Runner Name: $RUNNER_NAME"
-          echo "Hostname: $(hostname)"
-          echo "IP Address: $IP"
+          echo "IP Address  : $IP"
+          echo "=============================="
 
-          echo "$RUNNER_NAME,$(hostname),$IP" > runner_info.csv
+          echo "${{ matrix.label }},$RUNNER_NAME,$(hostname),$IP" > runner_info.csv
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: runner-info-${{ matrix.runner }}
+          name: runner-info-${{ matrix.label }}
           path: runner_info.csv
