@@ -17,9 +17,9 @@ jobs:
         run: |
           echo "PR_TITLE: ${{ inputs.pr_title }}"
           # Define the regex pattern to match [STBSW-123] or [CR-123]
-          JIRA_PATTERN="\\[(STBSW|CR|IPDTH|EVOFOUTATASKY)-[0-9]+\\]|test:|feat:|workflow:|agent:|codeQL:|l1:|l2:|l3:|story:"
+          JIRA_PATTERN="\\[(STBSW|CR|IPDTH|EVOFOUTATASKY)-[0-9]+\\]|test:|feat:|fix:|workflow:|agent:|codeQL:|docs:|chore:|l1:|l2:|l3:|story:"
           # Check the PR title for the JIRA ID pattern
           if ! echo "${{ inputs.pr_title }}" | grep -qE "$JIRA_PATTERN"; then
-            echo "JIRA ID is missing or incorrect. It must be in the format [STBSW-123] or [CR-123] or [EVOFOUTATASKY-123] or [IPDTH-123] or a conventional commit type (e.g., 'feat:', 'test:', 'workflow:', 'agent:', 'codeQL:', 'l1:', 'l2:', 'l3:', 'story:')."
+            echo "JIRA ID is missing or incorrect. It must be in the format [STBSW-123] or [CR-123] or [EVOFOUTATASKY-123] or [IPDTH-123] or a conventional commit type (e.g., 'feat:', 'fix:', 'test:', 'workflow:', 'agent:', 'codeQL:', 'docs:', 'chore:', 'l1:', 'l2:', 'l3:', 'story:')."
             exit 1
           fi

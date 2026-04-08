@@ -196,11 +196,15 @@ jobs:
 
   check_runner_cost:
     name: Check Runner Cost
+    needs: [detect_changes]
+    if: needs.detect_changes.outputs.run_mode != 'skeleton'
     uses: ./.github/workflows/check_runner_cost.yml
     secrets: inherit
 
   check_storage_cost:
     name: Check Storage Cost
+    needs: [detect_changes]
+    if: needs.detect_changes.outputs.run_mode != 'skeleton'
     uses: ./.github/workflows/check_storage_cost.yml
     secrets: inherit
 
