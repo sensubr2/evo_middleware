@@ -13,6 +13,10 @@ jobs:
           - debug
           - evo-cirunner-150gb
           - L1-runner-01
+          - CICD
+          - soak_debug
+          - CICD_HW
+
 
     runs-on:
       - self-hosted
