@@ -49,17 +49,14 @@ jobs:
           GITHUB_CHECK_NAME: L4_EvoC_Sandbox_Jenkins
         run: python .github/scripts/trigger_jenkins.py
 
-  sandbox_selenium_tests:
-    name: Sandbox_Selenuim_Tests_job
+  sandbox_selenium_astro:
+    name: Sandbox_Selenium_Astro
     runs-on: EngIT
     needs: sandbox
     if: needs.sandbox.result == 'success'
     permissions:
       contents: read
       statuses: write
-    strategy:
-      matrix:
-        stb_profile: [Astro, Bein]
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -74,7 +71,7 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip python-jenkins requests
       
-      - name: Trigger EvoC Sandbox Selenium Jenkins Job
+      - name: Trigger EvoC Sandbox Selenium Jenkins Job - Astro
         env:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
@@ -84,15 +81,52 @@ jobs:
           REPO_FULL_NAME: ${{ github.repository }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ inputs.pr_number }}
-          GITHUB_CHECK_NAME: L4_EvoC_Sandbox_Selenium_Jenkins
+          GITHUB_CHECK_NAME: L4_EvoC_Sandbox_Selenium_Jenkins_Astro
           GITHUB_SANDBOX_BUILD_NUMBER: ${{ needs.sandbox.outputs.build_number }}
-          STB_PROFILE: ${{ matrix.stb_profile }}
+          STB_PROFILE: Astro
+        run: python .github/scripts/trigger_jenkins_selenium.py
+
+  sandbox_selenium_bein:
+    name: Sandbox_Selenium_Bein
+    runs-on: EngIT
+    needs: [sandbox, sandbox_selenium_astro]
+    if: needs.sandbox_selenium_astro.result == 'success'
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha }}
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip python-jenkins requests
+      
+      - name: Trigger EvoC Sandbox Selenium Jenkins Job - Bein
+        env:
+          JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
+          JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
+          JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
+          JENKINS_JOB_NAME: IVP_Github_Extract_Selenium_ODCI_Data
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GITHUB_CHECK_NAME: L4_EvoC_Sandbox_Selenium_Jenkins_Bein
+          GITHUB_SANDBOX_BUILD_NUMBER: ${{ needs.sandbox.outputs.build_number }}
+          STB_PROFILE: Bein
         run: python .github/scripts/trigger_jenkins_selenium.py
 
   consolidate_l4_reports:
     name: Consolidate L4 Reports
     runs-on: EngIT
-    needs: sandbox_selenium_tests
+    needs: [sandbox, sandbox_selenium_astro, sandbox_selenium_bein]
     if: always()
     permissions:
       contents: read
@@ -107,15 +141,33 @@ jobs:
         run: |
           mkdir -p /tmp/summary
           
-          # Determine overall build status based on previous job status
-          if [ "${{ needs.sandbox_selenium_tests.result }}" = "success" ]; then
-            build_status="✅ Passed"
-            passed=1
-            failed=0
+          # Determine status for each profile
+          astro_result="${{ needs.sandbox_selenium_astro.result }}"
+          bein_result="${{ needs.sandbox_selenium_bein.result }}"
+          
+          total=2
+          passed=0
+          failed=0
+          
+          if [ "$astro_result" = "success" ]; then
+            passed=$((passed + 1))
           else
+            failed=$((failed + 1))
+          fi
+          
+          if [ "$bein_result" = "success" ]; then
+            passed=$((passed + 1))
+          else
+            failed=$((failed + 1))
+          fi
+          
+          # Overall status
+          if [ $passed -eq 2 ]; then
+            build_status="✅ Passed"
+          elif [ $failed -eq 2 ]; then
             build_status="❌ Failed"
-            passed=0
-            failed=1
+          else
+            build_status="⚠️ Partial"
           fi
           
           # Create CSV in format expected by consolidate_l4_reports.py
@@ -123,7 +175,7 @@ jobs:
           Project,Target Type,Target Name,Build,Total,Passed,Failed
           CSV_HEADER
           
-          echo "EvoC,Selenium,Astro_Bein,$build_status,1,$passed,$failed" >> /tmp/summary/l4_evoc_selenium.csv
+          echo "EvoC,Selenium,Astro_Bein,$build_status,$total,$passed,$failed" >> /tmp/summary/l4_evoc_selenium.csv
       
       - name: Upload CSV summary artifact
         uses: actions/upload-artifact@v4
