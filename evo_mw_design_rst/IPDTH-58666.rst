@@ -4,7 +4,7 @@ Add Conviva Notification for Ad Break Events with Struct-Based APIs
 
 :Author: Code Designer Agent
 :Date: 2026-03-24
-:Version: 7.0
+:Version: 8.0
 :Status: Implementation Complete (Restructured)
 :JIRA ID: IPDTH-58666
 
@@ -14,15 +14,16 @@ Index
 =====
 
 1. `Stories <#stories>`_ - Pull requests associated with this EPIC, with authors, dates, and links
-2. `Overview <#overview>`_ - Feature overview and key design decisions at a glance
-3. `Story: IPDTH-58668 — Ad Break Notification APIs <#story-ipdth-58668--ad-break-notification-apis>`_ - Ad Break Notification APIs (Design, Implementation, Threads, Memory)
-4. `Story: IPDTH-58669/IPDTH-58670 — ConvivaLoggingProxy Ad Session Management <#story-ipdth-58669ipdth-58670--convivaloggingproxy-ad-session-management>`_ - ConvivaLoggingProxy Ad Session Management (Design, Implementation, Threads, Memory)
-5. `Story: IPDTH-58669 — Final Conviva Integration with PodStart/PodEnd <#story-ipdth-58669--final-conviva-integration-with-podstartpodend>`_ - Final Conviva Integration with PodStart/PodEnd (Design, Implementation, Threads, Memory)
-6. `Story: IPDTH-58875 — Adbreak v2 Event Stream Parsing and NotifyAdBreakStartEvent API Simplification <#story-ipdth-58875--adbreak-v2-event-stream-parsing-and-notifyadbreakstartevent-api-simplification>`_ - Adbreak v2 Event Stream Parsing and NotifyAdBreakStartEvent API Simplification (Design, Implementation, Threads, Memory)
-7. `L1 Test Coverage Summary <#l1-test-coverage-summary>`_ - Consolidated L1 unit test coverage across all stories
-8. `L3 Integration Test Coverage Summary <#l3-integration-test-coverage-summary>`_ - Consolidated L3 integration test scenarios across all stories
-9. `L4 Validation Use Cases <#l4-validation-use-cases>`_ - Detailed L4 system-level validation test cases with Conviva dashboard screenshot
-10. `Change History <#change-history>`_ - Version history of this design document
+2. `Astro Branch Porting (astro_25_3_6_x) <#astro-branch-porting>`_ - PRs used to port changes to the Astro branch
+3. `Overview <#overview>`_ - Feature overview and key design decisions at a glance
+4. `Story: IPDTH-58668 — Ad Break Notification APIs <#story-ipdth-58668--ad-break-notification-apis>`_ - Ad Break Notification APIs (Design, Implementation, Threads, Memory)
+5. `Story: IPDTH-58669/IPDTH-58670 — ConvivaLoggingProxy Ad Session Management <#story-ipdth-58669ipdth-58670--convivaloggingproxy-ad-session-management>`_ - ConvivaLoggingProxy Ad Session Management (Design, Implementation, Threads, Memory)
+6. `Story: IPDTH-58669 — Final Conviva Integration with PodStart/PodEnd <#story-ipdth-58669--final-conviva-integration-with-podstartpodend>`_ - Final Conviva Integration with PodStart/PodEnd (Design, Implementation, Threads, Memory)
+7. `Story: IPDTH-58875 — Adbreak v2 Event Stream Parsing and NotifyAdBreakStartEvent API Simplification <#story-ipdth-58875--adbreak-v2-event-stream-parsing-and-notifyadbreakstartevent-api-simplification>`_ - Adbreak v2 Event Stream Parsing and NotifyAdBreakStartEvent API Simplification (Design, Implementation, Threads, Memory)
+8. `L1 Test Coverage Summary <#l1-test-coverage-summary>`_ - Consolidated L1 unit test coverage across all stories
+9. `L3 Integration Test Coverage Summary <#l3-integration-test-coverage-summary>`_ - Consolidated L3 integration test scenarios across all stories
+10. `L4 Validation Use Cases <#l4-validation-use-cases>`_ - Detailed L4 system-level validation test cases with Conviva dashboard screenshot
+11. `Change History <#change-history>`_ - Version history of this design document
 
 ----
 
@@ -71,6 +72,68 @@ Stories
      - `PR #1602 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1602>`_
      - 2026-03-27
      - `Story: IPDTH-58875 — Adbreak v2 Event Stream Parsing and NotifyAdBreakStartEvent API Simplification <#story-ipdth-58875--adbreak-v2-event-stream-parsing-and-notifyadbreakstartevent-api-simplification>`_
+   * - 6
+     - Astro Branch Porting
+     - sasvatti
+     - `PR #1622 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1622>`_
+     - 2026-04-01
+     - `Astro Branch Porting (astro_25_3_6_x)`_
+
+----
+
+.. _astro-branch-porting:
+
+Astro Branch Porting (astro_25_3_6_x)
+--------------------------------------
+
+The following PRs were used to port the IPDTH-58666 Conviva ad break notification
+changes to the Astro branch ``astro_25_3_6_x``.  Note: porting activity does not
+require additional design changes; the design documented in the story sections above
+remains applicable.
+
+.. list-table:: Astro Branch Porting PRs
+   :header-rows: 1
+   :widths: 10 30 30 15 15
+
+   * - Sr No.
+     - Repository
+     - Link
+     - Date of Merge
+     - Notes
+   * - 1
+     - evo_middleware (GitHub)
+     - `PR #1622 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1622>`_
+     - 2026-04-01
+     - Ports all IPDTH-58666 Conviva ad break changes (IPDTH-58668, IPDTH-58669,
+       IPDTH-58670, IPDTH-58875) to astro_25_3_6_x branch.  Includes
+       ``NotifyAdBreakStartEvent`` / ``NotifyAdBreakEndEvent`` APIs,
+       ``ConvivaLoggingProxy`` ad session management, multi-session heartbeat
+       timer, adbreak v2 XML parsing, and ``FEATURE_ANALYTICS_LOGGER`` makefile
+       support.
+   * - 2
+     - evo_build (GitHub)
+     - `evo_build PR #277 <https://github.com/synamedia-evo-sw/evo_build/pull/277>`_
+     - 2026-04-01
+     - evo_build build configuration porting for astro_25_3_6_x branch.
+   * - 3
+     - evo_build (GitHub)
+     - `evo_build PR #279 <https://github.com/synamedia-evo-sw/evo_build/pull/279>`_
+     - 2026-04-01
+     - evo_build build configuration porting for astro_25_3_6_x branch.
+
+**Porting Notes:**
+
+- The astro branch uses a pointer-based ``NotifyAdBreakStartEvent`` API
+  (``const PLAYER_AD_EVENT_INFO *adEventInfo, const PLAYER_CONTENT_EVENT_INFO *contentInfo``)
+  rather than the value-based API introduced in the main branch (PR #1602).  This
+  preserves source compatibility with the existing astro branch call sites.
+- The ``FEATURE_ANALYTICS_LOGGER`` preprocessor guard added in
+  ``xtv/xpvr/src/engine/src/makefile`` enables the Conviva analytics headers
+  (``event_logger.h`` and related includes) on astro targets.
+- All other functional behaviour — ``Conviva.PodStart`` / ``Conviva.PodEnd``
+  events, ``ccl_ad_session_create`` lifecycle, multi-session ``QMap``-based
+  heartbeat timer, and adbreak v2 XML attribute extraction — is identical to
+  the main branch implementation.
 
 ----
 
@@ -1389,10 +1452,19 @@ Change History
   Coverage Summary: renamed test suite to
   ``Cmaf_logging_client_media_event_loggerTest``, expanded count to 10 tests,
   updated all test names, added IPDTH-58670 row.
+- **Version 8.0** (2026-04-10): **Astro branch porting documentation
+  (astro_25_3_6_x)** — Added ``Astro Branch Porting (astro_25_3_6_x)`` section
+  documenting the porting of all IPDTH-58666 Conviva ad break changes to the
+  ``astro_25_3_6_x`` branch via evo_middleware PR #1622 and evo_build PRs #277
+  and #279.  Key porting notes: pointer-based ``NotifyAdBreakStartEvent`` API
+  preserved for astro branch call-site compatibility; ``FEATURE_ANALYTICS_LOGGER``
+  makefile guard added for astro targets; all functional behaviour identical to
+  main branch.  Updated Index to add new section (item 2).  Updated Stories
+  table with row 6 (Astro Branch Porting PR #1622).
 
 **Approval:**
 
 - Design Author: Code Designer Agent
 - Reviewed by: [Pending Review]
 - Approved by: [Pending Approval]
-- Implementation Status: **Complete (PR #1602)**
+- Implementation Status: **Complete (PR #1602 main; PR #1622 astro_25_3_6_x)**
