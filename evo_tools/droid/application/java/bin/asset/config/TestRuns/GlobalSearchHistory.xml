@@ -1,0 +1,6 @@
+<!-- GlobalSearchHistory.xml: Test run configuration for Global Search History test cases -->
+<project name="EPG Engine">  
+       <suite name="GlobalSearchHistory" desc="Test cases for Global Search history operations" enable="true">
+                <testcase name="S24_T01_BasicSearchHistoryTest" enable="true" desc="Basic search history" />
+       </suite>
+</project>

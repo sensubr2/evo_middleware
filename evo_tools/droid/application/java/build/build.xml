@@ -346,6 +346,7 @@
       <include name="**/testcases/PinManager/**" if="HARDWARE_TARGETS"/>
 
       <include name="**/testcases/GlobalSearch/**" if="FEATURE_GSA_ON" />
+      <include name="**/testcases/GlobalSearchHistory/**" if="FEATURE_GSA_ON" />	  
 
     </javac>
 

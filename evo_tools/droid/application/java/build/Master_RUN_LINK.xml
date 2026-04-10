@@ -56,6 +56,8 @@
   
   <link name="config/TestRuns/GlobalSearch.xml" desc="Global Search test cases" enable="true" run="All" if="FEATURE_GSA_ON"/>
   
+  <link name="config/TestRuns/GlobalSearchHistory.xml" desc="Global Search history test cases" enable="true" run="All" if="FEATURE_GSA_ON"/>
+  
 </project>
 
 

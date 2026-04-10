@@ -40,6 +40,7 @@
         <ul>
           <li><a href="#tc-001">4.1 TC-001: S23_T01_BasicSearchTest</a></li>
           <li><a href="#tc-002">4.2 TC-002: S23_T02_BroadcastSourceTest</a></li>
+          <li><a href="#tc-003">4.3 TC-003: S23_T03_SearchRecordedContents</a></li>
         </ul>
       </li>
       <li><a href="#references">5. References</a></li>
@@ -79,8 +80,8 @@
       <tbody>
         <tr>
           <td>Test Components</td>
-          <td>2 Components</td>
-          <td>Basic search and broadcast source search</td>
+          <td>3 Components</td>
+          <td>Basic search, broadcast source search, and recorded content search</td>
         </tr>
         <tr>
           <td>GSA Feature Flag</td>
@@ -90,7 +91,7 @@
         <tr>
           <td>Configuration File</td>
           <td>droid.cfg</td>
-          <td>Sections: GLOBAL_SEARCH_BASIC, GLOBAL_SEARCH_BROADCAST</td>
+          <td>Sections: GLOBAL_SEARCH_BASIC, GLOBAL_SEARCH_BROADCAST, GLOBAL_SEARCH_RECORDED_CONTENTS</td>
         </tr>
         <tr>
           <td>Config Parameters</td>
@@ -106,6 +107,11 @@
           <td>Retrieval Buffer (T02)</td>
           <td>10 000 ms</td>
           <td>SEARCH_RETRIEVAL_BUFFER_STALL_TIME constant added to timeout in TC-002</td>
+        </tr>
+        <tr>
+          <td>Config Parameters (T03)</td>
+          <td>SEARCH_STRING, SEARCH_TIMEOUT, MAX_RESULTS, PAGE_SIZE</td>
+          <td>Parameters from GLOBAL_SEARCH_RECORDED_CONTENTS section for TC-003</td>
         </tr>
       </tbody>
     </table>
@@ -130,6 +136,11 @@
         <td><a href="#tc-002">TC-002: S23_T02_BroadcastSourceTest</a></td>
         <td>S23_T02_BroadcastSourceTest.java</td>
         <td>Broadcast-source-only search with page retrieval and source validation.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-003">TC-003: S23_T03_SearchRecordedContents</a></td>
+        <td>S23_T03_SearchRecordedContents.java</td>
+        <td>Recorded planner search — validates results contain events with Recorded, Failed, or Partially Recorded status.</td>
       </tr>
     </tbody>
   </table>
@@ -441,6 +452,181 @@
     </div>
   </div>
 
+  <!-- TC-003 -->
+  <div class="test-case" id="tc-003">
+    <h3>4.3 TC-003: S23_T03_SearchRecordedContents</h3>
+
+    <h4>Scope</h4>
+    <p>Validate that Global Search returns results for recorded planner content. The test configures a <code>GlobalSearchFilter</code> with parameters for recorded content (all string fields, English language, descending title sort), starts a search immediately, retrieves the first page of results, and validates that at least one <code>SearchResultItem</code> carries a recording status of Recorded (1), Failed (2), or Partially Recorded (3). <code>GlobalSearchFilter</code> creation uses up to 3 retry attempts to guard against transient GSA context delays.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Read <code>SEARCH_STRING</code>, <code>SEARCH_TIMEOUT</code>, <code>MAX_RESULTS</code>, <code>PAGE_SIZE</code> from <code>droid.cfg</code> section <code>GLOBAL_SEARCH_RECORDED_CONTENTS</code></li>
+      <li>Validate search string is not null or empty</li>
+      <li>Obtain <code>GlobalSearchManager</code> instance; wait 2 s for GSA context</li>
+      <li>Create <code>GlobalSearchFilter</code> with up to 3 retry attempts (1 s between attempts)</li>
+      <li>Configure filter: max results, all-string-fields, English, descending-title sort, time limit, search string</li>
+      <li>Obtain <code>GlobalSearchProvider</code> and start search immediately in <code>init()</code></li>
+      <li>Block <code>init()</code> for <code>searchTimeout</code> ms; release via <code>stall(0)</code> in callbacks</li>
+      <li>On <code>IN_PROGRESS</code> or <code>COMPLETED</code>: retrieve first page if not already initiated</li>
+      <li>Validate results for recording status: Recorded (1), Failed (2), or Partially Recorded (3)</li>
+      <li>PASS if at least one result has a valid recording status; FAIL otherwise</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <p><strong>init():</strong></p>
+    <ol>
+      <li>Open <code>droid.cfg</code> and read <code>GLOBAL_SEARCH_RECORDED_CONTENTS</code> section: <code>SEARCH_STRING</code>, <code>SEARCH_TIMEOUT</code>, <code>MAX_RESULTS</code>, <code>PAGE_SIZE</code></li>
+      <li>Return <code>false</code> if <code>droid.cfg</code> cannot be opened</li>
+      <li>Obtain <code>GlobalSearchManager</code> instance; wait 2 000 ms for GSA context</li>
+      <li>Create <code>GlobalSearchFilter</code> with retry loop (up to 3 attempts, 1 s apart); return <code>false</code> if all attempts fail</li>
+      <li>Set <code>maxResults</code>, <code>SEARCH_FIELD_ALL_STRING_FIELDS</code>, <code>SEARCH_LANGUAGE_ENGLISH</code>, <code>searchTimeout</code> time limit on filter</li>
+      <li>Validate <code>searchString</code> is non-null and non-empty; return <code>false</code> if invalid</li>
+      <li>Call <code>gsFilter.setSearchString(searchString)</code>; return <code>false</code> on <code>IllegalArgumentException</code></li>
+      <li>Create <code>SortCriteria</code> with <code>SEARCH_SORT_ORDER_DESCENDING</code> and <code>SEARCH_SORT_TYPE_TITLE</code></li>
+      <li>Obtain <code>GlobalSearchProvider</code> via <code>gsManager.getGlobalSearchProvider(gsFilter, sortCriteria, this)</code>; return <code>false</code> if null</li>
+      <li>Call <code>gsProvider.startSearch()</code>; return <code>false</code> on <code>GlobalSearchException</code></li>
+      <li>Block with <code>stall(searchTimeout)</code>; callbacks call <code>stall(0)</code> to release</li>
+    </ol>
+    <p><strong>onGlobalSearchStart() callback:</strong></p>
+    <ol start="12">
+      <li>On <code>SearchStatus.IN_PROGRESS</code> or <code>SearchStatus.COMPLETED</code>: call <code>retrieveFirstPage(globalSearchProvider)</code> if <code>!retrievalInitiated</code></li>
+    </ol>
+    <p><strong>retrieveFirstPage():</strong></p>
+    <ol start="13">
+      <li>Call <code>provider.getResultCount()</code></li>
+      <li>If <code>&gt; 0</code>: create <code>RetrievalConfig(FIRST_PAGE, pageSize)</code>, call <code>provider.retrievePage(retrievalConfig)</code>; set <code>retrievalInitiated = true</code>; stall for <code>SEARCH_PAGE_RETRIEVE_STALL_TIME</code></li>
+      <li>If <code>== 0</code>: log and call <code>stall(0)</code> (release init stall; no results yet)</li>
+      <li>On <code>GlobalSearchException</code>: log and call <code>stall(0)</code></li>
+    </ol>
+    <p><strong>onGlobalSearchRetrieval() callback:</strong></p>
+    <ol start="17">
+      <li>Call <code>globalSearchProvider.getSearchResultList()</code></li>
+      <li>If list is non-null and <code>size() &gt; 0</code>: iterate each <code>SearchResultItem</code>, call <code>getRecordingStatus(resultItem)</code>; set <code>testPassed = true</code> if status is 1, 2, or 3; set <code>resultsValidated = true</code></li>
+      <li>If list is null or empty: set <code>resultsValidated = true</code>, <code>testPassed = false</code></li>
+      <li>Call <code>stall(0)</code> to release init stall</li>
+    </ol>
+    <p><strong>execute():</strong></p>
+    <ol start="21">
+      <li>Log recording status summary (<code>recordedCount</code>, <code>failedCount</code>, <code>partiallyRecordedCount</code>, <code>totalValidResults</code>)</li>
+      <li>If <code>resultsValidated &amp;&amp; testPassed</code>: call <code>setResult(PASS)</code></li>
+      <li>Else: call <code>setResult(FAIL)</code></li>
+      <li>Call <code>gsProvider.dispose()</code>; stall for <code>SEARCH_CLEANUP_STALL_TIME</code></li>
+    </ol>
+    <p><strong>unInit():</strong></p>
+    <ol start="25">
+      <li>Null all references (<code>gsFilter</code>, <code>sortCriteria</code>, <code>gsProvider</code>, <code>gsManager</code>, <code>gsResultList</code>)</li>
+      <li>Reset counters (<code>recordedCount</code>, <code>failedCount</code>, <code>partiallyRecordedCount</code>, <code>totalValidResults</code>)</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li><code>droid.cfg</code> <code>GLOBAL_SEARCH_RECORDED_CONTENTS</code> section read successfully</li>
+        <li><code>SEARCH_STRING</code> is not null or empty</li>
+        <li><code>GlobalSearchFilter</code> created (within 3 attempts) and all parameters set without exception</li>
+        <li><code>GlobalSearchProvider</code> obtained (non-null)</li>
+        <li><code>startSearch()</code> completes without <code>GlobalSearchException</code></li>
+        <li><code>onGlobalSearchStart()</code> received with <code>IN_PROGRESS</code> or <code>COMPLETED</code></li>
+        <li>Page retrieval initiated and <code>onGlobalSearchRetrieval()</code> received</li>
+        <li>Result list is non-empty</li>
+        <li>At least one <code>SearchResultItem</code> has recording status Recorded (1), Failed (2), or Partially Recorded (3)</li>
+        <li><code>resultsValidated == true &amp;&amp; testPassed == true</code></li>
+        <li>Test result set to PASS</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li><code>droid.cfg</code> cannot be opened or <code>GLOBAL_SEARCH_RECORDED_CONTENTS</code> section is missing</li>
+        <li><code>SEARCH_STRING</code> is null or empty</li>
+        <li><code>GlobalSearchFilter</code> creation fails after 3 attempts</li>
+        <li><code>GlobalSearchProvider</code> is null</li>
+        <li><code>startSearch()</code> throws <code>GlobalSearchException</code></li>
+        <li>No <code>onGlobalSearchRetrieval()</code> callback received before stall expires (<code>resultsValidated == false</code>)</li>
+        <li>Search result list is null or empty (no recorded content found)</li>
+        <li>No results carry a valid recording status (none of 1 / 2 / 3)</li>
+        <li>Test result set to FAIL</li>
+      </ul>
+    </div>
+
+    <h4>Technical Details</h4>
+    <div class="technical">
+      <p><strong>APIs Used:</strong></p>
+      <ul>
+        <li><code>GlobalSearchManager.getInstance()</code></li>
+        <li><code>GlobalSearchFilter.getGlobalSearchFilter()</code></li>
+        <li><code>GlobalSearchFilter.setMaxResults()</code></li>
+        <li><code>GlobalSearchFilter.setSearchField()</code></li>
+        <li><code>GlobalSearchFilter.setSearchLanguage()</code></li>
+        <li><code>GlobalSearchFilter.setTimeLimit()</code></li>
+        <li><code>GlobalSearchFilter.setSearchString()</code></li>
+        <li><code>SortCriteria.setOrder()</code> / <code>SortCriteria.setType()</code></li>
+        <li><code>GlobalSearchManager.getGlobalSearchProvider()</code></li>
+        <li><code>GlobalSearchProvider.startSearch()</code></li>
+        <li><code>GlobalSearchProvider.getResultCount()</code></li>
+        <li><code>GlobalSearchProvider.retrievePage(RetrievalConfig)</code></li>
+        <li><code>GlobalSearchProvider.getSearchResultList()</code></li>
+        <li><code>GlobalSearchProvider.dispose()</code></li>
+        <li><code>SearchResultItem.getContent()</code></li>
+        <li><code>GlobalSearchHelper.printGlobalSearchResult()</code></li>
+        <li><code>GlobalSearchHelper.printGlobalSearchErrorStatus()</code></li>
+      </ul>
+
+      <p><strong>Constants (GlobalSearchConstants):</strong></p>
+      <ul>
+        <li><code>SEARCH_FIELD_ALL_STRING_FIELDS</code> — all string fields search scope</li>
+        <li><code>SEARCH_LANGUAGE_ENGLISH</code> — English language code</li>
+        <li><code>SEARCH_SORT_ORDER_DESCENDING</code> — descending sort order</li>
+        <li><code>SEARCH_SORT_TYPE_TITLE</code> — title-based sort</li>
+        <li><code>SEARCH_PAGE_RETRIEVE_STALL_TIME</code> = 5 000 ms — stall after page retrieval</li>
+        <li><code>SEARCH_CLEANUP_STALL_TIME</code> = 2 000 ms — stall for dispose</li>
+      </ul>
+
+      <p><strong>Recording Status Constants (S23_T03_SearchRecordedContents):</strong></p>
+      <ul>
+        <li><code>RECORDING_STATUS_RECORDED</code> = 1 — successfully recorded</li>
+        <li><code>RECORDING_STATUS_FAILED</code> = 2 — recording failed</li>
+        <li><code>RECORDING_STATUS_PARTIALLY_RECORDED</code> = 3 — partially recorded</li>
+      </ul>
+
+      <p><strong>Timeouts:</strong></p>
+      <ul>
+        <li>GSA context wait: 2 000 ms (<code>stall(2000)</code> in <code>init()</code>)</li>
+        <li>Search wait: <code>searchTimeout</code> ms (from <code>SEARCH_TIMEOUT</code> config)</li>
+        <li>Dispose stall: <code>SEARCH_CLEANUP_STALL_TIME</code> = 2 000 ms</li>
+      </ul>
+    </div>
+
+    <h4>Dependencies</h4>
+    <div class="note">
+      <p><strong>Required Features:</strong></p>
+      <ul>
+        <li><code>FEATURE_GSA</code> — Global Search API must be enabled in build</li>
+      </ul>
+      <p><strong>droid.cfg Section:</strong></p>
+      <ul>
+        <li><code>[GLOBAL_SEARCH_RECORDED_CONTENTS]</code> with <code>SEARCH_STRING</code>, <code>SEARCH_TIMEOUT</code>, <code>MAX_RESULTS</code>, <code>PAGE_SIZE</code></li>
+      </ul>
+      <p><strong>Required API Groups:</strong></p>
+      <ul>
+        <li><code>GlobalSearch*</code> classes from <code>com.nds.epg.globalsearch</code></li>
+        <li><code>GlobalSearchHelper</code> and <code>GlobalSearchConstants</code> from <code>GlobalSearch</code> package</li>
+      </ul>
+    </div>
+
+    <h4>Known Limitations</h4>
+    <div class="technical">
+      <ul>
+        <li><code>getRecordingStatus()</code> is a placeholder implementation that always returns <code>RECORDING_STATUS_RECORDED</code> (1); actual recording status extraction from <code>SearchResultItem</code> content is not yet implemented</li>
+        <li>The test always passes if any results are returned (because all items return status 1); distinguishing Recorded / Failed / Partially Recorded requires a real implementation</li>
+        <li>Only the first page of results is retrieved and validated</li>
+        <li>DVRLite targets do not support recordings and will have no recorded content, causing the test to fail on those target types</li>
+      </ul>
+    </div>
+  </div>
+
   <h2 id="references">5. References</h2>
 
   <div class="test-case">
@@ -477,6 +663,11 @@
           <td>Broadcast source search test case</td>
         </tr>
         <tr>
+          <td>S23_T03_SearchRecordedContents.java</td>
+          <td>com/nds/droid/app/testcases/GlobalSearch/</td>
+          <td>Recorded content search test case</td>
+        </tr>
+        <tr>
           <td>GlobalSearchHelper.java</td>
           <td>com/nds/droid/app/testcases/GlobalSearch/</td>
           <td>Shared helper utilities</td>
@@ -505,6 +696,12 @@
           <td>2026-04-01</td>
           <td>amathapati-syn</td>
           <td>Initial version – S23_T01 and S23_T02 test cases</td>
+        </tr>
+        <tr>
+          <td>1.1</td>
+          <td>2026-04-06</td>
+          <td>amathapati-syn</td>
+          <td>Added S23_T03 Search Recorded Contents test case</td>
         </tr>
       </tbody>
     </table>

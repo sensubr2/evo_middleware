@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Search History Test Cases</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; background: #f9f9f9; padding: 20px; }
+    .container { max-width: 1200px; margin: auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1, h2, h3 { color: #2c3e50; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    table, th, td { border: 1px solid #ccc; }
+    th, td { padding: 10px; text-align: left; }
+    th { background: #f0f0f0; }
+    .toc { background: #f8f9fa; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 5px; }
+    .toc ul { list-style: none; padding-left: 0; }
+    .toc a { color: #007bff; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .test-case { margin: 30px 0; padding: 20px; border-left: 4px solid #3498db; background: #fafafa; border-radius: 4px; }
+    .criteria-pass { background: #d4edda; padding: 10px; border-left: 4px solid #28a745; margin: 10px 0; }
+    .criteria-fail { background: #f8d7da; padding: 10px; border-left: 4px solid #dc3545; margin: 10px 0; }
+    .code-block { background: #f4f4f4; border: 1px solid #ddd; padding: 15px; border-radius: 4px; font-family: 'Courier New', monospace; margin: 10px 0; overflow-x: auto; }
+    .note { background: #d1ecf1; border-left: 4px solid #0c5460; padding: 10px; margin: 10px 0; }
+    .technical { background: #fff3cd; border-left: 4px solid #856404; padding: 10px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Global Search History Test Cases</h1>
+
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <ul>
+      <li><a href="#overview">1. Overview</a></li>
+      <li><a href="#suite-setup">2. Test Suite Details</a></li>
+      <li><a href="#suite-structure">3. Test Cases Summary</a></li>
+      <li><a href="#testcases">4. Detailed Test Cases</a>
+        <ul>
+          <li><a href="#tc-001">4.1 TC-001: S24_T01_BasicSearchHistoryTest</a></li>
+        </ul>
+      </li>
+      <li><a href="#references">5. References</a></li>
+    </ul>
+  </div>
+
+  <h2 id="overview">1. Overview</h2>
+  <p>This document describes the Global Search History (GSA History) module test cases with structured details for scope, use cases, steps, and criteria. The test suite validates the GlobalSearch History API by retrieving the search history list from <code>GlobalSearchManager</code> and verifying that it is empty on the first-time launch of the search screen.</p>
+
+  <h2 id="suite-setup">2. Test Suite Details</h2>
+  <div class="test-case">
+    <table style="width: auto; max-width: 400px; font-weight: bold;">
+      <tbody>
+        <tr>
+          <td>Suite Title</td>
+          <td>GlobalSearchHistorySuite</td>
+        </tr>
+        <tr>
+          <td>Suite Number</td>
+          <td>24</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Test Suite Overview</h4>
+    <p>Test suite for Global Search History (GSA History) functionality. Validates that the search history list is empty on the first-time launch of the search screen by retrieving <code>SearchHistoryList</code> via <code>GlobalSearchManager.getSearchHistory()</code> and asserting a count of zero.</p>
+
+    <h4>Suite Configuration</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Value</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Test Components</td>
+          <td>1 Component</td>
+          <td>Search history validation on first launch</td>
+        </tr>
+        <tr>
+          <td>GSA Feature Flag</td>
+          <td>FEATURE_GSA</td>
+          <td>Global Search API must be enabled in the build</td>
+        </tr>
+        <tr>
+          <td>Configuration File</td>
+          <td>droid.cfg</td>
+          <td>Section: SEARCH_HISTORY_DATA</td>
+        </tr>
+        <tr>
+          <td>Config Parameters (T01)</td>
+          <td>SEARCH_TIMEOUT, MAX_RESULTS</td>
+          <td>Parameters used to configure the history retrieval test</td>
+        </tr>
+        <tr>
+          <td>GSA Context Wait</td>
+          <td>5 000 ms + up to 10 s retry</td>
+          <td>Initial wait + 10-attempt context verification (1 s apart)</td>
+        </tr>
+        <tr>
+          <td>Cleanup Stall Time</td>
+          <td>CLEANUP_STALL_TIME = 500 ms</td>
+          <td>Stall after TimerManager deregistration</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="suite-structure">3. Test Cases Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case Name</th>
+        <th>File Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="#tc-001">TC-001: S24_T01_BasicSearchHistoryTest</a></td>
+        <td>S24_T01_BasicSearchHistoryTest.java</td>
+        <td>Verify search history is empty on first-time launch of the search screen.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="testcases">4. Detailed Test Cases</h2>
+
+  <!-- TC-001 -->
+  <div class="test-case" id="tc-001">
+    <h3>4.1 TC-001: S24_T01_BasicSearchHistoryTest</h3>
+
+    <h4>Scope</h4>
+    <p>Validate that the Global Search History is empty when the search screen is launched for the first time. The test obtains a <code>GlobalSearchManager</code> instance, waits for the GSA context to initialise (up to 5 s initial wait + 10 retry attempts at 1 s intervals), and then calls <code>gsManager.getSearchHistory()</code> in <code>execute()</code>. The test passes if and only if the returned <code>SearchHistoryList</code> is non-null and its <code>size()</code> equals <code>EMPTY_HISTORY_COUNT</code> (0).</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Read <code>SEARCH_TIMEOUT</code> and <code>MAX_RESULTS</code> from <code>droid.cfg</code> section <code>SEARCH_HISTORY_DATA</code></li>
+      <li>Obtain <code>GlobalSearchManager</code> instance and wait 5 s for GSA context</li>
+      <li>Verify GSA context readiness by calling <code>gsManager.getSearchHistory()</code> — retry up to 10 times (1 s apart) until a non-null list is returned</li>
+      <li>In <code>execute()</code>, retrieve <code>SearchHistoryList</code> synchronously via <code>getSearchHistory()</code></li>
+      <li>Assert <code>SearchHistoryList.size() == 0</code> (PASS on first-time launch)</li>
+      <li>Assert <code>SearchHistoryList != null</code> (FAIL if null — GSA context not ready)</li>
+      <li>Assert history is not unexpectedly populated (FAIL if <code>size() &gt; 0</code>)</li>
+      <li>Handle <code>GlobalSearchException</code> gracefully (FAIL with error code <code>ERROR_HISTORY_RETRIEVAL</code>)</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <p><strong>init():</strong></p>
+    <ol>
+      <li>Open <code>droid.cfg</code> and read <code>SEARCH_HISTORY_DATA</code> section: <code>SEARCH_TIMEOUT</code>, <code>MAX_RESULTS</code></li>
+      <li>Fail with <code>return false</code> if <code>droid.cfg</code> cannot be opened or parameters are missing</li>
+      <li>Obtain <code>GlobalSearchManager</code> instance via <code>GlobalSearchManager.getInstance()</code></li>
+      <li>Return <code>false</code> if <code>GlobalSearchManager</code> is null</li>
+      <li>Wait 5 000 ms (<code>stall(5000)</code>) for GSA context initialisation</li>
+      <li>Call <code>verifyGSAContextInitialized()</code>:
+        <ul>
+          <li>Attempt <code>gsManager.getSearchHistory()</code> up to 10 times (1 s apart)</li>
+          <li>Return <code>true</code> on first non-null <code>SearchHistoryList</code></li>
+          <li>Return <code>false</code> if all 10 attempts fail</li>
+        </ul>
+      </li>
+      <li>Return <code>false</code> from <code>init()</code> if context verification fails</li>
+    </ol>
+    <p><strong>execute():</strong></p>
+    <ol start="8">
+      <li>Call <code>gsManager.getSearchHistory()</code></li>
+      <li>If <code>SearchHistoryList</code> is non-null and <code>size() == 0</code>:
+        <ul>
+          <li>Log PASS with reason "Search history is empty as expected on first time launch"</li>
+          <li>Set <code>testPassed = true</code>, <code>historyVerified = true</code></li>
+          <li>Call <code>setResult(PASS)</code></li>
+        </ul>
+      </li>
+      <li>If <code>SearchHistoryList</code> is non-null but <code>size() &gt; 0</code>:
+        <ul>
+          <li>Log FAIL with count and up to 10 history items via <code>GlobalSearchHistoryHelper.printSearchHistoryItem()</code></li>
+          <li>Set <code>testPassed = false</code>, <code>historyVerified = true</code></li>
+          <li>Call <code>setResult(FAIL)</code></li>
+        </ul>
+      </li>
+      <li>If <code>SearchHistoryList</code> is null:
+        <ul>
+          <li>Log error with code <code>ERROR_HISTORY_NULL</code></li>
+          <li>Call <code>GlobalSearchHistoryHelper.printSearchHistoryErrorStatus(ERROR_HISTORY_NULL)</code></li>
+          <li>Call <code>setResult(FAIL)</code></li>
+        </ul>
+      </li>
+      <li>On <code>GlobalSearchException</code>:
+        <ul>
+          <li>Log error code and message</li>
+          <li>Call <code>GlobalSearchHistoryHelper.printSearchHistoryErrorStatus(ERROR_HISTORY_RETRIEVAL)</code></li>
+          <li>Call <code>setResult(FAIL)</code></li>
+        </ul>
+      </li>
+    </ol>
+    <p><strong>unInit():</strong></p>
+    <ol start="13">
+      <li>Deregister <code>TimerManager</code> listener via <code>timerManager.deRegisterTimerListener(this)</code></li>
+      <li>Null all object references (<code>gsManager</code>, <code>droidConfig</code>)</li>
+      <li>Log cleanup summary (<code>historyVerified</code>, <code>testPassed</code>, <code>historyCount</code>, <code>verificationReason</code>)</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li><code>droid.cfg</code> <code>SEARCH_HISTORY_DATA</code> section read successfully</li>
+        <li><code>GlobalSearchManager</code> obtained (non-null)</li>
+        <li>GSA context verified (at least one successful <code>getSearchHistory()</code> call returns non-null)</li>
+        <li><code>SearchHistoryList</code> retrieved in <code>execute()</code> is non-null</li>
+        <li><code>SearchHistoryList.size() == 0</code> (empty history on first-time launch)</li>
+        <li><code>testPassed == true</code> and <code>historyVerified == true</code></li>
+        <li>Test result set to PASS</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li><code>droid.cfg</code> cannot be opened or <code>SEARCH_HISTORY_DATA</code> section is missing</li>
+        <li><code>GlobalSearchManager.getInstance()</code> returns null</li>
+        <li>All 10 GSA context verification attempts fail (<code>getSearchHistory()</code> always null)</li>
+        <li><code>SearchHistoryList</code> returned from <code>execute()</code> is null (error code <code>ERROR_HISTORY_NULL</code>)</li>
+        <li><code>SearchHistoryList.size() &gt; 0</code> — history not empty (unexpected on first launch; error code <code>ERROR_HISTORY_NOT_EMPTY</code>)</li>
+        <li><code>GlobalSearchException</code> during history retrieval (error code <code>ERROR_HISTORY_RETRIEVAL</code>)</li>
+        <li>Any unexpected exception during <code>init()</code> or <code>execute()</code></li>
+        <li>Test result set to FAIL</li>
+      </ul>
+    </div>
+
+    <h4>Technical Details</h4>
+    <div class="technical">
+      <p><strong>APIs Used:</strong></p>
+      <ul>
+        <li><code>GlobalSearchManager.getInstance()</code></li>
+        <li><code>GlobalSearchManager.getSearchHistory()</code> → returns <code>SearchHistoryList</code></li>
+        <li><code>SearchHistoryList.size()</code></li>
+        <li><code>SearchHistoryList.elementAt(int index)</code></li>
+        <li><code>TimerManager.deRegisterTimerListener(TimerListener)</code></li>
+      </ul>
+
+      <p><strong>Constants (GlobalSearchHistoryConstants):</strong></p>
+      <ul>
+        <li><code>CLEANUP_STALL_TIME</code> = 500 ms — stall after TimerManager deregistration</li>
+        <li><code>HISTORY_RETRIEVE_STALL_TIME</code> = 100 ms — defined but reserved for future polling</li>
+        <li><code>MAX_HISTORY_ITEMS</code> = 50 — maximum history items to consider</li>
+        <li><code>EMPTY_HISTORY_COUNT</code> = 0 — expected count on first-time launch</li>
+        <li><code>ERROR_HISTORY_NULL</code> = 1001 — <code>SearchHistoryList</code> is null</li>
+        <li><code>ERROR_HISTORY_RETRIEVAL</code> = 1002 — failed to retrieve history (exception)</li>
+        <li><code>ERROR_HISTORY_NOT_EMPTY</code> = 1003 — history not empty on first launch</li>
+      </ul>
+
+      <p><strong>Timeouts:</strong></p>
+      <ul>
+        <li>GSA initial wait: 5 000 ms (<code>stall(5000)</code> in <code>init()</code>)</li>
+        <li>Context retry: up to 10 s total (10 attempts × 1 000 ms)</li>
+        <li>History retrieval: synchronous (no additional timeout in <code>execute()</code>)</li>
+      </ul>
+    </div>
+
+    <h4>Dependencies</h4>
+    <div class="note">
+      <p><strong>Required Features:</strong></p>
+      <ul>
+        <li><code>FEATURE_GSA</code> — Global Search API must be enabled in build</li>
+      </ul>
+      <p><strong>droid.cfg Section:</strong></p>
+      <ul>
+        <li><code>[SEARCH_HISTORY_DATA]</code> with <code>SEARCH_TIMEOUT</code>, <code>MAX_RESULTS</code></li>
+      </ul>
+      <p><strong>Required API Groups:</strong></p>
+      <ul>
+        <li><code>GlobalSearchManager</code> and <code>SearchHistoryList</code> from <code>com.nds.epg.globalsearch</code></li>
+        <li><code>TimerManager</code> from <code>com.nds.droid.app.helper</code></li>
+        <li><code>DroidConfig</code> from <code>com.nds.epg.droid</code></li>
+      </ul>
+    </div>
+
+    <h4>Known Limitations</h4>
+    <div class="technical">
+      <ul>
+        <li><code>HISTORY_RETRIEVE_STALL_TIME</code> (100 ms) is defined in constants but not used in the current implementation; reserved for future polling scenarios</li>
+        <li>The test assumes a first-time launch; if a previous search session populated history and the system was not factory-reset, the test will fail (<code>ERROR_HISTORY_NOT_EMPTY</code>)</li>
+        <li>No mechanism to skip the test if the device has not been factory-reset</li>
+        <li>Only up to 10 history items are logged on failure (<code>Math.min(size(), 10)</code>); remaining items are counted but not printed</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="references">5. References</h2>
+
+  <div class="test-case">
+    <h4>Related Documentation</h4>
+    <ul>
+      <li>GlobalSearch Middleware Architecture Document</li>
+      <li>GlobalSearch API Guide</li>
+      <li>droid.cfg Configuration Reference</li>
+    </ul>
+
+    <h4>Code Files</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Location</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>S24_T01_BasicSearchHistoryTest.java</td>
+          <td>com/nds/droid/app/testcases/GlobalSearchHistory/</td>
+          <td>Search history first-launch test case</td>
+        </tr>
+        <tr>
+          <td>GlobalSearchHistoryHelper.java</td>
+          <td>com/nds/droid/app/testcases/GlobalSearchHistory/</td>
+          <td>Shared helper utilities</td>
+        </tr>
+        <tr>
+          <td>GlobalSearchHistoryConstants.java</td>
+          <td>com/nds/droid/app/testcases/GlobalSearchHistory/</td>
+          <td>Shared constants and error codes</td>
+        </tr>
+        <tr>
+          <td>GlobalSearch.xml</td>
+          <td>bin/asset/config/TestRuns/</td>
+          <td>Test run configuration</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Revision History</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Date</th>
+          <th>Author</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1.0</td>
+          <td>2026-04-06</td>
+          <td>amathapati-syn</td>
+          <td>Initial version – S24_T01 Basic Search History test case</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

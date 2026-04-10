@@ -24,11 +24,12 @@ Suite Configuration
 +----------------------------+-----------------------------------+----------------------------------------------------------------------+
 | Suite Number               | 23                                |                                                                      |
 +----------------------------+-----------------------------------+----------------------------------------------------------------------+
-| Test Components            | 2                                 | Basic search and broadcast source search                             |
+| Test Components            | 3                                 | Basic search, broadcast source search, and recorded content search   |
 +----------------------------+-----------------------------------+----------------------------------------------------------------------+
 | GSA Feature Flag           | FEATURE_GSA                       | Global Search API must be enabled                                    |
 +----------------------------+-----------------------------------+----------------------------------------------------------------------+
-| Configuration File         | droid.cfg                         | Sections: GLOBAL_SEARCH_BASIC, GLOBAL_SEARCH_BROADCAST              |
+| Configuration File         | droid.cfg                         | Sections: GLOBAL_SEARCH_BASIC, GLOBAL_SEARCH_BROADCAST,             |
+|                            |                                   | GLOBAL_SEARCH_RECORDED_CONTENTS                                      |
 +----------------------------+-----------------------------------+----------------------------------------------------------------------+
 | Config Parameters          | SEARCH_STRING, SEARCH_SOURCE,     | Per-section parameters used to configure the GlobalSearchFilter      |
 |                            | SEARCH_TIMEOUT, MAX_RESULTS,      |                                                                      |
@@ -37,6 +38,9 @@ Suite Configuration
 | Start Delay (T01)          | 2 minutes (SEARCH_START_DELAY)    | TimerManager delay before starting search in TC-001                  |
 +----------------------------+-----------------------------------+----------------------------------------------------------------------+
 | Retrieval Buffer (T02)     | 10 000 ms                         | SEARCH_RETRIEVAL_BUFFER_STALL_TIME constant used in TC-002           |
++----------------------------+-----------------------------------+----------------------------------------------------------------------+
+| Config Parameters (T03)    | SEARCH_STRING, SEARCH_TIMEOUT,    | Parameters from GLOBAL_SEARCH_RECORDED_CONTENTS section              |
+|                            | MAX_RESULTS, PAGE_SIZE            |                                                                      |
 +----------------------------+-----------------------------------+----------------------------------------------------------------------+
 
 3. Test Cases Summary
@@ -49,6 +53,9 @@ Suite Configuration
 +-------------------------------------------------------------------+-----------------------------------+-----------------------------------------------------------+
 | TC-002: S23_T02_BroadcastSourceTest                               | S23_T02_BroadcastSourceTest.java  | Broadcast-source-only search with page retrieval and      |
 |                                                                   |                                   | source validation.                                        |
++-------------------------------------------------------------------+-----------------------------------+-----------------------------------------------------------+
+| TC-003: S23_T03_SearchRecordedContents                            | S23_T03_SearchRecordedContents.java | Recorded planner search — validates results contain     |
+|                                                                   |                                   | events with Recorded, Failed, or Partially Recorded status|
 +-------------------------------------------------------------------+-----------------------------------+-----------------------------------------------------------+
 
 4. Detailed Test Cases
@@ -352,6 +359,217 @@ Known Limitations
 * A single sort criterion (title, ascending) is always used
 * "No results" is treated as a hard failure; there is no mechanism to skip the test on empty broadcast schedules
 
+4.3 TC-003: S23_T03_SearchRecordedContents
+--------------------------------------------
+
+Scope
+~~~~~
+
+Validate that Global Search returns results for recorded planner content. The test configures a
+``GlobalSearchFilter`` with parameters for recorded content (all string fields, English language,
+descending title sort), starts a search immediately, retrieves the first page of results, and
+validates that at least one ``SearchResultItem`` carries a recording status of Recorded (1),
+Failed (2), or Partially Recorded (3). ``GlobalSearchFilter`` creation uses up to 3 retry attempts
+to guard against transient GSA context delays.
+
+Test Use Cases
+~~~~~~~~~~~~~~
+
+* Read ``SEARCH_STRING``, ``SEARCH_TIMEOUT``, ``MAX_RESULTS``, ``PAGE_SIZE`` from ``droid.cfg``
+  section ``GLOBAL_SEARCH_RECORDED_CONTENTS``
+* Validate search string is not null or empty
+* Obtain ``GlobalSearchManager`` instance; wait 2 s for GSA context
+* Create ``GlobalSearchFilter`` with up to 3 retry attempts (1 s between attempts)
+* Configure filter: max results, all-string-fields, English, descending-title sort, time limit,
+  search string
+* Obtain ``GlobalSearchProvider`` and start search immediately in ``init()``
+* Block ``init()`` for ``searchTimeout`` ms; release via ``stall(0)`` in callbacks
+* On ``IN_PROGRESS`` or ``COMPLETED``: retrieve first page if not already initiated
+* Validate results for recording status: Recorded (1), Failed (2), or Partially Recorded (3)
+* PASS if at least one result has a valid recording status; FAIL otherwise
+
+Test Steps
+~~~~~~~~~~
+
+**init():**
+
+1.  Open ``droid.cfg`` and read ``GLOBAL_SEARCH_RECORDED_CONTENTS`` section:
+    ``SEARCH_STRING``, ``SEARCH_TIMEOUT``, ``MAX_RESULTS``, ``PAGE_SIZE``
+2.  Return ``false`` if ``droid.cfg`` cannot be opened
+3.  Log loaded configuration
+4.  Obtain ``GlobalSearchManager`` instance; wait 2 000 ms for GSA context
+5.  Create ``GlobalSearchFilter`` with retry loop (up to 3 attempts, 1 s apart); return
+    ``false`` if all attempts fail
+6.  Set ``maxResults``, ``SEARCH_FIELD_ALL_STRING_FIELDS``, ``SEARCH_LANGUAGE_ENGLISH``,
+    ``searchTimeout`` time limit on filter
+7.  Validate ``searchString`` is non-null and non-empty; return ``false`` if invalid
+8.  Call ``gsFilter.setSearchString(searchString)``; return ``false`` on
+    ``IllegalArgumentException``
+9.  Create ``SortCriteria`` with ``SEARCH_SORT_ORDER_DESCENDING`` and
+    ``SEARCH_SORT_TYPE_TITLE``
+10. Obtain ``GlobalSearchProvider`` via ``gsManager.getGlobalSearchProvider(gsFilter,
+    sortCriteria, this)``; return ``false`` if null
+11. Call ``gsProvider.startSearch()``; return ``false`` on ``GlobalSearchException``
+12. Block with ``stall(searchTimeout)``; callbacks call ``stall(0)`` to release
+
+**onGlobalSearchStart() callback:**
+
+13. On ``SearchStatus.IN_PROGRESS`` or ``SearchStatus.COMPLETED``:
+    call ``retrieveFirstPage(globalSearchProvider)`` if ``!retrievalInitiated``
+
+**retrieveFirstPage():**
+
+14. Call ``provider.getResultCount()``
+15. If ``> 0``: create ``RetrievalConfig(FIRST_PAGE, pageSize)``, call
+    ``provider.retrievePage(retrievalConfig)``; set ``retrievalInitiated = true``
+16. If ``== 0``: log and call ``stall(0)`` (release init stall; no results yet)
+17. On ``GlobalSearchException``: log and call ``stall(0)``
+
+**onGlobalSearchRetrieval() callback:**
+
+18. Call ``globalSearchProvider.getSearchResultList()``
+19. If list is non-null and ``size() > 0``:
+
+    * Iterate over each ``SearchResultItem``
+    * Call ``getRecordingStatus(resultItem)``
+    * If status == ``RECORDING_STATUS_RECORDED`` (1): increment ``recordedCount``,
+      ``totalValidResults``; set ``testPassed = true``
+    * If status == ``RECORDING_STATUS_FAILED`` (2): increment ``failedCount``,
+      ``totalValidResults``; set ``testPassed = true``
+    * If status == ``RECORDING_STATUS_PARTIALLY_RECORDED`` (3): increment
+      ``partiallyRecordedCount``, ``totalValidResults``; set ``testPassed = true``
+    * Call ``GlobalSearchHelper.printGlobalSearchResult(resultItem)``
+    * Set ``resultsValidated = true``
+
+20. If list is null or empty: set ``resultsValidated = true``, ``testPassed = false``
+21. Call ``stall(0)`` to release init stall
+
+**execute():**
+
+22. Log recording status summary (``recordedCount``, ``failedCount``,
+    ``partiallyRecordedCount``, ``totalValidResults``)
+23. If ``resultsValidated && testPassed``: call ``setResult(PASS)``
+24. Else: call ``setResult(FAIL)``
+25. Call ``gsProvider.dispose()``; stall for ``SEARCH_CLEANUP_STALL_TIME``
+
+**unInit():**
+
+26. Null all references (``gsFilter``, ``sortCriteria``, ``gsProvider``, ``gsManager``,
+    ``gsResultList``)
+27. Reset counters (``recordedCount``, ``failedCount``, ``partiallyRecordedCount``,
+    ``totalValidResults``)
+
+Pass Criteria
+~~~~~~~~~~~~~
+
+.. note::
+
+   * ``droid.cfg`` ``GLOBAL_SEARCH_RECORDED_CONTENTS`` section read successfully
+   * ``SEARCH_STRING`` is not null or empty
+   * ``GlobalSearchFilter`` created (within 3 attempts) and all parameters set without exception
+   * ``GlobalSearchProvider`` obtained (non-null)
+   * ``startSearch()`` completes without ``GlobalSearchException``
+   * ``onGlobalSearchStart()`` received with ``IN_PROGRESS`` or ``COMPLETED``
+   * Page retrieval initiated and ``onGlobalSearchRetrieval()`` received
+   * Result list is non-empty
+   * At least one ``SearchResultItem`` has recording status Recorded (1), Failed (2), or
+     Partially Recorded (3)
+   * ``resultsValidated == true && testPassed == true``
+   * Test result set to PASS
+
+Fail Criteria
+~~~~~~~~~~~~~
+
+.. warning::
+
+   * ``droid.cfg`` cannot be opened or ``GLOBAL_SEARCH_RECORDED_CONTENTS`` section is missing
+   * ``SEARCH_STRING`` is null or empty
+   * ``GlobalSearchFilter`` creation fails after 3 attempts
+   * ``GlobalSearchProvider`` is null
+   * ``startSearch()`` throws ``GlobalSearchException``
+   * No ``onGlobalSearchRetrieval()`` callback received before stall expires
+     (``resultsValidated == false``)
+   * Search result list is null or empty (no recorded content found)
+   * No results carry a valid recording status (none of 1 / 2 / 3)
+   * Test result set to FAIL
+
+Technical Details
+~~~~~~~~~~~~~~~~~
+
+.. note::
+
+   **APIs Used:**
+
+   * ``GlobalSearchManager.getInstance()``
+   * ``GlobalSearchFilter.getGlobalSearchFilter()``
+   * ``GlobalSearchFilter.setMaxResults()``
+   * ``GlobalSearchFilter.setSearchField()``
+   * ``GlobalSearchFilter.setSearchLanguage()``
+   * ``GlobalSearchFilter.setTimeLimit()``
+   * ``GlobalSearchFilter.setSearchString()``
+   * ``SortCriteria.setOrder()`` / ``SortCriteria.setType()``
+   * ``GlobalSearchManager.getGlobalSearchProvider()``
+   * ``GlobalSearchProvider.startSearch()``
+   * ``GlobalSearchProvider.getResultCount()``
+   * ``GlobalSearchProvider.retrievePage(RetrievalConfig)``
+   * ``GlobalSearchProvider.getSearchResultList()``
+   * ``GlobalSearchProvider.dispose()``
+   * ``SearchResultItem.getContent()``
+   * ``GlobalSearchHelper.printGlobalSearchResult()``
+   * ``GlobalSearchHelper.printGlobalSearchErrorStatus()``
+
+   **Constants (GlobalSearchConstants):**
+
+   * ``SEARCH_FIELD_ALL_STRING_FIELDS`` — all string fields search scope
+   * ``SEARCH_LANGUAGE_ENGLISH`` — English language code
+   * ``SEARCH_SORT_ORDER_DESCENDING`` — descending sort order
+   * ``SEARCH_SORT_TYPE_TITLE`` — title-based sort
+   * ``SEARCH_PAGE_RETRIEVE_STALL_TIME`` = 5 000 ms — stall after page retrieval
+   * ``SEARCH_CLEANUP_STALL_TIME`` = 2 000 ms — stall for dispose
+
+   **Recording Status Constants (S23_T03_SearchRecordedContents):**
+
+   * ``RECORDING_STATUS_RECORDED`` = 1 — successfully recorded
+   * ``RECORDING_STATUS_FAILED`` = 2 — recording failed
+   * ``RECORDING_STATUS_PARTIALLY_RECORDED`` = 3 — partially recorded
+
+   **Timeouts:**
+
+   * GSA context wait: 2 000 ms (``stall(2000)`` in ``init()``)
+   * Search wait: ``searchTimeout`` ms (from ``SEARCH_TIMEOUT`` config)
+   * Dispose stall: ``SEARCH_CLEANUP_STALL_TIME`` = 2 000 ms
+
+Dependencies
+~~~~~~~~~~~~
+
+.. note::
+
+   **Required Features:**
+
+   * ``FEATURE_GSA`` — Global Search API must be enabled in build
+
+   **droid.cfg Section:**
+
+   * ``[GLOBAL_SEARCH_RECORDED_CONTENTS]`` with ``SEARCH_STRING``, ``SEARCH_TIMEOUT``,
+     ``MAX_RESULTS``, ``PAGE_SIZE``
+
+   **Required API Groups:**
+
+   * ``GlobalSearch*`` classes from ``com.nds.epg.globalsearch``
+   * ``GlobalSearchHelper`` and ``GlobalSearchConstants`` from ``GlobalSearch`` package
+
+Known Limitations
+~~~~~~~~~~~~~~~~~
+
+* ``getRecordingStatus()`` is a placeholder implementation that always returns
+  ``RECORDING_STATUS_RECORDED`` (1); actual recording status extraction from
+  ``SearchResultItem`` content is not yet implemented
+* The test always passes if any results are returned (because all items return status 1);
+  distinguishing Recorded / Failed / Partially Recorded requires a real implementation
+* Only the first page of results is retrieved and validated
+* DVRLite targets do not support recordings and will have no recorded content,
+  causing the test to fail on those target types
+
 5. References
 =============
 
@@ -374,6 +592,8 @@ Code Files
 +--------------------------------------+-----------------------------------------------------+----------------------------------------------+
 | S23_T02_BroadcastSourceTest.java     | com/nds/droid/app/testcases/GlobalSearch/           | Broadcast source search test case            |
 +--------------------------------------+-----------------------------------------------------+----------------------------------------------+
+| S23_T03_SearchRecordedContents.java  | com/nds/droid/app/testcases/GlobalSearch/           | Recorded content search test case            |
++--------------------------------------+-----------------------------------------------------+----------------------------------------------+
 | GlobalSearchHelper.java              | com/nds/droid/app/testcases/GlobalSearch/           | Shared helper utilities                      |
 +--------------------------------------+-----------------------------------------------------+----------------------------------------------+
 | GlobalSearchConstants.java           | com/nds/droid/app/testcases/GlobalSearch/           | Shared constants                             |
@@ -386,4 +606,6 @@ Revision History
 | Version  | Date       | Author           | Description                                                  |
 +==========+============+==================+==============================================================+
 | 1.0      | 2026-04-01 | amathapati-syn   | Initial version - S23_T01 and S23_T02 test cases            |
++----------+------------+------------------+--------------------------------------------------------------+
+| 1.1      | 2026-04-06 | amathapati-syn   | Added S23_T03 Search Recorded Contents test case             |
 +----------+------------+------------------+--------------------------------------------------------------+
