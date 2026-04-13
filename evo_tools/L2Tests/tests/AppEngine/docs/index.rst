@@ -27,6 +27,8 @@ The following test files are included in this component:
 
    * - Test File
      - Description
+   * - autostandbyTest.cpp
+     - L2 component integration tests for ENGAPIAutoStandbyInit and AUTOSTANDBY_HandleCAEvents (5 test cases). Covers: first-call failure when settings not updated (1 negative), successful init in DISABLED mode (1 positive), already-initialised early-return (1 positive), CE bit unchanged no-op (1 positive), and multiple-call stability (1 positive). AppEngine-internal functions (ReadCEBitValue, PMMSetCEScheduleRebootEnabled, APPBASE_*) run as real compiled code; only Client_AutoStandRebootConfig and CLIENT_getActionDelayDuration are mocked.
    * - AppEngineTest.cpp
      - L2 component integration tests for URCM (Unified Resource Conflict Manager) APIs with comprehensive positive and negative test coverage. Tests include: Module initialization (APPURCM_Init with 3 test cases), conflict checking (ENGAPIURCMCheckConflict with 5 test cases), conflict resolution (ENGAPIURCMResolveConflict with 5 test cases), and callback registration (2 test cases). All tests use real URCM implementation with EXPECT_CALL per-test mock setup and EXPECT_EQ assertions with specific expected values.
 
@@ -53,11 +55,12 @@ The L2 test suite for this component provides comprehensive positive and negativ
 
 **Test Statistics:**
 
-- Total test cases: 15
-- Module initialization tests: 3
-- Conflict checking tests: 5
-- Conflict resolution tests: 5
-- Callback registration tests: 2
+- Total test cases: 20 (15 URCM + 5 autostandby)
+- autostandby tests: 5 (ENGAPIAutoStandbyInit: 3, AUTOSTANDBY_HandleCAEvents: 2)
+- Module initialization tests: 3 (URCM)
+- Conflict checking tests: 5 (URCM)
+- Conflict resolution tests: 5 (URCM)
+- Callback registration tests: 2 (URCM)
 
 **Mock Infrastructure:**
 

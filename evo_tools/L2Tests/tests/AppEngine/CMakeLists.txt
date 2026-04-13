@@ -69,7 +69,9 @@ cmake_minimum_required(VERSION 3.8)
 
     set(TEST_FILES
         global_vars.cpp
-        AppEngineTest.cpp)
+        AppEngineTest.cpp
+        pmmTest.cpp
+        autostandbyTest.cpp)
 
     include(src.mk)
 	

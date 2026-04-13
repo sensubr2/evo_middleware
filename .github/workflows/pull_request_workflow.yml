@@ -385,9 +385,11 @@ jobs:
     needs: [detect_changes]
     uses: ./.github/workflows/L3_tataplay.yml
     # Always run L3_Tataplay so it can pass-through when not applicable (avoids "skipped" required-check failures)
+    # Exception: skip entirely for l2_only — the L3 aggregator handles the pass-through in that case
     if: |
       !github.event.pull_request.draft &&
-      !cancelled()
+      !cancelled() &&
+      needs.detect_changes.outputs.run_mode != 'l2_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -399,9 +401,11 @@ jobs:
     needs: [detect_changes]
     uses: ./.github/workflows/L3_bein.yml
     # Always run L3_Bein so it can pass-through when not applicable (avoids "skipped" required-check failures)
+    # Exception: skip entirely for l2_only — the L3 aggregator handles the pass-through in that case
     if: |
       !github.event.pull_request.draft &&
-      !cancelled()
+      !cancelled() &&
+      needs.detect_changes.outputs.run_mode != 'l2_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}
@@ -413,9 +417,11 @@ jobs:
     needs: [detect_changes]
     uses: ./.github/workflows/L3_airtel.yml
     # Always run L3_Airtel so it can pass-through when not applicable (avoids "skipped" required-check failures)
+    # Exception: skip entirely for l2_only — the L3 aggregator handles the pass-through in that case
     if: |
       !github.event.pull_request.draft &&
-      !cancelled()
+      !cancelled() &&
+      needs.detect_changes.outputs.run_mode != 'l2_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
       commit_sha: ${{ github.event.pull_request.head.sha }}

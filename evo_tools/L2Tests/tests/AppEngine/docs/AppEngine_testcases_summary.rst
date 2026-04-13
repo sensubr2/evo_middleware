@@ -151,3 +151,225 @@ All tests follow L2 best practices with:
   - AppEngineMultiMock (Core_4_0CommonMock + urcmCommonMock)
   - Per-test EXPECT_CALL configuration
   - Specific return value validation with EXPECT_EQ
+
+Test Case Documentation for autostandbyTest.cpp
+-------------------------------------------------
+
+This document provides a detailed summary of the L2 component-level test cases implemented in the ``autostandbyTest.cpp`` file.
+The test cases validate the integration paths within the AppEngine Auto Standby module.
+
+The test cases cover:
+
+- Auto Standby state-machine initialisation (ENGAPIAutoStandbyInit)
+- CA-event handling with CE bit monitoring (AUTOSTANDBY_HandleCAEvents)
+
+Test Suite Overview
+===================
+
+The test suite for ``autostandbyTest.cpp`` verifies the AppEngine Auto Standby component integration paths with positive and negative coverage.
+
+- **ENGAPIAutoStandbyInit Testing (3 tests):** Settings-not-updated failure, first init with disabled mode, and already-initialised early-return
+- **AUTOSTANDBY_HandleCAEvents Testing (2 tests):** CE bit unchanged (no reinit) and multiple-call stability
+- **Component Integration:** API → state-machine → CE-bit handler integration paths with real component code
+- **Multi-Mock Architecture:** AppEngineAutoStandbyMultiMock (combining Core_4_0CommonMock, core_4_0Client_cfgMock, storage_utilCommonMock, cmcf_evolutionMock)
+- **External Mocks Used:** Client_AutoStandRebootConfig (CE reboot config) and CLIENT_getActionDelayDuration (random-delay config)
+- **Internal Code Real:** ENGAPIVideoguardGetCardStatus, PMMSetCEScheduleRebootEnabled, ENGAPIStorageGetAutoStandbyControl, APPBASE_* helpers compiled from src.mk
+
+Test Case Details
+=================
+
+The following table provides a detailed breakdown of the test cases, their objectives, scenarios covered, and expected outcomes.
+
+.. list-table::
+  :widths: 5 45 30 20
+  :header-rows: 1
+
+  * - Sr. No.
+    - Test Case Name
+    - Scenarios Covered
+    - Expected Result
+
+  * - 1
+    - ENGAPIAutoStandbyInit_SettingsNotUpdatedTestNegative
+    - Negative test: f_auto_standby_init_flag=FALSE and settings_updated=FALSE (initial default state). Init cannot proceed without valid settings. CLIENT_getActionDelayDuration called once (always runs). Client_AutoStandRebootConfig NOT called.
+    - Returns ERROR; no state-machine entry
+
+  * - 2
+    - ENGAPIAutoStandbyInit_SettingsUpdatedClientCfgFailsTestPositive
+    - Positive test: ENGAPIAutoStandbyUpdateSettings called first to prime settings_updated=TRUE with AUTO_STANDBY_DISABLED settings. Client_AutoStandRebootConfig returns ERROR (CE bit block skipped). State machine → INIT_STATE → DISABLED_STATE → returns OK. f_auto_standby_init_flag set to TRUE.
+    - Returns OK; state machine enters DISABLED_STATE
+
+  * - 3
+    - ENGAPIAutoStandbyInit_AlreadyInitializedTestPositive
+    - Positive test: f_auto_standby_init_flag=TRUE (set by Test 2). Init takes the early-return branch without entering state machine or calling Client_AutoStandRebootConfig. CLIENT_getActionDelayDuration still called once.
+    - Returns OK immediately; no state-machine re-entry
+
+  * - 4
+    - AUTOSTANDBY_HandleCAEvents_CEBitUnchangedTestPositive
+    - Positive test: f_last_ce_bit_value=0 (default). ReadCEBitValue (internal) returns 0 because card status is 0 (not CA_CARD_READY) in L2 test environment. Guard condition 0 != 0 is FALSE → no reinitialisation. No external mock calls made.
+    - No crash; CE unchanged path taken; f_auto_standby_init_flag unchanged
+
+  * - 5
+    - AUTOSTANDBY_HandleCAEvents_MultipleCallsTestPositive
+    - Positive test: Two consecutive HandleCAEvents calls. Both are no-ops (CE bit always 0 in L2). No reinitialisation in either call. Tests idempotency and robustness of consecutive invocations.
+    - No crash; both calls stable; no reinitialisation
+
+Summary
+=======
+
+Total autostandby Test Cases: **5**
+
+Test Breakdown:
+  - ENGAPIAutoStandbyInit tests: **3** (2 positive, 1 negative)
+  - AUTOSTANDBY_HandleCAEvents tests: **2** (2 positive)
+
+All tests follow L2 best practices with:
+  - TestPositive/TestNegative suffix naming convention
+  - EXPECT_CALL with exact .Times() counts per test
+  - EXPECT_EQ assertions with specific expected values
+  - Test ordering aware of static C module state (f_auto_standby_init_flag, f_last_ce_bit_value)
+
+**Integration Paths Tested:**
+  - ENGAPIAutoStandbyInit → settings-not-updated guard → ERROR
+  - ENGAPIAutoStandbyInit → f_auto_standby_init_flag guard → already-completed path → OK
+  - ENGAPIAutoStandbyInit → settings_updated=TRUE → Client_AutoStandRebootConfig → INIT_STATE → DISABLED_STATE
+  - AUTOSTANDBY_HandleCAEvents → ReadCEBitValue (internal) → CE bit unchanged guard → no-op
+
+**Mock Infrastructure:**
+  - AppEngineAutoStandbyMultiMock (Core_4_0CommonMock + core_4_0Client_cfgMock + storage_utilCommonMock + cmcf_evolutionMock)
+  - Per-test EXPECT_CALL setup with exact Times() counts
+  - AppEngine-internal functions run as real code (not mocked)
+
+**L2 Constraints Documented:**
+  - ReadCEBitValue returns 0 in L2 (card not CA_CARD_READY) → CE bit reinit path not reachable
+  - CLIENT_getActionDelayDuration always returned ERROR to avoid rand()%0 UB in ENGAPISystemGetClientRandomizedDelayDuration
+
+----
+
+Test Case Documentation for pmmTest.cpp
+-----------------------------------------
+
+This document provides a detailed summary of the L2 component-level test cases implemented in the ``pmmTest.cpp`` file.
+The test cases validate the integration paths within the AppEngine PMM (Power Management Module) component.
+
+The test cases cover:
+
+- CE schedule reboot handler registration (ENGAPIPMMRegisterCEScheduleRebootHandler)
+- CE schedule reboot control (ENGAPIPMMControlCEScheduleReboot)
+- PMM initialization integration paths (PMM_Init)
+
+Test Suite Overview
+===================
+
+The test suite for ``pmmTest.cpp`` verifies the AppEngine PMM component integration paths with positive and negative coverage.
+
+- **Handler Registration Testing (3 tests):** Valid callback, NULL callback, re-registration
+- **Reboot Control Testing (3 tests):** No-confirmation-pending branches for all action values
+- **PMM_Init Integration (7 tests):** NORMAL_MODE and STANDBY_MODE paths, client-cfg success/failure, last-tuned-channel NVRAM restore, APISetSTBOperatingMode failure
+- **Component Integration:** API → PMM internal logic → Core API / Storage / Timer integration
+- **Multi-Mock Architecture:** AppEnginePMMMock (Core_4_0CommonMock + core_4_0Client_cfgMock + storage_utilCommonMock + AppEngine_pmmMock)
+
+Test Case Details
+=================
+
+.. list-table::
+  :widths: 5 45 30 20
+  :header-rows: 1
+
+  * - Sr. No.
+    - Test Case Name
+    - Scenarios Covered
+    - Expected Result
+
+  * - 1
+    - RegisterCEScheduleRebootHandler_ValidHandlerTestPositive
+    - Register a valid non-NULL CE schedule reboot callback handler. Verifies no crash and callback is accepted.
+    - No crash; function completes successfully
+
+  * - 2
+    - RegisterCEScheduleRebootHandler_NullHandlerTestPositive
+    - Register a NULL callback to de-register/clear the handler. Verifies no crash on NULL input.
+    - No crash; NULL handler stored
+
+  * - 3
+    - RegisterCEScheduleRebootHandler_ReRegisterTestPositive
+    - Call registration twice; second call overwrites the first callback. Verifies overwrite does not crash.
+    - No crash; second handler replaces first
+
+  * - 4
+    - ControlCEScheduleReboot_NoConfirmationPendingNowTestNegative
+    - Call ENGAPIPMMControlCEScheduleReboot with CE_SCHEDULE_REBOOT_NOW when f_ce_awaiting_confirmation is FALSE (default). No timer or download calls should be made.
+    - Returns ERROR; no external calls
+
+  * - 5
+    - ControlCEScheduleReboot_NoConfirmationPendingPostponeTestNegative
+    - Call with CE_SCHEDULE_REBOOT_POSTPONE when no confirmation is pending. No timer calls expected.
+    - Returns ERROR; no external calls
+
+  * - 6
+    - ControlCEScheduleReboot_NoConfirmationPendingInvalidActionTestNegative
+    - Call with CE_SCHEDULE_REBOOT_INVALID when no confirmation is pending.
+    - Returns ERROR
+
+  * - 7
+    - PMM_Init_NormalModeClientCfgFailsTestPositive
+    - PMM_Init with NORMAL_MODE, Client_AutoStandRebootConfig returns ERROR. AutoStandbyRebootInit skips timer setup. STORAGE_API_GetLastTunedChannel returns ERROR. StartStandbyWaitTimer not called.
+    - Returns OK; TIMEUTIL_SetTimer not called
+
+  * - 8
+    - PMM_Init_GetStartupOperatingModeFailsTestNegative
+    - APIGetStartupOperatingMode returns ERROR, stb_mode stays NORMAL_MODE. APISetSTBOperatingMode returns ERROR propagating to return value.
+    - Returns ERROR (from APISetSTBOperatingMode)
+
+  * - 9
+    - PMM_Init_NormalModeClientCfgOKTimerStartedTestPositive
+    - NORMAL_MODE, Client_AutoStandRebootConfig returns OK with non-zero min_stb_run_time. AutoStandbyRebootInit calls TIMEUTIL_SetTimer once for reboot timer.
+    - Returns OK; TIMEUTIL_SetTimer called once
+
+  * - 10
+    - PMM_Init_StandbyModeClientCfgFailsTestPositive
+    - STANDBY_MODE, Client_AutoStandRebootConfig returns ERROR. StartStandbyWaitTimer called: CLIENT_GetThresholdTimeInStandbyToStartActivity + TIMEUTIL_SetTimer once.
+    - Returns OK; TIMEUTIL_SetTimer called once
+
+  * - 11
+    - PMM_Init_StandbyModeClientCfgOKTestPositive
+    - STANDBY_MODE, Client_AutoStandRebootConfig returns OK. TIMEUTIL_SetTimer called twice: once for AutoStandbyRebootInit reboot timer, once for StartStandbyWaitTimer.
+    - Returns OK; TIMEUTIL_SetTimer called twice
+
+  * - 12
+    - PMM_Init_StandbyModeLastTunedChannelPresentTestPositive
+    - STANDBY_MODE, STORAGE_API_GetLastTunedChannel returns OK with a valid channel. ENGAPIStorageSetLastTunedChannel and STORAGE_API_PutLastTunedChannel are called.
+    - Returns OK; last-tuned channel restored from NVRAM
+
+  * - 13
+    - PMM_Init_SetSTBOperatingModeFailsTestNegative
+    - APIGetStartupOperatingMode succeeds but APISetSTBOperatingMode returns ERROR. The error is propagated as the return value.
+    - Returns ERROR
+
+Summary
+=======
+
+Total PMM Test Cases: **13** (in L2 build; 3 additional tests gated by ``#ifndef L2_TEST_BUILD``)
+
+Test Breakdown:
+  - ENGAPIPMMRegisterCEScheduleRebootHandler tests: **3** (3 positive)
+  - ENGAPIPMMControlCEScheduleReboot tests: **3** (3 negative, accessible path)
+  - PMM_Init tests: **7** (5 positive, 2 negative)
+
+All tests follow L2 best practices with:
+  - TestPositive/TestNegative suffix naming convention
+  - EXPECT_CALL with exact .Times() counts per test
+  - EXPECT_EQ assertions with specific expected values
+  - Multi-mock inheritance for clean API mock dispatch
+
+**Integration Paths Tested:**
+  - ENGAPIPMMRegisterCEScheduleRebootHandler → callback storage
+  - ENGAPIPMMControlCEScheduleReboot → f_ce_awaiting_confirmation state check → ERROR
+  - PMM_Init → APIGetStartupOperatingMode → APISetSTBOperatingMode → AutoStandbyRebootInit → Client_AutoStandRebootConfig → TIMEUTIL_SetTimer
+  - PMM_Init → STANDBY_MODE → StartStandbyWaitTimer → TIMEUTIL_SetTimer
+  - PMM_Init → RestoreLastTuneChannelIfPresent → STORAGE_API_GetLastTunedChannel → ENGAPIStorageSetLastTunedChannel
+
+**Mock Infrastructure:**
+  - AppEnginePMMMock (Core_4_0CommonMock + core_4_0Client_cfgMock + storage_utilCommonMock + AppEngine_pmmMock)
+  - Per-test EXPECT_CALL configuration
+  - NiceMock wrapper suppresses unexpected-call warnings for unrelated internal calls

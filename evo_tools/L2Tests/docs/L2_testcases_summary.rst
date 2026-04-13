@@ -19,8 +19,8 @@ The following table provides a quick overview of all components and their test r
      - % of Pass
      - Status
    * - AppEngine
-     - 15
-     - 15
+     - 33
+     - 33
      - 0
      - 100%
      - 🟢 PASS
@@ -31,8 +31,8 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - **Total**
-     - **52**
-     - **52**
+     - **70**
+     - **70**
      - **0**
      - **100%**
      - **🟢 ALL PASSING**
@@ -55,11 +55,17 @@ This section summarizes the L2 component-level test cases implemented for the Ap
    * - Testcase File Name
      - Test Case Count
      - Test Cases File Summary
+   * - autostandbyTest.cpp
+     - 5
+     - This L2 test suite validates the AppEngine Auto Standby module component integration. Tests cover ENGAPIAutoStandbyInit (3 tests: settings-not-updated failure, first init with AUTO_STANDBY_DISABLED mode when CE reboot config fails, already-initialised early-return) and AUTOSTANDBY_HandleCAEvents (2 tests: CE bit unchanged no-op, multiple consecutive calls). AppEngine-internal functions (ReadCEBitValue, PMMSetCEScheduleRebootEnabled, APPBASE_*) run as real compiled code; Client_AutoStandRebootConfig and CLIENT_getActionDelayDuration are mocked with exact Times() counts.
    * - AppEngineTest.cpp
      - 15
      - This L2 test suite validates the AppEngine URCM (Unified Resource Conflict Manager) component integration with comprehensive positive and negative test cases. Tests cover: 3 module initialization tests (successful init, URCM_Init failure, URCM_RegisterImmConflictListener failure), 5 conflict checking tests (NULL parameter validation, valid parameters, backend failure, memory allocation failure), 5 conflict resolution tests (NULL parameter validation, valid parameters, backend failure, memory allocation failure), and 2 callback registration tests. All tests use EXPECT_CALL mock setup per test and EXPECT_EQ with specific expected values following L2 best practices.
+   * - pmmTest.cpp
+     - 13
+     - This L2 test suite validates the AppEngine PMM (Power Management Module) component integration. Tests cover: 3 handler-registration tests for ENGAPIPMMRegisterCEScheduleRebootHandler (valid callback, NULL callback, re-register), 3 negative tests for ENGAPIPMMControlCEScheduleReboot without a pending confirmation (REBOOT_NOW, POSTPONE, INVALID action), and 7 PMM_Init integration tests (NORMAL_MODE with client-cfg failure, NORMAL_MODE with GetStartupOperatingMode failure, NORMAL_MODE with client-cfg OK triggering standby-reboot timer, STANDBY_MODE with client-cfg failure, STANDBY_MODE with client-cfg OK, STANDBY_MODE with last-tuned channel in NVRAM, SetSTBOperatingMode failure). All tests use EXPECT_CALL with exact .Times() counts and EXPECT_EQ with specific expected values.
 
-**Total AppEngine Component Test Cases: 15**
+**Total AppEngine Component Test Cases: 33**
 
 **Detailed Documentation:**
 

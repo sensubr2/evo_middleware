@@ -388,6 +388,9 @@ jobs:
           
           echo -e "$TABLE_HTML" >> $GITHUB_STEP_SUMMARY
           echo -e "$TABLE_MD" > /tmp/l2_report.md
+          
+          # Export total_failed as step output so the check step can read it
+          echo "total_failed=$total_failed" >> $GITHUB_OUTPUT
 
       - name: Post L2 Test Report to PR
         if: always() && inputs.pr_number != ''
@@ -402,6 +405,18 @@ jobs:
               https://api.github.com/repos/${{ github.repository }}/issues/${{ inputs.pr_number }}/comments \
               -d "{\"body\": ${COMMENT_BODY}}"
           fi
+
+      # Fail the job if any L2 tests failed. This step runs after all artifacts have been
+      # collected so coverage reports and PR comments are always posted even on failure.
+      - name: Fail if L2 tests failed
+        if: always()
+        run: |
+          total_failed="${{ steps.generate-summary.outputs.total_failed }}"
+          if [ "${total_failed:-0}" -gt 0 ]; then
+            echo "::error:: ${total_failed} L2 test(s) failed. See the test summary above for details."
+            exit 1
+          fi
+          echo "✅ All L2 tests passed."
 
       # Upload test results as artifacts
       - name: Upload L2 Test Results as Artifacts

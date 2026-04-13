@@ -186,6 +186,7 @@
         ${MOCK_FILE_OFFSET}/MHC_STATISTICS_ENGINE/
         ${MOCK_FILE_OFFSET}/ciscosafec/
         ${MOCK_FILE_OFFSET}/urcm/
+        ${MOCK_FILE_OFFSET}/AppEngine/
         ${MOCK_FILE_OFFSET}
         ${EMPTY_HEADERS_INC_OFFSET}/AppEngine/
         ${EMPTY_HEADERS_INC_OFFSET}/safec/
