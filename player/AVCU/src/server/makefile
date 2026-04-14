@@ -529,6 +529,7 @@ build_wvcdm:
 	$(MAKE_WVCDM_DIR) cd $(WVCDM_DIR); 
 	@echo ${WVCDM_DIR}
 	@echo ${TARGET}
+	@echo ${CDM_VERSION}
 	cp -vf $(WVCDM_DIR)/lib/$(CDM_VERSION)/$(TARGET)/release/libwidevine_ce_cdm_shared.so  $(WVCDM_OUTPUT_DIR)/.
 	@echo ++++++++++++++++++++++++++++++++++++++++++++++++++ Finished WV CDM source compilation ++++++++++++++++++++++++++++++++++++++++++++++++++
 endif
