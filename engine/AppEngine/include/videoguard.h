@@ -167,6 +167,7 @@ Here size is taken as 3, since CASM is also maintaining 3 slots*/
 #define APP_CA_MSG_CUM_SPENDING_LIMIT_EXCEEDED      (208)
 #define APP_CA_MSG_INVALID_FINAL_EXPIRY_DATE        (209)
 #define APP_CA_MSG_TIME_BASED_BLOCK                 (210)
+#define APP_CA_MSG_INDIVIDUAL_FREE_PREVIEW          (211)
 
 #define APP_CA_MSG_CARD_CHAIN_INITIATING            (215)
 #define APP_CA_MSG_CARD_CHAIN_ONE_MOMENT            (216)
@@ -267,7 +268,7 @@ Here size is taken as 3, since CASM is also maintaining 3 slots*/
 
 /* Application ca msg list size */
 
-#define APP_CA_MSG_MAP_TABLE_SIZE                   (117)
+#define APP_CA_MSG_MAP_TABLE_SIZE                   (118)
 
 #define EPG_REPORT_BACK_TITLE_NAME_LENGTH (20)
 
@@ -287,6 +288,7 @@ Here size is taken as 3, since CASM is also maintaining 3 slots*/
     { APP_CA_MSG_OSD_20,                                (UBYTE *)"APP_CA_MSG_OSD_20"                        },  \
     { APP_CA_MSG_OSD_27,                                (UBYTE *)"APP_CA_MSG_OSD_27"                        },  \
     { APP_CA_MSG_OFFER_FREE_PREVIEW,                    (UBYTE *)"APP_CA_MSG_OFFER_FREE_PREVIEW"            },  \
+    { APP_CA_MSG_INDIVIDUAL_FREE_PREVIEW,               (UBYTE *)"APP_CA_MSG_INDIVIDUAL_FREE_PREVIEW"       },  \
     /* EPG OSD */                                                                                               \
     { APP_CA_MSG_THIRD_RECORDING_TUNER_CONFLICT,        (UBYTE *)"APP_CA_MSG_PURCHASE_SUCCESSFUL"           },  \
     { APP_CA_MSG_TUNER_CONFLICT,                        (UBYTE *)"APP_CA_MSG_PURCHASE_SUCCESSFUL"           },  \
@@ -419,6 +421,7 @@ Here size is taken as 3, since CASM is also maintaining 3 slots*/
     { APP_CA_MSG_OSD_20,                                    (UBYTE *)""},  \
     { APP_CA_MSG_OSD_27,                                    (UBYTE *)""},  \
     { APP_CA_MSG_OFFER_FREE_PREVIEW,                        (UBYTE *)""},  \
+    { APP_CA_MSG_INDIVIDUAL_FREE_PREVIEW,                   (UBYTE *)""},  \
     /* EPG OSD */                                                          \
     { APP_CA_MSG_THIRD_RECORDING_TUNER_CONFLICT,            (UBYTE *)""},  \
     { APP_CA_MSG_TUNER_CONFLICT,                            (UBYTE *)""},  \

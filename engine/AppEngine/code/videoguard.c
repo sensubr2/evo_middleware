@@ -9200,7 +9200,7 @@ static void HandleSlotTypeVersionChangeEvent(_in_ CA_EVENT_SLOT_TYPE_VERSION_INF
 #ifdef FEATURE_CHANNEL_SEGMENTATION
             EPGE_DBG(("NotifyCaServiceMapperStatus :: CS_PROFILE_ATTRIBUTE_CASERVICE_ID"));
             CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_CASERVICE_ID);
-#endif /*FEATURE_CHANNEL_SEGMENTATION*/         
+#endif /*FEATURE_CHANNEL_SEGMENTATION*/
         }
     }
     return;
@@ -9266,6 +9266,8 @@ static STATUS
 #ifdef FEATURE_TIME_BASED_BLOCK
         ULONG   time_based_blocked_msg    = 0;
 #endif
+        UBYTE           entitlement_status;
+        UBYTE           entitlement_type;
 
     /* Check for the Card messages related problem */
     if (IsCardMessagesNeedToBeIgnored() == FALSE)
@@ -9429,6 +9431,19 @@ static STATUS
         {
             old_msg_priority = msg_priority;
             *msg_number      = unknown_ca_sys_id_msg;
+        }
+    }
+
+	/* APP_CA_MSG_CLEAR is highest priority,so priority check is not added */
+	if(*msg_number == APP_CA_MSG_CLEAR)
+	{
+        entitlement_status   = f_current_videguard_ca_data.context_ca_data[context_index].cadrm_viewing_status.entitlement_status;
+        entitlement_type     = f_current_videguard_ca_data.context_ca_data[context_index].cadrm_viewing_status.entitlement_type;
+
+        /* Check for entitlement type if it is CA_ENTITLEMENT_INDIVIDUAL_FREE_PREVIEW then assign APP_CA_MSG_INDIVIDUAL_FREE_PREVIEW */
+        if((entitlement_type == CA_ENTITLEMENT_INDIVIDUAL_FREE_PREVIEW) && (entitlement_status ==  CA_EVENT_STATUS_AUTHORISED_MASK))
+        {
+            *msg_number      = APP_CA_MSG_INDIVIDUAL_FREE_PREVIEW;
         }
     }
 
