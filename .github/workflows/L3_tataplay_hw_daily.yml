@@ -27,9 +27,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: HW_ZapHD_Nova, runner_group: CICD_HW, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tszths3 , extra_params: "DVRLITE=off MAKE=/usr/bin/make SOFTWARE_VERSION=D.0.3.001_CR850" }
+          - { name: HW_ZapHD_Nova, runner_group: CICD, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tszths3 , extra_params: "DVRLITE=off MAKE=/usr/bin/make SOFTWARE_VERSION=D.0.3.001_CR850" }
           - { name: HW_PVRHD_Leo, runner_group: CICD_HW, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tsppb2, extra_params: "MAGIC_KEY_LANG_CHANGE=off JEPG_FTST_4=on MULTI_LANG=on NDS_MEM_MAP=YES MHSI=on NDS_BLD_DEP=ON MAKE=/usr/bin/make SSL=on SOFTWARE_VERSION=Leo0212 EXT2=on WARM_REBOOT=off WEBKIT=on NONTS=on DISABLE_JAILING_ONOFF=OFF PROCESS_LINK=ON QT_EXTRACT=off OVERLAY=on" }
-          - { name: HW_ZapHDHEVC_IVY, runner_group: CICD_debug, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tszskm4, extra_params: "SOFTWARE_VERSION=E.0.3.001_CR850_HEVC_off PROCESS_LINK=ON HEVC=on" }
+          - { name: HW_ZapHDHEVC_IVY, runner_group: CICD, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_evo", target: tszskm4, extra_params: "SOFTWARE_VERSION=E.0.3.001_CR850_HEVC_off PROCESS_LINK=ON HEVC=on" }
 
     steps:
       - name: Prepare Project
