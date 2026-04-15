@@ -4,8 +4,6 @@ on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
     branches: [master, dev]
-    paths-ignore:
-      - 'evo_mw_design_rst/**'
 
 permissions:
   statuses: write        # For Jenkins jobs to report status.
@@ -236,7 +234,7 @@ jobs:
     name: L1
     runs-on: EngIT
     needs: [detect_changes, l1_test]
-    if: always() && !github.event.pull_request.draft && !cancelled()
+    if: always() && !github.event.pull_request.draft && !cancelled() && needs.detect_changes.outputs.run_mode != 'skeleton'
     steps:
       - name: Auto-cancel pre-check
         run: |
@@ -320,7 +318,7 @@ jobs:
     name: L2
     runs-on: EngIT
     needs: [detect_changes, l2_test]
-    if: always() && !github.event.pull_request.draft && !cancelled()
+    if: always() && !github.event.pull_request.draft && !cancelled() && needs.detect_changes.outputs.run_mode != 'skeleton'
     steps:
       - name: Auto-cancel pre-check
         run: |
@@ -385,10 +383,11 @@ jobs:
     needs: [detect_changes]
     uses: ./.github/workflows/L3_tataplay.yml
     # Always run L3_Tataplay so it can pass-through when not applicable (avoids "skipped" required-check failures)
-    # Exception: skip entirely for l2_only — the L3 aggregator handles the pass-through in that case
+    # Exception: skip entirely for skeleton and l2_only modes — the L3 aggregator handles the pass-through in that case
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
+      needs.detect_changes.outputs.run_mode != 'skeleton' &&
       needs.detect_changes.outputs.run_mode != 'l2_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
@@ -401,10 +400,11 @@ jobs:
     needs: [detect_changes]
     uses: ./.github/workflows/L3_bein.yml
     # Always run L3_Bein so it can pass-through when not applicable (avoids "skipped" required-check failures)
-    # Exception: skip entirely for l2_only — the L3 aggregator handles the pass-through in that case
+    # Exception: skip entirely for skeleton and l2_only modes — the L3 aggregator handles the pass-through in that case
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
+      needs.detect_changes.outputs.run_mode != 'skeleton' &&
       needs.detect_changes.outputs.run_mode != 'l2_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
@@ -417,10 +417,11 @@ jobs:
     needs: [detect_changes]
     uses: ./.github/workflows/L3_airtel.yml
     # Always run L3_Airtel so it can pass-through when not applicable (avoids "skipped" required-check failures)
-    # Exception: skip entirely for l2_only — the L3 aggregator handles the pass-through in that case
+    # Exception: skip entirely for skeleton and l2_only modes — the L3 aggregator handles the pass-through in that case
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
+      needs.detect_changes.outputs.run_mode != 'skeleton' &&
       needs.detect_changes.outputs.run_mode != 'l2_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
@@ -433,7 +434,8 @@ jobs:
     runs-on: EngIT
     needs: [detect_changes, L3_Tataplay, L3_Bein, L3_Airtel]
     if: |
-      !github.event.pull_request.draft && !cancelled() || always()
+      (!github.event.pull_request.draft && !cancelled() || always()) &&
+      needs.detect_changes.outputs.run_mode != 'skeleton'
     steps:
       - name: Auto-cancel pre-check
         run: |
@@ -591,7 +593,7 @@ jobs:
     name: L4
     runs-on: EngIT
     needs: [detect_changes, L4_Tataplay, L4_EvoC]
-    if: always() && !github.event.pull_request.draft && !cancelled()
+    if: always() && !github.event.pull_request.draft && !cancelled() && needs.detect_changes.outputs.run_mode != 'skeleton'
     steps:
       - name: Auto-cancel pre-check
         run: |
@@ -723,7 +725,3 @@ jobs:
               print(f"Failures in group ''{group_name}'': {failed_jobs}")
               sys.exit(1)
           '
-
-
-
-

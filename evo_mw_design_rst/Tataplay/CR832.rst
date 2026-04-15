@@ -1,0 +1,713 @@
+=====================================================================
+HDMI CEC Feature Integration for EVO Middleware (EVOLUTION-6-CEC)
+=====================================================================
+
+:Author: Code Designer Agent
+:Date: 2026-04-09
+:Version: 1.0
+:Status: In Progress
+:JIRA ID: EVOLUTION-6-CEC
+
+.. _index:
+
+Index
+=====
+
+1.  `Stories <#stories>`_ - Pull requests associated with this EPIC, with authors, dates, and links
+2.  `Overview <#overview>`_ - Feature overview and key design decisions at a glance
+3.  `Story 1 — FOSH Build and Run Setup for one 5711C MTK STB (IVY) <#story-1--fosh-build-and-run-setup-for-one-5711c-mtk-stb-ivy>`_ - Build environment, toolchain, and STB bring-up for the 5711C IVY platform
+4.  `Story 2 — FOSH Build and Run Setup for K1P MTK STB (Panna) <#story-2--fosh-build-and-run-setup-for-k1p-mtk-stb-panna>`_ - Build environment, toolchain, and STB bring-up for the K1P Panna platform
+5.  `Story 3 — FOSH Certification and Test Report Validation of HDMI CEC Test Cases <#story-3--fosh-certification-and-test-report-validation-of-hdmi-cec-test-cases>`_ - CEC compliance certification and test report validation
+6.  `Story 4 — Box Bring-Up and Build Validation with CEC Configuration and Enable on Main <#story-4--box-bring-up-and-build-validation-with-cec-configuration-and-enable-on-main>`_ - CEC initial bring-up, integration on main branch, and build validation
+7.  `Story 5 — Default Client Configuration and API to Read from Client Config for Primary Target (IVY) <#story-5--default-client-configuration-and-api-to-read-from-client-config-for-primary-target-ivy>`_ - CEC client configuration layer with HDMI CEC control and AV Source Control APIs
+8.  `Story 6 — NVRAM Storage_util and Native Interfaces to Set and Get CEC Control Parameters <#story-6--nvram-storage_util-and-native-interfaces-to-set-and-get-cec-control-parameters>`_ - NVRAM-backed persistence for CEC parameters across all targets
+9.  `Story 7 — Enabling and Validating the Configurations on Other 3 Targets <#story-7--enabling-and-validating-the-configurations-on-other-3-targets>`_ - CEC client configuration enablement and validation on the remaining three STB targets
+10. `Story 8 — UseCase#3 One Touch Play (Existing Changes) Enabling and Controlling from Engine <#story-8--usecase3-one-touch-play-existing-changes-enabling-and-controlling-from-engine>`_ - One Touch Play activation and engine integration
+11. `Story 9 — UseCase#4 Standby Handling (ON→OFF and OFF→ON) STB to TV <#story-9--usecase4-standby-handling-on-off-and-off-on-stb-to-tv>`_ - Standby power state transitions controlled by the CEC engine
+12. `Story 10 — CEC Handling in Boot-Up to Disable CEC on Regular Boot and Periodic Reboot <#story-10--cec-handling-in-boot-up-to-disable-cec-on-regular-boot-and-periodic-reboot>`_ - Boot-time CEC suppression logic
+13. `Story 11 — CEC Write Error Storing in SHIM Based on Driver-Reported Errors <#story-11--cec-write-error-storing-in-shim-based-on-driver-reported-errors>`_ - Error propagation from CEC driver through SHIM layer
+14. `Story 12 — CEC EPG Diagnostics Changes to Pass CEC Communication Failures to Application <#story-12--cec-epg-diagnostics-changes-to-pass-cec-communication-failures-to-application>`_ - Diagnostic path for CEC failures in EPG
+15. `Story 13 — CEC Commands Disable in Passive Standby Wake-Up Scenario <#story-13--cec-commands-disable-in-passive-standby-wake-up-scenario>`_ - Suppression of CEC commands during passive standby wake-up
+16. `Story 14 — Validation with Various TV Models (Samsung, Sony, LG) <#story-14--validation-with-various-tv-models-samsung-sony-lg>`_ - Multi-vendor TV interoperability testing
+17. `Story 15 — Driver Integration with Full Stack Build Validation for All 4 Targets and Support Stabilization <#story-15--driver-integration-with-full-stack-build-validation-for-all-4-targets-and-support-stabilization>`_ - Full-stack driver integration and stabilization across all targets
+18. `L1 Test Coverage Summary <#l1-test-coverage-summary>`_ - Consolidated L1 unit test coverage across all stories
+19. `L3 Integration Test Coverage Summary <#l3-integration-test-coverage-summary>`_ - Consolidated L3 integration test scenarios across all stories
+20. `L4 Validation Use Cases <#l4-validation-use-cases>`_ - Detailed L4 system-level validation test cases
+21. `Change History <#change-history>`_ - Version history of this design document
+
+----
+
+.. _Stories:
+
+Stories
+=======
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 10 10 20 8 50
+
+   * - Sr No.
+     - Jira-Ticket
+     - Author / Owner
+     - Link to PR
+     - Date of Merge
+     - Story Section
+   * - 1
+     - EVOLUTION-6-CEC-S1
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 1 — FOSH Build and Run Setup for one 5711C MTK STB (IVY) <#story-1--fosh-build-and-run-setup-for-one-5711c-mtk-stb-ivy>`_
+   * - 2
+     - EVOLUTION-6-CEC-S2
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 2 — FOSH Build and Run Setup for K1P MTK STB (Panna) <#story-2--fosh-build-and-run-setup-for-k1p-mtk-stb-panna>`_
+   * - 3
+     - EVOLUTION-6-CEC-S3
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 3 — FOSH Certification and Test Report Validation of HDMI CEC Test Cases <#story-3--fosh-certification-and-test-report-validation-of-hdmi-cec-test-cases>`_
+   * - 4
+     - EVOLUTION-6-CEC-S4
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 4 — Box Bring-Up and Build Validation with CEC Configuration and Enable on Main <#story-4--box-bring-up-and-build-validation-with-cec-configuration-and-enable-on-main>`_
+   * - 5
+     - EVOLUTION-6-CEC-S5
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 5 — Default Client Configuration and API to Read from Client Config for Primary Target (IVY) <#story-5--default-client-configuration-and-api-to-read-from-client-config-for-primary-target-ivy>`_
+   * - 6
+     - EVOLUTION-6-CEC-S6
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 6 — NVRAM Storage_util and Native Interfaces to Set and Get CEC Control Parameters <#story-6--nvram-storage_util-and-native-interfaces-to-set-and-get-cec-control-parameters>`_
+   * - 7
+     - EVOLUTION-6-CEC-S7
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 7 — Enabling and Validating the Configurations on Other 3 Targets <#story-7--enabling-and-validating-the-configurations-on-other-3-targets>`_
+   * - 8
+     - EVOLUTION-6-CEC-S8
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 8 — UseCase#3 One Touch Play (Existing Changes) Enabling and Controlling from Engine <#story-8--usecase3-one-touch-play-existing-changes-enabling-and-controlling-from-engine>`_
+   * - 9
+     - EVOLUTION-6-CEC-S9
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 9 — UseCase#4 Standby Handling (ON→OFF and OFF→ON) STB to TV <#story-9--usecase4-standby-handling-on-off-and-off-on-stb-to-tv>`_
+   * - 10
+     - EVOLUTION-6-CEC-S10
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 10 — CEC Handling in Boot-Up to Disable CEC on Regular Boot and Periodic Reboot <#story-10--cec-handling-in-boot-up-to-disable-cec-on-regular-boot-and-periodic-reboot>`_
+   * - 11
+     - EVOLUTION-6-CEC-S11
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 11 — CEC Write Error Storing in SHIM Based on Driver-Reported Errors <#story-11--cec-write-error-storing-in-shim-based-on-driver-reported-errors>`_
+   * - 12
+     - EVOLUTION-6-CEC-S12
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 12 — CEC EPG Diagnostics Changes to Pass CEC Communication Failures to Application <#story-12--cec-epg-diagnostics-changes-to-pass-cec-communication-failures-to-application>`_
+   * - 13
+     - EVOLUTION-6-CEC-S13
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 13 — CEC Commands Disable in Passive Standby Wake-Up Scenario <#story-13--cec-commands-disable-in-passive-standby-wake-up-scenario>`_
+   * - 14
+     - EVOLUTION-6-CEC-S14
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 14 — Validation with Various TV Models (Samsung, Sony, LG) <#story-14--validation-with-various-tv-models-samsung-sony-lg>`_
+   * - 15
+     - EVOLUTION-6-CEC-S15
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 15 — Driver Integration with Full Stack Build Validation for All 4 Targets and Support Stabilization <#story-15--driver-integration-with-full-stack-build-validation-for-all-4-targets-and-support-stabilization>`_
+
+----
+
+.. _Overview:
+
+Overview
+========
+
+This design document describes the end-to-end implementation of HDMI CEC
+(Consumer Electronics Control) support in the EVO Middleware.  The feature
+spans hardware bring-up on two new MTK platforms (IVY / 5711C and Panna /
+K1P), a CEC client configuration layer, NVRAM-backed parameter persistence,
+driver SHIM interfaces, four CEC use-cases (One Touch Play, Standby ON→OFF,
+Standby OFF→ON, and Passive Standby wake-up suppression), diagnostics
+integration, and full-stack build and stabilization across all four
+production targets.
+
+**Implementation covers fifteen stories across this EPIC:**
+
+- **Story 1** — FOSH build and run setup for 5711C MTK STB (IVY)
+- **Story 2** — FOSH build and run setup for K1P MTK STB (Panna)
+- **Story 3** — FOSH certification and test report validation of HDMI CEC
+  test cases
+- **Story 4** — Box bring-up and build validation with CEC configuration
+  enabled on main branch
+- **Story 5** — Default client configuration and API to read CEC settings
+  for the IVY primary target (HDMI CEC control and AV Source Control)
+- **Story 6** — NVRAM Storage_util and native interfaces to set/get CEC
+  control parameters
+- **Story 7** — Enabling and validating the CEC client configurations on
+  the remaining three STB targets
+- **Story 8** — UseCase #3 One Touch Play: existing changes enabled and
+  controlled from the engine with validation
+- **Story 9** — UseCase #4 Standby handling (ON→OFF and OFF→ON) STB-to-TV
+  using existing changes controlled from the engine with validation
+- **Story 10** — CEC handling during boot-up to disable CEC on regular boot
+  and periodic reboot
+- **Story 11** — CEC write-error storage in the SHIM layer based on errors
+  reported by the driver
+- **Story 12** — CEC EPG diagnostics changes to propagate CEC communication
+  failures to the application
+- **Story 13** — CEC command suppression in the passive standby wake-up
+  scenario
+- **Story 14** — Validation with various TV models (Samsung, Sony, LG)
+- **Story 15** — Driver integration with full-stack build validation for all
+  four targets and support stabilization
+
+**Key Design Decisions:**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Decision
+     - Rationale
+   * - CEC enabled per-target via client configuration JSON
+     - Allows the same middleware binary to run on platforms with and without
+       CEC hardware; CEC is opt-in per target rather than compile-time.
+   * - NVRAM persistence for CEC control parameters
+     - Ensures user preferences (CEC enabled/disabled, one-touch-play) survive
+       reboots and firmware updates without losing state.
+   * - CEC disabled during regular boot and periodic reboot
+     - Prevents unintended TV power-on or input-switch side-effects during
+       automated reboot sequences.
+   * - CEC commands suppressed in passive standby wake-up
+     - Avoids sending spurious CEC messages to the TV when the STB wakes from
+       passive standby without user intent.
+   * - SHIM layer absorbs driver write errors
+     - Decouples the CEC engine from driver-level error codes; the SHIM
+       records the error and surfaces it via a standardized diagnostic API.
+   * - EPG diagnostics path for CEC failures
+     - Allows the application tier to display CEC health information in the
+       EPG UI without requiring direct driver access.
+   * - Validation against Samsung, Sony, and LG TV models
+     - CEC interoperability varies significantly between TV vendors; explicit
+       multi-vendor regression ensures compliance with real-world deployments.
+
+----
+
+.. _story-1:
+
+Story 1 — FOSH Build and Run Setup for one 5711C MTK STB (IVY)
+================================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-2:
+
+Story 2 — FOSH Build and Run Setup for K1P MTK STB (Panna)
+===========================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-3:
+
+Story 3 — FOSH Certification and Test Report Validation of HDMI CEC Test Cases
+================================================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-4:
+
+Story 4 — Box Bring-Up and Build Validation with CEC Configuration and Enable on Main
+======================================================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-5:
+
+Story 5 — Default Client Configuration and API to Read from Client Config for Primary Target (IVY)
+===================================================================================================
+
+Design
+------
+
+TBD
+
+Sub-stories:
+
+1. HDMI CEC Control
+
+2. AV Source Control
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-6:
+
+Story 6 — NVRAM Storage_util and Native Interfaces to Set and Get CEC Control Parameters
+=========================================================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-7:
+
+Story 7 — Enabling and Validating the Configurations on Other 3 Targets
+========================================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-8:
+
+Story 8 — UseCase#3 One Touch Play (Existing Changes) Enabling and Controlling from Engine
+===========================================================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-9:
+
+Story 9 — UseCase#4 Standby Handling (ON→OFF and OFF→ON) STB to TV
+===================================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-10:
+
+Story 10 — CEC Handling in Boot-Up to Disable CEC on Regular Boot and Periodic Reboot
+======================================================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-11:
+
+Story 11 — CEC Write Error Storing in SHIM Based on Driver-Reported Errors
+===========================================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-12:
+
+Story 12 — CEC EPG Diagnostics Changes to Pass CEC Communication Failures to Application
+=========================================================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-13:
+
+Story 13 — CEC Commands Disable in Passive Standby Wake-Up Scenario
+====================================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-14:
+
+Story 14 — Validation with Various TV Models (Samsung, Sony, LG)
+=================================================================
+
+Design
+------
+
+CEC interoperability validation across multiple TV models for the key
+One Touch Play and Standby scenarios (IVY and Panna STBs, current
+drivers, with MW CEC feature enabled and Inactive Source sent together
+with Standby CEC command).
+
+**CEC Observation — Scenarios vs TV Models:**
+
+.. list-table:: CEC Scenario Validation Results
+   :header-rows: 1
+   :widths: 36 16 16 16 16
+
+   * - Scenario
+     - Sony LCD 32CX420
+     - Sony Bravia LED 55X8500B
+     - Sony LCD BX320
+     - Samsung LCD
+   * - **One Touch Play** — STB → TV ON & Source Switch
+       *(Power ON STB while TV is OFF; expected: TV ON and source switched to STB)*
+     - Works as expected
+     - Works as expected
+     - Works as expected
+     - Works as expected
+   * - **Standby** — STB sends Inactive Source + Standby
+       *(Put STB to standby; expected: TV enters standby)*
+     - Does not work as expected (source changes instead)
+     - Works as expected
+     - Does not work as expected (stays ON, same source)
+     - Does not work as expected (source changes but returns to STB source; no standby)
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-15:
+
+Story 15 — Driver Integration with Full Stack Build Validation for All 4 Targets and Support Stabilization
+==========================================================================================================
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _L1 Test Coverage Summary:
+
+L1 Test Coverage Summary
+=========================
+
+TBD — to be populated as each story is implemented.
+
+----
+
+.. _L3 Integration Test Coverage Summary:
+
+L3 Integration Test Coverage Summary
+=====================================
+
+TBD — to be populated as each story is implemented.
+
+----
+
+.. _L4 Validation Use Cases:
+
+L4 Validation Use Cases
+=======================
+
+TBD — to be populated as each story is implemented.
+
+----
+
+.. _Change History:
+
+Change History
+==============
+
+- **Version 1.0** (2026-04-09): Initial document structure created with 14
+  story stubs for the HDMI CEC integration epic (EVOLUTION-6-CEC /
+  TataPlayCR832).  Story section bodies are intentionally left empty;
+  Design, Implementation, Threads, and Memory sub-sections will be filled
+  in individually as each story is developed and reviewed.
+- **Version 1.1** (2026-04-12): Renamed document to
+  ``TataPlayCR832(EVOLUTION-6-CEC).rst`` per reviewer feedback.  Cleared
+  all story section bodies to empty templates; L1/L3/L4 sections reset to
+  TBD pending real implementation data.
+- **Version 1.2** (2026-04-13): Added Story 7 — Enabling and Validating the
+  Configurations on Other 3 Targets (per reviewer feedback).  Shifted the
+  former Stories 7–14 to Stories 8–15; updated index, stories table, and
+  overview accordingly.  Total story count is now 15.
+
+**Approval:**
+
+- Design Author: Code Designer Agent
+- Reviewed by: [Pending Review]
+- Approved by: [Pending Approval]
+- Implementation Status: **In Progress**
