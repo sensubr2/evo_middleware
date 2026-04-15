@@ -1,0 +1,605 @@
+========================================================================
+[CR900_CR864] [Platform] Feature Design creation with analysis & spike
+========================================================================
+
+:Author: Code Designer Agent
+:Date: 2026-04-13
+:Version: 1.0
+:Status: Draft
+:JIRA ID: EVOLUTION-12 (CR864)
+
+.. _index:
+
+Index
+=====
+
+1. `Stories`_ - Pull requests/stories associated with this EPIC, with authors, dates, and links
+2. `Overview`_ - Feature overview and key design decisions at a glance
+3. `Story: EVOLUTION-12 <#story-cr864-s1>`_ - [CR900_CR864] [Platform] Feature Design creation with analysis & spike
+4. `Story: EVOLUTION-70 <#story-cr864-s2>`_ - [CR900_CR864] [Platform] PVR Target Feature Configurations
+5. `Story: EVOLUTION-71 <#story-cr864-s3>`_ - [CR900_CR864] [MW] Storage_Util GET/SET APIs and NVRAM Config for TP Update Version Info
+6. `Story: EVOLUTION-72 <#story-cr864-s4>`_ - [CR900_CR864] [MW] NVRAM PAIT Data and Client Default Tuning Data APIs
+7. `Story: EVOLUTION-73 <#story-cr864-s5>`_ - [CR900_CR864] [MW] Application Type and App ID Client Configurations
+8. `Story: EVOLUTION-74 <#story-cr864-s6>`_ - [CR900_CR864] [MW] MHC_ACM Parse App_ID TP Details into Name-Value Pairs
+9. `Story: EVOLUTION-75 <#story-cr864-s7>`_ - [CR900_CR864] [MW] MHC_ACM PAIT and TP Version Change Handling and AppEngine Notification
+10. `Story: EVOLUTION-76 <#story-cr864-s8>`_ - [CR900_CR864] [MW] AppEngine New PAIT Interface and Self-Event Posting
+11. `Story: EVOLUTION-77 <#story-cr864-s9>`_ - [CR900_CR864] [MW] AppEngine TP Params, TP Name and Default TP Index Update in NVRAM
+12. `Story: EVOLUTION-78 <#story-cr864-s10>`_ - [CR900_CR864] [MW] AppEngine Boot-up Handling for PAIT Data vs NVRAM TP Version Mismatch
+13. `Story: EVOLUTION-79 <#story-cr864-s11>`_ - [CR900_CR864] [MW] AppEngine LNB Change Handling to Update TP Data from PAIT
+14. `Story: EVOLUTION-80 <#story-cr864-s12>`_ - [CR900_CR864] [MW] PAIT Data Support from MW for Diagnostics
+15. `Story: EVOLUTION-81 <#story-cr864-s13>`_ - [CR900_CR864] [MW] HDI Branch Porting (Glass EPG) (Client Config, MHC_ACM, AppEngine, Storage_Util)
+16. `Story: EVOLUTION-82 <#story-cr864-s14>`_ - [CR900_CR864] [MW] Bug Fixing and Stabilization both Twilite & Glass
+17. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
+18. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
+19. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
+20. `Change History`_ - Version history of this design document
+
+----
+
+.. _Stories:
+
+Stories
+=======
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 42 12 12 10 19
+
+   * - Sr No.
+     - Story Title / Jira Link
+     - Author / Owner
+     - Link to PR
+     - Date of Merge
+     - Story Section
+   * - 1
+     - `[CR900_CR864] [Platform] Feature Design creation with analysis & spike <https://jira01.engit.synamedia.com/browse/EVOLUTION-12>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-12 <#story-cr864-s1>`_
+   * - 2
+     - `[CR900_CR864] [Platform] PVR Target Feature Configurations <https://jira01.engit.synamedia.com/browse/EVOLUTION-70>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-70 <#story-cr864-s2>`_
+   * - 3
+     - `[CR900_CR864] [MW] Storage_Util GET/SET APIs and NVRAM Config for TP Update Version Info <https://jira01.engit.synamedia.com/browse/EVOLUTION-71>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-71 <#story-cr864-s3>`_
+   * - 4
+     - `[CR900_CR864] [MW] NVRAM PAIT Data and Client Default Tuning Data APIs <https://jira01.engit.synamedia.com/browse/EVOLUTION-72>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-72 <#story-cr864-s4>`_
+   * - 5
+     - `[CR900_CR864] [MW] Application Type and App ID Client Configurations <https://jira01.engit.synamedia.com/browse/EVOLUTION-73>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-73 <#story-cr864-s5>`_
+   * - 6
+     - `[CR900_CR864] [MW] MHC_ACM Parse App_ID TP Details into Name-Value Pairs <https://jira01.engit.synamedia.com/browse/EVOLUTION-74>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-74 <#story-cr864-s6>`_
+   * - 7
+     - `[CR900_CR864] [MW] MHC_ACM PAIT and TP Version Change Handling and AppEngine Notification <https://jira01.engit.synamedia.com/browse/EVOLUTION-75>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-75 <#story-cr864-s7>`_
+   * - 8
+     - `[CR900_CR864] [MW] AppEngine New PAIT Interface and Self-Event Posting <https://jira01.engit.synamedia.com/browse/EVOLUTION-76>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-76 <#story-cr864-s8>`_
+   * - 9
+     - `[CR900_CR864] [MW] AppEngine TP Params, TP Name and Default TP Index Update in NVRAM <https://jira01.engit.synamedia.com/browse/EVOLUTION-77>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-77 <#story-cr864-s9>`_
+   * - 10
+     - `[CR900_CR864] [MW] AppEngine Boot-up Handling for PAIT Data vs NVRAM TP Version Mismatch <https://jira01.engit.synamedia.com/browse/EVOLUTION-78>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-78 <#story-cr864-s10>`_
+   * - 11
+     - `[CR900_CR864] [MW] AppEngine LNB Change Handling to Update TP Data from PAIT <https://jira01.engit.synamedia.com/browse/EVOLUTION-79>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-79 <#story-cr864-s11>`_
+   * - 12
+     - `[CR900_CR864] [MW] PAIT Data Support from MW for Diagnostics <https://jira01.engit.synamedia.com/browse/EVOLUTION-80>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-80 <#story-cr864-s12>`_
+   * - 13
+     - `[CR900_CR864] [MW] HDI Branch Porting (Glass EPG) (Client Config, MHC_ACM, AppEngine, Storage_Util) <https://jira01.engit.synamedia.com/browse/EVOLUTION-81>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-81 <#story-cr864-s13>`_
+   * - 14
+     - `[CR900_CR864] [MW] Bug Fixing and Stabilization both Twilite & Glass <https://jira01.engit.synamedia.com/browse/EVOLUTION-82>`_
+     - TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-82 <#story-cr864-s14>`_
+
+----
+
+.. _Overview:
+
+Overview
+========
+
+TBD
+
+----
+
+.. _story-cr864-s1:
+
+Story: EVOLUTION-12 — [CR900_CR864] [Platform] Feature Design creation with analysis & spike
+==============================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s2:
+
+Story: EVOLUTION-70 — [CR900_CR864] [Platform] PVR Target Feature Configurations
+==================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s3:
+
+Story: EVOLUTION-71 — [CR900_CR864] [MW] Storage_Util GET/SET APIs and NVRAM Config for TP Update Version Info
+===============================================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s4:
+
+Story: EVOLUTION-72 — [CR900_CR864] [MW] NVRAM PAIT Data and Client Default Tuning Data APIs
+==============================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s5:
+
+Story: EVOLUTION-73 — [CR900_CR864] [MW] Application Type and App ID Client Configurations
+============================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s6:
+
+Story: EVOLUTION-74 — [CR900_CR864] [MW] MHC_ACM Parse App_ID TP Details into Name-Value Pairs
+================================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s7:
+
+Story: EVOLUTION-75 — [CR900_CR864] [MW] MHC_ACM PAIT and TP Version Change Handling and AppEngine Notification
+================================================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s8:
+
+Story: EVOLUTION-76 — [CR900_CR864] [MW] AppEngine New PAIT Interface and Self-Event Posting
+=============================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s9:
+
+Story: EVOLUTION-77 — [CR900_CR864] [MW] AppEngine TP Params, TP Name and Default TP Index Update in NVRAM
+===========================================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s10:
+
+Story: EVOLUTION-78 — [CR900_CR864] [MW] AppEngine Boot-up Handling for PAIT Data vs NVRAM TP Version Mismatch
+===============================================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s11:
+
+Story: EVOLUTION-79 — [CR900_CR864] [MW] AppEngine LNB Change Handling to Update TP Data from PAIT
+====================================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s12:
+
+Story: EVOLUTION-80 — [CR900_CR864] [MW] PAIT Data Support from MW for Diagnostics
+====================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s13:
+
+Story: EVOLUTION-81 — [CR900_CR864] [MW] HDI Branch Porting (Glass EPG) (Client Config, MHC_ACM, AppEngine, Storage_Util)
+==========================================================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _story-cr864-s14:
+
+Story: EVOLUTION-82 — [CR900_CR864] [MW] Bug Fixing and Stabilization both Twilite & Glass
+============================================================================================
+
+TBD
+
+Design
+------
+
+TBD
+
+Implementation
+--------------
+
+TBD
+
+Threads Involved
+----------------
+
+TBD
+
+Memory Details
+--------------
+
+TBD
+
+----
+
+.. _L1 Test Coverage Summary:
+
+L1 Test Coverage Summary
+=========================
+
+TBD
+
+----
+
+.. _L3 Integration Test Coverage Summary:
+
+L3 Integration Test Coverage Summary
+=====================================
+
+TBD
+
+----
+
+.. _L4 Validation Use Cases:
+
+L4 Validation Use Cases
+========================
+
+TBD
+
+----
+
+.. _Change History:
+
+Change History
+==============
+
+.. list-table::
+   :header-rows: 1
+   :widths: 10 15 75
+
+   * - Version
+     - Date
+     - Changes
+   * - 1.0
+     - 2026-04-13
+     - Initial version — Index and Stories table added for CR864 (EVOLUTION-12). All story
+       design, implementation, thread, memory, and test sections are TBD pending story
+       implementation.
+   * - 1.1
+     - 2026-04-15
+     - Updated story titles to CR900_CR864 format with EVOLUTION-XX IDs (EVOLUTION-70 to
+       EVOLUTION-82) and Jira links. Removed TBD suffix from index entries. Document title
+       updated to [CR900_CR864]. Index links simplified to match IPDTH-58667 pattern.
+       Story Section column restored in Stories table for internal document navigation.
