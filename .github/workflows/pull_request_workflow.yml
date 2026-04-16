@@ -25,6 +25,7 @@ jobs:
     outputs:
       yaml_only: ${{ steps.filter.outputs.yaml_only }}
       docs_only: ${{ steps.filter.outputs.docs_only }}
+      agent_md_only: ${{ steps.filter.outputs.agent_md_only }}
       has_code_changes: ${{ steps.filter.outputs.has_code_changes }}
       has_l1_changes: ${{ steps.filter.outputs.has_l1_changes }}
       has_l2_changes: ${{ steps.filter.outputs.has_l2_changes }}
@@ -92,6 +93,15 @@ jobs:
             echo "docs_only=false" >> $GITHUB_OUTPUT
           fi
           
+          # Detect agent + md only changes (.github/agents/** and *.md / *.rst only)
+          # All changes must be agent files or documentation files (no code, no yaml)
+          non_agent_md_changes=$(grep -v -E '(\.github/agents/|.*\.md$|evo_mw_design_rst/.*\.rst$)' changed_files.txt | wc -l)
+          if [ "$non_agent_md_changes" -eq 0 ] && [ "$total_count" -gt 0 ]; then
+            echo "agent_md_only=true" >> $GITHUB_OUTPUT
+          else
+            echo "agent_md_only=false" >> $GITHUB_OUTPUT
+          fi
+          
           # Determine if changes are only test/doc/yml (or combinations)
           # This means NO non-test code changes
           if [ "$non_test_code_changes" -eq 0 ]; then
@@ -135,12 +145,15 @@ jobs:
         id: determine_mode
         run: |
           # Determine what to run based on file changes
-          if [ "${{ steps.filter.outputs.yaml_only }}" = "true" ]; then
+          if [ "${{ steps.filter.outputs.agent_md_only }}" = "true" ]; then
             echo "run_mode=skeleton" >> $GITHUB_OUTPUT
-            echo "🎯 Run Mode: SKELETON - YAML-only changes detected"
+            echo "🎯 Run Mode: SKELETON - Agent/documentation-only changes detected (bypass all jobs)"
+          elif [ "${{ steps.filter.outputs.yaml_only }}" = "true" ]; then
+            echo "run_mode=yaml_only" >> $GITHUB_OUTPUT
+            echo "🎯 Run Mode: YAML_ONLY - Workflow YAML-only changes detected (run cost checks only)"
           elif [ "${{ steps.filter.outputs.docs_only }}" = "true" ]; then
             echo "run_mode=skeleton" >> $GITHUB_OUTPUT
-            echo "🎯 Run Mode: SKELETON - Documentation-only changes detected"
+            echo "🎯 Run Mode: SKELETON - Documentation-only changes detected (bypass all jobs)"
           elif [ "${{ steps.filter.outputs.test_doc_yml_only }}" = "false" ]; then
             # Component source code changed - run all tests
             echo "run_mode=full" >> $GITHUB_OUTPUT
@@ -195,14 +208,16 @@ jobs:
   check_runner_cost:
     name: Check Runner Cost
     needs: [detect_changes]
-    if: needs.detect_changes.outputs.run_mode != 'skeleton'
+    if: |
+      needs.detect_changes.outputs.run_mode != 'skeleton'
     uses: ./.github/workflows/check_runner_cost.yml
     secrets: inherit
 
   check_storage_cost:
     name: Check Storage Cost
     needs: [detect_changes]
-    if: needs.detect_changes.outputs.run_mode != 'skeleton'
+    if: |
+      needs.detect_changes.outputs.run_mode != 'skeleton'
     uses: ./.github/workflows/check_storage_cost.yml
     secrets: inherit
 
@@ -215,6 +230,7 @@ jobs:
       !github.event.pull_request.draft && 
       !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'yaml_only' &&
       needs.detect_changes.outputs.run_mode != 'l2_only' &&
       needs.detect_changes.outputs.run_mode != 'l3_only' &&
       needs.detect_changes.outputs.run_mode != 'l4_only' &&
@@ -234,7 +250,7 @@ jobs:
     name: L1
     runs-on: EngIT
     needs: [detect_changes, l1_test]
-    if: always() && !github.event.pull_request.draft && !cancelled() && needs.detect_changes.outputs.run_mode != 'skeleton'
+    if: always() && !github.event.pull_request.draft && !cancelled() && needs.detect_changes.outputs.run_mode != 'skeleton' && needs.detect_changes.outputs.run_mode != 'yaml_only'
     steps:
       - name: Auto-cancel pre-check
         run: |
@@ -259,7 +275,7 @@ jobs:
         id: check_skip
         run: |
           run_mode="${{ needs.detect_changes.outputs.run_mode }}"
-          if [ "$run_mode" = "skeleton" ] || [ "$run_mode" = "l2_only" ] || [ "$run_mode" = "l3_only" ] || [ "$run_mode" = "l4_only" ] || [ "$run_mode" = "l2_l3" ] || [ "$run_mode" = "l2_l4" ] || [ "$run_mode" = "l3_l4" ]; then
+          if [ "$run_mode" = "skeleton" ] || [ "$run_mode" = "yaml_only" ] || [ "$run_mode" = "l2_only" ] || [ "$run_mode" = "l3_only" ] || [ "$run_mode" = "l4_only" ] || [ "$run_mode" = "l2_l3" ] || [ "$run_mode" = "l2_l4" ] || [ "$run_mode" = "l3_l4" ]; then
             echo "L1 tests skipped due to $run_mode run mode"
             echo "skipped=true" >> $GITHUB_OUTPUT
           else
@@ -303,6 +319,7 @@ jobs:
       !github.event.pull_request.draft && 
       !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' && 
+      needs.detect_changes.outputs.run_mode != 'yaml_only' &&
       needs.detect_changes.outputs.run_mode != 'l1_only' &&
       needs.detect_changes.outputs.run_mode != 'l3_only' &&
       needs.detect_changes.outputs.run_mode != 'l4_only' &&
@@ -318,7 +335,7 @@ jobs:
     name: L2
     runs-on: EngIT
     needs: [detect_changes, l2_test]
-    if: always() && !github.event.pull_request.draft && !cancelled() && needs.detect_changes.outputs.run_mode != 'skeleton'
+    if: always() && !github.event.pull_request.draft && !cancelled() && needs.detect_changes.outputs.run_mode != 'skeleton' && needs.detect_changes.outputs.run_mode != 'yaml_only'
     steps:
       - name: Auto-cancel pre-check
         run: |
@@ -343,7 +360,7 @@ jobs:
         id: check_skip
         run: |
           run_mode="${{ needs.detect_changes.outputs.run_mode }}"
-          if [ "$run_mode" = "skeleton" ] || [ "$run_mode" = "l1_only" ] || [ "$run_mode" = "l3_only" ] || [ "$run_mode" = "l4_only" ] || [ "$run_mode" = "l1_l3" ] || [ "$run_mode" = "l1_l4" ] || [ "$run_mode" = "l3_l4" ]; then
+          if [ "$run_mode" = "skeleton" ] || [ "$run_mode" = "yaml_only" ] || [ "$run_mode" = "l1_only" ] || [ "$run_mode" = "l3_only" ] || [ "$run_mode" = "l4_only" ] || [ "$run_mode" = "l1_l3" ] || [ "$run_mode" = "l1_l4" ] || [ "$run_mode" = "l3_l4" ]; then
             echo "L2 tests skipped due to $run_mode run mode"
             echo "skipped=true" >> $GITHUB_OUTPUT
           else
@@ -383,11 +400,12 @@ jobs:
     needs: [detect_changes]
     uses: ./.github/workflows/L3_tataplay.yml
     # Always run L3_Tataplay so it can pass-through when not applicable (avoids "skipped" required-check failures)
-    # Exception: skip entirely for skeleton and l2_only modes — the L3 aggregator handles the pass-through in that case
+    # Exception: skip entirely for skeleton, yaml_only and l2_only modes — the L3 aggregator handles the pass-through in that case
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' &&
+      needs.detect_changes.outputs.run_mode != 'yaml_only' &&
       needs.detect_changes.outputs.run_mode != 'l2_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
@@ -400,11 +418,12 @@ jobs:
     needs: [detect_changes]
     uses: ./.github/workflows/L3_bein.yml
     # Always run L3_Bein so it can pass-through when not applicable (avoids "skipped" required-check failures)
-    # Exception: skip entirely for skeleton and l2_only modes — the L3 aggregator handles the pass-through in that case
+    # Exception: skip entirely for skeleton, yaml_only and l2_only modes — the L3 aggregator handles the pass-through in that case
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' &&
+      needs.detect_changes.outputs.run_mode != 'yaml_only' &&
       needs.detect_changes.outputs.run_mode != 'l2_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
@@ -417,11 +436,12 @@ jobs:
     needs: [detect_changes]
     uses: ./.github/workflows/L3_airtel.yml
     # Always run L3_Airtel so it can pass-through when not applicable (avoids "skipped" required-check failures)
-    # Exception: skip entirely for skeleton and l2_only modes — the L3 aggregator handles the pass-through in that case
+    # Exception: skip entirely for skeleton, yaml_only and l2_only modes — the L3 aggregator handles the pass-through in that case
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' &&
+      needs.detect_changes.outputs.run_mode != 'yaml_only' &&
       needs.detect_changes.outputs.run_mode != 'l2_only'
     with:
       pr_number: ${{ github.event.pull_request.number }}
@@ -435,7 +455,8 @@ jobs:
     needs: [detect_changes, L3_Tataplay, L3_Bein, L3_Airtel]
     if: |
       (!github.event.pull_request.draft && !cancelled() || always()) &&
-      needs.detect_changes.outputs.run_mode != 'skeleton'
+      needs.detect_changes.outputs.run_mode != 'skeleton' &&
+      needs.detect_changes.outputs.run_mode != 'yaml_only'
     steps:
       - name: Auto-cancel pre-check
         run: |
@@ -458,7 +479,7 @@ jobs:
         id: check_skip
         run: |
           run_mode="${{ needs.detect_changes.outputs.run_mode }}"
-          if [ "$run_mode" = "skeleton" ] || [ "$run_mode" = "l1_only" ] || [ "$run_mode" = "l2_only" ] || [ "$run_mode" = "l4_only" ] || [ "$run_mode" = "l1_l2" ] || [ "$run_mode" = "l1_l4" ] || [ "$run_mode" = "l2_l4" ] || [ "$run_mode" = "l1_l2_l4" ]; then
+          if [ "$run_mode" = "skeleton" ] || [ "$run_mode" = "yaml_only" ] || [ "$run_mode" = "l1_only" ] || [ "$run_mode" = "l2_only" ] || [ "$run_mode" = "l4_only" ] || [ "$run_mode" = "l1_l2" ] || [ "$run_mode" = "l1_l4" ] || [ "$run_mode" = "l2_l4" ] || [ "$run_mode" = "l1_l2_l4" ]; then
             echo "L3 tests skipped due to $run_mode run mode"
             echo "skipped=true" >> $GITHUB_OUTPUT
           else
@@ -551,11 +572,12 @@ jobs:
     name: L4_Tataplay
     needs: [detect_changes]
     uses: ./.github/workflows/L4_tataplay.yml
-    # Run L4 tests unless it's skeleton, L1-only, L2-only, L3-only, or combinations without L4
+    # Run L4 tests unless it's skeleton, yaml_only, L1-only, L2-only, L3-only, or combinations without L4
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' &&
+      needs.detect_changes.outputs.run_mode != 'yaml_only' &&
       needs.detect_changes.outputs.run_mode != 'l1_only' &&
       needs.detect_changes.outputs.run_mode != 'l2_only' &&
       needs.detect_changes.outputs.run_mode != 'l3_only' &&
@@ -572,11 +594,12 @@ jobs:
     name: L4_EvoC
     needs: [detect_changes]
     uses: ./.github/workflows/L4_evoc.yml
-    # Run L4 tests unless it's skeleton, L1-only, L2-only, L3-only, or combinations without L4
+    # Run L4 tests unless it's skeleton, yaml_only, L1-only, L2-only, L3-only, or combinations without L4
     if: |
       !github.event.pull_request.draft &&
       !cancelled() &&
       needs.detect_changes.outputs.run_mode != 'skeleton' &&
+      needs.detect_changes.outputs.run_mode != 'yaml_only' &&
       needs.detect_changes.outputs.run_mode != 'l1_only' &&
       needs.detect_changes.outputs.run_mode != 'l2_only' &&
       needs.detect_changes.outputs.run_mode != 'l3_only' &&
@@ -593,7 +616,7 @@ jobs:
     name: L4
     runs-on: EngIT
     needs: [detect_changes, L4_Tataplay, L4_EvoC]
-    if: always() && !github.event.pull_request.draft && !cancelled() && needs.detect_changes.outputs.run_mode != 'skeleton'
+    if: always() && !github.event.pull_request.draft && !cancelled() && needs.detect_changes.outputs.run_mode != 'skeleton' && needs.detect_changes.outputs.run_mode != 'yaml_only'
     steps:
       - name: Auto-cancel pre-check
         run: |
@@ -618,7 +641,7 @@ jobs:
         id: check_skip
         run: |
           run_mode="${{ needs.detect_changes.outputs.run_mode }}"
-          if [ "$run_mode" = "skeleton" ] || [ "$run_mode" = "l1_only" ] || [ "$run_mode" = "l2_only" ] || [ "$run_mode" = "l3_only" ] || [ "$run_mode" = "l1_l2" ] || [ "$run_mode" = "l1_l3" ] || [ "$run_mode" = "l2_l3" ] || [ "$run_mode" = "l1_l2_l4" ]; then
+          if [ "$run_mode" = "skeleton" ] || [ "$run_mode" = "yaml_only" ] || [ "$run_mode" = "l1_only" ] || [ "$run_mode" = "l2_only" ] || [ "$run_mode" = "l3_only" ] || [ "$run_mode" = "l1_l2" ] || [ "$run_mode" = "l1_l3" ] || [ "$run_mode" = "l2_l3" ] || [ "$run_mode" = "l1_l2_l4" ]; then
             echo "L4 tests skipped due to $run_mode run mode"
             echo "skipped=true" >> $GITHUB_OUTPUT
           else
