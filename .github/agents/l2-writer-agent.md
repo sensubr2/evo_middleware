@@ -84,7 +84,7 @@ Generate component-level integration tests that:
 
 For each component API function, create test cases covering:
 
-1. **API Parameter Validation** (prefix: "positive" or "negative")
+1. **API Parameter Validation** (suffix: "TestPositive" or "TestNegative")
    - NULL pointer checks
    - Invalid parameter values
    - Out-of-range inputs
@@ -119,7 +119,7 @@ For each component API function, create test cases covering:
 **For detailed coding style guidelines, test structure, naming conventions, mock setup patterns, and test assertions, see:**
 - **[style-guide.md](.github/agents/style-guide.md)** - Complete coding standards including:
   - Test fixture structure
-  - Test case naming conventions (positive_/negative_ prefixes)
+  - Test case naming conventions (TestPositive/TestNegative suffixes)
   - Mock setup best practices (EXPECT_CALL vs ON_CALL)
   - Test assertion patterns (EXPECT_EQ with specific values)
   - Doxygen-style documentation headers
@@ -159,6 +159,34 @@ EXPECT_CALL(mock, APIReadNVRAM(_, _, _))
     .Times(1);                      // ✅ Correct - exact count
 EXPECT_EQ(result, OK);              // ✅ Correct - specific value
 ```
+
+#### 1.3.2 MANDATORY No Same-Component Mocks Rule
+
+**This rule is CRITICAL and NON-NEGOTIABLE:**
+
+L2 tests must **never** mock functions that belong to the component under test. All functions in files compiled via `src.mk` run as real code — they must not be mocked.
+
+**Process:**
+1. **Always check `src.mk` first** to understand which files are compiled directly as part of the component.
+2. Any function defined in a file listed in `src.mk` is part of the component and must **not** be mocked.
+3. Only mock functions from **external** dependencies (other components, OS interfaces, hardware interfaces).
+
+**Example - WRONG:**
+```cpp
+/* ❌ Wrong - ComponentHelper is compiled via src.mk; must not be mocked */
+EXPECT_CALL(mockHelper, ComponentHelperInit(_))
+    .Times(1);
+```
+
+**Example - CORRECT:**
+```cpp
+/* ✅ Correct - ExternalOS is an external dependency; safe to mock */
+EXPECT_CALL(mockOS, open(_, _))
+    .Times(1);
+```
+
+**Rationale:**
+Mocking internal component functions defeats the purpose of L2 component integration testing. The goal is to validate real integration paths through the component's own code. Mocking same-component functions produces false positives and hides real integration bugs.
 
 ### 1.4 Build Configuration
 
@@ -239,7 +267,7 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 - Component integration: validates component layers, realistic integration scenarios, proper assertions
 - Coverage: all public APIs, parameter validation, integration paths, error handling
 - Organization: proper test structure, clear naming, logical grouping
-- Mocking: external dependencies only, not internal component functions
+- Mocking: external dependencies only, not same-component functions (check src.mk to confirm what is real code)
 - Build configuration: all source files in src.mk, correct includes, proper defines
 - Documentation: header comments, sequential numbering, clear integration descriptions
 
@@ -277,12 +305,12 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 ### Common Issues
 
 **Test:** 
-- Mocking internals instead of external dependencies only
+- **CRITICAL**: Mocking same-component functions (functions in files compiled via src.mk must never be mocked)
 - Missing src.mk files or incomplete source file list
 - Wrong scope (unit vs component testing)
 - Missing integration paths documentation
 - Using ON_CALL in SetUp() instead of EXPECT_CALL in each test
-- Wrong test naming (missing positive_/negative_ prefix)
+- Wrong test naming (TestPositive/TestNegative must be suffixes, not prefixes; e.g., `FunctionName_ScenarioTestPositive`)
 - **CRITICAL**: Using `testing::AnyNumber()` or `testing::AtLeast()` instead of exact `.Times(n)` (PR #1492)
 - **CRITICAL**: Using multiple values with OR in assertions instead of single `EXPECT_EQ` with specific value (PR #1492)
 - Using EXPECT_NE without clear justification instead of EXPECT_EQ with expected value
@@ -323,7 +351,7 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 - View L2_testcases_summary.rst before changes
 - Update Component Summary Table at top
 - Test component integration (API → implementation → backend)
-- Mock only external dependencies (NOT internal component functions)
+- Mock only external dependencies (NOT same-component functions — check src.mk first to identify what is compiled as real code)
 - Update L2components.md for workflow execution
 
 **Critical Build Rules:**
@@ -333,7 +361,7 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 - Initialize NVRAM with 0xFF (not 0x00)
 
 **Test Best Practices:**
-- Use `positive_` / `negative_` prefixes in test names
+- Use `TestPositive` / `TestNegative` suffixes in test names (e.g., `FunctionName_ScenarioTestPositive`, `FunctionName_ScenarioTestNegative`)
 - **MANDATORY**: Use exact `.Times(n)` on ALL EXPECT_CALL statements
   - ❌ NEVER: `testing::AnyNumber()` or `testing::AtLeast()`
   - ✅ ALWAYS: Exact count based on component behavior analysis

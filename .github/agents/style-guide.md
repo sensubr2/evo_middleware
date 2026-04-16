@@ -27,25 +27,25 @@ protected:
 
 ## Test Case Naming
 
-**Format:** `<APIFunction>_<TestScenario><Positive|Negative>`
+**Format:** `<APIFunction>_<TestScenario>Test<Positive|Negative>`
 
 **Naming Convention (CRITICAL - Updated based on PR reviews):**
-- **Positive** suffix: Tests that validate successful execution paths, valid inputs, expected behavior
-- **Negative** suffix: Tests that validate error handling, invalid inputs, failure scenarios
+- **TestPositive** suffix: Tests that validate successful execution paths, valid inputs, expected behavior
+- **TestNegative** suffix: Tests that validate error handling, invalid inputs, failure scenarios
 - No suffix: Utility tests (e.g., structure size validation) that don't fit positive/negative categories
-- **IMPORTANT**: Use suffix (e.g., `...Positive`, `...Negative`), NOT prefix (e.g., `positive_...`, `negative_...`)
+- **IMPORTANT**: Use suffix (e.g., `...TestPositive`, `...TestNegative`), NOT prefix (e.g., `positive_...`, `negative_...`)
 
 **Examples:**
 ```cpp
-// Negative tests (error cases) - Note: Negative is SUFFIX
-TEST_F(ComponentTest, STORAGE_API_GetHDSettings_NullPointerNegative)
-TEST_F(ComponentTest, STORAGE_API_GetHDSettings_BackendReadErrorNegative)
-TEST_F(ComponentTest, NVRAM_PutNvHeaderInfo_NVRAMWriteFailureNegative)
+// Negative tests (error cases) - Note: TestNegative is SUFFIX
+TEST_F(ComponentTest, STORAGE_API_GetHDSettings_NullPointerTestNegative)
+TEST_F(ComponentTest, STORAGE_API_GetHDSettings_BackendReadErrorTestNegative)
+TEST_F(ComponentTest, NVRAM_PutNvHeaderInfo_NVRAMWriteFailureTestNegative)
 
-// Positive tests (success cases) - Note: Positive is SUFFIX
-TEST_F(ComponentTest, STORAGE_API_GetHDSettings_ValidNVRAMDataPositive)
-TEST_F(ComponentTest, STORAGE_API_GetHDSettings_MultipleConsecutiveCallsPositive)
-TEST_F(ComponentTest, NVRAM_PutNvHeaderInfo_ValidHeaderPositive)
+// Positive tests (success cases) - Note: TestPositive is SUFFIX
+TEST_F(ComponentTest, STORAGE_API_GetHDSettings_ValidNVRAMDataTestPositive)
+TEST_F(ComponentTest, STORAGE_API_GetHDSettings_MultipleConsecutiveCallsTestPositive)
+TEST_F(ComponentTest, NVRAM_PutNvHeaderInfo_ValidHeaderTestPositive)
 
 // Utility tests (no suffix)
 TEST_F(ComponentTest, STORAGE_API_GetHDSettings_StructureSize)
@@ -53,11 +53,17 @@ TEST_F(ComponentTest, STORAGE_API_GetHDSettings_StructureSize)
 
 **Legacy Format (Being Phased Out):**
 Some existing tests may use the older `positive_` / `negative_` prefix format. When adding new tests to existing files:
-- Use the **suffix format** (Positive/Negative at end) for all new tests
+- Use the **suffix format** (TestPositive/TestNegative at end) for all new tests
 - Do NOT modify existing test names unless explicitly requested
 - Apply suffix format consistently for all new test cases in the same PR
 
 ## Mock Setup and Test Assertions Best Practices
+
+**No Same-Component Mocks (MANDATORY):**
+- L2 tests must **never** mock functions belonging to the component under test
+- All functions in files compiled via `src.mk` run as real code and must not be mocked
+- **Always check `src.mk` first** to understand which files are compiled directly
+- Only mock functions from external dependencies (other components, OS interfaces, hardware interfaces)
 
 **Mock Setup Pattern (CRITICAL - Updated based on PR reviews):**
 - Use `EXPECT_CALL` (not `ON_CALL`) in each individual test case
@@ -135,7 +141,7 @@ EXPECT_CALL(GetCoreMock(), APIWriteNVRAM(...))
 
 **Example (CORRECT):**
 ```cpp
-TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_ValidNVRAMDataPositive)
+TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_ValidNVRAMDataTestPositive)
 {
     NVRAM_HD_SETTINGS settings;
     STATUS ret;
@@ -245,7 +251,7 @@ Each test must have a Doxygen-style comment block with:
  * @param[out]   : None
  * @return       : ILLEGAL_PARAMETER
  **/
-TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_NullPointer)
+TEST_F(StorageUtilComponentTest, STORAGE_API_GetHDSettings_NullPointerTestNegative)
 {
     STATUS ret;
     
@@ -288,9 +294,9 @@ TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_NullPointer)
 
 ### Code Style Requirements:
 1. **Test Naming Convention (MANDATORY):**
-   - Test names MUST end with `Positive` or `Negative` suffix (NOT prefix)
-   - Format: `<APIFunction>_<Scenario><Positive|Negative>`
-   - Example: `NVRAM_PutNvHeaderInfo_ValidHeaderPositive` (CORRECT)
+   - Test names MUST end with `TestPositive` or `TestNegative` suffix (NOT prefix)
+   - Format: `<APIFunction>_<TestScenario>Test<Positive|Negative>`
+   - Example: `NVRAM_PutNvHeaderInfo_ValidHeaderTestPositive` (CORRECT)
    - Example: `positive_NVRAM_PutNvHeaderInfo_ValidHeader` (INCORRECT - old format)
 
 2. **Code Formatting for EXPECT_CALL (CRITICAL):**
@@ -368,7 +374,7 @@ TEST_F(StorageUtilComponentTest, negative_STORAGE_API_GetHDSettings_NullPointer)
  * @param[out]   : None
  * @return       : ILLEGAL_PARAMETER
  **/
-TEST_F(StorageUtilComponentTest, STORAGE_API_GetVersionInfo_BothParametersNullNegative)
+TEST_F(StorageUtilComponentTest, STORAGE_API_GetVersionInfo_BothParametersNullTestNegative)
 {
     STATUS ret;
     
@@ -398,7 +404,7 @@ TEST_F(StorageUtilComponentTest, STORAGE_API_GetVersionInfo_BothParametersNullNe
  * @param[out]   : Header written to NVRAM
  * @return       : OK
  **/
-TEST_F(StorageUtilComponentTest, NVRAM_PutNvHeaderInfo_ValidHeaderPositive)
+TEST_F(StorageUtilComponentTest, NVRAM_PutNvHeaderInfo_ValidHeaderTestPositive)
 {
     NVRAM_HEADER_INFO header;
     STATUS ret;
