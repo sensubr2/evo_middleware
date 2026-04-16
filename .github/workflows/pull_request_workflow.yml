@@ -56,8 +56,8 @@ jobs:
           yaml_count=$(grep -E '\.github/workflows/.*\.yml$' changed_files.txt | wc -l)
           total_count=$(wc -l < changed_files.txt)
           
-          # Check for documentation-only changes (README, .md files, docs/, evo_mw_design_rst/ .rst files)
-          doc_count=$(grep -E '(README\.md|\.github/.*\.md|docs/.*\.md|.*\.md|evo_mw_design_rst/.*\.rst)$' changed_files.txt | wc -l)
+          # Check for documentation-only changes (README, .md files, docs/, .rst files)
+          doc_count=$(grep -E '(README\.md|\.github/.*\.md|docs/.*\.md|.*\.md|.*\.rst)$' changed_files.txt | wc -l)
           
           # Check for L1 test changes (including L1.yml workflow file)
           l1_changes=$(grep -E '(evo_tools/L1Tests/|\.github/workflows/L1\.yml)' changed_files.txt | wc -l)
@@ -72,12 +72,12 @@ jobs:
           l4_changes=$(grep -E '\.github/workflows/L4.*\.yml' changed_files.txt | wc -l)
           
           # Check for any code changes (non-yaml, non-docs, non-workflow-scripts)
-          # Exclude .github/scripts/ and evo_mw_design_rst/ as these are workflow infrastructure scripts and documentation
-          code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|evo_mw_design_rst/.*\.rst$)' changed_files.txt | wc -l)
+          # Exclude .github/scripts/ and all .rst files as these are workflow infrastructure scripts and documentation
+          code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|.*\.rst$)' changed_files.txt | wc -l)
           
           # Check for non-test code changes (excluding test directories, yaml, docs, workflow scripts, and design docs)
           # Workflow scripts in .github/scripts/ should not trigger full test runs
-          non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/mocks/|evo_tools/droid/|evo_mw_design_rst/.*\.rst$)' changed_files.txt | wc -l)
+          non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/mocks/|evo_tools/droid/|.*\.rst$)' changed_files.txt | wc -l)
           
           # Determine if YAML-only changes
           if [ "$yaml_count" -gt 0 ] && [ "$code_changes" -eq 0 ] && [ "$doc_count" -eq 0 ]; then
@@ -95,7 +95,7 @@ jobs:
           
           # Detect agent + md only changes (.github/agents/** and *.md / *.rst only)
           # All changes must be agent files or documentation files (no code, no yaml)
-          non_agent_md_changes=$(grep -v -E '(\.github/agents/|.*\.md$|evo_mw_design_rst/.*\.rst$)' changed_files.txt | wc -l)
+          non_agent_md_changes=$(grep -v -E '(\.github/agents/|.*\.md$|.*\.rst$)' changed_files.txt | wc -l)
           if [ "$non_agent_md_changes" -eq 0 ] && [ "$total_count" -gt 0 ]; then
             echo "agent_md_only=true" >> $GITHUB_OUTPUT
           else
@@ -191,6 +191,9 @@ jobs:
           elif [ "${{ steps.filter.outputs.has_l1_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l2_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l4_changes }}" = "true" ] && [ "${{ steps.filter.outputs.has_l3_changes }}" = "false" ]; then
             echo "run_mode=l1_l2_l4" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: L1 + L2 + L4 - L1, L2 and L4 workflow changes detected"
+          elif [ "${{ steps.filter.outputs.has_l1_changes }}" = "false" ] && [ "${{ steps.filter.outputs.has_l2_changes }}" = "false" ] && [ "${{ steps.filter.outputs.has_l3_changes }}" = "false" ] && [ "${{ steps.filter.outputs.has_l4_changes }}" = "false" ]; then
+            echo "run_mode=yaml_only" >> $GITHUB_OUTPUT
+            echo "🎯 Run Mode: YAML_ONLY - Only doc/yaml/workflow changes detected (run cost checks only)"
           else
             echo "run_mode=full" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: FULL - Running all tests"
