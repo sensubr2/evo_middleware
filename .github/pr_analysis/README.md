@@ -166,3 +166,72 @@ All files are uploaded as workflow artifacts for download.
 - All files are **gitignored** and only available in workflow artifacts
 - Artifacts are retained for **30 days**
 - HTML reports are self-contained with embedded images for easy distribution
+
+## Feature Delivery PR Analysis (NEW)
+
+### Overview
+
+A specialized analyzer that focuses exclusively on **feature delivery PRs** - those with `feat:` or `story:` prefixes. This helps teams track:
+- Feature delivery velocity
+- What features have been delivered
+- Ratio of feature work vs other changes
+- Historical feature delivery trends
+
+### What are Feature Delivery PRs?
+
+According to repository PR naming conventions:
+- **`feat:`** - PRs introducing new features
+- **`story:`** - PRs implementing user stories
+
+Distinguished from other PR types (`test:`, `workflow:`, `l1:`, `l2:`, `l3:`, `agent:`, `codeQL:`)
+
+### Quick Start
+
+```bash
+# Using the wrapper script (recommended)
+.github/scripts/run_feature_delivery_report.sh --period 1month --print
+
+# Or directly with Python
+export GITHUB_TOKEN="your_token"
+python .github/scripts/get_feature_delivery_prs.py --period 1month --print
+```
+
+### Via GitHub Actions
+
+1. Go to **Actions** → **Feature Delivery PR Analysis**
+2. Click **Run workflow**
+3. Select period (1week, 1month, 3months, 6months, 1year, all)
+4. Choose whether to print report
+5. Click **Run workflow**
+
+### Report Output
+
+Reports include:
+- **Summary**: Total PRs, feature delivery count/percentage, breakdown by type
+- **Feature PRs (feat:)**: Table with PR#, title, author, merge date, link
+- **Story PRs (story:)**: Table with PR#, title, author, merge date, link
+
+Reports are saved as: `feature_delivery_<timestamp>.md`
+
+### Available Formats
+
+- **Markdown** (default): Human-readable tables
+- **JSON**: Machine-readable for data analysis/dashboards
+
+### Use Cases
+
+1. **Monthly Feature Review**: Track monthly feature delivery for team reviews
+2. **Release Planning**: Collect features for release notes
+3. **Velocity Tracking**: Monitor feature delivery trends over time
+4. **Data Export**: Export to JSON for BI tools and dashboards
+
+### Documentation
+
+- **Quick Start**: [QUICKSTART_FEATURE_DELIVERY.md](./QUICKSTART_FEATURE_DELIVERY.md)
+- **Full Documentation**: [README_FEATURE_DELIVERY.md](./README_FEATURE_DELIVERY.md)
+- **Script**: `.github/scripts/get_feature_delivery_prs.py`
+- **Workflow**: `.github/workflows/feature_delivery_analysis.yml`
+
+### Automatic Schedule
+
+The workflow runs automatically on the 1st of each month at midnight UTC, analyzing the previous month's feature delivery PRs.

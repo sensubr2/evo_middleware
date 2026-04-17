@@ -1,0 +1,97 @@
+name: Feature Delivery PR Analysis
+
+on:
+  workflow_dispatch:
+    inputs:
+      ticket_numbers:
+        description: 'Comma-separated CR or IPDTH ticket numbers (e.g., CR-123,IPDTH-456)'
+        required: true
+        type: string
+      print_report:
+        description: 'Print report to console'
+        required: false
+        default: true
+        type: boolean
+  
+  schedule:
+    - cron: '0 0 1 * *'
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  analyze-feature-delivery:
+    runs-on: ubuntu-latest
+    name: Analyze Feature Delivery PRs
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+      
+      - name: Install dependencies
+        run: |
+          pip install requests pytz
+      
+      - name: Run feature delivery analysis
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          TICKETS="${{ github.event.inputs.ticket_numbers || '' }}"
+          PRINT_FLAG=""
+          if [ "${{ github.event.inputs.print_report }}" = "true" ]; then
+            PRINT_FLAG="--print"
+          fi
+          
+          if [ -n "$TICKETS" ]; then
+            echo "Analyzing feature delivery PRs for tickets: $TICKETS"
+            python .github/scripts/get_feature_delivery_prs.py \
+              --tickets "$TICKETS" \
+              $PRINT_FLAG
+          else
+            echo "Running scheduled analysis for last month"
+            python .github/scripts/get_feature_delivery_prs.py \
+              --period "1month" \
+              $PRINT_FLAG
+          fi
+      
+      - name: Commit report to repository
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          
+          if [ -n "$(git status --porcelain .github/pr_analysis/)" ]; then
+            git add .github/pr_analysis/feature_delivery_*.md
+            git commit -m "workflow: Add feature delivery PR analysis report"
+            git push
+            echo "Report committed to repository"
+          else
+            echo "No changes to commit"
+          fi
+      
+      - name: Upload report as artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: feature-delivery-report-${{ github.run_id }}
+          path: .github/pr_analysis/feature_delivery_*.md
+          retention-days: 90
+      
+      - name: Generate summary
+        run: |
+          LATEST_REPORT=$(ls -t .github/pr_analysis/feature_delivery_*.md | head -1)
+          if [ -f "$LATEST_REPORT" ]; then
+            echo "## Feature Delivery PR Analysis Report" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "**Report:** \`$(basename $LATEST_REPORT)\`" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### Report Content" >> $GITHUB_STEP_SUMMARY
+            cat "$LATEST_REPORT" >> $GITHUB_STEP_SUMMARY
+          fi
