@@ -34,16 +34,16 @@ The following table provides a quick overview of all components and their test c
      - 12
    * - MH_NOTIFICATION_SERVICES
      - 39
-   * - player
-     - 3
    * - Processes
      - 61
+   * - player
+     - 9
    * - qt_glue
      - 30
    * - qt_plugins
      - 31
    * - **Total**
-     - **643**
+     - **618**
 
 .. contents::
    :depth: 2
@@ -325,6 +325,26 @@ This section summarizes the test cases implemented in the Processes component.
 
 **Total Processes Component Test Cases: 61**
 
+.. _player_component_l1_testcases_summary:
+
+player Component L1 Test cases Summary
+--------------------------------------------------------
+
+This section summarizes the test cases implemented in the player component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - uplayerTest.cpp
+     - 9
+     - This test suite covers player initialization (PLAYER_Init) and session management (PLAYER_StartSession), including successful initialization, double initialization prevention, semaphore creation failure handling, state verification, pre-existing state cleanup, retry after failure, and basic parameter validation for session start.
+
+**Total player Component Test Cases: 9**
+
 .. _qt_glue_component_l1_testcases_summary:
 
 qt_glue Component L1 Test cases Summary
@@ -379,7 +399,7 @@ This section summarizes the test cases implemented in the qt_plugins component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **643**.
+Total test case count is **618**.
 
 .. note::
-   This includes test cases from all components: AppEngine (196), AppEngineRPC (8), AppEngServer (9), cmaf_ib (17), Core_4_0 (164), Data_Provider (10), EpgEngine (36), HDI_CDI_SHIM_2_0 (27), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (3), Processes (61), qt_glue (30), and qt_plugins (31).
+   This includes test cases from all components: AppEngine (182), AppEngineRPC (8), AppEngServer (9), Core_4_0 (164), Data_Provider (10), EpgEngine (36), HDI_CDI_SHIM_2_0 (27), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), and qt_plugins (31).

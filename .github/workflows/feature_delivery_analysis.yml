@@ -22,7 +22,8 @@ permissions:
 
 jobs:
   analyze-feature-delivery:
-    runs-on: ubuntu-latest
+    runs-on:
+      group: CICD
     name: Analyze Feature Delivery PRs
     
     steps:

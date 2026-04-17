@@ -40,21 +40,18 @@ XSTATUS XDEBUG_RegisterComp(const char *comp_name, unsigned char *comp_id,
 /* UCOS functions */
 OS_EVENT* OSSemCreate(USHORT value)
 {
-    /* Return a dummy semaphore */
-    static OS_EVENT dummy_sem;
-    return &dummy_sem;
+    return GetInstance<Player_uplayerMock>().OSSemCreate((ULONG)value);
 }
 
 void OSSemPend(OS_EVENT *pevent, USHORT timeout, UBYTE *err)
 {
-    /* Success */
-    if (err) *err = 0;
+    GetInstance<Player_uplayerMock>().OSSemPend(pevent, (ULONG)timeout,
+                                                  (BYTE*)err);
 }
 
 OS_STATUS OSSemPost(OS_EVENT *pevent)
 {
-    /* Return success */
-    return 0;
+    return (OS_STATUS)GetInstance<Player_uplayerMock>().OSSemPost(pevent);
 }
 
 /* Player notification functions */
