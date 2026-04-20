@@ -69,7 +69,12 @@ STATUS PLAYER_HandleFSMInput(PLAYER_SESSION_INSTANCE *session, PLAYER_INPUT play
 /* Content utility functions */
 STATUS CU_GetContentType(unsigned char *content_identifier, CU_CONTENT_TYPE *type)
 {
-    /* Return a default content type */
+    /* Delegate to mock if available, otherwise return default */
+    auto ptr = dynamic_cast<Player_uplayerMock*>(_evo_moduleMocks.get());
+    if (ptr != nullptr)
+    {
+        return ptr->CU_GetContentTypeStatus(content_identifier, type);
+    }
     if (type) *type = CU_CONTENT_TYPE_SERVICE;
     return OK;
 }
@@ -79,6 +84,41 @@ STATUS CU_GetContentSource(unsigned char *content_identifier, CU_CONTENT_SOURCE 
     /* Return a default content source */
     if (source) *source = CU_CONTENT_SOURCE_LOCAL;
     return OK;
+}
+
+/* Plugin interface function wrappers */
+STATUS PLUGIN_StartSession(PLUGIN_SESSION_START_PARAM *param,
+                           PLAYER_SESSION_HANDLE *handle)
+{
+    auto ptr = dynamic_cast<Player_uplayerMock*>(_evo_moduleMocks.get());
+    if (ptr != nullptr)
+    {
+        return ptr->PLUGIN_StartSession(param, handle);
+    }
+    if (handle) *handle = 0;
+    return OK;
+}
+
+STATUS PLUGIN_StopSession(PLAYER_SESSION_HANDLE handle,
+                          PLAYER_STOP_MODE mode,
+                          ULONG reason)
+{
+    auto ptr = dynamic_cast<Player_uplayerMock*>(_evo_moduleMocks.get());
+    if (ptr != nullptr)
+    {
+        return ptr->PLUGIN_StopSession(handle, mode, reason);
+    }
+    return OK;
+}
+
+BOOLEAN PLUGIN_IsSrcSupported(PLUGIN_SESSION_START_PARAM *param)
+{
+    auto ptr = dynamic_cast<Player_uplayerMock*>(_evo_moduleMocks.get());
+    if (ptr != nullptr)
+    {
+        return (BOOLEAN)(ptr->PLUGIN_IsSrcSupported(param) == OK ? TRUE : FALSE);
+    }
+    return FALSE;
 }
 
 }

@@ -121,10 +121,27 @@ public:
     /* Mock for OSSemPost */
     MOCK_METHOD1(OSSemPost, BYTE(OS_EVENT *sem));
 
-    /* Mock for content_util function */
+    /* Mock for content_util functions */
     MOCK_METHOD1(CU_GetContentSource, CU_CONTENT_SOURCE(const UBYTE *content_id));
 
     MOCK_METHOD1(CU_GetContentType, CU_CONTENT_TYPE(const UBYTE *content_id));
+
+    /* Mock for CU_GetContentType with output parameter (STATUS-based API) */
+    MOCK_METHOD2(CU_GetContentTypeStatus,
+                 STATUS(UBYTE *content_id, CU_CONTENT_TYPE *type));
+
+    /* Mock for plugin interface functions */
+    MOCK_METHOD2(PLUGIN_StartSession,
+                 STATUS(PLUGIN_SESSION_START_PARAM *param,
+                        PLAYER_SESSION_HANDLE *handle));
+
+    MOCK_METHOD3(PLUGIN_StopSession,
+                 STATUS(PLAYER_SESSION_HANDLE handle,
+                        PLAYER_STOP_MODE mode,
+                        ULONG reason));
+
+    MOCK_METHOD1(PLUGIN_IsSrcSupported,
+                 STATUS(PLUGIN_SESSION_START_PARAM *param));
 };
 
 /* C wrapper functions to redirect calls to mock */
@@ -145,6 +162,16 @@ STATUS PLAYER_FreeSession(PLAYER_SESSION_HANDLE player_handle);
 
 void PLAYER_Lock(void);
 void PLAYER_Release(void);
+
+/* Plugin interface wrappers */
+STATUS PLUGIN_StartSession(PLUGIN_SESSION_START_PARAM *param,
+                           PLAYER_SESSION_HANDLE *handle);
+
+STATUS PLUGIN_StopSession(PLAYER_SESSION_HANDLE handle,
+                          PLAYER_STOP_MODE mode,
+                          ULONG reason);
+
+BOOLEAN PLUGIN_IsSrcSupported(PLUGIN_SESSION_START_PARAM *param);
 
 }
 

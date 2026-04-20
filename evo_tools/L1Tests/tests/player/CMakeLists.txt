@@ -3,7 +3,7 @@
 #
 #  P R O P R I E T A R Y    &    C O N F I D E N T I A L
 #
-#  The copyright of this document is vested in Synamedia Limited without
+#  The copyright of this document is vested in NDS Ltd. without
 #  whose prior written permission its contents must not be published,adapted
 #  or reproduced in any form or disclosed or issued to any third party.
 ##############################################################################
@@ -12,7 +12,7 @@
 #  File Name    :  CMakeList.txt
 #  Version      :
 #  Type of file :  CMakefile
-#  Description  :  Script to compile L1Test component CPP sources
+#  Description  :  Script to compile L1Test Player component CPP sources
 #                  and libraries into an executable.
 #
 ##############################################################################
@@ -53,8 +53,12 @@ cmake_minimum_required(VERSION 3.8)
    add_definitions(
         -DLINT_ERRORS_ONLY=;
         -DLINT_RESTORE=;
-        -DFEATURE_ANALYTICS_LOGGER
-        -DAPI=40)
+        -DFEATURE_ANALYTICS_LOGGER=1
+        -DAPI=40
+        -DPLAYER_MAX_NUMBER_OF_CONTEXTS=2
+        -DPLAYER_MAXIMUM_CLIENTS_SUPPORTED=10
+        -DMAX_SESSIONS_PER_PLUGIN=4
+        -DSAFEC_LIB_SUPPORT=1)
 
    # Force include stub xtvtypes.h to prevent compilation errors with missing types
    add_compile_options(-include ${CMAKE_CURRENT_SOURCE_DIR}/stubs/xtvtypes.h)
@@ -69,13 +73,18 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/HAL/nds_include/mor/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/nds/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/navigator/inc/
         ${INC_FILE_OFFSET}/evo_middleware/player/uplayer/include/
         ${INC_FILE_OFFSET}/evo_middleware/player/uplayer/source/inc/
         ${INC_FILE_OFFSET}/evo_middleware/helper/content_util/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/helper/content_util/include/
+        ${INC_FILE_OFFSET}/evo_middleware/helper/xdebug/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
+        ${INC_FILE_OFFSET}/evo_middleware/system/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/msp/Dep/HeaderFiles/xtv/include/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/msp/Dep/HeaderFiles/xtv/xtvser/inc/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/xtvser_inc_comp/mor/
+        ${INC_FILE_OFFSET}/ciscosafec/include/
         ${MOCK_FILE_OFFSET}/player/
         ${MOCK_FILE_OFFSET})
 

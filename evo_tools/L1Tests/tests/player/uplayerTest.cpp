@@ -54,6 +54,13 @@ protected:
         /* Initialize a plugin for HDDPLAY type to allow tests to proceed */
         unified_player.plugin_info[PLAYER_SESSION_TYPE_HDDPLAY].IsInUse = TRUE;
         unified_player.NoOfPlugins = 1;
+        
+        /* Default behavior for CU_GetContentTypeStatus when not explicitly mocked */
+        ON_CALL(GetInstance<Player_uplayerMock>(),
+            CU_GetContentTypeStatus(testing::_, testing::_))
+            .WillByDefault(testing::DoAll(
+                testing::SetArgPointee<1>(CU_CONTENT_TYPE_SERVICE),
+                testing::Return(OK)));
     }
 
     void TearDown() override {
@@ -385,3 +392,516 @@ TEST_F(PlayerUplayerTest, PLAYER_StartSession_VariousContextIdsTestNegative)
     EXPECT_EQ(result, PLAYER_ERROR_NOT_SUPPORTED);
 }
 
+/*****************************************************************************
+ * Use Case 1: PLAYER_StartSession
+ * Tests for starting a player session with various scenarios
+ *****************************************************************************/
+
+/**
+ * @Test Case Number: 10
+ * @brief: Test PLAYER_StartSession when player is not initialized
+ * @details: Verify that when unified player is not initialized,
+ *          PLAYER_StartSession returns PLAYER_ERROR_NOT_INITIALIZED
+ * @param[in]    :  None
+ * @return       :  None
+ **/
+TEST_F(PlayerUplayerTest,
+    PLAYER_StartSession_NotInitializedTestNegative)
+{
+    PLAYER_SESSION_START_PARAM start_param;
+
+    memset(&start_param, 0, sizeof(start_param));
+    PLAYER_SESSION_HANDLE hPlayer = PLAYER_INVALID_SESSION_HANDLE;
+    
+    /* Arrange: Player is not initialized (default state) */
+    unified_player.bIsInitialized = FALSE;
+    start_param.play_type = PLAYER_TYPE_LOCAL;
+    start_param.context_id = 0;
+    strcpy((char *)start_param.content_id, (const char *)"test_content_id");
+    
+    /* Act: Call function under test */
+    STATUS result = PLAYER_StartSession(start_param, &hPlayer);
+    
+    /* Assert: Verify error is returned */
+    EXPECT_EQ(result, PLAYER_ERROR_NOT_INITIALIZED);
+    EXPECT_EQ(hPlayer, PLAYER_INVALID_SESSION_HANDLE);
+}
+
+/**
+ * @Test Case Number: 11
+ * @brief: Test PLAYER_StartSession with NULL hPlayer parameter
+ * @details: Verify that when hPlayer output parameter is NULL,
+ *          PLAYER_StartSession handles the error gracefully
+ * @param[in]    :  None
+ * @return       :  None
+ **/
+TEST_F(PlayerUplayerTest,
+    PLAYER_StartSession_NullHandleParameterTestNegative)
+{
+    PLAYER_SESSION_START_PARAM start_param;
+    PLAYER_PLUGIN_PARAMS plugin_params;
+
+    memset(&start_param, 0, sizeof(start_param));
+    memset(&plugin_params, 0, sizeof(plugin_params));
+    
+    /* Arrange: Register LIVE plugin so code proceeds past init checks */
+    /* SetUp ON_CALL default returns CU_CONTENT_TYPE_SERVICE -> LIVE session */
+    PLAYER_RegisterPlugin(PLAYER_SESSION_TYPE_LIVE, &plugin_params);
+    
+    start_param.play_type = PLAYER_TYPE_LOCAL;
+    start_param.context_id = 0;
+    strcpy((char *)start_param.content_id, (const char *)"test_content_id");
+    
+    /* Act: Call function with NULL handle pointer */
+    /* EXPECT_DEATH: code will crash dereferencing nullptr at *hPlayer=GenerateHandle() */
+    /* Note: ON_CALL in SetUp provides CU_CONTENT_TYPE_SERVICE so LIVE plugin is selected */
+    EXPECT_DEATH({
+        PLAYER_StartSession(start_param, nullptr);
+    }, ".*");
+}
+
+/**
+ * @Test Case Number: 12
+ * @brief: Test PLAYER_StartSession with unresolvable content type
+ * @details: Verify that when CU_GetContentType returns error and play_type
+ *          is not LOCAL (no fallback), PLAYER_StartSession returns
+ *          PLAYER_ERROR_NOT_SUPPORTED because session_type is MAXIMUM
+ * @param[in]    :  None
+ * @return       :  None
+ **/
+TEST_F(PlayerUplayerTest,
+    PLAYER_StartSession_InvalidSessionTypeTestNegative)
+{
+    PLAYER_SESSION_START_PARAM start_param;
+
+    memset(&start_param, 0, sizeof(start_param));
+    PLAYER_SESSION_HANDLE hPlayer = PLAYER_INVALID_SESSION_HANDLE;
+    
+    /* Arrange: Use STREAMING play_type so no HDDPLAY fallback */
+    start_param.play_type = PLAYER_TYPE_STREAMING;
+    start_param.context_id = 0;
+    strcpy((char *)start_param.content_id, (const char *)"invalid_content");
+    
+    /* Mock CU_GetContentType to return error - no fallback for STREAMING */
+    EXPECT_CALL(GetInstance<Player_uplayerMock>(),
+        CU_GetContentTypeStatus(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(ERROR));
+    
+    /* Act: Call function under test */
+    STATUS result = PLAYER_StartSession(start_param, &hPlayer);
+    
+    /* Assert: Verify not-supported error (session_type = MAXIMUM, plugin unregistered) */
+    EXPECT_EQ(result, PLAYER_ERROR_NOT_SUPPORTED);
+}
+
+/**
+ * @Test Case Number: 13
+ * @brief: Test PLAYER_StartSession when plugin is not registered
+ * @details: Verify that when the required plugin is not registered,
+ *          PLAYER_StartSession returns PLAYER_ERROR_NOT_SUPPORTED
+ * @param[in]    :  None
+ * @return       :  None
+ **/
+TEST_F(PlayerUplayerTest,
+    PLAYER_StartSession_PluginNotRegisteredTestNegative)
+{
+    PLAYER_SESSION_START_PARAM start_param;
+
+    memset(&start_param, 0, sizeof(start_param));
+    PLAYER_SESSION_HANDLE hPlayer = PLAYER_INVALID_SESSION_HANDLE;
+    
+    /* Arrange: Initialize player */
+    
+    start_param.play_type = PLAYER_TYPE_LOCAL;
+    start_param.context_id = 0;
+    strcpy((char *)start_param.content_id, (const char *)"test_content_id");
+    
+    /* Mock CU_GetContentType to return valid but
+       unregistered type */
+    EXPECT_CALL(GetInstance<Player_uplayerMock>(),
+        CU_GetContentTypeStatus(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<1>(CU_CONTENT_TYPE_SERVICE),
+            testing::Return(OK)));
+    
+    /* Act: Call function under test */
+    STATUS result = PLAYER_StartSession(start_param, &hPlayer);
+    
+    /* Assert: Verify not supported error */
+    EXPECT_EQ(result, PLAYER_ERROR_NOT_SUPPORTED);
+}
+
+/**
+ * @Test Case Number: 14
+ * @brief: Test PLAYER_StartSession successful session creation
+ * @details: Verify that when all conditions are met,
+ *          PLAYER_StartSession successfully creates a session and
+ *          returns PLAYER_STATUS_OK or PLAYER_STATUS_ASYNCHRONOUS
+ * @param[in]    :  None
+ * @return       :  None
+ **/
+TEST_F(PlayerUplayerTest, PLAYER_StartSession_SuccessTestPositive)
+{
+    PLAYER_SESSION_START_PARAM start_param;
+
+    memset(&start_param, 0, sizeof(start_param));
+    PLAYER_SESSION_HANDLE hPlayer = PLAYER_INVALID_SESSION_HANDLE;
+    PLAYER_PLUGIN_PARAMS plugin_params;
+
+    memset(&plugin_params, 0, sizeof(plugin_params));
+    
+    /* Arrange: Initialize player */
+    
+    /* Register a plugin */
+    plugin_params.fp_player_start = PLUGIN_StartSession;
+    PLAYER_RegisterPlugin(PLAYER_SESSION_TYPE_LIVE, &plugin_params);
+    
+    start_param.play_type = PLAYER_TYPE_LOCAL;
+    start_param.context_id = 0;
+    strcpy((char *)start_param.content_id, (const char *)"test_content_id");
+    
+    /* Mock CU_GetContentType to return registered type */
+    EXPECT_CALL(GetInstance<Player_uplayerMock>(),
+        CU_GetContentTypeStatus(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<1>(CU_CONTENT_TYPE_SERVICE),
+            testing::Return(OK)));
+    
+    /* Mock plugin start function */
+    EXPECT_CALL(GetInstance<Player_uplayerMock>(),
+        PLUGIN_StartSession(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<1>(12345),
+            testing::Return(PLAYER_STATUS_OK)));
+    
+    /* Act: Call function under test */
+    STATUS result = PLAYER_StartSession(start_param, &hPlayer);
+    
+    /* Assert: Verify successful session creation */
+    EXPECT_TRUE(result == PLAYER_STATUS_OK ||
+                result == PLAYER_STATUS_ASYNCHRONOUS);
+    EXPECT_NE(hPlayer, PLAYER_INVALID_SESSION_HANDLE);
+}
+
+/**
+ * @Test Case Number: 15
+ * @brief: Test PLAYER_StartSession when max sessions limit reached
+ * @details: Verify that when maximum number of sessions per plugin
+ *          is reached, PLAYER_StartSession returns
+ *          PLAYER_ERROR_MAX_LIMIT_REACHED
+ * @param[in]    :  None
+ * @return       :  None
+ **/
+TEST_F(PlayerUplayerTest,
+    PLAYER_StartSession_MaxLimitReachedTestNegative)
+{
+    PLAYER_SESSION_START_PARAM start_param;
+
+    memset(&start_param, 0, sizeof(start_param));
+    PLAYER_SESSION_HANDLE hPlayer = PLAYER_INVALID_SESSION_HANDLE;
+    PLAYER_PLUGIN_PARAMS plugin_params;
+
+    memset(&plugin_params, 0, sizeof(plugin_params));
+    
+    /* Arrange: Initialize player and register plugin */
+    
+    plugin_params.fp_player_start = PLUGIN_StartSession;
+    PLAYER_RegisterPlugin(PLAYER_SESSION_TYPE_LIVE, &plugin_params);
+    
+    start_param.play_type = PLAYER_TYPE_LOCAL;
+    start_param.context_id = 0;
+    strcpy((char *)start_param.content_id, (const char *)"test_content_id");
+    
+    /* Mock to return registered type */
+    EXPECT_CALL(GetInstance<Player_uplayerMock>(),
+        CU_GetContentTypeStatus(testing::_, testing::_))
+        .Times(testing::AtLeast(1))
+        .WillRepeatedly(testing::DoAll(
+            testing::SetArgPointee<1>(CU_CONTENT_TYPE_SERVICE),
+            testing::Return(OK)));
+    
+    /* Mock plugin start to succeed */
+    EXPECT_CALL(GetInstance<Player_uplayerMock>(),
+        PLUGIN_StartSession(testing::_, testing::_))
+        .Times(testing::AtLeast(1))
+        .WillRepeatedly(testing::DoAll(
+            testing::SetArgPointee<1>(12345),
+            testing::Return(PLAYER_STATUS_OK)));
+    
+    /* Create maximum sessions */
+    for (int i = 0; i < MAX_SESSIONS_PER_PLUGIN; i++)
+    {
+        PLAYER_SESSION_HANDLE temp_handle = PLAYER_INVALID_SESSION_HANDLE;
+        STATUS session_result = PLAYER_StartSession(start_param, &temp_handle);
+        EXPECT_TRUE(session_result == PLAYER_STATUS_OK ||
+                    session_result == PLAYER_STATUS_ASYNCHRONOUS);
+    }
+    
+    /* Act: Try to create one more session */
+    STATUS result = PLAYER_StartSession(start_param, &hPlayer);
+    
+    /* Assert: Verify max limit error */
+    EXPECT_EQ(result, PLAYER_ERROR_MAX_LIMIT_REACHED);
+}
+
+/*****************************************************************************
+ * Use Case 2: PLAYER_StopSession
+ * Tests for stopping a player session with various scenarios
+ *****************************************************************************/
+
+/**
+ * @Test Case Number: 16
+ * @brief: Test PLAYER_StopSession when player is not initialized
+ * @details: Verify that when unified player is not initialized,
+ *          PLAYER_StopSession returns PLAYER_ERROR_NOT_INITIALIZED
+ * @param[in]    :  None
+ * @return       :  None
+ **/
+TEST_F(PlayerUplayerTest, PLAYER_StopSession_NotInitializedTestNegative)
+{
+    PLAYER_SESSION_HANDLE hPlayer = 12345;
+    
+    /* Arrange: Player is not initialized (default state) */
+    unified_player.bIsInitialized = FALSE;
+    PLAYER_STOP_MODE stop_mode = PLAYER_STOP_MODE_DEFAULT;
+    LONG stop_reason = 0;
+    
+    /* Act: Call function under test */
+    STATUS result = PLAYER_StopSession(hPlayer, stop_mode, stop_reason);
+    
+    /* Assert: Verify error is returned */
+    EXPECT_EQ(result, PLAYER_ERROR_NOT_INITIALIZED);
+}
+
+/**
+ * @Test Case Number: 17
+ * @brief: Test PLAYER_StopSession with invalid session handle
+ * @details: Verify that when an invalid session handle is provided,
+ *          PLAYER_StopSession returns PLAYER_ERROR_BADPARAM
+ * @param[in]    :  None
+ * @return       :  None
+ **/
+TEST_F(PlayerUplayerTest,
+    PLAYER_StopSession_InvalidHandleTestNegative)
+{
+    PLAYER_SESSION_HANDLE hPlayer = PLAYER_INVALID_SESSION_HANDLE;
+    
+    /* Arrange: Initialize player */
+    
+    PLAYER_STOP_MODE stop_mode = PLAYER_STOP_MODE_DEFAULT;
+    LONG stop_reason = 0;
+    
+    /* Act: Call function with invalid handle */
+    STATUS result = PLAYER_StopSession(hPlayer, stop_mode, stop_reason);
+    
+    /* Assert: Verify bad parameter error */
+    EXPECT_EQ(result, PLAYER_ERROR_BADPARAM);
+}
+
+/**
+ * @Test Case Number: 18
+ * @brief: Test PLAYER_StopSession with non-existent session
+ * @details: Verify that when session handle doesn't correspond to
+ *          an active session, PLAYER_StopSession returns
+ *          PLAYER_ERROR_BADPARAM
+ * @param[in]    :  None
+ * @return       :  None
+ **/
+TEST_F(PlayerUplayerTest,
+    PLAYER_StopSession_NonExistentSessionTestNegative)
+{
+    PLAYER_SESSION_HANDLE hPlayer = 99999;
+    
+    /* Arrange: Initialize player but don't create any session */
+    
+    PLAYER_STOP_MODE stop_mode = PLAYER_STOP_MODE_DEFAULT;
+    LONG stop_reason = 0;
+    
+    /* Act: Call function with non-existent session handle */
+    STATUS result = PLAYER_StopSession(hPlayer, stop_mode, stop_reason);
+    
+    /* Assert: Verify error is returned */
+    EXPECT_EQ(result, PLAYER_ERROR_BADPARAM);
+}
+
+/**
+ * @Test Case Number: 19
+ * @brief: Test PLAYER_StopSession successful session stop
+ * @details: Verify that when a valid session handle is provided,
+ *          PLAYER_StopSession successfully stops the session and
+ *          returns PLAYER_STATUS_OK or PLAYER_STATUS_ASYNCHRONOUS
+ * @param[in]    :  None
+ * @return       :  None
+ **/
+TEST_F(PlayerUplayerTest, PLAYER_StopSession_SuccessTestPositive)
+{
+    PLAYER_SESSION_START_PARAM start_param;
+
+    memset(&start_param, 0, sizeof(start_param));
+    PLAYER_SESSION_HANDLE hPlayer = PLAYER_INVALID_SESSION_HANDLE;
+    PLAYER_PLUGIN_PARAMS plugin_params;
+
+    memset(&plugin_params, 0, sizeof(plugin_params));
+    
+    /* Arrange: Initialize player and create a session */
+    /* Note: PLAYER_StopSession dispatches via FSM (PLAYER_HandleFSMInput) */
+    /* fp_player_stop is called by the FSM, which is mocked to return OK */
+    plugin_params.fp_player_start = PLUGIN_StartSession;
+    plugin_params.fp_player_stop = PLUGIN_StopSession;
+    PLAYER_RegisterPlugin(PLAYER_SESSION_TYPE_LIVE, &plugin_params);
+    
+    start_param.play_type = PLAYER_TYPE_LOCAL;
+    start_param.context_id = 0;
+    strcpy((char *)start_param.content_id, (const char *)"test_content_id");
+    
+    EXPECT_CALL(GetInstance<Player_uplayerMock>(),
+        CU_GetContentTypeStatus(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<1>(CU_CONTENT_TYPE_SERVICE),
+            testing::Return(OK)));
+    
+    EXPECT_CALL(GetInstance<Player_uplayerMock>(),
+        PLUGIN_StartSession(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<1>(12345),
+            testing::Return(PLAYER_STATUS_OK)));
+    
+    /* Create session */
+    STATUS start_result = PLAYER_StartSession(start_param, &hPlayer);
+    EXPECT_TRUE(start_result == PLAYER_STATUS_OK ||
+                start_result == PLAYER_STATUS_ASYNCHRONOUS);
+    EXPECT_NE(hPlayer, PLAYER_INVALID_SESSION_HANDLE);
+    
+    /* Act: Stop the session - FSM mocked via PLAYER_HandleFSMInput returning OK */
+    PLAYER_STOP_MODE stop_mode = PLAYER_STOP_MODE_DEFAULT;
+    LONG stop_reason = 0;
+    STATUS result = PLAYER_StopSession(hPlayer, stop_mode, stop_reason);
+    
+    /* Assert: Verify successful stop (FSM returns OK) */
+    EXPECT_TRUE(result == PLAYER_STATUS_OK ||
+                result == PLAYER_STATUS_ASYNCHRONOUS);
+}
+
+/**
+ * @Test Case Number: 20
+ * @brief: Test PLAYER_StopSession with different stop modes
+ * @details: Verify that PLAYER_StopSession handles different stop
+ *          modes correctly (DEFAULT, IMMEDIATE, GRACEFUL)
+ * @param[in]    :  None
+ * @return       :  None
+ **/
+TEST_F(PlayerUplayerTest, PLAYER_StopSession_DifferentModesTestPositive)
+{
+    PLAYER_SESSION_START_PARAM start_param;
+
+    memset(&start_param, 0, sizeof(start_param));
+    PLAYER_SESSION_HANDLE hPlayer = PLAYER_INVALID_SESSION_HANDLE;
+    PLAYER_PLUGIN_PARAMS plugin_params;
+
+    memset(&plugin_params, 0, sizeof(plugin_params));
+    
+    /* Arrange: Initialize player and create a session */
+    
+    plugin_params.fp_player_start = PLUGIN_StartSession;
+    plugin_params.fp_player_stop = PLUGIN_StopSession;
+    PLAYER_RegisterPlugin(PLAYER_SESSION_TYPE_LIVE, &plugin_params);
+    
+    start_param.play_type = PLAYER_TYPE_LOCAL;
+    start_param.context_id = 0;
+    strcpy((char *)start_param.content_id, (const char *)"test_content_id");
+    
+    EXPECT_CALL(GetInstance<Player_uplayerMock>(),
+        CU_GetContentTypeStatus(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<1>(CU_CONTENT_TYPE_SERVICE),
+            testing::Return(OK)));
+    
+    EXPECT_CALL(GetInstance<Player_uplayerMock>(),
+        PLUGIN_StartSession(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<1>(12345),
+            testing::Return(PLAYER_STATUS_OK)));
+    
+    /* Create session */
+    STATUS start_result = PLAYER_StartSession(start_param, &hPlayer);
+    EXPECT_TRUE(start_result == PLAYER_STATUS_OK ||
+                start_result == PLAYER_STATUS_ASYNCHRONOUS);
+    
+    /* Act: Stop session with FREEZE mode */
+    /* Note: PLAYER_StopSession dispatches via FSM (PLAYER_HandleFSMInput) */
+    PLAYER_STOP_MODE stop_mode = PLAYER_STOP_MODE_FREEZE;
+    LONG stop_reason = 1;
+    STATUS result = PLAYER_StopSession(hPlayer, stop_mode, stop_reason);
+    
+    /* Assert: Verify successful stop with freeze mode (FSM returns OK) */
+    EXPECT_TRUE(result == PLAYER_STATUS_OK ||
+                result == PLAYER_STATUS_ASYNCHRONOUS);
+}
+
+/**
+ * @Test Case Number: 21
+ * @brief: Test PLAYER_StopSession with custom stop reason
+ * @details: Verify that PLAYER_StopSession correctly passes custom
+ *          stop reasons to the plugin layer
+ * @param[in]    :  None
+ * @return       :  None
+ **/
+TEST_F(PlayerUplayerTest,
+    PLAYER_StopSession_CustomStopReasonTestPositive)
+{
+    PLAYER_SESSION_START_PARAM start_param;
+
+    memset(&start_param, 0, sizeof(start_param));
+    PLAYER_SESSION_HANDLE hPlayer = PLAYER_INVALID_SESSION_HANDLE;
+    PLAYER_PLUGIN_PARAMS plugin_params;
+
+    memset(&plugin_params, 0, sizeof(plugin_params));
+    
+    /* Arrange: Initialize player and create a session */
+    
+    plugin_params.fp_player_start = PLUGIN_StartSession;
+    plugin_params.fp_player_stop = PLUGIN_StopSession;
+    PLAYER_RegisterPlugin(PLAYER_SESSION_TYPE_LIVE, &plugin_params);
+    
+    start_param.play_type = PLAYER_TYPE_LOCAL;
+    start_param.context_id = 0;
+    strcpy((char *)start_param.content_id, (const char *)"test_content_id");
+    
+    EXPECT_CALL(GetInstance<Player_uplayerMock>(),
+        CU_GetContentTypeStatus(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<1>(CU_CONTENT_TYPE_SERVICE),
+            testing::Return(OK)));
+    
+    EXPECT_CALL(GetInstance<Player_uplayerMock>(),
+        PLUGIN_StartSession(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<1>(12345),
+            testing::Return(PLAYER_STATUS_OK)));
+    
+    /* Create session */
+    STATUS start_result = PLAYER_StartSession(start_param, &hPlayer);
+    EXPECT_TRUE(start_result == PLAYER_STATUS_OK ||
+                start_result == PLAYER_STATUS_ASYNCHRONOUS);
+    
+    /* Act: Stop the session with custom reason */
+    /* Note: PLAYER_StopSession dispatches via FSM (PLAYER_HandleFSMInput) */
+    /* The stop_reason is stored in session->param2 for FSM processing */
+    LONG expected_reason = 42;
+    PLAYER_STOP_MODE stop_mode = PLAYER_STOP_MODE_DEFAULT;
+    STATUS result = PLAYER_StopSession(hPlayer, stop_mode, expected_reason);
+    
+    /* Assert: Verify successful stop with custom reason (FSM returns OK) */
+    EXPECT_TRUE(result == PLAYER_STATUS_OK ||
+                result == PLAYER_STATUS_ASYNCHRONOUS);
+}

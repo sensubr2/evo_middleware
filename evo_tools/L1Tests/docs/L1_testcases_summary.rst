@@ -1,5 +1,4 @@
 EVO Platform L1 Test Cases Summary
-===================================
 
 This document provides a summary of the L1 test cases for various components within the EVO platform. Parameterized test suites are counted individually.
 
