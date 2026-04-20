@@ -13,8 +13,8 @@ on:
         type: string
 
 jobs:
-  sandbox:
-    name: Sandbox
+  evo_c_build:
+    name: evo_c_build
     runs-on: EngIT
     permissions:
       contents: read
@@ -26,15 +26,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.commit_sha }}
-      
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.9'
-      
+
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip python-jenkins requests
-      
+
       - name: Trigger EvoC Sandbox Jenkins Job
         id: trigger_sandbox
         env:
@@ -49,11 +49,11 @@ jobs:
           GITHUB_CHECK_NAME: L4_EvoC_Sandbox_Jenkins
         run: python .github/scripts/trigger_jenkins.py
 
-  sandbox_selenium_astro:
-    name: Sandbox_Selenium_Astro
+  astro_c_selenium:
+    name: astro_c_selenium
     runs-on: EngIT
-    needs: sandbox
-    if: needs.sandbox.result == 'success'
+    needs: evo_c_build
+    if: needs.evo_c_build.result == 'success'
     permissions:
       contents: read
       statuses: write
@@ -62,15 +62,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.commit_sha }}
-      
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.9'
-      
+
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip python-jenkins requests
-      
+
       - name: Trigger EvoC Sandbox Selenium Jenkins Job - Astro
         env:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
@@ -82,15 +82,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ inputs.pr_number }}
           GITHUB_CHECK_NAME: L4_EvoC_Sandbox_Selenium_Jenkins_Astro
-          GITHUB_SANDBOX_BUILD_NUMBER: ${{ needs.sandbox.outputs.build_number }}
+          GITHUB_SANDBOX_BUILD_NUMBER: ${{ needs.evo_c_build.outputs.build_number }}
           STB_PROFILE: Astro
         run: python .github/scripts/trigger_jenkins_selenium.py
 
-  sandbox_selenium_bein:
-    name: Sandbox_Selenium_Bein
+  bein_c_selenium:
+    name: bein_c_selenium
     runs-on: EngIT
-    needs: [sandbox, sandbox_selenium_astro]
-    if: needs.sandbox_selenium_astro.result == 'success'
+    needs: evo_c_build
+    if: needs.evo_c_build.result == 'success'
     permissions:
       contents: read
       statuses: write
@@ -99,15 +99,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.commit_sha }}
-      
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.9'
-      
+
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip python-jenkins requests
-      
+
       - name: Trigger EvoC Sandbox Selenium Jenkins Job - Bein
         env:
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
@@ -119,68 +119,82 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ inputs.pr_number }}
           GITHUB_CHECK_NAME: L4_EvoC_Sandbox_Selenium_Jenkins_Bein
-          GITHUB_SANDBOX_BUILD_NUMBER: ${{ needs.sandbox.outputs.build_number }}
+          GITHUB_SANDBOX_BUILD_NUMBER: ${{ needs.evo_c_build.outputs.build_number }}
           STB_PROFILE: Bein
         run: python .github/scripts/trigger_jenkins_selenium.py
 
-  consolidate_l4_reports:
-    name: Consolidate L4 Reports
+  astro_c_selenium_result:
+    name: astro_c_selenium_result
     runs-on: EngIT
-    needs: [sandbox, sandbox_selenium_astro, sandbox_selenium_bein]
+    needs: astro_c_selenium
     if: always()
     permissions:
       contents: read
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.commit_sha }}
-      
-      # Generate CSV summary for consolidation
-      - name: Generate CSV summary
+      - name: Generate CSV summary for Astro
         run: |
           mkdir -p /tmp/summary
-          
-          # Determine status for each profile
-          astro_result="${{ needs.sandbox_selenium_astro.result }}"
-          bein_result="${{ needs.sandbox_selenium_bein.result }}"
-          
-          total=2
-          passed=0
-          failed=0
-          
+
+          astro_result="${{ needs.astro_c_selenium.result }}"
+
           if [ "$astro_result" = "success" ]; then
-            passed=$((passed + 1))
-          else
-            failed=$((failed + 1))
-          fi
-          
-          if [ "$bein_result" = "success" ]; then
-            passed=$((passed + 1))
-          else
-            failed=$((failed + 1))
-          fi
-          
-          # Overall status
-          if [ $passed -eq 2 ]; then
             build_status="✅ Passed"
-          elif [ $failed -eq 2 ]; then
-            build_status="❌ Failed"
+            passed=1
+            failed=0
           else
-            build_status="⚠️ Partial"
+            build_status="❌ Failed"
+            passed=0
+            failed=1
           fi
-          
-          # Create CSV in format expected by consolidate_l4_reports.py
-          cat > /tmp/summary/l4_evoc_selenium.csv << CSV_HEADER
+
+          cat > /tmp/summary/l4_evoc_selenium_astro.csv << CSV_HEADER
           Project,Target Type,Target Name,Build,Total,Passed,Failed
           CSV_HEADER
-          
-          echo "EvoC,Selenium,Astro_Bein,$build_status,$total,$passed,$failed" >> /tmp/summary/l4_evoc_selenium.csv
-      
-      - name: Upload CSV summary artifact
+
+          echo "EvoC,Selenium,Astro,$build_status,1,$passed,$failed" >> /tmp/summary/l4_evoc_selenium_astro.csv
+
+      - name: Upload Astro CSV summary artifact
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: l4-evoc-reports
+          name: l4-evoc-reports-astro
+          path: /tmp/summary/*.csv
+          if-no-files-found: ignore
+
+  bein_c_selenium_result:
+    name: bein_c_selenium_result
+    runs-on: EngIT
+    needs: bein_c_selenium
+    if: always()
+    permissions:
+      contents: read
+    steps:
+      - name: Generate CSV summary for Bein
+        run: |
+          mkdir -p /tmp/summary
+
+          bein_result="${{ needs.bein_c_selenium.result }}"
+
+          if [ "$bein_result" = "success" ]; then
+            build_status="✅ Passed"
+            passed=1
+            failed=0
+          else
+            build_status="❌ Failed"
+            passed=0
+            failed=1
+          fi
+
+          cat > /tmp/summary/l4_evoc_selenium_bein.csv << CSV_HEADER
+          Project,Target Type,Target Name,Build,Total,Passed,Failed
+          CSV_HEADER
+
+          echo "EvoC,Selenium,Bein,$build_status,1,$passed,$failed" >> /tmp/summary/l4_evoc_selenium_bein.csv
+
+      - name: Upload Bein CSV summary artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l4-evoc-reports-bein
           path: /tmp/summary/*.csv
           if-no-files-found: ignore

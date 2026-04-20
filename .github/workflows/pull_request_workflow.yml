@@ -135,9 +135,13 @@ jobs:
         id: determine_mode
         run: |
           # Determine what to run based on file changes
-          if [ "${{ steps.filter.outputs.yaml_only }}" = "true" ]; then
+          if [ "${{ steps.filter.outputs.yaml_only }}" = "true" ] && \
+             [ "${{ steps.filter.outputs.has_l1_changes }}" = "false" ] && \
+             [ "${{ steps.filter.outputs.has_l2_changes }}" = "false" ] && \
+             [ "${{ steps.filter.outputs.has_l3_changes }}" = "false" ] && \
+             [ "${{ steps.filter.outputs.has_l4_changes }}" = "false" ]; then
             echo "run_mode=skeleton" >> $GITHUB_OUTPUT
-            echo "🎯 Run Mode: SKELETON - YAML-only changes detected"
+            echo "🎯 Run Mode: SKELETON - YAML-only changes (non-layer workflow files) detected"
           elif [ "${{ steps.filter.outputs.docs_only }}" = "true" ]; then
             echo "run_mode=skeleton" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: SKELETON - Documentation-only changes detected"
@@ -194,15 +198,11 @@ jobs:
 
   check_runner_cost:
     name: Check Runner Cost
-    needs: [detect_changes]
-    if: needs.detect_changes.outputs.run_mode != 'skeleton'
     uses: ./.github/workflows/check_runner_cost.yml
     secrets: inherit
 
   check_storage_cost:
     name: Check Storage Cost
-    needs: [detect_changes]
-    if: needs.detect_changes.outputs.run_mode != 'skeleton'
     uses: ./.github/workflows/check_storage_cost.yml
     secrets: inherit
 
