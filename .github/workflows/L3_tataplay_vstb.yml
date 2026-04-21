@@ -42,8 +42,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: vSTB_ZapHD_Panna, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszthm1_v, extra_params: "SOFTWARE_VERSION=V2" }
-          - { name: vSTB_PVRHD_Aslan, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_mor", target: tsppb1_v, extra_params: "APP=droid NDS_BLD_DEP=ON MAKE=/usr/bin/make SOFTWARE_VERSION=Aslan0212 PROCESS_LINK=OFF" }
+          - { name: vSTB_ZapHD_Panna, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszthm1_v, extra_params: "SOFTWARE_VERSION=V2 MHSI=on" }
+          - { name: vSTB_PVRHD_Aslan, project: Tataplay, type: PVR, repo_branch: tatasky, command: "./make_mor", target: tsppb1_v, extra_params: "APP=droid NDS_BLD_DEP=ON MAKE=/usr/bin/make SOFTWARE_VERSION=Aslan0212 PROCESS_LINK=OFF MHSI=on" }
 
     steps:
       - name: Cleanup old results
@@ -391,8 +391,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: vSTB_ZapHDHEVC_IVY, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF" }
-          - { name: vSTB_ZapHD_Jupiter, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths1_v, extra_params: "SOFTWARE_VERSION=V2" }
+          - { name: vSTB_ZapHDHEVC_IVY, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszskm4_v, extra_params: "SOFTWARE_VERSION=D.0.4.001_CR850_HEVC_off PROCESS_LINK=OFF MHSI=on" }
+          - { name: vSTB_ZapHD_Jupiter, project: Tataplay, type: Zapper, repo_branch: tatasky, command: "./make_evo", target: tszths1_v, extra_params: "SOFTWARE_VERSION=V2 MHSI=on" }
 
     steps:
       - name: Cleanup old results
