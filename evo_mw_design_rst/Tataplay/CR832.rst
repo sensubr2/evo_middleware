@@ -334,10 +334,8 @@ TBD
 Story 5 — Default Client Configuration and API to Read from Client Config for Primary Target (IVY)
 ===================================================================================================
 
-Design
-------
-
-TBD
+This story covers the foundational layer: client configuration constants, the API to read them,
+a new ``hdmicec.c`` module, and integration into the startup flow.
 
 Sub-stories:
 
@@ -345,20 +343,197 @@ Sub-stories:
 
 2. AV Source Control
 
+Design
+------
+
+**Scope:** Define CEC client constants in ``Client.h``, read them via ``CLIENT_GetHDMI_CEC_Config()``,
+and drive ``HDMI_CEC_Init()`` from ``APPINIT_Startup()``.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +-------------------------------+       Client.h (project-specific)
+    | Client.h                      |  ←──  #define CLIENT_HDMI_CEC_DEFAULT_CONFIG
+    |  {FALSE, FALSE, FALSE}        |       (cec_enable, cec_on_bootup_enable,
+    |                               |        cec_one_touch_play_enable)
+    +---------------+---------------+
+                    |  CLIENT_GetHDMI_CEC_Config()
+                    v
+    +-------------------------------+
+    | core/core_4_0/mw_cfg          |
+    |  client_cfg.c                 |  ← reads macro, fills CLIENT_HDMI_CEC_CONFIG struct
+    +---------------+---------------+
+                    |  returns CLIENT_HDMI_CEC_CONFIG
+                    v
+    +-------------------------------+
+    | engine/AppEngine/code         |
+    |  client.c  (wrapper)          |  ← thin wrapper, calls client_cfg.c
+    +---------------+---------------+
+                    |
+                    v
+    +-------------------------------+
+    | engine/AppEngine/code         |
+    |  hdmicec.c                    |
+    |  HDMI_CEC_Init()              |  ← called once from APPINIT_Startup()
+    |                               |     reads CLIENT_GetHDMI_CEC_Config()
+    |                               |     stores f_hdmi_cec_config static
+    +---------------+---------------+
+                    |
+                    v
+    +-------------------------------+
+    | engine/AppEngine/code         |
+    |  appinit.c                    |
+    |  APPINIT_Startup()            |  ← calls HDMI_CEC_Init() at end
+    +-------------------------------+
+
+**Data Flow:**
+
+.. code-block:: text
+
+    APPINIT_Startup()
+        │
+        └──► HDMI_CEC_Init()                       [hdmicec.c]
+                │
+                └──► CLIENT_GetHDMI_CEC_Config(&config)  [client.c → client_cfg.c]
+                            │
+                            └──► #ifdef CLIENT_HDMI_CEC_DEFAULT_CONFIG
+                                     fill config from macro
+                                     return OK
+                                 #else
+                                     return ERROR
+                                 #endif
+                │
+                ├── if OK:  store f_hdmi_cec_config = config
+                │           initialise CEC HAL if cec_enable == TRUE
+                └── if ERR: log error, CEC remains disabled
+
+**Design Rationale:**
+
+* ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` follows the identical pattern used by
+  ``CLIENT_DEFAULT_AUTO_STANDBY_SETTINGS`` — a macro that expands to a brace-initialiser for the
+  struct.  If absent, the function returns ``ERROR``, which ``HDMI_CEC_Init()`` treats as
+  "feature not configured; disable CEC".
+* ``HDMI_CEC_Init()`` is called at the **end** of ``APPINIT_Startup()`` (after
+  ``STORAGEUTILINIT_Initialise()`` and ``STORAGE_Init()`` have completed), so that the NVRAM
+  layer is ready for any follow-up operations.
+
 Implementation
 --------------
 
-TBD
+**Files Changed:**
+
+- ``evo_tools/L2Tests/tests/AppEngine/client.h`` — Add CEC structure and three macros under
+  ``ENABLE_HDMI_CEC_SUPPORT``.
+- ``core/api_4_0/inc/client_cfg.h`` — Declare ``CLIENT_GetHDMI_CEC_Config()`` under
+  ``ENABLE_HDMI_CEC_SUPPORT``.
+- ``core/core_4_0/mw_cfg/code/client_cfg.c`` — Implement ``CLIENT_GetHDMI_CEC_Config()`` under
+  ``ENABLE_HDMI_CEC_SUPPORT``.
+- ``engine/AppEngine/code/hdmicec.c`` — **New file.** Implements ``HDMI_CEC_Init()`` (public)
+  and internal static state.
+- ``engine/AppEngine/include/hdmicec.h`` — **New file.** Declares ``HDMI_CEC_Init()``.
+- ``engine/AppEngine/code/appinit.c`` — Call ``HDMI_CEC_Init()`` at the end of
+  ``APPINIT_Startup()`` under ``ENABLE_HDMI_CEC_SUPPORT``.
+
+**Module Descriptions:**
+
+``client.h`` additions:
+
+.. code-block:: text
+
+    #ifdef ENABLE_HDMI_CEC_SUPPORT
+
+    /* CEC Enable configuration structure */
+    typedef struct _CLIENT_HDMI_CEC_CONFIG
+    {
+        BOOLEAN cec_enable;               /* Master CEC on/off */
+        BOOLEAN cec_on_bootup_enable;     /* Send active-source on boot-up */
+        BOOLEAN cec_one_touch_play_enable;/* Enable One-Touch Play */
+    } CLIENT_HDMI_CEC_CONFIG;
+
+    /* Macro defining project defaults — if absent, CLIENT_GetHDMI_CEC_Config() returns ERROR */
+    #define CLIENT_HDMI_CEC_DEFAULT_CONFIG { FALSE, FALSE, FALSE }
+
+    #endif /* ENABLE_HDMI_CEC_SUPPORT */
+
+``client_cfg.c`` addition (pattern follows ``CLIENT_GetDefaultAutoStandbySettings``):
+
+.. code-block:: text
+
+    STATUS CLIENT_GetHDMI_CEC_Config(_out_ CLIENT_HDMI_CEC_CONFIG *cec_config)
+    {
+        STATUS status = ERROR;
+    #ifdef ENABLE_HDMI_CEC_SUPPORT
+        if (cec_config != NULL)
+        {
+    #ifdef CLIENT_HDMI_CEC_DEFAULT_CONFIG
+            CLIENT_HDMI_CEC_CONFIG defaults = CLIENT_HDMI_CEC_DEFAULT_CONFIG;
+            *cec_config = defaults;
+            status = OK;
+    #endif /* CLIENT_HDMI_CEC_DEFAULT_CONFIG */
+        }
+    #endif /* ENABLE_HDMI_CEC_SUPPORT */
+        return status;
+    }
+
+``hdmicec.c`` key function:
+
+.. code-block:: text
+
+    void HDMI_CEC_Init(void)
+    {
+    #ifdef ENABLE_HDMI_CEC_SUPPORT
+        CLIENT_HDMI_CEC_CONFIG config = {0};
+        if (OK == CLIENT_GetHDMI_CEC_Config(&config))
+        {
+            f_hdmi_cec_config = config;
+            /* Trigger HAL/platform CEC initialisation if enabled */
+        }
+        else
+        {
+            EPGE_DBG(("HDMI_CEC_Init: CLIENT_GetHDMI_CEC_Config failed — CEC disabled"));
+        }
+    #endif /* ENABLE_HDMI_CEC_SUPPORT */
+    }
+
+``appinit.c`` addition (end of ``APPINIT_Startup()``):
+
+.. code-block:: text
+
+    #ifdef ENABLE_HDMI_CEC_SUPPORT
+        HDMI_CEC_Init();
+    #endif /* ENABLE_HDMI_CEC_SUPPORT */
 
 Threads Involved
 ----------------
 
-TBD
+**Main Thread:**
+
+``APPINIT_Startup()`` runs in the application main initialisation thread.  ``HDMI_CEC_Init()``
+executes synchronously within this thread — there is no deferred execution or timer.
+
+**Thread Safety:**
+
+``f_hdmi_cec_config`` is a module-static variable written **once** during ``HDMI_CEC_Init()`` and
+thereafter read-only (by the ENGAPI getters introduced in Story 6).  No mutex is required for
+the write because initialisation is single-threaded.
 
 Memory Details
 --------------
 
-TBD
+**Memory Allocation:**
+
+``CLIENT_HDMI_CEC_CONFIG`` is a stack-allocated temporary during ``HDMI_CEC_Init()``.  A module-static
+copy (``f_hdmi_cec_config``) stores the final configuration:
+
+.. code-block:: text
+
+    static CLIENT_HDMI_CEC_CONFIG f_hdmi_cec_config = {0};   /* ~3 bytes, BSS segment */
+
+**Memory Management:**
+
+No dynamic heap allocation.  The structure is zero-initialised by C static storage rules and
+populated once at startup.
 
 ----
 
@@ -367,25 +542,212 @@ TBD
 Story 6 — NVRAM Storage_util and Native Interfaces to Set and Get CEC Control Parameters
 =========================================================================================
 
+This story adds NVRAM persistence for ``cec_enable`` and ``cec_one_touch_play_enable``, hooked
+into the existing version-change and reset flows.
+
 Design
 ------
 
-TBD
+**Scope:** Add a new NVRAM entry ``E_NV_HDMI_CEC_SETTINGS`` / ``NV_HDMI_CEC_SETTINGS``, define the
+``NVRAM_HDMI_CEC_SETTINGS`` structure, add Storage_Util APIs, a ``STORAGECONFIG_GetHDMICECSettings()``
+default-population function, and AppEngine-layer ``ENGAPIStorageGetHDMICECSettings()`` /
+``ENGAPIStorageSetHDMICECSettings()`` wrappers.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +----------------------------------+
+    | AppEngine / hdmicec.c            |
+    |  ENGAPIHdmiCecIsEnabled()        |  ← Story 7 (ENGAPI)
+    |  ENGAPIHdmiCecSetEnabled()       |  ← Story 7 (ENGAPI)
+    |  ENGAPIHdmiCecIsOneTouchPlayEnabled()   |  ← Story 7 (ENGAPI)
+    |  ENGAPIHdmiCecSetOneTouchPlayEnabled()  |  ← Story 7 (ENGAPI)
+    +------------------+---------------+
+                       |
+                       v
+    +----------------------------------+
+    | AppEngine / storage.c            |
+    |  ENGAPIStorageGetHDMICECSettings()   |  calls STORAGE_API_GetHDMICECSettings()
+    |  ENGAPIStorageSetHDMICECSettings()   |  calls STORAGE_API_PutHDMICECSettings()
+    +------------------+---------------+
+                       |
+                       v
+    +----------------------------------+
+    | storage_util / storage_api.c     |
+    |  STORAGE_API_GetHDMICECSettings()    |  calls NVRAM_GetHDMICECSettings()
+    |  STORAGE_API_PutHDMICECSettings()    |  calls NVRAM_PutHDMICECSettings()
+    +------------------+---------------+
+                       |
+                       v
+    +----------------------------------+
+    | storage_util / nvram.c           |
+    |  NVRAM_GetHDMICECSettings()          |  NvramActionDo(NV_HDMI_CEC_SETTINGS, NV_GET)
+    |  NVRAM_PutHDMICECSettings()          |  NvramActionDo(NV_HDMI_CEC_SETTINGS, NV_PUT)
+    +----------------------------------+
+
+    Version-change / Reset path:
+    +----------------------------------+
+    | storage_util / nvreset.c         |
+    | storage_util / nvmap.c           |
+    |  STORAGECONFIG_GetHDMICECSettings()  |  ← called to populate defaults
+    +------------------+---------------+
+                       |  calls
+                       v
+    +----------------------------------+
+    | storage_util / storage_config.c  |
+    |  STORAGECONFIG_GetHDMICECSettings()  |
+    +------------------+---------------+
+                       |  calls
+                       v
+    +----------------------------------+
+    | client_cfg.c                     |
+    |  CLIENT_GetHDMI_CEC_Config()           |
+    +----------------------------------+
+
+**Data Flow — NVRAM Version Change / Reset:**
+
+.. code-block:: text
+
+    nvmap.c / nvreset.c
+        │
+        └──► STORAGECONFIG_GetHDMICECSettings(&nvram_cec, hdmi_cec_field_mask)  [storage_config.c]
+                │
+                └──► CLIENT_GetHDMI_CEC_Config(&client_config)
+                            │
+                            └── fill nvram_cec from client_config defaults
+                │
+                └──► NVRAM_PutHDMICECSettings(&nvram_cec)  (via NvramActionDo)
+
+**Data Flow — Runtime Get/Set (from hdmicec.c ENGAPI):**
+
+.. code-block:: text
+
+    ENGAPIHdmiCecIsEnabled(&cec_enable)             [hdmicec.c]
+        │
+        └──► ENGAPIStorageGetHDMICECSettings(&nv_cec)   [storage.c]
+                │
+                └──► STORAGE_API_GetHDMICECSettings(&nv_cec)  [storage_api.c]
+                            │
+                            └──► NVRAM_GetHDMICECSettings(&nv_cec)  [nvram.c]
+                                        │
+                                        └──► NvramActionDo(NV_HDMI_CEC_SETTINGS, NV_GET)
+
+**Design Rationale:**
+
+* Only ``cec_enable`` and ``cec_one_touch_play_enable`` are stored in NVRAM (two ``UBYTE``
+  fields).  ``cec_on_bootup_enable`` is a static deployment decision and never changes at
+  runtime.
+* The NVRAM structure is minimal (``_inuse_and_checksum`` + 2 ``UBYTE``) following the
+  same layout as ``NVRAM_AUTO_STANDBY_SETTINGS``.
+* A dedicated ``E_NV_HDMI_CEC_SETTINGS`` enum entry is appended before ``E_NV_ALL_ITEM`` in
+  ``storage_api.h``, incrementing the count to 123.
 
 Implementation
 --------------
 
-TBD
+**Files Changed:**
+
+- ``engine/storage_util/include/storage_api.h`` — Add ``E_NV_HDMI_CEC_SETTINGS`` (/* 122 */)
+  before ``E_NV_ALL_ITEM``, add ``NV_HDMI_CEC_SETTINGS`` entry in the ``NVRAM_ITEM_ID`` enum,
+  add ``NVRAM_HDMI_CEC_SETTINGS`` struct, declare ``STORAGE_API_GetHDMICECSettings()`` /
+  ``STORAGE_API_PutHDMICECSettings()``, all under ``ENABLE_HDMI_CEC_SUPPORT``.
+- ``engine/storage_util/src/storage_api.c`` — Implement ``STORAGE_API_GetHDMICECSettings()`` and
+  ``STORAGE_API_PutHDMICECSettings()`` under ``ENABLE_HDMI_CEC_SUPPORT``.
+- ``engine/storage_util/src/nvram/include/nvram.h`` — Declare ``NVRAM_GetHDMICECSettings()`` /
+  ``NVRAM_PutHDMICECSettings()``.
+- ``engine/storage_util/src/nvram/code/nvram.c`` — Add ``NVRAM_HDMI_CEC_SETTINGS_SZ`` macro, add
+  entry to nvram table, implement ``NVRAM_GetHDMICECSettings()`` / ``NVRAM_PutHDMICECSettings()``, add
+  reset handling in the switch-case, all under ``ENABLE_HDMI_CEC_SUPPORT``.
+- ``engine/storage_util/src/storage_config.c`` — Implement
+  ``STORAGECONFIG_GetHDMICECSettings()``.
+- ``engine/storage_util/src/storage_config.h`` — Declare
+  ``STORAGECONFIG_GetHDMICECSettings()``.
+- ``engine/storage_util/src/nvram/code/nvreset.c`` — Call
+  ``STORAGECONFIG_GetHDMICECSettings()`` in the CEC reset path under
+  ``ENABLE_HDMI_CEC_SUPPORT``.
+- ``engine/storage_util/src/nvram/code/nvmap.c`` — Call
+  ``STORAGECONFIG_GetHDMICECSettings()`` during NVRAM version migration under
+  ``ENABLE_HDMI_CEC_SUPPORT``.
+- ``engine/AppEngine/code/storage/storage.c`` — Implement
+  ``ENGAPIStorageGetHDMICECSettings()`` / ``ENGAPIStorageSetHDMICECSettings()`` under
+  ``ENABLE_HDMI_CEC_SUPPORT``.
+- ``engine/AppEngine/include/storage.h`` — Declare
+  ``ENGAPIStorageGetHDMICECSettings()`` / ``ENGAPIStorageSetHDMICECSettings()``.
+
+**Module Descriptions:**
+
+New NVRAM structure (``storage_api.h``):
+
+.. code-block:: text
+
+    #ifdef ENABLE_HDMI_CEC_SUPPORT
+    typedef struct _NVRAM_HDMI_CEC_SETTINGS
+    {
+        UBYTE _inuse_and_checksum;
+        UBYTE cec_enable;               /* 0 = disabled, 1 = enabled */
+        UBYTE cec_one_touch_play_enable;/* 0 = disabled, 1 = enabled */
+    } NVRAM_HDMI_CEC_SETTINGS;
+    #endif /* ENABLE_HDMI_CEC_SUPPORT */
+
+NVRAM size macro (``nvram.c``):
+
+.. code-block:: text
+
+    #ifdef ENABLE_HDMI_CEC_SUPPORT
+    #define NVRAM_HDMI_CEC_SETTINGS_SZ  ((NVRAM_BYTE * 3))  /* checksum + 2 flags */
+    #endif
+
+``STORAGECONFIG_GetHDMICECSettings()`` pattern (mirrors ``STORAGECONFIG_GetAutoStandbySettings``):
+
+.. code-block:: text
+
+    void STORAGECONFIG_GetHDMICECSettings(_out_ NVRAM_HDMI_CEC_SETTINGS *nv_cec,
+                                      ULONG hdmi_cec_field_mask)
+    {
+    #ifdef ENABLE_HDMI_CEC_SUPPORT
+        CLIENT_HDMI_CEC_CONFIG config = {0};
+        if (OK == CLIENT_GetHDMI_CEC_Config(&config))
+        {
+            if (hdmi_cec_field_mask & E_NV_HDMI_CEC_ENABLE_FIELD_MASK)
+                nv_cec->cec_enable = config.cec_enable ? 1U : 0U;
+            if (hdmi_cec_field_mask & E_NV_HDMI_CEC_ONE_TOUCH_PLAY_FIELD_MASK)
+                nv_cec->cec_one_touch_play_enable =
+                    config.cec_one_touch_play_enable ? 1U : 0U;
+        }
+    #endif
+    }
 
 Threads Involved
 ----------------
 
-TBD
+**Main Thread:**
+
+``STORAGECONFIG_GetHDMICECSettings()`` is called during NVRAM initialisation (version-change or
+reset), which happens in the application main thread during ``APPINIT_Startup()``.
+
+**AppEngine Thread:**
+
+``ENGAPIStorageGetHDMICECSettings()`` / ``ENGAPIStorageSetHDMICECSettings()`` may be called from the
+AppEngine message-loop thread when a runtime set request arrives from the Java layer.
+
+**Thread Safety:**
+
+NVRAM access is serialised by the existing ``NvramActionDo()`` mutex inside storage_util.  No
+additional locking is required at the ``ENGAPIStorage*`` level.
 
 Memory Details
 --------------
 
-TBD
+**Memory Allocation:**
+
+``NVRAM_HDMI_CEC_SETTINGS`` is a 3-byte stack struct used at call sites.  The NVRAM table entry
+(``engine/storage_util/src/nvram/code/nvram.c``) adds one entry to the static table array —
+no heap allocation.
+
+**Memory Management:**
+
+No dynamic allocation.  Stack structs are released at each function return.
 
 ----
 
@@ -664,7 +1026,46 @@ TBD
 L1 Test Coverage Summary
 =========================
 
-TBD — to be populated as each story is implemented.
+.. list-table:: L1 Test Coverage by Story
+   :header-rows: 1
+   :widths: 12 20 10 28 30
+
+   * - Story
+     - Test Suite
+     - Test Count
+     - Test Names
+     - Coverage Areas
+   * - Story 5
+     - HdmiCecClientConfigTest
+     - 4 tests
+     - • TestClientGetHDMI_CEC_Config_MacroDefined_ReturnsOK
+
+       • TestClientGetHDMI_CEC_Config_MacroNotDefined_ReturnsError
+
+       • TestHdmiCecInit_ValidConfig_StoresConfig
+
+       • TestHdmiCecInit_InvalidConfig_CecDisabled
+     - CLIENT_GetHDMI_CEC_Config() macro path, HDMI_CEC_Init() success and error paths
+   * - Story 6
+     - HdmiCecStorageTest
+     - 6 tests
+     - • TestStorageAPIGetHDMICECSettings_Success
+
+       • TestStorageAPIGetHDMICECSettings_NullParam_ReturnsIllegal
+
+       • TestStorageAPIPutHDMICECSettings_Success
+
+       • TestStorageAPIPutHDMICECSettings_NullParam_ReturnsIllegal
+
+       • TestENGAPIStorageGetHDMICECSettings_Success
+
+       • TestENGAPIStorageSetHDMICECSettings_Success
+     - Storage_Util get/put, NVRAM read/write, null-parameter guards
+   * - Stories 1–4, 7–15
+     - TBD
+     - TBD
+     - TBD
+     - TBD — to be populated as each story is implemented.
 
 ----
 
@@ -673,7 +1074,24 @@ TBD — to be populated as each story is implemented.
 L3 Integration Test Coverage Summary
 =====================================
 
-TBD — to be populated as each story is implemented.
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Story
+     - Integration Test Scenarios
+   * - Story 5
+     - Verify that after building with ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` defined, ``HDMI_CEC_Init()``
+       is called during STB boot-up, ``CLIENT_GetHDMI_CEC_Config()`` returns the configured values, and
+       the CEC HAL is initialised.  Verify that without the macro, CEC remains disabled.
+   * - Story 6
+     - Verify that after factory reset or NVRAM version upgrade, ``STORAGECONFIG_GetHDMICECSettings()``
+       is called, NVRAM is populated with defaults from ``Client.h``, and subsequent
+       ``STORAGE_API_GetHDMICECSettings()`` reads return those defaults.  Verify that a
+       ``STORAGE_API_PutHDMICECSettings()`` / ``STORAGE_API_GetHDMICECSettings()`` round-trip persists
+       correctly across a simulated reboot.
+   * - Stories 1–4, 7–15
+     - TBD — to be populated as each story is implemented.
 
 ----
 
@@ -682,7 +1100,55 @@ TBD — to be populated as each story is implemented.
 L4 Validation Use Cases
 =======================
 
-TBD — to be populated as each story is implemented.
+.. list-table:: L4 Validation Test Cases
+   :header-rows: 1
+   :widths: 10 10 20 30 30
+
+   * - Story
+     - Test ID
+     - Pre-Condition
+     - Scenario
+     - Expected Result
+   * - Story 5
+     - L4-S5-001
+     - STB built with ``CLIENT_HDMI_CEC_DEFAULT_CONFIG = {FALSE, FALSE, FALSE}`` and
+       ``ENABLE_HDMI_CEC_SUPPORT`` defined.
+     - Power-on STB.  Inspect startup logs.
+     - Log entry shows ``HDMI_CEC_Init`` called; CEC HAL is inactive (defaults FALSE); CEC
+       enable flag is FALSE.
+   * - Story 5
+     - L4-S5-002
+     - STB built **without** ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` macro, but with
+       ``ENABLE_HDMI_CEC_SUPPORT`` defined.
+     - Power-on STB.  Inspect startup logs.
+     - Log entry shows ``CLIENT_GetHDMI_CEC_Config failed``; CEC remains disabled; no CEC activity on
+       HDMI bus.
+   * - Story 5
+     - L4-S5-003
+     - STB with ``ENABLE_HDMI_CEC_SUPPORT`` undefined.
+     - Build and boot STB; inspect HDMI bus traffic.
+     - No CEC initialisation code executed; zero code-size overhead; no HDMI CEC traffic.
+   * - Story 6
+     - L4-S6-001
+     - STB with ``ENABLE_HDMI_CEC_SUPPORT`` defined; fresh NVRAM.
+     - Perform factory reset.  Power cycle.  Read CEC settings via ADB/diag.
+     - ``cec_enable`` and ``cec_one_touch_play_enable`` in NVRAM match values from
+       ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` (both FALSE by default).
+   * - Story 6
+     - L4-S6-002
+     - STB with ``ENABLE_HDMI_CEC_SUPPORT`` defined.
+     - Simulate NVRAM version upgrade (update format version field).  Boot STB.  Read CEC NVRAM.
+     - NVRAM migrated; CEC fields set to ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` defaults.
+   * - Story 6
+     - L4-S6-003
+     - STB with ``ENABLE_HDMI_CEC_SUPPORT`` defined; CEC settings stored in NVRAM.
+     - Power cycle STB without triggering reset.
+     - CEC NVRAM fields survive reboot; values unchanged.
+   * - Stories 1–4, 7–15
+     - TBD
+     - TBD
+     - TBD
+     - TBD — to be populated as each story is implemented.
 
 ----
 
@@ -704,6 +1170,12 @@ Change History
   Configurations on Other 3 Targets (per reviewer feedback).  Shifted the
   former Stories 7–14 to Stories 8–15; updated index, stories table, and
   overview accordingly.  Total story count is now 15.
+- **Version 1.3** (2026-04-15): Merged Story 5 (Default Client Configuration
+  and API — HDMI_CEC_Init, CLIENT_GetHDMI_CEC_Config, client.h constants)
+  and Story 6 (NVRAM Storage_util — NVRAM_HDMI_CEC_SETTINGS struct,
+  STORAGE_API get/put wrappers, STORAGECONFIG default-population, nvmap/nvreset
+  hooks) design content from the standalone CEC-FEATURE.rst document.
+  Added L1, L3, and L4 test coverage entries for Stories 5 and 6.
 
 **Approval:**
 

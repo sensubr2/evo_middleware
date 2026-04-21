@@ -73,5 +73,10 @@ XSTATUS STORAGECONFIG_GetODUReprogramInfo(STORAGE_ODU_REPROGRAM_INFO *odu_reprog
 void STORAGECONFIG_GetNonStdNITPID(USHORT *non_std_nit_pid);
 void STORAGECONFIG_GetOnScreenLangEnabled(UBYTE *lang_enabled);
 STATUS STORAGECONFIG_GetUserConfig(_in_ USHORT client_index, _out_ NVRAM_USER *nv_user);
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+void STORAGECONFIG_GetHDMICECSettings(_out_ NVRAM_HDMI_CEC_SETTINGS *nv_cec);
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+
 #endif /* _STORAGECONFIG_H_ */
 

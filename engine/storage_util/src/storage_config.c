@@ -1050,3 +1050,25 @@ STATUS STORAGECONFIG_GetUserConfig(_in_ USHORT client_index, _out_ NVRAM_USER *n
     return status;
 }
 
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+void STORAGECONFIG_GetHDMICECSettings(
+    _out_ NVRAM_HDMI_CEC_SETTINGS *nv_cec)
+{
+    HDMI_CEC_CONFIG config = {0};
+    if ((nv_cec != NULL) &&
+        (OK == CLIENT_GetHdmiCecConfig(&config)))
+    {
+        nv_cec->cec_enable = config.hdmi_cec_enable;
+        nv_cec->cec_one_touch_play_enable =
+            config.hdmi_cec_one_touch_play_enable;
+    }
+    else
+    {
+        STORAGE_ERROR((CORE_SEVERITY_WARNING, INS_FILE_LINE,
+            "STORAGECONFIG_GetHDMICECSettings",
+            "Failed: nv_cec[%p] or CLIENT_GetHdmiCecConfig error",
+            (void *)nv_cec));
+    }
+}
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+

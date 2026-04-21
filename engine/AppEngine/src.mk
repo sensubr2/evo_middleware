@@ -756,6 +756,10 @@ COMPONENT_C_FILES+=$(SOURCE_OFFSET)channelsegmentation/code/csacquisition.c
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)channelsegmentation/code/csutil.c
 endif
 
+ifeq (used, $(strip $(FEATURE_HDMI_CEC_SUPPORT)))
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)hdmicec.c
+endif
+
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)/commercialicon.c
 
 ###################

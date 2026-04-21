@@ -6669,4 +6669,22 @@ STATUS NVRAM_PutIpcSwImageInfo(_in_ NVRAM_IPC_SW_IMAGE_INFO *ipc_image_info)
     return ERROR;
 }
 
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+STATUS NVRAM_GetHDMICECSettings(
+    _out_ NVRAM_HDMI_CEC_SETTINGS *cec_settings)
+{
+    NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_FUN_LINE,
+        "NVRAM_GetHDMICECSettings","error"));
+    return ERROR;
+}
+
+STATUS NVRAM_PutHDMICECSettings(
+    _in_ const NVRAM_HDMI_CEC_SETTINGS *cec_settings)
+{
+    NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_FUN_LINE,
+        "NVRAM_PutHDMICECSettings","error"));
+    return ERROR;
+}
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+
 

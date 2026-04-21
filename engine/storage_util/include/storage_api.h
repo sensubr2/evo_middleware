@@ -377,7 +377,8 @@ typedef enum _E_NVRAM_ITEM_ID
 /*******************************************************************************/
 /******************** ALWAYS INSERT NEW ITEMS ON TOP OF THIS ********************/
 /*******************************************************************************/
-    E_NV_ALL_ITEM,                          /* 122 */
+    E_NV_HDMI_CEC_SETTINGS,                  /* 122 */
+    E_NV_ALL_ITEM,                          /* 123 */
     E_NV_LAST_ITEM_ID  = 0xFF
 } E_NVRAM_ITEM_ID;
 
@@ -825,7 +826,8 @@ typedef enum _NVRAM_ITEM_ID
 /*******************************************************************************/
 /******************** ALWAYS INSERT NEW ITEMS ON TOP OF THIS ********************/
 /*******************************************************************************/
-    NV_ALL_ITEM,                        /* 126 */
+    NV_HDMI_CEC_SETTINGS,                    /* 126 */
+    NV_ALL_ITEM,                        /* 127 */
     NV_LAST_ITEM_ID  = 0xFF
 } NVRAM_ITEM_ID;
 
@@ -2735,6 +2737,13 @@ typedef struct _STORAGE_CHANNEL_SEGMENTATION_INFO
     USHORT profile_version;
     UBYTE profile_ids_list[SAFE_ARRAY_SIZE(EPGE_NV_MAX_CS_APPLICABLE_PROFILES)];
 }STORAGE_CHANNEL_SEGMENTATION_INFO;
+
+/*structure to hold HDMI CEC settings for STORAGE API layer */
+typedef struct _STORAGE_NVRAM_HDMI_CEC_SETTINGS
+{
+    UBYTE cec_enable;                /* 0 = disabled, 1 = enabled */
+    UBYTE cec_one_touch_play_enable; /* 0 = disabled, 1 = enabled */
+} STORAGE_NVRAM_HDMI_CEC_SETTINGS;
 
 /*============================================================================*/
 /*                      MHSI GENERIC INTERFACES                               */
@@ -7680,6 +7689,34 @@ STATUS STORAGE_API_GetChannelSegmentationInfo(_out_ STORAGE_CHANNEL_SEGMENTATION
 *				  ERROR -Error occurred.
 ******************************************************************************/
 STATUS STORAGE_API_PutChannelSegmentationInfo(_in_ STORAGE_CHANNEL_SEGMENTATION_INFO *channel_seg_info);
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+/******************************************************************************
+*  Function Name : STORAGE_API_GetHDMICECSettings
+*****************************************************************************/
+/*!
+*  @brief         Retrieves HDMI CEC settings from NVRAM.
+*
+*  @param[_out_]  STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings
+*
+*  @return        OK on success, ERROR on failure or NULL parameter.
+******************************************************************************/
+STATUS STORAGE_API_GetHDMICECSettings(
+    _out_ STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings);
+
+/******************************************************************************
+*  Function Name : STORAGE_API_PutHDMICECSettings
+*****************************************************************************/
+/*!
+*  @brief         Stores HDMI CEC settings into NVRAM.
+*
+*  @param[_in_]   const STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings
+*
+*  @return        OK on success, ERROR on failure or NULL parameter.
+******************************************************************************/
+STATUS STORAGE_API_PutHDMICECSettings(
+    _in_ const STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings);
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
 
 #ifdef __cplusplus /*check if the compiler is of C++*/
 }

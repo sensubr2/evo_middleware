@@ -2242,5 +2242,25 @@ Description : UTIL function to  Convert packed NVRAM_CHANNEL_SEGMENTATION_INFO t
 ******************************************************************************/
 void NvUtil_ChannelSegmentationInfoToBuffer(_out_ BYTE *data, _in_ NVRAM_CHANNEL_SEGMENTATION_INFO *channel_seg_info);
 
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+/******************************************************************************
+Function    : NvUtil_BufferToHDMICECSettings
+
+Description : UTIL function to convert packed buffer to
+              NVRAM_HDMI_CEC_SETTINGS
+******************************************************************************/
+void NvUtil_BufferToHDMICECSettings(_in_ BYTE *data,
+    _out_ NVRAM_HDMI_CEC_SETTINGS *cec_settings);
+
+/******************************************************************************
+Function    : NvUtil_HDMICECSettingsToBuffer
+
+Description : UTIL function to convert NVRAM_HDMI_CEC_SETTINGS to packed
+              buffer
+******************************************************************************/
+void NvUtil_HDMICECSettingsToBuffer(_out_ BYTE *data,
+    _in_ const NVRAM_HDMI_CEC_SETTINGS *cec_settings);
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+
 #endif /* _NV_UTIL_H_*/
 

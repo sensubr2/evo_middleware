@@ -389,5 +389,13 @@
 #define EPGE_NATQRCODE_DBG(params)
 #endif
 
+#if (defined _DEBUG && (defined ENG_HDMI_CEC_DBG || defined ENG_ALL_DBG))
+#define EPGE_HDMI_CEC_DBG(params)   \
+               APPENG_INFO_HDR;       \
+               EngineDebug params
+#else
+#define EPGE_HDMI_CEC_DBG(params)
+#endif
+
 #endif /* _APPENGLOG_H_ */
 

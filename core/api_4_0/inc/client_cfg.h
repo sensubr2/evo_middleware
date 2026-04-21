@@ -120,6 +120,19 @@ typedef enum _CA_EXPIRY_DATE_TYPES
     CA_EXPIRY_DATE_TYPE_FED = 0x0002
 }CA_EXPIRY_DATE_TYPES;
 
+/* CEC Enable configuration structure */
+typedef struct _HDMI_CEC_CONFIG
+{
+    BOOLEAN hdmi_cec_enable;                /* Master CEC on/off */
+    BOOLEAN hdmi_cec_on_bootup_enable;      /* Send active-source on boot-up */
+    BOOLEAN hdmi_cec_one_touch_play_enable; /* Enable One-Touch Play */
+} HDMI_CEC_CONFIG;
+
+#ifndef CLIENT_HDMI_CEC_DEFAULT_CONFIG
+/* Default values - if absent, CLIENT_GetHdmiCecConfig() returns ERROR */
+#define CLIENT_HDMI_CEC_DEFAULT_CONFIG { FALSE, FALSE, FALSE }
+#endif /* CLIENT_HDMI_CEC_DEFAULT_CONFIG */
+
 /*
    Return Path Configuration Structure
 
@@ -1897,5 +1910,9 @@ extern CLIENTDLL_API BOOLEAN CLIENT_IsFallbackTSScanEnabled(void);
 extern CLIENTDLL_API STATUS CLIENT_GetModemConfigParam(_out_ MODEM_PARAMS *modem_param);
 extern CLIENTDLL_API STATUS CLIENT_GetCommercialIconInfo(_out_ CLIENT_COMMERCIAL_ICON_INFO *commercial_icon_cfg);
 extern CLIENTDLL_API BOOLEAN CLIENT_IsTransientSignalLockStatusEnabled(void);
+
+extern CLIENTDLL_API STATUS CLIENT_GetHdmiCecConfig(
+    _out_ HDMI_CEC_CONFIG *cec_config);
+
 #endif /* _CLIENT_CFG_H_ */
 

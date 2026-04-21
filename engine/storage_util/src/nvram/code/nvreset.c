@@ -79,6 +79,10 @@ static void Reset_ModemSettings(void);
 
 void NvReset_AudioOutputDevType(STORAGE_DIGITAL_AUDIO_DEVICE);
 void NvReset_AudioOutputSettings(ULONG);
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+void NvReset_CECSettings(void);
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
 /*******************************************************************************
 *                          Public Function Definitions                        *
 *******************************************************************************/
@@ -1028,6 +1032,15 @@ void NvReset_ResetSettings(NVRAM_RESET_SETTINGS *reset_item_list)
            NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE_FUN," E_NV_CHANNEL_SEG_INFO fieldmask[0x%x]", field_reset_mask));
            NvReset_ChannelSegmentationInfo();
            break;
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+       case E_NV_HDMI_CEC_SETTINGS:
+           NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE_FUN,
+               " E_NV_HDMI_CEC_SETTINGS fieldmask[0x%x]",
+               field_reset_mask));
+           NvReset_CECSettings();
+           break;
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
 
        default:
             break;
@@ -4252,6 +4265,20 @@ void NvReset_ChannelSegmentationInfo(void)
     NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE_FUN,"NvReset_ChannelSegmentationInfo"
         ": Reset status[%d]", status));
 }
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+void NvReset_CECSettings(void)
+{
+    STATUS status = ERROR;
+    NVRAM_HDMI_CEC_SETTINGS nv_cec = {0};
+
+    STORAGECONFIG_GetHDMICECSettings(&nv_cec);
+    status = NVRAM_PutHDMICECSettings(&nv_cec);
+
+    NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE_FUN,
+        "NvReset_CECSettings: Reset status[%d]", status));
+}
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
 
 #ifdef FEATURE_PSTN_CALLBACK
 static void Reset_ModemSettings(void)

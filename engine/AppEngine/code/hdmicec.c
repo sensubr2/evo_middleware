@@ -1,0 +1,263 @@
+/******************************************************************************
+ *  Copyright (c) 2026 Synamedia. All rights reserved.
+ *
+ *  P R O P R I E T A R Y        C O N F I D E N T I A L
+ *
+ *  The copyright of this document is vested in Synamedia. Without
+ *  whose prior written permission its contents must not be published,adapted
+ *  or reproduced in any form or disclosed or issued to any third party.
+ ******************************************************************************
+ *
+ *  Project Name        :  AppEngine
+ *  Task/Module Name    :  HDMI CEC Module
+ *  File Name           :  hdmicec.c
+ *  Author              :
+ *  Originated          :
+ *
+ ******************************************************************************/
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+
+/* System includes */
+#include "type.h"
+
+/* System common headers */
+#include "device.h"
+#include "xtv1_037.h"
+
+/* Middleware specific headers */
+#include "apitype.h"
+#include "apisvm.h"
+#include "apiofs.h"
+#include "apiprov.h"
+#include "apigui.h"
+#include "apicagen.h"
+#include "api_ffs.h"
+
+/* Nvram */
+#include "memcfg.h"
+#include "psclite_nvram.h"
+#include "storage_api.h"
+
+/* Core includes */
+#include "client_cfg.h"
+
+/* AppEngine includes */
+#include "appenglog.h"
+#include "hdmicec.h"
+
+#if (defined _DEBUG || defined WIN32)
+    #define EPGE_DBG(params)   EPGE_HDMI_CEC_DBG(params)
+#else
+    #define EPGE_DBG(params)
+#endif
+
+/* Module-level cached CEC configuration */
+static HDMI_CEC_CONFIG f_hdmi_cec_config = {0};
+
+/******************************************************************************
+*
+*  Function Name : ENGAPIHdmiCecIsEnabled
+*  Description   : Returns the current CEC master enable state from the
+*                  module-level cached configuration (f_hdmi_cec_config).
+*
+*  Parameters    : cec_enable - _out_ pointer to BOOLEAN receiving current
+*                               enable state
+*  Returns       : OK on success, ERROR on NULL parameter.
+*
+******************************************************************************/
+STATUS ENGAPIHdmiCecIsEnabled(_out_ BOOLEAN *cec_enable)
+{
+    STATUS status = ERROR;
+
+    EPGE_ENTRY_DBG(("ENGAPIHdmiCecIsEnabled"));
+
+    do
+    {
+        if (cec_enable == NULL)
+        {
+            EPGE_ERROR_DBG(("ENGAPIHdmiCecIsEnabled: NULL parameter"));
+            break;
+        }
+
+        *cec_enable = f_hdmi_cec_config.hdmi_cec_enable;
+        EPGE_HDMI_CEC_DBG(("ENGAPIHdmiCecIsEnabled: cec_enable[%d]",
+            (UBYTE)*cec_enable));
+        status = OK;
+        EPGE_DBG(("ENGAPIHdmiCecIsEnabled: status[%d]", status));
+    } while (FALSE);
+
+    EPGE_EXIT_DBG(("ENGAPIHdmiCecIsEnabled status[%d]", status));
+    return status;
+}
+
+/******************************************************************************
+*
+*  Function Name : ENGAPIHdmiCecEnable
+*  Description   : Sets the CEC master enable state. Reads current NVRAM
+*                  settings, modifies the hdmi_cec_enable field, writes back to
+*                  NVRAM, and updates the module cache on success.
+*
+*  Parameters    : cec_enable - _in_ BOOLEAN new enable state
+*  Returns       : OK on success, ERROR on failure.
+*
+******************************************************************************/
+STATUS ENGAPIHdmiCecEnable(_in_ BOOLEAN cec_enable)
+{
+    STATUS status = ERROR;
+    STORAGE_NVRAM_HDMI_CEC_SETTINGS cec_settings = {0};
+
+    EPGE_ENTRY_DBG(("ENGAPIHdmiCecEnable cec_enable[%d]",
+        (UBYTE)cec_enable));
+
+    status = ENGAPIStorageGetHDMICECSettings(&cec_settings);
+    if (status == OK)
+    {
+        cec_settings.cec_enable = cec_enable;
+        status = ENGAPIStorageSetHDMICECSettings(&cec_settings);
+        if (status == OK)
+        {
+            f_hdmi_cec_config.hdmi_cec_enable = cec_enable;
+            EPGE_DBG(("ENGAPIHdmiCecEnable: NVRAM updated"
+                " cec_enable[%d]", (UBYTE)cec_enable));
+        }
+    }
+    EPGE_DBG(("ENGAPIHdmiCecEnable: status[%d]", status));
+
+    EPGE_EXIT_DBG(("ENGAPIHdmiCecEnable status[%d]", status));
+    return status;
+}
+
+/******************************************************************************
+*
+*  Function Name : ENGAPIHdmiCecIsOneTouchPlayEnabled
+*  Description   : Returns the current One-Touch Play enable state from the
+*                  module-level cached configuration (f_hdmi_cec_config).
+*
+*  Parameters    : one_touch_play_enable - _out_ pointer to BOOLEAN receiving
+*                                          current state
+*  Returns       : OK on success, ERROR on NULL parameter.
+*
+******************************************************************************/
+STATUS ENGAPIHdmiCecIsOneTouchPlayEnabled(
+    _out_ BOOLEAN *one_touch_play_enable)
+{
+    STATUS status = ERROR;
+
+    EPGE_ENTRY_DBG(("ENGAPIHdmiCecIsOneTouchPlayEnabled"));
+
+    do
+    {
+        if (one_touch_play_enable == NULL)
+        {
+            EPGE_ERROR_DBG(("ENGAPIHdmiCecIsOneTouchPlayEnabled:"
+                " NULL parameter"));
+            break;
+        }
+
+        *one_touch_play_enable =
+            f_hdmi_cec_config.hdmi_cec_one_touch_play_enable;
+        EPGE_HDMI_CEC_DBG(("ENGAPIHdmiCecIsOneTouchPlayEnabled:"
+            " one_touch_play_enable[%d]",
+            (UBYTE)*one_touch_play_enable));
+        status = OK;
+        EPGE_DBG(("ENGAPIHdmiCecIsOneTouchPlayEnabled: status[%d]", status));
+    } while (FALSE);
+
+    EPGE_EXIT_DBG(("ENGAPIHdmiCecIsOneTouchPlayEnabled"
+        " status[%d]", status));
+    return status;
+}
+
+/******************************************************************************
+*
+*  Function Name : ENGAPIHdmiCecOneTouchPlayEnable
+*  Description   : Sets the One-Touch Play enable state. Reads current NVRAM
+*                  settings, modifies the cec_one_touch_play_enable field,
+*                  writes back to NVRAM, and updates the module cache on
+*                  success.
+*
+*  Parameters    : one_touch_play_enable - _in_ BOOLEAN new enable state
+*  Returns       : OK on success, ERROR on failure.
+*
+******************************************************************************/
+STATUS ENGAPIHdmiCecOneTouchPlayEnable(
+    _in_ BOOLEAN one_touch_play_enable)
+{
+    STATUS status = ERROR;
+    STORAGE_NVRAM_HDMI_CEC_SETTINGS cec_settings = {0};
+
+    EPGE_ENTRY_DBG(("ENGAPIHdmiCecOneTouchPlayEnable"
+        " one_touch_play_enable[%d]", (UBYTE)one_touch_play_enable));
+
+    status = ENGAPIStorageGetHDMICECSettings(&cec_settings);
+    if (status == OK)
+    {
+        cec_settings.cec_one_touch_play_enable = one_touch_play_enable;
+        status = ENGAPIStorageSetHDMICECSettings(&cec_settings);
+        if (status == OK)
+        {
+            f_hdmi_cec_config.hdmi_cec_one_touch_play_enable =
+                one_touch_play_enable;
+            EPGE_DBG(("ENGAPIHdmiCecOneTouchPlayEnable:"
+                " NVRAM updated one_touch_play_enable[%d]",
+                (UBYTE)one_touch_play_enable));
+        }
+    }
+    EPGE_DBG(("ENGAPIHdmiCecOneTouchPlayEnable: status[%d]", status));
+
+    EPGE_EXIT_DBG(("ENGAPIHdmiCecOneTouchPlayEnable"
+        " status[%d]", status));
+    return status;
+}
+
+/******************************************************************************
+*
+*  Function Name : HDMI_CEC_Init
+*  Description   : Initialises the HDMI CEC module. Reads persisted CEC
+*                  settings from NVRAM via ENGAPIStorageGetHDMICECSettings
+*                  and stores them in the module-level static cache.
+*                  The cec_on_bootup_enable field is read from client config
+*                  as it is a static deployment setting not stored in NVRAM.
+*
+*  Parameters    : None
+*  Returns       : None
+*
+******************************************************************************/
+void HDMI_CEC_Init(void)
+{
+    STATUS status = ERROR;
+    STORAGE_NVRAM_HDMI_CEC_SETTINGS nv_cec = {0};
+    HDMI_CEC_CONFIG client_config = {0};
+
+    EPGE_ENTRY_DBG(("HDMI_CEC_Init"));
+
+    /* Read persisted CEC settings from NVRAM */
+    status = ENGAPIStorageGetHDMICECSettings(&nv_cec);
+    if (status == OK)
+    {
+        f_hdmi_cec_config.hdmi_cec_enable = nv_cec.cec_enable;
+        f_hdmi_cec_config.hdmi_cec_one_touch_play_enable =
+            nv_cec.cec_one_touch_play_enable;
+        EPGE_HDMI_CEC_DBG(("HDMI_CEC_Init: cec_enable[%d] one_touch_play[%d]",
+            (UBYTE)f_hdmi_cec_config.hdmi_cec_enable,
+            (UBYTE)f_hdmi_cec_config.hdmi_cec_one_touch_play_enable));
+    }
+    EPGE_DBG(("HDMI_CEC_Init: ENGAPIStorageGetHDMICECSettings status[%d]",
+        status));
+
+    /* hdmi_cec_on_bootup_enable is a static deployment config not in NVRAM */
+    if (OK == CLIENT_GetHdmiCecConfig(&client_config))
+    {
+        f_hdmi_cec_config.hdmi_cec_on_bootup_enable =
+            client_config.hdmi_cec_on_bootup_enable;
+    }
+    else
+    {
+        EPGE_ERROR_DBG(("HDMI_CEC_Init: CLIENT_GetHdmiCecConfig failed"));
+    }
+
+    EPGE_EXIT_DBG(("HDMI_CEC_Init"));
+}
+
+#endif /* FEATURE_HDMI_CEC_SUPPORT */

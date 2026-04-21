@@ -2358,6 +2358,11 @@ ifeq ($(strip $(FEATURE_CHANNEL_SEGMENTATION)), used)
 COMPONENT_CC_DEFINES+= FEATURE_CHANNEL_SEGMENTATION
 ENGINE_JAVA_FEATURES+=FEATURE_CHANNEL_SEGMENTATION:=used
 endif
+
+ifeq ($(strip $(FEATURE_HDMI_CEC_SUPPORT)), used)
+COMPONENT_CC_DEFINES+=FEATURE_HDMI_CEC_SUPPORT
+ENGINE_JAVA_FEATURES+=FEATURE_HDMI_CEC_SUPPORT:=used
+endif
 include src.mk
 
 #************************************************************************

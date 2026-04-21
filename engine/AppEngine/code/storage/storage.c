@@ -16380,3 +16380,25 @@ static BOOLEAN IsSuperLNBModeActive(void)
 
     return is_super_lnb_active;
 }
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+STATUS ENGAPIStorageGetHDMICECSettings(
+    _out_ STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings)
+{
+    STATUS status = ERROR;
+    EPGE_ENTRY_DBG(("ENGAPIStorageGetHDMICECSettings"));
+    status = STORAGE_API_GetHDMICECSettings(cec_settings);
+    EPGE_EXIT_DBG(("ENGAPIStorageGetHDMICECSettings status[%d]", status));
+    return status;
+}
+
+STATUS ENGAPIStorageSetHDMICECSettings(
+    _in_ const STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings)
+{
+    STATUS status = ERROR;
+    EPGE_ENTRY_DBG(("ENGAPIStorageSetHDMICECSettings"));
+    status = STORAGE_API_PutHDMICECSettings(cec_settings);
+    EPGE_EXIT_DBG(("ENGAPIStorageSetHDMICECSettings status[%d]", status));
+    return status;
+}
+#endif /* FEATURE_HDMI_CEC_SUPPORT */

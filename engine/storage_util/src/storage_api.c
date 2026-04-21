@@ -7479,3 +7479,56 @@ STATUS STORAGE_API_PutChannelSegmentationInfo(_in_ STORAGE_CHANNEL_SEGMENTATION_
     return status;
 }
 
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+STATUS STORAGE_API_GetHDMICECSettings(
+    _out_ STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings)
+{
+    STATUS status = ERROR;
+    NVRAM_HDMI_CEC_SETTINGS nv_cec_settings = {0};
+
+    STORAGE_FUNC_ENTRY((CORE_SEVERITY_ENTRY, INS_FILE_LINE,
+        " STORAGE_API_GetHDMICECSettings", "Entry"));
+
+    if (cec_settings == NULL)
+    {
+        return ILLEGAL_PARAMETER;
+    }
+
+    status = NVRAM_GetHDMICECSettings(&nv_cec_settings);
+    if (OK == status)
+    {
+        cec_settings->cec_enable = nv_cec_settings.cec_enable;
+        cec_settings->cec_one_touch_play_enable =
+            nv_cec_settings.cec_one_touch_play_enable;
+    }
+
+    STORAGE_FUNC_EXIT((CORE_SEVERITY_EXIT, INS_FILE_LINE,
+        " STORAGE_API_GetHDMICECSettings", "Exit"));
+    return status;
+}
+
+STATUS STORAGE_API_PutHDMICECSettings(
+    _in_ const STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings)
+{
+    STATUS status = ERROR;
+    NVRAM_HDMI_CEC_SETTINGS nv_cec_settings = {0};
+
+    STORAGE_FUNC_ENTRY((CORE_SEVERITY_ENTRY, INS_FILE_LINE,
+        " STORAGE_API_PutHDMICECSettings", "Entry"));
+
+    if (cec_settings == NULL)
+    {
+        return ILLEGAL_PARAMETER;
+    }
+
+    nv_cec_settings.cec_enable = cec_settings->cec_enable;
+    nv_cec_settings.cec_one_touch_play_enable =
+        cec_settings->cec_one_touch_play_enable;
+    status = NVRAM_PutHDMICECSettings(&nv_cec_settings);
+
+    STORAGE_FUNC_EXIT((CORE_SEVERITY_EXIT, INS_FILE_LINE,
+        " STORAGE_API_PutHDMICECSettings", "Exit"));
+    return status;
+}
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+

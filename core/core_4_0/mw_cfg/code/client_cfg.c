@@ -21780,3 +21780,34 @@ BOOLEAN CLIENT_IsTransientSignalLockStatusEnabled(void)
 #endif /* FEATURE_OPEN_APP_SUPPORT */
     return is_enabled;
 }
+
+#ifdef ENABLE_HDMI_CEC_SUPPORT
+/*******************************************************************************
+ *
+ *  Function Name : CLIENT_GetHdmiCecConfig
+ *  Description   : Returns HDMI CEC configuration defaults from project
+ *                  client config. Reads values from
+ *                  CLIENT_HDMI_CEC_DEFAULT_CONFIG macro if defined and
+ *                  copies them to cec_config output.
+ *
+ *  Parameters    : cec_config - _out_ pointer to HDMI_CEC_CONFIG structure
+ *  Returns       : OK on success, ERROR if cec_config is NULL or the
+ *                  CLIENT_HDMI_CEC_DEFAULT_CONFIG macro is not defined.
+ *
+ ******************************************************************************/
+STATUS CLIENT_GetHdmiCecConfig(_out_ HDMI_CEC_CONFIG *cec_config)
+{
+    STATUS status = ERROR;
+    if (cec_config != NULL)
+    {
+#ifdef CLIENT_HDMI_CEC_DEFAULT_CONFIG
+        HDMI_CEC_CONFIG defaults = CLIENT_HDMI_CEC_DEFAULT_CONFIG;
+        *cec_config = defaults;
+        status = OK;
+#endif /* CLIENT_HDMI_CEC_DEFAULT_CONFIG */
+    }
+    CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE, "CLIENT_GetHdmiCecConfig",
+        "status[%d]", status));
+    return status;
+}
+#endif /* ENABLE_HDMI_CEC_SUPPORT */

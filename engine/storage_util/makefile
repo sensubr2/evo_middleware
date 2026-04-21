@@ -457,6 +457,11 @@ endif
 ifeq ($(ALIGN_WITH_OVP), on)
 COMPONENT_CC_DEFINES += ALIGN_WITH_OVP
 endif
+
+ifeq ($(strip $(FEATURE_HDMI_CEC_SUPPORT)), used)
+COMPONENT_CC_DEFINES += FEATURE_HDMI_CEC_SUPPORT
+endif
+
 #*********************************************************
 # Include paths for this component
 #*********************************************************

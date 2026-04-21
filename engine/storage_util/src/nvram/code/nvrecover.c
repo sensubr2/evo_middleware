@@ -280,6 +280,9 @@ static void RecoverOnScreenLangEnabled(void);
 static void RecoverPeriodicRebootInfo(void);
 static void RecoverNoSignalDescData(void);
 static void RecoverChannelSegmentationInfo(void);
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+static void RecoverCECSettings(void);
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
 /*********************************************************************/
 
  void NvRecover_InitGlobal(void)
@@ -529,6 +532,9 @@ RecoverMediaServerSettings();
     RecoverPeriodicRebootInfo();
     RecoverNoSignalDescData();
     RecoverChannelSegmentationInfo();
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+    RecoverCECSettings();
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
 }
 
 
@@ -3352,3 +3358,22 @@ static void RecoverChannelSegmentationInfo(void)
         NvRecover_AddItem(E_NV_CHANNEL_SEG_INFO);
     }
 }
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+static void RecoverCECSettings(void)
+{
+    STATUS status = ERROR;
+    NVRAM_HDMI_CEC_SETTINGS nv_cec = {0};
+
+    status = NVRAM_GetHDMICECSettings(&nv_cec);
+
+    if ((status == NSTATUS_ERROR_CSUM) || (status == NSTATUS_ERROR_EMPTY))
+    {
+        NVRAM_ERROR((CORE_SEVERITY_WARNING, INS_FILE_LINE,
+            "RecoverCECSettings", "Item recovered"));
+
+        NvReset_CECSettings();
+        NvRecover_AddItem(E_NV_HDMI_CEC_SETTINGS);
+    }
+}
+#endif /* FEATURE_HDMI_CEC_SUPPORT */

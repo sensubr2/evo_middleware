@@ -501,6 +501,14 @@ typedef struct _NVRAM_CHANNEL_SEGMENTATION_INFO
     UBYTE profile_ids_list[SAFE_ARRAY_SIZE(EPGE_NV_MAX_CS_APPLICABLE_PROFILES)];
 }NVRAM_CHANNEL_SEGMENTATION_INFO;
 
+/* Structure to hold HDMI CEC settings as stored in NVRAM */
+typedef struct _NVRAM_HDMI_CEC_SETTINGS
+{
+    UBYTE _inuse_and_checksum;
+    UBYTE cec_enable;                /* 0 = disabled, 1 = enabled */
+    UBYTE cec_one_touch_play_enable; /* 0 = disabled, 1 = enabled */
+} NVRAM_HDMI_CEC_SETTINGS;
+
 /****************Functions Internal To AppEngine ******************************/
 
 #ifdef FEATURE_EPGE_NVRAM_TLV_FORMAT
@@ -1176,6 +1184,13 @@ STATUS NVRAM_PutPeriodicRebootInfo(_in_ NVRAM_PERIODIC_REBOOT_INFO *periodic_reb
 
 STATUS NVRAM_GetChannelSegmentationInfo(_out_ NVRAM_CHANNEL_SEGMENTATION_INFO *channel_seg_info);
 STATUS NVRAM_PutChannelSegmentationInfo(_in_ NVRAM_CHANNEL_SEGMENTATION_INFO *channel_seg_info);
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+STATUS NVRAM_GetHDMICECSettings(
+    _out_ NVRAM_HDMI_CEC_SETTINGS *cec_settings);
+STATUS NVRAM_PutHDMICECSettings(
+    _in_ const NVRAM_HDMI_CEC_SETTINGS *cec_settings);
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
 
 #endif  /* _NVRAM_H_ */
 

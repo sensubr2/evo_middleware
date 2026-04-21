@@ -247,10 +247,11 @@ public interface NvramItemType {
      * public static final int NV_CHANNEL_SEG_INFO   = 125; not exposed to
      * JEPG
      */
+    public static final int NV_HDMI_CEC_SETTINGS = 126;
      /*******************************************************************************/
     /******************** ALWAYS INSERT NEW ITEMS ON TOP OF THIS ********************/
     /*******************************************************************************/
-    public static final int NV_ALL_ITEM = 126;
+    public static final int NV_ALL_ITEM = 127;
 	/*
 	 * public static final int NV_CORE_GENERAL_SETTINGS = 0xFF00; not exposed to
 	 * JEPG

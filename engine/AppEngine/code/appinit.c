@@ -338,6 +338,10 @@ extern STATUS APPURCM_Init(void);
 
 #include "commercialicon.h"
 
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+#include "hdmicec.h"
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+
 #ifdef DROID_DEBUG
 #include "droidqtest.h"
 #endif
@@ -695,6 +699,10 @@ void APPINIT_Startup()
     SCROLLING_FP_Init();
 
     COMMERCIAL_ICON_Init();
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+    HDMI_CEC_Init();
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
 
 #ifdef DROID_DEBUG
     ENGAPIDroidQTestInit();

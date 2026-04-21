@@ -1076,5 +1076,12 @@ STATUS ENGAPIStorageSetPeriodicRebootFeatureStatus(_in_ UBYTE feature_onoff);
 STATUS ENGAPIStorageGetPeriodicRebootFeatureInfo(_out_ STORAGE_PERIODIC_REBOOT_INFO *periodic_reboot_info);
 #endif
 
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+STATUS ENGAPIStorageGetHDMICECSettings(
+    _out_ STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings);
+STATUS ENGAPIStorageSetHDMICECSettings(
+    _in_ const STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings);
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+
 #endif /* _STORAGE_H_ */
 

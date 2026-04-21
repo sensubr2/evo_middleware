@@ -547,6 +547,9 @@
                                             NVRAM_SHORT + \
                                             (NVRAM_BYTE * EPGE_NV_MAX_CS_APPLICABLE_PROFILES))
 
+/* checksum + cec_enable + cec_one_touch_play_enable */
+#define NVRAM_HDMI_CEC_SETTINGS_SZ   (NVRAM_BYTE * 3)
+
 #define MAX_TABLES              NELEMENTS(f_nv_desc)
 
 #ifndef FEATURE_DISABLE_TLV_SIGNATURE_SUPPORT
@@ -799,7 +802,8 @@ NV_ITEM_DESC f_nv_desc[] =
     {E_NV_NOSIGNAL_DESC_DATA,           NVRAM_NOSIGNAL_DESC_DATA_SZ, EPGE_NV_MAX_NOSIGNAL_DESC_DATA_INFO,
                                         1, {EPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH, 0}},
     {E_NV_CHANNEL_SEG_INFO,             NVRAM_CHANNEL_SEGMENTATION_INFO_SZ, EPGE_NV_MAX_CS_PROFILE_INFO,
-                                        1, {EPGE_NV_MAX_CS_APPLICABLE_PROFILES, 0}}
+                                        1, {EPGE_NV_MAX_CS_APPLICABLE_PROFILES, 0}},
+    {E_NV_HDMI_CEC_SETTINGS,             NVRAM_HDMI_CEC_SETTINGS_SZ,         EPGE_NV_MAX_HDMI_CEC_SETTINGS}
 };
 
 #ifndef FEATURE_DISABLE_TLV_SIGNATURE_SUPPORT
@@ -6756,6 +6760,68 @@ STATUS NVRAM_PutChannelSegmentationInfo(_in_ NVRAM_CHANNEL_SEGMENTATION_INFO *ch
     NVRAM_FUNC_EXIT((CORE_SEVERITY_EXIT, INS_FILE_LINE,"NVRAM_PutChannelSegmentationInfo()","Exit"));
     return status;
 }
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+STATUS NVRAM_GetHDMICECSettings(
+    _out_ NVRAM_HDMI_CEC_SETTINGS *cec_settings)
+{
+    STATUS status = ERROR;
+    BYTE data[NVRAM_HDMI_CEC_SETTINGS_SZ] = {0};
+
+    NVRAM_FUNC_ENTRY((CORE_SEVERITY_ENTRY, INS_FILE_LINE,
+        "NVRAM_GetHDMICECSettings()","Entry"));
+
+    if (cec_settings == NULL)
+    {
+        NVRAM_ERROR((CORE_SEVERITY_WARNING, INS_FILE_LINE,
+            "NVRAM_GetHDMICECSettings()"," <NULL Parameters>"));
+        return status;
+    }
+
+    status = NvRamActionDo(data, E_NV_HDMI_CEC_SETTINGS, BASE_INDEX,
+        NV_GET);
+
+    if (status == OK)
+    {
+        NvUtil_BufferToHDMICECSettings(data, cec_settings);
+    }
+
+    NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE,
+        "NVRAM_GetHDMICECSettings","status [%d]", status));
+
+    NVRAM_FUNC_EXIT((CORE_SEVERITY_EXIT, INS_FILE_LINE,
+        "NVRAM_GetHDMICECSettings()","Exit"));
+    return status;
+}
+
+STATUS NVRAM_PutHDMICECSettings(
+    _in_ const NVRAM_HDMI_CEC_SETTINGS *cec_settings)
+{
+    STATUS status = ERROR;
+    BYTE data[NVRAM_HDMI_CEC_SETTINGS_SZ] = {0};
+
+    NVRAM_FUNC_ENTRY((CORE_SEVERITY_ENTRY, INS_FILE_LINE,
+        "NVRAM_PutHDMICECSettings()","Entry"));
+
+    if (cec_settings == NULL)
+    {
+        NVRAM_ERROR((CORE_SEVERITY_WARNING, INS_FILE_LINE,
+            "NVRAM_PutHDMICECSettings()"," <NULL Parameters>"));
+        return status;
+    }
+
+    NvUtil_HDMICECSettingsToBuffer(data, cec_settings);
+    status = NvRamActionDo(data, E_NV_HDMI_CEC_SETTINGS, BASE_INDEX,
+        NV_PUT);
+
+    NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE,
+        "NVRAM_PutHDMICECSettings","NvRamActionDo status [%d]", status));
+
+    NVRAM_FUNC_EXIT((CORE_SEVERITY_EXIT, INS_FILE_LINE,
+        "NVRAM_PutHDMICECSettings()","Exit"));
+    return status;
+}
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
 
 /******************static fuction ***************************************/
 

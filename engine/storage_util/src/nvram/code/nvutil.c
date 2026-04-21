@@ -5268,3 +5268,31 @@ void NvUtil_ChannelSegmentationInfoToBuffer(_out_ BYTE *data, _in_ NVRAM_CHANNEL
     NVRAM_COPY(data+offset, &(channel_seg_info->profile_ids_list), offset, (NVRAM_BYTE * EPGE_NV_MAX_CS_APPLICABLE_PROFILES));
 }
 
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+void NvUtil_BufferToHDMICECSettings(_in_ BYTE *data,
+    _out_ NVRAM_HDMI_CEC_SETTINGS *cec_settings)
+{
+    USHORT offset = 0;
+
+    NVRAM_COPY(&(cec_settings->_inuse_and_checksum), data+offset,
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(&(cec_settings->cec_enable), data+offset,
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(&(cec_settings->cec_one_touch_play_enable), data+offset,
+        offset, NVRAM_BYTE);
+}
+
+void NvUtil_HDMICECSettingsToBuffer(_out_ BYTE *data,
+    _in_ const NVRAM_HDMI_CEC_SETTINGS *cec_settings)
+{
+    USHORT offset = 0;
+
+    NVRAM_COPY(data+offset, &(cec_settings->_inuse_and_checksum),
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(data+offset, &(cec_settings->cec_enable),
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(data+offset, &(cec_settings->cec_one_touch_play_enable),
+        offset, NVRAM_BYTE);
+}
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+

@@ -497,6 +497,10 @@ static void InitPeriodicRebootInfo(_in_out_ UBYTE *buff, _in_out_ USHORT *offset
 
 static void InitChannelSegmentationInfo(_in_out_ UBYTE *buff, _in_out_ USHORT *offset);
 
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+static void InitCECSettings(_in_out_ UBYTE *buff, _in_out_ USHORT *offset);
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+
 /*************************************External Functions Exposed*****************************************/
 
 STATUS NVMAP_Start(_in_ ULONG mapper_to_run)
@@ -2822,6 +2826,12 @@ static STATUS InitDefaultValuesInBuffer( _in_ USHORT itemID, _in_ USHORT client_
     case E_NV_CHANNEL_SEG_INFO:
        InitChannelSegmentationInfo(buff, offset);
        break;
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+    case E_NV_HDMI_CEC_SETTINGS:
+       InitCECSettings(buff, offset);
+       break;
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
 
     default:
         status = ERROR;
@@ -5559,4 +5569,17 @@ static void InitOnScreenLangEnable(_in_out_ UBYTE *buff, _in_out_ USHORT *offset
     STORAGECONFIG_GetOnScreenLangEnabled(&(lang_enable.on_screen_lang));
     NVRAM_COPY(buff+*offset, &(lang_enable.on_screen_lang), *offset, NVRAM_BYTE);
 }
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+static void InitCECSettings(_in_out_ UBYTE *buff,
+    _in_out_ USHORT *offset)
+{
+    NVRAM_HDMI_CEC_SETTINGS nv_cec = {0};
+
+    STORAGECONFIG_GetHDMICECSettings(&nv_cec);
+    NVRAM_COPY(buff+*offset, &(nv_cec.cec_enable), *offset, NVRAM_BYTE);
+    NVRAM_COPY(buff+*offset, &(nv_cec.cec_one_touch_play_enable),
+        *offset, NVRAM_BYTE);
+}
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
 /* Generic Mapper Related Static Functions End */

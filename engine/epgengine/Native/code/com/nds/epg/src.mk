@@ -240,6 +240,10 @@ ifeq (used, $(strip $(FEATURE_TEVEL_SENSOR_SUPPORT)))
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)/com/nds/epg/system/dda/natddadata.c
 endif
 
+ifeq ($(strip $(FEATURE_HDMI_CEC_SUPPORT)), used)
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)/com/nds/epg/hdmicec/nathdmicec.c
+endif
+
 ###################
 # End of Makefile #
 ###################

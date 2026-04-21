@@ -2594,6 +2594,10 @@ ifeq ($(strip $(FEATURE_DV3_OPENGL_MULTI_PROC)), used)
 COMPONENT_CC_DEFINES+=ENABLE_DV3_OPENGL_MULTI_PROC_MODE
 endif
 
+ifeq ($(strip $(FEATURE_HDMI_CEC_SUPPORT)), used)
+COMPONENT_CC_DEFINES+=FEATURE_HDMI_CEC_SUPPORT
+endif
+
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************
