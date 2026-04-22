@@ -145,6 +145,13 @@ jobs:
           elif [ "${{ steps.filter.outputs.docs_only }}" = "true" ]; then
             echo "run_mode=skeleton" >> $GITHUB_OUTPUT
             echo "🎯 Run Mode: SKELETON - Documentation-only changes detected"
+          elif [ "${{ steps.filter.outputs.test_doc_yml_only }}" = "true" ] && \
+               [ "${{ steps.filter.outputs.has_l1_changes }}" = "false" ] && \
+               [ "${{ steps.filter.outputs.has_l2_changes }}" = "false" ] && \
+               [ "${{ steps.filter.outputs.has_l3_changes }}" = "false" ] && \
+               [ "${{ steps.filter.outputs.has_l4_changes }}" = "false" ]; then
+            echo "run_mode=skeleton" >> $GITHUB_OUTPUT
+            echo "🎯 Run Mode: SKELETON - Only workflow/docs/agent/script changes detected (no component code)"
           elif [ "${{ steps.filter.outputs.test_doc_yml_only }}" = "false" ]; then
             # Component source code changed - run all tests
             echo "run_mode=full" >> $GITHUB_OUTPUT
