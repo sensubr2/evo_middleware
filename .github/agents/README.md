@@ -119,6 +119,29 @@ This directory contains custom GitHub Copilot agent configurations for the evo_m
 
 ---
 
+### 🏗️🔧 l2-framework-creator-agent.md
+**Purpose:** Scaffolding the complete L2 component test framework infrastructure for new components
+
+**Expertise:**
+- Creating `XxxCommonMock.h/.cpp` mock classes for external dependencies
+- Composing `MultiMock` from individual CommonMock classes
+- Creating `EvoBaseFixture` test fixtures
+- Build configuration (`CMakeLists.txt`, `src.mk`, `include.mk`, `defines.mk`)
+- Hardcopy stub headers for missing platform/OS headers
+- All rules from `l2-writer-agent` (GMock expectations, assertions, naming, CI keepalive)
+
+**Use As Standalone Agent When:**
+- Bootstrapping L2 test infrastructure for a brand-new component (no existing framework)
+- Need to create mock classes, MultiMock, and fixtures from scratch
+- Setting up the complete build scaffolding for an L2 test area
+- Creating hardcopy stub headers for missing includes
+
+**Note:** This agent is a **superset of `l2-writer-agent`** — it covers the scaffolding layer that `l2-writer-agent` assumes already exists. Once the framework is in place, use `l2-writer-agent` for writing additional test cases on top of it.
+
+**Reference:** Canonical examples — `evo_tools/L2Tests/tests/storage_util/` (MultiMock + EvoBaseFixture pattern)
+
+---
+
 ### 📝📊🔍 l3-writer-agent.md
 **Purpose:** End-to-end L3 integration test development, documentation, and workflow analysis
 
@@ -241,6 +264,8 @@ When working in the repository, GitHub Copilot will automatically detect and use
 - **"Create comprehensive L1 test suite for multiple modules" → Invokes l1-writer-agent** 🔥
 - **"Review and improve existing L1 tests for quality" → Invokes l1-writer-agent** 🔥
 - **"Create L2 component tests for this component" → Invokes l2-writer-agent** 🔥
+- **"Scaffold the L2 test framework for a new component" → Invokes l2-framework-creator-agent** 🔥
+- **"Create CommonMock, MultiMock, and fixtures for a new L2 test area" → Invokes l2-framework-creator-agent** 🔥
 - **"Review L2 component integration tests" → Invokes l2-writer-agent** 🔥
 - **"Generate L3 integration tests for this component" → Invokes l3-writer-agent** 🔥
 - **"Analyze L3 workflow failures from last night" → Invokes l3-writer-agent** 🔥
@@ -286,6 +311,12 @@ Copilot selects agents based on:
 - Need L2 test documentation and build configuration
 - Focus exclusively on component integration testing
 - Adding L2 tests to existing components
+
+**Use l2-framework-creator-agent standalone when:**
+- Bootstrapping L2 test infrastructure for a brand-new component
+- Need to create mock classes, MultiMock, and fixtures from scratch
+- Setting up the full build scaffolding (CMakeLists.txt, src.mk, include.mk, defines.mk)
+- Creating hardcopy stub headers for missing platform/OS headers
 
 **Use l3-writer-agent standalone when:**
 - Creating L3 integration test documentation
@@ -378,10 +409,11 @@ If you find ways to improve these agents:
 
 ---
 
-**Version:** 6.1  
+**Version:** 6.2  
 **Created:** Oct 2024  
-**Last Updated:** February 2025  
+**Last Updated:** April 2026  
 **Major Changes:** 
+- v6.2: Added `l2-framework-creator-agent` for L2 test framework scaffolding (mock classes, MultiMock, fixtures, build files, hardcopy stub headers). Superset of `l2-writer-agent` for bootstrapping brand-new L2 test areas.
 - v6.1: **Agent maintenance improvements** - Added agent-creator for systematic agent creation and maintenance. Optimized code-writer-agent from 7391 to 2069 words (72% reduction). Removed unused pr-label-agent and related documentation. Established 3000-word limit standard for all agents.
 - v6.0: **Major restructuring** - Created new code-designer-agent for comprehensive design documentation with unified flow diagrams. Renamed story-writer-agent to code-writer-agent to better reflect its primary role as code orchestrator. Moved all design flow content to code-designer-agent to eliminate duplication. Code-writer-agent now delegates complex design work to code-designer-agent while handling code implementation, testing, and documentation directly.
 - v5.4: Clarified that L1/L2/L3 writer agents are fully capable standalone agents. Updated descriptions to emphasize standalone usage alongside delegation capability. Added clear guidance on when to use agents standalone vs via code-writer-agent. Added standalone usage examples and use cases.
