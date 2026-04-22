@@ -585,6 +585,39 @@ HDI_STATUS SHIM_hdmiCECOneTouchPlay(BOOLEAN value)
                     status = OK;
                 }
             }
+
+#ifdef SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE
+            {
+                HDMICECMessage hdmi_cec_message;
+                int rv;
+                /* first 4 bits: initiator */
+                hdmi_cec_message.header =
+                    (uint8_t)(pHdmi->cec_logical_address << 4);
+                /* last 4 bits: destination (broadcast) */
+                hdmi_cec_message.header += HDMI_CEC_OPCODE_BROADCAST;
+
+                hdmi_cec_message.messageLength = 0U;
+                hdmi_cec_message.message[
+                    hdmi_cec_message.messageLength++] =
+                    HDMI_CEC_OPCODE_STANDBY;
+
+                hdmi_cec_message.messageLength *= 8;
+
+                HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                    "Reporting STANDBY ");
+                rv = cecWriteIoctl(&hdmi_cec_message);
+                if (rv < 0)
+                {
+                    HDMI_DBG(ALL_FEATURES, SHIM_LOG_ERROR,
+                        " HDMI_CEC_WRITE failed ");
+                    status = NOT_OK;
+                }
+                else
+                {
+                    status = OK;
+                }
+            }
+#endif /* SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE */
             break;
 
         default:
@@ -1174,6 +1207,19 @@ HDI_STATUS SHIM_hdmiCEC_handle_key_event(HDMICECRead cec_msgs_read, int i)
     HDMI_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_EXIT,"");
     return status;
 }
+
+#ifdef SHIM_HDMI_L1_TEST
+/*
+ * SHIM_hdmi_TestSetupCEC - Test-only helper to configure HDMI device
+ * features for L1 unit tests.  Allows tests to set the CEC feature
+ * bits on g_Hdmi[0] without requiring a full HDMI initialisation.
+ * Only compiled when SHIM_HDMI_L1_TEST is defined.
+ */
+void SHIM_hdmi_TestSetupCEC(uint32_t features)
+{
+    g_Hdmi[SHIM_HDMI_DEVICE_0].features = features;
+}
+#endif /* SHIM_HDMI_L1_TEST */
 
 #endif /*SHIM_HDMI_CEC_SUPPORT*/
 

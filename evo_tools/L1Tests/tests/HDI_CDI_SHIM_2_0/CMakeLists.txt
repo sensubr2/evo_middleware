@@ -107,7 +107,17 @@ cmake_minimum_required(VERSION 3.8)
 		-DFEATURE_AUDIOOUT_AUDIO_MUTE
 		-DALL_FEATURES
 		-DSHIM_CONFIG_TUNER_OPEN_MAX_RETRIES=2
-		-DSHIM_CONFIG_TUNER_OPEN_RETRY_DELAY=5)
+		-DSHIM_CONFIG_TUNER_OPEN_RETRY_DELAY=5
+		# HDMI CEC test defines
+		-DSHIM_HDMI_SUPPORT
+		-DSHIM_HDMI_CEC_SUPPORT
+		-DSHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE
+		-DHDMI_FEATURE_CEC
+		-DSHIM_HDMI_L1_TEST
+		# HDMI standby and resolution defines
+		-DSHIM_HDMI_STANDBY_SUPPORTED
+		-DMAX_HD_RESOLUTION_HEIGHT=1080
+		-DMAX_HD_RESOLUTION_WIDTH=1920)
 
    include_directories(
         code/common/inc/
@@ -123,21 +133,28 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/outputs/analog/audiooutputs/inc
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/decoders/audio/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/frontend/satellite/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/spdif/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/graphics/blender/inc/
         ${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/common/src/
         ${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/frontend/satellite/src/
+        ${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
         code/common/src/shim_audioTest.cpp
-		code/frontend/satellite/src/shim_satellite_feTest.cpp)
+		code/frontend/satellite/src/shim_satellite_feTest.cpp
+		code/outputs/digital/hdmi/src/shim_hdmiTest.cpp)
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/common/src/shim_audio.c
-		${SRC_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/frontend/satellite/src/shim_satellite_fe.c)
+		${SRC_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/frontend/satellite/src/shim_satellite_fe.c
+		${SRC_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmi.c)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/common/src/shim_audio.cpp
-		${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/frontend/satellite/src/shim_satellite_fe.cpp)
+		${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/frontend/satellite/src/shim_satellite_fe.cpp
+		${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmi.cpp)
 
     include(FetchContent)
 
@@ -156,4 +173,7 @@ cmake_minimum_required(VERSION 3.8)
         pthread
         gmock_main
         gmock)
+
+    # Use linker --wrap to redirect ioctl calls to __wrap_ioctl in the HDMI mock
+    target_link_options(${This} PRIVATE -Wl,--wrap=ioctl)
 

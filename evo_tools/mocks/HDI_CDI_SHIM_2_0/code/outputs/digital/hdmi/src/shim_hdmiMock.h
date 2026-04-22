@@ -1,0 +1,125 @@
+/*
+ * Copyright (c) Synamedia Limited 2025
+ *
+ * P R O P R I E T A R Y & C O N F I D E N T I A L
+ *
+ * The copyright of this code and related documentation together with
+ * any other associated intellectual property rights are vested in
+ * Synamedia Limited and may not be used except in accordance with the terms
+ * of the licence that you have entered into with Synamedia Limited.
+ * Use of this material without an express license from Synamedia Limited
+ * shall be an infringement of copyright and any other intellectual
+ * property rights that may be incorporated with this material.
+ */
+
+/**
+ * ============================
+ * shim_hdmiMock.h
+ * ============================
+ *
+ * @Author - GitHub Copilot
+ * @Created date - 17-04-2026
+ *
+ * @brief Mock header for HDMI CEC L1 tests.
+ *        Provides mock class for external dependencies of shim_hdmi.c CEC functions:
+ *        - OSQPostToCore (for SHIM_hdmiCEC_reportStandbyKeytoCore)
+ *        - ioctl (for cecWriteIoctl in SHIM_hdmiCECOneTouchPlay /
+ *                 SHIM_CECSendBroadcastPowerOnCommand)
+ */
+
+#ifndef SHIM_HDMI_MOCK_H
+#define SHIM_HDMI_MOCK_H
+
+#include <gtest/gtest.h>
+#include <gmock/gmock.h>
+#include <stdarg.h>
+
+/* Pull in the C types needed for the mocked functions */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include "ucos.h"
+#include "type.h"
+#include "hditype.h"
+#include "hdievent.h"
+
+#ifndef HDMI_FEATURE_CEC
+#define HDMI_FEATURE_CEC (0x00000001U)
+#endif
+
+#ifndef HDMI_FEATURE_EXTENDED_CEC
+#define HDMI_FEATURE_EXTENDED_CEC (0x00000800U)
+#endif
+
+/* Minimal SHIM_HDMI_CEC struct definition (mirrors shim_hdmi.h) */
+#ifdef SHIM_HDMI_CEC_SUPPORT
+typedef struct _hdmi_cec_
+{
+    BOOLEAN oneTouchPlay; /* If feature one touch play is enabled */
+    BOOLEAN standBy;      /* If standby in/out scenarios are supported */
+    BOOLEAN keyEvent;     /* If key events are supported */
+    BOOLEAN cecEnable;    /* If cec feature enabled */
+} SHIM_HDMI_CEC;
+#endif /* SHIM_HDMI_CEC_SUPPORT */
+
+/* Declare the public CEC functions under test */
+extern HDI_STATUS SHIM_hdmiCECOneTouchPlay(BOOLEAN value);
+extern HDI_STATUS SHIM_hdmiCEC_standby(BOOLEAN val);
+extern HDI_STATUS SHIM_hdmiCEC_reportStandbyKeytoCore(void);
+extern HDI_STATUS SHIM_CECSendBroadcastPowerOnCommand(void);
+
+/* Test-only accessor for setting HDMI device features */
+extern void SHIM_hdmi_TestSetupCEC(uint32_t features);
+
+/* Global CEC state (defined in shim_hdmi.c as a non-static global) */
+extern SHIM_HDMI_CEC g_hdmicec;
+
+/* Declare __wrap_ioctl used via --wrap linker option */
+extern int __wrap_ioctl(int fd, unsigned long request, void *arg);
+
+#ifdef __cplusplus
+}
+#endif
+
+#include "EvoMockBase.h"
+
+using namespace ::testing;
+
+/* Mock class for HDMI CEC external dependencies */
+class HDI_CDI_SHIM_2_0_Shim_HdmiMock : public EvoModuleMock
+{
+public:
+    virtual ~HDI_CDI_SHIM_2_0_Shim_HdmiMock() {}
+
+    /* Mock for ioctl (routes via __wrap_ioctl with --wrap linker option) */
+    MOCK_METHOD(int, ioctl_mock, (int fd, unsigned long request, void *arg), ());
+
+    /* Mock for OSQPostToCore (used by SHIM_hdmiCEC_reportStandbyKeytoCore) */
+    MOCK_METHOD(OS_STATUS, OSQPostToCore,
+                (ULONG event, void *payload, USHORT payload_size), ());
+
+    /* Mocks for platform functions linked by shim_hdmi.c */
+    MOCK_METHOD(OS_STATUS, OSAddTask,
+                (void (*task)(void *pd), UBYTE priority, ULONG *stack_start,
+                 USHORT stack_size), ());
+    MOCK_METHOD(HDI_STATUS, COREReceivedEEDID,
+                (USHORT length, void *buffer), ());
+    MOCK_METHOD(HDI_STATUS, CORERequestEEDIDBufferXt,
+                (USHORT length, void **ppBuffer), ());
+    MOCK_METHOD(HDI_STATUS, HDIReserveHDPortXt,
+                (DEVICE_NO deviceNo, AV_PORT port, BOOLEAN reserve), ());
+    MOCK_METHOD(BOOLEAN, SHIM_AV_Get_Decoder_Port_Status, (AV_PORT port), ());
+    MOCK_METHOD(BOOLEAN, SHIM_AV_Get_Port_Reserve_Status, (AV_PORT port), ());
+    MOCK_METHOD(HDI_STATUS, SHIM_BLENDER_GetHDBlenderID,
+                (uint8_t *pHDBlenderId_p), ());
+    MOCK_METHOD(void, SHIM_GetBlenderDimension,
+                (uint8_t blenderId, void *dimension, void *scanParam), ());
+    MOCK_METHOD(HDI_STATUS, SHIM_PostDigitalAudioDelaytoCore,
+                (DIGITAL_AUDIO_OUTPUT output), ());
+    MOCK_METHOD(int, proc_register_hndlr, (void *p), ());
+    MOCK_METHOD(HDI_STATUS, SHIM_HDMI_GetDeviceCapability,
+                (DEVICE_NO device_no, void *pCapability), ());
+};
+
+#endif /* SHIM_HDMI_MOCK_H */

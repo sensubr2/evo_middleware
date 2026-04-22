@@ -1,4 +1,5 @@
 EVO Platform L1 Test Cases Summary
+===================================
 
 This document provides a summary of the L1 test cases for various components within the EVO platform. Parameterized test suites are counted individually.
 
@@ -28,7 +29,7 @@ The following table provides a quick overview of all components and their test c
    * - EpgEngine
      - 36
    * - HDI_CDI_SHIM_2_0
-     - 27
+     - 52
    * - logging_client
      - 12
    * - MH_NOTIFICATION_SERVICES
@@ -42,7 +43,7 @@ The following table provides a quick overview of all components and their test c
    * - qt_plugins
      - 31
    * - **Total**
-     - **618**
+     - **643**
 
 .. contents::
    :depth: 2
@@ -238,8 +239,14 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
    * - shim_audioTest.cpp
      - 27
      - This test suite focuses on audio resource management, initialization, audio control, error handling, invalid inputs, and conditional compilation scenarios.
+   * - shim_satellite_feTest.cpp
+     - 10
+     - This test suite covers satellite front-end initialization, tuner state management, LNB device handling, and error conditions for the HDI CDI SHIM satellite front-end module.
+   * - shim_hdmiTest.cpp
+     - 15
+     - This test suite validates the HDMI CEC standby handling introduced in PR #1644, covering SHIM_hdmiCECOneTouchPlay (ON/OFF paths, STANDBY write success/failure), SHIM_hdmiCEC_standby (enter/exit transitions, CEC enabled/disabled), SHIM_hdmiCEC_reportStandbyKeytoCore (OSQPostToCore success/failure), and SHIM_CECSendBroadcastPowerOnCommand (ioctl success/failure).
 
-**Total HDI_CDI_SHIM_2_0 Component Test Cases: 27**
+**Total HDI_CDI_SHIM_2_0 Component Test Cases: 52**
 
 .. _logging_client_component_l1_testcases_summary:
 
@@ -398,7 +405,7 @@ This section summarizes the test cases implemented in the qt_plugins component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **618**.
+Total test case count is **643**.
 
 .. note::
-   This includes test cases from all components: AppEngine (182), AppEngineRPC (8), AppEngServer (9), Core_4_0 (164), Data_Provider (10), EpgEngine (36), HDI_CDI_SHIM_2_0 (27), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), and qt_plugins (31).
+   This includes test cases from all components: AppEngine (182), AppEngineRPC (8), AppEngServer (9), Core_4_0 (164), Data_Provider (10), EpgEngine (36), HDI_CDI_SHIM_2_0 (52), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), and qt_plugins (31).

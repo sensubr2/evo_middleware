@@ -377,6 +377,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, AOInitSuccessTestPositive)
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ((OS_EVENT*)1, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 #ifdef STEREO_AUDIO_CINCH_SUPPORTED
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_AudioMock>(),
@@ -522,6 +523,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, AOInit_CORESetAudioLimitsFailTestPositiv
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ((OS_EVENT*)1, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 #ifdef STEREO_AUDIO_CINCH_SUPPORTED
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_AudioMock>(),
@@ -606,6 +608,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, AOInit_SHIM_STEREO_Cinch_InitFailTestNeg
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ((OS_EVENT*)1, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 
     // Simulate failure for SHIMInitializeStereoCinch
@@ -676,6 +679,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, AOInit_SHMInitializeAudioOutputFailTestN
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ((OS_EVENT*)1, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 #ifdef STEREO_AUDIO_CINCH_SUPPORTED
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_AudioMock>(),
@@ -748,6 +752,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, AOInit_SPDIFInitFailTestNegative)
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ((OS_EVENT*)1, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 
 #ifdef STEREO_AUDIO_CINCH_SUPPORTED
@@ -822,6 +827,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, AOInitAudioMixerSetupFailTestPositive)
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ((OS_EVENT*)1, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 
 #ifdef STEREO_AUDIO_CINCH_SUPPORTED
@@ -902,6 +908,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, AOInitAudioCaptureInitFailTestNegative)
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ((OS_EVENT*)1, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 
 #ifdef STEREO_AUDIO_CINCH_SUPPORTED
@@ -1035,6 +1042,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, SHIMAttachAudioDevicesTestPositive)
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ(gAudioOutSem, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 
 #ifdef AUDIO_MIXER_SUPPORTED
@@ -1123,6 +1131,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, SHIMAttachAudioDevicesGetDecoderNameFail
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ(gAudioOutSem, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 
 #ifdef AUDIO_MIXER_SUPPORTED
@@ -1182,6 +1191,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, SHIMAttachAudioDevicesAttachAudioMixerFa
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ(gAudioOutSem, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 
 #ifdef AUDIO_MIXER_SUPPORTED
@@ -1248,6 +1258,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, SHIMAttachAudioDevicesGetPcmPlayerNameFa
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ(gAudioOutSem, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 
 
@@ -1328,6 +1339,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, SHIMAttachAudioDevicesAttachAudioOutputF
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ(gAudioOutSem, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 
     testing::InSequence seq; // Enforce order of calls
@@ -1401,6 +1413,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, SHIMAttachAudioDevicesAttachSPDIFDeviceF
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ(gAudioOutSem, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 
 testing::InSequence seq; // Enforce order of calls
@@ -1483,6 +1496,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, HDISetAudioMute_MuteTestPositive)
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ(gAudioOutSem, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 #ifdef AUDIO_OUT_PUT_SUPPORTED
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_AudioMock>(),
@@ -1537,6 +1551,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, HDISetAudioMuteUnmuteTestPositive)
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ(gAudioOutSem, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 #ifdef AUDIO_OUT_PUT_SUPPORTED
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_AudioMock>(),
@@ -1590,6 +1605,7 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_AudioTest, HDISetAudioMuteBothAnlaogAndDigitalMuteF
         .WillOnce(testing::Invoke([&](OS_EVENT* pevent, USHORT timeout, UBYTE* err) {
             EXPECT_EQ(gAudioOutSem, pevent);
             EXPECT_EQ(0, timeout);
+            *err = OS_NO_ERR;
         }));
 #ifdef AUDIO_OUT_PUT_SUPPORTED
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_AudioMock>(),

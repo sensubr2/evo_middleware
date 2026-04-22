@@ -43,6 +43,23 @@ extern "C" {
 #define TUNER_DBG(...)  do {} while (0)
 #endif
 
+#ifndef HDMI_DBG
+#define HDMI_DBG(...)  do {} while (0)
+#endif
+
+#ifndef USERIO_DBG
+#define USERIO_DBG(...)  do {} while (0)
+#endif
+
+/* Map HDMI_IOCTL and HDMI_CLOSE to the real system calls for L1 tests */
+#ifndef HDMI_IOCTL
+#define HDMI_IOCTL ioctl
+#endif
+
+#ifndef HDMI_CLOSE
+#define HDMI_CLOSE close
+#endif
+
 #ifdef __cplusplus
 }
 #endif
