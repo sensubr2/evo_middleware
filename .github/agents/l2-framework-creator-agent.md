@@ -45,6 +45,55 @@ This agent focuses on the **scaffolding layer** not covered by `l2-writer-agent`
 
 ---
 
+## Mandatory Workflow Steps
+
+**These three steps are required for every task — no exceptions.**
+
+### Step 0a — Plan and Maintain Task List in PR Description
+
+Before writing any code:
+1. Break the work into named tasks (e.g., create mock, create fixture, write build files, write tests, documentation).
+2. Create the PR (or update an existing draft PR) with a task checklist in the description:
+   ```
+   ## Task List
+   - [ ] Analyse component source files and external dependencies
+   - [ ] Create/extend XxxCommonMock
+   - [ ] Create MultiMock + EvoBaseFixture (TestH/TestCpp)
+   - [ ] Write build files (CMakeLists.txt, src.mk, include.mk, defines.mk)
+   - [ ] Add hardcopy stub headers
+   - [ ] Write test cases
+   - [ ] Build and verify (zero errors)
+   - [ ] Run tests (all pass)
+   - [ ] Update documentation (RST + L2components.md)
+   ```
+3. **Keep the PR description up-to-date** — tick off tasks (`- [x]`) as they complete.
+
+### Step 0b — Build Using L2.yml Commands
+
+After creating all framework files, build using the **exact same commands** as `.github/workflows/L2.yml`:
+
+```bash
+cd evo_tools/L2Tests
+cmake -S . -B build_<Component> -DCOMPONENT="<Component>"
+cmake --build build_<Component> -- VERBOSE=1
+```
+
+- Build must succeed with **zero errors** before raising a PR.
+- See the keepalive pattern in [l2-writer-agent.md Section 1.4.1](.github/agents/l2-writer-agent.md) to prevent CI timeout during long compilations.
+
+### Step 0c — Test Using L2.yml Commands
+
+Run the test executable produced by the build (matching `.github/workflows/L2.yml`):
+
+```bash
+./build_<Component>/tests/<Component>/Evo_<Component>_Test
+```
+
+- **All tests must pass** before raising a PR.
+- Fix any failures before proceeding.
+
+---
+
 ## Repository Context
 
 - **L2 tests**: `evo_tools/L2Tests/tests/<Component>/`
@@ -510,17 +559,16 @@ These files are checked into git as part of the test framework. The `TEST_FILE_O
 
 ## Build and Test Verification
 
-After creating all files, build and execute tests to verify zero errors:
+After creating all files, build and execute tests using the **same commands as `.github/workflows/L2.yml`** (see also **Step 0b/0c** above):
 
 ```bash
-# Configure
-cmake -S evo_tools/L2Tests/tests/<Component> -B /tmp/<component>_build -DCMAKE_BUILD_TYPE=Debug
-
-# Build (use -j for parallel build; pipe through grep to find errors quickly)
-cmake --build /tmp/<component>_build -- -j$(nproc) 2>&1 | grep "error:\|undefined reference\|multiple definition"
+# Configure and build (run from evo_tools/L2Tests)
+cd evo_tools/L2Tests
+cmake -S . -B build_<Component> -DCOMPONENT="<Component>"
+cmake --build build_<Component> -- VERBOSE=1
 
 # Run tests
-/tmp/<component>_build/Evo_<Component>_Test
+./build_<Component>/tests/<Component>/Evo_<Component>_Test
 ```
 
 **Common linker errors and their fixes:**
@@ -579,6 +627,11 @@ Follow the complete documentation workflow in [l2-writer-agent.md Section 2](.gi
 ## Checklist for a Complete L2 Framework
 
 Before raising a PR, verify each item:
+
+**Mandatory workflow (Step 0a/0b/0c):**
+- [ ] PR description contains an up-to-date task checklist (all completed tasks ticked)
+- [ ] Build passes using L2.yml commands: `cmake -S . -B build_<Component> -DCOMPONENT="<Component>"` then `cmake --build build_<Component> -- VERBOSE=1`
+- [ ] All tests pass: `./build_<Component>/tests/<Component>/Evo_<Component>_Test`
 
 **Framework scaffolding (this agent's scope):**
 - [ ] `global_vars.cpp` does **not** exist in the test directory

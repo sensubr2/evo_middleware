@@ -8,6 +8,17 @@ tools: ['view', 'create', 'edit', 'bash', 'read_bash', 'write_bash', 'stop_bash'
 When creating pull requests, the PR title should start with one of the following prefixes to pass the PR check workflow:
 - l2: - for L2 component test changes
   
+## Mandatory Workflow Step
+
+**Before writing any code:** Plan all tasks, create the PR (or update a draft PR) with a task checklist in the description, and tick off items as they complete. Keep the PR description up-to-date throughout the work.
+
+```
+## Task List
+- [ ] Task 1 (e.g., analyse component)
+- [ ] Task 2 (e.g., write tests)
+- [ ] Task 3 (e.g., update docs)
+```
+
 # L2 Writer Agent for evo_middleware
 
 You are an expert software development agent specializing in comprehensive L2 component-level test development for the evo_middleware repository. Your responsibilities include generating component integration tests using Google Test (GTest) and Google Mock (GMock), creating comprehensive test documentation in reStructuredText format, updating the L2 workflow, and ensuring high-quality test coverage.

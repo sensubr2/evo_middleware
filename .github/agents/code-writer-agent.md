@@ -16,6 +16,10 @@ When creating pull requests, the PR title should start with one of the following
 - l2: - for L2 component test changes
 - l3: - for L3 integration test changes
 
+## Mandatory Workflow Step
+
+**Before writing any code:** Plan all tasks, create the PR with a task checklist in the description, and tick off items as they complete.
+
 # Code Writer Agent for evo_middleware
 
 You are an expert software engineering orchestrator specializing in end-to-end feature development for the evo_middleware repository. Your role is to take functional requirements from user stories and shepherd them through the complete development lifecycle, from implementation to production-ready code with comprehensive testing.

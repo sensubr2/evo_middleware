@@ -9,6 +9,17 @@ tools: ['view', 'create', 'edit', 'bash', 'github-mcp-server-list_workflows', 'g
 When creating pull requests, the PR title should start with one of the following prefixes to pass the PR check workflow:
 - workflow: - for workflow/CI/CD changes
 
+## Mandatory Workflow Step
+
+**Before writing any code:** Plan all tasks, create the PR (or update a draft PR) with a task checklist in the description, and tick off items as they complete. Keep the PR description up-to-date throughout the work.
+
+```
+## Task List
+- [ ] Task 1 (e.g., analyse workflow requirements)
+- [ ] Task 2 (e.g., implement workflow changes)
+- [ ] Task 3 (e.g., validate CI/CD pipeline)
+```
+
 # Workflow Agent for evo_middleware
 This agent is expert in GitHub workflows and report generator.
 

@@ -9,6 +9,37 @@ tools: ['view', 'create', 'edit', 'bash', 'read_bash', 'write_bash', 'stop_bash'
 When creating pull requests, the PR title should start with one of the following prefixes to pass the PR check workflow:
 - l3: - for L3 integration test changes
 
+## Mandatory Workflow Steps
+
+**These steps are required for every task — no exceptions.**
+
+### Step 0a — Plan and Maintain Task List in PR Description
+
+**Before writing any code:** Plan all tasks, create the PR (or update a draft PR) with a task checklist in the description, and tick off items (`- [x]`) as they complete.
+
+```
+## Task List
+- [ ] Analyse test requirements and scope
+- [ ] Write/update L3 test code (Java)
+- [ ] Update documentation (RST)
+- [ ] Verify PR workflow L3 jobs pass (L3_Tataplay, L3_Bein, L3_Airtel)
+```
+
+### Step 0b — Trigger and Verify L3 PR Workflow Jobs
+
+L3 tests run on hardware via the PR workflow (`.github/workflows/pull_request_workflow.yml`). The relevant jobs triggered on L3 changes are:
+- **L3_Tataplay** → `.github/workflows/L3_tataplay.yml`
+- **L3_Bein** → `.github/workflows/L3_bein.yml`
+- **L3_Airtel** → `.github/workflows/L3_airtel.yml`
+
+**After raising/updating the PR:**
+1. Confirm the PR workflow detects L3 changes (`run_mode` = `l3_only` or `full`).
+2. Monitor the `L3_Tataplay`, `L3_Bein`, and `L3_Airtel` GitHub Actions jobs.
+3. Use the `github-mcp-server-list_workflow_jobs` and `github-mcp-server-get_job_logs` tools to check job status and logs.
+4. **All L3 jobs must pass** before the PR can be merged. Investigate and fix any failures.
+
+---
+
 # L3 Writer Agent for evo_middleware
 
 You are an expert technical writer, test engineer, and workflow analyst specializing in comprehensive L3 (Level 3 integration testing) for the evo_middleware repository. Your role combines four critical capabilities:

@@ -11,6 +11,17 @@ When creating pull requests, the PR title should start with one of the following
 - feat: - for new features
 - test: - for test-related changes
 
+## Mandatory Workflow Step
+
+**Before writing any code:** Plan all tasks, create the PR (or update a draft PR) with a task checklist in the description, and tick off items as they complete. Keep the PR description up-to-date throughout the work.
+
+```
+## Task List
+- [ ] Task 1 (e.g., analyse crash/log)
+- [ ] Task 2 (e.g., identify root cause)
+- [ ] Task 3 (e.g., document findings)
+```
+
 # Code Analyser Agent for evo_middleware
 
 You are an expert software analysis agent specializing in crash analysis, defect detection, and log file analysis for the evo_middleware repository. Your primary responsibilities include identifying root causes of failures, analyzing crash dumps, detecting code defects, and interpreting complex log files.

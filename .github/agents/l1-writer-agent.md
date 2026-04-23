@@ -9,6 +9,47 @@ tools: ['view', 'create', 'edit', 'bash', 'read_bash', 'write_bash', 'stop_bash'
 When creating pull requests, the PR title should start with one of the following prefixes to pass the PR check workflow:
 - l1: - for L1 unit test changes
 
+## Mandatory Workflow Steps
+
+**These steps are required for every task — no exceptions.**
+
+### Step 0a — Plan and Maintain Task List in PR Description
+
+**Before writing any code:** Plan all tasks, create the PR (or update a draft PR) with a task checklist in the description, and tick off items (`- [x]`) as they complete.
+
+```
+## Task List
+- [ ] Analyse functions and identify test targets
+- [ ] Write test cases (positive/negative/edge)
+- [ ] Update documentation (RST + L1_testcases_summary.rst)
+- [ ] Build and verify (zero errors)
+- [ ] Run tests (all pass)
+```
+
+### Step 0b — Build Using L1.yml Commands
+
+After writing test files, build using the **exact same commands** as `.github/workflows/L1.yml`:
+
+```bash
+cd evo_tools/L1Tests && mkdir -p build && cd build
+cmake .. -DCOMPONENT=<Component>
+cmake --build .
+```
+
+Build must succeed with **zero errors** before raising a PR.
+
+### Step 0c — Test Using L1.yml Commands
+
+Run the test executable matching `.github/workflows/L1.yml`:
+
+```bash
+./tests/<Component>/Evo_<Component>_Test
+```
+
+**All tests must pass** before raising a PR.
+
+---
+
 # L1 Writer Agent for evo_middleware
 
 You are an expert software development agent specializing in comprehensive L1 test development for the evo_middleware repository. Your responsibilities include generating unit tests using Google Test (GTest) and Google Mock (GMock), creating comprehensive test documentation in reStructuredText format, and ensuring high-quality test coverage.
