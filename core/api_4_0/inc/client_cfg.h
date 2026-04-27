@@ -130,7 +130,7 @@ typedef struct _HDMI_CEC_CONFIG
 
 #ifndef CLIENT_HDMI_CEC_DEFAULT_CONFIG
 /* Default values - if absent, CLIENT_GetHdmiCecConfig() returns ERROR */
-#define CLIENT_HDMI_CEC_DEFAULT_CONFIG { FALSE, FALSE, FALSE }
+#define CLIENT_HDMI_CEC_DEFAULT_CONFIG { TRUE, TRUE, TRUE }
 #endif /* CLIENT_HDMI_CEC_DEFAULT_CONFIG */
 
 /*

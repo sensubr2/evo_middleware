@@ -36,24 +36,25 @@ cmake_minimum_required(VERSION 3.8)
    set(SRC_FILE_OFFSET ../../../../../evo_middleware/core/)
    set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
-   set(EMPTY_HEADERS_INC_OFFSET ../../headers)
+   set(EMPTY_HEADERS_INC_OFFSET ${CMAKE_CURRENT_SOURCE_DIR}/../../headers)
 
    set(EMPTY_HEADERS
         ${BASEDIR}/core_4_0/low_spd.h
         ${BASEDIR}/core_4_0/dfiltbuf.h
         ${BASEDIR}/core_4_0/pmt_rcpb.h)
 
-   if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${EMPTY_HEADERS_INC_OFFSET})
-        message(FATAL_ERROR "${EMPTY_HEADERS_INC_OFFSET} do not exist")
+   if(NOT EXISTS ${EMPTY_HEADERS_INC_OFFSET})
+        message(FATAL_ERROR "${EMPTY_HEADERS_INC_OFFSET} does not exist")
    else()
    if (EMPTY_HEADERS)
         file(TOUCH ${EMPTY_HEADERS})
    endif ()
    endif()
 
-   add_definitions(
+    add_definitions(
         -DLINT_ERRORS_ONLY=;
         -DLINT_RESTORE=;
+        -DENABLE_HDMI_CEC_SUPPORT
         -DCDI_IOCTL_DEFINITIONS=\"ioctl_magic.h\"
         -DENABLE_MQTT_CLIENT_SUPPORT
         -DFEATURE_EPGE_NVRAM_TLV_FORMAT

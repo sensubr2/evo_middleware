@@ -459,3 +459,42 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest, negative_Client_AutoStandRebootConfig_Nul
     EXPECT_EQ(ERROR, result);
 }
 
+/**
+ * @Test Case Number: 4
+ * @brief: Validate CLIENT_GetHdmiCecConfig returns consistent default values.
+ * @details: Confirms default HDMI CEC values are filled on each call and
+ *           repeated calls return stable, identical output.
+ * @param[in]    : HDMI_CEC_CONFIG output pointers
+ * @return       : OK
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_GetHdmiCecConfig_ReturnsConsistentDefaults_positive)
+{
+    HDMI_CEC_CONFIG first_config = { FALSE, FALSE, FALSE };
+    HDMI_CEC_CONFIG second_config = { FALSE, FALSE, FALSE };
+
+    EXPECT_EQ(OK, CLIENT_GetHdmiCecConfig(&first_config));
+    EXPECT_EQ(TRUE, first_config.hdmi_cec_enable);
+    EXPECT_EQ(TRUE, first_config.hdmi_cec_on_bootup_enable);
+    EXPECT_EQ(TRUE, first_config.hdmi_cec_one_touch_play_enable);
+
+    EXPECT_EQ(OK, CLIENT_GetHdmiCecConfig(&second_config));
+    EXPECT_EQ(first_config.hdmi_cec_enable, second_config.hdmi_cec_enable);
+    EXPECT_EQ(first_config.hdmi_cec_on_bootup_enable,
+        second_config.hdmi_cec_on_bootup_enable);
+    EXPECT_EQ(first_config.hdmi_cec_one_touch_play_enable,
+        second_config.hdmi_cec_one_touch_play_enable);
+}
+
+/**
+ * @Test Case Number: 5
+ * @brief: Validate CLIENT_GetHdmiCecConfig null-pointer handling.
+ * @details: Confirms API rejects invalid output pointer and returns ERROR.
+ * @param[in]    : NULL
+ * @return       : ERROR
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_GetHdmiCecConfig_NullPointerReturnsError_negative)
+{
+    EXPECT_EQ(ERROR, CLIENT_GetHdmiCecConfig(NULL));
+}

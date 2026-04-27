@@ -70,7 +70,8 @@ cmake_minimum_required(VERSION 3.8)
    endif ()
    endif()
 
-   add_definitions(
+    add_definitions(
+        -DFEATURE_HDMI_CEC_SUPPORT
         -DFEATURE_EPGE_NVRAM_TLV_FORMAT
         -DEPGE_NVRAM_UPDATE_VERSION=1
         -DFEATURE_OPTIMIZED_SERVICE_LIST=1
@@ -99,24 +100,29 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/core/qrcode/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/si/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/hdmicec/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/appbase/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/servicequery/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MCHAI_VMENGINE/mchai/code/native/inc/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/msp/Dep/HeaderFiles/ucos/inc/
         ${MOCK_FILE_OFFSET}/epgengine/si/
         ${MOCK_FILE_OFFSET}/epgengine/qrcode/
+        ${MOCK_FILE_OFFSET}/epgengine/hdmicec/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
         si/natsiTest.cpp
+        hdmicec/nathdmicecTest.cpp
         qrcode/natqrcodeTest.cpp)
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/si/natsi.c
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/hdmicec/nathdmicec.c
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/core/qrcode/natqrcode.c)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/epgengine/si/natsi.cpp
+        ${MOCK_FILE_OFFSET}/epgengine/hdmicec/nathdmicec.cpp
         ${MOCK_FILE_OFFSET}/epgengine/qrcode/natqrcode.cpp)
 
     include(FetchContent)
@@ -137,6 +143,12 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/core/qrcode/natqrcode.c
         PROPERTIES
         COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/qrcode/natQrCode.h"
+    )
+
+    set_source_files_properties(
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/hdmicec/nathdmicec.c
+        PROPERTIES
+        COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/hdmicec/nathdmicec_stub.h"
     )
 
     target_link_libraries(${This} PUBLIC

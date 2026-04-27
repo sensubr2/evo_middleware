@@ -68,6 +68,24 @@ extern "C" {
 #define CLIENT_CONFIG_FILE_NAME "client.cfg"
 #endif
 
+// Enable HDMI CEC support for testing (fallback if not set via CMake)
+#ifndef ENABLE_HDMI_CEC_SUPPORT
+#define ENABLE_HDMI_CEC_SUPPORT
+#endif
+
+/* CEC Enable configuration structure - mirrors client_cfg.h definition */
+typedef struct _HDMI_CEC_CONFIG
+{
+    BOOLEAN hdmi_cec_enable;                /* Master CEC on/off */
+    BOOLEAN hdmi_cec_on_bootup_enable;      /* Send active-source on boot-up */
+    BOOLEAN hdmi_cec_one_touch_play_enable; /* Enable One-Touch Play */
+} HDMI_CEC_CONFIG;
+
+#ifndef CLIENT_HDMI_CEC_DEFAULT_CONFIG
+/* Default values - if absent, CLIENT_GetHdmiCecConfig() returns ERROR */
+#define CLIENT_HDMI_CEC_DEFAULT_CONFIG { FALSE, FALSE, FALSE }
+#endif /* CLIENT_HDMI_CEC_DEFAULT_CONFIG */
+
 // SYSTEMCONFIG functions are declared in systemconfig.h (included above)
 // Avoid redeclaring them here to prevent signature conflicts
 
@@ -77,6 +95,9 @@ extern "C" {
 
 // Primary function under test
 BOOLEAN CLIENT_IsTransientSignalLockStatusEnabled(void);
+
+// HDMI CEC configuration API
+STATUS CLIENT_GetHdmiCecConfig(HDMI_CEC_CONFIG *cec_config);
 
 // OS synchronization and timing API declarations
 OS_EVENT* OSSemCreate(USHORT initial_count);

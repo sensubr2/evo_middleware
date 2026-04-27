@@ -58,9 +58,11 @@ cmake_minimum_required(VERSION 3.8)
        set(DVB_SIM_SOURCE ${SRC_FILE_OFFSET}/AppEngine/code/si/dvbsim.c)
    endif ()
 
-   add_definitions(
+    add_definitions(
         -DLINT_ERRORS_ONLY=;
         -DLINT_RESTORE=;
+        -DFEATURE_HDMI_CEC_SUPPORT
+        -DENABLE_HDMI_CEC_SUPPORT
         -DFEATURE_EPGE_NVRAM_TLV_FORMAT
         -DEPGE_NVRAM_UPDATE_VERSION=1
         -DFEATURE_AMS
@@ -135,6 +137,7 @@ cmake_minimum_required(VERSION 3.8)
         periodicrebootTest.cpp
         commercialiconTest.cpp
         epgadsTest.cpp
+        hdmicecTest.cpp
         autostandbyTest.cpp
         channelsegmentation/csprofileTest.cpp
         recommendations/owrparserTest.cpp
@@ -145,6 +148,7 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/AppEngine/code/periodicreboot.c
         ${SRC_FILE_OFFSET}/AppEngine/code/commercialicon.c
         ${SRC_FILE_OFFSET}/AppEngine/code/epgads.c
+        ${SRC_FILE_OFFSET}/AppEngine/code/hdmicec.c
         ${MOCK_FILE_OFFSET}/AppEngine/autostandby_test_support.c
         ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/csprofile.c
         ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/owrparser.c
@@ -155,6 +159,7 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/AppEngine/periodicreboot.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/commercialicon.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/epgads.cpp
+        ${MOCK_FILE_OFFSET}/AppEngine/hdmicec.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/autostandby.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csprofile.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/owrparser.cpp

@@ -355,7 +355,7 @@ and drive ``HDMI_CEC_Init()`` from ``APPINIT_Startup()``.
 
     +-------------------------------+       Client.h (project-specific)
     | Client.h                      |  ←──  #define CLIENT_HDMI_CEC_DEFAULT_CONFIG
-    |  {FALSE, FALSE, FALSE}        |       (cec_enable, cec_on_bootup_enable,
+    |  {TRUE, TRUE, TRUE}           |       (cec_enable, cec_on_bootup_enable,
     |                               |        cec_one_touch_play_enable)
     +---------------+---------------+
                     |  CLIENT_GetHDMI_CEC_Config()
@@ -452,7 +452,7 @@ Implementation
     } CLIENT_HDMI_CEC_CONFIG;
 
     /* Macro defining project defaults — if absent, CLIENT_GetHDMI_CEC_Config() returns ERROR */
-    #define CLIENT_HDMI_CEC_DEFAULT_CONFIG { FALSE, FALSE, FALSE }
+    #define CLIENT_HDMI_CEC_DEFAULT_CONFIG { TRUE, TRUE, TRUE }
 
     #endif /* ENABLE_HDMI_CEC_SUPPORT */
 
@@ -1036,31 +1036,59 @@ L1 Test Coverage Summary
      - Test Names
      - Coverage Areas
    * - Story 5
-     - HdmiCecClientConfigTest
-     - 4 tests
-     - • TestClientGetHDMI_CEC_Config_MacroDefined_ReturnsOK
+     - AppEngineHdmicecTest
 
-       • TestClientGetHDMI_CEC_Config_MacroNotDefined_ReturnsError
+       (``evo_tools/L1Tests/tests/AppEngine/hdmicecTest.cpp``)
+     - 7 tests
+     - • ``HDMI_CEC_Init_LoadsConfigFromStorage_positive``
 
-       • TestHdmiCecInit_ValidConfig_StoresConfig
+       • ``HDMI_CEC_Init_SecondReadFailsPreservesCachedValues_negative``
 
-       • TestHdmiCecInit_InvalidConfig_CecDisabled
-     - CLIENT_GetHDMI_CEC_Config() macro path, HDMI_CEC_Init() success and error paths
+       • ``ENGAPIHdmiCecGetters_NullPointerRejected_negative``
+
+       • ``ENGAPIHdmiCecGetters_ReturnCachedValues_positive``
+
+       • ``ENGAPIHdmiCecEnablers_GetSettingsFails_negative``
+
+       • ``ENGAPIHdmiCecEnablers_SetSettingsFails_negative``
+
+       • ``ENGAPIHdmiCecEnablers_UpdatesCacheOnSuccess_positive``
+     - ``HDMI_CEC_Init()`` init from storage + client config; ``ENGAPIHdmiCecIsEnabled()`` /
+       ``ENGAPIHdmiCecEnable()`` NULL guard, cached getter, NVRAM read failure, NVRAM write
+       failure, and success paths; ``ENGAPIHdmiCecIsOneTouchPlayEnabled()`` /
+       ``ENGAPIHdmiCecOneTouchPlayEnable()`` NULL guard, cached getter, NVRAM read failure,
+       NVRAM write failure, and success paths — CEC and OTP symmetric pairs consolidated
+   * - Story 5
+     - Core_4_0_mw_cfg_client_cfgTest
+
+       (``evo_tools/L1Tests/tests/core_4_0/mw_cfg/client_cfgTest.cpp``)
+     - 2 tests
+     - • ``CLIENT_GetHdmiCecConfig_ReturnsConsistentDefaults_positive``
+
+       • ``CLIENT_GetHdmiCecConfig_NullPointerReturnsError_negative``
+     - ``CLIENT_GetHdmiCecConfig()`` valid-pointer returning ``CLIENT_HDMI_CEC_DEFAULT_CONFIG``
+       defaults and repeated-call consistency consolidated; NULL output pointer returning ``ERROR``
    * - Story 6
-     - HdmiCecStorageTest
+     - Epgengine_nathdmicecTest
+
+       (``evo_tools/L1Tests/tests/epgengine/hdmicec/nathdmicecTest.cpp``)
      - 6 tests
-     - • TestStorageAPIGetHDMICECSettings_Success
+     - • ``NATHDMICEC_nativeIsGetters_JniTrueWhenEnabled_positive``
 
-       • TestStorageAPIGetHDMICECSettings_NullParam_ReturnsIllegal
+       • ``NATHDMICEC_nativeIsGetters_JniFalseWhenDisabled_positive``
 
-       • TestStorageAPIPutHDMICECSettings_Success
+       • ``NATHDMICEC_nativeIsGetters_JniErrorOnApiFailure_negative``
 
-       • TestStorageAPIPutHDMICECSettings_NullParam_ReturnsIllegal
+       • ``NATHDMICEC_nativeSetters_JniTrueMapsToTrue_positive``
 
-       • TestENGAPIStorageGetHDMICECSettings_Success
+       • ``NATHDMICEC_nativeSetters_NonTrueMapsToFalse_positive``
 
-       • TestENGAPIStorageSetHDMICECSettings_Success
-     - Storage_Util get/put, NVRAM read/write, null-parameter guards
+       • ``NATHDMICEC_nativeSetters_JniErrorOnApiFailure_negative``
+     - JNI bridge ``nativeIsEnabled()`` / ``nativeIsOneTouchPlayEnabled()`` returning
+       ``JNI_TRUE`` / ``JNI_FALSE`` / ``JNI_ERROR`` consolidated into getter-pair tests;
+       ``nativeSetEnabled()`` / ``nativeSetOneTouchPlayEnabled()`` mapping ``JNI_TRUE`` → ``TRUE``
+       and non-true → ``FALSE``, and propagating ``JNI_ERROR`` on ENGAPI failure consolidated
+       into setter-pair tests
    * - Stories 1–4, 7–15
      - TBD
      - TBD
@@ -1110,11 +1138,11 @@ L4 Validation Use Cases
      - Expected Result
    * - Story 5
      - L4-S5-001
-     - STB built with ``CLIENT_HDMI_CEC_DEFAULT_CONFIG = {FALSE, FALSE, FALSE}`` and
+     - STB built with ``CLIENT_HDMI_CEC_DEFAULT_CONFIG = {TRUE, TRUE, TRUE}`` and
        ``ENABLE_HDMI_CEC_SUPPORT`` defined.
      - Power-on STB.  Inspect startup logs.
-     - Log entry shows ``HDMI_CEC_Init`` called; CEC HAL is inactive (defaults FALSE); CEC
-       enable flag is FALSE.
+     - Log entry shows ``HDMI_CEC_Init`` called; CEC HAL is active (defaults TRUE); CEC
+       enable flag is TRUE.
    * - Story 5
      - L4-S5-002
      - STB built **without** ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` macro, but with
@@ -1132,7 +1160,7 @@ L4 Validation Use Cases
      - STB with ``ENABLE_HDMI_CEC_SUPPORT`` defined; fresh NVRAM.
      - Perform factory reset.  Power cycle.  Read CEC settings via ADB/diag.
      - ``cec_enable`` and ``cec_one_touch_play_enable`` in NVRAM match values from
-       ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` (both FALSE by default).
+       ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` (both TRUE by default).
    * - Story 6
      - L4-S6-002
      - STB with ``ENABLE_HDMI_CEC_SUPPORT`` defined.
@@ -1175,6 +1203,14 @@ Change History
   STORAGE_API get/put wrappers, STORAGECONFIG default-population, nvmap/nvreset
   hooks) design content from the standalone CEC-FEATURE.rst document.
   Added L1, L3, and L4 test coverage entries for Stories 5 and 6.
+- **Version 1.4** (2026-04-23): Updated L1 Test Coverage Summary for Stories 5
+  and 6 to reflect the L1 tests delivered in PR #1624 follow-up.  Replaced
+  placeholder test suites (``HdmiCecClientConfigTest`` / ``HdmiCecStorageTest``)
+  with the three real test suites now committed to the repository:
+  ``AppEngineHdmicecTest`` (7 tests, ``hdmicecTest.cpp``),
+  ``Core_4_0_mw_cfg_client_cfgTest`` (2 CEC tests,
+  ``client_cfgTest.cpp``), and ``Epgengine_nathdmicecTest`` (6 tests,
+  ``nathdmicecTest.cpp``) — CEC/OTP symmetric pairs consolidated.
 
 **Approval:**
 

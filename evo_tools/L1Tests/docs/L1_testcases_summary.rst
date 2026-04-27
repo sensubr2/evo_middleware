@@ -15,7 +15,7 @@ The following table provides a quick overview of all components and their test c
    * - Component Name
      - Test Case Count
    * - AppEngine
-     - 196
+     - 203
    * - AppEngineRPC
      - 8
    * - AppEngServer
@@ -23,11 +23,11 @@ The following table provides a quick overview of all components and their test c
    * - cmaf_ib
      - 17
    * - Core_4_0
-     - 164
+     - 170
    * - Data_Provider
      - 10
    * - EpgEngine
-     - 36
+     - 42
    * - HDI_CDI_SHIM_2_0
      - 52
    * - logging_client
@@ -43,7 +43,7 @@ The following table provides a quick overview of all components and their test c
    * - qt_plugins
      - 31
    * - **Total**
-     - **643**
+     - **662**
 
 .. contents::
    :depth: 2
@@ -87,8 +87,11 @@ This section summarizes the test cases implemented in the AppEngine component.
    * - pmmTest.cpp
      - 14
      - This test suite validates the PMM CE schedule reboot functionality, covering handler registration, reboot-now and postpone scenarios with confirmation-pending guard, RestoreLastTuneChannelIfPresent success and failure paths, AutoStandbyRebootInit CE timer setup, and MinimumBoxUpRunTimeTimerCallback operating-period and random-delay timer logic.
+   * - hdmicecTest.cpp
+     - 7
+     - This test suite covers HDMI CEC initialization, cached getter/setter behavior, NVRAM synchronization, error handling for storage failures, NULL pointer validation, and One-Touch Play state handling.
 
-**Total AppEngine Component Test Cases: 196**
+**Total AppEngine Component Test Cases: 203**
 
 .. _appengrpc_component_l1_testcases_summary:
 
@@ -176,8 +179,11 @@ This section summarizes the test cases implemented in the Core_4_0 component.
    * - apisvmTest.cpp
      - 23
      - This test suite validates the API SVM (Service Virtualization Management) component, focusing on service status, component status retrieval, IP handler invocation, decoding component information, digital audio output preference configuration (including HDMI, PCM, AC3, AC3_PLUS formats), AUTO_EDID support scenarios, parameter validation, and comprehensive error handling.
+   * - client_cfgTest.cpp
+     - 6
+     - This test suite verifies client configuration handling for transient lock caching, auto-standby reboot config parsing (mandatory/optional fields), and HDMI CEC default configuration retrieval including NULL pointer validation and repeated-call consistency.
 
-**Total Core_4_0 Component Test Cases: 164**
+**Total Core_4_0 Component Test Cases: 170**
 
 .. _data_provider_component_l1_testcases_summary:
 
@@ -219,8 +225,11 @@ This section summarizes the test cases implemented in the EpgEngine component.
    * - natqrcodeTest.cpp
      - 28
      - This comprehensive test suite covers QR code request handling (8 tests), listener registration and callback management including clearing previous persist objects when re-registering for same request type (8 tests), canvas reference operations (3 tests), and shutdown procedures with various request types and listener counts including critical NatClearPersistObject behavior validation (9 tests). Includes error handling, parameter validation, boundary conditions, and edge cases.
+   * - nathdmicecTest.cpp
+     - 6
+     - This test suite validates the native HDMI CEC JNI bridge APIs, covering enabled/disabled mappings, JNI_TRUE/JNI_FALSE conversion, setter/getter success paths, and JNI_ERROR handling on ENGAPI failures for CEC and One-Touch Play. CEC and OTP bridge functions follow the same mapping logic; each scenario pair is validated in a single test.
 
-**Total EpgEngine Component Test Cases: 36**
+**Total EpgEngine Component Test Cases: 42**
 
 .. _hdi_cdi_shim_2_0_component_l1_testcases_summary:
 
@@ -405,7 +414,7 @@ This section summarizes the test cases implemented in the qt_plugins component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **643**.
+Total test case count is **662**.
 
 .. note::
-   This includes test cases from all components: AppEngine (182), AppEngineRPC (8), AppEngServer (9), Core_4_0 (164), Data_Provider (10), EpgEngine (36), HDI_CDI_SHIM_2_0 (52), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), and qt_plugins (31).
+   This includes test cases from all components: AppEngine (203), AppEngineRPC (8), AppEngServer (9), Core_4_0 (170), Data_Provider (10), EpgEngine (42), HDI_CDI_SHIM_2_0 (52), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), and qt_plugins (31).
