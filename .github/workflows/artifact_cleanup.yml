@@ -53,16 +53,13 @@ jobs:
             console.log(`Deleting artifacts older than: ${cutoffDate.toISOString()}`);
             console.log('');
             
+            // Collect ALL artifacts first to avoid pagination skipping caused by
+            // in-flight deletions shifting items across pages.
+            const allArtifacts = [];
             let page = 1;
-            let totalDeleted = 0;
-            let totalSize = 0;
-            let warningCount = 0;
-            let warningSize = 0;
             const perPage = 100;
-            const artifactsToWarn = [];
             
             while (true) {
-              // Fetch artifacts
               const { data: artifacts } = await github.rest.actions.listArtifactsForRepo({
                 owner,
                 repo,
@@ -74,46 +71,56 @@ jobs:
                 break;
               }
               
-              // Process each artifact
-              for (const artifact of artifacts.artifacts) {
-                const createdAt = new Date(artifact.created_at);
-                const ageInDays = Math.floor((new Date() - createdAt) / (1000 * 60 * 60 * 24));
-                
-                // Delete artifacts older than cleanup threshold
-                if (createdAt < cutoffDate) {
-                  console.log(`Deleting artifact: ${artifact.name} (ID: ${artifact.id})`);
-                  console.log(`  Created: ${artifact.created_at}`);
-                  console.log(`  Age: ${ageInDays} days (exceeds ${CLEANUP_THRESHOLD_DAYS}-day threshold)`);
-                  console.log(`  Size: ${(artifact.size_in_bytes / 1024 / 1024).toFixed(2)} MB`);
-                  
-                  try {
-                    await github.rest.actions.deleteArtifact({
-                      owner,
-                      repo,
-                      artifact_id: artifact.id
-                    });
-                    
-                    totalDeleted++;
-                    totalSize += artifact.size_in_bytes;
-                    console.log('  ✓ Deleted successfully');
-                  } catch (error) {
-                    console.log(`  ✗ Failed to delete: ${error.message}`);
-                  }
-                  console.log('');
-                }
-                // Warn about artifacts approaching the cleanup threshold
-                else if (createdAt < warningDate) {
-                  warningCount++;
-                  warningSize += artifact.size_in_bytes;
-                  artifactsToWarn.push({
-                    name: artifact.name,
-                    age: ageInDays,
-                    size: (artifact.size_in_bytes / 1024 / 1024).toFixed(2)
-                  });
-                }
-              }
-              
+              allArtifacts.push(...artifacts.artifacts);
               page++;
+            }
+            
+            console.log(`Total artifacts found: ${allArtifacts.length}`);
+            console.log('');
+            
+            let totalDeleted = 0;
+            let totalSize = 0;
+            let warningCount = 0;
+            let warningSize = 0;
+            const artifactsToWarn = [];
+            
+            // Process each artifact now that the full list is in memory
+            for (const artifact of allArtifacts) {
+              const createdAt = new Date(artifact.created_at);
+              const ageInDays = Math.floor((new Date() - createdAt) / (1000 * 60 * 60 * 24));
+              
+              // Delete artifacts older than cleanup threshold
+              if (createdAt < cutoffDate) {
+                console.log(`Deleting artifact: ${artifact.name} (ID: ${artifact.id})`);
+                console.log(`  Created: ${artifact.created_at}`);
+                console.log(`  Age: ${ageInDays} days (exceeds ${CLEANUP_THRESHOLD_DAYS}-day threshold)`);
+                console.log(`  Size: ${(artifact.size_in_bytes / 1024 / 1024).toFixed(2)} MB`);
+                
+                try {
+                  await github.rest.actions.deleteArtifact({
+                    owner,
+                    repo,
+                    artifact_id: artifact.id
+                  });
+                  
+                  totalDeleted++;
+                  totalSize += artifact.size_in_bytes;
+                  console.log('  ✓ Deleted successfully');
+                } catch (error) {
+                  console.log(`  ✗ Failed to delete: ${error.message}`);
+                }
+                console.log('');
+              }
+              // Warn about artifacts approaching the cleanup threshold
+              else if (createdAt < warningDate) {
+                warningCount++;
+                warningSize += artifact.size_in_bytes;
+                artifactsToWarn.push({
+                  name: artifact.name,
+                  age: ageInDays,
+                  size: (artifact.size_in_bytes / 1024 / 1024).toFixed(2)
+                });
+              }
             }
             
             // Summary
