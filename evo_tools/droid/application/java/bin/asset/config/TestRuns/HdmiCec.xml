@@ -1,0 +1,7 @@
+<!-- HdmiCec.xml: Test run configuration for HDMI CEC test cases -->
+<project name="EPG Engine">
+       <suite name="HdmiCec" desc="Test cases for HDMI CEC operations" enable="true">
+		<testcase name="S25_T1_CecEnable" enable="true" desc="Validate setEnabled/isEnabled for CEC" />
+		<testcase name="S25_T2_OneTouchPlayEnable" enable="true" desc="Validate setOneTouchPlayEnabled/isOneTouchPlayEnabled" />
+       </suite>
+</project>

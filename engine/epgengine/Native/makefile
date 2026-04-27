@@ -240,6 +240,12 @@ else
 	export JAVA_FEATURE_MOCA_SUPPORT:=off
 endif
 
+ifeq ($(strip $(FEATURE_HDMI_CEC_SUPPORT)),used)
+	export JAVA_FEATURE_HDMI_CEC_SUPPORT:=on
+else
+	export JAVA_FEATURE_HDMI_CEC_SUPPORT:=off
+endif
+
 ifeq ($(strip $(ENABLE_DROID_FILE_OPR)),used)
 	export JAVA_ENABLE_DROID_FILE_OPR:=on
 else

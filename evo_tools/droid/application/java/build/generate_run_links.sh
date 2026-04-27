@@ -160,6 +160,12 @@ else
     FEATURE_TIME_BASED_BLOCK=false
 fi
 
+if [[ "${FEATURE_HDMI_CEC_SUPPORT,,}" == "on" ]]; then
+    FEATURE_HDMI_CEC_SUPPORT_ON=true
+else
+    FEATURE_HDMI_CEC_SUPPORT_ON=false
+fi
+
 # Configuration: Test cases to disable for specific targets and run types
 # Format: "TARGET_PATTERN|RUN_TYPE|TEST_CASE_NAME"
 # - TARGET_PATTERN: Pattern to match against TARGET variable (supports wildcards, e.g., tsppb2*)
@@ -365,6 +371,8 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$TATAPLAY_TARGET"
                 elif [ "$cond2" = "HEVC_ON" ]; then
                     cond_value="$HEVC_ON"
+                elif [ "$cond2" = "FEATURE_HDMI_CEC_SUPPORT_ON" ]; then
+                    cond_value="$FEATURE_HDMI_CEC_SUPPORT_ON"
                 fi
                 if [ "$cond_value" != "true" ]; then
                     include_link=false

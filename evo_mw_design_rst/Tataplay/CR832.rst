@@ -1080,17 +1080,16 @@ L3 Integration Test Coverage Summary
 
    * - Story
      - Integration Test Scenarios
-   * - Story 5
-     - Verify that after building with ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` defined, ``HDMI_CEC_Init()``
-       is called during STB boot-up, ``CLIENT_GetHDMI_CEC_Config()`` returns the configured values, and
-       the CEC HAL is initialised.  Verify that without the macro, CEC remains disabled.
-   * - Story 6
-     - Verify that after factory reset or NVRAM version upgrade, ``STORAGECONFIG_GetHDMICECSettings()``
-       is called, NVRAM is populated with defaults from ``Client.h``, and subsequent
-       ``STORAGE_API_GetHDMICECSettings()`` reads return those defaults.  Verify that a
-       ``STORAGE_API_PutHDMICECSettings()`` / ``STORAGE_API_GetHDMICECSettings()`` round-trip persists
-       correctly across a simulated reboot.
-   * - Stories 1–4, 7–15
+   * - Story 6 (S25_T1)
+     - **S25_T1_CecEnable** — Verify that ``HdmiCec.setEnabled(true)`` stores the value and
+       ``HdmiCec.isEnabled()`` returns ``true``; then verify ``setEnabled(false)`` / ``isEnabled()``
+       returns ``false``.  Confirm the original state is restored after the test.
+   * - Story 6 (S25_T2)
+     - **S25_T2_OneTouchPlayEnable** — Verify that ``HdmiCec.setOneTouchPlayEnabled(true)`` stores
+       the value and ``HdmiCec.isOneTouchPlayEnabled()`` returns ``true``; then verify
+       ``setOneTouchPlayEnabled(false)`` / ``isOneTouchPlayEnabled()`` returns ``false``.
+       Confirm the original state is restored after the test.
+   * - Stories 1–5, 7–15
      - TBD — to be populated as each story is implemented.
 
 ----

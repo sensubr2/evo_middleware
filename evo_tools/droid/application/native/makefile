@@ -440,6 +440,12 @@ else
 	export JAVA_FEATURE_TIME_BASED_BLOCK:=off
 endif
 
+ifeq ($(FEATURE_HDMI_CEC_SUPPORT), used)
+	export JAVA_FEATURE_HDMI_CEC_SUPPORT:=on
+else
+	export JAVA_FEATURE_HDMI_CEC_SUPPORT:=off
+endif
+
 # Set FEATURE_SD_PORT_SUPPORT based on TARGET
 # When used: code between markers is INCLUDED (has SD/composite ports)
 # When unused: code between markers is EXCLUDED (HD ports only, no SD/composite)
@@ -492,6 +498,12 @@ ifeq ($(FEATURE_TIME_BASED_BLOCK), used)
 	DROID_FEATURE_DEFINES += FEATURE_TIME_BASED_BLOCK:=used
 else
 	DROID_FEATURE_DEFINES += FEATURE_TIME_BASED_BLOCK:=unused
+endif
+
+ifeq ($(FEATURE_HDMI_CEC_SUPPORT), used)
+	DROID_FEATURE_DEFINES += FEATURE_HDMI_CEC_SUPPORT:=used
+else
+	DROID_FEATURE_DEFINES += FEATURE_HDMI_CEC_SUPPORT:=unused
 endif
 
 export DROID_FEATURE_DEFINES

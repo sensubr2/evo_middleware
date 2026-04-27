@@ -1863,6 +1863,21 @@ GSAFirstSet
        78. TestCase78
        79. TestCase79
 
+HdmiCec
+-------
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - Suite Name
+     - Test Files
+
+   * - HdmiCec
+     - 1. HdmiCecSuite
+       2. S25_T1_CecEnable
+       3. S25_T2_OneTouchPlayEnable
+
 InteractiveXpush
 ----------------
 
