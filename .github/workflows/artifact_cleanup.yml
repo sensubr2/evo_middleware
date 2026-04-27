@@ -1,9 +1,9 @@
 name: Artifact Cleanup
 
 # This workflow automatically cleans up old GitHub Actions artifacts
-# to save storage costs and comply with GitHub's retention standards.
-# GitHub standard: 90-day default retention period
-# This workflow enforces cleanup at 85 days (with 5-day safety buffer)
+# to save storage costs and comply with the repository retention policy.
+# Repository retention policy: 7-day retention period
+# This workflow enforces cleanup at 7 days (with 1-day safety buffer)
 
 on:
   schedule:
@@ -32,24 +32,24 @@ jobs:
             const owner = context.repo.owner;
             const repo = context.repo.repo;
             
-            // GitHub standard retention policy: 90 days default
-            // Delete artifacts at 85 days to provide 5-day safety buffer
-            const GITHUB_RETENTION_STANDARD_DAYS = 90;
-            const SAFETY_BUFFER_DAYS = 5;
-            const CLEANUP_THRESHOLD_DAYS = GITHUB_RETENTION_STANDARD_DAYS - SAFETY_BUFFER_DAYS; // 85 days
+            // Repository retention policy: 7 days
+            // Delete artifacts at 7 days (with 1-day safety buffer)
+            const GITHUB_RETENTION_STANDARD_DAYS = 7;
+            const SAFETY_BUFFER_DAYS = 1;
+            const CLEANUP_THRESHOLD_DAYS = GITHUB_RETENTION_STANDARD_DAYS - SAFETY_BUFFER_DAYS; // 6 days
             
             // Calculate cutoff dates
             const cutoffDate = new Date();
             cutoffDate.setDate(cutoffDate.getDate() - CLEANUP_THRESHOLD_DAYS);
             
             const warningDate = new Date();
-            warningDate.setDate(warningDate.getDate() - (CLEANUP_THRESHOLD_DAYS - 7)); // 78 days
+            warningDate.setDate(warningDate.getDate() - 5); // Warn at 5 days
             
-            console.log('GitHub Artifact Retention Policy Enforcement');
-            console.log('============================================');
-            console.log(`GitHub Standard Retention: ${GITHUB_RETENTION_STANDARD_DAYS} days`);
+            console.log('Artifact Retention Policy Enforcement');
+            console.log('======================================');
+            console.log(`Retention Policy: ${GITHUB_RETENTION_STANDARD_DAYS} days`);
             console.log(`Cleanup Threshold: ${CLEANUP_THRESHOLD_DAYS} days (with ${SAFETY_BUFFER_DAYS}-day buffer)`);
-            console.log(`Warning Threshold: ${CLEANUP_THRESHOLD_DAYS - 7} days`);
+            console.log(`Warning Threshold: 5 days`);
             console.log(`Deleting artifacts older than: ${cutoffDate.toISOString()}`);
             console.log('');
             
@@ -125,7 +125,7 @@ jobs:
             console.log('='.repeat(60));
             console.log('CLEANUP SUMMARY');
             console.log('='.repeat(60));
-            console.log(`GitHub Standard Retention: ${GITHUB_RETENTION_STANDARD_DAYS} days`);
+            console.log(`Retention Policy: ${GITHUB_RETENTION_STANDARD_DAYS} days`);
             console.log(`Cleanup Threshold: ${CLEANUP_THRESHOLD_DAYS} days`);
             console.log(`Total artifacts deleted: ${totalDeleted}`);
             console.log(`Total space freed: ${totalSizeMB} MB (${totalSizeGB} GB)`);
@@ -142,9 +142,9 @@ jobs:
               .addEOL()
               .addHeading('GitHub Retention Policy', 3)
               .addList([
-                `**GitHub Standard:** ${GITHUB_RETENTION_STANDARD_DAYS} days default retention`,
+                `**Retention Policy:** ${GITHUB_RETENTION_STANDARD_DAYS} days`,
                 `**Cleanup Threshold:** ${CLEANUP_THRESHOLD_DAYS} days (with ${SAFETY_BUFFER_DAYS}-day safety buffer)`,
-                `**Warning Threshold:** ${CLEANUP_THRESHOLD_DAYS - 7} days`
+                `**Warning Threshold:** 5 days`
               ])
               .addEOL()
               .addHeading('Cleanup Results', 3)
@@ -168,7 +168,7 @@ jobs:
                 .addHeading('⚠️ Artifacts Approaching Retention Limit', 3)
                 .addRaw(`${warningCount} artifacts (${warningSizeMB} MB) are approaching the ${CLEANUP_THRESHOLD_DAYS}-day cleanup threshold.`, true)
                 .addEOL()
-                .addRaw('These artifacts will be deleted in the next cleanup cycle (within 7 days).', true);
+                .addRaw('These artifacts will be deleted in the next cleanup cycle (within 5 days).', true);
               
               if (artifactsToWarn.length > 0) {
                 core.summary.addEOL().addHeading('Top Artifacts to Monitor', 4);

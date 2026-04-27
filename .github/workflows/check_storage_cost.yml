@@ -55,26 +55,25 @@ jobs:
             const WARNING_THRESHOLD_GB = Math.floor(SAFE_MAX_GB * 0.60); // 24 GB
             const CRITICAL_THRESHOLD_GB = Math.floor(SAFE_MAX_GB * 0.90); // 36 GB
             
-            // GitHub standard retention policy
-            const GITHUB_RETENTION_STANDARD_DAYS = 90;
-            const CLEANUP_THRESHOLD_DAYS = 85; // 5-day safety buffer
-            const WARNING_AGE_DAYS = 78; // Warn 7 days before cleanup
+            // Repository retention policy
+            const GITHUB_RETENTION_STANDARD_DAYS = 7;
+            const CLEANUP_THRESHOLD_DAYS = 7; // Delete after 7 days
+            const WARNING_AGE_DAYS = 5; // Warn 2 days before cleanup
             
             let totalSize = 0;
             let totalCount = 0;
             let page = 1;
             const perPage = 100;
             const artifactsByAge = {
-              '0-7 days': { count: 0, size: 0 },
-              '8-14 days': { count: 0, size: 0 },
-              '15-30 days': { count: 0, size: 0 },
-              '31-90 days': { count: 0, size: 0 },
-              '90+ days': { count: 0, size: 0 }
+              '0-2 days': { count: 0, size: 0 },
+              '3-4 days': { count: 0, size: 0 },
+              '5-6 days': { count: 0, size: 0 },
+              '7+ days': { count: 0, size: 0 }
             };
             
             const retentionWarnings = {
-              approaching: { count: 0, size: 0, artifacts: [] }, // 78-84 days
-              exceeded: { count: 0, size: 0, artifacts: [] }      // 85+ days
+              approaching: { count: 0, size: 0, artifacts: [] }, // 5-6 days
+              exceeded: { count: 0, size: 0, artifacts: [] }      // 7+ days
             };
             
             const now = new Date();
@@ -100,21 +99,18 @@ jobs:
                 const createdAt = new Date(artifact.created_at);
                 const ageInDays = Math.floor((now - createdAt) / (1000 * 60 * 60 * 24));
                 
-                if (ageInDays <= 7) {
-                  artifactsByAge['0-7 days'].count++;
-                  artifactsByAge['0-7 days'].size += artifact.size_in_bytes;
-                } else if (ageInDays <= 14) {
-                  artifactsByAge['8-14 days'].count++;
-                  artifactsByAge['8-14 days'].size += artifact.size_in_bytes;
-                } else if (ageInDays <= 30) {
-                  artifactsByAge['15-30 days'].count++;
-                  artifactsByAge['15-30 days'].size += artifact.size_in_bytes;
-                } else if (ageInDays <= 90) {
-                  artifactsByAge['31-90 days'].count++;
-                  artifactsByAge['31-90 days'].size += artifact.size_in_bytes;
+                if (ageInDays <= 2) {
+                  artifactsByAge['0-2 days'].count++;
+                  artifactsByAge['0-2 days'].size += artifact.size_in_bytes;
+                } else if (ageInDays <= 4) {
+                  artifactsByAge['3-4 days'].count++;
+                  artifactsByAge['3-4 days'].size += artifact.size_in_bytes;
+                } else if (ageInDays <= 6) {
+                  artifactsByAge['5-6 days'].count++;
+                  artifactsByAge['5-6 days'].size += artifact.size_in_bytes;
                 } else {
-                  artifactsByAge['90+ days'].count++;
-                  artifactsByAge['90+ days'].size += artifact.size_in_bytes;
+                  artifactsByAge['7+ days'].count++;
+                  artifactsByAge['7+ days'].size += artifact.size_in_bytes;
                 }
                 
                 // Check retention policy compliance
@@ -176,8 +172,8 @@ jobs:
             // Calculate age-based metrics
             const exceededSizeGB = (retentionWarnings.exceeded.size / 1024 / 1024 / 1024).toFixed(2);
             const approachingSizeGB = (retentionWarnings.approaching.size / 1024 / 1024 / 1024).toFixed(2);
-            const oldArtifactsSize = (artifactsByAge['31-90 days'].size + artifactsByAge['90+ days'].size) / 1024 / 1024 / 1024;
-            const oldArtifactsCount = artifactsByAge['31-90 days'].count + artifactsByAge['90+ days'].count;
+            const oldArtifactsSize = (artifactsByAge['5-6 days'].size + artifactsByAge['7+ days'].size) / 1024 / 1024 / 1024;
+            const oldArtifactsCount = artifactsByAge['5-6 days'].count + artifactsByAge['7+ days'].count;
             const estimatedMonthlyCost = (parseFloat(totalSizeGB) * 0.25).toFixed(2);
             const estimatedYearlyCost = (parseFloat(totalSizeGB) * 0.25 * 12).toFixed(2);
             const potentialSavings = oldArtifactsSize > 1 ? (oldArtifactsSize * 0.25).toFixed(2) : '0.00';
@@ -250,7 +246,7 @@ jobs:
         with:
           name: storage-cost-report-${{ github.run_id }}
           path: storage_usage_report.md
-          retention-days: 90
+          retention-days: 7
       
       - name: Warning if storage is high
         if: steps.analyze.outputs.storage_status != 'ok'
