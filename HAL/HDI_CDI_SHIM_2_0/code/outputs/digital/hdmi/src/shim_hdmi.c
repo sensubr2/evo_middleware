@@ -633,7 +633,8 @@ HDI_STATUS SHIM_hdmiCECOneTouchPlay(BOOLEAN value)
 }
 HDI_STATUS SHIM_hdmiCEC_reportStandbyKeytoCore(void)
 {
-    HDI_STATUS status =NOT_OK;
+    HDI_STATUS status = OK;
+#ifndef SHIM_HDMI_CEC_DISABLE_TV_STANDBY_KEY
     OS_STATUS   os_status;
     ULONG       hdiKey=HDI_EV_IR_KEY_STANDBY;
     ULONG       *pPayload=NULL;
@@ -642,14 +643,15 @@ HDI_STATUS SHIM_hdmiCEC_reportStandbyKeytoCore(void)
     os_status = OSQPostToCore(hdiKey, pPayload,(USHORT)sizeof(HDI_EV_KEY_PRESS));
     if(os_status != OK)
     {
+        status = NOT_OK;
         HDMI_DBG(ALL_FEATURES,SHIM_LOG_ERROR,"OSQPostToCore returned %d ", os_status);
     }
     else
     {
-        status = OK;
         HDMI_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_HIGH,"Successfuly posted the StandBy Key to core");
     }
     HDMI_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_EXIT,"");
+#endif /* SHIM_HDMI_CEC_DISABLE_TV_STANDBY_KEY */
     return status;
 }
 
@@ -799,6 +801,7 @@ HDI_STATUS SHIM_hdmiCEC_set_menu_status(SHIM_HDMI_t *pHdmi)
 HDI_STATUS SHIM_hdmiCEC_set_stream_path(SHIM_HDMI_t *pHdmi)
 {
     HDI_STATUS status = OK;
+#ifndef SHIM_HDMI_CEC_DISABLE_STREAM_PATH
     HDMICECMessage hdmi_cec_message;
     int rv=0;
     HDMI_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_ENTRY,"");
@@ -826,6 +829,7 @@ HDI_STATUS SHIM_hdmiCEC_set_stream_path(SHIM_HDMI_t *pHdmi)
         }
     }
     HDMI_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_EXIT,"");
+#endif /* SHIM_HDMI_CEC_DISABLE_STREAM_PATH */
     return status;
 }
 HDI_STATUS SHIM_hdmiCEC_give_physical_address(SHIM_HDMI_t *pHdmi)
@@ -1218,6 +1222,32 @@ HDI_STATUS SHIM_hdmiCEC_handle_key_event(HDMICECRead cec_msgs_read, int i)
 void SHIM_hdmi_TestSetupCEC(uint32_t features)
 {
     g_Hdmi[SHIM_HDMI_DEVICE_0].features = features;
+}
+
+/*
+ * SHIM_hdmi_TestSetupStreamPathCEC - Test-only helper to initialise the
+ * CEC source address fields in g_Hdmi[0] used by
+ * SHIM_hdmiCEC_set_stream_path.  Only compiled when SHIM_HDMI_L1_TEST
+ * is defined.
+ */
+void SHIM_hdmi_TestSetupStreamPathCEC(uint8_t logical_addr,
+                                       uint8_t phys_addr_byte0,
+                                       uint8_t phys_addr_byte1)
+{
+    g_Hdmi[SHIM_HDMI_DEVICE_0].cec_logical_address      = logical_addr;
+    g_Hdmi[SHIM_HDMI_DEVICE_0].cec_src_physical_addr[0] = phys_addr_byte0;
+    g_Hdmi[SHIM_HDMI_DEVICE_0].cec_src_physical_addr[1] = phys_addr_byte1;
+}
+
+/*
+ * SHIM_hdmiCEC_set_stream_path_L1Test - Thin wrapper that calls
+ * SHIM_hdmiCEC_set_stream_path with a pointer to the internal
+ * g_Hdmi[0] device.  Avoids exposing SHIM_HDMI_t to the test
+ * layer.  Only compiled when SHIM_HDMI_L1_TEST is defined.
+ */
+HDI_STATUS SHIM_hdmiCEC_set_stream_path_L1Test(void)
+{
+    return SHIM_hdmiCEC_set_stream_path(&g_Hdmi[SHIM_HDMI_DEVICE_0]);
 }
 #endif /* SHIM_HDMI_L1_TEST */
 

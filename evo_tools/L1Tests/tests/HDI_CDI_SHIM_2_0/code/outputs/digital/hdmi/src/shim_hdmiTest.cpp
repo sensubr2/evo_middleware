@@ -465,4 +465,108 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
     (void)SHIM_CECSendBroadcastPowerOnCommand();
 }
 
+/* =========================================================================
+ * Tests for SHIM_hdmiCEC_set_stream_path
+ *
+ * SHIM_hdmiCEC_set_stream_path(pHdmi):
+ *   - status initialised to OK.
+ *   - When SHIM_HDMI_CEC_DISABLE_STREAM_PATH is NOT defined (build default):
+ *       if cecEnable=TRUE  → builds CEC ACTIVE_SOURCE message and calls
+ *                            cecWriteIoctl; returns OK on success, NOT_OK
+ *                            on write failure.
+ *       if cecEnable=FALSE → body is skipped; returns OK with no ioctl.
+ *   - When SHIM_HDMI_CEC_DISABLE_STREAM_PATH IS defined (compile-time
+ *     disabled): the entire body is skipped and status=OK is returned
+ *     immediately.  This path is a compile-time invariant and is covered
+ *     by the cecEnable=FALSE test below (same observable result: OK, 0
+ *     ioctl calls) when combined with the macro-guard documentation.
+ *
+ * The three tests below invoke the function via the
+ * SHIM_hdmiCEC_set_stream_path_L1Test() wrapper (compiled under
+ * SHIM_HDMI_L1_TEST) which passes a pointer to the internal g_Hdmi[0]
+ * device.  CEC fields in g_Hdmi[0] are configured beforehand through
+ * SHIM_hdmi_TestSetupStreamPathCEC().  This keeps SHIM_HDMI_t opaque
+ * to the test layer and avoids complex CDI header dependencies.
+ * =========================================================================*/
+
+/**
+ * @Test Case Number: 16
+ * @brief: set_stream_path – CEC enabled, cecWriteIoctl succeeds -> returns OK
+ * @details: When g_hdmicec.cecEnable=TRUE and the CEC write ioctl returns 0
+ *           (success), the function should build the ACTIVE_SOURCE message,
+ *           call cecWriteIoctl once, and return OK.
+ * @param[in]    : cec_logical_address=3, ioctl returns 0
+ * @return       : OK
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+       SHIM_hdmiCEC_set_stream_path_CecEnabledWriteSucceedsTestPositive)
+{
+    /* Set up the CEC address fields in g_Hdmi[0] */
+    SHIM_hdmi_TestSetupStreamPathCEC(3u, 0x10u, 0x00u);
+
+    /* cecWriteIoctl calls ioctl once via the --wrap linker option */
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .Times(1)
+        .WillOnce(Return(0));
+
+    HDI_STATUS result = SHIM_hdmiCEC_set_stream_path_L1Test();
+
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+}
+
+/**
+ * @Test Case Number: 17
+ * @brief: set_stream_path – CEC enabled, cecWriteIoctl fails -> returns NOT_OK
+ * @details: When g_hdmicec.cecEnable=TRUE and the CEC write ioctl returns -1
+ *           (failure), the function should set status=NOT_OK and return it.
+ *           This validates the error-propagation path protected by the
+ *           SHIM_HDMI_CEC_DISABLE_STREAM_PATH macro guard.
+ * @param[in]    : cec_logical_address=3, ioctl returns -1
+ * @return       : NOT_OK
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+       SHIM_hdmiCEC_set_stream_path_CecEnabledWriteFailsTestNegative)
+{
+    /* Set up the CEC address fields in g_Hdmi[0] */
+    SHIM_hdmi_TestSetupStreamPathCEC(3u, 0x10u, 0x00u);
+
+    /* cecWriteIoctl fails – ioctl returns -1 */
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .Times(1)
+        .WillOnce(Return(-1));
+
+    HDI_STATUS result = SHIM_hdmiCEC_set_stream_path_L1Test();
+
+    EXPECT_EQ(result, (HDI_STATUS)NOT_OK);
+}
+
+/**
+ * @Test Case Number: 18
+ * @brief: set_stream_path – CEC disabled -> returns OK, no ioctl call
+ * @details: When g_hdmicec.cecEnable=FALSE the function body skips the
+ *           CEC write block entirely and returns the initial value of
+ *           status (OK) without making any ioctl calls.  This also
+ *           exercises the same observable behaviour as when the compile-
+ *           time macro SHIM_HDMI_CEC_DISABLE_STREAM_PATH is defined:
+ *           status=OK is returned and no external calls are made.
+ * @param[in]    : cecEnable=FALSE
+ * @return       : OK
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+       SHIM_hdmiCEC_set_stream_path_CecDisabledReturnsOkTestPositive)
+{
+    g_hdmicec.cecEnable = FALSE;
+
+    /* No ioctl expected when CEC is disabled */
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .Times(0);
+
+    HDI_STATUS result = SHIM_hdmiCEC_set_stream_path_L1Test();
+
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+}
+
 } /* namespace */

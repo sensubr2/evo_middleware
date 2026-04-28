@@ -69,6 +69,21 @@ extern HDI_STATUS SHIM_hdmiCEC_standby(BOOLEAN val);
 extern HDI_STATUS SHIM_hdmiCEC_reportStandbyKeytoCore(void);
 extern HDI_STATUS SHIM_CECSendBroadcastPowerOnCommand(void);
 
+/* -----------------------------------------------------------------------
+ * Test-only wrappers for SHIM_hdmiCEC_set_stream_path
+ * (compiled only when SHIM_HDMI_L1_TEST is defined)
+ * ----------------------------------------------------------------------- */
+/* Set CEC fields in the internal g_Hdmi[0] device for use by
+ * SHIM_hdmiCEC_set_stream_path_L1Test below. */
+extern void SHIM_hdmi_TestSetupStreamPathCEC(uint8_t logical_addr,
+                                              uint8_t phys_addr_byte0,
+                                              uint8_t phys_addr_byte1);
+
+/* Thin wrapper that calls SHIM_hdmiCEC_set_stream_path(&g_Hdmi[0]).
+ * Allows L1 tests to exercise the function without needing the
+ * full SHIM_HDMI_t type definition in the test/mock files. */
+extern HDI_STATUS SHIM_hdmiCEC_set_stream_path_L1Test(void);
+
 /* Test-only accessor for setting HDMI device features */
 extern void SHIM_hdmi_TestSetupCEC(uint32_t features);
 

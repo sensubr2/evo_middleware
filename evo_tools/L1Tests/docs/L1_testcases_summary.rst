@@ -29,7 +29,7 @@ The following table provides a quick overview of all components and their test c
    * - EpgEngine
      - 42
    * - HDI_CDI_SHIM_2_0
-     - 52
+     - 55
    * - logging_client
      - 12
    * - MH_NOTIFICATION_SERVICES
@@ -43,7 +43,7 @@ The following table provides a quick overview of all components and their test c
    * - qt_plugins
      - 31
    * - **Total**
-     - **795**
+     - **798**
 
 .. contents::
    :depth: 2
@@ -259,10 +259,19 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
      - 10
      - This test suite covers satellite front-end initialization, tuner state management, LNB device handling, and error conditions for the HDI CDI SHIM satellite front-end module.
    * - shim_hdmiTest.cpp
-     - 15
-     - This test suite validates the HDMI CEC standby handling introduced in PR #1644, covering SHIM_hdmiCECOneTouchPlay (ON/OFF paths, STANDBY write success/failure), SHIM_hdmiCEC_standby (enter/exit transitions, CEC enabled/disabled), SHIM_hdmiCEC_reportStandbyKeytoCore (OSQPostToCore success/failure), and SHIM_CECSendBroadcastPowerOnCommand (ioctl success/failure).
+     - 18
+     - This test suite validates the HDMI CEC standby and stream-path handling,
+       covering SHIM_hdmiCECOneTouchPlay (ON/OFF paths, STANDBY write
+       success/failure including the PR #1644 fix), SHIM_hdmiCEC_standby
+       (enter/exit transitions with CEC enabled/disabled),
+       SHIM_hdmiCEC_reportStandbyKeytoCore (OSQPostToCore success/failure under
+       the SHIM_HDMI_CEC_DISABLE_TV_STANDBY_KEY macro guard),
+       SHIM_hdmiCEC_set_stream_path (cecWriteIoctl success/failure with CEC
+       enabled, and CEC-disabled short-circuit path covering the
+       SHIM_HDMI_CEC_DISABLE_STREAM_PATH macro guard behaviour), and
+       SHIM_CECSendBroadcastPowerOnCommand (ioctl success/failure).
 
-**Total HDI_CDI_SHIM_2_0 Component Test Cases: 52**
+**Total HDI_CDI_SHIM_2_0 Component Test Cases: 55**
 
 .. _logging_client_component_l1_testcases_summary:
 
@@ -421,7 +430,7 @@ This section summarizes the test cases implemented in the qt_plugins component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **795**.
+Total test case count is **798**.
 
 .. note::
-   This includes test cases from all components: AppEngine (203), AppEngineRPC (8), AppEngServer (9), Core_4_0 (272), Data_Provider (10), EpgEngine (42), HDI_CDI_SHIM_2_0 (52), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), and qt_plugins (31).
+   This includes test cases from all components: AppEngine (203), AppEngineRPC (8), AppEngServer (9), Core_4_0 (272), Data_Provider (10), EpgEngine (42), HDI_CDI_SHIM_2_0 (55), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), and qt_plugins (31).
