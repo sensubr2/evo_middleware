@@ -23,7 +23,7 @@ The following table provides a quick overview of all components and their test c
    * - cmaf_ib
      - 17
    * - Core_4_0
-     - 170
+     - 272
    * - Data_Provider
      - 10
    * - EpgEngine
@@ -43,7 +43,7 @@ The following table provides a quick overview of all components and their test c
    * - qt_plugins
      - 31
    * - **Total**
-     - **662**
+     - **795**
 
 .. contents::
    :depth: 2
@@ -183,7 +183,14 @@ This section summarizes the test cases implemented in the Core_4_0 component.
      - 6
      - This test suite verifies client configuration handling for transient lock caching, auto-standby reboot config parsing (mandatory/optional fields), and HDMI CEC default configuration retrieval including NULL pointer validation and repeated-call consistency.
 
-**Total Core_4_0 Component Test Cases: 170**
+   * - eitsc_nqTest.cpp
+     - 71
+     - This test suite covers APISchGetEventInfoByEventId, APIRetrieveExtendedEventInfo, APISchEventExtendedInfo, APIGetExtendedEventInfo, APIGetEventRepeatInfo, APISignupResSetJITWindow, APISignupResSetQuickSearchInterval, DVBSI_SchEventDescription, APISchEventDescription, DVBSI_GetDVBExtendedEventInfo, APISchGetSeriesCridInfo, APISchCheckEvGroup, RepeatInfo, RecordReplayAccessInfo, SeriesInfo, LimitEventCount, APISchGridWindowEvents, APISchGridWindowEventsRequest, APIGetRecordReplayAccessInfo, APIGetRecordReplayAccessInfoEx, APISchCancelGridWindowEventsRequest, APIGetEventPropertySync, and APIGetSchEpgInformation across success, failure, null-input, and boundary scenarios. Additional tests compiled under STORE_EITSC_ONLY_IN_CDB cover corresponding CDB code paths.
+   * - eitsc_tbTest.cpp
+     - 31
+     - This test suite validates InitEitServices (service-count thresholds and acquisition-state reset), EitscIsStateProperToScheduleSubTable (ACQUISITION and MONITORING states under dual FAST_LOAD/OFM compilation), EitscGetOpenFilterSubTable (empty list, match, no-match, and multi-entry list), EitscEnableOpenFilterAcquisition/EitscDisableOpenFilterAcquisition/EitscScheduleOpenFilterAcquisition/EitscDescheduleOpenFilterAcquisition, CheckAndNotifyFastLoadComplete (wait/notify flags, config failures, days-mismatch), and EitscEnableOpenFilterMonitoring/EitscDisableOpenFilterMonitoring/EitscScheduleOpenFilterMonitoring/EitscDescheduleOpenFilterMonitoring across positive, negative, and boundary scenarios.
+
+**Total Core_4_0 Component Test Cases: 272**
 
 .. _data_provider_component_l1_testcases_summary:
 
@@ -414,7 +421,7 @@ This section summarizes the test cases implemented in the qt_plugins component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **662**.
+Total test case count is **795**.
 
 .. note::
-   This includes test cases from all components: AppEngine (203), AppEngineRPC (8), AppEngServer (9), Core_4_0 (170), Data_Provider (10), EpgEngine (42), HDI_CDI_SHIM_2_0 (52), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), and qt_plugins (31).
+   This includes test cases from all components: AppEngine (203), AppEngineRPC (8), AppEngServer (9), Core_4_0 (272), Data_Provider (10), EpgEngine (42), HDI_CDI_SHIM_2_0 (52), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), and qt_plugins (31).

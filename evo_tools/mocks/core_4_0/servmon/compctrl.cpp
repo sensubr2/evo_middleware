@@ -355,13 +355,13 @@ HDI_STATUS HDIStartAudioXt(DEVICE_NO decoder)
 {
     return(GetInstance<Core_4_0_Servmon_CompctrlMock>().HDIStartAudioXt(decoder));
 }
-HDI_STATUS HDIReleaseAudioResources(XCONNECTION xconn, BOOLEAN ms_audio_stop_needed, BOOLEAN *is_ms_audio_stop_done)
+HDI_STATUS HDIReleaseAudioResources(XCONNECTION xconn)
 {
-    return(GetInstance<Core_4_0_Servmon_CompctrlMock>().HDIReleaseAudioResources(xconn, ms_audio_stop_needed, is_ms_audio_stop_done));
+    return(GetInstance<Core_4_0_Servmon_CompctrlMock>().HDIReleaseAudioResources(xconn));
 }
-HDI_STATUS HDIReaquireAudioResources(XCONNECTION xconn, BOOLEAN ms_audio_start_needed)
+HDI_STATUS HDIReaquireAudioResources(void)
 {
-    return(GetInstance<Core_4_0_Servmon_CompctrlMock>().HDIReaquireAudioResources(xconn, ms_audio_start_needed));
+    return(GetInstance<Core_4_0_Servmon_CompctrlMock>().HDIReaquireAudioResources());
 }
 void MockDisablePid(MODULE *self)
 {
@@ -369,6 +369,6 @@ void MockDisablePid(MODULE *self)
 }
 STATUS CONTEXT_HandlePendingSwap(void)
 {
-    GetInstance<Core_4_0_Servmon_CompctrlMock>().CONTEXT_HandlePendingSwap();
+    return GetInstance<Core_4_0_Servmon_CompctrlMock>().CONTEXT_HandlePendingSwap();
 }
 }

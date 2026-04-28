@@ -239,8 +239,8 @@ public:
     MOCK_METHOD(XCONNECTION, XCGetAudioDecoderXconnection, (), ());
     MOCK_METHOD(HDI_STATUS, HDIStopAudioXt, (DEVICE_NO decoder), ());
     MOCK_METHOD(HDI_STATUS, HDIStartAudioXt, (DEVICE_NO decoder), ());
-    MOCK_METHOD(HDI_STATUS, HDIReleaseAudioResources, (XCONNECTION xconn, BOOLEAN ms_audio_stop_needed, BOOLEAN *is_ms_audio_stop_done), ());
-    MOCK_METHOD(HDI_STATUS, HDIReaquireAudioResources, (XCONNECTION xconn, BOOLEAN ms_audio_start_needed), ());
+    MOCK_METHOD(HDI_STATUS, HDIReleaseAudioResources, (XCONNECTION xconn), ());
+    MOCK_METHOD(HDI_STATUS, HDIReaquireAudioResources, (), ());
     MOCK_METHOD(void, DisablePid, (MODULE *self), ());
     MOCK_METHOD(STATUS, CONTEXT_HandlePendingSwap, (), ());
 };

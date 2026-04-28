@@ -1068,7 +1068,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReleaseAndReacquire_Dis
         .Times(1)
         .WillOnce(DoAll(SetArgPointee<1>(&context), Return(OK)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReaquireAudioResources(testing::_, testing::_))
+         HDIReaquireAudioResources())
         .Times(1)
         .WillOnce(Return(OK));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
@@ -1157,7 +1157,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReleaseAndReacquire_Tes
         .WillOnce(DoAll(SetArgPointee<1>(audio_hdmi_info)))
         .WillOnce(DoAll(SetArgPointee<1>(audio_spdif_info)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReleaseAudioResources(testing::_, testing::_, testing::_))
+         HDIReleaseAudioResources(testing::_))
         .Times(1)
         .WillOnce(Return(OK));
 
@@ -1179,7 +1179,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReleaseAndReacquire_Tes
         .WillOnce(DoAll(SetArgPointee<1>(audio_hdmi_info)))
         .WillOnce(DoAll(SetArgPointee<1>(audio_spdif_info)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReaquireAudioResources(testing::_, testing::_))
+         HDIReaquireAudioResources())
         .Times(1)
         .WillOnce(Return(OK));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
@@ -1250,7 +1250,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReleaseAndReacquire_Rea
         .Times(1)
          .WillOnce(DoAll(SetArgPointee<1>(&pcc), Return(OK)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReleaseAudioResources(testing::_, testing::_, testing::_))
+         HDIReleaseAudioResources(testing::_))
         .Times(1)
         .WillOnce(Return(OK));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
@@ -1276,7 +1276,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReleaseAndReacquire_Rea
         .Times(1)
          .WillOnce(DoAll(SetArgPointee<1>(&context), Return(OK)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReaquireAudioResources(testing::_, testing::_))
+         HDIReaquireAudioResources())
         .Times(1)
         .WillOnce(Return(NOT_OK));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
@@ -1342,7 +1342,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReleaseAndReacquire_Aud
         .Times(1)
         .WillOnce(DoAll(SetArgPointee<1>(&pcc), Return(OK)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReleaseAudioResources(testing::_, testing::_, testing::_))
+         HDIReleaseAudioResources(testing::_))
         .Times(1)
         .WillOnce(Return(OK));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
@@ -1368,7 +1368,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReleaseAndReacquire_Aud
         .Times(1)
         .WillOnce(DoAll(SetArgPointee<1>(&context), Return(OK)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReaquireAudioResources(testing::_, testing::_))
+         HDIReaquireAudioResources())
         .Times(1)
         .WillOnce(Return(OK));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
@@ -1426,7 +1426,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceRelease_ContextRetrieva
 
     /* Verify that ActionAudioResourceReacquire is not called */
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReaquireAudioResources(testing::_, testing::_))
+         HDIReaquireAudioResources())
         .Times(0);
 }
 
@@ -1459,7 +1459,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceRelease_TestNegative) {
         .Times(1)
         .WillOnce(DoAll(SetArgPointee<1>(&pcc), Return(OK)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReleaseAudioResources(testing::_, testing::_, testing::_))
+         HDIReleaseAudioResources(testing::_))
         .Times(1)
         .WillOnce(Return(NOT_OK));
 
@@ -1529,7 +1529,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceRelease_CoreConnectionT
 
     /* Verify that ActionAudioResourceReacquire is not called */
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReaquireAudioResources(testing::_, testing::_))
+         HDIReaquireAudioResources())
         .Times(0);
 }
 
@@ -1562,7 +1562,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReacquire_AudioDecoderC
         .Times(1)
         .WillOnce(DoAll(SetArgPointee<1>(&pcc), Return(OK)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReleaseAudioResources(testing::_, testing::_, testing::_))
+         HDIReleaseAudioResources(testing::_))
         .Times(1)
         .WillOnce(Return(OK));
 
@@ -1628,7 +1628,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReleaseAndReacquire_Cor
         .Times(1)
         .WillOnce(DoAll(SetArgPointee<1>(&pcc), Return(OK)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReleaseAudioResources(testing::_, testing::_, testing::_))
+         HDIReleaseAudioResources(testing::_))
         .Times(1)
         .WillOnce(Return(OK));
 
@@ -1677,7 +1677,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceRelease_AllMediaDevices
         .WillOnce(Return(TRUE));
     /* Verify that HDIReleaseAudioResources is not called */
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReleaseAudioResources(testing::_, testing::_, testing::_))
+         HDIReleaseAudioResources(testing::_))
         .Times(0);
 
     EXPECT_EQ(ActionAudioResourceRelease(), OK);
@@ -1714,7 +1714,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReacquire_AllMediaDevic
         .Times(1)
         .WillOnce(DoAll(SetArgPointee<1>(&pcc), Return(OK)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReleaseAudioResources(testing::_, testing::_, testing::_))
+         HDIReleaseAudioResources(testing::_))
         .Times(1)
         .WillOnce(Return(OK));
 
@@ -1725,7 +1725,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReacquire_AllMediaDevic
         .WillOnce(Return(TRUE));
     /* Verify that HDIReaquireAudioResources is not called */
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReaquireAudioResources(testing::_, testing::_))
+         HDIReaquireAudioResources())
         .Times(0);
 
     EXPECT_EQ(ActionAudioResourceReacquire(), OK);
@@ -1754,7 +1754,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReacquire_XCGetXconnTyp
         .Times(1)
         .WillOnce(DoAll(SetArgPointee<1>(&context), Return(OK)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReaquireAudioResources(testing::_, testing::_))
+         HDIReaquireAudioResources())
         .Times(1)
         .WillOnce(Return(OK));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
@@ -1795,7 +1795,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceReacquire_XconnTypeNetw
         .Times(1)
         .WillOnce(DoAll(SetArgPointee<1>(&context), Return(OK)));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReaquireAudioResources(testing::_, testing::_))
+         HDIReaquireAudioResources())
         .Times(1)
         .WillOnce(Return(OK));
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
@@ -1830,7 +1830,7 @@ TEST_F(Core_4_0_Servmon_CompctrlTest, ActionAudioResourceRelease_XCGetAudioDecod
         .WillOnce(Return(XCONNECTION_INVALID));
     /* Verify that HDIReleaseAudioResources is called with XCONNECTION_INVALID */
     EXPECT_CALL(GetInstance<Core_4_0_Servmon_CompctrlMock>(),
-         HDIReleaseAudioResources(XCONNECTION_INVALID, testing::_, testing::_))
+         HDIReleaseAudioResources(XCONNECTION_INVALID))
         .Times(1)
         .WillOnce(Return(OK));
 

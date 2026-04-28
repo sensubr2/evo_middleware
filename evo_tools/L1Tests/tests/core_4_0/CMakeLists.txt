@@ -38,10 +38,10 @@ cmake_minimum_required(VERSION 3.8)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ${CMAKE_CURRENT_SOURCE_DIR}/../../headers)
 
-   set(EMPTY_HEADERS
-        ${BASEDIR}/core_4_0/low_spd.h
-        ${BASEDIR}/core_4_0/dfiltbuf.h
-        ${BASEDIR}/core_4_0/pmt_rcpb.h)
+    set(EMPTY_HEADERS
+         ${BASEDIR}/core_4_0/low_spd.h
+         ${BASEDIR}/core_4_0/dfiltbuf.h
+         ${BASEDIR}/core_4_0/pmt_rcpb.h)
 
    if(NOT EXISTS ${EMPTY_HEADERS_INC_OFFSET})
         message(FATAL_ERROR "${EMPTY_HEADERS_INC_OFFSET} does not exist")
@@ -49,6 +49,7 @@ cmake_minimum_required(VERSION 3.8)
    if (EMPTY_HEADERS)
         file(TOUCH ${EMPTY_HEADERS})
    endif ()
+
    endif()
 
     add_definitions(
@@ -64,7 +65,11 @@ cmake_minimum_required(VERSION 3.8)
         -DCDI=1
         -DENABLE_AUDIO_RESOURCES_RELEASE=1
         -DFEATURE_OPEN_APP_SUPPORT=1
-        -DENABLE_VSK_EVENT_TO_KEY_MAP=1)
+        -DENABLE_VSK_EVENT_TO_KEY_MAP=1
+        -DEITSC_FAST_LOAD=8
+        -DEITSC_OPEN_FILTER_MONITORING
+        -DSTORE_EITSC_ONLY_IN_CDB
+        -DCDB_USED)
 
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
@@ -73,6 +78,8 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/httpc/dep/headerfiles/cmcf_evolution/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/servmon/code/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/voicecontroller/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/dvbsi/code/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/dbman/code/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/httpc/dep/headerfiles/mhcore/include/
         ${INC_FILE_OFFSET}/evo_middleware/core/common_utils/http_client/include/
@@ -100,31 +107,39 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/network/MH_VWS/src/platform/evo/utils/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/mqtt/
-        ${INC_FILE_OFFSET}/ciscosafec/include/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/nds/
+        ${INC_FILE_OFFSET}/ciscosafec/include/
         ${MOCK_FILE_OFFSET}/core_4_0/servmon/
         ${MOCK_FILE_OFFSET}/core_4_0/mw_cfg/
         ${MOCK_FILE_OFFSET}/core_4_0/voicecontroller/
+        ${MOCK_FILE_OFFSET}/core_4_0/dvbsi/
+        ${MOCK_FILE_OFFSET}/core_4_0/dbman/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
         servmon/compctrlTest.cpp
         voicecontroller/vc_vskTest.cpp
         servmon/apisvmTest.cpp
-        mw_cfg/client_cfgTest.cpp)
+        mw_cfg/client_cfgTest.cpp
+        dvbsi/eitsc_nqTest.cpp
+        dbman/eitsc_tbTest.cpp)
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/core_4_0/servmon/code/compctrl.c
         ${SRC_FILE_OFFSET}/core_4_0/voicecontroller/code/vc_vsk.c
         ${SRC_FILE_OFFSET}/core_4_0/servmon/code/apisvm.c
-        ${SRC_FILE_OFFSET}/core_4_0/mw_cfg/code/client_cfg.c)
+        ${SRC_FILE_OFFSET}/core_4_0/mw_cfg/code/client_cfg.c
+        ${SRC_FILE_OFFSET}/core_4_0/dvbsi/code/eitsc_nq.c
+        ${SRC_FILE_OFFSET}/core_4_0/dbman/code/eitsc_tb.c)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/core_4_0/servmon/compctrl.cpp
         ${MOCK_FILE_OFFSET}/core_4_0/voicecontroller/vc_vsk.cpp
         ${MOCK_FILE_OFFSET}/core_4_0/servmon/apisvm.cpp
-        ${MOCK_FILE_OFFSET}/core_4_0/mw_cfg/client_cfg.cpp)
+        ${MOCK_FILE_OFFSET}/core_4_0/mw_cfg/client_cfg.cpp
+        ${MOCK_FILE_OFFSET}/core_4_0/dvbsi/eitsc_nq.cpp
+        ${MOCK_FILE_OFFSET}/core_4_0/dbman/eitsc_tb.cpp)
 
     include(FetchContent)
 
@@ -135,13 +150,15 @@ cmake_minimum_required(VERSION 3.8)
 
     add_executable(${This}
         ${TEST_FILES}
-        ${SOURCE_FILES}
-        ${MOCK_FILES})
+        ${MOCK_FILES}
+        ${SOURCE_FILES})
 
     target_link_libraries(${This} PUBLIC
         gtest_main
         pthread
         gmock_main
         gmock)
+
+    target_link_options(${This} PRIVATE -Wl,--allow-multiple-definition)
 
 enable_testing()
