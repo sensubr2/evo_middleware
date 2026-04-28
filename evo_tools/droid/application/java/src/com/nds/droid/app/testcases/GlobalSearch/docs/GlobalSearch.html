@@ -41,6 +41,8 @@
           <li><a href="#tc-001">4.1 TC-001: S23_T01_BasicSearchTest</a></li>
           <li><a href="#tc-002">4.2 TC-002: S23_T02_BroadcastSourceTest</a></li>
           <li><a href="#tc-003">4.3 TC-003: S23_T03_SearchRecordedContents</a></li>
+          <li><a href="#tc-004">4.4 TC-004: S23_T04_BroadcastSourceSynopsisTest</a></li>
+          <li><a href="#tc-005">4.5 TC-005: S23_T05_BroadcastSourceChannelNameTest</a></li>
         </ul>
       </li>
       <li><a href="#references">5. References</a></li>
@@ -80,8 +82,8 @@
       <tbody>
         <tr>
           <td>Test Components</td>
-          <td>3 Components</td>
-          <td>Basic search, broadcast source search, and recorded content search</td>
+          <td>5 Components</td>
+          <td>Basic, broadcast source, recorded content, synopsis and channel-name search scenarios</td>
         </tr>
         <tr>
           <td>GSA Feature Flag</td>
@@ -113,6 +115,11 @@
           <td>SEARCH_STRING, SEARCH_TIMEOUT, MAX_RESULTS, PAGE_SIZE</td>
           <td>Parameters from GLOBAL_SEARCH_RECORDED_CONTENTS section for TC-003</td>
         </tr>
+        <tr>
+          <td>Config Parameters (T04/T05)</td>
+          <td>SEARCH_STRING, SEARCH_SOURCE, SEARCH_TIMEOUT, SEARCH_MAX_RESULTS, SEARCH_PAGE_SIZE</td>
+          <td>Parameters from GLOBAL_SEARCH_BROADCAST_SYNOPSIS and GLOBAL_SEARCH_BROADCAST_CHANNEL_NAME sections</td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -141,6 +148,16 @@
         <td><a href="#tc-003">TC-003: S23_T03_SearchRecordedContents</a></td>
         <td>S23_T03_SearchRecordedContents.java</td>
         <td>Recorded planner search — validates results contain events with Recorded, Failed, or Partially Recorded status.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-004">TC-004: S23_T04_BroadcastSourceSynopsisTest</a></td>
+        <td>S23_T04_BroadcastSourceSynopsisTest.java</td>
+        <td>Broadcast source search using synopsis field with result source validation.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-005">TC-005: S23_T05_BroadcastSourceChannelNameTest</a></td>
+        <td>S23_T05_BroadcastSourceChannelNameTest.java</td>
+        <td>Broadcast source search using channel-name query with delayed start and source validation.</td>
       </tr>
     </tbody>
   </table>
@@ -627,6 +644,62 @@
     </div>
   </div>
 
+  <div class="test-case" id="tc-004">
+    <h3>4.4 TC-004: S23_T04_BroadcastSourceSynopsisTest</h3>
+    <h4>Scope</h4>
+    <p>Validate broadcast-only Global Search using synopsis field matching. The test configures <code>GlobalSearchFilter</code> with synopsis search, starts search immediately, retrieves first page after completion, and verifies all returned items are from BROADCAST source.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Read <code>SEARCH_STRING</code>, <code>SEARCH_SOURCE</code>, <code>SEARCH_TIMEOUT</code>, <code>SEARCH_MAX_RESULTS</code>, <code>SEARCH_PAGE_SIZE</code> from <code>[GLOBAL_SEARCH_BROADCAST_SYNOPSIS]</code></li>
+      <li>Configure filter with <code>SEARCH_FIELD_SYNOPSIS</code> and <code>SEARCH_LANGUAGE_ENGLISH</code></li>
+      <li>Start search and handle <code>SearchStatus.COMPLETED</code> callback</li>
+      <li>Guard duplicate retrieval requests on repeated COMPLETED notifications</li>
+      <li>Retrieve first page and validate each result source is BROADCAST</li>
+    </ul>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass"><ul>
+      <li>Provider and filter are created successfully</li>
+      <li>Search completes and first page retrieval is initiated</li>
+      <li>Retrieved results are validated and every result source matches configured broadcast source</li>
+      <li>Test result is set to PASS</li>
+    </ul></div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail"><ul>
+      <li><code>droid.cfg</code> section/keys missing or invalid</li>
+      <li>Filter/provider creation fails</li>
+      <li>Search completion/retrieval callbacks do not produce validatable results</li>
+      <li>Any result source mismatches configured broadcast source</li>
+      <li>Test result is set to FAIL</li>
+    </ul></div>
+  </div>
+
+  <div class="test-case" id="tc-005">
+    <h3>4.5 TC-005: S23_T05_BroadcastSourceChannelNameTest</h3>
+    <h4>Scope</h4>
+    <p>Validate broadcast-only Global Search using channel-name query with delayed execution. The test uses <code>TimerManager</code> (2-minute delay), starts search, retrieves first page, and verifies all returned items are from BROADCAST source.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Read <code>SEARCH_STRING</code>, <code>SEARCH_SOURCE</code>, <code>SEARCH_TIMEOUT</code>, <code>SEARCH_MAX_RESULTS</code>, <code>SEARCH_PAGE_SIZE</code> from <code>[GLOBAL_SEARCH_BROADCAST_CHANNEL_NAME]</code></li>
+      <li>Configure filter for channel-name query and English language</li>
+      <li>Delay search start using <code>TimerManager</code> callback <code>waitTimeComplete()</code></li>
+      <li>Retrieve first page on completion and validate result source mapping</li>
+    </ul>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass"><ul>
+      <li>Timer callback fires and search starts successfully</li>
+      <li>First page retrieval completes</li>
+      <li>Results are validated and all entries map to broadcast source</li>
+      <li>Test result is set to PASS</li>
+    </ul></div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail"><ul>
+      <li>Timer registration/callback or provider start fails</li>
+      <li>Result retrieval/validation not completed within wait window</li>
+      <li>Source validation fails for one or more entries</li>
+      <li>Test result is set to FAIL</li>
+    </ul></div>
+  </div>
+
   <h2 id="references">5. References</h2>
 
   <div class="test-case">
@@ -668,6 +741,16 @@
           <td>Recorded content search test case</td>
         </tr>
         <tr>
+          <td>S23_T04_BroadcastSourceSynopsisTest.java</td>
+          <td>com/nds/droid/app/testcases/GlobalSearch/</td>
+          <td>Broadcast synopsis search test case</td>
+        </tr>
+        <tr>
+          <td>S23_T05_BroadcastSourceChannelNameTest.java</td>
+          <td>com/nds/droid/app/testcases/GlobalSearch/</td>
+          <td>Broadcast channel-name search test case</td>
+        </tr>
+        <tr>
           <td>GlobalSearchHelper.java</td>
           <td>com/nds/droid/app/testcases/GlobalSearch/</td>
           <td>Shared helper utilities</td>
@@ -702,6 +785,12 @@
           <td>2026-04-06</td>
           <td>amathapati-syn</td>
           <td>Added S23_T03 Search Recorded Contents test case</td>
+        </tr>
+        <tr>
+          <td>1.2</td>
+          <td>2026-04-21</td>
+          <td>copilot</td>
+          <td>Added S23_T04 synopsis and S23_T05 channel-name test docs</td>
         </tr>
       </tbody>
     </table>

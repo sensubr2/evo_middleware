@@ -39,6 +39,7 @@
       <li><a href="#testcases">4. Detailed Test Cases</a>
         <ul>
           <li><a href="#tc-001">4.1 TC-001: S24_T01_BasicSearchHistoryTest</a></li>
+          <li><a href="#tc-002">4.2 TC-002: S24_T02_GlobalSearchHistoryTest</a></li>
         </ul>
       </li>
       <li><a href="#references">5. References</a></li>
@@ -78,8 +79,8 @@
       <tbody>
         <tr>
           <td>Test Components</td>
-          <td>1 Component</td>
-          <td>Search history validation on first launch</td>
+          <td>2 Components</td>
+          <td>First-launch empty history and advanced history flow validation</td>
         </tr>
         <tr>
           <td>GSA Feature Flag</td>
@@ -89,12 +90,17 @@
         <tr>
           <td>Configuration File</td>
           <td>droid.cfg</td>
-          <td>Section: SEARCH_HISTORY_DATA</td>
+          <td>Sections: SEARCH_HISTORY_DATA, GLOBAL_SEARCH_HISTORY_ADVANCED</td>
         </tr>
         <tr>
           <td>Config Parameters (T01)</td>
           <td>SEARCH_TIMEOUT, MAX_RESULTS</td>
           <td>Parameters used to configure the history retrieval test</td>
+        </tr>
+        <tr>
+          <td>Config Parameters (T02)</td>
+          <td>SEARCH_STRING_1..6, SEARCH_SOURCE, SEARCH_FIELD, SEARCH_LANGUAGE, SEARCH_TIMEOUT, SEARCH_MAX_RESULTS, MAX_HISTORY_ITEMS</td>
+          <td>Parameters used for sequential history update, ordering, deduplication and eviction checks</td>
         </tr>
         <tr>
           <td>GSA Context Wait</td>
@@ -124,6 +130,11 @@
         <td><a href="#tc-001">TC-001: S24_T01_BasicSearchHistoryTest</a></td>
         <td>S24_T01_BasicSearchHistoryTest.java</td>
         <td>Verify search history is empty on first-time launch of the search screen.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-002">TC-002: S24_T02_GlobalSearchHistoryTest</a></td>
+        <td>S24_T02_GlobalSearchHistoryTest.java</td>
+        <td>Verify history update, ordering, max-cap and eviction behavior.</td>
       </tr>
     </tbody>
   </table>
@@ -291,6 +302,38 @@
     </div>
   </div>
 
+  <div class="test-case" id="tc-002">
+    <h3>4.2 TC-002: S24_T02_GlobalSearchHistoryTest</h3>
+    <h4>Scope</h4>
+    <p>Validate advanced history lifecycle behavior across sequential searches: history growth, max-cap enforcement, ordering (most-recent-first), and oldest-entry eviction when limit is exceeded.</p>
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Read advanced history configuration from <code>[GLOBAL_SEARCH_HISTORY_ADVANCED]</code> in <code>droid.cfg</code></li>
+      <li>Configure filter for title search and English language</li>
+      <li>Use <code>TimerManager</code> delay before starting phase-driven searches</li>
+      <li>Execute 6 sequential searches and save each recent query</li>
+      <li>Verify history count after each phase: 1,2,3,4,5,5</li>
+      <li>Verify final ordering: searchString6..searchString2</li>
+      <li>Verify oldest entry (searchString1) eviction after phase 6</li>
+    </ul>
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass"><ul>
+      <li>All six search phases complete</li>
+      <li>History count matches expected value per phase</li>
+      <li>Final ordering is correct with most recent query at index 0</li>
+      <li>Oldest entry is evicted when history reaches max size</li>
+      <li>Test result is set to PASS</li>
+    </ul></div>
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail"><ul>
+      <li><code>droid.cfg</code> advanced section/keys missing or invalid</li>
+      <li>Provider/filter creation fails for any phase</li>
+      <li>Any phase history count mismatches expected value</li>
+      <li>Final ordering or eviction verification fails</li>
+      <li>Test result is set to FAIL</li>
+    </ul></div>
+  </div>
+
   <h2 id="references">5. References</h2>
 
   <div class="test-case">
@@ -315,6 +358,11 @@
           <td>S24_T01_BasicSearchHistoryTest.java</td>
           <td>com/nds/droid/app/testcases/GlobalSearchHistory/</td>
           <td>Search history first-launch test case</td>
+        </tr>
+        <tr>
+          <td>S24_T02_GlobalSearchHistoryTest.java</td>
+          <td>com/nds/droid/app/testcases/GlobalSearchHistory/</td>
+          <td>Advanced search history flow test</td>
         </tr>
         <tr>
           <td>GlobalSearchHistoryHelper.java</td>
@@ -350,6 +398,12 @@
           <td>2026-04-06</td>
           <td>amathapati-syn</td>
           <td>Initial version – S24_T01 Basic Search History test case</td>
+        </tr>
+        <tr>
+          <td>1.1</td>
+          <td>2026-04-21</td>
+          <td>copilot</td>
+          <td>Added S24_T02 advanced history test case documentation</td>
         </tr>
       </tbody>
     </table>

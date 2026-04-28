@@ -27,13 +27,20 @@ Suite Configuration
 +-----------------------------+-----------------------------------+----------------------------------------------------------------------+
 | Suite Number                | 24                                | Suite identifier                                                     |
 +-----------------------------+-----------------------------------+----------------------------------------------------------------------+
-| Test Components             | 1 Component                       | Search history validation on first launch                            |
+| Test Components             | 2 Components                      | First-launch empty history and advanced history flow validation       |
 +-----------------------------+-----------------------------------+----------------------------------------------------------------------+
 | GSA Feature Flag            | FEATURE_GSA                       | Global Search API must be enabled in the build                       |
 +-----------------------------+-----------------------------------+----------------------------------------------------------------------+
-| Configuration File          | droid.cfg                         | Section: SEARCH_HISTORY_DATA                                         |
+| Configuration File          | droid.cfg                         | Sections: SEARCH_HISTORY_DATA, GLOBAL_SEARCH_HISTORY_ADVANCED        |
 +-----------------------------+-----------------------------------+----------------------------------------------------------------------+
 | Config Parameters (T01)     | SEARCH_TIMEOUT, MAX_RESULTS       | Parameters used to configure the history retrieval test              |
++-----------------------------+-----------------------------------+----------------------------------------------------------------------+
+| Config Parameters (T02)     | SEARCH_STRING_1..6,               | Parameters used for sequential history update, ordering,             |
+|                             | SEARCH_STRING_DUPLICATE,          | deduplication and eviction checks                                    |
+|                             | INVALID_SEARCH_STRING,            |                                                                      |
+|                             | SEARCH_SOURCE, SEARCH_FIELD,      |                                                                      |
+|                             | SEARCH_LANGUAGE, SEARCH_TIMEOUT,  |                                                                      |
+|                             | SEARCH_MAX_RESULTS, MAX_HISTORY_ITEMS |                                                                  |
 +-----------------------------+-----------------------------------+----------------------------------------------------------------------+
 | GSA Context Wait            | 5 000 ms + up to 10 s retry       | Initial wait + 10-attempt context verification (1 s apart)           |
 +-----------------------------+-----------------------------------+----------------------------------------------------------------------+
@@ -47,6 +54,8 @@ Suite Configuration
 | Test Case Name                                        | File Name                           | Description                                                  |
 +=======================================================+=====================================+==============================================================+
 | TC-001: S24_T01_BasicSearchHistoryTest                | S24_T01_BasicSearchHistoryTest.java | Verify search history is empty on first-time launch          |
++-------------------------------------------------------+-------------------------------------+--------------------------------------------------------------+
+| TC-002: S24_T02_GlobalSearchHistoryTest               | S24_T02_GlobalSearchHistoryTest.java | Verify history update, ordering, cap and eviction behavior  |
 +-------------------------------------------------------+-------------------------------------+--------------------------------------------------------------+
 
 4. Detailed Test Cases
@@ -213,8 +222,51 @@ Known Limitations
    * The test assumes a first-time launch; if a previous search session populated history and the
      system was not factory-reset, the test will fail (``ERROR_HISTORY_NOT_EMPTY``)
    * No mechanism to skip the test if the device has not been factory-reset
-   * Only up to 10 history items are logged on failure (``Math.min(size(), 10)``); remaining items
-     are counted but not printed
+* Only up to 10 history items are logged on failure (``Math.min(size(), 10)``); remaining items
+  are counted but not printed
+
+4.2 TC-002: S24_T02_GlobalSearchHistoryTest
+--------------------------------------------
+
+Scope
+^^^^^
+
+Validate advanced history lifecycle behavior across sequential searches: history growth,
+max-cap enforcement, ordering (most-recent-first), and oldest-entry eviction when limit
+is exceeded.
+
+Test Use Cases
+^^^^^^^^^^^^^^
+
+* Read advanced history configuration from ``[GLOBAL_SEARCH_HISTORY_ADVANCED]`` in ``droid.cfg``
+* Configure filter for title search and English language
+* Use ``TimerManager`` delay before starting phase-driven searches
+* Execute 6 sequential searches and save each recent query
+* Verify history count after each phase: 1,2,3,4,5,5
+* Verify final ordering: searchString6..searchString2
+* Verify oldest entry (searchString1) eviction after phase 6
+
+Pass Criteria
+^^^^^^^^^^^^^
+
+.. note::
+
+   * All six search phases complete
+   * History count matches expected value per phase
+   * Final ordering is correct with most recent query at index 0
+   * Oldest entry is evicted when history reaches max size
+   * Test result is set to PASS
+
+Fail Criteria
+^^^^^^^^^^^^^
+
+.. warning::
+
+   * ``droid.cfg`` advanced section/keys missing or invalid
+   * Provider/filter creation fails for any phase
+   * Any phase history count mismatches expected value
+   * Final ordering or eviction verification fails
+   * Test result is set to FAIL
 
 5. References
 ==============
@@ -234,6 +286,8 @@ Code Files
 +==========================================+==================================================+======================================+
 | S24_T01_BasicSearchHistoryTest.java      | com/nds/droid/app/testcases/GlobalSearchHistory/ | Search history first-launch test     |
 +------------------------------------------+--------------------------------------------------+--------------------------------------+
+| S24_T02_GlobalSearchHistoryTest.java     | com/nds/droid/app/testcases/GlobalSearchHistory/ | Advanced search history flow test    |
++------------------------------------------+--------------------------------------------------+--------------------------------------+
 | GlobalSearchHistoryHelper.java           | com/nds/droid/app/testcases/GlobalSearchHistory/ | Shared helper utilities              |
 +------------------------------------------+--------------------------------------------------+--------------------------------------+
 | GlobalSearchHistoryConstants.java        | com/nds/droid/app/testcases/GlobalSearchHistory/ | Shared constants and error codes     |
@@ -248,4 +302,6 @@ Revision History
 | Version | Date       | Author            | Description                                              |
 +=========+============+===================+==========================================================+
 | 1.0     | 2026-04-06 | amathapati-syn    | Initial version – S24_T01 Basic Search History test case |
++---------+------------+-------------------+----------------------------------------------------------+
+| 1.1     | 2026-04-21 | copilot           | Added S24_T02 advanced history test case documentation   |
 +---------+------------+-------------------+----------------------------------------------------------+

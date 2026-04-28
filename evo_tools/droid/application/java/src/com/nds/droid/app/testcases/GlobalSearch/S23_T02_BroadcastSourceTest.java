@@ -77,8 +77,8 @@ public class S23_T02_BroadcastSourceTest extends TestCase implements GlobalSearc
                 searchString = droidConfig.getString("GLOBAL_SEARCH_BROADCAST", "SEARCH_STRING");
                 source = droidConfig.getInteger("GLOBAL_SEARCH_BROADCAST", "SEARCH_SOURCE");
                 searchTimeout = droidConfig.getInteger("GLOBAL_SEARCH_BROADCAST", "SEARCH_TIMEOUT");
-                maxResults = droidConfig.getInteger("GLOBAL_SEARCH_BROADCAST", "MAX_RESULTS");
-                pageSize = droidConfig.getInteger("GLOBAL_SEARCH_BROADCAST", "PAGE_SIZE");
+                maxResults = droidConfig.getInteger("GLOBAL_SEARCH_BROADCAST", "SEARCH_MAX_RESULTS");
+                pageSize = droidConfig.getInteger("GLOBAL_SEARCH_BROADCAST", "SEARCH_PAGE_SIZE");
             } finally {
                 droidConfig.closeFile();
             }

@@ -78,7 +78,7 @@ public class S23_T01_BasicSearchTest extends TestCase implements GlobalSearchLis
                 searchString = droidConfig.getString("GLOBAL_SEARCH_BASIC", "SEARCH_STRING");
                 source = droidConfig.getInteger("GLOBAL_SEARCH_BASIC", "SEARCH_SOURCE");
                 searchTimeout = droidConfig.getInteger("GLOBAL_SEARCH_BASIC", "SEARCH_TIMEOUT");
-                maxResults = droidConfig.getInteger("GLOBAL_SEARCH_BASIC", "MAX_RESULTS");
+                maxResults = droidConfig.getInteger("GLOBAL_SEARCH_BASIC", "SEARCH_MAX_RESULTS");
                 searchType = droidConfig.getInteger("GLOBAL_SEARCH_BASIC", "SEARCH_TYPE");
             }
 			catch (InvalidParameterException e) {

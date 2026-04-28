@@ -103,10 +103,8 @@ public class GlobalSearchHistoryHelper {
             TestLog.debug(SUITE_NAME + "   Status: EMPTY (Expected for first launch)");
         } else if (totalCount > 0 && totalCount <= maxResults) {
             TestLog.debug(SUITE_NAME + "   Status: PARTIAL (" + totalCount + " items)");
-        } else if (totalCount > maxResults) {
-            TestLog.debug(SUITE_NAME + "   Status: FULL (" + totalCount + " items, exceeds max)");
         } else {
-            TestLog.debug(SUITE_NAME + "   Status: UNKNOWN (count=" + totalCount + ")");
+            TestLog.debug(SUITE_NAME + "   Status: FULL (" + totalCount + " items, exceeds max)");
         }
         
         TestLog.debug(SUITE_NAME + " ========================================");

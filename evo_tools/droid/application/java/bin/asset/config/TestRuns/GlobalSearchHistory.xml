@@ -2,5 +2,6 @@
 <project name="EPG Engine">  
        <suite name="GlobalSearchHistory" desc="Test cases for Global Search history operations" enable="true">
                 <testcase name="S24_T01_BasicSearchHistoryTest" enable="true" desc="Basic search history" />
+				<testcase name="S24_T02_GlobalSearchHistoryTest" enable="true" desc="Search history" />
        </suite>
 </project>

@@ -24,7 +24,8 @@ Suite Configuration
 +----------------------------+-----------------------------------+----------------------------------------------------------------------+
 | Suite Number               | 23                                |                                                                      |
 +----------------------------+-----------------------------------+----------------------------------------------------------------------+
-| Test Components            | 3                                 | Basic search, broadcast source search, and recorded content search   |
+| Test Components            | 5                                 | Basic, broadcast source, recorded content, synopsis and channel-name |
+|                            |                                   | search scenarios                                                     |
 +----------------------------+-----------------------------------+----------------------------------------------------------------------+
 | GSA Feature Flag           | FEATURE_GSA                       | Global Search API must be enabled                                    |
 +----------------------------+-----------------------------------+----------------------------------------------------------------------+
@@ -42,6 +43,10 @@ Suite Configuration
 | Config Parameters (T03)    | SEARCH_STRING, SEARCH_TIMEOUT,    | Parameters from GLOBAL_SEARCH_RECORDED_CONTENTS section              |
 |                            | MAX_RESULTS, PAGE_SIZE            |                                                                      |
 +----------------------------+-----------------------------------+----------------------------------------------------------------------+
+| Config Parameters (T04/T05)| SEARCH_STRING, SEARCH_SOURCE,     | Parameters from GLOBAL_SEARCH_BROADCAST_SYNOPSIS and                 |
+|                            | SEARCH_TIMEOUT, SEARCH_MAX_RESULTS,| GLOBAL_SEARCH_BROADCAST_CHANNEL_NAME sections                        |
+|                            | SEARCH_PAGE_SIZE                  |                                                                      |
++----------------------------+-----------------------------------+----------------------------------------------------------------------+
 
 3. Test Cases Summary
 =====================
@@ -56,6 +61,12 @@ Suite Configuration
 +-------------------------------------------------------------------+-----------------------------------+-----------------------------------------------------------+
 | TC-003: S23_T03_SearchRecordedContents                            | S23_T03_SearchRecordedContents.java | Recorded planner search — validates results contain     |
 |                                                                   |                                   | events with Recorded, Failed, or Partially Recorded status|
++-------------------------------------------------------------------+-----------------------------------+-----------------------------------------------------------+
+| TC-004: S23_T04_BroadcastSourceSynopsisTest                       | S23_T04_BroadcastSourceSynopsisTest.java | Broadcast source search using synopsis field with     |
+|                                                                   |                                   | result source validation.                                |
++-------------------------------------------------------------------+-----------------------------------+-----------------------------------------------------------+
+| TC-005: S23_T05_BroadcastSourceChannelNameTest                    | S23_T05_BroadcastSourceChannelNameTest.java | Broadcast source search using channel-name query with |
+|                                                                   |                                   | delayed start and source validation.                     |
 +-------------------------------------------------------------------+-----------------------------------+-----------------------------------------------------------+
 
 4. Detailed Test Cases
@@ -570,6 +581,86 @@ Known Limitations
 * DVRLite targets do not support recordings and will have no recorded content,
   causing the test to fail on those target types
 
+4.4 TC-004: S23_T04_BroadcastSourceSynopsisTest
+------------------------------------------------
+
+Scope
+~~~~~
+
+Validate broadcast-only Global Search using synopsis field matching. The test configures
+``GlobalSearchFilter`` with synopsis search, starts search immediately, retrieves first page
+after completion, and verifies all returned items are from BROADCAST source.
+
+Test Use Cases
+~~~~~~~~~~~~~~
+
+* Read ``SEARCH_STRING``, ``SEARCH_SOURCE``, ``SEARCH_TIMEOUT``, ``SEARCH_MAX_RESULTS``,
+  ``SEARCH_PAGE_SIZE`` from ``[GLOBAL_SEARCH_BROADCAST_SYNOPSIS]``
+* Configure filter with ``SEARCH_FIELD_SYNOPSIS`` and ``SEARCH_LANGUAGE_ENGLISH``
+* Start search and handle ``SearchStatus.COMPLETED`` callback
+* Guard duplicate retrieval requests on repeated COMPLETED notifications
+* Retrieve first page and validate each result source is BROADCAST
+
+Pass Criteria
+~~~~~~~~~~~~~
+
+.. note::
+
+   * Provider and filter are created successfully
+   * Search completes and first page retrieval is initiated
+   * Retrieved results are validated and every result source matches configured broadcast source
+   * Test result is set to PASS
+
+Fail Criteria
+~~~~~~~~~~~~~
+
+.. warning::
+
+   * ``droid.cfg`` section/keys missing or invalid
+   * Filter/provider creation fails
+   * Search completion/retrieval callbacks do not produce validatable results
+   * Any result source mismatches configured broadcast source
+   * Test result is set to FAIL
+
+4.5 TC-005: S23_T05_BroadcastSourceChannelNameTest
+---------------------------------------------------
+
+Scope
+~~~~~
+
+Validate broadcast-only Global Search using channel-name query with delayed execution.
+The test uses ``TimerManager`` (2-minute delay), starts search, retrieves first page,
+and verifies all returned items are from BROADCAST source.
+
+Test Use Cases
+~~~~~~~~~~~~~~
+
+* Read ``SEARCH_STRING``, ``SEARCH_SOURCE``, ``SEARCH_TIMEOUT``, ``SEARCH_MAX_RESULTS``,
+  ``SEARCH_PAGE_SIZE`` from ``[GLOBAL_SEARCH_BROADCAST_CHANNEL_NAME]``
+* Configure filter for channel-name query and English language
+* Delay search start using ``TimerManager`` callback ``waitTimeComplete()``
+* Retrieve first page on completion and validate result source mapping
+
+Pass Criteria
+~~~~~~~~~~~~~
+
+.. note::
+
+   * Timer callback fires and search starts successfully
+   * First page retrieval completes
+   * Results are validated and all entries map to broadcast source
+   * Test result is set to PASS
+
+Fail Criteria
+~~~~~~~~~~~~~
+
+.. warning::
+
+   * Timer registration/callback or provider start fails
+   * Result retrieval/validation not completed within wait window
+   * Source validation fails for one or more entries
+   * Test result is set to FAIL
+
 5. References
 =============
 
@@ -594,6 +685,10 @@ Code Files
 +--------------------------------------+-----------------------------------------------------+----------------------------------------------+
 | S23_T03_SearchRecordedContents.java  | com/nds/droid/app/testcases/GlobalSearch/           | Recorded content search test case            |
 +--------------------------------------+-----------------------------------------------------+----------------------------------------------+
+| S23_T04_BroadcastSourceSynopsisTest.java | com/nds/droid/app/testcases/GlobalSearch/        | Broadcast synopsis search test case          |
++--------------------------------------+-----------------------------------------------------+----------------------------------------------+
+| S23_T05_BroadcastSourceChannelNameTest.java | com/nds/droid/app/testcases/GlobalSearch/     | Broadcast channel-name search test case      |
++--------------------------------------+-----------------------------------------------------+----------------------------------------------+
 | GlobalSearchHelper.java              | com/nds/droid/app/testcases/GlobalSearch/           | Shared helper utilities                      |
 +--------------------------------------+-----------------------------------------------------+----------------------------------------------+
 | GlobalSearchConstants.java           | com/nds/droid/app/testcases/GlobalSearch/           | Shared constants                             |
@@ -608,4 +703,6 @@ Revision History
 | 1.0      | 2026-04-01 | amathapati-syn   | Initial version - S23_T01 and S23_T02 test cases            |
 +----------+------------+------------------+--------------------------------------------------------------+
 | 1.1      | 2026-04-06 | amathapati-syn   | Added S23_T03 Search Recorded Contents test case             |
++----------+------------+------------------+--------------------------------------------------------------+
+| 1.2      | 2026-04-21 | copilot          | Added S23_T04 synopsis and S23_T05 channel-name test docs    |
 +----------+------------+------------------+--------------------------------------------------------------+

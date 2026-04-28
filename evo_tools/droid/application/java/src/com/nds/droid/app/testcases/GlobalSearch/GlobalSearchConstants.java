@@ -57,6 +57,8 @@ public interface GlobalSearchConstants {
     int SEARCH_CLEANUP_STALL_TIME = 2000;           // Wait time for cleanup operations
     int SEARCH_PAGE_RETRIEVE_STALL_TIME = 5000;     // Wait time for page retrieval
     int SEARCH_INITIALIZATION_WAIT = 2000;           // Wait time after getting GlobalSearchManager
+    int SEARCH_MANAGER_INITIALIZATION_WAIT = 5000;   // Wait time after manager acquisition in delayed-start tests
+    int SEARCH_FILTER_CONFIG_COMMIT_WAIT = 500;      // Small delay after setting filter fields before creating provider
     int SEARCH_RETRIEVAL_BUFFER_STALL_TIME = 10000; // Extra buffer wait time after search timeout for retrieval
     
     // Minimum character count for auto-suggestion
