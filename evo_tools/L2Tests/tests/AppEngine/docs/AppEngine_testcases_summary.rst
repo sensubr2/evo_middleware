@@ -168,12 +168,12 @@ Test Suite Overview
 
 The test suite for ``autostandbyTest.cpp`` verifies the AppEngine Auto Standby component integration paths with positive and negative coverage.
 
-- **ENGAPIAutoStandbyInit Testing (3 tests):** Settings-not-updated failure, first init with disabled mode, and already-initialised early-return
+- **ENGAPIAutoStandbyInit Testing (4 tests):** Settings-not-updated failure, first init with disabled mode, already-initialised early-return, residential CE fallback (Client config OK with min_stb_run_time_CE > 0)
 - **AUTOSTANDBY_HandleCAEvents Testing (2 tests):** CE bit unchanged (no reinit) and multiple-call stability
 - **Component Integration:** API → state-machine → CE-bit handler integration paths with real component code
 - **Multi-Mock Architecture:** AppEngineAutoStandbyMultiMock (combining Core_4_0CommonMock, core_4_0Client_cfgMock, storage_utilCommonMock, cmcf_evolutionMock)
-- **External Mocks Used:** Client_AutoStandRebootConfig (CE reboot config) and CLIENT_getActionDelayDuration (random-delay config)
-- **Internal Code Real:** ENGAPIVideoguardGetCardStatus, PMMSetCEScheduleRebootEnabled, ENGAPIStorageGetAutoStandbyControl, APPBASE_* helpers compiled from src.mk
+- **External Mocks Used:** Client_AutoStandRebootConfig (CE reboot config), CLIENT_getActionDelayDuration (random-delay config), STORAGE_API_GetAutoStandbySettings (NVRAM restore in residential path), STORAGE_API_PutAutoStandbySettings / STORAGE_API_GetLastTunedChannel (via SetAutoStandbyControl reset path)
+- **Internal Code Real:** ENGAPIVideoguardGetCardStatus, PMMSetCEScheduleRebootEnabled, ENGAPIStorageGetAutoStandbyControl, UpdateCEScheduleRebootEnabled, APPBASE_* helpers compiled from src.mk
 
 Test Case Details
 =================
@@ -214,13 +214,18 @@ The following table provides a detailed breakdown of the test cases, their objec
     - Positive test: Two consecutive HandleCAEvents calls. Both are no-ops (CE bit always 0 in L2). No reinitialisation in either call. Tests idempotency and robustness of consecutive invocations.
     - No crash; both calls stable; no reinitialisation
 
+  * - 6
+    - ENGAPIAutoStandbyInit_ResidentialCEConfigOKTestPositive
+    - Positive test: ENGAPIAutoStandbySetAutoStandbyControl resets f_auto_standby_init_flag (TRUE from Test 2) and triggers ENGAPIAutoStandbyInit. Client_AutoStandRebootConfig returns OK with min_stb_run_time_CE > 0 entering the CE bit block (1st call). ReadCEBitValue (internal) returns 0 (card not ready in L2) → residential path: ENGAPIStorageGetAutoStandbyControl called (→ STORAGE_API_GetAutoStandbySettings). PMMSetCEScheduleRebootEnabled(FALSE) (real code) fires AutoStandbyRebootInit: Client_AutoStandRebootConfig called again (2nd call), UpdateCEScheduleRebootEnabled runs beyond early-exit, card not ready → f_ce_schedule_reboot_enabled = FALSE (corrected fix), STORAGE_API_GetLastTunedChannel called. State machine → DISABLED_STATE → OK.
+    - Returns OK; f_ce_schedule_reboot_enabled = FALSE; residential path validated
+
 Summary
 =======
 
-Total autostandby Test Cases: **5**
+Total autostandby Test Cases: **6**
 
 Test Breakdown:
-  - ENGAPIAutoStandbyInit tests: **3** (2 positive, 1 negative)
+  - ENGAPIAutoStandbyInit tests: **4** (3 positive, 1 negative)
   - AUTOSTANDBY_HandleCAEvents tests: **2** (2 positive)
 
 All tests follow L2 best practices with:
@@ -233,6 +238,7 @@ All tests follow L2 best practices with:
   - ENGAPIAutoStandbyInit → settings-not-updated guard → ERROR
   - ENGAPIAutoStandbyInit → f_auto_standby_init_flag guard → already-completed path → OK
   - ENGAPIAutoStandbyInit → settings_updated=TRUE → Client_AutoStandRebootConfig → INIT_STATE → DISABLED_STATE
+  - ENGAPIAutoStandbyInit → Client_AutoStandRebootConfig OK (min_stb_run_time_CE > 0) → ReadCEBitValue (0, residential) → ENGAPIStorageGetAutoStandbyControl → PMMSetCEScheduleRebootEnabled(FALSE) → AutoStandbyRebootInit → UpdateCEScheduleRebootEnabled (card not ready, f_ce_schedule_reboot_enabled = FALSE)
   - AUTOSTANDBY_HandleCAEvents → ReadCEBitValue (internal) → CE bit unchanged guard → no-op
 
 **Mock Infrastructure:**
@@ -265,7 +271,7 @@ The test suite for ``pmmTest.cpp`` verifies the AppEngine PMM component integrat
 
 - **Handler Registration Testing (3 tests):** Valid callback, NULL callback, re-registration
 - **Reboot Control Testing (3 tests):** No-confirmation-pending branches for all action values
-- **PMM_Init Integration (7 tests):** NORMAL_MODE and STANDBY_MODE paths, client-cfg success/failure, last-tuned-channel NVRAM restore, APISetSTBOperatingMode failure
+- **PMM_Init Integration (9 tests):** NORMAL_MODE and STANDBY_MODE paths, client-cfg success/failure, last-tuned-channel NVRAM restore, APISetSTBOperatingMode failure, CE config with min_stb_run_time_CE > 0 (residential fallback)
 - **Component Integration:** API → PMM internal logic → Core API / Storage / Timer integration
 - **Multi-Mock Architecture:** AppEnginePMMMock (Core_4_0CommonMock + core_4_0Client_cfgMock + storage_utilCommonMock + AppEngine_pmmMock)
 
@@ -346,15 +352,25 @@ Test Case Details
     - APIGetStartupOperatingMode succeeds but APISetSTBOperatingMode returns ERROR. The error is propagated as the return value.
     - Returns ERROR
 
+  * - 14
+    - PMM_Init_NormalModeCEConfigWithMinRunTimeCETestPositive
+    - NORMAL_MODE, Client_AutoStandRebootConfig returns OK with both min_stb_run_time > 0 and min_stb_run_time_CE > 0. UpdateCEScheduleRebootEnabled proceeds beyond its early-exit path (min_stb_run_time_CE > 0): ENGAPIVideoguardGetCardStatus returns card not ready (L2 environment) → ce_bit_value = 0 → f_ce_schedule_reboot_enabled = FALSE (corrected behaviour validated). ce_is_commercial = FALSE → residential min_stb_run_time timer started via TIMEUTIL_SetTimer (AppEngine-internal). StartStandbyWaitTimer not called (NORMAL_MODE).
+    - Returns OK; UpdateCEScheduleRebootEnabled residential path exercised; f_ce_schedule_reboot_enabled = FALSE
+
+  * - 15
+    - PMM_Init_StandbyModeCEConfigWithMinRunTimeCETestPositive
+    - STANDBY_MODE, Client_AutoStandRebootConfig returns OK with min_stb_run_time > 0 and min_stb_run_time_CE > 0. UpdateCEScheduleRebootEnabled runs beyond early-exit; card not ready in L2 → ce_bit_value = 0 → f_ce_schedule_reboot_enabled = FALSE. ce_is_commercial = FALSE → min_stb_run_time timer started. StartStandbyWaitTimer also called (STANDBY_MODE, AppEngine-internal). STORAGE_API_GetLastTunedChannel returns ERROR.
+    - Returns OK; residential fallback confirmed for STANDBY_MODE
+
 Summary
 =======
 
-Total PMM Test Cases: **13** (in L2 build; 3 additional tests gated by ``#ifndef L2_TEST_BUILD``)
+Total PMM Test Cases: **15** (in L2 build; 3 additional tests gated by ``#ifndef L2_TEST_BUILD``)
 
 Test Breakdown:
   - ENGAPIPMMRegisterCEScheduleRebootHandler tests: **3** (3 positive)
   - ENGAPIPMMControlCEScheduleReboot tests: **3** (3 negative, accessible path)
-  - PMM_Init tests: **7** (5 positive, 2 negative)
+  - PMM_Init tests: **9** (7 positive, 2 negative)
 
 All tests follow L2 best practices with:
   - TestPositive/TestNegative suffix naming convention
@@ -366,6 +382,7 @@ All tests follow L2 best practices with:
   - ENGAPIPMMRegisterCEScheduleRebootHandler → callback storage
   - ENGAPIPMMControlCEScheduleReboot → f_ce_awaiting_confirmation state check → ERROR
   - PMM_Init → APIGetStartupOperatingMode → APISetSTBOperatingMode → AutoStandbyRebootInit → Client_AutoStandRebootConfig → TIMEUTIL_SetTimer
+  - PMM_Init → AutoStandbyRebootInit → Client_AutoStandRebootConfig OK (min_stb_run_time_CE > 0) → UpdateCEScheduleRebootEnabled (card not ready, residential) → f_ce_schedule_reboot_enabled = FALSE → min_stb_run_time timer
   - PMM_Init → STANDBY_MODE → StartStandbyWaitTimer → TIMEUTIL_SetTimer
   - PMM_Init → RestoreLastTuneChannelIfPresent → STORAGE_API_GetLastTunedChannel → ENGAPIStorageSetLastTunedChannel
 

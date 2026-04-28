@@ -606,3 +606,154 @@ TEST_F(AppEnginePMMTest,
     /* Assert */
     EXPECT_EQ(result, ERROR);
 }
+
+/****************************************************************************
+ * Tests for UpdateCEScheduleRebootEnabled beyond early-exit path
+ *
+ * When Client_AutoStandRebootConfig returns OK with min_stb_run_time_CE > 0,
+ * AutoStandbyRebootInit calls UpdateCEScheduleRebootEnabled (which goes
+ * beyond its early-exit path).  In the L2 test binary the CA card is not
+ * ready (f_current_videguard_ca_data.card_status == 0, not CA_CARD_READY),
+ * so ce_bit_value = 0 (residential) and f_ce_schedule_reboot_enabled is set
+ * to FALSE.  With ce_is_commercial == FALSE, AutoStandbyRebootInit then
+ * starts the residential min_stb_run_time timer via TIMEUTIL_SetTimer
+ * (AppEngine-internal, compiled as real code — no mock needed).
+ *
+ * These tests validate the corrected f_ce_schedule_reboot_enabled assignment
+ * logic introduced in IPDTH-58899/IPDTH-59023.
+ ****************************************************************************/
+
+/*
+ * @Test Case Number: 14
+ * @brief Positive - Normal boot, client config OK with min_stb_run_time_CE > 0,
+ *        card not ready (CE bit = 0): residential fallback path validated.
+ * @details APIGetStartupOperatingMode returns OK with NORMAL_MODE.
+ *          APISetSTBOperatingMode returns OK.
+ *          Client_AutoStandRebootConfig returns OK with both min_stb_run_time
+ *          and min_stb_run_time_CE non-zero.  UpdateCEScheduleRebootEnabled
+ *          proceeds beyond its early-exit path:
+ *            - ENGAPIVideoguardGetCardStatus (AppEngine-internal) returns
+ *              a status where card_status != CA_CARD_READY (L2 environment).
+ *            - ce_bit_value = 0 (residential default).
+ *            - f_ce_schedule_reboot_enabled = FALSE (corrected behaviour).
+ *          ce_is_commercial = FALSE → residential min_stb_run_time timer
+ *          started via TIMEUTIL_SetTimer (AppEngine-internal, no mock needed).
+ *          STORAGE_API_GetLastTunedChannel returns ERROR.
+ *          StartStandbyWaitTimer is NOT called (NORMAL_MODE).
+ * @param[in]  : void
+ * @return     : OK
+ */
+TEST_F(AppEnginePMMTest,
+    PMM_Init_NormalModeCEConfigWithMinRunTimeCETestPositive)
+{
+    STATUS result;
+    AUTO_STANDBY_REBOOT_CONFIG cfg;
+
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.min_stb_run_time        = 36000; /* 10-hour residential timer      */
+    cfg.min_stb_run_time_CE     = 28800; /* 8-hour CE timer — non-zero     */
+    cfg.reboot_confirmation_timeout = 60;
+
+    EXPECT_CALL(GetCoreMock(),
+        APIGetStartupOperatingMode(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(NORMAL_MODE),
+            testing::Return(OK)));
+
+    EXPECT_CALL(GetCoreMock(),
+        APISetSTBOperatingMode(NORMAL_MODE, 0))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+
+    /* min_stb_run_time_CE > 0 causes UpdateCEScheduleRebootEnabled to run
+     * beyond its early-exit path; card not ready in L2 → residential. */
+    EXPECT_CALL(GetClientCfgMock(),
+        Client_AutoStandRebootConfig(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(cfg),
+            testing::Return(OK)));
+
+    /* RestoreLastTuneChannelIfPresent → STORAGE_API_GetLastTunedChannel. */
+    EXPECT_CALL(GetStorageMock(),
+        STORAGE_API_GetLastTunedChannel(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(ERROR));
+
+    /* Act */
+    result = PMM_Init();
+
+    /* Assert — residential fallback: f_ce_schedule_reboot_enabled = FALSE,
+     * min_stb_run_time timer started (AppEngine-internal TIMEUTIL_SetTimer). */
+    EXPECT_EQ(result, OK);
+}
+
+/*
+ * @Test Case Number: 15
+ * @brief Positive - Boot in STANDBY_MODE, client config OK with
+ *        min_stb_run_time_CE > 0, card not ready: residential fallback path.
+ * @details APIGetStartupOperatingMode returns OK with STANDBY_MODE.
+ *          APISetSTBOperatingMode returns OK.
+ *          Client_AutoStandRebootConfig returns OK with min_stb_run_time > 0
+ *          and min_stb_run_time_CE > 0.  UpdateCEScheduleRebootEnabled runs
+ *          beyond its early-exit path; card not ready in L2 → ce_bit_value = 0
+ *          → f_ce_schedule_reboot_enabled = FALSE (corrected behaviour).
+ *          ce_is_commercial = FALSE → min_stb_run_time timer started via
+ *          TIMEUTIL_SetTimer (AppEngine-internal, no mock needed).
+ *          Because stb_mode == STANDBY_MODE, StartStandbyWaitTimer is also
+ *          called (CLIENT_GetThresholdTimeInStandbyToStartActivity and
+ *          TIMEUTIL_SetTimer are AppEngine-internal — no mock needed).
+ *          STORAGE_API_GetLastTunedChannel returns ERROR.
+ * @param[in]  : void
+ * @return     : OK
+ */
+TEST_F(AppEnginePMMTest,
+    PMM_Init_StandbyModeCEConfigWithMinRunTimeCETestPositive)
+{
+    STATUS result;
+    AUTO_STANDBY_REBOOT_CONFIG cfg;
+
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.min_stb_run_time        = 36000;
+    cfg.min_stb_run_time_CE     = 28800;
+    cfg.reboot_confirmation_timeout = 60;
+
+    EXPECT_CALL(GetCoreMock(),
+        APIGetStartupOperatingMode(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(STANDBY_MODE),
+            testing::Return(OK)));
+
+    EXPECT_CALL(GetCoreMock(),
+        APISetSTBOperatingMode(STANDBY_MODE, 0))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+
+    /* min_stb_run_time_CE > 0 causes UpdateCEScheduleRebootEnabled to run
+     * beyond its early-exit path; card not ready in L2 → residential. */
+    EXPECT_CALL(GetClientCfgMock(),
+        Client_AutoStandRebootConfig(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(cfg),
+            testing::Return(OK)));
+
+    /* RestoreLastTuneChannelIfPresent → STORAGE_API_GetLastTunedChannel. */
+    EXPECT_CALL(GetStorageMock(),
+        STORAGE_API_GetLastTunedChannel(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(ERROR));
+
+    /* StartStandbyWaitTimer calls CLIENT_GetThresholdTimeInStandbyToStartActivity
+     * (AppEngine-internal, client.c) and TIMEUTIL_SetTimer (appbase.c) —
+     * both compiled as real code from src.mk, no mock needed. */
+
+    /* Act */
+    result = PMM_Init();
+
+    /* Assert — residential fallback: f_ce_schedule_reboot_enabled = FALSE,
+     * min_stb_run_time timer started; StartStandbyWaitTimer also fires. */
+    EXPECT_EQ(result, OK);
+}

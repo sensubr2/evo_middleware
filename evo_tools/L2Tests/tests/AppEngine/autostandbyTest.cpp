@@ -135,6 +135,11 @@ AppEngineAutoStandbyTest::MakeValidDisabledSettings()
  *   Test 2 → sets settings_updated = TRUE via UpdateSettings helper,
  *             then calls Init → f_auto_standby_init_flag becomes TRUE
  *   Test 3 → f_auto_standby_init_flag = TRUE from Test 2
+ *   Tests 4-5 → HandleCAEvents no-ops; f_auto_standby_init_flag stays TRUE
+ *   Test 6 → ENGAPIAutoStandbySetAutoStandbyControl resets
+ *             f_auto_standby_init_flag to FALSE and calls ENGAPIAutoStandbyInit,
+ *             exercising the residential CE path (Client_AutoStandRebootConfig
+ *             OK, min_stb_run_time_CE > 0, CE bit = 0) → flag becomes TRUE.
  ****************************************************************************/
 
 /*
@@ -321,4 +326,124 @@ TEST_F(AppEngineAutoStandbyTest,
 
     /* Assert — both calls completed without crash or reinitialisation */
     SUCCEED();
+}
+
+/****************************************************************************
+ * Tests for the residential CE fallback path in ENGAPIAutoStandbyInit
+ *
+ * When Client_AutoStandRebootConfig returns OK with min_stb_run_time_CE > 0,
+ * ENGAPIAutoStandbyInit enters the CE bit block and calls ReadCEBitValue
+ * (AppEngine-internal).  In the L2 test binary the CA card is not ready
+ * (f_current_videguard_ca_data.card_status == 0), so ReadCEBitValue always
+ * returns ce_bit_value == 0 ("residential mode").
+ *
+ * The residential path:
+ *   1. ENGAPIStorageGetAutoStandbyControl(&nvram_settings) is called once
+ *      (→ STORAGE_API_GetAutoStandbySettings, storage_util mock).
+ *   2. PMMSetCEScheduleRebootEnabled(FALSE) is called (AppEngine-internal,
+ *      compiled as real code).  This internally calls AutoStandbyRebootInit:
+ *        a. Client_AutoStandRebootConfig is called again (2nd call).
+ *        b. UpdateCEScheduleRebootEnabled runs beyond its early-exit path;
+ *           card not ready → f_ce_schedule_reboot_enabled = FALSE.
+ *        c. RestoreLastTuneChannelIfPresent → STORAGE_API_GetLastTunedChannel.
+ *   3. ChangeAutoStandbyState(INIT_STATE) drives the state machine.
+ *
+ * f_auto_standby_init_flag is TRUE after Tests 2-5, so
+ * ENGAPIAutoStandbySetAutoStandbyControl is used to reset it to FALSE
+ * and trigger a fresh ENGAPIAutoStandbyInit call.
+ ****************************************************************************/
+
+/*
+ * @Test Case Number: 6
+ * @brief Positive - Client config OK with min_stb_run_time_CE > 0, CE bit = 0
+ *        (residential): residential-fallback path through ENGAPIAutoStandbyInit.
+ * @details ENGAPIAutoStandbySetAutoStandbyControl resets f_auto_standby_init_flag
+ *          (set to TRUE by Test 2) and triggers ENGAPIAutoStandbyInit.
+ *          Inside ENGAPIAutoStandbyInit:
+ *            - Client_AutoStandRebootConfig returns OK with min_stb_run_time_CE
+ *              > 0 so the CE bit block is entered (1st call).
+ *            - ReadCEBitValue (internal) sets f_last_ce_bit_value = 0 because
+ *              the CA card is not ready in the L2 test environment.
+ *            - f_last_ce_bit_value (0) != 0 is FALSE → residential path:
+ *                ENGAPIStorageGetAutoStandbyControl is called once
+ *                (→ STORAGE_API_GetAutoStandbySettings).
+ *                PMMSetCEScheduleRebootEnabled(FALSE) (real code) is called,
+ *                which internally calls AutoStandbyRebootInit:
+ *                  - Client_AutoStandRebootConfig called again (2nd call).
+ *                  - UpdateCEScheduleRebootEnabled: card not ready → ce_bit = 0
+ *                    → f_ce_schedule_reboot_enabled = FALSE (corrected fix).
+ *                  - RestoreLastTuneChannelIfPresent →
+ *                    STORAGE_API_GetLastTunedChannel.
+ *            - ChangeAutoStandbyState(INIT_STATE) → DISABLED_STATE → OK.
+ *          CLIENT_getActionDelayDuration returns ERROR to avoid rand()%0 UB.
+ * @param[in]  : void
+ * @return     : OK
+ */
+TEST_F(AppEngineAutoStandbyTest,
+    ENGAPIAutoStandbyInit_ResidentialCEConfigOKTestPositive)
+{
+    STATUS result;
+    PERSISTENT_AUTO_STANDBY_CONTROL settings = MakeValidDisabledSettings();
+    AUTO_STANDBY_REBOOT_CONFIG      cfg;
+    NVRAM_AUTO_STANDBY_SETTINGS     nvram_settings;
+
+    memset(&cfg, 0, sizeof(cfg));
+    /* non-zero min_stb_run_time_CE causes the CE bit block to be entered */
+    cfg.min_stb_run_time        = 36000; /* 10-hour residential timer      */
+    cfg.min_stb_run_time_CE     = 28800; /* 8-hour CE timer — triggers block */
+    cfg.reboot_confirmation_timeout = 60;
+
+    memset(&nvram_settings, 0, sizeof(nvram_settings));
+    /* AUTO_STANDBY_DISABLED = 0 — restored from NVRAM in residential path */
+    nvram_settings.auto_standby_mode = AUTO_STANDBY_DISABLED;
+
+    /* ENGAPIAutoStandbySetAutoStandbyControl →
+     * ENGAPIStorageSetAutoStandbyControl → STORAGE_API_PutAutoStandbySettings:
+     * called once to persist settings and reset init flag. */
+    EXPECT_CALL(GetStorageMock(),
+        STORAGE_API_PutAutoStandbySettings(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+
+    /* Client_AutoStandRebootConfig is called twice:
+     *   1st: from ENGAPIAutoStandbyInit (CE bit block entry);
+     *   2nd: from PMMSetCEScheduleRebootEnabled(FALSE) →
+     *        AutoStandbyRebootInit. */
+    EXPECT_CALL(GetClientCfgMock(),
+        Client_AutoStandRebootConfig(testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::DoAll(
+            testing::SetArgPointee<0>(cfg),
+            testing::Return(OK)));
+
+    /* Residential CE path: ENGAPIStorageGetAutoStandbyControl →
+     * STORAGE_API_GetAutoStandbySettings called once. */
+    EXPECT_CALL(GetStorageMock(),
+        STORAGE_API_GetAutoStandbySettings(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(nvram_settings),
+            testing::Return(OK)));
+
+    /* AutoStandbyRebootInit → RestoreLastTuneChannelIfPresent →
+     * STORAGE_API_GetLastTunedChannel called once. */
+    EXPECT_CALL(GetStorageMock(),
+        STORAGE_API_GetLastTunedChannel(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(ERROR));
+
+    /* CLIENT_getActionDelayDuration always called once at the end of
+     * ENGAPIAutoStandbyInit regardless of init outcome. */
+    EXPECT_CALL(GetClientCfgMock(),
+        CLIENT_getActionDelayDuration(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(ERROR));
+
+    /* Act — ENGAPIAutoStandbySetAutoStandbyControl resets
+     * f_auto_standby_init_flag and calls ENGAPIAutoStandbyInit internally. */
+    result = ENGAPIAutoStandbySetAutoStandbyControl(&settings);
+
+    /* Assert — residential path: PMMSetCEScheduleRebootEnabled(FALSE) called,
+     * f_ce_schedule_reboot_enabled = FALSE, state machine → DISABLED_STATE. */
+    EXPECT_EQ(result, OK);
 }

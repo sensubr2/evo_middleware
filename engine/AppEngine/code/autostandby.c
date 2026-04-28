@@ -300,8 +300,8 @@ STATUS ENGAPIAutoStandbyInit(void)
  * | Auto-standby        | NVRAM Value to String     | Standby Reboot  | Active Mode Reboot  | Auto Standby | Auto Standby Reboot   |
  * | (NVRAM Value)       | Mapping in UI             |                 |                     |              |                       |
  * +---------------------+---------------------------+-----------------+---------------------+--------------+-----------------------+
- * | "ON"  (SET)         | "DISABLE"                 | NO              | NO                  | NO           | NO                    |
- * | "OFF" (NOT-SET)     | "ENABLE"                  | YES             | YES                 | NO           | NO                    |
+ * | "ON"  (SET)         | "ENABLE"                  | YES             | YES                 | NO           | NO                    |
+ * | "OFF" (NOT-SET)     | "DISABLE"                 | NO              | NO                  | NO           | NO                    |
  * +---------------------+---------------------------+-----------------+---------------------+--------------+-----------------------+
  *
  * CE-Bit is not set:
@@ -326,24 +326,24 @@ STATUS ENGAPIAutoStandbyInit(void)
                     if (f_auto_standby_control.auto_standby_mode ==
                         AUTO_STANDBY_ENABLED)
                     {
-                        /* For CE bit enabled customer, Auto standby enable NVRAM field is mapped for Auto reboot disable.
+                        /* For CE bit enabled customer, Auto standby enable NVRAM field is mapped for Auto reboot enable.
                          * CE bit set, autostandby enabled: disable autostandby
-                         * and disable CE schedule reboot
+                         * and enable CE schedule reboot
                          */
                         EPGE_DBG(("ENGAPIAutoStandbyInit: CE mode, disabling"
                             " autostandby"));
                         f_auto_standby_control.auto_standby_mode =
                             AUTO_STANDBY_DISABLED;
-                        PMMSetCEScheduleRebootEnabled(FALSE);
+                        PMMSetCEScheduleRebootEnabled(TRUE);
                     }
                     else
                     {
-                        /* CE bit set, autostandby disabled: enable CE schedule
+                        /* CE bit set, autostandby disabled: disable CE schedule
                          * reboot
                          */
-                        EPGE_DBG(("ENGAPIAutoStandbyInit: CE mode, enabling"
+                        EPGE_DBG(("ENGAPIAutoStandbyInit: CE mode, disabling"
                             " CE schedule reboot"));
-                        PMMSetCEScheduleRebootEnabled(TRUE);
+                        PMMSetCEScheduleRebootEnabled(FALSE);
                     }
                 }
                 else

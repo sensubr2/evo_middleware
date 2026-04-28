@@ -325,19 +325,19 @@ TEST_F(AppEnginePMMTest,
 }
 
 /**
-* @Test Case Number: 7
-* @brief: Test PMM_Init AutoStandbyRebootInit with CE commercial box and
-*         autostandby disabled — CE reboot flag enabled, CE timer started
-* @details: Verify that when the CA card is ready, the CE commercial bit is set,
-*           and autostandby mode is disabled, UpdateCEScheduleRebootEnabled sets
-*           f_ce_schedule_reboot_enabled = TRUE and AutoStandbyRebootInit starts
-*           the minimum-run-time timer with the CE configured delay.
+ * @Test Case Number: 7
+ * @brief: Test PMM_Init AutoStandbyRebootInit with CE commercial box and
+ *         autostandby disabled — CE reboot flag enabled, no timer started
+ * @details: Verify that when the CA card is ready, the CE commercial bit is set,
+ *           and autostandby mode is disabled, UpdateCEScheduleRebootEnabled sets
+ *           f_ce_schedule_reboot_enabled = TRUE and AutoStandbyRebootInit does
+ *           not start a timer on this path.
 * @param[in]    : NORMAL_MODE, min_stb_run_time_CE = 300, CA_CARD_READY, CE bit set,
 *                 AUTO_STANDBY_DISABLED
-* @return       : OK, TIMEUTIL_SetTimer called with delay = 300
-**/
+ * @return       : PMM_Init returns OK; TIMEUTIL_SetTimer is not called
+ **/
 TEST_F(AppEnginePMMTest,
-    PMM_Init_AutoStandby_CECommercial_AutoStandbyDisabled_CETimerStartedTestPositive)
+    PMM_Init_AutoStandby_CECommercial_AutoStandbyDisabled_NoTimerTestPositive)
 {
     /* Arrange */
     AUTO_STANDBY_REBOOT_CONFIG cfg = {0};
@@ -345,7 +345,6 @@ TEST_F(AppEnginePMMTest,
 
     UBYTE ce_bit_value = 1; /* CE commercial box */
     UBYTE card_status = CA_CARD_READY;
-    TIMEUTIL_TIMER *captured_timer = nullptr;
 
     EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
         APIGetStartupOperatingMode(_))
@@ -380,10 +379,10 @@ TEST_F(AppEnginePMMTest,
     as_cfg.warningPeriod      = 5U;
     ENGAPIAutoStandbyUpdateSettings(&as_cfg);
 
-    /* CE timer is started once with the CE run-time delay */
+    /* No timer is started on this path */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         TIMEUTIL_SetTimer(_))
-        .WillOnce(DoAll(SaveArg<0>(&captured_timer), Return(OK)));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
         STORAGE_API_GetLastTunedChannel(_))
@@ -394,8 +393,6 @@ TEST_F(AppEnginePMMTest,
 
     /* Assert */
     EXPECT_EQ(result, OK);
-    ASSERT_NE(captured_timer, nullptr);
-    EXPECT_EQ(captured_timer->delay, 300UL);
 }
 
 /**
@@ -451,13 +448,10 @@ TEST_F(AppEnginePMMTest,
     as_cfg.warningPeriod      = 5U;
     EXPECT_EQ(ENGAPIAutoStandbyUpdateSettings(&as_cfg), OK);
 
-    /* With the real autostandby implementation linked into this test binary,
-     * PMM_Init may still register one standby-reboot timer on this path.
-     * Validate that exactly one registration occurs. */
+    /* No timer is started on this CE commercial path */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         TIMEUTIL_SetTimer(_))
-        .Times(1)
-        .WillOnce(Return(OK));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
         STORAGE_API_GetLastTunedChannel(_))

@@ -4,7 +4,7 @@ IPDTH-58667 CTR-21745 Schedule Reboot Function in STB Settings
 
 :Author: Code Designer Agent
 :Date: 2026-03-31
-:Version: 7.2
+:Version: 8.0
 :Status: Implementation Complete (Updated)
 :JIRA ID: IPDTH-58667
 
@@ -20,10 +20,11 @@ Index
 5. `Story: IPDTH-58734 <#story-ipdth-58734>`_ - Schedule Reboot Notification Interface and IPC Control API (Design, Implementation, Threads, Memory)
 6. `Story: IPDTH-58731 <#story-ipdth-58731>`_ - CE Schedule Reboot Init Flow and Timer Implementation (Design, Implementation, Threads, Memory)
 7. `Story: IPDTH-58733 <#story-ipdth-58733>`_ - Qt Platform CE Schedule Reboot Control (Design, Implementation, Threads, Memory)
-8. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
-9. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
-10. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
-11. `Change History`_ - Version history of this design document
+8. `Story: IPDTH-58899 / IPDTH-59023 <#story-ipdth-58899>`_ - NVRAM-Controlled Auto-Reboot and Maintenance Mode Reboot for Commercial STBs (Design, Implementation, Threads, Memory)
+9. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
+10. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
+11. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
+12. `Change History`_ - Version history of this design document
 
 ----
 
@@ -75,6 +76,13 @@ Stories
        `PR #1604 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1604>`_
      - 2026-03-24
      - `Story: IPDTH-58734 <#story-ipdth-58734>`_
+   * - 6
+     - IPDTH-58899 / IPDTH-59023
+     - Code Writer Agent
+     - `PR #1677 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1677>`_ (mainline),
+       `PR #1680 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1680>`_ (branch)
+     - 2026-04-27
+     - `Story: IPDTH-58899 / IPDTH-59023 <#story-ipdth-58899>`_
 
 ----
 
@@ -1000,6 +1008,202 @@ Memory Details
 
 ----
 
+.. _story-ipdth-58899:
+
+Story: IPDTH-58899 / IPDTH-59023 — NVRAM-Controlled Auto-Reboot and Maintenance Mode Reboot for Commercial STBs
+================================================================================================================
+
+This story covers the correction of NVRAM-controlled Auto-Reboot and Maintenance Mode reboot behaviour
+for Commercial STBs (CE-bit-set devices). The key change is that the NVRAM Auto-Standby field mapping
+is corrected so that ``"ON" (SET)`` → ``"ENABLE"`` → CE Schedule Reboot **enabled** (YES), and
+``"OFF" (NOT-SET)`` → ``"DISABLE"`` → CE Schedule Reboot **disabled** (NO). The fix affects both
+``autostandby.c`` (NVRAM-to-UI mapping table and CE-mode init logic) and ``pmm.c``
+(``UpdateCEScheduleRebootEnabled`` logic and reboot log messages).
+
+Pull Requests:
+
+- **Mainline PR #1677** — `PR #1677 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1677>`_ — JIRA: IPDTH-58899
+- **Branch PR #1680** — `PR #1680 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1680>`_ — JIRA: IPDTH-59023
+
+Design
+------
+
+**Scope:** Correct the inverted NVRAM Auto-Standby → CE Schedule Reboot mapping for CE-bit-set
+(commercial) STBs. Prior to this fix the mapping was backwards: ``AUTO_STANDBY_ENABLED`` disabled
+CE schedule reboot and ``AUTO_STANDBY_DISABLED`` enabled it. This story reverses the logic to match
+the intended UI labelling (``"ENABLE"`` → reboot enabled, ``"DISABLE"`` → reboot disabled).
+
+**NVRAM Auto-Standby Field Mapping (CE-bit-set mode) — Corrected:**
+
+.. code-block:: text
+
+    NVRAM Value    UI Label    CE Schedule Reboot
+    -----------    --------    ------------------
+    ON  (SET)   →  ENABLE   →  YES  (enabled)
+    OFF (NOT-SET)→  DISABLE  →  NO   (disabled)
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +----------------------------+
+    |       NVRAM Storage        |
+    |  (Auto-Standby field)      |
+    +------------+---------------+
+                 |
+                 | Read auto_standby_mode
+                 v
+    +----------------------------+
+    |  ENGAPIAutoStandbyInit()   |
+    |  (autostandby.c)           |
+    |  - CE-bit check            |
+    |  - NVRAM-to-UI mapping     |
+    |  - PMMSetCEScheduleReboot  |
+    |    Enabled(TRUE/FALSE)     |
+    +------------+---------------+
+                 |
+                 | PMMSetCEScheduleRebootEnabled()
+                 v
+    +----------------------------+
+    |  UpdateCEScheduleReboot    |
+    |  Enabled()  (pmm.c)        |
+    |  - Sets f_ce_schedule_     |
+    |    reboot_enabled flag     |
+    +----------------------------+
+                 |
+                 | Controls
+                 v
+    +----------------------------+
+    |  CE Schedule Reboot Timer  |
+    |  & Reboot Flow (pmm.c)     |
+    +----------------------------+
+
+**Data Flow — Boot-up CE Init (corrected logic):**
+
+.. code-block:: text
+
+    ENGAPIAutoStandbyInit()
+            |
+            v
+    CE bit set? --NO--> existing residential auto-standby path
+            |
+           YES
+            |
+            v
+    Read auto_standby_mode from NVRAM
+            |
+            +-- auto_standby_mode == AUTO_STANDBY_ENABLED?
+            |       YES --> "Auto reboot enable"
+            |               PMMSetCEScheduleRebootEnabled(TRUE)   [FIXED: was FALSE]
+            |
+            +-- auto_standby_mode != AUTO_STANDBY_ENABLED?
+                    YES --> "CE bit set, autostandby disabled: disable CE schedule reboot"
+                            PMMSetCEScheduleRebootEnabled(FALSE)  [FIXED: was TRUE]
+
+    PMMSetCEScheduleRebootEnabled(flag)
+            |
+            v
+    UpdateCEScheduleRebootEnabled()
+            |
+            +-- AUTO_STANDBY_DISABLED --> f_ce_schedule_reboot_enabled = FALSE  [FIXED: was TRUE]
+            |   Log: "autostandby disabled. Disabling CE schedule reboot"
+            |
+            +-- AUTO_STANDBY_ENABLED  --> f_ce_schedule_reboot_enabled = TRUE   [FIXED: was FALSE]
+                Log: "autostandby enabled. Enabling CE schedule reboot"
+
+**Design Rationale:**
+
+The original implementation had the ``TRUE``/``FALSE`` arguments to ``PMMSetCEScheduleRebootEnabled()``
+swapped, causing the CE schedule reboot to be enabled when the NVRAM field said "disabled" (OFF/NOT-SET)
+and disabled when it said "enabled" (ON/SET). The fix simply swaps the boolean values in both the
+``autostandby.c`` init path and the ``pmm.c`` ``UpdateCEScheduleRebootEnabled()`` state machine to
+match the intended semantics. No structural changes are required — only the boolean literals are
+corrected and the accompanying log messages and comments are updated for accuracy.
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``engine/AppEngine/code/autostandby.c`` — Corrected NVRAM-to-UI mapping table for CE-bit-set mode
+  and swapped ``TRUE``/``FALSE`` in ``ENGAPIAutoStandbyInit()`` CE-mode branch.
+- ``engine/AppEngine/code/pmm.c`` — Swapped ``TRUE``/``FALSE`` in ``UpdateCEScheduleRebootEnabled()``;
+  updated log messages and function header comment; updated reboot log in
+  ``SaveLastTunedChannelAndReboot()``.
+
+**Module Descriptions:**
+
+*autostandby.c — ENGAPIAutoStandbyInit() changes:*
+
+1. **NVRAM-to-UI mapping table (CE-bit-set mode):**
+
+   - ``"ON" (SET)`` → ``"ENABLE"`` with CE Schedule Reboot = **YES** (was mapped to NO)
+   - ``"OFF" (NOT-SET)`` → ``"DISABLE"`` with CE Schedule Reboot = **NO** (was mapped to YES)
+
+2. **CE-mode init logic (CE bit set, ``auto_standby_mode == AUTO_STANDBY_ENABLED``):**
+
+   - Comment updated: *"Auto standby enable NVRAM field is mapped for Auto reboot enable"*
+   - Comment: *"disable autostandby and enable CE schedule reboot"*
+   - ``PMMSetCEScheduleRebootEnabled(TRUE)`` — **was** ``FALSE``
+
+3. **CE-mode init logic (CE bit set, ``auto_standby_mode != AUTO_STANDBY_ENABLED``):**
+
+   - Comment updated: *"CE bit set, autostandby disabled: disable CE schedule reboot"*
+   - Log: *"CE mode, disabling CE schedule reboot"* — **was** *"enabling"*
+   - ``PMMSetCEScheduleRebootEnabled(FALSE)`` — **was** ``TRUE``
+
+*pmm.c changes:*
+
+1. **``SaveLastTunedChannelAndReboot()``:** Log message changed from
+   *"Rebooting STB in standby..."* to *"Rebooting STB..."*
+
+2. **``UpdateCEScheduleRebootEnabled()`` function header comment:** Updated to state that CE schedule
+   reboot is enabled when ``autostandby mode is enabled`` (was *"disabled"*).
+
+3. **``UpdateCEScheduleRebootEnabled()`` logic:**
+
+   - ``AUTO_STANDBY_DISABLED`` branch:
+
+     - Log: *"autostandby disabled. Disabling CE schedule reboot"* — **was** *"Enabling"*
+     - ``f_ce_schedule_reboot_enabled = FALSE`` — **was** ``TRUE``
+
+   - ``AUTO_STANDBY_ENABLED`` branch:
+
+     - Log: *"autostandby enabled. Enabling CE schedule reboot"* — **was** *"Disabling"*
+     - ``f_ce_schedule_reboot_enabled = TRUE`` — **was** ``FALSE``
+
+Threads Involved
+----------------
+
+**Main Thread:**
+
+- ``ENGAPIAutoStandbyInit()`` is called from the main AppEngine init thread at boot
+- ``PMMSetCEScheduleRebootEnabled()`` / ``UpdateCEScheduleRebootEnabled()`` execute synchronously
+  in the same init call chain
+- ``SaveLastTunedChannelAndReboot()`` is called from the main thread when a reboot is triggered
+
+**Thread Safety:**
+
+- ``f_ce_schedule_reboot_enabled`` is a module-level flag in ``pmm.c``; it is written only during
+  init and ``UpdateCEScheduleRebootEnabled()`` calls, which are serialised through the existing PMM
+  mutex/lock mechanism
+- No new concurrency concerns introduced by this fix
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- No new memory allocation; the fix is limited to boolean literal corrections and log-string updates
+- The NVRAM-to-UI mapping table is a static array; only the enum/string values within existing
+  entries are changed
+
+**Memory Management:**
+
+- No heap allocation added or removed; no cleanup changes required
+
+----
+
 .. _L1 Test Coverage Summary:
 
 L1 Test Coverage Summary
@@ -1080,6 +1284,13 @@ L1 Test Coverage Summary
      - TBD
      - TBD
      - TMS notification, JSON formatting, IPC client/server stubs
+   * - IPDTH-58899 / IPDTH-59023
+     - N/A (fix is boolean-literal correction; existing pmmTest.cpp suite covers
+       the affected code paths)
+     - N/A
+     - N/A
+     - NVRAM Auto-Standby → CE Schedule Reboot mapping correction;
+       UpdateCEScheduleRebootEnabled TRUE/FALSE inversion
 
 ----
 
@@ -1103,6 +1314,8 @@ L3 Integration Test Coverage Summary
    * - IPDTH-58733
      - N/A
    * - IPDTH-58734
+     - N/A
+   * - IPDTH-58899 / IPDTH-59023
      - N/A
 
 ----
@@ -1239,6 +1452,58 @@ This section consolidates all L4 validation test cases across all stories in IPD
        before MINIMUM_STB_RUN_TIME_CE timer expires
      - CE schedule reboot re-enabled; CE popup displayed and reboot happens
        after timer expires
+   * - IPDTH-58899 / IPDTH-59023
+     - L4-NVRAM-001
+     - CE bit set; NVRAM AutoStandby = ON; Maintenance Mode ON in UI; TLC Mode
+     - Observe Maintenance Mode OSD after boot
+     - Maintenance Mode OSD displayed; on confirm, reboot happens
+   * - IPDTH-58899 / IPDTH-59023
+     - L4-NVRAM-002
+     - CE bit set; NVRAM AutoStandby = OFF; Maintenance Mode OFF in UI; Connected Mode
+     - Observe for CE Schedule Reboot
+     - CE Schedule Reboot does not happen
+   * - IPDTH-58899 / IPDTH-59023
+     - L4-NVRAM-003
+     - CE bit set; runtime Maintenance Mode toggle
+     - Toggle MM OFF (AutoStandby=OFF): timer disabled, reboot OSD/reboot does not happen.
+       Then toggle MM ON (AutoStandby=ON): CE Schedule Reboot Timer starts, Reboot OSD
+       comes, STB reboots on Confirm
+     - CE Schedule Reboot follows NVRAM toggle
+   * - IPDTH-58899 / IPDTH-59023
+     - L4-NVRAM-004
+     - CE bit set; MM ON; AutoStandby ON
+     - Press Cancel on Reboot OSD. Then set MM OFF (AutoStandby=OFF)
+     - Reboot OSD comes; reboot postponed on Cancel. After MM=OFF, Reboot OSD never comes
+   * - IPDTH-58899 / IPDTH-59023
+     - L4-NVRAM-005
+     - CE bit set; MM ON; AutoStandby ON
+     - Put STB into standby
+     - STB reboots in Standby due to CE Schedule Reboot, then re-enters standby after reboot
+   * - IPDTH-58899 / IPDTH-59023
+     - L4-NVRAM-006
+     - CE bit set; MM ON; AutoStandby ON
+     - Enter Netflix; observe reboot. Exit Netflix
+     - Reboot does not happen when in Netflix. After exit, Reboot OSD comes
+   * - IPDTH-58899 / IPDTH-59023
+     - L4-NVRAM-007
+     - CE bit set; AutoStandby ON; MM ON
+     - Reset CE bit (residential). EMM sent. Re-set CE bit (CE again).
+     - Before EMM: Reboot OSD came (cancel pressed). After EMM: Box is residential,
+       AutoStandby ON, no CE reboot. After re-set: After expected time, Reboot OSD
+       comes and reboot happens
+   * - IPDTH-58899 / IPDTH-59023
+     - L4-NVRAM-008
+     - CE bit set; MM ON; AutoStandby ON
+     - Remove smart card. Re-insert smart card.
+     - Reboot does not happen when smart card is removed. After re-insert, Reboot OSD
+       comes and reboot happens
+   * - IPDTH-58899 / IPDTH-59023
+     - L4-NVRAM-009
+     - CE bit not set (residential)
+     - Observe STB behavior and logs
+     - AutoStandby Timer is started. UpdateCEScheduleRebootEnabled: CE bit not set
+       (residential). Disabling CE schedule reboot. AutoStandbyRebootInit: Standby
+       reboot timer set for 86400 sec
 
 ----
 
@@ -1278,6 +1543,30 @@ Change History
    * - Version
      - Date
      - Changes
+   * - **8.0**
+     - 2026-04-27
+     - **Added Story IPDTH-58899/IPDTH-59023 — NVRAM-controlled Auto-Reboot and Maintenance Mode
+       reboot for CE STBs** —
+       (1) Document header version updated from 7.2 to 8.0.
+       (2) Index updated: added entry 8 for new story (IPDTH-58899/IPDTH-59023); previous entries
+       8–11 renumbered to 9–12.
+       (3) Stories table: added row 6 for IPDTH-58899/IPDTH-59023 with mainline PR #1677 and
+       branch PR #1680, merge date 2026-04-27.
+       (4) New story section added: "Story: IPDTH-58899 / IPDTH-59023 — NVRAM-Controlled
+       Auto-Reboot and Maintenance Mode Reboot for Commercial STBs" with anchor
+       ``story-ipdth-58899``. Section contains Design (component architecture, corrected NVRAM
+       mapping table, data flow, design rationale), Implementation (autostandby.c mapping table
+       and CE-mode init logic corrections; pmm.c UpdateCEScheduleRebootEnabled TRUE/FALSE
+       inversion and log message updates), Threads Involved, and Memory Details subsections.
+       (5) L1 Test Coverage Summary: added row for IPDTH-58899/IPDTH-59023 (N/A — boolean-literal
+       fix; existing pmmTest.cpp suite covers affected paths).
+       (6) L3 Integration Test Coverage Summary: added N/A row for IPDTH-58899/IPDTH-59023.
+       (7) L4 Validation Use Cases: added 9 new test cases (L4-NVRAM-001 through L4-NVRAM-009)
+       for IPDTH-58899/IPDTH-59023, all PASS in system testing. Test cases cover: AutoStandby ON
+       with CE reboot enabled (TC-01), AutoStandby OFF with CE reboot disabled (TC-02), runtime
+       NVRAM toggle (TC-03), reboot postponed then disabled (TC-04), CE reboot in standby (TC-05),
+       CE reboot blocked in Netflix (TC-06), CE↔Residential HE mode change (TC-07), smart card
+       removal/re-insertion (TC-08), residential mode CE reboot disabled (TC-09).
    * - **7.2**
      - 2026-03-31
      - **Review feedback: Stories table dates and hyperlinks, 1-minute timeout, L3 N/A** —

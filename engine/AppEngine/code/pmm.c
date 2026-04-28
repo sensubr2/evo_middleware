@@ -2859,7 +2859,7 @@ static void SaveLastTunedChannelAndReboot(void)
         EPGE_ERROR_DBG(("get last tuned channel failed..."));
     }
 
-    EPGE_DBG(("Rebooting STB in standby..."));
+    EPGE_DBG(("Rebooting STB..."));
 
     /* ignoring STORAGE_API return value and go for box reboot */
     APIResetSTB();
@@ -2877,7 +2877,7 @@ static void SaveLastTunedChannelAndReboot(void)
  *                  CE schedule reboot is enabled only when:
  *                    - min_stb_run_time_CE is configured (> 0)
  *                    - CE bit is set (commercial box)
- *                    - autostandby mode is disabled
+ *                    - autostandby mode is enabled
  *                  In all other cases the flag is cleared.
  *
  *                  Must be called after f_auto_standy_reboot_config has
@@ -2926,14 +2926,14 @@ static BOOLEAN UpdateCEScheduleRebootEnabled(void)
                 if (auto_standby_settings.autoStandbyMode == AUTO_STANDBY_DISABLED)
                 {
                     EPGE_DBG(("UpdateCEScheduleRebootEnabled: CE bit set,"
-                        " autostandby disabled. Enabling CE schedule reboot"));
-                    f_ce_schedule_reboot_enabled = TRUE;
+                        " autostandby disabled. Disabling CE schedule reboot"));
+                    f_ce_schedule_reboot_enabled = FALSE;
                 }
                 else
                 {
                     EPGE_DBG(("UpdateCEScheduleRebootEnabled: CE bit set,"
-                        " autostandby enabled. Disabling CE schedule reboot"));
-                    f_ce_schedule_reboot_enabled = FALSE;
+                        " autostandby enabled. Enabling CE schedule reboot"));
+                    f_ce_schedule_reboot_enabled = TRUE;
                 }
             }
             else

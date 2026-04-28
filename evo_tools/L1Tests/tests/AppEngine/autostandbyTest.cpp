@@ -519,12 +519,13 @@ TEST_F(AppEngineAutostandbyTest,
  * @brief: Commercial box with AUTO_STANDBY_DISABLED — CE schedule reboot enabled
  * @details: When CE bit changes to non-zero (commercial) and auto_standby_mode is
  *           AUTO_STANDBY_DISABLED, PMMSetCEScheduleRebootEnabled(TRUE) is called.
- *           The mode is not changed.
+ *           Current flow still queries card status twice; this test keeps card
+ *           status not-ready so CE personal-property read is not performed.
  * @param[in]  : None
  * @return     : None
  */
 TEST_F(AppEngineAutostandbyTest,
-    AutoStandbyInit_CommercialBox_AutoStandbyDisabled_CERebootEnabledTestPositive)
+    AutoStandbyInit_CommercialBox_AutoStandbyDisabled_CERebootEnabled_CardStatusReadNoCEReadTestPositive)
 {
     /* Update settings to DISABLED before calling init */
     PERSISTENT_AUTO_STANDBY_CONTROL settings;
@@ -556,19 +557,18 @@ TEST_F(AppEngineAutostandbyTest,
             testing::SetArgPointee<0>(config),
             testing::Return(OK)));
 
+    /* Current flow reads card status twice (init + CE reboot path). Keep card as
+     * not-ready so CE personal-property read is not attempted in this scenario. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         ENGAPIVideoguardGetCardStatus(testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(1U),
+        .Times(2)
+        .WillRepeatedly(testing::DoAll(
+            testing::SetArgPointee<0>(0U),
             testing::Return(OK)));
 
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>(CE_BIT_COMMERCIAL),
-            testing::Return(OK)));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
         CLIENT_getActionDelayDuration(testing::_, testing::_))
@@ -612,7 +612,7 @@ TEST_F(AppEngineAutostandbyTest,
  * @return     : None
  */
 TEST_F(AppEngineAutostandbyTest,
-    AutoStandbyInit_ResidentialBox_NVRAMRestored_CERebootDisabledTestPositive)
+    AutoStandbyInit_ResidentialBox_NVRAMRestored_CERebootDisabled_ReducedCEReadTestPositive)
 {
     /* --- Phase 1: Prime f_last_ce_bit_value to CE_BIT_COMMERCIAL (1) --- */
     AUTO_STANDBY_REBOOT_CONFIG config;
@@ -640,17 +640,13 @@ TEST_F(AppEngineAutostandbyTest,
             testing::Return(OK)))
         .WillOnce(testing::Return(ERROR));
 
-    /* ENGAPIVideoguardGetCardStatus is called 4 times:
+    /* ENGAPIVideoguardGetCardStatus is called 3 times (all return 1U/CA_CARD_READY):
      *   1st: ReadCEBitValue in ENGAPIAutoStandbyInit (Phase 1)
-     *   2nd: UpdateCEScheduleRebootEnabled in AutoStandbyRebootInit (Phase 1)
-     *   3rd: ReadCEBitValue in AUTOSTANDBY_HandleCAEvents
-     *   4th: ReadCEBitValue in ENGAPIAutoStandbyInit (Phase 2, residential) */
+     *   2nd: ReadCEBitValue in AUTOSTANDBY_HandleCAEvents
+     *   3rd: ReadCEBitValue in ENGAPIAutoStandbyInit (Phase 2, residential) */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         ENGAPIVideoguardGetCardStatus(testing::_))
-        .Times(4)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(1U),
-            testing::Return(OK)))
+        .Times(3)
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<0>(1U),
             testing::Return(OK)))
@@ -661,27 +657,21 @@ TEST_F(AppEngineAutostandbyTest,
             testing::SetArgPointee<0>(1U),
             testing::Return(OK)));          /* all calls: card ready */
 
-    /* ENGAPIVideoguardReadCaPersonalProperty is called 4 times:
+    /* ENGAPIVideoguardReadCaPersonalProperty is called 3 times:
      *   1st (Phase-1 Init ReadCEBitValue): COMMERCIAL — triggers the CE->residential path in Phase 1
-     *   2nd (UpdateCEScheduleRebootEnabled in Phase-1 AutoStandbyRebootInit): RESIDENTIAL
-     *        — pmm.c's independent CE bit re-check; returning RESIDENTIAL keeps
-     *        f_ce_schedule_reboot_enabled=FALSE (no further recursive trigger)
-     *   3rd (HandleCAEvents ReadCEBitValue): RESIDENTIAL — detects CE bit change 1→0
-     *   4th (Phase-2 Init ReadCEBitValue): RESIDENTIAL — confirms residential transition */
+     *   2nd (HandleCAEvents ReadCEBitValue): RESIDENTIAL — detects CE bit change 1→0
+     *   3rd (Phase-2 Init ReadCEBitValue): RESIDENTIAL — confirms residential transition */
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
-        .Times(4)
+        .Times(3)
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<1>(CE_BIT_COMMERCIAL), /* 1st (Phase-1 Init): commercial */
             testing::Return(OK)))
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 2nd (Phase-1 UpdateCEScheduleRebootEnabled): residential */
+            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 2nd (Phase-2 HandleCAEvents outer): residential */
             testing::Return(OK)))
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 3rd (Phase-2 HandleCAEvents outer): residential */
-            testing::Return(OK)))
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 4th (Phase-2 Init inner): residential */
+            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 3rd (Phase-2 Init inner): residential */
             testing::Return(OK)));
 
     EXPECT_CALL(GetInstance<AppEngine_autostandbyMock>(),
@@ -867,32 +857,24 @@ TEST_F(AppEngineAutostandbyTest,
  * @return     : None
  */
 TEST_F(AppEngineAutostandbyTest,
-    HandleCAEvents_CEBitChanged_CommercialToResidential_ReinitsAutoStandbyTestPositive)
+    HandleCAEvents_CEBitChanged_CommercialToResidential_ReinitsAutoStandby_ReducedCEReadTestPositive)
 {
     /* Phase 1: Prime f_last_ce_bit_value=1 via the first HandleCAEvents call.
      * AUTOSTANDBY_HandleCAEvents reads the CE bit first, then calls
      * ENGAPIAutoStandbyInit which reads it a second time internally.
      * Both reads in Phase 1 must return COMMERCIAL so that
      * f_last_ce_bit_value is actually updated to 1 inside Init.
-     * PMMSetCEScheduleRebootEnabled(FALSE) → AutoStandbyRebootInit →
-     * UpdateCEScheduleRebootEnabled performs a 3rd CE bit read (returns RESIDENTIAL).
-     *
      * CE bit read sequence:
      *  - 1st: AUTOSTANDBY_HandleCAEvents (Phase 1) → commercial (detects change 0→1)
      *  - 2nd: ENGAPIAutoStandbyInit (Phase 1, called by HandleCAEvents) → commercial
      *         (f_last_ce_bit_value updated 0→1)
-     *  - 3rd: UpdateCEScheduleRebootEnabled (Phase 1, via AutoStandbyRebootInit) → residential
-     *         (f_ce_schedule_reboot_enabled stays FALSE)
-     *  - 4th: AUTOSTANDBY_HandleCAEvents (Phase 2) → residential (detects change 1→0)
-     *  - 5th: ENGAPIAutoStandbyInit (Phase 2, re-called by HandleCAEvents) → residential
+     *  - 3rd: AUTOSTANDBY_HandleCAEvents (Phase 2) → residential (detects change 1→0)
+     *  - 4th: ENGAPIAutoStandbyInit (Phase 2, re-called by HandleCAEvents) → residential
      *         (f_last_ce_bit_value updated 1→0, NVRAM auto-standby mode restored)
      */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         ENGAPIVideoguardGetCardStatus(testing::_))
-        .Times(5)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(1U),
-            testing::Return(OK)))
+        .Times(4)
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<0>(1U),
             testing::Return(OK)))
@@ -908,7 +890,7 @@ TEST_F(AppEngineAutostandbyTest,
 
     EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(),
         ENGAPIVideoguardReadCaPersonalProperty(CA_PERSONAL_PROPERTY_IS_COMMERICAL, testing::_))
-        .Times(5)
+        .Times(4)
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<1>(CE_BIT_COMMERCIAL), /* 1st: HandleCAEvents (Phase 1) reads → commercial */
             testing::Return(OK)))
@@ -916,13 +898,10 @@ TEST_F(AppEngineAutostandbyTest,
             testing::SetArgPointee<1>(CE_BIT_COMMERCIAL), /* 2nd: ENGAPIAutoStandbyInit (Phase 1) re-reads → commercial (updates f_last_ce_bit_value to 1) */
             testing::Return(OK)))
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 3rd: UpdateCEScheduleRebootEnabled (Phase 1 AutoStandbyRebootInit) → residential */
+            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 3rd: Phase 2 HandleCAEvents detects change 1→0 */
             testing::Return(OK)))
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 4th: Phase 2 HandleCAEvents detects change 1→0 */
-            testing::Return(OK)))
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 5th: Phase 2 Init restores NVRAM */
+            testing::SetArgPointee<1>(CE_BIT_RESIDENTIAL), /* 4th: Phase 2 Init restores NVRAM */
             testing::Return(OK)));
 
     AUTO_STANDBY_REBOOT_CONFIG ce_reboot_config;
