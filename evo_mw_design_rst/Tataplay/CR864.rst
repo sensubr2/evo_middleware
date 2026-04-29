@@ -65,7 +65,7 @@ Stories
      - `Story: EVOLUTION-70 <#story-cr864-s2>`_
    * - 3
      - `[CR900_CR864] [MW] Storage_Util GET/SET APIs and NVRAM Config for TP Update Version Info <https://jira01.engit.synamedia.com/browse/EVOLUTION-71>`_
-     - TBD
+     - Code Writer Agent
      - TBD
      - TBD
      - `Story: EVOLUTION-71 <#story-cr864-s3>`_
@@ -225,27 +225,114 @@ No additional runtime memory is used; this is a build-time configuration improve
 Story: EVOLUTION-71 — [CR900_CR864] [MW] Storage_Util GET/SET APIs and NVRAM Config for TP Update Version Info
 ===============================================================================================================
 
-TBD
+This story adds a new NVRAM item ``E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO`` to the storage layer for persisting
+Transponder List version information (PAIT version and application version).
 
 Design
 ------
 
-TBD
+A new NVRAM item ID ``E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO`` is introduced, following the existing
+``E_NV_PERIODIC_REBOOT_INFO`` pattern throughout the storage layer.
+
+**Component Architecture:**
+
+::
+
+    STORAGE_API layer (storage_api.c)
+            |
+            v
+    NVRAM layer (nvram_tlv.c)
+            |
+            v
+    NvUtil buffer conversion (nvutil.c)
+            |
+            v
+    NVRAM TLV storage (NvRamActionDo)
+
+**Data Structures:**
+
+- ``STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO``: Public API structure with ``pait_version``,
+  ``app_version`` (both ``UBYTE``), and ``last_updated_time`` (``ULONG``).
+- ``NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO``: Internal NVRAM structure with ``_inuse_and_checksum``,
+  ``pait_version``, ``app_version`` (``UBYTE``), and ``last_updated_time`` (``ULONG``).
+
+**TLV size:** ``(NVRAM_BYTE * 3) + NVRAM_LONG`` = 7 bytes.
 
 Implementation
 --------------
 
-TBD
+**Files Modified:**
+
+- ``engine/storage_util/include/storage_api.h``:
+
+  - Added ``E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO`` (123) to ``E_NVRAM_ITEM_ID`` enum.
+  - Added ``NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO`` (127) to ``NVRAM_ITEM_ID`` enum.
+  - Added ``STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO`` struct.
+  - Added ``STORAGE_API_GetPAITTransponderListVersionInfo`` and ``STORAGE_API_PutPAITTransponderListVersionInfo``
+    declarations.
+
+- ``engine/storage_util/include/nvcfg.h``:
+
+  - Incremented ``EPGE_NVRAM_VERSION`` from 109 to 110.
+  - Added ``EPGE_NV_MAX_TRANSPONDER_LIST_UPDATE_VERSION_INFO`` define (default 0).
+
+- ``engine/storage_util/src/nvram/include/nvram.h``:
+
+  - Added ``NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO`` struct.
+  - Added ``NVRAM_GetPAITTransponderListVersionInfo`` and ``NVRAM_PutPAITTransponderListVersionInfo`` declarations.
+
+- ``engine/storage_util/src/nvram/include/nvutil.h``:
+
+  - Added ``NvUtil_BufferToPAITTransponderListVersionInfo`` and ``NvUtil_PAITTransponderListVersionInfoToBuffer``
+    declarations.
+
+- ``engine/storage_util/src/nvram/code/nvram_tlv.c``:
+
+  - Added ``NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO_SZ`` size macro.
+  - Added ``E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO`` entry to TLV descriptor table.
+  - Added ``NVRAM_GetPAITTransponderListVersionInfo`` and ``NVRAM_PutPAITTransponderListVersionInfo`` implementations.
+
+- ``engine/storage_util/src/nvram/code/nvutil.c``:
+
+  - Added ``NvUtil_BufferToPAITTransponderListVersionInfo`` and ``NvUtil_PAITTransponderListVersionInfoToBuffer``
+    implementations.
+
+- ``engine/storage_util/src/nvram/code/nvmap.c``:
+
+  - Added ``InitPAITTransponderListVersionInfo`` static function (forward declaration + implementation).
+  - Added ``case E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO`` to the init switch statement.
+
+- ``engine/storage_util/src/nvram/include/nvreset.h``:
+
+  - Added ``NvReset_PAITTransponderListVersionInfo`` declaration.
+
+- ``engine/storage_util/src/nvram/code/nvreset.c``:
+
+  - Added ``case E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO`` to the reset switch statement.
+  - Added ``NvReset_PAITTransponderListVersionInfo`` implementation.
+
+- ``engine/storage_util/src/nvram/code/nvrecover.c``:
+
+  - Added ``RecoverPAITTransponderListVersionInfo`` static function (forward declaration, call in
+    recovery sequence, implementation).
+
+- ``engine/storage_util/src/storage_api.c``:
+
+  - Added ``STORAGE_API_GetPAITTransponderListVersionInfo`` and ``STORAGE_API_PutPAITTransponderListVersionInfo``
+    implementations.
 
 Threads Involved
 ----------------
 
-TBD
+No new threads introduced. All storage API calls are synchronous and execute in the
+calling thread context.
 
 Memory Details
 --------------
 
-TBD
+- ``NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO``: 7 bytes in NVRAM (1 byte checksum + 1 byte pait_version
+  + 1 byte app_version + 4 bytes last_updated_time).
+- ``STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO``: 6 bytes on stack (2 × UBYTE + ULONG).
 
 ----
 
@@ -744,3 +831,12 @@ Change History
        EVOLUTION-82) and Jira links. Removed TBD suffix from index entries. Document title
        updated to [CR900_CR864]. Index links simplified to match IPDTH-58667 pattern.
        Story Section column restored in Stories table for internal document navigation.
+   * - 1.2
+     - 2026-04-21
+     - EVOLUTION-71 implemented: Added E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO NVRAM item ID with
+       full storage layer integration (storage_api.h, nvcfg.h, nvram.h, nvutil.h,
+       nvram_tlv.c, nvutil.c, nvmap.c, nvreset.h, nvreset.c, nvrecover.c,
+       storage_api.c). EPGE_NVRAM_VERSION incremented to 110. L2 tests added
+       (6 new test cases) for STORAGE_API_GetPAITTransponderListVersionInfo and
+       STORAGE_API_PutPAITTransponderListVersionInfo covering write/read of PAIT version,
+       write/read of application version, and NULL parameter validation.

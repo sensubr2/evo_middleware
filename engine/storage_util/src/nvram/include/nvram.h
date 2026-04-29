@@ -509,6 +509,15 @@ typedef struct _NVRAM_HDMI_CEC_SETTINGS
     UBYTE cec_one_touch_play_enable; /* 0 = disabled, 1 = enabled */
 } NVRAM_HDMI_CEC_SETTINGS;
 
+/* Structure to hold Transponder List version info as stored in NVRAM */
+typedef struct _NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO
+{
+    UBYTE _inuse_and_checksum;
+    UBYTE pait_version;
+    UBYTE app_version;
+    ULONG last_updated_time;
+} NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO;
+
 /****************Functions Internal To AppEngine ******************************/
 
 #ifdef FEATURE_EPGE_NVRAM_TLV_FORMAT
@@ -1191,6 +1200,9 @@ STATUS NVRAM_GetHDMICECSettings(
 STATUS NVRAM_PutHDMICECSettings(
     _in_ const NVRAM_HDMI_CEC_SETTINGS *cec_settings);
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
+
+STATUS NVRAM_GetPAITTransponderListVersionInfo(_out_ NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO *pait_transponder_list_version_info);
+STATUS NVRAM_PutPAITTransponderListVersionInfo(_in_ NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO *pait_transponder_list_version_info);
 
 #endif  /* _NVRAM_H_ */
 

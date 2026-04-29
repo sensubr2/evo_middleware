@@ -1033,6 +1033,12 @@ void NvReset_ResetSettings(NVRAM_RESET_SETTINGS *reset_item_list)
            NvReset_ChannelSegmentationInfo();
            break;
 
+       case E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO:
+           NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE_FUN,
+               " E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO fieldmask[0x%x]", field_reset_mask));
+           NvReset_PAITTransponderListVersionInfo();
+           break;
+
 #ifdef FEATURE_HDMI_CEC_SUPPORT
        case E_NV_HDMI_CEC_SETTINGS:
            NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE_FUN,
@@ -4263,6 +4269,17 @@ void NvReset_ChannelSegmentationInfo(void)
     status = NVRAM_PutChannelSegmentationInfo(&channel_seg_info);
 
     NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE_FUN,"NvReset_ChannelSegmentationInfo"
+        ": Reset status[%d]", status));
+}
+
+void NvReset_PAITTransponderListVersionInfo(void)
+{
+    STATUS status = ERROR;
+    NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO transponder_list_version_info = {0};
+
+    status = NVRAM_PutPAITTransponderListVersionInfo(&transponder_list_version_info);
+
+    NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE_FUN,"NvReset_PAITTransponderListVersionInfo"
         ": Reset status[%d]", status));
 }
 

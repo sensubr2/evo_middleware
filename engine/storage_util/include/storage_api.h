@@ -378,7 +378,8 @@ typedef enum _E_NVRAM_ITEM_ID
 /******************** ALWAYS INSERT NEW ITEMS ON TOP OF THIS ********************/
 /*******************************************************************************/
     E_NV_HDMI_CEC_SETTINGS,                  /* 122 */
-    E_NV_ALL_ITEM,                          /* 123 */
+    E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO,             /* 123 */
+    E_NV_ALL_ITEM,                          /* 124 */
     E_NV_LAST_ITEM_ID  = 0xFF
 } E_NVRAM_ITEM_ID;
 
@@ -827,7 +828,8 @@ typedef enum _NVRAM_ITEM_ID
 /******************** ALWAYS INSERT NEW ITEMS ON TOP OF THIS ********************/
 /*******************************************************************************/
     NV_HDMI_CEC_SETTINGS,                    /* 126 */
-    NV_ALL_ITEM,                        /* 127 */
+    NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO,               /* 127 */
+    NV_ALL_ITEM,                        /* 128 */
     NV_LAST_ITEM_ID  = 0xFF
 } NVRAM_ITEM_ID;
 
@@ -2744,6 +2746,14 @@ typedef struct _STORAGE_NVRAM_HDMI_CEC_SETTINGS
     UBYTE cec_enable;                /* 0 = disabled, 1 = enabled */
     UBYTE cec_one_touch_play_enable; /* 0 = disabled, 1 = enabled */
 } STORAGE_NVRAM_HDMI_CEC_SETTINGS;
+
+/*structure to hold Transponder List version info */
+typedef struct _STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO
+{
+    UBYTE pait_version;
+    UBYTE app_version;
+    ULONG last_updated_time;
+} STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO;
 
 /*============================================================================*/
 /*                      MHSI GENERIC INTERFACES                               */
@@ -7717,6 +7727,40 @@ STATUS STORAGE_API_GetHDMICECSettings(
 STATUS STORAGE_API_PutHDMICECSettings(
     _in_ const STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings);
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
+
+/******************************************************************************
+*  Function Name : STORAGE_API_GetPAITTransponderListVersionInfo
+*****************************************************************************/
+/*!
+*  @brief         This function Gets the Transponder List version info
+*                 from nvram
+*
+*  @param[_out_] STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *transponder_list_version_info
+*
+*  @return    Returns the status of the request as STATUS.
+*                 Possible values are
+*                 ILLEGAL_PARAMETER - parameter error
+*                 STATUS_OK - gets the data from nvram successfully.
+*                 ERROR -Error occurred.
+******************************************************************************/
+STATUS STORAGE_API_GetPAITTransponderListVersionInfo(_out_ STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *transponder_list_version_info);
+
+/******************************************************************************
+*  Function Name : STORAGE_API_PutPAITTransponderListVersionInfo
+*****************************************************************************/
+/*!
+*  @brief         This function stores the Transponder List version info
+*                 to nvram
+*
+*  @param[_in_]   STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *transponder_list_version_info
+*
+*  @return    Returns the status of the request as STATUS.
+*                 Possible values are
+*                 ILLEGAL_PARAMETER - parameter error
+*                 STATUS_OK - puts the data into nvram successfully.
+*                 ERROR -Error occurred.
+******************************************************************************/
+STATUS STORAGE_API_PutPAITTransponderListVersionInfo(_in_ STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *transponder_list_version_info);
 
 #ifdef __cplusplus /*check if the compiler is of C++*/
 }

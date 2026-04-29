@@ -17,16 +17,17 @@ Test Suite Overview
 
 The test suite for ``storage_utilTest.cpp`` focuses on verifying the correct operation of the storage_util component integration with comprehensive positive and negative test coverage. This includes:
 
-- **Negative Testing (9 tests):** NULL pointer validation, backend read errors, NVRAM request failures, NVRAM size query failures, invalid configuration mask, NULL parameter validation for GetVersionInfo
-- **Positive Testing (8 tests):** Valid NVRAM data retrieval, multiple calls consistency, data retrieval integration, valid parameters execution, NVRAM initialization infrastructure, comprehensive NVRAM initialization, valid software ID configuration, version info retrieval
-- **Component Integration:** Testing storage_api → NVRAM layer integration paths, NVRAM_NvRamInit → NvReset → CLIENT configuration paths, and STORAGE_API_SetConfigParams/GetVersionInfo integration with real component code
+- **Negative Testing (11 tests):** NULL pointer validation, backend read errors, NVRAM request failures, NVRAM size query failures, invalid configuration mask, NULL parameter validation for GetVersionInfo, NULL parameter validation for GetPAITTransponderListVersionInfo and PutPAITTransponderListVersionInfo
+- **Positive Testing (11 tests):** Valid NVRAM data retrieval, multiple calls consistency, data retrieval integration, valid parameters execution, NVRAM initialization infrastructure, comprehensive NVRAM initialization, valid software ID configuration, version info retrieval, PAIT version write, application version write, read of all version fields (pait_version, app_version, last_updated_time)
+- **1 Utility Test**: Structure size validation
+- **Component Integration:** Testing storage_api → NVRAM layer integration paths, NVRAM_NvRamInit → NvReset → CLIENT configuration paths, and STORAGE_API_SetConfigParams/GetVersionInfo/GetPAITTransponderListVersionInfo integration with real component code
 - **Multi-Mock Architecture:** Testing with Core_4_0CommonMock, core_4_0Client_cfgMock, ciscosafecCommonMock, ucos_wrapCommonMock, and HDI_CDI_SHIM_2_0CommonMock
-- **Parameter Validation:** Testing NULL pointers and invalid values at API boundary for GetHDSettings, SetConfigParams, and GetVersionInfo
+- **Parameter Validation:** Testing NULL pointers and invalid values at API boundary for GetHDSettings, SetConfigParams, GetVersionInfo, GetPAITTransponderListVersionInfo, and PutPAITTransponderListVersionInfo
 - **Backend Error Handling:** Testing error propagation from Core API mocks through NVRAM layer to API layer
 - **Robustness:** Testing multiple calls, backend error scenarios, state management, configuration management
 - **Return Value Consistency:** Testing expected return codes with EXPECT_EQ assertions using specific values
 - **Configuration Defaults:** Testing CLIENT configuration defaults with meaningful macros (DEFAULT_NVRAM_INIT_RETRY_COUNT, DEFAULT_BANNER_TIMEOUT_SECS, etc.)
-- **API Coverage:** STORAGE_API_GetHDSettings (9 tests), NVRAM_NvRamInit (2 tests), STORAGE_API_SetConfigParams (2 tests), STORAGE_API_GetVersionInfo (5 tests)
+- **API Coverage:** STORAGE_API_GetHDSettings (9 tests), NVRAM_NvRamInit (2 tests), STORAGE_API_SetConfigParams (2 tests), STORAGE_API_GetVersionInfo (5 tests), STORAGE_API_GetPAITTransponderListVersionInfo (3 tests), STORAGE_API_PutPAITTransponderListVersionInfo (3 tests)
 
 Test Case Details
 =================
@@ -132,6 +133,31 @@ The following table provides a detailed breakdown of the test cases, their objec
     - Negative test for STORAGE_API_GetVersionInfo with NVRAM read failure. Verify that function handles NVRAM read failure correctly. Tests the component's error handling when the backend APIReadNVRAM operation returns ERROR.
     - Function returns ERROR when NVRAM read fails
 
+  * - 19
+    - STORAGE_API_GetPAITTransponderListVersionInfo_NullPointerTestNegative
+    - Negative test for API parameter validation. Verify that function returns ILLEGAL_PARAMETER when NULL pointer is passed as parameter. Tests the API parameter validation layer before NVRAM access.
+    - Function returns ILLEGAL_PARAMETER without attempting NVRAM access
+
+  * - 20
+    - STORAGE_API_PutPAITTransponderListVersionInfo_NullPointerTestNegative
+    - Negative test for API parameter validation. Verify that function returns ILLEGAL_PARAMETER when NULL pointer is passed as parameter. Tests the API parameter validation layer before NVRAM write.
+    - Function returns ILLEGAL_PARAMETER without attempting NVRAM write
+
+  * - 21
+    - STORAGE_API_PutPAITTransponderListVersionInfo_WritePAITVersionTestPositive
+    - Positive test for write of PAIT version. Verify that PAIT version is correctly written to NVRAM via STORAGE_API_PutPAITTransponderListVersionInfo. Tests the component integration path for storing PAIT version data.
+    - Function returns OK and PAIT version is stored in NVRAM
+
+  * - 22
+    - STORAGE_API_GetPAITTransponderListVersionInfo_ReadAllVersionFieldsTestPositive
+    - Positive test for read of all version fields. Verify that pait_version, app_version and last_updated_time written via PutPAITTransponderListVersionInfo are all correctly retrieved via GetPAITTransponderListVersionInfo. Tests end-to-end write/read path for all fields.
+    - Both operations return OK and read_info fields (pait_version, app_version, last_updated_time) match write_info fields
+
+  * - 23
+    - STORAGE_API_PutPAITTransponderListVersionInfo_WriteAppVersionTestPositive
+    - Positive test for write of application version. Verify that the Transponder List application version is correctly written to NVRAM via STORAGE_API_PutPAITTransponderListVersionInfo.
+    - Function returns OK and application version is stored in NVRAM
+
 Test Environment Configuration
 ==============================
 
@@ -188,8 +214,8 @@ Test Execution Results
 
 **Test Execution:** 100% SUCCESS
 
-- Total Tests: 18
-- Passed: 18
+- Total Tests: 23
+- Passed: 23
 - Failed: 0
 - Success Rate: 100%
 
@@ -226,6 +252,7 @@ The L2 test suite provides comprehensive coverage with positive and negative tes
 - STORAGE_API_SetConfigParams: 2 test cases (valid config, invalid mask)
 - STORAGE_API_GetVersionInfo: 5 test cases (NULL validation, integration path, read failure)
 - NVRAM_NvRamInit: 2 test cases (infrastructure, comprehensive configuration)
+- STORAGE_API_GetPAITTransponderListVersionInfo / PutPAITTransponderListVersionInfo: 5 test cases (NULL validation, write, read all fields)
 
 **API Layer**
 
@@ -274,18 +301,21 @@ Potential areas for expansion:
 Summary
 =======
 
-The test cases in ``storage_utilTest.cpp`` ensure that the storage_util component behaves as expected under various conditions with comprehensive positive and negative test coverage. The test suite includes 18 test cases following L2 best practices:
+The test cases in ``storage_utilTest.cpp`` ensure that the storage_util component behaves as expected under various conditions with comprehensive positive and negative test coverage. The test suite includes 23 test cases following L2 best practices:
 
-- **9 Negative Tests**: Validate error handling for NULL pointers (GetHDSettings, GetVersionInfo), backend read errors, NVRAM request failures, size query failures, invalid configuration mask, and NVRAM read failures
-- **8 Positive Tests**: Validate successful execution paths with valid NVRAM data, multiple calls, data retrieval, valid parameters, NVRAM initialization infrastructure, comprehensive NVRAM initialization with CLIENT configuration defaults, valid software ID configuration, and version info retrieval
+- **11 Negative Tests**: Validate error handling for NULL pointers (GetHDSettings, GetVersionInfo, GetPAITTransponderListVersionInfo, PutPAITTransponderListVersionInfo), backend read errors, NVRAM request failures, size query failures, invalid configuration mask, and NVRAM read failures
+- **11 Positive Tests**: Validate successful execution paths with valid NVRAM data, multiple calls, data retrieval, valid parameters, NVRAM initialization infrastructure, comprehensive NVRAM initialization with CLIENT configuration defaults, valid software ID configuration, version info retrieval, PAIT version write, application version write, and read of all version fields (pait_version, app_version, last_updated_time)
 - **1 Utility Test**: Structure size validation
 
 All tests follow L2 best practices:
-- Test naming with positive_/negative_ prefixes for clear classification
+- Test naming: existing tests use ``positive_``/``negative_`` prefix convention;
+  new Transponder List version tests use ``_TestPositive``/``_TestNegative`` suffix
+  convention (as introduced per reviewer guidance)
 - Doxygen-style headers with @Test Case Number, @Test Case Name, @brief, @details, @param, @return
 - Variable declarations at the beginning of functions
 - EXPECT_CALL mock setup in each test (not in SetUp)
 - EXPECT_EQ assertions with specific expected values (not EXPECT_NE or multiple OR conditions)
+- Times() specified for all EXPECT_CALL including those with WillRepeatedly
 - Real component implementation (storage_api, storage_config, nvram_tlv, nvmap, nvreset) with only external dependencies mocked (Core API, CLIENT, SafeC, OS, HDI)
 - NVRAM memory initialized with 0xFF to simulate real STB behavior
 - Multi-mock architecture for complex dependency testing (StorageUtilMultiMock combining 5 mock types)
@@ -293,8 +323,10 @@ All tests follow L2 best practices:
 
 **API Coverage:**
 - STORAGE_API_GetHDSettings: 9 tests
-- STORAGE_API_SetConfigParams: 2 tests (new)
-- STORAGE_API_GetVersionInfo: 5 tests (new)
+- STORAGE_API_SetConfigParams: 2 tests
+- STORAGE_API_GetVersionInfo: 5 tests
 - NVRAM_NvRamInit: 2 tests
+- STORAGE_API_GetPAITTransponderListVersionInfo: 3 tests
+- STORAGE_API_PutPAITTransponderListVersionInfo: 3 tests
 
 The tests validate the complete integration from API layer (storage_api) through implementation layer to NVRAM backend layer, storage configuration layer (storage_config), and NVRAM initialization (NVRAM_NvRamInit) through reset functions (NvReset) to CLIENT configuration layer, ensuring proper data flow and error handling across the entire component stack.

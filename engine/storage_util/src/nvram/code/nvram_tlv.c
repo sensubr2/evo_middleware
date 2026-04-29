@@ -550,6 +550,9 @@
 /* checksum + cec_enable + cec_one_touch_play_enable */
 #define NVRAM_HDMI_CEC_SETTINGS_SZ   (NVRAM_BYTE * 3)
 
+/* checksum + pait_version + app_version + last_updated_time */
+#define NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO_SZ ((NVRAM_BYTE * 3) + NVRAM_LONG)
+
 #define MAX_TABLES              NELEMENTS(f_nv_desc)
 
 #ifndef FEATURE_DISABLE_TLV_SIGNATURE_SUPPORT
@@ -803,7 +806,8 @@ NV_ITEM_DESC f_nv_desc[] =
                                         1, {EPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH, 0}},
     {E_NV_CHANNEL_SEG_INFO,             NVRAM_CHANNEL_SEGMENTATION_INFO_SZ, EPGE_NV_MAX_CS_PROFILE_INFO,
                                         1, {EPGE_NV_MAX_CS_APPLICABLE_PROFILES, 0}},
-    {E_NV_HDMI_CEC_SETTINGS,             NVRAM_HDMI_CEC_SETTINGS_SZ,         EPGE_NV_MAX_HDMI_CEC_SETTINGS}
+    {E_NV_HDMI_CEC_SETTINGS,             NVRAM_HDMI_CEC_SETTINGS_SZ,              EPGE_NV_MAX_HDMI_CEC_SETTINGS},
+    {E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO, NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO_SZ,  EPGE_NV_MAX_TRANSPONDER_LIST_UPDATE_VERSION_INFO}
 };
 
 #ifndef FEATURE_DISABLE_TLV_SIGNATURE_SUPPORT
@@ -6822,6 +6826,62 @@ STATUS NVRAM_PutHDMICECSettings(
     return status;
 }
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
+
+STATUS NVRAM_GetPAITTransponderListVersionInfo(_out_ NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO *pait_transponder_list_version_info)
+{
+    STATUS status = ERROR;
+    BYTE data[NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO_SZ] = {0};
+
+    NVRAM_FUNC_ENTRY((CORE_SEVERITY_ENTRY, INS_FILE_LINE,
+        "NVRAM_GetPAITTransponderListVersionInfo()","Entry"));
+
+    if (pait_transponder_list_version_info == NULL)
+    {
+        NVRAM_ERROR((CORE_SEVERITY_WARNING, INS_FILE_LINE,
+            "NVRAM_GetPAITTransponderListVersionInfo()"," <NULL Parameters>"));
+        return status;
+    }
+
+    status = NvRamActionDo(data, E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO, BASE_INDEX, NV_GET);
+
+    if (status == OK)
+    {
+        NvUtil_BufferToPAITTransponderListVersionInfo(data, pait_transponder_list_version_info);
+    }
+
+    NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE,"NVRAM_GetPAITTransponderListVersionInfo",
+        " status=[%d] ", status));
+
+    NVRAM_FUNC_EXIT((CORE_SEVERITY_EXIT, INS_FILE_LINE,
+        "NVRAM_GetPAITTransponderListVersionInfo()","Exit"));
+    return status;
+}
+
+STATUS NVRAM_PutPAITTransponderListVersionInfo(_in_ NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO *pait_transponder_list_version_info)
+{
+    STATUS status = ERROR;
+    BYTE data[NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO_SZ] = {0};
+
+    NVRAM_FUNC_ENTRY((CORE_SEVERITY_ENTRY, INS_FILE_LINE,
+        "NVRAM_PutPAITTransponderListVersionInfo()","Entry"));
+
+    if (pait_transponder_list_version_info == NULL)
+    {
+        NVRAM_ERROR((CORE_SEVERITY_WARNING, INS_FILE_LINE,
+            "NVRAM_PutPAITTransponderListVersionInfo()"," <NULL Parameters>"));
+        return status;
+    }
+
+    NvUtil_PAITTransponderListVersionInfoToBuffer(data, pait_transponder_list_version_info);
+    status = NvRamActionDo(data, E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO, BASE_INDEX, NV_PUT);
+
+    NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE,"NVRAM_PutPAITTransponderListVersionInfo",
+        " status=[%d] ", status));
+
+    NVRAM_FUNC_EXIT((CORE_SEVERITY_EXIT, INS_FILE_LINE,
+        "NVRAM_PutPAITTransponderListVersionInfo()","Exit"));
+    return status;
+}
 
 /******************static fuction ***************************************/
 

@@ -5296,3 +5296,33 @@ void NvUtil_HDMICECSettingsToBuffer(_out_ BYTE *data,
 }
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
 
+void NvUtil_BufferToPAITTransponderListVersionInfo(_in_ BYTE *data,
+    _out_ NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO *pait_transponder_list_version_info)
+{
+    USHORT offset = 0;
+
+    NVRAM_COPY(&(pait_transponder_list_version_info->_inuse_and_checksum), data+offset,
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(&(pait_transponder_list_version_info->pait_version), data+offset,
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(&(pait_transponder_list_version_info->app_version), data+offset,
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(&(pait_transponder_list_version_info->last_updated_time), data+offset,
+        offset, NVRAM_LONG);
+}
+
+void NvUtil_PAITTransponderListVersionInfoToBuffer(_out_ BYTE *data,
+    _in_ NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO *pait_transponder_list_version_info)
+{
+    USHORT offset = 0;
+
+    NVRAM_COPY(data+offset, &(pait_transponder_list_version_info->_inuse_and_checksum),
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(data+offset, &(pait_transponder_list_version_info->pait_version),
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(data+offset, &(pait_transponder_list_version_info->app_version),
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(data+offset, &(pait_transponder_list_version_info->last_updated_time),
+        offset, NVRAM_LONG);
+}
+

@@ -2262,5 +2262,21 @@ void NvUtil_HDMICECSettingsToBuffer(_out_ BYTE *data,
     _in_ const NVRAM_HDMI_CEC_SETTINGS *cec_settings);
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
 
+/******************************************************************************
+Function    : NvUtil_BufferToPAITTransponderListVersionInfo
+
+Description : UTIL function to Convert packed buffer to NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO
+******************************************************************************/
+void NvUtil_BufferToPAITTransponderListVersionInfo(_in_ BYTE *data,
+    _out_ NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO *pait_transponder_list_version_info);
+
+/******************************************************************************
+Function    : NvUtil_PAITTransponderListVersionInfoToBuffer
+
+Description : UTIL function to Convert packed NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO to buffer
+******************************************************************************/
+void NvUtil_PAITTransponderListVersionInfoToBuffer(_out_ BYTE *data,
+    _in_ NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO *pait_transponder_list_version_info);
+
 #endif /* _NV_UTIL_H_*/
 

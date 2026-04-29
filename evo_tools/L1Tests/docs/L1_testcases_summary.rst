@@ -42,8 +42,10 @@ The following table provides a quick overview of all components and their test c
      - 30
    * - qt_plugins
      - 31
+   * - storage_util
+     - 6
    * - **Total**
-     - **800**
+     - **806**
 
 .. contents::
    :depth: 2
@@ -428,9 +430,29 @@ This section summarizes the test cases implemented in the qt_plugins component.
 
 **Total qt_plugins Component Test Cases: 31**
 
+.. _storage_util_component_l1_testcases_summary:
+
+storage_util Component L1 Test cases Summary
+--------------------------------------------------------
+
+This section summarizes the test cases implemented in the storage_util component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - storage_apiTest.cpp
+     - 6
+     - This test suite validates STORAGE_API_GetPAITTransponderListVersionInfo and STORAGE_API_PutPAITTransponderListVersionInfo, covering NULL-parameter negative tests, PAIT version write/read positive tests, and application version write/read positive tests. Real NVRAM storage (nvram_tlv, nvreset) is exercised with a 16 KB in-memory NVRAM chunk; external dependencies (Core API, CLIENT, SafeC, OS, HDI, CASM, AppEngineClient) are provided by a multi-mock fixture.
+
+**Total storage_util Component Test Cases: 6**
+
 Total Test Case Count
 ---------------------
-Total test case count is **800**.
+Total test case count is **806**.
 
 .. note::
-   This includes test cases from all components: AppEngine (203), AppEngineRPC (8), AppEngServer (9), Core_4_0 (274), Data_Provider (10), EpgEngine (42), HDI_CDI_SHIM_2_0 (55), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), and qt_plugins (31).
+   This includes test cases from all components: AppEngine (203), AppEngineRPC (8), AppEngServer (9), cmaf_ib (17), Core_4_0 (274), Data_Provider (10), EpgEngine (42), HDI_CDI_SHIM_2_0 (55), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), qt_plugins (31), and storage_util (6).

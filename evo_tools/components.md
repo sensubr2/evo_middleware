@@ -12,3 +12,4 @@ cmaf_ib
 logging_client
 player
 AppEngineRPC
+storage_util

@@ -280,6 +280,7 @@ static void RecoverOnScreenLangEnabled(void);
 static void RecoverPeriodicRebootInfo(void);
 static void RecoverNoSignalDescData(void);
 static void RecoverChannelSegmentationInfo(void);
+static void RecoverPAITTransponderListVersionInfo(void);
 #ifdef FEATURE_HDMI_CEC_SUPPORT
 static void RecoverCECSettings(void);
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
@@ -532,6 +533,7 @@ RecoverMediaServerSettings();
     RecoverPeriodicRebootInfo();
     RecoverNoSignalDescData();
     RecoverChannelSegmentationInfo();
+    RecoverPAITTransponderListVersionInfo();
 #ifdef FEATURE_HDMI_CEC_SUPPORT
     RecoverCECSettings();
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
@@ -3356,6 +3358,26 @@ static void RecoverChannelSegmentationInfo(void)
 
         NvReset_ChannelSegmentationInfo();
         NvRecover_AddItem(E_NV_CHANNEL_SEG_INFO);
+    }
+}
+
+static void RecoverPAITTransponderListVersionInfo(void)
+{
+    STATUS status = ERROR;
+    NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO transponder_list_version_info = {0};
+
+    status = NVRAM_GetPAITTransponderListVersionInfo(&transponder_list_version_info);
+
+    NVRAM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE,"RecoverPAITTransponderListVersionInfo",
+        " status=[%d] ", status));
+
+    if ((status == NSTATUS_ERROR_CSUM) || (status == NSTATUS_ERROR_EMPTY))
+    {
+        NVRAM_ERROR((CORE_SEVERITY_WARNING,INS_FILE_LINE,
+            "RecoverPAITTransponderListVersionInfo","Item recovered"));
+
+        NvReset_PAITTransponderListVersionInfo();
+        NvRecover_AddItem(E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO);
     }
 }
 

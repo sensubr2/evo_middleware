@@ -34,7 +34,7 @@
 #error "EPGE_XXXX_VERSION should not be defined outside AppEngine"
 #endif
 
-#define EPGE_NVRAM_VERSION                              (109)
+#define EPGE_NVRAM_VERSION                              (110)
 
 #ifndef EPGE_NVRAM_UPDATE_VERSION
 #error "Please define EPGE_NVRAM_UPDATE_VERSION in nvcfg_project.h"
@@ -898,6 +898,10 @@ Maximum size of PAM message that can be stored in NVRAM.
 
 #ifndef EPGE_NV_MAX_HDMI_CEC_SETTINGS
     #define EPGE_NV_MAX_HDMI_CEC_SETTINGS           (0)
+#endif
+
+#ifndef EPGE_NV_MAX_TRANSPONDER_LIST_UPDATE_VERSION_INFO
+    #define EPGE_NV_MAX_TRANSPONDER_LIST_UPDATE_VERSION_INFO             (0)
 #endif
 
 #endif /* _NV_CFG_H_ */

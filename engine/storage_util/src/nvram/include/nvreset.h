@@ -980,5 +980,13 @@ Description : function to reset channel segmentation info to default values.
 *****************************************************************************/
 void NvReset_ChannelSegmentationInfo(void);
 
+/****************************************************************************
+Function    : NvReset_PAITTransponderListVersionInfo
+
+Description : function to reset Transponder List version info to default
+              values.
+*****************************************************************************/
+void NvReset_PAITTransponderListVersionInfo(void);
+
 #endif /*_NV_RESET_H_*/
 

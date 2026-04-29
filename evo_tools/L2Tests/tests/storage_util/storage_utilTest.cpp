@@ -2389,3 +2389,238 @@ TEST_F(StorageUtilComponentTest, negative_STORAGE_API_PutGeneralSettings_NVRAMRe
     /* Assert - Should return OK when write completes */
     EXPECT_EQ(ret, OK);
 }
+
+/**
+ * @Test Case Number: 38
+ * @Test Case Name: STORAGE_API_GetPAITTransponderListVersionInfo_NullPointerTestNegative
+ * @brief: Test STORAGE_API_GetPAITTransponderListVersionInfo with NULL pointer
+ * @details: Verify that function returns ILLEGAL_PARAMETER when NULL pointer
+ *           is passed as parameter. Tests the API parameter validation layer
+ *           before NVRAM access.
+ * @param[in]    : NULL pointer
+ * @return       : ILLEGAL_PARAMETER
+ **/
+TEST_F(StorageUtilComponentTest, STORAGE_API_GetPAITTransponderListVersionInfo_NullPointerTestNegative)
+{
+    STATUS ret;
+
+    /* Arrange - Ensure no NVRAM read is attempted */
+    EXPECT_CALL(GetCoreMock(), APIReadNVRAM(testing::_, testing::_,
+        testing::_, testing::_))
+        .Times(0);
+
+    /* Act */
+    ret = STORAGE_API_GetPAITTransponderListVersionInfo(NULL);
+
+    /* Assert */
+    EXPECT_EQ(ret, ILLEGAL_PARAMETER);
+}
+
+/**
+ * @Test Case Number: 39
+ * @Test Case Name: STORAGE_API_PutPAITTransponderListVersionInfo_NullPointerTestNegative
+ * @brief: Test STORAGE_API_PutPAITTransponderListVersionInfo with NULL pointer
+ * @details: Verify that function returns ILLEGAL_PARAMETER when NULL pointer
+ *           is passed as parameter. Tests the API parameter validation layer
+ *           before NVRAM write.
+ * @param[in]    : NULL pointer
+ * @return       : ILLEGAL_PARAMETER
+ **/
+TEST_F(StorageUtilComponentTest, STORAGE_API_PutPAITTransponderListVersionInfo_NullPointerTestNegative)
+{
+    STATUS ret;
+
+    /* Arrange - Ensure no NVRAM write is attempted */
+    EXPECT_CALL(GetCoreMock(), APIWriteNVRAM(testing::_, testing::_,
+        testing::_, testing::_))
+        .Times(0);
+
+    /* Act */
+    ret = STORAGE_API_PutPAITTransponderListVersionInfo(NULL);
+
+    /* Assert */
+    EXPECT_EQ(ret, ILLEGAL_PARAMETER);
+}
+
+/**
+ * @Test Case Number: 40
+ * @Test Case Name: STORAGE_API_PutPAITTransponderListVersionInfo_WritePAITVersionTestPositive
+ * @brief: Test STORAGE_API_PutPAITTransponderListVersionInfo write of PAIT version
+ * @details: Verify that PAIT version is correctly written to NVRAM via
+ *           STORAGE_API_PutPAITTransponderListVersionInfo. Tests the component integration
+ *           path for storing PAIT version data.
+ * @param[in]    : Valid STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO with pait_version set
+ * @return       : OK
+ **/
+TEST_F(StorageUtilComponentTest,
+    STORAGE_API_PutPAITTransponderListVersionInfo_WritePAITVersionTestPositive)
+{
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO tp_info;
+    STATUS ret;
+
+    /* Arrange */
+    memset(&tp_info, 0, sizeof(tp_info));
+    tp_info.pait_version = 0x01;
+    tp_info.app_version = 0;
+    tp_info.last_updated_time = 0;
+
+    /* NV_PUT flow: APIReadNVRAM(1 byte inuse), APIWriteNVRAM x3
+     * (inuse=0, data bytes, inuse=1+checksum) */
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_,
+        testing::_, testing::_))
+        .Times(1)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size,
+               void *data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE)
+                {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_,
+        testing::_, testing::_))
+        .Times(3)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size,
+               const void *data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE)
+                {
+                    return ERROR;
+                }
+                memcpy(g_test_nvram_memory + offset, data, size);
+                return OK;
+            }));
+
+    /* Act */
+    ret = STORAGE_API_PutPAITTransponderListVersionInfo(&tp_info);
+
+    /* Assert */
+    EXPECT_EQ(ret, OK);
+}
+
+/**
+ * @Test Case Number: 41
+ * @Test Case Name: STORAGE_API_GetPAITTransponderListVersionInfo_ReadAllVersionFieldsTestPositive
+ * @brief: Test STORAGE_API_GetPAITTransponderListVersionInfo read of all version fields
+ * @details: Verify that pait_version, app_version and last_updated_time written via
+ *           PutPAITTransponderListVersionInfo are all correctly retrieved via
+ *           GetPAITTransponderListVersionInfo. Tests end-to-end write/read path for all fields.
+ * @param[in]    : Valid STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO with all fields set
+ * @return       : OK with matching pait_version, app_version and last_updated_time
+ **/
+TEST_F(StorageUtilComponentTest,
+    STORAGE_API_GetPAITTransponderListVersionInfo_ReadAllVersionFieldsTestPositive)
+{
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO write_info;
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO read_info;
+    STATUS ret_put;
+    STATUS ret_get;
+
+    /* Arrange */
+    memset(&write_info, 0, sizeof(write_info));
+    memset(&read_info, 0, sizeof(read_info));
+    write_info.pait_version = 0x02;
+    write_info.app_version = 0x04;
+    write_info.last_updated_time = 0x12345678;
+
+    /* Put: APIReadNVRAM(1) + APIWriteNVRAM(3); Get: APIReadNVRAM(1) + APIWriteNVRAM(0) */
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_,
+        testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size,
+               void *data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE)
+                {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_,
+        testing::_, testing::_))
+        .Times(3)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size,
+               const void *data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE)
+                {
+                    return ERROR;
+                }
+                memcpy(g_test_nvram_memory + offset, data, size);
+                return OK;
+            }));
+
+    /* Act */
+    ret_put = STORAGE_API_PutPAITTransponderListVersionInfo(&write_info);
+    ret_get = STORAGE_API_GetPAITTransponderListVersionInfo(&read_info);
+
+    /* Assert */
+    EXPECT_EQ(ret_put, OK);
+    EXPECT_EQ(ret_get, OK);
+    EXPECT_EQ(read_info.pait_version, write_info.pait_version);
+    EXPECT_EQ(read_info.app_version, write_info.app_version);
+    EXPECT_EQ(read_info.last_updated_time, write_info.last_updated_time);
+}
+
+/**
+ * @Test Case Number: 42
+ * @Test Case Name: STORAGE_API_PutPAITTransponderListVersionInfo_WriteAppVersionTestPositive
+ * @brief: Test STORAGE_API_PutPAITTransponderListVersionInfo write of application version
+ * @details: Verify that the Transponder List application version is correctly
+ *           written to NVRAM via STORAGE_API_PutPAITTransponderListVersionInfo.
+ * @param[in]    : Valid STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO with app_version set
+ * @return       : OK
+ **/
+TEST_F(StorageUtilComponentTest,
+    STORAGE_API_PutPAITTransponderListVersionInfo_WriteAppVersionTestPositive)
+{
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO tp_info;
+    STATUS ret;
+
+    /* Arrange */
+    memset(&tp_info, 0, sizeof(tp_info));
+    tp_info.pait_version = 0;
+    tp_info.app_version = 0x03;
+    tp_info.last_updated_time = 0;
+
+    /* NV_PUT flow: APIReadNVRAM(1 byte inuse), APIWriteNVRAM x3
+     * (inuse=0, data bytes, inuse=1+checksum) */
+    EXPECT_CALL(GetMockObject(), APIReadNVRAM(testing::_, testing::_,
+        testing::_, testing::_))
+        .Times(1)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size,
+               void *data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE)
+                {
+                    return ERROR;
+                }
+                memcpy(data, g_test_nvram_memory + offset, size);
+                return OK;
+            }));
+
+    EXPECT_CALL(GetMockObject(), APIWriteNVRAM(testing::_, testing::_,
+        testing::_, testing::_))
+        .Times(3)
+        .WillRepeatedly(testing::Invoke(
+            [](NVRAM_AREA_TYPE area, USHORT offset, USHORT size,
+               const void *data) -> STATUS {
+                if (offset + size > TEST_NVRAM_SIZE)
+                {
+                    return ERROR;
+                }
+                memcpy(g_test_nvram_memory + offset, data, size);
+                return OK;
+            }));
+
+    /* Act */
+    ret = STORAGE_API_PutPAITTransponderListVersionInfo(&tp_info);
+
+    /* Assert */
+    EXPECT_EQ(ret, OK);
+}

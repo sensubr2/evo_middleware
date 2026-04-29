@@ -497,6 +497,8 @@ static void InitPeriodicRebootInfo(_in_out_ UBYTE *buff, _in_out_ USHORT *offset
 
 static void InitChannelSegmentationInfo(_in_out_ UBYTE *buff, _in_out_ USHORT *offset);
 
+static void InitPAITTransponderListVersionInfo(_in_out_ UBYTE *buff, _in_out_ USHORT *offset);
+
 #ifdef FEATURE_HDMI_CEC_SUPPORT
 static void InitCECSettings(_in_out_ UBYTE *buff, _in_out_ USHORT *offset);
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
@@ -2827,6 +2829,10 @@ static STATUS InitDefaultValuesInBuffer( _in_ USHORT itemID, _in_ USHORT client_
        InitChannelSegmentationInfo(buff, offset);
        break;
 
+    case E_NV_PAIT_TRANSPONDER_LIST_UPDATE_VERSION_INFO:
+        InitPAITTransponderListVersionInfo(buff, offset);
+        break;
+
 #ifdef FEATURE_HDMI_CEC_SUPPORT
     case E_NV_HDMI_CEC_SETTINGS:
        InitCECSettings(buff, offset);
@@ -4421,6 +4427,15 @@ static void InitChannelSegmentationInfo(_in_out_ UBYTE *buff, _in_out_ USHORT *o
     NVRAM_COPY((buff+*offset), &(nv_channel_seg_info.profiles_count), *offset, NVRAM_BYTE);
     NVRAM_COPY((buff+*offset), &(nv_channel_seg_info.profile_version), *offset, NVRAM_SHORT);
     NVRAM_COPY((buff+*offset), &(nv_channel_seg_info.profile_ids_list), *offset, NVRAM_BYTE*EPGE_NV_MAX_CS_APPLICABLE_PROFILES);
+}
+
+static void InitPAITTransponderListVersionInfo(_in_out_ UBYTE *buff, _in_out_ USHORT *offset)
+{
+    NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO transponder_list_version_info = {0};
+
+    NVRAM_COPY((buff+*offset), &(transponder_list_version_info.pait_version), *offset, NVRAM_BYTE);
+    NVRAM_COPY((buff+*offset), &(transponder_list_version_info.app_version), *offset, NVRAM_BYTE);
+    NVRAM_COPY((buff+*offset), &(transponder_list_version_info.last_updated_time), *offset, NVRAM_LONG);
 }
 
 static void SetActiveFlagByDefaultInWifiInformation(void)

@@ -7532,3 +7532,65 @@ STATUS STORAGE_API_PutHDMICECSettings(
 }
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
 
+STATUS STORAGE_API_GetPAITTransponderListVersionInfo(_out_ STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *transponder_list_version_info)
+{
+    STATUS status = ERROR;
+    NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO nv_transponder_list_version_info = {0};
+
+    STORAGE_FUNC_ENTRY((CORE_SEVERITY_ENTRY, INS_FILE_LINE,
+        " STORAGE_API_GetPAITTransponderListVersionInfo", "Entry"));
+
+    if (transponder_list_version_info == NULL)
+    {
+        STORAGE_ERROR((CORE_SEVERITY_WARNING, INS_FILE_LINE,
+            " STORAGE_API_GetPAITTransponderListVersionInfo", "transponder_list_version_info is NULL"));
+        return ILLEGAL_PARAMETER;
+    }
+
+    status = NVRAM_GetPAITTransponderListVersionInfo(&nv_transponder_list_version_info);
+    if (OK == status)
+    {
+        transponder_list_version_info->pait_version = nv_transponder_list_version_info.pait_version;
+        transponder_list_version_info->app_version = nv_transponder_list_version_info.app_version;
+        transponder_list_version_info->last_updated_time = nv_transponder_list_version_info.last_updated_time;
+    }
+
+    STORAGE_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE,
+        " STORAGE_API_GetPAITTransponderListVersionInfo", "status[%d]", status));
+
+    STORAGE_FUNC_EXIT((CORE_SEVERITY_EXIT, INS_FILE_LINE,
+        " STORAGE_API_GetPAITTransponderListVersionInfo", "Exit"));
+
+    return status;
+}
+
+STATUS STORAGE_API_PutPAITTransponderListVersionInfo(_in_ STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *transponder_list_version_info)
+{
+    STATUS status = ERROR;
+    NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO nv_transponder_list_version_info = {0};
+
+    STORAGE_FUNC_ENTRY((CORE_SEVERITY_ENTRY, INS_FILE_LINE,
+        " STORAGE_API_PutPAITTransponderListVersionInfo", "Entry"));
+
+    if (transponder_list_version_info == NULL)
+    {
+        STORAGE_ERROR((CORE_SEVERITY_WARNING, INS_FILE_LINE,
+            " STORAGE_API_PutPAITTransponderListVersionInfo", "transponder_list_version_info is NULL"));
+        return ILLEGAL_PARAMETER;
+    }
+
+    nv_transponder_list_version_info.pait_version = transponder_list_version_info->pait_version;
+    nv_transponder_list_version_info.app_version = transponder_list_version_info->app_version;
+    nv_transponder_list_version_info.last_updated_time = transponder_list_version_info->last_updated_time;
+
+    status = NVRAM_PutPAITTransponderListVersionInfo(&nv_transponder_list_version_info);
+
+    STORAGE_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE,
+        " STORAGE_API_PutPAITTransponderListVersionInfo", "status[%d]", status));
+
+    STORAGE_FUNC_EXIT((CORE_SEVERITY_EXIT, INS_FILE_LINE,
+        " STORAGE_API_PutPAITTransponderListVersionInfo", "Exit"));
+
+    return status;
+}
+
