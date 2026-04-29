@@ -45,6 +45,7 @@ The evo_middleware repository uses:
 - **Google Test (GTest)** and **Google Mock (GMock)** frameworks for component testing
 - **reStructuredText (.rst)** format for test documentation
 - **L2 component tests** located in `evo_tools/L2Tests/`
+- **L2 mock files** located in `evo_tools/L2Mocks/` (ALL L2 mocks must be here — NOT in `evo_tools/mocks/`)
 - **Test documentation** stored in `evo_tools/L2Tests/docs/`
 - **L2 workflow** at `.github/workflows/L2.yml`
 - **Component list** at `evo_tools/L2components.md`
@@ -199,6 +200,36 @@ EXPECT_CALL(mockOS, open(_, _))
 **Rationale:**
 Mocking internal component functions defeats the purpose of L2 component integration testing. The goal is to validate real integration paths through the component's own code. Mocking same-component functions produces false positives and hides real integration bugs.
 
+#### 1.3.3 MANDATORY L2 Mock File Location Rule
+
+**This rule is CRITICAL and NON-NEGOTIABLE:**
+
+All mock files used by L2 tests must reside in `evo_tools/L2Mocks/`. The `evo_tools/mocks/` folder is **not** for L2 tests.
+
+**Rules:**
+- ✅ **ALWAYS** place new L2 mock files inside `evo_tools/L2Mocks/`
+- ✅ **ALWAYS** reference mock files from `evo_tools/L2Mocks/` in CMakeLists.txt
+- ❌ **NEVER** add new mock files to `evo_tools/mocks/` for L2 tests
+- ❌ **NEVER** reference `evo_tools/mocks/` paths in L2 test build configuration
+
+**For existing L2 tests:** If any mock reference points to `evo_tools/mocks/`, it must be corrected to use the equivalent file under `evo_tools/L2Mocks/`.
+
+**Example - WRONG:**
+```cmake
+# ❌ Wrong - referencing evo_tools/mocks/ in an L2 test
+set(MOCK_FILES
+    ${PROJECT_ROOT}/evo_tools/mocks/core_4_0/core_4_0CommonMock.cpp
+)
+```
+
+**Example - CORRECT:**
+```cmake
+# ✅ Correct - referencing evo_tools/L2Mocks/ in an L2 test
+set(MOCK_FILES
+    ${PROJECT_ROOT}/evo_tools/L2Mocks/core_4_0/core_4_0CommonMock.cpp
+)
+```
+
 ### 1.4 Build Configuration
 
 **For build configuration details, mocking strategy, and component-specific considerations, see:**
@@ -305,6 +336,7 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 - CMakeLists.txt runtime header generation (if needed)
 - .gitignore for build folders (CRITICAL: NEVER check in build folders)
 - CMakeLists.txt must NOT include component's own mock when compiling real source files
+- **CRITICAL**: All mock files referenced in L2 tests must be in `evo_tools/L2Mocks/` (NOT `evo_tools/mocks/`)
 
 ### Feedback Structure
 
@@ -339,6 +371,8 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 
 **Build System:**
 - **CRITICAL**: Build folder checked into repository (must be in .gitignore)
+- **CRITICAL**: Mock files referenced from `evo_tools/mocks/` instead of `evo_tools/L2Mocks/` — all L2 mock references must use `evo_tools/L2Mocks/`
+- **CRITICAL**: New mock files added to `evo_tools/mocks/` instead of `evo_tools/L2Mocks/`
 - Including component's own mock file in CMakeLists.txt (causes multiple definition errors)
 - Not including all component source files in src.mk
 - Wrong NVRAM initialization (using 0x00 instead of 0xFF)
@@ -370,6 +404,7 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 - Do NOT include component's own mock in CMakeLists.txt
 - Include ALL component source files in src.mk
 - Initialize NVRAM with 0xFF (not 0x00)
+- **ALWAYS use `evo_tools/L2Mocks/` for L2 mock files** — NEVER use `evo_tools/mocks/` for L2 tests
 
 **Test Best Practices:**
 - Use `TestPositive` / `TestNegative` suffixes in test names (e.g., `FunctionName_ScenarioTestPositive`, `FunctionName_ScenarioTestNegative`)

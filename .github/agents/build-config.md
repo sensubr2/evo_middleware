@@ -18,6 +18,7 @@ L2 tests require proper build configuration:
 3. **Do NOT include component's own mock** in CMakeLists.txt when compiling real source files (causes multiple definition errors)
 4. **Include all component source files** in src.mk for true L2 component-level testing
 5. **Mock only external dependencies** (Core APIs, HAL, other components) in CMakeLists.txt
+6. **ALWAYS use `evo_tools/L2Mocks/` for L2 mock files** - L2 tests must refer to mocks from `evo_tools/L2Mocks/` only. **NEVER** reference or add mocks to `evo_tools/mocks/` for L2 tests.
 
 ## Mocking Strategy for L2 Tests
 
@@ -31,11 +32,24 @@ L2 tests require proper build configuration:
 - Internal helper functions
 - Internal data structures
 
+### L2 Mock File Location (MANDATORY)
+
+- ✅ **L2 mock files MUST be placed in `evo_tools/L2Mocks/`**
+- ❌ **NEVER place L2 mock files in `evo_tools/mocks/`**
+- ❌ **NEVER reference mock files from `evo_tools/mocks/` in L2 tests**
+
+This applies to **both** existing and new L2 tests:
+- **Existing L2 tests:** Ensure all mock references point to `evo_tools/L2Mocks/`, not `evo_tools/mocks/`
+- **New L2 tests:** Add all new mock files to `evo_tools/L2Mocks/` only
+
 **Example (storage_util):**
 ```cpp
-// Mocks directory structure:
-// evo_tools/mocks/storage_util/storage_utilCommonMock.cpp
+// ✅ CORRECT - L2 mock directory structure:
+// evo_tools/L2Mocks/storage_util/storage_utilCommonMock.cpp
 // → Contains mocks for Core_4_0, HAL dependencies
+
+// ❌ WRONG - Do NOT use:
+// evo_tools/mocks/storage_util/storage_utilCommonMock.cpp
 
 // Component source files compiled:
 // src.mk includes all component files:
@@ -49,13 +63,15 @@ L2 tests require proper build configuration:
 
 **storage_util example:**
 ```cmake
-# CORRECT: Only external dependency mocks
+# CORRECT: Only external dependency mocks, sourced from evo_tools/L2Mocks/
+set(L2_MOCK_BASE ${PROJECT_ROOT}/evo_tools/L2Mocks)
 set(MOCK_FILES
-    ${MOCK_BASE}/core_4_0/core_4_0CommonMock.cpp
-    ${MOCK_BASE}/core_4_0/Client_CfgCommonMock.cpp
-    ${MOCK_BASE}/AppEngine/AppEngineClientdefMock.cpp
+    ${L2_MOCK_BASE}/core_4_0/core_4_0CommonMock.cpp
+    ${L2_MOCK_BASE}/core_4_0/Client_CfgCommonMock.cpp
+    ${L2_MOCK_BASE}/AppEngine/AppEngineClientdefMock.cpp
 )
-# Do NOT include: ${MOCK_BASE}/storage_util/storage_utilCommonMock.cpp
+# Do NOT include: ${L2_MOCK_BASE}/storage_util/storage_utilCommonMock.cpp
+# Do NOT use evo_tools/mocks/ path for L2 tests
 ```
 
 **Key Points:**
@@ -150,6 +166,8 @@ Before submitting PR, verify:
 - [ ] defines.mk has required feature flags
 - [ ] CMakeLists.txt includes only external dependency mocks
 - [ ] CMakeLists.txt does NOT include component's own mock
+- [ ] All mock files are in `evo_tools/L2Mocks/` (NOT `evo_tools/mocks/`)
+- [ ] CMakeLists.txt references mocks from `evo_tools/L2Mocks/` only
 - [ ] Build directories are NOT checked into git
 - [ ] No .gitignore files created in test directories
 - [ ] NVRAM initialized with 0xFF (if applicable)
