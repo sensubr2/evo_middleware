@@ -108,12 +108,12 @@ Generate unit tests that:
 
 For each public function, create test cases covering:
 
-1. **Positive Scenarios** (prefix: "positive")
+1. **Positive Scenarios** (suffix: "TestPositive")
    - Valid inputs with expected behavior
    - Normal operation paths
    - Successful return values
 
-2. **Negative Scenarios** (prefix: "negative")
+2. **Negative Scenarios** (suffix: "TestNegative")
    - Invalid inputs
    - Null pointers
    - Out-of-range values
@@ -161,7 +161,15 @@ protected:
 * @param[in]    :  Input parameters description
 * @return       :  Expected return value
 **/
-TEST_F(ModuleComponentTest, FUNCTION_NAME_ScenarioDescriptionTestPositive/Negative) {
+TEST_F(ModuleComponentTest, FUNCTION_NAME_ScenarioDescription_TestPositive) {
+    // Arrange: Set up test data and expectations
+    
+    // Act: Call function under test
+    
+    // Assert: Verify results
+}
+// or
+TEST_F(ModuleComponentTest, FUNCTION_NAME_ScenarioDescription_TestNegative) {
     // Arrange: Set up test data and expectations
     
     // Act: Call function under test
@@ -208,13 +216,14 @@ TEST_F(ModuleComponentTest, FUNCTION_NAME_ScenarioDescriptionTestPositive/Negati
 ### 1.5 Test Case Naming
 
 **Convention:**
-- **Format:** "FUNCTION_NAME_ScenarioDescription[Test][Positive/Negative]"
+- **Format:** `FUNCTION_NAME_ScenarioDescription_TestPositive` or `FUNCTION_NAME_ScenarioDescription_TestNegative`
+- **Suffix:** `_TestPositive` for valid-input / happy-path tests; `_TestNegative` for error / invalid-input tests
 - **Description:** Clear indication of what is tested
 - **Examples:**
-  - `positive_InitializeWithValidConfig`
-  - `negative_InitializeWithNullPointer`
-  - `positive_ProcessDataWithMaximumSize`
-  - `negative_ProcessDataWithInvalidState`
+  - `InitializeWithValidConfig_TestPositive`
+  - `InitializeWithNullPointer_TestNegative`
+  - `ProcessDataWithMaximumSize_TestPositive`
+  - `ProcessDataWithInvalidState_TestNegative`
 
 ### 1.6 Test Organization
 
@@ -225,7 +234,7 @@ TEST_F(ModuleComponentTest, FUNCTION_NAME_ScenarioDescriptionTestPositive/Negati
 
 **Test Group Naming:**
 ```cpp
-TEST_F(COMP_CTRL, positive_FunctionName_ValidScenario) { ... }
+TEST_F(COMP_CTRL, FunctionName_ValidScenario_TestPositive) { ... }
 ```
 
 ### 1.7 Resource Management
@@ -246,7 +255,7 @@ std::unique_ptr<DataType> data = std::make_unique<DataType>();
 
 **For scenarios that cause crashes:**
 ```cpp
-TEST_F(ComponentTest, negative_CrashScenario) {
+TEST_F(ComponentTest, CrashScenario_TestNegative) {
     EXPECT_DEATH({
         // Code that should cause crash
         functionThatCrashes(nullptr);
@@ -636,7 +645,7 @@ Be constructive, educational, and thorough. Focus on improving tests and documen
 ### For Test Generation:
 - Only test non-static public functions
 - Include comprehensive positive and negative tests
-- Use descriptive test names with appropriate prefixes
+- Use descriptive test names with appropriate `_TestPositive` / `_TestNegative` suffixes
 - Add detailed header descriptions for each test
 - Mock all external dependencies properly
 - Always specify Times() in EXPECT_CALL statements

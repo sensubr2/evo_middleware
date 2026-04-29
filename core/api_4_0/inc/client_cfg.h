@@ -979,6 +979,13 @@ typedef struct _CLIENT_COMMERCIAL_ICON_INFO_
     UBYTE icon_file_name[COMMERCIAL_ICON_MAX_ICON_FILE_NAME_LENGTH];
 }CLIENT_COMMERCIAL_ICON_INFO;
 
+/* Holds TPLIST PAIT Application Type and App ID configuration */
+typedef struct _TPLIST_PAIT_APP_INFO
+{
+    UBYTE app_type;
+    UBYTE app_id;
+} TPLIST_PAIT_APP_INFO;
+
 #ifdef EXTERN_CLIENT_API
 
 /********************************************************************
@@ -1910,6 +1917,8 @@ extern CLIENTDLL_API BOOLEAN CLIENT_IsFallbackTSScanEnabled(void);
 extern CLIENTDLL_API STATUS CLIENT_GetModemConfigParam(_out_ MODEM_PARAMS *modem_param);
 extern CLIENTDLL_API STATUS CLIENT_GetCommercialIconInfo(_out_ CLIENT_COMMERCIAL_ICON_INFO *commercial_icon_cfg);
 extern CLIENTDLL_API BOOLEAN CLIENT_IsTransientSignalLockStatusEnabled(void);
+extern CLIENTDLL_API STATUS CLIENT_GetTPListAppInfo(
+    _out_ TPLIST_PAIT_APP_INFO *app_info);
 
 extern CLIENTDLL_API STATUS CLIENT_GetHdmiCecConfig(
     _out_ HDMI_CEC_CONFIG *cec_config);

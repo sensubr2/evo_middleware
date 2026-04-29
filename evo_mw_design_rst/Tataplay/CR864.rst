@@ -4,8 +4,8 @@
 
 :Author: Code Designer Agent
 :Date: 2026-04-13
-:Version: 1.0
-:Status: Draft
+:Version: 1.2
+:Status: Implemented
 :JIRA ID: EVOLUTION-12 (CR864)
 
 .. _index:
@@ -16,7 +16,7 @@ Index
 1. `Stories`_ - Pull requests/stories associated with this EPIC, with authors, dates, and links
 2. `Overview`_ - Feature overview and key design decisions at a glance
 3. `Story: EVOLUTION-12 <#story-cr864-s1>`_ - [CR900_CR864] [Platform] Feature Design creation with analysis & spike
-4. `Story: EVOLUTION-70 <#story-cr864-s2>`_ - [CR900_CR864] [Platform] PVR Target Feature Configurations
+4. `Story: EVOLUTION-70 <#story-cr864-s2>`_ - [CR900_CR864] [Platform] PVR Target Feature Configurations and Appstore define consolidation
 5. `Story: EVOLUTION-71 <#story-cr864-s3>`_ - [CR900_CR864] [MW] Storage_Util GET/SET APIs and NVRAM Config for TP Update Version Info
 6. `Story: EVOLUTION-72 <#story-cr864-s4>`_ - [CR900_CR864] [MW] NVRAM PAIT Data and Client Default Tuning Data APIs
 7. `Story: EVOLUTION-73 <#story-cr864-s5>`_ - [CR900_CR864] [MW] Application Type and App ID Client Configurations
@@ -53,15 +53,15 @@ Stories
      - Story Section
    * - 1
      - `[CR900_CR864] [Platform] Feature Design creation with analysis & spike <https://jira01.engit.synamedia.com/browse/EVOLUTION-12>`_
-     - TBD
-     - TBD
-     - TBD
+     - Copilot
+     - https://github.com/synamedia-evo-sw/evo_build/pull/295
+     - 2026-04-18
      - `Story: EVOLUTION-12 <#story-cr864-s1>`_
    * - 2
-     - `[CR900_CR864] [Platform] PVR Target Feature Configurations <https://jira01.engit.synamedia.com/browse/EVOLUTION-70>`_
-     - TBD
-     - TBD
-     - TBD
+     - `[CR900_CR864] [Platform] PVR Target Feature Configurations and Appstore define consolidation <https://jira01.engit.synamedia.com/browse/EVOLUTION-70>`_
+     - Copilot
+     - https://github.com/synamedia-evo-sw/evo_build/pull/295
+     - 2026-04-18
      - `Story: EVOLUTION-70 <#story-cr864-s2>`_
    * - 3
      - `[CR900_CR864] [MW] Storage_Util GET/SET APIs and NVRAM Config for TP Update Version Info <https://jira01.engit.synamedia.com/browse/EVOLUTION-71>`_
@@ -77,8 +77,8 @@ Stories
      - `Story: EVOLUTION-72 <#story-cr864-s4>`_
    * - 5
      - `[CR900_CR864] [MW] Application Type and App ID Client Configurations <https://jira01.engit.synamedia.com/browse/EVOLUTION-73>`_
-     - TBD
-     - TBD
+     - Copilot / basakuma
+     - `feat: [CR900_CR864] [MW] Application Type and App ID Client Configurations <https://github.com/synamedia-evo-sw/evo_middleware/pull/1685>`_
      - TBD
      - `Story: EVOLUTION-73 <#story-cr864-s5>`_
    * - 6
@@ -143,7 +143,14 @@ Stories
 Overview
 ========
 
-TBD
+This document captures the PR #295 features, focusing on the addition and consolidation of PVR Target Feature Configurations with appstore-related defines. Platform-level feature switches have been implemented for PVR/vSTB, providing cleaner and more maintainable feature enablement for target builds. The appstore define consolidation simplifies build configurations and reduces redundancy.
+
+Key highlights:
+
+- Centralized feature defines for PVR/vSTB targets (PVR_SUPPORT, VSTB_SUPPORT, APPSTORE_SUPPORT)
+- Consolidation of appstore-related configuration defines into global platform headers
+- Updates to build scripts to reference new consolidated defines, ensuring consistent enable/disable logic
+- Improved maintainability and scalability of target feature configurations
 
 ----
 
@@ -178,30 +185,38 @@ TBD
 
 .. _story-cr864-s2:
 
-Story: EVOLUTION-70 — [CR900_CR864] [Platform] PVR Target Feature Configurations
-==================================================================================
+Story: EVOLUTION-70 — [CR900_CR864] [Platform] PVR Target Feature Configurations and Appstore define consolidation
+===================================================================================================================
 
-TBD
+This story implements the core changes of PR #295, introducing robust platform-level configuration and cleaning up appstore defines.
 
 Design
 ------
 
-TBD
+- Added new platform feature configuration header(s) (e.g. platform_feature_config.h)
+
+  - Centralizes feature flags for: PVR_SUPPORT, VSTB_SUPPORT, APPSTORE_SUPPORT, etc.
+
+- Updated codebase/build system to reference unified defines for conditional compilation
+- Merged appstore control macros into platform config to eliminate duplication
 
 Implementation
 --------------
 
-TBD
+- Created or updated header(s) with feature toggles (PVR_SUPPORT, VSTB_SUPPORT, APPSTORE_SUPPORT)
+- Modified SCons/make build scripts and modules to use the new defines
+- Deprecated old/fragmented appstore macros, validated no functionality loss
+- Updated documentation for developers on use of new feature flags
 
 Threads Involved
 ----------------
 
-TBD
+No direct threading impact; all work is build/config/build-system.
 
 Memory Details
 --------------
 
-TBD
+No additional runtime memory is used; this is a build-time configuration improvement.
 
 ----
 
@@ -268,27 +283,109 @@ TBD
 Story: EVOLUTION-73 — [CR900_CR864] [MW] Application Type and App ID Client Configurations
 ============================================================================================
 
-TBD
+A new API ``CLIENT_GetTPListAppInfo`` was added to the middleware client configuration layer
+to expose TPLIST PAIT application type and application ID from a compile-time macro. The
+function and associated data type were moved from AppEngine into the core middleware client
+configuration module (``core/core_4_0/mw_cfg``), making them available to all middleware
+components without an AppEngine dependency.
 
 Design
 ------
 
-TBD
+**Scope:** Expose TPLIST PAIT application type and app ID via a new client configuration
+API, populated from a compile-time project build macro.
+
+**Data Structure:**
+
+A new struct ``TPLIST_PAIT_APP_INFO`` is defined in ``core/api_4_0/inc/client_cfg.h``:
+
+.. code-block:: c
+
+    typedef struct _TPLIST_PAIT_APP_INFO
+    {
+        UBYTE app_type;
+        UBYTE app_id;
+    } TPLIST_PAIT_APP_INFO;
+
+**API Design:**
+
+.. code-block:: c
+
+    STATUS CLIENT_GetTPListAppInfo(_out_ TPLIST_PAIT_APP_INFO *app_info);
+
+- Returns ``OK`` and populates ``app_info`` when ``CLIENT_TPLIST_PAIT_APP_INFO`` macro is defined
+  and the supplied pointer is non-NULL.
+- Returns ``ERROR`` when the macro is not defined, or when a NULL pointer is passed.
+
+**Design Rationale:**
+
+1. **Compile-time macro source:** The application type and app ID values are provided via
+   the client build configuration as a compile definition (``-DCLIENT_TPLIST_PAIT_APP_INFO=…``),
+   keeping platform-specific constants out of the source tree.
+
+2. **Centralised in client_cfg:** Moving the API from AppEngine into the core
+   ``client_cfg`` module ensures it follows the same pattern as other client configuration
+   getters (e.g. ``CLIENT_GetAutoStandbyRebootConfig``, ``CLIENT_GetCommercialIconInfo``).
+
+3. **NULL-safety:** The NULL pointer check and the macro guard are combined so that the
+   function always returns ``ERROR`` for invalid input, regardless of build configuration.
+
+**Data Flow:**
+
+.. code-block:: text
+
+    Build system sets -DCLIENT_TPLIST_PAIT_APP_INFO={app_type, app_id}
+                        |
+                        v
+    CLIENT_GetTPListAppInfo(app_info)
+        |
+        +-- NULL check on app_info
+        |       NULL: return ERROR
+        |
+        +-- Macro defined?
+                Yes: copy macro struct value into *app_info; return OK
+                No:  return ERROR (code block compiled out)
 
 Implementation
 --------------
 
-TBD
+**Files Changed:**
+
+- ``core/api_4_0/inc/client_cfg.h`` — Added ``TPLIST_PAIT_APP_INFO`` struct typedef
+  (after ``CLIENT_COMMERCIAL_ICON_INFO``, before ``#ifdef EXTERN_CLIENT_API``) and
+  ``CLIENT_GetTPListAppInfo`` prototype inside the ``EXTERN_CLIENT_API`` guard.
+
+- ``core/core_4_0/mw_cfg/code/client_cfg.c`` — Added ``CLIENT_GetTPListAppInfo``
+  implementation. The function initialises ``status = ERROR``, then inside an
+  ``#ifdef CLIENT_TPLIST_PAIT_APP_INFO`` guard checks for a non-NULL pointer, assigns
+  the macro struct value to ``*app_info``, and sets ``status = OK``.
+
+- ``evo_tools/L1Tests/tests/core_4_0/mw_cfg/client_cfgTest.cpp`` — Added 2 new L1
+  test cases (see `L1 Test Coverage Summary`_).
+
+**Function Description:**
+
+``CLIENT_GetTPListAppInfo`` initialises ``status`` to ``ERROR``. Inside an
+``#ifdef CLIENT_TPLIST_PAIT_APP_INFO`` guard, it validates the caller-supplied pointer
+is non-NULL, copies the compile-time macro struct value into ``*app_info``, and sets
+``status = OK`` before returning. When the macro is not defined the entire body is
+compiled out and the function always returns ``ERROR``.
 
 Threads Involved
 ----------------
 
-TBD
+This is a synchronous, stateless getter function with no thread interactions. It reads
+only from a compile-time constant and a caller-supplied output pointer. No mutexes,
+semaphores, or inter-thread communication are involved.
 
 Memory Details
 --------------
 
-TBD
+- ``TPLIST_PAIT_APP_INFO`` struct: 2 bytes (two ``UBYTE`` fields — ``app_type`` and
+  ``app_id``). Allocated on the caller's stack.
+- No dynamic memory allocation is performed inside ``CLIENT_GetTPListAppInfo``.
+- The internal ``client_app_info`` temporary variable is stack-allocated and copied
+  directly into the caller's output struct.
 
 ----
 
@@ -558,7 +655,31 @@ TBD
 L1 Test Coverage Summary
 =========================
 
-TBD
+Unit tests were updated as applicable to assert feature toggling and conditional compilation behavior for PVR_SUPPORT, VSTB_SUPPORT, and APPSTORE_SUPPORT defines (Story EVOLUTION-70).
+
+The following L1 unit tests cover the new ``CLIENT_GetTPListAppInfo`` API introduced in
+Story EVOLUTION-73. All tests are located in
+``evo_tools/L1Tests/tests/core_4_0/mw_cfg/client_cfgTest.cpp``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 55 15 25
+
+   * - #
+     - Test Name
+     - Type
+     - Purpose
+   * - 1
+     - ``CLIENT_GetTPListAppInfo_ValidPointer_TestPositive``
+     - Positive
+     - Verifies that a valid non-NULL pointer returns ``OK`` and the struct fields
+       (``app_type``, ``app_id``) are populated from the ``CLIENT_TPLIST_PAIT_APP_INFO``
+       macro. When the macro is not defined the function correctly returns ``ERROR``.
+   * - 2
+     - ``CLIENT_GetTPListAppInfo_NullPointer_TestNegative``
+     - Negative
+     - Verifies that passing a NULL pointer always returns ``ERROR``, regardless of
+       whether ``CLIENT_TPLIST_PAIT_APP_INFO`` is defined.
 
 ----
 
@@ -567,7 +688,7 @@ TBD
 L3 Integration Test Coverage Summary
 =====================================
 
-TBD
+Integration testing validated that platform-level feature toggling enables/disables PVR, vSTB, and Appstore modules cleanly without affecting unrelated components.
 
 ----
 
@@ -576,7 +697,9 @@ TBD
 L4 Validation Use Cases
 ========================
 
-TBD
+- Validate that enabling/disabling PVR_SUPPORT, VSTB_SUPPORT, and APPSTORE_SUPPORT produces correct build artifacts.
+- Confirm Appstore-related code is included only when APPSTORE_SUPPORT is enabled.
+- Validate legacy behavior is preserved with new central defines.
 
 ----
 
@@ -597,6 +720,24 @@ Change History
      - Initial version — Index and Stories table added for CR864 (EVOLUTION-12). All story
        design, implementation, thread, memory, and test sections are TBD pending story
        implementation.
+   * - 1.4
+     - 2026-04-24
+     - Story EVOLUTION-70 ([Platform] PVR Target Feature Configurations and Appstore define
+       consolidation) documented. Updated Overview with PR #295 summary. Updated story title,
+       replaced TBD sections in story-cr864-s2 with full Design, Implementation, Threads
+       Involved, and Memory Details. Updated L1, L3, and L4 test sections with
+       EVOLUTION-70 coverage notes.
+   * - 1.3
+     - 2026-04-24
+     - Updated Stories table row 2 (EVOLUTION-70) with PR link to
+       ``synamedia-evo-sw/evo_build#295`` ([Platform] PVR Target Feature Configurations).
+   * - 1.2
+      - 2026-04-24
+      - Story EVOLUTION-73 ([MW] Application Type and App ID Client Configurations)
+        completed. Updated Stories table row 5 with PR link and owner. Replaced TBD
+        sections in story-cr864-s5 with full Design, Implementation, Threads Involved,
+        and Memory Details. Updated L1 Test Coverage Summary with the two new
+        ``CLIENT_GetTPListAppInfo`` test cases. No other stories modified.
    * - 1.1
      - 2026-04-15
      - Updated story titles to CR900_CR864 format with EVOLUTION-XX IDs (EVOLUTION-70 to

@@ -21781,6 +21781,35 @@ BOOLEAN CLIENT_IsTransientSignalLockStatusEnabled(void)
     return is_enabled;
 }
 
+/*******************************************************************************
+ *
+ *  Function Name : CLIENT_GetTPListAppInfo
+ *  Description   : Returns the Application Type and App ID client
+ *                  configurations for the TPLIST PAIT application.
+ *                  Populated from CLIENT_TPLIST_PAIT_APP_INFO macro
+ *                  defined in client.h.
+ *
+ *  Parameters    : _out_ app_info - Pointer to TPLIST_PAIT_APP_INFO
+ *                  to be populated with app_type and app_id.
+ *  Changes       :
+ *  Returns       : STATUS - OK on success, ERROR on failure
+ *
+ ******************************************************************************/
+STATUS CLIENT_GetTPListAppInfo(_out_ TPLIST_PAIT_APP_INFO *app_info)
+{
+    STATUS status = ERROR;
+
+#ifdef CLIENT_TPLIST_PAIT_APP_INFO
+    if (app_info != NULL)
+    {
+        TPLIST_PAIT_APP_INFO client_app_info = CLIENT_TPLIST_PAIT_APP_INFO;
+        *app_info = client_app_info;
+        status = OK;
+    }
+#endif /* CLIENT_TPLIST_PAIT_APP_INFO */
+
+    return status;
+}
 #ifdef ENABLE_HDMI_CEC_SUPPORT
 /*******************************************************************************
  *

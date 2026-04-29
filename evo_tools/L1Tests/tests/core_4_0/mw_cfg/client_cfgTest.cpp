@@ -37,6 +37,7 @@
 #include "compctrlMock.h"
 #include "apisvmMock.h"
 #include "client_cfgMock.h"
+#include "client.h"
 
 using ::testing::_;
 using ::testing::Return;
@@ -58,6 +59,16 @@ typedef struct AUTO_STANDBY_REBOOT_CONFIG_
 
 /* Declare function being tested - must use extern "C" for C functions called from C++ */
 extern "C" STATUS Client_AutoStandRebootConfig(AUTO_STANDBY_REBOOT_CONFIG *standbyConfigInfo);
+
+/* Define TPLIST_PAIT_APP_INFO structure to avoid header dependency issues */
+typedef struct _TPLIST_PAIT_APP_INFO
+{
+    UBYTE app_type;
+    UBYTE app_id;
+} TPLIST_PAIT_APP_INFO;
+
+/* Declare function being tested - must use extern "C" for C functions called from C++ */
+extern "C" STATUS CLIENT_GetTPListAppInfo(TPLIST_PAIT_APP_INFO *app_info);
 
 namespace {
 
@@ -153,7 +164,7 @@ class Core_4_0_mw_cfg_client_cfgTest : public EvoBaseFixture<Client_cfgMocks>
  */
 
 /**
- * Test case: positive_CLIENT_IsTransientSignalLockStatusEnabled_FirstCallSuccessTrue
+ * Test case: CLIENT_IsTransientSignalLockStatusEnabled_FirstCallSuccessTrue_TestPositive
  * 
  * PURPOSE:
  * ========
@@ -179,7 +190,7 @@ class Core_4_0_mw_cfg_client_cfgTest : public EvoBaseFixture<Client_cfgMocks>
  * - Second call uses cached data (no additional system calls)
  * - Any unexpected additional calls will cause test failure
  */
-TEST_F(Core_4_0_mw_cfg_client_cfgTest, positive_CLIENT_IsTransientSignalLockStatusEnabled_FirstCallSuccessTrue)
+TEST_F(Core_4_0_mw_cfg_client_cfgTest, CLIENT_IsTransientSignalLockStatusEnabled_FirstCallSuccessTrue_TestPositive)
 {
     // ====================
     // TEST DATA SETUP
@@ -252,7 +263,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest, positive_CLIENT_IsTransientSignalLockStat
 }
 
 /**************************************************************************************************
-* Test Name: positive_Client_AutoStandRebootConfig_AllFieldsRead
+* Test Name: Client_AutoStandRebootConfig_AllFieldsRead_TestPositive
 *
 * Purpose: Verify that Client_AutoStandRebootConfig successfully reads all configuration fields
 *          including the new optional fields MINIMUM_STB_RUN_TIME_CE and REBOOT_CONFIRMATION_TIMEOUT.
@@ -267,7 +278,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest, positive_CLIENT_IsTransientSignalLockStat
 * - All five configuration fields are populated correctly
 * - New optional fields (min_stb_run_time_CE and reboot_confirmation_timeout) are set
 **************************************************************************************************/
-TEST_F(Core_4_0_mw_cfg_client_cfgTest, positive_Client_AutoStandRebootConfig_AllFieldsRead)
+TEST_F(Core_4_0_mw_cfg_client_cfgTest, Client_AutoStandRebootConfig_AllFieldsRead_TestPositive)
 {
     /* ====================
     * SETUP
@@ -349,7 +360,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest, positive_Client_AutoStandRebootConfig_All
 }
 
 /**************************************************************************************************
-* Test Name: positive_Client_AutoStandRebootConfig_OptionalFieldsMissing
+* Test Name: Client_AutoStandRebootConfig_OptionalFieldsMissing_TestPositive
 *
 * Purpose: Verify that Client_AutoStandRebootConfig handles missing optional fields gracefully.
 *          Since the optional fields are read without checking return value, they will remain 
@@ -365,7 +376,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest, positive_Client_AutoStandRebootConfig_All
 * - Mandatory fields are populated from config
 * - Optional fields remain at initialized value 0
 **************************************************************************************************/
-TEST_F(Core_4_0_mw_cfg_client_cfgTest, positive_Client_AutoStandRebootConfig_OptionalFieldsMissing)
+TEST_F(Core_4_0_mw_cfg_client_cfgTest, Client_AutoStandRebootConfig_OptionalFieldsMissing_TestPositive)
 {
     /* ====================
     * SETUP
@@ -441,7 +452,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest, positive_Client_AutoStandRebootConfig_Opt
 }
 
 /**************************************************************************************************
-* Test Name: negative_Client_AutoStandRebootConfig_NullPointer
+* Test Name: Client_AutoStandRebootConfig_NullPointer_TestNegative
 *
 * Purpose: Verify that Client_AutoStandRebootConfig handles NULL pointer gracefully
 *
@@ -449,13 +460,87 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest, positive_Client_AutoStandRebootConfig_Opt
 * 1. Execute: Call Client_AutoStandRebootConfig with NULL pointer
 * 2. Verify: Function returns ERROR
 **************************************************************************************************/
-TEST_F(Core_4_0_mw_cfg_client_cfgTest, negative_Client_AutoStandRebootConfig_NullPointer)
+TEST_F(Core_4_0_mw_cfg_client_cfgTest, Client_AutoStandRebootConfig_NullPointer_TestNegative)
 {
     /* ====================
     * EXECUTE & VERIFY
     * ==================== */
     
     STATUS result = Client_AutoStandRebootConfig(NULL);
+    EXPECT_EQ(ERROR, result);
+}
+
+/**************************************************************************************************
+* Test Name: CLIENT_GetTPListAppInfo_ValidPointer_TestPositive
+*
+* Purpose: Verify that CLIENT_GetTPListAppInfo behaves correctly with a valid non-NULL pointer.
+*
+*          Behaviour depends on whether CLIENT_TPLIST_PAIT_APP_INFO is defined in client.h:
+*          - Defined   : function returns OK and populates app_type/app_id from the macro values.
+*          - Not defined: function returns ERROR (the guarded code block is compiled out).
+*
+* Test Strategy:
+* 1. Setup: Initialize a TPLIST_PAIT_APP_INFO struct to zero
+* 2. Execute: Call CLIENT_GetTPListAppInfo with valid pointer
+* 3. Verify: Check result and struct fields according to macro availability
+*
+* Verification (macro defined):
+* - Function returns OK
+* - app_type and app_id match the values from CLIENT_TPLIST_PAIT_APP_INFO
+*
+* Verification (macro not defined):
+* - Function returns ERROR
+**************************************************************************************************/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest, CLIENT_GetTPListAppInfo_ValidPointer_TestPositive)
+{
+    /* ====================
+    * SETUP
+    * ==================== */
+    TPLIST_PAIT_APP_INFO app_info = {0};
+
+    /* ====================
+    * EXECUTE
+    * ==================== */
+    STATUS result = CLIENT_GetTPListAppInfo(&app_info);
+
+    /* ====================
+    * VERIFY
+    * ==================== */
+#ifdef CLIENT_TPLIST_PAIT_APP_INFO
+    /* Macro is defined in client.h: function must return OK and populate the struct
+     * with values taken directly from the macro to stay project-agnostic. */
+    TPLIST_PAIT_APP_INFO expected = CLIENT_TPLIST_PAIT_APP_INFO;
+    EXPECT_EQ(OK, result);
+    EXPECT_EQ(expected.app_type, app_info.app_type);
+    EXPECT_EQ(expected.app_id,   app_info.app_id);
+#else
+    /* Macro is not defined: the implementation's #ifdef block is compiled out,
+     * so the function always returns ERROR regardless of the pointer value. */
+    EXPECT_EQ(ERROR, result);
+#endif
+}
+
+/**************************************************************************************************
+* Test Name: CLIENT_GetTPListAppInfo_NullPointer_TestNegative
+*
+* Purpose: Verify that CLIENT_GetTPListAppInfo returns ERROR when a NULL pointer is provided.
+*
+*          The NULL-pointer check lives inside the #ifdef CLIENT_TPLIST_PAIT_APP_INFO block,
+*          so the function returns ERROR for NULL in all cases (macro defined or not).
+*
+* Test Strategy:
+* 1. Execute: Call CLIENT_GetTPListAppInfo with NULL pointer
+* 2. Verify: Function returns ERROR
+*
+* Verification:
+* - Function returns ERROR when app_info pointer is NULL
+**************************************************************************************************/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest, CLIENT_GetTPListAppInfo_NullPointer_TestNegative)
+{
+    /* ====================
+    * EXECUTE & VERIFY
+    * ==================== */
+    STATUS result = CLIENT_GetTPListAppInfo(NULL);
     EXPECT_EQ(ERROR, result);
 }
 
