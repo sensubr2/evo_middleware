@@ -2677,6 +2677,7 @@ static STATUS UpdateGridEventInfoWithPF(_in_ LOCATOR serv_locator,
     UBYTE curr_evt_index = 0;
     UBYTE pf_ins_count = 0;
     UBYTE n_conflict_events = 0;
+    UBYTE latest_evt_index = 0;
     EVENT_GRID evt_grid = {EVENT_GRID_TYPE_DVB_NORMAL,{0}};
     SCHEDULE_EVENT sch_event[PRESENT_FOLLOWING + 1] = {{{0}}}; /* +1 is required because getEitPfEventFromCore
                                                            will try to fill start time for third index*/
@@ -2750,8 +2751,12 @@ static STATUS UpdateGridEventInfoWithPF(_in_ LOCATOR serv_locator,
         {
             InsertPFEventsIntoGridResposne(grid_resp_serv, curr_evt_index, pf_ins_count, grid_resp->no_of_events);
         }
+        if ((pf_ins_count != 0) || (merge_count != 0) || (curr_evt_index != 0))
+        {
+            latest_evt_index = curr_evt_index +pf_ins_count + merge_count-1;
+        }
             /* Check if any conflicting events for same time introduced due to PF insertion or overwrite */
-            n_conflict_events = RemoveConflictingEventsFromGridResponse(grid_resp_serv,(curr_evt_index +pf_ins_count + merge_count-1));/*array index pointing to the latest inserted or merge PF event*/
+            n_conflict_events = RemoveConflictingEventsFromGridResponse(grid_resp_serv, latest_evt_index);/*array index pointing to the latest inserted or merge PF event*/
         }
         /* Update number of events after PF merging / insertion and removal of conflicts */
         grid_resp_serv->no_of_events += pf_ins_count + merge_count - n_conflict_events;
