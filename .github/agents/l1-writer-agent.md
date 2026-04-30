@@ -180,14 +180,40 @@ TEST_F(ModuleComponentTest, FUNCTION_NAME_ScenarioDescription_TestNegative) {
 
 ### 1.4 Mocking and Stubbing
 
+**Mock Architecture Pattern:**
+
+- Mock at the dependency boundary, not at the API layer being tested
+- Compile the actual source file under test; mock only its external dependencies
+- `SOURCE_FILES` in `CMakeLists.txt` should contain **only** the source file under test
+- Example: For `module_api.c`, mock its dependency functions, NOT the `module_api_*` functions themselves
+
+**Self-Contained Mock Header Pattern (Critical):**
+
+- L1 tests **MUST** use self-contained mock headers located in the test's `mocks/` directory (e.g., `moduleMock.h`)
+- **DO NOT** use shared `commonMock.cpp` or `commonMock.h` files
+- Each test suite has its own isolated mock header and implementation
+
+**SafeC Function Mocking:**
+
+- SafeC functions (`memcpy_s`, `memset_s`, `strcpy_s`, etc.) **MUST** be mocked via `MOCK_METHOD`
+- Add C wrapper functions using the `GetInstance<>()` pattern
+- **DO NOT** create stub implementations in `.c` files
+
+**Mock File Naming & Placement:**
+
+- Name mock files after the source file under test: `<source>Mock.h` and `<source>Mock.cpp`
+- Always place mock files in the `mocks/` directory within the test directory
+
 **Mock Setup Best Practices:**
 
-1. **Always Use Times():**
+1. **Always Use Exact Times():**
    ```cpp
    EXPECT_CALL(mockObj, functionName(params))
        .Times(1)
        .WillOnce(Return(value));
    ```
+   - **Never use `AtLeast()`** — determine and specify the exact call count
+   - If a function is called exactly twice, use `.Times(2)`, not `.Times(AtLeast(2))`
 
 2. **Multi-line Formatting for Long EXPECT_CALL:**
    ```cpp
@@ -212,6 +238,18 @@ TEST_F(ModuleComponentTest, FUNCTION_NAME_ScenarioDescription_TestNegative) {
    - Mock functions from other modules
    - Mock external library calls
    - Even mock external dependencies of static functions
+
+6. **All Stub Functions Must Be MOCK_METHOD Delegates:**
+   - Every platform/stub function in a mock `.cpp` must delegate to the mock class via `GetInstance<>()`, not be a bare stub implementation
+   - This allows tests to observe or control them via `EXPECT_CALL`
+
+7. **Keep Global Variables in Mock `.cpp`:**
+   - Any global variables required by the source under test must live in the mock `.cpp` file
+   - **Do not** create separate `.c` stub files (e.g., `_globals.c`) for global variables
+
+8. **`extern "C"` Declarations Belong in Mock Header:**
+   - All `extern "C"` forward declarations and JNI/platform function declarations must be placed in the mock header (`<source>Mock.h`), not in the test file
+   - The test file should remain free of `extern "C"` blocks
 
 ### 1.5 Test Case Naming
 
@@ -285,6 +323,26 @@ Each test must have a comment block with:
 **/
 ```
 
+
+### 1.10 CMakeLists.txt Configuration
+
+When writing `CMakeLists.txt` for an L1 test:
+
+- `SOURCE_FILES` — list **only** the `.c` source file under test (no mock files)
+- `MOCK_FILES` — list stub `.c` files for external dependencies (do **not** include `commonMock.cpp`)
+- Keep mock compilation separate from the source under test to maintain clear dependency boundaries
+- Test-mode compile defines must follow the `<COMPONENT>_L1_TEST` naming pattern (e.g., `-DSHIM_HDMI_L1_TEST`); do not use generic names like `<COMPONENT>_TEST_MODE`
+
+### 1.11 Mock Header Hygiene
+
+- **No reserved macro names:** Guard macros in mock headers must not use double-underscore prefix or suffix (C++ reserved namespace). Use descriptive names instead (e.g., `COMPONENT_FEATURE_FOR_L1` instead of `__FEATURE_FOR_L1__`).
+- **`extern "C"` in mock header:** All `extern "C"` forward declarations must live in the mock header, keeping test files free of platform-specific linkage boilerplate.
+
+### 1.12 Test Quality and Consolidation
+
+- **Avoid redundant tests:** Do not add test cases without clear value. Each test should validate a distinct scenario or behaviour.
+- **Consolidate similar tests:** When multiple functions follow the same mapping or logic (e.g., symmetric API pairs), validate them in a single well-named test rather than duplicating identical structure.
+- **Quality over quantity:** Prefer fewer, well-targeted tests over many overlapping tests with marginal differences.
 
 ## 2. Documentation Generation
 
@@ -564,9 +622,12 @@ Be constructive, educational, and thorough. Focus on improving tests and documen
 
 ### Common Issues
 - Missing tests for public functions, negative scenarios, boundaries
-- Missing Times() in EXPECT_CALL, incorrect mock sequences
+- Missing Times() in EXPECT_CALL, using AtLeast() instead of exact counts, incorrect mock sequences
 - Test count mismatches, RST syntax errors, missing component sections
+- RST list-table indentation inconsistencies (all `- <value>` cells must be uniformly indented)
 - Lines over 80 chars, manual memory management, testing static/native functions
+- Reserved double-underscore macro names in mock headers
+- `extern "C"` blocks or forward declarations in test files instead of mock headers
 
 ## 4. Process Flow Summary
 
@@ -616,6 +677,7 @@ Be constructive, educational, and thorough. Focus on improving tests and documen
 - [ ] Grand total at document end updated
 - [ ] RST syntax is correct
 - [ ] All changes preserve existing formatting
+- [ ] Indentation of `- <value>` cells is consistent across all list-table rows
 
 ### Type 2 Documentation (Component Docs) Checklist
 - [ ] Detailed documentation file created/updated
@@ -634,23 +696,36 @@ Be constructive, educational, and thorough. Focus on improving tests and documen
 - [ ] Both positive and negative tests included
 - [ ] Boundary conditions covered
 - [ ] Edge cases handled
-- [ ] Proper test naming conventions
+- [ ] Proper test naming conventions (`_TestPositive` / `_TestNegative` suffix)
 - [ ] Comprehensive header descriptions
 - [ ] External dependencies mocked
 - [ ] std::unique_ptr used for resources
-- [ ] Times() specified in all EXPECT_CALL
+- [ ] Exact Times() count specified in all EXPECT_CALL (no AtLeast())
+- [ ] All stub functions in mock .cpp are MOCK_METHOD delegates
+- [ ] Global variables kept in mock .cpp (no separate globals files)
+- [ ] extern "C" declarations in mock header, not test file
+- [ ] No double-underscore reserved macro names in mock headers
+- [ ] Tests consolidated where applicable (no redundant cases)
 
 ## 6. Key Points to Remember
 
 ### For Test Generation:
 - Only test non-static public functions
 - Include comprehensive positive and negative tests
-- Use descriptive test names with appropriate `_TestPositive` / `_TestNegative` suffixes
+- Use descriptive test names with `_TestPositive` / `_TestNegative` suffix at the end
 - Add detailed header descriptions for each test
-- Mock all external dependencies properly
-- Always specify Times() in EXPECT_CALL statements
+- Mock all external dependencies at the **dependency boundary**, not at the API layer being tested
+- Use self-contained mock headers (`<source>Mock.h`) in the `mocks/` directory; never use shared `commonMock` files
+- Mock SafeC functions (`memcpy_s`, `memset_s`, etc.) via `MOCK_METHOD` with `GetInstance<>()` C wrappers
+- Always specify exact `Times(N)` in EXPECT_CALL — **never use `AtLeast()`**
+- All stub functions in mock `.cpp` must be MOCK_METHOD delegates via `GetInstance<>()`; no bare stubs
+- Keep global variables in mock `.cpp`; do not create separate stub/globals `.c` files
+- Place all `extern "C"` forward declarations in the mock header, not in the test file
+- Guard macros in mock headers must not use double-underscore names (reserved by C++)
+- Use test-mode defines following `<COMPONENT>_L1_TEST` naming pattern
 - Use std::unique_ptr for resource management
 - Maintain proper mock call sequence
+- Avoid redundant tests; consolidate similar tests where possible
 
 ### For Type 1 Documentation (Central Summary):
 - **ALWAYS** view `L1_testcases_summary.rst` before making changes
