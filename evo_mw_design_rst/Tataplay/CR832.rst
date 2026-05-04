@@ -3,8 +3,8 @@ HDMI CEC Feature Integration for EVO Middleware (EVOLUTION-6-CEC)
 =====================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-04-09
-:Version: 1.0
+:Date: 2026-04-29
+:Version: 1.5
 :Status: In Progress
 :JIRA ID: EVOLUTION-6-CEC
 
@@ -73,20 +73,28 @@ Stories
    * - 4
      - EVOLUTION-6-CEC-S4
      - Copilot / TBD
-     - TBD
-     - TBD
+     - `evo_build PR #311 <https://github.com/synamedia-evo-sw/evo_build/pull/311>`_
+
+       `PR #1681 (MW Integration) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1681>`_
+
+       `PR #1644 (CEC SHIM) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1644>`_
+     - 2026-04-28
      - `Story 4 — Box Bring-Up and Build Validation with CEC Configuration and Enable on Main <#story-4--box-bring-up-and-build-validation-with-cec-configuration-and-enable-on-main>`_
    * - 5
      - EVOLUTION-6-CEC-S5
      - Copilot / TBD
-     - TBD
-     - TBD
+     - `PR #1624 (Implementation) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1624>`_
+
+       `PR #1665 (L1 Tests) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1665>`_
+     - 2026-04-21
      - `Story 5 — Default Client Configuration and API to Read from Client Config for Primary Target (IVY) <#story-5--default-client-configuration-and-api-to-read-from-client-config-for-primary-target-ivy>`_
    * - 6
      - EVOLUTION-6-CEC-S6
      - Copilot / TBD
-     - TBD
-     - TBD
+     - `PR #1624 (Implementation) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1624>`_
+
+       `PR #1645 (L3 Tests) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1645>`_
+     - 2026-04-27
      - `Story 6 — NVRAM Storage_util and Native Interfaces to Set and Get CEC Control Parameters <#story-6--nvram-storage_util-and-native-interfaces-to-set-and-get-cec-control-parameters>`_
    * - 7
      - EVOLUTION-6-CEC-S7
@@ -307,25 +315,295 @@ TBD
 Story 4 — Box Bring-Up and Build Validation with CEC Configuration and Enable on Main
 ======================================================================================
 
+This story covers enabling the HDMI CEC feature in the build system across all four production
+targets (IVY, Phoenix1, Phoenix3, Panna) together with their virtual-STB (vSTB) build variants,
+integrated and validated on the main branch.
+
+The build knob set in evo_build is ``FEATURE_HDMI_CEC_SUPPORT:=used`` (a per-target make variable
+in ``defines.mk``).  MW component makefiles (``core_4_0_libraries.mk``,
+``core_4_0/mw_cfg/code/makefile``) translate this into the C preprocessor define
+``ENABLE_HDMI_CEC_SUPPORT``, which gates ``CLIENT_GetHdmiCecConfig()`` in
+``core_4_0/mw_cfg/code/client_cfg.c``.  The source files ``hdmicec.c`` and ``nathdmicec.c``
+are directly guarded by ``FEATURE_HDMI_CEC_SUPPORT`` in ``engine/AppEngine/src.mk`` and
+``engine/epgengine/Native/code/com/nds/epg/src.mk`` respectively.  Other MW makefiles
+(``AppEngine``, ``epgengine/Native``, ``storage_util``) pass ``FEATURE_HDMI_CEC_SUPPORT``
+through unchanged to their sub-components.
+The CEC SHIM layer is controlled separately via the ``SHIM_CONFIGURATION_DEFINES`` variables
+in ``shim_config.mk`` (evo_build) → ``HDI_CDI_SHIM_2_0_defines.mk`` (MW SHIM).
+
 Design
 ------
 
-TBD
+**Scope:** Enable the HDMI CEC feature flag and CEC SHIM library support in the evo_build
+build system for the four Tata Play target platforms (IVY, Phoenix1, Phoenix3, Panna),
+confirm clean builds for each target and its vSTB counterpart, and validate the four
+primary CEC standby use-cases on physical hardware.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    ┌──────────────────────────────────────────────────────────────────────┐
+    │  evo_build — Per-target project files (PR #311)                      │
+    │                                                                      │
+    │  4 targets (IVY, Phoenix1, Phoenix3, Panna) × 2 (physical + vSTB)   │
+    │  = 8 sets of changes, each set touching 4 files:                    │
+    │                                                                      │
+    │  projects/<target>/defines.mk                                        │
+    │    FEATURE_HDMI_CEC_SUPPORT:=used                                    │
+    │                                                                      │
+    │  projects/<target>/client.h                                          │
+    │    CLIENT_USER_NVRAM_ITEM_LIST += {E_NV_HDMI_CEC_SETTINGS,           │
+    │                                    E_NV_ALL_FIELD_MASK}              │
+    │    #define CLIENT_HDMI_CEC_DEFAULT_CONFIG { FALSE, TRUE, FALSE }     │
+    │                                                                      │
+    │  projects/<target>/nvcfg_project.h                                   │
+    │    #define EPGE_NV_MAX_HDMI_CEC_SETTINGS  (1)                        │
+    │                                                                      │
+    │  projects/<target>/shim_config.mk                                    │
+    │    SHIM_CONFIGURATION_DEFINES+=SHIM_HDMI_CEC_SUPPORT                 │
+    │    SHIM_CONFIGURATION_DEFINES+=SHIM_HDMI_CEC_DISABLE_TV_STANDBY_KEY  │
+    │    SHIM_CONFIGURATION_DEFINES+=SHIM_HDMI_CEC_DISABLE_STREAM_PATH     │
+    │    SHIM_CONFIGURATION_DEFINES += \                              │
+    │        SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE           │
+    └────────────────────────────┬─────────────────────────────────────────┘
+                                 │  FEATURE_HDMI_CEC_SUPPORT consumed by
+                                 ▼
+    ┌──────────────────────────────────────────────────────────────────────┐
+    │  MW Build System — Feature flag propagation (PR #1624)               │
+    │                                                                      │
+    │  core/core_4_0/core_4_0_libraries.mk                                 │
+    │    FEATURE_HDMI_CEC_SUPPORT → ENABLE_HDMI_CEC_SUPPORT                │
+    │  core/core_4_0/mw_cfg/code/makefile                                  │
+    │    FEATURE_HDMI_CEC_SUPPORT → ENABLE_HDMI_CEC_SUPPORT                │
+    │  engine/AppEngine/makefile                                            │
+    │    FEATURE_HDMI_CEC_SUPPORT → FEATURE_HDMI_CEC_SUPPORT (pass-through)│
+    │  engine/AppEngine/src.mk                                              │
+    │    Adds hdmicec.c to compilation when FEATURE_HDMI_CEC_SUPPORT=used  │
+    │  engine/epgengine/Native/makefile                                     │
+    │    FEATURE_HDMI_CEC_SUPPORT forwarded; propagated to Java layer       │
+    │  engine/epgengine/Native/code/com/nds/epg/src.mk                     │
+    │    Adds nathdmicec.c to compilation when FEATURE_HDMI_CEC_SUPPORT=used│
+    │  engine/storage_util/makefile                                         │
+    │    FEATURE_HDMI_CEC_SUPPORT → FEATURE_HDMI_CEC_SUPPORT (pass-through)│
+    └────────────────┬─────────────────────────────────────────────────────┘
+                     │  SHIM_CONFIGURATION_DEFINES consumed by
+                     ▼
+    ┌──────────────────────────────────────────────────────────────────────┐
+    │  CEC SHIM Layer — HDI_CDI_SHIM_2_0 (PR #1644)                       │
+    │                                                                      │
+    │  HDI_CDI_SHIM_2_0_defines.mk                                         │
+    │    SHIM_CONFIGURATION_DEFINES (from shim_config.mk) →               │
+    │      SHIM_HDMI_CEC_SUPPORT                                           │
+    │      SHIM_HDMI_CEC_DISABLE_TV_STANDBY_KEY                            │
+    │      SHIM_HDMI_CEC_DISABLE_STREAM_PATH                               │
+    │      SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE                   │
+    │                                                                      │
+    │  shim_hdmi.c — SHIM_hdmiCECOneTouchPlay()                            │
+    │    FALSE path: INACTIVE_SOURCE broadcast                              │
+    │      → (gated by SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE)      │
+    │         STANDBY broadcast via cecWriteIoctl()                         │
+    │    TRUE  path: IMAGE_VIEW_ON → ACTIVE_SOURCE broadcast (unchanged)    │
+    └──────────────────────────────────────────────────────────────────────┘
+
+**Data Flow:**
+
+.. code-block:: text
+
+    evo_build sets FEATURE_HDMI_CEC_SUPPORT=used (per-target)
+        │
+        ├── MW makefiles propagate flag → hdmicec.c / nathdmicec.c compiled in
+        │
+        └── At boot: APPINIT_Startup() [appinit.c]
+                │
+                └── HDMI_CEC_Init() [hdmicec.c]  (#ifdef FEATURE_HDMI_CEC_SUPPORT)
+                        │
+                        └── CLIENT_GetHdmiCecConfig()  [client_cfg.c]
+                                └── returns CLIENT_HDMI_CEC_DEFAULT_CONFIG defaults
+
+    Standby (ON → standby) — L4-S4-001:
+        STB Standby key pressed
+            │
+            └── SHIM_hdmiCECOneTouchPlay(FALSE)  [shim_hdmi.c]
+                    ├── cecWriteIoctl(INACTIVE_SOURCE broadcast)
+                    └── cecWriteIoctl(STANDBY broadcast)  ← new in PR #1644
+                            └── TV enters standby
+
+    Wake from standby (standby → ON) — L4-S4-002:
+        STB Standby key pressed (both in standby)
+            │
+            └── SHIM_hdmiCECOneTouchPlay(TRUE)   [shim_hdmi.c]
+                    ├── cecWriteIoctl(IMAGE_VIEW_ON)
+                    └── cecWriteIoctl(ACTIVE_SOURCE broadcast)
+                            └── TV wakes up + switches source to STB
+
+    TV source routing / active source switch — L4-S4-003:
+        TV Standby key pressed (TV on different HDMI source)
+            │
+            └── TV wakes; CEC ROUTING_CHANGE → STB handles
+                    └── SHIM_hdmiCECOneTouchPlay(TRUE) → TV switches to STB HDMI port
+
+    TV-initiated standby non-propagation — L4-S4-004:
+        TV Standby key pressed
+            │
+            └── STB receives CEC STANDBY opcode → STB ignores (does not enter standby)
+
+**Design Rationale:**
+
+* Enabling ``ENABLE_HDMI_CEC_SUPPORT`` per-target in the build system (rather than globally)
+  ensures platforms without CEC hardware are not affected.
+* The CEC SHIM library abstracts the platform-specific CEC driver API, enabling the same
+  middleware CEC code to run on all four MTK-based targets.
+* vSTB targets mirror their physical counterparts to allow build validation in CI without
+  hardware.
 
 Implementation
 --------------
 
-TBD
+**Reference PRs:**
+
+- `evo_build PR #311 <https://github.com/synamedia-evo-sw/evo_build/pull/311>`_ — Enables
+  CEC support in each target's project directory: sets ``FEATURE_HDMI_CEC_SUPPORT:=used`` in
+  ``defines.mk``; adds the CEC NVRAM item and default configuration to ``client.h``; defines
+  the NVRAM CEC settings size in ``nvcfg_project.h``; enables four CEC SHIM feature defines
+  in ``shim_config.mk``.  Applied to all four production targets (IVY, Phoenix1, Phoenix3,
+  Panna) and their corresponding vSTB variants — 8 sets of file changes in total.
+- `MW PR #1624 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1624>`_ — MW build
+  system changes: makefile and source-list updates that propagate the feature flag and compile
+  in the CEC modules.
+- `MW PR #1644 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1644>`_ — CEC SHIM
+  layer changes: adds the ``STANDBY`` CEC opcode broadcast in the inactive-source (standby)
+  path of ``SHIM_hdmiCECOneTouchPlay()``.
+
+**Files Changed:**
+
+*evo_build (PR #311) — per-target project files (4 targets × physical + vSTB = 8 sets):*
+
+Each of the four targets (IVY, Phoenix1, Phoenix3, Panna) and their vSTB counterparts
+received identical changes in the following four files under
+``projects/T<Target>/<target_id>/``:
+
+- ``client.h`` — Added ``{E_NV_HDMI_CEC_SETTINGS, E_NV_ALL_FIELD_MASK}`` to the
+  ``CLIENT_USER_NVRAM_ITEM_LIST`` list; added the macro:
+
+  .. code-block:: text
+
+      #define CLIENT_HDMI_CEC_DEFAULT_CONFIG { FALSE, TRUE, FALSE }
+
+  (Tataplay project ``client.h`` default: ``hdmi_cec_enable = FALSE`` — master CEC disabled,
+  ``hdmi_cec_on_bootup_enable = TRUE`` — send active-source on boot-up enabled,
+  ``hdmi_cec_one_touch_play_enable = FALSE`` — one-touch-play disabled)
+
+- ``defines.mk`` — Added the feature flag:
+
+  .. code-block:: text
+
+      ######As part of CR900_CR832######
+      FEATURE_HDMI_CEC_SUPPORT:=used
+
+- ``nvcfg_project.h`` — Added the NVRAM CEC settings size:
+
+  .. code-block:: text
+
+      #define EPGE_NV_MAX_HDMI_CEC_SETTINGS  (1)
+
+- ``shim_config.mk`` — Added four CEC SHIM feature defines:
+
+  .. code-block:: text
+
+      SHIM_CONFIGURATION_DEFINES+=SHIM_HDMI_CEC_SUPPORT
+      SHIM_CONFIGURATION_DEFINES+=SHIM_HDMI_CEC_DISABLE_TV_STANDBY_KEY
+      SHIM_CONFIGURATION_DEFINES+=SHIM_HDMI_CEC_DISABLE_STREAM_PATH
+      SHIM_CONFIGURATION_DEFINES+=SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE
+
+  ``SHIM_HDMI_CEC_DISABLE_TV_STANDBY_KEY`` prevents the STB from entering standby when
+  the TV remote's Standby key is pressed (L4-S4-004 requirement).
+  ``SHIM_HDMI_CEC_DISABLE_STREAM_PATH`` disables the CEC stream-path routing change
+  handling so the STB only acts on explicit Active Source commands.
+  ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE`` triggers a CEC STANDBY broadcast
+  after INACTIVE_SOURCE when the STB enters standby (L4-S4-001 requirement).
+
+*evo_middleware (PR #1624) — MW build system / feature flag propagation:*
+
+- ``core/core_4_0/core_4_0_libraries.mk`` — Maps ``FEATURE_HDMI_CEC_SUPPORT=used`` to
+  ``-DENABLE_HDMI_CEC_SUPPORT`` compiler define for the core library.
+- ``core/core_4_0/mw_cfg/code/makefile`` — Same ``FEATURE_HDMI_CEC_SUPPORT →
+  ENABLE_HDMI_CEC_SUPPORT`` mapping for the mw_cfg component.
+- ``engine/AppEngine/makefile`` — Passes through ``FEATURE_HDMI_CEC_SUPPORT`` as a compiler
+  define to the AppEngine component.
+- ``engine/AppEngine/src.mk`` — Adds ``hdmicec.c`` to the AppEngine compilation unit list
+  when ``FEATURE_HDMI_CEC_SUPPORT=used``.
+- ``engine/epgengine/Native/makefile`` — Passes through ``FEATURE_HDMI_CEC_SUPPORT``; also
+  forwards it to the Java build layer (``ENGINE_JAVA_FEATURES``).
+- ``engine/epgengine/Native/code/com/nds/epg/src.mk`` — Adds ``nathdmicec.c`` to the native
+  EPG compilation unit list when ``FEATURE_HDMI_CEC_SUPPORT=used``.
+- ``engine/storage_util/makefile`` — Passes through ``FEATURE_HDMI_CEC_SUPPORT`` as a
+  compiler define to the storage_util component.
+
+*evo_middleware (PR #1644) — CEC SHIM layer changes:*
+
+- ``HAL/HDI_CDI_SHIM_2_0/HDI_CDI_SHIM_2_0_defines.mk`` — Adds
+  ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE`` inside the ``FEATURE_SHIM_TESTING``
+  block (alongside the existing ``SHIM_HDMI_CEC_SUPPORT`` define).
+- ``HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmi.c`` — In the ``FALSE``
+  branch of ``SHIM_hdmiCECOneTouchPlay()`` (inactive-source / standby path), adds a
+  ``STANDBY`` (0x36) broadcast via ``cecWriteIoctl()`` after the existing
+  ``INACTIVE_SOURCE`` broadcast, gated by
+  ``#ifdef SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE``.
+
+**Module Descriptions:**
+
+Key pattern in ``HDI_CDI_SHIM_2_0_defines.mk`` (receiving defines from ``shim_config.mk``):
+
+.. code-block:: text
+
+    # From projects/<target>/shim_config.mk (set in evo_build PR #311):
+    SHIM_CONFIGURATION_DEFINES+=SHIM_HDMI_CEC_SUPPORT
+    SHIM_CONFIGURATION_DEFINES+=SHIM_HDMI_CEC_DISABLE_TV_STANDBY_KEY
+    SHIM_CONFIGURATION_DEFINES+=SHIM_HDMI_CEC_DISABLE_STREAM_PATH
+    SHIM_CONFIGURATION_DEFINES+=SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE
+
+    # In HDI_CDI_SHIM_2_0_defines.mk (PR #1644), these propagate as:
+    COMPONENT_CC_DEFINES+=SHIM_HDMI_CEC_SUPPORT
+    COMPONENT_CC_DEFINES+=SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE
+    # (SHIM_HDMI_CEC_DISABLE_TV_STANDBY_KEY and SHIM_HDMI_CEC_DISABLE_STREAM_PATH
+    #  consumed directly by shim_hdmi.c via the SHIM_CONFIGURATION_DEFINES mechanism)
+
+Key addition in ``shim_hdmi.c`` — ``SHIM_hdmiCECOneTouchPlay(FALSE)`` path:
+
+When ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE`` is defined, the FALSE (standby) path
+of ``SHIM_hdmiCECOneTouchPlay()`` is extended so that, after sending the existing
+``INACTIVE_SOURCE`` broadcast, an additional ``STANDBY`` (opcode 0x36) broadcast is sent
+to all CEC devices on the HDMI bus via ``cecWriteIoctl()``.  A failure to send the STANDBY
+message propagates the error as a non-OK return status from the function.
 
 Threads Involved
 ----------------
 
-TBD
+**Main Thread:**
+
+Build-system changes are compile-time only.  At runtime, enabling the flag causes
+``HDMI_CEC_Init()`` (Story 5) to initialise the CEC SHIM in the application main
+thread during ``APPINIT_Startup()``.
+
+**Thread Safety:**
+
+No new threads are introduced in this story.  CEC SHIM initialisation is single-threaded
+and completes before any CEC event threads (if any) are started.
 
 Memory Details
 --------------
 
-TBD
+**Memory Allocation:**
+
+Enabling the CEC SHIM adds the SHIM library's static footprint to each target binary.
+The SHIM itself uses a small static state block (platform-specific; estimated < 1 KB BSS)
+to hold the CEC logical address and driver handle.
+
+**Memory Management:**
+
+No dynamic heap allocation in the SHIM initialisation path.  All CEC state is held in
+static/module-level variables within the SHIM library.
 
 ----
 
@@ -948,34 +1226,57 @@ Story 14 — Validation with Various TV Models (Samsung, Sony, LG)
 Design
 ------
 
-CEC interoperability validation across multiple TV models for the key
-One Touch Play and Standby scenarios (IVY and Panna STBs, current
-drivers, with MW CEC feature enabled and Inactive Source sent together
-with Standby CEC command).
+CEC interoperability validation using existing drivers across four Tata Play targets:
+IVY (MTK5711C), Phoenix1 (MTK K1P), Phoenix3 (MTK K1P), and Panna (MTK K1P),
+tested against four TV models: Sony 32CX420, Sony Bravia 55X8500B, LG 26LV2130,
+and Samsung 32 B530.
 
-**CEC Observation — Scenarios vs TV Models:**
+**CEC Use Case Validation Summary:**
 
-.. list-table:: CEC Scenario Validation Results
+.. list-table:: CEC Scenario Validation Results — Existing Drivers
    :header-rows: 1
-   :widths: 36 16 16 16 16
+   :widths: 30 18 18 18 16
 
    * - Scenario
-     - Sony LCD 32CX420
-     - Sony Bravia LED 55X8500B
-     - Sony LCD BX320
-     - Samsung LCD
-   * - **One Touch Play** — STB → TV ON & Source Switch
-       *(Power ON STB while TV is OFF; expected: TV ON and source switched to STB)*
-     - Works as expected
-     - Works as expected
-     - Works as expected
-     - Works as expected
-   * - **Standby** — STB sends Inactive Source + Standby
+     - Sony 32CX420
+     - Sony Bravia 55X8500B
+     - LG 26LV2130
+     - Samsung 32 B530
+   * - **CEC Standby** — STB sends Inactive Source + Standby
        *(Put STB to standby; expected: TV enters standby)*
-     - Does not work as expected (source changes instead)
-     - Works as expected
-     - Does not work as expected (stays ON, same source)
-     - Does not work as expected (source changes but returns to STB source; no standby)
+     - Pass (all targets)
+     - Pass (all targets)
+     - **Fail** — TV does not enter standby (TV-side limitation / non-compliance)
+     - Pass (all targets)
+   * - **CEC One Touch Play** — TV already ON + Active Source Switching
+       *(Power STB while TV is ON; expected: TV source switched to STB)*
+     - Pass (all targets)
+     - Pass (all targets)
+     - Pass (all targets)
+     - Pass (all targets)
+   * - **CEC One Touch Play Wake-up** — TV in Standby
+       *(Power STB while TV is in standby; expected: TV wakes up)*
+     - Pass (all targets)
+     - Pass (all targets)
+     - Pass (all targets)
+     - IVY: Pass; Phoenix1 / Phoenix3 / Panna: **Fail** — TV does not wake from standby
+   * - **Wake-up Performance** — Average time until A/V visible
+       *(With CEC vs without CEC)*
+     - Without CEC: ~17 sec; With CEC: ~23–24 sec
+     - Without CEC: ~5 sec; With CEC: ~6 sec
+     - Without CEC: ~11 sec; With CEC: ~11–15 sec
+     - IVY: ~11 sec (with and without CEC); Phoenix/Panna: Wake-up failure with CEC
+
+**Observations / Conclusions:**
+
+- **CEC Standby:** LG 26LV2130 appears to have a TV-side CEC non-compliance for the Standby
+  use case; all other TV models pass on all four targets.
+- **CEC One Touch Play (active-source switch):** Fully stable and working across all validated
+  combinations of targets and TV models.
+- **CEC One Touch Play Wake-up:** The Samsung 32 B530 wake-up failure is isolated to
+  K1P-based targets (Phoenix1 / Phoenix3 / Panna); IVY (MTK5711C) does not exhibit this
+  issue, indicating a likely platform/software timing or CEC stack difference rather than a
+  TV-only issue.
 
 Implementation
 --------------
@@ -1171,7 +1472,33 @@ L4 Validation Use Cases
      - STB with ``ENABLE_HDMI_CEC_SUPPORT`` defined; CEC settings stored in NVRAM.
      - Power cycle STB without triggering reset.
      - CEC NVRAM fields survive reboot; values unchanged.
-   * - Stories 1–4, 7–15
+   * - Story 4
+     - L4-S4-001
+     - STB and TV are both powered on; HDMI CEC enabled on STB (all 4 targets: IVY, Phoenix1,
+       Phoenix3, Panna).
+     - Press the Standby key on the STB remote.
+     - Both the STB and the connected TV enter standby state.  Verified on all four target
+       platforms (IVY, Phoenix1, Phoenix3, Panna).
+   * - Story 4
+     - L4-S4-002
+     - STB and TV are both in standby; HDMI CEC enabled on STB (all 4 targets).
+     - Press the Standby key on the STB remote.
+     - Both the STB and the TV wake up from standby and return to the active/on state.
+       Verified on all four target platforms.
+   * - Story 4
+     - L4-S4-003
+     - TV is connected to a different HDMI source (not the STB); STB and TV are both in
+       standby; HDMI CEC enabled on STB (all 4 targets).
+     - Press the Standby key on the TV remote.
+     - The TV wakes from standby and the active HDMI source is switched to the port where
+       the STB is connected.  Verified on all four target platforms.
+   * - Story 4
+     - L4-S4-004
+     - STB and TV are in any state; HDMI CEC enabled on STB (all 4 targets).
+     - Press the Standby key on the TV remote.
+     - The STB does **not** enter standby as a result of the TV-initiated standby command.
+       Verified on all four target platforms.
+   * - Stories 1–3, 7–15
      - TBD
      - TBD
      - TBD
@@ -1211,6 +1538,25 @@ Change History
   ``Core_4_0_mw_cfg_client_cfgTest`` (2 CEC tests,
   ``client_cfgTest.cpp``), and ``Epgengine_nathdmicecTest`` (6 tests,
   ``nathdmicecTest.cpp``) — CEC/OTP symmetric pairs consolidated.
+- **Version 1.5** (2026-04-29): Added Story 4 full design documentation (Design,
+  Implementation, Threads Involved, Memory Details) covering evo_build CEC feature-flag
+  enablement (``ENABLE_HDMI_CEC_SUPPORT``) and CEC SHIM linkage across all four production
+  targets (IVY, Phoenix1, Phoenix3, Panna) and their vSTB variants.  Updated Stories table:
+  Story 4 PR links set to
+  `evo_build PR #311 <https://github.com/synamedia-evo-sw/evo_build/pull/311>`_,
+  `MW PR #1681 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1681>`_ (MW Integration),
+  and `MW PR #1644 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1644>`_ (CEC SHIM);
+  Story 5 PR links set to MW PR #1624 (implementation) and PR #1665 (L1 tests);
+  Story 6 PR links set to MW PR #1624 (implementation) and PR #1645 (L3 tests).
+  Added four L4 validation test cases (L4-S4-001 to L4-S4-004).  Corrected Story 4
+  component architecture to show three-layer structure (evo_build target flags → MW
+  build system flag propagation → CEC SHIM) with the exact 8 sets of per-target
+  project changes (4 actual targets + 4 vSTB targets, each touching ``client.h``,
+  ``defines.mk``, ``nvcfg_project.h``, and ``shim_config.mk``) from evo_build PR #311.
+  SHIM defines driven from ``shim_config.mk`` → ``HDI_CDI_SHIM_2_0_defines.mk`` with
+  flags ``SHIM_HDMI_CEC_SUPPORT``, ``SHIM_HDMI_CEC_DISABLE_TV_STANDBY_KEY``,
+  ``SHIM_HDMI_CEC_DISABLE_STREAM_PATH``, and
+  ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE``.
 
 **Approval:**
 
