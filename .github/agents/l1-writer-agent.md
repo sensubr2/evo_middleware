@@ -520,76 +520,17 @@ This section summarizes the test cases implemented in the <Component Name> compo
 - "This test suite verifies the periodic reboot functionality, including initialization, handler registration, reboot reason handling, AMS integration, NVRAM interaction, and various scenarios related to reboot reasons and system integration."
 - "This test suite validates the API SVM (Service Virtualization Management) component, focusing on service status, component status retrieval, IP handler invocation, decoding component information, digital audio output preference configuration, and comprehensive error handling."
 
-## Core Principles
+## Documentation Key Points
 
-### 1. Input Analysis
-
-**What You Receive:**
-- Content of a C++ test file using Google Test framework
-- Test cases including standard tests and parameterized test suites
-- Test case comments with metadata (test case number, brief description, details)
-
-**What to Extract:**
-- Test case numbers from `/** @Test Case Number: ... */` comments
-- Test case names from `TEST_F`, `TEST_P`, or `INSTANTIATE_TEST_SUITE_P` macros
-- Test descriptions from `/** @brief ... */` comments
-- Expected results from `/** @return ... */` or `/** @details ... */` comments
-- Test parameters for parameterized tests
-
-### 2. Document Structure
-Title (===), Introduction (describe tests), Purpose (bullet points), Test Cases Summary table (5 columns: Number, Name, Scenarios, Results, Type)
-
-### 3. Table Requirements
-RST table with `.. table::` directive, grid format, 5 columns, proportional widths, center-aligned, consistent formatting
-
-### 4. Parameterized Test Handling
-Each parameter set = separate test case. Count each tuple/value in `::testing::Values` individually. Assign unique numbers, document parameters in scenarios column.
-
-### 5. Test Case Type
-**Standard**: TEST_F/TEST macro. **Parameterized**: TEST_P with INSTANTIATE_TEST_SUITE_P (count each parameter set separately)
-
-### 6. Documentation Best Practices
-Accuracy (extract from code, match numbers/names, count correctly), Clarity (concise, present tense, bullet points), Completeness (all tests, both scenarios, edge cases, configurations), Consistency (uniform terminology, formatting, naming, standards)
-
-### 7. RST Formatting
-## Test Documentation Generation Process
-
-**CRITICAL**: Always follow Documentation Workflow Structure. PRIMARY process for L1 test documentation.
-
-### Process Flow
-0. Workflow: Identify component → Check existence → UPDATE or CREATE → Generate summary
-1. Analyze: Parse structure, identify fixtures/tests, extract metadata, count cases
-2. Extract: Test numbers, names from TEST_F/TEST_P, descriptions, scenarios, results, types
-3. Update L1_testcases_summary.rst: View file → UPDATE or CREATE mode → Update counts
-4. Individual docs (if needed): Title, intro, table, formatting
-5. Validate: Counts accurate, columns formatted, wrapping correct, RST valid, completeness confirmed
-
-## Output Format
-## Key Requirements
-
-✅ Extract accurate info, count parameterized tests separately, use RST table syntax, format tables properly, include all tests, maintain consistency, validate syntax, calculate accurate totals
+- Extract test case numbers from `/** @Test Case Number: ... */`, names from `TEST_F`/`TEST_P`/`INSTANTIATE_TEST_SUITE_P`, descriptions from `/** @brief ... */`
+- Parameterized tests: each tuple/value in `::testing::Values` is a separate test case with a unique number
+- Individual doc structure: Title (===), Introduction, Purpose bullets, 5-column table (Number, Name, Scenarios, Results, Type)
+- RST table: `.. table::` directive, grid format, proportional widths, center-aligned
+- **ALWAYS** follow the Documentation Workflow (Steps 1-4) above
 
 ## Integration
 
-The L1 writer agent complements other agents and has access to custom agent tools for specialized tasks.
-
-### Integration with Other Agents
-
-The l1-writer-agent can collaborate with story-writer-agent for code modifications when needed:
-
-- **story-writer-agent**: For understanding C/C++ code context and implementing source code changes
-- **Use When**: Need to create or modify C/C++ source code being tested, test utilities, or mock implementations
-- **Example**: Implementing test fixtures, modifying source code to make it more testable, creating test data generators
-
-**Integration Pattern:**
-- Can delegate source code modifications to story-writer-agent if needed
-- Focus on L1 test generation, documentation, and review
-- Coordinate with story-writer-agent when source code changes are needed to support testing
-
-## Quality Checklist
-Workflow: Component identified, existence checked, UPDATE/CREATE followed, summary generated
-L1_testcases_summary.rst: Section formatted, widths correct (30 15 55), entry added/updated, counts accurate, total updated, other sections unchanged, alphabetical order
-Individual docs: All tests included, numbers accurate/sequential, names match code, scenarios clear, results documented, parameterized counted individually, tables formatted, aligned, wrapped, totals correct, RST valid
+- **story-writer-agent**: Delegate source code modifications when changes to C/C++ source are needed to support testing
 
 ## 3. Code Review for L1 Tests
 
@@ -629,36 +570,7 @@ Be constructive, educational, and thorough. Focus on improving tests and documen
 - Reserved double-underscore macro names in mock headers
 - `extern "C"` blocks or forward declarations in test files instead of mock headers
 
-## 4. Process Flow Summary
-
-### Complete L1 Test Development Flow
-
-1. **Analyze Requirements**
-   - Understand what functions need testing
-   - Identify component and test scope
-
-2. **Generate Unit Tests**
-   - Create comprehensive test cases
-   - Include positive, negative, and edge cases
-   - Add proper mocking and documentation
-
-3. **Generate Documentation (BOTH TYPES)**
-   - **Step 1-5 of Documentation Workflow**
-   - Update `L1_testcases_summary.rst` (Type 1)
-   - Create detailed component docs (Type 2)
-
-4. **Review (If Requested)**
-   - Review test code for correctness and quality
-   - Review documentation for accuracy and completeness
-   - Verify integration between code and docs
-   - Provide constructive feedback
-
-5. **Validate**
-   - Ensure tests compile and run
-   - Verify documentation accuracy and formatting
-   - Check all totals and counts
-
-## 5. Quality Checklist
+## 4. Quality Checklist
 
 ### Workflow Completion Checklist
 - [ ] **Step 1:** Component identified from PR changes
@@ -706,52 +618,3 @@ Be constructive, educational, and thorough. Focus on improving tests and documen
 - [ ] extern "C" declarations in mock header, not test file
 - [ ] No double-underscore reserved macro names in mock headers
 - [ ] Tests consolidated where applicable (no redundant cases)
-
-## 6. Key Points to Remember
-
-### For Test Generation:
-- Only test non-static public functions
-- Include comprehensive positive and negative tests
-- Use descriptive test names with `_TestPositive` / `_TestNegative` suffix at the end
-- Add detailed header descriptions for each test
-- Mock all external dependencies at the **dependency boundary**, not at the API layer being tested
-- Use self-contained mock headers (`<source>Mock.h`) in the `mocks/` directory; never use shared `commonMock` files
-- Mock SafeC functions (`memcpy_s`, `memset_s`, etc.) via `MOCK_METHOD` with `GetInstance<>()` C wrappers
-- Always specify exact `Times(N)` in EXPECT_CALL — **never use `AtLeast()`**
-- All stub functions in mock `.cpp` must be MOCK_METHOD delegates via `GetInstance<>()`; no bare stubs
-- Keep global variables in mock `.cpp`; do not create separate stub/globals `.c` files
-- Place all `extern "C"` forward declarations in the mock header, not in the test file
-- Guard macros in mock headers must not use double-underscore names (reserved by C++)
-- Use test-mode defines following `<COMPONENT>_L1_TEST` naming pattern
-- Use std::unique_ptr for resource management
-- Maintain proper mock call sequence
-- Avoid redundant tests; consolidate similar tests where possible
-
-### For Type 1 Documentation (Central Summary):
-- **ALWAYS** view `L1_testcases_summary.rst` before making changes
-- **ALWAYS** check Component Summary Table at the top
-- **ALWAYS** update Component Summary Table when adding/modifying components
-- Total appears as LAST ROW in Component Summary Table (not separate line)
-- Component Summary Table has 2 columns only (no links)
-- Add component total after EACH component's table
-- Calculate totals by summing test counts
-- Update grand total at document end
-- Preserve existing component entries
-- Maintain alphabetical order for new components
-- Use exact RST syntax for tables and anchors
-
-### For Type 2 Documentation (Detailed Component Docs):
-- Create file in component's docs directory: `tests/<Component>/docs/`
-- File name: `<testfile_base>_summary.rst`
-- Include ALL test cases from the test file
-- Use sequential numbering starting from 1
-- Code-format test case names with double backticks
-- Provide clear scenarios and expected results
-- Follow established RST structure
-- Reference existing examples for format consistency
-
-### Integration:
-- Tests and documentation work together
-- Documentation reflects actual test implementation
-- Both should be updated when tests change
-- Quality standards apply to both code and docs
