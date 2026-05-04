@@ -54,9 +54,9 @@
 
   <link name="config/TestRuns/PinManager.xml" if="HARDWARE_TARGETS" desc="Parental pin test cases" enable="true" run="All"/>
   
-  <link name="config/TestRuns/GlobalSearch.xml" desc="Global Search test cases" enable="true" run="All" if="FEATURE_GSA_ON"/>
+  <link name="config/TestRuns/GlobalSearch.xml" desc="Global Search test cases" enable="true" run="All" if="GLOBAL_SEARCH_ON_TATAPLAY"/>
   
-  <link name="config/TestRuns/GlobalSearchHistory.xml" desc="Global Search history test cases" enable="true" run="All" if="FEATURE_GSA_ON"/>
+  <link name="config/TestRuns/GlobalSearchHistory.xml" desc="Global Search history test cases" enable="true" run="All" if="GLOBAL_SEARCH_ON_TATAPLAY"/>
 
   <link name="config/TestRuns/HdmiCec.xml" desc="HDMI CEC test cases" enable="true" run="All" if="FEATURE_HDMI_CEC_SUPPORT_ON"/>
   

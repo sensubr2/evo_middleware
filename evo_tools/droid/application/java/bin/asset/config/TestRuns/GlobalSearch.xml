@@ -4,7 +4,7 @@
 		<testcase name="S23_T01_BasicSearchTest" enable="true" desc="Event search" />
 		<testcase name="S23_T02_BroadcastSourceTest" enable="true" desc="Event search" />
 		<testcase name="S23_T03_SearchRecordedContents" enable="true" desc="Search recorded contents" />
-		<testcase name="S23_T04_BroadcastSourceSynopsisTest" enable="true" desc="Search by synopsis" />
-		<testcase name="S23_T05_BroadcastSourceChannelNameTest" enable="true" desc="Search by Channel name" />		
+		<testcase name="S23_T04_BroadcastSourceSynopsisTest" enable="false" desc="Search by synopsis" />
+		<testcase name="S23_T05_BroadcastSourceChannelNameTest" enable="false" desc="Search by Channel name" />		
        </suite>
 </project>

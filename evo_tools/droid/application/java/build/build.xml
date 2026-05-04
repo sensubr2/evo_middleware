@@ -143,8 +143,7 @@
       <equals arg1="${FEATURE_HDMI_CEC_SUPPORT}" arg2="on" casesensitive="false" trim="true" />
     </and>
    </condition>
-
-   <!-- Target based AUDIO suite enable -->
+   
    <condition property="TATAPLAY_TARGET">
 	<or>
 		<equals arg1="${buildenvironment.TARGET}" arg2="tszskm4" casesensitive="false" trim="true" />
@@ -162,6 +161,7 @@
 		<equals arg1="${buildenvironment.TARGET}" arg2="tsppb2" casesensitive="false" trim="true" />
 		<equals arg1="${buildenvironment.TARGET}" arg2="tsppb2_v" casesensitive="false" trim="true" />
 		<equals arg1="${buildenvironment.TARGET}" arg2="tsppb1" casesensitive="false" trim="true" />
+		<equals arg1="${buildenvironment.TARGET}" arg2="tsppb1_v" casesensitive="false" trim="true" />
 	</or>
    </condition>
 
@@ -199,6 +199,13 @@
             <equals arg1="${buildenvironment.TARGET}" arg2="aozhykb1_IVP" casesensitive="false" trim="true" />
       </or>
     </condition>
+
+   <condition property="GLOBAL_SEARCH_ON_TATAPLAY">
+    <and>
+      <isset property="TATAPLAY_TARGET" />
+      <isset property="FEATURE_GSA_ON" />
+    </and>
+   </condition>
 	
     <!-- Enable IP suite only for hardware platforms and not for vSTB -->
     <condition property="IP_SUITE_ENABLE">
@@ -279,7 +286,7 @@
     <env key="PVR_TARGETS" value="${PVR_TARGETS}" />
     <env key="FEATURE_TIME_BASED_BLOCK" value="${buildenvironment.JAVA_FEATURE_TIME_BASED_BLOCK}" />
     <env key="FEATURE_HDMI_CEC_SUPPORT" value="${buildenvironment.JAVA_FEATURE_HDMI_CEC_SUPPORT}" />
-
+    <env key="GLOBAL_SEARCH_ON_TATAPLAY" value="${GLOBAL_SEARCH_ON_TATAPLAY}" />
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
     </exec>
