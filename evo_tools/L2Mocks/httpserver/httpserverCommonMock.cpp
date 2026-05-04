@@ -24,7 +24,7 @@
     for HTTPSERVER_API external calls. it uses Unique class object to handle C to CPP call transition.
  */
 
-#include "httpserverMock.h"
+#include "httpserverCommonMock.h"
 
 extern "C" {
 

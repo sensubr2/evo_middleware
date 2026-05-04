@@ -204,31 +204,71 @@ Mocking internal component functions defeats the purpose of L2 component integra
 
 **This rule is CRITICAL and NON-NEGOTIABLE:**
 
-All mock files used by L2 tests must reside in `evo_tools/L2Mocks/`. The `evo_tools/mocks/` folder is **not** for L2 tests.
+All mock files used by L2 tests must reside in `evo_tools/L2Mocks/`. The `evo_tools/mocks/` folder is **not** for L2 tests. Two explicit rules govern this:
 
-**Rules:**
-- ✅ **ALWAYS** place new L2 mock files inside `evo_tools/L2Mocks/`
-- ✅ **ALWAYS** reference mock files from `evo_tools/L2Mocks/` in CMakeLists.txt
-- ❌ **NEVER** add new mock files to `evo_tools/mocks/` for L2 tests
-- ❌ **NEVER** reference `evo_tools/mocks/` paths in L2 test build configuration
+---
 
-**For existing L2 tests:** If any mock reference points to `evo_tools/mocks/`, it must be corrected to use the equivalent file under `evo_tools/L2Mocks/`.
+**Rule 1 — Existing L2 Tests: Always Reference Mocks from `evo_tools/L2Mocks/`**
 
-**Example - WRONG:**
+For existing L2 tests, every mock file reference in `CMakeLists.txt` and any other build
+configuration must point to `evo_tools/L2Mocks/`. If an existing L2 test currently
+references a mock from `evo_tools/mocks/`, it **must** be corrected to use the
+equivalent file under `evo_tools/L2Mocks/`.
+
+- ✅ **ALWAYS** update existing L2 test references to use `evo_tools/L2Mocks/`
+- ❌ **NEVER** leave any existing L2 test referencing a mock from `evo_tools/mocks/`
+
+**Example - WRONG (existing test):**
 ```cmake
-# ❌ Wrong - referencing evo_tools/mocks/ in an L2 test
+# ❌ Wrong - existing L2 test still referencing evo_tools/mocks/
 set(MOCK_FILES
     ${PROJECT_ROOT}/evo_tools/mocks/core_4_0/core_4_0CommonMock.cpp
 )
 ```
 
-**Example - CORRECT:**
+**Example - CORRECT (existing test):**
 ```cmake
-# ✅ Correct - referencing evo_tools/L2Mocks/ in an L2 test
+# ✅ Correct - existing L2 test updated to reference evo_tools/L2Mocks/
 set(MOCK_FILES
     ${PROJECT_ROOT}/evo_tools/L2Mocks/core_4_0/core_4_0CommonMock.cpp
 )
 ```
+
+---
+
+**Rule 2 — New L2 Tests: Always Place New Mock Files in `evo_tools/L2Mocks/`**
+
+For any new L2 tests being added, all new mock files must be created inside
+`evo_tools/L2Mocks/`. Nothing should be added to `evo_tools/mocks/` for L2 tests.
+
+- ✅ **ALWAYS** create new L2 mock files inside `evo_tools/L2Mocks/`
+- ✅ **ALWAYS** reference the new mock files from `evo_tools/L2Mocks/` in `CMakeLists.txt`
+- ❌ **NEVER** add new mock files to `evo_tools/mocks/` for L2 tests
+- ❌ **NEVER** reference `evo_tools/mocks/` paths in any new L2 test build configuration
+
+**Example - WRONG (new test):**
+```cmake
+# ❌ Wrong - new L2 mock placed/referenced under evo_tools/mocks/
+set(MOCK_FILES
+    ${PROJECT_ROOT}/evo_tools/mocks/new_component/newComponentMock.cpp
+)
+```
+
+**Example - CORRECT (new test):**
+```cmake
+# ✅ Correct - new L2 mock placed/referenced under evo_tools/L2Mocks/
+set(MOCK_FILES
+    ${PROJECT_ROOT}/evo_tools/L2Mocks/new_component/newComponentMock.cpp
+)
+```
+
+---
+
+**Rationale:**
+`evo_tools/mocks/` is reserved for L1 (unit) test mocks. Keeping all L2 mock files
+under `evo_tools/L2Mocks/` ensures a clean separation between L1 and L2 test
+infrastructure, avoids accidental cross-contamination between test levels, and makes
+it immediately clear which mock belongs to which testing layer.
 
 ### 1.4 Build Configuration
 

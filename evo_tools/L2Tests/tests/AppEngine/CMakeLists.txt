@@ -38,7 +38,7 @@ cmake_minimum_required(VERSION 3.8)
    set(TEST_FILE_OFFSET ./)
    set(SRC_FILE_OFFSET ../../../../../../evo_middleware/engine)
    set(INC_FILE_OFFSET ../../../../..)
-   set(MOCK_FILE_OFFSET ../../../mocks)
+   set(MOCK_FILE_OFFSET ../../../L2Mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
    set(BASEDIR ${CMAKE_CURRENT_SOURCE_DIR}/../../headers)
 
@@ -83,7 +83,7 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/core_4_0/core_4_0CommonMock.cpp
         ${MOCK_FILE_OFFSET}/core_4_0/Client_CfgCommonMock.cpp
         ${MOCK_FILE_OFFSET}/storage_util/storage_utilCommonMock.cpp
-        ${MOCK_FILE_OFFSET}/cmcf_evolution/cmcf_evolutionMock.cpp
+        ${MOCK_FILE_OFFSET}/cmcf_evolution/cmcf_evolutionCommonMock.cpp
         ${MOCK_FILE_OFFSET}/urcm/urcmCommonMock.cpp
         ${MOCK_FILE_OFFSET}/casm/casmCommonMock.cpp
         ${MOCK_FILE_OFFSET}/LPS/lpsapi_CommonMock.cpp
@@ -92,12 +92,12 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/HDI_CDI_SHIM_2_0/HDI_CDI_SHIM_2_0CommonMock.cpp
         ${MOCK_FILE_OFFSET}/MH_VWS/mh_vwsCommonMock.cpp
         ${MOCK_FILE_OFFSET}/msp/mspCommonMock.cpp
-        ${MOCK_FILE_OFFSET}/deviceman/devicemanMock.cpp
+        ${MOCK_FILE_OFFSET}/deviceman/devicemanCommonMock.cpp
         ${MOCK_FILE_OFFSET}/data_provider/data_providerCommonMock.cpp
         ${MOCK_FILE_OFFSET}/mhc_http_wrapper/mhc_http_wrapperCommonMock.cpp
-        ${MOCK_FILE_OFFSET}/httpserver/httpserverMock.cpp
+        ${MOCK_FILE_OFFSET}/httpserver/httpserverCommonMock.cpp
         ${MOCK_FILE_OFFSET}/xsetup/xsetupCommonMock.cpp
-        ${MOCK_FILE_OFFSET}/mhc/mhcApiMock.cpp
+        ${MOCK_FILE_OFFSET}/mhc/mhcApiCommonMock.cpp
         ${MOCK_FILE_OFFSET}/xpsched/xpschedCommonMock.cpp
         ${MOCK_FILE_OFFSET}/evo_mdm/evo_mdmCommonMock.cpp
         ${MOCK_FILE_OFFSET}/Graphics/GraphicsCommonMock.cpp

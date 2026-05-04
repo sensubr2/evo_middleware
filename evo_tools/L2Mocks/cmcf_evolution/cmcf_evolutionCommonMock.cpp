@@ -24,7 +24,7 @@
     for systemconfig_common.h file. It uses Unique class object to handle C to CPP call transition.
  */
 
-#include "cmcf_evolutionMock.h"
+#include "cmcf_evolutionCommonMock.h"
 
 extern "C" {
 

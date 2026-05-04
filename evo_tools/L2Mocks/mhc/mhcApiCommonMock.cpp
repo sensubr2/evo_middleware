@@ -24,7 +24,7 @@
     for MHC API external calls. it uses Unique class object to handle C to CPP call transition.
  */
 
-#include "mhcApiMock.h"
+#include "mhcApiCommonMock.h"
 
 extern "C" {
 

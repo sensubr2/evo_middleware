@@ -32,7 +32,7 @@
 #include "core_4_0CommonMock.h"
 #include "Client_CfgCommonMock.h"
 #include "storage_utilCommonMock.h"
-#include "cmcf_evolutionMock.h"
+#include "cmcf_evolutionCommonMock.h"
 
 #ifdef __cplusplus
 extern "C" {

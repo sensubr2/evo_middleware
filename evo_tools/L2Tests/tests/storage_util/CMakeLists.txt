@@ -38,7 +38,7 @@ cmake_minimum_required(VERSION 3.8)
    set(TEST_FILE_OFFSET ./)
    set(SRC_FILE_OFFSET ../../../../../../evo_middleware/engine)
    set(INC_FILE_OFFSET ../../../../..)
-   set(MOCK_FILE_OFFSET ../../../mocks)
+   set(MOCK_FILE_OFFSET ../../../L2Mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
    set(BASEDIR ${CMAKE_CURRENT_SOURCE_DIR}/../../headers)
 

@@ -24,7 +24,7 @@
     for deviceman API's. It uses Unique class object to handle C to CPP call transition.
  */
 
-#include "devicemanMock.h"
+#include "devicemanCommonMock.h"
 
 extern "C" {
 
