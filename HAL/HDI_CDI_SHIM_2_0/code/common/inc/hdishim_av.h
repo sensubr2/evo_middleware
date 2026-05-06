@@ -269,6 +269,11 @@ typedef struct _shim_WatermarkPayload
 
 HDI_STATUS HDISHIM_SetWatermarkingPayload(SHIM_WATERMARK_PAYLOAD* pstPayload);
 
+/*! \brief Structure for HDISHIM_GetHDMICecDiagInfo API */
+typedef struct hdmi_cec_diag_info {
+    ULONG cec_opcode;
+    ULONG cec_write_error_status;
+} HDMI_CEC_DIAG_INFO;
 
 /* Shall return NOT_OK,  if HDMI device is not reserved */
 HDI_STATUS HDISHIM_GetHDMIPortConfig(DEVICE_NO decoder, AV_PORT port, HDISHIM_HDMI_PortConfig *hdmi_status);
@@ -284,6 +289,8 @@ HDISHIM_HDCP_VER HDISHIM_CurrHDCPProtocol(void);
 HDI_STATUS HDISHIM_GetHDMIOutputDiag(DEVICE_NO decoder, HDI_SHIM_HDMI_DIAG *diag);
 
 HDI_STATUS HDISHIM_BlenderZlistPIPOverOSD( BOOLEAN enable );
+
+HDI_STATUS HDISHIM_GetHDMICecDiagInfo(HDMI_CEC_DIAG_INFO* p_diag_info);
 
 #ifdef ENABLE_TEVEL_SENSOR
 void CoreSendHDCPStatus(HDI_HDCP_STATUS hdi_hdcp_status);

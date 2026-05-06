@@ -52,6 +52,20 @@ extern "C" {
 #define HDMI_FEATURE_EXTENDED_CEC (0x00000800U)
 #endif
 
+/* CEC opcode constants (mirrors shim_hdmi.h defines) */
+#ifndef HDMI_CEC_OPCODE_STANDBY
+#define HDMI_CEC_OPCODE_STANDBY         0x36
+#endif
+#ifndef HDMI_CEC_OPCODE_IMAGE_VIEW_ON
+#define HDMI_CEC_OPCODE_IMAGE_VIEW_ON   0x04
+#endif
+#ifndef HDMI_CEC_OPCODE_ACTIVE_SOURCE
+#define HDMI_CEC_OPCODE_ACTIVE_SOURCE   0x82
+#endif
+#ifndef HDMI_CEC_OPCODE_INACTIVE_SOURCE
+#define HDMI_CEC_OPCODE_INACTIVE_SOURCE 0x9D
+#endif
+
 /* Minimal SHIM_HDMI_CEC struct definition (mirrors shim_hdmi.h) */
 #ifdef SHIM_HDMI_CEC_SUPPORT
 typedef struct _hdmi_cec_
@@ -89,6 +103,36 @@ extern void SHIM_hdmi_TestSetupCEC(uint32_t features);
 
 /* Global CEC state (defined in shim_hdmi.c as a non-static global) */
 extern SHIM_HDMI_CEC g_hdmicec;
+
+#if defined(SHIM_HDMI_CEC_SUPPORT) && defined(SHIM_HDMI_CEC_DIAGNOSTICS)
+typedef enum
+{
+    HDMI_CEC_DIAG_OPCODE_NONE,
+    HDMI_CEC_DIAG_OPCODE_ACTIVE_SOURCE,
+    HDMI_CEC_DIAG_OPCODE_INACTIVE_SOURCE,
+    HDMI_CEC_DIAG_OPCODE_IMAGE_VIEW_ON,
+    HDMI_CEC_DIAG_OPCODE_STANDBY,
+    HDMI_CEC_DIAG_OPCODE_UNDEFINED
+} HDMI_CEC_DIAG_OPCODE;
+
+typedef enum
+{
+    HDMI_CEC_DIAG_WRITE_ERROR_STATUS_NONE,
+    HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT,
+    HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE,
+    HDMI_CEC_DIAG_WRITE_ERROR_STATUS_UNKNOWN
+} HDMI_CEC_DIAG_WRITE_ERROR_STATUS;
+
+#ifndef HDMI_CEC_DIAG_INFO_DEFINED
+#define HDMI_CEC_DIAG_INFO_DEFINED
+typedef struct hdmi_cec_diag_info {
+    ULONG cec_opcode;
+    ULONG cec_write_error_status;
+} HDMI_CEC_DIAG_INFO;
+#endif /* HDMI_CEC_DIAG_INFO_DEFINED */
+
+extern HDI_STATUS HDISHIM_GetHDMICecDiagInfo(HDMI_CEC_DIAG_INFO* p_diag_info);
+#endif /* defined(SHIM_HDMI_CEC_SUPPORT) && defined(SHIM_HDMI_CEC_DIAGNOSTICS) */
 
 /* Declare __wrap_ioctl used via --wrap linker option */
 extern int __wrap_ioctl(int fd, unsigned long request, void *arg);

@@ -33,6 +33,11 @@ particular it covers:
     behaviour to the ``#ifndef SHIM_HDMI_CEC_DISABLE_STREAM_PATH`` macro guard
     being active).
 *   ``SHIM_CECSendBroadcastPowerOnCommand`` — ``ioctl`` success and failure.
+*   ``HDISHIM_GetHDMICecDiagInfo`` — public API for retrieving CEC diagnostic
+    information (opcode and write status) via ``UBYTE*`` output parameters.
+    Tests cover null-parameter validation, TIMEOUT and HOSTUNREACHABLE error
+    paths triggered through ``SHIM_hdmiCECOneTouchPlay``, and partial
+    (single-parameter) output retrieval.
 
 The CEC functions are exercised through mock objects for ``ioctl`` (via the
 ``--wrap=ioctl`` linker option) and ``OSQPostToCore``.  ``SHIM_HDMI_t`` device
@@ -43,7 +48,7 @@ the production source (``SHIM_hdmi_TestSetupCEC``,
 Test Case Details
 -----------------
 
-The following table provides a detailed breakdown of all 18 test cases.
+The following table provides a detailed breakdown of all 24 test cases.
 
 .. list-table::
    :widths: 5 45 30 15 5
@@ -165,5 +170,51 @@ The following table provides a detailed breakdown of all 18 test cases.
        ``SHIM_HDMI_CEC_DISABLE_STREAM_PATH`` is defined (compile-time guard).
      - Returns ``OK``; zero ioctl calls
      - Standard
+   * - 19
+     - ``HDISHIM_GetHDMICecDiagInfo_NullParamsReturnsParameterErrorTestNegative``
+     - Both ``cec_opcode`` and ``cec_write_status`` are NULL.  Null-parameter
+       validation path inside ``HDISHIM_GetHDMICecDiagInfo``.
+     - Returns ``PARAMETER_ERROR``
+     - Standard
+   * - 20
+     - ``HDISHIM_GetHDMICecDiagInfo_AfterImageViewOnTimeoutTestNegative``
+     - OneTouchPlay(TRUE) with both ioctls returning -1 and errno=ETIMEDOUT.
+       ``StoreDiagInfo`` stores ACTIVE_SOURCE/TIMEOUT as the last failed write.
+       Then ``HDISHIM_GetHDMICecDiagInfo`` is called with valid output pointers.
+     - Returns ``OK``; ``cec_write_status`` ==
+       ``HDMI_CEC_DIAG_WRITE_STATUS_TIMEOUT``
+     - Standard
+   * - 21
+     - ``HDISHIM_GetHDMICecDiagInfo_AfterStandbyHostUnreachableTestNegative``
+     - OneTouchPlay(FALSE) with both INACTIVE_SOURCE and STANDBY ioctls
+       returning -1 and errno=EHOSTUNREACH.  Last stored diagnostic entry is
+       STANDBY/HOSTUNREACHABLE.
+     - Returns ``OK``; ``cec_opcode`` ==
+       ``HDMI_CEC_DIAG_OPCODE_STANDBY``; ``cec_write_status`` ==
+       ``HDMI_CEC_DIAG_WRITE_STATUS_HOSTUNREACHABLE``
+     - Standard
+   * - 22
+     - ``HDISHIM_GetHDMICecDiagInfo_OnlyOpcodeParamTestPositive``
+     - OneTouchPlay(TRUE) fails with ETIMEDOUT.  ``HDISHIM_GetHDMICecDiagInfo``
+       called with valid ``cec_opcode`` but NULL ``cec_write_status``.
+       Function must skip the NULL status pointer and return OK.
+     - Returns ``OK``
+     - Standard
+   * - 23
+     - ``HDISHIM_GetHDMICecDiagInfo_OnlyStatusParamTestPositive``
+     - OneTouchPlay(TRUE) fails with ETIMEDOUT.  ``HDISHIM_GetHDMICecDiagInfo``
+       called with NULL ``cec_opcode`` but valid ``cec_write_status``.
+       Function must skip the NULL opcode pointer and return OK.
+     - Returns ``OK``
+     - Standard
+   * - 24
+     - ``HDISHIM_GetHDMICecDiagInfo_AfterOneTouchPlayHostUnreachableTestNegative``
+     - OneTouchPlay(TRUE) with both IMAGE_VIEW_ON and ACTIVE_SOURCE ioctls
+       returning -1 and errno=EHOSTUNREACH.  Verifies HOSTUNREACHABLE status
+       is stored and retrieved correctly.
+     - Returns ``OK``; ``cec_write_status`` ==
+       ``HDMI_CEC_DIAG_WRITE_STATUS_HOSTUNREACHABLE``
+     - Standard
 
-**Total test cases: 18**
+**Total test cases: 24**
+

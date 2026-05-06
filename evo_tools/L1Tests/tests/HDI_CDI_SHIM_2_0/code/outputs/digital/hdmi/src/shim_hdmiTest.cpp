@@ -32,6 +32,7 @@
  */
 
 #include "shim_hdmiMock.h"
+#include <cerrno>
 
 /* External CEC global accessible from shim_hdmi.c (static in that TU,
  * but we control it by resetting inside each test's SetUp). */
@@ -568,5 +569,258 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
 
     EXPECT_EQ(result, (HDI_STATUS)OK);
 }
+
+#ifdef SHIM_HDMI_CEC_DIAGNOSTICS
+
+/**
+ * @Test Case Number: 19
+ * @brief: HDISHIM_GetHDMICecDiagInfo returns PARAMETER_ERROR when
+ *         output struct pointer is NULL.
+ * @details: When p_diag_info is NULL, the function must return
+ *           PARAMETER_ERROR without accessing the diagnostic info struct.
+ * @param[in]    : p_diag_info=NULL
+ * @return       : PARAMETER_ERROR
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+    HDISHIM_GetHDMICecDiagInfo_NullParamsReturnsParameterErrorTestNegative)
+{
+    HDI_STATUS result = HDISHIM_GetHDMICecDiagInfo(NULL);
+
+    EXPECT_EQ(result, (HDI_STATUS)PARAMETER_ERROR);
+}
+
+/**
+ * @Test Case Number: 20
+ * @brief: HDISHIM_GetHDMICecDiagInfo returns TIMEOUT write_error_status
+ *         after OneTouchPlay TRUE when both ioctls fail with ETIMEDOUT.
+ * @details: After SHIM_hdmiCECOneTouchPlay(TRUE) where IMAGE_VIEW_ON and
+ *           ACTIVE_SOURCE ioctls both return -1 with errno=ETIMEDOUT,
+ *           HDISHIM_GetHDMICecDiagInfo must return OK and report
+ *           HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT for the last failed write.
+ * @param[in]    : value=TRUE, both ioctls set errno=ETIMEDOUT
+ * @return       : OK, cec_write_error_status == HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+    HDISHIM_GetHDMICecDiagInfo_AfterImageViewOnTimeoutTestNegative)
+{
+    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
+    HDI_STATUS result;
+
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .Times(2)
+        .WillRepeatedly(DoAll(
+            Invoke([](int, unsigned long, void *)
+                { errno = ETIMEDOUT; }),
+            Return(-1)));
+
+    (void)SHIM_hdmiCECOneTouchPlay(TRUE);
+
+    result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
+
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+    EXPECT_EQ(diag_info.cec_write_error_status,
+              (ULONG)HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT);
+}
+
+/**
+ * @Test Case Number: 21
+ * @brief: HDISHIM_GetHDMICecDiagInfo reports STANDBY opcode and
+ *         HOST_UNREACHABLE status after OneTouchPlay FALSE when both
+ *         ioctls fail with EHOSTUNREACH.
+ * @details: SHIM_hdmiCECOneTouchPlay(FALSE) sends INACTIVE_SOURCE and
+ *           (with SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE defined)
+ *           STANDBY. When both writes fail with EHOSTUNREACH the last
+ *           stored diagnostic entry is STANDBY/HOST_UNREACHABLE.
+ * @param[in]    : value=FALSE, both ioctls set errno=EHOSTUNREACH
+ * @return       : OK, cec_opcode==HDMI_CEC_DIAG_OPCODE_STANDBY,
+ *                 cec_write_error_status==HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+    HDISHIM_GetHDMICecDiagInfo_AfterStandbyHostUnreachableTestNegative)
+{
+    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
+    HDI_STATUS result;
+
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .Times(2)
+        .WillRepeatedly(DoAll(
+            Invoke([](int, unsigned long, void *)
+                { errno = EHOSTUNREACH; }),
+            Return(-1)));
+
+    (void)SHIM_hdmiCECOneTouchPlay(FALSE);
+
+    result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
+
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+    EXPECT_EQ(diag_info.cec_opcode, (ULONG)HDMI_CEC_DIAG_OPCODE_STANDBY);
+    EXPECT_EQ(diag_info.cec_write_error_status,
+              (ULONG)HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE);
+}
+
+/**
+ * @Test Case Number: 22
+ * @brief: HDISHIM_GetHDMICecDiagInfo with valid struct pointer returns OK.
+ * @details: When a valid struct pointer is provided, the function returns OK
+ *           and populates the struct fields.
+ * @param[in]    : p_diag_info=valid
+ * @return       : OK
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+    HDISHIM_GetHDMICecDiagInfo_ValidStructReturnsOkTestPositive)
+{
+    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
+    HDI_STATUS result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
+
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+}
+
+/**
+ * @Test Case Number: 23
+ * @brief: HDISHIM_GetHDMICecDiagInfo reports ACTIVE_SOURCE opcode after
+ *         OneTouchPlay TRUE when both ioctls fail with ETIMEDOUT.
+ * @details: SHIM_hdmiCECOneTouchPlay(TRUE) sends IMAGE_VIEW_ON first then
+ *           ACTIVE_SOURCE. When both writes fail, the last stored diagnostic
+ *           entry is ACTIVE_SOURCE/TIMEOUT (last write overwrites first).
+ * @param[in]    : value=TRUE, both ioctls set errno=ETIMEDOUT
+ * @return       : OK, cec_opcode==HDMI_CEC_DIAG_OPCODE_ACTIVE_SOURCE,
+ *                 cec_write_error_status==HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+    HDISHIM_GetHDMICecDiagInfo_ActiveSourceTimeoutTestPositive)
+{
+    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
+    HDI_STATUS result;
+
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .Times(2)
+        .WillRepeatedly(DoAll(
+            Invoke([](int, unsigned long, void *)
+                { errno = ETIMEDOUT; }),
+            Return(-1)));
+
+    (void)SHIM_hdmiCECOneTouchPlay(TRUE);
+
+    result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
+
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+    EXPECT_EQ(diag_info.cec_opcode, (ULONG)HDMI_CEC_DIAG_OPCODE_ACTIVE_SOURCE);
+    EXPECT_EQ(diag_info.cec_write_error_status,
+              (ULONG)HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT);
+}
+
+/**
+ * @Test Case Number: 24
+ * @brief: HDISHIM_GetHDMICecDiagInfo returns HOST_UNREACHABLE status
+ *         after OneTouchPlay TRUE when both ioctls fail with EHOSTUNREACH.
+ * @details: After SHIM_hdmiCECOneTouchPlay(TRUE) where IMAGE_VIEW_ON and
+ *           ACTIVE_SOURCE ioctls both return -1 with errno=EHOSTUNREACH,
+ *           HDISHIM_GetHDMICecDiagInfo must return OK and report
+ *           HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE.
+ * @param[in]    : value=TRUE, both ioctls set errno=EHOSTUNREACH
+ * @return       : OK,
+ *           cec_write_error_status==HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+    HDISHIM_GetHDMICecDiagInfo_AfterOneTouchPlayHostUnreachableTestNegative)
+{
+    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
+    HDI_STATUS result;
+
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .Times(2)
+        .WillRepeatedly(DoAll(
+            Invoke([](int, unsigned long, void *)
+                { errno = EHOSTUNREACH; }),
+            Return(-1)));
+
+    (void)SHIM_hdmiCECOneTouchPlay(TRUE);
+
+    result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
+
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+    EXPECT_EQ(diag_info.cec_write_error_status,
+              (ULONG)HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE);
+}
+
+/**
+ * @Test Case Number: 25
+ * @brief: HDISHIM_GetHDMICecDiagInfo reports IMAGE_VIEW_ON/TIMEOUT when
+ *         first ioctl fails and second succeeds.
+ * @details: SHIM_hdmiCECOneTouchPlay(TRUE) sends IMAGE_VIEW_ON first then
+ *           ACTIVE_SOURCE. When only the first ioctl fails (errno=ETIMEDOUT)
+ *           and the second succeeds, the diagnostic stores IMAGE_VIEW_ON/TIMEOUT
+ *           (success path does not overwrite the diagnostic store).
+ * @param[in]    : value=TRUE, first ioctl errno=ETIMEDOUT returns -1,
+ *                 second ioctl returns 0 (success)
+ * @return       : OK, cec_opcode==HDMI_CEC_DIAG_OPCODE_IMAGE_VIEW_ON,
+ *                 cec_write_error_status==HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+    HDISHIM_GetHDMICecDiagInfo_FirstIoctlFailsSecondSucceedsTestNegative)
+{
+    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
+    HDI_STATUS result;
+
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .WillOnce(DoAll(
+            Invoke([](int, unsigned long, void *)
+                { errno = ETIMEDOUT; }),
+            Return(-1)))
+        .WillOnce(Return(0));
+
+    (void)SHIM_hdmiCECOneTouchPlay(TRUE);
+
+    result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
+
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+    EXPECT_EQ(diag_info.cec_opcode, (ULONG)HDMI_CEC_DIAG_OPCODE_IMAGE_VIEW_ON);
+    EXPECT_EQ(diag_info.cec_write_error_status,
+              (ULONG)HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT);
+}
+
+/**
+ * @Test Case Number: 26
+ * @brief: HDISHIM_GetHDMICecDiagInfo reports ACTIVE_SOURCE/TIMEOUT when
+ *         first ioctl succeeds and second fails.
+ * @details: SHIM_hdmiCECOneTouchPlay(TRUE) sends IMAGE_VIEW_ON first then
+ *           ACTIVE_SOURCE. When the first ioctl succeeds and the second fails
+ *           (errno=ETIMEDOUT), only the second failure is stored in the
+ *           diagnostic (ACTIVE_SOURCE/TIMEOUT).
+ * @param[in]    : value=TRUE, first ioctl returns 0 (success),
+ *                 second ioctl errno=ETIMEDOUT returns -1
+ * @return       : OK, cec_opcode==HDMI_CEC_DIAG_OPCODE_ACTIVE_SOURCE,
+ *                 cec_write_error_status==HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+    HDISHIM_GetHDMICecDiagInfo_FirstIoctlSucceedsSecondFailsTestNegative)
+{
+    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
+    HDI_STATUS result;
+
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .WillOnce(Return(0))
+        .WillOnce(DoAll(
+            Invoke([](int, unsigned long, void *)
+                { errno = ETIMEDOUT; }),
+            Return(-1)));
+
+    (void)SHIM_hdmiCECOneTouchPlay(TRUE);
+
+    result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
+
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+    EXPECT_EQ(diag_info.cec_opcode, (ULONG)HDMI_CEC_DIAG_OPCODE_ACTIVE_SOURCE);
+    EXPECT_EQ(diag_info.cec_write_error_status,
+              (ULONG)HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT);
+}
+
+#endif /* SHIM_HDMI_CEC_DIAGNOSTICS */
 
 } /* namespace */

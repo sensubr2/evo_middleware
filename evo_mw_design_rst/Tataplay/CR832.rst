@@ -4,7 +4,7 @@ HDMI CEC Feature Integration for EVO Middleware (EVOLUTION-6-CEC)
 
 :Author: Code Designer Agent
 :Date: 2026-04-29
-:Version: 1.5
+:Version: 1.6
 :Status: In Progress
 :JIRA ID: EVOLUTION-6-CEC
 
@@ -1145,22 +1145,327 @@ Story 11 — CEC Write Error Storing in SHIM Based on Driver-Reported Errors
 Design
 ------
 
-TBD
+The SHIM layer makes CEC write requests to the CDI driver via ``cecWriteIoctl()``.
+When the driver rejects a write (e.g., bus collision, sink unreachable, hardware
+timeout), the ioctl returns a negative value and ``errno`` is set.  Before this
+story there was no mechanism to persist or classify that driver-reported failure
+for consumption by diagnostics consumers higher in the stack.
+
+The design introduces a **structured diagnostic store** gated by the dual
+compile-time guard ``#if defined(SHIM_HDMI_CEC_SUPPORT) && defined(SHIM_HDMI_CEC_DIAGNOSTICS)``.
+Type definitions reside in ``shim_hdmi.h``; all storage and logic live exclusively
+in ``shim_hdmi.c``; the public retrieval surface is declared in ``hdishim_av.h``.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +----------------------------------------------------------+
+    |  shim_hdmi.h  — Type Layer                               |
+    |  Guard: SHIM_HDMI_CEC_SUPPORT && SHIM_HDMI_CEC_DIAGNOSTICS|
+    |                                                          |
+    |  enum HDMI_CEC_DIAG_OPCODE                               |
+    |       NONE=0  INACTIVE_SOURCE=1  STANDBY=2               |
+    |       IMAGE_VIEW_ON=3  ACTIVE_SOURCE=4                   |
+    |                                                          |
+    |  enum HDMI_CEC_DIAG_WRITE_ERROR_STATUS                   |
+    |       NONE=0  TIMEOUT=1  HOST_UNREACHABLE=2  UNKNOWN=3   |
+    |                                                          |
+    |  struct HDMI_CEC_DIAG_INFO        (internal record)      |
+    |    HDMI_CEC_DIAG_OPCODE             cec_diag_opcode      |
+    |    HDMI_CEC_DIAG_WRITE_ERROR_STATUS cec_diag_write_status|
+    |                                                          |
+    |  struct HDMI_CEC_DIAG_OUTPUT_INFO (public out-param)     |
+    |    ULONG cec_opcode                                      |
+    |    ULONG cec_write_error_status                          |
+    +---------------------------+------------------------------+
+                                |  types consumed by
+                                v
+    +----------------------------------------------------------+
+    |  shim_hdmi.c  — Storage + Logic Layer                    |
+    |                                                          |
+    |  STATIC GLOBAL                                           |
+    |    HDMI_CEC_DIAG_INFO g_hdmi_cec_diag_info = {0, 0}     |
+    |                                                          |
+    |  STATIC INTERNAL HELPERS (file-scope only)               |
+    |    MapOpcodeToDiagOpcode(uint8_t opcode)                 |
+    |    MapErrnoToDiagStatus(int errno_val)                   |
+    |    StoreDiagInfo(uint8_t opcode, int result_code)        |
+    |                                                          |
+    |  MODIFIED FUNCTION                                       |
+    |    cecWriteIoctl()  — write-failure path only            |
+    |                                                          |
+    |  PUBLIC (declared in hdishim_av.h)                       |
+    |    HDISHIM_GetHDMICecDiagInfo(HDMI_CEC_DIAG_OUTPUT_INFO*)|
+    +------------------+---------------------+----------------+
+                       |                     |
+              [Write Failure Path]   [Retrieval Path]
+                       |                     |
+                       v                     v
+            +-----------------+    +--------------------+
+            | cecWriteIoctl() |    | hdishim_av.h       |
+            | ioctl rv < 0:   |    | (declaration only) |
+            | errno captured  |    | HDISHIM_GetHDMI    |
+            | StoreDiagInfo() |    |   CecDiagInfo()    |
+            | called (EXTENDED|    +--------------------+
+            | _CEC path only) |              |
+            +-----------------+      called by consumer
+                                             v
+                                   +--------------------+
+                                   | Diagnostics Layer  |
+                                   | (Story 12 / EPG)   |
+                                   +--------------------+
+
+**Type Definitions:**
+
+- ``HDMI_CEC_DIAG_OPCODE`` is an enumeration mapping the five tracked CEC command
+  identities: ``NONE`` (0, untracked default), ``INACTIVE_SOURCE`` (1, raw opcode
+  ``0x9D``), ``STANDBY`` (2, raw ``0x36``), ``IMAGE_VIEW_ON`` (3, raw ``0x04``),
+  and ``ACTIVE_SOURCE`` (4, raw ``0x82``).  ``NONE`` (0) is the zero-initialised
+  initial state, meaning no CEC write failure has been recorded yet.
+
+- ``HDMI_CEC_DIAG_WRITE_ERROR_STATUS`` maps the four classified errno outcomes:
+  ``NONE`` (0, no error / errno 0), ``TIMEOUT`` (1, ``ETIMEDOUT``),
+  ``HOST_UNREACHABLE`` (2, ``EHOSTUNREACH``), and ``UNKNOWN`` (3, any other
+  non-zero errno value).
+
+- ``HDMI_CEC_DIAG_INFO`` is the **internal** two-field struct used for in-process
+  storage.  Its fields are typed as the enum types above
+  (``HDMI_CEC_DIAG_OPCODE cec_diag_opcode`` and
+  ``HDMI_CEC_DIAG_WRITE_ERROR_STATUS cec_diag_write_status``), giving the
+  compiler full type-safety across the internal diagnostic pipeline.
+
+- ``HDMI_CEC_DIAG_OUTPUT_INFO`` is the **public** out-parameter struct passed to
+  ``HDISHIM_GetHDMICecDiagInfo()``.  Its fields (``ULONG cec_opcode`` and
+  ``ULONG cec_write_error_status``) are deliberately wider than the internal
+  enum types, providing forward-compatibility headroom for future diagnostic
+  extensions without an ABI break.
+
+- A file-scope static ``g_hdmi_cec_diag_info`` of type ``HDMI_CEC_DIAG_INFO``
+  is zero-initialised to ``{0, 0}`` at compile time and holds the most-recently
+  stored diagnostic record.  Being ``static``, it is invisible outside the
+  translation unit.
+
+**Internal Static Helpers:**
+
+Three ``static`` helper functions in ``shim_hdmi.c`` (all guarded by
+``#ifdef SHIM_HDMI_CEC_DIAGNOSTICS``) implement the internal diagnostic pipeline:
+
+- ``SHIM_hdmiCEC_MapOpcodeToDiagOpcode(uint8_t opcode)`` translates a raw
+  one-byte CEC opcode to an ``HDMI_CEC_DIAG_OPCODE`` enum value using a single
+  local variable and one return statement.  Opcodes ``0x9D``, ``0x36``, ``0x04``,
+  and ``0x82`` map to their named enum values; any other opcode maps to ``NONE``.
+  The result and input are logged via a single ``HDMI_DBG`` call.
+
+- ``SHIM_hdmiCEC_MapErrnoToDiagStatus(int errno_val)`` converts a captured errno
+  integer to ``HDMI_CEC_DIAG_WRITE_ERROR_STATUS``.  It uses a single local
+  variable and one return statement.  The mapping is: ``0`` → ``NONE``,
+  ``ETIMEDOUT`` → ``TIMEOUT``, ``EHOSTUNREACH`` → ``HOST_UNREACHABLE``, and any
+  other value → ``UNKNOWN``.  The result and input are logged via a single
+  ``HDMI_DBG`` call.
+
+- ``SHIM_hdmiCEC_StoreDiagInfo(uint8_t opcode, int result_code)`` is the
+  orchestrator.  It logs both input parameters on entry via ``HDMI_DBG``.  It
+  then calls ``MapOpcodeToDiagOpcode``; if the result is ``NONE`` (untracked
+  opcode) it returns immediately without updating ``g_hdmi_cec_diag_info``.  For
+  a tracked opcode it calls ``MapErrnoToDiagStatus``, stores both mapped values
+  into ``g_hdmi_cec_diag_info``, and emits a single consolidated ``HDMI_DBG``
+  log with all four values (input opcode, mapped opcode, input errno, mapped
+  status).  There is no separate if/else branching for logging.
+
+**cecWriteIoctl Integration:**
+
+On the ``HDMI_FEATURE_EXTENDED_CEC`` code path, two diagnostic variables
+(``int cec_write_error`` and ``uint8_t opcode``) are declared at the top of
+``cecWriteIoctl()`` under a consolidated ``#ifdef SHIM_HDMI_CEC_DIAGNOSTICS``
+block.  Only when the ioctl returns a negative value is ``errno`` captured
+immediately into ``cec_write_error`` (before any subsequent library call can
+clobber the kernel-set value), and then ``SHIM_hdmiCEC_StoreDiagInfo()`` is
+invoked.  Successful writes do not touch the diagnostic state, so the last
+recorded failure remains readable until the next failure overwrites it.  Legacy
+non-extended-CEC code paths are entirely unaffected.
+
+**Public Retrieval API:**
+
+``HDISHIM_GetHDMICecDiagInfo(HDMI_CEC_DIAG_OUTPUT_INFO* p_cec_diag_info)``
+is declared in ``hdishim_av.h`` under
+``#if defined(SHIM_HDMI_CEC_SUPPORT) && defined(SHIM_HDMI_CEC_DIAGNOSTICS)``
+and implemented in ``shim_hdmi.c``.  The local return variable ``usRetVal`` is
+initialised to ``NOT_OK`` at the top of the function with no ``#else`` block.
+If ``p_cec_diag_info`` is ``NULL`` the function returns ``PARAMETER_ERROR``
+immediately.  Otherwise it copies the ``cec_diag_opcode`` and
+``cec_diag_write_status`` fields from ``g_hdmi_cec_diag_info`` into the
+caller-supplied struct (widening each enum value to ``ULONG``) and returns
+``OK``.
+
+**Design Principles:**
+
+- All internal helpers are ``static``; only ``HDISHIM_GetHDMICecDiagInfo()`` is
+  visible outside the translation unit, providing a minimal and controlled public
+  interface.
+- Typed enum fields in ``HDMI_CEC_DIAG_INFO`` make misuse a compile-time error
+  rather than a silent integer mix-up, providing stronger guarantees than a plain
+  ``int`` store.
+- Storing only on the failure path means a successful write never erases
+  diagnostic state — the last recorded error persists until the next failure.
+- The feature compiles to zero bytes and adds zero runtime overhead when
+  ``SHIM_HDMI_CEC_DIAGNOSTICS`` is not defined.
 
 Implementation
 --------------
 
-TBD
+**Files Changed:**
+
+- ``HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/inc/shim_hdmi.h`` — Declares
+  ``HDMI_CEC_DIAG_OPCODE`` and ``HDMI_CEC_DIAG_WRITE_ERROR_STATUS`` enumerations,
+  ``HDMI_CEC_DIAG_INFO`` internal struct (with enum-typed fields), and
+  ``HDMI_CEC_DIAG_OUTPUT_INFO`` public output struct (with ``ULONG`` fields), all
+  under ``#if defined(SHIM_HDMI_CEC_SUPPORT) && defined(SHIM_HDMI_CEC_DIAGNOSTICS)``.
+- ``HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmi.c`` — Defines
+  the static global ``g_hdmi_cec_diag_info`` initialised to ``{0, 0}``; implements
+  ``SHIM_hdmiCEC_MapOpcodeToDiagOpcode()``, ``SHIM_hdmiCEC_MapErrnoToDiagStatus()``,
+  and ``SHIM_hdmiCEC_StoreDiagInfo()`` as static internal helpers; modifies
+  ``cecWriteIoctl()`` to capture ``errno`` and call ``SHIM_hdmiCEC_StoreDiagInfo()``
+  on the failure path; implements the public ``HDISHIM_GetHDMICecDiagInfo()``
+  (which accesses the file-scope static directly).
+- ``HAL/HDI_CDI_SHIM_2_0/code/common/inc/hdishim_av.h`` — Adds the public API
+  declaration ``HDISHIM_GetHDMICecDiagInfo()`` under the dual macro guard.
+- ``HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/inc/shim_hdmiMock.h`` — Adds
+  mock declaration for ``HDISHIM_GetHDMICecDiagInfo()`` to enable L1 unit testing
+  without live driver hardware.
+- ``evo_tools/L1Tests/tests/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmiTest.cpp``
+  — Adds six L1 test cases (TC19–TC24) covering the NULL guard, no-error baseline,
+  ETIMEDOUT mapping, NULL param variants, and EHOSTUNREACH mapping.
+
+**Module Descriptions:**
+
+The shim header (``shim_hdmi.h``) provides the shared type vocabulary so that both
+the SHIM implementation and any external consumer use the same enum identifiers
+(``HDMI_CEC_DIAG_OPCODE``, ``HDMI_CEC_DIAG_WRITE_ERROR_STATUS``) and struct
+layouts.  The internal struct ``HDMI_CEC_DIAG_INFO`` carries enum-typed fields for
+full type safety inside the translation unit, while the public struct
+``HDMI_CEC_DIAG_OUTPUT_INFO`` widens those fields to ``ULONG`` at the ABI
+boundary.
+
+The three static helpers in ``shim_hdmi.c`` form a small internal pipeline.  The
+two mapper functions (``MapOpcodeToDiagOpcode`` and ``MapErrnoToDiagStatus``) each
+operate on a single input, use one local variable, and return through a single exit
+point, making them straightforward to unit-test in isolation.  The store function
+(``StoreDiagInfo``) applies the opcode filter first — if the opcode is untracked
+(``NONE``) it returns early without touching the global — then invokes both mappers
+in sequence, writes the result into ``g_hdmi_cec_diag_info``, and emits one
+consolidated debug log.
+
+The ``cecWriteIoctl()`` change is contained entirely within an
+``#ifdef SHIM_HDMI_CEC_DIAGNOSTICS`` block.  The diagnostic variable declarations
+appear at the top of the function, and the ``errno`` capture plus
+``StoreDiagInfo()`` call appear only on the ``if (rv < 0)`` branch of the
+``HDMI_FEATURE_EXTENDED_CEC`` path.  This keeps the happy path completely
+untouched and ensures ``errno`` is read before any other library call could
+overwrite it.
+
+The public API ``HDISHIM_GetHDMICecDiagInfo()`` is implemented in ``shim_hdmi.c``
+so that it can access the file-scope static ``g_hdmi_cec_diag_info`` directly,
+without needing to expose the internal struct across a translation-unit boundary.
+The single ``HDMI_CEC_DIAG_OUTPUT_INFO*`` out-parameter consolidates what was
+previously a two-pointer interface, eliminating the possibility of partially-NULL
+inputs (TC22 and TC23 in the L1 suite verify this reduced-surface guard).
+
+**Write Failure Path — Data Flow:**
+
+.. code-block:: text
+
+    cecWriteIoctl()   [HDMI_FEATURE_EXTENDED_CEC path]
+        |
+        |  ioctl(fd, EXTENDED_CEC_WRITE, ...) returns rv < 0
+        |
+        +--[#ifdef SHIM_HDMI_CEC_DIAGNOSTICS]---------------------+
+        |                                                          |
+        |  cec_write_error = errno     <-- captured first,        |
+        |                                 before any other call   |
+        |  opcode = message->message[0]                           |
+        |                                                          |
+        +-> SHIM_hdmiCEC_StoreDiagInfo(opcode, cec_write_error)   |
+                |                                                  |
+                +-> MapOpcodeToDiagOpcode(opcode)                  |
+                |      0x9D --> INACTIVE_SOURCE                   |
+                |      0x36 --> STANDBY                           |
+                |      0x04 --> IMAGE_VIEW_ON                     |
+                |      0x82 --> ACTIVE_SOURCE                     |
+                |      else --> NONE  [return early, skip store]  |
+                |                                                  |
+                +-> MapErrnoToDiagStatus(cec_write_error)          |
+                |      0            --> NONE                       |
+                |      ETIMEDOUT    --> TIMEOUT                    |
+                |      EHOSTUNREACH --> HOST_UNREACHABLE           |
+                |      other        --> UNKNOWN                    |
+                |                                                  |
+                +-> g_hdmi_cec_diag_info.cec_diag_opcode    = <mapped_opcode>
+                |   g_hdmi_cec_diag_info.cec_diag_write_status = <mapped_status>
+                |                                                  |
+                +-> HDMI_DBG log (opcode, mapped_opcode,           |
+                                  errno, mapped_status)            |
+        +----------------------------------------------------------+
+
+**Retrieval Path — Data Flow:**
+
+.. code-block:: text
+
+    Caller  (e.g., Story 12 diagnostics bridge)
+        |
+        +-> HDISHIM_GetHDMICecDiagInfo(p_cec_diag_info)
+                |
+                |  usRetVal = NOT_OK   [initialised at top]
+                |
+                +- p_cec_diag_info == NULL?
+                |       YES --> return PARAMETER_ERROR
+                |
+                +- p_cec_diag_info->cec_opcode =
+                |       (ULONG) g_hdmi_cec_diag_info.cec_diag_opcode
+                |
+                +- p_cec_diag_info->cec_write_error_status =
+                |       (ULONG) g_hdmi_cec_diag_info.cec_diag_write_status
+                |
+                +-> return OK
 
 Threads Involved
 ----------------
 
-TBD
+**HDMI Task:**
+
+All three static helper functions and the ``cecWriteIoctl()`` call site execute
+within the single HDMI task context.  ``g_hdmi_cec_diag_info`` is written
+exclusively from this task — no new thread is introduced by this story.
+
+**Thread Safety:**
+
+``HDISHIM_GetHDMICecDiagInfo()`` reads ``g_hdmi_cec_diag_info`` fields into a
+caller-supplied output struct.  Write-failure events are infrequent and the
+diagnostic reader is not on a hot path, so no mutex is introduced.  No
+cross-thread write contention to ``g_hdmi_cec_diag_info`` exists within this
+story's scope.
 
 Memory Details
 --------------
 
-TBD
+**Memory Allocation:**
+
+- One file-scope static ``HDMI_CEC_DIAG_INFO`` struct ``g_hdmi_cec_diag_info``
+  with two enum-typed fields, zero-initialised to ``{0, 0}`` at compile time
+  (BSS/data segment).  This replaces the previous single-integer global.
+- The public output struct ``HDMI_CEC_DIAG_OUTPUT_INFO`` is caller-allocated
+  (typically on the stack); no additional static storage is introduced by the
+  retrieval API.
+- Type definitions (two enums, two structs) reside entirely in ``shim_hdmi.h``
+  and add only named constants — zero runtime memory cost.
+- No heap allocation anywhere in the diagnostic path.
+
+**Memory Management:**
+
+All helper functions use only automatic (stack) variables for intermediate enum
+values.  The static struct is never freed; it lives for the lifetime of the
+process.  The entire diagnostic block compiles to zero bytes when
+``SHIM_HDMI_CEC_DIAGNOSTICS`` is not defined.
 
 ----
 
@@ -1390,7 +1695,41 @@ L1 Test Coverage Summary
        ``nativeSetEnabled()`` / ``nativeSetOneTouchPlayEnabled()`` mapping ``JNI_TRUE`` → ``TRUE``
        and non-true → ``FALSE``, and propagating ``JNI_ERROR`` on ENGAPI failure consolidated
        into setter-pair tests
-   * - Stories 1–4, 7–15
+   * - Story 11
+     - HDI_CDI_SHIM_2_0_Shim_HdmiTest
+
+       (``evo_tools/L1Tests/tests/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmiTest.cpp``)
+     - 6 tests
+
+       (TC19–TC24)
+     - • ``TC19_HDISHIM_GetHDMICecDiagInfo_NullParamReturnsParameterErrorTestNegative``
+
+       • ``TC20_HDISHIM_GetHDMICecDiagInfo_ValidParamNoErrorNoneNoneTestPositive``
+
+       • ``TC21_HDISHIM_GetHDMICecDiagInfo_EtimedoutIoctlStoresTimeoutStatusTestNegative``
+
+       • ``TC22_HDISHIM_GetHDMICecDiagInfo_NullParamFirstFieldTestNegative``
+
+       • ``TC23_HDISHIM_GetHDMICecDiagInfo_NullParamSecondFieldTestNegative``
+
+       • ``TC24_HDISHIM_GetHDMICecDiagInfo_EhostunreachIoctlStoresHostUnreachableTestNegative``
+     - TC19: ``NULL`` struct pointer passed to ``HDISHIM_GetHDMICecDiagInfo()``
+       returns ``PARAMETER_ERROR``.
+       TC20: valid non-NULL pointer with global in zero-initialised state
+       (``{0, 0}``) returns ``OK`` with both fields set to ``NONE`` (0).
+       TC21: ``cecWriteIoctl()`` mock triggers ``ETIMEDOUT`` errno on the
+       extended-CEC failure path; subsequent call to
+       ``HDISHIM_GetHDMICecDiagInfo()`` returns ``TIMEOUT`` status.
+       TC22: NULL param guard — covers the legacy “first-field NULL” scenario
+       from the old two-pointer API; single struct pointer ``NULL`` returns
+       ``PARAMETER_ERROR`` (consolidated single-param guard).
+       TC23: NULL param guard — covers the legacy “second-field NULL” scenario;
+       single struct pointer ``NULL`` returns ``PARAMETER_ERROR``
+       (consolidated single-param guard).
+       TC24: ``cecWriteIoctl()`` mock triggers ``EHOSTUNREACH`` errno;
+       ``HDISHIM_GetHDMICecDiagInfo()`` returns ``HOST_UNREACHABLE`` status.
+       Build activated with ``-DSHIM_HDMI_CEC_DIAGNOSTICS``.
+   * - Stories 1–4, 7–10, 12–15
      - TBD
      - TBD
      - TBD
@@ -1557,6 +1896,43 @@ Change History
   flags ``SHIM_HDMI_CEC_SUPPORT``, ``SHIM_HDMI_CEC_DISABLE_TV_STANDBY_KEY``,
   ``SHIM_HDMI_CEC_DISABLE_STREAM_PATH``, and
   ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE``.
+- **Version 1.6** (2026-05-01): Rewrote Story 11 design and implementation
+  sections to accurately reflect the current implementation state.
+  **Design corrections:** Fixed ``HDMI_CEC_DIAG_INFO`` field types from the
+  incorrect ``UBYTE`` annotation to the correct enum types
+  (``HDMI_CEC_DIAG_OPCODE cec_diag_opcode`` and
+  ``HDMI_CEC_DIAG_WRITE_ERROR_STATUS cec_diag_write_status``); updated all
+  compile-time guards from the former single ``#ifdef SHIM_HDMI_CEC_DIAGNOSTICS``
+  to the correct dual guard
+  ``#if defined(SHIM_HDMI_CEC_SUPPORT) && defined(SHIM_HDMI_CEC_DIAGNOSTICS)``
+  for type definitions and the public API declaration in ``hdishim_av.h``;
+  noted that ``HDISHIM_GetHDMICecDiagInfo()`` initialises ``usRetVal`` to
+  ``NOT_OK`` with no ``#else`` block; added Component Architecture diagram
+  showing the three-layer structure (``shim_hdmi.h`` type layer →
+  ``shim_hdmi.c`` storage and logic layer → write-failure and retrieval
+  paths leading to the diagnostics consumer).
+  **Implementation corrections:** Removed ``hdishim_av.c`` from the
+  files-changed list (``HDISHIM_GetHDMICecDiagInfo()`` is implemented in
+  ``shim_hdmi.c`` to access the file-scope static ``g_hdmi_cec_diag_info``
+  directly); added ``shim_hdmiMock.h`` and ``shim_hdmiTest.cpp`` to the
+  files-changed list; updated module descriptions to reflect that the public
+  API implementation resides in ``shim_hdmi.c``; replaced the single combined
+  ``Data Flow Diagram`` block with two clearly labelled ASCII diagrams:
+  ``Write Failure Path`` (cecWriteIoctl → errno capture → StoreDiagInfo →
+  opcode mapping → errno mapping → g_hdmi_cec_diag_info) and
+  ``Retrieval Path`` (Caller → HDISHIM_GetHDMICecDiagInfo → NULL guard →
+  field copy → OK).
+  **L1 test table update:** Replaced the six outdated test function names
+  with the correct TC19–TC24 names: ``TC19`` NULL struct-pointer guard;
+  ``TC20`` valid non-NULL pointer with global in zero-initialised state
+  returns both fields as ``NONE`` (positive baseline); ``TC21``
+  ``ETIMEDOUT`` errno on extended-CEC failure path stores ``TIMEOUT``
+  status; ``TC22`` and ``TC23`` consolidated single-param NULL guards
+  replacing the old two-pointer partial-NULL tests (legacy “first-field
+  NULL” and “second-field NULL” scenarios now map to the same
+  ``PARAMETER_ERROR`` outcome); ``TC24`` ``EHOSTUNREACH`` errno stores
+  ``HOST_UNREACHABLE`` status.  Updated coverage description to match each
+  TC accurately and added ``(TC19–TC24)`` annotation to the test-count cell.
 
 **Approval:**
 

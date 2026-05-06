@@ -13,3 +13,4 @@ evo_tools/L1Tests/tests/AppEngineRPC/build/
 
 # Agent analysis reports (generated, not committed)
 .github/agent_usage/
+build_hdmi/

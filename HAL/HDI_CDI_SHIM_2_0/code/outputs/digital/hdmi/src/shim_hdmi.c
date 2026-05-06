@@ -304,6 +304,17 @@ static SHIM_HDMI_t g_Hdmi[SHIM_HDMI_MAX_DEVICES];
 extern DECODER_OUTPUT_CAPABILITY g_SHIM_decOpCaps;
 #ifdef SHIM_HDMI_CEC_SUPPORT
 SHIM_HDMI_CEC g_hdmicec;
+
+#ifdef SHIM_HDMI_CEC_DIAGNOSTICS
+/* Global variable to store HDMI CEC diagnostic information, initialized to 0 */
+static HDMI_CEC_DIAG_STORE_INFO g_hdmi_cec_diag_info = {0, 0};
+
+/* Forward declarations for CEC diagnostic helper functions */
+static HDMI_CEC_DIAG_OPCODE SHIM_hdmiCEC_MapOpcodeToDiagOpcode(uint8_t opcode);
+static HDMI_CEC_DIAG_WRITE_ERROR_STATUS SHIM_hdmiCEC_MapErrnoToDiagStatus(int errno_val);
+static void SHIM_hdmiCEC_StoreDiagInfo(uint8_t opcode, int result_code);
+#endif /* SHIM_HDMI_CEC_DIAGNOSTICS */
+
 extern OPERATING_MODES f_operatingMode;
 HDI_STATUS SHIM_hdmiCECOneTouchPlay(BOOLEAN value);
 HDI_STATUS SHIM_hdmiCEC_standby(BOOLEAN val);
@@ -472,7 +483,82 @@ static const hdmi_cdi_hdi_conversion_map  avideo_code_map[SHIM_MAX_NB_EXTENDED_V
 #endif /*SHIM_CONFIG_POWER_HELPER_SUPPORT*/
 #ifdef SHIM_HDMI_CEC_SUPPORT
 
+#ifdef SHIM_HDMI_CEC_DIAGNOSTICS
+/* Function to map raw CEC opcode value to diagnostic opcode enum */
+static HDMI_CEC_DIAG_OPCODE SHIM_hdmiCEC_MapOpcodeToDiagOpcode(uint8_t opcode)
+{
+    HDMI_CEC_DIAG_OPCODE diag_opcode = HDMI_CEC_DIAG_OPCODE_NONE;
 
+    switch(opcode)
+    {
+        case HDMI_CEC_OPCODE_INACTIVE_SOURCE:
+            diag_opcode = HDMI_CEC_DIAG_OPCODE_INACTIVE_SOURCE;
+            break;
+        case HDMI_CEC_OPCODE_STANDBY:
+            diag_opcode = HDMI_CEC_DIAG_OPCODE_STANDBY;
+            break;
+        case HDMI_CEC_OPCODE_IMAGE_VIEW_ON:
+            diag_opcode = HDMI_CEC_DIAG_OPCODE_IMAGE_VIEW_ON;
+            break;
+        case HDMI_CEC_OPCODE_ACTIVE_SOURCE:
+            diag_opcode = HDMI_CEC_DIAG_OPCODE_ACTIVE_SOURCE;
+            break;
+        default:
+            diag_opcode = HDMI_CEC_DIAG_OPCODE_NONE;
+            break;
+    }
+    HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH, "MapOpcodeToDiagOpcode: input opcode=0x%02X, output diag_opcode=%d", opcode, diag_opcode);
+    return diag_opcode;
+}
+
+/* Function to map errno value to diagnostic write status enum */
+static HDMI_CEC_DIAG_WRITE_ERROR_STATUS SHIM_hdmiCEC_MapErrnoToDiagStatus(int errno_val)
+{
+    HDMI_CEC_DIAG_WRITE_ERROR_STATUS write_status = HDMI_CEC_DIAG_WRITE_ERROR_STATUS_NONE;
+
+    if(errno_val == 0)
+    {
+        write_status = HDMI_CEC_DIAG_WRITE_ERROR_STATUS_NONE;
+    }
+    else if(errno_val == ETIMEDOUT)
+    {
+        write_status = HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT;
+    }
+    else if(errno_val == EHOSTUNREACH)
+    {
+        write_status = HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE;
+    }
+    else
+    {
+        write_status = HDMI_CEC_DIAG_WRITE_ERROR_STATUS_UNKNOWN;
+    }
+    HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH, "MapErrnoToDiagStatus: input errno_val=%d, output write_status=%d", errno_val, write_status);
+    return write_status;
+}
+
+/* Function to store CEC write result for opcodes used in CEC Standby and CEC OneTouchPlay Usecase */
+static void SHIM_hdmiCEC_StoreDiagInfo(uint8_t opcode, int result_code)
+{
+    HDMI_CEC_DIAG_OPCODE opcode_type = HDMI_CEC_DIAG_OPCODE_NONE;
+    HDMI_CEC_DIAG_WRITE_ERROR_STATUS write_status = HDMI_CEC_DIAG_WRITE_ERROR_STATUS_NONE;
+    HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH, "StoreDiagInfo: input opcode=0x%02X, result_code=%d", opcode, result_code);
+    opcode_type = SHIM_hdmiCEC_MapOpcodeToDiagOpcode(opcode);
+
+    /* Only track opcodes used in SHIM_hdmiCECOneTouchPlay function */
+    if(opcode_type != HDMI_CEC_DIAG_OPCODE_NONE)
+    {
+        write_status = SHIM_hdmiCEC_MapErrnoToDiagStatus(result_code);
+
+        /* Store the opcode and status type */
+        g_hdmi_cec_diag_info.cec_diag_opcode = opcode_type;
+        g_hdmi_cec_diag_info.cec_diag_write_status = write_status;
+
+        HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH, "StoreDiagInfo: stored opcode=0x%02X, opcode_type=%d, errno=%d, write_error_status=%d",
+                 opcode, opcode_type, result_code, write_status);
+    }
+}
+
+#endif /* SHIM_HDMI_CEC_DIAGNOSTICS */
 
     /* first 4 bits: initiator */
     /* last 4 bits: destination */
@@ -9894,6 +9980,11 @@ int cecWriteIoctl(HDMICECMessage *hdmi_cec_message)
 {
     int rv = NOT_OK;
     SHIM_HDMI_t *pHdmi=&g_Hdmi[SHIM_HDMI_DEVICE_0];
+#ifdef SHIM_HDMI_CEC_DIAGNOSTICS
+    int cec_write_error = 0;
+    uint8_t opcode = 0;
+#endif /* SHIM_HDMI_CEC_DIAGNOSTICS */
+
     HDMI_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_ENTRY,"");
 #ifdef HDMI_FEATURE_EXTENDED_CEC
     if((pHdmi->features & HDMI_FEATURE_EXTENDED_CEC)!=0)
@@ -9901,7 +9992,16 @@ int cecWriteIoctl(HDMICECMessage *hdmi_cec_message)
         rv = ioctl(pHdmi->fd, HDMI_CEC_WRITE_EX, hdmi_cec_message);
         if(rv < 0)
         {
-            HDMI_DBG(ALL_FEATURES,SHIM_LOG_ERROR," HDMI_CEC_WRITE_EX failed ");
+#ifdef SHIM_HDMI_CEC_DIAGNOSTICS
+            /* Store only write errors */
+            cec_write_error = errno;
+            opcode = hdmi_cec_message->message[0];
+
+            /* Call function to store result (failure) in global variable based on opcode */
+            SHIM_hdmiCEC_StoreDiagInfo(opcode, cec_write_error);
+#endif /* SHIM_HDMI_CEC_DIAGNOSTICS */
+            HDMI_DBG(ALL_FEATURES,SHIM_LOG_ERROR,
+                " HDMI_CEC_WRITE_EX failed ");
         }
     }
 #elif defined(HDMI_FEATURE_CEC)
@@ -9913,5 +10013,28 @@ int cecWriteIoctl(HDMICECMessage *hdmi_cec_message)
     HDMI_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_EXIT,"");
     return rv;
 }
-#endif
+#endif /* SHIM_HDMI_CEC_SUPPORT */
 
+/* Function to get the HDMI CEC diagnostic information
+ * Output parameter: p_diag_info must be non-NULL
+ * Returns: OK on success, PARAMETER_ERROR if parameter is NULL, NOT_OK if CEC diagnostics not supported */
+HDI_STATUS HDISHIM_GetHDMICecDiagInfo(HDMI_CEC_DIAG_INFO* p_diag_info)
+{
+    HDI_STATUS usRetVal = NOT_OK;
+#if defined(SHIM_HDMI_CEC_SUPPORT) && defined(SHIM_HDMI_CEC_DIAGNOSTICS)
+    /* Validate that the output parameter is provided */
+    if(p_diag_info == NULL)
+    {
+        HDMI_DBG(ALL_FEATURES,SHIM_LOG_ERROR,"Invalid Parameter: Output parameter must not be NULL");
+        usRetVal = PARAMETER_ERROR;
+    }
+    else
+    {
+        /* Retrieve CEC diagnostic information */
+        p_diag_info->cec_opcode = (ULONG)g_hdmi_cec_diag_info.cec_diag_opcode;
+        p_diag_info->cec_write_error_status = (ULONG)g_hdmi_cec_diag_info.cec_diag_write_status;
+        usRetVal = OK;
+    }
+#endif /* defined(SHIM_HDMI_CEC_SUPPORT) && defined(SHIM_HDMI_CEC_DIAGNOSTICS) */
+    return usRetVal;
+}

@@ -90,6 +90,33 @@ CQ=>ULive02391802 -CLONE of 2387661: Shall provide and interface to turn ON or O
 
 #endif /*#ifdef SHIM_HDMI_CEC_SUPPORT*/
 
+#if defined(SHIM_HDMI_CEC_SUPPORT) && defined(SHIM_HDMI_CEC_DIAGNOSTICS)
+/*! \brief Enum to represent tracked CEC opcodes for diagnostics */
+typedef enum
+{
+    HDMI_CEC_DIAG_OPCODE_NONE,
+    HDMI_CEC_DIAG_OPCODE_ACTIVE_SOURCE,
+    HDMI_CEC_DIAG_OPCODE_INACTIVE_SOURCE,
+    HDMI_CEC_DIAG_OPCODE_IMAGE_VIEW_ON,
+    HDMI_CEC_DIAG_OPCODE_STANDBY,
+    HDMI_CEC_DIAG_OPCODE_UNDEFINED
+}HDMI_CEC_DIAG_OPCODE;
+
+typedef enum
+{
+    HDMI_CEC_DIAG_WRITE_ERROR_STATUS_NONE,
+    HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT,
+    HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE,
+    HDMI_CEC_DIAG_WRITE_ERROR_STATUS_UNKNOWN
+}HDMI_CEC_DIAG_WRITE_ERROR_STATUS;
+
+/*! \brief Internal storage structure for HDMI CEC diagnostic information */
+typedef struct hdmi_cec_diag_store_info {
+    HDMI_CEC_DIAG_OPCODE cec_diag_opcode;
+    HDMI_CEC_DIAG_WRITE_ERROR_STATUS cec_diag_write_status;
+} HDMI_CEC_DIAG_STORE_INFO;
+
+#endif /* defined(SHIM_HDMI_CEC_SUPPORT) && defined(SHIM_HDMI_CEC_DIAGNOSTICS) */
 
 #define HDCP2_2_BITMASK_IN_HDCP2VERSION   0x04
 

@@ -261,7 +261,7 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
      - 10
      - This test suite covers satellite front-end initialization, tuner state management, LNB device handling, and error conditions for the HDI CDI SHIM satellite front-end module.
    * - shim_hdmiTest.cpp
-     - 18
+     - 24
      - This test suite validates the HDMI CEC standby and stream-path handling,
        covering SHIM_hdmiCECOneTouchPlay (ON/OFF paths, STANDBY write
        success/failure including the PR #1644 fix), SHIM_hdmiCEC_standby
@@ -270,10 +270,14 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
        the SHIM_HDMI_CEC_DISABLE_TV_STANDBY_KEY macro guard),
        SHIM_hdmiCEC_set_stream_path (cecWriteIoctl success/failure with CEC
        enabled, and CEC-disabled short-circuit path covering the
-       SHIM_HDMI_CEC_DISABLE_STREAM_PATH macro guard behaviour), and
-       SHIM_CECSendBroadcastPowerOnCommand (ioctl success/failure).
+       SHIM_HDMI_CEC_DISABLE_STREAM_PATH macro guard behaviour),
+       SHIM_CECSendBroadcastPowerOnCommand (ioctl success/failure), and
+       HDISHIM_GetHDMICecDiagInfo (NULL struct-pointer validation returning
+       PARAMETER_ERROR, valid struct returning OK, TIMEOUT and HOST_UNREACHABLE
+       error paths via OneTouchPlay using the new HDMI_CEC_DIAG_OUTPUT_INFO
+       struct-based API with HDMI_CEC_DIAG_WRITE_ERROR_STATUS enum values).
 
-**Total HDI_CDI_SHIM_2_0 Component Test Cases: 55**
+**Total HDI_CDI_SHIM_2_0 Component Test Cases: 61**
 
 .. _logging_client_component_l1_testcases_summary:
 
@@ -452,7 +456,7 @@ This section summarizes the test cases implemented in the storage_util component
 
 Total Test Case Count
 ---------------------
-Total test case count is **806**.
+Total test case count is **812**.
 
 .. note::
-   This includes test cases from all components: AppEngine (203), AppEngineRPC (8), AppEngServer (9), cmaf_ib (17), Core_4_0 (274), Data_Provider (10), EpgEngine (42), HDI_CDI_SHIM_2_0 (55), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), qt_plugins (31), and storage_util (6).
+   This includes test cases from all components: AppEngine (203), AppEngineRPC (8), AppEngServer (9), cmaf_ib (17), Core_4_0 (274), Data_Provider (10), EpgEngine (42), HDI_CDI_SHIM_2_0 (67), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), qt_plugins (31), and storage_util (6).
