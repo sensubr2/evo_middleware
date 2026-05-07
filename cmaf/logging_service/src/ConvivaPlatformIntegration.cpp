@@ -651,10 +651,11 @@ void ConvivaPlatform::memFree(void *memory)
 void ConvivaPlatform::heartBeatTimeOutSlot(ConvivaHeartBeatSessionTimerData *timerData)
 {
     qDebug() << Q_FUNC_INFO <<QDateTime::currentDateTime();
-    if (timerData && timerData->callback && timerData->session)
+    if (timerData && timerData->callback)
     {
         qDebug() << Q_FUNC_INFO << "Calling heartbeat for session:" << timerData->session;
-        timerData->callback(timerData->session);  // Call with correct session
+        // For appTracker events, session will not be there, so session check not required.
+        timerData->callback(timerData->session);
     }
     else
     {
