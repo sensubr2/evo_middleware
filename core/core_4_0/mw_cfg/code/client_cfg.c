@@ -114,6 +114,10 @@
 #define EXTERN_CLIENT_API
 #include "client_cfg.h"
 
+#ifdef FEATURE_APPSTORE
+#include "acmpaitdata.h"
+#endif /* FEATURE_APPSTORE */
+
 #define DEFAULT_IRUNIT_PROTOCOL                     (1) /*Should be greater than zero */
 #define INVALID_STARTUP_SERVICE                     (0xFFFF)
 #define DEFAULT_TXT_SUB_BG_TRANSPARENCY             (128)
@@ -1277,6 +1281,11 @@ static ULONG f_client_cfg_default_cloud_sync_mask = 0U;
 static BOOLEAN f_client_check_prov_update = FALSE;
 static BOOLEAN f_is_sw_download_emm_from_persist_enabled = FALSE;
 static BOOLEAN f_is_sw_download_emm_from_ram_enabled = FALSE;
+#ifdef FEATURE_APPSTORE
+static BOOLEAN f_pait_ep_names_read = FALSE;
+static BOOLEAN f_pait_tuning_data_read = FALSE;
+static STATUS f_acm_status = OK;
+#endif /* FEATURE_APPSTORE */
 
 
 /*--------------------------P R I V A T E    F U N C T I O N S-----------------------------------*/
@@ -7814,16 +7823,23 @@ USHORT CLIENT_DefaultStartupEntryPointIndex(void)
     USHORT startup_entry_point_index = 0;
     STATUS rc = ERROR;
 
+#ifdef FEATURE_APPSTORE
+    rc = MhcAcmApiPaitGetDefaultEntryPointIndex(&startup_entry_point_index);
+#endif /* FEATURE_APPSTORE */
+
+    if (rc != OK)
+    {
 #ifdef FEATURE_OPEN_APP_SUPPORT
-    rc = GetDefaultStartupEntryPointIndexsFromClientcfg (CLIENT_CONFIG_FILE_NAME,&startup_entry_point_index);
+        rc = GetDefaultStartupEntryPointIndexsFromClientcfg (CLIENT_CONFIG_FILE_NAME,&startup_entry_point_index);
 #endif /* FEATURE_OPEN_APP_SUPPORT */
 
 #ifdef CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX
-    if (rc != OK)
-    {
-        startup_entry_point_index = CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX;
-    }
+        if (rc != OK)
+        {
+            startup_entry_point_index = CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX;
+        }
 #endif
+    }
 
     return startup_entry_point_index;
 }
@@ -7870,6 +7886,24 @@ USHORT CLIENT_EntryPointType(void)
     return entry_point_type;
 }
 
+#ifdef FEATURE_APPSTORE
+/* Test helper functions to reset PAIT cache flags for test isolation */
+void CLIENT_SetPaitEpNamesRead(BOOLEAN value)
+{
+    f_pait_ep_names_read = value;
+}
+
+void CLIENT_SetPaitTuningDataRead(BOOLEAN value)
+{
+    f_pait_tuning_data_read = value;
+}
+
+void CLIENT_SetAcmStatus(STATUS value)
+{
+    f_acm_status = value;
+}
+#endif /* FEATURE_APPSTORE */
+
 /*******************************************************************************
  *
  *  Function Name : CLIENT_DefaultEntryPointName
@@ -7886,6 +7920,35 @@ UBYTE *CLIENT_DefaultEntryPointName(USHORT entry_point_index)
     UBYTE *default_entry_point = NULL;
     BOOLEAN    is_super_lnb_active = FALSE;
     STATUS status = ERROR;
+#ifdef FEATURE_APPSTORE
+    static UBYTE pait_ep_names[EPGE_NV_MAX_ENTRY_POINTS * EPGE_NV_MAX_SATELLITE_NAME];
+    static USHORT ep_count = EPGE_NV_MAX_ENTRY_POINTS;
+#endif /* FEATURE_APPSTORE */
+
+#ifdef FEATURE_APPSTORE
+    if (!f_pait_ep_names_read && (ERROR != f_acm_status))
+    {
+        if (OK == STORAGE_IsSuperLNBModeActive(&is_super_lnb_active))
+        {
+            memset(pait_ep_names, 0, sizeof(pait_ep_names));
+            if ((f_acm_status = MhcAcmApiPaitGetDefaultEntryPointName(is_super_lnb_active, 
+                    &ep_count,
+                    pait_ep_names)) == OK)
+            {
+                CLIENT_SetPaitEpNamesRead(TRUE);
+            }
+            else
+            {
+                CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"CLIENT_DefaultEntryPointName","MhcAcmApiPaitGetDefaultEntryPointName No PAIT data"));
+            }
+        }
+    }
+
+    if (f_pait_ep_names_read && (entry_point_index < ep_count))
+    {
+        return &pait_ep_names[entry_point_index * EPGE_NV_MAX_SATELLITE_NAME];
+    }
+#endif /* FEATURE_APPSTORE */
 
 #ifdef FEATURE_OPEN_APP_SUPPORT
     /* Name of the transponder will be part of Tuning data details */
@@ -13833,6 +13896,38 @@ STATUS CLIENT_getDefaultTuningData(USHORT entry_point_index,
     STATUS rc = ERROR;
     BOOLEAN is_super_lnb_active = FALSE;
     STATUS status = ERROR;
+#ifdef FEATURE_APPSTORE
+    static SATELLITE_DELIVERY pait_tuning_data[EPGE_NV_MAX_ENTRY_POINTS];
+    static USHORT ep_count = EPGE_NV_MAX_ENTRY_POINTS;
+#endif /* FEATURE_APPSTORE */
+
+#ifdef FEATURE_APPSTORE
+    if (!f_pait_tuning_data_read && (ERROR != f_acm_status))
+    {
+        if (OK == STORAGE_IsSuperLNBModeActive(&is_super_lnb_active))
+        {
+            memset(pait_tuning_data, 0, sizeof(pait_tuning_data));
+            if ((f_acm_status = MhcAcmApiPaitGetDefaultTuningData(
+                    is_super_lnb_active,
+                    &ep_count,
+                    pait_tuning_data)) == OK)
+            {
+                CLIENT_SetPaitTuningDataRead(TRUE);
+            }
+            else
+            {
+                CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"CLIENT_getDefaultTuningData","MhcAcmApiPaitGetDefaultEntryPointName No PAIT data"));
+            }
+        }
+    }
+
+    if (f_pait_tuning_data_read && (entry_point_index < ep_count))
+    {
+        delivery_desc->network.satellite = pait_tuning_data[entry_point_index];
+        return OK;
+    }
+#endif /* FEATURE_APPSTORE */
+
     switch (delivery_desc->tag)
     {
     case SATELLITE_DELIVERY_TAG:
@@ -21840,3 +21935,4 @@ STATUS CLIENT_GetHdmiCecConfig(_out_ HDMI_CEC_CONFIG *cec_config)
     return status;
 }
 #endif /* ENABLE_HDMI_CEC_SUPPORT */
+

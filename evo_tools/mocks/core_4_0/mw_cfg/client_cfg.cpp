@@ -37,6 +37,13 @@
 #include "client_cfgMock.h"   // Client configuration mock class definitions
 #include "apisvmMock.h"       // System-level API mock class definitions
 
+#include <string.h>           // For strlen, strcpy, strncpy, memset
+#include <stddef.h>           // For size_t
+
+#ifdef ENABLE_SAFEC_LIB_SUPPORT
+#include "safe_lib.h"         // Safec library types and declarations
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -148,11 +155,12 @@ SYSTEM_STATUS SYSTEMCONFIG_GetBooleanValue( SYSTEMCONFIG_HANDLE handle, const ch
 
 /**
  * @brief Mock wrapper for checking if Super LNB mode is active
- * @return Mock BOOLEAN via GetInstance mechanism
+ * @param is_super_lnb_active Output parameter for SuperLNB mode status
+ * @return Mock STATUS via GetInstance mechanism
  */
-BOOLEAN STORAGE_IsSuperLNBModeActive(void)
+STATUS STORAGE_IsSuperLNBModeActive(BOOLEAN *is_super_lnb_active)
 {
-    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().STORAGE_IsSuperLNBModeActive();
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().STORAGE_IsSuperLNBModeActive(is_super_lnb_active);
 }
 
 /**
@@ -210,28 +218,179 @@ void APIFree(void* ptr)
     GetInstance<Core_4_0_mw_cfg_client_cfgMock>().APIFree(ptr);
 }
 
+
+//==============================================================================
+// MhcAcmApiPait DATA API MOCKS (FEATURE_APPSTORE)
+//==============================================================================
+
+#ifdef FEATURE_APPSTORE
+
 /**
- * @brief Mock wrapper for secure memory zeroing
- * @param dest Destination memory buffer
- * @param dest_size Size of destination buffer
+ * @brief Mock wrapper for reading default tuning data from PAIT.xml.
+ *
+ * The real function takes an NVRAM_ENTRY_POINT* output array; we pass it
+ * through as void* to avoid including storage_api.h (which would conflict
+ * with the existing void* STORAGE_API declarations in this translation unit).
+ *
+ * @param is_super_lnb        Input: TRUE if SuperLNB mode, FALSE otherwise
+ * @param entrypoint_count    Inout: capacity / actual count of entry points
+ * @param default_entry_point Output array (NVRAM_ENTRY_POINT[])
  * @return Mock STATUS via GetInstance mechanism
  */
-STATUS smemzero_s(void* dest, size_t dest_size)
+STATUS MhcAcmApiPaitGetDefaultTuningData(
+    BOOLEAN is_super_lnb,
+    USHORT *entrypoint_count,
+    void   *default_entry_point)
 {
-    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().smemzero_s(dest, dest_size);
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>()
+        .MhcAcmApiPaitGetDefaultTuningData(is_super_lnb,
+                                           entrypoint_count,
+                                           default_entry_point);
 }
 
 /**
- * @brief Mock wrapper for secure string copy
- * @param dest Destination string buffer
- * @param dest_size Size of destination buffer
- * @param src Source string to copy
+ * @brief Mock wrapper for reading default entry point names from PAIT.xml.
+ *
+ * @param is_super_lnb      Input: TRUE if SuperLNB mode, FALSE otherwise
+ * @param entrypoint_count  Inout: capacity / actual number of names populated
+ * @param entry_point_names Output flat buffer for entry point names
  * @return Mock STATUS via GetInstance mechanism
  */
-STATUS strcpy_s(char* dest, size_t dest_size, const char* src)
+STATUS MhcAcmApiPaitGetDefaultEntryPointName(
+    BOOLEAN is_super_lnb,
+    USHORT *entrypoint_count,
+    UBYTE  *entry_point_names)
 {
-    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().strcpy_s(dest, dest_size, src);
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>()
+        .MhcAcmApiPaitGetDefaultEntryPointName(is_super_lnb,
+                                               entrypoint_count,
+                                               entry_point_names);
 }
+
+/**
+ * @brief Mock wrapper for reading the default startup entry point index
+ *        from PAIT.xml.
+ *
+ * @param startup_entry_point_index  Output: startup entry point index
+ * @return Mock STATUS via GetInstance mechanism
+ */
+STATUS MhcAcmApiPaitGetDefaultEntryPointIndex(
+    USHORT *startup_entry_point_index)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>()
+        .MhcAcmApiPaitGetDefaultEntryPointIndex(
+            startup_entry_point_index);
+}
+
+#endif /* FEATURE_APPSTORE */
+
+//==============================================================================
+// CONFIG FILE READING API MOCKS (FEATURE_OPEN_APP_SUPPORT)
+//==============================================================================
+
+#ifdef FEATURE_OPEN_APP_SUPPORT
+
+/**
+ * @brief Mock wrapper for reading entry point names from client config file
+ * @param config_file Config file name
+ * @param entry_point_index Index of entry point
+ * @param name_ptr Output pointer to name string
+ * @return Mock STATUS via GetInstance mechanism
+ */
+STATUS GetEntryPointNameStringFromClientcfg(
+    const char *config_file,
+    USHORT entry_point_index,
+    UBYTE **name_ptr)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>()
+        .GetEntryPointNameStringFromClientcfg(config_file,
+                                              entry_point_index,
+                                              name_ptr);
+}
+
+/**
+ * @brief Mock wrapper for reading satellite tuning parameters from config file
+ * @param config_file Config file name
+ * @param entry_point_index Index of entry point
+ * @param delivery_desc Output delivery descriptor
+ * @return Mock STATUS via GetInstance mechanism
+ */
+STATUS GetSatTuningParamsFromClientcfg(
+    const char *config_file,
+    USHORT entry_point_index,
+    void *delivery_desc)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>()
+        .GetSatTuningParamsFromClientcfg(config_file,
+                                         entry_point_index,
+                                         delivery_desc);
+}
+
+/**
+ * @brief Mock wrapper for reading default startup entry point index from config
+ * @param config_file Config file name
+ * @param index_ptr Output pointer to index value
+ * @return Mock STATUS via GetInstance mechanism
+ */
+STATUS GetDefaultStartupEntryPointIndexsFromClientcfg(
+    const char *config_file,
+    USHORT *index_ptr)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>()
+        .GetDefaultStartupEntryPointIndexsFromClientcfg(config_file,
+                                                        index_ptr);
+}
+
+#endif /* FEATURE_OPEN_APP_SUPPORT */
+
+//==============================================================================
+// SAFEC LIBRARY FUNCTION MOCKS (C linkage required for C code)
+//==============================================================================
+// Note: These provide C linkage implementations for SafeC library functions
+// called from client_cfg.c. Since the actual SafeC library is not linked,
+// these mocks provide the implementations expected by the C code.
+
+#ifdef ENABLE_SAFEC_LIB_SUPPORT
+
+size_t strnlen_s (const char *s, size_t maxsize)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().strnlen_s(s,maxsize);
+}
+
+errno_t memset_s (void *s, rsize_t smax, int c, rsize_t n)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().memset_s(s,smax,c,n);
+}
+
+errno_t strncpy_s (char * dest, rsize_t dmax,
+           const char *src, rsize_t n)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().strncpy_s(dest,dmax,src,n);
+}
+
+errno_t memcpy_s (void *dest, rsize_t dmax,
+          const void *src, rsize_t n)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().memcpy_s(dest,dmax,src,n);
+}
+
+errno_t strcmp_s (const char *s1, rsize_t s1max,
+          const char *s2, int *indicator)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().strcmp_s(s1,s1max,s2,indicator);
+}
+
+errno_t strcpy_s(char *dest, rsize_t dmax, const char *src)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().strcpy_s(dest, dmax, src);
+}
+
+errno_t smemzero_s(void *dest, rsize_t dmax, rsize_t n)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().smemzero_s(dest, dmax, n);
+}
+
+#endif /* ENABLE_SAFEC_LIB_SUPPORT */
 
 #ifdef __cplusplus
 }

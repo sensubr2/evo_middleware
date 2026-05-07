@@ -64,7 +64,10 @@ cmake_minimum_required(VERSION 3.8)
         -DEPGE_NVRAM_UPDATE_VERSION=1
         -DCDI=1
         -DENABLE_AUDIO_RESOURCES_RELEASE=1
-        -DFEATURE_OPEN_APP_SUPPORT=1
+        -DFEATURE_OPEN_APP_SUPPORT
+        -DFEATURE_APPSTORE=1
+        -DEPGE_NV_MAX_ENTRY_POINTS=16
+        -DEPGE_NV_MAX_SATELLITE_NAME=16
         -DENABLE_VSK_EVENT_TO_KEY_MAP=1
         -DEITSC_FAST_LOAD=8
         -DEITSC_OPEN_FILTER_MONITORING
@@ -109,6 +112,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/mqtt/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/FOS_INC/nds/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/MHC_ACM/appstore/include/
         ${INC_FILE_OFFSET}/ciscosafec/include/
         ${MOCK_FILE_OFFSET}/core_4_0/servmon/
         ${MOCK_FILE_OFFSET}/core_4_0/mw_cfg/

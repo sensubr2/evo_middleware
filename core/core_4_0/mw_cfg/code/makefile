@@ -105,6 +105,9 @@ endif
 
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_ppm)/../src/code/ppm_local_agent/inc/
 
+ifeq (used, $(strip $(FEATURE_APPSTORE)))
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_MHC_ACM)
+endif
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************

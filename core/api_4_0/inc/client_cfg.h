@@ -1923,5 +1923,12 @@ extern CLIENTDLL_API STATUS CLIENT_GetTPListAppInfo(
 extern CLIENTDLL_API STATUS CLIENT_GetHdmiCecConfig(
     _out_ HDMI_CEC_CONFIG *cec_config);
 
+#ifdef FEATURE_APPSTORE
+/* Test helper functions for resetting PAIT cache state */
+extern CLIENTDLL_API void CLIENT_SetPaitEpNamesRead(BOOLEAN value);
+extern CLIENTDLL_API void CLIENT_SetPaitTuningDataRead(BOOLEAN value);
+extern CLIENTDLL_API void CLIENT_SetAcmStatus(STATUS value);
+#endif /* FEATURE_APPSTORE */
+
 #endif /* _CLIENT_CFG_H_ */
 

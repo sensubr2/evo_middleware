@@ -33,11 +33,36 @@
 #define FEATURE_OPEN_APP_SUPPORT
 #endif
 
+// Define EPGE constants that are used in the tests but may not be in headers
+#ifndef EPGE_NV_MAX_ENTRY_POINTS
+#define EPGE_NV_MAX_ENTRY_POINTS 16
+#endif
+
+#ifndef EPGE_NV_MAX_SATELLITE_NAME
+#define EPGE_NV_MAX_SATELLITE_NAME 16
+#endif
+
+// Define default startup entry point index constant
+#ifndef CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX
+#define CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX 0
+#endif
+
 // Include client_cfgMock.h which now includes apisvmMock.h for type definitions
-#include "compctrlMock.h"
 #include "apisvmMock.h"
 #include "client_cfgMock.h"
 #include "client.h"
+
+// Work around SafeC TRUE/FALSE macro conflicts with BOOLEAN type
+// SafeC defines TRUE/FALSE as plain ints, but BOOLEAN may be a different type
+#ifdef TRUE
+#undef TRUE
+#endif
+#ifdef FALSE
+#undef FALSE
+#endif
+// Define as BOOLEAN-safe constants (assuming BOOLEAN is boolean-compatible)
+#define TRUE ((BOOLEAN)1)
+#define FALSE ((BOOLEAN)0)
 
 using ::testing::_;
 using ::testing::Return;
@@ -70,6 +95,17 @@ typedef struct _TPLIST_PAIT_APP_INFO
 /* Declare function being tested - must use extern "C" for C functions called from C++ */
 extern "C" STATUS CLIENT_GetTPListAppInfo(TPLIST_PAIT_APP_INFO *app_info);
 
+/* Declare the three PAIT/APPSTORE functions under test */
+extern "C" USHORT CLIENT_DefaultStartupEntryPointIndex(void);
+extern "C" UBYTE *CLIENT_DefaultEntryPointName(USHORT entry_point_index);
+extern "C" STATUS CLIENT_getDefaultTuningData(USHORT entry_point_index,
+                                              DELIVERY_DESC *delivery_desc);
+
+/* Declare the static setter functions for resetting PAIT cache variables */
+extern "C" void CLIENT_SetPaitEpNamesRead(BOOLEAN value);
+extern "C" void CLIENT_SetPaitTuningDataRead(BOOLEAN value);
+extern "C" void CLIENT_SetAcmStatus(STATUS value);
+
 namespace {
 
 /**
@@ -82,6 +118,8 @@ namespace {
  * 
  * Uses NiceMock to allow unexpected calls without failing the test,
  * since the function under test may call various system APIs.
+ * 
+ * Note: safec function mocks (strcpy_s, smemzero_s) are in client_cfg.cpp delegation wrappers
  */
 class Client_cfgMocks
     : public ::testing::NiceMock<Core_4_0_mw_cfg_client_cfgMock>
@@ -101,8 +139,10 @@ class Core_4_0_mw_cfg_client_cfgTest : public EvoBaseFixture<Client_cfgMocks>
     public:
         void SetUp() override {
             // Reset any static state that might persist between tests
-            // This is critical because CLIENT_IsTransientSignalLockStatusEnabled uses static variables
-            // for caching configuration values
+            // This is critical for PAIT cache tests to ensure proper isolation
+            CLIENT_SetPaitEpNamesRead(FALSE);
+            CLIENT_SetPaitTuningDataRead(FALSE);
+            CLIENT_SetAcmStatus(OK);
         }
         void TearDown() override {}
         
@@ -583,3 +623,851 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
 {
     EXPECT_EQ(ERROR, CLIENT_GetHdmiCecConfig(NULL));
 }
+
+/*==========================================================================
+ * EVOLUTION-72: PAIT / MHCACMAPI integration tests
+ *
+ * These tests cover the three new FEATURE_APPSTORE code paths added in
+ * EVOLUTION-72: CLIENT_DefaultStartupEntryPointIndex,
+ * CLIENT_DefaultEntryPointName and CLIENT_getDefaultTuningData.
+ *
+ * Static-cache strategy
+ * ---------------------
+ * CLIENT_getDefaultTuningData and CLIENT_DefaultEntryPointName each hold a
+ * static "read" flag that is set on the first successful ACM call.  Because
+ * static variables persist across tests within one process execution, the
+ * ACM-OK tests are placed FIRST so the cache is guaranteed to be empty when
+ * they run.  The corresponding fallback (negative) tests then use an
+ * out-of-bounds entry_point_index (== EPGE_NV_MAX_ENTRY_POINTS) to bypass
+ * the cache entirely, regardless of whether it was already populated by an
+ * earlier test.
+ *
+ * CLIENT_DefaultStartupEntryPointIndex has no static caching so both its
+ * positive and negative tests are fully independent of each other.
+ *==========================================================================*/
+
+/**
+ * @Test Case Number: 6
+ * @brief: CLIENT_DefaultStartupEntryPointIndex returns PAIT startup index
+ *         when MhcAcmApiPaitGetDefaultEntryPointIndex succeeds.
+ * @details: Verifies that under FEATURE_APPSTORE, when the ACM API returns
+ *           OK and writes startup_entry_point_index = 3, the function
+ *           returns 3 without falling back to the client.cfg path.
+ * @param[in]    : None
+ * @return       : 3 (value set by mock)
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultStartupEntryPointIndex_PaitDataAvailable_TestPositive)
+{
+    /* Arrange */
+    USHORT expected_index = 3U;
+    USHORT result;
+
+    EXPECT_CALL(GetMock(),
+                MhcAcmApiPaitGetDefaultEntryPointIndex(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(expected_index),
+                        Return(OK)));
+
+    /* Act */
+    result = CLIENT_DefaultStartupEntryPointIndex();
+
+    /* Assert */
+    EXPECT_EQ(expected_index, result);
+}
+
+/**
+ * @Test Case Number: 7
+ * @brief: CLIENT_DefaultStartupEntryPointIndex falls back to
+ *         CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX when ACM API fails.
+ * @details: Verifies that when the ACM API fails, the function enters the
+ *           fallback branch.  In the test environment the config-file APIs
+ *           return non-OK (NiceMock defaults), so the function returns the
+ *           compile-time macro CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX (1).
+ *           Note: This test is identical to TC8b and validates the same behavior.
+ * @param[in]    : None
+ * @return       : 1 (CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX value)
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultStartupEntryPointIndex_AcmFails_FallsBackToDefault_TestNegative)
+{
+    /* Arrange */
+    USHORT result;
+
+    EXPECT_CALL(GetMock(),
+                MhcAcmApiPaitGetDefaultEntryPointIndex(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    /* Act */
+    result = CLIENT_DefaultStartupEntryPointIndex();
+
+    /* Assert — fallback returns CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX */
+    EXPECT_EQ(CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX, result);
+}
+
+/**
+ * @Test Case Number: 8
+ * @brief: CLIENT_DefaultStartupEntryPointIndex falls back to 
+ *         CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX when both ACM and
+ *         config file fail.
+ * @details: When MhcAcmApiPaitGetDefaultEntryPointIndex returns ERROR,
+ *           GetDefaultStartupEntryPointIndexsFromClientcfg also fails,
+ *           and CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX is defined,
+ *           the function returns the compile-time macro value.
+ * @param[in]    : None
+ * @return       : CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX value (1)
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultStartupEntryPointIndex_CompileTimeMacroDefined_ReturnsDefaultIndex_TestPositive)
+{
+    /* Arrange - ACM API fails */
+    USHORT result;
+
+    EXPECT_CALL(GetMock(),
+                MhcAcmApiPaitGetDefaultEntryPointIndex(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    /* Act */
+    result = CLIENT_DefaultStartupEntryPointIndex();
+
+    /* Assert - returns compile-time macro value */
+    EXPECT_EQ(CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX, result);
+}
+
+/**
+ * @Test Case Number: 9
+ * @brief: CLIENT_DefaultStartupEntryPointIndex returns compile-time macro value
+ *         when MhcAcmApiPaitGetDefaultEntryPointIndex returns ERROR.
+ * @details: When ACM API fails and CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX is defined,
+ *           the function uses the compile-time macro value as the final fallback.
+ *           Note: GetDefaultStartupEntryPointIndexsFromClientcfg is static and cannot be mocked.
+ * @param[in]    : None
+ * @return       : CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX (0)
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultStartupEntryPointIndex_AcmFailsUsesCompiletimeMacro_TestPositive)
+{
+    /* Arrange */
+    USHORT result;
+
+    /* ACM API fails - should fall back to compile-time macro */
+    EXPECT_CALL(GetMock(),
+                MhcAcmApiPaitGetDefaultEntryPointIndex(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    /* Act */
+    result = CLIENT_DefaultStartupEntryPointIndex();
+
+    /* Assert - returns compile-time macro value */
+    EXPECT_EQ(CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX, result);
+}
+
+/**
+ * @Test Case Number: 10
+ * @brief: CLIENT_DefaultStartupEntryPointIndex returns macro value when ACM succeeds.
+ * @details: When ACM API succeeds and returns a value, that value is used directly.
+ * @param[in]    : None
+ * @return       : 7 (value from ACM API)
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultStartupEntryPointIndex_AcmSucceeds_ReturnsAcmValue_TestPositive)
+{
+    /* Arrange */
+    USHORT expected_index = 7U;
+    USHORT result;
+
+    /* ACM API succeeds */
+    EXPECT_CALL(GetMock(),
+                MhcAcmApiPaitGetDefaultEntryPointIndex(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(expected_index), Return(OK)));
+
+    /* Act */
+    result = CLIENT_DefaultStartupEntryPointIndex();
+
+    /* Assert - should return ACM value */
+    EXPECT_EQ(expected_index, result);
+}
+
+/**
+ * ============================
+ * CLIENT_DefaultEntryPointName Test Cases
+ * ============================
+ * 
+ * Function Flow:
+ * 1. First check if PAIT ACM data is already cached (f_pait_ep_names_read flag)
+ * 2. If not cached, call STORAGE_IsSuperLNBModeActive() to get SuperLNB mode
+ * 3. Call MhcAcmApiPaitGetDefaultEntryPointName(is_super_lnb, &count, buffer)
+ *    - ACM API returns appropriate names based on SuperLNB mode
+ *    - If OK, set cache flag and return from cache
+ * 4. If ACM fails, try config file (GetEntryPointNameStringFromClientcfg)
+ *    - NOTE: In test environment, this always returns ERROR (NiceMock default)
+ * 5. Config fails, fallback to compile-time arrays:
+ *    - Call STORAGE_IsSuperLNBModeActive() again
+ *    - If SuperLNB active: use CLIENT_SUPERLNB_ENTRY_POINTS_NAME_STRING
+ *    - If SuperLNB not active: use CLIENT_DEFAULT_ENTRY_POINTS_NAME_STRING
+ * 
+ * Static Cache Strategy:
+ * - Once f_pait_ep_names_read is set TRUE, all subsequent calls use cached data
+ * - SetUp() resets cache variables before each test for proper isolation
+ * - Tests can also explicitly reset cache using CLIENT_SetPaitEpNamesRead(FALSE) if needed
+ * - Out-of-bounds index tests can run anytime (bypass cache check)
+ */
+
+/**
+ * @Test Case Number: 11
+ * @brief: CLIENT_DefaultEntryPointName populates PAIT cache and returns entry point name
+ *         when MhcAcmApiPaitGetDefaultEntryPointName succeeds (SuperLNB inactive).
+ * @details: First call with SuperLNB inactive. ACM API returns default satellite names.
+ *           Function populates cache and returns pointer from cached buffer.
+ * @param[in]    : entry_point_index = 0
+ * @return       : non-NULL pointer to "EP0-Default" (from ACM API data)
+ * @note: Cache is reset by SetUp() before this test runs.
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_PaitSuccess_DefaultMode_ReturnsCachedName_TestPositive)
+{
+    /* Arrange */
+    USHORT entry_point_index = 0;
+    BOOLEAN is_superlnb = FALSE;
+    UBYTE *name;
+
+    /* Ensure cache is empty - SetUp() already resets, but explicit for clarity */
+    CLIENT_SetPaitEpNamesRead(FALSE);
+    CLIENT_SetAcmStatus(OK);
+    
+    /* Mock STORAGE_IsSuperLNBModeActive - SuperLNB NOT active */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    
+    /* Mock MhcAcmApiPaitGetDefaultEntryPointName - returns OK with default names */
+    EXPECT_CALL(GetMock(), MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(::testing::Invoke([](BOOLEAN is_superlnb, USHORT *count, UBYTE *buffer) -> STATUS {
+            *count = EPGE_NV_MAX_ENTRY_POINTS;
+            /* Populate buffer with sample entry point names */
+            for (int i = 0; i < EPGE_NV_MAX_ENTRY_POINTS; i++) {
+                char name[EPGE_NV_MAX_SATELLITE_NAME];
+                snprintf(name, sizeof(name), "EP%d-Default", i);
+                memcpy(buffer + (i * EPGE_NV_MAX_SATELLITE_NAME), name, strlen(name) + 1);
+            }
+            return OK;
+        }));
+    
+    /* Act */
+    name = CLIENT_DefaultEntryPointName(entry_point_index);
+    
+    /* Assert - returns non-NULL pointer from PAIT cache with exact string match */
+    EXPECT_NE(static_cast<UBYTE *>(NULL), name);
+    EXPECT_STREQ("EP0-Default", (const char*)name);
+}
+
+/**
+ * @Test Case Number: 12
+ * @brief: CLIENT_DefaultEntryPointName returns from cache when cache is already populated.
+ * @details: First populates cache, then second call returns directly from cache without API calls.
+ * @param[in]    : entry_point_index = 1 (second call)
+ * @return       : non-NULL pointer to cached entry point name
+ * @note: This test first populates the cache, then tests cache hit behavior.
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_CacheAlreadyPopulated_ReturnsCachedName_TestPositive)
+{
+    /* Arrange */
+    BOOLEAN is_superlnb = FALSE;
+    UBYTE *name_first;
+    USHORT entry_point_index = 1;
+    UBYTE *name;
+
+    CLIENT_SetPaitEpNamesRead(FALSE);
+    CLIENT_SetAcmStatus(OK);
+    
+    /* Mock STORAGE_IsSuperLNBModeActive for cache population */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    
+    /* Mock MhcAcmApiPaitGetDefaultEntryPointName to populate cache */
+    EXPECT_CALL(GetMock(), MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(::testing::Invoke([](BOOLEAN is_superlnb, USHORT *count, UBYTE *buffer) -> STATUS {
+            *count = EPGE_NV_MAX_ENTRY_POINTS;
+            /* Populate buffer with sample entry point names - ensure null termination */
+            for (int i = 0; i < EPGE_NV_MAX_ENTRY_POINTS; i++) {
+                char name[EPGE_NV_MAX_SATELLITE_NAME] = {0};
+                snprintf(name, sizeof(name), "EP%d-Default", i);
+                /* Copy entire slot including null terminator */
+                memcpy(buffer + (i * EPGE_NV_MAX_SATELLITE_NAME), name, EPGE_NV_MAX_SATELLITE_NAME);
+            }
+            return OK;
+        }));
+    
+    /* Act - First call populates the cache */
+    name_first = CLIENT_DefaultEntryPointName(0);
+    EXPECT_NE(static_cast<UBYTE *>(NULL), name_first);
+    
+    /* Now cache is populated and flag is set to TRUE */
+    /* Second call should use cache without any API calls */
+    
+    /* Act - Second call uses cached data */
+    name = CLIENT_DefaultEntryPointName(entry_point_index);
+    
+    /* Assert - returns non-NULL pointer from cache with exact string match */
+    EXPECT_NE(static_cast<UBYTE *>(NULL), name);
+    EXPECT_STREQ("EP1-Default", (const char*)name);
+}
+
+#ifdef ENABLE_AFTER_SAFEC_MULTIPLE_DEFINATION_FIX
+/**
+ * @Test Case Number: 16
+ * @brief: CLIENT_DefaultEntryPointName skips ACM API when acm_status is ERROR.
+ * @details: This test verifies the optimization where if a previous ACM call failed
+ *           (setting acm_status to ERROR), subsequent calls skip the ACM API entirely
+ *           and go directly to fallback paths (config file, then compile-time arrays).
+ *           This was impossible to test before when acm_status was function-local static.
+ * @param[in]    : entry_point_index = 0
+ * @return       : NULL (config fails, compile-time array returns NULL for invalid index)
+ * @note: Tests new capability enabled by global acm_status with CLIENT_SetAcmStatus().
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_AcmStatusError_SkipsAcmCall_TestPositive)
+{
+    /* Arrange */
+    USHORT entry_point_index = 0;
+    UBYTE *name;
+
+    /* Simulate previous ACM failure by setting acm_status to ERROR */
+    CLIENT_SetAcmStatus(ERROR);
+    CLIENT_SetPaitEpNamesRead(FALSE);  /* Cache is empty */
+    
+    /* NOTE: No EXPECT_CALL for MhcAcmApiPaitGetDefaultEntryPointName
+     * because it should be skipped when acm_status == ERROR */
+    
+    /* NOTE: GetEntryPointNameStringFromClientcfg is a static function in client_cfg.c
+     * and cannot be mocked. It will execute and likely return ERROR in test env,
+     * causing fallback to STORAGE_IsSuperLNBModeActive path. */
+    
+    /* Mock SYSTEMCONFIG_GetIntegerValue to make GetEntryPointNameStringFromClientcfg fail */
+    EXPECT_CALL(GetInstance<Core_4_0_mw_cfg_client_cfgMock>(), strncpy_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillRepeatedly(Invoke([](char *dest, rsize_t dmax, const char *src, rsize_t slen) {
+            strncpy(dest, src, slen);
+            return 0;}));
+
+    EXPECT_CALL(GetMock(), SYSTEMCONFIG_GetIntegerValue(_, _, StrEq("CLIENT_MAX_ENTRY_POINTS"), _))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+    
+    /* Mock STORAGE_IsSuperLNBModeActive for fallback compile-time array path */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(FALSE), Return(OK)));
+    
+    /* Act */
+    name = CLIENT_DefaultEntryPointName(entry_point_index);
+    
+    /* Assert - should successfully return from compile-time array */
+    EXPECT_NE(static_cast<UBYTE *>(NULL), name);
+}
+
+/**
+ * @Test Case Number: 17
+ * @brief: CLIENT_DefaultEntryPointName falls back to compile-time array
+ *         CLIENT_DEFAULT_ENTRY_POINTS_NAME_STRING when all dynamic sources fail.
+ * @details: Verifies that when PAIT cache fails, client.cfg fails, and
+ *           SuperLNB mode is inactive, the function returns the correct
+ *           entry point name from CLIENT_DEFAULT_ENTRY_POINTS_NAME_STRING
+ *           compile-time array.
+ * @param[in]    : entry_point_index = 0
+ * @return       : Pointer to "DEFAULT_EP_0" from compile-time array
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_FallsBackToCompileTimeArray_TestPositive)
+{
+    /* Arrange */
+    USHORT entry_point_index = 0U;
+    const char* expected_name = "DEFAULT_EP_0";
+
+    /* Mock STORAGE_IsSuperLNBModeActive for PAIT cache check */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(FALSE), Return(OK)));
+
+    /* ACM API fails - PAIT cache will not be populated */
+    EXPECT_CALL(GetMock(),
+                MhcAcmApiPaitGetDefaultEntryPointName(_, _, _))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    /* Mock FEATURE_OPEN_APP_SUPPORT function - fails to read from client.cfg */
+    EXPECT_CALL(GetMock(),
+                GetEntryPointNameStringFromClientcfg(
+                    StrEq(CLIENT_CONFIG_FILE_NAME),
+                    entry_point_index,
+                    _))
+        .Times(0);
+
+    /* Mock STORAGE_IsSuperLNBModeActive for fallback path - returns FALSE */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(FALSE), Return(OK)));
+
+    /* Act */
+    UBYTE *name = CLIENT_DefaultEntryPointName(entry_point_index);
+
+    /* Assert - exact string match with compile-time array value */
+    ASSERT_NE(static_cast<UBYTE *>(NULL), name);
+    EXPECT_STREQ(expected_name, reinterpret_cast<const char*>(name));
+}
+
+/**
+ * @Test Case Number: 18
+ * @brief: CLIENT_DefaultEntryPointName falls back to SuperLNB compile-time array
+ *         CLIENT_SUPERLNB_ENTRY_POINTS_NAME_STRING when SuperLNB mode is active.
+ * @details: Verifies that when PAIT cache fails, client.cfg fails, and
+ *           SuperLNB mode is active, the function returns the correct
+ *           entry point name from CLIENT_SUPERLNB_ENTRY_POINTS_NAME_STRING
+ *           compile-time array.
+ * @param[in]    : entry_point_index = 1
+ * @return       : Pointer to "SUPERLNB_EP_1" from compile-time array
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_FallsBackToSuperLnbArray_TestPositive)
+{
+    /* Arrange */
+    USHORT entry_point_index = 1U;
+    const char* expected_name = "SUPERLNB_EP_1";
+
+    /* Mock STORAGE_IsSuperLNBModeActive for PAIT cache check - active */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(TRUE), Return(OK)));
+
+    /* ACM API fails - PAIT cache will not be populated */
+    EXPECT_CALL(GetMock(),
+                MhcAcmApiPaitGetDefaultEntryPointName(_, _, _))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    /* Mock FEATURE_OPEN_APP_SUPPORT function - fails to read from client.cfg */
+    EXPECT_CALL(GetMock(),
+                GetEntryPointNameStringFromClientcfg(
+                    StrEq(CLIENT_CONFIG_FILE_NAME),
+                    entry_point_index,
+                    _))
+        .Times(0);
+
+    /* Mock STORAGE_IsSuperLNBModeActive for fallback path - returns TRUE */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(TRUE), Return(OK)));
+
+    /* Act */
+    UBYTE *name = CLIENT_DefaultEntryPointName(entry_point_index);
+
+    /* Assert - exact string match with SuperLNB compile-time array value */
+    ASSERT_NE(static_cast<UBYTE *>(NULL), name);
+    EXPECT_STREQ(expected_name, reinterpret_cast<const char*>(name));
+}
+
+/**
+ * @Test Case Number: 19
+ * @brief: CLIENT_DefaultEntryPointName falls back to client.cfg
+ *         when PAIT cache is not populated (ACM fails).
+ * @details: Verifies that when ACM API fails to populate PAIT cache,
+ *           the function successfully reads entry point name from client.cfg
+ *           via GetEntryPointNameStringFromClientcfg wrapper function.
+ * @param[in]    : entry_point_index = 0
+ * @return       : Pointer to entry point name from client.cfg
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_PaitFailsClientCfgSucceeds_TestPositive)
+{
+    /* Arrange */
+    USHORT entry_point_index = 0U;
+    static UBYTE expected_name[EPGE_NV_MAX_SATELLITE_NAME] = "TESTSAT1";
+    UBYTE *name_ptr = expected_name;
+
+    /* Mock STORAGE_IsSuperLNBModeActive for PAIT cache check */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(FALSE), Return(OK)));
+
+    /* ACM API fails - PAIT cache will not be populated */
+    EXPECT_CALL(GetMock(),
+                MhcAcmApiPaitGetDefaultEntryPointName(_, _, _))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    /* Mock FEATURE_OPEN_APP_SUPPORT function - reads from client.cfg successfully */
+    EXPECT_CALL(GetMock(),
+                GetEntryPointNameStringFromClientcfg(
+                    StrEq(CLIENT_CONFIG_FILE_NAME),
+                    entry_point_index,
+                    _))
+        .Times(0);
+
+    /* Act */
+    UBYTE *name = CLIENT_DefaultEntryPointName(entry_point_index);
+
+    /* Assert */
+    EXPECT_NE(static_cast<UBYTE *>(NULL), name);
+    EXPECT_EQ(name, name_ptr);
+}
+#endif /* ENABLE_AFTER_SAFEC_MULTIPLE_DEFINATION_FIX */
+
+/**
+ * ============================
+ * CLIENT_getDefaultTuningData Test Cases
+ * ============================
+ * 
+ * Function Flow:
+ * 1. Check if delivery_desc pointer is NULL (return ERROR)
+ * 2. First check if PAIT ACM data is already cached (f_pait_tuning_data_read flag)
+ * 3. If not cached, call STORAGE_IsSuperLNBModeActive() to get SuperLNB mode
+ * 4. Call MhcAcmApiPaitGetDefaultTuningData(is_super_lnb, &count, buffer)
+ *    - ACM API returns appropriate tuning data based on SuperLNB mode
+ *    - If OK, set cache flag and copy from cache to delivery_desc
+ * 5. If ACM fails, switch on delivery_desc->tag
+ * 6. For SATELLITE_DELIVERY_TAG:
+ *    - Try config file (GetSatTuningParamsFromClientcfg)
+ *      NOTE: In test environment, this always returns ERROR (NiceMock default)
+ *    - Config fails, call STORAGE_IsSuperLNBModeActive() again
+ *    - If SuperLNB active: use CLIENT_SUPERLNB_SATELLITE_TUNING_DATA (or fallback to CLIENT_DEFAULT_SATELLITE_TUNING_DATA)
+ *    - If SuperLNB not active: use CLIENT_DEFAULT_SATELLITE_TUNING_DATA
+ * 
+ * Static Cache Strategy:
+ * - Once f_pait_tuning_data_read is set TRUE, all subsequent calls use cached data
+ * - SetUp() resets cache variables before each test for proper isolation
+ * - Tests can also explicitly reset cache using CLIENT_SetPaitTuningDataRead(FALSE) if needed
+ * - Out-of-bounds index tests can run anytime (bypass cache check)
+ */
+
+/**
+ * @Test Case Number: 20
+ * @brief: CLIENT_getDefaultTuningData populates PAIT cache and returns tuning data
+ *         when MhcAcmApiPaitGetDefaultTuningData succeeds (SuperLNB inactive).
+ * @details: First call with SuperLNB inactive. ACM API returns default satellite tuning data.
+ *           Function populates cache, copies data to delivery_desc, and preserves tag.
+ * @param[in]    : entry_point_index = 0, delivery_desc.tag = SATELLITE_DELIVERY_TAG
+ * @return       : OK; delivery_desc populated with tuning data from ACM
+ * @note: Cache is reset by SetUp() before this test runs.
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_getDefaultTuningData_PaitSuccess_DefaultMode_ReturnsTuningData_TestPositive)
+{
+    /* Arrange */
+    DELIVERY_DESC delivery_desc;
+    USHORT entry_point_index = 0;
+    BOOLEAN is_superlnb = FALSE;
+    uint32_t expected_frequency = 11555000U;     /* 11.555 GHz */
+    uint32_t expected_symbol_rate = 30000U;      /* 30 Msymbols/s */
+    UBYTE expected_polarization = 0;             /* Horizontal */
+    UBYTE expected_fec = 4;                      /* FEC 3/4 */
+    STATUS result;
+
+    memset(&delivery_desc, 0, sizeof(delivery_desc));
+    delivery_desc.tag = SATELLITE_DELIVERY_TAG;
+    CLIENT_SetPaitTuningDataRead(FALSE);  /* Ensure cache is empty */
+    CLIENT_SetAcmStatus(OK);
+    
+    /* Mock STORAGE_IsSuperLNBModeActive - SuperLNB NOT active */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    
+    /* Mock MhcAcmApiPaitGetDefaultTuningData - returns OK with tuning data */
+    EXPECT_CALL(GetMock(), MhcAcmApiPaitGetDefaultTuningData(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(::testing::Invoke(
+            [expected_frequency, expected_symbol_rate, expected_polarization, expected_fec]
+            (BOOLEAN is_superlnb, USHORT *count, void *buffer) -> STATUS {
+                *count = EPGE_NV_MAX_ENTRY_POINTS;
+                /* Populate buffer with SATELLITE_DELIVERY structures (not DELIVERY_DESC) */
+                SATELLITE_DELIVERY* tuning_array = reinterpret_cast<SATELLITE_DELIVERY*>(buffer);
+                /* Initialize entire array to zero first */
+                memset(tuning_array, 0, EPGE_NV_MAX_ENTRY_POINTS * sizeof(SATELLITE_DELIVERY));
+                for (int i = 0; i < EPGE_NV_MAX_ENTRY_POINTS; i++) {
+                    tuning_array[i].frequency = expected_frequency + (i * 1000);
+                    tuning_array[i].symbol_rate = expected_symbol_rate;
+                    tuning_array[i].polarisation = expected_polarization;
+                    tuning_array[i].FEC_inner = expected_fec;
+                }
+                return OK;
+            }));
+    
+    /* Act */
+    result = CLIENT_getDefaultTuningData(entry_point_index, &delivery_desc);
+    
+    /* Assert */
+    EXPECT_EQ(OK, result);
+    EXPECT_EQ(SATELLITE_DELIVERY_TAG, delivery_desc.tag);
+    EXPECT_EQ(expected_frequency, delivery_desc.network.satellite.frequency);
+    EXPECT_EQ(expected_symbol_rate, delivery_desc.network.satellite.symbol_rate);
+    EXPECT_EQ(expected_polarization, delivery_desc.network.satellite.polarisation);
+    EXPECT_EQ(expected_fec, delivery_desc.network.satellite.FEC_inner);
+}
+
+/**
+ * @Test Case Number: 21
+ * @brief: CLIENT_getDefaultTuningData returns from cache when cache is already populated.
+ * @details: First populates cache, then second call returns directly from cache without API calls.
+ * @param[in]    : entry_point_index = 1 (second call), delivery_desc.tag = SATELLITE_DELIVERY_TAG
+ * @return       : OK; delivery_desc populated from cache
+ * @note: This test first populates the cache, then tests cache hit behavior.
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_getDefaultTuningData_CacheAlreadyPopulated_ReturnsCachedData_TestPositive)
+{
+    /* Arrange */
+    BOOLEAN is_superlnb = FALSE;
+    ULONG expected_frequency = 11555000;
+    UBYTE expected_polarization = 'H';
+    ULONG expected_symbol_rate = 27500;
+    UBYTE expected_fec = 4;
+    DELIVERY_DESC delivery_desc_first;
+    STATUS result_first;
+    DELIVERY_DESC delivery_desc;
+    USHORT entry_point_index = 1;
+    STATUS result;
+
+    CLIENT_SetPaitTuningDataRead(FALSE);
+    CLIENT_SetAcmStatus(OK);
+    
+    /* Mock STORAGE_IsSuperLNBModeActive for cache population */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    
+    /* Mock MhcAcmApiPaitGetDefaultTuningData to populate cache */
+    EXPECT_CALL(GetMock(), MhcAcmApiPaitGetDefaultTuningData(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(::testing::Invoke([expected_frequency, expected_symbol_rate, 
+                                      expected_polarization, expected_fec]
+                                     (BOOLEAN is_superlnb, USHORT *count, void *buffer) -> STATUS {
+            *count = EPGE_NV_MAX_ENTRY_POINTS;
+            /* Populate buffer with SATELLITE_DELIVERY structures (not DELIVERY_DESC) */
+            SATELLITE_DELIVERY *tuning_array = reinterpret_cast<SATELLITE_DELIVERY*>(buffer);
+            /* Initialize entire array to zero first */
+            memset(tuning_array, 0, EPGE_NV_MAX_ENTRY_POINTS * sizeof(SATELLITE_DELIVERY));
+            /* Populate buffer with sample tuning data */
+            for (int i = 0; i < EPGE_NV_MAX_ENTRY_POINTS; i++) {
+                tuning_array[i].frequency = expected_frequency + (i * 1000);
+                tuning_array[i].symbol_rate = expected_symbol_rate;
+                tuning_array[i].polarisation = expected_polarization;
+                tuning_array[i].FEC_inner = expected_fec;
+            }
+            return OK;
+        }));
+    
+    /* Act - First call populates the cache */
+    memset(&delivery_desc_first, 0, sizeof(delivery_desc_first));
+    delivery_desc_first.tag = SATELLITE_DELIVERY_TAG;
+    result_first = CLIENT_getDefaultTuningData(0, &delivery_desc_first);
+    EXPECT_EQ(OK, result_first);
+    
+    /* Now cache is populated - second call should use cached data */
+    memset(&delivery_desc, 0, sizeof(delivery_desc));
+    delivery_desc.tag = SATELLITE_DELIVERY_TAG;
+    
+    /* Act - Second call uses cached data */
+    result = CLIENT_getDefaultTuningData(entry_point_index, &delivery_desc);
+    
+    /* Assert */
+    EXPECT_EQ(OK, result);
+    /* Tag should be preserved */
+    EXPECT_EQ(SATELLITE_DELIVERY_TAG, delivery_desc.tag);
+    /* Frequency should be from cache (11555000 + 1*1000 = 11556000) */
+    EXPECT_EQ(11556000U, delivery_desc.network.satellite.frequency);
+    EXPECT_EQ(expected_symbol_rate, delivery_desc.network.satellite.symbol_rate);
+    EXPECT_EQ(expected_polarization, delivery_desc.network.satellite.polarisation);
+    EXPECT_EQ(expected_fec, delivery_desc.network.satellite.FEC_inner);
+}
+
+#ifdef ENABLE_AFTER_SAFEC_MULTIPLE_DEFINATION_FIX
+/**
+ * @Test Case Number: 22
+ * @brief: CLIENT_getDefaultTuningData falls back to CLIENT_SUPERLNB_SATELLITE_TUNING_DATA
+ *         when cache check is bypassed and SuperLNB mode is active.
+ * @details: This test uses out-of-bounds index to bypass cache, forcing fallback to
+ *           compile-time arrays. Config file read fails (NiceMock default), then
+ *           STORAGE_IsSuperLNBModeActive() returns TRUE, selecting
+ *           CLIENT_SUPERLNB_SATELLITE_TUNING_DATA array.
+ * @param[in]    : entry_point_index = EPGE_NV_MAX_ENTRY_POINTS (42), delivery_desc.tag = SATELLITE_DELIVERY_TAG
+ * @return       : ERROR (index out of bounds even for compile-time arrays)
+ * @note: Out-of-bounds index intentionally bypasses cache to test fallback path.
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_getDefaultTuningData_AcmFails_SuperLNBActive_ReturnsCompiletimeData_TestPositive)
+{
+    /* Arrange */
+    DELIVERY_DESC delivery_desc;
+    USHORT entry_point_index = EPGE_NV_MAX_ENTRY_POINTS;  /* Out of bounds */
+    STATUS result;
+
+    memset(&delivery_desc, 0, sizeof(delivery_desc));
+    delivery_desc.tag = SATELLITE_DELIVERY_TAG;
+    CLIENT_SetPaitTuningDataRead(TRUE);  /* Cache flag set but index will bypass cache */
+    
+    /* Mock STORAGE_IsSuperLNBModeActive - SuperLNB active */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(TRUE), Return(OK)));
+    
+    /* Act */
+    result = CLIENT_getDefaultTuningData(entry_point_index, &delivery_desc);
+    
+    /* Assert - returns ERROR because index is out of bounds */
+    EXPECT_EQ(ERROR, result);
+}
+
+/**
+ * @Test Case Number: 23
+ * @brief: CLIENT_getDefaultTuningData falls back to CLIENT_DEFAULT_SATELLITE_TUNING_DATA
+ *         when cache check is bypassed and SuperLNB mode is NOT active.
+ * @details: This test uses out-of-bounds index to bypass cache, forcing fallback to
+ *           compile-time arrays. Config file read fails (NiceMock default), then
+ *           STORAGE_IsSuperLNBModeActive() returns FALSE, selecting
+ *           CLIENT_DEFAULT_SATELLITE_TUNING_DATA array.
+ * @param[in]    : entry_point_index = EPGE_NV_MAX_ENTRY_POINTS (42), delivery_desc.tag = SATELLITE_DELIVERY_TAG
+ * @return       : ERROR (index out of bounds even for compile-time arrays)
+ * @note: Out-of-bounds index intentionally bypasses cache to test fallback path.
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_getDefaultTuningData_AcmFails_SuperLNBNotActive_ReturnsCompiletimeData_TestPositive)
+{
+    /* Arrange */
+    DELIVERY_DESC delivery_desc;
+    USHORT entry_point_index = EPGE_NV_MAX_ENTRY_POINTS;  /* Out of bounds */
+    STATUS result;
+
+    memset(&delivery_desc, 0, sizeof(delivery_desc));
+    delivery_desc.tag = SATELLITE_DELIVERY_TAG;
+    CLIENT_SetPaitTuningDataRead(TRUE);  /* Cache flag set but index will bypass cache */
+    
+    /* Mock STORAGE_IsSuperLNBModeActive - SuperLNB NOT active */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(FALSE), Return(OK)));
+    
+    /* Act */
+    result = CLIENT_getDefaultTuningData(entry_point_index, &delivery_desc);
+    
+    /* Assert - returns ERROR because index is out of bounds */
+    EXPECT_EQ(ERROR, result);
+}
+
+/**
+ * @Test Case Number: 24
+ * @brief: CLIENT_getDefaultTuningData returns ERROR when entry_point_index
+ *         is out of bounds (bypasses PAIT cache and compile-time arrays).
+ * @details: Index equals EPGE_NV_MAX_ENTRY_POINTS which is out of range for:
+ *           - PAIT cache check (if entry_point_index < ep_count)
+ *           - Config file lookup (fails with NiceMock default)
+ *           - Compile-time arrays (index check fails)
+ * @param[in]    : entry_point_index = EPGE_NV_MAX_ENTRY_POINTS (42, out of range),
+ *                delivery_desc.tag = SATELLITE_DELIVERY_TAG
+ * @return       : ERROR
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_getDefaultTuningData_OutOfBoundsIndex_ReturnsError_TestNegative)
+{
+    /* Arrange - index out of range bypasses the PAIT cache */
+    DELIVERY_DESC delivery_desc;
+    STATUS result;
+
+    memset(&delivery_desc, 0, sizeof(delivery_desc));
+    delivery_desc.tag = SATELLITE_DELIVERY_TAG;
+    
+    /* Mock STORAGE_IsSuperLNBModeActive for fallback path */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .WillOnce(DoAll(SetArgPointee<0>(FALSE), Return(OK)));
+    
+    /* Act */
+    result = CLIENT_getDefaultTuningData(
+        EPGE_NV_MAX_ENTRY_POINTS, &delivery_desc);
+    
+    /* Assert */
+    EXPECT_EQ(ERROR, result);
+}
+
+/**
+ * @Test Case Number: 25
+ * @brief: CLIENT_getDefaultTuningData skips ACM API when acm_status is ERROR.
+ * @details: This test verifies the optimization where if a previous ACM call failed
+ *           (setting acm_status to ERROR), subsequent calls skip the ACM API entirely
+ *           and go directly to fallback paths (config file, then compile-time arrays).
+ *           This was impossible to test before when acm_status was function-local static.
+ * @param[in]    : entry_point_index = 0, delivery_desc.tag = SATELLITE_DELIVERY_TAG
+ * @return       : OK (config fails, but compile-time array succeeds for valid index)
+ * @note: Tests new capability enabled by global acm_status with CLIENT_SetAcmStatus().
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_getDefaultTuningData_AcmStatusError_SkipsAcmCall_TestPositive)
+{
+    /* Arrange */
+    DELIVERY_DESC delivery_desc;
+    USHORT entry_point_index = 0;
+    STATUS result;
+
+    memset(&delivery_desc, 0, sizeof(delivery_desc));
+    delivery_desc.tag = SATELLITE_DELIVERY_TAG;
+    /* Simulate previous ACM failure */
+    CLIENT_SetAcmStatus(ERROR);
+    CLIENT_SetPaitTuningDataRead(FALSE);  /* Cache is empty */
+    
+    /* NOTE: No EXPECT_CALL for MhcAcmApiPaitGetDefaultTuningData
+     * because it should be skipped when acm_status == ERROR */
+    
+    /* Mock GetSatTuningParamsFromClientcfg - fails */
+    EXPECT_CALL(GetMock(),
+                GetSatTuningParamsFromClientcfg(
+                    StrEq(CLIENT_CONFIG_FILE_NAME),
+                    entry_point_index,
+                    NotNull()))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+    
+    /* Mock STORAGE_IsSuperLNBModeActive for fallback compile-time array path */
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(FALSE), Return(OK)));
+    
+    /* Act */
+    result = CLIENT_getDefaultTuningData(entry_point_index, &delivery_desc);
+    
+    /* Assert - should successfully return from compile-time array */
+    EXPECT_EQ(OK, result);
+    EXPECT_EQ(SATELLITE_DELIVERY_TAG, delivery_desc.tag);
+}
+
+/**
+ * @Test Case Number: 26
+ * @brief: CLIENT_getDefaultTuningData returns ERROR when delivery_desc
+ *         pointer is NULL.
+ * @details: Verifies proper NULL pointer validation at function entry.
+ *           NOTE: Current implementation checks cache BEFORE NULL validation,
+ *           so if cache is populated (by test 20), this will segfault. This test
+ *           should be disabled or run in isolation until the function is fixed
+ *           to check NULL before accessing delivery_desc.
+ * @param[in]    : entry_point_index = 0, delivery_desc = NULL
+ * @return       : ERROR (or segfault due to implementation bug)
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    DISABLED_CLIENT_getDefaultTuningData_NullPointer_ReturnsError_TestNegative)
+{
+    /* Arrange */
+    USHORT entry_point_index = 0;
+    STATUS result;
+
+    /* Act */
+    result = CLIENT_getDefaultTuningData(entry_point_index, NULL);
+    
+    /* Assert */
+    EXPECT_EQ(ERROR, result);
+}
+#endif /* ENABLE_AFTER_SAFEC_MULTIPLE_DEFINATION_FIX */

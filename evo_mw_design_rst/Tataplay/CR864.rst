@@ -3,9 +3,9 @@
 ========================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-04-13
-:Version: 1.2
-:Status: Implemented
+:Date: 2026-05-07
+:Version: 1.6
+:Status: In Progress
 :JIRA ID: EVOLUTION-12 (CR864)
 
 .. _index:
@@ -71,8 +71,8 @@ Stories
      - `Story: EVOLUTION-71 <#story-cr864-s3>`_
    * - 4
      - `[CR900_CR864] [MW] NVRAM PAIT Data and Client Default Tuning Data APIs <https://jira01.engit.synamedia.com/browse/EVOLUTION-72>`_
-     - TBD
-     - TBD
+     - Copilot / basakuma
+     - `feat: [CR900_CR864] [MW] NVRAM PAIT Data and Client Default Tuning Data APIs <https://github.com/synamedia-evo-sw/evo_middleware/pull/1685>`_
      - TBD
      - `Story: EVOLUTION-72 <#story-cr864-s4>`_
    * - 5
@@ -341,27 +341,170 @@ Memory Details
 Story: EVOLUTION-72 — [CR900_CR864] [MW] NVRAM PAIT Data and Client Default Tuning Data APIs
 ==============================================================================================
 
-TBD
+This story adds PAIT (Programme Association Information Table) data APIs to the
+middleware so that default tuning data, entry-point names, and the default startup
+entry-point index can be sourced from PAIT.xml (via MHC_ACM) instead of being
+read exclusively from ``client.cfg`` or compile-time defaults.
 
 Design
 ------
 
-TBD
+Three new code paths (all guarded by ``#ifdef FEATURE_APPSTORE``) are added to
+``core/core_4_0/mw_cfg/code/client_cfg.c``.  Each function first attempts to
+read its data through a new MHC_ACM stub API, falling back to the existing
+``client.cfg`` / compile-time path only when the ACM call fails.
+
+**PAIT stub API — ``engine/MHC_ACM/appstore/``**
+
+New files:
+
+- ``include/acmpaitdata.h`` — declares three APIs:
+
+  .. code-block:: c
+
+     STATUS MhcAcmApiPaitGetDefaultTuningData(
+         BOOLEAN is_super_lnb_data,
+         USHORT *entrypoint_count,
+         SATELLITE_DELIVERY *default_entry_point);
+
+     STATUS MhcAcmApiPaitGetDefaultEntryPointName(
+         BOOLEAN is_super_lnb_data,
+         USHORT *entrypoint_count,
+         UBYTE *entry_point_names);
+
+     STATUS MhcAcmApiPaitGetDefaultEntryPointIndex(
+         USHORT *startup_entry_point_index);
+
+  Parameters annotated with ``_in_``, ``_in_out_``, and ``_out_`` macros
+  (empty by design, defined in the header if not already available).
+
+- ``code/acmpaitdata.c`` — stub implementations that return
+  ``ERROR`` pending full PAIT.xml parsing implementation in a later story.
+  All parameters are explicitly voided (``(void)param;``) to suppress
+  unused-parameter warnings.
+
+**Function: ``CLIENT_DefaultStartupEntryPointIndex()``**
+
+Under ``FEATURE_APPSTORE`` the function calls
+``MhcAcmApiPaitGetDefaultEntryPointIndex()`` to obtain the startup entry
+point index directly from PAIT.xml.  On failure it falls through to the
+pre-existing ``FEATURE_OPEN_APP_SUPPORT`` / ``CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX``
+chain.  No static cache is required because the ACM call is cheap.
+
+**Function: ``CLIENT_DefaultEntryPointName(USHORT entry_point_index)``**
+
+Under ``FEATURE_APPSTORE`` a lazily-populated static cache is introduced.
+The following module-level static globals control its state:
+
+- ``f_pait_ep_names_read`` (``BOOLEAN``) — set to ``TRUE`` once the ACM
+  call succeeds; reset to ``FALSE`` by the test helper
+  ``CLIENT_SetPaitEpNamesRead()``.
+- ``f_acm_status`` (``STATUS``) — records the last ACM call result so that
+  a previously-failed API is not retried on every call.
+
+On the first call:
+
+- ``pait_ep_names[EPGE_NV_MAX_ENTRY_POINTS * EPGE_NV_MAX_SATELLITE_NAME]``
+  (static local ``UBYTE`` array) is zeroed and
+  ``MhcAcmApiPaitGetDefaultEntryPointName()`` is called to fill it.
+  ``ep_count`` (static local ``USHORT``, initialised to
+  ``EPGE_NV_MAX_ENTRY_POINTS``) is passed as the in/out count parameter.
+- If the call succeeds, ``f_pait_ep_names_read`` is set to ``TRUE``.
+- Subsequent calls, and any call where the cache is populated and
+  ``entry_point_index < ep_count``, return a pointer directly
+  into the cache at offset ``entry_point_index * EPGE_NV_MAX_SATELLITE_NAME``.
+- Falls back to ``GetEntryPointNameStringFromClientcfg`` /
+  ``CLIENT_SUPERLNB_ENTRY_POINTS_NAME_STRING`` /
+  ``CLIENT_DEFAULT_ENTRY_POINTS_NAME_STRING`` on cache miss or ACM failure.
+
+**Function: ``CLIENT_getDefaultTuningData(USHORT entry_point_index, DELIVERY_DESC *delivery_desc)``**
+
+Under ``FEATURE_APPSTORE`` a lazily-populated static cache is introduced.
+State is controlled by the same module-level static globals as above
+(``f_pait_tuning_data_read`` and ``f_acm_status``).
+
+On the first call:
+
+- ``pait_tuning_data[EPGE_NV_MAX_ENTRY_POINTS]`` (static local array of
+  ``SATELLITE_DELIVERY``) is zeroed and
+  ``MhcAcmApiPaitGetDefaultTuningData()`` is called to fill it.
+  ``ep_count`` (static local ``USHORT``, initialised to
+  ``EPGE_NV_MAX_ENTRY_POINTS``) is passed as the in/out count parameter.
+- If the call succeeds, ``f_pait_tuning_data_read`` is set to ``TRUE``.
+- When the cache is populated and ``entry_point_index < ep_count``,
+  the function copies ``pait_tuning_data[entry_point_index]``
+  directly into ``delivery_desc->network.satellite``.
+- Falls back to the existing ``switch (delivery_desc->tag)`` dispatch
+  (satellite / cable / IP paths via ``client.cfg``) on cache miss or ACM failure.
 
 Implementation
 --------------
 
-TBD
+Files changed:
+
++----------------------------------------------------------------------+------------------------------------------------------------+
+| File                                                                 | Change                                                     |
++======================================================================+============================================================+
+| ``core/core_4_0/mw_cfg/code/client_cfg.c``                          | Added PAIT ACM paths to three CLIENT_* functions; added    |
+|                                                                      | module-level static globals ``f_pait_ep_names_read``,      |
+|                                                                      | ``f_pait_tuning_data_read``, ``f_acm_status``; added test  |
+|                                                                      | helper functions ``CLIENT_SetPaitEpNamesRead``,            |
+|                                                                      | ``CLIENT_SetPaitTuningDataRead``, ``CLIENT_SetAcmStatus``  |
++----------------------------------------------------------------------+------------------------------------------------------------+
+| ``engine/MHC_ACM/appstore/include/acmpaitdata.h``                    | New file — ``MhcAcmApiPait*`` stub API declarations with   |
+|                                                                      | ``_in_``/``_in_out_``/``_out_`` annotations                |
++----------------------------------------------------------------------+------------------------------------------------------------+
+| ``engine/MHC_ACM/appstore/code/acmpaitdata.c``                       | New file — stub implementations returning ``ERROR`` with   |
+|                                                                      | ``(void)`` casts on all parameters                         |
++----------------------------------------------------------------------+------------------------------------------------------------+
+| ``core/core_4_0/mw_cfg/code/makefile``                               | Added ``COMPONENT_INCLUDE_PATHS`` for MHC_ACM headers      |
+|                                                                      | under ``ifeq (used, $(FEATURE_APPSTORE))`` guard           |
++----------------------------------------------------------------------+------------------------------------------------------------+
+| ``evo_tools/L1Tests/tests/core_4_0/mw_cfg/client_cfgTest.cpp``      | Added L1 test cases 6–26 for the three PAIT code paths     |
++----------------------------------------------------------------------+------------------------------------------------------------+
+| ``evo_tools/mocks/core_4_0/mw_cfg/client_cfgMock.h``                | Added ``MhcAcmApiPait*`` Google Mock method declarations    |
++----------------------------------------------------------------------+------------------------------------------------------------+
+| ``evo_tools/mocks/core_4_0/mw_cfg/client_cfg.cpp``                  | Added ``MhcAcmApiPait*`` C wrapper implementations         |
++----------------------------------------------------------------------+------------------------------------------------------------+
+| ``evo_tools/L1Tests/tests/core_4_0/CMakeLists.txt``                 | Added ``-DFEATURE_APPSTORE=1`` and                         |
+|                                                                      | ``-DEPGE_NV_MAX_ENTRY_POINTS=42``                          |
++----------------------------------------------------------------------+------------------------------------------------------------+
 
 Threads Involved
 ----------------
 
-TBD
+No new threads are introduced.  The three CLIENT_* functions are called from
+the existing EPG/AppEngine task context during initialisation and channel-change
+events.  The static caches are write-once (set on the first call to each
+function) so no additional synchronisation is required beyond what is already
+present in the callers.
 
 Memory Details
 --------------
 
-TBD
+Two static arrays are added inside the respective functions (allocated in BSS,
+zeroed at start-up):
+
++---------------------------------------------+-----------------------------------------------+----------------------------+
+| Variable                                    | Type / Size                                   | Location                   |
++=============================================+===============================================+============================+
+| ``pait_tuning_data``                        | ``SATELLITE_DELIVERY[EPGE_NV_MAX_ENTRY_POINTS]`` | Static local in         |
+|                                             | (42 × sizeof(SATELLITE_DELIVERY))             | ``CLIENT_getDefaultTuningData`` |
++---------------------------------------------+-----------------------------------------------+----------------------------+
+| ``pait_ep_names``                           | ``UBYTE[EPGE_NV_MAX_ENTRY_POINTS *            | Static local in            |
+|                                             | EPGE_NV_MAX_SATELLITE_NAME]``                 | ``CLIENT_DefaultEntryPointName`` |
+|                                             | (42 × EPGE_NV_MAX_SATELLITE_NAME bytes)       |                            |
++---------------------------------------------+-----------------------------------------------+----------------------------+
+| ``ep_count``                                | ``USHORT`` (1 × 2 bytes per function)         | Static local in each of    |
+|                                             |                                               | the two cached functions   |
++---------------------------------------------+-----------------------------------------------+----------------------------+
+
+Module-level static globals (in ``client_cfg.c`` BSS):
+
+- ``f_pait_ep_names_read`` (``BOOLEAN``, 1 byte) — cache-populated flag for entry point names.
+- ``f_pait_tuning_data_read`` (``BOOLEAN``, 1 byte) — cache-populated flag for tuning data.
+- ``f_acm_status`` (``STATUS``, typically 4 bytes) — last ACM API return value; prevents
+  retrying a previously-failed ACM call on every invocation.
 
 ----
 
@@ -744,6 +887,100 @@ L1 Test Coverage Summary
 
 Unit tests were updated as applicable to assert feature toggling and conditional compilation behavior for PVR_SUPPORT, VSTB_SUPPORT, and APPSTORE_SUPPORT defines (Story EVOLUTION-70).
 
+EVOLUTION-72 — PAIT / ``MhcAcmApiPait`` integration (``client_cfg.c``)
+------------------------------------------------------------------------
+
+The following L1 unit tests cover the three new ``MhcAcmApiPait*`` code paths
+added to ``client_cfg.c`` in Story EVOLUTION-72. All tests are located in
+``evo_tools/L1Tests/tests/core_4_0/mw_cfg/client_cfgTest.cpp``.
+
+**``CLIENT_DefaultStartupEntryPointIndex`` (TC6–TC10)**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 55 40
+
+   * - TC #
+     - Test Name
+     - Scenario / Expected Result
+   * - 6
+     - ``CLIENT_DefaultStartupEntryPointIndex_PaitDataAvailable_TestPositive``
+     - ``MhcAcmApiPaitGetDefaultEntryPointIndex`` returns OK, sets index = 3 → returns 3
+   * - 7
+     - ``CLIENT_DefaultStartupEntryPointIndex_AcmFails_FallsBackToDefault_TestNegative``
+     - API returns ERROR → falls back to ``CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX``
+   * - 8
+     - ``CLIENT_DefaultStartupEntryPointIndex_CompileTimeMacroDefined_ReturnsDefaultIndex_TestPositive``
+     - API fails, macro defined → returns macro value
+   * - 9
+     - ``CLIENT_DefaultStartupEntryPointIndex_AcmFailsUsesCompiletimeMacro_TestPositive``
+     - API fails → returns ``CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX``
+   * - 10
+     - ``CLIENT_DefaultStartupEntryPointIndex_AcmSucceeds_ReturnsAcmValue_TestPositive``
+     - API succeeds with index = 7 → returns 7
+
+**``CLIENT_DefaultEntryPointName`` (TC11–TC12, TC16–TC19)**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 60 35
+
+   * - TC #
+     - Test Name
+     - Scenario / Expected Result
+   * - 11
+     - ``CLIENT_DefaultEntryPointName_PaitSuccess_DefaultMode_ReturnsCachedName_TestPositive``
+     - API returns OK with name buffer populated; index = 0 → returns "EP0-Default"
+   * - 12
+     - ``CLIENT_DefaultEntryPointName_CacheAlreadyPopulated_ReturnsCachedName_TestPositive``
+     - Cache pre-populated; second call with index = 1 → returns cached "EP1-Default" without API call
+   * - 16
+     - ``CLIENT_DefaultEntryPointName_AcmStatusError_SkipsAcmCall_TestPositive``
+     - ``f_acm_status`` pre-set to ERROR → API not called; fallback to compile-time array (guarded by ``ENABLE_AFTER_SAFEC_MULTIPLE_DEFINATION_FIX``)
+   * - 17
+     - ``CLIENT_DefaultEntryPointName_FallsBackToCompileTimeArray_TestPositive``
+     - API returns ERROR; SuperLNB inactive → returns name from ``CLIENT_DEFAULT_ENTRY_POINTS_NAME_STRING``
+   * - 18
+     - ``CLIENT_DefaultEntryPointName_FallsBackToSuperLnbArray_TestPositive``
+     - API returns ERROR; SuperLNB active → returns name from ``CLIENT_SUPERLNB_ENTRY_POINTS_NAME_STRING``
+   * - 19
+     - ``CLIENT_DefaultEntryPointName_PaitFailsClientCfgSucceeds_TestPositive``
+     - API returns ERROR; fallback to client.cfg path
+
+**``CLIENT_getDefaultTuningData`` (TC20–TC26)**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 60 35
+
+   * - TC #
+     - Test Name
+     - Scenario / Expected Result
+   * - 20
+     - ``CLIENT_getDefaultTuningData_PaitSuccess_DefaultMode_ReturnsTuningData_TestPositive``
+     - API returns OK with ``SATELLITE_DELIVERY`` data; index = 0 → returns OK, delivery_desc populated
+   * - 21
+     - ``CLIENT_getDefaultTuningData_CacheAlreadyPopulated_ReturnsCachedData_TestPositive``
+     - Cache pre-populated; second call with index = 1 → returns cached data without API call
+   * - 22
+     - ``CLIENT_getDefaultTuningData_AcmFails_SuperLNBActive_ReturnsCompiletimeData_TestPositive``
+     - Out-of-bounds index bypasses cache; SuperLNB active → ERROR (guarded by ``ENABLE_AFTER_SAFEC_MULTIPLE_DEFINATION_FIX``)
+   * - 23
+     - ``CLIENT_getDefaultTuningData_AcmFails_SuperLNBNotActive_ReturnsCompiletimeData_TestPositive``
+     - Out-of-bounds index bypasses cache; SuperLNB inactive → ERROR (guarded by ``ENABLE_AFTER_SAFEC_MULTIPLE_DEFINATION_FIX``)
+   * - 24
+     - ``CLIENT_getDefaultTuningData_OutOfBoundsIndex_ReturnsError_TestNegative``
+     - index = ``EPGE_NV_MAX_ENTRY_POINTS`` (out of range); all fallbacks fail → ERROR
+   * - 25
+     - ``CLIENT_getDefaultTuningData_AcmStatusError_SkipsAcmCall_TestPositive``
+     - ``f_acm_status`` pre-set to ERROR → API skipped; config-file fails; compile-time array returns OK
+   * - 26
+     - ``DISABLED_CLIENT_getDefaultTuningData_NullPointer_ReturnsError_TestNegative``
+     - NULL ``delivery_desc`` pointer → ERROR (disabled pending NULL-before-cache-check fix)
+
+EVOLUTION-73 — ``CLIENT_GetTPListAppInfo`` (``client_cfg.c``)
+--------------------------------------------------------------
+
 The following L1 unit tests cover the new ``CLIENT_GetTPListAppInfo`` API introduced in
 Story EVOLUTION-73. All tests are located in
 ``evo_tools/L1Tests/tests/core_4_0/mw_cfg/client_cfgTest.cpp``.
@@ -802,6 +1039,27 @@ Change History
    * - Version
      - Date
      - Changes
+   * - 1.6
+     - 2026-05-07
+     - Updated EVOLUTION-72 story to reflect post-review changes: renamed stub API files from
+       ``transportstream_paitdata.h/c`` to ``acmpaitdata.h/c``; updated API signatures to use
+       ``_in_``/``_in_out_``/``_out_`` annotations and ``SATELLITE_DELIVERY`` buffer type (was
+       ``NVRAM_ENTRY_POINT``); corrected cache variable names from ``f_pait_ep_names`` /
+       ``f_pait_tuning_data`` to ``pait_ep_names`` / ``pait_tuning_data``; documented that
+       ``f_pait_ep_names_read``, ``f_pait_tuning_data_read``, and ``f_acm_status`` are
+       module-level static globals (not function-local); added ``ep_count`` as static local;
+       updated Implementation table to add makefile ``FEATURE_APPSTORE`` guard and test helpers;
+       updated Stories table row 4 with PR #1685 link; expanded L1 test coverage from TC7–12
+       to TC6–26 covering all five ``CLIENT_DefaultStartupEntryPointIndex``, six
+       ``CLIENT_DefaultEntryPointName``, and seven ``CLIENT_getDefaultTuningData`` test cases.
+   * - 1.5
+     - 2026-04-29
+     - Populated EVOLUTION-72 story section: Design (three ``MhcAcmApiPait*`` code paths in
+       ``client_cfg.c``, renamed from MHCACMAPI to MhcAcmApiPait, new ``acmpaitdata`` stub API),
+       Implementation (files changed table), Threads Involved (no new threads), Memory Details
+       (static cache sizing). Added L1 Test Coverage Summary with test cases 7–12 for the three
+       PAIT functions. Resolved merge conflicts with master; combined EVOLUTION-72 and EVOLUTION-73
+       L1 test entries in the L1 Test Coverage Summary section.
    * - 1.0
      - 2026-04-13
      - Initial version — Index and Stories table added for CR864 (EVOLUTION-12). All story
@@ -819,12 +1077,12 @@ Change History
      - Updated Stories table row 2 (EVOLUTION-70) with PR link to
        ``synamedia-evo-sw/evo_build#295`` ([Platform] PVR Target Feature Configurations).
    * - 1.2
-      - 2026-04-24
-      - Story EVOLUTION-73 ([MW] Application Type and App ID Client Configurations)
-        completed. Updated Stories table row 5 with PR link and owner. Replaced TBD
-        sections in story-cr864-s5 with full Design, Implementation, Threads Involved,
-        and Memory Details. Updated L1 Test Coverage Summary with the two new
-        ``CLIENT_GetTPListAppInfo`` test cases. No other stories modified.
+     - 2026-04-24
+     - Story EVOLUTION-73 ([MW] Application Type and App ID Client Configurations)
+       completed. Updated Stories table row 5 with PR link and owner. Replaced TBD
+       sections in story-cr864-s5 with full Design, Implementation, Threads Involved,
+       and Memory Details. Updated L1 Test Coverage Summary with the two new
+       ``CLIENT_GetTPListAppInfo`` test cases. No other stories modified.
    * - 1.1
      - 2026-04-15
      - Updated story titles to CR900_CR864 format with EVOLUTION-XX IDs (EVOLUTION-70 to

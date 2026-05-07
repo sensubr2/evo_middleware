@@ -72,6 +72,13 @@ cmake_minimum_required(VERSION 3.8)
 
 #define CLIENT_TPLIST_PAIT_APP_INFO {10, 13}
 
+/* Entry point name string definitions for L1 test fallback paths */
+#define CLIENT_DEFAULT_ENTRY_POINTS_NAME_STRING \
+    {"DEFAULT_EP_0"}, {"DEFAULT_EP_1"}, {"DEFAULT_EP_2"}
+
+#define CLIENT_SUPERLNB_ENTRY_POINTS_NAME_STRING \
+    {"SUPERLNB_EP_0"}, {"SUPERLNB_EP_1"}, {"SUPERLNB_EP_2"}
+
 #endif /* CLIENT_H */
 ]=])
 

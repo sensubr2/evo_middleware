@@ -59,6 +59,13 @@
 extern "C" {
 #endif
 
+#ifdef ENABLE_SAFEC_LIB_SUPPORT
+#include "safe_types.h"
+#include "safe_lib_errno.h"
+#include "safec_str_lib.h"
+#include "safec_mem_lib.h"
+#endif
+
 // System headers for types and function declarations
 #include "system_common.h"   // Basic system types (BOOLEAN, STATUS, etc.)
 #include "systemconfig.h"    // System configuration API declarations
@@ -104,7 +111,7 @@ OS_EVENT* OSSemCreate(USHORT initial_count);
 ULONG OSTimeGet(void);
 
 // Storage subsystem API declarations  
-BOOLEAN STORAGE_IsSuperLNBModeActive(void);
+STATUS STORAGE_IsSuperLNBModeActive(BOOLEAN *is_super_lnb_active);
 STATUS STORAGE_API_GetNetworkInfo(void* entry, USHORT network_info_index);
 STATUS STORAGE_API_GetNetworkConfig(void* network_config);
 STATUS STORAGE_API_GetLNBConfig(void* entry, USHORT lnb_index);
@@ -112,13 +119,55 @@ STATUS STORAGE_API_GetLNBConfig(void* entry, USHORT lnb_index);
 // Memory management API declarations
 void* APIMalloc(size_t size);
 void APIFree(void* ptr);
-STATUS smemzero_s(void* dest, size_t dest_size);
-
-// String utility API declarations
-STATUS strcpy_s(char* dest, size_t dest_size, const char* src);
 
 // NOTE: APIStrnCpy, APICheckForValidIF, and ConvertBCD are declared in system headers
 //       and mocked through the existing apisvm mock system to avoid conflicts
+
+/*
+ * MhcAcmApiPait declarations (FEATURE_APPSTORE path).
+ *
+ * Uses void* for the NVRAM_ENTRY_POINT array parameter to avoid pulling in
+ * storage_api.h (which would conflict with the void* STORAGE_API declarations
+ * already present in this header).  The C mock wrappers in client_cfg.cpp
+ * receive the real pointer type from client_cfg.c and pass it through as
+ * void*, which is ABI-safe on all supported platforms.
+ */
+#ifdef FEATURE_APPSTORE
+STATUS MhcAcmApiPaitGetDefaultTuningData(
+    BOOLEAN is_super_lnb,
+    USHORT *entrypoint_count,
+    void   *default_entry_point);
+
+STATUS MhcAcmApiPaitGetDefaultEntryPointName(
+    BOOLEAN is_super_lnb,
+    USHORT *entrypoint_count,
+    UBYTE  *entry_point_names);
+
+STATUS MhcAcmApiPaitGetDefaultEntryPointIndex(
+    USHORT *startup_entry_point_index);
+#endif /* FEATURE_APPSTORE */
+
+/*
+ * Config file reading functions (FEATURE_OPEN_APP_SUPPORT path).
+ *
+ * These functions read configuration from client.cfg file. In test environment,
+ * they return ERROR (NiceMock default), forcing fallback to compile-time arrays.
+ */
+#ifdef FEATURE_OPEN_APP_SUPPORT
+STATUS GetEntryPointNameStringFromClientcfg(
+    const char *config_file,
+    USHORT entry_point_index,
+    UBYTE **name_ptr);
+
+STATUS GetSatTuningParamsFromClientcfg(
+    const char *config_file,
+    USHORT entry_point_index,
+    void *delivery_desc);
+
+STATUS GetDefaultStartupEntryPointIndexsFromClientcfg(
+    const char *config_file,
+    USHORT *index_ptr);
+#endif /* FEATURE_OPEN_APP_SUPPORT */
 
 #ifdef __cplusplus
 }
@@ -126,6 +175,13 @@ STATUS strcpy_s(char* dest, size_t dest_size, const char* src);
 
 // EvoMockBase framework for C to C++ transitions
 #include "EvoMockBase.h"
+
+#ifdef ENABLE_SAFEC_LIB_SUPPORT
+// SafeC type definitions for C++ mock methods
+// Define these here to avoid including safe_lib.h which causes TRUE/FALSE macro conflicts
+typedef size_t rsize_t;
+typedef int errno_t;
+#endif /* ENABLE_SAFEC_LIB_SUPPORT */
 
 using namespace ::testing;
 
@@ -172,16 +228,43 @@ public:
     MOCK_METHOD4(SYSTEMCONFIG_GetBooleanValue, SYSTEM_STATUS(SYSTEMCONFIG_HANDLE, const char*, const char*, bool*));
     
     // Storage subsystem API mocks
-    MOCK_METHOD0(STORAGE_IsSuperLNBModeActive, BOOLEAN(void));
+    MOCK_METHOD1(STORAGE_IsSuperLNBModeActive, STATUS(BOOLEAN*));
     MOCK_METHOD2(STORAGE_API_GetNetworkInfo, STATUS(void*, USHORT));
     MOCK_METHOD1(STORAGE_API_GetNetworkConfig, STATUS(void*));
     MOCK_METHOD2(STORAGE_API_GetLNBConfig, STATUS(void*, USHORT));
     
-    // Memory management and utility mocks
+    // Memory management mocks
     MOCK_METHOD1(APIMalloc, void*(size_t));
     MOCK_METHOD1(APIFree, void(void*));
-    MOCK_METHOD2(smemzero_s, STATUS(void*, size_t));
-    MOCK_METHOD3(strcpy_s, STATUS(char*, size_t, const char*));
+
+    MOCK_METHOD(errno_t,memset_s, (void *s, rsize_t smax, int c, rsize_t n),());
+    MOCK_METHOD(size_t,strnlen_s, (const char *s, size_t maxsize),());
+    MOCK_METHOD(errno_t,strncpy_s, (char *  __restrict__ dest, rsize_t dmax,const char *  __restrict__ src, rsize_t n),());
+    MOCK_METHOD(errno_t ,strcmp_s ,(const char *s1, rsize_t s1max,const char *s2, int *indicator),());
+    MOCK_METHOD(errno_t, memcpy_s ,(void *dest, rsize_t dmax, const void *src, rsize_t n),());
+    MOCK_METHOD(errno_t, strcpy_s, (char *dest, rsize_t dmax, const char *src),());
+    MOCK_METHOD(errno_t, smemzero_s, (void *dest, rsize_t dmax, rsize_t n),());
+
+#ifdef FEATURE_APPSTORE
+    /* MhcAcmApiPait data stubs — use void* for buffer/array params to
+     * decouple this header from storage_api.h / NVRAM_ENTRY_POINT types. */
+    MOCK_METHOD3(MhcAcmApiPaitGetDefaultTuningData,
+                 STATUS(BOOLEAN, USHORT*, void*));
+    MOCK_METHOD3(MhcAcmApiPaitGetDefaultEntryPointName,
+                 STATUS(BOOLEAN, USHORT*, UBYTE*));
+    MOCK_METHOD1(MhcAcmApiPaitGetDefaultEntryPointIndex,
+                 STATUS(USHORT*));
+#endif /* FEATURE_APPSTORE */
+
+#ifdef FEATURE_OPEN_APP_SUPPORT
+    /* Config file reading functions - mock these to return ERROR by default */
+    MOCK_METHOD3(GetEntryPointNameStringFromClientcfg,
+                 STATUS(const char*, USHORT, UBYTE**));
+    MOCK_METHOD3(GetSatTuningParamsFromClientcfg,
+                 STATUS(const char*, USHORT, void*));
+    MOCK_METHOD2(GetDefaultStartupEntryPointIndexsFromClientcfg,
+                 STATUS(const char*, USHORT*));
+#endif /* FEATURE_OPEN_APP_SUPPORT */
 };
 
 #endif /* CLIENT_CFG_MOCK_HEADER */

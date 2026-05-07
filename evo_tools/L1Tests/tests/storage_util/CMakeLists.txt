@@ -29,7 +29,7 @@ cmake_minimum_required(VERSION 3.8)
    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fprofile-arcs -ftest-coverage")
    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../../../../evo_middleware/engine)
+   set(SRC_FILE_OFFSET ../../../../engine)
    set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
@@ -37,7 +37,8 @@ cmake_minimum_required(VERSION 3.8)
 
     set(EMPTY_HEADERS_DIRS
          ${BASEDIR}/storage_util/
-         ${BASEDIR}/projects/)
+         ${BASEDIR}/projects/
+         ${BASEDIR}/ciscosafec/)
 
    set(EMPTY_HEADERS
       ${BASEDIR}/storage_util/client.h
@@ -56,6 +57,66 @@ cmake_minimum_required(VERSION 3.8)
    endif()
 
    endif()
+
+   # Generate stub ciscosafec headers (not in repo; generated at configure time).
+   file(WRITE ${BASEDIR}/ciscosafec/safe_types.h
+[=[
+/* Stub safe_types.h for L1 unit test builds. */
+#ifndef SAFE_TYPES_H
+#define SAFE_TYPES_H
+#include <stddef.h>
+#include <errno.h>
+typedef int    errno_t;
+typedef size_t rsize_t;
+#endif /* SAFE_TYPES_H */
+]=])
+
+   file(WRITE ${BASEDIR}/ciscosafec/safe_lib_errno.h
+[=[
+/* Stub safe_lib_errno.h for L1 unit test builds. */
+#ifndef SAFE_LIB_ERRNO_H
+#define SAFE_LIB_ERRNO_H
+#include "safe_types.h"
+#define EOK 0
+#endif /* SAFE_LIB_ERRNO_H */
+]=])
+
+   file(WRITE ${BASEDIR}/ciscosafec/safec_mem_lib.h
+[=[
+/* Stub safec_mem_lib.h for L1 unit test builds. */
+#ifndef SAFEC_MEM_LIB_H
+#define SAFEC_MEM_LIB_H
+#include "safe_types.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+errno_t memcpy_s(void *dest, rsize_t destsz, const void *src, rsize_t count);
+errno_t memcmp_s(const void *dest, rsize_t destsz, const void *src, rsize_t count, int *diff);
+errno_t memset_s(void *s, rsize_t smax, int c, rsize_t n);
+#ifdef __cplusplus
+}
+#endif
+#endif /* SAFEC_MEM_LIB_H */
+]=])
+
+   file(WRITE ${BASEDIR}/ciscosafec/safec_str_lib.h
+[=[
+/* Stub safec_str_lib.h for L1 unit test builds. */
+#ifndef SAFEC_STR_LIB_H
+#define SAFEC_STR_LIB_H
+#include "safe_types.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+errno_t strcpy_s(char *dest, rsize_t dmax, const char *src);
+errno_t strncpy_s(char *dest, rsize_t destsz, const char *src, rsize_t count);
+size_t  strnlen_s(const char *str, size_t maxlen);
+errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **substring);
+#ifdef __cplusplus
+}
+#endif
+#endif /* SAFEC_STR_LIB_H */
+]=])
 
     add_definitions(
         -DEPGE_NVRAM_UPDATE_VERSION=1
@@ -228,7 +289,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src/nvram/code/nvmapper/jepgnvmapper/legacy
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src/flash/include
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src/flash/code
-        ${INC_FILE_OFFSET}/ciscosafec/include
+        ${EMPTY_HEADERS_INC_OFFSET}/ciscosafec
         ${INC_FILE_OFFSET}/evo_middleware/HAL/ucos_wrap/inc
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/common/inc
         ${INC_FILE_OFFSET}/evo_middleware/HAL/CDI/include

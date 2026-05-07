@@ -569,16 +569,19 @@ void STORAGECONFIG_GetDefTuningParams (_in_ USHORT client_index, _out_ NVRAM_ENT
     if (client_index < EPGE_NV_MAX_ENTRY_POINTS)
     {
         default_entry_point->tuning_data.tag = entry_point_type;
-        status  = CLIENT_getDefaultTuningData (client_index, &default_entry_point->tuning_data);
+
+        status = CLIENT_getDefaultTuningData(
+            client_index, &default_entry_point->tuning_data);
         /* get default entry point at index */
         if (status == OK)
         {
             /* default descriptor name at index */
-            entry_point_name = (UBYTE*) CLIENT_DefaultEntryPointName (client_index);
+            entry_point_name =
+                (UBYTE*) CLIENT_DefaultEntryPointName(client_index);
             if (entry_point_name != NULL)
             {
-                memcpy(default_entry_point->satellite_name, entry_point_name,
-                    EPGE_NV_MAX_SATELLITE_NAME);
+                memcpy(default_entry_point->satellite_name,
+                    entry_point_name, EPGE_NV_MAX_SATELLITE_NAME);
             }
             default_entry_point->_inuse_and_checksum = 0;
         }

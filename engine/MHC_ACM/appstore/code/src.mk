@@ -47,6 +47,7 @@ ifeq (used, $(strip $(FEATURE_NGBH_SUPPORT)))
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)parsexait.c
 else
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)parsepait.c
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)acmpaitdata.c
 endif
 
 endif
@@ -84,6 +85,7 @@ COMPONENT_C_FILES+=$(SOURCE_OFFSET)parsepait.c
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)serviceaccesslayer.c
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)httpdatasource.c
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)manifest.c
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)acmpaitdata.c
 endif
 
 
