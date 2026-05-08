@@ -319,9 +319,12 @@ void ConvivaLoggingProxy::notifyDeviceInfo(const QString &payload)
 void ConvivaLoggingProxy::handleCrashEvent()
 {
     cat_app_error_info_t app_error;
+    cat_app_info_t app_info = {};
     char* user_id = NULL;
+    char* app_version_str = NULL;
     qint64 epochTimeInMSecs = 0;
     QString jsonMessage = QString();
+    QString appVersion = QString();
     errno_t safec_status = EOK;
 
     if (!m_cardId.isEmpty())
@@ -332,6 +335,37 @@ void ConvivaLoggingProxy::handleCrashEvent()
 
     /* Log STB crash event for Conviva monitoring */
     cat_start_tracker((char*)APP_NAME, user_id);
+
+    appVersion = m_platformInstance->getAppVersion();
+    if (!(appVersion.isNull() || appVersion.isEmpty()))
+    {
+        qDebug() << Q_FUNC_INFO << "appVersion retrieved:" << appVersion;
+        app_version_str = strdup(appVersion.toUtf8().constData());
+        if (NULL != app_version_str)
+        {
+            qDebug() << Q_FUNC_INFO << "app_version_str: " << app_version_str;
+
+            snprintf(app_info.app_build, sizeof(app_info.app_build), "%s", APP_BUILD_ID);
+            snprintf(app_info.app_version, sizeof(app_info.app_version), "%s", app_version_str);
+
+            qDebug() << Q_FUNC_INFO << "app_info.app_build: " << app_info.app_build;
+            qDebug() << Q_FUNC_INFO << "app_info.app_version: " << app_info.app_version;
+            if (CAT_SUCCESS != cat_set_application_info(&app_info))
+            {
+                qDebug() << Q_FUNC_INFO << "Failure in cat_set_application_info()";
+            }
+            free(app_version_str);
+            app_version_str = NULL;
+        }
+        else
+        {
+            qDebug() << Q_FUNC_INFO << "strdup failed for appVersion";
+        }
+    }
+    else
+    {
+        qDebug() << Q_FUNC_INFO << "appVersion is Null or Empty";
+    }
 
     safec_status = memset_s(&app_error, sizeof(cat_app_error_info_t), 0, sizeof(cat_app_error_info_t));
     if (safec_status != EOK)

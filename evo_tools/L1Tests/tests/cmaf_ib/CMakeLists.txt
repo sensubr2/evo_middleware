@@ -83,15 +83,18 @@ set(QT_LIBS_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../qt_x86-64_libs/lib)
 
     set(TEST_FILES
         services/logging_service/IVPALoggingProxyTest.cpp
-        services/logging_service/ConvivaPlatformIntegrationTest.cpp)
+        services/logging_service/ConvivaPlatformIntegrationTest.cpp
+        services/logging_service/ConvivaLoggingProxyTest.cpp)
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/code/evo_middleware/cmaf/logging_service/src/IVPALoggingProxy.cpp
-        ${SRC_FILE_OFFSET}/code/evo_middleware/cmaf/logging_service/src/ConvivaPlatformIntegration.cpp)
+        ${SRC_FILE_OFFSET}/code/evo_middleware/cmaf/logging_service/src/ConvivaPlatformIntegration.cpp
+        ${SRC_FILE_OFFSET}/code/evo_middleware/cmaf/logging_service/src/ConvivaLoggingProxy.cpp)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/IVPALoggingProxyMoc.cpp
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/ConvivaPlatformIntegrationMoc.cpp
+        ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/ConvivaLoggingProxyMoc.cpp
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/ConvivaNetworkReplyHandlerMoc.cpp
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/ConvivaCCLMock.cpp
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/ServiceMock.cpp

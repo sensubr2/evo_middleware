@@ -32,37 +32,10 @@
 #include <QMap>
 #include <QByteArray>
 
-// Forward declaration to avoid external dependencies
-class QDBusConnection;
-
-/**
- * @brief Mock implementation of QDBusPendingReply for testing
- * @details Simple template class that mimics QDBusPendingReply interface
- *          without requiring actual DBus functionality.
- */
-template<typename T = void>
-class MockQDBusPendingReply
-{
-public:
-    MockQDBusPendingReply() : m_finished(true), m_valid(true), m_error(false) {}
-    
-    bool isFinished() const { return m_finished; }
-    bool isValid() const { return m_valid; }
-    bool isError() const { return m_error; }
-    void waitForFinished() { /* Mock implementation - no-op */ }
-    
-    // For non-void template specialization
-    T value() const { return T(); }
-    
-private:
-    bool m_finished;
-    bool m_valid;
-    bool m_error;
-};
-
-// Alias for easier use - replaces the real QDBusPendingReply
-template<typename T = void>
-using QDBusPendingReply = MockQDBusPendingReply<T>;
+// Use explicit relative paths to guarantee the mock implementations are always
+// selected, regardless of include-path ordering at the build level.
+#include "../../../qt_plugins/qt_notifications/QDBusPendingReply.h"
+#include "../../../qt_plugins/qt_notifications/QDBusConnection.h"
 
 /**
  * @brief Mock base class for DBus interfaces

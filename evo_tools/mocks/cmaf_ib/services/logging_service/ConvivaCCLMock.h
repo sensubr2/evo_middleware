@@ -36,6 +36,7 @@ extern "C" {
 #endif
 
 #include "ccl.h"
+#include "app_tracker.h"
 
 #ifdef __cplusplus
 }
@@ -58,6 +59,22 @@ public:
     MOCK_METHOD(ccl_session_t *, ccl_session_create, (ccl_content_info_t *content_info), ());
     MOCK_METHOD(ccl_session_t *, ccl_ad_session_create, (ccl_session_t *content_session, ccl_content_info_t *ad_content_info), ());
     MOCK_METHOD(int, ccl_session_destroy, (ccl_session_t *session), ());
+    MOCK_METHOD(ccl_content_info_t *, ccl_content_info_create, (), ());
+    MOCK_METHOD(void, ccl_content_info_destroy, (ccl_content_info_t *metadata), ());
+    MOCK_METHOD(ccl_dictionary_t *, ccl_dictionary_create, (), ());
+    MOCK_METHOD(void, ccl_dictionary_destroy, (ccl_dictionary_t *dictionary), ());
+    MOCK_METHOD(int, ccl_dictionary_put, (ccl_dictionary_t *dictionary, const char *key, const char *value), ());
+    MOCK_METHOD(int, ccl_session_player_attach, (ccl_session_t *session, const ccl_player_t *player, void *player_data), ());
+    MOCK_METHOD(int, ccl_session_player_detach, (ccl_session_t *session), ());
+    MOCK_METHOD(int, ccl_session_send_event, (ccl_session_t *session, const char *name, ccl_dictionary_t *attributes), ());
+    MOCK_METHOD(int, ccl_session_report_error, (ccl_session_t *session, const char *error_message, int is_fatal), ());
+    MOCK_METHOD(void, ccl_session_update_content_info, (ccl_session_t *session, const ccl_content_info_t *content_info), ());
+
+    /* Mock API for Conviva App Tracker functions (app_tracker.h / ccl.h) */
+    MOCK_METHOD(int, cat_start_tracker, (char* app_name, char* user_id), ());
+    MOCK_METHOD(int, cat_track_application_error, (cat_app_error_info_t *error_info), ());
+    MOCK_METHOD(int, cat_set_application_info, (cat_app_info_t *app_info), ());
+    MOCK_METHOD(int, cat_stop_tracker, (), ());
 };
 
 #endif /* CONVIVA_CCL_MOCK_HEADER */

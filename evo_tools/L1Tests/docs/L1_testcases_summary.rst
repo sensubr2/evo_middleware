@@ -21,7 +21,7 @@ The following table provides a quick overview of all components and their test c
    * - AppEngServer
      - 9
    * - cmaf_ib
-     - 17
+     - 27
    * - Core_4_0
      - 274
    * - Data_Provider
@@ -29,7 +29,7 @@ The following table provides a quick overview of all components and their test c
    * - EpgEngine
      - 42
    * - HDI_CDI_SHIM_2_0
-     - 55
+     - 61
    * - logging_client
      - 12
    * - MH_NOTIFICATION_SERVICES
@@ -45,7 +45,7 @@ The following table provides a quick overview of all components and their test c
    * - storage_util
      - 6
    * - **Total**
-     - **806**
+     - **822**
 
 .. contents::
    :depth: 2
@@ -155,8 +155,11 @@ This section summarizes the test cases implemented in the cmaf_ib component.
    * - IVPALoggingProxyTest.cpp
      - 3
      - This test suite validates IVPALoggingProxy crash event processing functionality through indirect testing via upload flow. Tests cover crash event processing with STANDBY state filtering, STB process validation (VERIFIER, MW, NSCLIENT vs CMAF_APP), latest crash temporal selection, multiple crash scenarios with different device states, and crashEvent() signal emission verification using QSignalSpy. Validates crash log file I/O, crashInfo structure parsing, and Qt signal/slot integration for analytics reporting.
+   * - ConvivaLoggingProxyTest.cpp
+     - 10
+     - This test suite validates ConvivaLoggingProxy::handleCrashEvent() covering all code paths: card-id presence/absence (user_id forwarded or NULL), app-version valid/null/empty (cat_set_application_info called or skipped), cat_set_application_info failure tolerance, memset_s failure tolerance, crash-event QTimer creation on first call, stop-and-restart when timer is already active, plain restart when timer exists but is inactive, and snprintf boundary conditions for app_version field (exact-max-length and overflow-truncation). Uses a combined ConvivaLoggingProxyMocks class to serve both ConvivaCCLMock and ciscosafecCommonMock via a single _evo_moduleMocks entry.
 
-**Total cmaf_ib Component Test Cases: 17**
+**Total cmaf_ib Component Test Cases: 27**
 
 .. _core_4_0_component_l1_testcases_summary:
 
@@ -456,7 +459,7 @@ This section summarizes the test cases implemented in the storage_util component
 
 Total Test Case Count
 ---------------------
-Total test case count is **812**.
+Total test case count is **822**.
 
 .. note::
-   This includes test cases from all components: AppEngine (203), AppEngineRPC (8), AppEngServer (9), cmaf_ib (17), Core_4_0 (274), Data_Provider (10), EpgEngine (42), HDI_CDI_SHIM_2_0 (67), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), qt_plugins (31), and storage_util (6).
+   This includes test cases from all components: AppEngine (203), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (274), Data_Provider (10), EpgEngine (42), HDI_CDI_SHIM_2_0 (61), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), qt_plugins (31), and storage_util (6).

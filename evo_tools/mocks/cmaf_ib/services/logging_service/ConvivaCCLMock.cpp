@@ -65,4 +65,74 @@ int ccl_session_destroy(ccl_session_t *session)
     return GetInstance<ConvivaCCLMock>().ccl_session_destroy(session);
 }
 
+ccl_content_info_t *ccl_content_info_create(void)
+{
+    return GetInstance<ConvivaCCLMock>().ccl_content_info_create();
+}
+
+void ccl_content_info_destroy(ccl_content_info_t *metadata)
+{
+    GetInstance<ConvivaCCLMock>().ccl_content_info_destroy(metadata);
+}
+
+ccl_dictionary_t *ccl_dictionary_create(void)
+{
+    return GetInstance<ConvivaCCLMock>().ccl_dictionary_create();
+}
+
+void ccl_dictionary_destroy(ccl_dictionary_t *dictionary)
+{
+    GetInstance<ConvivaCCLMock>().ccl_dictionary_destroy(dictionary);
+}
+
+int ccl_dictionary_put(ccl_dictionary_t *dictionary, const char *key, const char *value)
+{
+    return GetInstance<ConvivaCCLMock>().ccl_dictionary_put(dictionary, key, value);
+}
+
+int ccl_session_player_attach(ccl_session_t *session, const ccl_player_t *player, void *player_data)
+{
+    return GetInstance<ConvivaCCLMock>().ccl_session_player_attach(session, player, player_data);
+}
+
+int ccl_session_player_detach(ccl_session_t *session)
+{
+    return GetInstance<ConvivaCCLMock>().ccl_session_player_detach(session);
+}
+
+int ccl_session_send_event(ccl_session_t *session, const char *name, ccl_dictionary_t *attributes)
+{
+    return GetInstance<ConvivaCCLMock>().ccl_session_send_event(session, name, attributes);
+}
+
+int ccl_session_report_error(ccl_session_t *session, const char *error_message, int is_fatal)
+{
+    return GetInstance<ConvivaCCLMock>().ccl_session_report_error(session, error_message, is_fatal);
+}
+
+void ccl_session_update_content_info(ccl_session_t *session, const ccl_content_info_t *content_info)
+{
+    GetInstance<ConvivaCCLMock>().ccl_session_update_content_info(session, content_info);
+}
+
+int cat_start_tracker(char* app_name, char* user_id)
+{
+    return GetInstance<ConvivaCCLMock>().cat_start_tracker(app_name, user_id);
+}
+
+int cat_track_application_error(cat_app_error_info_t* error_info)
+{
+    return GetInstance<ConvivaCCLMock>().cat_track_application_error(error_info);
+}
+
+int cat_set_application_info(cat_app_info_t* app_info)
+{
+    return GetInstance<ConvivaCCLMock>().cat_set_application_info(app_info);
+}
+
+int cat_stop_tracker(void)
+{
+    return GetInstance<ConvivaCCLMock>().cat_stop_tracker();
+}
+
 } /* extern "C" */

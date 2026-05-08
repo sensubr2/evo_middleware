@@ -146,11 +146,8 @@ public:
         s_pCCLMock = nullptr;
         s_pSafecMock = nullptr;
         
-        /* Cleanup QCoreApplication */
-        if (s_pQApp) {
-            delete s_pQApp;
-            s_pQApp = nullptr;
-        }
+        /* Release the suite reference to the shared QCoreApplication */
+        s_pQApp = nullptr;
         
         qDebug() << "TearDownTestSuite: Cleanup completed";
     }

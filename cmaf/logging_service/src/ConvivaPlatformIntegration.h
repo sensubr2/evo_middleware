@@ -52,6 +52,10 @@ extern "C" {
 #define NOT_AVAILABLE "N/A"
 
 #define APP_NAME "Synamedia App"
+// app_build is always expected as "1.0" by Astro
+#ifndef APP_BUILD_ID
+#define APP_BUILD_ID "1.0"
+#endif /* APP_BUILD_ID  */
 
 typedef struct _ConvivaHeartBeatSessionTimerData {
     QTimer *timer;                  // Qt timer object

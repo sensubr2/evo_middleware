@@ -1,0 +1,273 @@
+========================================================================
+IPDTH-59100 Astro-C: Port ``swVersion`` in Conviva Crash Reporting to Mainline
+========================================================================
+
+:Author: Code Designer Agent
+:Date: 2026-05-07
+:Version: 1.0
+:Status: Draft
+:JIRA ID: IPDTH-59100
+
+.. _index:
+
+Index
+=====
+
+1. `Stories <#stories>`_ - Branch and mainline PRs linked to this work
+2. `Overview <#overview>`_ - Scope and technical intent
+3. `Story: IPDTH-59101 — Branch Support for swVersion in Conviva Crash Reporting <#story-ipdth-59101--branch-support-for-swversion-in-conviva-crash-reporting>`_
+4. `Story: IPDTH-59102 — Mainline Port of swVersion Crash Reporting Support <#story-ipdth-59102--mainline-port-of-swversion-crash-reporting-support>`_
+5. `L1 Test Coverage Summary <#l1-test-coverage-summary>`_
+6. `L4 Validation Use Cases <#l4-validation-use-cases>`_
+7. `Change History <#change-history>`_
+
+----
+
+.. _Stories:
+
+Stories
+=======
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 12 15 30 10 28
+
+   * - Sr No.
+     - Jira-Ticket
+     - Author / Owner
+     - Link to PR
+     - Date of Merge
+     - Story Section
+   * - 1
+     - `IPDTH-59101 <https://jira01.engit.synamedia.com/browse/IPDTH-59101>`_
+     - SKrishnaKishore
+     - `PR #1698 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1698>`_
+     - May 7th 2026
+     - `Story: IPDTH-59101 — Branch Support for swVersion in Conviva Crash Reporting <#story-ipdth-59101--branch-support-for-swversion-in-conviva-crash-reporting>`_
+   * - 2
+     - `IPDTH-59102 <https://jira01.engit.synamedia.com/browse/IPDTH-59102>`_
+     - Copilot
+     - `PR #1699 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1699>`_
+     - May 8th 2026
+     - `Story: IPDTH-59102 — Mainline Port of swVersion Crash Reporting Support <#story-ipdth-59102--mainline-port-of-swversion-crash-reporting-support>`_
+
+----
+
+.. _Overview:
+
+Overview
+========
+
+This document captures the Astro-C design for introducing ``swVersion``
+support in Conviva app-crash reporting on a branch story (IPDTH-59101) and
+porting the same behavior to mainline (IPDTH-59102) under umbrella ticket
+IPDTH-59100.
+
+The implementation objective is to ensure crash reports emitted through Conviva
+App Tracker include software version metadata in ``cat_set_application_info()``
+payload construction, while preserving existing crash-event sequencing
+(``cat_start_tracker`` -> ``cat_set_application_info`` -> ``cat_track_application_error``).
+
+----
+
+.. _story-ipdth-59101:
+
+Story: IPDTH-59101 — Branch Support for swVersion in Conviva Crash Reporting
+=============================================================================
+
+Design
+------
+
+**Scope:** Introduce ``swVersion`` propagation into Conviva crash reporting on
+the branch implementation path.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +------------------------------+
+    | LoggingService               |
+    | device info JSON (swVersion) |
+    +---------------+--------------+
+                    |
+                    v
+    +------------------------------+
+    | ConvivaLoggingProxy          |
+    | processDeviceInfoJson()      |
+    | handleCrashEvent()           |
+    +---------------+--------------+
+                    |
+                    v
+    +------------------------------+
+    | Conviva App Tracker (CAT)    |
+    | cat_set_application_info()   |
+    +------------------------------+
+
+**Data Flow:**
+
+.. code-block:: text
+
+    Device Info JSON -> ConvivaLoggingProxy: parse swVersion/driverVersion
+    Crash signal -> ConvivaLoggingProxy: handleCrashEvent()
+    ConvivaLoggingProxy -> CAT: app_info.app_version/app_build populated
+    ConvivaLoggingProxy -> CAT: cat_track_application_error()
+
+**Design Rationale:**
+
+- Crash analytics become actionable when software version is included.
+- Reuses existing crash reporting control flow and timer lifecycle.
+- Keeps null/empty guards for version fields to avoid malformed metadata.
+
+Implementation Summary
+----------------------
+
+- ``cmaf/logging_service/src/ConvivaLoggingProxy.cpp``: crash-report metadata
+  path updated to include software version field mapping.
+- ``cmaf/logging_service/src/ConvivaLoggingProxy.h``: member/state alignment for
+  version value retention across device-info and crash-event paths.
+
+----
+
+.. _story-ipdth-59102:
+
+Story: IPDTH-59102 — Mainline Port of swVersion Crash Reporting Support
+========================================================================
+
+Design
+------
+
+**Scope:** Port branch story IPDTH-59101 behavior into mainline without
+regressing existing Conviva crash reporting.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +------------------------------+
+    | Branch reference (IPDTH-59101)|
+    | swVersion crash metadata      |
+    +---------------+--------------+
+                    |
+                    | port/rebase
+                    v
+    +------------------------------+
+    | Mainline ConvivaLoggingProxy |
+    | identical crash metadata path|
+    +---------------+--------------+
+                    |
+                    v
+    +------------------------------+
+    | Conviva CAT backend          |
+    +------------------------------+
+
+**Data Flow:**
+
+.. code-block:: text
+
+    Mainline device info ingestion -> store swVersion
+    Mainline crash event -> build app_info with swVersion
+    Mainline CAT calls -> tracker start, app info set, error tracked
+
+**Design Rationale:**
+
+- Maintains functional parity between Astro branch and mainline.
+- Reduces divergence in Conviva crash telemetry content.
+- Enables consistent backend crash triage across release lines.
+
+Implementation Summary
+----------------------
+
+- Ported branch ``swVersion`` crash-reporting logic into mainline Conviva
+  logging path.
+- Retained existing memory-safety handling (SafeC usage, bounded copy/format).
+- Ported/validated corresponding unit-test expectations for crash metadata and
+  timer behavior.
+
+----
+
+.. _L1 Test Coverage Summary:
+
+L1 Test Coverage Summary
+========================
+
+.. list-table:: L1 Test Coverage by Story
+   :header-rows: 1
+   :widths: 15 24 10 26 25
+
+   * - Story
+     - Test Suite
+     - Test Count
+     - Test Names
+     - Coverage Areas
+   * - IPDTH-59102
+     - ConvivaLoggingProxyTest (ported in mainline)
+     - 10 tests
+     - • ``handleCrashEvent_WithCardIdAndValidAppVersionTestPositive``
+        
+        • ``handleCrashEvent_WithEmptyCardIdTestPositive``
+        
+        • ``handleCrashEvent_WithNullAppVersionTestPositive``
+        
+        • ``handleCrashEvent_WithEmptyAppVersionTestPositive``
+        
+        • ``handleCrashEvent_SetApplicationInfoFailureTestNegative``
+        
+        • ``handleCrashEvent_MemsetFailureTestNegative``
+        
+        • ``handleCrashEvent_TimerAlreadyActiveTestPositive``
+        
+        • ``handleCrashEvent_TimerExistsButNotActiveTestPositive``
+        
+        • ``handleCrashEvent_AppVersionExactMaxLengthTestPositive``
+        
+        • ``handleCrashEvent_AppVersionExceedsMaxLengthTestPositive``
+     - Mainline parity for crash metadata, safe formatting, and restartable crash timer behavior
+
+----
+
+.. _L4 Validation Use Cases:
+
+L4 Validation Use Cases
+=======================
+
+.. list-table:: L4 Validation Test Cases
+   :header-rows: 1
+   :widths: 13 10 18 20 27 12
+
+   * - Story
+     - Test ID
+     - Pre-Condition
+     - Scenario
+     - Expected Result
+     - Test Execution Result
+   * - IPDTH-59101
+     - L4-CONV-001
+     - STB online; Conviva enabled; device info available with ``swVersion``
+     - Force application crash-event signal from logging service
+     - Conviva crash record includes software version in app metadata and crash event is accepted
+     - PASS
+   * - IPDTH-59102
+     - L4-CONV-002
+     - Mainline image with ported change and valid Conviva connectivity
+     - Trigger same crash-event path used in branch validation
+     - Mainline crash record carries same software-version metadata semantics as branch
+     - PASS
+
+----
+
+.. _Change History:
+
+Change History
+==============
+
+.. list-table::
+   :header-rows: 1
+   :widths: 10 15 75
+
+   * - Version
+     - Date
+     - Changes
+   * - 1.0
+     - 2026-05-07
+     - Initial IPDTH-59100 design document for branch-to-mainline port of
+       ``swVersion`` support in Conviva crash reporting (IPDTH-59101 -> IPDTH-59102).

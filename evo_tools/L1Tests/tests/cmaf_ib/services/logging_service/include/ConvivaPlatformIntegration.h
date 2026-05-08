@@ -57,6 +57,10 @@ extern "C" {
 
 #define APP_NAME "Synamedia App"
 
+#ifndef APP_BUILD_ID
+#define APP_BUILD_ID "1.0"
+#endif /* APP_BUILD_ID */
+
 typedef struct _ConvivaHeartBeatSessionTimerData {
     QTimer *timer;                  // Qt timer object
     ccl_session_t *session;         // Session this timer belongs to
@@ -161,6 +165,15 @@ public:
     {
         QTimer* timer = static_cast<QTimer*>(ptimer);
         return m_heartBeatSessionTimersMap.contains(timer);
+    }
+
+    /**
+     * @brief Test helper to set the app version string for testing
+     * @param version The version string to set
+     */
+    void testSetAppVersion(const QString& version)
+    {
+        m_ivpAppVersion = version;
     }
 
 public slots:

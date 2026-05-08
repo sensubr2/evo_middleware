@@ -1,0 +1,9 @@
+#ifndef QTDBUS_QDBUS_PENDINGREPLY_H
+#define QTDBUS_QDBUS_PENDINGREPLY_H
+
+// Mock system-style header that redirects to our mock implementation.
+// This file enables #include <QDBusPendingReply> to find our mock instead
+// of the real Qt DBus header, following the same pattern as QDBusConnection.
+#include "QDBusPendingReply.h"
+
+#endif // QTDBUS_QDBUS_PENDINGREPLY_H
