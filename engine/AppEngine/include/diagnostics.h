@@ -939,6 +939,23 @@ STATUS
     ENGAPIDiagnosticsGetEDIDDiagnostics(_out_ DIAGNOSTIC_PARAMETER* diagnostic_parameter);
 #endif
 
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+/*************************************************************************/
+/* Function:     ENGAPIGetHDMICECDiagInfo                                */
+/*                                                                       */
+/* Description:  Get HDMI CEC diagnostics                                */
+/*                                                                       */
+/* Returns:                                                              */
+/*   OK          If successful                                           */
+/*   ERROR       otherwise.                                              */
+/*                                                                       */
+/* Parameters:                                                           */
+/*   HDMI_CEC_DIAGS* OUT p_diag_info                                     */
+/*************************************************************************/
+STATUS
+    ENGAPIGetHDMICECDiagInfo(_out_ HDMI_CEC_DIAGS *p_diag_info);
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+
 /*************************************************************************/
 /* Function:     ENGAPIDiagnosticsGetABRStreamingDiagnostics             */
 /*                                                                       */

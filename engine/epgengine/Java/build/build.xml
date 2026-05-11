@@ -503,6 +503,8 @@
             <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/hdmicec" includes="**/*" />
             <fileset dir="${tempbuild}/preprocessed/com/nds/epg/hdmicec" includes="**/*" />
        </delete>
+	   <delete file="${tempbuild}/preprocessed/com/nds/core/epg/diagnostics/HDMICecDiagnosticsInfoImpl.java"/>
+	   <delete file="${tempbuild}/preprocessed/com/nds/epg/diagnostics/HDMICecDiagnosticsInfo.java"/>
        <echo message="Deleting HDMI CEC packages after preprocessing!!!!" />
     </target>
 	

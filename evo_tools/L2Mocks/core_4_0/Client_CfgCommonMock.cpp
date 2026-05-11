@@ -2123,6 +2123,13 @@ STATUS CLIENT_GetCommercialIconInfo(CLIENT_COMMERCIAL_ICON_INFO *commercial_icon
     return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetCommercialIconInfo(commercial_icon_cfg));
 }
 
+#ifdef ENABLE_HDMI_CEC_SUPPORT
+STATUS CLIENT_GetHdmiCecConfig(HDMI_CEC_CONFIG *cec_config)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetHdmiCecConfig(cec_config));
+}
+#endif
+
 UBYTE CLIENT_GetDefaultAdultFiteringSetting()
 {
     return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetDefaultAdultFiteringSetting());

@@ -47,6 +47,7 @@ set( SOURCE_FILES
     ${SRC_FILE_OFFSET}/AppEngine/code/clearnvram.c
     ${SRC_FILE_OFFSET}/AppEngine/code/client.c
     ${SRC_FILE_OFFSET}/AppEngine/code/girgit.c
+    ${SRC_FILE_OFFSET}/AppEngine/code/hdmicec.c
     ${SRC_FILE_OFFSET}/AppEngine/code/keyboard.c
     ${SRC_FILE_OFFSET}/AppEngine/code/l2vbidi.c
     ${SRC_FILE_OFFSET}/AppEngine/code/l2vligat.c

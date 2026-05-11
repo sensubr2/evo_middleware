@@ -190,6 +190,20 @@ typedef jobject JNI_EDID_DIAGNOSTICS_REF;
 #endif
 #endif
 
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+typedef struct _JNI_HDMI_CEC_DIAGS
+{
+    jlong hdmiCecOpcode;
+    jlong hdmiCecWriteErrorStatus;
+} JNI_HDMI_CEC_DIAGS;
+
+#ifndef FEATURE_STANDARD_JNI
+typedef JNI_HDMI_CEC_DIAGS* JNI_HDMI_CEC_DIAGS_REF;
+#else
+typedef jobject JNI_HDMI_CEC_DIAGS_REF;
+#endif
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+
 #ifdef FEATURE_GIRGIT_MANAGER
 typedef struct _JNI_GIRGIT_CONFIG
 {
@@ -580,6 +594,11 @@ typedef jobject JNI_CS_DIAGNOSTICS_INFO_REF;
 #ifdef FEATURE_HDSUPPORT
 #define NATDIAGNOSTICS_natGetEDIDDiagnostics					\
 		Java_com_nds_core_epg_diagnostics_EDIDDiagnosticsImpl_natGetEDIDDiagnostics
+#endif
+
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+#define NATDIAGNOSTICS_natGetHDMICECDiagInfo                  \
+        Java_com_nds_core_epg_diagnostics_HDMICecDiagnosticsInfoImpl_natGetHDMICecDiagInfo
 #endif
 
 #ifdef FEATURE_HDMI_ENABLER

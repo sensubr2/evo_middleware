@@ -8680,6 +8680,54 @@ STATUS GetHDMIDiags(HDMI_DIAGS *diags)
     return ret_status;
 
 }
+
+#ifdef ENABLE_HDMI_CEC_SUPPORT
+/*******************************************************************************
+ *
+ *  Function Name : GetHDMICECDiags
+ *  Description   : Gets HDMI CEC diagnostics from SHIM layer.
+ *
+ *  Parameters    : HDMI_CEC_DIAGS: structure to store diagnostics
+ *
+ *  Returns       : OK: Success
+ *                  NOT_OK: Failure.
+ ******************************************************************************/
+STATUS GetHDMICECDiags(HDMI_CEC_DIAGS *diags)
+{
+    HDMI_CEC_DIAG_INFO shim_cec_diags = {0};
+    STATUS ret_status = NOT_OK;
+    STATUS shim_status = NOT_OK;
+    if (diags != NULL)
+    {
+        CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE, "GetHDMICECDiags",
+            "Getting HDMI CEC diagnostics from SHIM"));
+        shim_status = HDISHIM_GetHDMICecDiagInfo(&shim_cec_diags);
+        if (shim_status == OK)
+        {
+            diags->cec_opcode = shim_cec_diags.cec_opcode;
+            diags->cec_write_error_status =
+                shim_cec_diags.cec_write_error_status;
+            ret_status = OK;
+            CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE, "GetHDMICECDiags",
+                "CEC opcode=0x%lx write_error_status=0x%lx",
+                (unsigned long)diags->cec_opcode,
+                (unsigned long)diags->cec_write_error_status));
+        }
+        else
+        {
+            CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE, "GetHDMICECDiags",
+                "HDISHIM_GetHDMICecDiagInfo returned error: %d", shim_status));
+        }
+    }
+    else
+    {
+        CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE, "GetHDMICECDiags",
+            "NULL diags pointer passed"));
+    }
+
+    return ret_status;
+}
+#endif /* ENABLE_HDMI_CEC_SUPPORT */
 #endif /*HDTV*/
 
 #ifdef BISS_SUPPORT

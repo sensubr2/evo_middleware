@@ -726,7 +726,8 @@ typedef enum
    /* 136 */ GW_REMOTE_CLIENT_LOCATOR_INFO,
    /* 137 */ STB_NI_LAN_UP_TIME,
    /* 138 */ STB_INTERFACE_MAC_ADDRESS,
-   /* 139 */ VOICE_ASSISTANT_DIAGNOSTICS
+   /* 139 */ VOICE_ASSISTANT_DIAGNOSTICS,
+   /* 140 */ HDMI_CEC_DIAGNOSTICS
    /* New enum values should be added here */
 } DIAGNOSTIC_TYPE;
 
@@ -930,6 +931,13 @@ typedef struct hdmi_diags
     ULONG number_of_ports_present;
     HDMI_INFO_VERSION_1 hdmi_info[HDMI_MAX_NUMBER_OF_PORTS];
 }HDMI_DIAGS;
+
+/*! \brief  contains the HDMI CEC opcode and write error status for CEC diagnostics */
+typedef struct hdmi_cec_diags
+{
+    ULONG cec_opcode;             /*!< Last CEC opcode received/transmitted */
+    ULONG cec_write_error_status; /*!< CEC write error status from the SHIM layer */
+}HDMI_CEC_DIAGS;
 
 typedef enum ip_connection_status
 {
@@ -1190,6 +1198,7 @@ typedef union
     EEDID_DIAGS         eedid_diags;                /*!< eedid diagnostic structure */
     ULONG               vod_service_group_id;       /*!< Service group Id of the VOD Barker channel */
     HDMI_DIAGS          hdmi_diags;                 /*!< hdmi diagnostic structure */
+    HDMI_CEC_DIAGS      hdmi_cec_diags;             /*!< hdmi cec diagnostic structure */
     IP_CONNECTION_STATUS ip_status;                 /*!< IP address acquisition status */
     MULTICAST_GROUP_INFO multicast_group_info;      /*!< multicast group structure of a stream */
     UBYTE               stb_iface_name[MAX_IFACE_NAME_LENGTH]; /*!< Configured interface name of the STB */
@@ -7100,4 +7109,3 @@ STATUS APIPcmPlayerStopInjectingData(void);
 /*! @} */
 
 #endif
-

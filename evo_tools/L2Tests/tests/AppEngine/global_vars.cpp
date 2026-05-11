@@ -25,7 +25,4 @@ FAT filesys[1] = {};
  * Note:
  * Simple stub implementations provided here for L2 testing purposes.
  */
-
 }
-
-

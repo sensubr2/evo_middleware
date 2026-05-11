@@ -604,6 +604,10 @@ public:
     MOCK_METHOD(STATUS, STORAGE_API_PutCustomServiceList, (CUSTOM_SERVICE *custom_serv), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetBoxPurchaseMode, (UBYTE *box_mode), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutBoxPurchaseMode, (UBYTE box_mode), ());
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+    MOCK_METHOD(STATUS, STORAGE_API_GetHDMICECSettings, (STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings), ());
+    MOCK_METHOD(STATUS, STORAGE_API_PutHDMICECSettings, (const STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings), ());
+#endif
 #ifdef FEATURE_TIME_BASED_BLOCK
     MOCK_METHOD(STATUS, STORAGE_API_GetTimeBasedBlockConfig, (STORAGE_TIME_BASED_BLOCK_CONFIG *time_based_block_config, USHORT slot_index), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutTimeBasedBlockConfig, (STORAGE_TIME_BASED_BLOCK_CONFIG *time_based_block_config, USHORT slot_index), ());

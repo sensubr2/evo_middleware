@@ -34,6 +34,14 @@
 #define _NATADATA_H_
 #define _NAT_QR_CODE_H_
 
+/*
+ * Keep no-op stubs for the logging macros used by natqrcode.c.
+ * The build picks up the stub applog.h from the L1 test include path.
+ */
+#define EPGE_ENTRY_DBG(params)  do { } while (0)
+#define EPGE_EXIT_DBG(params)   do { } while (0)
+#define EPGE_ERROR_DBG(params)  do { } while (0)
+
 /* Function name mappings - map test names to actual JNI names */
 #define NATQRCODE_natRequestQRCode \
     Java_com_nds_core_util_QRCodeRequestProcessor_natRequestQRCode

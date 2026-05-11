@@ -717,6 +717,21 @@ DIAG_HANDLER_STATUS SVM_DiagnosticsHandler(DIAGNOSTIC_TYPE diagnostic_type, DIAG
             }
         }
         break;
+
+#ifdef ENABLE_HDMI_CEC_SUPPORT
+        case HDMI_CEC_DIAGNOSTICS:
+        {
+            if(GetHDMICECDiags(&diagnostic_parameter->hdmi_cec_diags) == OK)
+            {
+                diag_ret_status = HANDLED_OK;
+            }
+            else
+            {
+                diag_ret_status = HANDLED_ERROR;
+            }
+        }
+        break;
+#endif /* ENABLE_HDMI_CEC_SUPPORT */
 #endif /*HDTV*/
 #ifdef ENABLE_MEDIA_GATEWAY  
         case GW_NUM_CLIENT_CONNECTED:

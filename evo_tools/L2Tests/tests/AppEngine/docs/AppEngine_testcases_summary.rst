@@ -390,3 +390,94 @@ All tests follow L2 best practices with:
   - AppEnginePMMMock (Core_4_0CommonMock + core_4_0Client_cfgMock + storage_utilCommonMock + AppEngine_pmmMock)
   - Per-test EXPECT_CALL configuration
   - NiceMock wrapper suppresses unexpected-call warnings for unrelated internal calls
+
+----
+
+Test Case Documentation for diagnosticsTest.cpp
+-------------------------------------------------
+
+This document provides a detailed summary of the L2 component-level test cases
+implemented in the ``diagnosticsTest.cpp`` file.  The test cases validate the
+integration paths within the AppEngine diagnostics module focusing on the
+``ENGAPIGetHDMICECDiagInfo`` function (guarded by ``FEATURE_HDMI_CEC_SUPPORT``).
+
+The test cases cover:
+
+- NULL output-parameter guard
+- APIGetDiagnosticParameter failure path
+- APIGetDiagnosticParameter success path with data copy validation
+
+Test Suite Overview
+===================
+
+The test suite for ``diagnosticsTest.cpp`` verifies the AppEngine diagnostics
+component integration paths.
+
+- **Negative Testing (2 tests):** NULL pointer rejection, backend API failure
+- **Positive Testing (1 test):** Successful call with correct field copy
+- **Component Integration:** ENGAPIGetHDMICECDiagInfo → APIGetDiagnosticParameter
+  → HDMI_CEC_DIAGS struct population
+- **Multi-Mock Architecture:** AppEngineDiagnosticsMultiMock (Core_4_0CommonMock only)
+- **Parameter Validation:** NULL p_diag_info guard at API boundary
+- **Return Value Consistency:** ERROR on NULL / backend failure; OK on success
+
+Test Case Details
+=================
+
+The following table provides a detailed breakdown of the test cases.
+
+.. list-table::
+  :widths: 5 30 40 25
+  :header-rows: 1
+
+  * - Sr. No.
+    - Test Case/Test Suite
+    - Scenarios Covered
+    - Expected Result
+
+  * - 1
+    - ENGAPIGetHDMICECDiagInfo_NullOutputParam_ReturnsErrorTestNegative
+    - Negative test: p_diag_info is NULL.  The NULL guard at the top of
+      ENGAPIGetHDMICECDiagInfo must prevent any call to
+      APIGetDiagnosticParameter and return ERROR immediately.
+    - Returns ERROR; APIGetDiagnosticParameter called 0 times
+
+  * - 2
+    - ENGAPIGetHDMICECDiagInfo_ApiGetDiagParamFails_ReturnsErrorTestNegative
+    - Negative test: p_diag_info is a valid pointer but
+      APIGetDiagnosticParameter returns ERROR.  Validates that the
+      function propagates the error and leaves the output struct zeroed.
+    - Returns ERROR; cec_opcode and cec_write_error_status remain 0
+
+  * - 3
+    - ENGAPIGetHDMICECDiagInfo_ApiGetDiagParamSucceeds_CopiesValuesTestPositive
+    - Positive test: p_diag_info is valid and APIGetDiagnosticParameter
+      returns OK with cec_opcode=0xAB and cec_write_error_status=0xCD.
+      Validates that both fields are copied correctly into p_diag_info.
+    - Returns OK; cec_opcode==0xAB; cec_write_error_status==0xCD
+
+Summary
+=======
+
+Total diagnostics Test Cases: **3**
+
+Test Breakdown:
+  - ENGAPIGetHDMICECDiagInfo tests: **3** (1 positive, 2 negative)
+
+All tests follow L2 best practices with:
+  - TestPositive/TestNegative suffix naming convention
+  - EXPECT_CALL with exact .Times() counts per test
+  - EXPECT_EQ assertions with specific expected values
+  - Feature guard FEATURE_HDMI_CEC_SUPPORT verified active via defines.mk
+
+**Integration Paths Tested:**
+  - ENGAPIGetHDMICECDiagInfo → NULL guard → ERROR (no backend call)
+  - ENGAPIGetHDMICECDiagInfo → APIGetDiagnosticParameter(HDMI_CEC_DIAGNOSTICS)
+    → ERROR → propagated as ERROR
+  - ENGAPIGetHDMICECDiagInfo → APIGetDiagnosticParameter(HDMI_CEC_DIAGNOSTICS)
+    → OK → cec_opcode / cec_write_error_status copied → OK
+
+**Mock Infrastructure:**
+  - AppEngineDiagnosticsMultiMock (Core_4_0CommonMock)
+  - Per-test EXPECT_CALL setup with exact Times() counts
+  - AppEngine-internal functions run as real code (not mocked)

@@ -1553,6 +1553,38 @@ NATEXPORT jint NATCALL NATDIAGNOSTICS_natGetEDIDDiagnostics(NatEnv *env, jclass 
 	}
 #endif
 
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+NATEXPORT jint NATCALL NATDIAGNOSTICS_natGetHDMICECDiagInfo(
+    NatEnv *env, jclass thisClass, jobject jHDMICecDiagImplObj)
+{
+    STATUS status = ERROR;
+    jint jret = JNI_ERROR;
+    HDMI_CEC_DIAGS hdmi_cec_diag_info = {0};
+    JNI_HDMI_CEC_DIAGS_REF jni_hdmi_cec_diags = NULLVAL;
+
+    if ((env != NULL) && (jHDMICecDiagImplObj != 0))
+    {
+        status = ENGAPIGetHDMICECDiagInfo(&hdmi_cec_diag_info);
+        if (status == OK)
+        {
+            jni_hdmi_cec_diags = (JNI_HDMI_CEC_DIAGS_REF)
+                NAT_GET_OBJREF(env, jHDMICecDiagImplObj);
+            if (jni_hdmi_cec_diags != NULLVAL)
+            {
+                NAT_SET_LONG_FROM_CINT(env, jni_hdmi_cec_diags,
+                    hdmiCecOpcode, hdmi_cec_diag_info.cec_opcode);
+                NAT_SET_LONG_FROM_CINT(env, jni_hdmi_cec_diags,
+                    hdmiCecWriteErrorStatus,
+                    hdmi_cec_diag_info.cec_write_error_status);
+                jret = JNI_OK;
+            }
+        }
+    }
+
+    return jret;
+}
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+
 NATEXPORT jint NATCALL NATDIAGNOSTICS_natGetLastScanTime(NatEnv *env, jclass thisClass, jint jScanType)
 {
     STATUS status = ERROR;

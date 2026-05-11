@@ -1714,6 +1714,43 @@ STATUS
     }
 #endif
 
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+STATUS
+    ENGAPIGetHDMICECDiagInfo(_out_ HDMI_CEC_DIAGS *p_diag_info)
+    {
+        STATUS status = ERROR;
+        DIAGNOSTIC_PARAMETER diagnostic_parameter = {{0}};
+
+        EPGE_ENTRY_DBG(("ENGAPIGetHDMICECDiagInfo"));
+
+        if (p_diag_info != NULL)
+        {
+            status = APIGetDiagnosticParameter(HDMI_CEC_DIAGNOSTICS,
+                &diagnostic_parameter);
+            if (status == OK)
+            {
+                p_diag_info->cec_opcode =
+                    diagnostic_parameter.hdmi_cec_diags.cec_opcode;
+                p_diag_info->cec_write_error_status =
+                    diagnostic_parameter.hdmi_cec_diags
+                        .cec_write_error_status;
+            }
+            else
+            {
+                EPGE_ERROR_DBG(("ENGAPIGetHDMICECDiagInfo: APIGetDiagnosticParameter failed status=%d", status));
+            }
+        }
+        else
+        {
+            EPGE_ERROR_DBG(("ENGAPIGetHDMICECDiagInfo: NULL p_diag_info"));
+        }
+
+        EPGE_EXIT_DBG(("ENGAPIGetHDMICECDiagInfo"));
+
+        return status;
+    }
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+
 STATUS ENGAPIDiagnosticsGetABRStreamingDiagnostics(_out_ CORE_ABR_DIAGNOSTIC_INFO *abr_diagnostics)
 {
     UBYTE reserved = 0;

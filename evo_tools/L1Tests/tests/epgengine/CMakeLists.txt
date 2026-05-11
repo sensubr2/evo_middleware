@@ -47,6 +47,9 @@ cmake_minimum_required(VERSION 3.8)
 
    set(EMPTY_HEADERS
         ${BASEDIR}/epgengine/nat.h
+        ${BASEDIR}/epgengine/applog.h
+        ${BASEDIR}/epgengine/elog.h
+        ${BASEDIR}/epgengine/appdebug.h
         ${BASEDIR}/projects/nvcfg_project.h
         ${BASEDIR}/projects/memcfg_project.h)
 
@@ -105,25 +108,35 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/servicequery/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MCHAI_VMENGINE/mchai/code/native/inc/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/msp/Dep/HeaderFiles/ucos/inc/
+        # Paths required to resolve includes in natdiagnostics.c that are
+        # guarded by the stub (nathd.h, natutil.h, nattransportstream.h) or
+        # compile stand-alone (gimtypes.h, gimapi.h, gimloggerutil.h).
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/system/hd/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/system/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc/
         ${MOCK_FILE_OFFSET}/epgengine/si/
         ${MOCK_FILE_OFFSET}/epgengine/qrcode/
         ${MOCK_FILE_OFFSET}/epgengine/hdmicec/
+        ${MOCK_FILE_OFFSET}/epgengine/diagnostics/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
         si/natsiTest.cpp
         hdmicec/nathdmicecTest.cpp
-        qrcode/natqrcodeTest.cpp)
+        qrcode/natqrcodeTest.cpp
+        diagnostics/natdiagnosticsTest.cpp)
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/si/natsi.c
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/hdmicec/nathdmicec.c
-        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/core/qrcode/natqrcode.c)
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/core/qrcode/natqrcode.c
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/epgengine/si/natsi.cpp
         ${MOCK_FILE_OFFSET}/epgengine/hdmicec/nathdmicec.cpp
-        ${MOCK_FILE_OFFSET}/epgengine/qrcode/natqrcode.cpp)
+        ${MOCK_FILE_OFFSET}/epgengine/qrcode/natqrcode.cpp
+        ${MOCK_FILE_OFFSET}/epgengine/diagnostics/natdiagnostics.cpp)
 
     include(FetchContent)
 
@@ -149,6 +162,18 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/hdmicec/nathdmicec.c
         PROPERTIES
         COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/hdmicec/nathdmicec_stub.h"
+    )
+
+    # Force include natdiagnostics_stub.h for the diagnostics source file.
+    # The stub provides all heavy-header type definitions and blocks
+    # headers that cannot be compiled in this environment.
+    # natdiagnostics_macros_fixup.h is included second to replace the
+    # 4-arg NAT_SET_LONG_LO/HI stub definitions with variadic no-ops
+    # that also accept the 2-arg calling convention used in the source.
+    set_source_files_properties(
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c
+        PROPERTIES
+        COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/diagnostics/natdiagnostics_stub.h -include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/diagnostics/natdiagnostics_macros_fixup.h"
     )
 
     target_link_libraries(${This} PUBLIC

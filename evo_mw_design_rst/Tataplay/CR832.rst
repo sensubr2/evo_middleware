@@ -4,7 +4,7 @@ HDMI CEC Feature Integration for EVO Middleware (EVOLUTION-6-CEC)
 
 :Author: Code Designer Agent
 :Date: 2026-04-29
-:Version: 1.6
+:Version: 1.7
 :Status: In Progress
 :JIRA ID: EVOLUTION-6-CEC
 
@@ -31,9 +31,10 @@ Index
 16. `Story 14 — Validation with Various TV Models (Samsung, Sony, LG) <#story-14--validation-with-various-tv-models-samsung-sony-lg>`_ - Multi-vendor TV interoperability testing
 17. `Story 15 — Driver Integration with Full Stack Build Validation for All 4 Targets and Support Stabilization <#story-15--driver-integration-with-full-stack-build-validation-for-all-4-targets-and-support-stabilization>`_ - Full-stack driver integration and stabilization across all targets
 18. `L1 Test Coverage Summary <#l1-test-coverage-summary>`_ - Consolidated L1 unit test coverage across all stories
-19. `L3 Integration Test Coverage Summary <#l3-integration-test-coverage-summary>`_ - Consolidated L3 integration test scenarios across all stories
-20. `L4 Validation Use Cases <#l4-validation-use-cases>`_ - Detailed L4 system-level validation test cases
-21. `Change History <#change-history>`_ - Version history of this design document
+19. `L2 Test Coverage Summary <#l2-test-coverage-summary>`_ - Consolidated L2 component test coverage across all stories
+20. `L3 Integration Test Coverage Summary <#l3-integration-test-coverage-summary>`_ - Consolidated L3 integration test scenarios across all stories
+21. `L4 Validation Use Cases <#l4-validation-use-cases>`_ - Detailed L4 system-level validation test cases
+22. `Change History <#change-history>`_ - Version history of this design document
 
 ----
 
@@ -123,13 +124,15 @@ Stories
    * - 11
      - EVOLUTION-6-CEC-S11
      - Copilot / TBD
-     - TBD
+     - `evo_build PR #323 <https://github.com/synamedia-evo-sw/evo_build/pull/323>`_
+
+       `PR #1694 (CEC Write Error SHIM) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1694>`_
      - TBD
      - `Story 11 — CEC Write Error Storing in SHIM Based on Driver-Reported Errors <#story-11--cec-write-error-storing-in-shim-based-on-driver-reported-errors>`_
    * - 12
      - EVOLUTION-6-CEC-S12
      - Copilot / TBD
-     - TBD
+     - `PR #1703 (CEC EPG Diagnostics) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1703>`_
      - TBD
      - `Story 12 — CEC EPG Diagnostics Changes to Pass CEC Communication Failures to Application <#story-12--cec-epg-diagnostics-changes-to-pass-cec-communication-failures-to-application>`_
    * - 13
@@ -1477,22 +1480,330 @@ Story 12 — CEC EPG Diagnostics Changes to Pass CEC Communication Failures to A
 Design
 ------
 
-TBD
+Story 11 introduced a file-scope diagnostic store (``g_hdmi_cec_diag_info``) in the
+SHIM layer and exposed it through ``HDISHIM_GetHDMICecDiagInfo()``.  Before this story
+that information never reached the Java application layer: there was no Core API
+dispatch case, no Engine API wrapper, no JNI bridge, and no Java interface for CEC
+diagnostics.
+
+This story wires the complete vertical path — SHIM → Core → Engine → JNI → Java —
+using the same ``APIGetDiagnosticParameter`` dispatch pattern that already handles
+``EEDID_DIAGNOSTICS`` and ``HDMI_DIAGNOSTICS``, and packages the result in a new
+``HDMICecDiagnosticsInfo`` Java interface and ``HDMICecDiagnosticsInfoImpl``
+implementation class (following the ``ChannelSegmentationDiagnosticsInfo`` pattern).
+
+All new C/JNI code is conditionally compiled under ``#ifdef FEATURE_HDMI_CEC_SUPPORT``
+(Engine/JNI layers) and ``#ifdef ENABLE_HDMI_CEC_SUPPORT`` (Core layer, where
+``FEATURE_HDMI_CEC_SUPPORT`` is translated to ``ENABLE_HDMI_CEC_SUPPORT`` by the
+build system).
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +-----------------------------------------------------------+
+    | Java Application Layer                                    |
+    |                                                           |
+    |  HDMICecDiagnosticsInfo  (interface)                      |
+    |    +-- getHdmiCecOpcode()         → long                  |
+    |    +-- getHdmiCecWriteErrorStatus() → long                |
+    |                                                           |
+    |  HDMICecDiagnosticsInfoImpl  (implementation)             |
+    |    private long hdmiCecOpcode                             |
+    |    private long hdmiCecWriteErrorStatus                   |
+    |    +-- constructor  → throws DiagnosticsException         |
+    |    +-- private native natGetHDMICecDiagInfo(impl) → int   |
+    +-----------------------------+-----------------------------+
+                                  | JNI (native call)
+                                  v
+    +-----------------------------------------------------------+
+    | JNI Bridge Layer                                          |
+    |  natdiagnostics.c / natdiagnostics.h                      |
+    |                                                           |
+    |  NATDIAGNOSTICS_natGetHDMICECDiagInfo(env, cls, jObj)     |
+    |    Guard: #ifdef FEATURE_HDMI_CEC_SUPPORT                 |
+    |    1. NULL-check env / jHDMICecDiagImplObj                |
+    |    2. ENGAPIGetHDMICECDiagInfo(&hdmi_cec_diag_info)       |
+    |    3. NAT_GET_OBJREF → NAT_SET_LONG_FROM_CINT (×2)        |
+    +-----------------------------+-----------------------------+
+                                  | C function call
+                                  v
+    +-----------------------------------------------------------+
+    | Engine API Layer                                          |
+    |  diagnostics.h / diagnostics.c  (AppEngine)               |
+    |                                                           |
+    |  ENGAPIGetHDMICECDiagInfo(HDMI_CEC_DIAGS *p_diag_info)    |
+    |    1. NULL-guard p_diag_info                              |
+    |    2. APIGetDiagnosticParameter(HDMI_CEC_DIAGNOSTICS, …)  |
+    |    3. Copy diag_param.hdmi_cec_diags → *p_diag_info       |
+    +-----------------------------+-----------------------------+
+                                  | Core API dispatch
+                                  v
+    +-----------------------------------------------------------+
+    | Core API Dispatch Layer                                   |
+    |  svmdiags.c  (core_4_0/servmon)                           |
+    |  apisvm.h                                                 |
+    |                                                           |
+    |  APIGetDiagnosticParameter(HDMI_CEC_DIAGNOSTICS, …)       |
+    |    case HDMI_CEC_DIAGNOSTICS:                             |
+    |      GetHDMICECDiags(&diagnostic_parameter->hdmi_cec_diags)|
+    |                                                           |
+    |  DIAGNOSTIC_TYPE enum: HDMI_CEC_DIAGNOSTICS = 140        |
+    |  DIAGNOSTIC_PARAMETER union: hdmi_cec_diags member        |
+    |  struct hdmi_cec_diags { ULONG cec_opcode;                |
+    |                          ULONG cec_write_error_status; }  |
+    +-----------------------------+-----------------------------+
+                                  | HAL bridge call
+                                  v
+    +-----------------------------------------------------------+
+    | Resource Manager / HAL Bridge Layer                       |
+    |  res_mang.c  (core_4_0/servmon)                           |
+    |  svmmain.h                                                |
+    |                                                           |
+    |  GetHDMICECDiags(HDMI_CEC_DIAGS *diags)                   |
+    |    Calls HDISHIM_GetHDMICecDiagInfo(&shim_info)           |
+    |    Maps HDMI_CEC_DIAG_INFO → HDMI_CEC_DIAGS               |
+    |    (prevents HAL types leaking above Core boundary)       |
+    +-----------------------------+-----------------------------+
+                                  | SHIM API call
+                                  v
+    +-----------------------------------------------------------+
+    | HAL SHIM Layer  (Story 11)                                |
+    |  shim_hdmi.c / hdishim_av.h                               |
+    |                                                           |
+    |  HDISHIM_GetHDMICecDiagInfo(HDMI_CEC_DIAG_OUTPUT_INFO*)   |
+    |    Reads g_hdmi_cec_diag_info (written by cecWriteIoctl)  |
+    +-----------------------------------------------------------+
+
+**Data Flow:**
+
+.. code-block:: text
+
+    Java: HDMICecDiagnosticsInfoImpl.getHdmiCecOpcode()
+        |
+        +-- (constructor already called natGetHDMICecDiagInfo once per instance)
+        |   returns cached  hdmiCecOpcode  long field
+        |
+    Java: HDMICecDiagnosticsInfoImpl  constructor
+        |
+        +-> native  natGetHDMICecDiagInfo(this)
+                |
+                v
+    JNI:  NATDIAGNOSTICS_natGetHDMICECDiagInfo(env, cls, jHDMICecDiagImplObj)
+        |
+        +- env == NULL?              → return JNI_ERROR
+        +- jHDMICecDiagImplObj == 0? → return JNI_ERROR
+        |
+        +-> ENGAPIGetHDMICECDiagInfo(&hdmi_cec_diag_info)
+                |
+                +- p_diag_info == NULL?  → return ERROR
+                |
+                +-> APIGetDiagnosticParameter(HDMI_CEC_DIAGNOSTICS, &diag_param)
+                        |
+                        |  switch (diagnostic_type):
+                        |    case HDMI_CEC_DIAGNOSTICS:
+                        |
+                        +-> GetHDMICECDiags(&diag_param.hdmi_cec_diags)
+                                |
+                                +-> HDISHIM_GetHDMICecDiagInfo(&shim_info)
+                                        |
+                                        +- reads g_hdmi_cec_diag_info
+                                        |   (set by cecWriteIoctl failure path)
+                                        |
+                                        +-> cec_opcode           ←  cec_diag_opcode
+                                            cec_write_error_status ← cec_diag_write_status
+                                |
+                                Maps shim_info → HDMI_CEC_DIAGS:
+                                  diags->cec_opcode           = shim_info.cec_opcode
+                                  diags->cec_write_error_status = shim_info.cec_write_error_status
+                        |
+                        APIGetDiagnosticParameter returns OK
+                |
+                copies diag_param.hdmi_cec_diags → *p_diag_info
+                returns OK
+        |
+        +-> NAT_GET_OBJREF(env, jHDMICecDiagImplObj)
+                +- ref == NULL?  → return JNI_ERROR
+        |
+        +-> NAT_SET_LONG_FROM_CINT(env, ref, hdmiCecOpcode,
+        |                          hdmi_cec_diag_info.cec_opcode)
+        +-> NAT_SET_LONG_FROM_CINT(env, ref, hdmiCecWriteErrorStatus,
+                                   hdmi_cec_diag_info.cec_write_error_status)
+        |
+        return JNI_OK
+        |
+    Java constructor succeeds; getHdmiCecOpcode() / getHdmiCecWriteErrorStatus()
+    return the populated long fields.
+
+**Design Rationale:**
+
+- **Dispatch pattern consistency:** Reusing ``APIGetDiagnosticParameter`` with a new
+  ``HDMI_CEC_DIAGNOSTICS = 140`` enum value follows the exact same pattern as
+  ``EEDID_DIAGNOSTICS`` and ``HDMI_DIAGNOSTICS``, minimising the learning curve and
+  review surface.
+
+- **HAL type isolation:** ``GetHDMICECDiags()`` in ``res_mang.c`` acts as a type
+  firewall: it calls the SHIM function (which uses ``HDMI_CEC_DIAG_OUTPUT_INFO``) and
+  maps the result to the Core-layer struct (``HDMI_CEC_DIAGS``).  This prevents SHIM
+  header types from leaking above the HAL boundary.
+
+- **Java interface + impl split:** Separating ``HDMICecDiagnosticsInfo`` (public
+  interface with opcode/write-error constants) from ``HDMICecDiagnosticsInfoImpl``
+  (concrete class with the native call) mirrors the existing
+  ``ChannelSegmentationDiagnosticsInfo`` / ``ChannelSegmentationDiagnosticsInfoImpl``
+  pattern, enabling future test-doubles and interface-based injection.
+
+- **Single native call per instance:** The constructor of
+  ``HDMICecDiagnosticsInfoImpl`` makes the native call and populates two ``long``
+  fields.  Subsequent ``getHdmiCecOpcode()`` and ``getHdmiCecWriteErrorStatus()``
+  invocations read those cached fields without a second JNI round-trip.
+
+- **Feature flag isolation:** The ``#ifdef FEATURE_HDMI_CEC_SUPPORT`` guard on all
+  C/JNI additions ensures zero code-size overhead on builds where CEC support is
+  disabled.
 
 Implementation
 --------------
 
-TBD
+**Files Changed:**
+
+- ``core/api_4_0/inc/apisvm.h`` — Adds ``struct hdmi_cec_diags`` (two ``ULONG``
+  fields: ``cec_opcode`` and ``cec_write_error_status``) with typedef
+  ``HDMI_CEC_DIAGS``; adds ``HDMI_CEC_DIAGNOSTICS = 140`` to the
+  ``DIAGNOSTIC_TYPE`` enum; adds ``HDMI_CEC_DIAGS hdmi_cec_diags`` to the
+  ``DIAGNOSTIC_PARAMETER`` union.
+
+- ``core/core_4_0/servmon/code/svmdiags.c`` — Adds ``case HDMI_CEC_DIAGNOSTICS:``
+  to the ``APIGetDiagnosticParameter`` dispatch switch; calls
+  ``GetHDMICECDiags(&diagnostic_parameter->hdmi_cec_diags)`` when that case is
+  matched.
+
+- ``core/core_4_0/servmon/code/res_mang.c`` — Implements new function
+  ``GetHDMICECDiags(HDMI_CEC_DIAGS *diags)`` that calls
+  ``HDISHIM_GetHDMICecDiagInfo()`` with a local ``HDMI_CEC_DIAG_INFO``
+  variable and maps the two output fields to the caller-supplied ``HDMI_CEC_DIAGS``
+  struct, preventing SHIM types from crossing the Core boundary.
+
+- ``core/core_4_0/servmon/code/svmmain.h`` — Adds the forward declaration of
+  ``GetHDMICECDiags(HDMI_CEC_DIAGS *diags)``.
+
+- ``engine/AppEngine/include/diagnostics.h`` — Declares
+  ``ENGAPIGetHDMICECDiagInfo(_out_ HDMI_CEC_DIAGS *p_diag_info)``.
+
+- ``engine/AppEngine/code/diagnostics.c`` — Implements ``ENGAPIGetHDMICECDiagInfo()``:
+  NULL-guards ``p_diag_info``; calls
+  ``APIGetDiagnosticParameter(HDMI_CEC_DIAGNOSTICS, &diag_param)``; on ``OK``
+  copies ``diag_param.hdmi_cec_diags`` into ``*p_diag_info``; returns ``OK`` or
+  ``ERROR`` propagated from the API call.
+
+- ``engine/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.h`` —
+  Adds ``JNI_HDMI_CEC_DIAGS`` typedef struct (fields: ``jlong hdmiCecOpcode``,
+  ``jlong hdmiCecWriteErrorStatus``) and ``JNI_HDMI_CEC_DIAGS_REF`` typedef; adds
+  macro ``NATDIAGNOSTICS_natGetHDMICECDiagInfo`` mapping to the full JNI symbol
+  ``Java_com_nds_core_epg_diagnostics_HDMICecDiagnosticsInfoImpl_natGetHDMICecDiagInfo``.
+
+- ``engine/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c`` —
+  Adds, under ``#ifdef FEATURE_HDMI_CEC_SUPPORT``, the JNI function
+  ``NATDIAGNOSTICS_natGetHDMICECDiagInfo(NatEnv *env, jclass thisClass, jobject jHDMICecDiagImplObj)``:
+  (1) NULL-guard ``env`` and ``jHDMICecDiagImplObj``; (2) call
+  ``ENGAPIGetHDMICECDiagInfo(&hdmi_cec_diag_info)`` — return ``JNI_ERROR`` on
+  failure; (3) ``NAT_GET_OBJREF`` — return ``JNI_ERROR`` if NULL; (4)
+  ``NAT_SET_LONG_FROM_CINT`` for ``hdmiCecOpcode``; (5)
+  ``NAT_SET_LONG_FROM_CINT`` for ``hdmiCecWriteErrorStatus``; (6) return ``JNI_OK``.
+
+- ``engine/epgengine/Java/code/com/nds/epg/diagnostics/HDMICecDiagnosticsInfo.java``
+  — Defines public interface ``HDMICecDiagnosticsInfo`` (following
+  ``ChannelSegmentationDiagnosticsInfo``) with opcode constants
+  ``HDMI_CEC_DIAG_OPCODE_ACTIVE_SOURCE = 1``,
+  ``HDMI_CEC_DIAG_OPCODE_INACTIVE_SOURCE = 2``,
+  ``HDMI_CEC_DIAG_OPCODE_IMAGE_VIEW_ON = 3``,
+  ``HDMI_CEC_DIAG_OPCODE_STANDBY = 4`` and write-error-status constants
+  ``HDMI_CEC_DIAG_WRITE_ERROR_STATUS_NONE = 0``,
+  ``HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT = 1``,
+  ``HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE = 2``,
+  ``HDMI_CEC_DIAG_WRITE_ERROR_STATUS_UNKNOWN = 3``; declares
+  ``getHdmiCecOpcode()`` and ``getHdmiCecWriteErrorStatus()``.
+
+- ``engine/epgengine/Java/code/com/nds/core/epg/diagnostics/HDMICecDiagnosticsInfoImpl.java``
+  — Implements ``public class HDMICecDiagnosticsInfoImpl implements HDMICecDiagnosticsInfo``
+  (following ``ChannelSegmentationDiagnosticsInfoImpl``); constructor makes the
+  single native call and throws ``DiagnosticsException`` if it fails; getter
+  methods return the cached ``long`` fields; declares
+  ``private static native int natGetHDMICecDiagInfo(HDMICecDiagnosticsInfoImpl data)``.
+
+**Module Descriptions:**
+
+The Core type header (``apisvm.h``) is the single source of truth for the new
+``HDMI_CEC_DIAGS`` struct and ``HDMI_CEC_DIAGNOSTICS`` enum value.  Adding the struct
+member to the ``DIAGNOSTIC_PARAMETER`` union ensures that the existing
+``APIGetDiagnosticParameter`` ABI is extended without changing the call signature.
+
+The resource manager bridge (``GetHDMICECDiags`` in ``res_mang.c``) is intentionally
+thin: it owns only the SHIM-to-Core type conversion.  By housing this mapping in the
+Core layer rather than in the SHIM or Engine layer, HAL types are kept below the Core
+boundary, consistent with the existing EEDID and HDMI diagnostic bridges.
+
+The Engine API wrapper (``ENGAPIGetHDMICECDiagInfo`` in ``diagnostics.c``) follows the
+same pattern as other Engine diagnostic getters: one NULL guard, one Core API call, one
+struct copy on success.  This makes the function easy to unit-test with a mocked Core
+API.
+
+The JNI function in ``natdiagnostics.c`` follows the established JNI bridge pattern used
+by all other EPG engine native diagnostics: guard → Engine API call → object-ref
+retrieval → field population → return code.  Guarding the entire function under
+``#ifdef FEATURE_HDMI_CEC_SUPPORT`` ensures no binary footprint on CEC-disabled builds.
+
+The Java side separates the public contract (``HDMICecDiagnosticsInfo`` interface with
+its constants) from the implementation class (``HDMICecDiagnosticsInfoImpl``), which
+holds the two ``long`` instance fields populated by the constructor's native call.  This
+mirrors the ``ChannelSegmentationDiagnosticsInfo`` pattern already established in the
+diagnostics package.
 
 Threads Involved
 ----------------
 
-TBD
+**Application / EPG Engine Thread:**
+
+The entire call chain — from ``HDMICecDiagnosticsInfoImpl`` constructor through JNI,
+Engine API, Core API dispatch, resource-manager bridge, and SHIM read — executes
+synchronously on whichever application or EPG engine thread instantiates
+``HDMICecDiagnosticsInfoImpl``.  No new threads, timers, or asynchronous callbacks are
+introduced by this story.
+
+**Thread Safety:**
+
+The ``g_hdmi_cec_diag_info`` global (owned by Story 11, written by the HDMI task's
+``cecWriteIoctl()`` error path) is read inside ``HDISHIM_GetHDMICecDiagInfo()``.  This
+story introduces no additional readers or writers of that global.  Write events are
+infrequent (only on CEC write failure) and the diagnostic read is not on a hot path, so
+no new locking is required on top of what Story 11 already established.
 
 Memory Details
 --------------
 
-TBD
+**Memory Allocation:**
+
+- ``HDMI_CEC_DIAGS`` struct (2 × ``ULONG`` = 8 bytes) allocated on the **call stack**
+  inside ``ENGAPIGetHDMICECDiagInfo()`` as a local ``DIAGNOSTIC_PARAMETER`` union
+  variable.
+- A second ``HDMI_CEC_DIAGS``-sized region on the **call stack** inside
+  ``NATDIAGNOSTICS_natGetHDMICECDiagInfo()`` as the ``HDMI_CEC_DIAGS
+  hdmi_cec_diag_info`` local.
+- ``HDMI_CEC_DIAG_OUTPUT_INFO`` (2 × ``ULONG``) on the **call stack** inside
+  ``GetHDMICECDiags()`` as the ``shim_info`` local used for the SHIM-to-Core type
+  conversion.
+- No heap allocations anywhere in the C/JNI path.
+- On the Java side, ``HDMICecDiagnosticsInfoImpl`` is a normal heap-allocated object
+  (two ``long`` instance fields = 16 bytes of object data, plus JVM overhead);
+  lifetime is managed by the standard Java garbage collector.
+
+**Memory Management:**
+
+All intermediate C structs are automatic (stack) variables; they are created on function
+entry and destroyed on function return with no explicit cleanup required.  The
+``HDMICecDiagnosticsInfoImpl`` Java object is GC-managed.  No persistent state is
+introduced by this story: the diagnostic store (``g_hdmi_cec_diag_info``) is owned by
+Story 11 and exists for the lifetime of the process.
 
 ----
 
@@ -1729,7 +2040,68 @@ L1 Test Coverage Summary
        TC24: ``cecWriteIoctl()`` mock triggers ``EHOSTUNREACH`` errno;
        ``HDISHIM_GetHDMICecDiagInfo()`` returns ``HOST_UNREACHABLE`` status.
        Build activated with ``-DSHIM_HDMI_CEC_DIAGNOSTICS``.
-   * - Stories 1–4, 7–10, 12–15
+   * - Story 12
+     - Epgengine_natdiagnosticsTest
+
+       (``evo_tools/L1Tests/tests/epgengine/diagnostics/natdiagnosticsTest.cpp``)
+     - 5 tests
+     - • ``NATDIAGNOSTICS_natGetHDMICECDiagInfo_NullEnv_TestNegative``
+
+       • ``NATDIAGNOSTICS_natGetHDMICECDiagInfo_NullJavaObj_TestNegative``
+
+       • ``NATDIAGNOSTICS_natGetHDMICECDiagInfo_EngApiReturnsError_TestNegative``
+
+       • ``NATDIAGNOSTICS_natGetHDMICECDiagInfo_NullObjRef_TestNegative``
+
+       • ``NATDIAGNOSTICS_natGetHDMICECDiagInfo_SuccessPath_TestPositive``
+     - NULL ``env`` guard → ``JNI_ERROR`` without calling ``ENGAPIGetHDMICECDiagInfo``;
+       NULL Java object guard → ``JNI_ERROR``; ``ENGAPIGetHDMICECDiagInfo`` returning
+       ``ERROR`` → ``JNI_ERROR`` without calling ``NatGetObjRef``; ``NatGetObjRef``
+       returning NULL → ``JNI_ERROR`` without calling ``NatSetLongFromCInt``; success path
+       with ``cec_opcode=0xAA`` and ``cec_write_error_status=0xBB`` → both fields set via
+       ``NAT_SET_LONG_FROM_CINT`` (×2) → ``JNI_OK``.
+       Source under test: ``engine/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c``.
+       Mock: ``evo_tools/mocks/epgengine/diagnostics/natdiagnosticsMock.h`` + ``natdiagnostics.cpp``.
+       Build guard: ``FEATURE_HDMI_CEC_SUPPORT``
+   * - Stories 1–4, 7–10, 13–15
+     - TBD
+     - TBD
+     - TBD
+     - TBD — to be populated as each story is implemented.
+
+----
+
+.. _l2-test-coverage-summary:
+
+L2 Test Coverage Summary
+========================
+
+.. list-table:: L2 Test Coverage by Story
+   :header-rows: 1
+   :widths: 12 20 10 28 30
+
+   * - Story
+     - Test Suite
+     - Test Count
+     - Test Names
+     - Coverage Areas
+   * - Story 12
+     - AppEngine_diagnosticsTest
+
+       (``evo_tools/L2Tests/tests/AppEngine/diagnosticsTest.cpp``)
+     - 3 tests
+     - • ``ENGAPIGetHDMICECDiagInfo_NullParam_ReturnsError``
+
+       • ``ENGAPIGetHDMICECDiagInfo_ApiFailure_PropagatesError``
+
+       • ``ENGAPIGetHDMICECDiagInfo_Success_CopiesValues``
+     - NULL ``p_diag_info`` → returns ``ERROR`` without calling ``APIGetDiagnosticParameter``;
+       ``APIGetDiagnosticParameter`` returning ``ERROR`` → function propagates ``ERROR``;
+       ``APIGetDiagnosticParameter`` returning ``OK`` with populated ``hdmi_cec_diags`` fields →
+       values copied to ``*p_diag_info`` and function returns ``OK``.
+       Source under test: ``engine/AppEngine/code/diagnostics.c``.
+       Build guard: ``FEATURE_HDMI_CEC_SUPPORT``
+   * - Stories 1–11, 13–15
      - TBD
      - TBD
      - TBD
@@ -1933,6 +2305,33 @@ Change History
   ``PARAMETER_ERROR`` outcome); ``TC24`` ``EHOSTUNREACH`` errno stores
   ``HOST_UNREACHABLE`` status.  Updated coverage description to match each
   TC accurately and added ``(TC19–TC24)`` annotation to the test-count cell.
+- **Version 1.7** (2026-05-06): Added full Story 12 design documentation
+  (EVOLUTION-57 — CEC EPG Diagnostics).
+  **Design section:** Added six-layer Component Architecture diagram
+  (Java interface/impl → JNI bridge → Engine API → Core dispatch → HAL
+  bridge → SHIM) and end-to-end Data Flow diagram tracing the call from
+  ``HDMICecDiagnosticsInfoImpl`` constructor through
+  ``NATDIAGNOSTICS_natGetHDMICECDiagInfo`` → ``ENGAPIGetHDMICECDiagInfo`` →
+  ``APIGetDiagnosticParameter(HDMI_CEC_DIAGNOSTICS)`` → ``GetHDMICECDiags``
+  → ``HDISHIM_GetHDMICecDiagInfo`` → ``g_hdmi_cec_diag_info``; documented
+  design rationale (dispatch-pattern consistency, HAL type isolation,
+  interface/impl split, single-native-call-per-instance, feature-flag
+  isolation).
+  **Implementation section:** Listed all nine files changed
+  (``apisvm.h``, ``svmdiags.c``, ``res_mang.c``, ``svmmain.h``,
+  ``diagnostics.h``, ``diagnostics.c``, ``natdiagnostics.h``,
+  ``natdiagnostics.c``, ``HDMICecDiagnosticsInfo.java``,
+  ``HDMICecDiagnosticsInfoImpl.java``) with detailed descriptions; added
+  module descriptions for all layers.
+  **Threads Involved section:** Documented synchronous execution on the
+  EPG engine thread and confirmed no new locking required.
+  **Memory Details section:** Documented three stack-allocated C structs
+  (8 bytes each), no heap allocation in C/JNI path, and GC-managed Java
+  object.
+  **L1 Test Coverage Summary:** Replaced the ``Stories 1–4, 7–10, 12–15``
+  catch-all TBD row with two Story 12 rows (``Epgengine_natdiagnosticsTest``
+  5 L1 tests and ``AppEngine_diagnosticsTest`` 3 L2 tests); adjusted the
+  remaining catch-all TBD row to ``Stories 1–4, 7–10, 13–15``.
 
 **Approval:**
 

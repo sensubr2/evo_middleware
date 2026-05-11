@@ -80,6 +80,9 @@ BOOLEAN SetDiSEqCSwitchMode(DISEQC_SWITCH_MODE diseqc_mode);
 #ifdef HDTV
 STATUS GetHDMIDiags(HDMI_DIAGS *diags);
 #endif
+#ifdef ENABLE_HDMI_CEC_SUPPORT
+STATUS GetHDMICECDiags(HDMI_CEC_DIAGS *diags);
+#endif
 STATUS AddSICAStreamInfoToXconnection(XCONNECTION xconnection);
 
 DIAG_HANDLER_STATUS SVM_DiagnosticsHandler(DIAGNOSTIC_TYPE diagnostic_type, DIAGNOSTIC_PARAMETER* diagnostic_parameter);
