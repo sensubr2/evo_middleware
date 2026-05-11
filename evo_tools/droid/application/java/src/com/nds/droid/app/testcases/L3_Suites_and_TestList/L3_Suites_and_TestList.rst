@@ -1877,6 +1877,8 @@ HdmiCec
      - 1. HdmiCecSuite
        2. S25_T1_CecEnable
        3. S25_T2_OneTouchPlayEnable
+       4. S25_T3_CecStandbyPolicyPropagation
+       5. S25_T4_CecRuntimePolicyChange
 
 InteractiveXpush
 ----------------

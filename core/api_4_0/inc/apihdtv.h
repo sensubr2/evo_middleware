@@ -76,6 +76,14 @@ typedef enum hdcp_support
     HDCP_SUPPORTED = 2
 } HDCP_SUPPORT;
 
+/*! \brief HDMI CEC control type */
+typedef enum
+{
+    HDMI_CEC_ENABLE,           /*!< Controls user policy for CEC master enable */
+    HDMI_CEC_ONE_TOUCH_ENABLE, /*!< Controls user policy for One Touch Play enable */
+    HDMI_CEC_UNDEFINED         /*!< Invalid / sentinel value */
+} HDMI_CEC_CONTROL_TYPE;
+
 /*! @} */
 
 /*! \ingroup apihdtv_defines
@@ -625,6 +633,29 @@ STATUS APIGetAVPortEDID (AV_OUTPUT_PORT av_port, UBYTE *edid_buffer, USHORT *pBu
  *
  ******************************************************************************/
 STATUS APIGetAVPortEDIDStatus (AV_OUTPUT_PORT av_port, BOOLEAN *edid_status);
+
+/*! @} */
+
+/*! \ingroup apihdtv_functions
+ * @{
+ */
+
+/******************************************************************************
+ *
+ *  Function Name : APIHDMICECControl
+ *
+ ******************************************************************************/
+/*!
+ *  \brief          Controls HDMI CEC user policy via Core→SHIM bridge.
+ *
+ *  \param[in]      hdmi_cec_control_type   - Type of CEC control to apply
+ *  \param[in]      hdmi_cec_control_state  - TRUE to enable, FALSE to disable
+ *
+ *  \return         OK, ERROR
+ *
+ ******************************************************************************/
+STATUS APIHDMICECControl(HDMI_CEC_CONTROL_TYPE hdmi_cec_control_type,
+                         BOOLEAN hdmi_cec_control_state);
 
 /*! @} */
 

@@ -43,5 +43,17 @@ Test Cases Summary
    | 7        | ``ENGAPIHdmiCecEnablers_UpdatesCacheOnSuccess_positive``       | Successful set updates cache for   | OK     | Standard |
    |          |                                                                | both CEC and OTP enable APIs       |        |          |
    +----------+----------------------------------------------------------------+------------------------------------+--------+----------+
+   | 8        | ``HDMI_CEC_Init_CallsAPIHDMICECControl_positive``             | Init calls APIHDMICECControl       | Pass   | Standard |
+   |          |                                                                | (HDMI_CEC_ENABLE) after NVRAM read |        |          |
+   +----------+----------------------------------------------------------------+------------------------------------+--------+----------+
+   | 9        | ``HDMI_CEC_Init_APIHDMICECControl_StorageFailSkipsAPI_negative`` | Storage fail skips               | Pass   | Standard |
+   |          |                                                                | APIHDMICECControl call             |        |          |
+   +----------+----------------------------------------------------------------+------------------------------------+--------+----------+
+   | 10       | ``ENGAPIHdmiCecEnable_CallsAPIHDMICECControl_positive``        | Enable calls APIHDMICECControl     | OK     | Standard |
+   |          |                                                                | (HDMI_CEC_ENABLE) after NVRAM set  |        |          |
+   +----------+----------------------------------------------------------------+------------------------------------+--------+----------+
+   | 11       | ``ENGAPIHdmiCecEnable_APIHDMICECControl_NvramSetFail_SkipsAPI_negative`` | NVRAM set fail skips  | ERROR  | Standard |
+   |          |                                                                | APIHDMICECControl call             |        |          |
+   +----------+----------------------------------------------------------------+------------------------------------+--------+----------+
 
-**Total Test Cases: 7**
+**Total Test Cases: 11**

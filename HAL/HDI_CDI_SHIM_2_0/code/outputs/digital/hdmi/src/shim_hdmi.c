@@ -610,6 +610,7 @@ HDI_STATUS SHIM_hdmiCECOneTouchPlay(BOOLEAN value)
 
         }
 
+        if (g_hdmicec.user_one_touch_play_enable)
         {
             HDMICECMessage hdmi_cec_message;
             int rv;
@@ -640,8 +641,14 @@ HDI_STATUS SHIM_hdmiCECOneTouchPlay(BOOLEAN value)
             }
 
         }
+        else
+        {
+            HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                     "ACTIVE_SOURCE skipped: user_one_touch_play_enable disabled");
+        }
         break;
         case FALSE:
+            if (g_hdmicec.user_one_touch_play_enable)
             {
                 HDMICECMessage hdmi_cec_message;
                 int rv;
@@ -670,6 +677,11 @@ HDI_STATUS SHIM_hdmiCECOneTouchPlay(BOOLEAN value)
                 {
                     status = OK;
                 }
+            }
+            else
+            {
+                HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                         "INACTIVE_SOURCE skipped: user_one_touch_play_enable disabled");
             }
 
 #ifdef SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE
@@ -745,6 +757,15 @@ HDI_STATUS SHIM_hdmiCEC_standby(BOOLEAN val)
 {
     HDI_STATUS status =NOT_OK;
     HDMI_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_ENTRY, "val is %d", val);
+
+    if (!g_hdmicec.user_cec_enable)
+    {
+        HDMI_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_HIGH,
+                 "CEC standby skipped: user policy disabled");
+        HDMI_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_EXIT,"");
+        return status;
+    }
+
     if( g_hdmicec.cecEnable)
     {
         switch(val)
@@ -1339,6 +1360,53 @@ HDI_STATUS SHIM_hdmiCEC_set_stream_path_L1Test(void)
 
 #endif /*SHIM_HDMI_CEC_SUPPORT*/
 
+HDI_STATUS HDISHIM_HDMICEC_Control(HDISHIM_HDMI_CEC_CONTROL_TYPE hdmi_cec_control_type,
+                                   BOOLEAN hdmi_cec_control_state)
+{
+    HDI_STATUS status = NOT_OK;
+
+#ifdef SHIM_HDMI_CEC_SUPPORT
+    HDMI_DBG(ALL_FEATURES, SHIM_LOG_INTERFACE_ENTRY,
+             "HDISHIM_HDMICEC_Control: type=%d state=%d",
+             hdmi_cec_control_type, hdmi_cec_control_state);
+
+    switch (hdmi_cec_control_type)
+    {
+        case SHIM_HDMI_CEC_ENABLE:
+            g_hdmicec.user_cec_enable = hdmi_cec_control_state;
+            HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                     "user_cec_enable=%d (HW cecEnable=%d)",
+                     g_hdmicec.user_cec_enable, g_hdmicec.cecEnable);
+            status = OK;
+            break;
+
+        case SHIM_HDMI_CEC_ONE_TOUCH_ENABLE:
+            g_hdmicec.user_one_touch_play_enable = hdmi_cec_control_state;
+            HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                     "user_one_touch_play_enable=%d",
+                     g_hdmicec.user_one_touch_play_enable);
+            status = OK;
+            break;
+
+        case SHIM_HDMI_CEC_UNDEFINED:
+        default:
+            HDMI_DBG(ALL_FEATURES, SHIM_LOG_ERROR,
+                     "HDISHIM_HDMICEC_Control: invalid control type %d",
+                     hdmi_cec_control_type);
+            break;
+    }
+
+    HDMI_DBG(ALL_FEATURES, SHIM_LOG_INTERFACE_EXIT,
+             "returning %d", status);
+#else
+    (void)hdmi_cec_control_type;
+    (void)hdmi_cec_control_state;
+    /* CEC control is unavailable when SHIM_HDMI_CEC_SUPPORT is not enabled. */
+#endif  /* SHIM_HDMI_CEC_SUPPORT */
+
+    return status;
+}
+
 /******************************************************************************
  * Function:      SHIMCloseHDMIDevice
  * Inputs:        None
@@ -1825,6 +1893,8 @@ static HDI_STATUS SHIM_HDMI_DevInit(SHIM_HDMI_t *pHdmi)
     g_hdmicec.keyEvent          = FALSE;
     g_hdmicec.oneTouchPlay   = FALSE;
     g_hdmicec.standBy           = FALSE;
+    g_hdmicec.user_cec_enable   = TRUE;  /* default ON until Engine overrides */
+    g_hdmicec.user_one_touch_play_enable = TRUE; /* default ON until Engine overrides */
 #endif /* SHIM_HDMI_CEC_SUPPORT */
     SHIM_HDMI_STATE_TIME_STAMP(pHdmi,pHdmi->hdmi_state);
 
@@ -6218,7 +6288,10 @@ static void SHIM_HDMI_EventHandlerTask(void *pdata)
                             }
 
 #ifdef SHIM_HDMI_CEC_SUPPORT
-                            if((events & HDMI_EVENT_CEC_RECEIVED )&&(g_hdmicec.cecEnable ==TRUE))
+                            if((events & HDMI_EVENT_CEC_RECEIVED) &&
+                               (g_hdmicec.cecEnable == TRUE) &&
+                               /* Skip CEC event handling when user_cec_enable is FALSE. */
+                               (g_hdmicec.user_cec_enable == TRUE))
                             {
 
                                 bool cec_supported = false;

@@ -104,15 +104,15 @@ Stories
      - TBD
      - `Story 7 — Enabling and Validating the Configurations on Other 3 Targets <#story-7--enabling-and-validating-the-configurations-on-other-3-targets>`_
    * - 8
-     - EVOLUTION-6-CEC-S8
+     - EVOLUTION-52
      - Copilot / TBD
-     - TBD
+     - `PR #1691 (Story 8 + Story 9 implementation) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1691>`_
      - TBD
      - `Story 8 — UseCase#3 One Touch Play (Existing Changes) Enabling and Controlling from Engine <#story-8--usecase3-one-touch-play-existing-changes-enabling-and-controlling-from-engine>`_
    * - 9
-     - EVOLUTION-6-CEC-S9
+     - EVOLUTION-53
      - Copilot / TBD
-     - TBD
+     - `PR #1691 (Story 8 + Story 9 implementation) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1691>`_
      - TBD
      - `Story 9 — UseCase#4 Standby Handling (ON→OFF and OFF→ON) STB to TV <#story-9--usecase4-standby-handling-on-off-and-off-on-stb-to-tv>`_
    * - 10
@@ -1067,22 +1067,62 @@ Story 8 — UseCase#3 One Touch Play (Existing Changes) Enabling and Controlling
 Design
 ------
 
-TBD
+Story 8 (EVOLUTION-52) extends the existing SHIM one-touch-play flow so that
+One Touch Play is explicitly controlled by Engine policy instead of being
+implicitly always-on.
+
+**Scope:**
+
+- Reuse the same Engine→Core→SHIM control path introduced for CEC policy and
+  apply it to One Touch Play policy.
+- Use ``HDMI_CEC_ONE_TOUCH_ENABLE`` in ``APIHDMICECControl()`` /
+  ``HDISHIM_HDMICEC_Control()`` to carry user policy to SHIM.
+- Keep CEC master-enable and One Touch Play policy independent:
+  ``user_cec_enable`` controls whether standby/wake CEC logic is allowed,
+  and ``user_one_touch_play_enable`` controls whether source-routing opcodes
+  are sent.
+- Preserve standby opcode behavior while suppressing source-switch opcodes
+  when One Touch Play policy is disabled.
 
 Implementation
 --------------
 
-TBD
+**Files Updated for Story 8 behavior:**
+
+- ``engine/AppEngine/code/hdmicec.c``
+  - ``HDMI_CEC_Init()`` syncs persisted One Touch Play preference to SHIM
+    using ``APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, ...)``.
+  - ``ENGAPIHdmiCecOneTouchPlayEnable()`` updates SHIM policy immediately
+    after successful NVRAM update.
+  - NVRAM write path avoids redundant writes when requested value already
+    matches persisted value.
+- ``core/core_4_0/servmon/code/hdtvapi.c``
+  - Core wrapper forwards ``HDMI_CEC_ONE_TOUCH_ENABLE`` to SHIM.
+- ``HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmi.c``
+  - ``SHIM_hdmiCECOneTouchPlay(TRUE)`` always sends ``IMAGE_VIEW_ON`` when CEC
+    is enabled, but sends ``ACTIVE_SOURCE`` only if
+    ``user_one_touch_play_enable`` is TRUE.
+  - ``SHIM_hdmiCECOneTouchPlay(FALSE)`` sends ``INACTIVE_SOURCE`` only if
+    ``user_one_touch_play_enable`` is TRUE; standby opcode path remains intact.
+  - ``HDISHIM_HDMICEC_Control()`` stores policy in
+    ``g_hdmicec.user_one_touch_play_enable``.
+- ``HAL/HDI_CDI_SHIM_2_0/code/common/inc/hdishim_av.h`` and
+  ``core/api_4_0/inc/apihdtv.h``
+  - ``HDMI_CEC_ONE_TOUCH_ENABLE`` is part of the shared control values used by
+    Engine/Core/SHIM; API/Core use ``HDMI_CEC_CONTROL_TYPE`` while SHIM uses
+    ``HDISHIM_HDMI_CEC_CONTROL_TYPE``.
 
 Threads Involved
 ----------------
 
-TBD
+No new thread is introduced. Policy writes happen in Engine/Core control flow;
+policy reads happen in SHIM CEC operation paths during standby/wake handling.
 
 Memory Details
 --------------
 
-TBD
+No dynamic allocation added. One additional boolean policy field
+(``user_one_touch_play_enable``) is maintained in SHIM global CEC state.
 
 ----
 
@@ -1091,25 +1131,160 @@ TBD
 Story 9 — UseCase#4 Standby Handling (ON→OFF and OFF→ON) STB to TV
 ===================================================================
 
+Implement Engine-layer policy control for CEC standby transitions.  When the STB
+enters standby (user-initiated or auto-standby), the Engine synchronises its NVRAM
+``cec_enable`` preference into the SHIM layer so that ``SHIM_hdmiCEC_standby()``
+gates correctly.  When waking from standby, the SHIM sends One Touch Play if CEC
+is enabled.  ``PASSIVE_STANDBY_MODE`` does **not** send additional CEC commands —
+it is a system power-management transition and CEC standby will already have been
+sent during any preceding ``STANDBY_MODE``.
+
 Design
 ------
 
-TBD
+**Scope:**
+
+- Add ``user_cec_enable`` and ``user_one_touch_play_enable`` boolean fields to
+  ``SHIM_HDMI_CEC`` (``shim_hdmi.h``).  These fields are written only via the
+  Engine→Core→SHIM path; they are never touched by EDID/HDMI hardware detection.
+- Add SHIM-local ``HDISHIM_HDMI_CEC_CONTROL_TYPE`` enum
+  (``HDMI_CEC_ENABLE``, ``HDMI_CEC_ONE_TOUCH_ENABLE``, ``HDMI_CEC_UNDEFINED``)
+  to ``hdishim_av.h``.
+- Implement ``HDISHIM_HDMICEC_Control(HDISHIM_HDMI_CEC_CONTROL_TYPE, BOOLEAN)`` in
+  ``shim_hdmi.c``; declare it in
+  ``HAL/HDI_CDI_SHIM_2_0/code/common/inc/hdishim_av.h``.
+- Add Core wrapper ``APIHDMICECControl(HDMI_CEC_CONTROL_TYPE, BOOLEAN)`` in
+  ``hdtvapi.c`` that calls ``HDISHIM_HDMICEC_Control()``.  Engine calls this Core
+  API — never the HDI function directly.
+- Update ``SHIM_hdmiCEC_standby()`` to dual-gate on
+  ``(cecEnable && user_cec_enable)``; preserve the broadcast-power-on fallback
+  for the HW-unavailable exit-standby path.
+- Update ``HDMI_CEC_Init()`` to call ``APIHDMICECControl(HDMI_CEC_ENABLE, ...)``
+  after reading NVRAM so the SHIM reflects the persisted preference at boot.
+- Update ``ENGAPIHdmiCecEnable()`` to call
+  ``APIHDMICECControl(HDMI_CEC_ENABLE, ...)`` after a successful NVRAM write so
+  runtime EPG changes take effect without a reboot.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    Standby entry trigger chain (ON→OFF)
+    ─────────────────────────────────────────────────────────────────────────
+    ┌─────────────────────────────────────────┐
+    │ User / system initiates standby          │
+    │ (RCU key press, auto-standby timer)      │
+    └────────────────────┬────────────────────┘
+                         │
+                         ▼
+    ┌─────────────────────────────────────────┐
+    │ Core calls HDISetOperatingMode(mode)     │  shim_init.c (SHIM layer)
+    │  mode = STANDBY_MODE                     │
+    └────────────────────┬────────────────────┘
+                         │ SHIM_HDMI_CEC_SUPPORT
+                         ▼
+    ┌─────────────────────────────────────────┐
+    │ SHIM_hdmiCEC_standby(TRUE)               │  shim_hdmi.c
+    │  if (cecEnable && user_cec_enable)  ─────┼─▶ SHIM_hdmiCECOneTouchPlay(FALSE)
+    │  else → skip CEC                         │      ─▶ cecWriteIoctl(<Inactive Source>)
+    └──────────────────────────────────────────┘      ─▶ cecWriteIoctl(<Standby>)
+
+    Policy synchronisation chain
+    ─────────────────────────────────────────────────────────────────────────
+    ┌─────────────────────────────────────────┐
+    │ Engine: HDMI_CEC_Init()                  │  hdmicec.c
+    │  reads NVRAM → f_hdmi_cec_config         │
+    │  calls APIHDMICECControl(                │
+    │    HDMI_CEC_ENABLE, cec_enable)          │
+    └────────────────────┬────────────────────┘
+                         │ ENABLE_HDMI_CEC_SUPPORT
+                         ▼
+    ┌─────────────────────────────────────────┐
+    │ APIHDMICECControl(type, state)           │  hdtvapi.c  (Core)
+    │  calls HDISHIM_HDMICEC_Control(type, state)  │
+    └────────────────────┬────────────────────┘
+                         │ SHIM_HDMI_CEC_SUPPORT
+                         ▼
+    ┌─────────────────────────────────────────┐
+    │ HDISHIM_HDMICEC_Control(type, state)     │  shim_hdmi.c  (SHIM)
+    │  declared in .../code/common/inc/hdishim_av.h │
+    │  HDMI_CEC_ENABLE → user_cec_enable       │
+    │  HDMI_CEC_ONE_TOUCH_ENABLE →             │
+    │    user_one_touch_play_enable            │
+    └──────────────────────────────────────────┘
+
+**CEC Standby Scenarios:**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Scenario
+     - CEC Standby Sent?
+   * - User presses Standby (ON→OFF) → ``STANDBY_MODE``
+     - **YES** (if ``cecEnable && user_cec_enable``)
+   * - Auto-standby timer fires (ON→OFF) → ``STANDBY_MODE``
+     - **YES** (if ``cecEnable && user_cec_enable``)
+   * - Passive standby entry → ``PASSIVE_STANDBY_MODE``
+     - **NO** — system power-management transition; CEC already sent during
+       preceding ``STANDBY_MODE``.
+   * - STB wakes (OFF→ON) → ``NORMAL_MODE``
+     - ``SHIM_hdmiCECOneTouchPlay(TRUE)`` if ``cecEnable && user_cec_enable``
+
+**Design Rationale:**
+
+- ``g_hdmicec.cecEnable`` is set by EDID/HDMI hardware detection; overwriting it
+  with the user preference would break hardware-capability gating.  A separate
+  ``user_cec_enable`` field keeps both concerns independent.
+- Dual-gating in ``SHIM_hdmiCEC_standby()`` is the single choke point — policy is
+  enforced consistently for all standby triggers.
+- Engine calls Core wrapper ``APIHDMICECControl()``; Core calls
+  ``HDISHIM_HDMICEC_Control()``; maintaining the Engine→Core→SHIM layering.
+- The enum-based interface makes the API extensible for future control types
+  without changing the function signature.
 
 Implementation
 --------------
 
-TBD
+**Files Changed:**
+
+- ``HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/inc/shim_hdmi.h``
+  — Add ``user_cec_enable`` and ``user_one_touch_play_enable`` to ``SHIM_HDMI_CEC``
+  struct.
+- ``HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmi.c``
+  — Implement ``HDISHIM_HDMICEC_Control()``; update ``SHIM_hdmiCEC_standby()``
+  dual-gate; initialise new fields.
+- ``HAL/HDI_CDI_SHIM_2_0/code/common/inc/hdishim_av.h``
+  — Define ``HDISHIM_HDMI_CEC_CONTROL_TYPE`` enum; declare ``HDISHIM_HDMICEC_Control()``.
+- ``core/core_4_0/servmon/code/hdtvapi.c``
+  — Add ``APIHDMICECControl()`` Core wrapper.
+- ``engine/AppEngine/code/hdmicec.c``
+  — Update ``HDMI_CEC_Init()`` and ``ENGAPIHdmiCecEnable()`` to call
+  ``APIHDMICECControl(HDMI_CEC_ENABLE, ...)``.
 
 Threads Involved
 ----------------
 
-TBD
+``HDISetOperatingMode()`` is called from the Core/system thread context on a
+standby trigger.  It calls ``SHIM_hdmiCEC_standby()``, which reads
+``g_hdmicec.user_cec_enable``.
+
+``HDMI_CEC_Init()`` runs during the AppEngine single-threaded initialisation
+phase, before any standby events can arrive.
+
+``ENGAPIHdmiCecEnable()`` is dispatched on the AppEngine message-loop thread
+(EPG settings UI interaction).  Because both writer and reader of
+``user_cec_enable`` run in the same serialised AppEngine execution context there
+is no data race and no mutex is required.  If a future platform triggers standby
+from a separate thread, synchronisation via an atomic type/operation or a mutex
+would be required.
 
 Memory Details
 --------------
 
-TBD
+No heap allocation.  The change adds two ``BOOLEAN`` fields (1 byte each) to the
+existing static ``g_hdmicec`` struct in ``shim_hdmi.c``.  No cleanup or
+deallocation is needed.
 
 ----
 
@@ -2150,11 +2325,11 @@ L4 Validation Use Cases
      - Expected Result
    * - Story 5
      - L4-S5-001
-     - STB built with ``CLIENT_HDMI_CEC_DEFAULT_CONFIG = {TRUE, TRUE, TRUE}`` and
-       ``ENABLE_HDMI_CEC_SUPPORT`` defined.
+     - STB built with a valid ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` for the target
+       product policy and ``ENABLE_HDMI_CEC_SUPPORT`` defined.
      - Power-on STB.  Inspect startup logs.
-     - Log entry shows ``HDMI_CEC_Init`` called; CEC HAL is active (defaults TRUE); CEC
-       enable flag is TRUE.
+     - Log entry shows ``HDMI_CEC_Init`` called; CEC default policy reflects the
+       target product default (for example OFF on STB005 profiles where default is OFF).
    * - Story 5
      - L4-S5-002
      - STB built **without** ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` macro, but with
@@ -2172,7 +2347,7 @@ L4 Validation Use Cases
      - STB with ``ENABLE_HDMI_CEC_SUPPORT`` defined; fresh NVRAM.
      - Perform factory reset.  Power cycle.  Read CEC settings via ADB/diag.
      - ``cec_enable`` and ``cec_one_touch_play_enable`` in NVRAM match values from
-       ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` (both TRUE by default).
+       ``CLIENT_HDMI_CEC_DEFAULT_CONFIG`` for that target product.
    * - Story 6
      - L4-S6-002
      - STB with ``ENABLE_HDMI_CEC_SUPPORT`` defined.
@@ -2209,7 +2384,29 @@ L4 Validation Use Cases
      - Press the Standby key on the TV remote.
      - The STB does **not** enter standby as a result of the TV-initiated standby command.
        Verified on all four target platforms.
-   * - Stories 1–3, 7–15
+   * - Story 9
+     - L4-S9-001
+     - CEC enabled and One Touch Play enabled on STB. STB and TV are ON.
+     - Press standby key on STB remote.
+     - STB enters standby and TV also enters standby.
+   * - Story 9
+     - L4-S9-002
+     - CEC disabled and One Touch Play disabled on STB. STB and TV are ON.
+     - Press standby key on STB remote.
+     - STB enters standby but TV does not enter standby.
+   * - Story 8
+     - L4-S8-001
+     - CEC enabled; One Touch Play disabled. TV active source is not STB.
+       Keep both TV and STB in standby.
+     - Press standby key on STB remote to wake.
+     - Both TV and STB wake up, but TV source remains unchanged (no switch to STB).
+   * - Story 8
+     - L4-S8-002
+     - CEC enabled; One Touch Play enabled. TV active source is not STB.
+       Keep both TV and STB in standby.
+     - Press standby key on STB remote to wake.
+     - Both TV and STB wake up and TV source switches to STB.
+   * - Stories 1–3, 7, 10–15
      - TBD
      - TBD
      - TBD
@@ -2305,6 +2502,15 @@ Change History
   ``PARAMETER_ERROR`` outcome); ``TC24`` ``EHOSTUNREACH`` errno stores
   ``HOST_UNREACHABLE`` status.  Updated coverage description to match each
   TC accurately and added ``(TC19–TC24)`` annotation to the test-count cell.
+- **Version 1.8** (2026-05-08): Updated Epic documentation coverage for Story 8
+  (EVOLUTION-52) so Story 8 and Story 9 are both represented for PR #1691.
+  Filled Story 8 Design/Implementation/Threads/Memory sections with relevant
+  Engine→Core→SHIM One Touch Play policy flow and behavior.
+  Added L4 validation scenarios for Stories 8 and 9:
+  (1) CEC+OTP enabled standby propagation to TV,
+  (2) CEC+OTP disabled standby non-propagation to TV,
+  (3) CEC enabled + OTP disabled wake without source switch,
+  (4) CEC enabled + OTP enabled wake with source switch to STB.
 - **Version 1.7** (2026-05-06): Added full Story 12 design documentation
   (EVOLUTION-57 — CEC EPG Diagnostics).
   **Design section:** Added six-layer Component Architecture diagram

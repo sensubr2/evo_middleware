@@ -28,4 +28,11 @@ STATUS CLIENT_GetHdmiCecConfig(HDMI_CEC_CONFIG *cec_config)
         cec_config);
 }
 
+STATUS APIHDMICECControl(HDMI_CEC_CONTROL_TYPE hdmi_cec_control_type,
+                         BOOLEAN hdmi_cec_control_state)
+{
+    return GetInstance<AppEngine_hdmicecMock>()
+        .APIHDMICECControl(hdmi_cec_control_type, hdmi_cec_control_state);
+}
+
 }

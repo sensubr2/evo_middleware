@@ -172,6 +172,13 @@ typedef enum
     SHIM_HDMI_PROTOCOL_HDMI = 2
 }HDISHIM_HDMI_PROTOCOL;
 
+typedef enum
+{
+    SHIM_HDMI_CEC_ENABLE,           /* Controls user policy for CEC master enable */
+    SHIM_HDMI_CEC_ONE_TOUCH_ENABLE, /* Controls user policy for One Touch Play enable */
+    SHIM_HDMI_CEC_UNDEFINED         /* Invalid / sentinel value */
+} HDISHIM_HDMI_CEC_CONTROL_TYPE;
+
 /*  definitions for pixel format. */
 #define SHIM_HDMI_PIXEL_FORMAT_RGB         (0x10U)
 #define SHIM_HDMI_PIXEL_FORMAT_YCbCr422    (0x20U)
@@ -255,8 +262,10 @@ HDI_STATUS  HDISHIM_SetEncodingType(DEVICE_NO decoder,ULONG encodingFormat);
 HDI_STATUS HDISHIM_ControlGPIODevice(GPIO_DEVICE_TYPE device, GPIO_STATE state);
 HDI_STATUS HDISHIM_GetOrgVideoStatusXt (DEVICE_NO decoder, VIDEO_STATUS *v_status_p);
 HDI_STATUS HDISHIM_GetVideoHDRParams(DEVICE_NO decoder,VIDEO_HDR_PARAMS * v_hdr_params_p);
-HDI_STATUS  SHIM_GetVideoSurfaceID(DEVICE_NO decoder, UBYTE *surface_id);
-HDI_STATUS	HDISHIMEnableVideoport (AV_PORT port,BOOLEAN enable);
+HDI_STATUS SHIM_GetVideoSurfaceID(DEVICE_NO decoder, UBYTE *surface_id);
+HDI_STATUS HDISHIMEnableVideoport(AV_PORT port, BOOLEAN enable);
+HDI_STATUS HDISHIM_HDMICEC_Control(HDISHIM_HDMI_CEC_CONTROL_TYPE hdmi_cec_control_type,
+                                   BOOLEAN hdmi_cec_control_state);
 
 
 HDI_STATUS HDISHIM_EnableWatermarkingContent(DEVICE_NO decoder, BOOLEAN enabled);

@@ -68,12 +68,21 @@ extern "C" {
 
 /* Minimal SHIM_HDMI_CEC struct definition (mirrors shim_hdmi.h) */
 #ifdef SHIM_HDMI_CEC_SUPPORT
+typedef enum
+{
+    SHIM_HDMI_CEC_ENABLE,           /* Controls user policy for CEC master enable */
+    SHIM_HDMI_CEC_ONE_TOUCH_ENABLE, /* Controls user policy for One Touch Play enable */
+    SHIM_HDMI_CEC_UNDEFINED         /* Invalid / sentinel value */
+} HDMI_CEC_CONTROL_TYPE;
+
 typedef struct _hdmi_cec_
 {
-    BOOLEAN oneTouchPlay; /* If feature one touch play is enabled */
-    BOOLEAN standBy;      /* If standby in/out scenarios are supported */
-    BOOLEAN keyEvent;     /* If key events are supported */
-    BOOLEAN cecEnable;    /* If cec feature enabled */
+    BOOLEAN oneTouchPlay;              /* If feature one touch play is enabled */
+    BOOLEAN standBy;                   /* If standby in/out scenarios are supported */
+    BOOLEAN keyEvent;                  /* If key events are supported */
+    BOOLEAN cecEnable;                 /* If cec feature enabled */
+    BOOLEAN user_cec_enable;           /* User policy: set only by Engine via HDI */
+    BOOLEAN user_one_touch_play_enable; /* User policy for One Touch Play: set only by Engine via HDI */
 } SHIM_HDMI_CEC;
 #endif /* SHIM_HDMI_CEC_SUPPORT */
 
@@ -82,6 +91,8 @@ extern HDI_STATUS SHIM_hdmiCECOneTouchPlay(BOOLEAN value);
 extern HDI_STATUS SHIM_hdmiCEC_standby(BOOLEAN val);
 extern HDI_STATUS SHIM_hdmiCEC_reportStandbyKeytoCore(void);
 extern HDI_STATUS SHIM_CECSendBroadcastPowerOnCommand(void);
+extern HDI_STATUS HDISHIM_HDMICEC_Control(HDMI_CEC_CONTROL_TYPE hdmi_cec_control_type,
+                                          BOOLEAN hdmi_cec_control_state);
 
 /* -----------------------------------------------------------------------
  * Test-only wrappers for SHIM_hdmiCEC_set_stream_path

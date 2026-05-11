@@ -19,6 +19,18 @@ extern "C" {
 #include "apitype.h"
 #include "hdmicec.h"
 
+/* HDMI_CEC_CONTROL_TYPE enum (mirrors hdisys.h; duplicated here so the mock
+ * compiles without pulling in the full HAL/hdi4/INC include tree) */
+#ifndef HDMI_CEC_CONTROL_TYPE_DEFINED
+#define HDMI_CEC_CONTROL_TYPE_DEFINED
+typedef enum
+{
+    HDMI_CEC_ENABLE,           /* Controls user policy for CEC master enable */
+    HDMI_CEC_ONE_TOUCH_ENABLE, /* Controls user policy for One Touch Play enable */
+    HDMI_CEC_UNDEFINED         /* Invalid / sentinel value */
+} HDMI_CEC_CONTROL_TYPE;
+#endif /* HDMI_CEC_CONTROL_TYPE_DEFINED */
+
 typedef struct _HDMI_CEC_CONFIG
 {
     BOOLEAN hdmi_cec_enable;
@@ -55,6 +67,9 @@ public:
         (_in_ const STORAGE_NVRAM_HDMI_CEC_SETTINGS *cec_settings), ());
     MOCK_METHOD(STATUS, CLIENT_GetHdmiCecConfig,
         (_out_ HDMI_CEC_CONFIG *cec_config), ());
+    MOCK_METHOD(STATUS, APIHDMICECControl,
+        (_in_ HDMI_CEC_CONTROL_TYPE hdmi_cec_control_type,
+         _in_ BOOLEAN hdmi_cec_control_state), ());
 };
 
 #endif /* HDMICEC_MOCK_HEADER */

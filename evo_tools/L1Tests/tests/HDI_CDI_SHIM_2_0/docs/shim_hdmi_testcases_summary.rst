@@ -33,11 +33,17 @@ particular it covers:
     behaviour to the ``#ifndef SHIM_HDMI_CEC_DISABLE_STREAM_PATH`` macro guard
     being active).
 *   ``SHIM_CECSendBroadcastPowerOnCommand`` — ``ioctl`` success and failure.
-*   ``HDISHIM_GetHDMICecDiagInfo`` — public API for retrieving CEC diagnostic
-    information (opcode and write status) via ``UBYTE*`` output parameters.
-    Tests cover null-parameter validation, TIMEOUT and HOSTUNREACHABLE error
-    paths triggered through ``SHIM_hdmiCECOneTouchPlay``, and partial
-    (single-parameter) output retrieval.
+*   ``HDISHIM_HDMICEC_Control`` — routes on ``HDMI_CEC_CONTROL_TYPE`` enum to set
+    ``user_cec_enable`` (``SHIM_HDMI_CEC_ENABLE``, test 19) or
+    ``user_one_touch_play_enable`` (``SHIM_HDMI_CEC_ONE_TOUCH_ENABLE``, test 22).
+*   ``SHIM_hdmiCEC_standby`` dual-gate — ``user_cec_enable=FALSE`` skips all CEC
+    on both standby entry and exit (tests 20–21).
+*   ``SHIM_hdmiCECOneTouchPlay`` — ``user_one_touch_play_enable`` policy gate:
+    when the flag is ``FALSE``, value=TRUE sends IMAGE_VIEW_ON and skips
+    ACTIVE_SOURCE (test 23); when the flag is ``FALSE``, value=FALSE skips
+    INACTIVE_SOURCE and sends STANDBY (test 25).
+*   ``SHIM_hdmiCEC_standby`` OTP gate — ``user_one_touch_play_enable=FALSE``
+    keeps IMAGE_VIEW_ON but skips ACTIVE_SOURCE on standby exit (test 24).
 
 The CEC functions are exercised through mock objects for ``ioctl`` (via the
 ``--wrap=ioctl`` linker option) and ``OSQPostToCore``.  ``SHIM_HDMI_t`` device
@@ -48,7 +54,7 @@ the production source (``SHIM_hdmi_TestSetupCEC``,
 Test Case Details
 -----------------
 
-The following table provides a detailed breakdown of all 24 test cases.
+The following table provides a detailed breakdown of all 25 test cases.
 
 .. list-table::
    :widths: 5 45 30 15 5
@@ -61,39 +67,39 @@ The following table provides a detailed breakdown of all 24 test cases.
      - Type
    * - 1
      - ``SHIM_hdmiCECOneTouchPlay_TrueAllWritesSucceedTestPositive``
-     - CEC enabled, value=TRUE.  Both IMAGE_VIEW_ON and ACTIVE_SOURCE ioctl
-       writes succeed (return 0).
+     - CEC enabled, value=TRUE, user_one_touch_play_enable=TRUE.  Both
+       IMAGE_VIEW_ON and ACTIVE_SOURCE writes succeed (0).
      - Returns ``OK``
      - Standard
    * - 2
-     - ``SHIM_hdmiCECOneTouchPlay_TrueFirstWriteFailsTestNegative``
-     - CEC enabled, value=TRUE.  IMAGE_VIEW_ON write fails (-1); ACTIVE_SOURCE
-       write succeeds (0).  Status reflects the last write (OK).
+     - ``SHIM_hdmiCECOneTouchPlay_TrueFirstWriteFailsSecondSucceedsTestPositive``
+     - CEC enabled, value=TRUE, user_one_touch_play_enable=TRUE.  IMAGE_VIEW_ON
+       write fails (-1); ACTIVE_SOURCE write succeeds (0).  Final status is OK.
      - Returns ``OK``
      - Standard
    * - 3
      - ``SHIM_hdmiCECOneTouchPlay_TrueBothWritesFailTestNegative``
-     - CEC enabled, value=TRUE.  Both IMAGE_VIEW_ON and ACTIVE_SOURCE writes
-       fail (-1).  Status remains NOT_OK.
+     - CEC enabled, value=TRUE, user_one_touch_play_enable=TRUE.  IMAGE_VIEW_ON
+       and ACTIVE_SOURCE writes both fail (-1).  Status remains NOT_OK.
      - Returns ``NOT_OK``
      - Standard
    * - 4
      - ``SHIM_hdmiCECOneTouchPlay_FalseBothWritesSucceedTestPositive``
-     - CEC enabled, value=FALSE.  INACTIVE_SOURCE and STANDBY writes both
-       succeed (0).
+     - CEC enabled, value=FALSE, user_one_touch_play_enable=TRUE.
+       INACTIVE_SOURCE and STANDBY writes both succeed (0).
      - Returns ``OK``
      - Standard
    * - 5
      - ``SHIM_hdmiCECOneTouchPlay_FalseStandbyWriteFailsReturnsNotOkTestNegative``
-     - CEC enabled, value=FALSE.  INACTIVE_SOURCE succeeds (0); STANDBY write
-       fails (-1).  Validates the PR #1644 fix: failed STANDBY write must set
-       status=NOT_OK.
+     - CEC enabled, value=FALSE, user_one_touch_play_enable=TRUE.
+       INACTIVE_SOURCE succeeds (0); STANDBY write fails (-1).  Validates the
+       PR #1644 fix: failed STANDBY write must set status=NOT_OK.
      - Returns ``NOT_OK``
      - Standard
    * - 6
      - ``SHIM_hdmiCECOneTouchPlay_FalseBothWritesFailTestNegative``
-     - CEC enabled, value=FALSE.  Both INACTIVE_SOURCE and STANDBY writes fail
-       (-1).
+     - CEC enabled, value=FALSE, user_one_touch_play_enable=TRUE.
+       INACTIVE_SOURCE and STANDBY writes both fail (-1).
      - Returns ``NOT_OK``
      - Standard
    * - 7
@@ -104,14 +110,15 @@ The following table provides a detailed breakdown of all 24 test cases.
      - Standard
    * - 8
      - ``SHIM_hdmiCEC_standby_EnterStandbyCecEnabledTestPositive``
-     - val=TRUE, CEC enabled.  Calls OneTouchPlay(FALSE); both INACTIVE_SOURCE
-       and STANDBY writes succeed.  standby() always returns NOT_OK.
+     - val=TRUE, CEC enabled, user_one_touch_play_enable=TRUE.  Calls
+       OneTouchPlay(FALSE); both INACTIVE_SOURCE and STANDBY writes succeed.
+       standby() always returns NOT_OK.
      - Returns ``NOT_OK``
      - Standard
    * - 9
      - ``SHIM_hdmiCEC_standby_ExitStandbyCecEnabledTestPositive``
-     - val=FALSE, CEC enabled.  Calls OneTouchPlay(TRUE); both IMAGE_VIEW_ON
-       and ACTIVE_SOURCE writes succeed.
+     - val=FALSE, CEC enabled, user_one_touch_play_enable=TRUE.  Calls
+       OneTouchPlay(TRUE); IMAGE_VIEW_ON and ACTIVE_SOURCE writes succeed.
      - Returns ``NOT_OK``
      - Standard
    * - 10
@@ -171,50 +178,48 @@ The following table provides a detailed breakdown of all 24 test cases.
      - Returns ``OK``; zero ioctl calls
      - Standard
    * - 19
-     - ``HDISHIM_GetHDMICecDiagInfo_NullParamsReturnsParameterErrorTestNegative``
-     - Both ``cec_opcode`` and ``cec_write_status`` are NULL.  Null-parameter
-       validation path inside ``HDISHIM_GetHDMICecDiagInfo``.
-     - Returns ``PARAMETER_ERROR``
+     - ``HDISHIM_HDMICEC_Control_CecEnable_UpdatesUserCecEnableFieldTestPositive``
+     - Calls HDISHIM_HDMICEC_Control(SHIM_HDMI_CEC_ENABLE, FALSE).  Verifies
+       g_hdmicec.user_cec_enable is set to FALSE and function returns OK.
+     - Returns ``OK``; ``g_hdmicec.user_cec_enable == FALSE``
      - Standard
    * - 20
-     - ``HDISHIM_GetHDMICecDiagInfo_AfterImageViewOnTimeoutTestNegative``
-     - OneTouchPlay(TRUE) with both ioctls returning -1 and errno=ETIMEDOUT.
-       ``StoreDiagInfo`` stores ACTIVE_SOURCE/TIMEOUT as the last failed write.
-       Then ``HDISHIM_GetHDMICecDiagInfo`` is called with valid output pointers.
-     - Returns ``OK``; ``cec_write_status`` ==
-       ``HDMI_CEC_DIAG_WRITE_STATUS_TIMEOUT``
+     - ``SHIM_hdmiCEC_standby_EnterStandby_UserDisabled_SkipsCecPositive``
+     - user_cec_enable=FALSE, val=TRUE.  Function returns NOT_OK immediately;
+       no ioctl calls made (all CEC skipped by user policy gate).
+     - Returns ``NOT_OK``; zero ioctl calls
      - Standard
    * - 21
-     - ``HDISHIM_GetHDMICecDiagInfo_AfterStandbyHostUnreachableTestNegative``
-     - OneTouchPlay(FALSE) with both INACTIVE_SOURCE and STANDBY ioctls
-       returning -1 and errno=EHOSTUNREACH.  Last stored diagnostic entry is
-       STANDBY/HOSTUNREACHABLE.
-     - Returns ``OK``; ``cec_opcode`` ==
-       ``HDMI_CEC_DIAG_OPCODE_STANDBY``; ``cec_write_status`` ==
-       ``HDMI_CEC_DIAG_WRITE_STATUS_HOSTUNREACHABLE``
+     - ``SHIM_hdmiCEC_standby_ExitStandby_UserDisabled_SkipsCecPositive``
+     - user_cec_enable=FALSE, val=FALSE.  Function returns NOT_OK immediately;
+       no ioctl calls made (broadcast-power-on fallback also skipped).
+     - Returns ``NOT_OK``; zero ioctl calls
      - Standard
    * - 22
-     - ``HDISHIM_GetHDMICecDiagInfo_OnlyOpcodeParamTestPositive``
-     - OneTouchPlay(TRUE) fails with ETIMEDOUT.  ``HDISHIM_GetHDMICecDiagInfo``
-       called with valid ``cec_opcode`` but NULL ``cec_write_status``.
-       Function must skip the NULL status pointer and return OK.
-     - Returns ``OK``
+     - ``HDISHIM_HDMICEC_Control_OneTouchEnable_UpdatesUserOtpFieldTestPositive``
+     - Calls HDISHIM_HDMICEC_Control(SHIM_HDMI_CEC_ONE_TOUCH_ENABLE, FALSE).  Verifies
+       g_hdmicec.user_one_touch_play_enable is set to FALSE and function
+       returns OK.
+     - Returns ``OK``; ``g_hdmicec.user_one_touch_play_enable == FALSE``
      - Standard
    * - 23
-     - ``HDISHIM_GetHDMICecDiagInfo_OnlyStatusParamTestPositive``
-     - OneTouchPlay(TRUE) fails with ETIMEDOUT.  ``HDISHIM_GetHDMICecDiagInfo``
-       called with NULL ``cec_opcode`` but valid ``cec_write_status``.
-       Function must skip the NULL opcode pointer and return OK.
-     - Returns ``OK``
+     - ``SHIM_hdmiCECOneTouchPlay_TrueUserOtpDisabled_SkipsIoctlTestNegative``
+     - user_one_touch_play_enable=FALSE, value=TRUE.  IMAGE_VIEW_ON is sent and
+       ACTIVE_SOURCE is skipped.
+     - Returns ``OK``; one ioctl call
      - Standard
    * - 24
-     - ``HDISHIM_GetHDMICecDiagInfo_AfterOneTouchPlayHostUnreachableTestNegative``
-     - OneTouchPlay(TRUE) with both IMAGE_VIEW_ON and ACTIVE_SOURCE ioctls
-       returning -1 and errno=EHOSTUNREACH.  Verifies HOSTUNREACHABLE status
-       is stored and retrieved correctly.
-     - Returns ``OK``; ``cec_write_status`` ==
-       ``HDMI_CEC_DIAG_WRITE_STATUS_HOSTUNREACHABLE``
+     - ``SHIM_hdmiCEC_standby_ExitStandby_UserOtpDisabled_SkipsOtpCommandsTestNegative``
+     - user_one_touch_play_enable=FALSE, val=FALSE (exit standby).  Internally
+       calls SHIM_hdmiCECOneTouchPlay(TRUE) which sends IMAGE_VIEW_ON and skips
+       ACTIVE_SOURCE.  One ioctl call made.
+     - Returns ``NOT_OK``; one ioctl call
+     - Standard
+   * - 25
+     - ``SHIM_hdmiCECOneTouchPlay_FalseUserOtpDisabled_BothOpcodesSentTestPositive``
+     - user_one_touch_play_enable=FALSE, value=FALSE.  INACTIVE_SOURCE is
+       skipped and STANDBY is sent.
+     - Returns ``OK``; one ioctl call
      - Standard
 
-**Total test cases: 24**
-
+**Total test cases: 25**

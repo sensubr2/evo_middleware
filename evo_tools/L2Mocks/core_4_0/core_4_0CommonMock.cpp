@@ -1034,6 +1034,13 @@ STATUS APIGetFrontEndTypes(FRONTEND_TYPE *frontend_type, UBYTE *num_of_frontend_
     return (GetInstance<Core_4_0CommonMock>().APIGetFrontEndTypes(frontend_type, num_of_frontend_types));
 }
 
+STATUS APIHDMICECControl(HDMI_CEC_CONTROL_TYPE hdmi_cec_control_type,
+                         BOOLEAN hdmi_cec_control_state)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIHDMICECControl(
+        hdmi_cec_control_type, hdmi_cec_control_state));
+}
+
 STATUS APIGetLastPcrAndPts(XCONNECTION xconnection, COMPONENT_TYPE component, APP_PTS *pts, APP_PCR *pcr)
 {
     return (GetInstance<Core_4_0CommonMock>().APIGetLastPcrAndPts(xconnection, component, pts, pcr));

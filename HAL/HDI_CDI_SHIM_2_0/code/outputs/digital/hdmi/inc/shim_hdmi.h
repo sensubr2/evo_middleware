@@ -586,10 +586,12 @@ typedef struct SHIM_HDMI_s
 #ifdef SHIM_HDMI_CEC_SUPPORT
 typedef struct _hdmi_cec_
 {
-    BOOLEAN oneTouchPlay;       /*If feature  one touch play is enabled*/
-    BOOLEAN standBy;                 /*If stand by in and out scenarios are supported*/
-    BOOLEAN keyEvent;               /*if key events are supported */
-    BOOLEAN cecEnable;             /*if cec feature enabled*/
+    BOOLEAN oneTouchPlay;              /*If feature  one touch play is enabled*/
+    BOOLEAN standBy;                   /*If stand by in and out scenarios are supported*/
+    BOOLEAN keyEvent;                  /*if key events are supported */
+    BOOLEAN cecEnable;                 /*if cec feature enabled*/
+    BOOLEAN user_cec_enable;           /*User policy: set only by Engine via HDI; never by HW detection*/
+    BOOLEAN user_one_touch_play_enable; /*User policy for One Touch Play: set only by Engine via HDI*/
 }SHIM_HDMI_CEC;
 #endif   /*SHIM_HDMI_CEC_SUPPORT*/
 

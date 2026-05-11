@@ -41,10 +41,12 @@
 
 /* Core includes */
 #include "client_cfg.h"
+#include "apihdtv.h"
 
 /* AppEngine includes */
 #include "appenglog.h"
 #include "hdmicec.h"
+#include "storage.h"
 
 #if (defined _DEBUG || defined WIN32)
     #define EPGE_DBG(params)   EPGE_HDMI_CEC_DBG(params)
@@ -113,13 +115,29 @@ STATUS ENGAPIHdmiCecEnable(_in_ BOOLEAN cec_enable)
     status = ENGAPIStorageGetHDMICECSettings(&cec_settings);
     if (status == OK)
     {
-        cec_settings.cec_enable = cec_enable;
-        status = ENGAPIStorageSetHDMICECSettings(&cec_settings);
+        if (cec_settings.cec_enable != (UBYTE)cec_enable)
+        {
+            cec_settings.cec_enable = cec_enable;
+            status = ENGAPIStorageSetHDMICECSettings(&cec_settings);
+        }
+        else
+        {
+            status = OK;
+            EPGE_DBG(("ENGAPIHdmiCecEnable: no NVRAM write needed"
+                " cec_enable[%d]", (UBYTE)cec_enable));
+        }
+
         if (status == OK)
         {
             f_hdmi_cec_config.hdmi_cec_enable = cec_enable;
             EPGE_DBG(("ENGAPIHdmiCecEnable: NVRAM updated"
                 " cec_enable[%d]", (UBYTE)cec_enable));
+
+            if (APIHDMICECControl(HDMI_CEC_ENABLE, cec_enable) != OK)
+            {
+                EPGE_ERROR_DBG(("ENGAPIHdmiCecEnable: APIHDMICECControl failed"));
+                status = ERROR;
+            }
         }
     }
     EPGE_DBG(("ENGAPIHdmiCecEnable: status[%d]", status));
@@ -193,8 +211,19 @@ STATUS ENGAPIHdmiCecOneTouchPlayEnable(
     status = ENGAPIStorageGetHDMICECSettings(&cec_settings);
     if (status == OK)
     {
-        cec_settings.cec_one_touch_play_enable = one_touch_play_enable;
-        status = ENGAPIStorageSetHDMICECSettings(&cec_settings);
+        if (cec_settings.cec_one_touch_play_enable != (UBYTE)one_touch_play_enable)
+        {
+            cec_settings.cec_one_touch_play_enable = one_touch_play_enable;
+            status = ENGAPIStorageSetHDMICECSettings(&cec_settings);
+        }
+        else
+        {
+            status = OK;
+            EPGE_DBG(("ENGAPIHdmiCecOneTouchPlayEnable:"
+                " no NVRAM write needed one_touch_play_enable[%d]",
+                (UBYTE)one_touch_play_enable));
+        }
+
         if (status == OK)
         {
             f_hdmi_cec_config.hdmi_cec_one_touch_play_enable =
@@ -202,6 +231,14 @@ STATUS ENGAPIHdmiCecOneTouchPlayEnable(
             EPGE_DBG(("ENGAPIHdmiCecOneTouchPlayEnable:"
                 " NVRAM updated one_touch_play_enable[%d]",
                 (UBYTE)one_touch_play_enable));
+
+            if (APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE,
+                                  one_touch_play_enable) != OK)
+            {
+                EPGE_ERROR_DBG(("ENGAPIHdmiCecOneTouchPlayEnable:"
+                    " APIHDMICECControl failed"));
+                status = ERROR;
+            }
         }
     }
     EPGE_DBG(("ENGAPIHdmiCecOneTouchPlayEnable: status[%d]", status));
@@ -242,6 +279,20 @@ void HDMI_CEC_Init(void)
         EPGE_HDMI_CEC_DBG(("HDMI_CEC_Init: cec_enable[%d] one_touch_play[%d]",
             (UBYTE)f_hdmi_cec_config.hdmi_cec_enable,
             (UBYTE)f_hdmi_cec_config.hdmi_cec_one_touch_play_enable));
+
+        /* Sync user policy to SHIM layer so standby events respect NVRAM preference */
+        if (APIHDMICECControl(HDMI_CEC_ENABLE,
+                              f_hdmi_cec_config.hdmi_cec_enable) != OK)
+        {
+            EPGE_ERROR_DBG(("HDMI_CEC_Init: APIHDMICECControl failed"));
+        }
+
+        /* Sync OTP user policy to SHIM layer */
+        if (APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE,
+                              f_hdmi_cec_config.hdmi_cec_one_touch_play_enable) != OK)
+        {
+            EPGE_ERROR_DBG(("HDMI_CEC_Init: APIHDMICECControl OTP failed"));
+        }
     }
     EPGE_DBG(("HDMI_CEC_Init: ENGAPIStorageGetHDMICECSettings status[%d]",
         status));

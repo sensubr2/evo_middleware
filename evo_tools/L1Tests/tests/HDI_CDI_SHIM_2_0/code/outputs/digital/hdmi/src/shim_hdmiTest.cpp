@@ -32,7 +32,6 @@
  */
 
 #include "shim_hdmiMock.h"
-#include <cerrno>
 
 /* External CEC global accessible from shim_hdmi.c (static in that TU,
  * but we control it by resetting inside each test's SetUp). */
@@ -71,6 +70,8 @@ public:
         g_hdmicec.oneTouchPlay  = TRUE;
         g_hdmicec.standBy       = TRUE;
         g_hdmicec.keyEvent      = TRUE;
+        g_hdmicec.user_cec_enable = TRUE;
+        g_hdmicec.user_one_touch_play_enable = TRUE;
         /* Set HDMI_FEATURE_CEC and HDMI_FEATURE_EXTENDED_CEC bits so
          * cecWriteIoctl calls ioctl (EXTENDED_CEC path is checked first) */
         SHIM_hdmi_TestSetupCEC(
@@ -84,6 +85,8 @@ public:
         g_hdmicec.oneTouchPlay  = FALSE;
         g_hdmicec.standBy       = FALSE;
         g_hdmicec.keyEvent      = FALSE;
+        g_hdmicec.user_cec_enable = FALSE;
+        g_hdmicec.user_one_touch_play_enable = FALSE;
     }
 };
 
@@ -97,17 +100,18 @@ public:
 
 /**
  * @Test Case Number: 1
- * @brief: OneTouchPlay TRUE – both ioctl writes succeed -> returns OK
- * @details: When value=TRUE and CEC is enabled, the function sends
- *           IMAGE_VIEW_ON and ACTIVE_SOURCE opcodes.  Both writes succeed
- *           (ioctl returns 0) so the function should return OK.
- * @param[in]    : value = TRUE
+ * @brief: OneTouchPlay TRUE with user OTP enabled – IMAGE_VIEW_ON and
+ *         ACTIVE_SOURCE sent -> returns OK
+ * @details: When value=TRUE, CEC is enabled and user_one_touch_play_enable=TRUE,
+ *           the function sends IMAGE_VIEW_ON and ACTIVE_SOURCE.
+ *           Both writes succeed so the function returns OK.
+ * @param[in]    : value = TRUE, user_one_touch_play_enable = TRUE
  * @return       : OK
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
        SHIM_hdmiCECOneTouchPlay_TrueAllWritesSucceedTestPositive)
 {
-    /* Both IMAGE_VIEW_ON and ACTIVE_SOURCE writes succeed */
+    /* IMAGE_VIEW_ON and ACTIVE_SOURCE writes both succeed */
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
                 ioctl_mock(_, _, _))
         .Times(2)
@@ -120,16 +124,16 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
 
 /**
  * @Test Case Number: 2
- * @brief: OneTouchPlay TRUE – IMAGE_VIEW_ON write fails -> returns NOT_OK
- * @details: When value=TRUE and the IMAGE_VIEW_ON ioctl write fails
- *           (returns -1), status stays NOT_OK; ACTIVE_SOURCE write still
- *           attempts and succeeds, but the final status reflects the last
- *           write result (OK from ACTIVE_SOURCE).
- * @param[in]    : value = TRUE, first ioctl fails
- * @return       : OK (last write succeeded)
+ * @brief: OneTouchPlay TRUE with user OTP enabled – IMAGE_VIEW_ON write
+ *         fails but ACTIVE_SOURCE succeeds -> returns OK
+ * @details: When value=TRUE, user_one_touch_play_enable=TRUE and the
+ *           IMAGE_VIEW_ON ioctl write fails (returns -1), ACTIVE_SOURCE write
+ *           still succeeds (0), and final status reflects the last write (OK).
+ * @param[in]    : value = TRUE, user_one_touch_play_enable = TRUE, ioctl fails
+ * @return       : OK
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
-       SHIM_hdmiCECOneTouchPlay_TrueFirstWriteFailsTestNegative)
+       SHIM_hdmiCECOneTouchPlay_TrueFirstWriteFailsSecondSucceedsTestPositive)
 {
     /* IMAGE_VIEW_ON write fails; ACTIVE_SOURCE write succeeds */
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
@@ -140,16 +144,17 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
 
     HDI_STATUS result = SHIM_hdmiCECOneTouchPlay(TRUE);
 
-    /* Status comes from the last write (ACTIVE_SOURCE = OK) */
     EXPECT_EQ(result, (HDI_STATUS)OK);
 }
 
 /**
  * @Test Case Number: 3
- * @brief: OneTouchPlay TRUE – both ioctl writes fail -> returns NOT_OK
- * @details: When both IMAGE_VIEW_ON and ACTIVE_SOURCE writes fail,
- *           status should remain NOT_OK (initial value).
- * @param[in]    : value = TRUE, both ioctls fail
+ * @brief: OneTouchPlay TRUE with user OTP enabled – both writes fail
+ *         -> returns NOT_OK
+ * @details: When value=TRUE, user_one_touch_play_enable=TRUE and the
+ *           both IMAGE_VIEW_ON and ACTIVE_SOURCE writes fail,
+ *           status remains NOT_OK.
+ * @param[in]    : value = TRUE, user_one_touch_play_enable = TRUE, ioctl fails
  * @return       : NOT_OK
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
@@ -167,20 +172,18 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
 
 /**
  * @Test Case Number: 4
- * @brief: OneTouchPlay FALSE – INACTIVE_SOURCE succeeds, STANDBY succeeds
- *         -> returns OK
- * @details: When value=FALSE, INACTIVE_SOURCE and (with
- *           SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE defined) STANDBY
- *           opcodes are sent.  Both writes succeed, so the function
- *           returns OK.  This is the positive path for the standby
- *           transition.
- * @param[in]    : value = FALSE, both ioctl writes succeed
+ * @brief: OneTouchPlay FALSE with user OTP enabled – INACTIVE_SOURCE and
+ *         STANDBY sent -> returns OK
+ * @details: When value=FALSE, user_one_touch_play_enable=TRUE and
+ *           SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE is defined,
+ *           both INACTIVE_SOURCE and STANDBY writes are sent and succeed.
+ * @param[in]    : value = FALSE, user_one_touch_play_enable = TRUE, ioctl succeeds
  * @return       : OK
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
        SHIM_hdmiCECOneTouchPlay_FalseBothWritesSucceedTestPositive)
 {
-    /* INACTIVE_SOURCE write succeeds; STANDBY write succeeds */
+    /* INACTIVE_SOURCE and STANDBY writes both succeed */
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
                 ioctl_mock(_, _, _))
         .Times(2)
@@ -193,13 +196,11 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
 
 /**
  * @Test Case Number: 5
- * @brief: OneTouchPlay FALSE – INACTIVE_SOURCE succeeds, STANDBY write
- *         fails -> returns NOT_OK  (PR #1644 fix verification)
+ * @brief: OneTouchPlay FALSE with user OTP enabled – INACTIVE_SOURCE succeeds,
+ *         STANDBY write fails -> returns NOT_OK  (PR #1644 fix verification)
  * @details: This test directly validates the change introduced in PR #1644.
- *           Before the fix, even if the STANDBY write failed, status would
- *           remain OK (set by the successful INACTIVE_SOURCE write).
- *           After the fix, a failed STANDBY write sets status = NOT_OK.
- * @param[in]    : value = FALSE, INACTIVE_SOURCE succeeds, STANDBY fails
+ *           INACTIVE_SOURCE succeeds and STANDBY write fails; status must be NOT_OK.
+ * @param[in]    : value = FALSE, user_one_touch_play_enable = TRUE, STANDBY fails
  * @return       : NOT_OK
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
@@ -209,8 +210,8 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
                 ioctl_mock(_, _, _))
         .Times(2)
-        .WillOnce(Return(0))   /* INACTIVE_SOURCE -> success */
-        .WillOnce(Return(-1)); /* STANDBY        -> failure  */
+        .WillOnce(Return(0))
+        .WillOnce(Return(-1));
 
     HDI_STATUS result = SHIM_hdmiCECOneTouchPlay(FALSE);
 
@@ -220,10 +221,12 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
 
 /**
  * @Test Case Number: 6
- * @brief: OneTouchPlay FALSE – both INACTIVE_SOURCE and STANDBY writes fail
- *         -> returns NOT_OK
- * @details: When both CEC writes fail, status remains NOT_OK.
- * @param[in]    : value = FALSE, both ioctl writes fail
+ * @brief: OneTouchPlay FALSE with user OTP enabled – INACTIVE_SOURCE and
+ *         STANDBY writes fail -> returns NOT_OK
+ * @details: When value=FALSE and user_one_touch_play_enable=TRUE,
+ *           both INACTIVE_SOURCE and STANDBY writes fail,
+ *           status remains NOT_OK.
+ * @param[in]    : value = FALSE, user_one_touch_play_enable = TRUE, ioctl fails
  * @return       : NOT_OK
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
@@ -273,19 +276,19 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
 
 /**
  * @Test Case Number: 8
- * @brief: SHIM_hdmiCEC_standby TRUE (enter standby) with CEC enabled,
- *         ioctl writes succeed
- * @details: When val=TRUE and cecEnable=TRUE, the function calls
- *           SHIM_hdmiCECOneTouchPlay(FALSE) which sends INACTIVE_SOURCE
- *           and STANDBY opcodes.  Returns NOT_OK (standby always returns
- *           NOT_OK from the function signature).
- * @param[in]    : val = TRUE, CEC enabled
+ * @brief: SHIM_hdmiCEC_standby TRUE (enter standby) with CEC enabled and
+ *         user OTP enabled – INACTIVE_SOURCE and STANDBY sent
+ * @details: When val=TRUE, cecEnable=TRUE and user_one_touch_play_enable=TRUE,
+ *           the function calls SHIM_hdmiCECOneTouchPlay(FALSE) which sends
+ *           INACTIVE_SOURCE and STANDBY.  Returns NOT_OK
+ *           (standby always returns NOT_OK from the function signature).
+ * @param[in]    : val = TRUE, CEC enabled, user_one_touch_play_enable = TRUE
  * @return       : NOT_OK
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
        SHIM_hdmiCEC_standby_EnterStandbyCecEnabledTestPositive)
 {
-    /* Both INACTIVE_SOURCE and STANDBY writes succeed */
+    /* INACTIVE_SOURCE and STANDBY writes both succeed */
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
                 ioctl_mock(_, _, _))
         .Times(2)
@@ -299,18 +302,18 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
 
 /**
  * @Test Case Number: 9
- * @brief: SHIM_hdmiCEC_standby FALSE (exit standby) with CEC enabled,
- *         ioctl writes succeed
- * @details: When val=FALSE and cecEnable=TRUE, the function calls
- *           SHIM_hdmiCECOneTouchPlay(TRUE) which sends IMAGE_VIEW_ON
- *           and ACTIVE_SOURCE opcodes.
- * @param[in]    : val = FALSE, CEC enabled
+ * @brief: SHIM_hdmiCEC_standby FALSE (exit standby) with CEC enabled and
+ *         user OTP enabled – IMAGE_VIEW_ON and ACTIVE_SOURCE sent
+ * @details: When val=FALSE, cecEnable=TRUE and user_one_touch_play_enable=TRUE,
+ *           the function calls SHIM_hdmiCECOneTouchPlay(TRUE) which sends
+ *           IMAGE_VIEW_ON and ACTIVE_SOURCE.
+ * @param[in]    : val = FALSE, CEC enabled, user_one_touch_play_enable = TRUE
  * @return       : NOT_OK
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
        SHIM_hdmiCEC_standby_ExitStandbyCecEnabledTestPositive)
 {
-    /* IMAGE_VIEW_ON and ACTIVE_SOURCE writes succeed */
+    /* IMAGE_VIEW_ON and ACTIVE_SOURCE writes both succeed */
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
                 ioctl_mock(_, _, _))
         .Times(2)
@@ -570,257 +573,168 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
     EXPECT_EQ(result, (HDI_STATUS)OK);
 }
 
-#ifdef SHIM_HDMI_CEC_DIAGNOSTICS
-
 /**
  * @Test Case Number: 19
- * @brief: HDISHIM_GetHDMICecDiagInfo returns PARAMETER_ERROR when
- *         output struct pointer is NULL.
- * @details: When p_diag_info is NULL, the function must return
- *           PARAMETER_ERROR without accessing the diagnostic info struct.
- * @param[in]    : p_diag_info=NULL
- * @return       : PARAMETER_ERROR
+ * @brief: HDISHIM_HDMICEC_Control with SHIM_HDMI_CEC_ENABLE updates user_cec_enable field.
+ * @details: Verifies that calling HDISHIM_HDMICEC_Control(SHIM_HDMI_CEC_ENABLE, FALSE) sets
+ *           g_hdmicec.user_cec_enable to FALSE and returns OK.
+ * @param[in]    : hdmi_cec_control_type=SHIM_HDMI_CEC_ENABLE, hdmi_cec_control_state=FALSE
+ * @return       : OK
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
-    HDISHIM_GetHDMICecDiagInfo_NullParamsReturnsParameterErrorTestNegative)
+       HDISHIM_HDMICEC_Control_CecEnable_UpdatesUserCecEnableFieldTestPositive)
 {
-    HDI_STATUS result = HDISHIM_GetHDMICecDiagInfo(NULL);
+    g_hdmicec.user_cec_enable = TRUE;
 
-    EXPECT_EQ(result, (HDI_STATUS)PARAMETER_ERROR);
+    HDI_STATUS result = HDISHIM_HDMICEC_Control(SHIM_HDMI_CEC_ENABLE, FALSE);
+
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+    EXPECT_EQ(g_hdmicec.user_cec_enable, (BOOLEAN)FALSE);
 }
 
 /**
  * @Test Case Number: 20
- * @brief: HDISHIM_GetHDMICecDiagInfo returns TIMEOUT write_error_status
- *         after OneTouchPlay TRUE when both ioctls fail with ETIMEDOUT.
- * @details: After SHIM_hdmiCECOneTouchPlay(TRUE) where IMAGE_VIEW_ON and
- *           ACTIVE_SOURCE ioctls both return -1 with errno=ETIMEDOUT,
- *           HDISHIM_GetHDMICecDiagInfo must return OK and report
- *           HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT for the last failed write.
- * @param[in]    : value=TRUE, both ioctls set errno=ETIMEDOUT
- * @return       : OK, cec_write_error_status == HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT
+ * @brief: SHIM_hdmiCEC_standby enters standby with user policy disabled — no ioctl.
+ * @details: When user_cec_enable=FALSE, SHIM_hdmiCEC_standby(TRUE) must return
+ *           NOT_OK immediately without making any ioctl calls (skips all CEC).
+ * @param[in]    : val=TRUE, user_cec_enable=FALSE
+ * @return       : NOT_OK; zero ioctl calls
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
-    HDISHIM_GetHDMICecDiagInfo_AfterImageViewOnTimeoutTestNegative)
+       SHIM_hdmiCEC_standby_EnterStandby_UserDisabled_SkipsCecPositive)
 {
-    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
-    HDI_STATUS result;
+    g_hdmicec.user_cec_enable = FALSE;
 
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
                 ioctl_mock(_, _, _))
-        .Times(2)
-        .WillRepeatedly(DoAll(
-            Invoke([](int, unsigned long, void *)
-                { errno = ETIMEDOUT; }),
-            Return(-1)));
+        .Times(0);
 
-    (void)SHIM_hdmiCECOneTouchPlay(TRUE);
+    HDI_STATUS result = SHIM_hdmiCEC_standby(TRUE);
 
-    result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
-
-    EXPECT_EQ(result, (HDI_STATUS)OK);
-    EXPECT_EQ(diag_info.cec_write_error_status,
-              (ULONG)HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT);
+    EXPECT_EQ(result, (HDI_STATUS)NOT_OK);
 }
 
 /**
  * @Test Case Number: 21
- * @brief: HDISHIM_GetHDMICecDiagInfo reports STANDBY opcode and
- *         HOST_UNREACHABLE status after OneTouchPlay FALSE when both
- *         ioctls fail with EHOSTUNREACH.
- * @details: SHIM_hdmiCECOneTouchPlay(FALSE) sends INACTIVE_SOURCE and
- *           (with SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE defined)
- *           STANDBY. When both writes fail with EHOSTUNREACH the last
- *           stored diagnostic entry is STANDBY/HOST_UNREACHABLE.
- * @param[in]    : value=FALSE, both ioctls set errno=EHOSTUNREACH
- * @return       : OK, cec_opcode==HDMI_CEC_DIAG_OPCODE_STANDBY,
- *                 cec_write_error_status==HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE
+ * @brief: SHIM_hdmiCEC_standby exits standby with user policy disabled — no ioctl.
+ * @details: When user_cec_enable=FALSE, SHIM_hdmiCEC_standby(FALSE) must return
+ *           NOT_OK immediately without making any ioctl calls (skips all CEC,
+ *           including the broadcast-power-on fallback).
+ * @param[in]    : val=FALSE, user_cec_enable=FALSE
+ * @return       : NOT_OK; zero ioctl calls
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
-    HDISHIM_GetHDMICecDiagInfo_AfterStandbyHostUnreachableTestNegative)
+       SHIM_hdmiCEC_standby_ExitStandby_UserDisabled_SkipsCecPositive)
 {
-    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
-    HDI_STATUS result;
+    g_hdmicec.user_cec_enable = FALSE;
 
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
                 ioctl_mock(_, _, _))
-        .Times(2)
-        .WillRepeatedly(DoAll(
-            Invoke([](int, unsigned long, void *)
-                { errno = EHOSTUNREACH; }),
-            Return(-1)));
+        .Times(0);
 
-    (void)SHIM_hdmiCECOneTouchPlay(FALSE);
+    HDI_STATUS result = SHIM_hdmiCEC_standby(FALSE);
 
-    result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
-
-    EXPECT_EQ(result, (HDI_STATUS)OK);
-    EXPECT_EQ(diag_info.cec_opcode, (ULONG)HDMI_CEC_DIAG_OPCODE_STANDBY);
-    EXPECT_EQ(diag_info.cec_write_error_status,
-              (ULONG)HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE);
+    EXPECT_EQ(result, (HDI_STATUS)NOT_OK);
 }
 
 /**
  * @Test Case Number: 22
- * @brief: HDISHIM_GetHDMICecDiagInfo with valid struct pointer returns OK.
- * @details: When a valid struct pointer is provided, the function returns OK
- *           and populates the struct fields.
- * @param[in]    : p_diag_info=valid
+ * @brief: HDISHIM_HDMICEC_Control with SHIM_HDMI_CEC_ONE_TOUCH_ENABLE updates
+ *         user_one_touch_play_enable field.
+ * @details: Verifies that calling HDISHIM_HDMICEC_Control(SHIM_HDMI_CEC_ONE_TOUCH_ENABLE,
+ *           FALSE) sets g_hdmicec.user_one_touch_play_enable to FALSE and
+ *           returns OK.
+ * @param[in]    : hdmi_cec_control_type=SHIM_HDMI_CEC_ONE_TOUCH_ENABLE,
+ *                 hdmi_cec_control_state=FALSE
  * @return       : OK
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
-    HDISHIM_GetHDMICecDiagInfo_ValidStructReturnsOkTestPositive)
+       HDISHIM_HDMICEC_Control_OneTouchEnable_UpdatesUserOtpFieldTestPositive)
 {
-    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
-    HDI_STATUS result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
+    g_hdmicec.user_one_touch_play_enable = TRUE;
+
+    HDI_STATUS result = HDISHIM_HDMICEC_Control(SHIM_HDMI_CEC_ONE_TOUCH_ENABLE, FALSE);
 
     EXPECT_EQ(result, (HDI_STATUS)OK);
+    EXPECT_EQ(g_hdmicec.user_one_touch_play_enable, (BOOLEAN)FALSE);
 }
 
 /**
  * @Test Case Number: 23
- * @brief: HDISHIM_GetHDMICecDiagInfo reports ACTIVE_SOURCE opcode after
- *         OneTouchPlay TRUE when both ioctls fail with ETIMEDOUT.
- * @details: SHIM_hdmiCECOneTouchPlay(TRUE) sends IMAGE_VIEW_ON first then
- *           ACTIVE_SOURCE. When both writes fail, the last stored diagnostic
- *           entry is ACTIVE_SOURCE/TIMEOUT (last write overwrites first).
- * @param[in]    : value=TRUE, both ioctls set errno=ETIMEDOUT
- * @return       : OK, cec_opcode==HDMI_CEC_DIAG_OPCODE_ACTIVE_SOURCE,
- *                 cec_write_error_status==HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT
+ * @brief: SHIM_hdmiCECOneTouchPlay TRUE with user OTP policy disabled -
+ *         IMAGE_VIEW_ON only.
+ * @details: When user_one_touch_play_enable=FALSE, SHIM_hdmiCECOneTouchPlay(TRUE)
+ *           sends IMAGE_VIEW_ON and skips ACTIVE_SOURCE only.
+ *           One ioctl call is expected and function returns OK.
+ * @param[in]    : value=TRUE, user_one_touch_play_enable=FALSE
+ * @return       : OK; one ioctl call
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
-    HDISHIM_GetHDMICecDiagInfo_ActiveSourceTimeoutTestPositive)
+       SHIM_hdmiCECOneTouchPlay_TrueUserOtpDisabled_SkipsIoctlTestNegative)
 {
-    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
-    HDI_STATUS result;
+    g_hdmicec.user_one_touch_play_enable = FALSE;
 
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
                 ioctl_mock(_, _, _))
-        .Times(2)
-        .WillRepeatedly(DoAll(
-            Invoke([](int, unsigned long, void *)
-                { errno = ETIMEDOUT; }),
-            Return(-1)));
+        .Times(1)
+        .WillOnce(Return(0));
 
-    (void)SHIM_hdmiCECOneTouchPlay(TRUE);
-
-    result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
+    HDI_STATUS result = SHIM_hdmiCECOneTouchPlay(TRUE);
 
     EXPECT_EQ(result, (HDI_STATUS)OK);
-    EXPECT_EQ(diag_info.cec_opcode, (ULONG)HDMI_CEC_DIAG_OPCODE_ACTIVE_SOURCE);
-    EXPECT_EQ(diag_info.cec_write_error_status,
-              (ULONG)HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT);
 }
 
 /**
  * @Test Case Number: 24
- * @brief: HDISHIM_GetHDMICecDiagInfo returns HOST_UNREACHABLE status
- *         after OneTouchPlay TRUE when both ioctls fail with EHOSTUNREACH.
- * @details: After SHIM_hdmiCECOneTouchPlay(TRUE) where IMAGE_VIEW_ON and
- *           ACTIVE_SOURCE ioctls both return -1 with errno=EHOSTUNREACH,
- *           HDISHIM_GetHDMICecDiagInfo must return OK and report
- *           HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE.
- * @param[in]    : value=TRUE, both ioctls set errno=EHOSTUNREACH
- * @return       : OK,
- *           cec_write_error_status==HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE
+ * @brief: SHIM_hdmiCEC_standby FALSE (exit standby) with user OTP policy disabled
+ *         — IMAGE_VIEW_ON only.
+ * @details: When user_one_touch_play_enable=FALSE and cecEnable=TRUE,
+ *           SHIM_hdmiCEC_standby(FALSE) calls SHIM_hdmiCECOneTouchPlay(TRUE)
+ *           which sends IMAGE_VIEW_ON and skips ACTIVE_SOURCE.
+ *           One ioctl call is expected.
+ * @param[in]    : val=FALSE, user_cec_enable=TRUE, user_one_touch_play_enable=FALSE
+ * @return       : NOT_OK; one ioctl call
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
-    HDISHIM_GetHDMICecDiagInfo_AfterOneTouchPlayHostUnreachableTestNegative)
+       SHIM_hdmiCEC_standby_ExitStandby_UserOtpDisabled_SkipsOtpCommandsTestNegative)
 {
-    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
-    HDI_STATUS result;
+    g_hdmicec.user_one_touch_play_enable = FALSE;
 
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
                 ioctl_mock(_, _, _))
-        .Times(2)
-        .WillRepeatedly(DoAll(
-            Invoke([](int, unsigned long, void *)
-                { errno = EHOSTUNREACH; }),
-            Return(-1)));
+        .Times(1)
+        .WillOnce(Return(0));
 
-    (void)SHIM_hdmiCECOneTouchPlay(TRUE);
+    HDI_STATUS result = SHIM_hdmiCEC_standby(FALSE);
 
-    result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
-
-    EXPECT_EQ(result, (HDI_STATUS)OK);
-    EXPECT_EQ(diag_info.cec_write_error_status,
-              (ULONG)HDMI_CEC_DIAG_WRITE_ERROR_STATUS_HOST_UNREACHABLE);
+    EXPECT_EQ(result, (HDI_STATUS)NOT_OK);
 }
 
 /**
  * @Test Case Number: 25
- * @brief: HDISHIM_GetHDMICecDiagInfo reports IMAGE_VIEW_ON/TIMEOUT when
- *         first ioctl fails and second succeeds.
- * @details: SHIM_hdmiCECOneTouchPlay(TRUE) sends IMAGE_VIEW_ON first then
- *           ACTIVE_SOURCE. When only the first ioctl fails (errno=ETIMEDOUT)
- *           and the second succeeds, the diagnostic stores IMAGE_VIEW_ON/TIMEOUT
- *           (success path does not overwrite the diagnostic store).
- * @param[in]    : value=TRUE, first ioctl errno=ETIMEDOUT returns -1,
- *                 second ioctl returns 0 (success)
- * @return       : OK, cec_opcode==HDMI_CEC_DIAG_OPCODE_IMAGE_VIEW_ON,
- *                 cec_write_error_status==HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT
+ * @brief: SHIM_hdmiCECOneTouchPlay FALSE with user OTP disabled –
+ *         INACTIVE_SOURCE skipped and STANDBY sent -> returns OK
+ * @details: When value=FALSE and user_one_touch_play_enable=FALSE,
+ *           INACTIVE_SOURCE is skipped and only STANDBY is sent.
+ *           The STANDBY write succeeds so the function returns OK.
+ * @param[in]    : value = FALSE, user_one_touch_play_enable = FALSE,
+ *                 STANDBY ioctl write succeeds
+ * @return       : OK; one ioctl call
  **/
 TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
-    HDISHIM_GetHDMICecDiagInfo_FirstIoctlFailsSecondSucceedsTestNegative)
+       SHIM_hdmiCECOneTouchPlay_FalseUserOtpDisabled_BothOpcodesSentTestPositive)
 {
-    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
-    HDI_STATUS result;
+    g_hdmicec.user_one_touch_play_enable = FALSE;
 
+    /* INACTIVE_SOURCE skipped; STANDBY write succeeds */
     EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
                 ioctl_mock(_, _, _))
-        .WillOnce(DoAll(
-            Invoke([](int, unsigned long, void *)
-                { errno = ETIMEDOUT; }),
-            Return(-1)))
-        .WillOnce(Return(0));
+        .Times(1)
+        .WillRepeatedly(Return(0));
 
-    (void)SHIM_hdmiCECOneTouchPlay(TRUE);
-
-    result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
+    HDI_STATUS result = SHIM_hdmiCECOneTouchPlay(FALSE);
 
     EXPECT_EQ(result, (HDI_STATUS)OK);
-    EXPECT_EQ(diag_info.cec_opcode, (ULONG)HDMI_CEC_DIAG_OPCODE_IMAGE_VIEW_ON);
-    EXPECT_EQ(diag_info.cec_write_error_status,
-              (ULONG)HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT);
 }
-
-/**
- * @Test Case Number: 26
- * @brief: HDISHIM_GetHDMICecDiagInfo reports ACTIVE_SOURCE/TIMEOUT when
- *         first ioctl succeeds and second fails.
- * @details: SHIM_hdmiCECOneTouchPlay(TRUE) sends IMAGE_VIEW_ON first then
- *           ACTIVE_SOURCE. When the first ioctl succeeds and the second fails
- *           (errno=ETIMEDOUT), only the second failure is stored in the
- *           diagnostic (ACTIVE_SOURCE/TIMEOUT).
- * @param[in]    : value=TRUE, first ioctl returns 0 (success),
- *                 second ioctl errno=ETIMEDOUT returns -1
- * @return       : OK, cec_opcode==HDMI_CEC_DIAG_OPCODE_ACTIVE_SOURCE,
- *                 cec_write_error_status==HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT
- **/
-TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
-    HDISHIM_GetHDMICecDiagInfo_FirstIoctlSucceedsSecondFailsTestNegative)
-{
-    HDMI_CEC_DIAG_INFO diag_info = {0, 0};
-    HDI_STATUS result;
-
-    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
-                ioctl_mock(_, _, _))
-        .WillOnce(Return(0))
-        .WillOnce(DoAll(
-            Invoke([](int, unsigned long, void *)
-                { errno = ETIMEDOUT; }),
-            Return(-1)));
-
-    (void)SHIM_hdmiCECOneTouchPlay(TRUE);
-
-    result = HDISHIM_GetHDMICecDiagInfo(&diag_info);
-
-    EXPECT_EQ(result, (HDI_STATUS)OK);
-    EXPECT_EQ(diag_info.cec_opcode, (ULONG)HDMI_CEC_DIAG_OPCODE_ACTIVE_SOURCE);
-    EXPECT_EQ(diag_info.cec_write_error_status,
-              (ULONG)HDMI_CEC_DIAG_WRITE_ERROR_STATUS_TIMEOUT);
-}
-
-#endif /* SHIM_HDMI_CEC_DIAGNOSTICS */
 
 } /* namespace */

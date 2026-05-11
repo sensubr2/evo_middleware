@@ -440,6 +440,7 @@ public:
     MOCK_METHOD(STATUS, APIGetDownloadDiagnostic, (DLD_DIAG_TYPE diag_type, DLD_DIAGNOSTIC *dld_diagnostic), ());
     MOCK_METHOD(STATUS, APIGetFDCAInfo, (FDCA_DATA_IDENTIFIER_TYPE type, SRC_TYPE_FOR_FDCA_INFO src_type, DLD_FDCA_INFO *fdca_info), ());
     MOCK_METHOD(STATUS, APIGetFrontEndTypes, (FRONTEND_TYPE *frontend_type, UBYTE *num_of_frontend_types), ());
+    MOCK_METHOD(STATUS, APIHDMICECControl, (HDMI_CEC_CONTROL_TYPE hdmi_cec_control_type, BOOLEAN hdmi_cec_control_state), ());
     MOCK_METHOD(STATUS, APIGetLastPcrAndPts, (XCONNECTION xconnection, COMPONENT_TYPE component, APP_PTS *pts, APP_PCR *pcr), ());
     MOCK_METHOD(STATUS, APIGetLinkageDescriptorEx, (LINKAGE_DESC_REQUEST_INFO *linkage_desc_req_info, USHORT start_index, USHORT *num_linkage_desc_info,         LINKAGE_DESC_INFO *linkage_desc_info), ());
     MOCK_METHOD(STATUS, APIGetLocalNdsCurrentTime, (NDS_TIME *nds_time), ());
@@ -826,4 +827,3 @@ public:
 };
 
 #endif /* CORE_4_0_MOCK_HEADER */
-

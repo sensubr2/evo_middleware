@@ -1454,6 +1454,22 @@ STATUS APIGetAVPortEDIDStatus (AV_OUTPUT_PORT av_port, BOOLEAN *edid_status)
     return status;
 }
 
+STATUS APIHDMICECControl(HDMI_CEC_CONTROL_TYPE hdmi_cec_control_type,
+                         BOOLEAN hdmi_cec_control_state)
+{
+    STATUS status = ERROR;
+    HDTV_DBG((MW_LOG_API, "APIHDMICECControl", "type=%d state=%d",
+              hdmi_cec_control_type, hdmi_cec_control_state));
+
+    if (HDISHIM_HDMICEC_Control(hdmi_cec_control_type, hdmi_cec_control_state) == OK)
+    {
+        status = OK;
+    }
+
+    HDTV_DBG((MW_LOG_API, "APIHDMICECControl", "return status=%d", status));
+    return status;
+}
+
 #else /* ! HDTV */
 /*******************************************************************************
  *                             STUBS if HDTV not defined
@@ -1610,5 +1626,12 @@ STATUS APIGetAVPortEDIDStatus (AV_OUTPUT_PORT av_port, BOOLEAN *edid_status)
     return FEATURE_NOT_SUPPORTED;
 }
 
-#endif /* HDTV */
+STATUS APIHDMICECControl(HDMI_CEC_CONTROL_TYPE hdmi_cec_control_type,
+                         BOOLEAN hdmi_cec_control_state)
+{
+    API_SERVMON_DBG((CORE_SEVERITY_WARNING, INS_FILE_LINE, "APIHDMICECControl", "This ia a Stub: FEATURE_NOT_SUPPORTED: Called by task %03lu", CORE_GET_TASK_ID));
 
+    return FEATURE_NOT_SUPPORTED;
+}
+
+#endif /* HDTV */

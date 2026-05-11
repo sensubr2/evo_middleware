@@ -218,4 +218,3 @@ extern HDI_STATUS HDISetRTC (NDS_TIME *rtc_p);
 extern HDI_STATUS HDIGetRTC (NDS_TIME *rtc_p);
 
 #endif /* #ifndef _HDISYS_H */
-

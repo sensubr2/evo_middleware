@@ -249,6 +249,14 @@ TEST_F(AppEngineHdmicecTest,
             })))
         .Times(1)
         .WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(HDMI_CEC_ENABLE, _))
+        .Times(1)
+        .WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, _))
+        .Times(1)
+        .WillOnce(Return(OK));
 
     EXPECT_EQ(OK, ENGAPIHdmiCecEnable(TRUE));
     EXPECT_EQ(OK, ENGAPIHdmiCecIsEnabled(&cec_enabled));
@@ -257,4 +265,184 @@ TEST_F(AppEngineHdmicecTest,
     EXPECT_EQ(OK, ENGAPIHdmiCecOneTouchPlayEnable(FALSE));
     EXPECT_EQ(OK, ENGAPIHdmiCecIsOneTouchPlayEnabled(&one_touch_play_enabled));
     EXPECT_EQ(FALSE, one_touch_play_enabled);
+}
+
+/**
+ * @Test Case Number: 8
+ * @brief: Validate HDMI_CEC_Init calls APIHDMICECControl after successful NVRAM read.
+ * @details: When storage read succeeds, HDMI_CEC_Init must call
+ *           APIHDMICECControl(HDMI_CEC_ENABLE, cec_enable) with the loaded value.
+ * @param[in]    : None
+ * @return       : None
+ **/
+TEST_F(AppEngineHdmicecTest,
+    HDMI_CEC_Init_CallsAPIHDMICECControl_positive)
+{
+    STORAGE_NVRAM_HDMI_CEC_SETTINGS nvram_settings = { TRUE, FALSE };
+    HDMI_CEC_CONFIG client_config = { FALSE, TRUE, FALSE };
+
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageGetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(nvram_settings), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        CLIENT_GetHdmiCecConfig(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(client_config), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(HDMI_CEC_ENABLE, TRUE))
+        .Times(1)
+        .WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, FALSE))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    HDMI_CEC_Init();
+}
+
+/**
+ * @Test Case Number: 9
+ * @brief: Validate HDMI_CEC_Init skips APIHDMICECControl when storage read fails.
+ * @details: When ENGAPIStorageGetHDMICECSettings returns ERROR, HDMI_CEC_Init
+ *           must not call APIHDMICECControl.
+ * @param[in]    : None
+ * @return       : None
+ **/
+TEST_F(AppEngineHdmicecTest,
+    HDMI_CEC_Init_APIHDMICECControl_StorageFailSkipsAPI_negative)
+{
+    HDMI_CEC_CONFIG client_config = { FALSE, TRUE, FALSE };
+
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageGetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        CLIENT_GetHdmiCecConfig(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(client_config), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(_, _))
+        .Times(0);
+
+    HDMI_CEC_Init();
+}
+
+/**
+ * @Test Case Number: 10
+ * @brief: Validate ENGAPIHdmiCecEnable calls APIHDMICECControl after successful NVRAM set.
+ * @details: When both NVRAM get and set succeed, ENGAPIHdmiCecEnable must call
+ *           APIHDMICECControl(HDMI_CEC_ENABLE, cec_enable) with the new value.
+ * @param[in]    : cec_enable=FALSE
+ * @return       : OK
+ **/
+TEST_F(AppEngineHdmicecTest,
+    ENGAPIHdmiCecEnable_CallsAPIHDMICECControl_positive)
+{
+    STORAGE_NVRAM_HDMI_CEC_SETTINGS nvram_settings = { TRUE, FALSE };
+
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageGetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(nvram_settings), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageSetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(HDMI_CEC_ENABLE, FALSE))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_EQ(OK, ENGAPIHdmiCecEnable(FALSE));
+}
+
+/**
+ * @Test Case Number: 11
+ * @brief: Validate ENGAPIHdmiCecEnable skips APIHDMICECControl when NVRAM set fails.
+ * @details: When ENGAPIStorageSetHDMICECSettings returns ERROR, ENGAPIHdmiCecEnable
+ *           must not call APIHDMICECControl.
+ * @param[in]    : cec_enable=TRUE
+ * @return       : ERROR
+ **/
+TEST_F(AppEngineHdmicecTest,
+    ENGAPIHdmiCecEnable_APIHDMICECControl_NvramSetFail_SkipsAPI_negative)
+{
+    STORAGE_NVRAM_HDMI_CEC_SETTINGS nvram_settings = { FALSE, FALSE };
+
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageGetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(nvram_settings), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageSetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(_, _))
+        .Times(0);
+
+    EXPECT_EQ(ERROR, ENGAPIHdmiCecEnable(TRUE));
+}
+
+/**
+ * @Test Case Number: 12
+ * @brief: Validate ENGAPIHdmiCecOneTouchPlayEnable calls APIHDMICECControl after
+ *         successful NVRAM set.
+ * @details: When both NVRAM get and set succeed,
+ *           ENGAPIHdmiCecOneTouchPlayEnable must call
+ *           APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, one_touch_play_enable)
+ *           with the new value.
+ * @param[in]    : one_touch_play_enable=TRUE
+ * @return       : OK
+ **/
+TEST_F(AppEngineHdmicecTest,
+    ENGAPIHdmiCecOneTouchPlayEnable_CallsAPIHDMICECControl_positive)
+{
+    STORAGE_NVRAM_HDMI_CEC_SETTINGS nvram_settings = { FALSE, FALSE };
+
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageGetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(nvram_settings), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageSetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, TRUE))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_EQ(OK, ENGAPIHdmiCecOneTouchPlayEnable(TRUE));
+}
+
+/**
+ * @Test Case Number: 13
+ * @brief: Validate ENGAPIHdmiCecOneTouchPlayEnable skips APIHDMICECControl when
+ *         NVRAM set fails.
+ * @details: When ENGAPIStorageSetHDMICECSettings returns ERROR,
+ *           ENGAPIHdmiCecOneTouchPlayEnable must not call APIHDMICECControl.
+ * @param[in]    : one_touch_play_enable=TRUE
+ * @return       : ERROR
+ **/
+TEST_F(AppEngineHdmicecTest,
+    ENGAPIHdmiCecOneTouchPlayEnable_APIHDMICECControl_NvramSetFail_SkipsAPI_negative)
+{
+    STORAGE_NVRAM_HDMI_CEC_SETTINGS nvram_settings = { FALSE, FALSE };
+
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageGetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(nvram_settings), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageSetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(_, _))
+        .Times(0);
+
+    EXPECT_EQ(ERROR, ENGAPIHdmiCecOneTouchPlayEnable(TRUE));
 }
