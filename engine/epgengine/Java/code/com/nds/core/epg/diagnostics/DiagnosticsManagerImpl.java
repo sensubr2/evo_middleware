@@ -76,7 +76,9 @@ import com.nds.epg.diagnostics.ServerDiagnostics;
 //[FEATURE_CHANNEL_SEGMENTATION_START]//
 import com.nds.epg.diagnostics.ChannelSegmentationDiagnosticsInfo;
 //[FEATURE_CHANNEL_SEGMENTATION_END]//
-
+//[FEATURE_HDMI_CEC_SUPPORT_START]//
+import com.nds.epg.diagnostics.HDMICecDiagnosticsInfo;
+//[FEATURE_HDMI_CEC_SUPPORT_END]//
 
 /**
  * The implementation of <code>DiagnosticsManager</code> abstract class.
@@ -645,6 +647,13 @@ public final class DiagnosticsManagerImpl extends DiagnosticsManager {
 		return new ChannelSegmentationDiagnosticsInfoImpl();
 	}
 //[FEATURE_CHANNEL_SEGMENTATION_END]//
+
+//[FEATURE_HDMI_CEC_SUPPORT_START]//
+	public HDMICecDiagnosticsInfo getHDMICECDiagnosticsInfo()
+			throws DiagnosticsException {
+		return new HDMICecDiagnosticsInfoImpl();
+	} 
+//[FEATURE_HDMI_CEC_SUPPORT_END]//
 
 	/* Native Functions */
 	/**

@@ -32,6 +32,9 @@ import com.nds.epg.moca.diagnostics.MoCADiagnostics;
 //[FEATURE_CHANNEL_SEGMENTATION_START]//
 import com.nds.epg.diagnostics.ChannelSegmentationDiagnosticsInfo;
 //[FEATURE_CHANNEL_SEGMENTATION_END]//
+//[FEATURE_HDMI_CEC_SUPPORT_START]//
+import com.nds.epg.diagnostics.HDMICecDiagnosticsInfo;
+//[FEATURE_HDMI_CEC_SUPPORT_END]//
 
 /**
  * The <code>DiagnosticsManager</code> abstract class represents the mechanism
@@ -610,5 +613,17 @@ public abstract class DiagnosticsManager {
 			throws DiagnosticsException;
 //[FEATURE_CHANNEL_SEGMENTATION_END]//
 
+//[FEATURE_HDMI_CEC_SUPPORT_START]//
+	/**
+	 * Gets the HDMI CEC Diagnostics information.
+	 * {@link com.nds.epg.diagnostics.HDMICecDiagnosticsInfo}
+	 *
+	 * @return HDMICecDiagnosticsInfo object
+	 * @throws DiagnosticsException When not able to retrieve HDMI CEC
+	 *                              diagnostics information.
+	 */
+	public abstract HDMICecDiagnosticsInfo getHDMICECDiagnosticsInfo()
+			throws DiagnosticsException;
+//[FEATURE_HDMI_CEC_SUPPORT_END]//
 }
 
