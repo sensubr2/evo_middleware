@@ -94,10 +94,11 @@ extern "C" {
 #endif
 
 #include "EvoMockBase.h"
+#include "ciscosafecMock.h"
 
 using namespace ::testing;
 
-class qt_glueEvoPlatformMock : public EvoModuleMock {
+class qt_glueEvoPlatformMock : public virtual EvoModuleMock, public ciscosafecMock {
 public:
     virtual ~qt_glueEvoPlatformMock() {}
 
@@ -133,11 +134,7 @@ public:
     MOCK_METHOD(STATUS, ENGAPISystemRegisterVwsEventStatus, (BOOLEAN vws_event_status), ());
     MOCK_METHOD(STATUS, ENGAPISystemSetSTBHouseholdId, (const char* household_id), ());
     MOCK_METHOD(void, ENGAPISystemSetWaitingRoomIsDisplayedToUser, (BOOLEAN is_displayed_to_user), ());
-    MOCK_METHOD(size_t, strnlen_s, (const char *str, size_t maxlen), ());
-    MOCK_METHOD(errno_t, strncmp_s, (const char *str1, size_t len1, const char *str2, size_t len2, int *result), ());
     MOCK_METHOD(STATUS, ENGAPISystemUIAnimCreate, (), ());
-    MOCK_METHOD(errno_t, memset_s, (void *dest, size_t destMax, int value, size_t count), ());
-    MOCK_METHOD(errno_t, memcpy_s, (void *dest, size_t destMax, const void *src, size_t count), ());
     MOCK_METHOD(STATUS, ENGAPISystemGetCommercialIconInfo, (SYSTEM_COMMERCIAL_ICON_INFO *commercial_icon_info), ());
     MOCK_METHOD(STATUS, ENGAPIVideoguardReadCARegionBlockEx, (UBYTE region_id, UBYTE *data, UBYTE region_size), ());
     MOCK_METHOD(void, ENGAPIDvbSimClearBroadcasterNetworkTuneTimer, (), ());

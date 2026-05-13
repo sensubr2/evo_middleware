@@ -31,6 +31,7 @@
 #include <gmock/gmock.h>
 #include <iostream>
 #include "EvoMockBase.h"
+#include "ciscosafecMock.h"
 
 /* To add the Header included in the original storage_api.c file
     which are C headers
@@ -123,7 +124,7 @@ typedef int OPMODE_SUPPORT;
 
 using namespace ::testing;
 
-class storage_apiNvramMock : public EvoModuleMock
+class storage_apiNvramMock : public virtual EvoModuleMock, public ciscosafecMock
 {
 public:
     virtual ~storage_apiNvramMock(){}
@@ -183,17 +184,6 @@ public:
     
     MOCK_METHOD(BOOLEAN, NVRAM_IsFirstTimeBoot, (), ());
     MOCK_METHOD(void, NVRAM_CompleteNvramBootupProcess, (), ());
-
-    /* SafeC Mock APIs */
-#ifdef SAFEC_LIB_SUPPORT
-    MOCK_METHOD(errno_t, memcpy_s, (void *dest, rsize_t destsz, const void *src, rsize_t count), ());
-    MOCK_METHOD(errno_t, strcpy_s, (char *dest, rsize_t dmax, const char *src), ());
-    MOCK_METHOD(errno_t, memcmp_s, (const void *dest, rsize_t destsz, const void *src, rsize_t count, int *diff), ());
-    MOCK_METHOD(errno_t, memset_s, (void *s, rsize_t smax, int c, rsize_t n), ());
-    MOCK_METHOD(size_t, strnlen_s, (const char *str, size_t maxlen), ());
-    MOCK_METHOD(errno_t, strstr_s, (char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **substring), ());
-    MOCK_METHOD(errno_t, strncpy_s, (char *dest, rsize_t destsz, const char *src, rsize_t count), ());
-#endif /* SAFEC_LIB_SUPPORT */
 };
 
 #endif /* STORAGE_API_MOCK_HEADER */

@@ -105,7 +105,7 @@ set(QT_LIBS_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../../qt_x86-64_libs/lib)
         ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/LoggingServiceMockMoc.cpp
 
         # SafeC library mocks
-        ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecMock.cpp
 
         # generated mock classes for QtDBus with Q_OBJECT
         ${MOCK_FILE_OFFSET}/qt_plugins/qt_notifications/QDBusConnection.cpp

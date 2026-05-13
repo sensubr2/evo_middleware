@@ -14,13 +14,13 @@
 
 /**
  * ============================
- * ciscosafecCommonMock.h
+ * ciscosafecMock.h
  * ============================
  *
  * @Author - GitHub Copilot
  * @Created date - 08-01-2026
  *
- * @brief This file contains the Mock Class header file for GTest L2 Test cases
+ * @brief This file contains the Mock Class header file for GTest L1/unit test cases
     for ciscosafec SafeC library interfaces. It uses Unique class object to handle C to CPP call transition.
  */
 
@@ -43,10 +43,10 @@ extern "C" {
 
 using namespace ::testing;
 
-class ciscosafecCommonMock : public EvoModuleMock
+class ciscosafecMock : public virtual EvoModuleMock
 {
 public:
-    virtual ~ciscosafecCommonMock(){}
+    virtual ~ciscosafecMock(){}
 
     /* Mock API for SafeC library functions */
     MOCK_METHOD(int, memset_s, (void *dest, size_t dmax, int c, size_t n), ());

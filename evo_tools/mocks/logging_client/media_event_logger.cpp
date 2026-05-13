@@ -55,58 +55,11 @@ void NotifyLoggingEvent(const char* category,
 }
 
 /* SafeC library function implementations */
-size_t strnlen_s(const char* str, size_t strsz)
-{
-    return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
-        .strnlen_s(str, strsz);
-}
-
-errno_t strncpy_s(char* dest, rsize_t dmax, 
-                              const char* src, rsize_t n)
-{
-    return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
-        .strncpy_s(dest, dmax, src, n);
-}
-
-errno_t strncmp_s(const char* s1, rsize_t s1max,
-                              const char* s2, rsize_t s2max, int* indicator)
-{
-    return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
-        .strncmp_s(s1, s1max, s2, s2max, indicator);
-}
-
 errno_t strncasecmp_s(const char* s1, rsize_t s1max,
                                   const char* s2, rsize_t s2max, int* indicator)
 {
     return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
         .strncasecmp_s(s1, s1max, s2, s2max, indicator);
-}
-
-errno_t memset_s(void* s, rsize_t smax, int c, rsize_t n)
-{
-    return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
-        .memset_s(s, smax, c, n);
-}
-
-errno_t strstr_s(char* s1, rsize_t s1max,
-                             const char* s2, rsize_t s2max, char** substring)
-{
-    return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
-        .strstr_s(s1, s1max, s2, s2max, substring);
-}
-
-errno_t memcmp_s(const void* s1, rsize_t s1max,
-                             const void* s2, rsize_t n, int* indicator)
-{
-    return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
-        .memcmp_s(s1, s1max, s2, n, indicator);
-}
-
-errno_t memcpy_s(void* dest, rsize_t dmax,
-                             const void* src, rsize_t n)
-{
-    return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
-        .memcpy_s(dest, dmax, src, n);
 }
 
 errno_t strncat_s(char* dest, rsize_t dmax, const char* src, rsize_t n)

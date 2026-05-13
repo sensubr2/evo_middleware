@@ -279,28 +279,6 @@ extern "C"
             RNC_ASN1_PLUGIN_Encode_Free(rnc_asn1_enc_plugin));
     }
 
-    errno_t strcpy_s(char *dest, rsize_t destsz, const char *src)
-    {
-        return (GetInstance<MH_Notification_Serv_appengtmsMock>().strcpy_s(dest, destsz, src));
-    }
-
-    errno_t strncpy_s(char *dest, rsize_t destsz, const char *src, rsize_t count)
-    {
-        return (GetInstance<MH_Notification_Serv_appengtmsMock>().
-                    strncpy_s(dest, destsz, src, count));
-    }
-
-    errno_t memset_s(void *dest, rsize_t destsz, int c, rsize_t count)
-    {
-        return (GetInstance<MH_Notification_Serv_appengtmsMock>().
-                    memset_s(dest, destsz, c, count));
-    }
-
-    size_t strnlen_s(const char *s, size_t maxsize)
-    {
-        return (GetInstance<MH_Notification_Serv_appengtmsMock>().strnlen_s(s, maxsize));
-    }
-
     STATUS ENGForceTune_GetForceTuneLocator(LOCATOR *service_loc)
     {
         return (GetInstance<MH_Notification_Serv_appengtmsMock>().
@@ -438,12 +416,6 @@ extern "C"
         return (GetInstance<MH_Notification_Serv_appengtmsMock>().
             RNC_XMPP_ADPT_PublishnodeWithASNEncoding(node_name, ns_name, ns_url,
                 item_id, payload, functionID));
-    }
-
-    errno_t memcpy_s(void *dest, rsize_t dmax, const void *src, rsize_t n)
-    {
-        return (GetInstance<MH_Notification_Serv_appengtmsMock>().
-            memcpy_s(dest, dmax, src, n));
     }
 
     void TIMEUTIL_GetUtcNdsCurrentTime(NDS_TIME *nds_time)

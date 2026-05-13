@@ -32,6 +32,7 @@
 #include <gmock/gmock.h>
 #include <iostream>
 #include "EvoMockBase.h"
+#include "ciscosafecMock.h"
 
 /* To add the Header included in the original dvbsimclient.c file
     which are C headers
@@ -39,10 +40,6 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-/* Define types needed for SafeC mocks */
-typedef int errno_t;
-typedef size_t rsize_t;
 
 #define EOK 0
 #define ESZEROL 1
@@ -87,7 +84,7 @@ typedef size_t rsize_t;
 * This class contains mock functions for external dependencies
 * used by dvbsimclient.c
 */
-class AppEngine_dvbsimclientMock : public virtual EvoModuleMock
+class AppEngine_dvbsimclientMock : public virtual EvoModuleMock, public ciscosafecMock
 {
 public:
     virtual ~AppEngine_dvbsimclientMock() {}
@@ -109,15 +106,6 @@ public:
     MOCK_METHOD(SYSTEM_STATUS, IPCUtil_SerializeUint8, (IPCUtil_Message *msg, uint8_t value));
     MOCK_METHOD(SYSTEM_STATUS, IPCUtil_SerializeData, (IPCUtil_Message *msg, uint8_t *data, uint16_t len));
     MOCK_METHOD(const uint8_t *, IPCUtil_DeSerializeData, (const uint8_t *buf, uint8_t *data, uint16_t len));
-
-    /* SafeC stub functions */
-    MOCK_METHOD(errno_t, strstr_s, (const char *dest, rsize_t dmax, const char *src, rsize_t slen, char **substring));
-    MOCK_METHOD(errno_t, memcpy_s, (void *dest, rsize_t destsz, const void *src, rsize_t count));
-    MOCK_METHOD(rsize_t, strnlen_s, (const char *s, rsize_t maxsize));
-    MOCK_METHOD(errno_t, strcpy_s, (char *dest, rsize_t dmax, const char *src));
-    MOCK_METHOD(errno_t, strncpy_s, (char *dest, rsize_t dmax, const char *src, rsize_t slen));
-    MOCK_METHOD(errno_t, memset_s, (void *dest, rsize_t destsz, int ch, rsize_t count));
-    MOCK_METHOD(errno_t, memcmp_s, (const void *dest, rsize_t dmax, const void *src, rsize_t slen, int *diff));
 };
 
 #endif /* APPENGINERPC_MOCK_HEADER */

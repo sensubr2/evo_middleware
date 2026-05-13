@@ -140,34 +140,3 @@ ENGINE_SYSTEM_STATE SYSTEM_GetEngineState(void)
     return (GetInstance<AppEngine_periodicRebootMock>().SYSTEM_GetEngineState());
 }
 #endif
-
-#ifdef SAFEC_LIB_SUPPORT
-errno_t memcpy_s(void *dest, rsize_t destsz, const void *src, rsize_t count)
-{
-    return (GetInstance<AppEngine_periodicRebootMock>().memcpy_s(dest, destsz, src, count));
-}
-errno_t strcpy_s(char *dest, rsize_t dmax, const char *src)
-{
-    return (GetInstance<AppEngine_periodicRebootMock>().strcpy_s(dest, dmax, src));
-}
-errno_t memcmp_s(const void *dest, rsize_t destsz, const void *src, rsize_t count, int *diff)
-{
-    return (GetInstance<AppEngine_periodicRebootMock>().memcmp_s(dest, destsz, src, count, diff));
-}
-errno_t memset_s (void *s, rsize_t smax, int c, rsize_t n)
-{
-	return GetInstance<AppEngine_periodicRebootMock>().memset_s(s,smax,c,n);
-}
-errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **substring)
-{
-    return (GetInstance<AppEngine_periodicRebootMock>().strstr_s(s1, s1max, s2, s2max, substring));
-}
-size_t strnlen_s(const char *str, size_t maxlen)
-{
-    return (GetInstance<AppEngine_periodicRebootMock>().strnlen_s(str, maxlen));
-}
-errno_t strncpy_s(char *dest, rsize_t destsz, const char *src, rsize_t count)
-{
-    return (GetInstance<AppEngine_periodicRebootMock>().strncpy_s(dest, destsz, src, count));
-}
-#endif /* SAFEC_LIB_SUPPORT */

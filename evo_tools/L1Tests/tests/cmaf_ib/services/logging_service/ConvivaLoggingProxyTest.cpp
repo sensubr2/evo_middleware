@@ -40,21 +40,21 @@
 
 /* Mock headers */
 #include "ConvivaCCLMock.h"
-#include "ciscosafecCommonMock.h"
+#include "ciscosafecMock.h"
 
 using namespace ::testing;
 
 /*
- * Combined mock that aggregates ConvivaCCLMock and ciscosafecCommonMock
+ * Combined mock that aggregates ConvivaCCLMock and ciscosafecMock
  * into a single type stored in _evo_moduleMocks.
- * dynamic_cast<ConvivaCCLMock*>() and dynamic_cast<ciscosafecCommonMock*>()
+ * dynamic_cast<ConvivaCCLMock*>() and dynamic_cast<ciscosafecMock*>()
  * both succeed at runtime because ConvivaLoggingProxyMocks inherits from both.
  * ConvivaCCLMock is listed first so its subobject shares the base address,
  * ensuring address equality for GMock's internal registry lookups.
  */
 class ConvivaLoggingProxyMocks
     : public ConvivaCCLMock
-    , public ciscosafecCommonMock
+    , public ciscosafecMock
 {
 public:
     virtual ~ConvivaLoggingProxyMocks() {}
@@ -120,7 +120,7 @@ public:
     {
         /* Create a fresh combined mock for each test and store it in
          * _evo_moduleMocks so GetInstance<ConvivaCCLMock>() and
-         * GetInstance<ciscosafecCommonMock>() both resolve correctly.  */
+         * GetInstance<ciscosafecMock>() both resolve correctly.  */
         m_pMocks = new ConvivaLoggingProxyMocks();
         _evo_moduleMocks.reset(m_pMocks);
 

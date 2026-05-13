@@ -32,12 +32,12 @@
 #include <cstring>
 
 /*
- * All NVRAM_* functions are provided by storage_utilCommonMock.cpp.
- * NvReset_*, NvRecover_*, STORAGECONFIG_*, FFSINF_* stubs are in
- * mocks/storage_util/storage_api_deps_stubs.c.
-
- * safec stubs are provided by ciscosafecCommonMock.cpp via
- * StorageUtilNvramMock (which inherits from ciscosafecCommonMock).
+ * All NVRAM_* functions are provided by storage_apiMock.cpp.
+ * NvReset_*, NvRecover_*, STORAGECONFIG_*, and FFSINF* function stubs
+ * (for example, FFSINFDelete) are in mocks/storage_util/nvram_extra_stubs.c.
+ *
+ * SafeC symbols are resolved by mocks/ciscosafec/ciscosafecMock.cpp via the
+ * ciscosafecMock base class inherited by storage_apiNvramMock.
  */
 
 /* StorageApiTest implementation */

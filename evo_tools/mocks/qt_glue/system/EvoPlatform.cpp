@@ -150,26 +150,9 @@ void ENGAPISystemSetWaitingRoomIsDisplayedToUser(BOOLEAN is_displayed_to_user)
 {
     (GetInstance<qt_glueEvoPlatformMock>().ENGAPISystemSetWaitingRoomIsDisplayedToUser(is_displayed_to_user));
 }
-size_t strnlen_s(const char *str, size_t maxlen)
-{
-    return GetInstance<qt_glueEvoPlatformMock>().strnlen_s(str, maxlen);
-}
-errno_t strncmp_s(const char *str1, size_t len1, const char *str2, size_t len2, int *result)
-{
-    return GetInstance<qt_glueEvoPlatformMock>().strncmp_s(str1, len1, str2, len2, result);
-}
 STATUS ENGAPISystemUIAnimCreate()
 {
     return GetInstance<qt_glueEvoPlatformMock>().ENGAPISystemUIAnimCreate();
-}
-errno_t memset_s(void *dest, size_t destMax, int value, size_t count)
-{
-    return GetInstance<qt_glueEvoPlatformMock>().memset_s(dest, destMax, value, count);
-}
-
-errno_t memcpy_s(void *dest, size_t destMax, const void *src, size_t count)
-{
-    return GetInstance<qt_glueEvoPlatformMock>().memcpy_s(dest, destMax, src, count);
 }
 STATUS ENGAPISystemGetCommercialIconInfo(SYSTEM_COMMERCIAL_ICON_INFO *commercial_icon_info)
 {

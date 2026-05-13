@@ -144,11 +144,12 @@ size_t Mock_http_write_CB(char *buffer, size_t size, size_t nmemb, void *user_da
 
 
 #include "EvoMockBase.h"
+#include "ciscosafecMock.h"
 
 
 using namespace ::testing;
 
-class Core_4_0_VoiceController_VcVskMock : public EvoModuleMock
+class Core_4_0_VoiceController_VcVskMock : public virtual EvoModuleMock, public ciscosafecMock
 {
     public:
     ~Core_4_0_VoiceController_VcVskMock(){}
@@ -183,11 +184,6 @@ class Core_4_0_VoiceController_VcVskMock : public EvoModuleMock
     MOCK_METHOD(STATUS ,HTTPCLIENT_API_Initialise,(),());
     MOCK_METHOD(STATUS ,HTTPCLIENT_API_SendAsyncRequest,(UBYTE *url,HTTP_API_ASYNC_NotificationCB_t httpAsyncCB,void *write_cb,void *header_cb,
                     HTTP_REQUEST_METHOD requestMethod,ULONG user_data,HTTP_OPTION_VALUES *req_header_options,const USHORT req_header_options_len,HTTP_API_Handle_t **session_handle),());
-    MOCK_METHOD(errno_t,memset_s, (void *s, rsize_t smax, int c, rsize_t n),());
-    MOCK_METHOD(size_t,strnlen_s, (const char *s, size_t maxsize),());
-    MOCK_METHOD(errno_t,strncpy_s, (char *  __restrict__ dest, rsize_t dmax,const char *  __restrict__ src, rsize_t n),());
-    MOCK_METHOD(errno_t ,strcmp_s ,(const char *s1, rsize_t s1max,const char *s2, int *indicator),());
-    MOCK_METHOD(errno_t, memcpy_s ,(void *dest, rsize_t dmax, const void *src, rsize_t n),());
     MOCK_METHOD(void ,VC_DismissAlertIfActive,(),());
 #ifdef ENABLE_VSK_EVENT_TO_KEY_MAP
     MOCK_METHOD(STATUS,ENGAPISystemGetSTBOpertingMode,(OPERATING_MODES *stbMode),());

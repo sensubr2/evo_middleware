@@ -157,7 +157,7 @@ This section summarizes the test cases implemented in the cmaf_ib component.
      - This test suite validates IVPALoggingProxy crash event processing functionality through indirect testing via upload flow. Tests cover crash event processing with STANDBY state filtering, STB process validation (VERIFIER, MW, NSCLIENT vs CMAF_APP), latest crash temporal selection, multiple crash scenarios with different device states, and crashEvent() signal emission verification using QSignalSpy. Validates crash log file I/O, crashInfo structure parsing, and Qt signal/slot integration for analytics reporting.
    * - ConvivaLoggingProxyTest.cpp
      - 10
-     - This test suite validates ConvivaLoggingProxy::handleCrashEvent() covering all code paths: card-id presence/absence (user_id forwarded or NULL), app-version valid/null/empty (cat_set_application_info called or skipped), cat_set_application_info failure tolerance, memset_s failure tolerance, crash-event QTimer creation on first call, stop-and-restart when timer is already active, plain restart when timer exists but is inactive, and snprintf boundary conditions for app_version field (exact-max-length and overflow-truncation). Uses a combined ConvivaLoggingProxyMocks class to serve both ConvivaCCLMock and ciscosafecCommonMock via a single _evo_moduleMocks entry.
+     - This test suite validates ConvivaLoggingProxy::handleCrashEvent() covering all code paths: card-id presence/absence (user_id forwarded or NULL), app-version valid/null/empty (cat_set_application_info called or skipped), cat_set_application_info failure tolerance, memset_s failure tolerance, crash-event QTimer creation on first call, stop-and-restart when timer is already active, plain restart when timer exists but is inactive, and snprintf boundary conditions for app_version field (exact-max-length and overflow-truncation). Uses a combined ConvivaLoggingProxyMocks class to serve both ConvivaCCLMock and ciscosafecMock via a single _evo_moduleMocks entry.
 
 **Total cmaf_ib Component Test Cases: 27**
 
@@ -456,7 +456,7 @@ This section summarizes the test cases implemented in the storage_util component
      - Test Cases File Summary
    * - storage_apiTest.cpp
      - 6
-     - This test suite validates STORAGE_API_GetPAITTransponderListVersionInfo and STORAGE_API_PutPAITTransponderListVersionInfo, covering NULL-parameter negative tests, PAIT version write/read positive tests, and application version write/read positive tests. Real NVRAM storage (nvram_tlv, nvreset) is exercised with a 16 KB in-memory NVRAM chunk; external dependencies (Core API, CLIENT, SafeC, OS, HDI, CASM, AppEngineClient) are provided by a multi-mock fixture.
+     - This test suite validates STORAGE_API_GetPAITTransponderListVersionInfo and STORAGE_API_PutPAITTransponderListVersionInfo, covering NULL-parameter negative tests, PAIT version write/read positive tests, and application version write/read positive tests. All NVRAM_* functions are provided by storage_apiNvramMock (via storage_apiMock.cpp); NvReset_*, NvRecover_*, STORAGECONFIG_*, and FFSINF* function stubs (for example, FFSINFDelete) are in mocks/storage_util/nvram_extra_stubs.c. SafeC symbols are resolved by mocks/ciscosafec/ciscosafecMock.cpp via the ciscosafecMock base class inherited by storage_apiNvramMock.
 
 **Total storage_util Component Test Cases: 6**
 

@@ -36,7 +36,7 @@
 
 // Include mock headers
 #include "ConvivaCCLMock.h"
-#include "ciscosafecCommonMock.h"
+#include "ciscosafecMock.h"
 
 extern "C" {
 #include "ccl.h"
@@ -90,7 +90,7 @@ public:
         
         /* Create mock instances */
         s_pCCLMock = new ConvivaCCLMock();
-        s_pSafecMock = new ciscosafecCommonMock();
+        s_pSafecMock = new ciscosafecMock();
         
         /* Set up default behaviors for CCL mocks */
         ON_CALL(*s_pCCLMock, ccl_settings_create(_))
@@ -179,7 +179,7 @@ protected:
     /* Shared objects for all tests in this suite */
     static ConvivaPlatform* s_pSharedPlatform;
     static ConvivaCCLMock* s_pCCLMock;
-    static ciscosafecCommonMock* s_pSafecMock;
+    static ciscosafecMock* s_pSafecMock;
     static QCoreApplication* s_pQApp;
     
     /* Mock session pointers for testing */
@@ -190,7 +190,7 @@ protected:
 /* Static member definitions for shared test objects */
 ConvivaPlatform* ConvivaPlatformIntegrationTest::s_pSharedPlatform = nullptr;
 ConvivaCCLMock* ConvivaPlatformIntegrationTest::s_pCCLMock = nullptr;
-ciscosafecCommonMock* ConvivaPlatformIntegrationTest::s_pSafecMock = nullptr;
+ciscosafecMock* ConvivaPlatformIntegrationTest::s_pSafecMock = nullptr;
 QCoreApplication* ConvivaPlatformIntegrationTest::s_pQApp = nullptr;
 
 /**************************************************************************************************

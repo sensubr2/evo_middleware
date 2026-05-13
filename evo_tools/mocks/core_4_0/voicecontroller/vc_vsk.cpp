@@ -178,29 +178,6 @@ extern "C"
         return (GetInstance<Core_4_0_VoiceController_VcVskMock>().HTTP_API_GetInfoWrapper(handle,info,extracted_arg));
     }
 
-    size_t strnlen_s (const char *s, size_t maxsize)
-    {
-        return GetInstance<Core_4_0_VoiceController_VcVskMock>().strnlen_s(s,maxsize);
-    }
-    errno_t memset_s (void *s, rsize_t smax, int c, rsize_t n)
-    {
-        return GetInstance<Core_4_0_VoiceController_VcVskMock>().memset_s(s,smax,c,n);
-    }
-    errno_t strncpy_s (char * dest, rsize_t dmax,
-               const char *src, rsize_t n)
-    {
-        return GetInstance<Core_4_0_VoiceController_VcVskMock>().strncpy_s(dest,dmax,src,n);
-    }
-    errno_t memcpy_s (void *dest, rsize_t dmax,
-              const void *src, rsize_t n)
-    {
-        return GetInstance<Core_4_0_VoiceController_VcVskMock>().memcpy_s(dest,dmax,src,n);
-    }
-    errno_t strcmp_s (const char *s1, rsize_t s1max,
-              const char *s2, int *indicator)
-    {
-        return GetInstance<Core_4_0_VoiceController_VcVskMock>().strcmp_s(s1,s1max,s2,indicator);
-    }
     void VC_DismissAlertIfActive()
     {
         GetInstance<Core_4_0_VoiceController_VcVskMock>().VC_DismissAlertIfActive();

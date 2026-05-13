@@ -113,6 +113,7 @@ size_t strnlen_s(const char* str, size_t strsz);
 
 /* EvoMockBase framework for C to C++ transitions */
 #include "EvoMockBase.h"
+#include "ciscosafecMock.h"
 
 using namespace ::testing;
 
@@ -125,9 +126,9 @@ using namespace ::testing;
  * @brief Google Mock class for media event logger module dependencies
  *
  * This mock class provides controlled behavior for external API dependencies
- * required by media_event_logger.c functions. Inherits from EvoModuleMock 
- * to support the C to C++ transition pattern used throughout the Evo 
- * middleware framework.
+ * required by media_event_logger.c functions. Inherits from EvoModuleMock to
+ * support the C to C++ transition pattern used throughout the Evo middleware
+ * framework.
  *
  * @details The mock provides expectations for:
  *          - Logging event notifications to Conviva
@@ -137,7 +138,7 @@ using namespace ::testing;
  *          in test setup to establish mock expectations before calling 
  *          functions under test.
  */
-class Cmaf_logging_client_media_event_loggerMock : public EvoModuleMock
+class Cmaf_logging_client_media_event_loggerMock : public virtual EvoModuleMock, public ciscosafecMock
 {
 public:
     virtual ~Cmaf_logging_client_media_event_loggerMock(){}
@@ -150,14 +151,7 @@ public:
     MOCK_METHOD(void, NotifyLoggingEvent, (const char*, const char*, LogLevel, const char*), ());
     
     /* SafeC library function mocks (standard C lib implementations) */
-    MOCK_METHOD(size_t, strnlen_s, (const char*, size_t), ());
-    MOCK_METHOD(errno_t, strncpy_s, (char*, rsize_t, const char*, rsize_t), ());
-    MOCK_METHOD(errno_t, strncmp_s, (const char*, rsize_t, const char*, rsize_t, int*), ());
     MOCK_METHOD(errno_t, strncasecmp_s, (const char*, rsize_t, const char*, rsize_t, int*), ());
-    MOCK_METHOD(errno_t, memset_s, (void*, rsize_t, int, rsize_t), ());
-    MOCK_METHOD(errno_t, strstr_s, (char*, rsize_t, const char*, rsize_t, char**), ());
-    MOCK_METHOD(errno_t, memcmp_s, (const void*, rsize_t, const void*, rsize_t, int*), ());
-    MOCK_METHOD(errno_t, memcpy_s, (void*, rsize_t, const void*, rsize_t), ());
     MOCK_METHOD(errno_t, strncat_s, (char*, rsize_t, const char*, rsize_t), ());
     
     /* External API function mocks - corrected signatures based on actual middleware headers */

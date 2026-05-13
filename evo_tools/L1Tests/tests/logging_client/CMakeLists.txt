@@ -75,6 +75,7 @@ cmake_minimum_required(VERSION 3.8)
         BEFORE SYSTEM
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${MOCK_FILE_OFFSET}/logging_client/
+        ${MOCK_FILE_OFFSET}/ciscosafec/
         ${MOCK_FILE_OFFSET}
         ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/system/cmcf_evolution/inc/
@@ -121,7 +122,8 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/logging_client/media_event_logger.c)
 
     set(MOCK_FILES
-        ${MOCK_FILE_OFFSET}/logging_client/media_event_logger.cpp)
+        ${MOCK_FILE_OFFSET}/logging_client/media_event_logger.cpp
+        ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecMock.cpp)
 
     include(FetchContent)
 

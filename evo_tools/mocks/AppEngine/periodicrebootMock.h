@@ -31,6 +31,7 @@
 #include <gmock/gmock.h>
 #include <iostream>
 #include "EvoMockBase.h"
+#include "ciscosafecMock.h"
 
 /* To add the Header included in the original periodicreboot.c file
     which are C headers
@@ -143,7 +144,7 @@ void OSTimeDly(USHORT ticks);
 
 using namespace ::testing;
 
-class AppEngine_periodicRebootMock : public EvoModuleMock
+class AppEngine_periodicRebootMock : public virtual EvoModuleMock, public ciscosafecMock
 {
 public:
     virtual ~AppEngine_periodicRebootMock(){}
@@ -181,15 +182,6 @@ public:
 #ifdef FEATURE_XTV_TWO_STEP_INIT
     MOCK_METHOD(ENGINE_SYSTEM_STATE, SYSTEM_GetEngineState, (), ());
 #endif
-#ifdef SAFEC_LIB_SUPPORT
-    MOCK_METHOD(errno_t, memcpy_s, (void *dest, rsize_t destsz, const void *src, rsize_t count), ());
-    MOCK_METHOD(errno_t, strcpy_s, (char *dest, rsize_t dmax, const char *src), ());
-    MOCK_METHOD(errno_t, memcmp_s, (const void *dest, rsize_t destsz, const void *src, rsize_t count, int *diff), ());
-    MOCK_METHOD(errno_t,memset_s, (void *s, rsize_t smax, int c, rsize_t n),());
-    MOCK_METHOD(size_t, strnlen_s, (const char *str, size_t maxlen), ());
-    MOCK_METHOD(errno_t, strstr_s, (char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **substring), ());
-    MOCK_METHOD(errno_t, strncpy_s, (char *dest, rsize_t destsz, const char *src, rsize_t count), ());
-#endif /* SAFEC_LIB_SUPPORT */
 };
 
 #endif /* PERIODICREBOOT_MOCK_HEADER */

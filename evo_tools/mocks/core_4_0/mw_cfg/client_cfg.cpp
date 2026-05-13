@@ -343,55 +343,6 @@ STATUS GetDefaultStartupEntryPointIndexsFromClientcfg(
 
 #endif /* FEATURE_OPEN_APP_SUPPORT */
 
-//==============================================================================
-// SAFEC LIBRARY FUNCTION MOCKS (C linkage required for C code)
-//==============================================================================
-// Note: These provide C linkage implementations for SafeC library functions
-// called from client_cfg.c. Since the actual SafeC library is not linked,
-// these mocks provide the implementations expected by the C code.
-
-#ifdef ENABLE_SAFEC_LIB_SUPPORT
-
-size_t strnlen_s (const char *s, size_t maxsize)
-{
-    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().strnlen_s(s,maxsize);
-}
-
-errno_t memset_s (void *s, rsize_t smax, int c, rsize_t n)
-{
-    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().memset_s(s,smax,c,n);
-}
-
-errno_t strncpy_s (char * dest, rsize_t dmax,
-           const char *src, rsize_t n)
-{
-    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().strncpy_s(dest,dmax,src,n);
-}
-
-errno_t memcpy_s (void *dest, rsize_t dmax,
-          const void *src, rsize_t n)
-{
-    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().memcpy_s(dest,dmax,src,n);
-}
-
-errno_t strcmp_s (const char *s1, rsize_t s1max,
-          const char *s2, int *indicator)
-{
-    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().strcmp_s(s1,s1max,s2,indicator);
-}
-
-errno_t strcpy_s(char *dest, rsize_t dmax, const char *src)
-{
-    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().strcpy_s(dest, dmax, src);
-}
-
-errno_t smemzero_s(void *dest, rsize_t dmax, rsize_t n)
-{
-    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().smemzero_s(dest, dmax, n);
-}
-
-#endif /* ENABLE_SAFEC_LIB_SUPPORT */
-
 #ifdef __cplusplus
 }
 #endif

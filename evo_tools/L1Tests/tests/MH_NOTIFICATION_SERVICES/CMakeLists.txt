@@ -139,6 +139,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/
         ${INC_FILE_OFFSET}/evo_middleware/engine/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/payload/
         ${MOCK_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/
+        ${MOCK_FILE_OFFSET}/ciscosafec/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
@@ -150,7 +151,8 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/NSClient/src/clienteventlistener.c)
 
     set(MOCK_FILES
-        ${MOCK_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/appeng_tms.cpp)
+        ${MOCK_FILE_OFFSET}/MH_NOTIFICATION_SERVICES/RNC/src/server/evo/appeng_tms.cpp
+        ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecMock.cpp)
 
     include(FetchContent)
 

@@ -140,6 +140,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc
         ${INC_FILE_OFFSET}/evo_middleware/engine/DynamicLite/include
         ${MOCK_FILE_OFFSET}/AppEngineRPC/
+        ${MOCK_FILE_OFFSET}/ciscosafec/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
@@ -149,7 +150,8 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/AppEngine/appengrpc/client/dvbsimclient.c)
 
     set(MOCK_FILES
-        ${MOCK_FILE_OFFSET}/AppEngineRPC/AppEngineRPCMock.cpp)
+        ${MOCK_FILE_OFFSET}/AppEngineRPC/AppEngineRPCMock.cpp
+        ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecMock.cpp)
 
     include(FetchContent)
 

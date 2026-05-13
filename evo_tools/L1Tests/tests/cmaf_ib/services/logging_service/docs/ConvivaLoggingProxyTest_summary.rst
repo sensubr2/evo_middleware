@@ -164,7 +164,7 @@ Implementation Details
 
    class ConvivaLoggingProxyMocks
        : public ConvivaCCLMock
-       , public ciscosafecCommonMock
+       , public ciscosafecMock
    {
    public:
        virtual ~ConvivaLoggingProxyMocks() {}
@@ -222,9 +222,9 @@ Implementation Details
 **Combined Mock Strategy:**
 
 ``ConvivaLoggingProxyMocks`` inherits from both ``ConvivaCCLMock`` and
-``ciscosafecCommonMock``.  Storing an instance of this class in
+``ciscosafecMock``.  Storing an instance of this class in
 ``_evo_moduleMocks`` allows ``GetInstance<ConvivaCCLMock>()`` and
-``GetInstance<ciscosafecCommonMock>()`` to both succeed via ``dynamic_cast``
+``GetInstance<ciscosafecMock>()`` to both succeed via ``dynamic_cast``
 at runtime.
 
 Expected Results
@@ -274,7 +274,7 @@ Build Configuration
            ConvivaLoggingProxyMoc.cpp
        ${MOCK_FILE_OFFSET}/cmaf_ib/services/logging_service/
            ConvivaCCLMock.cpp
-       ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecCommonMock.cpp)
+       ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecMock.cpp)
 
    add_definitions(-DL1_TEST_BUILD -DENABLE_CONVIVA -DSAFEC_LIB_SUPPORT)
 

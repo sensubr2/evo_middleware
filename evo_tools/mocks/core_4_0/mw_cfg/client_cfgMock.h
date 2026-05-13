@@ -175,13 +175,7 @@ STATUS GetDefaultStartupEntryPointIndexsFromClientcfg(
 
 // EvoMockBase framework for C to C++ transitions
 #include "EvoMockBase.h"
-
-#ifdef ENABLE_SAFEC_LIB_SUPPORT
-// SafeC type definitions for C++ mock methods
-// Define these here to avoid including safe_lib.h which causes TRUE/FALSE macro conflicts
-typedef size_t rsize_t;
-typedef int errno_t;
-#endif /* ENABLE_SAFEC_LIB_SUPPORT */
+#include "ciscosafecMock.h"
 
 using namespace ::testing;
 
@@ -206,7 +200,7 @@ using namespace ::testing;
  * @usage   Use GetInstance<Core_4_0_mw_cfg_client_cfgMock>() in test setup
  *          to establish mock expectations before calling functions under test.
  */
-class Core_4_0_mw_cfg_client_cfgMock : public EvoModuleMock
+class Core_4_0_mw_cfg_client_cfgMock : public virtual EvoModuleMock, public ciscosafecMock
 {
 public:
     virtual ~Core_4_0_mw_cfg_client_cfgMock(){}
@@ -237,14 +231,6 @@ public:
     MOCK_METHOD1(APIMalloc, void*(size_t));
     MOCK_METHOD1(APIFree, void(void*));
 
-    MOCK_METHOD(errno_t,memset_s, (void *s, rsize_t smax, int c, rsize_t n),());
-    MOCK_METHOD(size_t,strnlen_s, (const char *s, size_t maxsize),());
-    MOCK_METHOD(errno_t,strncpy_s, (char *  __restrict__ dest, rsize_t dmax,const char *  __restrict__ src, rsize_t n),());
-    MOCK_METHOD(errno_t ,strcmp_s ,(const char *s1, rsize_t s1max,const char *s2, int *indicator),());
-    MOCK_METHOD(errno_t, memcpy_s ,(void *dest, rsize_t dmax, const void *src, rsize_t n),());
-    MOCK_METHOD(errno_t, strcpy_s, (char *dest, rsize_t dmax, const char *src),());
-    MOCK_METHOD(errno_t, smemzero_s, (void *dest, rsize_t dmax, rsize_t n),());
-
 #ifdef FEATURE_APPSTORE
     /* MhcAcmApiPait data stubs — use void* for buffer/array params to
      * decouple this header from storage_api.h / NVRAM_ENTRY_POINT types. */
@@ -268,4 +254,3 @@ public:
 };
 
 #endif /* CLIENT_CFG_MOCK_HEADER */
-

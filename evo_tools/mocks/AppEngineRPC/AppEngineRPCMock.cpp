@@ -122,49 +122,4 @@ const uint8_t *IPCUtil_DeSerializeData(const uint8_t *buf,
         .IPCUtil_DeSerializeData(buf, data, len);
 }
 
-/* SafeC stub implementations */
-errno_t strstr_s(const char *dest, rsize_t dmax, const char *src, 
-                 rsize_t slen, char **substring)
-{
-    return GetInstance<AppEngine_dvbsimclientMock>()
-        .strstr_s(dest, dmax, src, slen, substring);
-}
-
-errno_t memcpy_s(void *dest, rsize_t destsz, const void *src, rsize_t count)
-{
-    return GetInstance<AppEngine_dvbsimclientMock>()
-        .memcpy_s(dest, destsz, src, count);
-}
-
-rsize_t strnlen_s(const char *s, rsize_t maxsize)
-{
-    return GetInstance<AppEngine_dvbsimclientMock>()
-        .strnlen_s(s, maxsize);
-}
-
-errno_t strcpy_s(char *dest, rsize_t dmax, const char *src)
-{
-    return GetInstance<AppEngine_dvbsimclientMock>()
-        .strcpy_s(dest, dmax, src);
-}
-
-errno_t strncpy_s(char *dest, rsize_t dmax, const char *src, rsize_t slen)
-{
-    return GetInstance<AppEngine_dvbsimclientMock>()
-        .strncpy_s(dest, dmax, src, slen);
-}
-
-errno_t memset_s(void *dest, rsize_t destsz, int ch, rsize_t count)
-{
-    return GetInstance<AppEngine_dvbsimclientMock>()
-        .memset_s(dest, destsz, ch, count);
-}
-
-errno_t memcmp_s(const void *dest, rsize_t dmax, const void *src, 
-                 rsize_t slen, int *diff)
-{
-    return GetInstance<AppEngine_dvbsimclientMock>()
-        .memcmp_s(dest, dmax, src, slen, diff);
-}
-
 } /* extern "C" */

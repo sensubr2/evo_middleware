@@ -156,7 +156,7 @@ Implementation Details
            
            // Create shared mock instances
            s_pCCLMock = new ConvivaCCLMock();
-           s_pSafecMock = new ciscosafecCommonMock();
+           s_pSafecMock = new ciscosafecMock();
            
            // Set up default mock behaviors
            ON_CALL(*s_pCCLMock, ccl_init(_, _, _)).WillByDefault(Return(CCL_SUCCESS));
@@ -237,7 +237,7 @@ The tests use L1_TEST_BUILD macro to access private methods and internal state:
 **Mocking Strategy:**
 
 - ``ConvivaCCLMock`` – Mocks Conviva CCL SDK functions (ccl_init, ccl_cleanup, ccl_settings_create/destroy)
-- ``ciscosafecCommonMock`` – Mocks SafeC library functions (strncpy_s, strnlen_s, memcpy_s)
+- ``ciscosafecMock`` – Mocks SafeC library functions (strncpy_s, strnlen_s, memcpy_s)
 - ``mockTimerCallback`` – Global mock function to track callback invocation count and session pointer
 - Shared mock instances across all tests for efficiency
 
@@ -332,7 +332,7 @@ Build Configuration
        ${CMAKE_SOURCE_DIR}/cmaf/logging_service/src/ConvivaPlatformIntegration.cpp
        ${CMAKE_SOURCE_DIR}/cmaf/logging_service/src/ConvivaLoggingProxy.cpp
        ConvivaCCLMock.cpp                         # Conviva CCL SDK mock
-       ciscosafecCommonMock.cpp                   # SafeC library mock
+       ciscosafecMock.cpp                   # SafeC library mock
    )
 
    target_compile_definitions(ConvivaPlatformIntegrationTest PRIVATE

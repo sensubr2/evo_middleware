@@ -176,6 +176,7 @@ RNC_MSG_STAT RNC_XMPP_ADPT_PublishnodeWithASNEncoding(const char *nodeName, cons
 #endif
 
 #include "EvoMockBase.h"
+#include "ciscosafecMock.h"
 
 // Update the below macro whenever new TargetId is added in RegisterForNSNotifications() to match
 // expect calls for APINSRegsiterEventListener() in  clienteventlistener.c
@@ -183,7 +184,7 @@ RNC_MSG_STAT RNC_XMPP_ADPT_PublishnodeWithASNEncoding(const char *nodeName, cons
 
 using namespace ::testing;
 
-class MH_Notification_Serv_appengtmsMock : public EvoModuleMock {
+class MH_Notification_Serv_appengtmsMock : public virtual EvoModuleMock, public ciscosafecMock {
 public:
     ~MH_Notification_Serv_appengtmsMock() {}
 
@@ -248,10 +249,6 @@ public:
     MOCK_METHOD(SYSTEM_STATUS, VWSC_API_RegisterTMSEventStatusHandler, (VWSCEventStatusHandler handler), ());
     MOCK_METHOD(RNC_MSG_STAT, RNC_ASN1_PLUGIN_Encode, (RNC_ASN1_ENC_PLUGIN * rnc_asn1_enc_plugin, uint16_t functionID, unsigned long  messageID, uint8_t *msg, uint32_t msg_size), ());
     MOCK_METHOD(void, RNC_ASN1_PLUGIN_Encode_Free, (RNC_ASN1_ENC_PLUGIN * rnc_asn1_enc_plugin), ());
-    MOCK_METHOD(errno_t, strcpy_s, (char *dest, rsize_t destsz, const char *src), ());
-    MOCK_METHOD(errno_t, strncpy_s, (char *dest, rsize_t destsz, const char *src, rsize_t count), ());
-    MOCK_METHOD(errno_t, memset_s, (void *dest, rsize_t destsz, int c, rsize_t count), ());
-    MOCK_METHOD(size_t, strnlen_s, (const char *s, size_t maxsize), ());
     MOCK_METHOD(STATUS, ENGForceTune_GetForceTuneLocator, (LOCATOR *service_loc), ());
     MOCK_METHOD(void, ENGForceTune_ClearForceTuneLocator, (), ());
     MOCK_METHOD(STATUS, ENGAPIVideoguardGetCAMessageTextFromCAMessageNumber, (ULONG msg_number, UBYTE *msg_text), ());
@@ -276,7 +273,6 @@ public:
     MOCK_METHOD(SYSTEM_STATUS, Ref_Notification_FrameNotificationJSONResp, (char *resp_buffer), ());
     MOCK_METHOD(SYSTEM_STATUS, VWSS_formatUtcTime, (ULONG utc_time, uint8_t *time_str), ());
     MOCK_METHOD(RNC_MSG_STAT, RNC_XMPP_ADPT_PublishnodeWithASNEncoding, (const char *node_name, const char *ns_name, const char *ns_url, const char *item_id, const char *payload, unsigned long  functionID), ());
-    MOCK_METHOD(errno_t, memcpy_s, (void *dest, rsize_t dmax, const void *src, rsize_t n), ());
     MOCK_METHOD(void, TIMEUTIL_GetUtcNdsCurrentTime, (NDS_TIME *nds_time), ());
     MOCK_METHOD(SYSTEM_STATUS, VWS_JSON_Context_Init, (VWS_JSON_Context_t *json_resp), ());
     MOCK_METHOD(SYSTEM_STATUS, VWS_JSON_StartObject, (VWS_JSON_Context_t *json_resp), ());

@@ -60,6 +60,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/xtv/urcm/export/
         ${INC_FILE_OFFSET}/qt_glue/system/include/
         ${MOCK_FILE_OFFSET}/qt_glue/system/
+        ${MOCK_FILE_OFFSET}/ciscosafec/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
@@ -69,7 +70,8 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/code/qt_glue/system/code/EvoPlatform.c)
 
     set(MOCK_FILES
-        ${MOCK_FILE_OFFSET}/qt_glue/system/EvoPlatform.cpp)
+        ${MOCK_FILE_OFFSET}/qt_glue/system/EvoPlatform.cpp
+        ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecMock.cpp)
 
     include(FetchContent)
 

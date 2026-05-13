@@ -119,6 +119,7 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/core_4_0/voicecontroller/
         ${MOCK_FILE_OFFSET}/core_4_0/dvbsi/
         ${MOCK_FILE_OFFSET}/core_4_0/dbman/
+        ${MOCK_FILE_OFFSET}/ciscosafec/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
@@ -143,7 +144,8 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/core_4_0/servmon/apisvm.cpp
         ${MOCK_FILE_OFFSET}/core_4_0/mw_cfg/client_cfg.cpp
         ${MOCK_FILE_OFFSET}/core_4_0/dvbsi/eitsc_nq.cpp
-        ${MOCK_FILE_OFFSET}/core_4_0/dbman/eitsc_tb.cpp)
+        ${MOCK_FILE_OFFSET}/core_4_0/dbman/eitsc_tb.cpp
+        ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecMock.cpp)
 
     include(FetchContent)
 

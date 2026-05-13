@@ -340,6 +340,7 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/storage_util/storage_apiMock.cpp
         ${MOCK_FILE_OFFSET}/storage_util/nvram_extra_stubs.c
+        ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecMock.cpp
     )
 
     include(FetchContent)
