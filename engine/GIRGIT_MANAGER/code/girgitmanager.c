@@ -28,10 +28,28 @@
 
 #include <time.h>
 #include <stdlib.h>
+
+#ifdef FEATURE_SECURE_NVRAM_CLEAR
+#include "type.h"
+#include "device.h"
+#include "xtv1_037.h"
+
+#include "apitype.h"
+#include "apirtc.h"
+#include "apiinit.h"
+#include "apiofs.h"
+#include "apiprov.h"
+#include "apisvm.h"
+#include "apievent.h"
+#include "apisienq.h"
+#include "appbase.h"
+#include "dvbsim.h"
+#endif
+
+/* Girgit */
 #include "gimtypes.h"
 #include "gimadapter.h"
 #include "gimutil.h"
-
 #include "resourcepool.h"
 #include "girgitmanager.h"
 #include "girgitconfig.h"
@@ -39,8 +57,6 @@
 #include "updatemanager.h"
 #include "loaderfactory.h"
 #include "skinloader.h"
-
-
 
 #if (defined _DEBUG  || defined WIN32)
 #define GiM_DBG(params)  GiM_GIRGITMANAGER_DBG(params)
@@ -1619,6 +1635,10 @@ static GiM_STATUS initGirgitManagerState(void)
 {
     GiM_STATUS  status = GiM_ERROR;
 
+#ifdef FEATURE_SECURE_NVRAM_CLEAR
+    BOOLEAN  is_loaded = FALSE;
+#endif
+
     GiM_DBG(("Initializing Girgit Manager State Machine ::"));
 
     setState(GIRGIT_MANAGER_STATE_INIT);
@@ -1655,7 +1675,17 @@ static GiM_STATUS initGirgitManagerState(void)
 
     GiM_MemSet(f_girgit_manager_state.gim_epg_update_info.app_url,0,GiM_MAX_URI_SIZE);
 
-    GIRGITMANAGER_SetTDTStatus(TDT_NOT_RECEIVED);
+#ifdef FEATURE_SECURE_NVRAM_CLEAR
+    status |= ENGAPIDvbSimGetSITableLoadStatus(TDT_TABLE_ID, &is_loaded);
+    if((status == OK) && (is_loaded == TRUE))
+    {
+       GIRGITMANAGER_SetTDTStatus(TDT_PROCESSED_OK);
+    }
+    else
+#endif
+    {
+       GIRGITMANAGER_SetTDTStatus(TDT_NOT_RECEIVED);
+    }
 
     GiM_DBG(("initGirgitManagerState :: status = %s",GiMLOG_Status(status)));
     DumpCurrentGirgitManagerState();
