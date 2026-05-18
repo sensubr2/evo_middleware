@@ -102,11 +102,125 @@ public:
     MOCK_METHOD(STATUS, EitscDescheduleSubTable,
         (SUB_TABLE_EIT_SC *self), ());
 
-    /* CLIENT fast-load configuration */
-    MOCK_METHOD(BOOLEAN, CLIENT_IsWaitForFastLoadCompleteOnBootUp, (), ());
-    MOCK_METHOD(BOOLEAN, CLIENT_IsNotifyFastLoadCompleteOnBootUp, (), ());
-    MOCK_METHOD(STATUS, CLIENT_FastLoadCompleteDays,
-        (EIT_SCHED_DAYS *fast_load_days), ());
+    /* -----------------------------------------------------------------------
+     * SvcDb — service database helpers (Group 1)
+     * --------------------------------------------------------------------- */
+    MOCK_METHOD(void, SvcDbInit, (SVC_DB *self), ());
+    MOCK_METHOD(STATUS, SvcDbAddItem,
+        (SVC_DB *self, const SERVICE_REF *service_ref,
+         SVC_DATA *svc_data), ());
+    MOCK_METHOD(STATUS, SvcDbCheckAndAddItem,
+        (SVC_DB *self, const SERVICE_REF *service_ref,
+         SVC_DATA *svc_data, SVC_DATA **svc_data_avail), ());
+    MOCK_METHOD(STATUS, SvcDbRemoveItem,
+        (SVC_DB *self, const SERVICE_REF *service_ref,
+         SVC_DATA **svc_data), ());
+    MOCK_METHOD(STATUS, SvcDbLocateItem,
+        (SVC_DB *self, const SERVICE_REF *service_ref,
+         SVC_DATA **svc_data), ());
+
+    /* -----------------------------------------------------------------------
+     * SUB_TABLE_CLASS_EIT_SC vtable methods (Group 2)
+     * Static wrappers in the .cpp delegate to these.
+     * --------------------------------------------------------------------- */
+    MOCK_METHOD(SUB_TABLE *, GetNextSubTable, (SUB_TABLE *self), ());
+    MOCK_METHOD(void, SetNextSubTable,
+        (SUB_TABLE *self, SUB_TABLE *next), ());
+    MOCK_METHOD(void, SetExtensions,
+        (SUB_TABLE *self, TID_EXTENSIONS *tid_extensions), ());
+    MOCK_METHOD(void, GetExtensions,
+        (SUB_TABLE *self, TID_EXTENSIONS *tid_extensions), ());
+    MOCK_METHOD(void, SetPriority, (SUB_TABLE *self, UBYTE priority), ());
+    MOCK_METHOD(UBYTE, GetPriority, (SUB_TABLE *self), ());
+    MOCK_METHOD(void, SetXconnection,
+        (SUB_TABLE *self, XCONNECTION xconnection), ());
+    MOCK_METHOD(XCONNECTION, GetXconnection, (SUB_TABLE *self), ());
+    MOCK_METHOD(SUB_TABLE *, GetNextXlink, (SUB_TABLE *self), ());
+    MOCK_METHOD(BOOLEAN, Lock, (SUB_TABLE *self, USHORT wait_time), ());
+    MOCK_METHOD(BOOLEAN, Unlock, (SUB_TABLE *self), ());
+    MOCK_METHOD(void, AllocationState,
+        (SUB_TABLE *self, UBYTE state), ());
+    MOCK_METHOD(void, SubTableParams,
+        (SUB_TABLE *self, SUB_TABLE_PARAMS *params), ());
+    MOCK_METHOD(void, AcquisitionParams,
+        (SUB_TABLE *self, ACQUISITION_PARAMETERS *params,
+         USHORT *timeout), ());
+    MOCK_METHOD(void, SectionAcquired,
+        (SUB_TABLE *self, BOOLEAN new_version, SECTION *section,
+         XCONNECTION xconnection), ());
+    MOCK_METHOD(BOOLEAN, Status, (SUB_TABLE *self, STATUS field), ());
+    MOCK_METHOD(void, FreeSections, (SUB_TABLE *self), ());
+    MOCK_METHOD(SECTION *, GetFirstSection, (SUB_TABLE *self), ());
+    MOCK_METHOD(USHORT, GetDaySegmentOffset,
+        (SUB_TABLE *self, USHORT date, EITSC_DATA_FORM data_form), ());
+    MOCK_METHOD(EIT_SCHED_DAYS, GetDays, (SUB_TABLE *self), ());
+
+    /* -----------------------------------------------------------------------
+     * SCHEDULER vtable methods (Group 3)
+     * --------------------------------------------------------------------- */
+    MOCK_METHOD(STATUS, SchedulerScheduleSubTable,
+        (SUB_TABLE *sub_table, SCH_PRIORITY priority), ());
+    MOCK_METHOD(STATUS, SchedulerDescheduleSubTable,
+        (SUB_TABLE *sub_table), ());
+    MOCK_METHOD(void, AllocationGranted,
+        (SUB_TABLE *sub_table, SCH_PRIORITY priority), ());
+    MOCK_METHOD(void, AllocationSuspended,
+        (SUB_TABLE *sub_table, SCH_PRIORITY priority), ());
+    MOCK_METHOD(void, AllocationComplete,
+        (SUB_TABLE *sub_table, SCH_PRIORITY priority,
+         TABLE *table), ());
+    MOCK_METHOD(STATUS, DescheduleAllSubTables,
+        (XCONNECTION xconnection), ());
+
+    /* -----------------------------------------------------------------------
+     * FREE_LIST vtable methods (Group 4)
+     * --------------------------------------------------------------------- */
+    MOCK_METHOD(void, FreeListPush,
+        (FREE_LIST *self, void *linkable), ());
+    MOCK_METHOD(void *, FreeListPop, (FREE_LIST *self), ());
+
+    /* -----------------------------------------------------------------------
+     * TS_DB vtable methods (Group 5)
+     * --------------------------------------------------------------------- */
+    MOCK_METHOD(void, TsDbInit, (TS_DB *self), ());
+    MOCK_METHOD(STATUS, TsDbAddItem,
+        (TS_DB *self, const TS_REF *ts_ref, USHORT *db_idx), ());
+    MOCK_METHOD(STATUS, TsDbRemoveItem,
+        (TS_DB *self, const TS_REF *ts_ref, USHORT *db_idx), ());
+    MOCK_METHOD(STATUS, TsDbLocateItem,
+        (TS_DB *self, const TS_REF *ts_ref, USHORT *db_idx), ());
+    MOCK_METHOD(STATUS, TsDbRegisterCallback,
+        (TS_DB *self, TsDbChangedCb cb), ());
+
+    /* -----------------------------------------------------------------------
+     * Other extern "C" stubs (Group 6)
+     * --------------------------------------------------------------------- */
+    MOCK_METHOD(void, InitialiseTable, (TABLE *self), ());
+    MOCK_METHOD(void, XconnectionCreated,
+        (TABLE *self, XCONNECTION xconnection), ());
+    MOCK_METHOD(void, XconnectionDestroyed,
+        (TABLE *self, XCONNECTION xconnection), ());
+    MOCK_METHOD(SUB_TABLE *, GetFirstSubTable,
+        (TABLE *self, XCONNECTION xconnection), ());
+    MOCK_METHOD(USHORT, GetPid, (SUB_TABLE *sub_table), ());
+    MOCK_METHOD(BOOLEAN, EitscScan_IsRunning, (), ());
+#ifdef STORE_EITSC_ONLY_IN_CDB
+    MOCK_METHOD(STATUS, CDB_CCI_SubtableTimeout,
+        (SERVICE_REF *serv_ref, EIT_SCHED_DAYS subtable_days,
+         USHORT start_date), ());
+#endif /* STORE_EITSC_ONLY_IN_CDB */
+    MOCK_METHOD(STATUS, ActionStopSIAcquire,
+        (TABLE *self, TRANSPORT_REF *transport_ref), ());
+    MOCK_METHOD(STATUS, XCGetCurrentTransportRef,
+        (XCONNECTION xconnection, TRANSPORT_REF *transport_ref), ());
+    MOCK_METHOD(BOOLEAN, XCIsIPMEProducer, (XCONNECTION xconn), ());
+    MOCK_METHOD(STATUS, EitInter2Comp, (SUB_TABLE *subtable), ());
+    MOCK_METHOD(void, EitReleaseData, (SUB_TABLE *subtable), ());
+    MOCK_METHOD(void, EitReleaseInter, (SUB_TABLE *subtable), ());
+    MOCK_METHOD(void, NewEitSc,
+        (TID_EXTENSIONS *eit_sc, EIT_SCHED_DAYS days), ());
+    MOCK_METHOD(USHORT, GetHuffmanState, (), ());
+    MOCK_METHOD(void, InvalidateHuffman, (), ());
 };
 
 #endif /* EITSC_TB_MOCK_HEADER */

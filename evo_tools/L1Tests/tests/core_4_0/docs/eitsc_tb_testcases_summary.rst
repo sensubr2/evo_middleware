@@ -17,8 +17,8 @@ Test Suite Overview
 This test suite validates 12 public functions from ``eitsc_tb.c`` covering
 ``InitEitServices``, ``EitscIsStateProperToScheduleSubTable``,
 ``EitscGetOpenFilterSubTable``, the four FAST_LOAD-gated acquisition functions
-(Enable/Disable/Schedule/Deschedule), ``CheckAndNotifyFastLoadComplete``, and
-the four OFM-gated monitoring functions
+(Enable/Disable/Schedule/Deschedule), ``CheckAndNotifyFastLoadComplete``
+(no-notification path), and the four OFM-gated monitoring functions
 (Enable/Disable/Schedule/Deschedule).
 
 Test Case Details
@@ -101,60 +101,44 @@ Test Case Details
      - Both Wait and Notify return FALSE; no event posted.
      - ``FALSE``
    * - 18
-     - ``CheckAndNotifyFastLoadComplete_WaitNotifyDaysMatchReturnsTrue_TestPositive``
-     - Wait returns TRUE; days match; event posted.
-     - ``TRUE``
-   * - 19
-     - ``CheckAndNotifyFastLoadComplete_NotifyOnlyDaysMatchReturnsTrue_TestPositive``
-     - Only Notify returns TRUE; days match; event posted.
-     - ``TRUE``
-   * - 20
-     - ``CheckAndNotifyFastLoadComplete_ConfigFailureReturnsFalse_TestNegative``
-     - CLIENT_FastLoadCompleteDays returns NOT_OK; event NOT posted.
-     - ``FALSE``
-   * - 21
-     - ``CheckAndNotifyFastLoadComplete_DaysMismatchReturnsFalse_TestNegative``
-     - Notification required; config OK; days mismatch → no post.
-     - ``FALSE``
-   * - 22
      - ``EitscEnableOpenFilterMonitoring_SetsMonitoringStateNoSubtablesAdded_TestPositive``
      - No free subtables; state set to MONITORING, num_subtables_attempted=0, sub_table_global=NULL.
      - ``OK``
-   * - 23
+   * - 19
      - ``EitscDisableOpenFilterMonitoring_NotScheduledEmptyListsOk_TestPositive``
      - CurrentTransportReference returns FALSE; LockTable/UnlockTable called.
      - ``OK``
-   * - 24
+   * - 20
      - ``EitscDisableOpenFilterMonitoring_ScheduledCallsDeschedule_TestPositive``
      - CurrentTransportReference returns TRUE; deschedule path exercised.
      - ``OK``
-   * - 25
+   * - 21
      - ``EitscScheduleOpenFilterMonitoring_EmptyListsReturnsOk_TestPositive``
      - All lists NULL; GetCommonXconnectionNumber NOT called.
      - ``OK``
-   * - 26
+   * - 22
      - ``EitscScheduleOpenFilterMonitoring_WithGlobalSubtableUpdatesXconn_TestPositive``
      - One entry in sub_table_global; eitsc_xconn updated.
      - ``OK``
-   * - 27
+   * - 23
      - ``EitscScheduleOpenFilterMonitoring_PerDayAcqFlagCallsSchedule_TestPositive``
      - per-day subtable with ST_SCHEDULED_FOR_ACQ; EitscScheduleSubTable called.
      - ``OK``
-   * - 28
+   * - 24
      - ``EitscDescheduleOpenFilterMonitoring_EmptyListsSetsXconnInvalid_TestPositive``
      - All lists empty; eitsc_xconn set to XCONNECTION_INVALID.
      - ``OK``
-   * - 29
+   * - 25
      - ``EitscDescheduleOpenFilterMonitoring_WithGlobalSubtableDeschedules_TestPositive``
      - One entry in sub_table_global; vtable DescheduleSubTable called.
      - ``OK``
-   * - 30
+   * - 26
      - ``EitscDescheduleOpenFilterMonitoring_PerDayXconnMatchCallsDeschedule_TestPositive``
      - per-day subtable with xconn match; EitscDescheduleSubTable called.
      - ``OK``
-   * - 31
+   * - 27
      - ``EitscDescheduleOpenFilterMonitoring_XconnMismatchNoDeschedule_TestNegative``
      - per-day subtable present but xconn mismatch; EitscDescheduleSubTable NOT called.
      - ``OK``
 
-**Total eitsc_tb Test Cases: 31**
+**Total eitsc_tb Test Cases: 27**

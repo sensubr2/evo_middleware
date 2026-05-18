@@ -20,7 +20,7 @@ validation, compile-time feature-guard paths (ILLEGAL_FEATURE), pure in-file
 algorithm correctness (RepeatInfo, RecordReplayAccessInfo, SeriesInfo,
 LimitEventCount), grid-window and cancel-request APIs, event-property and
 EPG-information retrieval, and CDB code paths compiled under
-STORE_EITSC_ONLY_IN_CDB (tests 48–71).
+STORE_EITSC_ONLY_IN_CDB (tests 48–70).
 
 Test Case Details
 -----------------
@@ -259,64 +259,60 @@ Test Case Details
      - (CDB) Flash not accessing; CDB_CCI_SchGetEventInfoForEventIdList OK; OK.
      - ``OK``
    * - 57
-     - ``APISchGetEventInfoByEventId_CDB_ReturnsNotAccessibleWhenFlash_TestNegative``
-     - (CDB) EitScGetFlashState returns FLASH_ACCESSING; EIT_DATA_NOT_ACCESSIBLE.
-     - ``EIT_DATA_NOT_ACCESSIBLE``
-   * - 58
      - ``APISchGetEventInfoByEventId_CDB_ReturnsNotOkWhenCdbFails_TestNegative``
      - (CDB) Flash accessible; CDB_CCI_SchGetEventInfoForEventIdList NOT_OK; NOT_OK.
      - ``NOT_OK``
-   * - 59
+   * - 58
      - ``ProcessSchGetEventInfoByEventIdCache_CDB_ReturnsOkWhenCdbOk_TestPositive``
      - (CDB) Flash not accessing; CDB_CCI_SchGetEventInfoForEventIdList OK; OK.
      - ``OK``
+   * - 59
+     - ``ProcessSchGetEventInfoByEventIdCache_CDB_ReturnsNotOkWhenCdbFails_TestNegative``
+     - (CDB) Flash accessible; CDB_CCI_SchGetEventInfoForEventIdList NOT_OK; NOT_OK.
+     - ``NOT_OK``
    * - 60
-     - ``ProcessSchGetEventInfoByEventIdCache_CDB_NotAccessWhenFlash_TestNegative``
-     - (CDB) EitScGetFlashState returns FLASH_ACCESSING; EIT_DATA_NOT_ACCESSIBLE.
-     - ``EIT_DATA_NOT_ACCESSIBLE``
-   * - 61
      - ``ProcessSchGetEventInfoForEventIdList_CDB_ReturnsOkWhenCdbOk_TestPositive``
      - (CDB) All guards pass; flash not accessing; CDB returns OK; OK.
      - ``OK``
-   * - 62
+   * - 61
      - ``ProcessSchGetEventInfoForEventIdList_CDB_NotOkWhenFlashAccess_TestNegative``
      - (CDB) EitScGetFlashState returns FLASH_ACCESSING; NOT_OK.
      - ``NOT_OK``
-   * - 63
+   * - 62
      - ``APIGetExtendedEventInfo_CDB_ReturnsOkWhenCdbSucceeds_TestPositive``
      - (CDB) Flash not accessing; CDB extended-event query returns OK; OK.
      - ``OK``
-   * - 64
+   * - 63
      - ``APIGetExtendedEventInfo_CDB_ReturnsNotOkWhenFlashAccessing_TestNegative``
      - (CDB) EitScGetFlashState returns FLASH_ACCESSING; NOT_OK.
      - ``NOT_OK``
-   * - 65
+   * - 64
      - ``APIGetEventRepeatInfo_CDB_ReturnsOkWhenCdbSucceeds_TestPositive``
      - (CDB) Flash not accessing; CDB repeat-info query returns OK; OK.
      - ``OK``
-   * - 66
+   * - 65
      - ``APIGetEventRepeatInfo_CDB_ReturnsNotOkWhenFlashAccessing_TestNegative``
      - (CDB) EitScGetFlashState returns FLASH_ACCESSING; NOT_OK.
      - ``NOT_OK``
-   * - 67
+   * - 66
      - ``APIGetRecordReplayAccessInfo_CDB_ReturnsOkWhenCdbSucceeds_TestPositive``
      - (CDB) EIT_SCHED; flash not accessing; CDB record-replay query OK; OK.
      - ``OK``
-   * - 68
+   * - 67
      - ``APIGetRecordReplayAccessInfo_CDB_ReturnsNotOkWhenFlash_TestNegative``
      - (CDB) EIT_SCHED; EitScGetFlashState returns FLASH_ACCESSING; NOT_OK.
      - ``NOT_OK``
-   * - 69
+   * - 68
      - ``APISchGridWindowEventsRequest_CDB_ReturnsOkWhenCdbSucceeds_TestPositive``
      - (CDB) CDB_CCI_SchGridWindowEventsRequest returns OK; OK.
      - ``OK``
-   * - 70
+   * - 69
      - ``APISchGridWindowEventsRequest_CDB_ReturnsNotOkWhenCdbFails_TestNegative``
      - (CDB) CDB_CCI_SchGridWindowEventsRequest returns NOT_OK; NOT_OK.
      - ``NOT_OK``
-   * - 71
+   * - 70
      - ``APIGetExtendedEventInfo_CDB_ReturnsNotOkWhenCdbFails_TestNegative``
      - (CDB) Flash accessible; CDB extended-event query returns NOT_OK; NOT_OK.
      - ``NOT_OK``
 
-**Total eitsc_nq Test Cases: 71**
+**Total eitsc_nq Test Cases: 70**

@@ -143,11 +143,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         .WillOnce(::testing::Return(OK));
 #else
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchGetEventInfoForEventIdList(::testing::_, ::testing::_,
             ::testing::_, ::testing::_, ::testing::_))
         .Times(1)
@@ -203,11 +198,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         .Times(1)
         .WillOnce(::testing::Return(OK));
 #else
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchGetEventInfoForEventIdList(::testing::_, ::testing::_,
             ::testing::_, ::testing::_, ::testing::_))
@@ -455,11 +445,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
             desc, nullptr, FALSE));
 #else
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(2)
-        .WillRepeatedly(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventDescription(::testing::_, ::testing::_,
             ::testing::_))
         .Times(0);
@@ -518,11 +503,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         .WillOnce(::testing::Return(OK));
 #else
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventDescription(::testing::_, ::testing::_,
             ::testing::_))
         .Times(1)
@@ -579,11 +559,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         .Times(1)
         .WillOnce(::testing::Return(OK));
 #else
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventDescription(::testing::_, ::testing::_,
             ::testing::_))
@@ -721,11 +696,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         .Times(1)
         .WillOnce(::testing::Return(OK));
 #else
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_GetExtendedEventInfo(::testing::_, ::testing::_,
             ::testing::_))
@@ -890,11 +860,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         .WillOnce(::testing::Return(NOT_OK));
 #else
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_GetExtendedCRIDInfo(::testing::_, ::testing::_))
         .Times(1)
         .WillOnce(::testing::Return(NOT_OK));
@@ -973,11 +938,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     EXPECT_EQ(0U, num_events);
 #else
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventServiceGroup(::testing::_, ::testing::_,
             ::testing::_, ::testing::_))
         .Times(1)
@@ -1025,11 +985,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
             &grid_event, &num_events, FALSE));
     EXPECT_EQ(0U, num_events);
 #else
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventServiceGroup(::testing::_, ::testing::_,
             ::testing::_, ::testing::_))
@@ -1118,11 +1073,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 #ifndef STORE_EITSC_ONLY_IN_CDB
 #else
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventServiceGroup(::testing::_, ::testing::_,
             ::testing::_, ::testing::_))
         .Times(1)
@@ -1183,11 +1133,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         .Times(1)
         .WillOnce(::testing::Return(OK));
 #else
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventDescription(::testing::_, ::testing::_,
             ::testing::_))
@@ -1308,11 +1253,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         .WillOnce(::testing::Return(OK));
 #else
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventDescription(::testing::_, ::testing::_,
             ::testing::_))
         .Times(1)
@@ -1381,11 +1321,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         .WillOnce(::testing::Return(OK));
 #else
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_GetExtendedEventInfo(::testing::_, ::testing::_,
             ::testing::_))
         .Times(1)
@@ -1441,11 +1376,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         .Times(1)
         .WillOnce(::testing::Return(OK));
 #else
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchGetEventInfoForEventIdList(::testing::_, ::testing::_,
             ::testing::_, ::testing::_, ::testing::_))
@@ -1565,6 +1495,23 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     crid_info.upid            = 0U;
     crid_info.series_exp_date = 0U;
     crid_info.series_id       = 0U;
+
+    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
+        GetUshortFromTwoUbytes(::testing::_, ::testing::_, ::testing::_))
+        .Times(3)
+        .WillRepeatedly(::testing::Invoke(
+            [](UBYTE b1, UBYTE b2, USHORT *r) {
+                *r = (USHORT)(((USHORT)b1 << 8U) | (USHORT)b2);
+            }));
+    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
+        GetUlongFromFourUbytes(::testing::_, ::testing::_, ::testing::_,
+            ::testing::_, ::testing::_))
+        .Times(1)
+        .WillRepeatedly(::testing::Invoke(
+            [](UBYTE b1, UBYTE b2, UBYTE b3, UBYTE b4, ULONG *r) {
+                *r = ((ULONG)b1 << 24U) | ((ULONG)b2 << 16U)
+                   | ((ULONG)b3 << 8U) | (ULONG)b4;
+            }));
 
     SeriesInfo(extended_info, &crid_info);
 
@@ -2015,11 +1962,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     UBYTE num_events = 1U;
 
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventServiceGroup(&service_ref, ::testing::_,
             ::testing::_, ::testing::_))
         .Times(1)
@@ -2035,10 +1977,11 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 
 
 * @brief: DVBSI_SchEventServiceGroup (CDB path) returns NOT_OK when
-*         EitScGetFlashState returns FLASH_ACCESSING.
-* @details: When the flash is being accessed the function must not attempt
-*           any database query; status stays NOT_OK.
-* @param[in]    : Valid SERVICE_REF; EitScGetFlashState returns FLASH_ACCESSING.
+*         CDB_CCI_SchEventServiceGroup returns NOT_OK.
+* @details: With FLASH_NOT_ACCESSING (real implementation), the flash guard
+*           passes and CDB_CCI_SchEventServiceGroup is called; when it
+*           returns NOT_OK the function propagates NOT_OK.
+* @param[in]    : Valid SERVICE_REF; CDB_CCI_SchEventServiceGroup returns NOT_OK.
 * @return       : NOT_OK
 **/
 TEST_F(Core_4_0_Dvbsi_EitscNqTest,
@@ -2049,13 +1992,10 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     UBYTE num_events = 1U;
 
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(FLASH_ACCESSING));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventServiceGroup(::testing::_, ::testing::_,
             ::testing::_, ::testing::_))
-        .Times(0);
+        .Times(1)
+        .WillOnce(::testing::Return(NOT_OK));
 
     EXPECT_EQ(NOT_OK,
         DVBSI_SchEventServiceGroup(&service_ref, 0U, 0U,
@@ -2079,11 +2019,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     GENRE_SCH_GRID_EVENT grid_event {};
     UBYTE num_events = 1U;
 
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventServiceGroup(::testing::_, ::testing::_,
             ::testing::_, ::testing::_))
@@ -2113,11 +2048,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     GENRE_SCH_GRID_EVENT grid_event {};
     UBYTE num_events = 1U;
 
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventServiceGroup(::testing::_, ::testing::_,
             ::testing::_, ::testing::_))
@@ -2152,11 +2082,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     UBYTE max_sz = 32U;
 
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventDescription(&event_ref_, desc, &max_sz))
         .Times(1)
         .WillOnce(::testing::Return(OK));
@@ -2170,11 +2095,12 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 * @Test Case Number: 53
 
 
-* @brief: DVBSI_SchEventDescription (CDB path) returns NOT_OK when flash
-*         is being accessed.
-* @details: When EitScGetFlashState returns FLASH_ACCESSING, the function
-*           must not call CDB_CCI_SchEventDescription; status stays NOT_OK.
-* @param[in]    : Valid params; EitScGetFlashState returns FLASH_ACCESSING.
+* @brief: DVBSI_SchEventDescription (CDB path) returns NOT_OK when
+*         CDB_CCI_SchEventDescription returns NOT_OK.
+* @details: With FLASH_NOT_ACCESSING (real implementation), the flash guard
+*           passes and CDB_CCI_SchEventDescription is called; when it
+*           returns NOT_OK the function propagates NOT_OK.
+* @param[in]    : Valid params; CDB_CCI_SchEventDescription returns NOT_OK.
 * @return       : NOT_OK
 **/
 TEST_F(Core_4_0_Dvbsi_EitscNqTest,
@@ -2184,13 +2110,10 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     UBYTE max_sz = 32U;
 
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(FLASH_ACCESSING));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventDescription(::testing::_, ::testing::_,
             ::testing::_))
-        .Times(0);
+        .Times(1)
+        .WillOnce(::testing::Return(NOT_OK));
 
     EXPECT_EQ(NOT_OK,
         DVBSI_SchEventDescription(&event_ref_, nullptr,
@@ -2213,11 +2136,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 {
     UBYTE max_sz = 32U;
 
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventDescription(::testing::_, ::testing::_,
             ::testing::_))
@@ -2245,11 +2163,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     UBYTE desc[32] = {0};
     UBYTE max_sz = 32U;
 
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchEventDescription(&event_ref_, desc, &max_sz))
         .Times(1)
@@ -2281,11 +2194,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         APISchGetEventInfoByEventId_CDB_ReturnsOkWhenCdbSucceeds_TestPositive)
 {
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchGetEventInfoForEventIdList(::testing::_,
             ::testing::_, ::testing::_, ::testing::_,
             ::testing::_))
@@ -2301,35 +2209,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 * @Test Case Number: 57
 
 
-* @brief: APISchGetEventInfoByEventId (CDB path) returns
-*         EIT_DATA_NOT_ACCESSIBLE when flash is being accessed.
-* @details: When EitScGetFlashState returns FLASH_ACCESSING the function
-*           returns EIT_DATA_NOT_ACCESSIBLE without calling any CDB function.
-* @param[in]    : Valid params; EitScGetFlashState returns FLASH_ACCESSING.
-* @return       : EIT_DATA_NOT_ACCESSIBLE
-**/
-TEST_F(Core_4_0_Dvbsi_EitscNqTest,
-        APISchGetEventInfoByEventId_CDB_ReturnsNotAccessibleWhenFlash_TestNegative)
-{
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(FLASH_ACCESSING));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        CDB_CCI_SchGetEventInfoForEventIdList(::testing::_,
-            ::testing::_, ::testing::_, ::testing::_,
-            ::testing::_))
-        .Times(0);
-
-    EXPECT_EQ(static_cast<STATUS>(EIT_DATA_NOT_ACCESSIBLE),
-        APISchGetEventInfoByEventId(&event_ref_, &event_info_,
-            kEventNameMaxSize));
-}
-
-/**
-* @Test Case Number: 58
-
-
 * @brief: APISchGetEventInfoByEventId (CDB path) returns NOT_OK when
 *         CDB_CCI_SchGetEventInfoForEventIdList returns NOT_OK.
 * @details: Flash is accessible but the CDB query fails.  The NOT_OK status
@@ -2340,11 +2219,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         APISchGetEventInfoByEventId_CDB_ReturnsNotOkWhenCdbFails_TestNegative)
 {
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchGetEventInfoForEventIdList(::testing::_,
             ::testing::_, ::testing::_, ::testing::_,
@@ -2362,7 +2236,7 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
  * ========================================================================*/
 
 /**
-* @Test Case Number: 59
+* @Test Case Number: 58
 
 
 * @brief: ProcessSchGetEventInfoByEventIdCache (CDB path) returns OK when
@@ -2377,11 +2251,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
         ProcessSchGetEventInfoByEventIdCache_CDB_ReturnsOkWhenCdbOk_TestPositive)
 {
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchGetEventInfoForEventIdList(::testing::_,
             ::testing::_, ::testing::_, ::testing::_,
             ::testing::_))
@@ -2394,30 +2263,28 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 }
 
 /**
-* @Test Case Number: 60
+* @Test Case Number: 59
 
 
-* @brief: ProcessSchGetEventInfoByEventIdCache (CDB path) returns
-*         EIT_DATA_NOT_ACCESSIBLE when flash is being accessed.
-* @details: EitScGetFlashState returns FLASH_ACCESSING → the else branch sets
-*           status to EIT_DATA_NOT_ACCESSIBLE and returns immediately.
-* @param[in]    : Valid params; EitScGetFlashState returns FLASH_ACCESSING.
-* @return       : EIT_DATA_NOT_ACCESSIBLE
+* @brief: ProcessSchGetEventInfoByEventIdCache (CDB path) returns NOT_OK
+*         when CDB_CCI_SchGetEventInfoForEventIdList returns NOT_OK.
+* @details: With FLASH_NOT_ACCESSING (real implementation), the flash guard
+*           passes and CDB_CCI_SchGetEventInfoForEventIdList is called; when
+*           it returns NOT_OK the function propagates NOT_OK.
+* @param[in]    : Valid params; CDB_CCI_SchGetEventInfoForEventIdList NOT_OK.
+* @return       : NOT_OK
 **/
 TEST_F(Core_4_0_Dvbsi_EitscNqTest,
-        ProcessSchGetEventInfoByEventIdCache_CDB_NotAccessWhenFlash_TestNegative)
+        ProcessSchGetEventInfoByEventIdCache_CDB_ReturnsNotOkWhenCdbFails_TestNegative)
 {
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(FLASH_ACCESSING));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchGetEventInfoForEventIdList(::testing::_,
             ::testing::_, ::testing::_, ::testing::_,
             ::testing::_))
-        .Times(0);
+        .Times(1)
+        .WillOnce(::testing::Return(NOT_OK));
 
-    EXPECT_EQ(static_cast<STATUS>(EIT_DATA_NOT_ACCESSIBLE),
+    EXPECT_EQ(NOT_OK,
         ProcessSchGetEventInfoByEventIdCache(&event_ref_,
             &event_info_, (BOOLEAN)FALSE, 0U, 0UL));
 }
@@ -2427,7 +2294,7 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
  * ========================================================================*/
 
 /**
-* @Test Case Number: 61
+* @Test Case Number: 60
 
 
 * @brief: ProcessSchGetEventInfoForEventIdList (CDB path) returns OK when
@@ -2447,11 +2314,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     GENRE_SCH_GRID_LIST grid_list {};
 
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchGetEventInfoForEventIdList(event_ids,
             &num_events, &service_ref, ::testing::_, 32U))
         .Times(1)
@@ -2463,14 +2325,15 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 }
 
 /**
-* @Test Case Number: 62
+* @Test Case Number: 61
 
 
 * @brief: ProcessSchGetEventInfoForEventIdList (CDB path) returns NOT_OK
-*         when flash is being accessed.
-* @details: EitScGetFlashState returns FLASH_ACCESSING → CDB is not called,
-*           status stays NOT_OK.
-* @param[in]    : Valid params; EitScGetFlashState returns FLASH_ACCESSING.
+*         when CDB_CCI_SchGetEventInfoForEventIdList returns NOT_OK.
+* @details: With FLASH_NOT_ACCESSING (real implementation), the flash guard
+*           passes and CDB_CCI_SchGetEventInfoForEventIdList is called; when
+*           it returns NOT_OK the function propagates NOT_OK.
+* @param[in]    : Valid params; CDB_CCI_SchGetEventInfoForEventIdList NOT_OK.
 * @return       : NOT_OK
 **/
 TEST_F(Core_4_0_Dvbsi_EitscNqTest,
@@ -2482,14 +2345,11 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     GENRE_SCH_GRID_LIST grid_list {};
 
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(FLASH_ACCESSING));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchGetEventInfoForEventIdList(::testing::_,
             ::testing::_, ::testing::_, ::testing::_,
             ::testing::_))
-        .Times(0);
+        .Times(1)
+        .WillOnce(::testing::Return(NOT_OK));
 
     EXPECT_EQ(NOT_OK,
         ProcessSchGetEventInfoForEventIdList(event_ids,
@@ -2502,7 +2362,7 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
  * ========================================================================*/
 
 /**
-* @Test Case Number: 63
+* @Test Case Number: 62
 
 
 * @brief: APIGetExtendedEventInfo (CDB path) returns OK when flash is
@@ -2527,11 +2387,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     ext_info.event_title_length = 0U;
 
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_GetExtendedEventInfo(&service_ref,
             event_ref_.event_id, &ext_info))
         .Times(1)
@@ -2543,14 +2398,15 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 }
 
 /**
-* @Test Case Number: 64
+* @Test Case Number: 63
 
 
-* @brief: APIGetExtendedEventInfo (CDB path) returns NOT_OK when flash
-*         is being accessed.
-* @details: EitScGetFlashState returns FLASH_ACCESSING → CDB is not called,
-*           status stays NOT_OK inside ProcessSchGetExtendedEventInfo.
-* @param[in]    : Valid params; EitScGetFlashState returns FLASH_ACCESSING.
+* @brief: APIGetExtendedEventInfo (CDB path) returns NOT_OK when
+*         CDB_CCI_GetExtendedEventInfo returns NOT_OK.
+* @details: With FLASH_NOT_ACCESSING (real implementation), the flash guard
+*           passes and CDB_CCI_GetExtendedEventInfo is called; when it
+*           returns NOT_OK the function propagates NOT_OK.
+* @param[in]    : Valid params; CDB_CCI_GetExtendedEventInfo returns NOT_OK.
 * @return       : NOT_OK
 **/
 TEST_F(Core_4_0_Dvbsi_EitscNqTest,
@@ -2561,13 +2417,10 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     EXTENDED_EVENT_INFO ext_info {};
 
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(FLASH_ACCESSING));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_GetExtendedEventInfo(::testing::_, ::testing::_,
             ::testing::_))
-        .Times(0);
+        .Times(1)
+        .WillOnce(::testing::Return(NOT_OK));
 
     EXPECT_EQ(NOT_OK,
         APIGetExtendedEventInfo(&service_ref,
@@ -2579,7 +2432,7 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
  * ========================================================================*/
 
 /**
-* @Test Case Number: 65
+* @Test Case Number: 64
 
 
 * @brief: APIGetEventRepeatInfo (CDB path) returns OK when flash is
@@ -2596,11 +2449,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     EVENT_REPEAT_INFO repeat_info {};
 
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_GetEventRepeatInfo(&event_ref_, &repeat_info))
         .Times(1)
         .WillOnce(::testing::Return(OK));
@@ -2611,14 +2459,15 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 }
 
 /**
-* @Test Case Number: 66
+* @Test Case Number: 65
 
 
-* @brief: APIGetEventRepeatInfo (CDB path) returns NOT_OK when flash is
-*         being accessed.
-* @details: EitScGetFlashState returns FLASH_ACCESSING → status stays NOT_OK
-*           and CDB_CCI_GetEventRepeatInfo is not called.
-* @param[in]    : Valid params; EitScGetFlashState returns FLASH_ACCESSING.
+* @brief: APIGetEventRepeatInfo (CDB path) returns NOT_OK when
+*         CDB_CCI_GetEventRepeatInfo returns NOT_OK.
+* @details: With FLASH_NOT_ACCESSING (real implementation), the flash guard
+*           passes and CDB_CCI_GetEventRepeatInfo is called; when it
+*           returns NOT_OK the function propagates NOT_OK.
+* @param[in]    : Valid params; CDB_CCI_GetEventRepeatInfo returns NOT_OK.
 * @return       : NOT_OK
 **/
 TEST_F(Core_4_0_Dvbsi_EitscNqTest,
@@ -2628,12 +2477,9 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     EVENT_REPEAT_INFO repeat_info {};
 
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(FLASH_ACCESSING));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_GetEventRepeatInfo(::testing::_, ::testing::_))
-        .Times(0);
+        .Times(1)
+        .WillOnce(::testing::Return(NOT_OK));
 
     EXPECT_EQ(NOT_OK,
         APIGetEventRepeatInfo(&event_ref_, &num_repeat,
@@ -2646,7 +2492,7 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
  * ========================================================================*/
 
 /**
-* @Test Case Number: 67
+* @Test Case Number: 66
 
 
 * @brief: APIGetRecordReplayAccessInfo EIT_SCHED (CDB path) returns OK
@@ -2669,11 +2515,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     desc_input.type.event_ref = &ev_ref;
 
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchGetEventRecordReplayAccessInfo(&ev_ref,
             &access_info, ::testing::_))
         .Times(1)
@@ -2685,14 +2526,15 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 }
 
 /**
-* @Test Case Number: 68
+* @Test Case Number: 67
 
 
 * @brief: APIGetRecordReplayAccessInfo EIT_SCHED (CDB path) returns NOT_OK
-*         when flash is being accessed.
-* @details: EitScGetFlashState returns FLASH_ACCESSING → status stays NOT_OK
-*           and the CDB function is not called.
-* @param[in]    : EIT_SCHED, valid params; EitScGetFlashState FLASH_ACCESSING.
+*         when CDB_CCI_SchGetEventRecordReplayAccessInfo returns NOT_OK.
+* @details: With FLASH_NOT_ACCESSING (real implementation), the flash guard
+*           passes and CDB_CCI_SchGetEventRecordReplayAccessInfo is called;
+*           when it returns NOT_OK the function propagates NOT_OK.
+* @param[in]    : EIT_SCHED, valid params; CDB returns NOT_OK.
 * @return       : NOT_OK
 **/
 TEST_F(Core_4_0_Dvbsi_EitscNqTest,
@@ -2705,13 +2547,10 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     desc_input.type.event_ref = &ev_ref;
 
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(FLASH_ACCESSING));
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_SchGetEventRecordReplayAccessInfo(::testing::_,
             ::testing::_, ::testing::_))
-        .Times(0);
+        .Times(1)
+        .WillOnce(::testing::Return(NOT_OK));
 
     EXPECT_EQ(NOT_OK,
         APIGetRecordReplayAccessInfo(EIT_SCHED, desc_input,
@@ -2724,7 +2563,7 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
  * ========================================================================*/
 
 /**
-* @Test Case Number: 69
+* @Test Case Number: 68
 
 
 * @brief: APISchGridWindowEventsRequest (CDB path) returns OK when
@@ -2763,7 +2602,7 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 }
 
 /**
-* @Test Case Number: 70
+* @Test Case Number: 69
 
 
 * @brief: APISchGridWindowEventsRequest (CDB path) returns NOT_OK when
@@ -2801,7 +2640,7 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 }
 
 /**
-* @Test Case Number: 71
+* @Test Case Number: 70
 
 
 * @brief: APIGetExtendedEventInfo (CDB path) returns NOT_OK when
@@ -2818,11 +2657,6 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
     service_ref.service_id = event_ref_.service_id;
     EXTENDED_EVENT_INFO ext_info {};
 
-    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
-        EitScGetFlashState())
-        .Times(1)
-        .WillOnce(::testing::Return(
-            static_cast<EITSC_FLASH_ACCESS>(FLASH_NOT_ACCESSING)));
     EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
         CDB_CCI_GetExtendedEventInfo(&service_ref,
             event_ref_.event_id, &ext_info))

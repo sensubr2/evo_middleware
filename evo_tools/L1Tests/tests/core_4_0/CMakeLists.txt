@@ -165,6 +165,4 @@ cmake_minimum_required(VERSION 3.8)
         gmock_main
         gmock)
 
-    target_link_options(${This} PRIVATE -Wl,--allow-multiple-definition)
-
 enable_testing()

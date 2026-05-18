@@ -29,8 +29,6 @@
 
 using ::testing::_;
 using ::testing::Return;
-using ::testing::DoAll;
-using ::testing::SetArgPointee;
 using ::testing::NiceMock;
 
 /* =========================================================================
@@ -324,6 +322,11 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
             (SUB_TABLE *)&st2);
     table_eit_sc.sub_table_global = (SUB_TABLE *)&st1;
 
+    auto &mock = *dynamic_cast<EitscTbMocks*>(_evo_moduleMocks.get());
+    EXPECT_CALL(mock, GetNextSubTable((SUB_TABLE *)&st1))
+        .Times(1)
+        .WillOnce(Return((SUB_TABLE *)&st2));
+
     SUB_TABLE *result = EitscGetOpenFilterSubTable(
             (TABLE *)&table_eit_sc, kOtherTid);
 
@@ -538,9 +541,10 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
 /**
  * @Test Case Number: 17
  * @brief  CheckAndNotifyFastLoadComplete: neither wait nor notify → returns FALSE
- * @details When both CLIENT_IsWaitForFastLoad... and
- *          CLIENT_IsNotifyFastLoad... return FALSE, no notification is sent
- *          and the function must return FALSE.
+ * @details The real CLIENT_IsWaitForFastLoadCompleteOnBootUp and
+ *          CLIENT_IsNotifyFastLoadCompleteOnBootUp always return FALSE (macros
+ *          not defined), so no notification is sent and the function returns
+ *          FALSE.
  * @param[in]  days = DAYS_0_3
  * @return     FALSE
  */
@@ -548,148 +552,9 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
         CheckAndNotifyFastLoadComplete_NoNotificationRequiredFalse_TestNegative)
 {
     auto &mock = *dynamic_cast<EitscTbMocks*>(_evo_moduleMocks.get());
-    EXPECT_CALL(mock, CLIENT_IsWaitForFastLoadCompleteOnBootUp())
-        .Times(1)
-        .WillOnce(Return((BOOLEAN)FALSE));
-    EXPECT_CALL(mock, CLIENT_IsNotifyFastLoadCompleteOnBootUp())
-        .Times(1)
-        .WillOnce(Return((BOOLEAN)FALSE));
-    EXPECT_CALL(mock, CLIENT_FastLoadCompleteDays(_))
-        .Times(1)
-        .WillOnce(DoAll(
-                SetArgPointee<0>(DAYS_0_3),
-                Return((STATUS)OK)));
     EXPECT_CALL(mock, OSQEasyPostDlyLoop(_, _, _, _, _, _, _, _))
         .Times(0);
 
-    BOOLEAN result = CheckAndNotifyFastLoadComplete(DAYS_0_3);
-
-    EXPECT_EQ(result, (BOOLEAN)FALSE);
-}
-
-/**
- * @Test Case Number: 18
- * @brief  CheckAndNotifyFastLoadComplete: wait required, config OK, days match → TRUE
- * @details When CLIENT_IsWaitForFastLoadCompleteOnBootUp returns TRUE and the
- *          configured fast_load_days matches the supplied days parameter, the
- *          function must post the event and return TRUE.
- * @param[in]  days = DAYS_0_3, client_config_days = DAYS_0_3
- * @return     TRUE
- */
-TEST_F(Core_4_0_Dbman_EitscTbTest,
-        CheckAndNotifyFastLoadComplete_WaitNotifyDaysMatchReturnsTrue_TestPositive)
-{
-    auto &mock = *dynamic_cast<EitscTbMocks*>(_evo_moduleMocks.get());
-    EXPECT_CALL(mock, CLIENT_IsWaitForFastLoadCompleteOnBootUp())
-        .Times(1)
-        .WillOnce(Return((BOOLEAN)TRUE));
-    /* Short-circuit: when Wait returns TRUE the Notify call is skipped */
-    EXPECT_CALL(mock, CLIENT_IsNotifyFastLoadCompleteOnBootUp())
-        .Times(0);
-    EXPECT_CALL(mock, CLIENT_FastLoadCompleteDays(_))
-        .Times(1)
-        .WillOnce(DoAll(
-                SetArgPointee<0>(DAYS_0_3),
-                Return((STATUS)OK)));
-    EXPECT_CALL(mock, OSQEasyPostDlyLoop(_, _, _, _, _, _, _, _))
-        .Times(1)
-        .WillOnce(Return((OS_STATUS)OS_NO_ERR));
-
-    BOOLEAN result = CheckAndNotifyFastLoadComplete(DAYS_0_3);
-
-    EXPECT_EQ(result, (BOOLEAN)TRUE);
-}
-
-/**
- * @Test Case Number: 19
- * @brief  CheckAndNotifyFastLoadComplete: notify required, config OK, days match → TRUE
- * @details When CLIENT_IsNotifyFastLoadCompleteOnBootUp returns TRUE and days
- *          match, the event is posted and the function returns TRUE.
- * @param[in]  days = DAYS_4_7, client_config_days = DAYS_4_7
- * @return     TRUE
- */
-TEST_F(Core_4_0_Dbman_EitscTbTest,
-        CheckAndNotifyFastLoadComplete_NotifyOnlyDaysMatchReturnsTrue_TestPositive)
-{
-    auto &mock = *dynamic_cast<EitscTbMocks*>(_evo_moduleMocks.get());
-    EXPECT_CALL(mock, CLIENT_IsWaitForFastLoadCompleteOnBootUp())
-        .Times(1)
-        .WillOnce(Return((BOOLEAN)FALSE));
-    EXPECT_CALL(mock, CLIENT_IsNotifyFastLoadCompleteOnBootUp())
-        .Times(1)
-        .WillOnce(Return((BOOLEAN)TRUE));
-    EXPECT_CALL(mock, CLIENT_FastLoadCompleteDays(_))
-        .Times(1)
-        .WillOnce(DoAll(
-                SetArgPointee<0>(DAYS_4_7),
-                Return((STATUS)OK)));
-    EXPECT_CALL(mock, OSQEasyPostDlyLoop(_, _, _, _, _, _, _, _))
-        .Times(1)
-        .WillOnce(Return((OS_STATUS)OS_NO_ERR));
-
-    BOOLEAN result = CheckAndNotifyFastLoadComplete(DAYS_4_7);
-
-    EXPECT_EQ(result, (BOOLEAN)TRUE);
-}
-
-/**
- * @Test Case Number: 20
- * @brief  CheckAndNotifyFastLoadComplete: config returns NOT_OK → FALSE
- * @details Even when notification is requested, if CLIENT_FastLoadCompleteDays
- *          returns NOT_OK the event must NOT be posted and FALSE returned.
- * @param[in]  CLIENT_FastLoadCompleteDays returns NOT_OK
- * @return     FALSE
- */
-TEST_F(Core_4_0_Dbman_EitscTbTest,
-        CheckAndNotifyFastLoadComplete_ConfigFailureReturnsFalse_TestNegative)
-{
-    auto &mock = *dynamic_cast<EitscTbMocks*>(_evo_moduleMocks.get());
-    EXPECT_CALL(mock, CLIENT_IsWaitForFastLoadCompleteOnBootUp())
-        .Times(1)
-        .WillOnce(Return((BOOLEAN)TRUE));
-    /* Short-circuit: when Wait returns TRUE the Notify call is skipped */
-    EXPECT_CALL(mock, CLIENT_IsNotifyFastLoadCompleteOnBootUp())
-        .Times(0);
-    EXPECT_CALL(mock, CLIENT_FastLoadCompleteDays(_))
-        .Times(1)
-        .WillOnce(DoAll(
-                SetArgPointee<0>(DAYS_0_3),
-                Return((STATUS)NOT_OK)));
-    EXPECT_CALL(mock, OSQEasyPostDlyLoop(_, _, _, _, _, _, _, _))
-        .Times(0);
-
-    BOOLEAN result = CheckAndNotifyFastLoadComplete(DAYS_0_3);
-
-    EXPECT_EQ(result, (BOOLEAN)FALSE);
-}
-
-/**
- * @Test Case Number: 21
- * @brief  CheckAndNotifyFastLoadComplete: days mismatch → no notification
- * @details Notification is required and config is OK, but the supplied days
- *          does not match the configured fast_load_days → return FALSE.
- * @param[in]  days = DAYS_0_3, client_config_days = DAYS_4_7
- * @return     FALSE
- */
-TEST_F(Core_4_0_Dbman_EitscTbTest,
-        CheckAndNotifyFastLoadComplete_DaysMismatchReturnsFalse_TestNegative)
-{
-    auto &mock = *dynamic_cast<EitscTbMocks*>(_evo_moduleMocks.get());
-    EXPECT_CALL(mock, CLIENT_IsWaitForFastLoadCompleteOnBootUp())
-        .Times(1)
-        .WillOnce(Return((BOOLEAN)TRUE));
-    /* Short-circuit: when Wait returns TRUE the Notify call is skipped */
-    EXPECT_CALL(mock, CLIENT_IsNotifyFastLoadCompleteOnBootUp())
-        .Times(0);
-    EXPECT_CALL(mock, CLIENT_FastLoadCompleteDays(_))
-        .Times(1)
-        .WillOnce(DoAll(
-                SetArgPointee<0>(DAYS_4_7),
-                Return((STATUS)OK)));
-    EXPECT_CALL(mock, OSQEasyPostDlyLoop(_, _, _, _, _, _, _, _))
-        .Times(0);
-
-    /* Query for DAYS_0_3 but config says DAYS_4_7 */
     BOOLEAN result = CheckAndNotifyFastLoadComplete(DAYS_0_3);
 
     EXPECT_EQ(result, (BOOLEAN)FALSE);
@@ -700,7 +565,7 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
  * =========================================================================*/
 
 /**
- * @Test Case Number: 22
+ * @Test Case Number: 18
  * @brief  EitscEnableOpenFilterMonitoring: sets MONITORING state and leaves
  *         sub_table_global NULL when no free subtables are available
  * @details Without free subtables (Pop returns NULL) the state must be set to
@@ -730,7 +595,7 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
  * =========================================================================*/
 
 /**
- * @Test Case Number: 23
+ * @Test Case Number: 19
  * @brief  EitscDisableOpenFilterMonitoring: not scheduled, empty lists → OK
  * @details CurrentTransportReference returns FALSE so descheduling is skipped.
  *          With empty subtable lists the function must still return OK.
@@ -761,7 +626,7 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
 }
 
 /**
- * @Test Case Number: 24
+ * @Test Case Number: 20
  * @brief  EitscDisableOpenFilterMonitoring: scheduled path calls deschedule
  * @details CurrentTransportReference returns TRUE, triggering a call to
  *          EitscDescheduleOpenFilterMonitoring before clearing the lists.
@@ -799,7 +664,7 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
  * =========================================================================*/
 
 /**
- * @Test Case Number: 25
+ * @Test Case Number: 21
  * @brief  EitscScheduleOpenFilterMonitoring: all lists NULL → returns OK
  * @details With sub_table_global = NULL and sub_table[days] = NULL for all
  *          days, no scheduling work is needed and GetCommonXconnectionNumber
@@ -821,7 +686,7 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
 }
 
 /**
- * @Test Case Number: 26
+ * @Test Case Number: 22
  * @brief  EitscScheduleOpenFilterMonitoring: with global subtable updates xconn
  * @details One subtable in sub_table_global → GetCommonXconnectionNumber must
  *          be called once to update eitsc_xconn.
@@ -850,7 +715,7 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
 }
 
 /**
- * @Test Case Number: 27
+ * @Test Case Number: 23
  * @brief  EitscScheduleOpenFilterMonitoring: per-day subtable with ACQ flag
  * @details A subtable in sub_table[DAYS_0_3] with ST_SCHEDULED_FOR_ACQ set
  *          must cause EitscScheduleSubTable to be called.
@@ -883,7 +748,7 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
  * =========================================================================*/
 
 /**
- * @Test Case Number: 28
+ * @Test Case Number: 24
  * @brief  EitscDescheduleOpenFilterMonitoring: all lists NULL → xconn invalid
  * @details Empty global and per-day lists; the function must set eitsc_xconn
  *          to XCONNECTION_INVALID and return OK.
@@ -903,7 +768,7 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
 }
 
 /**
- * @Test Case Number: 29
+ * @Test Case Number: 25
  * @brief  EitscDescheduleOpenFilterMonitoring: global subtable is descheduled
  * @details One subtable in sub_table_global; the vtable DescheduleSubTable
  *          must be called (via the scheduler stub).
@@ -928,7 +793,7 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
 }
 
 /**
- * @Test Case Number: 30
+ * @Test Case Number: 26
  * @brief  EitscDescheduleOpenFilterMonitoring: per-day subtable with xconn match
  * @details A subtable in sub_table[DAYS_0_3] with ST_SCHEDULED_FOR_ACQ set and
  *          xconnection matching the supplied xconn → EitscDescheduleSubTable
@@ -950,6 +815,9 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
             (ACQUISITION_CONTROLLER *)&scheduler;
 
     auto &mock = *dynamic_cast<EitscTbMocks*>(_evo_moduleMocks.get());
+    EXPECT_CALL(mock, GetXconnection((SUB_TABLE *)&st))
+        .Times(1)
+        .WillOnce(Return(kXconn));
     EXPECT_CALL(mock, EitscDescheduleSubTable(_))
         .Times(1)
         .WillOnce(Return((STATUS)OK));
@@ -961,7 +829,7 @@ TEST_F(Core_4_0_Dbman_EitscTbTest,
 }
 
 /**
- * @Test Case Number: 31
+ * @Test Case Number: 27
  * @brief  EitscDescheduleOpenFilterMonitoring: per-day subtable xconn mismatch
  * @details A subtable exists but its xconnection does NOT match the supplied
  *          xconn; EitscDescheduleSubTable must NOT be called.

@@ -161,113 +161,96 @@ STATUS SetQuickSearchInterval(ULONG search_interval)
 void GetUshortFromTwoUbytes(UBYTE in_byte1, UBYTE byte2,
         USHORT *result)
 {
-    *result = (USHORT)(((USHORT)in_byte1 << 8U) | (USHORT)byte2);
+    GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .GetUshortFromTwoUbytes(in_byte1, byte2, result);
 }
 
 void GetUlongFromFourUbytes(UBYTE in_byte1, UBYTE in_byte2,
         UBYTE in_byte3, UBYTE in_byte4, ULONG *result)
 {
-    *result = ((ULONG)in_byte1 << 24U) | ((ULONG)in_byte2 << 16U)
-            | ((ULONG)in_byte3 << 8U) | (ULONG)in_byte4;
+    GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .GetUlongFromFourUbytes(in_byte1, in_byte2, in_byte3,
+                in_byte4, result);
 }
 
 USHORT NameOffsetInExInfo(UBYTE *extended_info)
 {
-    (void)extended_info;
-    return 0U;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .NameOffsetInExInfo(extended_info);
 }
 
 /* ---------------------------------------------------------------------------
- * Stubs required when DVBSI_SchEventServiceGroup / GetInBandEvent sections
- * become live (e.g. when tests call DVBSI_SchEventServiceGroup directly).
- * These functions live in other source files not compiled in this test
- * target.  All pointer parameters that would be opaque struct types are
- * declared as void* – calling convention is identical on all supported
- * platforms.
+ * Mock delegates — each function below routes through the active mock
+ * instance so individual tests can control return values via EXPECT_CALL.
+ * All pointer parameters that would be opaque struct types are declared
+ * as void* – calling convention is identical on all supported platforms.
  * --------------------------------------------------------------------------*/
 
-/* ProcessSchEventPresent / ProcessSchEventFollowing are defined in
- * eitsc_event.c (or similar).  Stub returns NOT_OK so that GetInBandEvent
- * falls through to the inter-data path or exits without side-effects. */
 STATUS ProcessSchEventPresent(void *norm_data_header, UBYTE max_size,
         GENRE_SCH_GRID_EVENT *grid_event, void *search)
 {
-    (void)norm_data_header;
-    (void)max_size;
-    (void)grid_event;
-    (void)search;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .ProcessSchEventPresent(norm_data_header, max_size,
+                grid_event, search);
 }
 
 STATUS ProcessSchEventFollowing(void *norm_data_header, UBYTE max_size,
         GENRE_SCH_GRID_EVENT *grid_event, void *search,
         BOOLEAN first_event)
 {
-    (void)norm_data_header;
-    (void)max_size;
-    (void)grid_event;
-    (void)search;
-    (void)first_event;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .ProcessSchEventFollowing(norm_data_header, max_size,
+                grid_event, search, first_event);
 }
 
 STATUS ProcessSchInterEventPresent(void *inter_data_header, UBYTE max_size,
         GENRE_SCH_GRID_EVENT *grid_event, void *search)
 {
-    (void)inter_data_header;
-    (void)max_size;
-    (void)grid_event;
-    (void)search;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .ProcessSchInterEventPresent(inter_data_header, max_size,
+                grid_event, search);
 }
 
 STATUS ProcessSchInterEventFollowing(void *inter_data_header, UBYTE max_size,
         GENRE_SCH_GRID_EVENT *grid_event, void *search,
         BOOLEAN first_event)
 {
-    (void)inter_data_header;
-    (void)max_size;
-    (void)grid_event;
-    (void)search;
-    (void)first_event;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .ProcessSchInterEventFollowing(inter_data_header, max_size,
+                grid_event, search, first_event);
 }
 
-/* GetLastEventOfSubtable: stub always returns NOT_OK so
- * GetInBandEvent does not invoke CheckIfEventInRequiredTime. */
+/* GetLastEventOfSubtable: delegates to mock so tests can control the
+ * return value (default NOT_OK). */
 STATUS GetLastEventOfSubtable(void *tid_extensions,
         GENRE_SCH_GRID_EVENT *last_event,
         UBYTE max_size, USHORT mjd_start_day)
 {
-    (void)tid_extensions;
-    (void)last_event;
-    (void)max_size;
-    (void)mjd_start_day;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .GetLastEventOfSubtable(tid_extensions, last_event,
+                max_size, mjd_start_day);
 }
 
-/* CheckIfEventInRequiredTime: stub returns FALSE (event not found). */
+/* CheckIfEventInRequiredTime: delegates to mock (default FALSE). */
 BOOLEAN CheckIfEventInRequiredTime(GENRE_SCH_GRID_EVENT *grid_event,
         void *event_time_date)
 {
-    (void)grid_event;
-    (void)event_time_date;
-    return (BOOLEAN)FALSE;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .CheckIfEventInRequiredTime(grid_event, event_time_date);
 }
 
-/* AddSecondsToNdsTime: stub does nothing (no-op). */
+/* AddSecondsToNdsTime: delegates to mock (default OK). */
 STATUS AddSecondsToNdsTime(NDS_TIME *nds_time, LONG seconds)
 {
-    (void)nds_time;
-    (void)seconds;
-    return OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .AddSecondsToNdsTime(nds_time, seconds);
 }
 
-/* ConvertNdsTimeToTimeStamp: stub returns 0. */
+/* ConvertNdsTimeToTimeStamp: delegates to mock (default 0). */
 ULONG ConvertNdsTimeToTimeStamp(const NDS_TIME *p_ndsTime)
 {
-    (void)p_ndsTime;
-    return 0UL;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .ConvertNdsTimeToTimeStamp(p_ndsTime);
 }
 
 /* APIGetDescriptor: delegates to mock so individual tests can control
@@ -281,77 +264,59 @@ STATUS APIGetDescriptor(ULONG desc, TABLE_TYPE table_id, ULONG priv_desc,
                 info_buffer, info_buffer_length);
 }
 
-/* GetEitScSubtableDays: stub returns NOT_OK so grid-window sub-table day
- * queries fail gracefully without side-effects. */
+/* GetEitScSubtableDays: delegates to mock (default NOT_OK). */
 STATUS GetEitScSubtableDays(DB_ACCESS_CONTROL *access_ctrl, USHORT *days)
 {
-    (void)access_ctrl;
-    (void)days;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .GetEitScSubtableDays(access_ctrl, days);
 }
 
-/* GridWindowProcessSchEventPresent: stub returns NOT_OK.
- * Uses void* for the opaque EIT_NORM_DATA_HEADER and DIS_SEARCH_TIMES
- * parameters, matching calling convention. */
+/* GridWindowProcessSchEventPresent: delegates to mock (default NOT_OK). */
 STATUS GridWindowProcessSchEventPresent(void *norm_data_header,
         UBYTE max_size, UBYTE max_synopsis_len,
         GRID_EVENT_INFO *grid_event,
         void *search, USHORT info_req_flag)
 {
-    (void)norm_data_header;
-    (void)max_size;
-    (void)max_synopsis_len;
-    (void)grid_event;
-    (void)search;
-    (void)info_req_flag;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .GridWindowProcessSchEventPresent(norm_data_header,
+                max_size, max_synopsis_len,
+                grid_event, search, info_req_flag);
 }
 
-/* GridWindowProcessSchEventFollowing: stub returns NOT_OK. */
+/* GridWindowProcessSchEventFollowing: delegates to mock (default NOT_OK). */
 STATUS GridWindowProcessSchEventFollowing(void *norm_data_header,
         UBYTE max_size, UBYTE max_synopsis_len,
         GRID_EVENT_INFO *grid_event,
         void *search, BOOLEAN first_event, USHORT info_req_flag)
 {
-    (void)norm_data_header;
-    (void)max_size;
-    (void)max_synopsis_len;
-    (void)grid_event;
-    (void)search;
-    (void)first_event;
-    (void)info_req_flag;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .GridWindowProcessSchEventFollowing(norm_data_header,
+                max_size, max_synopsis_len,
+                grid_event, search, first_event, info_req_flag);
 }
 
-/* GridWindowProcessSchInterEventPresent: stub returns NOT_OK. */
+/* GridWindowProcessSchInterEventPresent: delegates to mock (default NOT_OK). */
 STATUS GridWindowProcessSchInterEventPresent(void *inter_data_header,
         UBYTE max_size, UBYTE max_synopsis_len,
         GRID_EVENT_INFO *grid_event,
         void *search, USHORT info_req_flag)
 {
-    (void)inter_data_header;
-    (void)max_size;
-    (void)max_synopsis_len;
-    (void)grid_event;
-    (void)search;
-    (void)info_req_flag;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .GridWindowProcessSchInterEventPresent(inter_data_header,
+                max_size, max_synopsis_len,
+                grid_event, search, info_req_flag);
 }
 
-/* GridWindowProcessSchInterEventFollowing: stub returns NOT_OK. */
+/* GridWindowProcessSchInterEventFollowing: delegates to mock (default NOT_OK). */
 STATUS GridWindowProcessSchInterEventFollowing(void *inter_data_header,
         UBYTE max_size, UBYTE max_synopsis_len,
         GRID_EVENT_INFO *grid_event,
         void *search, BOOLEAN first_event, USHORT info_req_flag)
 {
-    (void)inter_data_header;
-    (void)max_size;
-    (void)max_synopsis_len;
-    (void)grid_event;
-    (void)search;
-    (void)first_event;
-    (void)info_req_flag;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .GridWindowProcessSchInterEventFollowing(inter_data_header,
+                max_size, max_synopsis_len,
+                grid_event, search, first_event, info_req_flag);
 }
 
 #if defined(STORE_EITSC_ONLY_IN_CDB) && defined(CDB_USED)
@@ -361,12 +326,6 @@ STATUS GridWindowProcessSchInterEventFollowing(void *inter_data_header,
  * Each function delegates to the mock so individual tests can control the
  * return value for each CDB-path scenario.
  * --------------------------------------------------------------------------*/
-
-EITSC_FLASH_ACCESS EitScGetFlashState(void)
-{
-    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
-        .EitScGetFlashState();
-}
 
 STATUS CDB_CCI_SchEventServiceGroup(
         SERVICE_REF *service_reference,
@@ -449,27 +408,21 @@ STATUS CDB_CCI_GetExtendedCRIDInfo(
                 data_in_ex_info);
 }
 
-/* CDB_CCI_SchFirstEventInfo / CDB_CCI_SchNextEventInfo:
- * Called by the static helpers ProcessSchFirstEventInfo /
- * ProcessSchNextEventInfo (which back DBM_Get_First_Event_Info and
- * DBM_Get_Next_Event_Info).  No test exercises these paths directly so
- * simple NOT_OK stubs are sufficient.
- * CR_EVENT_DATA* is declared as void* here to avoid pulling in the full
- * crcommon.h header chain – calling convention is identical on all
- * supported platforms. */
+/* CDB_CCI_SchFirstEventInfo / CDB_CCI_SchNextEventInfo: delegate to mock
+ * (default NOT_OK). CR_EVENT_DATA* is declared as void* here to avoid
+ * pulling in the full crcommon.h header chain – calling convention is
+ * identical on all supported platforms. */
 STATUS CDB_CCI_SchFirstEventInfo(SERVICE_REF *serv_ref,
         ULONG event_start_time, void *event_data)
 {
-    (void)serv_ref;
-    (void)event_start_time;
-    (void)event_data;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .CDB_CCI_SchFirstEventInfo(serv_ref, event_start_time, event_data);
 }
 
 STATUS CDB_CCI_SchNextEventInfo(void *event_data)
 {
-    (void)event_data;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .CDB_CCI_SchNextEventInfo(event_data);
 }
 
 #endif /* STORE_EITSC_ONLY_IN_CDB && CDB_USED */
@@ -481,102 +434,86 @@ STATUS CDB_CCI_SchNextEventInfo(void *event_data)
  * links all source files without dead-code removal.
  * --------------------------------------------------------------------------*/
 
-/* DBM_GetBouquetId: stub returns 0 (no bouquet). */
+/* DBM_GetBouquetId: delegates to mock (default 0). */
 USHORT DBM_GetBouquetId(void)
 {
-    return 0U;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .DBM_GetBouquetId();
 }
 
-/* InitTableAccess: stub returns NOT_OK (table not accessible). */
+/* InitTableAccess: delegates to mock (default NOT_OK). */
 STATUS InitTableAccess(DB_ACCESS_CONTROL *access, UBYTE **section,
         TABLE_TYPE table, USHORT extension, XCONNECTION xconnection)
 {
-    (void)access;
-    (void)section;
-    (void)table;
-    (void)extension;
-    (void)xconnection;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .InitTableAccess(access, section, table, extension, xconnection);
 }
 
-/* ExtractNetworkIdFromNitTable: stub returns 0. */
+/* ExtractNetworkIdFromNitTable: delegates to mock (default 0). */
 USHORT ExtractNetworkIdFromNitTable(void)
 {
-    return 0U;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .ExtractNetworkIdFromNitTable();
 }
 
-/* BatNitCountNumServices: stub sets count to 0 and returns NOT_OK. */
+/* BatNitCountNumServices: delegates to mock (default NOT_OK). */
 STATUS BatNitCountNumServices(UBYTE *section, UBYTE service_type,
         USHORT *service_count)
 {
-    (void)section;
-    (void)service_type;
-    if (service_count != NULL) { *service_count = 0U; }
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .BatNitCountNumServices(section, service_type, service_count);
 }
 
-/* LocateNextSection: stub returns NOT_OK (no more sections). */
+/* LocateNextSection: delegates to mock (default NOT_OK). */
 STATUS LocateNextSection(DB_ACCESS_CONTROL *access_ctrl,
         UBYTE **section_data)
 {
-    (void)access_ctrl;
-    (void)section_data;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .LocateNextSection(access_ctrl, section_data);
 }
 
-/* BatNitServiceRef: stub returns NOT_OK. */
+/* BatNitServiceRef: delegates to mock (default NOT_OK). */
 STATUS BatNitServiceRef(UBYTE *section, USHORT service_number,
         UBYTE service_type, SERVICE_REF *service_ref,
         USHORT *service_count)
 {
-    (void)section;
-    (void)service_number;
-    (void)service_type;
-    (void)service_ref;
-    (void)service_count;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .BatNitServiceRef(section, service_number, service_type,
+                service_ref, service_count);
 }
 
-/* GetNormFirstEventInfo / GetInterFirstEventInfo: stubs return NOT_OK.
+/* GetNormFirstEventInfo / GetInterFirstEventInfo: delegate to mock (default NOT_OK).
  * Opaque EIT data-header pointers are declared as void* to avoid pulling
  * in the full eitsc.h header chain.  Calling convention is identical. */
 STATUS GetNormFirstEventInfo(void *norm_data_header,
         ULONG event_start_time, void *event_data, USHORT start_date)
 {
-    (void)norm_data_header;
-    (void)event_start_time;
-    (void)event_data;
-    (void)start_date;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .GetNormFirstEventInfo(norm_data_header, event_start_time,
+                event_data, start_date);
 }
 
 STATUS GetInterFirstEventInfo(void *inter_data_header,
         ULONG event_start_time, void *event_data, USHORT start_date)
 {
-    (void)inter_data_header;
-    (void)event_start_time;
-    (void)event_data;
-    (void)start_date;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .GetInterFirstEventInfo(inter_data_header, event_start_time,
+                event_data, start_date);
 }
 
-/* GetNormNextEventInfo / GetInterNextEventInfo: stubs return NOT_OK. */
+/* GetNormNextEventInfo / GetInterNextEventInfo: delegate to mock (default NOT_OK). */
 STATUS GetNormNextEventInfo(void *norm_data_header,
         void *event_data, USHORT start_date)
 {
-    (void)norm_data_header;
-    (void)event_data;
-    (void)start_date;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .GetNormNextEventInfo(norm_data_header, event_data, start_date);
 }
 
 STATUS GetInterNextEventInfo(void *inter_data_header,
         void *event_data, USHORT start_date)
 {
-    (void)inter_data_header;
-    (void)event_data;
-    (void)start_date;
-    return NOT_OK;
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .GetInterNextEventInfo(inter_data_header, event_data, start_date);
 }
 
 }  /* extern "C" */

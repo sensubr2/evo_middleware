@@ -105,10 +105,93 @@ public:
          DESC_INPUT_DATA desc_input,
          UBYTE *info_buffer, USHORT *info_buffer_length), ());
 
-#if defined(STORE_EITSC_ONLY_IN_CDB) && defined(CDB_USED)
-    /* Flash state query mock (STORE_EITSC_ONLY_IN_CDB path) */
-    MOCK_METHOD(EITSC_FLASH_ACCESS, EitScGetFlashState, (), ());
+    /* Converted from stubs: ProcessSch* event helpers (void* for opaque headers) */
+    MOCK_METHOD(STATUS, ProcessSchEventPresent,
+        (void *norm_data_header, UBYTE max_size,
+         GENRE_SCH_GRID_EVENT *grid_event, void *search), ());
+    MOCK_METHOD(STATUS, ProcessSchEventFollowing,
+        (void *norm_data_header, UBYTE max_size,
+         GENRE_SCH_GRID_EVENT *grid_event, void *search,
+         BOOLEAN first_event), ());
+    MOCK_METHOD(STATUS, ProcessSchInterEventPresent,
+        (void *inter_data_header, UBYTE max_size,
+         GENRE_SCH_GRID_EVENT *grid_event, void *search), ());
+    MOCK_METHOD(STATUS, ProcessSchInterEventFollowing,
+        (void *inter_data_header, UBYTE max_size,
+         GENRE_SCH_GRID_EVENT *grid_event, void *search,
+         BOOLEAN first_event), ());
+    MOCK_METHOD(STATUS, GetLastEventOfSubtable,
+        (void *tid_extensions, GENRE_SCH_GRID_EVENT *last_event,
+         UBYTE max_size, USHORT mjd_start_day), ());
+    MOCK_METHOD(BOOLEAN, CheckIfEventInRequiredTime,
+        (GENRE_SCH_GRID_EVENT *grid_event, void *event_time_date), ());
 
+    /* NDS time helpers */
+    MOCK_METHOD(STATUS, AddSecondsToNdsTime,
+        (NDS_TIME *nds_time, LONG seconds), ());
+    MOCK_METHOD(ULONG, ConvertNdsTimeToTimeStamp,
+        (const NDS_TIME *p_ndsTime), ());
+
+    /* EIT sub-table day query */
+    MOCK_METHOD(STATUS, GetEitScSubtableDays,
+        (DB_ACCESS_CONTROL *access_ctrl, USHORT *days), ());
+
+    /* GridWindow ProcessSch* helpers (void* for opaque data headers) */
+    MOCK_METHOD(STATUS, GridWindowProcessSchEventPresent,
+        (void *norm_data_header, UBYTE max_size, UBYTE max_synopsis_len,
+         GRID_EVENT_INFO *grid_event, void *search,
+         USHORT info_req_flag), ());
+    MOCK_METHOD(STATUS, GridWindowProcessSchEventFollowing,
+        (void *norm_data_header, UBYTE max_size, UBYTE max_synopsis_len,
+         GRID_EVENT_INFO *grid_event, void *search,
+         BOOLEAN first_event, USHORT info_req_flag), ());
+    MOCK_METHOD(STATUS, GridWindowProcessSchInterEventPresent,
+        (void *inter_data_header, UBYTE max_size, UBYTE max_synopsis_len,
+         GRID_EVENT_INFO *grid_event, void *search,
+         USHORT info_req_flag), ());
+    MOCK_METHOD(STATUS, GridWindowProcessSchInterEventFollowing,
+        (void *inter_data_header, UBYTE max_size, UBYTE max_synopsis_len,
+         GRID_EVENT_INFO *grid_event, void *search,
+         BOOLEAN first_event, USHORT info_req_flag), ());
+
+    /* Service/section DB helpers */
+    MOCK_METHOD(USHORT, DBM_GetBouquetId, (), ());
+    MOCK_METHOD(STATUS, InitTableAccess,
+        (DB_ACCESS_CONTROL *access, UBYTE **section,
+         TABLE_TYPE table, USHORT extension,
+         XCONNECTION xconnection), ());
+    MOCK_METHOD(USHORT, ExtractNetworkIdFromNitTable, (), ());
+    MOCK_METHOD(STATUS, BatNitCountNumServices,
+        (UBYTE *section, UBYTE service_type, USHORT *service_count), ());
+    MOCK_METHOD(STATUS, LocateNextSection,
+        (DB_ACCESS_CONTROL *access_ctrl, UBYTE **section_data), ());
+    MOCK_METHOD(STATUS, BatNitServiceRef,
+        (UBYTE *section, USHORT service_number, UBYTE service_type,
+         SERVICE_REF *service_ref, USHORT *service_count), ());
+
+    /* First/Next event info helpers (void* for opaque headers and event_data) */
+    MOCK_METHOD(STATUS, GetNormFirstEventInfo,
+        (void *norm_data_header, ULONG event_start_time,
+         void *event_data, USHORT start_date), ());
+    MOCK_METHOD(STATUS, GetInterFirstEventInfo,
+        (void *inter_data_header, ULONG event_start_time,
+         void *event_data, USHORT start_date), ());
+    MOCK_METHOD(STATUS, GetNormNextEventInfo,
+        (void *norm_data_header, void *event_data, USHORT start_date), ());
+    MOCK_METHOD(STATUS, GetInterNextEventInfo,
+        (void *inter_data_header, void *event_data, USHORT start_date), ());
+
+    /* Extended-info name offset helper */
+    MOCK_METHOD(USHORT, NameOffsetInExInfo, (UBYTE *extended_info), ());
+
+    /* Byte-assembly utility mocks */
+    MOCK_METHOD(void, GetUshortFromTwoUbytes,
+        (UBYTE in_byte1, UBYTE byte2, USHORT *result), ());
+    MOCK_METHOD(void, GetUlongFromFourUbytes,
+        (UBYTE in_byte1, UBYTE in_byte2, UBYTE in_byte3, UBYTE in_byte4,
+         ULONG *result), ());
+
+#if defined(STORE_EITSC_ONLY_IN_CDB) && defined(CDB_USED)
     /* CDB CCI mocks used by STORE_EITSC_ONLY_IN_CDB code paths */
     MOCK_METHOD(STATUS, CDB_CCI_SchEventServiceGroup,
         (SERVICE_REF *service_reference,
@@ -143,7 +226,15 @@ public:
     MOCK_METHOD(STATUS, CDB_CCI_GetExtendedCRIDInfo,
         (DVB_EVENT_REF *dvb_event_ref,
          DATA_IN_EX_INFO *data_in_ex_info), ());
+
+    /* CDB first/next event info stubs */
+    MOCK_METHOD(STATUS, CDB_CCI_SchFirstEventInfo,
+        (SERVICE_REF *serv_ref, ULONG event_start_time,
+         void *event_data), ());
+    MOCK_METHOD(STATUS, CDB_CCI_SchNextEventInfo,
+        (void *event_data), ());
 #endif /* STORE_EITSC_ONLY_IN_CDB && CDB_USED */
+
 };
 
 #endif

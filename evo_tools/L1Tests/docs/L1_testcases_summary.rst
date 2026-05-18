@@ -15,7 +15,7 @@ The following table provides a quick overview of all components and their test c
    * - Component Name
      - Test Case Count
    * - AppEngine
-     - 203
+      - 219
    * - AppEngineRPC
      - 8
    * - AppEngServer
@@ -23,29 +23,29 @@ The following table provides a quick overview of all components and their test c
    * - cmaf_ib
      - 27
    * - Core_4_0
-     - 274
+      - 282
    * - Data_Provider
      - 10
    * - EpgEngine
      - 47
    * - HDI_CDI_SHIM_2_0
-     - 61
+      - 58
    * - logging_client
      - 12
    * - MH_NOTIFICATION_SERVICES
      - 39
    * - Processes
-     - 61
+      - 62
    * - player
-     - 9
+      - 21
    * - qt_glue
-     - 30
+      - 36
    * - qt_plugins
-     - 31
+      - 42
    * - storage_util
      - 6
    * - **Total**
-     - **827**
+      - **878**
 
 .. contents::
    :depth: 2
@@ -93,7 +93,7 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 7
      - This test suite covers HDMI CEC initialization, cached getter/setter behavior, NVRAM synchronization, error handling for storage failures, NULL pointer validation, and One-Touch Play state handling.
 
-**Total AppEngine Component Test Cases: 203**
+**Total AppEngine Component Test Cases: 219**
 
 .. _appengrpc_component_l1_testcases_summary:
 
@@ -189,13 +189,13 @@ This section summarizes the test cases implemented in the Core_4_0 component.
      - This test suite verifies client configuration handling for transient lock caching, auto-standby reboot config parsing (mandatory/optional fields), HDMI CEC default configuration retrieval including NULL pointer validation and repeated-call consistency, and CLIENT_GetTPListAppInfo (valid pointer populates app_type and app_id from compile-time macro, and NULL pointer error handling).
 
    * - eitsc_nqTest.cpp
-     - 71
+     - 70
      - This test suite covers APISchGetEventInfoByEventId, APIRetrieveExtendedEventInfo, APISchEventExtendedInfo, APIGetExtendedEventInfo, APIGetEventRepeatInfo, APISignupResSetJITWindow, APISignupResSetQuickSearchInterval, DVBSI_SchEventDescription, APISchEventDescription, DVBSI_GetDVBExtendedEventInfo, APISchGetSeriesCridInfo, APISchCheckEvGroup, RepeatInfo, RecordReplayAccessInfo, SeriesInfo, LimitEventCount, APISchGridWindowEvents, APISchGridWindowEventsRequest, APIGetRecordReplayAccessInfo, APIGetRecordReplayAccessInfoEx, APISchCancelGridWindowEventsRequest, APIGetEventPropertySync, and APIGetSchEpgInformation across success, failure, null-input, and boundary scenarios. Additional tests compiled under STORE_EITSC_ONLY_IN_CDB cover corresponding CDB code paths.
    * - eitsc_tbTest.cpp
-     - 31
-     - This test suite validates InitEitServices (service-count thresholds and acquisition-state reset), EitscIsStateProperToScheduleSubTable (ACQUISITION and MONITORING states under dual FAST_LOAD/OFM compilation), EitscGetOpenFilterSubTable (empty list, match, no-match, and multi-entry list), EitscEnableOpenFilterAcquisition/EitscDisableOpenFilterAcquisition/EitscScheduleOpenFilterAcquisition/EitscDescheduleOpenFilterAcquisition, CheckAndNotifyFastLoadComplete (wait/notify flags, config failures, days-mismatch), and EitscEnableOpenFilterMonitoring/EitscDisableOpenFilterMonitoring/EitscScheduleOpenFilterMonitoring/EitscDescheduleOpenFilterMonitoring across positive, negative, and boundary scenarios.
+     - 27
+     - This test suite validates InitEitServices (service-count thresholds and acquisition-state reset), EitscIsStateProperToScheduleSubTable (ACQUISITION and MONITORING states under dual FAST_LOAD/OFM compilation), EitscGetOpenFilterSubTable (empty list, match, no-match, and multi-entry list), EitscEnableOpenFilterAcquisition/EitscDisableOpenFilterAcquisition/EitscScheduleOpenFilterAcquisition/EitscDescheduleOpenFilterAcquisition, CheckAndNotifyFastLoadComplete (no-notification path), and EitscEnableOpenFilterMonitoring/EitscDisableOpenFilterMonitoring/EitscScheduleOpenFilterMonitoring/EitscDescheduleOpenFilterMonitoring across positive, negative, and boundary scenarios.
 
-**Total Core_4_0 Component Test Cases: 274**
+**Total Core_4_0 Component Test Cases: 282**
 
 .. _data_provider_component_l1_testcases_summary:
 
@@ -283,7 +283,7 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
        error paths via OneTouchPlay using the new HDMI_CEC_DIAG_OUTPUT_INFO
        struct-based API with HDMI_CEC_DIAG_WRITE_ERROR_STATUS enum values).
 
-**Total HDI_CDI_SHIM_2_0 Component Test Cases: 61**
+**Total HDI_CDI_SHIM_2_0 Component Test Cases: 58**
 
 .. _logging_client_component_l1_testcases_summary:
 
@@ -346,7 +346,7 @@ This section summarizes the test cases implemented in the player component.
      - 3
      - This test suite validates the PLAYER_StartSession function, focusing on basic parameter validation and error condition handling. Tests cover NULL handle pointer scenarios, empty content ID handling, and various context ID validation including boundary conditions. The test fixture initializes the unified player structure to simulate PLAYER_Init() state and configures plugin information for HDDPLAY session type.
 
-**Total player Component Test Cases: 3**
+**Total player Component Test Cases: 21**
 
 .. _processes_component_l1_testcases_summary:
 
@@ -366,7 +366,7 @@ This section summarizes the test cases implemented in the Processes component.
      - 61
      - This test suite verifies NSEventsListener_CB function, covering signal lost/lock, service list/logo updates, TDT/TOT updates, record stopped, CA status, device info, ping status, conflict events, interactive app, MGW client status, WiFi/network status, standby events, Bluetooth events, RCU OTA, signal quality/status, system/device/disk status, settings/reminder/bmail events, DCSS/network scan, CA card config, new program/provision/customer info/battery status, tune to broadcaster, QR code/watermark/VWS/commercial icon info, and negative scenarios.
 
-**Total Processes Component Test Cases: 61**
+**Total Processes Component Test Cases: 62**
 
 .. _player_component_l1_testcases_summary:
 
@@ -386,7 +386,7 @@ This section summarizes the test cases implemented in the player component.
      - 9
      - This test suite covers player initialization (PLAYER_Init) and session management (PLAYER_StartSession), including successful initialization, double initialization prevention, semaphore creation failure handling, state verification, pre-existing state cleanup, retry after failure, and basic parameter validation for session start.
 
-**Total player Component Test Cases: 9**
+**Total player Component Test Cases: 21**
 
 .. _qt_glue_component_l1_testcases_summary:
 
@@ -406,7 +406,7 @@ This section summarizes the test cases implemented in the qt_glue component.
      - 30
      - This test suite validates EvoPlatform API functions, including household ID management, commercial icon info retrieval, VWS event notifications, audio resource management, battery status notifications, error handling, and edge cases.
 
-**Total qt_glue Component Test Cases: 30**
+**Total qt_glue Component Test Cases: 36**
 
 .. _qt_plugins_component_l1_testcases_summary:
 
@@ -438,7 +438,7 @@ This section summarizes the test cases implemented in the qt_plugins component.
      - 3
      - This test suite validates the BroadcasterNetworkTuneTimer clearTimer() function, verifying successful platform API invocation, multiple consecutive calls handling, and robustness/no-crash scenarios.
 
-**Total qt_plugins Component Test Cases: 31**
+**Total qt_plugins Component Test Cases: 42**
 
 .. _storage_util_component_l1_testcases_summary:
 
@@ -462,7 +462,7 @@ This section summarizes the test cases implemented in the storage_util component
 
 Total Test Case Count
 ---------------------
-Total test case count is **827**.
+Total test case count is **878**.
 
 .. note::
-   This includes test cases from all components: AppEngine (203), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (274), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (61), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (9), Processes (61), qt_glue (30), qt_plugins (31), and storage_util (6).
+   This includes test cases from all components: AppEngine (219), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (58), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (6).
