@@ -392,3 +392,8 @@ void iengine_ixmlDocument_free( IN IXML_Document * doc )
 {
 	return;
 }
+
+STATUS APISendSelfEvent(unsigned long event, void *payload, int payload_length)
+{
+	return OK;
+}

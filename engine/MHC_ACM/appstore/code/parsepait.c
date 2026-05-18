@@ -53,6 +53,9 @@
 #include "psclite_nvram.h"
 #include "storage_api.h"
 #include "client_cfg.h"
+#include "apiinit.h"
+#include "appevent.h"
+#include "mhcclient.h"
 
 #if (defined _DEBUG  || defined WIN32)
     #define EPGE_DBG(params) EPGE_APPSTORE_DBG(params)
@@ -68,7 +71,10 @@
 			  }
 /************************************************/
 
-
+#define PAIT_XML_NODE_ATTR_VER      "ver"
+#define PAIT_XML_NODE_ATTR_TYPE     "type"
+#define PAIT_XML_NODE_ATTR_APP_ID   "app_id"
+#define PAIT_XML_NODE_ATTR_VERSION  "version"
 
 static PaitVersionCheckStatus paitVerChecked = CHECKSTATUS_INVALID;
 static int f_numberOfAppsInPAIT = 0;
@@ -149,6 +155,19 @@ STATUS ProcessApplicationList(IXML_Node* node, AppInfoList** appList)
 	ApplicationDescriptor* appDesc;
 	DCSS_REPROGRAMMING_CONFIGURATION dcss_reprogramming_config = {0};
 	STATUS status = OK;
+	TPLIST_PAIT_APP_INFO tp_list_app_info = {0};
+	STATUS tp_list_status = ERROR;
+	UBYTE app_type_from_xml = 0;
+	UBYTE app_id_from_xml = 0;
+	UBYTE xml_app_version = 0;
+	STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO stored_version_info = {0};
+	STATUS storage_status = ERROR;
+	UBYTE tplist_pait_version = 0;
+	APPENG_MHC_TPLIST_VERSION_PAYLOAD version_payload = {0};
+	IXML_Node *pait_node = NULL;
+	IXML_NamedNodeMap *pait_nnMap = NULL;
+	char *pait_ver = NULL;
+	BOOLEAN tp_list_app_found = FALSE;
 
 	AppInfoList_Create(&list);
 	if(!list)
@@ -187,6 +206,32 @@ STATUS ProcessApplicationList(IXML_Node* node, AppInfoList** appList)
 		}
 	}
 	iengine_ixmlNamedNodeMap_free(nnMap);
+
+	tp_list_status = CLIENT_GetTPListAppInfo(&tp_list_app_info);
+
+	/* Fetch PAIT version from parent <PAIT> node for TP list version comparison */
+	if (tp_list_status == OK)
+	{
+		pait_node = iengine_ixmlNode_getParentNode(node);
+		if (pait_node != NULL)
+		{
+			pait_nnMap = iengine_ixmlNode_getAttributes(pait_node);
+			if (pait_nnMap != NULL)
+			{
+				pait_ver = (char*)iengine_ixmlNode_getNodeValue(
+					iengine_ixmlNamedNodeMap_getNamedItem(pait_nnMap, PAIT_XML_NODE_ATTR_VER));
+				if (pait_ver != NULL)
+				{
+					convertVersionToDecimal(pait_ver, &tplist_pait_version);
+					EPGE_DBG(("ProcessApplicationList pait_version[%d]",
+						tplist_pait_version));
+				}
+				iengine_ixmlNamedNodeMap_free(pait_nnMap);
+				pait_nnMap = NULL;
+			}
+		}
+	}
+
 	sibling = iengine_ixmlNode_getFirstChild(node);
 
 	while(i)
@@ -194,6 +239,78 @@ STATUS ProcessApplicationList(IXML_Node* node, AppInfoList** appList)
 		if(!sibling)	break;
 		str = (UBYTE*)iengine_ixmlNode_getNodeName(sibling);
 		if(safeStrCmp((const UBYTE*)str,(const UBYTE*)"application")) 	break;
+
+		/* Identify TP list application by type and app_id */
+		if ((tp_list_status == OK) && (!tp_list_app_found))
+		{
+			nnMap = iengine_ixmlNode_getAttributes(sibling);
+			str = (UBYTE*)iengine_ixmlNode_getNodeValue(
+				iengine_ixmlNamedNodeMap_getNamedItem(nnMap, PAIT_XML_NODE_ATTR_TYPE));
+			app_type_from_xml = (UBYTE)AppStore_PARSEPAIT_atoi((char *)str);
+			str = (UBYTE*)iengine_ixmlNode_getNodeValue(
+				iengine_ixmlNamedNodeMap_getNamedItem(nnMap, PAIT_XML_NODE_ATTR_APP_ID));
+			app_id_from_xml = (UBYTE)AppStore_PARSEPAIT_atoi((char *)str);
+
+			if ((app_type_from_xml == tp_list_app_info.app_type) &&
+				(app_id_from_xml == tp_list_app_info.app_id))
+			{
+				/* TP list app identified: skip appDesc, check version */
+				tp_list_app_found = TRUE;
+				xml_app_version = 0;
+				str = (UBYTE*)iengine_ixmlNode_getNodeValue(
+					iengine_ixmlNamedNodeMap_getNamedItem(nnMap, PAIT_XML_NODE_ATTR_VERSION));
+				if (str != NULL)
+				{
+					convertVersionToDecimal((char *)str, &xml_app_version);
+				}
+				iengine_ixmlNamedNodeMap_free(nnMap);
+				nnMap = NULL;
+
+				storage_status = STORAGE_API_GetPAITTransponderListVersionInfo(
+					&stored_version_info);
+				if (storage_status == OK)
+				{
+					/* Both PAIT version and app version must change together
+					 * to trigger a TP list version-changed notification. */
+					if ((tplist_pait_version != stored_version_info.pait_version)
+						&& (xml_app_version != stored_version_info.app_version))
+					{
+						EPGE_DBG(("ProcessApplicationList TP list app"
+							" version update: pait xml[%d] stored[%d]"
+							" app xml[%d] stored[%d]",
+							tplist_pait_version,
+							stored_version_info.pait_version,
+							xml_app_version,
+							stored_version_info.app_version));
+
+						version_payload.pait_version = tplist_pait_version;
+						version_payload.app_version = xml_app_version;
+						APISendSelfEvent(AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED,
+							(void *)&version_payload,
+							sizeof(APPENG_MHC_TPLIST_VERSION_PAYLOAD));
+					}
+					else
+					{
+						EPGE_DBG(("ProcessApplicationList TP list app"
+							" versions unchanged: pait[%d] app[%d]",
+							tplist_pait_version, xml_app_version));
+					}
+				}
+				else
+				{
+					EPGE_DBG(("ProcessApplicationList"
+						" STORAGE_API_GetPAITTransponderListVersionInfo"
+						" failed"));
+				}
+
+				sibling = iengine_ixmlNode_getNextSibling(sibling);
+				i--;
+				continue;
+			}
+			iengine_ixmlNamedNodeMap_free(nnMap);
+			nnMap = NULL;
+		}
+
 		appDesc = APIMalloc(sizeof(ApplicationDescriptor));
 		if(!appDesc)	break;
 		memset(appDesc,0,sizeof(ApplicationDescriptor));
@@ -230,7 +347,7 @@ STATUS ProcessApplicationDesc(IXML_Node* node, ApplicationDescriptor* appDesc)
 
 	nnMap = iengine_ixmlNode_getAttributes(node);
 
-	str = (UBYTE*)iengine_ixmlNode_getNodeValue(iengine_ixmlNamedNodeMap_getNamedItem(nnMap,"type"));
+	str = (UBYTE*)iengine_ixmlNode_getNodeValue(iengine_ixmlNamedNodeMap_getNamedItem(nnMap,PAIT_XML_NODE_ATTR_TYPE));
 	var = AppStore_PARSEPAIT_atoi((char *)str);
 	appDesc->type = var;
 
@@ -238,11 +355,11 @@ STATUS ProcessApplicationDesc(IXML_Node* node, ApplicationDescriptor* appDesc)
 	var = AppStore_PARSEPAIT_atoi((char *)str);
 	appDesc->providerID = var;
 
-	str = (UBYTE*)iengine_ixmlNode_getNodeValue(iengine_ixmlNamedNodeMap_getNamedItem(nnMap,"app_id"));
+	str = (UBYTE*)iengine_ixmlNode_getNodeValue(iengine_ixmlNamedNodeMap_getNamedItem(nnMap,PAIT_XML_NODE_ATTR_APP_ID));
 	var = AppStore_PARSEPAIT_atoi((char *)str);
 	appDesc->appID = var;
 
-	str = (UBYTE*)iengine_ixmlNode_getNodeValue(iengine_ixmlNamedNodeMap_getNamedItem(nnMap,"version"));
+	str = (UBYTE*)iengine_ixmlNode_getNodeValue(iengine_ixmlNamedNodeMap_getNamedItem(nnMap,PAIT_XML_NODE_ATTR_VERSION));
 	CloneString((char **)&outStr,(char *)str);
 	appDesc->version = outStr;
 
@@ -835,7 +952,16 @@ STATUS ProcessXMLData(AppInfoList** appList,UBYTE* xmlData)
 		goto clean_up;
 	}
 
-	node = iengine_ixmlNode_getFirstChild(iengine_ixmlNode_getFirstChild(node)); /* Go down three levels to get application list node */
+	node = iengine_ixmlNode_getFirstChild(node); /* Go to PAIT node */
+
+	if(!node)
+	{
+		*appList = NULL;
+		status = ERROR;
+		goto clean_up;
+	}
+
+	node = iengine_ixmlNode_getFirstChild(node); /* Go to applications node */
 
 	if(!node)
 	{

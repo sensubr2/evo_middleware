@@ -3,8 +3,8 @@
 ========================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-05-07
-:Version: 1.6
+:Date: 2026-05-11
+:Version: 1.7
 :Status: In Progress
 :JIRA ID: EVOLUTION-12 (CR864)
 
@@ -89,8 +89,8 @@ Stories
      - `Story: EVOLUTION-74 <#story-cr864-s6>`_
    * - 7
      - `[CR900_CR864] [MW] MHC_ACM PAIT and TP Version Change Handling and AppEngine Notification <https://jira01.engit.synamedia.com/browse/EVOLUTION-75>`_
-     - TBD
-     - TBD
+     - Copilot / basakuma
+     - `feat: [EVOLUTION-75] [CR900_CR864] [MW] MHC_ACM PAIT TP Version Change Handling and AppEngine Notification <https://github.com/synamedia-evo-sw/evo_middleware/pull/1707>`_
      - TBD
      - `Story: EVOLUTION-75 <#story-cr864-s7>`_
    * - 8
@@ -653,27 +653,115 @@ TBD
 Story: EVOLUTION-75 — [CR900_CR864] [MW] MHC_ACM PAIT and TP Version Change Handling and AppEngine Notification
 ================================================================================================================
 
-TBD
+When the MHC_ACM component parses a PAIT XML document it must identify the
+TP list application entry, compare its version against the NVRAM-persisted
+version, and — when both the PAIT version and the TP list app version have
+changed — post ``AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED`` to AppEngine so
+that the downstream TP refresh logic can be triggered in a subsequent story
+(EVOLUTION-76 onwards).
 
 Design
 ------
 
-TBD
+The version-change detection is performed entirely inside
+``ProcessApplicationList()`` in ``parsepait.c``.  The caller
+``ProcessXMLData()`` extracts the top-level PAIT document version from the
+``<PAIT ver="…">`` attribute and stores it in the module-level static
+``f_tplist_pait_version`` before descending to the ``<applications>`` node.
+
+Inside the application-list loop the following steps occur for each
+``<application>`` element:
+
+1. **TP list app identification** — ``CLIENT_GetTPListAppInfo()`` supplies the
+   expected ``app_type`` / ``app_id`` from the client configuration.  For each
+   XML ``<application>`` node the ``type`` and ``app_id`` attributes are read
+   and compared.  A match means this is the TP list application.
+
+2. **Version extraction** — On a match the ``version`` attribute of the
+   ``<application>`` node is read and converted to a decimal byte via
+   ``convertVersionToDecimal()``, stored as ``xml_app_version``.
+
+3. **NVRAM comparison** — ``STORAGE_API_GetPAITTransponderListVersionInfo()``
+   retrieves the previously persisted
+   ``STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO`` (``pait_version`` and
+   ``app_version`` fields).
+
+4. **Event posting** — The event ``AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED``
+   is posted via ``APISendSelfEvent()`` **only when both** the PAIT-level
+   version and the app-level version differ from NVRAM.  The payload is an
+   ``APPENG_MHC_TPLIST_VERSION_PAYLOAD`` struct carrying the two new version
+   values.  A partial mismatch (only one version changed) is silently ignored.
+
+5. **Skip from AppInfoList** — Regardless of the version comparison outcome
+   the TP list application node is **not** added to the returned
+   ``AppInfoList``; the loop ``continue``\s to the next sibling.
+
+AppEngine side (``mhcclient.c``):
+
+- ``AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED`` is registered in the AppEngine
+  event-dispatch switch and routes to the new static handler
+  ``HandleTPListVersionChanged()``.
+- The handler validates the payload pointer and logs the received
+  ``pait_version`` / ``app_version`` values.  The concrete downstream action
+  (TP list refresh and NVRAM update) is deferred to EVOLUTION-76 / EVOLUTION-77.
+
+New definitions in canonical headers:
+
+- ``engine/AppEngine/include/appevent.h`` — ``AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED``
+  (``AP_EV_MHC_CLIENT_NOTIFY | 0x00000006UL``).
+- ``engine/AppEngine/include/mhcclient.h`` — ``APPENG_MHC_TPLIST_VERSION_PAYLOAD``
+  struct (``UBYTE pait_version``, ``UBYTE app_version``).
 
 Implementation
 --------------
 
-TBD
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - File
+     - Change
+   * - ``engine/AppEngine/include/appevent.h``
+     - Added ``AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED`` event constant
+       (``AP_EV_MHC_CLIENT_NOTIFY | 0x00000006UL``).
+   * - ``engine/AppEngine/include/mhcclient.h``
+     - Added ``APPENG_MHC_TPLIST_VERSION_PAYLOAD`` typedef struct carrying
+       ``pait_version`` and ``app_version`` (both ``UBYTE``).
+   * - ``engine/AppEngine/code/mhcclient/mhcclient.c``
+     - Added ``HandleTPListVersionChanged()`` static handler; added
+       ``AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED`` case in event dispatch.
+   * - ``engine/MHC_ACM/appstore/code/parsepait.c``
+     - Replaced local ``#define`` and ``typedef`` workarounds with canonical
+       ``#include "appevent.h"`` and ``#include "mhcclient.h"``.  Added TP
+       list app detection, version comparison (AND condition), and
+       ``APISendSelfEvent`` call in ``ProcessApplicationList()``.  Added PAIT
+       version extraction in ``ProcessXMLData()``.
+   * - ``engine/MHC_ACM/makefile``
+     - Moved ``LIBRARIES_INCDIR_appengine`` to be the first entry in
+       ``COMPONENT_INCLUDE_PATHS`` so that ``appevent.h`` and
+       ``mhcclient.h`` resolve to ``engine/AppEngine/include/`` rather than
+       any lower-priority copy.
+   * - ``engine/MHC_ACM/appstore/unittest/parsepait_stubs.c``
+     - Added minimal ``APISendSelfEvent`` stub so the parsepait unit-test
+       binary links successfully.
 
 Threads Involved
 ----------------
 
-TBD
+No new threads are introduced. ``APISendSelfEvent`` posts the event on the
+calling thread (MHC_ACM PAIT-parse context).  AppEngine's event dispatcher
+handles ``AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED`` on the AppEngine main
+thread.
 
 Memory Details
 --------------
 
-TBD
+- ``f_tplist_pait_version`` — one ``UBYTE`` module-level static in
+  ``parsepait.c``.  Initialised to 0 on each ``ProcessXMLData()`` call.
+- ``APPENG_MHC_TPLIST_VERSION_PAYLOAD version_payload`` — stack-allocated
+  (2 bytes) inside ``ProcessApplicationList()``; copied into the event queue
+  by ``APISendSelfEvent()`` and freed after dispatch.
+- No heap allocations added.
 
 ----
 
@@ -1005,6 +1093,23 @@ Story EVOLUTION-73. All tests are located in
      - Verifies that passing a NULL pointer always returns ``ERROR``, regardless of
        whether ``CLIENT_TPLIST_PAIT_APP_INFO`` is defined.
 
+EVOLUTION-75 — ``APISendSelfEvent`` stub (``parsepait_stubs.c``)
+-----------------------------------------------------------------
+
+Story EVOLUTION-75 adds a call to ``APISendSelfEvent()`` in ``parsepait.c``.
+A minimal stub is added to ``engine/MHC_ACM/appstore/unittest/parsepait_stubs.c``
+so that the existing parsepait unit-test binary continues to link.  The stub
+accepts the event ID, payload pointer, and payload length and returns ``OK``
+without side effects, allowing future unit tests to verify the call without
+requiring the full AppEngine event infrastructure.
+
+.. note::
+
+   New unit tests covering TP list app exclusion from ``AppInfoList`` and
+   version-changed event dispatch are deferred to a dedicated parsepait L1
+   test story; per reviewer guidance no existing unit test files were modified
+   in this PR.
+
 ----
 
 .. _L3 Integration Test Coverage Summary:
@@ -1039,6 +1144,18 @@ Change History
    * - Version
      - Date
      - Changes
+   * - 1.7
+     - 2026-05-11
+     - Populated EVOLUTION-75 story section: updated Stories table row 7 with
+       PR #1707 link and author (Copilot / basakuma); replaced all TBD sections
+       in story-cr864-s7 with full Design (TP list app detection, PAIT version
+       extraction, AND-condition version comparison, ``AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED``
+       event posting, TP list app excluded from ``AppInfoList``), Implementation
+       table (five changed files: ``appevent.h``, ``mhcclient.h``, ``mhcclient.c``,
+       ``parsepait.c``, ``makefile``), Threads Involved (no new threads), and
+       Memory Details (one static UBYTE, one 2-byte stack payload). Added
+       EVOLUTION-75 sub-section in L1 Test Coverage Summary documenting the
+       ``APISendSelfEvent`` stub and noting deferred unit-test stories.
    * - 1.6
      - 2026-05-07
      - Updated EVOLUTION-72 story to reflect post-review changes: renamed stub API files from

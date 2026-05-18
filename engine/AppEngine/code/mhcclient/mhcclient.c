@@ -96,6 +96,8 @@ static STATUS HandleSessionSuspend(ULONG event, void *payload);
 
 static STATUS HandleMHCModuleAcquire(ULONG event, void *payload);
 
+static STATUS HandleTPListVersionChanged(ULONG event, void *payload);
+
 /* Function to MHC client */
 static STATUS CreateClient(_in_ ULONG client_id,_in_ UBYTE *app_name);
 
@@ -191,7 +193,11 @@ STATUS MHCCLIENT_EventHandler( _in_ ULONG  event, _in_ void *payload)
 
         case AP_EV_MHC_CLIENT_MODULE_ACQUIRE:
             status = HandleMHCModuleAcquire(event,payload);
-            break;      
+            break;
+
+        case AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED:
+            status = HandleTPListVersionChanged(event,payload);
+            break;
     }
     
     return status;
@@ -697,6 +703,23 @@ static STATUS HandleMHCModuleAcquire(ULONG event, void *payload)
         }
     }
     EPGE_DBG(("HandleMHCModuleAcquire, status = [%d]",status));
+    return status;
+}
+
+static STATUS HandleTPListVersionChanged(ULONG event, void *payload)
+{
+    STATUS status = ERROR;
+    APPENG_MHC_TPLIST_VERSION_PAYLOAD *version_payload =
+        (APPENG_MHC_TPLIST_VERSION_PAYLOAD *)payload;
+
+    EPGE_DBG(("HandleTPListVersionChanged, event = [0x%x]",event));
+    if (version_payload != NULL)
+    {
+        EPGE_DBG(("HandleTPListVersionChanged: pait_version [%d] app_version [%d]",
+            version_payload->pait_version, version_payload->app_version));
+        status = OK;
+    }
+    EPGE_DBG(("HandleTPListVersionChanged, status = [%d]",status));
     return status;
 }
 
