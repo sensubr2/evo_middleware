@@ -317,6 +317,8 @@ static void UpdateBatServiceInfo(PL_APP_NEW_BAT_SUB_TABLE *app_bat_payload);
 static BOOLEAN IsBroadcasterNetworkService(_in_ USHORT given_nw_id);
 /*Method tells whether EIT needs to be scheduled for the service or not */
 static BOOLEAN IsEITScheduleAllowedForFTAInBouquet(_in_ SERVICE_REF *serv_ref);
+/*Method tells whether EIT needs to be scheduled for HEVC service or not */
+static BOOLEAN IsEITScheduleAllowedForHEVCService(SERVICE_TYPE serv_type);
 /* Method to remove the empty locations from the ordered genre service list */
 static void SortBasedOnGenreOrder(USHORT *cache_index,USHORT end_index);
 
@@ -1225,7 +1227,7 @@ STATUS SDBMBATDB_DisableAllEITScheduleInfo (void)
     return status;
 }
 
-STATUS  SDBMBATDB_EnableAllEITScheduleInfo (void)
+STATUS SDBMBATDB_EnableAllEITScheduleInfo (void)
 {
     STATUS status = ERROR;
     USHORT counter = 0;
@@ -3704,11 +3706,22 @@ static STATUS ScheduleInfoEnable(BAT_SERVICE_INFO *bat_service, BOOLEAN enable)
 
             if (is_schedule_eit == TRUE)
             {
+                is_schedule_eit = IsEITScheduleAllowedForHEVCService(serv_type);
+            }
+
+            if (is_schedule_eit == TRUE)
+            {
                status = APIEnableEitService(&(bat_service->serv_ref), table);
                bat_service->serv_status = SERV_EIT_ENABLED;
 
                 SDBM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "ScheduleInfoEnable:",
                     "ENABLE EIT: APIEnableEitService returns %u",status));
+            }
+            else
+            {
+                SDBM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "ScheduleInfoEnable:",
+                    "EIT schedule NOT scheduled for service id [%u] and for service_type[%u]",
+                    bat_service->serv_ref.service_id, serv_type));
             }
         }
         else
@@ -3722,6 +3735,42 @@ static STATUS ScheduleInfoEnable(BAT_SERVICE_INFO *bat_service, BOOLEAN enable)
     }
 
     return status;
+}
+
+/* Method tells whether EIT should be scheduled or not for HEVC service */
+static BOOLEAN IsEITScheduleAllowedForHEVCService(SERVICE_TYPE serv_type)
+{
+    STATUS hevc_status = ERROR;
+    BOOLEAN is_schedule_eit = TRUE;
+    BOOLEAN hevc4kAllowed = FALSE;
+    BOOLEAN hevcHDAllowed = FALSE;
+
+    if ((serv_type == SRVC_TYPE_HEVC_DIGITAL_TV) ||
+        (serv_type == SRVC_TYPE_HEVC_HDR_DIGITAL_TV))
+    {
+        hevc_status = CLIENT_IsHEVCServiceAllowed(&hevc4kAllowed, &hevcHDAllowed);
+        if (hevc_status == OK)
+        {
+            if (((serv_type == SRVC_TYPE_HEVC_DIGITAL_TV) &&
+                 (hevc4kAllowed == FALSE)) ||
+                ((serv_type == SRVC_TYPE_HEVC_HDR_DIGITAL_TV) &&
+                 (hevcHDAllowed == FALSE)))
+            {
+                is_schedule_eit = FALSE;
+                SDBM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "IsEITScheduleAllowedForHEVCService:",
+                    "Not scheduling EIT for HEVC service type=0x%x 4k=%d hd=%d",
+                    serv_type, hevc4kAllowed, hevcHDAllowed));
+            }
+        }
+        else
+        {
+            SDBM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "IsEITScheduleAllowedForHEVCService:",
+                "CLIENT_IsHEVCServiceAllowed failed, allowing EIT for type=0x%x",
+                serv_type));
+        }
+    }
+
+    return is_schedule_eit;
 }
 
 static void PopulateFavouriteList(SDBM_CLIENT_HANDLE handle, FAV_SERVICE *fav_service_array)

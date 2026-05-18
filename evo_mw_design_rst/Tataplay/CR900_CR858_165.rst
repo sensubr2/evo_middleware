@@ -1,0 +1,411 @@
+========================================================================
+[CR900_CR858_165]: HEVC EIT-Schedule Filtering in SDBM BAT Database
+========================================================================
+
+:Author: Code Designer Agent
+:Date: 2026-05-12
+:Version: 1.6
+:Status: Completed
+:JIRA ID: EVOLUTION-165 (CR900_CR858_165)
+
+.. _index:
+
+Index
+=====
+
+1. `Stories`_ - Pull requests/stories associated with this feature
+2. `Overview`_ - Feature overview and key design decisions at a glance
+3. `Story: CR900_2830 — HEVC EIT-Schedule Filtering <#story-cr900-2830>`_
+4. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage
+5. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios
+6. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
+7. `Change History`_ - Version history of this design document
+
+----
+
+.. _Stories:
+
+Stories
+=======
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 15 15 30 10 25
+
+   * - Sr No.
+     - Jira-Ticket
+     - Author / Owner
+     - Link to PR
+     - Date of Merge
+     - Story Section
+   * - 1
+     - CR900_2830
+     - Code Designer Agent / karuppaiyak
+     - `PR #1704 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1704>`_
+     - TBD
+     - `Story: CR900_2830 <#story-cr900-2830>`_
+
+----
+
+.. _Overview:
+
+Overview
+========
+
+This feature fixes an issue on Tataplay platforms where HEVC (High Efficiency Video Coding / H.265) events may appear in EPG search and cause blank screen on selection when HEVC decode is not supported. The updated design now uses client configuration to decide HEVC EIT scheduling per platform, supporting a common codebase across HEVC-capable and non-HEVC-capable variants.
+
+**Problem Statement:**
+
+JIRA: `EVOLUTION-165 <https://jira01.engit.synamedia.com/browse/EVOLUTION-165>`_
+
+The SDBM (Service Database Manager) BAT database module calls ``APIEnableEitService()`` inside ``ScheduleInfoEnable()`` for every service whose EIT collection is allowed. The existing filter ``IsEITScheduleAllowedForFTAInBouquet()`` only skips EIT enablement for third-party (non-broadcaster) FTA services; it does **not** filter by video codec type. As a result, EIT-schedule data for HEVC services (DVB service types ``0x1F`` and ``0x20``) was being collected and fed to the EPG, causing HEVC events to appear in search results. Selecting such an event triggers playback which fails silently, showing a blank screen.
+
+**Solution:**
+
+Inside ``ScheduleInfoEnable()``, after the existing ``IsEITScheduleAllowedForFTAInBouquet()`` check, call the new helper ``IsEITScheduleAllowedForHEVCService(serv_type)`` which applies ``CLIENT_IsHEVCServiceAllowed(&hevc4kAllowed, &hevcHDAllowed)`` for HEVC service types (``SRVC_TYPE_HEVC_DIGITAL_TV`` / ``SRVC_TYPE_HEVC_HDR_DIGITAL_TV``):
+
+- If return status is ``!= OK``: allow EIT scheduling (do not block ``APIEnableEitService()``).
+- If return status is ``OK``: apply service-type + client-flag gating:
+
+  - ``SRVC_TYPE_HEVC_DIGITAL_TV``: disallow EIT when ``hevc4kAllowed`` is ``FALSE``.
+  - ``SRVC_TYPE_HEVC_HDR_DIGITAL_TV``: disallow EIT when ``hevcHDAllowed`` is ``FALSE``.
+
+**Key Features:**
+
+- **Client configuration driven behavior:** Uses ``CLIENT_IsHEVCServiceAllowed()`` for common-codebase behavior across different platform capabilities.
+- **Service-type aware HEVC gating:** Applies allow/disallow based on ``serv_type`` plus ``hevc4kAllowed`` / ``hevcHDAllowed``.
+- **Minimal code change:** Confined to ``ScheduleInfoEnable()`` and new helper ``IsEITScheduleAllowedForHEVCService()`` in ``sdbm_batdb.c``.
+- **Layered filtering:** Applied after the existing FTA-broadcaster check, maintaining all existing behaviour.
+- **Graceful fallback:** If ``CLIENT_IsHEVCServiceAllowed()`` is unavailable (status ``!= OK``), EIT scheduling is allowed.
+- **Diagnostic log:** Emits ``SDBM_MSG`` traces for both blocked-HEVC and fallback-allowed paths.
+- **Backward compatibility:** ``APIDisableEitService()`` on the disable path is unchanged.
+
+**Business Value:**
+
+- Prevents unsupported HEVC events from appearing in EPG search on non-HEVC-capable platforms.
+- Supports HEVC-capable platforms in the same codebase via existing client configuration.
+- Reduces unnecessary EIT-schedule data acquisition for HEVC services where decode is not allowed.
+
+----
+
+.. _story-cr900-2830:
+
+Story: CR900_2830 — HEVC EIT-Schedule Filtering
+================================================
+
+Control EIT-schedule collection for HEVC DVB services in SDBM using client capability API ``CLIENT_IsHEVCServiceAllowed()`` and service-type checks before calling ``APIEnableEitService()``.
+
+Design
+------
+
+**Scope:** Modify ``ScheduleInfoEnable()`` in ``engine/sdbm/src/code/sdbm_batdb.c`` to call helper ``IsEITScheduleAllowedForHEVCService()`` for HEVC service types and allow/disallow ``APIEnableEitService()`` based on client flags and service type.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +----------------------------------------------------------+
+    |                    SDBM BAT Database                     |
+    |                     (sdbm_batdb.c)                       |
+    +----------------------------------------------------------+
+    |                                                          |
+    |  +-------------------------------------------------+     |
+    |  |         ScheduleInfoEnable()                    |     |
+    |  |  Controls EIT-schedule collection per service   |     |
+    |  +-------------------------------------------------+     |
+    |           |                                              |
+    |           v                                              |
+    |  +-------------------------------------------------+     |
+    |  |   IsEITScheduleAllowedForFTAInBouquet()         |     |
+    |  |   Existing: skip non-broadcaster FTA services   |     |
+    |  +-------------------------------------------------+     |
+    |           |                                              |
+    |           v  [NEW — refined in this story]              |
+    |  +-------------------------------------------------+     |
+    |  |   IsEITScheduleAllowedForHEVCService()          |     |
+    |  |   (uses CLIENT_IsHEVCServiceAllowed())          |     |
+    |  +-------------------------------------------------+     |
+    |           |                                              |
+    |           v  (only if is_schedule_eit == TRUE)          |
+    |  +-------------------------------------------------+     |
+    |  |         APIEnableEitService()                   |     |
+    |  |  Core API — enables EIT collection for service  |     |
+    |  +-------------------------------------------------+     |
+    |                                                          |
+    +----------------------------------------------------------+
+                             |
+                             v
+    +----------------------------------------------------------+
+    |                    DVB Core (apisienq)                   |
+    |   APIEnableEitService / APIDisableEitService             |
+    +----------------------------------------------------------+
+
+**Data Flow:**
+
+.. code-block:: text
+
+    BAT/NIT/SDT update received
+              |
+              v
+    EnableBatServiceData() / EnableScheduleInfo()
+              |
+              | for each service in BAT array with BAT_SERVICE_STATUS_FOUND
+              v
+    ScheduleInfoEnable(BAT_SERVICE_INFO *bat_service, enable=TRUE)
+              |
+              | Guard: skip if SERV_EIT_ENABLED already set
+              |
+              | Read serv_type from bat_service->serv_type
+              |   (populated by GetServiceTypeFromCore() via
+              |    APIBouquetServiceType / APINetworkServiceType / APIServiceType)
+              |
+              | Determine table = EIT_SCHED (or EIT_REF for NVOD_REFERENCE)
+              |
+              v
+    is_schedule_eit = IsEITScheduleAllowedForFTAInBouquet(&serv_ref)
+              |   Returns FALSE for third-party non-broadcaster FTA services
+              |   Returns TRUE  for broadcaster services
+              |
+              | [NEW CHECK — refined in this story]
+              v
+    if is_schedule_eit == TRUE:
+        is_schedule_eit = IsEITScheduleAllowedForHEVCService(serv_type)
+              | returns TRUE/FALSE
+              v
+    if is_schedule_eit == TRUE:
+        APIEnableEitService(&serv_ref, table)  --> EIT collection enabled
+        bat_service->serv_status |= SERV_EIT_ENABLED
+    else:
+        (no action — EIT not collected for HEVC or third-party FTA)
+
+**Design Rationale:**
+
+1. **Service type is already available in ``BAT_SERVICE_INFO``:** The field ``serv_type`` is populated during ``GetBatEntry()`` by calling ``GetServiceTypeFromCore()`` which queries the DVB SI core. No additional SI lookups or descriptors are needed.
+
+2. **Type + capability based gating:** DVB HEVC service type bytes (``0x1F``/``0x20``) are checked together with client capability flags returned by ``CLIENT_IsHEVCServiceAllowed()``.
+
+3. **Placement after existing FTA check:** The HEVC check is placed inside the ``if (is_schedule_eit == TRUE)`` block that follows ``IsEITScheduleAllowedForFTAInBouquet()``. This preserves the existing layer ordering and avoids any redundant check for services that are already excluded.
+
+4. **Client-configurable common codebase:** HEVC EIT behavior is controlled through existing ``CLIENT_HEVC_SERVICE_ALLOWED`` macro data exposed by ``CLIENT_IsHEVCServiceAllowed()``, enabling one common implementation for both HEVC-capable and non-capable platforms.
+
+5. **Disable path unchanged:** ``APIDisableEitService()`` is invoked regardless of service type when ``enable == FALSE``, which is correct — there is no harm in disabling EIT for a service that was never enabled.
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``engine/sdbm/src/code/sdbm_batdb.c`` — Added helper ``IsEITScheduleAllowedForHEVCService()`` and integrated it in ``ScheduleInfoEnable()``.
+
+**Module Descriptions:**
+
+**SDBM BAT Database (sdbm_batdb.c) — ``ScheduleInfoEnable()`` + ``IsEITScheduleAllowedForHEVCService()``:**
+
+The function controls per-service EIT-schedule collection. It is called from:
+
+- ``SDBMBATDB_EnableAllEITScheduleInfo()`` — enables EIT for all current BAT services on a table sync.
+- ``EnableScheduleInfo()`` (``FEATURE_HYBRID_SERVICE_LIST``) — enables EIT per-bouquet for hybrid service lists.
+
+**Before this change:**
+
+.. code-block:: c
+
+    if(enable == TRUE)
+    {
+        is_schedule_eit = IsEITScheduleAllowedForFTAInBouquet(&(bat_service->serv_ref));
+
+        if (is_schedule_eit == TRUE)
+        {
+           status = APIEnableEitService(&(bat_service->serv_ref), table);
+           bat_service->serv_status = SERV_EIT_ENABLED;
+        }
+    }
+
+**After this change:**
+
+.. code-block:: c
+
+    if(enable == TRUE)
+    {
+        is_schedule_eit = IsEITScheduleAllowedForFTAInBouquet(&(bat_service->serv_ref));
+
+        if (is_schedule_eit == TRUE)
+        {
+            is_schedule_eit = IsEITScheduleAllowedForHEVCService(serv_type);
+        }
+
+        if (is_schedule_eit == TRUE)
+        {
+           status = APIEnableEitService(&(bat_service->serv_ref), table);
+           bat_service->serv_status = SERV_EIT_ENABLED;
+           SDBM_MSG(...);
+        }
+        else
+        {
+            SDBM_MSG((CORE_SEVERITY_LOW_REPORT, INS_FILE_LINE, "ScheduleInfoEnable:",
+                "EIT schedule NOT scheduled for service id [%u] and for service_type[%u]",
+                bat_service->serv_ref.service_id, serv_type));
+        }
+    }
+
+    static BOOLEAN IsEITScheduleAllowedForHEVCService(SERVICE_TYPE serv_type)
+    {
+        hevc_status = CLIENT_IsHEVCServiceAllowed(&hevc4kAllowed, &hevcHDAllowed);
+        if (hevc_status == OK)
+        {
+            if (((serv_type == SRVC_TYPE_HEVC_DIGITAL_TV) && (hevc4kAllowed == FALSE)) ||
+                ((serv_type == SRVC_TYPE_HEVC_HDR_DIGITAL_TV) && (hevcHDAllowed == FALSE)))
+            {
+                return FALSE;
+            }
+        }
+
+        return TRUE; /* includes non-HEVC and fallback when status != OK */
+    }
+
+**Relevant Constants (apisvm.h):**
+
+.. code-block:: c
+
+    #define SRVC_TYPE_HEVC_DIGITAL_TV      (0x1F)  /* DVB service type — HEVC SD/HD/4K TV */
+    #define SRVC_TYPE_HEVC_HDR_DIGITAL_TV  (0x20)  /* DVB service type — HEVC HDR TV      */
+
+**Relevant Masks (locator.h):**
+
+.. code-block:: c
+
+    SERV_TYPE_MASK_HEVC_DIGITAL_TV      = (0x20000000)
+    SERV_TYPE_MASK_HEVC_HDR_DIGITAL_TV  = (0x40000000)
+
+Threads Involved
+----------------
+
+**SDBM Task Thread:**
+
+- ``ScheduleInfoEnable()`` executes on the SDBM task thread (``ServiceDBManagerTask``).
+- The SDBM task processes events from ``SDBM_EV_QUEUE`` sequentially via ``SDBMEVENT_Handler()``.
+- The change adds only a simple integer comparison and a conditional branch — no new synchronization is required.
+
+**Thread Safety:**
+
+- ``bat_service->serv_type`` is read (not written) by this change. The field is populated earlier during ``EnableBatServiceData()`` on the same SDBM thread before ``ScheduleInfoEnable()`` is called, so no race condition exists.
+- All SDBM state modifications remain serialised on the single SDBM task thread.
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- No new allocations. The change uses only the existing ``serv_type`` field within ``BAT_SERVICE_INFO`` (a ``SERVICE_TYPE`` / ``UBYTE`` field already in the array ``f_sdbm_bat_service_info[EPGE_DVBSIM_MAX_NUM_SERVICES]``).
+
+**Memory Management:**
+
+- No change to memory lifecycle. EIT resources for HEVC services are simply never requested, so no additional cleanup is needed.
+
+----
+
+.. _L1 Test Coverage Summary:
+
+L1 Test Coverage Summary
+=========================
+
+.. list-table:: L1 Test Coverage by Story
+   :header-rows: 1
+   :widths: 12 20 10 28 30
+
+   * - Story
+     - Test Suite
+     - Test Count
+     - Test Names
+     - Coverage Areas
+   * - CR900_2830
+     - SdbmBatdbHevcEitTest
+     - 2
+     - • SDBMBATDB_EnableAllEITScheduleInfo_HEVCNotAllowed_TestNegative
+
+       • SDBMBATDB_EnableAllEITScheduleInfo_HEVCAllowed_TestPositive
+     - Verify ``APIEnableEitService()`` gating by ``CLIENT_IsHEVCServiceAllowed()`` status and flags:
+       (a) status ``OK`` + both flags ``FALSE`` → HEVC (``0x1F``) EIT not enabled (``APIEnableEitService`` not called),
+       (b) status ``OK`` + ``hevc4kAllowed`` ``TRUE`` → HEVC (``0x1F``) EIT enabled with ``EIT_SCHED`` table.
+
+----
+
+.. _L3 Integration Test Coverage Summary:
+
+L3 Integration Test Coverage Summary
+=====================================
+
+TBD
+
+----
+
+.. _L4 Validation Use Cases:
+
+L4 Validation Use Cases
+========================
+
+.. list-table:: L4 Validation Test Cases
+   :header-rows: 1
+   :widths: 15 10 20 25 30
+
+   * - Story
+     - Test ID
+     - Pre-Condition
+     - Scenario
+     - Expected Result
+   * - CR900_2830
+     - L4-CR900-2830-001
+     - STB booted with BAT containing HEVC (type 0x1F) and AVC services
+     - Search EPG events after BAT is acquired
+     - If ``hevc4kAllowed`` is ``FALSE``, HEVC type ``0x1F`` is blocked from EIT scheduling; log shows skip message with flags.
+   * - CR900_2830
+     - L4-CR900-2830-002
+     - STB booted with BAT containing HEVC HDR (type 0x20) services
+     - Search EPG events after BAT is acquired
+     - If ``hevcHDAllowed`` is ``FALSE``, HEVC HDR type ``0x20`` is blocked from EIT scheduling.
+   * - CR900_2830
+     - L4-CR900-2830-003
+     - STB booted with BAT containing AVC HD (type 0x19) services
+     - Search EPG events after BAT is acquired
+     - AVC HD service events appear correctly in search results; no regression
+   * - CR900_2830
+     - L4-CR900-2830-004
+     - STB booted with BAT containing HEVC services; then BAT update arrives with same services
+     - BAT update processed; check EIT enablement logs
+     - EIT enablement remains consistent with client HEVC capability flags after BAT re-processing.
+
+----
+
+.. _Change History:
+
+Change History
+==============
+
+.. list-table::
+   :header-rows: 1
+   :widths: 10 15 75
+
+   * - Version
+     - Date
+     - Changes
+   * - 1.6
+     - 2026-05-13
+     - Updated JIRA hyperlink in **Problem Statement** to ``CR900_CR858_165`` and renamed file to ``CR900_CR858_165.rst``.
+   * - 1.5
+     - 2026-05-13
+     - Added a JIRA hyperlink under the **Problem Statement** section for ``CR900_2830``.
+   * - 1.4
+     - 2026-05-12
+     - Added ``else`` block in ``ScheduleInfoEnable()`` when ``is_schedule_eit == FALSE`` to emit ``SDBM_MSG`` logging service id and service type for skipped EIT scheduling.
+   * - 1.3
+     - 2026-05-12
+     - Refactored HEVC EIT gating into helper ``IsEITScheduleAllowedForHEVCService()`` and updated ``ScheduleInfoEnable()`` to call it after the FTA-bouquet check.
+   * - 1.2
+     - 2026-05-12
+     - Corrected HEVC gating mapping in documentation to match code: ``0x1F`` uses ``hevc4kAllowed`` and ``0x20`` uses ``hevcHDAllowed``.
+   * - 1.1
+     - 2026-05-12
+     - Updated design to use ``CLIENT_IsHEVCServiceAllowed()`` in ``ScheduleInfoEnable()``. Added status fallback behavior (allow EIT when status ``!= OK``) and service-type + flag gating using ``hevc4kAllowed`` / ``hevcHDAllowed``.
+   * - 1.0
+     - 2026-05-12
+     - Initial version. Documents HEVC EIT-schedule filtering change in ``ScheduleInfoEnable()`` — direct service-type check for ``SRVC_TYPE_HEVC_DIGITAL_TV`` and ``SRVC_TYPE_HEVC_HDR_DIGITAL_TV`` to suppress ``APIEnableEitService()`` calls.

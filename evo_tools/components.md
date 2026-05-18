@@ -13,3 +13,4 @@ logging_client
 player
 AppEngineRPC
 storage_util
+sdbm
