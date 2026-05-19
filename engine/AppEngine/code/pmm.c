@@ -119,6 +119,9 @@
 #if defined(FEATURE_AUTO_STANDBY_REBOOT) || defined(FEATURE_DCSS_REPROGRAMMING)
 #include "autostandby.h"
 #endif
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+#include "hdmicec.h"
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
 #ifdef FEATURE_DCSS_REPROGRAMMING
 #include "networksearch.h"
 #include "dcssprgm.h"
@@ -1515,10 +1518,17 @@ static STATUS EnterPowerSaveMode(void)
         CalculateWakeupTime(&wakeup_time);
         f_time_to_wakeup = wakeup_time;
 
-
-
         if (power_save_mode == SHUTDOWN_MODE)
         {
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+            /* Persist passive-standby reboot reason via HDMI CEC module */
+            if (HDMI_CEC_UpdatePeriodicRebootReasonInNvram(
+                    PERIODIC_REBOOT_REASON_PASSIVE_STANDBY) != OK)
+            {
+                EPGE_ERROR_DBG(("EnterPowerSaveMode: failed to persist"
+                    " passive standby reboot reason"));
+            }
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
             EnterShutdownPowerSaveMode();
         }
         else /* handle passive standby suspend mode */

@@ -851,4 +851,3 @@ extern CLIENTDLL_API STATUS CLIENT_GetCSCampaignMHCAppInfo(_out_ void *app_info)
 extern CLIENTDLL_API STATUS CLIENT_GetEPGNvramBufferGenreIndexInfo(_out_ void* epgNvramBufferInfo);
 
 #endif /* _CLIENT_DEF_H_ */
-

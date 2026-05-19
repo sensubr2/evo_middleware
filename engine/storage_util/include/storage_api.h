@@ -2711,7 +2711,8 @@ typedef enum _PERIODIC_REBOOT_LAST_MUTE_STATUS
 typedef enum _PERIODIC_REBOOT_REASON
 {
     PERIODIC_REBOOT_REASON_REGULAR = 0,       /*other reboot case*/
-    PERIODIC_REBOOT_REASON_AUTOMATIC = 1  /*Periodic reboot case*/
+    PERIODIC_REBOOT_REASON_AUTOMATIC = 1,     /*Periodic reboot case*/
+    PERIODIC_REBOOT_REASON_PASSIVE_STANDBY = 2 /*Passive standby transition case*/
 }PERIODIC_REBOOT_REASON;
 
 /*Structure to hold Periodic reboot info */

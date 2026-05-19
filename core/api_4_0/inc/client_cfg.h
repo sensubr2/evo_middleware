@@ -1932,4 +1932,3 @@ extern CLIENTDLL_API void CLIENT_SetAcmTuningDataReadStatus(STATUS value);
 #endif /* FEATURE_APPSTORE */
 
 #endif /* _CLIENT_CFG_H_ */
-

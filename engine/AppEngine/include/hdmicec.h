@@ -20,7 +20,25 @@
 #define _HDMICEC_H_
 
 #ifdef FEATURE_HDMI_CEC_SUPPORT
+/* System includes */
+#include "type.h"
 
+/* System common headers */
+#include "device.h"
+#include "xtv1_037.h"
+
+/* Middleware specific headers */
+#include "apitype.h"
+#include "apisvm.h"
+#include "apiofs.h"
+#include "apiprov.h"
+#include "apigui.h"
+#include "apicagen.h"
+#include "api_ffs.h"
+
+#include "memcfg.h"
+#include "psclite_nvram.h"
+#include "storage_api.h"
 #ifndef _in_
 #define _in_
 #endif
@@ -40,6 +58,23 @@
 *
 *****************************************************************************/
 void HDMI_CEC_Init(void);
+
+/*****************************************************************************
+*
+* Function Name :   HDMI_CEC_UpdatePeriodicRebootReasonInNvram
+* Description   :   Updates the periodic reboot reason in the NVRAM record.
+*                   Reads the current value and writes back only when the
+*                   stored reason differs from the requested reason.
+*                   Called by PMM with PERIODIC_REBOOT_REASON_PASSIVE_STANDBY
+*                   before entering shutdown passive-standby mode, and by
+*                   HDMI_CEC_Init with PERIODIC_REBOOT_REASON_REGULAR to reset
+*                   the reason after a passive-standby wakeup.
+* Parameters    :   reboot_reason - the periodic reboot reason to persist
+* Returns       :   OK on success, ERROR on NVRAM read/write failure.
+*
+*****************************************************************************/
+STATUS HDMI_CEC_UpdatePeriodicRebootReasonInNvram(
+    PERIODIC_REBOOT_REASON reboot_reason);
 
 /*****************************************************************************
 *

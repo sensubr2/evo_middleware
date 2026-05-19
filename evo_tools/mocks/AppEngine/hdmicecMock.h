@@ -15,40 +15,35 @@
 extern "C" {
 #endif
 
+/* System includes */
 #include "type.h"
+
+/* System common headers */
+#include "device.h"
+#include "xtv1_037.h"
+
+/* Middleware specific headers */
 #include "apitype.h"
+#include "apisvm.h"
+#include "apiofs.h"
+#include "apiprov.h"
+#include "apigui.h"
+#include "apicagen.h"
+#include "api_ffs.h"
+
+/* Nvram */
+#include "memcfg.h"
+#include "psclite_nvram.h"
+#include "storage_api.h"
+
+/* Core includes */
+#include "client_cfg.h"
+#include "apihdtv.h"
+
+/* AppEngine includes */
+#include "appenglog.h"
 #include "hdmicec.h"
-
-/* HDMI_CEC_CONTROL_TYPE enum (mirrors hdisys.h; duplicated here so the mock
- * compiles without pulling in the full HAL/hdi4/INC include tree) */
-#ifndef HDMI_CEC_CONTROL_TYPE_DEFINED
-#define HDMI_CEC_CONTROL_TYPE_DEFINED
-typedef enum
-{
-    HDMI_CEC_ENABLE,           /* Controls user policy for CEC master enable */
-    HDMI_CEC_ONE_TOUCH_ENABLE, /* Controls user policy for One Touch Play enable */
-    HDMI_CEC_UNDEFINED         /* Invalid / sentinel value */
-} HDMI_CEC_CONTROL_TYPE;
-#endif /* HDMI_CEC_CONTROL_TYPE_DEFINED */
-
-typedef struct _HDMI_CEC_CONFIG
-{
-    BOOLEAN hdmi_cec_enable;
-    BOOLEAN hdmi_cec_on_bootup_enable;
-    BOOLEAN hdmi_cec_one_touch_play_enable;
-} HDMI_CEC_CONFIG;
-
-/* STORAGE_NVRAM_HDMI_CEC_SETTINGS uses UBYTE fields to match the definition
- * in storage_api.h (UBYTE = unsigned char, 1 byte each).
- * Using BOOLEAN (typedef int, 4 bytes each) would cause a struct size
- * mismatch (8 bytes vs 2 bytes) leading to stack smashing in tests that
- * use SetArgPointee to populate this struct via a pointer from the C source.
- */
-typedef struct _STORAGE_NVRAM_HDMI_CEC_SETTINGS
-{
-    UBYTE cec_enable;
-    UBYTE cec_one_touch_play_enable;
-} STORAGE_NVRAM_HDMI_CEC_SETTINGS;
+#include "storage.h"
 
 #ifdef __cplusplus
 }

@@ -250,12 +250,57 @@ STATUS ENGAPIHdmiCecOneTouchPlayEnable(
 
 /******************************************************************************
 *
+*  Function Name : HDMI_CEC_UpdatePeriodicRebootReasonInNvram
+*  Description   : Updates the periodic reboot reason in the NVRAM record.
+*                  Reads the current value and writes back only when the
+*                  stored reason differs from the requested reason, avoiding
+*                  unnecessary NVRAM writes.
+*                  Called by PMM with PERIODIC_REBOOT_REASON_PASSIVE_STANDBY
+*                  before entering shutdown passive-standby mode, and by
+*                  HDMI_CEC_Init with PERIODIC_REBOOT_REASON_REGULAR to
+*                  reset the reason after a passive-standby wakeup.
+*
+*  Parameters    : reboot_reason - the periodic reboot reason to persist
+*  Returns       : OK on success, ERROR on NVRAM read/write failure.
+*
+******************************************************************************/
+STATUS HDMI_CEC_UpdatePeriodicRebootReasonInNvram(
+    PERIODIC_REBOOT_REASON reboot_reason)
+{
+    STATUS status = OK;
+    STORAGE_PERIODIC_REBOOT_INFO periodic_reboot_info = {0};
+
+    EPGE_ENTRY_DBG(("HDMI_CEC_UpdatePeriodicRebootReasonInNvram:"
+        " reason[%d]", reboot_reason));
+
+    status = STORAGE_API_GetPeriodicRebootInfo(&periodic_reboot_info);
+    if ((status == OK) &&
+        (periodic_reboot_info.reboot_reason != reboot_reason))
+    {
+        periodic_reboot_info.reboot_reason = reboot_reason;
+        status = STORAGE_API_PutPeriodicRebootInfo(&periodic_reboot_info);
+        if (status != OK)
+        {
+            EPGE_ERROR_DBG(("HDMI_CEC_UpdatePeriodicRebootReasonInNvram:"
+                " failed to persist reboot reason[%d]", reboot_reason));
+        }
+    }
+
+    EPGE_EXIT_DBG(("HDMI_CEC_UpdatePeriodicRebootReasonInNvram"
+        " status[%d]", status));
+    return status;
+}
+
+/******************************************************************************
+*
 *  Function Name : HDMI_CEC_Init
 *  Description   : Initialises the HDMI CEC module. Reads persisted CEC
 *                  settings from NVRAM via ENGAPIStorageGetHDMICECSettings
 *                  and stores them in the module-level static cache.
 *                  The cec_on_bootup_enable field is read from client config
 *                  as it is a static deployment setting not stored in NVRAM.
+*                  Calls HDMI_CEC_UpdatePeriodicRebootReasonInNvram to reset
+*                  the passive-standby reboot reason after a wakeup event.
 *
 *  Parameters    : None
 *  Returns       : None
@@ -307,6 +352,10 @@ void HDMI_CEC_Init(void)
     {
         EPGE_ERROR_DBG(("HDMI_CEC_Init: CLIENT_GetHdmiCecConfig failed"));
     }
+
+    /* Reset passive-standby reboot reason to regular after wakeup */
+    (void)HDMI_CEC_UpdatePeriodicRebootReasonInNvram(
+        PERIODIC_REBOOT_REASON_REGULAR);
 
     EPGE_EXIT_DBG(("HDMI_CEC_Init"));
 }

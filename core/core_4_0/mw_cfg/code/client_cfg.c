@@ -21941,4 +21941,3 @@ STATUS CLIENT_GetHdmiCecConfig(_out_ HDMI_CEC_CONFIG *cec_config)
     return status;
 }
 #endif /* ENABLE_HDMI_CEC_SUPPORT */
-
