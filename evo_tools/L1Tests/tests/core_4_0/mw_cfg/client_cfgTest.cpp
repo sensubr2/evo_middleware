@@ -104,7 +104,8 @@ extern "C" STATUS CLIENT_getDefaultTuningData(USHORT entry_point_index,
 /* Declare the static setter functions for resetting PAIT cache variables */
 extern "C" void CLIENT_SetPaitEpNamesRead(BOOLEAN value);
 extern "C" void CLIENT_SetPaitTuningDataRead(BOOLEAN value);
-extern "C" void CLIENT_SetAcmStatus(STATUS value);
+extern "C" void CLIENT_SetAcmEpReadStatus(STATUS value);
+extern "C" void CLIENT_SetAcmTuningDataReadStatus(STATUS value);
 
 namespace {
 
@@ -142,7 +143,8 @@ class Core_4_0_mw_cfg_client_cfgTest : public EvoBaseFixture<Client_cfgMocks>
             // This is critical for PAIT cache tests to ensure proper isolation
             CLIENT_SetPaitEpNamesRead(FALSE);
             CLIENT_SetPaitTuningDataRead(FALSE);
-            CLIENT_SetAcmStatus(OK);
+            CLIENT_SetAcmEpReadStatus(OK);
+            CLIENT_SetAcmTuningDataReadStatus(OK);
         }
         void TearDown() override {}
         
@@ -837,7 +839,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
 
     /* Ensure cache is empty - SetUp() already resets, but explicit for clarity */
     CLIENT_SetPaitEpNamesRead(FALSE);
-    CLIENT_SetAcmStatus(OK);
+    CLIENT_SetAcmEpReadStatus(OK);
     
     /* Mock STORAGE_IsSuperLNBModeActive - SuperLNB NOT active */
     EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
@@ -884,7 +886,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
     UBYTE *name;
 
     CLIENT_SetPaitEpNamesRead(FALSE);
-    CLIENT_SetAcmStatus(OK);
+    CLIENT_SetAcmEpReadStatus(OK);
     
     /* Mock STORAGE_IsSuperLNBModeActive for cache population */
     EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
@@ -931,7 +933,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
  *           This was impossible to test before when acm_status was function-local static.
  * @param[in]    : entry_point_index = 0
  * @return       : NULL (config fails, compile-time array returns NULL for invalid index)
- * @note: Tests new capability enabled by global acm_status with CLIENT_SetAcmStatus().
+ * @note: Tests new capability enabled by global acm_status with CLIENT_SetAcmEpReadStatus().
  **/
 TEST_F(Core_4_0_mw_cfg_client_cfgTest,
     CLIENT_DefaultEntryPointName_AcmStatusError_SkipsAcmCall_TestPositive)
@@ -941,7 +943,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
     UBYTE *name;
 
     /* Simulate previous ACM failure by setting acm_status to ERROR */
-    CLIENT_SetAcmStatus(ERROR);
+    CLIENT_SetAcmEpReadStatus(ERROR);
     CLIENT_SetPaitEpNamesRead(FALSE);  /* Cache is empty */
     
     /* NOTE: No EXPECT_CALL for MhcAcmApiPaitGetDefaultEntryPointName
@@ -1173,7 +1175,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
     memset(&delivery_desc, 0, sizeof(delivery_desc));
     delivery_desc.tag = SATELLITE_DELIVERY_TAG;
     CLIENT_SetPaitTuningDataRead(FALSE);  /* Ensure cache is empty */
-    CLIENT_SetAcmStatus(OK);
+    CLIENT_SetAcmTuningDataReadStatus(OK);
     
     /* Mock STORAGE_IsSuperLNBModeActive - SuperLNB NOT active */
     EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
@@ -1236,7 +1238,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
     STATUS result;
 
     CLIENT_SetPaitTuningDataRead(FALSE);
-    CLIENT_SetAcmStatus(OK);
+    CLIENT_SetAcmTuningDataReadStatus(OK);
     
     /* Mock STORAGE_IsSuperLNBModeActive for cache population */
     EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
@@ -1397,14 +1399,15 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
 
 /**
  * @Test Case Number: 25
- * @brief: CLIENT_getDefaultTuningData skips ACM API when acm_status is ERROR.
- * @details: This test verifies the optimization where if a previous ACM call failed
- *           (setting acm_status to ERROR), subsequent calls skip the ACM API entirely
- *           and go directly to fallback paths (config file, then compile-time arrays).
- *           This was impossible to test before when acm_status was function-local static.
+ * @brief: CLIENT_getDefaultTuningData skips ACM API when f_acm_tuning_read_status is ERROR.
+ * @details: This test verifies the optimization where if a previous ACM call for tuning
+ *           data failed (setting f_acm_tuning_read_status to ERROR), subsequent calls skip
+ *           the ACM API entirely and go directly to fallback paths (config file, then
+ *           compile-time arrays). This was impossible to test before when the status was
+ *           function-local static.
  * @param[in]    : entry_point_index = 0, delivery_desc.tag = SATELLITE_DELIVERY_TAG
  * @return       : OK (config fails, but compile-time array succeeds for valid index)
- * @note: Tests new capability enabled by global acm_status with CLIENT_SetAcmStatus().
+ * @note: Tests new capability enabled by global f_acm_tuning_read_status with CLIENT_SetAcmTuningDataReadStatus().
  **/
 TEST_F(Core_4_0_mw_cfg_client_cfgTest,
     CLIENT_getDefaultTuningData_AcmStatusError_SkipsAcmCall_TestPositive)
@@ -1416,12 +1419,12 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
 
     memset(&delivery_desc, 0, sizeof(delivery_desc));
     delivery_desc.tag = SATELLITE_DELIVERY_TAG;
-    /* Simulate previous ACM failure */
-    CLIENT_SetAcmStatus(ERROR);
+    /* Simulate previous ACM failure for tuning data path */
+    CLIENT_SetAcmTuningDataReadStatus(ERROR);
     CLIENT_SetPaitTuningDataRead(FALSE);  /* Cache is empty */
     
     /* NOTE: No EXPECT_CALL for MhcAcmApiPaitGetDefaultTuningData
-     * because it should be skipped when acm_status == ERROR */
+     * because it should be skipped when f_acm_tuning_read_status == ERROR */
     
     /* Mock GetSatTuningParamsFromClientcfg - fails */
     EXPECT_CALL(GetMock(),

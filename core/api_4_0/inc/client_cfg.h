@@ -1927,7 +1927,8 @@ extern CLIENTDLL_API STATUS CLIENT_GetHdmiCecConfig(
 /* Test helper functions for resetting PAIT cache state */
 extern CLIENTDLL_API void CLIENT_SetPaitEpNamesRead(BOOLEAN value);
 extern CLIENTDLL_API void CLIENT_SetPaitTuningDataRead(BOOLEAN value);
-extern CLIENTDLL_API void CLIENT_SetAcmStatus(STATUS value);
+extern CLIENTDLL_API void CLIENT_SetAcmEpReadStatus(STATUS value);
+extern CLIENTDLL_API void CLIENT_SetAcmTuningDataReadStatus(STATUS value);
 #endif /* FEATURE_APPSTORE */
 
 #endif /* _CLIENT_CFG_H_ */

@@ -35,6 +35,9 @@
 /* XTV includes */
 #include "xtv1_037.h"
 
+#ifdef SAFEC_LIB_SUPPORT
+#include "safe_lib.h"
+#endif
 
 /* Middleware specific includes */
 #include "apitype.h"
@@ -51,42 +54,185 @@
 #include "api_ffs.h"
 #include "locator.h"
 #include "apicontext.h"
+#include "appinfo.h"
 
 /*NVRAM included*/
 #include "memcfg.h"
 #include "psclite_nvram.h"
 #include "storage_api.h"
 #include "acmpaitdata.h"
+#include "appcatalog.h"
+#include "applog.h"
 
 #ifdef FEATURE_APPSTORE
 
+#if (defined _DEBUG || defined WIN32)
+    #define EPGE_DBG(params) EPGE_APPSTORE_DBG(params)
+#else
+    #define EPGE_DBG(params)
+#endif
+
 STATUS MhcAcmApiPaitGetDefaultTuningData(
-    _in_     BOOLEAN            is_super_lnb_data,
+    _in_     BOOLEAN            is_super_lnb_active,
     _in_out_ USHORT            *entrypoint_count,
     _out_    SATELLITE_DELIVERY *default_entry_point)
 {
-    (void)is_super_lnb_data;
-    (void)entrypoint_count;
-    (void)default_entry_point;
-    return ERROR;
+    USHORT count  = 0;
+    STATUS status = ERROR;
+
+    EPGE_ENTRY_DBG(("MhcAcmApiPaitGetDefaultTuningData"));
+
+    do
+    {
+        if ((entrypoint_count == NULL) || (default_entry_point == NULL) ||
+            (*entrypoint_count == 0))
+        {
+            EPGE_ERROR_DBG(("MhcAcmApiPaitGetDefaultTuningData:"
+                " invalid parameters."));
+            break;
+        }
+
+        count = *entrypoint_count;
+        *entrypoint_count = 0;
+
+        memset(default_entry_point, 0,
+            (ULONG)count * (ULONG)sizeof(SATELLITE_DELIVERY));
+
+        status = AppCatalog_GetPaitDefaultTuningData(
+            is_super_lnb_active, default_entry_point, &count);
+
+        if (status == OK)
+        {
+            *entrypoint_count = count;
+            EPGE_DBG(("MhcAcmApiPaitGetDefaultTuningData: count [%u].", count));
+        }
+        else
+        {
+            EPGE_ERROR_DBG(("MhcAcmApiPaitGetDefaultTuningData:"
+                " AppCatalog_GetPaitDefaultTuningData failed."));
+        }
+    } while (FALSE);
+
+    EPGE_EXIT_DBG(("MhcAcmApiPaitGetDefaultTuningData: status [%d].", status));
+    return status;
 }
 
 STATUS MhcAcmApiPaitGetDefaultEntryPointName(
-    _in_     BOOLEAN   is_super_lnb_data,
+    _in_     BOOLEAN   is_super_lnb_active,
     _in_out_ USHORT   *entrypoint_count,
     _out_    UBYTE    *entry_point_names)
 {
-    (void)is_super_lnb_data;
-    (void)entrypoint_count;
-    (void)entry_point_names;
-    return ERROR;
+    UBYTE             *ep_buffer = NULL;
+    USHORT             count     = 0;
+    USHORT             i         = 0;
+    STATUS             status    = ERROR;
+
+    EPGE_ENTRY_DBG(("MhcAcmApiPaitGetDefaultEntryPointName"));
+
+    do
+    {
+        if ((entrypoint_count == NULL) || (entry_point_names == NULL) ||
+            (*entrypoint_count == 0))
+        {
+            EPGE_ERROR_DBG(("MhcAcmApiPaitGetDefaultEntryPointName:"
+                " invalid parameters."));
+            break;
+        }
+
+        count = *entrypoint_count;
+        *entrypoint_count = 0;
+
+        ep_buffer = (UBYTE *)APIMalloc(
+            (ULONG)count * (ULONG)EPGE_NV_MAX_SATELLITE_NAME);
+        if (ep_buffer == NULL)
+        {
+            EPGE_ERROR_DBG(("MhcAcmApiPaitGetDefaultEntryPointName:"
+                " APIMalloc failed."));
+            break;
+        }
+
+        memset(ep_buffer, 0, (ULONG)count * (ULONG)EPGE_NV_MAX_SATELLITE_NAME);
+
+        status = AppCatalog_GetPaitTransponderNames(
+            is_super_lnb_active, ep_buffer, EPGE_NV_MAX_SATELLITE_NAME, &count);
+
+        if (status == OK)
+        {
+            *entrypoint_count = count;
+            for (i = 0; i < count; i++)
+            {
+                EPGE_DBG(("MhcAcmApiPaitGetDefaultEntryPointName Entry point [%u]: name [%s]",
+                    i, ep_buffer + ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME)));
+#ifdef SAFEC_LIB_SUPPORT
+                memcpy_s(
+                    entry_point_names +
+                        ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME),
+                    EPGE_NV_MAX_SATELLITE_NAME,
+                    ep_buffer +
+                        ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME),
+                    EPGE_NV_MAX_SATELLITE_NAME);
+#else
+                memcpy(
+                    entry_point_names +
+                        ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME),
+                    ep_buffer +
+                        ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME),
+                    EPGE_NV_MAX_SATELLITE_NAME);
+#endif                    
+            }
+        }
+        else
+        {
+            EPGE_ERROR_DBG(("MhcAcmApiPaitGetDefaultEntryPointName:"
+                " AppCatalog_GetPaitTransponderNames failed."));
+        }
+    } while (FALSE);
+
+    if (ep_buffer != NULL)
+    {
+        APIFree(ep_buffer);
+        ep_buffer = NULL;
+    }
+
+    EPGE_EXIT_DBG(("MhcAcmApiPaitGetDefaultEntryPointName:"
+        " status [%d].", status));
+    return status;
 }
 
 STATUS MhcAcmApiPaitGetDefaultEntryPointIndex(
     _out_ USHORT *startup_entry_point_index)
 {
-    (void)startup_entry_point_index;
-    return ERROR;
+    USHORT index  = 0;
+    STATUS status = ERROR;
+
+    EPGE_ENTRY_DBG(("MhcAcmApiPaitGetDefaultEntryPointIndex"));
+
+    do
+    {
+        if (startup_entry_point_index == NULL)
+        {
+            EPGE_ERROR_DBG(("MhcAcmApiPaitGetDefaultEntryPointIndex:"
+                " invalid parameters."));
+            break;
+        }
+
+        status = AppCatalog_GetPaitDefaultEntryPointIndex(&index);
+        if (status == OK)
+        {
+            *startup_entry_point_index = index;
+            EPGE_DBG(("MhcAcmApiPaitGetDefaultEntryPointIndex:"
+                " index [%u].", index));
+        }
+        else
+        {
+            EPGE_ERROR_DBG(("MhcAcmApiPaitGetDefaultEntryPointIndex:"
+                " AppCatalog_GetPaitDefaultEntryPointIndex failed."));
+        }
+    } while (FALSE);
+
+    EPGE_EXIT_DBG(("MhcAcmApiPaitGetDefaultEntryPointIndex:"
+        " status [%d].", status));
+    return status;
 }
 
 #endif /* FEATURE_APPSTORE */

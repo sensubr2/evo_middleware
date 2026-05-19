@@ -1,3 +1,4 @@
+
 /*****************************************************************************
 *  Copyright (c) 2002  : NDS Ltd.
 *
@@ -40,6 +41,7 @@
 
 #include "appinfo.h"
 #include "datasource.h"
+#include "acmpaitdata.h"
 #include "appcatalog.h"
 #include "serviceaccesslayer.h"
 #include "applog.h"

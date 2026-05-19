@@ -27,9 +27,6 @@
 
 #ifdef FEATURE_APPSTORE
 
-#include "type.h"
-#include "apitype.h"
-
 /* Annotation macros — empty by design; defined here if not already available */
 #ifndef _in_
 #define _in_
@@ -47,7 +44,7 @@
  * Reads default tuning data for all entry points from PAIT.xml.
  *
  * Parameters:
- *   is_super_lnb_data [in] - Identify caller requesting for superlnb or universallnb data
+ *   is_super_lnb_active [in] - Identify caller requesting for superlnb or universallnb data
  *   entrypoint_count   [inout] In: capacity of the array; Out: actual count populated
  *   default_entry_point[out]   Array of NVRAM_ENTRY_POINT to be populated
  *
@@ -56,7 +53,7 @@
  *   ERROR - failed to read data
  */
 STATUS MhcAcmApiPaitGetDefaultTuningData(
-    _in_     BOOLEAN            is_super_lnb_data,
+    _in_     BOOLEAN            is_super_lnb_active,
     _in_out_ USHORT            *entrypoint_count,
     _out_    SATELLITE_DELIVERY *default_entry_point);
 
@@ -64,20 +61,24 @@ STATUS MhcAcmApiPaitGetDefaultTuningData(
  * MhcAcmApiPaitGetDefaultEntryPointName
  *
  * Reads default entry point names for all entry points from PAIT.xml.
- * Names are stored as a flat buffer: entry_point_names[i * max_name_len]
- * gives the name for entry point i.
+ * Names are stored as a flat buffer: entry_point_names[i * EPGE_NV_MAX_SATELLITE_NAME]
+ * gives the name for entry point i (NUL-terminated, zero-padded to
+ * EPGE_NV_MAX_SATELLITE_NAME bytes).
  *
  * Parameters:
- *   is_super_lnb_data [in] - Identify caller requesting for superlnb or universallnb data
- *   entrypoint_count  [inout] In: capacity; Out: actual number of names populated
- *   entry_point_names [out]   Flat buffer of size (*entrypoint_count) * max_name_len
+ *   is_super_lnb_active [in]    - Identify caller requesting for superlnb or universallnb data
+ *   entrypoint_count  [inout] - In:  capacity (number of entries the caller can hold);
+ *                               Out: actual number of names populated
+ *   entry_point_names [out]   - Flat byte buffer allocated by the caller.
+ *                               Must be at least (*entrypoint_count * EPGE_NV_MAX_SATELLITE_NAME)
+ *                               bytes in size before calling this function.
  *
  * Returns:
  *   OK    - names read successfully
  *   ERROR - failed to read names
  */
 STATUS MhcAcmApiPaitGetDefaultEntryPointName(
-    _in_     BOOLEAN  is_super_lnb_data,
+    _in_     BOOLEAN  is_super_lnb_active,
     _in_out_ USHORT  *entrypoint_count,
     _out_    UBYTE   *entry_point_names);
 

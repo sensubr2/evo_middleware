@@ -44,6 +44,7 @@
 
 #include "appinfo.h"
 #include "datasource.h"
+#include "acmpaitdata.h"
 #include "appcatalog.h"
 #include "applog.h"
 

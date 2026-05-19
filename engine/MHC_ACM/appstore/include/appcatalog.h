@@ -110,6 +110,98 @@ STATUS AppCatalog_SetEventCache(CATALOGEVENTHANDLER eventhandler);
 *****************************************************************************/
 STATUS AppCatalog_GetDiagnosticsInfo(UBYTE *diaginfo_buffer, USHORT buffer_size);
 
+/*****************************************************************************
+*
+* Function Name :AppCatalog_GetPaitTransponderNames
+* Description   :   Parses the stored PAIT.xml, locates the <application>
+*                       element identified by CLIENT_GetTPListAppInfo() (matched
+*                       by type and app_id attributes), then within that
+*                       application finds the <transponders> element whose type
+*                       attribute matches the requested LNB type ("superlnb" or
+*                       "universal").  The transpondername value is extracted
+*                       from each <GP NM="transponder"> child via a
+*                       <property NM="transpondername" VL="<name>"/> element.
+*
+*                       XML path:
+*                         PAIT → applications → application[@type,@app_id] →
+*                         signaling → private_data → transponders[@type] →
+*                         GP[@NM="transponder"] →
+*                         property[@NM="transpondername"]@VL
+*
+* Parameters    :  is_super_lnb_active  - TRUE to select the superlnb transponders
+*                                       block; FALSE to select universal.
+*                  entry_point_names   - caller-allocated flat buffer to hold
+*                                       transponder names. Must have capacity
+*                                       for at least *entrypoint_count entries,
+*                                       each entry_point_size bytes.
+*                  entry_point_size    - size of each entry in entry_point_names
+*                                       buffer (e.g., EPGE_NV_MAX_SATELLITE_NAME).
+*                  entrypoint_count    - [in]  capacity of entry_point_names
+*                                              buffer in number of entries;
+*                                       [out] actual number of entries populated.
+*
+* Returns       :   STATUS - OK if at least one transponder name was extracted,
+*                            otherwise ERROR.
+*
+*****************************************************************************/
+STATUS AppCatalog_GetPaitTransponderNames(
+    BOOLEAN is_super_lnb_active,
+    UBYTE   *entry_point_names,
+    USHORT   entry_point_size,
+    USHORT  *entrypoint_count);
+
+/*****************************************************************************
+*
+* Function Name :AppCatalog_GetPaitDefaultTuningData
+* Description   :   Parses the stored PAIT.xml, locates the <application>
+*                       element identified by CLIENT_GetTPListAppInfo(), then
+*                       within that application finds the <transponders> element
+*                       whose type attribute matches the requested LNB type
+*                       ("superlnb" or "universal").  The tuning parameters
+*                       (frequency, symbolrate, modulation, fecinner,
+*                       orbitalposition, westeastflag, polarisation) are
+*                       extracted from each <GP NM="transponder"> child and
+*                       populated into the default_entry_point array.
+*
+* Parameters    :  is_super_lnb_active   - TRUE to select the superlnb transponders
+*                                        block; FALSE to select universal.
+*                  default_entry_point - caller-allocated array of SATELLITE_DELIVERY
+*                                        structs.  Must have capacity for at least
+*                                        *entrypoint_count entries.
+*                  entrypoint_count    - [in]  capacity of default_entry_point array;
+*                                       [out] actual number of entries populated.
+*
+* Returns       :   STATUS - OK if at least one transponder was extracted,
+*                            otherwise ERROR.
+*
+*****************************************************************************/
+STATUS AppCatalog_GetPaitDefaultTuningData(
+    BOOLEAN             is_super_lnb_active,
+    SATELLITE_DELIVERY *default_entry_point,
+    USHORT             *entrypoint_count);
+
+/*****************************************************************************
+*
+* Function Name :AppCatalog_GetPaitDefaultEntryPointIndex
+* Description   :   Parses the stored PAIT.xml, locates the <application>
+*                       element identified by CLIENT_GetTPListAppInfo(), then
+*                       reads the default_index attribute of the first
+*                       <transponders> child element found in that
+*                       application's <private_data> block.
+*
+*                       XML path:
+*                         PAIT → applications → application[@type,@app_id] →
+*                         signaling → private_data → transponders[@default_index]
+*
+* Parameters    :  startup_entry_point_index [out] - Receives the default_index
+*                                                    attribute value.
+*
+* Returns       :   STATUS - OK if default_index was read successfully,
+*                            otherwise ERROR.
+*
+*****************************************************************************/
+STATUS AppCatalog_GetPaitDefaultEntryPointIndex(USHORT *startup_entry_point_index);
+
 #endif /*FEATURE_APPSTORE*/
 #endif
 

@@ -310,6 +310,10 @@ else
 COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_platform_header)
 endif
 
+ifeq ($(SAFEC_LIB_SUPPORT), used)
+COMPONENT_CC_DEFINES+=SAFEC_LIB_SUPPORT
+COMPONENT_INCLUDE_PATHS+=$(COMPONENTS_DIR)/$(LIBRARIES_INCDIR_ciscosafec)
+endif
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************

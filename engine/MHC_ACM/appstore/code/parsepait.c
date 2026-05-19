@@ -32,6 +32,10 @@
 #include "ucos.h"
 #include "xtv1_037.h"
 
+#ifdef SAFEC_LIB_SUPPORT
+#include "safe_lib.h"
+#endif
+
 #ifdef FEATURE_APPSTORE
 
 #include "apitype.h"
@@ -53,6 +57,7 @@
 #include "psclite_nvram.h"
 #include "storage_api.h"
 #include "client_cfg.h"
+#include "acmpaitdata.h"
 #include "apiinit.h"
 #include "appevent.h"
 #include "mhcclient.h"
@@ -70,15 +75,66 @@
 			  	ptr = NULL; \
 			  }
 /************************************************/
+#define PAIT_XML_NODE_SIGNALING    "signaling"
+#define PAIT_XML_NODE_PRIVATE_DATA "private_data"
+#define PAIT_XML_NODE_TRANSPONDERS "transponders"
+#define PAIT_XML_NODE_APPLICATIONS "applications"
+#define PAIT_XML_NODE_APPLICATION  "application"
+/* Application node attribute name macros */
+#define PAIT_XML_ATTR_COUNT        "count"
+#define PAIT_XML_ATTR_TYPE         "type"
+#define PAIT_XML_ATTR_APP_ID       "app_id"
+/* Property NM attribute string macros */
+#define PAIT_XML_PROP_TRANSPONDERNAME  "transpondername"
+#define PAIT_XML_PROP_FREQUENCY        "frequency"
+#define PAIT_XML_PROP_SYMBOLRATE       "symbolrate"
+#define PAIT_XML_PROP_MODULATION       "modulation"
+#define PAIT_XML_PROP_FECINNER         "fecinner"
+#define PAIT_XML_PROP_ORBITALPOSITION  "orbitalposition"
+#define PAIT_XML_PROP_WESTEASTFLAG     "westeastflag"
+#define PAIT_XML_PROP_POLARISATION     "polarisation"
+
+#define BIT(p) (1u << (p))
+/************************************************/
+
+/********* Define enums ********** */
+typedef enum _TUNING_DATA_PROP_TYPE{
+    TUNING_DATA_PROP_TYPE_FREQUENCY = 0,
+    TUNING_DATA_PROP_TYPE_SYMBOLRATE,
+    TUNING_DATA_PROP_TYPE_MODULATION,
+    TUNING_DATA_PROP_TYPE_FECINNER,
+    TUNING_DATA_PROP_TYPE_ORBITALPOSITION,
+    TUNING_DATA_PROP_TYPE_WESTEASTFLAG,
+    TUNING_DATA_PROP_TYPE_POLARISATION,
+	TUNING_DATA_PROP_TYPE_MAX_COUNT, /* Number of mandatory tuning fields per transponder GP element */
+	TUNING_DATA_PROP_TYPE_UNKNOWN = TUNING_DATA_PROP_TYPE_MAX_COUNT
+} TUNING_DATA_PROP_TYPE;
 
 #define PAIT_XML_NODE_ATTR_VER      "ver"
 #define PAIT_XML_NODE_ATTR_TYPE     "type"
 #define PAIT_XML_NODE_ATTR_APP_ID   "app_id"
 #define PAIT_XML_NODE_ATTR_VERSION  "version"
 
+/********* Define structures ********** */
+typedef struct _PROP_LOOKUP {
+    const UBYTE *name;
+    TUNING_DATA_PROP_TYPE type;
+} PROP_LOOKUP;
+
+static const PROP_LOOKUP prop_table[] = {
+    { PAIT_XML_PROP_FREQUENCY,       TUNING_DATA_PROP_TYPE_FREQUENCY },
+    { PAIT_XML_PROP_SYMBOLRATE,      TUNING_DATA_PROP_TYPE_SYMBOLRATE },
+    { PAIT_XML_PROP_MODULATION,      TUNING_DATA_PROP_TYPE_MODULATION },
+    { PAIT_XML_PROP_FECINNER,        TUNING_DATA_PROP_TYPE_FECINNER },
+    { PAIT_XML_PROP_ORBITALPOSITION, TUNING_DATA_PROP_TYPE_ORBITALPOSITION },
+    { PAIT_XML_PROP_WESTEASTFLAG,    TUNING_DATA_PROP_TYPE_WESTEASTFLAG },
+    { PAIT_XML_PROP_POLARISATION,    TUNING_DATA_PROP_TYPE_POLARISATION },
+};
+
 static PaitVersionCheckStatus paitVerChecked = CHECKSTATUS_INVALID;
 static int f_numberOfAppsInPAIT = 0;
 static UBYTE f_ActiveEpgAppID = INVALID_EPGAPP_VALUE;
+static TUNING_DATA_PROP_TYPE GetProTypeRemaining(const UBYTE *nm, UBYTE remaining_mask);
 
 /* Function prototypes */
 
@@ -118,6 +174,64 @@ static ULONG AppStore_PARSEPAIT_atoi(char* s)
 	return n;
 }
 
+/*
+ * pait_strtoul
+ *
+ * Parses an unsigned integer from a NUL-terminated string that may be either
+ * a plain decimal sequence or a hexadecimal literal with a "0x" / "0X" prefix.
+ * This is needed because PAIT.xml stores some tuning fields (frequency,
+ * symbolrate, modulation, orbitalposition, ...) as hex strings like
+ * "0x01147400", whereas fecinner and flags use plain decimal.
+ *
+ * Note: this function does not guard against very long strings that could
+ * overflow the ULONG result; the caller is responsible for passing only
+ * well-formed, reasonably bounded attribute values from the PAIT XML.
+ *
+ * Returns 0 if s contains no recognisable digits.
+ */
+static ULONG pait_strtoul(const char *s)
+{
+    ULONG n = 0;
+    ULONG i;
+    char  c;
+
+    /* Hexadecimal: "0x..." or "0X..." */
+    if (s[0] == '0' && (s[1] == 'x' || s[1] == 'X'))
+    {
+        for (i = 2; s[i] != '\0'; i++)
+        {
+            c = s[i];
+            if (c >= '0' && c <= '9')
+            {
+                n = (n << 4) | (ULONG)(c - '0');
+            }
+            else if (c >= 'a' && c <= 'f')
+            {
+                n = (n << 4) | (ULONG)(c - 'a' + 10);
+            }
+            else if (c >= 'A' && c <= 'F')
+            {
+                n = (n << 4) | (ULONG)(c - 'A' + 10);
+            }
+            else
+            {
+                EPGE_DBG(("pait_strtoul: unexpected char"
+                    " [%c] in hex string.", c));
+                break;
+            }
+        }
+        return n;
+    }
+
+    /* Plain decimal */
+    for (i = 0; s[i] >= '0' && s[i] <= '9'; i++)
+    {
+        n = 10U * n + (ULONG)(s[i] - '0');
+    }
+
+    return n;
+}
+
 static LONG safeStrCmp(const UBYTE* dst,const UBYTE* src)
 {
 	if(src && dst)
@@ -144,6 +258,30 @@ static void convertVersionToDecimal(char *input, UBYTE *version)
 	EPGE_DBG(("convert: version %d",*version));
 }
 
+
+static TUNING_DATA_PROP_TYPE
+GetProTypeRemaining(const UBYTE *nm, UBYTE remaining_mask)
+{
+	UBYTE i = 0;
+	UBYTE bit = 0;
+
+    for (i = 0; i < (sizeof(prop_table)/sizeof(prop_table[0])); ++i) 
+	{
+        bit = BIT(i);
+        if ((remaining_mask & bit) == 0)
+        {
+            continue; /* skip properties already found */
+        }
+
+        if (strcmp((const char *)nm, (const char *)prop_table[i].name) == 0)
+        {
+			EPGE_DBG(("GetProTypeRemaining: found match for property NM=%s, type=%d", nm, prop_table[i].type));
+            return prop_table[i].type;
+        }
+    }
+
+    return TUNING_DATA_PROP_TYPE_UNKNOWN;
+}
 
 STATUS ProcessApplicationList(IXML_Node* node, AppInfoList** appList)
 {
@@ -1257,19 +1395,19 @@ STATUS PAIT_getActiveEpgAppID(UBYTE* activeEpgId)
         }
         else
         {
-#ifdef ENABLE_SAFEC_LIB_SUPPORT
-            strncpy_s((char *)pait_file_name, PAIT_FLASH_DIRECTORY_NAME, MAX_FILENAME);
+#ifdef SAFEC_LIB_SUPPORT
+            strncpy_s((char *)pait_file_name, MAX_FILENAME, PAIT_FLASH_DIRECTORY_NAME, MAX_FILENAME - 1);
 #else
             strncpy((char *)pait_file_name, PAIT_FLASH_DIRECTORY_NAME, MAX_FILENAME);
 #endif
 #ifndef APPSTORE_CONTENT_DIRECTORY
-#ifdef ENABLE_SAFEC_LIB_SUPPORT
+#ifdef SAFEC_LIB_SUPPORT
             strncat_s((char *)pait_file_name,strlen((const char *)pait_file_name),(const char *)"/",MAX_FILENAME-strlen((const char *)pait_file_name));
 #else
             strncat((char *)pait_file_name,(const char *)"/",MAX_FILENAME-strlen((const char *)pait_file_name));
 #endif
 #endif
-#ifdef ENABLE_SAFEC_LIB_SUPPORT
+#ifdef SAFEC_LIB_SUPPORT
             strncat_s((char *)pait_file_name,strlen((const char *)pait_file_name),(const char *)"pait.xml",MAX_FILENAME-strlen((const char *)pait_file_name));
 #else
             strncat((char *)pait_file_name,(const char *)"pait.xml",MAX_FILENAME-strlen((const char *)pait_file_name));
@@ -1291,7 +1429,7 @@ STATUS PAIT_getActiveEpgAppID(UBYTE* activeEpgId)
                     }
                     else
                     {
-#ifdef ENABLE_SAFEC_LIB_SUPPORT
+#ifdef SAFEC_LIB_SUPPORT
                         memzero_s(data,length+2);
 #else
                         memset(data,0,length+2);
@@ -1390,6 +1528,913 @@ void PAIT_storePAITXml(UBYTE* fileData, ULONG fileLength)
 #endif	
 }
 
+/*******************************************************************************
+ *
+ *  Function Name : ReadStoredPaitXmlData
+ *  Description   : Reads the stored pait.xml file from flash into a
+ *                  heap-allocated buffer. The caller is responsible for
+ *                  freeing the buffer with APIFree() when it is no longer
+ *                  needed.
+ *
+ *  Parameters    : xml_data   [out] - Set to the allocated buffer containing
+ *                                     the raw XML on success.
+ *                  xml_length [out] - Set to the number of bytes read.
+ *
+ *  Returns       : OK    - pait.xml was read successfully.
+ *                  ERROR - file not found, I/O error, or invalid parameters.
+ *
+ ******************************************************************************/
+STATUS ReadStoredPaitXmlData(
+    UBYTE **xml_data,
+    ULONG  *xml_length)
+{
+    UBYTE pait_file_name[MAX_FILENAME];
+    UBYTE *data = NULL;
+    ULONG file_id = 0;
+    ULONG file_size = 0;
+    ULONG length = 0;
+    FFS_ERROR io_status = FFS_ERR_OK;
+    STATUS status = ERROR;
+
+    EPGE_ENTRY_DBG(("ReadStoredPaitXmlData"));
+
+    do
+    {
+        if ((xml_data == NULL) || (xml_length == NULL))
+        {
+            EPGE_DBG(("ReadStoredPaitXmlData: NULL parameter passed."));
+            break;
+        }
+
+        *xml_data = NULL;
+        *xml_length = 0;
+
+        memset(pait_file_name, 0, MAX_FILENAME);
+
+#ifndef APPSTORE_CONTENT_DIRECTORY
+        (void)snprintf((char *)pait_file_name, MAX_FILENAME, "%s/pait.xml",
+            PAIT_FLASH_DIRECTORY_NAME);
+#else
+        (void)snprintf((char *)pait_file_name, MAX_FILENAME, "%spait.xml",
+            PAIT_FLASH_DIRECTORY_NAME);
+#endif
+
+        io_status = APIFFS_Open((const UBYTE *)pait_file_name,
+            O_RDONLY, 0, FALSE, &file_id, 0);
+        if (io_status != FFS_ERR_OK)
+        {
+            EPGE_DBG(("ReadStoredPaitXmlData: pait.xml not available"
+                " [%d].", io_status));
+            break;
+        }
+
+        io_status = APIFFS_GetFileInfo(
+            (const UBYTE *)pait_file_name, &file_id, &file_size);
+        if (io_status != FFS_ERR_OK)
+        {
+            EPGE_DBG(("ReadStoredPaitXmlData: APIFFS_GetFileInfo"
+                " failed [%d].", io_status));
+            APIFFS_Close((const ULONG)file_id);
+            break;
+        }
+
+        if (file_size == 0)
+        {
+            EPGE_ERROR_DBG(("ReadStoredPaitXmlData: file_size is zero."));
+            APIFFS_Close((const ULONG)file_id);
+            break;
+        }
+
+        EPGE_DBG(("ReadStoredPaitXmlData: file size [%u].",
+            file_size));
+        length = file_size;
+        /* Allocate 2 extra bytes so ixml parser can safely append a NUL-terminator
+         * without reading beyond the buffer (mirrors GetStoredPAITVersion pattern). */
+        data = APIMalloc(length + 2);
+        if (data == NULL)
+        {
+            EPGE_DBG(("ReadStoredPaitXmlData: APIMalloc failed"
+                " for data."));
+            APIFFS_Close((const ULONG)file_id);
+            break;
+        }
+
+        memset(data, 0, length + 2);
+        io_status = APIFFS_Read(
+            (const ULONG)file_id, 0, data, &length);
+        EPGE_DBG(("ReadStoredPaitXmlData: read status [%d],"
+            " bytes read [%u].", io_status, length));
+
+        APIFFS_Close((const ULONG)file_id);
+
+        if ((io_status == FFS_ERR_OK) && (length == file_size))
+        {
+            *xml_data = data;
+            *xml_length = length;
+            status = OK;
+            EPGE_DBG(("ReadStoredPaitXmlData: success,"
+                " length [%u].", length));
+        }
+        else
+        {
+            EPGE_ERROR_DBG(("ReadStoredPaitXmlData: read failed,"
+                " io_status [%d], bytes read [%u], expected [%u].",
+                io_status, length, file_size));
+            PAITDATA_FREE(data);
+        }
+    } while (FALSE);
+
+    EPGE_EXIT_DBG(("ReadStoredPaitXmlData: status [%d].", status));
+    return status;
+}
+
+/*******************************************************************************
+ *
+ *  Function Name : FindTranspondersNode
+ *  Description   : Navigates the fixed XML hierarchy inside an <application>
+ *                  node to locate the <transponders> element whose type
+ *                  attribute equals target_type.
+ *
+ *                  Path followed (mirrors ProcessApplicationDesc and
+ *                  ProcessApplicationSignallingDesc in parsepait.c):
+ *                    <application>
+ *                      → <signaling>
+ *                        → <private_data>
+ *                          → <transponders type="target_type">
+ *
+ *                  Each level is found by looping through siblings, so the
+ *                  presence of optional nodes at any level does not affect
+ *                  the search.
+ *
+ *  Parameters    : node        [in] - The <application> IXML_Node.
+ *                  target_type [in] - Required value of the type attribute
+ *                                     (e.g. "superlnb" or "universal").
+ *
+ *  Returns       : Pointer to the matching <transponders> IXML_Node, or NULL.
+ *
+ ******************************************************************************/
+IXML_Node *FindTranspondersNode(IXML_Node *node, const char *target_type)
+{
+    IXML_Node         *child         = NULL;
+    IXML_NamedNodeMap *nnMap         = NULL;
+    const char        *node_name     = NULL;
+    const char        *type_str      = NULL;
+    IXML_Node         *signaling     = NULL;
+    IXML_Node         *private_data  = NULL;
+    IXML_Node         *transponders  = NULL;
+
+    EPGE_ENTRY_DBG(("FindTranspondersNode"));
+
+    if ((node == NULL) || (target_type == NULL))
+    {
+        EPGE_DBG(("FindTranspondersNode: NULL parameter."));
+    }
+    else
+    {
+        /* Step 1: loop through <application> children to find <signaling> */
+        child = iengine_ixmlNode_getFirstChild(node);
+        while (child != NULL)
+        {
+            node_name = (const char *)iengine_ixmlNode_getNodeName(child);
+            if ((node_name != NULL) &&
+                (strcmp(node_name, PAIT_XML_NODE_SIGNALING) == 0))
+            {
+                signaling = child;
+                break;
+            }
+            child = iengine_ixmlNode_getNextSibling(child);
+        }
+
+        if (signaling == NULL)
+        {
+            EPGE_DBG(("FindTranspondersNode: no <signaling> node found."));
+        }
+        else
+        {
+            /* Step 2: loop through <signaling> children to find <private_data> */
+            child = iengine_ixmlNode_getFirstChild(signaling);
+            while (child != NULL)
+            {
+                node_name = (const char *)iengine_ixmlNode_getNodeName(child);
+                if ((node_name != NULL) &&
+                    (strcmp(node_name, PAIT_XML_NODE_PRIVATE_DATA) == 0))
+                {
+                    private_data = child;
+                    break;
+                }
+                child = iengine_ixmlNode_getNextSibling(child);
+            }
+
+            if (private_data == NULL)
+            {
+                EPGE_DBG(("FindTranspondersNode: no <private_data> node found."));
+            }
+            else
+            {
+                /* Step 3: loop through <private_data> children to find the
+                 * <transponders> whose type attribute matches target_type */
+                child = iengine_ixmlNode_getFirstChild(private_data);
+                while (child != NULL)
+                {
+                    node_name = (const char *)iengine_ixmlNode_getNodeName(child);
+                    if ((node_name != NULL) &&
+                        (strcmp(node_name, PAIT_XML_NODE_TRANSPONDERS) == 0))
+                    {
+                        nnMap = iengine_ixmlNode_getAttributes(child);
+                        if (nnMap != NULL)
+                        {
+                            type_str = (const char *)iengine_ixmlNode_getNodeValue(
+                                iengine_ixmlNamedNodeMap_getNamedItem(nnMap, "type"));
+                            if ((type_str != NULL) &&
+                                (strcmp(type_str, target_type) == 0))
+                            {
+                                transponders = child;
+                            }
+                            iengine_ixmlNamedNodeMap_free(nnMap);
+                            nnMap = NULL;
+                        }
+                        if (transponders != NULL)
+                        {
+                            break;
+                        }
+                    }
+                    child = iengine_ixmlNode_getNextSibling(child);
+                }
+            }
+        }
+    }
+
+    EPGE_EXIT_DBG(("FindTranspondersNode: result [%s].",
+        transponders != NULL ? "found" : "NULL"));
+    return transponders;
+}
+
+/*******************************************************************************
+ *
+ *  Function Name : FindFirstTranspondersNode
+ *  Description   : Navigates the fixed XML hierarchy inside an <application>
+ *                  node and returns the first <transponders> child element
+ *                  found inside <private_data>, regardless of the value of its
+ *                  type attribute.
+ *
+ *                  Path followed:
+ *                    <application>
+ *                      → <signaling>
+ *                        → <private_data>
+ *                          → <transponders>   (first occurrence)
+ *
+ *  Parameters    : node [in] - The <application> IXML_Node.
+ *
+ *  Returns       : Pointer to the first <transponders> IXML_Node, or NULL.
+ *
+ ******************************************************************************/
+IXML_Node *FindFirstTranspondersNode(IXML_Node *node)
+{
+    IXML_Node  *child        = NULL;
+    const char *node_name    = NULL;
+    IXML_Node  *signaling    = NULL;
+    IXML_Node  *private_data = NULL;
+    IXML_Node  *transponders = NULL;
+
+    EPGE_ENTRY_DBG(("FindFirstTranspondersNode"));
+
+    if (node != NULL)
+    {
+        /* Step 1: find <signaling> child */
+        child = iengine_ixmlNode_getFirstChild(node);
+        while (child != NULL)
+        {
+            node_name = (const char *)iengine_ixmlNode_getNodeName(child);
+            if ((node_name != NULL) &&
+                (strcmp(node_name, PAIT_XML_NODE_SIGNALING) == 0))
+            {
+                signaling = child;
+                break;
+            }
+            child = iengine_ixmlNode_getNextSibling(child);
+        }
+
+        if (signaling != NULL)
+        {
+            /* Step 2: find <private_data> child of <signaling> */
+            child = iengine_ixmlNode_getFirstChild(signaling);
+            while (child != NULL)
+            {
+                node_name = (const char *)iengine_ixmlNode_getNodeName(child);
+                if ((node_name != NULL) &&
+                    (strcmp(node_name, PAIT_XML_NODE_PRIVATE_DATA) == 0))
+                {
+                    private_data = child;
+                    break;
+                }
+                child = iengine_ixmlNode_getNextSibling(child);
+            }
+
+            if (private_data != NULL)
+            {
+                /* Step 3: return the first <transponders> child of <private_data> */
+                child = iengine_ixmlNode_getFirstChild(private_data);
+                while (child != NULL)
+                {
+                    node_name = (const char *)iengine_ixmlNode_getNodeName(child);
+                    if ((node_name != NULL) &&
+                        (strcmp(node_name, PAIT_XML_NODE_TRANSPONDERS) == 0))
+                    {
+                        transponders = child;
+                        break;
+                    }
+                    child = iengine_ixmlNode_getNextSibling(child);
+                }
+            }
+        }
+    }
+
+    EPGE_EXIT_DBG(("FindFirstTranspondersNode: result [%s].",
+        transponders != NULL ? "found" : "NULL"));
+    return transponders;
+}
+
+/*******************************************************************************
+ *
+ *  Function Name : FindApplicationNode
+ *  Description   : Searches the <applications> list in the parsed PAIT document
+ *                  for the first <application> element whose type and app_id
+ *                  attributes match the supplied values.
+ *
+ *                  The caller must supply the <applications> node, obtained
+ *                  from the document root by two levels of getFirstChild (see
+ *                  ProcessXMLData in parsepait.c for the same navigation).
+ *                  Iteration follows the same count-driven loop used by
+ *                  ProcessApplicationList().
+ *
+ *  Parameters    : applications_node [in] - The <applications> IXML_Node.
+ *                  app_type          [in] - Required value of the type attribute.
+ *                  app_id            [in] - Required value of the app_id attribute.
+ *
+ *  Returns       : Pointer to the matching <application> IXML_Node, or NULL
+ *                  when no match is found.
+ *
+ ******************************************************************************/
+IXML_Node *FindApplicationNode(IXML_Node *applications_node, UBYTE app_type, UBYTE app_id)
+{
+    IXML_NamedNodeMap *attr_map  = NULL;
+    IXML_Node         *app_node  = NULL;
+    IXML_Node         *result    = NULL;
+    const char        *node_name = NULL;
+    const char        *val_str   = NULL;
+    ULONG              count     = 0;
+    ULONG              i         = 0;
+    BOOLEAN            type_ok   = FALSE;
+    BOOLEAN            app_id_ok = FALSE;
+
+    EPGE_ENTRY_DBG(("FindApplicationNode"));
+
+    do
+    {
+        if (applications_node == NULL)
+        {
+            EPGE_DBG(("FindApplicationNode: NULL applications_node."));
+            break;
+        }
+
+        /* Validate that we really have the <applications> node */
+        node_name = (const char *)iengine_ixmlNode_getNodeName(applications_node);
+        if ((node_name == NULL) ||
+            (strcmp(node_name, PAIT_XML_NODE_APPLICATIONS) != 0))
+        {
+            EPGE_DBG(("FindApplicationNode: node is not <applications>."));
+            break;
+        }
+
+        /* Read the count attribute to know how many <application> children exist */
+        attr_map = iengine_ixmlNode_getAttributes(applications_node);
+        if (attr_map != NULL)
+        {
+            val_str = (const char *)iengine_ixmlNode_getNodeValue(
+                iengine_ixmlNamedNodeMap_getNamedItem(attr_map, PAIT_XML_ATTR_COUNT));
+            if (val_str != NULL)
+            {
+                count = (ULONG)atoi(val_str);
+            }
+            iengine_ixmlNamedNodeMap_free(attr_map);
+            attr_map = NULL;
+        }
+
+        if (count == 0)
+        {
+            EPGE_DBG(("FindApplicationNode: count is 0."));
+            break;
+        }
+
+        /* Iterate exactly count <application> siblings (mirrors ProcessApplicationList) */
+        app_node = iengine_ixmlNode_getFirstChild(applications_node);
+        for (i = 0; i < count; i++)
+        {
+            if (app_node == NULL)
+            {
+                break;
+            }
+
+            node_name = (const char *)iengine_ixmlNode_getNodeName(app_node);
+            if ((node_name == NULL) ||
+                (strcmp(node_name, PAIT_XML_NODE_APPLICATION) != 0))
+            {
+                break;
+            }
+
+            type_ok   = FALSE;
+            app_id_ok = FALSE;
+
+            attr_map = iengine_ixmlNode_getAttributes(app_node);
+            if (attr_map != NULL)
+            {
+                val_str = (const char *)iengine_ixmlNode_getNodeValue(
+                    iengine_ixmlNamedNodeMap_getNamedItem(attr_map, PAIT_XML_ATTR_TYPE));
+                if (val_str != NULL)
+                {
+                    type_ok = ((UBYTE)atoi(val_str) == app_type);
+                }
+
+                val_str = (const char *)iengine_ixmlNode_getNodeValue(
+                    iengine_ixmlNamedNodeMap_getNamedItem(attr_map, PAIT_XML_ATTR_APP_ID));
+                if (val_str != NULL)
+                {
+                    app_id_ok = ((UBYTE)atoi(val_str) == app_id);
+                }
+
+                iengine_ixmlNamedNodeMap_free(attr_map);
+                attr_map = NULL;
+
+                if ((type_ok) && (app_id_ok))
+                {
+                    result = app_node;
+                    break;
+                }
+            }
+
+            app_node = iengine_ixmlNode_getNextSibling(app_node);
+        }
+    } while (FALSE);
+
+    EPGE_EXIT_DBG(("FindApplicationNode: result [%s].",
+        result != NULL ? "found" : "NULL"));
+    return result;
+}
+
+/*******************************************************************************
+ *
+ *  Function Name : ExtractTransponderNames
+ *  Description   : Iterates <GP NM="transponder"> children of a <transponders>
+ *                  node and extracts the transpondername value from each one
+ *                  into the caller-supplied entry_points array.
+ *
+ *                  For each <GP> child whose NM attribute equals "transponder",
+ *                  the function scans its <property> children for the node
+ *                  with NM="transpondername" and copies its VL attribute into
+ *                  entry_points[].  Mirrors the NodeList pattern used by
+ *                  ProcessApplicationSignallingDesc / ProcessAppPrivateDataDesc.
+ *
+ *  Parameters    : transponders_node [in]  - The <transponders> IXML_Node.
+ *                  entry_points      [out] - Caller-allocated array of
+ *                                           PAIT_ENTRY_POINT structs.
+ *                  capacity          [in]  - Maximum number of entries to fill.
+ *                  out_count         [out] - Always receives the count of
+ *                                           entries successfully populated in
+ *                                           entry_points[] (partial count on
+ *                                           ERROR return).
+ *
+ *  Returns       : OK    - all transponder names extracted successfully;
+ *                          *out_count equals the number of entries filled.
+ *                  ERROR - invalid parameters or any transponder is missing
+ *                          the transpondername VL attribute; *out_count
+ *                          reflects the partial number of entries filled
+ *                          before the error.
+ *
+ ******************************************************************************/
+STATUS ExtractTransponderNames(
+    IXML_Node  *transponders_node,
+    UBYTE      *entry_point_names,
+    USHORT      entry_point_size,
+    USHORT      capacity,
+    USHORT     *out_count)
+{
+    IXML_NodeList     *gp_list    = NULL;
+    IXML_NodeList     *prop_list  = NULL;
+    IXML_Node         *gp_node    = NULL;
+    IXML_Node         *prop_node  = NULL;
+    IXML_NamedNodeMap *gp_map     = NULL;
+    IXML_NamedNodeMap *prop_map   = NULL;
+    ULONG              gp_total   = 0;
+    ULONG              gp_idx     = 0;
+    ULONG              prop_total = 0;
+    ULONG              prop_idx   = 0;
+    const char        *nm_str     = NULL;
+    const char        *vl_str     = NULL;
+    USHORT             count      = 0;
+    UBYTE             *entry_ptr  = NULL;
+    STATUS             status     = OK;
+
+    EPGE_ENTRY_DBG(("ExtractTransponderNames"));
+
+    if ((transponders_node == NULL) || (entry_point_names == NULL) ||
+        (entry_point_size == 0) || (capacity == 0) || (out_count == NULL))
+    {
+        EPGE_EXIT_DBG(("ExtractTransponderNames: invalid params [ERROR]."));
+        return ERROR;
+    }
+
+    gp_list = iengine_ixmlNode_getChildNodes(transponders_node);
+    if (gp_list != NULL)
+    {
+        if ((gp_list->nodeItem != NULL)) /* nodelist is not empty */
+        {
+            gp_total = iengine_ixmlNodeList_length(gp_list);
+            gp_idx = 0;
+            while ((gp_total > 0) && (count < capacity) && (status == OK))
+            {
+                gp_node = iengine_ixmlNodeList_item(gp_list, gp_idx);
+                gp_idx++;
+                gp_total--;
+
+                if (gp_node == NULL)
+                {
+                    continue;
+                }
+
+                gp_map = iengine_ixmlNode_getAttributes(gp_node);
+                if (gp_map != NULL)
+                {
+                    nm_str = (const char *)iengine_ixmlNode_getNodeValue(
+                        iengine_ixmlNamedNodeMap_getNamedItem(gp_map, "NM"));
+                    iengine_ixmlNamedNodeMap_free(gp_map);
+                    gp_map = NULL;
+                }
+
+                if ((nm_str == NULL) || (strcmp(nm_str, "transponder") != 0))
+                {
+                    nm_str = NULL;
+                    continue;
+                }
+                nm_str = NULL;
+
+                /* Scan <property> children for NM="transpondername" */
+                prop_list = iengine_ixmlNode_getChildNodes(gp_node);
+                if (prop_list != NULL)
+                {
+                    if ((prop_list->nodeItem != NULL)) /* nodelist is not empty */
+                    {
+                        prop_total = iengine_ixmlNodeList_length(prop_list);
+                        prop_idx = 0;
+                        while ((prop_total > 0) && (count < capacity))
+                        {
+                            prop_node = iengine_ixmlNodeList_item(prop_list, prop_idx);
+                            prop_idx++;
+                            prop_total--;
+
+                            prop_map = iengine_ixmlNode_getAttributes(prop_node);
+                            if (prop_map != NULL)
+                            {
+                                nm_str = (const char *)iengine_ixmlNode_getNodeValue(
+                                    iengine_ixmlNamedNodeMap_getNamedItem(
+                                        prop_map, "NM"));
+                                if ((nm_str != NULL) &&
+                                    (strcmp(nm_str, PAIT_XML_PROP_TRANSPONDERNAME) == 0))
+                                {
+                                    vl_str = (const char *)iengine_ixmlNode_getNodeValue(
+                                        iengine_ixmlNamedNodeMap_getNamedItem(
+                                            prop_map, "VL"));
+                                    if (vl_str != NULL)
+                                    {
+                                        entry_ptr = entry_point_names + 
+                                            ((ULONG)count * (ULONG)entry_point_size);
+                                        memset(entry_ptr, 0, entry_point_size);
+                                        strncpy(
+                                            (char *)entry_ptr,
+                                            vl_str,
+                                            entry_point_size);
+                                        EPGE_DBG(("ExtractTransponderNames: extracted transponder name [%s].\n",
+                                            entry_ptr));
+                                        count++;
+                                    }
+                                    else
+                                    {
+                                        EPGE_ERROR_DBG(("ExtractTransponderNames:"
+                                            " VL absent for "
+                                            PAIT_XML_PROP_TRANSPONDERNAME " [ERROR]."));
+                                        status = ERROR;
+                                    }
+                                }
+                                iengine_ixmlNamedNodeMap_free(prop_map);
+                                prop_map = NULL;
+                                nm_str = NULL;
+                            }
+                        }
+                    }
+                    iengine_ixmlNodeList_free(prop_list);
+                    prop_list = NULL;
+                }
+            }
+        }
+        iengine_ixmlNodeList_free(gp_list);
+        gp_list = NULL;
+    }
+
+	if ((status == OK) && (count > 0))
+	{
+    	*out_count = count;
+		EPGE_DBG(("ExtractTransponderNames: successfully extracted [%d] transponder names.", count));
+	}
+	else
+	{
+		status = ERROR;
+	}
+
+    EPGE_EXIT_DBG(("ExtractTransponderNames: status [%d], count [%d].",
+        status, count));
+    return status;
+}
+
+/*******************************************************************************
+ *
+ *  Function Name : ExtractTransponderTuningData
+ *  Description   : Iterates <GP NM="transponder"> children of a <transponders>
+ *                  node and extracts the tuning parameters (frequency,
+ *                  symbolrate, modulation, fecinner, orbitalposition,
+ *                  westeastflag, polarisation) from each one into the
+ *                  caller-supplied default_entry_point array.
+ *
+ *                  For each <GP> child whose NM attribute equals "transponder",
+ *                  the function scans its <property> children for the tuning
+ *                  NM attributes and parses the numeric VL values into the
+ *                  corresponding SATELLITE_DELIVERY fields.
+ *
+ *  Parameters    : transponders_node   [in]  - The <transponders> IXML_Node.
+ *                  default_entry_point [out] - Caller-allocated array of
+ *                                              SATELLITE_DELIVERY structs.
+ *                  capacity            [in]  - Maximum number of entries to fill.
+ *                  out_count           [out] - Receives the number of entries
+ *                                             populated in default_entry_point[].
+ *
+ *  Returns       : OK    - all transponders parsed with all mandatory fields.
+ *                  ERROR - invalid parameters, NULL prop_node encountered, or
+ *                          any transponder is missing a mandatory tuning field.
+ *
+ ******************************************************************************/
+STATUS ExtractTransponderTuningData(
+    IXML_Node          *transponders_node,
+    SATELLITE_DELIVERY *default_entry_point,
+    USHORT              capacity,
+    USHORT             *out_count)
+{
+    IXML_NodeList     		*gp_list    = NULL;
+    IXML_NodeList     		*prop_list  = NULL;
+    IXML_Node         		*gp_node    = NULL;
+    IXML_Node         		*prop_node  = NULL;
+    IXML_NamedNodeMap 		*gp_map     = NULL;
+    IXML_NamedNodeMap 		*prop_map   = NULL;
+    ULONG              		gp_total   = 0;
+    ULONG              		gp_idx     = 0;
+    ULONG              		prop_total = 0;
+    ULONG              		prop_idx   = 0;
+	TUNING_DATA_PROP_TYPE 	prop_type  = TUNING_DATA_PROP_TYPE_UNKNOWN;
+    const UBYTE        		*nm_str     = NULL;
+    const UBYTE        		*vl_str     = NULL;
+    USHORT             		count      = 0;
+    UBYTE             		fields_found = 0;
+    STATUS             		status     = OK;
+	UBYTE              		remaining = (1u << TUNING_DATA_PROP_TYPE_MAX_COUNT) - 1;
+
+    EPGE_ENTRY_DBG(("ExtractTransponderTuningData"));
+
+    if ((transponders_node == NULL) || (default_entry_point == NULL) ||
+        (capacity == 0) || (out_count == NULL))
+    {
+        EPGE_EXIT_DBG(("ExtractTransponderTuningData: invalid params [ERROR]."));
+        return ERROR;
+    }
+
+    gp_list = iengine_ixmlNode_getChildNodes(transponders_node);
+    if (gp_list != NULL)
+    {
+        if ((gp_list->nodeItem != NULL)) /* nodelist is not empty */
+        {
+            gp_total = iengine_ixmlNodeList_length(gp_list);
+            gp_idx = 0;
+            while ((gp_total > 0) && (count < capacity) && (status == OK))
+            {
+                gp_node = iengine_ixmlNodeList_item(gp_list, gp_idx);
+                gp_idx++;
+                gp_total--;
+
+                if (gp_node == NULL)
+                {
+                    continue;
+                }
+
+                gp_map = iengine_ixmlNode_getAttributes(gp_node);
+                if (gp_map != NULL)
+                {
+                    nm_str = (const char *)iengine_ixmlNode_getNodeValue(
+                        iengine_ixmlNamedNodeMap_getNamedItem(gp_map, "NM"));
+                    iengine_ixmlNamedNodeMap_free(gp_map);
+                    gp_map = NULL;
+                }
+
+                if ((nm_str == NULL) || (strcmp(nm_str, "transponder") != 0))
+                {
+                    nm_str = NULL;
+                    continue;
+                }
+                nm_str = NULL;
+
+                memset(&default_entry_point[count], 0, sizeof(SATELLITE_DELIVERY));
+                fields_found = 0;
+                remaining = (1u << TUNING_DATA_PROP_TYPE_MAX_COUNT) - 1;  /* Reset for each transponder */
+
+                /* Scan <property> children for tuning parameter attributes.
+                 * VL is read only for recognised NM values to avoid redundant
+                 * attribute lookups on irrelevant properties (e.g. transponderIndex). */
+                prop_list = iengine_ixmlNode_getChildNodes(gp_node);
+                if (prop_list != NULL)
+                {
+                    if ((prop_list->nodeItem != NULL)) /* nodelist is not empty */
+                    {
+                        prop_total = iengine_ixmlNodeList_length(prop_list);
+                        prop_idx = 0;
+                        while (prop_total > 0 && remaining != 0) 
+                        {
+                            prop_node = iengine_ixmlNodeList_item(prop_list, prop_idx);
+                            prop_idx++;
+                            prop_total--;
+
+                            if (prop_node == NULL)
+                            {
+                                EPGE_ERROR_DBG(("ExtractTransponderTuningData:"
+                                    " NULL prop_node [ERROR]."));
+                                status = ERROR;
+                                break;
+                            }
+
+                            prop_map = iengine_ixmlNode_getAttributes(prop_node);
+                            if (prop_map != NULL)
+                            {
+                                nm_str = (const char *)iengine_ixmlNode_getNodeValue(
+                                    iengine_ixmlNamedNodeMap_getNamedItem(
+                                        prop_map, "NM"));
+                                if (nm_str != NULL)
+                                {
+									vl_str = (const char *)iengine_ixmlNode_getNodeValue(
+                                            iengine_ixmlNamedNodeMap_getNamedItem(
+                                                prop_map, "VL"));
+									if (vl_str == NULL)
+									{
+										EPGE_ERROR_DBG(("ExtractTransponderTuningData: NULL VL for NM=%s [ERROR].", nm_str));
+                                        status = ERROR;
+                                        break;
+									}
+									/* Read VL only for recognised field names */
+									prop_type = GetProTypeRemaining(nm_str, remaining);
+
+									switch (prop_type)
+									{
+										case TUNING_DATA_PROP_TYPE_FREQUENCY:
+											default_entry_point[count].frequency = pait_strtoul(vl_str);
+											fields_found++;
+											break;
+
+										case TUNING_DATA_PROP_TYPE_SYMBOLRATE:
+											default_entry_point[count].symbol_rate = (USHORT)pait_strtoul(vl_str);
+                                        	fields_found++;
+											break;
+
+										case TUNING_DATA_PROP_TYPE_MODULATION:
+											default_entry_point[count].modulation = (UBYTE)pait_strtoul(vl_str);
+                                        	fields_found++;
+											break;
+
+										case TUNING_DATA_PROP_TYPE_FECINNER:
+											default_entry_point[count].FEC_inner = (UBYTE)AppStore_PARSEPAIT_atoi((char *)vl_str);
+											fields_found++;
+											break;
+
+										case TUNING_DATA_PROP_TYPE_ORBITALPOSITION:
+											default_entry_point[count].orbital_position = (USHORT)pait_strtoul(vl_str);
+											fields_found++;
+											break;
+
+										case TUNING_DATA_PROP_TYPE_WESTEASTFLAG:
+											default_entry_point[count].west_east_flag = (UBYTE)AppStore_PARSEPAIT_atoi((char *)vl_str);
+											fields_found++;
+											break;
+
+										case TUNING_DATA_PROP_TYPE_POLARISATION:
+											default_entry_point[count].polarisation = (UBYTE)AppStore_PARSEPAIT_atoi((char *)vl_str);
+											fields_found++;
+											break;
+
+										case TUNING_DATA_PROP_TYPE_UNKNOWN:
+											/* Unrecognized property name, skip silently */
+											EPGE_DBG(("ExtractTransponderTuningData: unrecognized property NM=%s, skipping.", nm_str));
+											break;
+									}
+
+                                    if (prop_type != TUNING_DATA_PROP_TYPE_UNKNOWN)
+                                    {
+                                        remaining &= ~BIT(prop_type);  /* mark field as found */
+                                    }
+                                }
+                                iengine_ixmlNamedNodeMap_free(prop_map);
+                                prop_map = NULL;
+                                nm_str = NULL;
+                                vl_str = NULL;
+                            }
+                        }
+                    }
+                    iengine_ixmlNodeList_free(prop_list);
+                    prop_list = NULL;
+                }
+                if (fields_found == TUNING_DATA_PROP_TYPE_MAX_COUNT)
+                {
+                    count++;
+                }
+                else
+                {
+                    EPGE_ERROR_DBG(("ExtractTransponderTuningData:"
+                        " transponder missing mandatory fields"
+                        " (found %d/%d) [ERROR].", fields_found,
+                        TUNING_DATA_PROP_TYPE_MAX_COUNT));
+                    memset(&default_entry_point[count], 0, sizeof(SATELLITE_DELIVERY));
+                    status = ERROR;
+                }
+            }
+        }
+        iengine_ixmlNodeList_free(gp_list);
+        gp_list = NULL;
+    }
+
+    if (status == OK)
+    {
+        *out_count = count;
+    }
+    else
+    {
+        *out_count = 0;
+    }
+
+    EPGE_EXIT_DBG(("ExtractTransponderTuningData: status [%d], count [%d].",
+        status, count));
+    return status;
+}
+
+/*******************************************************************************
+ *
+ *  Function Name : ExtractTransponderDefaultIndex
+ *  Description   : Reads the default_index attribute directly from a
+ *                  <transponders> node and stores its value in the
+ *                  caller-supplied output variable.
+ *
+ *                  The attribute is expected to hold a plain decimal integer
+ *                  (e.g. default_index="2").
+ *
+ *  Parameters    : transponders_node [in]  - The <transponders> IXML_Node.
+ *                  default_index     [out] - Receives the parsed attribute value.
+ *
+ *  Returns       : OK    - attribute was found and parsed.
+ *                  ERROR - node is NULL, attribute absent, or output pointer NULL.
+ *
+ ******************************************************************************/
+STATUS ExtractTransponderDefaultIndex(
+    IXML_Node *transponders_node,
+    USHORT    *default_index)
+{
+    IXML_NamedNodeMap *attr_map  = NULL;
+    const char        *attr_str  = NULL;
+    STATUS             status    = ERROR;
+
+    EPGE_ENTRY_DBG(("ExtractTransponderDefaultIndex"));
+
+    if ((transponders_node == NULL) || (default_index == NULL))
+    {
+        EPGE_EXIT_DBG(("ExtractTransponderDefaultIndex: invalid params [ERROR]."));
+        return ERROR;
+    }
+
+    attr_map = iengine_ixmlNode_getAttributes(transponders_node);
+    if (attr_map != NULL)
+    {
+        attr_str = (const char *)iengine_ixmlNode_getNodeValue(
+            iengine_ixmlNamedNodeMap_getNamedItem(attr_map, "default_index"));
+        if (attr_str != NULL)
+        {
+            *default_index = (USHORT)AppStore_PARSEPAIT_atoi((char *)attr_str);
+            status = OK;
+        }
+        iengine_ixmlNamedNodeMap_free(attr_map);
+    }
+
+    EPGE_EXIT_DBG(("ExtractTransponderDefaultIndex: status [%d].", status));
+    return status;
+}
 
 #endif /*FEATURE_APPSTORE*/
 

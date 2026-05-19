@@ -4,7 +4,7 @@
 
 :Author: Code Designer Agent
 :Date: 2026-05-11
-:Version: 1.7
+:Version: 1.14
 :Status: In Progress
 :JIRA ID: EVOLUTION-12 (CR864)
 
@@ -83,8 +83,8 @@ Stories
      - `Story: EVOLUTION-73 <#story-cr864-s5>`_
    * - 6
      - `[CR900_CR864] [MW] MHC_ACM Parse App_ID TP Details into Name-Value Pairs <https://jira01.engit.synamedia.com/browse/EVOLUTION-74>`_
-     - TBD
-     - TBD
+     - Copilot / basakuma
+     - `feat: [EVOLUTION-74] [CR900_CR864] [MW] MHC_ACM Parse App_ID TP Details into Name-Value Pairs <https://github.com/synamedia-evo-sw/evo_middleware/pull/1702>`_
      - TBD
      - `Story: EVOLUTION-74 <#story-cr864-s6>`_
    * - 7
@@ -363,12 +363,12 @@ New files:
   .. code-block:: c
 
      STATUS MhcAcmApiPaitGetDefaultTuningData(
-         BOOLEAN is_super_lnb_data,
+         BOOLEAN is_super_lnb_active,
          USHORT *entrypoint_count,
          SATELLITE_DELIVERY *default_entry_point);
 
      STATUS MhcAcmApiPaitGetDefaultEntryPointName(
-         BOOLEAN is_super_lnb_data,
+         BOOLEAN is_super_lnb_active,
          USHORT *entrypoint_count,
          UBYTE *entry_point_names);
 
@@ -449,7 +449,7 @@ Files changed:
 |                                                                      | module-level static globals ``f_pait_ep_names_read``,      |
 |                                                                      | ``f_pait_tuning_data_read``, ``f_acm_status``; added test  |
 |                                                                      | helper functions ``CLIENT_SetPaitEpNamesRead``,            |
-|                                                                      | ``CLIENT_SetPaitTuningDataRead``, ``CLIENT_SetAcmStatus``  |
+|                                                                      | ``CLIENT_SetPaitTuningDataRead``, ``CLIENT_SetAcmEpReadStatus``  |
 +----------------------------------------------------------------------+------------------------------------------------------------+
 | ``engine/MHC_ACM/appstore/include/acmpaitdata.h``                    | New file — ``MhcAcmApiPait*`` stub API declarations with   |
 |                                                                      | ``_in_``/``_in_out_``/``_out_`` annotations                |
@@ -503,8 +503,16 @@ Module-level static globals (in ``client_cfg.c`` BSS):
 
 - ``f_pait_ep_names_read`` (``BOOLEAN``, 1 byte) — cache-populated flag for entry point names.
 - ``f_pait_tuning_data_read`` (``BOOLEAN``, 1 byte) — cache-populated flag for tuning data.
-- ``f_acm_status`` (``STATUS``, typically 4 bytes) — last ACM API return value; prevents
-  retrying a previously-failed ACM call on every invocation.
+- ``f_acm_ep_read_status`` (``STATUS``, typically 4 bytes) — last ACM result for
+  ``MhcAcmApiPaitGetDefaultEntryPointName``; prevents retrying a previously-failed call.
+- ``f_acm_tuning_read_status`` (``STATUS``, typically 4 bytes) — last ACM result for
+  ``MhcAcmApiPaitGetDefaultTuningData``; prevents retrying a previously-failed call.
+
+Test helper ``CLIENT_SetAcmTuningDataReadStatus(STATUS value)`` sets ``f_acm_tuning_read_status``
+directly (parameter type corrected from ``BOOLEAN`` to ``STATUS``; renamed from
+``CLIENT_SetAcmTuningDataRead``). Likewise,
+``CLIENT_SetAcmEpReadStatus(STATUS value)`` sets ``f_acm_ep_read_status``
+(renamed from ``CLIENT_SetAcmStatus``).
 
 ----
 
@@ -624,27 +632,162 @@ Memory Details
 Story: EVOLUTION-74 — [CR900_CR864] [MW] MHC_ACM Parse App_ID TP Details into Name-Value Pairs
 ================================================================================================
 
-TBD
+This story implements the full PAIT.xml parsing logic in MHC_ACM, providing concrete
+implementations for the three ``AppCatalog_GetPait*`` functions declared in
+``appcatalog.h`` and the ``MhcAcmApiPait*`` APIs declared in ``acmpaitdata.h``.
+A shared helper function ``AppCatalog_LoadPaitAppNode`` is extracted to eliminate
+duplicate XML-load, parse, and application-find logic from all three callers.
+All XML-navigation and data-extraction helpers are placed in ``parsepait.c``
+alongside the existing PAIT processing code.
 
 Design
 ------
 
-TBD
+The implementation is split into two layers:
+
+**Layer 1 — XML helpers in ``parsepait.c``**
+
+New non-static functions added to ``parsepait.c`` expose the XML-navigation
+and data-extraction logic needed by ``appcatalog.c``:
+
+- ``ReadStoredPaitXmlData(xml_data, xml_length)`` — reads the stored ``pait.xml``
+  from flash into a heap-allocated buffer. The caller frees the buffer.
+
+- ``FindApplicationNode(applications_node, app_type, app_id)`` — iterates
+  ``<applications>`` children to locate the ``<application>`` element matching
+  the given ``type`` and ``app_id`` attributes.
+
+- ``FindTranspondersNode(app_node, target_type)`` — navigates
+  ``application → signaling → private_data`` and returns the ``<transponders>``
+  child whose ``type`` attribute equals ``target_type`` ("superlnb" or "universal").
+
+- ``FindFirstTranspondersNode(app_node)`` — same navigation as above but returns
+  the first ``<transponders>`` child regardless of its ``type`` attribute.
+
+- ``ExtractTransponderNames(transponders_node, entry_points, capacity)`` — iterates
+  ``<GP NM="transponder">`` children and copies the ``transpondername`` property VL
+  into ``entry_points[].pait_entry_point_name`` (up to ``capacity`` entries).
+
+- ``ExtractTransponderTuningData(transponders_node, default_entry_point, capacity)``
+  — extracts tuning parameters (frequency, symbolrate, modulation, fecinner,
+  orbitalposition, westeastflag, polarisation) into ``SATELLITE_DELIVERY`` structs.
+
+- ``ExtractTransponderDefaultIndex(transponders_node, default_index)`` — reads the
+  ``default_index`` attribute of a ``<transponders>`` node.
+
+**Layer 2 — Helper and API functions in ``appcatalog.c``**
+
+A new static helper ``AppCatalog_LoadPaitAppNode(doc_out, app_node_out)``
+consolidates the repeated sequence:
+
+1. ``CLIENT_GetTPListAppInfo`` — retrieve the application type and app_id.
+2. ``ReadStoredPaitXmlData`` — read and heap-allocate the raw XML.
+3. ``iengine_ixmlParseBufferEx`` — parse the XML document.
+4. Navigate to ``<applications>`` via two levels of ``getFirstChild``.
+5. ``FindApplicationNode`` — locate the matching ``<application>`` node.
+
+All error/cleanup paths are centralised in this helper; on failure the document
+is freed and ``NULL`` is returned for both out-parameters.
+
+The three public ``AppCatalog_GetPait*`` functions are then simplified to:
+
+1. Call ``AppCatalog_LoadPaitAppNode``.
+2. Navigate to the required ``<transponders>`` element using the appropriate
+   ``FindTranspondersNode`` / ``FindFirstTranspondersNode`` call.
+3. Delegate to the matching ``Extract*`` helper.
+4. Free the document and return the result.
+
+**PAIT_ENTRY_POINT struct rename**
+
+The member ``entry_points`` of ``PAIT_ENTRY_POINT`` is renamed to
+``pait_entry_point_name`` for clarity (basakuma review comment). All references
+in ``parsepait.c`` (write path) and ``acmpaitdata.c`` (read path) are updated.
+
+**Data flow:**
+
+.. code-block:: text
+
+    MhcAcmApiPaitGetDefaultEntryPointName / GetDefaultTuningData / GetDefaultEntryPointIndex
+            |
+            v
+    AppCatalog_GetPaitTransponderNames / GetPaitDefaultTuningData / GetPaitDefaultEntryPointIndex
+            |
+            v
+    AppCatalog_LoadPaitAppNode (shared helper)
+        ReadStoredPaitXmlData → flash I/O
+        iengine_ixmlParseBufferEx → XML parse
+        FindApplicationNode → locate <application>
+            |
+            v
+    FindTranspondersNode / FindFirstTranspondersNode → locate <transponders>
+            |
+            v
+    ExtractTransponderNames / ExtractTransponderTuningData / ExtractTransponderDefaultIndex
 
 Implementation
 --------------
 
-TBD
+**Files changed:**
+
++----------------------------------------------------------------------+------------------------------------------------------------+
+| File                                                                 | Change                                                     |
++======================================================================+============================================================+
+| ``engine/MHC_ACM/appstore/code/parsepait.c``                         | Added seven non-static helper functions:                   |
+|                                                                      | ``ReadStoredPaitXmlData``, ``FindApplicationNode``,        |
+|                                                                      | ``FindTranspondersNode``, ``FindFirstTranspondersNode``,   |
+|                                                                      | ``ExtractTransponderNames``,                               |
+|                                                                      | ``ExtractTransponderTuningData``,                          |
+|                                                                      | ``ExtractTransponderDefaultIndex``                         |
++----------------------------------------------------------------------+------------------------------------------------------------+
+| ``engine/MHC_ACM/appstore/code/appcatalog.c``                        | Added static helper ``AppCatalog_LoadPaitAppNode``;        |
+|                                                                      | simplified ``AppCatalog_GetPaitTransponderNames``,         |
+|                                                                      | ``AppCatalog_GetPaitDefaultTuningData``,                   |
+|                                                                      | ``AppCatalog_GetPaitDefaultEntryPointIndex`` to call it;   |
+|                                                                      | removed duplicate ``#include`` entries; changed early      |
+|                                                                      | ``return status`` → ``return ERROR`` for clarity           |
++----------------------------------------------------------------------+------------------------------------------------------------+
+| ``engine/MHC_ACM/appstore/code/acmpaitdata.c``                       | Replaced stub bodies with real implementations calling     |
+|                                                                      | ``AppCatalog_GetPait*``; added ``EPGE_ERROR_DBG`` logs for |
+|                                                                      | all error paths; updated ``entry_points`` member access    |
+|                                                                      | to ``pait_entry_point_name``                               |
++----------------------------------------------------------------------+------------------------------------------------------------+
+| ``engine/MHC_ACM/appstore/include/acmpaitdata.h``                    | Renamed ``PAIT_ENTRY_POINT.entry_points`` →                |
+|                                                                      | ``pait_entry_point_name``                                  |
++----------------------------------------------------------------------+------------------------------------------------------------+
+| ``engine/MHC_ACM/appstore/include/appcatalog.h``                     | Added ``AppCatalog_GetPaitTransponderNames``,               |
+|                                                                      | ``AppCatalog_GetPaitDefaultTuningData``,                   |
+|                                                                      | ``AppCatalog_GetPaitDefaultEntryPointIndex`` declarations; |
+|                                                                      | added ``PAIT_ENTRY_POINT`` type reference                  |
++----------------------------------------------------------------------+------------------------------------------------------------+
 
 Threads Involved
 ----------------
 
-TBD
+No new threads are introduced. All three ``AppCatalog_GetPait*`` functions execute
+synchronously in the calling thread context (EPG / AppEngine task) performing flash
+I/O and XML parse inline. The ``AppCatalog_LoadPaitAppNode`` helper is called once
+per public API invocation; no caching or shared mutable state is introduced.
 
 Memory Details
 --------------
 
-TBD
++-----------------------------------------------+-------------------------------------------+-----------------------------------+
+| Variable / Allocation                         | Size                                      | Lifetime                          |
++===============================================+===========================================+===================================+
+| ``xml_data`` (heap buffer)                    | ``file_size`` bytes (pait.xml size)       | Heap; freed inside                |
+|                                               |                                           | ``AppCatalog_LoadPaitAppNode``     |
++-----------------------------------------------+-------------------------------------------+-----------------------------------+
+| ``doc`` (IXML document)                       | Proportional to pait.xml node count       | Heap; freed by callers after      |
+|                                               |                                           | ``Extract*`` returns              |
++-----------------------------------------------+-------------------------------------------+-----------------------------------+
+| ``ep_array`` in                               | ``count × sizeof(PAIT_ENTRY_POINT)``      | Heap; freed inside                |
+| ``MhcAcmApiPaitGetDefaultEntryPointName``     | (count ≤ ``EPGE_NV_MAX_ENTRY_POINTS``)    | ``MhcAcmApiPaitGetDefaultEntry``  |
+|                                               |                                           | ``PointName``                     |
++-----------------------------------------------+-------------------------------------------+-----------------------------------+
+
+All stack variables in the helper and extract functions are small scalars or
+pointers (≤ ``sizeof(USHORT)`` or ``sizeof(void *)`` each); no large stack
+allocations are introduced.
 
 ----
 
@@ -1093,6 +1236,14 @@ Story EVOLUTION-73. All tests are located in
      - Verifies that passing a NULL pointer always returns ``ERROR``, regardless of
        whether ``CLIENT_TPLIST_PAIT_APP_INFO`` is defined.
 
+EVOLUTION-74 — ``AppCatalog_GetPait*`` and ``MhcAcmApiPait*`` (``appcatalog.c`` / ``acmpaitdata.c``)
+------------------------------------------------------------------------------------------------------
+
+L1 and L2 test cases covering the PAIT XML parsing layer introduced in EVOLUTION-74
+will be added in a follow-up story. The integration test log
+``ivy_EVO74_Full.txt`` (attached to PR #1702) validates end-to-end PAIT data
+retrieval on hardware.
+
 EVOLUTION-75 — ``APISendSelfEvent`` stub (``parsepait_stubs.c``)
 -----------------------------------------------------------------
 
@@ -1144,6 +1295,126 @@ Change History
    * - Version
      - Date
      - Changes
+   * - 1.14
+     - 2026-05-18
+     - Resolved merge conflicts with master (EVOLUTION-75 PR #1707).
+       Added ``#include "apiinit.h"``, ``#include "appevent.h"``, ``#include "mhcclient.h"``
+       alongside ``#include "acmpaitdata.h"`` in ``parsepait.c``.
+       Added ``PAIT_XML_NODE_ATTR_VER``, ``PAIT_XML_NODE_ATTR_TYPE``,
+       ``PAIT_XML_NODE_ATTR_APP_ID``, ``PAIT_XML_NODE_ATTR_VERSION`` macros (from
+       EVOLUTION-75) alongside the existing ``PAIT_XML_ATTR_*`` macros.
+       Incorporated EVOLUTION-75 L1 test coverage note (``APISendSelfEvent`` stub)
+       into L1 Test Coverage Summary section.
+   * - 1.13
+     - 2026-05-13
+     - Incorporated basakuma review comments R1903, R1957, R1729–R1779 in
+       ``parsepait.c``.
+       Added ``PAIT_XML_ATTR_COUNT``, ``PAIT_XML_ATTR_TYPE``, and
+       ``PAIT_XML_ATTR_APP_ID`` macros; replaced hard-coded ``"count"``,
+       ``"type"``, ``"app_id"`` attribute-name strings in ``FindApplicationNode``
+       with the new macros ([98]) ([R1729-R1779]).
+       Removed the ``if (prop_node == NULL)`` error block from the
+       ``ExtractTransponderNames`` inner property loop ([99]) ([R1903]).
+       Simplified end-of-function ``if (status == OK) { *out_count = count; }
+       else { *out_count = 0; }`` to ``*out_count = count;``; updated Returns
+       comment accordingly ([R1957]).
+   * - 1.12
+     - 2026-05-12
+     - Incorporated basakuma review comments R1821, R1904, R1906, R1907 in
+       ``parsepait.c`` and ``appcatalog.c``.
+       Changed ``ExtractTransponderNames`` return type from ``USHORT`` to
+       ``STATUS``; added ``USHORT *out_count`` output parameter; added
+       ``STATUS status = OK`` local; updated guard (now also checks ``out_count``),
+       invalid-params exit log, and outer loop condition (``status == OK``)
+       ([96]) ([R1821]).
+       On ``prop_node == NULL`` in the property inner loop of
+       ``ExtractTransponderNames``, now logs ``EPGE_ERROR_DBG`` and sets
+       ``status = ERROR; break`` (instead of ``continue``) ([R1904]).
+       On VL absent for ``transpondername``, now sets ``status = ERROR`` in
+       addition to logging ([97]) ([R1906],[R1907]).
+       Updated extern declaration and call site in ``appcatalog.c``
+       (``AppCatalog_GetPaitTransponderNames``) to match the new signature.
+   * - 1.11
+     - 2026-05-12
+     - Incorporated basakuma review comments R2159, R2168, R2177, R1969, R2052 in
+       ``parsepait.c`` and ``appcatalog.c``.
+       Added ``PAIT_TP_TUNING_FIELD_COUNT`` macro; replaced hard-coded ``7U`` in
+       ``ExtractTransponderTuningData`` ([91]).
+       Changed ``ExtractTransponderTuningData`` return type from ``USHORT`` to
+       ``STATUS``; added ``USHORT *out_count`` output parameter; updated function
+       comment, guard condition, and exit log accordingly ([94],[93]).
+       On ``prop_node == NULL`` in the property inner loop, now logs
+       ``EPGE_ERROR_DBG`` and sets ``status = ERROR`` (instead of ``continue``) ([95]).
+       On mandatory-field count failure, now sets ``status = ERROR`` (function
+       returns ``ERROR``) instead of only logging ([92]).
+       Updated extern declaration and call site in ``appcatalog.c``
+       (``AppCatalog_GetPaitDefaultTuningData``) to match the new signature.
+   * - 1.10
+     - 2026-05-12
+     - Incorporated basakuma review comments R1895, R1896, R2047–R2123 in
+       ``parsepait.c``.
+       Added ``PAIT_XML_PROP_TRANSPONDERNAME`` macro; replaced ``"transpondername"``
+       string literal in ``ExtractTransponderNames`` ([89]).
+       Added ``EPGE_ERROR_DBG`` when the VL attribute for ``transpondername`` is
+       absent in ``ExtractTransponderNames`` ([90]).
+       Added eight ``PAIT_XML_PROP_*`` macros for the seven tuning field names
+       (frequency, symbolrate, modulation, fecinner, orbitalposition, westeastflag,
+       polarisation) and replaced all corresponding string literals in
+       ``ExtractTransponderTuningData`` ([87]).
+       Added per-transponder mandatory-field counter (``fields_found``) in
+       ``ExtractTransponderTuningData``; transponders with fewer than all 7 fields
+       present are skipped with an ``EPGE_ERROR_DBG`` log and are not counted,
+       causing ``AppCatalog_GetPaitDefaultTuningData`` to return ERROR when no
+       valid transponder is extracted ([88]).
+   * - 1.9
+     - 2026-05-11
+     - Third round of open review comments incorporated.
+       Renamed ``is_super_lnb_data`` → ``is_super_lnb_active`` in all API
+       function parameters across ``acmpaitdata.c``, ``acmpaitdata.h``,
+       ``appcatalog.c``, and ``appcatalog.h`` ([35],[41]).
+       Added ``((x) || (y))`` bracket-style for all null/condition checks in
+       new functions ([38],[48]).
+       Restructured all three ``MhcAcmApiPait*`` functions and all three
+       ``AppCatalog_GetPait*`` functions (including ``LoadPaitAppNode``) to
+       use ``do { } while (FALSE)`` single-return pattern with
+       ``EPGE_ENTRY_DBG``/``EPGE_EXIT_DBG`` at entry and exit ([34],[43]).
+       Added count debug log in ``MhcAcmApiPaitGetDefaultTuningData`` ([36]).
+       Added local ``index`` variable with success/failure debug in
+       ``MhcAcmApiPaitGetDefaultEntryPointIndex`` ([39]).
+       Renamed static ``AppCatalog_LoadPaitAppNode`` → ``LoadPaitAppNode`` ([40]).
+       Defined ``PAIT_LNB_TYPE_SUPERLNB``/``PAIT_LNB_TYPE_UNIVERSAL`` macros
+       and replaced string literals in ``appcatalog.c`` ([42]).
+       Defined ``PAIT_XML_NODE_SIGNALING``, ``PAIT_XML_NODE_PRIVATE_DATA``,
+       ``PAIT_XML_NODE_TRANSPONDERS``, ``PAIT_XML_NODE_APPLICATIONS``,
+       ``PAIT_XML_NODE_APPLICATION`` macros and replaced all string literals
+       in ``parsepait.c`` new functions ([52],[55],[56],[58]).
+       Added debug logs for NULL parameter and NULL signaling/private_data in
+       ``FindTranspondersNode`` ([53],[54]).
+       Moved ``BOOLEAN type_ok``/``app_id_ok`` declarations to top of
+       ``FindApplicationNode`` ([57]).
+       Changed ``pait_file_name`` from heap-allocated to stack array in
+       ``ReadStoredPaitXmlData`` ([49]).
+       Added ``file_size == 0`` error check in ``ReadStoredPaitXmlData`` ([50]).
+       Added success debug log in ``ReadStoredPaitXmlData`` ([51]).
+       Added NULL-string debug log and unexpected-char debug log in
+       ``AppStore_PARSEPAIT_strtoul`` ([44],[46]).
+       Moved ``#include "acmpaitdata.h"`` to be explicitly included in
+       ``appcatalog.c`` before ``appcatalog.h`` ([62]).
+   * - 1.8
+     - 2026-05-10
+     - Second round of open review comments incorporated. Fixed
+       ``CLIENT_SetAcmTuningDataRead`` parameter type: ``BOOLEAN`` → ``STATUS``
+       (type mismatch with ``f_acm_tuning_read_status``, which is ``STATUS``).
+       Fixed L1 test validity: added ``CLIENT_SetAcmTuningDataRead`` extern
+       declaration and ``SetUp()`` reset; corrected TC20, TC21, TC25 to call
+       ``CLIENT_SetAcmTuningDataRead`` instead of ``CLIENT_SetAcmStatus`` when
+       testing ``CLIENT_getDefaultTuningData`` path (which uses
+       ``f_acm_tuning_read_status``, not ``f_acm_ep_read_status``). Fixed
+       memory leak in ``AppCatalog_LoadPaitAppNode``: free ``xml_data`` before
+       returning ``ERROR`` when ``xml_length == 0``. Fixed uninitialized
+       ``io_status`` in ``ReadStoredPaitXmlData``: now initialised to
+       ``FFS_ERR_OK``. Added explanatory comment for ``length + 2`` allocation
+       in ``ReadStoredPaitXmlData``.
    * - 1.7
      - 2026-05-11
      - Populated EVOLUTION-75 story section: updated Stories table row 7 with
@@ -1156,6 +1427,15 @@ Change History
        Memory Details (one static UBYTE, one 2-byte stack payload). Added
        EVOLUTION-75 sub-section in L1 Test Coverage Summary documenting the
        ``APISendSelfEvent`` stub and noting deferred unit-test stories.
+       Populated EVOLUTION-74 story section (Design, Implementation, Threads Involved, Memory
+       Details). Updated Stories table row 6 (EVOLUTION-74) with author (Copilot / basakuma) and
+       PR #1702 link. Added EVOLUTION-74 L1/L2 test note in L1 Test Coverage Summary. Incorporated
+       open review comments: renamed ``PAIT_ENTRY_POINT.entry_points`` →
+       ``pait_entry_point_name`` in ``acmpaitdata.h``, ``parsepait.c``, and ``acmpaitdata.c``;
+       removed duplicate ``#include`` entries (``ieng_cfg.h``, ``api_ffs.h``, ``ixml.h``) from
+       ``appcatalog.c``; changed early ``return status`` → ``return ERROR`` in
+       ``appcatalog.c`` and ``acmpaitdata.c`` parameter-validation guards; added
+       ``EPGE_ERROR_DBG`` log statements to all error paths in ``acmpaitdata.c``.
    * - 1.6
      - 2026-05-07
      - Updated EVOLUTION-72 story to reflect post-review changes: renamed stub API files from

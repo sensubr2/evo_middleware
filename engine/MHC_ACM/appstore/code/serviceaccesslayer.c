@@ -67,6 +67,7 @@
 
 #include "appinfo.h"
 #include "datasource.h"
+#include "acmpaitdata.h"
 #include "appcatalog.h"
 #include "serviceaccesslayer.h"
 #include "downloadmanager.h"

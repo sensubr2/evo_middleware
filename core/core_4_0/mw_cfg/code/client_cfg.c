@@ -1284,7 +1284,8 @@ static BOOLEAN f_is_sw_download_emm_from_ram_enabled = FALSE;
 #ifdef FEATURE_APPSTORE
 static BOOLEAN f_pait_ep_names_read = FALSE;
 static BOOLEAN f_pait_tuning_data_read = FALSE;
-static STATUS f_acm_status = OK;
+static STATUS f_acm_ep_read_status = OK;
+static STATUS f_acm_tuning_read_status = OK;
 #endif /* FEATURE_APPSTORE */
 
 
@@ -7898,9 +7899,14 @@ void CLIENT_SetPaitTuningDataRead(BOOLEAN value)
     f_pait_tuning_data_read = value;
 }
 
-void CLIENT_SetAcmStatus(STATUS value)
+void CLIENT_SetAcmEpReadStatus(STATUS value)
 {
-    f_acm_status = value;
+    f_acm_ep_read_status = value;
+}
+
+void CLIENT_SetAcmTuningDataReadStatus(STATUS value)
+{
+    f_acm_tuning_read_status = value;
 }
 #endif /* FEATURE_APPSTORE */
 
@@ -7926,12 +7932,12 @@ UBYTE *CLIENT_DefaultEntryPointName(USHORT entry_point_index)
 #endif /* FEATURE_APPSTORE */
 
 #ifdef FEATURE_APPSTORE
-    if (!f_pait_ep_names_read && (ERROR != f_acm_status))
+    if (!f_pait_ep_names_read && (ERROR != f_acm_ep_read_status))
     {
         if (OK == STORAGE_IsSuperLNBModeActive(&is_super_lnb_active))
         {
             memset(pait_ep_names, 0, sizeof(pait_ep_names));
-            if ((f_acm_status = MhcAcmApiPaitGetDefaultEntryPointName(is_super_lnb_active, 
+            if ((f_acm_ep_read_status = MhcAcmApiPaitGetDefaultEntryPointName(is_super_lnb_active, 
                     &ep_count,
                     pait_ep_names)) == OK)
             {
@@ -13902,12 +13908,12 @@ STATUS CLIENT_getDefaultTuningData(USHORT entry_point_index,
 #endif /* FEATURE_APPSTORE */
 
 #ifdef FEATURE_APPSTORE
-    if (!f_pait_tuning_data_read && (ERROR != f_acm_status))
+    if (!f_pait_tuning_data_read && (ERROR != f_acm_tuning_read_status))
     {
         if (OK == STORAGE_IsSuperLNBModeActive(&is_super_lnb_active))
         {
             memset(pait_tuning_data, 0, sizeof(pait_tuning_data));
-            if ((f_acm_status = MhcAcmApiPaitGetDefaultTuningData(
+            if ((f_acm_tuning_read_status = MhcAcmApiPaitGetDefaultTuningData(
                     is_super_lnb_active,
                     &ep_count,
                     pait_tuning_data)) == OK)

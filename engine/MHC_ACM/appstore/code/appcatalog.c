@@ -34,6 +34,8 @@
 #include "apitype.h"
 #include "string.h"
 
+#include "xtv1_037.h"
+
 #include "api_cmm.h"
 #include "api_ieng.h"
 #include "apiinit.h"
@@ -45,11 +47,20 @@
 
 #include "appinfo.h"
 #include "datasource.h"
+#include "acmpaitdata.h"
 #include "appcatalog.h"
 #include "applog.h"
 #include "downloadmanager.h"
 
 #include "apiofs.h"
+#include "api_ffs.h"
+#include "ixml.h"
+#include "ieng_cfg.h"
+#include "apiprov.h"
+#include "memcfg.h"
+#include "psclite_nvram.h"
+#include "storage_api.h"
+#include "client_cfg.h"
 
 
 #if (defined _DEBUG  || defined WIN32)
@@ -66,6 +77,9 @@
 			  	APIFree(ptr); \
 			  	ptr = NULL; \
 			  }
+/************************************************/
+#define PAIT_LNB_TYPE_SUPERLNB  "superlnb"
+#define PAIT_LNB_TYPE_UNIVERSAL "universal"
 /************************************************/
 static const UBYTE *f_appstore_diagnostics_info = (UBYTE *)
 "***************** APPSTORE FEATURE INFO START *****************\n\
@@ -88,7 +102,14 @@ static void catalogCacheUpdateHandler(ULONG event, CatalogPageData* pageData);
 static STATUS CreatePaitXMLbuffer_V2(ApplicationInfo **appInfo, UBYTE paitVersion, UBYTE * diaginfo_buffer, USHORT buffer_size, USHORT count);
 static STATUS CreatePaitXMLbuffer(ApplicationInfo **appInfo, UBYTE paitVersion, UBYTE * diaginfo_buffer, USHORT buffer_size, USHORT count);
 static STATUS GetPAITVersionInLinkageDesc(UBYTE *version);
-
+static STATUS LoadPaitAppNode(IXML_Document **doc_out, IXML_Node **app_node_out);
+extern STATUS ReadStoredPaitXmlData(UBYTE **xml_data, ULONG *xml_length);
+extern IXML_Node *FindTranspondersNode(IXML_Node *app_node, const char *target_type);
+extern IXML_Node *FindFirstTranspondersNode(IXML_Node *app_node);
+extern IXML_Node *FindApplicationNode(IXML_Node *applications_node, UBYTE app_type, UBYTE app_id);
+extern STATUS ExtractTransponderNames(IXML_Node *transponders_node, UBYTE *entry_point_names, USHORT entry_point_size, USHORT capacity, USHORT *out_count);
+extern STATUS ExtractTransponderTuningData(IXML_Node *transponders_node, SATELLITE_DELIVERY *default_entry_point, USHORT capacity, USHORT *out_count);
+extern STATUS ExtractTransponderDefaultIndex(IXML_Node *transponders_node, USHORT *default_index);
 
 STATUS AppCatalog_Create(AppCatalog** catalog,ULONG maxSources)
 {
@@ -1257,6 +1278,391 @@ static BOOLEAN checkPAITVersion(void)
         APPCATALOG_FREE(linkageDescData);
     }
     return result;
+}
+
+/*******************************************************************************
+ *
+ *  Function Name : LoadPaitAppNode
+ *  Description   : Shared helper for the PAIT query functions.
+ *                  Reads and parses the stored PAIT.xml, then locates the
+ *                  <application> node identified by CLIENT_GetTPListAppInfo().
+ *
+ *                  On success the caller receives both the parsed document
+ *                  (which it must release with iengine_ixmlDocument_free) and
+ *                  the matching application node.
+ *                  On failure the document is freed internally and *doc_out is
+ *                  set to NULL.
+ *
+ *  Parameters    : doc_out      [out] - Receives the parsed IXML_Document on
+ *                                      success; set to NULL on failure.
+ *                  app_node_out [out] - Receives the matching <application>
+ *                                      node on success; set to NULL on failure.
+ *
+ *  Returns       : OK    - document parsed and application node found.
+ *                  ERROR - any step failed (XML read, parse, or node lookup).
+ *
+ ******************************************************************************/
+static STATUS LoadPaitAppNode(
+    IXML_Document **doc_out,
+    IXML_Node     **app_node_out)
+{
+    UBYTE              *xml_data          = NULL;
+    ULONG               xml_length        = 0;
+    IXML_Document      *doc               = NULL;
+    IXML_Node          *app_node          = NULL;
+    IXML_Node          *applications_node = NULL;
+    TPLIST_PAIT_APP_INFO app_info;
+    STATUS              status            = ERROR;
+
+    *doc_out      = NULL;
+    *app_node_out = NULL;
+
+    do
+    {
+        memset(&app_info, 0, sizeof(app_info));
+        if (CLIENT_GetTPListAppInfo(&app_info) != OK)
+        {
+            EPGE_DBG(("LoadPaitAppNode: CLIENT_GetTPListAppInfo failed."));
+            break;
+        }
+
+        if (ReadStoredPaitXmlData(&xml_data, &xml_length) != OK)
+        {
+            EPGE_DBG(("LoadPaitAppNode: ReadStoredPaitXmlData failed."));
+            break;
+        }
+
+        if ((xml_data == NULL) || (xml_length == 0))
+        {
+            EPGE_DBG(("LoadPaitAppNode: xml_data or xml_length invalid."));
+            APPCATALOG_FREE(xml_data);
+            break;
+        }
+
+        iengine_ixmlRelaxParser(XMLPARSER_RELAX_LEVEL);
+        if (iengine_ixmlParseBufferEx((const char *)xml_data, &doc) != 0)
+        {
+            EPGE_DBG(("LoadPaitAppNode: XML parse failed."));
+            APPCATALOG_FREE(xml_data);
+            break;
+        }
+        APPCATALOG_FREE(xml_data);
+
+		/*First child node is PAIT node and second child node is applications node*/
+        applications_node =
+            iengine_ixmlNode_getFirstChild(
+                iengine_ixmlNode_getFirstChild((IXML_Node *)doc));
+
+        app_node = FindApplicationNode(applications_node,
+                                       app_info.app_type,
+                                       app_info.app_id);
+        if (app_node == NULL)
+        {
+            EPGE_DBG(("LoadPaitAppNode: application"
+                " type=%u app_id=%u not found.",
+                app_info.app_type, app_info.app_id));
+            iengine_ixmlDocument_free(doc);
+            break;
+        }
+
+        *doc_out      = doc;
+        *app_node_out = app_node;
+        status = OK;
+    } while (FALSE);
+
+	EPGE_DBG(("LoadPaitAppNode status = %d",status));
+    return status;
+}
+
+/*******************************************************************************
+ *
+ *  Function Name : AppCatalog_GetPaitTransponderNames
+ *  Description   : Reads the stored pait.xml, locates the correct
+ *                  <application> node (matched by type and app_id from
+ *                  CLIENT_GetTPListAppInfo()), then within that application
+ *                  finds the <transponders> element whose type attribute
+ *                  matches the requested LNB type ("superlnb" when
+ *                  is_super_lnb_active is TRUE, "universal" otherwise), and
+ *                  extracts the transpondername from each
+ *                  <GP NM="transponder"> child.
+ *
+ *                  In the PAIT XML the transponder name is carried as a child
+ *                  <property> element of each <GP NM="transponder"> with
+ *                  attributes NM="transpondername" and VL="<name>".
+ *
+ *                  Typical XML path:
+ *                    PAIT → applications → application[@type,@app_id] →
+ *                    signaling → private_data → transponders[@type] →
+ *                    GP[@NM="transponder"] →
+ *                    property[@NM="transpondername"]@VL
+ *
+ *  Parameters    : is_super_lnb_active [in]     - TRUE  selects "superlnb" block;
+ *                                               FALSE selects "universal" block.
+ *                  entry_points      [out]    - caller-allocated array of
+ *                                               PAIT_ENTRY_POINT structs.
+ *                  entrypoint_count  [in/out] - In:  capacity of entry_points;
+ *                                               Out: number of entries filled.
+ *
+ *  Returns       : OK    - at least one name was extracted successfully.
+ *                  ERROR - pait.xml unavailable, parse failure, TP-list
+ *                          application not found, matching <transponders>
+ *                          element not found, or no transponder children
+ *                          present.
+ *
+ ******************************************************************************/
+STATUS AppCatalog_GetPaitTransponderNames(
+    BOOLEAN is_super_lnb_active,
+    UBYTE   *entry_point_names,
+    USHORT   entry_point_size,
+    USHORT  *entrypoint_count)
+{
+    IXML_Document      *doc               = NULL;
+    IXML_Node          *app_node          = NULL;
+    IXML_Node          *transponders_node = NULL;
+    const char         *target_type       = NULL;
+    USHORT              capacity          = 0;
+    USHORT              count             = 0;
+    STATUS              status            = ERROR;
+
+    EPGE_ENTRY_DBG(("AppCatalog_GetPaitTransponderNames"));
+
+    do
+    {
+        if ((entry_point_names == NULL) || (entry_point_size == 0) ||
+            (entrypoint_count == NULL) || (*entrypoint_count == 0))
+        {
+            EPGE_ERROR_DBG(("AppCatalog_GetPaitTransponderNames: invalid parameters."));
+            break;
+        }
+
+        status = LoadPaitAppNode(&doc, &app_node);
+        if (status != OK)
+        {
+            EPGE_ERROR_DBG(("AppCatalog_GetPaitTransponderNames: LoadPaitAppNode failed."));
+            break;
+        }
+
+        target_type = is_super_lnb_active ?
+            PAIT_LNB_TYPE_SUPERLNB : PAIT_LNB_TYPE_UNIVERSAL;
+
+        /* Search for <transponders type="..."> within the matched application */
+        transponders_node = FindTranspondersNode(app_node, target_type);
+        if (transponders_node == NULL)
+        {
+            EPGE_ERROR_DBG(("AppCatalog_GetPaitTransponderNames: no <transponders"
+                " type=\"%s\"> found.", target_type));
+            break;
+        }
+
+        capacity = *entrypoint_count;
+        status = ExtractTransponderNames(
+            transponders_node, entry_point_names, entry_point_size, capacity, &count);
+
+        if (status == OK)
+        {
+            *entrypoint_count = count;
+            EPGE_DBG(("AppCatalog_GetPaitTransponderNames: extracted [%u] names"
+                " for type [%s].", count, target_type));
+        }
+        else
+        {
+            EPGE_ERROR_DBG(("AppCatalog_GetPaitTransponderNames: ExtractTransponderNames"
+                " failed for type [%s].", target_type));
+        }
+    } while (FALSE);
+
+    if (doc != NULL)
+    {
+        iengine_ixmlDocument_free(doc);
+        doc = NULL;
+    }
+
+    EPGE_EXIT_DBG(("AppCatalog_GetPaitTransponderNames: status [%d].", status));
+    return status;
+}
+
+/*****************************************************************************
+*
+* Function Name :AppCatalog_GetPaitDefaultTuningData
+* Description   :   Parses the stored PAIT.xml, locates the <application>
+*                       element identified by CLIENT_GetTPListAppInfo() (matched
+*                       by type and app_id attributes), then within that
+*                       application finds the <transponders> element whose type
+*                       attribute matches the requested LNB type ("superlnb" or
+*                       "universal").  The tuning parameters (frequency,
+*                       symbolrate, modulation, fecinner, orbitalposition,
+*                       westeastflag, polarisation) are extracted from each
+*                       <GP NM="transponder"> child via
+*                       <property NM="<field>" VL="<value>"/> elements and
+*                       populated into the default_entry_point array.
+*
+*                       XML path:
+*                         PAIT → applications → application[@type,@app_id] →
+*                         signaling → private_data → transponders[@type] →
+*                         GP[@NM="transponder"] →
+*                         property[@NM="<field>"]@VL
+*
+* Parameters    :  is_super_lnb_active - TRUE to select the superlnb transponders
+*                                        block; FALSE to select universal.
+*                  default_entry_point - caller-allocated array of SATELLITE_DELIVERY
+*                                        structs.  Must have capacity for at least
+*                                        *entrypoint_count entries.
+*                  entrypoint_count    - [in]  capacity of default_entry_point array;
+*                                       [out] actual number of entries populated.
+*
+* Returns       :   STATUS - OK if at least one transponder was extracted,
+*                            otherwise ERROR.
+*
+*****************************************************************************/
+STATUS AppCatalog_GetPaitDefaultTuningData(
+    BOOLEAN             is_super_lnb_active,
+    SATELLITE_DELIVERY *default_entry_point,
+    USHORT             *entrypoint_count)
+{
+    IXML_Document      *doc               = NULL;
+    IXML_Node          *app_node          = NULL;
+    IXML_Node          *transponders_node = NULL;
+    const char         *target_type       = NULL;
+    USHORT              capacity          = 0;
+    USHORT              count             = 0;
+    STATUS              status            = ERROR;
+
+    EPGE_ENTRY_DBG(("AppCatalog_GetPaitDefaultTuningData"));
+
+    do
+    {
+        if ((default_entry_point == NULL) || (entrypoint_count == NULL) ||
+            (*entrypoint_count == 0))
+        {
+            EPGE_DBG(("AppCatalog_GetPaitDefaultTuningData: invalid parameters."));
+            break;
+        }
+
+        capacity = *entrypoint_count;
+        *entrypoint_count = 0;
+
+        if (LoadPaitAppNode(&doc, &app_node) != OK)
+        {
+            break;
+        }
+
+        target_type = is_super_lnb_active ?
+            PAIT_LNB_TYPE_SUPERLNB : PAIT_LNB_TYPE_UNIVERSAL;
+
+        /* Search for <transponders type="..."> within the matched application */
+        transponders_node = FindTranspondersNode(app_node, target_type);
+        if (transponders_node == NULL)
+        {
+            EPGE_DBG(("AppCatalog_GetPaitDefaultTuningData: no <transponders"
+                " type=\"%s\"> found.", target_type));
+            break;
+        }
+
+        if (ExtractTransponderTuningData(
+                transponders_node, default_entry_point, capacity, &count) == OK)
+        {
+            *entrypoint_count = count;
+            status = OK;
+            EPGE_DBG(("AppCatalog_GetPaitDefaultTuningData: extracted [%u] entries"
+                " for type [%s].", count, target_type));
+        }
+        else
+        {
+            EPGE_DBG(("AppCatalog_GetPaitDefaultTuningData: no transponder tuning data"
+                " found for type [%s].", target_type));
+        }
+    } while (FALSE);
+
+    if (doc != NULL)
+    {
+        iengine_ixmlDocument_free(doc);
+        doc = NULL;
+    }
+
+    EPGE_EXIT_DBG(("AppCatalog_GetPaitDefaultTuningData: status [%d].", status));
+    return status;
+}
+
+/*****************************************************************************
+*
+* Function Name : AppCatalog_GetPaitDefaultEntryPointIndex
+* Description   : Parses the stored PAIT.xml, locates the <application>
+*                 element identified by CLIENT_GetTPListAppInfo(), navigates
+*                 to the first <transponders> child of that application's
+*                 <private_data> element, and reads its default_index
+*                 attribute.
+*
+*                 XML path:
+*                   PAIT → applications → application[@type,@app_id] →
+*                   signaling → private_data → transponders[@default_index]
+*
+* Parameters    : startup_entry_point_index [out] - Receives the default_index
+*                                                   attribute value.
+*
+* Returns       : OK    - index read successfully.
+*                 ERROR - pait.xml unavailable, parse failure, application
+*                         not found, no <transponders> node, or
+*                         default_index attribute absent.
+*
+*****************************************************************************/
+STATUS AppCatalog_GetPaitDefaultEntryPointIndex(USHORT *startup_entry_point_index)
+{
+    IXML_Document      *doc               = NULL;
+    IXML_Node          *app_node          = NULL;
+    IXML_Node          *transponders_node = NULL;
+    STATUS              status            = ERROR;
+
+    EPGE_ENTRY_DBG(("AppCatalog_GetPaitDefaultEntryPointIndex"));
+
+    do
+    {
+        if (startup_entry_point_index == NULL)
+        {
+            EPGE_DBG(("AppCatalog_GetPaitDefaultEntryPointIndex:"
+                " invalid parameters."));
+            break;
+        }
+
+        *startup_entry_point_index = 0;
+
+        if (LoadPaitAppNode(&doc, &app_node) != OK)
+        {
+			EPGE_ERROR_DBG(("AppCatalog_GetPaitDefaultEntryPointIndex:LoadPaitAppNode Failed."));
+            break;
+        }
+
+        transponders_node = FindFirstTranspondersNode(app_node);
+        if (transponders_node == NULL)
+        {
+            EPGE_DBG(("AppCatalog_GetPaitDefaultEntryPointIndex:"
+                " no <transponders> node found."));
+            break;
+        }
+
+        status = ExtractTransponderDefaultIndex(
+            transponders_node, startup_entry_point_index);
+
+        if (status == OK)
+        {
+            EPGE_DBG(("AppCatalog_GetPaitDefaultEntryPointIndex:"
+                " default_index=[%u].", *startup_entry_point_index));
+        }
+        else
+        {
+            EPGE_DBG(("AppCatalog_GetPaitDefaultEntryPointIndex:"
+                " default_index attribute not found."));
+        }
+    } while (FALSE);
+
+    if (doc != NULL)
+    {
+        iengine_ixmlDocument_free(doc);
+        doc = NULL;
+    }
+
+    EPGE_EXIT_DBG(("AppCatalog_GetPaitDefaultEntryPointIndex:"
+        " status [%d].", status));
+    return status;
 }
 
 #endif /*FEATURE_APPSTORE*/
