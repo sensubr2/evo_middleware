@@ -1929,6 +1929,8 @@ extern CLIENTDLL_API void CLIENT_SetPaitEpNamesRead(BOOLEAN value);
 extern CLIENTDLL_API void CLIENT_SetPaitTuningDataRead(BOOLEAN value);
 extern CLIENTDLL_API void CLIENT_SetAcmEpReadStatus(STATUS value);
 extern CLIENTDLL_API void CLIENT_SetAcmTuningDataReadStatus(STATUS value);
+/* Resets all PAIT/ACM cache read flags and statuses to their initial state */
+extern CLIENTDLL_API void CLIENT_ResetPaitTransponderListFetchState(void);
 #endif /* FEATURE_APPSTORE */
 
 #endif /* _CLIENT_CFG_H_ */

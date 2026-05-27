@@ -705,7 +705,11 @@ public:
     MOCK_METHOD(STATUS, STORAGE_API_PutNoSignalDescData, (STORAGE_NOSIGNAL_DESC_DATA *nosignal_desc_data), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetChannelSegmentationInfo, (STORAGE_CHANNEL_SEGMENTATION_INFO *channel_seg_info), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutChannelSegmentationInfo, (STORAGE_CHANNEL_SEGMENTATION_INFO *channel_seg_info), ());
-    
+
+    /* Mock APIs for PAIT Transponder List Version Info and Entry Point Reset */
+    MOCK_METHOD(STATUS, STORAGE_API_GetPAITTransponderListVersionInfo, (STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *info), ());
+    MOCK_METHOD(STATUS, STORAGE_API_PutPAITTransponderListVersionInfo, (STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *info), ());
+
     /* Mock APIs for STORAGECONFIG functions */
     MOCK_METHOD(STATUS, STORAGECONFIG_GetUserConfig, (USHORT client_index, NVRAM_USER *nv_user), ());
     

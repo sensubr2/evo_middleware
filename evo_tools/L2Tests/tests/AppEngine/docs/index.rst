@@ -31,6 +31,8 @@ The following test files are included in this component:
      - L2 component integration tests for ENGAPIAutoStandbyInit and AUTOSTANDBY_HandleCAEvents (5 test cases). Covers: first-call failure when settings not updated (1 negative), successful init in DISABLED mode (1 positive), already-initialised early-return (1 positive), CE bit unchanged no-op (1 positive), and multiple-call stability (1 positive). AppEngine-internal functions (ReadCEBitValue, PMMSetCEScheduleRebootEnabled, APPBASE_*) run as real compiled code; only Client_AutoStandRebootConfig and CLIENT_getActionDelayDuration are mocked.
    * - AppEngineTest.cpp
      - L2 component integration tests for URCM (Unified Resource Conflict Manager) APIs with comprehensive positive and negative test coverage. Tests include: Module initialization (APPURCM_Init with 3 test cases), conflict checking (ENGAPIURCMCheckConflict with 5 test cases), conflict resolution (ENGAPIURCMResolveConflict with 5 test cases), and callback registration (2 test cases). All tests use real URCM implementation with EXPECT_CALL per-test mock setup and EXPECT_EQ assertions with specific expected values.
+   * - mhcclientTest.cpp
+     - L2 component integration tests for MHCCLIENT_EventHandler() covering the AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED event path. 4 test cases: NULL payload guard (ERROR, no API calls), valid payload with Get success (full Get/Put/Reset sequence with real UTC time, OK), Get failure path (Put and ResetSettings NOT called, ERROR), and unknown event handling (ERROR). STORAGE_API_* functions mocked via storage_utilCommonMock; ENGAPIAppBaseGetCurrentUTCTimeAsLong() runs as real code.
 
 Test Coverage
 =============

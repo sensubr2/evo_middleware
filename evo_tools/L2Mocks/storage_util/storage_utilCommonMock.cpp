@@ -2796,6 +2796,17 @@ STATUS STORAGE_API_PutChannelSegmentationInfo(STORAGE_CHANNEL_SEGMENTATION_INFO 
     return (GetInstance<storage_utilCommonMock>().STORAGE_API_PutChannelSegmentationInfo(channel_seg_info));
 }
 
+/* Mock Function Implementations - PAIT Transponder List Version Info and Entry Point Reset */
+STATUS STORAGE_API_GetPAITTransponderListVersionInfo(STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *info)
+{
+    return (GetInstance<storage_utilCommonMock>().STORAGE_API_GetPAITTransponderListVersionInfo(info));
+}
+
+STATUS STORAGE_API_PutPAITTransponderListVersionInfo(STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *info)
+{
+    return (GetInstance<storage_utilCommonMock>().STORAGE_API_PutPAITTransponderListVersionInfo(info));
+}
+
 /* Mock Function Implementation - STORAGECONFIG functions */
 STATUS STORAGECONFIG_GetUserConfig(USHORT client_index, NVRAM_USER *nv_user)
 {

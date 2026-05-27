@@ -15,7 +15,7 @@ The following table provides a quick overview of all components and their test c
    * - Component Name
      - Test Case Count
    * - AppEngine
-      - 231
+      - 236
    * - AppEngineRPC
      - 8
    * - AppEngServer
@@ -45,7 +45,7 @@ The following table provides a quick overview of all components and their test c
    * - storage_util
      - 6
    * - **Total**
-      - **890**
+      - **895**
 
 .. contents::
    :depth: 2
@@ -92,11 +92,14 @@ This section summarizes the test cases implemented in the AppEngine component.
    * - pmmTest.cpp
       - 14
       - This test suite covers ENGAPIPMMRegisterCEScheduleRebootHandler and ENGAPIPMMControlCEScheduleReboot, verifying handler registration, immediate reboot, postponed reboot, invalid action handling, and passive-standby reboot reason persistence via HDMI_CEC_UpdatePeriodicRebootReasonInNvram.
+   * - mhcclientTest.cpp
+     - 5
+     - This test suite covers MHCCLIENT_EventHandler() for the AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED event path. Tests validate NULL payload handling (ERROR), valid payload processing (Get/UTC/Put/Reset sequence, OK), Get failure path (no Put/UTC/Reset called, returns ERROR), UTC failure path (Put still called, Reset called, OK), and unknown event handling (ERROR).
 
-**Total AppEngine Component Test Cases: 231**
+**Total AppEngine Component Test Cases: 236**
 
 .. note::
-   The default CI build uses ``dvbsimTest.cpp`` (18 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 217 for that build variant.
+   The default CI build uses ``dvbsimTest.cpp`` (18 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 222 for that build variant.
 
 .. _appengrpc_component_l1_testcases_summary:
 
@@ -445,13 +448,13 @@ This section summarizes the test cases implemented in the storage_util component
      - Test Cases File Summary
    * - storage_apiTest.cpp
      - 6
-     - This test suite validates STORAGE_API_GetPAITTransponderListVersionInfo and STORAGE_API_PutPAITTransponderListVersionInfo, covering NULL-parameter negative tests, PAIT version write/read positive tests, and application version write/read positive tests. All NVRAM_* functions are provided by storage_apiNvramMock (via storage_apiMock.cpp); NvReset_*, NvRecover_*, STORAGECONFIG_*, and FFSINF* function stubs (for example, FFSINFDelete) are in mocks/storage_util/nvram_extra_stubs.c. SafeC symbols are resolved by mocks/ciscosafec/ciscosafecMock.cpp via the ciscosafecMock base class inherited by storage_apiNvramMock.
+     - This test suite validates STORAGE_API_GetPAITTransponderListVersionInfo and STORAGE_API_PutPAITTransponderListVersionInfo. Covers NULL-parameter negative tests, PAIT version write/read positive tests, and application version write/read positive tests.
 
 **Total storage_util Component Test Cases: 6**
 
 Total Test Case Count
 ---------------------
-Total test case count is **890**.
+Total test case count is **895**.
 
 .. note::
-   This includes test cases from all components: AppEngine (231), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (58), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (6).
+   This includes test cases from all components: AppEngine (236), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (58), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (6).

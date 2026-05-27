@@ -3,8 +3,8 @@
 ========================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-05-11
-:Version: 1.14
+:Date: 2026-06-30
+:Version: 1.15
 :Status: In Progress
 :JIRA ID: EVOLUTION-12 (CR864)
 
@@ -101,8 +101,8 @@ Stories
      - `Story: EVOLUTION-76 <#story-cr864-s8>`_
    * - 9
      - `[CR900_CR864] [MW] AppEngine TP Params, TP Name and Default TP Index Update in NVRAM <https://jira01.engit.synamedia.com/browse/EVOLUTION-77>`_
-     - TBD
-     - TBD
+     - Code Writer Agent
+     - `feat: [EVOLUTION-77] [CR900_CR864] [MW] AppEngine TP Params, TP Name and Default TP Index Update in NVRAM <https://github.com/synamedia-evo-sw/evo_middleware/pull/1713>`_
      - TBD
      - `Story: EVOLUTION-77 <#story-cr864-s9>`_
    * - 10
@@ -942,27 +942,69 @@ TBD
 Story: EVOLUTION-77 — [CR900_CR864] [MW] AppEngine TP Params, TP Name and Default TP Index Update in NVRAM
 ===========================================================================================================
 
-TBD
+This story implements the NVRAM update logic triggered when the PAIT TP list
+version changes in the AppEngine MHC client layer.
 
 Design
 ------
 
-TBD
+When ``AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED`` is received by
+``MHCCLIENT_EventHandler()``, the static handler
+``HandleTPListVersionChanged()`` is invoked.  The updated implementation:
+
+1. Reads the current PAIT transponder list version from NVRAM using
+   ``STORAGE_API_GetPAITTransponderListVersionInfo()``.
+2. Overwrites ``pait_version`` and ``app_version`` with the values carried
+   in the ``APPENG_MHC_TPLIST_VERSION_PAYLOAD`` payload.
+3. Obtains the current UTC wall-clock time with
+   ``ENGAPIAppBaseGetCurrentUTCTimeAsLong()`` and stores it in
+   ``last_updated_time``.
+4. Persists the updated record back to NVRAM using
+   ``STORAGE_API_PutPAITTransponderListVersionInfo()``.
+5. Resets entry point tuning parameters and the startup entry point index
+   to their client defaults by calling ``STORAGE_API_ResetSettings()`` with
+   a ``NVRAM_RESET_SETTINGS`` array of size ``RESET_NVRAM_SETTINGS_ARRAY_SIZE``
+   (pre-initialised to ``NV_LAST_ITEM_ID`` sentinels), with two active entries:
+
+   * entry 0: ``reset_item_id = NV_GENERAL_SETTINGS``,
+     ``field_reset_mask = E_NV_GS_ENTRY_POINT_FIELD_MASK``
+   * entry 1: ``reset_item_id = NV_ENTRY_POINT``,
+     ``field_reset_mask = E_NV_ALL_FIELD_MASK``
 
 Implementation
 --------------
 
-TBD
+Files changed:
 
-Threads Involved
-----------------
+* ``engine/AppEngine/code/mhcclient/mhcclient.c`` — added
+  ``#include "storage_api.h"``; rewrote ``HandleTPListVersionChanged()``
+  to call ``STORAGE_API_GetPAITTransponderListVersionInfo()``,
+  ``ENGAPIAppBaseGetCurrentUTCTimeAsLong()``,
+  ``STORAGE_API_PutPAITTransponderListVersionInfo()``, and
+  ``STORAGE_API_ResetSettings()`` with a full-sized ``NVRAM_RESET_SETTINGS``
+  array (size ``RESET_NVRAM_SETTINGS_ARRAY_SIZE``) pre-initialised to
+  ``NV_LAST_ITEM_ID`` sentinel values, with the two active entries set to
+  ``NV_GENERAL_SETTINGS`` / ``E_NV_GS_ENTRY_POINT_FIELD_MASK`` and
+  ``NV_ENTRY_POINT`` / ``E_NV_ALL_FIELD_MASK``.
 
-TBD
+* ``core/core_4_0/mw_cfg/code/client_cfg.c`` and
+  ``core/api_4_0/inc/client_cfg.h`` — added
+  ``CLIENT_ResetPaitTransponderListFetchState()`` to consolidate the four
+  PAIT-fetch-state reset calls that ``engine/storage_util/src/nvram/code/nvreset.c``
+  invokes when resetting the full NVRAM block.
 
 Memory Details
 --------------
 
-TBD
+No dynamic memory allocation is introduced.  The ``NVRAM_RESET_SETTINGS``
+array in ``HandleTPListVersionChanged()`` and all other NVRAM structures are
+stack-allocated local variables.
+
+Threads Involved
+----------------
+
+The handler runs in the AppEngine event-dispatch thread.  No additional
+threads are involved.
 
 ----
 
@@ -1261,6 +1303,46 @@ requiring the full AppEngine event infrastructure.
    test story; per reviewer guidance no existing unit test files were modified
    in this PR.
 
+EVOLUTION-77 — ``MHCCLIENT_EventHandler`` and new storage_util reset APIs
+--------------------------------------------------------------------------
+
+**``MHCCLIENT_EventHandler`` — ``AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED``
+path (TC1–TC5)**
+
+All tests are in
+``evo_tools/L1Tests/tests/AppEngine/mhcclientTest.cpp``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 65 10 20
+
+   * - TC #
+     - Test Name
+     - Type
+     - Scenario / Expected Result
+   * - 1
+     - ``MHCCLIENT_EventHandler_TPListVersionChanged_NullPayloadTestNegative``
+     - Negative
+     - NULL payload → ERROR; no STORAGE_API_* calls made
+   * - 2
+     - ``MHCCLIENT_EventHandler_TPListVersionChanged_ValidPayloadTestPositive``
+     - Positive
+     - Valid payload; Get/UTC/Put/ResetSettings each called once → OK
+   * - 3
+     - ``MHCCLIENT_EventHandler_TPListVersionChanged_GetVersionFailsTestNegative``
+     - Negative
+     - GetPAITTransponderListVersionInfo returns ERROR; Put and UTC not
+       called; ResetSettings still called once → ERROR
+   * - 4
+     - ``MHCCLIENT_EventHandler_TPListVersionChanged_UTCTimeFailsTestNegative``
+     - Negative
+     - GetCurrentUTCTimeAsLong returns ERROR; Put still called once;
+       ResetSettings called once → OK
+   * - 5
+     - ``MHCCLIENT_EventHandler_UnknownEventTestNegative``
+     - Negative
+     - Unrecognised event ID → ERROR; no STORAGE_API_* calls
+
 ----
 
 .. _L3 Integration Test Coverage Summary:
@@ -1295,6 +1377,21 @@ Change History
    * - Version
      - Date
      - Changes
+   * - 1.15
+     - 2026-06-30
+     - EVOLUTION-77: Implemented ``HandleTPListVersionChanged()`` in
+       ``mhcclient.c`` to use ``STORAGE_API_GetPAITTransponderListVersionInfo()``
+       and ``STORAGE_API_PutPAITTransponderListVersionInfo()`` for updating
+       ``pait_version``, ``app_version``, and ``last_updated_time`` in NVRAM.
+       Replaced the previously proposed ``STORAGE_API_ResetEntryPoints()`` /
+       ``STORAGE_API_ResetStartupEntryPointIndex()`` wrappers with a direct
+       call to the existing ``STORAGE_API_ResetSettings()`` API, passing a
+       two-element ``NVRAM_RESET_SETTINGS`` array
+       (``NV_GENERAL_SETTINGS``/``E_NV_GS_ENTRY_POINT_FIELD_MASK`` and
+       ``NV_ENTRY_POINT``/``NV_ALL_FIELD_MASK``).
+       Added L1 tests for ``MHCCLIENT_EventHandler()``
+       (``mhcclientTest.cpp`` — 5 test cases).
+       Updated L1 Test Coverage Summary and EVOLUTION-77 story sections.
    * - 1.14
      - 2026-05-18
      - Resolved merge conflicts with master (EVOLUTION-75 PR #1707).

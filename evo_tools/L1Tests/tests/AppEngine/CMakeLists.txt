@@ -80,6 +80,7 @@ cmake_minimum_required(VERSION 3.8)
 
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
+        ${EMPTY_HEADERS_INC_OFFSET}/ciscosafec/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/evo_middleware/security/casm/inc/
@@ -91,6 +92,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/HAL/nds_include/mor/
         ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/include/
+        ${INC_FILE_OFFSET}/evo_middleware/engine/storage_util/src/nvram/include/
         ${INC_FILE_OFFSET}/ciscosafec/include/
         ${INC_FILE_OFFSET}/evo_middleware/engine/AppEngine/include/
         ${INC_FILE_OFFSET}/evo_middleware/network/mhc_http_wrapper/inc/
@@ -141,6 +143,7 @@ cmake_minimum_required(VERSION 3.8)
         epgadsTest.cpp
         hdmicecTest.cpp
         autostandbyTest.cpp
+        mhcclientTest.cpp
         channelsegmentation/csprofileTest.cpp
         recommendations/owrparserTest.cpp
         pmmTest.cpp
@@ -152,6 +155,7 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/AppEngine/code/epgads.c
         ${SRC_FILE_OFFSET}/AppEngine/code/hdmicec.c
         ${MOCK_FILE_OFFSET}/AppEngine/autostandby_test_support.c
+        ${SRC_FILE_OFFSET}/AppEngine/code/mhcclient/mhcclient.c
         ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/csprofile.c
         ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/owrparser.c
         ${SRC_FILE_OFFSET}/AppEngine/code/pmm.c
@@ -163,6 +167,7 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/AppEngine/epgads.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/hdmicec.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/autostandby.cpp
+        ${MOCK_FILE_OFFSET}/AppEngine/mhcclient.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csprofile.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/owrparser.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/pmm.cpp

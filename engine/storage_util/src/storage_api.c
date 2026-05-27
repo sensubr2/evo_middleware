@@ -7593,4 +7593,3 @@ STATUS STORAGE_API_PutPAITTransponderListVersionInfo(_in_ STORAGE_PAIT_TRANSPOND
 
     return status;
 }
-

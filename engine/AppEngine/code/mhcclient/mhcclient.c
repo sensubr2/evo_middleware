@@ -24,7 +24,6 @@
 *  $Revision:   1.00  $$Author:             $$Date:   jul 18 2011 10:00:00  $ *
 *                                                                             *
 ******************************************************************************/
-#include<stdio.h>
 #include <string.h>
 
 #include "type.h"
@@ -47,6 +46,12 @@
 
 /* For Logger */
 #include "appenglog.h"
+
+#include "api_ffs.h"
+#include "locator.h"
+#include "memcfg.h"
+#include "psclite_nvram.h"
+#include "storage_api.h"
 
 #if (defined _DEBUG  || defined WIN32)
     #define EPGE_DBG(params) EPGE_MHC_CLIENT_DBG(params)
@@ -706,18 +711,69 @@ static STATUS HandleMHCModuleAcquire(ULONG event, void *payload)
     return status;
 }
 
+#ifdef FEATURE_EPGE_NVRAM_TLV_FORMAT
+#define RESET_NVRAM_SETTINGS_ARRAY_SIZE E_NV_MAX_ITEM
+#else
+#define RESET_NVRAM_SETTINGS_ARRAY_SIZE NV_MAX_ITEM
+#endif
+
 static STATUS HandleTPListVersionChanged(ULONG event, void *payload)
 {
     STATUS status = ERROR;
-    APPENG_MHC_TPLIST_VERSION_PAYLOAD *version_payload =
-        (APPENG_MHC_TPLIST_VERSION_PAYLOAD *)payload;
+    STATUS utc_status = ERROR;
+    ULONG current_time = 0;
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO tp_version_info = {0};
+    static NVRAM_RESET_SETTINGS reset_settings[RESET_NVRAM_SETTINGS_ARRAY_SIZE] = {0};
+    USHORT i = 0;
+    APPENG_MHC_TPLIST_VERSION_PAYLOAD *version_payload = (APPENG_MHC_TPLIST_VERSION_PAYLOAD *)payload;
 
     EPGE_DBG(("HandleTPListVersionChanged, event = [0x%x]",event));
     if (version_payload != NULL)
     {
         EPGE_DBG(("HandleTPListVersionChanged: pait_version [%d] app_version [%d]",
             version_payload->pait_version, version_payload->app_version));
-        status = OK;
+
+        status = STORAGE_API_GetPAITTransponderListVersionInfo(&tp_version_info);
+        if (OK == status)
+        {
+            tp_version_info.pait_version = version_payload->pait_version;
+            tp_version_info.app_version = version_payload->app_version;
+
+            utc_status = ENGAPIAppBaseGetCurrentUTCTimeAsLong(&current_time);
+            if (OK == utc_status)
+            {
+                tp_version_info.last_updated_time = current_time;
+            }
+            else
+            {
+                EPGE_DBG(("HandleTPListVersionChanged: GetCurrentUTCTime failed [%d]", utc_status));
+            }
+
+            status = STORAGE_API_PutPAITTransponderListVersionInfo(&tp_version_info);
+
+            /* Reset settings if the transponder list version update was successful */
+            if (OK == status)
+            {
+                /*reset_settings is of size RESET_NVRAM_SETTINGS_ARRAY_SIZE, because STORAGE_API_ResetSettings()
+                 loops throw E_NV_MAX_ITEM */
+                /*memset all items with NV_LAST_ITEM_ID as NvReset_ResetSettings() ignores NV_LAST_ITEM_ID*/
+                memset(reset_settings, NV_LAST_ITEM_ID, sizeof(reset_settings));
+                reset_settings[i].reset_item_id = NV_GENERAL_SETTINGS;
+                reset_settings[i].field_reset_mask = E_NV_GS_ENTRY_POINT_FIELD_MASK;
+                ++i;
+                reset_settings[i].reset_item_id = NV_ENTRY_POINT;
+                reset_settings[i].field_reset_mask = E_NV_ALL_FIELD_MASK;
+                status = STORAGE_API_ResetSettings(reset_settings);
+                EPGE_DBG(("HandleTPListVersionChanged: ResetSettings status [%d]",status));
+            }
+
+        }
+        else
+        {
+            EPGE_DBG(("HandleTPListVersionChanged:"
+                " GetPAITTransponderListVersionInfo"
+                " failed [%d]", status));
+        }
     }
     EPGE_DBG(("HandleTPListVersionChanged, status = [%d]",status));
     return status;

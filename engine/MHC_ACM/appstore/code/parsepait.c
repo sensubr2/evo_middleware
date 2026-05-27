@@ -2303,7 +2303,7 @@ STATUS ExtractTransponderTuningData(
 											break;
 
 										case TUNING_DATA_PROP_TYPE_SYMBOLRATE:
-											default_entry_point[count].symbol_rate = (USHORT)pait_strtoul(vl_str);
+											default_entry_point[count].symbol_rate = pait_strtoul(vl_str);
                                         	fields_found++;
 											break;
 

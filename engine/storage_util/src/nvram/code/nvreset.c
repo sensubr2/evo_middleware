@@ -2236,6 +2236,10 @@ void NvReset_TuningParamsToDefault(_in_ NVRAM_RESET_SETTINGS *nvreset_item_list)
 
         /* Get the index list from client define */
         slot_list = CLIENT_GetEditableEntryPointIndexList();
+#ifdef FEATURE_APPSTORE
+        /* Reset PAIT/ACM cache read flags and statuses to their initial state */
+        CLIENT_ResetPaitTransponderListFetchState();
+#endif /* FEATURE_APPSTORE */        
 
         for (nvram_index = 0; nvram_index < entry_point_count; nvram_index++)
         {

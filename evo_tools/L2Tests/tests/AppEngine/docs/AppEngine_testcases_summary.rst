@@ -481,3 +481,85 @@ All tests follow L2 best practices with:
   - AppEngineDiagnosticsMultiMock (Core_4_0CommonMock)
   - Per-test EXPECT_CALL setup with exact Times() counts
   - AppEngine-internal functions run as real code (not mocked)
+
+----
+
+Test Case Documentation for mhcclientTest.cpp
+-----------------------------------------------
+
+This document provides a detailed summary of the L2 component-level test cases implemented in the ``mhcclientTest.cpp`` file.
+The test cases validate the integration paths within the AppEngine MHC client component for ``MHCCLIENT_EventHandler()``.
+
+The test cases cover:
+
+- NULL payload guard path
+- Valid payload with successful Get/Put/ResetSettings sequence
+- Get failure path (Put and ResetSettings skipped)
+- Unknown event handling
+
+Test Suite Overview
+===================
+
+The test suite for ``mhcclientTest.cpp`` verifies the AppEngine MHC client component integration paths.
+
+- **Negative Testing (2 tests):** NULL payload rejection, Get-version failure (Put and Reset skipped)
+- **Positive Testing (1 test):** Full integration path with real UTC time (Get/Put/Reset)
+- **Unknown event Testing (1 test):** Unrecognised event returns ERROR with no API calls
+- **Component Integration:** MHCCLIENT_EventHandler() → HandleTPListVersionChanged() → STORAGE_API_Get/Put/ResetSettings
+- **Mock Architecture:** storage_utilCommonMock for all STORAGE_API_* calls; ENGAPIAppBaseGetCurrentUTCTimeAsLong() runs as real code
+
+Test Case Details
+=================
+
+.. list-table::
+  :widths: 5 45 30 20
+  :header-rows: 1
+
+  * - Sr. No.
+    - Test Case Name
+    - Scenarios Covered
+    - Expected Result
+
+  * - 1
+    - MHCCLIENT_EventHandler_TPListVersionChanged_NullPayloadTestNegative
+    - NULL payload pointer dispatched with AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED. No STORAGE_API_* calls should be made.
+    - Returns ERROR; no API calls
+
+  * - 2
+    - MHCCLIENT_EventHandler_TPListVersionChanged_ValidPayloadTestPositive
+    - Valid non-NULL payload with Get returning OK. Full integration path: Get → real UTC time → Put → ResetSettings.
+    - Returns OK; Get/Put/ResetSettings each called once
+
+  * - 3
+    - MHCCLIENT_EventHandler_TPListVersionChanged_GetVersionFailsTestNegative
+    - Get returns ERROR. Put and ResetSettings must NOT be called; handler returns ERROR.
+    - Returns ERROR; Put and ResetSettings not called
+
+  * - 4
+    - MHCCLIENT_EventHandler_UnknownEventTestNegative
+    - Unrecognised event ID (0xDEADBEEF) with NULL payload. No STORAGE_API_* calls expected.
+    - Returns ERROR; no API calls
+
+Summary
+=======
+
+Total mhcclient Test Cases: **4**
+
+Test Breakdown:
+  - MHCCLIENT_EventHandler tests: **4** (1 positive, 2 negative, 1 unknown-event)
+
+All tests follow L2 best practices with:
+  - TestPositive/TestNegative suffix naming convention
+  - EXPECT_CALL with exact .Times() counts per test
+  - EXPECT_EQ assertions with specific expected values
+
+**Integration Paths Tested:**
+  - MHCCLIENT_EventHandler → NULL payload guard → ERROR (no backend call)
+  - MHCCLIENT_EventHandler → HandleTPListVersionChanged → Get(OK) → real UTC → Put(OK) → ResetSettings(OK) → OK
+  - MHCCLIENT_EventHandler → HandleTPListVersionChanged → Get(ERROR) → early return ERROR (Put/Reset skipped)
+  - MHCCLIENT_EventHandler → unknown event → ERROR
+
+**Mock Infrastructure:**
+  - storage_utilCommonMock for all STORAGE_API_* dependencies
+  - ENGAPIAppBaseGetCurrentUTCTimeAsLong() runs as real appbase.c code
+  - Per-test EXPECT_CALL setup with exact Times() counts

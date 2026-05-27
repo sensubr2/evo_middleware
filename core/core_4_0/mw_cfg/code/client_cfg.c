@@ -7908,6 +7908,14 @@ void CLIENT_SetAcmTuningDataReadStatus(STATUS value)
 {
     f_acm_tuning_read_status = value;
 }
+
+void CLIENT_ResetPaitTransponderListFetchState(void)
+{
+    CLIENT_SetPaitEpNamesRead(FALSE);
+    CLIENT_SetPaitTuningDataRead(FALSE);
+    CLIENT_SetAcmEpReadStatus(OK);
+    CLIENT_SetAcmTuningDataReadStatus(OK);
+}
 #endif /* FEATURE_APPSTORE */
 
 /*******************************************************************************

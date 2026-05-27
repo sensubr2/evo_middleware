@@ -73,7 +73,8 @@ cmake_minimum_required(VERSION 3.8)
         videoguardTest.cpp
         pmmTest.cpp
         autostandbyTest.cpp
-        diagnosticsTest.cpp)
+        diagnosticsTest.cpp
+        mhcclientTest.cpp)
 
     include(src.mk)
 	

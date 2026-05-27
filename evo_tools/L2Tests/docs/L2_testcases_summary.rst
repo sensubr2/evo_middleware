@@ -19,8 +19,8 @@ The following table provides a quick overview of all components and their test r
      - % of Pass
      - Status
    * - AppEngine
-     - 33
-     - 33
+     - 37
+     - 37
      - 0
      - 100%
      - 🟢 PASS
@@ -31,8 +31,8 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - **Total**
-     - **70**
-     - **70**
+     - **74**
+     - **74**
      - **0**
      - **100%**
      - **🟢 ALL PASSING**
@@ -64,8 +64,11 @@ This section summarizes the L2 component-level test cases implemented for the Ap
    * - pmmTest.cpp
      - 13
      - This L2 test suite validates the AppEngine PMM (Power Management Module) component integration. Tests cover: 3 handler-registration tests for ENGAPIPMMRegisterCEScheduleRebootHandler (valid callback, NULL callback, re-register), 3 negative tests for ENGAPIPMMControlCEScheduleReboot without a pending confirmation (REBOOT_NOW, POSTPONE, INVALID action), and 7 PMM_Init integration tests (NORMAL_MODE with client-cfg failure, NORMAL_MODE with GetStartupOperatingMode failure, NORMAL_MODE with client-cfg OK triggering standby-reboot timer, STANDBY_MODE with client-cfg failure, STANDBY_MODE with client-cfg OK, STANDBY_MODE with last-tuned channel in NVRAM, SetSTBOperatingMode failure). All tests use EXPECT_CALL with exact .Times() counts and EXPECT_EQ with specific expected values.
+   * - mhcclientTest.cpp
+     - 4
+     - This L2 test suite validates the AppEngine MHC client component integration for MHCCLIENT_EventHandler(). Tests cover: NULL payload handling (ERROR, no API calls), valid payload with Get success (full Get/Put/Reset path with real UTC time, OK), Get failure path (Put and ResetSettings NOT called, ERROR), and unknown event handling (ERROR). STORAGE_API_* functions are mocked; ENGAPIAppBaseGetCurrentUTCTimeAsLong() runs as real code.
 
-**Total AppEngine Component Test Cases: 33**
+**Total AppEngine Component Test Cases: 37**
 
 **Detailed Documentation:**
 
