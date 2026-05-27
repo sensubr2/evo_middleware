@@ -125,19 +125,42 @@ public class streamStateSuite extends Suite implements TimerListener,
 
 	int indexOfService = 0;
 
+	private SystemManager systemManager = null;
+	private static final String TEST_NAME = "streamStateSuite";
+
+	// Original values to restore at cleanup
+	private int originalStartGuardTime = 0;
+	private int originalEndGuardTime = 0;
+	private int originalRBDuration = 0;
+	private boolean originalValuesCaptured = false;
+	private boolean restoreOriginalValuesSuccess = false;
+
+	// Guard time types
+	private static final int GUARD_TIME_TYPE_START = 0;
+	private static final int GUARD_TIME_TYPE_END = 1;
 
 	public void init(TestCaseParam param) {
 
 		TestLog.info("SUITE->Inside init");
+	
+		// Get SystemManager instance
+		systemManager = SystemManager.getInstance();
+		if (systemManager == null) {
+			TestLog.debug(TEST_NAME + " CRITICAL: SystemManager is null");
+			setResult(FAIL);
+			return;
+		}
+		else
+		{
+			TestLog.debug(TEST_NAME + " SystemManager retrieved successfully");
+		}
 
-
-	/* read streamState specific cfg params from droid.cfg file */
-	readDroidCfgParam();
-
+		/* read streamState specific cfg params from droid.cfg file */
+		readDroidCfgParam();
 
 //[FEATURE_XTV_TWO_STEP_INIT_START]//
 		try {
-			int systemState = SystemManager.getInstance().getSystemState();
+			int systemState = systemManager.getSystemState();
 			TestLog.debug("[streamStateSuite][init()] systemState = "
 							+systemState);
 			if (systemState != SystemState.PVR_MODE)
@@ -150,9 +173,29 @@ public class streamStateSuite extends Suite implements TimerListener,
 		}
 //[FEATURE_XTV_TWO_STEP_INIT_END]//
 		try {
-			pvrControl = SystemManager.getInstance().getXTVControl();
-			pvrControl.setRecordGuardTime(300 * 1000, 1);
-			SystemManager.getInstance().setXTVControl(pvrControl);
+			pvrControl = systemManager.getXTVControl();
+			originalStartGuardTime = pvrControl.getRecordGuardTime(GUARD_TIME_TYPE_START);
+			originalEndGuardTime = pvrControl.getRecordGuardTime(GUARD_TIME_TYPE_END);
+			originalRBDuration = pvrControl.getRBDuration();
+
+			if ((originalStartGuardTime >= 0)
+					&& (originalEndGuardTime >= 0)
+					&& (originalRBDuration >= 0))
+			{
+				originalValuesCaptured = true;
+				TestLog.info("SUITE-> Setting originalValuesCaptured = true !!!!");
+			}
+			else
+			{
+				TestLog.info("SUITE-> Invalid values for originalStartGuardTime, originalEndGuardTime or originalRBDuration !!!!");
+			}
+			
+			TestLog.debug(TEST_NAME + " Current PVR values:");
+			TestLog.debug(TEST_NAME + "   Start Guard Time: " + originalStartGuardTime + " ms (" + (originalStartGuardTime / 60000) + " min)");
+			TestLog.debug(TEST_NAME + "   End Guard Time: " + originalEndGuardTime + " ms (" + (originalEndGuardTime / 60000) + " min)");
+			TestLog.debug(TEST_NAME + "   RB Duration: " + originalRBDuration + " ms (" + (originalRBDuration / 60000) + " min)");
+			pvrControl.setRecordGuardTime(300 * 1000, GUARD_TIME_TYPE_END);
+			systemManager.setXTVControl(pvrControl);
 		} catch (PersistentStoreException e1) {
 			TestLog.info("SUITE->PersistentStoreException "
 					+ e1.getExceptionID());
@@ -422,10 +465,98 @@ public class streamStateSuite extends Suite implements TimerListener,
 
 	}
 
+
+	/***  Restore original values */
+	
+	private boolean restoreOriginalValues() {
+		TestLog.debug(TEST_NAME + " restoreOriginalValues: Restoring original PVR values");
+
+		if (systemManager == null || pvrControl == null) {
+			TestLog.debug(TEST_NAME + "   ERROR: systemManager or pvrControl is null !!!!");
+			return false;
+		}
+		
+		try {
+			// Restore start guard time
+			pvrControl.setRecordGuardTime(originalStartGuardTime, GUARD_TIME_TYPE_START);
+			TestLog.debug(TEST_NAME + "   Restored Start Guard Time to: " + originalStartGuardTime + " ms");
+			
+			// Restore end guard time
+			pvrControl.setRecordGuardTime(originalEndGuardTime, GUARD_TIME_TYPE_END);
+			TestLog.debug(TEST_NAME + "   Restored End Guard Time to: " + originalEndGuardTime + " ms");
+			
+			// Restore RB duration (if it was modified)
+			// Note: Current test doesn't modify RB duration, but included for completeness
+			pvrControl.setRBDuration(originalRBDuration, true);
+			TestLog.debug(TEST_NAME + "   Restored RB Duration to: " + originalRBDuration + " ms");
+			
+			// Commit the changes
+			systemManager.setXTVControl(pvrControl);
+			TestLog.debug(TEST_NAME + "   Original values committed to persistent store");
+			
+			// Verify restoration
+			pvrControl = systemManager.getXTVControl();
+			if (pvrControl == null) {
+				TestLog.debug(TEST_NAME + "   ERROR: PVRControl is null after restoration");
+				return false;
+			}
+			
+			int verifyStart = pvrControl.getRecordGuardTime(GUARD_TIME_TYPE_START);
+			int verifyEnd = pvrControl.getRecordGuardTime(GUARD_TIME_TYPE_END);
+			int verifyRB = pvrControl.getRBDuration();
+			
+			if (verifyStart != originalStartGuardTime || verifyEnd != originalEndGuardTime || verifyRB != originalRBDuration) {
+				TestLog.debug(TEST_NAME + "   WARNING: Verification mismatch after restoration");
+				TestLog.debug(TEST_NAME + "     Start: Expected=" + originalStartGuardTime + ", Got=" + verifyStart);
+				TestLog.debug(TEST_NAME + "     End: Expected=" + originalEndGuardTime + ", Got=" + verifyEnd);
+				TestLog.debug(TEST_NAME + "     RB: Expected=" + originalRBDuration + ", Got=" + verifyRB);
+				return false;
+			}
+			
+			TestLog.debug(TEST_NAME + " Step 4 completed successfully - Original values restored");
+			return true;
+			
+		} catch (PersistentStoreException e) {
+			TestLog.debug(TEST_NAME + " PersistentStoreException restoring values: " + e.getMessage());
+			e.printStackTrace();
+			return false;
+		} catch (InvalidParameterException e) {
+			TestLog.debug(TEST_NAME + " InvalidParameterException restoring values: " + e.getMessage());
+			e.printStackTrace();
+			return false;
+		} catch (Exception e) {
+			TestLog.debug(TEST_NAME + " Exception restoring values: " + e.getMessage());
+			e.printStackTrace();
+			return false;
+		}
+	}
+
+
 	public void unInit() {
 		TestLog.info("SUITE->Inside uninit");
 
 		try {
+
+			TestLog.info("SUITE-> Restoring original values ");
+
+			if(originalValuesCaptured)
+			{
+				restoreOriginalValuesSuccess = restoreOriginalValues();
+
+				if(!restoreOriginalValuesSuccess)
+				{
+					TestLog.info("SUITE-> Restoring of original values FAILED !!!!");
+					setResult(FAIL);
+				}
+				else
+				{
+					TestLog.info("SUITE-> Restoring of original values SUCCESS ");
+				}
+			}
+			else
+			{
+				TestLog.info("SUITE-> restoreOriginalValues() not called as originalValuesCaptured is false !!!!");
+			}
 			TestLog.info("SUITE->deleting records ");
 
 			if (firstRecordHelper != null) {
