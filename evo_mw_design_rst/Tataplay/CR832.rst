@@ -3,8 +3,8 @@ HDMI CEC Feature Integration for EVO Middleware (EVOLUTION-6-CEC)
 =====================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-05-15
-:Version: 1.9
+:Date: 2026-05-21
+:Version: 1.14
 :Status: In Progress
 :JIRA ID: EVOLUTION-6-CEC
 
@@ -118,7 +118,7 @@ Stories
    * - 10
      - EVOLUTION-6-CEC-S10
      - Copilot / TBD
-     - TBD
+     - `PR #1711 (Story 10 Boot-up CEC handling updates) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1711>`_
      - TBD
      - `Story 10 — CEC Handling in Boot-Up to Disable CEC on Regular Boot and Periodic Reboot <#story-10--cec-handling-in-boot-up-to-disable-cec-on-regular-boot-and-periodic-reboot>`_
    * - 11
@@ -1300,22 +1300,255 @@ Story 10 — CEC Handling in Boot-Up to Disable CEC on Regular Boot and Periodic
 Design
 ------
 
-TBD
+``HDMI_CEC_Init()`` is the entry point for CEC initialisation at boot.  It
+combines three responsibilities:
+
+1. **Load configuration** — reads the deployment-time ``cec_on_bootup_enable``
+   flag from ``CLIENT_GetHdmiCecConfig()`` and the persisted user CEC
+   preferences (``cec_enable`` and ``cec_one_touch_play_enable``) from NVRAM
+   via ``ENGAPIStorageGetHDMICECSettings()``.
+
+2. **Detect passive-standby wakeup** — reads the periodic-reboot reason from
+   NVRAM via ``STORAGE_API_GetPeriodicRebootInfo()`` to determine whether the
+   system is resuming from a passive-standby shutdown (see Story 13 for the
+   PMM side that persists this reason).  This detection is done **before** the
+   SHIM update so the result can gate the suppression decision.
+
+3. **Sync SHIM** — delegates to ``ShouldSuppressCecOnBoot(reboot_reason,
+   startup_mode)`` which returns ``TRUE`` when all three conditions hold:
+   ``cec_on_bootup_enable == FALSE``, the stored reason is **not**
+   ``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``, and ``startup_mode ==
+   NORMAL_MODE``.  If the NVRAM read fails, ``reboot_reason`` stays at its
+   default ``PERIODIC_REBOOT_REASON_REGULAR`` and suppression proceeds when
+   the other two conditions are met.
+
+   - **Suppress CEC in SHIM** when ``ShouldSuppressCecOnBoot()`` returns
+     ``TRUE``.  This prevents unintended TV power-on or input-switch
+     side-effects during automated reboot sequences.
+   - **Restore NVRAM values to SHIM** when ``ShouldSuppressCecOnBoot()``
+     returns ``FALSE`` — i.e., ``cec_on_bootup_enable == TRUE``, or the
+     stored reason is ``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY`` (passive-
+     standby wakeup), or ``startup_mode != NORMAL_MODE``.
+   - **Reset the reboot reason** — after the SHIM update, if the stored reason
+     was ``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``, reset it to
+     ``PERIODIC_REBOOT_REASON_REGULAR`` via
+     ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()`` so subsequent boots are
+     treated as regular boots.
+
+The CEC suppression bypass on passive-standby wakeup is the key policy
+decision: the user has not intentionally rebooted the box, so CEC must be
+operational immediately after power restoration.
+
+**Scope:**
+
+- Implement ``HDMI_CEC_Init()`` in ``engine/AppEngine/code/hdmicec.c``.
+- Implement ``ENGAPIHdmiCecApplyNvramSettings()`` for on-demand SHIM restore
+  from the cached NVRAM values.
+- Consume the passive-standby reboot reason from NVRAM (persisted by Story 13)
+  to control the SHIM suppression gate.
+- Conditionally reset the stored reason to ``PERIODIC_REBOOT_REASON_REGULAR``
+  only when it was ``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +---------------------------------------------------------------+
+    | Client Config (core/core_4_0/mw_cfg/code/client_cfg.c)       |
+    | - CLIENT_GetHdmiCecConfig(&cec_config)                        |
+    |   returns hdmi_cec_on_bootup_enable (deployment flag)         |
+    +------------------------------+--------------------------------+
+                                   |
+                                   v
+    +---------------------------------------------------------------+
+    | HDMI CEC Module (engine/AppEngine/code/hdmicec.c)             |
+    | - HDMI_CEC_Init()                                             |
+    |   1. CLIENT_GetHdmiCecConfig → cec_on_bootup_enable           |
+    |   2. STORAGE_API_GetPeriodicRebootInfo → reboot_reason        |
+    |      (default REGULAR if read fails)                          |
+    |   3. ENGAPIStorageGetHDMICECSettings → cache NVRAM prefs      |
+    |   4a. if ShouldSuppressCecOnBoot(reboot_reason,               |
+    |            startup_mode):                                      |
+    |        APIHDMICECControl(ENABLE, FALSE)    [suppress]         |
+    |        APIHDMICECControl(OTP, FALSE)       [suppress]         |
+    |   4b. else:                                                   |
+    |        ENGAPIHdmiCecApplyNvramSettings()   [restore]          |
+    |   5. if reboot_reason == PASSIVE_STANDBY:                     |
+    |        HDMI_CEC_UpdatePeriodicRebootReasonInNvram(REGULAR)    |
+    |                                                               |
+    | - ENGAPIHdmiCecApplyNvramSettings()                           |
+    |   APIHDMICECControl(ENABLE,  f_hdmi_cec_config.enable)        |
+    |   APIHDMICECControl(OTP,     f_hdmi_cec_config.otp_enable)    |
+    +------------------------------+--------------------------------+
+                                   |
+                                   v
+    +---------------------------------------------------------------+
+    | SHIM (shim_hdmi.c)                                            |
+    | - APIHDMICECControl(HDMI_CEC_ENABLE, state)                   |
+    | - APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, state)         |
+    +---------------------------------------------------------------+
+
+**Data Flow — HDMI_CEC_Init boot path:**
+
+.. code-block:: text
+
+    App init / boot
+      -> APPINIT_Startup() -> HDMI_CEC_Init()
+      -> CLIENT_GetHdmiCecConfig(&client_config)
+           -> cache cec_on_bootup_enable (TRUE = restore, FALSE = suppress)
+           -> if CLIENT_GetHdmiCecConfig fails: default cec_on_bootup_enable = TRUE
+      -> STORAGE_API_GetPeriodicRebootInfo(&periodic_reboot_info)
+           -> if read OK: reboot_reason = periodic_reboot_info.reboot_reason
+           -> if read fails: reboot_reason = PERIODIC_REBOOT_REASON_REGULAR (default)
+      -> APIGetStartupOperatingMode(&startup_mode)
+           -> if read OK: startup_mode = returned value
+           -> if read fails: startup_mode = NORMAL_MODE (default)
+      -> ENGAPIStorageGetHDMICECSettings(&nv_cec)
+           -> cache nv_cec.cec_enable and nv_cec.cec_one_touch_play_enable
+           -> if ShouldSuppressCecOnBoot(reboot_reason, startup_mode):
+                [reboot_reason != PASSIVE_STANDBY
+                 AND startup_mode == NORMAL_MODE
+                 AND cec_on_bootup_enable == FALSE]
+                   -> APIHDMICECControl(HDMI_CEC_ENABLE, FALSE)         [suppress]
+                   -> APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, FALSE)
+              else:   [cec_on_bootup_enable TRUE, passive-standby wakeup, or STANDBY_MODE]
+                   -> ENGAPIHdmiCecApplyNvramSettings()                  [restore]
+      -> if reboot_reason == PERIODIC_REBOOT_REASON_PASSIVE_STANDBY:
+           -> HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON_REGULAR)
+
+**Design Rationale:**
+
+- ``HDMI_CEC_Init()`` is called once at the end of ``APPINIT_Startup()`` during
+  the single-threaded application initialisation sequence; no locking is required.
+- Reading ``STORAGE_API_GetPeriodicRebootInfo()`` early (before the SHIM update)
+  allows the same read result to gate both the SHIM suppression decision and the
+  conditional NVRAM reason reset, avoiding a redundant second NVRAM access.
+- CEC suppression on boot (``cec_on_bootup_enable == FALSE``) prevents unintended
+  TV power-on or input-switch during automated regular and periodic reboots.
+- CEC suppression is bypassed on passive-standby wakeup because the user has not
+  intentionally rebooted the box; NVRAM CEC preferences must be restored to SHIM
+  immediately so that normal CEC operation resumes.
+- ``ShouldSuppressCecOnBoot()`` takes ``reboot_reason`` and ``startup_mode`` as
+  explicit parameters (no statics).  If ``STORAGE_API_GetPeriodicRebootInfo()``
+  fails, ``reboot_reason`` defaults to ``PERIODIC_REBOOT_REASON_REGULAR``;
+  ``PERIODIC_REBOOT_REASON_REGULAR != PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``
+  is ``TRUE``, so suppression may still proceed when ``cec_on_bootup_enable ==
+  FALSE`` and ``startup_mode == NORMAL_MODE``.  This is intentional: a failed
+  read on a normal-mode boot with boot CEC disabled is treated the same as a
+  confirmed regular boot.
+- The reboot reason is reset only when it was ``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``
+  (i.e., ``reboot_reason == PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``), avoiding an
+  unnecessary NVRAM access on every regular or periodic boot.  The reset is
+  delegated to ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram(REGULAR)`` which
+  performs its own read-compare-write optimisation.
+- ``ENGAPIHdmiCecApplyNvramSettings()`` provides an on-demand restore hook for
+  callers that need to re-synchronise the SHIM after a HIDEF port property
+  update (e.g., ``HIDEF_SetHDPortPropertiesWithCore()``), reusing the
+  module-static cache without an additional NVRAM read.
 
 Implementation
 --------------
 
-TBD
+**Files Changed:**
+
+- ``engine/AppEngine/code/hdmicec.c`` — Implement ``HDMI_CEC_Init()``:
+
+  - Read ``CLIENT_GetHdmiCecConfig()`` and cache ``hdmi_cec_on_bootup_enable``.
+  - Read ``STORAGE_API_GetPeriodicRebootInfo()`` to detect passive-standby
+    wakeup; ``reboot_reason`` defaults to ``PERIODIC_REBOOT_REASON_REGULAR``
+    on read failure.
+  - Read ``APIGetStartupOperatingMode()``; ``startup_mode`` defaults to
+    ``NORMAL_MODE`` on read failure (no error log emitted on failure).
+  - Read ``ENGAPIStorageGetHDMICECSettings()`` and cache ``hdmi_cec_enable``
+    and ``hdmi_cec_one_touch_play_enable``.
+  - Delegate suppression decision to ``ShouldSuppressCecOnBoot(reboot_reason,
+    startup_mode)`` which checks three conditions: ``cec_on_bootup_enable ==
+    FALSE``, ``reboot_reason != PASSIVE_STANDBY``, and ``startup_mode ==
+    NORMAL_MODE``.
+  - Suppress via ``APIHDMICECControl`` when helper returns ``TRUE``; restore
+    via ``ENGAPIHdmiCecApplyNvramSettings()`` otherwise.
+  - Conditionally reset the stored reboot reason to
+    ``PERIODIC_REBOOT_REASON_REGULAR`` via
+    ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()`` only when
+    ``reboot_reason == PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``.
+  - Implement ``ShouldSuppressCecOnBoot(PERIODIC_REBOOT_REASON,
+    OPERATING_MODES)`` as a private static helper with explicit parameters
+    (no file-scope statics).
+
+- ``engine/AppEngine/include/hdmicec.h`` — Declare ``HDMI_CEC_Init()`` with
+  updated description covering passive-standby detection and conditional
+  suppression; declare ``ENGAPIHdmiCecApplyNvramSettings()``.
+
+- ``evo_tools/mocks/AppEngine/hdmicecMock.h`` — Mock class includes
+  ``STORAGE_API_GetPeriodicRebootInfo`` and ``STORAGE_API_PutPeriodicRebootInfo``
+  via ``AppEngine_periodicRebootMock`` to support Story 10 init test coverage.
+
+- ``evo_tools/L1Tests/tests/AppEngine/hdmicecTest.cpp`` — 26 test cases total
+  covering ``HDMI_CEC_Init()`` (tests 1–19) and
+  ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()`` (tests 20–26).
+  Tests 14–19 are new Story 10 tests covering passive-standby bypass,
+  periodic read failure, regular boot suppression, client config failure,
+  and ``HDMI_CEC_Init`` with non-passive reason.
+
+**Module Descriptions:**
+
+- **``HDMI_CEC_Init()``:** Reads deployment config, detects passive-standby
+  wakeup via NVRAM reboot reason (defaulting to ``PERIODIC_REBOOT_REASON_REGULAR``
+  on read failure), caches NVRAM CEC preferences, delegates the suppress/restore
+  decision to ``ShouldSuppressCecOnBoot()``, and conditionally resets the stored
+  reboot reason via ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()``.
+
+- **``ShouldSuppressCecOnBoot(reboot_reason, startup_mode)``:** Private static
+  helper.  Returns ``TRUE`` when ``cec_on_bootup_enable == FALSE``,
+  ``reboot_reason != PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``, and
+  ``startup_mode == NORMAL_MODE``; ``FALSE`` otherwise.  Reads
+  ``cec_on_bootup_enable`` from the module-static cache ``f_hdmi_cec_config``;
+  all other inputs are explicit parameters.
+
+- **``ENGAPIHdmiCecApplyNvramSettings()``:** Pushes the cached NVRAM CEC
+  enable and one-touch-play states to the SHIM via ``APIHDMICECControl()``.
+  Called from ``HIDEF_SetHDPortPropertiesWithCore()`` after a HIDEF port
+  properties update so that the SHIM reflects the user's NVRAM preferences.
 
 Threads Involved
 ----------------
 
-TBD
+**Application Initialisation Thread:**
+
+``HDMI_CEC_Init()`` runs at the end of ``APPINIT_Startup()`` in the
+single-threaded application initialisation context.  All NVRAM reads
+(``STORAGE_API_GetPeriodicRebootInfo()``,
+``ENGAPIStorageGetHDMICECSettings()``) and the SHIM update calls are
+performed synchronously on this thread.  No new threads are introduced.
+
+**Thread Safety:**
+
+- The module-static ``f_hdmi_cec_config`` is written once during
+  ``HDMI_CEC_Init()`` and subsequently read (never written) by
+  ``ENGAPIHdmiCecIsEnabled()``, ``ENGAPIHdmiCecIsOneTouchPlayEnabled()``,
+  and ``ENGAPIHdmiCecApplyNvramSettings()``.  Write and first read are
+  serialised by the single-threaded init sequence; no locking is needed.
+- The stack-local ``STORAGE_PERIODIC_REBOOT_INFO`` used inside
+  ``HDMI_CEC_Init()`` introduces no shared mutable state.
 
 Memory Details
 --------------
 
-TBD
+**Memory Allocation:**
+
+- ``f_hdmi_cec_config`` (type ``HDMI_CEC_CONFIG``) is a module-static variable
+  in BSS, zero-initialised at compile time (~3 bytes).
+- ``nv_cec`` (``STORAGE_NVRAM_HDMI_CEC_SETTINGS``), ``client_config``
+  (``HDMI_CEC_CONFIG``), ``periodic_reboot_info``
+  (``STORAGE_PERIODIC_REBOOT_INFO``), ``reboot_reason``
+  (``PERIODIC_REBOOT_REASON``), and ``startup_mode`` (``OPERATING_MODES``) are
+  all stack-allocated locals inside ``HDMI_CEC_Init()``; all are released on
+  function return.  No static variables are used to carry inter-call state.
+
+**Memory Management:**
+
+- No dynamic allocation; all storage is either BSS (module-static cache) or
+  stack (local temporaries).
 
 ----
 
@@ -1994,13 +2227,12 @@ Story 13 — CEC Commands Disable in Passive Standby Wake-Up Scenario Storage_Ut
 Design
 ------
 
-This story adds passive-standby reason persistence during standby-to-passive
-transition for **zapper (non-PVR) STB** behavior, so reboot cause information is
-available after passive-standby shutdowns and can be normalised during the next
-HDMI CEC initialisation.  The revised implementation consolidates the two
-former helper functions
-(``HDMI_CEC_StorePassiveStandbyRebootReasonInNvram()`` and
-``HDMI_CEC_RestoreRebootReasonInNvram()``) into a single unified function:
+This story adds passive-standby reason persistence during the
+standby-to-passive-shutdown transition so that the boot-time reboot cause is
+available for Story 10's ``HDMI_CEC_Init()`` suppression gate.  A new
+``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY`` enum value is introduced and a
+unified helper function is added to ``hdmicec.c`` to persist the reason from
+``EnterPowerSaveMode()`` before the system shuts down.
 
 ``STATUS HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON reboot_reason)``
 
@@ -2008,72 +2240,62 @@ former helper functions
   ``STORAGE_API_GetPeriodicRebootInfo()``.  If the read succeeds and the
   stored reason differs from the requested ``reboot_reason``, the function
   writes the new reason back via ``STORAGE_API_PutPeriodicRebootInfo()``.
-  Returns ``OK`` on success or when no write is needed (reason already
-  matches); returns ``ERROR`` on any NVRAM failure.
+  Returns ``OK`` when no write is needed or the write succeeds; returns
+  ``ERROR`` on any NVRAM failure.
 - **PMM shutdown-side (persist passive-standby reason):** inside
   ``EnterPowerSaveMode()``, when the selected passive-standby mode is
   ``SHUTDOWN_MODE``, PMM calls
   ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON_PASSIVE_STANDBY)``
   to persist the passive-standby indicator before shutdown.
-- **HDMI CEC init-side (normalise reason on boot):** ``HDMI_CEC_Init()``
-  calls
-  ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON_REGULAR)``
-  to atomically read the stored reason and, only if it is not already
-  ``PERIODIC_REBOOT_REASON_REGULAR``, write back the regular reason — thereby
-  consuming any stale passive-standby indicator left from the previous
-  shutdown.
+
+On the **boot side**, Story 10's ``HDMI_CEC_Init()`` reads the stored reason
+and uses it to bypass CEC SHIM suppression when waking from passive standby
+(see :ref:`story-10`).
 
 **Scope:**
 
-- Extend periodic reboot reason model with a dedicated passive-standby reason
-  (``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``).
+- Extend the periodic reboot reason model with a dedicated passive-standby
+  reason (``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``).
 - Replace ``HDMI_CEC_StorePassiveStandbyRebootReasonInNvram()`` and
-  ``HDMI_CEC_RestoreRebootReasonInNvram()`` with a single unified function
+  ``HDMI_CEC_RestoreRebootReasonInNvram()`` with the single unified function
   ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON)`` in
-  ``hdmicec.c`` that encapsulates the NVRAM read-compare-write logic for both
-  call sites.
+  ``hdmicec.c`` that encapsulates the NVRAM read-compare-write logic.
 - Reuse the existing periodic reboot persistence structure
   (``STORAGE_PERIODIC_REBOOT_INFO``) and storage API
   (``STORAGE_API_PutPeriodicRebootInfo()``).
 - ``EnterPowerSaveMode()`` in ``pmm.c`` calls the unified function with
   ``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY`` to persist the shutdown reason.
-- ``HDMI_CEC_Init()`` calls the unified function with
-  ``PERIODIC_REBOOT_REASON_REGULAR`` to normalise the stored reason on boot,
-  skipping the write when the stored reason already matches.
 
 **Component Architecture:**
 
 .. code-block:: text
 
     +---------------------------------------------------------------+
-    | PMM (engine/AppEngine/code/pmm.c)                            |
-    | - standby state machine                                      |
-    | - decides passive-standby shutdown path                      |
-    | - EnterPowerSaveMode() calls                                 |
-    |   HDMI_CEC_UpdatePeriodicRebootReasonInNvram(                |
-    |     PERIODIC_REBOOT_REASON_PASSIVE_STANDBY)                  |
+    | PMM (engine/AppEngine/code/pmm.c)                             |
+    | - standby state machine                                       |
+    | - decides passive-standby shutdown path                       |
+    | - EnterPowerSaveMode() calls                                  |
+    |   HDMI_CEC_UpdatePeriodicRebootReasonInNvram(                 |
+    |     PERIODIC_REBOOT_REASON_PASSIVE_STANDBY)                   |
     +------------------------------+--------------------------------+
                                    |
                                    v
     +---------------------------------------------------------------+
-    | HDMI CEC Module (engine/AppEngine/code/hdmicec.c)            |
-    | - HDMI_CEC_UpdatePeriodicRebootReasonInNvram(reason)         |
-    |   reads NVRAM via STORAGE_API_GetPeriodicRebootInfo();       |
-    |   writes new reason only when stored reason differs;         |
-    |   returns OK (no write needed or write succeeded)            |
-    |   or ERROR (NVRAM read/write failure)                        |
-    | - HDMI_CEC_Init() calls                                      |
-    |   HDMI_CEC_UpdatePeriodicRebootReasonInNvram(                |
-    |     PERIODIC_REBOOT_REASON_REGULAR)                          |
+    | HDMI CEC Module (engine/AppEngine/code/hdmicec.c)             |
+    | - HDMI_CEC_UpdatePeriodicRebootReasonInNvram(reason)          |
+    |   reads NVRAM via STORAGE_API_GetPeriodicRebootInfo();        |
+    |   writes new reason only when stored reason differs;          |
+    |   returns OK (no write needed or write succeeded)             |
+    |   or ERROR (NVRAM read/write failure)                         |
     +------------------------------+--------------------------------+
                                    |
                                    v
     +---------------------------------------------------------------+
     | Storage API / NVRAM                                           |
-    | - STORAGE_PERIODIC_REBOOT_INFO                               |
-    | - PERIODIC_REBOOT_REASON (+ PASSIVE_STANDBY)                 |
-    | - STORAGE_API_GetPeriodicRebootInfo()                        |
-    | - STORAGE_API_PutPeriodicRebootInfo()                        |
+    | - STORAGE_PERIODIC_REBOOT_INFO                                |
+    | - PERIODIC_REBOOT_REASON (+ PASSIVE_STANDBY)                  |
+    | - STORAGE_API_GetPeriodicRebootInfo()                         |
+    | - STORAGE_API_PutPeriodicRebootInfo()                         |
     +---------------------------------------------------------------+
 
 **Data Flow — Standby-to-Passive (persist reason):**
@@ -2105,28 +2327,6 @@ former helper functions
          -> else:
             -> EnterSuspendPowerSaveMode()
 
-**Data Flow — HDMI CEC Init (normalise stored reason):**
-
-.. code-block:: text
-
-    App init / boot path
-      -> HDMI_CEC_Init()
-      -> ENGAPIStorageGetHDMICECSettings(&nv_cec)
-      -> cache hdmi_cec_enable / hdmi_cec_one_touch_play_enable
-      -> APIHDMICECControl(HDMI_CEC_ENABLE, cached_enable)
-      -> APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, cached_otp_enable)
-      -> CLIENT_GetHdmiCecConfig(&client_config)
-      -> cache hdmi_cec_on_bootup_enable
-      -> HDMI_CEC_UpdatePeriodicRebootReasonInNvram(
-           PERIODIC_REBOOT_REASON_REGULAR)
-         -> STORAGE_API_GetPeriodicRebootInfo(&periodic_reboot_info)
-         -> if periodic_reboot_info.reboot_reason !=
-            PERIODIC_REBOOT_REASON_REGULAR:
-               -> periodic_reboot_info.reboot_reason =
-                  PERIODIC_REBOOT_REASON_REGULAR
-               -> STORAGE_API_PutPeriodicRebootInfo(&periodic_reboot_info)
-         -> returns OK (written or already REGULAR) / ERROR (NVRAM fail)
-
 **Design Rationale:**
 
 - PMM is the correct point to trigger passive-standby reason persistence because
@@ -2136,22 +2336,17 @@ former helper functions
   ``HDMI_CEC_RestoreRebootReasonInNvram``) into a single
   ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON)``
   eliminates duplicated NVRAM read/write boilerplate, makes the
-  read-compare-write semantic explicit, and ensures both callers follow an
+  read-compare-write semantic explicit, and ensures callers follow an
   identical NVRAM access pattern.
-- A single entry point also makes it impossible for one call site to write
-  unconditionally while the other writes conditionally; both paths now share
-  the same "skip if already matches" guard.
 - Reusing ``STORAGE_API_PutPeriodicRebootInfo()`` keeps parity with existing
   periodic-reboot persistence logic and avoids introducing a new persistence API.
-- A dedicated enum reason avoids overloading
-  ``PERIODIC_REBOOT_REASON_AUTOMATIC`` and allows unambiguous boot-time reason
-  interpretation for diagnostics and policy.
+- A dedicated enum reason avoids overloading ``PERIODIC_REBOOT_REASON_AUTOMATIC``
+  and allows unambiguous boot-time reason interpretation for diagnostics and
+  policy.
 - For zapper boxes, this path is lightweight (no PVR recording-flow dependency)
   and aligns with standby-to-passive transition timing already implemented in PMM.
-- The "skip write when reason already matches" behaviour in
-  ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()`` avoids redundant NVRAM writes
-  on regular boots where the stored reason is already
-  ``PERIODIC_REBOOT_REASON_REGULAR``.
+- The "skip write when reason already matches" behaviour avoids redundant NVRAM
+  writes when the stored reason already equals the requested reason.
 
 Implementation
 --------------
@@ -2167,16 +2362,11 @@ Implementation
   ``hdmi_cec_one_touch_play_enable``; remove the
   ``CLIENT_STORE_REBOOT_REASON_PASSIVE_STANDBY_IN_NVRAM`` macro block from
   ``CLIENT_GetHdmiCecConfig()``.
-- ``engine/AppEngine/code/hdmicec.c`` — Replace
-  ``HDMI_CEC_StorePassiveStandbyRebootReasonInNvram()`` and
-  ``HDMI_CEC_RestoreRebootReasonInNvram()`` with the single unified function
+- ``engine/AppEngine/code/hdmicec.c`` — Add
   ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON)`` that
   reads NVRAM, compares the stored reason with the requested reason, and writes
-  back only when they differ; update ``HDMI_CEC_Init()`` to call the unified
-  function with ``PERIODIC_REBOOT_REASON_REGULAR``.
-- ``engine/AppEngine/include/hdmicec.h`` — Replace separate declarations of
-  ``HDMI_CEC_StorePassiveStandbyRebootReasonInNvram()`` and
-  ``HDMI_CEC_RestoreRebootReasonInNvram()`` with a single declaration of
+  back only when they differ.
+- ``engine/AppEngine/include/hdmicec.h`` — Declare
   ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON)``.
 - ``engine/AppEngine/code/pmm.c`` — Replace call to
   ``HDMI_CEC_StorePassiveStandbyRebootReasonInNvram()`` in
@@ -2184,14 +2374,6 @@ Implementation
   ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON_PASSIVE_STANDBY)``.
 - ``evo_tools/mocks/AppEngine/pmmMock.h`` / ``pmm.cpp`` — Restored to
   original; no ``STORAGE_API`` or ``HDMI_CEC`` mock/wrapper additions.
-- ``evo_tools/mocks/AppEngine/hdmicecMock.h`` — Added mock declarations for
-  ``STORAGE_API_GetPeriodicRebootInfo`` and ``STORAGE_API_PutPeriodicRebootInfo``
-  to support Story 13 NVRAM read/write test coverage.
-- ``evo_tools/mocks/AppEngine/hdmicec.cpp`` — Added wrapper functions for
-  ``STORAGE_API_GetPeriodicRebootInfo`` and ``STORAGE_API_PutPeriodicRebootInfo``.
-- ``evo_tools/L1Tests/tests/AppEngine/hdmicecTest.cpp`` — 25 test cases total
-  (tests 1–13 existing; tests 14–25 new Story 13 tests). Uses
-  ``GetInstance<AppEngine_hdmicecMock>()`` for all ``STORAGE_API`` mock calls.
 - ``evo_tools/L1Tests/tests/core_4_0/mw_cfg/client_cfgTest.cpp`` — Removed
   ``CLIENT_IsPassiveStandbyStateTobeStoredInNvram`` tests.
 
@@ -2204,60 +2386,55 @@ Implementation
   ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON_PASSIVE_STANDBY)``
   before shutdown handoff.
 - **Storage model update:** periodic reboot reason enum is extended without
-  changing existing structure layout contract
+  changing the existing structure layout contract
   (``STORAGE_PERIODIC_REBOOT_INFO`` still carries one reboot reason field).
 - **Unified NVRAM update function:** ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()``
-  performs a read-compare-write cycle: it reads the current
+  performs a read-compare-write cycle: reads the current
   ``STORAGE_PERIODIC_REBOOT_INFO`` via ``STORAGE_API_GetPeriodicRebootInfo()``,
   compares the stored reason with the requested ``reboot_reason``, and calls
   ``STORAGE_API_PutPeriodicRebootInfo()`` only when they differ.  Returns ``OK``
-  when no write is needed or when the write succeeds; returns ``ERROR`` on any
+  when no write is needed or the write succeeds; returns ``ERROR`` on any
   NVRAM failure.
-- **HDMI CEC init path:** ``HDMI_CEC_Init()`` calls
-  ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON_REGULAR)``
-  which normalises any stored passive-standby indicator back to the regular
-  reason, skipping the write when the stored reason is already REGULAR.
-- **Persistence invocation pattern:** the unified hdmicec function uses a
-  stack-local ``STORAGE_PERIODIC_REBOOT_INFO`` and submits directly via storage
-  API, consistent with existing periodic-reboot persistence logic.
+- **Boot-side consumer:** Story 10's ``HDMI_CEC_Init()`` reads the stored
+  reason and uses it to bypass CEC SHIM suppression when waking from passive
+  standby, then conditionally resets it to ``PERIODIC_REBOOT_REASON_REGULAR``.
 
 Threads Involved
 ----------------
 
 **Application / EPG Engine Thread:**
 
-Standby key handling and PMM state transitions run on existing PMM/engine
-execution context. Timer callbacks (standby wait and active-to-passive wait)
-post back into the same PMM-driven control flow; no new worker thread is introduced.
-``HDMI_CEC_Init()`` runs on the existing application initialisation path and
-performs the reboot-reason reset synchronously during CEC setup.
+Standby key handling and PMM state transitions run on the existing PMM/engine
+execution context.  Timer callbacks (standby wait and active-to-passive wait)
+post back into the same PMM-driven control flow; no new worker thread is
+introduced.
 
 **Thread Safety:**
 
 - ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()`` uses a stack-local
   ``STORAGE_PERIODIC_REBOOT_INFO`` for its read-compare-write cycle and
-  immediately submits via storage API; no new shared mutable RAM state is
+  immediately submits via the storage API; no new shared mutable RAM state is
   introduced.
-- Both call sites (``EnterPowerSaveMode()`` and ``HDMI_CEC_Init()``) are
-  serialised by the existing PMM event/timer handling model; concurrent
-  invocations cannot occur in practice.
-- Execution remains serialized by existing PMM event/timer handling model.
+- ``EnterPowerSaveMode()`` is serialised by the existing PMM event/timer
+  handling model; concurrent invocations cannot occur in practice.
 
 Memory Details
 --------------
 
 **Memory Allocation:**
 
-- ``STORAGE_PERIODIC_REBOOT_INFO periodic_reboot_info`` is stack allocated inside
-  ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()`` for the read-compare-write
-  cycle; it is reused for both the standby entry call (from ``EnterPowerSaveMode``)
-  and the init normalisation call (from ``HDMI_CEC_Init``).
-- Enum extension adds one symbolic value only; no dynamic allocation is introduced.
+- ``STORAGE_PERIODIC_REBOOT_INFO periodic_reboot_info`` is stack-allocated
+  inside ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()`` for the
+  read-compare-write cycle; released on function return.
+- Enum extension adds one symbolic value only; no dynamic allocation is
+  introduced.
 
 **Memory Management:**
 
-- Automatic storage duration for all local persistence payloads (no manual free path).
-- NVRAM update and read remain managed by the existing storage layer implementation.
+- Automatic storage duration for all local persistence payloads (no manual
+  free path).
+- NVRAM update and read remain managed by the existing storage layer
+  implementation.
 
 ----
 
@@ -2490,12 +2667,28 @@ L1 Test Coverage Summary
        Source under test: ``engine/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c``.
        Mock: ``evo_tools/mocks/epgengine/diagnostics/natdiagnosticsMock.h`` + ``natdiagnostics.cpp``.
        Build guard: ``FEATURE_HDMI_CEC_SUPPORT``
-   * - Story 13
+   * - Story 10
      - AppEngineHdmicecTest
 
        (``evo_tools/L1Tests/tests/AppEngine/hdmicecTest.cpp``)
-     - 12 tests
-     - **HDMI_CEC_Init (delegating to UpdatePeriodicRebootReasonInNvram):**
+     - 19 tests
+
+       (tests 1–19)
+     - **HDMI_CEC_Init — load config and cache NVRAM:**
+
+       • ``HDMI_CEC_Init_LoadsConfigFromStorage_positive``
+
+       • ``HDMI_CEC_Init_SecondReadFailsPreservesCachedValues_negative``
+
+       • ``ENGAPIHdmiCecGetters_NullPointerRejected_negative``
+
+       • ``ENGAPIHdmiCecGetters_ReturnCachedValues_positive``
+
+       **HDMI_CEC_Init — SHIM update (suppress / restore):**
+
+       • ``HDMI_CEC_Init_CallsAPIHDMICECControl_positive``
+
+       • ``HDMI_CEC_Init_APIHDMICECControl_StorageFailSkipsAPI_negative``
 
        • ``HDMI_CEC_Init_ResetsPeriodicRebootReasonToRegular_ForPassiveStandby_positive``
 
@@ -2507,7 +2700,42 @@ L1 Test Coverage Summary
 
        • ``HDMI_CEC_Init_ClientConfigReadFails_PeriodicPassiveResetStillPersisted_positive``
 
-       **HDMI_CEC_UpdatePeriodicRebootReasonInNvram with PERIODIC_REBOOT_REASON_REGULAR:**
+       • ``HDMI_CEC_Init_CecOnBootupDisabled_RegularReboot_SuppressesCecInShim_positive``
+
+       **ENGAPIHdmiCecEnable / ENGAPIHdmiCecOneTouchPlayEnable:**
+
+       • ``ENGAPIHdmiCecEnablers_GetSettingsFails_negative``
+
+       • ``ENGAPIHdmiCecEnablers_SetSettingsFails_negative``
+
+       • ``ENGAPIHdmiCecEnablers_UpdatesCacheOnSuccess_positive``
+
+       • ``ENGAPIHdmiCecEnable_CallsAPIHDMICECControl_positive``
+
+       • ``ENGAPIHdmiCecEnable_APIHDMICECControl_NvramSetFail_SkipsAPI_negative``
+
+       • ``ENGAPIHdmiCecOneTouchPlayEnable_CallsAPIHDMICECControl_positive``
+
+       • ``ENGAPIHdmiCecOneTouchPlayEnable_APIHDMICECControl_NvramSetFail_SkipsAPI_negative``
+     - ``HDMI_CEC_Init()``: loads ``cec_on_bootup_enable`` from client config
+       (defaults TRUE on failure); reads ``STORAGE_API_GetPeriodicRebootInfo()``
+       to detect passive-standby wakeup; on passive-standby wakeup restores NVRAM
+       CEC preferences to SHIM (bypasses suppression) and resets the stored
+       reason to REGULAR; on regular/auto boot with ``cec_on_bootup_enable=FALSE``
+       suppresses CEC in SHIM; on periodic read failure restores NVRAM (safe
+       default).
+       ENGAPIHdmiCecEnable / ENGAPIHdmiCecOneTouchPlayEnable: NVRAM get/set failure
+       handling; cache-update-on-success; ``APIHDMICECControl`` skip on NVRAM set
+       failure; no-write when value unchanged.
+       Build guards: ``FEATURE_HDMI_CEC_SUPPORT``
+   * - Story 13
+     - AppEngineHdmicecTest
+
+       (``evo_tools/L1Tests/tests/AppEngine/hdmicecTest.cpp``)
+     - 7 tests
+
+       (tests 20–26)
+     - **HDMI_CEC_UpdatePeriodicRebootReasonInNvram with PERIODIC_REBOOT_REASON_REGULAR:**
 
        • ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram_WithRegular_PassiveStandby_WritesRegular_positive``
 
@@ -2524,11 +2752,7 @@ L1 Test Coverage Summary
        • ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram_WithPassiveStandby_PutFails_ReturnsError_negative``
 
        • ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram_WithPassiveStandby_AlreadyPassiveStandby_SkipsPersist_negative``
-     - ``HDMI_CEC_Init()`` delegates periodic-reboot normalisation to
-       ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON_REGULAR)``;
-       reason already REGULAR skips write-back; NVRAM read failures skip
-       write-back.
-       ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()`` with
+     - ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()`` with
        ``PERIODIC_REBOOT_REASON_REGULAR``: writes REGULAR when stored reason
        is PASSIVE_STANDBY; skips write when stored reason is already REGULAR;
        returns ERROR when NVRAM Get fails.
@@ -2537,7 +2761,7 @@ L1 Test Coverage Summary
        current reason is REGULAR; returns ERROR when NVRAM Get or Put fails;
        skips write when stored reason is already PASSIVE_STANDBY.
        Build guards: ``FEATURE_HDMI_CEC_SUPPORT`` + ``FEATURE_PERIODIC_REBOOT``
-   * - Stories 1–4, 7–10, 14–15
+   * - Stories 1–4, 7–9, 14–15
      - TBD
      - TBD
      - TBD
@@ -2705,7 +2929,47 @@ L4 Validation Use Cases
        Keep both TV and STB in standby.
      - Press standby key on STB remote to wake.
      - Both TV and STB wake up and TV source switches to STB.
-   * - Stories 1–3, 7, 10–15
+   * - Story 10
+     - L4-S10-001
+     - ``cec_on_bootup_enable = FALSE``; STB and TV are both active (on).
+     - Reboot the STB normally (regular reboot).
+     - STB boots normally. CEC is suppressed in SHIM during boot (TV power-on
+       / input-switch side-effects are prevented). TV remains active
+       throughout reboot. No unintended CEC commands issued.
+   * - Story 10
+     - L4-S10-002
+     - ``cec_on_bootup_enable = FALSE``; STB is in standby, TV is active.
+     - Reboot the STB normally.  After boot, press Standby key to wake STB.
+     - STB boots normally and returns to standby (CEC suppressed on boot, no
+       TV disruption). After pressing Standby, STB wakes from standby and TV
+       remains active.
+   * - Story 10
+     - L4-S10-003
+     - ``cec_on_bootup_enable = FALSE``; both STB and TV are in standby.
+     - Reboot the STB normally.  After boot, press Standby key to wake STB.
+     - STB boots normally and remains in standby. TV stays in standby (CEC
+       suppressed — no wake command sent). After pressing Standby, both STB
+       and TV wake from standby.
+   * - Story 10
+     - L4-S10-004
+     - ``cec_on_bootup_enable = FALSE``; STB is active, TV is in standby.
+     - Reboot the STB normally.
+     - STB boots normally. TV remains in standby throughout. CEC suppression
+       prevents any unintended wake signal to the TV.
+   * - Stories 10 / 13
+     - L4-S10-005
+     - ``cec_on_bootup_enable = FALSE``; both TV and STB are in standby.
+       Power-saving mode is enabled on the STB.
+     - Wait for the box to perform its periodic reboot into passive-standby
+       (passive-standby reboot reason written to NVRAM before shutdown). Wake
+       the STB by pressing the Standby key.
+     - After the periodic reboot the STB wakes from passive-standby. Because
+       the stored reboot reason is ``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``,
+       CEC suppression is bypassed: ``ENGAPIHdmiCecApplyNvramSettings()`` is
+       called, restoring NVRAM preferences to SHIM. STB becomes active and TV
+       wakes from standby. Reboot reason is then reset to
+       ``PERIODIC_REBOOT_REASON_REGULAR`` in NVRAM for subsequent boots.
+   * - Stories 1–3, 7, 11–12, 14–15
      - TBD
      - TBD
      - TBD
@@ -2855,6 +3119,81 @@ Change History
     ``PERIODIC_REBOOT_REASON_REGULAR`` to normalise any residual passive-standby
     indicator on boot.
 
+- **Version 1.10** (2026-05-18): Moved Story 10 documentation into this CR832
+  epic document and removed the standalone Story 10 RST files. Filled the
+  Story 10 Design, Implementation, Threads Involved, and Memory Details
+  sections to describe boot-time CEC suppression, the Engine-owned restore
+  helper, and the final restore point in
+  ``HIDEF_SetHDPortPropertiesWithCore()``.
+- **Version 1.11** (2026-05-19): **Story 13 — passive-standby wakeup CEC
+  enhancement.** Refined ``HDMI_CEC_Init()`` to not suppress CEC in SHIM on
+  passive-standby wakeup, irrespective of ``cec_on_bootup_enable``.
+  ``HDMI_CEC_Init()`` now reads ``STORAGE_API_GetPeriodicRebootInfo()``
+  directly before the SHIM update; CEC suppression is skipped when
+  ``reboot_reason == PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``; the reboot
+  reason is reset to ``PERIODIC_REBOOT_REASON_REGULAR`` only when it was
+  ``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``; when the NVRAM read fails,
+  NVRAM preferences are restored as a safe default.  Added L1 test 19 to
+  cover the suppress-on-regular-boot scenario explicitly.  Updated Story 13
+  design, data flow, rationale, implementation, and memory sections.
+- **Version 1.12** (2026-05-20): **Story 10 — filled in; Story 13 — trimmed.**
+  Moved all ``HDMI_CEC_Init()`` boot-time CEC suppression content
+  (design, component architecture, data flow, rationale, implementation,
+  threads, memory) from Story 13 into Story 10 where it correctly belongs.
+  Story 10 now covers ``HDMI_CEC_Init()``, the three-way SHIM update gate,
+  passive-standby wakeup bypass, conditional reason reset, and
+  ``ENGAPIHdmiCecApplyNvramSettings()``.
+  Story 13 now covers only the Storage_Util/PMM side: the
+  ``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY`` enum extension,
+  ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()``, and
+  ``EnterPowerSaveMode()`` calling it before shutdown.
+  Updated L1 test coverage table: replaced the single Story 13 row
+  (12 tests mixing init and update tests) with a Story 10 row (19 tests,
+  all ``HDMI_CEC_Init`` and ENGAPI tests) and a Story 13 row (7 tests,
+  ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram`` only).
+  Updated the catch-all TBD row from ``Stories 1–4, 7–10, 14–15`` to
+  ``Stories 1–4, 7–9, 14–15``.
+- **Version 1.14** (2026-05-25): **Story 10 — design and docs aligned with
+  latest code review changes.**
+
+  Code changes reflected:
+
+  - ``ShouldSuppressCecOnBoot()`` refactored to a private static helper that
+    takes ``reboot_reason`` and ``startup_mode`` as explicit parameters
+    (no file-scope statics).  Suppression condition: ``cec_on_bootup_enable
+    == FALSE`` AND ``reboot_reason != PASSIVE_STANDBY`` AND ``startup_mode
+    == NORMAL_MODE``.
+  - ``f_periodic_reboot_info_status``, ``f_periodic_reboot_reason``, and
+    ``f_startup_mode`` static globals removed; all are now stack-local
+    variables in ``HDMI_CEC_Init()``.
+  - If ``STORAGE_API_GetPeriodicRebootInfo()`` fails, ``reboot_reason``
+    defaults to ``PERIODIC_REBOOT_REASON_REGULAR``; suppression may still
+    proceed when other conditions are met (behaviour change from the previous
+    "safe-default restore on read failure" approach).
+  - ``APIGetStartupOperatingMode()`` failure no longer emits an ``else``
+    debug log; ``startup_mode`` simply remains at its ``NORMAL_MODE``
+    default.
+  - Boot-time reboot-reason reset changed from a direct
+    ``STORAGE_API_PutPeriodicRebootInfo()`` call to
+    ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON_REGULAR)``,
+    which applies the same read-compare-write skip-write optimisation used by
+    PMM.
+
+  Documentation updates:
+
+  - Story 10 Design, Component Architecture, Data Flow, Design Rationale,
+    Implementation, and Memory Details sections updated to match the above.
+  - Five new L4 validation test cases added (L4-S10-001 to L4-S10-005)
+    covering: normal reboot with both box and TV active; normal reboot with
+    box in standby and TV active; normal reboot with both in standby; normal
+    reboot with box active and TV in standby; periodic reboot passive-standby
+    wakeup scenario.
+  - Catch-all TBD row updated from ``Stories 1–3, 7, 10–15`` to
+    ``Stories 1–3, 7, 11–12, 14–15``.
+
+- **Version 1.13** (2026-05-21): Added PR linkage for Story 10 in the Stories
+  table (PR #1711) and aligned Story 10 API naming in documentation to
+  ``ENGAPIHdmiCecApplyNvramSettings()``.
 
 **Approval:**
 

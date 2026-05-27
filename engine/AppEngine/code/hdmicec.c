@@ -59,6 +59,27 @@ static HDMI_CEC_CONFIG f_hdmi_cec_config = {0};
 
 /******************************************************************************
 *
+*  Function Name : ShouldSuppressCecOnBoot
+*  Description   : Determines whether CEC should be suppressed in SHIM during
+*                  boot based on reboot reason, startup mode and deployment
+*                  config.
+*
+*  Parameters    : reboot_reason - persisted periodic reboot reason
+*                  startup_mode  - startup operating mode
+*  Returns       : TRUE if suppression is required, FALSE otherwise.
+*
+******************************************************************************/
+static BOOLEAN ShouldSuppressCecOnBoot(
+    PERIODIC_REBOOT_REASON reboot_reason,
+    OPERATING_MODES startup_mode)
+{
+    return ((reboot_reason != PERIODIC_REBOOT_REASON_PASSIVE_STANDBY) &&
+            (startup_mode == NORMAL_MODE) &&
+            (f_hdmi_cec_config.hdmi_cec_on_bootup_enable == FALSE));
+}
+
+/******************************************************************************
+*
 *  Function Name : ENGAPIHdmiCecIsEnabled
 *  Description   : Returns the current CEC master enable state from the
 *                  module-level cached configuration (f_hdmi_cec_config).
@@ -256,9 +277,7 @@ STATUS ENGAPIHdmiCecOneTouchPlayEnable(
 *                  stored reason differs from the requested reason, avoiding
 *                  unnecessary NVRAM writes.
 *                  Called by PMM with PERIODIC_REBOOT_REASON_PASSIVE_STANDBY
-*                  before entering shutdown passive-standby mode, and by
-*                  HDMI_CEC_Init with PERIODIC_REBOOT_REASON_REGULAR to
-*                  reset the reason after a passive-standby wakeup.
+*                  before entering shutdown passive-standby mode.
 *
 *  Parameters    : reboot_reason - the periodic reboot reason to persist
 *  Returns       : OK on success, ERROR on NVRAM read/write failure.
@@ -293,14 +312,59 @@ STATUS HDMI_CEC_UpdatePeriodicRebootReasonInNvram(
 
 /******************************************************************************
 *
+*  Function Name : ENGAPIHdmiCecApplyNvramSettings
+*  Description   : Restores the cached NVRAM CEC user preferences to SHIM.
+*
+*  Parameters    : None
+*  Returns       : OK on success, ERROR on failure.
+*
+******************************************************************************/
+STATUS ENGAPIHdmiCecApplyNvramSettings(void)
+{
+    STATUS status = OK;
+
+    EPGE_ENTRY_DBG(("ENGAPIHdmiCecApplyNvramSettings"));
+
+    if (APIHDMICECControl(HDMI_CEC_ENABLE,
+                          f_hdmi_cec_config.hdmi_cec_enable) != OK)
+    {
+        EPGE_ERROR_DBG(("ENGAPIHdmiCecApplyNvramSettings:"
+            " APIHDMICECControl CEC failed"));
+        status = ERROR;
+    }
+
+    if (APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE,
+                          f_hdmi_cec_config.hdmi_cec_one_touch_play_enable) != OK)
+    {
+        EPGE_ERROR_DBG(("ENGAPIHdmiCecApplyNvramSettings:"
+            " APIHDMICECControl OTP failed"));
+        status = ERROR;
+    }
+
+    EPGE_HDMI_CEC_DBG(("ENGAPIHdmiCecApplyNvramSettings: restored"
+        " cec[%d] otp[%d]",
+        (UBYTE)f_hdmi_cec_config.hdmi_cec_enable,
+        (UBYTE)f_hdmi_cec_config.hdmi_cec_one_touch_play_enable));
+
+    EPGE_EXIT_DBG(("ENGAPIHdmiCecApplyNvramSettings status[%d]", status));
+    return status;
+}
+
+/******************************************************************************
+*
 *  Function Name : HDMI_CEC_Init
 *  Description   : Initialises the HDMI CEC module. Reads persisted CEC
 *                  settings from NVRAM via ENGAPIStorageGetHDMICECSettings
 *                  and stores them in the module-level static cache.
 *                  The cec_on_bootup_enable field is read from client config
 *                  as it is a static deployment setting not stored in NVRAM.
-*                  Calls HDMI_CEC_UpdatePeriodicRebootReasonInNvram to reset
-*                  the passive-standby reboot reason after a wakeup event.
+*                  Reads the periodic reboot reason from NVRAM to detect a
+*                  passive-standby wakeup. CEC SHIM suppression (driven by
+*                  cec_on_bootup_enable) is skipped on passive-standby wakeup
+*                  and on standby startup mode so that the user's NVRAM
+*                  preferences are restored to SHIM in those cases. Resets
+*                  the reboot reason to PERIODIC_REBOOT_REASON_REGULAR only
+*                  when it is currently PERIODIC_REBOOT_REASON_PASSIVE_STANDBY.
 *
 *  Parameters    : None
 *  Returns       : None
@@ -311,8 +375,39 @@ void HDMI_CEC_Init(void)
     STATUS status = ERROR;
     STORAGE_NVRAM_HDMI_CEC_SETTINGS nv_cec = {0};
     HDMI_CEC_CONFIG client_config = {0};
-
+    STORAGE_PERIODIC_REBOOT_INFO periodic_reboot_info = {0};
+    PERIODIC_REBOOT_REASON reboot_reason = PERIODIC_REBOOT_REASON_REGULAR;
+    OPERATING_MODES startup_mode = NORMAL_MODE;
     EPGE_ENTRY_DBG(("HDMI_CEC_Init"));
+
+    /* Read deployment config first to gate SHIM sync on boot */
+    f_hdmi_cec_config.hdmi_cec_on_bootup_enable = TRUE;
+    if (OK == CLIENT_GetHdmiCecConfig(&client_config))
+    {
+        f_hdmi_cec_config.hdmi_cec_on_bootup_enable =
+            client_config.hdmi_cec_on_bootup_enable;
+        EPGE_HDMI_CEC_DBG(("HDMI_CEC_Init: cec_on_bootup_enable[%d]",
+            (UBYTE)f_hdmi_cec_config.hdmi_cec_on_bootup_enable));
+    }
+
+    /* Read periodic reboot reason to detect a passive-standby wakeup.
+     * CEC suppression is skipped for passive-standby wakeup regardless
+     * of cec_on_bootup_enable so that NVRAM preferences are always
+     * restored to SHIM in that scenario. */
+    if (STORAGE_API_GetPeriodicRebootInfo(&periodic_reboot_info) == OK)
+    {
+        reboot_reason = periodic_reboot_info.reboot_reason;
+        EPGE_HDMI_CEC_DBG(("HDMI_CEC_Init: reboot_reason[%d]"
+            " is_passive_standby_wakeup[%d]",
+            reboot_reason,
+            (UBYTE)(reboot_reason ==
+                    PERIODIC_REBOOT_REASON_PASSIVE_STANDBY)));
+    }
+
+    if (APIGetStartupOperatingMode(&startup_mode) == OK)
+    {
+        EPGE_HDMI_CEC_DBG(("HDMI_CEC_Init: startup_mode[%d]", startup_mode));
+    }
 
     /* Read persisted CEC settings from NVRAM */
     status = ENGAPIStorageGetHDMICECSettings(&nv_cec);
@@ -325,37 +420,52 @@ void HDMI_CEC_Init(void)
             (UBYTE)f_hdmi_cec_config.hdmi_cec_enable,
             (UBYTE)f_hdmi_cec_config.hdmi_cec_one_touch_play_enable));
 
-        /* Sync user policy to SHIM layer so standby events respect NVRAM preference */
-        if (APIHDMICECControl(HDMI_CEC_ENABLE,
-                              f_hdmi_cec_config.hdmi_cec_enable) != OK)
+        if (ShouldSuppressCecOnBoot(reboot_reason, startup_mode))
         {
-            EPGE_ERROR_DBG(("HDMI_CEC_Init: APIHDMICECControl failed"));
+            /* Suppress CEC in SHIM: regular/automatic reboot with boot CEC
+             * disabled, confirmed not a passive-standby wakeup, and startup
+             * mode is normal */
+            EPGE_HDMI_CEC_DBG(("HDMI_CEC_Init: cec_on_bootup_enable=FALSE,"
+               " suppressing CEC in SHIM"));
+            if (APIHDMICECControl(HDMI_CEC_ENABLE, FALSE) != OK)
+            {
+                EPGE_ERROR_DBG(("HDMI_CEC_Init: APIHDMICECControl"
+                    " suppress CEC failed"));
+            }
+            if (APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, FALSE) != OK)
+            {
+                EPGE_ERROR_DBG(("HDMI_CEC_Init: APIHDMICECControl"
+                    " suppress OTP failed"));
+            }
         }
-
-        /* Sync OTP user policy to SHIM layer */
-        if (APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE,
-                              f_hdmi_cec_config.hdmi_cec_one_touch_play_enable) != OK)
+        else
         {
-            EPGE_ERROR_DBG(("HDMI_CEC_Init: APIHDMICECControl OTP failed"));
+            /* Sync user NVRAM preferences to SHIM:
+             * - cec_on_bootup_enable is TRUE, or
+             * - waking from passive standby (always restore regardless of
+             *   cec_on_bootup_enable), or
+             * - startup mode is STANDBY_MODE */
+            if (ENGAPIHdmiCecApplyNvramSettings() != OK)
+            {
+                EPGE_ERROR_DBG(("HDMI_CEC_Init: ENGAPIHdmiCecApplyNvramSettings failed"));
+            }
         }
     }
     EPGE_DBG(("HDMI_CEC_Init: ENGAPIStorageGetHDMICECSettings status[%d]",
         status));
 
-    /* hdmi_cec_on_bootup_enable is a static deployment config not in NVRAM */
-    if (OK == CLIENT_GetHdmiCecConfig(&client_config))
+    /* Reset passive-standby reboot reason to regular after wakeup.
+     * Only write when the current reason is passive-standby to avoid
+     * unnecessary NVRAM writes on regular/automatic reboots. */
+    if (reboot_reason == PERIODIC_REBOOT_REASON_PASSIVE_STANDBY)
     {
-        f_hdmi_cec_config.hdmi_cec_on_bootup_enable =
-            client_config.hdmi_cec_on_bootup_enable;
+        if (HDMI_CEC_UpdatePeriodicRebootReasonInNvram(
+                PERIODIC_REBOOT_REASON_REGULAR) != OK)
+        {
+            EPGE_ERROR_DBG(("HDMI_CEC_Init:"
+                " HDMI_CEC_UpdatePeriodicRebootReasonInNvram reset failed"));
+        }
     }
-    else
-    {
-        EPGE_ERROR_DBG(("HDMI_CEC_Init: CLIENT_GetHdmiCecConfig failed"));
-    }
-
-    /* Reset passive-standby reboot reason to regular after wakeup */
-    (void)HDMI_CEC_UpdatePeriodicRebootReasonInNvram(
-        PERIODIC_REBOOT_REASON_REGULAR);
 
     EPGE_EXIT_DBG(("HDMI_CEC_Init"));
 }

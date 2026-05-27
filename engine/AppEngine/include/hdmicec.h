@@ -53,6 +53,13 @@
 * Description   :   Initialises the HDMI CEC module. Reads CEC configuration
 *                   from NVRAM and stores it for use by the ENGAPI functions.
 *                   The hdmi_cec_on_bootup_enable field is read from client config.
+*                   Reads the periodic reboot reason to detect a passive-standby
+*                   wakeup and skips CEC SHIM suppression in that case and for
+*                   STANDBY_MODE startup so that
+*                   the user's NVRAM preferences are restored when NVRAM
+*                   settings are available. Resets the
+*                   reboot reason to PERIODIC_REBOOT_REASON_REGULAR only when it
+*                   is currently PERIODIC_REBOOT_REASON_PASSIVE_STANDBY.
 * Parameters    :   None
 * Returns       :   None
 *
@@ -66,9 +73,7 @@ void HDMI_CEC_Init(void);
 *                   Reads the current value and writes back only when the
 *                   stored reason differs from the requested reason.
 *                   Called by PMM with PERIODIC_REBOOT_REASON_PASSIVE_STANDBY
-*                   before entering shutdown passive-standby mode, and by
-*                   HDMI_CEC_Init with PERIODIC_REBOOT_REASON_REGULAR to reset
-*                   the reason after a passive-standby wakeup.
+*                   before entering shutdown passive-standby mode.
 * Parameters    :   reboot_reason - the periodic reboot reason to persist
 * Returns       :   OK on success, ERROR on NVRAM read/write failure.
 *
@@ -119,6 +124,16 @@ STATUS ENGAPIHdmiCecIsOneTouchPlayEnabled(
 *****************************************************************************/
 STATUS ENGAPIHdmiCecOneTouchPlayEnable(
     _in_ BOOLEAN one_touch_play_enable);
+
+/*****************************************************************************
+*
+* Function Name :   ENGAPIHdmiCecApplyNvramSettings
+* Description   :   Restores cached NVRAM CEC preferences to SHIM.
+* Parameters    :   None
+* Returns       :   OK / ERROR
+*
+*****************************************************************************/
+STATUS ENGAPIHdmiCecApplyNvramSettings(void);
 
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
 

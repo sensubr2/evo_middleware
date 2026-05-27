@@ -89,6 +89,9 @@
 #include "epgads.h"
 #include "dlna.h"
 #include "hidef.h"
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+#include "hdmicec.h"
+#endif
 #ifdef FEATURE_AMS
 #include "amsdata.h"
 #endif
@@ -798,6 +801,13 @@ STATUS HIDEF_SetHDPortPropertiesWithCore(_in_ PERSISTENT_HD_PORT *hd_port)
 
             if (status == OK)
             {
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+                if (((AV_OUTPUT_PORT)hd_port->port_type == HDMI_AV_PORT) &&
+                    (TRUE == enable))
+                {
+                    (void)ENGAPIHdmiCecApplyNvramSettings();
+                }
+#endif
                 /* Set the Client preferences video modes to MW  */
                 res = CreatePrefferedVideoMode(pref_video_modes);
                 status |= APISetAVPortPrefVideoModes((AV_OUTPUT_PORT)hd_port->port_type, res, pref_video_modes);

@@ -15,7 +15,7 @@ The following table provides a quick overview of all components and their test c
    * - Component Name
      - Test Case Count
    * - AppEngine
-      - 236
+      - 238
    * - AppEngineRPC
      - 8
    * - AppEngServer
@@ -45,7 +45,7 @@ The following table provides a quick overview of all components and their test c
    * - storage_util
      - 6
    * - **Total**
-      - **895**
+      - **897**
 
 .. contents::
    :depth: 2
@@ -84,7 +84,7 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 49
      - This test suite covers the EPG advertisements module, including initialization, ad data processing, NVRAM operations, error handling, callback mechanisms, timer management, and integration with various platform APIs for ad content management and delivery.
    * - hdmicecTest.cpp
-      - 25
+      - 27
       - This test suite covers HDMI CEC initialization, getter/setter cache behavior, SHIM sync calls, periodic reboot reason handling (unified HDMI_CEC_UpdatePeriodicRebootReasonInNvram API with both passive-standby and regular reason paths, skip-write optimization), storage-failure paths, NULL pointer validation, and One-Touch Play state handling.
    * - autostandbyTest.cpp
       - 14
@@ -96,10 +96,10 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 5
      - This test suite covers MHCCLIENT_EventHandler() for the AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED event path. Tests validate NULL payload handling (ERROR), valid payload processing (Get/UTC/Put/Reset sequence, OK), Get failure path (no Put/UTC/Reset called, returns ERROR), UTC failure path (Put still called, Reset called, OK), and unknown event handling (ERROR).
 
-**Total AppEngine Component Test Cases: 236**
+**Total AppEngine Component Test Cases: 238**
 
 .. note::
-   The default CI build uses ``dvbsimTest.cpp`` (18 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 222 for that build variant.
+   The default CI build uses ``dvbsimTest.cpp`` (18 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 224 for that build variant.
 
 .. _appengrpc_component_l1_testcases_summary:
 
@@ -454,7 +454,7 @@ This section summarizes the test cases implemented in the storage_util component
 
 Total Test Case Count
 ---------------------
-Total test case count is **895**.
+Total test case count is **897**.
 
 .. note::
-   This includes test cases from all components: AppEngine (236), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (58), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (6).
+   This includes test cases from all components: AppEngine (238), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (58), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (6).

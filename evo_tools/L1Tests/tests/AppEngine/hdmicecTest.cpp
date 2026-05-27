@@ -6,6 +6,7 @@
 
 #include "hdmicecMock.h"
 #include "periodicrebootMock.h"
+#include "pmmMock.h"
 
 using ::testing::_;
 using ::testing::DoAll;
@@ -18,7 +19,8 @@ namespace {
 
 class AppEngineHdmicecMocks
     : public ::testing::NiceMock<AppEngine_hdmicecMock>,
-      public ::testing::NiceMock<AppEngine_periodicRebootMock>
+      public ::testing::NiceMock<AppEngine_periodicRebootMock>,
+      public ::testing::NiceMock<AppEngine_pmmMock>
 {
 };
 
@@ -75,28 +77,52 @@ TEST_F(AppEngineHdmicecTest,
 {
     InSequence sequence;
     STORAGE_NVRAM_HDMI_CEC_SETTINGS initial_settings = { (BOOLEAN)TRUE, (BOOLEAN)TRUE };
-    HDMI_CEC_CONFIG initial_client_config = { (BOOLEAN)FALSE, (BOOLEAN)FALSE, (BOOLEAN)TRUE };
+    HDMI_CEC_CONFIG initial_client_config = { (BOOLEAN)FALSE, (BOOLEAN)TRUE, (BOOLEAN)TRUE };
     HDMI_CEC_CONFIG fallback_client_config = { (BOOLEAN)FALSE, (BOOLEAN)TRUE, (BOOLEAN)FALSE };
+    STORAGE_PERIODIC_REBOOT_INFO periodic_reboot_info = {
+        PERIODIC_REBOOT_STATUS_ENABLED,
+        PERIODIC_REBOOT_REASON_REGULAR,
+        PERIODIC_REBOOT_STATUS_UNMUTE, 0, 0, 0
+    };
     BOOLEAN cec_enabled = (BOOLEAN)FALSE;
     BOOLEAN one_touch_play_enabled = (BOOLEAN)FALSE;
 
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        CLIENT_GetHdmiCecConfig(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(initial_client_config), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        STORAGE_API_GetPeriodicRebootInfo(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(periodic_reboot_info), Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
         ENGAPIStorageGetHDMICECSettings(_))
         .Times(1)
         .WillOnce(DoAll(SetArgPointee<0>(initial_settings), Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
-        CLIENT_GetHdmiCecConfig(_))
+        APIHDMICECControl(HDMI_CEC_ENABLE, (BOOLEAN)TRUE))
         .Times(1)
-        .WillOnce(DoAll(SetArgPointee<0>(initial_client_config), Return(OK)));
+        .WillOnce(Return(OK));
     EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
-        ENGAPIStorageGetHDMICECSettings(_))
+        APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, (BOOLEAN)TRUE))
         .Times(1)
-        .WillOnce(Return(ERROR));
+        .WillOnce(Return(OK));
     EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
         CLIENT_GetHdmiCecConfig(_))
         .Times(1)
         .WillOnce(
             DoAll(SetArgPointee<0>(fallback_client_config), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        STORAGE_API_GetPeriodicRebootInfo(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(periodic_reboot_info), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageGetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        STORAGE_API_PutPeriodicRebootInfo(_))
+        .Times(0);
 
     HDMI_CEC_Init();
     HDMI_CEC_Init();
@@ -451,12 +477,16 @@ TEST_F(AppEngineHdmicecTest,
 
 /**
  * @Test Case Number: 14
- * @brief: Validate HDMI_CEC_Init resets periodic reboot reason via
- *         HDMI_CEC_UpdatePeriodicRebootReasonInNvram for passive standby wakeup.
- * @details: After loading HDMI CEC settings, HDMI_CEC_Init must call
- *           HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON_REGULAR)
- *           which fetches periodic reboot info, overwrites reboot_reason with
- *           PERIODIC_REBOOT_REASON_REGULAR, and persists the updated structure.
+ * @brief: Validate HDMI_CEC_Init restores NVRAM values to SHIM on passive standby
+ *         wakeup, even when cec_on_bootup_enable is FALSE.
+ * @details: When STORAGE_API_GetPeriodicRebootInfo returns
+ *           PERIODIC_REBOOT_REASON_PASSIVE_STANDBY, HDMI_CEC_Init must sync
+ *           NVRAM CEC preferences to SHIM regardless of cec_on_bootup_enable.
+ *           It must also reset the reboot reason to PERIODIC_REBOOT_REASON_REGULAR
+ *           via HDMI_CEC_UpdatePeriodicRebootReasonInNvram (only when the stored
+ *           reason is PASSIVE_STANDBY). HDMI_CEC_UpdatePeriodicRebootReasonInNvram
+ *           performs its own STORAGE_API_GetPeriodicRebootInfo read, so the mock
+ *           must expect two calls.
  * @param[in]    : None
  * @return       : None
  **/
@@ -481,8 +511,8 @@ TEST_F(AppEngineHdmicecTest,
         .WillOnce(DoAll(SetArgPointee<0>(client_config), Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         STORAGE_API_GetPeriodicRebootInfo(_))
-        .Times(1)
-        .WillOnce(DoAll(SetArgPointee<0>(periodic_reboot_info), Return(OK)));
+        .Times(2)
+        .WillRepeatedly(DoAll(SetArgPointee<0>(periodic_reboot_info), Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         STORAGE_API_PutPeriodicRebootInfo(
             Truly([](const STORAGE_PERIODIC_REBOOT_INFO *info) {
@@ -509,11 +539,14 @@ TEST_F(AppEngineHdmicecTest,
 
 /**
  * @Test Case Number: 15
- * @brief: Validate HDMI_CEC_Init skips periodic reboot reset when periodic
- *         info read fails (via HDMI_CEC_UpdatePeriodicRebootReasonInNvram).
- * @details: If STORAGE_API_GetPeriodicRebootInfo returns ERROR,
- *           HDMI_CEC_UpdatePeriodicRebootReasonInNvram skips the NVRAM
- *           write-back while normal HDMI CEC init continues.
+ * @brief: Validate HDMI_CEC_Init suppresses CEC in SHIM when periodic reboot
+ *         info read fails and cec_on_bootup_enable is FALSE.
+ * @details: If STORAGE_API_GetPeriodicRebootInfo returns ERROR, reboot_reason
+ *           defaults to PERIODIC_REBOOT_REASON_REGULAR. With
+ *           cec_on_bootup_enable=FALSE and NORMAL_MODE startup,
+ *           ShouldSuppressCecOnBoot returns TRUE and HDMI_CEC_Init suppresses
+ *           CEC in SHIM. The periodic reboot info reset write is skipped since
+ *           the default reason is not PASSIVE_STANDBY.
  * @param[in]    : None
  * @return       : None
  **/
@@ -543,7 +576,7 @@ TEST_F(AppEngineHdmicecTest,
         .Times(1)
         .WillOnce(Return(OK));
     EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
-        APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, (BOOLEAN)TRUE))
+        APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, (BOOLEAN)FALSE))
         .Times(1)
         .WillOnce(Return(OK));
 
@@ -558,7 +591,9 @@ TEST_F(AppEngineHdmicecTest,
  * @details: Even if ENGAPIStorageGetHDMICECSettings fails, periodic reboot info
  *           should still be read and HDMI_CEC_UpdatePeriodicRebootReasonInNvram
  *           called with PERIODIC_REBOOT_REASON_REGULAR, which writes only when
- *           the current reason is passive standby.
+ *           the current reason is passive standby. Because
+ *           HDMI_CEC_UpdatePeriodicRebootReasonInNvram does its own
+ *           STORAGE_API_GetPeriodicRebootInfo read, the mock must expect two calls.
  * @param[in]    : None
  * @return       : None
  **/
@@ -582,8 +617,8 @@ TEST_F(AppEngineHdmicecTest,
         .WillOnce(DoAll(SetArgPointee<0>(client_config), Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         STORAGE_API_GetPeriodicRebootInfo(_))
-        .Times(1)
-        .WillOnce(DoAll(SetArgPointee<0>(periodic_reboot_info), Return(OK)));
+        .Times(2)
+        .WillRepeatedly(DoAll(SetArgPointee<0>(periodic_reboot_info), Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         STORAGE_API_PutPeriodicRebootInfo(
             Truly([](const STORAGE_PERIODIC_REBOOT_INFO *info) {
@@ -650,9 +685,12 @@ TEST_F(AppEngineHdmicecTest,
  * @brief: Validate periodic reboot reset path still executes when client
  *         config read fails.
  * @details: Even when CLIENT_GetHdmiCecConfig returns ERROR, HDMI_CEC_Init
- *           must still process periodic reboot info and persist passive-standby
- *           reset to regular via
- *           HDMI_CEC_UpdatePeriodicRebootReasonInNvram(PERIODIC_REBOOT_REASON_REGULAR).
+ *           must still process periodic reboot info and reset the
+ *           passive-standby reason to PERIODIC_REBOOT_REASON_REGULAR via
+ *           HDMI_CEC_UpdatePeriodicRebootReasonInNvram when the stored reason is
+ *           PERIODIC_REBOOT_REASON_PASSIVE_STANDBY. Because
+ *           HDMI_CEC_UpdatePeriodicRebootReasonInNvram does its own
+ *           STORAGE_API_GetPeriodicRebootInfo read, the mock must expect two calls.
  * @param[in]    : None
  * @return       : None
  **/
@@ -676,8 +714,8 @@ TEST_F(AppEngineHdmicecTest,
         .WillOnce(Return(ERROR));
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         STORAGE_API_GetPeriodicRebootInfo(_))
-        .Times(1)
-        .WillOnce(DoAll(SetArgPointee<0>(periodic_reboot_info), Return(OK)));
+        .Times(2)
+        .WillRepeatedly(DoAll(SetArgPointee<0>(periodic_reboot_info), Return(OK)));
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         STORAGE_API_PutPeriodicRebootInfo(
             Truly([](const STORAGE_PERIODIC_REBOOT_INFO *info) {
@@ -701,6 +739,116 @@ TEST_F(AppEngineHdmicecTest,
     HDMI_CEC_Init();
 }
 
+/**
+ * @Test Case Number: 19
+ * @brief: Validate HDMI_CEC_Init suppresses CEC in SHIM when cec_on_bootup_enable
+ *         is FALSE, reboot reason is regular, and startup mode is NORMAL_MODE.
+ * @details: When CLIENT_GetHdmiCecConfig returns cec_on_bootup_enable=FALSE and
+ *           STORAGE_API_GetPeriodicRebootInfo returns PERIODIC_REBOOT_REASON_REGULAR
+ *           (not passive-standby), and APIGetStartupOperatingMode returns
+ *           NORMAL_MODE, HDMI_CEC_Init must call
+ *           APIHDMICECControl(HDMI_CEC_ENABLE, FALSE) and
+ *           APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, FALSE) to suppress CEC
+ *           in SHIM. No periodic reboot reason reset must occur.
+ * @param[in]    : None
+ * @return       : None
+ **/
+TEST_F(AppEngineHdmicecTest,
+    HDMI_CEC_Init_CecOnBootupDisabled_RegularReboot_SuppressesCecInShim_positive)
+{
+    STORAGE_NVRAM_HDMI_CEC_SETTINGS nvram_settings = { (BOOLEAN)TRUE, (BOOLEAN)TRUE };
+    HDMI_CEC_CONFIG client_config = { (BOOLEAN)FALSE, (BOOLEAN)FALSE, (BOOLEAN)FALSE };
+    OPERATING_MODES startup_mode = NORMAL_MODE;
+    STORAGE_PERIODIC_REBOOT_INFO periodic_reboot_info = {
+        PERIODIC_REBOOT_STATUS_ENABLED,
+        PERIODIC_REBOOT_REASON_REGULAR,
+        PERIODIC_REBOOT_STATUS_UNMUTE, 0, 0, 0
+    };
+
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageGetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(nvram_settings), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        CLIENT_GetHdmiCecConfig(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(client_config), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        STORAGE_API_GetPeriodicRebootInfo(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(periodic_reboot_info), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
+        APIGetStartupOperatingMode(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(startup_mode), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        STORAGE_API_PutPeriodicRebootInfo(_))
+        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(HDMI_CEC_ENABLE, (BOOLEAN)FALSE))
+        .Times(1)
+        .WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, (BOOLEAN)FALSE))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    HDMI_CEC_Init();
+}
+
+/**
+ * @Test Case Number: 20
+ * @brief: Validate HDMI_CEC_Init does not suppress CEC in SHIM when startup
+ *         mode is STANDBY_MODE.
+ * @details: With cec_on_bootup_enable=FALSE and non-passive reboot reason,
+ *           suppression must be skipped when APIGetStartupOperatingMode returns
+ *           STANDBY_MODE, and NVRAM preferences must be restored to SHIM.
+ * @param[in]    : None
+ * @return       : None
+ **/
+TEST_F(AppEngineHdmicecTest,
+    HDMI_CEC_Init_CecOnBootupDisabled_RegularReboot_StandbyStartupMode_RestoresNvram_positive)
+{
+    STORAGE_NVRAM_HDMI_CEC_SETTINGS nvram_settings = { (BOOLEAN)TRUE, (BOOLEAN)TRUE };
+    HDMI_CEC_CONFIG client_config = { (BOOLEAN)FALSE, (BOOLEAN)FALSE, (BOOLEAN)FALSE };
+    OPERATING_MODES startup_mode = STANDBY_MODE;
+    STORAGE_PERIODIC_REBOOT_INFO periodic_reboot_info = {
+        PERIODIC_REBOOT_STATUS_ENABLED,
+        PERIODIC_REBOOT_REASON_REGULAR,
+        PERIODIC_REBOOT_STATUS_UNMUTE, 0, 0, 0
+    };
+
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        ENGAPIStorageGetHDMICECSettings(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(nvram_settings), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        CLIENT_GetHdmiCecConfig(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(client_config), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        STORAGE_API_GetPeriodicRebootInfo(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(periodic_reboot_info), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_pmmMock>(),
+        APIGetStartupOperatingMode(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(startup_mode), Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        STORAGE_API_PutPeriodicRebootInfo(_))
+        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(HDMI_CEC_ENABLE, (BOOLEAN)TRUE))
+        .Times(1)
+        .WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_hdmicecMock>(),
+        APIHDMICECControl(HDMI_CEC_ONE_TOUCH_ENABLE, (BOOLEAN)TRUE))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    HDMI_CEC_Init();
+}
+
 /*****************************************************************************
  * Unit Test functions for HDMI_CEC_UpdatePeriodicRebootReasonInNvram with
  * PERIODIC_REBOOT_REASON_REGULAR (restore path)
@@ -711,7 +859,7 @@ TEST_F(AppEngineHdmicecTest,
  *****************************************************************************/
 
 /**
- * @Test Case Number: 19
+ * @Test Case Number: 21
  * @brief: Validate HDMI_CEC_UpdatePeriodicRebootReasonInNvram with
  *         PERIODIC_REBOOT_REASON_REGULAR writes REGULAR when current is
  *         PASSIVE_STANDBY.
@@ -753,7 +901,7 @@ TEST_F(AppEngineHdmicecTest,
 }
 
 /**
- * @Test Case Number: 20
+ * @Test Case Number: 22
  * @brief: Validate HDMI_CEC_UpdatePeriodicRebootReasonInNvram with
  *         PERIODIC_REBOOT_REASON_REGULAR skips write when current is already
  *         REGULAR (same value, no update needed).
@@ -786,7 +934,7 @@ TEST_F(AppEngineHdmicecTest,
 }
 
 /**
- * @Test Case Number: 21
+ * @Test Case Number: 23
  * @brief: Validate HDMI_CEC_UpdatePeriodicRebootReasonInNvram returns ERROR
  *         when STORAGE_API_GetPeriodicRebootInfo fails.
  * @details: When STORAGE_API_GetPeriodicRebootInfo returns ERROR,
@@ -821,7 +969,7 @@ TEST_F(AppEngineHdmicecTest,
  *****************************************************************************/
 
 /**
- * @Test Case Number: 22
+ * @Test Case Number: 24
  * @brief: Validate HDMI_CEC_UpdatePeriodicRebootReasonInNvram with
  *         PERIODIC_REBOOT_REASON_PASSIVE_STANDBY persists the reason when
  *         current is REGULAR.
@@ -864,7 +1012,7 @@ TEST_F(AppEngineHdmicecTest,
 }
 
 /**
- * @Test Case Number: 23
+ * @Test Case Number: 25
  * @brief: Validate HDMI_CEC_UpdatePeriodicRebootReasonInNvram returns ERROR
  *         when STORAGE_API_GetPeriodicRebootInfo fails.
  * @details: When STORAGE_API_GetPeriodicRebootInfo returns ERROR,
@@ -890,7 +1038,7 @@ TEST_F(AppEngineHdmicecTest,
 }
 
 /**
- * @Test Case Number: 24
+ * @Test Case Number: 26
  * @brief: Validate HDMI_CEC_UpdatePeriodicRebootReasonInNvram returns ERROR
  *         when STORAGE_API_PutPeriodicRebootInfo fails.
  * @details: When STORAGE_API_GetPeriodicRebootInfo returns OK with
@@ -925,7 +1073,7 @@ TEST_F(AppEngineHdmicecTest,
 }
 
 /**
- * @Test Case Number: 25
+ * @Test Case Number: 27
  * @brief: Validate HDMI_CEC_UpdatePeriodicRebootReasonInNvram with
  *         PERIODIC_REBOOT_REASON_PASSIVE_STANDBY skips write when current is
  *         already PASSIVE_STANDBY.
