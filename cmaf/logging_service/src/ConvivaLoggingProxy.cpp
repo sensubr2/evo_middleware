@@ -233,6 +233,10 @@ void ConvivaLoggingProxy::processDeviceInfoJson(const QByteArray& deviceInfoJson
 
     // Setting deviceInfoObj in Conviva::Platform for further processing.
     m_platformInstance->updateDeviceInfo(deviceInfoObj);
+    
+    //Calling parseHDMISmartcardIdAndNetworkInfo to get the smart card info
+    parseHDMISmartcardIdAndNetworkInfo();
+
 
     errorHandler:
     disconnect(parent(), SIGNAL(deviceInfoJsonConstructed(const QByteArray&)),
@@ -1425,9 +1429,13 @@ void ConvivaLoggingProxy::createConvivaSession(QString msg)
     qDebug() << Q_FUNC_INFO;
     QMap<QString, QString> contentInfoMap;
     QString contentInstanceType;
-
+   
     //Calling parseHDMISmartcardIdAndNetworkInfo to get the smart card info
-    parseHDMISmartcardIdAndNetworkInfo();
+    if (m_cardId.isEmpty())
+    {
+        parseHDMISmartcardIdAndNetworkInfo();
+    }
+
     QString contentPlaybackType = getFieldValue(msg, "contentType");
     if (contentPlaybackType.isEmpty())
     {
