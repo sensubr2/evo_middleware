@@ -72,75 +72,60 @@
     #define EPGE_DBG(params)
 #endif
 
-STATUS MhcAcmApiPaitGetDefaultTuningData(
+PAIT_TRNSPONDER_PARSE_STATUS MhcAcmApiPaitGetDefaultTuningData(
     _in_     BOOLEAN            is_super_lnb_active,
-    _in_out_ USHORT            *entrypoint_count,
+    _in_     USHORT             entrypoint_count,
     _out_    SATELLITE_DELIVERY *default_entry_point)
 {
-    USHORT count  = 0;
-    STATUS status = ERROR;
+    PAIT_TRNSPONDER_PARSE_STATUS parse_status = PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER;
 
     EPGE_ENTRY_DBG(("MhcAcmApiPaitGetDefaultTuningData"));
 
     do
     {
-        if ((entrypoint_count == NULL) || (default_entry_point == NULL) ||
-            (*entrypoint_count == 0))
+        if ((default_entry_point == NULL) || (entrypoint_count == 0))
         {
             EPGE_ERROR_DBG(("MhcAcmApiPaitGetDefaultTuningData:"
                 " invalid parameters."));
             break;
         }
 
-        count = *entrypoint_count;
-        *entrypoint_count = 0;
-
         memset(default_entry_point, 0,
-            (ULONG)count * (ULONG)sizeof(SATELLITE_DELIVERY));
+            (ULONG)entrypoint_count * (ULONG)sizeof(SATELLITE_DELIVERY));
 
-        status = AppCatalog_GetPaitDefaultTuningData(
-            is_super_lnb_active, default_entry_point, &count);
-
-        if (status == OK)
-        {
-            *entrypoint_count = count;
-            EPGE_DBG(("MhcAcmApiPaitGetDefaultTuningData: count [%u].", count));
-        }
-        else
-        {
-            EPGE_ERROR_DBG(("MhcAcmApiPaitGetDefaultTuningData:"
-                " AppCatalog_GetPaitDefaultTuningData failed."));
-        }
+        parse_status = AppCatalog_GetPaitDefaultTuningData(
+            is_super_lnb_active, default_entry_point, entrypoint_count);
     } while (FALSE);
 
-    EPGE_EXIT_DBG(("MhcAcmApiPaitGetDefaultTuningData: status [%d].", status));
-    return status;
+    EPGE_EXIT_DBG(("MhcAcmApiPaitGetDefaultTuningData: parse_status [%d].",
+        parse_status));
+    return parse_status;
 }
 
-STATUS MhcAcmApiPaitGetDefaultEntryPointName(
+PAIT_TRNSPONDER_PARSE_STATUS MhcAcmApiPaitGetDefaultEntryPointName(
     _in_     BOOLEAN   is_super_lnb_active,
-    _in_out_ USHORT   *entrypoint_count,
+    _in_     USHORT    entrypoint_count,
     _out_    UBYTE    *entry_point_names)
 {
-    UBYTE             *ep_buffer = NULL;
-    USHORT             count     = 0;
-    USHORT             i         = 0;
-    STATUS             status    = ERROR;
+    UBYTE             *ep_buffer    = NULL;
+    USHORT             count        = 0;
+    USHORT             i            = 0;
+    STATUS             status       = ERROR;
+    PAIT_TRNSPONDER_PARSE_STATUS parse_status =
+        PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER;
 
     EPGE_ENTRY_DBG(("MhcAcmApiPaitGetDefaultEntryPointName"));
 
     do
     {
-        if ((entrypoint_count == NULL) || (entry_point_names == NULL) ||
-            (*entrypoint_count == 0))
+        if ((entry_point_names == NULL) || (entrypoint_count == 0))
         {
             EPGE_ERROR_DBG(("MhcAcmApiPaitGetDefaultEntryPointName:"
                 " invalid parameters."));
             break;
         }
 
-        count = *entrypoint_count;
-        *entrypoint_count = 0;
+        count = entrypoint_count;
 
         ep_buffer = (UBYTE *)APIMalloc(
             (ULONG)count * (ULONG)EPGE_NV_MAX_SATELLITE_NAME);
@@ -158,33 +143,44 @@ STATUS MhcAcmApiPaitGetDefaultEntryPointName(
 
         if (status == OK)
         {
-            *entrypoint_count = count;
-            for (i = 0; i < count; i++)
+            if (count != entrypoint_count)
             {
-                EPGE_DBG(("MhcAcmApiPaitGetDefaultEntryPointName Entry point [%u]: name [%s]",
-                    i, ep_buffer + ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME)));
+                EPGE_ERROR_DBG(("MhcAcmApiPaitGetDefaultEntryPointName:"
+                    " missing entry-point name data."));
+                parse_status = PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_NAME;
+            }
+            else
+            {
+                for (i = 0; i < count; i++)
+                {
+                    EPGE_DBG(("MhcAcmApiPaitGetDefaultEntryPointName"
+                        " Entry point [%u]: name [%s]",
+                        i, ep_buffer + ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME)));
 #ifdef SAFEC_LIB_SUPPORT
-                memcpy_s(
-                    entry_point_names +
-                        ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME),
-                    EPGE_NV_MAX_SATELLITE_NAME,
-                    ep_buffer +
-                        ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME),
-                    EPGE_NV_MAX_SATELLITE_NAME);
+                    memcpy_s(
+                        entry_point_names +
+                            ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME),
+                        EPGE_NV_MAX_SATELLITE_NAME,
+                        ep_buffer +
+                            ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME),
+                        EPGE_NV_MAX_SATELLITE_NAME);
 #else
-                memcpy(
-                    entry_point_names +
-                        ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME),
-                    ep_buffer +
-                        ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME),
-                    EPGE_NV_MAX_SATELLITE_NAME);
-#endif                    
+                    memcpy(
+                        entry_point_names +
+                            ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME),
+                        ep_buffer +
+                            ((ULONG)i * EPGE_NV_MAX_SATELLITE_NAME),
+                        EPGE_NV_MAX_SATELLITE_NAME);
+#endif
+                }
+                parse_status = PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
             }
         }
         else
         {
             EPGE_ERROR_DBG(("MhcAcmApiPaitGetDefaultEntryPointName:"
                 " AppCatalog_GetPaitTransponderNames failed."));
+            parse_status = PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_NAME;
         }
     } while (FALSE);
 
@@ -195,8 +191,8 @@ STATUS MhcAcmApiPaitGetDefaultEntryPointName(
     }
 
     EPGE_EXIT_DBG(("MhcAcmApiPaitGetDefaultEntryPointName:"
-        " status [%d].", status));
-    return status;
+        " parse_status [%d].", parse_status));
+    return parse_status;
 }
 
 STATUS MhcAcmApiPaitGetDefaultEntryPointIndex(

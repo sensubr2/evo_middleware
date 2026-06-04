@@ -131,7 +131,7 @@ TEST_F(StorageApiTest,
     /* Arrange */
     memset(&tp_info, 0, sizeof(tp_info));
     tp_info.pait_version = 0x01;
-    tp_info.app_version = 0;
+    tp_info.app_major_version = 0;
     tp_info.last_updated_time = 0;
 
     EXPECT_CALL(GetInstance<storage_apiNvramMock>(), NVRAM_PutPAITTransponderListVersionInfo(testing::_))
@@ -171,7 +171,7 @@ TEST_F(StorageApiTest,
     memset(&read_info, 0, sizeof(read_info));
     memset(&stored, 0, sizeof(stored));
     write_info.pait_version = 0x02;
-    write_info.app_version = 0;
+    write_info.app_major_version = 0;
     write_info.last_updated_time = 0;
 
     /* Capture the NVRAM struct on Put, replay it on Get */
@@ -208,7 +208,7 @@ TEST_F(StorageApiTest,
 *           version field from STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO into
 *           NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO and calls
 *           NVRAM_PutPAITTransponderListVersionInfo once, returning its status.
-* @param[in]    : Valid STORAGE_TRANSPONDER_LIST_VERSION_INFO with app_version = 0x03
+* @param[in]    : Valid STORAGE_TRANSPONDER_LIST_VERSION_INFO with app_major_version = 0x03
 * @return       : OK
 **/
 TEST_F(StorageApiTest,
@@ -220,7 +220,7 @@ TEST_F(StorageApiTest,
     /* Arrange */
     memset(&tp_info, 0, sizeof(tp_info));
     tp_info.pait_version = 0;
-    tp_info.app_version = 0x03;
+    tp_info.app_major_version = 0x03;
     tp_info.last_updated_time = 0;
 
     EXPECT_CALL(GetInstance<storage_apiNvramMock>(), NVRAM_PutPAITTransponderListVersionInfo(testing::_))
@@ -241,10 +241,10 @@ TEST_F(StorageApiTest,
 *           is correctly retrieved via STORAGE_API_GetPAITTransponderListVersionInfo.
 *           The mock captures the NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO passed to
 *           NVRAM_PutPAITTransponderListVersionInfo, then returns it via
-*           NVRAM_GetPAITTransponderListVersionInfo, validating the app_version field
+*           NVRAM_GetPAITTransponderListVersionInfo, validating the app_major_version field
 *           mapping in storage_api.c at both the Put and Get boundary.
-* @param[in]    : Valid STORAGE_TRANSPONDER_LIST_VERSION_INFO with app_version = 0x04
-* @return       : OK, read_info.app_version == write_info.app_version
+* @param[in]    : Valid STORAGE_TRANSPONDER_LIST_VERSION_INFO with app_major_version = 0x04
+* @return       : OK, read_info.app_major_version == write_info.app_major_version
 **/
 TEST_F(StorageApiTest,
     STORAGE_API_GetPAITTransponderListVersionInfo_ReadAppVersionTestPositive)
@@ -260,7 +260,7 @@ TEST_F(StorageApiTest,
     memset(&read_info, 0, sizeof(read_info));
     memset(&stored, 0, sizeof(stored));
     write_info.pait_version = 0;
-    write_info.app_version = 0x04;
+    write_info.app_major_version = 0x04;
     write_info.last_updated_time = 0;
 
     /* Capture the NVRAM struct on Put, replay it on Get */
@@ -287,5 +287,248 @@ TEST_F(StorageApiTest,
     /* Assert */
     EXPECT_EQ(ret_put, OK);
     EXPECT_EQ(ret_get, OK);
-    EXPECT_EQ(read_info.app_version, write_info.app_version);
+    EXPECT_EQ(read_info.app_major_version, write_info.app_major_version);
+}
+
+/**
+* @Test Case Number: 7
+* @brief: Test STORAGE_API_PutPAITTransponderListVersionInfo write of minor version
+* @details: Verify that STORAGE_API_PutPAITTransponderListVersionInfo maps the
+*           app_minor_version field from STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO
+*           into NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO and calls
+*           NVRAM_PutPAITTransponderListVersionInfo once, returning its status.
+* @param[in]    : Valid STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO with
+*                 app_minor_version = 0x05
+* @return       : OK
+**/
+TEST_F(StorageApiTest,
+    STORAGE_API_PutPAITTransponderListVersionInfo_WriteMinorVersionTestPositive)
+{
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO tp_info;
+    STATUS ret;
+
+    /* Arrange */
+    memset(&tp_info, 0, sizeof(tp_info));
+    tp_info.app_minor_version = 0x05;
+
+    EXPECT_CALL(GetInstance<storage_apiNvramMock>(),
+        NVRAM_PutPAITTransponderListVersionInfo(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+
+    /* Act */
+    ret = STORAGE_API_PutPAITTransponderListVersionInfo(&tp_info);
+
+    /* Assert */
+    EXPECT_EQ(ret, OK);
+}
+
+/**
+* @Test Case Number: 8
+* @brief: Test STORAGE_API_GetPAITTransponderListVersionInfo reads minor version
+* @details: Verify that app_minor_version written via
+*           STORAGE_API_PutPAITTransponderListVersionInfo is correctly retrieved
+*           via STORAGE_API_GetPAITTransponderListVersionInfo.
+*           The mock captures the NVRAM struct on Put and replays it on Get,
+*           validating the app_minor_version field mapping in storage_api.c.
+* @param[in]    : Valid STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO with
+*                 app_minor_version = 0x06
+* @return       : OK, read_info.app_minor_version == write_info.app_minor_version
+**/
+TEST_F(StorageApiTest,
+    STORAGE_API_GetPAITTransponderListVersionInfo_ReadMinorVersionTestPositive)
+{
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO write_info;
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO read_info;
+    NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO stored;
+    STATUS ret_put;
+    STATUS ret_get;
+
+    /* Arrange */
+    memset(&write_info, 0, sizeof(write_info));
+    memset(&read_info, 0, sizeof(read_info));
+    memset(&stored, 0, sizeof(stored));
+    write_info.app_minor_version = 0x06;
+
+    /* Capture the NVRAM struct on Put, replay it on Get */
+    EXPECT_CALL(GetInstance<storage_apiNvramMock>(),
+        NVRAM_PutPAITTransponderListVersionInfo(testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&stored](NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO *info)
+                -> STATUS {
+                stored = *info;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<storage_apiNvramMock>(),
+        NVRAM_GetPAITTransponderListVersionInfo(testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&stored](NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO *info)
+                -> STATUS {
+                *info = stored;
+                return OK;
+            }));
+
+    /* Act */
+    ret_put = STORAGE_API_PutPAITTransponderListVersionInfo(&write_info);
+    ret_get = STORAGE_API_GetPAITTransponderListVersionInfo(&read_info);
+
+    /* Assert */
+    EXPECT_EQ(ret_put, OK);
+    EXPECT_EQ(ret_get, OK);
+    EXPECT_EQ(read_info.app_minor_version, write_info.app_minor_version);
+}
+
+/**
+* @Test Case Number: 9
+* @brief: Test STORAGE_API_PutPAITTransponderListVersionInfo write of parse status
+* @details: Verify that STORAGE_API_PutPAITTransponderListVersionInfo maps the
+*           parse_status field from STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO
+*           into NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO and calls
+*           NVRAM_PutPAITTransponderListVersionInfo once, returning its status.
+* @param[in]    : Valid STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO with
+*                 parse_status = 0x02
+* @return       : OK
+**/
+TEST_F(StorageApiTest,
+    STORAGE_API_PutPAITTransponderListVersionInfo_WriteParseStatusTestPositive)
+{
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO tp_info;
+    STATUS ret;
+
+    /* Arrange */
+    memset(&tp_info, 0, sizeof(tp_info));
+    tp_info.parse_status = 0x02;
+
+    EXPECT_CALL(GetInstance<storage_apiNvramMock>(),
+        NVRAM_PutPAITTransponderListVersionInfo(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+
+    /* Act */
+    ret = STORAGE_API_PutPAITTransponderListVersionInfo(&tp_info);
+
+    /* Assert */
+    EXPECT_EQ(ret, OK);
+}
+
+/**
+* @Test Case Number: 10
+* @brief: Test STORAGE_API_GetPAITTransponderListVersionInfo reads parse status
+* @details: Verify that parse_status written via
+*           STORAGE_API_PutPAITTransponderListVersionInfo is correctly retrieved
+*           via STORAGE_API_GetPAITTransponderListVersionInfo.
+*           The mock captures the NVRAM struct on Put and replays it on Get,
+*           validating the parse_status field mapping in storage_api.c.
+* @param[in]    : Valid STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO with
+*                 parse_status = 0x03
+* @return       : OK, read_info.parse_status == write_info.parse_status
+**/
+TEST_F(StorageApiTest,
+    STORAGE_API_GetPAITTransponderListVersionInfo_ReadParseStatusTestPositive)
+{
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO write_info;
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO read_info;
+    NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO stored;
+    STATUS ret_put;
+    STATUS ret_get;
+
+    /* Arrange */
+    memset(&write_info, 0, sizeof(write_info));
+    memset(&read_info, 0, sizeof(read_info));
+    memset(&stored, 0, sizeof(stored));
+    write_info.parse_status = 0x03;
+
+    /* Capture the NVRAM struct on Put, replay it on Get */
+    EXPECT_CALL(GetInstance<storage_apiNvramMock>(),
+        NVRAM_PutPAITTransponderListVersionInfo(testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&stored](NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO *info)
+                -> STATUS {
+                stored = *info;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<storage_apiNvramMock>(),
+        NVRAM_GetPAITTransponderListVersionInfo(testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&stored](NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO *info)
+                -> STATUS {
+                *info = stored;
+                return OK;
+            }));
+
+    /* Act */
+    ret_put = STORAGE_API_PutPAITTransponderListVersionInfo(&write_info);
+    ret_get = STORAGE_API_GetPAITTransponderListVersionInfo(&read_info);
+
+    /* Assert */
+    EXPECT_EQ(ret_put, OK);
+    EXPECT_EQ(ret_get, OK);
+    EXPECT_EQ(read_info.parse_status, write_info.parse_status);
+}
+
+/**
+* @Test Case Number: 11
+* @brief: Test STORAGE_API_GetPAITTransponderListVersionInfo when NVRAM fails
+* @details: Verify that STORAGE_API_GetPAITTransponderListVersionInfo propagates
+*           the error status when NVRAM_GetPAITTransponderListVersionInfo returns
+*           ERROR. The output struct must not be modified on failure.
+* @param[in]    : Valid STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO pointer
+* @return       : ERROR
+**/
+TEST_F(StorageApiTest,
+    STORAGE_API_GetPAITTransponderListVersionInfo_NvramFailTestNegative)
+{
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO tp_info;
+    STATUS ret;
+
+    /* Arrange */
+    memset(&tp_info, 0, sizeof(tp_info));
+
+    EXPECT_CALL(GetInstance<storage_apiNvramMock>(),
+        NVRAM_GetPAITTransponderListVersionInfo(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(ERROR));
+
+    /* Act */
+    ret = STORAGE_API_GetPAITTransponderListVersionInfo(&tp_info);
+
+    /* Assert */
+    EXPECT_EQ(ret, ERROR);
+}
+
+/**
+* @Test Case Number: 12
+* @brief: Test STORAGE_API_PutPAITTransponderListVersionInfo when NVRAM fails
+* @details: Verify that STORAGE_API_PutPAITTransponderListVersionInfo propagates
+*           the error status when NVRAM_PutPAITTransponderListVersionInfo returns
+*           ERROR.
+* @param[in]    : Valid STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO pointer
+* @return       : ERROR
+**/
+TEST_F(StorageApiTest,
+    STORAGE_API_PutPAITTransponderListVersionInfo_NvramFailTestNegative)
+{
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO tp_info;
+    STATUS ret;
+
+    /* Arrange */
+    memset(&tp_info, 0, sizeof(tp_info));
+    tp_info.pait_version = 0x01;
+
+    EXPECT_CALL(GetInstance<storage_apiNvramMock>(),
+        NVRAM_PutPAITTransponderListVersionInfo(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(ERROR));
+
+    /* Act */
+    ret = STORAGE_API_PutPAITTransponderListVersionInfo(&tp_info);
+
+    /* Assert */
+    EXPECT_EQ(ret, ERROR);
 }

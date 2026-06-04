@@ -148,7 +148,8 @@ typedef struct _APPENG_MHC_MODULE_PAYLOAD
 typedef struct _APPENG_MHC_TPLIST_VERSION_PAYLOAD
 {
     UBYTE pait_version;
-    UBYTE app_version;
+    UBYTE app_major_version;
+    UBYTE app_minor_version;
 } APPENG_MHC_TPLIST_VERSION_PAYLOAD;
 
 /*----------------------- Function Declarations ----------------------*/

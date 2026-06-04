@@ -189,7 +189,6 @@
         ${MOCK_FILE_OFFSET}/AppEngine/
         ${MOCK_FILE_OFFSET}
         ${EMPTY_HEADERS_INC_OFFSET}/AppEngine/
-        ${EMPTY_HEADERS_INC_OFFSET}/safec/
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${EMPTY_HEADERS_INC_OFFSET})
 

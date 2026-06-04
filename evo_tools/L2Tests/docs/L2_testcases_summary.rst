@@ -25,14 +25,14 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - storage_util
-     - 37
-     - 37
+     - 42
+     - 42
      - 0
      - 100%
      - 🟢 PASS
    * - **Total**
-     - **74**
-     - **74**
+     - **79**
+     - **79**
      - **0**
      - **100%**
      - **🟢 ALL PASSING**
@@ -92,10 +92,10 @@ This section summarizes the L2 component-level test cases implemented for the st
      - Test Case Count
      - Test Cases File Summary
    * - storage_utilTest.cpp
-     - 37
-     - This L2 test suite validates the storage_util component integration with NVRAM subsystem using comprehensive positive and negative test cases. Tests cover: 9 STORAGE_API_GetHDSettings tests (NULL pointer, valid NVRAM data, backend errors, multiple calls, size validation), 2 NVRAM_NvRamInit tests (test infrastructure, comprehensive client configuration), 2 STORAGE_API_SetConfigParams tests (invalid config mask, valid software ID), 5 STORAGE_API_GetVersionInfo tests (NULL parameters, valid parameters, NVRAM read failure, successful read with proper initialization, multiple calls with consistent results), 6 NVRAM_PutNvHeaderInfo tests (NULL pointer, valid header, write failure, multiple versions, consecutive calls, request failure), 5 STORAGE_API_GetGeneralSettings tests (NULL pointer validation, valid NVRAM data retrieval, backend read error, multiple consecutive calls, NVRAM request failure), 6 STORAGE_API_PutGeneralSettings tests (NULL pointer validation, valid NVRAM data write, backend write error, multiple consecutive calls, Put-Get integration test, NVRAM request failure), and multi-mock infrastructure validation. All tests use EXPECT_CALL mock setup per test and EXPECT_EQ with specific expected values following L2 best practices.
+     - 42
+     - This L2 test suite validates the storage_util component integration with NVRAM subsystem using comprehensive positive and negative test cases. Tests cover: 9 STORAGE_API_GetHDSettings tests (NULL pointer, valid NVRAM data, backend errors, multiple calls, size validation), 2 NVRAM_NvRamInit tests (test infrastructure, comprehensive client configuration), 2 STORAGE_API_SetConfigParams tests (invalid config mask, valid software ID), 5 STORAGE_API_GetVersionInfo tests (NULL parameters, valid parameters, NVRAM read failure, successful read with proper initialization, multiple calls with consistent results), 6 NVRAM_PutNvHeaderInfo tests (NULL pointer, valid header, write failure, multiple versions, consecutive calls, request failure), 5 STORAGE_API_GetGeneralSettings tests (NULL pointer validation, valid NVRAM data retrieval, backend read error, multiple consecutive calls, NVRAM request failure), 6 STORAGE_API_PutGeneralSettings tests (NULL pointer validation, valid NVRAM data write, backend write error, multiple consecutive calls, Put-Get integration test, NVRAM request failure), 3 STORAGE_API_GetPAITTransponderListVersionInfo tests (NULL pointer, valid parameters, NVRAM read failure), 3 STORAGE_API_PutPAITTransponderListVersionInfo tests (NULL pointer, write versions, NVRAM write failure), and multi-mock infrastructure validation. All tests use EXPECT_CALL mock setup per test and EXPECT_EQ with specific expected values following L2 best practices.
 
-**Total storage_util Component Test Cases: 37**
+**Total storage_util Component Test Cases: 42**
 
 **Detailed Documentation:**
 

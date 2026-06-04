@@ -31,8 +31,8 @@
  *        non-NULL payload is received:
  *          1. Reads current TP list version from NVRAM via
  *             STORAGE_API_GetPAITTransponderListVersionInfo().
- *          2. Writes updated pait_version / app_version and
- *             current UTC time via
+ *          2. Writes updated pait_version / app_major_version / app_minor_version
+ *             and current UTC time via
  *             STORAGE_API_PutPAITTransponderListVersionInfo().
  *          3. Resets entry points and startup entry point index via
  *             STORAGE_API_ResetSettings().
@@ -47,9 +47,10 @@
  * Test constants
  * ------------------------------------------------------------------------- */
 
-static constexpr UBYTE TEST_PAIT_VERSION = 0x02U;
-static constexpr UBYTE TEST_APP_VERSION  = 0x05U;
-static constexpr ULONG TEST_UTC_TIME     = 1720000000UL;
+static constexpr UBYTE TEST_PAIT_VERSION     = 0x02U;
+static constexpr UBYTE TEST_APP_MAJOR_VERSION = 0x05U;
+static constexpr UBYTE TEST_APP_MINOR_VERSION = 0x03U;
+static constexpr ULONG TEST_UTC_TIME         = 1720000000UL;
 
 /* -------------------------------------------------------------------------
  * Aggregated mock fixture
@@ -161,7 +162,8 @@ TEST_F(AppEngineMhcClientTest,
     /* Arrange */
     memset(&payload, 0, sizeof(payload));
     payload.pait_version = TEST_PAIT_VERSION;
-    payload.app_version  = TEST_APP_VERSION;
+    payload.app_major_version  = TEST_APP_MAJOR_VERSION;
+    payload.app_minor_version = TEST_APP_MINOR_VERSION;
 
     EXPECT_CALL(
         GetInstance<AppEngine_mhcclientMock>(),
@@ -199,9 +201,9 @@ TEST_F(AppEngineMhcClientTest,
 * @Test Case Number: 3
 * @brief: TPLIST_VERSION_CHANGED — GetPAITTransponderListVersionInfo fails
 * @details: When STORAGE_API_GetPAITTransponderListVersionInfo() returns
-*           ERROR, the Put call must not be made and ResetSettings must not
-*           be called, because ResetSettings is only called when both Get and
-*           Put succeed. The handler returns ERROR.
+*           ERROR, the Put call must not be made. ResetSettings is called first
+*           (unconditionally), but Put is not called when Get fails. The handler
+*           returns ERROR.
 * @param[in]    : valid APPENG_MHC_TPLIST_VERSION_PAYLOAD
 * @return       : ERROR
 **/
@@ -214,14 +216,22 @@ TEST_F(AppEngineMhcClientTest,
     /* Arrange */
     memset(&payload, 0, sizeof(payload));
     payload.pait_version = TEST_PAIT_VERSION;
-    payload.app_version  = TEST_APP_VERSION;
+    payload.app_major_version  = TEST_APP_MAJOR_VERSION;
+    payload.app_minor_version = TEST_APP_MINOR_VERSION;
+
+    /* ResetSettings is called first */
+    EXPECT_CALL(
+        GetInstance<AppEngine_mhcclientMock>(),
+        STORAGE_API_ResetSettings(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
 
     EXPECT_CALL(
         GetInstance<AppEngine_mhcclientMock>(),
         STORAGE_API_GetPAITTransponderListVersionInfo(testing::_))
         .Times(1)
         .WillOnce(testing::Return(ERROR));
-    /* UTC, Put and ResetSettings must NOT be called when Get fails */
+    /* UTC and Put must NOT be called when Get fails */
     EXPECT_CALL(
         GetInstance<AppEngine_periodicRebootMock>(),
         ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
@@ -229,10 +239,6 @@ TEST_F(AppEngineMhcClientTest,
     EXPECT_CALL(
         GetInstance<AppEngine_mhcclientMock>(),
         STORAGE_API_PutPAITTransponderListVersionInfo(testing::_))
-        .Times(0);
-    EXPECT_CALL(
-        GetInstance<AppEngine_mhcclientMock>(),
-        STORAGE_API_ResetSettings(testing::_))
         .Times(0);
 
     /* Act */
@@ -263,7 +269,8 @@ TEST_F(AppEngineMhcClientTest,
     /* Arrange */
     memset(&payload, 0, sizeof(payload));
     payload.pait_version = TEST_PAIT_VERSION;
-    payload.app_version  = TEST_APP_VERSION;
+    payload.app_major_version  = TEST_APP_MAJOR_VERSION;
+    payload.app_minor_version = TEST_APP_MINOR_VERSION;
 
     EXPECT_CALL(
         GetInstance<AppEngine_mhcclientMock>(),

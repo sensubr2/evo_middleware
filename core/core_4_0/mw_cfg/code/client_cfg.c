@@ -115,6 +115,8 @@
 #include "client_cfg.h"
 
 #ifdef FEATURE_APPSTORE
+#include "appinfo.h"
+#include "appcatalog.h"
 #include "acmpaitdata.h"
 #endif /* FEATURE_APPSTORE */
 
@@ -7937,23 +7939,66 @@ UBYTE *CLIENT_DefaultEntryPointName(USHORT entry_point_index)
 #ifdef FEATURE_APPSTORE
     static UBYTE pait_ep_names[EPGE_NV_MAX_ENTRY_POINTS * EPGE_NV_MAX_SATELLITE_NAME];
     static USHORT ep_count = EPGE_NV_MAX_ENTRY_POINTS;
+    PAIT_TRNSPONDER_PARSE_STATUS pait_ep_status =
+        PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO tp_version_info = {0};
+    STATUS put_status;
 #endif /* FEATURE_APPSTORE */
 
 #ifdef FEATURE_APPSTORE
-    if (!f_pait_ep_names_read && (ERROR != f_acm_ep_read_status))
+	/*
+     * f_pait_ep_names_read used to avoid fetching data from MHC_ACM component every time
+     * CLIENT_DefaultEntryPointName called for different entry_point_index. 
+     * Read once cache it, use it subsequently
+     *
+     * (ERROR != f_acm_ep_read_status) condition is used to avoid calling 
+     * MhcAcmApiPaitGetDefaultEntryPointName(), if it has returned error in first attempt. 
+     *
+     * (ERROR != f_acm_tuning_read_status) to prevent calling MhcAcmApiPaitGetDefaultEntryPointName()
+     * in case MhcAcmApiPaitGetDefaultTuningData() was failed in CLIENT_getDefaultTuningData()
+     */
+    if (!f_pait_ep_names_read && (ERROR != f_acm_ep_read_status) &&
+        (ERROR != f_acm_tuning_read_status))
     {
         if (OK == STORAGE_IsSuperLNBModeActive(&is_super_lnb_active))
         {
             memset(pait_ep_names, 0, sizeof(pait_ep_names));
-            if ((f_acm_ep_read_status = MhcAcmApiPaitGetDefaultEntryPointName(is_super_lnb_active, 
-                    &ep_count,
-                    pait_ep_names)) == OK)
+            pait_ep_status = MhcAcmApiPaitGetDefaultEntryPointName(
+                is_super_lnb_active,
+                ep_count,
+                pait_ep_names);
+
+            f_acm_ep_read_status =
+                (pait_ep_status == PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS)
+                ? OK : ERROR;
+
+            if (f_acm_ep_read_status == OK)
             {
                 CLIENT_SetPaitEpNamesRead(TRUE);
             }
             else
             {
-                CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"CLIENT_DefaultEntryPointName","MhcAcmApiPaitGetDefaultEntryPointName No PAIT data"));
+                CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,
+                	"CLIENT_DefaultEntryPointName",
+                    "MhcAcmApiPaitGetDefaultEntryPointName No PAIT data"));
+            }
+
+            /* Store parse status in NVRAM regardless of success/failure */
+            if (OK == STORAGE_API_GetPAITTransponderListVersionInfo(
+                    &tp_version_info))
+            {
+                if (tp_version_info.parse_status != (UBYTE)pait_ep_status)
+                {
+                    tp_version_info.parse_status = (UBYTE)pait_ep_status;
+                    put_status = STORAGE_API_PutPAITTransponderListVersionInfo(
+                        &tp_version_info);
+                    if (OK != put_status)
+                    {
+                        CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,
+                        	"CLIENT_DefaultEntryPointName",
+                            "PutPAITTransponderListVersionInfo failed"));
+                    }
+                }
             }
         }
     }
@@ -13913,24 +13958,67 @@ STATUS CLIENT_getDefaultTuningData(USHORT entry_point_index,
 #ifdef FEATURE_APPSTORE
     static SATELLITE_DELIVERY pait_tuning_data[EPGE_NV_MAX_ENTRY_POINTS];
     static USHORT ep_count = EPGE_NV_MAX_ENTRY_POINTS;
+    PAIT_TRNSPONDER_PARSE_STATUS pait_parse_status =
+        PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
+    STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO tp_version_info = {0};
+    STATUS put_status;
 #endif /* FEATURE_APPSTORE */
 
 #ifdef FEATURE_APPSTORE
-    if (!f_pait_tuning_data_read && (ERROR != f_acm_tuning_read_status))
+    /*
+     * f_pait_tuning_data_read used to avoid fetching data from MHC_ACM component every time
+     * CLIENT_DefaultEntryPointName called for different entry_point_index. 
+     * Read once cache it, use it subsequently
+     *
+     * (ERROR != f_acm_tuning_read_status) condition is used to avoid calling 
+     * MhcAcmApiPaitGetDefaultEntryPointName(), if it has returned error in first attempt.
+	 *
+	 * (ERROR != f_acm_ep_read_status) to prevent calling MhcAcmApiPaitGetDefaultTuningData()
+     * in case MhcAcmApiPaitGetDefaultEntryPointName() was failed in CLIENT_DefaultEntryPointName()
+     */
+    if (!f_pait_tuning_data_read && (ERROR != f_acm_tuning_read_status) &&
+        (ERROR != f_acm_ep_read_status))
     {
         if (OK == STORAGE_IsSuperLNBModeActive(&is_super_lnb_active))
         {
             memset(pait_tuning_data, 0, sizeof(pait_tuning_data));
-            if ((f_acm_tuning_read_status = MhcAcmApiPaitGetDefaultTuningData(
-                    is_super_lnb_active,
-                    &ep_count,
-                    pait_tuning_data)) == OK)
+            pait_parse_status = MhcAcmApiPaitGetDefaultTuningData(
+                is_super_lnb_active,
+                ep_count,
+                pait_tuning_data);
+
+            f_acm_tuning_read_status =
+                (pait_parse_status == PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS)
+                ? OK : ERROR;
+
+            if (f_acm_tuning_read_status == OK)
             {
                 CLIENT_SetPaitTuningDataRead(TRUE);
             }
             else
             {
-                CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"CLIENT_getDefaultTuningData","MhcAcmApiPaitGetDefaultEntryPointName No PAIT data"));
+                CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,
+                          "CLIENT_getDefaultTuningData",
+                          "MhcAcmApiPaitGetDefaultTuningData No PAIT data"));
+            }
+
+            /* Store parse status in NVRAM regardless of success/failure */
+            if (OK == STORAGE_API_GetPAITTransponderListVersionInfo(
+                    &tp_version_info))
+            {
+                if (tp_version_info.parse_status != (UBYTE)pait_parse_status)
+                {
+                    tp_version_info.parse_status = (UBYTE)pait_parse_status;
+                    put_status = STORAGE_API_PutPAITTransponderListVersionInfo(
+                        &tp_version_info);
+
+                    if (OK != put_status)
+                    {
+                        CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,
+                                  "CLIENT_getDefaultTuningData",
+                                  "PutPAITTransponderListVersionInfo failed"));
+                    }
+                }
             }
         }
     }

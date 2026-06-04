@@ -70,6 +70,36 @@ extern "C" {
 #include "system_common.h"   // Basic system types (BOOLEAN, STATUS, etc.)
 #include "systemconfig.h"    // System configuration API declarations
 
+#ifdef FEATURE_APPSTORE
+/* PAIT transponder list version parsing status enum - local definition to avoid
+   header conflicts with acmpaitdata.h function signatures. This enum is needed
+   for PAIT_TRNSPONDER_PARSE_STATUS but we declare the functions ourselves with
+   void* parameters to avoid including storage_api.h. */
+typedef enum _PAIT_TRNSPONDER_PARSE_STATUS
+{
+    PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS,
+    PAIT_TRNSPONDER_PARSE_STATUS_EP_COUNT_MISMATCH,
+    PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_DATA,
+    PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_NAME,
+    PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER
+} PAIT_TRNSPONDER_PARSE_STATUS;
+
+/* PAIT transponder list version info struct - local definition to avoid
+   including storage_api.h (which conflicts with the void* STORAGE_API
+   declarations in this header). Must match storage_api.h exactly. */
+#ifndef STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO_DEFINED
+#define STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO_DEFINED
+typedef struct _STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO
+{
+    UBYTE pait_version;
+    UBYTE app_major_version;
+    UBYTE app_minor_version;
+    UBYTE parse_status;
+    ULONG last_updated_time;
+} STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO;
+#endif /* STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO_DEFINED */
+#endif /* FEATURE_APPSTORE */
+
 // Client configuration file name constant
 #ifndef CLIENT_CONFIG_FILE_NAME
 #define CLIENT_CONFIG_FILE_NAME "client.cfg"
@@ -115,6 +145,8 @@ STATUS STORAGE_IsSuperLNBModeActive(BOOLEAN *is_super_lnb_active);
 STATUS STORAGE_API_GetNetworkInfo(void* entry, USHORT network_info_index);
 STATUS STORAGE_API_GetNetworkConfig(void* network_config);
 STATUS STORAGE_API_GetLNBConfig(void* entry, USHORT lnb_index);
+STATUS STORAGE_API_GetPAITTransponderListVersionInfo(void *transponder_list_version_info);
+STATUS STORAGE_API_PutPAITTransponderListVersionInfo(void *transponder_list_version_info);
 
 // Memory management API declarations
 void* APIMalloc(size_t size);
@@ -133,14 +165,14 @@ void APIFree(void* ptr);
  * void*, which is ABI-safe on all supported platforms.
  */
 #ifdef FEATURE_APPSTORE
-STATUS MhcAcmApiPaitGetDefaultTuningData(
+PAIT_TRNSPONDER_PARSE_STATUS MhcAcmApiPaitGetDefaultTuningData(
     BOOLEAN is_super_lnb,
-    USHORT *entrypoint_count,
+    USHORT  entrypoint_count,
     void   *default_entry_point);
 
-STATUS MhcAcmApiPaitGetDefaultEntryPointName(
+PAIT_TRNSPONDER_PARSE_STATUS MhcAcmApiPaitGetDefaultEntryPointName(
     BOOLEAN is_super_lnb,
-    USHORT *entrypoint_count,
+    USHORT entrypoint_count,
     UBYTE  *entry_point_names);
 
 STATUS MhcAcmApiPaitGetDefaultEntryPointIndex(
@@ -226,6 +258,8 @@ public:
     MOCK_METHOD2(STORAGE_API_GetNetworkInfo, STATUS(void*, USHORT));
     MOCK_METHOD1(STORAGE_API_GetNetworkConfig, STATUS(void*));
     MOCK_METHOD2(STORAGE_API_GetLNBConfig, STATUS(void*, USHORT));
+    MOCK_METHOD1(STORAGE_API_GetPAITTransponderListVersionInfo, STATUS(void*));
+    MOCK_METHOD1(STORAGE_API_PutPAITTransponderListVersionInfo, STATUS(void*));
     
     // Memory management mocks
     MOCK_METHOD1(APIMalloc, void*(size_t));
@@ -235,9 +269,9 @@ public:
     /* MhcAcmApiPait data stubs — use void* for buffer/array params to
      * decouple this header from storage_api.h / NVRAM_ENTRY_POINT types. */
     MOCK_METHOD3(MhcAcmApiPaitGetDefaultTuningData,
-                 STATUS(BOOLEAN, USHORT*, void*));
+                 PAIT_TRNSPONDER_PARSE_STATUS(BOOLEAN, USHORT, void*));
     MOCK_METHOD3(MhcAcmApiPaitGetDefaultEntryPointName,
-                 STATUS(BOOLEAN, USHORT*, UBYTE*));
+                 PAIT_TRNSPONDER_PARSE_STATUS(BOOLEAN, USHORT, UBYTE*));
     MOCK_METHOD1(MhcAcmApiPaitGetDefaultEntryPointIndex,
                  STATUS(USHORT*));
 #endif /* FEATURE_APPSTORE */

@@ -2752,7 +2752,9 @@ typedef struct _STORAGE_NVRAM_HDMI_CEC_SETTINGS
 typedef struct _STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO
 {
     UBYTE pait_version;
-    UBYTE app_version;
+    UBYTE app_major_version;
+    UBYTE app_minor_version;
+    UBYTE parse_status;
     ULONG last_updated_time;
 } STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO;
 

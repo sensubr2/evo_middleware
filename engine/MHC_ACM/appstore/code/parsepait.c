@@ -106,8 +106,8 @@ typedef enum _TUNING_DATA_PROP_TYPE{
     TUNING_DATA_PROP_TYPE_ORBITALPOSITION,
     TUNING_DATA_PROP_TYPE_WESTEASTFLAG,
     TUNING_DATA_PROP_TYPE_POLARISATION,
-	TUNING_DATA_PROP_TYPE_MAX_COUNT, /* Number of mandatory tuning fields per transponder GP element */
-	TUNING_DATA_PROP_TYPE_UNKNOWN = TUNING_DATA_PROP_TYPE_MAX_COUNT
+    TUNING_DATA_PROP_TYPE_TRANSPONDERNAME, /* NM transponder name property */
+    TUNING_DATA_PROP_TYPE_UNKNOWN
 } TUNING_DATA_PROP_TYPE;
 
 #define PAIT_XML_NODE_ATTR_VER      "ver"
@@ -122,19 +122,20 @@ typedef struct _PROP_LOOKUP {
 } PROP_LOOKUP;
 
 static const PROP_LOOKUP prop_table[] = {
-    { PAIT_XML_PROP_FREQUENCY,       TUNING_DATA_PROP_TYPE_FREQUENCY },
-    { PAIT_XML_PROP_SYMBOLRATE,      TUNING_DATA_PROP_TYPE_SYMBOLRATE },
-    { PAIT_XML_PROP_MODULATION,      TUNING_DATA_PROP_TYPE_MODULATION },
-    { PAIT_XML_PROP_FECINNER,        TUNING_DATA_PROP_TYPE_FECINNER },
-    { PAIT_XML_PROP_ORBITALPOSITION, TUNING_DATA_PROP_TYPE_ORBITALPOSITION },
-    { PAIT_XML_PROP_WESTEASTFLAG,    TUNING_DATA_PROP_TYPE_WESTEASTFLAG },
-    { PAIT_XML_PROP_POLARISATION,    TUNING_DATA_PROP_TYPE_POLARISATION },
+    { PAIT_XML_PROP_FREQUENCY,        TUNING_DATA_PROP_TYPE_FREQUENCY },
+    { PAIT_XML_PROP_SYMBOLRATE,       TUNING_DATA_PROP_TYPE_SYMBOLRATE },
+    { PAIT_XML_PROP_MODULATION,       TUNING_DATA_PROP_TYPE_MODULATION },
+    { PAIT_XML_PROP_FECINNER,         TUNING_DATA_PROP_TYPE_FECINNER },
+    { PAIT_XML_PROP_ORBITALPOSITION,  TUNING_DATA_PROP_TYPE_ORBITALPOSITION },
+    { PAIT_XML_PROP_WESTEASTFLAG,     TUNING_DATA_PROP_TYPE_WESTEASTFLAG },
+    { PAIT_XML_PROP_POLARISATION,     TUNING_DATA_PROP_TYPE_POLARISATION },
+    { PAIT_XML_PROP_TRANSPONDERNAME,  TUNING_DATA_PROP_TYPE_TRANSPONDERNAME },
 };
 
 static PaitVersionCheckStatus paitVerChecked = CHECKSTATUS_INVALID;
 static int f_numberOfAppsInPAIT = 0;
 static UBYTE f_ActiveEpgAppID = INVALID_EPGAPP_VALUE;
-static TUNING_DATA_PROP_TYPE GetProTypeRemaining(const UBYTE *nm, UBYTE remaining_mask);
+static TUNING_DATA_PROP_TYPE f_max_tuning_data_prop = TUNING_DATA_PROP_TYPE_POLARISATION + 1;
 
 /* Function prototypes */
 
@@ -156,6 +157,7 @@ STATUS ProcessApplicationFileList(IXML_Node* node, AppFileList* appFileList);
 void PAIT_updatePaitVersionCheckStatus(PaitVersionCheckStatus status);
 BOOLEAN PAIT_checkVersion(UBYTE* paitData);
 void PAIT_storePAITXml(UBYTE* fileData, ULONG fileLength);
+static TUNING_DATA_PROP_TYPE GetProTypeRemaining(const UBYTE *nm, UBYTE remaining_mask);
 
 
 /* Helper functions */
@@ -258,24 +260,72 @@ static void convertVersionToDecimal(char *input, UBYTE *version)
 	EPGE_DBG(("convert: version %d",*version));
 }
 
+#define PAIT_VERSION_COMPONENT_MAX_LEN 64
+
+static void convertVersionInfoToDecimal(char *input, UBYTE *major_version,
+                                        UBYTE *minor_version)
+{
+	UBYTE tempBuffer[PAIT_VERSION_COMPONENT_MAX_LEN];
+	USHORT i = 0, j = 0;
+
+	/* Parse major version */
+	while ((input[j] != '.') && (input[j] != '\0') &&
+	       (i < (PAIT_VERSION_COMPONENT_MAX_LEN - 1)))
+	{
+		tempBuffer[i] = input[j];
+		i++; j++;
+	}
+	tempBuffer[i] = '\0';
+	*major_version = (UBYTE)AppStore_PARSEPAIT_atoi((char*)tempBuffer);
+
+	/* Skip the dot separator */
+	if (input[j] == '.')
+	{
+		j++;
+	}
+	else
+	{
+		/* No minor version component present */
+		*minor_version = 0;
+		return;
+	}
+
+	/* Parse minor version */
+	i = 0;
+	while ((input[j] != '.') && (input[j] != '\0') &&
+	       (i < (PAIT_VERSION_COMPONENT_MAX_LEN - 1)))
+	{
+		tempBuffer[i] = input[j];
+		i++; j++;
+	}
+	tempBuffer[i] = '\0';
+	*minor_version = (UBYTE)AppStore_PARSEPAIT_atoi((char*)tempBuffer);
+}
 
 static TUNING_DATA_PROP_TYPE
 GetProTypeRemaining(const UBYTE *nm, UBYTE remaining_mask)
 {
-	UBYTE i = 0;
-	UBYTE bit = 0;
+    UBYTE i = 0;
+    UBYTE bit = 0;
 
-    for (i = 0; i < (sizeof(prop_table)/sizeof(prop_table[0])); ++i) 
-	{
-        bit = BIT(i);
-        if ((remaining_mask & bit) == 0)
+    for (i = 0; i < (sizeof(prop_table)/sizeof(prop_table[0])); ++i)
+    {
+        if (prop_table[i].type !=
+            TUNING_DATA_PROP_TYPE_TRANSPONDERNAME)
         {
-            continue; /* skip properties already found */
+            bit = BIT(i);
+            if ((remaining_mask & bit) == 0)
+            {
+                continue; /* skip properties already found */
+            }
         }
 
-        if (strcmp((const char *)nm, (const char *)prop_table[i].name) == 0)
+        if (strcmp((const char *)nm,
+                   (const char *)prop_table[i].name) == 0)
         {
-			EPGE_DBG(("GetProTypeRemaining: found match for property NM=%s, type=%d", nm, prop_table[i].type));
+            EPGE_DBG(("GetProTypeRemaining: found match for"
+                " property NM=%s, type=%d",
+                nm, prop_table[i].type));
             return prop_table[i].type;
         }
     }
@@ -297,7 +347,8 @@ STATUS ProcessApplicationList(IXML_Node* node, AppInfoList** appList)
 	STATUS tp_list_status = ERROR;
 	UBYTE app_type_from_xml = 0;
 	UBYTE app_id_from_xml = 0;
-	UBYTE xml_app_version = 0;
+	UBYTE xml_app_major_version = 0;
+	UBYTE xml_app_minor_version = 0;
 	STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO stored_version_info = {0};
 	STATUS storage_status = ERROR;
 	UBYTE tplist_pait_version = 0;
@@ -382,71 +433,106 @@ STATUS ProcessApplicationList(IXML_Node* node, AppInfoList** appList)
 		if ((tp_list_status == OK) && (!tp_list_app_found))
 		{
 			nnMap = iengine_ixmlNode_getAttributes(sibling);
-			str = (UBYTE*)iengine_ixmlNode_getNodeValue(
-				iengine_ixmlNamedNodeMap_getNamedItem(nnMap, PAIT_XML_NODE_ATTR_TYPE));
-			app_type_from_xml = (UBYTE)AppStore_PARSEPAIT_atoi((char *)str);
-			str = (UBYTE*)iengine_ixmlNode_getNodeValue(
-				iengine_ixmlNamedNodeMap_getNamedItem(nnMap, PAIT_XML_NODE_ATTR_APP_ID));
-			app_id_from_xml = (UBYTE)AppStore_PARSEPAIT_atoi((char *)str);
-
-			if ((app_type_from_xml == tp_list_app_info.app_type) &&
-				(app_id_from_xml == tp_list_app_info.app_id))
+			if (nnMap != NULL)
 			{
-				/* TP list app identified: skip appDesc, check version */
-				tp_list_app_found = TRUE;
-				xml_app_version = 0;
 				str = (UBYTE*)iengine_ixmlNode_getNodeValue(
-					iengine_ixmlNamedNodeMap_getNamedItem(nnMap, PAIT_XML_NODE_ATTR_VERSION));
-				if (str != NULL)
-				{
-					convertVersionToDecimal((char *)str, &xml_app_version);
-				}
-				iengine_ixmlNamedNodeMap_free(nnMap);
-				nnMap = NULL;
+					iengine_ixmlNamedNodeMap_getNamedItem(
+						nnMap, PAIT_XML_NODE_ATTR_TYPE));
+				app_type_from_xml =
+					(UBYTE)AppStore_PARSEPAIT_atoi((char *)str);
+				str = (UBYTE*)iengine_ixmlNode_getNodeValue(
+					iengine_ixmlNamedNodeMap_getNamedItem(
+						nnMap, PAIT_XML_NODE_ATTR_APP_ID));
+				app_id_from_xml =
+					(UBYTE)AppStore_PARSEPAIT_atoi((char *)str);
 
-				storage_status = STORAGE_API_GetPAITTransponderListVersionInfo(
-					&stored_version_info);
-				if (storage_status == OK)
+				if ((app_type_from_xml ==
+					 tp_list_app_info.app_type) &&
+					(app_id_from_xml ==
+					 tp_list_app_info.app_id))
 				{
-					/* Both PAIT version and app version must change together
-					 * to trigger a TP list version-changed notification. */
-					if ((tplist_pait_version != stored_version_info.pait_version)
-						&& (xml_app_version != stored_version_info.app_version))
+					/* TP list app identified: skip appDesc,
+					 * check version */
+					tp_list_app_found = TRUE;
+					xml_app_major_version = 0;
+					xml_app_minor_version = 0;
+					str = (UBYTE*)iengine_ixmlNode_getNodeValue(
+						iengine_ixmlNamedNodeMap_getNamedItem(
+							nnMap,
+							PAIT_XML_NODE_ATTR_VERSION));
+					if (str != NULL)
 					{
-						EPGE_DBG(("ProcessApplicationList TP list app"
-							" version update: pait xml[%d] stored[%d]"
-							" app xml[%d] stored[%d]",
-							tplist_pait_version,
-							stored_version_info.pait_version,
-							xml_app_version,
-							stored_version_info.app_version));
+						convertVersionInfoToDecimal(
+							(char *)str,
+							&xml_app_major_version,
+							&xml_app_minor_version);
+					}
+					iengine_ixmlNamedNodeMap_free(nnMap);
+					nnMap = NULL;
 
-						version_payload.pait_version = tplist_pait_version;
-						version_payload.app_version = xml_app_version;
-						APISendSelfEvent(AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED,
-							(void *)&version_payload,
-							sizeof(APPENG_MHC_TPLIST_VERSION_PAYLOAD));
+					storage_status =
+						STORAGE_API_GetPAITTransponderListVersionInfo(
+							&stored_version_info);
+					if (storage_status == OK)
+					{
+						/* Both PAIT version and app version must
+						 * change together to trigger a TP list
+						 * version-changed notification. */
+						if ((tplist_pait_version !=
+							 stored_version_info.pait_version)
+							&& ((xml_app_major_version !=
+								 stored_version_info.app_major_version)
+								|| (xml_app_minor_version !=
+									stored_version_info.app_minor_version)))
+						{
+							EPGE_DBG(("ProcessApplicationList TP list"
+								" app version update:"
+								" pait xml[%d] stored[%d]"
+								" app main xml[%d] stored[%d]"
+								" app minor xml[%d] stored[%d]",
+								tplist_pait_version,
+								stored_version_info.pait_version,
+								xml_app_major_version,
+								stored_version_info.app_major_version,
+								xml_app_minor_version,
+								stored_version_info.app_minor_version));
+
+							version_payload.pait_version =
+								tplist_pait_version;
+							version_payload.app_major_version =
+								xml_app_major_version;
+							version_payload.app_minor_version =
+								xml_app_minor_version;
+							APISendSelfEvent(
+								AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED,
+								(void *)&version_payload,
+								sizeof(APPENG_MHC_TPLIST_VERSION_PAYLOAD));
+						}
+						else
+						{
+							EPGE_DBG(("ProcessApplicationList TP list"
+								" app versions unchanged:"
+								" pait[%d] app main[%d] minor[%d]",
+								tplist_pait_version,
+								xml_app_major_version,
+								xml_app_minor_version));
+						}
 					}
 					else
 					{
-						EPGE_DBG(("ProcessApplicationList TP list app"
-							" versions unchanged: pait[%d] app[%d]",
-							tplist_pait_version, xml_app_version));
+						EPGE_DBG(("ProcessApplicationList"
+							" STORAGE_API_GetPAITTransponder"
+							"ListVersionInfo failed"));
 					}
-				}
-				else
-				{
-					EPGE_DBG(("ProcessApplicationList"
-						" STORAGE_API_GetPAITTransponderListVersionInfo"
-						" failed"));
-				}
 
-				sibling = iengine_ixmlNode_getNextSibling(sibling);
-				i--;
-				continue;
+					sibling =
+						iengine_ixmlNode_getNextSibling(sibling);
+					i--;
+					continue;
+				}
+				iengine_ixmlNamedNodeMap_free(nnMap);
+				nnMap = NULL;
 			}
-			iengine_ixmlNamedNodeMap_free(nnMap);
-			nnMap = NULL;
 		}
 
 		appDesc = APIMalloc(sizeof(ApplicationDescriptor));
@@ -2033,6 +2119,9 @@ STATUS ExtractTransponderNames(
     USHORT             count      = 0;
     UBYTE             *entry_ptr  = NULL;
     STATUS             status     = OK;
+    TUNING_DATA_PROP_TYPE prop_type  = TUNING_DATA_PROP_TYPE_UNKNOWN;
+    UBYTE              remaining  = 0;
+    BOOLEAN            name_found = FALSE;
 
     EPGE_ENTRY_DBG(("ExtractTransponderNames"));
 
@@ -2077,61 +2166,121 @@ STATUS ExtractTransponderNames(
                 }
                 nm_str = NULL;
 
-                /* Scan <property> children for NM="transpondername" */
+                /* Scan <property> children for all required
+                 * transponder properties (FREQUENCY through
+                 * TRANSPONDERNAME). */
+                remaining  =
+                    (1u << f_max_tuning_data_prop) - 1;
+                name_found = FALSE;
                 prop_list = iengine_ixmlNode_getChildNodes(gp_node);
                 if (prop_list != NULL)
                 {
-                    if ((prop_list->nodeItem != NULL)) /* nodelist is not empty */
+                    if ((prop_list->nodeItem != NULL))
                     {
-                        prop_total = iengine_ixmlNodeList_length(prop_list);
+                        prop_total =
+                            iengine_ixmlNodeList_length(prop_list);
                         prop_idx = 0;
-                        while ((prop_total > 0) && (count < capacity))
+                        while ((prop_total > 0) &&
+                               (remaining != 0 || !name_found) &&
+                               (status == OK))
                         {
-                            prop_node = iengine_ixmlNodeList_item(prop_list, prop_idx);
+                            prop_node = iengine_ixmlNodeList_item(
+                                prop_list, prop_idx);
                             prop_idx++;
                             prop_total--;
 
-                            prop_map = iengine_ixmlNode_getAttributes(prop_node);
+                            if (prop_node == NULL)
+                            {
+                                continue;
+                            }
+
+                            prop_map =
+                                iengine_ixmlNode_getAttributes(
+                                    prop_node);
                             if (prop_map != NULL)
                             {
-                                nm_str = (const char *)iengine_ixmlNode_getNodeValue(
-                                    iengine_ixmlNamedNodeMap_getNamedItem(
-                                        prop_map, "NM"));
-                                if ((nm_str != NULL) &&
-                                    (strcmp(nm_str, PAIT_XML_PROP_TRANSPONDERNAME) == 0))
-                                {
-                                    vl_str = (const char *)iengine_ixmlNode_getNodeValue(
+                                nm_str =
+                                    (const char *)
+                                    iengine_ixmlNode_getNodeValue(
                                         iengine_ixmlNamedNodeMap_getNamedItem(
-                                            prop_map, "VL"));
-                                    if (vl_str != NULL)
+                                            prop_map, "NM"));
+                                if (nm_str != NULL)
+                                {
+                                    prop_type =
+                                        GetProTypeRemaining(
+                                            (const UBYTE *)nm_str,
+                                            remaining);
+                                    /* TRANSPONDERNAME is outside the
+                                     * remaining bitmask range; identify
+                                     * it explicitly. */
+
+                                    if (prop_type !=
+                                        TUNING_DATA_PROP_TYPE_UNKNOWN)
                                     {
-                                        entry_ptr = entry_point_names + 
-                                            ((ULONG)count * (ULONG)entry_point_size);
-                                        memset(entry_ptr, 0, entry_point_size);
-                                        strncpy(
-                                            (char *)entry_ptr,
-                                            vl_str,
-                                            entry_point_size);
-                                        EPGE_DBG(("ExtractTransponderNames: extracted transponder name [%s].\n",
-                                            entry_ptr));
-                                        count++;
-                                    }
-                                    else
-                                    {
-                                        EPGE_ERROR_DBG(("ExtractTransponderNames:"
-                                            " VL absent for "
-                                            PAIT_XML_PROP_TRANSPONDERNAME " [ERROR]."));
-                                        status = ERROR;
+                                        vl_str =
+                                            (const char *)
+                                            iengine_ixmlNode_getNodeValue(
+                                                iengine_ixmlNamedNodeMap_getNamedItem(
+                                                    prop_map, "VL"));
+                                        if (vl_str == NULL)
+                                        {
+                                            EPGE_ERROR_DBG((
+                                                "ExtractTransponderNames:"
+                                                " NULL VL for"
+                                                " NM=%s [ERROR].",
+                                                nm_str));
+                                            status = ERROR;
+                                        }
+                                        else if (prop_type ==
+                                            TUNING_DATA_PROP_TYPE_TRANSPONDERNAME)
+                                        {
+                                            entry_ptr =
+                                                entry_point_names +
+                                                ((ULONG)count *
+                                                 (ULONG)entry_point_size);
+                                            memset(entry_ptr, 0,
+                                                entry_point_size);
+                                            strncpy(
+                                                (char *)entry_ptr,
+                                                vl_str,
+                                                (size_t)entry_point_size);
+                                            EPGE_DBG((
+                                                "ExtractTransponderNames:"
+                                                " extracted transponder"
+                                                " name [%s].",
+                                                entry_ptr));
+                                            name_found = TRUE;
+                                        }
+                                        else
+                                        {
+                                            remaining &= ~BIT(prop_type);
+                                        }
                                     }
                                 }
                                 iengine_ixmlNamedNodeMap_free(prop_map);
                                 prop_map = NULL;
-                                nm_str = NULL;
+                                nm_str   = NULL;
+                                vl_str   = NULL;
                             }
                         }
                     }
                     iengine_ixmlNodeList_free(prop_list);
                     prop_list = NULL;
+                }
+                if (status == OK)
+                {
+                    if ((remaining == 0) && name_found)
+                    {
+                        count++;
+                    }
+                    else
+                    {
+                        EPGE_ERROR_DBG((
+                            "ExtractTransponderNames:"
+                            " transponder missing required"
+                            " properties [ERROR]."));
+                        status = ERROR;
+                    }
                 }
             }
         }
@@ -2172,45 +2321,51 @@ STATUS ExtractTransponderNames(
  *                  default_entry_point [out] - Caller-allocated array of
  *                                              SATELLITE_DELIVERY structs.
  *                  capacity            [in]  - Maximum number of entries to fill.
- *                  out_count           [out] - Receives the number of entries
- *                                             populated in default_entry_point[].
  *
- *  Returns       : OK    - all transponders parsed with all mandatory fields.
- *                  ERROR - invalid parameters, NULL prop_node encountered, or
- *                          any transponder is missing a mandatory tuning field.
+ *  Returns       : PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS          - all
+ *                      transponders parsed with all mandatory fields and
+ *                      count matches capacity.
+ *                  PAIT_TRNSPONDER_PARSE_STATUS_EP_COUNT_MISMATCH - parsed
+ *                      successfully but count does not match capacity.
+ *                  PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_DATA  - NULL VL
+ *                      attribute or missing mandatory tuning fields detected.
+ *                  PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER       - invalid
+ *                      parameters or NULL prop_node encountered.
  *
  ******************************************************************************/
-STATUS ExtractTransponderTuningData(
+PAIT_TRNSPONDER_PARSE_STATUS ExtractTransponderTuningData(
     IXML_Node          *transponders_node,
     SATELLITE_DELIVERY *default_entry_point,
-    USHORT              capacity,
-    USHORT             *out_count)
+    USHORT              capacity)
 {
-    IXML_NodeList     		*gp_list    = NULL;
-    IXML_NodeList     		*prop_list  = NULL;
-    IXML_Node         		*gp_node    = NULL;
-    IXML_Node         		*prop_node  = NULL;
-    IXML_NamedNodeMap 		*gp_map     = NULL;
-    IXML_NamedNodeMap 		*prop_map   = NULL;
-    ULONG              		gp_total   = 0;
-    ULONG              		gp_idx     = 0;
-    ULONG              		prop_total = 0;
-    ULONG              		prop_idx   = 0;
-	TUNING_DATA_PROP_TYPE 	prop_type  = TUNING_DATA_PROP_TYPE_UNKNOWN;
-    const UBYTE        		*nm_str     = NULL;
-    const UBYTE        		*vl_str     = NULL;
-    USHORT             		count      = 0;
-    UBYTE             		fields_found = 0;
-    STATUS             		status     = OK;
-	UBYTE              		remaining = (1u << TUNING_DATA_PROP_TYPE_MAX_COUNT) - 1;
+    IXML_NodeList             *gp_list      = NULL;
+    IXML_NodeList             *prop_list    = NULL;
+    IXML_Node                 *gp_node      = NULL;
+    IXML_Node                 *prop_node    = NULL;
+    IXML_NamedNodeMap         *gp_map       = NULL;
+    IXML_NamedNodeMap         *prop_map     = NULL;
+    ULONG                      gp_total     = 0;
+    ULONG                      gp_idx       = 0;
+    ULONG                      prop_total   = 0;
+    ULONG                      prop_idx     = 0;
+    TUNING_DATA_PROP_TYPE      prop_type    = TUNING_DATA_PROP_TYPE_UNKNOWN;
+    const UBYTE               *nm_str       = NULL;
+    const UBYTE               *vl_str       = NULL;
+    USHORT                     count        = 0;
+    UBYTE                      fields_found = 0;
+    BOOLEAN                    name_found   = FALSE;
+    PAIT_TRNSPONDER_PARSE_STATUS parse_status =
+        PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
+    UBYTE                      remaining    =
+        (1u << f_max_tuning_data_prop) - 1;
 
     EPGE_ENTRY_DBG(("ExtractTransponderTuningData"));
 
     if ((transponders_node == NULL) || (default_entry_point == NULL) ||
-        (capacity == 0) || (out_count == NULL))
+        (capacity == 0))
     {
         EPGE_EXIT_DBG(("ExtractTransponderTuningData: invalid params [ERROR]."));
-        return ERROR;
+        return PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER;
     }
 
     gp_list = iengine_ixmlNode_getChildNodes(transponders_node);
@@ -2220,7 +2375,8 @@ STATUS ExtractTransponderTuningData(
         {
             gp_total = iengine_ixmlNodeList_length(gp_list);
             gp_idx = 0;
-            while ((gp_total > 0) && (count < capacity) && (status == OK))
+            while ((gp_total > 0) && (count < capacity) &&
+                   (parse_status == PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS))
             {
                 gp_node = iengine_ixmlNodeList_item(gp_list, gp_idx);
                 gp_idx++;
@@ -2247,23 +2403,28 @@ STATUS ExtractTransponderTuningData(
                 }
                 nm_str = NULL;
 
-                memset(&default_entry_point[count], 0, sizeof(SATELLITE_DELIVERY));
+                memset(&default_entry_point[count], 0,
+                    sizeof(SATELLITE_DELIVERY));
                 fields_found = 0;
-                remaining = (1u << TUNING_DATA_PROP_TYPE_MAX_COUNT) - 1;  /* Reset for each transponder */
+                name_found   = FALSE;
+                remaining = (1u << f_max_tuning_data_prop) - 1;
 
                 /* Scan <property> children for tuning parameter attributes.
                  * VL is read only for recognised NM values to avoid redundant
-                 * attribute lookups on irrelevant properties (e.g. transponderIndex). */
+                 * attribute lookups on irrelevant properties
+                 * (e.g. transponderIndex). */
                 prop_list = iengine_ixmlNode_getChildNodes(gp_node);
                 if (prop_list != NULL)
                 {
-                    if ((prop_list->nodeItem != NULL)) /* nodelist is not empty */
+                    if ((prop_list->nodeItem != NULL))
                     {
                         prop_total = iengine_ixmlNodeList_length(prop_list);
                         prop_idx = 0;
-                        while (prop_total > 0 && remaining != 0) 
+                        while (prop_total > 0 &&
+                               (remaining != 0 || !name_found))
                         {
-                            prop_node = iengine_ixmlNodeList_item(prop_list, prop_idx);
+                            prop_node = iengine_ixmlNodeList_item(
+                                prop_list, prop_idx);
                             prop_idx++;
                             prop_total--;
 
@@ -2271,76 +2432,108 @@ STATUS ExtractTransponderTuningData(
                             {
                                 EPGE_ERROR_DBG(("ExtractTransponderTuningData:"
                                     " NULL prop_node [ERROR]."));
-                                status = ERROR;
+                                parse_status =
+                                    PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER;
                                 break;
                             }
 
-                            prop_map = iengine_ixmlNode_getAttributes(prop_node);
+                            prop_map =
+                                iengine_ixmlNode_getAttributes(prop_node);
                             if (prop_map != NULL)
                             {
-                                nm_str = (const char *)iengine_ixmlNode_getNodeValue(
-                                    iengine_ixmlNamedNodeMap_getNamedItem(
-                                        prop_map, "NM"));
+                                nm_str =
+                                    (const char *)iengine_ixmlNode_getNodeValue(
+                                        iengine_ixmlNamedNodeMap_getNamedItem(
+                                            prop_map, "NM"));
                                 if (nm_str != NULL)
                                 {
-									vl_str = (const char *)iengine_ixmlNode_getNodeValue(
+                                    vl_str =
+                                        (const char *)iengine_ixmlNode_getNodeValue(
                                             iengine_ixmlNamedNodeMap_getNamedItem(
                                                 prop_map, "VL"));
-									if (vl_str == NULL)
-									{
-										EPGE_ERROR_DBG(("ExtractTransponderTuningData: NULL VL for NM=%s [ERROR].", nm_str));
-                                        status = ERROR;
-                                        break;
-									}
-									/* Read VL only for recognised field names */
-									prop_type = GetProTypeRemaining(nm_str, remaining);
-
-									switch (prop_type)
-									{
-										case TUNING_DATA_PROP_TYPE_FREQUENCY:
-											default_entry_point[count].frequency = pait_strtoul(vl_str);
-											fields_found++;
-											break;
-
-										case TUNING_DATA_PROP_TYPE_SYMBOLRATE:
-											default_entry_point[count].symbol_rate = pait_strtoul(vl_str);
-                                        	fields_found++;
-											break;
-
-										case TUNING_DATA_PROP_TYPE_MODULATION:
-											default_entry_point[count].modulation = (UBYTE)pait_strtoul(vl_str);
-                                        	fields_found++;
-											break;
-
-										case TUNING_DATA_PROP_TYPE_FECINNER:
-											default_entry_point[count].FEC_inner = (UBYTE)AppStore_PARSEPAIT_atoi((char *)vl_str);
-											fields_found++;
-											break;
-
-										case TUNING_DATA_PROP_TYPE_ORBITALPOSITION:
-											default_entry_point[count].orbital_position = (USHORT)pait_strtoul(vl_str);
-											fields_found++;
-											break;
-
-										case TUNING_DATA_PROP_TYPE_WESTEASTFLAG:
-											default_entry_point[count].west_east_flag = (UBYTE)AppStore_PARSEPAIT_atoi((char *)vl_str);
-											fields_found++;
-											break;
-
-										case TUNING_DATA_PROP_TYPE_POLARISATION:
-											default_entry_point[count].polarisation = (UBYTE)AppStore_PARSEPAIT_atoi((char *)vl_str);
-											fields_found++;
-											break;
-
-										case TUNING_DATA_PROP_TYPE_UNKNOWN:
-											/* Unrecognized property name, skip silently */
-											EPGE_DBG(("ExtractTransponderTuningData: unrecognized property NM=%s, skipping.", nm_str));
-											break;
-									}
-
-                                    if (prop_type != TUNING_DATA_PROP_TYPE_UNKNOWN)
+                                    if (vl_str == NULL)
                                     {
-                                        remaining &= ~BIT(prop_type);  /* mark field as found */
+                                        EPGE_ERROR_DBG((
+                                            "ExtractTransponderTuningData:"
+                                            " NULL VL for NM=%s [ERROR].",
+                                            nm_str));
+                                        parse_status =
+                                            PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_DATA;
+                                        break;
+                                    }
+                                    prop_type = GetProTypeRemaining(
+                                        nm_str, remaining);
+
+                                    switch (prop_type)
+                                    {
+                                        case TUNING_DATA_PROP_TYPE_FREQUENCY:
+                                            default_entry_point[count].frequency
+                                                = pait_strtoul(vl_str);
+                                            fields_found++;
+                                            break;
+
+                                        case TUNING_DATA_PROP_TYPE_SYMBOLRATE:
+                                            default_entry_point[count].symbol_rate
+                                                = pait_strtoul(vl_str);
+                                            fields_found++;
+                                            break;
+
+                                        case TUNING_DATA_PROP_TYPE_MODULATION:
+                                            default_entry_point[count].modulation
+                                                = (UBYTE)pait_strtoul(vl_str);
+                                            fields_found++;
+                                            break;
+
+                                        case TUNING_DATA_PROP_TYPE_FECINNER:
+                                            default_entry_point[count].FEC_inner
+                                                = (UBYTE)AppStore_PARSEPAIT_atoi(
+                                                    (char *)vl_str);
+                                            fields_found++;
+                                            break;
+
+                                        case TUNING_DATA_PROP_TYPE_ORBITALPOSITION:
+                                            default_entry_point[count].orbital_position
+                                                = (USHORT)pait_strtoul(vl_str);
+                                            fields_found++;
+                                            break;
+
+                                        case TUNING_DATA_PROP_TYPE_WESTEASTFLAG:
+                                            default_entry_point[count].west_east_flag
+                                                = (UBYTE)AppStore_PARSEPAIT_atoi(
+                                                    (char *)vl_str);
+                                            fields_found++;
+                                            break;
+
+                                        case TUNING_DATA_PROP_TYPE_POLARISATION:
+                                            default_entry_point[count].polarisation
+                                                = (UBYTE)AppStore_PARSEPAIT_atoi(
+                                                    (char *)vl_str);
+                                            fields_found++;
+                                            break;
+
+                                        case TUNING_DATA_PROP_TYPE_TRANSPONDERNAME:
+                                            /* Mandatory name property: mark
+                                             * found; value not stored in
+                                             * SATELLITE_DELIVERY. */
+                                            name_found = TRUE;
+                                            EPGE_DBG((
+                                                "ExtractTransponderTuningData:"
+                                                " found transpondername."));
+                                            break;
+
+                                        case TUNING_DATA_PROP_TYPE_UNKNOWN:
+                                            EPGE_DBG((
+                                                "ExtractTransponderTuningData:"
+                                                " unrecognized property"
+                                                " NM=%s, skipping.",
+                                                nm_str));
+                                            break;
+                                    }
+
+                                    if (prop_type !=
+                                        TUNING_DATA_PROP_TYPE_UNKNOWN)
+                                    {
+                                        remaining &= ~BIT(prop_type);
                                     }
                                 }
                                 iengine_ixmlNamedNodeMap_free(prop_map);
@@ -2353,18 +2546,36 @@ STATUS ExtractTransponderTuningData(
                     iengine_ixmlNodeList_free(prop_list);
                     prop_list = NULL;
                 }
-                if (fields_found == TUNING_DATA_PROP_TYPE_MAX_COUNT)
+                if (parse_status == PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS)
                 {
-                    count++;
-                }
-                else
-                {
-                    EPGE_ERROR_DBG(("ExtractTransponderTuningData:"
-                        " transponder missing mandatory fields"
-                        " (found %d/%d) [ERROR].", fields_found,
-                        TUNING_DATA_PROP_TYPE_MAX_COUNT));
-                    memset(&default_entry_point[count], 0, sizeof(SATELLITE_DELIVERY));
-                    status = ERROR;
+                    if (fields_found == (int)f_max_tuning_data_prop)
+                    {
+                        if (name_found)
+                        {
+                            count++;
+                        }
+                        else
+                        {
+                            EPGE_ERROR_DBG(("ExtractTransponderTuningData:"
+                                " transponder missing"
+                                " transpondername [ERROR]."));
+                            memset(&default_entry_point[count], 0,
+                                sizeof(SATELLITE_DELIVERY));
+                            parse_status =
+                                PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_NAME;
+                        }
+                    }
+                    else
+                    {
+                        EPGE_ERROR_DBG(("ExtractTransponderTuningData:"
+                            " transponder missing mandatory fields"
+                            " (found %d/%d) [ERROR].", fields_found,
+                            (int)f_max_tuning_data_prop));
+                        memset(&default_entry_point[count], 0,
+                            sizeof(SATELLITE_DELIVERY));
+                        parse_status =
+                            PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_DATA;
+                    }
                 }
             }
         }
@@ -2372,19 +2583,20 @@ STATUS ExtractTransponderTuningData(
         gp_list = NULL;
     }
 
-    if (status == OK)
+    if ((parse_status == PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS) &&
+        (count != capacity))
     {
-        *out_count = count;
-    }
-    else
-    {
-        *out_count = 0;
+        EPGE_ERROR_DBG(("ExtractTransponderTuningData:"
+            " ep count mismatch parsed[%u] expected[%u].",
+            count, capacity));
+        parse_status = PAIT_TRNSPONDER_PARSE_STATUS_EP_COUNT_MISMATCH;
     }
 
-    EPGE_EXIT_DBG(("ExtractTransponderTuningData: status [%d], count [%d].",
-        status, count));
-    return status;
+    EPGE_EXIT_DBG(("ExtractTransponderTuningData:"
+        " parse_status [%d], count [%d].", parse_status, count));
+    return parse_status;
 }
+
 
 /*******************************************************************************
  *

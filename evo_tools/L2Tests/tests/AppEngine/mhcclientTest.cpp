@@ -75,8 +75,9 @@ extern "C" {
  * Test constants
  * ------------------------------------------------------------------------- */
 
-static constexpr UBYTE TEST_PAIT_VERSION = 0x03U;
-static constexpr UBYTE TEST_APP_VERSION  = 0x07U;
+static constexpr UBYTE TEST_PAIT_VERSION     = 0x03U;
+static constexpr UBYTE TEST_APP_MAJOR_VERSION = 0x07U;
+static constexpr UBYTE TEST_APP_MINOR_VERSION = 0x02U;
 
 /* -------------------------------------------------------------------------
  * Multi-mock and fixture classes
@@ -167,11 +168,10 @@ TEST_F(AppEngineMhcClientL2Test,
 
 /**
 * @Test Case Number: 2
-* @brief: Get version info fails → Put not called, ResetSettings not called
+* @brief: Get version info fails → Put not called, ResetSettings called first
 * @details: Verify that when STORAGE_API_GetPAITTransponderListVersionInfo()
 *           returns ERROR, STORAGE_API_PutPAITTransponderListVersionInfo() is
-*           NOT called and STORAGE_API_ResetSettings() is also NOT called,
-*           because ResetSettings is only called when both Get and Put succeed.
+*           NOT called while STORAGE_API_ResetSettings() is called first.
 *           Overall handler returns ERROR.
 * @param[in]    : valid APPENG_MHC_TPLIST_VERSION_PAYLOAD
 * @return       : ERROR
@@ -185,7 +185,8 @@ TEST_F(AppEngineMhcClientL2Test,
     /* Arrange */
     memset(&payload, 0, sizeof(payload));
     payload.pait_version = TEST_PAIT_VERSION;
-    payload.app_version  = TEST_APP_VERSION;
+    payload.app_major_version  = TEST_APP_MAJOR_VERSION;
+    payload.app_minor_version = TEST_APP_MINOR_VERSION;
 
     EXPECT_CALL(
         GetInstance<storage_utilCommonMock>(),
@@ -197,11 +198,12 @@ TEST_F(AppEngineMhcClientL2Test,
         GetInstance<storage_utilCommonMock>(),
         STORAGE_API_PutPAITTransponderListVersionInfo(testing::_))
         .Times(0);
-    /* ResetSettings must NOT be called when Get fails */
+    /* ResetSettings is called before Get/Put flow */
     EXPECT_CALL(
         GetInstance<storage_utilCommonMock>(),
         STORAGE_API_ResetSettings(testing::_))
-        .Times(0);
+        .Times(1)
+        .WillOnce(testing::Return(OK));
 
     /* Act */
     ret = MHCCLIENT_EventHandler(

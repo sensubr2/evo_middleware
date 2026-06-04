@@ -28,6 +28,8 @@
 
 #ifdef FEATURE_APPSTORE
 
+#include "../../../interactiveheaders/appinfo.h"
+
 typedef enum {
 	CATALOG_STATE_IDLE,
 	CATALOG_STATE_WORKING,
@@ -40,6 +42,20 @@ typedef enum{
 	PAGESTATUS_FIRST_PAGE,
 	PAGESTATUS_LAST_PAGE
 }CatalogPageStatus;
+
+/*
+ * Parse status codes returned by PAIT transponder data APIs.
+ * Indicates success or the reason for failure when reading
+ * tuning data or entry-point names from PAIT.xml.
+ */
+typedef enum _PAIT_TRNSPONDER_PARSE_STATUS
+{
+    PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS,
+    PAIT_TRNSPONDER_PARSE_STATUS_EP_COUNT_MISMATCH,
+    PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_DATA,
+    PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_NAME,
+    PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER
+} PAIT_TRNSPONDER_PARSE_STATUS;
 
 typedef struct _catalogIndex{
 	LONG sourceIndex;
@@ -167,18 +183,19 @@ STATUS AppCatalog_GetPaitTransponderNames(
 *                                        block; FALSE to select universal.
 *                  default_entry_point - caller-allocated array of SATELLITE_DELIVERY
 *                                        structs.  Must have capacity for at least
-*                                        *entrypoint_count entries.
-*                  entrypoint_count    - [in]  capacity of default_entry_point array;
-*                                       [out] actual number of entries populated.
+*                                        entrypoint_count entries.
+*                  entrypoint_count    - [in]  capacity of default_entry_point array.
 *
-* Returns       :   STATUS - OK if at least one transponder was extracted,
-*                            otherwise ERROR.
+* Returns       :   PAIT_TRNSPONDER_PARSE_STATUS - SUCCESS if all transponders
+*                       were extracted with all mandatory fields and count equals
+*                       capacity, EP_COUNT_MISMATCH if count does not match,
+*                       MISSING_EP_DATA or ERROR_OTHER otherwise.
 *
 *****************************************************************************/
-STATUS AppCatalog_GetPaitDefaultTuningData(
+PAIT_TRNSPONDER_PARSE_STATUS AppCatalog_GetPaitDefaultTuningData(
     BOOLEAN             is_super_lnb_active,
     SATELLITE_DELIVERY *default_entry_point,
-    USHORT             *entrypoint_count);
+    USHORT              entrypoint_count);
 
 /*****************************************************************************
 *
@@ -204,4 +221,3 @@ STATUS AppCatalog_GetPaitDefaultEntryPointIndex(USHORT *startup_entry_point_inde
 
 #endif /*FEATURE_APPSTORE*/
 #endif
-

@@ -7551,7 +7551,9 @@ STATUS STORAGE_API_GetPAITTransponderListVersionInfo(_out_ STORAGE_PAIT_TRANSPON
     if (OK == status)
     {
         transponder_list_version_info->pait_version = nv_transponder_list_version_info.pait_version;
-        transponder_list_version_info->app_version = nv_transponder_list_version_info.app_version;
+        transponder_list_version_info->app_major_version = nv_transponder_list_version_info.app_major_version;
+        transponder_list_version_info->app_minor_version = nv_transponder_list_version_info.app_minor_version;
+        transponder_list_version_info->parse_status = nv_transponder_list_version_info.parse_status;
         transponder_list_version_info->last_updated_time = nv_transponder_list_version_info.last_updated_time;
     }
 
@@ -7580,7 +7582,9 @@ STATUS STORAGE_API_PutPAITTransponderListVersionInfo(_in_ STORAGE_PAIT_TRANSPOND
     }
 
     nv_transponder_list_version_info.pait_version = transponder_list_version_info->pait_version;
-    nv_transponder_list_version_info.app_version = transponder_list_version_info->app_version;
+    nv_transponder_list_version_info.app_major_version = transponder_list_version_info->app_major_version;
+    nv_transponder_list_version_info.app_minor_version = transponder_list_version_info->app_minor_version;
+    nv_transponder_list_version_info.parse_status = transponder_list_version_info->parse_status;
     nv_transponder_list_version_info.last_updated_time = transponder_list_version_info->last_updated_time;
 
     status = NVRAM_PutPAITTransponderListVersionInfo(&nv_transponder_list_version_info);

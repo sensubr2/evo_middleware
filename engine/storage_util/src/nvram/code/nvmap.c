@@ -4434,7 +4434,9 @@ static void InitPAITTransponderListVersionInfo(_in_out_ UBYTE *buff, _in_out_ US
     NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO transponder_list_version_info = {0};
 
     NVRAM_COPY((buff+*offset), &(transponder_list_version_info.pait_version), *offset, NVRAM_BYTE);
-    NVRAM_COPY((buff+*offset), &(transponder_list_version_info.app_version), *offset, NVRAM_BYTE);
+    NVRAM_COPY((buff+*offset), &(transponder_list_version_info.app_major_version), *offset, NVRAM_BYTE);
+    NVRAM_COPY((buff+*offset), &(transponder_list_version_info.app_minor_version), *offset, NVRAM_BYTE);
+    NVRAM_COPY((buff+*offset), &(transponder_list_version_info.parse_status), *offset, NVRAM_BYTE);
     NVRAM_COPY((buff+*offset), &(transponder_list_version_info.last_updated_time), *offset, NVRAM_LONG);
 }
 

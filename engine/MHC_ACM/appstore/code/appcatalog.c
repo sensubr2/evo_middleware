@@ -108,7 +108,7 @@ extern IXML_Node *FindTranspondersNode(IXML_Node *app_node, const char *target_t
 extern IXML_Node *FindFirstTranspondersNode(IXML_Node *app_node);
 extern IXML_Node *FindApplicationNode(IXML_Node *applications_node, UBYTE app_type, UBYTE app_id);
 extern STATUS ExtractTransponderNames(IXML_Node *transponders_node, UBYTE *entry_point_names, USHORT entry_point_size, USHORT capacity, USHORT *out_count);
-extern STATUS ExtractTransponderTuningData(IXML_Node *transponders_node, SATELLITE_DELIVERY *default_entry_point, USHORT capacity, USHORT *out_count);
+extern PAIT_TRNSPONDER_PARSE_STATUS ExtractTransponderTuningData(IXML_Node *transponders_node, SATELLITE_DELIVERY *default_entry_point, USHORT capacity);
 extern STATUS ExtractTransponderDefaultIndex(IXML_Node *transponders_node, USHORT *default_index);
 
 STATUS AppCatalog_Create(AppCatalog** catalog,ULONG maxSources)
@@ -1506,81 +1506,70 @@ STATUS AppCatalog_GetPaitTransponderNames(
 *                                        block; FALSE to select universal.
 *                  default_entry_point - caller-allocated array of SATELLITE_DELIVERY
 *                                        structs.  Must have capacity for at least
-*                                        *entrypoint_count entries.
-*                  entrypoint_count    - [in]  capacity of default_entry_point array;
-*                                       [out] actual number of entries populated.
+*                                        entrypoint_count entries.
+*                  entrypoint_count    - [in] capacity of default_entry_point array.
 *
-* Returns       :   STATUS - OK if at least one transponder was extracted,
-*                            otherwise ERROR.
+* Returns       :   PAIT_TRNSPONDER_PARSE_STATUS - SUCCESS if all transponders
+*                       were extracted with all mandatory fields and count equals
+*                       capacity, EP_COUNT_MISMATCH if count does not match,
+*                       MISSING_EP_DATA or ERROR_OTHER otherwise.
 *
 *****************************************************************************/
-STATUS AppCatalog_GetPaitDefaultTuningData(
-    BOOLEAN             is_super_lnb_active,
-    SATELLITE_DELIVERY *default_entry_point,
-    USHORT             *entrypoint_count)
+PAIT_TRNSPONDER_PARSE_STATUS AppCatalog_GetPaitDefaultTuningData(
+   BOOLEAN             is_super_lnb_active,
+   SATELLITE_DELIVERY *default_entry_point,
+   USHORT              entrypoint_count)
 {
-    IXML_Document      *doc               = NULL;
-    IXML_Node          *app_node          = NULL;
-    IXML_Node          *transponders_node = NULL;
-    const char         *target_type       = NULL;
-    USHORT              capacity          = 0;
-    USHORT              count             = 0;
-    STATUS              status            = ERROR;
+   IXML_Document          *doc               = NULL;
+   IXML_Node              *app_node          = NULL;
+   IXML_Node              *transponders_node = NULL;
+   const char             *target_type       = NULL;
+   PAIT_TRNSPONDER_PARSE_STATUS parse_status =
+       PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER;
 
-    EPGE_ENTRY_DBG(("AppCatalog_GetPaitDefaultTuningData"));
+   EPGE_ENTRY_DBG(("AppCatalog_GetPaitDefaultTuningData"));
 
-    do
-    {
-        if ((default_entry_point == NULL) || (entrypoint_count == NULL) ||
-            (*entrypoint_count == 0))
-        {
-            EPGE_DBG(("AppCatalog_GetPaitDefaultTuningData: invalid parameters."));
-            break;
-        }
+   do
+   {
+       if ((default_entry_point == NULL) || (entrypoint_count == 0))
+       {
+           EPGE_DBG(("AppCatalog_GetPaitDefaultTuningData: invalid parameters."));
+           break;
+       }
 
-        capacity = *entrypoint_count;
-        *entrypoint_count = 0;
+       if (LoadPaitAppNode(&doc, &app_node) != OK)
+       {
+           break;
+       }
 
-        if (LoadPaitAppNode(&doc, &app_node) != OK)
-        {
-            break;
-        }
+       target_type = is_super_lnb_active ?
+           PAIT_LNB_TYPE_SUPERLNB : PAIT_LNB_TYPE_UNIVERSAL;
 
-        target_type = is_super_lnb_active ?
-            PAIT_LNB_TYPE_SUPERLNB : PAIT_LNB_TYPE_UNIVERSAL;
+       /* Search for <transponders type="..."> within the matched application */
+       transponders_node = FindTranspondersNode(app_node, target_type);
+       if (transponders_node == NULL)
+       {
+           EPGE_DBG(("AppCatalog_GetPaitDefaultTuningData: no <transponders"
+               " type=\"%s\"> found.", target_type));
+           break;
+       }
 
-        /* Search for <transponders type="..."> within the matched application */
-        transponders_node = FindTranspondersNode(app_node, target_type);
-        if (transponders_node == NULL)
-        {
-            EPGE_DBG(("AppCatalog_GetPaitDefaultTuningData: no <transponders"
-                " type=\"%s\"> found.", target_type));
-            break;
-        }
+       parse_status = ExtractTransponderTuningData(
+           transponders_node, default_entry_point, entrypoint_count);
 
-        if (ExtractTransponderTuningData(
-                transponders_node, default_entry_point, capacity, &count) == OK)
-        {
-            *entrypoint_count = count;
-            status = OK;
-            EPGE_DBG(("AppCatalog_GetPaitDefaultTuningData: extracted [%u] entries"
-                " for type [%s].", count, target_type));
-        }
-        else
-        {
-            EPGE_DBG(("AppCatalog_GetPaitDefaultTuningData: no transponder tuning data"
-                " found for type [%s].", target_type));
-        }
-    } while (FALSE);
+       EPGE_DBG(("AppCatalog_GetPaitDefaultTuningData: parse_status [%d]"
+           " for type [%s].", parse_status, target_type));
+   } while (FALSE);
 
-    if (doc != NULL)
-    {
-        iengine_ixmlDocument_free(doc);
-        doc = NULL;
-    }
+   if (doc != NULL)
+   {
+       iengine_ixmlDocument_free(doc);
+       doc = NULL;
+   }
 
-    EPGE_EXIT_DBG(("AppCatalog_GetPaitDefaultTuningData: status [%d].", status));
-    return status;
+   EPGE_EXIT_DBG(("AppCatalog_GetPaitDefaultTuningData: parse_status [%d].",
+       parse_status));
+   return parse_status;
 }
 
 /*****************************************************************************

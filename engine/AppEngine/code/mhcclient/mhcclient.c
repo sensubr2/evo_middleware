@@ -720,7 +720,6 @@ static STATUS HandleMHCModuleAcquire(ULONG event, void *payload)
 static STATUS HandleTPListVersionChanged(ULONG event, void *payload)
 {
     STATUS status = ERROR;
-    STATUS utc_status = ERROR;
     ULONG current_time = 0;
     STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO tp_version_info = {0};
     static NVRAM_RESET_SETTINGS reset_settings[RESET_NVRAM_SETTINGS_ARRAY_SIZE] = {0};
@@ -730,49 +729,49 @@ static STATUS HandleTPListVersionChanged(ULONG event, void *payload)
     EPGE_DBG(("HandleTPListVersionChanged, event = [0x%x]",event));
     if (version_payload != NULL)
     {
-        EPGE_DBG(("HandleTPListVersionChanged: pait_version [%d] app_version [%d]",
-            version_payload->pait_version, version_payload->app_version));
+        EPGE_DBG(("HandleTPListVersionChanged: pait_version [%d]"
+            " app_major_version [%d] app_minor_version [%d]",
+            version_payload->pait_version, version_payload->app_major_version,
+            version_payload->app_minor_version));
 
-        status = STORAGE_API_GetPAITTransponderListVersionInfo(&tp_version_info);
+        /* Reset settings if the transponder list version update was successful */
+            
+        /*reset_settings is of size RESET_NVRAM_SETTINGS_ARRAY_SIZE, because STORAGE_API_ResetSettings()
+         loops throw E_NV_MAX_ITEM */
+        /*memset all items with NV_LAST_ITEM_ID as NvReset_ResetSettings() ignores NV_LAST_ITEM_ID*/
+        memset(reset_settings, NV_LAST_ITEM_ID, sizeof(reset_settings));
+        reset_settings[i].reset_item_id = NV_GENERAL_SETTINGS;
+        reset_settings[i].field_reset_mask = E_NV_GS_ENTRY_POINT_FIELD_MASK;
+        ++i;
+        reset_settings[i].reset_item_id = NV_ENTRY_POINT;
+        reset_settings[i].field_reset_mask = E_NV_ALL_FIELD_MASK;
+        status = STORAGE_API_ResetSettings(reset_settings);
+        EPGE_DBG(("HandleTPListVersionChanged: STORAGE_API_ResetSettings status [%d]",status));
+
         if (OK == status)
         {
-            tp_version_info.pait_version = version_payload->pait_version;
-            tp_version_info.app_version = version_payload->app_version;
-
-            utc_status = ENGAPIAppBaseGetCurrentUTCTimeAsLong(&current_time);
-            if (OK == utc_status)
+            status = STORAGE_API_GetPAITTransponderListVersionInfo(&tp_version_info);
+            if (OK == status)
             {
-                tp_version_info.last_updated_time = current_time;
+                tp_version_info.pait_version = version_payload->pait_version;
+                tp_version_info.app_major_version = version_payload->app_major_version;
+                tp_version_info.app_minor_version = version_payload->app_minor_version;
+
+                if (OK == ENGAPIAppBaseGetCurrentUTCTimeAsLong(&current_time))
+                {
+                    tp_version_info.last_updated_time = current_time;
+                }
+                else
+                {
+                    EPGE_DBG(("HandleTPListVersionChanged: GetCurrentUTCTime failed [%d]", status));
+                }
+
+                status = STORAGE_API_PutPAITTransponderListVersionInfo(&tp_version_info);
             }
             else
             {
-                EPGE_DBG(("HandleTPListVersionChanged: GetCurrentUTCTime failed [%d]", utc_status));
+                EPGE_DBG(("HandleTPListVersionChanged: GetPAITTransponderListVersionInfo failed [%d]", status));
             }
-
-            status = STORAGE_API_PutPAITTransponderListVersionInfo(&tp_version_info);
-
-            /* Reset settings if the transponder list version update was successful */
-            if (OK == status)
-            {
-                /*reset_settings is of size RESET_NVRAM_SETTINGS_ARRAY_SIZE, because STORAGE_API_ResetSettings()
-                 loops throw E_NV_MAX_ITEM */
-                /*memset all items with NV_LAST_ITEM_ID as NvReset_ResetSettings() ignores NV_LAST_ITEM_ID*/
-                memset(reset_settings, NV_LAST_ITEM_ID, sizeof(reset_settings));
-                reset_settings[i].reset_item_id = NV_GENERAL_SETTINGS;
-                reset_settings[i].field_reset_mask = E_NV_GS_ENTRY_POINT_FIELD_MASK;
-                ++i;
-                reset_settings[i].reset_item_id = NV_ENTRY_POINT;
-                reset_settings[i].field_reset_mask = E_NV_ALL_FIELD_MASK;
-                status = STORAGE_API_ResetSettings(reset_settings);
-                EPGE_DBG(("HandleTPListVersionChanged: ResetSettings status [%d]",status));
-            }
-
-        }
-        else
-        {
-            EPGE_DBG(("HandleTPListVersionChanged:"
-                " GetPAITTransponderListVersionInfo"
-                " failed [%d]", status));
         }
     }
     EPGE_DBG(("HandleTPListVersionChanged, status = [%d]",status));
@@ -1079,4 +1078,3 @@ static void Create_Client_ExpiryCallback(_in_ TIMEUTIL_TIMER *timer)
     TIMEUTIL_ClearTimer(&create_client_timer[user_data]);
     MHCCLIENT_CreateClient(user_data);
 }
-

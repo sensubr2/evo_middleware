@@ -514,7 +514,9 @@ typedef struct _NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO
 {
     UBYTE _inuse_and_checksum;
     UBYTE pait_version;
-    UBYTE app_version;
+    UBYTE app_major_version;
+    UBYTE app_minor_version;
+    UBYTE parse_status;
     ULONG last_updated_time;
 } NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO;
 

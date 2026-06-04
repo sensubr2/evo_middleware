@@ -5305,7 +5305,11 @@ void NvUtil_BufferToPAITTransponderListVersionInfo(_in_ BYTE *data,
         offset, NVRAM_BYTE);
     NVRAM_COPY(&(pait_transponder_list_version_info->pait_version), data+offset,
         offset, NVRAM_BYTE);
-    NVRAM_COPY(&(pait_transponder_list_version_info->app_version), data+offset,
+    NVRAM_COPY(&(pait_transponder_list_version_info->app_major_version), data+offset,
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(&(pait_transponder_list_version_info->app_minor_version), data+offset,
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(&(pait_transponder_list_version_info->parse_status), data+offset,
         offset, NVRAM_BYTE);
     NVRAM_COPY(&(pait_transponder_list_version_info->last_updated_time), data+offset,
         offset, NVRAM_LONG);
@@ -5320,7 +5324,11 @@ void NvUtil_PAITTransponderListVersionInfoToBuffer(_out_ BYTE *data,
         offset, NVRAM_BYTE);
     NVRAM_COPY(data+offset, &(pait_transponder_list_version_info->pait_version),
         offset, NVRAM_BYTE);
-    NVRAM_COPY(data+offset, &(pait_transponder_list_version_info->app_version),
+    NVRAM_COPY(data+offset, &(pait_transponder_list_version_info->app_major_version),
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(data+offset, &(pait_transponder_list_version_info->app_minor_version),
+        offset, NVRAM_BYTE);
+    NVRAM_COPY(data+offset, &(pait_transponder_list_version_info->parse_status),
         offset, NVRAM_BYTE);
     NVRAM_COPY(data+offset, &(pait_transponder_list_version_info->last_updated_time),
         offset, NVRAM_LONG);

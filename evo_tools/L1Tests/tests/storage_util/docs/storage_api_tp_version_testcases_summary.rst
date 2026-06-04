@@ -12,12 +12,13 @@ Test Suite Overview
 The test suite focuses on the two new public API functions for Transponder List
 version info, with comprehensive NULL parameter and functional coverage:
 
-- **2 Negative Tests**: NULL pointer parameter validation for
-  ``STORAGE_API_GetPAITTransponderListVersionInfo`` and ``STORAGE_API_PutPAITTransponderListVersionInfo``
-- **4 Positive Tests**: PAIT version write, PAIT version read-back,
-  application version write, application version read-back
-- **API Coverage**: STORAGE_API_GetPAITTransponderListVersionInfo (3 tests),
-  STORAGE_API_PutPAITTransponderListVersionInfo (3 tests)
+- **4 Negative Tests**: NULL pointer parameter validation and NVRAM failure
+  paths for ``STORAGE_API_GetPAITTransponderListVersionInfo`` and
+  ``STORAGE_API_PutPAITTransponderListVersionInfo``
+- **8 Positive Tests**: PAIT version, application main version, application
+  minor version, and parse_status field write and read-back
+- **API Coverage**: STORAGE_API_GetPAITTransponderListVersionInfo (6 tests),
+  STORAGE_API_PutPAITTransponderListVersionInfo (6 tests)
 
 Test Case Details
 =================
@@ -48,11 +49,35 @@ Test Case Details
      - Pass
    * - 5
      - STORAGE_API_PutPAITTransponderListVersionInfo_WriteAppVersionTestPositive
-     - Write app version (0x03) via PutPAITTransponderListVersionInfo, verify OK
+     - Write app_major_version (0x03) via PutPAITTransponderListVersionInfo, verify OK
      - Pass
    * - 6
      - STORAGE_API_GetPAITTransponderListVersionInfo_ReadAppVersionTestPositive
-     - Write then read app version (0x04), verify field round-trip
+     - Write then read app_major_version (0x04), verify field round-trip
+     - Pass
+   * - 7
+     - STORAGE_API_PutPAITTransponderListVersionInfo_WriteMinorVersionTestPositive
+     - Write app_minor_version (0x05) via PutPAITTransponderListVersionInfo, verify OK
+     - Pass
+   * - 8
+     - STORAGE_API_GetPAITTransponderListVersionInfo_ReadMinorVersionTestPositive
+     - Write then read app_minor_version (0x06), verify field round-trip
+     - Pass
+   * - 9
+     - STORAGE_API_PutPAITTransponderListVersionInfo_WriteParseStatusTestPositive
+     - Write parse_status (0x02) via PutPAITTransponderListVersionInfo, verify OK
+     - Pass
+   * - 10
+     - STORAGE_API_GetPAITTransponderListVersionInfo_ReadParseStatusTestPositive
+     - Write then read parse_status (0x03), verify field round-trip
+     - Pass
+   * - 11
+     - STORAGE_API_GetPAITTransponderListVersionInfo_NvramFailTestNegative
+     - Verify ERROR propagated when NVRAM_GetPAITTransponderListVersionInfo fails
+     - Pass
+   * - 12
+     - STORAGE_API_PutPAITTransponderListVersionInfo_NvramFailTestNegative
+     - Verify ERROR propagated when NVRAM_PutPAITTransponderListVersionInfo fails
      - Pass
 
-Total: 6 tests
+Total: 12 tests

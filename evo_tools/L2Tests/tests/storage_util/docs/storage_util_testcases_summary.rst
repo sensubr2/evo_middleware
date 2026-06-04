@@ -18,7 +18,7 @@ Test Suite Overview
 The test suite for ``storage_utilTest.cpp`` focuses on verifying the correct operation of the storage_util component integration with comprehensive positive and negative test coverage. This includes:
 
 - **Negative Testing (11 tests):** NULL pointer validation, backend read errors, NVRAM request failures, NVRAM size query failures, invalid configuration mask, NULL parameter validation for GetVersionInfo, NULL parameter validation for GetPAITTransponderListVersionInfo and PutPAITTransponderListVersionInfo
-- **Positive Testing (11 tests):** Valid NVRAM data retrieval, multiple calls consistency, data retrieval integration, valid parameters execution, NVRAM initialization infrastructure, comprehensive NVRAM initialization, valid software ID configuration, version info retrieval, PAIT version write, application version write, read of all version fields (pait_version, app_version, last_updated_time)
+- **Positive Testing (11 tests):** Valid NVRAM data retrieval, multiple calls consistency, data retrieval integration, valid parameters execution, NVRAM initialization infrastructure, comprehensive NVRAM initialization, valid software ID configuration, version info retrieval, PAIT version write, application main version write, read of all version fields (pait_version, app_major_version, app_minor_version, parse_status, last_updated_time)
 - **1 Utility Test**: Structure size validation
 - **Component Integration:** Testing storage_api → NVRAM layer integration paths, NVRAM_NvRamInit → NvReset → CLIENT configuration paths, and STORAGE_API_SetConfigParams/GetVersionInfo/GetPAITTransponderListVersionInfo integration with real component code
 - **Multi-Mock Architecture:** Testing with Core_4_0CommonMock, core_4_0Client_cfgMock, ciscosafecCommonMock, ucos_wrapCommonMock, and HDI_CDI_SHIM_2_0CommonMock
@@ -150,8 +150,8 @@ The following table provides a detailed breakdown of the test cases, their objec
 
   * - 22
     - STORAGE_API_GetPAITTransponderListVersionInfo_ReadAllVersionFieldsTestPositive
-    - Positive test for read of all version fields. Verify that pait_version, app_version and last_updated_time written via PutPAITTransponderListVersionInfo are all correctly retrieved via GetPAITTransponderListVersionInfo. Tests end-to-end write/read path for all fields.
-    - Both operations return OK and read_info fields (pait_version, app_version, last_updated_time) match write_info fields
+    - Positive test for read of all version fields. Verify that pait_version, app_major_version, app_minor_version, parse_status and last_updated_time written via PutPAITTransponderListVersionInfo are all correctly retrieved via GetPAITTransponderListVersionInfo. Tests end-to-end write/read path for all fields.
+    - Both operations return OK and read_info fields (pait_version, app_major_version, app_minor_version, parse_status, last_updated_time) match write_info fields
 
   * - 23
     - STORAGE_API_PutPAITTransponderListVersionInfo_WriteAppVersionTestPositive
@@ -304,7 +304,7 @@ Summary
 The test cases in ``storage_utilTest.cpp`` ensure that the storage_util component behaves as expected under various conditions with comprehensive positive and negative test coverage. The test suite includes 23 test cases following L2 best practices:
 
 - **11 Negative Tests**: Validate error handling for NULL pointers (GetHDSettings, GetVersionInfo, GetPAITTransponderListVersionInfo, PutPAITTransponderListVersionInfo), backend read errors, NVRAM request failures, size query failures, invalid configuration mask, and NVRAM read failures
-- **11 Positive Tests**: Validate successful execution paths with valid NVRAM data, multiple calls, data retrieval, valid parameters, NVRAM initialization infrastructure, comprehensive NVRAM initialization with CLIENT configuration defaults, valid software ID configuration, version info retrieval, PAIT version write, application version write, and read of all version fields (pait_version, app_version, last_updated_time)
+- **11 Positive Tests**: Validate successful execution paths with valid NVRAM data, multiple calls, data retrieval, valid parameters, NVRAM initialization infrastructure, comprehensive NVRAM initialization with CLIENT configuration defaults, valid software ID configuration, version info retrieval, PAIT version write, application main version write, and read of all version fields (pait_version, app_major_version, app_minor_version, parse_status, last_updated_time)
 - **1 Utility Test**: Structure size validation
 
 All tests follow L2 best practices:

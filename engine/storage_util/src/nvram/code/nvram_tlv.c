@@ -550,8 +550,8 @@
 /* checksum + cec_enable + cec_one_touch_play_enable */
 #define NVRAM_HDMI_CEC_SETTINGS_SZ   (NVRAM_BYTE * 3)
 
-/* checksum + pait_version + app_version + last_updated_time */
-#define NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO_SZ ((NVRAM_BYTE * 3) + NVRAM_LONG)
+/* checksum + pait_version + app_major_version + app_minor_version + parse_status + last_updated_time */
+#define NVRAM_PAIT_TRANSPONDER_LIST_VERSION_INFO_SZ ((NVRAM_BYTE * 5) + NVRAM_LONG)
 
 #define MAX_TABLES              NELEMENTS(f_nv_desc)
 

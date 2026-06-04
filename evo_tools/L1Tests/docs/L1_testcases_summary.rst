@@ -43,9 +43,9 @@ The following table provides a quick overview of all components and their test c
    * - qt_plugins
       - 42
    * - storage_util
-     - 6
+     - 12
    * - **Total**
-      - **897**
+      - **903**
 
 .. contents::
    :depth: 2
@@ -447,14 +447,14 @@ This section summarizes the test cases implemented in the storage_util component
      - Test Case Count
      - Test Cases File Summary
    * - storage_apiTest.cpp
-     - 6
-     - This test suite validates STORAGE_API_GetPAITTransponderListVersionInfo and STORAGE_API_PutPAITTransponderListVersionInfo. Covers NULL-parameter negative tests, PAIT version write/read positive tests, and application version write/read positive tests.
+     - 12
+     - This test suite validates STORAGE_API_GetPAITTransponderListVersionInfo and STORAGE_API_PutPAITTransponderListVersionInfo. Covers NULL-parameter negative tests, PAIT version write/read positive tests, application version write/read positive tests, parse_status and minor version write/read tests, and NVRAM failure scenarios.
 
-**Total storage_util Component Test Cases: 6**
+**Total storage_util Component Test Cases: 12**
 
 Total Test Case Count
 ---------------------
-Total test case count is **897**.
+Total test case count is **904**.
 
 .. note::
-   This includes test cases from all components: AppEngine (238), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (58), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (6).
+   This includes test cases from all components: AppEngine (238), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (58), logging_client (12), MH_NOTIFICATION_SERVICES (46), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (12).

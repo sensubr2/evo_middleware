@@ -195,6 +195,28 @@ STATUS STORAGE_API_GetLNBConfig(void* entry, USHORT lnb_index)
     return GetInstance<Core_4_0_mw_cfg_client_cfgMock>().STORAGE_API_GetLNBConfig(entry, lnb_index);
 }
 
+/**
+ * @brief Mock wrapper for retrieving PAIT transponder list version info
+ * @param transponder_list_version_info Pointer to version info structure
+ * @return Mock STATUS via GetInstance mechanism
+ */
+STATUS STORAGE_API_GetPAITTransponderListVersionInfo(void *transponder_list_version_info)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>()
+        .STORAGE_API_GetPAITTransponderListVersionInfo(transponder_list_version_info);
+}
+
+/**
+ * @brief Mock wrapper for storing PAIT transponder list version info
+ * @param transponder_list_version_info Pointer to version info structure
+ * @return Mock STATUS via GetInstance mechanism
+ */
+STATUS STORAGE_API_PutPAITTransponderListVersionInfo(void *transponder_list_version_info)
+{
+    return GetInstance<Core_4_0_mw_cfg_client_cfgMock>()
+        .STORAGE_API_PutPAITTransponderListVersionInfo(transponder_list_version_info);
+}
+
 //==============================================================================
 // MEMORY MANAGEMENT AND UTILITY API MOCKS
 //==============================================================================
@@ -228,18 +250,18 @@ void APIFree(void* ptr)
 /**
  * @brief Mock wrapper for reading default tuning data from PAIT.xml.
  *
- * The real function takes an NVRAM_ENTRY_POINT* output array; we pass it
+ * The real function takes an SATELLITE_DELIVERY* output array; we pass it
  * through as void* to avoid including storage_api.h (which would conflict
  * with the existing void* STORAGE_API declarations in this translation unit).
  *
  * @param is_super_lnb        Input: TRUE if SuperLNB mode, FALSE otherwise
- * @param entrypoint_count    Inout: capacity / actual count of entry points
- * @param default_entry_point Output array (NVRAM_ENTRY_POINT[])
- * @return Mock STATUS via GetInstance mechanism
+ * @param entrypoint_count    Input: caller-provided expected count/capacity
+ * @param default_entry_point Output array (SATELLITE_DELIVERY[])
+ * @return Mock PAIT_TRNSPONDER_PARSE_STATUS via GetInstance mechanism
  */
-STATUS MhcAcmApiPaitGetDefaultTuningData(
+PAIT_TRNSPONDER_PARSE_STATUS MhcAcmApiPaitGetDefaultTuningData(
     BOOLEAN is_super_lnb,
-    USHORT *entrypoint_count,
+    USHORT  entrypoint_count,
     void   *default_entry_point)
 {
     return GetInstance<Core_4_0_mw_cfg_client_cfgMock>()
@@ -252,13 +274,13 @@ STATUS MhcAcmApiPaitGetDefaultTuningData(
  * @brief Mock wrapper for reading default entry point names from PAIT.xml.
  *
  * @param is_super_lnb      Input: TRUE if SuperLNB mode, FALSE otherwise
- * @param entrypoint_count  Inout: capacity / actual number of names populated
+ * @param entrypoint_count  Input: capacity / number of names to populate
  * @param entry_point_names Output flat buffer for entry point names
- * @return Mock STATUS via GetInstance mechanism
+ * @return Mock PAIT_TRNSPONDER_PARSE_STATUS via GetInstance mechanism
  */
-STATUS MhcAcmApiPaitGetDefaultEntryPointName(
+PAIT_TRNSPONDER_PARSE_STATUS MhcAcmApiPaitGetDefaultEntryPointName(
     BOOLEAN is_super_lnb,
-    USHORT *entrypoint_count,
+    USHORT entrypoint_count,
     UBYTE  *entry_point_names)
 {
     return GetInstance<Core_4_0_mw_cfg_client_cfgMock>()

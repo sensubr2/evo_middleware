@@ -2461,7 +2461,7 @@ TEST_F(StorageUtilComponentTest,
     /* Arrange */
     memset(&tp_info, 0, sizeof(tp_info));
     tp_info.pait_version = 0x01;
-    tp_info.app_version = 0;
+    tp_info.app_major_version = 0;
     tp_info.last_updated_time = 0;
 
     /* NV_PUT flow: APIReadNVRAM(1 byte inuse), APIWriteNVRAM x3
@@ -2505,11 +2505,13 @@ TEST_F(StorageUtilComponentTest,
  * @Test Case Number: 41
  * @Test Case Name: STORAGE_API_GetPAITTransponderListVersionInfo_ReadAllVersionFieldsTestPositive
  * @brief: Test STORAGE_API_GetPAITTransponderListVersionInfo read of all version fields
- * @details: Verify that pait_version, app_version and last_updated_time written via
- *           PutPAITTransponderListVersionInfo are all correctly retrieved via
- *           GetPAITTransponderListVersionInfo. Tests end-to-end write/read path for all fields.
+ * @details: Verify that pait_version, app_major_version, app_minor_version, parse_status
+ *           and last_updated_time written via PutPAITTransponderListVersionInfo are all
+ *           correctly retrieved via GetPAITTransponderListVersionInfo. Tests end-to-end
+ *           write/read path for all fields.
  * @param[in]    : Valid STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO with all fields set
- * @return       : OK with matching pait_version, app_version and last_updated_time
+ * @return       : OK with matching pait_version, app_major_version, app_minor_version,
+ *                 parse_status and last_updated_time
  **/
 TEST_F(StorageUtilComponentTest,
     STORAGE_API_GetPAITTransponderListVersionInfo_ReadAllVersionFieldsTestPositive)
@@ -2523,7 +2525,9 @@ TEST_F(StorageUtilComponentTest,
     memset(&write_info, 0, sizeof(write_info));
     memset(&read_info, 0, sizeof(read_info));
     write_info.pait_version = 0x02;
-    write_info.app_version = 0x04;
+    write_info.app_major_version = 0x04;
+    write_info.app_minor_version = 0x03;
+    write_info.parse_status = 0x01;
     write_info.last_updated_time = 0x12345678;
 
     /* Put: APIReadNVRAM(1) + APIWriteNVRAM(3); Get: APIReadNVRAM(1) + APIWriteNVRAM(0) */
@@ -2563,7 +2567,9 @@ TEST_F(StorageUtilComponentTest,
     EXPECT_EQ(ret_put, OK);
     EXPECT_EQ(ret_get, OK);
     EXPECT_EQ(read_info.pait_version, write_info.pait_version);
-    EXPECT_EQ(read_info.app_version, write_info.app_version);
+    EXPECT_EQ(read_info.app_major_version, write_info.app_major_version);
+    EXPECT_EQ(read_info.app_minor_version, write_info.app_minor_version);
+    EXPECT_EQ(read_info.parse_status, write_info.parse_status);
     EXPECT_EQ(read_info.last_updated_time, write_info.last_updated_time);
 }
 
@@ -2573,7 +2579,7 @@ TEST_F(StorageUtilComponentTest,
  * @brief: Test STORAGE_API_PutPAITTransponderListVersionInfo write of application version
  * @details: Verify that the Transponder List application version is correctly
  *           written to NVRAM via STORAGE_API_PutPAITTransponderListVersionInfo.
- * @param[in]    : Valid STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO with app_version set
+ * @param[in]    : Valid STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO with app_major_version set
  * @return       : OK
  **/
 TEST_F(StorageUtilComponentTest,
@@ -2585,7 +2591,7 @@ TEST_F(StorageUtilComponentTest,
     /* Arrange */
     memset(&tp_info, 0, sizeof(tp_info));
     tp_info.pait_version = 0;
-    tp_info.app_version = 0x03;
+    tp_info.app_major_version = 0x03;
     tp_info.last_updated_time = 0;
 
     /* NV_PUT flow: APIReadNVRAM(1 byte inuse), APIWriteNVRAM x3

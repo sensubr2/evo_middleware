@@ -38,23 +38,30 @@
 #define _in_out_
 #endif
 
+#include "appcatalog.h"
+
 /*
  * MhcAcmApiPaitGetDefaultTuningData
  *
  * Reads default tuning data for all entry points from PAIT.xml.
  *
  * Parameters:
- *   is_super_lnb_active [in] - Identify caller requesting for superlnb or universallnb data
- *   entrypoint_count   [inout] In: capacity of the array; Out: actual count populated
- *   default_entry_point[out]   Array of NVRAM_ENTRY_POINT to be populated
+ *   is_super_lnb_active [in]  - Identify caller requesting for superlnb or
+ *                               universallnb data
+ *   entrypoint_count    [in]  - Expected number of entry points (capacity)
+ *   default_entry_point [out] - Array of SATELLITE_DELIVERY to be populated
  *
  * Returns:
- *   OK    - data read successfully
- *   ERROR - failed to read data
+ *   PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS           - data read successfully
+ *   PAIT_TRNSPONDER_PARSE_STATUS_EP_COUNT_MISMATCH - PAIT.xml transponder
+ *       entry count does not match entrypoint_count
+ *   PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_DATA   - incomplete tuning-data
+ *       properties (TUNING_DATA_PROP_TYPE_MAX_COUNT condition)
+ *   PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER        - all other failures
  */
-STATUS MhcAcmApiPaitGetDefaultTuningData(
+PAIT_TRNSPONDER_PARSE_STATUS MhcAcmApiPaitGetDefaultTuningData(
     _in_     BOOLEAN            is_super_lnb_active,
-    _in_out_ USHORT            *entrypoint_count,
+    _in_     USHORT             entrypoint_count,
     _out_    SATELLITE_DELIVERY *default_entry_point);
 
 /*
@@ -66,20 +73,23 @@ STATUS MhcAcmApiPaitGetDefaultTuningData(
  * EPGE_NV_MAX_SATELLITE_NAME bytes).
  *
  * Parameters:
- *   is_super_lnb_active [in]    - Identify caller requesting for superlnb or universallnb data
- *   entrypoint_count  [inout] - In:  capacity (number of entries the caller can hold);
- *                               Out: actual number of names populated
- *   entry_point_names [out]   - Flat byte buffer allocated by the caller.
- *                               Must be at least (*entrypoint_count * EPGE_NV_MAX_SATELLITE_NAME)
+ *   is_super_lnb_active [in]  - Identify caller requesting for superlnb or
+ *                               universallnb data
+ *   entrypoint_count    [in]  - Expected number of entry points (capacity)
+ *   entry_point_names   [out] - Flat byte buffer allocated by the caller.
+ *                               Must be at least
+ *                               (entrypoint_count * EPGE_NV_MAX_SATELLITE_NAME)
  *                               bytes in size before calling this function.
  *
  * Returns:
- *   OK    - names read successfully
- *   ERROR - failed to read names
+ *   PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS          - names read successfully
+ *   PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_NAME  - PAIT.xml transponder
+ *       entries do not match entrypoint_count or expected naming data is missing
+ *   PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER      - all other failures
  */
-STATUS MhcAcmApiPaitGetDefaultEntryPointName(
+PAIT_TRNSPONDER_PARSE_STATUS MhcAcmApiPaitGetDefaultEntryPointName(
     _in_     BOOLEAN  is_super_lnb_active,
-    _in_out_ USHORT  *entrypoint_count,
+    _in_     USHORT   entrypoint_count,
     _out_    UBYTE   *entry_point_names);
 
 /*

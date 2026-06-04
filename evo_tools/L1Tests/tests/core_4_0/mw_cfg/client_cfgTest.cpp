@@ -802,7 +802,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
  * Function Flow:
  * 1. First check if PAIT ACM data is already cached (f_pait_ep_names_read flag)
  * 2. If not cached, call STORAGE_IsSuperLNBModeActive() to get SuperLNB mode
- * 3. Call MhcAcmApiPaitGetDefaultEntryPointName(is_super_lnb, &count, buffer)
+ * 3. Call MhcAcmApiPaitGetDefaultEntryPointName(is_super_lnb, count, buffer)
  *    - ACM API returns appropriate names based on SuperLNB mode
  *    - If OK, set cache flag and return from cache
  * 4. If ACM fails, try config file (GetEntryPointNameStringFromClientcfg)
@@ -846,18 +846,18 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
         .Times(1)
         .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
     
-    /* Mock MhcAcmApiPaitGetDefaultEntryPointName - returns OK with default names */
+    /* Mock MhcAcmApiPaitGetDefaultEntryPointName - returns SUCCESS with default names */
     EXPECT_CALL(GetMock(), MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
         .Times(1)
-        .WillOnce(::testing::Invoke([](BOOLEAN is_superlnb, USHORT *count, UBYTE *buffer) -> STATUS {
-            *count = EPGE_NV_MAX_ENTRY_POINTS;
+        .WillOnce(::testing::Invoke([](BOOLEAN is_superlnb, USHORT count, UBYTE *buffer) -> PAIT_TRNSPONDER_PARSE_STATUS {
+            (void)is_superlnb;
             /* Populate buffer with sample entry point names */
-            for (int i = 0; i < EPGE_NV_MAX_ENTRY_POINTS; i++) {
+            for (int i = 0; i < count; i++) {
                 char name[EPGE_NV_MAX_SATELLITE_NAME];
                 snprintf(name, sizeof(name), "EP%d-Default", i);
                 memcpy(buffer + (i * EPGE_NV_MAX_SATELLITE_NAME), name, strlen(name) + 1);
             }
-            return OK;
+            return PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
         }));
     
     /* Act */
@@ -896,16 +896,16 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
     /* Mock MhcAcmApiPaitGetDefaultEntryPointName to populate cache */
     EXPECT_CALL(GetMock(), MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
         .Times(1)
-        .WillOnce(::testing::Invoke([](BOOLEAN is_superlnb, USHORT *count, UBYTE *buffer) -> STATUS {
-            *count = EPGE_NV_MAX_ENTRY_POINTS;
+        .WillOnce(::testing::Invoke([](BOOLEAN is_superlnb, USHORT count, UBYTE *buffer) -> PAIT_TRNSPONDER_PARSE_STATUS {
+            (void)is_superlnb;
             /* Populate buffer with sample entry point names - ensure null termination */
-            for (int i = 0; i < EPGE_NV_MAX_ENTRY_POINTS; i++) {
+            for (int i = 0; i < count; i++) {
                 char name[EPGE_NV_MAX_SATELLITE_NAME] = {0};
                 snprintf(name, sizeof(name), "EP%d-Default", i);
                 /* Copy entire slot including null terminator */
                 memcpy(buffer + (i * EPGE_NV_MAX_SATELLITE_NAME), name, EPGE_NV_MAX_SATELLITE_NAME);
             }
-            return OK;
+            return PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
         }));
     
     /* Act - First call populates the cache */
@@ -1003,7 +1003,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
     EXPECT_CALL(GetMock(),
                 MhcAcmApiPaitGetDefaultEntryPointName(_, _, _))
         .Times(1)
-        .WillOnce(Return(ERROR));
+        .WillOnce(Return(PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_NAME));
 
     /* Mock FEATURE_OPEN_APP_SUPPORT function - fails to read from client.cfg */
     EXPECT_CALL(GetMock(),
@@ -1053,7 +1053,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
     EXPECT_CALL(GetMock(),
                 MhcAcmApiPaitGetDefaultEntryPointName(_, _, _))
         .Times(1)
-        .WillOnce(Return(ERROR));
+        .WillOnce(Return(PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_NAME));
 
     /* Mock FEATURE_OPEN_APP_SUPPORT function - fails to read from client.cfg */
     EXPECT_CALL(GetMock(),
@@ -1103,7 +1103,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
     EXPECT_CALL(GetMock(),
                 MhcAcmApiPaitGetDefaultEntryPointName(_, _, _))
         .Times(1)
-        .WillOnce(Return(ERROR));
+        .WillOnce(Return(PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_NAME));
 
     /* Mock FEATURE_OPEN_APP_SUPPORT function - reads from client.cfg successfully */
     EXPECT_CALL(GetMock(),
@@ -1182,13 +1182,12 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
         .Times(1)
         .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
     
-    /* Mock MhcAcmApiPaitGetDefaultTuningData - returns OK with tuning data */
+    /* Mock MhcAcmApiPaitGetDefaultTuningData - returns SUCCESS with tuning data */
     EXPECT_CALL(GetMock(), MhcAcmApiPaitGetDefaultTuningData(is_superlnb, _, _))
         .Times(1)
         .WillOnce(::testing::Invoke(
             [expected_frequency, expected_symbol_rate, expected_polarization, expected_fec]
-            (BOOLEAN is_superlnb, USHORT *count, void *buffer) -> STATUS {
-                *count = EPGE_NV_MAX_ENTRY_POINTS;
+            (BOOLEAN is_superlnb, USHORT count, void *buffer) -> PAIT_TRNSPONDER_PARSE_STATUS {
                 /* Populate buffer with SATELLITE_DELIVERY structures (not DELIVERY_DESC) */
                 SATELLITE_DELIVERY* tuning_array = reinterpret_cast<SATELLITE_DELIVERY*>(buffer);
                 /* Initialize entire array to zero first */
@@ -1199,8 +1198,23 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
                     tuning_array[i].polarisation = expected_polarization;
                     tuning_array[i].FEC_inner = expected_fec;
                 }
-                return OK;
+                return PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
             }));
+
+    /* Mock STORAGE_API_GetPAITTransponderListVersionInfo - returns stale parse status */
+    EXPECT_CALL(GetMock(), STORAGE_API_GetPAITTransponderListVersionInfo(_))
+        .Times(1)
+        .WillOnce(::testing::Invoke([](void *tp_version_info) -> STATUS {
+            STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *version_info =
+                static_cast<STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *>(tp_version_info);
+            version_info->parse_status =
+                (UBYTE)PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER;
+            return OK;
+        }));
+    /* Mock STORAGE_API_PutPAITTransponderListVersionInfo - returns OK */
+    EXPECT_CALL(GetMock(), STORAGE_API_PutPAITTransponderListVersionInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
     
     /* Act */
     result = CLIENT_getDefaultTuningData(entry_point_index, &delivery_desc);
@@ -1250,8 +1264,8 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
         .Times(1)
         .WillOnce(::testing::Invoke([expected_frequency, expected_symbol_rate, 
                                       expected_polarization, expected_fec]
-                                     (BOOLEAN is_superlnb, USHORT *count, void *buffer) -> STATUS {
-            *count = EPGE_NV_MAX_ENTRY_POINTS;
+                                     (BOOLEAN is_superlnb, USHORT count, void *buffer)
+                                     -> PAIT_TRNSPONDER_PARSE_STATUS {
             /* Populate buffer with SATELLITE_DELIVERY structures (not DELIVERY_DESC) */
             SATELLITE_DELIVERY *tuning_array = reinterpret_cast<SATELLITE_DELIVERY*>(buffer);
             /* Initialize entire array to zero first */
@@ -1263,8 +1277,23 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
                 tuning_array[i].polarisation = expected_polarization;
                 tuning_array[i].FEC_inner = expected_fec;
             }
+            return PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
+        }));
+
+    /* Mock STORAGE_API_GetPAITTransponderListVersionInfo - returns stale parse status */
+    EXPECT_CALL(GetMock(), STORAGE_API_GetPAITTransponderListVersionInfo(_))
+        .Times(1)
+        .WillOnce(::testing::Invoke([](void *tp_version_info) -> STATUS {
+            STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *version_info =
+                static_cast<STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *>(tp_version_info);
+            version_info->parse_status =
+                (UBYTE)PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER;
             return OK;
         }));
+    /* Mock STORAGE_API_PutPAITTransponderListVersionInfo - returns OK */
+    EXPECT_CALL(GetMock(), STORAGE_API_PutPAITTransponderListVersionInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
     
     /* Act - First call populates the cache */
     memset(&delivery_desc_first, 0, sizeof(delivery_desc_first));
