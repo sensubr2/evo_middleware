@@ -134,7 +134,7 @@ Brief description of the EPIC and its purpose.
 
 **Standard Design Document Structure (JIRA ID-Based):**
 
-**IMPORTANT:** Follow the exact structure from `evo_mw_design_rst/IPDTH-58666.rst` template.
+**IMPORTANT:** Follow the exact structure from `evo_mw_design_rst/IPDTH-SAMPLE.rst` template.
 
 ```rst
 ========================================================================
@@ -169,20 +169,24 @@ Stories
 
 .. list-table::
    :header-rows: 1
-   :widths: 5 15 15 30 10 25
+   :widths: 5 12 15 15 20 8 13 12
 
    * - Sr No.
      - Jira-Ticket
+     - Feature/Story Requirement ID
      - Author / Owner
      - Link to PR
      - Date of Merge
      - Story Section
+     - Testcase ID
    * - 1
      - STORY-001
+     - REQ-001
      - Author / Owner
      - `PR #XXXX <https://github.com/synamedia-evo-sw/evo_middleware/pull/XXXX>`_
      - YYYY-MM-DD
      - Story description or section reference
+     - TC-001
 
 ----
 
