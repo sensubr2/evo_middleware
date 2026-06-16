@@ -65,6 +65,9 @@ extern "C" {
 #ifndef HDMI_CEC_OPCODE_INACTIVE_SOURCE
 #define HDMI_CEC_OPCODE_INACTIVE_SOURCE 0x9D
 #endif
+#ifndef HDMI_CEC_OPCODE_ROUTING_CHANGE
+#define HDMI_CEC_OPCODE_ROUTING_CHANGE 0x80
+#endif
 
 /* Minimal SHIM_HDMI_CEC struct definition (mirrors shim_hdmi.h) */
 #ifdef SHIM_HDMI_CEC_SUPPORT
@@ -111,6 +114,14 @@ extern HDI_STATUS SHIM_hdmiCEC_set_stream_path_L1Test(void);
 
 /* Test-only accessor for setting HDMI device features */
 extern void SHIM_hdmi_TestSetupCEC(uint32_t features);
+extern void SHIM_hdmi_TestSetTvActiveSourceNotStb(BOOLEAN value);
+extern void SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_L1Test(uint8_t opcode,
+                                                          uint8_t message_length,
+                                                          uint8_t new_path_msb,
+                                                          uint8_t new_path_lsb,
+                                                          uint8_t active_path_msb,
+                                                          uint8_t active_path_lsb);
+extern BOOLEAN SHIM_hdmi_TestGetTvActiveSourceNotStb_L1Test(void);
 
 /* Global CEC state (defined in shim_hdmi.c as a non-static global) */
 extern SHIM_HDMI_CEC g_hdmicec;

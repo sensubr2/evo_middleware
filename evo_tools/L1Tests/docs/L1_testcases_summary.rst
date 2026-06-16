@@ -29,24 +29,23 @@ The following table provides a quick overview of all components and their test c
    * - EpgEngine
      - 47
    * - HDI_CDI_SHIM_2_0
-      - 58
+      - 62
    * - logging_client
      - 12
    * - MH_NOTIFICATION_SERVICES
      - 39
    * - Processes
-      - 62
+     - 62
    * - player
-      - 21
+     - 21
    * - qt_glue
-      - 36
+     - 36
    * - qt_plugins
-      - 42
+     - 42
    * - storage_util
      - 12
    * - **Total**
-      - **903**
-
+      - **907**
 .. contents::
    :depth: 2
    :local:
@@ -273,7 +272,7 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
      - 6
      - This test suite covers satellite front-end initialization, tuner state management, LNB device handling, and error conditions for the HDI CDI SHIM satellite front-end module.
    * - shim_hdmiTest.cpp
-     - 25
+     - 29
      - This test suite validates the HDMI CEC standby and stream-path handling,
        covering SHIM_hdmiCECOneTouchPlay (ON/OFF paths, STANDBY write
        success/failure including the PR #1644 fix), SHIM_hdmiCEC_standby
@@ -288,8 +287,15 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
        PARAMETER_ERROR, valid struct returning OK, TIMEOUT and HOST_UNREACHABLE
        error paths via OneTouchPlay using the new HDMI_CEC_DIAG_OUTPUT_INFO
        struct-based API with HDMI_CEC_DIAG_WRITE_ERROR_STATUS enum values).
+       TV Active Source Tracking feature (tests 26-29): SHIM_hdmiCECOneTouchPlay
+       clears suppression flag when sending ACTIVE_SOURCE;
+       SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState handles ROUTING_CHANGE (0x80)
+       and ACTIVE_SOURCE (0x82) opcodes from TV to update the tracking flag that
+       conditionally suppresses INACTIVE_SOURCE/STANDBY when STB is not the TV's
+       active input, with TV source validation ensuring only TV-originated
+       messages are processed.
 
-**Total HDI_CDI_SHIM_2_0 Component Test Cases: 58**
+**Total HDI_CDI_SHIM_2_0 Component Test Cases: 62**
 
 .. _logging_client_component_l1_testcases_summary:
 
@@ -454,7 +460,7 @@ This section summarizes the test cases implemented in the storage_util component
 
 Total Test Case Count
 ---------------------
-Total test case count is **904**.
+Total test case count is **907**.
 
 .. note::
-   This includes test cases from all components: AppEngine (238), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (58), logging_client (12), MH_NOTIFICATION_SERVICES (46), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (12).
+   This includes test cases from all components: AppEngine (238), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (62), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (12).

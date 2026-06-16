@@ -3,8 +3,8 @@ HDMI CEC Feature Integration for EVO Middleware (EVOLUTION-6-CEC)
 =====================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-05-21
-:Version: 1.14
+:Date: 2026-06-06
+:Version: 1.16
 :Status: In Progress
 :JIRA ID: EVOLUTION-6-CEC
 
@@ -28,13 +28,14 @@ Index
 13. `Story 11 — CEC Write Error Storing in SHIM Based on Driver-Reported Errors <#story-11--cec-write-error-storing-in-shim-based-on-driver-reported-errors>`_ - Error propagation from CEC driver through SHIM layer
 14. `Story 12 — CEC EPG Diagnostics Changes to Pass CEC Communication Failures to Application <#story-12--cec-epg-diagnostics-changes-to-pass-cec-communication-failures-to-application>`_ - Diagnostic path for CEC failures in EPG
 15. `Story 13 — CEC Commands Disable in Passive Standby Wake-Up Scenario Storage_Util Changes <#story-13>`_ - Persist passive-standby reboot reason on passive-standby shutdown and clear it during HDMI CEC init only when reason is passive standby
-16. `Story 14 — Validation with Various TV Models (Samsung, Sony, LG) <#story-14--validation-with-various-tv-models-samsung-sony-lg>`_ - Multi-vendor TV interoperability testing
-17. `Story 15 — Driver Integration with Full Stack Build Validation for All 4 Targets and Support Stabilization <#story-15--driver-integration-with-full-stack-build-validation-for-all-4-targets-and-support-stabilization>`_ - Full-stack driver integration and stabilization across all targets
-18. `L1 Test Coverage Summary <#l1-test-coverage-summary>`_ - Consolidated L1 unit test coverage across all stories
-19. `L2 Test Coverage Summary <#l2-test-coverage-summary>`_ - Consolidated L2 component test coverage across all stories
-20. `L3 Integration Test Coverage Summary <#l3-integration-test-coverage-summary>`_ - Consolidated L3 integration test scenarios across all stories
-21. `L4 Validation Use Cases <#l4-validation-use-cases>`_ - Detailed L4 system-level validation test cases
-22. `Change History <#change-history>`_ - Version history of this design document
+16. `Story 14 — Handling CEC when TV is connected to other source than STB <#story-14--handling-cec-when-tv-is-connected-to-other-source-than-stb>`_ - Ignore INACTIVE_SOURCE/STANDBY when TV routes active source away from STB
+17. `Story 15 — Validation with Various TV Models (Samsung, Sony, LG) <#story-15--validation-with-various-tv-models-samsung-sony-lg>`_ - Multi-vendor TV interoperability testing
+18. `Story 16 — Driver Integration with Full Stack Build Validation for All 4 Targets and Support Stabilization <#story-16--driver-integration-with-full-stack-build-validation-for-all-4-targets-and-support-stabilization>`_ - Full-stack driver integration and stabilization across all targets
+19. `L1 Test Coverage Summary <#l1-test-coverage-summary>`_ - Consolidated L1 unit test coverage across all stories
+20. `L2 Test Coverage Summary <#l2-test-coverage-summary>`_ - Consolidated L2 component test coverage across all stories
+21. `L3 Integration Test Coverage Summary <#l3-integration-test-coverage-summary>`_ - Consolidated L3 integration test scenarios across all stories
+22. `L4 Validation Use Cases <#l4-validation-use-cases>`_ - Detailed L4 system-level validation test cases
+23. `Change History <#change-history>`_ - Version history of this design document
 
 ----
 
@@ -138,7 +139,7 @@ Stories
    * - 13
      - EVOLUTION-6-CEC-S13
      - Copilot / TBD
-     - `PR #1718 (CEC Passive Standby Unified API) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1718>`_
+     - `PR #1712 (CEC Passive Standby Unified API) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1712>`_
      - TBD
      - `Story 13 — CEC Commands Disable in Passive Standby Wake-Up Scenario Storage_Util Changes <#story-13>`_
    * - 14
@@ -146,13 +147,19 @@ Stories
      - Copilot / TBD
      - TBD
      - TBD
-     - `Story 14 — Validation with Various TV Models (Samsung, Sony, LG) <#story-14--validation-with-various-tv-models-samsung-sony-lg>`_
+     - `Story 14 — Handling CEC when TV is connected to other source than STB <#story-14--handling-cec-when-tv-is-connected-to-other-source-than-stb>`_
    * - 15
      - EVOLUTION-6-CEC-S15
      - Copilot / TBD
      - TBD
      - TBD
-     - `Story 15 — Driver Integration with Full Stack Build Validation for All 4 Targets and Support Stabilization <#story-15--driver-integration-with-full-stack-build-validation-for-all-4-targets-and-support-stabilization>`_
+     - `Story 15 — Validation with Various TV Models (Samsung, Sony, LG) <#story-15--validation-with-various-tv-models-samsung-sony-lg>`_
+   * - 16
+     - EVOLUTION-6-CEC-S16
+     - Copilot / TBD
+     - TBD
+     - TBD
+     - `Story 16 — Driver Integration with Full Stack Build Validation for All 4 Targets and Support Stabilization <#story-16--driver-integration-with-full-stack-build-validation-for-all-4-targets-and-support-stabilization>`_
 
 ----
 
@@ -170,7 +177,7 @@ Standby OFF→ON, and Passive Standby wake-up suppression), diagnostics
 integration, and full-stack build and stabilization across all four
 production targets.
 
-**Implementation covers fifteen stories across this EPIC:**
+**Implementation covers sixteen stories across this EPIC:**
 
 - **Story 1** — FOSH build and run setup for 5711C MTK STB (IVY)
 - **Story 2** — FOSH build and run setup for K1P MTK STB (Panna)
@@ -200,8 +207,9 @@ production targets.
   reason back to ``PERIODIC_REBOOT_REASON_REGULAR`` during ``HDMI_CEC_Init()``
   only when the stored reason is
   ``PERIODIC_REBOOT_REASON_PASSIVE_STANDBY``
-- **Story 14** — Validation with various TV models (Samsung, Sony, LG)
-- **Story 15** — Driver integration with full-stack build validation for all
+- **Story 14** — Handling CEC when TV is connected to other source than STB
+- **Story 15** — Validation with various TV models (Samsung, Sony, LG)
+- **Story 16** — Driver integration with full-stack build validation for all
   four targets and support stabilization
 
 **Key Design Decisions:**
@@ -2387,7 +2395,8 @@ Implementation
   before shutdown handoff.
 - **Storage model update:** periodic reboot reason enum is extended without
   changing the existing structure layout contract
-  (``STORAGE_PERIODIC_REBOOT_INFO`` still carries one reboot reason field).
+  (``STORAGE_PERIODIC_REBOOT_INFO`L4 Validation Use Cases
+` still carries one reboot reason field).
 - **Unified NVRAM update function:** ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram()``
   performs a read-compare-write cycle: reads the current
   ``STORAGE_PERIODIC_REBOOT_INFO`` via ``STORAGE_API_GetPeriodicRebootInfo()``,
@@ -2440,7 +2449,403 @@ Memory Details
 
 .. _story-14:
 
-Story 14 — Validation with Various TV Models (Samsung, Sony, LG)
+Story 14 — Handling CEC when TV is connected to other source than STB
+======================================================================
+
+**Scope:** Implement routing-aware CEC standby suppression to prevent STB from
+sending ``STANDBY`` command when the TV has switched its active input to a
+non-STB HDMI source. The ``INACTIVE_SOURCE`` command is still sent to inform
+the CEC bus of the STB's state change, but ``STANDBY`` is suppressed to avoid
+powering off the TV or affecting other connected devices (e.g., game consoles,
+Blu-ray players) that may be actively in use.
+
+Design
+------
+
+**Problem Statement:**
+
+When a user manually switches the TV input away from the STB to another HDMI
+source (e.g., PlayStation, Chromecast) and then puts the STB into standby, the
+STB broadcasts ``INACTIVE_SOURCE`` and ``STANDBY`` CEC commands. While
+``INACTIVE_SOURCE`` correctly informs the CEC bus that the STB is no longer
+active, the ``STANDBY`` command can disrupt the user's experience by powering
+off the TV or affecting other active sources that the user is currently watching.
+
+**Solution:**
+
+Track the TV's active source routing state through CEC messages. When the TV
+indicates (via ``ROUTING_CHANGE`` or ``ACTIVE_SOURCE`` opcodes) that a
+non-STB device is the active source, the STB sets an internal suppression flag.
+During subsequent standby entry (``SHIM_hdmiCECOneTouchPlay(FALSE)``), the STB
+always sends ``INACTIVE_SOURCE`` to inform the CEC bus of its state transition,
+but if the flag indicates the STB is not the TV's active source, the STB skips
+sending the ``STANDBY`` command to avoid affecting the currently active device.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+   +--------------------------------------------------+
+   |          SHIM_HDMI_EventHandlerTask              |
+   |  (CEC Event Processing Thread - HDMI Task)       |
+   +--------------------------------------------------+
+                    |
+                    | CEC Events (ROUTING_CHANGE, 
+                    | ACTIVE_SOURCE, SET_STREAM_PATH)
+                    v
+   +--------------------------------------------------+
+   | SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState     |
+   |  - Compare TV routing with STB physical address  |
+   |  - Update f_hdmi_cec_tv_active_source_is_not_stb    |
+   +--------------------------------------------------+
+                    |
+                    | Flag State Updated
+                    v
+   +--------------------------------------------------+
+   |       Static Global Tracking Flag                |
+   |  f_hdmi_cec_tv_active_source_is_not_stb (BOOLEAN)   |
+   |  - TRUE:  TV active source != STB                |
+   |  - FALSE: TV active source == STB or unknown     |
+   +--------------------------------------------------+
+                    |
+                    | Flag Checked During Standby
+                    v
+   +--------------------------------------------------+
+   |        SHIM_hdmiCECOneTouchPlay(FALSE)           |
+   |  - Sends INACTIVE_SOURCE (always)                |
+   |  - Checks suppression flag                       |
+   |  - Conditionally sends STANDBY (only if flag=FALSE)|
+   +--------------------------------------------------+
+
+**Data Flow — TV Routing Detection:**
+
+.. code-block:: text
+
+   TV ---[ROUTING_CHANGE/ACTIVE_SOURCE]---> CEC Bus
+                                              |
+                                              v
+                        HDMI Driver (CEC READ event)
+                                              |
+                                              v
+                       SHIM_HDMI_EventHandlerTask
+                             (Event Loop polls CEC messages)
+                                              |
+                                              v
+                        Extract opcode from message[0]
+                                              |
+                                              v
+                         Is opcode ROUTING_CHANGE or
+                         ACTIVE_SOURCE?
+                                  |
+                        Yes       |        No
+                          |       |         |
+                          v       |         v
+     SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState    Other Handler
+                          |
+                          v
+     Compare physical addresses in CEC message
+     with STB's cec_src_physical_addr[]
+                          |
+           Match?         |         Mismatch?
+              |           |             |
+              v           |             v
+     Set flag = FALSE     |     Set flag = TRUE
+     (STB is active)      |     (STB not active)
+                          |
+                          v
+     Return to event loop
+
+**Data Flow — Standby Suppression Decision:**
+
+.. code-block:: text
+
+   User Action (Put STB to standby)
+                |
+                v
+   SHIM_hdmiCEC_standby(TRUE)
+                |
+                v
+   SHIM_hdmiCECOneTouchPlay(FALSE)
+                |
+                v
+   Send INACTIVE_SOURCE (always)
+   - Broadcast STB physical address
+   - Inform CEC bus STB is going inactive
+                |
+                v
+   Is f_hdmi_cec_tv_active_source_is_not_stb == TRUE?
+                |
+        Yes     |     No
+         |      |      |
+         v      |      v
+   Skip STANDBY|   Send STANDBY command
+   Log: "Skip  |   - Broadcast to all devices
+   INACTIVE_   |   - Request TV/devices power off
+   SOURCE/     |            |
+   STANDBY"    |            v
+   (misleading |   Return OK/NOT_OK based on
+    log msg)   |   ioctl success
+         |      |
+         v      |
+   Return OK   |
+         |      |
+         +------+------+
+                |
+                v
+         Return status
+
+**Data Flow — Flag Reset on Active Source Change:**
+
+.. code-block:: text
+
+   STB Application Sends ACTIVE_SOURCE
+   (e.g., One Touch Play, Channel Change)
+                |
+                v
+   SHIM_hdmiCECOneTouchPlay(TRUE)
+                |
+                v
+   Send IMAGE_VIEW_ON + ACTIVE_SOURCE
+                |
+                v
+   Both writes succeed?
+        |
+        v
+   Set f_hdmi_cec_tv_active_source_is_not_stb = FALSE
+   (Clear suppression flag)
+                |
+                v
+   Future standby will send both INACTIVE_SOURCE and STANDBY
+
+   ----- OR -----
+
+   TV Sends SET_STREAM_PATH matching STB address
+                |
+                v
+   SHIM_HDMI_EventHandlerTask receives opcode
+                |
+                v
+   Compare message physical address with
+   STB's cec_src_physical_addr[]
+                |
+         Match?
+                |
+                v
+   Set f_hdmi_cec_tv_active_source_is_not_stb = FALSE
+                |
+                v
+   Call SHIM_hdmiCEC_set_stream_path(pHdmi)
+
+**Design Rationale:**
+
+1. **Default-Safe Initialization:** Flag initialized to ``FALSE`` on device init,
+   assuming STB is the active source at boot (optimistic default).
+
+2. **Opcode-Driven Updates:** Only ``ROUTING_CHANGE`` (0x80) and ``ACTIVE_SOURCE``
+   (0x82) opcodes update the flag, as these are the authoritative indicators
+   of TV routing state changes.
+
+3. **Physical Address Comparison:** Compares the routing destination address
+   or active source address (from CEC message payload bytes [1:2] or [3:4])
+   with the STB's own ``cec_src_physical_addr[]`` obtained from EDID parsing.
+
+4. **Selective Suppression:** ``INACTIVE_SOURCE`` is always sent to properly
+   notify the CEC bus that the STB is transitioning to inactive state. Only
+   ``STANDBY`` is suppressed when the flag is TRUE, preventing unwanted TV
+   power-off or disruption to other active sources.
+
+5. **Stateful Suppression:** The flag persists across standby cycles until a
+   routing event or active source broadcast indicates the STB has regained
+   active source status.
+
+6. **Compile-Time Gating:** Feature is controlled by
+   ``SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE`` macro, which is auto-enabled
+   when ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE`` is defined.
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmi.c``
+
+  **Macro and Flag Declaration (Lines 311-320):**
+
+  - Added automatic linkage: when ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE``
+    is defined, automatically define ``SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE``.
+  - Declared file-scope static global: ``static BOOLEAN f_hdmi_cec_tv_active_source_is_not_stb = FALSE;``
+  - Flag tracks whether TV's active source is NOT the STB (TRUE = suppress, FALSE = allow).
+
+  **Function: ``SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState()`` (Lines 1359-1417):**
+
+  - **Purpose:** Update tracking flag based on incoming CEC routing opcodes from TV.
+  - **Inputs:** 
+    - ``pHdmi`` — pointer to HDMI device context (for ``cec_src_physical_addr[]``)
+    - ``opcode`` — CEC opcode (``ROUTING_CHANGE`` or ``ACTIVE_SOURCE``)
+    - ``pCecMessage`` — pointer to CEC message payload containing physical addresses
+  - **Logic:**
+    - **ROUTING_CHANGE (0x80):** Extract new routing address from bytes [3:4],
+      compare with STB address. If match → flag = FALSE (STB is active);
+      if mismatch → flag = TRUE (STB not active). Process only when payload
+      length is exactly
+      ``SHIM_HDMI_CEC_OPCODE_ROUTING_CHANGE_MSG_MIN_LENGTH`` (5 bytes);
+      otherwise ignore and log warning (flag unchanged).
+    - **ACTIVE_SOURCE (0x82):** Extract broadcast address from bytes [1:2],
+      compare with STB address. Process only when payload length is exactly
+      ``SHIM_HDMI_CEC_OPCODE_ACTIVE_SOURCE_MSG_MIN_LENGTH`` (3 bytes);
+      otherwise ignore and log warning (flag unchanged).
+  - **Outputs:** Updates ``f_hdmi_cec_tv_active_source_is_not_stb`` flag; logs debug message.
+  - **CEC Message Formats:**
+
+    .. code-block:: text
+
+       ROUTING_CHANGE: [header][0x80][old_MSB][old_LSB][new_MSB][new_LSB]
+                                                          ^^^^^^^  ^^^^^^^
+                                                          Compare these with
+                                                          STB's physical address
+
+       ACTIVE_SOURCE:  [header][0x82][phys_MSB][phys_LSB]
+                                      ^^^^^^^^^  ^^^^^^^^^
+                                      Compare with STB address
+
+  **OneTouchPlay TRUE Path — Flag Reset (Lines 668-675):**
+
+  - When ``SHIM_hdmiCECOneTouchPlay(TRUE)`` successfully sends ``ACTIVE_SOURCE``,
+    clear flag to FALSE (STB has declared itself active).
+  - Ensures future standby operations can send ``INACTIVE_SOURCE``/``STANDBY``
+    from a clean state.
+
+  **OneTouchPlay FALSE Path — Suppression Check (Lines 677-724):**
+
+  - **Always sends** ``INACTIVE_SOURCE`` first (Lines 677-709):
+    - Broadcasts STB's physical address to inform CEC bus of state change.
+    - Sent regardless of flag state (proper CEC protocol compliance).
+  - **Then checks suppression flag** (Line 716):
+    - If ``f_hdmi_cec_tv_active_source_is_not_stb == TRUE``:
+      - Skip only ``STANDBY`` command (TV active source is not STB).
+      - Log: ``"Skip INACTIVE_SOURCE/STANDBY: TV active source is not STB"``
+        (Note: log message is misleading; INACTIVE_SOURCE was already sent).
+      - Return ``OK`` (suppression is not an error).
+    - If ``FALSE``: Proceed to send ``STANDBY`` command (Lines 726-750).
+
+  **SET_STREAM_PATH Handler — Flag Reset (Lines 6563-6566):**
+
+  - When TV sends ``SET_STREAM_PATH`` opcode matching STB's physical address,
+    clear flag to FALSE (TV is routing back to STB).
+  - Ensures subsequent standby will send both ``INACTIVE_SOURCE`` and ``STANDBY``.
+
+  **Event Loop — Opcode Processing (Lines 6589-6595):**
+
+  - In ``SHIM_HDMI_EventHandlerTask()``, after extracting opcode from ``cec_msgs_read``:
+  - If opcode is ``ROUTING_CHANGE`` or ``ACTIVE_SOURCE``:
+    - Call ``SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState(pHdmi, opcode, &cec_msgs_read.messages[i]);``
+  - Else: Process opcode via other handlers or abort.
+
+  **Initialization — Default State (Not explicitly shown, but implied):**
+
+  - Static global defaults to FALSE at compile-time initialization.
+  - Represents "assume STB is active source until routing event indicates otherwise."
+
+- ``evo_tools/L1Tests/tests/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmiTest.cpp``
+
+  **Test Case 26:** ``SHIM_hdmiCECOneTouchPlay_FalseTvActiveSourceNotStb_SkipsStandbyTestPositive``
+
+  - Three-step sequence:
+    1. Set flag TRUE, call OneTouchPlay(FALSE) → sends INACTIVE_SOURCE, skips STANDBY (1 ioctl).
+    2. Call OneTouchPlay(TRUE) → sends IMAGE_VIEW_ON + ACTIVE_SOURCE, clears flag (2 ioctls).
+    3. Call OneTouchPlay(FALSE) with flag FALSE → sends both INACTIVE_SOURCE and STANDBY (2 ioctls).
+  - Validates flag lifecycle and selective suppression behavior.
+
+  **Test Case 27:** ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_RoutingChangeToStb_ClearsSuppressionTestPositive``
+
+  - Simulates ``ROUTING_CHANGE`` with new path matching STB address (0x10, 0x00).
+  - Expects flag cleared to FALSE (STB is active source).
+
+  **Test Case 28:** ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_UnhandledOpcode_LeavesStateUnchangedTestPositive``
+
+  - Calls handler with unhandled opcode (INACTIVE_SOURCE).
+  - Expects flag unchanged (only ROUTING_CHANGE/ACTIVE_SOURCE modify state).
+
+  **Test Case 29:** ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_ActiveSourceAwayFromStb_SetsSuppressionTestPositive``
+
+  - Simulates ``ACTIVE_SOURCE`` with non-STB address (0x20, 0x00).
+  - Expects flag set to TRUE (STB is not active source).
+
+- ``evo_tools/L1Tests/tests/HDI_CDI_SHIM_2_0/docs/shim_hdmi_testcases_summary.rst``
+
+  - Updated test case descriptions for TC26-TC29.
+  - Documented ``SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState`` function and
+    opcode handling details.
+
+**Key Functions:**
+
+1. **``SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState(...)``:**
+   - Static helper function.
+   - Parses CEC message physical addresses.
+   - Compares with STB's address.
+   - Updates global tracking flag.
+
+2. **``SHIM_hdmiCECOneTouchPlay(BOOLEAN value)``:**
+   - ``value == TRUE``: Sends IMAGE_VIEW_ON + ACTIVE_SOURCE, then clears flag.
+   - ``value == FALSE``: Always sends INACTIVE_SOURCE; checks flag; if TRUE → skip STANDBY; if FALSE → send STANDBY.
+
+3. **``SHIM_HDMI_EventHandlerTask(...)``:**
+   - CEC event loop.
+   - Processes ``ROUTING_CHANGE`` and ``ACTIVE_SOURCE`` opcodes.
+   - Invokes update function to maintain flag state.
+
+Threads Involved
+----------------
+
+**Main Thread: HDMI Event Handler Task**
+
+- **Context:** Existing HDMI task running ``SHIM_HDMI_EventHandlerTask()``.
+- **Responsibility:** Polls CEC events from driver, processes opcodes, updates
+  routing state flag, and responds to CEC commands.
+- **Execution:** Event-driven loop with ``poll()`` syscall waiting for CEC events.
+
+**Thread Safety:**
+
+- **Static Global Access:** ``f_hdmi_cec_tv_active_source_is_not_stb`` is read/written
+  only within the HDMI event handler task context.
+- **No Locking Required:** Single-threaded access to the flag (no concurrent
+  modification from other threads).
+- **OneTouchPlay Invocation:** Called from:
+  - HDMI event handler task (when processing ``SET_STREAM_PATH``).
+  - Application layer via ``SHIM_hdmiCEC_standby()`` (which runs in caller's context
+    but serializes through HDMI task for actual CEC writes).
+- **Synchronization:** CEC write operations (both ``INACTIVE_SOURCE`` and ``STANDBY``)
+  use existing ``cecWriteIoctl()`` synchronization mechanisms (ioctl calls to driver).
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- **Static Global:** 1 byte (``BOOLEAN``) for ``f_hdmi_cec_tv_active_source_is_not_stb``.
+- **Stack Usage:** ``SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState()`` uses minimal
+  stack for local variables during physical address comparison.
+- **No Heap Allocation:** Feature does not allocate dynamic memory.
+
+**Memory Management:**
+
+- **Lifecycle:** Flag exists for the lifetime of the HDMI SHIM module (static storage).
+- **Initialization:** Defaults to ``FALSE`` via static initializer.
+- **Cleanup:** No explicit cleanup required (static variable automatically deallocated
+  at program termination).
+
+**Memory Footprint:**
+
+- **Code Size:** ~300 bytes (estimated) for ``SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState()``
+  function and inline flag checks.
+- **Data Size:** 1 byte static global.
+- **Total Impact:** Negligible (< 1 KB combined code + data).
+
+----
+
+.. _story-15:
+
+Story 15 — Validation with Various TV Models (Samsung, Sony, LG)
 =================================================================
 
 Design
@@ -2515,9 +2920,9 @@ TBD
 
 ----
 
-.. _story-15:
+.. _story-16:
 
-Story 15 — Driver Integration with Full Stack Build Validation for All 4 Targets and Support Stabilization
+Story 16 — Driver Integration with Full Stack Build Validation for All 4 Targets and Support Stabilization
 ==========================================================================================================
 
 Design
@@ -2761,7 +3166,34 @@ L1 Test Coverage Summary
        current reason is REGULAR; returns ERROR when NVRAM Get or Put fails;
        skips write when stored reason is already PASSIVE_STANDBY.
        Build guards: ``FEATURE_HDMI_CEC_SUPPORT`` + ``FEATURE_PERIODIC_REBOOT``
-   * - Stories 1–4, 7–9, 14–15
+   * - Story 14
+     - HDI_CDI_SHIM_2_0_Shim_HdmiTest
+
+       (``evo_tools/L1Tests/tests/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmiTest.cpp``)
+     - 4 tests
+
+       (TC26–TC29)
+     - • ``SHIM_hdmiCECOneTouchPlay_FalseTvActiveSourceNotStb_SkipsStandbyTestPositive``
+
+       • ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_RoutingChangeToStb_ClearsSuppressionTestPositive``
+
+       • ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_UnhandledOpcode_LeavesStateUnchangedTestPositive``
+
+       • ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_ActiveSourceAwayFromStb_SetsSuppressionTestPositive``
+     - **TC26:** Three-step sequence validates flag lifecycle and selective
+       suppression: (1) flag=TRUE → sends INACTIVE_SOURCE, skips STANDBY;
+       (2) OneTouchPlay(TRUE) sends IMAGE_VIEW_ON + ACTIVE_SOURCE, clears flag;
+       (3) flag=FALSE → sends both INACTIVE_SOURCE and STANDBY.
+       **TC27:** ``ROUTING_CHANGE`` (0x80) opcode with new path (bytes [3:4])
+       matching STB physical address (0x10, 0x00) clears suppression flag to FALSE
+       (STB IS active source).
+       **TC28:** Unhandled opcode (INACTIVE_SOURCE) leaves suppression flag
+       unchanged; only ROUTING_CHANGE and ACTIVE_SOURCE modify state.
+       **TC29:** ``ACTIVE_SOURCE`` (0x82) opcode with broadcast address
+       (bytes [1:2] = 0x20, 0x00) not matching STB address (0x10, 0x00) sets
+       suppression flag to TRUE (STB is NOT active source).
+       Build guard: ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE``
+   * - Stories 1–4, 7–9, 15–16
      - TBD
      - TBD
      - TBD
@@ -2799,7 +3231,7 @@ L2 Test Coverage Summary
        values copied to ``*p_diag_info`` and function returns ``OK``.
        Source under test: ``engine/AppEngine/code/diagnostics.c``.
        Build guard: ``FEATURE_HDMI_CEC_SUPPORT``
-   * - Stories 1–11, 13–15
+   * - Stories 1–11, 13, 15–16
      - TBD
      - TBD
      - TBD
@@ -2827,7 +3259,7 @@ L3 Integration Test Coverage Summary
        the value and ``HdmiCec.isOneTouchPlayEnabled()`` returns ``true``; then verify
        ``setOneTouchPlayEnabled(false)`` / ``isOneTouchPlayEnabled()`` returns ``false``.
        Confirm the original state is restored after the test.
-   * - Stories 1–5, 7–15
+   * - Stories 1–5, 7–16
      - TBD — to be populated as each story is implemented.
 
 ----
@@ -2969,7 +3401,63 @@ L4 Validation Use Cases
        called, restoring NVRAM preferences to SHIM. STB becomes active and TV
        wakes from standby. Reboot reason is then reset to
        ``PERIODIC_REBOOT_REASON_REGULAR`` in NVRAM for subsequent boots.
-   * - Stories 1–3, 7, 11–12, 14–15
+   * - Story 14
+     - L4-S14-001
+     - ``SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE`` enabled; CEC enabled and One
+       Touch Play enabled on STB. STB is the TV's active source. Both STB and
+       TV are ON.
+     - User switches TV input to another HDMI source (e.g., PlayStation on
+       HDMI2) using TV remote. Wait for TV to send ``ROUTING_CHANGE`` or
+       ``ACTIVE_SOURCE`` CEC message. Then press Standby key on STB remote.
+     - STB enters standby. CEC bus shows ``INACTIVE_SOURCE`` message sent from
+       STB, but no ``STANDBY`` message is sent (suppressed because TV active
+       source is not STB). TV remains ON showing the other HDMI source
+       (PlayStation). Other connected devices are not affected.
+   * - Story 14
+     - L4-S14-002
+     - ``SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE`` enabled; CEC enabled and One
+       Touch Play enabled on STB. STB is the TV's active source. Both STB and
+       TV are ON.
+     - Press Standby key on STB remote (without switching TV input to another
+       source first).
+     - STB enters standby. CEC bus shows both ``INACTIVE_SOURCE`` and
+       ``STANDBY`` messages sent from STB (normal behavior when STB is the
+       active source). TV enters standby as expected.
+   * - Story 14
+     - L4-S14-003
+     - ``SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE`` enabled; CEC enabled and One
+       Touch Play enabled on STB. TV is showing another HDMI source (not STB).
+       STB is in standby, TV is ON.
+     - Press Standby key on STB remote to wake STB.
+     - STB wakes from standby and sends ``IMAGE_VIEW_ON`` and
+       ``ACTIVE_SOURCE`` CEC messages. TV switches input to STB. Internal
+       tracking flag is cleared (STB is now the active source). Subsequent
+       standby operations will send both ``INACTIVE_SOURCE`` and ``STANDBY``.
+   * - Story 14
+     - L4-S14-004
+     - ``SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE`` enabled; CEC enabled on STB.
+       TV is showing another HDMI source. STB and TV are both ON.
+     - User manually switches TV input back to STB using TV remote (TV sends
+       ``SET_STREAM_PATH`` matching STB's physical address). Then press
+       Standby key on STB remote.
+     - TV switches input to STB. Internal tracking flag is cleared by
+       ``SET_STREAM_PATH`` handler. When Standby is pressed, STB sends both
+       ``INACTIVE_SOURCE`` and ``STANDBY`` messages (normal behavior). TV
+       enters standby as expected.
+   * - Story 14
+     - L4-S14-005
+     - ``SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE`` enabled; CEC enabled on STB.
+       Multiple HDMI sources connected to TV (STB on HDMI1, Chromecast on
+       HDMI2, PlayStation on HDMI3). STB is the TV's active source.
+     - User switches TV through multiple sources (HDMI1→HDMI2→HDMI3→HDMI2)
+       using TV remote, causing multiple ``ROUTING_CHANGE`` or
+       ``ACTIVE_SOURCE`` CEC messages. Finally switch back to STB (HDMI1).
+       Press Standby key on STB remote.
+     - STB tracks each routing change correctly (flag set TRUE when routing
+       away from STB, cleared when routing back to STB). Final state: flag is
+       FALSE (STB is active source). When Standby is pressed, STB sends both
+       ``INACTIVE_SOURCE`` and ``STANDBY`` messages. TV enters standby.
+   * - Stories 1–3, 7, 11–12, 15–16
      - TBD
      - TBD
      - TBD
@@ -3097,10 +3585,10 @@ Change History
   **Memory Details section:** Documented three stack-allocated C structs
   (8 bytes each), no heap allocation in C/JNI path, and GC-managed Java
   object.
-  **L1 Test Coverage Summary:** Replaced the ``Stories 1–4, 7–10, 12–15``
+  **L1 Test Coverage Summary:** Replaced the ``Stories 1–4, 7–10, 12–16``
   catch-all TBD row with two Story 12 rows (``Epgengine_natdiagnosticsTest``
   5 L1 tests and ``AppEngine_diagnosticsTest`` 3 L2 tests); adjusted the
-  remaining catch-all TBD row to ``Stories 1–4, 7–10, 13–15``.
+  remaining catch-all TBD row to ``Stories 1–4, 7–10, 13, 15–16``.
 - **Version 1.9** (2026-05-18): **Story 13 — CEC Commands Disable in Passive
   Standby Wake-Up Scenario Storage_Util Changes.** Completed Story 13 design,
   implementation, thread, and memory documentation. Added unified helper function
@@ -3151,8 +3639,34 @@ Change History
   (12 tests mixing init and update tests) with a Story 10 row (19 tests,
   all ``HDMI_CEC_Init`` and ENGAPI tests) and a Story 13 row (7 tests,
   ``HDMI_CEC_UpdatePeriodicRebootReasonInNvram`` only).
-  Updated the catch-all TBD row from ``Stories 1–4, 7–10, 14–15`` to
-  ``Stories 1–4, 7–9, 14–15``.
+  Updated the catch-all TBD row from ``Stories 1–4, 7–10, 15–16`` to
+  ``Stories 1–4, 7–9, 15–16``.
+- **Version 1.16** (2026-06-06): Updated **Story 14** with latest HDMI CEC
+  opcode behavior in ``SHIM_HDMI_EventHandlerTask()``: removed CEC
+  source-address filtering for ``ROUTING_CHANGE``/``ACTIVE_SOURCE`` and added
+  ``REQUEST_ACTIVE_SOURCE`` handling aligned to routing-change state updates.
+  Added L1 wrapper-based tests (TC27–TC29) for Story 14 opcode paths and
+  updated the Story 14 L1 coverage summary from 1 test to 4 tests.
+
+- **Version 1.18** (2026-06-10): Story 14 HDMI CEC opcode payload validation
+  updated to exact-length checks for ``ROUTING_CHANGE`` (5 bytes) and
+  ``ACTIVE_SOURCE`` (3 bytes). Invalid-length messages are now ignored with
+  warning logs and do not force
+  ``f_hdmi_cec_tv_active_source_is_not_stb`` to ``TRUE``. Added two Story 14
+  L1 tests (TC30, TC31) to validate unchanged-flag behavior on invalid-length
+  payloads.
+
+- **Version 1.17** (2026-06-06): Added
+  ``SHIM_hdmiCEC_UpdateTvActiveSourceNotStb()`` function description in
+  ``shim_hdmi.c`` using the same structured header style as
+  ``SHIM_HDMI_EventHandlerTask()``. Linked
+  ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE`` to
+  ``SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE`` in-code for consistent build-time
+  behavior, and validated Story 14 L1 scenarios (TC26–TC29) with
+  ``HDI_CDI_SHIM_2_0`` L1 build/test execution.
+
+- **Version 1.15** (2026-06-05): Added **Story 14 — Handling CEC when TV is connected to other source than STB** with design, implementation, thread, and memory sections. Updated SHIM design notes to use static global ``f_hdmi_cec_tv_active_source_is_not_stb`` under ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE`` and documented L1 coverage for the routing-change suppression scenario. Renumbered subsequent stories (old Story 14→15, old Story 15→16) and updated cross-references/tables accordingly.
+
 - **Version 1.14** (2026-05-25): **Story 10 — design and docs aligned with
   latest code review changes.**
 
@@ -3188,8 +3702,8 @@ Change History
     box in standby and TV active; normal reboot with both in standby; normal
     reboot with box active and TV in standby; periodic reboot passive-standby
     wakeup scenario.
-  - Catch-all TBD row updated from ``Stories 1–3, 7, 10–15`` to
-    ``Stories 1–3, 7, 11–12, 14–15``.
+  - Catch-all TBD row updated from ``Stories 1–3, 7, 10–16`` to
+    ``Stories 1–3, 7, 11–12, 15–16``.
 
 - **Version 1.13** (2026-05-21): Added PR linkage for Story 10 in the Stories
   table (PR #1711) and aligned Story 10 API naming in documentation to

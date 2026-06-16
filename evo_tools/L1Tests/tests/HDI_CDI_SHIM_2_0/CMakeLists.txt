@@ -112,6 +112,7 @@ cmake_minimum_required(VERSION 3.8)
 		-DSHIM_HDMI_SUPPORT
 		-DSHIM_HDMI_CEC_SUPPORT
 		-DSHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE
+		-DSHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE
 		-DHDMI_FEATURE_CEC
 		-DSHIM_HDMI_L1_TEST
 		-DSHIM_HDMI_CEC_DIAGNOSTICS
@@ -177,4 +178,3 @@ cmake_minimum_required(VERSION 3.8)
 
     # Use linker --wrap to redirect ioctl calls to __wrap_ioctl in the HDMI mock
     target_link_options(${This} PRIVATE -Wl,--wrap=ioctl)
-

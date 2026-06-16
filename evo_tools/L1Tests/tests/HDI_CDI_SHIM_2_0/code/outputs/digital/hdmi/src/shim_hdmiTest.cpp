@@ -29,6 +29,13 @@
  *          - SHIM_hdmiCEC_standby: ON->OFF and OFF->ON transitions.
  *          - SHIM_hdmiCEC_reportStandbyKeytoCore: success and failure paths.
  *          - SHIM_CECSendBroadcastPowerOnCommand: ioctl success and failure.
+ *
+ *        TV Active Source Tracking Feature (tests 26-29):
+ *          - SHIM_hdmiCECOneTouchPlay: clears suppression flag when sending ACTIVE_SOURCE.
+ *          - SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState: routing opcode handlers for
+ *            ROUTING_CHANGE (0x80) and ACTIVE_SOURCE (0x82) update the TV active source
+ *            tracking flag to suppress INACTIVE_SOURCE/STANDBY when STB is not TV's
+ *            active input.
  */
 
 #include "shim_hdmiMock.h"
@@ -72,6 +79,7 @@ public:
         g_hdmicec.keyEvent      = TRUE;
         g_hdmicec.user_cec_enable = TRUE;
         g_hdmicec.user_one_touch_play_enable = TRUE;
+        SHIM_hdmi_TestSetTvActiveSourceNotStb(FALSE);
         /* Set HDMI_FEATURE_CEC and HDMI_FEATURE_EXTENDED_CEC bits so
          * cecWriteIoctl calls ioctl (EXTENDED_CEC path is checked first) */
         SHIM_hdmi_TestSetupCEC(
@@ -87,6 +95,7 @@ public:
         g_hdmicec.keyEvent      = FALSE;
         g_hdmicec.user_cec_enable = FALSE;
         g_hdmicec.user_one_touch_play_enable = FALSE;
+        SHIM_hdmi_TestSetTvActiveSourceNotStb(FALSE);
     }
 };
 
@@ -735,6 +744,189 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
     HDI_STATUS result = SHIM_hdmiCECOneTouchPlay(FALSE);
 
     EXPECT_EQ(result, (HDI_STATUS)OK);
+}
+
+/**
+ * @Test Case Number: 26
+ * @brief: OneTouchPlay TRUE clears TV active source suppression state.
+ * @details: When SHIM_hdmiCECOneTouchPlay(TRUE) successfully sends ACTIVE_SOURCE,
+ *           it sets f_hdmi_cec_tv_active_source_is_not_stb=FALSE, indicating STB is
+ *           the TV's active source. Test sequence:
+ *           1. FALSE with flag=TRUE → skips INACTIVE_SOURCE/STANDBY (suppressed)
+ *           2. TRUE → sends IMAGE_VIEW_ON+ACTIVE_SOURCE, clears flag to FALSE
+ *           3. FALSE with flag=FALSE → sends INACTIVE_SOURCE+STANDBY (not suppressed)
+ * @param[in]    : sequence FALSE→TRUE→FALSE with flag initially TRUE
+ * @return       : First FALSE: 1 ioctl (INACTIVE_SOURCE only); TRUE: 2 ioctls;
+ *                 Second FALSE: 2 ioctls (INACTIVE_SOURCE+STANDBY)
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+       SHIM_hdmiCECOneTouchPlay_FalseTvActiveSourceNotStb_SkipsInactiveAndStandbyTestPositive)
+{
+    SHIM_hdmi_TestSetTvActiveSourceNotStb(TRUE);
+
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .Times(1)
+        .WillOnce(Return(0));
+
+    HDI_STATUS result = SHIM_hdmiCECOneTouchPlay(FALSE);
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+    ::testing::Mock::VerifyAndClearExpectations(
+        &GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>());
+
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .Times(2)
+        .WillRepeatedly(Return(0));
+    result = SHIM_hdmiCECOneTouchPlay(TRUE);
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+    ::testing::Mock::VerifyAndClearExpectations(
+        &GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>());
+
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .Times(2)
+        .WillRepeatedly(Return(0));
+    result = SHIM_hdmiCECOneTouchPlay(FALSE);
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+}
+
+/**
+ * @Test Case Number: 27
+ * @brief: ROUTING_CHANGE with STB destination clears suppression flag.
+ * @details: SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState handles ROUTING_CHANGE
+ *           (0x80) by comparing the new routing path (bytes [3:4]) with the STB's
+ *           physical address. When they match, the TV active source tracking flag
+ *           is set to FALSE, indicating STB IS the TV's active source.
+ * @param[in]    : opcode ROUTING_CHANGE, length 5 bytes, new path = STB address (0x10, 0x00)
+ * @return       : suppression flag is FALSE (STB is active source)
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+       SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_RoutingChangeToStb_ClearsSuppressionTestPositive)
+{
+    SHIM_hdmi_TestSetupStreamPathCEC(0x3U, 0x10U, 0x00U);
+    SHIM_hdmi_TestSetTvActiveSourceNotStb(TRUE);
+
+    SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_L1Test(
+        HDMI_CEC_OPCODE_ROUTING_CHANGE,
+        5U,
+        0x20U, 0x00U, 0x10U, 0x00U);
+
+    EXPECT_EQ(SHIM_hdmi_TestGetTvActiveSourceNotStb_L1Test(), FALSE);
+}
+
+/**
+ * @Test Case Number: 28
+ * @brief: Unhandled CEC opcode leaves suppression state unchanged.
+ * @details: When SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState is called with
+ *           an opcode other than ROUTING_CHANGE or ACTIVE_SOURCE, the flag
+ *           remains unchanged. This test verifies that behavior using
+ *           INACTIVE_SOURCE as the unhandled opcode.
+ * @param[in]    : opcode INACTIVE_SOURCE (not handled), length 1 byte
+ * @return       : suppression flag remains FALSE (unchanged)
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+       SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_UnhandledOpcode_LeavesStateUnchangedTestPositive)
+{
+    SHIM_hdmi_TestSetupStreamPathCEC(0x3U, 0x10U, 0x00U);
+    SHIM_hdmi_TestSetTvActiveSourceNotStb(FALSE);
+
+    SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_L1Test(
+        HDMI_CEC_OPCODE_INACTIVE_SOURCE,
+        1U,
+        0x00U, 0x00U, 0x00U, 0x00U);
+
+    /* Flag should remain FALSE since INACTIVE_SOURCE is not handled */
+    EXPECT_EQ(SHIM_hdmi_TestGetTvActiveSourceNotStb_L1Test(), FALSE);
+}
+
+/**
+ * @Test Case Number: 29
+ * @brief: ACTIVE_SOURCE with non-STB physical address sets suppression flag.
+ * @details: SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState handles ACTIVE_SOURCE
+ *           (0x82) by comparing the broadcast physical address (bytes [1:2]) with
+ *           STB's address. When they don't match, the TV active source tracking flag
+ *           is set to TRUE, indicating STB is NOT the TV's active source.
+ * @param[in]    : opcode ACTIVE_SOURCE, length 3 bytes, path = 0x20,0x00 (not STB's 0x10,0x00)
+ * @return       : suppression flag is TRUE (STB is not active source)
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+       SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_ActiveSourceAwayFromStb_SetsSuppressionTestPositive)
+{
+    SHIM_hdmi_TestSetupStreamPathCEC(0x3U, 0x10U, 0x00U);
+    SHIM_hdmi_TestSetTvActiveSourceNotStb(FALSE);
+
+    SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_L1Test(
+        HDMI_CEC_OPCODE_ACTIVE_SOURCE,
+        3U,
+        0x20U, 0x00U, 0x00U, 0x00U);
+
+    EXPECT_EQ(SHIM_hdmi_TestGetTvActiveSourceNotStb_L1Test(), TRUE);
+}
+
+/**
+ * @Test Case Number: 30
+ * @brief: ROUTING_CHANGE with non-exact payload length leaves state unchanged.
+ * @details: ROUTING_CHANGE tracking requires exact payload length 5 bytes.
+ *           Any other length is ignored and must not modify suppression state.
+ * @return       : suppression flag remains FALSE (unchanged)
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+       SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_RoutingChangeInvalidLength_LeavesStateUnchangedTestPositive)
+{
+    SHIM_hdmi_TestSetupStreamPathCEC(0x3U, 0x10U, 0x00U);
+    SHIM_hdmi_TestSetTvActiveSourceNotStb(FALSE);
+
+    SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_L1Test(
+        HDMI_CEC_OPCODE_ROUTING_CHANGE,
+        6U,
+        0x20U, 0x00U, 0x20U, 0x00U);
+
+    EXPECT_EQ(SHIM_hdmi_TestGetTvActiveSourceNotStb_L1Test(), FALSE);
+}
+
+/**
+ * @Test Case Number: 31
+ * @brief: ACTIVE_SOURCE with non-exact payload length leaves state unchanged.
+ * @details: ACTIVE_SOURCE tracking requires exact payload length 3 bytes.
+ *           Any other length is ignored and must not modify suppression state.
+ * @return       : suppression flag remains FALSE (unchanged)
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+       SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_ActiveSourceInvalidLength_LeavesStateUnchangedTestPositive)
+{
+    SHIM_hdmi_TestSetupStreamPathCEC(0x3U, 0x10U, 0x00U);
+    SHIM_hdmi_TestSetTvActiveSourceNotStb(FALSE);
+
+    SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_L1Test(
+        HDMI_CEC_OPCODE_ACTIVE_SOURCE,
+        4U,
+        0x20U, 0x00U, 0x00U, 0x00U);
+
+    EXPECT_EQ(SHIM_hdmi_TestGetTvActiveSourceNotStb_L1Test(), FALSE);
+}
+
+/**
+ * @Test Case Number: 32
+ * @brief: SET_STREAM_PATH with non-STB physical address sets suppression flag.
+ * @details: SET_STREAM_PATH tracking uses the same state-update path as
+ *           ACTIVE_SOURCE and marks STB as not active source when
+ *           incoming physical address differs from STB's address.
+ * @return       : suppression flag is TRUE
+ **/
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+       SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_SetStreamPathAwayFromStb_SetsSuppressionTestPositive)
+{
+    /* STB physical address = 0x10,0x00 */
+    SHIM_hdmi_TestSetupStreamPathCEC(0x3U, 0x10U, 0x00U);
+    SHIM_hdmi_TestSetTvActiveSourceNotStb(FALSE);
+
+    SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_L1Test(
+        0x86U, /* SET_STREAM_PATH */
+        3U,
+        0x20U, 0x00U, 0x00U, 0x00U);
+
+    EXPECT_EQ(SHIM_hdmi_TestGetTvActiveSourceNotStb_L1Test(), TRUE);
 }
 
 } /* namespace */
