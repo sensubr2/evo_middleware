@@ -4,7 +4,7 @@ description: Specialized agent for creating comprehensive design documentation w
 tools: ['view', 'create', 'edit', 'bash']
 ---
 
-# PR Creation Guidelines
+# PR Creation Guidelines 
 
 When creating pull requests, the PR title should start with one of the following prefixes to pass the PR check workflow:
 - feat: - for new features
@@ -158,7 +158,8 @@ Index
 4. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories (with Test Names column)
 5. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
 6. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases with Story column
-7. `Change History`_ - Version history of this design document
+7. `Acceptance Criteria`_ - Acceptance criteria for the User Stories of this EPIC
+8. `Change History`_ - Version history of this design document
 
 ----
 
@@ -342,6 +343,15 @@ L4 Validation Use Cases
      - Pre-condition
      - Scenario description
      - Expected result
+
+----
+
+.. _Acceptance Criteria:
+
+Acceptance Criteria
+===================
+
+TBD
 
 ----
 
