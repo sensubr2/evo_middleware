@@ -676,6 +676,9 @@ static STATUS GetMVCChannelList(void)
     BOOLEAN ch_found = FALSE;
     LOCATOR locator = {0};
     USHORT srv_index = 0;
+    SERVICE_TYPE service_type = 0;
+    SERVICE_TYPE_MASK service_mask = SERV_TYPE_MASK_UNKNOWN;
+    ULONG serv_type_mask = 0;
 
     se_list_param.list_type = FAOURITE_CHANNEL;
     se_list_param.sort_order = DESCENDING;
@@ -702,18 +705,28 @@ static STATUS GetMVCChannelList(void)
 
             if((status == OK) && (ch_found == TRUE))
             {
-                f_owr_parser_info.mvc_chan_list.service_ref[owr_mvc_count].service_id =
-                (USHORT) se_svc_list[mvc_count].serv_ref.service_id;
-                f_owr_parser_info.mvc_chan_list.service_ref[owr_mvc_count].transport_stream_id =
-                (USHORT) se_svc_list[mvc_count].serv_ref.transport_stream_id;
-                f_owr_parser_info.mvc_chan_list.service_ref[owr_mvc_count].original_network_id =
-                (USHORT) se_svc_list[mvc_count].serv_ref.original_network_id;
+                ENGAPIDvbSimGetServiceType(&locator,&service_type);
+                service_mask = DVBSIM_ServTypeMaskFromServType(service_type);
+                CLIENT_GetOWRDVBServiceFilterMask(&serv_type_mask);
+                EPGE_DBG(("GetMVCChannelList:CLIENT_GetOWRDVBServiceFilterMask serv_type_mask is %x",serv_type_mask));
+                EPGE_DBG(("GetMVCChannelList: service_mask = [0x%x] service_type is [0x%x] ",service_mask,service_type));
 
-                EPGE_DBG(("GetMVCChannelList:mvc_count %d. Svc Ref: [%d, %d, %d]",
-                owr_mvc_count, f_owr_parser_info.mvc_chan_list.service_ref[owr_mvc_count].service_id,
-                f_owr_parser_info.mvc_chan_list.service_ref[owr_mvc_count].transport_stream_id,
-                f_owr_parser_info.mvc_chan_list.service_ref[owr_mvc_count].original_network_id));
-                owr_mvc_count++;
+                if ((service_mask & serv_type_mask) == service_mask)
+                {
+                    f_owr_parser_info.mvc_chan_list.service_ref[owr_mvc_count].service_id =
+                    (USHORT) se_svc_list[mvc_count].serv_ref.service_id;
+                    f_owr_parser_info.mvc_chan_list.service_ref[owr_mvc_count].transport_stream_id =
+                    (USHORT) se_svc_list[mvc_count].serv_ref.transport_stream_id;
+                    f_owr_parser_info.mvc_chan_list.service_ref[owr_mvc_count].original_network_id =
+                    (USHORT) se_svc_list[mvc_count].serv_ref.original_network_id;
+
+                    EPGE_DBG(("GetMVCChannelList:mvc_count %d. owr_mvc_count %d. Svc Ref: [%d, %d, %d]",
+                    mvc_count, owr_mvc_count,
+                    f_owr_parser_info.mvc_chan_list.service_ref[owr_mvc_count].service_id,
+                    f_owr_parser_info.mvc_chan_list.service_ref[owr_mvc_count].transport_stream_id,
+                    f_owr_parser_info.mvc_chan_list.service_ref[owr_mvc_count].original_network_id));
+                    owr_mvc_count++;
+                }
             }
         }
         f_owr_parser_info.mvc_chan_list.count = owr_mvc_count;
@@ -2231,4 +2244,3 @@ static STATUS HandleAttributePreprocess(OWR_EXPRESSION_OPERAND* operand1,OWR_EXP
 
     return status;
 }
-

@@ -28,13 +28,16 @@
 #include "csprofileMock.h"      // For AppEngine_csprofileMock
 #include "periodicrebootMock.h" // For AppEngine_periodicRebootMock
 #include "commercialiconMock.h" // For AppEngine_commercialiconMock
+#include "dvbsimMock.h"         // For AppEngine_dvbsimMock
 
 
 namespace {
 
 class AppEngineOwrParserMocks
     : public ::testing::NiceMock<AppEngine_OwrParserMock>,
-      public ::testing::NiceMock<AppEngine_commercialiconMock>
+      public ::testing::NiceMock<AppEngine_commercialiconMock>,
+      public ::testing::NiceMock<AppEngine_dvbsimMock>,
+      public ::testing::NiceMock<AppEngine_csprofileMock>
 {
 public:
     AppEngineOwrParserMocks() {}
@@ -461,4 +464,166 @@ TEST_F(AppEngineOwrParserTest, OWRPARSER_GetMostViewedGenre_IncludeFilterTrue_No
 
     EXPECT_EQ(actual_status, expected_status);
     EXPECT_EQ(genre_count_in_out, 0); // No matching items found
+}
+
+TEST_F(AppEngineOwrParserTest, OWRPARSER_ProcessSwimlaneManifest_ExcludeUnsupportedServiceMaskFromMvcList)
+{
+    static UBYTE mock_manifest[] = "{}";
+    char diagnostics_buffer[128] = {0};
+    SE_SERVICE_RECORD mvc_service_list[OWR_MAX_MVC_SERVICES] = {};
+    const SERVICE_TYPE service_type = static_cast<SERVICE_TYPE>(1);
+    const SERVICE_TYPE_MASK service_mask = SERV_TYPE_MASK_HEVC_DIGITAL_TV;
+    const ULONG supported_service_mask = SERV_TYPE_MASK_DIGITAL_RADIO;
+    STATUS actual_status = ERROR;
+    std::vector<SE_SERVICE_GENRE_RECORD> mvg_genre_vec(OWR_MAX_MVG_SERVICES);
+
+    mvc_service_list[0].serv_ref.service_id = 100;
+    mvc_service_list[0].serv_ref.transport_stream_id = 200;
+    mvc_service_list[0].serv_ref.original_network_id = 300;
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetZipCode(testing::_))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), SEQUERYAPI_GetList(testing::_, testing::_, testing::_, testing::_))
+        .Times(3)
+        .WillOnce(testing::Invoke([&mvc_service_list](SE_LIST_PARAM*, USHORT, USHORT* num_items, void* memory) -> STATUS {
+            memcpy(memory, mvc_service_list, sizeof(SE_SERVICE_RECORD));
+            *num_items = 1;
+            return OK;
+        }))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<2>(static_cast<USHORT>(0)), Return(OK)))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<2>(static_cast<USHORT>(0)), Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), SDBMAdapter_GetHandle())
+        .Times(1)
+        .WillOnce(Return((SDBM_CLIENT_HANDLE)0));
+
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), SDBM_API_IsServiceRefIsInDb(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<2>(static_cast<BOOLEAN>(TRUE)),
+            testing::SetArgPointee<3>(static_cast<USHORT>(0)),
+            Return(OK)));
+
+#ifdef EVOC_TARGET_ENABLED
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), ENGAPIDvbSimGetServiceType(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<1>(service_type),
+            Return(OK)));
+#else
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), SDBM_API_GetDvbServiceInfoByLocator(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([service_type](DVB_SERVICE_INFO *serv_info, LOCATOR *locator, BOOLEAN *is_sdt_info_available, SDBM_DB_TYPE db_type) -> STATUS {
+            (void)locator;
+            (void)db_type;
+            *serv_info = {};
+            serv_info->serv_type = service_type;
+            *is_sdt_info_available = static_cast<BOOLEAN>(TRUE);
+            return OK;
+        }));
+#endif
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), SDBM_API_ServTypeMaskFromServType(service_type))
+        .Times(1)
+        .WillOnce(Return(service_mask));
+
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), CLIENT_GetOWRDVBServiceFilterMask(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(supported_service_mask),
+            Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(), APIMalloc(testing::_))
+        .Times(1)
+        .WillOnce(Return(mvg_genre_vec.data()));
+
+    actual_status = OWRPARSER_ProcessSwimlaneManifest(mock_manifest, sizeof(mock_manifest));
+    EXPECT_EQ(actual_status, OK);
+
+    OWRPARSER_GetDiagnosticsData(reinterpret_cast<UBYTE*>(diagnostics_buffer), sizeof(diagnostics_buffer));
+    EXPECT_EQ(diagnostics_buffer[0], '0');
+    EXPECT_EQ(strstr(diagnostics_buffer, "-100"), nullptr);
+}
+
+TEST_F(AppEngineOwrParserTest, OWRPARSER_ProcessSwimlaneManifest_IncludeSupportedServiceMaskInMvcList)
+{
+    static UBYTE mock_manifest[] = "{}";
+    char diagnostics_buffer[128] = {0};
+    SE_SERVICE_RECORD mvc_service_list[OWR_MAX_MVC_SERVICES] = {};
+    const SERVICE_TYPE service_type = static_cast<SERVICE_TYPE>(1);
+    const SERVICE_TYPE_MASK service_mask = SERV_TYPE_MASK_DIGITAL_RADIO;
+    const ULONG supported_service_mask = SERV_TYPE_MASK_DIGITAL_RADIO;
+    STATUS actual_status = ERROR;
+    std::vector<SE_SERVICE_GENRE_RECORD> mvg_genre_vec(OWR_MAX_MVG_SERVICES);
+
+    mvc_service_list[0].serv_ref.service_id = 100;
+    mvc_service_list[0].serv_ref.transport_stream_id = 200;
+    mvc_service_list[0].serv_ref.original_network_id = 300;
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetZipCode(testing::_))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), SEQUERYAPI_GetList(testing::_, testing::_, testing::_, testing::_))
+        .Times(3)
+        .WillOnce(testing::Invoke([&mvc_service_list](SE_LIST_PARAM*, USHORT, USHORT* num_items, void* memory) -> STATUS {
+            memcpy(memory, mvc_service_list, sizeof(SE_SERVICE_RECORD));
+            *num_items = 1;
+            return OK;
+        }))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<2>(static_cast<USHORT>(0)), Return(OK)))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<2>(static_cast<USHORT>(0)), Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), SDBMAdapter_GetHandle())
+        .Times(1)
+        .WillOnce(Return((SDBM_CLIENT_HANDLE)0));
+
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), SDBM_API_IsServiceRefIsInDb(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<2>(static_cast<BOOLEAN>(TRUE)),
+            testing::SetArgPointee<3>(static_cast<USHORT>(0)),
+            Return(OK)));
+
+#ifdef EVOC_TARGET_ENABLED
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), ENGAPIDvbSimGetServiceType(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<1>(service_type),
+            Return(OK)));
+#else
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), SDBM_API_GetDvbServiceInfoByLocator(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([service_type](DVB_SERVICE_INFO *serv_info, LOCATOR *locator, BOOLEAN *is_sdt_info_available, SDBM_DB_TYPE db_type) -> STATUS {
+            (void)locator;
+            (void)db_type;
+            *serv_info = {};
+            serv_info->serv_type = service_type;
+            *is_sdt_info_available = static_cast<BOOLEAN>(TRUE);
+            return OK;
+        }));
+#endif
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(), SDBM_API_ServTypeMaskFromServType(service_type))
+        .Times(1)
+        .WillOnce(Return(service_mask));
+
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), CLIENT_GetOWRDVBServiceFilterMask(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(supported_service_mask),
+            Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(), APIMalloc(testing::_))
+        .Times(1)
+        .WillOnce(Return(mvg_genre_vec.data()));
+
+    actual_status = OWRPARSER_ProcessSwimlaneManifest(mock_manifest, sizeof(mock_manifest));
+    EXPECT_EQ(actual_status, OK);
+
+    OWRPARSER_GetDiagnosticsData(reinterpret_cast<UBYTE*>(diagnostics_buffer), sizeof(diagnostics_buffer));
+    EXPECT_EQ(diagnostics_buffer[0], '1');
+    EXPECT_NE(strstr(diagnostics_buffer, "-100"), nullptr);
 }
