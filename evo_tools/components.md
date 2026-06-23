@@ -14,3 +14,4 @@ player
 AppEngineRPC
 storage_util
 sdbm
+casm

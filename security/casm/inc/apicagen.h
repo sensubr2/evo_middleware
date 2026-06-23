@@ -1230,10 +1230,11 @@ typedef struct pl_app_qr_code_msg
     GCA_STATUS            ret_status;
 } PL_APP_QR_CODE_MSG;
 
-/*! \brief  Finger print(FP) dispaly status */
+/*! \brief  Finger print(FP) display status */
 typedef enum {
     FP_REMOVED = 0,
-    FP_DISPLAYED
+    FP_DISPLAYED,
+    FP_RECEIVED
 } FP_DISPLAY_STATUS;
 
 typedef struct _POSITION{

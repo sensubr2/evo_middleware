@@ -375,6 +375,10 @@ ifeq ($(FEATURE_NATIVE_FP),used)
 COMPONENT_CC_DEFINES+=ENABLE_NATIVE_FP_SUPPORT
 endif
 
+ifeq ($(FEATURE_FP_SANCTION_OSD), used)
+COMPONENT_CC_DEFINES+=ENABLE_FP_MONITORING
+endif
+
 ##############################
 # NVRAM Data Storage In Flash #
 ##############################

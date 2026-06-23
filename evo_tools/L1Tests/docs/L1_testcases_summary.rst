@@ -458,9 +458,29 @@ This section summarizes the test cases implemented in the storage_util component
 
 **Total storage_util Component Test Cases: 12**
 
+.. _casm_component_l1_testcases_summary:
+
+casm Component L1 Test cases Summary
+----------------------------------------------
+
+This section summarizes the test cases implemented in the casm component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - fprntTest.cpp
+     - 6
+     - This test suite validates ActionCasm_FP_OvertFingerprint(). Covers no-op paths when fingerprint is already displayed or preempted, CORE_PostApplicationEvent invocation under ENABLE_FP_MONITORING when OSD is full-screen (preempted result), CORE_PostApplicationEvent invocation when memory allocation fails (status stays NO_FINGERPRINT), verification that f_fp_params is copied from the supplied fp_params argument, and verification that the PL_CA_FP_MSG payload passed to CORE_PostApplicationEvent carries FP_RECEIVED as the display status.
+
+**Total casm Component Test Cases: 6**
+
 Total Test Case Count
 ---------------------
-Total test case count is **907**.
+Total test case count is **913**.
 
 .. note::
-   This includes test cases from all components: AppEngine (238), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (62), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (12).
+   This includes test cases from all components: AppEngine (238), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (62), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).

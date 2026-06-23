@@ -11784,6 +11784,17 @@ static STATUS HandleCAStatusEvents(_in_ ULONG event, _in_ void* payload, BOOLEAN
         break;
 #endif/* ENABLED_WATER_MARKING_SUPPORT */
 
+#ifdef ENABLE_FP_MONITORING
+        case EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS:
+        {
+            PL_CA_FP_MSG *fp_msg = (PL_CA_FP_MSG *)payload;
+            EPGE_DBG(("Case: EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS x=%d y=%d width=%d height=%d fp_display_status=%d",
+                      fp_msg->x, fp_msg->y, fp_msg->width, fp_msg->height, fp_msg->fp_display_status));
+            status = OK;
+        }
+        break;
+#endif /* ENABLE_FP_MONITORING */
+
         default:
             status = STATUS_CONTINUE;
         break;

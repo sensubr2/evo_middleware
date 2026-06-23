@@ -455,6 +455,10 @@ void ActionCasm_FP_OvertFingerprint(FP_PARAMS *fp_params)
     PL_CA_OSD_MSG ca_msg_payload = {0, 0, 0, 0};
 #endif   /*CI_SUPPORT*/
 
+#ifdef ENABLE_FP_MONITORING
+    PL_CA_FP_MSG fp_msg_payload = {0, 0, 0, 0, FP_REMOVED};
+#endif /* ENABLE_FP_MONITORING */
+
     if(f_fingerprint_status == NO_FINGERPRINT)
     {
 #ifdef CI_SUPPORT
@@ -466,6 +470,17 @@ void ActionCasm_FP_OvertFingerprint(FP_PARAMS *fp_params)
                                        sizeof(ca_msg_payload) );
         }
 #endif   /*CI_SUPPORT*/
+
+#ifdef ENABLE_FP_MONITORING
+        fp_msg_payload.x = GET_FP_USHORT(XPOS, fp_params->region_data);
+        fp_msg_payload.y = GET_FP_USHORT(YPOS, fp_params->region_data);
+        fp_msg_payload.width = GET_FP_USHORT(WIDTH, fp_params->region_data);
+        fp_msg_payload.height = GET_FP_USHORT(HEIGHT, fp_params->region_data);
+        fp_msg_payload.fp_display_status = FP_RECEIVED;
+        CORE_PostApplicationEvent( EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS,
+                                   &fp_msg_payload,
+                                   sizeof(fp_msg_payload) );
+#endif /* ENABLE_FP_MONITORING */
 
         if((status = OvertGenerateDisplay(fp_params)) == OK)
         {
