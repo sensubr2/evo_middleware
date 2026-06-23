@@ -1,0 +1,1241 @@
+========================================================================
+[CR900_CR852] Free Preview (FP) Status Monitoring, NIT Linkage Processing and Sanction OSD
+========================================================================
+
+:Author: Code Designer Agent
+:Date: 2026-06-23
+:Version: 1.0
+:Status: In Progress
+:JIRA ID: CR900_CR852 (EVOLUTION-266 to EVOLUTION-321)
+
+.. _index:
+
+Index
+=====
+
+1. `Stories <#stories>`_ - Pull requests/stories associated with this EPIC, with authors, dates, and links
+2. `Overview <#overview>`_ - Feature overview and key design decisions at a glance
+3. `Story: EVOLUTION-266 — Analysis & Design <#story-evolution-266--analysis--design>`_ - Spike and analysis for CR852 FP/NIT Linkage/Sanction OSD
+4. `Story: EVOLUTION-267 — RST Creation & Check-in <#story-evolution-267--rst-creation--check-in>`_ - Design documentation creation and check-in
+5. `Story: EVOLUTION-268 — CASM to Notify FP Status to AppEngine <#story-evolution-268--casm-to-notify-fp-status-to-appengine>`_ - CA Service Mapping notifying Free Preview status changes
+6. `Story: EVOLUTION-316 — Process NIT Linkage Boot-up Case <#story-evolution-316--process-nit-linkage-boot-up-case>`_ - AppEngine processing NIT Linkage during system boot
+7. `Story: EVOLUTION-317 — Process NIT Linkage Update Table Case <#story-evolution-317--process-nit-linkage-update-table-case>`_ - AppEngine handling NIT Linkage table updates at runtime
+8. `Story: EVOLUTION-318 — FP Monitoring Timer Logic Handling <#story-evolution-318--fp-monitoring-timer-logic-handling>`_ - Timer-based periodic monitoring of Free Preview status
+9. `Story: EVOLUTION-319 — Exempt Condition Handling <#story-evolution-319--exempt-condition-handling>`_ - AppEngine logic to detect and handle exempt conditions
+10. `Story: EVOLUTION-320 — Interactive App Handling <#story-evolution-320--interactive-app-handling>`_ - Sanction OSD behaviour when interactive applications are active
+11. `Story: EVOLUTION-321 — EPGEngine Java & Native Interface APIs for Sanction OSD & Diagnostics <#story-evolution-321--epgengine-java--native-interface-apis-for-sanction-osd--diagnostics>`_ - EPGEngine Java and Native layer API exposure
+12. `L1 Test Coverage Summary <#l1-test-coverage-summary>`_ - Consolidated L1 unit test coverage across all stories
+13. `L3 Integration Test Coverage Summary <#l3-integration-test-coverage-summary>`_ - Consolidated L3 integration test scenarios across all stories
+14. `L4 Validation Use Cases <#l4-validation-use-cases>`_ - Detailed L4 system-level validation test cases
+15. `Acceptance Criteria <#acceptance-criteria>`_ - Acceptance criteria for the User Stories of this EPIC
+16. `Change History <#change-history>`_ - Version history of this design document
+
+----
+
+.. _Stories:
+
+Stories
+=======
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 12 15 15 20 8 13 12
+
+   * - Sr No.
+     - Jira-Ticket
+     - Feature/Story Requirement ID
+     - Author / Owner
+     - Link to PR
+     - Date of Merge
+     - Story Section
+     - Testcase ID
+   * - 1
+     - EVOLUTION-266
+     - REQ-EVOLUTION-266
+     - TBD / TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-266 — Analysis & Design <#story-evolution-266--analysis--design>`_
+     - TC-EVOLUTION-266
+   * - 2
+     - EVOLUTION-267
+     - REQ-EVOLUTION-267
+     - Code Designer Agent / TBD
+     - TBD
+     - 2026-06-23
+     - `Story: EVOLUTION-267 — RST Creation & Check-in <#story-evolution-267--rst-creation--check-in>`_
+     - TC-EVOLUTION-267
+   * - 3
+     - EVOLUTION-268
+     - REQ-EVOLUTION-268
+     - TBD / TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-268 — CASM to Notify FP Status to AppEngine <#story-evolution-268--casm-to-notify-fp-status-to-appengine>`_
+     - TC-EVOLUTION-268
+   * - 4
+     - EVOLUTION-316
+     - REQ-EVOLUTION-316
+     - TBD / TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-316 — Process NIT Linkage Boot-up Case <#story-evolution-316--process-nit-linkage-boot-up-case>`_
+     - TC-EVOLUTION-316
+   * - 5
+     - EVOLUTION-317
+     - REQ-EVOLUTION-317
+     - TBD / TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-317 — Process NIT Linkage Update Table Case <#story-evolution-317--process-nit-linkage-update-table-case>`_
+     - TC-EVOLUTION-317
+   * - 6
+     - EVOLUTION-318
+     - REQ-EVOLUTION-318
+     - TBD / TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-318 — FP Monitoring Timer Logic Handling <#story-evolution-318--fp-monitoring-timer-logic-handling>`_
+     - TC-EVOLUTION-318
+   * - 7
+     - EVOLUTION-319
+     - REQ-EVOLUTION-319
+     - TBD / TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-319 — Exempt Condition Handling <#story-evolution-319--exempt-condition-handling>`_
+     - TC-EVOLUTION-319
+   * - 8
+     - EVOLUTION-320
+     - REQ-EVOLUTION-320
+     - TBD / TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-320 — Interactive App Handling <#story-evolution-320--interactive-app-handling>`_
+     - TC-EVOLUTION-320
+   * - 9
+     - EVOLUTION-321
+     - REQ-EVOLUTION-321
+     - TBD / TBD
+     - TBD
+     - TBD
+     - `Story: EVOLUTION-321 — EPGEngine Java & Native Interface APIs for Sanction OSD & Diagnostics <#story-evolution-321--epgengine-java--native-interface-apis-for-sanction-osd--diagnostics>`_
+     - TC-EVOLUTION-321
+
+----
+
+.. _Overview:
+
+Overview
+========
+
+CR852 introduces a **Free Preview (FP) Status Monitoring and Sanction OSD** feature for the Tataplay CR900 platform. The CA Service Mapping (CASM) component already uses CEMS NIT Linkage to download and version the CA service mapping database. CR852 extends this mechanism to detect when the operator is broadcasting in **Free Preview (FP)** mode and to enforce a **Sanction OSD** (on-screen display overlay) to notify subscribers about the FP status.
+
+The key architectural additions are:
+
+- **CASM ↔ AppEngine notification channel**: CASM notifies AppEngine whenever the Free Preview status changes (entering or leaving FP mode), derived from NIT Linkage processing.
+- **NIT Linkage Processing**: AppEngine processes the CEMS NIT Linkage table on boot-up (using the persisted NIT state) and on each NIT table update event. The linkage descriptor carries FP indicator bits that drive the sanction logic.
+- **FP Monitoring Timer**: A periodic software timer in AppEngine re-evaluates FP status at configured intervals, ensuring timely OSD updates even when NIT events are sparse.
+- **Exempt Condition Handling**: Certain device or application states (e.g. recording, no active stream, menu navigation) exempt the STB from showing the Sanction OSD.
+- **Interactive App Handling**: When an interactive application (portal/teletext) is in the foreground, the Sanction OSD display policy is adjusted to avoid UI conflicts.
+- **EPGEngine APIs**: The EPGEngine layer exposes both Java and JNI/Native interfaces for the application to query FP/sanction status and for diagnostics reporting.
+
+The overall flow is: NIT Linkage received → CASM processes linkage → CASM notifies AppEngine of FP status → AppEngine evaluates exempt/interactive conditions → AppEngine triggers Sanction OSD via EPGEngine API → EPGEngine renders OSD and provides diagnostics.
+
+----
+
+.. _story-evolution-266--analysis--design:
+
+Story: EVOLUTION-266 — Analysis & Design
+=========================================
+
+Spike and analysis story for the CR852 FP Status Monitoring and Sanction OSD feature. Covers requirements gathering, architecture decisions, component interaction analysis, and design documentation for all subsequent implementation stories (EVOLUTION-268 through EVOLUTION-321).
+
+Design
+------
+
+**Scope:** Architecture analysis for CR852. Define component boundaries, data flows, timer policies, exempt conditions, interactive app policies, and EPGEngine API contracts for the entire feature.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +-----------------------------------------------------+
+    |                     EPGEngine (Java)                |
+    |   SanctionOSDManager.java / DiagnosticsManager.java |
+    |   (New: showSanctionOSD / hideSanctionOSD / getInfo)|
+    +--------------------------+--------------------------+
+                               | JNI
+    +--------------------------v--------------------------+
+    |                  EPGEngine (Native)                 |
+    |  natcaservicemapping.c / natdiagnostics.c (New APIs)|
+    +--------------------------+--------------------------+
+                               | ENGAPIxxx calls
+    +--------------------------v--------------------------+
+    |                     AppEngine                       |
+    |   caservicemapping.c  (CASM - existing + new FP)    |
+    |   fpmonitor.c         (NEW: FP Timer & OSD control) |
+    +--------------------------+--------------------------+
+          |                         |
+          | CEMS NIT Linkage        | Exempt / Interactive
+          v                         v
+    +-----+-------+     +-----------+-----------+
+    | dvbsim /    |     | AppEngine state:       |
+    | NIT Table   |     | recording, menu, ITV   |
+    +-------------+     +-----------------------+
+
+**Data Flow (end-to-end):**
+
+.. code-block:: text
+
+    [DVB broadcast] --- NIT table update ---> [Core DBMAN / DVBSIM]
+                                                      |
+                               EVT_NEW_NIT / boot-up  |
+                                                      v
+                                          [CASM: CASERVICEMAPPING_HandleNewNIT()
+                                           or CASERVICEMAPPING_Init()]
+                                                      |
+                              FP indicator in linkage |
+                                                      v
+                                          [CASM: NotifyFPStatus(FP_ACTIVE / FP_INACTIVE)]
+                                                      |
+                                                      v
+                                          [AppEngine FP Monitor module]
+                                              |               |
+                              Exempt check    |               | FP Monitoring Timer
+                              Interactive     |               | (periodic re-check)
+                              App check       |               |
+                                              v               |
+                              [Sanction OSD decision]  <------+
+                                              |
+                          Show OSD            |  Hide OSD
+                              v               v
+                    [EPGEngine JNI]   [EPGEngine JNI]
+                    natcaservicemapping.c → Java SanctionOSDManager
+                                              |
+                                      [Diagnostics API]
+
+**Design Rationale:**
+
+- CASM is the natural owner of NIT Linkage processing (it already reads CEMS NIT Linkage version); extending it to carry FP status minimises new coupling.
+- The FP Monitor module in AppEngine decouples the OSD policy (timers, exemptions, interactive handling) from CASM's data-acquisition responsibility.
+- EPGEngine APIs follow the existing JNI bridge pattern (natvideoguard, natdiagnostics) to keep the Java-C boundary consistent.
+
+Implementation
+--------------
+
+**Scope of Analysis:** This story produces no deliverable code. Outputs are design specifications consumed by EVOLUTION-268 through EVOLUTION-321.
+
+**Files to be Changed (planned across all stories):**
+
+- ``engine/AppEngine/code/caservicemapping.c`` / ``caservicemapping.h`` — FP status detection and notification (EVOLUTION-268)
+- ``engine/AppEngine/code/fpmonitor.c`` / ``fpmonitor.h`` — New FP monitor module (EVOLUTION-316, 317, 318, 319, 320)
+- ``engine/epgengine/Native/code/com/nds/epg/videoguard/natcaservicemapping.c`` / ``.h`` — New native APIs (EVOLUTION-321)
+- ``engine/epgengine/Java/code/com/nds/epg/videoguard/SanctionOSDManager.java`` — New Java class (EVOLUTION-321)
+
+Threads Involved
+----------------
+
+**Main Thread / AppEngine Task:**
+
+- All analysis and design work; no runtime threads are affected by this story.
+
+**Thread Safety:**
+
+- Thread safety policy defined during spike: all FP state mutations serialised through the AppEngine task event queue.
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- No runtime memory impact; analysis story only.
+
+**Memory Management:**
+
+- Memory impact documented per implementation story (EVOLUTION-268 through EVOLUTION-321).
+
+----
+
+.. _story-evolution-267--rst-creation--check-in:
+
+Story: EVOLUTION-267 — RST Creation & Check-in
+================================================
+
+Design documentation creation for the CR852 feature. This RST file (``CR900_CR852.rst``) is the deliverable of this story, consolidated under JIRA ticket CR852 following the standard design documentation workflow.
+
+Design
+------
+
+**Scope:** Author and commit the CR852 design document using the code-designer-agent following the IPDTH-SAMPLE.rst template.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    [Code Designer Agent]
+           |
+           | generates
+           v
+    [evo_mw_design_rst/Tataplay/CR900_CR852.rst]
+           |
+           | documents
+           v
+    [All implementation stories: EVOLUTION-268 to EVOLUTION-321]
+
+**Data Flow:**
+
+.. code-block:: text
+
+    Story requirements (EVOLUTION-266 to EVOLUTION-321)
+        --> Code Designer Agent analysis
+            --> RST document (this file)
+                --> Committed to evo_mw_design_rst/Tataplay/CR900_CR852.rst
+
+**Design Rationale:**
+
+- Using a single consolidated RST per JIRA ticket ID keeps all related story designs together for review and traceability.
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``evo_mw_design_rst/Tataplay/CR900_CR852.rst`` — Created/updated by this story
+
+**Module Descriptions:**
+
+- This file is the sole deliverable of EVOLUTION-267.
+
+Threads Involved
+----------------
+
+**Main Thread / AppEngine Task:**
+
+- Documentation story; no runtime thread impact.
+
+**Thread Safety:**
+
+- N/A.
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- N/A.
+
+**Memory Management:**
+
+- N/A.
+
+----
+
+.. _story-evolution-268--casm-to-notify-fp-status-to-appengine:
+
+Story: EVOLUTION-268 — CASM to Notify FP Status to AppEngine
+=============================================================
+
+The CA Service Mapping (CASM) component already processes CEMS NIT Linkage to version-manage the CA service database. This story extends CASM to extract the **Free Preview (FP) indicator** from the CEMS NIT Linkage descriptor and notify AppEngine whenever the FP status changes (active ↔ inactive).
+
+Design
+------
+
+**Scope:** Add FP status detection inside ``CASERVICEMAPPING_HandleNewNIT()`` and ``CASERVICEMAPPING_Init()``. Add a new notification callback type and registration API so AppEngine can subscribe to FP status changes.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +--------------------------------------------------+
+    |  CASERVICEMAPPING (caservicemapping.c/.h)        |
+    |                                                  |
+    |  HandleNewNIT()   <--- EVT_NEW_NIT               |
+    |  Init()           <--- boot-up                   |
+    |                                                  |
+    |  ExtractFPIndicator(nit_linkage_buffer)  [NEW]   |
+    |  NotifyFPStatusHandler(FP_ACTIVE/INACTIVE) [NEW] |
+    |  RegisterFPStatusHandler(handler)          [NEW] |
+    +------------------+-------------------------------+
+                       |
+                       | callback
+                       v
+    +------------------+-------------------------------+
+    |  AppEngine FP Monitor (fpmonitor.c)              |
+    |  HandleFPStatusChange(FP_STATUS status)   [NEW]  |
+    +--------------------------------------------------+
+
+**Data Flow:**
+
+.. code-block:: text
+
+    DVB broadcast --> NIT table updated
+        |
+        v
+    CASERVICEMAPPING_HandleNewNIT() / CASERVICEMAPPING_Init()
+        |
+        +---> ENGAPIDvbSimGetLinkageService(TABLE_TYPE_NIT, f_cems_nit_linkage)
+        |         Returns: buffer (NIT linkage descriptor data)
+        |
+        +---> ExtractFPIndicator(buffer, length)
+        |         Returns: FP_STATUS_ACTIVE / FP_STATUS_INACTIVE
+        |
+        +---> if FP status changed since last notification:
+        |         NotifyFPStatusHandler(new_fp_status)
+        |             --> registered handler: AppEngine_HandleFPStatusChange()
+
+**Design Rationale:**
+
+- CASM already holds ``f_cems_nit_linkage`` and calls ``ENGAPIDvbSimGetLinkageService()``, making it the natural place to read the FP indicator without duplicating NIT parsing.
+- A callback registration pattern (mirroring ``CaServiceMapperStatusHandler``) avoids tight coupling between CASM and the FP monitor module.
+- FP status is stored as a static variable in CASM and compared on every NIT event to avoid spurious callbacks when status is unchanged.
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``engine/AppEngine/code/caservicemapping.c`` — Add ``ExtractFPIndicator()``, ``f_fp_status`` static variable, ``NotifyFPStatusHandler()``, and call sites in ``CASERVICEMAPPING_HandleNewNIT()`` and ``CASERVICEMAPPING_Init()``.
+- ``engine/AppEngine/include/caservicemapping.h`` — Add ``FP_STATUS`` enum, ``FPStatusHandler`` callback typedef, and ``CASERVICEMAPPING_RegisterFPStatusHandler()`` prototype.
+
+**Module Descriptions:**
+
+- **``ExtractFPIndicator()``**: Parses the NIT linkage descriptor buffer to extract the FP indicator bit (operator-specific field position defined in client configuration via ``CLIENT_CEMS_NIT_LINKAGE``).
+- **``CASERVICEMAPPING_RegisterFPStatusHandler()``**: Public API called by AppEngine during initialisation to register its FP status change callback.
+- **``NotifyFPStatusHandler()``**: Internal function that calls the registered handler if FP status has changed.
+
+Threads Involved
+----------------
+
+**Main Thread / AppEngine Task:**
+
+- ``CASERVICEMAPPING_HandleNewNIT()`` runs in the AppEngine task context. The FP status callback is therefore always invoked in the AppEngine task thread, requiring no additional synchronisation.
+
+**Thread Safety:**
+
+- ``f_fp_status`` is a static module variable mutated only within the AppEngine task. No mutex is required.
+- The ``FPStatusHandler`` function pointer is set once during init (``CASERVICEMAPPING_RegisterFPStatusHandler()``) before any NIT events arrive, so it is safe to read without a lock.
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- One new static variable: ``static FP_STATUS f_fp_status = FP_STATUS_UNKNOWN;`` (~1 byte).
+- One new function pointer: ``static FPStatusHandler NotifyFPStatusChangeHandler = NULL;`` (4–8 bytes).
+- No heap allocation.
+
+**Memory Management:**
+
+- All new state is static; no allocation or deallocation is required.
+
+----
+
+.. _story-evolution-316--process-nit-linkage-boot-up-case:
+
+Story: EVOLUTION-316 — Process NIT Linkage Boot-up Case
+========================================================
+
+On system boot, AppEngine must determine the initial FP status from the persisted NIT Linkage data before the live NIT table arrives from the broadcast. This story adds boot-up NIT Linkage processing to the AppEngine FP monitor module.
+
+Design
+------
+
+**Scope:** During AppEngine initialisation, read the persisted CEMS NIT Linkage state (via CASM) and set the initial FP status, so the Sanction OSD can be shown immediately if the box boots into a Free Preview period.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +--------------------------------------------------+
+    |  AppEngine Init (appinit.c)                      |
+    |  APPINIT_Init() → FPMONITOR_Init()      [NEW]    |
+    +--------------------+-----------------------------+
+                         |
+                         v
+    +--------------------+-----------------------------+
+    |  FP Monitor (fpmonitor.c)                        |
+    |  FPMONITOR_Init()                        [NEW]   |
+    |    --> CASERVICEMAPPING_GetFPStatus()    [NEW]    |
+    |    --> Set initial f_fp_status                   |
+    |    --> Start FP Monitoring Timer                 |
+    |    --> Evaluate Sanction OSD (if FP active)      |
+    +--------------------------------------------------+
+                         |
+                         v
+    +--------------------------------------------------+
+    |  CASM (caservicemapping.c)                       |
+    |  CASERVICEMAPPING_GetFPStatus()         [NEW]    |
+    |    --> Returns last-known f_fp_status            |
+    +--------------------------------------------------+
+
+**Data Flow:**
+
+.. code-block:: text
+
+    System boot
+        |
+        v
+    APPINIT_Init()
+        |
+        +---> CASERVICEMAPPING_Init()
+        |         (loads persisted DB, sets f_fp_status from persisted NIT if available)
+        |
+        +---> FPMONITOR_Init()
+                  |
+                  +---> CASERVICEMAPPING_GetFPStatus() --> initial_fp_status
+                  |
+                  +---> if initial_fp_status == FP_STATUS_ACTIVE:
+                  |         EvaluateSanctionOSD() --> show OSD (if not exempt)
+                  |
+                  +---> StartFPMonitoringTimer(CLIENT_FP_MONITOR_INTERVAL)
+
+**Design Rationale:**
+
+- Reading persisted NIT status at boot avoids a window where the STB is running in FP mode but no Sanction OSD is shown before the live NIT arrives.
+- ``FPMONITOR_Init()`` is called after ``CASERVICEMAPPING_Init()`` to guarantee that CASM's persisted state is available.
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``engine/AppEngine/code/fpmonitor.c`` / ``fpmonitor.h`` — New module. ``FPMONITOR_Init()``, ``FPMONITOR_HandleFPStatusChange()``, and internal timer and OSD control functions.
+- ``engine/AppEngine/code/appinit.c`` — Call ``FPMONITOR_Init()`` after ``CASERVICEMAPPING_Init()``.
+- ``engine/AppEngine/include/caservicemapping.h`` — Add ``CASERVICEMAPPING_GetFPStatus()`` prototype.
+- ``engine/AppEngine/code/caservicemapping.c`` — Implement ``CASERVICEMAPPING_GetFPStatus()``.
+
+**Module Descriptions:**
+
+- **``fpmonitor.c``**: New AppEngine module owning all FP monitoring logic. Registers as the FP status handler with CASM, manages the FP monitoring timer, evaluates exempt and interactive conditions, and controls Sanction OSD display.
+- **``FPMONITOR_Init()``**: Called at boot. Reads initial FP status from CASM, starts the monitoring timer, and triggers an initial OSD evaluation.
+
+Threads Involved
+----------------
+
+**Main Thread / AppEngine Task:**
+
+- ``FPMONITOR_Init()`` and ``CASERVICEMAPPING_GetFPStatus()`` run synchronously in the AppEngine task during boot-up.
+
+**Thread Safety:**
+
+- ``f_fp_status`` in CASM is only read (not written) by ``GetFPStatus()``; writes only occur in ``HandleNewNIT()`` which is also in the AppEngine task — no race condition.
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- ``fpmonitor.c`` static state: ``FP_STATUS f_current_fp_status``, ``TIMEUTIL_TIMER f_fp_monitor_timer``, ``BOOLEAN f_sanction_osd_active`` (~12 bytes total).
+- No heap allocation.
+
+**Memory Management:**
+
+- All static; no dynamic allocation or deallocation.
+
+----
+
+.. _story-evolution-317--process-nit-linkage-update-table-case:
+
+Story: EVOLUTION-317 — Process NIT Linkage Update Table Case
+=============================================================
+
+After boot, AppEngine must react to runtime NIT table update events that may change the FP status. This story connects the CASM FP status change notification (EVOLUTION-268) to the AppEngine FP monitor module.
+
+Design
+------
+
+**Scope:** Handle ``FP_STATUS_ACTIVE`` / ``FP_STATUS_INACTIVE`` transitions delivered by CASM at runtime (new NIT table received), and update the Sanction OSD accordingly.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    [DVB broadcast runtime NIT update]
+              |
+              v
+    [CASM: CASERVICEMAPPING_HandleNewNIT()]
+              |   FP status change detected
+              v
+    [CASM: NotifyFPStatusHandler(new_status)]
+              |
+              v (registered callback)
+    [FP Monitor: FPMONITOR_HandleFPStatusChange(new_status)]
+              |
+              +---> Update f_current_fp_status
+              |
+              +---> EvaluateSanctionOSD()
+                        |
+                        +-- FP active + not exempt + not interactive app
+                        |       --> ShowSanctionOSD()
+                        |
+                        +-- FP inactive OR exempt OR interactive app
+                                --> HideSanctionOSD()
+
+**Data Flow:**
+
+.. code-block:: text
+
+    CASM FP status callback: FPMONITOR_HandleFPStatusChange(FP_STATUS_ACTIVE)
+        |
+        +---> f_current_fp_status = FP_STATUS_ACTIVE
+        |
+        +---> EvaluateSanctionOSD()
+                  |
+                  +---> IsExemptCondition() --> TRUE/FALSE
+                  +---> IsInteractiveAppActive() --> TRUE/FALSE
+                  |
+                  +---> if FP_ACTIVE && !exempt && !interactive_app:
+                  |         ENGAPIShowSanctionOSD()
+                  |
+                  +---> else:
+                            ENGAPIHideSanctionOSD()
+
+**Design Rationale:**
+
+- Centralising the OSD decision in ``EvaluateSanctionOSD()`` (called from both NIT update path and timer path) prevents duplication and ensures a single place to maintain exempt/interactive logic.
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``engine/AppEngine/code/fpmonitor.c`` — Implement ``FPMONITOR_HandleFPStatusChange()`` and ``EvaluateSanctionOSD()``.
+- ``engine/AppEngine/code/caservicemapping.c`` — Register ``FPMONITOR_HandleFPStatusChange`` as the FP status handler.
+
+**Module Descriptions:**
+
+- **``FPMONITOR_HandleFPStatusChange()``**: Callback invoked by CASM. Updates the local FP status and calls ``EvaluateSanctionOSD()``.
+- **``EvaluateSanctionOSD()``**: Central decision function determining whether the Sanction OSD should be shown or hidden.
+
+Threads Involved
+----------------
+
+**Main Thread / AppEngine Task:**
+
+- The CASM notification callback is invoked in the AppEngine task. ``FPMONITOR_HandleFPStatusChange()`` therefore runs in the same task.
+
+**Thread Safety:**
+
+- All accesses to ``f_current_fp_status`` and ``f_sanction_osd_active`` are confined to the AppEngine task.
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- No new memory beyond what EVOLUTION-316 allocated.
+
+**Memory Management:**
+
+- No dynamic allocation.
+
+----
+
+.. _story-evolution-318--fp-monitoring-timer-logic-handling:
+
+Story: EVOLUTION-318 — FP Monitoring Timer Logic Handling
+==========================================================
+
+A periodic software timer ensures that FP status and Sanction OSD state are re-evaluated even when NIT events are absent (e.g., long intervals between NIT transmissions or missed NIT packets).
+
+Design
+------
+
+**Scope:** Implement the FP monitoring timer inside ``fpmonitor.c``. The timer fires at a client-configurable interval, re-queries CASM for the latest FP status, and calls ``EvaluateSanctionOSD()``.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +--------------------------------------------------+
+    |  FP Monitor (fpmonitor.c)                        |
+    |                                                  |
+    |  FPMONITOR_Init()                                |
+    |    --> TIMEUTIL_StartTimer(f_fp_monitor_timer,   |
+    |            FP_MONITOR_INTERVAL,                  |
+    |            FPMonitorTimerCallback)               |
+    |                                                  |
+    |  FPMonitorTimerCallback()       [periodic]       |
+    |    --> CASERVICEMAPPING_GetFPStatus()            |
+    |    --> EvaluateSanctionOSD()                     |
+    |    --> TIMEUTIL_RestartTimer(f_fp_monitor_timer) |
+    +--------------------------------------------------+
+
+**Data Flow:**
+
+.. code-block:: text
+
+    Timer fires (every FP_MONITOR_INTERVAL seconds)
+        |
+        v
+    FPMonitorTimerCallback()
+        |
+        +---> CASERVICEMAPPING_GetFPStatus() --> current_fp_status
+        |
+        +---> if current_fp_status != f_current_fp_status:
+        |         f_current_fp_status = current_fp_status
+        |
+        +---> EvaluateSanctionOSD()
+        |
+        +---> TIMEUTIL_RestartTimer(f_fp_monitor_timer, FP_MONITOR_INTERVAL)
+
+**Design Rationale:**
+
+- The timer provides a safety net independent of NIT event delivery, which can be unreliable under weak signal conditions.
+- The timer interval is client-configurable (``CLIENT_FP_MONITOR_INTERVAL``) to allow operators to trade off responsiveness against CPU load.
+- Restarting (rather than creating) the timer on each callback avoids repeated timer allocation/deallocation overhead.
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``engine/AppEngine/code/fpmonitor.c`` — Add ``FPMonitorTimerCallback()``, timer start/restart logic in ``FPMONITOR_Init()``.
+- ``engine/AppEngine/code/client.c`` — Add ``CLIENT_GetFPMonitorInterval()`` reading ``CLIENT_FP_MONITOR_INTERVAL``.
+- ``engine/AppEngine/include/clientdef.h`` — Add ``CLIENT_FP_MONITOR_INTERVAL`` define (default value, e.g. 30 seconds).
+
+**Module Descriptions:**
+
+- **``FPMonitorTimerCallback()``**: Periodic timer callback. Re-evaluates FP status and OSD state.
+- **``CLIENT_GetFPMonitorInterval()``**: Returns the operator-configured timer interval.
+
+Threads Involved
+----------------
+
+**Main Thread / AppEngine Task:**
+
+- Timer callback is dispatched via the AppEngine event queue and executes in the AppEngine task.
+
+**Thread Safety:**
+
+- All state accesses remain in the AppEngine task; no additional locking required.
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- ``TIMEUTIL_TIMER f_fp_monitor_timer`` — already accounted for in EVOLUTION-316.
+
+**Memory Management:**
+
+- Timer memory is managed by the ``TIMEUTIL`` subsystem; no explicit deallocation needed.
+
+----
+
+.. _story-evolution-319--exempt-condition-handling:
+
+Story: EVOLUTION-319 — Exempt Condition Handling
+=================================================
+
+Certain STB states must exempt the Sanction OSD from being shown even when FP status is active. This story implements the ``IsExemptCondition()`` function and integrates it with ``EvaluateSanctionOSD()``.
+
+Design
+------
+
+**Scope:** Define and implement the conditions under which the Sanction OSD is suppressed despite FP being active. Exempt conditions include (but are not limited to): no active stream/playback, standby state, recording-only state, and operator-defined client configuration flags.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +--------------------------------------------------+
+    |  EvaluateSanctionOSD() in fpmonitor.c            |
+    |                                                  |
+    |  IsExemptCondition()          [NEW]              |
+    |    |                                             |
+    |    +---> APPSTATE_IsInStandby()                  |
+    |    +---> STREAM_IsPlaying()                      |
+    |    +---> CLIENT_IsSanctionOSDExempt()            |
+    |    +---> ... (additional operator conditions)    |
+    |                                                  |
+    |  Returns: BOOLEAN exempt                         |
+    +--------------------------------------------------+
+
+**Data Flow:**
+
+.. code-block:: text
+
+    EvaluateSanctionOSD()
+        |
+        +---> IsExemptCondition()
+        |         |
+        |         +---> APPSTATE_IsInStandby() --> TRUE  [exempt]
+        |         +---> STREAM_IsPlaying() == FALSE --> TRUE  [exempt: no stream]
+        |         +---> CLIENT_IsSanctionOSDExempt() --> TRUE  [operator config exempt]
+        |         |
+        |         Returns: TRUE (exempt) or FALSE (not exempt)
+        |
+        +---> if exempt: HideSanctionOSD() or skip show
+        +---> if not exempt + FP active: ShowSanctionOSD()
+
+**Design Rationale:**
+
+- Exempting standby and no-stream states prevents the OSD from appearing on a blank/idle screen where it serves no purpose.
+- The operator client configuration flag (``CLIENT_IsSanctionOSDExempt()``) allows per-operator deployment customisation.
+- The exempt logic is centralised in a single function to make audit and future extension straightforward.
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``engine/AppEngine/code/fpmonitor.c`` — Implement ``IsExemptCondition()``.
+- ``engine/AppEngine/code/client.c`` — Add ``CLIENT_IsSanctionOSDExempt()`` reading operator client config.
+- ``engine/AppEngine/include/clientdef.h`` — Add ``CLIENT_SANCTION_OSD_EXEMPT_CONDITION`` define.
+
+**Module Descriptions:**
+
+- **``IsExemptCondition()``**: Aggregates all exempt condition checks and returns a single boolean.
+- **``CLIENT_IsSanctionOSDExempt()``**: Reads operator-specific client configuration to allow static deployment exemptions.
+
+Threads Involved
+----------------
+
+**Main Thread / AppEngine Task:**
+
+- ``IsExemptCondition()`` is always called from ``EvaluateSanctionOSD()``, which runs in the AppEngine task.
+
+**Thread Safety:**
+
+- ``APPSTATE_IsInStandby()`` and ``STREAM_IsPlaying()`` are read-only queries on state maintained in the AppEngine task; safe to call without locking.
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- No new memory; ``IsExemptCondition()`` uses only stack-allocated local variables.
+
+**Memory Management:**
+
+- N/A.
+
+----
+
+.. _story-evolution-320--interactive-app-handling:
+
+Story: EVOLUTION-320 — Interactive App Handling
+================================================
+
+When an interactive application (e.g. a portal application, teletext, or broadcast HTML app) is active in the foreground, displaying the Sanction OSD simultaneously may cause UI conflicts. This story adds interactive-app awareness to the FP monitor module.
+
+Design
+------
+
+**Scope:** Implement ``IsInteractiveAppActive()`` in ``fpmonitor.c`` and integrate it with ``EvaluateSanctionOSD()``. When an interactive app is active, the Sanction OSD is suppressed or deferred.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +--------------------------------------------------+
+    |  EvaluateSanctionOSD() in fpmonitor.c            |
+    |                                                  |
+    |  IsInteractiveAppActive()     [NEW]              |
+    |    |                                             |
+    |    +---> APPMGR_IsInteractiveAppRunning()        |
+    |    +---> AITHANDLER_IsInteractiveServiceActive() |
+    |                                                  |
+    |  Returns: BOOLEAN interactive_app_active         |
+    +--------------------------------------------------+
+
+**Data Flow:**
+
+.. code-block:: text
+
+    EvaluateSanctionOSD()
+        |
+        +---> IsInteractiveAppActive()
+        |         |
+        |         +---> APPMGR_IsInteractiveAppRunning()   --> TRUE/FALSE
+        |         +---> AITHANDLER_IsInteractiveServiceActive() --> TRUE/FALSE
+        |         |
+        |         Returns: TRUE if any interactive app is foreground
+        |
+        +---> if FP active && !exempt && !interactive_app_active:
+        |         ShowSanctionOSD()
+        |
+        +---> if interactive_app_active:
+                  DeferSanctionOSD()  (or HideSanctionOSD() depending on policy)
+
+**Design Rationale:**
+
+- Interactive apps typically render full-screen overlays; placing the Sanction OSD on top could obscure critical interactive content.
+- Deferral policy (versus suppression) is operator-configurable: the timer callback will re-evaluate once the interactive app exits.
+- ``APPMGR_IsInteractiveAppRunning()`` and ``AITHANDLER_IsInteractiveServiceActive()`` are existing AppEngine APIs and require no new interfaces.
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``engine/AppEngine/code/fpmonitor.c`` — Implement ``IsInteractiveAppActive()``, integrate with ``EvaluateSanctionOSD()``.
+- ``engine/AppEngine/code/interactivebook.c`` / ``aithandler.c`` — No changes needed (existing APIs consumed).
+
+**Module Descriptions:**
+
+- **``IsInteractiveAppActive()``**: Queries both the application manager and the AIT handler to detect foreground interactive apps.
+
+Threads Involved
+----------------
+
+**Main Thread / AppEngine Task:**
+
+- ``IsInteractiveAppActive()`` calls existing AppEngine-task APIs and must therefore always be called from the AppEngine task.
+
+**Thread Safety:**
+
+- All APIs queried are AppEngine-task-only; no locking required.
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- No new memory; function uses only stack-local variables.
+
+**Memory Management:**
+
+- N/A.
+
+----
+
+.. _story-evolution-321--epgengine-java--native-interface-apis-for-sanction-osd--diagnostics:
+
+Story: EVOLUTION-321 — EPGEngine Java & Native Interface APIs for Sanction OSD & Diagnostics
+=============================================================================================
+
+The EPGEngine layer must expose both Java and JNI/Native APIs so that the application can:
+(a) display and dismiss the Sanction OSD,
+(b) query the current FP and Sanction OSD status,
+(c) retrieve diagnostics information for the CR852 feature.
+
+Design
+------
+
+**Scope:** Create new Native (JNI bridge) functions in EPGEngine for the Sanction OSD show/hide operations and for FP status/diagnostics queries. Expose corresponding Java interfaces in the EPGEngine Java layer.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +------------------------------------------------+
+    |  Application / EPG (Java)                      |
+    |  SanctionOSDManager.java          [NEW]        |
+    |    showSanctionOSD()                           |
+    |    hideSanctionOSD()                           |
+    |    getFPStatus()                               |
+    |    getSanctionOSDDiagnostics()                 |
+    +--------------------+---------------------------+
+                         | JNI
+    +--------------------v---------------------------+
+    |  EPGEngine Native                              |
+    |  natcaservicemapping.c            [NEW]        |
+    |  Java_..._natShowSanctionOSD()                 |
+    |  Java_..._natHideSanctionOSD()                 |
+    |  Java_..._natGetFPStatus()                     |
+    +--------------------+---------------------------+
+                         |  ENGAPIxxx calls
+    +--------------------v---------------------------+
+    |  AppEngine                                     |
+    |  ENGAPIFPMonitorShowSanctionOSD()  [NEW]       |
+    |  ENGAPIFPMonitorHideSanctionOSD()  [NEW]       |
+    |  ENGAPIFPMonitorGetFPStatus()      [NEW]       |
+    |  CASERVICEMAPPING_GetDiagnosticInfo() (exists) |
+    +------------------------------------------------+
+
+**Data Flow (Show Sanction OSD path):**
+
+.. code-block:: text
+
+    Java: SanctionOSDManager.showSanctionOSD()
+        |
+        v (JNI)
+    Native: Java_..._natShowSanctionOSD()
+        |
+        v (AppEngine API)
+    ENGAPIFPMonitorShowSanctionOSD()
+        |
+        v
+    FPMONITOR_ShowSanctionOSD()  (renders OSD via existing OSD APIs)
+
+**Data Flow (Diagnostics path):**
+
+.. code-block:: text
+
+    Java: SanctionOSDManager.getSanctionOSDDiagnostics()
+        |
+        v (JNI)
+    Native: Java_..._natGetFPDiagnostics()
+        |
+        v
+    CASERVICEMAPPING_GetDiagnosticInfo()  (existing)
+        |
+        v (returns UBYTE buffer)
+    Java: String diagnosticsString (returned to application)
+
+**Design Rationale:**
+
+- The JNI bridge pattern follows existing EPGEngine conventions (``natvideoguard.c``, ``natdiagnostics.c``).
+- AppEngine APIs (``ENGAPIFPMonitor*``) wrap ``fpmonitor.c`` internal functions, keeping EPGEngine decoupled from CASM internals.
+- Diagnostics reuse the existing ``CASERVICEMAPPING_GetDiagnosticInfo()`` to avoid duplicating diagnostics collection logic.
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``engine/epgengine/Native/code/com/nds/epg/videoguard/natcaservicemapping.c`` / ``.h`` — New native C file exposing JNI functions for Sanction OSD and FP status.
+- ``engine/epgengine/Java/code/com/nds/epg/videoguard/SanctionOSDManager.java`` — New Java class. Provides ``showSanctionOSD()``, ``hideSanctionOSD()``, ``getFPStatus()``, ``getSanctionOSDDiagnostics()``.
+- ``engine/AppEngine/include/fpmonitor.h`` — Add ``ENGAPIFPMonitorShowSanctionOSD()``, ``ENGAPIFPMonitorHideSanctionOSD()``, ``ENGAPIFPMonitorGetFPStatus()`` prototypes.
+- ``engine/AppEngine/code/fpmonitor.c`` — Implement the above ``ENGAPI*`` wrappers.
+
+**Module Descriptions:**
+
+- **``SanctionOSDManager.java``**: Java manager class that provides the application-facing API. Declares native methods and calls JNI bridge functions.
+- **``natcaservicemapping.c``**: JNI bridge implementing the native methods declared in ``SanctionOSDManager.java``. Calls the corresponding ``ENGAPI*`` functions in AppEngine.
+- **``ENGAPIFPMonitorShowSanctionOSD() / HideSanctionOSD()``**: AppEngine public API functions that delegate to ``fpmonitor.c`` internal OSD control.
+
+Threads Involved
+----------------
+
+**JNI / EPGEngine Thread:**
+
+- JNI calls from Java arrive on the Dalvik/ART thread. These must be dispatched as asynchronous events to the AppEngine task queue to avoid cross-task calls.
+
+**Main Thread / AppEngine Task:**
+
+- ``ENGAPIFPMonitorShowSanctionOSD()`` posts an event to the AppEngine event queue. The actual OSD operation runs in the AppEngine task.
+
+**Thread Safety:**
+
+- JNI-to-AppEngine dispatch uses the existing ``APPBASE_PostSelfEvent()`` mechanism (consistent with other EPGEngine native bridges). This serialises all OSD operations through the AppEngine task.
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+- Diagnostics buffer: stack-allocated in the JNI function (typical size 512 bytes), converted to a Java String and returned. No persistent heap allocation.
+- ``SanctionOSDManager`` Java object: managed by the JVM garbage collector.
+
+**Memory Management:**
+
+- JNI local references are deleted before returning to avoid JNI reference table overflow.
+- No native heap allocation needed for normal OSD show/hide operations.
+
+----
+
+.. _L1 Test Coverage Summary:
+
+L1 Test Coverage Summary
+=========================
+
+.. list-table:: L1 Test Coverage by Story
+   :header-rows: 1
+   :widths: 14 22 10 30 24
+
+   * - Story
+     - Test Suite
+     - Test Count
+     - Test Names
+     - Coverage Areas
+   * - EVOLUTION-268
+     - AppEngineCaServiceMappingTest
+     - TBD
+     - • CASERVICEMAPPING_NotifyFPStatus_ActiveOnNITLinkageWithFPIndicator
+
+       • CASERVICEMAPPING_NotifyFPStatus_InactiveOnNITLinkageWithNoFPIndicator
+
+       • CASERVICEMAPPING_NoNotify_WhenFPStatusUnchanged
+     - FP indicator extraction from NIT linkage buffer; callback notification on status change; no spurious notifications
+   * - EVOLUTION-316
+     - AppEngineFPMonitorTest
+     - TBD
+     - • FPMONITOR_Init_ShowsOSD_WhenBootFPStatusActive
+
+       • FPMONITOR_Init_NoOSD_WhenBootFPStatusInactive
+     - Boot-up FP status initialisation; initial OSD decision at boot
+   * - EVOLUTION-317
+     - AppEngineFPMonitorTest
+     - TBD
+     - • FPMONITOR_HandleFPStatusChange_ShowOSD_OnActivate
+
+       • FPMONITOR_HandleFPStatusChange_HideOSD_OnDeactivate
+     - Runtime FP status change → OSD show/hide transition
+   * - EVOLUTION-318
+     - AppEngineFPMonitorTest
+     - TBD
+     - • FPMONITOR_TimerCallback_ReEvaluatesOSD
+
+       • FPMONITOR_TimerCallback_Restarts_AfterFire
+     - Timer fires and re-evaluates; timer restarts correctly
+   * - EVOLUTION-319
+     - AppEngineFPMonitorTest
+     - TBD
+     - • FPMONITOR_ExemptCondition_StandbySupressesOSD
+
+       • FPMONITOR_ExemptCondition_NoStreamSuppressesOSD
+
+       • FPMONITOR_ExemptCondition_ClientConfigExemptSuppressesOSD
+     - Each exempt condition independently suppresses the Sanction OSD
+   * - EVOLUTION-320
+     - AppEngineFPMonitorTest
+     - TBD
+     - • FPMONITOR_InteractiveApp_DefersSanctionOSD
+
+       • FPMONITOR_InteractiveApp_RestoresSanctionOSD_OnAppExit
+     - OSD deferred when interactive app active; OSD restored after app exits
+   * - EVOLUTION-321
+     - EPGEngineNativeCaServiceMappingTest
+     - TBD
+     - • NatShowSanctionOSD_PostsEventToAppEngine
+
+       • NatHideSanctionOSD_PostsEventToAppEngine
+
+       • NatGetFPStatus_ReturnsCurrent
+
+       • NatGetFPDiagnostics_ReturnsDiagnosticsBuffer
+     - JNI bridge correctly dispatches to AppEngine; diagnostics buffer returned
+
+----
+
+.. _L3 Integration Test Coverage Summary:
+
+L3 Integration Test Coverage Summary
+=====================================
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Story
+     - Integration Test Scenarios
+   * - EVOLUTION-268
+     - End-to-end: inject NIT Linkage descriptor with FP indicator set on Tataplay CR900 box; verify AppEngine receives FP_STATUS_ACTIVE callback via CASM within 2 NIT cycles.
+   * - EVOLUTION-316
+     - Boot-up with persisted NIT state that carries FP_ACTIVE indicator: verify Sanction OSD appears before first live NIT update.
+   * - EVOLUTION-317
+     - Live NIT table update changing FP indicator from inactive to active: verify Sanction OSD appears within one NIT cycle. Reverse transition: verify OSD dismissed.
+   * - EVOLUTION-318
+     - Disable NIT transmission for > FP_MONITOR_INTERVAL seconds; verify Sanction OSD state is maintained/refreshed by timer alone.
+   * - EVOLUTION-319
+     - Enter standby while FP active: verify Sanction OSD is dismissed and not re-shown during standby. Resume normal mode: verify OSD re-appears if FP still active.
+   * - EVOLUTION-320
+     - Launch interactive portal app while FP active: verify Sanction OSD is suppressed. Exit interactive app: verify OSD reappears within one timer interval.
+   * - EVOLUTION-321
+     - Java API call ``SanctionOSDManager.showSanctionOSD()`` on non-FP service: verify OSD is rendered. ``getSanctionOSDDiagnostics()`` returns non-empty string including CEMS state.
+
+----
+
+.. _L4 Validation Use Cases:
+
+L4 Validation Use Cases
+========================
+
+.. list-table:: L4 Validation Test Cases
+   :header-rows: 1
+   :widths: 14 10 20 26 30
+
+   * - Story
+     - Test ID
+     - Pre-Condition
+     - Scenario
+     - Expected Result
+   * - EVOLUTION-268
+     - L4-CR852-001
+     - Tataplay CR900 box connected to broadcast. NIT Linkage type 0xB2 present. FP indicator bit set in NIT linkage descriptor.
+     - Monitor AppEngine log for FP status notification after NIT reception.
+     - AppEngine logs ``FP_STATUS_ACTIVE`` received from CASM within 2 NIT cycles (~10 seconds).
+   * - EVOLUTION-268
+     - L4-CR852-002
+     - Same box. NIT Linkage present without FP indicator set.
+     - Monitor AppEngine log after NIT reception.
+     - AppEngine logs ``FP_STATUS_INACTIVE``; no Sanction OSD shown.
+   * - EVOLUTION-316
+     - L4-CR852-003
+     - Box previously powered on with FP active (persisted NIT state). Box rebooted cold.
+     - Observe display immediately after UI is ready.
+     - Sanction OSD is shown before first live NIT table is received (within 5 seconds of boot).
+   * - EVOLUTION-317
+     - L4-CR852-004
+     - Box running in normal (non-FP) mode. Operator changes broadcast to FP mode (NIT linkage descriptor updated).
+     - Observe display after NIT update propagates to STB.
+     - Sanction OSD appears within one NIT cycle of the FP indicator changing.
+   * - EVOLUTION-317
+     - L4-CR852-005
+     - Box in FP mode with Sanction OSD visible. Operator removes FP indicator from NIT.
+     - Observe display after NIT update.
+     - Sanction OSD dismisses within one NIT cycle.
+   * - EVOLUTION-318
+     - L4-CR852-006
+     - Box in FP mode. NIT transmission temporarily halted for 2× FP_MONITOR_INTERVAL.
+     - Observe Sanction OSD state during the NIT blackout period.
+     - Sanction OSD remains visible throughout the NIT blackout, refreshed by the FP monitoring timer.
+   * - EVOLUTION-319
+     - L4-CR852-007
+     - Box in FP mode with Sanction OSD visible. User puts box into standby.
+     - Observe OSD state in standby and after resume.
+     - Sanction OSD dismissed on standby entry. After resume, OSD reappears if FP still active.
+   * - EVOLUTION-319
+     - L4-CR852-008
+     - Box in FP mode with Sanction OSD visible. No active stream (e.g. navigating menus only).
+     - Observe OSD state when no stream is playing.
+     - Sanction OSD suppressed while no stream is active. OSD appears when user tunes to a channel.
+   * - EVOLUTION-320
+     - L4-CR852-009
+     - Box in FP mode. User launches an interactive (portal) application.
+     - Observe Sanction OSD state while interactive app is in foreground.
+     - Sanction OSD is suppressed while interactive app is active.
+   * - EVOLUTION-320
+     - L4-CR852-010
+     - Continuing from L4-CR852-009. User exits the interactive application.
+     - Observe Sanction OSD after interactive app exit.
+     - Sanction OSD reappears within one timer interval after interactive app is dismissed.
+   * - EVOLUTION-321
+     - L4-CR852-011
+     - Application calls ``SanctionOSDManager.showSanctionOSD()`` while FP active and no exempt/interactive condition.
+     - Observe OSD on screen.
+     - Sanction OSD is rendered on-screen without visual artefacts.
+   * - EVOLUTION-321
+     - L4-CR852-012
+     - Application calls ``SanctionOSDManager.getSanctionOSDDiagnostics()``.
+     - Capture diagnostics string.
+     - Diagnostics string contains CEMS NIT Linkage version, current FP status, OSD state, and timer status in human-readable format.
+
+----
+
+.. _Acceptance Criteria:
+
+Acceptance Criteria
+===================
+
+- CASM detects the FP indicator in CEMS NIT Linkage and notifies AppEngine on every status change (FP_ACTIVE ↔ FP_INACTIVE).
+- AppEngine shows the Sanction OSD within one NIT cycle when FP becomes active and no exempt or interactive-app condition is met.
+- AppEngine dismisses the Sanction OSD within one NIT cycle when FP becomes inactive.
+- The FP monitoring timer maintains correct OSD state during NIT reception gaps.
+- Standby, no-active-stream, and operator-configured exempt conditions correctly suppress the Sanction OSD.
+- Interactive app presence suppresses the Sanction OSD and restores it upon app exit.
+- EPGEngine Java API (``SanctionOSDManager``) and Native JNI bridge correctly control Sanction OSD display and return diagnostics information.
+- All L1 tests defined in this document pass.
+- No regression observed in existing CASM, CA service mapping, or OSD functionality.
+
+----
+
+.. _Change History:
+
+Change History
+==============
+
+.. list-table::
+   :header-rows: 1
+   :widths: 10 15 75
+
+   * - Version
+     - Date
+     - Changes
+   * - 1.0
+     - 2026-06-23
+     - Initial version. Design documentation for CR900/CR852 — FP Status Monitoring, NIT Linkage Processing, and Sanction OSD feature. Covers all 9 stories (EVOLUTION-266 to EVOLUTION-321): CASM FP notification, boot-up and runtime NIT Linkage processing, FP monitoring timer, exempt condition handling, interactive app handling, and EPGEngine Java/Native API layer.
