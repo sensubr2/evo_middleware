@@ -42,10 +42,12 @@ The following table provides a quick overview of all components and their test c
      - 36
    * - qt_plugins
      - 42
+   * - MHC_ACM
+     - 7
    * - storage_util
      - 12
    * - **Total**
-      - **907**
+     - **914**
 .. contents::
    :depth: 2
    :local:
@@ -458,6 +460,27 @@ This section summarizes the test cases implemented in the storage_util component
 
 **Total storage_util Component Test Cases: 12**
 
+.. _mhc_acm_component_l1_testcases_summary:
+
+MHC_ACM Component L1 Test cases Summary
+--------------------------------------------------------
+
+This section summarizes the test cases implemented in the MHC_ACM appstore
+component to cover the EVOLUTION-80 / CR900_CR864 PR delta.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - appcatalogTest.cpp
+     - 7
+     - This test suite covers AppCatalog_GetDiagnosticsInfo(), focussing on the PR delta: CLIENT_GetTPListAppInfo() gate and ENGAPIAppBaseConvertAnsiTimeToAnsiTM() call for DDMMYYYY,HHMMSS date formatting. Includes null/zero-size negative cases, GetStoredPAITVersion failure, CLIENT_GetTPListAppInfo failure (no tplist block), storage API failure (Not Available path), full happy path with conversion success, and boundary case where conversion fails.
+
+**Total MHC_ACM Component Test Cases: 7**
+
 .. _casm_component_l1_testcases_summary:
 
 casm Component L1 Test cases Summary
@@ -480,7 +503,7 @@ This section summarizes the test cases implemented in the casm component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **913**.
+Total test case count is **920**.
 
 .. note::
-   This includes test cases from all components: AppEngine (238), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (62), logging_client (12), MH_NOTIFICATION_SERVICES (39), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).
+   This includes test cases from all components: AppEngine (238), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (62), logging_client (12), MH_NOTIFICATION_SERVICES (39), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).

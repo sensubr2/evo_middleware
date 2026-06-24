@@ -29,6 +29,7 @@
 
 #ifdef FEATURE_APPSTORE
 #include <stdio.h>
+#include <time.h>
 #include "xtvtypes.h"
 #include "device.h"
 #include "apitype.h"
@@ -61,6 +62,7 @@
 #include "psclite_nvram.h"
 #include "storage_api.h"
 #include "client_cfg.h"
+#include "appbase.h"
 
 
 #if (defined _DEBUG  || defined WIN32)
@@ -70,7 +72,16 @@
 #endif
 
 #define FEATURE_HTTPDOWNLOAD_NOT_SUPPORTED 2
-
+#define DATE_STRING_BUFFER_SIZE 32
+/* MIN_TPLIST_VERSION_INFO_BYTES: Conservative estimate for version info output.
+   Format: "APP_X:-EPG Transponder List   Ver:-X.X   Size:-YYYYYY\n\tLast_updated_Time:-DDMMYYYY,HHMMSS Status:-X\n"
+   Accounts for: fixed text (~60 chars), date_time string (32 chars max), 3 integers (up to 5 digits each),
+   1 ULONG (up to 10 digits), plus margins for safety. */
+#define MIN_TPLIST_VERSION_INFO_BYTES (150)
+/* MIN_TPLIST_NOT_AVAILABLE_BYTES: Conservative estimate for "Not Available" message.
+   Format: "APP_X:- EPG Transponder List   Ver:- Not Available \n "
+   Accounts for: fixed text (~50 chars), 1 integer (up to 5 digits), plus safety margin. */
+#define MIN_TPLIST_NOT_AVAILABLE_BYTES (70)
 /************************************************/
 #define APPCATALOG_FREE(ptr) if(ptr != NULL) \
 			  { \
@@ -102,6 +113,8 @@ static void catalogCacheUpdateHandler(ULONG event, CatalogPageData* pageData);
 static STATUS CreatePaitXMLbuffer_V2(ApplicationInfo **appInfo, UBYTE paitVersion, UBYTE * diaginfo_buffer, USHORT buffer_size, USHORT count);
 static STATUS CreatePaitXMLbuffer(ApplicationInfo **appInfo, UBYTE paitVersion, UBYTE * diaginfo_buffer, USHORT buffer_size, USHORT count);
 static STATUS GetPAITVersionInLinkageDesc(UBYTE *version);
+static ULONG GetPaitXmlFileSize(void);
+static void AppendTransponderListInfoToDiagBuffer(UBYTE *diaginfo_buffer, USHORT buffer_size, USHORT count, USHORT *copied_size);
 static STATUS LoadPaitAppNode(IXML_Document **doc_out, IXML_Node **app_node_out);
 extern STATUS ReadStoredPaitXmlData(UBYTE **xml_data, ULONG *xml_length);
 extern IXML_Node *FindTranspondersNode(IXML_Node *app_node, const char *target_type);
@@ -806,6 +819,9 @@ static STATUS CreatePaitXMLbuffer(ApplicationInfo **appInfo, UBYTE paitVersion, 
 			snprintf((char *)(diaginfo_buffer + strlen((char *)diaginfo_buffer)), buffer_size,
 				" Application Info:- Not Available \n");
 	}
+
+	AppendTransponderListInfoToDiagBuffer(diaginfo_buffer, buffer_size, count, &copied_size);
+	
 	/* Add the Seperator character, to indicate End of the diagnostics info*/
 	copied_size +=  
 		snprintf((char *)(diaginfo_buffer + strlen((char *)diaginfo_buffer)), buffer_size,
@@ -815,7 +831,135 @@ static STATUS CreatePaitXMLbuffer(ApplicationInfo **appInfo, UBYTE paitVersion, 
 	{
 		EPGE_DBG((" CreatePaitXMLbuffer: Caller buffer size is less. Given size:%u string size:%u", buffer_size, copied_size));
 	}
+
 	return status;
+}
+
+static ULONG GetPaitXmlFileSize(void)
+{
+	UBYTE pait_file_name[MAX_FILENAME] = {0};
+	ULONG pait_file_id = 0;
+	ULONG pait_file_size = 0;
+	FFS_ERROR ffs_status = FFS_ERR_OK;
+
+#ifndef APPSTORE_CONTENT_DIRECTORY
+	(void)snprintf((char *)pait_file_name, MAX_FILENAME, "%s/pait.xml",
+		PAIT_FLASH_DIRECTORY_NAME);
+#else
+	(void)snprintf((char *)pait_file_name, MAX_FILENAME, "%spait.xml",
+		PAIT_FLASH_DIRECTORY_NAME);
+#endif
+
+	ffs_status = APIFFS_Open((const UBYTE *)pait_file_name,
+		O_RDONLY, 0, FALSE, &pait_file_id, 0);
+	if (ffs_status == FFS_ERR_OK)
+	{
+		ffs_status = APIFFS_GetFileInfo(
+			(const UBYTE *)pait_file_name, &pait_file_id, &pait_file_size);
+		APIFFS_Close(pait_file_id);
+		EPGE_DBG(("GetPaitXmlFileSize: PAIT file size [%lu] bytes, FFS status [%d]",
+			pait_file_size, ffs_status));
+	}
+	else
+	{
+		EPGE_DBG(("GetPaitXmlFileSize: Failed to open PAIT file [%d]",
+			ffs_status));
+	}
+
+	return pait_file_size;
+}
+
+static void AppendTransponderListInfoToDiagBuffer(UBYTE *diaginfo_buffer, USHORT buffer_size, USHORT count, USHORT *copied_size)
+{
+	STATUS tplist_status = ERROR;
+	STATUS ansi_time_status = ERROR;
+	STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO tplist_version_info = {0};
+	TPLIST_PAIT_APP_INFO tplist_app_info = {0};
+	ANSI_TIME ansi_time_tm = {0};
+	UBYTE date_time[DATE_STRING_BUFFER_SIZE] = {0};
+	ULONG pait_file_size = 0;
+	USHORT bytes_remaining = 0;
+	size_t current_len = 0;
+
+	/* Retrieve PAIT Transponder List version information for diagnostics */
+	if (OK == CLIENT_GetTPListAppInfo(&tplist_app_info))
+	{
+		tplist_status = STORAGE_API_GetPAITTransponderListVersionInfo(
+			&tplist_version_info);
+		if (tplist_status == OK)
+		{
+			ansi_time_status = ENGAPIAppBaseConvertAnsiTimeToAnsiTM(tplist_version_info.last_updated_time, &ansi_time_tm);
+			if (ansi_time_status == OK)
+			{
+				/* In MJD date starts from 1900, hence 0 means year 1900 */
+				/* in MJD the tm_mon field stay between 0 (January) and 11 (December).*/
+				ansi_time_tm.tm_year += 1900;
+				ansi_time_tm.tm_mon += 1;
+
+				(void)snprintf((char *)date_time, DATE_STRING_BUFFER_SIZE,
+					"%02d%02d%d,%02d%02d%02d",
+					ansi_time_tm.tm_mday, ansi_time_tm.tm_mon, ansi_time_tm.tm_year,
+					ansi_time_tm.tm_hour, ansi_time_tm.tm_min, ansi_time_tm.tm_sec);
+
+				EPGE_DBG(("ENGAPIAppBaseConvertMJDToYYMMDDString: date: %s",date_time));
+			}
+			/* Get PAIT.xml file size */
+			pait_file_size = GetPaitXmlFileSize();
+			/* Transponder list version info is available, append with version details */
+			current_len = strnlen((char *)diaginfo_buffer, buffer_size);
+			if (current_len >= buffer_size)
+			{
+				EPGE_DBG(("AppendTransponderListInfoToDiagBuffer: Buffer is full or not properly NUL-terminated"));
+			}
+			else
+			{
+				bytes_remaining = buffer_size - current_len;
+				/* Check if buffer has enough space to write version info without overflow */
+				/* CreatePaitXMLbuffer() will update app info for count numbers. 
+				   EPG transpoder info is count +1 */
+				if (bytes_remaining >= MIN_TPLIST_VERSION_INFO_BYTES)
+				{
+					*copied_size += snprintf((char *)(diaginfo_buffer + current_len), bytes_remaining,
+						"APP_%d:-EPG Transponder List   Ver:-%d.%d   Size:-%lu\n"
+						"\tLast_updated_Time:-%s Status:-%d\n",
+						count + 1, tplist_version_info.app_major_version,
+						tplist_version_info.app_minor_version,
+						pait_file_size, (char *)date_time, tplist_version_info.parse_status);
+				}
+				else
+				{
+					EPGE_DBG(("AppendTransponderListInfoToDiagBuffer: Insufficient buffer space for version info. Required:%d Available:%u",
+						MIN_TPLIST_VERSION_INFO_BYTES, bytes_remaining));
+				}
+			}
+		}
+		else
+		{
+			/* Transponder list version info is not available, append "Not Available" message */
+			current_len = strnlen((char *)diaginfo_buffer, buffer_size);
+			if (current_len >= buffer_size)
+			{
+				EPGE_DBG(("AppendTransponderListInfoToDiagBuffer: Buffer is full or not properly NUL-terminated"));
+			}
+			else
+			{
+				bytes_remaining = buffer_size - current_len;
+				/* Check if buffer has enough space to write "Not Available" message without overflow */
+				if (bytes_remaining >= MIN_TPLIST_NOT_AVAILABLE_BYTES)
+				{
+					*copied_size += snprintf((char *)(diaginfo_buffer + current_len), bytes_remaining,
+						"APP_%d:- EPG Transponder List   Ver:- "
+						"Not Available \n ",
+						count + 1);
+				}
+				else
+				{
+					EPGE_DBG(("AppendTransponderListInfoToDiagBuffer: Insufficient buffer space for not available message. Required:%d Available:%u",
+						MIN_TPLIST_NOT_AVAILABLE_BYTES, bytes_remaining));
+				}
+			}
+		}
+	}
 }
 
 static errorCategory translateErrorCodeToErrorCategory(ULONG errorcode)

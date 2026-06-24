@@ -13,6 +13,9 @@ fi
 AUDIO_XML="$(dirname "$0")/../bin/asset/config/TestRuns/Audio.xml"
 AUDIO_XML_TMP="${AUDIO_XML}.tmp"
 
+DIAGNOSTICS_XML="$(dirname "$0")/../bin/asset/config/TestRuns/Diagnostics.xml"
+DIAGNOSTICS_XML_TMP="${DIAGNOSTICS_XML}.tmp"
+
 # Function to filter testcases within XML files based on if conditions
 filter_xml_testcases() {
     local xml_file="$1"
@@ -49,6 +52,12 @@ filter_xml_testcases() {
                         if [ "$cond2" = "FEATURE_TIME_BASED_BLOCK" ]; then
                             cond_value="$FEATURE_TIME_BASED_BLOCK"
                         fi
+                        if [ "$cond2" = "FEATURE_APPSTORE" ]; then
+                            cond_value="$FEATURE_APPSTORE"
+                        fi
+                        if [ "$cond2" = "TATAPLAY_TARGET" ]; then
+                            cond_value="$TATAPLAY_TARGET"
+                        fi
 
                         if [ "$cond_value" != "true" ]; then
                             include_testcase=false
@@ -77,20 +86,40 @@ filter_xml_testcases() {
 # Determine if target is vSTB (ends with _v)
 if [[ "${TARGET,,}" == *_v ]]; then
     # For vSTB: set enable="false" for hwOnly="true" testcases and remove hwOnly attribute
-    awk '{
-        if ($0 ~ /<testcase / && $0 ~ /hwOnly="true"/) {
-            gsub(/enable="true"/, "enable=\"false\"");
-            gsub(/ hwOnly="true"/, "");
-        } else {
-            gsub(/ hwOnly="true"/, "");
-        }
-        print;
-    }' "$AUDIO_XML" > "$AUDIO_XML_TMP"
-    mv "$AUDIO_XML_TMP" "$AUDIO_XML"
+    if [ -f "$AUDIO_XML" ]; then
+        awk '{
+            if ($0 ~ /<testcase / && $0 ~ /hwOnly="true"/) {
+                gsub(/enable="true"/, "enable=\"false\"");
+                gsub(/ hwOnly="true"/, "");
+            } else {
+                gsub(/ hwOnly="true"/, "");
+            }
+            print;
+        }' "$AUDIO_XML" > "$AUDIO_XML_TMP"
+        mv "$AUDIO_XML_TMP" "$AUDIO_XML"
+    fi
+    if [ -f "$DIAGNOSTICS_XML" ]; then
+        awk '{
+            if ($0 ~ /<testcase / && $0 ~ /hwOnly="true"/) {
+                gsub(/enable="true"/, "enable=\"false\"");
+                gsub(/ hwOnly="true"/, "");
+            } else {
+                gsub(/ hwOnly="true"/, "");
+            }
+            print;
+        }' "$DIAGNOSTICS_XML" > "$DIAGNOSTICS_XML_TMP"
+        mv "$DIAGNOSTICS_XML_TMP" "$DIAGNOSTICS_XML"
+    fi
 else
     # For hardware: remove hwOnly attribute, keep enable as is
-    awk '{gsub(/ hwOnly="true"/, ""); print;}' "$AUDIO_XML" > "$AUDIO_XML_TMP"
-    mv "$AUDIO_XML_TMP" "$AUDIO_XML"
+    if [ -f "$AUDIO_XML" ]; then
+        awk '{gsub(/ hwOnly="true"/, ""); print;}' "$AUDIO_XML" > "$AUDIO_XML_TMP"
+        mv "$AUDIO_XML_TMP" "$AUDIO_XML"
+    fi
+    if [ -f "$DIAGNOSTICS_XML" ]; then
+        awk '{gsub(/ hwOnly="true"/, ""); print;}' "$DIAGNOSTICS_XML" > "$DIAGNOSTICS_XML_TMP"
+        mv "$DIAGNOSTICS_XML_TMP" "$DIAGNOSTICS_XML"
+    fi
 fi
 
 # Disable S20_T8_AudioVolumeMuteOniTVServiceTest for BEIN_TARGET
@@ -164,6 +193,13 @@ if [[ "${FEATURE_HDMI_CEC_SUPPORT,,}" == "on" ]]; then
     FEATURE_HDMI_CEC_SUPPORT_ON=true
 else
     FEATURE_HDMI_CEC_SUPPORT_ON=false
+fi
+
+# Normalize FEATURE_APPSTORE to boolean
+if [[ "${FEATURE_APPSTORE,,}" == "on" ]]; then
+    FEATURE_APPSTORE=true
+else
+    FEATURE_APPSTORE=false
 fi
 
 # Configuration: Test cases to disable for specific targets and run types
@@ -258,6 +294,7 @@ XML_FILES=(
     "$(dirname "$0")/../bin/asset/config/TestRuns/ChannelZapping.xml"
     "$(dirname "$0")/../bin/asset/config/TestRuns/SignalLock.xml"
     "$(dirname "$0")/../bin/asset/config/TestRuns/Settings.xml"
+    "$(dirname "$0")/../bin/asset/config/TestRuns/Diagnostics.xml"
     # Add more XML files here as needed
 )
 
@@ -319,6 +356,8 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$FEATURE_HDMI_CEC_SUPPORT_ON"
                 elif [ "$cond2" = "GLOBAL_SEARCH_ON_TATAPLAY" ]; then
                     cond_value="$GLOBAL_SEARCH_ON_TATAPLAY"
+                elif [ "$cond2" = "FEATURE_APPSTORE" ]; then
+                    cond_value="$FEATURE_APPSTORE"
                 fi
                 if [ "$cond_value" != "true" ]; then
                     include_link=false

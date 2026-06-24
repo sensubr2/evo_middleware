@@ -38,6 +38,7 @@
   <property name="HEVC_ON" value="${buildenvironment.JAVA_HEVC_ON}" />
   <property name="FEATURE_GENERIC_QR_CODE_SUPPORT" value="${buildenvironment.JAVA_FEATURE_GENERIC_QR_CODE_SUPPORT}" />
   <property name="FEATURE_HDMI_CEC_SUPPORT" value="${buildenvironment.JAVA_FEATURE_HDMI_CEC_SUPPORT}" />
+  <property name="FEATURE_APPSTORE" value="${buildenvironment.JAVA_FEATURE_APPSTORE}" />
 
   <!-- Feature-based conditional properties (used for feature-specific exclusions/inclusions) -->
   <condition property="exclude_overlay_testcase">
@@ -141,6 +142,12 @@
    <condition property="FEATURE_HDMI_CEC_SUPPORT_ON">
     <and>
       <equals arg1="${FEATURE_HDMI_CEC_SUPPORT}" arg2="on" casesensitive="false" trim="true" />
+    </and>
+   </condition>
+
+   <condition property="FEATURE_APPSTORE_ON">
+    <and>
+      <equals arg1="${FEATURE_APPSTORE}" arg2="on" casesensitive="false" trim="true" />
     </and>
    </condition>
    
@@ -287,6 +294,7 @@
     <env key="FEATURE_TIME_BASED_BLOCK" value="${buildenvironment.JAVA_FEATURE_TIME_BASED_BLOCK}" />
     <env key="FEATURE_HDMI_CEC_SUPPORT" value="${buildenvironment.JAVA_FEATURE_HDMI_CEC_SUPPORT}" />
     <env key="GLOBAL_SEARCH_ON_TATAPLAY" value="${GLOBAL_SEARCH_ON_TATAPLAY}" />
+    <env key="FEATURE_APPSTORE" value="${buildenvironment.JAVA_FEATURE_APPSTORE}" />
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
     </exec>

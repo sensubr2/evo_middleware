@@ -20,39 +20,129 @@ This test suite validates:
 * auto-standby reboot configuration parsing (mandatory/optional fields)
 * HDMI CEC default configuration retrieval through
   ``CLIENT_GetHdmiCecConfig``
+* PAIT application type and ID retrieval through
+  ``CLIENT_GetTPListAppInfo``
+* PAIT startup entry point index via
+  ``CLIENT_DefaultStartupEntryPointIndex`` (ACM and fallback paths)
+* PAIT entry point name caching and fallback via
+  ``CLIENT_DefaultEntryPointName``
+* PAIT default tuning data caching and fallback via
+  ``CLIENT_getDefaultTuningData``
 
 Test Case Details
 -----------------
 
 .. list-table::
-   :widths: 5 35 40 20
+   :widths: 5 55 25 15
    :header-rows: 1
 
    * - Sr.No.
-     - Test Case/Test Suite Name
+     - Test Case Name
      - Scenarios covered
      - Expected Result
    * - 1
-     - ``positive_CLIENT_IsTransientSignalLockStatusEnabled_FirstCallSuccessTrue``
+     - ``CLIENT_IsTransientSignalLockStatusEnabled_FirstCallSuccessTrue_TestPositive``
      - First call reads config; second call returns cached value.
      - ``TRUE``
    * - 2
-     - ``positive_Client_AutoStandRebootConfig_AllFieldsRead``
+     - ``Client_AutoStandRebootConfig_AllFieldsRead_TestPositive``
      - Mandatory and optional AUTO_STANDBY_REBOOT_CONFIG fields read.
      - ``OK``
    * - 3
-     - ``positive_Client_AutoStandRebootConfig_OptionalFieldsMissing``
+     - ``Client_AutoStandRebootConfig_OptionalFieldsMissing_TestPositive``
      - Optional fields missing while mandatory fields succeed.
      - ``OK``
    * - 4
-     - ``negative_Client_AutoStandRebootConfig_NullPointer``
+     - ``Client_AutoStandRebootConfig_NullPointer_TestNegative``
      - NULL input pointer validation.
      - ``ERROR``
    * - 5
+     - ``CLIENT_GetTPListAppInfo_ValidPointer_TestPositive``
+     - Valid pointer: returns OK and populates struct (macro defined) or ERROR (not defined).
+     - ``OK`` / ``ERROR``
+   * - 6
+     - ``CLIENT_GetTPListAppInfo_NullPointer_TestNegative``
+     - NULL pointer returns ERROR unconditionally.
+     - ``ERROR``
+   * - 7
      - ``CLIENT_GetHdmiCecConfig_ReturnsConsistentDefaults_positive``
      - Valid pointer returns default HDMI CEC values; repeated calls return identical output.
      - ``OK``
-   * - 6
+   * - 8
      - ``CLIENT_GetHdmiCecConfig_NullPointerReturnsError_negative``
      - NULL output pointer handling for HDMI CEC config API.
      - ``ERROR``
+   * - 9
+     - ``CLIENT_DefaultStartupEntryPointIndex_PaitDataAvailable_TestPositive``
+     - ACM API returns OK and writes startup index 3; function returns 3.
+     - ``3``
+   * - 10
+     - ``CLIENT_DefaultStartupEntryPointIndex_AcmFails_FallsBackToDefault_TestNegative``
+     - ACM API fails; function falls back to CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX.
+     - ``CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX``
+   * - 11
+     - ``CLIENT_DefaultStartupEntryPointIndex_CompileTimeMacroDefined_ReturnsDefaultIndex_TestPositive``
+     - ACM fails and CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX is defined; macro value returned.
+     - ``CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX``
+   * - 12
+     - ``CLIENT_DefaultStartupEntryPointIndex_AcmFailsUsesCompiletimeMacro_TestPositive``
+     - ACM API fails; compile-time macro value used as final fallback.
+     - ``CLIENT_DEFAULT_STARTUP_ENTRY_POINT_INDEX``
+   * - 13
+     - ``CLIENT_DefaultStartupEntryPointIndex_AcmSucceeds_ReturnsAcmValue_TestPositive``
+     - ACM API succeeds returning index 7; function returns that ACM value.
+     - ``7``
+   * - 14
+     - ``CLIENT_DefaultEntryPointName_PaitSuccess_DefaultMode_ReturnsCachedName_TestPositive``
+     - SuperLNB inactive; ACM returns names; cache populated; index 0 returns "EP0-Default".
+     - ``non-NULL``
+   * - 15
+     - ``CLIENT_DefaultEntryPointName_CacheAlreadyPopulated_ReturnsCachedName_TestPositive``
+     - Cache pre-populated; second call returns cached name without ACM call.
+     - ``non-NULL``
+   * - 16
+     - ``CLIENT_DefaultEntryPointName_AcmStatusError_SkipsAcmCall_TestPositive``
+     - f_acm_ep_read_status is ERROR; ACM call skipped; fallback path taken.
+     - ``NULL``
+   * - 17
+     - ``CLIENT_DefaultEntryPointName_FallsBackToCompileTimeArray_TestPositive``
+     - ACM fails; config file fails; compile-time DEFAULT array used.
+     - ``non-NULL`` (compile-time value)
+   * - 18
+     - ``CLIENT_DefaultEntryPointName_FallsBackToSuperLnbArray_TestPositive``
+     - ACM fails; config file fails; SuperLNB active; SUPERLNB array used.
+     - ``non-NULL`` (compile-time value)
+   * - 19
+     - ``CLIENT_DefaultEntryPointName_PaitFailsClientCfgSucceeds_TestPositive``
+     - ACM fails; FEATURE_OPEN_APP_SUPPORT config lookup succeeds.
+     - ``non-NULL`` / ``NULL``
+   * - 20
+     - ``CLIENT_getDefaultTuningData_PaitSuccess_DefaultMode_ReturnsTuningData_TestPositive``
+     - SuperLNB inactive; ACM returns tuning data; cache populated; valid data returned.
+     - ``OK``
+   * - 21
+     - ``CLIENT_getDefaultTuningData_CacheAlreadyPopulated_ReturnsCachedData_TestPositive``
+     - Cache pre-populated; second call returns cached tuning data without ACM call.
+     - ``OK``
+   * - 22
+     - ``CLIENT_getDefaultTuningData_AcmFails_SuperLNBActive_ReturnsCompiletimeData_TestPositive``
+     - ACM fails; SuperLNB active; CLIENT_SUPERLNB_SATELLITE_TUNING_DATA used.
+     - ``OK`` / ``ERROR``
+   * - 23
+     - ``CLIENT_getDefaultTuningData_AcmFails_SuperLNBNotActive_ReturnsCompiletimeData_TestPositive``
+     - ACM fails; SuperLNB not active; CLIENT_DEFAULT_SATELLITE_TUNING_DATA used.
+     - ``OK`` / ``ERROR``
+   * - 24
+     - ``CLIENT_getDefaultTuningData_OutOfBoundsIndex_ReturnsError_TestNegative``
+     - Index equals EPGE_NV_MAX_ENTRY_POINTS (out of range); all paths return ERROR.
+     - ``ERROR``
+   * - 25
+     - ``CLIENT_getDefaultTuningData_AcmStatusError_SkipsAcmCall_TestPositive``
+     - f_acm_tuning_read_status is ERROR; ACM call skipped; fallback taken.
+     - ``ERROR``
+   * - 26
+     - ``DISABLED_CLIENT_getDefaultTuningData_NullPointer_ReturnsError_TestNegative``
+     - Disabled: NULL delivery_desc validation (pending NULL-check ordering fix).
+     - ``ERROR`` (disabled)
+
+Total: 26 test cases

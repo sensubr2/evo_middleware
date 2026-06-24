@@ -4,7 +4,7 @@
 
 :Author: Code Designer Agent
 :Date: 2026-06-30
-:Version: 1.15
+:Version: 1.16
 :Status: In Progress
 :JIRA ID: EVOLUTION-12 (CR864)
 
@@ -119,8 +119,8 @@ Stories
      - `Story: EVOLUTION-79 <#story-cr864-s11>`_
    * - 12
      - `[CR900_CR864] [MW] PAIT Data Support from MW for Diagnostics <https://jira01.engit.synamedia.com/browse/EVOLUTION-80>`_
-     - TBD
-     - TBD
+     - Copilot / basakuma
+     - `feat: [EVOLUTION-80] [TataPlay] [CR900_CR864] [MW] PAIT Data Support from MW for Diagnostics <https://github.com/synamedia-evo-sw/evo_middleware/pull/1717>`_
      - TBD
      - `Story: EVOLUTION-80 <#story-cr864-s12>`_
    * - 13
@@ -1071,27 +1071,142 @@ TBD
 Story: EVOLUTION-80 — [CR900_CR864] [MW] PAIT Data Support from MW for Diagnostics
 ====================================================================================
 
-TBD
+This story extends the MHC_ACM appstore diagnostics API
+(``AppCatalog_GetDiagnosticsInfo``) to include EPG Transponder List version
+information, formatted last-updated timestamps, and PAIT XML file size in the
+diagnostics output string.  The changes are implemented entirely in
+``engine/MHC_ACM/appstore/code/appcatalog.c``.
 
 Design
 ------
 
-TBD
+The existing ``AppCatalog_GetDiagnosticsInfo()`` public API delegates formatting
+to ``CreatePaitXMLbuffer()``.  The PR extends this function with the following
+design:
+
+**Buffer tracking refactor**
+
+The old ``used_size`` / ``remaining_size`` / ``buf_ptr`` triple was replaced with
+a single ``copied_size`` (``USHORT``) accumulator.  Each ``snprintf()`` call is
+made at ``diaginfo_buffer + strlen(diaginfo_buffer)`` and its return value is
+accumulated into ``copied_size``.  This removes the need to call ``strnlen()``
+after every ``snprintf()`` and keeps the code consistent.
+
+**Transponder list info extracted into a helper**
+
+All logic that queries and formats the EPG Transponder List version block was
+extracted from ``CreatePaitXMLbuffer()`` into a new static helper:
+
+.. code-block:: c
+
+   static void AppendTransponderListInfoToDiagBuffer(
+       UBYTE *diaginfo_buffer, USHORT buffer_size,
+       USHORT count, USHORT *copied_size);
+
+The helper follows this flow:
+
+1. Call ``CLIENT_GetTPListAppInfo()`` as a guard.  If the target does not carry a
+   TP-list app (macro ``CLIENT_TPLIST_PAIT_APP_INFO`` not configured) the function
+   returns without appending anything.
+2. Call ``STORAGE_API_GetPAITTransponderListVersionInfo()`` to read
+   ``app_major_version``, ``app_minor_version``, ``last_updated_time``, and
+   ``parse_status`` from NVRAM.
+3. On success, call ``ENGAPIAppBaseConvertAnsiTimeToAnsiTM()`` to convert the
+   stored ANSI timestamp into a broken-down ``ANSI_TIME`` struct and format it as
+   ``DDMMYYYY,HHMMSS`` in a 32-byte stack buffer ``date_time``.  If conversion
+   fails the buffer stays empty (an empty string is printed for the time field).
+4. Call ``GetPaitXmlFileSize()`` (FFS-based) to obtain the on-flash PAIT XML file
+   size.
+5. Append the version block using the format:
+
+   .. code-block:: none
+
+      APP_<count+1>:-EPG Transponder List   Ver:-X.X   Size:-NNNNNN
+              Last_updated_Time:-DDMMYYYY,HHMMSS Status:-N
+
+   Only written when at least ``MIN_TPLIST_VERSION_INFO_BYTES`` (150) bytes remain
+   in the caller's buffer; otherwise an ``EPGE_DBG`` log is emitted.
+6. On NVRAM read failure, append
+   ``"APP_<count+1>:- EPG Transponder List   Ver:- Not Available"`` when at least
+   ``MIN_TPLIST_NOT_AVAILABLE_BYTES`` (70) bytes remain.
+
+**New macros**
+
++--------------------------------------+-------+----------------------------------------------+
+| Macro                                | Value | Purpose                                      |
++======================================+=======+==============================================+
+| ``DATE_STRING_BUFFER_SIZE``          | 32    | Stack buffer for formatted date/time string  |
++--------------------------------------+-------+----------------------------------------------+
+| ``MIN_TPLIST_VERSION_INFO_BYTES``    | 150   | Minimum free bytes for full version block    |
++--------------------------------------+-------+----------------------------------------------+
+| ``MIN_TPLIST_NOT_AVAILABLE_BYTES``   | 70    | Minimum free bytes for "Not Available" block |
++--------------------------------------+-------+----------------------------------------------+
 
 Implementation
 --------------
 
-TBD
+Only one source file is modified.  No header files or build files required
+changes.
+
++------------------------------------------------------+----------------------------------------------------+
+| File                                                 | Change                                             |
++======================================================+====================================================+
+| ``engine/MHC_ACM/appstore/code/appcatalog.c``        | - Renamed ``STRING_DATE_BUFFER_SIZE`` →            |
+|                                                      |   ``DATE_STRING_BUFFER_SIZE``                      |
+|                                                      | - Added ``MIN_TPLIST_VERSION_INFO_BYTES`` and      |
+|                                                      |   ``MIN_TPLIST_NOT_AVAILABLE_BYTES`` macros        |
+|                                                      | - Added forward declaration for                    |
+|                                                      |   ``AppendTransponderListInfoToDiagBuffer()``      |
+|                                                      | - Refactored ``CreatePaitXMLbuffer()`` to use      |
+|                                                      |   ``copied_size`` accumulator (was                 |
+|                                                      |   ``used_size`` / ``remaining_size`` pair)         |
+|                                                      | - Extracted transponder list appending into        |
+|                                                      |   ``AppendTransponderListInfoToDiagBuffer()``      |
+|                                                      | - Minor: removed redundant ``pait_file_size = 0`` |
+|                                                      |   assignment in ``GetPaitXmlFileSize()`` error     |
+|                                                      |   path (variable is already initialised to 0)      |
++------------------------------------------------------+----------------------------------------------------+
+| ``evo_tools/mocks/MHC_ACM/appcatalog.cpp``           | Added stubs for ``APIFFS_Open``,                   |
+|                                                      | ``APIFFS_GetFileInfo``, and ``APIFFS_Close``       |
+|                                                      | (required by the L1 linker; all three return       |
+|                                                      | ``FFS_ERR_FILE_NOT_FOUND`` / ``FFS_ERR_OK``        |
+|                                                      | so that ``GetPaitXmlFileSize()`` safely returns 0) |
++------------------------------------------------------+----------------------------------------------------+
+| ``evo_tools/L1Tests/tests/MHC_ACM/appcatalogTest.cpp``| 7 new L1 unit tests for                           |
+|                                                      | ``AppCatalog_GetDiagnosticsInfo()``                |
++------------------------------------------------------+----------------------------------------------------+
+| ``evo_tools/L1Tests/tests/MHC_ACM/CMakeLists.txt``   | Build configuration for the new L1 test target     |
+|                                                      | ``Evo_MHC_ACM_Test``                               |
++------------------------------------------------------+----------------------------------------------------+
 
 Threads Involved
 ----------------
 
-TBD
+No new threads are introduced.  ``AppCatalog_GetDiagnosticsInfo()`` is called
+from the existing AppEngine diagnostics request context (AppEngine task).
 
 Memory Details
 --------------
 
-TBD
+All new variables are stack-allocated inside
+``AppendTransponderListInfoToDiagBuffer()``:
+
++--------------------------------------------------------------+--------+----------------------------------------------+
+| Variable                                                     | Size   | Notes                                        |
++==============================================================+========+==============================================+
+| ``tplist_version_info``                                      | ~12 B  | NVRAM version struct (stack)                 |
+| (``STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO``)             |        |                                              |
++--------------------------------------------------------------+--------+----------------------------------------------+
+| ``tplist_app_info`` (``TPLIST_PAIT_APP_INFO``)               | ~4 B   | App type / ID guard struct (stack)           |
++--------------------------------------------------------------+--------+----------------------------------------------+
+| ``ansi_time_tm`` (``ANSI_TIME``)                             | ~28 B  | Broken-down time struct (stack)              |
++--------------------------------------------------------------+--------+----------------------------------------------+
+| ``date_time[DATE_STRING_BUFFER_SIZE]``                       | 32 B   | Formatted date/time string (stack)           |
++--------------------------------------------------------------+--------+----------------------------------------------+
+
+No heap allocations are introduced.  The caller-supplied ``diaginfo_buffer`` is
+written in-place; no temporary heap buffer is allocated for the diagnostics
+string.
 
 ----
 
@@ -1343,6 +1458,57 @@ All tests are in
      - Negative
      - Unrecognised event ID → ERROR; no STORAGE_API_* calls
 
+EVOLUTION-80 — ``AppCatalog_GetDiagnosticsInfo`` (``appcatalog.c``)
+--------------------------------------------------------------------
+
+The following L1 unit tests cover the ``AppCatalog_GetDiagnosticsInfo()`` public
+API and the ``CreatePaitXMLbuffer()`` /
+``AppendTransponderListInfoToDiagBuffer()`` helpers introduced in Story
+EVOLUTION-80.  All tests are located in
+``evo_tools/L1Tests/tests/MHC_ACM/appcatalogTest.cpp``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 60 10 25
+
+   * - TC #
+     - Test Name
+     - Type
+     - Scenario / Expected Result
+   * - 1
+     - ``AppCatalog_GetDiagnosticsInfo_NullBufferTestNegative``
+     - Negative
+     - NULL ``diaginfo_buffer`` → ERROR; no downstream calls made
+   * - 2
+     - ``AppCatalog_GetDiagnosticsInfo_ZeroBufferSizeTestNegative``
+     - Negative
+     - ``buffer_size == 0`` → ERROR; no downstream calls made
+   * - 3
+     - ``AppCatalog_GetDiagnosticsInfo_GetStoredVersionFailsTestNegative``
+     - Negative
+     - ``GetStoredPAITVersion()`` returns ERROR → ERROR returned;
+       ``LocalDatasource_GetAppInfos`` not called
+   * - 4
+     - ``AppCatalog_GetDiagnosticsInfo_TPListAppInfoFailsTestPositive``
+     - Positive
+     - ``CLIENT_GetTPListAppInfo()`` returns ERROR → transponder block not
+       appended; function returns OK
+   * - 5
+     - ``AppCatalog_GetDiagnosticsInfo_StorageGetVersionFailsTestPositive``
+     - Positive
+     - ``STORAGE_API_GetPAITTransponderListVersionInfo()`` returns ERROR →
+       "Not Available" appended to buffer; function returns OK
+   * - 6
+     - ``AppCatalog_GetDiagnosticsInfo_FullHappyPathConvertAnsiTimeOKTestPositive``
+     - Positive
+     - All calls succeed; ``ENGAPIAppBaseConvertAnsiTimeToAnsiTM()`` succeeds →
+       formatted ``DDMMYYYY,HHMMSS`` date present in output buffer
+   * - 7
+     - ``AppCatalog_GetDiagnosticsInfo_ConvertAnsiTimeFailsTestPositive``
+     - Positive (boundary)
+     - ``ENGAPIAppBaseConvertAnsiTimeToAnsiTM()`` returns ERROR → empty date
+       string used; ``snprintf`` still called; function returns OK
+
 ----
 
 .. _L3 Integration Test Coverage Summary:
@@ -1377,6 +1543,28 @@ Change History
    * - Version
      - Date
      - Changes
+   * - 1.16
+     - 2026-06-23
+     - EVOLUTION-80: Extended ``AppCatalog_GetDiagnosticsInfo()`` /
+       ``CreatePaitXMLbuffer()`` to include EPG Transponder List version info
+       in the diagnostics output string.
+       Extracted transponder list appending into a new static helper
+       ``AppendTransponderListInfoToDiagBuffer()``; refactored
+       ``CreatePaitXMLbuffer()`` to use a single ``copied_size`` accumulator
+       (replacing the ``used_size`` / ``remaining_size`` / ``buf_ptr`` triple).
+       Added ``DATE_STRING_BUFFER_SIZE`` (32),
+       ``MIN_TPLIST_VERSION_INFO_BYTES`` (150), and
+       ``MIN_TPLIST_NOT_AVAILABLE_BYTES`` (70) macros.
+       The helper gates on ``CLIENT_GetTPListAppInfo()``; on success it reads
+       NVRAM via ``STORAGE_API_GetPAITTransponderListVersionInfo()``, converts
+       the ANSI timestamp via ``ENGAPIAppBaseConvertAnsiTimeToAnsiTM()``, reads
+       the PAIT XML file size via ``GetPaitXmlFileSize()`` (FFS), and appends
+       the formatted block.  Buffer-overflow guard added using
+       ``MIN_TPLIST_VERSION_INFO_BYTES`` / ``MIN_TPLIST_NOT_AVAILABLE_BYTES``.
+       Added ``APIFFS_Open``, ``APIFFS_GetFileInfo``, ``APIFFS_Close`` stubs to
+       ``evo_tools/mocks/MHC_ACM/appcatalog.cpp`` to fix L1 linker failure.
+       Updated Stories table row 12 with PR #1717 link and author.
+       Added L1 tests (7 test cases) and L1 Test Coverage Summary subsection.
    * - 1.15
      - 2026-06-30
      - EVOLUTION-77: Implemented ``HandleTPListVersionChanged()`` in

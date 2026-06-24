@@ -7946,7 +7946,7 @@ UBYTE *CLIENT_DefaultEntryPointName(USHORT entry_point_index)
 #endif /* FEATURE_APPSTORE */
 
 #ifdef FEATURE_APPSTORE
-	/*
+    /*
      * f_pait_ep_names_read used to avoid fetching data from MHC_ACM component every time
      * CLIENT_DefaultEntryPointName called for different entry_point_index. 
      * Read once cache it, use it subsequently
@@ -7979,7 +7979,7 @@ UBYTE *CLIENT_DefaultEntryPointName(USHORT entry_point_index)
             else
             {
                 CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,
-                	"CLIENT_DefaultEntryPointName",
+                "CLIENT_DefaultEntryPointName",
                     "MhcAcmApiPaitGetDefaultEntryPointName No PAIT data"));
             }
 
@@ -7995,7 +7995,7 @@ UBYTE *CLIENT_DefaultEntryPointName(USHORT entry_point_index)
                     if (OK != put_status)
                     {
                         CORE_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,
-                        	"CLIENT_DefaultEntryPointName",
+                        "CLIENT_DefaultEntryPointName",
                             "PutPAITTransponderListVersionInfo failed"));
                     }
                 }
@@ -13972,8 +13972,8 @@ STATUS CLIENT_getDefaultTuningData(USHORT entry_point_index,
      *
      * (ERROR != f_acm_tuning_read_status) condition is used to avoid calling 
      * MhcAcmApiPaitGetDefaultEntryPointName(), if it has returned error in first attempt.
-	 *
-	 * (ERROR != f_acm_ep_read_status) to prevent calling MhcAcmApiPaitGetDefaultTuningData()
+     *
+     * (ERROR != f_acm_ep_read_status) to prevent calling MhcAcmApiPaitGetDefaultTuningData()
      * in case MhcAcmApiPaitGetDefaultEntryPointName() was failed in CLIENT_DefaultEntryPointName()
      */
     if (!f_pait_tuning_data_read && (ERROR != f_acm_tuning_read_status) &&

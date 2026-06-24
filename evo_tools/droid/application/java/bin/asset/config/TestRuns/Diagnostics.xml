@@ -3,5 +3,6 @@
        <suite  name="Diagnostics" desc="Test cases for Diagnostics " enable="true">
                 <testcase name="S16_T1_Diagnostics" enable="true"  desc="Diagnostics scenarioes" />
                 <testcase name="S16_T2_Diagnostics" enable="true"  desc="Diagnostics scenarioes" />
+                <testcase name="S16_T3_Diagnostics" enable="true"  desc="AppStore feature diagnostic info" hwOnly="true" if="FEATURE_APPSTORE,TATAPLAY_TARGET" />
        </suite>
 </project>

@@ -9,6 +9,7 @@ Diagnostics Test Cases Documentation
 
    S16_T1_DiagnosticsCases
    S16_T2_DiagnosticsCases
+   S16_T3_DiagnosticsCases
 
 Overview
 --------

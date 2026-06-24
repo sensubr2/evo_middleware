@@ -1,0 +1,4 @@
+<testcase name="S16_T3_Diagnostics" desc="AppStore feature diagnostic info scenario">
+	<sequence name="appstore_diagnostic_info" enable="true" desc="Get AppStore diagnostic info">
+	</sequence>
+</testcase>

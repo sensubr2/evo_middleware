@@ -1416,6 +1416,7 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
     
     /* Mock STORAGE_IsSuperLNBModeActive for fallback path */
     EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
         .WillOnce(DoAll(SetArgPointee<0>(FALSE), Return(OK)));
     
     /* Act */
