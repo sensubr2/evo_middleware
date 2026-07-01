@@ -1430,11 +1430,8 @@ void ConvivaLoggingProxy::createConvivaSession(QString msg)
     QMap<QString, QString> contentInfoMap;
     QString contentInstanceType;
    
-    //Calling parseHDMISmartcardIdAndNetworkInfo to get the smart card info
-    if (m_cardId.isEmpty())
-    {
-        parseHDMISmartcardIdAndNetworkInfo();
-    }
+    //Calling parseHDMISmartcardIdAndNetworkInfo to get the smart card info and other details
+    parseHDMISmartcardIdAndNetworkInfo();
 
     QString contentPlaybackType = getFieldValue(msg, "contentType");
     if (contentPlaybackType.isEmpty())
