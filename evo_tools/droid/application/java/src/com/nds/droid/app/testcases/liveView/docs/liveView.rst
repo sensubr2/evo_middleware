@@ -3,7 +3,7 @@
 LiveView Test Case Details
 ==========================
 
-This document provides a comprehensive overview of the ``LiveView`` test case, including its scope, test steps, and detailed descriptions.
+This document provides a comprehensive overview of the ``LiveView`` test case (implemented in ``S1_T1_LiveView.java``), including its scope, test steps, and detailed descriptions.
 
 Test Case: LiveView
 -------------------

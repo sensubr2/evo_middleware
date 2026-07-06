@@ -54,6 +54,8 @@ Suite Configuration
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 | TC-003: ZapFromOneChannelToAnotherChannelInHomeTS            | ZapFromOneChannelToAnotherChannelInHomeTS.java  | Channel zapping within the same transport stream.            |
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
+| TC-004: S0_T4_SDHDHEVCZap                                    | S0_T4_SDHDHEVCZap.java                          | Channel zapping across SD, HD, and HEVC formats.            |
++---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 
 4. Detailed Test Cases
 ======================
@@ -192,6 +194,58 @@ Fail Criteria
    * Channel switch fails
    * Signal interruption occurs
    * Channel information incorrect
+
+4.4 TC-004: S0_T4_SDHDHEVCZap
+-----------------------------
+
+Scope
+~~~~~
+
+Test channel zapping across different video formats, switching between SD, HD, SD, and HEVC channels sequentially with stream state monitoring.
+
+Test Use Cases
+~~~~~~~~~~~~~~
+
+* Tune to SD format channels
+* Switch to HD format channels
+* Switch to HEVC format channels
+* Monitor stream state changes during zapping
+* Validate channel switching order and timing
+
+Test Steps
+~~~~~~~~~~
+
+1. Initialize StreamManager and register stream state listener
+2. Read channel numbers from droid.cfg for SD, HD, SD, and HEVC channels
+3. Tune to first SD channel
+4. Wait for stream started event (20 seconds)
+5. Tune to HD channel
+6. Wait for stream started event (20 seconds)
+7. Tune to second SD channel
+8. Wait for stream started event (20 seconds)
+9. Tune to HEVC channel
+10. Wait for stream started event (20 seconds)
+11. Deregister stream state listener and clean up resources
+
+Pass Criteria
+~~~~~~~~~~~~~
+
+.. note::
+   * All four channels tuned successfully
+   * Stream state changes detected correctly
+   * All tuning steps completed in sequence
+   * No tuning failures reported
+   * Stream manager events fired appropriately
+
+Fail Criteria
+~~~~~~~~~~~~~
+
+.. warning::
+   * Any tuning step fails
+   * Stream state listener not triggered
+   * Tuning sequence does not complete
+   * Channel not accessible
+   * Stream errors occur during zapping
 
 5. Channel Zapping Configuration
 ================================

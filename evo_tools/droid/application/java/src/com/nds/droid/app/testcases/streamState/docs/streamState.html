@@ -1,25 +1,22 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en">
+<html class="writer-html5" lang="en" data-content_root="./">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Test Cases for StreamState Test Suite &mdash; EVP_L3 StreamState Test Plan 1.0 documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
-      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/custom.css" />
 
   
-  <!--[if lt IE 9]>
-    <script src="_static/js/html5shiv.min.js"></script>
-  <![endif]-->
-  
-        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-        <script src="_static/jquery.js"></script>
-        <script src="_static/underscore.js"></script>
-        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
-        <script src="_static/doctools.js"></script>
-        <script src="_static/sphinx_highlight.js"></script>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" /> 
@@ -47,6 +44,7 @@
               <!-- Local TOC -->
               <div class="local-toc"><ul>
 <li><a class="reference internal" href="#">Test Cases for StreamState Test Suite</a><ul>
+<li><a class="reference internal" href="#related-test-case-documents">Related Test Case Documents</a></li>
 <li><a class="reference internal" href="#test-cases-for-streamstatetestcase1-java">Test Cases for StreamStateTestCase1.java</a></li>
 <li><a class="reference internal" href="#test-cases-for-streamstatetestcase2-java">Test Cases for StreamStateTestCase2.java</a></li>
 <li><a class="reference internal" href="#test-cases-for-streamstatetestcase3-java">Test Cases for StreamStateTestCase3.java</a></li>
@@ -85,16 +83,29 @@
            <div itemprop="articleBody">
              
   <section id="test-cases-for-streamstate-test-suite">
-<h1>Test Cases for StreamState Test Suite<a class="headerlink" href="#test-cases-for-streamstate-test-suite" title="Permalink to this heading"></a></h1>
+<h1>Test Cases for StreamState Test Suite<a class="headerlink" href="#test-cases-for-streamstate-test-suite" title="Link to this heading"></a></h1>
 <p>This document outlines the test cases derived from the following Java files: <cite>StreamStateTestCase1.java</cite>, <cite>StreamStateTestCase2.java</cite>, <cite>StreamStateTestCase3.java</cite>, <cite>StreamStateTestCase4.java</cite>, <cite>StreamStateTestCase5.java</cite>, <cite>StreamStateTestCase6.java</cite>, <cite>StreamStateTestCase7.java</cite>, <cite>StreamStateTestCase8.java</cite>, and <cite>StreamStateTestCase42.java</cite>. It draws inspiration from the structure and style of the <cite>liveView.rst</cite> document. This document provides a comprehensive overview of the test scenarios and their expected behavior.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This page covers <code class="docutils literal notranslate"><span class="pre">StreamStateTestCase1.java</span></code> through <code class="docutils literal notranslate"><span class="pre">StreamStateTestCase8.java</span></code> and <code class="docutils literal notranslate"><span class="pre">StreamStateTestCase42.java</span></code>. For RB playback and transition scenarios, see the <a class="reference internal" href="#related-test-case-documents">Related Test Case Documents</a> section below. Other <code class="docutils literal notranslate"><span class="pre">StreamStateTestCase*.java</span></code> variants in this suite remain undocumented and will be addressed in future updates.</p>
+</div>
+<section id="related-test-case-documents">
+<h2>Related Test Case Documents<a class="headerlink" href="#related-test-case-documents" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="StreamStateRBWithLiveCases.rst">StreamStateRBWithLiveCases.rst</a></p></li>
+<li><p><a class="reference external" href="StreamStateRBWithPlaybackCases.rst">StreamStateRBWithPlaybackCases.rst</a></p></li>
+<li><p><a class="reference external" href="StreamStateRBWithTrickmodeCases.rst">StreamStateRBWithTrickmodeCases.rst</a></p></li>
+<li><p><a class="reference external" href="StreamStateRBplaybackCases.rst">StreamStateRBplaybackCases.rst</a></p></li>
+</ul>
+</section>
 <section id="test-cases-for-streamstatetestcase1-java">
-<h2>Test Cases for StreamStateTestCase1.java<a class="headerlink" href="#test-cases-for-streamstatetestcase1-java" title="Permalink to this heading"></a></h2>
+<h2>Test Cases for StreamStateTestCase1.java<a class="headerlink" href="#test-cases-for-streamstatetestcase1-java" title="Link to this heading"></a></h2>
 <table class="border-table docutils align-default">
 <colgroup>
-<col style="width: 5%" />
-<col style="width: 25%" />
-<col style="width: 40%" />
-<col style="width: 30%" />
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Test #</p></th>
@@ -163,13 +174,13 @@
 </table>
 </section>
 <section id="test-cases-for-streamstatetestcase2-java">
-<h2>Test Cases for StreamStateTestCase2.java<a class="headerlink" href="#test-cases-for-streamstatetestcase2-java" title="Permalink to this heading"></a></h2>
+<h2>Test Cases for StreamStateTestCase2.java<a class="headerlink" href="#test-cases-for-streamstatetestcase2-java" title="Link to this heading"></a></h2>
 <table class="border-table docutils align-default">
 <colgroup>
-<col style="width: 5%" />
-<col style="width: 25%" />
-<col style="width: 40%" />
-<col style="width: 30%" />
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Test #</p></th>
@@ -243,13 +254,13 @@
 </table>
 </section>
 <section id="test-cases-for-streamstatetestcase3-java">
-<h2>Test Cases for StreamStateTestCase3.java<a class="headerlink" href="#test-cases-for-streamstatetestcase3-java" title="Permalink to this heading"></a></h2>
+<h2>Test Cases for StreamStateTestCase3.java<a class="headerlink" href="#test-cases-for-streamstatetestcase3-java" title="Link to this heading"></a></h2>
 <table class="border-table docutils align-default">
 <colgroup>
-<col style="width: 5%" />
-<col style="width: 25%" />
-<col style="width: 40%" />
-<col style="width: 30%" />
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Test #</p></th>
@@ -313,13 +324,13 @@
 </table>
 </section>
 <section id="test-cases-for-streamstatetestcase4-java">
-<h2>Test Cases for StreamStateTestCase4.java<a class="headerlink" href="#test-cases-for-streamstatetestcase4-java" title="Permalink to this heading"></a></h2>
+<h2>Test Cases for StreamStateTestCase4.java<a class="headerlink" href="#test-cases-for-streamstatetestcase4-java" title="Link to this heading"></a></h2>
 <table class="border-table docutils align-default">
 <colgroup>
-<col style="width: 5%" />
-<col style="width: 25%" />
-<col style="width: 40%" />
-<col style="width: 30%" />
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Test #</p></th>
@@ -388,13 +399,13 @@
 </table>
 </section>
 <section id="test-cases-for-streamstatetestcase5-java">
-<h2>Test Cases for StreamStateTestCase5.java<a class="headerlink" href="#test-cases-for-streamstatetestcase5-java" title="Permalink to this heading"></a></h2>
+<h2>Test Cases for StreamStateTestCase5.java<a class="headerlink" href="#test-cases-for-streamstatetestcase5-java" title="Link to this heading"></a></h2>
 <table class="border-table docutils align-default">
 <colgroup>
-<col style="width: 5%" />
-<col style="width: 25%" />
-<col style="width: 40%" />
-<col style="width: 30%" />
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Test #</p></th>
@@ -458,13 +469,13 @@
 </table>
 </section>
 <section id="test-cases-for-streamstatetestcase6-java">
-<h2>Test Cases for StreamStateTestCase6.java<a class="headerlink" href="#test-cases-for-streamstatetestcase6-java" title="Permalink to this heading"></a></h2>
+<h2>Test Cases for StreamStateTestCase6.java<a class="headerlink" href="#test-cases-for-streamstatetestcase6-java" title="Link to this heading"></a></h2>
 <table class="border-table docutils align-default">
 <colgroup>
-<col style="width: 5%" />
-<col style="width: 25%" />
-<col style="width: 40%" />
-<col style="width: 30%" />
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Test #</p></th>
@@ -528,13 +539,13 @@
 </table>
 </section>
 <section id="test-cases-for-streamstatetestcase7-java">
-<h2>Test Cases for StreamStateTestCase7.java<a class="headerlink" href="#test-cases-for-streamstatetestcase7-java" title="Permalink to this heading"></a></h2>
+<h2>Test Cases for StreamStateTestCase7.java<a class="headerlink" href="#test-cases-for-streamstatetestcase7-java" title="Link to this heading"></a></h2>
 <table class="border-table docutils align-default">
 <colgroup>
-<col style="width: 5%" />
-<col style="width: 25%" />
-<col style="width: 40%" />
-<col style="width: 30%" />
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Test #</p></th>
@@ -593,13 +604,13 @@
 </table>
 </section>
 <section id="test-cases-for-streamstatetestcase8-java">
-<h2>Test Cases for StreamStateTestCase8.java<a class="headerlink" href="#test-cases-for-streamstatetestcase8-java" title="Permalink to this heading"></a></h2>
+<h2>Test Cases for StreamStateTestCase8.java<a class="headerlink" href="#test-cases-for-streamstatetestcase8-java" title="Link to this heading"></a></h2>
 <table class="border-table docutils align-default">
 <colgroup>
-<col style="width: 5%" />
-<col style="width: 25%" />
-<col style="width: 40%" />
-<col style="width: 30%" />
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Test #</p></th>
@@ -658,13 +669,13 @@
 </table>
 </section>
 <section id="test-cases-for-streamstatetestcase42-java">
-<h2>Test Cases for StreamStateTestCase42.java<a class="headerlink" href="#test-cases-for-streamstatetestcase42-java" title="Permalink to this heading"></a></h2>
+<h2>Test Cases for StreamStateTestCase42.java<a class="headerlink" href="#test-cases-for-streamstatetestcase42-java" title="Link to this heading"></a></h2>
 <table class="border-table docutils align-default">
 <colgroup>
-<col style="width: 5%" />
-<col style="width: 25%" />
-<col style="width: 40%" />
-<col style="width: 30%" />
+<col style="width: 5.0%" />
+<col style="width: 25.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
 </colgroup>
 <thead>
 <tr class="row-odd"><th class="head"><p>Test #</p></th>

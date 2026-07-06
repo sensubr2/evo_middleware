@@ -8,6 +8,12 @@ Test Scope
 
 This suite manages configuration and constants for ServiceInformation test cases, including service identifiers, persistence keys and EPG-related masks used by ServiceInformation operations.
 
+Related Test Case Documents
+---------------------------
+
+- `S19_T1_ServiceInformationOperations.rst <S19_T1_ServiceInformationOperations.rst>`_
+- `S19_T2_ServiceInformationRollbackOperations.rst <S19_T2_ServiceInformationRollbackOperations.rst>`_
+
 Test Steps and Expected Results
 -------------------------------
 

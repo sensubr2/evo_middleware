@@ -3,6 +3,17 @@ Test Cases for StreamState Test Suite
 
 This document outlines the test cases derived from the following Java files: `StreamStateTestCase1.java`, `StreamStateTestCase2.java`, `StreamStateTestCase3.java`, `StreamStateTestCase4.java`, `StreamStateTestCase5.java`, `StreamStateTestCase6.java`, `StreamStateTestCase7.java`, `StreamStateTestCase8.java`, and `StreamStateTestCase42.java`. It draws inspiration from the structure and style of the `liveView.rst` document. This document provides a comprehensive overview of the test scenarios and their expected behavior.
 
+.. note::
+   This page covers ``StreamStateTestCase1.java`` through ``StreamStateTestCase8.java`` and ``StreamStateTestCase42.java``. For RB playback and transition scenarios, see the `Related Test Case Documents`_ section below. Other ``StreamStateTestCase*.java`` variants in this suite remain undocumented and will be addressed in future updates.
+
+Related Test Case Documents
+---------------------------
+
+- `StreamStateRBWithLiveCases.rst <StreamStateRBWithLiveCases.rst>`_
+- `StreamStateRBWithPlaybackCases.rst <StreamStateRBWithPlaybackCases.rst>`_
+- `StreamStateRBWithTrickmodeCases.rst <StreamStateRBWithTrickmodeCases.rst>`_
+- `StreamStateRBplaybackCases.rst <StreamStateRBplaybackCases.rst>`_
+
 Test Cases for StreamStateTestCase1.java
 -----------------------------------------
 

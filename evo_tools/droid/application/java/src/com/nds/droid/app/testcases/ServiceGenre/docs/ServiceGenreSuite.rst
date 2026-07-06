@@ -8,6 +8,12 @@ Test Scope
 
 This suite manages configuration and constants for ServiceGenre test cases, including genre category indices and EPG filter masks.
 
+Related Test Case Documents
+---------------------------
+
+- `S18_T1_ServiceGenre.rst <S18_T1_ServiceGenre.rst>`_
+- `S18_T2_ServiceSubGenre.rst <S18_T2_ServiceSubGenre.rst>`_
+
 Test Steps and Expected Results
 -------------------------------
 

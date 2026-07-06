@@ -38,6 +38,7 @@
           <li><a href="#tc-001">4.1 TC-001: TuneToFTAChannelInHomeTS</a></li>
           <li><a href="#tc-002">4.2 TC-002: ZapFromOneChannelToAnotherChannelAcrossTS</a></li>
           <li><a href="#tc-003">4.3 TC-003: ZapFromOneChannelToAnotherChannelInHomeTS</a></li>
+          <li><a href="#tc-004">4.4 TC-004: S0_T4_SDHDHEVCZap</a></li>
         </ul>
       </li>
     </ul>
@@ -132,6 +133,11 @@
         <td><a href="#tc-003">TC-003: ZapFromOneChannelToAnotherChannelInHomeTS</a></td>
         <td>ZapFromOneChannelToAnotherChannelInHomeTS.java</td>
         <td>Channel zapping within the same transport stream.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-004">TC-004: S0_T4_SDHDHEVCZap</a></td>
+        <td>S0_T4_SDHDHEVCZap.java</td>
+        <td>Channel zapping across SD, HD, and HEVC formats.</td>
       </tr>
     </tbody>
   </table>
@@ -269,6 +275,58 @@
         <li>Channel switch fails</li>
         <li>Signal interruption occurs</li>
         <li>Channel information incorrect</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-004">
+    <h3>4.4 TC-004: S0_T4_SDHDHEVCZap</h3>
+    <h4>Scope</h4>
+    <p>Test channel zapping across different video formats, switching between SD, HD, SD, and HEVC channels sequentially with stream state monitoring.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Tune to SD format channels</li>
+      <li>Switch to HD format channels</li>
+      <li>Switch to HEVC format channels</li>
+      <li>Monitor stream state changes during zapping</li>
+      <li>Validate channel switching order and timing</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize StreamManager and register stream state listener</li>
+      <li>Read channel numbers from droid.cfg for SD, HD, SD, and HEVC channels</li>
+      <li>Tune to first SD channel</li>
+      <li>Wait for stream started event (20 seconds)</li>
+      <li>Tune to HD channel</li>
+      <li>Wait for stream started event (20 seconds)</li>
+      <li>Tune to second SD channel</li>
+      <li>Wait for stream started event (20 seconds)</li>
+      <li>Tune to HEVC channel</li>
+      <li>Wait for stream started event (20 seconds)</li>
+      <li>Deregister stream state listener and clean up resources</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>All four channels tuned successfully</li>
+        <li>Stream state changes detected correctly</li>
+        <li>All tuning steps completed in sequence</li>
+        <li>No tuning failures reported</li>
+        <li>Stream manager events fired appropriately</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Any tuning step fails</li>
+        <li>Stream state listener not triggered</li>
+        <li>Tuning sequence does not complete</li>
+        <li>Channel not accessible</li>
+        <li>Stream errors occur during zapping</li>
       </ul>
     </div>
   </div>

@@ -59,6 +59,11 @@ Suite Configuration
 |                                                               |                                                  | reflected without a reboot (bidirectional toggle).            |
 +---------------------------------------------------------------+--------------------------------------------------+---------------------------------------------------------------+
 
+Related Test Case Documents
+---------------------------
+
+- `hdmicec_standby_l3_testcases_summary.rst <hdmicec_standby_l3_testcases_summary.rst>`_
+
 4. Detailed Test Cases
 ======================
 
@@ -282,4 +287,3 @@ Fail Criteria
      (possible stale cache or one-shot latch defect)
    * Step 3 read-back does not return ``true`` — toggle-back not propagated
    * Any ``PersistentStoreException`` is thrown during set or get
-

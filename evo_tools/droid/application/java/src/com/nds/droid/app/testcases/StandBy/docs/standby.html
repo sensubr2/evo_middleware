@@ -37,6 +37,12 @@
         <ul>
           <li><a href="#tc-001">4.1 TC-001: S8_T1_StandByTests</a></li>
           <li><a href="#tc-002">4.2 TC-002: S8_T2_StandByTests</a></li>
+          <li><a href="#tc-003">4.3 TC-003: TestCase2</a></li>
+          <li><a href="#tc-004">4.4 TC-004: TestCase3</a></li>
+          <li><a href="#tc-005">4.5 TC-005: TestCase4</a></li>
+          <li><a href="#tc-006">4.6 TC-006: TestCase5</a></li>
+          <li><a href="#tc-007">4.7 TC-007: TestCase6</a></li>
+          <li><a href="#tc-008">4.8 TC-008: TestCase7</a></li>
         </ul>
       </li>
     </ul>
@@ -121,6 +127,37 @@
         <td><a href="#tc-002">TC-002: S8_T2_StandByTests</a></td>
         <td>S8_T2_StandByTests.java</td>
         <td>Validate Auto Standby functionality using AutoStandbyControl API.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-003">TC-003: TestCase2</a></td>
+        <td>TestCase2.java</td>
+        <td>Check last viewed channel on Digital Radio after standby mode cycle.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-004">TC-004: TestCase3</a></td>
+        <td>TestCase3.java</td>
+        <td>Additional standby mode transition validation with service state monitoring.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-005">TC-005: TestCase4</a></td>
+        <td>TestCase4.java</td>
+        <td>Additional standby mode transition validation.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-006">TC-006: TestCase5</a></td>
+        <td>TestCase5.java</td>
+        <td>Additional standby mode transition validation.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-007">TC-007: TestCase6</a></td>
+        <td>TestCase6.java</td>
+        <td>Additional standby mode transition validation.</td>
+      </tr>
+      <tr>
+        <td><a href="#tc-008">TC-008: TestCase7</a></td>
+        <td>TestCase7.java</td>
+        <td>Additional standby mode transition validation.</td>
+      </tr>
     </tbody>
   </table>
 
@@ -214,6 +251,255 @@
         <li>Warning period not triggered</li>
         <li>STB operating mode remains incorrect</li>
         <li>Cleanup or configuration restore fails</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-003">
+    <h3>4.3 TC-003: TestCase2</h3>
+    <h4>Scope</h4>
+    <p>Verify the STB maintains the correct last viewed channel when tuned to a Digital Radio service, enters standby mode, and then exits standby mode.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Tune to Digital Radio service</li>
+      <li>Enter standby mode</li>
+      <li>Exit standby mode</li>
+      <li>Validate last viewed channel is maintained</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize ServiceSelector and StreamManager</li>
+      <li>Get available services with DVBServiceFilter</li>
+      <li>Tune to a Digital Radio service</li>
+      <li>Enter standby mode</li>
+      <li>Wait for timeout period</li>
+      <li>Exit standby mode</li>
+      <li>Verify last viewed channel matches the tuned radio service</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Digital Radio service tuned successfully</li>
+        <li>Standby mode entered and exited correctly</li>
+        <li>Last viewed channel matches the tuned radio service</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Digital Radio service not available</li>
+        <li>Standby transition fails</li>
+        <li>Last viewed channel does not match tuned service</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-004">
+    <h3>4.4 TC-004: TestCase3</h3>
+    <h4>Scope</h4>
+    <p>Additional standby mode transition validation with service state monitoring.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Monitor service during standby transition</li>
+      <li>Validate stream state changes</li>
+      <li>Verify service availability after standby</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize test environment</li>
+      <li>Select and tune to a service</li>
+      <li>Register stream state listener</li>
+      <li>Initiate standby transition</li>
+      <li>Monitor stream state changes</li>
+      <li>Exit standby mode</li>
+      <li>Validate service and stream state</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Service selected and tuned successfully</li>
+        <li>Stream state changes monitored correctly</li>
+        <li>Service available after standby exit</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Stream state listener not triggered</li>
+        <li>Service not available after standby</li>
+        <li>Stream state changes unexpected</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-005">
+    <h3>4.5 TC-005: TestCase4</h3>
+    <h4>Scope</h4>
+    <p>Additional standby mode transition validation.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Validate standby power state transitions</li>
+      <li>Verify system recovery from standby</li>
+      <li>Check service recovery mechanisms</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize system and service selectors</li>
+      <li>Prepare standby environment</li>
+      <li>Trigger standby mode</li>
+      <li>Validate power state transition</li>
+      <li>Restore from standby mode</li>
+      <li>Verify system recovery</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Power state transitions correct</li>
+        <li>System recovery complete</li>
+        <li>Services restored after standby</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Power state transition fails</li>
+        <li>System recovery incomplete</li>
+        <li>Services not available after recovery</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-006">
+    <h3>4.6 TC-006: TestCase5</h3>
+    <h4>Scope</h4>
+    <p>Additional standby mode transition validation.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Validate extended standby scenarios</li>
+      <li>Verify multiple service recovery</li>
+      <li>Check edge cases in standby handling</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize multiple services</li>
+      <li>Prepare standby environment</li>
+      <li>Trigger standby mode</li>
+      <li>Wait for recovery timeout</li>
+      <li>Exit standby mode</li>
+      <li>Validate all services recovered</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>Multiple services tuned successfully</li>
+        <li>Standby transition correct</li>
+        <li>All services recovered after standby</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Service tuning fails</li>
+        <li>Standby transition incomplete</li>
+        <li>Services not recovered</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-007">
+    <h3>4.7 TC-007: TestCase6</h3>
+    <h4>Scope</h4>
+    <p>Additional standby mode transition validation.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Extended standby state monitoring</li>
+      <li>Verify system stability during transitions</li>
+      <li>Check error handling in standby</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize test environment</li>
+      <li>Prepare services and listeners</li>
+      <li>Enter standby mode</li>
+      <li>Monitor system state</li>
+      <li>Handle any errors during transition</li>
+      <li>Exit standby mode</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>System stable during standby transition</li>
+        <li>Error handling correct</li>
+        <li>Clean exit from standby mode</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>System instability detected</li>
+        <li>Error handling fails</li>
+        <li>Standby exit fails or hangs</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="test-case" id="tc-008">
+    <h3>4.8 TC-008: TestCase7</h3>
+    <h4>Scope</h4>
+    <p>Additional standby mode transition validation.</p>
+
+    <h4>Test Use Cases</h4>
+    <ul>
+      <li>Final validation of standby functionality</li>
+      <li>Verify all standby features working</li>
+      <li>Check system cleanup and resource management</li>
+    </ul>
+
+    <h4>Test Steps</h4>
+    <ol>
+      <li>Initialize complete test environment</li>
+      <li>Execute comprehensive standby scenario</li>
+      <li>Monitor all system components</li>
+      <li>Trigger standby mode</li>
+      <li>Perform full recovery</li>
+      <li>Verify resource cleanup</li>
+    </ol>
+
+    <h4>Pass Criteria</h4>
+    <div class="criteria-pass">
+      <ul>
+        <li>All standby features functional</li>
+        <li>System cleanup complete</li>
+        <li>Resources properly released</li>
+      </ul>
+    </div>
+
+    <h4>Fail Criteria</h4>
+    <div class="criteria-fail">
+      <ul>
+        <li>Standby features not working</li>
+        <li>Resource leaks detected</li>
+        <li>System cleanup incomplete</li>
       </ul>
     </div>
   </div>
