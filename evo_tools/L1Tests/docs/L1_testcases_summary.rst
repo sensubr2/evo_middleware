@@ -15,7 +15,7 @@ The following table provides a quick overview of all components and their test c
    * - Component Name
      - Test Case Count
    * - AppEngine
-      - 238
+      - 242
    * - AppEngineRPC
      - 8
    * - AppEngServer
@@ -23,17 +23,20 @@ The following table provides a quick overview of all components and their test c
    * - cmaf_ib
      - 27
    * - Core_4_0
-      - 282
+      - 296
+      
+        * mw_cfg (client_cfg): 30 tests
+        * voicecontroller (vc_vsk): 99 tests
    * - Data_Provider
      - 10
    * - EpgEngine
      - 47
    * - HDI_CDI_SHIM_2_0
-      - 62
+      - 65
    * - logging_client
      - 12
    * - MH_NOTIFICATION_SERVICES
-     - 39
+     - 23
    * - Processes
      - 62
    * - player
@@ -47,7 +50,7 @@ The following table provides a quick overview of all components and their test c
    * - storage_util
      - 12
    * - **Total**
-     - **914**
+     - **925**
 .. contents::
    :depth: 2
    :local:
@@ -76,10 +79,13 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 9
      - This test suite targets channel segmentation profile generation, covering profile data handling, STB attribute population, profile matching logic, error handling, and NVRAM interaction.
    * - dvbsimTest.cpp
-     - 18
-     - This test suite validates SI table load status management, initialization and retrieval, error handling, boundary conditions, and interaction with SDBM.
+     - 20
+     - This test suite validates SI table load status management, initialization and
+       retrieval, error handling, boundary conditions, interaction with SDBM, filtered
+       category service list retrieval, and DVBSIM_Handler AP_EV_SDBM_NIT_UPDATED
+       processing including FPMONITOR_InitiateFPMonitor call verification.
    * - owrparserTest.cpp
-     - 8
+     - 10
      - This test suite targets the OWRParser, covering memory allocation, SE query API interaction, filtering logic, output count management, and resource management.
    * - epgadsTest.cpp
      - 49
@@ -97,10 +103,10 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 5
      - This test suite covers MHCCLIENT_EventHandler() for the AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED event path. Tests validate NULL payload handling (ERROR), valid payload processing (Get/UTC/Put/Reset sequence, OK), Get failure path (no Put/UTC/Reset called, returns ERROR), UTC failure path (Put still called, Reset called, OK), and unknown event handling (ERROR).
 
-**Total AppEngine Component Test Cases: 238**
+**Total AppEngine Component Test Cases: 242**
 
 .. note::
-   The default CI build uses ``dvbsimTest.cpp`` (18 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 224 for that build variant.
+   The default CI build uses ``dvbsimTest.cpp`` (20 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 226 for that build variant (242 - 20 + 4 = 226).
 
 .. _appengrpc_component_l1_testcases_summary:
 
@@ -186,14 +192,14 @@ This section summarizes the test cases implemented in the Core_4_0 component.
      - 47
      - This test suite verifies the component control module, including actions related to component selection, enabling/disabling, CA system management, language enquiry, audio type enquiry, timeout handling, audio resource management, and callback logic.
    * - vc_vskTest.cpp
-     - 89
-     - This comprehensive test suite covers the voice skill management component, including skill enablement/disablement, HTTP request/response handling, MQTT notification processing, state management, error handling, memory management, RNC interaction, and access token management.
+     - 99
+     - This comprehensive test suite covers the voice skill management component, including skill enablement/disablement, HTTP request/response handling, MQTT notification processing, state management, error handling, memory management, RNC interaction, and access token management. Test cases are documented with "Test Case Number:" comments (TC 1-68, 83-99; note: TC 69-82 are reserved/not yet implemented).
    * - apisvmTest.cpp
      - 23
      - This test suite validates the API SVM (Service Virtualization Management) component, focusing on service status, component status retrieval, IP handler invocation, decoding component information, digital audio output preference configuration (including HDMI, PCM, AC3, AC3_PLUS formats), AUTO_EDID support scenarios, parameter validation, and comprehensive error handling.
    * - client_cfgTest.cpp
-      - 26
-      - This test suite verifies client configuration handling for transient lock caching, auto-standby reboot config parsing, HDMI CEC default retrieval with NULL checks, and CLIENT_GetTPListAppInfo positive/negative paths.
+      - 30
+      - This test suite verifies client configuration handling for transient lock caching, auto-standby reboot config parsing, HDMI CEC default retrieval with NULL checks, CLIENT_GetTPListAppInfo positive/negative paths, and CLIENT_GetLinkageTypePerFeature (FP monitoring NIT linkage type retrieval with adaptive test based on CLIENT_FP_MONITOR_NIT_LINKAGE macro, NULL-pointer negative, and invalid table type negative scenarios).
 
    * - eitsc_nqTest.cpp
      - 70
@@ -202,7 +208,7 @@ This section summarizes the test cases implemented in the Core_4_0 component.
      - 27
      - This test suite validates InitEitServices (service-count thresholds and acquisition-state reset), EitscIsStateProperToScheduleSubTable (ACQUISITION and MONITORING states under dual FAST_LOAD/OFM compilation), EitscGetOpenFilterSubTable (empty list, match, no-match, and multi-entry list), EitscEnableOpenFilterAcquisition/EitscDisableOpenFilterAcquisition/EitscScheduleOpenFilterAcquisition/EitscDescheduleOpenFilterAcquisition, CheckAndNotifyFastLoadComplete (no-notification path), and EitscEnableOpenFilterMonitoring/EitscDisableOpenFilterMonitoring/EitscScheduleOpenFilterMonitoring/EitscDescheduleOpenFilterMonitoring across positive, negative, and boundary scenarios.
 
-**Total Core_4_0 Component Test Cases: 282**
+**Total Core_4_0 Component Test Cases: 296**
 
 .. _data_provider_component_l1_testcases_summary:
 
@@ -274,7 +280,7 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
      - 6
      - This test suite covers satellite front-end initialization, tuner state management, LNB device handling, and error conditions for the HDI CDI SHIM satellite front-end module.
    * - shim_hdmiTest.cpp
-     - 29
+     - 32
      - This test suite validates the HDMI CEC standby and stream-path handling,
        covering SHIM_hdmiCECOneTouchPlay (ON/OFF paths, STANDBY write
        success/failure including the PR #1644 fix), SHIM_hdmiCEC_standby
@@ -297,7 +303,7 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
        active input, with TV source validation ensuring only TV-originated
        messages are processed.
 
-**Total HDI_CDI_SHIM_2_0 Component Test Cases: 62**
+**Total HDI_CDI_SHIM_2_0 Component Test Cases: 65**
 
 .. _logging_client_component_l1_testcases_summary:
 
@@ -334,13 +340,13 @@ This section summarizes the test cases implemented in the MH_NOTIFICATION_SERVIC
      - Test Case Count
      - Test Case File Summary
    * - appengtmsTest.cpp
-     - 34
+     - 18
      - This test suite covers APPENGINE_TMS initialization, VWS event handling, WiFi status handling, Bmail status handling, Commercial Icon Info handling, error handling, and RNC interaction.
-   * - clienteventlistenerTest.cpp
+   * - clienteventlistnerTest.cpp
      - 5
      - This test suite validates event listener registration, handling of registration failures, parameter validation, and specific target ID scenarios.
 
-**Total MH_NOTIFICATION_SERVICES Component Test Cases: 39**
+**Total MH_NOTIFICATION_SERVICES Component Test Cases: 23**
 
 .. _processes_component_l1_testcases_summary:
 
@@ -503,7 +509,7 @@ This section summarizes the test cases implemented in the casm component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **920**.
+Total test case count is **925**.
 
 .. note::
-   This includes test cases from all components: AppEngine (238), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (282), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (62), logging_client (12), MH_NOTIFICATION_SERVICES (39), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).
+   This includes test cases from all components: AppEngine (242), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (296), Data_Provider (10), EpgEngine (47), HDI_CDI_SHIM_2_0 (65), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).

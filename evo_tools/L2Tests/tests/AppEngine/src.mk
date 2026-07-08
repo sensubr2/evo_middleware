@@ -67,6 +67,7 @@ set( SOURCE_FILES
     ${SRC_FILE_OFFSET}/AppEngine/code/system.c
     ${SRC_FILE_OFFSET}/AppEngine/code/textrev.c
     ${SRC_FILE_OFFSET}/AppEngine/code/videoguard.c
+    ${SRC_FILE_OFFSET}/AppEngine/code/fpmonitor.c
     ${SRC_FILE_OFFSET}/AppEngine/code/itvevent.c
     ${SRC_FILE_OFFSET}/AppEngine/code/xtvappengclient.c
     ${SRC_FILE_OFFSET}/AppEngine/code/context.c

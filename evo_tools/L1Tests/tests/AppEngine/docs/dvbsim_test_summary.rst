@@ -13,18 +13,31 @@ Component Under Test
 Test Suite Overview
 -------------------
 
-The test suite for `dvbsim` focuses on verifying the correct operation of the SI table load status management, specifically the `ENGAPIDvbSimGetSITableLoadStatus` function. This includes:
+The test suite for `dvbsim` focuses on verifying the correct operation of the SI table
+load status management, the filtered category service list retrieval, and the
+``DVBSIM_Handler`` event dispatcher. This includes:
 
-*   **Initialization and Retrieval:** Testing the ability to set and then correctly retrieve the load status for various SI tables (NIT, BAT, SDT, EIT P/F, EIT Schedule, EIT REF, TDT, TOT, SDT_ALL_DUMMY).
-*   **Error Handling:** Ensuring that the system gracefully handles various error scenarios, such as providing a NULL output parameter or an invalid table ID.
+*   **Initialization and Retrieval:** Testing the ability to set and then correctly retrieve
+    the load status for various SI tables (NIT, BAT, SDT, EIT P/F, EIT Schedule, EIT REF,
+    TDT, TOT, SDT_ALL_DUMMY).
+*   **Error Handling:** Ensuring that the system gracefully handles various error scenarios,
+    such as providing a NULL output parameter or an invalid table ID.
 *   **Boundary Conditions:** Verifying behavior with valid and invalid inputs.
-*   **Interaction with SDBM:** Mocking and verifying calls to `SDBM_API_SetSITableLoadStatus` where appropriate (for NIT and BAT tables).
-*   **Specific Handling for TDT, TOT, SDT_ALL_DUMMY:** Testing the behavior when `ENGAPIDvbSimSetSITableLoadStatus` returns an error for these table types, and ensuring `ENGAPIDvbSimGetSITableLoadStatus` still behaves as expected (returning the default un-set state).
+*   **Interaction with SDBM:** Mocking and verifying calls to
+    ``SDBM_API_SetSITableLoadStatus`` where appropriate (for NIT and BAT tables).
+*   **Specific Handling for TDT, TOT, SDT_ALL_DUMMY:** Testing the behavior when
+    ``ENGAPIDvbSimSetSITableLoadStatus`` returns an error for these table types, and
+    ensuring ``ENGAPIDvbSimGetSITableLoadStatus`` still behaves as expected (returning the
+    default un-set state).
+*   **DVBSIM_Handler NIT_UPDATED:** Verifying that the ``AP_EV_SDBM_NIT_UPDATED`` case
+    calls ``FPMONITOR_InitiateFPMonitor()`` exactly once, and that the handler returns
+    ``STATUS_CONTINUE`` regardless of whether that call succeeds or fails.
 
 Test Case Details
 -----------------
 
-The following table provides a detailed breakdown of the test cases, their objectives, scenarios covered, and expected outcomes.
+The following table provides a detailed breakdown of the test cases, their objectives,
+scenarios covered, and expected outcomes.
 
 .. list-table::
    :widths: 5 40 35 20
@@ -36,7 +49,8 @@ The following table provides a detailed breakdown of the test cases, their objec
      - Expected Result
    * - 1
      - ``GetSITableLoadStatus_NullOutputParam_ReturnsError``
-     - Call `ENGAPIDvbSimGetSITableLoadStatus` with a NULL pointer for the output `is_loaded` parameter.
+     - Call `ENGAPIDvbSimGetSITableLoadStatus` with a NULL pointer for the output
+       `is_loaded` parameter.
      - Function returns `ERROR`.
    * - 2
      - ``GetSITableLoadStatus_InvalidTableId_ReturnsErrorAndFalse``
@@ -44,66 +58,103 @@ The following table provides a detailed breakdown of the test cases, their objec
      - Function returns `ERROR`, and the `is_loaded` output parameter is set to `FALSE`.
    * - 3
      - ``GetSITableLoadStatus_NIT_Loaded_ReturnsTrue``
-     - Set `NIT_TABLE_ID` load status to `TRUE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `NIT_TABLE_ID` load status to `TRUE` using `ENGAPIDvbSimSetSITableLoadStatus`,
+       then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `TRUE`.
    * - 4
      - ``GetSITableLoadStatus_NIT_NotLoaded_ReturnsFalse``
-     - Set `NIT_TABLE_ID` load status to `FALSE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `NIT_TABLE_ID` load status to `FALSE` using `ENGAPIDvbSimSetSITableLoadStatus`,
+       then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
    * - 5
      - ``GetSITableLoadStatus_BAT_Loaded_ReturnsTrue``
-     - Set `BAT_TABLE_ID` load status to `TRUE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `BAT_TABLE_ID` load status to `TRUE` using `ENGAPIDvbSimSetSITableLoadStatus`,
+       then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `TRUE`.
    * - 6
      - ``GetSITableLoadStatus_BAT_NotLoaded_ReturnsFalse``
-     - Set `BAT_TABLE_ID` load status to `FALSE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `BAT_TABLE_ID` load status to `FALSE` using `ENGAPIDvbSimSetSITableLoadStatus`,
+       then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
    * - 7
      - ``GetSITableLoadStatus_SDT_Loaded_ReturnsTrue``
-     - Set `SDT_TABLE_ID` load status to `TRUE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `SDT_TABLE_ID` load status to `TRUE` using `ENGAPIDvbSimSetSITableLoadStatus`,
+       then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `TRUE`.
    * - 8
      - ``GetSITableLoadStatus_SDT_NotLoaded_ReturnsFalse``
-     - Set `SDT_TABLE_ID` load status to `FALSE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `SDT_TABLE_ID` load status to `FALSE` using `ENGAPIDvbSimSetSITableLoadStatus`,
+       then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
    * - 9
      - ``GetSITableLoadStatus_EITPF_Loaded_ReturnsTrue``
-     - Set `EIT_PF_TABLE_ID` load status to `TRUE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `EIT_PF_TABLE_ID` load status to `TRUE` using `ENGAPIDvbSimSetSITableLoadStatus`,
+       then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `TRUE`.
    * - 10
      - ``GetSITableLoadStatus_EITPF_NotLoaded_ReturnsFalse``
-     - Set `EIT_PF_TABLE_ID` load status to `FALSE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `EIT_PF_TABLE_ID` load status to `FALSE` using
+       `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
    * - 11
      - ``GetSITableLoadStatus_EITSCH_Loaded_ReturnsTrue``
-     - Set `EIT_SCH_TABLE_ID` load status to `TRUE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `EIT_SCH_TABLE_ID` load status to `TRUE` using
+       `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `TRUE`.
    * - 12
      - ``GetSITableLoadStatus_EITSCH_NotLoaded_ReturnsFalse``
-     - Set `EIT_SCH_TABLE_ID` load status to `FALSE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `EIT_SCH_TABLE_ID` load status to `FALSE` using
+       `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
    * - 13
      - ``GetSITableLoadStatus_EITREF_Loaded_ReturnsTrue``
-     - Set `EIT_REF_TABLE_ID` load status to `TRUE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `EIT_REF_TABLE_ID` load status to `TRUE` using
+       `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `TRUE`.
    * - 14
      - ``GetSITableLoadStatus_EITREF_NotLoaded_ReturnsFalse``
-     - Set `EIT_REF_TABLE_ID` load status to `FALSE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `EIT_REF_TABLE_ID` load status to `FALSE` using
+       `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
    * - 15
      - ``GetSITableLoadStatus_SDTALL_Loaded_ReturnsTrue``
-     - Set `SDT_ALL_DUMMY_TABLE_ID` load status to `TRUE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `SDT_ALL_DUMMY_TABLE_ID` load status to `TRUE` using
+       `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `TRUE`.
    * - 16
      - ``GetSITableLoadStatus_SDTALL_NotLoaded_ReturnsFalse``
-     - Set `SDT_ALL_DUMMY_TABLE_ID` load status to `FALSE` using `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
+     - Set `SDT_ALL_DUMMY_TABLE_ID` load status to `FALSE` using
+       `ENGAPIDvbSimSetSITableLoadStatus`, then retrieve it.
      - `ENGAPIDvbSimGetSITableLoadStatus` returns `OK`, `is_loaded` is `FALSE`.
    * - 17
      - ``positive_GetFilteredCategoryServiceList_UserCriteriaMaskSet``
-     - Call `DVBSIM_GetFilteredCategoryServiceList` with a filter where the user criteria mask is set. Validates that the number of services requested (`num_services`) is set from `srv_filter->num_required_serv` and that the output list reflects the number of services found by the SDBM API.
-     - Function sets `sdbm_filtered_list.num_services` to the requested value, and the output list's `num_services` matches the value returned by the SDBM API.
+     - Call `DVBSIM_GetFilteredCategoryServiceList` with a filter where the user criteria
+       mask is set. Validates that the number of services requested (`num_services`) is set
+       from `srv_filter->num_required_serv` and that the output list reflects the number of
+       services found by the SDBM API.
+     - Function sets `sdbm_filtered_list.num_services` to the requested value, and the
+       output list's `num_services` matches the value returned by the SDBM API.
    * - 18
      - ``positive_GetFilteredCategoryServiceList_UserCriteriaMaskNotSet``
-     - Call `DVBSIM_GetFilteredCategoryServiceList` with a filter where the user criteria mask is NOT set. Validates that the number of services requested (`num_services`) is set to the default maximum (`EPGE_DVBSIM_MAX_NUM_SERVICES`) and that the output list reflects the number of services found by the SDBM API.
-     - Function sets `sdbm_filtered_list.num_services` to the default maximum, and the output list's `num_services` matches the value returned by the SDBM API.
+     - Call `DVBSIM_GetFilteredCategoryServiceList` with a filter where the user criteria
+       mask is NOT set. Validates that the number of services requested (`num_services`) is
+       set to the default maximum (`EPGE_DVBSIM_MAX_NUM_SERVICES`) and that the output list
+       reflects the number of services found by the SDBM API.
+     - Function sets `sdbm_filtered_list.num_services` to the default maximum, and the
+       output list's `num_services` matches the value returned by the SDBM API.
+   * - 19
+     - ``DVBSIM_Handler_NitUpdated_FPMonitorCalledOnce_TestPositive``
+     - Call `DVBSIM_Handler` with `AP_EV_SDBM_NIT_UPDATED` and a zero-initialised
+       `PL_APP_NEW_NIT_SUB_TABLE` payload. `FPMONITOR_InitiateFPMonitor` is expected to
+       be called exactly once and returns `OK`. NiceMock defaults cover all other
+       dependencies (ProcessNewNIT sub-calls, TRANSPORTSTREAM, STORAGE).
+     - `FPMONITOR_InitiateFPMonitor` is called once; handler returns `STATUS_CONTINUE`.
+   * - 20
+     - ``DVBSIM_Handler_NitUpdated_FPMonitorReturnsError_HandlerStillOk_TestNegative``
+     - Call `DVBSIM_Handler` with `AP_EV_SDBM_NIT_UPDATED` and a zero-initialised
+       `PL_APP_NEW_NIT_SUB_TABLE` payload. `FPMONITOR_InitiateFPMonitor` is expected to
+       be called exactly once but returns `ERROR`. Verifies that the handler ignores the
+       error (the return is cast to void in source) and still returns `STATUS_CONTINUE`.
+     - `FPMONITOR_InitiateFPMonitor` is called once; handler returns `STATUS_CONTINUE`
+       regardless of the error.
 

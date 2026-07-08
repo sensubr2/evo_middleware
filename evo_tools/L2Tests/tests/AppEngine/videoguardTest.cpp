@@ -39,10 +39,123 @@ void AppEngineVideoguardTest::SetUp()
 {
     /* context_ca_data[0].context_id == 0 matches context_id 0 in
      * GetIndexFromContextID, so all valid-context tests use context_id = 0. */
+
+    /* Initialise the FP monitoring module via FPMONITOR_InitiateFPMonitor().
+     * The updated function calls CLIENT_GetLinkageTypePerFeature to
+     * retrieve the NIT linkage type for LINKAGE_DESC_DATA_FP_MONITOR,
+     * then internally calls ENGAPIDvbSimGetLinkageService() which calls
+     * APIGetNITLinkageDescriptor.
+     *
+     * NIT buffer: { size=5, enabled=1, cycle=15min, threshold=5min, auto_tune=10s }
+     *
+     * APIMalloc / APIFree are defaulted to real malloc/free so that
+     * TIMERUTIL_StartTimer's linked-list node allocation succeeds.
+     *
+     * APIClearTimerCallback is defaulted to return OK so that
+     * TIMERUTIL_StopTimer (called during TearDown) can clean up safely.
+     */
+    ON_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(testing::_))
+        .WillByDefault([](size_t size) { return malloc(size); });
+    ON_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::_))
+        .WillByDefault([](void *p) { free(p); });
+
+    /* APIClearTimerCallback: default returns OK for timer cleanup in TearDown */
+    ON_CALL(GetInstance<Core_4_0CommonMock>(),
+            APIClearTimerCallback(testing::_))
+        .WillByDefault(testing::Return(OK));
+
+    /* CLIENT_GetLinkageTypePerFeature: called by the updated FPMONITOR_InitiateFPMonitor
+     * to retrieve the NIT linkage type for LINKAGE_DESC_DATA_FP_MONITOR.
+     * Returns OK+0xBE for FP_MONITORING; ERROR for other calls (NO_SIGNAL in dvbsim.c). */
+    ON_CALL(GetInstance<core_4_0Client_cfgMock>(),
+            CLIENT_GetLinkageTypePerFeature(testing::_, testing::_, testing::_))
+        .WillByDefault([](TABLE_TYPE_LINKAGE_DESC, LINKAGE_DESC_DATA linkage_data, UBYTE *linkage_type) -> STATUS {
+            if (linkage_data == LINKAGE_DESC_DATA_FP_MONITOR && linkage_type != NULL)
+            {
+                *linkage_type = 0xBEU;
+                return OK;
+            }
+            return ERROR;
+        });
+
+    /* APIGetNITLinkageDescriptor fills buffer with NIT FP monitoring params */
+    ON_CALL(GetInstance<Core_4_0CommonMock>(), APIGetNITLinkageDescriptor(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .WillByDefault([](USHORT, UBYTE, UBYTE *buf, USHORT *len, SERVICE_REF *) -> STATUS {
+            static const UBYTE nit_data[] = { 0x05U, 0x01U, 0x0FU, 0x05U, 0x0AU };
+            if (buf != NULL && len != NULL)
+            {
+                (void)memcpy(buf, nit_data, sizeof(nit_data));
+                *len = (USHORT)sizeof(nit_data);
+            }
+            return OK;
+        });
+
+    /* STORAGE_API_GetGeneralSettings returns ERROR so the fallback
+     * CLIENT_GetPrimaryBroadcasterNetworkId path is used */
+    ON_CALL(GetInstance<storage_utilCommonMock>(), STORAGE_API_GetGeneralSettings(testing::_))
+        .WillByDefault(testing::Return(ERROR));
+    ON_CALL(GetInstance<core_4_0Client_cfgMock>(), CLIENT_GetPrimaryBroadcasterNetworkId())
+        .WillByDefault(testing::Return((USHORT)1U));
+
+    (void)FPMONITOR_InitiateFPMonitor();
 }
 
 void AppEngineVideoguardTest::TearDown()
 {
+    /* Reset the FP monitoring module between tests so static state does not
+     * bleed from one test into the next.
+     *
+     * Step 1: Stop any timer that may be running from the current test.
+     *         APIClearTimerCallback and APIFree ON_CALL defaults (set in
+     *         SetUp) handle the actual mock calls here.
+     *
+     * Step 2: Drive the module back to "monitoring disabled" state by
+     *         setting up the disabled-NIT mocks and then calling
+     *         FPMONITOR_InitiateFPMonitor so that fp_monitor_control and
+     *         fp_sanction_status are cleared.
+     *
+     * NOTE: FPMONITOR_Term() was removed from fpmonitor.c / fpmonitor.h;
+     *       state reset is performed via InitiateFPMonitor with disabled NIT.
+     */
+    FPMONITOR_StopTimer();
+
+    /* CLIENT_GetLinkageTypePerFeature: returns OK+0xBE for FP_MONITORING,
+     * ERROR for other calls (required by updated InitiateFPMonitor). */
+    ON_CALL(GetInstance<core_4_0Client_cfgMock>(),
+            CLIENT_GetLinkageTypePerFeature(testing::_, testing::_, testing::_))
+        .WillByDefault([](TABLE_TYPE_LINKAGE_DESC, LINKAGE_DESC_DATA linkage_data, UBYTE *linkage_type) -> STATUS {
+            if (linkage_data == LINKAGE_DESC_DATA_FP_MONITOR && linkage_type != NULL)
+            {
+                *linkage_type = 0xBEU;
+                return OK;
+            }
+            return ERROR;
+        });
+
+    /* Storage fallback */
+    ON_CALL(GetInstance<storage_utilCommonMock>(),
+            STORAGE_API_GetGeneralSettings(testing::_))
+        .WillByDefault(testing::Return(ERROR));
+    ON_CALL(GetInstance<core_4_0Client_cfgMock>(),
+            CLIENT_GetPrimaryBroadcasterNetworkId())
+        .WillByDefault(testing::Return((USHORT)1U));
+
+    /* Disabled NIT buffer: { size=2, enabled=0 } */
+    ON_CALL(GetInstance<Core_4_0CommonMock>(),
+            APIGetNITLinkageDescriptor(
+                testing::_, testing::_, testing::_, testing::_, testing::_))
+        .WillByDefault([](USHORT, UBYTE, UBYTE *buf, USHORT *len,
+                          SERVICE_REF *) -> STATUS {
+            static const UBYTE disabled_nit[] = { 0x02U, 0x00U };
+            if (buf != NULL && len != NULL)
+            {
+                (void)memcpy(buf, disabled_nit, sizeof(disabled_nit));
+                *len = (USHORT)sizeof(disabled_nit);
+            }
+            return OK;
+        });
+
+    (void)FPMONITOR_InitiateFPMonitor();
 }
 
 Core_4_0CommonMock& AppEngineVideoguardTest::GetCoreMock()
@@ -155,4 +268,117 @@ TEST_F(AppEngineVideoguardTest,
     /* Entitlement type and status are populated from internal state (default 0) */
     EXPECT_EQ(ca_status.entitlement_type,   (UBYTE)0);
     EXPECT_EQ(ca_status.entitlement_status, (UBYTE)0);
+}
+
+/*****************************************************************************
+ * Unit Test functions for VIDEOGUARD_Handler -
+ * EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS event
+ *
+ * Integration path tested:
+ *   VIDEOGUARD_Handler
+ *     → HandleCAStatusEvents (switch case EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS)
+ *       → HandleCAStatus_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS
+ *         → FPMonitor_HandleOvertFPReceived (only when fp_display_status == FP_RECEIVED)
+ *           → FPMONITOR_RestartTimer
+ *             → TIMERUTIL_StartTimer → APISetTimerCallback (external mock)
+ *
+ * Pre-conditions (SetUp):
+ *   FPMONITOR_InitiateFPMonitor() is called after mocking APIGetNITLinkageDescriptor
+ *   to return an enabled NIT buffer, ensuring
+ *   f_fp_monitor_info.fp_monitor_control == TRUE so that FPMONITOR_RestartTimer
+ *   is not a no-op.  APIMalloc/APIFree defaults use real malloc/free so that
+ *   TIMERUTIL_StartTimer linked-list allocation succeeds.
+ *****************************************************************************/
+
+/**
+ * @Test Case Number: 5
+ * @brief: Positive test - fp_display_status FP_RECEIVED triggers timer restart
+ * @details: Verify that VIDEOGUARD_Handler with event
+ *           EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS and fp_display_status ==
+ *           FP_RECEIVED calls FPMonitor_HandleOvertFPReceived which in turn
+ *           calls FPMONITOR_RestartTimer → TIMERUTIL_StartTimer →
+ *           APISetTimerCallback exactly once.  The handler must return OK.
+ *           Integration path:
+ *             VIDEOGUARD_Handler → HandleCAStatusEvents →
+ *             HandleCAStatus_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS →
+ *             FPMonitor_HandleOvertFPReceived → FPMONITOR_RestartTimer →
+ *             TIMERUTIL_StartTimer → APISetTimerCallback
+ * @param[in]  : event = EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS,
+ *               fp_display_status = FP_RECEIVED
+ * @return     : STATUS OK
+ **/
+TEST_F(AppEngineVideoguardTest,
+    VIDEOGUARD_Handler_FPReceived_RestartTimerCalledTestPositive)
+{
+    STATUS       status = ERROR;
+    PL_CA_FP_MSG fp_msg;
+
+    memset(&fp_msg, 0, sizeof(fp_msg));
+    fp_msg.fp_display_status = FP_RECEIVED;
+
+    EXPECT_CALL(GetCoreMock(), APISetTimerCallback(_, _, _, _))
+        .Times(1)
+        .WillOnce([](ULONG, TAG, API_TIMER_CALLBACK, ULONG *id) {
+            *id = 1UL;
+            return OK;
+        });
+
+    status = VIDEOGUARD_Handler(EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS,
+                                &fp_msg);
+
+    EXPECT_EQ(status, OK);
+}
+
+/**
+ * @Test Case Number: 6
+ * @brief: Negative test - fp_display_status FP_REMOVED does not call timer
+ * @details: Verify that VIDEOGUARD_Handler with event
+ *           EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS and fp_display_status ==
+ *           FP_REMOVED does NOT call FPMONITOR_RestartTimer (and therefore
+ *           does NOT call APISetTimerCallback).  The handler must return ERROR
+ *           because HandleCAStatus_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS only
+ *           sets status = OK when fp_display_status == FP_RECEIVED.
+ *           Integration path:
+ *             VIDEOGUARD_Handler → HandleCAStatusEvents →
+ *             HandleCAStatus_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS → returns ERROR
+ * @param[in]  : event = EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS,
+ *               fp_display_status = FP_REMOVED
+ * @return     : STATUS ERROR
+ **/
+TEST_F(AppEngineVideoguardTest,
+    VIDEOGUARD_Handler_FPRemoved_NoTimerRestartTestNegative)
+{
+    STATUS       status = OK;
+    PL_CA_FP_MSG fp_msg;
+
+    memset(&fp_msg, 0, sizeof(fp_msg));
+    fp_msg.fp_display_status = FP_REMOVED;
+
+    /* APISetTimerCallback must NOT be called for FP_REMOVED path */
+    EXPECT_CALL(GetCoreMock(), APISetTimerCallback(_, _, _, _))
+        .Times(0);
+
+    status = VIDEOGUARD_Handler(EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS,
+                                &fp_msg);
+
+    EXPECT_EQ(status, ERROR);
+}
+
+/**
+ * @Test Case Number: 7
+ * @brief: Negative test - NULL payload returns ERROR (NULL guard present)
+ * @details: Verify that VIDEOGUARD_Handler with event
+ *           EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS and a NULL payload
+ *           returns ERROR because HandleCAStatus_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS
+ *           has an explicit NULL guard at the start of the function.
+ * @param[in]  : event = EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS,
+ *               payload = NULL
+ * @return     : STATUS ERROR
+ **/
+TEST_F(AppEngineVideoguardTest,
+    VIDEOGUARD_Handler_NullPayload_ReturnsErrorTestNegative)
+{
+    STATUS status = VIDEOGUARD_Handler(EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS,
+                                       NULL);
+    EXPECT_EQ(status, ERROR);
 }

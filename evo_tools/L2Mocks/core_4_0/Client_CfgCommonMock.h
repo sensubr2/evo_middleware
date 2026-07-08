@@ -585,6 +585,9 @@ public:
 	MOCK_METHOD(STATUS, CLIENT_GetDCSSReprogramData, (_in_ DCSS_VENDOR_TYPE vendor_type, _out_ DCSS_PROGRAM_DATA **reprogram_data), ());
 	MOCK_METHOD(STATUS, CLIENT_getDCSSReProgramLnbOrder, (UBYTE * lnb_count, ULONG * lnb_order), ());
 	MOCK_METHOD(STATUS, CLIENT_getDefaultDCSSReProgramTuningData, (USHORT entry_point_index, DELIVERY_DESC *delivery_desc), ());
+#ifdef ENABLE_FP_MONITORING
+    MOCK_METHOD(STATUS, CLIENT_GetFPMonitorNITLinkage, (UBYTE *nit_linkage), ());
+#endif /* ENABLE_FP_MONITORING */
 	
 
 };

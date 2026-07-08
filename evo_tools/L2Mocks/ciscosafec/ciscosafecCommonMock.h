@@ -43,6 +43,21 @@ extern "C" {
 
 using namespace ::testing;
 
+/* Undefine SafeC macros to avoid expansion in MOCK_METHOD declarations */
+#undef memzero_s
+#undef memset_s
+#undef memcpy_s
+#undef memcmp_s
+#undef strcpy_s
+#undef strncpy_s
+#undef strcat_s
+#undef strcmp_s
+#undef strncmp_s
+#undef strstr_s
+#undef strnlen_s
+#undef strtok_s
+#undef smemzero_s
+
 class ciscosafecCommonMock : public EvoModuleMock
 {
 public:
@@ -54,6 +69,7 @@ public:
     
     /* Memory operations */
     MOCK_METHOD(int, smemzero_s, (void *s, size_t smax, size_t n), ());
+    MOCK_METHOD(int, memzero_s, (void *dest, size_t dmax), ());
     MOCK_METHOD(int, memcmp_s, (const void *s1, size_t s1max, const void *s2, size_t n, int *diff), ());
     
     /* String copy operations */

@@ -200,6 +200,9 @@
 
 /* For Logger */
 #include "appenglog.h"
+#ifdef ENABLE_FP_MONITORING
+#include "fpmonitor.h"
+#endif /* ENABLE_FP_MONITORING */
 #ifdef FEATURE_EPG_ADS
 #include "dltypes.h"
 #include "dynamiclite.h"
@@ -284,6 +287,7 @@
 #else
     #define EPGE_DBG(params)
 #endif
+
 
 
 UBYTE   g_vdgd_comp_id = INVALID_COMP_ID;
@@ -1033,6 +1037,11 @@ static STATUS HandleWatermarkErrorStatus (_in_ WM_PL_CIVOL_ERROR *payload);
 
 static void UpdateLastWatermarkEvent(_in_ ULONG wm_api, _in_ ULONG wm_error);
 #endif /* ENABLED_WATER_MARKING_SUPPORT */
+
+#ifdef ENABLE_FP_MONITORING
+/* EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS handler function */
+static STATUS HandleCAStatus_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS(_in_ PL_CA_FP_MSG *fp_msg);
+#endif /* ENABLE_FP_MONITORING */
 
 #ifdef FEATURE_OPEN_APP_SUPPORT
 static void UpdateTimeZoneInfo(_in_ COUNTRY_CODE        *country_code);
@@ -11788,9 +11797,7 @@ static STATUS HandleCAStatusEvents(_in_ ULONG event, _in_ void* payload, BOOLEAN
         case EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS:
         {
             PL_CA_FP_MSG *fp_msg = (PL_CA_FP_MSG *)payload;
-            EPGE_DBG(("Case: EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS x=%d y=%d width=%d height=%d fp_display_status=%d",
-                      fp_msg->x, fp_msg->y, fp_msg->width, fp_msg->height, fp_msg->fp_display_status));
-            status = OK;
+            status = HandleCAStatus_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS(fp_msg);
         }
         break;
 #endif /* ENABLE_FP_MONITORING */
@@ -14598,6 +14605,35 @@ static STATUS HandleWatermarkErrorStatus(_in_ WM_PL_CIVOL_ERROR *payload)
 }
 #endif/* ENABLED_WATER_MARKING_SUPPORT */
 
+#ifdef ENABLE_FP_MONITORING
+/*******************************************************************************
+ * Function     : HandleCAStatus_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS
+ * Description  : Handles the EV_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS event.
+ *                When FP_RECEIVED is indicated, restarts the FP monitor timer.
+ * Parameters   : _in_ fp_msg - pointer to PL_CA_FP_MSG containing FP status
+ * Returns      : OK on success, ERROR otherwise
+ *******************************************************************************/
+static STATUS HandleCAStatus_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS(_in_ PL_CA_FP_MSG *fp_msg)
+{
+    STATUS status = ERROR;
+
+    if (fp_msg == NULL)
+    {
+        return ERROR;
+    }
+
+    EPGE_DBG(("HandleCAStatus_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS: x=%d y=%d width=%d height=%d fp_display_status=%d",
+              fp_msg->x, fp_msg->y, fp_msg->width, fp_msg->height, fp_msg->fp_display_status));
+
+    if (fp_msg->fp_display_status == FP_RECEIVED)
+    {
+        status = FPMonitor_HandleOvertFPReceived();
+    }
+
+    return status;
+}
+#endif /* ENABLE_FP_MONITORING */
+
 STATUS ENGAPIVideoguardGetCASubscriptionMonitoringStatus(SUBSCRIPTION_STATUS *subscription_status)
 {
     STATUS              status    = NOT_OK;
@@ -15013,4 +15049,3 @@ STATUS VIDEOGUARD_GetLowBalanceType(_in_ LOWBALNCE_THRESHOLD_TYPE *threshold_typ
     EPGE_EXIT_DBG(("VIDEOGUARD_GetLowBalanceType"));
     return status;
 }
-

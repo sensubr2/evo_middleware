@@ -161,6 +161,9 @@
 #endif /*FEATURE_CHANNEL_SEGMENTATION*/
 /* For Logger */
 #include "appenglog.h"
+#ifdef ENABLE_FP_MONITORING
+#include "fpmonitor.h"
+#endif /* ENABLE_FP_MONITORING */
 
 #if (defined _DEBUG || defined WIN32)
     #define EPGE_DBG(params) EPGE_DVBSIM_DBG(params)
@@ -2029,6 +2032,9 @@ STATUS DVBSIM_Handler(_in_ ULONG event, _in_ void *payload)
                 OWR_HandleUpdate(OWR_UPDATE_TYPE_NIT);
             }
 #endif /* FEATURE_ONEWAY_RECOMMENDATIONS */
+#ifdef ENABLE_FP_MONITORING
+            (void)FPMONITOR_InitiateFPMonitor();
+#endif /* ENABLE_FP_MONITORING */
 
             break;
 

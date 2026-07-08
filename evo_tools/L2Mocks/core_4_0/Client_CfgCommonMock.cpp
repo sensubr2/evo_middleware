@@ -2190,4 +2190,11 @@ STATUS CLIENT_getDefaultDCSSReProgramTuningData(USHORT entry_point_index, DELIVE
 {
     return (GetInstance<core_4_0Client_cfgMock>().CLIENT_getDefaultDCSSReProgramTuningData(entry_point_index, delivery_desc));
 }
+
+#ifdef ENABLE_FP_MONITORING
+STATUS CLIENT_GetFPMonitorNITLinkage(UBYTE *nit_linkage)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetFPMonitorNITLinkage(nit_linkage));
+}
+#endif /* ENABLE_FP_MONITORING */
 } // extern "C"

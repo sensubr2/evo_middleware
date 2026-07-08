@@ -203,6 +203,9 @@ extern "C" {
 #include "service_api.h"
 #include "dbutil.h"
 #include "commercialicon.h"
+#ifdef ENABLE_FP_MONITORING
+#include "fpmonitor.h"
+#endif /* ENABLE_FP_MONITORING */
 
 typedef uint32_t TIME_STAMP;
 extern TIME_STAMP ConvertNdsTimeToTimeStamp(const NDS_TIME *nds_time);
@@ -233,6 +236,7 @@ public:
     MOCK_METHOD(STATUS, CLIENT_GetLinkageTypePerFeature, (TABLE_TYPE_LINKAGE_DESC table_type, LINKAGE_DESC_DATA linkage_desc_data_type, UBYTE *linkage_type), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetNoSignalDescData, (STORAGE_NOSIGNAL_DESC_DATA *no_signal_desc_data), ());
     MOCK_METHOD(STATUS, APIGetNITLinkageDescriptor, (USHORT network_id, UBYTE linkage_type, UBYTE *buffer, USHORT *length, SERVICE_REF *service_ref), ());
+    MOCK_METHOD(STATUS, ENGAPIDvbSimGetLinkageService, (UBYTE table_type, UBYTE linkage_type, UBYTE *buffer, USHORT *length, LOCATOR *service_locator), ());
     MOCK_METHOD(STATUS, ENGAPIOnSimGetServiceInfo, (LOCATOR *serv_loc, DVB_SERVICE_INFO *service_info), ());
     MOCK_METHOD(ULONG, CLIENT_GetBroadcasterNetworkTuneDuration, (), ());
     MOCK_METHOD(STATUS, ENGAPIStorageGetNetworkId, (USHORT *network_id), ());
@@ -402,6 +406,9 @@ public:
     MOCK_METHOD(STATUS, APIGetSTBOperatingMode, (OPERATING_MODES *mode), ());
     MOCK_METHOD(STATUS, LEDFrontPanel_DisplayTimeOnBootup, (), ());
     MOCK_METHOD(STATUS, ENGAPISystemIsApplicationActive, (BOOLEAN *is_app_active), ());
+    #ifdef ENABLE_FP_MONITORING
+    MOCK_METHOD(STATUS, FPMONITOR_InitiateFPMonitor, (), ());
+    #endif /* ENABLE_FP_MONITORING */
     #ifdef EVOC_TARGET_ENABLED
     MOCK_METHOD(STATUS, ENGAPIDvbSimGetServiceType, (LOCATOR *serv_loc, SERVICE_TYPE *service_type), ());
     // DVBSIM utility functions

@@ -31,6 +31,8 @@
 #define VIDEOGUARD_TEST_H
 
 #include "core_4_0CommonMock.h"
+#include "Client_CfgCommonMock.h"
+#include "storage_utilCommonMock.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -90,6 +92,7 @@ extern "C" {
 #include "swdownload.h"
 #include "parental.h"
 #include "videoguard.h"
+#include "fpmonitor.h"
 
 #ifdef __cplusplus
 }
@@ -103,7 +106,9 @@ extern "C" {
  * Only external component dependencies are mocked; AppEngine-internal
  * functions are compiled as real code from src.mk.
  */
-class AppEngineVideoguardMocks : public Core_4_0CommonMock
+class AppEngineVideoguardMocks : public Core_4_0CommonMock,
+                                  public core_4_0Client_cfgMock,
+                                  public storage_utilCommonMock
 {
 public:
     AppEngineVideoguardMocks();

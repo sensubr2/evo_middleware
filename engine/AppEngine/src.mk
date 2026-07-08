@@ -748,6 +748,10 @@ ifeq (used, $(strip $(FEATURE_PERIODIC_REBOOT)))
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)/periodicreboot.c
 endif
 
+ifeq (used, $(strip $(FEATURE_FP_MONITORING)))
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)fpmonitor.c
+endif
+
 ifeq (used, $(strip $(FEATURE_CHANNEL_SEGMENTATION)))
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)channelsegmentation/code/channelsegmentation.c
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)channelsegmentation/code/csprofile.c

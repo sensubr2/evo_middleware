@@ -107,6 +107,11 @@ extern "C" void CLIENT_SetPaitTuningDataRead(BOOLEAN value);
 extern "C" void CLIENT_SetAcmEpReadStatus(STATUS value);
 extern "C" void CLIENT_SetAcmTuningDataReadStatus(STATUS value);
 
+/* Declare CLIENT_GetLinkageTypePerFeature function under test */
+extern "C" STATUS CLIENT_GetLinkageTypePerFeature(TABLE_TYPE_LINKAGE_DESC table_type,
+                                                   LINKAGE_DESC_DATA linkage_data,
+                                                   UBYTE *linkage_type);
+
 namespace {
 
 /**
@@ -1504,3 +1509,139 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
     EXPECT_EQ(ERROR, result);
 }
 #endif /* ENABLE_AFTER_SAFEC_MULTIPLE_DEFINATION_FIX */
+
+
+/*==========================================================================
+ * CLIENT_GetLinkageTypePerFeature Test Cases
+ *
+ * This function returns the linkage type for a specific feature based on
+ * the table type and linkage descriptor data.
+ *
+ * For LINKAGE_DESC_DATA_FP_MONITOR case with TABLE_TYPE_NIT:
+ * - Calls GetFPMonitorDesDataNITLinkage() internally
+ * - Returns OK if CLIENT_FP_MONITOR_NIT_LINKAGE is defined and linkage_type != NULL
+ * - Returns ERROR if CLIENT_FP_MONITOR_NIT_LINKAGE is not defined
+ * - Returns NOT_OK for invalid table types or NULL pointer
+ *
+ * Function signature:
+ * STATUS CLIENT_GetLinkageTypePerFeature(TABLE_TYPE_LINKAGE_DESC table_type,
+ *                                        LINKAGE_DESC_DATA linkage_data,
+ *                                        UBYTE *linkage_type)
+ *==========================================================================*/
+
+/**
+ * @Test Case Number: 27
+ * @brief: CLIENT_GetLinkageTypePerFeature tests FP_MONITOR behavior based on 
+ *         CLIENT_FP_MONITOR_NIT_LINKAGE macro definition.
+ * @details: This test adapts to the compile-time configuration:
+ *           - When CLIENT_FP_MONITOR_NIT_LINKAGE is defined: expects OK and 
+ *             validates linkage_type matches the macro value
+ *           - When CLIENT_FP_MONITOR_NIT_LINKAGE is NOT defined: expects ERROR
+ * @param[in]    : table_type = TABLE_TYPE_NIT
+ *                linkage_data = LINKAGE_DESC_DATA_FP_MONITOR
+ *                linkage_type = valid UBYTE pointer
+ * @return       : OK (macro defined) or ERROR (macro not defined)
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_GetLinkageTypePerFeature_FPMonitor_ValidParams_TestPositive)
+{
+    /* Arrange */
+    UBYTE linkage_type = 0U;
+    TABLE_TYPE_LINKAGE_DESC table_type = TABLE_TYPE_NIT;
+    LINKAGE_DESC_DATA linkage_data = LINKAGE_DESC_DATA_FP_MONITOR;
+
+    /* Act */
+    STATUS result = CLIENT_GetLinkageTypePerFeature(table_type, linkage_data, &linkage_type);
+
+    /* Assert - behavior depends on compile-time macro */
+#ifdef CLIENT_FP_MONITOR_NIT_LINKAGE
+    /* Macro is defined: function should return OK and set linkage_type */
+    EXPECT_EQ(OK, result);
+    EXPECT_EQ((UBYTE)CLIENT_FP_MONITOR_NIT_LINKAGE, linkage_type);
+#else
+    /* Macro is NOT defined: function should return ERROR */
+    EXPECT_EQ(ERROR, result);
+#endif
+}
+
+/**
+ * @Test Case Number: 28
+ * @brief: CLIENT_GetLinkageTypePerFeature returns ERROR when linkage_type
+ *         pointer is NULL for FP_MONITOR case.
+ * @details: When linkage_type pointer is NULL, the internal function
+ *           GetFPMonitorDesDataNITLinkage returns ERROR. This ERROR value
+ *           is directly assigned to ret_val and returned by
+ *           CLIENT_GetLinkageTypePerFeature.
+ * @param[in]    : table_type = TABLE_TYPE_NIT
+ *                linkage_data = LINKAGE_DESC_DATA_FP_MONITOR
+ *                linkage_type = NULL
+ * @return       : ERROR
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_GetLinkageTypePerFeature_FPMonitor_NullPointer_TestNegative)
+{
+    /* Arrange */
+    TABLE_TYPE_LINKAGE_DESC table_type = TABLE_TYPE_NIT;
+    LINKAGE_DESC_DATA linkage_data = LINKAGE_DESC_DATA_FP_MONITOR;
+
+    /* Act */
+    STATUS result = CLIENT_GetLinkageTypePerFeature(table_type, linkage_data, NULL);
+
+    /* Assert */
+    EXPECT_EQ(ERROR, result);
+}
+
+/**
+ * @Test Case Number: 29
+ * @brief: CLIENT_GetLinkageTypePerFeature returns NOT_OK when TABLE_TYPE_BAT
+ *         is used instead of TABLE_TYPE_NIT for FP_MONITOR case.
+ * @details: The FP_MONITOR case is only handled under TABLE_TYPE_NIT switch.
+ *           When TABLE_TYPE_BAT is provided, the outer switch case for
+ *           TABLE_TYPE_BAT has no handling for FP_MONITOR, so the function
+ *           returns the default NOT_OK value.
+ * @param[in]    : table_type = TABLE_TYPE_BAT
+ *                linkage_data = LINKAGE_DESC_DATA_FP_MONITOR
+ *                linkage_type = valid UBYTE pointer
+ * @return       : NOT_OK
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_GetLinkageTypePerFeature_FPMonitor_InvalidTableType_BAT_TestNegative)
+{
+    /* Arrange */
+    UBYTE linkage_type = 0U;
+    TABLE_TYPE_LINKAGE_DESC table_type = TABLE_TYPE_BAT;
+    LINKAGE_DESC_DATA linkage_data = LINKAGE_DESC_DATA_FP_MONITOR;
+
+    /* Act */
+    STATUS result = CLIENT_GetLinkageTypePerFeature(table_type, linkage_data, &linkage_type);
+
+    /* Assert */
+    EXPECT_EQ(NOT_OK, result);
+}
+
+/**
+ * @Test Case Number: 30
+ * @brief: CLIENT_GetLinkageTypePerFeature returns NOT_OK when an invalid
+ *         table_type value is provided for FP_MONITOR case.
+ * @details: When an invalid table_type (not TABLE_TYPE_BAT or TABLE_TYPE_NIT)
+ *           is provided, the outer switch's default case is hit and the
+ *           function returns NOT_OK.
+ * @param[in]    : table_type = 99 (invalid value)
+ *                linkage_data = LINKAGE_DESC_DATA_FP_MONITOR
+ *                linkage_type = valid UBYTE pointer
+ * @return       : NOT_OK
+ **/
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_GetLinkageTypePerFeature_FPMonitor_InvalidTableType_Unknown_TestNegative)
+{
+    /* Arrange */
+    UBYTE linkage_type = 0U;
+    TABLE_TYPE_LINKAGE_DESC table_type = (TABLE_TYPE_LINKAGE_DESC)99;
+    LINKAGE_DESC_DATA linkage_data = LINKAGE_DESC_DATA_FP_MONITOR;
+
+    /* Act */
+    STATUS result = CLIENT_GetLinkageTypePerFeature(table_type, linkage_data, &linkage_type);
+
+    /* Assert */
+    EXPECT_EQ(NOT_OK, result);
+}

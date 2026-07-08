@@ -19,8 +19,8 @@ The following table provides a quick overview of all components and their test r
      - % of Pass
      - Status
    * - AppEngine
-     - 37
-     - 37
+     - 60
+     - 60
      - 0
      - 100%
      - 🟢 PASS
@@ -31,8 +31,8 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - **Total**
-     - **79**
-     - **79**
+     - **102**
+     - **102**
      - **0**
      - **100%**
      - **🟢 ALL PASSING**
@@ -55,7 +55,16 @@ This section summarizes the L2 component-level test cases implemented for the Ap
    * - Testcase File Name
      - Test Case Count
      - Test Cases File Summary
-   * - autostandbyTest.cpp
+   * - diagnosticsTest.cpp
+      - 3
+      - This L2 test suite validates the AppEngine Diagnostics module component integration. Tests cover the diagnostics reporting interface with parameter validation, valid diagnostic data retrieval, and error handling paths. All tests use EXPECT_CALL with exact .Times() counts.
+    * - videoguardTest.cpp
+      - 7
+      - This L2 test suite validates the AppEngine VideoGuard (conditional access) component integration. Tests cover VIDEOGUARD_Init (initialization with subscriber type configuration), VIDEOGUARD_Term (clean teardown), VIDEOGUARD_FPMonitorSanctionOSDHandler (FP sanction OSD integration), and VIDEOGUARD_ChannelChangeHandler (channel change CA state handling). All AppEngine source files compile as real code; CA-related external interfaces are mocked with exact Times() counts.
+    * - fpmonitorTest.cpp
+      - 13
+      - This L2 test suite validates the AppEngine FP Monitor (Fingerprint Monitor) component integration across all 7 public APIs. Tests cover: FPMONITOR_InitiateFPMonitor (3 tests: enabled NIT data, disabled NIT data, NIT read error), FPMONITOR_StartTimer (2 tests: monitoring enabled/disabled), FPMONITOR_StopTimer (1 test: active timer cleanup), FPMONITOR_RestartTimer (2 tests: enabled/disabled), FPMonitor_HandleOvertFPReceived (3 tests: no sanction applied, sanction APPLIED via MTR+TT timer callback chain, monitoring disabled), EPGAPIRegisterFPMonitorSanctionOSDHandler (1 test: handler registration), ENGAPIFPMonitorClearSanctionState (1 test: full teardown). Real TIMERUTIL integration via appbase.c; Core_4_0, Client_Cfg, and storage_util external interfaces mocked with exact Times() counts.
+    * - autostandbyTest.cpp
      - 5
      - This L2 test suite validates the AppEngine Auto Standby module component integration. Tests cover ENGAPIAutoStandbyInit (3 tests: settings-not-updated failure, first init with AUTO_STANDBY_DISABLED mode when CE reboot config fails, already-initialised early-return) and AUTOSTANDBY_HandleCAEvents (2 tests: CE bit unchanged no-op, multiple consecutive calls). AppEngine-internal functions (ReadCEBitValue, PMMSetCEScheduleRebootEnabled, APPBASE_*) run as real compiled code; Client_AutoStandRebootConfig and CLIENT_getActionDelayDuration are mocked with exact Times() counts.
    * - AppEngineTest.cpp
@@ -68,7 +77,7 @@ This section summarizes the L2 component-level test cases implemented for the Ap
      - 4
      - This L2 test suite validates the AppEngine MHC client component integration for MHCCLIENT_EventHandler(). Tests cover: NULL payload handling (ERROR, no API calls), valid payload with Get success (full Get/Put/Reset path with real UTC time, OK), Get failure path (Put and ResetSettings NOT called, ERROR), and unknown event handling (ERROR). STORAGE_API_* functions are mocked; ENGAPIAppBaseGetCurrentUTCTimeAsLong() runs as real code.
 
-**Total AppEngine Component Test Cases: 37**
+**Total AppEngine Component Test Cases: 60**
 
 **Detailed Documentation:**
 

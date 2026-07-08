@@ -375,10 +375,6 @@ ifeq ($(FEATURE_NATIVE_FP),used)
 COMPONENT_CC_DEFINES+=ENABLE_NATIVE_FP_SUPPORT
 endif
 
-ifeq ($(FEATURE_FP_SANCTION_OSD), used)
-COMPONENT_CC_DEFINES+=ENABLE_FP_MONITORING
-endif
-
 ##############################
 # NVRAM Data Storage In Flash #
 ##############################
@@ -500,3 +496,11 @@ endif
 ifeq ($(FEATURE_USB_CAM),used)
 COMPONENT_CC_DEFINES+=ENABLE_USBCAM_SUPPORT
 endif
+
+########################################################
+# Monitor Overt FP reception for Anti-Piracy Sanction OSD
+#######################################################
+ifeq ($(FEATURE_FP_MONITORING), used)^M
+COMPONENT_CC_DEFINES+=ENABLE_FP_MONITORING
+endif
+

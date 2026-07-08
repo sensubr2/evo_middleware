@@ -1507,6 +1507,7 @@ static STATUS GetDCSSLNBReprogramScanNITLinkage(_out_ UBYTE *linkage_type);
 static STATUS GetNITLinkageTypeForOnScreenLangEnable(_out_ UBYTE *linkage_type);
 static STATUS GetNoSignalDesDataNITLinkage(_out_ UBYTE *nit_linkage);
 static STATUS GetPeriodicRebootDesDataNITLinkage(_out_ UBYTE *nit_linkage);
+static STATUS GetFPMonitorDesDataNITLinkage(_out_ UBYTE *nit_linkage);
 
 /******************************************************************************
 
@@ -7439,7 +7440,34 @@ static STATUS GetPeriodicRebootDesDataNITLinkage(_out_ UBYTE *nit_linkage)
 
 /*******************************************************************************
  *
- *  Function Name : CLIENT_GetDefaultEMMRebootWaitTime
+ *  Function Name : GetFPMonitorDesDataNITLinkage
+ *  Description   : This client API will return the project specific NIT linkage
+ *                  type for FP monitoring (Anti-Piracy stream check) if defined
+ *                  in client.h, else returns ERROR
+ *
+ *  Parameters    : UBYTE *nit_linkage
+ *  Changes       :
+ *  Returns       : STATUS default ERROR
+ *
+ ******************************************************************************/
+static STATUS GetFPMonitorDesDataNITLinkage(_out_ UBYTE *nit_linkage)
+{
+    STATUS status = ERROR;
+
+#ifdef CLIENT_FP_MONITOR_NIT_LINKAGE
+    if (nit_linkage != NULL)
+    {
+        *nit_linkage = CLIENT_FP_MONITOR_NIT_LINKAGE;
+        status = OK;
+    }
+#endif /* CLIENT_FP_MONITOR_FOR_AP_NIT_LINKAGE */
+
+    return status;
+}
+
+/*******************************************************************************
+ *
+ *  Function Name : CLIENT_GetEMMRebootWaitTime
  *  Description   :    This client API will provide the default reboot time after sending reset EMM.
  *
  *  Parameters    : none
@@ -21473,6 +21501,9 @@ STATUS CLIENT_GetLinkageTypePerFeature(_in_ TABLE_TYPE_LINKAGE_DESC table_type,
                 case LINKAGE_DESC_DATA_PERIODICREBOOT:
                     ret_val = GetPeriodicRebootDesDataNITLinkage(linkage_type);
                 break;
+                case LINKAGE_DESC_DATA_FP_MONITOR:
+                    ret_val = GetFPMonitorDesDataNITLinkage(linkage_type);
+                break;
 
                 default:
                 break;
@@ -22007,6 +22038,7 @@ STATUS CLIENT_GetTPListAppInfo(_out_ TPLIST_PAIT_APP_INFO *app_info)
 
     return status;
 }
+
 #ifdef ENABLE_HDMI_CEC_SUPPORT
 /*******************************************************************************
  *

@@ -57,6 +57,7 @@
         ${INC_FILE_OFFSET}/evo_middleware/xtv/xtv/include/
         ${INC_FILE_OFFSET}/evo_middleware/xtv/xtv/xtvser/inc/
         ${INC_FILE_OFFSET}/build_system/components/verifier/include/
+        ${INC_FILE_OFFSET}/evo_middleware/security/verifier_api_comp/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/ucos_wrap/inc/
         ${INC_FILE_OFFSET}/evo_middleware/engine/psclite/inc/
         ${INC_FILE_OFFSET}/evo_middleware/metadata/cmdc/inc/

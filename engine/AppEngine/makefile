@@ -119,10 +119,6 @@ ifeq ($(FEATURE_FP_LED_BREATH),used)
 COMPONENT_CC_DEFINES+=FP_LED_BREATH_SUPPORT
 endif
 
-ifeq ($(FEATURE_FP_SANCTION_OSD), used)
-COMPONENT_CC_DEFINES+=ENABLE_FP_MONITORING
-endif
-
 ifeq ($(FEATURE_AVS_SUPPORT),used)
 COMPONENT_CC_DEFINES+=ENABLE_VC_SUPPORT
 endif
@@ -2600,6 +2596,10 @@ endif
 
 ifeq ($(strip $(FEATURE_HDMI_CEC_SUPPORT)), used)
 COMPONENT_CC_DEFINES+=FEATURE_HDMI_CEC_SUPPORT
+endif
+
+ifeq ($(FEATURE_FP_MONITORING), used)
+COMPONENT_CC_DEFINES+=ENABLE_FP_MONITORING
 endif
 
 #************************************************************************

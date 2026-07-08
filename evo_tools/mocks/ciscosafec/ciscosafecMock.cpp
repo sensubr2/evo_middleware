@@ -46,6 +46,11 @@ int smemzero_s(void *s, size_t smax, size_t n)
     return GetInstance<ciscosafecMock>().smemzero_s(s, smax, n);
 }
 
+int memzero_s(void *dest, size_t dmax)
+{
+    return GetInstance<ciscosafecMock>().memzero_s(dest, dmax);
+}
+
 int memcmp_s(const void *s1, size_t s1max, const void *s2, size_t n, int *diff)
 {
     return GetInstance<ciscosafecMock>().memcmp_s(s1, s1max, s2, n, diff);

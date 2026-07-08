@@ -72,7 +72,8 @@ cmake_minimum_required(VERSION 3.8)
         -DEITSC_FAST_LOAD=8
         -DEITSC_OPEN_FILTER_MONITORING
         -DSTORE_EITSC_ONLY_IN_CDB
-        -DCDB_USED)
+        -DCDB_USED
+        -DCLIENT_FP_MONITOR_NIT_LINKAGE=0xBE)
 
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/

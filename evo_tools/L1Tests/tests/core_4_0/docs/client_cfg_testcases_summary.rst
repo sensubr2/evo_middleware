@@ -28,6 +28,10 @@ This test suite validates:
   ``CLIENT_DefaultEntryPointName``
 * PAIT default tuning data caching and fallback via
   ``CLIENT_getDefaultTuningData``
+* FP monitoring NIT linkage type retrieval via
+  ``CLIENT_GetLinkageTypePerFeature`` for LINKAGE_DESC_DATA_FP_MONITOR
+  (adaptive test based on CLIENT_FP_MONITOR_NIT_LINKAGE macro,
+  NULL-pointer negative, invalid table type negative)
 
 Test Case Details
 -----------------
@@ -144,5 +148,21 @@ Test Case Details
      - ``DISABLED_CLIENT_getDefaultTuningData_NullPointer_ReturnsError_TestNegative``
      - Disabled: NULL delivery_desc validation (pending NULL-check ordering fix).
      - ``ERROR`` (disabled)
+   * - 27
+     - ``CLIENT_GetLinkageTypePerFeature_FPMonitor_ValidParams_TestPositive``
+     - Adaptive test: When CLIENT_FP_MONITOR_NIT_LINKAGE macro is defined, expects OK and validates linkage_type value; when macro is NOT defined, expects ERROR.
+     - ``OK`` (macro defined) or ``ERROR`` (macro not defined)
+   * - 28
+     - ``CLIENT_GetLinkageTypePerFeature_FPMonitor_NullPointer_TestNegative``
+     - NULL linkage_type pointer; function returns ERROR unconditionally.
+     - ``ERROR``
+   * - 29
+     - ``CLIENT_GetLinkageTypePerFeature_FPMonitor_InvalidTableType_BAT_TestNegative``
+     - TABLE_TYPE_BAT used instead of TABLE_TYPE_NIT for FP_MONITOR case.
+     - ``NOT_OK``
+   * - 30
+     - ``CLIENT_GetLinkageTypePerFeature_FPMonitor_InvalidTableType_Unknown_TestNegative``
+     - Invalid table_type value (99) provided for FP_MONITOR case.
+     - ``NOT_OK``
 
-Total: 26 test cases
+Total: 30 test cases

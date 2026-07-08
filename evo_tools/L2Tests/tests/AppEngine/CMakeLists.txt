@@ -51,6 +51,13 @@ cmake_minimum_required(VERSION 3.8)
        ${BASEDIR}/projects/stubs.h
        ${BASEDIR}/mspif.h
        ${BASEDIR}/msptypes.h
+       ${BASEDIR}/dai-sdk-api.h
+       ${BASEDIR}/safe_types.h
+       ${BASEDIR}/safe_lib_errno.h
+       ${BASEDIR}/safec_mem_lib.h
+       ${BASEDIR}/safec_str_lib.h
+       ${BASEDIR}/vgc_dsam.h
+       ${BASEDIR}/vgc_drm.h
    )
 
    file(MAKE_DIRECTORY ${EMPTY_HEADERS_DIRS})
@@ -71,6 +78,7 @@ cmake_minimum_required(VERSION 3.8)
         global_vars.cpp
         AppEngineTest.cpp
         videoguardTest.cpp
+        fpmonitorTest.cpp
         pmmTest.cpp
         autostandbyTest.cpp
         diagnosticsTest.cpp

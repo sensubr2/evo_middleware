@@ -118,6 +118,22 @@ typedef struct _HDMI_CEC_CONFIG
     BOOLEAN hdmi_cec_one_touch_play_enable; /* Enable One-Touch Play */
 } HDMI_CEC_CONFIG;
 
+typedef enum _LINKAGE_DESC_DATA
+{
+    LINKAGE_DESC_DATA_HOPPING_TRANSPONDER = 0x01,
+    LINKAGE_DESC_DATA_DCSSLNBREPROGRAMSCAN,
+    LINKAGE_DESC_DATA_ON_SCREEN_LANGUAGE_ENABLE,
+    LINKAGE_DESC_DATA_NO_SIGNAL,
+    LINKAGE_DESC_DATA_PERIODICREBOOT,
+    LINKAGE_DESC_DATA_FP_MONITOR
+}LINKAGE_DESC_DATA;
+
+typedef enum _TABLE_TYPE_LINKAGE_DESC
+{
+    TABLE_TYPE_BAT = 1,
+    TABLE_TYPE_NIT = 2
+} TABLE_TYPE_LINKAGE_DESC;
+
 #ifndef CLIENT_HDMI_CEC_DEFAULT_CONFIG
 /* Default values - if absent, CLIENT_GetHdmiCecConfig() returns ERROR */
 #define CLIENT_HDMI_CEC_DEFAULT_CONFIG { FALSE, FALSE, FALSE }
@@ -135,6 +151,11 @@ BOOLEAN CLIENT_IsTransientSignalLockStatusEnabled(void);
 
 // HDMI CEC configuration API
 STATUS CLIENT_GetHdmiCecConfig(HDMI_CEC_CONFIG *cec_config);
+
+// FP Monitor NIT linkage type API
+#ifdef ENABLE_FP_MONITORING
+STATUS CLIENT_GetFPMonitorNITLinkage(UBYTE *nit_linkage);
+#endif /* ENABLE_FP_MONITORING */
 
 // OS synchronization and timing API declarations
 OS_EVENT* OSSemCreate(USHORT initial_count);

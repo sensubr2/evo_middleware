@@ -98,6 +98,9 @@ STATUS APIGetNITLinkageDescriptor(USHORT network_id, UBYTE linkage_type, UBYTE *
     return (GetInstance<AppEngine_dvbsimMock>().APIGetNITLinkageDescriptor(network_id, linkage_type, buffer, length, service_ref));
 }
 
+/* ENGAPIDvbSimGetLinkageService is defined in both dvbsim.c and dvbsim_new.c
+ * (the source files under test), so no mock stub is needed here. */
+
 STATUS ENGAPIOnSimGetServiceInfo(LOCATOR *serv_loc, DVB_SERVICE_INFO *service_info)
 {
     return (GetInstance<AppEngine_dvbsimMock>().ENGAPIOnSimGetServiceInfo(serv_loc, service_info));
@@ -872,6 +875,12 @@ STATUS ENGAPISystemIsApplicationActive(BOOLEAN *is_app_active)
 {
     return GetInstance<AppEngine_dvbsimMock>().ENGAPISystemIsApplicationActive(is_app_active);
 }
+#ifdef ENABLE_FP_MONITORING
+STATUS FPMONITOR_InitiateFPMonitor(void)
+{
+    return GetInstance<AppEngine_dvbsimMock>().FPMONITOR_InitiateFPMonitor();
+}
+#endif /* ENABLE_FP_MONITORING */
 #ifdef EVOC_TARGET_ENABLED
 // DVBSIM utility functions
 STATUS DVBSIM_CheckIfServRefIsInTable(LOCATOR *service_loc, BOOLEAN *service_found, USHORT *service_index)
