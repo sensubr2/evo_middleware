@@ -30,6 +30,12 @@ The following table provides a quick overview of all components and their test r
      - 0
      - 100%
      - 🟢 PASS
+   * - MHC_ACM
+     - 14
+     - 14
+     - 0
+     - 100%
+     - 🟢 PASS
    * - **Total**
      - **102**
      - **102**
@@ -112,3 +118,28 @@ For detailed test case information, build configuration, test execution results,
 
 - Component Overview: ``evo_tools/L2Tests/tests/storage_util/docs/index.rst``
 - Detailed Test Cases: ``evo_tools/L2Tests/tests/storage_util/docs/storage_util_testcases_summary.rst``
+
+.. _mhc_acm_component_l2_testcases_summary:
+
+MHC_ACM Component L2 Test cases Summary
+-------------------------------------------------------
+
+This section summarizes the L2 component-level test cases implemented for the MHC_ACM appstore component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - MHC_ACMTest.cpp
+     - 14
+     - This L2 test suite validates the MHC_ACM appstore component integration. All appstore source files (appcatalog.c, appinfo.c, manifest.c, downloadmanager.c, dsmccdatasource.c, localdatasource.c, serviceaccesslayer.c, httpdatasource.c, parsepait.c, acmpaitdata.c) are compiled as real code. Tests cover: DownloadManager handler registration (valid handler, NULL handler, component handler), AppCatalog_Create (zero sources, APIMalloc failures, success), AppCatalog_Destroy NULL guard, AppCatalog_SetEventHandler registration, and PAIT parsing/storage (GetStoredPAITVersion guards/failure/success paths and ProcessPAITXMLVersion version extraction).
+
+**Total MHC_ACM Component Test Cases: 14**
+**Detailed Documentation:**
+
+For detailed test case information, build configuration, test execution results, and coverage analysis, see:
+
+- Detailed Test Cases: ``evo_tools/L2Tests/tests/MHC_ACM/docs/MHC_ACM_L2_testcases.rst``

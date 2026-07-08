@@ -823,6 +823,10 @@ public:
     
     /* Mock APIs for NCI NVRAM Erase */
     MOCK_METHOD(void, NCIEraseNdsNvram, (UBYTE value), ());
+    MOCK_METHOD(STATUS, APIOfsGetObjectNameList, (UBYTE *ofs_url, USHORT *no_of_objects, OBJECT_REQUEST *object_request, OBJ_NAME_LIST *obj_name_list), ());
+    MOCK_METHOD(STATUS, APIOfsGetNoOfObjects, (UBYTE *ofs_url, UBYTE *obj_path, USHORT *no_of_objects), ());
+    MOCK_METHOD(STATUS, CLIENT_GetTPListAppInfo, (void *app_info), ());
+    MOCK_METHOD(void, XAIT_storeXAITXml, (UBYTE *file_data, ULONG file_length), ());
 
 };
 

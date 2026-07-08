@@ -586,6 +586,11 @@ STATUS APPMGRRegisterServiceCallbacks(APPMGR_SELECT_SERVICE_CALLBACK selectServi
 }
 
 /* Mock Function Implementation - Operation Invocation */
+STATUS APPMGRHandleDVBURL(UBYTE *url)
+{
+    return (GetInstance<AppManagerCommonMock>().APPMGRHandleDVBURL(url));
+}
+
 STATUS APPMGRInvokeOperation(ULONG opId, void *data)
 {
     return (GetInstance<AppManagerCommonMock>().APPMGRInvokeOperation(opId, data));

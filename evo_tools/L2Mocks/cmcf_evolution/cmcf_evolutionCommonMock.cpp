@@ -841,3 +841,63 @@ const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_korean = SYSTEMLANG_TO_NUMBER('k', 'o'
 const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_portuguese = SYSTEMLANG_TO_NUMBER('p', 'o', 'r');
 const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_russian = SYSTEMLANG_TO_NUMBER('r', 'u', 's');
 const SYSTEMLANG_ISO639 SYSTEMLANG_ISO639_spanish = SYSTEMLANG_TO_NUMBER('s', 'p', 'a');
+
+extern "C" {
+
+unzFile unzOpen(const char *path)
+{
+    return (GetInstance<cmcf_evolutionMock>().unzOpen(path));
+}
+
+int unzClose(unzFile file)
+{
+    return (GetInstance<cmcf_evolutionMock>().unzClose(file));
+}
+
+int unzGoToFirstFile(unzFile file)
+{
+    return (GetInstance<cmcf_evolutionMock>().unzGoToFirstFile(file));
+}
+
+int unzLocateFile(unzFile file, const char *file_name, int case_sensitivity)
+{
+    return (GetInstance<cmcf_evolutionMock>().unzLocateFile(file, file_name, case_sensitivity));
+}
+
+int unzGetCurrentFileInfo(unzFile file, unz_file_info *file_info,
+                          char *file_name, unsigned long file_name_buffer_size,
+                          void *extra_field, unsigned long extra_field_buffer_size,
+                          char *comment, unsigned long comment_buffer_size)
+{
+    return (GetInstance<cmcf_evolutionMock>().unzGetCurrentFileInfo(file, file_info,
+                                                                    file_name, file_name_buffer_size,
+                                                                    extra_field, extra_field_buffer_size,
+                                                                    comment, comment_buffer_size));
+}
+
+int unzOpenCurrentFile(unzFile file)
+{
+    return (GetInstance<cmcf_evolutionMock>().unzOpenCurrentFile(file));
+}
+
+int unzReadCurrentFile(unzFile file, void *buffer, unsigned length)
+{
+    return (GetInstance<cmcf_evolutionMock>().unzReadCurrentFile(file, buffer, length));
+}
+
+int unzCloseCurrentFile(unzFile file)
+{
+    return (GetInstance<cmcf_evolutionMock>().unzCloseCurrentFile(file));
+}
+
+int unzip_directory(char *path_name, char *file_name)
+{
+    return (GetInstance<cmcf_evolutionMock>().unzip_directory(path_name, file_name));
+}
+
+int unzip_directory_to(char *path_name, char *file_name, char *dest_path)
+{
+    return (GetInstance<cmcf_evolutionMock>().unzip_directory_to(path_name, file_name, dest_path));
+}
+
+}

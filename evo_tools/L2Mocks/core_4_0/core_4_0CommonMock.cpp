@@ -2707,4 +2707,27 @@ void NCIEraseNdsNvram(UBYTE value)
 {
     GetInstance<Core_4_0CommonMock>().NCIEraseNdsNvram(value);
 }
+
+STATUS APIOfsGetObjectNameList(UBYTE *ofs_url, USHORT *no_of_objects,
+                               OBJECT_REQUEST *object_request,
+                               OBJ_NAME_LIST *obj_name_list)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIOfsGetObjectNameList(ofs_url, no_of_objects, object_request, obj_name_list));
+}
+
+STATUS APIOfsGetNoOfObjects(UBYTE *ofs_url, UBYTE *obj_path,
+                            USHORT *no_of_objects)
+{
+    return (GetInstance<Core_4_0CommonMock>().APIOfsGetNoOfObjects(ofs_url, obj_path, no_of_objects));
+}
+
+STATUS CLIENT_GetTPListAppInfo(void *app_info)
+{
+    return (GetInstance<Core_4_0CommonMock>().CLIENT_GetTPListAppInfo(app_info));
+}
+
+void XAIT_storeXAITXml(UBYTE *file_data, ULONG file_length)
+{
+    GetInstance<Core_4_0CommonMock>().XAIT_storeXAITXml(file_data, file_length);
+}
 }

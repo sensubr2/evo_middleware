@@ -57,10 +57,18 @@ extern "C" {
 #include "systemutil_json.h"
 
 #include "dbengine_api.h"
+#include "unzip_util.h"
 
 #ifdef __cplusplus
 }
 #endif
+
+/* Avoid including unzip.h directly in this C++ mock header because the
+ * cmcf_evolution zlib ioapi.h chain introduces unmatched extern "C" blocks
+ * in C++ builds. We only need opaque unzip types and unzip util APIs here.
+ */
+typedef void* unzFile;
+typedef struct unz_file_info_s unz_file_info;
 
 using namespace ::testing;
 
@@ -280,6 +288,21 @@ public:
     
     /* Mock APIs for XZ Compression Operations */
     MOCK_METHOD(SYSTEM_STATUS, XZ_API_UncompressFile, (uint8_t *input_file, int8_t *output_file), ());
+
+    /* Mock APIs for unzip Operations */
+    MOCK_METHOD(unzFile, unzOpen, (const char *path), ());
+    MOCK_METHOD(int, unzClose, (unzFile file), ());
+    MOCK_METHOD(int, unzGoToFirstFile, (unzFile file), ());
+    MOCK_METHOD(int, unzLocateFile, (unzFile file, const char *file_name, int case_sensitivity), ());
+    MOCK_METHOD(int, unzGetCurrentFileInfo, (unzFile file, unz_file_info *file_info,
+                                             char *file_name, unsigned long file_name_buffer_size,
+                                             void *extra_field, unsigned long extra_field_buffer_size,
+                                             char *comment, unsigned long comment_buffer_size), ());
+    MOCK_METHOD(int, unzOpenCurrentFile, (unzFile file), ());
+    MOCK_METHOD(int, unzReadCurrentFile, (unzFile file, void *buffer, unsigned length), ());
+    MOCK_METHOD(int, unzCloseCurrentFile, (unzFile file), ());
+    MOCK_METHOD(int, unzip_directory, (char *path_name, char *file_name), ());
+    MOCK_METHOD(int, unzip_directory_to, (char *path_name, char *file_name, char *dest_path), ());
 };
 
 #ifdef __cplusplus

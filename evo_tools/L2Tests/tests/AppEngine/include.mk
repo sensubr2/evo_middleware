@@ -145,6 +145,8 @@
         ${INC_FILE_OFFSET}/evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/common/inc
         ${INC_FILE_OFFSET}/evo_middleware/security/casm/app/code
         ${INC_FILE_OFFSET}/evo_middleware/security/casm/internal/inc
+        ${INC_FILE_OFFSET}/evo_middleware/system/cmcf_evolution/src/common/systemutil/libcomponents/zlib/inc/
+        ${INC_FILE_OFFSET}/evo_middleware/system/cmcf_evolution/src/common/systemutil/libcomponents/zlib/archives/inc/
         ${INC_FILE_OFFSET}/dai-sdk-evo/inc/
         ${INC_FILE_OFFSET}/build_system/
         ${INC_FILE_OFFSET}/evo_middleware/engine/DynamicLite/include

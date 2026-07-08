@@ -251,7 +251,10 @@ public:
     MOCK_METHOD(STATUS, APPMGRRegisterAudioCallbacks, (APPMGR_GET_NUM_AUDIO_LANGS_CALLBACK get_num_audio_langs, APPMGR_GET_AUDIO_LANG_CALLBACK get_audio_lang), ());
     MOCK_METHOD(STATUS, APPAMSRegisterCallback, (APPMGR_CALLBACK_FN callback), ());
     
-    // APPMGRRegisterServiceCallbacks - manual mock due to macro issues with parameter types
+    // APPMGRRegisterServiceCallbacks - manual mock due to macro issues with parameter types.
+    // Provides a default no-op body (returns OK) so that concrete MultiMock subclasses that
+    // inherit AppManagerCommonMock do not need to implement this method unless the test
+    // scenario explicitly requires it.
     virtual STATUS APPMGRRegisterServiceCallbacks(
         APPMGR_SELECT_SERVICE_CALLBACK selectService,
         APPMGR_CURRENT_SERVICE_STATUS_CALLBACK currentServiceStatus,
@@ -268,9 +271,10 @@ public:
         APPMGR_ENQUIRY_SERVICE_TYPE getServiceType,
         APPMGR_ENQUIRY_SERVICE_REF_TO_PSEUDO_CH serviceRefToPseudoCh,
         APPMGR_ENQUIRY_SCH_EVENT_DESCRIPTION schEventDescription,
-        APPMGR_ENQUIRE_CURRENT_XCONNECTION enquireXConnection) = 0;
+        APPMGR_ENQUIRE_CURRENT_XCONNECTION enquireXConnection) { return OK; }
     
     // Operation Invocation
+    MOCK_METHOD(STATUS, APPMGRHandleDVBURL, (UBYTE *url), ());
     MOCK_METHOD(STATUS, APPMGRInvokeOperation, (ULONG opId, void *data), ());
     
     // Engine Initialization

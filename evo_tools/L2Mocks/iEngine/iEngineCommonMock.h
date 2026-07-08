@@ -33,9 +33,25 @@
 extern "C" {
 #include "type.h"
 #include "apitype.h"
+#include "ixml.h"
+
+void iEngineIxmlMock_Reset(void);
+void iEngineIxmlMock_SetParseSuccess(BOOLEAN parse_success);
+void iEngineIxmlMock_SetPAITVersionNode(const char *node_name, const char *ver_node_value);
 }
 
-class iEngineCommonMock : public EvoMockBase
+typedef struct
+{
+    BOOLEAN           parse_succeed;
+    IXML_Document     doc;
+    IXML_Node         pait_node;
+    IXML_NamedNodeMap nn_map;
+    IXML_Node         ver_attr_node;
+    const char       *node_name;
+    const char       *ver_node_value;
+} IEngineIxmlMockState;
+
+class iEngineCommonMock : public EvoModuleMock
 {
 public:
     iEngineCommonMock() {}
@@ -43,6 +59,23 @@ public:
 
     /* Mock Method Declarations */
     MOCK_METHOD(STATUS, APPDebugRegisterCompXDebug, (const char* compName, UBYTE *compId), ());
+    MOCK_METHOD(void, iEngineIxmlMock_SetParseSuccess, (BOOLEAN parse_success), ());
+    MOCK_METHOD(void, iEngineIxmlMock_SetPAITVersionNode, (const char *node_name, const char *ver_node_value), ());
+    MOCK_METHOD(IXML_Node*, iengine_ixmlNode_getParentNode, (IXML_Node *nodeptr), ());
+    MOCK_METHOD(const char*, iengine_ixmlNode_getNodeName, (IXML_Node *nodeptr), ());
+    MOCK_METHOD(const char*, iengine_ixmlNode_getNodeValue, (IXML_Node *nodeptr), ());
+    MOCK_METHOD(IXML_NodeList*, iengine_ixmlNode_getChildNodes, (IXML_Node *nodeptr), ());
+    MOCK_METHOD(IXML_Node*, iengine_ixmlNode_getFirstChild, (IXML_Node *nodeptr), ());
+    MOCK_METHOD(IXML_Node*, iengine_ixmlNode_getNextSibling, (IXML_Node *nodeptr), ());
+    MOCK_METHOD(IXML_NamedNodeMap*, iengine_ixmlNode_getAttributes, (IXML_Node *nodeptr), ());
+    MOCK_METHOD(void, iengine_ixmlDocument_free, (IXML_Document *doc), ());
+    MOCK_METHOD(IXML_Node*, iengine_ixmlNamedNodeMap_getNamedItem, (IXML_NamedNodeMap *nn_map, const char *name), ());
+    MOCK_METHOD(void, iengine_ixmlNamedNodeMap_free, (IXML_NamedNodeMap *nn_map), ());
+    MOCK_METHOD(IXML_Node*, iengine_ixmlNodeList_item, (IXML_NodeList *n_list, unsigned long index), ());
+    MOCK_METHOD(unsigned long, iengine_ixmlNodeList_length, (IXML_NodeList *n_list), ());
+    MOCK_METHOD(void, iengine_ixmlNodeList_free, (IXML_NodeList *n_list), ());
+    MOCK_METHOD(void, iengine_ixmlRelaxParser, (char error_char), ());
+    MOCK_METHOD(int, iengine_ixmlParseBufferEx, (const char *buffer, IXML_Document **ret_doc), ());
 };
 
 #endif // IENGINE_COMMON_MOCK_H

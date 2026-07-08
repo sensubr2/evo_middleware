@@ -531,12 +531,14 @@ public:
     MOCK_METHOD(STATUS, STORAGE_API_GetSearchHistory, (NVRAM_SEARCH_HISTORY* search_history, USHORT nvram_index), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutSubscriptionExpirationInfo, (NVRAM_SUBSCRIPTION_EXPIRATION_INFO *exp_info), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetSubscriptionExpirationInfo, (NVRAM_SUBSCRIPTION_EXPIRATION_INFO *exp_info), ());
-#ifdef EPGE_NV_ENABLE_ACCOUNT_BALANCE_EX
+#ifdef FEATURE_ACCOUNT_BALANCE
+#if EPGE_NV_ENABLE_ACCOUNT_BALANCE_EX
     MOCK_METHOD(STATUS, STORAGE_API_PutAccountBalanceInfoEx, (STORAGE_ACCOUNT_BALANCE_INFO_EX *balance_info), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetAccountBalanceInfoEx, (STORAGE_ACCOUNT_BALANCE_INFO_EX *balance_info), ());
 #endif
     MOCK_METHOD(STATUS, STORAGE_API_PutAccountBalanceInfo, (NVRAM_ACCOUNT_BALANCE_INFO *balance_info), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetAccountBalanceInfo, (NVRAM_ACCOUNT_BALANCE_INFO *balance_info), ());
+#endif
     MOCK_METHOD(STATUS, STORAGE_API_PutLowBalanceInfo, (NVRAM_LOW_BALANCE_INFO *low_balance_info), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetLowBalanceInfo, (NVRAM_LOW_BALANCE_INFO *low_balance_info), ());
     MOCK_METHOD(STATUS, STORAGE_API_PutReminderAttributes, (STORAGE_NVRAM_REMINDER_ATTRIBUTES *rem_attributes), ());

@@ -1972,7 +1972,8 @@ STATUS STORAGE_API_GetSubscriptionExpirationInfo(NVRAM_SUBSCRIPTION_EXPIRATION_I
     return (GetInstance<storage_utilCommonMock>().STORAGE_API_GetSubscriptionExpirationInfo(exp_info));
 }
 
-#ifdef EPGE_NV_ENABLE_ACCOUNT_BALANCE_EX
+#ifdef FEATURE_ACCOUNT_BALANCE
+#if EPGE_NV_ENABLE_ACCOUNT_BALANCE_EX
 STATUS STORAGE_API_PutAccountBalanceInfoEx(STORAGE_ACCOUNT_BALANCE_INFO_EX *balance_info)
 {
     return (GetInstance<storage_utilCommonMock>().STORAGE_API_PutAccountBalanceInfoEx(balance_info));
@@ -1982,6 +1983,7 @@ STATUS STORAGE_API_GetAccountBalanceInfoEx(STORAGE_ACCOUNT_BALANCE_INFO_EX *bala
 {
     return (GetInstance<storage_utilCommonMock>().STORAGE_API_GetAccountBalanceInfoEx(balance_info));
 }
+#endif
 #endif
 
 #ifdef FEATURE_ACCOUNT_BALANCE
