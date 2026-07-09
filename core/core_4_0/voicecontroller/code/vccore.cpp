@@ -2774,7 +2774,7 @@ char *Vccore::VC_updatepayload(char *policydata, jsonpmdata sdkpayload)
     char *updatedpolicypayload = policydata;
     char *sdkparam = NULL;
     const char  *key = NULL;
-    string paramValue, typeValue;
+    string paramValue, typeValue, directiveValue;
     SYSTEMUTIL_JSON_Item policy_json_response = NULL;
     SYSTEMUTIL_JSON_Item policy_json_paramobject = NULL;
     SYSTEMUTIL_JSON_Item policy_voice_action_object = NULL;
@@ -2782,6 +2782,7 @@ char *Vccore::VC_updatepayload(char *policydata, jsonpmdata sdkpayload)
     SYSTEMUTIL_JSON_Item json_object = NULL;
     SYSTEMUTIL_JSON_Item type_json_object = NULL;
     SYSTEMUTIL_JSON_Item value_json_object = NULL;
+    SYSTEMUTIL_JSON_Item directive_json_object = NULL;
 
     SYSTEMUTIL_JSON_Item sdkparam_json_response = NULL;
 
@@ -2808,11 +2809,14 @@ char *Vccore::VC_updatepayload(char *policydata, jsonpmdata sdkpayload)
             {
                 VC_LOG_INFO1(("sdkpayload param json data msg %s", sdkparam));
                 type_json_object = SYSTEMUTIL_JSON_Object_GetItem(json_object, VC_SDK_COMMAND_TYPE_STR);
+                directive_json_object = SYSTEMUTIL_JSON_Object_GetItem(json_object, VC_SDK_COMMAND_DIRECTIVE_STR);
                 // Eg : type_json_object = {"type":"VOLUME_CHANGE_REQUEST_AVS","value":"60"}
-                if (type_json_object != NULL)
+                if (type_json_object != NULL && directive_json_object != NULL)
                 {
                     typeValue = (char*) SYSTEMUTIL_JSON_Item_GetString(type_json_object);
                     VC_LOG_INFO1(("typeValue got %s", typeValue.c_str()));
+                    directiveValue = (char*) SYSTEMUTIL_JSON_Item_GetString(directive_json_object);
+                    VC_LOG_INFO1(("directiveValue got %s", directiveValue.c_str()));
 
                     if (typeValue== VC_AVS_VOLUME_CHANGE_REQUEST)
                     {
@@ -2833,14 +2837,29 @@ char *Vccore::VC_updatepayload(char *policydata, jsonpmdata sdkpayload)
 
                                 if(policy_voice_action_object != NULL)
                                 {
+
+                                    SYSTEMUTIL_JSON_Object_ReplaceItem(
+                                                policy_voice_action_object ,
+                                                VC_AVS_JSON_NAME,
+                                                SYSTEMUTIL_JSON_Item_CreateString((const char*) directiveValue.c_str(), f_vc_vcdatamsg_ctx));
+                                    
                                     policy_payload_object = SYSTEMUTIL_JSON_Object_GetItem(policy_voice_action_object, VC_AVS_JSON_PAYLOAD);
 
                                     VC_LOG_INFO1(("param policy_payload_object got %d ", policy_payload_object));
 
-                                    SYSTEMUTIL_JSON_Object_ReplaceItem(
+                                    if (directiveValue == "SetMute") {
+                                        bool muteValue = paramValue == "1" ? true : false;
+                                        SYSTEMUTIL_JSON_Object_ReplaceItem(
+                                                policy_payload_object ,
+                                                VC_AVS_JSON_MUTE,
+                                                SYSTEMUTIL_JSON_Item_CreateBool(muteValue, f_vc_vcdatamsg_ctx));
+
+                                    } else {
+                                        SYSTEMUTIL_JSON_Object_ReplaceItem(
                                                 policy_payload_object ,
                                                 VC_AVS_JSON_VOLUME,
-                                                SYSTEMUTIL_JSON_Item_CreateUInt32(std::stoi(paramValue), f_vc_vcdatamsg_ctx));
+                                                SYSTEMUTIL_JSON_Item_CreateString((const char *) paramValue.c_str(), f_vc_vcdatamsg_ctx));
+                                    }
 
                                 }
                             }

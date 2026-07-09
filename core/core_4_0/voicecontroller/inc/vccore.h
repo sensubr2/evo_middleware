@@ -134,6 +134,8 @@ using std::string;
 #define VC_AVS_JSON_VOICE_ACTION  "voice_action"
 #define VC_AVS_JSON_PAYLOAD       "payload"
 #define VC_AVS_JSON_VOLUME        "volume"
+#define VC_AVS_JSON_NAME          "name"
+#define VC_AVS_JSON_MUTE          "mute"
 
 
 #define VC_APL_ERROR_DISPLAY_TIMEOUT              (3000UL)
@@ -169,6 +171,7 @@ using std::string;
 #define VC_SDK_COMMAND_STATE_STR            "state"
 #define VC_SDK_COMMAND_TYPE_STR             "type"
 #define VC_SDK_COMMAND_VALUE_STR            "value"
+#define VC_SDK_COMMAND_DIRECTIVE_STR        "directive"
 #define VC_SDK_COMMAND_WAKE_WORD_TONE_STR   "wakeWordTone"
 #define VC_SDK_COMMAND_END_TONE_STR         "endTone"
 #define VC_SDK_COMMAND_TOKEN_STR            "token"
