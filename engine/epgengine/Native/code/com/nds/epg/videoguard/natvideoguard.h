@@ -378,6 +378,14 @@ typedef struct _JNI_DRMA_STATUS
     Java_com_nds_core_epg_videoguard_VideoGuardManagerImpl_natSetCaServiceMapperStatusListener
 #endif
 
+#ifdef FEATURE_FP_MONITORING
+#define NATVIDEOGUARD_natSetFPSanctionOSDListener \
+    Java_com_nds_core_epg_videoguard_VideoGuardManagerImpl_natSetFPSanctionOSDListener
+
+#define NATVIDEOGUARD_natFPMonitorClearSanctionState \
+    Java_com_nds_core_epg_videoguard_VideoGuardManagerImpl_natFPMonitorClearSanctionState
+#endif /* FEATURE_FP_MONITORING */
+
 #define NATVIDEOGUARD_natSetWatermarkEventCallback                \
     Java_com_nds_core_epg_videoguard_VideoGuardManagerImpl_natSetWatermarkEventCallback
 

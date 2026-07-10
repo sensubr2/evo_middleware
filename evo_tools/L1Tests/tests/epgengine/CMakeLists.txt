@@ -79,6 +79,7 @@ cmake_minimum_required(VERSION 3.8)
         -DEPGE_NVRAM_UPDATE_VERSION=1
         -DFEATURE_OPTIMIZED_SERVICE_LIST=1
         -DFEATURE_CHANNEL_SEGMENTATION=1
+        -DFEATURE_FP_MONITORING
         -DNATEXPORT=extern
         -DNATCALL= 
         -DNatEnv=void)
@@ -114,29 +115,35 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/system/hd/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/system/
         ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc/
+        # natvideoguard.c own dependency paths (fpmonitor.h/videoguard.h/appbase.h
+        # live under AppEngine/include which is already on the path above).
         ${MOCK_FILE_OFFSET}/epgengine/si/
         ${MOCK_FILE_OFFSET}/epgengine/qrcode/
         ${MOCK_FILE_OFFSET}/epgengine/hdmicec/
         ${MOCK_FILE_OFFSET}/epgengine/diagnostics/
+        ${MOCK_FILE_OFFSET}/epgengine/videoguard/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
         si/natsiTest.cpp
         hdmicec/nathdmicecTest.cpp
         qrcode/natqrcodeTest.cpp
-        diagnostics/natdiagnosticsTest.cpp)
+        diagnostics/natdiagnosticsTest.cpp
+        videoguard/natvideoguardTest.cpp)
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/si/natsi.c
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/hdmicec/nathdmicec.c
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/core/qrcode/natqrcode.c
-        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c)
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/videoguard/natvideoguard.c)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/epgengine/si/natsi.cpp
         ${MOCK_FILE_OFFSET}/epgengine/hdmicec/nathdmicec.cpp
         ${MOCK_FILE_OFFSET}/epgengine/qrcode/natqrcode.cpp
-        ${MOCK_FILE_OFFSET}/epgengine/diagnostics/natdiagnostics.cpp)
+        ${MOCK_FILE_OFFSET}/epgengine/diagnostics/natdiagnostics.cpp
+        ${MOCK_FILE_OFFSET}/epgengine/videoguard/natvideoguard.cpp)
 
     include(FetchContent)
 
@@ -174,6 +181,20 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c
         PROPERTIES
         COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/diagnostics/natdiagnostics_stub.h -include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/diagnostics/natdiagnostics_macros_fixup.h"
+    )
+
+    # Force include natvideoguard_stub.h for the videoguard source file.
+    # The stub blocks natvideoguard.c's very heavy header dependency
+    # chain (apitype.h, apisvm.h, videoguard.h, appbase.h, ...) via
+    # their include guards and provides the minimal type/macro
+    # definitions needed to compile the whole translation unit. Only
+    # the FEATURE_FP_MONITORING additions (NATVIDEOGUARD_natSetFPSanctionOSDListener,
+    # NotifyJava_FPSanctionOSD, NATVIDEOGUARD_natFPMonitorClearSanctionState)
+    # are exercised by the L1 tests.
+    set_source_files_properties(
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/videoguard/natvideoguard.c
+        PROPERTIES
+        COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/videoguard/natvideoguard_stub.h"
     )
 
     target_link_libraries(${This} PUBLIC

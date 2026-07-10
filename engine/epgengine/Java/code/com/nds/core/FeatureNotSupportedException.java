@@ -451,6 +451,11 @@ public class FeatureNotSupportedException extends RuntimeException {
 	 */
 	public static final int FEATURE_PERIODIC_REBOOT = 83;
 
+	/**
+	 * This exception is thrown when FEATURE_FP_MONITORING is not supported.
+	 */
+	public static final int FEATURE_FP_MONITORING = 84;
+
     /**
      * Exception ID
      */
@@ -832,6 +837,10 @@ public class FeatureNotSupportedException extends RuntimeException {
 
             case FEATURE_PERIODIC_REBOOT:
             	ErrMsg = "FEATURE_PERIODIC_REBOOT is NOT supported";
+                break;
+
+            case FEATURE_FP_MONITORING:
+                ErrMsg = "FEATURE_FP_MONITORING is NOT supported";
                 break;
 
             default:

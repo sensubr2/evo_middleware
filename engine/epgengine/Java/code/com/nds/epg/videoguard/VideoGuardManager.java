@@ -1445,6 +1445,41 @@ public abstract class VideoGuardManager {
 	 */
 	public abstract void deRegisterCaServiceMapperStatusListener(CaServiceMapperStatusListener listener)
 			throws IllegalArgumentException;
+
+	/**
+	 * Method to register for FP Sanction OSD notifications.
+	 * The listener will be called when the FP monitoring timer expires
+	 * without receiving an FP EMM and no exempt condition is met.
+	 *
+	 * @param listener
+	 *            Object of type FPSanctionOSDListener{@link FPSanctionOSDListener}
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the FPSanctionOSDListener object is null or already registered
+	 */
+	public abstract void registerFPSanctionOSDListener(FPSanctionOSDListener listener)
+			throws IllegalArgumentException;
+
+	/**
+	 * Method to de-register for FP Sanction OSD notifications.
+	 *
+	 * @param listener
+	 *            Object of type FPSanctionOSDListener {@link FPSanctionOSDListener}
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the FPSanctionOSDListener is null
+	 */
+	public abstract void deRegisterFPSanctionOSDListener(FPSanctionOSDListener listener)
+			throws IllegalArgumentException;
+
+	/**
+	 * Clears the FP sanction state and prepares for auto-tune to the landing
+	 * channel. This restarts the FP monitoring timer for the next monitoring cycle.
+	 * <p>
+	 * This should be called before auto tune.
+	 */
+	public abstract void fpMonitorClearSanctionState();
+
 	/**
 	 * Watermark Error Handling listener registration function. Gives notification
 	 * to registered listeners if there is any Error notified from NG API's for Watermark.

@@ -91,6 +91,7 @@ import com.nds.epg.videoguard.PurchaseAuthorizationStatusUpdateListener;
 //[FEATURE_ENABLE_HEP_SUPPORT_END]//
  
 import com.nds.epg.videoguard.CaServiceMapperStatusListener;
+import com.nds.epg.videoguard.FPSanctionOSDListener;
  
 /**
  * <p>
@@ -165,6 +166,10 @@ public class VideoGuardManagerImpl extends VideoGuardManager {
 	//[FEATURE_CHANNEL_SUBSCRIPTION_START]//
        private CaServiceMapperStatusHandler caServiceMapperStatusHandler = null;
        //[FEATURE_CHANNEL_SUBSCRIPTION_END]//
+
+//[FEATURE_FP_MONITORING_START]//
+   private FPSanctionOSDHandler fpSanctionOSDHandler = null;
+//[FEATURE_FP_MONITORING_END]//
 
 	private WatermarkHandler watermarkHandler;
     
@@ -2100,6 +2105,44 @@ public class VideoGuardManagerImpl extends VideoGuardManager {
     }
 //[FEATURE_CHANNEL_SUBSCRIPTION_END]//
 
+//[FEATURE_FP_MONITORING_START]//
+
+    /**
+     * Private internal class for FP Sanction OSD event handling.
+     */
+    private class FPSanctionOSDHandler {
+
+        private FPSanctionOSDListener fpSanctionOSDListener = null;
+
+        /* Callback method for the native layer.
+         * Method name must match NAT_GET_METHOD call: "onFPSanctionOSD", "(I)V" */
+        public void onFPSanctionOSD(final int autoTuneTime) {
+            fpSanctionOSDListener.onFPSanctionOSD(autoTuneTime);
+        }
+
+        /**
+         * Default constructor.
+         */
+        public FPSanctionOSDHandler(final FPSanctionOSDListener listener) {
+            this.fpSanctionOSDListener = listener;
+        }
+
+        /*
+         * Method to register the listener for handling FP Sanction OSD events.
+         */
+        public void registerFPSanctionOSDListener() {
+            natSetFPSanctionOSDListener(fpSanctionOSDHandler);
+        }
+
+        /*
+         * Method to de-register the listener for handling FP Sanction OSD events.
+         */
+        public void deRegisterFPSanctionOSDListener() {
+            natSetFPSanctionOSDListener(null);
+        }
+    }
+//[FEATURE_FP_MONITORING_END]//
+
    /**
      * @see VideoGuardManager <code>CAManager</code> for more information.
      */
@@ -2154,6 +2197,61 @@ public class VideoGuardManagerImpl extends VideoGuardManager {
         {
             throw new FeatureNotSupportedException(FeatureNotSupportedException.FEATURE_CHANNEL_SUBSCRIPTION);
         }        
+    }
+
+    /**
+     * @see VideoGuardManager for more information.
+     */
+    public void registerFPSanctionOSDListener(FPSanctionOSDListener listener)
+            throws IllegalArgumentException {
+//[FEATURE_FP_MONITORING_START]//
+        if (featureEnabled) {
+            if ((listener == null) || (fpSanctionOSDHandler != null)) {
+                throw new IllegalArgumentException();
+            }
+            fpSanctionOSDHandler = new FPSanctionOSDHandler(listener);
+            fpSanctionOSDHandler.registerFPSanctionOSDListener();
+        } else
+//[FEATURE_FP_MONITORING_END]//        
+        {
+            throw new FeatureNotSupportedException(FeatureNotSupportedException.FEATURE_FP_MONITORING);
+        }
+    }
+
+    /**
+     * @see VideoGuardManager for more information.
+     */
+    public void deRegisterFPSanctionOSDListener(final FPSanctionOSDListener listener)
+            throws IllegalArgumentException {
+//[FEATURE_FP_MONITORING_START]//
+        if (featureEnabled) {
+            if ((listener == null) || (fpSanctionOSDHandler == null)) {
+                throw new IllegalArgumentException();
+            }
+
+            if (fpSanctionOSDHandler.fpSanctionOSDListener == listener) {
+                fpSanctionOSDHandler.deRegisterFPSanctionOSDListener();
+                fpSanctionOSDHandler = null;
+            }
+        } else
+//[FEATURE_FP_MONITORING_END]//        
+        {
+            throw new FeatureNotSupportedException(FeatureNotSupportedException.FEATURE_FP_MONITORING);
+        }
+    }
+
+    /**
+     * @see VideoGuardManager for more information.
+     */
+    public void fpMonitorClearSanctionState() {
+//[FEATURE_FP_MONITORING_START]//
+        if (featureEnabled) {
+            natFPMonitorClearSanctionState();
+        } else
+//[FEATURE_FP_MONITORING_END]//        
+        {
+            throw new FeatureNotSupportedException(FeatureNotSupportedException.FEATURE_FP_MONITORING);
+        }
     }
 	
 	/* Native Function */
@@ -2309,6 +2407,12 @@ public class VideoGuardManagerImpl extends VideoGuardManager {
 
     private static native void natSetCaServiceMapperStatusListener(CaServiceMapperStatusHandler handlerObject);
  //[FEATURE_CHANNEL_SUBSCRIPTION_END]//
+
+//[FEATURE_FP_MONITORING_START]//
+    private static native void natSetFPSanctionOSDListener(FPSanctionOSDHandler handlerObject);
+
+    private static native void natFPMonitorClearSanctionState();
+//[FEATURE_FP_MONITORING_END]//
 
 }
 

@@ -86,6 +86,10 @@
 #include "caservicemapping.h"
 #endif
 
+#ifdef FEATURE_FP_MONITORING
+#include "fpmonitor.h"
+#endif /* FEATURE_FP_MONITORING */
+
 #if (defined _DEBUG  || defined WIN32)
     #define EPGE_DBG(params)  EPGE_VIDEOGUARD_DBG(params)
 #else
@@ -138,6 +142,12 @@ static jobject   CaServiceMapperStatusCallbackObj    = 0;
 static NAT_METHOD CaServiceMapperStatusCallbackMeth   = NULLVAL;
 #endif
 
+#ifdef FEATURE_FP_MONITORING
+/* FP Sanction OSD callback members */
+static jobject    FPSanctionOSDCallbackObj   = 0;
+static NAT_METHOD FPSanctionOSDCallbackMeth  = NULLVAL;
+#endif /* FEATURE_FP_MONITORING */
+
 static NatEnv * gEnv = NULL;
 /* Purchase Option callback members for future PPV events - Latish*/
 /*static jobject   PurchaseOptionCallbackObj    = 0;
@@ -170,6 +180,10 @@ void NotifyJava_SubscriptionExpiration(void);
 #ifdef FEATURE_CHANNEL_SUBSCRIPTION
 void   NotifyJava_CaServiceMapperStatus(CA_SERVICE_MAPPER_STATUS status);
 #endif
+
+#ifdef FEATURE_FP_MONITORING
+STATUS NotifyJava_FPSanctionOSD(_in_ UBYTE auto_tune_time);
+#endif /* FEATURE_FP_MONITORING */
 
 #ifdef FEATURE_ENABLE_QR_CODE_SUPPORT
 void NotifyJava_PurchaseCredentialUpdate(UBYTE updateStatus, PPV_TYPE ppvType);
@@ -523,6 +537,12 @@ void
        CaServiceMapperStatusCallbackMeth   = NULLVAL;
        ENGAPICaServiceMappingRegisterCaServiceMapperStatusHandler(NULL);
 #endif
+
+#ifdef FEATURE_FP_MONITORING
+       FPSanctionOSDCallbackObj   = 0;
+       FPSanctionOSDCallbackMeth  = NULLVAL;
+       EPGAPIRegisterFPMonitorSanctionOSDHandler(NULL);
+#endif /* FEATURE_FP_MONITORING */
     }
 
 /* callback setting function for the CA status change */
@@ -679,6 +699,61 @@ void
    }
 
 #endif
+
+#ifdef FEATURE_FP_MONITORING
+/* callback setting function for the FP Sanction OSD notification */
+NATEXPORT void NATCALL NATVIDEOGUARD_natSetFPSanctionOSDListener(NatEnv *env, jclass thisClass, jobject callbackObject)
+{
+    int meth_index = 0;
+    NAT_CLASSREF clsp = NULLVAL;
+
+    if ((env == NULL) || (callbackObject == 0))
+    {
+        EPGAPIRegisterFPMonitorSanctionOSDHandler(NULL);
+        if (FPSanctionOSDCallbackObj != 0)
+        {
+            NAT_CLEAR_PERSIST_OBJECT(env, FPSanctionOSDCallbackObj);
+        }
+        FPSanctionOSDCallbackMeth = NULLVAL;
+        FPSanctionOSDCallbackObj  = 0;
+    }
+    else
+    {
+        clsp = NAT_GET_OBJCLASSREF(env, callbackObject);
+        if (clsp != NULL)
+        {
+            FPSanctionOSDCallbackObj = callbackObject;
+#ifndef FEATURE_STANDARD_JNI
+            meth_index = clsp->first_method_index;
+#endif
+            FPSanctionOSDCallbackMeth = NAT_GET_METHOD(env, clsp, meth_index, "onFPSanctionOSD", "(I)V");
+            if (FPSanctionOSDCallbackObj != (jobject)0)
+            {
+                FPSanctionOSDCallbackObj = NAT_SET_PERSIST_OBJECT(env, FPSanctionOSDCallbackObj);
+            }
+            gEnv = env;
+            EPGAPIRegisterFPMonitorSanctionOSDHandler(NotifyJava_FPSanctionOSD);
+        }
+    }
+}
+
+/* callback function for the FP Sanction OSD notification */
+STATUS NotifyJava_FPSanctionOSD(_in_ UBYTE auto_tune_time)
+{
+    if (FPSanctionOSDCallbackMeth != NULLVAL)
+    {
+        CALL_VOID_METHOD_NPARAMS(gEnv, FPSanctionOSDCallbackMeth, FPSanctionOSDCallbackObj, 0, 1, (jint)auto_tune_time);
+        return OK;
+    }
+    return ERROR;
+}
+/* JNI function to clear FP sanction state before auto-tune */
+NATEXPORT void NATCALL NATVIDEOGUARD_natFPMonitorClearSanctionState(NatEnv *env, jclass thisClass)
+{
+    ENGAPIFPMonitorClearSanctionState();
+}
+
+#endif /* FEATURE_FP_MONITORING */
 
 /* callback function for the CA status change */
 void
