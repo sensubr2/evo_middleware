@@ -237,8 +237,11 @@ typedef struct tagTableAttributes
 #define CDB_PG_STORAGE_BIT_SHIFT        (17)
 #define CDB_PG_END_TIME_SHIFT           (0)
 
-
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+#define CDB_PG_SERV_INDEX_MASK          (0xFFE00000)
+#else
 #define CDB_PG_SERV_INDEX_MASK          (0x7FE00000)
+#endif
 #define CDB_PG_DAY_OFFSET_MASK          (0x001C0000)
 #define CDB_PG_STORAGE_BIT_MASK         (0x00020000)
 #define CDB_PG_TIME_MASK                (0x0001FFFF)
@@ -279,7 +282,11 @@ EIT subtable*/
 
 typedef struct tagSearchResultBuffer
 {
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+    int64_t         row_id;           /* resultant row ids for the current search */
+#else
     int         row_id;           /* resultant row ids for the current search */
+#endif
     USHORT      db_index;
     USHORT      event_id;
 }CDB_SEARCH_RESULT_BUFFER;
@@ -331,8 +338,13 @@ STATUS CDB_PG_DiscardSubtableEvents( DBENGINE_API_Stmt* pg_delete_stmt[CDB_EI_MA
 #endif
 USHORT CDB_PG_GetDBDay(UBYTE event_day, USHORT subtable_start_date, CDB_EVENT_TABLE_DATA *data,
                            USHORT* db_id);
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+void CDB_PG_GenerateRowId(UBYTE storage_bit, USHORT service_ref_index, ULONG etime,
+                       USHORT day_offset, int64_t *key);
+#else
 void CDB_PG_GenerateRowId(UBYTE storage_bit, USHORT service_ref_index, ULONG etime,
                        USHORT day_offset, int *key);
+#endif
 #ifdef ENABLE_SARFT_SUPPORT
 void CDB_PG_NGB_GetSchemaMethods(CDB_SCHEMA_CLASS** methods);
 #ifdef ENABLE_CDB_DIAG

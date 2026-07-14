@@ -213,6 +213,22 @@ SYSTEM_STATUS DBENGINE_API_BindInt(
 }
 
 /******************************************************************************/
+SYSTEM_STATUS DBENGINE_API_BindInt64(
+                            DBENGINE_API_Stmt *pPrepStmt,
+                            int32_t element,
+                            int64_t value)
+/******************************************************************************/
+{
+    int sql_status = 0;
+    SYSTEM_STATUS status = DBENGINE_API_STATUS_ERROR;
+
+    sql_status = sqlite3_bind_int64((sqlite3_stmt *)pPrepStmt, element, (sqlite3_int64)value);
+    status = DBENGINE_API_GetErrcode(sql_status);
+
+    return status;
+}
+
+/******************************************************************************/
 SYSTEM_STATUS DBENGINE_API_BindText(
                             DBENGINE_API_Stmt *pPrepStmt,
                             int32_t element,

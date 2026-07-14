@@ -23,10 +23,12 @@ The following table provides a quick overview of all components and their test c
    * - cmaf_ib
      - 27
    * - Core_4_0
-      - 296
+      - 325
       
         * mw_cfg (client_cfg): 30 tests
         * voicecontroller (vc_vsk): 99 tests
+        * cdb (progGrid): 22 tests
+        * cdb (progGridCommon): 6 tests
    * - Data_Provider
      - 10
    * - EpgEngine
@@ -50,7 +52,7 @@ The following table provides a quick overview of all components and their test c
    * - storage_util
      - 12
    * - **Total**
-     - **935**
+     - **955**
 .. contents::
    :depth: 2
    :local:
@@ -207,8 +209,14 @@ This section summarizes the test cases implemented in the Core_4_0 component.
    * - eitsc_tbTest.cpp
      - 27
      - This test suite validates InitEitServices (service-count thresholds and acquisition-state reset), EitscIsStateProperToScheduleSubTable (ACQUISITION and MONITORING states under dual FAST_LOAD/OFM compilation), EitscGetOpenFilterSubTable (empty list, match, no-match, and multi-entry list), EitscEnableOpenFilterAcquisition/EitscDisableOpenFilterAcquisition/EitscScheduleOpenFilterAcquisition/EitscDescheduleOpenFilterAcquisition, CheckAndNotifyFastLoadComplete (no-notification path), and EitscEnableOpenFilterMonitoring/EitscDisableOpenFilterMonitoring/EitscScheduleOpenFilterMonitoring/EitscDescheduleOpenFilterMonitoring across positive, negative, and boundary scenarios.
+   * - progGridTest.cpp
+     - 24
+     - This test suite covers the programme grid (CDB) module, including CDB_PG_GetSearchResults (zero items, Prepare failure, BindInt64 failure), CDB_PG_StoreEvent (stmt ready, null stmt, BindInt64 failure), CDB_PG_DeleteData (exec success, exec failure, BindInt64 failure in crossover path), CDB_PG_DoVacuum (zero days, open failure), CDB_PG_DropSynopsis (DB ops success, virtual DB open failure), CDB_PG_SelectEvent (events requested, zero events, BindInt64 failure), CDB_PG_SelectEventByID (event found, zero days, BindInt64 service-index verification with CDB_EXTENDED_SERVICES_SUPPORT, BindInt64 failure returning ERROR), CDB_PG_PeriodicSeriesSearch (exec success, exec failure), and CDB_PG_ImmediateSearchSeries (valid CR_S_CRID request with BindInt binding via BindSeriesInfo, null request returning NOT_OK), exercising both positive and negative scenarios with mock DB engine operations.
+   * - progGridCommonTest.cpp
+     - 6
+     - This test suite validates the shared programme grid common utilities, including CDB_PG_GenerateRowId (valid bit-field packing with int64_t key, all-zero boundary case, large service_ref_index=1024 validating the 11-bit field enabled by CDB_EXTENDED_SERVICES_SUPPORT) and CDB_PG_DiscardSubtableEvents (success with DBENGINE_API_BindInt64 for service index bounds plus DBENGINE_API_BindInt for remaining parameters, error propagation when DB step fails, and graceful continuation when DBENGINE_API_BindInt64 fails for FIRST_ELEMENT returning OK because Step succeeds), covering positive and negative scenarios.
 
-**Total Core_4_0 Component Test Cases: 296**
+**Total Core_4_0 Component Test Cases: 327**
 
 .. _data_provider_component_l1_testcases_summary:
 
@@ -512,7 +520,7 @@ This section summarizes the test cases implemented in the casm component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **935**.
+Total test case count is **966**.
 
 .. note::
-   This includes test cases from all components: AppEngine (242), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (296), Data_Provider (10), EpgEngine (57), HDI_CDI_SHIM_2_0 (65), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).
+   This includes test cases from all components: AppEngine (242), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (327), Data_Provider (10), EpgEngine (57), HDI_CDI_SHIM_2_0 (65), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).

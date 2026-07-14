@@ -219,6 +219,9 @@ public:
         (DVB_EVENT_REF *event_ref,
          UBYTE *access_info,
          UBYTE num_bytes), ());
+    MOCK_METHOD(STATUS, CDB_CCI_SchGetSeriesCridInfo,
+        (DVB_EVENT_REF *event_ref,
+         CRID_INFO *crid_info), ());
     MOCK_METHOD(STATUS, CDB_CCI_GetGridWindowInBandEvents,
         (UBYTE grid_flags,
          GRID_WINDOW_REQ *grid_req,

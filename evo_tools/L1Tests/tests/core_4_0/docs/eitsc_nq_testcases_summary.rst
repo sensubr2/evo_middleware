@@ -94,9 +94,9 @@ Test Case Details
      - Full success through ProcessSchGetExtendedEventInfo.
      - ``OK``
    * - 16
-     - ``APISchGetSeriesCridInfo_ReturnsIllegalFeature_TestNegative``
-     - SERIES_LINK not compiled in; valid crid_info then nullptr.
-     - ``ILLEGAL_FEATURE``
+     - ``APISchGetSeriesCridInfo_ReturnsNOT_OK_TestNegative``
+     - CDB_CCI_SchGetSeriesCridInfo returns NOT_OK; valid crid_info then nullptr.
+     - ``NOT_OK``
    * - 17
      - ``RepeatInfo_ReturnsDataNotAvailableWhenNoMasksSet_TestNegative``
      - content_tag=0x00; no masks set; pure algorithm.

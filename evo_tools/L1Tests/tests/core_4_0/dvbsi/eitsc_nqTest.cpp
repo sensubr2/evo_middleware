@@ -713,22 +713,31 @@ TEST_F(Core_4_0_Dvbsi_EitscNqTest,
 /**
 * @Test Case Number: 16
 
-* @brief: APISchGetSeriesCridInfo returns ILLEGAL_FEATURE without SERIES_LINK.
-* @details: When SERIES_LINK is not defined at compile time, the underlying
-*           ProcessSchSeriesIdentifier returns ILLEGAL_FEATURE unconditionally,
-*           regardless of whether crid_info is valid or NULL.
-* @param[in]    : Valid DVB_EVENT_REF with valid CRID_INFO; then with NULL crid_info.
-* @return       : ILLEGAL_FEATURE
+* @brief: APISchGetSeriesCridInfo returns NOT_OK when CDB fails or crid_info is NULL.
+* @details: With SERIES_LINK and STORE_EITSC_ONLY_IN_CDB defined, the underlying
+*           ProcessSchSeriesIdentifier calls CDB_CCI_SchGetSeriesCridInfo when
+*           crid_info is non-NULL; when CDB returns NOT_OK the function propagates
+*           NOT_OK. When crid_info is NULL the null-pointer guard fires and the
+*           function returns NOT_OK without calling CDB.
+* @param[in]    : Valid DVB_EVENT_REF with CDB returning NOT_OK; then with NULL crid_info.
+* @return       : NOT_OK
 **/
 TEST_F(Core_4_0_Dvbsi_EitscNqTest,
-        APISchGetSeriesCridInfo_ReturnsIllegalFeature_TestNegative)
+        APISchGetSeriesCridInfo_ReturnsNOT_OK_TestNegative)
 {
     CRID_INFO crid_info {};
 
-    EXPECT_EQ(ILLEGAL_FEATURE,
+#if defined(STORE_EITSC_ONLY_IN_CDB) && defined(CDB_USED)
+    EXPECT_CALL(GetInstance<Core_4_0_Dvbsi_EitscNqMock>(),
+        CDB_CCI_SchGetSeriesCridInfo(::testing::_, ::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Return(NOT_OK));
+#endif
+
+    EXPECT_EQ(NOT_OK,
         APISchGetSeriesCridInfo(event_ref_, &crid_info));
 
-    EXPECT_EQ(ILLEGAL_FEATURE,
+    EXPECT_EQ(NOT_OK,
         APISchGetSeriesCridInfo(event_ref_, nullptr));
 }
 

@@ -73,7 +73,13 @@ cmake_minimum_required(VERSION 3.8)
         -DEITSC_OPEN_FILTER_MONITORING
         -DSTORE_EITSC_ONLY_IN_CDB
         -DCDB_USED
-        -DCLIENT_FP_MONITOR_NIT_LINKAGE=0xBE)
+        -DCLIENT_FP_MONITOR_NIT_LINKAGE=0xBE
+        -DENABLE_LP64_SUPPORT
+        -DENHANCED_DB_CRID_SEARCH
+        -DSERIES_LINK
+        -DBFS_SECTOR_SIZE_PARTITION_A=0
+        -DCDB_ENABLE_TMPFS
+        -DCDB_EXTENDED_SERVICES_SUPPORT)
 
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
@@ -84,6 +90,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/voicecontroller/inc/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/dvbsi/code/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/dbman/code/
+        ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/cdb/code/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/include/
         ${INC_FILE_OFFSET}/evo_middleware/core/core_4_0/httpc/dep/headerfiles/mhcore/include/
         ${INC_FILE_OFFSET}/evo_middleware/core/common_utils/http_client/include/
@@ -117,6 +124,7 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/ciscosafec/include/
         ${MOCK_FILE_OFFSET}/core_4_0/servmon/
         ${MOCK_FILE_OFFSET}/core_4_0/mw_cfg/
+        ${MOCK_FILE_OFFSET}/core_4_0/cdb/
         ${MOCK_FILE_OFFSET}/core_4_0/voicecontroller/
         ${MOCK_FILE_OFFSET}/core_4_0/dvbsi/
         ${MOCK_FILE_OFFSET}/core_4_0/dbman/
@@ -128,6 +136,8 @@ cmake_minimum_required(VERSION 3.8)
         voicecontroller/vc_vskTest.cpp
         servmon/apisvmTest.cpp
         mw_cfg/client_cfgTest.cpp
+        cdb/progGridCommonTest.cpp
+        cdb/progGridTest.cpp
         dvbsi/eitsc_nqTest.cpp
         dbman/eitsc_tbTest.cpp)
 
@@ -136,6 +146,8 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/core_4_0/voicecontroller/code/vc_vsk.c
         ${SRC_FILE_OFFSET}/core_4_0/servmon/code/apisvm.c
         ${SRC_FILE_OFFSET}/core_4_0/mw_cfg/code/client_cfg.c
+        ${SRC_FILE_OFFSET}/core_4_0/cdb/code/proggrid_common.c
+        ${SRC_FILE_OFFSET}/core_4_0/cdb/code/proggrid.c
         ${SRC_FILE_OFFSET}/core_4_0/dvbsi/code/eitsc_nq.c
         ${SRC_FILE_OFFSET}/core_4_0/dbman/code/eitsc_tb.c)
 
@@ -144,6 +156,7 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/core_4_0/voicecontroller/vc_vsk.cpp
         ${MOCK_FILE_OFFSET}/core_4_0/servmon/apisvm.cpp
         ${MOCK_FILE_OFFSET}/core_4_0/mw_cfg/client_cfg.cpp
+        ${MOCK_FILE_OFFSET}/core_4_0/cdb/progGridMock.cpp
         ${MOCK_FILE_OFFSET}/core_4_0/dvbsi/eitsc_nq.cpp
         ${MOCK_FILE_OFFSET}/core_4_0/dbman/eitsc_tb.cpp
         ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecMock.cpp)
@@ -167,3 +180,4 @@ cmake_minimum_required(VERSION 3.8)
         gmock)
 
 enable_testing()
+

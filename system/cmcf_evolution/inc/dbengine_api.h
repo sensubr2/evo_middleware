@@ -212,6 +212,19 @@ SYSTEM_STATUS DBENGINE_API_BindInt(
                             int32_t value);
 
 /*!
+ * @brief Bind 64-bit integer to i-th parameter of a prepared statement.
+ *
+ * @param[in] stmt  Prepared statement
+ * @param[in] paramIndex Position of parameter place holder in prepared statement
+ * @param[in] ivalue Integer (64bit) value to bind
+ * @retval #DBENGINE_API_STATUS_OK
+ */
+SYSTEM_STATUS DBENGINE_API_BindInt64(
+                            DBENGINE_API_Stmt *pPrepStmt,
+                            int32_t element,
+                            int64_t value);
+
+/*!
  * @brief Bind string to i-th parameter of a prepared statement.
  *
  * @param[in] stmt  Prepared statement

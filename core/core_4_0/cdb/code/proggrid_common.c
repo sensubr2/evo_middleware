@@ -104,6 +104,28 @@ DBENGINE_API_Stmt *f_pg_delete_stcrossover_stmt[CDB_EI_MAX_NUMBER_OF_DAYS][NUM_O
  *  Returns       : STATUS
  *
  ******************************************************************************/
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+/*****************************************************************************
+        |                      |          |
+        |1 1 1 1 1 1 1 1 1 1 1 | 1 1 1 1  | 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+        |                      |          |
+            11 bits               4 bits        17 bits
+            service Ref Index     event day     end time.
+
+ To Shift    (32-11)=21bits    (32-15)=17  (32-32)=0
+
+ ARRANGEMENT: BASED ON SERVICE
+ ******************************************************************************/
+void CDB_PG_GenerateRowId(UBYTE storage_bit, USHORT service_ref_index, ULONG etime,
+                        USHORT day_offset, int64_t *key)
+{
+    /*No check for the storage bit at this place; taken care at the caller side */
+    *key = (int64_t)(((int64_t)service_ref_index << CDB_PG_SERVICE_INDEX_SHIFT) & (int64_t)CDB_PG_SERV_INDEX_MASK)
+                | (int64_t)((storage_bit << CDB_PG_STORAGE_BIT_SHIFT) & CDB_PG_STORAGE_BIT_MASK)
+                | (int64_t)((day_offset << CDB_PG_DAY_OFFSET_SHIFT) & CDB_PG_DAY_OFFSET_MASK)
+                | (int64_t)((etime << CDB_PG_END_TIME_SHIFT) & CDB_PG_TIME_MASK);
+}
+#else
 /*****************************************************************************
         |                     |          |
      1  | 1 1 1 1 1 1 1 1 1 1 | 1 1 1 1  | 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
@@ -115,7 +137,7 @@ DBENGINE_API_Stmt *f_pg_delete_stcrossover_stmt[CDB_EI_MAX_NUMBER_OF_DAYS][NUM_O
 
  ARRANGEMENT: BASED ON SERVICE
  ******************************************************************************/
- void CDB_PG_GenerateRowId(UBYTE storage_bit, USHORT service_ref_index, ULONG etime,
+void CDB_PG_GenerateRowId(UBYTE storage_bit, USHORT service_ref_index, ULONG etime,
                         USHORT day_offset, int *key)
 {
     /*No check for the storage bit at this place; taken care at the caller side */
@@ -124,7 +146,7 @@ DBENGINE_API_Stmt *f_pg_delete_stcrossover_stmt[CDB_EI_MAX_NUMBER_OF_DAYS][NUM_O
                 | ((day_offset << CDB_PG_DAY_OFFSET_SHIFT) & CDB_PG_DAY_OFFSET_MASK)
                 | ((etime << CDB_PG_END_TIME_SHIFT)& CDB_PG_TIME_MASK)) ;
 }
-
+#endif
 /*******************************************************************************
  *
  *  Function Name : CDB_PG_GetDBDay
@@ -256,13 +278,21 @@ STATUS CDB_PG_DiscardSubtableEvents( DBENGINE_API_Stmt* pg_delete_stmt[CDB_EI_MA
                     CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_DiscardSubtableEvents", "DBENGINE_API_Reset [%u] Failed with 0x%x", day_index, status));
                 }
 
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+                status = DBENGINE_API_BindInt64(pg_delete_stmt[day_index][tbl_indx], FIRST_ELEMENT, ((int64_t)serv_index << CDB_PG_SERVICE_INDEX_SHIFT)&(int64_t)CDB_PG_SERV_INDEX_MASK);
+#else
                 status = DBENGINE_API_BindInt(pg_delete_stmt[day_index][tbl_indx], FIRST_ELEMENT, ((int)serv_index << CDB_PG_SERVICE_INDEX_SHIFT)&CDB_PG_SERV_INDEX_MASK);
+#endif
                 if (DBENGINE_API_STATUS_OK != status)
                 {
                     CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_DiscardSubtableEvents", "DBENGINE_API_BindInt [%u] Failed with 0x%x", day_index, status));
                 }
 
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+                status = DBENGINE_API_BindInt64(pg_delete_stmt[day_index][tbl_indx], SECOND_ELEMENT, ((int64_t)(serv_index+1) << CDB_PG_SERVICE_INDEX_SHIFT)&(int64_t)CDB_PG_SERV_INDEX_MASK);
+#else
                 status = DBENGINE_API_BindInt(pg_delete_stmt[day_index][tbl_indx], SECOND_ELEMENT, ((int)(serv_index+1) << CDB_PG_SERVICE_INDEX_SHIFT)&CDB_PG_SERV_INDEX_MASK);
+#endif
                 if (DBENGINE_API_STATUS_OK != status)
                 {
                     CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_DiscardSubtableEvents", "DBENGINE_API_BindInt [%u] Failed with 0x%x", day_index, status));

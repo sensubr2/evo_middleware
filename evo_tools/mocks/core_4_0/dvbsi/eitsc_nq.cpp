@@ -389,6 +389,14 @@ STATUS CDB_CCI_SchGetEventRecordReplayAccessInfo(
                 access_info, num_bytes);
 }
 
+STATUS CDB_CCI_SchGetSeriesCridInfo(
+        DVB_EVENT_REF *event_ref,
+        CRID_INFO *crid_info)
+{
+    return GetInstance<Core_4_0_Dvbsi_EitscNqMock>()
+        .CDB_CCI_SchGetSeriesCridInfo(event_ref, crid_info);
+}
+
 STATUS CDB_CCI_GetGridWindowInBandEvents(
         UBYTE grid_flags,
         GRID_WINDOW_REQ *grid_req,
@@ -517,4 +525,3 @@ STATUS GetInterNextEventInfo(void *inter_data_header,
 }
 
 }  /* extern "C" */
-

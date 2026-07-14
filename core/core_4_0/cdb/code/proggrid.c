@@ -99,9 +99,15 @@
 #define PT_CONDITION_SAME_DAY(query,srv_idx,PTS,PTS_STG,PTS_ETG,PTE,limit) \
     snprintf(query, CDB_QUERY_MAX_LENGTH,\
             "SELECT "EXTENDED_SERIES_SEARCH_RESULT_COLUMN" FROM "TABLE1_NAME\
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+            " WHERE (ROWID>=%lld) AND (ROWID<%lld) AND (ROWID&%d>%d AND (ROWID&%d-e_duration)>%d AND ROWID&%d<%d AND (ROWID&%d-e_duration)<%d) LIMIT %d;",\
+            (long long)(((int64_t)(srv_idx)<<CDB_PG_SERVICE_INDEX_SHIFT) & (int64_t)CDB_PG_SERV_INDEX_MASK),\
+            (long long)(((int64_t)((srv_idx)+1)<<CDB_PG_SERVICE_INDEX_SHIFT) & (int64_t)CDB_PG_SERV_INDEX_MASK),\
+#else
             " WHERE (ROWID>=%d) AND (ROWID<%d) AND (ROWID&%d>%d AND (ROWID&%d-e_duration)>%d AND ROWID&%d<%d AND (ROWID&%d-e_duration)<%d) LIMIT %d;",\
             (srv_idx<<CDB_PG_SERVICE_INDEX_SHIFT) & CDB_PG_SERV_INDEX_MASK,\
             ((srv_idx+1)<<CDB_PG_SERVICE_INDEX_SHIFT) & CDB_PG_SERV_INDEX_MASK,\
+#endif
             CDB_PG_TIME_MASK,\
             (PTS << CDB_PG_END_TIME_SHIFT) & CDB_PG_TIME_MASK,\
             CDB_PG_TIME_MASK,\
@@ -115,10 +121,17 @@
 #define PT_CONDITION_NEXT_DAY(query,srv_idx,PTS,PTS_STG,HR24_ETG,HR24,PTE_ETG,PTE,limit) \
     snprintf(query, CDB_QUERY_MAX_LENGTH,\
             "SELECT "EXTENDED_SERIES_SEARCH_RESULT_COLUMN" FROM "TABLE1_NAME\
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+            " WHERE (ROWID>=%lld) AND (ROWID<%lld) AND ((ROWID&%d > %d AND (ROWID&%d-e_duration)>%d AND ROWID&%d<%d AND (ROWID&%d-e_duration)<%d) OR "\
+                                "(ROWID&%d<%d AND (ROWID&%d-e_duration)<%d)) LIMIT %d;",\
+            (long long)(((int64_t)(srv_idx)<<CDB_PG_SERVICE_INDEX_SHIFT) & (int64_t)CDB_PG_SERV_INDEX_MASK),\
+            (long long)(((int64_t)((srv_idx)+1)<<CDB_PG_SERVICE_INDEX_SHIFT) & (int64_t)CDB_PG_SERV_INDEX_MASK),\
+#else
             " WHERE (ROWID>=%d) AND (ROWID<%d) AND ((ROWID&%d > %d AND (ROWID&%d-e_duration)>%d AND ROWID&%d<%d AND (ROWID&%d-e_duration)<%d) OR "\
                                 "(ROWID&%d<%d AND (ROWID&%d-e_duration)<%d)) LIMIT %d;",\
             (srv_idx<<CDB_PG_SERVICE_INDEX_SHIFT) & CDB_PG_SERV_INDEX_MASK,\
             ((srv_idx+1)<<CDB_PG_SERVICE_INDEX_SHIFT) & CDB_PG_SERV_INDEX_MASK,\
+#endif
             CDB_PG_TIME_MASK,\
             (PTS << CDB_PG_END_TIME_SHIFT) & CDB_PG_TIME_MASK,\
             CDB_PG_TIME_MASK,\
@@ -156,8 +169,13 @@ typedef struct cdb_series_info
 static STATUS CDB_PG_StartupDb(CDB_CONFIG *cdb_conf);
 static STATUS CDB_PG_ShutDownDb(void);
 static void CDB_PG_FinalizeTableStmts(USHORT db_index, USHORT tbl_indx);
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+static ULONG  CDB_PG_GetEndTimeFromRowID(int64_t row_id);
+static USHORT CDB_PG_GetServiceIndexFromRowID(int64_t row_id);
+#else
 static ULONG  CDB_PG_GetEndTimeFromRowID(int row_id);
 static USHORT CDB_PG_GetServiceIndexFromRowID(int row_id);
+#endif
 static STATUS CDB_PG_StoreEvent(USHORT subtable_start_date, UBYTE storage_bit, UBYTE event_day, CDB_EVENT_TABLE_DATA *data);
 static STATUS CDB_PG_GetDBSize(USHORT db_no, unsigned int *db_size);
 static STATUS CDB_PG_InitSearchResultBuffer(USHORT max_search_results, void** res_buf);
@@ -347,12 +365,22 @@ static const char *PROGRAM_GRID_TABLE1_STMTS[] =
     "DELETE FROM "              TABLE1_NAME     " WHERE (ROWID>:A) AND (ROWID<:B) AND (ROWID&%d=:C);",
 
     /* Vaccum statement */
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+    "INSERT INTO "              TABLE1_NAME         TABLE1_COLS     " SELECT ROWID,* "
+                                "FROM MAIN_DB."     TABLE1_NAME     " WHERE ROWID>=%lld AND ROWID<%lld;",
+#else
     "INSERT INTO "              TABLE1_NAME         TABLE1_COLS     " SELECT ROWID,* "
                                 "FROM MAIN_DB."     TABLE1_NAME     " WHERE ROWID>=%d AND ROWID<%d;",
+#endif
 
     /* Drop synopsis statement */
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+    "INSERT INTO "              TABLE1_NAME                 "("TABLE1_SYNOPDROPPED_COLS")"  " SELECT "
+                                TABLE1_SYNOPDROPPED_COLS    " FROM MAIN_DB."    TABLE1_NAME     " WHERE ROWID>=%lld AND ROWID<%lld;",
+#else
     "INSERT INTO "              TABLE1_NAME                 "("TABLE1_SYNOPDROPPED_COLS")"  " SELECT "
                                 TABLE1_SYNOPDROPPED_COLS    " FROM MAIN_DB."    TABLE1_NAME     " WHERE ROWID>=%d AND ROWID<%d;",
+#endif
 
     /*Select event from date and time*/
     "SELECT ROWID,* FROM "          TABLE1_NAME                         " WHERE (ROWID>:A) AND (ROWID<:B) AND "
@@ -368,7 +396,11 @@ static const char *PROGRAM_GRID_TABLE1_STMTS[] =
 
     /* store in flash */
     "INSERT INTO "              TABLE1_NAME         TABLE1_COLS     " SELECT ROWID&%d,* "
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+    "FROM MAIN_DB."             TABLE1_NAME         " WHERE (ROWID>%lld) AND (ROWID<%lld) "
+#else
     "FROM MAIN_DB."             TABLE1_NAME         " WHERE (ROWID>%d) AND (ROWID<%d) "
+#endif
     "AND ((ROWID&%d=%d) OR ((ROWID&%d=%d) AND (ROWID&%d BETWEEN %d AND %d)));"
 
     /*Select event matches crid_id*/
@@ -925,8 +957,13 @@ static STATUS CDB_PG_GetSearchResults (void *result_buffer, USHORT cur_row, USHO
 
             if (status == DBENGINE_API_STATUS_OK)
             {
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+                status = DBENGINE_API_BindInt64(selectRowid, FIRST_ELEMENT, cur_result[row_index].row_id
+                                        | (((int)storage_bit<<CDB_PG_STORAGE_BIT_SHIFT)&CDB_PG_STORAGE_BIT_MASK));
+#else
                 status = DBENGINE_API_BindInt(selectRowid, FIRST_ELEMENT, cur_result[row_index].row_id
                                         | (((int)storage_bit<<CDB_PG_STORAGE_BIT_SHIFT)&CDB_PG_STORAGE_BIT_MASK));
+#endif
                 if (DBENGINE_API_STATUS_OK != status)
                 {
                     CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_GetSearchResults", "DBENGINE_API_BindInt [%u] Failed with 0x%x", db_index, status));
@@ -992,7 +1029,11 @@ static int CDB_PG_FinalSearchResultCB(void *pArg, int argc, char **argv, char **
 
     /*maintain the rowid, database index (from where the search result was found)
     and the event ID in the search result buffer. All these will be used while search result retrieval*/
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+    pl->row_id_list[curindx].row_id =  (atoll(argv[CDB_S_ROWID]) & ~CDB_PG_DAYOFFSET_STOREBIT_MASK) | (dbid << CDB_PG_DAY_OFFSET_SHIFT);
+#else
     pl->row_id_list[curindx].row_id =  (atoi(argv[CDB_S_ROWID]) & ~CDB_PG_DAYOFFSET_STOREBIT_MASK) | (dbid << CDB_PG_DAY_OFFSET_SHIFT);
+#endif
     pl->row_id_list[curindx].db_index = dbindex;
     pl->row_id_list[curindx].event_id = (USHORT)atoi(argv[CDB_S_EVENT_ID]);
 
@@ -1104,7 +1145,11 @@ static int CDB_PG_SearchResultCB(void *pArg, int argc, char **argv, char **azCol
     UBYTE dbid;
     BOOLEAN include_event = FALSE;
     UBYTE   storage_bit;
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+    int64_t rowid;
+#else
     int rowid;
+#endif
     int chars_written = 0;
     char query_string[CDB_QUERY_MAX_LENGTH];
     USHORT indx = 0;
@@ -1120,10 +1165,15 @@ static int CDB_PG_SearchResultCB(void *pArg, int argc, char **argv, char **azCol
     pl = (CDB_PG_VALID_ROWID_PAYLOAD*)pArg;
 
 	/* Get the service index, dbid of the event and storage_bit*/
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+    servindex = ((atoll(argv[SEARCH_RESULT_FIELD_ROWID])) & CDB_PG_SERV_INDEX_MASK) >> CDB_PG_SERVICE_INDEX_SHIFT;
+    dbid = (atoll(argv[SEARCH_RESULT_FIELD_ROWID]) & CDB_PG_DAY_OFFSET_MASK) >> CDB_PG_DAY_OFFSET_SHIFT;
+    storage_bit = (atoll(argv[SEARCH_RESULT_FIELD_ROWID]) & CDB_PG_STORAGE_BIT_MASK) >> CDB_PG_STORAGE_BIT_SHIFT;
+#else
     servindex = ((atoi(argv[SEARCH_RESULT_FIELD_ROWID])) & CDB_PG_SERV_INDEX_MASK) >> CDB_PG_SERVICE_INDEX_SHIFT;
     dbid = (atoi(argv[SEARCH_RESULT_FIELD_ROWID]) & CDB_PG_DAY_OFFSET_MASK) >> CDB_PG_DAY_OFFSET_SHIFT;
     storage_bit = (atoi(argv[SEARCH_RESULT_FIELD_ROWID]) & CDB_PG_STORAGE_BIT_MASK) >> CDB_PG_STORAGE_BIT_SHIFT;
-
+#endif
 
     subtable_indx = pl->db_indx / 4;
     serv_cur_store_bit = pl->storage_bits[servindex][subtable_indx];
@@ -1185,12 +1235,20 @@ static int CDB_PG_SearchResultCB(void *pArg, int argc, char **argv, char **azCol
             /*ROWID is reformed based on start date of event; Otherwise the rowids from different databases
             may be same and data shall be replaced. Since 4 bits are available when rowid is masked with CDB_PG_SEARCH_DBID_MASK
             modulo 16 is done on start date.*/
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+            rowid = (atoll(argv[SEARCH_RESULT_FIELD_ROWID]) & ~CDB_PG_SEARCH_DBID_MASK)
+                    | ((((USHORT)atoi(argv[SEARCH_RESULT_FIELD_EVENT_START_DAY])%16) << CDB_PG_SEARCH_DBID_SHIFT) & CDB_PG_SEARCH_DBID_MASK);
+#else
             rowid = (atoi(argv[SEARCH_RESULT_FIELD_ROWID]) & ~CDB_PG_SEARCH_DBID_MASK)
                     | ((((USHORT)atoi(argv[SEARCH_RESULT_FIELD_EVENT_START_DAY])%16) << CDB_PG_SEARCH_DBID_SHIFT) & CDB_PG_SEARCH_DBID_MASK);
-
+#endif
 
             /* table fields starts from value 1 */
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+            status = DBENGINE_API_BindInt64(f_pg_search_insert_stmt, FIRST_ELEMENT, rowid);
+#else
             status = DBENGINE_API_BindInt(f_pg_search_insert_stmt, FIRST_ELEMENT, rowid);
+#endif
             if (DBENGINE_API_STATUS_OK != status)
             {
                 CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_SearchResultCB", "DBENGINE_API_BindInt Failed with 0x%x", status));
@@ -2562,7 +2620,11 @@ static STATUS CDB_PG_StoreEvent(USHORT subtable_start_date, UBYTE storage_bit,
 {
     SYSTEM_STATUS status = DBENGINE_API_STATUS_OK;
     ULONG   end_time;
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+    int64_t     btree_key = 0;
+#else
     int     btree_key = 0;
+#endif
     UBYTE   element_no;
     USHORT  db_index;
     USHORT db_id = 0;
@@ -2636,7 +2698,11 @@ static STATUS CDB_PG_StoreEvent(USHORT subtable_start_date, UBYTE storage_bit,
         }
 
         /* table fields starts from value 1 */
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+        status = DBENGINE_API_BindInt64(f_pg_insert_stmt[db_index][TABLE1], FIRST_ELEMENT, btree_key);
+#else
         status = DBENGINE_API_BindInt(f_pg_insert_stmt[db_index][TABLE1], FIRST_ELEMENT, (int)btree_key);
+#endif
         if (DBENGINE_API_STATUS_OK != status)
         {
             CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_StoreEvent", "DBENGINE_API_BindInt [%u] Failed with 0x%x", db_index, status));
@@ -2938,14 +3004,21 @@ static STATUS CDB_PG_DeleteData(USHORT serv_index, UBYTE storage_bit, UBYTE star
                     {
                         CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_DeleteData", "DBENGINE_API_Reset [%u] Failed with 0x%x", day_index, status));
                     }
-
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+                    status = DBENGINE_API_BindInt64(f_pg_delete_stcrossover_stmt[day_index][tbl_indx], FIRST_ELEMENT, ((int64_t)serv_index << CDB_PG_SERVICE_INDEX_SHIFT)&(int64_t)CDB_PG_SERV_INDEX_MASK);
+#else
                     status = DBENGINE_API_BindInt(f_pg_delete_stcrossover_stmt[day_index][tbl_indx], FIRST_ELEMENT, ((int)serv_index << CDB_PG_SERVICE_INDEX_SHIFT)&CDB_PG_SERV_INDEX_MASK);
+#endif
                     if (DBENGINE_API_STATUS_OK != status)
                     {
                         CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_DeleteData", "DBENGINE_API_BindInt [%u] Failed with 0x%x", day_index, status));
                     }
 
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+                    status = DBENGINE_API_BindInt64(f_pg_delete_stcrossover_stmt[day_index][tbl_indx], SECOND_ELEMENT, ((int64_t)(serv_index+1) << CDB_PG_SERVICE_INDEX_SHIFT)&(int64_t)CDB_PG_SERV_INDEX_MASK);
+#else
                     status = DBENGINE_API_BindInt(f_pg_delete_stcrossover_stmt[day_index][tbl_indx], SECOND_ELEMENT, ((int)(serv_index+1) << CDB_PG_SERVICE_INDEX_SHIFT)&CDB_PG_SERV_INDEX_MASK);
+#endif
                     if (DBENGINE_API_STATUS_OK != status)
                     {
                         CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_DeleteData", "DBENGINE_API_BindInt [%u] Failed with 0x%x", day_index, status));
@@ -3096,7 +3169,11 @@ static STATUS CDB_PG_ShutDownDb(void)
  *  Returns       : Event end time on that particular day
  *
  ******************************************************************************/
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+static ULONG CDB_PG_GetEndTimeFromRowID(int64_t row_id)
+#else
 static ULONG CDB_PG_GetEndTimeFromRowID(int row_id)
+#endif
 {
     return (ULONG)((row_id & CDB_PG_TIME_MASK) >> CDB_PG_END_TIME_SHIFT);
 }
@@ -3111,7 +3188,11 @@ static ULONG CDB_PG_GetEndTimeFromRowID(int row_id)
  *  Returns       : service index of service as stored in CDB service list
  *
  ******************************************************************************/
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+static USHORT CDB_PG_GetServiceIndexFromRowID(int64_t row_id)
+#else
 static USHORT CDB_PG_GetServiceIndexFromRowID(int row_id)
+#endif
 {
     return (USHORT)((row_id & CDB_PG_SERV_INDEX_MASK) >> CDB_PG_SERVICE_INDEX_SHIFT);
 }
@@ -3140,8 +3221,13 @@ static void CDB_PG_DoVacuum(USHORT num_of_serv)
     SYSTEM_STATUS status = DBENGINE_API_STATUS_OK;
     SYSTEM_STATUS vaccum_status = DBENGINE_API_STATUS_OK;
     USHORT  serv_list_index;
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+    int64_t row_begin;
+    int64_t row_end;
+#else
     int row_begin;
     int row_end;
+#endif
 
     CDB_Lock();
 
@@ -3212,9 +3298,13 @@ static void CDB_PG_DoVacuum(USHORT num_of_serv)
         for (serv_list_index = 0; serv_list_index < num_of_serv; serv_list_index++)
         {
             /* All rows for this service in this database irrespective of storage bit*/
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+            row_begin = ((int64_t)serv_list_index << CDB_PG_SERVICE_INDEX_SHIFT) & (int64_t)CDB_PG_SERV_INDEX_MASK;
+            row_end = ((int64_t)(serv_list_index+1) << CDB_PG_SERVICE_INDEX_SHIFT) & (int64_t)CDB_PG_SERV_INDEX_MASK;
+#else
             row_begin = (int)((serv_list_index << CDB_PG_SERVICE_INDEX_SHIFT) & CDB_PG_SERV_INDEX_MASK);
             row_end = (int)(((serv_list_index+1) << CDB_PG_SERVICE_INDEX_SHIFT) & CDB_PG_SERV_INDEX_MASK);
-
+#endif
             /* Perform Vaccum */
             for(tbl_indx = 0; tbl_indx < (int)NUM_OF_TABLES; tbl_indx++)
             {
@@ -3338,8 +3428,13 @@ static STATUS CDB_PG_DropSynopsis(USHORT num_of_serv, USHORT day_index)
     SYSTEM_STATUS status = DBENGINE_API_STATUS_OK;
     SYSTEM_STATUS drop_synopsis_status = DBENGINE_API_STATUS_OK;
     USHORT  serv_list_index;
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+    int64_t row_begin;
+    int64_t row_end;
+#else
     int row_begin;
     int row_end;
+#endif
     USHORT tbl_indx = 0;
 
     /* Close the day database before droping synopsis */
@@ -3410,9 +3505,13 @@ static STATUS CDB_PG_DropSynopsis(USHORT num_of_serv, USHORT day_index)
                 for (serv_list_index = 0; serv_list_index < num_of_serv; serv_list_index++)
                 {
                     /* All rows for this service in this database irrespective of storage bit*/
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+                    row_begin = ((int64_t)serv_list_index << CDB_PG_SERVICE_INDEX_SHIFT) & (int64_t)CDB_PG_SERV_INDEX_MASK;
+                    row_end = ((int64_t)(serv_list_index+1) << CDB_PG_SERVICE_INDEX_SHIFT) & (int64_t)CDB_PG_SERV_INDEX_MASK;
+#else
                     row_begin = (int)((serv_list_index << CDB_PG_SERVICE_INDEX_SHIFT) & CDB_PG_SERV_INDEX_MASK);
                     row_end = (int)(((serv_list_index+1) << CDB_PG_SERVICE_INDEX_SHIFT) & CDB_PG_SERV_INDEX_MASK);
-
+#endif
                     for(tbl_indx = 0; tbl_indx < (USHORT)NUM_OF_TABLES; tbl_indx++)
                     {
                         if(f_cdb_tables[tbl_indx].table_stmts[ES_DROP_SYNOPSIS] != NULL)
@@ -3688,13 +3787,21 @@ static STATUS CDB_PG_SelectEvent(CDB_PG_EVENT_SEARCH *event_search)
                      stco_storage_bit = primary_storage_bit;
                  }
              }
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+             status = DBENGINE_API_BindInt64(f_pg_select_from_date_stmt[day_index][tbl_indx], FIRST_ELEMENT, ((int64_t)(event_search->serv_index) << CDB_PG_SERVICE_INDEX_SHIFT)&(int64_t)CDB_PG_SERV_INDEX_MASK);
+#else
              status = DBENGINE_API_BindInt(f_pg_select_from_date_stmt[day_index][tbl_indx], FIRST_ELEMENT, ((int)(event_search->serv_index) << CDB_PG_SERVICE_INDEX_SHIFT)&CDB_PG_SERV_INDEX_MASK);
+#endif
              if (DBENGINE_API_STATUS_OK != status)
              {
                  CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_SelectEvent", "DBENGINE_API_BindInt [%u] Failed with 0x%x", day_index, status));
              }
- 
+
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+             status = DBENGINE_API_BindInt64(f_pg_select_from_date_stmt[day_index][tbl_indx], SECOND_ELEMENT, ((int64_t)(event_search->serv_index+1) << CDB_PG_SERVICE_INDEX_SHIFT)&(int64_t)CDB_PG_SERV_INDEX_MASK);
+#else
              status = DBENGINE_API_BindInt(f_pg_select_from_date_stmt[day_index][tbl_indx], SECOND_ELEMENT, ((int)(event_search->serv_index+1) << CDB_PG_SERVICE_INDEX_SHIFT)&CDB_PG_SERV_INDEX_MASK);
+#endif
              if (DBENGINE_API_STATUS_OK != status)
              {
                  CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_SelectEvent", "DBENGINE_API_BindInt [%u] Failed with 0x%x", day_index, status));
@@ -3815,13 +3922,21 @@ static STATUS CDB_PG_SelectEventByID(CDB_PG_EVENT_ID_SEARCH *event_search)
                      stco_storage_bit = primary_storage_bit;
                  }
              }
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+             status = DBENGINE_API_BindInt64(f_pg_select_event_id_stmt[day_index][tbl_indx], FIRST_ELEMENT, ((int64_t)(event_search->serv_index) << CDB_PG_SERVICE_INDEX_SHIFT)&(int64_t)CDB_PG_SERV_INDEX_MASK);
+#else
              status = DBENGINE_API_BindInt(f_pg_select_event_id_stmt[day_index][tbl_indx], FIRST_ELEMENT, ((int)(event_search->serv_index) << CDB_PG_SERVICE_INDEX_SHIFT)&CDB_PG_SERV_INDEX_MASK);
+#endif
              if (DBENGINE_API_STATUS_OK != status)
              {
                  CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_SelectEventByID", "DBENGINE_API_BindInt [%u] Failed with 0x%x", day_index, status));
              }
  
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+             status = DBENGINE_API_BindInt64(f_pg_select_event_id_stmt[day_index][tbl_indx], SECOND_ELEMENT, ((int64_t)(event_search->serv_index+1) << CDB_PG_SERVICE_INDEX_SHIFT)&(int64_t)CDB_PG_SERV_INDEX_MASK);
+#else
              status = DBENGINE_API_BindInt(f_pg_select_event_id_stmt[day_index][tbl_indx], SECOND_ELEMENT, ((int)(event_search->serv_index+1) << CDB_PG_SERVICE_INDEX_SHIFT)&CDB_PG_SERV_INDEX_MASK);
+#endif
              if (DBENGINE_API_STATUS_OK != status)
              {
                  CDB_ERR((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_PG_SelectEventByID", "DBENGINE_API_BindInt [%u] Failed with 0x%x", day_index, status));
@@ -4917,8 +5032,13 @@ static STATUS CDB_PG_CopyToTempDatabase(USHORT day_indx, USHORT num_of_serv, UBY
                 {
                     sprintf((char*)query_string, f_cdb_tables[tbl_indx].table_stmts[ES_STORE_IN_FLASH_STMT],
                             ~CDB_PG_STORAGE_BIT_MASK,
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+                            (long long)(((int64_t)serv_list_index << CDB_PG_SERVICE_INDEX_SHIFT)&(int64_t)CDB_PG_SERV_INDEX_MASK),
+                            (long long)(((int64_t)(serv_list_index+1) << CDB_PG_SERVICE_INDEX_SHIFT)&(int64_t)CDB_PG_SERV_INDEX_MASK),
+#else
                             ((int)serv_list_index << CDB_PG_SERVICE_INDEX_SHIFT)&CDB_PG_SERV_INDEX_MASK,
                             ((int)(serv_list_index+1) << CDB_PG_SERVICE_INDEX_SHIFT)&CDB_PG_SERV_INDEX_MASK,
+#endif
                             CDB_PG_DAYOFFSET_STOREBIT_MASK,
                             (((int)stco_storage_bit << CDB_PG_STORAGE_BIT_SHIFT) & CDB_PG_STORAGE_BIT_MASK),
                             CDB_PG_STORAGE_BIT_MASK,
@@ -5228,11 +5348,23 @@ STATUS CDB_PG_FilterThirdPartyToTempDatabase(SERVICE_REF* service_list,UBYTE day
             CDB_MSG((CORE_SEVERITY_NONE, INS_FILE_LINE,"CDB_PG_FilterThirdPartyToTempDatabase index %d service_list [%d %d %d] main_index %d\n",service_index,service_list[service_index].service_id,service_list[service_index].transport_stream_id,service_list[service_index].original_network_id,main_index));
                                     
             /*A - Shift the filtered service index 21 places - need all the data for this service*/
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+            DBENGINE_API_BindInt64(pStmt,FIRST_ELEMENT,(int64_t)service_index<<CDB_PG_SERVICE_INDEX_SHIFT);
+#else
             DBENGINE_API_BindInt(pStmt,FIRST_ELEMENT,service_index<<CDB_PG_SERVICE_INDEX_SHIFT);     
+#endif
             /*B - set the service index to be filtered */
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+            DBENGINE_API_BindInt64(pStmt,SECOND_ELEMENT,((int64_t)main_index<<CDB_PG_SERVICE_INDEX_SHIFT) & (int64_t)CDB_PG_SERV_INDEX_MASK);
+#else
             DBENGINE_API_BindInt(pStmt,SECOND_ELEMENT,(main_index<<CDB_PG_SERVICE_INDEX_SHIFT) & CDB_PG_SERV_INDEX_MASK);     
+#endif
             /*C - set the service index to be filtered */        
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+            DBENGINE_API_BindInt64(pStmt,THIRD_ELEMENT,((int64_t)(main_index+1)<<CDB_PG_SERVICE_INDEX_SHIFT) & (int64_t)CDB_PG_SERV_INDEX_MASK);
+#else
             DBENGINE_API_BindInt(pStmt,THIRD_ELEMENT,((main_index+1)<<CDB_PG_SERVICE_INDEX_SHIFT) & CDB_PG_SERV_INDEX_MASK);        
+#endif
             /*D - Shift the crossover storage mask*/
             DBENGINE_API_BindInt(pStmt,FOURTH_ELEMENT,(((int)stco_storage_bit<<CDB_PG_STORAGE_BIT_SHIFT)) & CDB_PG_STORAGE_BIT_MASK);         
             /*E - Shift and set the storage mask*/
@@ -5831,9 +5963,15 @@ static int CDB_PG_PeriodicSeriesSearchCB(void *pArg, int argc, char **argv, char
     argc = argc;
     azColName = azColName;
 
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+    servindex = ((atoll(argv[CDB_SR_ROWID])) & CDB_PG_SERV_INDEX_MASK) >> CDB_PG_SERVICE_INDEX_SHIFT;
+    dbid = (atoll(argv[CDB_SR_ROWID]) & CDB_PG_DAY_OFFSET_MASK) >> CDB_PG_DAY_OFFSET_SHIFT;
+    storage_bit = (atoll(argv[CDB_SR_ROWID]) & CDB_PG_STORAGE_BIT_MASK) >> CDB_PG_STORAGE_BIT_SHIFT;
+#else
     servindex = ((atoi(argv[CDB_SR_ROWID])) & CDB_PG_SERV_INDEX_MASK) >> CDB_PG_SERVICE_INDEX_SHIFT;
     dbid = (atoi(argv[CDB_SR_ROWID]) & CDB_PG_DAY_OFFSET_MASK) >> CDB_PG_DAY_OFFSET_SHIFT;
     storage_bit = (atoi(argv[CDB_SR_ROWID]) & CDB_PG_STORAGE_BIT_MASK) >> CDB_PG_STORAGE_BIT_SHIFT;
+#endif
 
     if((dbid == STCO_EVENT_DBID) && (subtable_indx > 0))
     {
@@ -5849,7 +5987,11 @@ static int CDB_PG_PeriodicSeriesSearchCB(void *pArg, int argc, char **argv, char
     If it is primary data, include this in search result otherwise discard*/
     if(storage_bit == serv_cur_store_bit)
     {
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+        nds_time.mutc = CDB_PG_GetEndTimeFromRowID(atoll(argv[CDB_CR_ROWID])); /* end time */
+#else
         nds_time.mutc = CDB_PG_GetEndTimeFromRowID(atoi(argv[CDB_CR_ROWID])); /* end time */
+#endif
         nds_time.mjd = (USHORT)atoi(argv[CDB_CR_EVENT_START_DAY]);
         cr_ev_data.duration = (XULONG)atoi(argv[CDB_CR_EVENT_DURATION]);
         
@@ -5865,7 +6007,11 @@ static int CDB_PG_PeriodicSeriesSearchCB(void *pArg, int argc, char **argv, char
         cr_ev_data.start_time.time = ConvertNdsTimeToTimeStamp(&nds_time);
         cr_ev_data.start_time.milli = 0;
         cr_ev_data.event_id = (USHORT)atoi(argv[CDB_CR_EVENT_ID]);
+#ifdef CDB_EXTENDED_SERVICES_SUPPORT
+        sref_index = CDB_PG_GetServiceIndexFromRowID(atoll(argv[CDB_CR_ROWID]));
+#else
         sref_index = CDB_PG_GetServiceIndexFromRowID(atoi(argv[CDB_CR_ROWID]));
+#endif
         /* Query CDB controller for filling in the service reference for this index*/
         CDB_CCI_GetServiceRefForServIndex(sref_index, &serv_ref);
         cr_ev_data.service_id = serv_ref.service_id;
