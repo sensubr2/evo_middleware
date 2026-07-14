@@ -43,6 +43,19 @@ This agent focuses on the **scaffolding layer** not covered by `l2-writer-agent`
 > - `evo_tools/L2Tests/tests/storage_util/storage_utilTest.h` — canonical MultiMock + EvoBaseFixture pattern (MultiMock inherits external-dependency mocks, real component files compiled)
 > - `evo_tools/L2Tests/tests/HDI_CDI_SHIM_2_0/shim_initTest.h/.cpp` — all component source files compiled; `Core_4_0CommonMock` + `ucos_wrapCommonMock` as external deps; hardcopy headers in test directory
 
+**5. Never change the PR title unless specifically asked for** — The PR title should not be modified between multiple commits.
+
+**6. Always use current year for copyright and other sections where year is mentioned.**
+
+**7. Rules for L2 mocks generation**
+1. When generating L2 mocks, do not create stub implementations as a substitute for mocks; follow the mock structure in `evo_tools/L2Mocks/AppEngine` (stubs are only for non-mockable/linker dependencies like CDI proxy, as described below).
+2. Generate and reference component common mocks only under `evo_tools/L2Mocks/<Component>/`.
+3. For any new L2 tests or framework added, add common mocks to the respective component folder inside `evo_tools/L2Mocks/`.
+4. Check whether component common mocks already exist under `evo_tools/L2Mocks/<Component>/` before creating new ones.
+5. Generate other dependency component mocks under their respective component folder inside `evo_tools/L2Mocks/`.
+    
+**8. Never modify L1 logic or source code for L2 tasks without explicit human request.** 
+
 ---
 
 ## Mandatory Workflow Steps
@@ -97,8 +110,8 @@ Run the test executable produced by the build (matching `.github/workflows/L2.ym
 ## Repository Context
 
 - **L2 tests**: `evo_tools/L2Tests/tests/<Component>/`
-- **Mock classes**: `evo_tools/mocks/<Component>/`
-- **Mock base**: `evo_tools/mocks/EvoMockBase.h`
+- **Mock classes**: `evo_tools/L2Mocks/<Component>/`
+- **Mock base**: `evo_tools/L2Mocks/EvoMockBase.h`
 - **Component source**: `evo_middleware/<subsystem>/<Component>/`
 - **Documentation**: `evo_tools/L2Tests/docs/`
 - **Build workflow**: `.github/workflows/L2.yml`
@@ -109,7 +122,7 @@ Run the test executable produced by the build (matching `.github/workflows/L2.ym
 
 ```
 evo_tools/
-├── mocks/
+├── L2Mocks/
 │   ├── EvoMockBase.h                   # EvoMockBase, EvoModuleMock, EvoBaseFixture<T>, GetInstance<T>
 │   └── <ExternalDep>/
 │       ├── <ExternalDep>CommonMock.h   # Mock class for external dependency
@@ -147,7 +160,7 @@ Before creating any file:
    |----------|--------|
    | OS/kernel function (from `ucos_wrap`) | Include `ucos_wrapCommonMock` in MultiMock |
    | Core API function (from `core_4_0`) | Include `Core_4_0CommonMock` in MultiMock |
-   | Another component's public API | Check `evo_tools/mocks/` and include that mock in MultiMock |
+   | Another component's public API | Check `evo_tools/L2Mocks/` and include that mock in MultiMock |
    | CDI proxy (`CDIP_Init`, `CDI_Init`, `CDI_Shut`) | Inline `extern "C"` stub in test .cpp |
    | Raw CDI device ioctls / `open`/`close` | These execute as real code; CDI open returns -1 safely |
 
@@ -159,7 +172,7 @@ Before creating any file:
 
 #### 2a. Check for an existing mock
 ```bash
-ls evo_tools/mocks/<Component>/
+ls evo_tools/L2Mocks/<Component>/
 ```
 
 #### 2b. If a mock already exists — add missing methods
@@ -183,10 +196,10 @@ ReturnType FunctionName(ArgType1 arg1, ArgType2 arg2)
 
 #### 2c. If no mock exists — create from scratch
 
-**`evo_tools/mocks/<Component>/<Component>CommonMock.h`:**
+**`evo_tools/L2Mocks/<Component>/<Component>CommonMock.h`:**
 ```cpp
 /*
- * Copyright (c) Synamedia Limited 2025
+ * Copyright (c) Synamedia Limited 2026
  * P R O P R I E T A R Y & C O N F I D E N T I A L
  */
 #ifndef <COMPONENT>_MOCK_HEADER
@@ -223,10 +236,10 @@ public:
 #endif /* <COMPONENT>_MOCK_HEADER */
 ```
 
-**`evo_tools/mocks/<Component>/<Component>CommonMock.cpp`:**
+**`evo_tools/L2Mocks/<Component>/<Component>CommonMock.cpp`:**
 ```cpp
 /*
- * Copyright (c) Synamedia Limited 2025
+ * Copyright (c) Synamedia Limited 2026
  * P R O P R I E T A R Y & C O N F I D E N T I A L
  */
 #include "<Component>CommonMock.h"
@@ -492,7 +505,7 @@ set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fprofile-arcs -ftest-cove
 set(TEST_FILE_OFFSET ./)
 set(SRC_FILE_OFFSET  ../../../../../evo_middleware/HAL)
 set(INC_FILE_OFFSET  ../../../../..)
-set(MOCK_FILE_OFFSET ../../../mocks)
+set(MOCK_FILE_OFFSET ../../../L2Mocks)
 set(EMPTY_HEADERS_INC_OFFSET ../../headers)
 set(BASEDIR ${CMAKE_CURRENT_SOURCE_DIR}/../../headers)
 
