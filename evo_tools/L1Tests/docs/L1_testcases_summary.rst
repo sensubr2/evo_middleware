@@ -34,7 +34,7 @@ The following table provides a quick overview of all components and their test c
    * - EpgEngine
      - 57
    * - HDI_CDI_SHIM_2_0
-      - 65
+      - 69
    * - logging_client
      - 12
    * - MH_NOTIFICATION_SERVICES
@@ -291,7 +291,7 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
      - 6
      - This test suite covers satellite front-end initialization, tuner state management, LNB device handling, and error conditions for the HDI CDI SHIM satellite front-end module.
    * - shim_hdmiTest.cpp
-     - 32
+     - 36
      - This test suite validates the HDMI CEC standby and stream-path handling,
        covering SHIM_hdmiCECOneTouchPlay (ON/OFF paths, STANDBY write
        success/failure including the PR #1644 fix), SHIM_hdmiCEC_standby
@@ -306,15 +306,20 @@ This section summarizes the test cases implemented in the HDI_CDI_SHIM_2_0 compo
        PARAMETER_ERROR, valid struct returning OK, TIMEOUT and HOST_UNREACHABLE
        error paths via OneTouchPlay using the new HDMI_CEC_DIAG_OUTPUT_INFO
        struct-based API with HDMI_CEC_DIAG_WRITE_ERROR_STATUS enum values).
-       TV Active Source Tracking feature (tests 26-29): SHIM_hdmiCECOneTouchPlay
+       TV Active Source Tracking feature (tests 26-32): SHIM_hdmiCECOneTouchPlay
        clears suppression flag when sending ACTIVE_SOURCE;
-       SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState handles ROUTING_CHANGE (0x80)
-       and ACTIVE_SOURCE (0x82) opcodes from TV to update the tracking flag that
+       SHIM_hdmiCEC_UpdateTvActiveSourceStatus handles ROUTING_CHANGE (0x80)
+       and SET_STREAM_PATH (0x86) opcodes from TV to update the tracking flag that
        conditionally suppresses INACTIVE_SOURCE/STANDBY when STB is not the TV's
-       active input, with TV source validation ensuring only TV-originated
-       messages are processed.
+       active input. HDMI_CEC_OPCODE_ACTIVE_SOURCE (0x82) is no longer handled by
+       SHIM_hdmiCEC_UpdateTvActiveSourceStatus (flag is left unchanged).
+       HDMI_CEC_OPCODE_REQUEST_ACTIVE_SOURCE (0x85) received from TV is now handled
+       by calling SHIM_hdmiCEC_request_active_source() which broadcasts ACTIVE_SOURCE
+       to the TV, guarded by user_one_touch_play_enable (tests 33-35). Test 36
+       verifies that with user_one_touch_play_enable=FALSE, OneTouchPlay(TRUE) does
+       not clear the suppression flag f_hdmi_cec_tv_active_source_is_not_stb.
 
-**Total HDI_CDI_SHIM_2_0 Component Test Cases: 65**
+**Total HDI_CDI_SHIM_2_0 Component Test Cases: 69**
 
 .. _logging_client_component_l1_testcases_summary:
 

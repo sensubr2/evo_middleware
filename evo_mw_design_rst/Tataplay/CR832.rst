@@ -3,8 +3,8 @@ HDMI CEC Feature Integration for EVO Middleware (EVOLUTION-6-CEC)
 =====================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-06-06
-:Version: 1.16
+:Date: 2026-07-13
+:Version: 1.22
 :Status: In Progress
 :JIRA ID: EVOLUTION-6-CEC
 
@@ -31,11 +31,13 @@ Index
 16. `Story 14 — Handling CEC when TV is connected to other source than STB <#story-14--handling-cec-when-tv-is-connected-to-other-source-than-stb>`_ - Ignore INACTIVE_SOURCE/STANDBY when TV routes active source away from STB
 17. `Story 15 — Validation with Various TV Models (Samsung, Sony, LG) <#story-15--validation-with-various-tv-models-samsung-sony-lg>`_ - Multi-vendor TV interoperability testing
 18. `Story 16 — Driver Integration with Full Stack Build Validation for All 4 Targets and Support Stabilization <#story-16--driver-integration-with-full-stack-build-validation-for-all-4-targets-and-support-stabilization>`_ - Full-stack driver integration and stabilization across all targets
-19. `L1 Test Coverage Summary <#l1-test-coverage-summary>`_ - Consolidated L1 unit test coverage across all stories
-20. `L2 Test Coverage Summary <#l2-test-coverage-summary>`_ - Consolidated L2 component test coverage across all stories
-21. `L3 Integration Test Coverage Summary <#l3-integration-test-coverage-summary>`_ - Consolidated L3 integration test scenarios across all stories
-22. `L4 Validation Use Cases <#l4-validation-use-cases>`_ - Detailed L4 system-level validation test cases
-23. `Change History <#change-history>`_ - Version history of this design document
+19. `Story 17 — [CR900][CR832] Handle CEC Opcode 0x85 REQUEST_ACTIVE_SOURCE and Remove ACTIVE_SOURCE from TV Handling <#story-17>`_ - Respond to REQUEST_ACTIVE_SOURCE (0x85) with ACTIVE_SOURCE broadcast; remove ACTIVE_SOURCE (0x82) from TV routing suppression logic
+20. `L1 Test Coverage Summary <#l1-test-coverage-summary>`_ - Consolidated L1 unit test coverage across all stories
+21. `L2 Test Coverage Summary <#l2-test-coverage-summary>`_ - Consolidated L2 component test coverage across all stories
+22. `L3 Integration Test Coverage Summary <#l3-integration-test-coverage-summary>`_ - Consolidated L3 integration test scenarios across all stories
+23. `L4 Validation Use Cases <#l4-validation-use-cases>`_ - Detailed L4 system-level validation test cases
+24. `Acceptance Criteria <#acceptance-criteria>`_ - Consolidated, requirement-focused acceptance criteria
+25. `Change History <#change-history>`_ - Version history of this design document
 
 ----
 
@@ -46,7 +48,7 @@ Stories
 
 .. list-table::
    :header-rows: 1
-   :widths: 5 10 10 20 8 50
+   :widths: 4 10 10 20 8 40 24
 
    * - Sr No.
      - Jira-Ticket
@@ -54,24 +56,28 @@ Stories
      - Link to PR
      - Date of Merge
      - Story Section
+     - Testcase ID
    * - 1
      - EVOLUTION-6-CEC-S1
      - Copilot / TBD
      - TBD
      - TBD
      - `Story 1 — FOSH Build and Run Setup for one 5711C MTK STB (IVY) <#story-1--fosh-build-and-run-setup-for-one-5711c-mtk-stb-ivy>`_
+     - -
    * - 2
      - EVOLUTION-6-CEC-S2
      - Copilot / TBD
      - TBD
      - TBD
      - `Story 2 — FOSH Build and Run Setup for K1P MTK STB (Panna) <#story-2--fosh-build-and-run-setup-for-k1p-mtk-stb-panna>`_
+     - -
    * - 3
      - EVOLUTION-6-CEC-S3
      - Copilot / TBD
      - TBD
      - TBD
      - `Story 3 — FOSH Certification and Test Report Validation of HDMI CEC Test Cases <#story-3--fosh-certification-and-test-report-validation-of-hdmi-cec-test-cases>`_
+     - -
    * - 4
      - EVOLUTION-6-CEC-S4
      - Copilot / TBD
@@ -82,6 +88,7 @@ Stories
        `PR #1644 (CEC SHIM) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1644>`_
      - 2026-04-28
      - `Story 4 — Box Bring-Up and Build Validation with CEC Configuration and Enable on Main <#story-4--box-bring-up-and-build-validation-with-cec-configuration-and-enable-on-main>`_
+     - `L4 <#l4-validation-use-cases>`_: L4-S4-001..004
    * - 5
      - EVOLUTION-6-CEC-S5
      - Copilot / TBD
@@ -90,6 +97,7 @@ Stories
        `PR #1665 (L1 Tests) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1665>`_
      - 2026-04-21
      - `Story 5 — Default Client Configuration and API to Read from Client Config for Primary Target (IVY) <#story-5--default-client-configuration-and-api-to-read-from-client-config-for-primary-target-ivy>`_
+     - `L1 <#l1-test-coverage-summary>`_: AppEngineHdmicecTest + client_cfgTest; `L4 <#l4-validation-use-cases>`_: L4-S5-001..003
    * - 6
      - EVOLUTION-6-CEC-S6
      - Copilot / TBD
@@ -98,68 +106,90 @@ Stories
        `PR #1645 (L3 Tests) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1645>`_
      - 2026-04-27
      - `Story 6 — NVRAM Storage_util and Native Interfaces to Set and Get CEC Control Parameters <#story-6--nvram-storage_util-and-native-interfaces-to-set-and-get-cec-control-parameters>`_
+     - `L1 <#l1-test-coverage-summary>`_: Epgengine_nathdmicecTest; `L3 <#l3-integration-test-coverage-summary>`_: S25_T1,S25_T2; `L4 <#l4-validation-use-cases>`_: L4-S6-001..003
    * - 7
      - EVOLUTION-6-CEC-S7
      - Copilot / TBD
      - TBD
      - TBD
      - `Story 7 — Enabling and Validating the Configurations on Other 3 Targets <#story-7--enabling-and-validating-the-configurations-on-other-3-targets>`_
+     - -
    * - 8
      - EVOLUTION-52
      - Copilot / TBD
      - `PR #1691 (Story 8 + Story 9 implementation) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1691>`_
-     - TBD
+     - 2026-05-11
      - `Story 8 — UseCase#3 One Touch Play (Existing Changes) Enabling and Controlling from Engine <#story-8--usecase3-one-touch-play-existing-changes-enabling-and-controlling-from-engine>`_
+     - `L4 <#l4-validation-use-cases>`_: L4-S8-001..002
    * - 9
      - EVOLUTION-53
      - Copilot / TBD
      - `PR #1691 (Story 8 + Story 9 implementation) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1691>`_
-     - TBD
+     - 2026-05-11
      - `Story 9 — UseCase#4 Standby Handling (ON→OFF and OFF→ON) STB to TV <#story-9--usecase4-standby-handling-on-off-and-off-on-stb-to-tv>`_
+     - `L4 <#l4-validation-use-cases>`_: L4-S9-001..002
    * - 10
      - EVOLUTION-6-CEC-S10
      - Copilot / TBD
      - `PR #1711 (Story 10 Boot-up CEC handling updates) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1711>`_
-     - TBD
+     - 2026-05-27
      - `Story 10 — CEC Handling in Boot-Up to Disable CEC on Regular Boot and Periodic Reboot <#story-10--cec-handling-in-boot-up-to-disable-cec-on-regular-boot-and-periodic-reboot>`_
+     - `L1 <#l1-test-coverage-summary>`_: AppEngineHdmicecTest(1-19); `L4 <#l4-validation-use-cases>`_: L4-S10-001..005
    * - 11
      - EVOLUTION-6-CEC-S11
      - Copilot / TBD
      - `evo_build PR #323 <https://github.com/synamedia-evo-sw/evo_build/pull/323>`_
 
        `PR #1694 (CEC Write Error SHIM) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1694>`_
-     - TBD
+     - 2026-05-06
      - `Story 11 — CEC Write Error Storing in SHIM Based on Driver-Reported Errors <#story-11--cec-write-error-storing-in-shim-based-on-driver-reported-errors>`_
+     - `L1 <#l1-test-coverage-summary>`_: TC19..TC24
    * - 12
      - EVOLUTION-6-CEC-S12
      - Copilot / TBD
      - `PR #1703 (CEC EPG Diagnostics) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1703>`_
-     - TBD
+     - 2026-05-11
      - `Story 12 — CEC EPG Diagnostics Changes to Pass CEC Communication Failures to Application <#story-12--cec-epg-diagnostics-changes-to-pass-cec-communication-failures-to-application>`_
+     - `L1 <#l1-test-coverage-summary>`_: Epgengine_natdiagnosticsTest; `L2 <#l2-test-coverage-summary>`_: AppEngine_diagnosticsTest(3)
    * - 13
      - EVOLUTION-6-CEC-S13
      - Copilot / TBD
      - `PR #1712 (CEC Passive Standby Unified API) <https://github.com/synamedia-evo-sw/evo_middleware/pull/1712>`_
-     - TBD
+     - 2026-05-19
      - `Story 13 — CEC Commands Disable in Passive Standby Wake-Up Scenario Storage_Util Changes <#story-13>`_
+     - `L1 <#l1-test-coverage-summary>`_: AppEngineHdmicecTest(20-26); `L4 <#l4-validation-use-cases>`_: L4-S10-005
    * - 14
      - EVOLUTION-6-CEC-S14
      - Copilot / TBD
-     - TBD
-     - TBD
+     - `evo_build PR #332 <https://github.com/synamedia-evo-sw/evo_build/pull/332>`_
+
+       `PR #1719 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1719>`_
+     - 2026-06-16
      - `Story 14 — Handling CEC when TV is connected to other source than STB <#story-14--handling-cec-when-tv-is-connected-to-other-source-than-stb>`_
+     - `L1 <#l1-test-coverage-summary>`_: TC26..TC29; `L4 <#l4-validation-use-cases>`_: L4-S14-001..005
    * - 15
      - EVOLUTION-6-CEC-S15
      - Copilot / TBD
      - TBD
      - TBD
      - `Story 15 — Validation with Various TV Models (Samsung, Sony, LG) <#story-15--validation-with-various-tv-models-samsung-sony-lg>`_
+     - -
    * - 16
      - EVOLUTION-6-CEC-S16
      - Copilot / TBD
      - TBD
      - TBD
      - `Story 16 — Driver Integration with Full Stack Build Validation for All 4 Targets and Support Stabilization <#story-16--driver-integration-with-full-stack-build-validation-for-all-4-targets-and-support-stabilization>`_
+     - -
+   * - 17
+     - EVOLUTION-390
+     - Copilot / TBD
+     - `evo_build PR #340 <https://github.com/synamedia-evo-sw/evo_build/pull/340>`_
+
+       `PR #1750 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1750>`_
+     - TBD
+     - `Story 17 — [CR900][CR832] Handle CEC Opcode 0x85 REQUEST_ACTIVE_SOURCE and Remove ACTIVE_SOURCE from TV Handling <#story-17>`_
+     - `L1 <#l1-test-coverage-summary>`_: TC29,TC31..TC36; `L4 <#l4-validation-use-cases>`_: L4-S17-001..003
 
 ----
 
@@ -177,7 +207,7 @@ Standby OFF→ON, and Passive Standby wake-up suppression), diagnostics
 integration, and full-stack build and stabilization across all four
 production targets.
 
-**Implementation covers sixteen stories across this EPIC:**
+**Implementation covers seventeen stories across this EPIC:**
 
 - **Story 1** — FOSH build and run setup for 5711C MTK STB (IVY)
 - **Story 2** — FOSH build and run setup for K1P MTK STB (Panna)
@@ -211,6 +241,8 @@ production targets.
 - **Story 15** — Validation with various TV models (Samsung, Sony, LG)
 - **Story 16** — Driver integration with full-stack build validation for all
   four targets and support stabilization
+- **Story 17** — [CR900][CR832] Handle CEC opcode 0x85 REQUEST_ACTIVE_SOURCE
+  and remove ACTIVE_SOURCE (0x82) from TV routing suppression handling
 
 **Key Design Decisions:**
 
@@ -241,6 +273,15 @@ production targets.
    * - Validation against Samsung, Sony, and LG TV models
      - CEC interoperability varies significantly between TV vendors; explicit
        multi-vendor regression ensures compliance with real-world deployments.
+   * - ACTIVE_SOURCE (0x82) removed from TV routing suppression handler
+     - ACTIVE_SOURCE is broadcast by any source device (including the STB
+       itself), not exclusively by the TV; treating it as a TV routing
+       indicator was semantically incorrect and could set the suppression flag
+       based on the STB's own messages. Only ROUTING_CHANGE and
+       SET_STREAM_PATH are authoritative TV routing messages.
+   * - REQUEST_ACTIVE_SOURCE (0x85) response via helper
+     - ``SHIM_hdmiCEC_request_active_source()`` broadcasts ACTIVE_SOURCE in response
+       to REQUEST_ACTIVE_SOURCE, guarded by ``user_one_touch_play_enable`` to match OTP policy.
 
 ----
 
@@ -2947,6 +2988,279 @@ TBD
 
 ----
 
+.. _story-17:
+
+Story 17 — [CR900][CR832] Handle CEC Opcode 0x85 REQUEST_ACTIVE_SOURCE and Remove ACTIVE_SOURCE from TV Handling
+=================================================================================================================
+
+This story covers two closely related changes to CEC opcode handling in the
+HDMI SHIM: (1) adding a handler for REQUEST_ACTIVE_SOURCE (0x85) that
+responds with ACTIVE_SOURCE broadcast when One Touch Play is enabled, and
+(2) removing ACTIVE_SOURCE (0x82) from the TV routing suppression handler
+so the suppression flag is only set by authoritative TV routing messages.
+
+For acceptance criteria, see :ref:`acceptance-criteria`.
+
+Design
+------
+
+**Problem Statement:**
+
+*ACTIVE_SOURCE (0x82)* is a broadcast message sent by a source device
+(e.g., an STB, Blu-ray player, game console) to announce that it is the
+active source on the CEC bus.  It is **not** a command from the TV to the
+STB — it can originate from any device, including the STB itself.
+Handling it as a TV routing indicator was semantically incorrect and
+could cause ``f_hdmi_cec_tv_active_source_is_not_stb`` to be set based
+on messages that the STB itself generates (or another non-TV source
+generates), leading to incorrect suppression of STANDBY commands.
+
+*REQUEST_ACTIVE_SOURCE (0x85)* is a broadcast message any device sends
+to ask "which device is the active source?"  The correct response is for
+each device that is currently acting as the active source to reply with
+ACTIVE_SOURCE.  Without this handler, the STB silently ignored these
+requests, which could cause the TV not to display the STB's content
+correctly after a CEC bus reset or when a new device joins the bus.
+
+**Solution:**
+
+1. Add a ``REQUEST_ACTIVE_SOURCE (0x85)`` handler in
+   ``SHIM_HDMI_EventHandlerTask()`` that calls the already-existing
+   ``SHIM_hdmiCEC_request_active_source(pHdmi)`` helper (also invoked by
+   the SET_STREAM_PATH handler) to broadcast ACTIVE_SOURCE with the STB's
+   physical address — guarded by ``user_one_touch_play_enable``.
+
+2. Remove ACTIVE_SOURCE (0x82) from
+   ``SHIM_hdmiCEC_UpdateTvActiveSourceStatus()``.  The suppression-flag
+   logic now only reacts to:
+
+   - **ROUTING_CHANGE (0x80):** TV broadcast when it routes between HDMI
+     inputs; bytes [3:4] carry the new routing address.
+   - **SET_STREAM_PATH (0x86):** TV broadcast requesting a device to
+     become the active source; bytes [1:2] carry the physical address.
+
+**Component Architecture:**
+
+.. code-block:: text
+
+    +---------------------------------------------------------------+
+    |                SHIM_HDMI_EventHandlerTask                     |
+    |                    (CEC event loop)                           |
+    +--------+--------------+------------------+--------------------+
+             |              |                  |
+      opcode |       opcode |          opcode  |          opcode
+      0x85   |       0x80   |          0x82    |          0x86
+             |              |                  |
+             v              v                  v                   v
+    +---------+    +--------+-------+  +-------+--------+  +------+------+
+    | REQUEST |    | ROUTING_CHANGE |  | ACTIVE_SOURCE  |  | SET_STREAM  |
+    | ACTIVE  |    | UpdateTvActive |  | (falls through |  | PATH        |
+    | SOURCE  |    | SourceStatus   |  | to abort/      |  | request_    |
+    | handler |    | → compare      |  | ignore)        |  | active_     |
+    |         |    |   bytes[3:4]   |  | (no flag       |  | source      |
+    |         |    |   vs STB addr  |  |  change)       |  | → broadcast |
+    v         |    +----------------+  +----------------+  | ACTIVE SRC  |
+    +---------+                                            +-------------+
+    | SHIM_hdmiCEC_request_active_source(pHdmi)           |
+    |   if user_one_touch_play_enable == TRUE:             |
+    |     build ACTIVE_SOURCE message                      |
+    |     cecWriteIoctl (broadcast)  ← OK / NOT_OK        |
+    |   else:                                              |
+    |     return OK (no ioctl)                             |
+    +------------------------------------------------------+
+
+    Suppression flag updated ONLY by:
+      ROUTING_CHANGE (0x80)  → bytes [3:4] vs STB physical address
+      SET_STREAM_PATH (0x86) → bytes [1:2] vs STB physical address
+
+**Data Flow — REQUEST_ACTIVE_SOURCE Response:**
+
+.. code-block:: text
+
+    TV ---[REQUEST_ACTIVE_SOURCE 0x85 broadcast]---> CEC Bus
+                                                         |
+                                                         v
+                              HDMI Driver (CEC READ event raised)
+                                                         |
+                                                         v
+                             SHIM_HDMI_EventHandlerTask
+                               (event loop polls CEC messages)
+                                                         |
+                                                         v
+                              Extract opcode from message[0]
+                                                         |
+                                                         v
+                     Is opcode HDMI_CEC_OPCODE_REQUEST_ACTIVE_SOURCE (0x85)?
+                                    |
+                          Yes       |       No
+                           |        |        |
+                           v        |        v
+    SHIM_hdmiCEC_request_active_source(pHdmi)   Other Handler
+                           |
+                           v
+       user_one_touch_play_enable == TRUE?
+                   |                   |
+                  Yes                 No
+                   |                   |
+                   v                   v
+       Build ACTIVE_SOURCE        Return OK
+       message + broadcast        (no ioctl)
+       via cecWriteIoctl
+       (broadcast addr 0x0F,
+        STB physical address
+        in payload bytes [1:2])
+
+**Data Flow — ACTIVE_SOURCE Removed from Suppression Tracking:**
+
+.. code-block:: text
+
+    Before this change (Story 14 / v1.18 state):
+      TV or device sends ACTIVE_SOURCE (0x82)
+               |
+               v
+      SHIM_HDMI_EventHandlerTask
+      → UpdateTvActiveSourceStatus called with opcode 0x82
+      → Flag could be set TRUE or FALSE based on address match
+        (INCORRECT — any source device sends this, not just TV)
+
+    After this change (Story 17):
+      TV or device sends ACTIVE_SOURCE (0x82)
+               |
+               v
+      SHIM_HDMI_EventHandlerTask
+      → Falls through to abort/ignore handler    (CORRECT)
+      → f_hdmi_cec_tv_active_source_is_not_stb unchanged
+
+    Suppression flag f_hdmi_cec_tv_active_source_is_not_stb
+    is now ONLY updated by:
+      ROUTING_CHANGE (0x80)  → bytes [3:4] compared with STB address
+      SET_STREAM_PATH (0x86) → bytes [1:2] compared with STB address
+
+**Design Rationale:**
+
+- ``SHIM_hdmiCEC_request_active_source()`` is already used by the
+  SET_STREAM_PATH path in ``SHIM_HDMI_EventHandlerTask()``, so reusing
+  it for REQUEST_ACTIVE_SOURCE avoids code duplication and ensures the
+  ``user_one_touch_play_enable`` guard is applied consistently.
+
+- ACTIVE_SOURCE (0x82) is a *source-to-bus* broadcast: any device that
+  becomes active sends it.  Since the STB itself emits ACTIVE_SOURCE
+  during One Touch Play, routing this opcode through the TV-source
+  suppression logic was incorrect.  ROUTING_CHANGE and SET_STREAM_PATH
+  are the only opcodes that reliably indicate the TV has routed its
+  active input away from or towards the STB.
+
+Implementation
+--------------
+
+**Files Changed:**
+
+- ``HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/inc/shim_hdmi.h`` —
+  Added ``#define HDMI_CEC_OPCODE_REQUEST_ACTIVE_SOURCE 0x85`` alongside
+  ``HDMI_CEC_OPCODE_ACTIVE_SOURCE 0x82``.
+
+- ``HAL/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmi.c`` —
+  Three changes:
+
+  1. **``SHIM_hdmiCEC_request_active_source()`` (new function,
+     ~Lines 975–1010):** When ``user_one_touch_play_enable == TRUE``,
+     constructs and broadcasts an ACTIVE_SOURCE CEC message with the
+     STB's physical address via ``cecWriteIoctl``.  Returns ``OK`` on
+     success, ``NOT_OK`` on ioctl failure.  Returns ``OK`` without any
+     ioctl when OTP is disabled.  Also exposed via
+     ``SHIM_hdmiCEC_request_active_source_L1Test()`` wrapper for L1
+     testing.
+
+  2. **``SHIM_hdmiCEC_UpdateTvActiveSourceStatus()``
+     (~Lines 1393–1458):** Removed the ``ACTIVE_SOURCE (0x82)`` case.
+     The function now contains only two ``switch`` cases:
+
+     - ``ROUTING_CHANGE (0x80)``: validates payload is exactly 5 bytes,
+       extracts new routing address from bytes [3:4], compares with STB
+       physical address to set/clear suppression flag.
+     - ``SET_STREAM_PATH (0x86)``: validates payload is exactly 4 bytes,
+       extracts physical address from bytes [1:2], compares with STB
+       physical address to set/clear suppression flag.
+
+  3. **``SHIM_HDMI_EventHandlerTask()`` (~Lines 6634–6641):** Added
+     ``else if (opcode == HDMI_CEC_OPCODE_REQUEST_ACTIVE_SOURCE)`` branch
+     that calls ``SHIM_hdmiCEC_request_active_source(pHdmi)`` and logs
+     the event.  The existing ``ACTIVE_SOURCE (0x82)`` opcode no longer
+     routes to ``SHIM_hdmiCEC_UpdateTvActiveSourceStatus()``; it falls
+     through to the ``abort/ignore`` handler.
+
+- ``evo_tools/L1Tests/tests/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmiTest.cpp`` —
+  TC29 updated and TC31–TC36 added (see L1 tests section below).
+
+- ``evo_tools/L1Tests/tests/HDI_CDI_SHIM_2_0/docs/shim_hdmi_testcases_summary.rst`` —
+  Updated to reflect TC29 change and new TC31–TC36.
+
+- ``evo_tools/L1Tests/docs/L1_testcases_summary.rst`` —
+  Updated aggregate summary.
+
+**Module Descriptions:**
+
+*``SHIM_hdmiCEC_request_active_source(pHdmi)``* — New static function in
+``shim_hdmi.c`` (under ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE``
+build guard).  Reads ``g_hdmicec.user_one_touch_play_enable``; if
+``TRUE``, assembles a 3-byte ACTIVE_SOURCE message
+(``[HDMI_CEC_OPCODE_ACTIVE_SOURCE, phys_addr_hi, phys_addr_lo]``),
+sets destination to broadcast (0x0F), and calls ``cecWriteIoctl``.
+Returns ``OK`` on ioctl success or when OTP is disabled; returns
+``NOT_OK`` on ioctl failure.
+
+*``SHIM_hdmiCEC_UpdateTvActiveSourceStatus()``* — Existing function
+trimmed to two opcodes (ROUTING_CHANGE and SET_STREAM_PATH).  The
+``ACTIVE_SOURCE`` case and its associated address-comparison logic have
+been removed.  All remaining logic (exact-length payload validation,
+address extraction, flag update) is unchanged.
+
+*``SHIM_HDMI_EventHandlerTask()``* — Added one ``else if`` branch for
+opcode ``0x85``; removed the routing of opcode ``0x82`` to
+``SHIM_hdmiCEC_UpdateTvActiveSourceStatus()``.
+
+Threads Involved
+----------------
+
+**SHIM Event Handler Thread:**
+
+All three changed code paths (REQUEST_ACTIVE_SOURCE handler,
+UpdateTvActiveSourceStatus, SHIM_HDMI_EventHandlerTask dispatch)
+execute exclusively in the HDMI SHIM event-handler thread, which polls
+the CEC driver read file descriptor in a blocking loop.  There is no
+cross-thread data sharing introduced by this story.
+
+**Thread Safety:**
+
+- ``g_hdmicec.user_one_touch_play_enable`` is a file-scope static
+  written only during initialisation or explicit enable/disable calls
+  (which are serialised through the CEC engine thread).  Reading it in
+  the event-handler thread is safe for the same reason it was safe in
+  the existing OTP and SET_STREAM_PATH paths.
+- ``f_hdmi_cec_tv_active_source_is_not_stb`` is a file-scope static
+  accessed and modified only in the event-handler thread; no additional
+  synchronisation is required.
+
+Memory Details
+--------------
+
+**Memory Allocation:**
+
+No heap allocations are introduced.  The ACTIVE_SOURCE CEC message is
+assembled in a stack-local buffer (3 bytes) within
+``SHIM_hdmiCEC_request_active_source()``, matching the pattern used by
+all other CEC write helpers in ``shim_hdmi.c``.
+
+**Memory Management:**
+
+- Stack-local CEC message buffer is released automatically on function
+  return.
+- No new global or static variables are added by this story.
+- ``SHIM_hdmiCEC_request_active_source()`` is a pure leaf function with
+  no dynamic resource lifecycle.
+
+----
+
 .. _L1 Test Coverage Summary:
 
 L1 Test Coverage Summary
@@ -3179,7 +3493,7 @@ L1 Test Coverage Summary
 
        • ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_UnhandledOpcode_LeavesStateUnchangedTestPositive``
 
-       • ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_ActiveSourceAwayFromStb_SetsSuppressionTestPositive``
+       • ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_ActiveSourceOpcode_NoLongerHandledTestPositive``
      - **TC26:** Three-step sequence validates flag lifecycle and selective
        suppression: (1) flag=TRUE → sends INACTIVE_SOURCE, skips STANDBY;
        (2) OneTouchPlay(TRUE) sends IMAGE_VIEW_ON + ACTIVE_SOURCE, clears flag;
@@ -3188,10 +3502,48 @@ L1 Test Coverage Summary
        matching STB physical address (0x10, 0x00) clears suppression flag to FALSE
        (STB IS active source).
        **TC28:** Unhandled opcode (INACTIVE_SOURCE) leaves suppression flag
-       unchanged; only ROUTING_CHANGE and ACTIVE_SOURCE modify state.
-       **TC29:** ``ACTIVE_SOURCE`` (0x82) opcode with broadcast address
-       (bytes [1:2] = 0x20, 0x00) not matching STB address (0x10, 0x00) sets
-       suppression flag to TRUE (STB is NOT active source).
+       unchanged; only ROUTING_CHANGE and SET_STREAM_PATH modify state.
+       **TC29 (updated in Story 17):** ``ACTIVE_SOURCE`` (0x82) opcode passed to
+       ``SHIM_hdmiCEC_UpdateTvActiveSourceStatus()`` — function no longer handles
+       this opcode; suppression flag remains ``FALSE`` (unchanged).
+       Build guard: ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE``
+   * - Story 17
+     - HDI_CDI_SHIM_2_0_Shim_HdmiTest
+
+       (``evo_tools/L1Tests/tests/HDI_CDI_SHIM_2_0/code/outputs/digital/hdmi/src/shim_hdmiTest.cpp``)
+     - 7 tests
+
+       (TC29 updated + TC31–TC36)
+     - • ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_ActiveSourceOpcode_NoLongerHandledTestPositive``
+
+       • ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_RequestActiveSource_NotHandledByUpdateTestPositive``
+
+       • ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_SetStreamPathAwayFromStb_SetsSuppressionTestPositive``
+
+       • ``SHIM_hdmiCEC_request_active_source_CecEnabledWriteSucceedsTestPositive``
+
+       • ``SHIM_hdmiCEC_request_active_source_CecEnabledWriteFailsTestNegative``
+
+       • ``SHIM_hdmiCEC_request_active_source_OtpDisabledReturnsOkTestPositive``
+
+       • ``SHIM_hdmiCECOneTouchPlay_TrueUserOtpDisabled_DoesNotClearSuppressionFlagTestPositive``
+     - **TC29 (updated):** ``ACTIVE_SOURCE`` (0x82) passed to
+       ``SHIM_hdmiCEC_UpdateTvActiveSourceStatus()`` — function no longer
+       handles this opcode; suppression flag remains ``FALSE`` (unchanged).
+       **TC31 (repurposed):** ``REQUEST_ACTIVE_SOURCE`` (0x85) passed to
+       ``SHIM_hdmiCEC_UpdateTvActiveSourceStatus()`` — not handled; flag
+       remains ``FALSE``.
+       **TC32:** ``SET_STREAM_PATH`` (0x86) with physical address not
+       matching STB address sets suppression flag to ``TRUE``.
+       **TC33:** ``SHIM_hdmiCEC_request_active_source()`` with OTP enabled,
+       ``cecWriteIoctl`` succeeds → returns ``OK``.
+       **TC34:** ``SHIM_hdmiCEC_request_active_source()`` with OTP enabled,
+       ``cecWriteIoctl`` fails → returns ``NOT_OK``.
+       **TC35:** ``SHIM_hdmiCEC_request_active_source()`` with OTP disabled
+       → returns ``OK``, no ioctl issued.
+       **TC36:** ``SHIM_hdmiCECOneTouchPlay(TRUE)`` with
+       ``user_one_touch_play_enable = FALSE`` (OTP disabled) does not clear
+       the suppression flag (flag remains ``TRUE``).
        Build guard: ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE``
    * - Stories 1–4, 7–9, 15–16
      - TBD
@@ -3231,7 +3583,7 @@ L2 Test Coverage Summary
        values copied to ``*p_diag_info`` and function returns ``OK``.
        Source under test: ``engine/AppEngine/code/diagnostics.c``.
        Build guard: ``FEATURE_HDMI_CEC_SUPPORT``
-   * - Stories 1–11, 13, 15–16
+   * - Stories 1–11, 13, 15–17
      - TBD
      - TBD
      - TBD
@@ -3457,6 +3809,21 @@ L4 Validation Use Cases
        away from STB, cleared when routing back to STB). Final state: flag is
        FALSE (STB is active source). When Standby is pressed, STB sends both
        ``INACTIVE_SOURCE`` and ``STANDBY`` messages. TV enters standby.
+   * - Story 17
+     - L4-S17-001
+     - ``SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE`` and ``SHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE`` enabled; CEC and One Touch Play enabled on STB. TV and STB are both ON. TV is on a different HDMI source.
+     - TV broadcasts REQUEST_ACTIVE_SOURCE (opcode 0x85) on the CEC bus.
+     - STB responds with ACTIVE_SOURCE broadcast containing the STB's physical address. TV switches active source to STB HDMI port.
+   * - Story 17
+     - L4-S17-002
+     - ``SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE`` enabled; CEC enabled but One Touch Play disabled on STB.
+     - TV broadcasts REQUEST_ACTIVE_SOURCE (opcode 0x85) on the CEC bus.
+     - STB does NOT send any ACTIVE_SOURCE response. No CEC message transmitted by STB.
+   * - Story 17
+     - L4-S17-003
+     - ``SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE`` enabled; CEC and One Touch Play enabled on STB. STB is the TV's active source. Both STB and TV are ON.
+     - Another HDMI source device (e.g., Blu-ray player) broadcasts ACTIVE_SOURCE (opcode 0x82) on the CEC bus.
+     - STB does NOT update the ``f_hdmi_cec_tv_active_source_is_not_stb`` suppression flag (flag remains FALSE). On next STB standby press, STANDBY is still sent to the TV.
    * - Stories 1–3, 7, 11–12, 15–16
      - TBD
      - TBD
@@ -3465,10 +3832,34 @@ L4 Validation Use Cases
 
 ----
 
+.. _acceptance-criteria:
+
+Acceptance Criteria
+===================
+
+1. STB shall support HDMI CEC Standby command to control the TV set.
+2. When STB goes to standby, including Auto/Passive standby, standby command shall also be sent to TV.
+3. STB shall support HDMI CEC One Touch Play command to control TV power/input behavior.
+4. One Touch Play shall power on TV and set TV active source to STB; if TV is already ON, only source switch shall occur.
+5. One Touch Play behavior shall be supported when coming out of standby using STB remote only (not generic STB power-on/reboot paths).
+6. STB shall provide EPG setting to enable HDMI CEC behavior, with default HDMI CEC setting as OFF for STB005.
+7. TV standby shall be handled with STB standby so TV follows STB standby behavior as per CEC enablement.
+8. End-to-end validation evidence is tracked per story in the **Stories** table via the **Testcase ID** column with linked L1, L2, L3, and L4 coverage references.
+
+----
+
 .. _Change History:
 
 Change History
 ==============
+
+- **Version 1.21** (2026-07-11): Updated **Stories** table with a new
+  **Testcase ID** column linking L1/L2/L3/L4 coverage references per story.
+  Added Story 14 PR links (`evo_build#332`, `evo_middleware#1719`) and Story
+  17 PR link (`evo_build#340`) in the PR column. Moved **Acceptance Criteria**
+  section to immediately before **Change History** and rewrote it into concise,
+  requirement-focused criteria covering standby, one-touch play behavior, EPG
+  enablement/defaults, and overall test coverage traceability.
 
 - **Version 1.0** (2026-04-09): Initial document structure created with 14
   story stubs for the HDMI CEC integration epic (EVOLUTION-6-CEC /
@@ -3655,6 +4046,72 @@ Change History
   ``f_hdmi_cec_tv_active_source_is_not_stb`` to ``TRUE``. Added two Story 14
   L1 tests (TC30, TC31) to validate unchanged-flag behavior on invalid-length
   payloads.
+
+- **Version 1.19** (2026-07-09): Added **Story 17 — [CR900][CR832] Handle
+  CEC Opcode 0x85 REQUEST_ACTIVE_SOURCE and Remove ACTIVE_SOURCE from TV
+  Handling** (PR #1750, EVOLUTION-390). Changes documented:
+
+  - New ``SHIM_hdmiCEC_request_active_source()`` function broadcasts
+    ``ACTIVE_SOURCE`` when ``user_one_touch_play_enable == TRUE``; returns
+    ``OK`` without ioctl when OTP is disabled.
+  - ``SHIM_HDMI_EventHandlerTask()`` gains an ``else if`` branch for
+    ``HDMI_CEC_OPCODE_REQUEST_ACTIVE_SOURCE (0x85)`` calling the new helper.
+  - ``ACTIVE_SOURCE (0x82)`` removed from
+    ``SHIM_hdmiCEC_UpdateTvActiveSourceStatus()``; suppression flag now only
+    updated by ``ROUTING_CHANGE (0x80)`` and ``SET_STREAM_PATH (0x86)``.
+  - ``HDMI_CEC_OPCODE_REQUEST_ACTIVE_SOURCE 0x85`` defined in
+    ``shim_hdmi.h``.
+  - Story 17 section added (Acceptance Criteria, Design, Implementation,
+    Threads Involved, Memory Details).
+  - Stories table, Index, and Overview updated to include Story 17.
+  - L1 Test Coverage Summary: Story 17 row added (7 tests — TC29 updated,
+    TC31 repurposed, TC32–TC36 new).
+  - L2 Test Coverage Summary: TBD catch-all updated to include Story 17.
+
+- **Version 1.20** (2026-07-11): Added consolidated **Acceptance Criteria**
+  section covering all 17 stories; removed per-story Acceptance Criteria
+  subsection from Story 17 (content merged into consolidated section with a
+  cross-reference replacing it); added L4 validation test cases
+  L4-S17-001 through L4-S17-003 for Story 17 (REQUEST_ACTIVE_SOURCE
+  response with OTP enabled/disabled, and ACTIVE_SOURCE suppression-flag
+  non-update); updated Index to include Acceptance Criteria entry as item 3
+  (renumbered subsequent items 3→4 through 24→25).
+
+- **Version 1.22** (2026-07-13): **Story 17 L1 test documentation corrections.**
+
+  Three stale entries in the **Story 14** L1 Test Coverage Summary row were
+  corrected to reflect the production-code and test changes delivered by
+  Story 17:
+
+  - **TC29 test name** — Updated from the original
+    ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_ActiveSourceAwayFromStb_SetsSuppressionTestPositive``
+    (no longer exists in ``shim_hdmiTest.cpp``) to the current name
+    ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_ActiveSourceOpcode_NoLongerHandledTestPositive``.
+  - **TC28 description** — Fixed stale text ``only ROUTING_CHANGE and
+    ACTIVE_SOURCE modify state`` to ``only ROUTING_CHANGE and SET_STREAM_PATH
+    modify state``, reflecting that ``ACTIVE_SOURCE (0x82)`` was removed from
+    ``SHIM_hdmiCEC_UpdateTvActiveSourceStatus()``.
+  - **TC29 description** — Replaced the old assertion (``ACTIVE_SOURCE`` with
+    a non-STB address *sets* the suppression flag to ``TRUE``) with the correct
+    current behaviour: ``ACTIVE_SOURCE`` is no longer handled by
+    ``UpdateTvActiveSourceStatus``; the suppression flag *remains* ``FALSE``
+    (unchanged).  A ``(updated in Story 17)`` annotation was added to make the
+    revision history clear in the table.
+
+  Additional production-code fixes reflected (no further doc text changes
+  required beyond the above):
+
+  - ``SHIM_hdmiCEC_request_active_source()`` status variable initialised to
+    ``OK`` (was ``NOT_OK``) so that the OTP-disabled early-return path correctly
+    returns ``OK`` — consistent with ``SHIM_hdmiCEC_set_stream_path()`` pattern.
+    TC35 description in the Story 17 row ("returns ``OK``, no ioctl issued")
+    was already accurate; no change needed there.
+  - Duplicate ``if (EMPTY_HEADERS)`` cmake block removed from
+    ``CMakeLists.txt`` for the L1 test suite; no doc text update required.
+  - ``SHIM_hdmiCEC_request_active_source_L1Test()`` wrapper comment updated
+    in source to note it is compiled when both ``SHIM_HDMI_L1_TEST`` AND
+    ``SHIM_HDMI_CEC_HANDLE_REQUEST_ACTIVE_SOURCE`` are defined; no doc text
+    update required.
 
 - **Version 1.17** (2026-06-06): Added
   ``SHIM_hdmiCEC_UpdateTvActiveSourceNotStb()`` function description in

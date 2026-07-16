@@ -58,15 +58,6 @@ cmake_minimum_required(VERSION 3.8)
        file(TOUCH ${EMPTY_HEADERS})
    endif ()
 
-
-   if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/${EMPTY_HEADERS_INC_OFFSET})
-      message(FATAL_ERROR "${EMPTY_HEADERS_INC_OFFSET} do not exist")
-   else()
-   if (EMPTY_HEADERS)
-       file(TOUCH ${EMPTY_HEADERS})
-   endif ()
-   endif()
-
 #Added below based on defines used for Bein IVP projects in defines.mk,shim_config.mk and profile.cfg
    add_definitions(
         -DSHIM_CONFIG_DEDICATED_DECODER_EXTERNAL=1
@@ -113,6 +104,7 @@ cmake_minimum_required(VERSION 3.8)
 		-DSHIM_HDMI_CEC_SUPPORT
 		-DSHIM_HDMI_CEC_SEND_STANDBY_ON_INACTIVE_SOURCE
 		-DSHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE
+		-DSHIM_HDMI_CEC_HANDLE_REQUEST_ACTIVE_SOURCE
 		-DHDMI_FEATURE_CEC
 		-DSHIM_HDMI_L1_TEST
 		-DSHIM_HDMI_CEC_DIAGNOSTICS
@@ -123,7 +115,7 @@ cmake_minimum_required(VERSION 3.8)
 
    include_directories(
         code/common/inc/
-        ${EMPTY_HEADERS_INC_OFFSET}/HDI_CDI_SHIM_2_0/
+        ${BASEDIR}/HDI_CDI_SHIM_2_0/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/hdi4/INC/
         ${INC_FILE_OFFSET}/evo_middleware/core/api_4_0/inc/
         ${INC_FILE_OFFSET}/evo_middleware/HAL/ucos_wrap/inc/

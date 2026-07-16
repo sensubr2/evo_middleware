@@ -68,6 +68,9 @@ extern "C" {
 #ifndef HDMI_CEC_OPCODE_ROUTING_CHANGE
 #define HDMI_CEC_OPCODE_ROUTING_CHANGE 0x80
 #endif
+#ifndef HDMI_CEC_OPCODE_REQUEST_ACTIVE_SOURCE
+#define HDMI_CEC_OPCODE_REQUEST_ACTIVE_SOURCE 0x85
+#endif
 
 /* Minimal SHIM_HDMI_CEC struct definition (mirrors shim_hdmi.h) */
 #ifdef SHIM_HDMI_CEC_SUPPORT
@@ -111,6 +114,11 @@ extern void SHIM_hdmi_TestSetupStreamPathCEC(uint8_t logical_addr,
  * Allows L1 tests to exercise the function without needing the
  * full SHIM_HDMI_t type definition in the test/mock files. */
 extern HDI_STATUS SHIM_hdmiCEC_set_stream_path_L1Test(void);
+
+/* Thin wrapper that calls SHIM_hdmiCEC_request_active_source(&g_Hdmi[0]).
+ * Allows L1 tests to exercise the function without needing the
+ * full SHIM_HDMI_t type definition in the test/mock files. */
+extern HDI_STATUS SHIM_hdmiCEC_request_active_source_L1Test(void);
 
 /* Test-only accessor for setting HDMI device features */
 extern void SHIM_hdmi_TestSetupCEC(uint32_t features);

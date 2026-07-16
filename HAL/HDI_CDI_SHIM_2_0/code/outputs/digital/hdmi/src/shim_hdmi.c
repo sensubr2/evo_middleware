@@ -330,6 +330,9 @@ HDI_STATUS SHIM_hdmiCEC_standby(BOOLEAN val);
 HDI_STATUS SHIM_hdmiCEC_set_audio_status(BOOLEAN value, SHIM_HDMI_t *pHdmi);
 HDI_STATUS SHIM_hdmiCEC_set_menu_status(SHIM_HDMI_t *pHdmi);
 HDI_STATUS SHIM_hdmiCEC_set_stream_path(SHIM_HDMI_t *pHdmi);
+#ifdef SHIM_HDMI_CEC_HANDLE_REQUEST_ACTIVE_SOURCE
+HDI_STATUS SHIM_hdmiCEC_request_active_source(SHIM_HDMI_t *pHdmi);
+#endif /* SHIM_HDMI_CEC_HANDLE_REQUEST_ACTIVE_SOURCE */
 HDI_STATUS SHIM_hdmiCEC_give_physical_address(SHIM_HDMI_t *pHdmi);
 HDI_STATUS SHIM_hdmiCEC_give_power_status(SHIM_HDMI_t *pHdmi);
 HDI_STATUS SHIM_hdmiCEC_set_deck_status(SHIM_HDMI_t *pHdmi);
@@ -654,21 +657,20 @@ HDI_STATUS SHIM_hdmiCECOneTouchPlay(BOOLEAN value)
             {
                 status = OK;
             }
-
+#ifdef SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE
+            /*
+             * TRUE-path one touch play sends IMAGE_VIEW_ON and ACTIVE_SOURCE flow;
+             * clear routing-change suppression state so later FALSE-path requests
+             * can send INACTIVE_SOURCE/STANDBY from a clean state.
+             */
+            f_hdmi_cec_tv_active_source_is_not_stb = FALSE;
+#endif /* SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE */
         }
         else
         {
             HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
                      "ACTIVE_SOURCE skipped: user_one_touch_play_enable disabled");
         }
-#ifdef SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE
-        /*
-         * TRUE-path one touch play sends IMAGE_VIEW_ON and ACTIVE_SOURCE flow;
-         * clear routing-change suppression state so later FALSE-path requests
-         * can send INACTIVE_SOURCE/STANDBY from a clean state.
-         */
-        f_hdmi_cec_tv_active_source_is_not_stb = FALSE;
-#endif /* SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE */
         break;
         case FALSE:
             if (g_hdmicec.user_one_touch_play_enable)
@@ -972,6 +974,47 @@ HDI_STATUS SHIM_hdmiCEC_set_stream_path(SHIM_HDMI_t *pHdmi)
 #endif /* SHIM_HDMI_CEC_DISABLE_STREAM_PATH */
     return status;
 }
+#ifdef SHIM_HDMI_CEC_HANDLE_REQUEST_ACTIVE_SOURCE
+HDI_STATUS SHIM_hdmiCEC_request_active_source(SHIM_HDMI_t *pHdmi)
+{
+    HDI_STATUS status = OK;
+    HDMICECMessage hdmi_cec_message = {0};
+    int rv = 0;
+    HDMI_DBG(ALL_FEATURES, SHIM_LOG_INTERNAL_ENTRY, "");
+    if (g_hdmicec.cecEnable && g_hdmicec.user_one_touch_play_enable)
+    {
+        hdmi_cec_message.header = (uint8_t)(pHdmi->cec_logical_address << 4);
+        hdmi_cec_message.header += HDMI_CEC_OPCODE_BROADCAST;
+        hdmi_cec_message.messageLength = 0U;
+        hdmi_cec_message.message[hdmi_cec_message.messageLength++] =
+            HDMI_CEC_OPCODE_ACTIVE_SOURCE;
+        (void)memcpy(&hdmi_cec_message.message[hdmi_cec_message.messageLength],
+            pHdmi->cec_src_physical_addr,
+            sizeof(pHdmi->cec_src_physical_addr));
+        hdmi_cec_message.messageLength +=
+            (uint8_t)sizeof(pHdmi->cec_src_physical_addr);
+        hdmi_cec_message.messageLength *= 8;
+        HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                 "REQUEST_ACTIVE_SOURCE: sending ACTIVE_SOURCE");
+        rv = cecWriteIoctl(&hdmi_cec_message);
+        if (rv < 0)
+        {
+            status = NOT_OK;
+            HDMI_DBG(ALL_FEATURES, SHIM_LOG_ERROR,
+                     " Error in HDMI_CEC_WRITE , errno = %d, (%s)",
+                     errno, strerror(errno));
+        }
+        else
+        {
+            HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                     " HDMI_CEC_WRITE success ");
+            status = OK;
+        }
+    }
+    HDMI_DBG(ALL_FEATURES, SHIM_LOG_INTERNAL_EXIT, "");
+    return status;
+}
+#endif /* SHIM_HDMI_CEC_HANDLE_REQUEST_ACTIVE_SOURCE */
 HDI_STATUS SHIM_hdmiCEC_give_physical_address(SHIM_HDMI_t *pHdmi)
 {
     HDI_STATUS status = OK;
@@ -1356,7 +1399,7 @@ HDI_STATUS SHIM_hdmiCEC_handle_key_event(HDMICECRead cec_msgs_read, int i)
 /******************************************************************************
  * Function    :  SHIM_hdmiCEC_UpdateTvActiveSourceStatus
  * Description :  Update TV active-source tracking state based on incoming CEC
- *           routing/active-source opcodes to decide standby suppression path.
+ *           routing/stream-path opcodes to decide standby suppression path.
  * Inputs      :  pHdmi       ->  pointer to HDMI device context
  *                opcode      ->  CEC opcode received from TV
  *                pCecMessage ->  pointer to CEC message payload
@@ -1389,13 +1432,11 @@ static void SHIM_hdmiCEC_UpdateTvActiveSourceStatus(SHIM_HDMI_t *pHdmi,
                      pCecMessage->messageLength);
         }
     }
-    /* ACTIVE_SOURCE (0x82): Broadcast when a device becomes the active source.
-     * SET_STREAM_PATH (0x86): Broadcast when TV routes to a physical address.
+    /* SET_STREAM_PATH (0x86): Broadcast when TV routes to a physical address.
      * Message format: [header][opcode][phys_addr_MSB][phys_addr_LSB]
-     * Bytes [1:2] contain the physical address being advertised/routed to.
+     * Bytes [1:2] contain the physical address being routed to.
      * Compare with STB's physical address to determine if another device took over. */
-    else if ((opcode == HDMI_CEC_OPCODE_ACTIVE_SOURCE) ||
-             (opcode == HDMI_CEC_OPCODE_SET_STREAM_PATH))
+    else if (opcode == HDMI_CEC_OPCODE_SET_STREAM_PATH)
     {
         if (pCecMessage->messageLength ==
             SHIM_HDMI_CEC_OPCODE_MIN_MSG_LENGTH)
@@ -1461,6 +1502,20 @@ HDI_STATUS SHIM_hdmiCEC_set_stream_path_L1Test(void)
 {
     return SHIM_hdmiCEC_set_stream_path(&g_Hdmi[SHIM_HDMI_DEVICE_0]);
 }
+
+/*
+ * SHIM_hdmiCEC_request_active_source_L1Test - Thin wrapper that calls
+ * SHIM_hdmiCEC_request_active_source with a pointer to the internal
+ * g_Hdmi[0] device.  Avoids exposing SHIM_HDMI_t to the test
+ * layer.  Only compiled when both SHIM_HDMI_L1_TEST and
+ * SHIM_HDMI_CEC_HANDLE_REQUEST_ACTIVE_SOURCE are defined.
+ */
+#ifdef SHIM_HDMI_CEC_HANDLE_REQUEST_ACTIVE_SOURCE
+HDI_STATUS SHIM_hdmiCEC_request_active_source_L1Test(void)
+{
+    return SHIM_hdmiCEC_request_active_source(&g_Hdmi[SHIM_HDMI_DEVICE_0]);
+}
+#endif /* SHIM_HDMI_CEC_HANDLE_REQUEST_ACTIVE_SOURCE */
 
 void SHIM_hdmi_TestSetTvActiveSourceNotStb(BOOLEAN value)
 {
@@ -6584,6 +6639,12 @@ static void SHIM_HDMI_EventHandlerTask(void *pdata)
                                                 }
 #endif
                                             }
+#ifdef SHIM_HDMI_CEC_HANDLE_REQUEST_ACTIVE_SOURCE
+                                            else if (opcode == HDMI_CEC_OPCODE_REQUEST_ACTIVE_SOURCE)
+                                            {
+                                                SHIM_hdmiCEC_request_active_source(pHdmi);
+                                            }
+#endif /* SHIM_HDMI_CEC_HANDLE_REQUEST_ACTIVE_SOURCE */
 #ifdef SHIM_HDMI_CEC_HANDLE_KEY_EVENT_SUPPORT
                                             else if (opcode == HDMI_CEC_OPCODE_MENU_REQUEST)
                                             {
@@ -6595,8 +6656,7 @@ static void SHIM_HDMI_EventHandlerTask(void *pdata)
                                                 SHIM_hdmiCEC_handle_key_event(cec_msgs_read,i);
                                             }
 #endif /*SHIM_HDMI_CEC_HANDLE_KEY_EVENT_SUPPORT*/
-                                            else if((opcode == HDMI_CEC_OPCODE_ROUTING_CHANGE) ||
-                                                    (opcode == HDMI_CEC_OPCODE_ACTIVE_SOURCE))
+                                            else if (opcode == HDMI_CEC_OPCODE_ROUTING_CHANGE)
                                             {
 #ifdef SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE
                                                 SHIM_hdmiCEC_UpdateTvActiveSourceStatus(

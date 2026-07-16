@@ -49,26 +49,34 @@ particular it covers:
     to FALSE (STB is active source). Test 26 validates the three-step sequence:
     FALSE with flag=TRUE → skips STANDBY; TRUE → clears flag; FALSE with flag=FALSE
     → sends both INACTIVE_SOURCE and STANDBY.
-*   ``SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState`` — handles ROUTING_CHANGE (0x80)
-    and ACTIVE_SOURCE (0x82) opcodes from TV by comparing physical addresses to update
+*   ``SHIM_hdmiCEC_UpdateTvActiveSourceStatus`` — handles ROUTING_CHANGE (0x80)
+    and SET_STREAM_PATH (0x86) opcodes from TV by comparing physical addresses to update
     the ``f_hdmi_cec_tv_active_source_is_not_stb`` flag. When flag=TRUE, INACTIVE_SOURCE/STANDBY
     are suppressed to avoid interrupting other devices when STB is not the TV's active input.
 *   TV source validation — CEC message parsing includes initiator address check; only
     messages from TV (logical address 0) are processed for routing opcodes.
 *   ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_L1Test`` helper coverage for
-    ROUTING_CHANGE and ACTIVE_SOURCE opcode handling (tests 27, 29), and unhandled
-    opcode behavior validation (test 28).
+    ROUTING_CHANGE and SET_STREAM_PATH tracking (tests 27, 32), plus unhandled
+    / invalid-length opcode behavior validation (tests 28–31).
+*   ``SHIM_hdmiCEC_request_active_source`` — new function that responds to
+    ``HDMI_CEC_OPCODE_REQUEST_ACTIVE_SOURCE`` by broadcasting an ACTIVE_SOURCE
+    message to the TV. Guarded by ``user_one_touch_play_enable`` (tests 33–35).
+    Test 36 verifies that when ``user_one_touch_play_enable=FALSE`` and
+    ``OneTouchPlay(TRUE)`` is called, ``f_hdmi_cec_tv_active_source_is_not_stb``
+    is NOT cleared (remains ``TRUE``) because the flag is only reset inside the
+    ``user_one_touch_play_enable=TRUE`` branch.
 
 The CEC functions are exercised through mock objects for ``ioctl`` (via the
 ``--wrap=ioctl`` linker option) and ``OSQPostToCore``.  ``SHIM_HDMI_t`` device
 state is managed via the ``SHIM_HDMI_L1_TEST`` helper functions compiled into
 the production source (``SHIM_hdmi_TestSetupCEC``,
-``SHIM_hdmi_TestSetupStreamPathCEC``, ``SHIM_hdmiCEC_set_stream_path_L1Test``).
+``SHIM_hdmi_TestSetupStreamPathCEC``, ``SHIM_hdmiCEC_set_stream_path_L1Test``,
+``SHIM_hdmiCEC_request_active_source_L1Test``).
 
 Test Case Details
 -----------------
 
-The following table provides a detailed breakdown of all 29 test cases.
+The following table provides a detailed breakdown of all 36 test cases.
 
 .. list-table::
    :widths: 5 45 30 15 5
@@ -254,18 +262,71 @@ The following table provides a detailed breakdown of all 29 test cases.
    * - 28
      - ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_UnhandledOpcode_LeavesStateUnchangedTestPositive``
      - SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState called with INACTIVE_SOURCE
-       opcode (not handled by the function). Only ROUTING_CHANGE and ACTIVE_SOURCE
+       opcode (not handled by the function). Only ROUTING_CHANGE and SET_STREAM_PATH
        are processed; other opcodes leave the flag unchanged. Validates that unhandled
        opcodes don't modify state.
      - ``f_hdmi_cec_tv_active_source_is_not_stb`` remains ``FALSE`` (unchanged)
      - Standard
    * - 29
-     - ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_ActiveSourceAwayFromStb_SetsSuppressionTestPositive``
-     - SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState handles ACTIVE_SOURCE (0x82)
-       with broadcast physical address (bytes [1:2] = 0x20, 0x00) different from
-       STB address (0x10, 0x00). Function compares addresses and sets flag to TRUE
-       (STB is NOT active source).
+     - ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_ActiveSourceOpcode_NoLongerHandledTestPositive``
+     - HDMI_CEC_OPCODE_ACTIVE_SOURCE (0x82) is no longer processed by
+       SHIM_hdmiCEC_UpdateTvActiveSourceNotStbState. Calling it with
+       ACTIVE_SOURCE (length 3, path 0x20, 0x00) must leave the TV active
+       source tracking flag unchanged (FALSE), identical to any other
+       unhandled opcode.
+     - ``f_hdmi_cec_tv_active_source_is_not_stb`` remains ``FALSE`` (unchanged)
+     - Standard
+   * - 30
+     - ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_RoutingChangeInvalidLength_LeavesStateUnchangedTestPositive``
+     - ROUTING_CHANGE tracking requires exact payload length 5 bytes.
+      Any other length is ignored and must not modify suppression state.
+     - ``f_hdmi_cec_tv_active_source_is_not_stb`` remains ``FALSE`` (unchanged)
+     - Standard
+   * - 31
+     - ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_RequestActiveSource_NotHandledByUpdateTestPositive``
+     - ``HDMI_CEC_OPCODE_REQUEST_ACTIVE_SOURCE`` (0x85) is handled in
+      ``SHIM_HDMI_EventHandlerTask`` by calling
+      ``SHIM_hdmiCEC_request_active_source``; it is not processed by
+      ``SHIM_hdmiCEC_UpdateTvActiveSourceStatus``. Passing it to that
+      function must not modify the tracking flag.
+     - ``f_hdmi_cec_tv_active_source_is_not_stb`` remains ``FALSE`` (unchanged)
+     - Standard
+   * - 32
+     - ``SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_SetStreamPathAwayFromStb_SetsSuppressionTestPositive``
+     - SET_STREAM_PATH (0x86) with a physical address different from the STB
+      address triggers the suppression flag to be set to TRUE (STB is not the
+      active input).
      - ``f_hdmi_cec_tv_active_source_is_not_stb`` becomes ``TRUE``
      - Standard
+   * - 33
+     - ``SHIM_hdmiCEC_request_active_source_CecEnabledWriteSucceedsTestPositive``
+     - user_one_touch_play_enable=TRUE, cec_logical_address=3.
+      ``cecWriteIoctl`` (ioctl) returns 0. The function builds the
+      ACTIVE_SOURCE CEC message and calls cecWriteIoctl once; returns OK.
+     - Returns ``OK``; one ioctl call
+     - Standard
+   * - 34
+     - ``SHIM_hdmiCEC_request_active_source_CecEnabledWriteFailsTestNegative``
+     - user_one_touch_play_enable=TRUE, cec_logical_address=3.
+      ``cecWriteIoctl`` returns -1. Status is set to NOT_OK in the
+      ``if (rv < 0)`` branch.
+     - Returns ``NOT_OK``; one ioctl call
+     - Standard
+   * - 35
+     - ``SHIM_hdmiCEC_request_active_source_OtpDisabledReturnsOkTestPositive``
+     - user_one_touch_play_enable=FALSE. The
+      ``if(g_hdmicec.user_one_touch_play_enable)`` block is skipped; no ioctl
+      calls made. Status retains its initial value of OK.
+     - Returns ``OK``; zero ioctl calls
+     - Standard
+   * - 36
+     - ``SHIM_hdmiCECOneTouchPlay_TrueUserOtpDisabled_DoesNotClearSuppressionFlagTestPositive``
+     - user_one_touch_play_enable=FALSE, flag initially TRUE. Calls
+      SHIM_hdmiCECOneTouchPlay(TRUE); IMAGE_VIEW_ON ioctl is sent (1 call)
+      but the ACTIVE_SOURCE branch is skipped (else-branch). The flag
+      f_hdmi_cec_tv_active_source_is_not_stb must remain TRUE because it is
+      only cleared inside the user_one_touch_play_enable=TRUE branch.
+     - Returns ``OK``; one ioctl call; flag stays ``TRUE``
+     - Standard
 
-**Total test cases: 29**
+**Total test cases: 36**

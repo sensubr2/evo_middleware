@@ -62,6 +62,7 @@ CQ=>ULive02391802 -CLONE of 2387661: Shall provide and interface to turn ON or O
 #define HDMI_CEC_OPCODE_STANDBY                            0x36
 #define HDMI_CEC_OPCODE_IMAGE_VIEW_ON               0x04
 #define HDMI_CEC_OPCODE_ACTIVE_SOURCE                 0x82
+#define HDMI_CEC_OPCODE_REQUEST_ACTIVE_SOURCE     0x85
 #define HDMI_CEC_OPCODE_INACTIVE_SOURCE             0x9D
 #define HDMI_CEC_OPCODE_GIVE_POWER_STATUS          0x8F
 #define HDMI_CEC_OPCODE_REPORT_POWER_STATUS     0x90
