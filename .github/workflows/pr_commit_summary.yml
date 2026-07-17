@@ -1,0 +1,91 @@
+name: PR Commit Summary
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  update-commit-summary:
+    name: Update Commit Summary in PR Description
+    runs-on:
+      group: CICD
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          clean: false
+          fetch-depth: 0
+
+      - name: Rebuild commit summary in PR description
+        uses: actions/github-script@v7
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        with:
+          script: |
+            const { execSync } = require('node:child_process');
+
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+            const baseSha = process.env.BASE_SHA;
+            const headSha = process.env.HEAD_SHA;
+
+            // Always rebuild the full commit list from base to head so the
+            // section stays accurate regardless of how many prior runs failed.
+            const commitLines = execSync(
+              `git log --pretty=format:"- %h %s (%an, %ad)" --date=short ${baseSha}..${headSha}`,
+              { encoding: 'utf8' }
+            ).trim();
+
+            if (!commitLines) {
+              console.log('No commits found between base and head.');
+              return;
+            }
+
+            const { data: pullRequest } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number
+            });
+
+            const currentBody = pullRequest.body ?? '';
+            const marker =
+              '<!-- AUTO-UPDATED: commit details are appended automatically on each new push -->';
+            const commitSummaryHeadingRegex = /^\*\*Commit Summary\s*:?\*\*$/im;
+            let updatedBody;
+
+            const headingMatch = currentBody.match(commitSummaryHeadingRegex);
+
+            if (headingMatch && headingMatch.index !== undefined) {
+              const sectionStart = headingMatch.index;
+              const headingEnd = sectionStart + headingMatch[0].length;
+              const sectionEnd = currentBody.indexOf('\n**', headingEnd);
+              const resolvedSectionEnd =
+                sectionEnd === -1 ? currentBody.length : sectionEnd;
+
+              const beforeSection = currentBody.slice(0, sectionStart);
+              const afterSection = currentBody.slice(resolvedSectionEnd);
+              const headingText = currentBody.slice(sectionStart, headingEnd);
+
+              // Replace the entire section content with the fresh full list.
+              updatedBody =
+                `${beforeSection}${headingText}\n${marker}\n${commitLines}\n${afterSection}`;
+            } else {
+              const sectionHeader = `\n\n**Commit Summary:**\n${marker}`;
+              updatedBody = `${currentBody}${sectionHeader}\n${commitLines}\n`;
+            }
+
+            await github.rest.pulls.update({
+              owner,
+              repo,
+              pull_number,
+              body: updatedBody
+            });
+
+            console.log('PR description updated with full commit list.');

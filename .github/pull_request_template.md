@@ -11,3 +11,6 @@
 
 **Doc Links :**
 [Provide links to any relevant documentation if any]
+
+**Commit Summary:**
+<!-- AUTO-UPDATED: commit details are appended automatically on each new push -->
