@@ -388,6 +388,7 @@ TEST_F(AppCatalogDiagTest,
     ANSI_TIME ansi_tm_result;
 
     memset(&tplist_info, 0, sizeof(tplist_info));
+    tplist_info.pait_version      = 1;   /* Non-zero to pass the condition check */
     tplist_info.app_major_version = TEST_APP_MAJOR_VER;
     tplist_info.app_minor_version = TEST_APP_MINOR_VER;
     tplist_info.parse_status      = TEST_PARSE_STATUS;
@@ -454,7 +455,7 @@ TEST_F(AppCatalogDiagTest,
 
     /* Assert */
     EXPECT_EQ(ret, OK);
-    EXPECT_NE(strstr((char *)diag_buf_, "EPG Transponder List"), nullptr);
+    EXPECT_NE(strstr((char *)diag_buf_, "EPG Transponder  List"), nullptr);
     EXPECT_NE(strstr((char *)diag_buf_, "Ver:-3.1"), nullptr);
     EXPECT_NE(strstr((char *)diag_buf_, "Size:-0"), nullptr);
     EXPECT_NE(strstr((char *)diag_buf_, "Last_updated_Time:-15012024,103000"), nullptr);
@@ -481,6 +482,7 @@ TEST_F(AppCatalogDiagTest,
     STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO tplist_info;
 
     memset(&tplist_info, 0, sizeof(tplist_info));
+    tplist_info.pait_version      = 1;   /* Non-zero to pass the condition check */
     tplist_info.app_major_version = TEST_APP_MAJOR_VER;
     tplist_info.app_minor_version = TEST_APP_MINOR_VER;
     tplist_info.parse_status      = TEST_PARSE_STATUS;
@@ -536,7 +538,7 @@ TEST_F(AppCatalogDiagTest,
 
     /* Assert */
     EXPECT_EQ(ret, OK);
-    EXPECT_NE(strstr((char *)diag_buf_, "EPG Transponder List"), nullptr);
+    EXPECT_NE(strstr((char *)diag_buf_, "EPG Transponder  List"), nullptr);
     EXPECT_NE(strstr((char *)diag_buf_,
         "APPSTORE FEATURE INFO END"), nullptr);
 }

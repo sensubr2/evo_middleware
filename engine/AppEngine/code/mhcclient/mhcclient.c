@@ -757,13 +757,13 @@ static STATUS HandleTPListVersionChanged(ULONG event, void *payload)
                 tp_version_info.app_major_version = version_payload->app_major_version;
                 tp_version_info.app_minor_version = version_payload->app_minor_version;
 
-                if (OK == ENGAPIAppBaseGetCurrentUTCTimeAsLong(&current_time))
+                if (OK == ENGAPIAppBaseGetCurrentLocalTimeAsLong(&current_time))
                 {
                     tp_version_info.last_updated_time = current_time;
                 }
                 else
                 {
-                    EPGE_DBG(("HandleTPListVersionChanged: GetCurrentUTCTime failed [%d]", status));
+                    EPGE_DBG(("HandleTPListVersionChanged: GetCurrentLocalTime failed [%d]", status));
                 }
 
                 status = STORAGE_API_PutPAITTransponderListVersionInfo(&tp_version_info);

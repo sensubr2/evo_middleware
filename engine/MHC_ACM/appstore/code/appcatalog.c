@@ -886,7 +886,7 @@ static void AppendTransponderListInfoToDiagBuffer(UBYTE *diaginfo_buffer, USHORT
 	{
 		tplist_status = STORAGE_API_GetPAITTransponderListVersionInfo(
 			&tplist_version_info);
-		if (tplist_status == OK)
+		if ((tplist_status == OK) && (tplist_version_info.pait_version != 0))
 		{
 			ansi_time_status = ENGAPIAppBaseConvertAnsiTimeToAnsiTM(tplist_version_info.last_updated_time, &ansi_time_tm);
 			if (ansi_time_status == OK)
@@ -919,12 +919,21 @@ static void AppendTransponderListInfoToDiagBuffer(UBYTE *diaginfo_buffer, USHORT
 				   EPG transpoder info is count +1 */
 				if (bytes_remaining >= MIN_TPLIST_VERSION_INFO_BYTES)
 				{
+					/* APP line with version and size in KB */
 					*copied_size += snprintf((char *)(diaginfo_buffer + current_len), bytes_remaining,
-						"APP_%d:-EPG Transponder List   Ver:-%d.%d   Size:-%lu\n"
-						"\tLast_updated_Time:-%s Status:-%d\n",
+						"APP_%d:-EPG Transponder  List Ver:-%d.%d  Size:-%lu\n",
 						count + 1, tplist_version_info.app_major_version,
 						tplist_version_info.app_minor_version,
-						pait_file_size, (char *)date_time, tplist_version_info.parse_status);
+						pait_file_size);
+					
+					/* Update current_len and bytes_remaining */
+					current_len = strnlen((char *)diaginfo_buffer, buffer_size);
+					bytes_remaining = buffer_size - current_len;
+					
+					/* Last updated time and status */
+					*copied_size += snprintf((char *)(diaginfo_buffer + current_len), bytes_remaining,
+						" Last_updated_Time:-%s  Status:-%d\n",
+						(char *)date_time, tplist_version_info.parse_status);
 				}
 				else
 				{

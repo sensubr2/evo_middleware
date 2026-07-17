@@ -516,6 +516,24 @@ STATUS ProcessApplicationList(IXML_Node* node, AppInfoList** appList)
 								tplist_pait_version,
 								xml_app_major_version,
 								xml_app_minor_version));
+
+							/* Update storage if any version is different */
+							if ((tplist_pait_version !=
+								 stored_version_info.pait_version)
+								|| (xml_app_major_version !=
+									 stored_version_info.app_major_version)
+								|| (xml_app_minor_version !=
+										stored_version_info.app_minor_version))
+							{
+								stored_version_info.pait_version =
+									tplist_pait_version;
+								stored_version_info.app_major_version =
+									xml_app_major_version;
+								stored_version_info.app_minor_version =
+									xml_app_minor_version;
+								STORAGE_API_PutPAITTransponderListVersionInfo(
+									&stored_version_info);
+							}
 						}
 					}
 					else
@@ -558,6 +576,20 @@ STATUS ProcessApplicationList(IXML_Node* node, AppInfoList** appList)
 		sibling = iengine_ixmlNode_getNextSibling(sibling);
 		i--;
 	}
+
+	/* Handle downgrade to older pait.xml which does not have TP list data.
+	   Don't clear if the applications loop did not fully complete (e.g., PAIT
+	   count mismatch / malformed XML) or a parse failure occurred.*/
+	if ((tp_list_status == OK) && (!tp_list_app_found) && (status == OK) && (i == 0))
+	{
+		EPGE_DBG(("ProcessApplicationList TP list app not found, resetting stored version info"));
+		memset(&stored_version_info, 0, sizeof(stored_version_info));
+		if (OK != STORAGE_API_PutPAITTransponderListVersionInfo(&stored_version_info))
+		{
+			EPGE_DBG(("ProcessApplicationList STORAGE_API_PutPAITTransponderListVersionInfo failed"));
+		}
+	}
+
 	*appList = list;
 	return status;
 }

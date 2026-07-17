@@ -41,6 +41,7 @@
 #include "mhcclientMock.h"
 #include "periodicrebootMock.h"
 #include "commercialiconMock.h"
+#include "owrparserMock.h"
 #include <cstring>
 
 /* -------------------------------------------------------------------------
@@ -65,7 +66,8 @@ namespace {
 class AppEngineMhcClientMocks
     : public ::testing::NiceMock<AppEngine_mhcclientMock>,
       public ::testing::NiceMock<AppEngine_periodicRebootMock>,
-      public ::testing::NiceMock<AppEngine_commercialiconMock>
+      public ::testing::NiceMock<AppEngine_commercialiconMock>,
+      public ::testing::NiceMock<AppEngine_OwrParserMock>
 {
 public:
     AppEngineMhcClientMocks()  {}
@@ -171,8 +173,8 @@ TEST_F(AppEngineMhcClientTest,
         .Times(1)
         .WillOnce(testing::Return(OK));
     EXPECT_CALL(
-        GetInstance<AppEngine_periodicRebootMock>(),
-        ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+        GetInstance<AppEngine_OwrParserMock>(),
+        ENGAPIAppBaseGetCurrentLocalTimeAsLong(testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(
             testing::SetArgPointee<0>(TEST_UTC_TIME),
@@ -233,8 +235,8 @@ TEST_F(AppEngineMhcClientTest,
         .WillOnce(testing::Return(ERROR));
     /* UTC and Put must NOT be called when Get fails */
     EXPECT_CALL(
-        GetInstance<AppEngine_periodicRebootMock>(),
-        ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+        GetInstance<AppEngine_OwrParserMock>(),
+        ENGAPIAppBaseGetCurrentLocalTimeAsLong(testing::_))
         .Times(0);
     EXPECT_CALL(
         GetInstance<AppEngine_mhcclientMock>(),
@@ -252,8 +254,8 @@ TEST_F(AppEngineMhcClientTest,
 
 /**
 * @Test Case Number: 4
-* @brief: TPLIST_VERSION_CHANGED — GetCurrentUTCTimeAsLong fails
-* @details: When ENGAPIAppBaseGetCurrentUTCTimeAsLong() returns ERROR,
+* @brief: TPLIST_VERSION_CHANGED — GetCurrentLocalTimeAsLong fails
+* @details: When ENGAPIAppBaseGetCurrentLocalTimeAsLong() returns ERROR,
 *           the Put call is still made with the last_updated_time left at 0
 *           (no update). ResetSettings is also called. The overall handler
 *           returns OK.
@@ -278,8 +280,8 @@ TEST_F(AppEngineMhcClientTest,
         .Times(1)
         .WillOnce(testing::Return(OK));
     EXPECT_CALL(
-        GetInstance<AppEngine_periodicRebootMock>(),
-        ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+        GetInstance<AppEngine_OwrParserMock>(),
+        ENGAPIAppBaseGetCurrentLocalTimeAsLong(testing::_))
         .Times(1)
         .WillOnce(testing::Return(ERROR));
     EXPECT_CALL(
