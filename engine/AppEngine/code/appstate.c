@@ -1823,6 +1823,10 @@ ITV_EXIT_REASON_CODE ENGAPIAppStateGetITVExitReasonCode(void)
                 reason = ITV_EXIT_REASON_SEG_SERVICE_TUNE_BACK_TIMER_EXPIRED;
                 break;
 
+            case AP_EV_MISC_EXIT_ITV_ON_SANCTION_OSD:
+                reason = ITV_EXIT_REASON_FP_SANCTION_OSD;
+                break;
+
             default:
                 /* Default Case unknown is initailized at the begining */
                 break;

@@ -164,6 +164,11 @@ static STATUS SerializeNetflixDiagnostics(_in_ NatEnv *env, jobject jNetflixDiag
                                                       _in_ DIAGNOSTICS_NETFLIX *netflix_diag_info);
 #endif /* FEATURE_NETFLIX_APP */
 
+#ifdef FEATURE_FP_MONITORING
+static STATUS SerializeFPMonitorDiagnostics(_in_ NatEnv *env,
+    _in_ jobject jFPMonitorDiagImplObj, _in_ const FP_MONITOR_DIAGNOSTICS_INFO *fp_diag_info);
+#endif /* FEATURE_FP_MONITORING */
+
 #ifdef FEATURE_CHANNEL_SEGMENTATION
 static STATUS SerialiseChannelSegmentationDiagnosticsInfo(
                      _in_ NatEnv *env, _out_ jobject jChannelSegmentationDiagnostics,
@@ -1584,6 +1589,58 @@ NATEXPORT jint NATCALL NATDIAGNOSTICS_natGetHDMICECDiagInfo(
     return jret;
 }
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
+
+#ifdef FEATURE_FP_MONITORING
+NATEXPORT jint NATCALL NATDIAGNOSTICS_natGetFPMonitorDiagInfo(
+    NatEnv *env, jclass thisClass, jobject jFPMonitorDiagImplObj)
+{
+    STATUS status = ERROR;
+    jint jret = JNI_ERROR;
+    FP_MONITOR_DIAGNOSTICS_INFO fp_monitor_diag_info = {0};
+
+    if ((env != NULL) && (jFPMonitorDiagImplObj != 0))
+    {
+        status = ENGAPIDiagnosticsGetFPMonitorDiagInfo(&fp_monitor_diag_info);
+        if (status == OK)
+        {
+            status = SerializeFPMonitorDiagnostics(env, jFPMonitorDiagImplObj,
+                &fp_monitor_diag_info);
+            if (status == OK)
+            {
+                jret = JNI_OK;
+            }
+        }
+    }
+
+    return jret;
+}
+
+static STATUS SerializeFPMonitorDiagnostics(_in_ NatEnv *env,
+    _in_ jobject jFPMonitorDiagImplObj, _in_ const FP_MONITOR_DIAGNOSTICS_INFO *fp_diag_info)
+{
+    STATUS status = ERROR;
+    JNI_FP_MONITOR_DIAGS_REF jni_fp_monitor_diags = NULLVAL;
+
+    jni_fp_monitor_diags = (JNI_FP_MONITOR_DIAGS_REF)
+        NAT_GET_OBJREF(env, jFPMonitorDiagImplObj);
+    if (jni_fp_monitor_diags != NULLVAL)
+    {
+        NAT_SET_BOOLEAN(env, jni_fp_monitor_diags, fpMonitorControl,
+            (jboolean)fp_diag_info->fp_monitor_control);
+        NAT_SET_INT(env, jni_fp_monitor_diags, minOvertFPReceptionTime,
+            (jint)fp_diag_info->min_overt_fp_reception_time);
+        NAT_SET_INT(env, jni_fp_monitor_diags, thresholdTime,
+            (jint)fp_diag_info->threshold_time);
+        NAT_SET_INT(env, jni_fp_monitor_diags, autoTuneTime,
+            (jint)fp_diag_info->auto_tune_time);
+        NAT_SET_INT(env, jni_fp_monitor_diags, lastSanctionAnsiTime,
+            (jint)fp_diag_info->last_sanction_ansi_time);
+        status = OK;
+    }
+
+    return status;
+}
+#endif /* FEATURE_FP_MONITORING */
 
 NATEXPORT jint NATCALL NATDIAGNOSTICS_natGetLastScanTime(NatEnv *env, jclass thisClass, jint jScanType)
 {

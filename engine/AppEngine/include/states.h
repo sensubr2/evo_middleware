@@ -105,7 +105,8 @@ typedef enum _ITV_EXIT_REASON_CODE
     ITV_EXIT_REASON_EPG_REQUEST                         = 33,   /* exit itv app based on EPG request */
     ITV_EXIT_REASON_PERIODIC_REBOOT                     = 34,
     ITV_EXIT_REASON_SEG_SERVICE_TUNE_BACK_TIMER_EXPIRED = 35,
-    ITV_EXIT_REASON_THRESHOLD_PERIODIC_REBOOT           = 36
+    ITV_EXIT_REASON_THRESHOLD_PERIODIC_REBOOT           = 36,
+    ITV_EXIT_REASON_FP_SANCTION_OSD                     = 37
 }ITV_EXIT_REASON_CODE;
 
 /* This holds the information regarding the status of device */

@@ -23,6 +23,15 @@
 #ifndef _FPMONITOR_H_
 #define _FPMONITOR_H_
 
+typedef struct _FP_MONITOR_DIAGNOSTICS_INFO
+{
+    BOOLEAN  fp_monitor_control;
+    ULONG min_overt_fp_reception_time;
+    ULONG threshold_time;
+    ULONG auto_tune_time;
+    ULONG last_sanction_ansi_time;
+} FP_MONITOR_DIAGNOSTICS_INFO;
+
 /* -------------------------------------------------------------------------
  * Enumerations
  * ------------------------------------------------------------------------- */
@@ -175,5 +184,22 @@ void EPGAPIRegisterFPMonitorSanctionOSDHandler(_in_ FPMonitorSanctionOSDHandler 
  * Returns     :  None
  ******************************************************************************/
 void ENGAPIFPMonitorClearSanctionState(void);
+
+/******************************************************************************
+ * Function    :  ENGAPIFPMonitorGetDiagnosticsInfo
+ *
+ * Description :  Retrieves the current FP monitoring diagnostics values for
+ *                MTR, TT, TOT and last sanction ANSI time (UTC). The
+ *                fp_monitor_control field indicates whether monitoring is
+ *                active and must be checked before consumers use the other
+ *                values. When monitoring is disabled, the application layer
+ *                ignores the remaining fields, so they may still reflect the
+ *                last configured or persisted values.
+ *
+ * Parameters  :  _out_ FP_MONITOR_DIAGNOSTICS_INFO *p_diag_info
+ *
+ * Returns     :  OK on success, ERROR if p_diag_info is NULL.
+ ******************************************************************************/
+STATUS ENGAPIFPMonitorGetDiagnosticsInfo(_out_ FP_MONITOR_DIAGNOSTICS_INFO *p_diag_info);
 
 #endif /* _FPMONITOR_H_ */

@@ -366,6 +366,12 @@ STATUS ENGAPIDiagnosticsGetCURLData(void *d)
         .ENGAPIDiagnosticsGetCURLData(d);
 }
 
+STATUS ENGAPIDiagnosticsGetFPMonitorDiagInfo(void *p_diag_info)
+{
+    return GetInstance<epgEngine_natdiagnosticsMock>()
+        .ENGAPIDiagnosticsGetFPMonitorDiagInfo(p_diag_info);
+}
+
 BOOLEAN ENGAPIVideoguardIsHDMIServiceAuthorized(void)
 {
     return GetInstance<epgEngine_natdiagnosticsMock>()

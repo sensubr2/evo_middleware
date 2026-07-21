@@ -106,6 +106,9 @@
 #include "epgads.h"
 #include "imagecaching.h"
 #include "clientdef.h"
+#ifdef ENABLE_FP_MONITORING
+#include "fpmonitor.h"
+#endif
 
 /* SafeC includes */
 #ifdef SAFEC_LIB_SUPPORT
@@ -1750,6 +1753,29 @@ STATUS
         return status;
     }
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
+
+#ifdef ENABLE_FP_MONITORING
+STATUS ENGAPIDiagnosticsGetFPMonitorDiagInfo(_out_ FP_MONITOR_DIAGNOSTICS_INFO *p_diag_info)
+{
+    STATUS status = ERROR;
+
+    EPGE_ENTRY_DBG(("ENGAPIDiagnosticsGetFPMonitorDiagInfo"));
+
+    if (p_diag_info != NULL)
+    {
+        status = ENGAPIFPMonitorGetDiagnosticsInfo(p_diag_info);
+        EPGE_DBG(("ENGAPIDiagnosticsGetFPMonitorDiagInfo: status=%d", status));
+    }
+    else
+    {
+        EPGE_ERROR_DBG(("ENGAPIDiagnosticsGetFPMonitorDiagInfo: NULL p_diag_info"));
+    }
+
+    EPGE_EXIT_DBG(("ENGAPIDiagnosticsGetFPMonitorDiagInfo"));
+
+    return status;
+}
+#endif /* ENABLE_FP_MONITORING */
 
 STATUS ENGAPIDiagnosticsGetABRStreamingDiagnostics(_out_ CORE_ABR_DIAGNOSTIC_INFO *abr_diagnostics)
 {

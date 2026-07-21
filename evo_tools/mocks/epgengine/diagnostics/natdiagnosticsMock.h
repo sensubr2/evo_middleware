@@ -195,6 +195,8 @@ public:
                 (void *d), ());
     MOCK_METHOD(STATUS, ENGAPIDiagnosticsGetCURLData,
                 (void *d), ());
+    MOCK_METHOD(STATUS, ENGAPIDiagnosticsGetFPMonitorDiagInfo,
+                (void *p_diag_info), ());
     MOCK_METHOD(BOOLEAN, ENGAPIVideoguardIsHDMIServiceAuthorized,
                 (), ());
 };

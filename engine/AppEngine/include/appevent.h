@@ -352,6 +352,7 @@ Swithcing engines (b/w mchai & Android Engine) In Evolution.
 #define AP_EV_MISC_CLOUDSYNC_SYNC_PROFILE                   (AP_EV_MISC_NOTIFY + 0x00000069UL)
 #define AP_EV_MISC_EXIT_ITV_APP                             (AP_EV_MISC_NOTIFY + 0x0000006AUL)
 #define AP_EV_MISC_CHANNEL_SEGMENTATION_UPDATE_EVENT        (AP_EV_MISC_NOTIFY + 0x0000006BUL)
+#define AP_EV_MISC_EXIT_ITV_ON_SANCTION_OSD                 (AP_EV_MISC_NOTIFY + 0x0000006CUL)
 #define AP_EV_MISC_NOTIFY_MASK                              (0xFFFFFF00UL)
 
 /* SI table Event notification from SDBM task*/

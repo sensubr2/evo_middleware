@@ -214,4 +214,10 @@ public interface ITVExitReasonCode {
 	 * EPG to display the periodic reboot popup and act.
 	 */
 	public static final int THRESHOLD_PERIODIC_REBOOT = 36;
+
+	/**
+	 * ITV exit due to FP monitoring sanction OSD. <br>
+	 * EPG to display the anti-piracy sanction popup.
+	 */
+	public static final int FP_SANCTION_OSD = 37;
 }

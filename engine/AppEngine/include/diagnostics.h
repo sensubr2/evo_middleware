@@ -939,6 +939,25 @@ STATUS
     ENGAPIDiagnosticsGetEDIDDiagnostics(_out_ DIAGNOSTIC_PARAMETER* diagnostic_parameter);
 #endif
 
+#if defined(ENABLE_FP_MONITORING) || defined(FEATURE_FP_MONITORING)
+#include "fpmonitor.h"
+
+/*************************************************************************/
+/* Function:     ENGAPIDiagnosticsGetFPMonitorDiagInfo                   */
+/*                                                                       */
+/* Description:  Get FP monitoring diagnostics information               */
+/*                                                                       */
+/* Returns:                                                              */
+/*   OK          If successful                                           */
+/*   ERROR       otherwise.                                              */
+/*                                                                       */
+/* Parameters:                                                           */
+/*   FP_MONITOR_DIAGNOSTICS_INFO* OUT p_diag_info                        */
+/*************************************************************************/
+STATUS
+    ENGAPIDiagnosticsGetFPMonitorDiagInfo(_out_ FP_MONITOR_DIAGNOSTICS_INFO *p_diag_info);
+#endif
+
 #ifdef FEATURE_HDMI_CEC_SUPPORT
 /*************************************************************************/
 /* Function:     ENGAPIGetHDMICECDiagInfo                                */

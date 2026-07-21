@@ -357,6 +357,7 @@ extern void  NatSetLongFromCInt(void *env, void *ref,
                        #field, (jlong)(value))
 
 /* All other NAT macros are harmless no-ops */
+#define NAT_SET_BOOLEAN(e, r, f, v)         ((void)(e),(void)(r),(void)(v))
 #define NAT_SET_INT(e, r, f, v)             ((void)(e),(void)(r),(void)(v))
 #define NAT_SET_LONG(e, r, f, v)            ((void)(e),(void)(r),(void)(v))
 #define NAT_SET_OBJECT(e, r, f, s, v)       ((void)(e),(void)(r),(void)(v))

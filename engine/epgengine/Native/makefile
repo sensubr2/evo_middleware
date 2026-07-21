@@ -264,6 +264,12 @@ else
 	export JAVA_FEATURE_TEVEL_SENSOR_SUPPORT:=off
 endif
 
+ifeq (used, $(strip $(FEATURE_FP_MONITORING)))
+	export JAVA_FEATURE_FP_MONITORING:=on
+else
+	export JAVA_FEATURE_FP_MONITORING:=off
+endif
+
 ifeq ($(FEATURE_ALL), on)
     export JAVA_FEATURE_ALL:=on
     export JAVA_FEATURE_EPGE_INTERNAL_REMOTE_ACTION_SUPPORT:=on

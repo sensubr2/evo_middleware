@@ -35,6 +35,9 @@ import com.nds.epg.diagnostics.ChannelSegmentationDiagnosticsInfo;
 //[FEATURE_HDMI_CEC_SUPPORT_START]//
 import com.nds.epg.diagnostics.HDMICecDiagnosticsInfo;
 //[FEATURE_HDMI_CEC_SUPPORT_END]//
+//[FEATURE_FP_MONITORING_START]//
+import com.nds.epg.diagnostics.FPMonitoringDiagnosticsInfo;
+//[FEATURE_FP_MONITORING_END]//
 
 /**
  * The <code>DiagnosticsManager</code> abstract class represents the mechanism
@@ -625,5 +628,17 @@ public abstract class DiagnosticsManager {
 	public abstract HDMICecDiagnosticsInfo getHDMICECDiagnosticsInfo()
 			throws DiagnosticsException;
 //[FEATURE_HDMI_CEC_SUPPORT_END]//
-}
 
+//[FEATURE_FP_MONITORING_START]//
+	/**
+	 * Gets the FP monitoring diagnostics information.
+	 * {@link com.nds.epg.diagnostics.FPMonitoringDiagnosticsInfo}
+	 *
+	 * @return FPMonitoringDiagnosticsInfo object
+	 * @throws DiagnosticsException When not able to retrieve FP monitoring
+	 *                              diagnostics information.
+	 */
+	public abstract FPMonitoringDiagnosticsInfo getFPMonitoringDiagnosticsInfo()
+			throws DiagnosticsException;
+//[FEATURE_FP_MONITORING_END]//
+}

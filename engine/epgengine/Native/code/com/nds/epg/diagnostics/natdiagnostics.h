@@ -204,6 +204,23 @@ typedef jobject JNI_HDMI_CEC_DIAGS_REF;
 #endif
 #endif /* FEATURE_HDMI_CEC_SUPPORT */
 
+#ifdef FEATURE_FP_MONITORING
+typedef struct _JNI_FP_MONITOR_DIAGS
+{
+    jboolean fpMonitorControl;
+    jint minOvertFPReceptionTime;
+    jint thresholdTime;
+    jint autoTuneTime;
+    jint lastSanctionAnsiTime;
+} JNI_FP_MONITOR_DIAGS;
+
+#ifndef FEATURE_STANDARD_JNI
+typedef JNI_FP_MONITOR_DIAGS* JNI_FP_MONITOR_DIAGS_REF;
+#else
+typedef jobject JNI_FP_MONITOR_DIAGS_REF;
+#endif
+#endif /* FEATURE_FP_MONITORING */
+
 #ifdef FEATURE_GIRGIT_MANAGER
 typedef struct _JNI_GIRGIT_CONFIG
 {
@@ -599,6 +616,11 @@ typedef jobject JNI_CS_DIAGNOSTICS_INFO_REF;
 #ifdef FEATURE_HDMI_CEC_SUPPORT
 #define NATDIAGNOSTICS_natGetHDMICECDiagInfo                  \
         Java_com_nds_core_epg_diagnostics_HDMICecDiagnosticsInfoImpl_natGetHDMICecDiagInfo
+#endif
+
+#ifdef FEATURE_FP_MONITORING
+#define NATDIAGNOSTICS_natGetFPMonitorDiagInfo                \
+        Java_com_nds_core_epg_diagnostics_FPMonitoringDiagnosticsInfoImpl_natGetFPMonitorDiagInfo
 #endif
 
 #ifdef FEATURE_HDMI_ENABLER

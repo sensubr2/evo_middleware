@@ -65,6 +65,7 @@
 #include "appenglog.h"
 
 #include "fpmonitor.h"
+#include "states.h"
 
 /* NIT table-type value for ENGAPIDvbSimGetLinkageService */
 /* TABLE_TYPE_NIT (2) is used from TABLE_TYPE_LINKAGE_DESC enum in client_cfg.h */
@@ -461,6 +462,53 @@ void ENGAPIFPMonitorClearSanctionState()
     EPGE_EXIT_DBG(("ENGAPIFPMonitorClearSanctionState"));
 }
 
+/******************************************************************************
+ *  Function    : ENGAPIFPMonitorGetDiagnosticsInfo
+ *
+ *  Description : Retrieves the FP monitoring diagnostics data. The
+ *                fp_monitor_control field indicates whether monitoring is
+ *                active and must be checked before consumers use the other
+ *                fields. When monitoring is disabled, the application layer
+ *                ignores the timing values and last sanction timestamp, so
+ *                they may still reflect the last configured or persisted
+ *                values. When monitoring is enabled, MTR/TT/TOT are returned
+ *                as configured and last sanction time (UTC ANSI time) is 0
+ *                until a sanction has occurred.
+ *
+ *  Parameters  : _out_ FP_MONITOR_DIAGNOSTICS_INFO *p_diag_info
+ *
+ *  Returns     : OK on success, ERROR if p_diag_info is NULL.
+ ******************************************************************************/
+STATUS ENGAPIFPMonitorGetDiagnosticsInfo(_out_ FP_MONITOR_DIAGNOSTICS_INFO *p_diag_info)
+{
+    STATUS status = ERROR;
+
+    EPGE_ENTRY_DBG(("ENGAPIFPMonitorGetDiagnosticsInfo"));
+
+    if (p_diag_info != NULL)
+    {
+        p_diag_info->fp_monitor_control = f_fp_monitor_info.fp_monitor_control;
+        p_diag_info->min_overt_fp_reception_time =
+            (ULONG)f_fp_monitor_info.min_overt_fp_reception_time;
+        p_diag_info->threshold_time =
+            (ULONG)f_fp_monitor_info.threshold_time;
+        p_diag_info->auto_tune_time =
+            (ULONG)f_fp_monitor_info.auto_tune_time;
+        p_diag_info->last_sanction_ansi_time =
+            f_fp_monitor_info.last_sanction_ansi_time;
+
+        status = OK;
+    }
+    else
+    {
+        EPGE_ERROR_DBG(("ENGAPIFPMonitorGetDiagnosticsInfo: NULL p_diag_info"));
+    }
+
+    EPGE_EXIT_DBG(("ENGAPIFPMonitorGetDiagnosticsInfo"));
+
+    return status;
+}
+
 /* =========================================================================
  * Private helper implementations
  * ========================================================================= */
@@ -522,6 +570,29 @@ static ULONG CalculateTTDelay(void)
 
 static void NotifySanctionEvent(void)
 {
+    STATUS status = ERROR;
+
+    status = ENGAPIAppBaseGetCurrentUTCTimeAsLong(
+        &f_fp_monitor_info.last_sanction_ansi_time);
+
+    if (status != OK)
+    {
+        f_fp_monitor_info.last_sanction_ansi_time = 0UL;
+        EPGE_ERROR_DBG(("NotifySanctionEvent: failed to capture sanction timestamp status=%d",
+            status));
+    }
+
+    if (ENGAPIStatesGetApplicationType() == A_ITV)
+    {
+        EPGE_DBG(("NotifySanctionEvent: invoking ApplicationExitInteractive"));
+        ENGAPIAppStateSetLastITVExitEvent(AP_EV_MISC_EXIT_ITV_ON_SANCTION_OSD);
+        ApplicationExitInteractive();
+    }
+    else
+    {
+        EPGE_DBG(("NotifySanctionEvent: EPG APP RUNNING"));
+    }
+
     if (f_sanction_handler != NULL)
     {
         EPGE_DBG(("NotifySanctionEvent: invoking handler auto_tune_time=%u",
