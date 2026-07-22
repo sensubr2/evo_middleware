@@ -883,8 +883,12 @@ STATUS APPMGR_SendCoreEventToApplication(ULONG event, void *payload)
 #ifdef FEATURE_SECURE_NVRAM_CLEAR
     if ((f_enable_secure_nvram_clear_key_listening == TRUE) && (event & EV_KEY_MASK ) == EV_KEY)
     {
+#ifdef FEATURE_USB_CAM   /*For TATAPLAY IVY box, KEY_UP is not getting processed due to task issue*/
+        if(appmgr_key_pld.state == KEY_DOWN)
+#else
         if(appmgr_key_pld.state == KEY_UP)
-        {
+#endif 
+		{
             ProcessKeysForSecureNVRAMClear(event);
         }
     }
