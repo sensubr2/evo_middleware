@@ -880,6 +880,11 @@ STATUS FPMONITOR_InitiateFPMonitor(void)
 {
     return GetInstance<AppEngine_dvbsimMock>().FPMONITOR_InitiateFPMonitor();
 }
+
+STATUS FPMONITOR_HandleEvent(FP_MONITOR_EVENT event, void *payload)
+{
+    return GetInstance<AppEngine_dvbsimMock>().FPMONITOR_HandleEvent(event, payload);
+}
 #endif /* ENABLE_FP_MONITORING */
 #ifdef EVOC_TARGET_ENABLED
 // DVBSIM utility functions
@@ -888,4 +893,3 @@ STATUS DVBSIM_CheckIfServRefIsInTable(LOCATOR *service_loc, BOOLEAN *service_fou
     return GetInstance<AppEngine_dvbsimMock>().DVBSIM_CheckIfServRefIsInTable(service_loc, service_found, service_index);
 }
 #endif
-

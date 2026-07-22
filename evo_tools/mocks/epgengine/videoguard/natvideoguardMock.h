@@ -13,7 +13,7 @@
  * Only the genuine external dependencies these three functions call
  * are represented as MOCK_METHOD entries so the tests can EXPECT_CALL
  * on them:
- *   - EPGAPIRegisterFPMonitorSanctionOSDHandler,
+ *   - ENGAPIRegisterFPMonitorSanctionOSDHandler,
  *     ENGAPIFPMonitorClearSanctionState and NatCallVoidMethodNParams
  *     are mocked directly in this header/epgEngine_natvideoguardMock.
  *   - NatGetObjClass / NatGetMethodID / NatSetPersistObject /
@@ -82,7 +82,7 @@ public:
     epgEngine_natvideoguardMock() {}
 
     /* Mock methods for the FP monitoring external API dependencies */
-    MOCK_METHOD(void, EPGAPIRegisterFPMonitorSanctionOSDHandler,
+    MOCK_METHOD(void, ENGAPIRegisterFPMonitorSanctionOSDHandler,
         (FPMonitorSanctionOSDHandler handler), ());
     MOCK_METHOD(void, ENGAPIFPMonitorClearSanctionState, (), ());
 

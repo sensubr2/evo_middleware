@@ -30,8 +30,9 @@ load status management, the filtered category service list retrieval, and the
     ensuring ``ENGAPIDvbSimGetSITableLoadStatus`` still behaves as expected (returning the
     default un-set state).
 *   **DVBSIM_Handler NIT_UPDATED:** Verifying that the ``AP_EV_SDBM_NIT_UPDATED`` case
-    calls ``FPMONITOR_InitiateFPMonitor()`` exactly once, and that the handler returns
-    ``STATUS_CONTINUE`` regardless of whether that call succeeds or fails.
+    calls ``FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, NULL)`` exactly once,
+    and that the handler returns ``STATUS_CONTINUE`` regardless of whether that call
+    succeeds or fails.
 
 Test Case Details
 -----------------
@@ -145,16 +146,55 @@ scenarios covered, and expected outcomes.
    * - 19
      - ``DVBSIM_Handler_NitUpdated_FPMonitorCalledOnce_TestPositive``
      - Call `DVBSIM_Handler` with `AP_EV_SDBM_NIT_UPDATED` and a zero-initialised
-       `PL_APP_NEW_NIT_SUB_TABLE` payload. `FPMONITOR_InitiateFPMonitor` is expected to
-       be called exactly once and returns `OK`. NiceMock defaults cover all other
-       dependencies (ProcessNewNIT sub-calls, TRANSPORTSTREAM, STORAGE).
-     - `FPMONITOR_InitiateFPMonitor` is called once; handler returns `STATUS_CONTINUE`.
+       `PL_APP_NEW_NIT_SUB_TABLE` payload. `FPMONITOR_HandleEvent` is expected to
+       be called exactly once with event=`FP_MONITOR_EVENT_NIT_RECEIVED`, payload=NULL,
+       and returns `OK`. NiceMock defaults cover all other dependencies (ProcessNewNIT
+       sub-calls, TRANSPORTSTREAM, STORAGE).
+     - `FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, NULL)` is called once;
+       handler returns `STATUS_CONTINUE`.
    * - 20
      - ``DVBSIM_Handler_NitUpdated_FPMonitorReturnsError_HandlerStillOk_TestNegative``
      - Call `DVBSIM_Handler` with `AP_EV_SDBM_NIT_UPDATED` and a zero-initialised
-       `PL_APP_NEW_NIT_SUB_TABLE` payload. `FPMONITOR_InitiateFPMonitor` is expected to
-       be called exactly once but returns `ERROR`. Verifies that the handler ignores the
-       error (the return is cast to void in source) and still returns `STATUS_CONTINUE`.
-     - `FPMONITOR_InitiateFPMonitor` is called once; handler returns `STATUS_CONTINUE`
-       regardless of the error.
+       `PL_APP_NEW_NIT_SUB_TABLE` payload. `FPMONITOR_HandleEvent` is expected to
+       be called exactly once with event=`FP_MONITOR_EVENT_NIT_RECEIVED`, payload=NULL,
+       but returns `ERROR`. Verifies that the handler ignores the error (the return is
+       not checked in source) and still returns `STATUS_CONTINUE`.
+     - `FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, NULL)` is called once;
+       handler returns `STATUS_CONTINUE` regardless of the error.
+
+Summary
+=======
+
+Total DvbSim Test Cases: **20**
+
+Test Breakdown:
+  - ENGAPIDvbSimGetSITableLoadStatus parameter validation tests: **2** (2 negative)
+  - ENGAPIDvbSimGetSITableLoadStatus table status tests: **14** (14 positive - 7 loaded, 7 not loaded)
+  - DVBSIM_GetFilteredCategoryServiceList tests: **2** (2 positive)
+  - DVBSIM_Handler NIT_UPDATED integration tests: **2** (1 positive, 1 negative)
+
+All tests follow L1 best practices with:
+  - TestPositive/TestNegative suffix naming convention
+  - EXPECT_CALL with exact .Times() counts
+  - Clear test documentation with @test headers
+  - Comprehensive scenario coverage
+
+**Test Coverage:**
+  - Parameter validation (NULL checks, invalid inputs)
+  - SI table load status management for all table types (NIT, BAT, SDT, EIT P/F, EIT Schedule, EIT REF, SDT_ALL_DUMMY)
+  - SDBM integration for NIT and BAT tables
+  - Filtered category service list retrieval with user criteria handling
+  - DVBSIM_Handler event dispatcher for NIT_UPDATED events
+  - FP Monitor integration via FPMONITOR_HandleEvent
+
+**Integration Points:**
+  - SDBM_API_SetSITableLoadStatus (mocked for NIT/BAT)
+  - FPMONITOR_HandleEvent (mocked for NIT_UPDATED event handling)
+  - SDBM_API_GetCategoryServiceData (mocked for filtered service list)
+
+**Build Configuration:**
+  - Component: AppEngine/si
+  - Source file: dvbsim.c
+  - Mock files: dvbsimMock.h/cpp, owrparserMock.h/cpp
+  - Test fixture: AppEngineDvbsimTest
 

@@ -23,25 +23,50 @@
 #ifndef _FPMONITOR_H_
 #define _FPMONITOR_H_
 
-typedef struct _FP_MONITOR_DIAGNOSTICS_INFO
-{
-    BOOLEAN  fp_monitor_control;
-    ULONG min_overt_fp_reception_time;
-    ULONG threshold_time;
-    ULONG auto_tune_time;
-    ULONG last_sanction_ansi_time;
-} FP_MONITOR_DIAGNOSTICS_INFO;
 
 /* -------------------------------------------------------------------------
  * Enumerations
  * ------------------------------------------------------------------------- */
 
-typedef enum _FP_SANCTION_STATUS
+/* FP Monitor events - tracks system level events which are interested for FP monitor */
+typedef enum _FP_MONITOR_EVENT
 {
-    FP_SANCTION_STATUS_NONE = 0,
-    FP_SANCTION_STATUS_APPLIED,
-    FP_SANCTION_STATUS_REMOVED
-} FP_SANCTION_STATUS;
+    FP_MONITOR_EVENT_NONE = 0,                 /* No event */
+    FP_MONITOR_EVENT_NIT_RECEIVED,             /* NIT received with FP descriptor */
+    FP_MONITOR_EVENT_OVERT_FP_RECEIVED,        /* Overt FP EMM received */
+    FP_MONITOR_EVENT_STANDBY,                  /* Standby mode change */
+    FP_MONITOR_EVENT_PMT_UPDATE,               /* PMT update - channel change (FTA and third party) */
+    FP_MONITOR_EVENT_SIGNAL_STATUS,            /* Signal lock status change */
+    FP_MONITOR_EVENT_CA_PROBLEM,               /* CA viewing problem */
+    FP_MONITOR_EVENT_MAX
+} FP_MONITOR_EVENT;
+
+/* -------------------------------------------------------------------------
+ * FP Monitor Event Payload Structure
+ * ------------------------------------------------------------------------- */
+typedef union _FP_MONITOR_EVENT_PAYLOAD
+{
+    int operating_mode;                    /* For STANDBY event */
+    struct
+    {
+        int tuning_status;
+        USHORT context_id;
+    } signal_lock_info;                    /* For SIGNAL_STATUS event */
+    ULONG ca_msg_num;                      /* For CA_VIEWING_PROBLEM event - CA message number */
+} FP_MONITOR_EVENT_PAYLOAD;
+
+
+/* FP Monitor state machine - tracks timer and monitoring state */
+typedef enum _FP_MONITOR_STATE
+{
+    FP_MONITOR_STATE_IDLE = 0,                 /* No timers running, monitoring inactive */
+    FP_MONITOR_STATE_MTR_TIMER_RUNNING,        /* MTR timer is active */
+    FP_MONITOR_STATE_THRESHOLD_TIMER_RUNNING,  /* Threshold (TT) timer is active */
+    FP_MONITOR_STATE_MTR_TIMER_STOPPED,        /* MTR timer stopped (e.g., due to standby) */
+    FP_MONITOR_STATE_THRESHOLD_TIMER_STOPPED,  /* Threshold timer stopped (e.g., due to standby) */
+    FP_MONITOR_STATE_SANCTION_APPLIED,         /* Sanction state notified to EPG to display OSD, auto-tune pending */
+    FP_MONITOR_STATE_SANCTION_CLEARED          /* Sanction cleared and tune to landing channel and restart monitoring cycle */
+} FP_MONITOR_STATE;
 
 /* -------------------------------------------------------------------------
  * FP monitoring status information structure
@@ -53,10 +78,19 @@ typedef struct _FP_MONITOR_STATUS_INFO
     UBYTE              min_overt_fp_reception_time;  /* minimum overt FP reception (MTR) cycle time (minutes) */
     UBYTE              threshold_time;               /* sanction threshold time (TT) in minutes */
     UBYTE              auto_tune_time;               /* auto tune time (TOT) in seconds */
-    BOOLEAN            fp_received;                  /* TRUE if FP EMM received */
-    FP_SANCTION_STATUS fp_sanction_status;           /* none, applied or removed */
+    FP_MONITOR_EVENT   fp_monitor_event;             /* Current/last FP monitor event type */
+    FP_MONITOR_STATE   fp_monitor_state;             /* Current state in FP monitoring state machine */
     ULONG              last_sanction_ansi_time;      /* ANSI time of last sanction */
 } FP_MONITOR_STATUS_INFO;
+
+typedef struct _FP_MONITOR_DIAGNOSTICS_INFO
+{
+    BOOLEAN  fp_monitor_control;
+    USHORT min_overt_fp_reception_time;
+    USHORT threshold_time;
+    USHORT auto_tune_time;
+    ULONG last_sanction_ansi_time;
+} FP_MONITOR_DIAGNOSTICS_INFO;
 
 /* -------------------------------------------------------------------------
  * Callback typedef for sanction OSD notification
@@ -73,33 +107,6 @@ typedef STATUS (*FPMonitorSanctionOSDHandler)(_in_ UBYTE auto_tune_time);
  * ------------------------------------------------------------------------- */
 
 /******************************************************************************
- * Function    :  FPMONITOR_InitiateFPMonitor
- *
- * Description :  Retrieves the Anti-Piracy stream check private descriptor
- *                from the NIT linkage descriptor via
- *                ENGAPIDvbSimGetLinkageService() using the project-specific
- *                linkage type from CLIENT_GetLinkageTypePerFeature(), and
- *                updates the internal FP monitoring parameters. Called from
- *                dvbsim.c on new NIT reception. Starts the MTR monitoring
- *                timer when the feature is enabled.
- *
- *                Expected byte layout of the returned descriptor buffer:
- *                  buffer[0] - total size of the array in bytes
- *                  buffer[1] - feature enabler: 0 = Disable, 1 = Enable
- *                  buffer[2] - min overt FP reception time in minutes (MTR)
- *                              (mandatory when feature is enabled)
- *                  buffer[3] - sanction threshold time in minutes (TT)
- *                              (mandatory when feature is enabled)
- *                  buffer[4] - auto tune timeout in seconds (TOT)
- *                              (mandatory when feature is enabled)
- *
- * Parameters  :  None
- *
- * Returns     :  OK on success, ERROR if NIT data unavailable or malformed.
- ******************************************************************************/
-STATUS FPMONITOR_InitiateFPMonitor(void);
-
-/******************************************************************************
  * Function    :  FPMONITOR_StartTimer
  *
  * Description :  Starts the FP EMM monitoring MTR timer when monitoring is
@@ -108,8 +115,7 @@ STATUS FPMONITOR_InitiateFPMonitor(void);
  *                and then triggers the TT timer with a random delay in
  *                [1, threshold_time] * 60000 ms.
  *
- *                Called from FPMONITOR_InitiateFPMonitor after NIT parameters
- *                are available.
+ *                Called internally after NIT parameters are parsed.
  *
  * Parameters  :  None
  *
@@ -143,20 +149,7 @@ void FPMONITOR_StopTimer(void);
 STATUS FPMONITOR_RestartTimer(void);
 
 /******************************************************************************
- * Function    :  FPMonitor_HandleOvertFPReceived
- *
- * Description :  Handles an overt FP received notification. Updates the FP
- *                received state and restarts the monitoring timer only when
- *                monitoring is enabled and sanction is not already applied.
- *
- * Parameters  :  None
- *
- * Returns     :  OK on success, ERROR otherwise.
- ******************************************************************************/
-STATUS FPMonitor_HandleOvertFPReceived(void);
-
-/******************************************************************************
- * Function    :  EPGAPIRegisterFPMonitorSanctionOSDHandler
+ * Function    :  ENGAPIRegisterFPMonitorSanctionOSDHandler
  *
  * Description :  Registers the EPGEngine sanction OSD notification callback.
  *                The registered handler is invoked when the FP monitoring
@@ -167,7 +160,7 @@ STATUS FPMonitor_HandleOvertFPReceived(void);
  *
  * Returns     :  None
  ******************************************************************************/
-void EPGAPIRegisterFPMonitorSanctionOSDHandler(_in_ FPMonitorSanctionOSDHandler handler);
+void ENGAPIRegisterFPMonitorSanctionOSDHandler(_in_ FPMonitorSanctionOSDHandler handler);
 
 
 /******************************************************************************
@@ -199,7 +192,22 @@ void ENGAPIFPMonitorClearSanctionState(void);
  * Parameters  :  _out_ FP_MONITOR_DIAGNOSTICS_INFO *p_diag_info
  *
  * Returns     :  OK on success, ERROR if p_diag_info is NULL.
- ******************************************************************************/
+******************************************************************************/
 STATUS ENGAPIFPMonitorGetDiagnosticsInfo(_out_ FP_MONITOR_DIAGNOSTICS_INFO *p_diag_info);
+
+/******************************************************************************
+
+ * Function    :  FPMONITOR_HandleEvent
+ *
+ * Description :  Main event handler for FP monitoring. Central dispatcher for
+ *                all FP monitoring events from various sources (PMT updates,
+ *                standby changes, signal status, card status, etc.).
+ *
+ * Parameters  :   _in_ event   - FP monitor event type
+ *                _in_ payload - Event-specific payload (can be NULL if no data needed)
+ *
+ * Returns     :  OK on success, ERROR otherwise
+ ******************************************************************************/
+STATUS FPMONITOR_HandleEvent(_in_ FP_MONITOR_EVENT event, _in_ void *payload);
 
 #endif /* _FPMONITOR_H_ */

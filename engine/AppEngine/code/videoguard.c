@@ -4134,6 +4134,11 @@ static STATUS HandleCAStatus_CA_NEW_PMT_UPDATE(_in_ PL_CA_NEW_PMT_UPDATE * paylo
                 parental_payload.private_data = (TAG)(ULONG)context_id;
 
                 status = VIDEOGUARD_HandleParentalRatingEvent(&parental_payload);
+
+#ifdef ENABLE_FP_MONITORING
+                /* Handle PMT update for FP monitoring using event-based architecture */
+                FPMONITOR_HandleEvent(FP_MONITOR_EVENT_PMT_UPDATE, NULL);
+#endif
             }
         }
     }
@@ -6566,6 +6571,11 @@ static void
     {
         CONTEXT_ID primary_context_id = CONTEXT_ID_INVALID;
         STATUS status = ERROR;
+#ifdef ENABLE_FP_MONITORING
+        USHORT context_index = 0;
+        ULONG msg_num = APP_CA_MSG_CLEAR;
+        FP_MONITOR_EVENT_PAYLOAD fp_payload = {0};
+#endif
 
         EPGE_DBG(("NotifyVGStatus: Input - Type = %d,  Locator: Type = %d, Purchase Status = %d, context_id = %d", \
         notification_type, locator->loc_type, purchase_status, context_id));
@@ -6623,6 +6633,16 @@ static void
         {
             EPGE_DBG(("NOTICE: cannot notify CA/VG Status to app, as handler is not registered"));
         }
+
+#ifdef ENABLE_FP_MONITORING
+        if (OK == GetIndexFromContextID(primary_context_id, &context_index))
+        {
+           GetAppCAMsg(context_index, &msg_num);
+        }
+        /* Handle CA message display for FP monitoring */
+        fp_payload.ca_msg_num = msg_num;
+        FPMONITOR_HandleEvent(FP_MONITOR_EVENT_CA_PROBLEM, &fp_payload);
+#endif
 
         /* The below part is to notify context listeners */
         NotifyContextStatusChange( context_id, event );
@@ -14627,7 +14647,8 @@ static STATUS HandleCAStatus_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS(_in_ PL_CA_FP_
 
     if (fp_msg->fp_display_status == FP_RECEIVED)
     {
-        status = FPMonitor_HandleOvertFPReceived();
+        /* Handle overt FP received event */
+        status = FPMONITOR_HandleEvent(FP_MONITOR_EVENT_OVERT_FP_RECEIVED, NULL);
     }
 
     return status;

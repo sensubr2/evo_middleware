@@ -103,6 +103,9 @@
 #include "streamstate.h"
 #include "remotebook.h"
 #include "videoguard.h"
+#ifdef ENABLE_FP_MONITORING
+#include "fpmonitor.h"
+#endif
 #include "housekeeping.h"
 #include "storage.h"
 #include "epgads.h"
@@ -4417,6 +4420,9 @@ static void NotifyCurrentLockStatus(_in_ USHORT tuner_id,_in_ BOOLEAN is_tuner_m
 #ifdef FEATURE_EMS_TEST_FRAME_WORK
         EMS_SRV_MSG             msg={0};
 #endif /* FEATURE_EMS_TEST_FRAME_WORK */
+#ifdef ENABLE_FP_MONITORING
+    FP_MONITOR_EVENT_PAYLOAD fp_payload = {0};
+#endif
     SIGNAL_LOCK_INFO signal_info = {TUNING_STATUS_NOT_AVAILABLE, CONTEXT_ID_INVALID};
 
     if (tuner_id < EPGE_MAX_NUM_TUNERS)
@@ -4460,6 +4466,12 @@ static void NotifyCurrentLockStatus(_in_ USHORT tuner_id,_in_ BOOLEAN is_tuner_m
             }
 #endif
 
+#ifdef ENABLE_FP_MONITORING
+            /* Handle signal status for FP monitoring using event-based architecture */
+            fp_payload.signal_lock_info.context_id = f_tuning_status[context_index].context_id;
+            fp_payload.signal_lock_info.tuning_status = f_tuning_status[context_index].current_tuning_status;
+            FPMONITOR_HandleEvent(FP_MONITOR_EVENT_SIGNAL_STATUS, &fp_payload);
+#endif
 /* For Non Java EPG projects, no monitoring is being done and tuning status is not updated,
      hence tuning status needs to be updated seperately */
 #ifdef FEATURE_OPEN_APP_SUPPORT

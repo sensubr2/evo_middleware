@@ -25,8 +25,11 @@
  *        declarations for fpmonitor.c testing.
  *        Only external component mocks are used — AppEngine-internal
  *        functions (TIMERUTIL_*, ENGAPIDvbSimGetLinkageService path
- *        through dvbsim.c, storage.c, etc.) are compiled as real code
- *        from src.mk.
+ *        through dvbsim.c, storage.c, ENGAPISystemGetSTBOpertingMode
+ *        through system.c, etc.) are compiled as real code from src.mk.
+ *        External APIs mocked: APISetTimerCallback, APIClearTimerCallback,
+ *        APIMalloc, APIFree, APIGetSTBOperatingMode, CLIENT_*, STORAGE_API_*,
+ *        APIGetNITLinkageDescriptor.
  */
 
 #ifndef FPMONITOR_TEST_H
@@ -35,64 +38,56 @@
 #include "core_4_0CommonMock.h"
 #include "Client_CfgCommonMock.h"
 #include "storage_utilCommonMock.h"
+#include "AppEngineCommonMock.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#include <time.h>
-#include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
-#include <unistd.h>
+#include <string.h>
+#include <stdio.h>
 
 #include "type.h"
 #include "device.h"
+
+/* XTV includes */
 #include "xtv1_037.h"
 
+/* API includes */
 #include "apitype.h"
+#include "api_ffs.h"
+#include <sys/stat.h>
+#include <stdbool.h>
+#include "apimhc.h"
+#include "apicaci.h"
+#include "appevent.h"
+#include "apicagen.h"
+#include "apiofs.h"
 #include "apisvm.h"
 #include "apisienq.h"
-#include "apicagen.h"
-#include "apicaprv.h"
 #include "apigui.h"
-#include "apiofs.h"
-#include "apiinit.h"
-#include "apirtc.h"
-#include "apidld.h"
-#include "appmgr.h"
-#include "apicontext.h"
 #include "apiprov.h"
-#include "api_ffs.h"
-#include "locator.h"
+#include "apicaprv.h"
+#include "apicontext.h"
+#include "apirtc.h"
 
-#ifdef SAFEC_LIB_SUPPORT
-#include "safe_types.h"
-#include "safe_lib_errno.h"
-#include "safec_mem_lib.h"
-#include "safec_str_lib.h"
-#endif
 
+#include "appbase.h"
+#include "states.h"
+/* Nvram */
 #include "memcfg.h"
 #include "psclite_nvram.h"
 #include "storage_api.h"
 #include "client_cfg.h"
-
-#include "appbase.h"
-#include "states.h"
 #include "transportstream.h"
-#include "istorage.h"
-#include "system.h"
-#include "appevent.h"
+
 #include "dvbsim.h"
-#include "dvbeim.h"
-#include "purchase.h"
-#include "xtvsim.h"
-#include "xtveim.h"
-#include "xtvappinit.h"
+#include "parental.h"
+#include "videoguard.h"
 #include "streamstate.h"
+
 #include "appenglog.h"
-#include "swdownload.h"
 #include "fpmonitor.h"
 
 #ifdef __cplusplus
@@ -109,7 +104,8 @@ extern "C" {
  */
 class AppEngineFPMonitorMocks : public Core_4_0CommonMock,
                                  public core_4_0Client_cfgMock,
-                                 public storage_utilCommonMock
+                                 public storage_utilCommonMock,
+                                 public AppEngineCommonMock
 {
 public:
     AppEngineFPMonitorMocks();

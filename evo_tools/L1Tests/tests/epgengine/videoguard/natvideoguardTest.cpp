@@ -93,7 +93,7 @@ TEST_F(Epgengine_natvideoguardTest,
     jobject mockCallback = reinterpret_cast<jobject>(reinterpret_cast<void*>(0x2000));
 
     EXPECT_CALL(GetInstance<epgEngine_natvideoguardMock>(),
-        EPGAPIRegisterFPMonitorSanctionOSDHandler(
+        ENGAPIRegisterFPMonitorSanctionOSDHandler(
             static_cast<FPMonitorSanctionOSDHandler>(NULL)))
         .Times(1);
 
@@ -119,7 +119,7 @@ TEST_F(Epgengine_natvideoguardTest,
 TEST_F(Epgengine_natvideoguardTest,
     NATVIDEOGUARD_natSetFPSanctionOSDListener_ZeroCallbackObjectTestNegative) {
     EXPECT_CALL(GetInstance<epgEngine_natvideoguardMock>(),
-        EPGAPIRegisterFPMonitorSanctionOSDHandler(
+        ENGAPIRegisterFPMonitorSanctionOSDHandler(
             static_cast<FPMonitorSanctionOSDHandler>(NULL)))
         .Times(1);
 
@@ -165,7 +165,7 @@ TEST_F(Epgengine_natvideoguardTest,
         .WillOnce(Return(mockCallback));
 
     EXPECT_CALL(GetInstance<epgEngine_natvideoguardMock>(),
-        EPGAPIRegisterFPMonitorSanctionOSDHandler(testing::_))
+        ENGAPIRegisterFPMonitorSanctionOSDHandler(testing::_))
         .Times(1);
 
     Java_com_nds_core_epg_videoguard_VideoGuardManagerImpl_natSetFPSanctionOSDListener(
@@ -173,7 +173,7 @@ TEST_F(Epgengine_natvideoguardTest,
 
     /* Now deregister; the previously persisted object must be cleared. */
     EXPECT_CALL(GetInstance<epgEngine_natvideoguardMock>(),
-        EPGAPIRegisterFPMonitorSanctionOSDHandler(
+        ENGAPIRegisterFPMonitorSanctionOSDHandler(
             static_cast<FPMonitorSanctionOSDHandler>(NULL)))
         .Times(1);
 
@@ -214,7 +214,7 @@ TEST_F(Epgengine_natvideoguardTest,
         .Times(0);
 
     EXPECT_CALL(GetInstance<epgEngine_natvideoguardMock>(),
-        EPGAPIRegisterFPMonitorSanctionOSDHandler(testing::_))
+        ENGAPIRegisterFPMonitorSanctionOSDHandler(testing::_))
         .Times(0);
 
     Java_com_nds_core_epg_videoguard_VideoGuardManagerImpl_natSetFPSanctionOSDListener(
@@ -230,7 +230,7 @@ TEST_F(Epgengine_natvideoguardTest,
  *           the function looks up the "onFPSanctionOSD"/"(I)V" method,
  *           persists the callback object via NAT_SET_PERSIST_OBJECT,
  *           and registers NotifyJava_FPSanctionOSD via
- *           EPGAPIRegisterFPMonitorSanctionOSDHandler.
+ *           ENGAPIRegisterFPMonitorSanctionOSDHandler.
  * @param[in]    : NatEnv = valid, jclass, jobject = 0x2000
  * @return       : None
  **/
@@ -255,7 +255,7 @@ TEST_F(Epgengine_natvideoguardTest,
         .WillOnce(Return(mockCallback));
 
     EXPECT_CALL(GetInstance<epgEngine_natvideoguardMock>(),
-        EPGAPIRegisterFPMonitorSanctionOSDHandler(testing::_))
+        ENGAPIRegisterFPMonitorSanctionOSDHandler(testing::_))
         .Times(1);
 
     Java_com_nds_core_epg_videoguard_VideoGuardManagerImpl_natSetFPSanctionOSDListener(
@@ -300,7 +300,7 @@ TEST_F(Epgengine_natvideoguardTest,
         .WillOnce(Return(mockCallback2));
 
     EXPECT_CALL(GetInstance<epgEngine_natvideoguardMock>(),
-        EPGAPIRegisterFPMonitorSanctionOSDHandler(testing::_))
+        ENGAPIRegisterFPMonitorSanctionOSDHandler(testing::_))
         .Times(2);
 
     Java_com_nds_core_epg_videoguard_VideoGuardManagerImpl_natSetFPSanctionOSDListener(
@@ -347,7 +347,7 @@ TEST_F(Epgengine_natvideoguardTest,
         .WillOnce(Return(mockCallback));
 
     EXPECT_CALL(GetInstance<epgEngine_natvideoguardMock>(),
-        EPGAPIRegisterFPMonitorSanctionOSDHandler(testing::_))
+        ENGAPIRegisterFPMonitorSanctionOSDHandler(testing::_))
         .Times(1);
 
     Java_com_nds_core_epg_videoguard_VideoGuardManagerImpl_natSetFPSanctionOSDListener(
@@ -378,7 +378,7 @@ TEST_F(Epgengine_natvideoguardTest,
 
     /* Ensure any callback state from a previous test is cleared. */
     EXPECT_CALL(GetInstance<epgEngine_natvideoguardMock>(),
-        EPGAPIRegisterFPMonitorSanctionOSDHandler(
+        ENGAPIRegisterFPMonitorSanctionOSDHandler(
             static_cast<FPMonitorSanctionOSDHandler>(NULL)))
         .Times(1);
 

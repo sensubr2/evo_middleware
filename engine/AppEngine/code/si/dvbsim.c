@@ -2033,7 +2033,8 @@ STATUS DVBSIM_Handler(_in_ ULONG event, _in_ void *payload)
             }
 #endif /* FEATURE_ONEWAY_RECOMMENDATIONS */
 #ifdef ENABLE_FP_MONITORING
-            (void)FPMONITOR_InitiateFPMonitor();
+            /* Notify FP monitor that NIT has been received */
+            FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, NULL);
 #endif /* ENABLE_FP_MONITORING */
 
             break;

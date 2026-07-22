@@ -87,6 +87,7 @@
 #endif
 
 #ifdef FEATURE_FP_MONITORING
+#include "transportstream.h"
 #include "fpmonitor.h"
 #endif /* FEATURE_FP_MONITORING */
 
@@ -541,7 +542,7 @@ void
 #ifdef FEATURE_FP_MONITORING
        FPSanctionOSDCallbackObj   = 0;
        FPSanctionOSDCallbackMeth  = NULLVAL;
-       EPGAPIRegisterFPMonitorSanctionOSDHandler(NULL);
+       ENGAPIRegisterFPMonitorSanctionOSDHandler(NULL);
 #endif /* FEATURE_FP_MONITORING */
     }
 
@@ -709,7 +710,7 @@ NATEXPORT void NATCALL NATVIDEOGUARD_natSetFPSanctionOSDListener(NatEnv *env, jc
 
     if ((env == NULL) || (callbackObject == 0))
     {
-        EPGAPIRegisterFPMonitorSanctionOSDHandler(NULL);
+        ENGAPIRegisterFPMonitorSanctionOSDHandler(NULL);
         if (FPSanctionOSDCallbackObj != 0)
         {
             NAT_CLEAR_PERSIST_OBJECT(env, FPSanctionOSDCallbackObj);
@@ -732,7 +733,7 @@ NATEXPORT void NATCALL NATVIDEOGUARD_natSetFPSanctionOSDListener(NatEnv *env, jc
                 FPSanctionOSDCallbackObj = NAT_SET_PERSIST_OBJECT(env, FPSanctionOSDCallbackObj);
             }
             gEnv = env;
-            EPGAPIRegisterFPMonitorSanctionOSDHandler(NotifyJava_FPSanctionOSD);
+            ENGAPIRegisterFPMonitorSanctionOSDHandler(NotifyJava_FPSanctionOSD);
         }
     }
 }

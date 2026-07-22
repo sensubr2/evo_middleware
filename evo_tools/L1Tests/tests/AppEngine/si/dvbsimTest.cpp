@@ -471,18 +471,20 @@ TEST_F(AppEngineDvbsimTest, positive_GetFilteredCategoryServiceList_UserCriteria
 * DVBSIM_Handler (AP_EV_SDBM_NIT_UPDATED case):
 *       When a new NIT sub-table is received, the handler processes the NIT via
 *       ProcessNewNIT(), calls TRANSPORTSTREAM_HandleNewNIT(), STORAGE_HandleNewNit(),
-*       and (when ENABLE_FP_MONITORING is defined) calls FPMONITOR_InitiateFPMonitor().
-*       The handler always returns STATUS_CONTINUE.
+*       and (when ENABLE_FP_MONITORING is defined) calls
+*       FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, NULL) to notify the
+*       FP monitoring module. The handler always returns STATUS_CONTINUE.
 **************************************************************************************************/
 
 /**
 * @test Case Number: 19
-* @brief: DVBSIM_Handler with AP_EV_SDBM_NIT_UPDATED calls FPMONITOR_InitiateFPMonitor
-*         once and returns STATUS_CONTINUE on success.
+* @brief: DVBSIM_Handler with AP_EV_SDBM_NIT_UPDATED calls FPMONITOR_HandleEvent
+*         once with FP_MONITOR_EVENT_NIT_RECEIVED and returns STATUS_CONTINUE on success.
 * @details: Verify that when DVBSIM_Handler receives AP_EV_SDBM_NIT_UPDATED and
-*           FPMONITOR_InitiateFPMonitor returns OK, the mock is called exactly once
-*           and the handler returns STATUS_CONTINUE. NiceMock provides safe defaults
-*           for all other dependencies (e.g. ProcessNewNIT sub-calls).
+*           FPMONITOR_HandleEvent returns OK, the mock is called exactly once with
+*           event=FP_MONITOR_EVENT_NIT_RECEIVED and payload=NULL, and the handler
+*           returns STATUS_CONTINUE. NiceMock provides safe defaults for all other
+*           dependencies (e.g. ProcessNewNIT sub-calls).
 * @param[in]    :  event  = AP_EV_SDBM_NIT_UPDATED
 * @param[in]    :  payload = zero-initialised PL_APP_NEW_NIT_SUB_TABLE
 * @return       :  STATUS_CONTINUE
@@ -493,10 +495,10 @@ TEST_F(AppEngineDvbsimTest,
     PL_APP_NEW_NIT_SUB_TABLE payload = {};
     STATUS result = ERROR;
 
-    /* Expect FPMONITOR_InitiateFPMonitor to be called exactly once and return OK */
+    /* Expect FPMONITOR_HandleEvent to be called exactly once with NIT_RECEIVED event and return OK */
     EXPECT_CALL(
         GetInstance<AppEngine_dvbsimMock>(),
-        FPMONITOR_InitiateFPMonitor())
+        FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, nullptr))
         .Times(1)
         .WillOnce(Return(OK));
 
@@ -511,11 +513,11 @@ TEST_F(AppEngineDvbsimTest,
 /**
 * @test Case Number: 20
 * @brief: DVBSIM_Handler with AP_EV_SDBM_NIT_UPDATED returns STATUS_CONTINUE even
-*         when FPMONITOR_InitiateFPMonitor returns ERROR.
+*         when FPMONITOR_HandleEvent returns ERROR.
 * @details: Verify that when DVBSIM_Handler receives AP_EV_SDBM_NIT_UPDATED and
-*           FPMONITOR_InitiateFPMonitor returns ERROR, the handler still returns
-*           STATUS_CONTINUE because the return value of FPMONITOR_InitiateFPMonitor
-*           is explicitly cast to void in the source.
+*           FPMONITOR_HandleEvent returns ERROR, the handler still returns
+*           STATUS_CONTINUE because the return value of FPMONITOR_HandleEvent
+*           is not checked in the source (called in void context).
 * @param[in]    :  event  = AP_EV_SDBM_NIT_UPDATED
 * @param[in]    :  payload = zero-initialised PL_APP_NEW_NIT_SUB_TABLE
 * @return       :  STATUS_CONTINUE
@@ -526,10 +528,10 @@ TEST_F(AppEngineDvbsimTest,
     PL_APP_NEW_NIT_SUB_TABLE payload = {};
     STATUS result = OK;
 
-    /* Expect FPMONITOR_InitiateFPMonitor to be called exactly once and return ERROR */
+    /* Expect FPMONITOR_HandleEvent to be called exactly once with NIT_RECEIVED event and return ERROR */
     EXPECT_CALL(
         GetInstance<AppEngine_dvbsimMock>(),
-        FPMONITOR_InitiateFPMonitor())
+        FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, nullptr))
         .Times(1)
         .WillOnce(Return(ERROR));
 

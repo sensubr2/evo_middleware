@@ -58,6 +58,7 @@
 #define NATUTIL_H
 #define _NAT_LOCATOR_H_
 #define _CASERVICE_SQLITE_H_
+#define _TRANSPORTSTREAM_H_
 
 /* Generic macros */
 #ifndef NULL

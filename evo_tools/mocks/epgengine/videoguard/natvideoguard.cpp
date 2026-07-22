@@ -23,7 +23,7 @@
  *        natvideoguard.c (EVOLUTION-321).
  *
  *        The genuine external dependencies of the functions under test
- *        (EPGAPIRegisterFPMonitorSanctionOSDHandler,
+ *        (ENGAPIRegisterFPMonitorSanctionOSDHandler,
  *        ENGAPIFPMonitorClearSanctionState, and
  *        NatCallVoidMethodNParams) delegate to the GMock class so
  *        tests can EXPECT_CALL on them.
@@ -45,10 +45,10 @@ extern "C" {
 /* ------------------------------------------------------------------ */
 /* Genuine external dependencies of the functions under test           */
 /* ------------------------------------------------------------------ */
-void EPGAPIRegisterFPMonitorSanctionOSDHandler(FPMonitorSanctionOSDHandler handler)
+void ENGAPIRegisterFPMonitorSanctionOSDHandler(FPMonitorSanctionOSDHandler handler)
 {
     GetInstance<epgEngine_natvideoguardMock>()
-        .EPGAPIRegisterFPMonitorSanctionOSDHandler(handler);
+        .ENGAPIRegisterFPMonitorSanctionOSDHandler(handler);
 }
 
 void ENGAPIFPMonitorClearSanctionState(void)

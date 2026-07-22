@@ -248,6 +248,10 @@
 #include "ems_sanity_check_api.h"
 #endif /* FEATURE_EMS_TEST_FRAME_WORK */
 
+#ifdef ENABLE_FP_MONITORING
+#include "fpmonitor.h"
+#endif /* ENABLE_FP_MONITORING */
+
 #ifdef FEATURE_BLUETOOTH
 #include "bluetooth.h"
 #endif
@@ -3950,6 +3954,10 @@ STATUS SYSTEM_MapCoreTypeToDisplayModeType(_in_ TV_ASPECT_RATIOS aspect_ratio,
 
 void SYSTEM_NotifySTBOperatingModeToOtherModules(OPERATING_MODES operating_mode)
 {
+#ifdef ENABLE_FP_MONITORING
+    FP_MONITOR_EVENT_PAYLOAD fp_payload = {0};
+#endif
+
 #ifdef FEATURE_EMS_TEST_FRAME_WORK
     EMS_SRV_MSG             msg={0};
 
@@ -4023,6 +4031,12 @@ if(operating_mode == STANDBY_MODE)
 
 #ifdef FEATURE_PERIODIC_REBOOT
         PeriodicReboot_HandleStandbyMode(operating_mode);
+#endif
+
+#ifdef ENABLE_FP_MONITORING
+    /* Notify FP monitor to stop/restart timers based on standby mode */
+    fp_payload.operating_mode = operating_mode;
+    FPMONITOR_HandleEvent(FP_MONITOR_EVENT_STANDBY, &fp_payload);
 #endif
 
 }
